@@ -582,7 +582,7 @@ Make private and Bridge live inside those pages.
   "a share of Tacit's fees"; the guide names the device it runs on. "How your
   accounts work" follows the app: Privacy Pools has a Swap part, Aztec needs a
   co-signer above $100 a day, a Tacit account is made on Tacit's site from the
-  + thread, and no line names a spend limit (deleted, prd §2074).
+  + thread, and no line names a spend limit (deleted).
   **A new account's first move has two halves (2026-12-15):** Privacy Pools
   takes a bridged deposit only from an account it knows, so the first time
   Round-ups crosses to your own account on Ethereum, and one Face ID there

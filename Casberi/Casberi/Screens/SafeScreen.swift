@@ -1,6 +1,6 @@
 import SwiftUI
 import SwiftData
-// `RPCID`, for the pasted ask that rides the paired ask's shape (prd §913).
+// `RPCID`, for the pasted ask that rides the paired ask's shape.
 import WalletConnectSign
 
 /// Safe, connected — the pending signature queue for any Safe you watch
@@ -14,7 +14,7 @@ import WalletConnectSign
 /// otherwise would be fake status (the same divergence every card seat
 /// makes for the same reason).
 struct SafeScreen: View {
-    /// Inside a sheet's stack the next step pushes (prd §1238).
+    /// Inside a sheet's stack the next step pushes.
     @Environment(\.dsInSheetStack) private var inSheetStack
     @Environment(\.modelContext) private var modelContext
     @Environment(BridgeStore.self) private var store
@@ -51,9 +51,9 @@ struct SafeScreen: View {
 
     // MARK: §913 — the Secure Enclave key, the paired apps, the guarded wallets
 
-    /// The Secure Enclave owner (prd §913): whether the key is there, the
+    /// The Secure Enclave owner: whether the key is there, the
     /// proxy address the factory answered with, and whether this chain can
-    /// take the route at all. Read on appear, never in the body (§628).
+    /// take the route at all. Read on appear, never in the body.
     @State private var enclavePresence: SafeEnclaveKey.Presence = SafeEnclaveKey.presence()
     @State private var enclaveAddress: String? = SafeEnclaveSigner.anyCachedAddress()
     /// nil until the chain answers; false is a chain with no factory.
@@ -105,7 +105,7 @@ struct SafeScreen: View {
             // be a control that cannot do what it says. The "You" pill lands
             // on this phone's own signing address where it is an owner.
             rows: rows,
-            // NOTHING TO TEAR DOWN (prd §207): this seat reads whatever
+            // NOTHING TO TEAR DOWN: this seat reads whatever
             // wallets are watched and holds no store of its own. The signing
             // key is NOT torn down here — it is deleted by its own dialog,
             // which says why, because that undo is somebody ELSE's on-chain
@@ -114,9 +114,9 @@ struct SafeScreen: View {
             teardown: {},
             sheet: $sheet,
             act: {
-                // NAMED SECTIONS OF LINES (prd §2052): seven blocks stood
+                // NAMED SECTIONS OF LINES: seven blocks stood
                 // here unnamed. The lines start at the page's edge, under
-                // their section's name (§1496), so the act's glyph column
+                // their section's name, so the act's glyph column
                 // is given back.
                 Group {
                     connectBlock
@@ -135,7 +135,7 @@ struct SafeScreen: View {
             keySheet: { EmptyView() }
         )
         .onAppear {
-            // Watching is consent (prd §207): keep the catalog seat honest on
+            // Watching is consent: keep the catalog seat honest on
             // appear, and refresh the queue if a wallet's watched.
             store.reconcileWalletSeats()
             if canSync { Task { await sync() } }
@@ -206,7 +206,7 @@ struct SafeScreen: View {
     }
 
 
-    // MARK: - Connect (automatic — no switch, prd §207)
+    // MARK: - Connect (automatic — no switch)
 
     /// No toggle: a Safe has no account to sign into, so watching a wallet —
     /// either the Safe itself, or one of its signers — IS the consent to
@@ -237,7 +237,7 @@ struct SafeScreen: View {
         }
     }
 
-    /// A section's name (prd §2052, §1496): the section rung, at the page's
+    /// A section's name: the section rung, at the page's
     /// edge, its lines under it.
     private func section(_ name: String) -> some View {
         Text(verbatim: name)
@@ -309,9 +309,9 @@ struct SafeScreen: View {
     }
 
 
-    // MARK: - This phone as a signer (prd §425)
+    // MARK: - This phone as a signer
 
-    /// The whole setup, and it is one tap and an address (§9).
+    /// The whole setup, and it is one tap and an address.
     ///
     /// **No form and no toggle** — §217's tripwire: the moment a connect page
     /// grows a switch it is the connect screen §96 deleted. Making the key is
@@ -338,7 +338,7 @@ struct SafeScreen: View {
                         address: enclaveAddress, make: makeEnclaveKey)
             }
             // An N-of-N Safe cannot be repaired after an owner is lost, so
-            // it is said here about the Safe the person has (prd §426).
+            // it is said here about the Safe the person has.
             if let report = signerStanding, report.reachable {
                 ForEach(report.needingASpareOwner, id: \.safeAddress) { safe in
                     HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
@@ -417,12 +417,12 @@ struct SafeScreen: View {
         }
     }
 
-    // MARK: - The Secure Enclave key (prd §913)
+    // MARK: - The Secure Enclave key
 
     /// The Secure Enclave owner. Its bytes never exist in this process,
     /// which is the one promise the §425 key cannot make; the cost is that
     /// the Safe takes it only through a signer contract the desktop deploys.
-    /// A deleted key's address-book name goes with it (prd §2078).
+    /// A deleted key's address-book name goes with it.
     private func forgetKeyNames() {
         AddressBook.shared.forgetPhoneKeys(signer: SignerKey.address(), enclaveExists: SafeEnclaveKey.exists)
     }
@@ -458,7 +458,7 @@ struct SafeScreen: View {
         }
     }
 
-    // MARK: - Paired apps (prd §913)
+    // MARK: - Paired apps
 
     /// The Safe web app, paired to this phone the way it pairs to a hardware
     /// wallet. A pasted `wc:` link in, one method offered out.
@@ -522,7 +522,7 @@ struct SafeScreen: View {
     }
 
     #if DEBUG
-    /// `-safeSignPreview YES` (prd §1514): the sign block's new parts over a
+    /// `-safeSignPreview YES`: the sign block's new parts over a
     /// sample transaction — USDC on Ethereum approved to 0xdef1…5eff for
     /// everything — because a live ask needs a Safe this phone co-signs.
     @ViewBuilder private var signPreview: some View {
@@ -553,7 +553,7 @@ struct SafeScreen: View {
         }
     }
 
-    // MARK: - Guarded wallets (prd §913)
+    // MARK: - Guarded wallets
 
     /// The wallets this phone has approved a recovery for, with what the
     /// module says about it now. A lone guardian is said in red: not a Safe
@@ -656,7 +656,7 @@ struct SafeScreen: View {
     // MARK: - Actions
 
     /// Safe's keyless reads share one monthly pool; when it refuses, the line
-    /// says only that Safe didn't answer (prd §1416).
+    /// says only that Safe didn't answer.
     static func throttledLine(until: Date?) -> String {
         String(localized: "Couldn't reach Safe")
     }
@@ -675,9 +675,9 @@ struct SafeScreen: View {
             lastResult = .landed(added)
         case .throttled(let until, _):
             // A throttle is its own state and draws as `.says`, never
-            // `.failed` (§711b): nothing is wrong with the person's Safe or
+            // `.failed`: nothing is wrong with the person's Safe or
             // connection, and a "Try again" would meet the same closed gate.
-            // It is never `.landed(0)`, which reads "Up to date" (prd §789).
+            // It is never `.landed(0)`, which reads "Up to date".
             lastResult = .says(Self.throttledLine(until: until))
         case .unreachable:
             lastResult = .failed(String(localized: "Couldn't reach Safe — check your connection."))

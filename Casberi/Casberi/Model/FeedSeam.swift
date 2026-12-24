@@ -1,7 +1,7 @@
 import Foundation
 import CoreGraphics
 
-/// The feed's day seam, felt (prd §866).
+/// The feed's day seam, felt.
 ///
 /// One soft tick as a day divider passes under the finger, so scrolling back
 /// through the corpus has a texture: you feel the days go by instead of only
@@ -24,7 +24,7 @@ import CoreGraphics
 ///    is dropped rather than queued. During the deliberate read-scroll this
 ///    exists for, days are seconds apart and the gap never fires.
 ///
-/// Deliberately NOT in `GestureGate` (prd §666), which is the app's one fact
+/// Deliberately NOT in `GestureGate`, which is the app's one fact
 /// about the hand: every flag there feeds `busy` and `HitchMeter`, and a flag
 /// that does neither would dilute a type whose whole value is that `busy`
 /// means one thing. This reads the same hand for one screen's purpose.
@@ -32,7 +32,7 @@ import CoreGraphics
 /// Nothing here is `@Observable` on purpose — see `GestureGate`, same reason:
 /// these are written mid-gesture, from a scroll phase observer and a geometry
 /// action, and a view that re-rendered on them would re-render exactly when
-/// the feed must stay cheap (prd §661).
+/// the feed must stay cheap.
 enum FeedSeam {
     /// Is the hand on the glass? Written by `minimizesChrome`'s phase
     /// observer, which already runs on every screen that scrolls.

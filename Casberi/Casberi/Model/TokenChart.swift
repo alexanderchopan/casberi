@@ -53,7 +53,7 @@ extension PriceRange {
 
 /// A chart's time window (prd 51) — 24h stays the default everywhere the
 /// range picker doesn't show (feed pulse, Home row). GeckoTerminal serves
-/// all four for free: minute candles carry the hour (prd §1174), hourly
+/// all four for free: minute candles carry the hour, hourly
 /// candles 24h and 7d, daily 30d.
 enum TokenRange: String, CaseIterable, PriceRange {
     case hour = "1H", day = "1D", week = "7D", month = "30D"
@@ -161,7 +161,7 @@ struct TokenChart {
         "polygon": "polygon_pos",
         "avalanche": "avax",
         "fantom": "ftm",
-        // Measured 2026-09-16 (prd §788): GeckoTerminal's network id is
+        // Measured 2026-09-16: GeckoTerminal's network id is
         // `world-chain` (20 WLD pools), Dexscreener's slug is `worldchain`.
         "worldchain": "world-chain",
     ]
@@ -246,7 +246,7 @@ struct TokenChart {
         // book at an EVM contract address answers with the wrong market.
         "hyperevm": "hyperliquid-mainnet",
         "monad": "monad-mainnet",
-        // Measured 2026-09-16 (prd §788): Alchemy's historical prices answer
+        // Measured 2026-09-16: Alchemy's historical prices answer
         // on `worldchain-mainnet` (23 hourly points for WLD over a day).
         "worldchain": "worldchain-mainnet",
     ]

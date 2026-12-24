@@ -52,7 +52,7 @@ enum WalletGas {
               let priceHex = (receipt["effectiveGasPrice"] as? String) ?? (receipt["gasPrice"] as? String)
         else { return }
         let whole = WalletIngest.hexToDouble(gasUsedHex) * WalletIngest.hexToDouble(priceHex) / 1e18
-        // WHO ACTUALLY PAID (2026-08-03, prd §293). This used to charge the
+        // WHO ACTUALLY PAID (2026-08-03). This used to charge the
         // wallet `whole` unconditionally, which is right for an EOA and wrong
         // for every smart account: a 4337 bundle's receipt covers several
         // people's operations, and a Safe's is paid by the owner who executed
@@ -146,7 +146,7 @@ enum WalletGas {
         "hyperliquid-mainnet": "0x5555555555555555555555555555555555555555",
         "monad-mainnet": "0x3bd359c1119da7da1d913d1c4d2b7c461115433a",
         // WETH at the OP-stack predeploy; Alchemy's prices `by-address` priced
-        // it on `worldchain-mainnet` (2026-09-16, prd §788).
+        // it on `worldchain-mainnet` (2026-09-16).
         "worldchain-mainnet": "0x4200000000000000000000000000000000000006",
     ]
 
@@ -222,7 +222,7 @@ enum WalletGas {
         return lines.joined(separator: " | ")
     }
 
-    /// `-userOpProbe YES` (2026-08-03, prd §293) — re-reads the receipts
+    /// `-userOpProbe YES` (2026-08-03) — re-reads the receipts
     /// behind this wallet's recent outgoing transactions and reports the
     /// attribution the gas total now uses, one line each.
     ///

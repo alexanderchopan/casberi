@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Walletbeat's pure logic, compiled AS SHIPPED (prd §419).
+# Walletbeat's pure logic, compiled AS SHIPPED.
 #
 # WHY THIS IS THE ONLY PROOF THESE NUMBERS ARE RIGHT: nothing on this host can make
 # Walletbeat revise a rating or publish a security incident, and their registry is a third
@@ -28,7 +28,7 @@ VIEWS="Casberi/Casberi/Screens/WalletbeatViews.swift"
 ROWS="Casberi/Casberi/Screens/WalletbeatRow.swift"
 CARD="Casberi/Casberi/Screens/WalletbeatRoomCard.swift"
 DIRSCREEN="Casberi/Casberi/Screens/WalletbeatDirectoryScreen.swift"
-# FeedScreen is split across files (prd §718). Checks read the room as ONE text,
+# FeedScreen is split across files. Checks read the room as ONE text,
 # so a guard can neither fail nor pass because its code moved next door.
 FEED_DIR="$(mktemp -d -t feedscreen)"
 FEED="$FEED_DIR/FeedScreen.swift"
@@ -171,7 +171,7 @@ if grep -qE 'httpMethod|postJSON|deleteJSON|"POST"|"PUT"|"DELETE"' "$TMP/bridge.
   exit 1
 fi
 # --------------------------------------------------------------------------------------
-# The two tiers (prd §421). Following alone reads the incidents; watching adds the cards.
+# The two tiers. Following alone reads the incidents; watching adds the cards.
 #
 # Every one of these guards a failure that is SILENT: the seat simply goes quiet, which
 # from outside is indistinguishable from Walletbeat having published nothing. That is
@@ -201,15 +201,15 @@ guard 'case walletbeatDirectory' "$ROUTE" \
 guard 'case .walletbeatDirectory:' "$SURFACE" \
   "the directory route node is declared but never resolved to a screen"
 if grep -qF 'route.path.append(.bridge(.walletbeat))' "$FEED"; then
-  echo "✗ the room's browse pushes the CONNECT screen again (§234 — connecting is not browsing)"
+  echo "✗ the room's browse pushes the CONNECT screen again (connecting is not browsing)"
   exit 1
 fi
 guard 'walletbeatFollow' "$PROBES" \
   "-walletbeatFollow is gone; following with nothing followed has no headless door"
 
 # --------------------------------------------------------------------------------------
-# Whether a row is about a wallet YOU use, and whether a wallet has an open incident
-# (prd §422). Both facts were landed and on no screen; both are read from the BOOK.
+# Whether a row is about a wallet YOU use, and whether a wallet has an open incident.
+# Both facts were landed and on no screen; both are read from the BOOK.
 #
 # THE BOOK, NEVER `authorHandle`, and this is the guard worth understanding: the row
 # stamps `wallets.first` only, so an incident Walletbeat files under SafePal AND Ledger
@@ -236,7 +236,7 @@ guard 'openIncidents.contains(entry.id)' "$DIRSCREEN" \
 guard '.filter { $0.status.isOpen }' "$DIRSCREEN" \
   "the directory marks RESOLVED incidents too — a permanent warning on a wallet whose bug was fixed"
 guard 'WalletbeatIncidentBook.forgetDemo(demoWalletbeatSlugs)' "$TMP/demo.nc" \
-  "the demo no longer forgets its seeded incidents by slug (§401 — a dev install holds real ones)"
+  "the demo no longer forgets its seeded incidents by slug (a dev install holds real ones)"
 # THE CALL, not the declaration, and on a STRIPPED copy — two corrections, both bought
 # by mutating the real tree. Commenting the call out left the literal in the file (the
 # Obsidian/Cursor lesson), and stripping comments alone STILL passed, because the bare
@@ -259,7 +259,7 @@ if grep -qE 'status: \.ongoing' "$TMP/demo.nc"; then
 fi
 
 # --------------------------------------------------------------------------------------
-# The WalletConnect join, the incident's door, and the revision's before (prd §430).
+# The WalletConnect join, the incident's door, and the revision's before.
 #
 # The join's failure is SILENT in the way this bridge has already shipped once: no offer
 # appears, and from outside that is indistinguishable from having connected no wallet at
@@ -313,7 +313,7 @@ guard 'WalletbeatRoom.browseLabel(room)' "$CARD" \
   "the room card composes its own button label — the one piece of this room's copy nothing proves"
 # The NEGATIVE half: a label composed in the view is a label the harness never sees.
 if grep -qF 'Watch the wallet apps you use' "$TMP/card.nc"; then
-  echo "✗ the room card carries button copy of its own again (§430 — every word lives in WalletbeatRoom)"
+  echo "✗ the room card carries button copy of its own again (every word lives in WalletbeatRoom)"
   exit 1
 fi
 guard 'connectedName: connectedName' "$TMP/src.nc" \
@@ -338,7 +338,7 @@ guard 'revision: revised[attribute.id]' "$CARDSCREEN" \
   "the card joins revisions and never hands them to a row"
 guard 'WalletbeatCardScreen(walletID: walletID)' "$TMP/sheetviews.nc" \
   "an incident no longer opens the report card of a wallet it names — the sheet is a dead end again"
-# A wallet Walletbeat does not rate has no card, so it must not be offered one (§83).
+# A wallet Walletbeat does not rate has no card, so it must not be offered one.
 guard 'if let entry = WalletbeatDirectory.wallets.first(where: { $0.id == id })' "$TMP/sheetviews.nc" \
   "an unrated wallet is offered a report card that does not exist"
 
@@ -783,7 +783,7 @@ let capped = WalletbeatRoom(items: [rabby, ledger], total: 5, snapshotDay: "2026
 check("a folded tail is named", WalletbeatRoom.coverageNote(capped)?.contains("2 of 5") == true)
 
 print("")
-print("The followed head — no wallet followed (prd §421)")
+print("The followed head — no wallet followed")
 
 func newsRoom(total: Int, open: Int = 0, recent: Int = 0) -> WalletbeatRoom {
     WalletbeatRoom(items: [], total: 0, snapshotDay: "2026-08-20",
@@ -969,7 +969,7 @@ check("the demo seeds a wallet below it, so 'not rated' is demoed too", demoThin
 
 
 // --------------------------------------------------------------------------------------
-// The WalletConnect join (prd §430).
+// The WalletConnect join.
 //
 // A MISS COSTS NOTHING and a WRONG MATCH offers somebody a security review of software
 // they do not run, so every assertion below is about refusing rather than reaching.
@@ -1298,7 +1298,7 @@ mutate "an unknown verdict is refused" sheet \
   'guard let verdict = WalletbeatVerdict(rawValue: parts[2]) else { return nil }' \
   'let verdict = WalletbeatVerdict(rawValue: parts[2]) ?? .unrated'
 
-# The two tiers (prd §421). Each of these renders perfectly and says the wrong thing.
+# The two tiers. Each of these renders perfectly and says the wrong thing.
 #
 # The first is the sharpest: a followed seat whose first read has not landed yet would
 # announce a clean ecosystem for all thirty-two wallets. The anchor carries its own
@@ -1319,7 +1319,7 @@ mutate "a followed room must still attribute" room \
   "Read on this device"
 
 # --------------------------------------------------------------------------------------
-# The WalletConnect join and the revision's before (prd §430).
+# The WalletConnect join and the revision's before.
 # --------------------------------------------------------------------------------------
 
 # THE MEASURED TRANSFORM. Without it "Ledger" never matches "Ledger Wallet" and the offer

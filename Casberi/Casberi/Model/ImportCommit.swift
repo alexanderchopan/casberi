@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// Landing a large import without freezing the app (2026-08-05, prd §310).
+/// Landing a large import without freezing the app (2026-08-05).
 ///
 /// WHY THIS EXISTS. Every importer here ends the same way: build every row,
 /// insert them all, save once, hand the whole array to Spotlight. That is fine
@@ -43,7 +43,7 @@ enum ImportCommit {
     ///
     /// Returns false if a save threw — the caller reports that as a failed
     /// import, exactly as it did when there was one save to throw.
-    /// `source` names the archive for the Live Activity (2026-08-14, prd §382)
+    /// `source` names the archive for the Live Activity (2026-08-14)
     /// — the same string its receipt lands under, so the two agree. nil means
     /// no activity, which is the right default: a caller that hasn't thought
     /// about what to call itself on a lock screen shouldn't appear on one.

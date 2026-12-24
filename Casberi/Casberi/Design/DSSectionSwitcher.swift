@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// What a room's scope control needs of a scope (prd §483, 2026-08-26).
+/// What a room's scope control needs of a scope (2026-08-26).
 ///
 /// Deliberately tiny, and deliberately NOT tied to any one room's enum: Wallet
 /// and Vibenet arrived at the same control within a day of each other with
@@ -22,7 +22,7 @@ protocol DSSectionScope: Identifiable, Hashable {
     /// What the scope holds, for the accessibility label and the tooltip.
     /// Short nouns are learnable but not self-explaining, and one of Wallet's
     /// ("Permissions") must not read as an app-settings screen when what sits
-    /// behind it is ranked by the dollars somebody can take right now (§292).
+    /// behind it is ranked by the dollars somebody can take right now.
     var summary: String { get }
 }
 
@@ -49,7 +49,7 @@ extension DSSectionScope {
 /// capsule, the horizontal scroll **clipped to that capsule** (§357's own
 /// 2026-08-11 fix: a half-scrolled chip drew past the bar onto the page), the
 /// `matchedGeometryEffect` travel on the selected fill with its Reduce Motion
-/// branch (§360 — swapping in `glassEffectID` silently deletes the travel it
+/// branch (swapping in `glassEffectID` silently deletes the travel it
 /// replaces, since the decoration is inert on a shape carrying no
 /// `glassEffect`, and the still frames look correct either way), the re-centre
 /// on change, and the edge-ease scroll transition.
@@ -69,10 +69,10 @@ struct DSSectionSwitcher<Scope: DSSectionScope>: View {
     /// optional so the caller is never forced to decide which one "the" alarm
     /// belongs to — several can want you at once, and each says so for itself.
     var attention: Set<Scope> = []
-    /// `false` for a few that always fit (prd §767): equal parts of the whole
+    /// `false` for a few that always fit: equal parts of the whole
     /// width, with no scroll view (Home's All, Private and Public).
     var scrolls = true
-    // **`embedded` IS DELETED (prd §747, 2026-09-15).** It was §547's flag for
+    // **`embedded` IS DELETED (2026-09-15).** It was §547's flag for
     // drawing this switcher as the lower deck of `DSRoomRailSlab` — no glass of
     // its own, no outer padding, no rest fill, and a concentric rounded-rect
     // pick instead of a capsule — so that a pill inside a pill did not double.

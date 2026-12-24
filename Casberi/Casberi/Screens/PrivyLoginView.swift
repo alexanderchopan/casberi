@@ -1,10 +1,10 @@
 import SwiftUI
 import WebKit
 
-/// Privy Home's sign-in, inside our own `WKWebView` (prd §803c) — the
+/// Privy Home's sign-in, inside our own `WKWebView` — the
 /// session-cookie seats' shape and their reason: this door exists to read
 /// the session back, which Safari's sheet is built to prevent. A stated
-/// exception to §653, as §703, §726, §731 and §776 are.
+/// exception to §653, as §703, §731 and §776 are.
 ///
 /// The gate is a signed-in session in the jar: an access token (`privy-token`
 /// or `privy-access-token`) and `privy-refresh-token`. A signed-out visit

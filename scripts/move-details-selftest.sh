@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Move's Details (prd §1509 item 1, docs/specs/signing-safety-spec.md Phase 1) —
+# Move's Details (docs/specs/signing-safety-spec.md Phase 1) —
 # the fee arithmetic, ERC-8213's digests, the revert words and the calls in
 # words (`YourAccountPreview`), plus the wiring a compiler cannot see: sends
 # are simulated before Face ID, a failing simulation dims the verb, "Not
@@ -63,15 +63,15 @@ check(P.networkFee(verification: .max, call: 1, preVerification: 0, maxFeePerGas
 check(P.networkFee(verification: 1 << 40, call: 0, preVerification: 0, maxFeePerGas: 1 << 40) == nil, "an overflowing product was a number")
 // …said as a ceiling, a cent the floor of "under a cent".
 check(P.feePhrase(usd: 0.004, wei: "1", money: money) == "Fee under a cent", "a fee under a cent was not said so")
-check(P.feePhrase(usd: 0.012, wei: "1", money: money) == "Fee up to $0.01", "a fee was not said as its ceiling (§83)")
+check(P.feePhrase(usd: 0.012, wei: "1", money: money) == "Fee up to $0.01", "a fee was not said as its ceiling")
 check(P.feePhrase(usd: 0.01, wei: "1", money: money) == "Fee up to $0.01", "exactly a cent was said as under one")
 check(P.feePhrase(usd: nil, wei: "3100000000000", money: money) == "Fee up to 0.0000031 ETH", "an unpriced fee did not fall back to the coin")
 
-// The pool's fee, said as the pool charges it (prd §1539): a percentage of
+// The pool's fee, said as the pool charges it: a percentage of
 // what passes through it, in the price, never added to the network's.
 check(YourAccountSwap.percent(pips: 500) == "0.05%" && YourAccountSwap.percent(pips: 773) == "0.08%"
       && YourAccountSwap.percent(pips: 80) == "under 0.01%",
-      "a pool fee is not said as its percentage, rounded (prd §1545)")
+      "a pool fee is not said as its percentage, rounded")
 
 // ERC-8213's Calldata Digest, its own test vector.
 let transfer = SafeABI.hexBytes("a9059cbb0000000000000000000000004675c7e5baafbffbca748158becba61ef3b0a2630000000000000000000000000000000000000000000000000de0b6b3a7640000")!
@@ -107,7 +107,7 @@ check(P.send("25", "USDC", to: P.short("0x1a2B8f0c4E7d9A61b3C5e2F04d8a7B93c6E19c
       "a send's words changed")
 check(P.approve("100", "USDC", to: "Uniswap").words == "Lets Uniswap spend exactly 100 USDC", "an approval is not said as exact")
 check(P.swap("100", "USDC", atLeast: "0.0101", "ETH", on: "Aerodrome").words == "Swaps 100 USDC for at least 0.0101 ETH on Aerodrome",
-      "a swap's words do not name the exchange that does it (prd §1539)")
+      "a swap's words do not name the exchange that does it")
 check(P.short("0x12") == "0x12", "a short string was cut")
 check(P.coin("4100000000000") == "0.0000041" && P.coin("1250000000000000000") == "1.25" && P.coin("0") == "0",
       "the fee in its coin is not two significant figures under one")
@@ -121,13 +121,13 @@ xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -O -o "$TMP/t" "Casberi/Sha
   || { cat "$TMP/err"; echo "✗ YourAccountPreview.swift does not compile with Foundation and the Safe encoders alone"; exit 1; }
 "$TMP/t" || exit 1
 
-# The wiring. Every send is simulated before Face ID (§1509 item 3): the
-# owner path through `assemble` and `require` (the session key's is deleted, §2074).
+# The wiring. Every send is simulated before Face ID: the
+# owner path through `assemble` and `require` (the session key's is deleted).
 # Since 0b53ba3f5 the simulation starts beside the other reads and is
 # awaited before the send is assembled: the same calls, still before Face ID.
 grep -q 'async let simulating = check(net, account: account, approvals: approvalCalls, steps: simulatedSteps, symbols: simulatedSymbols)' "$CHAIN" \
   && grep -q 'let simulated = await simulating' "$CHAIN" \
-  || { echo "✗ assemble no longer simulates every step — sends would go unchecked again (prd §1509)"; exit 1; }
+  || { echo "✗ assemble no longer simulates every step — sends would go unchecked again"; exit 1; }
 grep -q 'try require(a.simulated, on: net, swaps:' "$CHAIN" \
   || { echo "✗ transact signs without reading the simulation"; exit 1; }
 # A node that will not simulate refuses a swap and lets a send go, never the reverse.
@@ -149,20 +149,20 @@ grep -q 'try? await Task.sleep(for: .seconds(40))' "$SENTENCE" \
 grep -q 'stage == nil && !all.isEmpty && failNote == nil' "$SENTENCE" \
   || { echo "✗ a send the simulation refuses no longer dims its verb (canvas figure 9)"; exit 1; }
 awk '/case .notChecked:/{getline; print}' "$DETAILS" | grep -q 'Succeeds\|confirmInk' \
-  && { echo "✗ 'Not checked' is drawn as checked (§83)"; exit 1; }
+  && { echo "✗ 'Not checked' is drawn as checked"; exit 1; }
 grep -q 'case .lands:' "$DETAILS" && grep -q '"Succeeds"' "$DETAILS" \
   || { echo "✗ a simulated send no longer says its test run goes through"; exit 1; }
 
-# The demo reaches nothing (§1475): its preview is its table's.
+# The demo reaches nothing: its preview is its table's.
 awk '/static func preview\(/,/^    }$/' "$CHAINPREVIEW" | grep -q 'if YourAccountDemo.isDemo(account) { return demoPreview' \
   || { echo "✗ the demo's preview is no longer read off its table — the demo would reach a node"; exit 1; }
-# Every verb's page opens whole (prd §1866, §1869): in the short sheet Buy's
+# Every verb's page opens whole: in the short sheet Buy's
 # Amount row stood under its sentence and Receive hid both private places.
 MS="Casberi/Casberi/Screens/MoveSentence.swift"
 grep -q '.onChange(of: verb, initial: true) { _, _ in if inTray { chrome.moveTall = true } }' "$MS" \
   || { echo "✗ a verb's page opens in the short sheet again, where its rows stand under the sentence"; exit 1; }
-# Buy's network is read off the pick, never the sentence's late report
-# (prd §1869): it said "Choose" under "on Ethereum". Since §1910 it rides the
+# Buy's network is read off the pick, never the sentence's late report:
+# it said "Choose" under "on Ethereum". Since §1910 it rides the
 # Token row, read off the seller the pick found.
 grep -q 'if verb == .deposit, b.names == .depositNetwork { continue }' "$MS" \
   && grep -q 'row.value = depositSeller == nil ? pick : "\\(depositCoin.symbol) · \\(network.name)"' "$MS" \
@@ -186,23 +186,23 @@ exit(bad == 0 ? 0 : 1)
 SWIFT
 } > "$TMPL/main.swift"
 xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -o "$TMPL/lines" "$TMPL/main.swift" 2>"$TMPL/err" && "$TMPL/lines" \
-  || { cat "$TMPL/err"; echo "✗ a clause can leave one word alone on its last line again (prd §1872)"; rm -rf "$TMPL"; exit 1; }
+  || { cat "$TMPL/err"; echo "✗ a clause can leave one word alone on its last line again"; rm -rf "$TMPL"; exit 1; }
 rm -rf "$TMPL"
 grep -q 'let lines = Self.lines(pieces.map(\\.1.width), limit: limit + Self.slack, spacing: spacing)' "$MS" \
-  || { echo "✗ the clause layout no longer breaks through its no-word-alone rule (prd §1872)"; exit 1; }
+  || { echo "✗ the clause layout no longer breaks through its no-word-alone rule"; exit 1; }
 # 2. Add another stands from the start; an early tap opens what is missing.
 grep -q 'if verb == .send || verb == .swap, !nothingToMove,$' "$MS" \
-  || { echo "✗ Add another waits for a whole line again, where nobody finds it (prd §1872)"; exit 1; }
+  || { echo "✗ Add another waits for a whole line again, where nobody finds it"; exit 1; }
 grep -q 'if let row = missingRow { tapBlank(row) }' "$MS" \
   || { echo "✗ an early Add no longer opens the row it needs"; exit 1; }
 # 3. Into your private account: from where, and which tokens.
 AZP="Casberi/Casberi/Screens/MoveAztecPrivate.swift"
 # The sentence names the token, the account and Aztec; the receipt says
-# where the money comes from, and never again what the sentence says (prd §1929).
+# where the money comes from, and never again what the sentence says.
 grep -q 'out.append(.init(name: String(localized: "From"), value: String(localized: "Your public account"), lead: .network(Self.ethereumMark)))' "$AZP" \
-  || { echo "✗ Send to your private account no longer says where from (prd §1872, §1929)"; exit 1; }
+  || { echo "✗ Send to your private account no longer says where from"; exit 1; }
 ! grep -q 'String(localized: "Ethereum to Aztec")' "$AZP" \
-  || { echo "✗ Aztec's receipt repeats the sentence's network again (prd §1929)"; exit 1; }
+  || { echo "✗ Aztec's receipt repeats the sentence's network again"; exit 1; }
 # Spacing: a line under the rows, and a head, at the rows' pitch; a place's
 # line on Receive wraps, never shrinks.
 # prd §1892 amends the pitch: the facts are one block at `factHeight`, the
@@ -213,10 +213,10 @@ grep -q '        .frame(minHeight: Self.factHeight)$' "$MS" \
   && grep -q 'MoveReceiptRow(title: MoveDeckFacts.opening(value), sub: name, door: true)' Casberi/Casberi/Screens/PrivateCostLine.swift \
   && grep -q '.frame(minHeight: Self.sideHeadHeight, alignment: .bottomLeading)' "$MS" \
   && [ "$(grep -c '.frame(minHeight: MoveChoiceRowLabel.height, alignment: .leading)' "$MS")" -ge 1 ] \
-  || { echo "✗ a fact, the Cost row or a side's name is off its pitch again (prd §1872, §1892)"; exit 1; }
+  || { echo "✗ a fact, the Cost row or a side's name is off its pitch again"; exit 1; }
 grep -q 'Text(verbatim: fact).dsText(.body20).foregroundStyle(factInk).lineLimit(1).minimumScaleFactor' "$MS" \
-  && { echo "✗ a place's line on Receive shrinks again (prd §1872)"; exit 1; }
+  && { echo "✗ a place's line on Receive shrinks again"; exit 1; }
 # The relayer's quote is a 201 (measured 2026-11-18).
 grep -q 'guard (200..<300).contains(http.statusCode),' Casberi/Casberi/Model/PrivateMove.swift \
-  || { echo "✗ a private send's quote takes only a 200 again: every quote reads refused (prd §1872)"; exit 1; }
+  || { echo "✗ a private send's quote takes only a 200 again: every quote reads refused"; exit 1; }
 true

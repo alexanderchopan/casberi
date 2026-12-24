@@ -8,7 +8,7 @@ import MessageUI
 enum MessageCompose {
     /// Whether this device can raise the Messages composer at all — false on
     /// the simulator and on a Mac with no Messages account, in which case no row
-    /// draws rather than a dead one (§83).
+    /// draws rather than a dead one.
     static var canText: Bool { MFMessageComposeViewController.canSendText() }
     static var canMail: Bool { MFMailComposeViewController.canSendMail() }
 }

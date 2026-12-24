@@ -1,9 +1,9 @@
 import WidgetKit
 import SwiftUI
 
-/// The Watchlist tile (prd §1881): your first four watched tokens and the
+/// The Watchlist tile: your first four watched tokens and the
 /// day's move of each, as Home's Watchlist row reads them. Small tile only.
-/// It came back with the Watchlist (§1632) after leaving with Markets (§1529).
+/// It came back with the Watchlist after leaving with Markets.
 struct WatchlistWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: WidgetWatchlist.kind, provider: WatchlistProvider()) { entry in

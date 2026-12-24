@@ -1,24 +1,24 @@
 import SwiftUI
 
-// MARK: - Media (prd §1055, tiles §1118; Reading folded in, §1204)
+// MARK: - Media (tiles §1118; Reading folded in)
 
 extension FeedScreen {
     /// The Media room: the newest thing in the box, All · Play · Read ·
-    /// Subscriptions under it, the menu, then the days (prd §1204, user:
+    /// Subscriptions under it, the menu, then the days (user:
     /// "another alternative is we get rid of 'highlights' and the then
     /// buttons are all, reading, media, subscriptions", then "i like 'play'").
     ///
     /// Play is what was the Media room: what you watch, play and listen to,
-    /// one square grid (§1055). Read is what was the Reading room: what you
-    /// read and save, as rows, one article saved in several apps standing once
-    /// (§1079). All is both, each day its rows and then its grid, and only
+    /// one square grid. Read is what was the Reading room: what you
+    /// read and save, as rows, one article saved in several apps standing once.
+    /// All is both, each day its rows and then its grid, and only
     /// Play's apps ever tile, so an article with a picture stays a row.
     /// Subscriptions lists the sites you follow, then the channels, shows and
     /// boards. Highlights is deleted with its tile: a passage you keep is a
-    /// note of yours (§1020), so Notes holds it.
+    /// note of yours, so Notes holds it.
     @ViewBuilder
     func mediaRoomSections(_ visible: [Thing], nextEventID: UUID?, heroShown: Bool) -> some View {
-        // In the Feed the header names no Following (prd §1293), so a pick
+        // In the Feed the header names no Following, so a pick
         // made on Media's own screen is never read there.
         let scope = Self.sectionCapNow != nil && chrome.mediaScope == .subscriptions ? MediaScope.all : chrome.mediaScope
         let subscriptions = scope == .subscriptions
@@ -35,7 +35,7 @@ extension FeedScreen {
         }()
         if subscriptions {
             // The box states the channels while there are any, else the sites
-            // (a site's box counts what you follow, §1118). Both lists read.
+            // (a site's box counts what you follow). Both lists read.
             let boxRoom: Following.Room = FollowingReading.shared.items(for: .media).isEmpty
                 && !FollowingReading.shared.items(for: .reading).isEmpty ? .reading : .media
             Section {
@@ -60,13 +60,13 @@ extension FeedScreen {
                 }())
             }
         }
-        // In the Feed's scroll the header names these choices (prd §1251);
+        // In the Feed's scroll the header names these choices;
         // the tiles stand on the category's own screen.
         if Self.sectionCapNow == nil, pageUnderActivity {
-            // Rows, not tiles (prd §1812); the whole page alone draws them.
+            // Rows, not tiles; the whole page alone draws them.
             // An app's page keeps Subscriptions where the app follows by
             // name; Play and Read told one app from another, and an app is
-            // one of them already (prd §1813).
+            // one of them already.
             let doors = MediaScope.allCases.filter { scope in
                 scope != .all && (selectedSeat == nil || (scope == .subscriptions && pageAppFollows))
             }

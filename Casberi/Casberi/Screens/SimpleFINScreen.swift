@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// SimpleFIN, connected (2026-11-02, prd §1663) — one field, then the accounts
+/// SimpleFIN, connected (2026-11-02) — one field, then the accounts
 /// it reads.
 ///
 /// Wise's shape: saving is not the end of connecting. A Setup Token is spent
@@ -160,7 +160,7 @@ struct SimpleFINScreen: View {
         load()
         SimpleFINWatch.registerBridge(store: store)
         // A visit inside the hour reads nothing (0), and must not draw "Up to
-        // date" over the last read's failure (§83).
+        // date" over the last read's failure.
         if let added, added == 0, let failure = SimpleFINIngest.lastPassFailure {
             result = .failed(failure)
         } else if let added {

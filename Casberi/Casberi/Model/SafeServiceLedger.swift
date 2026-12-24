@@ -1,6 +1,6 @@
 import Foundation
 
-/// The pure half of `SafeServiceGate` (prd §789): what a sequence of Safe
+/// The pure half of `SafeServiceGate`: what a sequence of Safe
 /// Transaction Service outcomes says about a pass, and when a 429 reopens.
 ///
 /// Foundation-only and free of the network, the lock and `UserDefaults`, so
@@ -32,7 +32,7 @@ struct SafeServiceLedger: Codable, Equatable {
     /// header claiming more than a month is not trusted for longer.
     static let maxClosed: TimeInterval = 32 * 86_400
     /// When a 429 carries no reset header — ONE MINUTE since 2026-09-17, and
-    /// the change is the whole reason to read this line (prd §789b).
+    /// the change is the whole reason to read this line.
     ///
     /// Fifteen minutes was right for the transaction service, whose 429 is a
     /// MONTHLY pool running dry: it always sends `x-ratelimit-reset`, so this

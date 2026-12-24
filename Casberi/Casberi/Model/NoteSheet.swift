@@ -1,7 +1,7 @@
 import Foundation
 
 /// WHAT A NOTE THING SHEET IS — the shape decision and the "how it landed"
-/// reading (prd §366, 2026-08-12).
+/// reading (2026-08-12).
 ///
 /// The wallet sheets became receipts, the social sheets became posts, the work
 /// sheets became statuses. Notes is the category where the sheet's whole job
@@ -143,7 +143,7 @@ enum NoteSheet {
     enum Act: String, Equatable {
         case wrote, recorded
         /// A note that arrived under `You` — the share sheet, a drop, a
-        /// capture (prd §399, 2026-08-17).
+        /// capture (2026-08-17).
         ///
         /// It exists because the anatomy could not honestly be widened to
         /// `You` without it. §366 left that source out and said why: the sheet
@@ -186,7 +186,7 @@ enum NoteSheet {
 
     // MARK: - The body's own structure
 
-    /// One block of a note's body (prd §399, 2026-08-17).
+    /// One block of a note's body (2026-08-17).
     ///
     /// `NoteProse` set the whole body as ONE `Text`, so a Day One or Obsidian
     /// note — both of which really are markdown — drew its own punctuation:
@@ -223,7 +223,7 @@ enum NoteSheet {
         /// argument for extending this splitter instead of writing a second
         /// one next to it.
         case code(language: String?, text: String)
-        /// A checklist item (prd §982) — `- [ ] milk` / `- [x] milk`, read
+        /// A checklist item — `- [ ] milk` / `- [x] milk`, read
         /// only when the caller says the body takes tasks (a note you kept
         /// here). `ordinal` counts items from 0 in reading order, so a tick
         /// can find its own line (`NoteChecklist.toggled`).
@@ -286,7 +286,7 @@ enum NoteSheet {
     /// stores them as `# …` / `## …` lines. The flag lets a non-markdown body
     /// draw those as headings while every other marker stays literal.
     ///
-    /// **`tasks` admits CHECKLIST ITEMS and nothing else (prd §982).** A note
+    /// **`tasks` admits CHECKLIST ITEMS and nothing else.** A note
     /// kept here is not markdown — its `*` is an asterisk — but a line the
     /// note sheet's checklist key wrote as `- [ ] ` is unambiguously an item,
     /// so the flag reads those while every other marker stays literal. A
@@ -375,7 +375,7 @@ enum NoteSheet {
         return out
     }
 
-    /// One line's checklist item, or nil (prd §982): `- [ ]`, `* [ ]` or
+    /// One line's checklist item, or nil: `- [ ]`, `* [ ]` or
     /// `+ [ ]`, `x` or `X` for done, and words after it — an item with no
     /// words is not an item. The one parser; `NoteChecklist` reads through it.
     static func taskLine(_ line: String) -> (done: Bool, text: String)? {
@@ -466,7 +466,7 @@ enum NoteSheet {
 
     /// Rewrites `[[Target]]`, `[[Target|Alias]]` and `[[Target#Heading]]` into
     /// ordinary markdown links, so the inline renderer draws them and the
-    /// sheet can walk them (prd §399).
+    /// sheet can walk them.
     ///
     /// The vault's own syntax has been extracted at ingest since 2026-07-28
     /// and resolved into a list UNDER the note — but in the body itself it
@@ -605,7 +605,7 @@ struct NoteReception: Equatable {
         var origin: Origin
         /// What the person did. It reaches the sentence only for a `.device`
         /// origin, where "Recorded here" and "Kept here" are the difference
-        /// between a claim we can make and one we can't (prd §399).
+        /// between a claim we can make and one we can't.
         var act: NoteSheet.Act = .wrote
         /// The vault-relative path, for a `.vault` origin.
         var path: String?
@@ -684,7 +684,7 @@ struct NoteReception: Equatable {
             }
             return String(localized: "Read from your vault at \(path).")
         case .device:
-            // NO SENTENCE (prd §632). §399 had this say the one thing true of
+            // NO SENTENCE. §399 had this say the one thing true of
             // every note kept here — which is exactly why it said nothing: a
             // provenance line earns its place by naming a vault path, an
             // export file or a date, and a note made on this phone has none of

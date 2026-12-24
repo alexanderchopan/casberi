@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi agent-panel self-test — what is left of the agent's instrument panel
-# (prd §334) after the chip peek went in §836 and took every per-room figure
+# after the chip peek went in §836 and took every per-room figure
 # and the ranking between them with it:
 #
 #   Casberi/Casberi/Model/AgentPanel.swift
@@ -128,14 +128,14 @@ guard_has() {
   else print "  ✗ $what"; return 1; fi
 }
 
-# The chip peek is gone (prd §836), and nothing may quietly rebuild a per-room
+# The chip peek is gone, and nothing may quietly rebuild a per-room
 # figure chain on the model it read: those cases were deleted with it.
 src_nc="$(sed 's|//.*||' "$SRC")"
 revived=0
 for gone in 'case treemap' 'case bars' 'case rail' 'case pulse' 'case curve' \
             'case wall' 'case flow' 'case runway' 'case worth' 'func rank'; do
   if grep -qE "$gone\b" <<< "$src_nc"; then
-    print "  ✗ \`$gone\` is back on AgentPanel — the peek that drew it was deleted (§836)"
+    print "  ✗ \`$gone\` is back on AgentPanel — the peek that drew it was deleted"
     revived=1; rc=1
   fi
 done

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Your Aztec account's prover (prd §1700): Aztec's own native iOS library
+/// Your Aztec account's prover: Aztec's own native iOS library
 /// (barretenberg v6, `libbb-external.a`, fetched by `scripts/aztec-engine.sh`),
 /// one command at a time on a thread with a deep stack. The engine page's
 /// bb.js sends exactly what it would hand its WebAssembly `bbapi`; this hands

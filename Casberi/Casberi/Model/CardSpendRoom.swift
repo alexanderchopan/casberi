@@ -1,7 +1,7 @@
 import Foundation
 
-/// AN ONCHAIN CARD ROOM'S HEAD (2026-08-10 as `GnosisPayRoom`, prd §349;
-/// generalised 2026-09-20, prd §858) — what the card actually costs you.
+/// AN ONCHAIN CARD ROOM'S HEAD (2026-08-10 as `GnosisPayRoom`;
+/// generalised 2026-09-20) — what the card actually costs you.
 ///
 /// **It was Gnosis Pay's and is now every onchain card's (the Gnosis Pay seat
 /// itself was removed in prd §1318), and the rename is
@@ -30,7 +30,7 @@ import Foundation
 /// ## It spends nothing, and unlike its neighbours it can state money
 ///
 /// Every onchain card stamps `priceValue` and `priceCurrency` on every spend
-/// it can price — deliberately (the Gnosis Pay seat's note, prd §222):
+/// it can price — deliberately (the Gnosis Pay seat's note):
 /// "without these an amount can never be re-formatted or compared". So this head sums real numbers off real fields,
 /// where `PeerRoom` and `PrivacyPoolsRoom` must refuse to (their bridges keep
 /// the amount only as prose in a title). No request, no new `Thing` property,
@@ -117,7 +117,7 @@ struct CardSpendRoom: Equatable {
     /// them and there is nothing to hide behind a "1 more". It lives HERE, not
     /// on a seat's source, because two seats reading two caps would make the
     /// same head draw a different number of rows for no reason anyone chose.
-    static let rowCap = 8   // DSRoomChassis.headRowCap (prd §760)
+    static let rowCap = 8   // DSRoomChassis.headRowCap
 
     /// How far back the card reads, in days. Thirty rather than a calendar
     /// month on purpose: month boundaries make the first week of any month
@@ -162,7 +162,7 @@ struct CardSpendRoom: Equatable {
     /// contribute to no column. Counted for the same reason.
     let monthsOtherCurrency: Int
 
-    /// What one landed row IS (prd §1311). Three cards land a row per
+    /// What one landed row IS. Three cards land a row per
     /// purchase; Plasma One lands a row per DAY, because its card settles in
     /// one daily batch and a tap writes nothing to the chain. The money sums
     /// the same either way — only a COUNT changes meaning, so every count this
@@ -172,7 +172,7 @@ struct CardSpendRoom: Equatable {
     var unit: Unit = .spend
 
     /// What the card contract still holds, read off the chain at the last
-    /// sync — Plasma One's only (prd §1311). A fact about the card, never
+    /// sync — Plasma One's only. A fact about the card, never
     /// added to a window's total: it is money not yet spent.
     struct Balance: Equatable {
         let amount: Double
@@ -340,7 +340,7 @@ struct CardSpendRoom: Equatable {
         start.formatted(.dateTime.month(.abbreviated).locale(locale))
     }
 
-    /// What the strip is: which currency and how many months (prd §1416: what
+    /// What the strip is: which currency and how many months (what
     /// the strip left out is not narrated). Nil when there is no strip.
     static func historyNote(_ room: CardSpendRoom) -> String? {
         guard !room.months.isEmpty, let code = room.lead?.code else { return nil }
@@ -447,7 +447,7 @@ struct CardSpendRoom: Equatable {
     }
 
     /// "$3,850.84 on the card" — the balance as a note. `mask` as everywhere
-    /// here: hidden balances hide this one too (§374).
+    /// here: hidden balances hide this one too.
     static func balanceLine(_ balance: Balance, locale: Locale = .current,
                             mask: String? = nil) -> String {
         let amount = mask ?? money(balance.amount, code: balance.code, locale: locale)
@@ -482,7 +482,7 @@ struct CardSpendRoom: Equatable {
     /// `mask` — see `currencyLine`. The two quiet answers below carry no money
     /// at all, so they are unaffected by it: "nothing spent" is a fact about
     /// activity, not an amount, and hiding it would say less than the truth.
-    /// THE LEDE (prd §585) — what the card spent, as a figure.
+    /// THE LEDE — what the card spent, as a figure.
     ///
     /// **§374's mask is honoured and that is what decides the `numeric`.** When
     /// balances are hidden the figure IS the mask, and no `numeric` is handed
@@ -539,14 +539,13 @@ struct CardSpendRoom: Equatable {
             return String(localized: "\(spendsLabel(room.allTime, unit: room.unit)) before that")
         }
         if let change = deltaLabel(lead) { return change }
-        // No prior window: the count alone (prd §1416).
+        // No prior window: the count alone.
         if lead.prior == nil { return spendsLabel(lead.spends, unit: room.unit) }
         return String(localized: "\(spendsLabel(lead.spends, unit: room.unit)) · about the same as the 30 days before")
     }
 
     /// The quiet line at the foot: how long the card has been unused. What
-    /// could not be priced and when a daily card settles are not narrated
-    /// (prd §1416).
+    /// could not be priced and when a daily card settles are not narrated.
     static func footnote(_ room: CardSpendRoom, now: Date = .now) -> String? {
         idleNote(newest: room.newest, now: now)
     }

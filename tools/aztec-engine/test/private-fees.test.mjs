@@ -122,7 +122,7 @@ check(s.error?.message === 'first' && s.calls.length === 2, 'when the account ca
   check((await failed.catch(e => e.message)) === 'boom' && (await after) === 'ok', 'a failed send does not hold the next one');
 }
 
-// --- an app's transaction (prd §1759) -------------------------------------------
+// --- an app's transaction -------------------------------------------
 const ME = '0x0AbC', FPC = '0x0516';
 check(appFee({ payer: undefined, me: ME, privateBalance: 5n, ownBalance: 0n }) === 'private', "an app's transaction with no payer is paid from the private balance");
 check(appFee({ payer: undefined, me: ME, privateBalance: 5n, ownBalance: 9n }) === 'private', '…before the account\'s own gas, which would name the account');
@@ -139,7 +139,7 @@ check(opts.from === ME && opts.wait.timeout === 9 && !('paymentMethod' in opts.f
 opts = payingOptions(undefined, { additionalScopes: [FPC], fee: { gasSettings } });
 check(opts.additionalScopes.join() === FPC && opts.fee.gasSettings === gasSettings, 'an app that sent no options still gets the payment');
 
-// --- an account with no gas is told before anything is sent (prd §1761) -----------
+// --- an account with no gas is told before anything is sent -----------
 {
   let sends = 0;
   const send = async () => { sends++; return 'r'; };
@@ -180,7 +180,7 @@ if (!process.env.SKIP_ADDRESS) {
 console.log(failures ? `private-fees: ${failures} failed` : 'private-fees: ok');
 process.exit(failures ? 1 : 0);
 
-// Pay many's limits (prd §1963): one payment is the fixed limits, each more
+// Pay many's limits: one payment is the fixed limits, each more
 // adds, five never pass a transaction's 6,000,000 L2 gas.
 import { limitsFor as _limitsFor, PRIVATE_FEES as _PF } from '../src/private-fees.js';
 import _test from 'node:test';

@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// **SEND TO A PAYMENT-APP HANDLE (prd §2034), drawn inside Move as Tacit's
-/// own Send is (§1976).** To is the handle on its app, picked in Send's To;
+/// **SEND TO A PAYMENT-APP HANDLE, drawn inside Move as Tacit's
+/// own Send is.** To is the handle on its app, picked in Send's To;
 /// From is USDC on Base, fixed; Amount is dollars on Move's keys. Ready is
 /// the receipt's facts (They get, Fee, Arrives, Through); after the hold,
-/// Status is one word that turns into the next (prd §1933).
+/// Status is one word that turns into the next.
 struct PeerSendSheet: View {
     @Bindable var move = PeerSendMove.shared
     let app: PeerApp
@@ -18,7 +18,7 @@ struct PeerSendSheet: View {
 
     @State private var amount = ""
     @State private var open: Open? = .amount
-    /// $ | USDC (prd §1931 item 5): one dollar is one USDC, so the switch
+    /// $ | USDC: one dollar is one USDC, so the switch
     /// changes only how the figure is said.
     @State private var inDollars = true
     private enum Open { case amount }
@@ -71,7 +71,7 @@ struct PeerSendSheet: View {
 
     // MARK: - The lines
 
-    /// **THE PAD'S TWO SIDES (prd §2076), AS EVERY SIBLING SEND DRAWS THEM
+    /// **THE PAD'S TWO SIDES, AS EVERY SIBLING SEND DRAWS THEM
     /// (2026-12-05 walk):** From is the one token it can leave as, USDC on
     /// Base (its mark's badge), fixed; To is the handle on its app.
     private var steps: [MoveDeckStep] {
@@ -107,7 +107,7 @@ struct PeerSendSheet: View {
 
     // MARK: - The receipt
 
-    /// Ready's facts (§2034 item 7): what they get, the fee, the app's wait
+    /// Ready's facts: what they get, the fee, the app's wait
     /// as a plain fact, and who carries it.
     @ViewBuilder private var receipt: some View {
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
@@ -134,7 +134,7 @@ struct PeerSendSheet: View {
 
     // MARK: - Status
 
-    /// One word that turns into the next (prd §1933): Asking Venmo,
+    /// One word that turns into the next: Asking Venmo,
     /// Signing, Waiting for a buyer, Paid.
     private var statusWord: (String, Color)? {
         switch move.step {

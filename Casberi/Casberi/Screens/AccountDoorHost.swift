@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// THE DOOR, HOSTED INSIDE A PRESENTED SHEET (prd §653). `AccountPage` routes
+/// THE DOOR, HOSTED INSIDE A PRESENTED SHEET. `AccountPage` routes
 /// a door through its ONE presentation; a sheet it presents cannot do that —
 /// it is already the presented one — so the key sheet gets this host, which
 /// catches the same http(s) doors, marks the return leg, and presents the
-/// in-app Safari sheet OVER it. Bankr's whole errand (§529) lives in the key
+/// in-app Safari sheet OVER it. Bankr's whole errand lives in the key
 /// sheet once a key exists; without this it went to real Safari and lost the
 /// paste it came back for.
 ///

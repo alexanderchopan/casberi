@@ -1,4 +1,4 @@
-// THE STEPS A SEND SHOWS (prd §1700w). A private transaction on Aztec takes
+// THE STEPS A SEND SHOWS. A private transaction on Aztec takes
 // about 20 seconds: checked on this phone, proved on this phone (7 to 11 s on
 // the native prover), handed to Aztec's node, then proposed in a block. The
 // app draws each step where the send was started (Move's three rows, the
@@ -48,7 +48,7 @@ export function sawSendTx() {
 export function endSend(ok, reason) {
   if (!watching) return;
   const end = { step: ok ? 'done' : 'failed', kind: watching.kind, sent: watching.sent };
-  // A failure's own words ride along (prd §1700x): the row it failed at says them.
+  // A failure's own words ride along: the row it failed at says them.
   if (!ok && reason) end.reason = String(reason).slice(0, 200);
   post(end);
   timed(end.step);

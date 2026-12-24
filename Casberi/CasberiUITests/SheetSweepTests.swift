@@ -1,6 +1,6 @@
 import XCTest
 
-/// THE SHEET SWEEP (prd §1308) — every sheet, tray and cover in the app,
+/// THE SHEET SWEEP — every sheet, tray and cover in the app,
 /// opened as a person opens it and closed the ways a person closes it.
 ///
 /// The list is `scripts/sheet-sweep.json`, held to the code by
@@ -19,7 +19,7 @@ import XCTest
 /// After each close, the screen under it must be back and take a touch, which
 /// is what a half-dismissed sheet or a stuck scrim fails: by default the
 /// control that opened it, else the entry's `afterSwipe` / `afterControl`.
-/// A step PUSHED inside a sheet (Sources' trays, prd §1238) is the case for
+/// A step PUSHED inside a sheet (Sources' trays) is the case for
 /// both: a pull down closes the whole sheet (the Feed is under it), and Back
 /// returns to the sheet's first page.
 ///
@@ -152,11 +152,11 @@ final class SheetSweepTests: XCTestCase {
                 again = open(w, steps, spec: spec, offscreen: offscreen)
             }
             if again {
-                // The keyboard covers the dock and the seat's Back (prd §865),
+                // The keyboard covers the dock and the seat's Back,
                 // so a person lowers it first: its return key, as they would.
                 lowerKeyboard(w)
                 // The one a person can reach: a sheet's step draws its own
-                // Back over the covered dock's (prd §1304), same label.
+                // Back over the covered dock's, same label.
                 let c = Self.element(w, control, hittable: true)
                 if c.waitForExistence(timeout: 6), w.hittable(c, within: 3) {
                     // By coordinate: an element tap that loses its hit test
@@ -243,7 +243,7 @@ final class SheetSweepTests: XCTestCase {
         } else if let n = step["swipeUp"] as? Int {
             for _ in 0..<n { w.app.swipeUp(velocity: .slow) }
         } else if let s = step["swipeLeftOn"] as? String {
-            // A horizontal row (the Feed's section tiles, prd §1328) keeps its
+            // A horizontal row (the Feed's section tiles) keeps its
             // last tiles off screen: swipe the row itself, never the page.
             let e = Self.element(w, s)
             if e.waitForExistence(timeout: 6) { e.swipeLeft(velocity: .slow) }
@@ -285,9 +285,9 @@ final class SheetSweepTests: XCTestCase {
         }
         if w.app.state != .runningForeground { return "the app stopped" }
         if let opener {
-            // A page whose ask takes the keyboard (prd §1302) gets it back
+            // A page whose ask takes the keyboard gets it back
             // when a pushed step pops, and the keyboard covers what is under
-            // it (§865): a person lowers it first, as before the control.
+            // it: a person lowers it first, as before the control.
             if opener.exists, !opener.isHittable { lowerKeyboard(w) }
             guard opener.waitForExistence(timeout: 6), w.hittable(opener, within: 4) else {
                 return "closed, but the screen under it does not take a touch"

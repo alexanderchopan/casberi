@@ -3,7 +3,7 @@ import ImageIO
 import SwiftData
 import UIKit
 
-/// SIMPLEFIN (2026-11-02, prd §1663) — the person's banks and cards, through
+/// SIMPLEFIN (2026-11-02) — the person's banks and cards, through
 /// SimpleFIN Bridge, a service THEY subscribe to (about $1.50 a month, billed
 /// to them) and connect their banks at.
 ///
@@ -20,7 +20,7 @@ import UIKit
 /// ## What it reads
 ///
 /// One request per pass: `GET <access>/accounts?version=2&start-date=…`.
-/// Balances are a STATE (§216): they compose into `SimpleFINStanding` and the
+/// Balances are a STATE: they compose into `SimpleFINStanding` and the
 /// Wallet's cash (`WalletCash`), never a row. Posted transactions land as
 /// rows; a pending one is not asked for, because nothing promises it keeps
 /// its id when it posts, and a row landed twice is a purchase counted twice.
@@ -112,7 +112,7 @@ enum SimpleFINLogos {
     /// The demo's one bank connection (`DemoSeedAll`'s SimpleFIN rows,
     /// `WalletCash.demoHeld`).
     static let demoConnID = "demo"
-    /// Chase Mobile's App Store icon, bundled once (prd §1702).
+    /// Chase Mobile's App Store icon, bundled once.
     static let demoBankMark = "brand-chase"
 
     /// Smaller than this draws as a smear at a row's size.
@@ -143,7 +143,7 @@ enum SimpleFINLogos {
     /// from a `.task`, never a body.
     static func image(connID: String) -> UIImage? {
         // The demo's bank is Chase, its mark bundled (the demo reaches
-        // nothing, §483; prd §1702): its connection wears Chase's own icon,
+        // nothing): its connection wears Chase's own icon,
         // as a real one wears the icon off its bank's site.
         if DemoMode.isActive, connID == demoConnID {
             return UIImage(named: demoBankMark)
@@ -216,7 +216,7 @@ enum SimpleFINConnect {
     /// A pasted Setup Token, claimed; or a pasted Access URL, checked. Either
     /// way the Access URL is stored only once the bridge has ANSWERED with it
     /// (a read that comes back 200), so a seat never reads connected on a
-    /// credential nothing has accepted (§83). The page and `-simplefinConnect`
+    /// credential nothing has accepted. The page and `-simplefinConnect`
     /// share this, so the probe drives the path the person does.
     @MainActor
     static func connect(_ raw: String) async -> Outcome {
@@ -389,7 +389,7 @@ enum SimpleFINIngest {
             let institution = account.connID.flatMap { institutions[$0] }
             for t in account.transactions where !t.pending {
                 // A zero is no money moving (the demo sends "00.00"): never
-                // a "Refunded · $0.00" row (§83).
+                // a "Refunded · $0.00" row.
                 guard let posted = t.posted, let amount = t.amount, amount != 0,
                       let currency = account.currency else { continue }
                 let ref = SimpleFINShape.ref(conn: account.connID, account: account.id, transaction: t.id)
@@ -454,7 +454,7 @@ enum SimpleFINWatch {
             return
         }
         // No money in the line: it is drawn in Apps, and money is the
-        // Wallet's alone (prd §1111). The banks it reads prove the read.
+        // Wallet's alone. The banks it reads prove the read.
         let standing = SimpleFINState.standing
         let banks = standing.institutions
         let proof = banks.isEmpty

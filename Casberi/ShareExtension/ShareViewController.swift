@@ -6,7 +6,7 @@ import ImageIO
 
 /// The share extension — capture in one gesture (S3). Text, URLs, and images
 /// land as things in the shared store, each where you would look for it
-/// later (prd §1200, `ShareHome`): an article in Reading, a video or a show
+/// later (`ShareHome`): an article in Reading, a video or a show
 /// in Media, your words and pictures in Notes. No question at share time; the
 /// pill names the place, then dismisses itself.
 final class ShareViewController: UIViewController {
@@ -32,7 +32,7 @@ final class ShareViewController: UIViewController {
 
     /// Reads the first usable attachment, writes a Thing and says where it
     /// went. Nil when nothing was kept: a picture that would not decode is
-    /// "Couldn't save", never an empty row (prd §83).
+    /// "Couldn't save", never an empty row.
     private func save() async -> ShareHome? {
         guard
             let item = (extensionContext?.inputItems.first as? NSExtensionItem),
@@ -127,7 +127,7 @@ final class ShareViewController: UIViewController {
     /// app's share, or a non-web source), same as any other link.
     private func linkThing(for url: URL, home: ShareHome, item: NSExtensionItem, pageInfo: [String: Any]?) -> Thing {
         // A zk.money link (2026-10-11): a payment link's claim secret never
-        // reaches the row, only this device's Keychain (prd §1384), and
+        // reaches the row, only this device's Keychain, and
         // nothing of the page is kept beside it.
         if let zk = ZkMoneyLink.capture(url: url, text: url.absoluteString) {
             let thing = Thing(kind: .link, title: zk.title, content: zk.content, source: home.source)
@@ -190,7 +190,7 @@ final class ShareViewController: UIViewController {
         let context = ModelContext(container)
         context.insert(thing)
         // A payment link's secret is kept only for a row that is a link and
-        // is being saved (prd §1384); a note holding one keeps it scrubbed.
+        // is being saved; a note holding one keeps it scrubbed.
         if thing.kind == .link { ZkMoneyClaims.commit(thing) }
         // `saveHonestly` is a Bool; the `!= nil` this replaced compared an
         // Optional-promoted Bool and passed every failed save as "Saved".

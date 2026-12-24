@@ -11,7 +11,7 @@ import SwiftUI
 /// the whole arm leaning −9° about (50, 50) — the angle the octopus's head
 /// leaned. Change one file, change the other.
 ///
-/// Colors live here in the design layer (§8 — components hold zero raw hex).
+/// Colors live here in the design layer (components hold zero raw hex).
 /// The suckers are drawn in the GROUND color, not a dark ink, so they read as
 /// holes punched through the arm the way the artwork intends.
 struct CasberiMark: View {
@@ -33,7 +33,7 @@ struct CasberiMark: View {
 
     /// The brand hue, and the only one. Lives in the token layer now
     /// (`DS.brand`) because the feed's day dividers took the same hue
-    /// (prd §740) and two spellings of one hex is one hex too many.
+    /// and two spellings of one hex is one hex too many.
     static let pink = DS.brand
     /// Whatever the mark is standing on — black in dark, white in light. The
     /// suckers are this, so they punch rather than print.
@@ -163,8 +163,8 @@ extension CasberiMark {
 /// The app icon itself, as the home screen shows it: §1708's cursive C on its
 /// black tile, the corner iOS gives an icon. `tentacle.py` writes the image
 /// (`casberi-app-icon`) from the icon's drawing. Worn where Casberi stands as
-/// itself to someone else: your default face (§1708) and every share card's
-/// foot (§1711).
+/// itself to someone else: your default face and every share card's
+/// foot.
 struct CasberiAppIcon: View {
     var size: CGFloat = 28
 

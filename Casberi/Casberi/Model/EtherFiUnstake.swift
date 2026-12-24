@@ -50,7 +50,7 @@ import SwiftData
 /// states them in its Locked tray ("2.4 ETH unstaking") — never priced, per
 /// that type's rule 2.
 enum EtherFiUnstake {
-    /// One room with `EtherFiCash` — see its `source` for why (prd §311).
+    /// One room with `EtherFiCash` — see its `source` for why.
     static let source = EtherFiCash.source
 
 

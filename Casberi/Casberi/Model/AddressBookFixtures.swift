@@ -1,6 +1,6 @@
 import Foundation
 
-/// The demo's own addresses, withheld from iCloud (2026-09-01, prd §549).
+/// The demo's own addresses, withheld from iCloud (2026-09-01).
 ///
 /// **The bug this closes shipped, and it reached real people.** `WalletStore`
 /// has had a fixture rail since it started mirroring — `syncSnapshot` withholds
@@ -38,7 +38,7 @@ extension AddressBook {
     /// the same key `entries` is keyed by.
     static let fixtureKeys: Set<String> = {
         var out = Set(WalletStore.fixtureAddresses.map { key(for: $0) })
-        // The retired names too (prd §1318): a book an older demo seeded still
+        // The retired names too: a book an older demo seeded still
         // holds them, and only a fixture key lets the rail sweep one.
         for name in DemoSeedAll.demoCounterparties.map(\.name)
             + DemoSeedAll.retiredDemoCounterparties {

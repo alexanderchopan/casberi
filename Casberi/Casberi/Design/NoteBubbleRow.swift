@@ -6,7 +6,7 @@ import SwiftUI
 /// type, a voice note led by its wave. This retires New York for the list
 /// (`dsYourWords`, which the open note keeps) and the lead box that drew the
 /// newest note as a headline over the rest. No day and no age, as before
-/// (prd §969, 2026-12-05): newest first says the order.
+/// (2026-12-05): newest first says the order.
 struct NoteBubbleRow: View {
     let thing: Thing
 

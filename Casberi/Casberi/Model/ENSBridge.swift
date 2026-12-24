@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// The ENS seat (2026-08-29, prd §534) — follow a name, and know where it
+/// The ENS seat (2026-08-29) — follow a name, and know where it
 /// stands. Keyless: ENS's own metadata service answers BY NAME, one GET, no
 /// account, no key, no hashing.
 ///
@@ -234,7 +234,7 @@ enum ENSState {
         /// written at all.
         var unregistered: Bool = false
         /// This name came from a watched wallet — set when the seat ADOPTS an
-        /// `ENSExpiry` row (2026-08-31, prd §540). It decides one sentence on
+        /// `ENSExpiry` row (2026-08-31). It decides one sentence on
         /// the renew card: renewing is permissionless, so paying for a name
         /// you don't own does NOT transfer it, and somebody renewing their own
         /// name shouldn't be told that.
@@ -246,7 +246,7 @@ enum ENSState {
         /// The trap `WalletStore.WatchedAddress.updatedAt` documents, and the
         /// one §312 hit in `RSSStore.Feed`.
         var fromWallet: Bool? = nil
-        /// The owner moved this name to ENSv2 (prd §1585), which decides its
+        /// The owner moved this name to ENSv2, which decides its
         /// grace period. Optional for the reason `fromWallet` is.
         var migrated: Bool? = nil
         var readAt: Date
@@ -330,7 +330,7 @@ enum ENSIngest {
         var added = 0
         var reached = false
         for name in names {
-            // Keyed by labelhash since ENSv2 (prd §1573): a name-keyed read is
+            // Keyed by labelhash since ENSv2: a name-keyed read is
             // a 400 for every name, which this loop would have skipped forever.
             guard let url = ENSName.metadataURL(for: name) else { continue }
             let (json, status) = await IngestSupport.getJSONStatus(url, service: "ENS")
@@ -393,7 +393,7 @@ enum ENSIngest {
             if let registered = facts?.registered, row.grantedAt != registered {
                 row.grantedAt = registered
             } else if let stamped = row.grantedAt, ENSName.isReservationStamp(stamped) {
-                // Stamped by a read between ENSv2's copy and this fix (prd §1585).
+                // Stamped by a read between ENSv2's copy and this fix.
                 row.grantedAt = nil
             }
             retag(row, stage: ENSName.stage(expiry: expiry, migrated: migrated))
@@ -420,7 +420,7 @@ enum ENSIngest {
         // A name you were WAITING ON got taken. Never says by whom, and never
         // says it wasn't you: the registrar publishes the registration, not who
         // pressed the button in which app, and naming a stranger on that basis
-        // would be a claim we can't support (§83).
+        // would be a claim we can't support.
         if previous.unregistered, let now = expiry {
             added += moment(
                 ref: "ens:registered:\(name):\(Int(now.timeIntervalSince1970))",

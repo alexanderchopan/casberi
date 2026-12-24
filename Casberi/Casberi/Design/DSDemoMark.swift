@@ -1,15 +1,15 @@
 import SwiftUI
 
 /// **THE DEMO'S STANDING MARK IS A PILL THAT FLOATS, AND NOTHING ON THE PAGE
-/// MOVES FOR IT (prd §919, 2026-09-25).**
+/// MOVES FOR IT (2026-09-25).**
 ///
-/// The marking was a `safeAreaInset` on the top of `MainSurface` (§591, §864):
+/// The marking was a `safeAreaInset` on the top of `MainSurface`:
 /// every demo screen's lead began a band lower than the same room outside the
 /// demo, it was the one piece of chrome left on the top edge after §752 and
 /// §767, and a pushed screen — resolved past that inset — carried no marking
 /// at all. The user asked whether content sitting somewhere else than in the
 /// real app takes away from the demo. Mocked on the real rooms, an overlay has
-/// nowhere to float: every room opens on the box (§906) and the lead's
+/// nowhere to float: every room opens on the box and the lead's
 /// statement starts at the well's top, so every overlay landed on the one
 /// sentence a room exists to say. §919 had the well ABSORB it; since §930 put
 /// the room's title first, every screen RESERVES the band instead
@@ -26,17 +26,17 @@ enum DSDemoMark {
     /// A control gets a control's hit size — not the 34pt recording-indicator
     /// height the glass capsule had, which is what made it read as status.
     static let pillHeight: CGFloat = DS.Hit.min
-    /// One step of air off the top edge (§752; the room gear it stood level
-    /// with is gone, §937).
+    /// One step of air off the top edge (the room gear it stood level
+    /// with is gone).
     static let pillTop: CGFloat = DS.Space.s2
     /// The air between the pill's foot and the first line under it.
     static let gap: CGFloat = DS.Space.s2
 
     /// Whether the mark is on screen at all: the demo is active and this is
-    /// not a marketing capture (`DemoCapture`, the one door, §864).
+    /// not a marketing capture (`DemoCapture`, the one door).
     static var marking: Bool { DemoMode.isActive && !DemoCapture.hidesMarking }
 
-    /// **ON THE PHONE THE MARK RIDES THE BAND (prd §1322, user: "i thought
+    /// **ON THE PHONE THE MARK RIDES THE BAND (user: "i thought
     /// we were going to do something different w/ the demo bar so it
     /// doesn't push everything down … maybe in the bottom between the glass
     /// pill and wallet button").** A small tag between the band's two ends
@@ -50,7 +50,7 @@ enum DSDemoMark {
         #endif
     }
 
-    /// **ON THE MAC THE MARK IS THE WINDOW TITLE (prd §1405).** "Demo · Not
+    /// **ON THE MAC THE MARK IS THE WINDOW TITLE.** "Demo · Not
     /// your things" in the title bar, drawn visible for the demo's length,
     /// and Exit Demo in the Casberi menu; no pill floats over the list and
     /// no screen reserves a band.
@@ -73,7 +73,7 @@ enum DSDemoMark {
 /// failure (`ds-template-audit.py` check C), and this one is a template with
 /// one caller, `DemoBanner`.
 struct DSDemoPill<Label: View>: View {
-    /// The band's tag takes the band's height (prd §1322); the top pill a
+    /// The band's tag takes the band's height; the top pill a
     /// control's.
     var height: CGFloat = DSDemoMark.pillHeight
     @ViewBuilder let label: Label
@@ -86,9 +86,9 @@ struct DSDemoPill<Label: View>: View {
                 .frame(minHeight: height)
                 .background(DS.tint, in: Capsule(style: .continuous))
                 .contentShape(Capsule(style: .continuous))
-                // Drawn at its height, targeted at the floor (prd §1389).
+                // Drawn at its height, targeted at the floor.
                 .dsTapTarget(Capsule(style: .continuous))
-                // The floating layer casts; content does not (§759). Without
+                // The floating layer casts; content does not. Without
                 // it a flat blue pill reads as painted onto the well.
                 .shadow(color: DS.cardShadow, radius: 12, x: 0, y: 8)
         }

@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import UIKit
 
-/// The address book's shared pieces (prd §169, 2026-07-21): the kind mark, the
+/// The address book's shared pieces (2026-07-21): the kind mark, the
 /// copy button every row carries, the name-an-address sheet, and the address
 /// card behind a tap.
 
@@ -33,7 +33,7 @@ extension AddressBook.Entry {
     /// the person chose and keep printing both.
     ///
     /// When dropping it leaves NOTHING — an unnamed address with no history,
-    /// no resolved kind and no provenance — the line is ABSENT (prd §461, seen
+    /// no resolved kind and no provenance — the line is ABSENT (seen
     /// on a device). It used to bring the short form back, which on a row whose
     /// NAME is already that short form printed the same string twice, one line
     /// under the other. That shape was masked while every such row also carried
@@ -47,7 +47,7 @@ extension AddressBook.Entry {
     /// Only that one shape goes absent: a row keeps its short form whenever the
     /// name is a real name, because there the address is the second fact rather
     /// than the same fact again.
-    /// `activity` gained its DATE on 2026-08-22 (prd §440). "12 together"
+    /// `activity` gained its DATE on 2026-08-22. "12 together"
     /// reads identically whether the last of those twelve was on Tuesday or
     /// in 2023, so the count alone could not separate a correspondent from a
     /// stranger — which is the distinction a book of forty is read for. The
@@ -55,7 +55,7 @@ extension AddressBook.Entry {
     /// count to attach it to: a date with no dealings behind it would be
     /// describing something the count says didn't happen.
     /// `standingIn` is a name the ADDRESS set for itself that the row is
-    /// drawing in place of an auto name (prd §597). It makes the row a named
+    /// drawing in place of an auto name. It makes the row a named
     /// one, which is what brings the short form back to this line: once the
     /// name reads `ross.wei`, the address is the second fact rather than the
     /// same fact twice, which is the exact condition the `autoNamed` rule
@@ -83,7 +83,7 @@ extension AddressBook.Entry {
         if !autoNamed { parts.append(short) }
         if let activity, activity.count > 0 {
             parts.append(String(localized: "\(activity.count) together"))
-            // WHEN left the subline for the trailing edge (prd §462) — §443's
+            // WHEN left the subline for the trailing edge — §443's
             // column ruling, applied to the book: identity reads down the left,
             // recency down the right, so a stale contact is found by scanning
             // one edge instead of parsing every line.
@@ -108,7 +108,7 @@ extension AddressBook.Entry {
 }
 
 
-/// Where a book row's tap can go (prd §440) — ONE presentation per screen.
+/// Where a book row's tap can go — ONE presentation per screen.
 ///
 /// A route rather than three `.sheet` modifiers, for the reason FeedScreen
 /// learned the hard way and this file's own callers have re-learned twice:
@@ -117,11 +117,11 @@ extension AddressBook.Entry {
 /// the same three doors and neither grows a fourth of its own.
 enum AddressBookSheetRoute: Identifiable {
     case entry(AddressBook.Entry)
-    /// The filing sheet (prd §440).
+    /// The filing sheet.
     case move(AddressBook.Entry)
     case newGroup
     /// What a settled WalletConnect session handed over, on its way to the
-    /// picker (2026-08-13, prd §376). Routed through this enum rather than
+    /// picker (2026-08-13). Routed through this enum rather than
     /// hung off the manager as a fourth `.sheet` for the reason above.
     case connectPicker([WalletConnectBridge.ConnectedAccount])
 
@@ -161,7 +161,7 @@ struct AddressMark: View {
                             .foregroundStyle(DS.textSecondary)
                     }
             } else if entry.kind.isMonogram {
-                // A CONTACT or a SOCIAL profile (prd §498) — a who with no
+                // A CONTACT or a SOCIAL profile — a who with no
                 // address behind it. `WalletFace` derives its pattern from the
                 // address, so handing it `contact:AB12…` would draw a
                 // confident identicon of a string nobody will ever see: noise
@@ -192,7 +192,7 @@ struct AddressMark: View {
                     }
                     .clipShape(Circle())
             } else {
-                // CIRCULAR (prd §433, 2026-08-21). This view's own header has
+                // CIRCULAR (2026-08-21). This view's own header has
                 // said "a wallet is a WHO … everything else is machinery and
                 // wears a square glyph" since §169, and the roster shelf drew
                 // it that way — but every OTHER use of this mark took
@@ -220,7 +220,7 @@ struct AddressMark: View {
                     .clipShape(Circle())
             }
         }
-        // WHERE IT WAS MET, on the face itself (prd §498, user ruling —
+        // WHERE IT WAS MET, on the face itself (user ruling —
         // "vibenet maybe we don't need a badge if its an attribute someone
         // could just filter for it? … or the icon could replace the avatar
         // they have for their accounts but that may get wonky").
@@ -250,7 +250,7 @@ struct AddressMark: View {
         //
         // What a face carries here is identity and nothing else: their
         // picture, or an identicon of their address, or a silhouette.
-        // The kind reveal (prd §171, 2026-07-22). Detection lands
+        // The kind reveal (2026-07-22). Detection lands
         // asynchronously — `eth_getCode` answers a beat after the row is on
         // screen — and the mark used to hard-swap from face to square glyph.
         // Now it turns over: the app worked out WHAT this address is while you
@@ -293,8 +293,8 @@ struct CopyAddressButton: View {
         /// a filled container (`WalletScreen.manualPairingCard`), where a
         /// second fill would nest two grounds.
         case inline
-        // `pill` (glyph and word in a capsule, prd §446) is GONE with prd
-        // §746: the address card's copy is `DSCopyRow` now, a row.
+        // `pill` (glyph and word in a capsule) is GONE with prd
+        // the address card's copy is `DSCopyRow` now, a row.
     }
 
     let address: String
@@ -347,7 +347,7 @@ struct CopyAddressButton: View {
     }
 }
 
-/// The address's chunks, wrapped and CENTRED (prd §446).
+/// The address's chunks, wrapped and CENTRED.
 ///
 /// `FlowLayout` (`ThingSheetView`) is leading-aligned and takes one spacing for
 /// both axes; an address block needs its rows centred under the name and a
@@ -409,10 +409,10 @@ private struct AddressChunkFlow: Layout {
     }
 }
 
-/// The address card (prd §169) — one address, everything the app honestly
+/// The address card — one address, everything the app honestly
 /// knows about it: its name, what it is, the address itself with Copy, and
 /// your own history together, pulled from the corpus. Purely informational —
-/// watching lives solely on the book row's own star (prd §202), so the same
+/// watching lives solely on the book row's own star, so the same
 /// setting isn't a control in two places at once.
 ///
 /// The history section is what makes this Casberi's rather than a contacts
@@ -424,7 +424,7 @@ private struct AddressChunkFlow: Layout {
 /// the two can never show different sets. Two kinds of belonging:
 ///   • a Wallet transaction where this address was the COUNTERPARTY (the
 ///     original "your history together" — someone you transacted with), and
-///   • a Peer fill or Privacy Pools deposit MADE BY this address (prd §207):
+///   • a Peer fill or Privacy Pools deposit MADE BY this address:
 ///     those seats ride the watched wallets and have no separate home, so a
 ///     watched wallet's own fills and deposits live on its address-book card.
 /// `walletAddress` is the owner both bridges stamp on every thing they land.
@@ -435,13 +435,13 @@ private struct AddressChunkFlow: Layout {
 
 struct AddressCard: View {
     let entry: AddressBook.Entry
-    /// Send to this address (prd §1772): supplied by a host that can close
-    /// itself and raise Move after; nil draws no tile (§83).
+    /// Send to this address: supplied by a host that can close
+    /// itself and raise Move after; nil draws no tile.
     var onSend: ((String) -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Environment(\.openURL) private var openURL
-    /// The sentence and the undo an unwatch owes (prd §511) — see
+    /// The sentence and the undo an unwatch owes — see
     /// `overflowMenu`. Re-added deliberately: §461 retired this card's
     /// `bridges` environment on the grounds that an unread `@Environment` is a
     /// standing claim about a dependency that is not real, and this one IS.
@@ -451,14 +451,14 @@ struct AddressCard: View {
     // and the same reasoning the `bridges` note below gives applies: an unread
     // `@Environment` is a standing claim that this sheet depends on something
     // it does not.
-    // `bridges` is back (prd §1504): the unwatch this card raises drops the
+    // `bridges` is back: the unwatch this card raises drops the
     // seats that rode the wallet (Safe, Privy) at once, through the catalog
     // store. §461 retired it while the card watched nothing.
     @Environment(BridgeStore.self) private var bridges
     private var book = AddressBook.shared
-    /// Naming happens IN PLACE now (prd §444) — see `nameField`.
+    /// Naming happens IN PLACE now — see `nameField`.
     @State private var editingName = false
-    /// The bar's Name asks who this is first (prd §1967, §1775's tray).
+    /// The bar's Name asks who this is first (§1775's tray).
     @State private var askingWho = false
     @FocusState private var nameFocused: Bool
     @State private var nameDraft = ""
@@ -469,19 +469,19 @@ struct AddressCard: View {
     /// Bumped when a rename actually rewrote landed titles — the history rows
     /// stagger their cross-fade off it. See `rename(to:)`.
     @State private var renameCascade = 0
-    /// What this address can move right now (prd §372). nil until the read
+    /// What this address can move right now. nil until the read
     /// answers — the section simply isn't there yet, rather than claiming a
     /// zero it hasn't earned.
     @State private var exposure: WalletApprovalExposure?
 
-    /// The primary names this address has set (prd §597), filled by the task
+    /// The primary names this address has set, filled by the task
     /// below. Empty until the read answers AND when it answered nothing —
     /// which is fine here precisely because both draw the same thing: no row.
     /// The distinction that matters (asked vs never asked) is kept by
     /// `AddressNames`, which is what stops the read being bought again.
     @State private var primaryNames: [AddressNames.Entry] = []
 
-    /// WHETHER THIS ADDRESS BELONGS TO A VERIFIED HUMAN (prd §785), READ off
+    /// WHETHER THIS ADDRESS BELONGS TO A VERIFIED HUMAN, READ off
     /// the store rather than copied into `@State` (`/code-review`, 2026-09-16).
     ///
     /// A copy taken after `fill` returned was wrong whenever the same address
@@ -494,13 +494,12 @@ struct AddressCard: View {
     ///
     /// `.unknown` and `.absent` both draw NOTHING — World ID's book holding no
     /// verification for an address is the ordinary answer for almost every
-    /// address on earth, and drawing it would read as a claim about the person
-    /// (§83).
+    /// address on earth, and drawing it would read as a claim about the person.
     private var worldStatus: WorldID.Status {
         WorldIDSource.shared.status(for: entry.address)
     }
 
-    /// THE NAME THAT ARRIVED WHILE YOU WERE LOOKING (prd §599) — the one
+    /// THE NAME THAT ARRIVED WHILE YOU WERE LOOKING — the one
     /// string `AddressArrivingName` types in, and nil on every visit where
     /// nothing was learned.
     ///
@@ -511,7 +510,7 @@ struct AddressCard: View {
     /// types exactly the one that came off the wire.
     @State private var arrivedName: String?
 
-    /// A COPY JUST HAPPENED (2026-08-27, prd §502). Two pieces of state
+    /// A COPY JUST HAPPENED (2026-08-27). Two pieces of state
     /// because they answer two different questions and one of them is a fact:
     /// `copyToken` runs the sweep (decoration, dropped under Reduce Motion),
     /// `copyOpen` unfolds the house short form into the whole address for a
@@ -557,7 +556,7 @@ struct AddressCard: View {
     var body: some View {
         DSSheetStack {
             ScrollView {
-                // ONE fetch per body pass (2026-08-22, prd §444). `history` is
+                // ONE fetch per body pass (2026-08-22). `history` is
                 // a computed property that walks the corpus, and it had two
                 // readers before this pass and would have had three after —
                 // the §441 cost, one screen down, arriving the same way it did
@@ -567,7 +566,7 @@ struct AddressCard: View {
                 VStack(spacing: 0) {
                     identityHeader
                     lookalikeBand
-                    // THE CONSUMER SIGNATURE (prd §499) — one row of equal
+                    // THE CONSUMER SIGNATURE — one row of equal
                     // tiles under the identity, which is what every profile
                     // people already know puts there. It replaces the Copy
                     // pill that used to hide in the identity block and the
@@ -587,7 +586,7 @@ struct AddressCard: View {
             .scrollIndicators(.hidden)
             .dsAdaptiveContentWidth()
             // The name hands off to the nav title as the header leaves
-            // (2026-08-22, prd §443). The subject of this sheet is an
+            // (2026-08-22). The subject of this sheet is an
             // identity, and until now it left the screen entirely the moment
             // you started reading the history that belongs to it. 96 is where
             // the 76pt face has cleared the bar; the fade is over the last 24
@@ -613,7 +612,7 @@ struct AddressCard: View {
             .dsSheetDismiss { dismiss() }
             .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
             // Someone you have, or a new name; the card stands in a stack,
-            // so the tray pushes inside it (prd §1238).
+            // so the tray pushes inside it.
             .dsOneSheet(isPresented: $askingWho, pushes: true) {
                 AddToContactTray(address: entry.address) { beginRename() }
                     .environment(chrome)
@@ -644,7 +643,7 @@ struct AddressCard: View {
                 let before = primaryNames.first?.name
                 await names.fill(entry.address)
                 let after = names.names(for: entry.address) ?? []
-                // AN ARRIVAL, not a redraw (prd §599). Three conditions and
+                // AN ARRIVAL, not a redraw. Three conditions and
                 // each rules out a different non-event: nothing was known a
                 // moment ago, something is now, and the card is standing under
                 // an auto name — so the string that landed is the one the
@@ -680,7 +679,7 @@ struct AddressCard: View {
 
     /// The face, the name, what it is, the address, and the groups it is filed
     /// under — everything answering "who is this", in one field wearing this
-    /// address's own colour (prd §443).
+    /// address's own colour.
     ///
     /// **There is no pour here any more (2026-08-22, user ruling).** It was the
     /// §171/§435 recipe, and on a device it drew a hard black line across the
@@ -696,7 +695,7 @@ struct AddressCard: View {
     /// behind them. Note this screen is a SHEET, which is why it diverges from
     /// the app-detail page and the token quick sheet, where the pour has the
     /// full page to run into.
-    /// **IT IS A PIECE OF PAPER NOW** (prd §498, user: *"should look like the
+    /// **IT IS A PIECE OF PAPER NOW** (user: *"should look like the
     /// activity sheets we have in terms of design … still look like a contact
     /// page … i want it to look nice"*).
     ///
@@ -720,7 +719,7 @@ struct AddressCard: View {
     /// centred and profile-sized (an identity leads with a face; a transaction
     /// leads with a disc in the corner), the address keeps its chunked
     /// monospace block, and the verbs stay on the paper. The hue is the
-    /// ADDRESS'S OWN (§444 — the face is made of the address, so the pour
+    /// ADDRESS'S OWN (the face is made of the address, so the pour
     /// behind it is that person's colour rather than a room's).
     private var identityHeader: some View {
         VStack(spacing: 0) {
@@ -730,7 +729,7 @@ struct AddressCard: View {
             HStack {
                 Spacer(minLength: 0)
                 if let stamp = identityStamp {
-                    // A WORD, NOT A CAPSULE (prd §583). This is a hand-rolled
+                    // A WORD, NOT A CAPSULE. This is a hand-rolled
                     // `DSStamp` — same slot, same `label15`, a wash at 0.14
                     // against that component's 0.16 — which is why the §583
                     // sweep of `DSStamp` did not reach it, and why it would
@@ -743,7 +742,7 @@ struct AddressCard: View {
                         .dsText(.label15)
                         .foregroundStyle(DS.textSecondary)
                         .frame(minHeight: 24)
-                        // IT LEAVES WHEN THE STATE DOES (prd §599). "Not kept"
+                        // IT LEAVES WHEN THE STATE DOES. "Not kept"
                         // is the state an address opened through a connections
                         // node is in, and naming it is what ends that state —
                         // `isInBook` flips in the same beat the title changes.
@@ -756,20 +755,20 @@ struct AddressCard: View {
             .frame(height: 22)
             .animation(DS.Motion.standard, value: identityStamp)
 
-            // THE FACE IS MADE OF THE ADDRESS (prd §444) — see `AddressReveal`.
+            // THE FACE IS MADE OF THE ADDRESS — see `AddressReveal`.
             // At `identityFace`, half again the old profile size: this is the
             // subject of the screen and on a consumer profile the face is the
             // first thing, not a thumbnail above a table.
             AddressMark(entry: current, size: Self.identityFace)
                 .addressFaceReveal(hue: pourHue, isFace: current.kind.glyph == nil)
-                // …entering at the size the row was drawing it (prd §502).
+                // …entering at the size the row was drawing it.
                 // OUTSIDE the reveal deliberately, so the ring grows with the
                 // face rather than being drawn at its final radius around a
                 // face that is still arriving.
                 .addressHeroArrival(size: Self.identityFace)
             nameField
                 .padding(.top, DS.Space.s3)
-            // The quiet tier (prd §569). With the name at the head rung this
+            // The quiet tier. With the name at the head rung this
             // is the fact BENEATH it — what kind of thing this is and its
             // short form — and at `body20` the head read as three tiers of
             // text under a face rather than a name with a caption.
@@ -780,7 +779,7 @@ struct AddressCard: View {
             bitcoinVintageLine
             worldIDLine
                 .animation(DS.Motion.standard, value: worldStatus)
-            // THE GROUP RIDES THE IDENTITY (prd §499) — where a contacts app
+            // THE GROUP RIDES THE IDENTITY — where a contacts app
             // puts somebody's company. It used to sit in the verb row beside
             // Copy, which made filing look like an action of the same weight
             // as copying an address; it is a fact about who this is.
@@ -793,7 +792,7 @@ struct AddressCard: View {
         // pours on the contact sheets they should just be ink"*).
         //
         // §499 replaced §495's receipt paper here with an ambient hue wash —
-        // the person's own colour (§444, the face is made of the address)
+        // the person's own colour (the face is made of the address)
         // falling to nothing behind the identity. The wash is gone; the sheet
         // takes the app's own ink like every other content surface.
         //
@@ -810,10 +809,10 @@ struct AddressCard: View {
     }
 
     /// The identity face — bigger than `DS.Face.profile` because this sheet's
-    /// subject IS the face (prd §499). Not added to the ramp: it is one
+    /// subject IS the face. Not added to the ramp: it is one
     /// screen's hero size, and `face-ramp-audit` reads the ramp for marks that
     /// repeat.
-    /// **THE NAME TAKES THE HEAD RUNG, BY LENGTH (prd §569).**
+    /// **THE NAME TAKES THE HEAD RUNG, BY LENGTH.**
     ///
     /// §499 gave this sheet a 96pt face and then set the person's name under
     /// it at `heading40` — the rung §506 rules "sets a sentence, never a
@@ -824,10 +823,10 @@ struct AddressCard: View {
     /// **It also fixes a real drift: the two states disagreed.** The editing
     /// `TextField` was `heading40` and the resting `Text` was `heading24`, so
     /// tapping the name to rename it changed its size. One rule now serves
-    /// both, which is what makes the in-place rename (§444) read as editing
+    /// both, which is what makes the in-place rename read as editing
     /// the thing rather than replacing it with a control.
     ///
-    /// A paragraph never takes it (§559). The threshold is smaller than the
+    /// A paragraph never takes it. The threshold is smaller than the
     /// feed lede's 56 because this name is CENTRED on a narrower column, so
     /// what fits is fewer characters — a long ENS subdomain keeps `heading24`
     /// rather than wrapping to four centred lines.
@@ -847,17 +846,16 @@ struct AddressCard: View {
         // named it. A contact or a social profile is never "kept" and is not
         // meant to be (`AddressBookPeople`: they are shown, not stored), so the
         // stamp read as a warning about a row that is working exactly as
-        // designed (prd §498, seen on a device).
+        // designed (seen on a device).
         if !isInBook, !current.kind.isMonogram { return String(localized: "Not kept") }
         return nil
     }
 
     /// Rename, and the door out of the book — the two verbs that are not this
-    /// screen's decision (prd §443).
+    /// screen's decision.
     ///
     /// The secondary verbs ride a "More" tile at the end of `actionTiles`, in
-    /// the content: nothing that acts sits at the top of a screen (prd §752,
-    /// §767), and this menu was a top-leading toolbar item until prd §782.
+    /// the content: nothing that acts sits at the top of a screen, and this menu was a top-leading toolbar item until prd §782.
     ///
     /// Drawn only when it holds a row (`hasOverflow`) — an empty menu is §83's
     /// dead control.
@@ -875,7 +873,7 @@ struct AddressCard: View {
             if canRename {
                 Button { beginRename() } label: { Label("Rename", systemImage: "pencil") }
             }
-            // THE WATCH VERB IS BACK, AS A MENU ROW (2026-08-29, prd §511),
+            // THE WATCH VERB IS BACK, AS A MENU ROW (2026-08-29),
             // partially reversing §461's removal of §446's pinned watch bar.
             //
             // §461 was right that a READING surface must not fetch, and the
@@ -908,8 +906,8 @@ struct AddressCard: View {
             //
             // Absent, never disabled, in the two states Watch cannot act: the
             // roster is full, or the row is a contact or social profile with no
-            // chain to read. Neither on the Mac, which carries no wallet
-            // (prd §1893): the list it would change is the phone's too.
+            // chain to read. Neither on the Mac, which carries no wallet:
+            // the list it would change is the phone's too.
             if WalletHere.isOn, isWatched {
                 Button(role: .destructive) {
                     WalletUnwatch.perform(current, context: modelContext, chrome: chrome, bridges: bridges)
@@ -917,7 +915,7 @@ struct AddressCard: View {
             } else if WalletHere.isOn, WalletStore.shared.canWatchMore, !current.kind.isMonogram {
                 Button {
                     // The BOOK's address, which is the resolved form — the same
-                    // identity this card has been showing (§212). A PLACEHOLDER
+                    // identity this card has been showing. A PLACEHOLDER
                     // name is not carried across as a roster label: it would
                     // pin `…44b1` as a chosen word and defeat §511's fold on
                     // the way back out.
@@ -929,8 +927,8 @@ struct AddressCard: View {
                 } label: { Label("Watch", systemImage: "eye") }
             }
             // The explorer is NOT offered here: the Explorer tile beside this
-            // menu is the one door out (prd §782, one verb in one place).
-            // NOT OFFERED FOR A WATCHED ADDRESS (prd §511). `WalletStore.add`
+            // menu is the one door out (one verb in one place).
+            // NOT OFFERED FOR A WATCHED ADDRESS. `WalletStore.add`
             // guarantees every watched wallet is also a book entry, so removing
             // the entry under a live watch leaves a wallet the app reads and
             // cannot name — and the very next sync would file it again under a
@@ -948,7 +946,7 @@ struct AddressCard: View {
         .accessibilityLabel(Text("More"))
     }
 
-    /// THE NAME, EDITED WHERE IT STANDS (2026-08-22, prd §444).
+    /// THE NAME, EDITED WHERE IT STANDS (2026-08-22).
     ///
     /// **Why the alert had to go.** Naming is the act this card exists for —
     /// `rename(to:)`'s own header says a name "rewrites every transaction
@@ -1000,7 +998,7 @@ struct AddressCard: View {
             Button { beginRename() } label: {
                 HStack(spacing: DS.Space.s2) {
                     // The NAME reveal (2026-08-01) — `AddressMark`'s kind
-                    // turn-over (prd §171) applied to the other half of the
+                    // turn-over applied to the other half of the
                     // question. An address added bare stands under its own
                     // short form; a beat later reverse ENS answers, or a
                     // typed `.eth` resolves and `reconcileAliases` re-keys
@@ -1008,7 +1006,7 @@ struct AddressCard: View {
                     // you are looking at it.
                     //
                     // …and when what answered is the ADDRESS ITSELF, it is
-                    // WRITTEN IN rather than cross-faded (prd §599). The two
+                    // WRITTEN IN rather than cross-faded. The two
                     // treatments run together and read as one moment: the
                     // scale swap carries the placeholder out while the name
                     // types itself over the space it left. See
@@ -1020,7 +1018,7 @@ struct AddressCard: View {
                         .id(shownName)
                         .animation(DS.Motion.standard, value: shownName)
                     if unnamed, canRename {
-                        // THE INVITATION RETIRES (prd §599). The pencil is
+                        // THE INVITATION RETIRES. The pencil is
                         // here because naming is the thing to do, so the
                         // moment it is done the mark has nothing left to ask
                         // for — and it used to vanish between two frames,
@@ -1059,7 +1057,7 @@ struct AddressCard: View {
     }
 
     /// The name the ADDRESS set for itself, drawn in place of an auto name
-    /// (prd §597) — the row's rule, so a row reading `ross.wei` opens a card
+    /// — the row's rule, so a row reading `ross.wei` opens a card
     /// that says the same thing rather than falling back to `…5a20`.
     ///
     /// `unnamed` still governs the pencil, and correctly: a name the address
@@ -1069,11 +1067,11 @@ struct AddressCard: View {
         return primaryNames.first?.name
     }
 
-    /// An auto name is drawn in TODAY's spelling (`...5a20`, prd §1553),
+    /// An auto name is drawn in TODAY's spelling (`...5a20`),
     /// whatever spelling an older build stored.
     private var shownName: String { standingIn ?? (unnamed ? current.short : current.name) }
 
-    /// Whether this card may be renamed at all (prd §498).
+    /// Whether this card may be renamed at all.
     ///
     /// A CONTACT and a SOCIAL profile are shut, and not because writing them
     /// is hard: their name belongs to the source that holds them — Apple's
@@ -1102,7 +1100,7 @@ struct AddressCard: View {
         rename(to: typed)
     }
 
-    /// THE ADDRESS, WHOLE (2026-08-22, prd §446).
+    /// THE ADDRESS, WHOLE (2026-08-22).
     ///
     /// **It was a middle-truncated capsule and that could never work here.**
     /// `truncationMode(.middle)` at 390pt cannot show forty-two characters, so
@@ -1118,7 +1116,7 @@ struct AddressCard: View {
     /// The first and last group sit one ramp step brighter because they are
     /// the ones every other surface shows (`WalletStore.shortAddress`), so the
     /// eye can find its footing before reading the middle.
-    /// EVERY ACCOUNT ITS OWN BLOCK (prd §498, user: *"what i am saying is an
+    /// EVERY ACCOUNT ITS OWN BLOCK (user: *"what i am saying is an
     /// account needs multiple address blocks"*).
     ///
     /// A merged person is reached in several places, and each of those is a
@@ -1134,14 +1132,14 @@ struct AddressCard: View {
     /// copy verb, because copying "their Farcaster handle" is a different act
     /// from copying "their Bluesky handle" and one pill could only ever do one
     /// of them.
-    /// **WAYS TO REACH THEM, AS ONE GROUP** (prd §499, user: *"think
+    /// **WAYS TO REACH THEM, AS ONE GROUP** (user: *"think
     /// about how Fantastical and Cardhop does its addresses"*).
     ///
     /// Cardhop's grammar exactly, and it is the fix for what the user called
     /// a database: the VALUE leads at reading size and the source is the small
     /// label above it — the inverse of a label column with mono values, which
     /// is a fact table however well it is spaced. The rows stand on no plate
-    /// (prd §782) and are separated by air rather than by dividers (no
+    /// and are separated by air rather than by dividers (no
     /// hairlines, ever); each carries a round icon disc and its own copy on
     /// the trailing edge.
     ///
@@ -1154,7 +1152,7 @@ struct AddressCard: View {
         if !lines.isEmpty {
             VStack(spacing: 0) {
                 ForEach(lines, id: \.value) { line in
-                    // A NEW WAY TO REACH THEM ARRIVING (prd §599). The names
+                    // A NEW WAY TO REACH THEM ARRIVING. The names
                     // land asynchronously — the card is already on screen when
                     // a registry answers — so this list GROWS while you read
                     // it, and the row used to appear between two frames. The
@@ -1171,7 +1169,7 @@ struct AddressCard: View {
                         didCopy(line.clipboard)
                     } label: {
                         HStack(spacing: DS.Space.s3) {
-                            // Bare and pink (prd §1268): no disc behind it.
+                            // Bare and pink: no disc behind it.
                             Image(systemName: line.glyph)
                                 .dsGlyph(.body)
                                 .foregroundStyle(DS.brandInk)
@@ -1182,7 +1180,7 @@ struct AddressCard: View {
                                     .foregroundStyle(DS.textTertiary)
                                     .lineLimit(1)
                                 // The value at READING size, in the rung's own
-                                // weight (§764) — this is the fact the row
+                                // weight — this is the fact the row
                                 // exists for.
                                 Text(line.value)
                                     .dsText(line.monospaced ? .mono20 : .body20)
@@ -1192,7 +1190,7 @@ struct AddressCard: View {
                                     .truncationMode(.middle)
                                     // The light runs through the characters
                                     // that were copied, in the hue the face is
-                                    // worked out from (prd §502).
+                                    // worked out from.
                                     .addressCopySweep(token: copyToken, hue: pourHue)
                             }
                             Spacer(minLength: DS.Space.s2)
@@ -1209,7 +1207,7 @@ struct AddressCard: View {
                     .transition(.scale(scale: 0.96).combined(with: .opacity))
                 }
             }
-            // On no plate (prd §782): the rows stand in the sheet's column.
+            // On no plate: the rows stand in the sheet's column.
             .padding(.horizontal, DS.Space.s4)
             .padding(.bottom, DS.Space.s6)
             // The unfold and the fold back, on the app's own spring.
@@ -1249,7 +1247,7 @@ struct AddressCard: View {
         // it was made: a handle or a pubkey, which has no house short form and
         // is read character by character, is still carried whole.
         let hex = ENS.isHexAddress(current.address)
-        // …EXCEPT for the beat after a copy (prd §502): the short form
+        // …EXCEPT for the beat after a copy: the short form
         // unfolds into the whole address, which is what the clipboard just
         // took. It folds back on its own — this is an answer to a verb, not a
         // second way to read the card.
@@ -1257,7 +1255,7 @@ struct AddressCard: View {
                                 value: hex && !copyOpen ? current.short : current.address,
                                 copyValue: current.address,
                                 glyph: "cube", monospaced: true)
-        // WHAT THIS ADDRESS CALLS ITSELF (prd §597) — its primary name on ENS,
+        // WHAT THIS ADDRESS CALLS ITSELF — its primary name on ENS,
         // Wei and Gwei, each a genuine way to reach it and so a row of this
         // list rather than a card of its own.
         //
@@ -1267,7 +1265,7 @@ struct AddressCard: View {
         //
         // No row is drawn for a service that answered nothing, and none is
         // drawn before the read returns — an address with no names and one we
-        // have not asked about must not look alike (§83).
+        // have not asked about must not look alike.
         return [address] + primaryNames.map { entry in
             ReachLine(label: entry.label, value: entry.name,
                       copyValue: entry.name,
@@ -1301,7 +1299,7 @@ struct AddressCard: View {
         }
     }
 
-    /// **THE ACTION TILES** (prd §499, §1772) — equal tiles under the identity,
+    /// **THE ACTION TILES** — equal tiles under the identity,
     /// the shape every consumer profile puts there.
     ///
     /// It replaces two things that were hiding: the Copy pill, which sat
@@ -1310,14 +1308,14 @@ struct AddressCard: View {
     /// this sheet is opened for; they get to look like verbs.
     ///
     /// A tile is ABSENT rather than disabled when its verb cannot run — a
-    /// person with no address has nothing to copy and no explorer to open
-    /// (§83), so the row simply narrows.
-    /// The last tile is `overflowMenu`, the card's secondary verbs (prd §782).
+    /// person with no address has nothing to copy and no explorer to open,
+    /// so the row simply narrows.
+    /// The last tile is `overflowMenu`, the card's secondary verbs.
     @ViewBuilder
     private var actionTiles: some View {
         let copyValue = reachLines.first?.clipboard
         HStack(spacing: DS.Space.s2) {
-            // **SEND LEADS, AND THE NOTE TILE IS GONE (prd §1772, user: "or
+            // **SEND LEADS, AND THE NOTE TILE IS GONE (user: "or
             // remove the jump to note?").** Four tiles at most; the note's
             // field stands on this card under them, so its tile was a jump
             // to something already on screen.
@@ -1337,7 +1335,7 @@ struct AddressCard: View {
                 // on Etherscan", which on a device overflowed its tile and
                 // stretched it wider than its two neighbours — the equal grid
                 // is what makes this row read as one control (seen on a
-                // device, prd §499). Which explorer it opens is a fact about
+                // device). Which explorer it opens is a fact about
                 // the destination, not about the button.
                 actionTile("arrow.up.right", String(localized: "Explorer")) {
                     DSHaptic.tap()
@@ -1352,7 +1350,7 @@ struct AddressCard: View {
         .padding(.bottom, DS.Space.s6)
     }
 
-    /// EVERY copy on this card runs through here (prd §502) — the tile's and
+    /// EVERY copy on this card runs through here — the tile's and
     /// the reach row's — so the two most-used verbs on the screen cannot come
     /// to answer differently, which is exactly what had happened: the row's
     /// own `CopyAddressButton` says "Copied" in place and the tile said
@@ -1426,8 +1424,8 @@ struct AddressCard: View {
         .accessibilityLabel(Text(current.address))
     }
 
-    /// Copy — a ROW under the address (prd §746; it was `CopyAddressButton`'s
-    /// `.pill`, a glyph and word in a faint capsule, prd §446).
+    /// Copy — a ROW under the address (it was `CopyAddressButton`'s
+    /// `.pill`, a glyph and word in a faint capsule).
     ///
     /// It used to take this address's own hue, along with `See all` and the
     /// verb bar, so the whole card read as one identity. That went with the
@@ -1443,7 +1441,7 @@ struct AddressCard: View {
     /// borrows the app's. Mirrors the mark's own round-vs-square rule, so the
     /// card's color says the same thing its face does.
     ///
-    /// A SMART ACCOUNT sits with the whos (2026-08-03, prd §294) — it's
+    /// A SMART ACCOUNT sits with the whos (2026-08-03) — it's
     /// somebody's wallet that happens to be made of code, and it keeps its
     /// identicon face for exactly that reason (see `AddressBook.Kind.glyph`).
     /// Colour has to agree with the face, or the card would say two things.
@@ -1459,7 +1457,7 @@ struct AddressCard: View {
         // A CONTACT or a SOCIAL profile is a who, so it sits with the faces —
         // but its "address" is a namespaced key rather than a real one, so the
         // hue is derived from the NAME. That keeps the pour behind the paper
-        // this person's own colour (§444) without pretending the key it was
+        // this person's own colour without pretending the key it was
         // derived from means anything.
         case .contact, .social: return WalletFace.tint(for: current.name)
         }
@@ -1481,7 +1479,7 @@ struct AddressCard: View {
     private var bitcoinVintageLine: some View {
         if BitcoinAddress.isWatchable(current.address),
            let sats = BitcoinBridge.cachedBalanceSats(for: current.address), sats > 0 {
-            // A BTC balance is a balance (prd §374). The vintage beside it is
+            // A BTC balance is a balance. The vintage beside it is
             // not — "oldest piece from March 2017" says when, not how much,
             // and it is the whole point of the line.
             let amount = BalancePrivacy.shared.value(BitcoinBridge.formatAmount(sats: sats))
@@ -1497,7 +1495,7 @@ struct AddressCard: View {
         }
     }
 
-    /// WORLD ID, WHEN THERE IS ONE (prd §785).
+    /// WORLD ID, WHEN THERE IS ONE.
     ///
     /// One line of type under the kind line, in the quiet tier where this card
     /// already keeps facts about the address rather than about you. It is not
@@ -1529,12 +1527,12 @@ struct AddressCard: View {
     }
 
     /// What it is, and where it came from — the naming DATE has moved to the
-    /// details list (prd §443). It was the weakest of the three facts and it
+    /// details list. It was the weakest of the three facts and it
     /// sat last, which reads as the punchline of the line introducing the
     /// person. An address reached through a door rather than through the book
     /// still says so here, because that one changes what the screen can claim.
     private var kindLine: String {
-        // §461'S MISSING FACT, RESTORED AS A FACT (prd §462). The watch bar
+        // §461'S MISSING FACT, RESTORED AS A FACT. The watch bar
         // left this card with the star, and with it the only place the sheet
         // said whether this is one of your own five — opened from the spine or
         // a transfer, a wallet you watch read as any stranger. A reading
@@ -1544,14 +1542,14 @@ struct AddressCard: View {
         // roster and nowhere else). It REPLACES the kind word rather than
         // joining it: "Wallet · One of your wallets" says wallet twice.
         // The WATCHED and NOT-KEPT clauses moved to the paper's stamp
-        // (prd §498) — they are states, the stamp is where a state goes, and
+        // — they are states, the stamp is where a state goes, and
         // saying them here as well is §366's read-it-twice.
         var parts: [String] = []
         // A contact or a social profile says nothing about kind — its
         // provenance ("Contacts", "Bluesky · @uma") already names what it is,
         // and "Wallet" would be a fabrication on both.
         if !current.kind.isMonogram {
-            // A World App account says so (prd §797). The evidence is its World
+            // A World App account says so. The evidence is its World
             // App username, forward-verified — the module a World App wallet
             // carries is Safe's standard 4337 module and proves nothing on its
             // own. A contract or a key never becomes one.
@@ -1587,10 +1585,10 @@ struct AddressCard: View {
     // MARK: - Trouble
 
     /// The address(es) already in this book that PRINT the same as this one
-    /// (2026-08-01), as a FIELD rather than a card (prd §443), with the
-    /// comparison MADE rather than asked for (2026-08-22, prd §444).
+    /// (2026-08-01), as a FIELD rather than a card, with the
+    /// comparison MADE rather than asked for (2026-08-22).
     ///
-    /// It stands on the page with no ground of its own (prd §782, user: "remove
+    /// It stands on the page with no ground of its own (user: "remove
     /// that red background"): the words are red, like the thing sheet's
     /// transfer warning, and that is what sets it apart from the rows around it.
     /// Both addresses print in full and un-truncated, which is the only form
@@ -1687,7 +1685,7 @@ struct AddressCard: View {
             return Text(verbatim: segment.text)
                 .foregroundStyle(DS.destructiveInk)
                 // The one character that parts them: a fact, so it takes the
-                // medium weight as well as the ink (§764).
+                // medium weight as well as the ink.
                 .fontWeight(.medium)
         case .differing:
             return Text(verbatim: segment.text).foregroundStyle(DS.textPrimary)
@@ -1715,7 +1713,7 @@ struct AddressCard: View {
     }
 
     /// Whether a case difference between these addresses is a difference at
-    /// all (prd §444).
+    /// all.
     ///
     /// EIP-55 encodes a checksum in the CASE of a hex address's letters, so one
     /// address legitimately prints `0xAbC…` here and `0xabc…` there — comparing
@@ -1733,7 +1731,7 @@ struct AddressCard: View {
 
     // MARK: - The spine
 
-    /// ONE DATED SPINE (2026-08-22, prd §446) — see `AddressSpine`.
+    /// ONE DATED SPINE (2026-08-22) — see `AddressSpine`.
     ///
     /// It replaces `lede` / `reachedWallets` / `historySection` / `detailsList`,
     /// which were four treatments of one shape: a dated fact about this
@@ -1753,10 +1751,10 @@ struct AddressCard: View {
     private func spine(_ things: [Thing]) -> some View {
         let events = spineEvents(things)
         if !events.isEmpty {
-            // ACTIVITY, named the way Wallet names it (prd §499) — the list
+            // ACTIVITY, named the way Wallet names it — the list
             // ran straight out of the note with no header, so two unlike
             // sections read as one run of rows.
-            // The Feed's section name (prd §1268), no glyph (prd §1814).
+            // The Feed's section name, no glyph.
             HStack(spacing: DSRoomChassis.headGap) {
                 Text("Activity")
                     .dsText(.heading24)
@@ -1773,21 +1771,21 @@ struct AddressCard: View {
             .padding(.horizontal, DS.Space.s4)
             .padding(.top, DS.Space.s4 + 4)
         }
-        // THE VOID SAYS WHAT ARRIVES (prd §462, seen on a device). The common
+        // THE VOID SAYS WHAT ARRIVES (seen on a device). The common
         // card is a young one — just named, nothing landed — and it rendered as
         // a hero, one dot, and sixty percent black: §443 ranked a rich card and
         // nobody designed the empty one. One tertiary sentence turns the void
         // from broken-looking into waiting; it states what WILL fill the space,
-        // never a count of nothing (§83). Gated on the corpus, not the events —
+        // never a count of nothing. Gated on the corpus, not the events —
         // the named/filed dots above are exactly when this card is looked at.
-        // …but NEVER to a person who has no address (prd §498): a Bluesky
+        // …but NEVER to a person who has no address: a Bluesky
         // profile will never have a transfer, so promising one is a §83
         // claim about a thing that cannot happen.
         if things.isEmpty, !current.kind.isMonogram {
             DSFootnote(prose: unnamed
                  ? String(localized: "Transfers with this address land here as they arrive.")
                  : String(localized: "Transfers with \(current.name) land here as they arrive."))
-                // THE ONE THING NAMING CHANGES ON A YOUNG CARD (prd §599).
+                // THE ONE THING NAMING CHANGES ON A YOUNG CARD.
                 // §441 built the retitle cascade so you can watch a name sweep
                 // down every landed transfer — and §462 says the common card
                 // is a young one with nothing landed, where the cascade has
@@ -1834,7 +1832,7 @@ struct AddressCard: View {
                 .padding(.bottom, isLast ? 0 : gapBelow(event))
         }
         .fixedSize(horizontal: false, vertical: true)
-        // A beat at a time down the spine (prd §171), the cascade the history
+        // A beat at a time down the spine, the cascade the history
         // rows already wore — the spine is longer, so it keeps the same rate
         // rather than compressing.
         .settleIn(delay: 0.05 + Double(index) * 0.04)
@@ -1875,8 +1873,8 @@ struct AddressCard: View {
         }
     }
 
-    /// WHAT THIS ADDRESS CAN MOVE RIGHT NOW (prd §372), as the head of the
-    /// spine rather than a card competing with the relationship (prd §446).
+    /// WHAT THIS ADDRESS CAN MOVE RIGHT NOW, as the head of the
+    /// spine rather than a card competing with the relationship.
     ///
     /// Four states and three of them are absences that must not be confused:
     /// the read hasn't answered (`nil` — no event at all, since we cannot claim
@@ -1907,11 +1905,11 @@ struct AddressCard: View {
     }
 
     /// One transfer. The verb leads and the stamped amount trails, per
-    /// `AddressHistoryRow` — and the amount is UNSIGNED here (prd §446): the
+    /// `AddressHistoryRow` — and the amount is UNSIGNED here: the
     /// verb is eight points to its left saying `Sent`, so a `−` beside it
     /// states direction twice, and it wears no state colour because green on
     /// an inbound transfer congratulates you for being paid back and
-    /// congratulates you identically for being dusted (§443).
+    /// congratulates you identically for being dusted.
     private func transferContent(_ transfer: AddressSpine.Transfer) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
             VStack(alignment: .leading, spacing: 0) {
@@ -2072,7 +2070,7 @@ struct AddressCard: View {
 
     // MARK: - The invitation
 
-    /// WHY NAMING IS WORTH DOING, said where it applies (prd §446).
+    /// WHY NAMING IS WORTH DOING, said where it applies.
     ///
     /// `rename(to:)`'s own header has said for a year that a name "rewrites
     /// every transaction you've ever had with this address, all at once, and
@@ -2106,7 +2104,7 @@ struct AddressCard: View {
     /// sentence. Only for an entry actually IN the book — `setNote` is a
     /// no-op for one that isn't, and a door reached ephemerally (the
     /// connections card's nodes) has nowhere to keep a note until it's named.
-    /// **A FIRST-CLASS SECTION, NOT A FIELD** (prd §499, user: *"we want the
+    /// **A FIRST-CLASS SECTION, NOT A FIELD** (user: *"we want the
     /// notes field to be first class citizen too, not like some random empty
     /// box"*).
     ///
@@ -2213,7 +2211,7 @@ struct AddressCard: View {
 
     // MARK: - The verb
 
-    // `watchPillShown` retired here 2026-08-24 (prd §461) with the watch verb
+    // `watchPillShown` retired here 2026-08-24 with the watch verb
     // itself. It answered "does this address have a watch decision at all",
     // which is a question this card no longer asks: watching is membership of
     // the roster on `WalletScreen`, not a property of a person, and a card in
@@ -2231,8 +2229,8 @@ struct AddressCard: View {
         return unnamed
     }
 
-    /// THE VERB THIS SCREEN NEVER HAD (prd §435), PINNED (prd §443), and
-    /// ANSWERING THE SCREEN'S OWN STATE (prd §446).
+    /// THE VERB THIS SCREEN NEVER HAD, PINNED, and
+    /// ANSWERING THE SCREEN'S OWN STATE.
     ///
     /// The address card is where you decide what an address is to you — it
     /// carries the name, the groups, the live approvals, the whole history —
@@ -2254,7 +2252,7 @@ struct AddressCard: View {
     /// verb then, and a bar under the keyboard repeating it is the dead
     /// control §83 bans wearing a full-width tint.
     ///
-    /// Three watch states and no dead control (§83). Watching offers to stop;
+    /// Three watch states and no dead control. Watching offers to stop;
     /// not-watching offers to start; at the cap it says so plainly and stays
     /// inert rather than raising an alert that repeats a fact it could have
     /// printed. A CONTRACT gets no watch bar: `WalletStore` can technically
@@ -2271,8 +2269,8 @@ struct AddressCard: View {
     private var bottomBar: some View {
         if bottomBarShown {
             DSSlabButton(title: "Name this address") {
-                // Who is this: someone you have, else the name in place
-                // (prd §1967). The pencil still names directly.
+                // Who is this: someone you have, else the name in place.
+                // The pencil still names directly.
                 if canRename, AddToContact.asks(for: entry.address) { askingWho = true } else { beginRename() }
             }
             .padding(.horizontal, DS.Space.s4)
@@ -2288,16 +2286,16 @@ struct AddressCard: View {
         }
     }
 
-    // `watchBarButton` retired here 2026-08-24 (prd §461). §443 pinned the
+    // `watchBarButton` retired here 2026-08-24. §443 pinned the
     // watch verb at thumb height so the history could make its case for it, and
     // §446 gave the bar a second verb because most cards are ones where naming
     // is the thing to do. Both readings survive; the verb does not. Watching is
     // the roster's membership now, so this card's bar is the naming verb alone,
-    // drawn by `DSSlabButton` (prd §715) — `barButton`, the capsule it replaced,
+    // drawn by `DSSlabButton` — `barButton`, the capsule it replaced,
     // had one caller.
 
-    // `isWatching` / `watchMenuItem` / `toggleWatch` retired here 2026-08-24
-    // (prd §461). The whole watch decision left this card with the star: a book
+    // `isWatching` / `watchMenuItem` / `toggleWatch` retired here 2026-08-24.
+    // The whole watch decision left this card with the star: a book
     // entry is somebody you have dealt with, and what the app READS is the
     // five-slot roster on `WalletScreen`. Nothing on a reading surface changes
     // what gets fetched any more, which is the property that finally separated
@@ -2318,7 +2316,7 @@ struct AddressCard: View {
     /// cascade — which since §443 includes every row the card split, since a
     /// split row has no counterparty clause left to rewrite.
     private func rename(to name: String) {
-        // A WATCHED WALLET IS RENAMED THROUGH THE ROSTER (2026-08-29, prd §511).
+        // A WATCHED WALLET IS RENAMED THROUGH THE ROSTER (2026-08-29).
         //
         // `WalletStore.rename` writes BOTH — the roster label and, through its
         // own cascade, the book — while `book.setName` writes only the book.
@@ -2360,7 +2358,7 @@ struct AddressHistoryScreen: View {
     }
 
     /// The history in month buckets, newest first — headers the CARD
-    /// deliberately does not draw (2026-08-22, prd §443).
+    /// deliberately does not draw (2026-08-22).
     ///
     /// The card's six rows each carry their own date in the trailing slot, so
     /// a header there would say it twice; at two hundred rows a header is the
@@ -2405,7 +2403,7 @@ struct AddressHistoryScreen: View {
                     ForEach(month.rows.keyed) { row in
                         // Corollary 3 (build 176) — see `ThingRowKeying`.
                         if let thing = row.live {
-                            // The action, not the kind (prd §516) — this
+                            // The action, not the kind — this
                             // list is every kind `.transaction` too.
                             let act = WalletActionMark.action(
                                 direction: thing.transferDirection,

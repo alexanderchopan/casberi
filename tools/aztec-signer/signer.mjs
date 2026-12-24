@@ -1,4 +1,4 @@
-// Casberi's Aztec testnet signer — the computer half (2026-10-11, prd §1276).
+// Casberi's Aztec testnet signer — the computer half (2026-10-11).
 //
 // Aztec has no Swift client, so the phone cannot run an account: this tool
 // does (Aztec's own EcdsaRAccount and its PXE, proving here), and the phone
@@ -19,7 +19,7 @@
 //   node signer.mjs status                           the account and its balances
 //
 // Handoff: --sim <udid> drives a simulator (openurl + pbpaste); otherwise the
-// link is shown as a QR code for the iPhone's camera (prd §1419) AND copied to
+// link is shown as a QR code for the iPhone's camera AND copied to
 // this Mac's clipboard (Universal Clipboard carries it to the phone: paste it
 // on the Aztec page), and the tool waits for the signature to come back on the
 // clipboard.
@@ -120,7 +120,7 @@ async function askPhone(request, publicKeyHex) {
 }
 
 // Each call's full signature, so the phone can check the name it shows against
-// the selector the signature covers (prd §1446). Found in the contracts this
+// the selector the signature covers. Found in the contracts this
 // tool knows; a call to any other goes without one and the phone says the
 // name is this computer's word.
 const signatures = new Map();

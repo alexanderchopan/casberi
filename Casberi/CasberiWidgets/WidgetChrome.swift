@@ -1,7 +1,7 @@
 import SwiftUI
 import WidgetKit
 
-/// The pieces every Casberi tile is built from (2026-08-14, prd §382).
+/// The pieces every Casberi tile is built from (2026-08-14).
 ///
 /// Until this file there was one widget, so its chrome lived inside it as
 /// private types. There are four now, and the parts that must not drift between
@@ -22,7 +22,7 @@ enum WidgetChrome {
 
     /// A change's direction, the app's `DS.confirm` / `DS.destructive` on a dark
     /// ground (`#30d158`, `#ff453a`), spelled once so no tile picks its own
-    /// green or red (prd §782). A flat change takes neither (§83).
+    /// green or red. A flat change takes neither.
     ///
     /// They are WORDS on the tile, so they take the app's status INKS (prd
     /// §1004): the hue in dark, the darker ink on the white ground in light
@@ -128,7 +128,7 @@ struct WidgetLabel: View {
     }
 }
 
-/// How a figure is drawn when "Hide wallet balances" is on (§374).
+/// How a figure is drawn when "Hide wallet balances" is on.
 ///
 /// §374's rule 2: a hidden value must read as HIDDEN — never as zero and never
 /// as blank. Both of those readings are already spent elsewhere in the wallet

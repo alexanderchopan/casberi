@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A TITLE CARRIES NO SEPARATORS (prd §915).
+"""A TITLE CARRIES NO SEPARATORS.
 
 A thing's title names its OBJECT. What the bridge knows beside the object —
 the verb, the kind, the board, the ticker, the game — is a QUALIFIER, and the
@@ -23,7 +23,7 @@ Two checks.
 ` · ` is a finding — unless the file is on the allowance below, with its
 reason, and its count has not grown. A MONEY title ("Ada Lovelace · $49.00")
 is allowed by design: `BandRow.titleMoney` reads the figure out of it into
-the trailing slot (§900), so the dot there is a seam the row already
+the trailing slot, so the dot there is a seam the row already
 understands. A stale allowance (fewer than allowed) fails too, so the list
 shrinks as bridges are converted and cannot quietly overstate.
 
@@ -56,15 +56,15 @@ SPLIT_ROOTS = ("Casberi/Casberi/Model", "Casberi/Casberi/Screens", "Casberi/Casb
 # CEILING and a FLOOR: over it is a new dotted title, under it is a stale
 # allowance to lower.
 ALLOWED = {
-    # Money titles: the dot is read back by `BandRow.titleMoney` (§900) and
+    # Money titles: the dot is read back by `BandRow.titleMoney` and
     # the figure lands in the trailing slot. Not a qualifier.
-    "PrivacyBridge.swift": (1, "merchant · money — titleMoney's own seam (§900)"),
-    "BitrefillBridge.swift": (1, "the refill's money tail (titleMoney, §900)"),
-    "LinkTitle.swift": (1, "a product page's price tail (titleMoney, §900)"),
-    "DodoPaymentsBridge.swift": (4, "name · money and verb · money — every dot is the money tail titleMoney reads (§900)"),
-    "PolarBridge.swift": (2, "a refund's and a subscription's money tail (titleMoney, §900)"),
-    "StripeBridge.swift": (5, "verb · money, then the dispute's reason and the invoice's customer after the figure — money grammar (§900, §912)"),
-    "WalletIngest.swift": (1, "the ledger's own grammar: `Moved 1 ETH · Alice → Bob` is one sentence, and the amount is the row's trailing figure (§158)"),
+    "PrivacyBridge.swift": (1, "merchant · money — titleMoney's own seam"),
+    "BitrefillBridge.swift": (1, "the refill's money tail (titleMoney)"),
+    "LinkTitle.swift": (1, "a product page's price tail (titleMoney)"),
+    "DodoPaymentsBridge.swift": (4, "name · money and verb · money — every dot is the money tail titleMoney reads"),
+    "PolarBridge.swift": (2, "a refund's and a subscription's money tail (titleMoney)"),
+    "StripeBridge.swift": (5, "verb · money, then the dispute's reason and the invoice's customer after the figure — money grammar"),
+    "WalletIngest.swift": (1, "the ledger's own grammar: `Moved 1 ETH · Alice → Bob` is one sentence, and the amount is the row's trailing figure"),
     # The demo's money rows and its receipts (titleMoney), the X archive's
     # `To @handle · words` reply lead (read back by `repliedTo`), and the
     # Walletbeat incident's severity, which mirrors the bridge's own line.

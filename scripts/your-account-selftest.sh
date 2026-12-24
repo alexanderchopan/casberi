@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Your account (prd §1421, §1422, §1424) — the address, the send's bytes and
+# Your account — the address, the send's bytes and
 # the Move tab's gate.
 #
 # The account's address is computed with no network (`YourAccount.address`),
@@ -18,11 +18,11 @@
 # the op's fields by EIP-712 (`safeOpHash`), to that same answer, so a field
 # moved inside the packed tuple fails even when both encoders move together.
 # The send's id (`userOpHash`) is pinned to EntryPoint v0.7's own answer, and
-# the recovery key's two operations (prd §1427) to the spike's landed ones,
-# and a swap's calls (prd §1539) written by the phone and checked, the batch
+# the recovery key's two operations to the spike's landed ones,
+# and a swap's calls written by the phone and checked, the batch
 # rules held (`direct-swap-selftest.sh` pins the bytes). It
 # also holds Move to every build — no hidden or dormant feature in a release
-# (prd §1435, App Review 2.3.1) — and Base Sepolia to DEBUG always.
+# (App Review 2.3.1) — and Base Sepolia to DEBUG always.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -87,7 +87,7 @@ check(Keccak256.hexString(YourAccountOp.safeOpHash(op, chainId: 84532)) == "91e2
 check(Keccak256.hexString(YourAccountOp.userOpHash(op, chainId: 8453)) == "d9a4f87e3a300872e4f599fee93366c0b1a0dbb144c25dd32bb3622efcc65e17",
       "the userOp id is not EntryPoint v0.7's getUserOpHash on Base — a send could not be followed")
 
-// On Safe's 7579 adapter (prd §1447 item 11): the same batch through its
+// On Safe's 7579 adapter: the same batch through its
 // `execute` as one delegatecall to MultiSend, and the SafeOp hash in the
 // adapter's domain — pinned to what the deployed v1 adapter's `getSafeOp`
 // answered on Base for these bytes (keccak of its operationData).
@@ -105,7 +105,7 @@ check(Keccak256.hexString(YourAccountOp.safeOpHash(aop, chainId: 8453)) == "1d95
 var amod = aop; amod.entry = .module4337
 check(YourAccountOp.safeOpHash(amod, chainId: 8453) != YourAccountOp.safeOpHash(aop, chainId: 8453), "the adapter's hash does not take its own domain")
 check(YourAccountOp.firstBytes(YourAccount.w(32) + YourAccount.w(3) + [1, 2, 3] + [UInt8](repeating: 0, count: 29)) == [1, 2, 3], "an answer's first bytes are not read")
-// The spend limit's session is deleted (prd §2074). What stays: an approval
+// The spend limit's session is deleted. What stays: an approval
 // to Multicall3 is refused, since anyone can make it spend what it is given.
 let susdc = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
 let sacct = "0x82d443cb2dc0F924f5Cc5156e557ECB202283Dc6"
@@ -120,7 +120,7 @@ var sop = aop
 sop.nonce = 7
 sop.nonceKey = YourAccount.addressBytes(YourAccount7579.smartSession) + [0, 0, 0, 0]
 check(sop.json["nonce"] as? String == "0x8bdaba73cd9815d79069c247eb4bda000000000000000000000007", "a keyed op's nonce is not its key then its sequence")
-// Both keys (prd §1447 item 16): Safe takes signatures by owner, ascending,
+// Both keys: Safe takes signatures by owner, ascending,
 // 65-byte static parts, the passkey's assertion after them at offset 130.
 let ecdsa = [UInt8](repeating: 0xAB, count: 64) + [27]
 let low = YourAccountOp.bothSignatures(r: x, s: y, signer: "0x3abcb61a90a342e1465525508469b3b5d860f612", ecdsa: ecdsa)!
@@ -129,7 +129,7 @@ check(Array(low[12..<77]) == ecdsa && Array(low[77..<109]) == YourAccount.w(Your
 check(Array(high[12..<44]) == YourAccount.w(YourAccount.sharedSigner) && Array(high[77..<142]) == ecdsa, "a Signer above the passkey's address does not sign second")
 check(Array(low[109..<141]) == YourAccount.w(130) && Array(high[44..<76]) == YourAccount.w(130), "the passkey's assertion is not after both static parts")
 check(low.count == high.count && Array(low.suffix(from: 142)) == Array(high.suffix(from: 142)), "the passkey's assertion moved with the order")
-// What the Signer's wallet is asked to sign (prd §1447 item 17): the SafeOp
+// What the Signer's wallet is asked to sign: the SafeOp
 // as typed data, whose EIP-712 digest — read by the app's own general parser
 // — is the very hash this phone signs, on the adapter's domain and with a
 // session's keyed nonce alike.
@@ -141,7 +141,7 @@ for (label, tdOp) in [("the adapter's op", aop), ("a keyed-nonce op", { var o = 
 check(YourAccountOp.decimal(YourAccount.w(0)) == "0" && YourAccountOp.decimal(YourAccount.w(1234567890)) == "1234567890"
       && YourAccountOp.decimal(sop.nonceWord) == "57532766240966947952054840643333136270388981957654712034659401735",
       "a word's decimal is wrong")
-// Round-ups (prd §1452): the change to the next $1 or $5, nothing when whole,
+// Round-ups: the change to the next $1 or $5, nothing when whole,
 // counted until the count reaches $5, then everything counted is bought.
 check(RoundUps.change("4300000", step: 1) == "700000" && RoundUps.change("4000000", step: 1) == "0"
       && RoundUps.change("4300000", step: 5) == "700000" && RoundUps.change("5300000", step: 5) == "4700000"
@@ -152,7 +152,7 @@ check(RoundUps.plan(dollarSent: "4300000", saved: "4500000", step: 1) == .init(c
       "a round-up reaching $5 does not buy everything counted")
 check(RoundUps.plan(dollarSent: "4300000", saved: "4300000", step: 1) == .init(change: "700000", buy: "5000000", savedAfter: "0"),
       "exactly $5 does not buy")
-// Adding a key keeps the network's threshold (prd §1456): at 2 — the spend
+// Adding a key keeps the network's threshold: at 2 — the spend
 // limit on — a recovery key or a Signer added never drops it to one key.
 check(Array(YourAccountOp.addOwnerCall(account: want, owner: want, threshold: 2).data.suffix(32)) == YourAccount.w(2)
       && Array(YourAccountOp.addRecoveryCalls(account: want, x: x, y: y, signer: want, threshold: 2)[1].data.suffix(32)) == YourAccount.w(2),
@@ -165,7 +165,7 @@ check(YourAccountOp.callData([eth], rotateTo: nil) == YourAccountOp.execute(Your
 let stray = YourAccountOp.Payment(network: YourAccountOp.base, token: YourAccountOp.eth, amount: "1", to: "0xnope", toName: nil)
 check(YourAccountOp.callData([eth, stray], rotateTo: nil) == nil, "a batch with a bad address still wrote calldata")
 
-// Recovery (prd §1427): adding the recovery key and recovering onto a new
+// Recovery: adding the recovery key and recovering onto a new
 // key, byte for byte what the spike's encoder wrote for the two operations
 // it landed on Base Sepolia (owner added, then the shared signer moved).
 let recoverySigner = "0x87Ec95Af16F72bF4282C9E029884361cd79a91D7"
@@ -177,9 +177,9 @@ check(Keccak256.hexString(k(YourAccountOp.callData(calls: [YourAccountOp.recover
       "recovery is not the spike's operation (a delegate call re-configuring the shared signer)")
 check(YourAccountOp.dummySignature(owner: recoverySigner) != YourAccountOp.dummySignature,
       "the recovery key's estimate signs as the shared signer")
-check(YourAccount.short(want) == "...29ce", "an address is its last four or the whole of it (prd §495)")
+check(YourAccount.short(want) == "...29ce", "an address is its last four or the whole of it")
 
-// Swap, straight to the exchanges (prd §1539, §1542): the phone writes the
+// Swap, straight to the exchanges: the phone writes the
 // calls; `direct-swap-selftest.sh` pins them byte for byte against swaps
 // simulated on Base. Here, the batch rules the account relies on: selling
 // ETH is one call carrying exactly the amount, selling a token one exact
@@ -215,11 +215,11 @@ check(YourAccountSwap.supported(YourAccountOp.base) && YourAccountSwap.supported
       && YourAccountSwap.supported(YourAccountOp.robinhood) && !YourAccountSwap.supported(YourAccountOp.baseSepolia),
       "the account swaps on every live network it is on, never a test network")
 check(YourAccountOp.networks.filter { !$0.isTest }.allSatisfy(YourAccountSwap.supported),
-      "a live network without swaps — send, receive and swap arrive together (prd §1441)")
+      "a live network without swaps — send, receive and swap arrive together")
 check(YourAccountOp.networks.contains { $0.chainId == 4663 } && YourAccountOp.network(appName: "robinhood-mainnet")?.chainId == 4663,
-      "Robinhood Chain is back with every feature (prd §1454): the spend limit's contracts are all there")
+      "Robinhood Chain is back with every feature: the spend limit's contracts are all there")
 
-// The outside key (prd §1432): an owner at threshold 1; a wallet upgraded by
+// The outside key: an owner at threshold 1; a wallet upgraded by
 // EIP-7702 is still a wallet (the user's own, measured on Base), a contract is not.
 check(YourAccountOp.addOwnerCall(account: want, owner: to).data
       == YourAccount.sel("addOwnerWithThreshold(address,uint256)") + YourAccount.w(to) + YourAccount.w(1)
@@ -244,7 +244,7 @@ check(YourAccountOp.atMost("999", "1000") && !YourAccountOp.atMost("1001", "1000
 check(YourAccountOp.sum("999999999999999999999", "1") == "1000000000000000000000", "sum carries past UInt64")
 check(YourAccountOp.decimal(hexQuantity: "0xde0b6b3a7640000") == "1000000000000000000", "hex quantity")
 
-// The sentence's arithmetic (prd §1438): what is left, the slider's share,
+// The sentence's arithmetic: what is left, the slider's share,
 // dollars typed, and a token's symbol as its contract answers it.
 check(YourAccountOp.difference("1000", "1") == "999" && YourAccountOp.difference("5", "7") == "0"
       && YourAccountOp.difference("1000000000000000000000", "1") == "999999999999999999999", "what is left of a holding")
@@ -260,7 +260,7 @@ let usdcSymbol = "0x" + String(repeating: "0", count: 62) + "20" + String(repeat
 check(YourAccountOp.abiString(usdcSymbol) == "USDC", "an ABI string symbol")
 check(YourAccountOp.abiString("0x4d4b520000000000000000000000000000000000000000000000000000000000") == "MKR", "a bytes32 symbol")
 check(YourAccountOp.abiString("0x") == nil, "no answer is no symbol")
-// An exported key's Remove (prd §1493): Safe's owner list is linked, so the
+// An exported key's Remove: Safe's owner list is linked, so the
 // call names the owner BEFORE it (the sentinel before the first) and keeps
 // the threshold; it refuses an owner that is not one, or one too few left.
 let ownA = "0x00000000000000000000000000000000000000aa", ownB = "0x00000000000000000000000000000000000000bb"
@@ -272,11 +272,11 @@ check(YourAccountOp.removeOwnerCall(account: acct, owners: [ownA, ownB, ownC], o
 check(YourAccountOp.removeOwnerCall(account: acct, owners: [ownA, ownB], owner: ownA, threshold: 1)?.data
       == removeSel + YourAccount.w("0x0000000000000000000000000000000000000001") + YourAccount.w(ownA) + YourAccount.w(1), "removing the first owner does not name the sentinel")
 check(YourAccountOp.removeOwnerCall(account: acct, owners: [ownA, ownB, ownC], owner: ownC, threshold: 2)?.data.suffix(32) == YourAccount.w(2)[...],
-      "removing a key lowered the threshold (prd §1456 item 3)")
+      "removing a key lowered the threshold")
 check(YourAccountOp.removeOwnerCall(account: acct, owners: [ownA, ownB], owner: ownB, threshold: 2) == nil, "a removal that leaves fewer owners than the threshold was written")
 check(YourAccountOp.removeOwnerCall(account: acct, owners: [ownA, ownB], owner: ownC, threshold: 1) == nil, "a removal of a key that is no owner was written")
 check(YourAccountOp.removeOwnerCall(account: acct, owners: [ownA, ownB], owner: ownB, threshold: 1)?.to == acct, "the removal is not a call to the account itself")
-// Gas in USDC on Ethereum through Pimlico (prd §2075): the stub its public
+// Gas in USDC on Ethereum through Pimlico: the stub its public
 // endpoint answered on 2026-12-05, read as its contract reads it.
 check(YourAccountOp.ethereum.pimlicoGas == "0x777777777777AeC03fd955926DbF81597e66834C"
       && YourAccountOp.base.pimlicoGas == nil && YourAccountOp.robinhood.pimlicoGas == nil,
@@ -297,7 +297,7 @@ check(!YourAccount7579.approvesMulticall3(pimApprove!), "the paymaster's approva
 // Its arithmetic is Circle's with no spread: (most + post-step gas × fee) × rate.
 check(YourAccountGas.tokenCost(maxCost: 2_010_000_000_000, maxFeePerGas: 2_000_000, charge: 0x4aa7, price: "1441953998", spreadBips: 0) == "2954",
       "Pimlico's fee is not its contract's arithmetic")
-// Gas paid in USDC (prd §1780): the paymaster's bytes in every hash, the
+// Gas paid in USDC: the paymaster's bytes in every hash, the
 // permit the account signs, and the cost by the contract's own arithmetic.
 // Pinned 2026-11-13 to Base's own answers for this operation: Safe's module
 // (`getOperationHash`) and EntryPoint v0.7 (`getUserOpHash`) both answered
@@ -355,7 +355,7 @@ check(YourAccountGas.permitValue(cost: "4017") == "5000000" && YourAccountGas.pe
 check(YourAccountGas.spoken("4017") == "0.01" && YourAccountGas.spoken("33484") == "0.04" && YourAccountGas.spoken("5000000") == "5.00", "a fee is said as less than it can be")
 exit(bad == 0 ? 0 : 1)
 SWIFT
-# Round-ups read the demo's own account (prd §1475), which needs the app; off here.
+# Round-ups read the demo's own account, which needs the app; off here.
 cat > "$TMP/demo-stub.swift" <<'SWIFT'
 enum YourAccountDemo {
     static var isOn: Bool { false }
@@ -372,91 +372,91 @@ FIXTURES="$FIXTURES" "$TMP/t" || { echo "✗ your account's arithmetic drifted �
 
 # The gates: Move is a tab in every build, with no switch to hide it, and a
 # release build never offers a test network.
-grep -rq 'MoveTab' Casberi/Casberi --include='*.swift' && { echo "✗ a switch hides Move again — a dormant feature in a release build is App Review 2.3.1 (prd §1435)"; exit 1; }
-grep -q 'case wallet, feed, library, move' "$TABS" || { echo "✗ Move is not one of the four tabs (prd §1422, §1715)"; exit 1; }
-grep -q 'static var allCases' "$TABS" && { echo "✗ PlaceTab.allCases is overridden — a build could drop a tab (prd §1435)"; exit 1; }
+grep -rq 'MoveTab' Casberi/Casberi --include='*.swift' && { echo "✗ a switch hides Move again — a dormant feature in a release build is App Review 2.3.1"; exit 1; }
+grep -q 'case wallet, feed, library, move' "$TABS" || { echo "✗ Move is not one of the four tabs"; exit 1; }
+grep -q 'static var allCases' "$TABS" && { echo "✗ PlaceTab.allCases is overridden — a build could drop a tab"; exit 1; }
 # The account's networks are the same in every build, no test network among
-# them, DEBUG included (prd §1441a).
-grep -q 'static let networks: \[Network\] = \[base, ethereum, robinhood\]$' "$OP" || { echo "✗ YourAccountOp.networks is not Base, Ethereum and Robinhood Chain in every build (prd §1441a, §1454)"; exit 1; }
+# them, DEBUG included.
+grep -q 'static let networks: \[Network\] = \[base, ethereum, robinhood\]$' "$OP" || { echo "✗ YourAccountOp.networks is not Base, Ethereum and Robinhood Chain in every build"; exit 1; }
 grep -A4 'static let baseSepolia' "$OP" | grep -q 'isTest: true' || { echo "✗ Base Sepolia is not marked a test network"; exit 1; }
 
-# The exported private key (prd §1493, §1700f item 6): on every network, never read as a
+# The exported private key: on every network, never read as a
 # Signer, its address noted before it goes on, never shown before it landed,
 # and its bytes kept nowhere.
 EXPORT=Casberi/Casberi/Model/YourAccountExport.swift
 EXPORTPAGE=Casberi/Casberi/Screens/MoveExportKey.swift
-# Every network now, Robinhood included (prd §1700f item 6): left off, the
+# Every network now, Robinhood included: left off, the
 # money there answered to Casberi alone.
-grep -q 'static func eligible(_ net: Network) -> Bool { true }' "$EXPORT" || { echo "✗ an exported key no longer goes on every network: Robinhood's money would answer to Casberi alone (prd §1700f item 6)"; exit 1; }
-grep -q '&& !YourAccountExport.isExported(owner, for: account)' Casberi/Casberi/Model/YourAccountChain.swift || { echo "✗ YourAccountChain.signers reads an exported key as a Signer — a send would ask it to co-sign (prd §1493)"; exit 1; }
-grep -q 'if YourAccountExport.isExported(owner, for: account) { exported.append(owner) }' Casberi/Casberi/Screens/MoveSecurity.swift || { echo "✗ Security draws an exported key as the Signer (prd §1493)"; exit 1; }
-grep -qE 'SecItemAdd|kSecValueData' "$EXPORT" "$EXPORTPAGE" && { echo "✗ the exported key's bytes are written somewhere (prd §1493: shown once, kept nowhere)"; exit 1; }
-grep -qE 'set\(.*hex' "$EXPORT" "$EXPORTPAGE" && { echo "✗ the exported key's hex is stored (prd §1493)"; exit 1; }
+grep -q 'static func eligible(_ net: Network) -> Bool { true }' "$EXPORT" || { echo "✗ an exported key no longer goes on every network: Robinhood's money would answer to Casberi alone"; exit 1; }
+grep -q '&& !YourAccountExport.isExported(owner, for: account)' Casberi/Casberi/Model/YourAccountChain.swift || { echo "✗ YourAccountChain.signers reads an exported key as a Signer — a send would ask it to co-sign"; exit 1; }
+grep -q 'if YourAccountExport.isExported(owner, for: account) { exported.append(owner) }' Casberi/Casberi/Screens/MoveSecurity.swift || { echo "✗ Security draws an exported key as the Signer"; exit 1; }
+grep -qE 'SecItemAdd|kSecValueData' "$EXPORT" "$EXPORTPAGE" && { echo "✗ the exported key's bytes are written somewhere (shown once, kept nowhere)"; exit 1; }
+grep -qE 'set\(.*hex' "$EXPORT" "$EXPORTPAGE" && { echo "✗ the exported key's hex is stored"; exit 1; }
 noted=$(grep -n 'YourAccountExport.note(key.address' "$EXPORTPAGE" | cut -d: -f1)
 added=$(grep -n 'YourAccountChain.addOutsideKey(' "$EXPORTPAGE" | cut -d: -f1)
 landed=$(grep -n 'guard !on.isEmpty else' "$EXPORTPAGE" | head -1 | cut -d: -f1)
 shown=$(grep -n 'stage = .shown(key, on: on, failed: failed)' "$EXPORTPAGE" | head -1 | cut -d: -f1)
-[[ -n "$noted" && -n "$added" && "$noted" -lt "$added" ]] || { echo "✗ the exported key's address is no longer noted before it goes on — a crash would leave it read as a Signer (prd §1493)"; exit 1; }
-[[ -n "$landed" && -n "$shown" && "$landed" -lt "$shown" ]] || { echo "✗ the export page can show a key that landed nowhere (prd §1493)"; exit 1; }
+[[ -n "$noted" && -n "$added" && "$noted" -lt "$added" ]] || { echo "✗ the exported key's address is no longer noted before it goes on — a crash would leave it read as a Signer"; exit 1; }
+[[ -n "$landed" && -n "$shown" && "$landed" -lt "$shown" ]] || { echo "✗ the export page can show a key that landed nowhere"; exit 1; }
 # A send that may still land keeps the address noted, or a key that lands late
-# reads as a Signer and is asked to co-sign (prd §1493 item 6).
-grep -q 'if !maybeOn { YourAccountExport.forget(key.address, for: account) }' "$EXPORTPAGE" || { echo "✗ the export page forgets a key whose send may still land — it would read as a Signer (prd §1493)"; exit 1; }
+# reads as a Signer and is asked to co-sign.
+grep -q 'if !maybeOn { YourAccountExport.forget(key.address, for: account) }' "$EXPORTPAGE" || { echo "✗ the export page forgets a key whose send may still land — it would read as a Signer"; exit 1; }
 # The key is shown once it lands on one network, the rest added under it: the
-# page waited on every network in turn and read as hung (prd §1493 item 9).
-grep -q 'adding = String(localized: "\\(net.name) · \\(FeedScreen.stageWord(s))")' "$EXPORTPAGE" || { echo "✗ the export page no longer says which network and step it is on — it reads as hung (prd §1493)"; exit 1; }
+# page waited on every network in turn and read as hung.
+grep -q 'adding = String(localized: "\\(net.name) · \\(FeedScreen.stageWord(s))")' "$EXPORTPAGE" || { echo "✗ the export page no longer says which network and step it is on — it reads as hung"; exit 1; }
 
-# Where the account can be used is read, never assumed (prd §1442k): Move
+# Where the account can be used is read, never assumed: Move
 # names its networks only through YourAccountReach, and Receive reads it.
 REACH=Casberi/Casberi/Model/YourAccountReach.swift
-grep -q 'if YourAccountKey.holdsOrigin { return live }' "$REACH" || { echo "✗ YourAccountReach no longer limits a recovered phone to the networks the account exists on (prd §1442k)"; exit 1; }
+grep -q 'if YourAccountKey.holdsOrigin { return live }' "$REACH" || { echo "✗ YourAccountReach no longer limits a recovered phone to the networks the account exists on"; exit 1; }
 for f in Casberi/Casberi/Screens/MoveSentence.swift Casberi/Casberi/Screens/MoveScreen.swift; do
-  grep -q 'isTest }.map(\\.name)' "$f" && { echo "✗ $f names every network outright — a recovered phone would be told to receive where it cannot (prd §1442k)"; exit 1; }
+  grep -q 'isTest }.map(\\.name)' "$f" && { echo "✗ $f names every network outright — a recovered phone would be told to receive where it cannot"; exit 1; }
 done
-grep -q 'reach = await YourAccountReach.usable(account)' Casberi/Casberi/Screens/MoveSentence.swift || { echo "✗ the sentence no longer reads where the account can be used (prd §1442k)"; exit 1; }
+grep -q 'reach = await YourAccountReach.usable(account)' Casberi/Casberi/Screens/MoveSentence.swift || { echo "✗ the sentence no longer reads where the account can be used"; exit 1; }
 
-# Security offers only the networks this phone can sign on (prd §1442m): a
+# Security offers only the networks this phone can sign on: a
 # Finish aimed at the rest is offered and then refused.
 SEC=Casberi/Casberi/Screens/MoveSecurity.swift
-# (the lists moved behind `recoveryTargets`/`outsideTargets` when the opening operation took its rides, §1475; the rule is unchanged)
-grep -q 'let targets = recoveryTargets.map(\\.network)' "$SEC" && grep -q 'return fixable.filter { !rides.contains($0.id) }' "$SEC" || { echo "✗ the recovery row's Finish no longer aims only at this phone's networks (prd §1442m)"; exit 1; }
-grep -q 'let targets = outsideTargets.map(\\.network)' "$SEC" && grep -q 'outside.isEmpty && canFix($0) && !rides.contains($0.id) }' "$SEC" || { echo "✗ the outside key's Finish no longer aims only at this phone's networks (prd §1442m)"; exit 1; }
+# (the lists moved behind `recoveryTargets`/`outsideTargets` when the opening operation took its rides; the rule is unchanged)
+grep -q 'let targets = recoveryTargets.map(\\.network)' "$SEC" && grep -q 'return fixable.filter { !rides.contains($0.id) }' "$SEC" || { echo "✗ the recovery row's Finish no longer aims only at this phone's networks"; exit 1; }
+grep -q 'let targets = outsideTargets.map(\\.network)' "$SEC" && grep -q 'outside.isEmpty && canFix($0) && !rides.contains($0.id) }' "$SEC" || { echo "✗ the outside key's Finish no longer aims only at this phone's networks"; exit 1; }
 # Money on a network without the recovery key is asked about, from the sweep,
-# and never signed for on its own (prd §1442m).
-grep -q 'await YourAccountProtection.check()' Casberi/Casberi/Model/BridgeRefresh.swift || { echo "✗ the foreground sweep no longer checks for money the recovery key does not cover (prd §1442m)"; exit 1; }
-grep -v '^[[:space:]]*//' Casberi/Casberi/Model/YourAccountProtection.swift | grep -q 'addRecovery\|addOutsideKey\|transact(' && { echo "✗ YourAccountProtection signs: opening a network is a Face ID the person asks for (prd §1442m)"; exit 1; }
-# The nudge moved with Home's lists to the pages file (prd §1480); the guard followed it 2026-10-24.
-grep -q 'RecoveryKeyNudge().listRow' Casberi/Casberi/Screens/FeedScreen+WalletPages.swift || { echo "✗ the Wallet's Home no longer draws the recovery-key row (prd §1442m)"; exit 1; }
+# and never signed for on its own.
+grep -q 'await YourAccountProtection.check()' Casberi/Casberi/Model/BridgeRefresh.swift || { echo "✗ the foreground sweep no longer checks for money the recovery key does not cover"; exit 1; }
+grep -v '^[[:space:]]*//' Casberi/Casberi/Model/YourAccountProtection.swift | grep -q 'addRecovery\|addOutsideKey\|transact(' && { echo "✗ YourAccountProtection signs: opening a network is a Face ID the person asks for"; exit 1; }
+# The nudge moved with Home's lists to the pages file; the guard followed it 2026-10-24.
+grep -q 'RecoveryKeyNudge().listRow' Casberi/Casberi/Screens/FeedScreen+WalletPages.swift || { echo "✗ the Wallet's Home no longer draws the recovery-key row"; exit 1; }
 
-# The spend limit is deleted (prd §2074, after §1570 retired it): nothing
+# The spend limit is deleted (after §1570 retired it): nothing
 # makes, signs with or reads a session; a session left on chain is only ever
 # removed, by a co-signer change. The co-signer row is drawn in every build (no
-# hidden feature, §1435); the adapter's publish stays a throwaway's alone.
-! grep -qE 'sessionSend|sessionBuild|sessionPreview|limitState|installLimit|signSession|knownHasSessions' Casberi/Casberi/Model/*.swift Casberi/Casberi/Screens/*.swift Casberi/Casberi/Shell/*.swift || { echo "✗ the spend limit's session path is back (prd §2074)"; exit 1; }
-# A swap's own USDC pays Pimlico's fee, taken after the send (prd §2079);
+# hidden feature); the adapter's publish stays a throwaway's alone.
+! grep -qE 'sessionSend|sessionBuild|sessionPreview|limitState|installLimit|signSession|knownHasSessions' Casberi/Casberi/Model/*.swift Casberi/Casberi/Screens/*.swift Casberi/Casberi/Shell/*.swift || { echo "✗ the spend limit's session path is back"; exit 1; }
+# A swap's own USDC pays Pimlico's fee, taken after the send;
 # never Circle's, taken before it, and never USDC that crosses away.
 grep -q 'facts.held = YourAccountOp.sum(facts.held, usdcIn)' Casberi/Casberi/Model/YourAccountChain+Gas.swift \
   && [ "$(grep -c 'if facts.pimlico' Casberi/Casberi/Model/YourAccountChain+Gas.swift)" = 2 ] \
   && grep -q 'guard !crossing, let contract = dollar.contract?.lowercased() else { return "0" }' Casberi/Casberi/Model/YourAccountChain.swift \
   && grep -q 'usdcIn: a.dollarIn' Casberi/Casberi/Model/YourAccountChain.swift \
   && grep -q 'usdcIn: a.dollarIn' Casberi/Casberi/Model/YourAccountChain+Preview.swift \
-  || { echo "✗ a swap's incoming USDC no longer pays Pimlico's fee, or now pays Circle's (prd §2079)"; exit 1; }
-grep -q 'YourAccountKey.forgetSpendLimit()' Casberi/Casberi/Shell/RootShell.swift || { echo "✗ the spend limit's key and plans are no longer dropped at launch (prd §2074)"; exit 1; }
-grep -q 'sessionIds(net, account).map(YourAccount7579.removeSessionCall)' Casberi/Casberi/Model/YourAccountChain.swift || { echo "✗ a co-signer change no longer removes a session left on chain (prd §2074)"; exit 1; }
-grep -q 'if ((try? await Chain.knownThreshold(base, account)) ?? 1) >= 2 {' Casberi/Casberi/Model/RoundUpsPot+Chain.swift || { echo "✗ Round-ups' own move no longer waits where the co-signer is required (prd §2074)"; exit 1; }
-grep -q '^                coSignerSwitchRow$' "$SEC" || { echo "✗ the co-signer switch is not drawn in every build (prd §1570, §1435)"; exit 1; }
-grep -A9 'static func publishAdapter' Casberi/Casberi/Model/YourAccountChain.swift | grep -q 'guard dryRun || throwaway(account) else' || { echo "✗ publishing Safe's adapter runs outside the throwaway (prd §1447 item 18)"; exit 1; }
-grep -q 'YourAccountSigning\|AllowanceModule' Casberi/Casberi/Model/*.swift Casberi/Casberi/Screens/*.swift && { echo "✗ the dropped Allowance-module design is back (prd §1447 item 9, §1455)"; exit 1; }
-grep -q 'guard !calls.contains(where: YourAccount7579.approvesMulticall3) else' Casberi/Casberi/Model/YourAccountChain.swift || { echo "✗ operations no longer refuse an approval to Multicall3, which anyone could then spend through it (prd §1447 item 15)"; exit 1; }
+  || { echo "✗ a swap's incoming USDC no longer pays Pimlico's fee, or now pays Circle's"; exit 1; }
+grep -q 'YourAccountKey.forgetSpendLimit()' Casberi/Casberi/Shell/RootShell.swift || { echo "✗ the spend limit's key and plans are no longer dropped at launch"; exit 1; }
+grep -q 'sessionIds(net, account).map(YourAccount7579.removeSessionCall)' Casberi/Casberi/Model/YourAccountChain.swift || { echo "✗ a co-signer change no longer removes a session left on chain"; exit 1; }
+grep -q 'if ((try? await Chain.knownThreshold(base, account)) ?? 1) >= 2 {' Casberi/Casberi/Model/RoundUpsPot+Chain.swift || { echo "✗ Round-ups' own move no longer waits where the co-signer is required"; exit 1; }
+grep -q '^                coSignerSwitchRow$' "$SEC" || { echo "✗ the co-signer switch is not drawn in every build"; exit 1; }
+grep -A9 'static func publishAdapter' Casberi/Casberi/Model/YourAccountChain.swift | grep -q 'guard dryRun || throwaway(account) else' || { echo "✗ publishing Safe's adapter runs outside the throwaway"; exit 1; }
+grep -q 'YourAccountSigning\|AllowanceModule' Casberi/Casberi/Model/*.swift Casberi/Casberi/Screens/*.swift && { echo "✗ the dropped Allowance-module design is back"; exit 1; }
+grep -q 'guard !calls.contains(where: YourAccount7579.approvesMulticall3) else' Casberi/Casberi/Model/YourAccountChain.swift || { echo "✗ operations no longer refuse an approval to Multicall3, which anyone could then spend through it"; exit 1; }
 grep -q 'try await NearIntents.depositAddress(' Casberi/Casberi/Model/YourAccountChain.swift || { echo "✗ a round-up's deposit address no longer comes from NEAR Intents, whose answer is checked (near-intents-selftest.sh)"; exit 1; }
-# Round-ups on the exchanges (prd §1545, user 2026-10-26): a Face ID send buys
+# Round-ups on the exchanges (user 2026-10-26): a Face ID send buys
 # a token on its own network through the direct swap; Relay is only for a
 # token on another network; an exchange
 # buy is noted before Face ID so its own transaction reads as the buy.
 CHAIN="Casberi/Casberi/Model/YourAccountChain.swift"
-grep -q 'if roundUp.target.onExchanges(from: net.chainId) {' "$CHAIN" || { echo "✗ a round-up on the send's own network is not bought on the exchanges (prd §1545)"; exit 1; }
-grep -q 'let quote = try await swapQuote(net, sell: dollar, buy: buy, amount: roundUp.units, account: account)' "$CHAIN" || { echo "✗ a round-up's exchange buy is not quoted off the pools like a swap (prd §1545)"; exit 1; }
-grep -q 'guard let checked = YourAccountSwap.checked(quote, sell: dollar, amount: roundUp.units, chainId: net.chainId)' "$CHAIN" || { echo "✗ a round-up's exchange buy is signed without the swap's check (prd §1542, §1545)"; exit 1; }
-python3 - "$CHAIN" <<'PY' || { echo "✗ an exchange round-up is not noted before Face ID, so its transaction would read as spending (prd §1545)"; exit 1; }
+grep -q 'if roundUp.target.onExchanges(from: net.chainId) {' "$CHAIN" || { echo "✗ a round-up on the send's own network is not bought on the exchanges"; exit 1; }
+grep -q 'let quote = try await swapQuote(net, sell: dollar, buy: buy, amount: roundUp.units, account: account)' "$CHAIN" || { echo "✗ a round-up's exchange buy is not quoted off the pools like a swap"; exit 1; }
+grep -q 'guard let checked = YourAccountSwap.checked(quote, sell: dollar, amount: roundUp.units, chainId: net.chainId)' "$CHAIN" || { echo "✗ a round-up's exchange buy is signed without the swap's check"; exit 1; }
+python3 - "$CHAIN" <<'PY' || { echo "✗ an exchange round-up is not noted before Face ID, so its transaction would read as spending"; exit 1; }
 import sys
 s = open(sys.argv[1]).read()
 t = s[s.index("static func transact("):]
@@ -467,65 +467,65 @@ PY
 MOVE="Casberi/Casberi/Screens/MoveSentence.swift"
 grep -qF 'let after = RoundUpsPot.after(roundUp, pot: RoundUpsPot.pot, setAside: rodeAside, moved: made?.moved)' "$MOVE" \
   && grep -qF 'RoundUpsPot.owed = after.owed' "$MOVE" \
-  || { echo "✗ a send whose set-aside did not ride forgets the change (prd §1690)"; exit 1; }
+  || { echo "✗ a send whose set-aside did not ride forgets the change"; exit 1; }
 
 # Receive from another network is gone (2026-12-09), and Relay with it.
 [[ -e Casberi/Casberi/Model/YourAccountElsewhere.swift ]] && { echo "✗ Receive from another network is back (taken off 2026-12-09)"; exit 1; }
 grep -q 'api.relay.link' Casberi/Casberi/Model/*.swift && { echo "✗ Relay is asked again: its key must stay on a server (2026-12-09)"; exit 1; }
 for f in requireBoth; do
-  grep -A9 "static func $f" Casberi/Casberi/Model/YourAccountChain.swift | grep -q 'guard dryRun || throwaway(account) else' || { echo "✗ $f runs for real outside the throwaway (prd §1447 items 14–15)"; exit 1; }
+  grep -A9 "static func $f" Casberi/Casberi/Model/YourAccountChain.swift | grep -q 'guard dryRun || throwaway(account) else' || { echo "✗ $f runs for real outside the throwaway"; exit 1; }
 done
-awk '/private static func throwaway/,/^    }$/' Casberi/Casberi/Model/YourAccountChain.swift | grep -A1 '#else' | grep -q 'return false' || { echo "✗ a build outside DEBUG may install the adapter for real (prd §1447 item 13)"; exit 1; }
-grep -q '0x540fb4f9\|initializeAccount((address,bytes)\[\],(address,bytes)\[\],(address,bytes)\[\],(address,bytes)\[\]' Casberi/Casberi/Model/YourAccount7579.swift || { echo "✗ initializeAccount is not the deployed v1 signature (prd §1447 item 11)"; exit 1; }
-# The co-signer switch (prd §1570, retiring §1455's allowance): offered only
+awk '/private static func throwaway/,/^    }$/' Casberi/Casberi/Model/YourAccountChain.swift | grep -A1 '#else' | grep -q 'return false' || { echo "✗ a build outside DEBUG may install the adapter for real"; exit 1; }
+grep -q '0x540fb4f9\|initializeAccount((address,bytes)\[\],(address,bytes)\[\],(address,bytes)\[\],(address,bytes)\[\]' Casberi/Casberi/Model/YourAccount7579.swift || { echo "✗ initializeAccount is not the deployed v1 signature"; exit 1; }
+# The co-signer switch (retiring §1455's allowance): offered only
 # where a co-signer stands on every network read; one switch walks every
 # network; off asks the co-signer on each, since at 2-of-2 it cannot be one key's.
-grep -q 'unsettled == nil && outsideOwner != nil && outsideTargets.isEmpty && !coSignerNetworks.isEmpty' "$SEC" || { echo "✗ the co-signer switch can be turned on with no co-signer on a network (prd §1570)"; exit 1; }
-grep -q 'on ? notRequired : coSignerNetworks.filter { $0.threshold == 2 }' "$SEC" || { echo "✗ the one co-signer switch no longer walks every network (prd §1570)"; exit 1; }
-grep -q 'turnOffLimit(on: net, coSigner: co,' "$SEC" && grep -q 'let co = s.threshold == 2 && !alone ? coSigner(s, batch) : nil' "$SEC" && grep -q 'Self.sharedSigner(cosigned)' "$SEC" || { echo "✗ turning the co-signer off no longer asks the co-signer where this phone cannot do it alone (prd §1570, §1647, §83)"; exit 1; }
+grep -q 'unsettled == nil && outsideOwner != nil && outsideTargets.isEmpty && !coSignerNetworks.isEmpty' "$SEC" || { echo "✗ the co-signer switch can be turned on with no co-signer on a network"; exit 1; }
+grep -q 'on ? notRequired : coSignerNetworks.filter { $0.threshold == 2 }' "$SEC" || { echo "✗ the one co-signer switch no longer walks every network"; exit 1; }
+grep -q 'turnOffLimit(on: net, coSigner: co,' "$SEC" && grep -q 'let co = s.threshold == 2 && !alone ? coSigner(s, batch) : nil' "$SEC" && grep -q 'Self.sharedSigner(cosigned)' "$SEC" || { echo "✗ turning the co-signer off no longer asks the co-signer where this phone cannot do it alone"; exit 1; }
 
-# The keys chosen at Create (prd §1457): they ride only the operation that
+# The keys chosen at Create: they ride only the operation that
 # opens a network, the limit only with a Signer, both keys switched on LAST
 # (while this phone alone still signs), and Create walks through them.
 CH=Casberi/Casberi/Model/YourAccountChain.swift
-grep -q 'if !deployed, let setup = try await setupCalls(net, account)' "$CH" || { echo "✗ the keys chosen at Create ride an operation on a network the account is already on (prd §1457)"; exit 1; }
+grep -q 'if !deployed, let setup = try await setupCalls(net, account)' "$CH" || { echo "✗ the keys chosen at Create ride an operation on a network the account is already on"; exit 1; }
 awk '/static func setupCalls/,/^    }$/' "$CH" | awk '/addRecoveryCalls/{a=NR}/addOwnerCall/{b=NR}/changeThreshold/{e=NR}/installCalls|limitCalls/{x=1}END{exit !(a<b && b<e && !x)}' \
-  || { echo "✗ setupCalls no longer adds recovery, the co-signer, then both keys last, with no allowance (prd §1457, §1570)"; exit 1; }
-grep -q 'var required: Bool { signer != nil && (requiresCoSigner == true || (limitDollars ?? 0) > 0) }' Casberi/Casberi/Model/YourAccountSetup.swift || { echo "✗ a limit an older build kept no longer counts as requiring the co-signer, or stands with no Signer (prd §1457, §2074)"; exit 1; }
-awk '/static func setupCalls/,/^    }$/' Casberi/Casberi/Model/YourAccountChain.swift | grep -q 'limitPlan' && { echo "✗ the opening operation sets up an allowance again — the co-signer is required or not (prd §1570)"; exit 1; }
-# A bundler's refusal reaches the person in the app's words (prd §1461 item 4).
-grep -q 'last = worded(error, on: net)' Casberi/Casberi/Model/YourAccountChain.swift && grep -q 'lower.contains("max gas")' Casberi/Casberi/Model/YourAccountChain.swift || { echo "✗ a bundler's raw refusal (\"UserOperation max gas … is larger than\") reaches the person (prd §1461 item 4)"; exit 1; }
-# Security's box is nine, three across, the figure centered over its word (prd §1462):
+  || { echo "✗ setupCalls no longer adds recovery, the co-signer, then both keys last, with no allowance"; exit 1; }
+grep -q 'var required: Bool { signer != nil && (requiresCoSigner == true || (limitDollars ?? 0) > 0) }' Casberi/Casberi/Model/YourAccountSetup.swift || { echo "✗ a limit an older build kept no longer counts as requiring the co-signer, or stands with no Signer"; exit 1; }
+awk '/static func setupCalls/,/^    }$/' Casberi/Casberi/Model/YourAccountChain.swift | grep -q 'limitPlan' && { echo "✗ the opening operation sets up an allowance again — the co-signer is required or not"; exit 1; }
+# A bundler's refusal reaches the person in the app's words.
+grep -q 'last = worded(error, on: net)' Casberi/Casberi/Model/YourAccountChain.swift && grep -q 'lower.contains("max gas")' Casberi/Casberi/Model/YourAccountChain.swift || { echo "✗ a bundler's raw refusal (\"UserOperation max gas … is larger than\") reaches the person"; exit 1; }
+# Security's box is nine, three across, the figure centered over its word:
 # the six counts and your account's limit, Signers and round-ups; the Signers
 # figure is a last reading MoveSecurity stamps, never a zero it did not read.
-# Security's box went with Security (prd §1480); the facts now trail Your
-# account's door on Home as the one missing control, in amber (prd §1496).
+# Security's box went with Security; the facts now trail Your
+# account's door on Home as the one missing control, in amber.
 FIG=Casberi/Casberi/Screens/FeedScreen+WalletPages.swift
-grep -q 'if let facts = YourAccountFacts.current, facts.signers == 0' "$FIG" && grep -q 'walletDoor(.yourAccount, word: yourAccountWants, wordTone: DS.attentionInk)' "$FIG" || { echo "✗ Home's Your account door no longer trails the missing co-signer off the last reading (prd §1462, §1496)"; exit 1; }
-grep -q 'YourAccountFacts.noteSigners(Set(live.flatMap' Casberi/Casberi/Screens/MoveSecurity.swift || { echo "✗ the box's Signers figure is no longer stamped by Security's read (prd §1462)"; exit 1; }
-# The box's "Limit a month" went with the box (prd §1480); the limit is Your account's row word (prd §1496).
-# The co-signer row is its name, address and switch (prd §1700f item 7: "it's just on or off").
+grep -q 'if let facts = YourAccountFacts.current, facts.signers == 0' "$FIG" && grep -q 'walletDoor(.yourAccount, word: yourAccountWants, wordTone: DS.attentionInk)' "$FIG" || { echo "✗ Home's Your account door no longer trails the missing co-signer off the last reading"; exit 1; }
+grep -q 'YourAccountFacts.noteSigners(Set(live.flatMap' Casberi/Casberi/Screens/MoveSecurity.swift || { echo "✗ the box's Signers figure is no longer stamped by Security's read"; exit 1; }
+# The box's "Limit a month" went with the box; the limit is Your account's row word.
+# The co-signer row is its name, address and switch ("it's just on or off").
 # The tray that turns it on still says so, once, "per network": that sentence is not the row's.
-! grep 'Every send and swap needs approval in' Casberi/Casberi/Screens/MoveSecurity.swift | grep -qv 'per network' || { echo "✗ the co-signer row grew its line back (prd §1700f item 7)"; exit 1; }
-# The wash says the state (prd §1463): a threat red, an ask orange, on green, nothing for a zero.
-# A count on Home's doors is white (prd §1737, amending §1463 and §1496 for the doors): no pink, amber or red figure, grey when nothing waits (prd §1618).
-grep -q 'figureTone: needs > 0 ? DS.textPrimary : DS.textSecondary' "$FIG" || { echo "✗ Needs you's count is no longer white, grey at none (prd §1737, §1618)"; exit 1; }
-! grep -qE 'figureTone: (DS\.destructiveInk|DS\.pickInk|DS\.attentionInk|counts\.unlimited)' "$FIG" || { echo "✗ a count on Home's doors wears a state's colour again (prd §1737)"; exit 1; }
+! grep 'Every send and swap needs approval in' Casberi/Casberi/Screens/MoveSecurity.swift | grep -qv 'per network' || { echo "✗ the co-signer row grew its line back"; exit 1; }
+# The wash says the state: a threat red, an ask orange, on green, nothing for a zero.
+# A count on Home's doors is white (amending §1463 and §1496 for the doors): no pink, amber or red figure, grey when nothing waits.
+grep -q 'figureTone: needs > 0 ? DS.textPrimary : DS.textSecondary' "$FIG" || { echo "✗ Needs you's count is no longer white, grey at none"; exit 1; }
+! grep -qE 'figureTone: (DS\.destructiveInk|DS\.pickInk|DS\.attentionInk|counts\.unlimited)' "$FIG" || { echo "✗ a count on Home's doors wears a state's colour again"; exit 1; }
 # Red until seen (prd §1587 amends §1463): a seen threat leaves Home's count,
-# greys under its stamp and leaves the page (prd §1919).
-grep -q 'needsYouRow(glyph: kind.glyph, critical: stamp == nil,' Casberi/Casberi/Screens/FeedScreen+WalletSecurity.swift || { echo "✗ a fake transfer's row is no longer red with the other threats until seen (prd §1463, §1587)"; exit 1; }
-grep -q '!ThreatsSeen.shared.contains($0.id) || walletThreatsLeaving\[$0.id\] != nil' Casberi/Casberi/Screens/FeedScreen+WalletPages.swift || { echo "✗ a seen finding stays in its Risks section (prd §1919)"; exit 1; }
-grep -q 'if let stamp { DSSeenStamp(order: stamp) }' Casberi/Casberi/Screens/FeedScreen+WalletSecurity.swift || { echo "✗ a finding put away takes no Seen stamp (prd §1919)"; exit 1; }
-awk '/case .threat: return DS.destructive/{a=1}/case .wants: return DS.attention$/{b=1}/case .on: return DS.confirm$/{c=1}END{exit !(a&&b&&c)}' Casberi/Casberi/Design/DSCountTile.swift || { echo "✗ DSCountTile's tones no longer map threat→destructive, wants→attention, on→confirm (prd §1463)"; exit 1; }
-# The demo's account (prd §1475): it holds the demo's table and reaches no node,
+# greys under its stamp and leaves the page.
+grep -q 'needsYouRow(glyph: kind.glyph, critical: stamp == nil,' Casberi/Casberi/Screens/FeedScreen+WalletSecurity.swift || { echo "✗ a fake transfer's row is no longer red with the other threats until seen"; exit 1; }
+grep -q '!ThreatsSeen.shared.contains($0.id) || walletThreatsLeaving\[$0.id\] != nil' Casberi/Casberi/Screens/FeedScreen+WalletPages.swift || { echo "✗ a seen finding stays in its Risks section"; exit 1; }
+grep -q 'if let stamp { DSSeenStamp(order: stamp) }' Casberi/Casberi/Screens/FeedScreen+WalletSecurity.swift || { echo "✗ a finding put away takes no Seen stamp"; exit 1; }
+awk '/case .threat: return DS.destructive/{a=1}/case .wants: return DS.attention$/{b=1}/case .on: return DS.confirm$/{c=1}END{exit !(a&&b&&c)}' Casberi/Casberi/Design/DSCountTile.swift || { echo "✗ DSCountTile's tones no longer map threat→destructive, wants→attention, on→confirm"; exit 1; }
+# The demo's account: it holds the demo's table and reaches no node,
 # and nothing it shows can sign, copy or share — its address holds no key, so
 # money sent there would be lost.
-grep -q 'if YourAccountDemo.isDemo(account) { return YourAccountDemo.held(on: net) }' Casberi/Casberi/Model/YourAccountTokens.swift || { echo "✗ the demo account's holdings are read off a node, not the demo's table (prd §1475)"; exit 1; }
-grep -q 'if YourAccountDemo.isDemo(account) { say(YourAccountDemo.actsLater); return }' Casberi/Casberi/Screens/MoveSentence.swift || { echo "✗ Move can sign or copy the demo account's address (prd §1475)"; exit 1; }
-[[ $(grep -c 'if YourAccountDemo.isDemo(account) { say(YourAccountDemo.actsLater); return }' Casberi/Casberi/Screens/MoveSentence.swift) -ge 2 ]] || { echo "✗ Move's sign() and copy() no longer both refuse in the demo (prd §1475)"; exit 1; }
-[[ $(grep -c 'if demoSays() { return }' Casberi/Casberi/Screens/MoveSecurity.swift) -ge 5 ]] || { echo "✗ a Security act changes a key in the demo (prd §1475)"; exit 1; }
-grep -q 'walking = true' Casberi/Casberi/Screens/MoveScreen.swift || { echo "✗ Create no longer walks through your keys (prd §1457)"; exit 1; }
-# ONE SIZE, ALWAYS (prd §1501, retiring §1479's pick-by-fit): every Move
+grep -q 'if YourAccountDemo.isDemo(account) { return YourAccountDemo.held(on: net) }' Casberi/Casberi/Model/YourAccountTokens.swift || { echo "✗ the demo account's holdings are read off a node, not the demo's table"; exit 1; }
+grep -q 'if YourAccountDemo.isDemo(account) { say(YourAccountDemo.actsLater); return }' Casberi/Casberi/Screens/MoveSentence.swift || { echo "✗ Move can sign or copy the demo account's address"; exit 1; }
+[[ $(grep -c 'if YourAccountDemo.isDemo(account) { say(YourAccountDemo.actsLater); return }' Casberi/Casberi/Screens/MoveSentence.swift) -ge 2 ]] || { echo "✗ Move's sign() and copy() no longer both refuse in the demo"; exit 1; }
+[[ $(grep -c 'if demoSays() { return }' Casberi/Casberi/Screens/MoveSecurity.swift) -ge 5 ]] || { echo "✗ a Security act changes a key in the demo"; exit 1; }
+grep -q 'walking = true' Casberi/Casberi/Screens/MoveScreen.swift || { echo "✗ Create no longer walks through your keys"; exit 1; }
+# ONE SIZE, ALWAYS (retiring §1479's pick-by-fit): every Move
 # sentence and every screen of the create flow is one size, heading34 since
 # §1679 (was heading52); a clause wider
 # than a whole line wraps inside itself and a word wider than a line shrinks,
@@ -535,59 +535,59 @@ grep -q 'walking = true' Casberi/Casberi/Screens/MoveScreen.swift || { echo "✗
 SENTENCE=Casberi/Casberi/Screens/MoveSentence.swift
 FLOW=Casberi/Casberi/Screens/ThingSheetView.swift
 WALK=Casberi/Casberi/Screens/MoveKeysWalk.swift
-[[ -f Casberi/Casberi/Model/MoveFit.swift ]] && { echo "✗ MoveFit is back — the sentence picks a size again (prd §1501)"; exit 1; }
-grep -q 'static let rung: DSTextStyle = .sentence32' "$SENTENCE" || { echo "✗ Move's one size is no longer sentence32, the quiet paragraph (prd §1501, §1888)"; exit 1; }
-grep -q '.environment(\\.moveRung, MoveSentence.rung)' "$SENTENCE" || { echo "✗ MoveFlow no longer sets the one size for every word under it (prd §1501)"; exit 1; }
+[[ -f Casberi/Casberi/Model/MoveFit.swift ]] && { echo "✗ MoveFit is back — the sentence picks a size again"; exit 1; }
+grep -q 'static let rung: DSTextStyle = .sentence32' "$SENTENCE" || { echo "✗ Move's one size is no longer sentence32, the quiet paragraph"; exit 1; }
+grep -q '.environment(\\.moveRung, MoveSentence.rung)' "$SENTENCE" || { echo "✗ MoveFlow no longer sets the one size for every word under it"; exit 1; }
 grep -q 'fitsWide: true' "$SENTENCE" && grep -q 'var fitsWide = false' "$FLOW" \
-  || { echo "✗ a clause wider than a line is no longer offered the line — it would overflow the screen (prd §1501)"; exit 1; }
-grep -q 'MoveClauseLayout(spacing: MoveSentence.clauseGap)' "$SENTENCE" || { echo "✗ a clause can no longer wrap inside itself (prd §1501)"; exit 1; }
+  || { echo "✗ a clause wider than a line is no longer offered the line — it would overflow the screen"; exit 1; }
+grep -q 'MoveClauseLayout(spacing: MoveSentence.clauseGap)' "$SENTENCE" || { echo "✗ a clause can no longer wrap inside itself"; exit 1; }
 grep -q 'rows(proposal.width, subviews).frames' "$SENTENCE" \
-  || { echo "✗ a clause is placed against its rounded bounds, not the width it was measured for — its last word drops onto the next clause's line (prd §1511)"; exit 1; }
+  || { echo "✗ a clause is placed against its rounded bounds, not the width it was measured for — its last word drops onto the next clause's line"; exit 1; }
 grep -q 'let width = layoutWidth(subviews, proposal.width ?? bounds.width)' "$FLOW" \
-  || { echo "✗ the flow wraps against its rounded bounds, not the width it was measured for (prd §1511)"; exit 1; }
-grep -q '\.minimumScaleFactor(0.5)' "$SENTENCE" || { echo "✗ a word wider than a line no longer shrinks — it would clip (prd §1501)"; exit 1; }
-grep -q '@Environment(\\.moveRung) private var rung' "$SENTENCE" || { echo "✗ MoveWord no longer reads the flow's size (prd §1501)"; exit 1; }
+  || { echo "✗ the flow wraps against its rounded bounds, not the width it was measured for"; exit 1; }
+grep -q '\.minimumScaleFactor(0.5)' "$SENTENCE" || { echo "✗ a word wider than a line no longer shrinks — it would clip"; exit 1; }
+grep -q '@Environment(\\.moveRung) private var rung' "$SENTENCE" || { echo "✗ MoveWord no longer reads the flow's size"; exit 1; }
 grep -rq 'dsText(.heading28)' "$SENTENCE" Casberi/Casberi/Screens/MoveScreen.swift "$WALK" \
-  && { echo "✗ a Move view names a sentence size itself instead of reading the flow's (prd §1501)"; exit 1; }
-# The walk (prd §1501): the limit only with a co-signer, round-ups always,
+  && { echo "✗ a Move view names a sentence size itself instead of reading the flow's"; exit 1; }
+# The walk: the limit only with a co-signer, round-ups always,
 # Created last; Done closes Move, Receive opens it on Receive.
-# Round-ups follow unless they were turned on with the account (prd §2027).
-grep -q 'case .signer: next = choice.signer != nil ? .limit : roundedUp ? .created : .roundUps' "$WALK" || { echo "✗ the walk's order drifted: the limit needs a co-signer, round-ups follow unless already on (prd §1501, §2027)"; exit 1; }
+# Round-ups follow unless they were turned on with the account.
+grep -q 'case .signer: next = choice.signer != nil ? .limit : roundedUp ? .created : .roundUps' "$WALK" || { echo "✗ the walk's order drifted: the limit needs a co-signer, round-ups follow unless already on"; exit 1; }
 grep -q 'if brief, backedUp, roundedUp {' "$WALK" && grep -q 'private var auto: Bool { brief && backedUp && roundedUp }' "$WALK" \
-  || { echo "✗ an account made for you no longer ends its walk on the opening page (prd §2027)"; exit 1; }
+  || { echo "✗ an account made for you no longer ends its walk on the opening page"; exit 1; }
 grep -q 'case .created: String(localized: "Add money")' "$WALK" && grep -q 'done(.close)' "$WALK" && grep -q 'done(.receive)' "$WALK" \
-  || { echo "✗ Created no longer ends the walk with Later and Add money (prd §1501, 2026-12-20)"; exit 1; }
+  || { echo "✗ Created no longer ends the walk with Later and Add money (2026-12-20)"; exit 1; }
 grep -q 'if ending == .close, inTray { chrome.moveTray = false }' Casberi/Casberi/Screens/MoveScreen.swift \
-  || { echo "✗ Done no longer closes Move (prd §1501)"; exit 1; }
-grep -q 'case created' "$SENTENCE" && { echo "✗ Move's Created arrival is back beside the walk's Created page (prd §1501, §723)"; exit 1; }
+  || { echo "✗ Done no longer closes Move"; exit 1; }
+grep -q 'case created' "$SENTENCE" && { echo "✗ Move's Created arrival is back beside the walk's Created page"; exit 1; }
 # The When list's Now row and its figure went with §1989's custom price.
 # While the next quote is asked the last one stays drawn, held, through the
 # quote's own formatter (`shownBack`, 2026-12-08: the figure blanked on
 # every key); a held figure never reaches the signed amounts (`buyTotal`).
 grep -q 'staleBack = (buy.id, total)' "$SENTENCE" && grep -q 'return (kept.units, true)' "$SENTENCE" \
-  || { echo "✗ what you get no longer holds the last quote while the next is asked (prd §1479, §1794, §1989)"; exit 1; }
-# WETH and ETH, one for one (prd §1559): asked before any pool, checked
+  || { echo "✗ what you get no longer holds the last quote while the next is asked"; exit 1; }
+# WETH and ETH, one for one: asked before any pool, checked
 # before Face ID, said on the foot.
 grep -q 'if let w = YourAccountSwap.wrap(sell: sell, buy: buy, chainId: net.chainId) {' "Casberi/Casberi/Model/YourAccountChain+Swap.swift" \
-  || { echo "✗ WETH for ETH asks the pools again, which find no route (prd §1559)"; exit 1; }
+  || { echo "✗ WETH for ETH asks the pools again, which find no route"; exit 1; }
 grep -q 'let checked = YourAccountSwap.checkedWrap(quote, sell: s.sell, buy: s.buy, amount: s.amount,' "Casberi/Casberi/Model/YourAccountChain.swift" \
-  || { echo "✗ an unwrap is signed without its check (prd §1559)"; exit 1; }
+  || { echo "✗ an unwrap is signed without its check"; exit 1; }
 grep -q 'steps.append((calls, (s.buy, s.amount)))' "Casberi/Casberi/Model/YourAccountChain.swift" \
-  || { echo "✗ an unwrap is not simulated to pay back exactly what is sold (prd §1559)"; exit 1; }
-grep -q 'text: YourAccountSwap.words(w))' "$SENTENCE" || { echo "✗ the foot no longer says 'Unwraps WETH · no fee' (prd §1559)"; exit 1; }
-# The ≈ stands before a pool's quote; Across's output is exact (prd §1556),
-# unless the receiving network's pools swap it (prd §1566).
+  || { echo "✗ an unwrap is not simulated to pay back exactly what is sold"; exit 1; }
+grep -q 'text: YourAccountSwap.words(w))' "$SENTENCE" || { echo "✗ the foot no longer says 'Unwraps WETH · no fee'"; exit 1; }
+# The ≈ stands before a pool's quote; Across's output is exact,
+# unless the receiving network's pools swap it.
 grep -q 'return (exact ? "" : "≈ ") + Self.figure(back, decimals: token.decimals)' "$SENTENCE" \
   && grep -q 'let exact = quote?.across.map { $0.swap == nil } == true || quote?.wrap != nil' "$SENTENCE" \
-  || { echo "✗ the print line no longer carries the ≈ and the exact quote, or drops the ≈ for a pool's quote (prd §1479, §83, §1556)"; exit 1; }
+  || { echo "✗ the print line no longer carries the ≈ and the exact quote, or drops the ≈ for a pool's quote"; exit 1; }
 # The fee after it is the network's alone since §1539: the pool's is in the price (`swapFeePrint`).
 # Rows of the ledger since §1754: "You get" carries the exact quote, "Fee" the network's.
 # Since §1896 a single swap's quote is its To token's line ("You get ≈ 38.38"); the ledger keeps it for kept lines.
 grep -q 'rows.append(LedgerRow(id: "get", name: String(localized: "You get"), value: back, valueInk: DS.textPrimary))' "$SENTENCE" \
   && grep -q 'name: String(localized: "You get \\(back)")' "$SENTENCE" \
   && grep -q 'rows.append(LedgerRow(id: "fee", name: rideMoves ? String(localized: "Fee, before Round-ups") : String(localized: "Fee"), value: fee))' "$SENTENCE" \
-  || { echo "✗ the swap dropped the exact quote from its To row or its ledger, or the whole fee (prd §1479, §1509, §1754, §1896)"; exit 1; }
-# One ledger, one size: its last row opens Details, and no figure is pushed in by a chevron (prd §1754).
-grep -q 'ledger(door: offersDetails)' "$SENTENCE" || { echo "✗ the ledger's last row no longer opens Details (prd §1754)"; exit 1; }
+  || { echo "✗ the swap dropped the exact quote from its To row or its ledger, or the whole fee"; exit 1; }
+# One ledger, one size: its last row opens Details, and no figure is pushed in by a chevron.
+grep -q 'ledger(door: offersDetails)' "$SENTENCE" || { echo "✗ the ledger's last row no longer opens Details"; exit 1; }
 
 echo "✓ your account: the address is the factory's, the send's bytes are the module's, amounts add up, Move is in every build, it names only networks this phone can use, asks where money lacks the recovery key, the sentence is one size that wraps, the create walk ends on Created, and an exported key is kept apart and shown only once it landed"

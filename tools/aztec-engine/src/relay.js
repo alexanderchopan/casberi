@@ -1,4 +1,4 @@
-// The PAGE half (prd §1700), and the only part of Casberi that runs inside an app's page:
+// The PAGE half, and the only part of Casberi that runs inside an app's page:
 // Aztec's own content-script relay. It is added in an isolated script world
 // ("casberi"), so the app's JavaScript can neither read nor replace it, and it
 // holds nothing secret — discovery requests, public keys and ciphertext pass

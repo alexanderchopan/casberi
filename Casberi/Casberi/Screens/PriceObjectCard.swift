@@ -22,7 +22,7 @@ struct PriceObjectCard<Evidence: View>: View {
     /// a price is fetched, and the two live in different layers.
     @ViewBuilder var evidence: () -> Evidence
     @Environment(\.colorScheme) private var scheme
-    /// The thing sheet's head names the asset (prd §897).
+    /// The thing sheet's head names the asset.
     @Environment(\.priceHeadDrawn) private var headDrawn
 
     var body: some View {
@@ -50,7 +50,7 @@ struct PriceObjectCard<Evidence: View>: View {
 
                 HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                     Text(verbatim: object.price)
-                        // The head rung under a sheet's own head (prd §897).
+                        // The head rung under a sheet's own head.
                         .dsText(headDrawn ? .price64 : .price40)
                         .monospacedDigit()
                         .foregroundStyle(DS.textPrimary)
@@ -131,13 +131,13 @@ struct PriceObjectCard<Evidence: View>: View {
 
     /// The move, always naming its window. A percentage with no window is a
     /// number rather than a reading — and a change that rounds away takes the
-    /// neutral fill and no sign, since it has no direction to report (§83).
+    /// neutral fill and no sign, since it has no direction to report.
     private func movePill(_ move: PriceObject.Move) -> some View {
         let flat = move.isFlat
         let ink = flat ? DS.textSecondary
                        : TokenChartStyle.accent(up: move.change > 0, scheme: scheme)
-        // A FACT, so a word and not a pill (prd §746). The ink carries the
-        // direction, and a number takes no weight (prd §782).
+        // A FACT, so a word and not a pill. The ink carries the
+        // direction, and a number takes no weight.
         return Text(verbatim: "\(PriceObject.percent(move.change)) · \(move.window)")
             .dsText(.subhead15)
             .monospacedDigit()
@@ -147,17 +147,17 @@ struct PriceObjectCard<Evidence: View>: View {
 }
 
 
-/// Whether a thing sheet's own head already names the asset (prd §897), so the
+/// Whether a thing sheet's own head already names the asset, so the
 /// price below it drops its name and symbol and takes the head rung.
 private struct PriceHeadDrawnKey: EnvironmentKey { static let defaultValue = false }
 
-/// A price drawn INSIDE the room's box (prd §1188): the figure, the move,
+/// A price drawn INSIDE the room's box: the figure, the move,
 /// the line and the windows in the box's one size, nothing else.
 private struct PriceBoxedKey: EnvironmentKey { static let defaultValue = false }
 
 /// The sheet's tiles, handed to a charted row's content so they stand under
-/// its boxed price and above its rows (prd §1188). The content hands back its
-/// own fourth tile (a token's Watch, prd §1189), else the sheet's stands.
+/// its boxed price and above its rows. The content hands back its
+/// own fourth tile (a token's Watch), else the sheet's stands.
 /// Nil everywhere else.
 private struct PriceBoxTilesKey: EnvironmentKey {
     static let defaultValue: ((VerbDial.Keep?) -> AnyView)? = nil

@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// **WITHDRAW FROM A TACIT FARM (prd §2006; user, 2026-11-27: "Yes, skip
+/// **WITHDRAW FROM A TACIT FARM (user, 2026-11-27: "Yes, skip
 /// Join").** Earn's Withdraw, on a farm you are in: the whole position comes
 /// out, in Tacit's own three steps (`farm-ops.js`, as Tacit's Earn tab takes
 /// them), each signed in the engine with your Tacit key and proved and sent
@@ -16,7 +16,7 @@ import Observation
 /// Nothing is sent from your Casberi account, so there is no Face ID. Each
 /// step reads the chain again before it acts, so Try again picks up where the
 /// last stopped: a claimed position is not claimed twice, a released one is
-/// only taken out. Joining stays on Tacit's site (prd §2006).
+/// only taken out. Joining stays on Tacit's site.
 @MainActor
 @Observable
 final class TacitFarmOut {
@@ -80,7 +80,7 @@ final class TacitFarmOut {
         ])
     }
 
-    /// **BEHIND ITS SHEET (prd §2003, as Tacit's other moves):** the steps
+    /// **BEHIND ITS SHEET (as Tacit's other moves):** the steps
     /// ask nobody anything, so once they start the sheet may close and the
     /// capsule hears the rest from here.
     private static func followAway(_ step: Step) {

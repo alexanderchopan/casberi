@@ -23,7 +23,7 @@
 #        that a name be a real offer. Completeness is NOT required (the block
 #        is curated and ends open-ended). Nothing read these docs until
 #        2026-09-11, and the list had sat six retirements behind: Spotify
-#        (a5a515e5) plus the five Markets seats (§638).
+#        (a5a515e5) plus the five Markets seats.
 #
 #   4. DECORATIVE MARQUEES — the website hero rain (index.html .rain) and the
 #        onboarding bubbles (IntroCover.lines) — are hand-curated
@@ -54,7 +54,7 @@ fi
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
-# FeedScreen is split across files (prd §718). Checks read the room as ONE text,
+# FeedScreen is split across files. Checks read the room as ONE text,
 # so a guard can neither fail nor pass because its code moved next door. The
 # joined copy lives in $tmp: a plain `mktemp -d` is the one form both mktemps
 # accept — GNU's `-t feedscreen` fails ("too few X's"), which is what turned
@@ -67,7 +67,7 @@ cat Casberi/Casberi/Screens/FeedScreen.swift Casberi/Casberi/Screens/FeedScreen+
 grep -oE 'Offer\(name: "[^"]+".*connectable: true'  "$CATALOG" \
   | sed -E 's/.*name: "([^"]+)".*/\1/' \
   | grep -vx "Markets" | sort -u > "$tmp/connectable"
-# Markets is built in (prd §1167, §1234): never a catalogue row, so never a
+# Markets is built in: never a catalogue row, so never a
 # shelf cell, though its offer stays for the room it builds.
 grep -oE 'Offer\(name: "[^"]+"' "$CATALOG" \
   | sed -E 's/.*name: "([^"]+)".*/\1/' | sort -u > "$tmp/all"
@@ -162,7 +162,7 @@ fi
 # drifts silently is what put "97" over a 101-cell shelf.
 say "Home page app count"
 # The protocols the Wallet reads count as apps (user, 2026-10-08: "protocols
-# are apps"): they have no cell (prd §515), so the shelf carries their number
+# are apps"): they have no cell, so the shelf carries their number
 # as `data-protocols`, which must equal the Wallet offer's `alsoReads`.
 shelf_n="$(wc -l < "$tmp/web_shelf_raw" | tr -d ' ')"
 reads_n="$(grep -A1 'Offer(name: "Wallet",' "$CATALOG" | grep -oE 'alsoReads: \[[^]]*\]' | grep -oE '"[^"]+"' | wc -l | tr -d ' ')"

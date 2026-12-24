@@ -1,12 +1,12 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Casberi watchlist self-test (prd §1632) — the rules behind the Wallet's
+# Casberi watchlist self-test — the rules behind the Wallet's
 # watchlist, compiled WHOLE and unmodified:
 #
 #   Casberi/Casberi/Model/WatchlistRules.swift
 #
 # The list's order, the ten-minute price window, the day's change in words
-# (a change that rounds to zero has no sign, §83), a pasted contract asked of
+# (a change that rounds to zero has no sign), a pasted contract asked of
 # every chain, and the three keyless answers it reads. Plus the drift guards:
 # the store's key is outside what the Markets sweep clears, the prices never
 # ask Zerion, they are read only where the watchlist is on screen, and Home
@@ -30,18 +30,18 @@ key="$(grep -oE 'storeKey = "[^"]+"' "$STORE" | head -1 | sed -E 's/.*"([^"]+)"/
 for prefix in $(grep -oE '"(markets|tokens\.watch)\.[^"]*"' "$SWEEP" | tr -d '"'); do
   [[ "$key" != ${prefix}* ]] || { echo "✗ the watchlist's key $key is cleared by the sweep's $prefix"; exit 1; }
 done
-# Keyless: never the one Zerion budget every install shares (§1632 item 8).
+# Keyless: never the one Zerion budget every install shares.
 if grep -vE '^[[:space:]]*(//|///)' "$STORE" "$RULES" | grep -qE 'zerion|ZerionAPI|ZerionLane'; then
   echo "✗ the watchlist reads through Zerion"; exit 1
 fi
 # Read only where it is on screen, never by a sweep.
 callers="$(grep -rlE 'WatchlistPrices\.shared\.refreshIfStale' Casberi/Casberi | sort)"
 [[ "$callers" == "$SCREEN" ]] || { echo "✗ refreshIfStale is called outside the watchlist's screens:"; print -r -- "$callers"; exit 1; }
-# Home's Watchlist is one of its cards (prd §1807), and the cards are the
+# Home's Watchlist is one of its cards, and the cards are the
 # whole Wallet's: never drawn on Following, never on an app pick.
 PAGES="Casberi/Casberi/Screens/FeedScreen+WalletPages.swift"
 grep -qF 'DSHomeCard(glyph: WalletSection.watchlist.glyph, name: WalletSection.watchlist.label,' "$PAGES" \
-  || { echo "✗ Home no longer draws the Watchlist card (prd §1807)"; exit 1; }
+  || { echo "✗ Home no longer draws the Watchlist card"; exit 1; }
 grep -B3 'walletHomeCards(yours: yours' "$PAGES" | grep -qF 'if selectedSeat == nil, !walletOnFollowing {' \
   || { echo "✗ Home's cards no longer stand down on Following and an app pick"; exit 1; }
 # A token watched by its contract charts too: when DeFiLlama has no window,
@@ -49,7 +49,7 @@ grep -B3 'walletHomeCards(yours: yours' "$PAGES" | grep -qF 'if selectedSeat == 
 charts="$(awk '/static func charts\(ids:/,/^    }/' "$STORE")"
 print -r -- "$charts" | grep -qF 'ContractCoins.shared.coin(forContract: id)' \
   || { echo "✗ a contract with no DeFiLlama window no longer falls back to its CoinGecko coin"; exit 1; }
-# A token page with no chart says so, never an empty box (§769).
+# A token page with no chart says so, never an empty box.
 awk '/func walletWatchlistFigure/,/^    }/' "$SCREEN" | grep -qF 'WalletScopeEmptyFigure(section: .watchedToken)' \
   || { echo "✗ a token page with no chart draws an empty box"; exit 1; }
 echo "watchlist-selftest: drift guards ✓"
@@ -125,7 +125,7 @@ check(R.chartQuery("1Y") == nil, "a range DeFiLlama is not asked for is nil")
 let prices = #"{"coins":{"coingecko:bitcoin":{"price":77458.4,"symbol":"BTC","confidence":0.99},"coingecko:thin":{"price":1.0,"symbol":"THIN","confidence":0.5},"coingecko:zero":{"price":0,"symbol":"Z","confidence":0.99}}}"#
 let p = R.parsePrices(Data(prices.utf8))
 check(p["coingecko:bitcoin"]?.price == 77458.4 && p["coingecko:bitcoin"]?.symbol == "BTC", "a price and its symbol")
-check(p["coingecko:thin"] == nil, "under the confidence floor is no price (§83)")
+check(p["coingecko:thin"] == nil, "under the confidence floor is no price")
 check(p["coingecko:zero"] == nil, "a zero is no price")
 let pct = R.parsePercent(Data(#"{"coins":{"coingecko:bitcoin":0.31,"base:0xa":"-2.5"}}"#.utf8))
 check(pct["coingecko:bitcoin"] == 0.31 && pct["base:0xa"] == -2.5, "the day's change, in percent")

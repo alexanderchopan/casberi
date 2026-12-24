@@ -1,6 +1,6 @@
 import Foundation
 
-// The L2BEAT room's head (prd §428).
+// The L2BEAT room's head.
 //
 // Foundation-only by design, so `scripts/l2beat-selftest.sh` can compile it WHOLE and
 // unmodified — the strongest form of "the harness ran the shipped logic". Nothing on this

@@ -83,7 +83,7 @@ enum PrivacyCover {
         for target in targets { raise(on: target) }
     }
 
-    /// Returning crossfades back to the corpus (§14), matching the 0.2s
+    /// Returning crossfades back to the corpus, matching the 0.2s
     /// ease-out the redaction used to clear with. A nil scene lowers every
     /// cover, the mirror of `show`'s fallback.
     static func hide(on scene: UIWindowScene?) {
@@ -169,7 +169,7 @@ enum PrivacyCover {
     /// greeting follows, and it never asks for the name it lacks. `heading24`,
     /// not `heading40`: the mark is the moment and the words sign it. The
     /// name and the photo are read off the store's stored properties, never
-    /// `UserDefaults`, so nothing here fetches in a body (prd §628).
+    /// `UserDefaults`, so nothing here fetches in a body.
     private struct CoverContent: View {
         var body: some View {
             ZStack {

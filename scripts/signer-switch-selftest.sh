@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Casberi signer-switch self-test (prd §1644) — the co-signer's sheet is never
+# Casberi signer-switch self-test — the co-signer's sheet is never
 # stuck on one wallet.
 #
 #   Casberi/Casberi/Model/SignerSwitch.swift          the doors, the ending rule, the signal
@@ -70,7 +70,7 @@ check(okx.count == 1 && okx[0].url.absoluteString.hasPrefix("okxwallet://main/wc
 let okex = SignerSwitch.doors(pairing: pairing, installed: { $0.scheme == "okex" })
 check(okex.count == 1 && okex[0].url.absoluteString.hasPrefix("okex://main/wc?uri="), "the OKX app alone: its own main/ link")
 check(!some.contains { $0.wallet == nil }, "with a wallet installed, no bare wc: door")
-// The co-signer's wallet named by its session (prd §1700l item 12).
+// The co-signer's wallet named by its session.
 check(SignerSwitch.wallet(peerName: "MetaMask Wallet")?.scheme == "metamask", "MetaMask Wallet read as MetaMask")
 check(SignerSwitch.wallet(peerName: "Coinbase Wallet")?.scheme == "cbwallet", "Coinbase Wallet read as Base")
 check(SignerSwitch.wallet(peerName: "rainbow")?.scheme == "rainbow", "a lower-case name read")
@@ -83,7 +83,7 @@ check(SignerSwitch.closes(.cancelled(sent: true)), "Cancel after the request wen
 check(!SignerSwitch.closes(.cancelled(sent: false)), "Cancel before the request went keeps it")
 check(SignerSwitch.pairsAfresh(.switched, kept: true) && SignerSwitch.pairsAfresh(.switched, kept: false),
       "Use another wallet pairs afresh, kept or fresh")
-check(SignerSwitch.pairsAfresh(.gone, kept: true), "a kept session gone pairs afresh (§1601)")
+check(SignerSwitch.pairsAfresh(.gone, kept: true), "a kept session gone pairs afresh")
 check(!SignerSwitch.pairsAfresh(.gone, kept: false), "a fresh pairing gone at once is not chased")
 check(!SignerSwitch.pairsAfresh(.timedOut, kept: true), "a wait run out ends the ask")
 check(!SignerSwitch.pairsAfresh(.cancelled(sent: true), kept: true), "a Cancel ends the ask")

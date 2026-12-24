@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""No display LABEL is set in Title Case (build-brief §8, prd §453).
+"""No display LABEL is set in Title Case (build-brief §8).
 
 §8's rule is "headers are sentence case", and until 2026-09-01 only half of it
 was mechanical: `allcaps-audit.py` catches a label that SHOUTS, and nothing
@@ -190,10 +190,10 @@ KNOWN_PHRASES: tuple[str, ...] = (
     # Apple's own feature names — lowercasing these renames Apple's feature.
     "Secure Enclave", "Face ID", "Touch ID", "Advanced Data Protection",
     "Private Relay", "Camera Uploads",
-    # The exchange that fills a limit order (prd §1673), by its own name:
+    # The exchange that fills a limit order, by its own name:
     # "Powered by CoW Swap", as "Powered by Relay" credits Relay.
     "CoW Swap",
-    # Apple's name for the server side of Apple Intelligence (prd §833). It is
+    # Apple's name for the server side of Apple Intelligence. It is
     # what the seat and the answer badge say ran the ask, so re-casing it names
     # something Apple does not offer. Exempted as the phrase so `Cloud` and
     # `Compute` stay findings on their own.
@@ -215,7 +215,7 @@ KNOWN_PHRASES: tuple[str, ...] = (
     "Security Council", "My Clippings", "Entries folder",
     # Proper nouns that happen to be two ordinary words.
     "Kansas City", "Apple Inc", "Smart Chain", "Nutri-Score",
-    # The two .wei/.gwei registries' own names (prd §597). `serviceName` is the
+    # The two .wei/.gwei registries' own names. `serviceName` is the
     # copy with room to be explicit, so it prints the owner's spelling.
     # Exempted as PHRASES so `Name` and `Service` — two of the most ordinary
     # words this app has — stay findings everywhere else.
@@ -225,7 +225,7 @@ KNOWN_PHRASES: tuple[str, ...] = (
 KNOWN_PROPER: set[str] = {
     # "Yours", the name the app gives your own account wherever a wallet is
     # named (`WalletWhose`), quoted where another wallet is refused it:
-    # "Only your Casberi account is Yours" (prd §1526 item 4).
+    # "Only your Casberi account is Yours".
     "Yours",
     # The first run's cover (`IntroCover`): the days a sample row names, the
     # people and the account its samples are sent to, and the service a card
@@ -241,91 +241,90 @@ KNOWN_PROPER: set[str] = {
     # NEAR Intents, the solver network round-ups cross networks through
     # (2026-12-09): the product's own name, not a catalog seat.
     "Intents",
-    # Permit2, Uniswap's approval contract an Activity row names (prd §1987).
+    # Permit2, Uniswap's approval contract an Activity row names.
     "Permit2",
-    # Your Aztec account (prd §1700): AZTEC is the network's token, spelled as
+    # Your Aztec account: AZTEC is the network's token, spelled as
     # its contract's symbol; Shield is human.tech's bridge, and Human Passport
     # its proof-of-personhood score (passport.xyz), both their own names.
     "AZTEC", "Shield", "Human", "Passport",
-    # Nymis, the privacy scanner whose reading Threats shows (prd §1701).
+    # Nymis, the privacy scanner whose reading Threats shows.
     "Nymis",
     # Starfish, Tacit's next version by its own name (tacit.finance/starfish,
     # 2026-12-16): Read, Add ETH to and Take out of it.
     "Starfish",
-    # Olla, the AZTEC lending protocol Earn deposits to and claims from
-    # (prd §1970), and TAC, Tacit's token by its contract's symbol (prd §1971).
+    # Olla, the AZTEC lending protocol Earn deposits to and claims from,
+    # and TAC, Tacit's token by its contract's symbol.
     "Olla", "TAC",
-    # Move, the tab (prd §1422): the verb word's VoiceOver label names the
-    # place, "change what Move does" (prd §1681), as Wallet names its tab.
+    # Move, the tab: the verb word's VoiceOver label names the
+    # place, "change what Move does", as Wallet names its tab.
     "Move",
-    # SimpleFIN's own name for the one-time code a person makes at the bridge
-    # (prd §1663): "Setup Token" is what its page calls it and what they copy.
+    # SimpleFIN's own name for the one-time code a person makes at the bridge:
+    # "Setup Token" is what its page calls it and what they copy.
     "Setup", "Token",
-    # Apple Cash, Apple's own product (`WalletCash`, prd §1048): the Wallet
+    # Apple Cash, Apple's own product (`WalletCash`): the Wallet
     # total names it as Apple does, as "Apple Wallet" is named.
     "Cash",
     # Chase Total Checking, Chase's own name for the account (the demo's
-    # SimpleFIN bank, prd §1702), as SimpleFIN's `accountLabel` names it.
+    # SimpleFIN bank), as SimpleFIN's `accountLabel` names it.
     "Checking",
     # Safes, the plural of Safe (the multisig wallet): "Your Safes" heads the
     # Safe accounts you hold, a product's name, as "Safe" is.
     "Safes",
-    # Your account's second key (prd §1447, user: "well then it is a Signer"):
+    # Your account's second key (user: "well then it is a Signer"):
     # the Security row is named "Signer", and every line that means that key
     # names it so.
     "Signer",
-    # Relay, which settles Move's swaps (prd §1440): "Not verified by Relay"
+    # Relay, which settles Move's swaps: "Not verified by Relay"
     # names its token verification.
     "Relay",
-    # Tor, the network every Wallet read goes through (prd §1495): "Through
+    # Tor, the network every Wallet read goes through: "Through
     # Tor", "refuses Tor" name the network, as "Relay" names Relay.
     "Tor",
-    # Across, the bridge cross-network swaps go through (prd §1555): "Through
+    # Across, the bridge cross-network swaps go through: "Through
     # Across", "More than Across carries" name the protocol, as "Relay" names Relay.
     "Across",
     # "On CoW · 0.02% fee", "Filled · On CoW" name CoW Protocol, which fills a
-    # limit order (prd §1673), as "Across" names Across.
+    # limit order, as "Across" names Across.
     "CoW",
-    # WETH, wrapped ether's ticker (prd §1559): "Unwraps WETH" names the token.
+    # WETH, wrapped ether's ticker: "Unwraps WETH" names the token.
     "WETH",
-    # ERC-8213's terms (prd §1509, §1514): "EIP-712 Digest", "Calldata
+    # ERC-8213's terms: "EIP-712 Digest", "Calldata
     # Digest", "Domain Hash" and "Message Hash" are what the ERC says a
     # wallet MUST label these values, exactly, so a hardware wallet and this
     # page name the same hash the same way.
     "Digest", "Hash",
-    # Aztec's fee token (prd §1270, §1271): "Fee Juice" is the name Aztec
+    # Aztec's fee token: "Fee Juice" is the name Aztec
     # gives it, as "Optic ID" is Apple's.
     "Fee", "Juice",
     # Apple's biometric names: "Open with Optic ID" names the system's own
-    # prompt (prd §982), as "Face ID" and "Touch ID" do.
+    # prompt, as "Face ID" and "Touch ID" do.
     "Optic",
-    # In-app surfaces a verb names as a place (prd §916): "Remove from
+    # In-app surfaces a verb names as a place: "Remove from
     # Addresses" walks to the Accounts screen's Addresses segment, the way
     # "Show in Receipts" names that screen — a destination, not a header.
     "Addresses",
-    # The app's own Notes, the tray's door (prd §969): "Kept in Notes",
+    # The app's own Notes, the tray's door: "Kept in Notes",
     # "Pinned to Notes" name where a note went. It passed as a catalog word
     # while Apple Notes was a seat, and stopped when that seat left.
     "Notes",
-    # The Reading category as a place (prd §1085): "Its feed lands in
+    # The Reading category as a place: "Its feed lands in
     # Reading" names where a followed site's posts go, as "Kept in Notes" does.
     "Reading",
-    # The Media and Work categories as places, the same way (prd §1118):
+    # The Media and Work categories as places, the same way:
     # "3 subscriptions in Media", "7 watching in Work" name where a follow
     # app's list went.
     "Media",
     "Work",
     # Protocols, chains and companies with no catalog seat of their own.
     "Morpho", "Uniswap", "Aave", "Spark", "Hyperliquid", "Aerodrome",
-    # Aztec, the network whose mainnet staking the Wallet reads (§1277); a
-    # catalogue name until its testnet seat was deleted (§1688).
+    # Aztec, the network whose mainnet staking the Wallet reads; a
+    # catalogue name until its testnet seat was deleted.
     "Aztec",
     "Bitcoin", "Ethereum", "Solana", "Base", "Optimism", "Polygon", "Arbitrum",
     "Gnosis", "Monad", "Robinhood", "HyperEVM", "Etherscan", "Solscan",
-    # Ethereum's test network, where Move to private runs (prd §1554).
+    # Ethereum's test network, where Move to private runs.
     "Sepolia",
-    # Round-ups, the pot your account's change is set aside in (prd §1452,
-    # §1690), named as a place: "To Round-ups", "Move Round-ups to your
+    # Round-ups, the pot your account's change is set aside in, named as a place: "To Round-ups", "Move Round-ups to your
     # private balance" (user, 2026-11-04: "It's a name").
     "Round",
     "Ethrex", "Reown", "WalletConnect", "Visa", "Mastercard", "Metamask", "Delegator",
@@ -334,15 +333,15 @@ KNOWN_PROPER: set[str] = {
     # nouns are derived from), leaving four sentences that name the network
     # itself — "Sent test ETH on Hegotá" — with nothing to vouch for them.
     "Hegotá",
-    # The three agent COMPANIES whose seats are named for the agent instead
-    # (prd §871): the catalog tiles are "Claude", "ChatGPT" and "Gemini", so
+    # The three agent COMPANIES whose seats are named for the agent instead:
+    # the catalog tiles are "Claude", "ChatGPT" and "Gemini", so
     # the companies that issue the keys are derived from nothing and the key
     # doors on those pages name them ("Add your Anthropic key").
     "Anthropic", "OpenAI", "Google",
     "Rabby", "SafePal", "Trezor", "Raycast", "Takeout", "SteamID", "Venmo",
     "BNB", "SegWit", "MyActivity", "AuthKey", "Siri", "Mac", "Safari",
     "Spotlight", "Keychain",
-    # Apple's system surfaces, named as places (prd §1250): "Pin to Lock
+    # Apple's system surfaces, named as places: "Pin to Lock
     # Screen" says where a price goes, and "Turn on Live Activities" names the
     # Settings switch the person has to find, spelled as Settings spells it.
     "Lock", "Screen", "Live", "Activities",
@@ -353,15 +352,15 @@ KNOWN_PROPER: set[str] = {
     # points at ("add one from Apps", "washes the top of All").
     "All", "Apps", "Pinned", "Home", "Settings",
     # The Wallet's Holdings page, named by a door to it ("See them in
-    # Holdings", a farm's Withdraw done, prd §2006).
+    # Holdings", a farm's Withdraw done).
     "Holdings",
     # The Wallet's Activity page, named by the receipt that opens it
-    # ("Opens Activity", a finished move's paper, 402c3429f; prd §1828).
+    # ("Opens Activity", a finished move's paper, 402c3429f).
     "Activity",
     # Home's Transactions row and its page, named by Round-ups' door to it
     # ("Its buys are in Transactions", 2026-12-07).
     "Transactions",
-    # Facet tags (§308) — naming a tag, not describing an action.
+    # Facet tags — naming a tag, not describing an action.
     "Release", "Review",
     # Weekday and month abbreviations: a date stamp, not a shout.
     "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun",
@@ -375,7 +374,7 @@ KNOWN_PROPER: set[str] = {
     "EU", "EEA", "UTC", "IP", "VPN", "SSH", "P2SH", "OVM", "PoS", "PRT",
     "L2", "TXT", "IMAP", "AM", "PM", "BEGIN", "END", "AKIA", "Bearer", "GPL", "GNU",
     # Ethereum Virtual Machine: the kind of network Relay's list holds
-    # ("Most EVM networks", prd §1929); "Evm" is no one's spelling.
+    # ("Most EVM networks"); "Evm" is no one's spelling.
     "EVM",
     # Tickers. Re-casing one invents a spelling no exchange or explorer uses.
     "ETH", "BTC", "SOL", "USDC", "USDT", "DAI", "HYPE", "AERO", "AAPL", "USDG",

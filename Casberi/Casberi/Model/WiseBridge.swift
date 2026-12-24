@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// WISE (2026-09-16, prd §778) — the multi-currency account, read with a
+/// WISE (2026-09-16) — the multi-currency account, read with a
 /// personal API token the person mints for themselves.
 ///
 /// ## Why this one passes §278's test when Plaid does not
@@ -39,7 +39,7 @@ import SwiftData
 ///
 /// A transfer IS a `Thing` — money moving is the standing exception (Apple
 /// Wallet, the onchain cards, Privacy.com), and a transfer is the clearest
-/// case of it. A BALANCE is a state (§216): it composes into `WiseStanding`,
+/// case of it. A BALANCE is a state: it composes into `WiseStanding`,
 /// written by the same pass that reads it, and never lands as a row.
 ///
 /// A transfer's STATUS changes after it lands — `processing` becomes
@@ -151,7 +151,7 @@ struct WiseTransfer: Equatable {
     var targetCurrency: String?
     var created: Date?
     /// Wise's own `hasActiveIssues` — "Are there any pending issues which stop
-    /// executing the transfer?" (prd §852). A pending transfer that is
+    /// executing the transfer?". A pending transfer that is
     /// actually STUCK read as an ordinary one in flight, which is §83's fake
     /// status on the money bridge: the row said "Sending" while Wise was
     /// waiting on you. Optional because a payload without the key must not be
@@ -169,7 +169,7 @@ enum WiseFetch {
     /// `createdDateStart`.
     static let pageLimit = 100
 
-    /// Pages of transfers walked at most, per pass (prd §852). A ceiling, not
+    /// Pages of transfers walked at most, per pass. A ceiling, not
     /// a target: the common case is one request, because a short page ends the
     /// walk. It exists so an account with years of history cannot turn a
     /// connect into an unbounded walk.
@@ -216,7 +216,7 @@ enum WiseFetch {
     /// `yyyy-MM-dd'T'HH:mm:ss.SSS'Z'` and is inclusive of the date given.
     static func transfers(token: String, profileID: String, since: Date)
         async -> [WiseTransfer]? {
-        // IT PAGES NOW (2026-09-20, prd §852). `offset` was hard-coded to 0
+        // IT PAGES NOW (2026-09-20). `offset` was hard-coded to 0
         // with no loop, so a person with more than `pageLimit` transfers inside
         // the 180-day first sight silently lost the remainder — on the money
         // bridge, where a missing row is a payment you cannot find. Both
@@ -249,7 +249,7 @@ enum WiseFetch {
     // MARK: Parsing
 
     /// **The profile's name is FLAT on the row, not nested under `details`**
-    /// (fixed 2026-09-20, prd §850).
+    /// (fixed 2026-09-20).
     ///
     /// This read `details.firstName` / `details.lastName` / `details.name`, and
     /// Wise's own OpenAPI — in both the current and the legacy bundle — has no
@@ -399,7 +399,7 @@ enum WiseShape {
         switch stage(transfer.status) {
         case .sent:     return String(localized: "Sent · \(amounts)\(reference)")
         case .pending:
-            // A stuck transfer LEADS with being stuck (prd §852), for
+            // A stuck transfer LEADS with being stuck, for
             // `ASCVersionState.headline`'s reason: `titleLine` clamps at 80
             // characters and a reference is exactly the long tail that eats a
             // trailing word. "Sending" over a payment Wise has halted is the
@@ -608,7 +608,7 @@ enum WiseIngest {
 
     /// Everything a row carries beyond its title, in one place so the landing
     /// and the heal can never disagree about what a row holds.
-    /// THIS transfer's activity page in Wise's own web app (prd §912) — the
+    /// THIS transfer's activity page in Wise's own web app — the
     /// route Wise's activity list links a transfer row to, keyed by the
     /// transfer id the API already gave us. No recipient lookup: that is a
     /// second request, and the page names them.
@@ -618,7 +618,7 @@ enum WiseIngest {
 
     @MainActor
     private static func apply(_ transfer: WiseTransfer, to thing: Thing) {
-        thing.content = door(transfer)   // healed too, so an older row gains it (§912)
+        thing.content = door(transfer)   // healed too, so an older row gains it
         thing.transferDirection = WiseShape.stage(transfer.status) == .returned
             ? "received" : "sent"
         // The SOURCE side is the money that left this person's account, which
@@ -671,7 +671,7 @@ enum WiseWatch {
         }
         let standing = WiseState.standing
         // No money in the line: it is drawn in Apps, and money is the
-        // Wallet's alone (prd §1111). How many currencies it holds proves the
+        // Wallet's alone. How many currencies it holds proves the
         // read as well.
         let held = standing.balances.count
         let proof = (held > 0 ? String(localized: "\(held) balances") : nil)

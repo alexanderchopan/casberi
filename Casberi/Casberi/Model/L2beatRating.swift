@@ -1,6 +1,6 @@
 import Foundation
 
-// L2BEAT's risk assessments, as a model (prd §428).
+// L2BEAT's risk assessments, as a model.
 //
 // THE CENTRAL RULE, inherited whole from §419: every judgment here is L2BEAT'S and this app
 // only ever counts, groups and quotes it. Nothing in this file scores a chain, ranks one

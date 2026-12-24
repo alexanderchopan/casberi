@@ -1,6 +1,6 @@
 import Foundation
 
-/// WHAT SOMEONE ELSE CAN STILL MOVE (2026-08-03, prd §292).
+/// WHAT SOMEONE ELSE CAN STILL MOVE (2026-08-03).
 ///
 /// The room has listed approvals since §196 — as rows, and as a tray notice
 /// counting them. Neither answers the only question an approval actually
@@ -64,7 +64,7 @@ struct WalletApprovalExposure: Equatable, Sendable, Codable {
         /// revoke the wrong thing.
         let spender: String
         /// The spender's RAW address — what `spender` is a display of
-        /// (2026-08-13, prd §372). Carried so a grant can be joined to the
+        /// (2026-08-13). Carried so a grant can be joined to the
         /// address book, which is what lets someone's own card say what that
         /// address can move right now.
         ///
@@ -89,7 +89,7 @@ struct WalletApprovalExposure: Equatable, Sendable, Codable {
         /// The cap in token units, for a limited grant whose decimals we read.
         let capTokens: Double?
         /// When the grant was made — `Thing.grantedAt`, set only from a real
-        /// block timestamp (§253), so nil stays silent rather than dating a
+        /// block timestamp, so nil stays silent rather than dating a
         /// years-old grant to today.
         let grantedAt: Date?
         /// One NFT's grant: "#4021" (`NFTApproval.number`). Like `forAll`, no
@@ -215,7 +215,7 @@ struct WalletApprovalExposure: Equatable, Sendable, Codable {
     static func money(_ v: Double) -> String {
         guard v.isFinite else { return "$0" }
         // Under a dollar keeps its cents, and a grant that can move anything
-        // never reads "$0" (prd §1442l): a 0.01 USDC grant drew "$0".
+        // never reads "$0": a 0.01 USDC grant drew "$0".
         if v > 0, v < 1 { return v < 0.005 ? "<$0.01" : String(format: "$%.2f", v) }
         return "$" + number(v.rounded())
     }
@@ -232,7 +232,7 @@ struct WalletApprovalExposure: Equatable, Sendable, Codable {
         return f.string(from: v as NSNumber) ?? String(format: "%.0f", v)
     }
 
-    /// ONE formatter per magnitude band, not one per call (PERF, prd §628).
+    /// ONE formatter per magnitude band, not one per call (PERF).
     /// `number` is reached from the permissions card's body and from
     /// `Grant.stateLine`, which the address book draws per grant — so this
     /// built a `NumberFormatter` per row per render. Three bands, three

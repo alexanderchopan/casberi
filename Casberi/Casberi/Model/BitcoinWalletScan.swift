@@ -1,7 +1,7 @@
 import Foundation
 
 /// What one watched Bitcoin entry reads as in a pass — a single address, or a
-/// whole wallet discovered from its public key (prd §1097). Everything
+/// whole wallet discovered from its public key. Everything
 /// `BitcoinBridge.sync` lands is computed against `owned`, so a send's change
 /// to another of the wallet's addresses is the wallet's own money, never a
 /// payment out.

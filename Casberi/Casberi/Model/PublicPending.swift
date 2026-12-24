@@ -15,7 +15,7 @@ import Foundation
 /// answers. Landed: notified while you are away, Home drops by it
 /// (`OwnSendPendingStore`) and reads again. Failed on chain: notified,
 /// "nothing moved but the fee". The nonce taken with no receipt: said as
-/// "can't tell" on the slip, never as landed (§83), and not notified,
+/// "can't tell" on the slip, never as landed, and not notified,
 /// since either headline would be a guess. Not seen and the nonce never moved
 /// after `PublicPendingRule.givesUp`: nothing moved, and it is said so.
 @MainActor

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the bundled Walletbeat directory from Walletbeat's own published ratings.
 
-WHY A SNAPSHOT AND NOT A LIVE READ (prd §419): the directory screen lists every rated
+WHY A SNAPSHOT AND NOT A LIVE READ: the directory screen lists every rated
 wallet, and Walletbeat publishes one ~342KB JSON document PER WALLET (97KB gzipped).
 Fetching all 32 to draw a list is 11MB for a screen that must open instantly and offline,
 so the counts ride a snapshot regenerated at ship time and the FULL report card is fetched
@@ -17,7 +17,7 @@ script reads their COMPUTED export and never the feature files.
 
 WHAT IT DELIBERATELY DOES NOT DO: it never ranks wallets, never sums dimensions into a
 score, and never picks a "best" — a composite is an editorial act Walletbeat itself
-declines to make, and inventing one would put our judgment behind their name (§83).
+declines to make, and inventing one would put our judgment behind their name.
 It counts their calls, per dimension, and stops.
 
 Usage:
@@ -247,7 +247,7 @@ def render(snapshot: dict) -> str:
     add("//")
     add("// These are WALLETBEAT'S judgments, not ours. Nothing here ranks wallets or sums a")
     add("// dimension into a score — a composite is an editorial act Walletbeat itself")
-    add("// declines to make (prd §419).")
+    add("// declines to make.")
     add("")
     add("import Foundation")
     add("")

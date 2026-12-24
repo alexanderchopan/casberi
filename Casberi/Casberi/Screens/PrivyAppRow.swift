@@ -1,13 +1,13 @@
 import SwiftUI
 
-/// A Privy app wallet in the feed (prd §803e) — the mockup's row: the app's
+/// A Privy app wallet in the feed — the mockup's row: the app's
 /// own logo, when you last used it, and what its wallet holds.
 ///
-/// ONE ANATOMY (prd §744): the logo is the 26pt lead, the money trails the
-/// title at `price20` (§764), and the line says what the lead cannot. The app's
+/// ONE ANATOMY: the logo is the 26pt lead, the money trails the
+/// title at `price20`, and the line says what the lead cannot. The app's
 /// facts come from `PrivyHomeStore` by the row's ref — a dictionary lookup,
-/// never a walk (§626). An app not read yet trails its time instead of a
-/// figure it does not have (§83).
+/// never a walk. An app not read yet trails its time instead of a
+/// figure it does not have.
 ///
 /// Guards its own body: a leaf re-evaluates on the model's own observation
 /// (corollary 5).
@@ -30,7 +30,7 @@ struct PrivyAppRow: View {
                   line: DSFeed.line(PrivyHomeFeed.lastUsed(app?.lastActiveAt, now: .now)
                                         ?? app.map(PrivyHomeFeed.line) ?? thing.summary)) {
             // The store's logo; a row that carries its own (the demo's drawn
-            // marks, prd §1338) draws that when the store has none.
+            // marks) draws that when the store has none.
             PrivyAppMark(logoURL: app?.logoURL ?? thing.previewImageURL)
         } trailing: {
             if let usd, usd >= PrivyHomeFeed.fundedFloor {

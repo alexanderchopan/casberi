@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **ONE TOKEN ROW, HOME'S AND MOVE'S (prd §1859, §1917).** The token's mark
+/// **ONE TOKEN ROW, HOME'S AND MOVE'S.** The token's mark
 /// in the rows' lead column; its name over where it is, in grey; its dollars
 /// trailing, over a second grey line (the day on Home). Home's holdings draw
 /// it, and so does every token list in Move (`MoveTokenGrid`), so a token you
@@ -17,15 +17,15 @@ struct TokenRowLabel: View {
     var underInk: Color = DS.textSecondary
     /// A pick in a Move list: its name in the pick's ink.
     var picked = false
-    /// **ON THE RECEIPT'S GRID (prd §1932):** in Move's lists the mark
+    /// **ON THE RECEIPT'S GRID:** in Move's lists the mark
     /// stands in the receipt's label column, the symbol and its network on
     /// one line where the chips start, the figure trailing, at the
     /// receipt's one pitch.
     var grid = false
     /// The network's mark on the token's face, for a list whose line says
-    /// something other than the network (Earn's place, prd §1972).
+    /// something other than the network (Earn's place).
     var badge: String?
-    /// The key this row's mark shares with the chip it flies into (prd §1933).
+    /// The key this row's mark shares with the chip it flies into.
     var flightKey: String?
     @Environment(\.moveFlight) private var flight
 

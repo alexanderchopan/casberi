@@ -15,7 +15,7 @@ import SwiftData
 /// built to be honest about exactly that: it reads, and it says what it found,
 /// including when what it found is nothing it could make a row out of. See
 /// `AcornsIngest.Reading`. It never says "Synced" over a read it did not
-/// understand (§83).
+/// understand.
 ///
 /// This reads a BROKERAGE account, so the credential is device-only Keychain
 /// and every path here is a GET. There is no endpoint in this file that could
@@ -185,7 +185,7 @@ enum AcornsLive {
 
 /// What the seat lands, and what it says when it can't.
 ///
-/// **This ingest ships ahead of its evidence (prd §780b), and its whole design
+/// **This ingest ships ahead of its evidence, and its whole design
 /// follows from that.** No authenticated Acorns response has been seen from
 /// here — the endpoints are confirmed to exist, their bodies are not known — so
 /// it reads through `LooseJSON` rather than a schema, and it distinguishes
@@ -212,7 +212,7 @@ enum AcornsIngest {
         /// Endpoints that answered 200 with a readable body holding no records.
         var empty: [String] = []
         /// True when the session itself was refused — the one outcome that
-        /// clears the credential (§711: a throttle is not a dead session).
+        /// clears the credential (a throttle is not a dead session).
         var refused = false
         var unreachable = false
 
@@ -294,7 +294,7 @@ enum AcornsIngest {
                 let money = value.map { LooseJSON.money($0, currency: LooseJSON.currency(in: record)) }
                 let title = money.map { "\(name) — \($0)" } ?? name
 
-                // The balance as a number beside the words (prd §1341), so the
+                // The balance as a number beside the words, so the
                 // receipt's reading states the figure the title states, at the
                 // currency the title was written in.
                 let currency = value.map { _ in LooseJSON.currency(in: record) ?? "USD" }

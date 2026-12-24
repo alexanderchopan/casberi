@@ -1,18 +1,18 @@
 import SwiftUI
 import PencilKit
 
-/// SKETCH into a note (prd §1023) — Apple's canvas (`PKCanvasView`) with
+/// SKETCH into a note — Apple's canvas (`PKCanvasView`) with
 /// Apple's tool picker (`PKToolPicker`), raised from the note sheet's Attach
 /// menu beside Choose a photo and Scan a document. Nothing here draws a tool.
 ///
-/// A note holds ONE picture (§974), and a sketch IS a picture: on close the
+/// A note holds ONE picture, and a sketch IS a picture: on close the
 /// drawing is flattened over the page's black at the app's one stored size
 /// (`NotePicture.prepared`), so the row, the lede, the page and the card draw
 /// it with nothing new. The strokes are not kept — a new field would be a
 /// separate CloudKit Production ship — and a sketch opened again draws OVER
 /// the kept picture, which the canvas takes as its background.
 ///
-/// Pulling the sheet down keeps, as the note sheet's own dismiss keeps (§969);
+/// Pulling the sheet down keeps, as the note sheet's own dismiss keeps;
 /// an empty canvas keeps nothing. The canvas is dark, so PencilKit maps the
 /// picker's black ink to white on it (the system's own dark-mode rule), and
 /// the first tool is a white pen so the first stroke shows.

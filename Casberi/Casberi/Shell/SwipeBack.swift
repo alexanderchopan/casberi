@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// The swipe back, on a screen whose system back button is hidden (prd §767).
+/// The swipe back, on a screen whose system back button is hidden.
 ///
 /// SwiftUI's `navigationBarBackButtonHidden(true)` also disables UIKit's
 /// interactive pop, and §767 hides that button on every pushed screen because

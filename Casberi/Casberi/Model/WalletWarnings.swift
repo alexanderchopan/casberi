@@ -40,14 +40,14 @@ struct WalletWarning: Identifiable, Equatable {
 
         /// The SF Symbol this kind wears everywhere it's shown as its own
         /// object — the tray's section headers and the feed card's badge row
-        /// (prd §196) — so the two surfaces never pick different glyphs for
+        /// — so the two surfaces never pick different glyphs for
         /// the same kind.
         var glyph: String {
             switch self {
             case .liquidation:   "chart.line.downtrend.xyaxis"
             case .poisoning:     "eye.trianglebadge.exclamationmark.fill"
             // A token that is not what its name says, and a transfer that
-            // never really came (user's picks, prd §1107a): `doc.on.doc` read
+            // never really came (user's picks): `doc.on.doc` read
             // as Copy and `trash` as Delete — verbs, not what happened.
             case .spoofedSymbol: "xmark.seal.fill"
             case .fakeTransfer:  "arrow.down.circle.dotted"
@@ -86,7 +86,7 @@ struct WalletWarning: Identifiable, Equatable {
         }
     }
 
-    /// WHERE acting on this actually happens (2026-07-31, prd §241) — a
+    /// WHERE acting on this actually happens (2026-07-31) — a
     /// label and the URL behind it.
     ///
     /// The app never signs, revokes or repays; prd §112's preparing-surface
@@ -150,7 +150,7 @@ struct WalletWarning: Identifiable, Equatable {
     /// — "vitalik.eth", not the resolved hex), so a door can route to that
     /// wallet's screen. nil when the warning spans wallets (poisoning).
     let address: String?
-    /// **A LIST ROW'S NAME AND LINE (prd §947)**, where the title is a
+    /// **A LIST ROW'S NAME AND LINE**, where the title is a
     /// sentence too long for one row: "Everyday's Safe" over "3 signatures
     /// needed". nil keeps the title as the row's name.
     var rowName: String? = nil
@@ -171,7 +171,7 @@ struct WalletLiveState: Equatable {
     /// The Uniswap V3 liquidity book (2026-07-30) — read beside Aave/
     /// Morpho's in the same parallel pass.
     var uniswap: UniswapLiquidity.Book = UniswapLiquidity.Book()
-    /// Hyperliquid and Aerodrome (2026-07-31, prd §240). Both were read every
+    /// Hyperliquid and Aerodrome (2026-07-31). Both were read every
     /// foreground pass by `WalletIngest.refresh`'s event sweeps and had NO
     /// seat on the screen at all — no card, no line, nothing in the crown
     /// number. They join the live state so `WalletComposition` can state
@@ -179,7 +179,7 @@ struct WalletLiveState: Equatable {
     /// use, so adding them here costs no extra request inside a pass.
     var hyperliquid: HyperliquidDeFi.Book = HyperliquidDeFi.Book()
     var aerodrome: AerodromeDeFi.Book = AerodromeDeFi.Book()
-    /// World App's WLD Vault (prd §795) — WLD that left the wallet's balance
+    /// World App's WLD Vault — WLD that left the wallet's balance
     /// for World App's savings vault, invisible to every holdings read.
     var worldApp: WorldAppDeFi.Book = WorldAppDeFi.Book()
     /// ether.fi's two halves (2026-07-31): the Cash account's collateral and
@@ -188,10 +188,10 @@ struct WalletLiveState: Equatable {
     /// books above, so stating them costs no extra request inside a pass.
     var etherfiCash: EtherFiCash.Book = EtherFiCash.Book()
     var etherfiUnstake: EtherFiUnstake.Book = EtherFiUnstake.Book()
-    /// AZTEC staked on Aztec mainnet (prd §1277), off the same mainnet host
+    /// AZTEC staked on Aztec mainnet, off the same mainnet host
     /// pool and coalesced behind the same 60s TTL.
     var aztecStaking: AztecStaking.Book = AztecStaking.Book()
-    /// Orders held on zFi's boards (prd §1281), off the same mainnet pool.
+    /// Orders held on zFi's boards, off the same mainnet pool.
     var zfiOrders: ZFiOrders.Book = ZFiOrders.Book()
     var warnings: [WalletWarning] = []
     /// The address-poisoning things behind the poisoning warning — carried so
@@ -202,16 +202,16 @@ struct WalletLiveState: Equatable {
     /// read `WalletPrepare`'s own card runs) says the grant is still active —
     /// carried the same way `flagged` is, so the tray can list each one with
     /// its own Revoke.cash door instead of a dead aggregate line (2026-07-23,
-    /// prd §196: approvals used to land as plain feed things with no seat in
+    /// approvals used to land as plain feed things with no seat in
     /// this roll-up at all).
     var activeApprovals: [Thing] = []
-    /// Those same grants, priced and ranked (2026-08-03, prd §292) — what each
+    /// Those same grants, priced and ranked (2026-08-03) — what each
     /// spender can actually move, which is the fact the count above can't
     /// carry. Built from the checks `activeApprovals` already ran, so it costs
     /// no read of its own.
     var exposure: WalletApprovalExposure = WalletApprovalExposure()
     /// Everything that can act AS the account rather than spend a token of it
-    /// — Safe modules, an EIP-7702 delegate (§293).
+    /// — Safe modules, an EIP-7702 delegate.
     ///
     /// Read here rather than by the card, because the card is drawn inside a
     /// `List` and a chain read hung off a row's `.task` fires on every scroll
@@ -223,7 +223,7 @@ struct WalletLiveState: Equatable {
     var acting: [WalletActingParties.Account] = []
     /// When Permissions was read, set only while the state stands on a
     /// reading kept from an earlier launch (`WalletWatch.lastReading`); the
-    /// box says "as of" it, as the balance does (prd §1593, §825).
+    /// box says "as of" it, as the balance does.
     var asOf: Date? = nil
 
     static func == (a: WalletLiveState, b: WalletLiveState) -> Bool {
@@ -298,7 +298,7 @@ enum WalletWatch {
             // flaggers (`WalletSafety.flagPoisoning`, `flagSpoofedSymbol`,
             // `flagFakeTransfer`) put on the row, never a number of the
             // demo's choosing. These were hard zeros, so the Security tile's
-            // last three counts could never draw a row (§83).
+            // last three counts could never draw a row.
             var seenFlagged = Set<Thing.ID>()
             let flagged = walletRows.filter { $0.isFlagged && seenFlagged.insert($0.id).inserted }
             s.flagged = flagged
@@ -363,8 +363,7 @@ enum WalletWatch {
         async let delegs = WalletSafety.currentDelegations(addresses: resolved)
         // Joins the same concurrent fan-out rather than running after it: it
         // shares `WalletSafety`'s delegation read and `SafeBridge`'s cached
-        // module snapshot, so sequencing it would add latency and no safety
-        // (prd §490).
+        // module snapshot, so sequencing it would add latency and no safety.
         async let actingRead = WalletActingParties.read(addresses: resolved)
         async let approvalsRead = WalletApprovals.activeApprovals(hexAddresses: resolved, context: context)
 
@@ -401,7 +400,7 @@ enum WalletWatch {
         let dedupedChecked = activeApprovals.filter { seenApprovalIDs.insert($0.thing.id).inserted }
         let dedupedApprovals = dedupedChecked.map(\.thing)
         // Priced from the checks just read — no second pass over the chain
-        // (2026-08-03, prd §292).
+        // (2026-08-03).
         let exposure = await WalletApprovalExposure.from(checked: dedupedChecked)
         let state = WalletLiveState(
             positions: positions,
@@ -483,7 +482,7 @@ enum WalletWatch {
         return next
     }
 
-    /// **THE LAST READING, AT ONCE (prd §1593, for Permissions and Threats;
+    /// **THE LAST READING, AT ONCE (for Permissions and Threats;
     /// prd §1709).** Each scope's last full reading, over the wallets it was
     /// read for: Home draws it the moment it stands, and the live read
     /// replaces it. This session's is held whole in memory; across launches
@@ -726,7 +725,7 @@ enum WalletWatch {
     }
 
     /// The per-kind tally behind `summary(_:)` and the feed card's badge row
-    /// (prd §196) — one shared count so the two surfaces can't disagree.
+    /// — one shared count so the two surfaces can't disagree.
     /// Order is severity-first, same as `warnings` itself arrives sorted.
     static func breakdown(_ warnings: [WalletWarning])
         -> [(kind: WalletWarning.Kind, count: Int, severity: WalletWarning.Severity)] {
@@ -765,7 +764,7 @@ enum WalletWatch {
 /// claim is the DIFFERENCE between locked amount and remaining voting power,
 /// and a single lock can't show it.
 ///
-/// **UNISWAP AND HYPERLIQUID JOINED IT ON 2026-08-26 (prd §484), and their
+/// **UNISWAP AND HYPERLIQUID JOINED IT ON 2026-08-26, and their
 /// absence is the shape this whole file exists to prevent.** Both are
 /// connectable catalog offers, both are `BridgeStore.walletSeats` members,
 /// and both were read every foreground pass by `WalletWatch.liveState` — so
@@ -874,7 +873,7 @@ enum WalletDemoState {
                   lastVoted: .now.addingTimeInterval(-2 * 86_400)),
         ])
 
-        // WHO CAN ACT FOR IT (prd §490). The demo's Permissions scope was
+        // WHO CAN ACT FOR IT. The demo's Permissions scope was
         // EMPTY without this and the chip therefore never appeared at all —
         // `liveState` returns this fixture wholesale in demo mode, so the
         // acting-parties read added to the live path is never reached here.

@@ -68,7 +68,7 @@ struct MoneySubjectDisc: View {
             AssetMark(name: symbol, size: size)
         case .named(let name):
             // An app the catalogue carries wears its own mark, never its
-            // initials on a disc (prd §1341); a merchant or a rail keeps the
+            // initials on a disc; a merchant or a rail keeps the
             // asset rule.
             if BridgeIcon.hasMark(name) {
                 BridgeIcon(name: name, size: size, circular: true)
@@ -128,7 +128,7 @@ struct MoneyCommentaryCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.s1) {
-            // A LADDER SAYS ITS OWN STATE (prd §1740): the head's state word
+            // A LADDER SAYS ITS OWN STATE: the head's state word
             // and the lit rung already say "Clear to withdraw"; a headline
             // and a subline over the ladder said it a third and fourth time.
             if !isLadder {
@@ -143,7 +143,7 @@ struct MoneyCommentaryCard: View {
             }
             evidence
         }
-        // FLAT (prd §887): no tinted plate and no indent — it stands in the
+        // FLAT: no tinted plate and no indent — it stands in the
         // receipt's own column under the dial, the words above the evidence.
         .padding(.horizontal, DS.Space.s3)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -231,7 +231,7 @@ struct ReceiptFlowStrip: View {
                                  ? String(localized: "Your history together")
                                  : title))
         .accessibilityChartDescriptor(self)
-        // Sized from data, so it has an entrance (prd §299) — and Reduce Motion
+        // Sized from data, so it has an entrance — and Reduce Motion
         // lands it drawn rather than animating faster.
         .onAppear {
             guard !reduceMotion else { drawn = true; return }
@@ -359,7 +359,7 @@ struct ReceiptLadder: View {
 
     private var steps: [(MoneyCommentary.Rung, String, String?)] {
         [(.deposited, String(localized: "You deposited"),
-          // The one day word (prd §1359).
+          // The one day word.
           FeedScreen.dayWord(since)),
          (rung == .needsProof ? .needsProof : .screening,
           rung == .needsProof ? String(localized: "Proof asked for")
@@ -434,7 +434,7 @@ struct ReceiptLadder: View {
     }
 }
 
-// MARK: - The money sheet's head (prd §1394)
+// MARK: - The money sheet's head
 
 /// One fact of the receipt: a value and its label, a Details row.
 struct MoneyReceiptCell: Identifiable, Equatable {
@@ -444,7 +444,7 @@ struct MoneyReceiptCell: Identifiable, Equatable {
     var id: String { label }
 }
 
-/// **ONE ANATOMY FOR EVERY MONEY SHEET (prd §1394, user: "they are just
+/// **ONE ANATOMY FOR EVERY MONEY SHEET (user: "they are just
 /// lackluster and don't look like what apple would do").** Seven sheets drew
 /// five shapes — a card picture on the left, a coin pair centred, a Safe box,
 /// a Lightning head, a notice box — with Share standing alone and the status
@@ -470,12 +470,12 @@ struct MoneyReceiptCell: Identifiable, Equatable {
 struct MoneySheetHead: View {
     let receipt: MoneyReceipt
     let landed: Date
-    /// A transfer between your wallet and someone (prd §1181): the other side
+    /// A transfer between your wallet and someone: the other side
     /// is the face, the figure is signed, the line names your wallet.
     var transfer: Transfer? = nil
-    /// A card spend (prd §1182): the card's app is the face, the card its name.
+    /// A card spend: the card's app is the face, the card its name.
     var card: Card? = nil
-    /// A swap's two legs (prd §1351): both marks as the face, what came in as
+    /// A swap's two legs: both marks as the face, what came in as
     /// the figure, what went out under it.
     var swap: Swap? = nil
     struct Card: Equatable {
@@ -487,11 +487,11 @@ struct MoneySheetHead: View {
         let outAmount: String
         let inAmount: String
         let usd: Double?
-        /// A leg that is an app, not a token (Peer's Venmo, prd §1356).
+        /// A leg that is an app, not a token (Peer's Venmo).
         var outApp = false
         var inApp = false
-        /// "1 MAG7 = 12,177 MUSEGOD", the wallet that traded and its chain
-        /// (prd §1373): Details rows now.
+        /// "1 MAG7 = 12,177 MUSEGOD", the wallet that traded and its chain:
+        /// Details rows now.
         var rate: String? = nil
         var wallet: String? = nil
         var network: String? = nil
@@ -504,12 +504,12 @@ struct MoneySheetHead: View {
         let sent: Bool
         let usd: Double?
         let network: String?
-        /// **THE AMOUNT THE ROW'S SENTENCE SAYS (prd §1991):** a transfer the
+        /// **THE AMOUNT THE ROW'S SENTENCE SAYS:** a transfer the
         /// bridge stamped no amount for ("Deposited 264.45 AZTEC") still
         /// leads with its figure, and its face is the token, never a blank
         /// person.
         var said: MoneyReceipt.Said? = nil
-        /// The other side has no name: the face is the token (prd §1991).
+        /// The other side has no name: the face is the token.
         var unnamedParty = false
     }
     /// The app it came from, the party row's word for a plain receipt.
@@ -520,12 +520,12 @@ struct MoneySheetHead: View {
     var onSubject: ((String) -> Void)?
     /// The ground the sheet paints, nil on ink: the wallet pip rings in it.
     var ground: Color? = nil
-    /// Hands the face's colour to the sheet (prd §1655), which paints it
+    /// Hands the face's colour to the sheet, which paints it
     /// only where it takes a ground (never behind a signature or a warning).
     var onGround: ((Color) -> Void)? = nil
 
     var body: some View {
-        // CENTRED, THREE THINGS (prd §1396, user: "still looks janky and
+        // CENTRED, THREE THINGS (user: "still looks janky and
         // messy and convoluted"): the face, the name, the amount, then one
         // grey line — Apple Wallet's transaction head. The sentence title
         // and the party row that stood over it said the figure twice.
@@ -540,7 +540,7 @@ struct MoneySheetHead: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(receipt.spokenLabel))
             .accessibilityValue(Text(verbatim: receipt.spokenValue))
-            // LIVE STATE WHERE IT CHANGES (prd §1182): a record still
+            // LIVE STATE WHERE IT CHANGES: a record still
             // confirming on its chain shows where it is, and re-composes in
             // place as the bridge reads it again.
             if receipt.finality == .open, receipt.stamp == .settling {
@@ -580,7 +580,7 @@ struct MoneySheetHead: View {
         }
     }
 
-    /// THE FACE IS THE COVER (prd §1649): drawn at `DS.Face.art`, lifted
+    /// THE FACE IS THE COVER: drawn at `DS.Face.art`, lifted
     /// as Apple Music lifts an album. The sheet stays ink: the art is the
     /// one colour on it.
     @ViewBuilder private var face: some View {
@@ -595,8 +595,8 @@ struct MoneySheetHead: View {
     }
 
     /// THE SHEET STANDS ON ITS FACE'S COLOUR WHEN THE FACE IS A PICTURE
-    /// (prd §1658, narrowing §1655): a person's avatar, its main hue deepened
-    /// as a song's sheet stands on its cover (§1650). A token's, an app's or
+    /// (narrowing §1655): a person's avatar, its main hue deepened
+    /// as a song's sheet stands on its cover. A token's, an app's or
     /// a card's mark is not a picture and keeps the ink (user, of the
     /// canvas's middle option: "color for the face or nfts etc").
     private func readGround() async {
@@ -620,12 +620,12 @@ struct MoneySheetHead: View {
     @ViewBuilder private var art: some View {
         if let t = transfer {
             // A wallet you watch wears the wallet's mark, never a stranger's
-            // person (prd §1349).
+            // person.
             if WalletStore.shared.watches(t.theirAddress) {
                 BridgeIcon(name: "Wallet", size: DS.Face.art, circular: true)
             } else if t.unnamedParty, let unit = t.said?.unit ?? receipt.amount?.unit, !unit.isEmpty {
                 // An address with no name and no picture: what moved, not a
-                // placeholder person (prd §1991).
+                // placeholder person.
                 AssetMark(name: unit, size: DS.Face.art)
             } else {
                 WalletFace(address: t.theirAddress, size: DS.Face.art, circular: true)
@@ -633,7 +633,7 @@ struct MoneySheetHead: View {
         } else if let s = swap {
             swapFaces(s)
         } else if let c = card {
-            // An app is a rounded square (§1122): the card's app, as its icon.
+            // An app is a rounded square: the card's app, as its icon.
             BridgeIcon(name: c.source, size: DS.Face.art)
         } else {
             MoneySubjectDisc(subject: receipt.subject, mine: receipt.mine,
@@ -656,11 +656,11 @@ struct MoneySheetHead: View {
         return Self.nameWithoutFigure(Self.title(receipt), amount: receipt.amount)
     }
 
-    /// **THE NAME IS THE THING (prd §1740, amends §1182's "the card its
+    /// **THE NAME IS THE THING (amends §1182's "the card its
     /// name").** A charge at a shop is named for the shop and its line says
     /// the card; a Blue Bottle charge read "Chase · Sapphire" over "on Chase ·
     /// Sapphire" and never said Blue Bottle. A card whose chain carries no
-    /// shop (§222) keeps the card as its name.
+    /// shop keeps the card as its name.
     private var cardShop: String? {
         guard let c = card, let shop = receipt.party?.trimmingCharacters(in: .whitespaces),
               !shop.isEmpty, shop != c.source, shop != c.name else { return nil }
@@ -689,7 +689,7 @@ struct MoneySheetHead: View {
 
     /// The line already says the state ("Waiting on 2 more signatures" over
     /// an amber "Waiting"): it takes the state's ink and the word is not
-    /// drawn again (prd §1740).
+    /// drawn again.
     private var lineSaysState: Bool {
         guard let note, let lead = lineLead else { return false }
         return lead.localizedCaseInsensitiveContains(note.word)
@@ -729,7 +729,7 @@ struct MoneySheetHead: View {
         .accessibilityHidden(true)
     }
 
-    /// One leg's mark: a token's, or an app's for a Peer fill (prd §1356).
+    /// One leg's mark: a token's, or an app's for a Peer fill.
     @ViewBuilder
     private func swapMark(_ name: String, app: Bool, size: CGFloat) -> some View {
         if app {
@@ -742,7 +742,7 @@ struct MoneySheetHead: View {
     // MARK: The line
 
     /// One grey line under the figure: what it was worth or the other leg,
-    /// then when — the day in the divider's ink (§882), the clock beside it.
+    /// then when — the day in the divider's ink, the clock beside it.
     @ViewBuilder private var line: some View {
         let lead = lineLead.flatMap { $0.isEmpty ? nil : $0 }
         // A figure's worth joins the clock on one line; a SENTENCE (a Safe's
@@ -780,7 +780,7 @@ struct MoneySheetHead: View {
         }
     }
 
-    /// A lead longer than this is a sentence, not a figure (prd §1396).
+    /// A lead longer than this is a sentence, not a figure.
     static let leadOnLineCap = 22
 
     /// What the line says before the day: a swap's other leg and its worth,
@@ -805,7 +805,7 @@ struct MoneySheetHead: View {
         }
         if let c = card {
             // Named for the shop, the line says the card; named for the
-            // card, an "on <card>" line would say it twice (prd §1740).
+            // card, an "on <card>" line would say it twice.
             if cardShop != nil { return Self.cardLabel(c) }
             if let said = receipt.secondary, said.localizedCaseInsensitiveContains(c.name) { return nil }
         }
@@ -873,7 +873,7 @@ struct MoneySheetHead: View {
         if let t = transfer, let said = t.said {
             return ((t.sent ? "−" : "+") + said.number, said.unit)
         }
-        // **SIGNED AS ITS ROW IS (prd §1991, user: "build it"):** a spend is
+        // **SIGNED AS ITS ROW IS (user: "build it"):** a spend is
         // "−$6.50" on the sheet as in Activity; a refund keeps its plus.
         if card != nil, let amount = receipt.amount {
             let bare = amount.number.trimmingCharacters(in: CharacterSet(charactersIn: "+-−"))
@@ -890,7 +890,7 @@ struct MoneySheetHead: View {
         return (fallback, nil)
     }
 
-    /// The amount rolls to a re-read figure rather than cutting (prd §1181).
+    /// The amount rolls to a re-read figure rather than cutting.
     private var roll: ContentTransition {
         guard let amount = receipt.amount else { return .numericText() }
         return amount.numeric.map { .numericText(value: $0) } ?? .numericText()
@@ -898,8 +898,8 @@ struct MoneySheetHead: View {
 
     // MARK: The state
 
-    /// The receipt's own stamp, in its ink — and NEVER a default "Settled"
-    /// (prd §83): a settled or filled record says nothing here, an open one
+    /// The receipt's own stamp, in its ink — and NEVER a default "Settled":
+    /// a settled or filled record says nothing here, an open one
     /// with no stamp says it is waiting.
     private var note: (word: String, ink: Color)? {
         if let stamp = receipt.stamp {
@@ -942,7 +942,7 @@ struct MoneySheetHead: View {
 }
 
 extension DSStamp.Weight {
-    /// The ink a state word takes outside a stamp (prd §1004, §1394).
+    /// The ink a state word takes outside a stamp.
     var ink: Color {
         switch self {
         case .good:     return DS.confirmInk

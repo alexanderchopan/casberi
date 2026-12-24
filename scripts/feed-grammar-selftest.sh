@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Feed-grammar self-test (prd §900, 2026-09-23) — one grammar down the feed's
+# Feed-grammar self-test (2026-09-23) — one grammar down the feed's
 # column:
 #
 #   Casberi/Casberi/Design/MoneyClause.swift   compiled WHOLE and unmodified
@@ -34,7 +34,7 @@ cd "$(dirname "$0")/.."
 
 MONEY="Casberi/Casberi/Design/MoneyClause.swift"
 ROWS="Casberi/Casberi/Screens/ShapedRows.swift"
-# FeedScreen is split across files (prd §718). Checks read the room as ONE text,
+# FeedScreen is split across files. Checks read the room as ONE text,
 # so a guard can neither fail nor pass because its code moved next door.
 FEED_DIR="$(mktemp -d)"
 FEED="$FEED_DIR/FeedScreen.swift"
@@ -126,7 +126,7 @@ guards() {
   grep -q -- 'else if let figure = titleFigure' <<< "$R" \
     || echo "the title's figure no longer draws in the trailing slot"
 
-  # The folds are deleted (prd §1103) — feed-groups-selftest.sh holds the
+  # The folds are deleted — feed-groups-selftest.sh holds the
   # app headers that replaced them. Their plate stays deleted with them.
   grep -q -- 'DSFoldLead' <<< "$R" \
     && echo "a fold's lead stands on a plate again (prd §903 deleted DSFoldLead)"
@@ -134,7 +134,7 @@ guards() {
   # Blue is for what you tap. The age itself left the row in prd §902; the one
   # that stays is an alarm-class arrival's, in the state's red.
   grep -q -- 'LiveTimeText(date: thing.capturedAt, color: DS.destructiveInk)' <<< "$R" \
-    || echo "an alarm-class arrival no longer keeps its age in red (prd §902)"
+    || echo "an alarm-class arrival no longer keeps its age in red"
   grep -q -- 'timeInk(' <<< "$R" \
     && echo "a time ink ladder is back — the age left every ordinary row in prd §902"
   grep -q -- 'Text(countdown).dsText(.label15).foregroundStyle(DS.tint)' <<< "$R" \
@@ -147,7 +147,7 @@ guards() {
   # The door counts, from the window's own walk: every room's section path.
   # Home has no door since prd §1154 ("at the end of the day is the end of the
   # day": its rows are not windowed and no "Show older" closes it), so one.
-  # Inside the Feed's scroll a section's tail is More instead (prd §1208), on
+  # Inside the Feed's scroll a section's tail is More instead, on
   # the same window, so the door is the else of that one branch.
   local doors
   doors=$(grep -c -- 'olderRow(hidden: window.hidden)' <<< "$F" || true)
@@ -160,14 +160,14 @@ guards() {
   grep -q -- 'static let rowAir: CGFloat = DS.Space.s1' <<< "$F" \
     || echo "rowAir is no longer s1 — the row's own s2 is doubled again"
 
-  # The head every row shares (prd §902): a minimum height the lead is
+  # The head every row shares: a minimum height the lead is
   # centred in, the title on one line, and no count tail anywhere.
   # Since prd §1136j a row under an app header draws no lead and keeps no
   # head height; every row with a lead still does.
   grep -q -- '.frame(minHeight: groupedSource == nil ? Self.headHeight : 0,' <<< "$T" \
-    || echo "DSFeedRow's head is no longer a fixed-minimum block for a row with a lead (prd §902, §1136j)"
+    || echo "DSFeedRow's head is no longer a fixed-minimum block for a row with a lead"
   grep -q -- 'HStack(alignment: groupedSource == nil ? .center : .top, spacing: DS.Space.s3)' <<< "$T" \
-    || echo "DSFeedRow's lead is no longer centred in the head (prd §902)"
+    || echo "DSFeedRow's lead is no longer centred in the head"
   # Two lines, never cut (owner, 2026-12-16: "we CANNOT have truncation"),
   # retiring §902's one line; a thread's bubble keeps `DSThreadBubble.lines`.
   grep -qF -- '.lineLimit(thread ? DSThreadBubble.lines : 3)' <<< "$T" \
@@ -175,7 +175,7 @@ guards() {
   grep -q -- 'lineTail' <<< "$T" \
     && echo "a line tail is back on DSFeedRow — a fold's count left in prd §902"
   grep -q -- 'DSFeed.more' <<< "$R" \
-    && echo "a fold counts its members again (prd §902)"
+    && echo "a fold counts its members again"
 
   return 0
 }
@@ -211,13 +211,13 @@ mutate "the alarm's age back in the tint" rows \
   's/LiveTimeText\(date: thing\.capturedAt, color: DS\.destructiveInk\)/LiveTimeText(date: thing.capturedAt, color: DS.tint)/'
 mutate "the title cut at one line again" template \
   's/\.lineLimit\(thread \? DSThreadBubble\.lines : 3\)/.lineLimit(thread ? DSThreadBubble.lines : 1)/'
-mutate "the head lost its floor (prd §902)" template \
+mutate "the head lost its floor" template \
   's/\.frame\(minHeight: groupedSource == nil \? Self\.headHeight : 0,/.frame(/'
-mutate "the lead back at the top of the head (prd §902)" template \
+mutate "the lead back at the top of the head" template \
   's/HStack\(alignment: groupedSource == nil \? \.center : \.top, spacing: DS\.Space\.s3\)/HStack(alignment: .top, spacing: DS.Space.s3)/'
-mutate "a fold's lead back on its plate (prd §903)" rows \
+mutate "a fold's lead back on its plate" rows \
   's/(struct BandRow: View \{)/struct DSFoldLeadUse { let v = DSFoldLead(source: "") }\n$1/'
-mutate "a fold counts its members again (prd §902)" rows \
+mutate "a fold counts its members again" rows \
   's/(struct BandRow: View \{)/let foldMore = DSFeed.more(2)\n$1/'
 mutate "title money ungated" rows \
   's/guard moneyAmount == nil, thing\.priceValue != nil else/guard moneyAmount == nil else/'
@@ -226,4 +226,4 @@ mutate "the door forgets its count" feed \
 mutate "rows doubled again" feed \
   's/static let rowAir: CGFloat = DS\.Space\.s1/static let rowAir: CGFloat = DS.Space.s2/'
 
-echo "✓ feed grammar holds (prd §900, §902)"
+echo "✓ feed grammar holds"

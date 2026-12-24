@@ -1,5 +1,5 @@
 #!/bin/zsh
-# THE MOVE-DECK SWEEP (prd §1992, user 2026-11-26: "how do we make sure ALL
+# THE MOVE-DECK SWEEP (user 2026-11-26: "how do we make sure ALL
 # of our move confirmations, receipts, etc follow same template. it seems
 # like they drift"). Every Move deck opened over the poured demo, each in the
 # states a launch hook reaches, shot, and laid side by side on ONE sheet

@@ -1,6 +1,6 @@
 import Foundation
 
-/// **WHERE A SEND'S TIME WENT (prd §1602, user: "it takes way too long to
+/// **WHERE A SEND'S TIME WENT (user: "it takes way too long to
 /// swap … it took me ten minutes to send").** Move's stages, timed from the
 /// tap: preparing, Face ID, the Signer, sending, landing. §1601 made the reads
 /// parallel on the code's own measures; this is the phone's number, so the
@@ -29,7 +29,7 @@ struct MoveClock: Equatable, Sendable {
         let at: Date
     }
 
-    /// One request a send made, from `IngestSupport.TripLog` (prd §1605).
+    /// One request a send made, from `IngestSupport.TripLog`.
     struct Trip: Equatable, Sendable {
         let start: Date
         let seconds: TimeInterval
@@ -61,7 +61,7 @@ struct MoveClock: Equatable, Sendable {
 
     /// "12s: preparing 2.1s (3 requests, slowest 1.2s), Face ID 1.4s, …";
     /// a stage's requests are the ones that began in it, and a retried
-    /// circuit is counted where it was retried (prd §1605).
+    /// circuit is counted where it was retried.
     func words(until end: Date, trips: [Trip] = [], retries: [Date] = []) -> String {
         let parts = spans(until: end).map { span -> String in
             let mine = trips.filter { stage(at: $0.start) == span.mark }

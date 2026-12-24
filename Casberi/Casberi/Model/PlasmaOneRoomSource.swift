@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// The Plasma One room head's reading half (2026-10-15, prd §1311) — landed
+/// The Plasma One room head's reading half (2026-10-15) — landed
 /// day rows turned into the shared card head, with every judgement left to
 /// `CardSpendRoom`. MetaMask Card's split exactly; what differs is stated:
 ///

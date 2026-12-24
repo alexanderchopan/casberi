@@ -1,9 +1,9 @@
 import SwiftUI
 
-// MARK: - Following, and a wallet you follow (prd §1969)
+// MARK: - Following, and a wallet you follow
 
 extension FeedScreen {
-    /// **FOLLOWING (prd §1969, over §1504's list and §1536's switch).** One row
+    /// **FOLLOWING (over §1504's list and §1536's switch).** One row
     /// per wallet you follow: its face and name, what it did since you last
     /// looked, and what that did to its money; the ones that moved first.
     /// A tap opens the wallet's own page. Follow a wallet leads them.
@@ -25,7 +25,7 @@ extension FeedScreen {
         } else {
             // **THE HEAD IS TYPE (2026-12-07, the Activity canvas):** how many
             // moved since you looked, the count Home's line says, and the
-            // limit (§170) under it, where the footnote under the verb was.
+            // limit under it, where the footnote under the verb was.
             Section {
                 walletFollowingHead(fresh: fresh, all: ordered)
                     .walletOpeningRow()
@@ -91,7 +91,7 @@ extension FeedScreen {
             DSHaptic.selection()
             chrome.openFollowedWallet(address)
         } label: {
-            // **WEIGHT CARRIES THE FACT (§764; polish sweep 2026-12-07):**
+            // **WEIGHT CARRIES THE FACT (polish sweep 2026-12-07):**
             // Home says "2 new", so the rows with news say it in the primary
             // ink. A quiet row is its name alone: its section says "Quiet"
             // and the head says since when (Fable's pass, 2026-12-09).

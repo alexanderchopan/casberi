@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""EVERY MOVE PAGE IS ONE DECK, ITS BODIES THE TEMPLATE'S (prd §1992).
+"""EVERY MOVE PAGE IS ONE DECK, ITS BODIES THE TEMPLATE'S.
 
 User, 2026-11-26: "how do we make sure ALL of our move confirmations,
 receipts, etc follow same template. it seems like they drift". They did:
@@ -48,8 +48,8 @@ TEMPLATE = "MoveDeck.swift"
 # file name → {check: (allowed count, reason)}
 ALLOWED = {
     "MoveSentence.swift": {
-        "off-deck": (1, "public Send is the deck's origin: its sentence, rows and lists are its own page (prd §1931)"),
-        "hand-foot": (2, "public Send's two feet, the deck's own and the order book's (prd §1673)"),
+        "off-deck": (1, "public Send is the deck's origin: its sentence, rows and lists are its own page"),
+        "hand-foot": (2, "public Send's two feet, the deck's own and the order book's"),
     },
 }
 

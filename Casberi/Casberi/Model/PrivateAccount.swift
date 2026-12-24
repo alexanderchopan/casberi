@@ -2,7 +2,7 @@
 import Foundation
 import P256K
 
-/// **WHICH PRIVATE ACCOUNT (prd §1562) — DEBUG builds only, Sepolia only.**
+/// **WHICH PRIVATE ACCOUNT — DEBUG builds only, Sepolia only.**
 ///
 /// A phone reads every private account it can open: the device-only one made
 /// before the root (`PrivateRoot.legacy`: `PrivacyPoolsKey`'s seed, owned by
@@ -10,7 +10,7 @@ import P256K
 /// Keychain (`PrivateRootKey`), its seed and owner derived (`PrivateRoot`).
 /// New money goes to the oldest root's account.
 ///
-/// The owner is the DEBUG stand-in for your account (§1554 item 4): its
+/// The owner is the DEBUG stand-in for your account: its
 /// keystore entry names the account's keys on chain, and spending needs only
 /// those keys (0xBow's relayer posts and pays), so a phone that derives the
 /// seed and knows the owner's address spends what the account holds.

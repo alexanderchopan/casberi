@@ -18,7 +18,7 @@ export const proverKind = !wantWasm && globalThis.webkit?.messageHandlers ? 'nat
 let tail = Promise.resolve();
 class NativeBridgeBackend {
   call(input) {
-    // Only proofs reach the async prover: the send's "proving" step (prd §1700w).
+    // Only proofs reach the async prover: the send's "proving" step.
     sawProof();
     const run = tail.then(async () => {
       const response = await fetch('/bb', { method: 'POST', body: input, headers: { 'content-type': 'application/octet-stream' } });

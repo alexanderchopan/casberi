@@ -1,6 +1,6 @@
 import Foundation
 
-/// **RECEIVE, EVERY PLACE ON ONE PAGE IN ONE SHAPE (prd §1946, user: "i'm
+/// **RECEIVE, EVERY PLACE ON ONE PAGE IN ONE SHAPE (user: "i'm
 /// not sure why we need those little eyes for more information … all the
 /// information should be on the main page", retiring §1929's ⓘ).** Every
 /// place answers the same questions, in the same order, as labelled lines
@@ -26,7 +26,7 @@ import Foundation
 /// address takes only another Railgun balance's payment, never timed.
 ///
 /// UNMEASURED, said here so it is not mistaken for measured: Aztec's "about 20 seconds" is a send's own time on mainnet (24 s, measured
-/// 2026-11-10, prd §1963), arrival also waits on your phone's next sync;
+/// 2026-11-10), arrival also waits on your phone's next sync;
 /// Privacy Pools' "15 minutes to a few hours" is the user's range.
 enum ReceiveWords {
     enum Place: String, Identifiable {
@@ -115,8 +115,8 @@ enum ReceiveWords {
         case .pools: "Privacy Pools"
         case .railgun: "Railgun"
         case .aztec: "Aztec"
-        // Tacit's three addresses (prd §1981, from its deleted page), each
-        // named by what it takes and who pays it (prd §2041, user: "we
+        // Tacit's three addresses (from its deleted page), each
+        // named by what it takes and who pays it (user: "we
         // cannot do A that is not clear", of folding them to two).
         // Under one "Tacit" head on Receive since 2026-12-07, so the place's
         // name is the head's.
@@ -137,8 +137,8 @@ enum ReceiveWords {
         case .railgun: String(localized: "From Railgun only")
         case .pools: String(localized: "From any wallet")
         case .tacitDeposit:
-            // Each network has its own address (prd §1988), so it is named.
-            // Its rows name the token and the network (prd §1988); the
+            // Each network has its own address, so it is named.
+            // Its rows name the token and the network; the
             // head's longer line was cut short beside Copy (2026-12-24).
             String(localized: "From any wallet")
         case .tacit, .tacitETH: "TAC, ETH"
@@ -180,7 +180,7 @@ enum ReceiveWords {
 
     /// `tacitNetwork` is the network Tacit's deposit address belongs to
     /// (`TacitAccount.Reading.receiveNetwork`): each network has its own, so
-    /// the line names the one this address was read on (prd §1988). Nil (a
+    /// the line names the one this address was read on. Nil (a
     /// reading kept before it was recorded) draws no On line, never a guess.
     ///
     /// **A LINE THAT SAYS NOTHING IS NOT DRAWN (user, 2026-12-07, of the
@@ -215,7 +215,7 @@ enum ReceiveWords {
         case .railgun:
             return [Fact(label: takes, value: String(localized: "Ethereum tokens"))]
         case .aztec:
-            return [Fact(label: takes, value: "USDC, WETH"),  // On Aztec it is WETH (prd §1943).
+            return [Fact(label: takes, value: "USDC, WETH"),  // On Aztec it is WETH.
                     Fact(label: ready, value: String(localized: "In about 20 seconds"))]
         // Your Tacit chain address: private TAC, from another Tacit account.
         case .tacit:

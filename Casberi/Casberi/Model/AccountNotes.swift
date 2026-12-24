@@ -1,6 +1,6 @@
 import Foundation
 
-/// A private note on an account (prd §639, 2026-09-06) — the one line on an
+/// A private note on an account (2026-09-06) — the one line on an
 /// account page the person writes themselves: "work token, rotate quarterly",
 /// "Sam's repo", "the old address".
 ///
@@ -16,8 +16,8 @@ import Foundation
 enum AccountNotes {
     static let key = "account.notes.v1"
 
-    /// The suite. `SharedStore.groupDefaults` is the once-made instance
-    /// (prd §626); `.standard` is the degrade when the entitlement is missing.
+    /// The suite. `SharedStore.groupDefaults` is the once-made instance;
+    /// `.standard` is the degrade when the entitlement is missing.
     static var defaults: UserDefaults { SharedStore.groupDefaults ?? .standard }
 
     static func note(for seat: String, defaults: UserDefaults? = nil) -> String? {
@@ -53,7 +53,7 @@ enum AccountNotes {
     }
 }
 
-/// When an account page was last LOOKED AT, per seat (prd §639) — the clock
+/// When an account page was last LOOKED AT, per seat — the clock
 /// behind the ring on a watched row: "this account produced things since you
 /// last opened this page". Stamped on the page's disappearance, never on its
 /// arrival, so the visit that shows the ring is the one that clears it. A

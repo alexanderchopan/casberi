@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **ONE FINISH FOR EVERY PRIVATE MOVE (prd §1990; user, of the Move polish
+/// **ONE FINISH FOR EVERY PRIVATE MOVE (user, of the Move polish
 /// canvas's "One receipt for every verb": "Yes, then ship").** Privacy Pools
 /// finished on "View on Etherscan" alone, Railgun and Aztec on a grey
 /// "Sent privately · 12 s", and Tacit on a white line naming the amount and
@@ -43,7 +43,7 @@ enum PrivateFinish {
         }
     }
 
-    /// "Took 12 s": the send's time, tap to landed (prd §1700w).
+    /// "Took 12 s": the send's time, tap to landed.
     static func took(_ seconds: Int?) -> String? {
         seconds.map { String(localized: "Took \($0) s") }
     }

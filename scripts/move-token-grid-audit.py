@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""EVERY TOKEN LIST IN MOVE IS `MoveTokenGrid` (prd §1910, user 2026-11-19:
+"""EVERY TOKEN LIST IN MOVE IS `MoveTokenGrid` (user 2026-11-19:
 "make it consistent", "it shouldn't be hand rolled on any screen in move").
 
 A token and its network are one pick, drawn one way: each place under its
-title, each token Home's own row (`TokenRowLabel`, prd §1917; tiles at
+title, each token Home's own row (`TokenRowLabel`; tiles at
 Home's app-icon size until then) (`Screens/MoveDeck.swift`). Before this,
 Send's With drew tiles, Swap's For and Buy's card list drew rows, Earn drew
 tiles with no network titles, and the private screens drew rows of their own,
@@ -84,7 +84,7 @@ def judge(name: str, found: dict) -> list:
         if len(lines) > allowed:
             what = "a token tile drawn by hand" if check == "tile" else "a token row drawn by hand"
             failures.append(f"{name}: {len(lines)} × {what} (allowed {allowed}) at lines {lines} — "
-                            f"build MoveTokenChoice rows into MoveTokenGrid (prd §1910)")
+                            f"build MoveTokenChoice rows into MoveTokenGrid")
         elif len(lines) < allowed:
             failures.append(f"{name}: {check} allowance is {allowed} but {len(lines)} remain — lower it ({reason})")
     return failures

@@ -1,15 +1,15 @@
 import Foundation
 
-/// **THE DEMO'S OWN ACCOUNT (prd §1475, user, 2026-10-23: "In the demo these
+/// **THE DEMO'S OWN ACCOUNT (user, 2026-10-23: "In the demo these
 /// are empty. need to have seeded data so user can see what things are
-/// like").** The demo is one person's life (§1026); now that person has an
+/// like").** The demo is one person's life; now that person has an
 /// account too, so Move, Security's box and Your account's rows draw what
 /// they would hold: dollars and ETH on Base, USDG on Robinhood Chain, a
 /// Signer, a $100 monthly limit, round-ups to ETH.
 ///
 /// It is never a key. Nothing here can sign, and every act that would send,
 /// swap, buy or change a key says it works once you leave the demo, as the
-/// demo's other acts do (§83: a control that looks live says what it is).
+/// demo's other acts do (a control that looks live says what it is).
 /// It reaches nothing: holdings, Uniswap's list and a swap's estimate are read
 /// off the table below, never a node, so the demo's reach ledger stays
 /// empty.
@@ -65,7 +65,7 @@ enum YourAccountDemo {
         }
         switch net.chainId {
         case Op.base.chainId:
-            // AERO and PEPE2 are the demo's dust (prd §1537): Sweep takes
+            // AERO and PEPE2 are the demo's dust: Sweep takes
             // the first and leaves the second, which Uniswap's list does not carry.
             return [h(Op.dollar(on: net), "248.40"), h(Op.eth, "0.0842"), h(cbBTC, "0.0011"),
                     h(aero, "0.6"), h(pepe2, "200000")]
@@ -74,14 +74,14 @@ enum YourAccountDemo {
             // "for mag 7 just replace it with a different token like … USDG").
             return [h(Op.dollar(on: net), "195.00"), h(Op.eth, "0.0031")]
         case Op.ethereum.chainId:
-            // USDC on Ethereum, so the demo can pay a zk.money tag (prd §1692).
+            // USDC on Ethereum, so the demo can pay a zk.money tag.
             return [h(Op.dollar(on: net), "120.00"), h(Op.eth, "0.021")]
         default:
             return []
         }
     }
 
-    /// The demo account's dollars across its networks (prd §1614): the demo's
+    /// The demo account's dollars across its networks: the demo's
     /// holdings read never reads this address, so the Safe pick's figure adds
     /// it, as a real install's read already counts your account.
     static var totalUSD: Double {
@@ -145,7 +145,7 @@ enum YourAccountDemo {
                                           route: YourAccountSwap.Route(venue: book.venues[0], hops: [hop]), calls: [])
         #if DEBUG
         // `-swapImpactSample 0.064`: the demo's swaps move the price 6.4%, so
-        // the warning can be seen (prd §1682). The demo's pools are deep.
+        // the warning can be seen. The demo's pools are deep.
         let sample = UserDefaults.standard.double(forKey: "swapImpactSample")
         if sample > 0 { quote.impact = sample }
         if off > 0 { quote.offMarket = off }
@@ -156,12 +156,12 @@ enum YourAccountDemo {
     /// The demo's round-ups: to the next $1, buying ETH on Base.
     static var roundUps: RoundUps.Setting { RoundUps.Setting(on: true, step: 1, target: .ethOnBase) }
 
-    /// Security's box (§1462): the demo's Signer and round-ups.
+    /// Security's box: the demo's Signer and round-ups.
     static var facts: YourAccountFacts {
         YourAccountFacts(signers: 1, roundUpStep: 1, roundUpSymbol: "ETH")
     }
 
-    // MARK: - Details (prd §1509)
+    // MARK: - Details
 
     /// The demo's next nonce and the key its next move moves to, as Details
     /// and Raw transaction draw them.
@@ -183,7 +183,7 @@ enum YourAccountDemo {
         }
     }
 
-    // MARK: - Warnings (prd §1513)
+    // MARK: - Warnings
 
     /// The demo person's history and the addresses each warning needs: one
     /// they paid on Oct 3, one that imitates it, one GoPlus reports, one whose
@@ -213,7 +213,7 @@ enum YourAccountDemo {
         return (out, [String(localized: "GoPlus's reports (SlowMist, ScamSniffer)")])
     }
 
-    // MARK: - The recovery check (prd §1515)
+    // MARK: - The recovery check
 
     /// The demo's key is due, so Needs you shows the row.
     static let recoveryCheckDue = true
@@ -229,7 +229,7 @@ enum YourAccountDemo {
         ], at: .now)
     }
 
-    // MARK: - Your own node (prd §1517)
+    // MARK: - Your own node
 
     /// The demo's node on Base, as the canvas draws it; the rest on public nodes.
     static var ownNode: OwnNode.Settings {

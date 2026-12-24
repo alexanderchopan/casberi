@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Casberi
 
-/// **A wallet's addresses, derived from its public key** (prd §1097).
+/// **A wallet's addresses, derived from its public key**.
 ///
 /// Every vector below is published in the BIP that defines its script, for the
 /// same seed ("abandon" ×11, "about"). A derivation that is wrong in any step
@@ -120,7 +120,7 @@ struct BitcoinHDTests {
     }
 }
 
-/// **A wallet's own change is not a payment** (prd §1097) — the failure §226's
+/// **A wallet's own change is not a payment** — the failure §226's
 /// one-address read shipped: 0.01 BTC sent out of a 0.5 BTC piece read as
 /// "Sent 0.5 BTC", and the change address was named as the recipient.
 struct BitcoinUnitAccountingTests {

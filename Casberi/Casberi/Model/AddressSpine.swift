@@ -1,6 +1,6 @@
 import Foundation
 
-/// THE ADDRESS CARD AS ONE DATED SPINE (2026-08-22, prd §446).
+/// THE ADDRESS CARD AS ONE DATED SPINE (2026-08-22).
 ///
 /// ## Why the card had to collapse
 ///
@@ -269,7 +269,7 @@ enum AddressSpine {
 
     // MARK: - The address, in chunks
 
-    /// Forty-two characters, in groups of four (prd §446).
+    /// Forty-two characters, in groups of four.
     ///
     /// **The `0x` rides the first group** rather than standing alone: it is not
     /// part of the address's information, and a two-character orphan at the
@@ -326,8 +326,7 @@ enum AddressSpine {
 
     /// An event's own eyebrow — the day, in the case it was written in.
     ///
-    /// **It used to upper-case, and the carve-out that allowed it was wrong**
-    /// (prd §453).
+    /// **It used to upper-case, and the carve-out that allowed it was wrong**.
     /// The old doc argued §8's ban is on setting a WORD in caps and that this
     /// was merely "a date stamp, three characters of month and a number" —
     /// but `dayText` answers "Today" and "Yesterday" for the two commonest

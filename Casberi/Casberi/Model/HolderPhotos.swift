@@ -1,7 +1,7 @@
 import SwiftData
 import UIKit
 
-/// **AN ADDRESS WEARS THE FACE OF WHOEVER HOLDS IT (prd §1967).** When
+/// **AN ADDRESS WEARS THE FACE OF WHOEVER HOLDS IT.** When
 /// Contacts has joined a wallet to a contact card that carries a photo, every
 /// face drawn for that address (Send's To rows, a transfer's head, an
 /// Activity row) shows the card's photo, so money reads as people. It sits
@@ -45,7 +45,7 @@ final class HolderPhotos {
 
     /// Every listed contact that carries both a card and a wallet: each of
     /// its wallets takes the card's photo. You and a wallet you follow as
-    /// your own are not listed (§1392), so your own accounts keep your face.
+    /// your own are not listed, so your own accounts keep your face.
     func update(from contacts: [Contact], context: ModelContext) {
         var wanted: [String: String] = [:]   // address → card ref
         for contact in contacts where ContactIndexSources.isListed(contact) {

@@ -9,13 +9,13 @@ import SwiftData
 enum TokenBridge: String, CaseIterable, Identifiable {
     case bitrefill = "Bitrefill"
     case privacy  = "Privacy.com"
-    /// Wise (2026-09-16, prd §778) — the multi-currency account, over a
+    /// Wise (2026-09-16) — the multi-currency account, over a
     /// personal API token the person mints read-only in their own settings.
     /// Its sweep is its own because the credential is a token PLUS a resolved
     /// profile id (`WiseAuth.configured`), and because a transfer's status
     /// changes after it lands. See `WiseAuth`.
     case wise     = "Wise"
-    /// SimpleFIN (2026-11-02, prd §1663) — the person's banks and cards,
+    /// SimpleFIN (2026-11-02) — the person's banks and cards,
     /// through a SimpleFIN Bridge subscription they pay for themselves. The
     /// "token" is a one-time Setup Token the screen CLAIMS for an Access URL,
     /// and the bridge caps reads at about 24 a day, so its sweep and screen
@@ -62,7 +62,7 @@ enum TokenBridge: String, CaseIterable, Identifiable {
     /// What every read sends: the pasted key.
     var credential: String? { TokenVault.get(tokenKey) }
 
-    /// Step one, as a door instead of a sentence (prd §218, 2026-07-25).
+    /// Step one, as a door instead of a sentence (2026-07-25).
     ///
     /// Every one of these screens used to open with "Open &lt;url&gt;…" set in
     /// body text — an instruction to do something the app was perfectly able
@@ -142,7 +142,7 @@ enum TokenBridge: String, CaseIterable, Identifiable {
     /// itself, so numerals starting at 2 sent the eye hunting for a missing 1;
     /// two short lines in reading order need no numbers at all.
     ///
-    /// A step never re-types the field beneath it (§220). Cal.com's steps
+    /// A step never re-types the field beneath it. Cal.com's steps
     /// used to spell out the key prefix — "it starts with cal_live_" — which
     /// is exactly what `placeholder` shows a line lower (audit, 2026-07-31).
     /// 1Claw's did the same until its seat was deleted (2026-09-06).
@@ -157,8 +157,8 @@ enum TokenBridge: String, CaseIterable, Identifiable {
         case .wise: [
             "Integrations and tools → API tokens",
             "Read-only is enough"]
-        // The subscription is named because it is the person's to pay
-        // (prd §1663), and the order because a token made before any bank
+        // The subscription is named because it is the person's to pay,
+        // and the order because a token made before any bank
         // is connected reads nothing.
         case .simplefin: [
             "About $1.50 a month, paid to them",
@@ -233,7 +233,7 @@ enum TokenBridge: String, CaseIterable, Identifiable {
     }
 
     /// What this bridge calls the thing you pasted — for the connected
-    /// state's line about how it's connected (prd §186). Each venue's own
+    /// state's line about how it's connected. Each venue's own
     /// word, the way `placeholder` and `steps` already are: telling someone
     /// their "key" is stored when the site called it a secret is a small lie
     /// that costs trust on the one screen that's about trust.
@@ -271,7 +271,7 @@ enum TokenBridge: String, CaseIterable, Identifiable {
     }
 
     /// The `Thing.source` this bridge stamps on every row it lands — i.e. the
-    /// room `RoomDoor` opens (prd §460).
+    /// room `RoomDoor` opens.
     ///
     /// It is `rawValue` for all twenty-two, VERIFIED case by case against each
     /// bridge's own `source:` literal rather than assumed from the fact that
@@ -288,19 +288,19 @@ enum TokenBridge: String, CaseIterable, Identifiable {
     var source: String { rawValue }
 
 
-    // **NO `canLine`, DELETED (prd §799, 2026-09-17).** Twenty-five sentences,
+    // **NO `canLine`, DELETED (2026-09-17).** Twenty-five sentences,
     // 575 words, handed to `BridgeStore.registerConnected(can:)` — and `can`
     // is drawn in exactly one place, `BridgeDetailScreen`, which only the
     // demo's seats reach (`BridgeRouter.destination(forID:)` falls there for
     // an id `rows` has never heard of, and every keyed bridge has a row). So
     // the read-only promise was written, guarded and kept current where no
     // person could read it. It has one home now, and that home is on screen:
-    // `NetworkReach`'s purpose for the service, drawn in Settings (§702). The
+    // `NetworkReach`'s purpose for the service, drawn in Settings. The
     // App Store Connect conduct guard reads it there — see
     // `scripts/appstoreconnect-selftest.sh`.
 
     /// What an EMPTY but SUCCESSFUL read means, for the bridges where empty is
-    /// a state worth explaining rather than good news (2026-08-03, prd §291).
+    /// a state worth explaining rather than good news (2026-08-03).
     ///
     /// "Up to date" is perfectly true of a Trello account with nothing assigned
     /// to you, and perfectly useless: the token worked, the read worked, and
@@ -364,7 +364,7 @@ enum TokenBridge: String, CaseIterable, Identifiable {
     func onRemove(reconnecting: Bool = false) {
         // Whose account it was goes with the key, on BOTH callers: a fresh
         // paste may be a different account, and its own name is asked for
-        // once it connects (prd §1162).
+        // once it connects.
         AccountIdentity.set(nil, for: bridgeID)
         switch self {
         case .bitrefill: BitrefillBalance.clear()
@@ -413,14 +413,14 @@ enum TokenIngest {
         // bridge. It reads a
         // CURSORED event page (so the dedupe machinery below, which re-derives
         // every known ref each pass, would be doing work the cursor already
-        // did) plus a balance behind a freshness window (§216 — a balance is a
+        // did) plus a balance behind a freshness window (a balance is a
         // STATE), and it sets `dueAt` on two of its shapes, which the generic
         // path has no notion of.
         if bridge == .stripe { return await StripeIngest.refresh(context: context) }
         // Polar owns its whole pass for Stripe's exact reason: it reads
         // refunds (diffed for their nested disputes) and a status-filtered
         // subscription page rather than mirroring one incoming list, plus a
-        // revenue reading behind a freshness window (§216), and it sets
+        // revenue reading behind a freshness window, and it sets
         // `dueAt` on its dispute shape, which the generic path has no notion
         // of.
         if bridge == .polar { return await PolarIngest.refresh(context: context) }

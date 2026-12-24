@@ -3,7 +3,7 @@ import Foundation
 import LocalAuthentication
 import Security
 
-/// **YOUR ACCOUNT'S KEYS (prd §1421, §1424): P-256 keys born in this phone's
+/// **YOUR ACCOUNT'S KEYS: P-256 keys born in this phone's
 /// Secure Enclave.** Key 0 created the account, so the address comes from it
 /// forever (`YourAccount.address`). Every send moves the account to a new key
 /// (the wallet spec, section 3b), so there are as many keys as sends — and
@@ -12,16 +12,16 @@ import Security
 /// (`YourAccountChain.configuredX`), never remembered here; a retired key is
 /// refused by the chain, so keeping its wrapped blob costs nothing.
 ///
-/// The shape of `SafeEnclaveKey` (§913) under its own service, never that
+/// The shape of `SafeEnclaveKey` under its own service, never that
 /// file's item: each Enclave-wrapped `dataRepresentation` a device-only
 /// generic password (`key-<n>`), `.privateKeyUsage` with `.biometryCurrentSet`
-/// where Face ID is enrolled, so re-enrolling Face ID destroys them (§427) and
+/// where Face ID is enrolled, so re-enrolling Face ID destroys them and
 /// recovery is the way back. The public halves and the address are cached in
 /// UserDefaults, where drawing and matching them needs no prompt.
 enum YourAccountKey {
     private static let service = "com.casberi.app.account.enclave"
     private static let addressKey = "yourAccount.address"
-    /// Step 1's single key's public half (prd §1422), read as key 0.
+    /// Step 1's single key's public half, read as key 0.
     private static let key0Key = "yourAccount.key0.public"
     private static let publicKeysKey = "yourAccount.publicKeys"
     /// A key made for a send that has not landed yet, reused by the next one.
@@ -247,7 +247,7 @@ enum YourAccountKey {
     /// address it had just found).
     static var holdsRecord: Bool { address != nil || readRecord() != nil }
 
-    /// Take an account back onto this phone (prd §1427). When this phone's
+    /// Take an account back onto this phone. When this phone's
     /// own record names it (the app was reinstalled), the keys here already
     /// sign and nothing needs recovering: nil. Otherwise a NEW key, after
     /// every key already stored here (never over one), that the recovery key
@@ -280,7 +280,7 @@ enum YourAccountKey {
         return index
     }
 
-    // MARK: - The outside-key nudge (prd §1432)
+    // MARK: - The outside-key nudge
 
     private static let outsideHeldKey = "yourAccount.outsideKeyHeld"
 
@@ -303,7 +303,7 @@ enum YourAccountKey {
 
     /// Whether this phone can still sign with key `index`: its blob is here,
     /// and — for a key behind Face ID — Face ID has not been re-enrolled
-    /// since it was made (`.biometryCurrentSet` destroys it, §427). A key the
+    /// since it was made (`.biometryCurrentSet` destroys it). A key the
     /// chain answers to that this phone can no longer use is recovery's job.
     static func holds(_ index: Int) -> Bool {
         guard stored(index) != nil else { return false }
@@ -356,7 +356,7 @@ enum YourAccountKey {
 
     // MARK: - Signing
 
-    /// **FACE ID AT THE TAP (prd §1687).** Move sets this around a send, and
+    /// **FACE ID AT THE TAP.** Move sets this around a send, and
     /// the operation's first signature takes its context (`FaceIDAhead`).
     @TaskLocal static var ahead: FaceIDAhead<LAContext>?
 
@@ -394,7 +394,7 @@ enum YourAccountKey {
         try await sign(digest, item: item(index), reason: reason)
     }
 
-    // MARK: - The spend limit, retired (prd §1570, §1631, §2074)
+    // MARK: - The spend limit, retired
 
     /// What the spend limit kept on this phone: its own Enclave key, that
     /// key's policy stamp, and each network's plan. Nothing signs with or
@@ -423,7 +423,7 @@ enum YourAccountKey {
         var out: CFTypeRef?
         let status = SecItemCopyMatching(query as CFDictionary, &out)
         guard status == errSecSuccess, let blob = out as? Data else { throw Failure.keychainRefused(status) }
-        // Face ID asked at the tap (prd §1687): its context, already passed,
+        // Face ID asked at the tap: its context, already passed,
         // signs with no second prompt. Later signatures ask as before.
         let context: LAContext
         if let given = try await ahead?.take() {

@@ -5,7 +5,7 @@ import SwiftData
 /// the Alice kinds (job, run, output, skill) as load on this same model.
 // `Sendable` is spelled HERE, not on the `AppEnum` extension in the app
 // target's `ThingEntity.swift`, because a Sendable conformance must live in
-// the type's own file — retroactively is a Swift 6 error (prd §855).
+// the type's own file — retroactively is a Swift 6 error.
 enum ThingKind: String, Codable, CaseIterable, Sendable {
     // v1 (Bob)
     case note, screenshot, chat, event, link, reminder, mail, file, voice
@@ -77,7 +77,7 @@ enum ThingKind: String, Codable, CaseIterable, Sendable {
 ///
 /// It was search-only, with no room, until prd §818 (2026-09-18): a beta tester
 /// connected Contacts and looked for it, and the one list that browsed it (the
-/// address book, §690) was deleted. The room is the list; All stays clean.
+/// address book) was deleted. The room is the list; All stays clean.
 enum Corpus {
     static let roomOnlySources: Set<String> = ["Contacts"]
 
@@ -102,7 +102,7 @@ enum Corpus {
     ///     (hidden from the feed) or `bulkImportSources` (kept out of All),
     ///     every "You" thing already shows in All — so the room added scoping
     ///     and no reach, and scoping is already done better three ways: the
-    ///     `.saved` mark, projects, and Find (§215).
+    ///     `.saved` mark, projects, and Find.
     ///
     /// Deliberately NOT `roomOnlySources`: that hides a source from the feed
     /// altogether, and your own captures belong in All more than anything a
@@ -147,28 +147,28 @@ enum Corpus {
         // `SourceRename.sweepRetiredSeats` deletes them at every launch. Listed
         // here as well so a row that syncs in from a device on an older build
         // earns no chip or room before the next launch sweeps it. The two
-        // devnets' earlier names (§629, §685) are here for the same reason.
+        // devnets' earlier names are here for the same reason.
         "Altana", "Base Vibenet", "Hegotá UTXO", "Hegotá Privacy", "Reddit",
         "Ethrex Hegot\u{00e1}", "Ethrex Privacy", "Hegota Devnet", "Privacy Devnet",
-        // Three more the same way (prd §1049): Deals and Shopify followed
+        // Three more the same way: Deals and Shopify followed
         // someone else's catalogue and nobody would use them; Cursor went
         // with them.
         "Deals", "Shopify", "Cursor",
         // Nostr the same way (2026-10-05, user: "remove nostr").
         "Nostr",
-        // Farcaster the same way (prd §1110, user: "remove farcaster").
+        // Farcaster the same way (user: "remove farcaster").
         "Farcaster",
-        // Hegotá Frames the same way (prd §1206, user: "the reality is we
+        // Hegotá Frames the same way (user: "the reality is we
         // could drop frames today b/c nobody really uses it"), with its
         // name before §685's rename.
         "Hegotá Frames", "Frames Devnet",
-        // Gnosis Pay the same way (prd §1318, user: "they are deprecating
+        // Gnosis Pay the same way (user: "they are deprecating
         // it"); the card head it shared stays for the other onchain cards.
         "Gnosis Pay",
-        // Markets the same way (prd §1529, user: "i do want to cut it"), with
+        // Markets the same way (user: "i do want to cut it"), with
         // the two names its rows were stored under before the renames.
         "Markets", "Tokens", "Dexscreener",
-        // Aztec's testnet room the same way (prd §1688, user: "ok delete the
+        // Aztec's testnet room the same way (user: "ok delete the
         // testnet room"); Aztec mainnet's rows are the Wallet's.
         "Aztec",
         // Lightning the same way (2026-11-09, user: "we can get rid of
@@ -196,7 +196,7 @@ enum Corpus {
     ]
 
     /// Sources whose SEAT WAS RENAMED, and the name it answers to now
-    /// (prd §647, 2026-09-08).
+    /// (2026-09-08).
     ///
     /// An offer's name is also its rows' `source` string, so renaming a seat
     /// strands every row landed under the old one: `BridgeCatalog.offer(forSource:)`
@@ -242,7 +242,7 @@ enum Corpus {
     /// an alias pointing at nothing is the exact bug it exists to close, wearing
     /// a fix's clothes.
     ///
-    /// ## Some renames moved the ref NAMESPACE too (prd §650, 2026-09-08)
+    /// ## Some renames moved the ref NAMESPACE too (2026-09-08)
     ///
     /// A seat's rows are keyed by a `sourceRef` in the seat's own namespace,
     /// and a rename that took the namespace with it leaves the row wrong in a
@@ -253,19 +253,19 @@ enum Corpus {
     /// both in the one pass.
     static let renamedSources: [String: Rename] = [
         // (prd §685's "Frames Devnet" → "Hegotá Frames" left with the seat,
-        // prd §1206: both names are in `retiredSources`, and the retired
+        // both names are in `retiredSources`, and the retired
         // seats' sweep deletes their rows.)
-        // Dexscreener → Tokens → Markets (prd §650, 2026-09-29) are gone with
-        // Markets (prd §1529): all three names are in `droppedSources`, and
+        // Dexscreener → Tokens → Markets (2026-09-29) are gone with
+        // Markets: all three names are in `droppedSources`, and
         // the retired seats' sweep deletes their rows.
-        // The card seat takes the company's own name (prd §1564): "Privacy"
+        // The card seat takes the company's own name: "Privacy"
         // alone read as the word, beside Privacy Pools and the Privacy page.
         // Its key, seat id and ref namespace stay `privacy`.
         "Privacy": Rename(current: "Privacy.com"),
-        // L2BEAT renamed itself ETHBEAT (2026-11-04, prd §1699). Its seat id,
+        // L2BEAT renamed itself ETHBEAT (2026-11-04). Its seat id,
         // ref namespace and defaults stay `l2beat`.
         "L2BEAT": Rename(current: "ETHBEAT"),
-        // The product's name, not the company's (prd §1718, user: "0xBow is
+        // The product's name, not the company's (user: "0xBow is
         // the company and the product is Privacy Pools"). Rows always
         // carried `source: "Privacy Pools"`; this keeps anything stamped
         // with the old seat name resolving. Seat id, ref namespace and
@@ -327,7 +327,7 @@ enum Corpus {
     static let bulkImportSources: Set<String> = ["Instagram", "Snapchat", "TikTok", "X", "Telegram"]
 
     /// Ref namespaces whose rows arrived LIVE, one at a time, even though
-    /// their source is a bulk-import source (2026-08-23, prd §456).
+    /// their source is a bulk-import source (2026-08-23).
     ///
     /// Telegram is the first seat with BOTH shapes under one source: you
     /// follow public channels (a drip of a few posts a day, exactly like
@@ -345,7 +345,7 @@ enum Corpus {
     /// deploy, and it cannot drift from the truth the way a flag set at
     /// landing time could.
     ///
-    /// **X joined on 2026-09-12 (prd §704), and its entry corrects a fact
+    /// **X joined on 2026-09-12, and its entry corrects a fact
     /// this doc stated as permanent.** The line above used to end "Instagram,
     /// Snapchat, TikTok and X have no live half to let through" — true when
     /// written and false since §701 gave X a live notifications door. The
@@ -358,13 +358,13 @@ enum Corpus {
     /// the thing sheet called it an archive row and wrote "From your X
     /// archive." under a notice that arrived four minutes ago.
     ///
-    /// **Instagram joined on 2026-09-14 (prd §733)**, one day after §726 gave
+    /// **Instagram joined on 2026-09-14**, one day after §726 gave
     /// it a live door whose notices land under `ig-live:notif:` — and it was
     /// §704's miss a second time: the door shipped, the prefix never reached
     /// this set, and every notice was kept out of All and introduced as
     /// "From your Instagram archive."
     ///
-    /// **TikTok joined the same day (prd §731)** with its Activity inbox,
+    /// **TikTok joined the same day** with its Activity inbox,
     /// under `tiktok:live:notif:`. Snapchat has no live half.
     ///
     /// **Keyed by SOURCE, and that is the fix for a second, quieter miss.**
@@ -377,14 +377,14 @@ enum Corpus {
     /// family would have needed a rewrite of every landed, CloudKit-synced
     /// row; naming the owner here needs none.
     ///
-    /// **Messages joined both seats (prd §1244)**: a conversation read off the
+    /// **Messages joined both seats**: a conversation read off the
     /// live DM inbox lands under `x-live:dm:` / `ig-live:dm:`, never the
     /// export's `x:dm:` / `instagram:dm:`, so it reaches All and "Remove
     /// import" steps over it.
     static let liveRefPrefixesBySource: [String: Set<String>] = [
-        // Your chats through TDLib (prd §1575), beside the followed channels.
+        // Your chats through TDLib, beside the followed channels.
         "Telegram": ["telegram:post:", "telegram:dm:"],
-        // The Following timeline's posts (prd §1582) are live too.
+        // The Following timeline's posts are live too.
         "X": ["x-live:notif:", "x-live:dm:", "x-live:post:"],
         "Instagram": ["ig-live:notif:", "ig-live:dm:"],
         "TikTok": ["tiktok:live:notif:"],
@@ -402,7 +402,7 @@ enum Corpus {
 
     /// Seats whose `.transaction` rows are a CARD PURCHASE — money you spent,
     /// stamped with a real `priceValue`/`priceCurrency` rather than a formatted
-    /// substring inside a title (2026-08-06, prd §317).
+    /// substring inside a title (2026-08-06).
     ///
     /// Declared once because two readers must agree about it: the "what did I
     /// spend?" ask and the money-flow composer's card leg. A wallet transfer is
@@ -433,7 +433,7 @@ enum Corpus {
     ///     strangers paying you, not you paying anyone.
     ///
     /// **The REVENUE seats are out by definition, not by measurement**
-    /// (2026-09-01, prd §558). Dodo Payments and Polar both land `.transaction`
+    /// (2026-09-01). Dodo Payments and Polar both land `.transaction`
     /// rows carrying a real `priceValue` AND `priceCurrency`, so both pass the
     /// data test above and the question of joining reads as open until it is
     /// answered here. It isn't open: Stripe's second reason governs all three —
@@ -441,7 +441,7 @@ enum Corpus {
     /// takings into "what did I spend?" would answer that question with the
     /// opposite sign. A revenue seat's own figure belongs on its own room head
     /// (`DodoPaymentsRoom`), never in this set.
-    /// **MetaMask Card was MISSING until 2026-09-21 (prd §868)** — §857 landed
+    /// **MetaMask Card was MISSING until 2026-09-21** — §857 landed
     /// the seat, §858 gave it the shared room head, and neither joined it here.
     /// It passes the data test above outright (`.transaction` rows carrying a
     /// real `priceValue` and `priceCurrency`), so its absence was an omission
@@ -451,9 +451,9 @@ enum Corpus {
     /// the same. Found while giving ether.fi Cash the same head — the third
     /// seat was in the set and the second was not.
     ///
-    /// Gnosis Pay left the set with its seat (prd §1318).
+    /// Gnosis Pay left the set with its seat.
     ///
-    /// Plasma One (prd §1311) joins as an onchain card. Its rows are a
+    /// Plasma One joins as an onchain card. Its rows are a
     /// DAY's settlement rather than a purchase, which every total here sums
     /// correctly — the money is the same money — and only a COUNT of them
     /// would be wrong, which is why its head counts days.
@@ -473,7 +473,7 @@ enum Corpus {
     static func showsInAll(_ thing: Thing) -> Bool {
         guard bulkImportSources.contains(thing.source) else { return true }
         // A row this source received live is not part of the dump the rule
-        // above exists to keep out (prd §456).
+        // above exists to keep out.
         if arrivedLive(thing) { return true }
         return isImportReceipt(thing)
     }
@@ -561,7 +561,7 @@ struct SocialCard: Codable, Hashable, Identifiable {
     var ref: String? = nil
 }
 
-/// One part a bridge read, kept as a part (2026-08-12, prd §365).
+/// One part a bridge read, kept as a part (2026-08-12).
 ///
 /// It exists because of a pattern the Life sheets made impossible to ignore:
 /// **every Life bridge joined its facts into a display string at ingest and
@@ -619,51 +619,51 @@ struct ThingFact: Hashable, Identifiable, Sendable {
         /// `init(encoded:)`) and draws it as an ordinary fact row reading
         /// "When · All day", which is still true.
         case allDay
-        /// A checklist item's reminder (prd §1022): `label` the item's
+        /// A checklist item's reminder: `label` the item's
         /// words, `value` the reminder's identifier and its time
         /// (`NoteReminders`). Drawn at the item, never as a fact row.
         case reminder
-        /// When a note of yours was last changed by hand (prd §1100): `value`
+        /// When a note of yours was last changed by hand: `value`
         /// ISO 8601, read by the note page's date line (`NoteEdits`), never
         /// drawn as a fact row.
         case edited
-        /// Retired (prd §2064): a mailing list's key and its way out, on mail
+        /// Retired: a mailing list's key and its way out, on mail
         /// landed before Subscriptions for mail was deleted. Nothing writes or
         /// reads them; the cases stay so those facts are never drawn as rows.
         case list
         case unsubscribe
-        /// One part of a card's day (prd §1311): `value` the settlement's
+        /// One part of a card's day: `value` the settlement's
         /// `<tx>:<logIndex>`, so a day's row can take a second settlement
         /// without ever counting one twice (`PlasmaOneSettlement.newParts`).
         /// Never drawn as a fact row.
         case settlement
         /// What the read called the transaction a sent wallet leg belongs
-        /// to, when it was not a plain send (prd §1330): `value` Zerion's
+        /// to, when it was not a plain send: `value` Zerion's
         /// operation type, "trade", "deposit", "execute". Read by Spending
         /// (`SpendingSource.operation(of:)`), never drawn as a fact row.
         case operation
-        /// What a sent wallet leg's transaction cost in gas (prd §1476):
+        /// What a sent wallet leg's transaction cost in gas:
         /// `label` the network's name, `value` the fee in USD as a plain
         /// number. Read by Spending's Fees row (`SpendingSource.fee(of:)`),
         /// never drawn as a fact row.
         case fee
-        /// A sent wallet leg that was a round-up's buy (prd §1523): `label`
+        /// A sent wallet leg that was a round-up's buy: `label`
         /// the token it bought, `value` the network it lands on. Read by
         /// Spending's Round-ups door (`SpendingSource.roundUp(of:)`), which
         /// also keeps it out of the total; never drawn as a fact row.
         case roundUp
-        /// When each message of a conversation was sent (prd §1635): `value`
+        /// When each message of a conversation was sent: `value`
         /// epoch seconds, space-separated, aligned to the transcript's LAST
         /// lines (`LiveMessages.Merge.times`). Read by the chat's bubbles
         /// for their day and time stamps, never drawn as a fact row.
         case sent
-        /// How many saw a channel post, as its page counted at the last read
-        /// (prd §1637): `value` the page's own word ("1.63M"), never a number
+        /// How many saw a channel post, as its page counted at the last read:
+        /// `value` the page's own word ("1.63M"), never a number
         /// (`TelegramChannel` rule 7). Read by the post's views line, never
         /// drawn as a fact row.
         case views
         /// A channel's subscribers as its page counted them at the read that
-        /// landed the post (prd §1637): `value` the page's word ("9.21M").
+        /// landed the post: `value` the page's word ("9.21M").
         /// Read by the channel's Earlier rows, never drawn as a fact row.
         case subscribers
 
@@ -873,7 +873,7 @@ final class Thing {
     /// `"poisoning"` (2026-07-20): an incoming transfer whose counterparty
     /// address fuzzily mimics one this wallet has actually sent to (same
     /// leading/trailing hex, different address), the address-poisoning scam's
-    /// whole mechanism. `"symbol"` (2026-07-21, prd §160): the transferred
+    /// whole mechanism. `"symbol"` (2026-07-21): the transferred
     /// token's SYMBOL is a confusable copy of a well-known one ("ÚЅDС" for
     /// USDC) — see `SymbolConfusables`. `"spam"` (2026-08-02): an OUTBOUND
     /// transfer of a token this wallet has never held and that nobody will
@@ -898,7 +898,7 @@ final class Thing {
     var securityFlag: String? = nil
 
     /// The offending symbol exactly as the chain reported it, recorded when
-    /// the `"symbol"` flag is set (2026-07-21, prd §160).
+    /// the `"symbol"` flag is set (2026-07-21).
     ///
     /// Stored rather than re-derived because ingest is the only place that
     /// holds GROUND TRUTH: it flags from the raw symbol string, while a
@@ -920,7 +920,7 @@ final class Thing {
     /// sheet's warning stack ask. A non-nil-but-empty string reads as
     /// unflagged here, which is why surfaces ask this instead of `!= nil`.
     var isFlagged: Bool {
-        // Answered WITHOUT building the array (prd §626). `securityFlags`
+        // Answered WITHOUT building the array. `securityFlags`
         // allocates a split, a map and a filter, and the row badge asks this
         // per row per body evaluation — on a corpus where almost nothing is
         // flagged, so almost every one of those allocations was to prove a
@@ -979,7 +979,7 @@ final class Thing {
     /// circle) only when more than one account is watched. nil keeps the
     /// source glyph.
     var authorAvatarURL: String? = nil
-    /// A face that has no public address, as bytes (prd §1660): a private
+    /// A face that has no public address, as bytes: a private
     /// Telegram group's or a person's with no public username, read off
     /// TDLib's `chat.photo.small` (160px). A file path would point nowhere
     /// on any other device; these bytes sync. `authorAvatarURL` wins when
@@ -1040,7 +1040,7 @@ final class Thing {
     /// default nil keeps CloudKit mirroring happy.
     var dueAt: Date? = nil
 
-    /// When a moment ENDS (2026-08-12, prd §365) — an event's end, a booking's,
+    /// When a moment ENDS (2026-08-12) — an event's end, a booking's,
     /// a workout's. The one fact the Life sheets genuinely did not have.
     ///
     /// An event has carried its START as `capturedAt` since `ScheduleIngest`
@@ -1058,7 +1058,7 @@ final class Thing {
     var endAt: Date? = nil
 
     /// The parts a bridge read, kept as parts rather than joined into one
-    /// display string (2026-08-12, prd §365) — see `ThingFact` above for the
+    /// display string (2026-08-12) — see `ThingFact` above for the
     /// whole reasoning, which is the reason this field exists at all.
     ///
     /// ORDER IS THE BRIDGE'S and readers must preserve it: a contact's mobile
@@ -1244,7 +1244,7 @@ final class Thing {
     /// meeting URL, a memory's download. nil when the row carries none.
     var externalLink: String? = nil
 
-    // MARK: - Mail (2026-09-15, prd §735)
+    // MARK: - Mail (2026-09-15)
 
     /// The RFC 5322 `Message-ID` of a mail thing, bare (no angle brackets) —
     /// what the sheet's "From — in your inbox" row presses through to.
@@ -1287,7 +1287,7 @@ final class Thing {
     var marketResolvedYes: Bool? = nil
 
     /// What a row can REACH, detected once from this thing's own text and
-    /// stored (PERF 2026-08-01, prd §260) — a `tel:` URL and a maps
+    /// stored (PERF 2026-08-01) — a `tel:` URL and a maps
     /// destination, or nil when the text holds neither.
     ///
     /// These exist because detection is a property of the CONTENT, not of the
@@ -1313,7 +1313,7 @@ final class Thing {
     /// main-thread samples** — the same mistake as its two siblings, in the one
     /// function that was judged rather than measured.
     var detectedMailto: String? = nil
-    /// Which detection PASS stamped this row (prd §262). `detectedAt` answers
+    /// Which detection PASS stamped this row. `detectedAt` answers
     /// "has it been scanned", which is not enough the moment the scan learns a
     /// new field — every already-stamped row would keep the old answer forever,
     /// which is exactly what happened when `detectedMailto` joined. Bumping
@@ -1357,7 +1357,7 @@ final class Thing {
 
     // MARK: - Filed (2026-09-29)
 
-    /// The Notes room folder YOU filed this thing in (prd §980), by name —
+    /// The Notes room folder YOU filed this thing in, by name —
     /// a pin and a note alike, one folder at most.
     ///
     /// **Why not a tag:** `tags` is written by the bridges (`thing.tags = …`

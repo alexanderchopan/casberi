@@ -89,7 +89,7 @@ extension View {
     }
 }
 
-/// `dsSheetDismiss`'s body, a modifier so it can read `dsInPane` (prd §876):
+/// `dsSheetDismiss`'s body, a modifier so it can read `dsInPane`:
 /// a page drawn in the Accounts pane was never presented, so it has no Done.
 private struct DSSheetDismiss: ViewModifier {
     let dismiss: (() -> Void)?
@@ -117,7 +117,7 @@ private struct DSSheetDismiss: ViewModifier {
 }
 
 extension View {
-    /// **The READING sheet's presentation, drawn once (prd §715).** A thing,
+    /// **The READING sheet's presentation, drawn once.** A thing,
     /// a token and a post each opened at medium-with-a-large-detent with the
     /// same four modifiers, copied by hand — the third sheet family, and the
     /// only one without a chassis. `detent` binds the selection where the
@@ -139,7 +139,7 @@ private struct DSReadSheet: ViewModifier {
     @Environment(\.dsInPane) private var inPane
 
     func body(content: Content) -> some View {
-        // A reading sheet opens FULL height (prd §1657, retiring §886's fit
+        // A reading sheet opens FULL height (retiring §886's fit
         // and the half detent): on iOS 26 a sheet below full height floats
         // above the screen's bottom edge and the page shows in the gap; only
         // the full detent reaches the edge.

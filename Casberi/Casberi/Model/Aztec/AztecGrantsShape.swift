@@ -1,7 +1,7 @@
 import Foundation
 
-/// **THE AUTHORIZATIONS YOU HAVE GIVEN ON AZTEC (prd §1762).** An app asked
-/// for one (§1760), you approved it, and it was kept on this phone with the
+/// **THE AUTHORIZATIONS YOU HAVE GIVEN ON AZTEC.** An app asked
+/// for one, you approved it, and it was kept on this phone with the
 /// hash that names it in Aztec's public registry; Wallet › Permissions lists
 /// the ones the registry still holds and takes one back with one transaction.
 /// Casberi no longer connects to Aztec apps (2026-12-06), so no new one is
@@ -36,7 +36,7 @@ enum AztecGrantsShape {
     /// The list after the registry was read: one that still stands, one that
     /// could not be read, and one too young to have landed stay. The rest
     /// were used by their app or taken back, and are dropped: an
-    /// authorization is for one call (§1760).
+    /// authorization is for one call.
     static func kept(_ grants: [Grant], standing: [String], unread: [String], now: Date) -> [Grant] {
         let stands = Set(standing.map { $0.lowercased() }), unknown = Set(unread.map { $0.lowercased() })
         return grants.filter {

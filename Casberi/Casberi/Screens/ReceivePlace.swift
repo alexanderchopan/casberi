@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// **ONE PLACE ON RECEIVE (prd §1946).** Its labelled lines
+/// **ONE PLACE ON RECEIVE.** Its labelled lines
 /// (`ReceiveWords.Fact`) at Home's place-row pitch, so every place on the
 /// page reads the same way and none needs a page or an ⓘ of its own. Its
 /// name, tail and Copy are the card's head (`ReceiveCard`), the same row
@@ -118,12 +118,12 @@ enum ReceiveDemo {
     static var privateAddress: String { "0zk1qyqrw8a5h9mc0tk3n6fz2l4s7vxj9uq8e5pd3rjkm6g2wa0tyz4h7cxs9ld3unv8kq2fe6mrx5pa4w0jg7t3yhs9cvz2lm8dq6rkue0xan5tw3pfy8hg4jv7f3a" }
 }
 
-/// **PRIVACY POOLS ON RECEIVE, WITH WHAT ARRIVED (prd §1946, retiring its
+/// **PRIVACY POOLS ON RECEIVE, WITH WHAT ARRIVED (retiring its
 /// page, user: "if we already have the receive page, why do we need another
 /// privacy pools page").** The place's lines, then one Status line for each
 /// one-time address money has reached and not yet finished with: what
 /// arrived and where it is, in its state's ink, with Try again where a move
-/// failed and Pay the gas where it waits for ETH (prd §1779, §1823). The
+/// failed and Pay the gas where it waits for ETH. The
 /// card's Copy (`copyNew`) copies an address never used (`unusedCurrent`):
 /// a new one once money has reached the last.
 ///
@@ -133,10 +133,10 @@ enum ReceiveDemo {
 struct ReceivePoolsPlace: View {
     let facts: [ReceiveWords.Fact]
     /// Pay the gas: Send, filled with the address and the ETH it is short
-    /// of. Nil where no account of yours can pay: the verb is not drawn (§83).
+    /// of. Nil where no account of yours can pay: the verb is not drawn.
     var payGas: ((_ address: String, _ eth: String) -> Void)? = nil
     @State private var reading: String?
-    /// Failed token moves whose address is short of gas (prd §1823), read
+    /// Failed token moves whose address is short of gas, read
     /// after each look, never in a body.
     @State private var shortOfGas: Set<String> = []
     /// Try again pressed and not yet answered: its line says so at once
@@ -208,7 +208,7 @@ struct ReceivePoolsPlace: View {
             ForEach(live) { entry in
                 statusLine(entry)
                 if payGas != nil, waitsForGas(entry), !DemoMode.isActive {
-                    // What paying costs in privacy, said where it is offered (prd §1779).
+                    // What paying costs in privacy, said where it is offered.
                     DSFootnote("From your public account. It links this address to you.")
                         .padding(.leading, MoveReceipt.wordsColumn)
                 }
@@ -283,7 +283,7 @@ struct ReceivePoolsPlace: View {
     }
 
     /// A token waiting for gas, or a failed token move whose address is
-    /// short of it (prd §1823).
+    /// short of it.
     private func waitsForGas(_ entry: FreshAddress.Entry) -> Bool {
         switch entry.state {
         case .needsGas: true
@@ -305,21 +305,21 @@ struct ReceivePoolsPlace: View {
     /// What arrived at one address and where it is, as the Status line says it.
     static func status(_ entry: FreshAddress.Entry, book: FreshReceive) -> (words: String, ink: Color) {
         if let waiting = book.homeNeedsGas[entry.id] {
-            // A dollar paid on Base or Robinhood with no ETH there for its move (prd §1880).
+            // A dollar paid on Base or Robinhood with no ETH there for its move.
             let parts = waiting.split(separator: "|").map(String.init)
             let (symbol, place) = (parts.first ?? "USDC", parts.count > 1 ? parts[1] : "Base")
             return parts.count > 2
-                // Across gave it back twice (prd §1882).
+                // Across gave it back twice.
                 ? (String(localized: "\(symbol) on \(place) couldn't move to Ethereum. It stays at this address."), DS.attentionInk)
                 : (String(localized: "\(symbol) on \(place) needs a little ETH sent there to move."), DS.attentionInk)
         }
         if let from = book.homeMoving[entry.id] {
-            // Paid on Base or Robinhood, on its way to Ethereum (prd §1878).
+            // Paid on Base or Robinhood, on its way to Ethereum.
             return (String(localized: "On its way from \(from) to Ethereum."), DS.textSecondary)
         }
         let symbol = entry.token
         let railgun = FreshTx.railgunToken(symbol: symbol)
-        // A dollar at cents, a coin at four places (prd §1945).
+        // A dollar at cents, a coin at four places.
         func figure(_ amount: String) -> String {
             let dollar = symbol == "USDC" || symbol == "USDG"
             let decimals = railgun?.decimals ?? (symbol == "USDC" ? 6 : 18)
@@ -332,11 +332,11 @@ struct ReceivePoolsPlace: View {
         // A transaction out and not yet seen reads as the move under way it is.
         case .moving(let amount), .sent(let amount, _, _, _, _):
             return (String(localized: "\(figure(amount)) arrived, moving in…"), DS.textSecondary)
-        // Railgun's screening lists a shield in about an hour (§1713 item 5).
+        // Railgun's screening lists a shield in about an hour.
         case .moved(let amount, _) where railgun != nil:
             return (String(localized: "\(figure(amount)) moving in · private in about an hour"), DS.textSecondary)
         // What went in once 0xBow's fee and the gas were paid, and who it
-        // waits on, in grey: nobody waits on you (prd §1841).
+        // waits on, in grey: nobody waits on you.
         case .moved(let amount, let tx):
             let note = PrivateMoneyStore.shared.notes.first(where: { $0.tx == tx })
             let held = note.map { PrivateMoney.Ask(note: $0).figure }
@@ -349,7 +349,7 @@ struct ReceivePoolsPlace: View {
             return (String(localized: "\(figure(amount)) arrived, too little to move"), DS.textSecondary)
         case .failed(let amount):
             return (String(localized: "\(figure(amount)) not moved"), DS.attentionInk)
-        // USDC with no ETH for its gas, and too little private ETH to pay it (prd §1567).
+        // USDC with no ETH for its gas, and too little private ETH to pay it.
         case .needsGas(let amount):
             return (String(localized: "\(figure(amount)) needs a little private ETH to move"), DS.attentionInk)
         }
@@ -357,7 +357,7 @@ struct ReceivePoolsPlace: View {
 }
 
 /// Where Privacy Pools' one-time address is watched: Base, Ethereum and
-/// Robinhood on Ethereum's home chain (prd §1878), else its one network.
+/// Robinhood on Ethereum's home chain, else its one network.
 enum ReceivePools {
     /// Whether the pools stand on Ethereum's home chain as a release build
     /// serves them. The demo is a real account's picture, so a DEBUG build's
@@ -381,8 +381,8 @@ enum ReceivePools {
     }
 }
 
-/// **RECEIVE WITH NO ACCOUNT YET (prd §1946):** Privacy Pools alone, which
-/// never needs your account (prd §1560): the page's name, then the place
+/// **RECEIVE WITH NO ACCOUNT YET:** Privacy Pools alone, which
+/// never needs your account: the page's name, then the place
 /// as Receive draws it. No Pay the gas: no account of yours can pay.
 struct ReceiveWithoutAccount: View {
     var inTray = false

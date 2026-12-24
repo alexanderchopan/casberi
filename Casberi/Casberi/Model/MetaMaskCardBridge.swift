@@ -15,12 +15,12 @@ import SwiftData
 /// Linea's 8.8s — so one Linea request buys a day of history and one Base
 /// request buys an hour. Treating them as one chain with one window would
 /// either cost 130 requests per wallet or silently read six hours and call it
-/// six days. **Monad is read through Alchemy's index instead** (prd §860):
+/// six days. **Monad is read through Alchemy's index instead**:
 /// its public RPCs cap a log read at 100 blocks of 0.302s, which no phone can
 /// walk, but an indexer has already walked it — see `monad`.
 ///
 /// This is the THIRD seat on the same shape, and the shape is the reason it is
-/// buildable at all: the Gnosis Pay seat (prd §222, removed §1318) proved the
+/// buildable at all: the Gnosis Pay seat (removed §1318) proved the
 /// pattern, `EtherFiCash`
 /// proved it generalised, and everything below that differs from them differs
 /// because Linea measured differently, not because it was written fresh.
@@ -231,7 +231,7 @@ enum MetaMaskCardBridge {
         ])
 
     /// MONAD — read through an INDEX, because the chain itself refuses a walk
-    /// (prd §860, 2026-09-20; §857b had refused the chain outright).
+    /// (2026-09-20; §857b had refused the chain outright).
     ///
     /// Every free Monad host caps `eth_getLogs` at **100 blocks**
     /// (`rpc.monad.xyz`, `monad.rpc.thirdweb.com`; drpc and the `/mainnet`
@@ -292,8 +292,8 @@ enum MetaMaskCardBridge {
         /// The ISO code the amount is really denominated in, so a spend reads
         /// "€42.50" rather than a ticker nobody outside crypto knows.
         ///
-        /// NIL FOR WETH, and that is the honesty rule rather than an omission
-        /// (prd §83). The other tokens here are fiat stablecoins, so the token
+        /// NIL FOR WETH, and that is the honesty rule rather than an omission.
+        /// The other tokens here are fiat stablecoins, so the token
         /// amount IS the money and rendering it as money is true. Ether is
         /// not: turning 0.0031 WETH into a dollar figure needs a price at the
         /// moment of the swipe, which the chain does not carry and this pass
@@ -306,7 +306,7 @@ enum MetaMaskCardBridge {
         var share: Share? = nil
     }
 
-    /// A Veda vault share's price, and the limit on using it (prd §860).
+    /// A Veda vault share's price, and the limit on using it.
     ///
     /// The rate is read ONCE PER SWEEP, at the head — neither Monad's public
     /// RPC nor Alchemy serves `eth_call` at a block eleven days back (measured:
@@ -316,7 +316,7 @@ enum MetaMaskCardBridge {
     /// cent for a RECENT spend and quietly wrong for an old one. Hence
     /// `freshness`: a share spend older than that lands with the token amount
     /// and no `priceValue`, exactly like WETH, rather than a dollar figure
-    /// quoted off a rate it never traded at (§83). In practice only a first
+    /// quoted off a rate it never traded at. In practice only a first
     /// sight's older history is affected — every later sweep prices what is
     /// new within minutes of it happening.
     struct Share {
@@ -417,7 +417,7 @@ enum MetaMaskCardBridge {
         return anyChainAnswered ? added : nil
     }
 
-    // MARK: - What the card can draw (prd §1703)
+    // MARK: - What the card can draw
 
     /// The foxConnect spenders per chain, global then US — from MetaMask's
     /// own `cardFeature` defaults (`metamask-mobile`, `app/selectors/
@@ -431,14 +431,14 @@ enum MetaMaskCardBridge {
         "Base": ["0xdabdafc43b2bc1c7d10c2bbce950a8cad4a367f8"],
     ]
 
-    /// "Can spend" (prd §1703): per watched wallet, chain and dollar token,
+    /// "Can spend": per watched wallet, chain and dollar token,
     /// the lower of the larger foxConnect allowance and the wallet's balance
     /// (`allowance(owner, spender)`, `balanceOf(owner)`, plain `eth_call`s on
     /// the chain's own hosts). The balance is the wallet's own, already in
     /// Tokens, so this is NEVER counted (`wallet-total-audit.py`). Kept only
     /// when a chain answered; a wallet that granted no allowance reads 0 and
     /// keeps nothing. The ABI is ERC-20's own; the read was not run live from
-    /// this app: UNMEASURED (prd §780b).
+    /// this app: UNMEASURED.
     private static func readCanSpend(addresses: [String]) async {
         var pairs: [(allowance: Double, balance: Double)] = []
         var answered = false
@@ -585,7 +585,7 @@ enum MetaMaskCardBridge {
                       let logIndex = (t["uniqueId"] as? String)
                           .flatMap({ Int($0.split(separator: ":").last ?? "") })
                 else { continue }
-                // A spend the index cannot date is NOT dated now (§790): the
+                // A spend the index cannot date is NOT dated now: the
                 // whole read is treated as transient, so the cursor stays and
                 // the next pass asks again.
                 guard let when = IngestSupport.isoDate(
@@ -909,7 +909,7 @@ enum MetaMaskCardBridge {
     /// accountant. Asked of the SAME Alchemy host the transfers came from, so
     /// it adds no host to what this seat reaches. The selector is
     /// `keccak256("getRate()")[:4]`, computed with `scripts/support/keccak.py`
-    /// and proved by the read above — never typed from memory (§795).
+    /// and proved by the read above — never typed from memory.
     private static func shareRates(_ chain: Chain,
                                    network: String) async -> [String: Double] {
         let url = "https://\(network).g.alchemy.com/v2/\(IngestSupport.alchemyKey)"

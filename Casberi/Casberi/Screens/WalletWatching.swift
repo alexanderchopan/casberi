@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// THE WATCHED FIVE, AFTER THE PINNED SECTION (2026-08-29, prd §511).
+/// THE WATCHED FIVE, AFTER THE PINNED SECTION (2026-08-29).
 ///
 /// **What this file replaces.** `WalletRosterSection` drew the five addresses
 /// this app reads as a block above the address book — §461 lifted it out of
@@ -97,10 +97,10 @@ enum WalletUnwatch {
                      seconds: 4)
     }
 
-    /// **WHAT RODE THE WALLET LEAVES WITH IT, AT ONCE (prd §1504, user: "it
+    /// **WHAT RODE THE WALLET LEAVES WITH IT, AT ONCE (user: "it
     /// shouldn't be optional it should happen when you unfollow
     /// automatically").** A Safe no follow reaches any more is forgotten now,
-    /// not at the next launch (§1330), and the seats riding the follows are
+    /// not at the next launch, and the seats riding the follows are
     /// reconciled. Privy is not one of them: it is its own sign-in, and its
     /// apps stand whatever you follow (user: "with privy you have to sign
     /// in"). Returns what disconnected, for the flash.

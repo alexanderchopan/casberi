@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ask-and-remove audit (prd §1302).
+"""Ask-and-remove audit.
 
 Two rules that came out of the journeys (2026-10-14), made rules so a new
 screen cannot drift from them:
@@ -85,7 +85,7 @@ WALLETS = "Casberi/Casberi/Screens/FeedScreen+WalletHome.swift"
 
 
 def wallet_findings(root):
-    """The Wallet's followed accounts (prd §1302): each row removes from a hold."""
+    """The Wallet's followed accounts: each row removes from a hold."""
     text = (root / WALLETS).read_text()
     i = text.find("if case .wallet(let address)? = slot.faces.first {")
     if i < 0:
@@ -151,7 +151,7 @@ def main():
     for f in findings:
         print(f"  {f}")
     if findings:
-        print(f"✗ ask-and-remove audit: {len(findings)} finding(s) (prd §1302)")
+        print(f"✗ ask-and-remove audit: {len(findings)} finding(s)")
         return 1
     print("✓ ask-and-remove audit: connect pages focus their one ask; every added row and followed wallet removes from a hold")
     return 0

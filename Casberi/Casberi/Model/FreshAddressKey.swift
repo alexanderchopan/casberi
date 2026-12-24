@@ -3,7 +3,7 @@ import Foundation
 import Security
 import P256K
 
-/// **THE FRESH ADDRESSES' KEYS (prd §1560, §1562) — DEBUG builds only, Sepolia only.**
+/// **THE FRESH ADDRESSES' KEYS — DEBUG builds only, Sepolia only.**
 ///
 /// Address `i`'s key is `FreshAddress.key(root:index:)` of a fresh root.
 /// Since prd §1562 that root is derived from the private root in iCloud
@@ -44,7 +44,7 @@ enum FreshAddressKey {
     }
 
     /// Address `index`'s signing key under `root`: the private root's
-    /// through `FreshSigner` (shipping, prd §1567), else the device-only root's.
+    /// through `FreshSigner` (shipping), else the device-only root's.
     static func key(_ index: UInt32, root: String?) throws -> P256K.Recovery.PrivateKey {
         if let root { return try FreshSigner.key(index, root: root) }
         var fresh = try legacyRoot()

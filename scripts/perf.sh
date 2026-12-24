@@ -74,7 +74,7 @@ sleep 1
 # sweep (SweepClock) so this launch also reports its STALL SHAPE — the reading
 # every real regression in the perf record slipped past while launch/RSS/
 # answer read clean (docs/specs/perf-spec.md P4). Same Release-capable gate the
-# phone's "Measure stalls" switch flips (prd §623).
+# phone's "Measure stalls" switch flips.
 PID=$(xcrun simctl launch "$DEVICE_ID" "$BUNDLE" \
   -onboarded YES -deeplink casberi://home -sweepTimer YES \
   -answerProbe "what did I save about work" -probeDelay 5 2>/dev/null | awk -F': ' '{print $NF}')
@@ -194,7 +194,7 @@ TS=$(date +%Y-%m-%dT%H:%M:%S)
   # the agent, so an empty section here is the normal reading, not a finding.
   # `-composerCycles <n>` exercises the rise; the swipe needs a real gesture or
   # a `casberi://feed/source/<X>` deep link per room.
-  # ── The foreground sweep's stall shape (2026-09-05, prd §623) ─────────
+  # ── The foreground sweep's stall shape (2026-09-05) ─────────
   # REPORTED, never gated, never a CSV column (the same contract as above).
   # `sweepPass|` is one line per pass: wall time, hitch count (main-actor
   # stalls ≥100ms during the sweep, from ANY source), the total and worst

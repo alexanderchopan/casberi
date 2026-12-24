@@ -1,11 +1,11 @@
 import Foundation
 import SwiftData
 
-/// WHICH ROWS IN AN ONCHAIN CARD'S ROOM ARE SPENDS (2026-09-21, prd §868).
+/// WHICH ROWS IN AN ONCHAIN CARD'S ROOM ARE SPENDS (2026-09-21).
 ///
 /// Three seats read a card that settles on a public chain — MetaMask Card,
 /// ether.fi Cash, Plasma One (Gnosis Pay too, until prd §1318) — and all
-/// three draw one head (`CardSpendRoom`, prd §858). That head sums money, counts what it could not price, and refuses a
+/// three draw one head (`CardSpendRoom`). That head sums money, counts what it could not price, and refuses a
 /// comparison it has not observed. Every one of those judgements is only as
 /// honest as the set of rows handed to it, so the set is decided HERE, once,
 /// and read by the head's three sources AND by the door `FeedScreen` opens
@@ -20,7 +20,7 @@ import SwiftData
 /// `allTime`, inflate "N spends before that", and be counted by the footnote as
 /// "3 spends have no readable amount" — a sentence about money, on the screen
 /// where money is the subject, describing rows that are not spends at all. It
-/// compiles, it renders, and every number in it is wrong (§83).
+/// compiles, it renders, and every number in it is wrong.
 ///
 /// **One rule, not two.** The head's filter and the door's lookup are the same
 /// question asked twice, and the door was previously correct only by accident:

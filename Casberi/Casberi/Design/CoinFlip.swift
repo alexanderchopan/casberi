@@ -9,7 +9,7 @@ import SwiftUI
 /// sits, no rotation) — motion is delight, never load-bearing.
 private struct CoinFlipEffect<T: Equatable>: ViewModifier {
     let trigger: T
-    /// Off entirely — no appear flip, no trigger flip (2026-08-11, §359).
+    /// Off entirely — no appear flip, no trigger flip (2026-08-11).
     ///
     /// **A flag, not "pass a constant trigger".** This effect fires on
     /// `onAppear` as well as on change, so a caller that silences it by handing

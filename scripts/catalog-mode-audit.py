@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """THE CATALOGUE ROW'S VERB AND THE SETUP SCREEN'S MODE CHIP ARE ONE FACT
-(prd §653, 2026-09-08).
+(2026-09-08).
 
 `BridgeCatalog.Offer.mode` decides the word a dark catalogue row wears — Allow /
 Sign in / Add key / Import / Connect — and every setup screen passes its own
@@ -14,7 +14,7 @@ Checks, all static:
      agrees with `Offer.mode` for that name.
   B. `TokenSetupScreen` covers every `TokenBridge` case: `.pasteKey`, except
      GitHub, which is `.signIn` (its device-flow id ships), and every case
-     `TokenBridge.webSeat` names, which signs in on the web (prd §1584).
+     `TokenBridge.webSeat` names, which signs in on the web.
   D. Every name in the catalogue's five seat sets is a real offer (a renamed
      seat leaves a dead entry otherwise — the source-alias lesson).
   E. Nothing a screen declares is `nil` in the catalogue: a seat WITH a screen

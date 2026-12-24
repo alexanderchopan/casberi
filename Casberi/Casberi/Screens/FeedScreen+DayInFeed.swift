@@ -1,12 +1,12 @@
 import SwiftUI
 import SwiftData
 
-// **DAY IS THE FEED'S FIRST SECTION (prd §1343, user: "we just make day a
+// **DAY IS THE FEED'S FIRST SECTION (user: "we just make day a
 // section, and we remove the 'coming up' filter bc we can have 'see more' in
 // the card"; "A expands in place … if you click 'see all' in a section it
 // expands in place, and also each category header has a + sign").** Not a
 // tab: tabs are places you manage. **And it is dated rows like every section
-// (prd §1413, user: "its like the odd man in the feed"; "i say we just get
+// (user: "its like the odd man in the feed"; "i say we just get
 // rid of the grid"; "that way we aren't conflating needs you w/ day").** The
 // week strip, the five weeks that opened in place, the picked day, the
 // next-thing row under the strip and the Needs you it gathered from every
@@ -15,15 +15,15 @@ import SwiftData
 // through the five weeks the rows are read for. Needs you lives in its place
 // (`FeedScreen+WalletNeeds.swift`, Work's own section). Its + is in its
 // header (`sectionAdds`): an event, a reminder, an email, a plan.
-// **The week came back as the section's own shape (prd §1640, user: "i like
+// **The week came back as the section's own shape (user: "i like
 // it having the week like you drew"):** `DayWeek` over the next thing, as
 // Media tiles its pictures; the grid §1413 deleted was a figure among rows.
 extension FeedScreen {
 
-    /// `rows` is Day's room's own list on iPad and the Mac (prd §1344);
+    /// `rows` is Day's room's own list on iPad and the Mac;
     /// in the Feed, nil: the section reads its own (`dayFeedRows`).
     ///
-    /// **THE WEEK LEADS (prd §1640, amends §1413 items 1 and 5).** The
+    /// **THE WEEK LEADS (amends §1413 items 1 and 5).** The
     /// section draws this week and the next thing on the Feed; Day's room on
     /// iPad and the Mac keeps its rows under the same week.
     @ViewBuilder
@@ -74,12 +74,12 @@ extension FeedScreen {
         if window.more { sectionMoreRow(RoomAccounts.dayRoom) }
     }
 
-    /// **ONE CAP FOR THE WHOLE SECTION (prd §1343).** The days — their
+    /// **ONE CAP FOR THE WHOLE SECTION.** The days — their
     /// things and renewals together — while the cap lasts; More adds ten,
     /// as every section's does. The cap counts ROWS: a day fuller than what
     /// is left is cut at the cap, never drawn whole past it (2026-10-16,
     /// user: "it's also showing me more than five items"). Nothing but the
-    /// cap bounds it (prd §1413): More reaches to the end of the five weeks
+    /// cap bounds it: More reaches to the end of the five weeks
     /// the rows are read for, and no Needs you stands in the window.
     func dayFeedWindow(_ visible: [Thing])
         -> (days: [(String, [Thing])], renewals: [String: [Subscriptions.Item]], more: Bool, cap: Int) {
@@ -110,7 +110,7 @@ extension FeedScreen {
 
     /// Day's rows for the section: its apps' events and due things from
     /// the start of today to the end of the calendar's five weeks, one
-    /// bounded fetch from the section's `.task`, never a body (§628).
+    /// bounded fetch from the section's `.task`, never a body.
     @MainActor
     func loadDayFeedRows() {
         let cal = Self.groupingCalendar
@@ -144,7 +144,7 @@ extension FeedScreen {
     }
 }
 
-// **NOTES IS A FEED SECTION (prd §1347, user: "mock up what notes would look
+// **NOTES IS A FEED SECTION (user: "mock up what notes would look
 // like in the feed", then "lets build it").** The reading half: your newest
 // notes and the apps you write in, one plain list as the Notes page draws it
 // (no day headers, the time at the row's edge), capped like every section,
@@ -160,7 +160,7 @@ extension FeedScreen {
     }
 
     /// The section's rows: your notes and the apps you write in, newest
-    /// first, one bounded fetch from the Feed's `.task`, never a body (§628).
+    /// first, one bounded fetch from the Feed's `.task`, never a body.
     /// The sources are spelled into the predicate because it cannot read
     /// `Pinboard.writtenSources`; `Pinboard.inRoom` narrows "You" to the
     /// note and voice kinds after the fetch.

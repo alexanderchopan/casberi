@@ -8,7 +8,7 @@ import Foundation
 /// CloudKit. Names died with the phone and never reached a second device. A
 /// book you can lose isn't a ledger.
 ///
-/// **The engine moved out on 2026-08-13** (prd §372). Every rule this file used
+/// **The engine moved out on 2026-08-13**. Every rule this file used
 /// to spell — the `icloud.sync` gate, the whole-blob push, tombstones with a
 /// 90-day life, newest-fact-per-key merging — now lives in `KeyValueMirror`,
 /// which `WalletStoreSync` uses for the watch list. What stays here is the part

@@ -1,6 +1,6 @@
 import Foundation
 
-/// THE STRIPE ROOM'S HEAD (2026-08-04, prd §298) — what your money is doing,
+/// THE STRIPE ROOM'S HEAD (2026-08-04) — what your money is doing,
 /// and what needs you by when.
 ///
 /// The room landed five real shapes (disputes, payouts, churn, dunning,
@@ -207,7 +207,7 @@ struct StripeRoom: Equatable {
     /// The line under it. Never a restatement of the headline: when money
     /// leads, this carries what's in flight; when a deadline leads, it carries
     /// the money, so one glance always gets both. An UNREAD balance under a
-    /// deadline says nothing (prd §1006): "Balance not read yet" stood under
+    /// deadline says nothing: "Balance not read yet" stood under
     /// the one line that mattered, a status line where a fact belongs. Unread
     /// still never renders as a number, and the quiet card still speaks.
     static func note(_ room: StripeRoom, now: Date = .now) -> String? {

@@ -91,18 +91,18 @@ struct FeedScreen: View {
     /// never pays again. Passed by `MainSurface`, which knows the chip order.
     let nearActive: Bool
 
-    /// Risen as a sheet over the Feed (prd §1208a). A sheet's `List` gives
+    /// Risen as a sheet over the Feed. A sheet's `List` gives
     /// its downward pull to `.refreshable` before the sheet's own dismiss,
     /// so a room in a sheet with a pull could not be swiped closed (user,
     /// 2026-10-09: "i'm unable to close this", the Calendar sheet). In a
     /// sheet the pull is the close; the Feed behind it keeps the refresh.
     let inSheet: Bool
-    /// A Wallet tile's page risen as a sheet (prd §1220): this one section,
+    /// A Wallet tile's page risen as a sheet: this one section,
     /// its box, no tiles, and nothing published to the shell.
     let pinnedWalletSection: WalletSection?
-    /// In a sheet a push draws the seat's back door and its clearance (prd §1304).
+    /// In a sheet a push draws the seat's back door and its clearance.
     @Environment(\.dsInSheet) var inPresentedSheet
-    /// Where this room's box draws (prd §1403): in this list, in the pane
+    /// Where this room's box draws: in this list, in the pane
     /// beside it, or this instance IS the pane's box.
     @Environment(\.dsRoomBoxPlace) var roomBoxPlace
 
@@ -140,11 +140,11 @@ struct FeedScreen: View {
     /// across the person's own swipes instead of all at once on launch.
     @State private var everBuilt = false
     /// The title row has scrolled under the top edge, so the bar carries it
-    /// (prd §2070, `FeedScreen+BandTitle.swift`).
+    /// (`FeedScreen+BandTitle.swift`).
     @State var titleScrolledOff = false
     /// Which page put the bar's title there, so only it takes it away.
     @State var bandTitleOwner = UUID()
-    /// A Notes folder's card (prd §1021), from the folder's long press.
+    /// A Notes folder's card, from the folder's long press.
     @State var folderShare: FolderShareCard.Input?
     /// The days whose tiny arrivals are open in Transactions (`WalletDust`).
     @State var walletDustOpen: Set<String> = []
@@ -166,10 +166,10 @@ struct FeedScreen: View {
     @Environment(ShellChrome.self) var chrome
     @Environment(BridgeStore.self) var bridges
     @Environment(\.modelContext) var modelContext
-    /// Read by `isQuiet` (prd §378): under increased contrast the feed's rows
+    /// Read by `isQuiet`: under increased contrast the feed's rows
     /// never recede — that setting exists to refuse exactly this.
     @Environment(\.colorSchemeContrast) var contrast
-    /// For the Today header's day line (prd §385) — `DayBrief.Whisper
+    /// For the Today header's day line — `DayBrief.Whisper
     /// .detailText` paints the wallet move in its direction's accent, and
     /// the accent is scheme-keyed (§83's flat-move rule lives in there too).
     @Environment(\.colorScheme) var colorScheme
@@ -180,8 +180,8 @@ struct FeedScreen: View {
     /// below) — a signal that changes independently of `@Query`'s own
     /// health, unlike `corpusRevision`.
     @Environment(\.scenePhase) var scenePhase
-    /// Compact is the phone, where a room's scope control stands IN the room
-    /// (prd §959); regular keeps it on the shell's rail.
+    /// Compact is the phone, where a room's scope control stands IN the room;
+    /// regular keeps it on the shell's rail.
     @Environment(\.horizontalSizeClass) var roomSizeClass
     /// At accessibility sizes Home's rows are plain, so a bubble's figure and
     /// person go back into its words (`activityAppRow`).
@@ -199,7 +199,7 @@ struct FeedScreen: View {
         // even get to building the new room yet" was one opaque number. It is
         // what showed the outgoing room being re-initialised on every swipe.
         //
-        // No `#if DEBUG` since 2026-09-04 (prd §600): `SwipeClock` gates itself
+        // No `#if DEBUG` since 2026-09-04: `SwipeClock` gates itself
         // at runtime now so the trace can be read on a phone in Release, which
         // is the one configuration this symptom has never been measured in.
         // Off, this is a nil check on a static.
@@ -252,7 +252,7 @@ struct FeedScreen: View {
             // ruling this was built under (user, 2026-08-06) and is what
             // `HomeInsightStore` already did with its own 600-row fetch.
             //
-            // HONESTY (§83): a bound the person can reach must never render as
+            // HONESTY: a bound the person can reach must never render as
             // "you're all caught up". `reachedFetchCeiling` below says so
             // plainly at the edge instead.
             d.fetchLimit = min(Self.allRoomFetchLimit, rowBudget ?? .max)
@@ -267,7 +267,7 @@ struct FeedScreen: View {
             // Unbounded deliberately, unlike the All room above: this list is
             // as long as you made it by hand, so there is no corpus-scale
             // growth to bound. `rowBudget` is ignored for the same reason.
-            // Your notes, and the apps you write in (prd §1235), spelled out
+            // Your notes, and the apps you write in, spelled out
             // because a predicate cannot read `Pinboard.writtenSources`.
             _things = Query(filter: #Predicate<Thing> {
                                 $0.source == "You" || $0.source == "Obsidian" || $0.source == "Apple Journal"
@@ -276,8 +276,8 @@ struct FeedScreen: View {
                             },
                             sort: \Thing.capturedAt, order: .reverse)
         } else if RoomAccounts.mergedRooms.contains(source) {
-            // **A MERGED ROOM READS EVERY APP IT FOLDED IN (prd §1048, §1052).**
-            // **THE WALLET CARRIES THE CARDS (prd §1048).** Its Cards tile reads
+            // **A MERGED ROOM READS EVERY APP IT FOLDED IN.**
+            // **THE WALLET CARRIES THE CARDS.** Its Cards tile reads
             // the card seats' spends (`WalletCards`), so the room's one query
             // takes their rows beside its own: one fetch, live like every other
             // row, never a second store a tile could disagree with. Bounded and
@@ -369,12 +369,12 @@ struct FeedScreen: View {
             // If the cost has to come back, it must come back as something
             // that cannot silently drop rows.
             //
-            // IT CAME BACK THAT WAY on 2026-09-05 (prd §623): the projection is
+            // IT CAME BACK THAT WAY on 2026-09-05: the projection is
             // set again a few lines down, behind `sourceRoomLightColumns` —
             // yes on iOS 26+, where it has only ever been correct, never on
             // 18.x, where the report came from. The paragraph above stays
             // because it is still the reason the gate exists.
-            // **BOUNDED SINCE 2026-09-04 (prd §600) — AND THE 2026-08-14
+            // **BOUNDED SINCE 2026-09-04 — AND THE 2026-08-14
             // REFUSAL ABOVE IS UNTOUCHED, BECAUSE THE HEAD NO LONGER READS
             // THIS QUERY.**
             //
@@ -402,7 +402,7 @@ struct FeedScreen: View {
             var d = FetchDescriptor<Thing>(predicate: #Predicate<Thing> { $0.source == source },
                                            sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
             d.fetchLimit = min(Self.sourceRoomFetchLimit, rowBudget ?? .max)
-            // **LIGHT COLUMNS ARE BACK, GATED BY OS (prd §623, 2026-09-05).**
+            // **LIGHT COLUMNS ARE BACK, GATED BY OS (2026-09-05).**
             // The 2026-08-31 note above is the whole reason this is a gate
             // and not a plain assignment: `propertiesToFetch` + `#Predicate`
             // is correct on iOS 26 (this project's simulator, months of ship,
@@ -474,7 +474,7 @@ struct FeedScreen: View {
         \.socialContext, \.channelName, \.likeCount, \.repostCount, \.replyCount,
         \.quote, \.parent, \.imageURLs, \.postAuthor, \.externalLink, \.wikilinks,
         \.marketResolvedYes,
-        // The row's context menu reads these per row now (prd §260), so
+        // The row's context menu reads these per row now, so
         // they belong in the pre-fetch with everything else it reads —
         // otherwise storing the detection would just trade a detector
         // pass for a per-row fault, which is the same mistake wearing a
@@ -516,14 +516,14 @@ struct FeedScreen: View {
     /// The Wallet Home sections opened past their five rows (`walletHomeDoor`).
     @State var walletOpenSections: Set<String> = []
     /// Risks' findings marked seen and still on the page, each with its place
-    /// in the run of stamps (`DSSeenStamp`, prd §1919).
+    /// in the run of stamps (`DSSeenStamp`).
     @State var walletThreatsLeaving: [UUID: Int] = [:]
     /// The account the Accounts list's Rename is naming, and the draft.
     @State var walletNaming: String?
     @State var walletNameDraft = ""
     private var landingKey: String { "\(source)|\(isActive)" }
 
-    /// TRACK, ONCE, AFTER A FIRST CONNECT (prd §1164): an app you can hold a
+    /// TRACK, ONCE, AFTER A FIRST CONNECT: an app you can hold a
     /// plan with raises Track a subscription on its own price, once per app
     /// ever (`SubscriptionPlans.shouldAsk`), and never over a plan already
     /// tracked. Free plans count, so it asks for a price, never whether you
@@ -545,7 +545,7 @@ struct FeedScreen: View {
     /// other page. Keyed on `isActive` for `landSubscriptionAsk`'s reason (the
     /// pager mounts neighbours). The room reads its own tile's reading first
     /// when the id is not in it yet, and a door whose destination is gone, or
-    /// that outlived `serviceDoorLife`, is dropped unanswered (prd §83).
+    /// that outlived `serviceDoorLife`, is dropped unanswered.
     private var serviceDoorKey: String {
         guard let door = chrome.serviceDoor else { return "" }
         return "\(source)|\(isActive)|\(door.at.timeIntervalSince1970)"
@@ -599,10 +599,10 @@ struct FeedScreen: View {
     }
     /// The note a long press asked to delete, waiting on its confirmation.
     @State var deletingNote: Thing?
-    /// Recently Deleted's tray (prd §985).
+    /// Recently Deleted's tray.
     @State var trashOpen = false
     /// The Notes room's folder name prompt, its field, and the folder whose
-    /// Delete is being confirmed (prd §980).
+    /// Delete is being confirmed.
     @State var folderPrompt: FolderPrompt?
     @State private var folderDraft = ""
     @State var deletingFolder: String?
@@ -621,19 +621,19 @@ struct FeedScreen: View {
     /// scope change paints that scope's last reading at once and a repeat
     /// read of the same scope leaves what is drawn standing (2026-11-06).
     @State var walletLiveFor = ""
-    /// Whether the scoped wallet holds any NFT collection at all (prd §387) —
+    /// Whether the scoped wallet holds any NFT collection at all —
     /// what decides between the shelf's invitation line and nothing. Owned by
     /// the room, filled by `loadWalletLive`; see there for why not by the card.
     @State var nftHasCollections = false
-    /// Safe transactions still in the queue, by row ref (prd §1048, step 4):
+    /// Safe transactions still in the queue, by row ref (step 4):
     /// read off `SafeBridge.pendingSnapshot()` in `loadWalletLive`, never in a
-    /// body (§628), and read by Coming up.
+    /// body, and read by Coming up.
     @State var walletSafePending: Set<String> = []
-    /// A revoke your account is signing (prd §1437): the grants in flight and
+    /// A revoke your account is signing: the grants in flight and
     /// the stage's word the card draws on them; nil at rest.
     @State var walletRevoking: (ids: Set<UUID>, word: String)?
-    /// A section the Security checkup asked to be walked to (prd §1107; the
-    /// risk strip's dots, §417, until §1107 retired the strip), consumed and
+    /// A section the Security checkup asked to be walked to (the
+    /// risk strip's dots, until §1107 retired the strip), consumed and
     /// cleared by `listCore`.
     ///
     /// Routed through state rather than by threading the `ScrollViewProxy` down
@@ -641,9 +641,9 @@ struct FeedScreen: View {
     /// layers below it, so passing it would mean a signature change on
     /// `shapedSections` and every room's builder — for one tap in one room.
     @State var cardScrollTarget: String?
-    /// A Wallet Home tile's jump (prd §1219), landing at the top.
+    /// A Wallet Home tile's jump, landing at the top.
     @State var panelScrollTarget: String?
-    /// The combined portfolio behind the treemap (2026-07-21, prd §155) — one
+    /// The combined portfolio behind the treemap (2026-07-21) — one
     /// derivation the balance headline, the concentration line, and the
     /// allocation tray all read, so nothing on this screen can disagree with
     /// the map it's standing under. Lands with the treemap doc, from the same
@@ -662,14 +662,14 @@ struct FeedScreen: View {
     /// redraws the list, the map and the total at once.
     @State var walletHidden: HiddenTokens.Choice = HiddenTokens.current
     /// Chains the person follows that the last holdings read could not reach
-    /// (prd §827) — the crown states them, because a total that quietly leaves
+    /// — the crown states them, because a total that quietly leaves
     /// a chain out is §83's false number. Filled by `streamBlock`.
     @State var unreadableChains: [String] = []
-    /// Followed chains the last pass held money on and priced nothing (prd §828).
+    /// Followed chains the last pass held money on and priced nothing.
     @State var unpricedChains: [String] = []
 
-    // The balance line's window (prd §155) lived here as `balanceRange` until
-    // prd §1716: the box never saw it change (§1403's unrebuilt row), so the
+    // The balance line's window lived here as `balanceRange` until
+    // the box never saw it change (§1403's unrebuilt row), so the
     // window is the crown's own now — `WalletWindowed`, around the headline.
     /// The wallet switcher's selection fill — ONE capsule that slides from
     /// the old chip to the new (the source chips' own ruling, 2026-07-14:
@@ -697,14 +697,14 @@ struct FeedScreen: View {
         var key: Int?
         var days: [(String, [Thing])] = []
         var groups: [(String, [FeedRow])] = []
-        /// The Feed's scroll keeps each section's days apart (prd §1208): one
+        /// The Feed's scroll keeps each section's days apart: one
         /// shared `key` written by every section missed on every pass.
         var sectionDays: [String: (key: Int, days: [(String, [Thing])])] = [:]
-        /// Each Feed section's name, where it stands on screen (prd §1208d).
+        /// Each Feed section's name, where it stands on screen.
         var sectionTops: [String: CGFloat] = [:]
-        /// Each Feed section's count today, for the pill's menu (§1208l).
+        /// Each Feed section's count today, for the pill's menu.
         var sectionCounts: [String: Int] = [:]
-        /// The cover (prd §389c) — picked from `days` and lifted out of
+        /// The cover — picked from `days` and lifted out of
         /// `groups`, so it is stored as an id and resolved against the first
         /// day at render (never held as a `Thing` across renders: this class
         /// outlives a heal's delete, and the id is the same shape `FeedRow`
@@ -719,7 +719,7 @@ struct FeedScreen: View {
         /// for the same reason: the sections are evaluated before the footer.
         var windowHasMore = false
 
-        /// The two room-scoped watched-id sets (prd §626), against `key`.
+        /// The two room-scoped watched-id sets, against `key`.
         ///
         /// They are read PER ROW, and each one walked `visible.live` — so the
         /// room's whole corpus, once for every row it draws. That is O(n²) in
@@ -753,7 +753,7 @@ struct FeedScreen: View {
 
     @State var shapeWave = 0
     /// When `shapeWave` last moved — the mount, then every bump (PERF
-    /// 2026-09-09, prd §661). `RowEntrance.waveAt`: a row appearing more than
+    /// 2026-09-09). `RowEntrance.waveAt`: a row appearing more than
     /// `RowEntrance.cascadeWindow` after this was met by scrolling, not by the
     /// room's arrival, and shows at rest instead of waiting out a stagger
     /// sized for the first screen.
@@ -775,12 +775,12 @@ struct FeedScreen: View {
     /// away, stamping a junk key) — this page never sees another room's name.
     @State var newSince: Date?
     @State var visitFrozen = false
-    /// The Feed's Day section reads its own rows (prd §1343): the Feed's
+    /// The Feed's Day section reads its own rows: the Feed's
     /// list carries none of what is ahead, and the section is all ahead.
     @State var dayFeedRows: [Thing] = []
-    /// The apps on Home's Activity card (prd §1809), read in a task.
+    /// The apps on Home's Activity card, read in a task.
     @State var activityFaces: [String] = []
-    /// The Feed's Notes section reads its own rows too (prd §1347): the
+    /// The Feed's Notes section reads its own rows too: the
     /// Feed's list is the newest `allRoomFetchLimit` things and drops the
     /// apps you write in, so a note older than that window, or any journal
     /// entry, never reached the section (2026-10-16, user: "my notes in feed
@@ -792,11 +792,11 @@ struct FeedScreen: View {
     /// other apps fill it no money row is left, so Wallet and Needs you both
     /// drew nothing. Raw model refs, so every reader takes `.live` first.
     @State var walletFeedRows: [Thing] = []
-    /// The Apps folder sprung open from Activity's panel (prd §1839),
+    /// The Apps folder sprung open from Activity's panel,
     /// drawn over the whole page, never inside the list row.
     @State var activityFolder: String?
-    /// The Wallet's Markets tile (prd §1337): Markets' own rows, read in the
-    /// tile's `.task` (`loadWalletMarkets`), never in a body (§628). Raw
+    /// The Wallet's Markets tile: Markets' own rows, read in the
+    /// tile's `.task` (`loadWalletMarkets`), never in a body. Raw
     /// model refs, so every reader takes `.live` first.
     @State var walletMarketsRows: [Thing] = []
     /// prd 43h: Reduce Motion is law — the hand-rolled moves (row entrances)
@@ -900,7 +900,7 @@ struct FeedScreen: View {
     /// computation lands — the same nothing a head that DECLINES draws.
     @State var heads: RoomHeads?
 
-    /// Work's and Reading's object keys, by row (prd §1079): computed off the
+    /// Work's and Reading's object keys, by row: computed off the
     /// main actor in `.task(id: objectFoldKey)`, read by `objectFolded`.
     @State var objectKeys: [UUID: String] = [:]
     #if DEBUG
@@ -918,7 +918,7 @@ struct FeedScreen: View {
     #endif
     /// What the Wallet last read you hold, for Markets' "You hold" line.
     @State var held: (byContract: [String: Double], bySymbol: [String: Double]) = ([:], [:])
-    /// Markets' My order is being dragged (prd §1250): the list stands in
+    /// Markets' My order is being dragged: the list stands in
     /// edit mode with its handles, a Done row at its foot.
     @State var marketsReordering = false
     /// Typed here: inline as a ternary in the body's chain it timed out
@@ -944,7 +944,7 @@ struct FeedScreen: View {
         // root of the app's deepest view tree, the one the 8MB main-stack
         // history is about, and neither iPhone nor iPad gains anything here.
         #if targetEnvironment(macCatalyst)
-        // THE PANE'S BOX READS ITS OWN STATE HERE (prd §1403, measured
+        // THE PANE'S BOX READS ITS OWN STATE HERE (measured
         // 2026-10-18): the Wallet's balance is read inside the chrome's crown,
         // a closure a CHILD's body runs, and a `@State` read only there never
         // re-evaluated this body — the pane's instance logged its balance
@@ -991,7 +991,7 @@ struct FeedScreen: View {
         // because it accumulates unconditionally and has no gate of its own.
         let _ = SwipeClock.mark("body", detail: "src=\(source)")
         return perfAccum("feedList[\(source)]") { feedList }
-            // Apps' folder over Activity (prd §1839): the panel's own
+            // Apps' folder over Activity: the panel's own
             // spring, at the page's size.
             .overlay {
                 if quietActivity { SettingsHome(mode: .folder, sharedFolder: $activityFolder) }
@@ -1009,7 +1009,7 @@ struct FeedScreen: View {
             // was already loaded) would otherwise publish nothing and draw no
             // control at all.
             .onChange(of: walletSectionPublication, initial: true) { _, now in
-                // The page mounted beside you (prd §1208l) is not the room on
+                // The page mounted beside you is not the room on
                 // screen: only the room on screen, or a Wallet, publishes. A
                 // sheet risen over the Wallet (Markets) is "active" too, and
                 // its empty list took the Wallet's tiles until a swipe
@@ -1041,7 +1041,7 @@ struct FeedScreen: View {
     /// name was the third naming of the same room on one screen (the category
     /// chip, the switcher's mark, then this); status has its own home in the
     /// strip, where a broken seat lights the category chip's dashed attention
-    /// ring (§351) whether or not you are standing in that room; and managing a
+    /// ring whether or not you are standing in that room; and managing a
     /// source is the app catalogue's whole job, reachable from the fixed
     /// catalogue door at the head of the strip on every screen. A capsule that
     /// repeats two things and duplicates a third is chrome.
@@ -1055,10 +1055,9 @@ struct FeedScreen: View {
     ///
     /// The "+" add-another hint went with the capsule and is NOT rehomed: it
     /// opened the same setup screen the catalogue opens, and in the one room
-    /// where adding is a frequent verb the wallet face rail already carries it
-    /// (§357).
+    /// where adding is a frequent verb the wallet face rail already carries it.
     func sourceComposeRow(_ action: SourceAction) -> some View {
-        // A verb, so a row (prd §746).
+        // A verb, so a row.
         DSDoorRow(icon: "plus",
                   title: Text(String(localized: String.LocalizationValue(action.label)))) {
             DSHaptic.selection()
@@ -1125,7 +1124,7 @@ struct FeedScreen: View {
         // getter re-fetching AND `Codable`-snapshotting every model it returns.
         // On iOS 18.6 a source room's query carries no `propertiesToFetch`
         // (`sourceRoomLightColumns` is iOS 26+ — a predicated partial fetch
-        // drops rows on 18.6, prd §623), so each of those rows is materialised
+        // drops rows on 18.6), so each of those rows is materialised
         // with its heavy inline text.
         //
         // `things` was read here even though the branch below reads the room's
@@ -1156,14 +1155,14 @@ struct FeedScreen: View {
             || (debouncedAllSnapshot.map { !$0.isEmpty } ?? false)
             || (sourceRoomFallbackSnapshot.map { !$0.isEmpty } ?? false)
             || Corpus.hasSurfaced(things, room: source)
-        // The Notes room is never replaced either (prd §969, §979): its New
+        // The Notes room is never replaced either: its New
         // tile is how an empty one stops being empty, and the generic state
         // told a first-time writer to open the catalog instead.
         if !roomHasContent
             && !Pinboard.isPinnedRoom(source) && !walletKeepsChrome && source != "All"
             && source != RoomAccounts.dayRoom && !pinnedPage {
             AnyView(Group {
-                // An empty Home still names what stopped (prd §1162): an app
+                // An empty Home still names what stopped: an app
                 // that broke before anything landed is the likeliest reason the
                 // feed is empty at all.
                 if source == "All" { reconnectSection }
@@ -1194,12 +1193,12 @@ struct FeedScreen: View {
                         .listRowInsets(EdgeInsets())
                 })
             } else {
-                // The app-page sweep's line (prd §1622), DEBUG and asked for only.
+                // The app-page sweep's line, DEBUG and asked for only.
                 AnyView(populatedRoom(visible).background { appPageProbe(visible) })
             }
         } else {
             AnyView(Group {
-                // A LIVE-CONTENT ROOM WHOSE HEAD IS NIL (prd §911). Every arm
+                // A LIVE-CONTENT ROOM WHOSE HEAD IS NIL. Every arm
                 // above declined, and
                 // the chain used to fall through here and draw NOTHING: the black
                 // screen each of those arms' notes describes. The corpus-shaped
@@ -1214,7 +1213,7 @@ struct FeedScreen: View {
     }
 
     /// **A ROOM WHOSE HEAD IS ITS OWN NAVIGATION MUST NOT BE REPLACED BY THE
-    /// GENERIC EMPTY STATE (prd §538, 2026-08-31.)**
+    /// GENERIC EMPTY STATE (2026-08-31.)**
     ///
     /// Reported exactly: *"when a user is tapping on accounts in the account
     /// list, then clicks on one that has 'nothing to show' the entire
@@ -1239,21 +1238,21 @@ struct FeedScreen: View {
     /// generic state is the right answer after all — the rooms that land rows
     /// but can legitimately have none of them in view.
     private var keepsChromeWhenEmpty: Bool {
-        // A person, repo or board picked from the control IN the room
-        // (prd §959): the generic state would take that control with it,
+        // A person, repo or board picked from the control IN the room:
+        // the generic state would take that control with it,
         // and its one door leaves the room.
         roomScopePicked
-            // An app picked from a merged room's menu, the same reason
-            // (prd §1065): an exchange lands no rows, only a balance, and the
+            // An app picked from a merged room's menu, the same reason:
+            // an exchange lands no rows, only a balance, and the
             // generic state took its balance, its tiles and the menu that
             // could pick another account.
             || (selectedSeat != nil && RoomAccounts.mergedRooms.contains(source))
-            // The Notes room's tiles are its navigation and its one verb
-            // (prd §979, §980): an empty Pinned or Folders pick keeps them,
+            // The Notes room's tiles are its navigation and its one verb:
+            // an empty Pinned or Folders pick keeps them,
             // and Folders keeps its New folder row under them.
             || Pinboard.isPinnedRoom(source)
             || walletKeepsChrome
-            // TODAY IS NEVER REPLACED (prd §1166, user: "empty home should look
+            // TODAY IS NEVER REPLACED (user: "empty home should look
             // like literally home empty", "we want this to look like how it is
             // going to look so it should have the card and the buttons"): its
             // box holds the day, You's tiles stand under it, and the day says
@@ -1261,7 +1260,7 @@ struct FeedScreen: View {
             || source == "All"
             // (Markets, never replaced by §1167, is the Wallet's tile since
             // §1337, and the Wallet keeps its chrome above.)
-            // NOR IS DAY'S ROOM ON iPAD AND THE MAC (prd §1231, §1344): an empty
+            // NOR IS DAY'S ROOM ON iPAD AND THE MAC: an empty
             // one drew "One inbox for all your apps" and Browse apps (user,
             // 2026-10-10, on device). It draws the Feed's Day section, its
             // week of dots empty.
@@ -1269,7 +1268,7 @@ struct FeedScreen: View {
             || pinnedPage
     }
 
-    /// **A WALLET TILE'S PAGE IS NEVER REPLACED** (prd §1220, §1292): it is
+    /// **A WALLET TILE'S PAGE IS NEVER REPLACED**: it is
     /// its tile's box and list, and an empty one leads with its Track row.
     /// With no wallet followed and nothing landed, both empty arms of
     /// `roomBody` drew "One inbox for all your apps" and Browse apps in its
@@ -1289,11 +1288,11 @@ struct FeedScreen: View {
     /// in their own slots (`walletScopeIsEmpty`), so the room keeps its
     /// chrome over an empty list.
     ///
-    /// **NOR WHILE MARKETS IS PICKED (prd §1337).** Markets needs nothing
-    /// watched (§1167) and is the Wallet's tile now, so a Markets door taken
+    /// **NOR WHILE MARKETS IS PICKED.** Markets needs nothing
+    /// watched and is the Wallet's tile now, so a Markets door taken
     /// before any wallet is followed lands on the box and the row with
     /// Markets lit, never the empty state.
-    /// **…NOR WHILE IT WATCHES NOTHING (prd §1364).** A Wallet with no
+    /// **…NOR WHILE IT WATCHES NOTHING.** A Wallet with no
     /// account drew "One inbox for all your apps" in its place; its box is
     /// where the first account starts now (`WalletStartFigure`).
     private var walletKeepsChrome: Bool {
@@ -1320,8 +1319,8 @@ struct FeedScreen: View {
     @ViewBuilder
     private func populatedRoom(_ visible: [Thing]) -> some View {
                 let nextID = nextEventID(visible)
-                // The themes lede left the All feed (prd §386a) and is
-                // deleted with its fold machinery (prd §1310).
+                // The themes lede left the All feed and is
+                // deleted with its fold machinery.
                 // A pin is a HOME pin only (ruling 2026-07-10): the Feed's
                 // own Pinned section doubled what Home already shows and
                 // cluttered the record — pinned things now ride the feed in
@@ -1337,7 +1336,7 @@ struct FeedScreen: View {
                 // past opted out for the same reason, and left with their
                 // rooms, prd §1059.)
                 // "That's everything" is a CLAIM, so it waits until the
-                // room really is whole (prd §264). While a window is open
+                // room really is whole. While a window is open
                 // the `olderRow` is what sits at the bottom instead.
                 if shape != .wallet && !memo.windowHasMore {
                     caughtUpFooter(visible)
@@ -1346,7 +1345,7 @@ struct FeedScreen: View {
 
     // The folded-category venue switcher and the wallet face rail used to be
     // two `.safeAreaInset(edge: .top)` bars declared here. Both moved to
-    // `MainSurface.roomControls` on 2026-08-11 (prd §357) — this screen carries
+    // `MainSurface.roomControls` on 2026-08-11 — this screen carries
     // `.id(filter.source)` under a move transition, so chrome pinned to it was
     // destroyed and rebuilt on every move it made. See that property for the
     // three things that silently cost.
@@ -1365,7 +1364,7 @@ struct FeedScreen: View {
 
     private func listCore(_ proxy: ScrollViewProxy) -> some View {
         listBody(proxy)
-            // The risk strip's walk-to-card (prd §417). Animated, unlike the
+            // The risk strip's walk-to-card. Animated, unlike the
             // themes fold's settle above: that one is the room's resting
             // position and this is a MOVE somebody asked for, so it has to be
             // followable — landing instantly two screens down reads as the room
@@ -1387,7 +1386,7 @@ struct FeedScreen: View {
                 cardScrollTarget = nil
             }
             // A Home list's name to the top, where the pill takes it over —
-            // the Feed's landing (prd §1219).
+            // the Feed's landing.
             .onChange(of: panelScrollTarget) { _, target in
                 guard let target else { return }
                 // At once, as the Feed's jump lands (`settleFeedJump`).
@@ -1398,7 +1397,7 @@ struct FeedScreen: View {
                 }
                 panelScrollTarget = nil
             }
-            // **A SCOPE CHANGE RETURNS TO THE TOP** (prd §495, user: *"when
+            // **A SCOPE CHANGE RETURNS TO THE TOP** (user: *"when
             // you click any of the button on the toggle bar the bar jumps. we
             // need it fixed in place"*).
             //
@@ -1425,10 +1424,10 @@ struct FeedScreen: View {
             // quiet diff.
             .onChange(of: chrome.walletSection) { was, now in
                 // A WALLET TILE IS THE WALLET'S PAGE, on every size class
-                // (prd §1321, retiring §1220's phone sheet, user: "ya wallet
+                // (retiring §1220's phone sheet, user: "ya wallet
                 // needs to do the same"): the tile swaps the page in place,
                 // the band stays under it.
-                // **BACK LANDS WHERE YOU WERE (prd §1587):** back from a
+                // **BACK LANDS WHERE YOU WERE:** back from a
                 // door's page, the parent page comes back at that door, once
                 // its rows are in; anywhere else, the top. No edge swipe: the
                 // sideways swipe is the tabs' (user).
@@ -1444,7 +1443,7 @@ struct FeedScreen: View {
                     }
                 }
             }
-            // **AND ON AN ACCOUNT PICK** (prd §495, user: *"it makes the
+            // **AND ON AN ACCOUNT PICK** (user: *"it makes the
             // silhouette and toggle bar jump to the top"*).
             //
             // Same defect as the scope chips and the same fix: narrowing the
@@ -1454,7 +1453,7 @@ struct FeedScreen: View {
             // the strip up the screen. The SCOPE chips were hooked here and
             // the FACE rail was not, because the first report named the chips.
             .onChange(of: chrome.walletScope) { _, _ in returnToRoomTop(proxy) }
-            // THE TRAY JUMPS (prd §1208 item 6): a category asked for scrolls
+            // THE TRAY JUMPS: a category asked for scrolls
             // the Feed to its section, opened if it was folded.
             .onAppear {
                 settleFeedJump(proxy)
@@ -1464,20 +1463,20 @@ struct FeedScreen: View {
             }
             .onChange(of: chrome.feedJump) { _, _ in settleFeedJump(proxy) }
             // Day's rows and Notes' rows, read by the Feed itself (prd
-            // §1343, §1347). The Wallet's asks are the shell's, for its tab's
-            // dot (prd §1489).
+            // §1343). The Wallet's asks are the shell's, for its tab's
+            // dot.
             .task(id: feedSectionsKey) {
                 if source == "All" { loadDayFeedRows(); loadNotesFeedRows(); loadWalletFeedRows() }
             }
             // The renewals under Day's days read the Wallet's own reading,
             // from here, since the Feed may open before the Wallet has (prd
-            // §1343; the strip that carried this task is gone, §1413).
+            // §1343; the strip that carried this task is gone).
             .task(id: walletSubscriptionsKey) {
                 if source == "All" || source == RoomAccounts.dayRoom {
                     await SubscriptionsReading.shared.refresh(modelContext, key: walletSubscriptionsKey)
                 }
             }
-            // The face pressed on the Feed (prd §1280): back to its top.
+            // The face pressed on the Feed: back to its top.
             .onChange(of: chrome.feedTop) { _, _ in
                 if source == "All", isActive { returnToRoomTop(proxy) }
             }
@@ -1488,11 +1487,11 @@ struct FeedScreen: View {
     /// The room's title — the true top a scope change returns to.
     static let roomTitleAnchor = "roomTitle"
 
-    /// What the room's head says (prd §930): a source room wears its catalog
+    /// What the room's head says: a source room wears its catalog
     /// name, so an aliased seat ("Privacy Pools") reads as the app you
     /// connected.
     ///
-    /// Home, Notes and Markets are places in You (prd §1127, §1129): the
+    /// Home, Notes and Markets are places in You: the
     /// category's name is yours, else You (`HomeScope.title`), and the You
     /// pill beside it names the place.
     /// A Wallet page behind Home's doors: Transactions, Statement, Fees,
@@ -1506,26 +1505,26 @@ struct FeedScreen: View {
 
     var roomName: String {
         if let pinnedWalletSection { return pinnedWalletSection.label }
-        // **ACTIVITY IS HOME'S (prd §1809)**: "Home · Activity" on the
+        // **ACTIVITY IS HOME'S**: "Home · Activity" on the
         // phone, Home pressable back, as every page of the Wallet reads.
         if activityUnderHome { return PlaceTab.wallet.label }
         if Pinboard.isPinnedRoom(source), pageUnderActivity, !notesNarrowed { return feedBackLabel }
         if HomeScope.contains(source) { return youPlaceName }
-        // A Wallet page names where it goes back to (prd §1827): "Activity ·
+        // A Wallet page names where it goes back to: "Activity ·
         // Needs you", "Account · Following", "Holdings · Positions".
         if walletBacksToActivity { return feedBackLabel }
         if source == CategoryFold.walletRoom, selectedSeat == nil,
            let section = chrome.walletSection, section != .home {
             return chrome.walletBackWord(section)
         }
-        // The Wallet's place is Home (prd §1807): the whole app is the
+        // The Wallet's place is Home: the whole app is the
         // wallet, so its own page takes the place's word.
         if source == CategoryFold.walletRoom { return PlaceTab.wallet.label }
-        // A door taken on a page (prd §1812): the page's own name stands
+        // A door taken on a page: the page's own name stands
         // before it, the app's on an app's page, else the category's.
         if pageScope != nil { return selectedSeat?.name ?? BridgeCatalog.seatName(forSource: source) }
-        // An app's page stands at Activity's place (§1809), one step from
-        // it (prd §1813): "Home · Activity · App Store Connect".
+        // An app's page stands at Activity's place, one step from
+        // it: "Home · Activity · App Store Connect".
         if pageUnderActivity { return feedBackLabel }
         return BridgeCatalog.seatName(forSource: source)
     }
@@ -1574,11 +1573,11 @@ struct FeedScreen: View {
         // PERF 2026-08-21), which is what makes one binding enough.
         let rows = visible
         return AnyView(List {
-            // THE ROOM NAMES ITSELF (prd §930): its category's name in pink,
-            // and what is picked in it after a dot (§1129, §1133; picked in
+            // THE ROOM NAMES ITSELF: its category's name in pink,
+            // and what is picked in it after a dot (picked in
             // the rooms tray, never here), in the list, so it
             // scrolls with the rows and reserves nothing. NO ROOM DRAWS A
-            // SLIDERS DISC (prd §1050f, amending §1033): an app's settings
+            // SLIDERS DISC (amending §1033): an app's settings
             // open from its row in Apps.
             roomTitle
                 #if DEBUG
@@ -1621,7 +1620,7 @@ struct FeedScreen: View {
         } action: { _, over in
             homeOverflows = over
         }
-        // THE DEMO'S BAND IS THE LIST'S TOP MARGIN (prd §1297): at rest the
+        // THE DEMO'S BAND IS THE LIST'S TOP MARGIN: at rest the
         // page stands where the title row's inset put it, and a jump to a
         // section (`.top`, which a safe-area inset moves and a row's inset does not)
         // lands under the demo's pill and the section pill below it, so the
@@ -1657,10 +1656,10 @@ struct FeedScreen: View {
         }
         .opacity(homeHeadShown && !homeSeated ? 0 : 1)
         .animation(DS.Motion.swap, value: homeSeated)
-        // The List adds nothing between Sections (prd §1386): a panel is
+        // The List adds nothing between Sections: a panel is
         // three of them, and the gap is `DSRoomChassis.sectionGap`, once.
         .listSectionSpacing(0)
-        // Markets' reorder (prd §1250): the list's own drag handles, never a
+        // Markets' reorder: the list's own drag handles, never a
         // drag gesture in scroll content. nil leaves every other room as it was.
         .environment(\.editMode, marketsEditMode)
         // The wave every row lead measures a landing against (prd §901,
@@ -1688,20 +1687,20 @@ struct FeedScreen: View {
         }
         .animation(DS.Motion.standard, value: listRevision(rows))   // new things rise in (debounced for All)
         .scrollContentBackground(.hidden)
-        // The feed's panel, behind the rows (prd §1858).
+        // The feed's panel, behind the rows.
         // **NO PLATE UNDER HOME'S FEED (owner, 2026-12-10, canvas "Home:
         // plate or bubbles", B):** the sections are bubbles now, so the
         // panel's grey was a third layer; the bubbles stand on the black.
         .overlay(alignment: .top) { feedSectionPill(proxy) }
-        // The title rides the bar once it scrolls away (prd §2070).
+        // The title rides the bar once it scrolls away.
         .bandTitleHooks(self, proxy)
         .homePlusHooks(self)
         // Home has no title to ride: its chips hold the top instead.
         .overlay { homeChipsVeil }
         .overlay(alignment: .top) { homePinnedChips }
         .homeChipHooks(self, proxy)
-        // Markets' and Notes' tiles left the floating bar (prd §1209a): the
-        // band is face · bar · Wallet on every page (§1278), Notes' tiles stand under its
+        // Markets' and Notes' tiles left the floating bar: the
+        // band is face · bar · Wallet on every page, Notes' tiles stand under its
         // box as every page's do, and Markets' Watchlist and Alerts stand in
         // its box, adding a company from the bar's search.
         // Width buys COLUMNS in a picture room and LINE LENGTH everywhere else
@@ -1795,7 +1794,7 @@ struct FeedScreen: View {
             guard source == "All", filter.tag == "All", scenePhase == .active else { return }
             // A ROOM THAT IS ALREADY DRAWING ROWS CAN WAIT (PERF 2026-09-08).
             // `things.count` below is a fetch plus a per-model snapshot of the
-            // whole 1,200-row window (§646), and this task fires at mount, on
+            // whole 1,200-row window, and this task fires at mount, on
             // every foreground, and again when the launch budget lifts — i.e.
             // inside the seconds a person starts scrolling in. Sampled on the
             // 6k fixture at 194 of 1,083 main-thread samples across a launch.
@@ -1884,7 +1883,7 @@ struct FeedScreen: View {
             // the fix here is to run it at the right TIME, never to truncate it.
             guard rowBudget == nil else { return }
             #if DEBUG
-            // The one reading of what the LIVE query returned (prd §623): a
+            // The one reading of what the LIVE query returned: a
             // plain fetch cannot see the predicated-projection defect, and
             // this net is the exact place it surfaces. Read by the 18.6 arm.
             NSLog("[Casberi] roomNet| source=%@ query=%d lightColumns=%@",
@@ -1916,7 +1915,7 @@ struct FeedScreen: View {
                 sourceRoomFallbackSnapshot = scoped
                 return
             }
-            // CAPPED AT THE ROOM'S OWN BOUND (prd §600, 2026-09-04) — the
+            // CAPPED AT THE ROOM'S OWN BOUND (2026-09-04) — the
             // correction the All room's half of this net already carries, now
             // owed here too because this room's query gained a `fetchLimit`.
             //
@@ -1929,7 +1928,7 @@ struct FeedScreen: View {
             // regression the bound was added to remove, arriving through the
             // safety net instead of through the list. It is also invisible:
             // the room renders correctly the whole time.
-            // The Wallet's query carries the card seats (prd §1048), so its
+            // The Wallet's query carries the card seats, so its
             // probe counts the same sources, or every pass would read the card
             // rows as rows the query invented and swap in a Wallet-only fetch.
             // Every other room keeps the plain equality this net was built on.
@@ -1979,11 +1978,11 @@ struct FeedScreen: View {
             guard rowBudget == nil else { return }
             recomputeHeads()
         }
-        // One row per object in Work and Reading (prd §1079): the keys read
+        // One row per object in Work and Reading: the keys read
         // the rows' links, a heavy column, so they are read once per corpus
         // revision off the main actor, never in a body.
         .task(id: objectFoldKey) { await recomputeObjectKeys() }
-        // The page coat moved UP to the shell (prd §159, 2026-07-21): the crown
+        // The page coat moved UP to the shell (2026-07-21): the crown
         // pour lives in MainSurface's background so it can run behind the chip
         // strip, and painting the opaque themed coat again HERE would slide
         // black between that field and the content — the exact hard seam the
@@ -1998,13 +1997,13 @@ struct FeedScreen: View {
         // the materialisation its first content build needed has been paid.
         .onAppear { SwipeClock.finish() }
         .environment(\.defaultMinListHeaderHeight, 0)
-        // A row is as tall as what it draws (prd §1136j): a List gives every
+        // A row is as tall as what it draws: a List gives every
         // row 44pt unless told otherwise, and it reads that HERE, on the list —
         // the app header's own setting, on its button, never reached it, so
         // each header was a 20pt label in a 44pt row. Rows that are controls
         // keep their own tap height (`DS.Hit.min`).
         .environment(\.defaultMinListRowHeight, 0)
-        // Every lead in the room reads its foot from here (prd §766).
+        // Every lead in the room reads its foot from here.
         .scrollIndicators(.hidden))
     }
 
@@ -2025,8 +2024,8 @@ struct FeedScreen: View {
             guard abs(chrome.pullTension - clamped) > 0.5 else { return }
             chrome.pullTension = clamped
         }
-        // Where the feed's panel is once its cap row has scrolled away
-        // (prd §1858): read by `HomePanelFade` alone, never by this body.
+        // Where the feed's panel is once its cap row has scrolled away:
+        // read by `HomePanelFade` alone, never by this body.
         .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y } action: { _, new in
             guard homeHeadShown, isActive else { return }
             HomePanelPlace.shared.offset = new
@@ -2046,7 +2045,7 @@ struct FeedScreen: View {
             #endif
             if isActive { land() }
             // The pane's box is nobody's landing, but it draws the Wallet's
-            // balance and its line (prd §1403), so it reads them.
+            // balance and its line, so it reads them.
             else if roomBoxPlace == .paneBox {
                 streamBlock(); loadWalletLive()
                 // A store that lands after the mount (a demo poured in the
@@ -2079,7 +2078,7 @@ struct FeedScreen: View {
                 }) {
                 selectedWallet = nil
             }
-            // The pane's box reads the Wallet too (prd §1403): it draws the
+            // The pane's box reads the Wallet too: it draws the
             // balance and its line, and nothing else loads them for it.
             if isActive || roomBoxPlace == .paneBox { streamBlock(); loadWalletLive() }
         }
@@ -2096,12 +2095,11 @@ struct FeedScreen: View {
             if isActive || roomBoxPlace == .paneBox {
                 streamBlock(); loadWalletLive()
                 // A scope switch retints the crown mid-flight with the
-                // switcher capsule (prd §159).
+                // switcher capsule.
                 chrome.pourHue = selectedWallet.map(WalletFace.tint)
             }
         }
-        // The Wallet tile is Home's figures, handed over as Home draws them
-        // (prd §1881).
+        // The Wallet tile is Home's figures, handed over as Home draws them.
         .onChange(of: homeWidgetFigures, initial: true) { _, figures in
             if isActive || roomBoxPlace == .paneBox {
                 // Move's menu opens on this figure (`MoveMenuCard`). Home
@@ -2110,7 +2108,7 @@ struct FeedScreen: View {
                 // 2026-12-10: "the balance doesn't always pop up").
                 if let figures { MoveMenuFigures.shared.home = figures }
                 publishHomeWidget(figures)
-                // All's and Private's lines are these figures too (prd §2048).
+                // All's and Private's lines are these figures too.
                 offerHomeBalance(figures)
             }
         })
@@ -2126,12 +2124,12 @@ struct FeedScreen: View {
         // would keep ↑/↓/Return off the sheet that's actually in front.
         .onChange(of: feedSheet != nil) { _, open in
             // A finding opened from Risks leaves once you are back to see
-            // it go (prd §1919).
+            // it go.
             if !open { walletReleaseStampedThreats() }
             guard isActive else { return }
             chrome.walkSheetOpen = open
         }
-        // The pager's swipe right (prd §1814): what this page goes back to
+        // The pager's swipe right: what this page goes back to
         // inside its room, and the going.
         .onChange(of: isActive ? pageBackWord : nil, initial: true) { _, word in
             guard isActive else { return }
@@ -2144,10 +2142,10 @@ struct FeedScreen: View {
         // One `.sheet(item:)` for every sheet this screen presents — see
         // `FeedSheetRoute`'s doc comment for why five separate `.sheet`
         // modifiers here caused the first tap to silently self-dismiss.
-        // ONE SHEET AT A TIME (prd §1238): inside an app sheet the next step
+        // ONE SHEET AT A TIME: inside an app sheet the next step
         // pushes; elsewhere it rises (`feedSheetHost`).
         .modifier(feedSheetHost)
-        // GITHUB'S NEXT STEP AFTER A CONNECT (prd §1030). Keyed on `isActive`
+        // GITHUB'S NEXT STEP AFTER A CONNECT. Keyed on `isActive`
         // too: the pager mounts neighbours, and a GitHub page built beside the
         // room in front must neither spend the landing nor raise a tray
         // nobody is looking at. The beat lets the connect sheet finish closing
@@ -2199,11 +2197,11 @@ struct FeedScreen: View {
     /// The scroll's rows per section beyond the first five (prd §1208 item
     /// 4): More adds ten in place; a fold returns it to five.
     @State var sectionCaps: [String: Int] = [:]
-    /// The Feed section you are in, for the pill above the scroll (§1208d).
+    /// The Feed section you are in, for the pill above the scroll.
     @State var feedSection: String?
     /// The category Home's chips narrowed the feed to, nil for all of it.
     @State var homeCategory: String?
-    /// The section a tile's jump just landed on, brightened once (§1208l).
+    /// The section a tile's jump just landed on, brightened once.
     @State var landedSection: String?
     /// How far the next section's name has pushed the pinned header up,
     /// read by the header alone so a push redraws one row, not the Feed.
@@ -2237,7 +2235,7 @@ private struct NoteDeleteDialog: ViewModifier {
     }
 }
 
-/// Recently Deleted's tray (prd §985). A MODIFIER for `NoteDeleteDialog`'s
+/// Recently Deleted's tray. A MODIFIER for `NoteDeleteDialog`'s
 /// reason.
 private struct NoteTrashSheet: ViewModifier {
     @Binding var open: Bool
@@ -2251,7 +2249,7 @@ private struct NoteTrashSheet: ViewModifier {
     }
 }
 
-/// What the Notes room's folder name prompt is for (prd §980): a new folder
+/// What the Notes room's folder name prompt is for: a new folder
 /// — filing the row whose menu asked, if one did — or a rename.
 enum FolderPrompt {
     case make(filing: Thing?)

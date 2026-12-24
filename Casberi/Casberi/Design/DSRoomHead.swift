@@ -1,8 +1,8 @@
 import SwiftUI
 
-// MARK: - THE ROOM HEAD (prd §745)
+// MARK: - THE ROOM HEAD
 
-/// **THE HEAD CARD EVERY SOURCE ROOM DRAWS, AND THE ONLY ONE** (prd §745, user:
+/// **THE HEAD CARD EVERY SOURCE ROOM DRAWS, AND THE ONLY ONE** (user:
 /// "move the other 22 onto the shared template, so every room's top looks like
 /// it came from the same hand").
 ///
@@ -22,7 +22,7 @@ import SwiftUI
 /// the composition around them had twenty-two owners. So this owns the
 /// composition, in reading order, and a room supplies facts:
 ///
-///   1. **lead** — `Lead`: the sentence, or the lede figure (§585);
+///   1. **lead** — `Lead`: the sentence, or the lede figure;
 ///   2. **notes** — `Line`s directly under the lead, `headNoteGap` apart;
 ///   3. **blocks** — the room's own drawing and rows, each a `Block`, which
 ///      owns the `headBlockGap` above it;
@@ -57,7 +57,7 @@ extension DSRoomChassis {
     /// breaks it.
     static let headFootnoteGap: CGFloat = 2
 
-    /// THE HEIGHT OF EVERY HEAD'S DRAWING (prd §751, user: "it would be nice if
+    /// THE HEIGHT OF EVERY HEAD'S DRAWING (user: "it would be nice if
     /// they are all the same size … should all the charts be the same size on
     /// the chart rooms"). A runway rail, a span strip and a metric disc drew at
     /// 33, 38 and 56pt, so two chart rooms side by side never read as siblings.
@@ -69,7 +69,7 @@ extension DSRoomChassis {
     /// and devnet rooms draw into `visualSlot` and are not governed by this.
     static let figureHeight: CGFloat = 56
 
-    /// The most rows a model hands a head (prd §751, raised by §760). §751
+    /// The most rows a model hands a head (raised by §760). §751
     /// capped every head at three; §760 fills the lead's fixed box instead
     /// (user: "put as many rows in the header as fit"), so the model hands over
     /// up to eight — more than a 286pt box can hold — and `LeadFit` draws as
@@ -83,7 +83,7 @@ extension DSRoomChassis {
     enum Lead {
         /// A finding stated as a sentence, at `heading24`.
         case sentence(String)
-        /// A figure with its words demoted underneath (§585), spoken as the
+        /// A figure with its words demoted underneath, spoken as the
         /// sentence it stands in for.
         case lede(RoomLede, spoken: String?)
 
@@ -173,7 +173,7 @@ extension DSRoomChassis {
             // of the row, the tiles `contentGap` under it, both at the rows'
             // inset — `DSRoomScopeChrome.content`'s own arithmetic, so the
             // tiles land at one height in every scoped room.
-            // (prd §1102: `s2` above and `leadGap` under, the cover row's own,
+            // (`s2` above and `leadGap` under, the cover row's own,
             // so the tiles stand at one y in every room — measured 14pt apart.)
             VStack(alignment: .leading, spacing: DSRoomChassis.leadGap) {
                 well
@@ -184,7 +184,7 @@ extension DSRoomChassis {
 
         private var well: some View {
             // `dsRoomHeadBlock` pads `s4` on every side, so the box inside is
-            // `leadHeight` less that twice (prd §760).
+            // `leadHeight` less that twice.
             faceDoor(LeadFit(height: DSRoomChassis.leadBox) {
                 VStack(alignment: .leading, spacing: 0) {
                     leadView
@@ -261,7 +261,7 @@ extension DSRoomChassis {
         }
     }
 
-    /// **THE LEAD'S FIXED BOX, AND HOW A HEAD FITS IT (prd §760).**
+    /// **THE LEAD'S FIXED BOX, AND HOW A HEAD FITS IT.**
     ///
     /// The same content at a falling row limit — every row, then seven down to
     /// none — and `ViewThatFits` draws the first whose natural height
@@ -294,7 +294,7 @@ extension DSRoomChassis {
                 content.environment(\.dsHeadRowLimit, 2)
                 content.environment(\.dsHeadRowLimit, 1)
                 content.environment(\.dsHeadRowLimit, 0)
-                // **THEN WHOLE BLOCKS, FROM THE BOTTOM (prd §1102).** A head
+                // **THEN WHOLE BLOCKS, FROM THE BOTTOM.** A head
                 // whose rows were all gone still overran the box and was cut
                 // mid-line (Privacy Pools: seven pieces in a 204pt box). The
                 // footnotes go first, then the last block, and so on.
@@ -309,10 +309,10 @@ extension DSRoomChassis {
         }
     }
 
-    /// A head's rows, under `LeadFit`'s limit (prd §760). What the limit leaves
+    /// A head's rows, under `LeadFit`'s limit. What the limit leaves
     /// off is counted on a quiet line under the last row drawn — "2 more", not
     /// "2 more below", because a ranked year or a currency is not a row further
-    /// down the room (§83).
+    /// down the room.
     struct Rows<Item: Identifiable, RowContent: View>: View {
         let items: [Item]
         let row: (Int, Item) -> RowContent
@@ -410,12 +410,12 @@ extension DSRoomChassis {
     /// Cursor and Gnosis Pay — since deleted — Peer, Dodo Payments, Railgun, Radicle, App Store
     /// Connect), at two paddings and with a 44pt target in one of them.
     ///
-    /// **It is a `DSFeedRow` (prd §763).** A head's rows sat in a different
+    /// **It is a `DSFeedRow`.** A head's rows sat in a different
     /// column from the feed rows under them — no 26pt lead, the line on the
     /// right at 13pt, `s1` of padding — so a room's top and its list were two
     /// anatomies. The lead is a glyph for the KIND of thing the row counts (a
     /// calendar for a year, a banknote for a currency), on the disc the
-    /// Readings rows wear (§752b); the count keeps the trailing slot.
+    /// Readings rows wear; the count keeps the trailing slot.
     ///
     /// A row is a door with ONE gesture (ruling 2026-07-16) and carries no
     /// presentation of its own (the half-open-then-close lesson). It lands as
@@ -499,7 +499,7 @@ extension DSRoomChassis {
                 DSHaptic.selection()
                 action()
             } label: {
-                // The feed row's anatomy (prd §763): a clock on the lead disc,
+                // The feed row's anatomy: a clock on the lead disc,
                 // the name, the days in the trailing slot, the stamp and the
                 // kind under it.
                 DSFeedRow(name: name,
@@ -563,10 +563,10 @@ extension DSRoomChassis {
             self.trailing = trailing()
         }
 
-        /// The feed row's anatomy (prd §763): the mark on the 26pt lead, the
+        /// The feed row's anatomy: the mark on the 26pt lead, the
         /// name, the flag and the assessment in the trailing slot, the line
         /// under. The line's ink no longer says whether it is news — a row
-        /// varies what it puts in the slots, never the slots (§744); the flag
+        /// varies what it puts in the slots, never the slots; the flag
         /// is the one word that outranks the rating, and it is still said.
         var body: some View {
             DSFeedRow(name: name,
@@ -593,7 +593,7 @@ extension DSRoomChassis {
     /// THE HEAD'S ONE LINK — a verb the room offers past its own rows
     /// (Walletbeat's and L2BEAT's directory, Privacy Pools' respond door).
     /// `external` marks a door that leaves the app, with the arrow every such
-    /// hand-off wears (§162: we read and state, they act).
+    /// hand-off wears (we read and state, they act).
     struct HeadLink: View {
         let title: String
         var external: Bool = false
@@ -646,7 +646,7 @@ extension DSRoomChassis {
 
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-        /// The columns fill the head's one figure box (prd §751).
+        /// The columns fill the head's one figure box.
         static let height: CGFloat = DSRoomChassis.figureHeight
 
         var body: some View {
@@ -726,7 +726,7 @@ private struct DSHeadBlockLimitKey: EnvironmentKey {
     static let defaultValue: Int? = nil
 }
 
-/// A head's blocks, the first `dsHeadBlockLimit` of them (prd §1102). The
+/// A head's blocks, the first `dsHeadBlockLimit` of them. The
 /// subviews are the head's own `DSRoomChassis.Block`s, in order.
 private struct HeadBlocks<Content: View>: View {
     let content: Content
@@ -738,7 +738,7 @@ private struct HeadBlocks<Content: View>: View {
     }
 }
 
-/// A head's footnotes, gone once any block has had to go (prd §1102).
+/// A head's footnotes, gone once any block has had to go.
 private struct HeadFootnotes<Content: View>: View {
     @ViewBuilder let content: Content
     @Environment(\.dsHeadBlockLimit) private var limit
@@ -747,7 +747,7 @@ private struct HeadFootnotes<Content: View>: View {
     }
 }
 
-/// A room head drawn INSIDE another room's box (prd §1048d: a folded app's
+/// A room head drawn INSIDE another room's box (a folded app's
 /// head in the Wallet's box when the menu picks it). The host already draws
 /// the well and its placement, so the head draws neither, or it is a box in a
 /// box.
@@ -762,14 +762,14 @@ extension EnvironmentValues {
     }
 
     /// How many rows each `DSRoomChassis.Rows` draws; nil draws them all. Set
-    /// only by `DSRoomChassis.LeadFit` (prd §760).
+    /// only by `DSRoomChassis.LeadFit`.
     var dsHeadRowLimit: Int? {
         get { self[DSHeadRowLimitKey.self] }
         set { self[DSHeadRowLimitKey.self] = newValue }
     }
 
     /// How many of a head's blocks draw, nil all, and the footnotes only at
-    /// nil. Set only by `DSRoomChassis.LeadFit`'s last spellings (prd §1102).
+    /// nil. Set only by `DSRoomChassis.LeadFit`'s last spellings.
     var dsHeadBlockLimit: Int? {
         get { self[DSHeadBlockLimitKey.self] }
         set { self[DSHeadBlockLimitKey.self] = newValue }
@@ -781,31 +781,31 @@ extension View {
     /// scoped head (Privacy Pools) and every `DSRoomChassis.Head` are laid out
     /// the same.
     ///
-    /// **IT DRAWS NO PLATE (prd §758, user: "again here, we don't want cards
+    /// **IT DRAWS NO PLATE (user: "again here, we don't want cards
     /// that are like this").** It was `dsRoomHeadCard()` and it applied
     /// `dsWidgetSurface` — the elevated card. That surface has now been taken
     /// off every other kind of block in the app, one report at a time: §743's
-    /// row plates (§749), the reading cover's own deck (§749), every account
-    /// page (§708), the wallet family's Actions and Readings (§757). The head
+    /// row plates, the reading cover's own deck, every account
+    /// page, the wallet family's Actions and Readings. The head
     /// was the last, and it is the biggest — a Safe room's head is a number, a
     /// warning and three rows, so the plate was a card the height of half a
     /// screen.
     ///
-    /// **The words stand in the rows' column (prd §763).** §758 kept both halves
+    /// **The words stand in the rows' column.** §758 kept both halves
     /// of the `s4` padding so removing the plate moved nothing sideways; that
     /// left a head's words 3pt further in than every feed row under it. The
     /// horizontal half is `s3` now — `dsRoomHeadPlacement`'s `s4` plus this is
     /// `DSRoomChassis.leadInset`, the rows' own edge. The vertical half stays,
     /// and `LeadFit`'s box is spelled against it.
     ///
-    /// **THE WELL IS WITHDRAWN (prd §1381, user: "Go with no well
+    /// **THE WELL IS WITHDRAWN (user: "Go with no well
     /// everywhere").** The box keeps every point of its size and place — the
     /// padding below is the slot's, so the words still stand at `leadInset`
     /// and the tiles at one y — and draws no fill: the thing in it stands on
     /// the page like the rows under it. What §766 said of the well, kept for
     /// the geometry it set:
     ///
-    /// **AND IT SITS IN A WELL (prd §766, user: "proposed with the well").**
+    /// **AND IT SITS IN A WELL (user: "proposed with the well").**
     /// Not a plate: §759's no-lift rule stands, and `dsWell` is the RECESSED
     /// rung it names as outside that rule — a faint fill, no shadow, no edge.
     /// §760 gave every lead one height and nothing drew it, so a short head
@@ -819,10 +819,10 @@ extension View {
 
     /// Where a head stands in the feed. `FeedScreen.insightSection` presents
     /// every head edge-to-edge on purpose, so the margin is the head's — the
-    /// Altana head that ran flush to both screen edges (§488) is what happens
+    /// Altana head that ran flush to both screen edges is what happens
     /// when a card forgets it.
     ///
-    /// **And the air under it is the lead's (prd §763).** Every lead — a head,
+    /// **And the air under it is the lead's.** Every lead — a head,
     /// a hero, the cover — ends `leadGap` above the first day, so the divider
     /// lands at one y in every room.
     func dsRoomHeadPlacement(top: CGFloat = DS.Space.s2) -> some View {

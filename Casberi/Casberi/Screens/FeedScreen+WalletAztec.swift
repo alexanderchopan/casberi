@@ -1,11 +1,11 @@
 import SwiftUI
 
-/// **YOUR AZTEC ACCOUNT IN THE WALLET (prd §1700, §1700a).** Two places, both
-/// shown only once the account has been used (§1700a item 2):
+/// **YOUR AZTEC ACCOUNT IN THE WALLET.** Two places, both
+/// shown only once the account has been used:
 ///   - Holdings › Private, after 0xBow's private balance: one row per thing the
 ///     account holds (Fee Juice, and each token an app taught the wallet), its
-///     line saying private or public on Aztec with Aztec's mark (§1685). Two
-///     private places on purpose, never merged (§1700 item 4).
+///     line saying private or public on Aztec with Aztec's mark. Two
+///     private places on purpose, never merged.
 ///   - Your account, beside the Safe: the Aztec account and its address's tail.
 /// Shield's USDC and WETH in dollars, counted once in the Wallet's total as
 /// one Aztec block (`AztecAccountStore.walletHolding`); Fee Juice, and any
@@ -16,13 +16,13 @@ extension FeedScreen {
     static let aztecReadInterval: TimeInterval = 5 * 60
 
     /// Whether the Aztec account's rows stand here: Yours and All only, as
-    /// private money (prd §1590): the account is yours.
+    /// private money: the account is yours.
     var walletShowsAztec: Bool {
         AztecAccountStore.shared.isShown && selectedSeat == nil && !walletOnFollowing
             && (selectedWallet.map(YourAccountDemo.isYours) ?? true)
     }
 
-    /// **PRIVATE ON AZTEC, UNDER PRIVATE (prd §1700 item 4).** Only what the
+    /// **PRIVATE ON AZTEC, UNDER PRIVATE.** Only what the
     /// account holds privately; what it holds in the open stands under Tokens
     /// (`walletAztecPublicRows`; user, 2026-11-04: "Fee Juice has to move to
     /// tokens i would think because it is public").
@@ -32,23 +32,23 @@ extension FeedScreen {
             let store = AztecAccountStore.shared
             let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
             ForEach(store.privateHeld) { holding in
-                // The dollars, or how many where it has no price (prd §2046).
+                // The dollars, or how many where it has no price.
                 let page = walletAztecHolding(holding, mask: mask)
                 aztecRow(title: holding.name, line: nil, figure: page.figure, mark: holding.name, tone: DS.textPrimary,
                          page: page, act: { walletOpenHolding(page) })
             }
-            // NFTs you hold privately (prd §1766): one row a collection, its
+            // NFTs you hold privately: one row a collection, its
             // name, how many, never a price.
             ForEach(store.nftsHeld) { holding in
                 aztecRow(title: holding.name, line: String(localized: "NFT"),
                          figure: mask ?? Self.nftFigure(holding), mark: nil, tone: DS.textPrimary)
             }
             // On its way in (prd §1700ac): one grey row per deposit Aztec has
-            // not handed over, its mark dimmed (prd §2048), as Railgun's unlisted money is
-            // (§1713 item 5) — a state, nobody waiting on you, never amber.
+            // not handed over, its mark dimmed, as Railgun's unlisted money is
+            // — a state, nobody waiting on you, never amber.
             ForEach(store.arriving) { deposit in
                 // With no gas its claim cannot be paid for: the row says so and
-                // opens Gas on Aztec (prd §2043).
+                // opens Gas on Aztec.
                 let dry = AztecGas.state == .none
                 aztecRow(title: deposit.symbol,
                          line: (dry ? String(localized: "Add gas") : String(localized: "On its way")),
@@ -56,7 +56,7 @@ extension FeedScreen {
                          mark: deposit.symbol, tone: DS.textSecondary, arriving: true,
                          act: dry ? { feedSheet = .aztecGas } : nil)
             }
-            // Empty, the place is its header at $0 (prd §1973 item 7); Add
+            // Empty, the place is its header at $0; Add
             // money is the way in.
         }
     }
@@ -66,7 +66,7 @@ extension FeedScreen {
     /// Aztec and All's opened token open this one page.
     func walletAztecHolding(_ holding: AztecAccountStore.Holding, mask: String?) -> WalletHolding {
         let store = AztecAccountStore.shared
-        // The dollars, or how many where it has no price (prd §2046).
+        // The dollars, or how many where it has no price.
         let usd = store.usd(holding, units: holding.privateUnits)
         let figure = mask ?? usd.map(WalletValue.exactMoney) ?? Self.aztecFigure(holding, units: holding.privateUnits)
         return WalletHolding(id: "aztec:\(holding.id)", symbol: holding.name, figure: figure,
@@ -89,26 +89,26 @@ extension FeedScreen {
                 let gas = holding.kind == .feeJuice
                 // Gas is one figure wherever it is kept (prd §1700aa): the
                 // account's own and what it holds in the private fee contract.
-                // And what Aztec has carried for the next send to mint (prd §1886).
+                // And what Aztec has carried for the next send to mint.
                 let units = gas ? NSDecimalNumber(decimal: holding.gasUnits + AztecGas.carried(store.snapshot.gas ?? [])).stringValue
                     : holding.publicUnits
                 let usd = gas ? nil : store.usd(holding, units: units)
-                // Under Private › Aztec (prd §1973 item 8): the line says
+                // Under Private › Aztec: the line says
                 // which it is, "Private gas" or "Public gas", and a token
                 // held in the open says "Public", so the header never claims
                 // more privacy than is true. Never counted in its figure: its
                 // dollars stand grey.
                 aztecRow(title: holding.name,
-                         // A row holding gas never says None (prd §1862, §83).
-                         // Under Aztec's header the row drops the network (prd §1973 item 2).
+                         // A row holding gas never says None.
+                         // Under Aztec's header the row drops the network.
                          line: gas ? Self.gasLine(Self.gasStanding(units), network: false) : String(localized: "Public"),
                          figure: mask ?? usd.map(WalletValue.exactMoney) ?? Self.aztecFigure(holding, units: units),
                          mark: gas ? "AZTEC" : holding.name, tone: DS.textSecondary,
-                         // The gas row opens Gas on Aztec (prd §1761).
+                         // The gas row opens Gas on Aztec.
                          act: gas ? { feedSheet = .aztecGas } : nil)
             }
             // An account in use that holds no gas still shows where gas is
-            // added (prd §1761): the row stood only once there was some.
+            // added: the row stood only once there was some.
             if store.shown.used, !store.publicHeld.contains(where: { $0.kind == .feeJuice }) {
                 let carried = AztecGas.carried(store.snapshot.gas ?? [])
                 if carried > 0 {
@@ -128,7 +128,7 @@ extension FeedScreen {
     }
 
     /// What the account's rows read, started by Holdings whichever view it
-    /// shows (prd §2046): on All no Aztec row need be drawn.
+    /// shows: on All no Aztec row need be drawn.
     @ViewBuilder
     var walletAztecReads: some View {
         if walletShowsAztec {
@@ -180,15 +180,15 @@ extension FeedScreen {
     /// Holdings' row anatomy (`walletPrivateRow`), with no act: nothing opens
     /// until Aztec has its sends (§1700 step 4), so it is not a button.
     /// A collection's figure: its one token's number, else how many, with a
-    /// plus when more were held than were read (prd §1766).
+    /// plus when more were held than were read.
     static func nftFigure(_ holding: AztecAccountStore.Holding) -> String {
         let ids = holding.ids ?? []
         if ids.count == 1, holding.more != true, let only = ids.first, only.count <= 8 { return "#" + only }
         return "\(ids.count)" + (holding.more == true ? "+" : "")
     }
 
-    /// The gas row's line: the place and the fact (prd §1718), and how the
-    /// gas stands when that needs saying (prd §1761).
+    /// The gas row's line: the place and the fact, and how the
+    /// gas stands when that needs saying.
     /// How the gas stands for a row that holds `units`: "None" only when it
     /// holds none.
     /// Fee Juice in base units (18 places), as the gas row draws it.
@@ -241,7 +241,7 @@ extension FeedScreen {
         }
     }
 
-    /// **ONE ROW (prd §2046):** the token, its grey fact, the figure. The
+    /// **ONE ROW:** the token, its grey fact, the figure. The
     /// fact is grey like every row's:
     /// colour is a move or a warning, never a place (item 3, retiring
     /// §1779's ink on balance lists).
@@ -249,7 +249,7 @@ extension FeedScreen {
                                arriving: Bool) -> some View {
         HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
             Group {
-                // On its way in, its own mark dimmed (prd §2048).
+                // On its way in, its own mark dimmed.
                 if let mark {
                     walletRowMark(mark, waiting: arriving)
                 } else {
@@ -269,14 +269,14 @@ extension FeedScreen {
         .accessibilityLabel(Text(verbatim: [title, line, figure].compactMap { $0 }.joined(separator: ". ")))
     }
 
-    // MARK: - Authorizations given to Aztec apps (prd §1762)
+    // MARK: - Authorizations given to Aztec apps
 
     /// Whether the authorizations stand here: where the Aztec account does.
     var walletShowsAztecGrants: Bool {
         walletShowsAztec && !AztecGrantsStore.shared.grants.isEmpty
     }
 
-    /// **WHAT AZTEC APPS MAY STILL DO IN YOUR NAME (prd §1762).** One row an
+    /// **WHAT AZTEC APPS MAY STILL DO IN YOUR NAME.** One row an
     /// authorization: the app, the call and who may make it, and Revoke: the
     /// app's word for a permission taken away (user, 2026-11-12: "revoke
     /// permissions"). "Take back" is Lend's word, for money.
@@ -312,7 +312,7 @@ extension FeedScreen {
         }
     }
 
-    /// The row's one act, in the pick's ink as Revoke is (prd §1385).
+    /// The row's one act, in the pick's ink as Revoke is.
     private func aztecTakeBackWord(_ grant: AztecGrantsShape.Grant) -> some View {
         let store = AztecGrantsStore.shared
         let inFlight = store.takingBack == grant.hash

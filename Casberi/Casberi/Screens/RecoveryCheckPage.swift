@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **THE MONTHLY RECOVERY CHECK, ON SCREEN (prd §1509 item 4, §1515,
+/// **THE MONTHLY RECOVERY CHECK, ON SCREEN (§1515,
 /// canvas figures 12 and 13).** A row in the Wallet's Needs you when it is
 /// due, and the Recovery key page it opens: the check runs there, behind the
 /// device owner's Face ID, and says in one sentence whether the key works
@@ -57,7 +57,7 @@ final class RecoveryCheckState {
     }
 }
 
-/// The row in Needs you: one line, no badge, no notification (§1490).
+/// The row in Needs you: one line, no badge, no notification.
 struct RecoveryCheckNudge: View {
     @Environment(ShellChrome.self) private var chrome
 
@@ -87,8 +87,8 @@ struct RecoveryCheckNudge: View {
     var listRow: some View { self.walletListRow() }
 }
 
-/// Your account, found in iCloud Keychain after this phone made another
-/// (prd §2042): opens Move on the page that takes it or keeps this one.
+/// Your account, found in iCloud Keychain after this phone made another:
+/// opens Move on the page that takes it or keeps this one.
 struct AccountArrivedNudge: View {
     @Environment(ShellChrome.self) private var chrome
 

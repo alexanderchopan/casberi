@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Casberi Privy self-test (prd §803c) — the pure half of the Privy Home seat,
+# Casberi Privy self-test — the pure half of the Privy Home seat,
 # compiled WHOLE and unmodified:
 #
 #   Casberi/Casberi/Model/PrivyHomeFeed.swift
@@ -23,11 +23,11 @@
 #   · a refresh body's `"deprecated"` stored as the refresh token signs the
 #     person out on the next renewal, with no explanation
 #   · a 200 that is not `user.apps` read as "no apps" says "up to date" over
-#     a body nobody understood (§83)
+#     a body nobody understood
 #   · a millisecond timestamp read as seconds dates every app in the year
 #     57000, above everything in the feed, forever
 #   · re-reading every empty wallet each pass spends the shared Zerion
-#     allowance (§216) on 100+ wallets holding nothing
+#     allowance on 100+ wallets holding nothing
 #
 # Pure, local, deterministic — no network, no simulator. Exit non-zero on failure.
 set -euo pipefail
@@ -39,7 +39,7 @@ for f in "$FEED" "$LIVE"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
-# Only a refusal clears the session (§711).
+# Only a refusal clears the session.
 grep -qF 'if case .refused = failure { PrivyHomeAuth.clear() }' "$LIVE" \
   || { echo "✗ PrivyHomeLive no longer clears the session on a refusal alone"; exit 1; }
 # The rotated session must never land in the shared cookie store.
@@ -196,7 +196,7 @@ check(room.recent.map(\.name) == ["emptyRecent"], "an empty app used lately is l
 check(room.quietCount == 2, "everything else is one count, never a row each")
 check(abs(room.totalUSD - 1.37) < 0.0001, "the total sums what was read")
 check(room.recentCount == 1, "recent is by last use")
-check(PrivyHomeFeed.footnote(room) == "2 more apps", "the foot counts what it does not list, and narrates no reading (prd §1416)")
+check(PrivyHomeFeed.footnote(room) == "2 more apps", "the foot counts what it does not list, and narrates no reading")
 check(PrivyHomeFeed.lastUsed(now.addingTimeInterval(-3 * 86_400), now: now) == "Used 3 days ago", "a row says when the app was last used")
 
 // ── What the feed shows, and where the doors go ─────────────────────────

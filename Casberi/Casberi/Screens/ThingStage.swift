@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// What survived the stage (prd §369, 2026-08-12).
+/// What survived the stage (2026-08-12).
 ///
 /// This file used to hold the thing sheet's three wallet HEROES — a party/arrow
 /// tableau for Sent/Received (2026-07-16), relaid out as a ledger (2026-08-04),
@@ -112,7 +112,7 @@ struct VerbDial: View {
     var onVerb: (Verb) -> Void
     /// The Name disc — present only when there's an address to name.
     var onName: (() -> Void)?
-    /// THE FOURTH TILE KEEPS UP WITH IT FOR YOU (prd §1181, user: "for since
+    /// THE FOURTH TILE KEEPS UP WITH IT FOR YOU (user: "for since
     /// we have only three tiles and a fourth is empty what can we put there …
     /// what are we trying to get people to track"): Save a person, Watch a
     /// wallet, Track a charge that repeats. Drawn only where it fits in four.
@@ -136,12 +136,12 @@ struct VerbDial: View {
     /// to the press was a line of text under the strip, six discs away from
     /// the finger. The glyph becomes a checkmark for a beat, where the tap
     /// landed. It is a statement of fact rather than an optimistic guess at
-    /// an outcome the parent is still computing (§83): `DSPasteboard.copy`
+    /// an outcome the parent is still computing: `DSPasteboard.copy`
     /// cannot fail, which is why this is the one verb that gets it.
     @State private var copied: Verb.ID?
     /// The system share sheet, raised by the Share disc.
     @State private var sharing = false
-    /// In the pane the dial is the pane's header row (prd §1404).
+    /// In the pane the dial is the pane's header row.
     @Environment(\.dsInPane) private var inPane
     @Environment(ShellChrome.self) private var chrome
 
@@ -160,7 +160,7 @@ struct VerbDial: View {
         let tiles = self.tiles
         Group {
             if inPane {
-                // THE PANE'S TOOLBAR ROW (prd §1404): the tiles are published
+                // THE PANE'S TOOLBAR ROW: the tiles are published
                 // to the shell, which draws them at the pane's head; nothing
                 // stands here but the share sheet's host.
                 Color.clear.frame(width: 0, height: 0)
@@ -172,9 +172,9 @@ struct VerbDial: View {
                     .padding(.horizontal, HomeSlipPaper.margin)
             }
         }
-            // The system share sheet rises, a system picker (prd §1238, §1370).
+            // The system share sheet rises, a system picker.
             .sheet(isPresented: $sharing) { ShareTray(thing: thing) }
-            // The card is drawn before Share is pressed (prd §1371).
+            // The card is drawn before Share is pressed.
             .task(id: thing.id) { await ShareCardWarm.warm(thing) }
             // Bound to `copied`, so SwiftUI cancels it when the sheet goes and
             // restarts it when a second copy lands before the first has cleared.
@@ -187,7 +187,7 @@ struct VerbDial: View {
 
     /// The thing's acts, then Name, then Share: the order is the meaning
     /// (`SheetTile.keepsOrder`). A copy wears a checkmark for a beat.
-    /// FOUR TILES, ONE ROW (prd §1184, user: "we only want sheets to have
+    /// FOUR TILES, ONE ROW (user: "we only want sheets to have
     /// four tiles"): the thing's acts, at most three — two when the keep tile
     /// stands, one fewer again with Name — Copy giving way first (the share
     /// sheet copies too), then the last.
@@ -234,7 +234,7 @@ struct VerbDial: View {
             + (open.map { [act($0)] } ?? [])
     }
 
-    /// The pane's row (prd §1404): the thing's first act is its own.
+    /// The pane's row: the thing's first act is its own.
     private func publishToPane(_ tiles: [SheetTile]) {
         let verbs = tiles.enumerated().map { i, tile in
             ShellChrome.PaneVerb(id: tile.id, label: tile.label, glyph: tile.glyph,
@@ -264,7 +264,7 @@ struct VerbDial: View {
     /// Open Open" — the destination is the differentiator, so it's what the
     /// disc says.
     ///
-    /// `"Show in "` joined the strip list on 2026-09-15 (prd §736), when the
+    /// `"Show in "` joined the strip list on 2026-09-15, when the
     /// Files verb started naming the folder rather than the app. Without it
     /// "Show in Receipts" is 16 characters, falls past the 12-char gate to
     /// `shortLabel`, and reads "Files" — i.e. the disc would silently drop the
@@ -274,7 +274,7 @@ struct VerbDial: View {
         for prefix in ["Open in ", "Send to ", "Add to ", "Show in "] where verb.label.hasPrefix(prefix) {
             return String(verb.label.dropFirst(prefix.count))
         }
-        // NEVER A BARE "Open" (prd §364, sheet sweep 2026-10-16): "Open
+        // NEVER A BARE "Open" (sheet sweep 2026-10-16): "Open
         // link" and "Open thread" say what opens and fit the tile, so they
         // stand whole; only a longer label falls to `shortLabel`.
         if verb.label.hasPrefix("Copy") { return "Copy" }
@@ -282,7 +282,7 @@ struct VerbDial: View {
     }
 }
 
-/// One of a thing sheet's tiles (prd §1178): one of its acts, Name or Share,
+/// One of a thing sheet's tiles: one of its acts, Name or Share,
 /// drawn by `DSScopeTiles` like a room's. Its glyph is the act's own symbol —
 /// a sheet's acts are not scopes, so they read no `ScopeTileGlyph` table —
 /// and its order is the caller's.

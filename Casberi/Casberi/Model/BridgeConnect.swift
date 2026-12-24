@@ -16,7 +16,7 @@ enum BridgeConnect {
     /// tester looking for a Contacts tab and a Music tab (2026-09-18).
     static func landingMessage(_ offer: BridgeCatalog.Offer) -> String {
         // Contacts has no room since prd §916's amendment: the cards land on
-        // the Contacts page (§1612), and the toast names that door.
+        // the Contacts page, and the toast names that door.
         if offer.name == "Contacts" {
             return String(localized: "Your contacts are in Contacts")
         }

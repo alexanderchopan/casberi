@@ -1,14 +1,14 @@
 import Foundation
 
 /// The contact index — one contact per component of identities joined by
-/// links (prd §916, `docs/specs/addresses-spec.md` section 2).
+/// links (`docs/specs/addresses-spec.md` section 2).
 ///
 /// **Nothing here is stored.** A `Contact` is a value built at read time from
 /// the stores that already hold the identities (`ContactIndexSources.swift`
 /// gathers them into `Seed`s) plus the link ledger. Disconnecting a seat
 /// removes its rows by itself; there is no reconcile pass to get wrong.
 ///
-/// **A display name is never a key** (§632). Two seeds both called "Alex" are
+/// **A display name is never a key**. Two seeds both called "Alex" are
 /// two contacts until a link says otherwise — the harness mutates a name
 /// merge back in and must catch it.
 ///
@@ -26,7 +26,7 @@ struct Identity: Hashable, Codable {
         /// A zk.money tag (2026-10-11): a public name for a PRIVATE wallet.
         case zkMoney
         case bluesky, worldApp, feed
-        /// A merchant that charges you on a schedule (prd §1106) — LAST, so a
+        /// A merchant that charges you on a schedule — LAST, so a
         /// biller never leads a contact a card or an address also names.
         case biller
 
@@ -131,7 +131,7 @@ extension Identity.Kind {
     /// The kind of a primary name by its SHAPE — `AddressNames` stores a
     /// localized label beside each name, so the label is not a key. The rest
     /// are suffixes; an `@`-prefixed row is a Farcaster handle a device
-    /// stored before the seat was retired (prd §1110), and names nobody.
+    /// stored before the seat was retired, and names nobody.
     /// A bare word is a World App username; any other dotted name is ENS
     /// (which is where `.wei`/`.gwei` file too — they resolve like ENS).
     static func classify(primaryName: String) -> Identity.Kind? {
@@ -151,7 +151,7 @@ extension Identity.Kind {
 
 struct Contact: Identifiable, Equatable {
     /// A row need not be a person (user, 2026-09-24: "someone may have
-    /// addresses that aren't people"). The wallet book's kinds (§169/§294)
+    /// addresses that aren't people"). The wallet book's kinds
     /// plus the three the seats add.
     enum Kind: String, Codable, Equatable {
         case person, organization, contract, safe, smartAccount, key, publication
@@ -174,8 +174,8 @@ struct Contact: Identifiable, Equatable {
     /// a wallet entry's note. Never drawn (user, 2026-09-25: a company line
     /// is meaningless); only matched.
     let keywords: [String]
-    /// The name is one the PERSON gave — a card, a save, a wallet they named
-    /// (prd §1025). Only such a name may stand in for a seat's own handle on a
+    /// The name is one the PERSON gave — a card, a save, a wallet they named.
+    /// Only such a name may stand in for a seat's own handle on a
     /// row: a display name is the seat's word, and the row already shows it.
     var named: Bool = false
 
@@ -407,7 +407,7 @@ enum ContactIndex {
                      counterpartyAddress: String?, authorEmail: String?,
                      isNotification: Bool, merchant: String? = nil) -> [String] {
         var out: [String] = []
-        // The merchant a card charge or a bill names (prd §1106). The caller
+        // The merchant a card charge or a bill names. The caller
         // passes it only for a billing seat's row, so a wallet transfer's
         // counterparty NAME never becomes a biller. `Identity.key` trims and
         // lowercases, as `AppleWalletRoom.merchantKey` does, so this

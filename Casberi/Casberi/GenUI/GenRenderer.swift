@@ -7,7 +7,7 @@ import CoreImage
 /// prototype's RenderEl. A missing reference renders a skeleton in a row/tile
 /// slot and drops elsewhere (the skeleton/drop laws).
 ///
-/// `block` (§198): a top-level answer module's placeholder, before its own
+/// `block`: a top-level answer module's placeholder, before its own
 /// line has streamed in — distinct from `tile`/`row`, which are a WIDGET's
 /// own children (already-resolved, waiting on their smaller shapes).
 enum GenSlot { case none, row, tile, block }
@@ -57,7 +57,7 @@ extension EnvironmentValues {
     }
 }
 
-/// Press a sentence, see its evidence (2026-08-14, prd §384): tapping an
+/// Press a sentence, see its evidence (2026-08-14): tapping an
 /// answer's prose re-glints the grounding rows beneath it — provenance you
 /// can FEEL by poking the claim, not just a badge to read. A process-wide
 /// tick rather than per-tree plumbing: one answer surface is on screen at a
@@ -110,7 +110,7 @@ extension EnvironmentValues {
         set { self[GenSpanKey.self] = newValue }
     }
     /// True when this tree is drawing into a room's FIXED figure box
-    /// (`DSRoomSlot`, prd §495) rather than flowing down a feed.
+    /// (`DSRoomSlot`) rather than flowing down a feed.
     ///
     /// **A room slot clips, so a figure with a spelled height is a figure that
     /// can be cut in half.** `GenTagMap`'s board is 160pt of cells UNDER its
@@ -204,7 +204,7 @@ struct GenRender: View {
     let id: String
     let els: GenEls
     var slot: GenSlot = .none
-    /// Read only to pass down to `Stack`'s own children (§198) — a top-level
+    /// Read only to pass down to `Stack`'s own children — a top-level
     /// module streaming in inside the agent's answer column gets a `.block`
     /// skeleton laid out immediately; the same doc rendered anywhere else
     /// (there is no other Stack-rooted context today, but the flag already
@@ -221,7 +221,7 @@ struct GenRender: View {
         // combination, seen when pushing a project during onboarding demo.
         // Erasing at every nesting level keeps the type flat forever.
         // A `.block` module holds its skeleton until its OWN line has fully
-        // arrived (§199, user: "the materializing i mean [is] a bit jittery")
+        // arrived (user: "the materializing i mean [is] a bit jittery")
         // — everywhere else, a partial line still mounts immediately (the
         // "props fill as tokens arrive" law), which is right for a component
         // that's just growing text, not one deriving LAYOUT from its args.
@@ -229,7 +229,7 @@ struct GenRender: View {
         // gap this left — `StorePreview`'s static "Wallet" doc streaming a
         // top-level `TagMap` under slot `.none`, same jitter class, unfixed
         // because it was a one-time product-page animation — closed itself
-        // when the product page and its previews were deleted (prd §641).
+        // when the product page and its previews were deleted.
         if let el = els[id], slot != .block || el.isComplete {
             AnyView(component(el))
         } else {
@@ -247,7 +247,7 @@ struct GenRender: View {
         switch el.comp {
         case "Stack":
             // The brief's — and any agent answer's — own top-level modules
-            // (§198, user: "make it look like it's drawing the components...
+            // (user: "make it look like it's drawing the components...
             // like they form rather than just appear even if streamed"). Root
             // resolves almost immediately (it's a short line, first in the
             // doc), so the instant the stream reaches it every module's
@@ -326,7 +326,7 @@ struct GenRender: View {
         case "ContactSheet": GenContactSheet(el: el).mountIn()
         case "Faces":        GenFaces(el: el).mountIn()
 
-        // Answer-column charts (2026-07-21, prd §146) — richer generative UI
+        // Answer-column charts (2026-07-21) — richer generative UI
         // for the agent's answers. Each draws a REAL visualization the answer
         // already had the data for (agent-brief ruling 13); none invents one.
         case "ValueSpark":   GenValueSpark(el: el).mountIn()
@@ -335,7 +335,7 @@ struct GenRender: View {
         case "StatRow":      GenStatTiles(el: el).mountIn()
         case "AllocBar":     GenAllocBar(el: el).mountIn()
 
-        // The Today brief's own modules (2026-07-22, prd §166) went with the
+        // The Today brief's own modules (2026-07-22) went with the
         // brief (2026-10-01): its lede, money hero, tile pair, movers and
         // next tiles, wallet flow, alerts, notes, lead rows and posts,
         // ask-more, day fold and cluster map. `Dial` and `SourceMix` stay —
@@ -377,17 +377,17 @@ struct GenRender: View {
 
 private struct MountIn: ViewModifier {
     @State private var shown = false
-    /// The universal entrance honours Reduce Motion (2026-08-04, prd §299) —
+    /// The universal entrance honours Reduce Motion (2026-08-04) —
     /// it wraps EVERY component the agent renders, so this one guard covers the
     /// whole answer column.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// One universal entrance, deliberately plain (prd §198). An earlier
+    /// One universal entrance, deliberately plain. An earlier
     /// cut special-cased the agent's answer column with a blur+scale
     /// "materialize" — reverted (user: "how would you improve it" → skeleton-
     /// first assembly instead of the blur). A blur reads as a photo coming
     /// into focus, not as a component being drawn; the actual "forming" feel
     /// now comes from `GenSkeletonBlock` laying the screen's structure out
-    /// immediately (§198) and from each component's own build (the money
+    /// immediately and from each component's own build (the money
     /// hero's rolling total and drawn sparkline, the bars rising from
     /// baseline) — richness that belongs to the content, not a generic wrapper.
     func body(content: Content) -> some View {
@@ -432,8 +432,7 @@ extension View {
 
 /// Hero(eyebrow, title, subline) — words on the page. The hour-tinted radial
 /// wash that stood behind it is gone: gradients on content are dead
-/// (build-brief §8), and the hero stands on the page like everything else
-/// (prd §782).
+/// (build-brief §8), and the hero stands on the page like everything else.
 private struct GenHero: View {
     let el: GenEl
     /// Home's scroll ignores the top safe area (the cover bleeds); the quiet
@@ -487,7 +486,7 @@ private struct GenInsight: View {
         return inAgentAnswer ? nil : String(localized: "Noticed")
     }
 
-    /// Re-glint the grounding rows under this claim (prd §384). Shared by the
+    /// Re-glint the grounding rows under this claim. Shared by the
     /// tap gesture and its VoiceOver rotor action so the two can never drift
     /// into doing different things — both are only attached inside an answer.
     private func glintEvidence() {
@@ -511,7 +510,7 @@ private struct GenInsight: View {
             }
             if streaming {
                 // The model is still writing — one small dot breathes after
-                // the last character. No shimmer, no skeleton (§2).
+                // the last character. No shimmer, no skeleton.
                 TimelineView(.animation) { ctx in
                     let t = ctx.date.timeIntervalSinceReferenceDate
                     let phase = (sin(t * 2 * .pi) + 1) / 2
@@ -528,7 +527,7 @@ private struct GenInsight: View {
                     .dsText(.body20)
                     .foregroundStyle(DS.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
-                    // Press the claim, see the evidence (prd §384): inside an
+                    // Press the claim, see the evidence: inside an
                     // answer, tapping the prose re-glints the grounding rows
                     // beneath it. A supplementary gesture, not a control — no
                     // affordance is drawn, nothing navigates, and a doc with
@@ -558,7 +557,7 @@ private struct GenInsight: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        // No plate (prd §782): the agent's words stand in the column, and the
+        // No plate: the agent's words stand in the column, and the
         // air above them separates them from the block before.
         .padding(.horizontal, DS.Space.s4)
         .padding(.top, DS.Space.s4)
@@ -623,7 +622,7 @@ private struct GenWidget: View {
                     Text(el.str(1))
                         .dsText(inAgentAnswer ? .subhead15 : .body20)
                         .foregroundStyle(DS.textTertiary)
-                        // Tabular, because it rolls — see `LiveTimeText` (prd §586).
+                        // Tabular, because it rolls — see `LiveTimeText`.
                         .monospacedDigit()
                         .contentTransition(.numericText())
                         .animation(DS.Motion.standard, value: el.str(1))
@@ -637,7 +636,7 @@ private struct GenWidget: View {
             // Rendered FLAT (crash fix 2026-07-17): rows dispatch straight on
             // the child's component — the same switch `soloContent` already
             // uses — instead of GenRender → AnyView → component → mountIn per
-            // row. Auto-pin (§117) multiplied the board's tiles and every tile
+            // row. Auto-pin multiplied the board's tiles and every tile
             // carried up to three of those ~12-level row subtrees inside an
             // EAGER MagazineLayout; a scroll-time AttributeGraph cascade over
             // that forest overflowed the 8MB main stack INSIDE
@@ -843,7 +842,7 @@ private struct SoloTokenTile: View {
                 HStack(spacing: DS.Space.s2) {
                     Text(TokenChartStyle.priceText(chart.price))
                         .dsText(.subhead15).foregroundStyle(DS.textPrimary)
-                        // Tabular, because it rolls — see `LiveTimeText` (prd §586).
+                        // Tabular, because it rolls — see `LiveTimeText`.
                         .monospacedDigit()
                         .contentTransition(.numericText())
                     TokenDeltaPill(change: chart.change, label: "1D", compact: true)
@@ -892,7 +891,7 @@ private struct InsightCard<Content: View>: View {
     /// year — so it keeps its own height there.
     var fillsLead: Bool = true
     @ViewBuilder var content: Content
-    /// The box inside the card's vertical padding (prd §760).
+    /// The box inside the card's vertical padding.
     static var inner: CGFloat { DSRoomChassis.leadBox }
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -901,14 +900,14 @@ private struct InsightCard<Content: View>: View {
                 Spacer(minLength: 0)
             }
         }
-            // Every room's lead is one height (prd §760): the card's outer
+            // Every room's lead is one height: the card's outer
             // edge is `leadHeight`, and what it holds sits at the top.
             .frame(maxWidth: .infinity,
                    minHeight: fillsLead ? Self.inner : nil,
                    maxHeight: fillsLead ? Self.inner : nil,
                    alignment: .topLeading)
             .clipped()
-            // The head template's block and placement (prd §763, §766): the
+            // The head template's block and placement: the
             // rows' column, the head's `s4` of air — it padded `s3`, so a
             // chart's first line sat 3pt higher than a head's — and the well.
             .dsRoomHeadBlock()
@@ -924,7 +923,7 @@ private struct InsightHeader: View {
     /// holds at rest and a press does not flip the layout.
     var reserve: String? = nil
     var body: some View {
-        // Words in a lead take `heading24` (prd §766); a hero's title was the
+        // Words in a lead take `heading24`; a hero's title was the
         // row rung, the one lead that stated itself at a row's size.
         //
         // One line when title and subtitle both fit, else the subtitle drops
@@ -980,7 +979,7 @@ struct OnThisDayHero: View {
     /// Liveness guard (COROLLARY 5) — this view stores the echo's model and
     /// SwiftUI re-runs a leaf's body on that model's own observation.
     ///
-    /// TWO TREATMENTS since 2026-08-17 (prd §398), and the split is what the
+    /// TWO TREATMENTS since 2026-08-17, and the split is what the
     /// thing IS: a photograph is drawn, an entry is read.
     ///
     /// Until then this card was pixels or nothing — which was right while
@@ -1010,7 +1009,7 @@ struct OnThisDayHero: View {
             DSHaptic.selection()
             onTap()
         } label: {
-            // The lead's one height (prd §760), where 190 was.
+            // The lead's one height, where 190 was.
             PhotoWell(thing: echo.thing, size: nil)
                 .frame(height: DSRoomChassis.leadHeight)
                 .frame(maxWidth: .infinity)
@@ -1030,7 +1029,7 @@ struct OnThisDayHero: View {
                                                style: .continuous))
         }
         .buttonStyle(DSTileButtonStyle())
-        // The photograph IS the well (prd §766): its edge is `inset` from the
+        // The photograph IS the well: its edge is `inset` from the
         // screen, where every other lead's box stands, at the well's radius.
         .dsRoomHeadPlacement()
     }
@@ -1073,7 +1072,7 @@ struct OnThisDayHero: View {
                 }
                 Spacer(minLength: 0)
             }
-            // The lead's one height (prd §760), inside the card's padding.
+            // The lead's one height, inside the card's padding.
             .frame(maxWidth: .infinity,
                    minHeight: DSRoomChassis.leadBox,
                    maxHeight: DSRoomChassis.leadBox,
@@ -1100,7 +1099,7 @@ struct DistributionHero: View {
         let top = max(segments.map(\.count).max() ?? 1, 1)
         InsightCard {
             InsightHeader(title: dist.title, subtitle: dist.subtitle)
-            // THE SPLIT AS ROWS (prd §760). A 12pt bar and a legend line left
+            // THE SPLIT AS ROWS. A 12pt bar and a legend line left
             // most of the lead's box empty; a row per segment says the same
             // split at a size worth reading, each bar on the largest's scale
             // (the ranked rows' own rule), in the tone the bar wore.
@@ -1126,7 +1125,7 @@ struct DistributionHero: View {
                 }
             }
         }
-        // One sentence, with the SHARES (prd §299, 2026-08-23).
+        // One sentence, with the SHARES (2026-08-23).
         //
         // The legend beneath the bar names each segment and its count, so
         // VoiceOver was not empty-handed here — but it read them as loose
@@ -1177,7 +1176,7 @@ struct TopicMapHero: View {
         InsightCard {
             InsightHeader(title: map.title, subtitle: map.subtitle)
             // The cells take what the header leaves of the lead's one
-            // height (prd §760), where a spelled 200pt board was.
+            // height, where a spelled 200pt board was.
             GeometryReader { geo in
                 UnitTreemap(count: cells.count, height: geo.size.height, cell: { i in
                     let cell = cells[i]
@@ -1222,7 +1221,7 @@ struct TopicMapHero: View {
 }
 
 
-/// A stream that is ON RIGHT NOW, at frame size (prd §219, 2026-07-25).
+/// A stream that is ON RIGHT NOW, at frame size (2026-07-25).
 ///
 /// §164 already carved out the exception this cashes in: "a single item may
 /// claim the head only while it is a LIVE STATE rather than a landed thing",
@@ -1251,7 +1250,7 @@ struct LiveStreamHero: View {
     }
 
     @ViewBuilder private var liveBody: some View {
-        // WORDS NEVER SIT ON ART (prd §915). The frame fills the top of the
+        // WORDS NEVER SIT ON ART. The frame fills the top of the
         // lead's box edge to edge and the words stand under it on the well's
         // ground — the media cover's own stack (`FeedLedeCard.mediaWell`).
         // The scrim went with it: on a frame full of code the title fought
@@ -1308,11 +1307,11 @@ struct LiveStreamHero: View {
             }
             .frame(height: DSRoomChassis.leadHeight)
             .frame(maxWidth: .infinity, alignment: .leading)
-            // No well (prd §1381): the frame keeps its corners, the words
+            // No well: the frame keeps its corners, the words
             // stand on the page.
         }
         .buttonStyle(RowPress())
-        // The frame is the box (prd §766, §1381): its edge stands where every
+        // The frame is the box: its edge stands where every
         // other lead's box does.
         .dsRoomHeadPlacement()
         .accessibilityElement(children: .ignore)
@@ -1393,7 +1392,7 @@ private struct GenMediaCompactTile: View {
         }
         .frame(height: 180)
         // The eyebrow rides a bottom scrim, the idiom every caption over a
-        // picture in this file uses — no pill behind the word (prd §782).
+        // picture in this file uses — no pill behind the word.
         .overlay(alignment: .bottomLeading) {
             Text(eyebrow)
                 .dsText(.label15).foregroundStyle(DS.overArtInk)
@@ -1615,7 +1614,7 @@ private struct GenRow: View {
     /// One glint per mount (delight 2026-07-13): a cited row flashes a
     /// whisper of tint as it lands in a live answer, then settles.
     @State private var glinted = false
-    /// The evidence re-glint (prd §384): a pressed sentence replays the flash
+    /// The evidence re-glint: a pressed sentence replays the flash
     /// on the rows beneath it — settled turns included, where the mount glint
     /// never ran. Armed by the press, so the background exists only when a
     /// glint (either kind) can draw.
@@ -1647,12 +1646,12 @@ private struct GenRow: View {
         .onAppear {
             guard glintOn, !glinted else { return }
             // The glint fades a just-landed row's tint away; under Reduce
-            // Motion it simply starts faded (2026-08-04, prd §299).
+            // Motion it simply starts faded (2026-08-04).
             guard !reduceMotion else { glinted = true; return }
             withAnimation(DS.Motion.draw.delay(0.2)) { glinted = true }
         }
         .onChange(of: GenEvidenceGlint.shared.tick) {
-            // A pressed sentence re-glints its rows (prd §384). Only rows
+            // A pressed sentence re-glints its rows. Only rows
             // that stand for a THING (arg 4) — a decorative row is not
             // evidence — and only inside the agent's answer column.
             guard inAgentAnswer, !el.str(4).isEmpty else { return }
@@ -1739,7 +1738,7 @@ private struct GenTokenChip: View {
                 VStack(alignment: .trailing, spacing: 1) {
                     Text(TokenChartStyle.priceText(chart.price))
                         .dsText(.subhead15).foregroundStyle(DS.textPrimary)
-                        // Tabular, because it rolls — see `LiveTimeText` (prd §586).
+                        // Tabular, because it rolls — see `LiveTimeText`.
                         .monospacedDigit()
                         .contentTransition(.numericText())
                     TokenDeltaPill(change: chart.change, label: "1D", compact: true)
@@ -1795,8 +1794,8 @@ private struct GenSuggest: View {
 }
 
 /// Chip(source, label) — shelf unit. A fact (a source and what it holds), so
-/// the mark and the word with no capsule behind them (prd §746); the element
-/// kind keeps its name because a model may emit it (§717).
+/// the mark and the word with no capsule behind them; the element
+/// kind keeps its name because a model may emit it.
 private struct GenChip: View {
     let el: GenEl
     var body: some View {
@@ -1960,7 +1959,7 @@ private struct GenTagMap: View {
     /// §299). The breathe is the one that mattered most: a `repeatForever`
     /// under a preference asking for less motion is the worst case in the app.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// The entrance plays once per screen appearance (§3); filter and theme
+    /// The entrance plays once per screen appearance; filter and theme
     /// re-renders never replay it.
     @State private var settled = false
     /// The starter preview breathes slowly — "waiting to fill". One of the
@@ -2034,7 +2033,7 @@ private struct GenTagMap: View {
     /// Inside an agent ANSWER the map tightens to 160 (2026-07-20): feed
     /// proportions at the answer column's width left the big cells mostly
     /// empty air — same data, denser read. Token maps (the wallet's holdings)
-    /// are 160 EVERYWHERE now (prd §145, 2026-07-21, user: "why does it need
+    /// are 160 EVERYWHERE now (2026-07-21, user: "why does it need
     /// to be so large?") — 220 was inherited from the Home-board module era,
     /// sized for tag maps whose cells also stack a "N things" count line;
     /// token cells never show that line, so the map was holding room it
@@ -2055,7 +2054,7 @@ private struct GenTagMap: View {
     @ViewBuilder
     private var board: some View {
         if packs {
-            // A MARK PACKS, A WORD TILES (prd §917). Token and source cells
+            // A MARK PACKS, A WORD TILES. Token and source cells
             // have a mark of their own on one scale, so they are circles
             // whose area is the share and whose mark is the label — the
             // rank table below stays for the word maps.
@@ -2140,7 +2139,7 @@ private struct GenTagMap: View {
                 sym.isEmpty ? "@token:\(r)" : "@token:\(r):\(sym)"
             } ?? (sym.isEmpty ? "@wallet" : "@wallet:\(sym)"))
         } else if iconMode == "source" {
-            // A source map's circle is an APP, never a tag (prd §1310): a
+            // A source map's circle is an APP, never a tag: a
             // tag view filtered by "Bluesky" was empty. The sentinel lands
             // in that app's feed.
             projectTap?("@source:\(item.tag)")
@@ -2151,13 +2150,13 @@ private struct GenTagMap: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // **IN A ROOM SLOT THE HEAD IS THE CROWN'S READING (prd §936):**
+            // **IN A ROOM SLOT THE HEAD IS THE CROWN'S READING:**
             // the total at the number rung, "14 tokens" under it, and no
             // account name — the menu under the tiles says it. The feed's
             // card keeps its eyebrow and sentence.
             if fillsRoomSlot, iconMode == "token", !preview,
                let reading = Self.roomReading(el.str(1)) {
-                // The Wallet's holdings (prd §939): true-area tiles, the mark
+                // The Wallet's holdings: true-area tiles, the mark
                 // and the share, the tail as one "Other".
                 HoldingsTreemap(
                     total: reading.number,
@@ -2217,7 +2216,7 @@ private struct GenTagMap: View {
             }
         }
         // Small tiles are inset by the board's packer; wide/big self-pad. The
-        // Wallet's holdings treemap stands on the other crowns' line (§939).
+        // Wallet's holdings treemap stands on the other crowns' line.
         .padding(.horizontal, span == .small
                  || (fillsRoomSlot && iconMode == "token" && !preview && Self.roomReading(el.str(1)) != nil)
                  ? 0 : DS.Space.s4)
@@ -2256,7 +2255,7 @@ private struct GenTagMap: View {
         // a negative unit draws nothing at all, where a floored one draws a
         // squeezed map the slot's own `.clipped()` then cuts honestly.
         let uh = max(1, (height - gap * 2) / 3)
-        // THE CELLS TRAVEL WHEN THEY ARE THE SAME CELLS (prd §501). Keyed by
+        // THE CELLS TRAVEL WHEN THEY ARE THE SAME CELLS. Keyed by
         // the cell's own label rather than by slot, so a re-rank of the same
         // subject — the wallet's holdings under one account rather than all of
         // them — moves each cell to its new place instead of swapping contents
@@ -2352,7 +2351,7 @@ private struct GenTagMap: View {
     }
 
     /// One cell's content. Token cells changed shape with the 160pt map
-    /// (prd §145, 2026-07-21): a 1-unit-tall cell (~48pt) can't stack a 20pt
+    /// (2026-07-21): a 1-unit-tall cell (~48pt) can't stack a 20pt
     /// icon over a 17pt label anymore, so the icon goes INLINE with the
     /// symbol — which is also what makes the smaller map fit at all. Cells
     /// state the value their area encodes (the "@v:" ref marker): bottom of
@@ -2548,7 +2547,7 @@ struct GenSkeletonTile: View {
     }
 }
 
-/// A top-level answer module's placeholder (§198) — the card margins the
+/// A top-level answer module's placeholder — the card margins the
 /// Today brief's OWN module family wears (`DayNotes`/`MoneyHero`/`TilePair`/
 /// `Bars`/`SourceMix` all close on `.padding(.horizontal, s4).padding(.top,
 /// s2)`), so the skeleton IS the layout rather than a generic loading bar: the
@@ -3090,7 +3089,7 @@ private struct GenRunway: View {
                     }
                     .frame(height: 30)
                     // The rail says its spread, and how many are LATE
-                    // (prd §299, 2026-08-23).
+                    // (2026-08-23).
                     //
                     // The per-dot `dsTooltip` above carries a comment saying
                     // overdue "is said out loud rather than left to the hue,
@@ -3156,7 +3155,7 @@ private struct GenApprovalCard: View {
     }
 }
 
-// MARK: - Answer-column charts (prd §146)
+// MARK: - Answer-column charts
 
 /// Shared CSV-number parsing for the answer charts — the series a composer
 /// hands inline (a wallet's recorded value samples, per-day counts). Inline,
@@ -3179,7 +3178,7 @@ private struct GenValueSpark: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var revealed = false
-    /// Scrub (prd §384): the answer's own curve reads back under the finger —
+    /// Scrub: the answer's own curve reads back under the finger —
     /// the sample's value swaps into the delta pill's slot while pressed, so
     /// the figure in an answer is interrogable, not an illustration.
     @State private var scrubIndex: Int?
@@ -3206,7 +3205,7 @@ private struct GenValueSpark: View {
                             Text(TokenChartStyle.priceText(series[scrubIndex]))
                                 .dsText(.body20)
                                 .foregroundStyle(DS.textPrimary)
-                                // Tabular, because it rolls — see `LiveTimeText` (prd §586).
+                                // Tabular, because it rolls — see `LiveTimeText`.
                                 .monospacedDigit()
                                 .contentTransition(.numericText())
                         } else {
@@ -3370,7 +3369,7 @@ private struct GenChartCard: View {
 
 /// StatRow(v0, l0, v1, l1, v2, l2) — up to three glanceable numbers, each over
 /// its caption (a stat with an empty value drops out). No wells: the numbers
-/// stand side by side with air between them (prd §782). Neutral ink by
+/// stand side by side with air between them. Neutral ink by
 /// ruling: a bare count has no up/down direction to color (honesty §83) — any
 /// sign a value carries lives in its own text ("+4.0%").
 private struct GenStatTiles: View {
@@ -3441,7 +3440,7 @@ private struct GenAllocBar: View {
                         }
                     }
                     .frame(height: 14)
-                    // Fills along its own axis (2026-08-04, prd §298), like
+                    // Fills along its own axis (2026-08-04), like
                     // every other share-of-a-whole bar in the app.
                     .chartWipe(reduceMotion: reduceMotion)
                     Text(segs.map { "\($0.label) \(Int(($0.usd / total * 100).rounded()))%" }
@@ -3457,7 +3456,7 @@ private struct GenAllocBar: View {
     }
 }
 
-// MARK: - Answer figures born in the Today brief (prd §166)
+// MARK: - Answer figures born in the Today brief
 
 /// Dial(eyebrow, "hour|recency|source;…") — a week of things on a 24-hour
 /// clock, as the answer ladder's WHEN rung (2026-08-16).
@@ -3467,7 +3466,7 @@ private struct GenAllocBar: View {
 /// `FigureView`'s, and nothing about them is re-decided here. That matters more
 /// than usual for this one — the dial is not a new figure. It was built for the
 /// agent panel, shipped there, and lost its only caller when the panel was
-/// deleted (§386p); this re-homes it rather than drawing it again.
+/// deleted; this re-homes it rather than drawing it again.
 ///
 /// `.band`: full width, and `DialFigure` sizes off `min(width, height)` and
 /// centres, so a wide slot draws the same circle a square one would and simply
@@ -3529,7 +3528,7 @@ private struct GenSourceMix: View {
     /// the biggest at 49pt and the floor holding the other two at 44.
     private var mapHeight: CGFloat { 96 }
 
-    /// A MARK PACKS (prd §917): three app icons sized by how much each
+    /// A MARK PACKS: three app icons sized by how much each
     /// landed. The "N things" line the cell carried is gone with the cell —
     /// the area says it, and the subline beneath keeps the sentence.
     private var pack: some View {
@@ -3601,7 +3600,7 @@ private enum KindCountRow {
     /// counts, so nothing real is lost); bare tags elsewhere still count 1.
     /// A trailing " @t:chain:address" (holdings cells, 2026-07-14) is a
     /// route, never shown — it lets the cell's tap open that token's chart.
-    /// " @v:$8.4K" (prd §145, 2026-07-21) is a display value the token cells
+    /// " @v:$8.4K" (2026-07-21) is a display value the token cells
     /// SHOW — compact money form, guaranteed space-free by its builder.
     /// Both are sliced off the raw string (not re-tokenized) so every other
     /// ref keeps the old invariant: a bare ref renders exactly as written.

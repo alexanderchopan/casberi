@@ -1,7 +1,7 @@
 import UIKit
 
 /// **Is the scene this shell is about to draw into in the BACKGROUND?**
-/// (prd §642, 2026-09-07; corrected the same day — see the second section.)
+/// (2026-09-07; corrected the same day — see the second section.)
 ///
 /// One `Bool`, resolved once, from the only object that can answer it — and
 /// the reason it exists is a third `0x8BADF00D`.

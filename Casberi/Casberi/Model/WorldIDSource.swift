@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// The reads behind `WorldID` (prd §785, 2026-09-16) — kept apart from the
+/// The reads behind `WorldID` (2026-09-16) — kept apart from the
 /// encoders so that file stays Foundation-only and its harness can compile it
 /// whole, the `WeiNames`/`WeiNamesSource` split.
 ///
@@ -87,7 +87,7 @@ final class WorldIDSource {
 
     /// True once this address has been asked about at all — the honest test a
     /// surface needs before it could ever say "no verification" out loud.
-    /// Nothing says that today (§83), and this exists so that nothing has to
+    /// Nothing says that today, and this exists so that nothing has to
     /// re-derive it from `.unknown` if one ever does.
     func hasAnswer(for address: String) -> Bool {
         records[Self.key(for: address)] != nil
@@ -156,7 +156,7 @@ final class WorldIDSource {
         let body: [String: Any] = [
             "id": 1, "jsonrpc": "2.0", "method": "eth_call", "params": params,
         ]
-        // Named to the ledger (prd §289): this host is a `g.alchemy.com`
+        // Named to the ledger: this host is a `g.alchemy.com`
         // subdomain, which the receipts screen would otherwise file under the
         // Wallet bridge — and this read happens whether or not a wallet is
         // watched, so that attribution would be wrong in the direction that

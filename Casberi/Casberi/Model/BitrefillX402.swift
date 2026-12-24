@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// **THE NETWORK HALF OF BUY (prd §1473): Bitrefill's accountless door,
+/// **THE NETWORK HALF OF BUY: Bitrefill's accountless door,
 /// walked by this phone's account.** Measured 2026-10-22 with a throwaway
 /// key, every route below answered as described:
 ///
@@ -34,7 +34,7 @@ enum BitrefillX402 {
     /// The one network the account pays on: USDC on Base.
     static var network: Op.Network { Op.base }
 
-    /// Buy is offered to an account that exists on this phone (§83: a verb
+    /// Buy is offered to an account that exists on this phone (a verb
     /// that cannot act is not drawn).
     static var available: Bool {
         if YourAccountDemo.isOn { return true }
@@ -148,7 +148,7 @@ enum BitrefillX402 {
     /// Creates the invoice, pays it with the account's signed authorization,
     /// and answers the invoice. `stage` reports as a send does.
     ///
-    /// **Face ID says what is SIGNED, not what was shown (prd §1988).** The
+    /// **Face ID says what is SIGNED, not what was shown.** The
     /// sentence priced the card off the catalogue; the invoice may price it
     /// higher. `expectedUnits` is the shown price in USDC base units: an
     /// invoice above it stops here, before anything is signed, and the
@@ -166,7 +166,7 @@ enum BitrefillX402 {
         guard status == 200, let invoice = Invoice.parse(created) else {
             throw Failure(message: BitrefillBuy.refusal(created, status: status) ?? String(localized: "Bitrefill would not price it"), from: "Bitrefill")
         }
-        // Dearer than the sentence said: nothing is signed (prd §1988).
+        // Dearer than the sentence said: nothing is signed.
         if let expectedUnits, !Op.atMost(invoice.priceUnits, expectedUnits) {
             let dollars = String(format: "%.2f", (Double(invoice.priceUnits) ?? 0) / 1_000_000)
             throw Failure(message: String(localized: "Bitrefill's price changed to $\(dollars). Nothing was paid"), from: "Bitrefill")
@@ -196,7 +196,7 @@ enum BitrefillX402 {
         }
         let authorization = BitrefillBuy.Authorization.make(from: EIP55.checksum(account), requirement: requirement, nonce: nonce)
         await stage(.signing)
-        // The prompt names the amount the authorization moves (prd §1988).
+        // The prompt names the amount the authorization moves.
         let paying = Op.spoken(requirement.amount, decimals: 6)
         let prompt = reason.contains(paying) ? reason
             : BitrefillBuy.faceWords(spoken: paying, value: product.money(value), product: product)
@@ -213,7 +213,7 @@ enum BitrefillX402 {
         guard status3 == 200 else {
             throw Failure(message: BitrefillBuy.refusal(answer, status: status3) ?? String(localized: "Bitrefill did not take the payment"), from: "Bitrefill")
         }
-        // A 200 is the answer, not the settlement (prd §1988): only a pay
+        // A 200 is the answer, not the settlement: only a pay
         // answer that says it took the payment lets the row say "Paid";
         // otherwise it says "Sent payment" until the card is delivered.
         if BitrefillBuy.paymentAccepted(answer) { accepted.insert(invoice.id) }
@@ -225,12 +225,12 @@ enum BitrefillX402 {
     }
 
     /// Invoices whose pay answer said the payment was taken, this process
-    /// only (prd §1988): `land` reads it to choose "Paid" over "Sent payment".
+    /// only: `land` reads it to choose "Paid" over "Sent payment".
     @MainActor private static var accepted: Set<String> = []
 
     // MARK: - The payment, measured for a fifth of a cent
 
-    /// **THE CHEAPEST PROOF OF THE PAYMENT PATH (prd §1473 item 8).** A
+    /// **THE CHEAPEST PROOF OF THE PAYMENT PATH.** A
     /// search with no token costs $0.002, paid exactly as an invoice is: the
     /// 402, the account's signed USDC authorization, the facilitator settling
     /// it on Base. One such search proves Bitrefill's facilitator takes a
@@ -305,7 +305,7 @@ enum BitrefillX402 {
     /// merchant as the counterparty, the card's face value as the price,
     /// dated now, under `bitrefill:order:<invoice id>`. The code is NOT on it.
     ///
-    /// **What was paid is the invoice's USDC, said as USDC (prd §1988).**
+    /// **What was paid is the invoice's USDC, said as USDC.**
     /// `priceUSD` falls back to 0 and read "Paid $0"; `priceUnits` is exactly
     /// what the authorization moved. "Paid" only once Bitrefill took the
     /// payment or delivered; "Sent payment" before. A card Bitrefill could
@@ -362,7 +362,7 @@ enum BitrefillX402 {
         #endif
     }
 
-    /// The demo's catalogue too (prd §1475): Buy asks no host there.
+    /// The demo's catalogue too: Buy asks no host there.
     static let sampleCatalogue: [Product] = {
         func p(_ id: String, _ name: String, _ cats: [String], _ values: [Double], type: String = "giftcards", markup: Double = 1.0) -> Product {
             var x = Product(id: id, name: name, type: type, categories: cats, countries: ["US"], currency: "USD")

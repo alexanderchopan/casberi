@@ -1,4 +1,4 @@
-// MAINNET, SIMULATED (prd §1563). Runs the app's own engine (src/engine.js,
+// MAINNET, SIMULATED. Runs the app's own engine (src/engine.js,
 // the code the phone's web view runs) in Node against Ethereum's REAL state,
 // and proves every move private money makes on mainnet with `eth_simulateV1`
 // — nothing is ever signed or sent. No key here can sign a mainnet
@@ -454,7 +454,7 @@ const safeAbi = parseAbi([
   'function transfer(address,uint256) returns (bool)',
   'function unwrapWETH9(uint256 amountMinimum, address recipient)',
 ]);
-// Ethereum's pinned Uniswap SwapRouter02 (`YourAccountSwap.Book.ethereum`), the one that unwraps (prd §1559).
+// Ethereum's pinned Uniswap SwapRouter02 (`YourAccountSwap.Book.ethereum`), the one that unwraps.
 const SWAP_ROUTER02 = '0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45';
 
 // MultiSend 1.4.1's packed transactions: operation, to, value, length, data.
@@ -952,7 +952,7 @@ for (const name of SCENARIOS) {
     }
 
     if (name === 'fresh') {
-      // RECEIVE PRIVATELY ON ETHEREUM (prd §1567): a stranger pays a fresh
+      // RECEIVE PRIVATELY ON ETHEREUM: a stranger pays a fresh
       // address; the fresh address — its key derived from the private root,
       // holding nothing but what it was paid — deposits it into ppETH for the
       // account, its gas out of what arrived. The account is registered first
@@ -1005,7 +1005,7 @@ for (const name of SCENARIOS) {
       say(`  validated as a node takes a signed one (gas ${BigInt(vc.gasUsed)}), then LANDS: ${gasUsed} gas; ${left - gasUsed * f.maxFee} wei of dust stays; the account found it (${note.status})`);
     }
     if (name === 'transfer') {
-      // BALANCE TO BALANCE (prd §1567): A's private ETH to B's private
+      // BALANCE TO BALANCE: A's private ETH to B's private
       // account, found by B's owner address in the keystore; 0xBow's relayer
       // posts PoolVault.transact; B finds the note. An address with no
       // private account is refused, so the app pays it out publicly instead.
@@ -1071,7 +1071,7 @@ for (const name of SCENARIOS) {
       say(`  relayed USDT LANDS: the recipient got ${got} USDT units (asked ${amount}); fee ${BigInt(w.fee.feeAmount)} ppUSDT shares; gas ${BigInt(block.calls[0].gasUsed)}`);
     }
     if (name === 'usdcsend') {
-      // SEND PRIVATELY FROM PRIVATE USDC (prd §1567): 20 USDC into ppUSDC,
+      // SEND PRIVATELY FROM PRIVATE USDC: 20 USDC into ppUSDC,
       // approved (stood in for), then 10 USDC to a plain address, relayed:
       // the router pays USDC.
       await newFork([A], { usdc: 50_000_000n });
@@ -1090,7 +1090,7 @@ for (const name of SCENARIOS) {
       say(`  relayed USDC LANDS: the recipient got ${got} USDC units (asked ${amount}); fee ${BigInt(w.fee.feeAmount)} ppUSDC shares; gas ${BigInt(block.calls[0].gasUsed)}`);
     }
     if (name === 'freshusdc') {
-      // PRIVATE USDC TO A FRESH ADDRESS, NO GATEKEEPER (prd §1567): USDC
+      // PRIVATE USDC TO A FRESH ADDRESS, NO GATEKEEPER: USDC
       // arrives at a fresh address that holds no ETH. The private balance
       // pays its gas: a relayed private withdrawal of just enough ETH from
       // private ETH to the fresh address (nothing links it to the account),
@@ -1133,7 +1133,7 @@ for (const name of SCENARIOS) {
       say(`  validated (gas ${gas.join(' + ')}), then LANDS: ${BigInt(y.shares)} ppUSDC shares for the account (${note.status})`);
     }
     if (name === 'roundups') {
-      // ROUND-UPS INTO PRIVATE ON ETHEREUM (prd §1567): a send of USDC you
+      // ROUND-UPS INTO PRIVATE ON ETHEREUM: a send of USDC you
       // approve with Face ID carries the batch — everything counted, once it
       // reaches the pool's smallest deposit — into ppUSDC, in ONE operation.
       await newFork([A], { usdc: 100_000_000n });

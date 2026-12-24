@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// SOURCES, THE MASTER LIST (prd §1136 items 3–6, user: "i do feel some
+/// SOURCES, THE MASTER LIST (user: "i do feel some
 /// master list … is lacking"; "people can 'add' in these settings"; then "lets
 /// call 'settings' 'sources' i think sources makes more sense now"). Its
 /// place keeps `HomeScope.Place.settings` and the `.casberi` door, so every
@@ -16,7 +16,7 @@ import SwiftData
 /// makes the app feel harder to use … we don't really need it").** Library
 /// is its title and the folders. The counts box and the eight lists it
 /// switched between are deleted: what you follow, your mail lists and your
-/// subscriptions list in their rooms (§1217), the cards and the wallets in
+/// subscriptions list in their rooms, the cards and the wallets in
 /// the Wallet, the apps are the folders, and the two that lived nowhere else
 /// are their apps' pages: Contacts (`ContactsPage`, in Social's folder) and
 /// Calendar (`CalendarsPage`, in Day's).
@@ -31,11 +31,11 @@ struct SettingsHome: View {
     /// `-connectTap` fires once a launch, not at every mount.
     @MainActor static var connectTapped = false
     #endif
-    /// Library's field is the one search (prd §1715): while it has the page
+    /// Library's field is the one search: while it has the page
     /// (focused, or holding words) the folders step aside for its rows.
     @State private var searching = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// **APPS STANDS UNDER ACTIVITY TOO (prd §1839).** The same view in
+    /// **APPS STANDS UNDER ACTIVITY TOO.** The same view in
     /// three shapes: its own page (`.page`); Activity's panel, its heading,
     /// field and folders with no title (`.panel`); and the folder that panel
     /// springs, drawn over Activity's whole page (`.folder`), since a list
@@ -43,14 +43,14 @@ struct SettingsHome: View {
     enum Mode { case page, panel, folder }
     var mode: Mode = .page
     var sharedFolder: Binding<String?>? = nil
-    /// The folder sprung open over the page (prd §1316).
+    /// The folder sprung open over the page.
     @State private var openFolder: String?
     private var folder: Binding<String?> { sharedFolder ?? $openFolder }
-    /// The apps last opened from Library, for its Recent row (prd §1733);
-    /// read when the page appears, never in a body (§628).
+    /// The apps last opened from Library, for its Recent row;
+    /// read when the page appears, never in a body.
     @State private var recents: [String] = []
     /// The apps by their newest thing, newest first: each row's three icons
-    /// follow it. Read with `recents`, never in a body (§628).
+    /// follow it. Read with `recents`, never in a body.
     @State private var speakers: [String] = []
 
     var body: some View {
@@ -61,7 +61,7 @@ struct SettingsHome: View {
         }
     }
 
-    /// Activity's panel (prd §1839): Apps' heading, its one search and its
+    /// Activity's panel: Apps' heading, its one search and its
     /// folders, as the page draws them. The start row is Activity's own
     /// above the panel, so it is not drawn twice; Recent stays.
     private var panelBody: some View {
@@ -85,14 +85,14 @@ struct SettingsHome: View {
             recents = LibraryRecents.load()
             speakers = latestSpeakers()
         }
-        // Searching lifts the panel to the top of Activity (prd §1839), so
+        // Searching lifts the panel to the top of Activity, so
         // what it finds stands above the keyboard.
         .onChange(of: searching) { _, on in
             if on { chrome.feedJump = FeedScreen.appsPanelName }
         }
     }
 
-    /// The open folder, over the page (prd §1316): the page's own overlay,
+    /// The open folder, over the page: the page's own overlay,
     /// and Activity's.
     @ViewBuilder
     private var folderOverlay: some View {
@@ -103,7 +103,7 @@ struct SettingsHome: View {
                               settings: { name in yours(name).map { app in { openPage(app) } } },
                               close: { withAnimation(DS.Motion.folder) { folder.wrappedValue = nil } },
                               // The Notes folder leads with the Notes
-                              // page, pushed beside Library (prd §1347).
+                              // page, pushed beside Library.
                               notesPage: category == BridgeCatalog.notesCategory
                                   ? { route.push(.notes) } : nil)
                 .transition(folderSpring)
@@ -111,18 +111,18 @@ struct SettingsHome: View {
     }
 
     private var pageBody: some View {
-        // THE ROOM'S FRAME (prd §1136f): title, box and tiles as the same
+        // THE ROOM'S FRAME: title, box and tiles as the same
         // three list rows every room draws, so they stand where Home's,
         // Notes' and Markets' do on every screen, by construction.
         List {
-            // THE TITLE IS THE WAY BACK (prd §1312): Casberi's settings
+            // THE TITLE IS THE WAY BACK: Casberi's settings
             // open inside Sources, so the title says both, "Sources ·
             // Settings", and "Sources" presses back, as the category's word
-            // does over an app's pick (§1262). The "‹ Sources" row it replaces
+            // does over an app's pick. The "‹ Sources" row it replaces
             // stood in the content because §752 kept the top clear.
-            // LIBRARY IS A TAB (prd §1327 items 2, 5): its name alone, as
+            // LIBRARY IS A TAB (5): its name alone, as
             // every tab's page reads; the bar says where the others are.
-            // **"HOME · APPS" ON THE PHONE (prd §1814).** Apps opens from
+            // **"HOME · APPS" ON THE PHONE.** Apps opens from
             // its card on Home, and the bar is Move alone: the title leads
             // with Home, pressable, as Home's own pages do.
             Group {
@@ -140,12 +140,12 @@ struct SettingsHome: View {
             }
                 .demoTagOnTitle()
                 .dsRoomTitleListRow(inSheet: route.sheet != nil)
-            // The places' row is gone (prd §1327 item 1): they are tabs.
+            // The places' row is gone: they are tabs.
             Section {
                 VStack(alignment: .leading, spacing: DS.Space.s6) {
-                    // **SEARCH IS LIBRARY'S FIELD (prd §1715, retiring the
+                    // **SEARCH IS LIBRARY'S FIELD (retiring the
                     // Search tab and the tray it raised).** The field that
-                    // found every app (§1245) is the one search: typing finds
+                    // found every app is the one search: typing finds
                     // apps, accounts, people, notes and things, grouped by
                     // category, and the folders step aside for its rows.
                     LibrarySearch(active: $searching)
@@ -153,7 +153,7 @@ struct SettingsHome: View {
                     // alphabetized"): no sections, folders or Recent.
                     if !searching { appList }
                 }
-                // **ONE LEFT EDGE (prd §1733):** the field, the Recent row and
+                // **ONE LEFT EDGE:** the field, the Recent row and
                 // the folders stand in the rows' column, under the title. The
                 // field stood at 18, the wells at 28 and their words at 32.
                 .listRowInsets(.init(top: DS.Space.s2, leading: DSRoomChassis.rowInset,
@@ -195,7 +195,7 @@ struct SettingsHome: View {
             }
         }
         #endif
-        // **A DOOR THAT ASKED FOR THE CATALOGUE LANDS HERE (prd §1234)**:
+        // **A DOOR THAT ASKED FOR THE CATALOGUE LANDS HERE**:
         // Sources, on Apps, and an app it named runs as its row would.
         .onChange(of: route.openSources, initial: true) { _, wanted in
             guard wanted else { return }
@@ -216,7 +216,7 @@ struct SettingsHome: View {
             chrome.settingsPick = nil
         }
         .onChange(of: chrome.settingsLanding, initial: true) { _, landing in
-            // The tray's search found what Library's apps hold (prd §1171):
+            // The tray's search found what Library's apps hold:
             // a person lands on Contacts with their name in its field, a
             // calendar on Calendars.
             guard let landing else { return }
@@ -234,13 +234,13 @@ struct SettingsHome: View {
 
     // MARK: - Acts
 
-    /// An app named by a door (prd §1234): a connected one opens its page;
+    /// An app named by a door: a connected one opens its page;
     /// one with a page opens it; a one-tap app (Contacts) fires the
     /// system's ask right here. Never back through `openSetup`, whose
     /// fallback for a pageless app is this.
     private func openOffer(_ name: String) {
         if let bridge = bridges.bridges.first(where: { $0.name == name }) {
-            // A connected app's page is a page (prd §1321 item 2).
+            // A connected app's page is a page.
             route.pushBridge(BridgeRouter.destination(forID: bridge.id))
             return
         }
@@ -251,7 +251,7 @@ struct SettingsHome: View {
         }
         BridgeConnect.connect(offer, store: bridges, context: context) { ok in
             if ok {
-                // The success flash carries the one buzz (prd §1587).
+                // The success flash carries the one buzz.
                 chrome.flash(String(localized: "Connected"), detail: BridgeConnect.landingMessage(offer), tone: .success)
             } else {
                 chrome.flash("Couldn't connect \(offer.name).", tone: .failure)
@@ -259,7 +259,7 @@ struct SettingsHome: View {
         }
     }
 
-    /// An app's own page, kept in Sources (prd §1275). An app with no page
+    /// An app's own page, kept in Sources. An app with no page
     /// (Calendar, Photos, Reminders) runs its row's act here: `openSetup`'s
     /// fallback re-presented Sources on Apps, leaving the kind you were on.
     private func setup(_ name: String) {
@@ -307,7 +307,7 @@ struct SettingsHome: View {
             }
     }
 
-    /// The phone's band carries the one search (prd §1321).
+    /// The phone's band carries the one search.
     static var bandSearches: Bool {
         #if targetEnvironment(macCatalyst)
         false
@@ -339,7 +339,7 @@ struct SettingsHome: View {
         bridges.bridges.contains { $0.name == name && $0.status == .attention }
     }
 
-    /// Every category as a folder, yours first in each (prd §1316).
+    /// Every category as a folder, yours first in each.
     private var libraryFolders: [SourcesLibrary.Folder] {
         SourcesLibrary.folders(appCategories, has: isYours, needs: needsYou, speakers: speakers)
     }
@@ -366,14 +366,14 @@ struct SettingsHome: View {
         bridges.bridges.first { $0.name == name && $0.status != .paused }
     }
 
-    /// **AN APP YOU HAVE GOES; HOLDING IT MANAGES IT (prd §1418, reverses
+    /// **AN APP YOU HAVE GOES; HOLDING IT MANAGES IT (reverses
     /// §1050f's tap).** Library draws the App Library, where a tap opens the
     /// app, so one of yours lands where the tray's icon does: its feed rises
     /// over Library. Its page is the long press's Settings, or Casberi ›
     /// Apps. One with nowhere to go (`landsNothing`) or one that needs you
     /// opens its page, the step it needs next.
     private func openYours(_ app: BridgeApp) {
-        // What you open here leads the Recent row next time (prd §1733).
+        // What you open here leads the Recent row next time.
         recents = LibraryRecents.add(app.name, to: recents)
         if app.status == .attention || LiveRoomSources.landsNothing.contains(app.name) {
             openPage(app)
@@ -382,7 +382,7 @@ struct SettingsHome: View {
         }
     }
 
-    /// An app's own page, pushed beside Library (prd §1321 item 2); only a
+    /// An app's own page, pushed beside Library; only a
     /// connect form rises.
     private func openPage(_ app: BridgeApp) {
         route.pushBridge(BridgeRouter.destination(forID: app.id))
@@ -399,7 +399,7 @@ struct SettingsHome: View {
         return BridgeRouter.roomSource(forID: app.id) ?? app.name
     }
 
-    /// The built-ins are not apps you add: Markets is automatic (§1167),
+    /// The built-ins are not apps you add: Markets is automatic,
     /// and the Wallet seat is the wallets you follow, added by the Wallets
     /// count's plus (user: "wallet should no longer be a tile in the wallet
     /// folder").
@@ -418,7 +418,7 @@ struct SettingsHome: View {
     /// One catalogue app by name: yours wears its state and opens its page,
     /// one you could add says Add and opens the page its Connect stands on.
     ///
-    /// In a category's card (`card`, prd §1253) a row takes the Feed's
+    /// In a category's card (`card`) a row takes the Feed's
     /// anatomy: the 46pt mark, the name over its state, no chevron.
     @ViewBuilder
     private func offerRow(_ name: String, card: Bool = false) -> some View {
@@ -431,7 +431,7 @@ struct SettingsHome: View {
                 setup(name)
             } leading: {
                 BridgeIcon(name: name, size: DS.Face.row)
-                    // A row's mark is the row size (§1071), in the Feed's own lead column
+                    // A row's mark is the row size, in the Feed's own lead column
                     // (`DS.Mark.row`, `DSFeedRow.leadSize`), so every list on Sources starts on one line.
                     .frame(width: DS.Mark.row, height: DS.Mark.row)
             }
@@ -444,13 +444,13 @@ struct SettingsHome: View {
         }
     }
 
-    /// One line, as iOS Settings draws a row (prd §1157): the name, then its
+    /// One line, as iOS Settings draws a row: the name, then its
     /// state at the trailing edge before the chevron, so the 30pt icon is as
     /// tall as the row's words.
     @ViewBuilder
     private func appRow(_ app: BridgeApp, card: Bool = false) -> some View {
         let tone = app.status == .attention ? DS.attentionInk : DS.textTertiary
-        // As its folder icon opens (prd §1418): it goes, and its page is the
+        // As its folder icon opens: it goes, and its page is the
         // long press's.
         let open = { openYours(app) }
         Group {
@@ -458,7 +458,7 @@ struct SettingsHome: View {
             DSPushRow(title: Text(verbatim: app.name), subtitle: Text(verbatim: app.statusLine),
                       subtitleTone: tone, opens: false, action: open) {
                 BridgeIcon(name: app.name, size: DS.Face.row)
-                    // A row's mark is the row size (§1071), in the Feed's own lead column
+                    // A row's mark is the row size, in the Feed's own lead column
                     // (`DS.Mark.row`, `DSFeedRow.leadSize`), so every list on Sources starts on one line.
                     .frame(width: DS.Mark.row, height: DS.Mark.row)
             }
@@ -473,7 +473,7 @@ struct SettingsHome: View {
     }
 }
 
-/// Where the tray's search lands in Library (prd §1171): a person on the
+/// Where the tray's search lands in Library: a person on the
 /// Contacts page with their name in its field.
 enum SettingsLanding: Hashable {
     case contacts(String)

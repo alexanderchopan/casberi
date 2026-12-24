@@ -21,9 +21,9 @@ struct MoneyMoveReceipt: View {
         case asset(String)
         case address(String)
         case app(String)
-        /// A bank account's row wears its bank's mark (prd §1663).
+        /// A bank account's row wears its bank's mark.
         case bank(String?)
-        /// A glyph in a place's ink: Aztec's diamond (prd §1779).
+        /// A glyph in a place's ink: Aztec's diamond.
         case aztec
     }
 
@@ -51,7 +51,7 @@ struct MoneyMoveReceipt: View {
     var open: (() -> Void)? = nil
     var when: Date? = nil
     /// How it ended, as the paper's stamp ("Swapped"): only a move that is
-    /// over wears one (prd §83).
+    /// over wears one.
     var stamp: String? = nil
     /// Money came in: the figure and the stamp take green.
     var gain = false

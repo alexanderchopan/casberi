@@ -1,4 +1,4 @@
-// WHAT A CALL SAYS (prd §1763). An app's transaction reaches the sheet as
+// WHAT A CALL SAYS. An app's transaction reaches the sheet as
 // calls: a function's name, a contract, and a flat list of field values. The
 // contract's own interface, which the app registered with the wallet, names
 // those values; this file lays one over the other so the sheet can read

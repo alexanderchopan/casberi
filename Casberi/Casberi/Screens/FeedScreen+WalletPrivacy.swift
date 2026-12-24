@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **PRIVACY, ON THREATS (prd §1701, §1701a).** One row per EVM account the
+/// **PRIVACY, ON THREATS.** One row per EVM account the
 /// Wallet's Yours · Following · All switch has in scope: what Nymis read
 /// gives the address away, or Scan. No score anywhere (user, 2026-11-04).
 /// The whole row is the control: Scan scans, a reading opens its sheet.
@@ -15,7 +15,7 @@ extension FeedScreen {
         }
         if RoomAccounts.isSeat(chrome.walletScope) { return [] }
         if walletOnFollowing { return evm.filter { !Self.isYourAccount($0.id) } }
-        // The demo's own account is Yours but never watched (prd §1671), so
+        // The demo's own account is Yours but never watched, so
         // no slot names it: it stands on All, as Home's box does.
         if let one = selectedWallet, !YourAccountDemo.isDemo(one) {
             return evm.filter { NymisScan.key($0.id) == NymisScan.key(one) }
@@ -86,7 +86,7 @@ extension FeedScreen {
         case .done(let reading):
             return Text(verbatim: NymisScan.rowLine(reading) ?? String(localized: "Nothing found"))
         // How long, because a spinner alone says nothing (user, 2026-11-11):
-        // Nymis says a few minutes, a heavy wallet longer (§1701d). The poll
+        // Nymis says a few minutes, a heavy wallet longer. The poll
         // writes `running` every 30–60 s, so the line turns without a timer.
         case .scanning(let waiting):
             if waiting { return Text("Waiting for another scan") }

@@ -2,7 +2,7 @@ import Foundation
 
 /// **ROUND-UPS' FIRST MOVE (2026-12-15, user: "is there a way to fix that
 /// beyond just a statement").** Round-ups is on for every new account, and
-/// its move is a deposit a bridge pays (prd §1574), which Privacy Pools takes
+/// its move is a deposit a bridge pays, which Privacy Pools takes
 /// only from an account already registered on Ethereum. Registering is the
 /// account's own transaction there, so a new account's Round-ups reached its
 /// target and stayed, until a private deposit was made by hand.

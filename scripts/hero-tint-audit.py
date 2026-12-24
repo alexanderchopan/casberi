@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""THE HERO TILE IS THE ONLY TINTED BLOCK ON ITS SCREEN (prd §563).
+"""THE HERO TILE IS THE ONLY TINTED BLOCK ON ITS SCREEN.
 
-`DSActVerb` (prd §559) reads loud for exactly one reason, and it is not the
+`DSActVerb` reads loud for exactly one reason, and it is not the
 40pt verb: it is that the fill is the ONLY saturated block on the surface. The
 devnet Home panel that set the treatment says so in its own doc — one half is
 the venue's colour and one half is `dsWidgetSurface`, and "the colour is the
@@ -61,7 +61,7 @@ import pathlib
 SOURCES = ["Casberi/Casberi", "Casberi/CasberiWidgets", "Casberi/Shared"]
 
 # The component itself, and the panel whose PAIR is the identity — its ink half
-# is a second tile by design (prd §553), and it is the surface every other
+# is a second tile by design, and it is the surface every other
 # caller is imitating.
 KNOWN_PAIR = {
     "DSActVerb.swift",        # the component; it defines the tile
@@ -181,7 +181,7 @@ def audit_text(name, text):
                     f"opened on line {i + 1}. Use DSActVerb — a hand-rolled "
                     "tile paints its own background, and `.disabled` dims a "
                     "label rather than a fill, so an inert one reads live "
-                    "(prd §83)."
+                    "."
                 )
                 break
             for ch in body:

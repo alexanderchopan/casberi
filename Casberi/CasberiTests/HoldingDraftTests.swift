@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Casberi
 
-/// **Send or Swap from a holding's long press** (prd §1609).
+/// **Send or Swap from a holding's long press**.
 ///
 /// Offered only for your own account's tokens, opened on the network you
 /// hold the most of them on, the token matched by `Tokens.Held.id`. A wrong

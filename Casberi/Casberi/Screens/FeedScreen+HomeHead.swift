@@ -1,15 +1,15 @@
 import SwiftUI
 
-/// **THE PHONE'S HOME IS ONE SCROLL (prd §1843).** What you have, then what
+/// **THE PHONE'S HOME IS ONE SCROLL.** What you have, then what
 /// is new: the Wallet stands at the head of the feed's page, on the page's
-/// own black and its left edge (prd §1851: the balance large, the day with
+/// own black and its left edge (the balance large, the day with
 /// Public · Private on one row, Holdings as a row), then its doors as one row
 /// of words (Account, Risks, Apps, the address), and a row of circles that
 /// jump to each section under them. Home's five
 /// cards and the separate Activity place are the rail's (iPad, Mac).
 ///
 /// The head is the feed page's (`source == "All"`): that page holds every
-/// category's rows, the seen rule (§1831) and the jumps, and the Wallet's
+/// category's rows, the seen rule and the jumps, and the Wallet's
 /// reads run on it too (`walletReadsHere`).
 extension FeedScreen {
     /// The phone's Home: the feed's page, wearing the Wallet at its head.
@@ -19,7 +19,7 @@ extension FeedScreen {
     var walletReadsHere: Bool { source == "Wallet" || homeHeadShown }
 
     /// The word a page goes back to, where it said "Activity": Home on the
-    /// phone, whose Activity is Home (prd §1843).
+    /// phone, whose Activity is Home.
     var feedBackLabel: String {
         roomSizeClass == .compact && PhoneHome.isOn ? PlaceTab.wallet.label : PlaceTab.feed.label
     }
@@ -72,7 +72,7 @@ extension FeedScreen {
                                              bottom: HomeThread.gap, trailing: HomeSlipPaper.margin))
                 } else {
                     homeMoneyCard
-                        // In the rows' column (§763), the page's own black behind it.
+                        // In the rows' column, the page's own black behind it.
                         .listRowInsets(.init(top: homeBare ? DS.Space.s2 : 0, leading: DSRoomChassis.rowInset - DS.Space.s3,
                                              bottom: homeBare ? DS.Space.s2 : HomeSlipPaper.gap,
                                              trailing: DSRoomChassis.rowInset - DS.Space.s3))
@@ -80,12 +80,11 @@ extension FeedScreen {
             }
                 .feedRowBackground()
                 .listRowSeparator(.hidden)
-                // What the Wallet's own Home asked for as it stood (§1526,
-                // §1561): the launch's scope, the recovery check, the ASP.
+                // What the Wallet's own Home asked for as it stood: the launch's scope, the recovery check, the ASP.
                 .task {
                     // Your account is made on the first run's Home (prd
-                    // §1741, §1839); here since the first run draws no
-                    // Wallet section to make it (prd §1847).
+                    // §1741); here since the first run draws no
+                    // Wallet section to make it.
                     YourAccountFirstOpen.makeIfFresh()
                     WalletWhoseSwitch.applyLaunchChoice(chrome)
                     RecoveryCheckState.shared.refresh()
@@ -102,8 +101,8 @@ extension FeedScreen {
                     await PrivateMoneyStore.shared.refresh()
                 }
                 // Apps' field offers "Follow this account" for a typed
-                // address and lands on the Wallet, which is Home on the phone
-                // (prd §1843). The Wallet room's head raised the tray, and
+                // address and lands on the Wallet, which is Home on the phone.
+                // The Wallet room's head raised the tray, and
                 // Home never mounts it, so the tap landed on Home with no
                 // tray (journey "wallet", 2026-12-06): Home raises it too.
                 .onChange(of: chrome.walletFollowPending, initial: true) { _, pending in
@@ -114,7 +113,7 @@ extension FeedScreen {
             // Three groups (user: "balance and card; account and watchlist;
             // feed and chips"): the two lines stand close as one row, and
             // the wide gap is above the chips, which belong to the feed.
-            // **THE FIRST RUN SAYS IT ONCE (prd §1847).** Until your account
+            // **THE FIRST RUN SAYS IT ONCE.** Until your account
             // is set up the card is the Wallet's whole start: no watchlist
             // line and no chips under it.
             // **ACTIVITY IS THE HEAD'S THIRD GROUP (2026-12-06, user: "it
@@ -270,23 +269,23 @@ extension FeedScreen {
 
     // MARK: - The card
 
-    /// Your money on one card: the balance (Holdings' door, §1838), the day
+    /// Your money on one card: the balance (Holdings' door), the day
     /// and whose it is, Public · Private, and the band.
     ///
     /// **THE HEAD IS CENTRED (user, 2026-11-17: "i like the idea of the
-    /// centered head!", prd §1845):** the balance, the day, Public · Private,
+    /// centered head!"):** the balance, the day, Public · Private,
     /// the watchlist and Account stand on the screen's middle; the band
     /// spans the card, and the jump chips and the feed under them keep the
     /// rows' left edge.
     ///
-    /// **THE HEAD STANDS ON THE PAGE (prd §1850).** With a balance to show it
+    /// **THE HEAD STANDS ON THE PAGE.** With a balance to show it
     /// draws no card: the balance, the day, the map and the watchlist stand
     /// on the page's own black, centred, and the feed under them keeps the
     /// rows' left edge. Only the start (no balance yet) keeps its well.
     @ViewBuilder
     var homeMoneyCard: some View {
         if !homeBare || homePlated || homeReadingHead || homeEmptyZero {
-            // **THE BALANCE IS THE PAGE'S FIRST LINE (prd §1857, over §1855's
+            // **THE BALANCE IS THE PAGE'S FIRST LINE (over §1855's
             // plate and §1856's foot; user, of the mock: "this is probably
             // the smartest option").** No plate: the balance, the day with
             // Public and Private, then the doors, on the page's black in the
@@ -345,7 +344,7 @@ extension FeedScreen {
         return WalletStore.shared.addresses.allSatisfy { WalletWatch.sameAddress($0.address, yours) }
     }
 
-    /// **A NEW ACCOUNT IS HOME AT $0 (prd §2027, user: "i want the top half
+    /// **A NEW ACCOUNT IS HOME AT $0 (user: "i want the top half
     /// to look like what it does for a user today").** Your account alone,
     /// set up and holding nothing in public: the balance, Public over its
     /// networks and Private over its places, every figure "$0", where
@@ -385,7 +384,7 @@ extension FeedScreen {
                 // (`OwnSendPending`): on your whole Wallet only.
                 let sending = homeSendNote
                 let checking = sending.flatMap { OwnSendPending.shown(read: homeBalanceUSD(shown), note: $0, now: .now) }
-                // Whole dollars (prd §1930): "$3,151", never "$3K", so the
+                // Whole dollars: "$3,151", never "$3K", so the
                 // card under it adds up to it. Not a door (2026-12-16): what
                 // it opened is that card; a tap hides it (2026-12-18). Money that arrived drops into it
                 // (`HomeArrivalBalance`).
@@ -421,11 +420,11 @@ extension FeedScreen {
                 homeZeroBalance(mask: mask)
                 homeUncountedLine
             } else if walletAccountSlots.allSatisfy(\.id.isEmpty) {
-                // No account at all: the first one starts here (§1364).
+                // No account at all: the first one starts here.
                 WalletStartFigure(bare: homeBare).frame(height: homeBare ? nil : Self.homeStartHeight)
             } else if walletOnlyYourEmptyAccount || homeNewHere {
-                // Made for you and not yet set up: still the start (§1847),
-                // and never a grey card while its first read is out (§2027).
+                // Made for you and not yet set up: still the start,
+                // and never a grey card while its first read is out.
                 WalletStartFigure(made: !homeSetupPending, walk: homeSetupPending, bare: homeBare)
                     .frame(height: homeBare ? nil : Self.homeStartHeight)
             } else if homeReadingHead {
@@ -462,14 +461,14 @@ extension FeedScreen {
                 // row and Transactions already offer Create account; a third
                 // under the figure was one too many.
                 homeZeroBalance(mask: mask)
-                // A scope with nothing read still offers the way back (§1526).
+                // A scope with nothing read still offers the way back.
                 HStack { Spacer(minLength: 0); homeWhoseMenu }
             }
         }
     }
 
     /// The balance at zero: private money counts (a new account can be paid
-    /// privately first); no day beside it, since nothing has moved (§83).
+    /// privately first); no day beside it, since nothing has moved.
     /// **NOTHING STANDS BESIDE THE BALANCE (owner, 2026-12-23: "it competes
     /// with the balances").** Your face was here and opened Settings, a
     /// second door on a card that is one figure; Settings is the +'s.
@@ -513,7 +512,7 @@ extension FeedScreen {
     }
 
     /// When the balance was read, while it is not live, and whether a read
-    /// is out: the stamp's facts (§825, §1593), nil for a live balance.
+    /// is out: the stamp's facts, nil for a live balance.
     var homeStatus: (asOf: Date, reading: Bool)? {
         guard let shown = portfolioShown, shown.totalUSD > 0 else { return nil }
         #if DEBUG
@@ -537,7 +536,7 @@ extension FeedScreen {
     /// card").** "as of 2m ago" stood beside the day on most opens, since the
     /// holdings window serves a read up to ten minutes old; a reading inside
     /// that window is as live as the balance gets, so only an older one is
-    /// dated (§825).
+    /// dated.
     static func homeDated(_ status: (asOf: Date, reading: Bool), now: Date = .now) -> (asOf: Date, reading: Bool)? {
         now.timeIntervalSince(status.asOf) < homeFreshFor ? nil : status
     }
@@ -596,7 +595,7 @@ extension FeedScreen {
 
     /// The day's move of what Home shows, as a fraction, from the very tokens
     /// All, Private and Public list, so Tacit's count too; what apps hold
-    /// counts as flat. One rule for Home and the Wallet tile (prd §1881).
+    /// counts as flat. One rule for Home and the Wallet tile.
     func homeDayChange(_ shown: WalletPortfolio, lens: HoldingsLens = .all) -> Double? {
         let tokens = shown.tokensOnly(appsApart: walletOnAll).positions
         let entries = walletAssetEntries(tokens: tokens, lent: walletLentStanding, mask: nil).entries
@@ -616,7 +615,7 @@ extension FeedScreen {
         return HoldingMoves.dayChange(held)
     }
 
-    /// **THE BALANCE'S LINE IS HOME'S FIGURE (prd §2048).** Offered where the
+    /// **THE BALANCE'S LINE IS HOME'S FIGURE.** Offered where the
     /// Wallet tile's are, so the scope is the same: your money, never a
     /// followed wallet's or an app's. A live reading only (a dated one would
     /// be an old figure under a new time), and only when every private place
@@ -649,7 +648,7 @@ extension FeedScreen {
         }
     }
 
-    /// Home's figures for the Wallet tile (prd §1881): the balance, the day,
+    /// Home's figures for the Wallet tile: the balance, the day,
     /// and Public and Private as Home heads them, from the very numbers Home
     /// draws, so the tile and Home never state two totals. Only on All, where
     /// Home's total is the whole Wallet; never a followed wallet or an app's
@@ -684,7 +683,7 @@ extension FeedScreen {
     }
 
     /// The day under the balance: the move alone ("+0.9%"), its sign saying
-    /// which way; a day that rounds to zero has none (§83).
+    /// which way; a day that rounds to zero has none.
     static func homeDay(_ change: Double?) -> String? {
         change.map { WatchlistRules.change($0 * 100).words }
     }
@@ -694,7 +693,7 @@ extension FeedScreen {
         SettingsStanding.setupPending(chrome)
     }
 
-    /// **THE FIRST RUN (prd §1847).** No account of yours is set up and the
+    /// **THE FIRST RUN.** No account of yours is set up and the
     /// Wallet holds nobody else's: the card says "Set up your wallet" once,
     /// and the watchlist line, the chips and the Wallet's section wait for
     /// the account. Someone who follows an account and made none keeps all
@@ -708,10 +707,10 @@ extension FeedScreen {
         }
     }
 
-    /// A place's row on Home (prd §1930): tight, so the deck stands high.
+    /// A place's row on Home: tight, so the deck stands high.
     static let homePlacePitch: CGFloat = 26
     static let homeChipsGap: CGFloat = DS.Space.s8
-    /// The air under the doors, over the panel's curved edge (prd §1868).
+    /// The air under the doors, over the panel's curved edge.
     /// As much as the balance stands over Public (2026-12-07, user: "more
     /// evenly spaced ... smaller gap at top and more of gap at bottom").
     static let homeDoorsFoot: CGFloat = DS.Space.s6
@@ -720,7 +719,7 @@ extension FeedScreen {
     static let homeStartHeight: CGFloat = 200
 
     /// The choice itself, on the card only while a scope has nothing to
-    /// draw, so that card is never a dead end (§1526).
+    /// draw, so that card is never a dead end.
     @ViewBuilder
     var homeWhoseMenu: some View {
         let offered = WalletWhoseSwitch.offered
@@ -745,7 +744,7 @@ extension FeedScreen {
                     Image(systemName: "chevron.down").dsGlyph(.tick, weight: .bold).accessibilityHidden(true)
                 }
                 .foregroundStyle(DS.textSecondary)
-                // Drawn at the line's height, targeted at the floor (§717).
+                // Drawn at the line's height, targeted at the floor.
                 .dsTapTarget()
             }
             .accessibilityLabel(Text("Whose money"))
@@ -756,7 +755,7 @@ extension FeedScreen {
     // MARK: - Holdings
 
     /// Nobody has built a feed: no category beyond Day and Notes is
-    /// connected. The wallet then takes the room (prd §1858).
+    /// connected. The wallet then takes the room.
     var homeFeedless: Bool {
         !HomeScope.feedCategories(chips: chrome.chipOrder).contains {
             $0 != RoomAccounts.dayRoom && $0 != HomeScope.notesSection
@@ -764,7 +763,7 @@ extension FeedScreen {
     }
 
     /// How many of the Wallet's latest moves Activity shows on Home while
-    /// there is no feed (prd §1864, over §1858's three apps' newest): what
+    /// there is no feed (over §1858's three apps' newest): what
     /// reaches the foot of the screen under a three-token head.
     static let homeFeedlessMoves = 3
 
@@ -832,7 +831,7 @@ extension FeedScreen {
     private var homeWidgets: [WalletSection] {
         var out: [WalletSection] = RoundUps.setting.on ? [.roundUps] : []
         out.append(.spending)
-        // **RISKS IS ALWAYS HERE (prd §1847)**, a widget since the doors
+        // **RISKS IS ALWAYS HERE**, a widget since the doors
         // left the balance (2026-12-17).
         if !walletAccountSlots.allSatisfy(\.id.isEmpty) { out.append(.threats) }
         if !FollowedNews.followed.isEmpty { out.append(.following) }
@@ -964,8 +963,8 @@ extension FeedScreen {
         return (publicUSD.rounded(), privateUSD.rounded())
     }
 
-    /// Each network your public tokens sit on, biggest first. No "Other"
-    /// (prd §1930): Public's figure is these rows' sum.
+    /// Each network your public tokens sit on, biggest first. No "Other":
+    /// Public's figure is these rows' sum.
     func homePublicPlaces() -> [HomePlace] {
         let positions = (portfolioShown?.tokensOnly(appsApart: walletOnAll).positions ?? []).filter { $0.usd > 0 }
         var usd: [String: Double] = [:]
@@ -988,7 +987,7 @@ extension FeedScreen {
                 usd[String(network), default: 0] += position.usd
             }
         }
-        // **LENT MONEY ON ITS NETWORK (prd §1929):** Public counts what Aave
+        // **LENT MONEY ON ITS NETWORK:** Public counts what Aave
         // holds for you (`walletPublicUSD`); each market's dollars go to its
         // network, and the rest of the standing (Round-ups' pot) to Base, so
         // no "Other" row stands for money that has a place.
@@ -1047,7 +1046,7 @@ extension FeedScreen {
         }
         var out: [HomePlace] = []
         if PrivateMove.available {
-            // The place alone (prd §1973 item 7, retiring §1971 item 25's
+            // The place alone (retiring §1971 item 25's
             // network beside it): Home is sums, and every private row on
             // Holdings names its network.
             out.append(HomePlace(id: Self.homePoolsPlace, name: "Privacy Pools",
@@ -1057,7 +1056,7 @@ extension FeedScreen {
             out.append(HomePlace(id: Self.homeRailgunPlace, name: "Railgun", usd: sum(railgunUSD)))
         }
         // Grey like every place: colour is a move or a warning, never a
-        // place (prd §1973 item 3, retiring §1779's ink here).
+        // place (retiring §1779's ink here).
         // Wherever its rows stand (`walletShowsAztec`), so money held there
         // is never left out for want of a prover on this device.
         if aztecStore.isShown {
@@ -1065,7 +1064,7 @@ extension FeedScreen {
         }
         // Your Tacit account, once your co-signer has opened it: its last
         // reading counts, open or closed, as a wallet that could not be
-        // reached stands on its last (prd §825). Nothing before a reading.
+        // reached stands on its last. Nothing before a reading.
         // Three days and no longer, and only while its co-signer is still
         // this account's (`TacitAccount.countedUSD`).
         // A read in progress or a failed one keeps the place too, unpriced,
@@ -1089,7 +1088,7 @@ extension FeedScreen {
             out[i].reading = read.reading
             out[i].datesBalance = out[i].id != Self.homeTacitPlace
         }
-        // By dollars, most first (prd §1973 item 6); one still waiting on a
+        // By dollars, most first; one still waiting on a
         // price keeps its place after the priced ones, never moves by a guess.
         return out.enumerated().sorted { a, b in
             switch (a.element.usd, b.element.usd) {
@@ -1147,7 +1146,7 @@ extension FeedScreen {
 
     // MARK: - The lines
 
-    /// **WATCHLIST (prd §1858):** the token that moved most today, "ETH is up
+    /// **WATCHLIST:** the token that moved most today, "ETH is up
     /// 2.1%"; one that has not moved says so, and one not read yet only that
     /// you watch it.
     @ViewBuilder
@@ -1173,7 +1172,7 @@ extension FeedScreen {
         }
     }
 
-    /// **STATEMENT (was Spending, prd §1870):** the window's total, "$3,410
+    /// **STATEMENT (was Spending):** the window's total, "$3,410
     /// in December"; unread or empty, its name alone.
     @ViewBuilder
     var homeStatementLine: some View {
@@ -1196,7 +1195,7 @@ extension FeedScreen {
                          + Self.statementSpentWords(reading.page, window: reading.window, now: at, mask: mask) : nil) {
             homeOpen(.spending)
         }
-        // Whose money Home shows, as the page reads it (prd §1524), then
+        // Whose money Home shows, as the page reads it, then
         // the reading, after the hand is still (wallet-perf-spec B4).
         .onChange(of: walletSpendingScope, initial: true) { _, scope in
             SpendingReading.shared.narrow(scope)
@@ -1253,7 +1252,7 @@ extension FeedScreen {
         return nil
     }
 
-    /// **FOLLOWING (prd §1969; 2026-12-07, user: "their balance yes that is
+    /// **FOLLOWING (2026-12-07, user: "their balance yes that is
     /// what it should say"):** the wallets you follow are mostly your own
     /// elsewhere, so the line says what they hold together, as each last
     /// read. Never in the balance over it. Only while you follow one.
@@ -1420,12 +1419,12 @@ extension FeedScreen {
         abs(usd) < 0.005 ? "$0" : statementMoney(usd)
     }
 
-    /// **HOME'S DOOR WHILE NO MONEY CARD STANDS (prd §1850):** Account, or the
+    /// **HOME'S DOOR WHILE NO MONEY CARD STANDS:** Account, or the
     /// verb that makes or finishes it, a word (`DSHomeDoor`) leading the page.
     /// Risks left it (owner, 2026-12-20): its widget below is always there, so
     /// the page said it twice.
     ///
-    /// **NOTHING IN IT IS CUT (2026-11-28, #563; §1553).**
+    /// **NOTHING IN IT IS CUT (2026-11-28, #563).**
     @ViewBuilder
     func homeAccountLine() -> some View {
         ViewThatFits(in: .horizontal) {
@@ -1459,10 +1458,10 @@ extension FeedScreen {
     // MARK: - The jumps
 
     /// The Wallet's moves on Home, as their section says it: Activity
-    /// (prd §1857, was "Wallet" under §1812). The rail's Activity page keeps
+    /// (was "Wallet" under §1812). The rail's Activity page keeps
     /// "Wallet", where Activity is the page itself.
     /// Since 2026-12-06 the group's name is not a door: its Transactions
-    /// line is, and that line and its page say one word (prd §2025), so the
+    /// line is, and that line and its page say one word, so the
     /// group keeps "Activity" and the page is "Transactions".
     static var homeWalletName: String {
         #if targetEnvironment(macCatalyst)
@@ -1472,7 +1471,7 @@ extension FeedScreen {
         #endif
     }
 
-    /// The risks found and not yet seen: Home's ask (prd §1843), the count
+    /// The risks found and not yet seen: Home's ask, the count
     /// Home's Risks card wore.
     var homeRisksUnseen: Int {
         homeHeadShown ? risksUnseen : 0

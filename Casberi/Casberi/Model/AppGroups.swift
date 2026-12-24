@@ -1,18 +1,18 @@
 import Foundation
 
-/// Home under category and app headers (prd §1103, §1152, user: "it's
+/// Home under category and app headers (user: "it's
 /// gorgeous today but kind of all blends together" → "do A" → "we want it
 /// consistent" → "the whole point is just to show most recent thing", then
 /// "it looks smarter to be by category and also helps them understand the
 /// app. and their day" → "C is best").
 ///
-/// Home is today (§1136 item 7). Its rows are first sorted into CATEGORY
+/// Home is today. Its rows are first sorted into CATEGORY
 /// sections (`byCategory`), in the person's own category order — the one the
 /// tray and Settings › Feed order read, so rearranging it moves Home too —
 /// and then, inside each section, every app gets a header (`group`), even one
 /// that brought a single thing, and stands as its NEWEST thing: the header is
-/// the door to the rest, as a fold's row was (§377), and nothing under it
-/// counts what it holds back (§902). The apps are ordered by that newest
+/// the door to the rest, as a fold's row was, and nothing under it
+/// counts what it holds back. The apps are ordered by that newest
 /// thing, so a section still reads top-down in time.
 ///
 /// Pure over values (a row's id, source and category are handed in), so
@@ -31,7 +31,7 @@ enum AppGroups {
     }
 
     /// `rows` arrive newest first and leave in sections, one per category, in
-    /// `order` (prd §1152). A category `order` has never heard of follows it
+    /// `order`. A category `order` has never heard of follows it
     /// A–Z; a row with no category at all (`category` answers nil: a note of
     /// yours) is left out: what you did yourself is not news (user,
     /// 2026-12-09, retiring the You section). Rows keep their order inside a section,

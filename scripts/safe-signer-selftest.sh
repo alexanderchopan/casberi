@@ -2,7 +2,7 @@
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi signer self-test, the §913 half — the arithmetic behind the three
 # things the co-signer signs beyond a Safe transaction, and the one way it is
-# asked (prd §913, docs/specs/signer-spec.md §12).
+# asked (docs/specs/signer-spec.md §12).
 #
 #   Casberi/Casberi/Model/SafeTypedData.swift          EIP-712 in general
 #   Casberi/Casberi/Model/SafeStatement.swift          Safe messages, SIWE, Snapshot
@@ -90,7 +90,7 @@ for f in "$PEERREQ" "$PEER" "$TYPED" "$STATEMENT" "$RECOVERY" "$WEBAUTHN" "$STAT
   CODE=$(strip_comments "$f")
   for forbidden in 'personal_sign' 'eth_sign"' 'eth_sendTransaction' 'eth_sendRawTransaction' 'wallet_sendCalls' 'Ethereum Signed Message:\\n32'; do
     printf '%s' "$CODE" | grep -qF -- "$forbidden" \
-      && { echo "✗ $f now contains a $forbidden path — this phone signs a Safe transaction, statement or recovery and nothing else (prd §913)"; exit 1; }
+      && { echo "✗ $f now contains a $forbidden path — this phone signs a Safe transaction, statement or recovery and nothing else"; exit 1; }
   done
 done
 # EIP-191's prefix is allowed in ONE file, for hashing a sign-in's text —
@@ -151,7 +151,7 @@ guard_check() {   # $1 = SafeStatementSigner path, $2 = SafeRecoverySigner path,
   printf '%s' "$st_code" | grep -q 'SafeMessageEncoder.getMessageHashCalldata(message: innerHash)' || return 1
   printf '%s' "$st_code" | grep -q 'guard chain.lowercased() == local.lowercased() else {' || return 1
   # …and the writes go to Safe alone: a known message's signature to the
-  # gateway first and the service second (prd §1249), a new message to the
+  # gateway first and the service second, a new message to the
   # service — three call sites, one signature each time.
   [[ $(printf '%s' "$st_code" | grep -o 'postJSONStatus\|postJSON(' | wc -l | tr -d ' ') -eq 3 ]] || return 1
   # The service's door is reached only when the gateway's did not take it.
@@ -173,7 +173,7 @@ guard_check() {   # $1 = SafeStatementSigner path, $2 = SafeRecoverySigner path,
   printf '%s' "$rc_code" | grep -q 'SafeRecovery.getRecoveryHashCalldata(request)' || return 1
   printf '%s' "$rc_code" | grep -q 'guard chain.lowercased() == local.lowercased() else {' || return 1
   # No write at all from the recovery signer, and no host but Safe's own web
-  # app — the page its landed row opens (§912), which is a door, not a read.
+  # app — the page its landed row opens, which is a door, not a read.
   printf '%s' "$rc_code" | grep -q 'postJSON' && return 1
   for host in $(printf '%s' "$rc_code" | grep -oE 'https://[a-z0-9.-]+' | sort -u); do
     [[ "$host" == https://app.safe.global ]] || return 1
@@ -196,9 +196,9 @@ echo "  ✓ the §913 refusals are in the shipped signers"
 
 # The privacy screen says what the signers do now.
 grep -q 'read back from Safe'"'"'s service by its hash' "$REACH" \
-  || { echo "✗ NetworkReach no longer says a statement is read back from Safe's service (prd §913)"; exit 1; }
+  || { echo "✗ NetworkReach no longer says a statement is read back from Safe's service"; exit 1; }
 grep -q 'passkey factory on the chain is asked to verify' "$REACH" \
-  || { echo "✗ NetworkReach no longer says the Enclave signature is verified by Safe's factory (prd §913)"; exit 1; }
+  || { echo "✗ NetworkReach no longer says the Enclave signature is verified by Safe's factory"; exit 1; }
 
 # --- the driver -------------------------------------------------------------
 cat > "$TMP/main.swift" <<'SWIFT'
@@ -471,7 +471,7 @@ case .failure(let refusal):
     check("an ExecuteRecovery envelope reads as a recovery ask (\(refusal))", false)
 }
 // The same ExecuteRecovery under another name is some other contract's
-// struct, and the door must not read it as this module's (§913 item 4).
+// struct, and the door must not read it as this module's.
 let lookalike = recoveryTyped.replacingOccurrences(of: "\"name\":\"Social Recovery Module\"", with: "\"name\":\"Social Recovery Modules\"")
 check("…the lookalike fixture differs only in its domain name", lookalike != recoveryTyped)
 check("an ExecuteRecovery under another domain name is not a recovery request",

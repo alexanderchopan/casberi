@@ -1,7 +1,7 @@
 import Foundation
 
 /// The CardPointers wire, as MEASURED against the live service on 2026-08-20
-/// (prd §420) — not as read off their docs, which cannot be opened, nor off
+/// — not as read off their docs, which cannot be opened, nor off
 /// their CLI alone, which is where every earlier description of this protocol
 /// came from and which got two things wrong.
 ///
@@ -181,7 +181,7 @@ enum CardPointersWire {
         guard let token = d["access_token"] as? String, !token.isEmpty else { return .unreadable }
         // Absent `is_pro` reads as NOT pro. The pessimistic default is the
         // honest one: claiming a subscription somebody does not have puts them
-        // in front of a room that can never fill (§83).
+        // in front of a room that can never fill.
         return .granted(Token(accessToken: token, isPro: d["is_pro"] as? Bool ?? false))
     }
 }

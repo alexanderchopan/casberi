@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # holdings-check-selftest.sh — the Wallet's holdings checked against Ethereum
-# itself (prd §1825).
+# itself.
 #
 # Compiles the real rules (`Model/HoldingsCheck.swift`, Foundation-only) and
 # drives them: what is picked, when two amounts agree, the two-in-a-row

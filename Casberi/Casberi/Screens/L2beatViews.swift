@@ -1,6 +1,6 @@
 import SwiftUI
 
-// The shared pieces every L2BEAT surface draws (prd §428).
+// The shared pieces every L2BEAT surface draws.
 //
 // THE STRIP IS FIVE CELLS AND ALWAYS FIVE. Measured 2026-08-21, all 105 projects L2BEAT
 // lists carry all five risks — so unlike §419's ratings bar, which had to be gated behind a
@@ -37,7 +37,7 @@ struct L2beatStrip: View {
 			}
 		}
 		.frame(height: height)
-		// §299: a drawing sized from data earns an entrance, and it wipes from the leading
+		// a drawing sized from data earns an entrance, and it wipes from the leading
 		// edge so the cells arrive in the order they are read. Honours Reduce Motion.
 		.chartWipe(reduceMotion: reduceMotion)
 		.accessibilityElement()
@@ -76,7 +76,7 @@ struct L2beatStripKey: View {
 
 	var body: some View {
 		// One wipe over the whole key rather than one per cell: it is a single object
-		// arriving, and it arrives in the order it is read (§299, and it honours Reduce
+		// arriving, and it arrives in the order it is read (and it honours Reduce
 		// Motion through the same modifier the bare strip uses).
 		HStack(alignment: .top, spacing: 2) {
 			ForEach(L2beatRiskAxis.allCases, id: \.self) { axis in
@@ -123,7 +123,7 @@ struct L2beatStripKey: View {
 /// ladder says so rather than being shown as a zero, because "not staged" and "Stage 0" are
 /// different claims and only one of them is a rung.
 ///
-/// A FACT, so no capsule (prd §746) — the stage's ink ramp (primary for 1 and 2, secondary for
+/// A FACT, so no capsule — the stage's ink ramp (primary for 1 and 2, secondary for
 /// 0, tertiary for none) is what said which rung, and the ink stays. It does not go through
 /// `DSStamp` because a stamp's weights are states (good, waiting, urgent) and a stage is a rung
 /// on someone else's ladder; forcing Stage 2 into "good" would be this app grading the chain.

@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import SwiftData
 
-/// Recently Deleted's archive on disk (prd §985). `NoteTrashRules` owns the
+/// Recently Deleted's archive on disk. `NoteTrashRules` owns the
 /// window; this owns the files.
 ///
 /// **This device only, deliberately.** The delete still reaches every device
@@ -67,7 +67,7 @@ final class NoteTrash {
         guard entries.contains(where: { $0.id == entry.id }) else { return nil }
         let picture = entry.hasPicture ? try? Data(contentsOf: file(entry.id, "picture")) : nil
         let audio = entry.hasAudio ? try? Data(contentsOf: file(entry.id, "audio")) : nil
-        // A voice note is its audio, and a locked note its sealed box (§982):
+        // A voice note is its audio, and a locked note its sealed box:
         // with the bytes gone there is nothing to put back.
         if entry.hasAudio && audio == nil { return nil }
         let thing = Thing(id: entry.id, kind: ThingKind(rawValue: entry.kind) ?? .note,

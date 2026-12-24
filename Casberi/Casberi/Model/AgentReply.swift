@@ -1,6 +1,6 @@
 import Foundation
 
-/// The answer, split so it can be SET rather than poured (prd §581).
+/// The answer, split so it can be SET rather than poured.
 ///
 /// Every ask surface before this one drew the question, the destination's name
 /// and the reply in the same bold sans on the same ink, at 40 / 24 / 20, and

@@ -1,7 +1,7 @@
 import Foundation
 import LocalAuthentication
 
-/// **YOUR ACCOUNT ON CHAIN (prd §1424): the reads, and the one send.** Public
+/// **YOUR ACCOUNT ON CHAIN: the reads, and the one send.** Public
 /// nodes for the reads, public ERC-4337 bundlers for the send, all keyless and
 /// tried in order (`YourAccountOp.Network`), every request through
 /// `IngestSupport`'s one transport so the ledger sees its host. Nothing here
@@ -21,7 +21,7 @@ enum YourAccountChain {
     struct Failure: Error, Equatable {
         let message: String
         /// Whose words these are, when they are not the app's: Move draws the
-        /// service's mark in place of its name (§1442n, user: "if we say
+        /// service's mark in place of its name (user: "if we say
         /// relay we should show their logo. and not say 'said'").
         var from: String? = nil
         /// Refused for good: the simulation says it would fail, so asking
@@ -99,7 +99,7 @@ enum YourAccountChain {
             }
             return verified
         }
-        // YOUR OWN NODE (prd §1517): that network's reads go to it and to
+        // YOUR OWN NODE: that network's reads go to it and to
         // nothing else, directly — falling back to the list would send your
         // address where you said not to.
         if let own = OwnNodeStore.settings.address(for: net.chainId) {
@@ -145,7 +145,7 @@ enum YourAccountChain {
                 waiting -= 1
                 if let result = said.result, !(result is NSNull) { return Said(result: result, error: nil, refused: false) }
                 if let error = said.error { last = error }
-                // **A BUSY NODE IS NOT A REFUSAL (prd §1597).** A call the node
+                // **A BUSY NODE IS NOT A REFUSAL.** A call the node
                 // itself refused (a revert) would be refused by the next the same
                 // way; a 429 is the node's load, not the call: `mainnet.base.org`
                 // answered 20 of 60 balance reads in a burst over one circuit
@@ -170,7 +170,7 @@ enum YourAccountChain {
     /// (an AA code, a signature) is the answer, never an outage to route past.
     static func bundler(_ net: Network, _ method: String, _ params: [Any]) async throws -> Any {
         var last = "No bundler answered on \(net.name)"
-        // **ONLY PRICING TAKES LONG (prd §1601).** A send, a receipt or a gas
+        // **ONLY PRICING TAKES LONG.** A send, a receipt or a gas
         // price is as small as a node's read: 20s over Tor, then the next
         // circuit, never the minute (twice) every bundler call waited.
         //
@@ -253,7 +253,7 @@ enum YourAccountChain {
         return try outcome.get()
     }
 
-    /// Pimlico's own methods (`pimlico_*`, `pm_*`, prd §2075), asked of
+    /// Pimlico's own methods (`pimlico_*`, `pm_*`), asked of
     /// Pimlico alone: no other bundler on the list knows them, and its
     /// "method not found" must never stand in for Pimlico's own refusal.
     static func pimlico(_ net: Network, _ method: String, _ params: [Any]) async throws -> Any {
@@ -287,7 +287,7 @@ enum YourAccountChain {
         return up.formatted(.number.precision(.significantDigits(1...2)).locale(Locale(identifier: "en_US_POSIX")))
     }
 
-    /// A bundler's refusal in the app's words (prd §1461 item 4): the ones
+    /// A bundler's refusal in the app's words: the ones
     /// a person can meet are said as what happened; the rest keep the
     /// bundler's, which name an AA code the logs can be read by.
     static func worded(_ error: String, on net: Network) -> String {
@@ -380,7 +380,7 @@ enum YourAccountChain {
 
     /// Where a send stands, for the page to say.
     /// `cosigning`: Face ID has passed and the Signer's wallet is asked
-    /// (prd §1601: the foot said "Confirm with Face ID" for all of it).
+    /// (the foot said "Confirm with Face ID" for all of it).
     enum Stage: Equatable { case preparing, signing, cosigning, sending, landing }
 
     struct Sent: Equatable {
@@ -407,7 +407,7 @@ enum YourAccountChain {
         let sign: (_ digest: [UInt8], _ reason: String) async throws -> (r: [UInt8], s: [UInt8])
     }
 
-    /// The account's Signer (prd §1447 item 16): an address of the person's
+    /// The account's Signer: an address of the person's
     /// own, an owner of the Safe, asked for `r ‖ s ‖ v` over the SafeOp hash
     /// when an operation needs both keys.
     struct CoSigner {
@@ -461,7 +461,7 @@ enum YourAccountChain {
         try await transact(payments.map(Item.send), reason: reason, dryRun: dryRun, coSigner: coSigner, report: report, stage: stage).sent
     }
 
-    // MARK: - Recovery (prd §1427)
+    // MARK: - Recovery
 
     /// Where the recovery key stands for the account on one network.
     enum RecoveryState: Equatable {
@@ -489,7 +489,7 @@ enum YourAccountChain {
 
     /// The one account a real install may run on before the adapter path is
     /// proven: a throwaway named by address in DEBUG (`-adapterThrowaway
-    /// <0x…>`), never in a build anyone else runs (prd §1447 item 13).
+    /// <0x…>`), never in a build anyone else runs.
     private static func throwaway(_ account: String) -> Bool {
         #if DEBUG
         guard let named = UserDefaults.standard.string(forKey: "adapterThrowaway") else { return false }
@@ -503,7 +503,7 @@ enum YourAccountChain {
     private static let fallbackHandlerSlot = "0x6c9a6c4a39284e37ed1cf53d337577d14212a4870fb976a4366c693b939918d5"
 
     /// The contract the account answers through on `net`: the 7579 adapter
-    /// once it is the fallback handler (prd §1447 item 11), else the module.
+    /// once it is the fallback handler, else the module.
     static func accountEntry(_ net: Network, _ account: String) async throws -> YourAccountOp.Entry {
         guard let word = try await rpc(net, "eth_getStorageAt", [account, fallbackHandlerSlot, "latest"]) as? String,
               let bytes = SafeABI.hexBytes(word), bytes.count == 32 else {
@@ -513,7 +513,7 @@ enum YourAccountChain {
         return WalletWatch.sameAddress(handler, YourAccount7579.adapter) ? .adapter : .module4337
     }
 
-    /// The Safe's threshold: how many owners a transaction needs (prd §1447).
+    /// The Safe's threshold: how many owners a transaction needs.
     static func threshold(_ net: Network, _ account: String) async throws -> Int {
         let answer = try await ethCall(net, to: account, data: YourAccount.sel("getThreshold()"))
         guard let n = SafeCall.decodeUInt(answer) else {
@@ -522,7 +522,7 @@ enum YourAccountChain {
         return n
     }
 
-    /// The account onto Safe's 7579 adapter (prd §1447 item 11): one
+    /// The account onto Safe's 7579 adapter: one
     /// operation, signed by this phone. SIMULATION ONLY until the adapter's
     /// send path is built and proven — after a real install every send must
     /// speak the adapter's encoding, and today's would be refused.
@@ -553,7 +553,7 @@ enum YourAccountChain {
         return Sent(outcome: await settle(outcome, net, account, next: next, x: nextKey.x), network: net)
     }
 
-    // MARK: - A session left standing (prd §1447 item 14, retired by §2074)
+    // MARK: - A session left standing (retired by §2074)
 
     /// Every session the account has on Smart Sessions.
     static func sessionIds(_ net: Network, _ account: String) async throws -> [[UInt8]] {
@@ -566,8 +566,8 @@ enum YourAccountChain {
     }
 
     /// What the keys chosen at Create add to the operation that opens the
-    /// account on `net` (prd §1457): the recovery key, the Signer, and both
-    /// keys required, last, while this phone alone still signs (§1570). Nil
+    /// account on `net`: the recovery key, the Signer, and both
+    /// keys required, last, while this phone alone still signs. Nil
     /// when nothing was chosen.
     static func setupCalls(_ net: Network, _ account: String) async throws -> [YourAccountOp.Call]? {
         let choice = YourAccountSetup.choice(for: account) ?? YourAccountSetup.Choice()
@@ -582,7 +582,7 @@ enum YourAccountChain {
         }
         if let owner = choice.signer {
             calls.append(YourAccountOp.addOwnerCall(account: account, owner: owner, threshold: 1))
-            // Required at Create (prd §1570): both keys, last, while this
+            // Required at Create: both keys, last, while this
             // phone alone still signs. No allowance: it is retired.
             if choice.required {
                 calls.append(YourAccountOp.Call(operation: 0, to: account, value: YourAccount.w(0),
@@ -592,18 +592,18 @@ enum YourAccountChain {
         return calls.isEmpty ? nil : calls
     }
 
-    // MARK: - The co-signer (prd §1570)
+    // MARK: - The co-signer
 
     /// The account's Signers on `net`: owners whose key someone holds —
     /// neither this phone's shared passkey signer nor a recovery key's
-    /// contract, nor a key exported from this phone (prd §1493), which no
+    /// contract, nor a key exported from this phone, which no
     /// wallet here is asked to sign with.
     static func signers(_ net: Network, _ account: String) async throws -> [String] {
         let asked = try await owners(net, account).filter { owner in
             owner.caseInsensitiveCompare(YourAccount.sharedSigner) != .orderedSame
                 && !YourAccountExport.isExported(owner, for: account)
         }
-        // Every owner's code at once (prd §1601), in the account's order.
+        // Every owner's code at once, in the account's order.
         let contract = try await withThrowingTaskGroup(of: (Int, Bool).self) { group in
             for (i, owner) in asked.enumerated() { group.addTask { (i, try await isContract(net, owner)) } }
             var found: [Int: Bool] = [:]
@@ -634,7 +634,7 @@ enum YourAccountChain {
         return Sent(outcome: await settle(outcome, net, account, next: next, x: nextKey.x), network: net)
     }
 
-    /// **OFF WITHOUT THE CO-SIGNER (prd §1647, user: "user should be able to
+    /// **OFF WITHOUT THE CO-SIGNER (user: "user should be able to
     /// just turn off cosigner and do it").** The same calls as
     /// `turnOffLimit`, signed by the two owners this iPhone holds: its own
     /// key through the shared signer and the recovery key through its
@@ -673,7 +673,7 @@ enum YourAccountChain {
     /// **CO-SIGNER REQUIRED (user, 2026-10-27: "we should just turn cosigner
     /// on or off"; the spend limit's allowance retired).** Every send and swap
     /// needs both keys on `net`: from one key this phone alone raises it; an
-    /// allowance still standing (§1455) has its sessions removed, which both
+    /// allowance still standing has its sessions removed, which both
     /// keys sign. Nil when nothing was to change.
     static func requireCoSigner(on net: Network, coSigner: CoSigner?, reason: String,
                                 stage: @escaping @Sendable (Stage) async -> Void) async throws -> Sent? {
@@ -772,7 +772,7 @@ enum YourAccountChain {
         return Sent(outcome: await settle(outcome, net, account, next: next, x: nextKey.x), network: net)
     }
 
-    /// Add a key held outside Casberi on `net` (prd §1432): one operation,
+    /// Add a key held outside Casberi on `net`: one operation,
     /// signed by this iPhone, creating the account there when it is not there
     /// yet, that makes `owner` an owner at threshold 1 and moves to the next
     /// key. Refused for anything but a plain address — a contract (an
@@ -806,7 +806,7 @@ enum YourAccountChain {
         return Sent(outcome: await settle(outcome, net, account, next: next, x: nextKey.x), network: net)
     }
 
-    /// Take a plain-key owner off `net` (prd §1493: an exported key's
+    /// Take a plain-key owner off `net` (an exported key's
     /// Remove): one operation, signed by this phone, keeping the threshold.
     /// Already gone is done.
     static func removeOwnerKey(_ owner: String, on net: Network, reason: String,
@@ -926,16 +926,16 @@ enum YourAccountChain {
         return .landed(transaction: tx, rotated: await rotated(net, account, to: next, x: x))
     }
 
-    // MARK: - Round-ups to another network (prd §1452), through NEAR Intents
+    // MARK: - Round-ups to another network, through NEAR Intents
 
-    /// A round-up's buy (prd §1452): `units` of the network's dollar, for
+    /// A round-up's buy: `units` of the network's dollar, for
     /// `target`.
     struct RoundUpBuy: Equatable, Sendable {
         let units: String
         let target: RoundUps.Target
     }
 
-    /// A deposit address for a round-up (prd §1452): send `currency` on
+    /// A deposit address for a round-up: send `currency` on
     /// `origin` to it and NEAR Intents delivers `target` to the account.
     /// `NearIntents.check` refuses an answer that names anyone else, another
     /// route or another amount.
@@ -991,7 +991,7 @@ enum YourAccountChain {
     /// the least it must pay.
     typealias Step = (calls: [YourAccountOp.Call], swap: (buy: YourAccountOp.Token, minimum: String)?)
 
-    /// What running the calls said (prd §1509 item 1): the verdict Details
+    /// What running the calls said: the verdict Details
     /// draws, what each swap paid (nil for a send), and whether a swap's
     /// route paid less than its minimum.
     struct Simulated: Equatable, Sendable {
@@ -1000,7 +1000,7 @@ enum YourAccountChain {
         var paysLess = false
     }
 
-    /// **WHAT COMES BACK, PROVEN BEFORE FACE ID (prd §1440, §1509).** The
+    /// **WHAT COMES BACK, PROVEN BEFORE FACE ID.** The
     /// account's calls, run in order by the network's own node
     /// (`eth_simulateV1`, as the account, against the real state), with the
     /// bought token's balance read around each swap. Never throws: a node
@@ -1038,7 +1038,7 @@ enum YourAccountChain {
         }
         var block: [String: Any] = ["calls": calls]
         #if DEBUG
-        // `-moveSimulateETH <wei>` (DEBUG, prd §1542): the simulation runs as
+        // `-moveSimulateETH <wei>` (DEBUG): the simulation runs as
         // if the account held this much ETH, so a swap's preview can be seen
         // passing on a simulator with no funded account. A state override
         // only: nothing is held, and `transact` refuses to sign under it.
@@ -1095,8 +1095,8 @@ enum YourAccountChain {
     }
 
     /// The simulation as signing reads it: a swap is refused unless it was
-    /// checked and pays its minimum (§1440); a send the node refuses is
-    /// refused, and one no node would check goes as before (prd §1509).
+    /// checked and pays its minimum; a send the node refuses is
+    /// refused, and one no node would check goes as before.
     static func require(_ s: Simulated, on net: Network, swaps: Bool) throws {
         switch s.checked {
         case .notChecked:
@@ -1119,9 +1119,9 @@ enum YourAccountChain {
         /// The quote the page showed; the pools are asked afresh at signing.
         let quote: YourAccountSwap.Quote
         /// Where what it buys arrives, when that is another network: Across
-        /// carries it (prd §1555). Nil for a swap on `network` itself.
+        /// carries it. Nil for a swap on `network` itself.
         var to: Network? = nil
-        /// Someone else is paid what crosses (prd §1770): their address on
+        /// Someone else is paid what crosses: their address on
         /// `to`, and the name To read it under.
         var payee: String? = nil
         var payeeName: String? = nil
@@ -1130,7 +1130,7 @@ enum YourAccountChain {
         var crosses: Bool { to.map { $0 != network } ?? false }
     }
 
-    /// One thing in a transaction: a send or a swap (prd §1436, batch swaps).
+    /// One thing in a transaction: a send or a swap (batch swaps).
     enum Item: Equatable, Identifiable, Sendable {
         case send(YourAccountOp.Payment)
         case swap(Swap)
@@ -1156,16 +1156,16 @@ enum YourAccountChain {
         var bought: [String?] = []
         /// The round-up's buy did not go with this send — the session key
         /// signed it alone, or no pool would buy — so its change keeps
-        /// counting (prd §1545).
+        /// counting.
         var roundUpWaits = false
-        /// A swap to another network it sent (prd §1555), as the Wallet keeps it.
+        /// A swap to another network it sent, as the Wallet keeps it.
         var crossing: YourAccountAcross.Crossing? = nil
-        /// Round-ups into your private balance rode this operation (prd §1567).
+        /// Round-ups into your private balance rode this operation.
         var rode = false
     }
 
     /// One transaction, assembled and simulated, everything but its gas and
-    /// its signature (prd §1509): what Details previews and what Face ID
+    /// its signature: what Details previews and what Face ID
     /// signs are built by this one function, so they cannot drift apart.
     struct Assembled {
         let items: [Item]
@@ -1190,16 +1190,16 @@ enum YourAccountChain {
         let nextKey: (x: [UInt8], y: [UInt8])
         let signer: Signer
         /// A round-up's buy that no pool would make: the send goes, and the
-        /// change keeps counting (prd §1545).
+        /// change keeps counting.
         var roundUpWaits = false
-        /// A swap to another network (prd §1555): the note the Wallet keeps,
+        /// A swap to another network: the note the Wallet keeps,
         /// and whether ETH was proven to arrive as ETH (nil: not asked, or
         /// the node would not simulate).
         var crossing: YourAccountAcross.Crossing? = nil
         var arrives: Bool? = nil
 
         /// The network's dollar this transaction's swaps leave in the account
-        /// at least, each at its minimum (prd §2079): what can pay a fee taken
+        /// at least, each at its minimum: what can pay a fee taken
         /// after the send. None when it crosses to another network, since
         /// what its swap buys there leaves.
         var dollarIn: String { Self.dollarIn(steps, dollar: YourAccountOp.dollar(on: net), crossing: crossing != nil) }
@@ -1215,7 +1215,7 @@ enum YourAccountChain {
         var mustCheck: Bool { steps.contains { $0.swap != nil } || crossing != nil }
     }
 
-    /// **EVERY SEND AND SWAP IN ONE OPERATION (prd §1436, §1539).** Each swap
+    /// **EVERY SEND AND SWAP IN ONE OPERATION.** Each swap
     /// is quoted afresh off the pools and its calls checked (`YourAccountSwap.
     /// checked`: the network's pinned routers, exactly the amount sold);
     /// approvals go first, once per token for the sum; then the sends and
@@ -1224,7 +1224,7 @@ enum YourAccountChain {
     /// call succeeds and every swap pays its minimum. The pool settles in the
     /// same transaction, so a landed operation is a finished swap.
     ///
-    /// **WHAT DETAILS SHOWED IS WHAT IS SIGNED (prd §1509).** A preview of
+    /// **WHAT DETAILS SHOWED IS WHAT IS SIGNED.** A preview of
     /// these same items, made under a minute ago on the same route, is signed
     /// as it stands — its quotes, its gas, its hash — after its simulation is
     /// run once more; anything older is assembled and priced afresh.
@@ -1301,22 +1301,22 @@ enum YourAccountChain {
             }
         }
         // ETH sent to another network must be proven to arrive as ETH: the
-        // handler's message run on the receiving network (prd §1555).
-        // So must a swap on arrival: the handler and the swap run there (prd §1566).
+        // handler's message run on the receiving network.
+        // So must a swap on arrival: the handler and the swap run there.
         if let crossing = a.crossing, a.sold.contains(where: { $0.across.map(YourAccountAcross.viaHandler) == true }),
            a.arrives != true {
             throw Failure(message: String(localized: "Could not check that \(crossing.symbol) arrives on \(YourAccountAcross.networkName(crossing.to)), so nothing was signed"))
         }
         let swaps = a.steps.compactMap(\.swap)
         // Kept before Face ID, and only once the recheck has passed (prd
-        // §1601: a kept preview's recheck now runs beside the reads, and a
+        // a kept preview's recheck now runs beside the reads, and a
         // refused one must leave no crossing or buy behind).
         let crossingNow = a.crossing, waits = a.roundUpWaits
         let keepBeforeFaceID: @Sendable () -> Void = {
             // The crossing is kept before Face ID, so the Wallet shows it however
             // the app is left; it gets its transaction once it lands.
             if let crossing = crossingNow, !dryRun { YourAccountAcross.note(crossing) }
-            // An exchange buy is known later by its own transaction (prd §1545):
+            // An exchange buy is known later by its own transaction:
             // kept before Face ID, so a send that lands while the app is away
             // still reads as the buy.
             if let roundUp, !dryRun, !waits, roundUp.target.onExchanges(from: net.chainId) {
@@ -1451,7 +1451,7 @@ enum YourAccountChain {
         for item in items {
             switch item {
             case .swap(let s) where s.crosses:
-                // **TO ANOTHER NETWORK, THROUGH ACROSS (prd §1555).** Alone in
+                // **TO ANOTHER NETWORK, THROUGH ACROSS.** Alone in
                 // its transaction (Move keeps it so), so the Wallet can show
                 // the whole transaction as the one crossing.
                 guard items.count == 1, let dest = s.to else {
@@ -1492,7 +1492,7 @@ enum YourAccountChain {
                 approvals += checked.approvals
                 steps.append((calls, nil))
                 // What Across pays there: the token bought, or for a swap on
-                // arrival (prd §1566) the bridged token the handler swaps.
+                // arrival the bridged token the handler swaps.
                 let landing = YourAccountAcross.token(leg.asset, on: dest)
                 let lands = leg.swap == nil ? s.buy : landing
                 stepWords.append(Words.crossing(figure(leg.inputAmount, bridged), bridged.symbol, to: dest.name,
@@ -1509,7 +1509,7 @@ enum YourAccountChain {
                                       to: YourAccountAcross.spoke(net.chainId) ?? account, toName: "Across"))
                 let refund = leg.asset == .eth ? (contract: YourAccountSwap.book(net.chainId)?.weth ?? "", symbol: "WETH")
                                                : (contract: net.dollar.lowercased(), symbol: net.dollarSymbol)
-                // A swap on arrival (prd §1566): its minimum until the arrival
+                // A swap on arrival: its minimum until the arrival
                 // is met, and the bridged token, exactly, if it falls back.
                 let there = leg.swap
                 let fallback = YourAccountAcross.bridged(leg.asset, on: dest.chainId)
@@ -1525,7 +1525,7 @@ enum YourAccountChain {
                     refundDecimals: bridged.decimals == s.buy.decimals ? nil : bridged.decimals,
                     payee: s.payee?.lowercased(), payeeName: s.payeeName)
                 // ETH's unwrap and a swap on arrival run on the other network:
-                // proven there before Face ID (prd §1555, §1566).
+                // proven there before Face ID.
                 if YourAccountAcross.viaHandler(leg) {
                     let proving = leg
                     arriving = Task { await arrivalCheck(dest, leg: proving, account: account) }
@@ -1540,7 +1540,7 @@ enum YourAccountChain {
                 stepWords.append(Words.send(figure(p.amount, p.token), p.token.symbol, to: p.toName ?? Words.short(p.to)))
                 if let c = p.token.contract { symbols[c.lowercased()] = p.token.symbol }
             case .swap(let s) where YourAccountSwap.wrap(sell: s.sell, buy: s.buy, chainId: net.chainId) != nil:
-                // **WETH AND ETH, ONE FOR ONE (prd §1559).** One call to the
+                // **WETH AND ETH, ONE FOR ONE.** One call to the
                 // network's WETH, checked; the simulation holds it to exactly
                 // what is sold coming back.
                 let quote = try await swapQuote(net, sell: s.sell, buy: s.buy, amount: s.amount, account: account)
@@ -1578,7 +1578,7 @@ enum YourAccountChain {
                                       to: quote.route?.venue.router ?? account, toName: nil))
             }
         }
-        // Round-ups (prd §1452, §1545): what the change has reached, last,
+        // Round-ups: what the change has reached, last,
         // its dollars counted with the sends' before any prompt. A token on
         // this network is bought on the exchanges, as Swap buys: quoted off
         // the pools, its calls checked, its approval summed with the rest and
@@ -1623,7 +1623,7 @@ enum YourAccountChain {
                 do {
                     let deposit = try await depositAddress(from: net, currency: net.dollar, to: roundUp.target,
                                                            amount: roundUp.units, account: account)
-                    // So the landed send to it reads as this buy, never as spending (prd §1523).
+                    // So the landed send to it reads as this buy, never as spending.
                     RoundUps.noteDeposit(deposit.address, target: roundUp.target)
                     let payment = YourAccountOp.Payment(network: net, token: dollar, amount: roundUp.units,
                                                         to: deposit.address, toName: "NEAR Intents")
@@ -1651,11 +1651,11 @@ enum YourAccountChain {
         for call in approvalCalls {
             let contract = call.to.lowercased()
             let token = sold.first { $0.token.contract?.lowercased() == contract }?.token
-                // A dollar a swap bought first, crossing (prd §1555).
+                // A dollar a swap bought first, crossing.
                 ?? (contract == net.dollar.lowercased() ? YourAccountOp.dollar(on: net) : nil)
             let units = SafeCalldata.decimal(Array(call.data.suffix(32)))
             // The spender is the router, named by its exchange, or Across's
-            // SpokePool (prd §1555).
+            // SpokePool.
             let spenderAddress = SafeABI.hex(Array(call.data[16..<36]))
             let spender = YourAccountSwap.exchange(ofRouter: spenderAddress)
                 ?? (YourAccountAcross.isSpoke(spenderAddress) ? "Across" : YourAccount.short(spenderAddress))
@@ -1668,10 +1668,10 @@ enum YourAccountChain {
         // the account is on the network, its key): it waits on none of them.
         let simulatedSteps = steps, simulatedSymbols = symbols
         async let simulating = check(net, account: account, approvals: approvalCalls, steps: simulatedSteps, symbols: simulatedSymbols)
-        // Kept once on (prd §1602): an account never leaves a network, and
+        // Kept once on: an account never leaves a network, and
         // "not on it" is always asked again.
         let deployed = try await knownDeployed(net, account)
-        // The keys chosen at Create (prd §1457): with the operation that
+        // The keys chosen at Create: with the operation that
         // opens the account on this network, after everything it sends.
         var tail = ""
         if !deployed { words.append(Words.opens(network: net.name)) }
@@ -1701,7 +1701,7 @@ enum YourAccountChain {
         return AssembledParts(assembled: assembled, approvalCount: approvalCalls.count, symbols: symbols)
     }
 
-    // MARK: - Revoke (prd §1437)
+    // MARK: - Revoke
 
     /// Take back what the account let others spend: every revoke on one
     /// network in one operation, signed by this iPhone, with the key change.
@@ -1734,7 +1734,7 @@ enum YourAccountChain {
         return Sent(outcome: await settle(outcome, net, account, next: next, x: nextKey.x), network: net)
     }
 
-    // MARK: - Private money's contract calls (prd §1563)
+    // MARK: - Private money's contract calls
 
     /// **YOUR ACCOUNT SENDS PRIVATE MONEY'S CALLS ON ETHEREUM.** The keystore
     /// registration (the account is the owner of its private account), a
@@ -1787,7 +1787,7 @@ enum YourAccountChain {
         return Sent(outcome: await settle(outcome, net, account, next: next, x: nextKey.x), network: net)
     }
 
-    /// **LEND'S CALLS TAKE THE SAME PATH (prd §1674):** run against the real
+    /// **LEND'S CALLS TAKE THE SAME PATH:** run against the real
     /// state as the account, then one Face ID operation; a call that fails,
     /// or a node that will not simulate, signs nothing. `AaveLend.checked`
     /// has already held every call to the market's asset and Pool.
@@ -1796,7 +1796,7 @@ enum YourAccountChain {
         try await privateCalls(list, on: net, reason: reason, stage: stage)
     }
 
-    /// **AN APP'S TRANSACTION TAKES THE SAME PATH (prd §1700k):** a call an
+    /// **AN APP'S TRANSACTION TAKES THE SAME PATH:** a call an
     /// app in Apps on Aztec's browser asked for, after its sheet said what it
     /// does. Run against the real state as the account, then Face ID; a call
     /// that fails, or a node that will not simulate, signs nothing. An
@@ -1832,7 +1832,7 @@ enum YourAccountChain {
                                 usdcIn: String = "0",
                                 report: @escaping @Sendable (String) -> Void = { _ in },
                                 stage: @escaping @Sendable (Stage) async -> Void) async throws -> Sent.Outcome {
-        // **EVERY READ BEFORE FACE ID AT ONCE (prd §1601, user: "it should be
+        // **EVERY READ BEFORE FACE ID AT ONCE (user: "it should be
         // seamless and lightning fast").** Each is a round trip of a second
         // or more over Tor, and they were asked one after another: the
         // account's contract, its threshold, its nonce, the ETH and the fee
@@ -1842,12 +1842,12 @@ enum YourAccountChain {
         let tokens = dryRun ? [] : payments.map(\.token).filter { $0.contract != nil }.reduce(into: [YourAccountOp.Token]()) { kept, token in
             if !kept.contains(where: { $0.contract!.lowercased() == token.contract!.lowercased() }) { kept.append(token) }
         }
-        // A second passkey of this iPhone's (prd §1647) or the Signer, never both.
+        // A second passkey of this iPhone's or the Signer, never both.
         guard coSigner == nil || alsoSigner == nil else {
             throw Failure(message: String(localized: "This send could not be written"))
         }
         let given = coSigner
-        // The account's contract and threshold as kept (prd §1602).
+        // The account's contract and threshold as kept.
         func entryNow() async throws -> YourAccountOp.Entry { deployed ? try await knownEntry(net, account) : .module4337 }
         func needsSigner() async throws -> Bool { given == nil && alsoSigner == nil && deployed ? try await knownThreshold(net, account) >= 2 : false }
         func nonceNow() async throws -> UInt64? { deployed ? try await nonce(net, account) : nil }
@@ -1869,10 +1869,10 @@ enum YourAccountChain {
         // The fee, beside the nonce and the rest: nothing pinned means
         // `build` would ask it after them. One that fails is asked again there.
         async let feeRead: (maxFee: UInt64, tip: UInt64)? = pinned == nil ? try? gasPrice(on: net) : nil
-        // Which contract this account answers through on this network
-        // (prd §1447 item 11): the 4337 module, or the 7579 adapter.
+        // Which contract this account answers through on this network:
+        // the 4337 module, or the 7579 adapter.
         let entry = try await entryRead
-        // **BOTH KEYS MEAN BOTH KEYS, FOR EVERYTHING (prd §1456).** With the
+        // **BOTH KEYS MEAN BOTH KEYS, FOR EVERYTHING.** With the
         // spend limit on, every operation the owners sign — a recovery key
         // set up, a Signer added, an approval revoked, recovery itself — needs
         // the Signer as well; one that came without it is given it here.
@@ -1893,8 +1893,8 @@ enum YourAccountChain {
         }
 
         // Enough ETH for everything it sends and the most the fee can be, or
-        // (prd §1780) the fee from the account's USDC where the network has
-        // Circle's paymaster, or Pimlico's (§2075), and ETH is short for the
+        // the fee from the account's USDC where the network has
+        // Circle's paymaster, or Pimlico's, and ETH is short for the
         // fee alone. The ETH a
         // send moves is never fronted.
         guard let onHand = await ethRead else {
@@ -1952,7 +1952,7 @@ enum YourAccountChain {
         // Asked now, beside the balances still on their way.
         let hash = YourAccountOp.safeOpHash(op, chainId: net.chainId)
         let opNow = op
-        // **ASKED WITH THE PREVIEW, WHEN IT IS THIS OPERATION (prd §1605).**
+        // **ASKED WITH THE PREVIEW, WHEN IT IS THIS OPERATION.**
         // The same bytes to the same contract give the same answer: one the
         // preview asked for its own operation stands for this one only when
         // the two hash alike (nonce, gas and calls included) through the
@@ -1973,7 +1973,7 @@ enum YourAccountChain {
         // it is paid that way, was held to above).
         let fee = String(maxCost)
         // Every token the transaction moves, whatever list it came from
-        // (prd §1438: the sentence sends and swaps any token you hold).
+        // (the sentence sends and swaps any token you hold).
         let tokensHeld = await tokenRead
         for token in tokens {
             guard let total = out[token.contract!] else { continue }
@@ -1999,7 +1999,7 @@ enum YourAccountChain {
             ?? String(localized: "fee up to \(feeText) ETH")
         let (r, s) = try await signer.sign(digest, reason + " · " + feeWords)
         // The exact bytes, checked by Safe's passkey factory before they go:
-        // asked while the Signer is (prd §1601), and answered before anything is sent.
+        // asked while the Signer is, and answered before anything is sent.
         guard let assertion = SafeWebAuthn.signatureBytes(r: r, s: s),
               let check = SafeWebAuthn.isValidSignatureForSignerCalldata(message: hash, signature: assertion, x: signer.x, y: signer.y),
               let checkBytes = SafeABI.hexBytes(check),
@@ -2017,7 +2017,7 @@ enum YourAccountChain {
         }
         op.signature = signature
         if let alsoSigner {
-            // This iPhone's other key (prd §1647), over the same digest,
+            // This iPhone's other key, over the same digest,
             // checked by the factory like the first; then the Safe is asked
             // whether the two together are its signatures.
             await stage(.signing)
@@ -2068,7 +2068,7 @@ enum YourAccountChain {
             guard let both = YourAccountOp.bothSignatures(r: r, s: s, owner: signer.owner, signer: coSigner.owner, ecdsa: ecdsa) else {
                 throw Failure(message: String(localized: "The signature did not check out, so nothing was sent"))
             }
-            // Both keys live on the adapter (prd §1447 item 16).
+            // Both keys live on the adapter.
             guard entry == .adapter, let operationData else {
                 throw Failure(message: String(localized: "A spend limit is not available yet"))
             }
@@ -2105,7 +2105,7 @@ enum YourAccountChain {
     /// The operation `operate` signs, built and priced but unsigned: its
     /// callData with the key change, its nonce (or its creation), a dummy
     /// signature of the right shape, the bundler's estimate. The preview
-    /// (prd §1509) prices exactly this.
+    /// prices exactly this.
     static func build(_ net: Network, account: String, deployed: Bool, entry: YourAccountOp.Entry,
                       calls: [YourAccountOp.Call], rotateTo next: (x: [UInt8], y: [UInt8])?,
                       signerOwner: String, coSignerOwner: String?, alsoSignerOwner: String? = nil,
@@ -2115,7 +2115,7 @@ enum YourAccountChain {
                       gas: UsdcGas? = nil,
                       report: @escaping @Sendable (String) -> Void = { _ in }) async throws -> YourAccountOp.Op {
         // A token approved to Multicall3 would ride every spend limit's ETH
-        // route (prd §1447 item 15): never, from any operation.
+        // route: never, from any operation.
         guard !calls.contains(where: YourAccount7579.approvesMulticall3) else {
             throw Failure(message: String(localized: "This send could not be written"))
         }
@@ -2156,7 +2156,7 @@ enum YourAccountChain {
         } else {
             op.signature = YourAccountOp.dummySignature(owner: signerOwner)
         }
-        // Gas in USDC (prd §1780): the paymaster and what it is handed are
+        // Gas in USDC: the paymaster and what it is handed are
         // part of what is priced and signed. The two limits here only let
         // the estimate run its steps; the estimate's own replace them.
         if let gas {
@@ -2188,7 +2188,7 @@ enum YourAccountChain {
         // holds, so a short balance is said below in words.
         var override: [String: Any] = [account: ["balance": "0xde0b6b3a7640000"]]
         // Priced as if the paymaster's allowance stood, where the permit
-        // that gives it is not signed yet (prd §1780). The estimate's alone.
+        // that gives it is not signed yet. The estimate's alone.
         if let gas {
             var slots: [String: String] = [:]
             if gas.assumeAllowance {
@@ -2214,8 +2214,8 @@ enum YourAccountChain {
         }
         // With both keys the dummy's ECDSA half fails first, so the estimate
         // never reaches the passkey's P-256 check the real pair pays for
-        // (AA26 on Base, prd §1447 item 16): that check, and more, on top.
-        // Two passkeys (prd §1647) the same: the Safe stops at the first.
+        // (AA26 on Base): that check, and more, on top.
+        // Two passkeys the same: the Safe stops at the first.
         report("gas verification=\(vgl) call=\(cgl) pre=\(pvg)")
         op.verificationGasLimit = coSignerOwner == nil && alsoSignerOwner == nil ? vgl : vgl + 100_000
         op.callGasLimit = cgl
@@ -2288,7 +2288,7 @@ enum YourAccountChain {
             followed.nonce = op.nonce
         }
         await stage(.sending)
-        // What the account is may change with this operation (prd §1602):
+        // What the account is may change with this operation:
         // forgotten now, and again once it settles.
         await forgetFacts(net, account)
         await YourAccountTokens.forgetShared()
@@ -2301,7 +2301,7 @@ enum YourAccountChain {
             // validation): it can land nowhere, so the refusal is final now.
             // Anything else — a nonce already used, an outage — is followed.
             if failure.message.range(of: #"AA(2[0-4]|3\d)"#, options: .regularExpression) != nil { throw failure }
-            // No bundler answering in time is not a refusal (prd §1601): one
+            // No bundler answering in time is not a refusal: one
             // may have taken it late, so it is followed the full two minutes.
             if failure.message != "No bundler answered on \(net.name)" { refusal = failure.message }
             // **A REFUSAL THAT SAYS IT IS ALREADY QUEUED (improve spec
@@ -2313,7 +2313,7 @@ enum YourAccountChain {
         }
         await stage(.landing)
         func landed() async -> Bool { ((try? await nonce(net, account, key: op.nonceKey)) ?? op.nonce) > op.nonce }
-        // **ASKED EVERY SECOND, BY THE CLOCK (prd §1601).** Base makes a block
+        // **ASKED EVERY SECOND, BY THE CLOCK.** Base makes a block
         // every two seconds; the receipt was first asked two seconds after the
         // send and then every two seconds plus the round trip. Two minutes in
         // all, as before, and a refusal stands after thirty seconds.
@@ -2356,7 +2356,7 @@ enum YourAccountChain {
     }
 
     /// The fee: Pimlico's own price where it answers, else the node's.
-    /// **THE FEE FITS WHAT IS HELD (prd §2072; user, 2026-12-05: "it took
+    /// **THE FEE FITS WHAT IS HELD (user, 2026-12-05: "it took
     /// me several attempts to swap tac to usdc … i would be told i need more
     /// eth").** The account must hold the most an operation's fee can be: its
     /// gas limits at the price it offers. That price is the bundler's "fast",

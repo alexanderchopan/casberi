@@ -1,13 +1,13 @@
 import Foundation
 import Observation
 
-/// The link ledger's home on disk and in iCloud (prd §916, section 2.3).
+/// The link ledger's home on disk and in iCloud (section 2.3).
 ///
 /// The VALUE (`LinkLedger`) owns every rule; this class owns where it lives:
-/// UserDefaults `addresses.links.local.v1` through `DefaultsWrite` (§721 — a
+/// UserDefaults `addresses.links.local.v1` through `DefaultsWrite` (a
 /// write inside a lock deadlocks every view body), and the same `KeyValueMirror`
 /// the wallet book rides, carrying ONLY `mirrorable` edges — both keys public,
-/// never a `contact:` key (§169: the mirror is addresses, not a phone book).
+/// never a `contact:` key (the mirror is addresses, not a phone book).
 @Observable
 @MainActor
 final class ContactLinksStore {
@@ -56,7 +56,7 @@ final class ContactLinksStore {
     /// Leaving the demo takes its contacts' edges with it (#461): the
     /// ledger outlives the rows, and an edge to a demo card the teardown
     /// removed built a contact named by its raw ref ("demo:contact:0").
-    /// Demo cards are local `contact:` keys, never mirrored (§169).
+    /// Demo cards are local `contact:` keys, never mirrored.
     func forgetDemo() {
         let demo = Identity.key(.contact, "demo:")
         var next = ledger

@@ -1,6 +1,6 @@
 import Foundation
 
-/// THE APPS A MERGED ROOM'S ACCOUNT MENU LISTS (prd §1048b; every merged room
+/// THE APPS A MERGED ROOM'S ACCOUNT MENU LISTS (every merged room
 /// gets this menu). When a category becomes one room, its apps stop
 /// being rooms of their own and become entries in the room's menu, and a pick
 /// narrows the room to that app.
@@ -23,7 +23,7 @@ enum RoomAccounts {
         let group: String
         /// The mark the menu draws.
         let mark: String
-        /// Where a door that names the app lands (prd §1738). `.pick` narrows
+        /// Where a door that names the app lands. `.pick` narrows
         /// the room to it and lists it in the room's menu. The others have no
         /// pick: their money is already a section of the Wallet, so the door
         /// lands on that section and the menu never lists them. Their rows
@@ -101,15 +101,14 @@ enum RoomAccounts {
     }
 
     /// Whether `source` is an app folded into a merged room, and which room
-    /// (prd §1048, step 4): its rows ride that room, it has no room of its
+    /// (step 4): its rows ride that room, it has no room of its
     /// own, and every door that named its room lands in the merged room
     /// scoped to it. Nil for a source that is its own room.
     static func host(ofSource source: String) -> (room: String, seat: Seat)? {
         // Day's apps are Day's in the catalogue since prd §1347, so no room
         // has to be asked first. Notes is asked LAST: Obsidian, Apple Journal
-        // and Day One left Life for the Notes category (§1347) and their rows
-        // stand in Notes (§1235), so Notes hosts them; Notion joined them
-        // (prd §1358).
+        // and Day One left Life for the Notes category and their rows
+        // stand in Notes, so Notes hosts them; Notion joined them.
         for room in mergedRooms + [Pinboard.room] {
             if let seat = seats(for: room).first(where: { $0.owns(source) }) {
                 return (room, seat)
@@ -124,23 +123,23 @@ enum RoomAccounts {
     static let mergedRooms: [String] = [CategoryFold.walletRoom, mediaRoom,
                                           lifeRoom, dayRoom, workRoom, socialRoom]
 
-    /// The Reading room (prd §1049, §1050d, §1051a, built §1052) folded into
-    /// Media (prd §1204). The name stays as the source a shared article is
+    /// The Reading room (built §1052) folded into
+    /// Media. The name stays as the source a shared article is
     /// stamped with (`ShareHome`) and the key of Media's Read half; no room
     /// carries it, and a door that names it lands on Media's Read.
     static let readingRoom = "Reading"
 
-    /// The Media room (prd §1049, §1050b, built §1055).
+    /// The Media room (built §1055).
     static let mediaRoom = "Media"
 
-    /// The Life and Day rooms (prd §1049, §1050c, built §1056). Life is a
+    /// The Life and Day rooms (built §1056). Life is a
     /// category; Day is not since the six categories (2026-12-05): it is the
     /// Feed's section of Life's calendars and to-dos (`dayGroup`), and its
     /// room on iPad and the Mac.
     static let lifeRoom = "Life"
     static let dayRoom = "Day"
 
-    /// The Build room (prd §1049, built §1057 as Work; Build since the six
+    /// The Build room (built §1057 as Work; Build since the six
     /// categories, 2026-12-05).
     static let workRoom = "Build"
 
@@ -148,7 +147,7 @@ enum RoomAccounts {
     /// it (a stored order, a link, a widget) lands in Build.
     static let legacyWorkRoom = "Work"
 
-    /// The Social room (prd §1068): the networks fold in, the last category
+    /// The Social room: the networks fold in, the last category
     /// to become one room.
     static let socialRoom = "Social"
 
@@ -164,16 +163,16 @@ enum RoomAccounts {
     static func roomSources(_ room: String) -> [String] {
         let seats = seats(for: room)
         let names = Set(seats.map(\.name))
-        // Rows stamped under a seat's old name still belong to it (§647).
+        // Rows stamped under a seat's old name still belong to it.
         let renamed = Corpus.renamedSources.filter { names.contains($0.value.current) }.keys.sorted()
         // Media's query also reads the rows a share stamped "Reading"
-        // (`ShareHome`): the Reading room folded into Media (prd §1204), and
+        // (`ShareHome`): the Reading room folded into Media, and
         // a share from a device on an older build still lands there.
         let legacy = room == mediaRoom ? [readingRoom] : []
         return [room] + legacy + seats.compactMap(\.source) + renamed
     }
 
-    /// Whether a row is Media's Read half (prd §1204): an app that was
+    /// Whether a row is Media's Read half: an app that was
     /// Reading's, or a share stamped "Reading". Everything else in Media is
     /// Play. Read the set once per body, never per row.
     static var readSources: Set<String> { Set(roomSources(readingRoom)) }
@@ -201,22 +200,22 @@ enum RoomAccounts {
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
-    /// Reading's (prd §1049): RSS, Substack, Bookmarks, NerdWallet, L2BEAT
-    /// and Walletbeat (§1051a). Since §1204 not a
+    /// Reading's: RSS, Substack, Bookmarks, NerdWallet, L2BEAT
+    /// and Walletbeat. Since §1204 not a
     /// room but Media's Read half: the apps whose catalogue group is Reading
     /// or Saves, which the catalogue files under Media.
     private static let reading: [Seat] = media.filter { seat in
         BridgeCatalog.allOffers.contains { $0.name == seat.name && readGroups.contains($0.group) }
     }
 
-    /// The catalogue groups that read (prd §1204).
+    /// The catalogue groups that read.
     static let readGroups: Set<String> = ["Reading", "Saves"]
 
-    /// Media's (prd §1049, §1050b): YouTube, Twitch,
+    /// Media's: YouTube, Twitch,
     /// Podcasts, Steam, Pinterest and Photos.
     private static let media = catalogSeats(mediaRoom)
 
-    /// Life's room (prd §1049): Files and Dropbox. Mail is Social's since the
+    /// Life's room: Files and Dropbox. Mail is Social's since the
     /// six categories (2026-12-05). The calendars and to-dos are Life's in
     /// the catalogue but stand in Day, and the apps you write in stand in
     /// Notes, so neither is this room's: each row keeps one host.
@@ -224,21 +223,21 @@ enum RoomAccounts {
         !day.contains { $0.name == seat.name } && !Pinboard.writtenSources.contains(seat.name)
     }
 
-    /// Notes' (prd §1235): the apps you write in, picked from their tray
+    /// Notes': the apps you write in, picked from their tray
     /// icons, so "Notes · Obsidian". Obsidian, Apple Journal and Day One are
     /// the Notes category's since §1347, Notion with them since §1358.
     private static let notes: [Seat] = Pinboard.writtenSources.sorted {
         $0.localizedStandardCompare($1) == .orderedAscending
     }.map { Seat(name: $0, source: $0, holder: nil, group: "", mark: $0) }
 
-    /// Day's (prd §1049): Calendar, Reminders, Todoist, Cal.com and Calendly,
+    /// Day's: Calendar, Reminders, Todoist, Cal.com and Calendly,
     /// the catalogue's Schedule group, which files under Life.
     private static let day: [Seat] = BridgeCatalog.allOffers.filter { $0.group == dayGroup }
         .map { Seat(name: $0.name, source: $0.name, holder: nil, group: "", mark: $0.name) }
         .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
 
     /// The catalogue group whose apps the Day section is built from (prd
-    /// §1239): calendars and to-dos, the Day category's (§1347).
+    /// §1239): calendars and to-dos, the Day category's.
     static let dayGroup = "Schedule"
 
     /// Whether a row is Day's: it stands in Day's section, never in Life's.
@@ -246,17 +245,17 @@ enum RoomAccounts {
         day.contains { $0.owns(source) }
     }
 
-    /// Work's (prd §1049): every builder seat, Dodo Payments included.
+    /// Work's: every builder seat, Dodo Payments included.
     private static let work = catalogSeats(workRoom)
 
-    /// Social's (prd §1068): X, Instagram, TikTok, Snapchat, Telegram,
+    /// Social's: X, Instagram, TikTok, Snapchat, Telegram,
     /// Threads and Bluesky, Contacts since 2026-10-30, and Gmail and iCloud
     /// Mail since the six categories (2026-12-05). Contacts lands no
-    /// row (§916), so it never reaches the menu.
+    /// row, so it never reaches the menu.
     private static let social = catalogSeats(socialRoom)
 
-    /// The Wallet's (prd §1048; Bitrefill since §1051a). L2BEAT and Walletbeat
-    /// are Reading's (§1051a), not the Wallet's.
+    /// The Wallet's (Bitrefill since §1051a). L2BEAT and Walletbeat
+    /// are Reading's, not the Wallet's.
     private static let wallet: [Seat] = [
         Seat(name: "Safe", source: SafeBridge.sourceName,
              holder: nil, group: safes, mark: "Safe", landing: .yourAccount),

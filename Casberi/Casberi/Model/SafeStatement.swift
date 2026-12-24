@@ -1,7 +1,7 @@
 import Foundation
 
 /// A Safe MESSAGE — what a Safe "says" off-chain, and whether this app can
-/// read it (prd §913). Foundation-only and pure; `scripts/safe-signer-selftest.sh`
+/// read it. Foundation-only and pure; `scripts/safe-signer-selftest.sh`
 /// compiles it whole and pins the fixtures `safe-signer-vectors.py` derives.
 ///
 /// **What a Safe message is.** A Safe cannot `personal_sign`; it validates a

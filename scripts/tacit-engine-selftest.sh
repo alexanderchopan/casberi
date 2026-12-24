@@ -147,7 +147,7 @@ has "$JS" "import './net.js';" "the engine no longer imports its network door fi
 has "$JS" "makeEvmPoolWallet({ chainId, identityKey: key, rpc: n.rpcUrl, relay: n.relayUrl ?? null })" \
     "the wallet is no longer opened view-only (rpc and relay, no provider)"
 hasnt "$JS" "provider:" "the engine hands the wallet a provider: a wallet with one can send"
-# Making TAC private (prd §1971 item 20) is the engine's ONE way money moves,
+# Making TAC private is the engine's ONE way money moves,
 # and it moves only by a permit the app checks and the co-signer signs: the
 # engine proves (`.shield(`), hands it to the leader (`.offer(`, once, in
 # `shieldHand`) and never sends a transaction or calls another moving verb.
@@ -159,7 +159,7 @@ grep -A8 "async shieldOffer" "$JS" | grep -qF ".offer({ back: p.back, meta:" || 
 [[ "$(grep -c "'/spend'" "$JS")" == "1" ]] || fail "the engine posts a spend from somewhere new"
 grep -A16 "async shieldAgain" "$JS" | grep -qF "if (at.includes(true)) return { landed: true };" || fail "a landed deposit would be handed again"
 grep -A16 "async shieldAgain" "$JS" | grep -qF "JSON.stringify({ ...e.submission, ...e.extra })" || fail "a lost deposit is not handed again word for word"
-# Back to public (prd §1977) is the second: a withdrawal the app names the
+# Back to public is the second: a withdrawal the app names the
 # address of, proved with the Tacit key (`prepareWithdraw`, in `outProve`
 # only) and handed to the leader once (`client.send(`, in `outHand` only).
 # It pays out only to an Ethereum address; a pay to someone's Tacit address
@@ -168,12 +168,12 @@ grep -A16 "async shieldAgain" "$JS" | grep -qF "JSON.stringify({ ...e.submission
 grep -A10 "async outHand" "$JS" | grep -qF "client.send(p," || fail "the withdrawal hand-off is not in outHand"
 [[ "$(grep -c "prepareWithdraw(" "$JS")" == "1" ]] || fail "a withdrawal is proved from somewhere new"
 grep -A6 "async outProve" "$JS" | grep -qF "c.prepareWithdraw(String(to), BigInt(units), {" || fail "the withdrawal is not proved in outProve to the address asked"
-# Sending privately (prd §1982) is the third: a pay to another Tacit account,
+# Sending privately is the third: a pay to another Tacit account,
 # proved only in `payProve` to the address asked, and handed through the same
 # one `client.send(` in `outHand`.
 [[ "$(grep -c "preparePay(" "$JS")" == "1" ]] || fail "a private pay is proved from somewhere new"
 grep -A6 "async payProve" "$JS" | grep -qF "c.preparePay(recipient, BigInt(units), {" || fail "the pay is not proved in payProve to the address asked"
-# Leaving a farm (prd §2006) is the fourth: Tacit's own three steps
+# Leaving a farm is the fourth: Tacit's own three steps
 # (vendor/dapp/farm-ops.js), each once, each in its own method, proved and
 # sent by Tacit's relay. Nothing joins a farm, splits a note, or unwraps one
 # to a public address: those stay on Tacit's page.
@@ -200,7 +200,7 @@ has "Casberi/Casberi/Model/NetworkReach.swift" 'Endpoint(service: "Tacit engine"
 has "$JS" "makeChainWallet({ poseidon, prover: null," "the chain wallet is handed a prover: with one it could spend"
 has "$JS" "keep: false, known:" "the chain scan keeps a tree it has no use for"
 # The DeFi pool: Tacit's pool library, its balance read and the outside
-# tokens it names first (USDC, wstETH; reads only, prd §2031), nothing else.
+# tokens it names first (USDC, wstETH; reads only), nothing else.
 has "$JS" "pool.balance(key, { spent: true, positions: false" "the DeFi pool is no longer read by its balance"
 has "$JS" "'0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48': 'USDC'" "USDC in the DeFi pool is read and dropped"
 [[ "$(grep -o "pool\.[a-zA-Z]*(" "$JS" | sort -u | tr -d '\n')" == "pool.balance(pool.externalAssets(" ]] || fail "the engine calls the DeFi pool library for something other than its balance"

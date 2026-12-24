@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi Apple Wallet self-test — the SHIPPED pure judgement behind the
-# FinanceKit room (prd §313, 2026-08-06):
+# FinanceKit room (2026-08-06):
 #
 #   Casberi/Casberi/Model/AppleWalletRoom.swift
 #
@@ -88,7 +88,7 @@ SRC="Casberi/Casberi/Model/AppleWalletRoomSource.swift"
 BRIDGE="Casberi/Casberi/Model/AppleWalletBridge.swift"
 CARD="Casberi/Casberi/Screens/AppleWalletRoomCard.swift"
 SCREEN="Casberi/Casberi/Screens/AppleWalletScreen.swift"
-# FeedScreen is split across files (prd §718). Checks read the room as ONE text,
+# FeedScreen is split across files. Checks read the room as ONE text,
 # so a guard can neither fail nor pass because its code moved next door.
 FEED_DIR="$(mktemp -d -t feedscreen)"
 FEED="$FEED_DIR/FeedScreen.swift"
@@ -154,16 +154,16 @@ grep -q 'isSettled: !thing.tags.contains("Pending")' "$SRC" \
 grep -q 'isRefund: thing.tags.contains("Refund")' "$SRC" \
   || { echo "✗ refunds no longer reach the model as refunds — they would rank as purchases"; exit 1; }
 
-# NO HEAD (prd §751). The room covers its newest charge like every room without
+# NO HEAD. The room covers its newest charge like every room without
 # a chart; a head card coming back is the text head the user rejected.
 grep -q 'case .appleWallet(let room)' "$FEED" \
-  && { echo "✗ the Apple Wallet head card is rendered again — the room covers its newest row (§751)"; exit 1; }
+  && { echo "✗ the Apple Wallet head card is rendered again — the room covers its newest row"; exit 1; }
 [[ ! -f "$CARD" ]] \
-  || { echo "✗ AppleWalletRoomCard.swift is back (§751)"; exit 1; }
+  || { echo "✗ AppleWalletRoomCard.swift is back"; exit 1; }
 
 # The outcome LEADS an abnormal title, or titleLine's 80-char clamp eats it.
 grep -q 'Refunded · \\(merchant)' "$BRIDGE" \
-  || { echo "✗ a refund no longer LEADS its title — the 80-char clamp would eat a trailing marker and a refund would read as a purchase (§83)"; exit 1; }
+  || { echo "✗ a refund no longer LEADS its title — the 80-char clamp would eat a trailing marker and a refund would read as a purchase"; exit 1; }
 grep -q 'Pending · \\(merchant)' "$BRIDGE" \
   || { echo "✗ a pending charge no longer LEADS its title"; exit 1; }
 
@@ -208,7 +208,7 @@ grep -q 'thing.tags.contains("Price rise")' "Casberi/Casberi/Model/NotifySweep.s
   || { echo "✗ a price rise no longer reaches the notify sweep"; exit 1; }
 # The bridge lands rows and never decides what notifies — `NotifySweep` reads
 # the tags and classifies, which is what keeps the whole never-fires list
-# reviewable on one screen (§306). Anchored on the classifier's own vocabulary
+# reviewable on one screen. Anchored on the classifier's own vocabulary
 # rather than on the tag string: the bridge legitimately reads its own "Silence"
 # tag to reconcile a row whose claim has become false.
 grep -qE 'NotifyKind|priceRose|Notifications\.' "$BRIDGE" \
@@ -629,7 +629,7 @@ do {
     check("a fall too",
           AppleWalletRoom.comparisonText(total: 80, prevTotal: 100, prevCount: 4,
                                          currency: "USD")?.contains("Down 20%") == true)
-    // §83: a change that rounds to nothing has no direction.
+    // a change that rounds to nothing has no direction.
     check("noise gets NO direction",
           AppleWalletRoom.comparisonText(total: 102, prevTotal: 100, prevCount: 4,
                                          currency: "USD")?.contains("About the same") == true)
@@ -932,7 +932,7 @@ mutate "a letters-only tail treated as a reference code" \
   'if !tail.isEmpty, !tail.contains(" "), tail.contains(where: \.isNumber),' \
   'if !tail.isEmpty, !tail.contains(" "),'
 
-# 19. The comparison gives calendar noise a direction (§83).
+# 19. The comparison gives calendar noise a direction.
 mutate "month-over-month noise gets an arrow" \
   'if abs(fraction) < comparisonFlatBand {' \
   'if abs(fraction) < 0 {'

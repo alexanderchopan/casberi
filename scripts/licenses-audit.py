@@ -6,7 +6,7 @@ its line, and every line names a library.
 splits it at its `# ` lines and draws each named section as a row whose second
 line ("MIT · Darren Ford") comes from `Licenses.lines`. A library added to the
 file with no line draws its name alone, and a line whose library left the file
-is a string with no reader (prd §799). A library `Licenses.underApache` names
+is a string with no reader. A library `Licenses.underApache` names
 must point at the Apache text, or its page appends a license it does not use.
 
 Usage: scripts/licenses-audit.py [--self-test]

@@ -1,18 +1,18 @@
 import Foundation
 
-/// WHAT NEEDS YOU IN WORK, BESIDE WHAT IS DUE (prd §1080).
+/// WHAT NEEDS YOU IN WORK, BESIDE WHAT IS DUE.
 ///
 /// Coming up held only rows with a date ahead, so the asks with no date — a
 /// rejected build, an open dispute, a failed payment — never reached it. They
 /// lead it now, newest first, above the deadlines (the Wallet's "need you now"
-/// over its bills, §1078).
+/// over its bills).
 ///
 /// **Stable signals only**, `WorkStage`'s rule: a tag a bridge stamps in
 /// English, a state Apple spells in a ref, never a localized title.
 /// Never the to-do mark: bridges set it to mean "open", and an open ticket is
-/// not an ask (CLAUDE.md, prd §1025).
+/// not an ask (CLAUDE.md).
 ///
-/// **It reads the folded room** (`ObjectFold`, §1079): a row is its object's
+/// **It reads the folded room** (`ObjectFold`): a row is its object's
 /// newest state, so an incident later resolved, a dispute later won or a
 /// subscription later recovered has already left on its own.
 ///
@@ -50,8 +50,8 @@ enum WorkAsk {
 }
 
 extension WorkAsk {
-    /// Whether a landed thing is a Work ask of you, for the notification sweep
-    /// (prd §1881): the rule Home's "Needs you" reads (`FeedScreen+Scroll`),
+    /// Whether a landed thing is a Work ask of you, for the notification sweep:
+    /// the rule Home's "Needs you" reads (`FeedScreen+Scroll`),
     /// over a Work app's rows only.
     @MainActor
     static func asks(_ thing: Thing, now: Date) -> Bool {

@@ -154,7 +154,7 @@ extension FeedScreen {
     }
 
     /// What your own account still wants, one ask at most. Before anything
-    /// has moved Home's head says it (prd §1839).
+    /// has moved Home's head says it.
     private func homeAccountAsk(moved: Bool, adding: Bool = false) -> HomeAsk? {
         guard let yours = YourAccountDemo.shownAddress else { return nil }
         let name = String(localized: "Your account")

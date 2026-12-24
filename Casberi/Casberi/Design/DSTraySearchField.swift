@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// THE FIND TRAY'S FIELD, AT THE BOTTOM ON GLASS (prd §1081, §1085, §1086,
-/// §1090) — Markets' Watch, Reading's Follow and Search, Social's Follow and
+/// THE FIND TRAY'S FIELD, AT THE BOTTOM ON GLASS — Markets' Watch, Reading's Follow and Search, Social's Follow and
 /// the Wallet's Follow draw this one control. Four hand copies drifted in
 /// nothing yet; this is so they cannot.
 ///
@@ -130,7 +129,7 @@ extension DSTraySearchField where Idle == EmptyView {
     }
 }
 
-/// **A FIND TRAY'S GROUP IS THE FEED'S CARD (prd §1266, user: "yes do
+/// **A FIND TRAY'S GROUP IS THE FEED'S CARD (user: "yes do
 /// it").** The panel's fill and the group's name in the head
 /// ink ("From your cards", "Recent"), an optional control trailing, the rows
 /// inside — which bring their own column. It was a grey `label15` over loose
@@ -167,9 +166,9 @@ struct DSTrayGroup<Content: View, Trailing: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
                 // No glyph before the name (owner, 2026-12-24): the feed's
-                // card this copied (§1266) dropped its own, and these two
+                // card this copied dropped its own, and these two
                 // trays were the last heads still wearing pink.
-                // The section rung, as every group name (prd §1496).
+                // The section rung, as every group name.
                 Text(verbatim: title)
                     .dsText(.heading24)
                     .foregroundStyle(DS.headInk)
@@ -185,7 +184,7 @@ struct DSTrayGroup<Content: View, Trailing: View>: View {
         }
         .padding(.bottom, DS.Space.s2)
         .frame(maxWidth: .infinity, alignment: .leading)
-        // No fill (prd §1393): a tray's group is a named block, bare, as a
+        // No fill: a tray's group is a named block, bare, as a
         // sheet's and a section's are.
         .padding(.horizontal, DSTrayFew.inset)
         .padding(.top, DS.Space.s3)

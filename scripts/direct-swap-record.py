@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""direct-swap-record.py — re-record a Uniswap v4 swap fixture against the chain (prd §1680).
+"""direct-swap-record.py — re-record a Uniswap v4 swap fixture against the chain.
 
     python3 scripts/direct-swap-record.py --network robinhood
     python3 scripts/direct-swap-record.py --network base

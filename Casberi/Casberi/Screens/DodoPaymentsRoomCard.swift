@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// THE DODO PAYMENTS ROOM'S HEAD (2026-09-01, prd §558) — what came in, what
+/// THE DODO PAYMENTS ROOM'S HEAD (2026-09-01) — what came in, what
 /// went back out, and what needs you.
 ///
 /// This room is two rooms at once: a windowed money reading like an onchain card's
 /// card, and a deadline rail like the Merchant of Record's. So it draws both of
 /// the template's blocks for those shapes — the rail with its `DeadlineRow`s,
-/// then the currency `Row`s — under one sentence (prd §745).
+/// then the currency `Row`s — under one sentence.
 ///
 /// ## No green, no red, no arrow
 ///

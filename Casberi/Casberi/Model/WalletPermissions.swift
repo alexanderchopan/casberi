@@ -1,6 +1,6 @@
 import Foundation
 
-/// WHO CAN ACT FOR YOU, COUNTED BY WHAT THEY CAN DO (2026-08-26, prd §490).
+/// WHO CAN ACT FOR YOU, COUNTED BY WHAT THEY CAN DO (2026-08-26).
 ///
 /// The `Permissions` scope's lead drawing. Foundation-only BY DESIGN so
 /// `scripts/wallet-permissions-selftest.sh` can compile it WHOLE and
@@ -68,7 +68,7 @@ enum WalletPermissions {
         /// no limit" says what the thing DOES, where a bare noun ("Unlimited
         /// token") would name the grant and leave the reader to infer the
         /// power. `Admin` stays one word because that is what the app has
-        /// always called it (§490).
+        /// always called it.
         var phrase: String {
             switch self {
             case .actsAsWallet:          String(localized: "Can act as your account")
@@ -79,7 +79,7 @@ enum WalletPermissions {
             }
         }
 
-        /// **THE WORD UNDER THE KEYS (prd §931).** The crown's figure draws
+        /// **THE WORD UNDER THE KEYS.** The crown's figure draws
         /// this class as a column of key marks with its name beneath, three
         /// columns across a 316pt well — and `phrase` there wrapped to three
         /// lines under six keys (user, 2026-09-26: *"looks too wordy when the
@@ -87,7 +87,7 @@ enum WalletPermissions {
         /// figure, the sentence for the rows: the rows below still say what
         /// each holder CAN do, so the figure's word only has to name the
         /// class it is looking at.
-        /// **THE ROW'S WORD (prd §944)** — the one clause a list row says
+        /// **THE ROW'S WORD** — the one clause a list row says
         /// before the account, and the only text on the row that may wear red
         /// (when `isUnbounded`).
         var short: String {
@@ -149,7 +149,7 @@ enum WalletPermissions {
         /// One short fact the rung can carry when it has room ("installed
         /// 14 Mar"). nil is ordinary.
         let note: String?
-        /// IDENTITY, for `merged` (prd §514). The acting contract or key id
+        /// IDENTITY, for `merged`. The acting contract or key id
         /// for a party; the grant's own id for a grant.
         ///
         /// Deliberately NOT the name: two of your wallets delegating to the
@@ -185,7 +185,7 @@ enum WalletPermissions {
     }
 
     /// ONE HOLDER PER THING THAT CAN ACT, however many of your wallets it acts
-    /// for (prd §514, 2026-08-28).
+    /// for (2026-08-28).
     ///
     /// Reported against a real wallet: the card read *"6 · Can act as your
     /// wallet"* and named `…51d3 · …51d3` — the same delegate contract, once
@@ -297,7 +297,7 @@ enum WalletPermissions {
     }
 
     /// The holders that can act as an ACCOUNT, rather than move a token — the
-    /// list half of this scope (prd §514).
+    /// list half of this scope.
     ///
     /// Split on `accounts` rather than on `power`, and the difference is real:
     /// an unlimited token grant and a Safe module share no rung, but an

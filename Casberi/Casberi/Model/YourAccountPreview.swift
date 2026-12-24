@@ -1,6 +1,6 @@
 import Foundation
 
-/// **WHAT A MOVE WILL DO, BEFORE FACE ID (prd §1509 item 1, Phase 1 of
+/// **WHAT A MOVE WILL DO, BEFORE FACE ID (Phase 1 of
 /// `docs/specs/signing-safety-spec.md`).** The sentence stays the screen; its grey
 /// line gains the network fee and one word, Details, which opens what this
 /// exact operation is: who it goes to, the fee in the network's coin, the
@@ -85,7 +85,7 @@ enum YourAccountPreview {
 
     /// What running this exact operation's calls against the network's
     /// state said (`eth_simulateV1`). "Checked" is drawn only for `lands` and
-    /// `returnsAtLeast` (§83).
+    /// `returnsAtLeast`.
     enum Checked: Equatable, Sendable {
         case lands
         /// A swap: at least this many base units of the bought token.
@@ -147,27 +147,27 @@ enum YourAccountPreview {
     }
 
     /// An approval the operation makes: always exactly what is sold, to the
-    /// exchange's router that swaps it, used in the same step (§1539).
+    /// exchange's router that swaps it, used in the same step.
     struct Approval: Equatable, Sendable {
         let figure: String
         let symbol: String
         let spender: String
     }
 
-    /// What one swap sells, and the pools it goes through (prd §1539): the
+    /// What one swap sells, and the pools it goes through: the
     /// pool fee is in the price, so there is no fee to add.
     struct Sold: Equatable, Sendable {
         let token: Op.Token
         let amount: String
         let route: YourAccountSwap.Route?
         /// A swap to another network: its crossing, for Details' Across
-        /// rows (prd §1555).
+        /// rows.
         var across: YourAccountAcross.Leg? = nil
-        /// WETH and ETH one for one through the network's WETH (prd §1559).
+        /// WETH and ETH one for one through the network's WETH.
         var wrap: YourAccountSwap.Wrap? = nil
     }
 
-    /// "Unwraps 0.01 WETH for 0.01 ETH" (prd §1559): one for one, the
+    /// "Unwraps 0.01 WETH for 0.01 ETH": one for one, the
     /// network's WETH contract, no pool.
     static func wrap(_ w: YourAccountSwap.Wrap, _ figure: String) -> Step {
         switch w {
@@ -177,7 +177,7 @@ enum YourAccountPreview {
         }
     }
 
-    /// A swap to another network (prd §1555): "Sends 0.01 ETH to Base
+    /// A swap to another network: "Sends 0.01 ETH to Base
     /// through Across", what arrives and the refund said beneath.
     static func crossing(_ figure: String, _ symbol: String, to network: String, arrives: String, _ bought: String,
                          back origin: String) -> Step {
@@ -185,7 +185,7 @@ enum YourAccountPreview {
              detail: String(localized: "\(arrives) \(bought) arrives there; if no one fills it, it comes back on \(origin)"))
     }
 
-    /// An address in a line of words: "...cD09", its tail only (prd §1553),
+    /// An address in a line of words: "...cD09", its tail only,
     /// as Details' To row shows it whole.
     static func short(_ address: String) -> String { AddressTail.short(address) }
 
@@ -193,7 +193,7 @@ enum YourAccountPreview {
         Step(words: String(localized: "Sends \(figure) \(symbol) to \(who)"))
     }
 
-    /// An approval is always exact (§1539: `YourAccountSwap.checked` refuses
+    /// An approval is always exact (`YourAccountSwap.checked` refuses
     /// any other amount or spender), used in the same step.
     static func approve(_ figure: String, _ symbol: String, to spender: String) -> Step {
         Step(words: String(localized: "Lets \(spender) spend exactly \(figure) \(symbol)"),
@@ -212,7 +212,7 @@ enum YourAccountPreview {
     /// A round-up bought on the send's own network, on the exchanges (prd
     /// §1545): the swap's own words, said as the round-up it is.
     /// A send the spend limit's session key signs never buys on the
-    /// exchanges (prd §1545): the change is kept, counted, for the next send
+    /// exchanges: the change is kept, counted, for the next send
     /// Face ID approves.
     static func roundUpKept(_ figure: String, _ symbol: String) -> Step {
         Step(words: String(localized: "Keeps \(figure) \(symbol) of round-ups for a send you approve with Face ID"))

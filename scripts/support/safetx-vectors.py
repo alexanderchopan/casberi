@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Derive the SafeTx / EIP-712 constants and test vectors the signer stands on.
 
-WHY THIS EXISTS (prd §425). The Safe co-signer's whole correctness rests on
+WHY THIS EXISTS. The Safe co-signer's whole correctness rests on
 one number: the `safeTxHash`. Get the domain separator or the type hash wrong
 by one byte and the app produces a signature that is perfectly well-formed,
 recovers to a real address, and is simply REJECTED by the Safe — or, worse,

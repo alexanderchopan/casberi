@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Casberi key-shape self-test — whose key a pasted string is (prd §1162):
+# Casberi key-shape self-test — whose key a pasted string is:
 #
 #   Casberi/Casberi/Model/KeyShape.swift   (compiled whole)
 #

@@ -9,7 +9,7 @@ import SwiftData
 /// away-window read independently now (the same parallel-reads pattern this
 /// file and `RootShell` always used with each other, not a shared private
 /// helper). What survives is `projectClusters`, the tag clustering
-/// `DayBrief` reads; the Themes treemap it once drew is deleted (prd §1310).
+/// `DayBrief` reads; the Themes treemap it once drew is deleted.
 enum HomeComposition {
 
     struct Cluster {
@@ -74,31 +74,31 @@ enum HomeComposition {
             "Annotation", "Milestone", "Silence",         // PostHog
             "Build", "Build failure", "Deploy",           // Vercel
             "Deadline", "Your turn",                      // reminders, Safe
-            "Not delivered",                              // Bitrefill (prd §1988)
+            "Not delivered",                              // Bitrefill
             "Delivered", "Module added",                  // Safe, 7579
-            "Control changed",                            // Safe (prd §1249)
-            "Across",                                     // a crossing's row (prd §1555)
-            "Peer",                                       // a send to a handle's row (prd §2036)
-            "Purchase", "Deposit",                        // SimpleFIN (prd §1663)
+            "Control changed",                            // Safe
+            "Across",                                     // a crossing's row
+            "Peer",                                       // a send to a handle's row
+            "Purchase", "Deposit",                        // SimpleFIN
             "Deprecated", "Issue",
-            "Mining", "Rewards", "Ticket",                // Logos (prd §1016)
+            "Mining", "Rewards", "Ticket",                // Logos
             "Regression", "Resolved",                     // GitHub, Sentry
             "Card", "Payment", "Pending", "Settled",      // Apple Wallet, cards
             // The instrument a money row came off, stamped by
-            // `AppleWalletBridge.tags` (prd §779). "Card" was already here;
+            // `AppleWalletBridge.tags`. "Card" was already here;
             // "Bank" arrived with it the day the seat stopped calling a UK
             // current account a card. A state label, never a subject — which
             // is the whole reason this set exists.
             "Bank",
-            // Wise (prd §778). "Transfer" says what a row IS — money moving
+            // Wise. "Transfer" says what a row IS — money moving
             // between two accounts — and "Returned" what became of it;
             // neither says what anything is ABOUT. They shipped without a
             // line here, so for one commit the Themes treemap could have
             // drawn "Transfer" as a subject.
             "Transfer", "Returned",                       // Wise
-            "Not executed",                               // Splits (§820)
+            "Not executed",                               // Splits
             "Price drop", "Price rise", "Refund",
-            // Polar (prd §537). STATE by this set's own rule, and the pair
+            // Polar. STATE by this set's own rule, and the pair
             // reads as one: "Sale" says what a row IS, "New subscriber" says
             // which kind of sale it was — neither says what anything is
             // ABOUT. Deliberately not facets: "sale" is among the most
@@ -113,14 +113,14 @@ enum HomeComposition {
             // Dodo's demo rows wrote them as literals a text audit can see.
             "Dispute", "Subscription",                    // Stripe, Polar, Dodo
             "Paper",                                      // Hugging Face
-            // Logos (prd §988). STATE, every one: what happened to a watched
+            // Logos. STATE, every one: what happened to a watched
             // LEZ account, never what it is about.
             "Received", "Sent", "Initialized", "Created", "Minted", "Burned",
             "Printed",                                    // prd §1084: an NFT copy printed
             "Private", "Program",
-            // prd §989: a token row's kind, and your node's states.
+            // a token row's kind, and your node's states.
             "Token", "Node", "Offline", "Synced", "Behind", "Voucher",
-            // Radicle (prd §400). All five are STATE, not subject: they say
+            // Radicle. All five are STATE, not subject: they say
             // what happened to a patch or an issue, never what it is about.
             // Deliberately not facets either — `Issue` above is already
             // mechanical-only for the same reason, and "opened"/"closed"/
@@ -128,14 +128,14 @@ enum HomeComposition {
             // language, so promoting them would hide every link and note
             // about the subject (§397's `Account` reasoning).
             "Patch", "Proposed", "Merged", "Opened", "Closed",
-            // GitHub's three notification ASKS (prd §401) — what a thread wants
+            // GitHub's three notification ASKS — what a thread wants
             // from you, stamped as data so `GitHubRoom` never has to read it
             // back out of a clamped title. State, not subject: they say what is
             // being asked, never what it is about. Not facets, for the reason
             // "Opened"/"Closed" above are not — "review", "assigned" and
             // "mentioned" are ordinary words this corpus is full of.
             "Review", "Assigned", "Mentioned",
-            // X's account record (prd §396) — the day you joined, and every
+            // X's account record — the day you joined, and every
             // handle you have worn. Deliberately NOT a facet in
             // `Retriever.facetTags`: "account" is among the most ordinary
             // words in the language and this corpus is full of accounts, so
@@ -151,7 +151,7 @@ enum HomeComposition {
             "Runway",                                     // Stripe, Cloudflare
             "Shielded",                                   // Privacy Pools
             "Trending", "Watching", "Watchlist",          // discovery, watches
-            // ENS (prd §534, completed by §540). What a followed name's row IS
+            // ENS (completed by §540). What a followed name's row IS
             // right now, never what it is about — the rungs of the expiry
             // ladder plus the two moments. "Grace" is the window after expiry
             // in which the name is protected from re-registration and CAN
@@ -169,20 +169,20 @@ enum HomeComposition {
             // reason this set is a HAND list that has to be kept by reading.
             "Expiring", "Grace", "Released", "Available",  // the ladder's rungs
             "Renewed", "Registered",                       // the two moments
-            // A watched GitHub person's pushes and releases (prd §519). STATE
+            // A watched GitHub person's pushes and releases. STATE
             // by this set's own rule — it says what a row IS, never what it is
             // about. Deliberately NOT a §308 facet either: "activity" is among
             // the most ordinary words in the language, and gating it behind a
             // named source would still leave it filtering half the corpus's
             // vocabulary for a tag one bridge stamps.
             "Activity",                                   // GitHub, watched people
-        // Walletbeat (prd §419). What a row IS, never what it is about: the kind of
+        // Walletbeat. What a row IS, never what it is about: the kind of
         // wallet, the kind of incident, and whether it is still open. The wallet NAMES
         // this room also stamps are deliberately absent — "Rabby" really is a subject
         // somebody's corpus can be about, and the themes map is right to draw it.
         "Software", "Hardware",                       // which kind of wallet
         "Vulnerability", "Data breach", "Unresolved", // which kind of incident, and its state
-        // L2BEAT (prd §428). Same principle: what a row IS, never what it is about.
+        // L2BEAT. Same principle: what a row IS, never what it is about.
         // The chain NAMES this room also stamps are deliberately absent — "Base" really
         // is a subject somebody's corpus can be about, and the themes map is right to
         // draw it. "Incident" is already above, from Walletbeat's own entry.

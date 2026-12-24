@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Row anatomy audit (prd §1496) — every row in the app, wherever it is drawn,
+"""Row anatomy audit — every row in the app, wherever it is drawn,
 stands at one pitch.
 
 WHY THIS EXISTS (user, 2026-10-24: "can you sweep the app and make sure we are
@@ -50,7 +50,7 @@ GOOD_HEADS = {"44", "DSFeed.headHeight", "DS.Hit.min", "Self.rowPitch",
 
 # file stem → why its title-over-line stack is not a list row
 ALLOWED = {
-    "DSSlab.swift": "a slab is a control, not a row (§746)",
+    "DSSlab.swift": "a slab is a control, not a row",
     "MoveKeysWalk.swift": "a key's card: a 40pt name, its line and its places, a paragraph, not a list row",
     "GenRenderer.swift": "generated UI draws the agent's own layout",
     "CasberiIntents.swift": "a Siri snippet, drawn by the system's rules",
@@ -63,7 +63,7 @@ def allowed(rel: str, lines: list, i: int) -> bool:
         return True
     # A tray's own body (a sentence, its example, then the tray's control) is
     # a paragraph inside the tray, not a list row: the stack opens directly
-    # inside `DSTray(...) {` (Round-ups, MoveSecurity.swift, prd §1578).
+    # inside `DSTray(...) {` (Round-ups, MoveSecurity.swift).
     prev = next((l for l in reversed(lines[:i]) if l.strip()), "")
     if "DSTray(" in prev:
         return True
@@ -171,9 +171,9 @@ def main():
     if hits:
         for h in hits:
             print(f"✗ {h}")
-        print(f"row-anatomy-audit: {len(hits)} row(s) off the one pitch (prd §1496)")
+        print(f"row-anatomy-audit: {len(hits)} row(s) off the one pitch")
         sys.exit(1)
-    print("✓ row-anatomy audit: every row in the app at the 2pt gap and the 44pt head (prd §1496)")
+    print("✓ row-anatomy audit: every row in the app at the 2pt gap and the 44pt head")
 
 
 if __name__ == "__main__":

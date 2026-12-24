@@ -1,9 +1,9 @@
 import Foundation
 
-/// What Day's + can make (prd §1343: the section's header carries it, since
-/// Day has no New tile and no page, §1344), each in the app that makes it:
+/// What Day's + can make (the section's header carries it, since
+/// Day has no New tile and no page), each in the app that makes it:
 /// Calendar's `calshow:`, Reminders' scheme, the mail seat's compose; and
-/// Track a subscription, which Day says the day of (prd §1327 item 3): the
+/// Track a subscription, which Day says the day of: the
 /// Wallet's own tray, the verb Track, never Add.
 enum DayMake: String, CaseIterable, Identifiable, Sendable {
     case event, reminder, email, subscription

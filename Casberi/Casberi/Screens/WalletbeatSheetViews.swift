@@ -12,15 +12,15 @@ import SwiftUI
 
 /// A security incident — Walletbeat's prose, the facts they record, and their citations.
 struct WalletbeatIncidentHead: View {
-    /// Inside a sheet's stack the next step pushes (prd §1238).
+    /// Inside a sheet's stack the next step pushes.
     @Environment(\.dsInSheetStack) private var inSheetStack
 	let thing: Thing
-	/// In the room's frame (prd §1191): the box says the headline and the
+	/// In the room's frame: the box says the headline and the
 	/// status, so the head keeps the summary, the facts and the sources.
 	var inFrame = false
 
 	@Environment(\.openURL) private var openURL
-	/// The wallet whose report card is open over this sheet (prd §430).
+	/// The wallet whose report card is open over this sheet.
 	@State private var openedWallet: String?
 
 	var body: some View {
@@ -30,7 +30,7 @@ struct WalletbeatIncidentHead: View {
 	@ViewBuilder private var liveBody: some View {
 		let facts = WalletbeatIncidentBook.facts(ref: thing.sourceRef)
 		VStack(alignment: .leading, spacing: DS.Space.s4) {
-			// THE CONTAINER'S OWN TITLE RULE (prd §560) — see
+			// THE CONTAINER'S OWN TITLE RULE — see
 			// `L2beatSheetViews.liveBody`; the two registry heads shared the
 			// stray `heading40` and are swept together.
 			if !inFrame {
@@ -72,7 +72,7 @@ struct WalletbeatIncidentHead: View {
 		let open = thing.tags.contains(WalletbeatNewsParse.openTag)
 		HStack(spacing: DS.Space.s2) {
 			if let facts {
-				// THE SHARED STAMP (prd §560, 2026-09-01) — see
+				// THE SHARED STAMP (2026-09-01) — see
 				// `L2beatSheetViews.kindLine` for the full reasoning; these two
 				// heads carried the same hand-rolled capsule and are swept
 				// together. The KIND is `quiet` (a classification, not news);
@@ -119,7 +119,7 @@ struct WalletbeatIncidentHead: View {
 		.padding(DS.Space.s4)
 	}
 
-	/// Who it affected — and a door to what Walletbeat says about each of them (prd §430).
+	/// Who it affected — and a door to what Walletbeat says about each of them.
 	///
 	/// This line was a joined string, which made the sheet a dead end at exactly the
 	/// moment its reader has the next question: a rating is a standing judgment and an
@@ -216,7 +216,7 @@ struct WalletbeatRevisionHead: View {
 	let thing: Thing
 	let revision: WalletbeatSheet.Revision
 	let attribute: WalletbeatAttribute?
-	/// In the room's frame (prd §1191): the box says what changed.
+	/// In the room's frame: the box says what changed.
 	var inFrame = false
 
 	var body: some View {
@@ -243,7 +243,7 @@ struct WalletbeatRevisionHead: View {
 			}
 
 			// BEFORE → AFTER where the ref records a before, and the verdict alone
-			// where it does not (prd §430).
+			// where it does not.
 			//
 			// This surface drew the landing verdict alone for as long as it existed, and
 			// its own note said why: the ref recorded nothing else, and "painting an arrow

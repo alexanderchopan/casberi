@@ -1,6 +1,6 @@
 import Foundation
 
-/// What a digest notification's long press draws (prd §809, §809a). The app
+/// What a digest notification's long press draws. The app
 /// writes it into the notification's `userInfo` when it schedules the digest;
 /// the NotificationContent extension reads it back and draws the rows. Every
 /// picture rides the notification as an attachment named here, so the
@@ -31,7 +31,7 @@ struct NotifyCard: Codable, Sendable, Equatable {
 
     var title: String
     /// The head's attachment identifier: the same faces and app tiles the
-    /// banner's thumbnail draws (§770), at card size.
+    /// banner's thumbnail draws, at card size.
     var head: String?
     var rows: [Row]
 

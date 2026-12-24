@@ -65,7 +65,7 @@ grep -q 'topicsAt ?? Date.distantPast) < termsEpoch' "$TOPICS" \
 # and it must stay OFF for a screenshot corpus, where the domain is the answer.
 grep -q 'if !includeDomains {' "$TOPICS" \
   || { echo "✗ the noun read is no longer forked on the writing/pixels split"; exit 1; }
-# THE GRID IS GONE AND MUST STAY GONE (prd §817, user: "i don't ever want to
+# THE GRID IS GONE AND MUST STAY GONE (user: "i don't ever want to
 # see this. it should just show most recent notification"). This guard is the
 # inverse of the one it replaces: "Your X year" was a WHEN card over a room
 # that is mostly the live notifications door, so one column of recent weeks lit
@@ -74,7 +74,7 @@ grep -q 'if !includeDomains {' "$TOPICS" \
 # cover is the newest notice. The room's On This Day rode inside that card and
 # went with it, deliberately.
 [ -e Casberi/Casberi/Model/FeedHeatmap.swift ] \
-  && { echo "✗ the year-heatmap registry is back (prd §817, §832) — the room leads with a year grid instead of the newest notification"; exit 1; }
+  && { echo "✗ the year-heatmap registry is back — the room leads with a year grid instead of the newest notification"; exit 1; }
 grep -q 'includeDomains: spec.includeDomains' "$TOPICS" \
   || { echo "✗ the sweep no longer passes the writing/pixels fork — every room reads domains again"; exit 1; }
 grep -q 'private static func restamp' "$TOPICS" \

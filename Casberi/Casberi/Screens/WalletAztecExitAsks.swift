@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **MONEY ON ITS WAY OUT OF AZTEC, IN NEEDS YOU (prd §1700b, §1700e).** One
+/// **MONEY ON ITS WAY OUT OF AZTEC, IN NEEDS YOU.** One
 /// row per Shield exit this phone sent that has not reached your account on
 /// Ethereum: the amber clock and "On its way · since 2:14 PM" while Aztec's
 /// proof travels (an hour or more), then the pink "Ready · Finish" once it is

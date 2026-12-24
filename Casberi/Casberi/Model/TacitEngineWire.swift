@@ -421,7 +421,7 @@ enum TacitEngineWire {
         let units: String
     }
 
-    /// Back to public (prd §1977): `to` an Ethereum address, `units` TAC
+    /// Back to public: `to` an Ethereum address, `units` TAC
     /// at 8 decimals, 0x-hex; a quote reads with `to` empty.
     struct OutAsk: Encodable {
         let rpcUrl: String
@@ -437,7 +437,7 @@ enum TacitEngineWire {
         /// What the pool's holders keep of it, 8 decimals.
         let holders: String
         /// The most that can go back now, 8 decimals; nil before the
-        /// account is open (prd §2013), when only the fee can be read.
+        /// account is open, when only the fee can be read.
         let most: String?
         /// Notes merged before it can go, and their fee (8 decimals): a
         /// spend proves two notes at most. Nil when none are needed.
@@ -549,7 +549,7 @@ enum TacitEngineWire {
         let errors: [String]
         let passes: Int
         let ms: Int
-        /// Everything the pool holds for you, by asset (prd §2006): what a
+        /// Everything the pool holds for you, by asset: what a
         /// farm you left paid back. Nil from a page built before it.
         let held: [Held]?
     }
@@ -672,7 +672,7 @@ enum TacitEngineWire {
         var out: String? = nil
     }
 
-    /// A farm's claim (prd §2006): wTAC earned, 0x-hex value units, and
+    /// A farm's claim: wTAC earned, 0x-hex value units, and
     /// whether there was a position at all.
     struct FarmClaimed: Decodable, Equatable {
         let claimed: String
@@ -694,7 +694,7 @@ enum TacitEngineWire {
         let found: Bool
     }
 
-    /// Tacit's farms as its farm program reads them (prd §1993). Every
+    /// Tacit's farms as its farm program reads them. Every
     /// figure is 0x-hex: TAC per year and reserves in value units (8
     /// decimals), shares as the pool counts them.
     /// The pool's public Wrap logs read ahead, no key.

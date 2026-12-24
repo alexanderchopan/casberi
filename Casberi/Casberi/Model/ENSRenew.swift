@@ -1,7 +1,7 @@
 import Foundation
 
 /// Renewing a followed name — PREPARED here, signed somewhere else
-/// (2026-08-31, prd §540; paid in a stablecoin since ENSv2, prd §1585). The
+/// (2026-08-31; paid in a stablecoin since ENSv2). The
 /// §112 preparing surface, second instance: `WalletPrepare` does this for an
 /// approval's revoke, and this does it for a `.eth` renewal. Casberi reads the
 /// price, encodes the transactions, quotes the fee, and hands them to the
@@ -165,7 +165,7 @@ enum ENSRenew {
     /// "8.000021 USDC". Up to six places, trailing zeros trimmed to two, and
     /// ROUNDED UP: the price really is $8.000021 (measured), and a figure
     /// shown as less than what the approval takes is a number people believe
-    /// (§83) on the one screen where they are deciding to spend.
+    /// on the one screen where they are deciding to spend.
     static func tokenLine(_ amount: Amount, _ token: Token) -> String {
         var value = amount.decimal(token)
         var rounded = Decimal()

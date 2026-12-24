@@ -1,6 +1,6 @@
 import Foundation
 
-/// What a notification IS, before anything schedules it (prd §306).
+/// What a notification IS, before anything schedules it.
 ///
 /// Foundation-only and pure by contract — no `UserNotifications`, no UIKit, no
 /// store. Everything that decides *whether* something fires, *when* it may be
@@ -18,7 +18,7 @@ import Foundation
 
 // MARK: - Classes
 
-/// The two classes, and there is no third (§306; the once-a-day whisper was
+/// The two classes, and there is no third (the once-a-day whisper was
 /// the third until prd §706 cut it — its tap had led nowhere since §697b, and
 /// a line about a day you already scrolled says nothing). A class decides
 /// interruption and batching.
@@ -46,7 +46,7 @@ enum NotifyKind: String, Sendable, CaseIterable {
     /// screen.)
     case positionAtRisk
     /// A network your money sits on is moving to a new version, and what is
-    /// left behind may not move after (prd §1872): Aztec's upgrade proposal,
+    /// left behind may not move after: Aztec's upgrade proposal,
     /// told once when it is first seen, twelve days or more ahead.
     case networkUpgrade
     case approvalGranted
@@ -54,7 +54,7 @@ enum NotifyKind: String, Sendable, CaseIterable {
     case poolCleared
     case paymentsSilent
     case priceRose
-    /// App Store Connect turned your release down (2026-08-06, prd §324).
+    /// App Store Connect turned your release down (2026-08-06).
     /// Only the ALARMING verdicts reach here — an approval is welcome news you
     /// will see the moment you open anything, and it already rains in-app.
     case appRejected
@@ -82,11 +82,11 @@ enum NotifyKind: String, Sendable, CaseIterable {
     /// disclosing its own vulnerability does not push you a notification, and
     /// the wallet you are about to open is the last place you would look.
     case walletIncident
-    /// YOUR NODE STOPPED (prd §1084, first written for the Logos node,
+    /// YOUR NODE STOPPED (first written for the Logos node,
     /// deleted 2026-11-25) — the machine you run went quiet while you were
     /// elsewhere: an Aztec stake's sequencer stopping (`aztec:stake:…:stopped:`).
     case nodeDown
-    /// AN APP STOPPED LETTING US IN (prd §1162) — a refused key, a lapsed
+    /// AN APP STOPPED LETTING US IN — a refused key, a lapsed
     /// session. Nothing arrives from that app until it is reconnected, and
     /// the silence otherwise reads as "nothing happened". Composed from
     /// `BridgeHealth`, never from a row (`ReconnectNotify`), once per break.
@@ -97,22 +97,22 @@ enum NotifyKind: String, Sendable, CaseIterable {
     case likesReceived
     case repliesReceived
     case followersGained
-    /// An app made you a new wallet through Privy (prd §803c). Arrival, not
+    /// An app made you a new wallet through Privy. Arrival, not
     /// alarm: usually you just signed in somewhere — and if you did not, the
     /// daily digest is where you notice a wallet you never made.
     case appWalletMade
-    /// The one notification a category's news becomes (prd §770): what arrived
+    /// The one notification a category's news becomes: what arrived
     /// for a category that is switched on, delivered once a day.
     /// `NotifySweep.classify` never returns it; only `NotifyDigest.plan`
     /// composes it, and only when the queue holds more than one thing.
     case digest
-    // — Your own moves, ending (prd §1881). You started each one; you did not
+    // — Your own moves, ending. You started each one; you did not
     //   pick when it lands. Told only while you are away from Casberi, never
     //   about a move you are watching (`Notifications.outcome`).
     /// A private send went out (Railgun's broadcaster, a relayer, a fresh
     /// sender carried it).
     case moveSent
-    /// A swap inside your private balance went through (prd §1875).
+    /// A swap inside your private balance went through.
     case moveSwapped
     /// A send or swap from your account landed on its network while you
     /// were away (2026-12-08): the public halves of `moveSent` and
@@ -128,9 +128,9 @@ enum NotifyKind: String, Sendable, CaseIterable {
     case moveReturned
     /// Railgun's screening cleared: shielded money is spendable.
     case readyToUse
-    /// A send out of Aztec can be finished on Ethereum (prd §1963).
+    /// A send out of Aztec can be finished on Ethereum.
     case readyToFinish
-    /// AZTEC asked back from Olla can be claimed (prd §1970).
+    /// AZTEC asked back from Olla can be claimed.
     case readyToClaim
     /// A limit order filled.
     case orderFilled
@@ -138,7 +138,7 @@ enum NotifyKind: String, Sendable, CaseIterable {
     case orderEnded
     /// Money landed at one of your private receive addresses.
     case moneyInPrivately
-    // — Work's "Needs you" (prd §1881, §1080): a review asked of you, a build
+    // — Work's "Needs you": a review asked of you, a build
     //   that broke, an alarm, a payment that failed. Asked of YOU, never a
     //   new item merely landing.
     case needsYou
@@ -182,7 +182,7 @@ enum NotifyKind: String, Sendable, CaseIterable {
         // disclosed risk that may never be exploited against you.
         case .walletIncident:   return 82
         case .approvalGranted:  return 80    // something CAN take funds
-        // Money that may be stranded, with a clock days away (prd §1872):
+        // Money that may be stranded, with a clock days away:
         // under an approval (something can take funds now), over a Safe
         // signature (one transaction waiting).
         case .networkUpgrade:   return 75
@@ -251,7 +251,7 @@ enum NotifyKind: String, Sendable, CaseIterable {
         switch self {
         case .disputeOpened, .deadlineNear, .positionAtRisk, .networkUpgrade, .safeSignatureNeeded:
             return true
-        // Each of your own moves is its own news, said on its own (§1881).
+        // Each of your own moves is its own news, said on its own.
         case .moveSent, .moveSwapped, .moveFailed, .moveArrived, .moveReturned, .readyToUse, .readyToFinish, .readyToClaim,
              .orderFilled, .orderEnded, .moneyInPrivately, .moveSentPublic, .moveSwappedPublic:
             return true
@@ -264,7 +264,7 @@ enum NotifyKind: String, Sendable, CaseIterable {
     /// the lock screen reads as one voice rather than eight bridges each
     /// shouting their own noun. The row's own title is the body.
     ///
-    /// Lives here rather than in `NotifySweep` (moved 2026-08-29, prd §522) so
+    /// Lives here rather than in `NotifySweep` (moved 2026-08-29) so
     /// there is ONE authority a harness can read.
     ///
     /// A headline never repeats what the body already leads with — see
@@ -319,7 +319,7 @@ enum NotifyKind: String, Sendable, CaseIterable {
     }
 
     /// The kind in a few words, for the one line a digest gives something
-    /// that needs you ("App Review said no · 4 more", prd §881, §883). Like the
+    /// that needs you ("App Review said no · 4 more"). Like the
     /// headline it says what the row cannot, never the row's own verdict word.
     var brief: String {
         switch self {
@@ -459,21 +459,21 @@ struct NotifyPlan: Sendable, Equatable {
     /// drawing one.
     var art: NotifyArt = .none
     /// WHERE it happened, in words — the source, or "Your post on X". Drawn as
-    /// the notification's subtitle (prd §713), the one slot that stood empty on
+    /// the notification's subtitle, the one slot that stood empty on
     /// every notification for five weeks. Nil is honest and draws nothing.
     var place: String? = nil
     /// The most SPECIFIC bundled mark this event has — a token symbol
     /// ("USDC"), a protocol ("Morpho"), a Safe — resolved through `AssetMark`
-    /// ahead of the source's own mark (prd §714). A name with no bundled
+    /// ahead of the source's own mark. A name with no bundled
     /// asset falls straight through to the source, never to a blank.
     var mark: String? = nil
     /// Who acted and how many dollars moved, when the row knows — carried
     /// into the digest so it can say "linda and 3 more replied" and "+$1,240"
-    /// in a line that fits (prd §809).
+    /// in a line that fits.
     var who: String? = nil
     var usd: Double? = nil
     /// The amount as the row says it ("500 USDC"), so a digest can name what
-    /// moved without re-parsing a title (prd §881).
+    /// moved without re-parsing a title.
     var amount: String? = nil
     /// How many a batched plan counts — everyone who liked a post, named or
     /// not — so a digest can say "45 likes" rather than "3 liked posts".
@@ -516,7 +516,7 @@ enum NotifyRules {
     /// dropped silently — see `collapse`.
     static let alarmsPerSweep = 1
 
-    /// The batching rule (§306), and the reason the feature stays likeable.
+    /// The batching rule, and the reason the feature stays likeable.
     ///
     /// **Alarms** are ranked and only the worst is sent, with the rest COUNTED
     /// into its body: eleven separate alarms is the thing that makes a person
@@ -527,7 +527,7 @@ enum NotifyRules {
     /// kinds in `NotifyKind.standsAlone`); everything else goes to
     /// `NotifyDigest`. Money arrivals used to collapse here as a second group,
     /// and that group is deleted with the path that fed it, rather than kept
-    /// as a rule nothing can reach (§723).
+    /// as a rule nothing can reach.
     ///
     /// Ties break on `occurredAt` (newer first) and then on `id`, so the same
     /// sweep always yields the same choice — a sweep that picked differently on
@@ -554,7 +554,7 @@ enum NotifyRules {
     }
 
     /// The event's own time, in words, for the subtitle — and ONLY when
-    /// delivery lags it (prd §713). iOS stamps every banner with the moment it
+    /// delivery lags it. iOS stamps every banner with the moment it
     /// was delivered, and **iOS decides when the background task runs**, so an
     /// event found hours late reads "now" — and the settings footer had promised
     /// for five weeks that "each says when the thing happened, not when it
@@ -674,9 +674,9 @@ struct NotifyLedger {
 }
 
 
-// MARK: - The digest (prd §770)
+// MARK: - The digest
 
-/// **AS THINGS ARRIVE, ONE PER APP (prd §1237, replacing §770's evening
+/// **AS THINGS ARRIVE, ONE PER APP (replacing §770's evening
 /// digest).** Everything that does not stand alone goes out on the sweep that
 /// finds it, one notification per app: one arrival is itself; several are the
 /// app as the title and one line ("Ana replied · 4 more"), the faces as the
@@ -723,7 +723,7 @@ enum NotifyDigest {
         /// (`Thing.transferUSD`). A digest sums it only when EVERY money item
         /// carries one; a partial sum would state a total that is not.
         var usd: Double? = nil
-        /// `NotifyPlan.amount` and `.tally` (prd §881). Optional with a
+        /// `NotifyPlan.amount` and `.tally`. Optional with a
         /// default, so a queue stored before them decodes unchanged.
         var amount: String? = nil
         var tally: Int? = nil
@@ -772,7 +772,7 @@ enum NotifyDigest {
         return out
     }
 
-    // MARK: - A count, and the one thing that is not (prd §809, §881, §883)
+    // MARK: - A count, and the one thing that is not
 
     /// Nothing a digest says is cut with an ellipsis (user, 2026-09-17), and
     /// since §883 that holds by construction: the title is a place name and
@@ -897,14 +897,14 @@ enum NotifyDigest {
     /// §883): something that needs you names itself (`App Review said no ·
     /// 4 more`), and money says how much arrived (`+$1,240`), since that
     /// number IS the news. Everything else names its newest arrival and
-    /// counts the rest (`Ana replied · 4 more`, prd §1237), since one app's
+    /// counts the rest (`Ana replied · 4 more`), since one app's
     /// batch has no place to name but the app.
     static func body(_ items: [Item]) -> String {
         guard let lead = facts(items).first else { return "" }
         let more = items.count - lead.items.count
         let tail = more > 0 ? " · " + String(localized: "\(more) more") : ""
         guard lead.kind.cls == .alarm || isMoney(lead.kind) else {
-            // The newest arrival names itself, then a count (prd §1237):
+            // The newest arrival names itself, then a count:
             // "Ana replied · 4 more", never "5 new".
             guard let newest = newestFirst(items).first else { return "" }
             let others = items.count - 1
@@ -913,7 +913,7 @@ enum NotifyDigest {
         return lead.brief + tail
     }
 
-    // MARK: - The card (prd §809, §881)
+    // MARK: - The card
 
     /// How many rows the long press draws. The banner shows two lines; the
     /// card is where the rest of the day is read.
@@ -924,7 +924,7 @@ enum NotifyDigest {
     /// how much, largest first) and per reply (who, then the words); ONE row
     /// for the day's follows and ONE for its likes, because a row per liked
     /// post read "Liked by linda and 4 others" down the card and said
-    /// nothing the banner had not (prd §881).
+    /// nothing the banner had not.
     static func cardEntries(_ group: [Item]) -> [(item: Item, row: NotifyCard.Row)] {
         var out: [(item: Item, row: NotifyCard.Row)] = []
         func row(_ item: Item, who: String?, line: String) -> NotifyCard.Row {
@@ -994,13 +994,13 @@ enum NotifyDigest {
     /// `notify-selftest.sh` checks against `BridgeCatalog.swift`.
     static let hasOwnApp: Set<String> = [
         "Coinbase", "Kraken", "Binance", "Gemini Exchange",
-        // Safe left with its seat (prd §1975): Casberi is your Safe now.
+        // Safe left with its seat: Casberi is your Safe now.
         "Apple Wallet", "ether.fi",
         "App Store Connect", "Stripe",
     ]
 
     /// The id every batch shares a prefix with; the app and its newest item
-    /// are appended, so no batch replaces another (prd §1237).
+    /// are appended, so no batch replaces another.
     static let requestPrefix = "batch:"
 
     /// The apps in the order the body names them: seats with no lock screen of
@@ -1020,7 +1020,7 @@ enum NotifyDigest {
         }.map(\.name)
     }
 
-    /// One sweep's arrivals split by APP (prd §1237), in a fixed order (by
+    /// One sweep's arrivals split by APP, in a fixed order (by
     /// name) so the stack never depends on a dictionary's.
     static func groups(_ queue: [Item]) -> [[Item]] {
         Dictionary(grouping: queue, by: \.seat)

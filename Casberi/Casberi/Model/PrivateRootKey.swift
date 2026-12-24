@@ -2,11 +2,11 @@ import Foundation
 import LocalAuthentication
 import Security
 
-/// **THE ROOT OF YOUR PRIVATE MONEY, IN iCLOUD KEYCHAIN (prd §1562).**
+/// **THE ROOT OF YOUR PRIVATE MONEY, IN iCLOUD KEYCHAIN.**
 ///
 /// One random 32-byte root (`PrivateRoot` derives the private account's
 /// seed, its owner and the fresh addresses from it), stored as the recovery
-/// key is (prd §1421): a synchronizable generic password, end-to-end
+/// key is: a synchronizable generic password, end-to-end
 /// encrypted by iCloud Keychain, `AfterFirstUnlock` (a synchronizable item
 /// cannot be `ThisDeviceOnly` or carry a biometric access control), in the
 /// app id's shared group so the Mac reads what the iPhone wrote. A phone
@@ -97,7 +97,7 @@ enum PrivateRootKey {
         return id
     }
 
-    // MARK: - Which roots' notes this phone has found (prd §1562)
+    // MARK: - Which roots' notes this phone has found
 
     private static let foundKey = "privateRoot.found.v1"
 

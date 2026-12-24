@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 
 /// THE CIRCUIT FILES THE PRIVACY POOLS ENGINE RUNS, AND THE RULE THAT NONE IS
-/// UNPINNED (prd §1540, 2026-10-26).
+/// UNPINNED (2026-10-26).
 ///
 /// Every proof is computed from three files per circuit: the witness
 /// generator (`wasm`), the Groth16 proving key (`zkey`) and its verification
@@ -56,7 +56,7 @@ enum PrivacyArtifacts {
 
     /// The pins for a chain, or nil: a network with no pins runs no proof.
     /// Sepolia's verifiers hold 1.0.0's dev keys; Ethereum's the ceremony
-    /// keys (prd §1563): a proof made with the other set reverts there
+    /// keys: a proof made with the other set reverts there
     /// (`mainnet-sim.mjs --mutate devkeys`).
     static func pins(chainId: Int) -> [String: Circuit]? {
         switch chainId {

@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// **THE APP-PAGE SWEEP'S EYES (prd §1622, user: "Yes, add it" to a nightly
+/// **THE APP-PAGE SWEEP'S EYES (user: "Yes, add it" to a nightly
 /// sweep of every app page).** `-appPageProbe YES` logs one line per page
 /// once it settles — which app it is, which tile actually showed, how many
 /// rows it holds, whether Holdings stands empty — so
 /// `scripts/app-pages-sweep.sh` can fail a page that landed wrong or empty
 /// without anyone looking at a screenshot. The Wallet's app pages regressed
-/// for four weeks because no check ever opened one (§1618).
+/// for four weeks because no check ever opened one.
 ///
 /// `appPage| <room> | pick=<app> | tile=<raw> | rows=<n> | held=<empty|full|->`
 extension FeedScreen {

@@ -1,6 +1,6 @@
 import Foundation
 
-/// **YOUR ACCOUNT SIGNS A MESSAGE (prd §1473).** A sign-in and an x402
+/// **YOUR ACCOUNT SIGNS A MESSAGE.** A sign-in and an x402
 /// payment are not operations: a site asks the account to prove it holds
 /// its key over a hash, and a token's `transferWithAuthorization` takes a
 /// signature instead of a transaction. A Safe answers both through ERC-1271
@@ -60,7 +60,7 @@ enum YourAccountMessage {
             throw Failure(message: "The message could not be wrapped")
         }
         let (r, s) = try await signer.sign(digest, reason)
-        // **BOTH KEYS WHERE THE ACCOUNT ASKS FOR BOTH (prd §1700e, user: "cosigner
+        // **BOTH KEYS WHERE THE ACCOUNT ASKS FOR BOTH (user: "cosigner
         // is good b/c that's what user has chosen to be on").** At threshold 2
         // one key's signature is refused by the account itself (seen on the
         // phone, Human Passport's sign-in, 2026-11-04), so the Signer signs the
@@ -88,7 +88,7 @@ enum YourAccountMessage {
             }
             signature = one
         }
-        // **THROUGH THE 7579 ADAPTER, A VALIDATOR FIRST (prd §1700e).** Once the
+        // **THROUGH THE 7579 ADAPTER, A VALIDATOR FIRST.** Once the
         // adapter is the account's fallback handler (the spend limit, §1447
         // item 11) its `isValidSignature` reads the first 20 bytes as a
         // validator module; zero is none, and the rest goes to Safe's own

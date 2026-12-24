@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# round-ups-pot-selftest.sh — Round-ups, set aside as you go (prd §1690): one
+# round-ups-pot-selftest.sh — Round-ups, set aside as you go: one
 # send's step (change, carry with what was owed, a move decided by what is
 # ALREADY set aside), Across's floor, the pot and owed after a send, the
 # aUSDC split that keeps Round-ups out of Lend, the withdrawal that moves the
@@ -173,7 +173,7 @@ xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/run" "$M/Ro
 # The send carries Round-ups, and a send elsewhere moves it under the same Face ID.
 S="Casberi/Casberi/Screens/MoveSentence.swift"
 grep -qF 'RoundUpsPot.setAside(roundUp.carry, on: net, account: account)' "$S" \
-  || { echo "✗ a send no longer sets its change aside (prd §1690)"; exit 1; }
+  || { echo "✗ a send no longer sets its change aside"; exit 1; }
 grep -qF 'RoundUps.change(sent, step: RoundUps.setting.step)' "$S" \
   || { echo "✗ the \$1 or \$5 picked is not the step a send rounds up to"; exit 1; }
 grep -qF 'RoundUpsPot.moveInTime(account: account, adding: roundUp.joins ? roundUp.carry : "0",' "$S" \
@@ -209,4 +209,4 @@ s = open(sys.argv[1]).read()
 a, b = s.find("if page == .roundUps {"), s.find("reading.page.places.isEmpty && reading.page.subscriptions.isEmpty {")
 sys.exit(0 if 0 <= a < b else 1)
 PY
-echo "✓ Round-ups: set aside as you go, held to the chain, moved at \$10 (prd §1690)"
+echo "✓ Round-ups: set aside as you go, held to the chain, moved at \$10"

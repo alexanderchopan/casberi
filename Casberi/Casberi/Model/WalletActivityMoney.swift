@@ -1,6 +1,6 @@
 import Foundation
 
-/// **WHAT A ROW ON ACTIVITY ADDS TO ITS DAY AND ITS WINDOW (prd §2039).**
+/// **WHAT A ROW ON ACTIVITY ADDS TO ITS DAY AND ITS WINDOW.**
 /// Activity's box says the window's money out and in, and every day's header
 /// its net; both sum the same entries, so the box, the days and the rows can
 /// never disagree.
@@ -57,7 +57,7 @@ enum WalletActivityMoney {
     }
 
     /// A day's net, for its header: nil when nothing in it was money, or
-    /// when what went out and what came in cancel to under a cent (§83: a
+    /// when what went out and what came in cancel to under a cent (a
     /// figure that reads as nothing has no sign).
     static func dayNet(_ entries: [Entry]) -> Double? {
         let flow = flow(entries)

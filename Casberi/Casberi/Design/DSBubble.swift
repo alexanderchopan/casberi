@@ -7,7 +7,7 @@ import SwiftUI
 /// objects with edges, never a dozen loose rows, and a list can grow inside
 /// its own bubble while the page scrolls as one stack.
 ///
-/// **A WRITTEN EXCEPTION to "no plates" and "two pills" (prd §746, §782),
+/// **A WRITTEN EXCEPTION to "no plates" and "two pills",
 /// for Move alone:** Home, Activity and every room keep their bare rows.
 enum DSBubble {
     /// A bubble you are told, or one at rest: a step up from the page.
@@ -197,7 +197,7 @@ extension ContainerValues {
 /// back "same way … popping in").** Move's screen stood over Home; when it
 /// shuts, the bubbles that ask to (`returns`) land again. Home's money card
 /// does not: it was never away. It reads Move's flag itself, so a press of
-/// Move still redraws nothing of the feed (prd §2007).
+/// Move still redraws nothing of the feed.
 struct DSBubblesReturn: ViewModifier {
     @Environment(ShellChrome.self) private var chrome
     @State private var returned: Date?
@@ -403,7 +403,7 @@ struct DSBubbleStack<Content: View>: View {
 /// **A SECTION STILL READING TYPES (owner, 2026-12-10, canvas "Bubbles:
 /// refine and delight", 5).** Before its first answer a list draws a told
 /// bubble with three dots breathing in turn, as someone typing does, never
-/// grey bars: the bars stay for a list that read and is empty (prd §769).
+/// grey bars: the bars stay for a list that read and is empty.
 /// The dots are CoreAnimation, because a read runs ingest on the main actor
 /// and SwiftUI motion stutters exactly then (`TileRain`'s rule). Reduce
 /// Motion holds them still.
@@ -462,7 +462,7 @@ struct DSThreadBubble: ViewModifier {
     /// two lines long so there isn't so much truncation").** A message that
     /// wraps is a chat's normal; the mark and the padding cost a thread
     /// ~60pt, so one line cut most titles mid-thought. Three would let one
-    /// bubble grow into a wall. Ledgers keep one line (§902).
+    /// bubble grow into a wall. Ledgers keep one line.
     static let lines = 2
     /// **A WRAPPED LINE STANDS AT 22 (owner, 2026-12-15, canvas "Home feed,
     /// more native").** The ramp's `body20` opens its lines to 25 for reading;

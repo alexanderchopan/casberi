@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi WalletConnect-picker self-test — the SHIPPED arithmetic behind the
-# connect picker (2026-08-13, prd §376):
+# connect picker (2026-08-13):
 #
 #   Casberi/Casberi/Model/WalletConnectPlan.swift
 #     — matchKey / isHexAddress  (two spellings of one wallet are one row)
@@ -71,7 +71,7 @@ SCREEN="Casberi/Casberi/Screens/WalletScreen.swift"
 #     which is the one that can actually break.
 FIELD="Casberi/Casberi/Screens/WalletWatchField.swift"
 CONNECTROW="Casberi/Casberi/Screens/ConnectWalletRow.swift"
-# BOOKSCREEN is gone (prd §690); the connect picker is hosted by the Wallet
+# BOOKSCREEN is gone; the connect picker is hosted by the Wallet
 # catalog page ($SCREEN) and its guards below read $CODE.
 SHEET="Casberi/Casberi/Screens/WalletConnectPickerSheet.swift"
 STORE="Casberi/Casberi/Model/WalletStore.swift"
@@ -101,19 +101,19 @@ grep -vE '^[[:space:]]*(//|\*|/\*)' "$SCREEN" > "$CODE"
 grep -vE '^[[:space:]]*(//|\*|/\*)' "$FIELD" > "$FIELDCODE"
 grep -vE '^[[:space:]]*(//|\*|/\*)' "$CONNECTROW" > "$ROWCODE"
 # The negative check covers every host that could reach a connected account:
-# WalletScreen, the field where ConnectWalletRow lives (§466), the BOOK, which
+# WalletScreen, the field where ConnectWalletRow lives, the BOOK, which
 # embeds its own copy of that row since §498 and is the surviving host §511's
 # deleted roster section used to be — and the row itself, which every one of
 # them reaches this through and which nothing had ever checked.
 for f in "$CODE" "$FIELDCODE" "$BOOKCODE" "$ROWCODE"; do
   grep -qE 'wallet\.(add|outcome\(ofAdding:)[^)]*account\.address' "$f" \
     && { echo "✗ $f watches a connected account directly — the watch cap"; \
-         echo "  will drop the overflow with no word to anyone (prd §376)"; exit 1; }
+         echo "  will drop the overflow with no word to anyone"; exit 1; }
   grep -qE 'func watchConnected' "$f" \
     && { echo "✗ watchConnected is back in $f — it is the silent bulk-add itself"; exit 1; }
 done
 grep -q 'onConnectFound(found)' "$FIELDCODE" \
-  || { echo "✗ a settled session no longer routes to the picker (WalletWatchField, §466)"; exit 1; }
+  || { echo "✗ a settled session no longer routes to the picker (WalletWatchField)"; exit 1; }
 # The picker route is bubbled to WHICHEVER host's own single sheet owns it —
 # and §466's rule is about the SINGLE sheet, not about the spelling of one
 # route case. §639 moved WalletScreen onto `AccountPage`, whose one
@@ -123,13 +123,13 @@ grep -q 'onConnectFound(found)' "$FIELDCODE" \
 # `AddressBookSheetRoute`, so its guard is untouched.
 grep -q 'cardSheet:' "$CODE" \
   || { echo "✗ WalletScreen no longer raises the picker through the account page's"; \
-       echo "  ONE presentation — a sibling .sheet self-dismisses the first tap (§466/§639)"; exit 1; }
+       echo "  ONE presentation — a sibling .sheet self-dismisses the first tap"; exit 1; }
 grep -q 'WalletConnectPickerSheet(shared:' "$CODE" \
-  || { echo "✗ WalletScreen's card sheet no longer resolves the connect picker (§466)"; exit 1; }
+  || { echo "✗ WalletScreen's card sheet no longer resolves the connect picker"; exit 1; }
 grep -q 'sheet = .card(id: "connect")' "$CODE" \
-  || { echo "✗ WalletScreen no longer wires the field's found accounts to its own sheet (§466)"; exit 1; }
+  || { echo "✗ WalletScreen no longer wires the field's found accounts to its own sheet"; exit 1; }
 grep -q 'onConnectFound:' "$CODE" \
-  || { echo "✗ WalletScreen no longer takes the field's found accounts at all (§466)"; exit 1; }
+  || { echo "✗ WalletScreen no longer takes the field's found accounts at all"; exit 1; }
 # The book's own connect row, which is the live door since §511 deleted the
 # roster section that carried a second (and never-read) `onConnectFound:`.
 
@@ -173,7 +173,7 @@ grep -q 'detail.config.owners.contains(owner.lowercased())' "$SAFE" \
   || { echo "✗ the connect lookup no longer confirms CURRENT ownership — a removed"; \
        echo "  signer would be offered a wallet they can no longer act on"; exit 1; }
 # "Couldn't look" must survive to the copy, or an unreachable host renders as
-# "you sign on no Safes" — a claim we don't have (§85).
+# "you sign on no Safes" — a claim we don't have.
 grep -q 'var reachable = true' "$SAFE" \
   || { echo "✗ SignerLookup no longer separates unreachable from empty"; exit 1; }
 grep -q 'lookup.reachable' "$SHEET" \

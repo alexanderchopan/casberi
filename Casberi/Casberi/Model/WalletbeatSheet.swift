@@ -55,7 +55,7 @@ enum WalletbeatSheet {
 	/// grammar rather than two hardcoded spellings (§311's lesson: a producer and a
 	/// consumer that disagree make the surface go QUIET rather than break).
 	///
-	/// THE LAST COMPONENT IS OPTIONAL AND MUST STAY THAT WAY (prd §430). Every revision
+	/// THE LAST COMPONENT IS OPTIONAL AND MUST STAY THAT WAY. Every revision
 	/// landed before that field existed has four components, and those rows are in the
 	/// corpus for good — a parse that demanded five would turn each of them into a
 	/// generic link sheet, silently, which is the exact class §311 names.

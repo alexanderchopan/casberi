@@ -7,11 +7,11 @@ import Foundation
 /// rail (2026-09-07, prd §425 amendment) — that file's conduct guard requires
 /// every host it names to be Safe's own, so a chain read it borrows lives
 /// here, disclosed in `NetworkReach` under "Gnosis Chain" — and the Fileverse
-/// seat's portal log and block dates (prd §1346, `eth_getLogs` and
+/// seat's portal log and block dates (`eth_getLogs` and
 /// `eth_getBlockByNumber`, both measured), disclosed under "Fileverse
 /// documents".
 ///
-/// The hosts were measured for the Gnosis Pay seat (2026-07-26, prd §222),
+/// The hosts were measured for the Gnosis Pay seat (2026-07-26),
 /// which owned this reader until prd §1318 removed the seat. What that
 /// measurement found still holds for anyone adding a caller:
 /// `gnosis-rpc.publicnode.com` 403s and `rpc.ankr.com/gnosis` demands auth,

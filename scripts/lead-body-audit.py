@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lead-body audit (prd §772, 2026-09-15).
+"""Lead-body audit (2026-09-15).
 
 WHY THIS EXISTS. §766 ruled that a room's lead is one well with three zones and
 that "nothing in it is air it could honestly fill". The zone in the middle then
@@ -35,7 +35,7 @@ FIVE CHECKS, static, no build.
      reviewer reading `DSLeadCast` cannot tell which was meant.
 
   D. **The lead's quote draws no well.** `SocialQuoteCard` is `dsWell`, correct
-     in a row (rows stand on nothing, §749) and wrong in a lead, which since
+     in a row (rows stand on nothing) and wrong in a lead, which since
      §766 IS a well — a well inside a well is the plate-on-a-plate §759 spent a
      pass deleting. So `DSLeadQuote` may not call `dsWell`, and `FeedLedeCard`
      may not reach for `SocialQuoteCard`.
@@ -225,8 +225,8 @@ def audit(root: Path):
         findings.append((str(BODY), "`DSLeadQuote` is gone — the cover would draw no post"))
     elif "dsWell" in quote:
         findings.append(
-            (str(BODY), "`DSLeadQuote` draws `dsWell` inside the lead, which IS a well (§766) — "
-                        "a plate on a plate (§759)"))
+            (str(BODY), "`DSLeadQuote` draws `dsWell` inside the lead, which IS a well — "
+                        "a plate on a plate"))
     if "SocialQuoteCard" in card:
         findings.append(
             (str(CARD), "the cover reaches for `SocialQuoteCard`, which is `dsWell` — "
@@ -308,7 +308,7 @@ def main() -> int:
         print("lead-body audit: ok — every face reaches the ladder, "
               "the fit is literal, the cast is a shelf, the lead holds one well")
         return 0
-    print("A lead's body would draw air (prd §772):\n")
+    print("A lead's body would draw air:\n")
     for rel, msg in findings:
         print(f"  {rel}: {msg}")
     print("\nThe ladder is the rule: a lead draws what the thing can honestly say, "

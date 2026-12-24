@@ -1,6 +1,6 @@
 import SwiftUI
 
-// A PAGE UNDER ACTIVITY HAS NO TILES (prd §1812, user: "honestly i think even
+// A PAGE UNDER ACTIVITY HAS NO TILES (user: "honestly i think even
 // the pink glyphs should go away", "they should be accessed some other way.
 // like maybe they are rows themselves", "you still need to convert glyphs
 // into their rows").
@@ -24,7 +24,7 @@ extension FeedScreen {
         }
     }
 
-    /// **AN APP'S PAGE DRAWS ITS OWN DOORS (prd §1813).** With no category
+    /// **AN APP'S PAGE DRAWS ITS OWN DOORS.** With no category
     /// page, Follow, Watch and Subscriptions stand on the app that follows
     /// by name (`FollowByName`, the apps a section's + lists): Follow on
     /// Bluesky, Watch on GitHub, never Watch on Stripe. True with no app

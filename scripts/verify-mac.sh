@@ -334,7 +334,7 @@ fi
 
 # ── 1. Build ───────────────────────────────────────────────────────────────
 step "Building Casberi (Mac Catalyst, derivedData: $DD)"
-"$ROOT/scripts/tdlib.sh"   # TDLib (prd §1575): linked from the cache, built once
+"$ROOT/scripts/tdlib.sh"   # TDLib: linked from the cache, built once
 "$ROOT/scripts/xcb.sh" -project "$ROOT/Casberi/Casberi.xcodeproj" -scheme Casberi \
   -destination 'platform=macOS,variant=Mac Catalyst' \
   -derivedDataPath "$DD" build -quiet 2>&1 | grep -E "error:" | head -20
@@ -496,7 +496,7 @@ ok "connect form opens (RSS)"
 # of listing them here instead of trusting a comment.
 step "Account detail sheets open without crashing"
 DETAIL_FILE="$ROOT/Casberi/Casberi/Screens/AccountDetailSheet.swift"
-DETAIL_SWEPT=(data notifications licenses)   # mcp left with the ask (prd §1047); licenses since §1508
+DETAIL_SWEPT=(data notifications licenses)   # mcp left with the ask; licenses since §1508
 DETAIL_DECLARED=($(awk '/^enum AccountDetail/{f=1} f && /^    case /{print $2} f && /^}/{exit}' "$DETAIL_FILE"))
 if [[ "${(j:,:)${(o)DETAIL_SWEPT}}" != "${(j:,:)${(o)DETAIL_DECLARED}}" ]]; then
   fail "AccountDetail cases swept here (${(j:, :)DETAIL_SWEPT}) do not match the enum (${(j:, :)DETAIL_DECLARED}) — add the new case to DETAIL_SWEPT in this script"
@@ -652,7 +652,7 @@ grep -q "demoProbe| active=YES" "$DEMO_LOG" \
   || fail "demo rows landed but the mode is not active on Mac — see $DEMO_LOG"
 ok "demo furnished ($DEMO_ROWS things, $DEMO_SEATS seats, mode active)"
 
-# ── 3c. The store's own footing on THIS platform (prd §607) ────────────────
+# ── 3c. The store's own footing on THIS platform ────────────────
 # The one thing about iCloud sync a Mac pass can prove deterministically, and
 # it is the thing that broke: **does the app-group container actually
 # resolve?**
@@ -730,7 +730,7 @@ grep -q 'timed=refreshAllConnected' "$OUT/probe-answer.log" \
   || fail "activation work never ran — RootShell's Mac activation door (handleActivation) is dead again, so bridge refresh and the pane brief are too"
 ok "activation door (refreshAllConnected span present)"
 
-# Find: the composer's deterministic door (prd §215) — no model is reached,
+# Find: the composer's deterministic door — no model is reached,
 # so a slow/absent model can't mask a retrieval regression here. Two details
 # make this a real assertion rather than a smoke test: the hook is gated on
 # `isOpen`, so it needs `-openComposer YES` or it silently never fires; and

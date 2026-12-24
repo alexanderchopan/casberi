@@ -1,6 +1,6 @@
 import Foundation
 
-/// WHAT A TRANSACTION DID, as a mark (2026-08-28, prd §516).
+/// WHAT A TRANSACTION DID, as a mark (2026-08-28).
 ///
 /// Every onchain row in this app is `ThingKind.transaction`, and `KindGlyph`
 /// draws one symbol per kind — so the wallet's own history screen, whose rows
@@ -108,7 +108,7 @@ enum WalletActionMark {
     /// that arrow says.
     enum Action: String, CaseIterable {
         case sent, received, exchanged, minted, burned, granted
-        /// Read off the row's own words, never a stamped field (prd §1987):
+        /// Read off the row's own words, never a stamped field:
         /// `WalletRowWords.acted` names them when it drops the verb, so the
         /// glyph is what says it. `action(direction:sourceRef:)` never
         /// returns these; a row whose words do not parse keeps `exchanged`.
@@ -126,7 +126,7 @@ enum WalletActionMark {
             // `sparkles` is already this app's word for that (`ThingKind.skill`).
             case .minted:    return "sparkles"
             case .burned:    return "flame"
-            // **AN APPROVAL WEARS PERMISSIONS' KEY (prd §1987, user: "what do
+            // **AN APPROVAL WEARS PERMISSIONS' KEY (user: "what do
             // we use for approvals in Risks").** It wore a raised hand; the
             // grant is the key Permissions wears (`ScopeTileGlyph.permissions`),
             // so the row and the page that lists it say one thing.
@@ -165,7 +165,7 @@ enum WalletActionMark {
             // the send's red, which is why the grant is the one mark whose
             // SHAPE carries it — a raised hand is unmistakable at any size.
             case .granted:   return "#ff375f"
-            // Not named by the 2026-08-29 ruling, so stated (prd §1987):
+            // Not named by the 2026-08-29 ruling, so stated:
             // system indigo, teal and mint, each apart from the six above.
             case .deposited: return "#5e5ce6"
             case .withdrew:  return "#40c8e0"

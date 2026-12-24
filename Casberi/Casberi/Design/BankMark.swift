@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A bank's own icon where SimpleFIN reads one (prd §1663), else SimpleFIN's
+/// A bank's own icon where SimpleFIN reads one, else SimpleFIN's
 /// mark. The icon is read in a `.task`, never the body; a transparent icon
 /// stands on white, as it does in the bank's own browser tab.
 struct BankMark: View {
@@ -22,7 +22,7 @@ struct BankMark: View {
                     .clipShape(circular || size <= DS.Face.row ? AnyShape(Circle())
                                : AnyShape(RoundedRectangle(cornerRadius: DS.Radius.appIcon(size), style: .continuous)))
             } else {
-                // **A BANK, NEVER THE PIPE (prd §2039, after §1702):** a bank
+                // **A BANK, NEVER THE PIPE (after §1702):** a bank
                 // whose own icon is not in hand wears a bank's glyph, not
                 // SimpleFIN's mark, which read as the bank on every row.
                 Image(systemName: "building.columns.fill")

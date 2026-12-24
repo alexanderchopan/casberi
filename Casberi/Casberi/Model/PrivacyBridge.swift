@@ -54,10 +54,10 @@ enum PrivacyFetch {
         return shaped
     }
 
-    /// Each card's limit, for its pick's Holdings (prd §1703): `GET /v1/cards`
+    /// Each card's limit, for its pick's Holdings: `GET /v1/cards`
     /// on the same host and key, read-only. A MONTHLY limit says what is left
     /// this calendar month from the approved purchases this pass read, keyed
-    /// by each transaction's `card.token`. UNMEASURED (prd §780b): the field
+    /// by each transaction's `card.token`. UNMEASURED: the field
     /// names are Privacy's published ones, never read live here; the probe
     /// (`-privacyProbe`) is where they get reconciled. A failed read keeps
     /// the last answer.
@@ -118,7 +118,7 @@ enum PrivacyFetch {
     }
 
     /// The merchant as a FIELD, not only as the head of a joined title
-    /// (2026-08-12, prd §368).
+    /// (2026-08-12).
     ///
     /// It was read here and thrown away: `merchant.descriptor` went into the
     /// title string and nowhere else, so the sheet could not name who you paid
@@ -149,7 +149,7 @@ enum PrivacyFetch {
     /// which. A receipt that states an authorization as though it were final
     /// is claiming a figure it doesn't have.
     ///
-    /// English facet tags (§308/§340), so the reading survives a language
+    /// English facet tags, so the reading survives a language
     /// change; a row that answers neither gets no badge rather than a
     /// defaulted "Settled", which would be the fake status this app's design
     /// law bans on the one screen about money.

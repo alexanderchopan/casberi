@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **THE WINDOW LIVES WITH THE CONTROL THAT PICKS IT (prd §1716; two windows,
+/// **THE WINDOW LIVES WITH THE CONTROL THAT PICKS IT (two windows,
 /// 7d and 30d, since prd §1717; user,
 /// 2026-11-06: "on wallet home the period pickers are inactive"; 2026-11-08,
 /// of the crown's 7d · Followed pills: "these are inactive").**
@@ -23,7 +23,7 @@ import SwiftUI
 /// can honestly answer (`WalletRange.offered` — a chip can never name a span
 /// the samples do not cover), the active one (the pick while it is still
 /// offered, else the remembered one), and the samples inside it. A remount —
-/// the box re-keys on its total (§1403, §1535) — resets the state, and
+/// the box re-keys on its total — resets the state, and
 /// `WalletRange.remembered` restores the pick from what `remember()` wrote.
 struct WalletWindowed<Content: View>: View {
     /// The record, oldest first.
@@ -51,7 +51,7 @@ struct WalletWindowed<Content: View>: View {
 
         /// The line for this window — nil until two samples fall inside it.
         var chart: TokenChart? { TokenChart.from(samples: samples) }
-        /// The window as words on the change line (prd §920).
+        /// The window as words on the change line.
         var word: String { active.windowWord(since: samples.first?.at) }
     }
 

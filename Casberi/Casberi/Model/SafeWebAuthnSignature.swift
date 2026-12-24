@@ -1,7 +1,7 @@
 import Foundation
 
 /// The Secure Enclave owner's arithmetic — a P-256 key as a Safe owner
-/// through Safe's own `SafeWebAuthnSignerFactory` (prd §913). Foundation-only
+/// through Safe's own `SafeWebAuthnSignerFactory`. Foundation-only
 /// and pure; `scripts/safe-signer-selftest.sh` compiles it whole, and the
 /// SHA-256 here is pinned to the FIPS vectors before anything trusts it.
 ///

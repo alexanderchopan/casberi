@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# L2BEAT's pure logic, compiled AS SHIPPED (prd §428).
+# L2BEAT's pure logic, compiled AS SHIPPED.
 #
 # WHY THIS IS THE ONLY PROOF THESE NUMBERS ARE RIGHT: nothing on this host can make L2BEAT
 # re-rate a chain or record an incident, and their registry is a third party's live
@@ -32,7 +32,7 @@ CARD="Casberi/Casberi/Screens/L2beatRoomCard.swift"
 DIRSCREEN="Casberi/Casberi/Screens/L2beatDirectoryScreen.swift"
 CARDSCREEN="Casberi/Casberi/Screens/L2beatCardScreen.swift"
 SHEETVIEWS="Casberi/Casberi/Screens/L2beatSheetViews.swift"
-# FeedScreen is split across files (prd §718). Checks read the room as ONE text,
+# FeedScreen is split across files. Checks read the room as ONE text,
 # so a guard can neither fail nor pass because its code moved next door.
 FEED_DIR="$(mktemp -d -t feedscreen)"
 FEED="$FEED_DIR/FeedScreen.swift"
@@ -147,7 +147,7 @@ if grep -qF 'L2beatStripKey' "$TMP/rows.nc" "$TMP/card.nc"; then
   echo "✗ the keyed strip is drawn on a ROW — those cells are ~14pt wide and cannot carry a name"
   exit 1
 fi
-# §83: the key is tappable only where a host can act on the pick. The thing sheet embeds this
+# the key is tappable only where a host can act on the pick. The thing sheet embeds this
 # card inside a scroll it does not own, so a required handler would make it a dead control.
 guard 'var onPick: ((L2beatRiskAxis) -> Void)?' "$TMP/views.nc" \
   "the strip key's pick stopped being optional — it is a dead control in the thing sheet"
@@ -167,7 +167,7 @@ fi
 guard 'L2beatCopy.day(thing.capturedAt)' "$TMP/cardscreen.nc" \
   "the card's milestone rows lost their dates — a 2021 exploit reads like last month's halt"
 guard 'L2beatIncidentAge.mark(latest: $0, withinDays: L2beatRoomSource.recencyDays)' "$TMP/dirscreen.nc" \
-  "the directory's incident marker lost its date, or grew a recency window of its own (§311)"
+  "the directory's incident marker lost its date, or grew a recency window of its own"
 guard 'project.lead.shortLabel' "$TMP/dirscreen.nc" \
   "the directory row no longer names WHICH question ETHBEAT leads with"
 if grep -qF 'L2beatCopy.stripShort' "$TMP/dirscreen.nc"; then
@@ -217,7 +217,7 @@ guard 'L2beatFetch.milestones(projectID: $0)' "$TMP/bridge.nc" \
 
 # ---- The two tiers ------------------------------------------------------------------------
 # Every one of these guards a failure that is SILENT: the seat simply goes quiet, which
-# from outside is indistinguishable from L2BEAT having recorded nothing (§311).
+# from outside is indistinguishable from L2BEAT having recorded nothing.
 guard 'guard L2beatWatch.following || !watched.isEmpty' "$TMP/bridge.nc" \
   "the sync is gated on the follow list — following alone would read nothing, silently"
 guard 'guard following || count > 0' "$TMP/bridge.nc" \
@@ -253,7 +253,7 @@ guard 'case l2beatDirectory' "$ROUTE" \
 guard 'case .l2beatDirectory:' "$SURFACE" \
   "the directory route node is declared but never resolved to a screen"
 if grep -qF 'route.path.append(.bridge(.l2beat))' "$FEED"; then
-  echo "✗ the room's browse pushes the CONNECT screen (§234 — connecting is not browsing)"
+  echo "✗ the room's browse pushes the CONNECT screen (connecting is not browsing)"
   exit 1
 fi
 
@@ -273,12 +273,12 @@ guard 'L2beatMilestoneHead(thing: thing, inFrame: true)' "$SHEETVIEW" \
 
 # ---- Reach --------------------------------------------------------------------------------------
 guard 'Endpoint(service: "ETHBEAT"' "$REACH" \
-  "ETHBEAT's hosts are undeclared — the privacy screen would be quietly wrong (§205)"
+  "ETHBEAT's hosts are undeclared — the privacy screen would be quietly wrong"
 guard '"ethbeat.org", "raw.githubusercontent.com"' "$REACH" \
   "ETHBEAT's declared hosts no longer match what the bridge reads"
 
 # ---- No notification, and that is a DECISION ------------------------------------------------------
-# §428: L2BEAT's milestone schema carries NO severity and NO status, so the recorded
+# L2BEAT's milestone schema carries NO severity and NO status, so the recorded
 # incidents run from "patched, no funds at risk" to a major exploit with nothing in the data
 # separating them. Alarming on the class as a whole would spend a lock-screen slot on a
 # patch note; grading them ourselves would be the §83 fake status. The row still arrives and
@@ -290,7 +290,7 @@ fi
 
 # ---- The demo -------------------------------------------------------------------------------------
 guard 'L2beatMilestoneBook.forgetDemo(demoL2beatKeys)' "$TMP/demo.nc" \
-  "the demo no longer forgets its seeded milestones by key (§401 — a dev install holds real ones)"
+  "the demo no longer forgets its seeded milestones by key (a dev install holds real ones)"
 guard 'demoL2beatIDs: [String] { L2beatDirectory.demoChains }' "$TMP/demo.nc" \
   "the demo's chains are hand-spelled again — they must come from the snapshot's own list"
 # THE CALL, not the declaration, and on a STRIPPED copy — §422's lesson, which cost that
@@ -466,7 +466,7 @@ check("the lead promotes a nested flagged reading",
       project(risks: [risk(.sequencerFailure, "Self sequence", .good), honeypot]).lead.isConcerning)
 
 print("")
-print("The lead's dense form (prd §429 — the directory row)")
+print("The lead's dense form (the directory row)")
 
 // It REPLACED a tally. The row printed "2 of 5 flagged" two inches from a strip saying
 // exactly that in colour, so its one line of words repeated the drawing beside it. What
@@ -491,7 +491,7 @@ check("a nested flagged reading reaches the phrase",
       project(risks: [honeypot]).lead.shortLabel.hasSuffix("flagged"))
 
 print("")
-print("The strip's key (prd §429 — the five positions, named)")
+print("The strip's key (the five positions, named)")
 
 // The strip's whole design is that the same question is always in the same place, and
 // until §429 nothing in the app said WHICH place. These five names are the only place it
@@ -510,7 +510,7 @@ check("the key is in ETHBEAT's own axis order",
             "proposerFailure"])
 
 print("")
-print("How old an incident is (prd §429)")
+print("How old an incident is")
 
 // The window is the ROOM HEAD'S, handed in — two definitions of "recent" in one feature
 // drift, and then the room ranks a chain first that the directory draws as old news.

@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi agent-reply self-test — the ONE rule that decides how every written
-# answer is set on the terminal (2026-09-03, prd §581):
+# answer is set on the terminal (2026-09-03):
 #
 #   Casberi/Casberi/Model/AgentReply.swift
 #     — prose   (is this document prose and nothing else?)
@@ -281,7 +281,7 @@ strip_comments "$REPLY"    > "$WORK/reply.nc"
 # arithmetic, and the treatment is the point.
 grep -q 'AgentReply.split(text)' "$WORK/terminal.nc" \
   || { echo "  ✗ drift: the prose answer no longer splits its lead"; exit 1; }
-# THE LEAD LEADS INSIDE THE BUBBLE (prd §581b). It came OFF the display rung
+# THE LEAD LEADS INSIDE THE BUBBLE. It came OFF the display rung
 # when both sides gained bubbles: a 40pt headline inside a bubble is a poster
 # in an envelope, and the bubble now does the separating that type was doing
 # alone. What must survive is the STEP — a lead that is heavier and a rest that

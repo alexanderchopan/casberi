@@ -1,4 +1,4 @@
-// The Railgun page's WebSocket (prd §1721 item 3): Railgun's broadcasters are
+// The Railgun page's WebSocket: Railgun's broadcasters are
 // reached over Waku, which speaks only WebSocket to three relays. The page's
 // Content-Security-Policy allows no host, so `WebSocket` here is Swift's
 // (`railgunSocket`): Swift opens the socket only to a relay the broadcasters'

@@ -1,14 +1,14 @@
 import SwiftUI
 
-/// **ONE PICKED COLLECTION, ITS PIECES THREE ACROSS (prd §943).**
+/// **ONE PICKED COLLECTION, ITS PIECES THREE ACROSS.**
 ///
 /// The door on each collection row under the NFTs crown. The list names what
 /// you chose — the collection — and this is where its art has room: the
 /// Photos grid's size, square cells, and a piece opens its own OpenSea page.
 /// A piece on a chain OpenSea does not list draws as a picture and not as a
-/// control (§83, §275).
+/// control.
 ///
-/// Holds no `Thing`: an NFT is a door, not a corpus row (§72), so the
+/// Holds no `Thing`: an NFT is a door, not a corpus row, so the
 /// SwiftData liveness corollaries do not apply. It re-reads the shelf's own
 /// cached pieces and keeps the ones from this contract.
 struct WalletNFTCollectionScreen: View {

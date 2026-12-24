@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A followed thing's face — a person, a subscription, a token: its logo,
-/// else its first letters on the tint. Kept from Markets (§1529) for the
+/// else its first letters on the tint. Kept from Markets for the
 /// screens that still draw one.
 /// A stock's logo is drawn on white, because company marks are made for a
 /// light ground and a black one vanishes on the dark page.
@@ -19,7 +19,7 @@ struct WatchFace: View {
     @State private var dead = false
 
     /// The company whose mark is a system symbol, by ticker: Apple wears
-    /// `apple.logo`, the glyph an Apple charge wears (prd §1202), never a
+    /// `apple.logo`, the glyph an Apple charge wears, never a
     /// fetched or drawn copy of its logo.
     static func systemMark(forTicker ticker: String) -> String? {
         ticker.uppercased() == "AAPL" ? BridgeGlyph.symbol(for: "Apple") : nil

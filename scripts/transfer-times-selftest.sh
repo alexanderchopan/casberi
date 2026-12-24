@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Transfer-times self-test (prd §790, 2026-09-16) — when an Alchemy transfer
+# Transfer-times self-test (2026-09-16) — when an Alchemy transfer
 # happened, on the chains where Alchemy will not say:
 #
 #   Casberi/Casberi/Model/TransferTimes.swift   compiled WHOLE and unmodified
@@ -96,7 +96,7 @@ Task {
 }
 sem.wait()
 
-// --- the stored rows the heal re-times (prd §792) ------------------------------
+// --- the stored rows the heal re-times ------------------------------
 let hash = "0x" + String(repeating: "ab", count: 32)
 check(TransferTimes.healJob(ref: "wallet:0xdead:log:1", content: "https://worldscan.org/tx/" + hash)
       == TransferTimes.HealJob(ref: "wallet:0xdead:log:1", network: "worldchain-mainnet", hash: hash),

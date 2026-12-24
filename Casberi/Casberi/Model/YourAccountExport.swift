@@ -2,7 +2,7 @@ import Foundation
 import Security
 import P256K
 
-/// **A PRIVATE KEY TO TAKE AWAY (prd §1493, user: "i'd rather them have a
+/// **A PRIVATE KEY TO TAKE AWAY (user: "i'd rather them have a
 /// private key to export and not a phrase").** The account is a Safe, so no
 /// key it already has can leave: this phone's lives in the Secure Enclave and
 /// the recovery key is a raw P-256 key only Casberi reads (§1421 item 2 was
@@ -20,7 +20,7 @@ enum YourAccountExport {
     typealias Network = YourAccountOp.Network
 
     /// Where an exported key goes: every network the account is on,
-    /// Robinhood included (prd §1700f item 6, user: "yes ofc"). Safe's app may
+    /// Robinhood included (user: "yes ofc"). Safe's app may
     /// not open Robinhood, but an owner key and the co-signer reach the Safe
     /// there with any tool; left off, Robinhood's money answered to Casberi
     /// alone.

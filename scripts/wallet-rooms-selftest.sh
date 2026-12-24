@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi wallet-room self-test — the SHIPPED pure judgement behind the
-# wallet-riding seats (prd §349, 2026-08-10):
+# wallet-riding seats (2026-08-10):
 #
 #   Casberi/Casberi/Model/CardSpendRoom.swift     the onchain cards' head
 #   Casberi/Casberi/Model/PrivacyPoolsRoom.swift  Privacy Pools' vocabulary
@@ -96,7 +96,7 @@ BR_POOLS="Casberi/Casberi/Model/PrivacyPoolsBridge.swift"
 BR_METAMASK="Casberi/Casberi/Model/MetaMaskCardBridge.swift"
 BR_RAILGUN="Casberi/Casberi/Model/RailgunBridge.swift"
 CARD_SPEND="Casberi/Casberi/Screens/CardSpendRoomCard.swift"
-# FeedScreen is split across files (prd §718). Checks read the room as ONE text,
+# FeedScreen is split across files. Checks read the room as ONE text,
 # so a guard can neither fail nor pass because its code moved next door.
 FEED_DIR="$(mktemp -d -t feedscreen)"
 FEED="$FEED_DIR/FeedScreen.swift"
@@ -186,7 +186,7 @@ grep -q 'let ref = PrivacyPoolsRoom.reclaimedPrefix + exit.label' "$BR_POOLS" \
 # One rounding for the sheet's §228 sentence, the shipped one this file tests.
 grep -q 'PrivacyPoolsRoom.roundedSet(n)' "$BR_POOLS" \
   || { echo "✗ PrivacyPoolsBridge rounds the anonymity set itself again — the tested rounding is no longer the one the sheet's sentence uses"; exit 1; }
-# NEEDS YOU reads the same table (prd §1738: a deposit that needs your proof
+# NEEDS YOU reads the same table (a deposit that needs your proof
 # is Needs you's, the head that led with it is deleted). Two spellings of the
 # deposit prefix or the tag is §311's bug, one file over.
 NEEDS="Casberi/Casberi/Model/WalletNeedsYou.swift"
@@ -218,7 +218,7 @@ grep -q 'source: source,' "$BR_METAMASK" \
 grep -q 'static let sourceName = "Railgun"' "$BR_RAILGUN" \
   || { echo "✗ RailgunBridge.sourceName changed"; exit 1; }
 
-# The move as DATA, still stamped by the bridge that lands it (prd §350) —
+# The move as DATA, still stamped by the bridge that lands it —
 # without this a Railgun row's ledger column and receipt have no figure.
 grep -q 'thing.priceValue = move.raw / pow(10, Double(decimals))' "$BR_RAILGUN" \
   || { echo "✗ RailgunBridge no longer stamps priceValue on a move — every shield/unshield would be unpriced"; exit 1; }
@@ -240,7 +240,7 @@ grep -q 'case .cardSpend(let room, let seat)' "$FEED" \
 
 # --- prd §1738: the three retired heads stay retired --------------------------
 # Safe, Privacy Pools and Railgun are no pick in the Wallet's menu, so a head
-# for one of them is a card no box can draw (§723: deleted from the surface,
+# for one of them is a card no box can draw (deleted from the surface,
 # deleted from the model). A file or a case coming back is that dead model
 # returning. Read off COMMENT-STRIPPED copies: the code explains the deletion
 # by naming what was deleted.
@@ -262,30 +262,30 @@ for dead in 'case privacyPools(' 'case railgun(' 'case safe(SafeRoom)' \
             'RailgunRoomSource' 'PrivacyPoolsRoomSource' 'SafeRoomSource.source:' \
             'SeatHoldings.railgun' 'PrivacyPoolsBridge.sourceName {'; do
   if grep -qF "$dead" "$TMP/feed.nocomment"; then
-    echo "✗ FeedScreen names '$dead' again — a head or a pick branch for a seat that is no pick (§1738)"; exit 1
+    echo "✗ FeedScreen names '$dead' again — a head or a pick branch for a seat that is no pick"; exit 1
   fi
 done
 for dead in 'privacyPoolsRoomProbe' 'railgunRoomProbe' 'note("privacyPoolsHead"' \
             'note("railgunHead"' 'note("safeHead"'; do
   if grep -qF "$dead" "$TMP/probes.nocomment"; then
-    echo "✗ ProbeHooks carries '$dead' again — a probe for a head that no longer exists (§1738)"; exit 1
+    echo "✗ ProbeHooks carries '$dead' again — a probe for a head that no longer exists"; exit 1
   fi
 done
 # The seats themselves must still say where their door lands, or the deletion
 # above orphans three Library tiles.
 ACCOUNTS="Casberi/Casberi/Model/RoomAccounts.swift"
-# Tacit joined them when its page was deleted (prd §1981).
+# Tacit joined them when its page was deleted.
 [[ $(grep -c 'landing: .privateHoldings' "$ACCOUNTS") -eq 3 ]] \
-  || { echo "✗ Privacy Pools, Railgun and Tacit no longer all land on Holdings › Private (§1738, §1981)"; exit 1; }
+  || { echo "✗ Privacy Pools, Railgun and Tacit no longer all land on Holdings › Private"; exit 1; }
 grep -q 'landing: .yourAccount' "$ACCOUNTS" \
-  || { echo "✗ Safe no longer lands on Your account (§1738)"; exit 1; }
+  || { echo "✗ Safe no longer lands on Your account"; exit 1; }
 
 # The cards draw through the SHIPPED arithmetic and honour the row caps, so a
 # card cannot quietly re-rank or over-draw what the room composed.
 grep -q 'room.currencies.prefix(CardSpendRoom.rowCap)' "$CARD_SPEND" \
   || { echo "✗ the onchain-card head no longer honours the currency cap"; exit 1; }
 
-# prd §858: the head is SHARED, so every card seat must reach it. A rename that
+# the head is SHARED, so every card seat must reach it. A rename that
 # quietly dropped one would leave that room leading with its newest row and
 # nothing would fail — the §83 silence this whole harness exists to break.
 grep -q 'case MetaMaskCardRoomSource.source:' "$FEED" \
@@ -302,10 +302,10 @@ grep -q 'static let source = MetaMaskCardBridge.source' "Casberi/Casberi/Model/M
 SEAT="Casberi/Casberi/Model/CardSpendSeat.swift"
 SRC_ETHERFI="Casberi/Casberi/Model/EtherFiCashRoomSource.swift"
 for f in "$SEAT" "$SRC_ETHERFI"; do
-  [[ -f "$f" ]] || { echo "✗ $f not found — the ether.fi Cash head is gone (§868)"; exit 1; }
+  [[ -f "$f" ]] || { echo "✗ $f not found — the ether.fi Cash head is gone"; exit 1; }
 done
 grep -q 'case EtherFiCashRoomSource.source:' "$FEED" \
-  || { echo "✗ the sourceHead switch no longer claims the ether.fi Cash room (§868)"; exit 1; }
+  || { echo "✗ the sourceHead switch no longer claims the ether.fi Cash room"; exit 1; }
 grep -q 'static let source = EtherFiCash.source' "$SRC_ETHERFI" \
   || { echo "✗ EtherFiCashRoomSource spells its own source instead of taking the bridge's"; exit 1; }
 
@@ -315,44 +315,44 @@ grep -q 'static let source = EtherFiCash.source' "$SRC_ETHERFI" \
 # rows with no price. A bare `$0.source == source` filter (right for the other
 # two seats, and what a third copy would have said) counts them in `allTime` and
 # in the footnote's "spends with no readable amount": a sentence about money
-# describing rows that are not purchases (§83). The rule lives in ONE place so
+# describing rows that are not purchases. The rule lives in ONE place so
 # the head and the door under it can never disagree about what a spend is; its
 # LOGIC is proven in `CasberiTests/CardSpendSeatTests.swift`, because it reads a
 # `Thing` and no Foundation-only harness can compile it.
 grep -qF 'EtherFiCash.spendRefPrefix' "$SEAT" \
-  || { echo "✗ CardSpendSeat no longer names the spend namespace — the ether.fi room's unstake and risk rows would count as unpriced spends (§868)"; exit 1; }
+  || { echo "✗ CardSpendSeat no longer names the spend namespace — the ether.fi room's unstake and risk rows would count as unpriced spends"; exit 1; }
 grep -qF 'spendRefPrefix + ' "Casberi/Casberi/Model/EtherFiCash.swift" \
-  || { echo "✗ EtherFiCash builds a spend ref without its own prefix constant — the room's filter and the bridge's writes could drift (§868)"; exit 1; }
+  || { echo "✗ EtherFiCash builds a spend ref without its own prefix constant — the room's filter and the bridge's writes could drift"; exit 1; }
 for f in "$SRC_ETHERFI" "$SRC_METAMASK" "Casberi/Casberi/Model/PlasmaOneRoomSource.swift"; do
   grep -qF 'CardSpendSeat.isSpend($0, seat: source)' "$f" \
-    || { echo "✗ $(basename "$f") filters its room by something other than CardSpendSeat.isSpend — two card seats would decide what a spend is apart (§868)"; exit 1; }
+    || { echo "✗ $(basename "$f") filters its room by something other than CardSpendSeat.isSpend — two card seats would decide what a spend is apart"; exit 1; }
   if grep -qF 'things.live.filter { $0.source == source }' "$f"; then
-    echo "✗ $(basename "$f") still carries a bare source filter — a shared room's non-spend rows would reach the head (§868)"; exit 1
+    echo "✗ $(basename "$f") still carries a bare source filter — a shared room's non-spend rows would reach the head"; exit 1
   fi
 done
 # The DOOR asks the same question the head composed with. It used to match on
 # `priceCurrency` alone, which was right only by coincidence: no unstake row
 # happens to carry a currency today.
 grep -qF 'CardSpendSeat.isSpend(thing, seat: seat)' "$FEED" \
-  || { echo "✗ the card head's door no longer asks CardSpendSeat whether the row is a spend (§868)"; exit 1; }
+  || { echo "✗ the card head's door no longer asks CardSpendSeat whether the row is a spend"; exit 1; }
 
 # The demo pours this room, and its rows must wear the REAL namespace — else
 # the one surface anyone sees without an account shows a card seat with no card.
 # §368's miss, left standing for this seat alone until §868.
 grep -qF 'ref: "etherficash:spend:demo' "$DEMO" \
-  || { echo "✗ the demo's ether.fi rows do not wear the shipped spend ref — the head would compose nothing and the money receipt would skip them (§368, §868)"; exit 1; }
+  || { echo "✗ the demo's ether.fi rows do not wear the shipped spend ref — the head would compose nothing and the money receipt would skip them"; exit 1; }
 # Matched as the `ref:` ARGUMENT, never as the bare string: the block's own
 # comment explains what `demo:etherfi:<n>` broke, and a guard that greps for the
 # prose fails on the record of the fix. A guard asserts the USE.
 if grep -qF 'ref: "demo:etherfi:' "$DEMO"; then
-  echo "✗ the demo's ether.fi rows are back on an invented ref shape (§368)"; exit 1
+  echo "✗ the demo's ether.fi rows are back on an invented ref shape"; exit 1
 fi
 
 # MetaMask Card was missing from the money set for a month (§857 landed the
 # seat, §858 its head, neither joined it here) — so "what did I spend?" answered
 # with a total that silently left a card out.
 grep -qF '"MetaMask Card", "ether.fi"' "Casberi/Shared/Thing.swift" \
-  || { echo "✗ Corpus.cardSpendSources no longer holds every onchain card — a spend answer would omit one (§868)"; exit 1; }
+  || { echo "✗ Corpus.cardSpendSources no longer holds every onchain card — a spend answer would omit one"; exit 1; }
 # The rooms whose every row is a transfer read as a LEDGER, not as prose: the
 # amount leaves the sentence for a right-aligned figure (`BandRow.moneyColumn`,
 # §158's reading). Both had no `Shape` case at all until this pass, so both drew
@@ -388,7 +388,7 @@ grep -q 't.transferAmount = r.amount' "$DEMO" \
 # card it displaced is a regression wearing a new feature.
 grep -q 'CardSpendRoom.monthShare(total: month.total, of: top)' "$CARD_SPEND" \
   || { echo "✗ the onchain-card history strip no longer sizes its columns through the shipped monthShare()"; exit 1; }
-# `cardMonths` went with the boards (prd §723); the card head is no longer
+# `cardMonths` went with the boards; the card head is no longer
 # superseding anything, it is simply the room's head.
 # The §219 failure inverted — see `-roomInsightProbe`'s own comment. A head in
 # `shapedSections` with no line here makes the probe confidently report that a
@@ -433,7 +433,7 @@ grep -q 'if entry.awaitsYou {' "Casberi/Casberi/Model/SafeBridge.swift" \
 grep -q 'nonce: tx\["nonce"\] as? Int' "Casberi/Casberi/Model/SafeBridge.swift" \
   || { echo "✗ SafeBridge no longer stamps the queue nonce — same-nonce rivals become undetectable"; exit 1; }
 
-# `SafeAsk` reads the composition this file tests (prd §1738: no head draws
+# `SafeAsk` reads the composition this file tests (no head draws
 # it). If the ask stops reading it, the Safe sections below test a model with
 # no reader.
 grep -q 'SafeRoomSource.compose()' "Casberi/Casberi/Model/SafeAsk.swift" \
@@ -558,9 +558,9 @@ check("the prior total is carried when it is knowable",
       abs((cardRoom.lead?.prior ?? 0) - 20.00) < 0.0001)
 let young = CardSpendRoom.compose(spends: [spend(10, "EUR", at: day(-2))], now: t0)
 check("a young room carries no prior at all", young.lead?.prior == nil)
-check("and says the count alone, no comparison (prd §1416)",
+check("and says the count alone, no comparison",
       CardSpendRoom.note(young) == "1 spend")
-// Plasma One (prd §1311): a row is a DAY's settlement, so every count says
+// Plasma One: a row is a DAY's settlement, so every count says
 // days and the footnote says the newest day is yesterday's — while the money
 // is summed exactly as a spend's would be.
 let daily = CardSpendRoom.compose(spends: [spend(10, "USD", at: day(-2)), spend(5.5, "USD", at: day(-1))],
@@ -569,7 +569,7 @@ check("a daily card counts days, never spends",
       CardSpendRoom.note(daily).hasPrefix("2 days of spending")
       && !CardSpendRoom.note(daily).contains("spends"))
 check("a daily card's money sums like any card's", abs((daily.lead?.total ?? 0) - 15.5) < 0.0001)
-check("a used card's foot says nothing (prd §1416)",
+check("a used card's foot says nothing",
       CardSpendRoom.footnote(daily, now: t0) == nil)
 var dailyHeld = daily
 dailyHeld.balance = .init(amount: 3850.84, code: "USD", at: t0)
@@ -638,7 +638,7 @@ check("spends in another currency are counted, not folded in",
       mixed.monthsOtherCurrency == 4)
 check("the caption names the currency it drew",
       (CardSpendRoom.historyNote(mixed) ?? "").contains("EUR"))
-check("and narrates nothing it left out (prd §1416)",
+check("and narrates nothing it left out",
       !(CardSpendRoom.historyNote(mixed) ?? "").contains("other currencies"))
 check("no strip, no caption",
       CardSpendRoom.historyNote(CardSpendRoom.compose(spends: monthsOf(1), now: t0)) == nil)
@@ -833,7 +833,7 @@ check("the state note counts only what can actually be sent",
 print("")
 print("Safe — rival transactions at one nonce (2026-08-17)")
 // A Safe executes exactly ONE transaction per nonce, so a signature spent on
-// the loser is spent for nothing (§238). Rivals share a Safe AND a nonce.
+// the loser is spent for nothing. Rivals share a Safe AND a nonce.
 // The unrelated entry sits BETWEEN the pair by age on purpose. The first
 // version of this fixture dated them -2/-1/-3, which plain age-sorting
 // already returns as c,a,b — so the pair was adjacent by accident and the
@@ -917,7 +917,7 @@ check("a nil submittedAt reads as 'waiting', never a fabricated duration",
       SafeRoom.waitLabel(safeEntry("a", submittedAt: nil), now: t0) == "waiting")
 
 print("")
-print("Safe — the row's own words (2026-08-24, prd §464)")
+print("Safe — the row's own words (2026-08-24)")
 // The card drew a 60pt ring per entry and said the state in COLOUR alone —
 // tint for your turn, green for ready, tertiary for everything else, painted
 // onto the wait caption. Three rings reading "3 days" in three tints are one
@@ -1238,7 +1238,7 @@ mutate "the ready count outranks a nonce collision in the one note slot" safe \
   'if false {'
 # The module warning stops naming its Safe once several are watched, so a
 # person told their funds can move without a signature is not told where.
-# --- 2026-08-24: the row's own words (prd §464) -----------------------------
+# --- 2026-08-24: the row's own words -----------------------------
 # Your turn stops outranking ready IN THE SENTENCE, so a transaction that needs
 # your signature and has most of them announces itself as ready to execute —
 # the state word is the loudest thing on the row and it names the wrong act.

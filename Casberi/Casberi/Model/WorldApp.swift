@@ -1,6 +1,6 @@
 import Foundation
 
-/// World App's money on World Chain, the pure half (prd §795, 2026-09-16):
+/// World App's money on World Chain, the pure half (2026-09-16):
 /// the WLD Vault balance, the grant calendar, and a World App username.
 /// Foundation-only, so `scripts/world-app-selftest.sh` compiles it whole;
 /// every read lives in `WorldAppDeFi`.
@@ -102,7 +102,7 @@ enum WorldApp {
         return c
     }()
 
-    // MARK: - Approval logs off Blockscout (prd §797)
+    // MARK: - Approval logs off Blockscout
 
     /// World Chain's Blockscout — its `module=logs&action=getLogs` answers an
     /// owner-filtered query across the WHOLE chain in one call (MEASURED:
@@ -165,16 +165,16 @@ enum WorldApp {
         return Username(name: name, pictureURL: safePicture)
     }
 
-    /// Whoever holds a World App username, as the follow field finds them
-    /// (prd §802): the address, and the name spelled as World stores it
+    /// Whoever holds a World App username, as the follow field finds them:
+    /// the address, and the name spelled as World stores it
     /// (`worLd`, not the `world` somebody typed).
     struct UsernameHolder: Equatable, Sendable {
         let name: String
         let address: String
     }
 
-    /// The username somebody TYPED, or nil when the text cannot be one
-    /// (prd §802). MEASURED on World's usernames service, 2026-09-17:
+    /// The username somebody TYPED, or nil when the text cannot be one.
+    /// MEASURED on World's usernames service, 2026-09-17:
     /// letters and digits, matched without regard to case, optionally
     /// followed by a dot and four digits (`laary.8938`). A leading `@` is
     /// how people write a handle, and the service answers it 404, so it is

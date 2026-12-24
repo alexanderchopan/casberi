@@ -35,7 +35,7 @@ struct DSGlassUnion {
 /// Glass numbers that are nobody's call site's business.
 private enum DSGlassMetrics {
     /// The fixed doors' radius, for a door that does not say its side: the
-    /// 46pt circle the doors were until the seat grew (§1093).
+    /// 46pt circle the doors were until the seat grew.
     ///
     /// **A DOOR SAYS ITS SIDE (2026-12-24).** The seat is 56pt folding to 48
     /// (`DSDock.agentSize`), and at this fixed 23 it drew a rounded square
@@ -263,19 +263,19 @@ extension View {
     /// tiles and every gen-UI module card route through this so the lift lives
     /// in ONE place, not hand-copied per renderer (elevation ladder 2026-07-12).
     /// `fillOpacity` below 1 lets whatever is BEHIND the card read through it
-    /// (prd §160, 2026-07-21) — the crown pour, in practice. An opaque card on
+    /// (2026-07-21) — the crown pour, in practice. An opaque card on
     /// the pour punches a hole in the one atmospheric move the shell makes; at
     /// ~0.82 the field still travels under the surface while the card keeps its
     /// edge and its lift. Still a fill, never a material: glass is the floating
     /// layer's alone (design law), and this is content.
-    /// **NOTHING THAT IS CONTENT WEARS THIS ANY MORE (prd §759, user: "more
+    /// **NOTHING THAT IS CONTENT WEARS THIS ANY MORE (user: "more
     /// cards, these gotta go").** Forty-four calls were deleted in one pass —
     /// every gen-UI module, both review rooms and their sheets, the settings
     /// list, the wallet cards, the two ledes, the naming prompt, the X person
     /// card, Cloudflare's runway, vibenet's roster — after five earlier reports
-    /// took it off rows (§749), the reading cover (§749), account pages (§708),
-    /// the wallet family's Actions and Readings (§757) and every room head
-    /// (§758). What separates two blocks now is air.
+    /// took it off rows, the reading cover, account pages,
+    /// the wallet family's Actions and Readings and every room head.
+    /// What separates two blocks now is air.
     ///
     /// **It has NO callers at all.** §759 reserved one exception for
     /// `DSScopeTiles` — a tile you press needs an edge — and that turned out to
@@ -316,10 +316,10 @@ extension View {
     /// shared and NOT negotiable is the fill — one token, so a well can never
     /// be a shade off a well.
     /// `recessed` takes `surfaceWell` — an opaque well sunk below the page —
-    /// where the default `fillFaint` is a translucent lift over it (§715).
+    /// where the default `fillFaint` is a translucent lift over it.
     /// `quiet` takes `fillQuiet`, a step under the well, for a control's
     /// face that stands beside a figure drawn at the well's fill (Home's
-    /// cards under the holdings map, prd §1809).
+    /// cards under the holdings map).
     func dsWell(cornerRadius: CGFloat = DS.Radius.card, recessed: Bool = false,
                 quiet: Bool = false) -> some View {
         background(recessed ? DS.surfaceWell : quiet ? DS.fillQuiet : DS.fillFaint,
@@ -332,7 +332,7 @@ extension View {
     /// content offscreen every scroll frame (matches `dsSheetSurface`, which
     /// shadows the clipped shape rather than the live view).
     ///
-    /// **THE POUR IS PART OF THE RECIPE SINCE 2026-08-31 (prd §542)**, and it
+    /// **THE POUR IS PART OF THE RECIPE SINCE 2026-08-31**, and it
     /// is what makes the ink card possible: `DS.surfaceSheet` is `#000` in
     /// dark now, the same value as the default page, and `cardShadow` is black
     /// — so fill and shadow together would draw nothing at all. `DS.pourInk`
@@ -340,7 +340,7 @@ extension View {
     /// paper used, so a card and a paper were finally one treatment rather
     /// than two that merely sat near each other.
     ///
-    /// The sheet heads have since given their paper up entirely (prd §583) —
+    /// The sheet heads have since given their paper up entirely —
     /// this recipe is unaffected, because a CARD is still a card: §583 is
     /// about a head that already had an arrangement to carry it, not about
     /// every surface in the app.
@@ -367,7 +367,7 @@ extension View {
         }
     }
 
-    /// A List row that stands on the page: no plate, no separator (prd §782).
+    /// A List row that stands on the page: no plate, no separator.
     ///
     /// It used to lift each section as one card — `DS.surfaceListRow` under an
     /// 18pt shadow — and that was the last plate on every settings-side screen
@@ -375,7 +375,7 @@ extension View {
     /// What separates two sections is the List's own section spacing, which is
     /// air. The row keeps `.hoverEffect` so a Mac cursor still gets an answer
     /// from every row (2026-07-28), and `AutomaticHoverEffect()` is still the
-    /// only spelling that launches on iOS 18–26 (prd §739).
+    /// only spelling that launches on iOS 18–26.
     func dsListRow() -> some View {
         listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
@@ -385,7 +385,7 @@ extension View {
     /// The same cursor-aware treatment for anything that ISN'T a List row —
     /// the source chips, the avatar/catalogue doors, a card grid tile.
     ///
-    /// **`AutomaticHoverEffect()`, never a `HoverEffect` value (prd §739).** The
+    /// **`AutomaticHoverEffect()`, never a `HoverEffect` value.** The
     /// iOS 27 SDK disfavours `hoverEffect(_: HoverEffect)`, so a `HoverEffect`
     /// argument resolves to the generic `some CustomHoverEffect` overload through
     /// a `HoverEffect : CustomHoverEffect` conformance the SDK dates iOS 18 but no
@@ -496,7 +496,7 @@ extension View {
     }
 
     /// A figure cell's own readout, said to BOTH surfaces (2026-08-23, the
-    /// VoiceOver-on-drawings sweep; prd §299).
+    /// VoiceOver-on-drawings sweep).
     ///
     /// **The bug this fixes is `dsTooltip`'s gate read as an answer.** A
     /// treemap cell's `readout` was wired to `dsTooltipIfPresent`, which
@@ -542,7 +542,7 @@ extension View {
 
     /// A BLOCK FILLED IN THE CARD COLOUR, with the pour and no shadow — for
     /// something nested inside a card, where a second shadow would read as a
-    /// card floating on a card (prd §542, 2026-08-31).
+    /// card floating on a card (2026-08-31).
     ///
     /// It exists because the ink swap made `.background(DS.surfaceSheet, in:
     /// shape)` — spelled by hand at a dozen sites — draw literally nothing on
@@ -566,7 +566,7 @@ extension View {
 
     /// A modal sheet / tray surface with the overlay shadow.
     ///
-    /// Carries the pour since the ink swap (prd §542) for `dsElevatedSurface`'s
+    /// Carries the pour since the ink swap for `dsElevatedSurface`'s
     /// own reason: at `#000` on the ink page the fill and the black shadow
     /// together draw nothing, and the pour is the surface's only edge.
     func dsSheetSurface() -> some View {
@@ -588,11 +588,11 @@ extension View {
             .shadow(color: DS.cardShadow, radius: 16, x: 0, y: 12)
     }
 
-    /// A popover menu's ground (prd §1804): the page shows through, blurred.
+    /// A popover menu's ground: the page shows through, blurred.
     /// Under Reduce Transparency it is the sheet's opaque surface.
     func dsMenuGlass() -> some View { modifier(DSMenuGlass()) }
 
-    /// The top corner of a PRESENTED sheet (prd §412, 2026-08-20) — the system's
+    /// The top corner of a PRESENTED sheet (2026-08-20) — the system's
     /// own concentric curve on iOS 26, the §8 pin below it.
     ///
     /// One modifier for all three presented sheets rather than the value spelled
@@ -603,7 +603,7 @@ extension View {
     func dsSheetCorner() -> some View {
         presentationCornerRadius(DS.Radius.presentedSheet)
             // Says it is a sheet, so a step pushed in it draws the seat's
-            // back door (prd §1304).
+            // back door.
             .environment(\.dsInSheet, true)
     }
 }
@@ -640,9 +640,9 @@ extension View {
 
 private struct DSSoftScrollEdges: ViewModifier {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    /// The pane's box (prd §1403) paints from its top edge: the soft top
+    /// The pane's box paints from its top edge: the soft top
     /// edge drew a lighter band over the shell's page above its first row,
-    /// a seam across the pane (prd §1407).
+    /// a seam across the pane.
     @Environment(\.dsRoomBoxPlace) private var boxPlace
 
     func body(content: Content) -> some View {
@@ -667,7 +667,7 @@ private struct DSSoftScrollEdges: ViewModifier {
 
 extension View {
     /// Real glass on a shape that MOVES — the travelling selection fill in the
-    /// source strip (prd §359).
+    /// source strip.
     ///
     /// Separate from `dsGlass` because the two want opposite things from their
     /// tint. `dsGlass(tint:)` doses a hue onto a resting surface at

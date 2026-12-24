@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""App-icon variant audit (prd §869, amended by §1639).
+"""App-icon variant audit (amended by §1639).
 
 **Since §1639 (2026-11-01) the light variant IS the dark art, on purpose.** The
 arm on a white tile was mostly empty space (user: "i do NOT think the logo looks
@@ -27,9 +27,9 @@ invisible to a human reading a diff of a binary, and forever.
 The rules, from design/app-icon/README.md:
   1. Contents.json declares a default, a `dark` and a `tinted` luminosity.
   2. Every declared file exists and is a 1024x1024 8-bit truecolour PNG.
-  3. The light variant is byte-identical to the dark one (§1639), and the
+  3. The light variant is byte-identical to the dark one, and the
      tinted one is its own file.
-  4. Every ground is dark — the black tile in every appearance (§1639).
+  4. Every ground is dark — the black tile in every appearance.
   5. The tinted variant is greyscale (the system maps luminance to the tint).
   6. All three carry the SAME coverage mask. The suckers are knocked OUT of
      the mark, so they are the ground; a variant redrawn by hand loses that.
@@ -177,7 +177,7 @@ def audit(iconset, side=SIDE):
     if findings:
         return findings
 
-    # 3. light IS dark (§1639); tinted is its own file
+    # 3. light IS dark; tinted is its own file
     if blobs["light"] != blobs["dark"]:
         findings.append(
             f"light ({declared['light']}) is not a copy of dark ({declared['dark']}) — "
@@ -192,7 +192,7 @@ def audit(iconset, side=SIDE):
     for lum, (w, h, rgb) in pixels.items():
         grounds[lum], masks[lum] = mask_of(rgb, w * h)
 
-    # 4. every ground is dark: the black tile in every appearance (§1639)
+    # 4. every ground is dark: the black tile in every appearance
     for lum, ground in grounds.items():
         if sum(ground) / 3.0 > 128:
             findings.append(
@@ -288,7 +288,7 @@ def self_test():
 
     cases = []
     cases.append(("passes a correct iconset", False, lambda t: build(t, good)))
-    # §1639: the white tile §869 introduced is now the defect.
+    # the white tile §869 introduced is now the defect.
     cases.append(("flags  a light variant on a white tile (retired by §1639)", True,
                   lambda t: build(t, {**good, "light": art(WHITE, PINK)})))
     cases.append(("flags  a light variant drawn apart from dark", True,

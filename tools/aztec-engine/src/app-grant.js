@@ -1,4 +1,4 @@
-// A PUBLIC AUTHORIZATION AN APP ASKS FOR (prd §1760). `grantPublicAuthwit`
+// A PUBLIC AUTHORIZATION AN APP ASKS FOR. `grantPublicAuthwit`
 // is not in Aztec's wallet interface: the Nulo wallet added it
 // (github.com/nulo-sh/nulo, `wallet-sdk-schema-patch`), apps written against
 // Nulo call it, and a wallet without it answers "Unknown wallet method".

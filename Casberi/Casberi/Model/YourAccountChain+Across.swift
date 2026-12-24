@@ -1,11 +1,11 @@
 import Foundation
 
-/// **A SWAP TO ANOTHER NETWORK, ASKED AND WATCHED (prd §1555).** The one
+/// **A SWAP TO ANOTHER NETWORK, ASKED AND WATCHED.** The one
 /// thing Across is asked is its fee (`suggested-fees`, through the same
 /// funnel and Tor as every read of the account's, measured answering
 /// through Tor); the calls are `YourAccountAcross`'s, written here on the
 /// phone. A token that does not cross itself is first swapped on the
-/// sending network into one that does, by the pools (§1542), in the same
+/// sending network into one that does, by the pools, in the same
 /// transaction, and only the swap's minimum crosses: what the pools pay
 /// over it stays on the sending network.
 ///
@@ -17,7 +17,7 @@ extension YourAccountChain {
 
     /// Across's fee for `amount` of `asset` from one network to another,
     /// read; a refusal in Across's own words, drawn as theirs. A swap on
-    /// arrival (`through`, prd §1566) is priced with its message's shape.
+    /// arrival (`through`) is priced with its message's shape.
     static func acrossFees(_ asset: Across.Asset, from: Network, to: Network, amount: String,
                            account: String, through route: YourAccountSwap.Route? = nil,
                            payee: String? = nil) async throws -> Across.Fees {
@@ -38,7 +38,7 @@ extension YourAccountChain {
 
     /// **A SWAP WHOSE TOKEN IS ON ANOTHER NETWORK.** ETH or the receiving
     /// network's dollar arrives as itself; any other token there is bought
-    /// on arrival by that network's pools (prd §1566), from ETH when ETH is
+    /// on arrival by that network's pools, from ETH when ETH is
     /// sold or nothing that crosses is, else from the dollar. What is sold,
     /// if it is not the asset that crosses, is swapped into it here first.
     /// The quote's calls are the swap's (if any), then the crossing's; what
@@ -49,7 +49,7 @@ extension YourAccountChain {
         let arrivesAsItself = Across.asset(of: buy, on: dest)
         let asset = arrivesAsItself ?? Across.asset(of: sell, on: net) ?? .eth
         // Someone else is paid the receiving network's dollar as itself, or
-        // not at all (prd §1770): no handler stands between Across and them.
+        // not at all: no handler stands between Across and them.
         if payee != nil, arrivesAsItself != .dollar {
             throw Failure(message: String(localized: "This payment could not be written"))
         }
@@ -60,7 +60,7 @@ extension YourAccountChain {
         let crossing = Across.token(asset, on: net)
         let landing = Across.token(asset, on: dest)
         let destBook = YourAccountSwap.book(dest.chainId)
-        // The demo's estimate comes off its own prices (§1475), never Across.
+        // The demo's estimate comes off its own prices, never Across.
         if YourAccountDemo.isDemo(account) {
             let bridged = sell == crossing ? amount : (YourAccountDemo.quote(sell: sell, buy: crossing, amount: amount)?.minimumBuy ?? "0")
             let out = YourAccountSwap.minimum(bridged, bps: 6) ?? "0"
@@ -82,7 +82,7 @@ extension YourAccountChain {
         }
         let bridged = swap?.minimumBuy ?? amount
         // A swap on arrival: its pools found for what is sent, so the fee
-        // question carries the message's shape (prd §1566).
+        // question carries the message's shape.
         var arrivalRoute: YourAccountSwap.Route?
         if arrivesAsItself == nil {
             guard let into = Across.bridged(asset, on: dest.chainId), let target = buy.contract?.lowercased(),
@@ -126,7 +126,7 @@ extension YourAccountChain {
                                      route: swap?.route, calls: (swap?.calls ?? []) + crossCalls, across: leg)
     }
 
-    /// **WHAT ARRIVES, PROVEN BEFORE FACE ID (prd §1555, §1566).** The
+    /// **WHAT ARRIVES, PROVEN BEFORE FACE ID.** The
     /// handler's message run on the receiving network as a fill would run
     /// it — the handler holding what a relayer pays it (WETH it wraps from
     /// ETH given by a state override, or the dollar handed it by the
@@ -187,7 +187,7 @@ extension YourAccountChain {
                   let deposited = Across.deposited(logs, origin: c.from, account: c.account) else { return nil }
             let h = Across.relayHash(deposited)
             hash = h
-            // Its id too, so the Wallet can meet its fill off chain (prd §1566).
+            // Its id too, so the Wallet can meet its fill off chain.
             Across.update(c.id) { $0.relayHash = SafeABI.hex(h); $0.depositId = $0.depositId ?? Across.depositId(deposited) }
         }
         guard let hash, let hex = try? await ethCall(dest, to: pool, data: Across.fillStatusCall(hash)),

@@ -33,15 +33,15 @@ struct WalletPortfolio: Equatable, Codable {
         /// Which wallets hold it, biggest stake first. One entry with a single
         /// wallet watched — the caller decides whether that's worth saying.
         let holders: [Holder]
-        /// The contracts behind this symbol in watched wallets, biggest first
-        /// (prd §1591): one key (`HiddenTokens.contractKey`) per contract per
+        /// The contracts behind this symbol in watched wallets, biggest first:
+        /// one key (`HiddenTokens.contractKey`) per contract per
         /// wallet. A spam token wearing a real symbol is one of these, so it
         /// can be hidden without the real one. Empty where nothing was read
         /// by contract (a venue, a last-known sample).
         var parts: [Part] = []
         var id: String { symbol }
 
-        /// **HOW MANY YOU HOLD (prd §1954)** — the parts' counts summed, and
+        /// **HOW MANY YOU HOLD** — the parts' counts summed, and
         /// only when they are the whole: every part counted, and the parts'
         /// dollars the row's. A row with money no part carries (an exchange,
         /// validators, staked SOL, Private) has no count, never a short one.
@@ -70,7 +70,7 @@ struct WalletPortfolio: Equatable, Codable {
         let key: String
         let holder: String
         let usd: Double
-        /// How many tokens (prd §1954); nil where the read gave no count.
+        /// How many tokens; nil where the read gave no count.
         var amount: Double? = nil
     }
 
@@ -79,17 +79,17 @@ struct WalletPortfolio: Equatable, Codable {
     /// How many watched wallets actually contributed a priced read.
     var walletCount: Int = 0
     /// Set only when the wallet half of this total is a LAST-KNOWN reading —
-    /// the moment it was sampled (prd §825). nil on a live read, which is the
+    /// the moment it was sampled. nil on a live read, which is the
     /// normal case. A surface drawing this number must say so: the crown
     /// stamps it "as of 2h ago", the same phrase a stale treemap group's
     /// subline has carried since 2026-07-17. §83 — a dated number may be
     /// shown, a dated number presented as current may not.
     var asOf: Date? = nil
     /// Cash a seat holds in a currency Kraken cannot price ("SGD at Wise"),
-    /// left OUT of `totalUSD` and named by the crown's note (prd §1048).
+    /// left OUT of `totalUSD` and named by the crown's note.
     var unpricedCash: [String] = []
     /// What the total LEAVES OUT on purpose: a card balance owed ("$812 owed
-    /// on Apple Card", prd §1078). Money owed is no holding, so it is never
+    /// on Apple Card"). Money owed is no holding, so it is never
     /// subtracted; the crown's note names it beside the total.
     var owed: [String] = []
 
@@ -120,12 +120,12 @@ struct WalletPortfolio: Equatable, Codable {
     /// `LendMove.holderID`): a place, like Private, never an app.
     static let lentHolderID = "lent"
 
-    /// Private money's holder (`PrivateMoney.holderID`, prd §1554): a place,
+    /// Private money's holder (`PrivateMoney.holderID`): a place,
     /// not a wallet, and not an app either.
     static let privateHolderID = "private"
 
     /// Your Aztec account's private block (`AztecAccountStore.holderID`):
-    /// private money, never a Public row (prd §1973 item 9).
+    /// private money, never a Public row.
     static let aztecHolderID = "aztec"
 
     static let privyHolderPrefix = "privy:"
@@ -181,7 +181,7 @@ struct WalletPortfolio: Equatable, Codable {
         var routeBySymbol: [String: (usd: Double, route: String)] = [:]
         var partsBySymbol: [String: [Part]] = [:]
 
-        // Cash accounts and Privy apps (prd §1048): places, like the exchanges
+        // Cash accounts and Privy apps: places, like the exchanges
         // below, each under its own holder id and name.
         for holding in venues where holding.usd > 0 {
             usdBySymbol[holding.symbol, default: 0] += holding.usd
@@ -235,7 +235,7 @@ struct WalletPortfolio: Equatable, Codable {
     /// builder a single wallet's cells use, so the two maps can't drift on
     /// weighting, value markers, or route markers.
     /// The demo's holdings, built from what the demo ITSELF already wrote
-    /// (prd §483, 2026-08-26 — user: *"we need the demo mode to have ALL things
+    /// (2026-08-26 — user: *"we need the demo mode to have ALL things
     /// so it shows user what the app does … it is always our north star"*).
     ///
     /// **Why the Holdings scope was missing entirely.** `portfolioRead` is a
@@ -257,7 +257,7 @@ struct WalletPortfolio: Equatable, Codable {
     ///
     /// Scoped the same way the live read is: filtered AFTER gathering, so every
     /// wallet still contributes to the combined shape.
-    /// The part of this portfolio one app holds (prd §1048b): each position
+    /// The part of this portfolio one app holds: each position
     /// cut to that app's holders, empty positions dropped, the total re-summed.
     /// The menu's app pick reads it, so the box, the map and the list all
     /// state that app's money and nothing else.
@@ -265,13 +265,13 @@ struct WalletPortfolio: Equatable, Codable {
         scoped { seat.holds($0) }
     }
 
-    /// The slice held by the given addresses (a Safe's, prd §1069), matched
+    /// The slice held by the given addresses (a Safe's), matched
     /// without regard to case.
     func scoped(toAddresses addresses: Set<String>) -> WalletPortfolio {
         scoped { addresses.contains($0.lowercased()) }
     }
 
-    /// **WHAT THE TOKENS SECTION HOLDS (prd §1695, §1696).** Never Lent or
+    /// **WHAT THE TOKENS SECTION HOLDS.** Never Lent or
     /// Private (their own sections), and with `appsApart` (All, where Apps
     /// stands beside Tokens) never an app's money either: an exchange, cash,
     /// a Privy app, the validators. So no dollar is in two sections, and
@@ -309,7 +309,7 @@ struct WalletPortfolio: Equatable, Codable {
                             excluding: [String]? = nil)
     -> WalletPortfolio {
         let watched = WalletStore.shared.addresses.filter { entry in
-            // All is your money (prd §1969): never a wallet you follow.
+            // All is your money: never a wallet you follow.
             if let excluding, excluding.contains(where: { WalletWatch.sameAddress(entry.address, $0) }) { return false }
             if let only { return only.contains { WalletWatch.sameAddress(entry.address, $0) } }
             guard let address else { return true }
@@ -330,7 +330,7 @@ struct WalletPortfolio: Equatable, Codable {
                 parts[symbol, default: []] += demoParts(symbol, usd: usd, holder: entry.address)
             }
         }
-        // **THE DEMO'S OWN ACCOUNT IS IN ITS HOLDINGS (prd §1671)**, as a real
+        // **THE DEMO'S OWN ACCOUNT IS IN ITS HOLDINGS**, as a real
         // account is in a real read: the caller hands its tokens by network
         // (`demoAccountHeld`, in `WalletPortfolio+DemoAccount.swift`, so this
         // file stays Foundation-only for `wallet-viz-selftest.sh`), so Yours
@@ -374,10 +374,10 @@ struct WalletPortfolio: Equatable, Codable {
                     Holder(address: holding.venue.rawValue,
                            label: holding.venue.display, usd: holding.usd))
             }
-            // Cash and Privy join as they do live (prd §1048), from what their
+            // Cash and Privy join as they do live, from what their
             // seats actually hold, so the total never counts money their own
-            // rooms don't show (§837), at the demo's own fixed rates: it
-            // reaches nothing (§483), and `WalletCash.isSampleRate` says so.
+            // rooms don't show, at the demo's own fixed rates: it
+            // reaches nothing, and `WalletCash.isSampleRate` says so.
             let cash = WalletCash.held().compactMap { held -> (symbol: String, usd: Double, holderID: String, label: String)? in
                 let rate = held.currency == "USD" ? 1 : WalletCash.demoRates[held.currency]
                 return rate.map { (symbol: held.currency, usd: held.amount * $0, holderID: held.holderID, label: held.label) }
@@ -401,7 +401,7 @@ struct WalletPortfolio: Equatable, Codable {
                                walletCount: watched.count)
     }
 
-    /// The demo's networks for a wallet's stake (prd §1670): ETH and USDC
+    /// The demo's networks for a wallet's stake: ETH and USDC
     /// spread as a person's would be, at USDC's real contracts, LINK on
     /// Ethereum; anything else has no parts and the sheet names its wallet. The shares sum to one, so
     /// the sheet's rows sum to the row.
@@ -417,7 +417,7 @@ struct WalletPortfolio: Equatable, Codable {
             split = [("base-mainnet:0x833589fcd6edb6e08f4c7c32d4f71b54bda02913", 0.6),
                      ("eth-mainnet:0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", 0.4)]
         case "LINK":
-            // On Ethereum, so Home's Public counts it on a network (prd §1930).
+            // On Ethereum, so Home's Public counts it on a network.
             split = [("eth-mainnet:0x514910771af9ca656af840dff83e8264ecf986ca", 1)]
         default:
             split = []
@@ -426,7 +426,7 @@ struct WalletPortfolio: Equatable, Codable {
                                 amount: demoAmount(symbol, usd: usd * $0.share)) }
     }
 
-    /// The demo's token count for a stake (prd §1954), at the demo's own
+    /// The demo's token count for a stake, at the demo's own
     /// round prices (`MainnetPrices.demoPrices`, spelled here so this file
     /// stays Foundation-only); nil for a symbol with none.
     static func demoAmount(_ symbol: String, usd: Double) -> Double? {
@@ -434,11 +434,11 @@ struct WalletPortfolio: Equatable, Codable {
         return price[symbol].map { usd / $0 }
     }
 
-    /// Lent's position symbol (prd §1695), here so code off the main actor
+    /// Lent's position symbol, here so code off the main actor
     /// can name it; `LendMove.walletSymbol` is this.
     static let lentSymbol = "Lent"
 
-    // MARK: - The box by section (prd §1698)
+    // MARK: - The box by section
 
     /// An app's tile in the treemap: its holder id and its name, each
     /// percent-encoded to letters and digits, because the cell parser slices
@@ -461,7 +461,7 @@ struct WalletPortfolio: Equatable, Codable {
         return Holder(address: address, label: label, usd: 0)
     }
 
-    /// **THE BOX IS CUT AS THE LIST IS (prd §1698).** The treemap's cells:
+    /// **THE BOX IS CUT AS THE LIST IS.** The treemap's cells:
     /// the Tokens section's tokens (`tokensOnly`), one tile per app on All
     /// (`appsApart`), Lent and Private, each sized by its share of the whole
     /// number. So every tile is a row or a head below it, and a token's tile
@@ -472,7 +472,7 @@ struct WalletPortfolio: Equatable, Codable {
         return WalletIngest.treemapCells(bySymbol: sectionWorth(appsApart: appsApart), routes: routes)
     }
 
-    /// What each of the map's cells is worth, by its id (prd §1843): the
+    /// What each of the map's cells is worth, by its id: the
     /// values `sectionCells` sizes, for a drawing that is not a document
     /// (the phone's Home band).
     func sectionWorth(appsApart: Bool) -> [String: Double] {
@@ -527,7 +527,7 @@ enum WalletRange: String, CaseIterable {
     /// What the delta pill says its number is measured over.
     var deltaLabel: String { rawValue }
 
-    /// **WHAT THE CHIP SAYS (prd §683).** `rawValue` is a STORAGE key — it is
+    /// **WHAT THE CHIP SAYS.** `rawValue` is a STORAGE key — it is
     /// what lands in `UserDefaults` — and the word on screen is a second fact,
     /// so the two stay apart even while they happen to agree.
     var chipLabel: String {
@@ -548,10 +548,10 @@ enum WalletRange: String, CaseIterable {
         }
     }
 
-    /// **THE WINDOW AS WORDS, ON THE CHANGE LINE (prd §920, §1717).** "30 days"
+    /// **THE WINDOW AS WORDS, ON THE CHANGE LINE.** "30 days"
     /// when the record fills the window; a record younger than its window is
     /// dated from its first sample ("since Nov 6"), because "7 days" over two
-    /// days of line claims five nobody observed (§83). The year is said only
+    /// days of line claims five nobody observed. The year is said only
     /// when it is not this one. A day of slack covers the read cadence (one
     /// sample every four hours at most), so a full week is never dated.
     func windowWord(since first: Date?) -> String {

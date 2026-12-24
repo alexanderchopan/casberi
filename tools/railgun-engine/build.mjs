@@ -1,4 +1,4 @@
-// Builds the Railgun engine the app's hidden web view runs (prd §1713):
+// Builds the Railgun engine the app's hidden web view runs:
 // src/engine.js plus Railgun's wallet SDK, ethers and snarkjs, into ONE module
 // script, and the SDK's two wasm files beside it,
 //   Casberi/Casberi/Resources/railgun-engine.js
@@ -74,7 +74,7 @@ const r = await build({
   define: { global: 'globalThis', 'process.env.NODE_ENV': '"production"' },
   // inject.js: Buffer, and `process.nextTick` as a microtask — the browser
   // shim's `setTimeout(0)` is clamped to 4 ms by WebKit and the level store's
-  // reads chain through it (7 minutes → 61 s on an iPhone, prd §1713).
+  // reads chain through it (7 minutes → 61 s on an iPhone).
   inject: [join(here, 'src/inject.js')],
   external: ['fs', 'fs/promises', 'os', 'worker_threads', 'readline', 'constants', 'http', 'https', 'zlib', 'url', 'net', 'tls', 'child_process', 'node:*', 'react-native-*'],
   plugins: [patching],

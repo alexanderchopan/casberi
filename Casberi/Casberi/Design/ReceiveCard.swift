@@ -5,7 +5,7 @@ import SwiftUI
 /// as a wallet of cards": "A! i LOVE IT").** Each place is a card in its own
 /// colour; on the page one stands open with every line it had as a list, and
 /// the others show their name and their rule, a tap bringing one up. The
-/// second exception to "no plates" (prd §782), after Account's (§1937), and
+/// second exception to "no plates", after Account's, and
 /// the one place a colour names where money is: on this page a place is what
 /// you are choosing, so its colour is the choice, not decoration.
 ///
@@ -146,7 +146,7 @@ struct ReceiveCard<Content: View>: View {
                 }
                 .contentShape(Rectangle())
             }
-            // A whole card is a slab: it dips as one (prd §965, spec item 8).
+            // A whole card is a slab: it dips as one (spec item 8).
             // **THE CARD DIPS, NOT ITS WORDS (owner, 2026-12-11: "the
             // movement could be better"):** `PressSpring` here scaled the
             // head inside a still card; the press is reported and the whole

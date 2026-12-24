@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// THE FACE IS MADE OF THE ADDRESS (2026-08-22, prd §444).
+/// THE FACE IS MADE OF THE ADDRESS (2026-08-22).
 ///
 /// The address card's whole argument is that an identicon is a cheaper way to
 /// recognise an address than reading forty-two characters — `AddressMark`'s own
@@ -148,7 +148,7 @@ private struct AddressChunkReveal: ViewModifier {
     }
 }
 
-/// THE HERO IS THE FACE THE ROW WAS WEARING (2026-08-27, prd §502).
+/// THE HERO IS THE FACE THE ROW WAS WEARING (2026-08-27).
 ///
 /// The card opens as a sheet, and a sheet arrives as a new surface — so the
 /// 96pt face at the top of it read as a picture this screen had, rather than
@@ -198,7 +198,7 @@ private struct AddressHeroArrival: ViewModifier {
     }
 }
 
-/// WHAT THE COPY TOOK, SWEPT ONCE (2026-08-27, prd §502).
+/// WHAT THE COPY TOOK, SWEPT ONCE (2026-08-27).
 ///
 /// The address card's Copy tile fires a haptic and changes nothing on screen —
 /// the one verb this sheet is most opened for, answering silently, while the
@@ -207,7 +207,7 @@ private struct AddressHeroArrival: ViewModifier {
 /// than on the control that copied it.
 ///
 /// A shimmer masked by the content itself, in the ADDRESS's own hue: the same
-/// colour the face is worked out from (§444), so the sweep says "this string,
+/// colour the face is worked out from, so the sweep says "this string,
 /// this identity" rather than "an app event happened". One pass, then gone —
 /// a repeating shimmer is a loading state, and nothing here is loading.
 ///
@@ -250,7 +250,7 @@ private struct AddressCopySweep: ViewModifier {
     }
 }
 
-/// THE ADDRESS INTRODUCING ITSELF (2026-09-04, prd §599).
+/// THE ADDRESS INTRODUCING ITSELF (2026-09-04).
 ///
 /// §597 taught this card to stand an auto name (`…44b1`, nobody's word) under
 /// the name the ADDRESS claims — its verified primary on ENS, Wei or Gwei —

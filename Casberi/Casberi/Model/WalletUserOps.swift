@@ -1,6 +1,6 @@
 import Foundation
 
-/// WHO ACTUALLY PAID (2026-08-03, prd §293) — ERC-4337 UserOperations, read
+/// WHO ACTUALLY PAID (2026-08-03) — ERC-4337 UserOperations, read
 /// out of receipts this app already fetches.
 ///
 /// ## The bug this exists to fix
@@ -176,7 +176,7 @@ enum WalletUserOps {
     }
 
     /// Whether `wallet` is the ACTOR behind this transaction — it sent it, or
-    /// its UserOperation rode in it (2026-08-26, prd §481).
+    /// its UserOperation rode in it (2026-08-26).
     ///
     /// The same question `attribution` already answers, asked without the money:
     /// `.paid` and `.sponsored` both mean the wallet acted (a sponsored

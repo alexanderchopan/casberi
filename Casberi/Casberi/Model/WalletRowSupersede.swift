@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// One transaction, one row (2026-08-01, prd §271).
+/// One transaction, one row (2026-08-01).
 ///
 /// The wallet-riding seats — Railgun, Privacy Pools, Peer — read
 /// protocols whose activity IS an ordinary token transfer. So on any chain the
@@ -13,7 +13,7 @@ import SwiftData
 ///
 /// This shipped with Privacy Pools and went unnoticed for weeks, because
 /// its deposits are rare enough that the pair rarely appeared side by side.
-/// Railgun made it obvious. Peer and Gnosis Pay (removed, prd §1318) escaped
+/// Railgun made it obvious. Peer and Gnosis Pay (removed) escaped
 /// only by living on chains the wallet sweep didn't read.
 ///
 /// **The labelled row wins, always.** It says everything the generic one does

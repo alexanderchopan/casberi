@@ -100,7 +100,7 @@ enum WalletConnectBridge {
             // drew a bare "c" over an empty list). The app icon, 256px, written
             // by `tentacle.py` and held to the app's by `app-icon-audit.py`
             // rule 7. `?v=` busts a wallet's cached copy: bump it whenever
-            // the icon is redrawn (v2, 2026-11-27: the cursive C, §1708).
+            // the icon is redrawn (v2, 2026-11-27: the cursive C).
             icons: ["https://casberi.app/icons/casberi-app-icon.png?v=2"],
             redirect: redirect
         )
@@ -141,7 +141,7 @@ enum WalletConnectBridge {
         // table's own doc sets for adding a row.
         "hyperliquid-mainnet": "eip155:999",
         "monad-mainnet":  "eip155:143",
-        // 2026-09-16 (prd §788): `eth_chainId` answers 0x1e0 (480) and
+        // 2026-09-16: `eth_chainId` answers 0x1e0 (480) and
         // Zerion's `/chains/world` reports `external_id` 0x1e0 — two sources.
         "worldchain-mainnet": "eip155:480",
     ]
@@ -347,7 +347,7 @@ enum WalletConnectBridge {
         }
         guard let session = await settled else { return .timedOut }
 
-        // WHICH APP, not just which addresses (prd §430). The peer names itself
+        // WHICH APP, not just which addresses. The peer names itself
         // and the session is about to be destroyed, so this is the only moment
         // the fact exists — it feeds Walletbeat's seat, which otherwise asks
         // people to type a wallet name the handshake already knew. Recorded
@@ -384,7 +384,7 @@ enum WalletConnectBridge {
             kSecAttrService: "casberi.wc.preflight",
             kSecAttrAccessGroup: appGroup,
             kSecAttrAccount: "probe",
-            // Stated rather than left to the default (prd §277), so
+            // Stated rather than left to the default, so
             // `scripts/keychain-audit.py` can see the policy. `false` IS the
             // default, so the probe still mirrors the SDK's query exactly and
             // still matches the same items on the way out.

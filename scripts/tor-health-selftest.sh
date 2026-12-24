@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# tor-health-selftest.sh — Tor watched after it connects (prd §1546).
+# tor-health-selftest.sh — Tor watched after it connects.
 #
 # On the phone, Move's and Security's reads failed for minutes while the Tor
 # row read "On": the watch stopped at 100% bootstrap, nothing happened when the
@@ -42,7 +42,7 @@ use "$CLIENT" 'forName: UIApplication.willEnterForegroundNotification' "nothing 
 use "$CLIENT" 'forName: UIApplication.didEnterBackgroundNotification' "the client no longer knows how long the app was away"
 in_fn "$CLIENT" 'private func cameBack()' 'TorHealth.onForeground(away: away) == .renew' "a return no longer asks TorHealth whether to renew"
 in_fn "$CLIENT" 'private func cameBack()' 'dropSessions()' "a return keeps the sessions, whose kept-alive streams ride old circuits"
-# NEWNYM keeps the guard connection a suspension outlives the NAT of (prd §1597).
+# NEWNYM keeps the guard connection a suspension outlives the NAT of.
 in_fn "$CLIENT" 'private func cameBack()' 'self?.resetNetwork(why: "back after' "a return no longer resets tor's connections"
 if awk '/private func cameBack\(\)/,/^    }$/' "$CLIENT" | grep -q 'NEWNYM'; then
     echo "✗ a return asks only for new circuits, over the guard connection it may have lost"; exit 1
@@ -69,7 +69,7 @@ in_fn "$CLIENT" 'private func command(_ fd: Int32, _ line: String)' 'let open = 
 in_fn "$CLIENT" 'private func command(_ fd: Int32, _ line: String)' 'if n < 0, errno == EINTR { continue }' "a signal mid-command stops tor"
 in_fn "$CLIENT" 'nonisolated static func publish(_ state: State)' 'guard n > shared.applied else { return }' "an older state may land over a newer one"
 use "$CLIENT" 'SO_NOSIGPIPE' "a write after tor exits raises SIGPIPE and kills the app"
-# Never around Tor (prd §1495 item 5): no recovery here reads a wallet directly.
+# Never around Tor: no recovery here reads a wallet directly.
 if grep -nE 'URLSession\.shared|allowFailover = true' "$CLIENT" >/dev/null; then
     echo "✗ TorClient reaches a direct session"; exit 1
 fi
@@ -134,7 +134,7 @@ check(gives(w.note(liveR, at: at(60)), .ready(seconds: 9.5), .none), "a circuit 
 check(w.lostSince == nil, "a recovery ends the spell")
 check(gives(w.note(lostR, at: at(600)), .connecting(100), .none), "a new spell starts from Connecting")
 check(gives(w.note(lostR, at: at(620)), .connecting(100), .resetNetwork), "a new spell may reset again")
-check(TorHealth.connectWait == 45, "a request still waits 45s for Tor (prd §1495)")
+check(TorHealth.connectWait == 45, "a request still waits 45s for Tor")
 
 // Back from the background.
 check(TorHealth.onForeground(away: nil) == .none, "a foreground with no background before it renews nothing")

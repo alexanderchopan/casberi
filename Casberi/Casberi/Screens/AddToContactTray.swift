@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// WHO IS THIS ADDRESS (prd §1775): the tray a transfer's Save raises for an
+/// WHO IS THIS ADDRESS: the tray a transfer's Save raises for an
 /// address the book does not hold. Naming it was the only answer, which made
 /// a second "Jesse" beside the one Contacts already had; here the people you
 /// have are rows, and picking one puts the address on them. "New name" is the
@@ -26,7 +26,7 @@ struct AddToContactTray: View {
     }
 
     /// A book entry this address imitates: said before anyone is picked, as
-    /// Send says it (the poisoning rule, prd §1025).
+    /// Send says it (the poisoning rule).
     private var imitated: String? {
         AddressBook.shared.lookalikes(of: address).first?.name
     }
@@ -116,7 +116,7 @@ enum AddToContact {
             .sorted { ($0.lastActedAt ?? .distantPast, $1.name) > ($1.lastActedAt ?? .distantPast, $0.name) }
     }
 
-    /// Whether the tray has anyone to offer (prd §1967): with nobody to pick
+    /// Whether the tray has anyone to offer: with nobody to pick
     /// it would be one row, New name, so the door names directly instead.
     /// An index not built yet answers yes; the tray builds it.
     @MainActor

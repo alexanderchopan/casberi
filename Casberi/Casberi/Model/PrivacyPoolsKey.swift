@@ -2,7 +2,7 @@ import Foundation
 import LocalAuthentication
 import Security
 
-/// THE KEY YOUR PRIVATE BALANCE SPENDS WITH (prd §1540, 2026-10-26).
+/// THE KEY YOUR PRIVATE BALANCE SPENDS WITH (2026-10-26).
 ///
 /// Privacy Pools v2 has one kind of spending key, a software one
 /// (`authType 0`): every proof takes the private nullifying and revocable
@@ -18,7 +18,7 @@ import Security
 /// gone if Face ID is re-enrolled (`.biometryCurrentSet`), as
 /// `SignerKey` is. Every read asks for Face ID.
 ///
-/// **The device-only account (prd §1562).** Since the private root, no
+/// **The device-only account.** Since the private root, no
 /// product flow makes this seed: the private account's seed is derived from
 /// the root in iCloud Keychain (`PrivateRoot`, `PrivateAccount`). A phone
 /// that made this one before keeps reading its notes, and Move › Security's

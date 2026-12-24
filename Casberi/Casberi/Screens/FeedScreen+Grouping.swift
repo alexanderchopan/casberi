@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 
 // Grouping: day, coarse and session groups, `FeedRow`, the app headers
-// (prd §1103) and Home's category sections (§1152), the lede's pick, split out of
-// FeedScreen.swift (prd §718). Nothing here changed but the file it lives
+// and Home's category sections, the lede's pick, split out of
+// FeedScreen.swift. Nothing here changed but the file it lives
 // in and, where another file reads a member, its access level.
 extension FeedScreen {
     /// Day groups, newest day first ("Today", "Yesterday", then dated). A feed
@@ -41,7 +41,7 @@ extension FeedScreen {
         coarsenIfSparse(dayGroups(visible))
     }
 
-    /// Day grain for the last week, coarsened grain behind it (prd §218).
+    /// Day grain for the last week, coarsened grain behind it.
     ///
     /// `coarsenIfSparse` judges a feed as a WHOLE and is all-or-nothing, which
     /// is right for one source's room. The All feed is different: it spans the
@@ -56,7 +56,7 @@ extension FeedScreen {
     /// everything older goes through the existing sparseness gate — which
     /// leaves a genuinely dense older stretch day-grained, exactly as before.
     ///
-    /// The gate is asked in ROWS here, not things (prd §255) — this is the one
+    /// The gate is asked in ROWS here, not things — this is the one
     /// feed that bundles, so it's the one feed where the two numbers differ,
     /// and counting things is what kept the fold from ever happening.
     func recentDaysThenCoarseTail(_ visible: [Thing]) -> [(String, [Thing])] {
@@ -74,9 +74,9 @@ extension FeedScreen {
     /// agent path (which builds its own day groups first).
     ///
     /// `rows` answers how many ROWS a day will actually DRAW, which is not
-    /// always how many things it holds (prd §255, 2026-07-31). In a source's
+    /// always how many things it holds (2026-07-31). In a source's
     /// own room the two are the same number and the default is right. The All
-    /// feed draws one row per APP (prd §1103; it folded per source before), so
+    /// feed draws one row per APP (it folded per source before), so
     /// a day whose seven wallet transactions stand as one row was scoring seven here — and this gate, whose
     /// entire job is to prevent a ladder of one-row day cards, therefore never
     /// once fired on the one feed that actually had one. Measured on a real
@@ -93,9 +93,9 @@ extension FeedScreen {
         return coarseGroups(days.flatMap { $0.1 })
     }
 
-    /// How many rows a day draws in the All feed: one per app (prd §1103),
+    /// How many rows a day draws in the All feed: one per app,
     /// since each app stands under its header as its newest thing. Asked by
-    /// the tail's sparseness gate (§255), which counts ROWS, not things.
+    /// the tail's sparseness gate, which counts ROWS, not things.
     func appRowCount(_ dayThings: [Thing]) -> Int {
         Set(dayThings.map(\.source)).count
     }
@@ -116,7 +116,7 @@ extension FeedScreen {
     }
 
     /// Which of these groups came from the COARSE regroup above rather than the
-    /// day grain — the folded tail (prd §254, 2026-07-31), whose headers weigh
+    /// day grain — the folded tail (2026-07-31), whose headers weigh
     /// one step less than a day's.
     ///
     /// Asked of `coarseLabel` ITSELF rather than pattern-matched off the
@@ -226,7 +226,7 @@ extension FeedScreen {
         let id: String
         let date: Date
         let kind: Kind
-        /// The ambient tier (prd §378) — a row that arrived on its own rather
+        /// The ambient tier — a row that arrived on its own rather
         /// than one you made or one that concerns you. STORED at construction,
         /// exactly like `id` and `date` and for the same reason: the render
         /// loop must be able to ask "does this recede?" without a
@@ -234,7 +234,7 @@ extension FeedScreen {
         let ambient: Bool
         /// The source a SINGLE row came from, stored at construction for the
         /// same reason `id` is: the All feed groups its rows under app
-        /// headers (prd §1103) after the away split, per render, and must not
+        /// headers after the away split, per render, and must not
         /// read a model a heal may since have deleted to do it.
         var source = ""
         enum Kind {
@@ -278,7 +278,7 @@ extension FeedScreen {
         return false
     }
 
-    /// Which rows render as a picture with no title (prd §218) — the wordless
+    /// Which rows render as a picture with no title — the wordless
     /// screenshots (and, since 2026-07-27, wordless Files images) of each
     /// day, but ONLY while they're a MINORITY of that day.
     ///
@@ -335,10 +335,10 @@ extension FeedScreen {
         return ids
     }
 
-    /// The All feed's rows, one per thing, day by day (prd §1103: the app
+    /// The All feed's rows, one per thing, day by day (the app
     /// header gathers an app's things now, so nothing folds).
     ///
-    /// `excluding` is the cover (prd §389c), removed here so it draws once.
+    /// `excluding` is the cover, removed here so it draws once.
     func feedRows(_ days: [(String, [Thing])],
                   excluding cover: UUID? = nil) -> [(String, [FeedRow])] {
         days.map { label, dayThings in
@@ -367,13 +367,13 @@ extension FeedScreen {
         return all.first(where: { $0.date <= newSince })?.id
     }
 
-    /// Past this, the newest thing is not news and gets no cover (prd §389).
+    /// Past this, the newest thing is not news and gets no cover.
     /// A hero is a claim about recency and nothing else, so it needs a clock
     /// to be true — open the app after a quiet week and the top row is a week
     /// old, which is exactly when a cover would be lying by implication.
     private static let ledeMaxAge: TimeInterval = 24 * 3600
 
-    /// Whether the All feed's newest thing is still news (prd §389, §879).
+    /// Whether the All feed's newest thing is still news.
     ///
     /// NEWS TO YOU, not only news to the clock. §389's objection stands: open
     /// the app after a quiet week and a week-old top row under a cover lies by
@@ -393,7 +393,7 @@ extension FeedScreen {
     /// `wideArtIDs` states as its own floor, for the same reason.
     static let ledeMinRows = 3
 
-    /// The THING that draws as the feed's cover (prd §389c, 2026-08-16) — the
+    /// The THING that draws as the feed's cover (2026-08-16) — the
     /// newest one in the newest day, full stop, whether or not it would
     /// otherwise have folded. It is lifted OUT of the rows below (see
     /// `bundle(_:nextEventID:excluding:)`), so it appears exactly once; when
@@ -410,10 +410,10 @@ extension FeedScreen {
     /// screenshots and anything from You, so the §389b candidate pool was
     /// biased toward precisely the rows that never fold, and a stale one could
     /// hold the top of the feed for a full `ledeMaxAge`). The feed's standing
-    /// law is that volume compresses and NEVER reorders (§35); the cover was
+    /// law is that volume compresses and NEVER reorders; the cover was
     /// the one place that reordered, so the fix is to make it unable to.
     ///
-    /// **THE TWO FRESHNESS GATES ARE THE ALL FEED'S ALONE (prd §723, user: "i
+    /// **THE TWO FRESHNESS GATES ARE THE ALL FEED'S ALONE (user: "i
     /// think each room should always show its newest item in the card").** A
     /// ROOM always covers its newest thing. The two readings are different
     /// questions and it took the board's deletion to see it: the All feed is a
@@ -446,7 +446,7 @@ extension FeedScreen {
     ///   A POST yields its card to the cover, which is the one thing that
     ///   changed: it does not draw twice, because the covered row is lifted out
     ///   of its run. NOTE in the ALL FEED it declines rather than reaching PAST
-    ///   it (a room reaches past, prd §763): a
+    ///   it (a room reaches past): a
     ///   stands-alone row keeps its own position at the top of the rows, so
     ///   covering something older would put a newer row underneath an older
     ///   card — the very thing this rewrite exists to make impossible.
@@ -475,7 +475,7 @@ extension FeedScreen {
             // later one is too.
             guard isRoom || Self.isCoverFresh(thing.capturedAt, away: AppVisit.away)
             else { return nil }
-            // **A ROOM COVERS ITS NEWEST COVERABLE THING (prd §763).** A newest
+            // **A ROOM COVERS ITS NEWEST COVERABLE THING.** A newest
             // row that declines — a consent card, a token pulse, a takeaway —
             // used to leave the room with no lead at all, the one top in the
             // app that started with a row. It is skipped, and the next row of
@@ -487,7 +487,7 @@ extension FeedScreen {
             // **THE NOTES ROOM NEVER DECLINES.** Its rows are anything you
             // pinned, so a room left holding only a pinned token pulse had no
             // cover, and the tiles rose to the top of the screen (§752's ban;
-            // user: "the buttons stay put, and pinned item in the card", prd §979).
+            // user: "the buttons stay put, and pinned item in the card").
             if source != Pinboard.room, coverDeclines(thing) {
                 guard isRoom else { return nil }
                 continue
@@ -504,7 +504,7 @@ extension FeedScreen {
     }
 
     /// Home's rows in category sections, in the person's category order
-    /// (prd §1152: the order Settings › Feed order sets and the tray reads,
+    /// (the order Settings › Feed order sets and the tray reads,
     /// user: "if in the dock settings the user changes the order it should
     /// change the order displayed on home feed"). A thing with no category
     /// (a note of yours) closes Home under You. `AppGroups` holds the rule.
@@ -514,8 +514,8 @@ extension FeedScreen {
                              category: { BridgeCatalog.category(forSource: $0.source) })
     }
 
-    /// Home under app headers (prd §1103), inside each category section
-    /// (§1152) — `AppGroups` holds the rule; this hands it `FeedRow`'s stored
+    /// Home under app headers, inside each category section
+    /// — `AppGroups` holds the rule; this hands it `FeedRow`'s stored
     /// id and source.
     static func groupedByApp(_ groups: [(String, [FeedRow])]) -> AppGroups.Result<FeedRow> {
         AppGroups.group(groups, id: \.id, source: \.source)
@@ -536,7 +536,7 @@ extension FeedScreen {
 
     func dayLabel(_ date: Date) -> String { Self.dayWord(date) }
 
-    /// The day a thing landed, in the day divider's own words (prd §882). The
+    /// The day a thing landed, in the day divider's own words. The
     /// article sheet's pink day word reads THIS, so the two pinks in the app
     /// always name a day the same way — never "4d", never a clock time.
     static func dayWord(_ date: Date) -> String {
@@ -548,7 +548,7 @@ extension FeedScreen {
         // next day is actually named — a dated weekday header for it read as
         // history sitting at the top of the list.
         if Self.groupingCalendar.isDateInTomorrow(date) { return String(localized: "Tomorrow") }
-        // **ONE DAY WORD EVERYWHERE (prd §1359, user: "you decide on the date.
+        // **ONE DAY WORD EVERYWHERE (user: "you decide on the date.
         // i want to be consistent").** Apple's own (Messages, Wallet): within a
         // week either side the weekday alone, "Tuesday"; further out "Sep 15".
         // Day dividers, a receipt's eyebrow and every line in a box read this.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Primary-verb audit (prd §613, 2026-09-05).
+"""Primary-verb audit (2026-09-05).
 
 WHY THIS EXISTS. §190 made the slab the app's one shape for a manage page's
 controls, and `setup-copy-audit.py`/`connect-shape-audit.py` made that family's
@@ -389,7 +389,7 @@ def main():
 
     if findings:
         print("primary-verb-audit: a screen's filled verb is hand-rolled — "
-              "use DSSlabButton / DSActVerb (prd §613)")
+              "use DSSlabButton / DSActVerb")
         for path, ln, label in findings:
             print(f"  {path}:{ln}  {label}")
         return 1

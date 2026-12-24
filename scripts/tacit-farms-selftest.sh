@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Tacit's farms (prd §1993). Earn shows each farm's rate, priced from Tacit's
+# Tacit's farms. Earn shows each farm's rate, priced from Tacit's
 # own pools: a year's TAC over what the bonded shares are worth, the pool
 # worth twice the side we can name, cETH named in TAC by the TAC/cETH pool.
 # The figures are Ethereum's, read through Tacit's farm program 2026-11-26.
@@ -72,7 +72,7 @@ check(F.rateWords(0.045) == "4.5%", "a rate under 10% has no tenth")
 check(F.rateWords(nil) == nil && F.rateWords(0) == nil, "no rate draws a figure")
 check(F.name("TAC/cETH") == "TAC/ETH" && F.name("cETH/cBTC") == "ETH/BTC" && F.name("cETH/cUSD") == "ETH/cUSD", "the pair is not named as Tacit's page names it")
 
-// What a farm pays back (prd §2006): TAC and cTAC are TAC; wTAC is its own coin; cETH is ETH.
+// What a farm pays back: TAC and cTAC are TAC; wTAC is its own coin; cETH is ETH.
 let paid = F.coins([W.Held(ticker: "wTAC", value: h(342_000_000), decimals: 8), W.Held(ticker: "TAC", value: h(9_910_000_000), decimals: 8),
                     W.Held(ticker: "cTAC", value: h(100_000_000), decimals: 8), W.Held(ticker: "cETH", value: h(5_120_000), decimals: 8),
                     W.Held(ticker: "cUSDC", value: h(2_000_000), decimals: 6), W.Held(ticker: "SPX", value: "0x0", decimals: 8)])

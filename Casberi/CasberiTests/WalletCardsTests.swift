@@ -3,10 +3,10 @@ import SwiftData
 import Testing
 @testable import Casberi
 
-/// **Which of the Wallet's card rows are spends** (prd §1048, step 2).
+/// **Which of the Wallet's card rows are spends** (step 2).
 ///
 /// Five seats, three shapes of room. The onchain cards defer to
-/// `CardSpendSeat` (§868); Apple Wallet's room also holds bank moves, dues,
+/// `CardSpendSeat`; Apple Wallet's room also holds bank moves, dues,
 /// price creep and silences; a refund on any of them is money back, not a
 /// spend. Each wrong answer here renders as an ordinary total.
 @MainActor

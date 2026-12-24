@@ -1,6 +1,6 @@
 import Foundation
 
-/// **WHAT THE SENTENCE OFFERS (prd §1438)** — the tokens Move's sentence
+/// **WHAT THE SENTENCE OFFERS** — the tokens Move's sentence
 /// picks from.
 ///
 /// *With* is what the account holds on one network: ETH and USDC, read off
@@ -10,7 +10,7 @@ import Foundation
 /// priced only by that reading (dollars over amount); one it never priced
 /// offers no dollars.
 ///
-/// *For* is Uniswap's open token list (prd §1542, `OpenTokenList`, was
+/// *For* is Uniswap's open token list (`OpenTokenList`, was
 /// Relay's search): the network's tokens on it with nothing typed, the ones
 /// matching as you type. A pasted address the list does not carry is read
 /// off the chain (`symbol()`, `decimals()`) and says it is "Not on Uniswap's
@@ -126,7 +126,7 @@ enum YourAccountTokens {
     @MainActor
     static func list(_ net: Op.Network, term: String = "") async -> [Listed] {
         guard YourAccountSwap.supported(net) else { return [] }
-        // The demo asks for nothing (§1475): its own few tokens.
+        // The demo asks for nothing: its own few tokens.
         if YourAccountDemo.isOn {
             let q = term.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
             // With the apps' own tokens (TAC), so Buy TAC opens Swap here too.
@@ -144,14 +144,14 @@ enum YourAccountTokens {
             out.append(Listed(token: Op.Token(symbol: e.symbol, decimals: e.decimals, contract: EIP55.checksum(e.address)),
                               name: e.name, onList: true))
         }
-        // A listed token's logo goes to the icon book (prd §1534), so its row
+        // A listed token's logo goes to the icon book, so its row
         // draws its picture rather than its initials: the stablecoins For
         // offers unasked, and what a search finds. Never the whole list: its
         // pictures would crowd the holdings' own out of the book, and every
         // token on it would count as marked (`major`).
         let pictured = q.isEmpty ? found.filter { stablecoins.contains($0.symbol.uppercased()) } : Array(found.prefix(40))
         TokenIconBook.fill(pictured.compactMap { e in e.logo.map { (e.symbol, $0) } })
-        // A typed word looks further where there is a wider list (prd §1665):
+        // A typed word looks further where there is a wider list:
         // what it adds finds, never marks, and draws no picture of the list's.
         if !q.isEmpty, !OpenTokenList.isAddress(q.lowercased()) {
             let known = Set(found.map(\.address))
@@ -186,7 +186,7 @@ enum YourAccountTokens {
     @MainActor private static var wide: [Int: (tokens: [OpenTokenList.Entry], at: Date)] = [:]
     @MainActor private static var wideReading: [Int: Task<[OpenTokenList.Entry], Never>] = [:]
 
-    /// CoinGecko's list on `chainId` (prd §1665); empty where there is none
+    /// CoinGecko's list on `chainId`; empty where there is none
     /// or it could not be read: the search then finds what Uniswap's does.
     @MainActor
     private static func wideList(_ chainId: Int) async -> [OpenTokenList.Entry] {
@@ -274,7 +274,7 @@ enum YourAccountTokens {
         return Op.Token(symbol: symbol, decimals: decimals, contract: EIP55.checksum(address))
     }
 
-    /// The stablecoins For offers with nothing typed (prd §1532), mark or
+    /// The stablecoins For offers with nothing typed, mark or
     /// no mark. Uppercase.
     static let stablecoins: Set<String> = [
         "USDC", "USDT", "USDT0", "DAI", "USDS", "PYUSD", "USDG", "USDE", "FDUSD",
@@ -293,9 +293,9 @@ enum YourAccountTokens {
     }
 
     /// What a search in For shows: with nothing typed, what you hold, then
-    /// what `shows` keeps (prd §1617); typed, symbols that start with
+    /// what `shows` keeps; typed, symbols that start with
     /// it, then names that hold it, what you hold first in each, then what
-    /// is on Uniswap's list (a wider list's finds after, prd §1665). Forty at
+    /// is on Uniswap's list (a wider list's finds after). Forty at
     /// most.
     static func matches(_ query: String, in list: [Listed], held: [Held],
                         shows: (Listed) -> Bool = { _ in true }) -> [Listed] {
@@ -325,7 +325,7 @@ enum YourAccountTokens {
     private struct Kept: Codable { let symbol: String; let decimals: Int; let contract: String? }
     private static func boughtKey(_ net: Op.Network) -> String { "yourAccount.bought.\(net.chainId)" }
 
-    /// A token a swap paid the account (§1442l), read as a candidate holding
+    /// A token a swap paid the account, read as a candidate holding
     /// until the Wallet's own reading lists it: the sentence can spend what it
     /// just bought. Twenty at most, newest kept.
     static func remember(_ token: Op.Token, on net: Op.Network) {
@@ -355,7 +355,7 @@ enum YourAccountTokens {
     /// but casberi says i can't receive or swap").
     @MainActor
     static func read(_ account: String, on net: Op.Network) async -> [Held]? {
-        // The demo's account holds the demo's table, read off no node (§1475).
+        // The demo's account holds the demo's table, read off no node.
         if YourAccountDemo.isDemo(account) { return YourAccountDemo.held(on: net) }
         let reading = await WalletIngest.lastKnownHoldings(owner: account)
             .filter { $0.network == Op.appName(net) }
@@ -368,7 +368,7 @@ enum YourAccountTokens {
             return row.usd / amount
         }
         var candidates = Op.tokens(on: net)
-        // **ONE ROW PER TOKEN (prd §1494, user: "here it is showing USDG
+        // **ONE ROW PER TOKEN (user: "here it is showing USDG
         // twice").** A token is its contract, whatever its spelling: the
         // network's dollar is written checksummed and a remembered buy as
         // the list spelled it, so whole-value equality let USDG in twice.
@@ -410,7 +410,7 @@ enum YourAccountTokens {
                     unread.append(contract)
                 }
             }
-            // The list's strangers read off the chain at once (prd §1601), not
+            // The list's strangers read off the chain at once, not
             // one after another.
             let strangers = await withTaskGroup(of: (Int, Op.Token?).self) { group in
                 for (i, contract) in unread.enumerated() { group.addTask { (i, await readToken(contract, on: net)) } }
@@ -447,7 +447,7 @@ enum YourAccountTokens {
         if !samples.isEmpty { answered = true }
         #endif
         guard answered else { return nil }
-        // A token the Wallet has not priced is priced off the pools (prd §1542).
+        // A token the Wallet has not priced is priced off the pools.
         var priced: [Held] = []
         await withTaskGroup(of: Held.self) { group in
             for h in found {
@@ -507,10 +507,10 @@ enum YourAccountTokens {
         if let data = try? JSONEncoder().encode(Array(kept)) { DefaultsWrite.set(data, forKey: readKey(account, net)) }
     }
 
-    /// **EVERY BALANCE IN ONE CALL (prd §1601, user: "it takes way too long
+    /// **EVERY BALANCE IN ONE CALL (user: "it takes way too long
     /// … to read networks").** One `eth_call` per token was a request over
     /// Tor each, all on one circuit, which a node answers with 429s in a
-    /// burst (prd §1597); Multicall3 asks for all of them at once, ETH through
+    /// burst; Multicall3 asks for all of them at once, ETH through
     /// its `getEthBalance`. A network the pools are not read on, or a call
     /// that fails, is read token by token as before. `missed` is every token
     /// no node answered for, which is never the same as holding none.

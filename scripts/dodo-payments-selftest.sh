@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi Dodo Payments self-test — verifies the SHIPPED pure judgement behind
-# the Dodo Payments feed-room head (2026-09-01, prd §558):
+# the Dodo Payments feed-room head (2026-09-01):
 #
 #   Casberi/Casberi/Model/DodoPaymentsRoom.swift
 #
@@ -43,7 +43,7 @@ SHARED_RUNWAY="Casberi/Casberi/Model/RoomRunway.swift"
 SOURCE="Casberi/Casberi/Model/DodoPaymentsRoomSource.swift"
 BRIDGE="Casberi/Casberi/Model/DodoPaymentsBridge.swift"
 CARD="Casberi/Casberi/Screens/DodoPaymentsRoomCard.swift"
-# FeedScreen is split across files (prd §718). Checks read the room as ONE text,
+# FeedScreen is split across files. Checks read the room as ONE text,
 # so a guard can neither fail nor pass because its code moved next door.
 FEED_DIR="$(mktemp -d -t feedscreen)"
 FEED="$FEED_DIR/FeedScreen.swift"
@@ -187,16 +187,16 @@ grep -q 'currency: thing.priceCurrency' "$SOURCE" \
 strip_comments "$THING" "$TMP/thing-code.swift"
 SET_LINE="$(tr '\n' ' ' < "$TMP/thing-code.swift" \
   | grep -oE 'cardSpendSources: Set<String> =[^]]*\]')" \
-  || { echo "✗ Corpus.cardSpendSources not found — the spend answer's source set is gone (prd §558)"; exit 1; }
+  || { echo "✗ Corpus.cardSpendSources not found — the spend answer's source set is gone"; exit 1; }
 for seat in "Dodo Payments" "Polar" "Stripe"; do
   case "$SET_LINE" in
-    *"\"$seat\""*) echo "✗ $seat joined Corpus.cardSpendSources — revenue is now counted as spending (prd §558)"; exit 1;;
+    *"\"$seat\""*) echo "✗ $seat joined Corpus.cardSpendSources — revenue is now counted as spending"; exit 1;;
   esac
 done
 for seat in "Apple Wallet" "MetaMask Card" "ether.fi" "Plasma One"; do
   case "$SET_LINE" in
     *"\"$seat\""*) ;;
-    *) echo "✗ $seat left Corpus.cardSpendSources — the spend answer now omits a real card (prd §558, §868)"; exit 1;;
+    *) echo "✗ $seat left Corpus.cardSpendSources — the spend answer now omits a real card"; exit 1;;
   esac
 done
 
@@ -432,7 +432,7 @@ check("a real change replaces the payment count in the note",
       DodoPaymentsRoom.note(comparable).contains("more than"))
 
 print("")
-print("Dodo — the mask (§374)")
+print("Dodo — the mask")
 check("the headline's money is withheld when balances are hidden",
       DodoPaymentsRoom.headline(quiet, locale: en, mask: "••••").contains("49") == false)
 check("a masked headline still says the window",

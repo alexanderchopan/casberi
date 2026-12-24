@@ -1,7 +1,7 @@
 import Foundation
 
 /// What one WalletConnect handshake found, arranged as a list to CHOOSE from
-/// (2026-08-13, prd §376).
+/// (2026-08-13).
 ///
 /// Until this, `WalletScreen.watchConnected` looped `WalletStore.add` over
 /// every account the settled session handed over and watched all of them —
@@ -140,7 +140,7 @@ enum WalletConnectPlan {
     ///     same wallet reads as broken.
     ///   - safes: what the reverse-lookup found, or `[]` when it found nothing
     ///     AND when it couldn't look. The caller keeps those two apart in its
-    ///     own copy (§85) — this function is arithmetic and has no opinion.
+    ///     own copy — this function is arithmetic and has no opinion.
     ///   - watched: every currently watched address, in any spelling.
     ///   - limit: `WalletStore.watchLimit`.
     static func make(shared: [(address: String, namespace: String)],

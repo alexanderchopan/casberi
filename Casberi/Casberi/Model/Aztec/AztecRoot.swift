@@ -1,8 +1,8 @@
 import Foundation
 import Security
 
-/// YOUR AZTEC ACCOUNT'S ONE SECRET (prd §1700): 32 random bytes in iCloud
-/// Keychain, stored as the private-money root is (prd §1562): a synchronizable
+/// YOUR AZTEC ACCOUNT'S ONE SECRET: 32 random bytes in iCloud
+/// Keychain, stored as the private-money root is: a synchronizable
 /// generic password, end-to-end encrypted by iCloud Keychain, AfterFirstUnlock
 /// (a synchronizable item can be neither ThisDeviceOnly nor biometric), in the
 /// app id's shared group so the Mac reads what the iPhone wrote. The engine

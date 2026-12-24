@@ -10,7 +10,7 @@
 #      gated on, because it describes a third party on a different day.
 #   2. The full table kept per night (scripts/output/live-<ts>.log), pruned.
 #
-# WHY THIS EXISTS (2026-09-08, prd §654). live-integrations.sh grew drift rows
+# WHY THIS EXISTS (2026-09-08). live-integrations.sh grew drift rows
 # for the devnet seats — Frames' genesis and envelope names among them — and
 # NOTHING RAN IT. The Mac nightly's
 # live block is three in-app probes (RSS, LinkTitle, oEmbed); verify.sh keeps

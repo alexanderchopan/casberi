@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// AN ONCHAIN CARD ROOM'S HEAD (2026-08-10 as `GnosisPayRoomCard`, prd §349;
-/// generalised 2026-09-20, prd §858) — what the card cost you this month, and
+/// AN ONCHAIN CARD ROOM'S HEAD (2026-08-10 as `GnosisPayRoomCard`;
+/// generalised 2026-09-20) — what the card cost you this month, and
 /// whether that's more than usual.
 ///
 /// Shared by every onchain card (MetaMask Card, ether.fi Cash, Plasma One;
@@ -24,7 +24,7 @@ import SwiftUI
 /// account really settles in several, because a legend of one row is a
 /// restatement.
 ///
-/// **The single-currency bar is deleted (prd §745).** It drew the lead's share
+/// **The single-currency bar is deleted.** It drew the lead's share
 /// of the lead's own count — `top` is that count — so it was full on every card
 /// it ever drew: one possible length, no reading.
 ///
@@ -60,7 +60,7 @@ struct CardSpendRoomCard: View {
     private var top: Int { room.lead?.spends ?? 0 }
 
     var body: some View {
-        // THE LEDE (prd §585). The mask is threaded through rather than
+        // THE LEDE. The mask is threaded through rather than
         // applied after, so a hidden balance suppresses the digit ROLL as well
         // as the string.
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
@@ -70,7 +70,7 @@ struct CardSpendRoomCard: View {
             door: room.lead.map { lead in
                 DSRoomChassis.Door(hint: Text("Opens this currency")) { onOpen(lead) }
             },
-            // Plasma One's balance rides as a second note (prd §1311): what
+            // Plasma One's balance rides as a second note: what
             // the card can still spend, never part of the window's total.
             notes: [.note(CardSpendRoom.note(room)),
                     .note(room.balance.map { CardSpendRoom.balanceLine($0, mask: mask) })],

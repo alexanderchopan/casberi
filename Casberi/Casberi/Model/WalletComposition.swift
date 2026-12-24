@@ -1,6 +1,6 @@
 import Foundation
 
-/// WHERE THE REST OF THE MONEY IS (2026-07-31, prd §240).
+/// WHERE THE REST OF THE MONEY IS (2026-07-31).
 ///
 /// The Wallet room's crown number counts wallet token holdings, connected
 /// exchange balances and watched validators — that and nothing else
@@ -223,7 +223,7 @@ struct WalletComposition: Equatable, Sendable {
             out.deposits.append(Deposit(place: "Hyperliquid", usd: hyper))
         }
 
-        // World App's WLD Vault (prd §795): WLD out of the wallet's balance and
+        // World App's WLD Vault: WLD out of the wallet's balance and
         // into World App's savings vault, earning. Priced WLD only — an
         // unpriced deposit contributes nothing rather than a zero.
         let worldAppVault = worldApp.vaults.reduce(0) { $0 + ($1.usd ?? 0) }
@@ -282,7 +282,7 @@ struct WalletComposition: Equatable, Sendable {
                                   isPermanent: false))
         }
 
-        // AZTEC staked on Aztec (prd §1277): out of the balance and holding
+        // AZTEC staked on Aztec: out of the balance and holding
         // an attester, or on its way out. In AZTEC, never priced (rule 2),
         // ONE ENTRY PER ATTESTER; an exit's date is the lock's end, and a
         // stake that is still validating has none (it never expires).
@@ -295,7 +295,7 @@ struct WalletComposition: Equatable, Sendable {
                                   until: stake.exitableAt,
                                   isPermanent: false))
         }
-        // AZTEC still in a token-sale or grant vault, unstaked (§1279): out of
+        // AZTEC still in a token-sale or grant vault, unstaked: out of
         // the wallet's balance and not yet the person's to move.
         for vault in aztecStaking.vaults where vault.held > 0 {
             out.locks.append(Lock(id: "aztec-vault:\(vault.atp)",

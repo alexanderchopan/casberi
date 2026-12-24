@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi category-order self-test — the CATEGORY chips' order, now that it is
-# the person's and not a constant (prd §533, 2026-08-29):
+# the person's and not a constant (2026-08-29):
 #
 #   Casberi/Casberi/Model/CategoryOrder.swift
 #     — defaultOrder  (the 2026-08-11 ruling, kept as the default — minus the
@@ -29,7 +29,7 @@
 #     every legacy/unresolved source AHEAD of every category — the one thing
 #     the `?? Int.max` fallback this replaced existed to prevent;
 #   • `set` persisting the default as though it were a choice, which leaves
-#     "Reset to the default order" on screen with nothing to do (§83).
+#     "Reset to the default order" on screen with nothing to do.
 #
 # `CategoryOrder.swift` is compiled WHOLE AND UNMODIFIED — it is Foundation-only
 # by design, so every ordering asserted below is the shipped code's own and not
@@ -91,7 +91,7 @@ block = re.search(r'static let categories:.*?^    \]', catalog, re.S | re.M)
 if not block:
     sys.exit("✗ BridgeCatalog.categories not found — this guard is testing nothing")
 names = re.findall(r'^\s*\("([^"]+)",', block.group(0), re.M)
-# Markets is a place in You (prd §1123), never a slot in the order (§1151).
+# Markets is a place in You, never a slot in the order.
 names = [n for n in names if n != "Markets"]
 if len(names) < 5:
     sys.exit("✗ parsed only %d catalog categories — the guard's regex has drifted" % len(names))
@@ -132,7 +132,7 @@ grep -q 'folded.prefix(1 + pinned.count)' "$TMP/main.nc" \
 # The strip must RE-FREEZE when the order changes. Settings is pushed inside
 # the same scene, so no foreground fires on the way back: without this the new
 # order does not appear until the app is next backgrounded, which reads exactly
-# like a control that did nothing (§83).
+# like a control that did nothing.
 grep -q 'chipOrderPulse' "$TMP/chrome.nc" \
   || { echo "✗ ShellChrome no longer publishes chipOrderPulse"; exit 1; }
 grep -q 'onChange(of: chrome.chipOrderPulse)' "$TMP/main.nc" \
@@ -167,13 +167,13 @@ if "chipOrderPulse" not in body:
 PY3
 
 # The door. A screen nothing opens is a screen nobody has: the Feed's
-# Reorder tile opens it (prd §1345), and Settings no longer does.
+# Reorder tile opens it, and Settings no longer does.
 grep -q 'case .feedOrder:' Casberi/Casberi/Screens/FeedScreen+Sheets.swift \
   && grep -q 'CategoryOrderSheet()' Casberi/Casberi/Screens/FeedScreen+Sheets.swift \
   && grep -q 'feedSheet = .feedOrder' Casberi/Casberi/Screens/FeedScreen+Scroll.swift \
   || { echo "✗ the Feed's Reorder tile no longer opens the order"; exit 1; }
 if grep -q 'CategoryOrderSheet()' "$TMP/settings.nc"; then
-  echo "✗ Feed order is back in Settings (prd §1345: the Feed's own row is the one door)"; exit 1
+  echo "✗ Feed order is back in Settings (the Feed's own row is the one door)"; exit 1
 fi
 
 # --- the compiled half ------------------------------------------------------
@@ -211,8 +211,8 @@ func rawStored() -> [String]? { UserDefaults.standard.stringArray(forKey: "chips
 
 // --- the default itself -----------------------------------------------------
 // NINE since prd §972 (2026-09-28): the 2026-08-11 ruling named eleven slots.
-// "Markets" left with its category (§638), and "Voice" left when a voice note
-// became a note of yours with no source of its own (§972). Pinned as a count
+// "Markets" left with its category, and "Voice" left when a voice note
+// became a note of yours with no source of its own. Pinned as a count
 // AND as the absences, so either slot creeping back fails here rather than
 // drawing a folder for a band nothing fills.
 check("five slots (six of 2026-12-05, less Agents, 2026-12-19)", d.count == 5)
@@ -220,16 +220,16 @@ check("the five, in the user's order",
       d == ["Wallet", "Build", "Social", "Media", "Life"])
 check("Agents is not a slot (money only, 2026-12-19)",
       !d.contains("Agents") && !CategoryOrder.reconcile(["Agents", "Wallet"]).contains("Agents"))
-check("Reading is not a slot (folded into Media, §1204)", !d.contains("Reading"))
+check("Reading is not a slot (folded into Media)", !d.contains("Reading"))
 check("a stored order from before §1204 sheds its Reading slot",
       !CategoryOrder.reconcile(["Reading", "Media", "Wallet"]).contains("Reading"))
-check("Markets is not a slot (§1151)", !d.contains("Markets"))
+check("Markets is not a slot", !d.contains("Markets"))
 check("Testnets is not a slot (deleted with Logos, 2026-11-25)", !d.contains("Testnets"))
 check("a stored order sheds its Testnets slot",
       !CategoryOrder.reconcile(["Wallet", "Testnets", "Build"]).contains("Testnets"))
-check("a stored order sheds its Markets slot (§1151)",
+check("a stored order sheds its Markets slot",
       !CategoryOrder.reconcile(["Wallet", "Markets", "Build"]).contains("Markets"))
-check("Voice is not a slot (no source carries it, §972)", !d.contains("Voice"))
+check("Voice is not a slot (no source carries it)", !d.contains("Voice"))
 check("a stored order from before §972 sheds its Voice slot",
       !CategoryOrder.reconcile(["Life", "Voice", "Wallet"]).contains("Voice"))
 check("no duplicate slot", Set(d).count == d.count)
@@ -324,7 +324,7 @@ check("…and stores nothing else it was handed", !CategoryOrder.current.contain
 
 // Storing the default IS resetting — otherwise somebody who drags a chip and
 // drags it back leaves "Reset to the default order" on screen with nothing to
-// do (§83), AND a later app update that changes `defaultOrder` would find a
+// do, AND a later app update that changes `defaultOrder` would find a
 // stale explicit copy of the OLD default sitting in UserDefaults, reading as
 // a custom order nobody chose. Checked against the raw store for the same
 // reason as above — `current` reconciles the stale copy right back to

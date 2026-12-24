@@ -4,7 +4,7 @@ import SwiftData
 import FinanceKit
 #endif
 
-/// APPLE WALLET (2026-08-06, prd §313; regions corrected §779) — the cards
+/// APPLE WALLET (2026-08-06; regions corrected §779) — the cards
 /// and accounts held in Wallet on this device, read through FinanceKit.
 ///
 /// The entitlement (`com.apple.developer.financekit`) was granted by Apple on
@@ -32,7 +32,7 @@ import FinanceKit
 /// ## The module doctrine, applied
 ///
 /// A charge IS a thing here, unlike Stripe where an individual charge is a
-/// tally wearing a currency symbol (prd §250). The difference is whose money
+/// tally wearing a currency symbol. The difference is whose money
 /// it is: Stripe reads a merchant's firehose of strangers paying them, this
 /// reads YOUR spending, and the precedent is the Gnosis Pay seat (removed,
 /// prd §1318) and `PrivacyBridge`, which landed individual purchases since
@@ -56,7 +56,7 @@ import FinanceKit
 ///   through open banking — the accounts and cards a person has connected in
 ///   Wallet. `refresh` has always asked `AccountQuery()` with NO filter, so
 ///   those accounts have been landing since the day iOS 18.4 shipped while
-///   every sentence this app wrote about the seat said "US-only" (prd §779).
+///   every sentence this app wrote about the seat said "US-only".
 ///   Everywhere else the seat is empty by construction rather than by
 ///   failure, which is still worth saying — it is just not "everywhere but
 ///   the US".
@@ -72,7 +72,7 @@ import FinanceKit
 /// **No simulator ships FinanceKit data.** `FinanceStore.isDataAvailable`
 /// answers false there, so every path below takes its unavailable branch and a
 /// sim sweep exercises none of this. This is the on-device-model situation
-/// exactly (prd §282), and it has the same answer: the pure judgement lives in
+/// exactly, and it has the same answer: the pure judgement lives in
 /// `AppleWalletRoom` (Foundation-only) and is compiled WHOLE and mutation-tested
 /// by `scripts/applewallet-selftest.sh`; everything here fails safe (a throw or
 /// an unavailable framework yields zero rows, never a wrong one). The read
@@ -83,7 +83,7 @@ enum AppleWalletBridge {
     static let seatID = "applewallet"
     static let sourceName = "Apple Wallet"
 
-    /// §216: balances are a STATE. Ten minutes, matching `HoldingsCache`.
+    /// balances are a STATE. Ten minutes, matching `HoldingsCache`.
     static let balanceWindow: TimeInterval = 600
     /// First sight reaches back this far. Long enough for `AppleWalletRoom` to
     /// find a cadence (it needs three charges, and a monthly subscription needs
@@ -174,7 +174,7 @@ enum AppleWalletBridge {
     }
 
     /// What a LIABILITY account owes (Apple Card), as a positive number, keyed
-    /// by account name (prd §1078). Never in the Wallet total: Home's box names
+    /// by account name. Never in the Wallet total: Home's box names
     /// it beside the total as money the total leaves out.
     static var owed: [String: CashBalance] {
         get {
@@ -314,8 +314,8 @@ enum AppleWalletBridge {
 
         let accounts = (try? await FinanceStore.shared.accounts(query: AccountQuery())) ?? []
         var names: [UUID: String] = [:]
-        // WHICH of them is a card, and which is an account you hold money in
-        // (prd §779). `readBalances` already reads this distinction off the
+        // WHICH of them is a card, and which is an account you hold money in.
+        // `readBalances` already reads this distinction off the
         // same enum for the payment-due date; the landing path never asked,
         // so every row wore "Card" — true of an Apple Card charge and false
         // of a UK current account's direct debit, which is §83's fake status
@@ -510,7 +510,7 @@ enum AppleWalletBridge {
             // searchable, which is the point: after `normalizeMerchant` turns
             // "SQ *BLUE BOTTLE" into "Blue Bottle", searching the string that
             // is actually on your statement must still find the row.
-            // The account as DATA too (prd §369, 2026-08-12), not only inside
+            // The account as DATA too (2026-08-12), not only inside
             // the joined `enrichedText` blob below. The receipt's "on Apple
             // Card, ending 4821" line needs the account name on its own; taking
             // it back out of that blob would mean splitting a joined string and
@@ -518,7 +518,7 @@ enum AppleWalletBridge {
             // pass exists to stop. `authorHandle` had no other writer for this
             // source, and it is an existing field — no CloudKit deploy.
             thing.authorHandle = accountNames[txn.accountID]
-            // The bank's own statement line, SHOWN (prd §912), when Apple
+            // The bank's own statement line, SHOWN, when Apple
             // resolved a merchant and the line says something else — the
             // "SQ *BLUE BOTTLE 4821 SF" a person recognises from their
             // statement when "Blue Bottle" alone is not enough. Display copy;
@@ -534,7 +534,7 @@ enum AppleWalletBridge {
         return landed
     }
 
-    /// The statement descriptor beside a resolved merchant (prd §912): nil
+    /// The statement descriptor beside a resolved merchant: nil
     /// when Apple has no merchant (the descriptor IS the title then, via
     /// `merchantLabel`) or when the two read the same — a line that repeats
     /// the title says nothing.
@@ -626,7 +626,7 @@ enum AppleWalletBridge {
     /// every import room can. `Pending` is a tag rather than a title-only fact
     /// because "what hasn't posted yet" is a real question.
     ///
-    /// **The instrument is READ, never assumed (prd §779).** This returned
+    /// **The instrument is READ, never assumed.** This returned
     /// `["Card", …]` unconditionally from the day it shipped, which was true
     /// while the seat only ever saw Apple Card, Apple Cash and Savings, and
     /// became false the moment FinanceKit started handing over UK bank
@@ -731,7 +731,7 @@ enum AppleWalletBridge {
                               source: sourceName,
                               capturedAt: creep.at,
                               sourceRef: ref)
-            // No instrument word (prd §779): a series is recurring charges to
+            // No instrument word: a series is recurring charges to
             // one merchant, and the same subscription may be paid off a card
             // or by direct debit off an account. The state word is the whole
             // true tag.

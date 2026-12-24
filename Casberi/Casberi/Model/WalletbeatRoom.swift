@@ -1,6 +1,6 @@
 import Foundation
 
-// The Walletbeat room's head (prd §419).
+// The Walletbeat room's head.
 //
 // Foundation-only by design, so `scripts/walletbeat-selftest.sh` can compile it WHOLE and
 // unmodified — the strongest form of "the harness ran the shipped logic". Nothing on this
@@ -42,7 +42,7 @@ struct WalletbeatRoom: Equatable {
 	}
 
 	/// Walletbeat's published incidents, across their WHOLE registry — not filtered to the
-	/// watch list, because that is not what the registry is (prd §421).
+	/// watch list, because that is not what the registry is.
 	///
 	/// This is the half you get for FOLLOWING alone. It is summarised rather than listed
 	/// because the incidents are already rows in the room beneath the head; what the head
@@ -62,7 +62,7 @@ struct WalletbeatRoom: Equatable {
 	/// The day the bundled directory was taken, for the honest staleness line.
 	let snapshotDay: String
 	/// A wallet app this device has really connected with and does not yet watch, if
-	/// there is one (prd §430). The NAME, because that is all the label needs.
+	/// there is one. The NAME, because that is all the label needs.
 	///
 	/// §421 rules that this head NEVER NAMES A WALLET, and that ruling is untouched:
 	/// it is about the HEADLINE, where promoting whichever of thirty-two happened to be
@@ -194,7 +194,7 @@ struct WalletbeatRoom: Equatable {
 	/// quiet staleness §83 exists to prevent.
 	// MARK: The news-led head
 
-	/// What the head says when the seat is FOLLOWED and nothing is watched (prd §421).
+	/// What the head says when the seat is FOLLOWED and nothing is watched.
 	///
 	/// It leads with STANDING, not volume: an unresolved incident is the only thing here
 	/// that asks anything of you, so it outranks a busier month in which everything was
@@ -246,7 +246,7 @@ struct WalletbeatRoom: Equatable {
 	/// label follow the tier — "browse" describes the screen rather than the reason to
 	/// open it. This takes that one step further where the app has the evidence: somebody
 	/// who has connected a wallet does not want to browse thirty-two, they want to name
-	/// the one they use, and the handshake already said which (prd §430).
+	/// the one they use, and the handshake already said which.
 	///
 	/// NAMED ONLY WHILE NOTHING IS WATCHED. Once a wallet is named the button's job is the
 	/// rest of the registry again, and a label that went on naming one wallet forever

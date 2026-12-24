@@ -3,10 +3,10 @@ import SwiftUI
 /// The token layer. Ported from the prototype's `src/index.css` `:root` block
 /// and reconciled against build brief §8, which is treated as law.
 ///
-/// Rules this layer enforces (brief §8, §12):
+/// Rules this layer enforces (brief §8):
 ///   • Every value routes through a token. Components hold zero raw hex.
 ///   • One tint (`DS.tint`) for charts and in-text links; one pick ink
-///     (`DS.pickInk`) for state and verbs; a door is grey (prd §1385).
+///     (`DS.pickInk`) for state and verbs; a door is grey.
 ///   • One sheet surface token for cards, tiles, trays. Washes are dead.
 ///   • Text ramp: primary (white) / secondary (60%) / tertiary (30%).
 ///   • Color carries identity, state, or magnitude — never decoration.
@@ -29,7 +29,7 @@ enum DS {
     static let background100  = Color.adaptive(dark: "#1c1c1e", light: "#ffffff")
     /// The one sheet-surface token — cards, tiles, trays. Brief §8.
     ///
-    /// **INK SINCE 2026-08-31 (prd §542, `#111113` → `#000000` in dark; light
+    /// **INK SINCE 2026-08-31 (`#111113` → `#000000` in dark; light
     /// is unchanged, it was already `#ffffff`).** The user ruled the gray card
     /// out of the app three times before this one landed — "our cards on the
     /// day brief now are too gray too" (which bought `inkCard`, deleted in §782), then
@@ -55,7 +55,7 @@ enum DS {
     /// day without dragging the ground with it.
     static let surfaceSheet   = Color.adaptive(dark: "#000000", light: "#ffffff")
 
-    /// A grouped-LIST row's fill (prd §542). Its List row is bare since prd
+    /// A grouped-LIST row's fill. Its List row is bare since prd
     /// §782 (`dsListRow`); what still reads it is the ring a row's mark wears
     /// in L2BEAT and Walletbeat.
     ///
@@ -81,7 +81,7 @@ enum DS {
     /// against anything" job.
     static let neutralBadge = Color.fixed("#6e6e73")
 
-    /// The two STEP hues no other token names (prd §716). A transaction step's
+    /// The two STEP hues no other token names. A transaction step's
     /// colour says what the step DID, and three of the five already had a
     /// token (`confirm` / `tint` / `attention`); these two were spelled as raw
     /// `Color(red:green:blue:)` inside `RoomFramesFigure`, the last invented
@@ -91,7 +91,7 @@ enum DS {
     static let stepVault  = Color.fixed("#4dc7eb")
     static let stepVerify = Color.fixed("#8c78ed")
 
-    /// The RANK hues (prd §717) — categories with no state to say and no
+    /// The RANK hues — categories with no state to say and no
     /// identity to borrow: a distribution's fifth and sixth segments. Were two
     /// spellings of one idea, a raw hex array inside the theme river (deleted,
     /// §836) and `.purple` / `.pink` inside
@@ -179,12 +179,12 @@ enum DS {
     /// ground (`#1c1c1e`) to within a shade, and it reaches every well at
     /// once because there is one token. Light is untouched.
     static let fillFaint  = Color.adaptive(dark: "#ffffff1a", light: "#00000008")
-    /// A step under `fillFaint` in the dark: Home's cards (prd §1809), which
+    /// A step under `fillFaint` in the dark: Home's cards, which
     /// stand right under the holdings map and read as more of its tiles at
     /// the map's own fill (user: "the tiles are too gray, it makes them
     /// bleed into the treemap").
     ///
-    /// **DARKER AGAIN (prd §1814, user: "we can make the gray cards on home
+    /// **DARKER AGAIN (user: "we can make the gray cards on home
     /// darker too"; "on the phone they are much lighter than they are on the
     /// sim").** 6% white read as a grey slab on the phone's OLED, where black
     /// is black; 4% keeps the card's edge and lets the map above lead.
@@ -252,7 +252,7 @@ enum DS {
     /// exceptions to the no-line rule. Reach for `fillFaint` when the fill is
     /// drawn once; reach for this when it is drawn in pieces.
     ///
-    /// **NO LIVE CALLER SINCE 2026-08-31 — THIS IS THE GRAY (prd §542).** The
+    /// **NO LIVE CALLER SINCE 2026-08-31 — THIS IS THE GRAY.** The
     /// user ruled it out of the app by sight ("we have this gray colored card
     /// — i want that gone from everywhere in the app. should be the dark ink
     /// one we are using"), and the sweep that followed found nine sites and
@@ -304,9 +304,9 @@ enum DS {
     /// Tint at rest-chip opacity.
     static var tintDim: Color { themedTintDim }
 
-    // MARK: - The pick  — one ink (prd §1385)
+    // MARK: - The pick  — one ink
 
-    /// **THE ONE INK OF A PICK (prd §1385, the 2026-10-17 design audit: two
+    /// **THE ONE INK OF A PICK (the 2026-10-17 design audit: two
     /// inks both meant "picked").** Pink says STATE and VERB: the tab you are
     /// on, the picked count or tile, today's disc, a tick, a star, a cursor,
     /// "Follow", "Add", "Change". A DOOR is grey with its chevron (`DSMoreLink`,
@@ -338,7 +338,7 @@ enum DS {
     static var newInk: Color { moveInk }
     /// A switch that is on: a grey its white knob reads on.
     static let toggleTint = Color.adaptive(dark: "#8e8e93", light: "#3a3a3c")
-    /// **AZTEC IS A DIFFERENT WORLD, AND LOOKS IT (prd §1779; user,
+    /// **AZTEC IS A DIFFERENT WORLD, AND LOOKS IT (user,
     /// 2026-11-13: "when doing anything aztec it shoudl be clear it's a
     /// different world", then "yes it's own color").** Where a screen is
     /// Aztec's, this takes the pick's place: its words, its glyphs, its act.
@@ -415,7 +415,7 @@ enum DS {
     /// **The brand hue, and the only one.** `#FA2D48` — Apple Music's pink
     /// since prd §1252 (user: "make our octopus and the pink … the same color
     /// as apple music"; it was `#FF2D87`), the octopus mark's hoisted out of `CasberiMark` so the drawing and the one run of
-    /// type that shares it cannot drift to two pinks (§8: components hold zero
+    /// type that shares it cannot drift to two pinks (components hold zero
     /// raw hex, and a second copy of a hex IS a second value waiting to
     /// diverge). `CasberiMark.pink` reads this; nothing else may spell it.
     ///
@@ -427,18 +427,18 @@ enum DS {
 
     /// **The brand hue as INK** — on GLYPHS since prd §1252 (a section's
     /// symbol, a tile's, a category's mark); words take `headInk`. It was the
-    /// day dividers' (prd §740), one notch softer than the mark (prd §742).
+    /// day dividers', one notch softer than the mark.
     ///
     /// Why a colour rule that bans decoration admits this one. §8 allows
     /// identity, state or magnitude; a day header is the app's OWN voice —
     /// the one line in a feed the app writes rather than a source — so the
     /// hue is the app identifying itself, not decorating somebody else's
     /// words. That is also the whole boundary: this is never ink for a
-    /// thing's title, a figure (colour on a number means direction, §363) or
+    /// thing's title, a figure (colour on a number means direction) or
     /// anything drawn on a `deckFill` ground, where the brand hue measures
     /// ~1.8:1 and the ground changes per source.
     ///
-    /// **Softer than the mark, on purpose (prd §742, user: "a tiny bit too
+    /// **Softer than the mark, on purpose (user: "a tiny bit too
     /// bold … soften it a little bit but still keep it hot pink").** The mark
     /// is a drawing and takes the hue at full chroma; a run of 24pt bold type
     /// in the same value shouted over the rows it was meant to divide. Ink
@@ -481,7 +481,7 @@ enum DS {
         return Color.adaptive(dark: "#ffffff", light: "#000000")
     }
 
-    /// **THE INK OF A WORD THAT NAMES A PLACE (prd §1252, user: "white words
+    /// **THE INK OF A WORD THAT NAMES A PLACE (user: "white words
     /// everywhere but pink glyphs").** A screen's title, a section's name, a
     /// header's picked word, a day divider, a category's label: white in
     /// dark, black in light, as Apple's apps set them. The pink moved to the
@@ -493,7 +493,7 @@ enum DS {
     static let pickFill = Color.adaptive(dark: "#2c2c2e", light: "#dedee3")
     static var onPickFill: Color { Color.adaptive(dark: "#ffffff", light: "#000000") }
 
-    // The swipe's table (`swipeTable`, `swipeTableInk`, prd §898–§898e) is
+    // The swipe's table (`swipeTable`, `swipeTableInk`) is
     // deleted with the dealt card: since prd §1207 item 3 the pages are one
     // strip, slid on the page's own ground in the page's own ink.
 
@@ -649,7 +649,7 @@ enum DS {
     /// instruction on Mac (the honesty rule).
     static var settingsAppName: String { isMac ? "System Settings" : "iOS Settings" }
 
-    /// How you open a row's SECOND menu, in the reader's own words (prd §607).
+    /// How you open a row's SECOND menu, in the reader's own words.
     ///
     /// `contextMenu` is a press-and-hold under a finger and a RIGHT-CLICK under
     /// a pointer — the same modifier, two gestures — so any copy that teaches
@@ -762,25 +762,25 @@ enum DS {
         static let shelf: CGFloat = seat
         /// The face's own seat — the dock's face button at rest — and every
         /// button in the rooms tray, which stands at the face's size so the
-        /// tray has two sizes and nothing between (prd §1013). It equals
+        /// tray has two sizes and nothing between. It equals
         /// `DSDock.chipMark(minimized: false)`, which `dock-selftest.sh` pins
         /// as a literal. The dock's own seat stands larger since prd §1093
         /// (`DSDock.agentSize`), so a 46pt face under it never matches it.
         static let seat: CGFloat = 46
         /// A sheet whose whole SUBJECT is the identity — the address card
-        /// (prd §435, 2026-08-21). One rung above `shelf` because a shelf face
+        /// (2026-08-21). One rung above `shelf` because a shelf face
         /// is one of several and this one is alone on the screen with its own
         /// name under it; a face that leads a profile at the same size as a
         /// face in a row of five reads as a list that lost its list.
         static let profile: CGFloat = 76
-        /// A thing sheet's head, centred (prd §1396): Apple Wallet's transaction face.
+        /// A thing sheet's head, centred: Apple Wallet's transaction face.
         static let sheet: CGFloat = 64
-        /// A money sheet's art (prd §1649): the face as Apple Music's cover,
+        /// A money sheet's art: the face as Apple Music's cover,
         /// the one thing on the sheet drawn large.
         static let art: CGFloat = 120
-        /// The rooms tray's discs (prd §1094): the touch floor, because each
+        /// The rooms tray's discs: the touch floor, because each
         /// is its own door and a row holds four. Between `row` and `seat`,
-        /// and smaller than the face button above them (§1093).
+        /// and smaller than the face button above them.
         static let tray: CGFloat = Hit.min
     }
 
@@ -857,7 +857,7 @@ enum DS {
         static let hero: CGFloat = 60
     }
 
-    // MARK: - Receipt pour  (prd §369, 2026-08-12; INK since 2026-08-29)
+    // MARK: - Receipt pour  (2026-08-12; INK since 2026-08-29)
 
     /// **THE POUR IS INK NOW — `pourInk` below is what every paper pours, and
     /// this palette no longer reaches one** (user ruling, 2026-08-29: *"i am
@@ -971,7 +971,7 @@ enum DS {
         static func appIcon(_ size: CGFloat) -> CGFloat { size * appIconRatio }
 
         /// What a PRESENTED sheet pins its top corner to — and on iOS 26,
-        /// deliberately NOTHING (prd §412, 2026-08-20).
+        /// deliberately NOTHING (2026-08-20).
         ///
         /// **This does not amend §8's "sheets 16".** That law is about a sheet
         /// SURFACE WE DRAW — `dsSheetSurface`, `DSTray`, every tray and card
@@ -1003,7 +1003,7 @@ enum DS {
         }
 
         /// The radius a rounded thing takes when it sits INSIDE another rounded
-        /// thing — `parent − inset`, floored (prd §412, 2026-08-20).
+        /// thing — `parent − inset`, floored (2026-08-20).
         ///
         /// **Concentric, because a constant margin is the whole claim.** Two
         /// rounded rectangles nested with an even inset only LOOK evenly inset
@@ -1060,7 +1060,7 @@ enum DS {
         static let duration: Double = 0.25
         /// The app-wide transition spring (was the prototype's `--ds-ease`).
         static let standard = Animation.spring(duration: duration, bounce: 0.15)
-        /// A travel that arrives and stops (prd §667): the dock's selection
+        /// A travel that arrives and stops: the dock's selection
         /// fill and ring move on this, critically damped, because a selection
         /// that overshoots its tile and settles back reads as a miss. Reach
         /// for it for any INDICATOR that names a position; keep `standard`
@@ -1075,7 +1075,7 @@ enum DS {
         /// finger is on the glass and the response has to feel attached to
         /// it. One token so every pressed control dips on the same clock.
         static let press = Animation.spring(duration: 0.2, bounce: 0.4)
-        /// A disc TURNING OVER (the lead cycle, prd §901). Not a spring: a
+        /// A disc TURNING OVER (the lead cycle). Not a spring: a
         /// spring is front-loaded, so on `standard` the 180° turn of a 26pt
         /// mark crossed its edge in TWO FRAMES at 30Hz and read as a swap,
         /// and on a 0.5s no-bounce spring still in four to six (recorded
@@ -1110,7 +1110,7 @@ enum DS {
         /// The curve a scroll-driven change follows (`.scrollTransition`):
         /// it tracks the finger, so it neither eases in nor out.
         static let follow: UnitCurve = .linear
-        // `tear` WAS HERE and is deleted (prd §583, 2026-09-03). It was the
+        // `tear` WAS HERE and is deleted (2026-09-03). It was the
         // spring the receipt's teeth cut in on when a record settled while
         // somebody was looking at it; §583 removed the paper, so there is no
         // edge left to cut. A motion token nothing animates is how a deleted
@@ -1127,7 +1127,7 @@ enum DS {
 /// iOS's own control feedback (polish 2026-07-07; on `DS.Motion.press` since
 /// the 2026-08-04 spring unification).
 ///
-/// **EVERY `Button` WEARS THIS OR `RowPress` (prd §965, 2026-09-28).** A
+/// **EVERY `Button` WEARS THIS OR `RowPress` (2026-09-28).** A
 /// control that is its own shape — a disc, a chip, a face, a kind tile, a
 /// pack cell, a slab card — dips here; a control the width of its column, or
 /// a bare word, settles and dims through `RowPress`. `.buttonStyle(.plain)`
@@ -1141,7 +1141,7 @@ struct PressSpring: ButtonStyle {
     }
 }
 
-/// The press feel for a PHOTOGRAPH (2026-08-14, prd §384): the picture LIFTS
+/// The press feel for a PHOTOGRAPH (2026-08-14): the picture LIFTS
 /// under the finger — up a touch, a soft shadow — the Photos-app register,
 /// where every other tile in the app dips. A picture is a thing you pick up;
 /// a control is a thing you push. Same one press clock (`DS.Motion.press`).

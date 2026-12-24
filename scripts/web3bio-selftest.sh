@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# web3.bio self-test (prd §916, 2026-09-24) — the resolver behind `ENS` and the
+# web3.bio self-test (2026-09-24) — the resolver behind `ENS` and the
 # linked-name rows on an address card:
 #
 #   Casberi/Casberi/Model/Web3Bio.swift   compiled WHOLE and unmodified
@@ -11,10 +11,10 @@
 #   • A RECORD FOR SOMEBODY ELSE. `/ns/{address}` answers records whose own
 #     `address` is NOT the one asked — vitalik's Lens row carries a
 #     different address (MEASURED). Take the array as "this address's
-#     names" and a stranger's handle stands beside somebody's money (§599).
+#     names" and a stranger's handle stands beside somebody's money.
 #   • A 404 READ AS AN EMPTY LIST, or a 200 THAT IS NOT AN ARRAY read as one.
 #     "Nothing under this query" and "we could not read the answer" must stay
-#     apart (§780b), or an outage cached as "no names" for the whole launch.
+#     apart, or an outage cached as "no names" for the whole launch.
 #   • THE PLACEHOLDER ROW READ AS A NAME. A nameless address answers one
 #     `platform: ethereum` row whose identity is the address itself.
 #   • A THROTTLE CACHED AS A MISS. A 429 must be asked again on the next
@@ -72,7 +72,7 @@ func row(_ platform: String, _ identity: String, _ address: String,
     return r
 }
 
-/// A `/profile` row (prd §1025): the `/ns` row plus `description` and
+/// A `/profile` row: the `/ns` row plus `description` and
 /// `links`, each link `{link, handle, sources}` as measured 2026-09-30.
 func prow(_ platform: String, _ identity: String, _ address: String,
           bio: String?, links: [String: String]) -> [String: Any] {
@@ -84,7 +84,7 @@ func prow(_ platform: String, _ identity: String, _ address: String,
 
 // The measured vitalik array: four records, three of which carry OTHER
 // addresses than the ENS one. The Farcaster row is dropped at parse since the
-// seat was retired (prd §1110), so three are read.
+// seat was retired, so three are read.
 let V = "0xd8da6bf26964af9d7eed9e03e53415d37aa96045"
 let vitalik: [Any] = [
     row("ens", "vitalik.eth", V, avatar: "https://euc.li/vitalik.eth"),
@@ -96,7 +96,7 @@ let vitalik: [Any] = [
 
 // ── Pure: parse ─────────────────────────────────────────────────────────
 if case .records(let rs) = Web3Bio.parse(vitalik, status: 200) {
-    check(rs.count == 3, "three name records parsed — the Farcaster row is dropped (prd §1110)")
+    check(rs.count == 3, "three name records parsed — the Farcaster row is dropped")
     check(rs.first?.platform == .ens && rs.first?.identity == "vitalik.eth", "the ENS row parsed")
     check(rs[1].platform == .basenames, "a basenames row is .basenames")
     check(rs[2].platform == .lens, "a lens row is .lens")
@@ -119,7 +119,7 @@ check(Web3Bio.parse([row("solana", "abc", "abc")], status: 200) == .records([]),
       "the solana placeholder row is not a name")
 check(Web3Bio.record(row("myspace", "tom", V)) == nil, "an unknown platform is dropped")
 check(Web3Bio.record(row("farcaster", "vitalik.eth", V)) == nil,
-      "a Farcaster record is dropped — the seat is retired (prd §1110)")
+      "a Farcaster record is dropped — the seat is retired")
 check(Web3Bio.record(row("ens", "x.eth", V, display: "Vitalik Buterin"))?.displayName == "Vitalik Buterin",
       "displayName kept")
 check(Web3Bio.record(row("ENS", "vitalik.eth", "0xD8DA6BF26964AF9D7EED9E03E53415D37AA96045"))?.address == V,
@@ -253,7 +253,7 @@ Task { @MainActor in
     _ = await Web3Bio.resolve("VITALIK.ETH")
     check(IngestSupport.requests.count == before + 2, "the cache key folds case")
 
-    // The /profile read (prd §1025): the address's OWN records, with bio and links.
+    // The /profile read: the address's OWN records, with bio and links.
     let pj = "0x2211d1d0020daea8039e46cf1367962070d77da9"
     let pbase = "https://api.web3.bio/profile/"
     IngestSupport.canned[pbase + pj] = ([

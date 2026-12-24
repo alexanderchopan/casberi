@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Casberi row-cost audit (prd §626, 2026-09-06).
+"""Casberi row-cost audit (2026-09-06).
 
 Six costs that ran PER ROW PER BODY EVALUATION, each fixed by removing the
 work rather than tuning it, each re-introducible by one plausible edit. This
@@ -34,7 +34,7 @@ import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
-# FeedScreen is split across files (prd §718). Its checks read the room as ONE
+# FeedScreen is split across files. Its checks read the room as ONE
 # text — FeedScreen.swift, then every `FeedScreen+*.swift` — under this key, which
 # is not a `.swift` path, so the per-file sweeps below do not read it twice.
 FEED_ROOM = "Casberi/Casberi/Screens/FeedScreen (the room, every part)"
@@ -80,7 +80,7 @@ CHECKS = [
         # and its first closing brace runs per row per body build. The verbs
         # read `content` — unfetched in the All room — and run a detector.
         r"\.contextMenu \{[^}]*VerbDerivation\.verbs",
-        "the row's context menu deriving its verbs inline, per row build (prd §661)",
+        "the row's context menu deriving its verbs inline, per row build",
         "a `content` fault plus an NSDataDetector pass on the main thread for "
         "every row that scrolls into view, to fill a menu nobody has pressed",
     ),
@@ -92,7 +92,7 @@ CHECKS = [
         # on the main actor, inside a sync the page runs on EVERY appearance.
         # §710 fixed this shape on the import path and left it on this one.
         r"store\.set(URL\(resolvedURL|Title\(parsed\.title)",
-        "RSSIngest.refresh persisting the follow list once per feed (prd §722)",
+        "RSSIngest.refresh persisting the follow list once per feed",
         "N encodes of an N-element array and N defaults writes before a row is "
         "drawn — the import's cost, paid again on every visit",
     ),
@@ -102,7 +102,7 @@ CHECKS = [
         "Casberi/Casberi/Model/FollowingReading.swift",
         "\\.capturedAt, \\.content,\n                               \\.authorAvatarURL]",
         None,
-        "the follow tiles' read realizing every column of four thousand rows (prd §722, §1118)",
+        "the follow tiles' read realizing every column of four thousand rows",
         "run on every refresh of three rooms' tiles and every Subscriptions "
         "sheet, on the main thread, for the busiest seats in the app",
     ),
@@ -279,7 +279,7 @@ def self_test():
                              "defer { StoredPixels.flush(); ShareTargetMemo.flush() }")),
         ("a replacing writer stops forgetting its row",
          "Casberi/Casberi/Model/ContactsIngest.swift",
-         lambda t: t.replace("            StoredPixels.forget(thing.id)   // a drawn face was removed — prd §626\n", "")),
+         lambda t: t.replace("            StoredPixels.forget(thing.id)   // a drawn face was removed\n", "")),
         ("PhotoWell decodes at draw again",
          "Casberi/Casberi/Screens/ShapedRows.swift",
          lambda t: t.replace(
@@ -312,7 +312,7 @@ def self_test():
              "    private func isAlarmClass(isNew: Bool) -> Bool {\n        isNew &&",
              "    private var isAlarmClass: Bool {\n        newSinceLastSeen &&")),
         # "the row's time ink reads the facts itself again" is gone with
-        # `timeInk` itself (prd §902: the row's age left the trailing slot).
+        # `timeInk` itself (the row's age left the trailing slot).
         # The check's regex above still names `timeInk: Color`, so a computed
         # property of that name coming back is still a finding.
     ]

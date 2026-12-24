@@ -40,7 +40,7 @@ enum MoveMenu {
         guard !chrome.moveTray else { return }
         DSHaptic.selection()
         chrome.moveAsk = verb.rawValue
-        // A verb's page is whole (prd §1869): the sheet rises to its full
+        // A verb's page is whole: the sheet rises to its full
         // height at once, never short and then tall once the page mounts.
         chrome.moveTall = true
         chrome.moveTray = true
@@ -57,7 +57,7 @@ enum MoveMenu {
     }
 }
 
-/// **THE SCREEN READS ITS OWN FLAG (prd §2007; user, 2026-11-27: "when i
+/// **THE SCREEN READS ITS OWN FLAG (user, 2026-11-27: "when i
 /// press move sometimes there is a delay before the verbs show or a
 /// jitter").** Read in `RootShell`'s body, every press of Move re-evaluated
 /// the root of the app, the feed under it included. A press invalidates this
@@ -244,7 +244,7 @@ struct MoveMenuDeck: View {
         MoveMenu.pick(.send, chrome)
     }
 
-    /// **PAY THE GAS (prd §1779).** Send, filled: a little ETH from your
+    /// **PAY THE GAS.** Send, filled: a little ETH from your
     /// account to the one-time address that is waiting, yours to confirm.
     private func payGas(_ address: String, _ eth: String) {
         chrome.moveDraft = MoveSentence.gasDraft(to: address, eth: eth)
@@ -257,8 +257,7 @@ struct MoveMenuDeck: View {
 /// total: the card above says what you have. Linked banks and exchanges are
 /// left out: Casberi reads them and moves nothing there.
 ///
-/// **A WRITTEN EXCEPTION to "two pills, no more" and "no plates" (prd §746,
-/// §782; owner: "i think we can make an exception … look what we did with
+/// **A WRITTEN EXCEPTION to "two pills, no more" and "no plates" (owner: "i think we can make an exception … look what we did with
 /// the receive cards").** The verbs and Copy are bubbles, here alone.
 struct MoveMenuCard: View {
     @Environment(ShellChrome.self) private var chrome

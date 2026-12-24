@@ -1,4 +1,4 @@
-// Builds the Privacy Pools engine the app's hidden web view runs (prd §1540):
+// Builds the Privacy Pools engine the app's hidden web view runs:
 // src/engine.js plus 0xBow's SDK, snarkjs and viem, into ONE script,
 //   Casberi/Casberi/Resources/privacy-engine.js
 // Every dependency is pinned exactly (package.json + package-lock.json), and
@@ -55,7 +55,7 @@ const bytes = result.outputFiles[0].contents;
 const sha = createHash('sha256').update(bytes).digest('hex');
 const mb = (n) => (n / 1048576).toFixed(2);
 
-// Colibri's WebAssembly (prd §1569a), served beside the bundle over the
+// Colibri's WebAssembly, served beside the bundle over the
 // app's scheme, byte for byte the pinned package's.
 const wasmOut = join(here, '../../Casberi/Casberi/Resources/colibri.wasm');
 const wasm = readFileSync(join(here, 'node_modules/@corpus-core/colibri-stateless/c4w.wasm'));

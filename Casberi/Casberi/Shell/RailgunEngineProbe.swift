@@ -3,7 +3,7 @@ import Darwin
 import Foundation
 import UIKit
 
-/// `-railgunEngineProbe <step>` — drives the Railgun engine (prd §1713)
+/// `-railgunEngineProbe <step>` — drives the Railgun engine
 /// headless on Ethereum and NSLogs `railgunEngine| <step> | <ms> | <detail>`
 /// with this app's memory footprint (the page's own memory is WebKit's
 /// web-content process, measured from outside).
@@ -20,7 +20,7 @@ import UIKit
 /// - `all`       load, open, sync, shield, unshield
 /// - `forget`    delete the kept trees (the engine's store)
 ///
-/// The trees are kept on disk (prd §1713 item 9): run `all` twice and the
+/// The trees are kept on disk: run `all` twice and the
 /// second sync reads only what landed since. `-railgunEngineMemory YES` keeps
 /// them in memory instead. The random wallet is deleted on `done`.
 enum RailgunEngineProbe {
@@ -91,7 +91,7 @@ enum RailgunEngineProbe {
             let u = try await engine.prepareUnshield(token: held.token, amount: held.spendable, to: probeRecipient)
             log("unshield", ms(t), "type \(u.type) to \(u.tx.to.prefix(10))… gas \(u.gasEstimate) proof \(u.proofMs) ms · fee \(u.fee ?? "?")")
         case "broadcasters":
-            // §1723: Railgun's broadcasters heard over the relays' sockets,
+            // Railgun's broadcasters heard over the relays' sockets,
             // read-only; no wallet is opened and nothing is sent.
             try await engine.start()
             let t = Date()
@@ -151,7 +151,7 @@ enum RailgunEngineProbe {
 #endif
 
 #if DEBUG
-/// `-railgunPocket <step>` — YOUR Railgun wallet (prd §1713), the real one
+/// `-railgunPocket <step>` — YOUR Railgun wallet, the real one
 /// made from your private root, on Ethereum, through your account. Logs
 /// `railgunPocket|` lines. The sends are REAL MONEY and ask Face ID:
 /// - `status`              open, sync with every root checked, the balances

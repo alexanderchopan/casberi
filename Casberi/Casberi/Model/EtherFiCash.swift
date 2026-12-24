@@ -25,7 +25,7 @@ import SwiftData
 /// account address ether.fi's own app shows them. A wallet that is not a Cash
 /// safe costs exactly that one call and nothing else.
 ///
-/// Honesty boundaries, inherited from Gnosis Pay's ruling (prd §222):
+/// Honesty boundaries, inherited from Gnosis Pay's ruling:
 /// - CAPTURE ONLY. Nothing here spends, borrows, repays, freezes or signs.
 /// - NO MERCHANT NAMES. The merchant, MCC and original currency never reach
 ///   the chain. Rows say what was spent and when, never where.
@@ -61,7 +61,7 @@ import SwiftData
 ///   remaining capacity $398.10 — and `getMaxBorrowAmount(user, true)` equals
 ///   `debt + remaining` exactly, which is the read checking itself.
 enum EtherFiCash {
-    /// The room these rows live in (2026-08-05, prd §311).
+    /// The room these rows live in (2026-08-05).
     ///
     /// They landed as `"Wallet"` until now, which put a Visa card's purchases
     /// in the same feed as token transfers and approvals while **Gnosis Pay —
@@ -83,18 +83,18 @@ enum EtherFiCash {
     /// (`etherficash:risk:`) land here too. `CardSpendSeat` reads it, so the
     /// room head and the door under it decide by the same string the bridge
     /// writes, and `PurchaseStage.purchaseRefs` already carries this exact
-    /// prefix (prd §868).
+    /// prefix.
     static let spendRefPrefix = "etherficash:spend:"
 
     private static let roomMoveKey = "etherfi.roomMove.v1"
 
-    /// Moves rows landed BEFORE this seat had a room of its own (prd §311).
+    /// Moves rows landed BEFORE this seat had a room of its own.
     ///
     /// Without it the fix reaches only spends and unstake requests landed from
     /// today on, and everything already in the corpus stays filed under
     /// "Wallet" — so the new room opens half empty while the wallet feed keeps
     /// the other half, which is worse than either arrangement alone. The
-    /// `recheckContractsOnce` precedent (§294), same shape and same reason.
+    /// `recheckContractsOnce` precedent, same shape and same reason.
     ///
     /// Keyed on the `sourceRef` PREFIXES this seat has always written, so it
     /// can never move a row that wasn't ours. Runs once per install; a person
@@ -229,7 +229,7 @@ enum EtherFiCash {
             guard let account = await fetchAccount(safe: address) else { continue }
             book.accounts.append(account)
         }
-        // Its pick's Holdings (prd §1703): each account's collateral and what
+        // Its pick's Holdings: each account's collateral and what
         // it can still borrow. The collateral sits in the safe you watch,
         // already in the Wallet's number, so this is never counted.
         if reached {

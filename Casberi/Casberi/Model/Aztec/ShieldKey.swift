@@ -1,13 +1,13 @@
 import Foundation
 import P256K
 
-/// **INTO AZTEC WITHOUT A CO-SIGNER, UP TO $100 A DAY (prd §1920).**
+/// **INTO AZTEC WITHOUT A CO-SIGNER, UP TO $100 A DAY.**
 ///
 /// Shield takes a sign-in only from one key's signature, so your account (a
-/// Safe) can never sign in (§1890), and until now the way in was your
+/// Safe) can never sign in, and until now the way in was your
 /// co-signer's wallet. This is one ordinary key of your own that can: Shield
 /// screens it like any address and lets it move in up to $100 a day with no
-/// score (measured, §1918a). Your account hands it what it moves and the gas
+/// score (measured). Your account hands it what it moves and the gas
 /// for its two sends; it signs in, approves Shield's portal and deposits.
 ///
 /// **ONE KEY, KEPT, NEVER A FRESH ONE PER MOVE.** Shield's $100 is per address
@@ -89,21 +89,21 @@ enum ShieldKey {
         return hash
     }
 
-    // MARK: - Its day (prd §1922)
+    // MARK: - Its day
 
-    /// **A DAY IS THE LAST 24 HOURS, AS SHIELD COUNTS IT (prd §2059).** It was
+    /// **A DAY IS THE LAST 24 HOURS, AS SHIELD COUNTS IT.** It was
     /// the UTC date, so an evening's send read as gone at midnight while Shield
     /// still counted it.
     private static let movedInKey = "aztec.shieldKey.in24"
 
     /// Dollars the key moved into Aztec in the last day, as this phone counted
     /// them: what is left of Shield's $100 is read from this, never by asking
-    /// Shield for a limit (a limit asked counts against the day, §1918a).
+    /// Shield for a limit (a limit asked counts against the day).
     static func movedToday(now: Date = .now) -> Double { moved(movedInKey, now) }
     static func noteMoved(_ usd: Double, now: Date = .now) { note(usd, movedInKey, now) }
 
-    /// **OUT OF AZTEC TOO (prd §1950).** Shield gives the key its own $100 a
-    /// day out (measured 2026-11-23, §1949), counted here apart from the
+    /// **OUT OF AZTEC TOO.** Shield gives the key its own $100 a
+    /// day out (measured 2026-11-23), counted here apart from the
     /// day in, the same way: by this phone, never by asking Shield.
     private static let movedOutKey = "aztec.shieldKey.out24"
 

@@ -1,31 +1,31 @@
 import Foundation
 
 /// Seats whose ROOM is earned by the connection, not by landed things
-/// (prd §234, 2026-07-29; §842; §1036).
+/// (2026-07-29).
 ///
 /// Every bridge in this app is corpus-shaped: connecting it lands things,
 /// and its chip exists in `MainSurface.chipLabels` because things with that
 /// source exist. Modelled only that way, a connected seat with nothing
 /// landed had no chip and therefore no room. The live-room members that
 /// first earned a chip by connecting alone — Kalshi and Polymarket, then the
-/// devnets, Logos the last — are deleted (prd §638, §1206, and Logos with
+/// devnets, Logos the last — are deleted (and Logos with
 /// the Testnets category on 2026-11-25), so what is left is the door
 /// below: every connected seat's empty room.
 enum LiveRoomSources {
-    /// **EVERY CONNECTED SEAT HAS A ROOM, EMPTY OR NOT (prd §1036, §998
+    /// **EVERY CONNECTED SEAT HAS A ROOM, EMPTY OR NOT (§998
     /// widened).** The room is where an app's settings live (its door beside
-    /// the name, §1033), and Apps draws a connected row as a status with no
+    /// the name), and Apps draws a connected row as a status with no
     /// way in — so a seat that had landed nothing yet (Apple Health with no
     /// workout) was connected and unreachable. Its room stands empty instead,
     /// wearing `quietState`, with the door. Calendar, Reminders and the mail
-    /// seats came in by this door too (prd §998); since they folded into Day
-    /// (prd §1056) the empty seat gives Day its room.
+    /// seats came in by this door too; since they folded into Day
+    /// the empty seat gives Day its room.
     static func earnsEmptyRoom(_ seat: String) -> Bool {
         !landsNothing.contains(seat)
     }
 
     /// The seats that land no row under a source of their own, ever — so no
-    /// room, and Apps keeps their row's door (prd §1036). The exchanges'
+    /// room, and Apps keeps their row's door. The exchanges'
     /// balances ride the wallet; an answer from
     /// Apple Intelligence stores nothing.
     static let landsNothing: Set<String> = [

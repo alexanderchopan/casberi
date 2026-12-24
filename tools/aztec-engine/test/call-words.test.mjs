@@ -1,4 +1,4 @@
-// What a call says (prd §1763): an app's call laid over its contract's own
+// What a call says: an app's call laid over its contract's own
 // interface. A wrong lay reads as a wrong recipient or amount on the sheet a
 // person approves from, so a call that does not fit says nothing.
 //

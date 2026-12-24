@@ -4,7 +4,7 @@ import UIKit
 import ImageIO
 import SwiftData
 
-/// The pictures inside an export folder (2026-08-05, prd §310).
+/// The pictures inside an export folder (2026-08-05).
 ///
 /// WHY THE ROOMS WERE EMPTY. Every one of the four importers declined media for
 /// the same reason, written into each of their type docs: the images "live
@@ -71,8 +71,8 @@ enum ImportMedia {
     /// `previewImageData` route a photograph already uses, with no second
     /// field, no second code path in the grid, and no CloudKit deploy.
     ///
-    /// Moved here from `FilesBridge` on 2026-08-18 (prd §396) for the X
-    /// archive's videos; that importer is deleted (prd §1579) and
+    /// Moved here from `FilesBridge` on 2026-08-18 for the X
+    /// archive's videos; that importer is deleted and
     /// `FilesBridge` is its one caller.
     ///
     /// Three decisions, each a wrong-looking poster if got wrong:
@@ -117,7 +117,7 @@ enum ImportMedia {
         for thing in landed {
             guard let ref = thing.sourceRef, let data = pixels[ref] else { continue }
             thing.previewImageData = data
-            StoredPixels.forget(thing.id)   // a drawn picture may be replaced — prd §626
+            StoredPixels.forget(thing.id)   // a drawn picture may be replaced
         }
     }
 
@@ -143,7 +143,7 @@ enum ImportMedia {
     }
 
     /// A 480pt / q0.7 JPEG for bytes already in hand, rather than a file on
-    /// disk (2026-08-18, prd §395).
+    /// disk (2026-08-18).
     ///
     /// Same size, same quality, same off-main decode as the file version above
     /// — one object, two doors — because a cover fetched from Instagram's CDN
@@ -164,7 +164,7 @@ enum ImportMedia {
     }
 
     /// Every file in a named subdirectory of an export, keyed by its basename
-    /// WITHOUT the extension (2026-08-17, prd §398).
+    /// WITHOUT the extension (2026-08-17).
     ///
     /// For the two journal exports, which both name their media by an opaque
     /// id and neither of which states a usable path:

@@ -3,7 +3,7 @@ import SwiftData
 import Testing
 @testable import Casberi
 
-/// **The One Wallet's five improvements** (prd §1078): own moves as one row,
+/// **The One Wallet's five improvements**: own moves as one row,
 /// Coming up's figure, and the Cards tile in dollars. Each wrong answer here
 /// draws as an ordinary, confident number.
 @MainActor

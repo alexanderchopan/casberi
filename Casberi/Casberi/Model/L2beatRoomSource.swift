@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// Builds `L2beatRoom` from the corpus plus the stored assessments (prd §428).
+/// Builds `L2beatRoom` from the corpus plus the stored assessments.
 ///
 /// The split from `L2beatRoom` is the usual one: everything that touches `Thing` or
 /// UserDefaults lives here, so the judgement itself stays Foundation-only and provable.
@@ -10,7 +10,7 @@ enum L2beatRoomSource {
 
 	/// Rows the head draws before folding. Four chains is what a person watches; a fifth is
 	/// named in the coverage note rather than drawn.
-	static let rowCap = 8   // DSRoomChassis.headRowCap (prd §751, §760)
+	static let rowCap = 8   // DSRoomChassis.headRowCap
 
 	/// How long an incident counts as recent.
 	///

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **A FLAGGED TRANSFER SAYS WHAT IT IS, IN ITS BOX (prd §1377).** The three
+/// **A FLAGGED TRANSFER SAYS WHAT IT IS, IN ITS BOX.** The three
 /// kinds the Security tile lists as trying to fool you drew as ordinary
 /// receipts: a poisoner's dust as a settled transfer with Save, a fake token as
 /// a trade with a rate, a spam token's claim as a send counted in "This year",
@@ -102,8 +102,7 @@ struct FlaggedReceiptBox: View {
     }
 
     /// "Sent Savings 0 USDC · Oct 10" — the Security row's own words. The day
-    /// word stands apart (prd §1359); what the copy is for is not narrated
-    /// (§1416).
+    /// word stands apart; what the copy is for is not narrated.
     private var poisonLine: String {
         let day = FeedScreen.dayWord(landed)
         switch (wallet, amount) {

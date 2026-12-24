@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **MOVE IS A RECEIPT OF CHIPS (prd §1931).** Every verb's page is its name,
+/// **MOVE IS A RECEIPT OF CHIPS.** Every verb's page is its name,
 /// then one line per thing it asks: a grey word in a fixed column and the
 /// answer as a chip, the open one lit. Under the lines stands what the open
 /// line asks (its list, the keys, the facts at Ready), and the foot. No
@@ -13,7 +13,7 @@ import SwiftUI
 enum MoveReceipt {
     static let lineHeight: CGFloat = 44
     static let gap: CGFloat = 12
-    /// **A FACT IS A LINE OF TEXT, NOT A CHIP (prd §2061, user, 2026-12-04, of
+    /// **A FACT IS A LINE OF TEXT, NOT A CHIP (user, 2026-12-04, of
     /// Swap at Ready: "this giant laundry list and it has to scroll … maybe
     /// the stuff below the chips doesn't need as much row spacing").** What
     /// you chose keeps the chips' pitch; what the move says back (Gets, Fee,
@@ -26,7 +26,7 @@ enum MoveReceipt {
     static let labelWidth: CGFloat = 78
     /// How far into its pill a chip's words stand.
     static let chipInset: CGFloat = 16
-    /// **ONE EDGE FOR EVERY WORD (prd §2073, user, 2026-12-05: "the words
+    /// **ONE EDGE FOR EVERY WORD (user, 2026-12-05: "the words
     /// don't line exactly up b/c they are in pills … we'd need to push the
     /// receipt ones out further").** A chip's words start `chipInset` into
     /// the pill, so every word under the chips (a receipt row, a list row,
@@ -49,7 +49,7 @@ enum MoveReceipt {
     /// walk, of a payment-app send: "a wide empty gap between icon and
     /// text").** Under chip lines (a grey word in the label column, its answer
     /// a pill) a receipt row's words line up with the chips' words, at
-    /// `wordsColumn` (prd §2073); under the pad's two sides too, whose words
+    /// `wordsColumn`; under the pad's two sides too, whose words
     /// stand there (user, 2026-12-05: "the fact rows could line up w/ the
     /// stuff at the top"), and the pad's own lines (When) start their answer
     /// there (`MovePad.wordWidth`). One column, whatever stands above.
@@ -65,7 +65,7 @@ enum MoveReceipt {
     /// Where a pad bubble's words start, from the page's edge.
     static var padColumn: CGFloat { MovePad.inset + MovePad.plateOutset + MovePad.leadColumn + DS.Space.s3 }
     static let chipHeight: CGFloat = 40
-    /// A chip's face or mark: the ramp's row tier (prd §1941), never a
+    /// A chip's face or mark: the ramp's row tier, never a
     /// number of its own.
     static let chipMark: CGFloat = DS.Face.row
 }
@@ -102,15 +102,15 @@ extension EnvironmentValues {
     }
 }
 
-// MARK: - The pick flies (prd §1933)
+// MARK: - The pick flies
 
 private struct MoveFlightKey: EnvironmentKey { static let defaultValue: Namespace.ID? = nil }
 /// Where a line's pick lights: its place in the receipt, and how many lines
-/// the hold reads (prd §1933).
+/// the hold reads.
 private struct MoveHoldSlotKey: EnvironmentKey { static let defaultValue: (index: Int, count: Int)? = nil }
 
 extension EnvironmentValues {
-    /// **THE PICK FLIES INTO ITS CHIP (prd §1933):** Move's namespace, so a
+    /// **THE PICK FLIES INTO ITS CHIP:** Move's namespace, so a
     /// token row's mark and the Token chip are one thing moving.
     var moveFlight: Namespace.ID? {
         get { self[MoveFlightKey.self] }
@@ -139,7 +139,7 @@ enum MoveFlight {
     static func key(symbol: String, network: String) -> String { "flight|\(symbol)|\(network)" }
 }
 
-/// **THE TITLE IS THE TYPE (prd §1934, user: "agree on 2").** A verb with
+/// **THE TITLE IS THE TYPE (user: "agree on 2").** A verb with
 /// two kinds names both at the title's size, the one you are in white and
 /// the other grey; a tap on the grey one switches. No Type line under it.
 struct MoveKindTitle: View {
@@ -211,7 +211,7 @@ struct MoveReceiptLine<Content: View>: View {
     var chip = false
     @ViewBuilder let content: () -> Content
 
-    /// **THE HOLD READS THE RECEIPT (prd §1933):** while the act is held
+    /// **THE HOLD READS THE RECEIPT:** while the act is held
     /// each line's word turns white in turn, top to bottom, at the hold's
     /// pace; let go and they go back.
     @State private var lit = false
@@ -239,7 +239,7 @@ struct MoveReceiptLine<Content: View>: View {
     }
 }
 
-/// A line's turn in the hold's reading (prd §1933), for every line it has.
+/// A line's turn in the hold's reading, for every line it has.
 private struct MoveHoldReads: ViewModifier {
     @Binding var lit: Bool
     @Environment(\.moveHoldSlot) private var slot
@@ -265,7 +265,7 @@ extension View {
     func moveHoldReads(_ lit: Binding<Bool>) -> some View { modifier(MoveHoldReads(lit: lit)) }
 }
 
-/// **A FACT IN THE PICKER'S ROW (prd §2065).** Its mark in the label column,
+/// **A FACT IN THE PICKER'S ROW.** Its mark in the label column,
 /// its words where the words above start (`moveWordsColumn`), a grey line under them: the shape the
 /// lists that stand in the same place have (`MoveSentence.listRow`).
 struct MoveReceiptRow<Lead: View>: View {
@@ -396,7 +396,7 @@ struct MoveReceiptRow<Lead: View>: View {
     }
 }
 
-/// What leads a fact's row (prd §2065).
+/// What leads a fact's row.
 enum MoveFactLead: Equatable {
     case token(String, network: String? = nil)
     /// A network's bundled mark (`MoveSentence.networkMark`).
@@ -480,7 +480,7 @@ struct MoveReceiptGlyph: View {
     }
 }
 
-/// **THE STATUS SAYS WHERE IT IS, IN PLACE (prd §1933):** one word that
+/// **THE STATUS SAYS WHERE IT IS, IN PLACE:** one word that
 /// turns into the next (Signing, Sending, On its way), never a row of chips.
 struct MoveStatusLine: View {
     let word: String
@@ -519,7 +519,7 @@ struct MoveChipLabel: View {
     var trail: String?
 
     var body: some View {
-        // **THE WORDS LEAD, THE MARK FOLLOWS (prd §2073):** a mark before
+        // **THE WORDS LEAD, THE MARK FOLLOWS:** a mark before
         // the words put them 28pt further in than a chip without one, so the
         // chips' words stood on two edges. Every chip's words start at
         // `chipInset`; a face or mark ends the chip.
@@ -577,7 +577,7 @@ struct MoveChipLabel: View {
     private var fill: Color {
         switch tone {
         case .open, .aztecOpen: DS.fillStrong
-        // **DONE, THE CHIPS GO FLAT (prd §1932):** the answers stay where
+        // **DONE, THE CHIPS GO FLAT:** the answers stay where
         // they were, their fills drain, and the page reads as a receipt.
         case .done: .clear
         default: DS.fillFaint
@@ -586,7 +586,7 @@ struct MoveChipLabel: View {
 }
 
 /// A fact on the receipt: its word in the label column, its value where a
-/// chip's words start (prd §1932).
+/// chip's words start.
 struct MoveReceiptFact: View {
     let label: String
     let value: String
@@ -621,11 +621,11 @@ struct MoveChip: View {
     var glyph: String?
     var trail: String?
     var disabled = false
-    /// Nothing typed yet: the field's figure is a grey "0" (prd §1989).
+    /// Nothing typed yet: the field's figure is a grey "0".
     var placeholder = false
-    /// Inside the open field, before the figure: a price's + / − (prd §1989).
+    /// Inside the open field, before the figure: a price's + / −.
     var lead: AnyView? = nil
-    /// Inside the open field, at its end: the unit it is typed in (prd §1989).
+    /// Inside the open field, at its end: the unit it is typed in.
     var accessory: AnyView? = nil
     let action: () -> Void
 
@@ -647,7 +647,7 @@ struct MoveChip: View {
     }
 }
 
-/// **THE OPEN CHIP IS THE FIELD (prd §1989, user picked A on the canvas
+/// **THE OPEN CHIP IS THE FIELD (user picked A on the canvas
 /// "Move custom input").** A figure being typed stretches its chip across
 /// the line, as To's search does: the figure at `heading24`, its unit a step
 /// down and grey, a blinking caret, and the unit it is typed in at the
@@ -730,7 +730,7 @@ struct MoveField: View {
     }
 }
 
-/// **WHAT THE FIGURE MEANS, UNDER IT (prd §1989).** The line under an open
+/// **WHAT THE FIGURE MEANS, UNDER IT.** The line under an open
 /// field, with no word: what you have before a digit, the figure in the
 /// other unit while you type, the balance in amber once it is over (the foot
 /// says by how much). Where the field's figure starts.
@@ -738,7 +738,7 @@ struct MoveFieldNote: View {
     let text: String
     var ink: Color = DS.textSecondary
     /// Where the words start: the line's words column, or a pill's text
-    /// on the pad (prd §2076 item 13), so the note reads as that pill's.
+    /// on the pad, so the note reads as that pill's.
     var inset: CGFloat = MoveReceipt.wordsColumn
 
     var body: some View {
@@ -783,7 +783,7 @@ struct MoveFieldNote: View {
     }
 }
 
-/// **THE OPEN CHIP IS THE SEARCH (prd §1931, user: "when you tap choose you
+/// **THE OPEN CHIP IS THE SEARCH (user: "when you tap choose you
 /// could be inside a search bar w/ the list already populated").** The chip
 /// stretches across its line, the magnifier and the caller's field in it.
 struct MoveChipField<Field: View>: View {
@@ -803,7 +803,7 @@ struct MoveChipField<Field: View>: View {
     }
 }
 
-/// **THE QUICK AMOUNTS ARE THE KEYPAD'S TOP ROW (prd §1932, user picked
+/// **THE QUICK AMOUNTS ARE THE KEYPAD'S TOP ROW (user picked
 /// 2b):** three equal chips over the keys, the Amount line keeping the
 /// figure alone, so a long figure never pushes the page.
 struct MoveQuickKeys: View {
@@ -830,7 +830,7 @@ struct MoveQuickKeys: View {
     static let shares = [25, 50, 100]
     let keys: [Key]
     var disabled = false
-    /// The lit key's ink: the pick's, or Aztec's own (prd §1779).
+    /// The lit key's ink: the pick's, or Aztec's own.
     var onInk: Color = DS.moveInk
 
     var body: some View {
@@ -845,7 +845,7 @@ struct MoveQuickKeys: View {
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                        // A key that cannot act looks it (prd §83).
+                        // A key that cannot act looks it.
                         .foregroundStyle(disabled ? DS.textTertiary : k.on ? onInk : DS.textPrimary)
                         .frame(maxWidth: .infinity, minHeight: MoveReceipt.lineHeight)
                         .background(k.on ? DS.fillStrong : DS.fillFaint, in: Capsule())
@@ -895,14 +895,14 @@ struct MoveUnitFlip: View {
     }
 }
 
-/// **$ | TOKEN (prd §1931, user: "something that allows the amount to change
+/// **$ | TOKEN (user: "something that allows the amount to change
 /// between dollars or tokens").** Two segments on one track at the end of
 /// the Token line; the lit one is the unit typed in.
 struct MoveUnitSwitch: View {
     let symbol: String
     let dollars: Bool
     var disabled = false
-    /// The first segment's word: "$", or a price's "%" (prd §1989).
+    /// The first segment's word: "$", or a price's "%".
     var first = "$"
     let pick: (Bool) -> Void
 

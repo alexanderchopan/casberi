@@ -13,8 +13,8 @@ import FoundationModels
 /// Today brief's day read, Home's "Noticed" line, the cluster names, and the
 /// composer's answer falling back to the phone.
 ///
-/// **The composer's ANSWER is Apple Intelligence's, on Private Cloud Compute
-/// (prd §833).** `compose` and `synthesisStream` run only when that seat is on
+/// **The composer's ANSWER is Apple Intelligence's, on Private Cloud Compute.**
+/// `compose` and `synthesisStream` run only when that seat is on
 /// and can answer (`AskModel.usesCloud`); a cloud failure is the answer's
 /// failure, never a retry on the phone. Everywhere else the scoring engine
 /// answers, as it always did on a device without the model.
@@ -79,7 +79,7 @@ enum OnDeviceModel {
         /// carries no @Guide/prompt weight there.
         var imageData: Data? = nil
         /// Whether the SOURCE thing carried a secret anywhere in its full
-        /// text (prd §277). Computed by whoever builds the candidate, from
+        /// text. Computed by whoever builds the candidate, from
         /// `thing.content` — NOT from `note`, which is a 300-character
         /// excerpt. That distinction is the whole point: a recovery phrase
         /// or key appearing past character 300 leaves `note` clean, and the
@@ -97,7 +97,7 @@ enum OnDeviceModel {
     }
 
     /// Composes a grounded answer over the retrieved candidates on Apple
-    /// Intelligence (prd §833). The model may only choose among these things
+    /// Intelligence. The model may only choose among these things
     /// and summarize them — it never invents one, so every row we then paint
     /// is a real thing (the honesty rule holds). Returns nil when the seat
     /// cannot answer or the call fails; the caller then paints the scoring
@@ -239,7 +239,7 @@ enum ConversationModel {
     /// The instructions the live session was built with — a turn whose
     /// instructions differ (the other answer shape) starts a fresh session.
     private static var key: String?
-    /// Whether the live session runs on Private Cloud Compute (prd §833). The
+    /// Whether the live session runs on Private Cloud Compute. The
     /// callers are gated on `AskModel.usesCloud`, so this is true for every
     /// session they get; it stays in the key so a seat switched off and on
     /// mid-conversation starts fresh.
@@ -323,7 +323,7 @@ enum FoundationAnswer {
         // transcript, most likely) drops it and retries once fresh — so a long
         // conversation degrades to a stateless answer, never a broken one.
         //
-        // A CLOUD failure (prd §833) — no network, the quota, the service — is
+        // A CLOUD failure — no network, the quota, the service — is
         // the answer's failure: it used to answer on the phone instead, and the
         // phone no longer answers (2026-10-01). The caller paints the matches.
         let (session, reused, cloud) = ConversationModel.acquire(instructions: instructions)
@@ -395,7 +395,7 @@ enum FoundationAnswer {
     /// stream to a plain `AsyncStream<String>` (cumulative snapshots) so the
     /// caller needs no iOS-26 types and can consume it on the main actor.
     static func synthesisStream(query: String, candidates: [OnDeviceModel.Candidate]) -> AsyncStream<String> {
-        // The shared contract (prd §67) — one instructions/prompt pair for
+        // The shared contract — one instructions/prompt pair for
         // Apple Intelligence and the BYO-key path, differing only in length.
         let instructions = OnDeviceModel.synthesisInstructions(length: "two or three plain sentences")
         let prompt = OnDeviceModel.synthesisPrompt(query: query, candidates: candidates)

@@ -1,6 +1,6 @@
 import Foundation
 
-/// What a DRAWING says out loud (prd §299: "a drawing either speaks or is
+/// What a DRAWING says out loud ("a drawing either speaks or is
 /// hidden, never silent-and-present").
 ///
 /// **Why this file exists.** §299 adopted the rule and applied it by hand to

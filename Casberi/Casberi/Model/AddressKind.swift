@@ -1,6 +1,6 @@
 import Foundation
 
-/// What an address IS — detected, never asked (prd §169, 2026-07-21).
+/// What an address IS — detected, never asked (2026-07-21).
 ///
 /// The person supplies a name; the chain supplies the kind. A kind picker in
 /// the add sheet would be homework, and the app would know better than the
@@ -8,7 +8,7 @@ import Foundation
 /// asked of a human is a quiz.
 ///
 /// Both reads are KEYLESS and already run elsewhere in the app: the public
-/// per-chain RPCs `WalletApprovals` measured (prd §84) and Safe's own
+/// per-chain RPCs `WalletApprovals` measured and Safe's own
 /// transaction service (`SafeBridge`, which caches positives forever). Naming
 /// an address stays free on the keyed budget — the whole point of the book.
 enum AddressKind {
@@ -60,12 +60,12 @@ enum AddressKind {
             return
         }
         // It has code, and Safe's service did not answer whether it is a Safe
-        // (prd §789: throttled, most often). Filing it now would call a Safe a
+        // (throttled, most often). Filing it now would call a Safe a
         // smart account and believe that for `recheckInterval`, so nothing is
         // written and nothing is stamped — the next pass asks again.
         guard isSafe != nil else { return }
         // It has code — but "contract" is the least useful true thing you can
-        // say about somebody's own smart wallet (2026-08-03, prd §294). Asked
+        // say about somebody's own smart wallet (2026-08-03). Asked
         // only for addresses that got this far, so an EOA (the common case)
         // still costs exactly the reads it always did.
         let smart = await WalletActingParties.detectSmartAccount(address)
@@ -75,7 +75,7 @@ enum AddressKind {
     }
 
     /// How long a detected kind is believed before the chain is asked again
-    /// (2026-08-13, prd §372).
+    /// (2026-08-13).
     ///
     /// Thirty days is a deliberate compromise, not a guess at how often an
     /// address changes: the transition this exists for — a counterfactual
@@ -172,7 +172,7 @@ enum AddressKind {
 }
 
 /// A one-off re-check for addresses already filed as `.contract` before smart
-/// accounts had a kind of their own (2026-08-03, prd §294).
+/// accounts had a kind of their own (2026-08-03).
 ///
 /// Without it the fix only reaches addresses added from today on: every smart
 /// account already in the book carries a persisted `.contract` and nothing

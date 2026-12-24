@@ -66,7 +66,7 @@ struct WalletConnectionScreen: View {
             // Bitcoin is watched and has been since 2026-07-27, and this
             // screen was the only place that could say so and didn't —
             // reported as "bitcoin doesn't show as an address for the
-            // wallet to watch" (prd §512a). It is STATED, never a toggle:
+            // wallet to watch". It is STATED, never a toggle:
             // `BitcoinBridge` rides neither Alchemy nor Zerion, so it has
             // no `WalletChainStore` id to switch, and it reads only when a
             // Bitcoin address is actually watched — a switch would govern
@@ -83,9 +83,9 @@ struct WalletConnectionScreen: View {
             .frame(minHeight: AccountFactRow.height)
             .plainAccountRow()
             // "A Bitcoin address is read too, from its own public API." is
-            // gone (prd §748): the row above says Bitcoin is read when you
+            // gone: the row above says Bitcoin is read when you
             // watch one, and where the app reaches is stated once, in
-            // Settings (§702).
+            // Settings.
         }
         .listStyle(.plain)
         .listSectionSpacing(.compact)

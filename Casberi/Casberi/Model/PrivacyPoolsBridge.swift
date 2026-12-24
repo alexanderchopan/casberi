@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 /// Privacy Pools (0xBow) — compliant onchain privacy whose seat RIDES the
-/// watched wallets (2026-07-21, prd §162; the Peer shape: no account, no key,
+/// watched wallets (2026-07-21; the Peer shape: no account, no key,
 /// no OAuth — depositing happens from the person's own wallet, so connecting
 /// is one switch over the already-watched addresses). Two reads:
 ///
@@ -18,7 +18,7 @@ import SwiftData
 ///     the moment a watched pending deposit clears ("ready to withdraw
 ///     privately") or is declined.
 ///
-/// Three more reads round out the lifecycle (prd §228), all still capture-only:
+/// Three more reads round out the lifecycle, all still capture-only:
 ///  3. RAGEQUIT — the exit, landed as "Reclaimed X from Privacy Pools". A
 ///     normal withdrawal is unlinkable by design (fresh address) so we never
 ///     see it; a ragequit returns to the ORIGINAL depositor, indexed, so it's
@@ -30,7 +30,7 @@ import SwiftData
 ///     accepted deposits share its pool: the honest measure of how strong its
 ///     privacy is. Context, never a tally-thing (module doctrine).
 ///
-/// Honesty boundaries, by ruling (prd §162):
+/// Honesty boundaries, by ruling:
 /// - CAPTURE ONLY. Nothing here deposits, withdraws, proves, or signs — the
 ///   same line as Peer's "lands settled fills, never a path that trades".
 /// - The WITHDRAWAL leg is unlinkable BY DESIGN (that's the product): the
@@ -124,7 +124,7 @@ enum PrivacyPoolsBridge {
         "0xe3b53cd1a44fbf11535e145d80b8ef1ed6d57a73bf5daa7e939b6b01657d6549"
     /// Pool-level `Ragequit(address indexed _ragequitter, uint256 _commitment,
     /// uint256 _label, uint256 _value)` — the EXIT that's linkable to the
-    /// watched wallet (prd §228). A normal withdrawal lands at a fresh,
+    /// watched wallet. A normal withdrawal lands at a fresh,
     /// unlinkable address by design, so Casberi never sees it; a ragequit —
     /// the escape hatch after a decline, or a depositor pulling out — returns
     /// to the ORIGINAL depositor, indexed here, so it's honestly ours to land.
@@ -257,7 +257,7 @@ enum PrivacyPoolsBridge {
 
     // MARK: - The seat (automatic — rides the watched wallets)
 
-    /// No connect switch (2026-07-25, prd §207): watching a wallet is the
+    /// No connect switch (2026-07-25): watching a wallet is the
     /// consent to read its Privacy Pools deposits and poll their screening
     /// status — the sweep runs for every watched wallet and no-ops when none
     /// are. The old `seatKey`/`connected`/`disconnect()` toggle is gone;
@@ -322,7 +322,7 @@ enum PrivacyPoolsBridge {
         UserDefaults.standard.set(entries, forKey: pendingKey)
     }
 
-    // MARK: - Anonymity-set cover (prd §228)
+    // MARK: - Anonymity-set cover
 
     /// Per-pass memo of each pool's accepted-deposit count — the anonymity set
     /// a deposit hides in. `nil` until first read this pass (reset at the top
@@ -361,10 +361,10 @@ enum PrivacyPoolsBridge {
     }
 
     /// "3,900" from 3,947, "12" from 12 — two significant figures, taken from
-    /// `PrivacyPoolsRoom` rather than spelled again (2026-08-17, prd §397).
+    /// `PrivacyPoolsRoom` rather than spelled again (2026-08-17).
     ///
     /// The once-a-day cover refresh and its store (`PrivacyPoolsCover`, prd
-    /// §397) are deleted with the head that read them (prd §1738): the set
+    /// §397) are deleted with the head that read them: the set
     /// size is said where you send, off `PoolCover` (counted on the phone).
     private static func roundedSet(_ n: Int) -> String {
         PrivacyPoolsRoom.roundedSet(n)
@@ -420,8 +420,8 @@ enum PrivacyPoolsBridge {
 
         for address in addresses {
             let key = cursorKey(address)
-            // No silent baseline seed here — DIVERGES from Peer on purpose
-            // (prd §162): the ASP alert's primary case is a deposit made
+            // No silent baseline seed here — DIVERGES from Peer on purpose:
+            // the ASP alert's primary case is a deposit made
             // BEFORE connecting, and deposits are rare (the ETH pool holds
             // ~4k EVER), so first sight backfills from the deploy block,
             // capped to the newest 10 like every wallet landing path.
@@ -439,7 +439,7 @@ enum PrivacyPoolsBridge {
                                                       from: scanned + 1, to: to)
                 else { break }
                 depositLogs += chunk
-                // Ragequits ride the SAME range/cursor (prd §228) — the exit
+                // Ragequits ride the SAME range/cursor — the exit
                 // can only follow the deposit, so it's inside this window. A
                 // ragequit read failing shouldn't strand deposits, so it's a
                 // best-effort add, not a `break`.
@@ -487,8 +487,7 @@ enum PrivacyPoolsBridge {
         return added
     }
 
-    /// The one-time repair for reclaims that landed before 2026-08-17
-    /// (prd §397).
+    /// The one-time repair for reclaims that landed before 2026-08-17.
     ///
     /// What this fixes is the stored TAG, which is what search, the §308
     /// facets and the row's own chrome read — without it a deposit reclaimed
@@ -518,7 +517,7 @@ enum PrivacyPoolsBridge {
     }
 
     /// The one-time repair for rows that landed before the direction stamp
-    /// (prd §485, 2026-08-26) — `healReclaimed`'s shape and its reasoning.
+    /// (2026-08-26) — `healReclaimed`'s shape and its reasoning.
     ///
     /// Forward-only cursors cannot reach these rows, so without it the ledger
     /// column would only ever appear on deposits made from today on: a room
@@ -596,7 +595,7 @@ enum PrivacyPoolsBridge {
         setPending(entries)
     }
 
-    /// Probe-only (prd §228): a one-line snapshot of the largest pools'
+    /// Probe-only: a one-line snapshot of the largest pools'
     /// accepted-set sizes, so the anonymity-set read verifies headlessly.
     /// Clears the per-pass memo so it can't leak a stale cover into a real
     /// sweep that runs after the probe.
@@ -680,7 +679,7 @@ enum PrivacyPoolsBridge {
             let thing = depositThing(what: what, value: value, symbol: pool?.symbol,
                                      capturedAt: capturedAt, txHash: deposit.txHash,
                                      ref: ref, wallet: wallet)
-            // Anonymity-set context (prd §228): how much cover this deposit
+            // Anonymity-set context: how much cover this deposit
             // has, on `enrichedText` (the thing sheet's body + search), never
             // the title — it's context, not a tally-thing. Snapshot at landing;
             // reads bare when pools-stats is unreachable.
@@ -711,7 +710,7 @@ enum PrivacyPoolsBridge {
     /// when the asset did not resolve, and then `what` is the word "crypto".
     /// `reviewed: false` (v2) lands it with no state tag: its review status
     /// cannot be read (the header's 2026-11-16 note), and a `Pending` that
-    /// never moves would be a false status (prd §83).
+    /// never moves would be a false status.
     private static func depositThing(what: String, value: Double?, symbol: String?,
                                      capturedAt: Date, txHash: String,
                                      ref: String, wallet: String, reviewed: Bool = true) -> Thing {
@@ -724,7 +723,7 @@ enum PrivacyPoolsBridge {
             tags: reviewed ? ["Shielded", "Pending"] : ["Shielded"],
             sourceRef: ref)
         thing.walletAddress = wallet
-        // The amount as DATA (prd §369, 2026-08-12) — the same
+        // The amount as DATA (2026-08-12) — the same
         // `transferAmount` slot the cards and Railgun already fill. Until
         // this it existed only inside the localized title, so the receipt
         // could not state a figure without parsing a sentence, which is the
@@ -733,7 +732,7 @@ enum PrivacyPoolsBridge {
         // An existing field — no CloudKit deploy — and rows landed before
         // today simply keep leading with their title.
         if symbol != nil { thing.transferAmount = what }
-        // The DIRECTION, so the room's rows read as a ledger (prd §485).
+        // The DIRECTION, so the room's rows read as a ledger.
         // `BandRow.moneyColumn` needs the pair — an amount with no
         // direction has no sign, so it stays inside the sentence — and
         // until this the pair was half-stamped: §369 landed the amount and
@@ -741,7 +740,7 @@ enum PrivacyPoolsBridge {
         // money out of the wallet, which is what "sent" means everywhere
         // else in this app.
         thing.transferDirection = "sent"
-        // The size as STRUCTURED data (prd §397, 2026-08-17) — the same
+        // The size as STRUCTURED data (2026-08-17) — the same
         // `priceValue`/`priceCurrency` pair Railgun and the cards already
         // stamp, and the only reason the room can state what is in the
         // pools per asset. §349 refused that figure because the amount
@@ -930,7 +929,7 @@ enum PrivacyPoolsBridge {
         }
     }
 
-    // MARK: - Ragequit exits (prd §228)
+    // MARK: - Ragequit exits
 
     /// Turns a wallet's ragequit logs into "came back out" things — the honest
     /// closing bookend a normal (unlinkable) withdrawal can never be. Data
@@ -1001,7 +1000,7 @@ enum PrivacyPoolsBridge {
         var watchlist = pending()
         for exit in exits {
             let ref = PrivacyPoolsRoom.reclaimedPrefix + exit.label
-            // THE LOOP CLOSES HERE (prd §397, 2026-08-17). Deliberately ABOVE
+            // THE LOOP CLOSES HERE (2026-08-17). Deliberately ABOVE
             // the dedupe guard: a ragequit that already landed still needs its
             // deposit's tag moved, or a window re-scanned after this shipped
             // would land nothing and repair nothing. The deposit is the SAME
@@ -1021,8 +1020,8 @@ enum PrivacyPoolsBridge {
                 capturedAt: times[exit.block] ?? .now,
                 sourceRef: ref)
             thing.walletAddress = wallet
-            // The same structured pair the deposit carries (prd §397), so the
-            // exit draws a real money receipt (§363) instead of leading with
+            // The same structured pair the deposit carries, so the
+            // exit draws a real money receipt instead of leading with
             // its title. The ROOM never counts a reclaim toward holdings —
             // this money is out of the pools — so these fields feed the sheet,
             // not the card.
@@ -1049,7 +1048,7 @@ enum PrivacyPoolsBridge {
     /// batched per pool scope (the API's own batching: comma-joined
     /// X-Labels under one X-Pool-Scope). Lands alert things on watched
     /// transitions, prunes terminal entries. Returns alerts landed.
-    /// Moves a deposit row's state tag as the ASP answers (prd §311).
+    /// Moves a deposit row's state tag as the ASP answers.
     ///
     /// One tag from a fixed set at a time — `Pending` → `Cleared` / `Declined`
     /// / `Needs proof` — so a row always states exactly one state and the
@@ -1170,7 +1169,7 @@ enum PrivacyPoolsBridge {
             case "exited", "spent":
                 break   // terminal, the person acted elsewhere — drop silently
             case "poi_required":
-                // The one status the person must ACT on (prd §228): 0xBow
+                // The one status the person must ACT on: 0xBow
                 // needs proof-of-innocence before it can clear this deposit.
                 // Alert once, on the transition INTO poi from a watched
                 // pending — not on a "" backfill baseline (that's news that

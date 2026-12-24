@@ -1,9 +1,9 @@
 import Foundation
 
 /// **THREE ZERION REQUESTS IN FLIGHT, SPACED, HOLDINGS FIRST, AND A REFUSAL
-/// IS WAITED OUT (prd §934, §1722).**
+/// IS WAITED OUT.**
 ///
-/// The shared key is one pool for every install (§826), and the ingest was
+/// The shared key is one pool for every install, and the ingest was
 /// its own worst client: `boundedGather(maxConcurrent: 4)` fired four
 /// wallets' positions reads at once, each refused filtered call retried
 /// unfiltered at once, and the transactions sweep did the same beside it.
@@ -16,7 +16,7 @@ import Foundation
 /// §934 answered with ONE request at a time, paced for the demo tier's one
 /// a second. The key moved to the Developer tier on 2026-10-20 (three a
 /// second, 2,000 a day), and the lane kept the old pace — which, with every
-/// Zerion read riding Tor at 6–45s (§1495), meant three wallets' holdings
+/// Zerion read riding Tor at 6–45s, meant three wallets' holdings
 /// waited behind three wallets' transactions, one Tor round trip after
 /// another (user, 2026-11-07: "even after refreshing take about ten seconds
 /// to be accurate"). So, §1722:
@@ -55,7 +55,7 @@ actor ZerionLane {
     private var nextStart: Date = .distantPast
     /// When the day's pool ran dry (`ratelimit-org-day-remaining: 0` on a
     /// refusal), until the reset the headers name: every read until then is
-    /// refused HERE, at no cost, and the wallet falls to Alchemy (§826).
+    /// refused HERE, at no cost, and the wallet falls to Alchemy.
     private var exhaustedUntil: Date?
 
     /// Whether the day's pool is known to be empty right now.

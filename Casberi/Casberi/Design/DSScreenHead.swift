@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// A screen's name, in its content (prd §767).
+/// A screen's name, in its content.
 ///
 /// The system's large title stood at the top edge at 34pt, beside a back
 /// chevron. The name sits in the rows' column and scrolls away with them
-/// (§767) — and since prd §915 it takes its OWN rung, `heading34`: at
+/// — and since prd §915 it takes its OWN rung, `heading34`: at
 /// `heading24` the screen's name, its sections, its switcher and "Since you
 /// left" were four jobs on one rung, so nothing on the Accounts screen
 /// outranked anything else. One scale now: the screen at 34, a section at
@@ -16,7 +16,7 @@ import SwiftUI
 /// in, so every room names itself here, first in its list, the way a pushed
 /// screen does.
 ///
-/// **A CATEGORY'S TITLE ROW (prd §1129, §1133, §1320).** Its name in the head
+/// **A CATEGORY'S TITLE ROW.** Its name in the head
 /// ink; once something in it is picked, the name greys and the pick after a
 /// dot takes the primary ink:
 /// "Wallet · Coinbase", "You · Settings". A label that presses nothing (§1133:
@@ -25,19 +25,19 @@ import SwiftUI
 /// Every room draws it first in its list, and You's three screens (Apps,
 /// Addresses, Settings) draw it in place of their own heads.
 struct DSRoomTitleRow: View {
-    /// **EVERY TITLE IS ONE SIZE (prd §1812, user: "keep name and one size
+    /// **EVERY TITLE IS ONE SIZE (user: "keep name and one size
     /// for every title").** The longest path the app draws, "Activity · Work
     /// · App Store Connect" beside its settings disc, fits at this rung on
     /// the phone, so Home, Activity, a category and an app all wear it and
     /// no title steps down or loses a name. It was `heading34`, stepping to
-    /// 28 and 24 by the length of the name (§1389), which drew three sizes
+    /// 28 and 24 by the length of the name, which drew three sizes
     /// across three pages.
     static let rung: DSTextStyle = .heading20
 
     let title: String
     var pick: String? = nil
     /// The category's word pressed while a pick follows it: back to the
-    /// whole category (prd §1262, user: "otherwise you have to go into the
+    /// whole category (user: "otherwise you have to go into the
     /// tray, which is fine but shouldn't be the only way"). Nil keeps the
     /// row a label.
     var onTitle: (() -> Void)? = nil
@@ -47,22 +47,22 @@ struct DSRoomTitleRow: View {
     /// page, the glyph the long press's Settings wears, so what an app's page
     /// manages is found on the page. Nil keeps the words labels.
     var onSettings: (() -> Void)? = nil
-    /// **THE WHOLE PATH (prd §1811).** The place this page is two steps under,
+    /// **THE WHOLE PATH.** The place this page is two steps under,
     /// named first and pressable: "Home · Activity · Social". A category's
     /// page read "Activity · Social", so Home was two taps away. **The path is
-    /// always whole** (prd §1812, user: "we should have a rule and stick to
+    /// always whole** (user: "we should have a rule and stick to
     /// it"): three names at one size; a path too long for the row cuts its
-    /// last name at the tail, never the names before it (prd §1842).
+    /// last name at the tail, never the names before it.
     var root: DSTitleBack? = nil
     @Environment(\.sizeCategory) private var sizeCategory
-    /// In a thing sheet the title is the thing's, and wraps (prd §1258).
+    /// In a thing sheet the title is the thing's, and wraps.
     @Environment(\.dsTitleWraps) private var wraps
 
     var body: some View {
-        // ONE LEFT EDGE (prd §1471): the title stands in the rows' column,
+        // ONE LEFT EDGE: the title stands in the rows' column,
         // where the lead's words, the section names and the row marks stand.
         // It kept the box's outer line while the box drew a fill; since the
-        // box draws none (§1381) that line is invisible and the name read
+        // box draws none that line is invisible and the name read
         // 14pt off everything under it.
         titleContent
             .padding(.leading, DSRoomChassis.titleIndent)
@@ -71,7 +71,7 @@ struct DSRoomTitleRow: View {
     @ViewBuilder
     private var titleContent: some View {
         if wraps {
-            // A THING'S TITLE WRAPS (prd §1258, user, of the sheets' one cut
+            // A THING'S TITLE WRAPS (user, of the sheets' one cut
             // line: "ya do it"): a sheet is one thing, so its name reads
             // whole, over as many lines as it needs, at the card-title rung.
             label
@@ -89,12 +89,12 @@ struct DSRoomTitleRow: View {
     @ViewBuilder
     private var roomTitle: some View {
         if let pick, onTitle != nil || onSettings != nil {
-            // The category's word presses (prd §1262); the pick after the
+            // The category's word presses; the pick after the
             // dot stays a label. Same rung, ink and height as the label row.
-            // **ONE SIZE, AND THE LAST NAME IS CUT (prd §1842, user: "we
+            // **ONE SIZE, AND THE LAST NAME IS CUT (user: "we
             // can't be having that middle word short", "for long apps like
             // 'app store connect' we will just have to truncate it").** The
-            // fallback that let a row too narrow shrink (§1389, §1812) scaled
+            // fallback that let a row too narrow shrink scaled
             // each word on its own, so "Activity" drew smaller than the
             // names either side of it.
             pickedTitle(title, pick: pick, rung: Self.rung)
@@ -103,14 +103,14 @@ struct DSRoomTitleRow: View {
             .accessibilityAddTraits(.isHeader)
         } else if pick == nil, let onSettings {
             // An app's own page ("GitHub", Library's tap): the name is the
-            // door, its disc after it (prd §1444).
+            // door, its disc after it.
             Button(action: onSettings) {
                 HStack(alignment: .center, spacing: DS.Space.s2) {
                     Text(verbatim: title)
                         .dsText(Self.rung)
                         .foregroundStyle(DS.headInk)
                         .lineLimit(1)
-                        // One size; a name too long is cut (prd §1842).
+                        // One size; a name too long is cut.
                         .truncationMode(.tail)
                     settingsDisc
                 }
@@ -128,9 +128,9 @@ struct DSRoomTitleRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
                 .lineLimit(1)
-                // One size; a name too long is cut (prd §1842).
+                // One size; a name too long is cut.
                 .truncationMode(.tail)
-                // ONE HEIGHT, whatever the name (prd §1136f, user: "the box should
+                // ONE HEIGHT, whatever the name (user: "the box should
                 // never move down!"): a long pair shrinks to fit, and the row used
                 // to shrink with it, so the box and the tiles under it moved with
                 // the length of your name. The row is the rung's full line, always.
@@ -143,7 +143,7 @@ struct DSRoomTitleRow: View {
     /// pick after the dot in the head ink, and with `onSettings` the pick a
     /// button too, its sliders disc after it. The names before the pick are
     /// never cut (they are the way back); the pick takes what is left and
-    /// is cut at its tail (prd §1842).
+    /// is cut at its tail.
     private func pickedTitle(_ title: String, pick: String,
                              rung: DSTextStyle) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
@@ -161,7 +161,7 @@ struct DSRoomTitleRow: View {
             // The word that goes back is grey, where you stand is the
             // head ink (user, 2026-10-15: "is sources supposed to be
             // gray, eg only one is white"), as the walk's title greys
-            // its neighbours (§1207).
+            // its neighbours.
             if let onTitle {
                 Button(action: onTitle) {
                     Text(verbatim: title)
@@ -198,8 +198,8 @@ struct DSRoomTitleRow: View {
         .lineLimit(1)
     }
 
-    /// The pick's settings door (prd §1444): grey, never the pick's pink
-    /// (§1385, a door is grey), on the faint disc a lead's glyph stands on.
+    /// The pick's settings door: grey, never the pick's pink
+    /// (a door is grey), on the faint disc a lead's glyph stands on.
     private var settingsDisc: some View {
         ZStack {
             Circle().fill(DS.fillFaint)
@@ -234,7 +234,7 @@ private struct DSTitleWrapsKey: EnvironmentKey {
 
 extension EnvironmentValues {
     /// A title row inside a thing sheet wraps instead of shrinking to one
-    /// line (prd §1258). Set by `ThingSheetView` only.
+    /// line. Set by `ThingSheetView` only.
     var dsTitleWraps: Bool {
         get { self[DSTitleWrapsKey.self] }
         set { self[DSTitleWrapsKey.self] = newValue }

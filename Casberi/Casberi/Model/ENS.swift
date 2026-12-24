@@ -60,7 +60,7 @@ enum ENS {
     /// caller exposed to the same miss; gating the three functions here closes
     /// it structurally.
     ///
-    /// **web3.bio alone (prd §916; the ensideas fallback deleted by §1573).**
+    /// **web3.bio alone (the ensideas fallback deleted by §1573).**
     /// web3.bio answers Basenames and Linea names, and its records are what
     /// `NameResolve.primaryNames` reads for the linked Lens/Base rows — so the
     /// forward check §599 requires runs against the same service that made
@@ -70,7 +70,7 @@ enum ENS {
     /// the current `0x2222…`. A fallback that can name the WRONG address is
     /// worse than none, so an outage now resolves nothing.
     ///
-    /// **On chain first (prd §1629).** web3.bio itself began answering
+    /// **On chain first.** web3.bio itself began answering
     /// `0x1111…` on 2026-10-29, so a name is read through ENS's Universal
     /// Resolver (`ENSName.Universal`) on the Ethereum nodes the `.wei` names
     /// use. A gateway name, which the resolver answers with `OffchainLookup`,
@@ -169,7 +169,7 @@ enum ENS {
         let addr = hexAddress.lowercased()
         guard isHexAddress(addr) else { return nil }
         if let cached = reverseCache[addr] { return cached }
-        // web3.bio alone (prd §916, §1573): the ENS record whose own address
+        // web3.bio alone: the ENS record whose own address
         // is this one. `names(for:)` already drops the rows web3.bio linked
         // through its graph, so the forward check in `NameResolve` is the
         // only other bar left to clear.

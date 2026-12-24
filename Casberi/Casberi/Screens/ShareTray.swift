@@ -1,21 +1,21 @@
 import SwiftUI
 
-/// Share (docs/specs/social-spec.md section 3, prd §1370) — what the dial's Share
+/// Share (docs/specs/social-spec.md section 3) — what the dial's Share
 /// disc raises: the system share sheet, with the card and the link as two
-/// UIKit items (`ShareCardPart`, prd §1193), so a target keeps both. The
+/// UIKit items (`ShareCardPart`), so a target keeps both. The
 /// sheet's header draws the card (`LinkItem`'s metadata); Messages, Mail and
 /// every other target are the sheet's own. A thing's card is drawn before
-/// Share is pressed (`ShareCardWarm`, prd §1371); a spinner holds the slot
+/// Share is pressed (`ShareCardWarm`); a spinner holds the slot
 /// only while a card is still being drawn.
 ///
 /// When the card cannot be drawn the sheet still opens, with the link, or
-/// the title in words (§83 — the door never vanishes); with neither, the
+/// the title in words (the door never vanishes); with neither, the
 /// slot says so.
 struct ShareTray: View {
     /// What the card is of: one thing, or a Notes folder.
     enum Source {
         case thing(Thing)
-        /// A Notes folder (prd §1021).
+        /// A Notes folder.
         case folder(FolderShareCard.Input)
     }
     let source: Source
@@ -32,7 +32,7 @@ struct ShareTray: View {
     @State private var image: UIImage?
     /// The card could not be drawn.
     @State private var nothingToDraw = false
-    /// A voice note's recording, written once for the system sheet (prd §1024).
+    /// A voice note's recording, written once for the system sheet.
     @State private var voiceFile: URL?
 
     var body: some View {
@@ -58,7 +58,7 @@ struct ShareTray: View {
     }
 
     /// What the system sheet carries: the card and the link, or a voice
-    /// note's recording (prd §1024); with no card, the link or the words.
+    /// note's recording; with no card, the link or the words.
     /// nil while the card is drawn, and when there is nothing to send.
     private var items: [Any]? {
         if let image {
@@ -81,8 +81,8 @@ struct ShareTray: View {
         return model?.sourceName ?? ""
     }
 
-    /// What a target that takes words gets beside the card: a folder's list
-    /// (prd §1021), else the subject.
+    /// What a target that takes words gets beside the card: a folder's list,
+    /// else the subject.
     private var shareWords: String {
         if case .folder(let input) = source { return FolderShareCard.words(input) }
         return shareTitle
@@ -92,7 +92,7 @@ struct ShareTray: View {
     @MainActor private func build() async {
         switch source {
         case .thing(let thing):
-            // Drawn already when the dial warmed it (prd §1371); else drawn now.
+            // Drawn already when the dial warmed it; else drawn now.
             if thing.isLive, ShareCard.isVoice(thing), let audio = thing.audio {
                 voiceFile = ShareCard.audioFile(audio, name: TitleSeam.split(thing.title).name)
             }
@@ -110,7 +110,7 @@ struct ShareTray: View {
     }
 }
 
-/// The system share sheet with items of more than one kind (prd §1024): a
+/// The system share sheet with items of more than one kind: a
 /// `ShareLink` types every item of one `Transferable` alike, so a card and
 /// a recording go through UIKit's own sheet as two items.
 struct ActivitySheet: UIViewControllerRepresentable {

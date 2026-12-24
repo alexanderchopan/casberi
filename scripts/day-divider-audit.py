@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""THE DAY DIVIDER WEARS THE HEAD INK (prd §740, §1252).
+"""THE DAY DIVIDER WEARS THE HEAD INK.
 
 Since prd §1252 the words that name a place take `DS.headInk` (white words,
 pink glyphs); the day dividers were the first such words and still go
@@ -9,7 +9,7 @@ reads `headInk` where it read `brandInk`; the reasons are kept as written.
 
 The user asked for the feed cover's title in the brand pink. Mocked up it
 fails twice — ~1.8:1 on a `deckFill` ground, and a coloured figure on the
-money and clock faces reads as direction (§363) — so the hue landed on the
+money and clock faces reads as direction — so the hue landed on the
 DAY DIVIDER instead: the one line in a feed the app writes rather than a
 source, which is what makes it identity under §8 rather than decoration.
 
@@ -43,9 +43,9 @@ means one stopped opting out, which puts the brand hue on a label like
 **(4) One spelling of the hex.** `#FA2D48` lives in `DesignTokens.swift` and
 nowhere else. `CasberiMark` reads `DS.brand`.
 
-**(5) The sheet heads' day word (prd §882, §884).** A sheet has no divider, so
+**(5) The sheet heads' day word.** A sheet has no divider, so
 `ArticleSheetHead`'s eyebrow and the other sheet heads' name lines name the day
-in the divider's pink (§885; the picture head went with prd §1186). It must read
+in the divider's pink (the picture head went with prd §1186). It must read
 `FeedScreen.dayWord` — the divider's own function, which `dayLabel` must
 still delegate to — so the second pink in the app can only ever say a DAY,
 never "4d" or a clock time; and the head may take `DS.headInk` exactly
@@ -102,7 +102,7 @@ def audit(feed: str, tokens: str, mark: str, heads: dict) -> list:
     if hits < 2:
         out.append(
             f"only {hits} of 2 day headers take DS.headInk — a divider slid "
-            "back to the primary ramp (prd §740)"
+            "back to the primary ramp"
         )
 
     # (2) the flag exists on both builders, defaulting true
@@ -115,7 +115,7 @@ def audit(feed: str, tokens: str, mark: str, heads: dict) -> list:
         elif "dated: Bool = true" not in body.group(0):
             out.append(
                 f"{fn} lost `dated: Bool = true` — without the default a new "
-                "chronological room draws a primary-ramp divider (prd §740)"
+                "chronological room draws a primary-ramp divider"
             )
 
     # (3) the named-group callers still opt out
@@ -124,7 +124,7 @@ def audit(feed: str, tokens: str, mark: str, heads: dict) -> list:
         out.append(
             f"{opts} `dated: false` call sites, expected at least "
             f"{MIN_OPT_OUTS} — a group named by something other than time is "
-            "wearing the brand hue (prd §740)"
+            "wearing the brand hue"
         )
 
     # (4) one spelling of the hex
@@ -133,7 +133,7 @@ def audit(feed: str, tokens: str, mark: str, heads: dict) -> list:
     if BRAND_HEX.lower() in strip_comments(mark).lower():
         out.append(
             f"CasberiMark re-spells #{BRAND_HEX} — it reads DS.brand, so the "
-            "mark and the dividers cannot drift to two pinks (prd §740)"
+            "mark and the dividers cannot drift to two pinks"
         )
 
     # (5) each sheet head's day word: the divider's function, in the ink, once
@@ -145,18 +145,18 @@ def audit(feed: str, tokens: str, mark: str, heads: dict) -> list:
         ):
             out.append(
                 f"{name}'s day word is not `FeedScreen.dayWord` in DS.headInk — "
-                "a sheet's pink must name a day the divider's way (prd §882)"
+                "a sheet's pink must name a day the divider's way"
             )
         inks = len(re.findall(r"DS\.headInk", head_code))
         if inks != 1:
             out.append(
                 f"{name} takes DS.headInk {inks} times, expected 1 — the day "
-                "word is a sheet head's only pink (prd §882)"
+                "word is a sheet head's only pink"
             )
     if not re.search(r"func dayLabel\([^)]*\)[^{]*\{\s*Self\.dayWord\(", code):
         out.append(
             "FeedScreen.dayLabel no longer delegates to dayWord — the divider "
-            "and the sheet would name a day two ways (prd §882)"
+            "and the sheet would name a day two ways"
         )
     return out
 
@@ -270,7 +270,7 @@ def main() -> int:
 
     # The All feed's divider moved into its own view in prd §767, so the two
     # label sites span two files; check (1) counts across both.
-    # FeedScreen is split across files (prd §718): every part joins the text.
+    # FeedScreen is split across files: every part joins the text.
     parts = sorted((root / FEED).parent.glob("FeedScreen+*.swift"))
     feed = "\n".join(
         p.read_text(encoding="utf-8", errors="replace")

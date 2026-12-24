@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// The Dodo Payments room head's reading half (2026-09-01, prd §558) — landed
+/// The Dodo Payments room head's reading half (2026-09-01) — landed
 /// rows turned into the card's own value, with every judgement left to
 /// `DodoPaymentsRoom`.
 ///

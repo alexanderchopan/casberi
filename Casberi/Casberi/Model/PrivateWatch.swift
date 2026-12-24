@@ -2,7 +2,7 @@ import BackgroundTasks
 import Foundation
 import SwiftData
 
-/// **THE PRIVATE WATCH, IN THE BACKGROUND (prd §1562).**
+/// **THE PRIVATE WATCH, IN THE BACKGROUND.**
 ///
 /// A `BGAppRefreshTask` (`taskID`, in Info.plist's
 /// `BGTaskSchedulerPermittedIdentifiers`) that looks at the fresh addresses
@@ -14,7 +14,7 @@ import SwiftData
 ///
 /// **Through Tor or not at all.** Every read names a fresh address or the
 /// pool. iOS gives a refresh about 30 s; tor takes 20–97 s to connect on a
-/// cold start (measured, §1554), so the pass waits for Tor for at most
+/// cold start (measured), so the pass waits for Tor for at most
 /// `torShare` of its budget and, if it is not up, asks nothing and ends
 /// (`privateWatch| tor | not ready`): the next foreground does the work.
 /// A process iOS only resumed keeps its running tor and usually gets
@@ -128,7 +128,7 @@ enum PrivateWatch {
               why, budget, roots.count, store.notes.count, fresh.entries.count, String(describing: TorStatus.shared.state))
         #endif
         guard !DemoMode.isActive else { NSLog("privateWatch| demo | nothing asked"); return true }
-        // Your open limit orders (prd §1881): CoW's word on each, told when
+        // Your open limit orders: CoW's word on each, told when
         // one filled or ended (`YourAccountChain.refreshOrders`).
         if !YourAccountOrders.open.isEmpty { await YourAccountChain.refreshOrders() }
         guard !roots.isEmpty || !store.notes.isEmpty || !fresh.entries.isEmpty else {
@@ -181,7 +181,7 @@ enum PrivateWatch {
     }
 
     /// Money that reached one of your private receive addresses since the last
-    /// look (prd §1881): someone paid you, so it is news whether or not you
+    /// look: someone paid you, so it is news whether or not you
     /// are in Casberi. Once per address.
     static func announceArrivals(before: [String: FreshAddress.State], after: [FreshAddress.Entry]) {
         for entry in after where before[entry.id] == .waiting {
@@ -238,7 +238,7 @@ enum PrivateWatch {
         let store = PrivateMoneyStore.shared
         guard let network = PrivacyNetwork.current(debugAsks: PrivateMove.debugNetwork) else { return }
         let pending = PrivateRootKey.roots().filter { !PrivateRootKey.found($0.id) }
-        // "Restoring your private balance" (prd §1567) only where something
+        // "Restoring your private balance" only where something
         // comes back: a root this phone did not make.
         let restoring = pending.contains { !PrivateRootKey.madeHere($0.id) }
         if restoring { store.beginRestore() }
@@ -250,7 +250,7 @@ enum PrivateWatch {
         await store.refresh(force: true)
     }
 
-    /// **CHECKED AGAINST ETHEREUM (prd §1569a), OUTSIDE THE QUEUE.** The
+    /// **CHECKED AGAINST ETHEREUM, OUTSIDE THE QUEUE.** The
     /// notes a read found, checked through Kohaku's verified provider. It
     /// takes a minute on a first read (both trees' logs), so it runs after
     /// `exclusive` has let go: inside it, a Move to private sat on
@@ -261,7 +261,7 @@ enum PrivateWatch {
 
     /// The notes the held rows count (ACTIVE), each with the time its leaf
     /// was stamped with. A pending note may be a send not yet mined, which is
-    /// no leaf yet; a spent one is not in the balance (prd §1569c).
+    /// no leaf yet; a spent one is not in the balance.
     static func counted(_ found: PrivacyEngineWire.Discovered) -> [PrivacyEngineWire.CheckNote] {
         found.notes.filter { $0.status.uppercased() == "ACTIVE" }
             .map { PrivacyEngineWire.CheckNote(commitment: $0.commitment, createdAtBlock: $0.createdAtBlock) }
@@ -363,7 +363,7 @@ enum PrivateWatch {
 
 #if DEBUG
 
-/// **MOVING THE DEVICE-ONLY ACCOUNT IN (prd §1562).** What the account made
+/// **MOVING THE DEVICE-ONLY ACCOUNT IN.** What the account made
 /// before the root holds, approved, is withdrawn through 0xBow's relayer to a
 /// fresh address of the current root, and the watch deposits it from there
 /// into the root's account, as any payment. Face ID opens the device-only

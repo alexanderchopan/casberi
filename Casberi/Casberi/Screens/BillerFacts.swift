@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A BILLER'S PAGE in Addresses (prd §1106): how it bills you, in place of
+/// A BILLER'S PAGE in Addresses: how it bills you, in place of
 /// the address rows a person or a wallet draws. Relationship facts only —
 /// how often, when next, what pays it, since when — and no money: the
 /// address book is a people screen and the Wallet holds the figures (user,

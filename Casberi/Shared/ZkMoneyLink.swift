@@ -29,14 +29,14 @@ enum ZkMoneyLink {
         /// Holds money: its fragment is the claim secret. `kept` is the URL
         /// with the fragment REMOVED — the only form ever stored.
         case payment(kept: String)
-        /// A request as zk.money's Share writes it since (prd §1748):
+        /// A request as zk.money's Share writes it since:
         /// `zk.money/r#…`, a kind byte and a 16-byte seed. It names nothing
         /// by itself; the request is a record on Aztec the seed finds and
         /// opens (`open(fields:short:)`).
         case shortRequest(seed: [UInt8])
     }
 
-    /// **A SHORT LINK (prd §1748, measured 2026-11-11).** `…/r#<17 bytes>`:
+    /// **A SHORT LINK (measured 2026-11-11).** `…/r#<17 bytes>`:
     /// kind 1 is a PAYMENT link — its seed is the claim secret, a bearer
     /// credential exactly as a long `/link#` fragment is — and kind 2 a
     /// request, whose seed only reads what the requester chose to show.
@@ -68,7 +68,7 @@ enum ZkMoneyLink {
 
     /// A zk.money link by its address alone, read or not: what To holds
     /// while a request is looked up, which the sentence names and never
-    /// spells (prd §1751). A tag (`zac.zk.money`) has no scheme and is not one.
+    /// spells. A tag (`zac.zk.money`) has no scheme and is not one.
     static func spellsLink(_ raw: String) -> Bool {
         guard let url = URL(string: raw.trimmingCharacters(in: .whitespacesAndNewlines)),
               url.scheme?.lowercased().hasPrefix("http") == true else { return false }
@@ -96,7 +96,7 @@ enum ZkMoneyLink {
     /// `requestInlineCodec.ts`, formats 1–4): 3 tag, 4 amount (big-endian
     /// bytes), 5 symbol, 6 note, 7 expiry (epoch ms), 9 decimals.
     ///
-    /// **Format 4 (measured 2026-11-11 off a real request, prd §1746):** a
+    /// **Format 4 (measured 2026-11-11 off a real request):** a
     /// 16-byte request id, an 8-byte field 11 this reader does not use, and
     /// NO symbol: the amount is dollars, as zk.money's own page draws it
     /// ("$0.01"). It is what `zk.money/r#<id>` expands to; the short link
@@ -135,7 +135,7 @@ enum ZkMoneyLink {
 
     static let legacyDecimals = 6
 
-    /// **A REQUEST NAMES ITS TOKEN ON AZTEC (prd §1751, measured 2026-11-11
+    /// **A REQUEST NAMES ITS TOKEN ON AZTEC (measured 2026-11-11
     /// off a real format-3 request; user: "it read the address but not the
     /// amount").** zk.money's dollar there is `oxDAI`, what a deposit of DAI
     /// becomes, and its own payer never reads the symbol: it sends the
@@ -146,7 +146,7 @@ enum ZkMoneyLink {
     }
 
     /// How every request row's title begins: the cheap gate before a row's
-    /// link is read again for Pay (prd §1745; `verbs(for:)` runs per row).
+    /// link is read again for Pay (`verbs(for:)` runs per row).
     static let requestTitleLead = "Payment request — "
 
     /// A kept link's title.
@@ -164,7 +164,7 @@ enum ZkMoneyLink {
         }
     }
 
-    /// **A PAID REQUEST SAYS PAID (prd §1752).** "Payment request — 0.01 DAI
+    /// **A PAID REQUEST SAYS PAID.** "Payment request — 0.01 DAI
     /// to zac.zk.money" becomes "Paid — 0.01 DAI to zac.zk.money": the same
     /// one seam, the state leading. A short link's row, kept unread as
     /// "Payment request — zk.money", takes what Send read from it (`asked`
@@ -178,7 +178,7 @@ enum ZkMoneyLink {
         return paidTitleLead + title.dropFirst(requestTitleLead.count)
     }
 
-    /// The line a request's body gains once Pay's send is taken (prd §1745).
+    /// The line a request's body gains once Pay's send is taken.
     static func paidNote(on day: Date) -> String {
         "Paid \(day.formatted(.dateTime.month(.abbreviated).day()))"
     }
@@ -268,7 +268,7 @@ enum ZkMoneyLink {
     }
 }
 
-// MARK: - A short link's record (prd §1748)
+// MARK: - A short link's record
 
 extension ZkMoneyLink {
     /// Opens one record a short link's tag found on Aztec, as zk.money's own

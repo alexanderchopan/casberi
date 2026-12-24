@@ -1,6 +1,6 @@
 # Privacy Pools engine
 
-0xBow's Privacy Pools v2 SDK, with snarkjs and viem, bundled into one script the app runs in a hidden web view (prd §1540).
+0xBow's Privacy Pools v2 SDK, with snarkjs and viem, bundled into one script the app runs in a hidden web view.
 
 | Output | Committed at |
 | --- | --- |

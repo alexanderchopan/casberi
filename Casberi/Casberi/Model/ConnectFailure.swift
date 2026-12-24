@@ -1,7 +1,6 @@
 import Foundation
 
-/// Why a freshly pasted key did not connect, in words that say what to do
-/// (prd §1162).
+/// Why a freshly pasted key did not connect, in words that say what to do.
 ///
 /// The token screen said one sentence for every failure — "That token didn't
 /// work — check it (and your connection) and paste again" — so a key the

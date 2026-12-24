@@ -1,6 +1,6 @@
 import Foundation
 
-/// The words and the order on an account page (prd §639, 2026-09-06) — every
+/// The words and the order on an account page (2026-09-06) — every
 /// fact the chassis draws that is a RULE rather than a view. Kept
 /// Foundation-only so `scripts/account-page-selftest.sh` compiles the shipped
 /// judgement whole rather than a copy of it.
@@ -39,7 +39,7 @@ enum AccountPageShape {
     /// The line under the name, dot excluded (the view draws the dot in the
     /// line's own tone). `now` is injectable so the harness can pin "8m ago".
     ///
-    /// `lands: false` (prd §835) is a seat that lands nothing — the agent
+    /// `lands: false` is a seat that lands nothing — the agent
     /// keys and Apple Intelligence. It never reads, so "Reading · 8m ago"
     /// described work it does not do; it is a switch, and says On or Off.
     static func stateLine(_ state: State, lands: Bool = true, now: Date = .now) -> String {
@@ -121,7 +121,7 @@ enum AccountPageShape {
     /// Where the key lives and the verb that changes it — NEVER a character
     /// of the key. The expiry replaces the place when a provider reports one,
     /// because the date is then the fact that matters. A pasted key that
-    /// syncs (prd §1162) lives in iCloud Keychain, not on one device, and
+    /// syncs lives in iCloud Keychain, not on one device, and
     /// naming the device there would be a fact the app no longer holds.
     static func keyFact(device: String, expires: Date?, synced: Bool = false) -> String {
         if let expires {
@@ -146,13 +146,13 @@ enum AccountPageShape {
         /// The person's own account — the "You" pill.
         let isYou: Bool
         let avatarURL: String?
-        /// **A wallet row wears its own face (prd §690).** The roster row's
+        /// **A wallet row wears its own face.** The roster row's
         /// fallback is the SEAT's icon, which is right for a Hugging Face model
         /// or a Radicle repo and wrong for an address — every row on the
         /// Wallet's page wore the Wallet app icon seventeen times over. Set,
         /// it draws `WalletFace` for the address; nil keeps the seat's icon.
         var faceAddress: String? = nil
-        /// **Followed, or only named (prd §690, §169's two tiers).** The Wallet's
+        /// **Followed, or only named (§169's two tiers).** The Wallet's
         /// directory lists both, and the page's "Watching · N" counted all
         /// seventeen when four were watched. Default true so the other 23
         /// rosters, which list only what they follow, change nothing.

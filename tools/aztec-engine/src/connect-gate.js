@@ -1,4 +1,4 @@
-// WHEN AN APP FINDS CASBERI, AND WHEN IT MAY USE YOUR ACCOUNT (prd §1700j).
+// WHEN AN APP FINDS CASBERI, AND WHEN IT MAY USE YOUR ACCOUNT.
 //
 // An Aztec app finds wallets by broadcasting Aztec's discovery and listing the
 // wallets that answer within ITS OWN window: Dark Forest Aztec waits 5 s, the

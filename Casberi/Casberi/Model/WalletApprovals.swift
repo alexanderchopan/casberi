@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// Token approvals on watched wallets (2026-07-16, prd §84) — the wallet
+/// Token approvals on watched wallets (2026-07-16) — the wallet
 /// bridge's security surface. A new `Approval` / `ApprovalForAll` event on a
 /// watched wallet is a real "while I was away" moment ("Approved Uniswap to
 /// spend unlimited USDC"), so it lands as a thing. Read-only like everything
@@ -63,7 +63,7 @@ enum WalletApprovals {
         /// Chunks one pass may scan (Base's 16 of 50,000 blocks ≈ 18 days).
         var maxChunks = WalletApprovals.maxChunks
         /// Where this chain's LOGS come from when its RPCs cannot serve them
-        /// (prd §797) — World Chain's Blockscout. nil = `eth_getLogs` on `rpcs`.
+        /// — World Chain's Blockscout. nil = `eth_getLogs` on `rpcs`.
         var logsViaBlockscout = false
         /// Whether a host that answers over Tor serves this chain's
         /// owner-filtered approval logs (spec 2026-12-10 item 11). False is
@@ -127,7 +127,7 @@ enum WalletApprovals {
         // Alchemy over Tor, approvals not read.
         Chain(network: "matic-mainnet", chainId: 137,
               rpcs: [alchemy("matic-mainnet")], maxRange: 10, readsLogs: false),
-        // World Chain (prd §797). MEASURED: its public RPCs cap eth_getLogs at
+        // World Chain. MEASURED: its public RPCs cap eth_getLogs at
         // 100 blocks and the app's Alchemy key at 10, so the owner-filtered
         // log reads ride Blockscout (whole-chain ranges, one request) while
         // block numbers, token metadata and block times stay on the Wallet's
@@ -204,7 +204,7 @@ enum WalletApprovals {
     /// out; a door to a 404 would be a dead control.
     ///
     /// Asked as "is this family exactly ENS?" rather than as a list of the
-    /// families to exclude (prd §597). The excluding form was already one
+    /// families to exclude. The excluding form was already one
     /// clause long for Solana, and it fails OPEN: a name service added later
     /// is served to Revoke.cash by default, and `.wei`/`.gwei` — which their
     /// page does not resolve — would have walked straight through it.
@@ -213,7 +213,7 @@ enum WalletApprovals {
     }
 
     /// Every landed approval/Permit2-grant thing on the given wallets whose
-    /// LIVE on-chain state is still active (2026-07-23, prd §196) — the exact
+    /// LIVE on-chain state is still active (2026-07-23) — the exact
     /// read `WalletPrepare`'s own prepare card runs when a thing's sheet
     /// opens, batched here so the Worth-a-look tray can warn about a grant
     /// that's still live without ever warning about one already revoked
@@ -293,10 +293,10 @@ enum WalletApprovals {
 
     /// Each grant's last answer this session, by sourceRef, for a pass whose
     /// host did not answer. Memory only: a grant's live state is not kept
-    /// across launches (§216).
+    /// across launches.
     @MainActor private static var lastChecks: [String: WalletPrepare.Check] = [:]
 
-    /// **ONE GRANT, ONE ROW (prd §1442l).** Every `Approval` event lands as
+    /// **ONE GRANT, ONE ROW.** Every `Approval` event lands as
     /// its own thing — the grant, a revoke (an approval of 0), the grant
     /// again — and each reads the SAME live allowance, so one grant drew three
     /// rows with three Revokes (measured on Base, 2026-10-20). A grant is its
@@ -321,7 +321,7 @@ enum WalletApprovals {
         return order.compactMap { newest[$0] }
     }
 
-    /// The prepare path (`WalletPrepare`, prd §112) rides this same measured
+    /// The prepare path (`WalletPrepare`) rides this same measured
     /// chain table — one table, so a chain added above serves the sync AND the
     /// prepare reads, and a network this table doesn't know honestly can't
     /// prepare. Reads only, like everything on these hosts.
@@ -337,7 +337,7 @@ enum WalletApprovals {
         return await call(chain, method: method, params: params)
     }
 
-    /// An `eth_call` whose revert is an answer too (prd §1629: the Universal
+    /// An `eth_call` whose revert is an answer too (the Universal
     /// Resolver says "a gateway name" by reverting). A revert ends the walk,
     /// since the next host would revert the same way; a host that gave
     /// neither is passed over.
@@ -700,7 +700,7 @@ enum WalletApprovals {
             // token itself).
             let ref = "wallet:\(e.viaPermit2 ? "permit2" : "approval"):\(chain.network):\(e.txHash):\(e.logIndex)"
             guard !existing.contains(ref), seen.insert(ref).inserted else { continue }
-            // A send to a payment-app handle's permission is the send's (prd §2036).
+            // A send to a payment-app handle's permission is the send's.
             if WalletPeerSends.coversApproval(txHash: e.txHash) { continue }
             let thing = Thing(
                 kind: .transaction,
@@ -721,7 +721,7 @@ enum WalletApprovals {
             // An approval names an asset too — "Approved Uniswap to spend
             // unlimited ÚЅDС" is the same lie in a more dangerous sentence,
             // since the thing you're being asked to trust IS the token
-            // (prd §160, added in review 2026-07-21: the transfer arms were
+            // (added in review 2026-07-21: the transfer arms were
             // flagged and this one was not, so the corpus disagreed with
             // itself about the same token).
             if let symbol = meta[e.contract]?.symbol {

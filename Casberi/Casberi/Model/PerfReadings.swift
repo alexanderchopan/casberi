@@ -1,12 +1,12 @@
 import Foundation
 
-/// The phone's own perf numbers, readable ON the phone (prd §623, 2026-09-05).
+/// The phone's own perf numbers, readable ON the phone (2026-09-05).
 ///
 /// **What this closes.** `docs/specs/perf-spec.md` P0 — "baseline the phone" — was
 /// written as a procedure that needs Xcode attached to the device: a Release
 /// scheme, two launch arguments, and somebody reading the console. Every
 /// number in the perf record is Debug on a simulator because that procedure
-/// never ran. MetricKit (§622) fixes half of it: histograms arrive from real
+/// never ran. MetricKit fixes half of it: histograms arrive from real
 /// devices, but at most once a day, aggregated, and only after the build has
 /// been out long enough. This is the other half — the SAME spans, this
 /// launch, this device, on the Diagnostics screen, seconds after they happen.
@@ -171,8 +171,8 @@ enum PerfReadings {
         case "AskFirstPaint": return "Ask → first paint"
         case "AskSettled": return "Ask → settled"
         case "SweepStalls": return "Worst stall during a sweep"
-        case "MoveSend": return "Move: tap → sent (prd §1602)"
-        case "MoveOpen": return "Move: tap → page drawn (prd §2007)"
+        case "MoveSend": return "Move: tap → sent"
+        case "MoveOpen": return "Move: tap → page drawn"
         case "MoveQuote": return "Move: amount → swap quote"
         case "MovePreview": return "Move: sentence → ready to sign"
         case "MoveClosed": return "Move: tap → page closed, signed"

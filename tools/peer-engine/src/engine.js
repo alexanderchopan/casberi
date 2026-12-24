@@ -1,5 +1,5 @@
 // The Peer engine: Peer's own SDK (@zkp2p/sdk, MIT), its SELL half only,
-// for Send to a payment-app handle (prd §2034).
+// for Send to a payment-app handle.
 //
 // It holds no key and signs nothing. It is given no wallet: `prepare` asks
 // Peer to register the payee and hands back the two UNSIGNED transactions
@@ -9,7 +9,7 @@
 import './net.js';
 import { createPeer, apiValidatePayeeDetails, SDK_BUILD_METADATA } from '@zkp2p/sdk';
 
-// The apps Send offers (prd §2034 item 2), A–Z, in US dollars.
+// The apps Send offers, A–Z, in US dollars.
 export const APPS = ['cashapp', 'paypal', 'revolut', 'venmo', 'wise', 'zelle'];
 const API = 'https://api.zkp2p.xyz';
 
@@ -69,7 +69,7 @@ const methods = {
   },
 
   // Does this app know this handle? Peer's own maker check. A handle no app
-  // knows shows no row (prd §2034 item 3). Measured 2026-12-01: Venmo and
+  // knows shows no row. Measured 2026-12-01: Venmo and
   // Revolut answer for real accounts; Cash App answered false even for
   // `$jack`, so Cash App's row stands on the format and the registration
   // in `prepare` is its real check.

@@ -23,7 +23,7 @@ enum CrossSourceEcho {
 }
 
 // `writtenAbout` — "you wrote about this link, somewhere else, years ago"
-// (2026-08-05, prd §307) — retired 2026-08-08 (prd §340), superseded by
+// (2026-08-05) — retired 2026-08-08, superseded by
 // `ThingLinks`'s `.mention` edge on the thing sheet's "Points at this" shelf.
 // It reported only the EARLIEST post carrying this link, as a spec-table row
 // that could not be tapped; `ThingLinks.pointingAt` reports every one of them,

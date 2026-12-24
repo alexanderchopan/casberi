@@ -1,6 +1,6 @@
 import Foundation
 
-/// The US-dollar coins (prd §1090): a quantity of one IS a dollar amount, so a
+/// The US-dollar coins: a quantity of one IS a dollar amount, so a
 /// move in it can be stated in dollars with no rate.
 ///
 /// An EXPLICIT set, never a prefix or substring rule: `hasPrefix("USD")` would
@@ -8,7 +8,7 @@ import Foundation
 /// and this app already raises a `spoofedSymbol` warning for exactly that.
 ///
 /// The stable share it also held (the holdings card's "21% stables") is
-/// deleted with the line that drew it (prd §1309).
+/// deleted with the line that drew it.
 ///
 /// PURE AND FOUNDATION-ONLY, so the shipped source compiles standalone under
 /// `scripts/wallet-viz-selftest.sh`.
@@ -19,7 +19,7 @@ enum WalletStables {
         "USDE", "PYUSD", "TUSD", "FDUSD", "LUSD", "SUSD", "CRVUSD",
         "GHO", "FRAX", "BUSD", "RLUSD", "USDG", "USDP", "GUSD", "USDD", "USD0",
         "DOLA", "MIM", "USDL", "AUSD", "USDF",
-        // Tether's omnichain USDT, what Plasma One settles in (prd §1731): its
+        // Tether's omnichain USDT, what Plasma One settles in: its
         // rows said "−246.31 USDT0" in a column that is dollars.
         "USDT0",
     ]

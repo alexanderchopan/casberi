@@ -1,11 +1,11 @@
 import Foundation
 import SwiftUI
 
-/// The day's shared reading (prd §165, extended §166) — the window the day's
+/// The day's shared reading (extended §166) — the window the day's
 /// news is measured from, the one nameable thing that leads it, and the
 /// wallet's day move. Read by the All feed's Today header (`FeedScreen`,
 /// since §385). It also fed the whisper capsule and the Today brief, until
-/// both went (§550; the brief with the ask, 2026-10-01).
+/// both went (the brief with the ask, 2026-10-01).
 ///
 /// Deterministic by construction (docs/archive/agent-brief.md ruling 1's spine
 /// guarantee — no model anywhere near the launch path): every fragment is a
@@ -138,7 +138,7 @@ enum DayBrief {
     /// "it's now no longer a daily brief, it's a brief whenever you open it").
     /// Naming it by the WEEKDAY claimed a once-a-day artifact, which stopped
     /// being true the moment the agent started opening onto this screen every
-    /// time (§181) — it recomposes from current facts on every rise, so it's a
+    /// time — it recomposes from current facts on every rise, so it's a
     /// standing question, not a dated edition. The `now` parameter is kept
     /// (callers pass it, and a future name may want the moment back) but the
     /// name is deliberately timeless.

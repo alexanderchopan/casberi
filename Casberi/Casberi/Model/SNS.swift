@@ -57,7 +57,7 @@ enum SNS {
     }
 
     /// The `.sol` name an address chose as its primary, or nil — forward-
-    /// verified (prd §599): the name must resolve back to this exact address
+    /// verified: the name must resolve back to this exact address
     /// before it is believed, the bar every other reverse name here meets.
     @MainActor
     static func primaryName(for address: String) async -> String? {

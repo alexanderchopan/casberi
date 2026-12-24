@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// The preparing surface (2026-07-17, prd §112) — the smart-account line the
+/// The preparing surface (2026-07-17) — the smart-account line the
 /// wallet bridge holds: Casberi READS on-chain state and PREPARES transactions,
 /// and a signature always happens somewhere else (a wallet app, Revoke.cash).
 /// Nothing here can move funds: every call is a keyless JSON-RPC read on the
@@ -42,7 +42,7 @@ enum WalletPrepare {
         /// digits. nil for an allowance or a collection grant. Like `forAll`,
         /// it has no amount: `allowanceRaw` stays 0.
         var tokenWord: String? = nil
-        /// The live allowance, in the token's RAW units (2026-08-03, prd §292).
+        /// The live allowance, in the token's RAW units (2026-08-03).
         ///
         /// This read has always happened — `active` is literally this number
         /// tested against zero — and the amount was discarded on the way out.
@@ -66,7 +66,7 @@ enum WalletPrepare {
         /// The prepared revoke as a wallet-ready JSON object — nil when the
         /// grant is no longer active (nothing left to prepare).
         let transactionJSON: String?
-        /// The same revoke as the call your own account makes (prd §1437):
+        /// The same revoke as the call your own account makes:
         /// the contract and its calldata, hex. nil with `transactionJSON`.
         var revokeTo: String? = nil
         var revokeData: String? = nil
@@ -113,7 +113,7 @@ enum WalletPrepare {
     /// the receipt over Tor (1–3s a read) before the allowance it was there
     /// for. Kept as "<contract>|<1 forAll, 0 not>" by the thing's sourceRef,
     /// and only after the log was checked against the thing's own owner and
-    /// spender. The live allowance is still read every time (§216).
+    /// spender. The live allowance is still read every time.
     private static let logFactsKey = "wallet.prepare.logFacts.v1"
     @MainActor private static var logFacts: [String: String] =
         (UserDefaults.standard.dictionary(forKey: logFactsKey) as? [String: String]) ?? [:]
@@ -201,7 +201,7 @@ enum WalletPrepare {
     @MainActor
     static func outcome(for thing: Thing, quoteFee: Bool = true) async -> Outcome {
         // Build 256: a detached Task runs LATER than it was created, so this
-        // row can already be deleted by the time this line does (prd §297).
+        // row can already be deleted by the time this line does.
         guard thing.isLive else { return .fail("That thing is no longer here.") }
         guard applies(to: thing) else { return .fail("not an approval thing") }
         return await outcome(for: Grant(thing), quoteFee: quoteFee)

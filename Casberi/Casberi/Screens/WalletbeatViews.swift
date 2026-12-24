@@ -1,6 +1,6 @@
 import SwiftUI
 
-// The shared pieces every Walletbeat surface draws (prd §419).
+// The shared pieces every Walletbeat surface draws.
 //
 // THE ONE RULE THESE VIEWS ENFORCE: a ratings bar is drawn only when Walletbeat has judged
 // enough of a wallet for its shape to mean anything (`WalletbeatCoverage.showsShape`).
@@ -53,7 +53,7 @@ struct WalletbeatBar: View {
 			}
 		}
 		.frame(height: height)
-		// §299: a drawing sized from data earns an entrance, and it wipes from the leading
+		// a drawing sized from data earns an entrance, and it wipes from the leading
 		// edge so the segments arrive in the order they are read — pass, then partial,
 		// then fail, then the grey of what nobody has judged. Honours Reduce Motion.
 		.chartWipe(reduceMotion: reduceMotion)
@@ -227,7 +227,7 @@ enum WalletbeatCopy {
 	/// states a rating as the app's own finding.
 	static let attribution = String(localized: "Walletbeat's ratings, not ours")
 
-	/// That a wallet app announced itself to this device over WalletConnect (prd §430).
+	/// That a wallet app announced itself to this device over WalletConnect.
 	///
 	/// DELIBERATELY NOT §422's "You use this", which the incident row wears. That phrase
 	/// means "an incident about a wallet you WATCH" — a fact about your watch list — and

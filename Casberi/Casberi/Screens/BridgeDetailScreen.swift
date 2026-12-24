@@ -5,7 +5,7 @@ import SwiftData
 /// controls: Reconnect when broken, Pause, Disconnect with keep-or-purge. No "ask before acting" switch, and the reason has narrowed
 /// rather than gone away (2026-08-29): no bridge writes back to a SOURCE, so a
 /// per-bridge writes toggle would still be a dead control. The one write this
-/// app can make — Safe's co-signature (prd §425/§426) — is not governed by a
+/// app can make — Safe's co-signature — is not governed by a
 /// standing switch by design: it is asked for per transaction, on the sheet,
 /// behind Face ID, which is a stronger consent than a toggle set once and
 /// forgotten. A writes toggle returns only if a bridge ever gains a write that
@@ -50,7 +50,7 @@ struct BridgeDetailScreen: View {
     /// sentences, not scopes, the store's own.
     @ViewBuilder private func actBlock(_ bridge: BridgeApp) -> some View {
         if bridge.status == .attention {
-            // The component, not a glass pill (prd §613). This
+            // The component, not a glass pill. This
             // is a manage page's one verb, which is what §190
             // made the slab FOR — and glass is the floating
             // layer's material by §8, never content's.

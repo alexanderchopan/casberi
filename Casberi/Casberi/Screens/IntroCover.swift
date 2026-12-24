@@ -3,8 +3,8 @@ import SwiftData
 
 /// **THE FIRST SCREEN: EVERY LOGO SAYS SOMETHING (owner, 2026-12-20:
 /// "perhaps they could be like widget chat bubbles that each filld someone and
-/// populate the screen").** It replaced the rain of the whole catalogue
-/// (§1083), which stopped saying anything once the apps were money apps only.
+/// populate the screen").** It replaced the rain of the whole catalogue,
+/// which stopped saying anything once the apps were money apps only.
 /// Home's bubbles land one at a time, told on the left and yours on the right,
 /// one for every money app, the older ones leaving off the top, and end on
 /// Home's own "Make private" line. They are a picture, not
@@ -503,7 +503,7 @@ struct IntroCover: View {
                 onStart()
                 return
             }
-            // **NO DEMO BEGINS HERE (prd §1741).** The cover lifts into the
+            // **NO DEMO BEGINS HERE.** The cover lifts into the
             // person's own empty Feed, which says what to do next. A demo
             // already running (`-demoEnter`, or one begun before this build)
             // still pours under the cover, so the page behind is full.
@@ -554,7 +554,7 @@ struct IntroCover: View {
     @MainActor
     static func holdsYourOwn(store: BridgeStore, context: ModelContext) -> Bool {
         // Before the first unlock nothing saved can be read, so an empty
-        // read proves nothing (prd §1361): no demo over a list not yet seen.
+        // read proves nothing: no demo over a list not yet seen.
         guard UIApplication.shared.isProtectedDataAvailable else { return true }
         store.hydrateIfNeeded()
         if !store.bridges.isEmpty { return true }

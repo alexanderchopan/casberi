@@ -1,13 +1,13 @@
 import Foundation
 
 /// Where your own node's addresses are kept, and the check an address must
-/// pass before it is (prd §1509 item 5, §1517). `YourAccountChain.rpc` reads
+/// pass before it is. `YourAccountChain.rpc` reads
 /// `settings` on every request, so it is held in memory behind a lock and
 /// written through `DefaultsWrite` (`defaults-lock-audit.py`).
 enum OwnNodeStore {
     /// The service every request to your node names to `NetworkLedger`: the
     /// address is typed by you, so `NetworkReach` declares the family, not
-    /// the host (the §289 rule, prd §989).
+    /// the host (the §289 rule).
     static let service = "Your own node"
     private static let key = "yourAccount.ownNode"
     private static let lock = NSLock()
@@ -36,7 +36,7 @@ enum OwnNodeStore {
         return (OwnNode.verdict(expected: chainId, chainId: await chain, block: await block), url)
     }
 
-    /// **AZTEC, ONE MORE NETWORK (prd §1700f item 3).** Kept under the
+    /// **AZTEC, ONE MORE NETWORK.** Kept under the
     /// rollup's version, Aztec mainnet's identity as a chain id is Ethereum's.
     static let aztecKey = 2_070_860_440
     static var aztecNode: String? { settings.address(for: aztecKey) }

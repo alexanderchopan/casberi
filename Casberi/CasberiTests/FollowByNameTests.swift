@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Casberi
 
-/// **A Feed section's + is its category's follow-by-name apps** (prd §1300).
+/// **A Feed section's + is its category's follow-by-name apps**.
 ///
 /// The list is derived, so what can go wrong is a row that never draws or
 /// draws and opens nothing: an app renamed in the catalogue, an app filed in

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The type ramp — **ONE FAMILY, AND A ROW IS 20 OVER 15** (2026-12-16).
 ///
-/// What follows is the 2026-08-29 history (prd §532). The five sizes it
+/// What follows is the 2026-08-29 history. The five sizes it
 /// names did not hold: the ramp grew back to fourteen, one page at a time,
 /// until the same token read at 17 on Move and 20 on Home. Rows are 20/15
 /// everywhere now, and `design-ramp-audit.py` check 6 holds the sizes to a
@@ -25,7 +25,7 @@ import SwiftUI
 ///     17  body      running text, row titles (semibold), a row's figure (bold)
 ///     24  title     a card's name
 ///     40  head      the one head on a tray, a sheet or a room
-///     64  crown     money, one per surface (§506)
+///     64  crown     money, one per surface
 ///
 /// Steps: 1.42 · 1.41 · 1.67 · 1.60. The span from caption to crown is 5.3×,
 /// against roughly 4.4× before — **further apart AND fewer**, which is the whole
@@ -98,7 +98,7 @@ struct DSTextStyle {
     /// `scripts/design-ramp-audit.py`, so a new widget rung cannot forget it.
     var macScales = true
 
-    /// The Mac's own point scale (prd §631).
+    /// The Mac's own point scale.
     ///
     /// `TARGETED_DEVICE_FAMILY` includes family 6 (Optimized for Mac), so a
     /// point here is an AppKit point at 1:1 — the app's 17pt reading band
@@ -133,7 +133,7 @@ struct DSTextStyle {
     /// rows at 12, under it.
     static let macScale: CGFloat = 0.76
 
-    /// **NOTHING DRAWS UNDER 11pt ON THE MAC (prd §1742).** 0.76 was chosen
+    /// **NOTHING DRAWS UNDER 11pt ON THE MAC.** 0.76 was chosen
     /// for the title and the rows (34→26, 17→13) and took the 12pt rungs to
     /// 9: the app's name over every Feed row, every time, the rail's words.
     /// macOS's own smallest label is 10–11pt, and Figtree at 9 beside it read
@@ -185,7 +185,7 @@ struct DSTextStyle {
     }
 }
 
-/// The family, and the weight→face table (prd §532).
+/// The family, and the weight→face table.
 ///
 /// **Five faces, resolved BY NAME rather than by trait.** The five statics are
 /// instanced with typographic family/subfamily names (name IDs 16/17) so
@@ -239,7 +239,7 @@ enum DSFont {
 extension DSTextStyle {
     // ============================================================= 64 · CROWN
     /// The one figure that IS the surface — the wallet total, a room's headline
-    /// number. **One per card, sheet or room** (§506): the hierarchy this makes
+    /// number. **One per card, sheet or room**: the hierarchy this makes
     /// is WITHIN a surface, and you never see two crowns at once, so a second
     /// room having its own flattens nothing while a second on the SAME surface
     /// is the real defect.
@@ -267,7 +267,7 @@ extension DSTextStyle {
     static let monoCode40 = DSTextStyle(size: 40, weight: .bold, tracking: 0, lineHeight: 44, relative: .largeTitle, monospaced: true)
 
     // ============================================================ 34 · SCREEN
-    /// A SCREEN'S NAME (prd §915), and nothing else. Apple's large title at
+    /// A SCREEN'S NAME, and nothing else. Apple's large title at
     /// Apple's size: the one rung above a section (`heading24`) and below the
     /// head's statement (`heading40`), so a screen, its sections and its
     /// switcher stand on three rungs instead of one. `DSRoomTitleRow` draws
@@ -275,20 +275,20 @@ extension DSTextStyle {
     static let heading34 = DSTextStyle(size: 34, weight: .bold, tracking: 0, lineHeight: 41, relative: .largeTitle)
 
     // ============================================================ 32 · SENTENCE
-    /// MOVE'S SENTENCE (prd §1888): one quiet paragraph, regular weight, so
+    /// MOVE'S SENTENCE: one quiet paragraph, regular weight, so
     /// it reads as words, not as a heading broken into pieces.
     static let sentence32 = DSTextStyle(size: 32, weight: .regular, tracking: 0, lineHeight: 38, relative: .largeTitle)
 
     // ============================================================ 28 · LEAD
-    /// A room lead's statement when it has room to grow (prd §1006): the
+    /// A room lead's statement when it has room to grow: the
     /// large tier of `FeedLedeCard`'s fit ladder. It was `heading40`, so the
     /// card set its words above the screen's own name (`heading34`) and the
     /// page's hierarchy inverted on every room. Under the screen's name, over
     /// a section's (`heading24`). `heading28` was retired by §762 as a second
     /// name for 40; this is a different size, so the name is free again.
     static let heading28 = DSTextStyle(size: 28, weight: .bold, tracking: 0, lineHeight: 34, relative: .title1)
-    /// Money at the lead's size: a Holdings row worth a tenth of its view
-    /// (prd §2055). Bold, as every price under 40 is, so a figure never
+    /// Money at the lead's size: a Holdings row worth a tenth of its view.
+    /// Bold, as every price under 40 is, so a figure never
     /// weighs less than the `price20` rows under it.
     static let price28 = DSTextStyle(size: 28, weight: .bold, tracking: 0, lineHeight: 34, relative: .title1)
 
@@ -306,7 +306,7 @@ extension DSTextStyle {
     /// rungs are named for what they draw again, and `design-ramp-audit.py`
     /// check 6 fails a size the ramp does not list.
 
-    /// Emphasis at the row size: a day over its rows (prd §740), a heading
+    /// Emphasis at the row size: a day over its rows, a heading
     /// inside running text, a sheet's field name, a switcher. `heading17` was
     /// this rung's job at 17 and folded in.
     static let heading20 = DSTextStyle(size: 20, weight: .semibold, tracking: 0, lineHeight: 25, relative: .title3)
@@ -317,30 +317,30 @@ extension DSTextStyle {
     /// post's own words, a sheet's lead summary. What separates it from
     /// `body20` is air, not size.
     static let reading20 = DSTextStyle(size: 20, weight: .regular, tracking: 0, lineHeight: 30, relative: .body)
-    /// A short thing's words in the box's poster tier (prd §1734).
+    /// A short thing's words in the box's poster tier.
     static let reading22 = DSTextStyle(size: 22, weight: .regular, tracking: 0, lineHeight: 30, relative: .title2)
     /// A row's figure, bold at the row size, so a row is two sizes, not four.
     static let price20 = DSTextStyle(size: 20, weight: .bold, tracking: 0, lineHeight: 25, relative: .body)
     /// Monospaced body — command cards, diagnostic log lines.
     static let mono20 = DSTextStyle(size: 20, weight: .regular, tracking: 0, lineHeight: 27, relative: .body, monospaced: true)
-    /// A deposit address read against another wallet's, in groups of four
-    /// (prd §1928): the plate's one subject.
+    /// A deposit address read against another wallet's, in groups of four:
+    /// the plate's one subject.
     static let mono24 = DSTextStyle(size: 24, weight: .regular, tracking: 0, lineHeight: 34, relative: .title2, monospaced: true)
 
     // ============================================================= 15 · LINE
     /// A row's second line, its time and its count; running metadata.
     static let subhead15 = DSTextStyle(size: 15, weight: .regular, tracking: 0, lineHeight: 20, relative: .subheadline)
-    /// A label, chip, tag, stamp or a row's trailing fact (prd §1818) — medium,
+    /// A label, chip, tag, stamp or a row's trailing fact — medium,
     /// because a caption that is a NAME needs the weight. `label12` and
     /// `fact15` folded in.
     static let label15 = DSTextStyle(size: 15, weight: .medium, tracking: 0, lineHeight: 20, relative: .subheadline)
-    /// A row tile's word (prd §1336), bold at the line size.
+    /// A row tile's word, bold at the line size.
     static let tile15 = DSTextStyle(size: 15, weight: .bold, tracking: 0, lineHeight: 19, relative: .subheadline)
     /// Monospaced line — an address or a code under a row's title.
     static let mono15 = DSTextStyle(size: 15, weight: .regular, tracking: 0, lineHeight: 20, relative: .subheadline, monospaced: true)
 
     /// The dock tile's caption — the ONE rung under the 12pt caption tier
-    /// (prd §662, 2026-09-09), and it is sized by the tile, not the reader.
+    /// (2026-09-09), and it is sized by the tile, not the reader.
     /// A category chip is a fixed 56pt tile with a glyph over its word, the
     /// way a tab bar item is, and "Shopping" at 12pt medium is 56pt wide — the
     /// tile itself. At 10pt it is 47. The tier was consolidated at 12 so a row
@@ -355,7 +355,7 @@ extension DSTextStyle {
     static let badgeInitial12 = DSTextStyle(size: 12, weight: .bold, tracking: 0, lineHeight: 16, relative: .caption1)
 
     // ======================================================== OUTSIDE THE FIVE
-    // `flourish148` WAS HERE and is deleted (prd §585, 2026-09-03). Its own
+    // `flourish148` WAS HERE and is deleted (2026-09-03). Its own
     // doc named its single purpose — "the onboarding step card's giant
     // background numeral" — and that card went with the onboarding fork in
     // §563, leaving the app's loudest rung with ZERO callers.
@@ -460,12 +460,12 @@ extension View {
     /// and that is deliberate: `relative:` is a real judgement and 150 hand-made
     /// judgements is how a ramp drifts.
     ///
-    /// **A glyph stays an SF SYMBOL and therefore stays SF** (prd §532) — the
+    /// **A glyph stays an SF SYMBOL and therefore stays SF** — the
     /// brand family has no symbol set, so this is the one place two families
     /// deliberately sit side by side. It is also the thing to re-eyeball first
     /// on a device: SF's optical metrics no longer match the text beside them.
     ///
-    /// **It takes a rung, never a number (prd §762).** Text went to five sizes
+    /// **It takes a rung, never a number.** Text went to five sizes
     /// in §532 and glyphs were left spelling their own: twenty literal sizes
     /// from 9 to 38 across 85 files, the drift `DS.Face` and `DS.Mark` were
     /// each cut to stop. A `CGFloat` parameter is what let it happen, so the
@@ -475,7 +475,7 @@ extension View {
     }
 }
 
-/// The glyph ramp (prd §762) — an SF Symbol's size, named for the text it
+/// The glyph ramp — an SF Symbol's size, named for the text it
 /// stands beside. Seven rungs where there were twenty literals; each old size
 /// went to the nearest rung (9–10 tick, 11–13 caption, 14–16 subhead, 17–19
 /// body, 20–24 title, 26–30 feature, 34–38 hero), so nothing moved more than
@@ -514,7 +514,7 @@ private struct DSGlyphModifier: ViewModifier {
     let weight: Font.Weight
     @Environment(\.sizeCategory) private var sizeCategory
 
-    /// The Mac takes the ramp's own point scale (prd §631). A glyph that held
+    /// The Mac takes the ramp's own point scale. A glyph that held
     /// its size while every label beside it shrank would break the icon↔label
     /// pairing this modifier exists to hold — the same failure in the other
     /// direction from the one that created it.
@@ -532,7 +532,7 @@ private struct DSGlyphModifier: ViewModifier {
     }
 }
 
-/// Digits that do not reflow, conditionally (2026-08-27, prd §501).
+/// Digits that do not reflow, conditionally (2026-08-27).
 ///
 /// `monospacedDigit()` takes no argument, so a caller that wants tabular
 /// figures only sometimes — a countdown inside its last ten seconds, and
@@ -546,7 +546,7 @@ private struct DSGlyphModifier: ViewModifier {
 /// defect that exists nowhere else.
 ///
 /// It survives the move to Figtree because Figtree ships `tnum` — verified in
-/// the font's own GSUB table before the family was adopted (prd §532).
+/// the font's own GSUB table before the family was adopted.
 private struct TabularDigits: ViewModifier {
     let on: Bool
 

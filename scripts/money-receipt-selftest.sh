@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi money-receipt self-test — the SHIPPED pure judgement behind every
-# money thing's sheet hero (prd §369, 2026-08-12):
+# money thing's sheet hero (2026-08-12):
 #
 #   Casberi/Casberi/Model/MoneyReceipt.swift
 #   Casberi/Casberi/Model/MoneyCommentary.swift
@@ -39,7 +39,7 @@ cd "$(dirname "$0")/.."
 
 RECEIPT="Casberi/Casberi/Model/MoneyReceipt.swift"
 SAYS="Casberi/Casberi/Model/MoneyCommentary.swift"
-# The one title seam (prd §915), Foundation-only: a price rise's title is
+# The one title seam, Foundation-only: a price rise's title is
 # its name half (prd §1357.4), read through `TitleSeam.split`, never by hand.
 SEAM="Casberi/Casberi/Model/TitleSeam.swift"
 SOURCE="Casberi/Casberi/Model/MoneyReceiptSource.swift"
@@ -92,7 +92,7 @@ grep -qE 'accessibilityValue\(Text\((verbatim: \[?)?receipt\.spokenValue' "$CARD
 [[ $(grep -c 'accessibilityChartDescriptor(self)' "$CARD") -eq 2 ]] \
   || { echo "✗ ReceiptFlowStrip/ReceiptBars no longer carry an AXChartDescriptor"; exit 1; }
 
-# 2. THERE IS NO PAPER AND NO TEAR (prd §583, 2026-09-03). This block used to
+# 2. THERE IS NO PAPER AND NO TEAR (2026-09-03). This block used to
 #    assert the opposite — that `ReceiptPaper.tear` stayed an animatable
 #    fraction, that it ran on `DS.Motion.tear`, and that Reduce Motion was
 #    honoured. All three are now inverted rather than deleted, because the
@@ -109,11 +109,11 @@ grep -qE 'accessibilityValue\(Text\((verbatim: \[?)?receipt\.spokenValue' "$CARD
 # air a fixed box held under a three-line receipt was the complaint), and the
 # state is the head's word, never a Details row.
 grep -q 'padding(.horizontal, DSRoomChassis.leadInset)' "$CARD" \
-  || { echo "✗ MoneySheetHead no longer stands in the lead's column (prd §1394)"; exit 1; }
+  || { echo "✗ MoneySheetHead no longer stands in the lead's column"; exit 1; }
 ! grep -q 'label: String(localized: "Status"),$' "$SHEET" \
-  || { echo "✗ the state is a Details row again — the head says it once (prd §1394)"; exit 1; }
+  || { echo "✗ the state is a Details row again — the head says it once"; exit 1; }
 grep -q 'case .settled, .filled: return nil' "$CARD" \
-  || { echo "✗ a settled receipt draws a state word — it says so by saying nothing (prd §1394)"; exit 1; }
+  || { echo "✗ a settled receipt draws a state word — it says so by saying nothing"; exit 1; }
 # WHAT THE TEAR SAID, THE STAMP MUST GO ON SAYING. This is the load-bearing
 # half of §583: the edge carried finality, and deleting it was only safe
 # because every state that resolves to `.open` also stamps a word in a
@@ -124,11 +124,11 @@ grep -q 'case .settled, .filled: return nil' "$CARD" \
 MODEL="Casberi/Casberi/Model/MoneyReceipt.swift"
 quiet_arm=$(grep -o 'case \.refund: *return \.quiet' "$MODEL" | head -1)
 [[ -n "$quiet_arm" ]] \
-  || { echo "✗ the quiet stamp arm changed — an unfinished receipt may now stamp quietly (prd §583)"; exit 1; }
+  || { echo "✗ the quiet stamp arm changed — an unfinished receipt may now stamp quietly"; exit 1; }
 grep -qE 'case \.pending, \.settling, \.screening(, \.sending)?: *return \.waiting' "$MODEL" \
-  || { echo "✗ pending/settling/screening no longer stamp in attention ink (prd §583)"; exit 1; }
+  || { echo "✗ pending/settling/screening no longer stamp in attention ink"; exit 1; }
 grep -qE 'case \.yourTurn, \.needsProof, \.openPosition: *return \.urgent' "$MODEL" \
-  || { echo "✗ yourTurn/needsProof/openPosition no longer stamp urgent (prd §583)"; exit 1; }
+  || { echo "✗ yourTurn/needsProof/openPosition no longer stamp urgent"; exit 1; }
 # The haptic has somewhere to land. The bus is global but the MAPPING is a view
 # modifier, and a `.sheet` covers the one RootShell attaches — so without this
 # every DSHaptic call in the thing sheet bumps a counter nothing listens to,
@@ -207,7 +207,7 @@ fi
 grep -q 'static func receiptPour' "$TOKENS" \
   || { echo "✗ DS.receiptPour is gone — the pour would be raw hex in a view"; exit 1; }
 if grep -qE '#[0-9a-fA-F]{6}' "$CARD"; then
-  echo "✗ the receipt file holds raw hex (§8: every value routes through a token)"; exit 1
+  echo "✗ the receipt file holds raw hex (every value routes through a token)"; exit 1
 fi
 
 # The two parsers that survived the stage retirement, and the two readers that
@@ -247,7 +247,7 @@ if grep -qE 'title\.(hasPrefix|contains|range\(of:)' "$TMP/source-bare.swift"; t
   echo "✗ MoneyReceiptSource parses the title — facts come off stamped fields"; exit 1
 fi
 
-# NO FIGURE ON THE LOCK SCREEN (§374). Comment-stripped, because all three of
+# NO FIGURE ON THE LOCK SCREEN. Comment-stripped, because all three of
 # these files explain the rule by naming exactly what they must not carry — the
 # Obsidian/Cursor lesson, earned a fifth time.
 for f in "$ACTATTR" "$ACTVIEW"; do
@@ -257,7 +257,7 @@ for f in "$ACTATTR" "$ACTVIEW"; do
   fi
 done
 
-# --- every Wallet app opens a receipt (prd §1341) ---------------------------
+# --- every Wallet app opens a receipt ---------------------------
 # "they all look like that" (user, 2026-10-16): a Lightning payment (the seat
 # is deleted since 2026-11-09) and an
 # Acorns account under Home's Transactions opened the GENERIC sheet, because
@@ -337,7 +337,7 @@ grep -q 'if moneyReceipt.form == .record {' "$SHEET" \
 grep -q 'let moves = Self.walletMoves(all)' "Casberi/Casberi/Screens/FeedScreen+WalletPages.swift" \
   && grep -q 'walletSeeAllSection(older:' "Casberi/Casberi/Screens/FeedScreen+WalletPages.swift" \
   && grep -q 'FeedScreen.walletMoves(all.live)' "Casberi/Casberi/Screens/WalletHistoryScreen.swift" \
-  || { echo "✗ Transactions or its history lists states again (prd §1341)"; exit 1; }
+  || { echo "✗ Transactions or its history lists states again"; exit 1; }
 # --- the harness ------------------------------------------------------------
 cat > "$TMP/main.swift" <<'SWIFT'
 import Foundation
@@ -381,7 +381,7 @@ do {
     let spoof = MoneyReceipt.split("4,672 USDT Staked • gitos.org")
     check(spoof.unit == nil, "a spoofed token name yields NO unit")
     check(spoof.number.contains("gitos.org"), "the spoof stays inside the clamped number")
-    check(MoneyReceipt.split("317.78 MAG7").unit == "MAG7", "a ticker with a digit reads (prd §1373)")
+    check(MoneyReceipt.split("317.78 MAG7").unit == "MAG7", "a ticker with a digit reads")
     check(MoneyReceipt.split("100 2024").unit == nil, "a bare number is not a unit")
     check(MoneyReceipt.split("5 VERYLONGTICKERNAME").unit == nil, "an over-long unit is refused")
     check(MoneyReceipt.split(nil).number == "", "nil amount is empty, not a crash")
@@ -474,11 +474,11 @@ do {
     let generic = MoneyReceipt.compose(bare)
     check(generic?.amount == nil, "with no stamped figure there is no headline number")
     // Titled by its own sentence (prd §1357.1), never "In your wallet" or the
-    // wallet's name, and the box does not say the sentence again (§1360).
+    // wallet's name, and the box does not say the sentence again.
     check(generic?.party == "Received 0.9962 ETH from maria.eth", "it is titled by its own sentence")
     check(generic?.titleFallback == nil, "and the box does not restate it")
 
-    // SETTLED ONLY WHEN IT SETTLED (prd §83): a trade with no direction and
+    // SETTLED ONLY WHEN IT SETTLED: a trade with no direction and
     // no figure states no status; one with a stamped direction does.
     var trade = MoneyReceipt.Facts(source: "Wallet", title: "Bought SOL")
     trade.capturedAt = realAt(1)
@@ -489,7 +489,7 @@ do {
     trade.capturedAt = Date().addingTimeInterval(86_400 * 3)
     check(MoneyReceipt.compose(trade)?.stamp == nil, "a row dated ahead is never settled")
 
-    // Deadlines are moments, not receipts (prd §83).
+    // Deadlines are moments, not receipts.
     for ref in ["hyperliquid:unlock:0xme:0xv", "wallet:ensexpiry:quillmark.eth",
                 "aerodrome:vote:0xme:4821", "demo:aerodrome:vote:0xme:1"] {
         var ahead = MoneyReceipt.Facts(source: "Wallet", title: "Staked HYPE unlocks")
@@ -522,7 +522,7 @@ do {
     check(settling.finality == .open, "and is NOT torn off")
     check(settling.sentence.contains("Block 959,701"), "the block is the sentence's subject")
     check(settling.secondary == nil,
-          "no line narrates the missing dollar figure (prd §1416)")
+          "no line narrates the missing dollar figure")
 
     f.settling = false
     check(MoneyReceipt.compose(f)?.finality == .torn, "once settled, it tears")
@@ -640,7 +640,7 @@ do {
     check(unshield.subject == .named("Railgun"), "an unshield wears Railgun's mark")
     check(unshield.mine == nil, "and no person badge")
     check(unshield.finality == .torn, "the arrival is final — privacy is not incompleteness")
-    check(unshield.stamp == .unshielded, "and it is stamped UNshielded, never shielded (prd §83)")
+    check(unshield.stamp == .unshielded, "and it is stamped UNshielded, never shielded")
     check(unshield.secondary?.contains("not where from") == true,
           "the second line states the ceiling")
 
@@ -652,7 +652,7 @@ do {
     check(shield?.stamp == .shielded, "a shield is stamped shielded")
 }
 
-// MARK: Wise (prd §1332)
+// MARK: Wise
 
 do {
     var f = MoneyReceipt.Facts(source: "Wise", title: "Needs attention · £200.00 → €235.00 · Deposit")
@@ -709,7 +709,7 @@ do {
 
     f.signaturesHave = 1
     check(MoneyReceipt.compose(f)?.secondary?.contains("one more") == false, "two short is not 'one more'")
-    // FULLY SIGNED IS NOT EXECUTED (prd §83): a queue row is waiting until the
+    // FULLY SIGNED IS NOT EXECUTED: a queue row is waiting until the
     // bridge lands its outcome.
     f.signaturesHave = 3
     f.tags = []
@@ -858,14 +858,14 @@ do {
     }
     check(head.contains("2,480"), "0.5 ETH for 1,240 USDC is 2,480 per ETH, grouped")
     if case .rate(let back, _)? = MoneyCommentary.rate(out: "1,240 USDC", into: "0.5 ETH") {
-        check(back.hasPrefix("1 ETH = 2,480 USDC"), "a rate under one is said from the other side (prd §1373)")
+        check(back.hasPrefix("1 ETH = 2,480 USDC"), "a rate under one is said from the other side")
     } else { check(false, "a USDC-for-ETH rate composes") }
     let venue = MoneyReceipt.compose(MoneyReceipt.Facts(source: "Wallet",
         title: "Swapped 1,240 USDC → 0.4962 ETH on Uniswap"))
-    check(venue?.party == "Swapped USDC for ETH", "a venue is no leg: the trade names its tokens (prd §1373)")
+    check(venue?.party == "Swapped USDC for ETH", "a venue is no leg: the trade names its tokens")
     let digit = MoneyReceipt.compose(MoneyReceipt.Facts(source: "Wallet",
         title: "Swapped 317.78 MAG7 → 3,869,551 MUSEGOD"))
-    check(digit?.party == "Swapped MAG7 for MUSEGOD", "a ticker with a digit titles its trade (prd §1373)")
+    check(digit?.party == "Swapped MAG7 for MUSEGOD", "a ticker with a digit titles its trade")
     check(head.contains("ETH") && head.contains("USDC"), "both units are named")
     check(MoneyCommentary.rate(out: "0.5", into: "1,240 USDC") == nil,
           "a leg with no unit yields no rate")
@@ -981,7 +981,7 @@ do {
           "a figureless receipt speaks its title")
 }
 
-// MARK: every Wallet app (prd §1341)
+// MARK: every Wallet app
 
 do {
     // Privy: what moved in an app's wallet.
@@ -992,7 +992,7 @@ do {
     pv.usd = 12.4
     pv.authorHandle = "Zora"
     let p = MoneyReceipt.compose(pv)
-    check(p?.party == "Received 0.6974 ZORA", "an app wallet's move is titled by what moved (prd §1357)")
+    check(p?.party == "Received 0.6974 ZORA", "an app wallet's move is titled by what moved")
     check(p?.amount?.number == "+0.6974" && p?.amount?.unit == "ZORA", "the token amount, signed")
     check(p?.secondary?.contains("12.40") == true, "worth at landing")
     check(p?.mine == nil, "an app's wallet is not one you watch: no tucked face")
@@ -1011,7 +1011,7 @@ do {
     check(plasma?.lead == "Spent with Plasma One", "the lead completes itself with the card")
 }
 
-// MARK: readings — where things stand, not what happened (prd §1341)
+// MARK: readings — where things stand, not what happened
 
 do {
     var ac = MoneyReceipt.Facts(source: "Acorns", title: "Checking — $191.40")
@@ -1062,7 +1062,7 @@ do {
           "nor a state: Holdings' accounts never list it")
     check(!MoneyReceipt.isOffer(ref: "cardpointers:tx:42"), "the card's own charges stay moves")
 
-    // One move, one row (prd §1829): the seat's deposit row is the twin of
+    // One move, one row: the seat's deposit row is the twin of
     // your private move's own row on the same transaction.
     let tx = "0x" + String(repeating: "ab", count: 32)
     let other = "0x" + String(repeating: "cd", count: 32)
@@ -1164,17 +1164,17 @@ mutate "a screening deposit reads as final" receipt \
   'finality: .torn,
             hue: .shield)'
 
-# An unshield stamped "Shielded" — the opposite of what happened (prd §83).
+# An unshield stamped "Shielded" — the opposite of what happened.
 mutate "an unshield is stamped shielded" receipt \
   'stamp: unshield ? .unshielded : .shielded,' \
   'stamp: .shielded,'
 
-# A Safe proposal stamped settled before anything moved (prd §83).
+# A Safe proposal stamped settled before anything moved.
 mutate "a waiting Safe proposal is stamped settled" receipt \
   ': yourTurn ? .yourTurn : .waiting,' \
   ': yourTurn ? .yourTurn : .settled,'
 
-# A figureless wallet row defaulting to settled (prd §83).
+# A figureless wallet row defaulting to settled.
 mutate "a figureless trade is stamped settled" receipt \
   'stamp: risk ? .openPosition
                 : (!approval' \

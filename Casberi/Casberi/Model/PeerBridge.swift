@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 /// Peer (peer.xyz, the protocol formerly ZKP2P) — fiat↔crypto trades that
-/// settle onchain into the person's OWN wallet (2026-07-17, prd §113). The
+/// settle onchain into the person's OWN wallet (2026-07-17). The
 /// reader rides the Wallet bridge: no account, no key, no OAuth — Peer's
 /// identity IS the wallet, so it is a log sweep over the already-watched
 /// addresses, run inside every wallet pass. Peer is no app of its own any
@@ -26,7 +26,7 @@ import SwiftData
 /// was verified against it (keccak256("USD") reproduces their USD constant)
 /// before any of this was written.
 ///
-/// Three more reads round out the picture (prd §237, "what else can we do
+/// Three more reads round out the picture ("what else can we do
 /// with Peer", 2026-07-29), all still capture-only:
 ///  1. SELLS — the maker/offramp side, landed as "Sold X with Venmo on Peer".
 ///     A buy is easy (the recipient is INDEXED on IntentFulfilled); a sell
@@ -57,7 +57,7 @@ import SwiftData
 ///     still show the fiat amount, never a spread (no FX cross-rate on
 ///     hand — inventing one would be a guess, and this app doesn't guess).
 ///
-/// Honesty boundaries, by ruling (prd §113):
+/// Honesty boundaries, by ruling:
 /// - CAPTURE ONLY. Nothing here starts a trade — the Wallet screen's
 ///   "watching can never trade or move funds". (Send's Peer pick is
 ///   `PeerSend`'s, a move the person signs, and none of this file's.)
@@ -183,7 +183,7 @@ enum PeerBridge {
         "0x1236dbdc184b6c8721974cce53dabb6018679bca9a43784ab2ad71bcdb1d7dd1"
 
     /// How long a signaled-but-unfulfilled SELL-side intent is given before
-    /// Casberi calls it stuck (prd §237). Peer's own INTENT_EXPIRATION is the
+    /// Casberi calls it stuck. Peer's own INTENT_EXPIRATION is the
     /// ~6h window `signalStory`'s own backward search already banks on
     /// (`floor = fill.block - 12_000`, ≈6h of Base blocks); this adds a
     /// 30-minute buffer against clock/finality skew before landing the alert
@@ -192,7 +192,7 @@ enum PeerBridge {
 
     // MARK: - The reader (automatic — rides the watched wallets)
 
-    /// There is no connect switch anymore (2026-07-25, prd §207, user:
+    /// There is no connect switch anymore (2026-07-25, user:
     /// "if you use a wallet in peer … it should automatically watch them").
     /// Peer's identity IS the wallet, so watching a wallet is the consent to
     /// read its fills — the sweep runs for every watched wallet and no-ops
@@ -208,7 +208,7 @@ enum PeerBridge {
 
     /// Wallet unwatch takes this reader's cursor for that address with it —
     /// called beside WalletApprovals.clearCursors from WalletStore. Also
-    /// drops that wallet's open-deposits watchlist entries (prd §237) — a
+    /// drops that wallet's open-deposits watchlist entries — a
     /// stale entry would keep polling (and could alert "funds available
     /// again") for a deposit belonging to a wallet no longer watched.
     static func clearCursor(address: String) {
@@ -217,7 +217,7 @@ enum PeerBridge {
         setOpenDeposits(openDeposits().filter { $0["wallet"] != wallet })
     }
 
-    // MARK: - Open deposits watchlist (maker/sell side, prd §237)
+    // MARK: - Open deposits watchlist (maker/sell side)
 
     private static let openDepositsKey = "peer.openDeposits"
 
@@ -470,7 +470,7 @@ enum PeerBridge {
             // funding rail is exactly that kind of fact: a small fixed
             // vocabulary you'd want counted. No new field.
             thing.authorHandle = story.method
-            // Rate context (prd §237): a decimals-less token can't honestly
+            // Rate context: a decimals-less token can't honestly
             // scale rawAmount into a real-units figure, so the line stays off.
             if story.token?.decimals != nil {
                 let rate = await rateLine(story: story, tokenAmount: tokenAmount)
@@ -554,7 +554,7 @@ enum PeerBridge {
         return story
     }
 
-    /// "You paid $30.00 for 34.13 USDC — about 0.3% above market" (prd §237).
+    /// "You paid $30.00 for 34.13 USDC — about 0.3% above market".
     /// USD only: a spread claim needs a market price on the same footing as
     /// the fiat, and the keyless price read (`DefiLlamaPrices`) is USD-
     /// denominated — a non-USD currency would need an FX cross-rate this app
@@ -655,7 +655,7 @@ enum PeerBridge {
         return String(localized: "Bought \(what) on Peer")
     }
 
-    // MARK: - Sell-side (maker) landing (prd §237)
+    // MARK: - Sell-side (maker) landing
 
     /// A newly-seen deposit-creation log — one per depositId, added to the
     /// open-deposits watchlist if not already tracked. Doesn't land anything
@@ -689,7 +689,7 @@ enum PeerBridge {
         let method: String?
         let currency: String?
         let conversionRateRaw: Double?
-        /// The log's own transaction (prd §912) — the page an expired intent's
+        /// The log's own transaction — the page an expired intent's
         /// row opens, instead of the escrow contract's whole address page.
         let transactionHash: String?
     }
@@ -769,7 +769,7 @@ enum PeerBridge {
             let landed = await sellThings(signals: signals, fulfilled: fulfilled,
                                           wallet: wallet, depositId: depositId, existing: existing)
             // A settling sale's row leaves once its outcome is known — the
-            // sale landed, or the window closed (prd §1048f). Positive
+            // sale landed, or the window closed. Positive
             // evidence, never an absence: only an intent this pass resolved.
             let nowSeconds = Date.now.timeIntervalSince1970
             let resolved = signals.filter {
@@ -875,7 +875,7 @@ enum PeerBridge {
                 let title = signal.method.map {
                     String(localized: "A buyer's \($0) payment fell through — your \(what) is back on Peer")
                 } ?? String(localized: "A buyer's payment fell through — your \(what) is back on Peer")
-                // The signal's own transaction page (prd §912) — the moment
+                // The signal's own transaction page — the moment
                 // the buyer committed, which is what fell through; the escrow's
                 // address page only when the log carried no hash.
                 let thing = Thing(
@@ -886,7 +886,7 @@ enum PeerBridge {
                 thing.walletAddress = wallet
                 out.append(thing)
             } else {
-                // **A SALE STILL SETTLING (prd §1048f).** A buyer has committed
+                // **A SALE STILL SETTLING.** A buyer has committed
                 // and is paying off-chain, so this is not news yet — it never
                 // reaches Home — but it is what is AHEAD, so it lands dated at
                 // the deadline the escrow enforces (`intentExpirySeconds`) and
@@ -916,7 +916,7 @@ enum PeerBridge {
         return out
     }
 
-    /// A settling sale's row (prd §1048f), one per intent.
+    /// A settling sale's row, one per intent.
     static let pendingPrefix = "peer:pending:"
     static func pendingRef(_ intentHash: String) -> String { pendingPrefix + intentHash }
 
@@ -980,7 +980,7 @@ enum PeerBridge {
     }
 
     /// Deposit-creation logs where this wallet is the depositor — the
-    /// sell-side entry point (prd §237), server-side filtered on the escrow's
+    /// sell-side entry point, server-side filtered on the escrow's
     /// own indexed depositor topic exactly like `fetchFulfills` filters on
     /// the recipient.
     private static func fetchDepositsCreated(wallet: String, from: Int,

@@ -1,7 +1,7 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// What a feed row IS to another app (prd §631, 2026-09-06) — the one answer
+/// What a feed row IS to another app (2026-09-06) — the one answer
 /// three Mac verbs ask, in one place rather than three.
 ///
 /// The Mac had a keyboard walk since §256 (↑/↓/Return/Escape) and nothing to
@@ -34,7 +34,7 @@ enum MacRowHandoff {
     /// A link first because that is what a person copying a saved article
     /// means, and because the text of a link row is frequently the URL again
     /// wrapped in a sentence. `DSPasteboard.copy` rather than the raw
-    /// pasteboard, so this expires like everything else the app copies (§277)
+    /// pasteboard, so this expires like everything else the app copies
     /// — and `copy` rather than `copySensitive`, because a corpus row is
     /// ordinary content and the phone→Mac paste is the whole point.
     static func copyText(for thing: Thing) -> String? {
@@ -176,7 +176,7 @@ enum MacRowHandoff {
 }
 
 extension View {
-    /// A feed row a person can drag out of the window (prd §631).
+    /// A feed row a person can drag out of the window.
     ///
     /// **Mac only, and iPad is a deliberate omission rather than an oversight.**
     /// The feed pages horizontally between sources inside a `TabView(.page)`,

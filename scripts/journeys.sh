@@ -15,8 +15,8 @@
 #   No names: every journey. A name is a test method without `test`, lowercased:
 #   find, note, share, spending, stoptracking, stripe, subscription,
 #   wallet. Two sweeps are opt-in:
-#   `catalog` (every app's first step, prd §1306) and `sheets` (every sheet,
-#   tray and cover opened and closed, prd §1308; JOURNEYS_SHEETS="id,id"
+#   `catalog` (every app's first step) and `sheets` (every sheet,
+#   tray and cover opened and closed; JOURNEYS_SHEETS="id,id"
 #   narrows it to those entries of scripts/sheet-sweep.json).
 # JOURNEYS_DEVICE="iPhone 17" walks a second simulator, for when another
 # session holds the usual one.
@@ -86,7 +86,7 @@ CATALOG="$OUT/catalog-names.txt"
 grep -oE 'Offer\(name: "[^"]+"' "$ROOT/Casberi/Casberi/Model/BridgeCatalog.swift" \
   | sed -E 's/Offer\(name: "//; s/"$//' | sort -u \
   | grep -vx 'Markets' | grep -vx 'Wallet' | grep -vx '…' \
-  | grep -vx 'Apple Intelligence' > "$CATALOG"   # built in (prd §1234, §1316); a placeholder; Private Cloud only, so never listed on the simulator
+  | grep -vx 'Apple Intelligence' > "$CATALOG"   # built in; a placeholder; Private Cloud only, so never listed on the simulator
 # Risks' scans are in the catalogue and not on the Linked list (owner,
 # 2026-12-20): left out by the app's own set, so the two cannot part.
 SCANS=$(sed -nE 's/.*static let scansAndAccounts: Set<String> = \[(.*)\].*/\1/p' \
@@ -98,7 +98,7 @@ if [[ -n "${JOURNEYS_APPS:-}" ]]; then
   print -l -- ${(s:,:)JOURNEYS_APPS} > "$CATALOG"
 fi
 
-# TDLib (prd §1575) is linked from the Mac-wide cache, never committed, so a
+# TDLib is linked from the Mac-wide cache, never committed, so a
 # fresh worktree (nightly-mac.sh cuts one each night) has no framework until
 # this runs; without it the test build fails and no journey reports at all.
 "$ROOT/scripts/tdlib.sh" || { print -P "%F{red}✗ TDLib could not be linked (scripts/tdlib.sh)%f"; exit 1; }
@@ -113,7 +113,7 @@ TEST_STATUS=$?
 (( TEST_STATUS != 0 )) && print -P "%F{yellow}⚠ xcodebuild exited $TEST_STATUS — a broken journey does that; the report says which%f"
 
 # The sheet sweep reports apart: one row per sheet, ✗ for one that did not
-# open or did not close (prd §1308).
+# open or did not close.
 if [[ -f "$OUT/sheets.tsv" ]]; then
   # A retried case writes twice; its last row is its result.
   python3 - "$OUT/sheets.tsv" <<'PY'
@@ -130,7 +130,7 @@ PY
 fi
 
 # The sweep reports apart: one row per app, flagged over the target or with
-# no first step found (prd §1306).
+# no first step found.
 if [[ -f "$OUT/catalog.tsv" ]]; then
   python3 "$ROOT/scripts/journeys-report.py" --catalog "$OUT/catalog.tsv" \
     "$ROOT/scripts/journeys-targets.json" | tee "$OUT/catalog-report.txt"

@@ -22,13 +22,13 @@ struct SettingsRows: View {
     /// Re-injected into every sheet these rows raise — see `presented(_:)`.
     @Environment(ShellChrome.self) private var chrome
     @Environment(\.scenePhase) private var scenePhase
-    /// These rows ARE the pane's folder (prd §1405): a page stacks on it.
+    /// These rows ARE the pane's folder: a page stacks on it.
     @Environment(\.dsInPane) private var inPane
     /// Drives the Data tile's badge: a green lock on device, a blue cloud once
     /// the person turns iCloud sync on.
     @AppStorage("icloud.sync") private var icloudSync = false
     @AppStorage(OpenOn.key) private var opensOn = OpenOn.wallet.rawValue
-    /// Private Cloud Compute answering the composer (prd §833) — the switch
+    /// Private Cloud Compute answering the composer — the switch
     /// the deleted Apple Intelligence seat page held, now a row that flips.
     @AppStorage(AskModel.enabledKey) private var appleIntelligenceOn = false
     /// The highest round number the corpus has been congratulated for, so a
@@ -37,11 +37,11 @@ struct SettingsRows: View {
     @State private var rungBounce = 0
     @State private var languageOpen = false
     @State private var detail: AccountDetail?
-    /// How the rows draw (prd §1208c): as rows, as the Settings box's grid,
+    /// How the rows draw: as rows, as the Settings box's grid,
     /// or only the colophon under that box.
     var style: Style = .rows
     enum Style { case rows, box, colophon, tiles, lines }
-    /// What the Notifications row says without being opened (prd §1237):
+    /// What the Notifications row says without being opened:
     /// which of the two switches are on.
     private var notifySummary: String {
         let s = Notifications.settings
@@ -51,16 +51,16 @@ struct SettingsRows: View {
         return ListFormatter.localizedString(byJoining: on)
     }
 
-    /// A row's page: in the Accounts pane where the shell has one (prd §876),
+    /// A row's page: in the Accounts pane where the shell has one,
     /// else the sheet it has always raised. One decision, read by six rows.
     ///
-    /// **And pushed inside Settings' own sheet on the phone (prd §1238)**:
+    /// **And pushed inside Settings' own sheet on the phone**:
     /// one sheet at a time, the next step a page with Back.
     private func open(_ page: SettingsPage, sheet: () -> Void) {
         if route.paneHostsPushes {
             DSHaptic.tap()
             // From the folder in the pane a page STACKS, so Back returns to
-            // the folder (prd §1405); from the list it replaces (§876).
+            // the folder; from the list it replaces.
             if inPane { route.push(.settingsPage(page)) }
             else { route.fromAccountsList { route.push(.settingsPage(page)) } }
         } else if route.sheet != nil || SettingsHome.bandSearches {
@@ -84,7 +84,7 @@ struct SettingsRows: View {
                 rowList(allRows)
                 colophon
             case .lines:
-                // Account's App plate (prd §1937): one line each, the
+                // Account's App plate: one line each, the
                 // colophon under the plate, drawn by `.colophon`.
                 lineList(allRows)
             case .box:
@@ -105,7 +105,7 @@ struct SettingsRows: View {
             // a sweep may have landed things while it was away — and never
             // in between: one COUNT per return, not one per bridge landing.
             .onChange(of: scenePhase) { _, phase in if phase == .active { readCounts() } }
-            // `onDismiss` re-reads the mirrored counts (prd §628): a tray
+            // `onDismiss` re-reads the mirrored counts: a tray
             // that changed what a row states must not leave the row stale
             // (§83's fake status).
             .sheet(item: $detail, onDismiss: { readCounts() }) {
@@ -117,7 +117,7 @@ struct SettingsRows: View {
             // -accountDetail data` opens that detail sheet for screenshots.
             .onAppear {
                 // Through `open` like a click, so on the Mac the hooks prove
-                // the PANE path the person takes (prd §876), not a sheet.
+                // the PANE path the person takes, not a sheet.
                 // The colophon under the Settings box answers none of them.
                 guard style != .colophon else { return }
                 if let raw = UserDefaults.standard.string(forKey: "accountDetail"),
@@ -131,7 +131,7 @@ struct SettingsRows: View {
     }
 
     /// **EVERY SHEET THESE ROWS RAISE CARRIES THE SHELL'S ENVIRONMENT WITH
-    /// IT** (prd §872, 2026-09-21) — `RootShell.rootPresented`'s rule, and
+    /// IT** (2026-09-21) — `RootShell.rootPresented`'s rule, and
     /// `MainSurface`'s copy of it for the connect form, reaching the third
     /// place that never went through either.
     ///
@@ -180,7 +180,7 @@ struct SettingsRows: View {
     private struct RowSpec {
         let title: String
         let value: String
-        /// What the row's end promises (prd §767).
+        /// What the row's end promises.
         var trail: AccountRow.Trail = .opens
         var avatar: UIImage? = nil
         /// The Avatar row always shows the photo seat — the photo once set,
@@ -195,13 +195,13 @@ struct SettingsRows: View {
         /// Bump to make the badge give one bounce (a milestone crossing).
         var bounce = 0
         /// A row that flips (`.flips`) as Account's line draws it: its two
-        /// words, and whether the second is lit (prd §1944).
+        /// words, and whether the second is lit.
         var flip: (words: (String, String), second: Bool)? = nil
         var action: () -> Void = {}
     }
 
     /// The Data row's count — read ONCE per appearance, never per body
-    /// evaluation (prd §628, 2026-09-06).
+    /// evaluation (2026-09-06).
     ///
     /// This was a computed property running `fetchCount` — a SQL `COUNT` over
     /// the whole store — and it was reached from `primaryRows`, i.e. from the
@@ -238,7 +238,7 @@ struct SettingsRows: View {
     /// Group one — your things and their state. A–Z.
     private var primaryRows: [RowSpec] {
         [
-            // NO NAME ROW (prd §1860, user: "if we add it to the account page
+            // NO NAME ROW (user: "if we add it to the account page
             // should we remove it from settings?"): these rows close Account's
             // page, whose box above is the face and the name, and a tap there
             // asks §1835's question. One page, one door.
@@ -262,7 +262,7 @@ struct SettingsRows: View {
     /// Group two — the app itself: housekeeping, rarely visited. A–Z.
     private var secondaryRows: [RowSpec] {
         let rows: [RowSpec] = [
-            // The category chips' order (prd §533) — the ONE thing about the
+            // The category chips' order — the ONE thing about the
             // source strip that was never earned by anything the person did.
             // The categories sat in a hand-authored constant, so this hands
             // that constant over. The trailing fact previews the setting the
@@ -270,7 +270,7 @@ struct SettingsRows: View {
             // they will actually appear.
             //
             // Feed order left Settings for the Feed's own Reorder tile
-            // (prd §1345, user: "this means removing it from the settings menu").
+            // (user: "this means removing it from the settings menu").
             // A binary choice earns a tap, not a tray with one empty screen's
             // worth of nothing below two chips (report 2026-07-09) — the row
             // itself flips, and the icon states which way.
@@ -297,7 +297,7 @@ struct SettingsRows: View {
                             opensOn = (OpenOn(rawValue: opensOn) ?? .wallet).flipped.rawValue
                         }
                     }),
-            // Notifications (prd §306) — three classes, not a per-bridge list.
+            // Notifications — three classes, not a per-bridge list.
             // The trailing fact names what is actually on, so the row answers
             // "will this thing interrupt me" without opening it.
             RowSpec(title: "Notifications",
@@ -315,17 +315,17 @@ struct SettingsRows: View {
                     badge: ("globe", DS.textPrimary),
                     action: { open(.language) { languageOpen = true } }),
         ] + appleIntelligenceRows + [
-            // "YOUR KEY" IS GONE FROM THIS SCREEN (prd §871, user: "we have a
+            // "YOUR KEY" IS GONE FROM THIS SCREEN (user: "we have a
             // setting in settings for 'your key'. why do we really need it
             // there? For every other thing, the user goes and connects on the
             // accounts page, so it just seems confusing").
             //
-            // It was the ask's row (prd §67), and the ask has been dark since
+            // It was the ask's row, and the ask has been dark since
             // §697b — but the reason it survived §718's hiding rule is that it
             // was the ONLY door to three keys: Anthropic, OpenAI and Google
             // had no seat of their own, because the catalog tiles of those
             // names are the chat importers. Those three pages carry the key
-            // now (`ClaudeImportScreen` and its two siblings, §871), which
+            // now (`ClaudeImportScreen` and its two siblings), which
             // leaves this row saying a second time what nine account pages
             // already say, in the one place the app connects nothing else.
             //
@@ -336,7 +336,7 @@ struct SettingsRows: View {
             // "What you can do" (2026-07-11 as "How it works") sat here until
             // 2026-09-10 — a sheet holding one sentence, reached from a row
             // saying "New here? Start here". Deleted with the sheet (user: "it's
-            // not helpful", prd §672): the intro cover says the sentence over
+            // not helpful"): the intro cover says the sentence over
             // the demo on first launch, and a settings row is not the place to
             // say it again.
             // Support returns (2026-07-28) now that a real channel exists
@@ -354,7 +354,7 @@ struct SettingsRows: View {
                             openURL(url)
                         }
                     }),
-            // Casberi's license and every library's it ships (prd §1508):
+            // Casberi's license and every library's it ships:
             // Reown's SDK requires its notice and its license in the app.
             // The first screen's story again (owner, 2026-12-22: "it would be
             // useful perhaps in the settings / app section as 'intro'").
@@ -369,18 +369,18 @@ struct SettingsRows: View {
         ]
         // Diagnostics left Settings (user, 2026-10-10: "doesn't seem we need
         // it anymore") and was deleted on 2026-10-21 (user: "remove diagnostics").
-        // The phone's Home is one page (prd §1843), and the Mac has no Home
-        // (prd §1893): nothing to open on.
+        // The phone's Home is one page, and the Mac has no Home:
+        // nothing to open on.
         return rows.filter { !((PhoneHome.isOn || !WalletHere.isOn) && $0.title == "Open on") }
             .sorted { $0.title < $1.title }
     }
 
-    /// **SEE THE DEMO IS DELETED FROM SETTINGS (prd §1236, user: "i think we
+    /// **SEE THE DEMO IS DELETED FROM SETTINGS (user: "i think we
     /// remove it less is more").** The row stood only for an install with
     /// nothing connected; the demo stays a mode the first run leads into.
     /// Every row in one A–Z field — the You/App groups are retired.
     /// Apple Intelligence on Private Cloud Compute answers the composer only
-    /// when turned on (prd §833). Drawn only where it can answer
+    /// when turned on. Drawn only where it can answer
     /// (`AskModel.cloudAvailable`), so the row is never a dead control.
     private var appleIntelligenceRows: [RowSpec] {
         guard AskModel.cloudAvailable else { return [] }
@@ -412,7 +412,7 @@ struct SettingsRows: View {
     /// question it answers — what is this, and which build am I on — is real.
     private var colophon: some View {
         VStack(spacing: DS.Space.s2) {
-            // The icon on your Home Screen, and the name under it (prd §2050):
+            // The icon on your Home Screen, and the name under it:
             // the wordmark's c was the arm the icon left in November.
             CasberiAppIcon(size: DS.Mark.tile)
                 .accessibilityHidden(true)
@@ -426,7 +426,7 @@ struct SettingsRows: View {
                 // One label, so VoiceOver reads a signature instead of three orphans.
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text("Casberi, \(buildLine)"))
-            // Behind the store (prd §1104): the one place a person checks
+            // Behind the store: the one place a person checks
             // their version says the newer one and opens the App Store.
             if let newer = storeNewer {
                 Button {
@@ -457,9 +457,9 @@ struct SettingsRows: View {
     /// The rows, spaced and pressed as the app rows above them are
     /// (`AppsScreen.flatCatalogList`: `s1` between rows, `PressSpring` under
     /// the finger). No horizontal inset of its own — the Accounts screen's
-    /// content already carries the page's (prd §590, the same lesson one
+    /// content already carries the page's (the same lesson one
     /// section over).
-    /// THE SETTINGS BOX (prd §1208c, user: "make it be the actual settings
+    /// THE SETTINGS BOX (user: "make it be the actual settings
     /// that are in the settings menu"): every setting two across, glyph and
     /// word, as Sources' counts and Markets' categories stand; each opens
     /// what its row opens.
@@ -472,7 +472,7 @@ struct SettingsRows: View {
         }
     }
 
-    /// **EACH SETTING IS A TILE, AS AN APP IS (prd §1321, user: "perhaps
+    /// **EACH SETTING IS A TILE, AS AN APP IS (user: "perhaps
     /// each setting could be a tile like an app").** Casberi's folder in
     /// Sources springs open on these: the glyph on an icon's squircle, the
     /// name under it, four across; each opens what its row opens.
@@ -528,7 +528,7 @@ struct SettingsRows: View {
         }
     }
 
-    /// **A SETTING IS A LINE (prd §1937, §1944):** its name, its value grey
+    /// **A SETTING IS A LINE:** its name, its value grey
     /// at the trailing edge, and its end saying what a tap does: the
     /// chevron where it opens, the arrow where it leaves the app, and a
     /// row that flips is its two words on one track, the lit one the
@@ -568,12 +568,12 @@ struct SettingsRows: View {
     }
 }
 
-/// A Settings row in the APP ROW's anatomy (prd §796, user: "design the row of
+/// A Settings row in the APP ROW's anatomy (user: "design the row of
 /// settings to look more like the rows of apps"): a 44pt tile leading, the
 /// title with its fact UNDER it, and the trail. The avatar row seats the photo
 /// — identity earns the image.
 struct AccountRow: View {
-    /// What the tap does, said at the row's end (prd §767): a door takes the
+    /// What the tap does, said at the row's end: a door takes the
     /// chevron, a trip out of the app takes the arrow, a flip in place takes
     /// nothing — the glyph swapping is the answer.
     enum Trail { case opens, flips, leaves }
@@ -589,7 +589,7 @@ struct AccountRow: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// THE APP ROW'S ANATOMY (`AppsScreen.appRow`, prd §796): a `DS.Mark.tile`
+    /// THE APP ROW'S ANATOMY (`AppsScreen.appRow`): a `DS.Mark.tile`
     /// lead, a regular 17pt title, the fact at 12pt in the tertiary tier under
     /// it, then the trail; `s3` between, `s2` above and below. §764/§767 had
     /// given this row the PUSH row's shape — a 26pt disc and the fact trailing
@@ -645,7 +645,7 @@ struct AccountRow: View {
     }
 }
 
-/// A setting's lead in the APP ICON's frame (prd §796): the squircle
+/// A setting's lead in the APP ICON's frame: the squircle
 /// `BridgeIcon` clips a brand mark to, at the same size and radius, holding a
 /// glyph on the faint fill instead of a picture — so a settings row and an
 /// app row read as one list with two kinds of mark. The glyph swaps in place
@@ -659,7 +659,7 @@ private struct SettingsTile: View {
 
     var body: some View {
         ZStack {
-            // No tile behind the glyph (prd §1272).
+            // No tile behind the glyph.
             Image(systemName: glyph)
                 .accessibilityHidden(true)
                 .dsGlyph(.title, weight: .medium)

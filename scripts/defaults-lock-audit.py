@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Defaults-under-a-lock audit (prd §721, 2026-09-14).
+"""Defaults-under-a-lock audit (2026-09-14).
 
 WHY THIS EXISTS. Build 570 died on the user's phone with `0x8BADF00D` — a
 scene-update watchdog, faulting thread `com.apple.main-thread`, four minutes
@@ -56,7 +56,7 @@ WHAT IT DELIBERATELY DOES NOT CHECK, so it stays honest about its reach:
     mostly false alarms this file cannot judge. `EmbeddingIndex.serialized`
     is the one queue with the same shape and it writes no defaults.
   · Whether a view body reads a lock-guarded store at all. It should not
-    (prd §628), and hundreds do through `AccountPageState.of`; making that
+   , and hundreds do through `AccountPageState.of`; making that
     read cheap is what the memoised caches are for. This closes the deadlock,
     which is the half that kills the app.
   · A write reached two levels down (a helper calling a helper). No such call
@@ -505,7 +505,7 @@ def main() -> int:
         print(f"  {rel}:{lineno}: {why}")
     print("\nA `UserDefaults` write posts its change notification synchronously, and")
     print("SwiftUI's observer takes the update lock a view body already holds while")
-    print("waiting for this one — the deadlock that killed build 570 (prd §721).")
+    print("waiting for this one — the deadlock that killed build 570.")
     print("Persist through `DefaultsWrite` instead.")
     return 1
 

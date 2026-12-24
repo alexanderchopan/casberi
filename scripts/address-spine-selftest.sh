@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi address-spine self-test — the SHIPPED derivation behind the address
-# card's one dated spine (prd §446, 2026-08-22):
+# card's one dated spine (2026-08-22):
 #
 #   Casberi/Casberi/Model/AddressSpine.swift
 #
@@ -96,9 +96,9 @@ grep -q 'spine(things)' "$VIEWS" \
 grep -q 'localizedUppercase' "$TMP/spine-bare.swift" \
   && { echo "✗ the spine is upper-casing its eyebrows again — §8 has no ALL-CAPS eyebrow, and the carve-out that allowed this was measured wrong"; exit 1; }
 grep -qE '"(STANDING · NOW|FIRST)"' "$TMP/views-bare.swift" "$TMP/spine-bare.swift" \
-  && { echo "✗ an ALL-CAPS eyebrow literal is back beside the day stamps (§8)"; exit 1; }
+  && { echo "✗ an ALL-CAPS eyebrow literal is back beside the day stamps"; exit 1; }
 
-# THE FOUR BLOCKS THE SPINE REPLACED MUST STAY GONE (prd §446). Each was a
+# THE FOUR BLOCKS THE SPINE REPLACED MUST STAY GONE. Each was a
 # separate treatment of one shape — a dated fact about this address — and any
 # one of them returning beside the spine states the same fact twice, in two
 # voices, on one screen.
@@ -106,11 +106,11 @@ for gone in 'private func lede(' 'private func exposureLede(' \
             'private func relationshipLede(' 'private func reachedWallets(' \
             'private func historySection(' 'private var detailsList'; do
   if grep -qF -- "$gone" "$TMP/views-bare.swift"; then
-    echo "✗ \`$gone\` is back beside the spine — the card would state one fact in two treatments again (§446)"; exit 1
+    echo "✗ \`$gone\` is back beside the spine — the card would state one fact in two treatments again"; exit 1
   fi
 done
 
-# ONE FETCH PER BODY PASS (§444). `history` walks the corpus; the spine has
+# ONE FETCH PER BODY PASS. `history` walks the corpus; the spine has
 # more readers than the old card did, and letting it become three walks is the
 # §441 cost arriving a third time.
 python3 - "$TMP/views-bare.swift" <<'PY2'
@@ -121,14 +121,14 @@ card = card[:card.index("\nstruct ")] if "\nstruct " in card else card
 uses = len(re.findall(r'(?<!func )\bhistory\b(?!\()', card))
 # One declaration (`private var history`), one read (`let things = history`).
 if uses > 2:
-    sys.stderr.write("✗ the card reads `history` %d times — one corpus walk per body pass (§444)\n" % uses); sys.exit(1)
+    sys.stderr.write("✗ the card reads `history` %d times — one corpus walk per body pass\n" % uses); sys.exit(1)
 PY2
 
 # THE LOOK-ALIKE CONDITION STILL HAS ITS HOME, above the spine. It is a
 # full-width CONDITION of the screen rather than a card in the stack, and the
 # spine redesign explicitly did not take it.
 grep -q 'lookalikeBand' "$VIEWS" \
-  || { echo "✗ the look-alike band is gone — the poisoning warning is the one thing on this sheet that cannot be a widget in a list (§444)"; exit 1; }
+  || { echo "✗ the look-alike band is gone — the poisoning warning is the one thing on this sheet that cannot be a widget in a list"; exit 1; }
 python3 - "$TMP/views-bare.swift" <<'PY3'
 import sys
 src = open(sys.argv[1]).read()
@@ -155,7 +155,7 @@ done
 # `$0.00` over unpriceable grants is the fake status §83 bans, on the screen
 # where believing it is most expensive.
 grep -q 'exposure.priced.isEmpty ? nil : WalletValue.exactMoney(exposure.total)' "$VIEWS" \
-  || { echo "✗ the standing figure is no longer withheld when nothing could be priced — \$0 would stand in for unknown (§83/§292)"; exit 1; }
+  || { echo "✗ the standing figure is no longer withheld when nothing could be priced — \$0 would stand in for unknown"; exit 1; }
 
 # THE WHOLE ADDRESS, WRAPPED — never truncated. The capsule this replaced could
 # not show 42 characters at 390pt, which is what made it the wrong control on
@@ -171,7 +171,7 @@ if not m:
 body = m.group(0)
 for bad in ("truncationMode", "lineLimit"):
     if bad in body:
-        sys.stderr.write("✗ the address block uses %s — a hidden character on this screen is a different address (§446)\n" % bad); sys.exit(1)
+        sys.stderr.write("✗ the address block uses %s — a hidden character on this screen is a different address\n" % bad); sys.exit(1)
 PY4
 
 # ENDS FIRST, and per CHUNK. A horizontal mask over a WRAPPING block uncovers
@@ -180,15 +180,15 @@ PY4
 grep -q 'AddressSpine.revealRank' "$TMP/reveal-bare.swift" \
   || { echo "✗ the chunk reveal no longer takes its order from AddressSpine.revealRank — the ends-first reading would be the view's own and untestable"; exit 1; }
 grep -q 'accessibilityReduceMotion' "$TMP/reveal-bare.swift" \
-  || { echo "✗ the chunk reveal no longer honours Reduce Motion (§299)"; exit 1; }
+  || { echo "✗ the chunk reveal no longer honours Reduce Motion"; exit 1; }
 
 # THE DOOR STILL GOES SOMEWHERE, and the count beside it is the WHOLE history.
 grep -q 'AddressHistoryScreen(entry: current)' "$VIEWS" \
-  || { echo "✗ the fold's \"See all\" no longer pushes AddressHistoryScreen — a dead control (§83)"; exit 1; }
+  || { echo "✗ the fold's \"See all\" no longer pushes AddressHistoryScreen — a dead control"; exit 1; }
 grep -q 'Text("See all \\(total)")' "$VIEWS" \
   || { echo "✗ \"See all\" no longer states the spine's own total — the door would promise a different number than it opens"; exit 1; }
 
-# NO HAIRLINES (§8, zero exceptions). The rail is structural — it connects the
+# NO HAIRLINES (zero exceptions). The rail is structural — it connects the
 # dots of one sequence — and the bar separates by material alone.
 python3 - "$TMP/views-bare.swift" <<'PY5'
 import re, sys
@@ -228,9 +228,9 @@ PY5
 # Cursor lesson): a guard grepping raw source would fire on the prose
 # explaining the retirement rather than on a real regression.
 grep -q 'Name this address' "$VIEWS" \
-  || { echo "✗ the unnamed card no longer offers to name the address (§446)"; exit 1; }
+  || { echo "✗ the unnamed card no longer offers to name the address"; exit 1; }
 if grep -qE 'watchMenuItem|watchPillShown|toggleWatch|isWatching' "$TMP/views-bare.swift"; then
-  echo "✗ a watch verb is back on the address card (§461) — watching must stay the"
+  echo "✗ a watch verb is back on the address card — watching must stay the"
   echo "  roster's own membership on WalletScreen, never a decision a reading surface makes"
   exit 1
 fi
@@ -611,7 +611,7 @@ mutate "the unnamed root claims a name" \
 mutate "the caption drops the unpriced" \
   'if !grant.priced { return grant.stateLine + ", " + String(localized: "not priced") }' \
   'if !grant.priced { return grant.stateLine }'
-# A grant with no block timestamp dated to today (§253).
+# A grant with no block timestamp dated to today.
 mutate "an undated grant is dated to now" \
   'guard let granted = grant.granted else { return grant.stateLine }' \
   'let granted = grant.granted ?? now'

@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Casberi
 
-/// **What the Wallet total adds up** (prd §1048): cash at a bank and Privy's
+/// **What the Wallet total adds up**: cash at a bank and Privy's
 /// app wallets join the chains and exchanges, each as a PLACE.
 ///
 /// `wallet-total-audit.py` holds the read's shape (Privy never alone, cash

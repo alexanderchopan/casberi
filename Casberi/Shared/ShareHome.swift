@@ -1,6 +1,6 @@
 import Foundation
 
-/// Where a share into Casberi lands (prd §1200): the screen you would look
+/// Where a share into Casberi lands: the screen you would look
 /// for it on later, chosen for you and named on the pill. An article is
 /// Reading's, a video or a show Media's, your own words and pictures Notes'.
 /// Nothing is asked at share time; anything with no home is not taken.
@@ -29,7 +29,7 @@ enum ShareHome: String, Sendable, CaseIterable {
     /// The pill's words: the place, never "Casberi".
     var confirmation: String {
         switch self {
-        // Media's Read since Reading folded into Media (prd §1204); the
+        // Media's Read since Reading folded into Media; the
         // source stays "Reading", which is what Read lists.
         case .reading: return String(localized: "Saved to Media")
         case .media:   return String(localized: "Saved to Media")

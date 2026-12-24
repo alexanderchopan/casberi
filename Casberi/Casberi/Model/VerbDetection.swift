@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// Detect once, store, read forever (prd §260, 2026-08-01).
+/// Detect once, store, read forever (2026-08-01).
 ///
 /// A profile of a swipe (`sample` against a Release build, 4,304 busy
 /// main-thread samples) put `VerbDerivation`'s two `NSDataDetector` passes at
@@ -32,7 +32,7 @@ enum VerbDetection {
     /// on every foreground (off the launch window), so a large corpus drains
     /// over a handful of opens instead of stalling one.
     /// Bump when the scan learns a new field, so already-stamped rows are
-    /// re-enrolled. 1 = tel + place (prd §260). 2 = mailto joined them (§262),
+    /// re-enrolled. 1 = tel + place. 2 = mailto joined them,
     /// after a device profile measured it at 7% of main-thread samples.
     static let version = 2
 

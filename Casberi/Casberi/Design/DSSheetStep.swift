@@ -1,17 +1,17 @@
 import SwiftUI
 
-/// **IN A SHEET, THE WAY BACK IS THE SEAT'S (prd §1304, user, 2026-10-14:
+/// **IN A SHEET, THE WAY BACK IS THE SEAT'S (user, 2026-10-14:
 /// "this arrow is touching to top", then of the Back at the foot, "it's
 /// quicker for user to reach", "and keeps controls in the dock").**
 ///
-/// A step pushed inside a sheet (§1238) showed the system bar's glass Back
+/// A step pushed inside a sheet showed the system bar's glass Back
 /// 16pt under the sheet's corner, and the system bar cannot be lowered
 /// (`safeAreaPadding` on the stack does not move it, measured). Everywhere
-/// else the way back is the dock's leading seat (§767), so a sheet's step
+/// else the way back is the dock's leading seat, so a sheet's step
 /// draws that seat: the same glass disc, the same chevron, the same place,
 /// and the system Back goes. The edge swipe stays (`DSSwipeBack`), the
-/// keyboard covers the disc as it covers the dock (§865), and nothing comes
-/// to rest under it (`dsSeatClearance`, §829).
+/// keyboard covers the disc as it covers the dock, and nothing comes
+/// to rest under it (`dsSeatClearance`).
 ///
 /// **Every push carries it** (`way-back-audit.py` check E): a destination
 /// either wears `dsSheetStep()` or hides the back itself, as the shell's
@@ -65,12 +65,12 @@ private struct SheetBackDoor: View {
 extension EnvironmentValues {
     /// True inside a presented sheet (set by `dsSheetCorner`, the one
     /// modifier every sheet family pins its corner through): a step pushed
-    /// there draws the seat's back door (prd §1304).
+    /// there draws the seat's back door.
     @Entry var dsInSheet: Bool = false
 }
 
 extension View {
-    /// A pushed step's way back: the seat's disc inside a sheet (prd §1304),
+    /// A pushed step's way back: the seat's disc inside a sheet,
     /// nothing elsewhere.
     func dsSheetStep() -> some View {
         modifier(DSSheetStep())

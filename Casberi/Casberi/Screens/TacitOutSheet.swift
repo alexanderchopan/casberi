@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **BACK TO PUBLIC (prd §1977).** Tacit's other Send, drawn inside Move as
+/// **BACK TO PUBLIC.** Tacit's other Send, drawn inside Move as
 /// Make private is (`TacitShieldSheet`): private TAC on the Tacit chain back to
 /// your Casberi account or your co-signer. To, Token, Amount with Max, Fee,
 /// then three steps: Proved on this phone, Tacit takes it, Collected by your
@@ -9,25 +9,25 @@ struct TacitOutSheet: View {
     @Bindable var out = TacitOut.shared
     @Bindable var account = TacitAccount.shared
     var leave: () -> Void
-    /// Another Tacit account (prd §1982): a private send, not back to public.
+    /// Another Tacit account: a private send, not back to public.
     var payTo: String? = nil
-    /// The .wei name `payTo` was found by (prd §2031).
+    /// The .wei name `payTo` was found by.
     var payName: String? = nil
     /// Someone else's Ethereum address, paid in the open from your private
     /// TAC (2026-12-14): the send names them, never you.
     var elseTo: String? = nil
     /// The name `elseTo` was found by.
     var elseName: String? = nil
-    /// The amount Again fills in (prd §1983).
+    /// The amount Again fills in.
     var startAmount: String? = nil
-    /// Opened from Earn: Earn · Deposit · Withdraw in the title's place (prd §2005).
+    /// Opened from Earn: Earn · Deposit · Withdraw in the title's place.
     var header: AnyView? = nil
     @State private var amount = ""
     /// $ | TAC (`TacitDollars`).
     @State private var inDollars = false
     @State private var dollars = ""
     @State private var toCoSigner = false
-    /// The Tacit address being named after a send (prd §1983).
+    /// The Tacit address being named after a send.
     @State private var saving: String?
     @State private var savingName = ""
 
@@ -50,11 +50,11 @@ struct TacitOutSheet: View {
 
     @Environment(\.moveBack) private var moveBack
     @Environment(ShellChrome.self) private var chrome
-    /// The step whose list or keys stand in the deck (prd §1931).
+    /// The step whose list or keys stand in the deck.
     @State private var open: Open? = .amount
     private enum Open { case amount, to }
 
-    /// **MOVE'S DECK, AS RAILGUN'S (prd §1983, §1927):** the lines are the
+    /// **MOVE'S DECK, AS RAILGUN'S:** the lines are the
     /// sentence's words as chips, the amount on Move's own keys, then the
     /// receipt; while it goes, its steps; at the end, where it landed.
     var body: some View {
@@ -121,7 +121,7 @@ struct TacitOutSheet: View {
         // worked but then said this … something about doing max").** Before
         // the account opens, Max is the whole balance; the hold opens it and
         // reads the most that can go, under it by the fee, and the send
-        // stopped. Max then becomes that most, ready to hold again (§2072).
+        // stopped. Max then becomes that most, ready to hold again.
         .onChange(of: out.step) { _, step in
             guard case .failed(let why) = step, why == TacitOut.Stop.moreThanCanGo.words,
                   amount == TacitShieldSheet.maxText(held), out.quote?.most != nil, most > 0, most < held else { return }
@@ -134,12 +134,12 @@ struct TacitOutSheet: View {
             // What is owed to someone else is never yours to claim.
             if let to, elseTo == nil { await out.readOwed(to) }
         }
-        // The rate Withdraw says (prd §2005), read once an hour.
+        // The rate Withdraw says, read once an hour.
         #if DEBUG || TESTS
         .task { if let f = PhoneTests.take(), let a = f.amount { amount = a; open = nil } }
         #endif
         .task { if payTo == nil, elseTo == nil { await TacitAccount.shared.readChainYield() } }
-        // In Move's tray the send goes behind it (prd §2003).
+        // In Move's tray the send goes behind it.
         .onAppear {
             out.sheetUp = true
             out.onAway = chrome.moveTray ? { chrome.moveTray = false } : nil
@@ -219,7 +219,7 @@ struct TacitOutSheet: View {
 
     /// Where back to public lands: your Casberi account or your co-signer.
     @ViewBuilder private var toChoices: some View {
-        // Named as Move names it everywhere (prd §1986 item 3).
+        // Named as Move names it everywhere.
         toRow(String(localized: "Your public account"), picked: !toCoSigner) { pick(false) }
         if coSigner != nil {
             toRow(String(localized: "Co-signer"), picked: toCoSigner) { pick(true) }
@@ -243,7 +243,7 @@ struct TacitOutSheet: View {
         .accessibilityAddTraits(picked ? [.isSelected] : [])
     }
 
-    /// **WHAT IT EARNED, WITHDRAWING (prd §2005), as Aave's and Olla's say
+    /// **WHAT IT EARNED, WITHDRAWING, as Aave's and Olla's say
     /// it:** the TAC the Tacit chain's fees added to your shares since this
     /// phone first knew the rate, and the rate it earns.
     private var earnFacts: [MoveDeckFacts.Fact] {
@@ -264,7 +264,7 @@ struct TacitOutSheet: View {
         return out
     }
 
-    /// **HOW HIDDEN, WHERE YOU SEND (prd §1983, as Privacy Pools' §1738):**
+    /// **HOW HIDDEN, WHERE YOU SEND (as Privacy Pools' §1738):**
     /// the notes on the Tacit chain at the last reading, the crowd this
     /// send's note is one of. A row of the receipt, never a loose grey line
     /// under it (user, 2026-12-17: "the hidden amount also looks like an error").
@@ -361,11 +361,11 @@ struct TacitOutSheet: View {
         // place, and what that place now holds.
         if case .done = out.step, let paid = out.paidTAC, let payTo {
             VStack(alignment: .leading, spacing: DS.Space.s1) {
-                // One finish for every private move (prd §1990).
+                // One finish for every private move.
                 PrivateFinishLines(headline: PrivateFinish.headline("\(TacitAccountRows.amount(paid)) TAC",
                                                                     to: .theirPrivate(PrivateFinish.who(payTo))))
                     .onAppear { chrome.rain(sources: ["Wallet"]) }
-                // **SAVE WHO YOU PAID (prd §1983, as Railgun's §1965):** one
+                // **SAVE WHO YOU PAID (as Railgun's §1965):** one
                 // field, the address under it; the book files it as Tacit's.
                 if AddressBook.shared.name(for: payTo) == nil {
                     Button {
@@ -392,7 +392,7 @@ struct TacitOutSheet: View {
         } else if case .done = out.step, let paid = out.paidTAC {
             let place = toCoSigner ? String(localized: "your co-signer") : String(localized: "your public account")
             let now = toCoSigner ? account.reading?.publicTAC : account.reading?.accountTAC
-            // Sent, not yet seen: on its way, never "is in" (prd §1988).
+            // Sent, not yet seen: on its way, never "is in".
             PrivateFinishLines(headline: PrivateFinish.headline("\(TacitAccountRows.amount(paid)) TAC",
                                                                 to: toCoSigner ? .yours(place) : .yourPublic,
                                                                 onItsWay: out.paidPending),
@@ -404,7 +404,7 @@ struct TacitOutSheet: View {
 
     // MARK: - The foot
 
-    /// **THE FOOT SAYS WHY IT CAN'T ACT (prd §2068):** said where the act
+    /// **THE FOOT SAYS WHY IT CAN'T ACT:** said where the act
     /// would be, amber, while the keys are down; typing, the field says it.
     private var blocked: String? {
         guard open != .amount, TacitDollars.note(amount: amount, have: TacitShieldSheet.maxText(most), inDollars: false)?.ink == DS.attentionInk else { return nil }
@@ -444,7 +444,7 @@ struct TacitOutSheet: View {
                 }
             case .opening:
                 // Your wallet signs Tacit's message: the account opens here,
-                // after you have read the fee (prd §2013).
+                // after you have read the fee.
                 // Only while it does (user, 2026-12-02: "nothing happens after
                 // this", of these words long after the signature).
                 MoveFootWord(word: account.openingWord, ink: DS.textSecondary)
@@ -466,7 +466,7 @@ struct TacitOutSheet: View {
     }
 
     private var canSend: Bool {
-        // Open or not: the account opens at the hold (prd §2013).
+        // Open or not: the account opens at the hold.
         guard !DemoMode.isActive, to != nil, yourAccount != nil, coSigner != nil, let tac, tac > 0, tac <= most,
               out.quote != nil else { return false }
         return true

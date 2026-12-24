@@ -307,7 +307,7 @@ def self_test():
         ("a COMMENT naming the modifier is not compliance", COMMENT_ONLY, 1),
         ("a tray's stated height counts", TRAY_OK, 0),
         ("raw presentationSizing counts", SIZING_OK, 0),
-        ("the nav-sheet family counts (prd §560)", NAV_SHEET_OK, 0),
+        ("the nav-sheet family counts", NAV_SHEET_OK, 0),
         ("sizing in a SIBLING struct does not cover this one", TWO_STRUCTS, 1),
     ]
     ok = True

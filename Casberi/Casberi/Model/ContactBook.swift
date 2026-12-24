@@ -8,11 +8,11 @@ import Observation
 /// The seats feed the index; this is the one population that is neither a
 /// `Thing` nor a seat's store: a sender you named, a GitHub login, a poster,
 /// a feed. A saved contact with a WALLET identity is not here — the wallet
-/// book (§169) stays the one ledger for addresses, and `Add to Addresses` on
+/// book stays the one ledger for addresses, and `Add to Addresses` on
 /// a transfer writes there. Newest stamp wins on merge, the book's own rule.
 ///
 /// Persisted in UserDefaults `addresses.saved.v1` through `DefaultsWrite`
-/// (§721) and mirrored through `KeyValueMirror` (`addresses.saved.v1` in
+/// and mirrored through `KeyValueMirror` (`addresses.saved.v1` in
 /// iCloud) — every saved key is public by construction (a name you typed for
 /// a handle or a mailbox), never a `contact:` key, which a card already holds.
 struct SavedContact: Codable, Identifiable, Equatable, KeyValueMirrored {
@@ -58,7 +58,7 @@ final class ContactBook {
         let name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard identity.kind != .contact, identity.kind != .wallet else { return }
         if name.isEmpty { remove(identity.key); return }
-        // Named again: a contact you removed comes back (prd §1610).
+        // Named again: a contact you removed comes back.
         ContactsRemoved.shared.restore(identity.key)
         if var standing = entries[identity.key] {
             standing.name = name

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A SHEET'S HEAD MUST NOT REPEAT ITS TRAY'S TITLE (prd §538/§539, 2026-08-31).
+"""A SHEET'S HEAD MUST NOT REPEAT ITS TRAY'S TITLE (2026-08-31).
 
 `DSTray(title:)` renders the sheet's name at `heading40`. `DSSheetHead(title:)`
 renders a title at `heading24` directly beneath it. When both are handed the
@@ -72,7 +72,7 @@ is the point, because it went the OPPOSITE way to the guess twice.** Run it with
 
 So the tier is a one-off instrument, not a gate: it fires on a healthy tree for
 a reason no threshold fixes, and a lint that cries wolf gets turned off within a
-week (§299). Reach for `--measure` when auditing by hand; never wire it into a
+week. Reach for `--measure` when auditing by hand; never wire it into a
 build.
 
 Comments are stripped before every check, because three of the four files above

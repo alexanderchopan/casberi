@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-// L2BEAT — the chains your money sits on, assessed by somebody independent (prd §428).
+// L2BEAT — the chains your money sits on, assessed by somebody independent.
 //
 // The Markets group reads what a venue is PRICING. This one reads what the rails underneath
 // are actually made of: whether you can force a transaction in when the operator stops
@@ -299,7 +299,7 @@ enum L2beatFetch {
 enum L2beatIngest {
 	static let source = L2beatWatch.source
 
-	/// Risk assessments are a STATE (§216) — a chain's standing does not change by the hour,
+	/// Risk assessments are a STATE — a chain's standing does not change by the hour,
 	/// and the read is 290KB, so re-reading every foreground would spend real bytes to learn
 	/// nothing. Milestones are EVENTS and their window is shorter.
 	static let summaryWindow: TimeInterval = 6 * 3600
@@ -340,7 +340,7 @@ enum L2beatIngest {
 
 	@MainActor
 	private static func run(context: ModelContext) async -> Int? {
-		// The demo reaches nothing (prd §217). Without this a seeded demo seat would read the
+		// The demo reaches nothing. Without this a seeded demo seat would read the
 		// live registry and overwrite the seeded assessments with the real ones.
 		guard !DemoMode.isActive else { return 0 }
 

@@ -7,7 +7,7 @@
 // - `crypto`: the SDK imports `randomUUID` for a corrupt-file rename only.
 // - `pino`: a silent logger; the engine passes its own logger everywhere.
 // - `@lifi/sdk`: swaps and cross-chain deposits go through LiFi, which the
-//   app does not use (prd §1539: swaps go straight to the exchanges). Every
+//   app does not use (swaps go straight to the exchanges). Every
 //   call throws, so nothing can reach li.quest even by accident.
 
 const refuse = (what) => () => { throw new Error(`${what} is not available in the phone engine`); };

@@ -22,7 +22,7 @@ import Foundation
 ///   AccountMetadataRegistry maps that account to its Aztec address. ENS
 ///   resolution of a tag (an offchain gateway) hands out a FRESH deposit
 ///   address on every lookup (measured, ~6 s each) — the payment path, taken
-///   only when Move's Send pays a tag (prd §1692, "Paying a tag" below).
+///   only when Move's Send pays a tag ("Paying a tag" below).
 /// - **Links** are `ZkMoneyLink` (Shared, so the share extension reads
 ///   them too).
 enum ZkMoneyWire {
@@ -78,7 +78,7 @@ enum ZkMoneyWire {
     /// one (the first deposit, which claims a tag, measured 2026-11-03), the
     /// one that pays for a backup passkey, and the deposit implementations
     /// zk.money has replaced its first with since, portals unmoved (measured
-    /// 2026-12-04 on their sweeps into the DAI portal, prd §2053).
+    /// 2026-12-04 on their sweeps into the DAI portal).
     static let depositImplementations: Set<String> = [
         "0x96a52ed47af73423d4b8a920913e5c1cefdc1319",   // registration
         "0x0dfaf0e5521cb1aeffca4458888e39374095ef93",   // registration, second (manifest)
@@ -98,7 +98,7 @@ enum ZkMoneyWire {
     static let nameRegistry = "0xa9863b8f573d62377d987ccb9af6e0000f99d14a"
     static let metadataRegistry = "0xda79bae4485c40291363d885aae5b543d2d0efa9"
     /// Aztec mainnet's rollup versions, Alpha V5 and V6 (the rollup
-    /// governance proposal 5 adds, prd §1446): a record on another is a
+    /// governance proposal 5 adds): a record on another is a
     /// stale one.
     static let rollupVersions: Set<Int> = [4_248_422_647, 2_070_860_440]
 
@@ -110,7 +110,7 @@ enum ZkMoneyWire {
         deployments.contains { $0.operationExecutor == address.lowercased() }
     }
 
-    /// The contracts that PAY a DAI withdrawal now (2026-10-17, prd §1384): the
+    /// The contracts that PAY a DAI withdrawal now (2026-10-17): the
     /// manifest's `plainWithdrawalExecutor` for v6 and v6-sky. MEASURED over
     /// 14 days: the v6 portal paid DAI to its executor 186 times and to people
     /// 9 times; the executor then paid 175 addresses. So "DAI from a portal",
@@ -140,7 +140,7 @@ enum ZkMoneyWire {
     private static let proxyPrefix = "363d3d373d3d3d363d73"
 
     /// What a zk.money single-use contract is for, read off the
-    /// implementation its proxy code names (2026-10-17, prd §1384). Every one is an
+    /// implementation its proxy code names (2026-10-17). Every one is an
     /// EIP-1167 proxy, some with immutable arguments appended (205 and 269
     /// bytes, measured), so the implementation sits right after the prefix:
     /// - a DEPOSIT address, or a SAVINGS escrow (v6-sky: DAI sent to it is
@@ -196,7 +196,7 @@ enum ZkMoneyWire {
 
     static func display(_ tag: String) -> String { ZkMoneyLink.display(tag) }
 
-    /// **`@bob` IS `bob.zk.money` (prd §1767).** zk.money's own app spells a
+    /// **`@bob` IS `bob.zk.money`.** zk.money's own app spells a
     /// tag with an at sign; Send's To and Contacts' search read it the same
     /// way. Only that spelling: a bare word is a name in your book or
     /// nothing, and `@bob.zk.money` is already a tag. Nil for anything else.
@@ -206,7 +206,7 @@ enum ZkMoneyWire {
         return display(bare)
     }
 
-    /// **WHO A DEPOSIT ADDRESS WAS FOR (prd §1767).** A tag is paid at a
+    /// **WHO A DEPOSIT ADDRESS WAS FOR.** A tag is paid at a
     /// one-time address, so the chain never names the person: Activity said
     /// "Deposited into zk.money" for every tag you ever paid. Send knows the
     /// tag when it sends, and keeps the pair here: `[address, tag]`, the
@@ -229,7 +229,7 @@ enum ZkMoneyWire {
         return ledger.first { $0.count == 2 && $0[0] == a }?[1]
     }
 
-    /// **PAYMENTS STILL ON THEIR WAY (prd §2054):** of the newest twenty,
+    /// **PAYMENTS STILL ON THEIR WAY:** of the newest twenty,
     /// those not yet seen to arrive, eight at most a read.
     static func onTheirWay(_ ledger: [[String]], arrived: Set<String>) -> [String] {
         Array(ledger.prefix(20).compactMap { $0.count == 2 && !arrived.contains($0[0]) ? $0[0] : nil }.prefix(8))
@@ -241,7 +241,7 @@ enum ZkMoneyWire {
         return code.dropFirst(2).contains { $0 != "0" }
     }
 
-    // MARK: - Short links (prd §1748, §2054)
+    // MARK: - Short links
 
     /// The tag a short link's record stands under on Aztec, measured
     /// 2026-11-11 off zk.money's own wallet and a real request: its kind and
@@ -392,7 +392,7 @@ enum ZkMoneyWire {
     /// measured on `charlie` and `money`, both still on Alpha V5. That is
     /// the guard against paying into the rollup Aztec left.
     ///
-    /// **THE RESOLVER MOVED (prd §1746, measured 2026-11-11).** ENS's
+    /// **THE RESOLVER MOVED (measured 2026-11-11).** ENS's
     /// registry now names `0x3dc7…0a6e` for zk.money; the gateway answers
     /// 400 to a lookup from the one pinned on 2026-11-03 (`0xc329…d525`),
     /// so every tag read "zk.money's resolver didn't answer" and nothing
@@ -403,7 +403,7 @@ enum ZkMoneyWire {
     /// The operator's gateway is a host UNDER zk.money, whichever the lookup
     /// names. One host was pinned until 2026-12-04, when zk.money moved it
     /// (`rop-v6.v6-prod.oxide.zk.money` answers 503, `rop-v6.zk.money`
-    /// answers) and every tag stopped paying (prd §2053). The name comes
+    /// answers) and every tag stopped paying. The name comes
     /// from the resolver ENS names and the answer is checked on chain, so a
     /// moved host can be down, never wrong. `NetworkReach` discloses the
     /// domain; any other is refused.
@@ -413,7 +413,7 @@ enum ZkMoneyWire {
     /// What a deposit address takes: DAI, USDC or USDT on Ethereum (the
     /// docs' Limits; USDC and USDT are swapped to DAI on the way in).
     static let payTokens: Set<String> = [dai, usdc, usdt]
-    /// The order a request in dollars picks among them (prd §1749): the one
+    /// The order a request in dollars picks among them: the one
     /// you hold, USDC first.
     static let payOrder = [usdc, dai, usdt]
     /// A deposit costs $0.35 (the docs, 2026-11-03), so an amount at or
@@ -434,7 +434,7 @@ enum ZkMoneyWire {
         return nil
     }
 
-    // MARK: - Paying a request (prd §1745)
+    // MARK: - Paying a request
 
     /// What Pay writes into Send for a saved request link: the tag in To,
     /// the token it asks for, and the amount asked PLUS the deposit's fee,
@@ -468,7 +468,7 @@ enum ZkMoneyWire {
         return RequestPayment(to: "\(tag).zk.money", amount: plainAmount(amount + fee), asked: plainAmount(amount), token: token)
     }
 
-    /// **A FEE BIGGER THAN THE AMOUNT SAYS SO (prd §1752).** `total` is what
+    /// **A FEE BIGGER THAN THE AMOUNT SAYS SO.** `total` is what
     /// Send holds for a request, the amount asked plus the fee: when the fee
     /// is the larger part, the line says how many times over ("35 times"
     /// for a cent), or "more than" under twice. nil when the amount is the
@@ -543,7 +543,7 @@ enum ZkMoneyWire {
 
     /// **THE RESOLVER IS THE ONE ENS NAMES, ASKED AT PAY TIME (prd §1750;
     /// zk.money, 2026-11-11: "yes ENS will be accurate").** A pin went
-    /// stale in eight days (§1746) and every tag stopped paying. ENS's
+    /// stale in eight days and every tag stopped paying. ENS's
     /// registry is asked for zk.money's resolver before each lookup, and the
     /// lookup must come from that contract; the pin above stands in only
     /// when the registry cannot be reached. The gateway stays under zk.money,

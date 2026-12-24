@@ -6,7 +6,7 @@ import Foundation
 /// transaction to Tacit's router (Face ID, and your co-signer when the
 /// account needs both keys), which adds the ETH to the pool, shields the
 /// share and settles its proof; the relay then bonds the share to the farm.
-/// The quote needs no key; the account opens at the hold (prd §2008).
+/// The quote needs no key; the account opens at the hold.
 @MainActor @Observable
 final class TacitFarmJoin {
     static let shared = TacitFarmJoin()

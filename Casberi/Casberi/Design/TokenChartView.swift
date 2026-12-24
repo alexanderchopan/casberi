@@ -26,7 +26,7 @@ enum TokenChartStyle {
 
     /// Whether a ratio would PRINT as a total wipeout — "-100.0%".
     ///
-    /// **`isFlat`'s mirror at the other end of the scale (prd §837, §83).**
+    /// **`isFlat`'s mirror at the other end of the scale.**
     /// Flat exists because a change that rounds away has no direction to
     /// report; this exists because a change that rounds to the whole of it
     /// claims the balance is gone. Seen on the Privacy devnet: a line from
@@ -208,7 +208,7 @@ struct TokenDeltaPill: View {
 }
 
 /// Something that HAPPENED, drawn against a line that only knows values
-/// (2026-07-21, prd §155). The wallet's balance line is sampled; its
+/// (2026-07-21). The wallet's balance line is sampled; its
 /// transactions are landed things — a mark ties one to the other, so a step in
 /// the line can be read back to the send that caused it.
 ///
@@ -236,14 +236,14 @@ struct TokenChartPlot: View {
     /// pulsing endpoint there overclaims (the row's own ruling; review
     /// 2026-07-11). The sheet, which refetches per range, keeps the pulse.
     var pulses = true
-    /// The line's weight and the area's density (prd §157, 2026-07-21). The
+    /// The line's weight and the area's density (2026-07-21). The
     /// defaults are the chart family's own hairline dose, unchanged
     /// everywhere; the wallet balance line asks for more body, because a thin
     /// line under a 48pt total read as an afterthought rather than the same
     /// fact drawn twice.
     var lineWidth: CGFloat = 2
     var fillOpacity: Double = 0.22
-    /// A solid dot on the last point — the pulse's quiet twin (prd §157). The
+    /// A solid dot on the last point — the pulse's quiet twin. The
     /// breathing halo claims live streaming and stays off by default (the
     /// 2026-07-11 ruling); a static dot only claims "this is the latest
     /// reading", which every one of these lines can honestly say.
@@ -253,34 +253,34 @@ struct TokenChartPlot: View {
     /// the top tenth of its box (§1005's slab); floored at the low, the line
     /// keeps the whole box and the fill falls through the height under it.
     var fillsToLow = false
-    /// Moments to mark on the curve (transactions, prd §155) — empty
+    /// Moments to mark on the curve (transactions) — empty
     /// everywhere but the wallet balance line.
     var marks: [TokenChartMark] = []
     /// Given, the marks become tap targets: the nearest mark within a finger's
     /// reach of the tap wins. Absent, they're read-only punctuation (no dead
     /// controls either way — an untappable mark simply isn't a control).
     var onTapMark: ((TokenChartMark) -> Void)? = nil
-    /// How long the caller's own draw-on takes, so the marks can wait for it
-    /// (prd §171). 0 lands them immediately — the default everywhere that
+    /// How long the caller's own draw-on takes, so the marks can wait for it.
+    /// 0 lands them immediately — the default everywhere that
     /// draws no line of its own.
     var markDelay: Double = 0
     /// Where along the series you started watching (fractional, like a
-    /// mark's x), drawn as the brand's ring on the line (prd §1081).
+    /// mark's x), drawn as the brand's ring on the line.
     var watchedX: Double? = nil
-    /// The newest mark wears the brand's ring (prd §1090): the Wallet's Home
+    /// The newest mark wears the brand's ring: the Wallet's Home
     /// keeps its line, and the box's standing rule — the newest thing, in
-    /// every room (§1085) — is met ON it, a tap from the move it marks.
+    /// every room — is met ON it, a tap from the move it marks.
     var ringsNewestMark = false
-    /// Price levels to rule across the plot (a price alert's, prd §1081),
+    /// Price levels to rule across the plot (a price alert's),
     /// drawn only where they fall inside it: a level off the plot is not
     /// squeezed in by rescaling the line.
     var levels: [Double] = []
-    /// **THE LINE BEHIND (prd §1662):** a second series drawn faint under
+    /// **THE LINE BEHIND:** a second series drawn faint under
     /// the line — grey, no fill, no dot — stretched across the whole span,
     /// so its end is the span's end. Spending's last window, whole; empty
     /// everywhere else.
     var behind: [Double] = []
-    /// **THE SPAN (prd §1662):** the x domain's last index. nil ends the
+    /// **THE SPAN:** the x domain's last index. nil ends the
     /// line at the right edge (every chart but Spending's); given, the line
     /// stops where its last sample is, today inside the window.
     var xSpan: Double? = nil
@@ -294,7 +294,7 @@ struct TokenChartPlot: View {
     /// caller's chosen index. The caller owns the state so it can also roll
     /// its own headline number to that sample (see `WalletBalanceHeadline`).
     ///
-    /// Touch AND hover since 2026-08-03 (prd §297). For two days this was
+    /// Touch AND hover since 2026-08-03. For two days this was
     /// Mac-only, which meant the plumbing sat on every device and answered
     /// only a cursor; `ChartScrubSurface` now carries both, and states which
     /// half of it compiles where.
@@ -307,7 +307,7 @@ struct TokenChartPlot: View {
     /// What a marker punches out: the surface the chart stands on.
     @Environment(\.dsGround) private var ground
 
-    /// **A FLAT HISTORY IS A FLAT LINE AT MID-HEIGHT (prd §920).** Swift
+    /// **A FLAT HISTORY IS A FLAT LINE AT MID-HEIGHT.** Swift
     /// Charts' automatic domain collapses on a series with one value, and the
     /// line landed on the plot's top edge over an empty box — "No change" said
     /// with a picture of nothing. Padding the domain either side of the one
@@ -318,7 +318,7 @@ struct TokenChartPlot: View {
     /// at 993,308.0018 ETH differs between reads by float noise, and an exact
     /// test drew the empty box again (seen on the Privacy room's first build).
     private var flatDomain: ClosedRange<Double>? {
-        // The line behind shares the domain (prd §1662): a window's first
+        // The line behind shares the domain: a window's first
         // day is one point, and padding round it alone clipped last month.
         let all = chart.closes + behind
         guard let hi = all.max(), let lo = all.min() else { return nil }
@@ -341,7 +341,7 @@ struct TokenChartPlot: View {
         // samples (see TokenChartMark), and a proxy can only place a value in
         // its scale's own type.
         Chart {
-            // The line behind first, so the line draws over it (prd §1662).
+            // The line behind first, so the line draws over it.
             ForEach(Array(behind.enumerated()), id: \.offset) { j, value in
                 LineMark(x: .value("t", behindX(j)), y: .value("price", value),
                          series: .value("series", "behind"))
@@ -362,7 +362,7 @@ struct TokenChartPlot: View {
                                            // Without Colour — `TokenChartStyle.lineDash`.
                                            dash: TokenChartStyle.lineDash(
                                                change: chart.change, differentiate: noColor)))
-                // No area at all when there is no fill (prd §1005): an AreaMark
+                // No area at all when there is no fill: an AreaMark
                 // runs down to zero, so even a CLEAR one widened the automatic
                 // domain and pinned a $31K line to the top tenth of its box.
                 if fill > 0, fillsToLow {
@@ -465,8 +465,7 @@ struct TokenChartPlot: View {
                         .position(x: plot.minX + x, y: plot.minY + y)
                 }
                 // A price alert's level, dashed in the brand's colour, and the
-                // day you started watching, the brand's ring on the line
-                // (prd §1081).
+                // day you started watching, the brand's ring on the line.
                 if let plotAnchor = proxy.plotFrame {
                     let plot = geo[plotAnchor]
                     ForEach(levels.indices, id: \.self) { i in
@@ -598,7 +597,7 @@ struct TokenChartPlot: View {
                     }
                 }
                     .position(x: plot.minX + x, y: plot.minY + y)
-                    // The marks LAND (prd §171, 2026-07-22) — they wait for the
+                    // The marks LAND (2026-07-22) — they wait for the
                     // line to finish drawing itself, then spring in left to
                     // right, in the order the money actually moved. Before
                     // this they simply existed inside the draw-on mask, which
@@ -721,9 +720,9 @@ private struct GhostShimmer: View {
 /// watched stock (StockRange/Yahoo) wears the exact anatomy a token does;
 /// the token init below keeps every existing call site unchanged.
 struct TokenChartView<R: PriceRange, Fallback: View>: View {
-    /// A thing sheet's own head names the asset (prd §897).
+    /// A thing sheet's own head names the asset.
     @Environment(\.priceHeadDrawn) private var headDrawn
-    /// Drawn in the room's box (prd §1188).
+    /// Drawn in the room's box.
     @Environment(\.priceBoxed) private var boxed
     /// A Wallet page's own head: the price and its line in the opening
     /// bubble, the windows as chips under it (`DSOpening`).
@@ -744,7 +743,7 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
     /// left-aligned header row — every existing call site unchanged.
     var hero: Bool = false
     /// The classic header with its ranges under the plot, where the price
-    /// and its move have the line to themselves (prd §2060, the token page).
+    /// and its move have the line to themselves (the token page).
     var rangesBelow: Bool = false
     /// Draw as the price OBJECT (prd §369 amendment, 2026-08-16) — one card
     /// carrying the asset, the figure, a freshness stamp and a sentence, with
@@ -754,7 +753,7 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
     /// want the bare plot, and every existing call site is unchanged by this.
     /// nil keeps the classic/hero header stack exactly as it was.
     var object: (name: String?, symbol: String)? = nil
-    /// A watched row's alert levels (prd §1081), ruled across the plot.
+    /// A watched row's alert levels, ruled across the plot.
     var levels: [Double] = []
     @ViewBuilder let fallback: () -> Fallback
 
@@ -792,7 +791,7 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
 
     private var chart: TokenChart? { charts[range] }
 
-    /// Where on this range's line you started watching (prd §1081): the
+    /// Where on this range's line you started watching: the
     /// newest close is "now", each step back is one `range.step`. Nil when
     /// you started before the line begins, or never did.
     private func watchedX(_ chart: TokenChart) -> Double? {
@@ -944,7 +943,7 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
         }
     }
 
-    /// The Big money header (prd §102, from the approved mock): price
+    /// The Big money header (from the approved mock): price
     /// centered on the ramp's hero rung, the window-naming delta pill
     /// beneath. Scrubbing still rolls this number; the pill still re-labels
     /// to the scrubbed window's change.
@@ -964,8 +963,8 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
     }
 
     private var heroHeader: some View {
-        // Under a sheet's own head the price leads its column at the head rung
-        // (prd §897), as the price card's does.
+        // Under a sheet's own head the price leads its column at the head rung,
+        // as the price card's does.
         VStack(alignment: headDrawn ? .leading : .center, spacing: DS.Space.s2) {
             Text(TokenChartStyle.priceText(displayPrice))
                 .dsText(headDrawn ? .price64 : .price40)
@@ -993,7 +992,7 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
 
     /// Hero's under-plot seat for what the classic header carried on its
     /// right: the range chips, or the coarse fallback's honest label.
-    /// The windows stand as tiles here, the sheet's own row (prd §1174).
+    /// The windows stand as tiles here, the sheet's own row.
     @ViewBuilder private func heroFooter(_ chart: TokenChart) -> some View {
         if chart.coarse {
             HStack {
@@ -1040,12 +1039,12 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
         }
     }
 
-    /// The windows through the one template (prd §1863), as the
+    /// The windows through the one template, as the
     /// Watchlist's box and the Wallet's Week · Month read.
     private var rangeChips: some View {
         DSRangeChips(ranges: Array(R.allCases), range: range, label: { $0.label },
                      bubbles: true) { r in
-            // A drawn line BENDS into the next range (prd §1199): the
+            // A drawn line BENDS into the next range: the
             // marks are keyed by position, so Charts carries each
             // point to its new place on the glide.
             withAnimation(reduceMotion ? nil : DS.Motion.glide) {
@@ -1057,10 +1056,10 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
     }
 
     /// The line's height inside the room's box: the figure above, the windows
-    /// below, all in the box's one size (prd §1188).
+    /// below, all in the box's one size.
     static var boxedPlotHeight: CGFloat { 64 }
 
-    /// The price in the room's box (prd §1188): the figure and its move on
+    /// The price in the room's box: the figure and its move on
     /// one line, the line, then the windows as the room's chips.
     @ViewBuilder private func boxedLayout(_ chart: TokenChart) -> some View {
         if opens {
@@ -1128,8 +1127,8 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
                               fillOpacity: opens ? 0 : 0.22,
                               endpointDot: !fresh,
                               // The fill falls to the series' low, never to
-                              // zero (prd §1471): to zero it pinned every
-                              // price line to the top of its box (§1632).
+                              // zero: to zero it pinned every
+                              // price line to the top of its box.
                               fillsToLow: true,
                               watchedX: watchedX(chart), levels: levels)
             // Draw-on reveal, replayed per range — a range switch is a
@@ -1170,7 +1169,7 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
             let closes = chart.closes
 
             // High and low, each tied to its point by a 2.5pt anchor dot. Not
-            // in the room's box (prd §1188): its short line has no margin for
+            // in the room's box: its short line has no margin for
             // them, and the figure above says the price.
             if !boxed, !chart.coarse, closes.count > 2,
                let hi = closes.max(), let lo = closes.min(),
@@ -1235,7 +1234,7 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
 
     private func load() async {
         // The first line draws itself on; a range switch over a drawn line
-        // bends it instead of wiping it again (prd §1199).
+        // bends it instead of wiping it again.
         let switching = lastDrawn != nil && revealed
         if let cached = charts[range] {
             lastDrawn = cached
@@ -1308,7 +1307,7 @@ extension TokenChartView {
     }
 }
 
-/// The scrub surface both charts share (2026-08-03, prd §297) — the sheet's
+/// The scrub surface both charts share (2026-08-03) — the sheet's
 /// and `TokenChartPlot`'s, which had drifted into two byte-identical copies of
 /// the same rectangle, the same index arithmetic and the same haptic policy.
 /// Every fact below was measured once and is now stated once.

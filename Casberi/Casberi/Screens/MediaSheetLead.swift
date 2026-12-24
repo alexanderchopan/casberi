@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import AVFoundation
 
-/// A TRACK, A VIDEO OR AN EPISODE LEADS WITH ITSELF (prd §1650, amends §1398's
+/// A TRACK, A VIDEO OR AN EPISODE LEADS WITH ITSELF (amends §1398's
 /// centred head for media): the medium's own shape is the head. A video's
 /// frame stands edge to edge at the top and plays there; an episode's show
 /// art sits beside the show,
@@ -11,12 +11,12 @@ import AVFoundation
 /// Nothing else: the tiles come after.
 ///
 /// Nothing here is read for the sheet, and nothing is added to it: every line
-/// is a field the row already carries (§632).
+/// is a field the row already carries.
 struct MediaSheetLead: View {
     let thing: Thing
     /// Where the frame opens when it cannot play here (a Twitch stream).
     var onOpen: (() -> Void)? = nil
-    /// The cover's own colour, for the sheet's ground (prd §1650 item 4),
+    /// The cover's own colour, for the sheet's ground,
     /// on the rule `ArtGround` keeps.
     var onGround: ((Color) -> Void)? = nil
 
@@ -133,7 +133,7 @@ struct MediaSheetLead: View {
         }
     }
 
-    /// "<lead> · Today 9:14 PM": the day in the divider's ink (§882).
+    /// "<lead> · Today 9:14 PM": the day in the divider's ink.
     private func whenLine(lead: String?) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s1) {
             if let lead {
@@ -595,7 +595,7 @@ private struct EpisodePlayerView: View {
     }
 }
 
-// MARK: - A picture's sheet (prd §1650)
+// MARK: - A picture's sheet
 
 /// A screenshot's or a photo's name over one line: the app and when.
 struct ShotSheetHead: View {
@@ -612,7 +612,7 @@ struct ShotSheetHead: View {
                 .dsText(.heading24)
                 .foregroundStyle(DS.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
-            // The title's second half (§915) on its own line, whole.
+            // The title's second half on its own line, whole.
             if let line = TitleSeam.split(thing.title).line, !line.isEmpty {
                 Text(verbatim: line)
                     .dsText(.body20)
@@ -637,7 +637,7 @@ struct ShotSheetHead: View {
     }
 }
 
-/// The picture whole at the column's width, at its own shape (§1102): the
+/// The picture whole at the column's width, at its own shape: the
 /// ratio is read once off the stored picture, a 3:4 well until it is.
 struct ShotWhole: View {
     let thing: Thing

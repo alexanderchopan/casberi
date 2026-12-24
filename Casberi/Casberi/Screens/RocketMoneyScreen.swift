@@ -28,7 +28,7 @@ struct RocketMoneyScreen: View {
     @State private var harvestedThisCover = false
     /// The next read is the first of a session this sign-in just captured.
     /// Refused there, nothing was ever connected, so it is never "signed
-    /// you out" (§83): the web view can hand back a visitor's cookies when
+    /// you out": the web view can hand back a visitor's cookies when
     /// the sign-in is left before it finishes.
     @State private var firstReadOfSignIn = false
     @State private var reading = RocketMoneyIngest.lastReading

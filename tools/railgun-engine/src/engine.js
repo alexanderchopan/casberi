@@ -1,4 +1,4 @@
-// Casberi's Railgun engine (prd §1713): Railgun's open wallet SDK, driven from
+// Casberi's Railgun engine: Railgun's open wallet SDK, driven from
 // Swift through one entry point, `casberiRailgun.call(method, paramsJSON)`,
 // which always resolves to a JSON envelope:
 //   {"ok":true,"value":…}  or  {"ok":false,"error":{"name":…,"message":…}}
@@ -8,7 +8,7 @@
 // timings, the 0zk address. The mnemonic and the encryption key come in once
 // per `open`; the wallet's spending keys, its notes and every proof stay in
 // this page's memory and die with it. Nothing is persisted yet: the trees are
-// rebuilt from the current-tree checkpoint on every open (§1713 item 9).
+// rebuilt from the current-tree checkpoint on every open.
 //
 // Nothing here signs or sends. A shield is the proxy call (and its approval)
 // for your account to send; an unshield is the proxy call carrying the proof,
@@ -44,7 +44,7 @@ const V2 = TXIDVersion.V2_PoseidonMerkle;
 const NETWORK = NetworkName.Ethereum;
 const CHAIN = NETWORK_CONFIG[NETWORK].chain;
 const PROXY = NETWORK_CONFIG[NETWORK].proxyContract;
-// The CLASSIC relay adapter: a private swap runs through it (prd §1875). The
+// The CLASSIC relay adapter: a private swap runs through it. The
 // screening node clears a shield it makes at once when the same transaction's
 // unshields are already valid (measured 2026-11-18 in the node's source,
 // `handleRelayAdaptUnknownShield`); its 7702 twin is not covered there, so the
@@ -52,10 +52,10 @@ const PROXY = NETWORK_CONFIG[NETWORK].proxyContract;
 // while `relayAdaptContract` is set.
 const RELAY_ADAPT = NETWORK_CONFIG[NETWORK].relayAdaptContract;
 const ETH = '0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee';
-// The screening node (§1713 item 5) and Railgun's indexer of the pool's trees.
+// The screening node and Railgun's indexer of the pool's trees.
 const POI_NODES = ['https://ppoi.fdi.network'];
 const SQUID = 'https://rail-squid.squids.live/squid-railgun-ethereum-v2/graphql';
-// The current-tree checkpoint (§1713 item 9): a wallet made after tree 4's
+// The current-tree checkpoint: a wallet made after tree 4's
 // first leaf owns nothing in trees 0–3, so the sync starts at tree 4's first
 // block and TXID tree 2. Every root is checked afterwards (`sync`), so the
 // checkpoint is never trusted on its own.
@@ -208,7 +208,7 @@ async function seedTxidTree() {
 
 // The trees live in IndexedDB, in the engine's own persistent WebKit store
 // (`RailgunEngine`): the first open builds them from the checkpoint, every
-// later one resumes from the last block it read (prd §1713 item 9). A probe
+// later one resumes from the last block it read. A probe
 // can ask for memory instead (`persist: false`), which keeps nothing.
 async function startOnce(persist) {
   if (started) return;
@@ -419,7 +419,7 @@ async function shieldList() {
   return out;
 }
 
-// ---- Railgun's broadcasters (prd §1721 item 3). A send to someone else is
+// ---- Railgun's broadcasters. A send to someone else is
 // submitted by a broadcaster, who pays the gas and takes its fee in a token
 // out of this wallet, so no account of yours appears on the transaction.
 // They are found over Waku, through the three relays only (no DNS discovery:
@@ -429,7 +429,7 @@ let quoted = null;
 let quotedSwap = null;
 let quotedTransfer = null;
 
-// A private send's parts, checked (prd §1877): the token and its amount, a
+// A private send's parts, checked: the token and its amount, a
 // private address that is not this wallet's own, and a note of at most 140
 // characters, which only the receiver can read. Nothing leaves Railgun.
 function transferParts(p) {
@@ -541,7 +541,7 @@ const methods = {
 
   // Opens the 0zk wallet: the mnemonic and the encryption key from the
   // Keychain (or, in a probe, a random pair made here and never kept). The
-  // node is the account's own (§1713 item 9).
+  // node is the account's own.
   async open(p) {
     const t = now();
     if (!p.rpcUrl) throw new Error('rpcUrl required');
@@ -555,7 +555,7 @@ const methods = {
     }
     // A probe's wallet: random, unless the store already keeps it by id.
     // Your wallet: a BIP-39 phrase from 32 bytes the app derives from your
-    // private root (prd §1713), made here and never sent back. A probe's:
+    // private root, made here and never sent back. A probe's:
     // random, unless the store already keeps it by id.
     const generated = !p.mnemonic && !p.entropy && !p.walletID;
     const mnemonic = p.mnemonic ?? (p.entropy ? Mnemonic.fromEntropy(p.entropy).phrase : Wallet.createRandom().mnemonic.phrase);
@@ -652,7 +652,7 @@ const methods = {
   // your account to send, and the approval it needs first (none for ETH,
   // which is wrapped by the proxy). The shield key only encrypts the note
   // for its receiver; it is derived from the wallet's own secret, never a
-  // Safe signature (§1713 item 3).
+  // Safe signature.
   async prepareShield(p) {
     requireOpen();
     const t = now();
@@ -680,7 +680,7 @@ const methods = {
   // your account to send. `forSafe` (the default) refuses anything but a
   // plain call to the proxy — the SDK writes an EIP-7702 transaction for a
   // base-token unshield, which only a plain wallet can send, so a Safe
-  // unshields WETH as a token (§1713 item 3).
+  // unshields WETH as a token.
   async prepareUnshield(p) {
     requireOpen();
     const t = now();
@@ -836,7 +836,7 @@ const methods = {
     const recipients = [{ tokenAddress: q.token, amount: q.amount, recipientAddress: q.to }];
     const feeRecipient = { tokenAddress: q.feeToken, amount: q.fee, recipientAddress: q.selected.railgunAddress };
     const pt = now();
-    // The steps Move's rows show (prd §1728, §1700x): the proof, then the hand-over.
+    // The steps Move's rows show: the proof, then the hand-over.
     say('step proving');
     await proving(() => generateUnshieldProof(V2, NETWORK, walletID, encryptionKey, recipients, [], feeRecipient, false, q.gasPrice, () => {}));
     const proofMs = Math.round(now() - pt);
@@ -859,7 +859,7 @@ const methods = {
     return { txHash, proofMs, ms: Math.round(now() - t) };
   },
 
-  // ---- A private swap (prd §1875): `amount` of `token` leaves the wallet to
+  // ---- A private swap: `amount` of `token` leaves the wallet to
   // the classic relay adapter, the adapter makes `calls` (an exact approval
   // and one exchange call, written in Swift with the adapter as receiver),
   // and whatever `buyToken` it then holds goes back into this wallet, all in
@@ -950,10 +950,9 @@ const methods = {
     };
   },
 
-  // ---- A private send (prd §1877): `amount` of `token` from this wallet to
+  // ---- A private send: `amount` of `token` from this wallet to
   // another private address, inside Railgun: nothing public names either
-  // side or the amount. Carried as a send to a public address is (§1723,
-  // §1726): a broadcaster paid inside Railgun, or a fresh address of yours.
+  // side or the amount. Carried as a send to a public address is: a broadcaster paid inside Railgun, or a fresh address of yours.
 
   async quoteTransfer(p) {
     requireOpen();

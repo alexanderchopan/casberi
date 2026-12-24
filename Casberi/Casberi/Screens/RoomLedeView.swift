@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// THE LEDE, DRAWN (prd §585) — `FeedLedeCard.moneyBlock`'s shape, made
+/// THE LEDE, DRAWN — `FeedLedeCard.moneyBlock`'s shape, made
 /// available to every room head that has a figure to lead with.
 ///
 /// **One shape, so the app reads as one hand.** The All feed's lede, the two
@@ -36,13 +36,13 @@ struct RoomLedeView: View {
                     // the chip strip that already spends it.
                     .dsText(.price40)
                     .monospacedDigit()
-                    // IT COUNTS TO ITS VALUE (§585). `value:` gives the roll a
+                    // IT COUNTS TO ITS VALUE. `value:` gives the roll a
                     // direction where a real number was counted; without it
                     // the digits still transition, they just do not know which
                     // way they are going — `MoneyReceiptCard`'s own note.
                     .contentTransition(reduceMotion ? .identity
                                        : lede.numeric.map { .numericText(value: $0) } ?? .numericText())
-                    // Keyed here, so it rolls whoever changed it (prd §1379):
+                    // Keyed here, so it rolls whoever changed it:
                     // the transition alone rolled only inside a caller's
                     // animated transaction.
                     .animation(reduceMotion ? nil : ChartEntrance.roll, value: lede.figure)

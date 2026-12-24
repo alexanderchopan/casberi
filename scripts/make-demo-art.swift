@@ -7,7 +7,7 @@
 // glyphs where the real one draws photographs is not that.
 //
 // WHY THIS EXISTS. The demo's Shopify and Deals rows (deleted with their
-// seats, prd §1049) were `.product` things,
+// seats) were `.product` things,
 // and `ThingContent`'s `.product` case leads with `previewImageURL` — the
 // image is "doing the work of not leaving the sheet blank" in that file's own
 // words. They were seeded with `art(i)`, which resolves to the four bundled
@@ -56,7 +56,7 @@ let products: [Still] = [
     // Bitrefill — the two orders (2026-09-23). They once read the Shopify
     // stills, so an Amazon gift card wore a mug and an Uber ride a chopping
     // board: the same two stills twice, on the wrong things. Shopify's four
-    // arrivals and Deals' four offers left with their seats (prd §1049), so
+    // arrivals and Deals' four offers left with their seats, so
     // these two are 1 and 2.
     .init(symbols: ["giftcard.fill", "creditcard.fill"], top: rgb(0xF3E6D0),
           bottom: rgb(0xE0CBA6), ink: rgb(0x5C4520), note: "Amazon.com gift card"),

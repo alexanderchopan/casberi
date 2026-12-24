@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// Walletbeat's connect screen (prd §419).
+/// Walletbeat's connect screen.
 ///
 /// The search here is INSTANT AND OFFLINE — it runs over the bundled directory
 /// (`WalletbeatDirectory`, regenerated at ship time by `scripts/walletbeat-snapshot.py`),
@@ -34,12 +34,12 @@ struct WalletbeatScreen: View {
 	@State private var browsing = false
 	@FocusState private var fieldFocused: Bool
 
-	/// Both tiers (prd §421). Following alone is a real connected state — it reads
+	/// Both tiers. Following alone is a real connected state — it reads
 	/// Walletbeat's incidents, which is what their registry publishes about the ecosystem
 	/// and which this bridge fetches WHOLE, filtered by nothing.
 	@State private var following = WalletbeatWatch.following
 	/// Wallet apps this device has really connected with over WalletConnect, that
-	/// Walletbeat rates and nothing here watches yet (prd §430).
+	/// Walletbeat rates and nothing here watches yet.
 	@State private var suggested: [WalletbeatEntry] = []
 
 	private var connected: Bool { following || !watched.isEmpty }
@@ -156,7 +156,7 @@ struct WalletbeatScreen: View {
 			// ABOVE the field, because it is the answer to the question the field asks.
 			// §419's naming step is a search over the registry, and for anybody who has ever
 			// connected a wallet the app already knew which one — the handshake's peer
-			// metadata names it (prd §430).
+			// metadata names it.
 			suggestionRows
 
 			DSSlabField(
@@ -207,7 +207,7 @@ struct WalletbeatScreen: View {
 	///
 	/// A bare list of wallet names here would be a recommendation — a claim about which
 	/// wallets are worth watching, which is the one claim this whole feature refuses to
-	/// make (§419). Saying where the names came from turns it into what it actually is: a
+	/// make. Saying where the names came from turns it into what it actually is: a
 	/// record of what this person already did, handed back so they need not retype it.
 	///
 	/// A plain header rather than a `DSSlabNote`: the sentence is a heading for the rows

@@ -1,17 +1,17 @@
 import SwiftUI
 import SwiftData
 
-/// **SEARCH IS LIBRARY'S FIELD (prd §1715; user, 2026-11-07: "honestly i feel
+/// **SEARCH IS LIBRARY'S FIELD (user, 2026-11-07: "honestly i feel
 /// like search is so infrequently used … i do think we can get rid of the
-/// search").** The rooms tray (prd §930–§1714) that held the one search as a
+/// search").** The rooms tray that held the one search as a
 /// layer under the band is deleted with its tab: this is that search, drawn
 /// as Library's field and the rows under it. Library is "my apps and me",
 /// the place you already go to find an app, so the field that found every
 /// app grew into the one search: typing finds apps, accounts, people,
 /// calendars, notes, holdings and things, grouped by category
-/// (`TraySearch`, prd §1171, §1185); an exact name leads and Return opens
-/// it (§1589); a person, an app or a time becomes a token and makes a page
-/// (§1211); Return with nothing else hands the words to Find (§215). Focused
+/// (`TraySearch`); an exact name leads and Return opens
+/// it; a person, an app or a time becomes a token and makes a page;
+/// Return with nothing else hands the words to Find. Focused
 /// and empty it offers your recent searches and Try. ⌘F on the Mac opens
 /// Library and focuses it (`ShellChrome.librarySearch`).
 ///
@@ -32,18 +32,18 @@ struct LibrarySearch: View {
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
 
-    /// A result's mark: the Feed row's own lead (prd §1733, retiring §1094's
+    /// A result's mark: the Feed row's own lead (retiring §1094's
     /// 44pt disc). A hit is a row like any other, in the rows' column; the
     /// row is still hit across its whole 52pt pitch.
     static let icon: CGFloat = DS.Face.row
 
-    /// What the field holds (prd §1133e); cleared when the search lets go.
+    /// What the field holds; cleared when the search lets go.
     @State private var query = ""
     @FocusState private var searching: Bool
-    /// A taken suggestion flies into the field (prd §1208l).
+    /// A taken suggestion flies into the field.
     @Namespace private var tokenSpace
-    /// What the search reads beyond the names it knows (prd §1171), read
-    /// when the field is first focused, never in a body (§628): your notes.
+    /// What the search reads beyond the names it knows, read
+    /// when the field is first focused, never in a body: your notes.
     @State private var noteCorpus: [Thing] = []
     @State private var bounceTick = 0
 
@@ -59,7 +59,7 @@ struct LibrarySearch: View {
             }
         }
         .onChange(of: searching) { _, focused in
-            // Read once a focus (prd §1589): a refocus after the keyboard was
+            // Read once a focus: a refocus after the keyboard was
             // swiped down must not read 2,000 notes again under the keys.
             if focused, kindsRead == 0 { Task { await readKinds() } }
             settle()
@@ -113,7 +113,7 @@ struct LibrarySearch: View {
     }
 
     /// The field: the glyph, the words and Clear, on the entry well — the
-    /// one box a page draws (prd §708).
+    /// one box a page draws.
     private var field: some View {
         searchControl()
             .padding(.horizontal, DS.Space.s3)
@@ -133,18 +133,18 @@ struct LibrarySearch: View {
     /// user: "it shouldn't be a category unless someone connects their notes
     /// apps"). Build 688 drew Notes with no marks: the Notes room's sentinel
     /// was the category's own name, so the fold made a category chip out of
-    /// a room (§975). A row with no venues is that class, whatever string
+    /// a room. A row with no venues is that class, whatever string
     /// caused it, and this gate holds it off the tray.
     ///
     /// **Six categories (2026-12-05).** Day and Notes stood here as gathered
-    /// rows while they were categories (prd §1347, §1451); they are the
+    /// rows while they were categories; they are the
     /// Feed's sections of Life now, and Life's row holds their apps.
     private var categories: [String] {
         let order = CategoryOrder.current
         let present = chrome.chipOrder.filter {
             $0 != HomeScope.markets
                 && CategoryFold.isCategory($0) && !(chrome.categoryVenues[$0] ?? []).isEmpty
-                // The Mac carries no wallet (prd §1893).
+                // The Mac carries no wallet.
                 && (WalletHere.isOn || !WalletHere.isWalletSource($0))
         }
         return present
@@ -163,7 +163,7 @@ struct LibrarySearch: View {
                             present: Set(chrome.categoryVenues[category] ?? []))
     }
 
-    // MARK: - Merged rooms (prd §1048b)
+    // MARK: - Merged rooms
 
     /// The merged room a category opens, once it has absorbed apps — keyed
     /// on `RoomAccounts`, so each category turns over the day its room
@@ -183,16 +183,16 @@ struct LibrarySearch: View {
     /// the All feed, Notes in its room) fills pink with a white glyph — the
     /// fill says "you are here", so it needs no ring. The hue is §740's
     /// reading held: the app's own voice, on the one row that is entirely
-    /// the app's. Manage's door is deleted (prd §958, user: "both of
+    /// the app's. Manage's door is deleted (user: "both of
     /// these buttons lead to sort of the same place"): Connect opens
     /// Accounts, and its `Connect | Manage` switcher is one tap from what
     /// Manage held.
     ///
-    /// Notes is the second door, right after Home (prd §969): the room you
+    /// Notes is the second door, right after Home: the room you
     /// build — the notes you write — behind a door
     /// that is ALWAYS drawn, because a door that appears only once something
     /// is in the room (§961's Pinned) is a door nobody can find the first
-    /// time. An empty room draws its empty state (§769), not nothing.
+    /// time. An empty room draws its empty state, not nothing.
     ///
     /// **Since §1012 the doors are a labelled row across the top, the share
     /// sheet's row of people** (user, choosing "1" of three: "how would apple
@@ -222,7 +222,7 @@ struct LibrarySearch: View {
         [
             Door(word: PlaceTab.feed.label, glyph: home ? "tray.full.fill" : ScopeTileGlyph.feed,
                  lit: home, key: "All") { pick("All") },
-            // You's four places, in the tiles' order (prd §1136 item 1):
+            // You's four places, in the tiles' order:
             // Home, then A–Z. Apps and Addresses are filters inside Sources
             // now, the master list of everything you've connected.
             // The Notes tile's own glyph (`ScopeTileGlyph.notes`), lit or not: the
@@ -233,7 +233,7 @@ struct LibrarySearch: View {
             Door(word: String(localized: "Settings"), glyph: ScopeTileGlyph.settings,
                  lit: place == .settings || place == .apps,
                  key: HomeScope.Place.settings.source) { openSettings() },
-            // The other pole (prd §1203) closes the row (user, 2026-10-08:
+            // The other pole closes the row (user, 2026-10-08:
             // "move the wallet to the last position … feed markets notes
             // settings wallet"): the Feed's places in its tiles' order, then
             // the Wallet, where the swipe left lands and its card begins.
@@ -270,26 +270,26 @@ struct LibrarySearch: View {
         return ranked.map(\.element)
     }
 
-    /// RECENT (prd §1136 item 8): the apps you went to last, newest first,
+    /// RECENT: the apps you went to last, newest first,
     /// one line of six under You. Never a You door — those are one tap
     /// already — only what sits deeper: an app inside a category. Read off
 
-    // MARK: - Search (prd §1133)
+    // MARK: - Search
 
-    /// **ONE SEARCH (prd §1133, §1133e, user: "i like the search tho"; "fix
+    /// **ONE SEARCH (user: "i like the search tho"; "fix
     /// 1").** It filters the tray as you type, as the App Library's does:
     /// every app, account, place and category whose name holds the words,
     /// each saying where it lives, and last a row that searches your THINGS
     /// for the same words in Find. It opened Find directly until §1133e,
     /// which found everything but the apps the tray had just grown to hold.
     ///
-    /// **Where it stands (prd §1176, user: "should the fab search be on the
+    /// **Where it stands (user: "should the fab search be on the
     /// bottom of the tray instead of the top so it is closer to someones
     /// fingers?").** On the phone it is its own glass capsule beside the face,
     /// at the face's height — iOS 26's search, a capsule at the bottom edge —
     /// because the card's top, where it led until §1176, is the farthest
     /// point from the corner the tray grows out of. Typing, the face is under
-    /// the keyboard (§865), so the capsule takes the card's whole width just
+    /// the keyboard, so the capsule takes the card's whole width just
     /// above it and the results read down from the card's top, as
     /// Spotlight's do. Beside the rail the face is at the TOP, so there the
     /// field still leads the card (`searchField`).
@@ -298,7 +298,7 @@ struct LibrarySearch: View {
             Image(systemName: "magnifyingglass")
                 .dsGlyph(.body)
                 .foregroundStyle(DS.textSecondary)
-            // The tokens, before the words (prd §1211 item 4); a tap takes
+            // The tokens, before the words; a tap takes
             // one out.
             if !tokens.isEmpty {
                 HStack(spacing: DS.Space.s1) {
@@ -344,7 +344,7 @@ struct LibrarySearch: View {
     /// One thing the search can land on.
     private struct Hit: Identifiable {
         let id: String
-        /// The group it stands under (prd §1185): a category, Markets or You.
+        /// The group it stands under: a category, Markets or You.
         let group: String
         let name: String
         /// Other words that find it: a ticker, a coin's other names, the
@@ -359,13 +359,13 @@ struct LibrarySearch: View {
         var line: String? = nil
         var trailing: Trailing? = nil
         /// The page an "Everything" row opens, so its facts can be counted
-        /// under it and Return can open it (prd §1211 item 7).
+        /// under it and Return can open it.
         var pivot: PivotQuery? = nil
         let mark: Mark
         let act: () -> Void
     }
 
-    /// A search token (prd §1211 item 4): a person, an app or a time, set
+    /// A search token: a person, an app or a time, set
     /// from a suggestion, standing in the field before the words.
     private struct SearchToken: Identifiable, Hashable {
         let id: String
@@ -381,7 +381,7 @@ struct LibrarySearch: View {
         case word(String)
         /// A figure you hold or pay, already through Hide balances.
         case money(String)
-        /// Return opens it: the exact name's row (prd §1589).
+        /// Return opens it: the exact name's row.
         case returns
     }
 
@@ -392,7 +392,7 @@ struct LibrarySearch: View {
         case icon(String, symbol: String?)
         case asset(String)
         case dot(Color)
-        /// A coin's, token's or stock's face from the market (prd §1467).
+        /// A coin's, token's or stock's face from the market.
         case image(url: String?, lettered: String, onWhite: Bool)
     }
 
@@ -404,8 +404,8 @@ struct LibrarySearch: View {
         let hits: [Hit]
     }
 
-    /// The search's answer, set after a pause in the typing, never in a body
-    /// (prd §1185): every keystroke rebuilt every hit and ran Find's engine
+    /// The search's answer, set after a pause in the typing, never in a body:
+    /// every keystroke rebuilt every hit and ran Find's engine
     /// over your notes inside `body`, on every render.
     @State private var results: [Found] = []
     /// The words `results` answers, so "nothing" is said only once the
@@ -418,7 +418,7 @@ struct LibrarySearch: View {
     @State private var kindsRead = 0
     /// The newest things you keep (not your notes, not watched coins), read
     /// when the field is focused: the words inside them, what they mean and
-    /// the word a typo meant are searched here (prd §1211 items 1–3).
+    /// the word a typo meant are searched here.
     @State private var thingCorpus: [Thing] = []
     /// The tokens standing in the field, and the ones the words suggest.
     @State private var tokens: [SearchToken] = []
@@ -464,7 +464,7 @@ struct LibrarySearch: View {
         var found = tokens.isEmpty ? pivotFound(words) + search(words) : tokenFound(words)
         suggestions = tokenSuggestions(words)
         resultsFor = words
-        // The top page's facts, counted (prd §1211 item 7) — read once the
+        // The top page's facts, counted — read once the
         // rows are drawn, so the count never holds them up.
         if let q = found.first?.hits.first?.pivot, preview[q.id] == nil {
             let rows = PivotCompose.things(for: q, context: context)
@@ -516,7 +516,7 @@ struct LibrarySearch: View {
     /// every app and account in it — the same items and the same acts the
     /// rows draw, so a hit lands where its icon would.
     private var nameHits: [Hit] {
-        // A door that is a category is found as its category (prd §1589):
+        // A door that is a category is found as its category:
         // "wallet" was Wallet under your name and again under Wallet.
         var hits = youDoors.filter { !categories.contains($0.word) }.map { door in
             Hit(id: "you:" + door.key, group: TraySearch.you,
@@ -533,8 +533,8 @@ struct LibrarySearch: View {
         return hits
     }
 
-    /// Settings' kinds, by name (prd §1171), each under the category it
-    /// belongs to (§1185) and landing where Settings would open it; then
+    /// Settings' kinds, by name, each under the category it
+    /// belongs to and landing where Settings would open it; then
     /// every app you could add, under its own category.
     private var kindHits: [Hit] {
         var hits: [Hit] = []
@@ -550,7 +550,7 @@ struct LibrarySearch: View {
                 })
             }
         }
-        // People (prd §1136 item 3): they live in Settings, so the search
+        // People: they live in Settings, so the search
         // finds them by name and lands on them there.
         for contact in ContactIndexSources.contacts
             where !contact.isUnnamed && !ContactIndexSources.isYours(contact) {
@@ -573,8 +573,8 @@ struct LibrarySearch: View {
 
     /// Every catalogue app you have not connected, under its category with
     /// Add at its edge, each opening the page its Connect stands on, as the
-    /// catalogue's row does (prd §1171a, §1185). Markets is a place, never an
-    /// app to add (§1167).
+    /// catalogue's row does. Markets is a place, never an
+    /// app to add.
     private var addHits: [Hit] {
         let connected = Set(bridges.bridges.filter { $0.status != .paused }.map(\.name))
         return BridgeCatalog.offers
@@ -593,7 +593,7 @@ struct LibrarySearch: View {
 
     /// Your notes whose name holds the words as you type them ("pack" finds
     /// Packing list), then the ones Find's engine finds by their words
-    /// (`Retriever.find`, as Notes' search tray did, prd §1099), as things.
+    /// (`Retriever.find`, as Notes' search tray did), as things.
     /// Values are read here, after the live check, so no row touches a
     /// deleted model.
     private func noteHits(_ words: String) -> [Hit] {
@@ -658,7 +658,7 @@ struct LibrarySearch: View {
 
     /// Things you kept whose title has a word starting with the words — a
     /// transfer ("Sent 0.5 ETH"), a play, a mail — under the category of the
-    /// app they came from, two a group at most (§1185). Read off the store by
+    /// app they came from, two a group at most. Read off the store by
     /// title alone, newest first; the rest of the words are Find's.
     private func thingHits(_ words: String) -> [Hit] {
         let q = TraySearch.normalized(words)
@@ -684,7 +684,7 @@ struct LibrarySearch: View {
     /// words are.
     private func thingHit(_ thing: Thing, line: String? = nil, given: TraySearch.Match? = nil) -> Hit? {
         guard thing.isLive, let group = BridgeCatalog.category(forSource: thing.source) else { return nil }
-        // The Mac carries no wallet (prd §1893): no transfer is found there.
+        // The Mac carries no wallet: no transfer is found there.
         guard WalletHere.isOn || !WalletHere.isWalletSource(thing.source) else { return nil }
         let id = thing.id
         return Hit(id: "thing:" + id.uuidString, group: group, name: thing.title,
@@ -697,7 +697,7 @@ struct LibrarySearch: View {
             + thing.capturedAt.formatted(.dateTime.month(.abbreviated).day())
     }
 
-    /// THE WORDS INSIDE THINGS (prd §1211 items 1–2): a post's text, a
+    /// THE WORDS INSIDE THINGS: a post's text, a
     /// card's back, a page's words, a screenshot's read text — the line
     /// shows them where they stand — and past four letters what the words
     /// MEAN, through Find's engine (`Retriever`), over your newest things.
@@ -744,7 +744,7 @@ struct LibrarySearch: View {
         return nil
     }
 
-    /// The word a typo meant (prd §1211 item 3): the closest one your
+    /// The word a typo meant: the closest one your
     /// newest things' titles use, never the words themselves.
     private func corrected(_ words: String) -> String? {
         var vocab = Set<String>()
@@ -788,12 +788,12 @@ struct LibrarySearch: View {
     }
 
     /// The tray closes, then Settings rises on what was found.
-    /// GENERATIVE SEARCH LEADS (prd §1209): what the words could make a
+    /// GENERATIVE SEARCH LEADS: what the words could make a
     /// page of — a person, an app you have, a category, a span, the words —
     /// each a row that composes that page over the Feed.
     private func pivotFound(_ words: String) -> [Found] {
         let apps = bridges.bridges.filter { $0.status != .paused }.map(\.name)
-        // A person is offered once, as a chip above (prd §1589): "Everything
+        // A person is offered once, as a chip above: "Everything
         // with Sam" as a row too said Sam three times.
         let offers = PivotCompose.resolve(words, apps: apps, categories: categories).filter {
             if case .person = $0.subject { return false }
@@ -832,7 +832,7 @@ struct LibrarySearch: View {
         }
     }
 
-    /// WITH TOKENS (prd §1211 item 4): one page — the person or app, the
+    /// WITH TOKENS: one page — the person or app, the
     /// time, the words typed after them — offered with its facts, and its
     /// newest things under it.
     private func tokenFound(_ words: String) -> [Found] {
@@ -857,7 +857,7 @@ struct LibrarySearch: View {
         return out
     }
 
-    /// The tokens the words could be (prd §1211 item 4): people and apps
+    /// The tokens the words could be: people and apps
     /// they name, and a time they say or begin to — one of each kind in the
     /// field at most.
     private func tokenSuggestions(_ words: String) -> [SearchToken] {
@@ -925,7 +925,7 @@ struct LibrarySearch: View {
         suggestions = []
     }
 
-    /// What an empty search offers (prd §1211 item 5): the person you dealt
+    /// What an empty search offers: the person you dealt
     /// with last, your busiest app this week, and two times.
     private func trySuggestions() -> [SearchToken] {
         var out: [SearchToken] = []
@@ -1003,7 +1003,7 @@ struct LibrarySearch: View {
         kindsRead += 1
     }
 
-    /// THE HITS FOR THE WORDS, BY CATEGORY (prd §1185, user: "if i search
+    /// THE HITS FOR THE WORDS, BY CATEGORY (user: "if i search
     /// meta it could show it in markets, day (calendar if i had), agents and
     /// so on"). Every kind becomes candidates and `TraySearch` groups them:
     /// the place you stand in first, a group holding the exact name next,
@@ -1054,7 +1054,7 @@ struct LibrarySearch: View {
         if hit.line == nil, let maker = Self.maker(hit.name).first, TraySearch.match(maker, words) != nil {
             out.line = String(localized: "Made by \(maker)")
         } else if let alias = hit.aliases.first(where: { TraySearch.match($0, words) != nil }) {
-            // The other name that found it, so its bold says why (prd §1589):
+            // The other name that found it, so its bold says why:
             // "ethereum" lights ETH's line.
             out.line = [alias, hit.line].compactMap { $0 }.joined(separator: " · ")
         }
@@ -1065,7 +1065,7 @@ struct LibrarySearch: View {
     private var searchResults: some View {
         let words = query.trimmingCharacters(in: .whitespaces)
         VStack(alignment: .leading, spacing: 0) {
-            // What the words could be, as tokens (prd §1211 item 4).
+            // What the words could be, as tokens.
             if !suggestions.isEmpty {
                 tokenStrip(suggestions)
                     .padding(.top, DS.Space.s2)
@@ -1073,7 +1073,7 @@ struct LibrarySearch: View {
             ForEach(Array(results.enumerated()), id: \.element.id) { index, group in
                 VStack(alignment: .leading, spacing: 0) {
                 if !group.title.isEmpty {
-                // A group's word alone (prd §1733): the glyph beside it was
+                // A group's word alone: the glyph beside it was
                 // a second mark over rows that each wear their own.
                 Text(verbatim: group.title).dsText(.label15)
                 .foregroundStyle(DS.textSecondary)
@@ -1084,13 +1084,13 @@ struct LibrarySearch: View {
                 }
                 ForEach(group.hits) { hit in hitRow(hit) }
                 }
-                // The groups settle in one after another (prd §1208l).
+                // The groups settle in one after another.
                 .transition(reduceMotion ? .opacity
                             : .opacity.combined(with: .offset(y: 8))
                                 .animation(DS.Motion.standard.delay(Double(min(index, 5)) * 0.04)))
             }
             // Nothing, said once the search for these words has run, then
-            // Find. The market's answer stands in its group (prd §1467): no
+            // Find. The market's answer stands in its group: no
             // look-up row to hand the words on.
             if results.isEmpty, resultsFor == words {
                 Text("Nothing you have is called “\(words)”.")
@@ -1107,7 +1107,7 @@ struct LibrarySearch: View {
                 }
             }
             // Your things, through Find: the one search over everything kept.
-            // **ONE DOOR TO EVERYTHING (prd §1733):** while the results lead
+            // **ONE DOOR TO EVERYTHING:** while the results lead
             // with "Everything that says …", this second row to the same
             // things is not drawn; Return still takes it.
             if !words.isEmpty, !results.contains(where: { $0.id == Self.pivotGroup }) {
@@ -1144,7 +1144,7 @@ struct LibrarySearch: View {
                             .padding(.horizontal, DS.Space.s3)
                             .padding(.vertical, DS.Space.s3)
                             .background(DSBubble.lifted, in: DSBubble.reply())
-                            // Under Reduce Motion it fades where it goes (prd §1589).
+                            // Under Reduce Motion it fades where it goes.
                             .modifier(TokenFlight(id: token.id, space: tokenSpace,
                                                   isSource: !tokens.contains(token), flies: !reduceMotion))
                     }
@@ -1154,12 +1154,12 @@ struct LibrarySearch: View {
         }
         .scrollIndicators(.hidden)
         // As tall as its chips: a horizontal scroll proposed less than their
-        // height and the card's glass cut their bottoms (seen, prd §1714,
+        // height and the card's glass cut their bottoms (seen,
         // now that Try shows every time Search opens).
         .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// AN EMPTY SEARCH TEACHES (prd §1211 item 5): what you searched lately,
+    /// AN EMPTY SEARCH TEACHES: what you searched lately,
     /// then what you could, each a token.
     @ViewBuilder
     private var searchHome: some View {
@@ -1188,7 +1188,7 @@ struct LibrarySearch: View {
             }
             .accessibilityAddTraits(.isHeader)
             ForEach(recentSearches, id: \.self) { words in
-                // An address is its tail (prd §1553, design pass D47); the
+                // An address is its tail (design pass D47); the
                 // tap still searches the whole of it.
                 hitRow(Hit(id: "recent:" + words, group: "",
                            name: Self.isAddress(words) ? AddressTail.short(words) : words,
@@ -1216,7 +1216,7 @@ struct LibrarySearch: View {
     }
 
     private func submit() {
-        // Results still answering older words never take Return (prd §1589).
+        // Results still answering older words never take Return.
         guard tokens.isEmpty ? resultsFor == query.trimmingCharacters(in: .whitespaces) : true else {
             searchThings()
             return
@@ -1269,7 +1269,7 @@ struct LibrarySearch: View {
         recentSearches = TraySearchHistory.add(words, to: recentSearches)
     }
 
-    /// The words you typed, bold where a row says them (prd §1211 item 6).
+    /// The words you typed, bold where a row says them.
     static func marked(_ text: String, _ words: String) -> AttributedString {
         var out = AttributedString(text)
         for word in words.split(whereSeparator: \.isWhitespace) where word.count >= 2 {
@@ -1284,13 +1284,13 @@ struct LibrarySearch: View {
     }
 
     private func hitRow(_ hit: Hit) -> some View {
-        // The words these results answer, never newer ones still waiting
-        // (prd §1589): bold must say why THIS row is here.
+        // The words these results answer, never newer ones still waiting:
+        // bold must say why THIS row is here.
         let words = resultsFor.isEmpty ? query.trimmingCharacters(in: .whitespaces) : resultsFor
         let counted = hit.pivot.flatMap { preview[$0.id] }
         let line = [hit.line, counted].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
         return Button {
-            // What you looked for, not the letters on the way (prd §1589):
+            // What you looked for, not the letters on the way:
             // a page keeps its words, a thing or an app its name.
             if hit.pivot != nil || hit.id.hasPrefix("watch:") || hit.id.hasPrefix("addr:") { rememberSearch() }
             else if !hit.id.hasPrefix("recent:") { remember(hit.name) }
@@ -1392,10 +1392,10 @@ struct LibrarySearch: View {
 
     static let searchHeight: CGFloat = 40
 
-    // MARK: - A row's items (prd §1133, §1133b)
+    // MARK: - A row's items
 
     /// Everything a row holds, all drawn (the "+N" folder that opened them
-    /// is deleted, §1133b): every app and account, and the room's act.
+    /// is deleted): every app and account, and the room's act.
     private struct Folder {
         var items: [FolderItem]
         var action: DSRoomAction?
@@ -1407,9 +1407,9 @@ struct LibrarySearch: View {
         let name: String
         let face: Face
         let lit: Bool
-        /// An app's account page, offered on a long press (prd §1159).
+        /// An app's account page, offered on a long press.
         var settings: (() -> Void)? = nil
-        /// An account's address: its hold copies, shows and sends (prd §1589).
+        /// An account's address: its hold copies, shows and sends.
         var address: String? = nil
         let act: () -> Void
     }
@@ -1466,7 +1466,7 @@ struct LibrarySearch: View {
     }
 
     /// An app's icon: a tap lands in the room scoped to it, and a long press
-    /// offers Open and Settings, its account page (prd §1159) — the page
+    /// offers Open and Settings, its account page — the page
     /// its row in Settings opens, reached from where the app is drawn.
     private func appItem(_ seat: RoomAccounts.Seat, id: String, lit: Bool) -> FolderItem {
         let bridgeID = bridges.bridges.first { $0.name == seat.name || $0.id == seat.source }?.id
@@ -1489,10 +1489,10 @@ struct LibrarySearch: View {
 
     /// A row: its name on a line of its own, and under it a run of icons —
     /// its lead (the category's disc, or Home's), the room's act (Follow a
-    /// wallet, New account) next, never last (§1107: "it shouldn't go at the
+    /// wallet, New account) next, never last ("it shouldn't go at the
     /// bottom b/c someone may have tons of things there"), then every item,
     /// the one showing ringed in pink, six to a line at the card's full width
-    /// (prd §1133c, user: "each category starts on the line below the
+    /// (user: "each category starts on the line below the
     /// category, so You's six tiles all fit on one row"). The App Library's
     /// grammar: a name, then its icons in one grid; every line the same six
     /// columns, You's places on one line, a long category simply running on.
@@ -1508,7 +1508,7 @@ struct LibrarySearch: View {
                     }
                 }
         case .wallet(let address):
-            // No caption in the tray, so the face says who (prd §1388).
+            // No caption in the tray, so the face says who.
             WalletFace(address: address, size: Self.icon, circular: true,
                        monogram: WalletFace.monogram(label: item.name, address: address))
                 .overlay { if item.lit { Circle().stroke(DS.brand, lineWidth: 2).padding(-3) } }
@@ -1520,7 +1520,7 @@ struct LibrarySearch: View {
         }
     }
 
-    /// An account's hold (prd §1589): show it, copy its address, send to it.
+    /// An account's hold: show it, copy its address, send to it.
     // MARK: - Pieces
 
     /// The round icon: a glyph on a plain disc, and the standing place's
@@ -1552,17 +1552,16 @@ struct LibrarySearch: View {
         chrome.sourceRequest = target
     }
 
-    /// Casberi's own settings: the folder, as its tile opens it (§1111,
-    /// §1405), through the pick Library answers.
+    /// Casberi's own settings: the folder, as its tile opens it, through the pick Library answers.
     private func openSettings() {
         DSHaptic.selection()
         close()
-        // Settings are on the Account page (prd §1808, §1809).
+        // Settings are on the Account page.
         chrome.openSettings()
     }
 
-    /// Open an app's account page over where you stand (prd §1159), the way
-    /// its connected row in Settings does (§1050f).
+    /// Open an app's account page over where you stand, the way
+    /// its connected row in Settings does.
     private func accountPage(_ dest: BridgeRouter.Destination) {
         DSHaptic.selection()
         close()
@@ -1591,7 +1590,7 @@ struct LibrarySearch: View {
     }
 }
 
-/// The searches the tray remembers (prd §1211 item 5), on this device only;
+/// The searches the tray remembers, on this device only;
 /// Delete everything clears them.
 enum TraySearchHistory {
     static let key = "traySearch.recent"
@@ -1614,7 +1613,7 @@ enum TraySearchHistory {
     static func clear() { DefaultsWrite.remove(key) }
 }
 
-/// A token's flight into the field, or a fade under Reduce Motion (prd §1589).
+/// A token's flight into the field, or a fade under Reduce Motion.
 private struct TokenFlight: ViewModifier {
     let id: String
     let space: Namespace.ID

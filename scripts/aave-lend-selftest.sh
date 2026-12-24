@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Lend (prd §1674): Move's verb for Aave. The calls must be byte-exact to the
+# Lend: Move's verb for Aave. The calls must be byte-exact to the
 # ones simulated against Base's and Ethereum's real state on 2026-11-02 (each
 # landed: USDC and ETH, lend and take back, on both networks), the approval
 # must be the amount and name the Pool, the supply must be on behalf of the
@@ -25,7 +25,7 @@ let me = "0x2222222222222222222222222222222222222222"
 let baseUSDC = L.market(chainId: 8453, symbol: "USDC")!, ethETH = L.market(chainId: 1, symbol: "ETH")!
 
 // The four Aave markets, as read off each Pool's getReserveData on 2026-11-02,
-// and Olla's one beside them (prd §1970), which Aave's calls never build.
+// and Olla's one beside them, which Aave's calls never build.
 check(L.markets.filter { $0.place == .aave }.count == 4 && L.markets.count == 5 && L.chainIds == [8453, 1], "the markets are not Base's and Ethereum's USDC and ETH")
 check(baseUSDC.pool == "0xa238dd80c259a72e81d7e4664a9801593f98d1c5" && ethETH.pool == "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
       "a Pool is not Aave v3's")

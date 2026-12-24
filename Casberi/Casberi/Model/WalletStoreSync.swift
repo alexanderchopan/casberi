@@ -1,6 +1,6 @@
 import Foundation
 
-/// The watch list's iCloud mirror (2026-08-13, prd §372).
+/// The watch list's iCloud mirror (2026-08-13).
 ///
 /// **Why it exists.** §266 mirrored the address book and named this gap in the
 /// same breath: `WalletStore.addresses` is equally the person's own data and

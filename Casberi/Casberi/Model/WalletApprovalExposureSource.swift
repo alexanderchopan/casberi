@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// The reading half of the approvals card (2026-08-03, prd §292) — everything
+/// The reading half of the approvals card (2026-08-03) — everything
 /// `WalletApprovalExposure` deliberately can't hold: `Thing`s, the chain, the
 /// holdings read.
 ///
@@ -98,7 +98,7 @@ extension WalletApprovalExposure {
     }
 
     /// What ONE address can move right now — the same reading, scoped to a
-    /// single spender, for that address's own card (2026-08-13, prd §372).
+    /// single spender, for that address's own card (2026-08-13).
     ///
     /// ## Why the book needed this at all
     ///
@@ -129,7 +129,7 @@ extension WalletApprovalExposure {
     ///
     /// One `WalletPrepare.check` per approval THIS address holds, which is a
     /// handful, against the room's whole-book pass. Nothing is cached and
-    /// nothing is persisted: an allowance is live state (§216), and a stale
+    /// nothing is persisted: an allowance is live state, and a stale
     /// "can move $8,924" is the fake status §83 bans in the one place it would
     /// be believed instantly.
     @MainActor

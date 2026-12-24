@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// L2BEAT's connect screen (prd §428).
+/// L2BEAT's connect screen.
 ///
 /// The search here is INSTANT AND OFFLINE — it runs over the bundled directory
 /// (`L2beatDirectory`, regenerated at ship time by `scripts/l2beat-snapshot.py`), so naming

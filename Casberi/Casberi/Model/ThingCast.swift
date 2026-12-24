@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// THE PEOPLE A THING NAMES, kept per thing (prd §772).
+/// THE PEOPLE A THING NAMES, kept per thing.
 ///
 /// **The gap this closes.** A notice's sentence names a cast — "New post
 /// notifications for Roman Storm and 7 others" — and the corpus stored exactly
@@ -48,7 +48,7 @@ final class ThingCast {
     static let memberCap = 10
 
     /// How many things' rolls are kept, oldest evicted first. X's own window is
-    /// 40 entries (§704) and a sweep re-reads all of them, so this holds several
+    /// 40 entries and a sweep re-reads all of them, so this holds several
     /// windows without letting a long-lived install accumulate one entry per
     /// notice forever.
     static let rollCap = 120
@@ -79,7 +79,7 @@ final class ThingCast {
     ///
     /// **A cast of one is never written**, and that is the rule this type turns
     /// on rather than a cap: one person is `authorHandle`/`authorAvatarURL`,
-    /// which every row and sheet already draws (§707). A shelf holding a single
+    /// which every row and sheet already draws. A shelf holding a single
     /// face restates the disc six inches above it, so the ladder's next rung is
     /// the honest draw.
     ///
@@ -133,7 +133,7 @@ final class ThingCast {
     }
 
     private func persist() {
-        // Through `DefaultsWrite` (§721): a `UserDefaults` write posts its
+        // Through `DefaultsWrite`: a `UserDefaults` write posts its
         // notification synchronously, and this is written from an ingest pass
         // while view bodies reading `rolls` are being evaluated.
         guard let data = try? JSONEncoder().encode(rolls) else { return }

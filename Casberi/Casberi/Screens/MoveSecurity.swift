@@ -1,7 +1,7 @@
 import LocalAuthentication
 import SwiftUI
 
-/// **YOUR ACCOUNT'S KEYS (prd §1427, in the Wallet's Security tile since
+/// **YOUR ACCOUNT'S KEYS (in the Wallet's Security tile since
 /// §1436)**: the canvas's rows —
 /// a name, a line that says the state, and a verb only where there is
 /// something to do. Who signs, network by network (this iPhone, or another
@@ -10,7 +10,7 @@ import SwiftUI
 ///
 /// Every line is read from the chain on open — the shared signer's key and
 /// the Safe's owners — never remembered, because each network keeps its own.
-/// Sign and Revoke are not drawn until they work (§83).
+/// Sign and Revoke are not drawn until they work.
 struct MoveSecurity: View {
     /// What of your keys this draws: Security and Export keys, two steps of
     /// Settings in the + thread (owner, 2026-12-23), and `coSigner`, the
@@ -40,16 +40,16 @@ struct MoveSecurity: View {
         /// Casberi (the shared signer and the recovery key are contracts),
         /// less the keys exported from this phone.
         let outside: [String]
-        /// Plain-key owners this phone exported (prd §1493).
+        /// Plain-key owners this phone exported.
         let exported: [String]
-        /// How many keys a send needs (prd §1447); nil when not there yet.
+        /// How many keys a send needs; nil when not there yet.
         let threshold: Int?
         var id: Int { network.chainId }
     }
 
     @State private var standings: [Standing] = []
     /// The networks a read failed on, any read: named, never dropped, and
-    /// nothing is offered until they answer (prd §1549).
+    /// nothing is offered until they answer.
     @State private var unread: [Op.Network] = []
     @State private var reading = false
     @State private var hasRecoveryKey = false
@@ -75,9 +75,9 @@ struct MoveSecurity: View {
     @State private var coSignerSteps: [Int: CoSignerStep] = [:]
     @State private var coSignerWalking = false
     /// Whether there is a private root to export Railgun's words from, read
-    /// once as the list opens (a Keychain read is never a body's, §628).
+    /// once as the list opens (a Keychain read is never a body's).
     @State private var exportHasRoot = false
-    /// Whether private money is on this phone alone (prd §1562), read in a
+    /// Whether private money is on this phone alone, read in a
     /// task: the Keychain and the store, never in a body.
     @State private var privateBackup: PrivateRoot.Backup = .fine
     @Environment(\.modelContext) private var modelContext
@@ -117,7 +117,7 @@ struct MoveSecurity: View {
                 }
                 .settingsLine()
                 // Aztec's co-signer rule is said where it applies, in Move, not
-                // under the row (prd §1937, user: "the cosigner section looks busy").
+                // under the row (user: "the cosigner section looks busy").
                 if addingOutside { outsideField.padding(.horizontal, HomeWidgetShape.side) }
                 // The way out to another wallet: every account and what leaves
                 // with it (2026-12-08); a Safe key already out is the fact beside it.
@@ -128,7 +128,7 @@ struct MoveSecurity: View {
             .settingsPlate()
             }
             // Said once, under the keys, only on a device that cannot open
-            // them (§1442n item 3; user: "the user will have created their
+            // them (user: "the user will have created their
             // account on the device they are reading this on"): the fact is
             // the account's, not either key's, and which device that was the
             // app does not know.
@@ -139,7 +139,7 @@ struct MoveSecurity: View {
                     .padding(.horizontal, HomeWidgetShape.side)
             }
         }
-        // The co-signer switch's tray (prd §1570); a walk continues if it is
+        // The co-signer switch's tray; a walk continues if it is
         // pulled down, and the row says so.
         .sheet(isPresented: Binding(get: { coSignerTray != nil }, set: { shown in
             if !shown { coSignerTray = nil; if !coSignerWalking { coSignerSteps = [:] } }
@@ -159,7 +159,7 @@ struct MoveSecurity: View {
         .task(id: part == .exportKeys) {
             if part == .exportKeys { exportHasRoot = PrivateRootKey.currentID != nil }
         }
-        // Tor connecting late reads what failed again, unasked (prd §1549).
+        // Tor connecting late reads what failed again, unasked.
         .onChange(of: TorStatus.shared.state) { _, now in
             if case .ready = now, !unread.isEmpty, !reading { Task { await read(unread) } }
         }
@@ -197,13 +197,13 @@ struct MoveSecurity: View {
         }
     }
 
-    // **A ROW STARTS UNDER ITS SECTION'S NAME (§1496, §1814).** These rows
+    // **A ROW STARTS UNDER ITS SECTION'S NAME.** These rows
     // have no lead of their own. They were indented past the header's glyph
     // column to stand under the name; the name is at the left edge now, and
     // so are they (user, 2026-11-15, of Keys and Connection: "is this weird
     // that these aren't left justified on account?").
 
-    // MARK: - Private balance (prd §1562)
+    // MARK: - Private balance
 
     private func readPrivateBackup() {
         #if DEBUG
@@ -216,7 +216,7 @@ struct MoveSecurity: View {
 
     static var backupTitle: String { String(localized: "Backup") }
 
-    /// **BACKED UP, OR WHAT TO DO ABOUT IT (prd §1803, §1944).** One line for
+    /// **BACKED UP, OR WHAT TO DO ABOUT IT.** One line for
     /// the recovery key and private money together: "iCloud Keychain" once
     /// both are saved; else what is missing in amber, its fix your reply:
     /// Turn on for iCloud, Add or Finish for the recovery key, Back up for
@@ -279,8 +279,8 @@ struct MoveSecurity: View {
     }
 
     /// The fix beside the fact: Add or Finish the recovery key, or Back up
-    /// private money that sits on this phone alone (prd §1562). With iCloud
-    /// off the fix is the line's Turn on (prd §1944).
+    /// private money that sits on this phone alone. With iCloud
+    /// off the fix is the line's Turn on.
     private var backupVerb: (String, () -> Void)? {
         guard unsettled == nil, !backupOff else { return nil }
         if let word = recoveryVerb { return (word, setUp) }
@@ -306,13 +306,13 @@ struct MoveSecurity: View {
     static let keysGlyph = "person.badge.key"
     static let connectionGlyph = "globe"
 
-    /// A row (prd §1496): its name, then the fact in grey and, where there is
+    /// A row: its name, then the fact in grey and, where there is
     /// something to do, the verb in the pick's ink — both when a fact stands
     /// beside a verb ("…d203" then "Finish"). A row acting shows its word
     /// ("Setting up…") in the verb's place, grey.
     private func row(title: String, value: String?, tone: Color = DS.textSecondary, short: String? = nil,
                      verb: (String, () -> Void)?) -> some View {
-        // **A LINE (prd §1937, §1944):** the name, the fact at the trailing
+        // **A LINE:** the name, the fact at the trailing
         // edge (grey, or its state's ink), the verb at the end in the pick's
         // ink, and the whole line is the verb. A line with no verb is a fact
         // and takes no tap.
@@ -323,16 +323,16 @@ struct MoveSecurity: View {
                            end: end, action: verb?.1)
     }
 
-    /// The demo's account changes no key (§1475): it says so, and nothing runs.
+    /// The demo's account changes no key: it says so, and nothing runs.
     private func demoSays() -> Bool {
         guard YourAccountDemo.isDemo(account) else { return false }
         chrome.flash(YourAccountDemo.actsLater)
         return true
     }
 
-    // MARK: - Round-ups (prd §1452)
+    // MARK: - Round-ups
 
-    /// **HOW ROUND-UPS WORKS, IN ONE SENTENCE (prd §1690, user: "we need to
+    /// **HOW ROUND-UPS WORKS, IN ONE SENTENCE (user: "we need to
     /// make it clear in the UI tho that this is how it works").** Said where
     /// it is turned on: here, the keys walk and Create.
     @MainActor static var roundUpsSentence: String {
@@ -355,7 +355,7 @@ struct MoveSecurity: View {
         String(localized: "At \(RoundUpsPot.targetWords) it moves to Privacy Pools and keeps earning.")
     }
 
-    /// **$1 OR $5 (prd §1741, its shape §1741a).** The one choice round-ups
+    /// **$1 OR $5 (its shape §1741a).** The one choice round-ups
     /// has, as one two-part control: the walk draws it under the headline
     /// and the tray under its sentence. Each half says what it does, so no
     /// label stands beside it (user, of a label, two small chips and an
@@ -365,7 +365,7 @@ struct MoveSecurity: View {
 
         private var picked: Int { setting.step == 5 ? 5 : 1 }
 
-        /// **THE SUMS ARE MOVE'S LARGE ROWS (prd §1803, user: "no pill
+        /// **THE SUMS ARE MOVE'S LARGE ROWS (user: "no pill
         /// buttons; amounts as the large rows Move uses for sums").** Each
         /// row says what a $3.40 send sets aside, so no example stands
         /// apart from the choice; the pick takes the pick's ink and a mark.
@@ -455,7 +455,7 @@ struct MoveSecurity: View {
         NetworkList.words(list.map(\.name))
     }
 
-    /// **A READ THAT FAILED IS NOT A FACT (prd §1549, user, on a Keys card
+    /// **A READ THAT FAILED IS NOT A FACT (user, on a Keys card
     /// reading "Signs from · Use on this iPhone" and "Activates on first
     /// move" for an account this phone made: "now it's acting like i haven't
     /// activated my account").** Every key row says what every network
@@ -470,7 +470,7 @@ struct MoveSecurity: View {
     }
 
     /// Who signs: this device, your other one, or both — the fact alone (the
-    /// key index and "a new key with every send" read as technical, §1496).
+    /// key index and "a new key with every send" read as technical).
     private var deviceValue: String {
         if let unsettled { return unsettled }
         let here = live.filter { $0.keyIndex != nil }
@@ -487,13 +487,13 @@ struct MoveSecurity: View {
     private var canMoveHere: Bool { unsettled == nil && hasRecoveryKey && !movable.isEmpty }
 
     /// Where the recovery key is still missing: every network the account
-    /// can be on, created where it is not there yet (prd §1427: both at once,
+    /// can be on, created where it is not there yet (both at once,
     /// so money on a network never used cannot be stuck behind one key).
     private var missing: [Standing] { standings.filter { $0.recovery != .added } }
 
     /// The missing networks this phone can put the key on: where it signs, or
-    /// — where the account is not there yet — only on the phone that made it
-    /// (prd §1442m). The rest are named, never offered and refused.
+    /// — where the account is not there yet — only on the phone that made it.
+    /// The rest are named, never offered and refused.
     private var fixable: [Standing] {
         missing.filter { $0.deployed ? $0.keyIndex != nil : YourAccountKey.holdsOrigin }
     }
@@ -506,12 +506,12 @@ struct MoveSecurity: View {
     /// this is not the device that made the account.
     private var elsewhere: [Standing] { standings.filter { !$0.deployed && !YourAccountKey.holdsOrigin } }
 
-    /// Whether this phone can sign the change on a network (prd §1442m).
+    /// Whether this phone can sign the change on a network.
     private func canFix(_ s: Standing) -> Bool {
         s.deployed ? s.keyIndex != nil : YourAccountKey.holdsOrigin
     }
 
-    /// The keys chosen at Create still to go on (prd §1457): the networks
+    /// The keys chosen at Create still to go on: the networks
     /// the account is not on yet, where its first send carries them.
     private var setup: YourAccountSetup.Choice? { YourAccountSetup.choice(for: account) }
     private var unopened: [Standing] { standings.filter { !$0.deployed && YourAccountKey.holdsOrigin } }
@@ -556,7 +556,7 @@ struct MoveSecurity: View {
 
     // MARK: - Reading
 
-    /// **READ UNTIL EVERY NETWORK ANSWERS (prd §1548, §1549; user: "whenever
+    /// **READ UNTIL EVERY NETWORK ANSWERS (user: "whenever
     /// I open the app in account, it always shows reading, but if I tap
     /// holdings and then go back, it's there").** At launch Tor is still
     /// connecting, so the first read times out and nothing asked again until
@@ -576,10 +576,10 @@ struct MoveSecurity: View {
         }
     }
 
-    /// Reads `nets` and returns the ones that did not answer (§1549).
+    /// Reads `nets` and returns the ones that did not answer.
     @discardableResult
     private func read(_ nets: [Op.Network] = Op.networks) async -> [Op.Network] {
-        // The demo's account (§1475): every network on, its key here, the
+        // The demo's account: every network on, its key here, the
         // recovery key and a Signer required — read off no node,
         // and nothing of it noted for this phone's own account.
         if YourAccountDemo.isDemo(account) {
@@ -599,12 +599,12 @@ struct MoveSecurity: View {
         defer { reading = false }
         let signer = try? await recovery.asyncMap { try await Chain.recoverySigner(x: $0.x, y: $0.y) }
         // A recovery key whose signer could not be read leaves its standing
-        // unknown on every network it could be on (§1549).
+        // unknown on every network it could be on.
         let signerUnread = recovery != nil && signer == nil
         var found: [Standing] = []
         var failed: Set<Int> = []
         // Each network answers a Standing, or nil when ANY of its reads
-        // failed (§1549): a failed key read is not another device signing,
+        // failed: a failed key read is not another device signing,
         // a failed owners read is not a missing recovery key or co-signer.
         await withTaskGroup(of: (Int, Standing?).self) { group in
             for net in nets {
@@ -658,7 +658,7 @@ struct MoveSecurity: View {
             }
         }
         // A network not asked this time keeps what it last said, read or
-        // unread; one asked that failed drops its standing (§1549).
+        // unread; one asked that failed drops its standing.
         let asked = Set(nets.map(\.chainId))
         let wasUnread = Set(unread.map(\.chainId))
         found += standings.filter { !asked.contains($0.network.chainId) }
@@ -666,18 +666,18 @@ struct MoveSecurity: View {
         standings = found.sorted { (order.firstIndex(of: $0.network.chainId) ?? 0) < (order.firstIndex(of: $1.network.chainId) ?? 0) }
         unread = Op.networks.filter { failed.contains($0.chainId) || (!asked.contains($0.chainId) && wasUnread.contains($0.chainId)) }
         // Nothing is noted for the Wallet from a read with a gap in it: the
-        // nudges and the Signers figure wait for every network (§1549).
+        // nudges and the Signers figure wait for every network.
         if unread.isEmpty {
             // The Wallet's Needs you asks for an outside key until every network
-            // the account is on has one (prd §1432); an exported key is one
-            // (prd §1493: the same way out, held in another wallet).
+            // the account is on has one; an exported key is one
+            // (the same way out, held in another wallet).
             let live = standings.filter(\.deployed)
             YourAccountKey.noteOutsideKey(held: !live.isEmpty && live.allSatisfy { !$0.outside.isEmpty || !$0.exported.isEmpty })
-            // The box's Signers figure (prd §1462): distinct keys across the networks.
+            // The box's Signers figure: distinct keys across the networks.
             YourAccountFacts.noteSigners(Set(live.flatMap(\.outside).map { $0.lowercased() }).count)
-            // And the keys themselves, for Permissions' Co-signer rows (prd §1861).
+            // And the keys themselves, for Permissions' Co-signer rows.
             YourAccountFacts.noteCoSigners(live.flatMap(\.outside))
-            // And for the recovery key where money sits (prd §1442m), so Finish
+            // And for the recovery key where money sits, so Finish
             // clears the nudge as soon as it lands.
             await YourAccountProtection.check(force: true)
         }
@@ -731,7 +731,7 @@ struct MoveSecurity: View {
     @ViewBuilder private var coSignerSwitchRow: some View {
         let who = YourAccount.short(outsideOwner ?? "")
         let partly = !coSignerRequired && notRequired.count < coSignerNetworks.count
-        // The line: its address, Off | On at the end (prd §1937).
+        // The line: its address, Off | On at the end.
         AccountLine(label: String(localized: "Co-signer"),
                     value: partly ? String(localized: "Not on \(names(notRequired))") : who,
                     ink: partly ? DS.attentionInk : DS.textSecondary) {
@@ -749,7 +749,7 @@ struct MoveSecurity: View {
         on ? notRequired : coSignerNetworks.filter { $0.threshold == 2 }
     }
 
-    /// **OFF NEVER NEEDS THE CO-SIGNER (prd §1647, user: "user should be
+    /// **OFF NEVER NEEDS THE CO-SIGNER (user: "user should be
     /// able to just turn off cosigner and do it").** Where this phone's key
     /// signs and the recovery key is an owner, the two keys this iPhone holds
     /// pass threshold 2 alone.
@@ -845,7 +845,7 @@ struct MoveSecurity: View {
         coSignerWalking = true
         coSignerSteps = Dictionary(uniqueKeysWithValues: targets.map { ($0.id, CoSignerStep.next) })
         let cosigned = coSignerAsked(on: on)
-        // One Face ID for the recovery key across the walk (prd §1647).
+        // One Face ID for the recovery key across the walk.
         let context = LAContext()
         let batch = Self.sharedSigner(cosigned).map {
             SignerRequestSheet.Batch(owner: $0, chainIds: cosigned.map(\.network.chainId))
@@ -905,7 +905,7 @@ struct MoveSecurity: View {
         return s.outside.first.map { SignerRequestSheet.coSigner(owner: $0, chainId: s.network.chainId) }
     }
 
-    // MARK: - The outside key (prd §1432)
+    // MARK: - The outside key
 
     /// The Signer chosen at Create rides the opening send on a network not
     /// opened yet (`setupCalls`); only a network already open needs Finish.
@@ -1083,7 +1083,7 @@ struct MoveSecurity: View {
         }
     }
 
-    // MARK: - The private key (prd §1493)
+    // MARK: - The private key
 
     /// Where Export puts the key: every network the account can be on but
     /// Robinhood, created where it is not there yet (§1427's rule).
@@ -1094,7 +1094,7 @@ struct MoveSecurity: View {
     private var exportedKey: String? { live.flatMap(\.exported).first }
 
     /// The Safe's line on Export keys: a key already out is its address and
-    /// Remove (one at a time, §1493); none to make says "None"; else it opens
+    /// Remove (one at a time); none to make says "None"; else it opens
     /// the page that makes one.
     private var exportSafeLine: (value: String?, end: AccountLineEnd, action: (() -> Void)?) {
         if let unsettled { return (unsettled, .states, nil) }
@@ -1243,13 +1243,13 @@ private extension Optional {
     }
 }
 
-/// **THE OUTSIDE-KEY NUDGE (prd §1432, §1422 item 7): one row under Needs
-/// you** — the Wallet's Home, and a dot on its tab (prd §1489) — while your
+/// **THE OUTSIDE-KEY NUDGE: one row under Needs
+/// you** — the Wallet's Home, and a dot on its tab — while your
 /// account answers only to keys inside Casberi. A passkey signs only where
 /// it was made, so the way out is a key the person holds elsewhere; the row
 /// stands until every network the account is on has one, and opens the
-/// Wallet's Security, where Outside key adds it (§1436). Same anatomy as the rows around it
-/// (§1413 item 7): the account's face, a name, one line.
+/// Wallet's Security, where Outside key adds it. Same anatomy as the rows around it:
+/// the account's face, a name, one line.
 struct OutsideKeyNudge: View {
     @Environment(ShellChrome.self) private var chrome
 
@@ -1284,7 +1284,7 @@ struct OutsideKeyNudge: View {
     }
 }
 
-/// **THE RECOVERY-KEY NUDGE (prd §1442m): one row under Needs you** while a
+/// **THE RECOVERY-KEY NUDGE: one row under Needs you** while a
 /// network holds your money without the recovery key, and this phone can put
 /// it there (`YourAccountProtection`). It leads Needs you: until the key is
 /// there, losing this phone loses that money. Opens the Wallet's Security,
@@ -1300,7 +1300,7 @@ struct RecoveryKeyNudge: View {
             DSHaptic.selection()
             chrome.openYourAccount(at: FeedScreen.SecurityAnchor.account.id)
         } label: {
-            // One line each (§902): the verb is the title, as the outside
+            // One line each: the verb is the title, as the outside
             // key's row; where the money is rides the line.
             DSFeedRow(name: String(localized: "Add your recovery key"),
                       line: Text("On \(names), only this \(ThisDevice.name) can move it")) {
@@ -1325,7 +1325,7 @@ struct RecoveryKeyNudge: View {
     }
 }
 
-/// **THIS DEVICE, BY ITS NAME (prd §1434, user: "say your other 'device' …
+/// **THIS DEVICE, BY ITS NAME (user: "say your other 'device' …
 /// what if it is ipad")**: the account's words name the device they run on
 /// — iPhone, iPad, Mac — and the one that signed before is "your other
 /// device", whatever it was.

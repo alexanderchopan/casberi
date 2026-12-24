@@ -91,7 +91,7 @@ done
 TMP=$(mktemp -d /tmp/bridge-health-selftest.XXXXXX)
 trap 'rm -rf "$TMP"' EXIT
 
-# ONE SPELLING FOR A SEAT (prd §1163). `BridgeHealth` files a refusal under
+# ONE SPELLING FOR A SEAT. `BridgeHealth` files a refusal under
 # whatever `NetworkReach` names the owning bridge, and every reader — the
 # account page, `reconcile`, Home, the digest, "reaching now" — asks by the
 # CATALOG NAME. 27 entries were spelled by seat id ("stripe", "cloudflare"),
@@ -112,7 +112,7 @@ bad = [u for u in literal if not re.fullmatch(r'"[^"]+"', u.strip())
 if len(literal) < 50:
     sys.exit(f"✗ read only {len(literal)} bridge: values from NetworkReach — the guard cannot see the registry")
 if bad:
-    sys.exit("✗ NetworkReach names a bridge that is no catalog offer, so its refusals are filed where no reader looks (prd §1163): " + ", ".join(sorted(set(bad))))
+    sys.exit("✗ NetworkReach names a bridge that is no catalog offer, so its refusals are filed where no reader looks: " + ", ".join(sorted(set(bad))))
 PY
 python3 "$TMP/names.py" "$REACH" "$CATALOG" || exit 1
 # The guard's own proof: a seat id and a non-literal must both be refused.
@@ -132,22 +132,22 @@ for mutant in reach-id reach-const; do
     && { echo "✗ SURVIVED: the catalog-name guard passed $mutant"; exit 1; }
 done
 
-# A KEYLESS CALL IS NOT THE SEAT'S REFUSAL (prd §1163). A public node, a public
+# A KEYLESS CALL IS NOT THE SEAT'S REFUSAL. A public node, a public
 # file or a page that rides a seat is marked
 # `credentialed: false`, and attribution must honour it, or a 403 from a CDN
 # says a working sign-in needs reconnecting.
 grep -q 'endpoint.credentialed' "$HEALTH" \
-  || { echo "✗ BridgeHealth no longer checks credentialed — a CDN's 403 flags the seat (prd §1163)"; exit 1; }
+  || { echo "✗ BridgeHealth no longer checks credentialed — a CDN's 403 flags the seat"; exit 1; }
 python3 - "$REACH" <<'PY2' || exit 1
 import sys
 text = open(sys.argv[1]).read()
 for rider in ("Aztec staking", "Human Passport", "Privacy Pools circuits", "Bitrefill checkout"):
     start = text.find(f'Endpoint(service: "{rider}"')
     if start < 0:
-        sys.exit(f'✗ "{rider}" left NetworkReach — re-rule which reaches are keyless (prd §1163)')
+        sys.exit(f'✗ "{rider}" left NetworkReach — re-rule which reaches are keyless')
     end = text.find("Endpoint(", start + 1)
     if "credentialed: false" not in text[start:end]:
-        sys.exit(f'✗ "{rider}" lost credentialed: false — its keyless 403s now flag the seat (prd §1163)')
+        sys.exit(f'✗ "{rider}" lost credentialed: false — its keyless 403s now flag the seat')
 PY2
 
 # --- extract the shipped logic ----------------------------------------------

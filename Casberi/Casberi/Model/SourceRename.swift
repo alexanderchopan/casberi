@@ -57,7 +57,7 @@ enum SourceRename {
     /// old-named row and its new-named twin (both carrying the same
     /// `sourceRef`) collapse in the same pass rather than the next launch.
     ///
-    /// ## `source ==` is a complete key for the REF too (prd §650)
+    /// ## `source ==` is a complete key for the REF too
     ///
     /// The fetch keys on the source alone and rewrites the ref off the rows it
     /// gets back, which is only sound if no build ever wrote the NEW source
@@ -121,7 +121,7 @@ enum SourceRename {
     /// renamed twice and for one whose record was written by a build that never
     /// knew the old name at all.
     ///
-    /// ## An id CAN change, and one did — the bound on what this fixes (§650)
+    /// ## An id CAN change, and one did — the bound on what this fixes
     ///
     /// §647 justified the id key by saying an id never changes. That is false:
     /// a2618a2 re-keyed the token-watch seat `"dexscreener"` → `"tokens"` along
@@ -149,16 +149,16 @@ enum SourceRename {
     static func sweepSeats(_ store: BridgeStore) {
         for (id, name) in seatNames { store.rename(id, to: name) }
         // EVERY record under a renamed source takes its current name, and
-        // twins merge (prd §1147, user: "in Settings under apps / Testnets…
+        // twins merge (user: "in Settings under apps / Testnets…
         // both are called Frames Devnet"): Frames Devnet became Hegotá Frames
         // with no `seatNames` entry, so its records kept the old name, and
         // two of them drew as two rows in Settings › Apps.
         store.convergeNames(Corpus.canonicalSource)
         // Their health records follow the name every reader asks for
-        // (prd §1564, the Privacy → Privacy.com rename).
+        // (the Privacy → Privacy.com rename).
         BridgeHealth.adoptCatalogNames(Corpus.renamedSources.mapValues(\.current))
         // Health records filed under a seat id move to the catalog name every
-        // reader asks for (prd §1163). The four import riders' records are
+        // reader asks for. The four import riders' records are
         // dropped, not moved: they were stamped by calls that carry no key
         // (a public page, an avatar CDN, an expiring export link), so moving
         // them would say a working sign-in needs reconnecting. A live door's
@@ -233,7 +233,7 @@ enum SourceRename {
         return moved
     }
 
-    /// Voice notes converge onto `You` (prd §972), at EVERY launch.
+    /// Voice notes converge onto `You`, at EVERY launch.
     ///
     /// A voice note's source was "Voice" from 2026-07-06 — a source with no
     /// seat, filed under Notes by hand, which drew a "Voice" room in the tray
@@ -265,28 +265,28 @@ enum SourceRename {
         return moved
     }
 
-    // MARK: - Seats that were deleted (prd §1038)
+    // MARK: - Seats that were deleted
 
     /// The seats the 2026-10-01 ruling deleted — Altana, Reddit and three
     /// devnets (user: "devnets, lets get rid of these: altana, hegota utxo,
     /// vibenet, hegota privacy", then "may as well get rid of reddit") — and
-    /// the two devnets' earlier names (§629, §685), so a row landed before a
+    /// the two devnets' earlier names, so a row landed before a
     /// rename goes with the rest. Every one is also in `Corpus.retiredSources`,
     /// which keeps a row arriving mid-session from earning a chip before the
     /// next launch sweeps it; `category-fold-selftest.sh` holds the two lists
     /// together.
     ///
-    /// Deals, Shopify and Cursor joined them the same day (prd §1049): the two
+    /// Deals, Shopify and Cursor joined them the same day: the two
     /// shopping seats followed someone else's catalogue and nobody would use
     /// them, and Cursor went with them. Nostr joined them 2026-10-05 (user:
     /// "remove nostr"); its relay client went with Lightning, below.
-    /// Farcaster joined them the same day (prd §1110, user: "remove
+    /// Farcaster joined them the same day (user: "remove
     /// farcaster"): the seat, its casts, channels, likes and signer grants.
-    /// Hegotá Frames joined them 2026-10-08 (prd §1206, user: "the reality is
+    /// Hegotá Frames joined them 2026-10-08 (user: "the reality is
     /// we could drop frames today b/c nobody really uses it"), with the name
     /// it wore before §685's rename. It landed no rows of its own, so this is
     /// for its seat record, its address-book tag, its defaults and its keys.
-    /// Gnosis Pay joined them 2026-10-15 (prd §1318, user: "they are
+    /// Gnosis Pay joined them 2026-10-15 (user: "they are
     /// deprecating it"): the seat record and its card spends
     /// (`gnosispay:spend:` refs, all under the source "Gnosis Pay").
     /// Lightning joined them 2026-11-09 (user: "we can get rid of
@@ -306,10 +306,10 @@ enum SourceRename {
         "1Claw",
         "Hegotá Frames", "Frames Devnet",
         "Gnosis Pay",
-        // Markets (prd §1529): its follows, alert rows and the names its
+        // Markets: its follows, alert rows and the names its
         // rows were stored under before the renames.
         "Markets", "Tokens", "Dexscreener",
-        // Aztec's testnet room (prd §1688): its seat record and the
+        // Aztec's testnet room: its seat record and the
         // sequencer rows it landed. Mainnet staking's rows are the Wallet's.
         "Aztec",
         // Lightning (2026-11-09): its seat record and settled payments.
@@ -357,11 +357,11 @@ enum SourceRename {
         "room.value.history.privacyDevnet", "feed.reddit",
         "deals.", "shopify.", "heal.due.cursor.", "nostr.", "farcaster.",
         "frames.", "gnosispay.",
-        // Markets (prd §1529): price alerts. Not `tokens.watch.`, the
+        // Markets: price alerts. Not `tokens.watch.`, the
         // watchlist's order and sort: v13 cleared Markets' own, and the order
         // is written again, so a later pass would clear the person's.
         "markets.",
-        // Aztec's testnet room (prd §1688), key by key: `aztec.stake.` is
+        // Aztec's testnet room, key by key: `aztec.stake.` is
         // mainnet staking's walk (`AztecStaking`) and must survive.
         "aztec.sequencers.", "aztec.readings.", "aztec.network.", "aztec.chain.",
         "aztec.readAt.", "aztec.resetSeen.", "aztec.followsNetwork.", "aztec.accounts.",
@@ -375,12 +375,12 @@ enum SourceRename {
         // account id, Observer pairings and chat names (`logos.`), and the
         // value history its room sampled.
         "logos.", "room.value.history.Logos",
-        // Subscriptions for mail (prd §2064): the senders added by hand, and
+        // Subscriptions for mail: the senders added by hand, and
         // the ledgers of which mail was asked for its list headers.
         "mailSubscriptions.", "mail.gmail.listHeaders", "mail.gmail.lastListHeaders",
         "mail.icloudmail.listHeaders", "mail.icloudmail.lastListHeaders",
-        // Privacy Pools' cover store (prd §397), deleted with the head that
-        // read it (prd §1738): the live set sizes and the landing snapshots.
+        // Privacy Pools' cover store, deleted with the head that
+        // read it: the live set sizes and the landing snapshots.
         // The seat's cursors and watchlist (`privacypools.` otherwise) stay.
         "privacypools.cover.",
         // The builders' scope (2026-12-05): Duolingo's remembered profile
@@ -432,9 +432,9 @@ enum SourceRename {
     private static let droppedKeychainServices = [
         "casberi-hegota-signer", "casberi-privacydevnet-signer",
         "casberi-privacydevnet-notes", "casberi-vibenet-signer",
-        // Hegotá Frames' signing key and its passkey account (prd §1206).
+        // Hegotá Frames' signing key and its passkey account.
         "casberi-frames-signer", "casberi-frames-passkey",
-        // The Aztec testnet signing key (prd §1276, §1688).
+        // The Aztec testnet signing key.
         "com.casberi.app.aztec.signer",
         // Logos' testnet signing key and its Observer pairings' secrets
         // (2026-11-25).
@@ -521,8 +521,8 @@ enum SourceRename {
     ]
 
     /// `.v2` since prd §1049 added three seats, `.v3` since Nostr joined,
-    /// `.v4` since Farcaster joined (prd §1110), `.v5` since Hegotá Frames
-    /// joined (prd §1206), `.v6` since Gnosis Pay joined (prd §1318), `.v7` since Markets joined (prd §1529), `.v8` since Aztec's testnet room joined (prd §1688), `.v9` since Lightning joined (2026-11-09), `.v10` since Logos joined (2026-11-25), `.v11` since Subscriptions for mail joined (prd §2064), `.v12` since the builders' scope cut thirteen apps (2026-12-05), `.v13` since their bloom flags joined (the same day), `.v14` since money only (2026-12-19): a device that ran the earlier pass would otherwise
+    /// `.v4` since Farcaster joined, `.v5` since Hegotá Frames
+    /// joined, `.v6` since Gnosis Pay joined, `.v7` since Markets joined, `.v8` since Aztec's testnet room joined, `.v9` since Lightning joined (2026-11-09), `.v10` since Logos joined (2026-11-25), `.v11` since Subscriptions for mail joined, `.v12` since the builders' scope cut thirteen apps (2026-12-05), `.v13` since their bloom flags joined (the same day), `.v14` since money only (2026-12-19): a device that ran the earlier pass would otherwise
     /// never clear the new seats' defaults. The work it repeats is idempotent
     /// — every delete finds nothing.
     private static let droppedLocalKey = "sourceRename.droppedSeats.local.v14"
@@ -628,7 +628,7 @@ enum SourceRename {
                 SecItemDelete(query as CFDictionary)
             }
             for key in droppedVaultKeys { TokenVault.delete(key) }
-            // The same senders' copy in iCloud key-value storage (prd §2064).
+            // The same senders' copy in iCloud key-value storage.
             for key in ["mailSubscriptions.added.v1", "mailSubscriptions.added.tombstones.v1"] {
                 NSUbiquitousKeyValueStore.default.removeObject(forKey: key)
             }
@@ -713,7 +713,7 @@ enum SourceRename {
         "composer.askShownCounts", "composer.asksMadeCounts", "composer.firstKeptAsk.done",
         "agent.everRaised", "demo.mode.retiredAsksSwept.v1", "today.firstBriefShown",
     ]
-    /// The MCP door's pairing token (prd §34), in the data-protection
+    /// The MCP door's pairing token, in the data-protection
     /// Keychain. A credential for a listener that no longer exists.
     static let retiredAskKeychainService = "com.casberi.mcp.pairing"
     /// The `sourceRef` an MCP client's save request carried (`MCPTools`,
@@ -730,7 +730,7 @@ enum SourceRename {
     ///
     /// No `Thing` the person kept is touched. A kept ask, a brief, a notice
     /// and a cluster name were never rows; an answer saved as a note is the
-    /// person's note and stays. A sweep, never a migration (§647), and no
+    /// person's note and stays. A sweep, never a migration, and no
     /// schema field goes (CloudKit is additive only).
     @MainActor
     @discardableResult

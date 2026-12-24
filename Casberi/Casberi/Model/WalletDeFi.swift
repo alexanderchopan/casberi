@@ -134,7 +134,7 @@ enum WalletDeFi {
     /// entry: whichever read ran first won the 60s slot and the other was
     /// served ITS numbers, then labelled with its own `protocolName`. That
     /// reports a Spark position a wallet may not hold, wearing an Aave health
-    /// factor — a fake status (§83) in the one place the app warns about
+    /// factor — a fake status in the one place the app warns about
     /// liquidation. `riskKey` right below already learned exactly this lesson
     /// ("Aave and Spark both run on Ethereum, so the protocol must be in the
     /// key"); the cache key predates Spark and never caught up.
@@ -296,9 +296,9 @@ enum WalletDeFi {
                     + String(Int(Date.now.timeIntervalSince1970))
                 guard !existing.contains(ref) else { continue }
                 let chainName = WalletIngest.displayName(forNetwork: pool.network) ?? pool.network
-// Under YOUR line but not the app's (prd §1090) is "below the
+// Under YOUR line but not the app's is "below the
                 // line you set", never "close to liquidation" — the room still
-                // calls it safe, and two words for one reading disagree (§83).
+                // calls it safe, and two words for one reading disagree.
                 let title = hf < DeFiRisk.floor
                     ? String(localized:
                         "Your \(pool.protocolName) position on \(chainName) is close to liquidation — health factor \(WalletIngest.format(hf))")

@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Plasma One's settlement decoder (prd §1311), compiled AS SHIPPED.
+# Plasma One's settlement decoder, compiled AS SHIPPED.
 #
 # `Model/PlasmaOneSettlement.swift` is Foundation-only, so this compiles it
 # WHOLE with the app's own `Keccak256.swift` and feeds it a REAL batch: the

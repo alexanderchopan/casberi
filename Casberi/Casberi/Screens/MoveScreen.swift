@@ -2,24 +2,24 @@ import SwiftData
 import SwiftUI
 import UIKit
 
-/// **MOVE (prd §1422): your account's page** — the Apple pass of the
+/// **MOVE: your account's page** — the Apple pass of the
 /// 2026-10-18 canvas (docs/specs/safe-wallet-spec.md, section 2a). Centred head: your
-/// account's face, its name, its address. Then the modules, bare on the page
-/// (§1382, §1393), a 32pt seam between them (§1386).
+/// account's face, its name, its address. Then the modules, bare on the page,
+/// a 32pt seam between them.
 ///
-/// **Move is the acts alone (prd §1436)**, and since §1438 one sentence you
+/// **Move is the acts alone**, and since §1438 one sentence you
 /// fill in (`MoveSentence`): Swap · Send · Receive. Security's rows went to
-/// the Wallet's Security tile (`MoveSecurity`, §1427). The head stands only
+/// the Wallet's Security tile (`MoveSecurity`). The head stands only
 /// before the account exists.
-/// **MOVE IS A TRAY (prd §1442)**, raised from its tab over wherever you
+/// **MOVE IS A TRAY**, raised from its tab over wherever you
 /// are (user, 2026-10-20: "why not make the move button be a tray or sheet
 /// or whatever and not a page?"): an act, not a place. It is one height,
-/// the full sheet, and never changes shape (§1442a, user: "it is very
+/// the full sheet, and never changes shape (user: "it is very
 /// jittery. needs to be stable"): the sentence stands at its foot and rises
 /// as a blank's choices open under it. Untitled, because the verb is its
-/// sentence's first word (prd §1681).
+/// sentence's first word.
 ///
-/// **TWO HEIGHTS (prd §1681, §1681b):** short when Move opens, so the
+/// **TWO HEIGHTS:** short when Move opens, so the
 /// sentence stands in reach of the thumb; the first word's choices or the
 /// keys make it the whole sheet, and it stays whole until dragged short or
 /// closed (`ShellChrome.moveTall`). The sentence is pinned to the
@@ -30,7 +30,7 @@ struct MoveTray: View {
     @Environment(ShellChrome.self) private var chrome
     static let short: PresentationDetent = .fraction(0.6)
 
-    /// **THE SHEET RISES AT THE TAP, THE FIRST TIME TOO (prd §2007; user,
+    /// **THE SHEET RISES AT THE TAP, THE FIRST TIME TOO (user,
     /// 2026-11-27: "sometimes when i click a verb there is a delay").**
     /// Measured: the first Move page after a launch takes 1.4 s to mount (a
     /// Debug simulator; 0.05 s every time after), three quarters of it the
@@ -76,7 +76,7 @@ struct MoveTrayPresenter: ViewModifier {
                       onDismiss: {
                           // A walk put away is a walk seen: the door is Your
                           // account again, or its page (keys, Tor, export)
-                          // stays shut behind a walk you declined (prd §1741b).
+                          // stays shut behind a walk you declined.
                           if chrome.moveWalk, let yours = YourAccountKey.address {
                               YourAccountFirstOpen.walked(yours)
                               chrome.walkClosed += 1
@@ -91,7 +91,7 @@ struct MoveTrayPresenter: ViewModifier {
                 .padSheet()
         }
         #if DEBUG
-        // `-openMove YES`: raise Move at mount, no tap (prd §1473), so a
+        // `-openMove YES`: raise Move at mount, no tap, so a
         // drafted sentence can be photographed on a simctl-booted simulator.
         .task {
             guard UserDefaults.standard.bool(forKey: "openMove") else { return }
@@ -101,7 +101,7 @@ struct MoveTrayPresenter: ViewModifier {
             if let reel = UserDefaults.standard.string(forKey: "tacitReelSample"), !reel.isEmpty {
                 chrome.moveAsk = reel == "receive" ? "receive" : reel == "earn" || reel == "join" ? "earn" : reel == "swap" ? "swap" : "send"
             }
-            // A drafted send opens on Send too (`move-deck-sweep.sh`, prd §1992).
+            // A drafted send opens on Send too (`move-deck-sweep.sh`).
             if UserDefaults.standard.string(forKey: "moveSendDraft")?.isEmpty == false || UserDefaults.standard.string(forKey: "peerSendTo")?.isEmpty == false { chrome.moveAsk = "send" }
             // A drafted swap opens on Swap: the menu stood over it (2026-12-04).
             else if UserDefaults.standard.string(forKey: "moveSwapDraft")?.isEmpty == false { chrome.moveAsk = "swap" }
@@ -128,15 +128,15 @@ struct MoveTrayPresenter: ViewModifier {
             chrome.moveTray = true
         }
         // `-tacitAfterSwapSample <TAC>`: the offer a swap that bought TAC
-        // makes once it lands (prd §2069), with no swap.
+        // makes once it lands, with no swap.
         .task {
             guard let tac = UserDefaults.standard.string(forKey: "tacitAfterSwapSample"), !tac.isEmpty else { return }
             try? await Task.sleep(for: .seconds(2))
             NSLog("[Casberi] tacitAfterSwapSample: %@", tac)
             TacitAfterSwap.offer(tac, after: 0, in: chrome)
         }
-        // `-tacitFarmOpen YES` raises Withdraw on the demo's Tacit farm
-        // (prd §2006); pair with `-tacitFarmSample done|failed` for its ends.
+        // `-tacitFarmOpen YES` raises Withdraw on the demo's Tacit farm;
+        // pair with `-tacitFarmSample done|failed` for its ends.
         .task {
             guard UserDefaults.standard.bool(forKey: "tacitFarmOpen"),
                   let lp = TacitAccount.shared.reading?.farmed?.first?.lpAsset else { return }
@@ -155,7 +155,7 @@ struct MoveTrayPresenter: ViewModifier {
             chrome.moveTray = true
         }
         // `-ollaOpen lend|back` raises Earn on Olla's AZTEC, Deposit or
-        // Withdraw (prd §1970); pair with `-ollaSample YES|waiting|ready`.
+        // Withdraw; pair with `-ollaSample YES|waiting|ready`.
         .task {
             guard let raw = UserDefaults.standard.string(forKey: "ollaOpen") else { return }
             try? await Task.sleep(for: .seconds(1))
@@ -166,7 +166,7 @@ struct MoveTrayPresenter: ViewModifier {
         }
         // `-moveToPrivate YES` raises Send to your private balance, as
         // Holdings' Private header does; `-movePrivateSend YES` raises Send
-        // with the Private switch on, as a private row does (prd §1554).
+        // with the Private switch on, as a private row does.
         .task {
             let mode: PrivateMove.Mode? = UserDefaults.standard.bool(forKey: "movePrivateSend") ? .send
                 : UserDefaults.standard.bool(forKey: "moveToPrivate") ? .deposit : nil
@@ -188,15 +188,15 @@ struct MoveTrayPresenter: ViewModifier {
                                                                       from: nil, network: parts.count > 1 ? parts[1] : "Ethereum"))
             MoveMenu.pick(.send, chrome)
         }
-        // `-moveRailgun in|back` raises Railgun's sentence (prd §1721): `in`
+        // `-moveRailgun in|back` raises Railgun's sentence: `in`
         // as a non-ETH/USDC token sent to your private balance on Ethereum,
         // `back` as a Railgun row in Holdings, `swap` as a private token
-        // picked in Swap (prd §1875).
+        // picked in Swap.
         .task {
             guard let how = UserDefaults.standard.string(forKey: "moveRailgun"), ["in", "back", "send", "swap", "private"].contains(how) else { return }
             try? await Task.sleep(for: .seconds(1))
             NSLog("[Casberi] moveRailgun: raised %@", how)
-            // `send`: out to someone else, a broadcaster's send (§1721 item 3).
+            // `send`: out to someone else, a broadcaster's send.
             chrome.moveRailgun = .init(contract: nil, takeBack: how != "in",
                                        recipient: how == "send" ? "0x8ba1f109551bd432803012645ac136ddd64dba72"
                                            : how == "private" ? "0zk1qyqrw8a5h9mc0tk3n6fz2l4s7vxj9uq8e5pd3rjkm6g2wa0tyz4h7cxs9ld3unv8kq2fe6mrx5pa4w0jg7t3yhs9cvz2lm8dq6rkue0xan5tw3pfy8hg4jv7f3a" : nil,
@@ -204,9 +204,9 @@ struct MoveTrayPresenter: ViewModifier {
             chrome.moveTray = true
         }
         // `-moveToAztec YES` raises Send onto your private account on Aztec,
-        // as Holdings' Aztec placeholder does (prd §1718).
+        // as Holdings' Aztec placeholder does.
         .task {
-            // `-moveToAztec send` raises Send from Aztec instead (prd §1952).
+            // `-moveToAztec send` raises Send from Aztec instead.
             guard let raw = UserDefaults.standard.string(forKey: "moveToAztec"), raw != "NO" else { return }
             try? await Task.sleep(for: .seconds(1))
             NSLog("[Casberi] moveAztec: raised %@", raw == "send" ? "send" : "deposit")
@@ -214,7 +214,7 @@ struct MoveTrayPresenter: ViewModifier {
             chrome.moveTray = true
         }
         // `-moveLend lend|takeBack` raises Lend, as a lent row in Holdings
-        // does (prd §1674).
+        // does.
         .task {
             guard let raw = UserDefaults.standard.string(forKey: "moveLend") else { return }
             try? await Task.sleep(for: .seconds(1))
@@ -223,7 +223,7 @@ struct MoveTrayPresenter: ViewModifier {
             chrome.moveTray = true
         }
         // `-moveFreshReceive YES` raises Receive, where Privacy Pools' one-time
-        // address and what reached it stand (prd §1560, §1946).
+        // address and what reached it stand.
         .task {
             guard UserDefaults.standard.bool(forKey: "moveFreshReceive") else { return }
             try? await Task.sleep(for: .seconds(1))
@@ -241,22 +241,22 @@ struct MoveScreen: View, Equatable {
     /// Drawn in `MoveTray` rather than as a page.
     var inTray = false
     @Environment(ShellChrome.self) private var chrome
-    /// The demo's own account in the demo (prd §1475), else this phone's.
+    /// The demo's own account in the demo, else this phone's.
     @State private var address: String? = YourAccountDemo.shownAddress
     @State private var creating = false
-    /// What setting up said, under its verb: a toast draws under the tray
-    /// (§1442c), so the page says it in place.
+    /// What setting up said, under its verb: a toast draws under the tray,
+    /// so the page says it in place.
     @State private var note: (text: String, failure: Bool)?
     /// An account whose recovery key this phone's iCloud Keychain holds,
-    /// when this phone has none of its own yet (prd §1427).
+    /// when this phone has none of its own yet.
     @State private var recoverable: (address: String, origin: String)?
     /// Brought here in this tray: the sentence finishes itself ("Your
-    /// account" → "Ready …3416", §1442j). A made account ends on the walk's
-    /// own Created page instead (prd §1501).
+    /// account" → "Ready …3416"). A made account ends on the walk's
+    /// own Created page instead.
     @State private var arrival: MoveSentence.Arrival?
-    /// The walk ended on Receive (prd §1501): Move opens there.
+    /// The walk ended on Receive: Move opens there.
     @State private var opening: MoveSentence.Verb?
-    /// Just created: the walk (prd §1457, §1501), which ends on Created.
+    /// Just created: the walk, which ends on Created.
     @State private var walking = false
     #if DEBUG
     /// `-keysWalk YES` (DEBUG): the walk again for this phone's account, at
@@ -264,11 +264,11 @@ struct MoveScreen: View, Equatable {
     private static var walkAgain: Bool { UserDefaults.standard.bool(forKey: "keysWalk") }
     #endif
     /// Several accounts in iCloud Keychain: the one that can come here is
-    /// still being picked, and the verb waits for it (prd §2042).
+    /// still being picked, and the verb waits for it.
     @State private var choosing = false
-    /// Recovering: the networks the recovery key can bring it to (§1442k).
+    /// Recovering: the networks the recovery key can bring it to.
     @State private var recoverableOn: [YourAccountOp.Network]?
-    /// To private with no account on this phone (prd §1554): the test
+    /// To private with no account on this phone: the test
     /// sender sends it, so the sentence stands without one.
     @State private var privateMove = PrivateMove(mode: .deposit)
 
@@ -318,7 +318,7 @@ struct MoveScreen: View, Equatable {
             if address == nil {
                 let accounts = YourAccountRecovery.accounts()
                 recoverable = accounts.first
-                // Every account made here keeps a recovery key (§2027), so a
+                // Every account made here keeps a recovery key, so a
                 // first run's empty one can stand beside yours.
                 if accounts.count > 1 {
                     choosing = true
@@ -339,7 +339,7 @@ struct MoveScreen: View, Equatable {
     @ViewBuilder private var shown: some View {
         Group {
             // The walk: just created, or raised by Home's "Finish setup" for
-            // an account made on the Wallet's first open (prd §1741).
+            // an account made on the Wallet's first open.
             if arriving {
                 before
                     .onAppear {
@@ -348,7 +348,7 @@ struct MoveScreen: View, Equatable {
                     }
             } else if let address, walking || walkAgainNow || chrome.moveWalk {
                 MoveKeysWalk(account: address, inTray: inTray, step: walkStep) { ending in
-                    // **DONE LEAVES, IT DOES NOT OPEN THE MENU (prd §2027).**
+                    // **DONE LEAVES, IT DOES NOT OPEN THE MENU.**
                     // Ending the walk swapped this page for the sentence a
                     // beat before the tray left, and a sentence with no verb
                     // raises Move's menu: Done landed on Buy · Earn · Receive.
@@ -364,7 +364,7 @@ struct MoveScreen: View, Equatable {
                     chrome.moveWalk = false
                     YourAccountFirstOpen.walked(address)
                     // Done closes Move — it rose over wherever you were —
-                    // and Receive opens it there (prd §1501).
+                    // and Receive opens it there.
                     opening = ending == .receive ? .receive : nil
                     withAnimation(DS.Motion.standard) { walking = false }
                     if ending == .close, inTray { chrome.moveTray = false }
@@ -396,7 +396,7 @@ struct MoveScreen: View, Equatable {
                 StarfishMoveSheet(leave: { chrome.moveTray = false })
                     .transition(.opacity)
             } else if let address {
-                // The account exists: the page is the sentence (prd §1438),
+                // The account exists: the page is the sentence,
                 // no head — it is this phone's account, there is no other.
                 MoveSentence(account: address, inTray: inTray, arrival: arrival, opening: opening,
                              asked: MoveSentence.asked(chrome.moveAsk), privately: chrome.movePrivately,
@@ -415,13 +415,13 @@ struct MoveScreen: View, Equatable {
                 MovePrivateSentence(move: privateMove, inTray: inTray, leave: { why in
                     privateMove.mode = why == .switchOff ? .deposit : .send
                 }) {
-                    // The sentence's first word, not a choice (prd §1681).
+                    // The sentence's first word, not a choice.
                     MoveWord(String(localized: "Send"), ink: DS.textPrimary)
                 }
                 .onAppear { privateMove.mode = mode }
             } else if chrome.moveAsk == MoveMenu.Verb.receive.rawValue, PrivateMove.freshAvailable {
                 // No account yet: Receive is Privacy Pools alone, which never
-                // needs your account (prd §1560, §1946).
+                // needs your account.
                 ReceiveWithoutAccount(inTray: inTray)
             } else {
                 before
@@ -431,10 +431,10 @@ struct MoveScreen: View, Equatable {
     }
 
     /// Your account came through iCloud Keychain after this phone had made
-    /// another (prd §2042): Needs you opened the page that takes it.
+    /// another: Needs you opened the page that takes it.
     private var arriving: Bool { chrome.moveArrived && (YourAccountArrived.shown || declined) }
     /// The tray leaves with this page still drawn: the sentence under it
-    /// raises Move's menu (§2027).
+    /// raises Move's menu.
     @State private var declined = false
 
     @State private var walkAgainDone = false
@@ -449,13 +449,13 @@ struct MoveScreen: View, Equatable {
         #if DEBUG
         if walkAgainNow { return MoveKeysWalk.Step(rawValue: UserDefaults.standard.integer(forKey: "keysStep")) ?? .recovery }
         #endif
-        // The walk opens on what the wallet holds (prd §1741a).
+        // The walk opens on what the wallet holds.
         return .intro
     }
 
     // MARK: Before the account exists
 
-    /// **CREATE AND RECOVER IN THE SENTENCE (§1442j, user: "should we look at
+    /// **CREATE AND RECOVER IN THE SENTENCE (user: "should we look at
     /// the account create recover etc flows now"; "build it").** One shape
     /// for both: "Your account [ …3416 ] / on <the networks>." No verbs yet,
     /// because none can be tapped; one line of small print; one act at the
@@ -463,7 +463,7 @@ struct MoveScreen: View, Equatable {
     private var before: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DS.Space.s1) {
-                // The sentence as one flow of clauses (§1466): the account,
+                // The sentence as one flow of clauses: the account,
                 // then "on" the networks, wrapping between them.
                 MoveFlow {
                     MoveClause {
@@ -475,7 +475,7 @@ struct MoveScreen: View, Equatable {
                         }
                     }
                     // Creating, every network; recovering, only where the
-                    // recovery key can bring it (§1442k).
+                    // recovery key can bring it.
                     // A found account whose networks read back empty names
                     // none: "on ." was drawn (user, 2026-11-13).
                     if recoverable == nil || recoverableOn?.isEmpty != true {
@@ -493,7 +493,7 @@ struct MoveScreen: View, Equatable {
                             .foregroundStyle(DS.textSecondary)
                             .textSelection(.enabled)
                             .fixedSize(horizontal: false, vertical: true)
-                        // What a person needs (prd §1434): it is theirs, it is
+                        // What a person needs: it is theirs, it is
                         // here, and the one real consequence.
                         (arriving
                          ? Text("From iCloud Keychain. Replaces the empty account; your other \(ThisDevice.name) stops sending.")
@@ -501,15 +501,15 @@ struct MoveScreen: View, Equatable {
                             .dsText(.body20).foregroundStyle(DS.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
-                        // The one fact that decides the tap (§1442j); the rest
+                        // The one fact that decides the tap; the rest
                         // is said once the account exists. "Approves every
                         // move", not "signs": signing is crypto's word, and a
                         // move is the app's — swap, send, buy, a key or a
-                        // limit changed (prd §1500).
+                        // limit changed.
                         Text("Face ID approves every move.")
                             .dsText(.body20).foregroundStyle(DS.textSecondary)
                         // What Create makes, drawn before it exists (prd
-                        // §1731, §769): each network at the picker's row.
+                        // §1731): each network at the picker's row.
                         VStack(alignment: .leading, spacing: 0) {
                             ForEach(YourAccountOp.networks.filter { !$0.isTest }, id: \.chainId) { network in
                                 HStack(spacing: DS.Space.s3) {
@@ -620,7 +620,7 @@ struct MoveScreen: View, Equatable {
                     creating = false
                     return
                 }
-                // Every network asked at once (prd §1586), kept in their order.
+                // Every network asked at once, kept in their order.
                 var answers: [Int: Bool?] = [:]
                 await withTaskGroup(of: (Int, Bool?).self) { group in
                     for net in YourAccountOp.networks {
@@ -644,7 +644,7 @@ struct MoveScreen: View, Equatable {
                     withAnimation(DS.Motion.standard) { address = found.address }
                 if failed.isEmpty {
                     note = (ThisDevice.ready, false)
-                    // Brought back is felt, as made is (prd §1586).
+                    // Brought back is felt, as made is.
                     DSHaptic.success()
                 } else {
                     note = (failed.joined(separator: " · "), true)

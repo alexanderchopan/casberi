@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ShareLink style audit (prd §693, 2026-09-11).
+"""ShareLink style audit (2026-09-11).
 
 WHY THIS EXISTS. Reported by the user: *"i have three rss feeds but am unable
 to add another. when i go to paste one in a share sheet opens."*
@@ -90,7 +90,7 @@ SHARE_NAMES = ("ShareLink", "ThingShareLink")
 # somebody writes down, not a regex that already covers it. Self-test
 # mutations 7 and 8 hold both halves — this one accepted, `.automatic` (the
 # style that really does hand the row the action) still reported.
-# `RowPress` written down 2026-09-28 (prd §965): the row's own press style,
+# `RowPress` written down 2026-09-28: the row's own press style,
 # the second of the app's two, so a share control set in a row may wear it.
 OK_STYLE = re.compile(r"\.buttonStyle\(\s*(?:\.(?:plain|borderless)\s*\)|(?:PressSpring|RowPress)\(\s*\)\s*\))")
 
@@ -546,7 +546,7 @@ def main() -> int:
     for rel, lineno, word in findings:
         print(f"  {rel}:{lineno}: `{word}` has no .buttonStyle(.plain)")
     print("\nInside a List row that button becomes the ROW's action, so every tap")
-    print("on the row raises the share sheet (prd §693). Add .buttonStyle(.plain).")
+    print("on the row raises the share sheet. Add .buttonStyle(.plain).")
     return 1
 
 

@@ -1,7 +1,7 @@
 import Foundation
 
 /// A CoW Protocol order the Safe sign block can state in full, because it is
-/// PROVEN to be the order being signed (2026-10-12, prd §1285).
+/// PROVEN to be the order being signed (2026-10-12).
 ///
 /// A Safe pre-signs a CoW order with `setPreSignature(orderUid, true)` on the
 /// settlement contract. The calldata carries only the order's id:
@@ -11,7 +11,7 @@ import Foundation
 /// re-hashes them HERE: an order is drawn only when its own digest equals the
 /// id's and its `validTo` equals the id's last four bytes. A server that
 /// answers with anything else — a different amount, another receiver — fails
-/// the hash, and the sign block says exactly what it said before (§1282: the
+/// the hash, and the sign block says exactly what it said before (the
 /// owner and the expiry). MEASURED 2026-10-12: nine orders off the settlement
 /// contract's `Trade` events, all nine hashed to their ids.
 ///
@@ -213,7 +213,7 @@ enum CowOrder {
         return out
     }
 
-    /// A Safe queue row's phrase (prd §1285): "“Sell 166 USDT for at least
+    /// A Safe queue row's phrase: "“Sell 166 USDT for at least
     /// 1.004 AAVE”" for a transaction that pre-signs ONE proven order, with
     /// "and N more actions" when its batch does more than approve tokens for
     /// it. nil when there is no such order, `order` does not hold it proven,

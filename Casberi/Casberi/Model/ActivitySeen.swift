@@ -2,7 +2,7 @@ import Foundation
 import UIKit
 import Observation
 
-/// **WHITE UNTIL SEEN (prd §1816, user: "if there are new ones there and they
+/// **WHITE UNTIL SEEN (user: "if there are new ones there and they
 /// all will have one item each, they should be white until seen").** Activity
 /// draws one row per app, its newest thing. A row you have opened drops to
 /// grey; the next thing that app lands is a different row and stands white.
@@ -14,7 +14,7 @@ import Observation
 /// Bounded at `cap`, the oldest stamps dropped first; a dropped stamp turns an
 /// old row white again, and Activity holds one row per app, far under the cap.
 ///
-/// **ACTIVITY SHOWS WHAT IS NEW (prd §1831, user: "only unseen items show in
+/// **ACTIVITY SHOWS WHAT IS NEW (user: "only unseen items show in
 /// the feed", "I have this list of wallet activity that I've already seen
 /// which gets in the way", "on screen counts").** Seen widens from opened to
 /// ON SCREEN: a row Activity drew is seen once you leave Activity, and the
@@ -46,7 +46,7 @@ final class ActivitySeen {
         stamps = loaded
         hidden = Set(loaded.keys)
         // Leaving the app ends the visit, so what was on screen is seen on
-        // the next open. A model write, never a view's state (prd §614).
+        // the next open. A model write, never a view's state.
         NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification,
                                                object: nil, queue: .main) { _ in
             MainActor.assumeIsolated {

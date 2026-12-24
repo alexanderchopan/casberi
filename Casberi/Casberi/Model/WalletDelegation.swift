@@ -1,14 +1,13 @@
 import Foundation
 
-/// ONE DELEGATE, OPENED FROM PERMISSIONS (prd §1594).
+/// ONE DELEGATE, OPENED FROM PERMISSIONS.
 ///
 /// `WalletPermissions.Holder` is what the row draws, and it has already
 /// thrown away what the sheet needs: the networks the delegation is set on
-/// (merged across chains, §514) and whether the name came from the verified
+/// (merged across chains) and whether the name came from the verified
 /// table. This is the same read, folded the same way — one per delegate
 /// contract, every account and network it is set on — kept as values so the
-/// sheet route carries no `Thing` and a Catalyst sheet needs no environment
-/// (§872).
+/// sheet route carries no `Thing` and a Catalyst sheet needs no environment.
 struct WalletDelegation: Equatable, Hashable, Identifiable, Sendable {
     /// The delegate contract, lowercased: the identity, as `Holder.key` is.
     let delegate: String
@@ -58,8 +57,8 @@ struct WalletDelegation: Equatable, Hashable, Identifiable, Sendable {
     }
 
     /// The wallet app that set it, where it is undone: only a vendor whose app
-    /// takes its scheme, and only while that app is on this phone (§83, the
-    /// World App door's rule, §792). MetaMask switches an account back to a
+    /// takes its scheme, and only while that app is on this phone (the
+    /// World App door's rule). MetaMask switches an account back to a
     /// standard one in its own settings; nothing else in the table is an app
     /// this phone can open (Dynamic is a kit inside other apps).
     struct App: Equatable { let name: String; let scheme: String }

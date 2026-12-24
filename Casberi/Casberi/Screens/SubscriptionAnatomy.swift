@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// **ONE ANATOMY FOR WHAT YOU PAY FOR AND WHAT YOU FOLLOW.** The Wallet lists
-/// what charges you (prd §1111), Media and Work what you follow (prd §1118):
+/// what charges you, Media and Work what you follow:
 /// one row and one sheet, composed by each.
 ///
 /// The sheet, top to bottom:
@@ -46,7 +46,7 @@ struct SubscriptionStatement {
 /// ground, so "no such subscription any more" still draws a solid sheet.
 struct SubscriptionPage<Tail: View>: View {
     let name: String
-    /// Its own picture, where it has one (a followed feed's mark, prd §1118).
+    /// Its own picture, where it has one (a followed feed's mark).
     var face: String? = nil
     let statement: SubscriptionStatement?
     let facts: [SubscriptionFact]
@@ -56,9 +56,9 @@ struct SubscriptionPage<Tail: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.s4) {
-            // THE APP'S ART IS THE COVER (prd §1649): drawn large and
+            // THE APP'S ART IS THE COVER: drawn large and
             // centred over its name and what it costs, as a money sheet's
-            // face is; the sheet stands on its colour (§1655), handed up to
+            // face is; the sheet stands on its colour, handed up to
             // `subscriptionSheet()`, which paints it.
             VStack(spacing: DS.Space.s3) {
                 SubscriptionFace(name: name, size: DS.Face.art, url: face, circular: false)
@@ -85,7 +85,7 @@ struct SubscriptionPage<Tail: View>: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.top, DS.Space.s4)
-            // The Feed's cards (prd §1268): the facts as Details, the
+            // The Feed's cards: the facts as Details, the
             // doors as More.
             if !facts.isEmpty {
                 SheetCard(name: String(localized: "Details")) {
@@ -144,7 +144,7 @@ extension SubscriptionPage where Tail == EmptyView {
 struct SubscriptionRow<Figure: View>: View {
     let name: String
     let line: Text
-    /// Its own picture, where it has one (a followed feed's mark, prd §1118).
+    /// Its own picture, where it has one (a followed feed's mark).
     var face: String? = nil
     @ViewBuilder var figure: Figure
 
@@ -159,12 +159,12 @@ struct SubscriptionRow<Figure: View>: View {
 
 /// The words the two sheets share.
 enum SubscriptionWords {
-    /// The verb that starts one (prd §1117): Casberi tracks what you pay for;
+    /// The verb that starts one: Casberi tracks what you pay for;
     /// it never subscribes you to anything, so the verb is never "Add" or
     /// "Subscribe". It pairs with Stop tracking.
     static var track: String { String(localized: "Track a subscription") }
 
-    /// A plan held for nothing says so (prd §1164): "Free", never "$0.00",
+    /// A plan held for nothing says so: "Free", never "$0.00",
     /// and never masked, because no balance is behind it.
     static var free: String { String(localized: "Free") }
 
@@ -194,7 +194,7 @@ enum SubscriptionWords {
 struct SubscriptionSheetFit: ViewModifier {
     @State private var detent: PresentationDetent = .medium
     @State private var fitted: CGFloat?
-    /// The page's ground (prd §1655), handed up by `SubscriptionPage`.
+    /// The page's ground, handed up by `SubscriptionPage`.
     @State private var ground: Color?
 
     func body(content: Content) -> some View {

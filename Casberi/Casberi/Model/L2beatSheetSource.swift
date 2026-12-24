@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// The half of the L2BEAT sheet decision that touches `Thing` (prd §428).
+/// The half of the L2BEAT sheet decision that touches `Thing`.
 ///
 /// `L2beatSheet` holds the judgement and is Foundation-only, so the harness compiles it
 /// whole; everything here reads models and is guarded at the boundary.

@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-// THE FEED IS ONE SCROLL (prd §1208, §1208a; user: "what if the feed was one
+// THE FEED IS ONE SCROLL (user: "what if the feed was one
 // continuous scroll but each section still had their same ui of the card and
 // row of four buttons", "this way instead of swiping a user can scroll").
 //
@@ -25,7 +25,7 @@ extension FeedScreen {
 
     /// Whether this screen is the stacked Feed: the phone's All page.
     ///
-    /// **WITH OR WITHOUT AN APP CONNECTED (prd §1809).** It waited for a
+    /// **WITH OR WITHOUT AN APP CONNECTED.** It waited for a
     /// connected app, so a new phone with your things already in iCloud and
     /// no app connected yet drew the older page: a "Newest" cover and large
     /// section names. One Activity for everyone; with nothing at all, the
@@ -38,7 +38,7 @@ extension FeedScreen {
     /// order, the Wallet (its own place) excepted.
     var scrollCategories: [String] {
         let all = HomeScope.feedCategories(chips: chrome.chipOrder)
-        // THE PANE CARRIES DAY (prd §1403): beside a pane the Feed's Day
+        // THE PANE CARRIES DAY: beside a pane the Feed's Day
         // section — the week, the next thing, Needs you, the days — stands
         // under the Feed's box in the pane, and the list column lists the
         // rest; the pane's own instance draws Day and nothing else.
@@ -49,7 +49,7 @@ extension FeedScreen {
         }
     }
 
-    /// **THE FEED'S ROW IS ITS CATEGORIES (prd §1328, user: "the fix isn't
+    /// **THE FEED'S ROW IS ITS CATEGORIES (user: "the fix isn't
     /// to close the gap its to add its row of stuff like the categories that
     /// are in the feed").** Day, Notes and the Wallet each stand a row under
     /// the box, so the Feed does too: its sections, in Feed order, on the
@@ -72,17 +72,17 @@ extension FeedScreen {
         }
     }
 
-    /// The sections the pill names (prd §1208d): the Feed's categories, or
-    /// the Wallet Home's lists (prd §1219).
+    /// The sections the pill names: the Feed's categories, or
+    /// the Wallet Home's lists.
     var pillSections: [String] {
         if scrollsCategories { return scrollCategories }
         if shape == .wallet, (chrome.walletSection ?? .home) == .home { return Self.walletHomeNames }
         return []
     }
 
-    /// The section a thing stands in: its category, Reading's under Media
-    /// (prd §1204), nil for anything with no category page (a note of yours).
-    /// Day's apps stand in Day (prd §1343), which the catalogue files under
+    /// The section a thing stands in: its category, Reading's under Media,
+    /// nil for anything with no category page (a note of yours).
+    /// Day's apps stand in Day, which the catalogue files under
     /// Life. Asked once per source, never per row.
     @MainActor static func scrollCategory(ofSource source: String) -> String? {
         if RoomAccounts.host(ofSource: source)?.room == RoomAccounts.dayRoom { return RoomAccounts.dayRoom }
@@ -101,7 +101,7 @@ extension FeedScreen {
     /// The id a section's name carries, so the tray can scroll to it.
     static func scrollAnchor(_ category: String) -> String { "feedSection:\(category)" }
 
-    /// Each section's rows (prd §1343).
+    /// Each section's rows.
     ///
     /// Kept for the main thread's turn when nothing is hidden: Home's jumps
     /// and circles both ask it over the same page in one draw (part of a
@@ -119,16 +119,16 @@ extension FeedScreen {
     private func feedSectionRowsRead(_ visible: [Thing], hiding shown: Set<UUID>) -> [String: [Thing]] {
         let live = visible.filter { $0.isLive && !shown.contains($0.id) }
         let sources = Set(live.map(\.source))
-        // Each source's section once, not each row's (prd §1343): Day's apps
+        // Each source's section once, not each row's: Day's apps
         // are Life's in the catalogue, and their rows stand in Day.
         var sectionOf: [String: String] = [:]
         for source in sources {
             sectionOf[source] = Self.scrollCategory(ofSource: source) ?? ""
         }
         // A note of yours, or an entry from an app you write in, stands in
-        // Notes (prd §1347), whatever the app's category.
+        // Notes, whatever the app's category.
         // The Wallet's rows group under its name and no section draws them:
-        // the Feed has no Wallet section (prd §1489).
+        // the Feed has no Wallet section.
         return Dictionary(grouping: live) {
             Pinboard.inRoom($0) ? HomeScope.notesSection : (sectionOf[$0.source] ?? "")
         }
@@ -145,11 +145,11 @@ extension FeedScreen {
     @ViewBuilder
     func feedScrollSections(_ visible: [Thing], hiding shown: Set<UUID>, nextEventID: UUID?) -> some View {
         let byCategory = feedSectionRows(visible, hiding: shown)
-        // An app standing in Needs you stands only there (prd §1813): one
+        // An app standing in Needs you stands only there: one
         // row per app on the whole of Activity. Its next-newest thing under
         // its category read as the same row twice (an alarm, then the alarm).
         let needs = quietActivity ? activityAskSourcesDrawn(visible) : []
-        // **NOTES LIVES IN ITS FOLDER (prd §1839, user: "Notes shouldn't be
+        // **NOTES LIVES IN ITS FOLDER (user: "Notes shouldn't be
         // there. that's just weird", "notes live in the folder").** On the
         // phone's Activity your notes are the Notes folder's first cell, on
         // Apps' panel; the word that stood here alone is gone.
@@ -181,16 +181,16 @@ extension FeedScreen {
             let underChips = drawn.count > 1 && category == drawn.first
             // Live again inside the closure: `List` may run it after a heal
             // deleted a row the body's own filter saw alive.
-            // ONE ROW PER APP (prd §1807, user: "if someone is following
+            // ONE ROW PER APP (user: "if someone is following
             // multiple socials … they wanna be able to scan list and know
             // what is most recent"): each app's newest thing, the newest app
             // first. Day and Notes are gathered, not one app's, and keep
             // their own rows.
             let rows = category == HomeScope.notesSection ? notesFeedRows.live : (byCategory[category] ?? []).live
             if quietActivity {
-                // **ONE RULE (prd §1809)**: each app's newest thing; Day's
+                // **ONE RULE**: each app's newest thing; Day's
                 // is each app's next.
-                // **A CATEGORY IS A WORD, NOT A PAGE (prd §1813, user: "what
+                // **A CATEGORY IS A WORD, NOT A PAGE (user: "what
                 // if there were no category pages. the only place categories
                 // show is on activity").** Its name opens nothing; a row's
                 // icon opens its app, one step from here. Notes is no
@@ -200,7 +200,7 @@ extension FeedScreen {
                     ActivitySeen.shared.leavingForPage()
                     openCategory(category)
                 } : nil
-                // **WHAT IS NEW (prd §1831).** An app whose newest thing was
+                // **WHAT IS NEW.** An app whose newest thing was
                 // on screen when you last left Activity is left out. Day is
                 // what is coming, not what came, and keeps every next thing;
                 // Notes' word stays, as the Wallet's does, because it opens
@@ -237,7 +237,7 @@ extension FeedScreen {
     /// Feed drew Day, Notes and Life as three sections; they are one, under
     /// Life's word: what is ahead (Day's week and next things), your notes and
     /// the apps you write in, then Life's own apps. Beside a pane the week
-    /// stands in the pane (prd §1403), so the list column draws the rest, and
+    /// stands in the pane, so the list column draws the rest, and
     /// the pane's one section is Life's, its week alone.
     @ViewBuilder
     func lifeFeedSection(_ things: [Thing], nextEventID: UUID?) -> some View {
@@ -295,14 +295,14 @@ extension FeedScreen {
         return (coming, newest)
     }
 
-    /// **ACTIVITY IS QUIET (prd §1809, user: "feed still feels overwhelming
+    /// **ACTIVITY IS QUIET (user: "feed still feels overwhelming
     /// b/c of sections, and b/c money has three rows while some others only
     /// have one").** On the phone's Activity every category is a small grey
     /// word over one row per app; beside a pane the sections keep their
-    /// panels, where Day's week stands in the pane (§1403).
+    /// panels, where Day's week stands in the pane.
     var quietActivity: Bool { source == "All" && roomBoxPlace == .list && roomSizeClass == .compact }
 
-    /// Day's rule (prd §1809): each app's next thing — an event's start, a
+    /// Day's rule: each app's next thing — an event's start, a
     /// to-do's due date — today or ahead, soonest first.
     static func nextPerApp(_ things: [Thing]) -> [Thing] {
         let today = groupingCalendar.startOfDay(for: .now)
@@ -322,7 +322,7 @@ extension FeedScreen {
     }
 
     /// One category of Activity: its word, then one row per app, no day
-    /// label, no More row. The word is a label (prd §1813; the Wallet's and
+    /// label, no More row. The word is a label (the Wallet's and
     /// Notes' open their own pages).
     @ViewBuilder
     func activitySection(_ name: String, _ rows: [Thing], nextEventID: UUID?,
@@ -332,7 +332,7 @@ extension FeedScreen {
                          rowOpens: (() -> Void)? = nil) -> some View {
         let _ = { memo.sectionCounts[name] = rows.count }()
         // A category with nothing new leaves Activity; a word that opens a
-        // page (the Wallet's, Notes') stays, alone (prd §1831).
+        // page (the Wallet's, Notes') stays, alone.
         if !rows.isEmpty || keepsWord {
             // **EVERY ROW STANDS (owner, 2026-12-10: "i don't want it to fold
             // and say 3 more. that is work a user has to do"; retiring the
@@ -390,7 +390,7 @@ extension FeedScreen {
         }
     }
 
-    /// **THE ROW IS THE APP (prd §1840, user: "if you press an app icon you
+    /// **THE ROW IS THE APP (user: "if you press an app icon you
     /// go to the app page, but if you press the row you open the individual
     /// message. this isn't clear to anyone").** Activity is one row per app,
     /// so the row is the app's, and one tap
@@ -398,16 +398,16 @@ extension FeedScreen {
     /// targets in one 44pt row, the icon to the app and the words to the
     /// thing, and nothing told them apart.
     ///
-    /// White until seen (prd §1816): the newest thing is seen once its app's
+    /// White until seen: the newest thing is seen once its app's
     /// page has been opened over it, or once it was opened anywhere else.
     ///
-    /// **THE ICON SAYS THE APP (prd §1864, user: "should we remove the app
+    /// **THE ICON SAYS THE APP (user: "should we remove the app
     /// names from the feed writ large? i'd say so, then we don't even need
     /// subtext and its more minimal").** The row is the app's icon and its
     /// newest thing, on one line; the name stood over it and repeated down
     /// any list of one app's things. A thing with no words keeps the name,
     /// and VoiceOver still says it.
-    /// The sources whose rows are your own money moving (prd §1987).
+    /// The sources whose rows are your own money moving.
     static let actsInRoom: Set<String> = ["Wallet", RailgunBridge.sourceName, PrivacyPoolsBridge.sourceName]
 
     func activityAppRow(_ thing: Thing, from section: String, fades: Bool = true,
@@ -438,7 +438,7 @@ extension FeedScreen {
         let move = large && bubbled && !BalancePrivacy.shared.withheld ? HomeMessage.move(title) : nil
         let said = bubbled ? HomeMessage.news(thing) : nil
         let words = move?.words ?? sale?.words ?? said ?? title
-        // **AN OWN ACT READS AS IN ITS ROOM (prd §1987, user, of Home's
+        // **AN OWN ACT READS AS IN ITS ROOM (user, of Home's
         // "Received 5.214713 USDC privately o…" under the old wallet mark:
         // "it should have new glyph and no verb right?"):** the act's glyph
         // leads, where or who is the name, the amount stands on the right.
@@ -471,12 +471,12 @@ extension FeedScreen {
                              ActivitySeen.shared.mark(thing.id)
                              ActivitySeen.shared.leavingForPage()
                              // A section whose rows share one door (the
-                             // Wallet's history, prd §1849).
+                             // Wallet's history).
                              if let opens { opens(); return }
                              chrome.activityReturn = section
                              chrome.openAppPage(thing.source)
                              // A money app's page is Money narrowed to it, the
-                             // Wallet menu's own pick (prd §1840): eleven rows
+                             // Wallet menu's own pick: eleven rows
                              // to one unnarrowed page told the apps apart by
                              // nothing.
                              if BridgeCatalog.category(forSource: thing.source) == CategoryFold.walletCategory,
@@ -486,7 +486,7 @@ extension FeedScreen {
                              }
                          }) {
             // A thing by a person leads with their face, its app on the
-            // corner (prd §1865, user: "show the users avatar w the x icon");
+            // corner (user: "show the users avatar w the x icon");
             // anything else keeps the app's icon.
             Group {
                 if let mark = move?.mark, AssetMark.hasAsset(mark) {
@@ -526,7 +526,7 @@ extension FeedScreen {
         // later by scrolling is simply there.
         .bubbleArrives(order, from: homeHeadShown ? DSBubble.dealt : 0.97)
         .environment(\.dsThreadTrailing, trailing)
-        // On screen is seen, once you leave (prd §1831); Day's rows are what
+        // On screen is seen, once you leave; Day's rows are what
         // is coming and are never left out. **ON SCREEN, NOT BUILT (spec
         // item 39, 2026-12-09):** a `List` builds rows below the fold, so
         // `onAppear` counted rows you never saw; half the row in view counts.
@@ -585,7 +585,7 @@ extension FeedScreen {
         .listRowSeparator(.hidden)
     }
 
-    /// **NEVER "WALLET" UNDER "WALLET" (prd §1839, user: "we can't have it
+    /// **NEVER "WALLET" UNDER "WALLET" (user: "we can't have it
     /// say 'wallet wallet' twice").** The wallets you follow land under the
     /// seat named Wallet, the word over them; the row says whose they are:
     /// "Your account" when the only one is yours, "Accounts" when you follow
@@ -597,16 +597,16 @@ extension FeedScreen {
         return onlyYours ? String(localized: "Your account") : String(localized: "Accounts")
     }
 
-    /// Each app's newest thing, the newest app first (prd §1807).
+    /// Each app's newest thing, the newest app first.
     static func newestPerApp(_ things: [Thing]) -> [Thing] {
         var seen = Set<String>()
         return things.sorted { $0.capturedAt > $1.capturedAt }.filter { seen.insert($0.source).inserted }
     }
 
-    // MARK: - Activity's own sections (prd §1807)
+    // MARK: - Activity's own sections
 
     /// The Wallet's rows in the Feed's corpus. The scroll draws no Wallet
-    /// category (prd §1489); Activity's Needs you and Money read them.
+    /// category; Activity's Needs you and Money read them.
     ///
     /// **THEIR OWN FETCH AS WELL (2026-11-15).** The list's window is every
     /// app's newest things together, so the Wallet's rows could all fall
@@ -642,8 +642,8 @@ extension FeedScreen {
     }
 
     /// The Wallet's newest rows, one bounded fetch from the Feed's `.task`,
-    /// never a body (§628). The same rows the list would hand over were its
-    /// window wide enough: Privy's hidden apps stay hidden (prd §803e).
+    /// never a body. The same rows the list would hand over were its
+    /// window wide enough: Privy's hidden apps stay hidden.
     @MainActor
     func loadWalletFeedRows() {
         let sources = RoomAccounts.roomSources(CategoryFold.walletRoom)
@@ -651,7 +651,7 @@ extension FeedScreen {
             predicate: #Predicate { sources.contains($0.source) },
             sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
         newest.fetchLimit = Self.walletFeedFetchLimit
-        // A wallet you follow is never your Feed (prd §1969).
+        // A wallet you follow is never your Feed.
         let leftOut = FollowedNews.followed
         let rows = ((try? modelContext.fetch(newest)) ?? []).filter { thing in
             thing.isLive && Self.scrollCategory(ofSource: thing.source) == CategoryFold.walletRoom
@@ -663,7 +663,7 @@ extension FeedScreen {
     }
 
     /// **ONLY THE ASK THAT IS DRAWN TAKES ITS APP'S ROW (the 2026-12-08
-    /// read of the Feed's rules).** Home's Needs you is one row (prd §1857),
+    /// read of the Feed's rules).** Home's Needs you is one row,
     /// yet every app with an ask left its section, so a second app's ask
     /// stood nowhere on Home: not under Needs you, not under its category.
     /// The apps whose ask Needs you draws on this page.
@@ -706,7 +706,7 @@ extension FeedScreen {
         #endif
     }
 
-    /// **NEEDS YOU LEADS ACTIVITY (prd §1807).** It left Home with the
+    /// **NEEDS YOU LEADS ACTIVITY.** It left Home with the
     /// doors: what your account still wants, and what waits on you in the
     /// Wallet, each a row onto its page. Nothing waiting, no section.
     @ViewBuilder
@@ -717,15 +717,15 @@ extension FeedScreen {
 
     @ViewBuilder
     private func activityNeedsThread(_ visible: [Thing]) -> some View {
-        // The Mac carries no wallet (prd §1893): only what your apps ask.
+        // The Mac carries no wallet: only what your apps ask.
         let wallet = WalletHere.isOn
         let money = wallet ? activityMoneyRows(visible) : []
         let asks = wallet ? walletUpcoming(money) : []
         let needs = wallet ? walletNeedsCount(upcoming: asks) : 0
-        // **THE ROW NAMES WHAT WAITS (prd §1809).** It read "Money · 13"
+        // **THE ROW NAMES WHAT WAITS.** It read "Money · 13"
         // directly over the Money section, two Moneys in a row; it is the
         // first thing waiting now, and how many more.
-        // Under Needs you a row does not say it needs you (§1378, §1862).
+        // Under Needs you a row does not say it needs you.
         let leading = asks.first(where: \.isLive)
         let first = leading.map { NeedsYouWords.name($0.title) }
         let yours = wallet ? YourAccountDemo.shownAddress : nil
@@ -734,14 +734,14 @@ extension FeedScreen {
         // §1839): one row for your account on the whole of Activity.
         let walletCarries = quietActivity && money.isEmpty
         // Your own account, found in iCloud Keychain, comes before anything
-        // the one made here wants (prd §2042).
+        // the one made here wants.
         let arrived = wallet && YourAccountArrived.shown
         let wants = arrived ? String(localized: "Found in iCloud") : walletCarries ? nil
             : pending ? String(localized: "Finish setup") : (yours != nil ? (yourAccountNeeds ?? LegacySeedAsk.word) : nil)
-        // What waits on you in your apps (prd §1813): the lists a category's
+        // What waits on you in your apps: the lists a category's
         // page led with, Coming up's asks and what is to you, now here.
         let waiting = quietActivity ? activityNeedThings(visible) : []
-        // **RISKS FOUND ARE AN ASK (prd §1843).** Home's Risks card left
+        // **RISKS FOUND ARE AN ASK.** Home's Risks card left
         // with the cards; what it counted and you have not seen stands here,
         // one row onto Risks.
         let risks = wallet ? homeRisksUnseen : 0
@@ -816,7 +816,7 @@ extension FeedScreen {
         }
     }
 
-    /// **WHAT WAITS ON YOU IN YOUR APPS (prd §1813).** A category's page led
+    /// **WHAT WAITS ON YOU IN YOUR APPS.** A category's page led
     /// with these: Work's asks (a review asked of you, a failed run, an open
     /// dispute: `WorkAsk`) and what someone said to you (a reply, a mention
     /// naming you). With no category page they stand in Needs you, each
@@ -875,15 +875,15 @@ extension FeedScreen {
     }
 
     /// One ask: its glyph in the attention hue on the lead disc, its name, its state in the
-    /// attention ink (prd §1004), the chevron of a row that opens.
+    /// attention ink, the chevron of a row that opens.
     func activityAskRow(glyph: String, app: String? = nil, name: String, word: String, verb: Bool = false,
                         run: DSThreadRun = .init(), act: @escaping () -> Void) -> some View {
         ThreadAsk(word: verb ? word : nil, act: act) { reply in
             DSPushRow(title: Text(verbatim: name), fact: reply ? nil : Text(verbatim: word),
                       factTone: DS.attentionInk, action: act) {
                 // The glyph stands on the row's 30pt lead disc, as every other
-                // lead in Needs you does (an app's tile, a face; §744), never
-                // bare; it keeps the attention hue (§1004).
+                // lead in Needs you does (an app's tile, a face), never
+                // bare; it keeps the attention hue.
                 Group {
                     // The app that asks, where one does (Wise's transfer).
                     if let app, BridgeIcon.hasMark(BridgeCatalog.seatName(forSource: app)) {
@@ -903,7 +903,7 @@ extension FeedScreen {
         .listRowSeparator(.hidden)
     }
 
-    /// **MONEY, BY THE SAME RULE (prd §1809, amending §1807's latest
+    /// **MONEY, BY THE SAME RULE (amending §1807's latest
     /// three).** Each money app's newest move, as every category reads; the
     /// word opens all of it, the Wallet's Money page.
     @ViewBuilder
@@ -913,7 +913,7 @@ extension FeedScreen {
         // "one of money moves as a transfer that needs attention is needs
         // you"): a stuck transfer or a dated ask leaves this list.
         let asks = Set(walletUpcoming(money).map(\.id))
-        // **A DATE AHEAD IS AN ASK, NEVER A MOVE (prd §1847, user: "ENS
+        // **A DATE AHEAD IS AN ASK, NEVER A MOVE (user: "ENS
         // shows in wallet but it should have been in needs you").** A name's
         // expiry months out, or one you marked as seen, left Needs you and
         // landed here as the Wallet's newest move.
@@ -922,30 +922,30 @@ extension FeedScreen {
             !asks.contains($0.id) && ($0.dueAt ?? .distantPast) <= now
         }
         let moves = Self.newestPerApp(landed)
-        // **THE WALLET ALWAYS SHOWS ONE THING (prd §1847, user: "wallet
+        // **THE WALLET ALWAYS SHOWS ONE THING (user: "wallet
         // should have one transaction").** With nothing new its last move
         // stands (`activityAppRow`).
         let fresh = moves.filter { !ActivitySeen.shared.isHidden($0.id) }
-        // **NOTHING HAS MOVED YET: YOUR ACCOUNT STANDS (prd §1839, user:
+        // **NOTHING HAS MOVED YET: YOUR ACCOUNT STANDS (user:
         // "wallet activity should be there as a place holder too").** A
         // Wallet with no move at all draws its word over your account's row,
         // never the word alone.
         if quietActivity, moves.isEmpty {
-            // The first run's card is the Wallet's whole start (prd §1847).
+            // The first run's card is the Wallet's whole start.
             if !homeBare, WalletHere.isOn { activityWalletStart }
         } else {
-        // **THE WORD IS THE CATEGORY'S OWN (prd §1812, user: "'money'
+        // **THE WORD IS THE CATEGORY'S OWN (user: "'money'
         // shouldn't be the category title it should be wallet like it is in
         // the app library").** Every other word on Activity is its Apps
         // category; this one read "Money".
-        // What is new (prd §1831); the word stays when nothing is: it is
+        // What is new; the word stays when nothing is: it is
         // the door to every move.
-        // **ON HOME IT IS ACTIVITY, ONE ROW (prd §1857):** the newest move,
+        // **ON HOME IT IS ACTIVITY, ONE ROW:** the newest move,
         // the watchlist gone to Holdings' section.
         // **ON HOME ITS DOORS ARE THE HEAD'S (2026-12-06):** Activity is the
         // head's third group, Transactions its door to every move, so the
         // panel draws no section of its own; with no feed the latest moves
-        // still fill it, under Transactions (prd §1864).
+        // still fill it, under Transactions.
         // Over its Latest since 2026-12-14: the Transactions line above is the
         // door, so the word says what these three are and opens nothing.
         let word = homeHeadShown ? String(localized: "Latest") : String(localized: "Wallet")
@@ -959,7 +959,7 @@ extension FeedScreen {
         let onHome = homeFeedless ? Array(latest) : Array(shown.prefix(1))
         if !homeHeadShown || homeFeedless {
         activitySection(word, homeHeadShown ? onHome : shown,
-                        // **THE ROW IS THE DOOR (prd §1849, user: "does wallet
+                        // **THE ROW IS THE DOOR (user: "does wallet
                         // need a chevron if everything else doesn't have one?
                         // tapping a transaction could open history").** The
                         // word opens nothing, as every category's; any row
@@ -968,14 +968,14 @@ extension FeedScreen {
                         keepsWord: true, large: homeHeadShown,
                         rowOpens: {
             DSHaptic.selection()
-            // Under Activity, and back to it (prd §1827, §1840).
+            // Under Activity, and back to it.
             chrome.openWalletActivity(fromActivity: back)
         })
         }
         }
     }
 
-    /// The Wallet before anything has moved (prd §1839): its word, then your
+    /// The Wallet before anything has moved: its word, then your
     /// account's row. The row says what it needs next, "Finish setup" in the
     /// attention ink until the walk is taken (and Needs you leaves that ask
     /// to it), else "No moves yet"; with no account of yours, the verb that
@@ -994,11 +994,11 @@ extension FeedScreen {
             ActivityWord(name: word, open: {
                 DSHaptic.selection()
                 ActivitySeen.shared.leavingForPage()
-                // Under Activity, and back to it (prd §1827, §1840).
+                // Under Activity, and back to it.
                 chrome.openWalletActivity(fromActivity: back)
             }, air: DS.Space.s6)
         } rows: {
-            // **NOTHING YET SAYS WHAT TO DO (prd §2027, user, of "Your
+            // **NOTHING YET SAYS WHAT TO DO (user, of "Your
             // account · No moves yet": "we just have add money there").**
             // One line, the verb in the pick's ink, opening Receive; an
             // account that wants something keeps its own row and page.
@@ -1028,15 +1028,15 @@ extension FeedScreen {
                                  bottom: Self.rowAir, trailing: DSRoomChassis.rowInset))
             .listRowSeparator(.hidden)
             // Your account is made on the first run's Activity, as on the
-            // Wallet's first open (prd §1741, §1839); in a task, never a
-            // body (a Keychain read, prd §628).
+            // Wallet's first open; in a task, never a
+            // body (a Keychain read).
             .task { YourAccountFirstOpen.makeIfFresh() }
         }
         .environment(\.feedSectionPanelFilled, false)
         .environment(\.dsTitleOnly, true)
     }
 
-    /// One category, on one panel (prd §1208d, user: "i think G is
+    /// One category, on one panel (user: "i think G is
     /// necessary now"): the name caps its top, every row of the section
     /// stands on the panel's fill, and an end cap rounds its foot.
     @ViewBuilder
@@ -1049,13 +1049,13 @@ extension FeedScreen {
             categorySections(category, things, nextEventID: nextEventID)
             let _ = { Self.sectionCapNow = nil }()
         }
-        // The title and the app's icon, no line under it (prd §1497).
+        // The title and the app's icon, no line under it.
         .environment(\.dsTitleOnly, true)
     }
 
-    /// A named section on its panel (prd §1208d): the name caps the top,
+    /// A named section on its panel: the name caps the top,
     /// the rows stand on the panel's fill, an end cap rounds the foot. The
-    /// Feed's categories and the Wallet's Home lists (prd §1219) both draw
+    /// Feed's categories and the Wallet's Home lists both draw
     /// through this one template.
     @ViewBuilder
     func panelSection<Rows: View>(_ name: String, glyph: String, things: [Thing],
@@ -1066,12 +1066,12 @@ extension FeedScreen {
         } rows: {
             rows()
         }
-        // One bubble per section (4.0.1, user 2026-12-10), was bare (prd §1382).
+        // One bubble per section (4.0.1, user 2026-12-10), was bare.
         .environment(\.feedSectionPanelFilled, SectionPanel.bubbled)
     }
 
     /// Each category's own sections — the room's tiles and list — as its
-    /// page draws them, WITHOUT the newest thing's cover (prd §1208c, user:
+    /// page draws them, WITHOUT the newest thing's cover (user:
     /// "in most places its just waste of space"): `heroShown` is the rooms'
     /// own word for "the box is taken", so their covers stand down and the
     /// newest thing stays a row. A box that says more than the newest thing
@@ -1080,20 +1080,20 @@ extension FeedScreen {
     private func categorySections(_ category: String, _ things: [Thing], nextEventID: UUID?) -> some View {
         switch category {
         // Day reads its own rows (`dayFeedRows`): the Feed's list holds none
-        // of what is ahead (prd §1343). Day's room on iPad and the Mac draws
-        // this section over the room's own rows (prd §1344).
+        // of what is ahead. Day's room on iPad and the Mac draws
+        // this section over the room's own rows.
         case HomeScope.notesSection:
             notesFeedSection(things, nextEventID: nextEventID)
         case RoomAccounts.dayRoom:
             dayFeedSections(nextEventID: nextEventID,
                             rows: source == RoomAccounts.dayRoom ? things : nil)
-                // The pane's rows (prd §1403): drawn there, never in a list
+                // The pane's rows: drawn there, never in a list
                 // column beside one.
                 .environment(\.dsPaneBoxRow, true)
         case RoomAccounts.lifeRoom:
             lifeRoomSections(things, nextEventID: nextEventID)
         case RoomAccounts.workRoom:
-            // One row per object (prd §1079) on the Feed too: the Work
+            // One row per object on the Feed too: the Work
             // page's rows arrive folded, and folding twice changes nothing.
             workRoomSections(objectFolded(things), nextEventID: nextEventID, heroShown: true)
         case RoomAccounts.mediaRoom:
@@ -1103,11 +1103,11 @@ extension FeedScreen {
         }
     }
 
-    /// A section's name (prd §1208c, §1208l): a chapter's title in the pink
+    /// A section's name: a chapter's title in the pink
     /// every title wears, its category's glyph before it and what is new
     /// since your last visit after it (counting down as you read past).
-    /// The sections do not fold (§1208c); a category's name opens its page
-    /// (prd §1808, amending §1208a). As it reaches the top it
+    /// The sections do not fold; a category's name opens its page
+    /// (amending §1208a). As it reaches the top it
     /// shrinks into the pill that names where you are.
     private func scrollHeader(_ category: String, glyph: String, _ things: [Thing],
                               choices: [SectionChoice] = []) -> some View {
@@ -1115,7 +1115,7 @@ extension FeedScreen {
         let fresh = newSince.map { since in
             things.filter { $0.isLive && $0.capturedAt > since && !seen.contains($0.id) }.count
         } ?? 0
-        // The name opens the category's page (prd §1808); Money and Needs
+        // The name opens the category's page; Money and Needs
         // you are no category and stay labels.
         let door: (() -> Void)? = CategoryFold.isCategory(category) && category != CategoryFold.walletRoom
             ? { openCategory(category) } : nil
@@ -1139,9 +1139,9 @@ extension FeedScreen {
             }
         }
         .animation(DS.Motion.standard, value: fresh)
-        // NO HANDOFF (prd §1386): the name scrolls under the pinned copy of
+        // NO HANDOFF: the name scrolls under the pinned copy of
         // itself, as a List's section header does; nothing shrinks or fades.
-        // Where you are (prd §1208d): each name reports where it stands,
+        // Where you are: each name reports where it stands,
         // so the pill above the scroll names the section you are in.
         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { y in
             noteSectionTop(category, y)
@@ -1153,9 +1153,9 @@ extension FeedScreen {
     /// How far above the line a name starts handing off to the pill.
     static let handoffSpan: CGFloat = 56
 
-    /// The pinned header's foot (prd §1386): a row whose bottom has passed it
+    /// The pinned header's foot: a row whose bottom has passed it
     /// is under the header, out of sight (`NewSeenMark` notes it read there). The
-    /// demo's band moves the header down, so the line moves with it (§1297).
+    /// demo's band moves the header down, so the line moves with it.
     static var whereLine: CGFloat { topInset + pinnedHeaderHeight + DSDemoMark.screenClearance }
 
     /// Where the pinned header's top stands, which is where a section's own
@@ -1169,7 +1169,7 @@ extension FeedScreen {
     static var pinLine: CGFloat { topInset + DSDemoMark.screenClearance }
 
     /// The pinned header's height before it has measured itself: the name's
-    /// air above (`s4`), one `heading24` line (28pt, prd §1496), its air
+    /// air above (`s4`), one `heading24` line (28pt), its air
     /// below (`s2`).
     static let pinnedHeaderHeight: CGFloat = 51
 
@@ -1206,28 +1206,28 @@ extension FeedScreen {
         }
         if abs(pinPush.offset - push) > 0.25 { pinPush.offset = push }
         guard feedSection != current else { return }
-        // A section crossed is felt once (prd §1208l) — a change of place,
+        // A section crossed is felt once — a change of place,
         // never a tap.
         if feedSection != nil, current != nil { DSHaptic.selection() }
         feedSection = current
     }
 
-    /// **THE SECTION'S HEADER PINS (prd §1386, amends §1208d's pill).** Once
+    /// **THE SECTION'S HEADER PINS (amends §1208d's pill).** Once
     /// a section's name has scrolled past, the same header — its pink glyph
     /// and its name at the rows' inset, on the page's ground — holds the top
     /// edge until the next section's pushes it off, as a List's section
     /// headers do. No capsule, no glass, no "Feed ·": nothing new stands at
-    /// the top (§752), and the eye reads the header it already knows. A
-    /// press still takes the page to its top (prd §1212), a hold still
-    /// lists the sections (§1208l).
+    /// the top, and the eye reads the header it already knows. A
+    /// press still takes the page to its top, a hold still
+    /// lists the sections.
     @ViewBuilder
     func feedSectionPill(_ proxy: ScrollViewProxy) -> some View {
         Group {
             if !pillSections.isEmpty, let section = feedSection {
-                // A press takes the Feed to its top (prd §1212); a hold lists
+                // A press takes the Feed to its top; a hold lists
                 // the sections in Feed order with today's counts, and a pick
-                // scrolls there (prd §1208l). The Wallet's Home wears the same
-                // pill over its lists (prd §1219).
+                // scrolls there. The Wallet's Home wears the same
+                // pill over its lists.
                 let wallet = shape == .wallet
                 let adds = sectionAdds(section)
                 // The list header's row, to its measure: the name's air above
@@ -1270,8 +1270,8 @@ extension FeedScreen {
                         }
                         .contentShape(Rectangle())
                     } primaryAction: {
-                        // The pinned copy does what the name under it does
-                        // (prd §1808): in Activity a category's name opens
+                        // The pinned copy does what the name under it does:
+                        // in Activity a category's name opens
                         // its page; anywhere else it returns to the top.
                         if !wallet, CategoryFold.isCategory(section), section != CategoryFold.walletRoom {
                             openCategory(section)
@@ -1314,17 +1314,17 @@ extension FeedScreen {
         .animation(DS.Motion.standard, value: feedSection == nil)
     }
 
-    /// More (prd §1208 item 4): ten more rows in place; the scroll goes on
+    /// More: ten more rows in place; the scroll goes on
     /// into the next category.
     func sectionMoreRow(_ category: String) -> some View {
-        // The one More row (prd §1386, `DSMoreRow`): grey words and a
+        // The one More row (`DSMoreRow`): grey words and a
         // chevron at the rows' inset, never a disc, never centred.
         DSMoreRow(title: Text("More from \(category)")) {
             withAnimation(DS.Motion.standard) {
                 sectionCaps[category] = (sectionCaps[category] ?? Self.sectionFirstRows) + Self.sectionMoreRows
             }
         }
-        // In the rows' TEXT column (prd §1734): under the titles it continues,
+        // In the rows' TEXT column: under the titles it continues,
         // where it stood under their icons.
         .padding(.leading, DS.Mark.row + DS.Space.s3)
         .feedRowBackground()
@@ -1335,7 +1335,7 @@ extension FeedScreen {
         .listRowSeparator(.hidden)
     }
 
-    /// The tray asked for a category (prd §1208 item 6): scroll its name to
+    /// The tray asked for a category: scroll its name to
     /// the top.
     /// ROOM UNDER THE LAST SECTION (user, 2026-10-10: the landing "is
     /// jarring and inconsistent"): without it the last sections cannot bring
@@ -1349,8 +1349,8 @@ extension FeedScreen {
             Color.clear
                 .frame(height: Self.jumpRoomHeight)
                 .listRowInsets(EdgeInsets())
-                // Apps' panel carries on to the foot of Activity (prd §1839),
-                // and only where the panel stands (prd §1848): with no panel
+                // Apps' panel carries on to the foot of Activity,
+                // and only where the panel stands: with no panel
                 // above it the fill was a slab under the last row.
                 .listRowBackground(onPanel ? DS.fillQuiet : Color.clear)
                 .listRowSeparator(.hidden)
@@ -1402,12 +1402,12 @@ extension FeedScreen {
             for pass in 0..<Self.landingPasses {
                 try? await Task.sleep(for: .milliseconds(pass == 0 ? 60 : 70))
                 // Needs you and the Wallet carry their word's anchor, not a
-                // category's id (prd §1843: Home's chips jump to them too).
+                // category's id (Home's chips jump to them too).
                 let target = category == WalletSection.needsYou.label || category == Self.homeWalletName
                     ? Self.scrollAnchor(category) : Self.sectionID(category)
                 withTransaction(instant) { proxy.scrollTo(target, anchor: .top) }
             }
-            // LANDING (prd §1208l): the section you arrived at brightens once,
+            // LANDING: the section you arrived at brightens once,
             // so the eye finds where it landed.
             try? await Task.sleep(for: .milliseconds(250))
             withAnimation(DS.Motion.standard) { landedSection = category }
@@ -1417,14 +1417,14 @@ extension FeedScreen {
     }
 }
 
-/// A section's panel (prd §1208d, amends §782 for the Feed's sections only):
+/// A section's panel (amends §782 for the Feed's sections only):
 /// the room's fill, inset to the box's column, its top and foot rounded at
 /// the widget radius so a category reads as one object.
 extension EnvironmentValues {
-    /// `SectionPanel`'s distance from the list's edge (prd §1320).
+    /// `SectionPanel`'s distance from the list's edge.
     @Entry var feedSectionPanelInset: CGFloat = HomeSlipPaper.margin
-    /// The anchor of the section standing right under Home's jump chips
-    /// (prd §1843): it takes no chapter air, since the chips' own gap above
+    /// The anchor of the section standing right under Home's jump chips:
+    /// it takes no chapter air, since the chips' own gap above
     /// them is that air and the chips belong to the feed they jump through.
     @Entry var feedSectionLeads: String? = nil
     /// Home's money sections (Needs you, Activity, Holdings) stand close:
@@ -1446,16 +1446,16 @@ extension EnvironmentValues {
 struct SectionPanel: View {
     enum Part { case top, middle, bottom }
     let part: Part
-    /// Brightened once on landing (prd §1208l).
+    /// Brightened once on landing.
     var lit = false
     /// How far in from the list's edge the panel stands: the Feed's s2, or
-    /// Sources' s4, where its own cards and box stand (prd §1320). Passed in,
+    /// Sources' s4, where its own cards and box stand. Passed in,
     /// never read here: a row's background does not see the row's environment.
     /// Home's bubbles' edge since 2026-12-14: one edge on every page.
     var inset: CGFloat = HomeSlipPaper.margin
-    /// Off on the Feed and the Wallet (prd §1382): the shape stays, so the
+    /// Off on the Feed and the Wallet: the shape stays, so the
     /// rows keep their column and the gaps their height, and nothing fills it.
-    /// Bare by default (prd §1393, then the account pages' caps, user,
+    /// Bare by default (then the account pages' caps, user,
     /// 2026-10-18: "all the connect and set up screens … still have gray
     /// cards"): a panel's name and its air say where it starts. The middle
     /// rows read `feedSectionPanelFilled` (false); the top and bottom caps
@@ -1506,7 +1506,7 @@ struct SectionPanel: View {
     static let bubbled = true
 }
 
-/// NEW SINCE YOU LOOKED (prd §1208d, §1208l): what scrolled past this
+/// NEW SINCE YOU LOOKED: what scrolled past this
 /// visit, observed, so a section's "N new" counts down as you read; a later
 /// visit's line moves anyway.
 @MainActor @Observable final class NewSeen {
@@ -1514,7 +1514,7 @@ struct SectionPanel: View {
     var ids: Set<UUID> = []
 }
 
-/// **NO DOT ON A ROW (prd §1735, user: "why do we need the red indicator
+/// **NO DOT ON A ROW (user: "why do we need the red indicator
 /// dots? if this is a feed of notification they will always be there").**
 /// The dot §1208d drew by every row that came since you left is deleted: in
 /// a feed of what arrived, nearly every row wore one. The section's "N new"
@@ -1536,7 +1536,7 @@ struct NewSeenMark: View {
 
 
 /// Two across; one across at the accessibility text sizes, where a square
-/// cannot hold the words (prd §1208l).
+/// cannot hold the words.
 struct GlanceGrid<Content: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @ViewBuilder let content: () -> Content
@@ -1553,7 +1553,7 @@ enum GlanceMetrics {
     static let height: CGFloat = 168
 }
 
-/// THE GLANCE TILE'S FRAME (prd §1208d, §1222): one height, the room's faint
+/// THE GLANCE TILE'S FRAME: one height, the room's faint
 /// fill, a press, a head of mark · category · when, then the words, then
 /// "N new". What this app reaches draws a category in it (the Feed's and the
 /// Wallet's tiles went with prd §1256 and §1257).
@@ -1618,15 +1618,15 @@ struct GlanceShell<Top: View, Mark: View, Words: View>: View {
     }
 }
 
-/// A section's name on its panel (prd §1208c, §1222): the category's glyph
+/// A section's name on its panel: the category's glyph
 /// and its name in the brand pink, then whatever the section says beside it.
 struct SectionPanelName<Trailing: View>: View {
     let name: String
     let glyph: String
     /// An app's own mark in the glyph column, in place of `glyph`: the
-    /// section is that app's reading (Privacy, by Nymis, prd §1701).
+    /// section is that app's reading (Privacy, by Nymis).
     var mark: String? = nil
-    /// **A SECTION'S NAME IS `heading24` (prd §1496, user: "would that mean
+    /// **A SECTION'S NAME IS `heading24` (user: "would that mean
     /// dropping feed headers to 24?"; "i am now starting to feel the experience
     /// i wanted in the app from the very beginning, the stupid simple").** The
     /// ramp's own rung for a card's name; `heading28` was the lede's fit
@@ -1634,17 +1634,17 @@ struct SectionPanelName<Trailing: View>: View {
     /// section in the app. The Wallet's doors stand on the same rung
     /// (`walletDoor`), so a Feed section and a Wallet door are one anatomy.
     ///
-    /// **THE HEADER NAMES ITS CHOICES (prd §1251, user: "s4 is gorgeous").**
+    /// **THE HEADER NAMES ITS CHOICES (user: "s4 is gorgeous").**
     /// In the Feed a section's tiles stand down and its header reads every
     /// choice at the title's own size, the picked one in the pink and the
     /// others grey ("Life Subscriptions"); a tap on a grey word switches.
     /// Empty: the plain name, as before.
     var choices: [SectionChoice] = []
-    /// **EVERY SECTION ADDS FROM ITS HEADER (prd §1293).** A + at the end
-    /// runs the category's own add, the act of its Sources count's plus
-    /// (prd §1292); two acts open a menu of both. Empty: no +.
+    /// **EVERY SECTION ADDS FROM ITS HEADER.** A + at the end
+    /// runs the category's own add, the act of its Sources count's plus;
+    /// two acts open a menu of both. Empty: no +.
     var adds: [SectionAdd] = []
-    /// **A CATEGORY'S NAME IS ITS DOOR (prd §1808, user: "if i tap social i
+    /// **A CATEGORY'S NAME IS ITS DOOR (user: "if i tap social i
     /// can't get to my twitter page").** Activity shows the newest thing from
     /// each app; the name above them opens the category's own page, with
     /// everything in it. Nil: a label, as everywhere else.
@@ -1664,7 +1664,7 @@ struct SectionPanelName<Trailing: View>: View {
                     .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 8 }
                     .accessibilityHidden(true)
             }
-            // **NO GLYPH, AT THE LEFT EDGE (prd §1814, user: "with the glyphs
+            // **NO GLYPH, AT THE LEFT EDGE (user: "with the glyphs
             // everywhere it can bleed all together"; "drop and put to left
             // edge").** A pink symbol led every name, in the column the rows'
             // icons and their own pink verbs stand in; the name hangs left of
@@ -1718,9 +1718,9 @@ struct SectionPanelName<Trailing: View>: View {
     }
 }
 
-/// A section header's + (prd §1293): one add runs at once, two open a menu
+/// A section header's +: one add runs at once, two open a menu
 /// of both. Drawn by the header in the list and by its pinned copy, so the +
-/// works wherever the name stands (prd §1386).
+/// works wherever the name stands.
 struct SectionAddControl: View {
     let name: String
     let adds: [SectionAdd]
@@ -1752,11 +1752,11 @@ struct SectionAddControl: View {
     }
 }
 
-/// One add a section header offers (prd §1293): its verb and its act.
+/// One add a section header offers: its verb and its act.
 struct SectionAdd: Identifiable {
     var id: String { label }
     let label: String
-    /// What the row follows, under its name in the menu (prd §1300).
+    /// What the row follows, under its name in the menu.
     var detail: String? = nil
     /// Set apart from the rows above it by a divider.
     var apart = false
@@ -1766,7 +1766,7 @@ struct SectionAdd: Identifiable {
     let act: () -> Void
 }
 
-/// One row of a + menu (prd §1303): the app's mark, its name, and what it
+/// One row of a + menu: the app's mark, its name, and what it
 /// follows under it — the Feed's sections and Sources' counts draw the same.
 struct SectionAddMenu: View {
     let adds: [SectionAdd]
@@ -1789,7 +1789,7 @@ struct SectionAddMenu: View {
     }
 }
 
-/// One choice a section header names (prd §1251).
+/// One choice a section header names.
 struct SectionChoice: Identifiable {
     let id: String
     let label: String
@@ -1803,9 +1803,9 @@ extension FeedScreen {
     /// verbs (Social's Follow stays on Social's own screen).
     func sectionChoices(_ category: String) -> [SectionChoice] {
         switch category {
-        // Life's one other choice was Subscriptions (prd §1293): its header
-        // is the name alone. Nor Following (prd §1293), nor Work's Coming up or Social's To you
-        // (prd §1296, user: "that way all the categories would be simpler"):
+        // Life's one other choice was Subscriptions: its header
+        // is the name alone. Nor Following, nor Work's Coming up or Social's To you
+        // (user: "that way all the categories would be simpler"):
         // every row a section holds comes from what you follow, and the
         // header's + is its one act. Work and Social are their names alone;
         // their own screens keep the tiles.
@@ -1821,7 +1821,7 @@ extension FeedScreen {
 }
 
 extension FeedScreen {
-    /// What a Feed section's + adds (prd §1293): since prd §1300 every
+    /// What a Feed section's + adds: since prd §1300 every
     /// catalogue app in the category that follows something by name
     /// (`FollowByName`), A–Z, connected or not; Social ends with the rest of
     /// its apps. A category with no such app draws no +.
@@ -1829,17 +1829,17 @@ extension FeedScreen {
         var adds = FollowByName.doors(in: category).map { door in
             SectionAdd(label: door.app, detail: door.what, app: door.app) { followByName(door.app) }
         }
-        // MORE SOCIAL APPS LEADS (prd §1303, user: "we don't or ever will
+        // MORE SOCIAL APPS LEADS (user: "we don't or ever will
         // have that many bluesky users", then "do the social bluesky thing
         // too"): X, Instagram and TikTok follow nobody by name, so the first
         // row is Sources' Social card, where they connect; Bluesky and
         // Telegram stand under it.
-        // **DAY ADDS FROM ITS HEADER (prd §1343, user: "each category header
+        // **DAY ADDS FROM ITS HEADER (user: "each category header
         // has a + sign by it so we don't need 'new' and 'all'").** An event,
         // a reminder, an email, a subscription to track.
         // Then what Day follows by name — a calendar to subscribe to, now
-        // that Calendar is Day's (prd §1347) — set apart under the makes.
-        // THE WALLET'S SUBSCRIPTIONS ADDS FROM ITS HEADER (prd §1386): the
+        // that Calendar is Day's — set apart under the makes.
+        // THE WALLET'S SUBSCRIPTIONS ADDS FROM ITS HEADER: the
         // "+ Track a subscription" row that led its list is deleted; a list
         // with a head adds from its head.
         if shape == .wallet, category == Self.subscriptionsName {
@@ -1854,7 +1854,7 @@ extension FeedScreen {
                 SectionAdd(label: make.label, glyph: Self.dayMakeGlyph(make)) { makeInDay(make) }
             } + follows
         }
-        // **NOTES WRITES FROM ITS HEADER (prd §1347, user: "the plus button
+        // **NOTES WRITES FROM ITS HEADER (user: "the plus button
         // just opens notes, same way calendar plus button opens new").** A
         // note, or one spoken, as the Notes page's New and its hold do.
         if category == HomeScope.notesSection {
@@ -1871,17 +1871,17 @@ extension FeedScreen {
                 },
             ]
         }
-        // **THE WALLET'S ACCOUNTS LIST ADDS FROM ITS HEADER (prd §1410):**
+        // **THE WALLET'S ACCOUNTS LIST ADDS FROM ITS HEADER:**
         // Follow a wallet, Connect an app. The Feed's Wallet section that
-        // shared the menu is deleted (prd §1489, amending §1347).
+        // shared the menu is deleted (amending §1347).
         if category == Self.accountsName {
             adds = walletAccountAdds
         }
-        // **EVERY + ENDS WITH ITS CATEGORY'S APPS (prd §1620, user, of Work's
+        // **EVERY + ENDS WITH ITS CATEGORY'S APPS (user, of Work's
         // six: "why those only and not all of them?"; "ok" to one last row).**
         // What you make and what you follow by name come first; the last row
         // opens the catalogue on the category's card, every app there,
-        // connected or not. Social's row led (§1303) and now ends, as every
+        // connected or not. Social's row led and now ends, as every
         // section's does.
         if let name = BridgeCatalog.categories.first(where: { $0.name == category })?.name {
             let count = BridgeCatalog.offers.filter { BridgeCatalog.category(of: $0) == name }.count
@@ -1898,7 +1898,7 @@ extension FeedScreen {
         return adds
     }
 
-    /// What one of the + rows opens (prd §1300): the tray that app's follow
+    /// What one of the + rows opens: the tray that app's follow
     /// already runs, on that app; an app whose follow lives on its own page
     /// opens its page.
     func followByName(_ app: String) {
@@ -1915,7 +1915,7 @@ extension FeedScreen {
     /// `-sectionAdd "<Category>[|<App>]"` — log what every Feed section's +
     /// lists (`sectionAdd| <Category> | <App> — <what>, …`), then take the
     /// named row of that category's +, because a moving list eats a
-    /// simulator tap (prd §1300). Once per launch.
+    /// simulator tap. Once per launch.
     func sectionAddProbe() {
         guard source == "All", !Self.sectionAddProbed,
               let raw = UserDefaults.standard.string(forKey: "sectionAdd") else { return }
@@ -1942,7 +1942,7 @@ extension SectionPanelName where Trailing == EmptyView {
     }
 }
 
-/// ONE SECTION, ON ONE PANEL (prd §1208d, §1222): a chapter's air, the name
+/// ONE SECTION, ON ONE PANEL: a chapter's air, the name
 /// capping the panel's top, the rows on its fill (each row's
 /// `.feedRowBackground()` reads the environment), an end cap rounding the
 /// foot. The Feed's categories, the Wallet's Home lists and What this app
@@ -1963,7 +1963,7 @@ struct SectionPanelGroup<Header: View, Rows: View>: View {
 
     @ViewBuilder
     var body: some View {
-        // A panel stands where its rows stand (prd §1403): the list's in the
+        // A panel stands where its rows stand: the list's in the
         // list column, the pane's in the pane.
         if (place == .paneBox && !paneRow) || (place == .listWithoutBox && paneRow) {
             EmptyView()
@@ -1977,12 +1977,12 @@ struct SectionPanelGroup<Header: View, Rows: View>: View {
         Section {
             ForEach([anchor ?? ""], id: \.self) { _ in
                 // A chapter's air stands between panels, never inside one:
-                // the one section gap (prd §1386), less the header's own top.
-                // The section under Home's jump chips takes none (§1843).
+                // the one section gap, less the header's own top.
+                // The section under Home's jump chips takes none.
                 let under = anchor != nil && anchor == leads
                 let tight = under || close
                 // On Home the section under the circles takes a little air of
-                // its own (prd §1857, user: "there could be a little gap
+                // its own (user: "there could be a little gap
                 // between the app icons and the feed too").
                 if under && close {
                     Color.clear
@@ -2031,7 +2031,7 @@ struct SectionPanelGroup<Header: View, Rows: View>: View {
         }
         .environment(\.feedSectionPanel, true)
         Section {
-            // A bare panel has no foot (prd §1386): its air is the gap's.
+            // A bare panel has no foot: its air is the gap's.
             Color.clear
                 .frame(height: panelFilled ? DS.Space.s4 : 0)
                 .listRowInsets(EdgeInsets())
@@ -2042,13 +2042,13 @@ struct SectionPanelGroup<Header: View, Rows: View>: View {
     }
 }
 
-/// **A THING SHEET'S NAMED BLOCK IS THE FEED'S SECTION (prd §1258, bare
+/// **A THING SHEET'S NAMED BLOCK IS THE FEED'S SECTION (bare
 /// since prd §1393, user: "we still have gray cards in places like on the
 /// wallet thing sheets. they need to be removed from the app everywhere
 /// except on the apps page where they are folders").** A pink glyph and the
 /// name in the head ink, a figure trailing when the block has one, the rows
 /// in the column under it, and no fill: the air between blocks is the seam,
-/// as it is between the Feed's sections (§1382). Every titled block on every
+/// as it is between the Feed's sections. Every titled block on every
 /// sheet draws through this, so no sheet keeps a grey label over a loose list.
 struct SheetCard<Content: View>: View {
     let name: String
@@ -2058,7 +2058,7 @@ struct SheetCard<Content: View>: View {
     var body: some View {
         // On the title's column: every caller stands it at the sheet's inset.
         VStack(alignment: .leading, spacing: 0) {
-            // ONE QUIET WORD (prd §1396, user: "super clean and tidy and
+            // ONE QUIET WORD (user: "super clean and tidy and
             // minimal and like apple would do"): the group's name at the
             // 17pt head rung, no glyph — the pink on a sheet means a verb —
             // and 32pt of air above it (its s2 plus the s6 every caller
@@ -2090,12 +2090,12 @@ struct SheetCard<Content: View>: View {
             .padding(.bottom, DS.Space.s2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        // No fill (prd §1393): the block's name and its air say where it
+        // No fill: the block's name and its air say where it
         // starts, as a section's do.
     }
 }
 
-/// Wraps a view that is already a block's rows in a `SheetCard` (prd §1258),
+/// Wraps a view that is already a block's rows in a `SheetCard`,
 /// for a builder whose rows end in modifiers of their own.
 struct SheetCardWrap: ViewModifier {
     let name: String
@@ -2104,16 +2104,16 @@ struct SheetCardWrap: ViewModifier {
     }
 }
 
-/// A SECTION'S CARD OUTSIDE A LIST (prd §1227): `SectionPanelGroup`'s card for
+/// A SECTION'S CARD OUTSIDE A LIST: `SectionPanelGroup`'s card for
 /// a screen that is a plain stack (a tray), the same fill, radius and name.
 struct SectionPanelCard<Content: View>: View {
     let name: String
     let glyph: String
     /// How far in the name and rows stand from the card's edge. A card that
-    /// already stands in the room's column (Sources, prd §1253) takes the
+    /// already stands in the room's column (Sources) takes the
     /// difference, so its rows land where the Feed's do on the screen.
     var inset: CGFloat = DSRoomChassis.rowInset
-    /// Bare on Library's pages (prd §1383), as the Feed's panels are (§1382).
+    /// Bare on Library's pages, as the Feed's panels are.
     @Environment(\.feedSectionPanelFilled) private var filled
     @ViewBuilder let content: Content
 
@@ -2132,7 +2132,7 @@ struct SectionPanelCard<Content: View>: View {
     }
 }
 
-/// One of the Feed's sections as a tile in its row (prd §1328): the
+/// One of the Feed's sections as a tile in its row: the
 /// category's own glyph and name, in Feed order.
 struct FeedSectionTile: DSTileScope {
     let name: String
@@ -2144,14 +2144,14 @@ struct FeedSectionTile: DSTileScope {
     var glyph: String { isReorder ? ScopeTileGlyph.reorder : CategoryFold.glyph(for: name) }
     static var keepsOrder: Bool { true }
 
-    /// **THE FEED REORDERS FROM ITS OWN ROW (prd §1345, user: "users should
+    /// **THE FEED REORDERS FROM ITS OWN ROW (user: "users should
     /// be able to reorder their feed from the feed and not in settings";
     /// "re A: its discoverable").** The last tile, a verb.
     static let reorder = FeedSectionTile(name: "feedSection.reorder")
     var isReorder: Bool { name == Self.reorder.name }
 }
 
-/// The pinned header's push (prd §1386): how far the next section's name has
+/// The pinned header's push: how far the next section's name has
 /// pushed it up, and its own height, which sets where the push begins. Its
 /// own observable, read only by `PinnedHeaderPushed`, so a frame of push
 /// redraws the header, never the Feed around it.
@@ -2173,7 +2173,7 @@ struct PinnedHeaderPushed: ViewModifier {
     }
 }
 
-/// **A CATEGORY IN ACTIVITY IS A SMALL GREY WORD (prd §1809, user: "i think
+/// **A CATEGORY IN ACTIVITY IS A SMALL GREY WORD (user: "i think
 /// activity still needs section headers but they can be small … otherwise
 /// they all bleed together").** The rung and ink of the day label it
 /// replaces; pressed, it opens the category's page. Nil: a label.
@@ -2217,15 +2217,15 @@ struct ActivityWord: View {
         .listRowSeparator(.hidden)
     }
 
-    /// **A WORD THAT OPENS WEARS A CHEVRON (prd §1811).** "Money" and
+    /// **A WORD THAT OPENS WEARS A CHEVRON.** "Money" and
     /// "Social" open a page and "Needs you" does not, and the three drew
     /// alike; the door's chevron is `DSPushRow`'s, at its size and gap.
     ///
-    /// **A SECTION'S NAME, AT THE LEFT EDGE (prd §1814, user: "we can now
+    /// **A SECTION'S NAME, AT THE LEFT EDGE (user: "we can now
     /// give the section titles in feed same size we use in wallet … the feed
     /// is now cleaner"; "the list runs together"; "drop and put to left
     /// edge").** The word was a small grey label and the sections ran into
-    /// one list. It is the section rung now (§1496), white, with no glyph,
+    /// one list. It is the section rung now, white, with no glyph,
     /// standing in the icons' column so it hangs left of every row's words,
     /// and a section's worth of air above it.
     ///
@@ -2261,8 +2261,7 @@ struct ActivityWord: View {
     }
 
     private var leading: some View {
-        // Centred, so the chevron sits on the word's line, never under it
-        // (prd §1862).
+        // Centred, so the chevron sits on the word's line, never under it.
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
             HStack(alignment: .center, spacing: DS.Space.s1) {
                 Text(verbatim: name)
@@ -2294,7 +2293,7 @@ struct ActivityWord: View {
             // The count ends where the rows' facts end (D1).
             .padding(.trailing, more?.isEmpty == false ? DSRoomChassis.rowInset : DS.Space.s4)
             // Under Home's chips the header keeps this air and drops only
-            // the section gap above it (`SectionPanelGroup`, prd §1846).
+            // the section gap above it (`SectionPanelGroup`).
             .padding(.top, close ? DS.Space.s4 : DS.Space.s6)
             .padding(.bottom, DS.Space.s1)
             .contentShape(Rectangle())
@@ -2347,7 +2346,7 @@ enum ActivityNeedMemo {
 /// Needs you row says "Not backed up" and opens the page with Back up.
 ///
 /// The seed's presence is a Keychain read, so it is read once, off the main
-/// thread, never in a body (prd §628); no flow makes this seed any more, so
+/// thread, never in a body; no flow makes this seed any more, so
 /// one read a launch is the truth. `PrivateMigration` is DEBUG (Sepolia).
 @MainActor @Observable
 final class LegacySeedAsk {

@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi category-fold self-test — the ordering and resolution rules behind
-# EVERY folded chip in the source strip (prd §351, 2026-08-11), superseding
+# EVERY folded chip in the source strip (2026-08-11), superseding
 # markets-fold-selftest.sh, which tested the same mechanism when it lived
 # solely in `MarketsRoom` and applied only to the Markets category above a
 # floor of 2 present seats. **The Markets category itself is DELETED (prd
@@ -66,7 +66,7 @@ FOLD="Casberi/Casberi/Model/CategoryFold.swift"
 # category. The guard below that it must stay gone reads the shell's own file.
 MAIN="Casberi/Casberi/Shell/MainSurface.swift"
 CHIPS="Casberi/Casberi/Shell/SourceChips.swift"
-# FeedScreen is split across files (prd §718). Every check reads the room as ONE
+# FeedScreen is split across files. Every check reads the room as ONE
 # text, so a guard can neither fail nor pass because its code moved next door.
 FEED_DIR="$(mktemp -d -t feedscreen)"
 FEED="$FEED_DIR/FeedScreen.swift"
@@ -191,7 +191,7 @@ grep -q 'CategoryFold.isCategory(label)' "$TMP/main.nc" \
 # (`PlaceTab.open`). A key that wrote `filter.source` by hand would land
 # Library — a place, not a source — in the same dead room.
 grep -q 'PlaceTab.open(tab, chrome: chrome, route: scene.route)' "$TMP/app.nc" \
-  || { echo "✗ ⌘1–⌘3 no longer take PlaceTab.open — a key must take the door its tile takes (prd §1402)"; \
+  || { echo "✗ ⌘1–⌘3 no longer take PlaceTab.open — a key must take the door its tile takes"; \
        echo "  into FeedFilter.source and open a permanently empty room."; exit 1; }
 
 # The catch-bob and coin-flip key on the chip that is actually SHOWING. Keyed
@@ -208,10 +208,10 @@ grep -qE 'CategoryFold\.isCategory\(label\)' "$TMP/chips.nc" \
   || { echo "✗ SourceChips no longer branches on CategoryFold.isCategory — a folded chip"; \
        echo "  would render through the generic BridgeIcon path and show a missing brand icon."; exit 1; }
 grep -q 'categoryTile(label' "$TMP/chips.nc" \
-  || { echo "✗ a category chip no longer renders as a tile (prd §662) — back inside \"All\"'s fixed"; \
+  || { echo "✗ a category chip no longer renders as a tile — back inside \"All\"'s fixed"; \
        echo "  circle, every word shrinks independently to fit and one strip draws four type sizes."; exit 1; }
 
-# THE TILE (prd §662, 2026-09-09): a glyph over its word at a FIXED width, so
+# THE TILE (2026-09-09): a glyph over its word at a FIXED width, so
 # the strip's pitch is no longer set by its longest name. Three things make it
 # a tile rather than a capsule with a picture in it, and each was chosen:
 #   · the glyph comes from `CategoryFold.glyph(for:)` — the user's own picks —
@@ -229,10 +229,10 @@ if i < 0 or j < 0 or j < i:
 tile = chips[i:j]
 if "CategoryFold.glyph(for: label)" not in tile:
     sys.exit("✗ the category tile no longer takes its glyph from CategoryFold.glyph(for:) — the\n"
-             "  user's own symbol choices (prd §662) are not what would draw.")
+             "  user's own symbol choices are not what would draw.")
 if ".dsText(.dockCaption10)" not in tile:
     sys.exit("✗ the tile's word is off dockCaption10 — at label15 \"Shopping\" is 56pt, the whole\n"
-             "  tile, and the strip is back to shrinking words independently (prd §351).")
+             "  tile, and the strip is back to shrinking words independently.")
 if "Self.tileWidth" not in tile:
     sys.exit("✗ the tile's width is no longer the fixed tileWidth — the strip's pitch is set by\n"
              "  its longest name again, which is the scroll §662 exists to shorten.")
@@ -251,7 +251,7 @@ if not names:
     sys.exit("✗ BridgeCatalog.categories parsed to zero names — this guard is testing nothing")
 missing = [n for n in names if n not in have]
 if missing:
-    sys.exit("✗ no dock glyph for %s — add a row to CategoryFold.glyphs (prd §662)." % ", ".join(missing))
+    sys.exit("✗ no dock glyph for %s — add a row to CategoryFold.glyphs." % ", ".join(missing))
 PY4
 
 # THE NOTES ROOM'S SENTINEL IS NOT A CATEGORY, AND NOT A SOURCE (2026-09-28,
@@ -293,7 +293,7 @@ if bad:
 print(f"  ✓ Pinboard.room {room!r} is clear of every category, offer, alias and seatless source")
 PY4B
 
-# A CATEGORY ROW NEEDS A CONNECTED SEAT (prd §977, user: "it shouldn't be a
+# A CATEGORY ROW NEEDS A CONNECTED SEAT (user: "it shouldn't be a
 # category unless someone connects their notes apps"). Build 688 drew a Notes
 # row with no marks: §975's collision folded the room into a category chip
 # whose venues were empty. The tray's `categories` must gate on
@@ -305,14 +305,14 @@ m = re.search(r'private var categories: \[String\] \{(.*?)\n    \}', src, re.S)
 assert m, "LibrarySearch.categories not found"
 body = m.group(1)
 if "categoryVenues" not in body or ".isEmpty" not in body:
-    print("✗ LibrarySearch.categories draws a category with no connected seat — gate it on chrome.categoryVenues (prd §977)")
+    print("✗ LibrarySearch.categories draws a category with no connected seat — gate it on chrome.categoryVenues")
     sys.exit(1)
 print("  ✓ the tray draws a category row only while it holds a connected seat")
 # The six categories (2026-12-05): Day and Notes are the Feed's sections of
 # Life, no categories, so the tray lists the six in the Feed's order and no
 # gathered row (§1347's Day and Notes rows went with the categories).
 if "CategoryOrder.rank" not in body:
-    print("✗ LibrarySearch.categories no longer sorts in the Feed's order — the tray and the Feed disagree (prd §1451)")
+    print("✗ LibrarySearch.categories no longer sorts in the Feed's order — the tray and the Feed disagree")
     sys.exit(1)
 if "RoomAccounts.dayRoom" in body or "HomeScope.notesSection" in body:
     print("✗ LibrarySearch.categories lists Day or Notes again — they are no categories since 2026-12-05")
@@ -375,7 +375,7 @@ if "contentShape(chipShape(tile: isWord, outer: true))" not in chip:
     sys.exit("✗ the chip's hit region is no longer chipShape(tile: isWord) — the shape every\n"
              "  ring is drawn from — so a tile and its pressable region can disagree.")
 if "Capsule(" in chip:
-    sys.exit("✗ a Capsule is back in chip(_:) — every chip outline goes through chipShape (prd §662).")
+    sys.exit("✗ a Capsule is back in chip(_:) — every chip outline goes through chipShape.")
 
 # A CATEGORY CHIP IS A WORD — no brand mark inside the capsule (user ruling
 # 2026-08-11, "honestly i think it just looks confusing for those logos to be in
@@ -393,7 +393,7 @@ if "BridgeIcon" in capsule:
 if "markSize" in capsule:
     sys.exit("✗ the landing mark's metric is back in the capsule — see above.")
 
-# "opens on X" must be suppressed when X IS the chip's own word (prd §354).
+# "opens on X" must be suppressed when X IS the chip's own word.
 # Wallet's category name and its anchor member are the same string, so without
 # this VoiceOver says "Wallet, opens on Wallet: Wallet, Peer, …" — a sentence
 # that reads as a bug to the one person who cannot see the strip to check, and
@@ -405,7 +405,7 @@ if "opens on" not in speech:
              "  invisible AND unspoken, which for a folded category is no way to know at all.")
 if not re.search(r"opens\s*!=\s*label", speech):
     sys.exit("✗ the 'opens on' phrase is no longer suppressed when the landing is the\n"
-             "  category's own name — VoiceOver would say \"Wallet, opens on Wallet\" (prd §354).")
+             "  category's own name — VoiceOver would say \"Wallet, opens on Wallet\".")
 PY3
 
 # The mark's INPUT is gone from the call site too, or the next pass re-adds the
@@ -438,7 +438,7 @@ grep -qE 'BridgeCatalog\.(offer|seatName)\(forSource: \$0\)' "$TMP/folder.nc" \
   || { echo "✗ the open folder resolves attention by raw name — the alias family (Privacy Pools"; \
        echo "  against 0xBow Privacy Pools) would silently never light, which is the whole"; \
        echo "  reason the strip and the tray both resolve through the catalog."; exit 1; }
-# The mount moved from FeedScreen to MainSurface on 2026-08-11 (prd §357):
+# The mount moved from FeedScreen to MainSurface on 2026-08-11:
 # FeedScreen carries `.id(filter.source)` under a move transition, so a
 # switcher mounted THERE is destroyed by the very tap it exists to serve — its
 # matched-geometry selection fill could never once travel, because a venue pick
@@ -466,10 +466,10 @@ grep -q 'CategoryVenueSwitcher(' "$MAIN" \
 # than it was, not a softer one.
 awk '/func folderVenue/,/^    }$/' "$TMP/folder.nc" | grep -q 'accessibilityLabel' \
   || { echo "✗ the icon-only venue row no longer names its venues to VoiceOver — with the"; \
-       echo "  words gone (§358) this is the ONLY thing naming a seat in this control."; exit 1; }
+       echo "  words gone this is the ONLY thing naming a seat in this control."; exit 1; }
 grep -qE 'onPick\((venueLabel|CategoryFold\.venueLabel)' "$TMP/folder.nc" \
   && { echo "✗ the venue row hands a DISPLAY LABEL to the shell — \"Wallets\" would land in"; \
-       echo "  FeedFilter.source, which no Thing, Shape or deep link answers to (§356)."; exit 1; }
+       echo "  FeedFilter.source, which no Thing, Shape or deep link answers to."; exit 1; }
 
 # THE TWO ROWS OF CIRCLES ARE ONE SIZE, AND THE SLOT IS THE TOUCH FLOOR (prd
 # §541, 2026-09-01). Both halves are guarded because both fail INVISIBLY and
@@ -496,7 +496,7 @@ grep -qE 'onPick\((venueLabel|CategoryFold\.venueLabel)' "$TMP/folder.nc" \
 grep -q 'BridgeIcon(name: venue, size: markSize, circular: true)' "$TMP/folder.nc" \
   || { echo "✗ the venue row's mark is no longer the full-bleed markSize —"; \
        echo "  it draws directly beside FaceScopeRail's faces, so a mark inset inside"; \
-       echo "  its seat reads as two rows of circles at two sizes (§541/§483)."; exit 1; }
+       echo "  its seat reads as two rows of circles at two sizes."; exit 1; }
 # The venue mark lives INSIDE the chip now, so it folds with the chip's own
 # mark (a fixed step under `iconSize`, which follows `DSDock`'s fold form)
 # rather than on the face rails' two rungs — the row it used to sit above is
@@ -504,7 +504,7 @@ grep -q 'BridgeIcon(name: venue, size: markSize, circular: true)' "$TMP/folder.n
 grep -qE 'markSize: CGFloat \{ compact \? DS\.Face\.row : DS\.Face\.list \}' "$TMP/folder.nc" \
   || { echo "✗ the venue row's mark no longer folds on FaceScopeRail.faceSize's own two"; \
        echo "  rungs — the rail folds 36→26 and a mark row that did not would step apart"; \
-       echo "  from it on every scroll (§483/§541)."; exit 1; }
+       echo "  from it on every scroll."; exit 1; }
 # The FOLD SIGNAL is cross-file, so it is guarded where it is passed. Two
 # controls stacked on one screen folding on two different expressions is the
 # drift this whole guard block exists for, one level up from the sizes.
@@ -513,14 +513,14 @@ grep -qE 'markSize: CGFloat \{ compact \? DS\.Face\.row : DS\.Face\.list \}' "$T
 # would stay green with the switcher's own argument deleted — a guard proving
 # the words appear rather than that the condition holds, which is the defect
 # `cursor-selftest.sh` records against its own first cut.
-# THE DOORS ROW IS GONE (prd §697, 2026-09-11) — the octopus's folder held
+# THE DOORS ROW IS GONE (2026-09-11) — the octopus's folder held
 # Settings and Accounts and a deprecated ask, and those two doors are drawn in
 # the dock's leading seat now (`DockDoors`). §541's rule is unchanged and still
 # has rows to govern: what must not drift apart is the CATEGORY folder and the
 # face rails, which is the guard below. A row that reappears here must take the
 # same expression.
 grep -q 'DoorsStrip(' "$TMP/main.nc" \
-  && { echo "✗ the doors row is back — the ask is deprecated (prd §697b) and its two"; \
+  && { echo "✗ the doors row is back — the ask is deprecated and its two"; \
        echo "  surviving doors stand in the dock, not in a folder above it."; exit 1; }
 # ...and the SEAT must NOT fold with it. The slot is the tap target, so a fold
 # that shrank it would buy back space by dropping the control under the touch
@@ -561,10 +561,10 @@ awk '/func folderVenue/,/^    }$/' "$TMP/folder.nc" | grep -q 'let lit = venue =
 # (an id with no container is inert — `Glass.swift`'s own note).
 awk '/func folderVenue/,/^    }$/' "$TMP/folder.nc" | grep -q 'VenueGlass(on: lit' \
   || { echo "✗ the lit venue no longer takes the lens — with the chip's fill down while"; \
-       echo "  the folder is open, nothing would say where you are (§637)."; exit 1; }
+       echo "  the folder is open, nothing would say where you are."; exit 1; }
 awk '/struct VenueGlass/,/^}$/' "$TMP/folder.nc" | grep -q 'glassID: reduceMotion ? nil : "venueSelection"' \
   || { echo "✗ the venue lens lost its glassEffectID — it would blink between venues"; \
-       echo "  instead of travelling (§412b, §637)."; exit 1; }
+       echo "  instead of travelling."; exit 1; }
 grep -q 'DSGlassContainer(spacing: 2)' "$TMP/folder.nc" \
   || { echo "✗ the venue row is not inside a DSGlassContainer — a glassEffectID with no"; \
        echo "  container is inert, so the lens would swap rather than morph."; exit 1; }
@@ -573,7 +573,7 @@ grep -q 'DSGlassContainer(spacing: 2)' "$TMP/folder.nc" \
 # room change — which is the bug §356 exists to fix.
 grep -q 'var walletScope' "Casberi/Casberi/Shell/ShellChrome.swift" \
   || { echo "✗ ShellChrome.walletScope is gone — the wallet scope would return to @State on a"; \
-       echo "  screen carrying .id(filter.source), so it dies on every room change (§356)."; exit 1; }
+       echo "  screen carrying .id(filter.source), so it dies on every room change."; exit 1; }
 grep -qE '@State private var selectedWallet' "$FEED" \
   && { echo "✗ selectedWallet is @State on FeedScreen again — .id(filter.source) destroys it on"; \
        echo "  every room change, so the scope silently evaporates when you leave the room."; exit 1; }
@@ -582,7 +582,7 @@ grep -qE '@State private var selectedWallet' "$FEED" \
 # rooms render EMPTY with nothing on screen able to explain why.
 grep -q 'guard roomTakesWalletScope' "$FEED" \
   || { echo "✗ walletScopeTest no longer gates on the room — a live wallet scope would empty"; \
-       echo "  every non-wallet room, since their rows carry no walletAddress (§356)."; exit 1; }
+       echo "  every non-wallet room, since their rows carry no walletAddress."; exit 1; }
 # PINNED, not a List section — `walletSwitcherBar`'s 2026-07-20 ruling, kept
 # through the §357 move: the switcher and the wallet rail now ride
 # `MainSurface.bandInset` (itself the shell's one top `safeAreaInset`), via
@@ -594,7 +594,7 @@ grep -q 'guard roomTakesWalletScope' "$FEED" \
 # untouched — both room controls still live in `roomControls`, which is the
 # whole of what §357 asked — and this guard was naming the identifier rather
 # than the rule. Following a rename, not loosening a check.
-# **AMENDED FOR §483 (prd §495).** This demanded BOTH room controls in
+# **AMENDED FOR §483.** This demanded BOTH room controls in
 # `roomControls`, which was §357's ruling and is no longer the arrangement:
 # §483 moved the wallet rail and its switcher OUT, into the room's own content
 # under the crown ("we need to have those toggles be below the sparkline", "we
@@ -609,14 +609,14 @@ grep -q 'guard roomTakesWalletScope' "$FEED" \
 # AMENDED 2026-09-05: the category switcher is no longer a room control at all
 # — the folder opens inside the strip — so `roomControls` carries the social
 # rail alone, and that one must stay pinned here for §357's reason.
-# AMENDED 2026-10-18 (prd §1407): the social faces are a MENU on the room's
+# AMENDED 2026-10-18: the social faces are a MENU on the room's
 # title (`FeedScreen.peopleTitleMenu`), which reads `chrome.personScope` —
 # shell state — so a venue change rebuilding the room loses nothing, which
 # is the whole of §357's reason. No rail rides the band any more.
 grep -qE '^\s*socialScopeRail$' "$MAIN" \
   && { echo "✗ the social rail is back in the band (§1407 moved the people to the title's menu)"; exit 1; }
 # …AND IN THIS ORDER: THE FOLDER TOUCHES THE DOCK, THE FACES SIT ABOVE IT
-# (prd §649, 2026-09-08, user: "on socials we can't have the avatars in between
+# (2026-09-08, user: "on socials we can't have the avatars in between
 # rows! the rows of sources need to be by the doc and the faces can be above
 # the row not the other way around").
 #
@@ -644,24 +644,24 @@ _springLine=$(grep -n 'DockSpringRow(anchorX:' "$TMP/main.nc" | head -1 | cut -d
 _facesLine=$(grep -n 'faces: { roomFaces }' "$TMP/main.nc" | head -1 | cut -d: -f1 || true)
 [ -n "$_springLine" ] && [ -n "$_facesLine" ] && [ "$_facesLine" -gt "$_springLine" ] \
   && [ $(( _facesLine - _springLine )) -lt 20 ] \
-  || { echo "✗ the room's faces no longer ride the dock folder's capsule (§753) — a face"; \
+  || { echo "✗ the room's faces no longer ride the dock folder's capsule — a face"; \
        echo "  rail as its own strip is the third pill of circles the user replaced with one"; \
-       echo "  row, and one under the folder points its tail at avatars (§649)."; exit 1; }
+       echo "  row, and one under the folder points its tail at avatars."; exit 1; }
 _controls=$(awk '/private var roomControls: some View/{f=1;print;next} f&&(/^    private var /||/^    @ViewBuilder/){exit} f{print}' "$TMP/main.nc")
 [[ -n "$_controls" ]] \
   || { echo "✗ could not read MainSurface.roomControls — the §753 check below would pass"; \
        echo "  on nothing."; exit 1; }
 [[ "$_controls" == *"socialScopeRail"* || "$_controls" == *"accountRail"* ]] \
-  && { echo "✗ roomControls emits a face rail as its own strip again (§753) — the faces"; \
+  && { echo "✗ roomControls emits a face rail as its own strip again — the faces"; \
        echo "  ride the folder capsule, after the venues."; exit 1; }
 _inFolder=$(grep -c 'inFolder: true' "$TMP/main.nc" || true)
 # No rail in the band since the people joined the accounts on the title
-# (prd §1407; one since §1405, two since §1060): a face rail back in the
+# (one since §1405, two since §1060): a face rail back in the
 # band is the floating strip those rulings deleted.
 [[ "$_inFolder" -eq 0 ]] \
-  || { echo "✗ the shell passes inFolder: true $_inFolder times, not 0 (§753, §1407) — a rail drawn"; \
+  || { echo "✗ the shell passes inFolder: true $_inFolder times, not 0 — a rail drawn"; \
        echo "  in the capsule without it brings its own glass, scroll view and captions."; exit 1; }
-# --- the capsule always says WHERE YOU ARE (prd §754) ------------------------
+# --- the capsule always says WHERE YOU ARE ------------------------
 # The closed capsule carried the faces ALONE for a day (user: "this isn't how we
 # designed the dock, how a user know they're on forecastor"). Nothing else on
 # the screen could answer that: the lit dock tile says `Social`, which is the
@@ -674,66 +674,66 @@ _inFolder=$(grep -c 'inFolder: true' "$TMP/main.nc" || true)
 # sweep's own shots are what shipped it.
 _hstack=$(awk '/HStack\(spacing: 2\)/{f=1} f{print} f&&/^        }$/{exit}' "$TMP/folder.nc")
 [[ "$_hstack" == *"leadSeat(lead)"* ]] \
-  || { echo "✗ the dock capsule no longer leads with the room you are standing in (§754) —"; \
+  || { echo "✗ the dock capsule no longer leads with the room you are standing in —"; \
        echo "  with the folder shut it draws faces over a tile that names the CATEGORY, so"; \
        echo "  nothing on the screen says Farcaster rather than Bluesky."; exit 1; }
 # Split on the bare symbol: zsh reads `(` in a glob as grouping, so a pattern
 # carrying `leadSeat(lead)` would match the literal string `leadSeatlead`.
 _leadPos=${_hstack%%leadSeat*}
 [[ "$_leadPos" != *"venueSeats("* && "$_leadPos" != *"faces()"* ]] \
-  || { echo "✗ the standing seat is drawn after the venues or the faces (§754/§753) — WHERE"; \
+  || { echo "✗ the standing seat is drawn after the venues or the faces — WHERE"; \
        echo "  YOU ARE leads this capsule, and the tail lands on the seat over its chip."; exit 1; }
 _lead=$(awk '/private func leadSeat\(/{f=1} f{print} f&&/^    }$/{exit}' "$TMP/folder.nc")
 [[ "$_lead" == *"BridgeIcon("* && "$_lead" != *"dsText("* ]] \
-  || { echo "✗ the standing seat is not a bare mark (§754, user picked \"mark only, no word\")"; \
+  || { echo "✗ the standing seat is not a bare mark (user picked \"mark only, no word\")"; \
        echo "  — the row is marks-only by the venue switcher's own ruling, and a word here is"; \
-       echo "  the one caption in a capsule whose faces have none (§753)."; exit 1; }
+       echo "  the one caption in a capsule whose faces have none."; exit 1; }
 [[ "$_lead" == *"VenueGlass(on: true"* ]] \
-  || { echo "✗ the standing seat no longer wears the venue lens (§754/§637) — it is the same"; \
+  || { echo "✗ the standing seat no longer wears the venue lens — it is the same"; \
        echo "  selection as the lit venue, so it wears the same glass and morphs into its"; \
        echo "  seat when the folder springs."; exit 1; }
 [[ "$_lead" == *"accessibilityLabel"* ]] \
-  || { echo "✗ the standing seat names nothing to VoiceOver (§358) — with no word drawn this"; \
+  || { echo "✗ the standing seat names nothing to VoiceOver — with no word drawn this"; \
        echo "  is the only naming the control has."; exit 1; }
-# A DEAD control is the other way to fail this (§83): `folderVenue` returns
+# A DEAD control is the other way to fail this: `folderVenue` returns
 # early on the lit venue, so the lead seat needs an act of its own.
 [[ "$_lead" == *"onOpenFolder()"* ]] \
-  || { echo "✗ the standing seat does nothing when tapped (§83) — the lit venue's own button"; \
+  || { echo "✗ the standing seat does nothing when tapped — the lit venue's own button"; \
        echo "  returns early, so a lead seat wired to it is a control that cannot be pressed."; exit 1; }
 # The two halves are mutually exclusive: with the folder OPEN the venues carry
 # the standing seat lit among its siblings, and a lead beside them would draw
 # that seat twice.
 grep -q 'lead: venues.isEmpty ? standingVenue : nil' "$TMP/main.nc" \
-  || { echo "✗ the shell no longer nils the lead seat while the folder is open (§754) — the"; \
+  || { echo "✗ the shell no longer nils the lead seat while the folder is open — the"; \
        echo "  standing room would draw twice, once alone and once among its venues."; exit 1; }
 # THE MOUNT IS UNCHANGED, and that is the whole of 2026-09-06's objection: a
 # venues row on every folded room was "80-odd rooms each carrying a second row".
 # §754 adds a seat to a row that is already there; it may never add the row.
 _controlsGate=$(awk '/private var roomControls: some View/{f=1;print;next} f&&(/^    private var /||/^    @ViewBuilder/){exit} f{print}' "$TMP/main.nc")
 [[ "$_controlsGate" == *"if !venues.isEmpty || facesShow {"* ]] \
-  || { echo "✗ roomControls no longer mounts on venues-or-faces alone (§754) — a lead seat"; \
+  || { echo "✗ roomControls no longer mounts on venues-or-faces alone — a lead seat"; \
        echo "  that mounts the capsule by itself gives every folded room the permanent second"; \
        echo "  row 2026-09-06 deleted."; exit 1; }
 # The anchor is the STRIP's geometry, so the strip serves the request — and it
 # must set the anchor BEFORE the folder opens, or the row's first frame springs
 # from wherever the last tap left it (the chip's own rule, `anchorX(for:)`).
 grep -q 'chrome.folderRequest = category' "$TMP/main.nc" \
-  || { echo "✗ the lead seat opens the folder without the strip (§754) — MainSurface cannot"; \
+  || { echo "✗ the lead seat opens the folder without the strip — MainSurface cannot"; \
        echo "  know where the category's chip is, so the tail would point at a stale anchor."; exit 1; }
 _serve=$(awk '/onChange\(of: chrome.folderRequest\)/{f=1} f{print} f&&/^        }$/{exit}' "$TMP/chips.nc")
 [[ "$_serve" == *"folderAnchorX"* && "$_serve" == *"openFolder = .category"* ]] \
-  || { echo "✗ the strip no longer answers a folder request (§754) — the capsule's lead seat"; \
+  || { echo "✗ the strip no longer answers a folder request — the capsule's lead seat"; \
        echo "  would be a control wired to nothing."; exit 1; }
 _anchorPos=${_serve%%openFolder = .category*}
 [[ "$_anchorPos" == *"folderAnchorX"* ]] \
-  || { echo "✗ the strip opens the requested folder BEFORE publishing its anchor (§754) — the"; \
+  || { echo "✗ the strip opens the requested folder BEFORE publishing its anchor — the"; \
        echo "  row's first frame grows out of the last chip anybody tapped."; exit 1; }
 [[ "$_serve" == *"chrome.folderRequest = nil"* ]] \
-  || { echo "✗ the folder request is never cleared (§754) — it would re-fire on every strip"; \
+  || { echo "✗ the folder request is never cleared — it would re-fire on every strip"; \
        echo "  that mounts afterwards."; exit 1; }
 
 # THE SCALE TRANSITION'S UNITPOINT IS A FRACTION OF THE BAND, NEVER OF THE
-# CONTENT (prd §806, 2026-09-17). `anchorShare` divides the chip's offset by
+# CONTENT (2026-09-17). `anchorShare` divides the chip's offset by
 # `rowWidth` — the venue capsule's own width, ~920pt for Work — and is right
 # for the tail's offset and the content closure, which are both inside the
 # content's space. The `.transition` sits on the `ScrollView`, whose frame is
@@ -747,27 +747,27 @@ _anchorPos=${_serve%%openFolder = .category*}
 # correct on the narrow folders, wrong on exactly the wide ones.
 _trans=$(awk '/\.transition\(reduceMotion/{f=1} f{print} f&&/combined\(with: \.opacity\)\)/{exit}' "$TMP/folder.nc")
 [[ -n "$_trans" ]] \
-  || { echo "✗ DockSpringRow no longer carries its scale transition (§621) — the folder would"; \
+  || { echo "✗ DockSpringRow no longer carries its scale transition — the folder would"; \
        echo "  appear above the chip instead of coming out of it."; exit 1; }
 [[ "$_trans" == *"UnitPoint(x: bandShare"* ]] \
-  || { echo "✗ the folder's scale transition does not take bandShare (§806) — a UnitPoint on"; \
+  || { echo "✗ the folder's scale transition does not take bandShare — a UnitPoint on"; \
        echo "  the scroll view resolves against the BAND's width, so the content-relative"; \
        echo "  anchorShare gathers the row ~143pt from the chip that was tapped."; exit 1; }
 [[ "$_trans" != *"anchorShare"* ]] \
-  || { echo "✗ anchorShare is back in the folder's transition (§806) — it is the chip's"; \
+  || { echo "✗ anchorShare is back in the folder's transition — it is the chip's"; \
        echo "  fraction of the CONTENT, and this modifier measures in the BAND."; exit 1; }
 # And the two must stay two: one definition serving both spaces is the same
 # bug with the argument moved.
 grep -q 'private var bandShare: CGFloat' "$TMP/folder.nc" \
-  || { echo "✗ bandShare is gone from DockSpringRow (§806) — the band's fraction and the"; \
+  || { echo "✗ bandShare is gone from DockSpringRow — the band's fraction and the"; \
        echo "  content's are different numbers and each has one caller."; exit 1; }
 _band=$(awk '/private var bandShare: CGFloat/{f=1} f{print} f&&/^    }$/{exit}' "$TMP/folder.nc")
 [[ "$_band" == *"bandWidth"* && "$_band" != *"rowWidth"* ]] \
-  || { echo "✗ bandShare divides by something other than bandWidth (§806) — dividing the"; \
+  || { echo "✗ bandShare divides by something other than bandWidth — dividing the"; \
        echo "  chip's offset by the content's width is the shipped defect itself."; exit 1; }
 _anch=$(awk '/private var anchorShare: CGFloat/{f=1} f{print} f&&/^    }$/{exit}' "$TMP/folder.nc")
 [[ "$_anch" == *"rowWidth"* ]] \
-  || { echo "✗ anchorShare no longer divides by rowWidth (§806) — the tail's offset is"; \
+  || { echo "✗ anchorShare no longer divides by rowWidth — the tail's offset is"; \
        echo "  multiplied by rowWidth, so its fraction must be of the content."; exit 1; }
 
 # A face with no picture carries its own characters, and an address's are bare
@@ -775,9 +775,9 @@ _anch=$(awk '/private var anchorShare: CGFloat/{f=1} f{print} f&&/^    }$/{exit}
 # (the pipefail race recorded further down).
 _tail=$(awk '/static func tail\(/{f=1} f{print} f&&/^    }$/{exit}' "$TMP/rail.nc")
 [[ "$_tail" == *"suffix(4)"* ]] \
-  || { echo "✗ FaceScopeRail.tail no longer takes an address's last four characters (§753)."; exit 1; }
+  || { echo "✗ FaceScopeRail.tail no longer takes an address's last four characters."; exit 1; }
 [[ "$_tail" == *"…"* ]] \
-  && { echo "✗ FaceScopeRail.tail grew an ellipsis (§753) — four characters in a circle are"; \
+  && { echo "✗ FaceScopeRail.tail grew an ellipsis — four characters in a circle are"; \
        echo "  visibly a fragment, and the mark spends a fifth of the circle saying so."; exit 1; }
 
 # …and NOT on FeedScreen, which is the regression §357 exists to prevent: any
@@ -797,7 +797,7 @@ grep -qE 'safeAreaInset\(edge: \.(top|bottom)' "$TMP/feed.nc" \
        echo "  .id(filter.source) subtree is destroyed and re-slid on every room change,"; \
        echo "  which is the §357 bug (a switcher torn down by the tap it serves)."; exit 1; }
 
-# --- the Mac half of both room controls (prd §360, 2026-08-11) --------------
+# --- the Mac half of both room controls (2026-08-11) --------------
 # These four are POINTER and KEYBOARD rules. None of them can fail on a phone,
 # none shows up in a screenshot taken on one, and the app is shipped to Mac
 # TestFlight from the same tree — which is exactly how the wallet rail landed
@@ -816,7 +816,7 @@ grep -q 'dsHover()' "$TMP/rail.nc" \
 # the caption survives, it is still the only place a full address or bio fits.
 grep -q 'dsTooltip' "$TMP/rail.nc" \
   || { echo "✗ the face rail names nothing on hover — the wallet rail captions nothing at"; \
-       echo "  all (§450) and the social caption is lineLimit(1) in a 66pt slot, so the"; \
+       echo "  all and the social caption is lineLimit(1) in a 66pt slot, so the"; \
        echo "  tooltip is the only thing that can tell two faces apart without clicking one."; exit 1; }
 
 # --- §450: the wallet rail's names moved into the room ----------------------
@@ -832,7 +832,7 @@ grep -q 'dsTooltip' "$TMP/rail.nc" \
 # BLANKS a comment line rather than deleting it, so an `-A<n>` window is really a
 # count of the prose above the thing being checked (this guard failed on its own
 # first run for exactly that reason).
-# **§450 WAS OVERTURNED BY USE (prd §495).** It ruled the wallet rail must NOT
+# **§450 WAS OVERTURNED BY USE.** It ruled the wallet rail must NOT
 # caption its faces — a 66pt slot at label15 fits about nine characters, so
 # `accountless.eth` read `accountle…` while the crown card below had room for
 # the whole name. §483 gave the rail captions anyway, and the user has since
@@ -853,7 +853,7 @@ grep -q 'dsTooltip' "$TMP/rail.nc" \
 # reproduced here immediately and deterministically, because the match is on
 # the first few lines of a long range.
 #
-# **THE RANGE FOLLOWED ITS SUBJECT** (prd §547, 2026-09-01). Both endpoints
+# **THE RANGE FOLLOWED ITS SUBJECT** (2026-09-01). Both endpoints
 # moved when the rail and the switcher fused: `walletScopeRailSection` is a
 # FUNCTION now (it took the switcher's `active` argument), and
 # `walletSectionSwitcherSection` — the old closing anchor — no longer exists at
@@ -861,7 +861,7 @@ grep -q 'dsTooltip' "$TMP/rail.nc" \
 # left this guard passing on almost any tree; a range whose START never matches
 # yields nothing, which is what it actually did. `walletCompositionSection` is
 # the next declaration after the slab and is the honest new terminator.
-# **THE RAIL IS DELETED; THE DECISION MOVED WITH IT** (prd §747). The wallet
+# **THE RAIL IS DELETED; THE DECISION MOVED WITH IT**. The wallet
 # room draws no `FaceScopeRail` now — its accounts are `DSAccountDeck` cards
 # built by `walletAccountSlots` — so no rail is left to caption by omission.
 # What §450 → §495 enforced survives in the slots: every account is NAMED on
@@ -899,12 +899,12 @@ grep -qE 'item\.ringed \|\| \(namesInRoom && isOn\)' "$TMP/rail.nc" \
 # face and the name a centimetre below it end up disagreeing.
 grep -q 'WalletScopeRail.caption(for:' "$TMP/feed.nc" \
   && grep -q 'captionAddress: selectedWallet' "$TMP/feed.nc" \
-  || { echo "✗ the wallet crown no longer names the scoped wallet (§450) — so the rail"; \
+  || { echo "✗ the wallet crown no longer names the scoped wallet — so the rail"; \
        echo "  captions nothing, the card says 'Balance', and the app has no place at all"; \
        echo "  that says which wallet you are looking at."; exit 1; }
 grep -q 'if let captionAddress' "$TMP/tiles.nc" \
   || { echo "✗ WalletBalanceHeadline no longer draws the scoped wallet's face beside its"; \
-       echo "  name (§450) — the badge is what ties the ringed face in the rail above to"; \
+       echo "  name — the badge is what ties the ringed face in the rail above to"; \
        echo "  the name below it, so without it the ring reads as a coincidence."; exit 1; }
 
 # An unnamed wallet gets `shortAddress` and NOTHING fuller, though the card has
@@ -912,7 +912,7 @@ grep -q 'if let captionAddress' "$TMP/tiles.nc" \
 # display form IS the address-poisoning surface — so a second, longer truncation
 # would be the one display in the app the lookalike check cannot see.
 sed -n '/static func caption(for address/,/^}/p' "$TMP/rail.nc" | grep -qE 'prefix\(' \
-  && { echo "✗ the scoped caption has grown a head-and-tail address form (§450). That"; \
+  && { echo "✗ the scoped caption has grown a head-and-tail address form. That"; \
        echo "  spelling was retired 2026-08-12 for naming nobody, and AddressSafety"; \
        echo "  .displayForm keys on shortAddress deliberately — a second truncation here is"; \
        echo "  one the poisoning lookalike check cannot see, on the screen holding money."; exit 1; }
@@ -921,7 +921,7 @@ sed -n '/static func caption(for address/,/^}/p' "$TMP/rail.nc" | grep -q 'isAut
        echo "  address under its own short form as a display fallback, so the card would"; \
        echo "  read '…4f4f · …4f4f' for every wallet nobody has named."; exit 1; }
 
-# THE COHESION ITSELF, made mechanical (prd §362, 2026-08-11). The wallet rail
+# THE COHESION ITSELF, made mechanical (2026-08-11). The wallet rail
 # and the social rail spent months as two controls that looked alike and behaved
 # differently — 36pt vs 56pt, an "All" slot on one, one pinned as chrome and one
 # scrolling away with the room — because each was built for its own room and
@@ -968,7 +968,7 @@ grep -qE '\.opacity\(isOn \? 1 : 0\.[0-9]' "$TMP/rail.nc" \
        echo "  0.7, which is what scrollTransition already fades an edge slot to (one"; \
        echo "  recessed weight, and the two can no longer compound to 0.28)."; exit 1; }
 # Both rails must be MOUNTED — but no longer in the same place, and that split
-# is §483's ruling rather than drift (prd §495).
+# is §483's ruling rather than drift.
 #
 # §357 put both in `roomControls` on the principle that a filter you are
 # standing in must not scroll away. §483 moved the WALLET rail into the room's
@@ -980,7 +980,7 @@ grep -qE '\.opacity\(isOn \? 1 : 0\.[0-9]' "$TMP/rail.nc" \
 # So each is checked where its own ruling put it. The scroll-away cost §357
 # named is real and is now carried by §495's return-to-head on a scope change,
 # with pinning left as its own open ruling rather than assumed here.
-# AMENDED 2026-10-18 (prd §1407): the person filter is a menu on the room's
+# AMENDED 2026-10-18: the person filter is a menu on the room's
 # title, and the title row is the room's first row — the pick it shows reads
 # `chrome.personScope`, shell state, so a venue change loses nothing, and the
 # way out (Everyone) is one tap on the same menu. The rail no longer rides
@@ -1004,7 +1004,7 @@ grep -qE 'compact: chrome\.minimized && !showsRail' "$TMP/main.nc" \
        echo "  as a glitch; the surface wide enough to wear a rail is not short of height."; exit 1; }
 # A key equivalent that outlives the control it drives is a dead control nobody
 # can even see to distrust — `roomControls` is mounted INSIDE the
-# NavigationStack precisely so a pushed room covers it (§357).
+# NavigationStack precisely so a pushed room covers it.
 # Checked as its DEFINITION, not as the string appearing somewhere: a first cut
 # grepped the file for `shellChromeClear` and passed happily against a renamed
 # property, because `canWalk`'s own use of it still matched. What has to hold is
@@ -1021,14 +1021,14 @@ grep -A2 'var shellChromeClear' "$TMP/chrome.nc" \
   | grep '!walkModalOpen && !walkSheetOpen && !walkInPushedRoom' >/dev/null \
   || { echo "✗ ShellChrome.shellChromeClear no longer tests all three flags — the room-control"; \
        echo "  shortcuts would keep driving a switcher and a rail that a pushed room, a raised"; \
-       echo "  agent or an open sheet has covered (§357/§360). It is also canWalk's gate, so"; \
+       echo "  agent or an open sheet has covered. It is also canWalk's gate, so"; \
        echo "  a flag dropped here takes ↑/↓/Return with it."; exit 1; }
 grep -c 'shellChromeClear' "$TMP/app.nc" | grep -qE '^[2-9]|^[0-9]{2}' \
   || { echo "✗ fewer than two menu commands gate on shellChromeClear — both the venue pair"; \
        echo "  (⌘⇧[ / ⌘⇧]) and the wallet run (⌥1–⌥7) must, or one of them drives a control"; \
-       echo "  that is not on screen (§360)."; exit 1; }
+       echo "  that is not on screen."; exit 1; }
 
-# --- glassEffectID may never decorate a shape with no glass (prd §360) -------
+# --- glassEffectID may never decorate a shape with no glass -------
 # `glassEffectID` is a NO-OP on a view carrying no `glassEffect` — it does not
 # warn, it does not draw differently in a still frame, it simply removes the
 # travel of whatever it replaced. This tree has now paid for that twice in one
@@ -1047,12 +1047,12 @@ for gf in "$TMP"/*.nc; do
   grep -qE 'glassEffect\(|dsGlassBlob\(' "$gf" \
     || { echo "✗ $(basename "$gf" .nc) uses glassEffectID with no glassEffect anywhere in the file."; \
          echo "  That decoration is INERT on a shape with no glass — it draws identically in"; \
-         echo "  every still frame and silently deletes the travel it replaced (§360). Use"; \
+         echo "  every still frame and silently deletes the travel it replaced. Use"; \
          echo "  matchedGeometryEffect, which is what beat it on a frame-stepped 60fps"; \
          echo "  recording, or give the shape real glass."; exit 1; }
 done
 
-# --- the rail's column must be reserved for everything (prd §361/§371) ------
+# --- the rail's column must be reserved for everything ------
 # §361 gave `bandInset` its OWN `.padding(.leading, railWidth)` on the premise
 # that "the stack's CONTENT respects the leading safe area; a top inset view
 # does not". **The first half of that was wrong, and it was measured wrong on
@@ -1092,7 +1092,7 @@ awk '/private var bandInset/,/private var bandContent/' "$TMP/main.nc" > "$TMP/t
 grep -qE 'padding\(\.leading, showsRail \? PadLayout\.railWidth' "$TMP/topinset.nc" \
   && { echo "✗ MainSurface.bandInset reserves the rail AGAIN, on top of the pager's own"; \
        echo "  dsRailColumn — the band would be inset twice and sit 88pt right of every"; \
-       echo "  card beneath it. One reservation, at the stack's content (§371)."; exit 1; }
+       echo "  card beneath it. One reservation, at the stack's content."; exit 1; }
 # Both halves of that one reservation: the pager (so the feed, the band and the
 # pane all sit beside the rail) and the pushed rooms (Apps, Settings and every
 # bridge form are drawn under the rail too — it lives outside the stack
@@ -1100,7 +1100,7 @@ grep -qE 'padding\(\.leading, showsRail \? PadLayout\.railWidth' "$TMP/topinset.
 (( $(grep -c 'dsRailColumn(showsRail)' "$TMP/main.nc") >= 2 )) \
   || { echo "✗ MainSurface no longer reserves the rail's column for both the pager and its"; \
        echo "  pushed rooms — content draws under the chips wherever the window is under"; \
-       echo "  ~876pt of feed column, which on Mac is every size a pane fits in (§371)."; exit 1; }
+       echo "  ~876pt of feed column, which on Mac is every size a pane fits in."; exit 1; }
 # A PADDING, never a safe-area inset — that distinction IS the finding. The
 # rail is already drawn by `.safeAreaInset(edge: .leading)` on the stack and
 # that inset reaches nothing inside it; reserving the column the same way
@@ -1108,16 +1108,16 @@ grep -qE 'padding\(\.leading, showsRail \? PadLayout\.railWidth' "$TMP/topinset.
 awk '/func dsRailColumn/,/^}/' "Casberi/Casberi/Design/PadLayout.swift" | grep 'padding(.leading' >/dev/null \
   || { echo "✗ dsRailColumn no longer reserves with a padding — a safeAreaInset applied to"; \
        echo "  the stack does not reach its content (measured: leading reads 0 at every"; \
-       echo "  width), so the column would silently stop being reserved (§371)."; exit 1; }
+       echo "  width), so the column would silently stop being reserved."; exit 1; }
 # PADDING, never a spacer view. `Color.clear.frame(width:)` leaves the height
 # unbounded, so the spacer grows to the whole window and the top inset swallows
 # the surface — the feed renders NOTHING and the banner floats in the middle of
 # an empty canvas. That cut built cleanly and passed every static check; only the
-# Mac renderer showed it (§361).
+# Mac renderer showed it.
 grep -q 'Color.clear.frame(width:' "$TMP/topinset.nc" \
   && { echo "✗ MainSurface.bandInset reserves the rail with a spacer view again — Color fills"; \
        echo "  what it is offered, and constraining only its width leaves it full-height, so"; \
-       echo "  the inset takes the whole window and the feed disappears (§361)."; exit 1; }
+       echo "  the inset takes the whole window and the feed disappears."; exit 1; }
 # The other half of the same bug: without the cap the band runs PAST the feed
 # column it sits above (the banner's "Exit" hung ~100pt beyond the card below
 # it). It must be the feed's OWN modifier, not a hand-rolled width, or the two
@@ -1125,7 +1125,7 @@ grep -q 'Color.clear.frame(width:' "$TMP/topinset.nc" \
 grep -q 'PadLayout.readingMaxWidth' "$TMP/topinset.nc" \
   || { echo "✗ MainSurface.bandInset no longer wears the reading cap — the band runs wider than"; \
        echo "  the column it sits above, so the demo banner and the room controls overhang"; \
-       echo "  every card beneath them on Mac and iPad (§361)."; exit 1; }
+       echo "  every card beneath them on Mac and iPad."; exit 1; }
 # EVERY category, not Markets alone — the whole point of this follow-up
 # (user: "each category should have a switcher"). A gate re-narrowed to one
 # category's membership would silently take the switcher away from every other
@@ -1149,16 +1149,16 @@ grep -qE 'if case \.category\(let category\) = chrome\.openFolder' "$MAIN" \
 grep -qE 'chrome\.openFolder = BridgeCatalog\.category\(forSource: source\)' "$TMP/main.nc" \
   && { echo "✗ arriving in a room opens its folder again — every folded room would wear its"; \
        echo "  venues row permanently, and the social rooms a third row (the faces rail)."; exit 1; }
-# `MarketsRoom` is DELETED (prd §638). Its `isMember`/`switcherFloor`/`room`
+# `MarketsRoom` is DELETED. Its `isMember`/`switcherFloor`/`room`
 # were the one place a category was spelled as a type rather than read from the
 # catalog; a shell that reaches for it again has re-grown the exception every
 # folder now runs without. (The guard that `PredictionRoomBook`'s own switcher
 # stood down under the Markets fold went with the fold, and the book itself
 # went with its venues on 2026-09-06.)
 [[ -f "Casberi/Casberi/Model/MarketsRoom.swift" ]] \
-  && { echo "✗ MarketsRoom.swift is back — the Markets category was deleted (prd §638)"; exit 1; }
+  && { echo "✗ MarketsRoom.swift is back — the Markets category was deleted"; exit 1; }
 grep -q 'MarketsRoom' "$TMP/main.nc" \
-  && { echo "✗ MainSurface reaches for MarketsRoom again — the type was deleted with the category (prd §638)."; exit 1; }
+  && { echo "✗ MainSurface reaches for MarketsRoom again — the type was deleted with the category."; exit 1; }
 
 # THE PREDICTION BROWSE SECTION IS DELETED (2026-09-06, §638's third
 # amendment), and eight guards over its twin-price read went with it. They are
@@ -1167,7 +1167,7 @@ grep -q 'MarketsRoom' "$TMP/main.nc" \
 # stay gone — `predictionVenues` must be empty, below, or a landless seat
 # inherits a book nothing can draw.
 [[ -f "Casberi/Casberi/Screens/PredictionBrowseSection.swift" ]] \
-  && { echo "✗ PredictionBrowseSection.swift is back — the prediction venues were deleted (prd §638)"; exit 1; }
+  && { echo "✗ PredictionBrowseSection.swift is back — the prediction venues were deleted"; exit 1; }
 grep -qE 'static let predictionVenues: Set<String> = \[\]' "Casberi/Casberi/Model/LiveRoomSources.swift" \
   || { echo "✗ LiveRoomSources.predictionVenues is non-empty again — Kalshi and Polymarket"; \
        echo "  were deleted, so any member here draws a book whose code does not exist."; exit 1; }
@@ -1199,7 +1199,7 @@ for name, groups_raw in entries:
                          " of its members (if the group is later reused) folds into a chip nobody sees")
 if failures:
     sys.exit("✗ " + "\n✗ ".join(failures))
-# THE RULING ITSELF (prd §638, 2026-09-06): no Markets band, and Wallet is the
+# THE RULING ITSELF (2026-09-06): no Markets band, and Wallet is the
 # band that took its survivors. A "Markets" row creeping back is the reversal
 # the user made in one sentence.
 #
@@ -1211,21 +1211,21 @@ if failures:
 # and an empty group is what the loop above already refuses for every other
 # category, so it is checked here by name rather than left to creep back as
 # the one exception.
-# MARKETS IS DELETED AGAIN (prd §1529, reversing §1050's return): no
+# MARKETS IS DELETED AGAIN (reversing §1050's return): no
 # category may name it.
 if any(n == "Markets" for n, g in entries):
-    sys.exit('✗ the Markets category came back (prd §1529)')
+    sys.exit('✗ the Markets category came back')
 wallet_groups = next((re.findall(r'"([^"]+)"', g) for n, g in entries if n == "Wallet"), None)
 if wallet_groups is None:
     sys.exit("✗ BridgeCatalog.categories has no Wallet category")
 if "NFTs" in wallet_groups:
-    sys.exit('✗ Wallet spans the "NFTs" group again — it left with the OpenSea seat (prd §638, second amendment)')
-# L2BEAT and Walletbeat read as Reading (prd §1051a): incidents, reviews and
+    sys.exit('✗ Wallet spans the "NFTs" group again — it left with the OpenSea seat (second amendment)')
+# L2BEAT and Walletbeat read as Reading: incidents, reviews and
 # ratings you read, not money you hold. Matched on ONE line each — the old
 # check spanned lines (`re.S`) and so could pass on the next offer's group.
 for name in ("ETHBEAT", "Walletbeat"):
     if not re.search(r'Offer\(name:\s*"%s",[^\n]*group:\s*"Reading"' % name, src):
-        sys.exit(f'✗ "{name}" is no longer a Reading-group offer (prd §1051a)')
+        sys.exit(f'✗ "{name}" is no longer a Reading-group offer')
 # The seven retired seats are RETIRED: named in `Corpus.retiredSources` and
 # offered nowhere. A name in both is a seat you can connect and never open —
 # the one state `earnsRoom` and the catalog must never disagree about.
@@ -1239,7 +1239,7 @@ if not retired:
 offered = set(re.findall(r'Offer\(name:\s*"([^"]+)"', src))
 back = sorted(set(retired) & offered)
 if back:
-    sys.exit(f"✗ retired source(s) offered in the catalog again: {back} — a seat you can connect and never open (prd §638)")
+    sys.exit(f"✗ retired source(s) offered in the catalog again: {back} — a seat you can connect and never open")
 # Eight: the six that went with the category (Stocktwits came back under Wallet
 # the same day, §638's amendment) plus OpenSea, which went the other way — it
 # survived §638 by a day and left with its second amendment — and Stocktwits
@@ -1247,48 +1247,48 @@ if back:
 for name in ("Kalshi", "Polymarket", "GeckoTerminal", "Circle x402", "1Claw", "Open Food Facts", "OpenSea", "Stocktwits"):
     if name not in retired:
         sys.exit(f'✗ "{name}" is no longer in Corpus.retiredSources — its rows would earn a chip and a room for a seat the catalog does not offer')
-# The five seats deleted 2026-10-01 (prd §1038), and the two devnets' earlier
+# The five seats deleted 2026-10-01, and the two devnets' earlier
 # names. Their rows are DROPPED at every launch by `SourceRename.sweepRetiredSeats`;
 # `retiredSources` is what keeps a row that syncs in mid-session from earning a
 # chip before then, so every name the sweep drops must be retired too — a name
 # in one list and not the other is a row that either lingers or flashes a room.
-# Deals, Shopify and Cursor went the same way the same day (prd §1049), and
-# Nostr and Farcaster on 2026-10-05 (prd §1109, §1110), Hegotá Frames and its
-# earlier name on 2026-10-08 (prd §1206), Gnosis Pay on 2026-10-15 (prd §1318),
+# Deals, Shopify and Cursor went the same way the same day, and
+# Nostr and Farcaster on 2026-10-05, Hegotá Frames and its
+# earlier name on 2026-10-08, Gnosis Pay on 2026-10-15,
 # Lightning on 2026-11-09.
 for name in ("Altana", "Base Vibenet", "Hegotá UTXO", "Hegotá Privacy", "Reddit",
              "Deals", "Shopify", "Cursor", "Nostr", "Farcaster",
              "Hegotá Frames", "Frames Devnet", "Gnosis Pay", "Lightning"):
     if name not in retired:
-        sys.exit(f'✗ "{name}" is no longer in Corpus.retiredSources — a deleted seat\'s row would earn a chip and a room (prd §1038)')
+        sys.exit(f'✗ "{name}" is no longer in Corpus.retiredSources — a deleted seat\'s row would earn a chip and a room')
 sweep_src = open("Casberi/Casberi/Model/SourceRename.swift").read()
 dropped_block = re.search(r'static let droppedSources: Set<String> = \[(.*?)\n    \]', sweep_src, re.S)
 if not dropped_block:
-    sys.exit("✗ SourceRename.droppedSources not found — the deleted seats' rows are never swept (prd §1038)")
+    sys.exit("✗ SourceRename.droppedSources not found — the deleted seats' rows are never swept")
 dropped = set(re.findall(r'"([^"]+)"', dropped_block.group(1)))
 if dropped != set(retired) & dropped or not dropped:
-    sys.exit(f"✗ SourceRename.droppedSources names {sorted(dropped - set(retired))} that Corpus.retiredSources does not — a row that syncs in mid-session earns a room (prd §1038)")
+    sys.exit(f"✗ SourceRename.droppedSources names {sorted(dropped - set(retired))} that Corpus.retiredSources does not — a row that syncs in mid-session earns a room")
 for name in ("Altana", "Base Vibenet", "Hegotá UTXO", "Hegotá Privacy", "Reddit",
              "Deals", "Shopify", "Cursor", "Nostr", "Farcaster",
              "Hegotá Frames", "Frames Devnet", "Gnosis Pay", "Lightning"):
     if name not in dropped:
-        sys.exit(f'✗ "{name}" left SourceRename.droppedSources — its rows outlive the seat (prd §1038)')
+        sys.exit(f'✗ "{name}" left SourceRename.droppedSources — its rows outlive the seat')
 shell_src = open("Casberi/Casberi/Shell/RootShell.swift").read()
 if "SourceRename.sweepRetiredSeats(" not in shell_src:
-    sys.exit("✗ RootShell never calls SourceRename.sweepRetiredSeats — the deleted seats' rows, keys and defaults stay (prd §1038)")
+    sys.exit("✗ RootShell never calls SourceRename.sweepRetiredSeats — the deleted seats' rows, keys and defaults stay")
 print(f"  ✓ real catalog: {len(entries)} categories, every one names ≥1 real offer; no Markets; {len(retired)} retired seats offered nowhere")
 
-# "Voice" is filed NOWHERE (prd §972). It was the one seatless source, kept in
+# "Voice" is filed NOWHERE. It was the one seatless source, kept in
 # the Notes fold by a `categoryBySeatlessSource` table (user ruling 2026-08-11);
 # a voice note is a note of yours now, under `You`, and the table went with its
 # only entry. A table back with no seat behind it would file a room for a
 # source nothing writes — which is how a "Voice" room reached the tray.
 if re.search(r'categoryBySeatlessSource', src):
     sys.exit("✗ BridgeCatalog.categoryBySeatlessSource is back — a source with no seat"
-             " has no category (prd §972)")
+             " has no category")
 if re.search(r'name:\s*"Voice"', src):
-    sys.exit('✗ "Voice" is a catalog offer — a voice note is a note of yours (prd §972)')
-print("  ✓ no seatless source is filed; Voice is not a seat (prd §972)")
+    sys.exit('✗ "Voice" is a catalog offer — a voice note is a note of yours')
+print("  ✓ no seatless source is filed; Voice is not a seat")
 PY
 
 # --- the fixture catalog -----------------------------------------------------
@@ -1391,7 +1391,7 @@ check("isMember rejects a source aliased into a DIFFERENT category",
 check("a category name is recognized", CategoryFold.isCategory("Work"))
 check("a category name is recognized (Wallet)", CategoryFold.isCategory("Wallet"))
 check("a plain source is not a category", !CategoryFold.isCategory("GitHub"))
-check("the deleted category is not a category (prd §638)", !CategoryFold.isCategory("Markets"))
+check("the deleted category is not a category", !CategoryFold.isCategory("Markets"))
 
 // CARDPOINTERS FOLDS (user ruling 2026-08-24, overturning the 2026-08-20/prd §423
 // exemption after four days). It sits in the Wallet GROUP in the catalog — "it is cards
@@ -1574,7 +1574,7 @@ check("refuses to remember a source the catalog has never heard of",
         && UserDefaults.standard.string(forKey: wKey) == "Peer"
         && UserDefaults.standard.string(forKey: lifeKey) == nil)
 
-// --- the Wallet anchor (prd §354): the chip always lands home ---------------
+// --- the Wallet anchor: the chip always lands home ---------------
 // wKey still holds "Peer" from above — the anchor must BEAT a real, present
 // memory, or it does nothing for the exact person it exists for (one who
 // actually visits the riders).
@@ -1666,7 +1666,7 @@ mutate "scopes tests the raw member set instead of resolving each present source
   'BridgeCatalog.category(forSource: $0) == category|||order.contains($0)' || mfail=1
 mutate "landing ignores whether the remembered venue is still present" \
   'present.contains(last) { return last }|||!last.isEmpty { return last }' || mfail=1
-mutate "the Wallet anchor is gone — the chip reopens on whichever rider you last visited (prd §354)" \
+mutate "the Wallet anchor is gone — the chip reopens on whichever rider you last visited" \
   'if let anchor = anchors[category], present.contains(anchor) { return anchor }
         if let last|||if let last' || mfail=1
 mutate "the anchor ignores whether its member is present — a room with no door" \

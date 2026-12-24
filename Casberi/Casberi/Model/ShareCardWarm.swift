@@ -1,6 +1,6 @@
 import UIKit
 
-/// **THE CARD IS DRAWN BEFORE SHARE IS PRESSED (prd §1371, user: "we did it
+/// **THE CARD IS DRAWN BEFORE SHARE IS PRESSED (user: "we did it
 /// to make sharing easier, but in the end it's actually more steps").** A
 /// thing sheet's dial starts the card here once the sheet has settled and
 /// the hand is still (`GestureGate.idle`), so Share raises the system sheet
@@ -54,7 +54,7 @@ enum ShareCardWarm {
     private static func drawCard(_ thing: Thing) async -> Drawn {
         guard let base = ShareCard.model(for: thing) else { return Drawn(model: nil, image: nil) }
         var filled = await ShareCard.fetchingPictures(base, storedPixels: thing.previewImageData)
-        // A voice note's strip (prd §1024), read off the bytes once.
+        // A voice note's strip, read off the bytes once.
         if thing.isLive, ShareCard.isVoice(thing), let audio = thing.audio {
             filled.wave = await ShareCard.wave(for: audio)
         }

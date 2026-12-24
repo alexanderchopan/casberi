@@ -1,6 +1,6 @@
 # Railgun engine
 
-Railgun's wallet SDK, with ethers and snarkjs, bundled into one module script the app runs in a hidden web view (prd §1713).
+Railgun's wallet SDK, with ethers and snarkjs, bundled into one module script the app runs in a hidden web view.
 
 | Output | Committed at |
 | --- | --- |

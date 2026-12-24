@@ -1,6 +1,6 @@
 import Foundation
 
-/// **A TITLE CARRIES NO SEPARATORS (prd §915).** A thing's title names its
+/// **A TITLE CARRIES NO SEPARATORS.** A thing's title names its
 /// OBJECT; anything the bridge knows beside the object — the verb, the kind,
 /// the board, the ticker, the game — is a QUALIFIER, and the row draws it on
 /// the line under the name, never inside the name with a dash or a dot.

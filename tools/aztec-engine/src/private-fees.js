@@ -21,7 +21,7 @@ export const PRIVATE_FEES = {
   limits: { l2Gas: 2_000_000, daGas: 50_000 },
 };
 
-// PAY MANY'S LIMITS (prd §1963): each payment past the first adds what a
+// PAY MANY'S LIMITS: each payment past the first adds what a
 // private transfer can cost by Aztec v6's own constants (2 note hashes at
 // 9,200, 2 nullifiers at 16,000, 3 logs at 2,500 L2 gas; their fields at 32
 // DA gas each, a log 16 fields), doubled, and never past a transaction's
@@ -94,7 +94,7 @@ export function inTurn() {
 //
 // `ownHolds`, when given, is asked before a send that would pay from the
 // account's own gas: an account that holds none is told so in words and
-// nothing is proved or sent (prd §1761). An app's transaction passes it;
+// nothing is proved or sent. An app's transaction passes it;
 // Casberi's own sends, which Move has already checked, do not.
 export const NO_GAS = 'Your Aztec account has no gas yet. Gas you just added arrives in a few minutes.';
 export async function sendPaying({ pay, send, reached, ownHolds, log = () => {} }) {
@@ -123,7 +123,7 @@ export async function sendPaying({ pay, send, reached, ownHolds, log = () => {} 
   }
 }
 
-// AN APP'S TRANSACTION PAYS AS CASBERI'S OWN DO (prd §1759). An app hands the
+// AN APP'S TRANSACTION PAYS AS CASBERI'S OWN DO. An app hands the
 // wallet a transaction and, mostly, no way to pay for it; Aztec's wallet then
 // pays from the account's own Fee Juice. An account that keeps its gas in the
 // private fee contract has none of that, so the app's transaction failed with

@@ -10,7 +10,7 @@ struct KindGlyph: View {
     /// Override color; nil wears the kind's own hue (ruling 2026-07-05 —
     /// identity color: the shape says what it is, the hue agrees).
     var tint: Color? = nil
-    /// Override SYMBOL; nil wears the kind's own (prd §516, 2026-08-28).
+    /// Override SYMBOL; nil wears the kind's own (2026-08-28).
     ///
     /// The one exception to the rule above this struct, and it is narrow: in a
     /// room where every row is the SAME kind, that kind's symbol has stopped
@@ -148,7 +148,7 @@ enum BridgeGlyph {
     }
 
     static func symbol(for name: String) -> String {
-        // Through `canonicalSource` (prd §647): a row landed before a seat was
+        // Through `canonicalSource`: a row landed before a seat was
         // renamed keeps the old string forever, and `default` here is `app` —
         // a blank rounded square, which is what the whole failure LOOKS like on
         // a device. See `Corpus.renamedSources`.
@@ -161,20 +161,20 @@ enum BridgeGlyph {
         case "photos":    return "photo"
         case "notes", "apple notes": return "note.text"
         case "apple journal": return "book.closed"
-        // dDocs, read as pages (prd §1355).
+        // dDocs, read as pages.
         case "fileverse": return "doc.richtext"
-        // The system's own symbol for the feature (prd §833) — never the Apple
+        // The system's own symbol for the feature — never the Apple
         // logo, which no third party may draw, and never a Siri orb: this seat
         // is Apple's model, not Siri.
         case "apple intelligence": return "apple.intelligence"
-        // Two plans with no App Store app to take a mark from (prd §1164).
+        // Two plans with no App Store app to take a mark from.
         case "icloud+":   return "icloud"
         case "apple one": return "square.stack"
         // A plan you can still track after the app left the catalogue
         // (2026-12-05); Apple's own icon is not ours to bundle.
         case "apple music": return "music.note"
         // An "Apple" charge (App Store, Apple Store) wears Apple's own mark,
-        // by the user's ruling (prd §1202): the one row where the logo
+        // by the user's ruling: the one row where the logo
         // refers to Apple itself, which SF Symbols' terms allow.
         case "apple":     return "apple.logo"
         case "day one":   return "1.circle"
@@ -256,7 +256,7 @@ enum BridgeGlyph {
         case "venice":    return "wand.and.stars"
         case "voice":     return "waveform"
         case "you":       return "person"
-        // A share filed in the room itself (prd §1200, `ShareHome`): the
+        // A share filed in the room itself (`ShareHome`): the
         // category's own glyph (`CategoryFold.glyphs`), never the blank `app`.
         case "reading":   return "book"
         case "media":     return "play.circle"
@@ -278,14 +278,14 @@ enum BridgeGlyph {
         case "privacy.com": return "creditcard"
         // Walletbeat GRADES wallets, and plenty of its verdicts are failing
         // ones — so a seal or a shield is wrong here twice over: both read as
-        // "approved", which would state a verdict this seat does not hold (§83),
+        // "approved", which would state a verdict this seat does not hold,
         // and `checkmark.shield`/`lock.shield` are already spoken for. A report
         // card is the neutral shape: it says an assessment exists, not how it
         // came out.
         case "walletbeat": return "list.clipboard"
         // L2BEAT assesses the RAILS, so the glyph is the stack of them. A shield
         // or a seal would read as "approved", which is a verdict this seat does
-        // not hold for 76 of the 105 chains it covers (§83); `list.clipboard` is
+        // not hold for 76 of the 105 chains it covers; `list.clipboard` is
         // taken by Walletbeat, whose job this most resembles, and reusing it
         // would make two different registries indistinguishable in the strip.
         case "ethbeat": return "square.stack.3d.up"
@@ -375,7 +375,7 @@ enum BridgeGlyph {
         // Defensive only — `brand-muse` is bundled, so `BridgeIcon` never
         // reaches this.
         case "muse":         return "scribble"
-        // Your own model (prd §1478): a generic mark on purpose — the seat is
+        // Your own model: a generic mark on purpose — the seat is
         // nobody's product, so there is no brand to bundle. A server rack,
         // because what it names is the box at the address you gave.
         case "ownmodel", "your own model": return "server.rack"

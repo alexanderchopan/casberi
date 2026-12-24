@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// BACK TO PUBLIC (prd §1977; user, 2026-11-25: "lets do that", of Tacit's
+/// BACK TO PUBLIC (user, 2026-11-25: "lets do that", of Tacit's
 /// pieces in Move, then "do you want to continue or wait for me?").
 ///
 /// Private TAC on the Tacit chain goes out to an Ethereum address, yours or
@@ -56,10 +56,10 @@ final class TacitOut {
     /// A send is under way, so a failure is its own and not a quote's.
     @ObservationIgnored private var sending = false
 
-    /// **THE SEND TELLS ITS OWN STEPS (prd §2044; user, 2026-12-02: "casberi
+    /// **THE SEND TELLS ITS OWN STEPS (user, 2026-12-02: "casberi
     /// didn't tell me anything").** The page began the capsule's run, so a
     /// page closed while the account opened left a send with no capsule, and
-    /// a failure with no word. From proving on nobody is asked (§2003), so
+    /// a failure with no word. From proving on nobody is asked, so
     /// the page closes and the capsule says the rest.
     private func tell(_ step: Step) {
         let steps = PrivateSendSteps.shared
@@ -104,7 +104,7 @@ final class TacitOut {
     /// blocks after the first).
     private var paidAt: Date?
     private(set) var paidTAC: Double?
-    /// The payout was sent but not yet seen landed (prd §1988): nothing says
+    /// The payout was sent but not yet seen landed: nothing says
     /// "public again" until it is.
     private(set) var paidPending = false
 
@@ -228,7 +228,7 @@ final class TacitOut {
     func claimable(_ l: Leaving) -> Bool { l.yours && l.landed && !watching.contains(l.id) }
 
     /// Another Tacit account, when this is a private send rather than back
-    /// to public (prd §1982): its `tc1…` or `tacit1…` address. Nothing to
+    /// to public: its `tc1…` or `tacit1…` address. Nothing to
     /// collect: the note is theirs once a block takes it.
     var payTo: String?
 
@@ -236,7 +236,7 @@ final class TacitOut {
     /// account nor your co-signer); your account never claims for it.
     private(set) var elseTo: String?
 
-    /// **AGAIN (prd §1983, as Send's §1904 item 5):** the last private send,
+    /// **AGAIN (as Send's §1904 item 5):** the last private send,
     /// kept on this phone; Send's To leads with it.
     struct Again: Codable, Equatable {
         let to: String
@@ -265,8 +265,8 @@ final class TacitOut {
 
     /// What `tac` costs and, once the account is open, the most that can go
     /// (the first open quote reads the account's notes, about half a minute
-    /// through Tor). **NO ACCOUNT NEED BE OPEN (prd §2013):** the fee is the
-    /// chain's, read before any signature, as Make private's is (§2008); the
+    /// through Tor). **NO ACCOUNT NEED BE OPEN:** the fee is the
+    /// chain's, read before any signature, as Make private's is; the
     /// account opens at the hold.
     func quote(tac: Double) async {
         guard let u = TacitShield.units(tac) else { quote = nil; step = .idle; return }
@@ -317,14 +317,14 @@ final class TacitOut {
         }
         do {
             var opened = false
-            // **THE ACCOUNT OPENS AT THE HOLD (prd §2013):** you read the fee
+            // **THE ACCOUNT OPENS AT THE HOLD:** you read the fee
             // first; then your co-signer signs Tacit's message, and the most
             // that can go is read from your notes before anything is proved.
             if !TacitEngine.shared.isOpen {
                 guard let coSigner = YourAccountFacts.coSigners.first else { throw Stop.notOpen }
                 step = .opening
                 // Opened, not read: the balances took minutes, and the send
-                // waited on them (prd §2044).
+                // waited on them.
                 await TacitAccount.shared.open(coSigner: coSigner, forMove: true)
                 // Another open already under way: wait for its signature.
                 for _ in 0..<360 where !TacitEngine.shared.isOpen && TacitAccount.shared.isBusy {
@@ -395,7 +395,7 @@ final class TacitOut {
         }
     }
 
-    /// **A PROOF HAS AN END (as Make private's, prd §1973 item 23):** the
+    /// **A PROOF HAS AN END (as Make private's):** the
     /// user's phone sat on Proved past two minutes. Past `TacitShield.proveLimit`
     /// the sheet says so and offers Try again; nothing was handed, so nothing
     /// moved. The engine's stages are in the log (`tacitEngine| page | spend`).
@@ -435,7 +435,7 @@ final class TacitOut {
         func take() -> Bool { if taken { return false }; taken = true; return true }
     }
 
-    /// A move of yours that stopped, said while you are away (prd §1881).
+    /// A move of yours that stopped, said while you are away.
     private func notifyFailed(_ words: String) {
         Task { await Notifications.outcome(.moveFailed, id: "tacit:fail:\(Int(Date().timeIntervalSince1970))",
                                            place: TacitAccount.name, body: words, mark: TacitAccount.name) }
@@ -445,7 +445,7 @@ final class TacitOut {
     /// It believes a zero read only five minutes after a landing.
     static let payLimit: Double = 8 * 60
 
-    /// **TACIT PAYS IT OUT ITSELF (prd §2044).** Casberi called `withdraw` at
+    /// **TACIT PAYS IT OUT ITSELF.** Casberi called `withdraw` at
     /// once and lost the race: "Tacit owes nothing to claim yet" over TAC
     /// already in the account. True once the TAC is seen there or the debt
     /// is gone; false when it is still owed and your account should claim.
@@ -542,7 +542,7 @@ final class TacitOut {
         }
     }
 
-    /// **A PENDING PAYOUT IS WATCHED TO ITS END (prd §1988):** Tacit's
+    /// **A PENDING PAYOUT IS WATCHED TO ITS END:** Tacit's
     /// contract owes nothing once it lands, so the sheet's "on its way" and
     /// the "public again" notice wait for that, every 15 seconds, ten minutes.
     private func watchPayout(to: String) {
@@ -606,7 +606,7 @@ final class TacitOut {
     }
 
     func reset() {
-        // **NEVER UNDER A SEND (prd §2044):** opening the page again while
+        // **NEVER UNDER A SEND:** opening the page again while
         // the account opened set the amount to nothing, and the send died.
         if inFlight || step == .done { return }
         if elseTo != nil { handed = false }

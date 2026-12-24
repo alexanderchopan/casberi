@@ -1,9 +1,9 @@
 import SwiftUI
 import SwiftData
 
-/// **THE WALLET'S DOORS AND THE PAGES BEHIND THEM (prd §1480).**
+/// **THE WALLET'S DOORS AND THE PAGES BEHIND THEM.**
 ///
-/// Home is the overview: the balance and its line in the box, then five doors (Markets is a tile, §1498).
+/// Home is the overview: the balance and its line in the box, then five doors (Markets is a tile).
 /// Holdings and Spending put their lists behind doors too, so every page fits
 /// one screen and a list longer than its screen is one tap away. Every page
 /// shows every account at once, and the account menu narrows it to one.
@@ -17,7 +17,7 @@ extension FeedScreen {
 
     // MARK: - The door row
 
-    /// **A DOOR IS A SECTION'S NAME WITH A FIGURE (prd §1496, user: "i think
+    /// **A DOOR IS A SECTION'S NAME WITH A FIGURE (user: "i think
     /// the 24 size is good"; "would apple show the subtext on home?").** The
     /// page's glyph in the Feed header's column, its name at the section
     /// rung, its figure trailing at the same rung, no line, every door one
@@ -37,14 +37,14 @@ extension FeedScreen {
                       figureTone: figureTone, word: word, wordTone: wordTone, opens: act == nil) {
             if let act { act() } else { chrome.walletSection = section }
         }
-        // Where back from this door's page lands (prd §1587).
+        // Where back from this door's page lands.
         .id(Self.walletDoorAnchor(section))
     }
 
     /// A door's row, drawn for a section or by hand.
     ///
-    /// **A DOOR WEARS A CHEVRON, A SECTION'S NAME DOES NOT (prd §1815, user:
-    /// "door wears a chevron; yes").** With the glyphs gone (§1814)
+    /// **A DOOR WEARS A CHEVRON, A SECTION'S NAME DOES NOT (user:
+    /// "door wears a chevron; yes").** With the glyphs gone
     /// "Following 4" and "Keys" drew alike, and one opens a page. `opens`:
     /// the row goes to a page; a verb or a sheet (`act`) draws none.
     func walletDoorRow(name: String, figure: String? = nil,
@@ -56,13 +56,13 @@ extension FeedScreen {
             act()
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
-                // No glyph, at the left edge (prd §1814).
+                // No glyph, at the left edge.
                 Text(verbatim: name)
                     .dsText(.heading24)
                     .foregroundStyle(DS.headInk)
                     .lineLimit(1)
                     // The name keeps its width; a trailing word gives way
-                    // ("Apple Wall…" beside "Synced 6m ago", prd §1618).
+                    // ("Apple Wall…" beside "Synced 6m ago").
                     .layoutPriority(1)
                 Spacer(minLength: DS.Space.s2)
                 if let figure {
@@ -71,7 +71,7 @@ extension FeedScreen {
                         .monospacedDigit()
                         .foregroundStyle(figureTone)
                         .lineLimit(1)
-                        // A count that changes rolls, never pops (prd §1587).
+                        // A count that changes rolls, never pops.
                         .contentTransition(.numericText())
                         .animation(DS.Motion.standard, value: figure)
                 } else if let word {
@@ -121,26 +121,26 @@ extension FeedScreen {
     }
 
     /// The doors as one section under the tiles, no header: the title above
-    /// already names the page (prd §1480, user: "do we even need to say
+    /// already names the page (user: "do we even need to say
     /// 'Overview'").
     @ViewBuilder
     func walletDoorsSection<Rows: View>(@ViewBuilder _ rows: () -> Rows) -> some View {
         Section { rows() }
     }
 
-    /// Needs you's count on one account, for its cleared beat (prd §1587).
+    /// Needs you's count on one account, for its cleared beat.
     struct NeedsBeat: Equatable { let scope: String?; let needs: Int; var demo = DemoMode.isActive }
 
     // MARK: - Home's five doors
 
-    /// What Your account's door trails, in amber: the control that is missing
-    /// (prd §1480 item 2, §1496), nothing when every key stands. Recovery
+    /// What Your account's door trails, in amber: the control that is missing,
+    /// nothing when every key stands. Recovery
     /// leads, because losing the phone is the one thing the others cannot
     /// undo; the rest of the line ("1 signer · $100 a month · round-ups $1")
     /// is the page's.
     /// What Needs you says of your account: its recovery key alone. A
     /// co-signer is offered in the walk and stands on Account's door; it
-    /// is no ask on Home (prd §2027, user: "they've already done the needs
+    /// is no ask on Home (user: "they've already done the needs
     /// you things in our new onboarding").
     var yourAccountNeeds: String? {
         RecoveryKeyNudge.shown ? String(localized: "No recovery key") : nil
@@ -156,7 +156,7 @@ extension FeedScreen {
     }
 
     /// The accounts Following lists: the wallets you follow, never All, your
-    /// own, or an app the Wallet folded in (prd §1504, user: "i'm nto
+    /// own, or an app the Wallet folded in (user: "i'm nto
     /// following any wallets so why would it show Safe") — an app is
     /// Holdings' Apps, and the account menu still picks it.
     var walletFollowingSlots: [DSAccountSlot] {
@@ -165,7 +165,7 @@ extension FeedScreen {
         }
     }
 
-    /// A card's ask (prd §1480 item 8): an amount due. An offer is not an
+    /// A card's ask: an amount due. An offer is not an
     /// ask (Fable's pass, 2026-12-09); it stays in the card's room. Nil when
     /// the card asks nothing.
     static func cardAsk(_ card: WalletCardRoll.Card, now: Date = .now) -> String? {
@@ -179,7 +179,7 @@ extension FeedScreen {
         return nil
     }
 
-    /// Private money is yours (prd §1561): its asks stand on All and with
+    /// Private money is yours: its asks stand on All and with
     /// your account picked, never on another account's or Following's.
     var walletShowsPrivate: Bool {
         if walletOnAll { return true }
@@ -194,32 +194,32 @@ extension FeedScreen {
         let groups = walletComingUpDays(upcoming)
         let rows = Self.things(groups.flatMap(\.1)).filter(\.isLive).count
         let onAll = walletOnAll
-        // A co-signer is Account's to offer, never an ask (prd §2027, user:
+        // A co-signer is Account's to offer, never an ask (user:
         // "we just let them find"): a new account opened on "Wallet · 1".
         let nudges = (onAll && RecoveryKeyNudge.shown ? 1 : 0)
             + (onAll && RecoveryCheckNudge.shown ? 1 : 0)
             + (onAll && YourAccountArrived.shown ? 1 : 0)
         let cards = onAll ? SpendingReading.shared.cards.filter { Self.cardAsk($0) != nil }.count : 0
-        // A deposit waiting for 0xBow's approval, or refused (prd §1561).
+        // A deposit waiting for 0xBow's approval, or refused.
         let deposits = walletShowsPrivate ? PrivateMoneyStore.shared.asks().count : 0
-        // A limit order waiting for its price (prd §1673 item 7).
+        // A limit order waiting for its price.
         let orders = walletShowsPrivate ? YourAccountOrders.open.count : 0
-        // Money on its way out of Aztec, to finish on Ethereum (prd §1700e).
+        // Money on its way out of Aztec, to finish on Ethereum.
         let exits = walletShowsPrivate ? AztecAccountStore.shared.pendingExits.count : 0
-        // A Tacit farm you are in stops paying (prd §2006).
+        // A Tacit farm you are in stops paying.
         let farms = walletShowsPrivate ? TacitAccount.shared.farmAsks.count : 0
         // Round-ups' first move, to finish on Ethereum (2026-12-15).
         let roundUps = walletShowsPrivate && RoundUpsFirstMove.shared.ready ? 1 : 0
         return rows + walletSignatureWarnings.count + nudges + cards + deposits + orders + exits + farms + roundUps
     }
 
-    /// **HOME, THE OVERVIEW (prd §1480 item 2).** Under the box and the
+    /// **HOME, THE OVERVIEW.** Under the box and the
     /// tiles, five doors: Your account, Following, Needs you, Permissions,
-    /// Threats (Markets is a tile, §1498). Needs you, Permissions and Threats
-    /// STAND while empty on All and on a picked account (prd §1729): a fresh
+    /// Threats (Markets is a tile). Needs you, Permissions and Threats
+    /// STAND while empty on All and on a picked account: a fresh
     /// account otherwise never met the Threats page, where Privacy by Nymis
-    /// lives (§1701). On an app pick, Permissions and Threats still leave
-    /// while empty (§1618). Your account stands on All or with your account picked.
+    /// lives. On an app pick, Permissions and Threats still leave
+    /// while empty. Your account stands on All or with your account picked.
     @ViewBuilder
     func walletHomeDoors(upcoming: [Thing]) -> some View {
         let onAll = walletOnAll
@@ -232,19 +232,19 @@ extension FeedScreen {
         // One account with nothing on Home (prd §1492's quiet state).
         let quiet = !onAll && !walletOnFollowing && !(yours != nil && yoursPicked)
             && needs == 0 && permissions == 0 && counts.flagged == 0
-        // The walk's close re-reads the pending mark below (prd §1741b).
+        // The walk's close re-reads the pending mark below.
         let walkClosed = chrome.walkClosed
         walletDoorsSection {
-          // HOME IS SIX CARDS (prd §1807) on the whole Wallet; an app or
+          // HOME IS SIX CARDS on the whole Wallet; an app or
           // Following picked keeps its doors, which are that pick's own.
           if selectedSeat == nil, !walletOnFollowing {
             walletHomeCards(yours: yours, walkClosed: walkClosed, onAll: onAll,
                             yoursPicked: yoursPicked, flagged: counts.flagged)
           } else {
-            // Account (prd §1536): your Casberi account's keys and settings,
+            // Account: your Casberi account's keys and settings,
             // not a pick — Yours on the switch is the pick.
             if let yours, walkClosed >= 0, YourAccountFirstOpen.setupPending(yours), onAll || yoursPicked {
-                // **MADE FOR YOU, THE WALK BEHIND THE DOOR (prd §1741, user:
+                // **MADE FOR YOU, THE WALK BEHIND THE DOOR (user:
                 // "i don't like … that it says no recovery key bc there is
                 // more in there for a user like roundups").** One word for
                 // everything the walk holds; the tap opens the walk.
@@ -255,28 +255,28 @@ extension FeedScreen {
                            })
             } else if yours != nil, onAll || yoursPicked {
                 walletDoor(.yourAccount, word: yourAccountWants, wordTone: DS.attentionInk)
-                    // Read when Home stands, never in a body (prd §1515): the
+                    // Read when Home stands, never in a body: the
                     // demo, and a launch before the first foreground sweep.
                     .task { RecoveryCheckState.shared.refresh() }
             } else if yours == nil, onAll {
-                // **NONE YET: THE VERB (prd §1480 item 2).** Move makes it.
+                // **NONE YET: THE VERB.** Move makes it.
                 walletDoor(.yourAccount, name: String(localized: "Create an account"),
                            act: { chrome.moveTray = true })
-                    // The first open of an empty Wallet makes it (prd §1741);
-                    // in a task, never a body (a Keychain read, prd §628).
+                    // The first open of an empty Wallet makes it;
+                    // in a task, never a body (a Keychain read).
                     .task { YourAccountFirstOpen.makeIfFresh() }
             }
-            // **FOLLOWING IS THE ROOM'S, NOT AN ACCOUNT'S (prd §1491, user: "i
+            // **FOLLOWING IS THE ROOM'S, NOT AN ACCOUNT'S (user: "i
             // am on railgun and see 'markets' why is that?"):** with one
             // account picked, Home lists only what is that account's. Markets
-            // left Home for its own tile (§1498), dimmed on a pick.
-            // Following is a word on the switch (prd §1536), its wallets
+            // left Home for its own tile, dimmed on a pick.
+            // Following is a word on the switch, its wallets
             // listed on Home when it is lit; with none followed, the verb.
             if onAll, following.isEmpty {
                 walletDoor(.following, name: String(localized: "Follow a wallet"),
                            act: { feedSheet = .walletFollow })
             }
-            // **EVERY APP NAMES ITS ACCOUNT (prd §1618 item 1, user: "you would
+            // **EVERY APP NAMES ITS ACCOUNT (user: "you would
             // think all of them have an account row naming the account too").**
             // The line its own account page states; the row opens that page.
             if let seat = selectedSeat {
@@ -291,27 +291,27 @@ extension FeedScreen {
             // in a row and which count earned which was a judgement. The door
             // says what it counts; none is grey.
             walletDoor(.needsYou, figure: "\(needs)", figureTone: needs > 0 ? DS.textPrimary : DS.textSecondary)
-            // **PERMISSIONS AND THREATS STAND WHILE EMPTY (prd §1729, user:
+            // **PERMISSIONS AND THREATS STAND WHILE EMPTY (user:
             // "they wouldn't see … that they can use something like nymis").**
             // A door that leaves while empty hides the page behind it: a fresh
-            // account never reached Threats, where Privacy by Nymis lives
-            // (§1701). So on All and on a picked account the two doors stand,
-            // their state one grey word (§1496). On an app pick they still
-            // leave while empty: the app's page is its own (§1618).
+            // account never reached Threats, where Privacy by Nymis lives.
+            // So on All and on a picked account the two doors stand,
+            // their state one grey word. On an app pick they still
+            // leave while empty: the app's page is its own.
             // ONE row per door, its trailing text computed: two rows under one
             // anchor crossfade as the counts land (seen: "None" under "5").
             let appPicked = selectedSeat != nil
             if permissions > 0 || !appPicked {
-                // The count is white (prd §1737); a grant with no limit is
-                // said on its own row inside (prd §1107a).
+                // The count is white; a grant with no limit is
+                // said on its own row inside.
                 walletDoor(.permissions, figure: permissions > 0 ? "\(permissions)" : nil,
                            figureTone: DS.textPrimary,
                            word: permissions > 0 ? nil : String(localized: "None"))
             }
             if counts.flagged > 0 || !appPicked {
-                // Every threat is red on its own row (prd §1463); the door's
-                // count is white (prd §1737). The count is what you have
-                // not seen yet, and none left says so (prd §1587). No threat
+                // Every threat is red on its own row; the door's
+                // count is white. The count is what you have
+                // not seen yet, and none left says so. No threat
                 // found, and the word says whether Nymis has looked (§1729
                 // item 2): "Unscanned" while an account in scope has never
                 // been read, "None" once every one has.
@@ -324,9 +324,9 @@ extension FeedScreen {
                 walletDoor(.threats, figure: unseen > 0 ? "\(unseen)" : nil,
                            figureTone: DS.textPrimary, word: word)
             }
-            // §1492's quiet state ("Nothing needs you on Railgun") is deleted
-            // (prd §1729): the doors standing at 0 and None say it, and an app
-            // picked draws its account and Needs you instead (§1618).
+            // §1492's quiet state ("Nothing needs you on Railgun") is deleted:
+            // the doors standing at 0 and None say it, and an app
+            // picked draws its account and Needs you instead.
           }
         }
         // **AN APP PICKED WITH NOTHING ON HOME OPENS ON ITS ACTIVITY (prd
@@ -338,7 +338,7 @@ extension FeedScreen {
             chrome.walletPickLanding = false
             if quiet { chrome.walletSection = .activity }
         }
-        // **BESIDE A PANE THE DOORS STAY IN THE LIST (prd §1480 item 11):**
+        // **BESIDE A PANE THE DOORS STAY IN THE LIST:**
         // they are Home's only list, so the list column keeps them and the
         // pane keeps the balance; a page opens in the list column.
         // The cards' asks need the Spending reading, which starts here
@@ -355,19 +355,19 @@ extension FeedScreen {
             await SubscriptionsReading.shared.refresh(modelContext, key: walletSubscriptionsKey)
             await SpendingReading.shared.refresh(modelContext, key: walletSpendingKey)
         }
-        // **THE LAST ASK CLEARED IS A MOMENT (prd §1587).** Needs you going
+        // **THE LAST ASK CLEARED IS A MOMENT.** Needs you going
         // to nothing on the same account plays one success beat and says so;
         // a scope switch that changes the count is not one.
         .onChange(of: NeedsBeat(scope: chrome.walletScope, needs: needs)) { was, now in
             guard was.scope == now.scope, was.demo == now.demo, was.needs > 0, now.needs == 0 else { return }
             // A pick's rows settle for a moment after it lands, and a count
-            // that falls then cleared nothing (prd §1618 item 8: "Nothing needs
+            // that falls then cleared nothing ("Nothing needs
             // you" flashed on opening Railgun).
             guard Date().timeIntervalSince(chrome.walletScopeChangedAt) > 3 else { return }
             chrome.flash(String(localized: "Nothing needs you"), tone: .success)
         }
         // A deposit's approval is asked here too, so Needs you's count is
-        // the ASP's latest when Home stands (prd §1561; spaced 20 s).
+        // the ASP's latest when Home stands (spaced 20 s).
         .task {
             await PrivateMoneyStore.shared.refresh()
             // A move sent and not yet seen is asked about here too (finding 2).
@@ -377,7 +377,7 @@ extension FeedScreen {
 
     // MARK: - Home's cards
 
-    /// **HOME'S SIX CARDS, A–Z (prd §1807, §1809, §1871).** Account, Activity,
+    /// **HOME'S SIX CARDS, A–Z.** Account, Activity,
     /// Apps, Risks, Spending, Watchlist: each a button onto its place, its
     /// state on its top edge. Activity is a card since §1809; Permissions
     /// is inside Risks.
@@ -399,7 +399,7 @@ extension FeedScreen {
         let spending = SpendingReading.shared
         let spent = !(spending.page.places.isEmpty && spending.page.subscriptions.isEmpty)
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-        // The phone's cards share the screen's height (prd §1808); beside a
+        // The phone's cards share the screen's height; beside a
         // pane they keep the standard one.
         let cardHeight = roomSizeClass == .compact
             ? DSHomeCardMetrics.height(screen: UIScreen.main.bounds.height) : DSHomeCardMetrics.height
@@ -424,7 +424,7 @@ extension FeedScreen {
                     chrome.walletSection = .yourAccount
                 }
             }
-            // **ACTIVITY IS A CARD (prd §1809, user: "wdyt if activity was a
+            // **ACTIVITY IS A CARD (user: "wdyt if activity was a
             // tile on home").** The place beside Home on the swipe. No count
             // (user: "there are always new ones"): a number that never
             // reaches zero says nothing.
@@ -446,7 +446,7 @@ extension FeedScreen {
                        height: cardHeight) {
                 PlaceTab.open(.library, chrome: chrome, route: route)
             }
-            // Holdings has no card (prd §1838): the balance over the map is
+            // Holdings has no card: the balance over the map is
             // its door.
             DSHomeCard(glyph: WalletSection.threats.glyph, name: WalletSection.threats.label,
                        figure: riskWord,
@@ -454,7 +454,7 @@ extension FeedScreen {
                        height: cardHeight) {
                 chrome.walletSection = .threats
             }
-            // **SPENDING IS A CARD (prd §1871, user: "yes" to a card for
+            // **SPENDING IS A CARD (user: "yes" to a card for
             // iPad and Mac).** Its page had no door since §1807: the
             // window's total, or nothing until read; Hide balances masks it.
             DSHomeCard(glyph: WalletSection.spending.glyph, name: WalletSection.spending.label,
@@ -462,7 +462,7 @@ extension FeedScreen {
                        height: cardHeight) {
                 chrome.walletSection = .spending
             }
-            // Whose money Home shows, as the page reads it (prd §1524).
+            // Whose money Home shows, as the page reads it.
             .onChange(of: walletSpendingScope, initial: true) { _, scope in
                 SpendingReading.shared.narrow(scope)
             }
@@ -479,22 +479,21 @@ extension FeedScreen {
         // didn't scroll!"): no air above the cards beyond the box's own, so
         // the third row clears the bar.
         .padding(.bottom, DS.Space.s2)
-        // The Wallet's one row insets (prd §1482): the cards stand in the
+        // The Wallet's one row insets: the cards stand in the
         // rows' column.
         .walletStackRow()
-        // Read when Home stands, never in a body (prd §1515, §628).
+        // Read when Home stands, never in a body.
         .task {
             if yours == nil, onAll { YourAccountFirstOpen.makeIfFresh() }
             RecoveryCheckState.shared.refresh()
         }
         .task(id: tokens.map(\.id)) { await walletWatchlistRefresh(tokens) }
-        // Read when Home stands and when something lands, never in a body
-        // (prd §628).
+        // Read when Home stands and when something lands, never in a body.
         .task(id: chrome.refreshPulse) { loadActivityFaces() }
     }
 
     /// The apps behind the newest things outside the Wallet, three at most,
-    /// for the Activity card: names only, never a model kept (prd §617).
+    /// for the Activity card: names only, never a model kept.
     @MainActor
     func loadActivityFaces() {
         let now = Date.now
@@ -546,7 +545,7 @@ extension FeedScreen {
         return holders
     }
 
-    /// Holdings' money by whose it is (prd §1503): your own account, the
+    /// Holdings' money by whose it is: your own account, the
     /// wallets you follow, and what apps hold for you — a venue, a cash
     /// account, a Privy app.
     var walletHolderGroups: (you: WalletPortfolio.Holder?, apps: [WalletPortfolio.Holder]) {
@@ -554,7 +553,7 @@ extension FeedScreen {
         let you = holders.first { Self.isYourAccount($0.address) && !WalletPortfolio.isVenue($0.address) }
         let rest = holders.filter { $0.address != you?.address }
         return (you,
-                // Private money is a place but no app's (prd §1554): it is
+                // Private money is a place but no app's: it is
                 // its own section and block, never an Apps row.
                 rest.filter { WalletPortfolio.isVenue($0.address) && $0.usd > 0
                     && $0.address != WalletPortfolio.privateHolderID && $0.address != WalletPortfolio.lentHolderID })
@@ -568,7 +567,7 @@ extension FeedScreen {
         return count > 0 ? count.formatted() : nil
     }
 
-    /// **PUBLIC IS ONE FIGURE, HOLDINGS' AND HOME'S (prd §1862).** What your
+    /// **PUBLIC IS ONE FIGURE, HOLDINGS' AND HOME'S.** What your
     /// wallets hold in the open and what Aave holds for you, never an app's
     /// money (Accounts on All) nor Private: Home said the balance less
     /// Private, $55K over Holdings' $24K.
@@ -579,7 +578,7 @@ extension FeedScreen {
         return tokens.reduce(0) { $0 + $1.usd } + lentUSD
     }
 
-    /// **ONE HOLDING, ONE LINE (prd §2046):** its mark, its name, one short
+    /// **ONE HOLDING, ONE LINE:** its mark, its name, one short
     /// grey fact, its figure.
     func walletPreviewRow<Mark: View>(_ name: String, line: String? = nil, lineInk: Color = DS.textSecondary,
                                       figure: String?, figureTone: Color = DS.textPrimary, act: @escaping () -> Void,
@@ -607,9 +606,9 @@ extension FeedScreen {
         .walletListRow()
     }
 
-    /// **A TOKEN ON ONE NETWORK (prd §1973 item 4):** under its network's
+    /// **A TOKEN ON ONE NETWORK:** under its network's
     /// name, so the row is the token and its dollars there; no fact but the
-    /// amber one when Ethereum disagrees (§1825). Its tap opens the token, on
+    /// amber one when Ethereum disagrees. Its tap opens the token, on
     /// every network.
     func walletHeldRow(_ token: WalletPortfolio.Position, network: String, usd: Double, mask: String?) -> some View {
         let differs = network == "eth-mainnet" && HoldingsCheckStore.shared.mismatched(token)
@@ -640,7 +639,7 @@ extension FeedScreen {
 
     // MARK: - The pages
 
-    /// **THE LIST UNDER A PAGE (prd §1480).** Each page draws the sections
+    /// **THE LIST UNDER A PAGE.** Each page draws the sections
     /// that shipped elsewhere, moved and not redrawn: Your account is
     /// `MoveSecurity`, Permissions and Threats are Security's groups, Places
     /// and Fees are Spending's.
@@ -695,18 +694,18 @@ extension FeedScreen {
             let fresh = knownRisksToLookAt(relied)
             walletRisksOpening(fresh.count + fakes.count)
             walletRisksToLookAt(risks: fresh, fakes: fakes)
-            // What gives your addresses away, by Nymis (prd §1701).
+            // What gives your addresses away, by Nymis.
             let privacy = walletPrivacySlots
             walletPrivacySection(privacy)
             // What Walletbeat and ETHBEAT say about what you use (`BeatScan`).
             walletBeatSection
             // Empty rows only while the whole page is empty: with a
-            // permission under it the page has rows (prd §1809).
+            // permission under it the page has rows.
             let allowed = selectedSeat == nil && !walletOnFollowing
                 && (counts(\.delegations) + counts(\.approvals) > 0 || walletShowsAztecGrants)
             if walletSecurityCounts.flagged == 0 && privacy.isEmpty && !allowed && !walletShowsBeatScans
                 && relied.isEmpty { walletSkeletonRowsSection }
-            // **PERMISSIONS ARE RISKS' (prd §1809, user: "we can finally
+            // **PERMISSIONS ARE RISKS' (user: "we can finally
             // combine permissions and risk").** Both answer "is anything
             // unsafe?". The order is the user's: privacy, then what you
             // allowed, then what was found ("privacy first then the
@@ -714,7 +713,7 @@ extension FeedScreen {
             // Following picked keeps Permissions as its own door.
             if selectedSeat == nil, !walletOnFollowing { walletPermissionRows(standsEmpty: false) }
             // What you have seen stays at the foot: what your money relies on
-            // (`KnownRisks`), then the fakes behind Seen (prd §1919).
+            // (`KnownRisks`), then the fakes behind Seen.
             walletKnownRisksSection(relied.filter { risk in !fresh.contains { $0.seenID == risk.seenID } })
             walletSeenThreatsSection(flaggedThreats.filter { thing in !fakes.contains { $0.id == thing.id } })
         case .positions:
@@ -750,10 +749,10 @@ extension FeedScreen {
         walletSecurityCounts[keyPath: key]
     }
 
-    // Following's page and a followed wallet's are `FeedScreen+Followed.swift` (prd §1969).
+    // Following's page and a followed wallet's are `FeedScreen+Followed.swift`.
 
     /// Needs you's page: a Safe signature waiting first (power over your
-    /// money, §947), then the key nudges, the undated asks, the cards that
+    /// money), then the key nudges, the undated asks, the cards that
     /// ask, then the dated rows under their days. No cap: the page is the
     /// list.
     @ViewBuilder
@@ -774,9 +773,9 @@ extension FeedScreen {
         // speaker, as Risks' thread is drawn (`dsThread`).
         Group {
         walletSignaturesSection(upcoming: upcoming, threaded: true)
-        // Money of yours waiting on 0xBow, or refused (prd §1561).
+        // Money of yours waiting on 0xBow, or refused.
         if walletShowsPrivate { WalletPrivateAsks() }
-        // A limit order waiting for its price (prd §1673 item 7).
+        // A limit order waiting for its price.
         if walletShowsPrivate { WalletOrderAsks() }
         if walletShowsPrivate { WalletAztecExitAsks() }
         if walletShowsPrivate { WalletFarmAsks() }
@@ -785,7 +784,7 @@ extension FeedScreen {
         Section {
             if onAll && YourAccountArrived.shown { AccountArrivedNudge().listRow }
             if onAll && RecoveryKeyNudge.shown { RecoveryKeyNudge().listRow }
-            // The monthly check (prd §1515): one row when it is due.
+            // The monthly check: one row when it is due.
             if onAll && RecoveryCheckNudge.shown { RecoveryCheckNudge().listRow }
             if onAll && OutsideKeyNudge.shown { OutsideKeyNudge().listRow }
         }
@@ -873,7 +872,7 @@ extension FeedScreen {
 
     /// A venue row's mark: its own name's when one is bundled ("Apple
     /// Cash"), else the app that holds it — an account named as its bank
-    /// names it ("Savings") wears its app's, never a blank square (prd §1663).
+    /// names it ("Savings") wears its app's, never a blank square.
     static func venueMark(_ holder: WalletPortfolio.Holder) -> String {
         guard BrandMark.image(for: holder.label) == nil,
               let seat = RoomAccounts.seats(for: CategoryFold.walletRoom).first(where: { $0.holds(holder.address) })
@@ -928,7 +927,7 @@ extension FeedScreen {
                     Button {
                         DSHaptic.selection()
                         if !isVenue { withAnimation(DS.Motion.standard) { chrome.walletScope = holder.address } }
-                        // **AN APP'S ROW NARROWS TO THE APP (prd §1587, §83):**
+                        // **AN APP'S ROW NARROWS TO THE APP:**
                         // the Wallet's menu pick for its seat, else the app itself.
                         else if let seat = RoomAccounts.seats(for: CategoryFold.walletRoom).first(where: { $0.holds(holder.address) }) {
                             withAnimation(DS.Motion.standard) { chrome.walletScope = RoomAccounts.scopeID(seat) }
@@ -975,7 +974,7 @@ extension FeedScreen {
 
     // MARK: - The pages' boxes
 
-    /// **A PAGE'S BOX (prd §1480).** A page with a figure of its own draws
+    /// **A PAGE'S BOX.** A page with a figure of its own draws
     /// it; a door's page states its count; Holdings' and Spending's pages
     /// keep their tile's figure, so the box says which tile you are in.
     @ViewBuilder
@@ -985,12 +984,12 @@ extension FeedScreen {
             EmptyView()
         case .nodes:
             EmptyView()
-        // Following has no box (prd §1969): its head is its first row, type.
+        // Following has no box: its head is its first row, type.
         case .following:
             EmptyView()
-        // **YOUR BALANCE, REACHED (prd §1710)**: the disc is what the
+        // **YOUR BALANCE, REACHED**: the disc is what the
         // wallets hold, the delegates and modules the Delegations list holds
-        // (§1677) reach their accounts', the grants sit inside at their dollars.
+        // reach their accounts', the grants sit inside at their dollars.
         default:
             EmptyView()
         }
@@ -1001,10 +1000,10 @@ extension FeedScreen {
     /// empty rows are Risks' own, so they are not drawn twice.
     @ViewBuilder
     func walletPermissionRows(standsEmpty: Bool) -> some View {
-        // The authorizations you gave Aztec apps count as permissions too
-        // (prd §1762): the page is not empty while one stands.
+        // The authorizations you gave Aztec apps count as permissions too:
+        // the page is not empty while one stands.
         if standsEmpty, counts(\.delegations) + counts(\.approvals) == 0, !walletShowsAztecGrants {
-            // What you just took back, else the empty rows (§769).
+            // What you just took back, else the empty rows.
             if JustRevoked.today(scope: chrome.walletScope).isEmpty {
                 walletEmptySaid(.permissions)
                 walletSkeletonRowsSection
@@ -1023,7 +1022,7 @@ extension FeedScreen {
             walletApprovalsSection
             walletApprovalReplies
         }
-        // The co-signer's own approvals, one door to the record (prd §1861).
+        // The co-signer's own approvals, one door to the record.
         walletCoSignerSection
         walletAztecGrantsSection
         // What can move a Safe of yours with nobody signing (prd §1786,
@@ -1091,7 +1090,7 @@ extension FeedScreen {
 
     // MARK: - Activity
 
-    /// **ACTIVITY, THE STREAM (prd §1480 item 3).** Every transaction by day,
+    /// **ACTIVITY, THE STREAM.** Every transaction by day,
     /// no header, no cap but the room's own fetch, then the door to the whole
     /// history behind it.
     @ViewBuilder
@@ -1107,9 +1106,9 @@ extension FeedScreen {
         }
     }
 
-    /// What each move adds to Activity's box and its days (prd §2039): its
+    /// What each move adds to Activity's box and its days: its
     /// dollars, its way, and whether the money stayed yours, read by the
-    /// rows' own rule (§2025) so a figure never counts what a row draws grey.
+    /// rows' own rule so a figure never counts what a row draws grey.
     static func walletActivityEntries(_ things: [Thing]) -> [WalletActivityMoney.Entry] {
         let paired = Set(walletOwnPairs(things).flatMap { [$0.sent, $0.received] })
         return things.map { thing in
@@ -1127,9 +1126,9 @@ extension FeedScreen {
     /// The rows the pane's Activity holds before its door.
     static let walletPaneRows = 8
 
-    /// **THE PANE'S ACTIVITY (prd §1742).** Beside a pane the Wallet's box
+    /// **THE PANE'S ACTIVITY.** Beside a pane the Wallet's box
     /// stood over an empty column: the phone keeps every list behind a door
-    /// (§1480) because it has one column, and the Mac has two. Under the box
+    /// because it has one column, and the Mac has two. Under the box
     /// the pane lists the newest moves by day, then the door to Activity,
     /// which opens in the list column as every Wallet page does. Nothing
     /// while there are no moves: the box stands alone, as it did.

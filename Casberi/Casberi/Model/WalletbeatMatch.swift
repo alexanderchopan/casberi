@@ -1,6 +1,6 @@
 import Foundation
 
-// Which wallet app you actually use, learned rather than typed (prd §430).
+// Which wallet app you actually use, learned rather than typed.
 //
 // §419's whole naming step is a list of 32 wallets and a search field, i.e. homework, and
 // §419 §8 held the way out open without building it: a settled WalletConnect session's

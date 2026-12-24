@@ -1,13 +1,13 @@
 import SwiftUI
 
-/// **ACCOUNT IS LINES ON PLATES (prd §1937), EACH LINE SAYING WHAT A TAP DOES
-/// (prd §1944, user: "you can't tell which things are tappable and which
+/// **ACCOUNT IS LINES ON PLATES, EACH LINE SAYING WHAT A TAP DOES
+/// (user: "you can't tell which things are tappable and which
 /// aren't").** A line is the app's row: the setting's name white at the left
 /// edge, its value grey at the trailing edge (a state in its own ink), 44pt
 /// tall as every row is. Its END is the one thing that says what it does,
 /// and there are four ends, never a fifth:
 ///
-/// - **opens** (a page, a sheet, a tray): the grey chevron (§1815, extended
+/// - **opens** (a page, a sheet, a tray): the grey chevron (extended
 ///   by §1944 to sheets on this page);
 /// - **acts** (a verb run in place): the verb in the pick's ink, and the
 ///   whole line is the verb;
@@ -16,12 +16,12 @@ import SwiftUI
 ///
 /// A value never wears the pick's ink: pink is a verb's, at the end.
 enum AccountLines {
-    /// A line's height: the app's row and the tap minimum (§1482), never
+    /// A line's height: the app's row and the tap minimum, never
     /// §1937's 32.
     static let pitch: CGFloat = DS.Hit.min
 }
 
-/// What a line's end says it does (prd §1944).
+/// What a line's end says it does.
 enum AccountLineEnd {
     /// A fact: no mark, no tap.
     case states
@@ -171,7 +171,7 @@ extension AccountLine where Trailing == EmptyView {
     }
 }
 
-/// A group's part on its plate: Public, Private, Following (prd §1947).
+/// A group's part on its plate: Public, Private, Following.
 struct AccountSubhead: View {
     let text: String
 
@@ -186,7 +186,7 @@ struct AccountSubhead: View {
     }
 }
 
-/// **A GROUP ON ITS PLATE (prd §1937, amending §782 for Account's three
+/// **A GROUP ON ITS PLATE (amending §782 for Account's three
 /// groups only):** Home's section panel, its name at the section rung,
 /// the lines on it. The plate reaches past the lines' column by `bleed`, so
 /// the words stand where they would without it.
@@ -211,7 +211,7 @@ struct AccountPlate<Content: View>: View {
     }
 }
 
-/// **A SWITCH IS TWO WORDS ON ONE TRACK (prd §1937, §1944):** Off | On,
+/// **A SWITCH IS TWO WORDS ON ONE TRACK:** Off | On,
 /// Dark | Light, Wallet | Activity; the lit one is the setting. A tap on the
 /// other word asks. Move's $ | token switch in a setting's place.
 struct AccountSwitch: View {

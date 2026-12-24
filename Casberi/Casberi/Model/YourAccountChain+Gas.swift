@@ -1,6 +1,6 @@
 import Foundation
 
-/// **GAS PAID IN USDC, ASKED OF THE CHAIN (prd §1780).** `YourAccountGas` is
+/// **GAS PAID IN USDC, ASKED OF THE CHAIN.** `YourAccountGas` is
 /// the bytes; this is the reads and the one decision: an account short of
 /// ETH for a send's fee, on a network with Circle's paymaster, pays the fee
 /// from its USDC. The send's ETH itself is never fronted, and an account
@@ -19,7 +19,7 @@ extension YourAccountChain {
         /// fee is known before a permit is signed.
         var assumeAllowance = false
         /// The post-step's gas the paymaster itself asks for, where it says
-        /// (Pimlico's stub, prd §2075); Circle's is its charge and a margin.
+        /// (Pimlico's stub); Circle's is its charge and a margin.
         var postOpLimit: UInt64? = nil
         var postOpFloor: UInt64 { postOpLimit ?? charge + 15_000 }
     }
@@ -36,11 +36,11 @@ extension YourAccountChain {
         let spreadBips: UInt64
         /// The account's USDC. With Pimlico's paymaster, which takes its fee
         /// after the send, the USDC the send's swaps leave at least counts
-        /// too (prd §2079); Circle's takes it before, so never there.
+        /// too; Circle's takes it before, so never there.
         var held: String
         /// The token's own domain separator.
         let domain: [UInt8]
-        /// Pimlico's paymaster (prd §2075): its stub data, for pricing, and
+        /// Pimlico's paymaster: its stub data, for pricing, and
         /// the post-step gas it asks. `price` is its signed exchange rate and
         /// `charge` its post-step gas; it has no spread and no permit.
         var stub: [UInt8] = []

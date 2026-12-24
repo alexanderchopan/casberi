@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// **THE CO-SIGNER'S APPROVALS ARE ONE DOOR (prd §1861, user: "shouldn't we
+/// **THE CO-SIGNER'S APPROVALS ARE ONE DOOR (user: "shouldn't we
 /// be able to show ones a user has or let them check them for their
 /// cosigner").**
 ///
 /// The co-signer is a key in another wallet app. What it approved cannot
 /// reach your account's money, only what that key's own address holds, and
-/// that address can hold money (it is the way into Aztec, §1720). Permissions
+/// that address can hold money (it is the way into Aztec). Permissions
 /// read nothing of it unless you followed the address by hand.
 ///
 /// **A door, not a list, because the list cannot be read.** Approvals are
@@ -17,7 +17,7 @@ import SwiftUI
 /// nothing for a whole-chain owner query on Ethereum). Revoke.cash is the
 /// complete record, and the place the co-signer's own wallet signs a revoke.
 ///
-/// Nothing here signs (§112). Liveness: holds no `Thing`.
+/// Nothing here signs. Liveness: holds no `Thing`.
 struct WalletCoSignerRows: View {
     /// The co-signer keys, as `YourAccountFacts.coSigners` last read them.
     let keys: [String]
@@ -53,9 +53,9 @@ struct WalletCoSignerRows: View {
         return UIImage(named: "brand-wb-\(id)")
     }
 
-    /// The Wallet list's anatomy (prd §944): the mark, the wallet app's name
+    /// The Wallet list's anatomy: the mark, the wallet app's name
     /// over the key's tail (the tail alone when no session names the app),
-    /// and the verb trailing with the mark of a door out of the app (§449).
+    /// and the verb trailing with the mark of a door out of the app.
     private func row(_ key: String) -> some View {
         let tail = AddressTail.short(key)
         let name = wallets[key]
@@ -111,7 +111,7 @@ struct WalletCoSignerRows: View {
 }
 
 extension FeedScreen {
-    /// Permissions' Co-signer group (prd §1861): on All, or with your account
+    /// Permissions' Co-signer group: on All, or with your account
     /// picked, once a co-signer stands. Under Approvals, which lists what
     /// your account and the wallets you follow let others spend.
     @ViewBuilder

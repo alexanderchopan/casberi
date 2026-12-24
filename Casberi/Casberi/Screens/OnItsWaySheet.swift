@@ -1,13 +1,13 @@
 import SwiftUI
 
-/// **ONE THING ON ITS WAY, ITS STEPS (prd §1779).** The page behind a row of
+/// **ONE THING ON ITS WAY, ITS STEPS.** The page behind a row of
 /// the Wallet's On its way: what is travelling, then every step of its trip
 /// in order. A step that is done wears the confirm check, the one under way
 /// a clock, the ones ahead an empty circle. A trip that waits on you says
 /// what it needs on its step, in amber, and the one row under the list is
 /// the way on: the address it is waiting at, where the move is made. A
 /// deposit Privacy Pools is checking offers Take it back there instead
-/// (prd §1576, moved here from Needs you by §1841).
+/// (moved here from Needs you by §1841).
 struct OnItsWaySheet: View {
     let item: OnItsWay.Item
     /// Opens Receive on the private address. Called once the sheet has gone

@@ -1,6 +1,6 @@
 import Foundation
 
-/// **WHERE THIS PHONE CAN USE THE ACCOUNT (prd §1442k).** The account's
+/// **WHERE THIS PHONE CAN USE THE ACCOUNT.** The account's
 /// address comes from its first key, and only that key can sign the
 /// operation that first brings the account into existence on a network. So:
 ///
@@ -24,7 +24,7 @@ enum YourAccountReach {
     /// The networks this phone can use the account on.
     @MainActor
     static func usable(_ account: String) async -> [Op.Network] {
-        // The demo's account is on every network, read off no node (§1475).
+        // The demo's account is on every network, read off no node.
         if YourAccountDemo.isDemo(account) { return live }
         if YourAccountKey.holdsOrigin { return live }
         return await everyNetwork { await isOpen($0, account) }
@@ -42,7 +42,7 @@ enum YourAccountReach {
         return true
     }
 
-    /// The networks `holds` is true of, asked at once (prd §1601), in order.
+    /// The networks `holds` is true of, asked at once, in order.
     private static func everyNetwork(_ holds: @escaping @Sendable (Op.Network) async -> Bool) async -> [Op.Network] {
         let nets = live
         let yes = await withTaskGroup(of: (Int, Bool).self) { group in

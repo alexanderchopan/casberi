@@ -1,4 +1,4 @@
-// An account's address must not move when the Aztec packages do (prd §2045).
+// An account's address must not move when the Aztec packages do.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

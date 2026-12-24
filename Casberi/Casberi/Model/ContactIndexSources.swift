@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 
 /// The stores the contact index is built FROM, and the verified links they
-/// already imply (prd §916, `docs/specs/addresses-spec.md` sections 2.4 and 3).
+/// already imply (`docs/specs/addresses-spec.md` sections 2.4 and 3).
 ///
 /// This is the impure half of `ContactIndex`: it reads the wallet book, the
 /// social watch lists, the corpus's contacts and GitHub people, the feed
@@ -18,7 +18,7 @@ enum ContactIndexSources {
 
     /// The contacts as of the last `rebuild()`. Empty until one has run —
     /// and it runs on the probe and on a foreground sweep (step 3), never
-    /// from a body (§628).
+    /// from a body.
     /// One snapshot, assigned whole on the main actor and READ from anywhere:
     /// `WalletIngest.knownLabel` is a synchronous, nonisolated lookup the
     /// sheet makes, so the reader takes the pair together and never indexes
@@ -39,7 +39,7 @@ enum ContactIndexSources {
         var out: [ContactIndex.Seed] = []
 
         // The wallet book: every named or watched address, with the kind the
-        // chain check found (§294). A name the person TYPED ranks above every
+        // chain check found. A name the person TYPED ranks above every
         // display name; an auto-name (`…44b1`) is not a name at all.
         for entry in AddressBook.shared.all {
             let typed = !WalletStore.isAutoName(entry.name, for: entry.address)
@@ -79,7 +79,7 @@ enum ContactIndexSources {
                              keywords: [company ?? "", role ?? ""]))
         }
 
-        // ENS names you follow (prd §1120): a name is a party, as a wallet
+        // ENS names you follow: a name is a party, as a wallet
         // is, so following one files it where wallets and people are. The
         // names a watched wallet resolves to arrive as verified links below.
         for name in ENSWatch.followed(context: context) {
@@ -96,12 +96,12 @@ enum ContactIndexSources {
                              since: saved.addedAt))
         }
 
-        // Feeds you follow are NOT addresses (prd §1118): each is listed in
+        // Feeds you follow are NOT addresses: each is listed in
         // the room it reads into (Reading's and Media's Subscriptions), and a
         // feed that was also an address stood in two places. A feed someone
         // saved by hand above stays: that is their word.
 
-        // Billers (prd §1106): every merchant that charges you on a schedule,
+        // Billers: every merchant that charges you on a schedule,
         // read as the Subscriptions tile reads them. The merchant's name is
         // the card's word, not one you typed; what pays it is searched.
         for biller in BillersSource.read(context: context) {
@@ -115,8 +115,7 @@ enum ContactIndexSources {
     // MARK: - Verified links the stores already hold
 
     /// Tier-1 edges nothing had to ask for: every name `AddressNames`
-    /// stores — each already forward-verified before it was written (§599,
-    /// §916). Recorded into the ledger so the mirror carries them.
+    /// stores — each already forward-verified before it was written. Recorded into the ledger so the mirror carries them.
     static func discoverVerified() -> [ContactLink] {
         var out: [ContactLink] = []
         for (address, record) in AddressNames.shared.allRecords {
@@ -159,7 +158,7 @@ enum ContactIndexSources {
     /// things (2026-09-25): the title of the newest thing from or about each
     /// key, and the newest moment it dealt WITH you. Wallet transfers, mail
     /// and GitHub rows are with you by nature; a social row only when it is
-    /// a notice about your post (`quote`, prd §704) — a followed account's
+    /// a notice about your post (`quote`) — a followed account's
     /// own cast is FROM them and feeds the line, never Recent, or everybody
     /// you follow would be "recent" whenever they posted. The card itself is
     /// not a thing from the person.
@@ -168,7 +167,7 @@ enum ContactIndexSources {
     }
 
     /// The one walk, and what it also hands the suggester: every mail sender
-    /// in the window with the display name the message carried (prd §1025).
+    /// in the window with the display name the message carried.
     /// No second fetch — the walk already reads `authorEmail` and `authorHandle`.
     static func walk(context: ModelContext) -> (activity: [String: ContactIndex.Activity],
                                                  senders: [ContactSuggest.Sender]) {
@@ -212,7 +211,7 @@ enum ContactIndexSources {
         return (ContactIndex.activity(rows: rows), senders)
     }
 
-    /// What each identity says about itself (prd §1025): the book
+    /// What each identity says about itself: the book
     /// addresses' web3.bio profiles (`ContactProfiles`). Read, never fetched.
     static func profiles() -> [ContactSuggest.Profile] {
         ContactProfiles.shared.profiles
@@ -258,7 +257,7 @@ enum ContactIndexSources {
             for identity in contact.identities { byKey[identity.key] = i }
         }
         snapshot = (built, byKey)
-        // An address a card holds wears the card's photo (prd §1967).
+        // An address a card holds wears the card's photo.
         HolderPhotos.shared.update(from: built, context: context)
         return built
     }
@@ -270,7 +269,7 @@ enum ContactIndexSources {
     /// 2026-12-19), so no contact is.
     static func isYours(_ contact: Contact) -> Bool { false }
 
-    /// **CONTACTS IS WHO YOU DEAL WITH (prd §1392, user: "not everyone is a
+    /// **CONTACTS IS WHO YOU DEAL WITH (user: "not everyone is a
     /// people, may be a contract address").** A person, a company or a
     /// contract on the other side of something of yours. Not you (`isYours`),
     /// not a wallet you follow as your own (it is Wallets' count), and not a
@@ -281,7 +280,7 @@ enum ContactIndexSources {
     static func isListed(_ contact: Contact) -> Bool {
         if isYours(contact) { return false }
         if contact.lead.kind == .biller { return false }
-        // Removed from Contacts (prd §1610), whatever still feeds it.
+        // Removed from Contacts, whatever still feeds it.
         if ContactsRemoved.shared.removed(contact) { return false }
         if contact.identities.contains(where: { $0.kind == .wallet && WalletStore.shared.watches($0.body) }) {
             return false
@@ -330,7 +329,7 @@ enum ContactIndexSources {
         let lined = built.filter { $0.lastThing != nil }.count
         let recent = built.filter { ($0.lastActedAt ?? .distantPast) > Date.now.addingTimeInterval(-30 * 86400) }.count
         lines.append("activity: \(lined) of \(built.count) carry a newest thing | recent: \(recent) dealt with you in 30 days")
-        // The rules past the name match (prd §1025): which rule each live
+        // The rules past the name match: which rule each live
         // suggestion came from, how many profiles web3.bio answered, how many
         // senders the walk saw, and how many contacts carry a name you gave.
         var bySource: [String: Int] = [:]

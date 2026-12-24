@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# The ask capsule's arithmetic (prd §543, 2026-08-31) — compiled AS SHIPPED.
+# The ask capsule's arithmetic (2026-08-31) — compiled AS SHIPPED.
 #
 # `Model/AskDestination.swift` is Foundation-only BY DESIGN so this harness can
 # compile the whole file unmodified: no stubs, no copy, no drift between what
@@ -96,7 +96,7 @@ mutate "iPad is reported as iPhone" \
 # so a guard grepping raw source fires on the prose explaining it — the
 # Obsidian/Cursor lesson, earned again here.
 #
-# REWRITTEN 2026-09-03 (prd §581). Everything below used to guard the deck, the
+# REWRITTEN 2026-09-03. Everything below used to guard the deck, the
 # capsule, the greeting, the kept pills, the Send-to chips, the brief nav, the
 # receipt paper and the turn disc. All of them are deleted with the chat they
 # belonged to, so guarding them would be a suite proving a surface that is not
@@ -128,14 +128,14 @@ guard_absent() {
   else print "  ok   $what"; fi
 }
 
-# ---- THE KEYCHAIN IS NOT READ PER KEYSTROKE (prd §579) ------------------
+# ---- THE KEYCHAIN IS NOT READ PER KEYSTROKE ------------------
 # The foot's body reads `draft`, so a Keychain read there fires on every
 # character typed.
 guard_absent "the foot reads no key from the Keychain" "$WORK/composer.nc" \
       'AgentKey\.configured'
 
-# ---- THE FOOT IS ONE KEY (prd §973) -------------------------------------
-# The verb changes and the key stays, so a glyph that changes MORPHS (§867)
+# ---- THE FOOT IS ONE KEY -------------------------------------
+# The verb changes and the key stays, so a glyph that changes MORPHS
 # instead of one key hard-cutting to another. Five `AgentWideKey`s in the slot
 # was five identities, and nothing could travel between them.
 foot_keys=$(awk '/private var footSlot/,/^    }$/' "$WORK/composer.nc" | grep -c 'AgentWideKey(')
@@ -204,9 +204,9 @@ guard "the line takes its ground from AskSubject, never its own words" \
 # of a screen ONCE; on a row you tap to switch back and forth it fires every
 # time, twice if you change your mind. The press already has a spring and a
 # haptic, and the state is carried by the mark and by the line above it.
-# NO RETRY ON A LIVE JOB (§580): a second identical job on an agent that can act
+# NO RETRY ON A LIVE JOB: a second identical job on an agent that can act
 # can act twice.
-# The foot draws ONE key and `footVerb` chooses what it says (prd §973), so
+# The foot draws ONE key and `footVerb` chooses what it says, so
 # the retry check reads both.
 SLOT=$(awk '/private var footSlot/,/^    }$/' "$WORK/composer.nc"; \
        awk '/private var footVerb/,/^    }$/' "$WORK/composer.nc")
@@ -214,7 +214,7 @@ print -r -- "$SLOT" | grep -qiE 'retry|resend' \
   && { print -u2 "  ✗ drift: the foot offers a retry — a live job must never be re-sent"; exit 1 }
 print "  ok   the foot offers no retry"
 
-# ---- A STOP LEAVES NO TOMBSTONE (prd §580) ------------------------------
+# ---- A STOP LEAVES NO TOMBSTONE ------------------------------
 guard "stop and edit are one withdrawal with two answers about your words" \
       "$WORK/composer.nc" 'if keepingWords \{'
 WITHDRAW=$(awk '/private func withdrawAsk/,/^    }$/' "$WORK/composer.nc")
@@ -222,7 +222,7 @@ print -r -- "$WITHDRAW" | grep -q 'Insight' \
   && { print -u2 "  ✗ drift: a withdrawal settles a card — the tombstone the user called weird"; exit 1 }
 print "  ok   a withdrawal leaves no tombstone"
 
-# ---- THE ANSWER IS THE SCREEN (prd §581) --------------------------------
+# ---- THE ANSWER IS THE SCREEN --------------------------------
 # The question folds to a caption and the reply's first sentence takes the
 # display rung. The user's verdict on every version before this one was that
 # the text "blends into the question and bankr name" — three things in one
@@ -250,7 +250,7 @@ guard "prose is recognised only as a lone Insight" "$WORK/reply.nc" \
 guard "a growing document is never mistaken for prose" "$WORK/reply.nc" \
       'els.count == 2'
 
-# ---- ONE ANSWER ON THE PAPER (prd §581a item 6) -------------------------
+# ---- ONE ANSWER ON THE PAPER -------------------------
 # The roll is retired. Reported on a device: "you can't tell what is history
 # and what isn't" and "scrolling up is confusing to a user" — a settled answer
 # and an earlier one were drawn identically, and the gesture that reached the
@@ -269,7 +269,7 @@ guard_absent "the dated roll does not return" "$WORK/composer.nc" \
 guard_absent "no sheet of earlier questions returns" "$WORK/composer.nc" \
       'private var earlierSheet'
 
-# ---- THE RETIRED CHROME STAYS RETIRED (prd §581) ------------------------
+# ---- THE RETIRED CHROME STAYS RETIRED ------------------------
 # Each of these was a part added to fix the chat, and together they were the
 # confusion. A return needs an argument, not an omission.
 for dead in draftCrown keptAskPills takeChips briefNav agentChoiceHeader \
@@ -288,16 +288,16 @@ guard_absent "the ask capsule stays deleted" "$WORK/composer.nc" \
   && { print -u2 "  ✗ drift: the capsule's file is back"; exit 1 }
 print "  ok   both retired picker files stay deleted"
 
-# ---- THE BLUE GROUND IS GONE (prd §581) ---------------------------------
+# ---- THE BLUE GROUND IS GONE ---------------------------------
 # §577 turned the whole surface `DS.tint` while a keyed ask was out; §577b
 # pulled it back to the wait after "we really went overkill with all this
 # blue". The one saturated block left is the armed verb, which is §563's budget
 # spent on something you can act on.
 guard_absent "nothing paints the surface blue" "$WORK/composer.nc" \
       'chrome.askOnTint = (now|true)'
-# The flag itself went with the ask's blue ground (prd §1385): nothing reads or
+# The flag itself went with the ask's blue ground: nothing reads or
 # writes it, so there is no stale blue to clear.
-guard_absent "the tint flag is gone with the blue ground (prd §1385)" \
+guard_absent "the tint flag is gone with the blue ground" \
       "$WORK/composer.nc" 'askOnTint'
 
 print "  ok   AskDestination — assertions, mutations and drift guards"

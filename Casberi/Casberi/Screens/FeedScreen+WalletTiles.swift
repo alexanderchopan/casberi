@@ -2,10 +2,10 @@ import SwiftUI
 import SwiftData
 
 // The wallet's tiles section and the readings it draws from, split out of
-// FeedScreen.swift (prd §718). Nothing here changed but the file it lives
+// FeedScreen.swift. Nothing here changed but the file it lives
 // in and, where another file reads a member, its access level.
 extension FeedScreen {
-    /// The wallet this room is scoped to (prd §128, widened by §356) — nil is
+    /// The wallet this room is scoped to (widened by §356) — nil is
     /// "All". Scopes the balance lede, holdings treemap, NFT strip and the
     /// rows to one watched wallet.
     ///
@@ -17,7 +17,7 @@ extension FeedScreen {
     /// change and why no wallet room but the balance room could be narrowed at
     /// all. Held on the shell, one scope now spans the whole category.
     ///
-    /// **An ADDRESS only (prd §1048b).** The menu also picks an app the Wallet
+    /// **An ADDRESS only.** The menu also picks an app the Wallet
     /// folded in (`RoomAccounts`), scoped as `seat:<name>`; every reader of
     /// this property means an address, so a seat reads as nil here and as
     /// `selectedSeat` below.
@@ -26,13 +26,13 @@ extension FeedScreen {
         nonmutating set { chrome.walletScope = newValue }
     }
 
-    /// Following lit as a group (prd §1536): every wallet you follow at once,
+    /// Following lit as a group: every wallet you follow at once,
     /// read as neither an address nor an app.
     var walletOnFollowing: Bool { WalletWhose.isFollowing(chrome.walletScope) }
 
     /// The wallets Following stands for, when it is lit; nil otherwise.
     /// The Wallet holds your own account and nothing else, and no read is
-    /// on its way: the new person's Home (prd §1809).
+    /// on its way: the new person's Home.
     var walletOnlyYourEmptyAccount: Bool {
         guard let own = YourAccountDemo.shownAddress, holdingsReads == 0, !walletOnFollowing else { return false }
         return WalletStore.shared.addresses.allSatisfy { WalletWatch.sameAddress($0.address, own) }
@@ -40,7 +40,7 @@ extension FeedScreen {
 
     var walletFollowingOnly: [String]? { walletOnFollowing ? WalletWhoseSwitch.followed : nil }
 
-    /// **ALL IS YOUR MONEY (prd §1969):** with nothing picked, the wallets
+    /// **ALL IS YOUR MONEY:** with nothing picked, the wallets
     /// you follow are left out — your account's line, never theirs. Nil
     /// while you follow nobody (nothing to leave out).
     var walletOwnOnly: [String]? {
@@ -50,7 +50,7 @@ extension FeedScreen {
         return wallet.addresses.map(\.address).filter { a in !followed.contains { WalletWatch.sameAddress($0, a) } }
     }
 
-    /// The wallets All leaves out: every one you follow (prd §1969).
+    /// The wallets All leaves out: every one you follow.
     var walletExcluded: [String]? {
         guard walletOnAll else { return nil }
         let followed = FollowedNews.followed
@@ -65,7 +65,7 @@ extension FeedScreen {
     /// Nil once the app is disconnected: a pick that is no longer in the menu
     /// reads as All, as an unwatched address does (`onChange(of: wallet.addresses)`).
     var selectedSeat: RoomAccounts.Seat? {
-        // An app with no pick (prd §1738) is never a scope, whatever a stored
+        // An app with no pick is never a scope, whatever a stored
         // pick or a launch hook names.
         guard let seat = RoomAccounts.seat(chrome.roomScope(source), in: source), seat.picks,
               RoomAccounts.isConnected(seat, names: connectedSeatNames) else { return nil }
@@ -73,7 +73,7 @@ extension FeedScreen {
     }
 
     /// The portfolio the box and Holdings state: the whole read, or the picked
-    /// app's slice of it (prd §1048b). Sliced HERE as well as when the read
+    /// app's slice of it. Sliced HERE as well as when the read
     /// lands, because a read that landed before the pick would otherwise put
     /// the whole Wallet's total under one app's name (measured: "$44K" over
     /// a card app, which holds nothing in the total). `scoped` is idempotent.
@@ -85,7 +85,7 @@ extension FeedScreen {
     /// The same, with the tokens you hid still in: what Holdings' Hidden row
     /// counts and brings back.
     var portfolioUnhidden: WalletPortfolio? {
-        // **NEVER ANOTHER ACCOUNT'S TOTAL (prd §1587).** Read for a scope
+        // **NEVER ANOTHER ACCOUNT'S TOTAL.** Read for a scope
         // since left, it waits for this scope's own read rather than stand
         // under the new account's name.
         guard portfolio == nil || portfolioScope == chrome.walletScope else { return nil }
@@ -107,7 +107,7 @@ extension FeedScreen {
     }
 
     /// Whether an app the menu picked records a balance line of its own:
-    /// Privy, whose store notes its shown total per read (prd §1194). Every
+    /// Privy, whose store notes its shown total per read. Every
     /// other app's money is read with no history, so it draws no line.
     func seatKeepsLine(_ seat: RoomAccounts.Seat) -> Bool {
         seat.source == PrivyHomeFeed.source
@@ -117,7 +117,7 @@ extension FeedScreen {
         seatKeepsLine(seat) ? PrivyHomeStore.shared.valueSamples : []
     }
 
-    /// An app's share of the Wallet's money. Safe is no pick (prd §1738): a
+    /// An app's share of the Wallet's money. Safe is no pick: a
     /// Safe's money is its address's, picked as any account is.
     static func slice(_ whole: WalletPortfolio, for seat: RoomAccounts.Seat) -> WalletPortfolio {
         whole.scoped(to: seat)
@@ -128,8 +128,7 @@ extension FeedScreen {
         Set(bridges.bridges.filter { $0.status != .paused }.map(\.name))
     }
 
-    /// WHAT IS NOT IN THE WALLET TOTAL, named and nothing more (prd §827,
-    /// §828, §1416) — nil when every followed chain answered and priced.
+    /// WHAT IS NOT IN THE WALLET TOTAL, named and nothing more — nil when every followed chain answered and priced.
     var walletTotalNote: String? {
         var parts: [String] = []
         if !unreadableChains.isEmpty {
@@ -138,12 +137,12 @@ extension FeedScreen {
         if !unpricedChains.isEmpty {
             parts.append(unpricedChains.joined(separator: ", "))
         }
-        // Cash in a currency Kraken can't price (prd §1048). Combined read
+        // Cash in a currency Kraken can't price. Combined read
         // only, so a scoped page never carries it.
         if walletOnAll, let cash = portfolio?.unpricedCash, !cash.isEmpty {
             parts.append(cash.joined(separator: ", "))
         }
-        // A card balance owed (prd §1078): money the total leaves out on
+        // A card balance owed: money the total leaves out on
         // purpose, named beside it. The combined page only.
         if walletOnAll, let owed = portfolio?.owed, !owed.isEmpty {
             parts.append(owed.joined(separator: ", "))
@@ -180,7 +179,7 @@ extension FeedScreen {
     /// was.
     private static let walletTodayRows = 3
 
-    /// The wallet room's two cards are TRANSLUCENT (prd §160): they sit on the
+    /// The wallet room's two cards are TRANSLUCENT: they sit on the
     /// crown pour, and an opaque surface would punch a hole in the one
     /// atmospheric move the shell makes. One constant so the balance card and
     /// the holdings card can never drift apart.
@@ -224,7 +223,7 @@ extension FeedScreen {
     ///     and a shadowed name here would be a silent wrong figure.
     ///   - streamTotal: how many rows the stream holds in all, for the card's
     ///     own door.
-    // **NOT `private` (prd §747).** The crown rides the account card now, and
+    // **NOT `private`.** The crown rides the account card now, and
     // that card is built in `FeedScreen+WalletRoom.swift` — `private` is
     // file-scoped in Swift, so an extension in another file cannot see it.
     @ViewBuilder
@@ -232,7 +231,7 @@ extension FeedScreen {
                                     latest: [Thing] = [],
                                     streamTotal: Int = 0,
                                     // **THE SPARKLINE IS HOME'S VISUAL, not the
-                                    // room's furniture (prd §483, user ruling:
+                                    // room's furniture (user ruling:
                                     // "above the toggles is always a visual of
                                     // some kind and then a list below it").**
                                     // Every scope owns one drawing and one
@@ -242,18 +241,18 @@ extension FeedScreen {
                                     // room never stacks two large drawings.
                                     drawsChart: Bool = true) -> some View {
         // Scoped to the selected wallet's own value line, else the combined
-        // portfolio line (prd §128). Both start honest — nil until two aligned
+        // portfolio line. Both start honest — nil until two aligned
         // samples exist (TokenChart.from guards ≥2) — but the NUMBER no longer
-        // waits on them (prd §155): the live total leads, the line joins.
+        // waits on them: the live total leads, the line joins.
         // An app the menu picked has no recorded line of its own (samples are
         // per watched address), so its box states the number and draws no
         // line rather than the whole Wallet's under one app's name.
-        // Privy records its shown total per read (prd §1194), so its pick
+        // Privy records its shown total per read, so its pick
         // draws that line.
         let samples = walletBoxSamples
         // Whether the record draws a LINE at all — the gates below ask only
-        // that. The window over it is `WalletWindowed`'s, around the headline
-        // (prd §1716): every offered window holds two samples or more, so the
+        // that. The window over it is `WalletWindowed`'s, around the headline:
+        // every offered window holds two samples or more, so the
         // whole record's line is nil exactly when the window's is.
         let chart = TokenChart.from(samples: samples)
         // **TACIT COUNTS HERE AS ON HOME (user, 2026-11-27: "i have 90 public
@@ -268,7 +267,7 @@ extension FeedScreen {
         // Gathered ONCE — the gate below and the strip inside both read it,
         // and a computed property would re-walk every book on each body pass.
         let composition = selectedSeat == nil ? walletComposition : WalletComposition()
-        // The composition earns the card on its own (prd §240): a wallet whose
+        // The composition earns the card on its own: a wallet whose
         // money is entirely in protocols — everything supplied to Aave, or a
         // Hyperliquid account with an empty EVM wallet — has no priced
         // holdings and no warnings, so without this the one surface that
@@ -279,7 +278,7 @@ extension FeedScreen {
         // never render at all.
         if chart != nil || total != nil || !warnings.isEmpty || !composition.isEmpty
             || !latest.isEmpty {
-                            // ONE card (prd §212, 2026-07-25) — the balance, the per-wallet
+                            // ONE card (2026-07-25) — the balance, the per-wallet
                 // split, and the security read. Three parcels of equal weight
                 // until this pass, and they were never three subjects: "what's
                 // it worth", "whose is it", "is it okay" are the questions of a
@@ -325,7 +324,7 @@ extension FeedScreen {
                         // chevron; the number just states itself.
                         // "Wallets" only when that's all it is (2026-07-31).
                         // This number merges connected exchange balances and
-                        // staked-validator ETH (§163), and a caption naming
+                        // staked-validator ETH, and a caption naming
                         // wallets over a total that isn't only wallets is the
                         // honesty rule's own failure mode — a true-sounding
                         // phrase that isn't describing what it counts.
@@ -335,7 +334,7 @@ extension FeedScreen {
                         // it walks the portfolio's holders, so re-deriving it
                         // here would do that twice per body pass.
                         let hasBreakdown = !chips.isEmpty && walletOnAll
-                        // SCOPED, THIS LINE IS THE WALLET'S NAME (prd §450).
+                        // SCOPED, THIS LINE IS THE WALLET'S NAME.
                         // The rail above stopped captioning its faces on the
                         // strength of this slot existing — so when it is set,
                         // it outranks both of the descriptive captions below,
@@ -349,11 +348,11 @@ extension FeedScreen {
                         let scoped = selectedWallet.map {
                             WalletScopeRail.caption(for: $0, in: wallet.addresses)
                         }
-                        // **THE WINDOW IS THE CROWN'S OWN (prd §1716).** The
+                        // **THE WINDOW IS THE CROWN'S OWN.** The
                         // 7d · 30d · Followed pick is `@State` inside this
                         // wrapper, so it re-draws the line whatever the row
                         // above rebuilds; it lived on `FeedScreen` and the box,
-                        // keyed on its total (§1403), never saw it change.
+                        // keyed on its total, never saw it change.
                         WalletWindowed<WalletBalanceHeadline>(samples: samples) { w in
                         // Holdings' opening draws its longest window and no
                         // chips (owner, 2026-12-15): All · Private · Public
@@ -379,7 +378,7 @@ extension FeedScreen {
                             // (user, prd §483: *"should we get rid of this
                             // since user is on 'All'? is it redundant?"* — yes).
                             // Scoped, this is the wallet's own name and is the
-                            // only place it appears (§450). Unscoped it read
+                            // only place it appears. Unscoped it read
                             // "Across your accounts", which is precisely what
                             // the lit "All" on the rail below already says —
                             // and a bare figure is what Apple Card and Stocks
@@ -399,27 +398,27 @@ extension FeedScreen {
                             // the venue rail with nothing in it.
                             hidesEmptyCaption: true,
                             // No mover line and a shorter chart — see the
-                            // parameters' own docs (prd §483).
+                            // parameters' own docs.
                             whose: drawsChart && WalletWhoseSwitch.shows(chrome),
                             mover: nil,
-                            // THE DATE, WHEN THERE IS ONE (prd §825). Non-nil
+                            // THE DATE, WHEN THERE IS ONE. Non-nil
                             // only while the crown is standing on the wallets'
                             // last known reading because the chains could not
                             // be reached — see `WalletIngest.portfolioRead`.
                             asOf: portfolio?.asOf,
-                            // WHAT IS NOT IN THIS NUMBER (prd §827).
-                            // Two facts, two sentences (prd §828): a chain that
+                            // WHAT IS NOT IN THIS NUMBER.
+                            // Two facts, two sentences: a chain that
                             // did not answer, and one that answered and could
                             // not be priced. Both are out of the number.
                             note: walletTotalNote,
                             format: { WalletValue.money($0) },
-                            // The window as words (prd §920) — the same pass
+                            // The window as words — the same pass
                             // `RoomHomeCrown` makes.
                             window: drawsChart ? active.windowWord(since: windowed.first?.at) : nil,
                             dates: opens ? windowed.map(\.at) : [],
                             drawsChart: drawsChart,
                             drawsReading: drawsChart,
-                            // **DERIVED, not 96 (prd §588).** §483 set this
+                            // **DERIVED, not 96.** §483 set this
                             // to 96 to buy a third transaction row; §588 buys
                             // that row back from the row itself instead, and
                             // gives the line the box. A literal here is a
@@ -453,11 +452,11 @@ extension FeedScreen {
                             onColor: false)
                         }
                     }
-                    // Whose the number is (prd §212) — only unscoped and only
+                    // Whose the number is — only unscoped and only
                     // with more than one wallet carrying a real line, exactly
                     // the guard the retired "Each wallet" card kept. A tap
                     // scopes the whole feed, the move the switcher bar makes.
-                    // THE VALUE PILLS ARE GONE (user ruling, prd §483,
+                    // THE VALUE PILLS ARE GONE (user ruling,
                     // 2026-08-26: *"drop the value pills"*). They named each
                     // wallet's own total under the crown — and once the scope
                     // rail moved out of the pinned chrome and into the content
@@ -484,7 +483,7 @@ extension FeedScreen {
                 // misalignment you see before you can name it. The number now
                 // leads on the same line as the headings that follow it, which
                 // is where a bare hero sits in Stocks and in Apple Card.
-                // NO TOP PADDING (prd §953): the crown lives in the chassis'
+                // NO TOP PADDING: the crown lives in the chassis'
                 // fixed box, which is its own air — the top s2 put the Wallet's
                 // number 8pt below every devnet crown and every section's
                 // figure. The bottom s2 went with it: the box holds the height.
@@ -568,23 +567,22 @@ extension FeedScreen {
             // `padded: false` because this crown sets no horizontal padding of
             // its own, so the scope slot's pad would put these words 16pt right
             // of the balance they stand in for. The HEIGHT is not switched: the
-            // 300pt box is Home's again (§760) and this fills it.
-            // With no account at all, the box is where the first starts
-            // (prd §1364).
+            // 300pt box is Home's again and this fills it.
+            // With no account at all, the box is where the first starts.
             if walletAccountSlots.allSatisfy(\.id.isEmpty) {
                 WalletStartFigure()
                     .modifier(rowEntrance(0))
             } else if walletOnlyYourEmptyAccount {
                 // Your account, made on the first open, with nothing in it
-                // yet (prd §1809): the way to put money in, never "No
+                // yet: the way to put money in, never "No
                 // balance yet" over a drawing of nothing.
                 WalletStartFigure(made: true)
                     .modifier(rowEntrance(0))
             } else {
-                // Still reading says so, never "No balance yet" (prd §1587).
+                // Still reading says so, never "No balance yet".
                 WalletScopeEmptyFigure(section: .home, padded: false, reading: holdingsReads > 0)
                     // An account with nothing read yet still offers the way
-                    // back to Everything (prd §1526): the switch at the foot.
+                    // back to Everything: the switch at the foot.
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .overlay(alignment: .bottomLeading) {
                         if drawsChart { WalletWhoseSwitch() }
@@ -595,7 +593,7 @@ extension FeedScreen {
     }
 
     /// "Mostly ETH · +$310" — the top attributed mover, in the scope the feed
-    /// is standing in (prd §155). The delta pill says the line moved; this says
+    /// is standing in. The delta pill says the line moved; this says
     /// what moved it, off the same per-token snapshots. nil whenever the record
     /// can't attribute honestly yet — most of all on a young history, where no
     /// snapshot pair exists to difference. (This line is now the only "what
@@ -623,7 +621,7 @@ extension FeedScreen {
                                aztecStaking: walletLive.aztecStaking)
     }
 
-    /// The per-wallet split as chip entries (prd §212, 2026-07-25) — value
+    /// The per-wallet split as chip entries (2026-07-25) — value
     /// types keyed by address, so the ForEach behind them never reads a live
     /// `@Model` (the crash class the CLAUDE.md ForEach rule guards).
     ///

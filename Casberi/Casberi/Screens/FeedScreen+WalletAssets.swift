@@ -1,7 +1,7 @@
 import SwiftUI
 
 extension FeedScreen {
-    /// A balance the last check proved does not match the chain (prd §1569a, §1825).
+    /// A balance the last check proved does not match the chain.
     static var mismatchWords: String { String(localized: "Doesn't match Ethereum") }
     /// The check could not run (2026-12-08): grey, as nothing is known wrong.
     static var uncheckedWords: String { String(localized: "Not checked against Ethereum") }
@@ -11,12 +11,12 @@ extension FeedScreen {
         NSDecimalNumber(decimal: (Decimal(string: units) ?? 0) / pow(10, decimals)).doubleValue
     }
 
-    /// **EVERYTHING YOU HOLD, BY TOKEN (prd §2015).** What Public and Private
+    /// **EVERYTHING YOU HOLD, BY TOKEN.** What Public and Private
     /// list, regrouped: each public token on each network, what is lent, Round-ups,
     /// and each private place's tokens. Money the total does not count
     /// (being checked, not approved, public on Aztec) is carried uncounted.
     ///
-    /// **ONE HOLDING, ONE SET OF WORDS AND ONE DOOR (prd §2048).** Each entry
+    /// **ONE HOLDING, ONE SET OF WORDS AND ONE DOOR.** Each entry
     /// says the fact its row says under its place, and `opens` holds what
     /// that row opens, by the entry's `key`: opened on All, a token's places
     /// read and act as Private and Public do. No entry says "Private": four
@@ -141,7 +141,7 @@ extension FeedScreen {
                               amount: h.decimals.map { Self.wholeUnits(h.publicUnits ?? "0", decimals: $0) },
                               usd: aztec.usd(h, units: h.publicUnits) ?? 0, counted: false))
                 }
-                // On its way in; with no gas its claim waits on you (prd §2043).
+                // On its way in; with no gas its claim waits on you.
                 for deposit in aztec.arriving {
                     let dry = AztecGas.state == .none
                     add(Entry(symbol: deposit.symbol, place: place.name,
@@ -153,7 +153,7 @@ extension FeedScreen {
             case Self.homeTacitPlace:
                 let tacit = TacitAccount.shared
                 guard let reading = tacit.reading, tacit.countedUSD != nil else { continue }
-                // Its ETH states what is held; its verbs are Move's (§1981).
+                // Its ETH states what is held; its verbs are Move's.
                 if reading.ethAll > 0 {
                     add(Entry(symbol: "ETH", place: place.name, amount: reading.ethAll, usd: tacit.usd ?? 0),
                         opens: { walletOpenHolding(walletTacitCoinHolding("ETH", amount: reading.ethAll, usd: tacit.usd, mask: mask)) })
@@ -205,7 +205,7 @@ extension FeedScreen {
     }
 
     /// "3 under $10": a place's small rows, or All's, folded into
-    /// one line that opens them in place (prd §2015).
+    /// one line that opens them in place.
     func walletSmallFoldRow(count: Int, usd: Double, mask: String?, open: @escaping () -> Void) -> some View {
         let figure = mask ?? WalletValue.exactMoney(usd)
         return Button {

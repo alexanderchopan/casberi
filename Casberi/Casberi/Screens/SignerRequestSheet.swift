@@ -3,14 +3,14 @@ import os
 import SwiftUI
 import UIKit
 
-/// **The Signer is asked (prd §1447 item 17).** An operation that needs both
+/// **The Signer is asked.** An operation that needs both
 /// keys shows its WalletConnect link here: a code to scan with the Signer's
 /// wallet on another device, a door into whichever wallet on this one takes
 /// the link (user: "it can be open wallet … i just signed in rainbow each
 /// time today"), the link to paste into any other. It closes itself when the
 /// answer comes.
 ///
-/// **IT CAN BE LEFT (prd §1601, user: "when there is a failed send b/c my
+/// **IT CAN BE LEFT (user: "when there is a failed send b/c my
 /// other wallet didn't sign, the screen is frozen in casberi").** Cancel, or
 /// pulling the sheet down, stops the ask at once; a wallet that turns the
 /// connection down ends it too. A Signer already paired is asked again with
@@ -21,7 +21,7 @@ struct SignerRequestSheet: View {
     @State private var copiedInstead = false
     /// A wallet was opened from here, so an answer is on its way.
     @State private var opened = false
-    /// The wallets on this phone with their own link (prd §1644), asked once.
+    /// The wallets on this phone with their own link, asked once.
     @State private var installed: [SignerSwitch.Wallet] = []
     /// A phone cannot scan its own screen (user: "it's only relevant if you
     /// had another phone"): there the wallet on this phone leads and the code
@@ -41,7 +41,7 @@ struct SignerRequestSheet: View {
                 // a wallet has been opened.
                 if !ask.reads || ask.link == nil || opened { waiting }
                 // No answer yet: the same question again, and the wallet
-                // reopened onto it (prd §1609).
+                // reopened onto it.
                 if ask.canAskAgain {
                     DSDoorRow(icon: "arrow.clockwise", label: "Ask again") { ask.again() }
                 }
@@ -75,7 +75,7 @@ struct SignerRequestSheet: View {
         }
     }
 
-    /// A Signer paired before: no code, its wallet asked again (prd §1601).
+    /// A Signer paired before: no code, its wallet asked again.
     @ViewBuilder private var kept: some View {
         Text(signer.map { String(localized: "Approve in the wallet holding \(AddressTail.short($0, wholeUpTo: 4)).") }
              ?? String(localized: "Approve in your wallet."))
@@ -144,7 +144,7 @@ struct SignerRequestSheet: View {
         }
     }
 
-    /// One door per wallet on this phone, onto its own link (prd §1644: the
+    /// One door per wallet on this phone, onto its own link (the
     /// bare `wc:` link went to whichever app claims it, Rainbow on the
     /// user's phone, and no other could be picked); none, the `wc:` door.
     @ViewBuilder private func doors(_ url: URL) -> some View {
@@ -208,9 +208,8 @@ struct SignerRequestSheet: View {
         return UIImage(cgImage: cg)
     }
 
-    /// The account's Signer asked through its own wallet (prd §1447 item 17,
-    /// §1455): the sheet raised with the pairing link (or, paired before, the
-    /// wallet's door, §1601), taken down when the wallet answers, refuses,
+    /// The account's Signer asked through its own wallet: the sheet raised with the pairing link (or, paired before, the
+    /// wallet's door), taken down when the wallet answers, refuses,
     /// the wait runs out or the person cancels. Every way it ends is said in
     /// words, never "Not sent" alone.
     static func coSigner(owner: String, chainId: Int) -> YourAccountChain.CoSigner {
@@ -228,7 +227,7 @@ struct SignerRequestSheet: View {
         }
     }
 
-    /// How an ask of the Signer ended, when it did not sign (prd §1601).
+    /// How an ask of the Signer ended, when it did not sign.
     static func words(_ error: Error) -> String {
         if error is CancellationError { return String(localized: "Cancelled, so nothing was sent") }
         switch error as? YourAccountSignerLink.Failure {
@@ -242,7 +241,7 @@ struct SignerRequestSheet: View {
 
     /// `work` with the sheet it raises (`SignerAsk`): Cancel or pulling the
     /// sheet down cancels `work` and throws `CancellationError`; the sheet
-    /// comes down however `work` ends (prd §1601).
+    /// comes down however `work` ends.
     static func asking<T: Sendable>(signer: String?, title: String? = nil, reads: Bool = false,
                                     _ work: @escaping @Sendable (SignerAsk) async throws -> T) async throws -> T {
         let ask = await MainActor.run { SignerAsk(signer: signer, title: title, reads: reads) }
@@ -262,7 +261,7 @@ struct SignerRequestSheet: View {
         }
     }
 
-    /// One scan for several networks (prd §1456): the wallet is paired on
+    /// One scan for several networks: the wallet is paired on
     /// the first network's ask, for every network the batch names, and each
     /// later ask rides the same session; `finish` tears it down.
     actor Batch {
@@ -306,7 +305,7 @@ struct SignerRequestSheet: View {
                         held.withLock { $0 = current }
                     }
                     do {
-                        // Asked with the sheet up and its Cancel (prd §1601), as
+                        // Asked with the sheet up and its Cancel, as
                         // a kept session is: no second scan, a way out, shown
                         // once the request is out and its switch is heard.
                         return try await YourAccountSignerLink.request(current, typedData: typedData, chainId: chainId,
@@ -334,8 +333,8 @@ struct SignerRequestSheet: View {
         }
     }
 
-    /// A wallet chosen as the Signer (prd §1457): scanned once, its first
-    /// address taken once it signs the proof (§1516), the session closed.
+    /// A wallet chosen as the Signer: scanned once, its first
+    /// address taken once it signs the proof, the session closed.
     static func choose(on chainIds: [Int], account: String) async throws -> String {
         try await asking(signer: nil) { ask in
             let pairing = try await YourAccountSignerLink.connect(signer: nil, chainIds: chainIds) { ask.pair($0) }
@@ -345,7 +344,7 @@ struct SignerRequestSheet: View {
         }
     }
 
-    /// A typed address proven before it is added (prd §1516): its wallet
+    /// A typed address proven before it is added: its wallet
     /// connects as that address and signs the proof.
     static func prove(signer: String, on chainIds: [Int], account: String) async throws {
         try await asking(signer: signer) { ask in
@@ -392,14 +391,14 @@ struct SignerRequestSheet: View {
 }
 
 /// What the Signer sheet shows while the Signer is asked, and the way out
-/// of it (prd §1601): a pairing's link, or a kept session's wallet door.
+/// of it: a pairing's link, or a kept session's wallet door.
 /// Raised on the first of either; Cancel stops the ask through `stop`.
 @MainActor @Observable
 final class SignerAsk {
-    /// Nil while one is being chosen (prd §1457): any wallet's first address.
+    /// Nil while one is being chosen: any wallet's first address.
     let signer: String?
     /// The sheet's title when the ask is not the Signer co-signing a send
-    /// (an app's sign-in or send by the co-signer, prd §1700l item 12).
+    /// (an app's sign-in or send by the co-signer).
     let title: String?
     private(set) var link: URL?
     private(set) var door: URL?
@@ -408,12 +407,12 @@ final class SignerAsk {
     /// Ask again is offered once the wallet has had `askAgainAfter` to answer.
     private(set) var canAskAgain = false
     static let askAgainAfter: Duration = .seconds(10)
-    /// Each Ask again, for the request waiting on the wallet (prd §1609).
+    /// Each Ask again, for the request waiting on the wallet.
     let resends = SignerSignal()
-    /// Use another wallet, for the request waiting on the wallet (prd §1644).
+    /// Use another wallet, for the request waiting on the wallet.
     let switches = SignerSignal()
     /// Offered only where an ask listens for it (`offerSwitch`), never a row
-    /// that does nothing (§83).
+    /// that does nothing.
     private(set) var canSwitch = false
     @ObservationIgnored private var offer: Task<Void, Never>?
     @ObservationIgnored var stop: @Sendable () -> Void = {}
@@ -429,7 +428,7 @@ final class SignerAsk {
         self.reads = reads
     }
 
-    /// The ask listens for Use another wallet (prd §1644).
+    /// The ask listens for Use another wallet.
     func offerSwitch() { canSwitch = true }
 
     /// Lets the wallet asked go and pairs another on the same ask (prd
@@ -453,7 +452,7 @@ final class SignerAsk {
     }
 
     /// A Signer paired before: its request is already sent, so on the
-    /// phone its wallet is opened onto it at once (prd §1605); the sheet's
+    /// phone its wallet is opened onto it at once; the sheet's
     /// Open wallet stays for the way back, and a wallet on another device
     /// is approved there.
     func ask(kept door: URL?) {
@@ -513,8 +512,8 @@ final class SignerAsk {
 }
 
 extension YourAccountChain {
-    /// The Signer an operation at both keys asks when its caller named none
-    /// (prd §1456): the account's first Signer on `net`, through the Signer
+    /// The Signer an operation at both keys asks when its caller named none:
+    /// the account's first Signer on `net`, through the Signer
     /// sheet. DEBUG's `-coSignWith` hands a throwaway's test key instead.
     static func defaultCoSigner(_ net: Network, _ account: String) async -> CoSigner? {
         #if DEBUG

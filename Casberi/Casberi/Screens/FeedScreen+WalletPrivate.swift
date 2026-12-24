@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// **PRIVATE, IN HOLDINGS (prd §1554, §2046).** Holdings only SHOWS what is
+/// **PRIVATE, IN HOLDINGS.** Holdings only SHOWS what is
 /// private: each place Home lists, in Home's order, its name and its total,
 /// and every token it holds under it. No verb here: the acts are Move's, and
 /// a row opens its holding's page.
 extension FeedScreen {
 
-    /// One line while a new phone rebuilds it (prd §1567): never a spinner
+    /// One line while a new phone rebuilds it: never a spinner
     /// page, gone when done.
     @ViewBuilder
     var walletRestoringRow: some View {
@@ -23,21 +23,21 @@ extension FeedScreen {
 
     /// What Private reads while it shows: the notes, their prices and yield,
     /// Railgun, and what a new phone has to find again. Holdings starts it,
-    /// whichever view it shows (prd §2046).
+    /// whichever view it shows.
     func walletPrivateRefresh() async {
         let store = PrivateMoneyStore.shared
         await store.refresh()
         await store.readPrices()
         await store.readYield()
         await RailgunHoldings.shared.refresh()
-        // A new phone finds its private money again here (prd §1562, every
+        // A new phone finds its private money again here (every
         // build since §1567): each root's notes from the pool, its fresh
         // addresses walked back. Once per root; the line says so meanwhile.
         // Every root's notes again on a cadence, and what was sent and not
         // seen asked about (the review of 2026-10-26, finding 2).
         await PrivateWatch.findNotes(context: modelContext)
         await FreshReceive.shared.restore()
-        // What a fresh address was paid moves in from here too (prd §1560):
+        // What a fresh address was paid moves in from here too:
         // its row appears as "moving in".
         await FreshReceive.shared.check(context: modelContext)
         // `-claimLinkSample eth|usdc` (DEBUG): a waiting link booked on this
@@ -76,7 +76,7 @@ extension FeedScreen {
         }
     }
 
-    /// The rows under one private place's header (prd §1973 item 7).
+    /// The rows under one private place's header.
     @ViewBuilder
     func walletPrivateGroupRows(_ place: HomePlace, rows: [PrivateMoney.Row], mask: String?) -> some View {
         let store = PrivateMoneyStore.shared
@@ -91,13 +91,13 @@ extension FeedScreen {
             // Your links nobody has claimed: still yours, sent out of here.
             walletClaimLinkRows(mask: mask, prices: store.shownPrices)
         case Self.homeRailgunPlace:
-            // Railgun's tokens (prd §1713, §1721): spendable first, then what
+            // Railgun's tokens: spendable first, then what
             // Railgun's screening has yet to list.
             walletRailgunRows(mask: mask)
         case Self.homeAztecPlace:
             walletAztecRows
             // Its gas and anything it holds in the open stand with the place
-            // they serve (prd §1973 item 8), each line saying which.
+            // they serve, each line saying which.
             walletAztecPublicRows
         case Self.homeTacitPlace:
             walletTacitRow(mask: mask)
@@ -107,12 +107,12 @@ extension FeedScreen {
     }
 
     /// Private money is yours alone: Yours and All, never a followed wallet
-    /// or an app's pick (prd §1590).
+    /// or an app's pick.
     var walletShowsPrivatePlaces: Bool {
         selectedSeat == nil && !walletOnFollowing && (selectedWallet.map(YourAccountDemo.isYours) ?? true)
     }
 
-    /// **WAITING AT A ONE-TIME ADDRESS (prd §1778; a tester, 2026-11-13,
+    /// **WAITING AT A ONE-TIME ADDRESS (a tester, 2026-11-13,
     /// who paid a private address 1,000 USDC and saw no balance anywhere:
     /// "panik").** Money that arrived at a fresh address and has not moved in
     /// showed only under Receive's address. It stands here too: the token,
@@ -161,7 +161,7 @@ extension FeedScreen {
         return Button {
             DSHaptic.selection()
             // Receive, where every address money reached has its Status line
-            // (prd §1946; §1823's pinned address is every live one now).
+            // (§1823's pinned address is every live one now).
             MoveMenu.pick(.receive, chrome)
         } label: {
             HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
@@ -188,13 +188,13 @@ extension FeedScreen {
         .walletListRow()
     }
 
-    /// **RAILGUN'S TOKENS IN THE PRIVATE BLOCK (prd §1713 items 1, 4 and 5,
-    /// §1721).** Network · fact · place, the place last and no inline mark
-    /// (§1718): "DAI — Ethereum · Railgun", the dollars trailing (the amount
+    /// **RAILGUN'S TOKENS IN THE PRIVATE BLOCK (4 and 5,
+    /// §1721).** Network · fact · place, the place last and no inline mark:
+    /// "DAI — Ethereum · Railgun", the dollars trailing (the amount
     /// where Casberi has no price). What Railgun's screening has not yet
     /// listed reads "Private in about an hour", grey, behind a clock: a
     /// state, nobody waiting on you, never amber (item 5). A tap opens Send
-    /// from it, which takes it back to your account (§1721 item 3).
+    /// from it, which takes it back to your account.
     @ViewBuilder
     func walletRailgunRows(mask: String?) -> some View {
         let store = RailgunHoldings.shared
@@ -231,7 +231,7 @@ extension FeedScreen {
         let tacit = TacitAccount.shared
         // Reading, why it could not, what it missed, or how old it is: never
         // an empty place, never an old figure passed off as today's (prd
-        // §2033, §2037). A tap on a warning or a date reads again.
+        // §2033). A tap on a warning or a date reads again.
         if let status = tacit.status {
             walletTacitStatusRow(status)
         }
@@ -245,7 +245,7 @@ extension FeedScreen {
                                 figure: priced(tacit.usd).map { mask ?? WalletValue.exactMoney($0) },
                                 holding: walletTacitCoinHolding("ETH", amount: reading.ethAll, usd: tacit.usd, mask: mask))
             }
-            // **ON ITS WAY, AS RAILGUN'S AND AZTEC'S (prd §1983):** a deposit
+            // **ON ITS WAY, AS RAILGUN'S AND AZTEC'S:** a deposit
             // handed and not yet taken, and TAC going back to public or to
             // another Tacit account, each a grey row behind a clock whose tap
             // opens its steps; a state, nobody waiting on you, never amber.
@@ -256,7 +256,7 @@ extension FeedScreen {
                                       figure: usd.map { mask ?? WalletValue.exactMoney($0) })
             }
             let out = TacitOut.shared
-            // Only once Tacit has it (prd §2044): this row stood from the
+            // Only once Tacit has it: this row stood from the
             // signature on, over a send that never left.
             if out.isOnItsWay {
                 let tac = Double(out.units) / 1e8
@@ -288,7 +288,7 @@ extension FeedScreen {
             if let tac = reading.privateTACAll, tac > 0 {
                 // What the chain's fees added since the first reading that knew
                 // the rate (user, 2026-11-24: "should we show rewards too a
-                // user is earning?"), on the row since its page went (§1981).
+                // user is earning?"), on the row since its page went.
                 let fact = Self.tacitEarnedFact(reading)
                 // **ITS PAGE, AS RAILGUN'S (user, 2026-11-26: "when i press the
                 // tac token in my private tac balance in holdings nothing
@@ -298,7 +298,7 @@ extension FeedScreen {
                 walletTacitLine("TAC", held: WalletValue.held(tac), fact: fact, figure: figure,
                                 holding: walletTacitTACHolding(tac, mask: mask))
             }
-            // **WHAT A FARM PAID BACK (prd §2006):** every other coin the DeFi
+            // **WHAT A FARM PAID BACK:** every other coin the DeFi
             // pool holds for you, its amount, dollars only for Tacit's USD.
             ForEach(reading.defiOthers) { coin in
                 walletTacitLine(coin.name, held: WalletValue.held(coin.amount), fact: nil,
@@ -306,9 +306,9 @@ extension FeedScreen {
                                 holding: walletTacitCoinHolding(coin.name, amount: coin.amount,
                                                                 usd: tacit.usd(coin: coin.name, coin.amount), mask: mask))
             }
-            // **YOUR FARMS (prd §1993):** each position its pair, with the TAC
+            // **YOUR FARMS:** each position its pair, with the TAC
             // it has earned and not claimed; its worth counts in Private. Its
-            // page has Withdraw, Earn's (prd §2006); joining is on Tacit's site.
+            // page has Withdraw, Earn's; joining is on Tacit's site.
             ForEach(reading.farmed ?? []) { position in
                 let figure = priced(tacit.farmUSD(position)).map { mask ?? WalletValue.exactMoney($0) }
                 walletTacitLine(TacitFarms.name(position.pair), held: nil, fact: Self.tacitFarmFact(position), figure: figure,
@@ -444,7 +444,7 @@ extension FeedScreen {
     /// **EVERY TACIT ROW OPENS (2026-12-05 walk: its ETH row pressed and
     /// nothing happened, as TAC's did on 2026-11-26).** Private ETH, or a
     /// coin a farm paid back: its page, its price and moves; the verbs that
-    /// move it are Move's (§1981), so the page lists none.
+    /// move it are Move's, so the page lists none.
     func walletTacitCoinHolding(_ symbol: String, amount: Double, usd: Double?, mask: String?) -> WalletHolding {
         let tacit = TacitAccount.shared
         let usd = tacit.isCurrent ? usd : nil
@@ -455,7 +455,7 @@ extension FeedScreen {
                              line: String(localized: "Tacit chain · Tacit"), verbs: [])
     }
 
-    /// A farm's page, Withdraw on it (prd §2006), from either list.
+    /// A farm's page, Withdraw on it, from either list.
     func walletTacitFarmHolding(_ position: TacitFarms.Position, mask: String?) -> WalletHolding {
         let tacit = TacitAccount.shared
         let name = TacitFarms.name(position.pair)
@@ -466,7 +466,7 @@ extension FeedScreen {
                              verbs: [.tacitFarmWithdraw(lpAsset: position.lpAsset)])
     }
 
-    /// Tacit's one status line (prd §2037): a warning in the attention ink,
+    /// Tacit's one status line: a warning in the attention ink,
     /// a date grey; a tap reads again when nothing is reading.
     @ViewBuilder
     func walletTacitStatusRow(_ status: TacitAccount.Status, named: Bool = false) -> some View {
@@ -505,7 +505,7 @@ extension FeedScreen {
         }
     }
 
-    /// A Tacit move still travelling: TAC's mark dimmed (prd §2048), grey
+    /// A Tacit move still travelling: TAC's mark dimmed, grey
     /// words, its steps on tap.
     /// **YOUR LINKS, WAITING (docs/specs/claim-links-spec.md):** each a
     /// grey row behind its mark, "Link · waiting" or after a week, in amber,
@@ -594,7 +594,7 @@ extension FeedScreen {
     }
 
     /// A Tacit row states what is held; its verbs are Move's (Make private,
-    /// back to public, prd §1976, §1977), so it opens nothing (§1981).
+    /// back to public), so it opens nothing.
     /// A row with a `holding` opens its page; the rest state what is held.
     @ViewBuilder
     private func walletTacitLine(_ symbol: String, held: String?, fact: String?, figure: String?,
@@ -637,7 +637,7 @@ extension FeedScreen {
             door.open()
         } label: {
             HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
-                // Still in Railgun's hour, its mark recedes (prd §2048);
+                // Still in Railgun's hour, its mark recedes;
                 // refused, Privacy Pools' refused glyph and ink.
                 Group {
                     if refused {
@@ -666,9 +666,9 @@ extension FeedScreen {
         .walletListRow()
     }
 
-    /// **WHAT A RAILGUN ROW OPENS (prd §2048):** its page, Send and Swap on
+    /// **WHAT A RAILGUN ROW OPENS:** its page, Send and Swap on
     /// it (user, 2026-11-21; Send opens with your account in To, §1721 item
-    /// 3); still in Railgun's hour, its steps (prd §1787), nothing to move
+    /// 3); still in Railgun's hour, its steps, nothing to move
     /// yet. Its row under Railgun and All's opened token take the one door.
     func walletRailgunDoor(_ h: RailgunHoldings.Held, units: String, line: String?, pending: Bool, refused: Bool = false,
                            mask: String?) -> (holding: WalletHolding, open: () -> Void) {
@@ -696,7 +696,7 @@ extension FeedScreen {
         })
     }
 
-    /// **THE SAVINGS GOAL'S STATUS, IN HOLDINGS (prd §1835, §2046; user:
+    /// **THE SAVINGS GOAL'S STATUS, IN HOLDINGS (user:
     /// "agree roundups and savings goal move there").** The percent the two
     /// private balances have reached, one of All's doors; nil with no goal.
     var walletSavingsGoalPercent: String? {
@@ -712,7 +712,7 @@ extension FeedScreen {
 
     /// The private dollars the balance counts: Privacy Pools' held rows, your
     /// Aztec account's and Railgun's, as the Private section's head adds
-    /// them (prd §1700e, §1721).
+    /// them.
     var walletPrivateUSD: Double {
         let store = PrivateMoneyStore.shared
         let pools = store.rows.filter { $0.kind == .held }
@@ -741,7 +741,7 @@ extension FeedScreen {
         return out
     }
 
-    /// **THE MAP IS TOKENS, WHOLE (prd §1809, user: "if it says public and
+    /// **THE MAP IS TOKENS, WHOLE (user: "if it says public and
     /// private below it whats the point it should be aggregated … of
     /// tokens").** The read counts private money as one venue; the map
     /// folds it back into the tokens it is, so ETH is one tile at all of
@@ -750,7 +750,7 @@ extension FeedScreen {
         WalletIngest.holdingsDoc(shown.foldingPrivate(walletPrivateByToken), appsApart: walletOnAll)
     }
 
-    /// Opens Send privately (prd §1554): to your private balance from the
+    /// Opens Send privately: to your private balance from the
     /// header, from it (the switch on) from a row.
     func walletOpenPrivate(_ mode: PrivateMove.Mode) {
         DSHaptic.selection()
@@ -765,13 +765,13 @@ extension FeedScreen {
         let (glyph, hue, state, stateInk): (String?, Color, String?, Color) = switch row.kind {
         // What earns says so: "1.5% on Aave"; the rate unread, "On Aave".
         // A balance the last check proved does not match the chain says so,
-        // in amber, in place of its line (prd §1569a).
+        // in amber, in place of its line.
         case .held where PrivateMoneyStore.shared.mismatched:
             (nil, DS.textSecondary, Self.mismatchWords, DS.attentionInk)
         case .held: (nil, DS.textSecondary, PrivateMoneyStore.shared.heldRate(row), DS.textSecondary)
-        // Nobody waits on you (prd §1841): grey, behind its own mark dimmed
-        // (prd §2048). Who it waits on, since when and how long it takes
-        // (prd §1938) are its steps' to say.
+        // Nobody waits on you: grey, behind its own mark dimmed.
+        // Who it waits on, since when and how long it takes
+        // are its steps' to say.
         case .waiting: (nil, DS.textSecondary, String(localized: "Being checked"), DS.textSecondary)
         case .refused: ("xmark.circle", DS.destructive, String(localized: "Not approved"), DS.destructiveInk)
         }
@@ -808,9 +808,9 @@ extension FeedScreen {
         .walletListRow()
     }
 
-    /// **WHAT A PRIVACY POOLS ROW OPENS (prd §2048):** its steps while it is
-    /// being checked (prd §1787; nothing to send yet, and Take it back for
-    /// the notes it sums, §1576, §1841), else its page, Send on it (user,
+    /// **WHAT A PRIVACY POOLS ROW OPENS:** its steps while it is
+    /// being checked (nothing to send yet, and Take it back for
+    /// the notes it sums), else its page, Send on it (user,
     /// 2026-11-21). Its row under Privacy Pools and All's opened token take
     /// the one door.
     func walletPrivateDoor(_ row: PrivateMoney.Row, mask: String?, prices: [String: Double])
@@ -818,7 +818,7 @@ extension FeedScreen {
         let store = PrivateMoneyStore.shared
         let figure = mask ?? PrivateMoney.rowUSD(row, prices: prices).map(WalletValue.exactMoney)
             ?? PrivateMoney.figure(row.amount, decimals: row.decimals, symbol: row.symbol)
-        // The notes a waiting row sums: Take it back is theirs (§1576, §1841).
+        // The notes a waiting row sums: Take it back is theirs.
         let notes = store.notes.filter { $0.status == .waiting && $0.symbol == row.symbol && $0.chainId == row.chainId }
         let waits = PrivateMoney.beingChecked(since: notes.map(\.at).min(), usually: store.typicalWait)
         let state: String? = switch row.kind {
@@ -847,7 +847,7 @@ extension FeedScreen {
         })
     }
 
-    /// **A HOLDINGS ROW'S MARK (prd §2048):** the token's own. Money nobody
+    /// **A HOLDINGS ROW'S MARK:** the token's own. Money nobody
     /// is waiting on you for (being checked, on its way) keeps its mark,
     /// dimmed, where a clock stood in for it; a warning keeps its glyph and
     /// its hue (a refusal, money waiting on you).
@@ -915,7 +915,7 @@ extension FeedScreen {
     }
 }
 
-/// **NOT APPROVED, IN NEEDS YOU (prd §1561, narrowed by §1841).** One row
+/// **NOT APPROVED, IN NEEDS YOU (narrowed by §1841).** One row
 /// per deposit 0xBow's ASP refused (or wants a proof of): the red mark,
 /// "0.0001 ETH not approved", and its line is the act, "Take it back": the
 /// ragequit, a public exit to the address the deposit came from
@@ -1016,7 +1016,7 @@ struct WalletPrivateAsks: View {
 
 extension WalletPortfolio {
     /// The portfolio with its one "Private" venue folded into the tokens it
-    /// holds (prd §1809), for the map. The venue's dollars are what moves:
+    /// holds, for the map. The venue's dollars are what moves:
     /// `byToken` gives the shares, so a price read a moment apart never
     /// changes the total. Unchanged with no such venue or nothing priced.
     func foldingPrivate(_ byToken: [String: Double]) -> WalletPortfolio {
@@ -1057,7 +1057,7 @@ extension FeedScreen {
     }
 }
 
-/// **A HOLDINGS ROW'S WORDS (prd §2046, over §1954's two lines):** the name,
+/// **A HOLDINGS ROW'S WORDS (over §1954's two lines):** the name,
 /// then one short fact after it in grey, on one line. The name never gives
 /// way; a fact that does not fit beside it stands under it. Stepped in under
 /// its place the fact always stands under the name (2026-12-14): beside it,
@@ -1078,7 +1078,7 @@ struct WalletLedgerWords: View {
                 stacked(fact, whole: fact.count <= 28 && !typeSize.isAccessibilitySize)
             } else {
                 // One line where both fit; at a large text size the fact goes
-                // under the name whole, never cut mid-word (#608, prd §2046).
+                // under the name whole, never cut mid-word (#608).
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                         nameText.layoutPriority(1)

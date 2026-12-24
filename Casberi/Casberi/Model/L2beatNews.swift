@@ -1,6 +1,6 @@
 import Foundation
 
-// L2BEAT's milestones, parsed from their config repo (prd §428).
+// L2BEAT's milestones, parsed from their config repo.
 //
 // WHY WE PARSE TYPESCRIPT, the §419 answer one product over: L2BEAT publishes machine-
 // readable JSON for RISK (`api.ethbeat.org/v1/projects`) and nothing at all for the timeline. Their
@@ -29,7 +29,7 @@ enum L2beatMilestoneKind: String, Codable, Sendable {
 		}
 	}
 
-	/// Whether this is the half a FOLLOWER gets (prd §428). Incidents are the security feed
+	/// Whether this is the half a FOLLOWER gets. Incidents are the security feed
 	/// and are bundled for every chain; general milestones arrive only for chains you name.
 	var isIncident: Bool { self == .incident }
 }
@@ -167,7 +167,7 @@ enum L2beatMilestoneBook {
 	}
 
 	/// Forget only the keys named — the demo teardown's rule, since a dev install may hold
-	/// real milestones under this same key (prd §401).
+	/// real milestones under this same key.
 	static func forgetDemo(_ keys: [String]) {
 		var map = all()
 		for key in keys { map.removeValue(forKey: key) }

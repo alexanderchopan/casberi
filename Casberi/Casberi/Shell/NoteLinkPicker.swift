@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// LINK SOMETHING YOU KEPT into a note (prd §982) — Apple Notes' `>>` note
+/// LINK SOMETHING YOU KEPT into a note — Apple Notes' `>>` note
 /// link, pointed at everything in the corpus instead of at other notes.
 ///
 /// It writes `[[Exact title]]` into the draft: readable in the field and in a

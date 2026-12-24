@@ -81,7 +81,7 @@ enum SweepClock {
 
     private static var passStart: ContinuousClock.Instant?
     /// `SaveCensus.count` at `beginPass`, so the report can say how many saves
-    /// the pass made — each one re-emits every live `@Query` (prd §623).
+    /// the pass made — each one re-emits every live `@Query`.
     private static var savesAtStart = 0
     private static var requestedAtStart = 0
     private static var openWork = 0
@@ -281,7 +281,7 @@ enum SweepClock {
         let lines = compose()
         lastReport = lines
         for line in lines { NSLog("[Casberi] %@", line) }
-        // The device's own copy (prd §623): the pass as ONE reading — worst
+        // The device's own copy: the pass as ONE reading — worst
         // stall as the number, count/total/saves and the slot charged the most
         // as the note — so Diagnostics can show it with no console attached.
         // Once per pass, from the same lines the log gets.

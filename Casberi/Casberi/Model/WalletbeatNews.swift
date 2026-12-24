@@ -1,6 +1,6 @@
 import Foundation
 
-// Walletbeat's wallet security news, parsed from their registry (prd §419).
+// Walletbeat's wallet security news, parsed from their registry.
 //
 // WHY WE PARSE TYPESCRIPT: Walletbeat publishes machine-readable JSON for RATINGS
 // (`/<wallet>/index.json`) and nothing at all for INCIDENTS — the news pages are rendered
@@ -192,7 +192,7 @@ enum WalletbeatIncidentBook {
 	}
 
 	/// Forget only the slugs named — the demo teardown's rule, since a dev install may hold
-	/// real incidents under this same key (prd §401).
+	/// real incidents under this same key.
 	static func forgetDemo(_ slugs: [String]) {
 		var map = all()
 		for slug in slugs { map.removeValue(forKey: slug) }

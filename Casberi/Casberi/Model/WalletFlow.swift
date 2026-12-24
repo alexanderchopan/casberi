@@ -41,7 +41,7 @@ enum WalletFlow {
         /// band's own scale while pretending to be a measurement.
         let usd: Double?
         /// The token and quantity the transfer was stamped with ("1,000
-        /// MCAT"), split at the boundary by `parseAmount` (prd §727). Read only
+        /// MCAT"), split at the boundary by `parseAmount`. Read only
         /// by `unpricedTokens`: a move nobody priced still has a quantity, and
         /// Home says how much of a token came in without converting it. nil
         /// when the row carried no stamped amount.
@@ -66,7 +66,7 @@ enum WalletFlow {
         /// for every lane but the folded one, whose key is the literal
         /// `"other"`.
         ///
-        /// Added for `WalletFlowRows` (prd §692): a row draws the
+        /// Added for `WalletFlowRows`: a row draws the
         /// counterparty's FACE, and a face needs the address the id already
         /// carries. Derived here rather than re-split in the view, so the two
         /// halves of the id can never disagree about where the colon is — and
@@ -153,7 +153,7 @@ enum WalletFlow {
 
     /// Why `band(legs:predating:)` answered nil — one case per gate, in the
     /// order the gates fire, so the slot can SAY which rather than stand
-    /// empty (2026-09-03, prd §589, user: "the activity chart isn't showing.
+    /// empty (2026-09-03, user: "the activity chart isn't showing.
     /// for me or vitalik").
     ///
     /// A blank slot has four causes that render identically, and only one —
@@ -211,7 +211,7 @@ enum WalletFlow {
     /// The one grouping behind both readers. `band` keeps the floor and the
     /// two-lane minimum, because it is a DIAGRAM sized by dollars (the brief,
     /// the widget); `home` drops both, because a list accounts for its
-    /// unpriced moves by listing them (prd §727).
+    /// unpriced moves by listing them.
     private static func build(legs: [Leg], predating: Int,
                               floor: Bool, minimumLanes: Int) -> Band? {
         let unpriced = legs.filter { $0.usd == nil }.count
@@ -252,8 +252,8 @@ enum WalletFlow {
     /// The token a stamp names, or "" when it names none. A bank's figure
     /// ("$136.00", "£100.00 → €113.79") carries digits but no quantity-space-
     /// symbol, and drawing it as a token mark painted its first two
-    /// characters ("$1") beside every Wise, Apple Wallet and SimpleFIN row
-    /// (prd §1663). A bare unit ("ETH") is still a token.
+    /// characters ("$1") beside every Wise, Apple Wallet and SimpleFIN row.
+    /// A bare unit ("ETH") is still a token.
     static func tokenSymbol(_ text: String) -> String {
         let parsed = parseAmount(text)
         return parsed.amount == nil && text.contains(where: \.isNumber) ? "" : parsed.symbol

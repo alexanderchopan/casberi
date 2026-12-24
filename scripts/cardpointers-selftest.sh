@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# CardPointers wire self-test (prd §420).
+# CardPointers wire self-test.
 #
 # Compiles `Model/CardPointersWire.swift` WHOLE and UNMODIFIED — it is
 # Foundation-only by design — and asserts it against the bytes MEASURED off
@@ -113,7 +113,7 @@ if case .granted(let t) = CardPointersWire.poll(from: ["access_token": "abc", "i
 } else { check(false, "pro token grants") }
 
 // absent is_pro must read as NOT pro — claiming a subscription somebody does
-// not have puts them in front of a room that can never fill (§83)
+// not have puts them in front of a room that can never fill
 if case .granted(let t) = CardPointersWire.poll(from: ["access_token": "abc"]) {
     check(t.isPro == false, "absent is_pro is pessimistic")
 } else { check(false, "token without is_pro still grants") }
@@ -134,7 +134,7 @@ let book = [
     CardPointers.Offer(id: "4", merchant: "Uber",   card: "Chase",     status: .active,  expires: nil,    terms: nil),
     CardPointers.Offer(id: "5", merchant: "Gap",    card: "Chase",     status: .redeemed, expires: at(1), terms: nil),
 ]
-// §487: the head is a sentence and the deadlines, and nothing else. The
+// the head is a sentence and the deadlines, and nothing else. The
 // snoozed Hilton row at 2 days is the discriminating case — it is NEARER than
 // anything active, so a head that leaked it would lead with it.
 if let room = CardPointers.room(offers: book, now: base) {
@@ -165,7 +165,7 @@ let past = [
 check(CardPointers.room(offers: past, now: base)?.deadlines.count == 1,
       "a past date is never a deadline")
 
-// ---------- reading a landed row back (§487) ----------
+// ---------- reading a landed row back ----------
 // A PREFIX STRIP, never a split: the card is its own stored field, and a
 // merchant is allowed to contain the separator.
 check(CardPointers.merchant(title: "Amex Gold · Amazon", card: "Amex Gold") == "Amazon",
@@ -292,7 +292,7 @@ mutate_offer "the merchant is SPLIT on the separator instead of stripped" 's{ret
 
 [ $bad -eq 0 ] || { echo "✗ mutation coverage incomplete"; exit 1; }
 
-# --- drift guards: the wiring the compiled halves cannot prove (prd §487) ---
+# --- drift guards: the wiring the compiled halves cannot prove ---
 #
 # Read from COMMENT-STRIPPED copies. Every one of these files documents the
 # §487 rulings by NAMING the thing it must no longer do ("it used to carry four
@@ -309,7 +309,7 @@ mutate_offer "the merchant is SPLIT on the separator instead of stripped" 's{ret
 # bug costing `ondevice-selftest.sh` a real missed finding).
 strip_comments () { sed -e 's://.*::' "$1"; }
 
-# FeedScreen is split across files (prd §718). Checks read the room as ONE text,
+# FeedScreen is split across files. Checks read the room as ONE text,
 # so a guard can neither fail nor pass because its code moved next door.
 FEED_DIR="$(mktemp -d -t feedscreen)"
 FEED="$FEED_DIR/FeedScreen.swift"
@@ -336,9 +336,8 @@ deny () { # $1 name, $2 file, $3 pattern
 # was written to end, and nothing else in the tree would notice it coming back.
 guard "the room has its own Shape case" "$FEED" 'case "CardPointers":        self = .cardPointers'
 # The room's own deadline buckets (Coming up · No end date · Not active) left
-# with the room: CardPointers folded into the Wallet (prd §1048), whose rows
-# keep the offer's own design (`rowShape`) and whose Coming up is the Wallet's
-# (prd §1059).
+# with the room: CardPointers folded into the Wallet, whose rows
+# keep the offer's own design (`rowShape`) and whose Coming up is the Wallet's.
 # The row's three facts. `summary` is the one that was stored and drawn nowhere
 # for the life of the seat, so it is the guard worth having.
 # Since §744 the terms are the anatomy's line, not `WalletRow`'s subtitle.

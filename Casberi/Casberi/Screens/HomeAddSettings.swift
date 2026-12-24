@@ -65,7 +65,7 @@ enum SettingsAsk: Equatable {
 /// Where a door elsewhere opens the thread.
 enum HomeAddDoor: Equatable { case settings(SettingsAsk?), wallets }
 
-/// **THREE WIPES, THREE VERBS (user, 2026-07-13; prd §425).** Things is your
+/// **THREE WIPES, THREE VERBS (user, 2026-07-13).** Things is your
 /// data, access is the credentials Casberi holds, and the signing key exists
 /// only here: each says exactly what goes and what stays before it goes.
 enum SettingsWipe: Equatable {
@@ -325,7 +325,7 @@ struct OwnNodeLine: Identifiable {
     @MainActor static var all: [OwnNodeLine] {
         let model = OwnNodeModel.shared
         var out: [OwnNodeLine] = []
-        // Your Aztec account reads Aztec (prd §1700f item 3).
+        // Your Aztec account reads Aztec.
         if AztecAccountStore.shared.isShown {
             out.append(OwnNodeLine(id: OwnNodeStore.aztecKey, name: String(localized: "Aztec"), mark: "brand-aztec",
                                    check: { await model.checkAztec() }))
@@ -442,7 +442,7 @@ private struct SettingsData: View {
                 SettingsLine(name: String(localized: "Delete"), ink: DS.destructiveInk) { go(.delete, SettingsAsk.delete.words) }
             }
             .settingsPlate()
-            // An end-to-end claim needs Advanced Data Protection (prd §277).
+            // An end-to-end claim needs Advanced Data Protection.
             if icloudSync {
                 DSFootnote("End-to-end only with Advanced Data Protection.")
                     .padding(.horizontal, DSThreadBubble.padH)
@@ -456,7 +456,7 @@ private struct SettingsData: View {
     }
 
     /// What the mirror last did, never the switch's own intent; and, while it
-    /// is off because the guard turned it off, that (prd §607).
+    /// is off because the guard turned it off, that.
     private var note: (words: String, ink: Color)? {
         if !icloudSync {
             return SharedStore.syncDisabledByGuard
@@ -469,7 +469,7 @@ private struct SettingsData: View {
     }
 }
 
-/// Everything, or the address book alone (prd §1611): two shares, each ending
+/// Everything, or the address book alone: two shares, each ending
 /// in the system's own sheet.
 private struct SettingsExport: View {
     @Environment(\.modelContext) private var modelContext
@@ -516,7 +516,7 @@ private struct SettingsDelete: View {
         VStack(alignment: .leading, spacing: 0) {
             line(.things, Text(verbatim: things.formatted(.number.grouping(.automatic))))
             line(.access, access > 0 ? Text("\(access) apps") : nil)
-            // Only when there is one (prd §425): deleted by mistake, it takes
+            // Only when there is one: deleted by mistake, it takes
             // somebody else's transaction to put right.
             if signer { line(.signer, Text("Safe co-signer")) }
         }
@@ -612,7 +612,7 @@ private struct SettingsApp: View {
                 }
             }
             .settingsLine()
-            // Only where it can answer (`AskModel.cloudAvailable`, prd §833).
+            // Only where it can answer (`AskModel.cloudAvailable`).
             if AskModel.cloudAvailable {
                 AccountLine(label: "Apple Intelligence") {
                     AccountOnOff(on: appleIntelligence) { appleIntelligence = $0 }

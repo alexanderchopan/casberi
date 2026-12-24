@@ -1,6 +1,6 @@
 import Foundation
 
-/// The Safe co-signer's arithmetic (prd §425, `docs/specs/signer-spec.md`) — the
+/// The Safe co-signer's arithmetic (`docs/specs/signer-spec.md`) — the
 /// EIP-712 preimage of a Safe transaction, and the 65 bytes a signature is
 /// serialized into. Foundation-only and pure by design, so
 /// `scripts/safetx-selftest.sh` compiles this file WHOLE and unmodified and
@@ -379,7 +379,7 @@ enum SafeSignature {
 ///
 /// **The refusal is the point.** An unrecognised selector returns
 /// `.undecoded`, and the surface must then show the selector and the calldata
-/// hash and say plainly that it could not read it (§83, in the one place a
+/// hash and say plainly that it could not read it (in the one place a
 /// fluent wrong summary costs real money). A decoder that guesses is worse
 /// than no decoder.
 enum SafeCalldata: Equatable {
@@ -405,18 +405,18 @@ enum SafeCalldata: Equatable {
     case enableModule(module: String)
     /// `disableModule(prevModule, module)` — the module being switched off
     /// is the SECOND argument; the first is the linked-list cursor, the same
-    /// shape as `removeOwner` (prd §1249).
+    /// shape as `removeOwner`.
     case disableModule(module: String)
     case setGuard(guardAddress: String)
     /// `setFallbackHandler(handler)` — the contract that answers every call
     /// the Safe itself does not, EIP-1271 signature checks included, so it can
-    /// approve a signature on the Safe's behalf (prd §1249).
+    /// approve a signature on the Safe's behalf.
     case setFallbackHandler(handler: String)
     /// `changeMasterCopy(masterCopy)` — the Safe's own code replaced. After
-    /// it executes, the "Safe" is whatever that contract says it is (prd §1249).
+    /// it executes, the "Safe" is whatever that contract says it is.
     case changeMasterCopy(masterCopy: String)
     /// A TOP-LEVEL `DELEGATECALL` to anything but a known MultiSend
-    /// deployment (prd §1249). The target's code runs in the Safe's own
+    /// deployment. The target's code runs in the Safe's own
     /// storage, so it can rewrite the owners, the threshold and the modules
     /// whatever its calldata appears to say — which is why the calldata is
     /// NOT read here: a sentence about what the bytes say would describe a
@@ -450,7 +450,7 @@ enum SafeCalldata: Equatable {
     /// and identical on screen to the sentence this case shipped with.
     case batch([BatchCall])
     /// A call none of the cases above name, described by its protocol's own
-    /// ERC-7730 descriptor (prd §834) — decoded from these bytes on this
+    /// ERC-7730 descriptor — decoded from these bytes on this
     /// device against the descriptor's types, never from a service's
     /// `dataDecoded`. Asked only where the reading would otherwise have been
     /// `.undecoded`, so a call with no descriptor reads exactly as before.
@@ -474,7 +474,7 @@ enum SafeCalldata: Equatable {
         let value: String
         let reading: SafeCalldata
         /// The entry's own calldata, hex — kept so a batch can be simulated
-        /// call by call from the Safe (prd §1249). Defaulted so every older
+        /// call by call from the Safe. Defaulted so every older
         /// construction still compiles.
         var data: String = ""
 
@@ -486,7 +486,7 @@ enum SafeCalldata: Equatable {
         var runsForeignCode: Bool { isDelegateCall && !SafeCalldata.isKnownMultiSend(to) }
     }
 
-    // MARK: - The MultiSend deployments (prd §1249)
+    // MARK: - The MultiSend deployments
 
     /// Safe's own MultiSend and MultiSendCallOnly singletons, from
     /// `safe-global/safe-deployments` (`src/assets/v1.3.0/multi_send.json`,
@@ -533,11 +533,11 @@ enum SafeCalldata: Equatable {
     /// (absent) calldata.
     ///
     /// `chainId` opens the clear-signing registry for a selector this enum
-    /// cannot name (prd §834); without one — or with no descriptor — such a
+    /// cannot name; without one — or with no descriptor — such a
     /// call stays `.undecoded`. `style` is how that description names
     /// addresses and tokens.
     ///
-    /// `operation` is the transaction's own (prd §1249), and it decides before
+    /// `operation` is the transaction's own, and it decides before
     /// the bytes do. Until then this reader never saw it, so a `multiSend` was
     /// walked as the Safe's batch whatever contract it went to and however it
     /// was called — and a top-level DELEGATECALL into any other contract was
@@ -719,7 +719,7 @@ enum SafeCalldata: Equatable {
             // An inner DELEGATECALL keeps the reading of what its bytes say and
             // is flagged on the row instead (`runsForeignCode`), as it always
             // was. The operation is handed down ONLY into a known MultiSend,
-            // which is what lets a nested batch walk (prd §1249).
+            // which is what lets a nested batch walk.
             calls.append(BatchCall(operation: operation, to: to, value: value,
                                    reading: read(data: data, to: to, value: value, safe: safe,
                                                  operation: isKnownMultiSend(to) ? operation : 0,
@@ -766,7 +766,7 @@ enum SafeCalldata: Equatable {
 
     /// Every token contract a clear-signing description of this call (and of
     /// every call inside it) would name an amount in — so the caller can read
-    /// their decimals from the chain first and describe once (prd §834).
+    /// their decimals from the chain first and describe once.
     static func tokensAsked(data: String, to: String, value: String, safe: String,
                             operation: Int = 0, chainId: Int) -> Set<String> {
         final class Box { var asked = Set<String>() }
@@ -807,7 +807,7 @@ enum SafeCalldata: Equatable {
         case .batch(let calls):
             return !calls.isEmpty && calls.allSatisfy { $0.reading.isFullyReadable }
         // Named, never read: what the target's code does is not in these
-        // bytes, so the reading cannot be the whole story (prd §1249).
+        // bytes, so the reading cannot be the whole story.
         case .delegateCall: return false
         default: return true
         }
@@ -815,7 +815,7 @@ enum SafeCalldata: Equatable {
 
     /// Whether this call changes WHO CONTROLS the Safe — its owners, its
     /// threshold, its modules, its guard, its fallback handler, its own code,
-    /// or (a top-level DELEGATECALL) any of them at once (prd §1249). The
+    /// or (a top-level DELEGATECALL) any of them at once. The
     /// surface draws these in the attention ink and the delegatecall in the
     /// destructive one; a batch is asked about each of its calls.
     var changesControl: Bool {

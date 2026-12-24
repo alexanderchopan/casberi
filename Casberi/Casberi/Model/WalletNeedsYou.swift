@@ -1,6 +1,6 @@
 import Foundation
 
-/// **THE WALLET'S NEEDS YOU, AS ONE RULE (prd §1201, §1232; Day gathers it,
+/// **THE WALLET'S NEEDS YOU, AS ONE RULE (Day gathers it,
 /// §1327 item 9).** What waits on the person with no date to wait for: a Safe
 /// transaction still in the queue, a Privacy Pools deposit not yet cleared, a
 /// Wise transfer Wise is holding until you act, a zFi order whose escrow waits
@@ -25,7 +25,7 @@ enum WalletNeedsYou {
     static func waiting(source: String, ref: String?, tags: [String], capturedAt: Date,
                         safePending: Set<String>, zfi: ZFiOrders.Book, now: Date) -> Bool {
         guard let ref else { return false }
-        // **ONLY WHAT WAITS ON YOU (prd §1340).** A Safe transaction in the
+        // **ONLY WHAT WAITS ON YOU.** A Safe transaction in the
         // queue waits on you only when your signature is the one missing
         // ("Your turn", `SafeRoom.Entry.awaitsYou`): one collecting others'
         // signatures, or fully signed, waits on someone else. A Privacy Pools
@@ -39,10 +39,10 @@ enum WalletNeedsYou {
         // subscription that went up, until the next charge at the new
         // price would land — the decision is keep it or cancel first.
         if source == WiseShape.source { return WiseShape.isStuck(tags: tags) }
-        // A zFi order whose escrow waits on the board (prd §1282), while
+        // A zFi order whose escrow waits on the board, while
         // the live book still says so.
         if ref.hasPrefix(ZFiOrders.reclaimPrefix) { return ZFiOrders.stillWaiting(ref: ref, in: zfi) }
-        // An Aztec upgrade coming while money sits in zk.money (prd §1446),
+        // An Aztec upgrade coming while money sits in zk.money,
         // until it can execute; its date rides the ref.
         if ref.hasPrefix("aztec:upgrade:") { return AztecStakeWire.upgradeWaiting(ref: ref, now: now) }
         if source == AppleWalletBridge.sourceName, tags.contains("Price rise") {

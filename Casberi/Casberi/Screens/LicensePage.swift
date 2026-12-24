@@ -2,7 +2,7 @@ import SwiftUI
 
 /// **LICENSES, ONE ROW PER LIBRARY (user, 2026-10-30, of the canvas's A: "ya
 /// a").** `Resources/Licenses.md` stays the one text the app ships, split at
-/// its `# ` lines (prd §1508): the lines before the first name are Casberi's
+/// its `# ` lines: the lines before the first name are Casberi's
 /// own, each named section is a library, and the Apache License's own text is
 /// a section the libraries under it share, never a row.
 enum Licenses {
@@ -45,7 +45,7 @@ enum Licenses {
     static let gpl = URL(string: "https://github.com/alexanderchopan/casberi/blob/main/LICENSE")!
 
     /// The words verbatim (inline markdown only, so Reown's bold stays bold
-    /// and nothing is reflowed). Read on appear, never in a body (§628).
+    /// and nothing is reflowed). Read on appear, never in a body.
     static func sections() -> [Section] {
         guard let url = Bundle.main.url(forResource: "Licenses", withExtension: "md"),
               let raw = try? String(contentsOf: url, encoding: .utf8) else { return [] }

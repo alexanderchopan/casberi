@@ -1,6 +1,6 @@
 import Foundation
 
-/// **GAS PAID IN USDC (prd §1780; user: "i don't want them to need eth to do
+/// **GAS PAID IN USDC (user: "i don't want them to need eth to do
 /// a transaction", "we don't have money to sponsor gas").** On Base a send
 /// whose account is short of ETH for the fee has Circle's paymaster front
 /// the gas and take it back from the account's own USDC, in the same
@@ -126,7 +126,7 @@ enum YourAccountGas {
     /// more (it never is on Base; a cap under the cost would fail the send).
     static func permitValue(cost: String) -> String { YourAccountOp.atMost(cost, cap) ? cap : cost }
 
-    // MARK: - Pimlico's ERC-20 paymaster (prd §2075)
+    // MARK: - Pimlico's ERC-20 paymaster
 
     /// What Pimlico's paymaster signs for an ERC-20 operation, read off its
     /// `paymasterData` (`SingletonPaymasterV7`, ERC-20 mode): the token, the

@@ -1,7 +1,7 @@
 import Foundation
 
 /// WHAT POINTS AT THIS — the corpus's incoming edges, for any thing
-/// (2026-08-08, prd §340).
+/// (2026-08-08).
 ///
 /// The app has computed graph edges since Obsidian landed, but each one lived
 /// on exactly one surface and answered exactly one question: `NoteLinks`

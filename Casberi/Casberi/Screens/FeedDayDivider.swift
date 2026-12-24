@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The All feed's day name and its one clause (prd §767).
+/// The All feed's day name and its one clause.
 ///
 /// "Today" at 24pt with "mostly Work" stacked under it was the tallest object
 /// between two runs of rows, and the loudest type on the feed. A room's divider
@@ -8,8 +8,8 @@ import SwiftUI
 /// shape, falling back to the stack only when the clause is too long to share
 /// the line.
 ///
-/// The name wears the brand ink (prd §740, §742: the day is the app's own
-/// voice). The tail cools one weight step (prd §254): size and weight are the
+/// The name wears the brand ink (the day is the app's own
+/// voice). The tail cools one weight step: size and weight are the
 /// only hierarchy this app has, and a size step down would land on the row
 /// titles beneath it.
 ///
@@ -24,14 +24,14 @@ import SwiftUI
 struct FeedDayDivider<Clause: View>: View {
     let label: String
     var weight: Font.Weight = .semibold
-    /// Whether the label names a DATE (prd §740). "Since you left" names a
+    /// Whether the label names a DATE. "Since you left" names a
     /// span measured from you, not a day, so it wears the primary ink and the
-    /// day names inside it keep the pink (prd §880) — `daySection`'s own
+    /// day names inside it keep the pink — `daySection`'s own
     /// `dated:` rule, the one the rooms' named groups already follow.
     var dated: Bool = true
     @ViewBuilder var clause: Clause
 
-    /// The seam this divider IS, felt as it passes (prd §866) — see
+    /// The seam this divider IS, felt as it passes — see
     /// `FeedSeam`. Held by `@State` so its identity survives every render;
     /// nothing is written to the VIEW, so a crossing costs no re-render.
     @State private var tracker = FeedSeam.Tracker()
@@ -48,7 +48,7 @@ struct FeedDayDivider<Clause: View>: View {
             }
         }
         // ONE COMPARISON PER GEOMETRY CHANGE, and the action fires only when
-        // the answer changes sides (prd §661: row bodies stay cheap while
+        // the answer changes sides (row bodies stay cheap while
         // scrolling). The value is a three-state, not a Bool, so the dead
         // band around the line can swallow a parked divider's jitter —
         // `FeedSeam.side` carries that reasoning.

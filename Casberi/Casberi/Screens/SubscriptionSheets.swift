@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// ONE SUBSCRIPTION (prd §1105): what it costs and what changed, the facts,
+/// ONE SUBSCRIPTION: what it costs and what changed, the facts,
 /// and the door to the provider's own billing page. Casberi cancels nothing
 /// and changes no plan (acts-by-seat are declined); a hand-added one can be
 /// removed from the list, which is the only write here.
@@ -10,11 +10,11 @@ import SwiftData
 /// and its first doors are this service's other pages when it has them
 /// (`ServiceLinks`): the app's feed, and where you follow it.
 struct SubscriptionSheet: View {
-    /// Inside a sheet's stack the next step pushes (prd §1238).
+    /// Inside a sheet's stack the next step pushes.
     @Environment(\.dsInSheetStack) private var inSheetStack
     let id: String
     /// What it costs: the Wallet's sheet says it; Settings' never does (prd
-    /// §1136 item 10, §1143), so it shows when it renews and where it is from.
+    /// §1136 item 10), so it shows when it renews and where it is from.
     var showsMoney = true
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
@@ -36,12 +36,12 @@ struct SubscriptionSheet: View {
                 content(item)
             }
         }
-        // Solid, and as tall as its page (no see-through sheets, prd §886).
+        // Solid, and as tall as its page (no see-through sheets).
         .subscriptionSheet()
-        // The other pages this service has, read once the sheet is up (§628).
+        // The other pages this service has, read once the sheet is up.
         .task(id: id) {
             await ServiceLinks.shared.refresh(modelContext, seats: store.bridges.map(\.name))
-            // And what you follow, for the door to it (prd §1118): only the
+            // And what you follow, for the door to it: only the
             // rooms whose follows have sites; Work's never write to you.
             FollowingReading.shared.refresh(.reading, context: modelContext)
             FollowingReading.shared.refresh(.media, context: modelContext)
@@ -60,7 +60,7 @@ struct SubscriptionSheet: View {
         .dsOneSheet(item: $editing, pushes: { _ in inSheetStack }) { manual in
             SubscriptionAddTray(editing: manual)
                 // A Catalyst sheet does not inherit the presenter's
-                // environment (prd §872).
+                // environment.
                 .environment(chrome)
                 .environment(store)
                 .environment(\.modelContext, modelContext)
@@ -108,7 +108,7 @@ struct SubscriptionSheet: View {
     }
 
     /// This service's other pages, then the way out, then the one write.
-    /// Each is drawn only while its destination exists (prd §83).
+    /// Each is drawn only while its destination exists.
     private func doors(_ item: Subscriptions.Item) -> [SubscriptionDoor] {
         var out: [SubscriptionDoor] = []
         let link = ServiceLinks.shared.byPlan[item.id]
@@ -150,8 +150,8 @@ struct SubscriptionSheet: View {
     }
 }
 
-/// TRACK A SUBSCRIPTION (prd §1105, the verb since §1117; made one tap,
-/// §1161; a list you can fill without a card, §1164). Day's tray in money:
+/// TRACK A SUBSCRIPTION (the verb since §1117; made one tap,
+/// §1161; a list you can fill without a card). Day's tray in money:
 /// rows over a search field at the bottom.
 ///   1. FROM YOUR CARDS — charges that look like a plan and are not tracked
 ///      yet (`SubscriptionsReading.suggestions`). A tap tracks one.
@@ -390,7 +390,7 @@ struct SubscriptionAddTray: View {
     }
 
     /// A tracked row stays where it was, ticked, and opens nothing: the
-    /// list is the record of what this visit did (prd §1164).
+    /// list is the record of what this visit did.
     /// A name and its mark: a domain or "Wallet" under it only repeated it.
     private func pickRow(_ name: String, title: String? = nil, line: Text? = nil, tracked: Bool = false,
                          opens: (() -> Void)? = nil, action: @escaping () -> Void) -> some View {
@@ -455,7 +455,7 @@ struct SubscriptionAddTray: View {
                     Text(yearly ? String(localized: "a year") : String(localized: "a month"))
                         .dsText(.body20).foregroundStyle(DS.textSecondary)
                     Spacer(minLength: DS.Space.s2)
-                    // A plan you hold for nothing is still a plan (prd §1164).
+                    // A plan you hold for nothing is still a plan.
                     Button {
                         DSHaptic.selection()
                         price = "0"
@@ -548,14 +548,14 @@ struct SubscriptionAddTray: View {
     private func add(name: String, amount: Double, currency: String, yearly: Bool,
                      anchor: Date, paysWith: String?, site: String) {
         // Inside an animation, so the list behind the tray opens a place for
-        // the row and the total rolls (prd §1199).
+        // the row and the total rolls.
         let kept = withAnimation(DS.Motion.standard) {
             SubscriptionStore.shared.add(name: name, amount: amount, currency: currency, yearly: yearly,
                                          anchor: anchor, paysWith: paysWith, site: site)
         }
         guard let kept else { return }
         if let added { searchFocused = false; added(kept); return }
-        // One success (prd §1588): the list behind the tray shows the row.
+        // One success: the list behind the tray shows the row.
         chrome.flash(String(localized: "Tracking \(name)"), tone: .success)
         // One app's tray is done; a list goes back to the list, ticked.
         guard prefill == nil else { dismiss(); return }
@@ -599,7 +599,7 @@ struct SubscriptionAddTray: View {
     private var amount: Double? {
         let cleaned = price.replacingOccurrences(of: ",", with: ".")
             .filter { $0.isNumber || $0 == "." }
-        // Zero is a price (a free plan, prd §1164); an empty field is none.
+        // Zero is a price (a free plan); an empty field is none.
         guard let value = Double(cleaned), value >= 0 else { return nil }
         return value
     }
@@ -622,7 +622,7 @@ struct SubscriptionAddTray: View {
         return all.filter { $0.name.localizedCaseInsensitiveContains(query) }
     }
 
-    /// With nothing typed, the popular services (prd §1164). Typed, the
+    /// With nothing typed, the popular services. Typed, the
     /// catalogue's apps whose name, or a word in it, starts with it (five at
     /// most) and the popular services that do, one row a name, A–Z; each
     /// with its own website when one is known, else its category.

@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi wallet-NFT self-test — the SHIPPED pure logic behind the picked-NFT
-# shelf (2026-08-15, prd §387):
+# shelf (2026-08-15):
 #
 #   Casberi/Casberi/Model/WalletNFTPicks.swift
 #     — NFTPickKey         (a pick's identity: one collection on one chain)
@@ -45,7 +45,7 @@ VERBS="Casberi/Casberi/Model/WalletVerbs.swift"
 USEROPS="Casberi/Casberi/Model/WalletUserOps.swift"
 SHELF="Casberi/Casberi/Model/WalletNFTShelf.swift"
 INGEST="Casberi/Casberi/Model/WalletIngest.swift"
-# FeedScreen is split across files (prd §718). Every check reads the room as ONE
+# FeedScreen is split across files. Every check reads the room as ONE
 # text, so a guard can neither fail nor pass because its code moved next door.
 FEED_DIR="$(mktemp -d -t feedscreen)"
 FEED="$FEED_DIR/FeedScreen.swift"
@@ -113,10 +113,10 @@ grep -q "getContractsForOwner" "$TMP/shelf.nc" \
   || fail "WalletNFTShelf no longer reads getContractsForOwner"
 ok "the one detection read lives in WalletNFTShelf"
 
-# 1b/1c (the shelf's grid and its figure slot) are DELETED with the drawing
-#     (prd §1048): Cards took the NFTs tile, the quad went with it, and NFTs
+# 1b/1c (the shelf's grid and its figure slot) are DELETED with the drawing:
+# Cards took the NFTs tile, the quad went with it, and NFTs
 #     read as rows under Holdings. `NFTGrid` went too — a feature off the
-#     surface is deleted from the model (§723).
+#     surface is deleted from the model.
 
 # 2. THE NARROW READ IS ACTUALLY NARROW. `getNFTsForOwner` with no
 #    `contractAddresses[]` filter is the 2026-07-19 shelf that got cut: every
@@ -148,7 +148,7 @@ ok "isSpam reaches order alone: nothing hidden, nothing labelled"
 
 # 5. THE DEMO REACHES NOTHING, but it does DRAW. The seeded wallet address is
 #    invented, so neither read may spend a request; the shelf is still shown, on
-#    generated art, so the feature is discoverable on a tour (prd §387).
+#    generated art, so the feature is discoverable on a tour.
 grep -q "if await DemoMode.isActive { return \[:\] }" "$TMP/shelf.nc" \
   || fail "the collections read lost its demo gate — the demo would reach Alchemy"
 grep -q "if DemoMode.isActive { return demoPieces() }" "$TMP/shelf.nc" \
@@ -180,7 +180,7 @@ grep -q "if !demo {" "$TMP/card.nc" \
   || fail "the shelf card no longer hides its Edit control in demo mode"
 ok "the demo shows the shelf and not the picker"
 
-# 6. PLACEMENT — **AMENDED FOR SCOPES (prd §495), not deleted.**
+# 6. PLACEMENT — **AMENDED FOR SCOPES, not deleted.**
 #
 #    §124a put the shelf directly under the holdings treemap because the two
 #    are one "what you hold" pair, and this guard asserted that as an ORDER in
@@ -196,10 +196,10 @@ ok "the demo shows the shelf and not the picker"
 #    broken by inserting a section between them. So the check is that the NFT
 #    drawing is what `.nfts` puts in the slot, and that the list it pairs with
 #    is drawn — the pair, rather than a position in a list that is gone.
-#    **AMENDED AGAIN (prd §1048).** Cards took the NFTs tile, so the pair is
+#    **AMENDED AGAIN.** Cards took the NFTs tile, so the pair is
 #    tokens and collections under ONE scope, Holdings — §124a's "what you hold"
 #    pair, back where it started.
-#    **AMENDED A THIRD TIME (prd §1480).** Every Holdings list is behind a door
+#    **AMENDED A THIRD TIME.** Every Holdings list is behind a door
 #    now, so NFTs is a PAGE again — never a tile — opened from Holdings' NFTs
 #    door, its box Holdings' own treemap. The check: `.nfts` is a Holdings
 #    door, its page draws the shelf's door and the NFT rows, and its box is
@@ -209,26 +209,26 @@ import sys, re
 src = open(sys.argv[1]).read()
 page = re.search(r'case \.nfts:\n(.*?)case \.places:', src, re.S)
 if not page or "walletNFTListSection" not in page.group(1) or "walletNFTDoorSection" not in page.group(1):
-    sys.exit("  ✗ the NFTs page does not draw the shelf's door and the NFT rows (prd §1480)")
+    sys.exit("  ✗ the NFTs page does not draw the shelf's door and the NFT rows")
 # The door is a line of Home's open holdings card (2026-12-16).
 if "{ homeOpen(.nfts) }" not in src:
-    sys.exit("  ✗ Home's holdings card lost its NFTs door (prd §1480)")
+    sys.exit("  ✗ Home's holdings card lost its NFTs door")
 # §2048 reversed §1480's box here: with no collection picked the page read as
 # a map of your TOKENS over "Choose collections". The page draws no Holdings
 # box; its list starts at the top.
 if re.search(r'case \.holdings, [^:\n]*\.nfts[^:\n]*:[^}]{0,400}?holdingsBlockSection', src, re.S):
-    sys.exit("  ✗ the NFTs page draws Holdings' map of your tokens again (prd §2048)")
+    sys.exit("  ✗ the NFTs page draws Holdings' map of your tokens again")
 # 2026-12-15: it opens on its count and the pieces, only with collections
 # chosen; with none, nothing but the switch, so never an empty box.
 if not re.search(r'case \.nfts:\n\s*VStack[^\n]*\n\s*if let entry = nftShelfEntry, walletNFTCount != nil \{\n\s*WalletNFTOpening\(wallet: entry\.address\)', src):
     sys.exit("  ✗ the NFTs page no longer opens on its own count and pieces (2026-12-15)")
 if "active == .nfts && !WalletWhoseSwitch.shows(chrome) && walletNFTCount == nil" not in src:
-    sys.exit("  ✗ the NFTs page reserves an empty box over its list again (prd §2048)")
+    sys.exit("  ✗ the NFTs page reserves an empty box over its list again")
 PY
 grep -q 'static let holdingsDoors: \[WalletSection\] = \[.apps, .positions, .nfts\]' \
   Casberi/Casberi/Model/WalletSection.swift \
-  || fail "NFTs is not one of Holdings' doors — it would be a tile again (prd §1048, §1480)"
-ok "the NFT rows stand behind Holdings' NFTs door, in Holdings' box (§124a, §1048, §1480)"
+  || fail "NFTs is not one of Holdings' doors — it would be a tile again"
+ok "the NFT rows stand behind Holdings' NFTs door, in Holdings' box"
 
 # 7. ONE SCREEN, ONE PRESENTATION. A `.sheet` on a view inside the feed's List
 #    resolves to the same presenting controller as the screen's own, and rises
@@ -253,7 +253,7 @@ done
 ok "the shelf reaches only already-declared hosts"
 
 
-# --- the NFT-origin rule (2026-08-26, prd §481) ------------------------------
+# --- the NFT-origin rule (2026-08-26) ------------------------------
 
 # 10. THE RULE IS ACTUALLY WIRED. `WalletNFTOrigin` is a pure decision with no
 #     callers of its own; if the landing loop stops consulting it, every
@@ -285,7 +285,7 @@ ok "who-sent-it delegates to the one receipt reading"
 
 # 13. NO DOLLAR FLOOR, ANYWHERE. §387's standing ruling, now mechanical: a
 #     floor is a bid on the thinnest book in this app, it moves without you, and
-#     it is a number people believe (§83). It also fails BY CONSTRUCTION on the
+#     it is a number people believe. It also fails BY CONSTRUCTION on the
 #     case this feature exists for — a collection minted an hour ago has no
 #     floor, so a dollar rule hides the mint somebody just performed — and it is
 #     the one rule a spammer can buy past with a wash trade.
@@ -545,7 +545,7 @@ check("the book round-trips through JSON", back == book)
 
 
 // ---------------------------------------------------------------------------
-// WalletNFTOrigin — where a received NFT came from (2026-08-26, prd §481).
+// WalletNFTOrigin — where a received NFT came from (2026-08-26).
 //
 // Every failure below renders as a perfectly ordinary wallet feed. A spam mint
 // that keeps showing looks exactly like one the rule has not reached yet, and a
@@ -775,7 +775,7 @@ mutate "retain keeping everything" \
   'byWallet = byWallet.filter { keep.contains($0.key) }' \
   'byWallet = byWallet.filter { _ in true }'
 
-# --- the NFT-origin rule's mutations (prd §481) ------------------------------
+# --- the NFT-origin rule's mutations ------------------------------
 # Each is a plausible simplification, and each ships a feed that renders
 # perfectly while saying the wrong thing about what arrived.
 
@@ -806,7 +806,7 @@ mutate_origin "a counterparty compared without folding case" \
   'knownGood.contains(counterparty)'
 
 # 15/16. The two free keeps neutered. Both are the only thing standing between a
-#     collection somebody chose (§387) and a vendor's classification of it.
+#     collection somebody chose and a vendor's classification of it.
 mutate_origin "a pick no longer overriding the vendor's guess" \
   'if picked.contains(key) { return .keep }' \
   'if picked.contains(key + "!") { return .keep }'
@@ -835,7 +835,7 @@ mutate_origin "erc1155 dropped from the NFT definition" \
   'category == "erc721" || category == "erc1155"' \
   'category == "erc721"'
 
-# 20 (the shelf's grid) is deleted with `NFTGrid` (prd §1048).
+# 20 (the shelf's grid) is deleted with `NFTGrid`.
 
 echo
 echo "wallet-nft self-test passed."

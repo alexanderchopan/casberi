@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// The Stripe room head's reading half (2026-08-04, prd §298) — landed rows
+/// The Stripe room head's reading half (2026-08-04) — landed rows
 /// joined against the balance snapshot, with every judgement left to
 /// `StripeRoom`.
 ///
@@ -23,7 +23,7 @@ enum StripeRoomSource {
     static let overdueGraceDays = 14
     /// The card draws at most this many rows; the rest are counted in the
     /// coverage note rather than silently dropped.
-    static let rowCap = 8   // DSRoomChassis.headRowCap (prd §751, §760)
+    static let rowCap = 8   // DSRoomChassis.headRowCap
 
     @MainActor
     static func compose(things: [Thing], now: Date = .now) -> StripeRoom? {

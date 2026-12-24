@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **ONE EXPLAINING SENTENCE, DRAWN ONE WAY (prd §748, user: "one explaining
+/// **ONE EXPLAINING SENTENCE, DRAWN ONE WAY (user: "one explaining
 /// sentence per screen at most, and only if it says something the controls
 /// don't", 2026-09-15).**
 ///
@@ -20,7 +20,7 @@ import SwiftUI
 /// - `.meta` — `subhead15`, the meta rung, under a row or inside a card.
 /// - `.page` — `body20`, a list section's footer, where a page's words sit.
 ///
-/// Inside an account page's act it is always `.page` (prd §729: the page's
+/// Inside an account page's act it is always `.page` (the page's
 /// words were set at the meta size on a page whose content is the words).
 struct DSFootnote: View {
     enum Scale { case meta, page }

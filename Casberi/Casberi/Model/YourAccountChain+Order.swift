@@ -1,6 +1,6 @@
 import Foundation
 
-/// **A LIMIT ORDER, PLACED, FOLLOWED AND CANCELLED (prd §1673).** The order is
+/// **A LIMIT ORDER, PLACED, FOLLOWED AND CANCELLED.** The order is
 /// built on the phone (`YourAccountOrder`), CoW is told it and must name back
 /// the id computed here, then one operation through the same path as every
 /// account call (`privateCalls`: simulated as the account, refused if any
@@ -37,7 +37,7 @@ extension YourAccountChain {
 
     /// Place the order: CoW takes it under the id this phone computed, then
     /// one operation pre-signs it. Kept as open once the operation landed,
-    /// and once it was taken but not yet seen (prd §1988): CoW already holds
+    /// and once it was taken but not yet seen: CoW already holds
     /// the order, so it is followed, counted in `stillOpen`, cancellable and
     /// announced; `refreshOrders` settles it by CoW's word, which says
     /// expired when no pre-signature arrived before `validTo`.
@@ -52,7 +52,7 @@ extension YourAccountChain {
         }
         await stage(.preparing)
         // The approval is every open order's amount on this token, not this
-        // one's alone (prd §1988), so CoW is asked first which still wait.
+        // one's alone, so CoW is asked first which still wait.
         await refreshOrders()
         let stillOpen = YourAccountOrder.cowToken(draft.sell, on: net, selling: true)
             .map { YourAccountOrders.stillOpen(chainId: net.chainId, token: $0) } ?? "0"
@@ -81,7 +81,7 @@ extension YourAccountChain {
     }
 
     /// Withdraw an order: `invalidateOrder(uid)`, one operation. An order
-    /// that sold ETH also unwraps its WETH back to ETH (prd §1988), when the
+    /// that sold ETH also unwraps its WETH back to ETH, when the
     /// account holds it beyond what its other open ETH orders still need;
     /// otherwise the cancel goes alone rather than fail on a `withdraw`.
     static func cancelOrder(_ placed: YourAccountOrders.Placed, reason: String,
@@ -120,7 +120,7 @@ extension YourAccountChain {
 
     /// Ask CoW about every open order this phone placed, and keep its word.
     ///
-    /// **Past its expiry is not unfilled (prd §1988).** An order can fill in
+    /// **Past its expiry is not unfilled.** An order can fill in
     /// its last minutes and be read after `validTo`; marking it expired
     /// unasked told the person their sale stayed put while the money had
     /// moved. CoW is asked first: filled or cancelled is its word, and only
@@ -163,9 +163,9 @@ extension YourAccountChain {
     }
 
     /// A limit order that filled or ended, told when you are away from
-    /// Casberi (prd §1881): "0.5 ETH for 1,612 USDC", or what stayed put.
+    /// Casberi: "0.5 ETH for 1,612 USDC", or what stayed put.
     ///
-    /// An ETH order that ends unfilled leaves WETH, not ETH (prd §1988):
+    /// An ETH order that ends unfilled leaves WETH, not ETH:
     /// placing it wrapped the ETH and an expiry calls nothing, so the words
     /// name what the account holds.
     private static func announce(_ placed: YourAccountOrders.Placed, state: YourAccountOrders.State, paid: String?) {
@@ -186,7 +186,7 @@ extension YourAccountChain {
     }
 }
 
-/// The limit orders this phone placed (prd §1673 item 7): device-only, the
+/// The limit orders this phone placed: device-only, the
 /// newest 50, read by Move's receipt and the Wallet's Needs you.
 enum YourAccountOrders {
     enum State: String, Codable, Sendable { case open, filled, cancelled, expired }
@@ -222,10 +222,10 @@ enum YourAccountOrders {
         var paidUnits: String? = nil
         var settledAt: Date? = nil
         /// The token CoW pulls from the account, lowercased: WETH when ETH
-        /// was sold (prd §1988). Nil on an order kept before it was recorded.
+        /// was sold. Nil on an order kept before it was recorded.
         var sellToken: String? = nil
         /// ETH was sold, so the account wrapped it: what stays when the
-        /// order does not fill is WETH (prd §1988).
+        /// order does not fill is WETH.
         var wrapped: Bool? = nil
 
         /// Whether the account wrapped ETH for this order; an order kept
@@ -291,7 +291,7 @@ enum YourAccountOrders {
     static var open: [Placed] { all.filter { $0.state == .open }.sorted { $0.placedAt > $1.placedAt } }
 
     /// What the open, unexpired orders on `token` still need approved, in
-    /// base units (prd §1988): a new order's approval adds it, a cancel's
+    /// base units: a new order's approval adds it, a cancel's
     /// unwrap leaves it.
     static func stillOpen(chainId: Int, token: String, excluding uid: String? = nil) -> String {
         let now = UInt32(Date().timeIntervalSince1970)
@@ -323,7 +323,7 @@ enum YourAccountOrders {
         return String(localized: "\(sold) \(p.sellSymbol) for \(p.buySymbol) at \(p.priceTerms)")
     }
 
-    /// **A rate, not a price, when neither token is a dollar (prd §1988).**
+    /// **A rate, not a price, when neither token is a dollar.**
     /// `buyUnits` fixed the rate from the sold token's dollar price at
     /// placement, so "when ETH is $2,400" promised a trigger the order does
     /// not hold: it fills at that rate whatever either is worth in dollars.
@@ -346,14 +346,14 @@ enum YourAccountOrders {
     }
 
     /// Whether neither token is a dollar, by symbol (an order kept on the
-    /// phone carries no buy contract): the rate case (prd §1988).
+    /// phone carries no buy contract): the rate case.
     static func isRate(sellSymbol: String, buySymbol: String) -> Bool {
         !YourAccountOrder.isDollarSymbol(sellSymbol) && !YourAccountOrder.isDollarSymbol(buySymbol)
     }
 }
 
 extension YourAccountOrders.Placed {
-    /// Neither token a dollar: the order holds a rate (prd §1988).
+    /// Neither token a dollar: the order holds a rate.
     var isRate: Bool { YourAccountOrders.isRate(sellSymbol: sellSymbol, buySymbol: buySymbol) }
 
     /// "1 AERO = 0.0004 ETH" for a rate order, nil otherwise.
@@ -368,7 +368,7 @@ extension YourAccountOrders.Placed {
 }
 
 extension YourAccountOrders.Draft {
-    /// Neither token a dollar: the order holds a rate (prd §1988).
+    /// Neither token a dollar: the order holds a rate.
     var isRate: Bool {
         !YourAccountOrder.isDollar(sell, on: network) && !YourAccountOrder.isDollar(buy, on: network)
     }

@@ -8,7 +8,7 @@ extension UIImage {
     /// An unknown ref resolves to nothing — a missing picture is a bug
     /// `DemoPictureTests` names, never a stand-in photo.
     static func demoSample(for ref: String) -> UIImage? {
-        // One drawn picture per subject (2026-09-23, prd §890). Every picture
+        // One drawn picture per subject (2026-09-23). Every picture
         // the furnished demo showed used to be one of four bundled football
         // photos, handed out by `DemoSeedAll.art(n % 4)` — so a Lisbon tram
         // timetable, a Radiohead song and a Notion page all wore the same

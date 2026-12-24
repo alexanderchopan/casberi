@@ -295,7 +295,7 @@ your reply's, Move). Statement's month bars stand in its opening bubble
 **Home's thread, polished (2026-12-12, owner: "how do we enhance the
 threads on home"; canvas "Home threads polish"; press-to-lift declined: "it
 opens the page when you tap").** (Its times, a stamp at the thread's head and
-one on each label, left on 2026-12-14.) Rows carry no age (§902). An
+one on each label, left on 2026-12-14.) Rows carry no age. An
 ask that is one verb (Reconnect, Finish setup) is answered by a reply bubble
 under it, Move's reply shape in the page's ink, doing what the row does
 (`ThreadAsk`, `DSReplyBubble`); a state or a count stays the row's amber
@@ -311,7 +311,7 @@ allowed to be two lines long so there isn't so much truncation").** A
 message that wraps is a chat's normal, and the mark and padding cost a
 thread about 60pt, so one line cut most titles mid-thought
 (`DSThreadBubble.lines`). Three would let one bubble grow into a wall.
-Ledgers keep one line (§902). The bubble's row ends in a margin, never a
+Ledgers keep one line. The bubble's row ends in a margin, never a
 `Spacer`, which wrapped titles that fit.
 
 **Nothing is cut (2026-12-16, owner: "we CANNOT have truncation").** At 20/15 a
@@ -668,7 +668,7 @@ owner: "do not do unread dots, you can do the rest"; dots since 2026-12-14).**
   Home's cards is centred. A live balance prints none.
 - **Typing:** a Statement list on its first read is a told bubble with three
   breathing dots (`DSTypingBubble`, CoreAnimation, still under Reduce
-  Motion); a list that read and is empty keeps its skeleton rows (§769).
+  Motion); a list that read and is empty keeps its skeleton rows.
 - **A day's net:** a Transactions day that came out ahead says so in
   `confirmInk`; out stays grey.
 - **Declined:** unread dots (until 2026-12-14); an arrival "pop" (the row
@@ -993,9 +993,9 @@ draw through `DSStepRow`/`DSStepMark`.
 
 ## Decided
 
-1. **Row size (§2081):** a row is a 30pt lead in a 32pt head; 46pt is a page
+1. **Row size:** a row is a 30pt lead in a 32pt head; 46pt is a page
    head's lead and the faces.
-2. **Type ramp (§2083, 2026-12-16):** rows are 20/15 everywhere; six headings; `heading52`, `heading44` and `stat24`
+2. **Type ramp (2026-12-16):** rows are 20/15 everywhere; six headings; `heading52`, `heading44` and `stat24`
    are deleted.
 3. **Plates:** two exceptions, Account's lines and Receive's cards (2026-12-09); `MoneyPlateRows` is deleted.
    Receipt paper is not a plate: Move's receipts and slips. A Wallet page's
@@ -1017,7 +1017,7 @@ draw through `DSStepRow`/`DSStepMark`.
    (`DS.balanceInk`), everything around it quieter. Nothing beside it wears
    green: the Watchlist line's change is grey on Home, its sign saying up or
    down; the Watchlist page keeps green and red.
-4. **Push or sheet (§1321):** on the phone a page pushes and a thing rises as a
+4. **Push or sheet:** on the phone a page pushes and a thing rises as a
    sheet.
 5. **Lists and lines in Move (2026-12-05):** every row in a Move token list is
    one row (2026-12-08): a 30pt mark, the name, its grey word on the same
@@ -1041,7 +1041,7 @@ draw through `DSStepRow`/`DSStepMark`.
    `MoveReceipt.wordsColumn`, and under the pad's two sides at the same
    column, where the sides' words and a pad line's answer (When's Now) stand. A chip line says so itself (`MoveChipLinesKey`), so
    every Move page follows (`MoveReceiptDeck`, Send's own deck). A send to a
-   payment app (Peer, §2034) is a pad too: From is USDC (Base on its badge),
+   payment app (Peer) is a pad too: From is USDC (Base on its badge),
    To the handle on its app's mark; a handle left unpicked on Send's own pad
    says Next, which carries it and its dollars to that page. No receipt row
    stands without a lead: a fact with no token, network or app mark takes its
@@ -1228,7 +1228,7 @@ draw through `DSStepRow`/`DSStepMark`.
    rising to the title, and the page is put in under it with no slide;
    Back shrinks it into the bubble (`MoveGrow`). Core Animation, never
    SwiftUI: the page's first frame holds the main thread ~0.3 s. Never
-   Apple's zoom transition on a sheet (prd §232). Reduce Motion, a short
+   Apple's zoom transition on a sheet. Reduce Motion, a short
    sheet or a door off Move's screen open and close as before. Each place's
    lines at Home's place pitch (`FeedScreen.homePlacePitch`, 26pt), `label15`,
    the word grey at the leading edge and its value at the trailing.

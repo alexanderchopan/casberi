@@ -1,6 +1,6 @@
 import Foundation
 
-/// **GAS FOR YOUR AZTEC ACCOUNT (prd §1700e item 2): open, no check.** Your
+/// **GAS FOR YOUR AZTEC ACCOUNT: open, no check.** Your
 /// Safe sends AZTEC into Aztec's own Fee Juice portal for the account — one
 /// operation of two calls (approve, `depositToAztecPublic`) through
 /// `YourAccountChain.privateCalls`, Lend's path: simulated as the account,
@@ -207,11 +207,11 @@ enum AztecGas {
         return inside < enoughPrivate
     }
 
-    /// **HOW THE ACCOUNT'S GAS STANDS (prd §1761)**, for Holdings' gas row
+    /// **HOW THE ACCOUNT'S GAS STANDS**, for Holdings' gas row
     /// and its tray: a top-up on its way, nothing, under one transaction's
     /// worth, or enough. The thresholds are the ones a send already uses.
     enum Standing: Equatable { case arriving, none, low, enough }
-    /// **CARRIED IS NOT ON ITS WAY (prd §1886, user: "it says 'on its way'
+    /// **CARRIED IS NOT ON ITS WAY (user: "it says 'on its way'
     /// but that wasn't any time recently").** A private deposit stays
     /// unminted until the next send, which may be days; once Aztec has it,
     /// it counts as gas in the contract and the row stops saying On its way.
@@ -315,7 +315,7 @@ enum AztecGas {
             }
         }
         // A private one is minted by the next send; Aztec carrying it is
-        // what ends "On its way" (prd §1886).
+        // what ends "On its way".
         for deposit in AztecAccountStore.shared.snapshot.gas ?? [] where !deposit.claimed && deposit.isPrivate && deposit.ready != true {
             if let ready = try? await AztecEngine.shared.call("feeJuiceReady", [deposit.messageHash]) as? [String: Any],
                ready["ready"] as? Bool == true {

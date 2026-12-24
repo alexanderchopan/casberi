@@ -1,7 +1,7 @@
 import Foundation
 
 /// A title's trailing money clause — "Ada Lovelace · $49.00" — split into the
-/// title and the figure (prd §900).
+/// title and the figure.
 ///
 /// Payment, sale and payout bridges title their rows "<who or what> · <amount>",
 /// so a column of rows put the dollars at a different x on every line and a

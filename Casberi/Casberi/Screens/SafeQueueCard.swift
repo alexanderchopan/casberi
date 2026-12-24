@@ -34,7 +34,7 @@ struct SafeQueueCard: View {
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        // ONE BLOCK IN THE SHEET'S COLUMN (prd §1409): the queue is a
+        // ONE BLOCK IN THE SHEET'S COLUMN: the queue is a
         // `SheetCard` named Signatures, the fraction its trailing figure, and
         // every owner a row in the From rows' anatomy — so it stands where
         // Account and From stand, instead of a head and a roster at their own
@@ -56,7 +56,7 @@ struct SafeQueueCard: View {
                 statusLine(icon: "arrow.triangle.2.circlepath", tone: DS.textTertiary,
                            text: "Replaced — another transaction executed at this position.")
             }
-            // No "Open in Safe" and no hand-off footnote here (prd §1334):
+            // No "Open in Safe" and no hand-off footnote here:
             // the sheet's first tile is Safe.
         }
         // The sheet pads the column (s4) and the card its rows (s4): the rows
@@ -65,7 +65,7 @@ struct SafeQueueCard: View {
 
     /// The figure beside the name: the fraction while it collects, else the
     /// state word. The disc that carried the fraction left the sheet in §1409
-    /// and was deleted with the Safe head (prd §1738).
+    /// and was deleted with the Safe head.
     private var trailing: String? {
         switch check.status {
         case .pending(let have, let required):
@@ -79,7 +79,7 @@ struct SafeQueueCard: View {
 
     /// One row per owner, in the From rows' anatomy (`DSPushRowLabel`, no
     /// chevron: a fact, not a door). Yours leads with the ask as its trailing
-    /// fact in the attention ink (§1385), a signed row says when, a waiting
+    /// fact in the attention ink, a signed row says when, a waiting
     /// row is dim.
     private var roster: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -159,11 +159,11 @@ struct SafeQueueCard: View {
         }
     }
 
-    // `doorRow` was HERE and is `DSDoorRow` (prd §560, 2026-09-01) — this
+    // `doorRow` was HERE and is `DSDoorRow` (2026-09-01) — this
     // file's copy is the one the shared component was drawn from.
 }
 
-// MARK: - Signing, when this phone is an owner (prd §425)
+// MARK: - Signing, when this phone is an owner
 
 /// The ask (`docs/specs/signer-spec.md` §9), drawn under the queue card it belongs
 /// to rather than as a screen of its own — the pending transaction is already
@@ -183,7 +183,7 @@ struct SafeQueueCard: View {
 /// on-chain change, "not an owner" needs the address pasted into their other
 /// wallet, and a hash mismatch needs them to not sign anywhere.
 struct SafeSignBlock: View {
-    /// Where the transaction came from (prd §913). A landed row carries its
+    /// Where the transaction came from. A landed row carries its
     /// ref and the service is asked by hash; a request in hand — from a
     /// paired app, or pasted — carries its fields, and the requester's own
     /// digest stands where the service's hash would.
@@ -212,12 +212,12 @@ struct SafeSignBlock: View {
 
     @State private var phase: Phase = .checking
     @State private var signing = false
-    /// What the transaction would do to the Safe's balances (prd §1249) —
+    /// What the transaction would do to the Safe's balances —
     /// asked in the check's `.task` once the refusals have passed, never in
     /// a body. nil while asking: nothing is drawn until it answers, the
     /// no-spinner-theater rule the block itself keeps.
     @State private var simulation: SafeSimulator.Outcome?
-    /// Bumped by "Try again" on an unreachable chain (prd §717). It is the
+    /// Bumped by "Try again" on an unreachable chain. It is the
     /// check's `.task` id, so a retry re-runs the SAME read-from-chain check
     /// and nothing else — it never signs, and every refusal still stands.
     @State private var attempt = 0
@@ -313,14 +313,14 @@ struct SafeSignBlock: View {
 
     @ViewBuilder private func readyBody(_ ready: SafeSigner.Ready) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
-            // WHAT IT DOES TO THE BALANCES (prd §1249), above the calls that
+            // WHAT IT DOES TO THE BALANCES, above the calls that
             // say how: the one question a signer asks first, answered by a
             // simulation of the Safe's own call — or a line saying why not.
             if let simulation { simulationBlock(simulation) }
             Text(verbatim: reading(ready))
                 .dsText(.body20).foregroundStyle(Self.ink(for: ready.reading))
                 .fixedSize(horizontal: false, vertical: true)
-            // A LONE CALL IN ITS PROTOCOL'S WORDS (prd §834): every value the
+            // A LONE CALL IN ITS PROTOCOL'S WORDS: every value the
             // descriptor shows, then who wrote the words — they are the
             // protocol's, published to the Ethereum Foundation's registry,
             // not Casberi's and not checked by it.
@@ -331,7 +331,7 @@ struct SafeSignBlock: View {
             // Safe's last 100 transactions as `multiSend`, so this is not a
             // branch for an exotic case — it is the one most people meet.
             batchList(ready)
-            // The co-signer's checks (prd §1514): an unlimited approval in
+            // The co-signer's checks: an unlimited approval in
             // red words, then Details — the nonce, the EIP-712 Digest, the
             // Domain and Message Hashes, Raw transaction.
             SafeSignDetails(chainId: ready.chainId, safe: ready.safeAddress, tx: ready.tx,
@@ -350,7 +350,7 @@ struct SafeSignBlock: View {
                     .foregroundStyle(ready.addsASpareOwner ? DS.confirmInk : DS.destructiveInk)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            // THE HERO VERB (prd §559) — the highest-stakes single act in the
+            // THE HERO VERB — the highest-stakes single act in the
             // app, wearing the identity the devnet Home panels set: the verb
             // at `price40` on the filled tile, the faceid disc saying how it
             // confirms. The reading above is information; this is the point.
@@ -491,7 +491,7 @@ struct SafeSignBlock: View {
                     // it can rewrite owners and threshold whatever else the
                     // batch appears to do. Into a known MultiSend it is a
                     // nested batch, the ordinary shape, and is not this
-                    // warning (prd §1249).
+                    // warning.
                     Text("Runs code as the Safe itself — it can change the owners.")
                         .dsText(.subhead15).foregroundStyle(DS.destructiveInk)
                         .fixedSize(horizontal: false, vertical: true)
@@ -520,7 +520,7 @@ struct SafeSignBlock: View {
         case .erc20Transfer(let recipient, let amount):
             return String(localized: "Transfers \(amount) base units of \(WalletStore.shortAddress(to)) to \(WalletStore.shortAddress(recipient)).")
         case .erc20Approve(let spender, let amount):
-            // A canonical spender is named (prd §1282): every CoW swap opens
+            // A canonical spender is named: every CoW swap opens
             // with an approval to its relayer.
             let who = WalletIngest.canonicalName(for: spender).map { "\($0) (\(WalletStore.shortAddress(spender)))" }
                 ?? WalletStore.shortAddress(spender)
@@ -552,7 +552,7 @@ struct SafeSignBlock: View {
         case .changeMasterCopy(let code):
             return String(localized: "Replaces this Safe's code with \(WalletStore.shortAddress(code))'s.")
         case .delegateCall(let target):
-            // The top-level twin of the batch row's warning (prd §1249),
+            // The top-level twin of the batch row's warning,
             // with the target named, because it is the whole reading.
             return String(localized: "Runs other code as the Safe (\(WalletStore.shortAddress(target))); it can change owners.")
         case .batch(let calls):
@@ -568,7 +568,7 @@ struct SafeSignBlock: View {
                 ? String(localized: "A batch of 1 call inside this one.")
                 : String(localized: "A batch of \(calls.count) calls inside this one.")
         case .described(let described):
-            // The protocol's own words (prd §834). Its sentence when every
+            // The protocol's own words. Its sentence when every
             // value in it could be stated, else its intent and the contract;
             // the lone-call body below adds the labelled values and who wrote
             // the words.
@@ -581,7 +581,7 @@ struct SafeSignBlock: View {
         }
     }
 
-    /// The ink a reading is drawn in (prd §1249): a top-level DELEGATECALL in
+    /// The ink a reading is drawn in: a top-level DELEGATECALL in
     /// the destructive ink, any other change to who controls the Safe in the
     /// attention ink, an unreadable call in the attention ink, the rest
     /// plain. A batch's headline stays plain — its rows carry their own.
@@ -602,7 +602,7 @@ struct SafeSignBlock: View {
         return reading.isFullyReadable && !reading.changesControl ? DS.textSecondary : DS.attentionInk
     }
 
-    // MARK: - The simulation (prd §1249)
+    // MARK: - The simulation
 
     /// The balance changes, or the reverted call, or why it was not
     /// simulated. ONE footnote under a simulated answer; none under a line
@@ -640,7 +640,7 @@ struct SafeSignBlock: View {
     /// figure and keeps the asset). A token line names its contract, because
     /// a symbol is whatever a token calls itself and "+12,000 USDC" from a
     /// look-alike is the one line on this screen a scam would write. A change
-    /// that rounds to nothing carries no sign (§83).
+    /// that rounds to nothing carries no sign.
     static func changeText(_ line: SafeSimulation.Line) -> String {
         let sign = roundsAway(line.amount) ? "" : (line.amount < 0 ? "−" : "+")
         let base = sign + WalletValue.token(abs(line.amount), line.symbol)
@@ -662,7 +662,7 @@ struct SafeSignBlock: View {
         abs(amount) < 0.00005
     }
 
-    /// One line whatever the reason (prd §1416).
+    /// One line whatever the reason.
     static func notSimulatedLine(_ why: SafeSimulation.Skip) -> String {
         String(localized: "Not simulated")
     }
@@ -718,7 +718,7 @@ struct SafeSignBlock: View {
         case .signedNotPosted(let signature, let status):
             phase = .done
             if let onSigned {
-                // A paired app asked (prd §913): it delivers the bytes, and
+                // A paired app asked: it delivers the bytes, and
                 // the row says the signature happened here.
                 SafeSigner.land(context: modelContext, ready: ready, posted: true)
                 onSigned(signature)

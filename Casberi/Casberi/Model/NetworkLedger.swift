@@ -1,6 +1,6 @@
 import Foundation
 
-/// Network receipts (prd §277, 2026-08-02) — the runtime half of §205.
+/// Network receipts (2026-08-02) — the runtime half of §205.
 ///
 /// `NetworkReach` is a CURATED registry: a hand-written list of what the app
 /// *may* reach, kept honest by a static audit over host literals. This is the
@@ -74,7 +74,7 @@ final class NetworkLedger: @unchecked Sendable {
         /// Missing on rows written before this shipped, which decode as nil
         /// (`Optional` uses `decodeIfPresent`) and simply sort as they used to.
         var service: String?
-        /// How many of `count` went through Tor (prd §1495) — what "Through
+        /// How many of `count` went through Tor — what "Through
         /// Tor" on the list is read from, so it says what happened, not what
         /// was meant to. Missing on older rows, which read as none.
         var throughTor: Int?
@@ -179,7 +179,7 @@ final class NetworkLedger: @unchecked Sendable {
     /// is a consistent snapshot; the store write itself is handed to
     /// `DefaultsWrite`, whose serial queue keeps two racing flushes in order
     /// without a defaults write — and its synchronous change notification —
-    /// happening under a lock the main thread can be waiting on (prd §721).
+    /// happening under a lock the main thread can be waiting on.
     private func flush() {
         lock.lock()
         defer { lock.unlock() }
@@ -199,7 +199,7 @@ final class NetworkLedger: @unchecked Sendable {
 // MARK: - Resolution (2026-08-18)
 //
 // The one place a recorded host becomes a service name. It lived inside
-// `NetworkReceiptsScreen` (now `NetworkReachScreen`, §967) until the Privacy tray's receipts DOOR started
+// `NetworkReceiptsScreen` (now `NetworkReachScreen`) until the Privacy tray's receipts DOOR started
 // stating the same verdict on its own row — and a second copy of this rule is
 // exactly how the door and the screen behind it come to disagree about whether
 // a host is on the list, which on a privacy screen is the worst possible

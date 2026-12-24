@@ -1,6 +1,6 @@
 import Foundation
 
-/// **A WARNING IS ONE LINE YOU CAN SIGN PAST (prd §1509 item 2, Phase 2 of
+/// **A WARNING IS ONE LINE YOU CAN SIGN PAST (Phase 2 of
 /// `docs/specs/signing-safety-spec.md`).** What Move finds wrong with a sentence
 /// takes the grey line's place, in amber (check it) or red (reported), and
 /// the verb becomes "Send anyway" / "Swap anyway", held to sign (prd §2058:
@@ -50,7 +50,7 @@ enum MoveWarnings {
     }
 
     /// One line only, red over amber, then the order they are listed in
-    /// (prd §1509 item 2, the spec's item 7): a refusal first, then a
+    /// (the spec's item 7): a refusal first, then a
     /// reported or sanctioned address, a lookalike, a new contract, and the
     /// first-send note last. Details lists every one.
     static func ordered(_ findings: [Finding]) -> [Finding] {

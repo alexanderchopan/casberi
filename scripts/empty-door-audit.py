@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A row that names a thing on the web carries its door (prd §909, §912).
+"""A row that names a thing on the web carries its door.
 
 `Thing.content` is the page the row's disc opens. Four bridges built rows with
 none at all — the Safe signature that asks you to go and sign, a Splits
@@ -10,7 +10,7 @@ layer down: the disc draws, the tap does nothing.
 
 WHY A MECHANICAL CHECK. `Thing.init` defaults `content` to `""`, so a doorless
 row is the path of least resistance and compiles, builds and screenshots
-perfectly. The GitHub events pass (§909) found the same shape as a door to the
+perfectly. The GitHub events pass found the same shape as a door to the
 repository ROOT; this audit catches the harder case, no door, which no screen
 sweep can see because the row looks like every other row.
 
@@ -44,7 +44,7 @@ TREE = "Casberi/Casberi/Model"
 ALLOWED = {
     "FreshReceive.swift": (2, "a payment in on Aztec or on the Tacit chain is known only as "
                               "the private balance rising: no transaction is named, so no "
-                              "page (prd §1961, §2037)"),
+                              "page"),
     "TacitStarfish.swift": (1, "a Starfish add, take-out or send is private on the Tacit "
                                "chain: Tacit's engine names no public transaction, so no "
                                "page, as FreshReceive's Tacit row (2026-12-17)"),
@@ -55,14 +55,14 @@ ALLOWED = {
     "ScreenshotIngest.swift": (1, "a photo — the disc opens Photos by asset id, not a URL"),
     "GeminiImport.swift": (1, "an import: the door is the export's own file, stated in the "
                               "file's comment"),
-    "AcornsLive.swift": (1, "an unmeasured seat behind a sign-in (§780b): no per-record page is "
+    "AcornsLive.swift": (1, "an unmeasured seat behind a sign-in: no per-record page is "
                             "known, and a guessed one is a wrong door"),
-    "RocketMoneyLive.swift": (1, "the same seat shape as Acorns (§780b)"),
+    "RocketMoneyLive.swift": (1, "the same seat shape as Acorns"),
     "SafeSigner.swift": (1, "a signature made on this phone; the transaction's own row "
                             "carries the Safe page"),
     "CardPointersBridge.swift": (1, "the MCP offer payload names no URL (measured in its "
                                     "decoder); the merchant is in the title"),
-    "MarketsAlerts.swift": (1, "a gas alert that went off (prd §1250): a chain's gas has no "
+    "MarketsAlerts.swift": (1, "a gas alert that went off: a chain's gas has no "
                                "page, and an explorer's gas page as a link would be fetched "
                                "for its preview, a host the app does not read"),
 }
@@ -103,7 +103,7 @@ def doorless(args: str) -> str | None:
 def scan(root: Path, tree: str = TREE) -> list[tuple[str, int, str]]:
     findings: list[tuple[str, int, str]] = []
     for path in sorted((root / tree).rglob("*.swift")):
-        # The furnished demo's seeds are a MODE (§217), not rows a bridge lands,
+        # The furnished demo's seeds are a MODE, not rows a bridge lands,
         # and its notes deliberately point nowhere.
         if path.name.startswith("Demo"):
             continue
@@ -114,7 +114,7 @@ def scan(root: Path, tree: str = TREE) -> list[tuple[str, int, str]]:
         if len(hits) > cap:
             for line, why in hits:
                 findings.append((rel, line, f"a row with no door ({why}; {len(hits)} built, "
-                                            f"{cap} allowed, §912)"))
+                                            f"{cap} allowed)"))
         elif path.name in ALLOWED and len(hits) < cap:
             findings.append((rel, 0, f"builds {len(hits)} doorless rows of its {cap} — the "
                                      f"allowance is stale, bring it down"))
@@ -130,7 +130,7 @@ def report(findings) -> int:
     for rel, line, msg in findings:
         print(f"  {rel}:{line}: {msg}" if line else f"  {rel}: {msg}")
     print()
-    print("  A row's `content` is the page its disc opens (prd §909, §912). If the")
+    print("  A row's `content` is the page its disc opens. If the")
     print("  payload names the object — a hash, an id, a handle — build that page.")
     print("  If the object has NO page, that is a ruling in docs/product.md and a row")
     print("  in this audit's ALLOWED table with the reason, never an empty string.")

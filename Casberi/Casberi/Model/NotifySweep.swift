@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// Reads the corpus and says what deserves a notification (prd §306).
+/// Reads the corpus and says what deserves a notification.
 ///
 /// **Why a sweep rather than a hook in every bridge.** Every event §306 names
 /// already lands as a `Thing` — the bridges do that work and this feature adds
@@ -35,7 +35,7 @@ enum NotifySweep {
     /// `.thing` — resolved here because this is where the models are in hand.
     /// `words` is what a row says on a banner, nil for its own title. The
     /// sender passes `WalletValue.notificationWords`, so Hide balances
-    /// holds on the lock screen too (prd §1819); a parameter, because this
+    /// holds on the lock screen too; a parameter, because this
     /// file is compiled alone by the harnesses and knows no setting.
     static func plans(things: [Thing], now: Date = Date(),
                       words: ((Thing) -> String)? = nil) -> (plans: [NotifyPlan],
@@ -46,7 +46,7 @@ enum NotifySweep {
         var out: [NotifyPlan] = []
         var photos: [String: Data] = [:]
         let fresh = live.filter { $0.capturedAt > now.addingTimeInterval(-newsWindow) }
-        // The wallet apps the person said they use (prd §422). Derived from the
+        // The wallet apps the person said they use. Derived from the
         // corpus rather than passed in, and that is §419's design paying off:
         // the Walletbeat watch IS a `Thing`, so the rows this sweep already
         // holds carry the whole list — no store to read, no parameter to thread
@@ -54,7 +54,7 @@ enum NotifySweep {
         // feed is showing.
         let watchedWallets = Set(live.compactMap { WalletbeatWatch.walletID(from: $0) })
 
-        // One Work ask per app and title in a sweep (prd §1881): an alarm that
+        // One Work ask per app and title in a sweep: an alarm that
         // flaps lands a row per evaluation, and "AWS · Needs you · 23 more"
         // would count one alarm 24 times.
         var asked: Set<String> = []
@@ -76,7 +76,7 @@ enum NotifySweep {
                 art: art(for: thing),
                 place: thing.source,
                 mark: mark(for: thing),
-                // A received transfer's "who" is its counterparty (prd §881),
+                // A received transfer's "who" is its counterparty,
                 // the name the title already resolved, so the digest can say
                 // who sent the money. Nil when the title named nobody.
                 who: thing.transferDirection == "received" ? thing.transferCounterparty : thing.authorHandle,
@@ -154,7 +154,7 @@ enum NotifySweep {
             return false
         }
         let dated = live.filter { $0.dueAt != nil }
-        // Walletbeat's four gates, counted separately (prd §422). A serious
+        // Walletbeat's four gates, counted separately. A serious
         // incident that does not alarm is the HEALTHY answer for almost every
         // corpus — most people watch a wallet nothing has happened to — and it
         // has four causes that render as the same silence: nothing watched, the
@@ -202,7 +202,7 @@ enum NotifySweep {
         guard let ref = thing.sourceRef else { return nil }
 
         // — Walletbeat: a serious, still-open incident naming a wallet app the
-        //   person told us they use (prd §422). Three gates, each load-bearing.
+        //   person told us they use. Three gates, each load-bearing.
         //
         //   THE FACTS COME FROM THE BOOK, NEVER THE ROW'S TITLE. Severity leads
         //   the title as "Critical · …" / "Serious · …" — both `String(localized:)`,
@@ -245,17 +245,17 @@ enum NotifySweep {
         }
 
         // — Aztec mainnet: a sequencer holding your staked AZTEC stopped
-        //   attesting (prd §1279, `aztec:stake:<attester>:stopped:<slot>`),
+        //   attesting (`aztec:stake:<attester>:stopped:<slot>`),
         //   and staked AZTEC you can now withdraw (`aztec:exit:`), the
         //   `poolCleared` news: money ready for you, act whenever. An Aztec
         //   vote (`aztec:vote:`) stays a row.
         if ref.hasPrefix("aztec:stake:"), ref.contains(":stopped:") { return .nodeDown }
         if ref.hasPrefix("aztec:exit:") { return .poolCleared }
         //   An Aztec upgrade while money sits on the Rollup it leaves (prd
-        //   §1446, §1872): told once, at landing; the row lands only for
+        //   §1446): told once, at landing; the row lands only for
         //   someone with money in zk.money or their own Aztec account.
         if ref.hasPrefix("aztec:upgrade:") { return .networkUpgrade }
-        //   A zFi order whose escrow can be taken back (prd §1282): money
+        //   A zFi order whose escrow can be taken back: money
         //   ready for you, act whenever.
         if ref.hasPrefix("zfi:reclaim:") { return .poolCleared }
 
@@ -274,7 +274,7 @@ enum NotifySweep {
             return .safeSignatureNeeded
         }
         // — Safe: a STATEMENT (a sign-in, a vote) waiting on this phone's
-        //   signature (prd §913). The same "needs you" shape as a transaction,
+        //   signature. The same "needs you" shape as a transaction,
         //   so the same kind; tagged at landing by `SafeStatementSigner.sweep`.
         if ref.hasPrefix("wallet:safemsg:"), thing.tags.contains("Your turn") {
             return .safeSignatureNeeded
@@ -286,7 +286,7 @@ enum NotifySweep {
         //   change alone doesn't notify (tag absent) — real, but not the
         //   fund-draining-outside-the-threshold shape this file reserves the
         //   right-hand slot for.
-        //   A new fallback handler or new code (prd §1249, "Control changed")
+        //   A new fallback handler or new code ("Control changed")
         //   is the same news one step over: something new can act as the Safe
         //   without its owners' signatures.
         if ref.hasPrefix("wallet:safeconfig:"),
@@ -314,7 +314,7 @@ enum NotifySweep {
         if ref.hasPrefix("privacypools:status:") { return .poolCleared }
         if ref.hasPrefix("privacypools:poi:") { return .poolProofNeeded }
 
-        // — Peer: a FILL is money arriving (2026-08-05, prd §311). You started
+        // — Peer: a FILL is money arriving (2026-08-05). You started
         //   the trade, but you did not decide when it settled — an onramp
         //   clears on somebody else's schedule, and "your dollars are now
         //   crypto" is exactly the moment `moneyIn` exists for.
@@ -327,7 +327,7 @@ enum NotifySweep {
         //   prefix test for it would swallow the other two shapes. Expiry is
         //   ruled out first, by name, and everything else under `peer:` is a
         //   settled trade.
-        // — Across, a move to another network (prd §1881): told when it
+        // — Across, a move to another network: told when it
         //   arrives or comes back. The row's state is its own unlocalized tag
         //   (`YourAccountAcross`, `WalletAcross.sync`), and `capturedAt` moves
         //   to the settle, so the row re-enters the news window then. Waiting
@@ -340,7 +340,7 @@ enum NotifySweep {
 
         if ref.hasPrefix("peer:expired:") { return nil }
         if ref.hasPrefix("peer:") { return .moneyIn }
-        // — Privy (prd §803c): an app row lands dated the day its wallet was
+        // — Privy: an app row lands dated the day its wallet was
         //   made, so only a genuinely new app is inside the news window — a
         //   first sync's two years of apps file into the past and stay quiet.
         //   A literal, as "peer:" is: `notify-selftest.sh` compiles this file
@@ -423,7 +423,7 @@ enum NotifySweep {
             // announced as good news when it FAILED is exactly the §83 fake
             // status, so neither fires until the shape carries a marker.
         }
-        // — Work's "Needs you" (prd §1881, §1080): a review, assignment or
+        // — Work's "Needs you": a review, assignment or
         //   mention asked of you, a build that broke, an alarm, a payment that
         //   failed — `WorkAsk`, the rule Home's Needs you reads. Never a new
         //   item merely landing (user, 2026-11-18: "what i don't want is a
@@ -432,7 +432,7 @@ enum NotifySweep {
         return nil
     }
 
-    /// **MOVED onto `NotifyKind` (2026-08-29, prd §522) and forwarded from
+    /// **MOVED onto `NotifyKind` (2026-08-29) and forwarded from
     /// here.** One authority, in the Foundation-only file the harness compiles
     /// WHOLE; this keeps every existing caller and every fixture working.
     static func headline(_ kind: NotifyKind) -> String { kind.headline }
@@ -441,7 +441,7 @@ enum NotifySweep {
     /// holds. A social row's avatar is remote and already hydrated; a
     /// screenshot's thumbnail is bytes we stored. Everything else declines, and
     /// `Notifications` falls to the source mark.
-    /// Rung 1 of §306's ladder, widened (prd §714): every picture the row
+    /// Rung 1 of §306's ladder, widened: every picture the row
     /// ALREADY HOLDS reaches the lock screen, not only the two fields the
     /// first cut read. The person who acted leads (a face over a cover), then
     /// stored bytes, then the row's own art by URL — the same URL the feed row
@@ -455,7 +455,7 @@ enum NotifySweep {
     }
 
     /// The most specific bundled mark an event has, for the slot when no
-    /// photo can be had (prd §714): a transfer wears its TOKEN, a position
+    /// photo can be had: a transfer wears its TOKEN, a position
     /// wears its PROTOCOL, a Safe signature wears Safe — each a real mark the
     /// Apps catalog or the token treemap already ships, never a drawing. Read
     /// off the ref and the row, so the harness can drive every branch; nil

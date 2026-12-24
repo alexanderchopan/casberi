@@ -1,6 +1,6 @@
 import Foundation
 
-/// Reading a shape nobody has documented (2026-09-15, prd §780b).
+/// Reading a shape nobody has documented (2026-09-15).
 ///
 /// The finance seats promoted in §780b — Acorns and Rocket Money — read APIs
 /// that publish no schema and that this repo cannot exercise without somebody's
@@ -138,7 +138,7 @@ enum LooseJSON {
 
     /// Every key name present in a body's first record, for the honest failure
     /// line. Names only — never a value, which on these seats is somebody's
-    /// balance (prd §780).
+    /// balance.
     static func keyNames(in json: Any?) -> [String] {
         if let first = records(in: json).first { return first.keys.sorted() }
         if let object = json as? [String: Any] { return object.keys.sorted() }

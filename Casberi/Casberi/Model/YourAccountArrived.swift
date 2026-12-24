@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// **THE OLD ACCOUNT, WHEN ITS KEY ARRIVES LATE (prd §2042).** On a new
+/// **THE OLD ACCOUNT, WHEN ITS KEY ARRIVES LATE.** On a new
 /// iPhone, Casberi makes an account at the first open when iCloud Keychain
 /// holds none (`YourAccountFirstOpen`). A Keychain still syncing holds none
 /// yet, so a person with an account woke on a new, empty one, and nothing
@@ -104,7 +104,7 @@ final class YourAccountArrived {
             store.remove(at: IndexSet(integer: i))
         }
         YourAccountFirstOpen.walked(old)
-        // On by default on the account made here (§2027); the one that came
+        // On by default on the account made here; the one that came
         // back never asked for them.
         if RoundUps.setting == RoundUps.Setting(on: true).simple { RoundUps.setting = RoundUps.Setting() }
         // Privacy Pools opens with your account as its owner, so your notes

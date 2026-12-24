@@ -1,6 +1,6 @@
 import SwiftUI
 
-// THE SHELF IS GONE, THE SLOT SURVIVES (prd §639, 2026-09-06).
+// THE SHELF IS GONE, THE SLOT SURVIVES (2026-09-06).
 //
 // `AssetRosterShelf`, `AssetRosterAddSlot` and `TickerDisc` were the horizontal
 // roster four watch-list screens drew — Tokens, Stocktwits, PostHog, L2BEAT,

@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// **EXPORT A PRIVATE KEY (prd §1493)** — the way out without Casberi. One
+/// **EXPORT A PRIVATE KEY** — the way out without Casberi. One
 /// sentence, one warning, then Create the key: the key is created in memory
 /// (`YourAccountExport.create`), noted, and added as an owner on each network
 /// with one Face ID each. It is shown only once that has landed somewhere, so
@@ -28,7 +28,7 @@ struct MoveExportKey: View {
         case intro
         case creating
         case shown(YourAccountExport.Key, on: [String], failed: [String])
-        /// The Aztec account's keys, shown once (prd §1700f item 6).
+        /// The Aztec account's keys, shown once.
         case aztecShown(AztecKeys)
         /// Railgun's recovery phrase, word by word.
         case phraseShown([String])
@@ -44,7 +44,7 @@ struct MoveExportKey: View {
         var text: String { "Secret key: \(secretKey)\nSigning key: \(signingKey)\nSalt: \(salt)\nAccount: Schnorr" }
     }
 
-    /// Which account's key the page reveals (prd §1700f item 6).
+    /// Which account's key the page reveals.
     enum Which { case safe, aztec, railgun }
     let which: Which
     @State private var stage: Stage
@@ -458,7 +458,7 @@ struct MoveExportKey: View {
             adding = nil
             // Nowhere: the key opens nothing, so it is never shown. Its address
             // stays noted while a send may still land, so a key that lands
-            // late is never read as a Signer (prd §1493 item 6).
+            // late is never read as a Signer.
             guard !on.isEmpty else {
                 if !maybeOn { YourAccountExport.forget(key.address, for: account) }
                 withAnimation(DS.Motion.standard) { stage = .refused(failed.joined(separator: " · ")) }

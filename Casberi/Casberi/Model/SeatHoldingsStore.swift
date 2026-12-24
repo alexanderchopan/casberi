@@ -1,9 +1,9 @@
 import Foundation
 
-/// The readings `SeatHoldings` composes from a NEW read (prd §1703): each
+/// The readings `SeatHoldings` composes from a NEW read: each
 /// seat's last answer, kept as JSON in `UserDefaults` so its pick's Holdings
 /// stands on it between passes, as the seats' other readings do. The demo
-/// holds its own (§483: it reads nothing), so each of those picks shows what
+/// holds its own (it reads nothing), so each of those picks shows what
 /// the read would.
 enum SeatHoldingsStore {
 
@@ -49,9 +49,9 @@ enum SeatHoldingsStore {
             return SeatHoldings.etherFi([(safe: "0x5e1f0c8a2b3d4e6f7a8b9c0d1e2f3a4b5c6d7e8f",
                                           collateralUSD: 4_148.11, remainingUSD: 398.10)])
         case .rocketMoney:
-            // The demo person's bank is Chase (prd §1702) and CardPointers
-            // tracks their Sapphire and Amex Gold (prd §1703): Rocket Money
-            // tracks the same accounts (§1026: one person's life).
+            // The demo person's bank is Chase and CardPointers
+            // tracks their Sapphire and Amex Gold: Rocket Money
+            // tracks the same accounts (one person's life).
             return SeatHoldings.rocketMoney([
                 .init(name: "Total Checking", institution: "Chase", balance: 4_812.37, kind: "depository"),
                 .init(name: "Savings", institution: "Chase", balance: 12_640.00, kind: "depository"),

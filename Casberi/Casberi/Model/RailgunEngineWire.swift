@@ -1,6 +1,6 @@
 import Foundation
 
-/// WHAT CROSSES BETWEEN THE APP AND THE RAILGUN ENGINE (prd §1713).
+/// WHAT CROSSES BETWEEN THE APP AND THE RAILGUN ENGINE.
 ///
 /// The engine is Railgun's open wallet SDK in a hidden web view
 /// (`RailgunEngine`). Swift calls one function, `casberiRailgun.call(method,
@@ -55,7 +55,7 @@ enum RailgunEngineWire {
     // MARK: - Requests
 
     /// Opens the 0zk wallet. Without a mnemonic the page makes a random one
-    /// and keeps nothing (a probe); with one, the Keychain's (prd §1713 item 3).
+    /// and keeps nothing (a probe); with one, the Keychain's.
     struct Open: Encodable {
         var mnemonic: String? = nil
         /// 0x-hex, 32 bytes: the phrase's entropy, from your private root.
@@ -64,7 +64,7 @@ enum RailgunEngineWire {
         var encryptionKey: String? = nil
         /// A wallet the store already keeps, opened by its id.
         var walletID: String? = nil
-        /// The account's own node (§1713 item 9).
+        /// The account's own node.
         let rpcUrl: String
         var creationBlock: Int? = nil
         /// Trees kept on disk (IndexedDB in the engine's own store), or in
@@ -113,7 +113,7 @@ enum RailgunEngineWire {
         let waitMs: Int
     }
 
-    /// A send to someone else through a broadcaster (prd §1721 item 3):
+    /// A send to someone else through a broadcaster:
     /// `amount` of `token` to `to`, the broadcaster's fee in `feeToken`.
     /// 0x-hex amounts. `fee` only on the send: the quote's, unchanged.
     struct Broadcast: Encodable, Equatable {
@@ -124,7 +124,7 @@ enum RailgunEngineWire {
         var fee: String? = nil
     }
 
-    /// A private swap (prd §1875): `amount` of `token` out to the relay
+    /// A private swap: `amount` of `token` out to the relay
     /// adapter, `calls` made by it, `buyToken` back into the wallet.
     struct Swap: Encodable, Equatable {
         struct Call: Encodable, Equatable {
@@ -142,7 +142,7 @@ enum RailgunEngineWire {
         var maxPriorityFeePerGas: String? = nil
     }
 
-    /// A private send (prd §1877): `amount` of `token` to another private
+    /// A private send: `amount` of `token` to another private
     /// address, with a note only its receiver can read.
     struct Transfer: Encodable, Equatable {
         let token: String
@@ -177,7 +177,7 @@ enum RailgunEngineWire {
     }
 
     struct Opened: Decodable, Equatable {
-        /// The 0zk address. Casberi never shows it (§1713 item 4).
+        /// The 0zk address. Casberi never shows it.
         let address: String
         let walletID: String
         /// Opened from the store, not made now.
@@ -191,7 +191,7 @@ enum RailgunEngineWire {
         let headBlock: Int
         let shieldFeeBps: String?
         let unshieldFeeBps: String?
-        /// The classic relay adapter a private swap goes through (prd §1875).
+        /// The classic relay adapter a private swap goes through.
         var relayAdapt: String? = nil
         let ms: Int
     }
@@ -320,7 +320,7 @@ enum RailgunEngineWire {
         PrivacyEngineWire.allows(url, declared: declared)
     }
 
-    // MARK: - Broadcasters (prd §1721 item 3)
+    // MARK: - Broadcasters
 
     /// One token a broadcaster takes its fee in, right now: its rate (base
     /// units per 10^18 wei of gas, 0x-hex) and how many broadcasters offer it.

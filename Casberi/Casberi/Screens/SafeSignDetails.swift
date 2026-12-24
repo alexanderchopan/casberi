@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **WHAT THE CO-SIGNER SEES BEFORE FACE ID (prd §1509 item 3, §1514,
+/// **WHAT THE CO-SIGNER SEES BEFORE FACE ID (§1514,
 /// canvas figure 11).** Under the call words of the Safe sign block: a red
 /// line for each unlimited approval, in words, then "Details", which opens
 /// the nonce and the three hashes Safe's app and hardware wallets show,

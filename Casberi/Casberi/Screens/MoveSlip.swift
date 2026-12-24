@@ -19,7 +19,7 @@ struct MoveSlip: View {
     let lines: [Line]
     let started: Date
     let head: MoveStepCapsule.SlipHead
-    /// Pressed on once the move is over (prd §83: never before).
+    /// Pressed on once the move is over (never before).
     let stamp: String?
     /// Torn off at the edge: the roll it came from drops away, and its end
     /// is teeth.
@@ -188,7 +188,7 @@ extension MoveSlip {
                 VStack(alignment: .leading, spacing: DS.Space.s1) {
                     FootBarWords(word: line.word ?? line.words, detail: line.word == nil ? what : line.words,
                                  ink: DS.attentionInk) { EmptyView() }
-                    // A verb is a word (prd §746): the slip is the button.
+                    // A verb is a word: the slip is the button.
                     Text("Try again").dsText(.label15).fontWeight(.semibold).foregroundStyle(DS.moveInk)
                 }
             }

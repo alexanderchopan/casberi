@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The L2BEAT room's head (prd §428).
+/// The L2BEAT room's head.
 ///
-/// Composed through `DSRoomChassis.Head` (prd §745): the chains are
+/// Composed through `DSRoomChassis.Head`: the chains are
 /// `MarkedRow`s — the shape Walletbeat's wallets share — and the directory door
 /// is the template's `HeadLink`.
 ///

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **The app's one "working" mark (prd §715, 2026-09-13).** Twenty-seven
+/// **The app's one "working" mark (2026-09-13).** Twenty-seven
 /// `ProgressView()`s carried three sizes and two tints between them, and the
 /// white-on-fill case was spelled by hand where `DSSlabDisc(onFill:)` already
 /// named it. Sizes are the system's; `onFill` is for a spinner over a filled

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Casberi face-ramp audit — every round identity mark takes a `DS.Face` tier
-(prd §355b, 2026-08-11), never a raw number.
+(2026-08-11), never a raw number.
 
 WHY THIS IS MECHANICAL AND NOT A NOTE IN A DOC. The ramp exists because these
 sizes had drifted to SIXTEEN different literals across FORTY-SEVEN call sites
@@ -90,7 +90,7 @@ PACK_MARK = re.compile(r'DSCirclePack\s*\(.{0,400}?mark:\s*\{\s*\w+\s*,\s*(\w+)\
 def in_pack_mark(src: str, size: str, line: int) -> bool:
     """Is `size` the diameter a `DSCirclePack` hands its `mark:` closure?
 
-    THE PACK ESCAPE (prd §917, 2026-09-25). A circle pack draws each mark AS
+    THE PACK ESCAPE (2026-09-25). A circle pack draws each mark AS
     its circle — area ∝ share — so the mark's size is the figure's datum, not
     a slot beside text, and no ramp rung can hold it (the same reason the chip
     metric is escaped: sized by its own geometry, not by adjacent text). It is
@@ -155,7 +155,7 @@ def param_resolves(bare: str, src: str, seen: frozenset) -> bool:
 def resolves_to_tier(name: str, src: str, seen: frozenset = frozenset()) -> bool:
     """Does a named constant's own declaration read a DS.Face tier?
 
-    ONE EXTRA HOP (2026-08-22, prd §444). `AddressFlightOverlay` interpolates a
+    ONE EXTRA HOP (2026-08-22). `AddressFlightOverlay` interpolates a
     travelling face between two ends that ARE ramp tiers — but they arrive as
     parameters, so the local it computes reads `fromSize + (toSize - fromSize)
     * progress` and names no tier itself. The rule is satisfied and the first
@@ -192,7 +192,7 @@ def resolves_to_tier(name: str, src: str, seen: frozenset = frozenset()) -> bool
     expr = decl.group(1)
     if "DS.Face." in expr:
         return True
-    # THE CHIP METRIC, MAGNIFIED (prd §621, 2026-09-05). The dock's chips are
+    # THE CHIP METRIC, MAGNIFIED (2026-09-05). The dock's chips are
     # continuous now — a chip draws at `iconSize * m`, where `m` is the
     # magnification under the finger — so the escape written for the BARE
     # metric has to survive one arithmetic hop, the same way a tier does. It
@@ -252,7 +252,7 @@ CLEAN_CONST = ('private let rosterFaceSize: CGFloat = DS.Face.shelf\n'
                'WalletFace(address: a, size: rosterFaceSize, circular: true)')
 CLEAN_SQUARE = 'BridgeIcon(name: n, size: 46)'          # square mark, not a face
 CLEAN_CHIP = 'BridgeIcon(name: n, size: iconSize, circular: true)'
-# The SAME escape one hop away — the dock's magnified chip (prd §621). `m` is
+# The SAME escape one hop away — the dock's magnified chip. `m` is
 # the magnification under the finger, so the size the chip draws at is the chip
 # metric times a factor and names no tier itself.
 CLEAN_CHIP_MAGNIFIED = ('let icon = iconSize * m\n'
@@ -275,7 +275,7 @@ DIRTY_PREFIX_SHADOW = ('private static let iconGap: CGFloat = DS.Face.row\n'
                        'let icon = 46 * m\n'
                        'BridgeIcon(name: n, size: icon, circular: true)')
 # A face INTERPOLATED between two ramp tiers — the travelling face of
-# `AddressFlightOverlay` (prd §441/§444). The ends are tiers; the local that
+# `AddressFlightOverlay`. The ends are tiers; the local that
 # mixes them names neither, so this only passes with the extra hop above.
 CLEAN_INTERP = ('var fromSize: CGFloat = DS.Face.list\n'
                 'var toSize: CGFloat = DS.Face.shelf\n'
@@ -298,7 +298,7 @@ CLEAN_DOCUMENTED = ('// `WalletFace(size: someFunction())` is how a raw number\n
                     'WalletFace(address: a, size: DS.Face.list, circular: true)')
 
 
-# A mark drawn AS a circle-pack circle (prd §917): its size is the circle's
+# A mark drawn AS a circle-pack circle: its size is the circle's
 # diameter, bound by the pack's own `mark:` closure.
 CLEAN_PACK = ('DSCirclePack(items: packed, mark: { circle, diameter in\n'
               '    BridgeIcon(name: circle.id, size: diameter, circular: true)\n'

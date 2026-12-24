@@ -1,11 +1,11 @@
 import Foundation
 
-/// **A SWAP TO ANOTHER NETWORK, THROUGH ACROSS (prd §1555).** Across is a
+/// **A SWAP TO ANOTHER NETWORK, THROUGH ACROSS.** Across is a
 /// bridge whose relayers are anyone (permissionless), whose contracts are
 /// open, and whose refund is the contract's, not a company's promise: a
 /// deposit no relayer fills by its deadline goes back to its depositor on
 /// the network it left. The phone writes the deposit itself, as it writes a
-/// swap (§1542): Across's API is asked only what its relayers charge now
+/// swap: Across's API is asked only what its relayers charge now
 /// (`suggested-fees`), and every byte signed is built here and checked
 /// again before Face ID (`checked`), then simulated.
 ///
@@ -14,9 +14,9 @@ import Foundation
 /// open on Across's `available-routes` (2026-10-26): ETH↔ETH on all six
 /// pairs, USDC↔USDC between Base and Ethereum, USDC↔USDG to and from
 /// Robinhood. Anything else is first swapped on the sending network into
-/// one of those by the pools (§1542), in the same transaction; any other
+/// one of those by the pools, in the same transaction; any other
 /// token on the receiving network is bought there by its pools, through the
-/// handler's message (`Arrival`, prd §1566), and a swap there that fails
+/// handler's message (`Arrival`), and a swap there that fails
 /// pays the account the bridged token instead.
 ///
 /// **ETH arrives as ETH.** A SpokePool pays a contract recipient WETH, never
@@ -114,13 +114,13 @@ enum YourAccountAcross {
     /// `suggested-fees` for `amount` of `asset` from one network to another.
     /// ETH is priced with the handler as the recipient and the message it
     /// will carry, since relayers charge for running it.
-    /// A swap on arrival (`through`, prd §1566) is priced with its own
+    /// A swap on arrival (`through`) is priced with its own
     /// message's shape: relayers pay the gas of running it.
     static func feesURL(_ asset: Asset, from: Int, to: Int, amount: String, account: String,
                         through route: YourAccountSwap.Route? = nil, payee: String? = nil, now: Int = 0) -> URL? {
         guard carries(asset, from: from, to: to), let input = bridged(asset, on: from),
               let output = bridged(asset, on: to), YourAccountSwap.isPositive(amount) else { return nil }
-        // Someone else is paid the dollar as itself, or not at all (prd §1770).
+        // Someone else is paid the dollar as itself, or not at all.
         if let payee { guard asset == .dollar, route == nil, SafeABI.word(address: payee) != nil else { return nil } }
         var parts = URLComponents(string: feesEndpoint)
         var items = [URLQueryItem(name: "inputToken", value: input), URLQueryItem(name: "outputToken", value: output),
@@ -198,11 +198,11 @@ enum YourAccountAcross {
         let outputAmount: String
         let seconds: Int?
         let fillDeadline: Int
-        /// A swap on the receiving network (prd §1566): what `outputAmount`
+        /// A swap on the receiving network: what `outputAmount`
         /// buys there, through the handler's message. Nil when ETH or the
         /// dollar is what arrives.
         var swap: Arrival? = nil
-        /// **SOMEONE ELSE IS PAID (prd §1770).** The address the dollar is
+        /// **SOMEONE ELSE IS PAID.** The address the dollar is
         /// delivered to on `to` when that is not the account: a zk.money
         /// tag's one-time address. The dollar only, arriving as itself: no
         /// handler, no message, so the fill is a plain transfer to it. The
@@ -246,7 +246,7 @@ enum YourAccountAcross {
         return YourAccountSwap.encode([.tuple([calls, .address(account)])])
     }
 
-    // MARK: - A swap on the receiving network (prd §1566)
+    // MARK: - A swap on the receiving network
 
     /// **WHAT ARRIVES IS SWAPPED THERE.** The bridged token — WETH for ETH
     /// (a SpokePool pays a contract WETH), or the dollar — reaches Across's
@@ -405,7 +405,7 @@ enum YourAccountAcross {
         let note = Array(d[(4 + noteAt + 32)..<(4 + noteAt + 32 + noteLength)])
         // To the handler only with exactly the message that pays the account
         // (ETH's unwrap, or the swap on arrival with the account its fallback).
-        // Someone else (prd §1770): exactly the address the leg names, the
+        // Someone else: exactly the address the leg names, the
         // dollar as itself, no message.
         if viaHandler(leg) {
             guard leg.payee == nil, word(d, 1).flatMap(address) == handler, let want = message(for: leg, account: account),
@@ -511,7 +511,7 @@ enum YourAccountAcross {
         }
     }
 
-    // MARK: - A crossing read off chain (prd §1566)
+    // MARK: - A crossing read off chain
 
     /// `FilledRelay`, as the receiving SpokePool emits it: `originChainId`,
     /// `depositId` and the relayer indexed.
@@ -655,13 +655,13 @@ enum YourAccountAcross {
 
     // MARK: - In words
 
-    /// "Through Across · 0.11% fee": rounded as a pool fee is (§1545).
+    /// "Through Across · 0.11% fee": rounded as a pool fee is.
     static func words(_ leg: Leg) -> String {
         String(localized: "Through Across · \(YourAccountSwap.percent(pips: leg.feePips)) fee")
     }
 
     /// A swap on arrival in the foot's words: "On Uniswap · 0.05% pool fee
-    /// on Ethereum" (prd §1566).
+    /// on Ethereum".
     static func arrivalWords(_ leg: Leg) -> String? {
         leg.swap.map { String(localized: "\(YourAccountSwap.words($0.route)) on \(networkName(leg.to))") }
     }
@@ -685,7 +685,7 @@ enum YourAccountAcross {
         return String(localized: "about \((s + 30) / 60) minutes")
     }
 
-    // MARK: - The crossing the Wallet shows (prd §1555)
+    // MARK: - The crossing the Wallet shows
 
     /// **ONE ROW PER CROSSING, IN ACTIVITY (user's design, 2026-10-26).** What
     /// this phone sent across, noted before Face ID (device-only, newest
@@ -726,7 +726,7 @@ enum YourAccountAcross {
         /// their ref: kept off the list on every later read too.
         var taken: [String] = []
         // Each below is optional, so a note kept before it existed still reads.
-        /// A swap on arrival (prd §1566): `outputUnits` is its minimum until
+        /// A swap on arrival: `outputUnits` is its minimum until
         /// the arrival is met.
         var atLeast: Bool?
         /// What arrives if that swap fails there: the bridged token, exactly
@@ -738,11 +738,11 @@ enum YourAccountAcross {
         /// What a refund is counted in, when not `decimals` (ETH sent for a
         /// token of other decimals).
         var refundDecimals: Int?
-        /// The deposit's id at its SpokePool (read off chain, prd §1566),
+        /// The deposit's id at its SpokePool (read off chain),
         /// and the fill's transaction on the receiving network once met.
         var depositId: String?
         var fillTx: String?
-        /// Someone else was paid (prd §1770): their address on `to`, and the
+        /// Someone else was paid: their address on `to`, and the
         /// name it was paid under ("bob.zk.money").
         var payee: String?
         var payeeName: String?
@@ -831,7 +831,7 @@ enum YourAccountAcross {
             if x.to == chainId, x.contract == c, same(value, units: x.outputUnits, decimals: x.decimals) {
                 return (x, .filled)
             }
-            // A swap on arrival (prd §1566): at least its minimum, after it
+            // A swap on arrival: at least its minimum, after it
             // was sent; or, failed there, the bridged token whole, from the handler.
             if x.atLeast == true, x.to == chainId, at.map({ $0 >= x.at }) ?? true {
                 if x.contract == c, atLeast(value, units: x.outputUnits, decimals: x.decimals) { return (x, .filled) }
@@ -862,7 +862,7 @@ enum YourAccountAcross {
         if !hash.isEmpty, let x = list.first(where: {
             $0.account == w && $0.from == chainId && $0.tx?.lowercased() == hash.lowercased()
         }) { return (x.id, .sending) }
-        // The fill's own transaction, met off chain (prd §1566): every leg of it is the crossing's.
+        // The fill's own transaction, met off chain: every leg of it is the crossing's.
         if !hash.isEmpty, let x = list.first(where: {
             $0.account == w && $0.to == chainId && $0.fillTx == hash.lowercased()
         }) { return (x.id, .taken) }
@@ -871,7 +871,7 @@ enum YourAccountAcross {
         return (hit.crossing.id, .settles(hit.state))
     }
 
-    /// **WHAT COMES BACK IS LISTED (prd §1556).** The token a crossing's
+    /// **WHAT COMES BACK IS LISTED.** The token a crossing's
     /// refund returns as — WETH for ETH, since the pool refunds its wrapped
     /// coin, else the dollar — once it is refunded or its deadline passed
     /// unfilled; nil before. Move remembers it on the sending network, so
@@ -890,7 +890,7 @@ enum YourAccountAcross {
     /// The row's title, by what happened: "USDC arriving on Base", "Swapped
     /// 0.02 ETH for USDC", "Refunded 0.01 WETH on Ethereum".
     static func title(_ c: Crossing) -> String {
-        // Someone else was paid (prd §1770): the row says who, as a send's does.
+        // Someone else was paid: the row says who, as a send's does.
         if let name = c.payeeName, c.state != .refunded {
             let paid = "\(Op.display(c.outputUnits, decimals: c.decimals, places: c.decimals == 6 ? 2 : 6)) \(c.symbol)"
             return c.state == .waiting ? String(localized: "Sending \(paid) to \(name)") : String(localized: "Sent \(paid) to \(name)")

@@ -1,6 +1,6 @@
 import Foundation
 
-/// ONE GLYPH PER SCOPE NAME, across the wallet family (prd §752).
+/// ONE GLYPH PER SCOPE NAME, across the wallet family.
 ///
 /// Five rooms share most of their scope names (Home, Activity, Holdings,
 /// Accounts, Permissions), and a name that wore a different glyph in the
@@ -14,40 +14,40 @@ enum ScopeTileGlyph {
     /// are basically the same. make home be bar chart"); it was the rising
     /// line Markets' own glyph also draws.
     static let home        = "chart.bar"
-    /// The Feed's Reorder tile (prd §1345).
+    /// The Feed's Reorder tile.
     static let reorder     = "arrow.up.arrow.down"
     static let activity    = "clock.arrow.circlepath"
     static let holdings    = "chart.pie"
     static let accounts    = "person.2"
-    // The Wallet's Security tile is deleted (prd §1480): its parts are Your
+    // The Wallet's Security tile is deleted: its parts are Your
     // account, Permissions and Threats, each wearing its own glyph.
-    /// The account the app made you, and the controls on it (prd §1480).
+    /// The account the app made you, and the controls on it.
     static let yourAccount = "person.badge.shield.checkmark"
-    /// The recovery key's check (prd §1515).
+    /// The recovery key's check.
     static let recoveryKey = "key.horizontal"
-    /// Approvals and delegations: who can spend from you (prd §1480). The key
+    /// Approvals and delegations: who can spend from you. The key
     /// the user reserved for Permissions (2026-09-18) is its own again.
     static let permissions = "key"
-    /// The three kinds of transfer made to fool you (prd §1480).
+    /// The three kinds of transfer made to fool you.
     static let threats     = "exclamationmark.shield"
-    /// The tokens you watch (prd §1632): the star a watched address wears in
+    /// The tokens you watch: the star a watched address wears in
     /// the book, for the same act.
     static let watchlist   = "star"
     /// One watched token's page: its price line.
     static let watchedToken = "chart.xyaxis.line"
     /// Money lent, pooled, staked or held as a perp — the columns the user
-    /// reserved for Positions (2026-09-18), a door on Holdings (prd §1480).
+    /// reserved for Positions (2026-09-18), a door on Holdings.
     static let positions   = "building.columns"
     static let nfts        = "photo.on.rectangle.angled"
-    /// Spending's Places door (prd §1480).
+    /// Spending's Places door.
     static let places      = "mappin.and.ellipse"
-    /// Spending's Fees door: gas (prd §1476, §1480).
+    /// Spending's Fees door: gas.
     static let fees        = "fuelpump"
-    /// Spending's Round-ups door: a send's change, rounded up (prd §1523).
+    /// Spending's Round-ups door: a send's change, rounded up.
     static let roundUps    = "arrow.up.circle"
     /// Privy's Apps — "every app that made you a wallet" (user, 2026-09-19:
     /// *"on the privy screen, you're using the same icon for apps that we use
-    /// for frames. We need a different icon for apps there"*, prd §831).
+    /// for frames. We need a different icon for apps there"*).
     ///
     /// It wore `frames` for a month. A framed transaction and an app that
     /// holds a wallet for you are two meanings, and §815's rule reads both
@@ -61,7 +61,7 @@ enum ScopeTileGlyph {
     /// `CategoryFold.glyph(for:)`'s fallback is never drawn
     /// (`category-fold-selftest.sh`).
     static let apps        = "square.grid.2x2"
-    /// Every room's All (prd §815), a stack since prd §1169 (user: "do we
+    /// Every room's All, a stack since prd §1169 (user: "do we
     /// have 'All' elsewhere in the app b/c it needs to be same icon"): the
     /// inbox tray it wore is Today's alone now.
     static let all         = "square.stack"
@@ -69,63 +69,63 @@ enum ScopeTileGlyph {
     static let text        = "text.alignleft"
     /// Notes' On things: a note fixed to a payment, a person or an app.
     static let things      = "paperclip"
-    /// You's Today (prd §1168): the dock's own All glyph, the inbox tray,
+    /// You's Today: the dock's own All glyph, the inbox tray,
     /// read from its one table rather than retyped. Today IS the "All" source.
     static var feed: String { CategoryFold.glyph(for: "All") }
-    /// Work's Watch verb (prd §1031, §1057) — the app's watch glyph wherever a
+    /// Work's Watch verb — the app's watch glyph wherever a
     /// person follows something privately (Follow address, the address
     /// book's Watch, Markets' Watchlist).
     static let watch        = "eye"
-    /// Markets' Alerts (prd §1081): the system's bell, the bell a note's
+    /// Markets' Alerts: the system's bell, the bell a note's
     /// reminder already wears for "tell me".
     static let alerts       = "bell"
-    /// Your own node (prd §1517, first Logos' Node scope, §991) — the node
+    /// Your own node (first Logos' Node scope) — the node
     /// you run.
     static let node         = "server.rack"
-    /// The Notes room's tiles (prd §969). Pin is the dial's own pin glyph —
+    /// The Notes room's tiles. Pin is the dial's own pin glyph —
     /// the same meaning, so the same symbol; New is the bare plus, a verb in
     /// the tile row and the one tile that never lights. (`square.and.pencil`,
     /// Apple's compose, was refused by the user for an agent's Chat tile
     /// (2026-09-19) and is not re-proposed here either.)
-    /// Folders is the bare `folder`, back with folders behind it (prd §980).
+    /// Folders is the bare `folder`, back with folders behind it.
     static let folders      = "folder"
-    /// Notes' Voice (prd §1127): the voice note's own row mark.
+    /// Notes' Voice: the voice note's own row mark.
     static let voice        = "waveform"
     static let new          = "plus"
-    /// The Wallet's Coming up (prd §1041): a calendar with a clock — what
+    /// The Wallet's Coming up: a calendar with a clock — what
     /// is still ahead. NOT the bare `calendar`, which is the dock's Life glyph
-    /// and the event kind's: one glyph carries one meaning (prd §999).
+    /// and the event kind's: one glyph carries one meaning.
     static let comingUp     = "calendar.badge.clock"
-    /// Subscriptions (prd §1105, a tile again since §1111): two arrows
+    /// Subscriptions (a tile again since §1111): two arrows
     /// chasing each other, what comes round again. The Wallet's and Day's
     /// tiles share it, because they are one idea in two rooms.
     static let subscriptions = "arrow.triangle.2.circlepath"
     static let open         = "arrow.up.right"
-    /// Media's Play (prd §1204): a screen with play on it — what you watch,
+    /// Media's Play: a screen with play on it — what you watch,
     /// play and listen to. Not `play.circle`, which is the dock's Media.
     static let play         = "play.rectangle"
-    /// Media's Read (prd §1204): a book, freed when the Reading category
+    /// Media's Read: a book, freed when the Reading category
     /// folded into Media. Highlights' highlighter went with its tile.
     static let read         = "book"
-    /// You's Notes place (prd §1136): the tray's Notes door.
+    /// You's Notes place: the tray's Notes door.
     static let notes        = "note.text"
-    /// You's Settings place (prd §1136, §1136k): the system's gear. It was
-    /// Sources, wearing `link`, for an afternoon (§1136a).
+    /// You's Settings place: the system's gear. It was
+    /// Sources, wearing `link`, for an afternoon.
     static let settings     = "gearshape"
-    /// Settings' Cards (prd §1166): the cards your card apps read.
+    /// Settings' Cards: the cards your card apps read.
     static let cards        = "creditcard"
-    /// The Wallet's Spending list (prd §1201, §1232): what you bought, by
+    /// The Wallet's Spending list: what you bought, by
     /// place. It wore Cards' card until Cards became a list of its own.
     static let spending     = "cart"
-    /// Settings' Wallets (prd §1166): the wallets you watch.
+    /// Settings' Wallets: the wallets you watch.
     static let wallets      = "wallet.bifold"
-    /// The Move tab (prd §1422): money moving — send, swap, add, receive.
+    /// The Move tab: money moving — send, swap, add, receive.
     /// The dollar sign alone (user, 2026-10-19): the arrows read as a verb,
     /// a key as Passwords, and inside a circle the sign was too small to read.
     static let move         = "dollarsign"
 }
 
-/// The Work room's tiles (prd §1057).
+/// The Work room's tiles.
 extension WorkScope: DSTileScope {
     var glyph: String {
         switch self {
@@ -136,8 +136,8 @@ extension WorkScope: DSTileScope {
     }
 }
 
-/// The Media room's tiles (prd §1118, §1204). Subscriptions wears the
-/// Wallet's and Day's glyph (§1118): one idea in every room that lists it.
+/// The Media room's tiles. Subscriptions wears the
+/// Wallet's and Day's glyph: one idea in every room that lists it.
 extension MediaScope: DSTileScope {
     var glyph: String {
         switch self {
@@ -149,7 +149,7 @@ extension MediaScope: DSTileScope {
     }
 }
 
-/// The Notes room's tiles (prd §969). Conformed here for the reason every
+/// The Notes room's tiles. Conformed here for the reason every
 /// other scope enum is — `NotesScope` stays Foundation-only so a harness can
 /// compile it whole.
 extension NotesScope: DSTileScope {
@@ -175,10 +175,10 @@ extension PrivyHomeFeed.Section: DSTileScope {
     }
 }
 
-/// The Wallet's four tiles and the pages behind its doors (prd §1480). Watch
+/// The Wallet's four tiles and the pages behind its doors. Watch
 /// is not a tile: it is the first row of the Accounts pill's list.
 ///
-/// **THE TILES DRAW IN `WalletSection.order`, NEVER A–Z (prd §1686, user,
+/// **THE TILES DRAW IN `WalletSection.order`, NEVER A–Z (user,
 /// 2026-11-03: "change the order to home holdings activity spending").** What
 /// you have, then how it moved, then what it bought.
 extension WalletSection: DSTileScope {
@@ -187,7 +187,7 @@ extension WalletSection: DSTileScope {
         switch self {
         case .home:            return ScopeTileGlyph.home
         case .activity:        return ScopeTileGlyph.activity
-        // The cart Home's Spending list wore (prd §1201), the tile's (§1468).
+        // The cart Home's Spending list wore, the tile's.
         case .spending:        return ScopeTileGlyph.spending
         case .yourAccount:     return ScopeTileGlyph.yourAccount
         case .following:       return ScopeTileGlyph.accounts
@@ -205,7 +205,7 @@ extension WalletSection: DSTileScope {
         case .fees:            return ScopeTileGlyph.fees
         case .roundUps:        return ScopeTileGlyph.roundUps
         case .recoveryKey:     return ScopeTileGlyph.recoveryKey
-        // Your own node (prd §1517) wears the node's own glyph.
+        // Your own node wears the node's own glyph.
         case .nodes:           return ScopeTileGlyph.node
         }
     }

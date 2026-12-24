@@ -1,6 +1,6 @@
 import Foundation
 
-/// The CROSS-SOURCE figures (prd §337) — the ones no room can draw.
+/// The CROSS-SOURCE figures — the ones no room can draw.
 ///
 /// Every registry figure in `FeedInsight` is pure over ONE room's things by
 /// contract, which is exactly why the All feed has never had a hero: a chart
@@ -51,7 +51,7 @@ enum AgentPanelFigures {
                 let comps = cal.dateComponents([.hour, .minute], from: entry.at)
                 let hour = Double(comps.hour ?? 0) + Double(comps.minute ?? 0) / 60
                 // Recency buckets by whole DAY, not by elapsed seconds over
-                // the window (§339). Normalising against the span pinned
+                // the window. Normalising against the span pinned
                 // nearly every mark to the rim on any corpus whose week is
                 // front-loaded — which is most of them — and the dial drew as
                 // a ring with a dead centre, reading as a loading spinner
@@ -70,7 +70,7 @@ enum AgentPanelFigures {
     ///
     /// A dial at tile scale can carry no legend, and its shape is the whole
     /// reading; this is the one line that says what the shape MEANS. A reading,
-    /// not a tally (§213): it names a window, never a count.
+    /// not a tally: it names a window, never a count.
     static func busiestWindow(_ marks: [AgentPanel.DialMark], width: Int = 4) -> String? {
         guard marks.count >= 8 else { return nil }
         var perHour = Array(repeating: 0, count: 24)

@@ -154,7 +154,7 @@ KNOWN_UNBOUNDED: dict[tuple[str, str], str] = {
         "'Delete everything' has to see everything. A limit leaves rows behind "
         "under a verb that promises none — the §83 failure at its most "
         "expensive.",
-    # `BridgeDetailScreen.purgeThings` left this list on 2026-09-06 (prd §639):
+    # `BridgeDetailScreen.purgeThings` left this list on 2026-09-06:
     # that screen is on `AccountPage` now and disconnects through
     # `BridgeDisconnectSection`, whose entry below carries the reason.
     ("Screens/BridgeDisconnectSection.swift", "disconnect"):
@@ -163,8 +163,8 @@ KNOWN_UNBOUNDED: dict[tuple[str, str], str] = {
         "of the named source because a bounded purge leaves rows for a bridge "
         "the catalog now says is gone; runs once, on a tap, on a screen that "
         "is about to dismiss.",
-    # `WalletConnectionScreen.disconnectWallet` left this list on 2026-09-06
-    # (prd §639c): that page's Disconnect was a second copy of the one the
+    # `WalletConnectionScreen.disconnectWallet` left this list on 2026-09-06:
+    # that page's Disconnect was a second copy of the one the
     # Wallet account page grew in §639b — same verb, same dialog, same
     # keep-or-purge choice — so it is deleted, and the purge it defended now
     # runs only through `BridgeDisconnectSection.disconnect` above.
@@ -193,7 +193,7 @@ KNOWN_UNBOUNDED: dict[tuple[str, str], str] = {
         "of `demo-selftest.py` exists because a partial one landed four "
         "duplicate pairs once).",
     ("Model/DemoSeedAll.swift", "refreshLanded"):
-        "Brings every landed demo row up to the current table (prd §1005), so "
+        "Brings every landed demo row up to the current table, so "
         "it must see every row a ref could have landed on — the same "
         "unconstrained `sourceRef` as `seed`. It runs once per table version, "
         "in the demo only, where the store is demo-owned.",
@@ -216,7 +216,7 @@ KNOWN_UNBOUNDED: dict[tuple[str, str], str] = {
         "so an oversized corpus costs one cheap SQL COUNT and never reaches "
         "this fetch. The bound is on the store's size, not on the rows.",
     ("Shell/Composer.swift", "runFind"):
-        "Find is the composer's DETERMINISTIC door (§215) and its badge says "
+        "Find is the composer's DETERMINISTIC door and its badge says "
         "'Matched on this iPhone' — a retrieval over a truncated corpus would "
         "make that sentence false, silently, on the one surface whose promise "
         "is that nothing was left out. Fires on a tap, never during a body.",
@@ -243,10 +243,10 @@ KNOWN_UNBOUNDED: dict[tuple[str, str], str] = {
     # unreachable and this audit correctly refused to keep it. Removed rather
     # than left: an exemption nothing can reach is a check satisfied for the
     # wrong reason, which is this file's own rule.
-    # `fullRoomRows` (the head's own whole-room read, prd §600) USED to sit
+    # `fullRoomRows` (the head's own whole-room read) USED to sit
     # here too. It was only ever flagged because its local `d` shared a name
     # with the `Query(d)` in `FeedScreen.init`, in the same file; when
-    # FeedScreen was split across files (prd §718) the read moved to
+    # FeedScreen was split across files the read moved to
     # `FeedScreen+RoomHead.swift`, away from that name, and this audit stopped
     # flagging it — so the exemption became unreachable and is removed by the
     # rule above. The read is predicated and not `@Query`-backed: it runs inside

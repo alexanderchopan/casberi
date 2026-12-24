@@ -15,7 +15,7 @@ import Foundation
 /// asks `admission()` before sending and `note(status:)` after.
 ///
 /// A brake is "not now", never "refused": no caller learns a chain is
-/// unserved from it (`WalletIngest.RefusedNetworks`, prd §827b), because the
+/// unserved from it (`WalletIngest.RefusedNetworks`), because the
 /// request still goes, later. `alchemy-brake-selftest.sh` holds the schedule.
 actor AlchemyBrake {
     static let shared = AlchemyBrake()

@@ -181,7 +181,7 @@ func text(_ name: String) -> String {
 }
 // Every vector below was produced by viem against mainnet: the call on
 // 2026-11-03, the lookup, gateway reply and proof again on 2026-12-04 from
-// the resolver ENS names since (prd §2053).
+// the resolver ENS names since.
 check(ZkMoneyWire.resolveCall(tag: "zac") == text("resolve-call-zac.txt"), "resolve(dnsName, addr(node)) as viem encodes it")
 guard case .offchain(let lookup) = ZkMoneyWire.lookup(revert: text("lookup-zac.txt")) else {
     print("  ✗ a V6 tag's OffchainLookup did not decode"); exit(1)
@@ -206,7 +206,7 @@ check(ZkMoneyWire.depositAddress(callbackResult: text("callback-zac.txt")) == "0
 check(ZkMoneyWire.lookup(revert: text("lookup-charlie.txt")) == .notOnV6, "a tag still on Alpha V5 is refused by the resolver itself")
 check(ZkMoneyWire.lookup(revert: text("lookup-unclaimed.txt")) == .unclaimed, "an unclaimed tag")
 check(ZkMoneyWire.lookup(revert: "0x08c379a0") == .unreadable && ZkMoneyWire.lookup(revert: nil) == .unreadable, "any other revert reads nothing")
-// The resolver is ENS's, asked at pay time (prd §1750).
+// The resolver is ENS's, asked at pay time.
 let namedWord = "0x000000000000000000000000" + "97B4F759E24343B208DDC0CCE11ECA4114F9D1E2"
 check(ZkMoneyWire.namedResolver(result: namedWord) == "0x97b4f759e24343b208ddc0cce11eca4114f9d1e2", "the registry's answer, as an address")
 check(ZkMoneyWire.namedResolver(result: "0x" + String(repeating: "0", count: 64)) == nil && ZkMoneyWire.namedResolver(result: nil) == nil
@@ -230,7 +230,7 @@ check(ZkMoneyWire.payRefusal(chainId: 1, token: ZkMoneyWire.dai, usd: 0.35) != n
 check(ZkMoneyWire.payRefusal(chainId: 1, token: ZkMoneyWire.dai, usd: 5_000) != nil, "not $5,000 or more")
 check(ZkMoneyWire.dnsName(String(repeating: "a", count: 64)) == nil, "a label DNS cannot carry")
 
-// Paying a request (prd §1745): the amount asked plus the deposit's fee, in
+// Paying a request: the amount asked plus the deposit's fee, in
 // the token asked for; anything a deposit does not take is left to you.
 let payDai = ZkMoneyWire.requestPayment(tag: "zac", amount: Decimal(string: "20.5"), symbol: "DAI")
 check(payDai == ZkMoneyWire.RequestPayment(to: "zac.zk.money", amount: "20.85", asked: "20.5", token: ZkMoneyWire.dai),
@@ -238,7 +238,7 @@ check(payDai == ZkMoneyWire.RequestPayment(to: "zac.zk.money", amount: "20.85", 
 check(ZkMoneyWire.requestPayment(tag: "zac", amount: 100, symbol: "usdc").amount == "100.35"
       && ZkMoneyWire.requestPayment(tag: "zac", amount: 100, symbol: "usdc").token == ZkMoneyWire.usdc, "USDC, however its symbol is cased")
 check(ZkMoneyWire.requestPayment(tag: "zac", amount: 5, symbol: "USDT").token == ZkMoneyWire.usdt, "USDT")
-// Format 4 (prd §1746): the shape of a real request of 2026-11-11, with a made-up tag and id.
+// Format 4: the shape of a real request of 2026-11-11, with a made-up tag and id.
 let v4 = text("request-link-v4.txt")
 guard case .request(let tag4, let amount4, let symbol4, let note4, let expires4)? = ZkMoneyLink.link(v4) else {
     print("  ✗ a format-4 request did not read"); exit(1)
@@ -246,7 +246,7 @@ guard case .request(let tag4, let amount4, let symbol4, let note4, let expires4)
 check(tag4 == "zac" && amount4 == Decimal(string: "0.01") && symbol4 == nil && note4 == "dinner" && expires4.map { Int($0.timeIntervalSince1970) } == 1_814_364_000,
       "format 4: a 16-byte id, no token, the amount, note and expiry")
 check(ZkMoneyLink.title(ZkMoneyLink.link(v4)!) == "Payment request — $0.01 to zac.zk.money", "a request that names no token is titled in dollars")
-// Short links (prd §1748): a record sealed as zk.money's wallet seals one
+// Short links: a record sealed as zk.money's wallet seals one
 // (noble's HKDF, AES-CTR and Ed25519, a made-up key and the format-4 packet above).
 let shortFix = try! JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: fix + "/short-link-record.json"))) as! [String: Any]
 let shortURL = shortFix["link"] as! String, shortPay = shortFix["paymentLink"] as! String
@@ -269,7 +269,7 @@ check(ZkMoneyLink.open(fields: Array(shortFields.dropLast()), short: short) == n
 var high = shortFields; high[0] = "0x01" + high[0].dropFirst(4)
 check(ZkMoneyLink.open(fields: high, short: short) == nil, "a field over 31 bytes is not a record's")
 check(ZkMoneyLink.open(fields: shortFields, short: ZkMoneyLink.Short(kind: 2, seed: Array(short.seed.reversed()))) == nil, "another link's seed opens nothing")
-// The tag a record stands under on Aztec, hashed here (prd §2054). Recorded
+// The tag a record stands under on Aztec, hashed here. Recorded
 // off the Aztec engine's own hash, which had found a real request on mainnet.
 let tagSeed = Array(Poseidon2.bytes(hex: String(repeating: "0", count: 32) + "00112233445566778899aabbccddeeff")!.suffix(16))
 check(ZkMoneyWire.linkTag(.init(kind: 2, seed: tagSeed)) == "0x0e1de0f34fde5b1d87de50928214b68ced5708d983e24d39adf8acc7d8d64611", "a request's tag on Aztec")
@@ -280,7 +280,7 @@ let logOf = { (n: Int) -> [String: Any] in ["logData": (0..<n).map { "0x" + Stri
 let found = ZkMoneyWire.linkRecords(["result": [[logOf(10)], [logOf(16), logOf(18)]]])
 check(found.count == 2 && found.allSatisfy { $0.count == 15 && $0[0].hasSuffix("01") && $0[14].hasSuffix("0f") }, "a record is the fifteen fields after the log's own tag")
 check(ZkMoneyWire.linkRecords(nil).isEmpty && ZkMoneyWire.linkRecords(["result": [[["logData": (0..<18).map { _ in "zz" }]]]]).isEmpty, "anything else is no record")
-// A tag payment's arrival (prd §2054): code at the address is the collection.
+// A tag payment's arrival: code at the address is the collection.
 let ways = (0..<30).map { ["0x\($0)", "bob"] }
 check(ZkMoneyWire.onTheirWay(ways, arrived: ["0x1"]) == ["0x0", "0x2", "0x3", "0x4", "0x5", "0x6", "0x7", "0x8"], "the newest eight still on their way are asked about")
 check(ZkMoneyWire.onTheirWay(ways, arrived: Set((0..<20).map { "0x\($0)" })).isEmpty, "a payment past the newest twenty is not asked about for good")
@@ -311,7 +311,7 @@ check(!ZkMoneyWire.requestOpen(expires: payNow.addingTimeInterval(-60), now: pay
 check(ZkMoneyWire.requestOpen(expires: nil, now: payNow), "one with no expiry stays open")
 check(ZkMoneyLink.title(.request(tag: "zac", amount: 20.5, symbol: "DAI", note: nil, expires: nil)).hasPrefix(ZkMoneyLink.requestTitleLead),
       "every request's title begins with the words Pay's gate reads")
-// A fee bigger than the amount says so, and a paid request says Paid (prd §1752).
+// A fee bigger than the amount says so, and a paid request says Paid.
 check(ZkMoneyWire.feeWarning(total: ZkMoneyWire.requestPayment(tag: "zac", amount: Decimal(string: "0.01"), symbol: "DAI").amount)
       == "The fee is 35 times the amount", "a cent asked: the fee is 35 times the amount")
 check(ZkMoneyWire.feeWarning(total: "0.6") == "The fee is more than the amount", "a quarter asked: the fee is more than the amount, under twice")
@@ -328,7 +328,7 @@ check(ZkMoneyLink.paidTitle("zk.money payment link") == "zk.money payment link" 
       "any other title is left alone, and a paid one no longer reads as open")
 
 // A format-3 request as zk.money's wallet writes one (made-up ids, the real
-// packet's shape, prd §1751): its token is named as it stands on Aztec.
+// packet's shape): its token is named as it stands on Aztec.
 let oxLink = "https://zk.money/pay/zac#2QEDqQEDAlggAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcDY3phYwRQAAAAAAAAAAAAI4byb8EAAAh4KjB4MTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExMQpYICIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiCRIFZU9YREFJBmZjb2ZmZWU"
 if case .request(let tag, let amount, let symbol, _, _)? = ZkMoneyLink.link(oxLink) {
     let pay = ZkMoneyWire.requestPayment(tag: tag, amount: amount, symbol: symbol)
@@ -349,7 +349,7 @@ check(ZkMoneyLink.spellsLink(" https://zk.money/r#AmW2BnPW7YhL8BwsIi2CraA ") && 
 check(!ZkMoneyLink.spellsLink("zac.zk.money") && !ZkMoneyLink.spellsLink("https://zk.money.example.com/r#A") && !ZkMoneyLink.spellsLink("https://example.com/zk.money") && !ZkMoneyLink.spellsLink("0x6b175474e89094c44da98b954eedeac495271d0f") && !ZkMoneyLink.spellsLink(""),
       "…and a tag, another site and an address are not one")
 
-// Tags, as people (prd §1767).
+// Tags, as people.
 print("tags as people")
 check(ZkMoneyWire.atTag("@Zac") == "zac.zk.money" && ZkMoneyWire.atTag(" @zac ") == "zac.zk.money", "@zac is zac.zk.money")
 check(ZkMoneyWire.atTag("zac") == nil && ZkMoneyWire.atTag("@zac.zk.money") == nil && ZkMoneyWire.atTag("@za c") == nil && ZkMoneyWire.atTag("@") == nil,
@@ -579,13 +579,13 @@ mutate "a paid request still titled as open" \
   'return paidTitleLead + title.dropFirst(requestTitleLead.count)' \
   'return title'
 
-# Pay a request, read (prd §1745): what a screen cannot show. Pay drawn with no
+# Pay a request, read: what a screen cannot show. Pay drawn with no
 # account to pay from, or on a row already paid, is a dead control; a row
 # marked paid by a send to someone else, or by a dry run, is a false status.
 VERBS="Casberi/Casberi/Model/Verbs.swift"
 ZK="Casberi/Casberi/Model/ZkMoney.swift"
 SEND="Casberi/Casberi/Screens/MoveSentence.swift"
-# The Mac carries no wallet (prd §1893): Pay is gated on `WalletHere.isOn` too.
+# The Mac carries no wallet: Pay is gated on `WalletHere.isOn` too.
 grep -q 'if WalletHere.isOn, YourAccountDemo.shownAddress != nil, ZkMoney.payableRequest(thing) != nil {' "$VERBS" \
   || { echo "✗ Pay is drawn with no account to pay from, or on a row that is not an open request"; exit 1; }
 grep -q 'guard thing.kind == .link, thing.mark != .done, thing.title.hasPrefix(ZkMoneyLink.requestTitleLead),' "$ZK" \
@@ -604,7 +604,7 @@ grep -q 'if text.lowercased() == payingRequest?.to { requestDeposits.insert(addr
 grep -q 'amount == request.amount, to.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == request.to else { return nil }' "$SEND" \
   || { echo "✗ the line says the fee was added after the amount or the tag was changed"; exit 1; }
 
-# A request link in To (prd §1748), read: To looks a link up before it reads
+# A request link in To, read: To looks a link up before it reads
 # an address or a name; a short link nobody can read says so instead of
 # resolving to nothing; a pasted link has no row, so nothing is marked.
 awk '/private func resolve\(\) async \{/{r=NR} /if await takeRequestLink\(text\) \{ return \}/{t=NR} /if text.lowercased\(\).hasPrefix\("0x"\) \{/{if(!x) x=NR} END{exit !(r && t && x && r<t && t<x)}' "$SEND" \
@@ -619,7 +619,7 @@ grep -q 'guard let id = request.thing else { return }' "$SEND" \
 grep -q 'if DemoMode.isActive { return demoRequest }' "$ZK" \
   || { echo "✗ the demo asks Aztec for a short link's record: the demo reads no chain"; exit 1; }
 
-# The token and the amount of a pasted request (prd §1749), read. On build 980
+# The token and the amount of a pasted request, read. On build 980
 # a request pasted while Send held Base's token kept that token under
 # Ethereum, and DAI picked by hand cleared the amount: the sentence named who
 # and never how much.
@@ -630,12 +630,12 @@ awk '/private func choose\(_ h: Tokens.Held\) \{/,/^    }/' "$SEND" \
   | grep -q 'if let request = payingRequest, amount == request.amount, ZkMoneyWire.payTokens.contains(h.id) {' \
   || { echo "✗ picking a deposit token clears the amount a request asked for"; exit 1; }
 
-# A link in To is named while it is read, never spelled (prd §1751).
+# A link in To is named while it is read, never spelled.
 awk '/private var toWord: some View \{/,/^    }/' "$SEND" \
   | grep -q 'ZkMoneyLink.spellsLink(to) ? String(localized: "zk.money request")' \
   || { echo "✗ To spells a request link out while it is looked up"; exit 1; }
 
-# Quality of life (prd §1752), read. A link pasted from the sentence that is
+# Quality of life, read. A link pasted from the sentence that is
 # not a request would sit in To as an address nobody answers to; a paid row
 # that kept its title would read as open; a fee warning drawn after the
 # amount changed would warn about a sentence that is no longer there.
@@ -663,7 +663,7 @@ grep -q 'if let name = p.toName, ZkMoneyWire.tag(name) != nil { return name.lowe
 grep -q 'if verb == .send, !sweeping, sent.outcome != .dryRun, !YourAccountDemo.isDemo(account) {' "$SEND" \
   || { echo "✗ Recent records a dry run, a sweep, a card's payment or the demo's send"; exit 1; }
 
-# Tags as people (prd §1767), read. A typed tag that kept Base's USDC would
+# Tags as people, read. A typed tag that kept Base's USDC would
 # be refused as it was; one that cleared a request's own setup would undo
 # §1749; a Save row for a tag already saved, an Again to a spent address, or
 # an Activity row that says "zk.money" for someone Send knew by name is the
@@ -704,7 +704,7 @@ grep -q 'paying = tag' "$TMP/door.txt" && ! grep -q 'chrome.moveTray' "$TMP/door
   && awk '/sheetBody\.onDisappear\(perform: raiseMove\)/{d=NR} /\} else if let tag = paying \{/{g=NR} /chrome.moveDraft = MoveSentence.sendDraft\(to: tag, on: YourAccountOp.ethereum\)/{m=NR} END{exit !(d && g && m && d<g && g<m)}' "$PEOPLE" \
   || { echo "✗ a saved tag has no Pay door, or Move is raised while the card is still closing (a crash)"; exit 1; }
 
-# A tag paid from another token (prd §1768), read. The tail must pay the
+# A tag paid from another token, read. The tail must pay the
 # swap's MINIMUM, never its quote: paying the quote fails the whole
 # transaction whenever the pool moves a hair, and paying more than the swap
 # returned is not possible. The limits are the deposit's, on that minimum; a
@@ -724,7 +724,7 @@ awk '/private var zkMoneyRefusal: String\? \{/,/^    }/' "$SEND" \
 awk '/private func add\(\) \{/,/^    }/' "$SEND" | grep -q 'if tagConverts || tagCrosses {' \
   || { echo "✗ a converted tag payment can be added to a batch"; exit 1; }
 
-# A tag paid from another network (prd §1770), read. The crossing must name
+# A tag paid from another network, read. The crossing must name
 # the tag's own address as Across's recipient, in the quote, in the line and
 # again at signing; a quote for another address must not sign; a tag is paid
 # the dollar as itself, so nothing but the account ever stands between
@@ -746,13 +746,13 @@ awk '/static func paidTags\(_ batch: \[Chain.Item\]\)/,/^    }/' "$SEND" | grep 
 grep -q 'if case .swap(let s) = item, let to = s.payee?.lowercased(), zkMoneyDeposits.contains(to) { return to }' "$SEND" \
   || { echo "✗ a one-time address paid from another network is not marked spent"; exit 1; }
 
-# The resolver is asked of ENS before each lookup (prd §1750), and the lookup
+# The resolver is asked of ENS before each lookup, and the lookup
 # must come from the one it names: the pin alone went stale in eight days.
 awk '/static func depositAddress\(tag: String\) async -> PayAnswer \{/,/^    }/' "$ZK" > "$TMP/deposit.txt"
 awk '/to: ZkMoneyWire.ensRegistry/{e=NR} /resolver = named/{n=NR} /to: resolver, data: call/{c=NR} /ZkMoneyWire.lookup\(revert: data, from: resolver\)/{l=NR} END{exit !(e && n && c && l && e<n && n<c && c<l)}' "$TMP/deposit.txt" \
   || { echo "✗ paying a tag no longer asks ENS for the resolver first, or reads a lookup from another contract"; exit 1; }
 
-# Receive's places (prd §1824): the private places stand before Public
+# Receive's places: the private places stand before Public
 # ("private first in all our lists", 2026-12-08), and none claims a zk.money
 # link — Casberi cannot tell a link that pays to Ethereum from one that only
 # signs you up.
@@ -765,7 +765,7 @@ awk '/private func homeFace\(/,/^    }/' Casberi/Casberi/Screens/ReceivePlaces.s
   && awk '!p && /publicNote\(/{p=NR} !b && /ForEach\(order/{b=NR} END{exit !(p && b && b<p)}' "$TMP/face.txt" \
   || { echo "✗ Public came back before the private places, or a zk.money claim came back without reading the link's voucher"; exit 1; }
 
-# Paying a tag from your private balance (prd §1874): the tag goes to the
+# Paying a tag from your private balance: the tag goes to the
 # private sentence AS A TAG, never its deposit address as a plain one (ETH
 # could be picked there, and a deposit takes dollars only); the deposit
 # address is asked fresh at sending; USDC alone, inside zk.money's limits;
@@ -775,32 +775,32 @@ awk '/private func goPrivate\(_ mode: PrivateMove.Mode, from origin/,/^    }/' "
 grep -q 'if mode == .send, paysZkMoney {' "$TMP/gopriv.txt" \
   && grep -q 'privateMove.pay(tag: privateMove.onEthereum ? ZkMoneyWire.tag(resolved?.name ?? "") : nil)' "$TMP/gopriv.txt" \
   && ! grep -q 'privateMove.recipient = mode == .send ? resolved?.address : nil' "$TMP/gopriv.txt" \
-  || { echo "✗ a tag's deposit address reaches the private send as a plain address again, where ETH can be paid to it (prd §1874)"; exit 1; }
+  || { echo "✗ a tag's deposit address reaches the private send as a plain address again, where ETH can be paid to it"; exit 1; }
 grep -q 'guard case .address(let deposit) = await ZkMoney.depositAddress(tag: tag) else {' "$PM" \
   || { echo "✗ a private tag payment no longer asks zk.money for a fresh deposit address at sending"; exit 1; }
 grep -q 'return dollarChoices("USDC").filter { Self.tagTakes($0) }.map { ("USDC", $0) }' "$PM" \
   && grep -q 'guard symbol == "USDC", Self.tagTakes(amount) else {' "$PM" \
-  || { echo "✗ a private tag payment can be made in ETH, or outside zk.money's limits (prd §1874)"; exit 1; }
+  || { echo "✗ a private tag payment can be made in ETH, or outside zk.money's limits"; exit 1; }
 grep -q 'if tag != nil { balanceToBalance = false; return }' "$PM" \
   && grep -q 'balanceToBalance: tag == nil && balanceToBalance == true' "$PM" \
   || { echo "✗ a deposit address could be paid balance to balance, where zk.money never sees it"; exit 1; }
 grep -q 'if tag != nil, !onEthereum {' "$PM" \
   || { echo "✗ a tag can be paid from Sepolia's private balance"; exit 1; }
 
-# Your Aztec account cannot pay a tag (prd §1907): with a tag in To, Send's
+# Your Aztec account cannot pay a tag: with a tag in To, Send's
 # token list (its From since prd §2076) offers no Aztec token, so nobody
 # picks a way that leads nowhere.
 grep -q 'let aztec = aztecCanPay ? privateRows.filter { $0.key.hasPrefix("aztec|") } : \[\]' "$SEND" \
   && grep -q 'return !toIsTag && !RailgunSwap.isPrivateAddress(typed) && !TacitOut.isTacitAddress(typed) && items.isEmpty' "$SEND" \
   && grep -q 'return paysZkMoney || ZkMoneyWire.tag(typed) != nil || ZkMoneyWire.atTag(typed) != nil' "$SEND" \
-  || { echo "✗ Send offers your Aztec account to pay a zk.money tag, which it cannot (prd §1907)"; exit 1; }
+  || { echo "✗ Send offers your Aztec account to pay a zk.money tag, which it cannot"; exit 1; }
 
 # Send's token list: your private account on Aztec is its own heading,
-# under Private (prd §1985), and offered only where Aztec can pay the To
-# (prd §1908). Drawn through Move's one token list since prd §1910.
+# under Private, and offered only where Aztec can pay the To.
+# Drawn through Move's one token list since prd §1910.
 grep -q 'let aztec = aztecCanPay ? privateRows.filter { $0.key.hasPrefix("aztec|") } : \[\]' "$SEND" \
   && grep -q 'MoveTokenPlace(id: "aztec", title: "Aztec", group: String(localized: "Private"),' "$SEND" \
   && grep -q 'let railgunHeld = privateRows.filter { !$0.key.hasPrefix("pools|") && !$0.key.hasPrefix("aztec|") }' "$SEND" \
-  || { echo "✗ Send lists Aztec's tokens under another place, or offers them to a To Aztec cannot pay (prd §1908, §1929)"; exit 1; }
+  || { echo "✗ Send lists Aztec's tokens under another place, or offers them to a To Aztec cannot pay"; exit 1; }
 
 echo "✓ zk.money self-test passed"

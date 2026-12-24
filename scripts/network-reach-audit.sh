@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# network-reach-audit.sh — keeps the "What this app reaches" registry honest
-# (prd §205). Casberi's privacy promise is "no server, nothing routes through
+# network-reach-audit.sh — keeps the "What this app reaches" registry honest.
+# Casberi's privacy promise is "no server, nothing routes through
 # us"; the NetworkReach registry (Model/NetworkReach.swift) is how a person
 # verifies that. This audit makes the registry COMPLETE BY CONSTRUCTION: every
 # host literal in the app must appear EITHER in the registry OR in the explicit
@@ -17,8 +17,8 @@ REGISTRY="Casberi/Casberi/Model/NetworkReach.swift"
 # Hosts that are legitimately NOT data-fetch reaches, so they need no registry
 # entry. Three kinds: (1) permalink/display hosts a person opens in their OWN
 # browser when they tap a thing — the browser makes that request, not us;
-# (2) setup doors — the key/app-password page a connect screen OPENS for you
-# (prd §218), which is the same browser-makes-it case wearing a button; the
+# (2) setup doors — the key/app-password page a connect screen OPENS for you,
+# which is the same browser-makes-it case wearing a button; the
 # service's real API host is the registry entry, and it is a DIFFERENT host
 # (api.linear.app vs linear.app, api.privacy.com vs app.privacy.com), so a
 # door here can never stand in for an undisclosed fetch; (3) demo/placeholder
@@ -32,9 +32,9 @@ KNOWN_NON_REACH=(
   etherscan.io basescan.org arbiscan.io optimistic.etherscan.io
   polygonscan.com solscan.io revoke.cash robinhoodchain.blockscout.com
   hyperevmscan.io monadscan.com worldscan.org explorer.arc.io explore.tempo.xyz
-  # A Twitch channel page, opened by a stream's Play tile (prd §1363).
+  # A Twitch channel page, opened by a stream's Play tile.
   www.twitch.tv
-  # A PayPal.Me link read as a PayPal handle in Send's To (prd §2034);
+  # A PayPal.Me link read as a PayPal handle in Send's To;
   # the app never fetches it: Peer is told the username.
   paypal.me
   # The Ethereum Foundation's BN254 post, opened in the Safari sheet by
@@ -43,10 +43,10 @@ KNOWN_NON_REACH=(
   # Tacit's own site, opened in the Safari sheet by Tacit's Website tile;
   # the app fetches nothing from it.
   tacit.finance
-  # A made-up scam origin (prd §1514): the text `-pairVerifyProbe scam`
+  # A made-up scam origin: the text `-pairVerifyProbe scam`
   # draws in "Really is", DEBUG only, never fetched.
   safe-global-app.xyz
-  # The demo's own node (prd §1517): an address the demo's Nodes page shows,
+  # The demo's own node: an address the demo's Nodes page shows,
   # never fetched.
   base.mynode.home
   # Linea's explorer (2026-09-20) — the permalink a MetaMask Card spend row
@@ -56,31 +56,31 @@ KNOWN_NON_REACH=(
   # makes this a permalink rather than a hidden read — a door here can never
   # stand in for an undisclosed fetch, because it is a different host.
   lineascan.build
-  # Plasma's explorer (prd §1311) — a Plasma One day row's permalink, opened in
+  # Plasma's explorer — a Plasma One day row's permalink, opened in
   # the person's browser; the seat's own hosts are disclosed in `NetworkReach`.
   plasmascan.to
-  # World's own page for its grant-claim app (prd §795) — the permalink a World
+  # World's own page for its grant-claim app — the permalink a World
   # ID grant row opens in the person's browser. The app never fetches world.org.
   world.org
-  # Aztec staking's doors (prd §1279) — pages a landed row opens in the
+  # Aztec staking's doors — pages a landed row opens in the
   # person's browser: the staking dashboard (withdraw), the explorer's
   # sequencer page (a stopped sequencer), Nethermind's governance page (a
   # vote). The app reads Aztec through the hosts NetworkReach discloses.
   stake.aztec.network aztecscan.xyz aztecgov.nethermind.io
-  # The Aztec testnet's Governance contract on Sepolia's explorer (prd §1419):
+  # The Aztec testnet's Governance contract on Sepolia's explorer:
   # the page a testnet vote row opens. Read through the declared Sepolia node.
   sepolia.etherscan.io
-  # zk.money's own site: the door an Aztec upgrade row opens (prd §1446).
+  # zk.money's own site: the door an Aztec upgrade row opens.
   # The app reads zk.money only through the Wallet's declared mainnet hosts.
   zk.money
-  # **A denylist entry is a claim about CONDUCT** (prd §531, 2026-08-30): a
+  # **A denylist entry is a claim about CONDUCT** (2026-08-30): a
   # devnet faucet sat here for a day after a Claim button began POSTing to it,
   # and the audit stayed green because nothing re-reads an entry's REASON when
   # the code underneath it changes. Landing a write is exactly the moment to
   # re-read every entry that says a host is never touched.
   privacypools.com v2.privacypools.com app.cal.com app.todoist.com kalshi.com opensea.io
   dexscreener.com twitch.tv stocktwits.com
-  # A followed coin's page (prd §1250): its row's content and the door its
+  # A followed coin's page: its row's content and the door its
   # sheet offers when CoinPaprika's ticks do not answer, opened in the
   # person's browser. Every READ goes to `api.coinpaprika.com` and every mark
   # to `static.coinpaprika.com`, both declared under Markets.
@@ -88,7 +88,7 @@ KNOWN_NON_REACH=(
   privacy.com polymarket.com app.safe.global app.uniswap.org
   aerodrome.finance app.hyperliquid.xyz
   cardpointers.com
-  # CardPointers' own site (prd §420) — their sign-in page, which the device
+  # CardPointers' own site — their sign-in page, which the device
   # flow opens in the person's browser, and their CardPointers+ page, offered
   # as the door when an account turns out not to have the subscription. NEVER
   # fetched: every request this app makes goes to `mcp.cardpointers.com`,
@@ -105,17 +105,17 @@ KNOWN_NON_REACH=(
   app.privacy.com calendly.com linear.app www.notion.so
   # wise.com — the settings page where a personal API token is minted. Never
   # fetched: the read is `api.transferwise.com`, a different host by
-  # construction, and it IS disclosed in NetworkReach (prd §778).
+  # construction, and it IS disclosed in NetworkReach.
   wise.com
   # Blockscan's cross-chain address page — a Privy app wallet's "Explorer"
-  # door (prd §803e). Opened, never fetched: the balances come from the
+  # door. Opened, never fetched: the balances come from the
   # wallet holdings read already disclosed.
   blockscan.com
-  # www.coinbase.com — the Move page's Add › Coinbase (prd §1422): the
+  # www.coinbase.com — the Move page's Add › Coinbase: the
   # address is copied and the exchange opens in the browser to withdraw to
   # it. Never fetched.
   www.coinbase.com
-  # Move › Buy's sellers (prd §1599): Stripe's and Ramp's own pages,
+  # Move › Buy's sellers: Stripe's and Ramp's own pages,
   # opened in the in-app Safari sheet for the card, never fetched.
   crypto.link.com app.ramp.network
   venice.ai www.kraken.com portal.cdp.coinbase.com
@@ -124,12 +124,12 @@ KNOWN_NON_REACH=(
   # (`ExchangeBridge.binanceUS`). Never fetched: the read is `api.binance.us`,
   # disclosed in NetworkReach on the Binance entry.
   www.binance.us
-  # cloud.near.ai — where a NEAR AI key is minted (prd §848). Opened in the
+  # cloud.near.ai — where a NEAR AI key is minted. Opened in the
   # browser, never fetched. The host this seat actually READS is
   # `cloud-api.near.ai`, a different host, disclosed in NetworkReach on the
   # shared "Your agent key" endpoint with the other six.
   cloud.near.ai
-  # dev.meta.ai — where a Meta Model API key is minted (prd §854). Opened in
+  # dev.meta.ai — where a Meta Model API key is minted. Opened in
   # the browser, never fetched. The host this seat actually READS is
   # `api.meta.ai`, a different host, disclosed in NetworkReach on the shared
   # "Your agent key" endpoint with the other seven.
@@ -180,7 +180,7 @@ KNOWN_NON_REACH=(
   # Mail app-password pages, and the Google Takeout page you download your
   # own Gemini export from — all opened in the browser, none read by us.
   appleid.apple.com myaccount.google.com takeout.google.com
-  # Gmail's own message permalink (prd §735, 2026-09-15) — kind (1) exactly:
+  # Gmail's own message permalink (2026-09-15) — kind (1) exactly:
   # the URL a mail row's "From — in your inbox" HANDS OUT on tap, resolved by
   # the Gmail app if it is installed and by the person's browser if it isn't.
   # Casberi never fetches it; the Gmail bridge's read is `imap.gmail.com`, a
@@ -217,7 +217,7 @@ KNOWN_NON_REACH=(
   # in for that fetch — the property the whole denylist rests on.
   #
   # This entry stays true for the TWO literals it always described. A third,
-  # 2026-09-11 (prd §701): the live-notifications bridge DOES fetch `x.com`
+  # 2026-09-11: the live-notifications bridge DOES fetch `x.com`
   # (its own internal GraphQL API), and that reach is declared under "X
   # notifications" in the registry — so the registry match above short-
   # circuits this line before it is ever consulted for that call.
@@ -253,7 +253,7 @@ KNOWN_NON_REACH=(
 )
 
 # A GENERATED CITATION TABLE is excluded from the scan, and this is the one file-level
-# exemption here (prd §428).
+# exemption here.
 #
 # `L2beatDirectory.swift` is written by `scripts/l2beat-snapshot.py` and holds L2BEAT's own
 # `url` for every incident they have recorded — measured 2026-08-21, eleven third-party
@@ -391,7 +391,7 @@ imap_hosts() {
 
 # Check B's source of truth: the chain table every Alchemy URL is built from.
 CHAINS_FILE="Casberi/Casberi/Model/WalletIngest.swift"
-# A row marked `onAlchemy: false` (Tempo, prd §810) is never sent to Alchemy —
+# A row marked `onAlchemy: false` (Tempo) is never sent to Alchemy —
 # `alchemyNetworks` and `transferChains` both filter on it — so it discloses
 # no host. The whole `Chain(...)` call is read, since the flag sits on a
 # later line than the network.

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// THE ROOM CHASSIS — the geometry Wallet and Vibenet share (prd §491).
+/// THE ROOM CHASSIS — the geometry Wallet and Vibenet share.
 ///
 /// Both rooms are the same machine: one fixed box holding a figure, an account
 /// rail under it, a scope switcher under that, then content. Both already share
@@ -35,7 +35,7 @@ enum DSRoomChassis {
     /// the wallet total, and a room that draws its crown AND a figure is a room
     /// whose bar sits a third of a screen lower than the one it copied.
     ///
-    /// **210 → 300 (prd §588, user: "the lists we have below the rail are long
+    /// **210 → 300 (user: "the lists we have below the rail are long
     /// and the crown charts are short … make the charts crown area larger, move
     /// the rail down, and have less of the list above the fold. as long as
     /// three items show user can scroll below the fold").**
@@ -70,7 +70,7 @@ enum DSRoomChassis {
     /// at the bottom of a top-aligned box, which is the silent failure to look
     /// for when reading any screenshot of this change.
     ///
-    /// **300 → 220 (prd §1102, user: "i hate when there is empty space in it
+    /// **300 → 220 (user: "i hate when there is empty space in it
     /// b/c it is a waste of the screen").** Measured over 77 text leads in the
     /// demo: the median used 168pt of the box and 72 left air. At 220 the
     /// average air halves (108 → 52pt), the 22 taller leads step down the fit
@@ -78,7 +78,7 @@ enum DSRoomChassis {
     /// at one y. Sheets do not follow: they take `sheetArtHeight`.
     static let visualSlot: CGFloat = 220
 
-    /// **THE HEIGHT OF EVERY ROOM'S LEAD (prd §760, user: "you know how wallet
+    /// **THE HEIGHT OF EVERY ROOM'S LEAD (user: "you know how wallet
     /// and devnets use a template that is slot at the top? i'd like all rooms
     /// to have that same dimension for their lead so it looks uniform").**
     ///
@@ -92,20 +92,20 @@ enum DSRoomChassis {
     /// gives up whole rows through `LeadFit` and counts them.
     static let leadHeight: CGFloat = visualSlot + 2 * DS.Space.s2
 
-    /// **THE BOX INSIDE THE WELL — what every lead's content is sized to
-    /// (prd §919).** `leadHeight` less the well's own `s4` above and below.
+    /// **THE BOX INSIDE THE WELL — what every lead's content is sized to.**
+    /// `leadHeight` less the well's own `s4` above and below.
     /// It was spelled `leadHeight - 2 * DS.Space.s4` at ten sites; one
     /// spelling. (The demo pill's share left it in §1005: the room reserves
     /// the pill's band above its title now, so the well keeps all of itself.)
     @MainActor static var leadBox: CGFloat { leadHeight - 2 * DS.Space.s4 }
 
-    /// **A SHEET'S PICTURE WELL, APART FROM THE ROOM BOX (prd §1102).** The
+    /// **A SHEET'S PICTURE WELL, APART FROM THE ROOM BOX.** The
     /// sheets borrowed `leadHeight` for their art; the room box shrank so a
     /// room wastes less screen, and a sheet is where a thing is seen at size,
     /// so the sheets keep the height they had.
     static let sheetArtHeight: CGFloat = 316
 
-    // **THE THREE GAPS WERE TIGHTENED ONE RUNG (prd §495, user: "should we
+    // **THE THREE GAPS WERE TIGHTENED ONE RUNG (user: "should we
     // move the silouhette rail and the toggle rail higher on both vibenet and
     // wallet to let more of the lists show" → "just a tiny bit higher… so
     // maybe one more row of lists shows").**
@@ -169,7 +169,7 @@ enum DSRoomChassis {
     /// The page inset the chassis and its figures share.
     static let inset: CGFloat = DS.Space.s4
 
-    /// **THE ROWS' COLUMN, AND EVERY LEAD STANDS IN IT (prd §763).** A feed row
+    /// **THE ROWS' COLUMN, AND EVERY LEAD STANDS IN IT.** A feed row
     /// sits at `s4 + s3` from the screen edge, and so did the cover and the
     /// wallet crown; a head and an insight hero sat 3pt further in. One
     /// spelling, so the left edge is the same from the top of a room to the
@@ -189,7 +189,7 @@ enum DSRoomChassis {
     /// has different indentation on the headers"): a 17pt symbol centered in one
     /// width, so every section's name starts at one x.
     ///
-    /// **THE ROW'S LEAD COLUMN AND GAP (prd §1496, user: "should these share
+    /// **THE ROW'S LEAD COLUMN AND GAP (user: "should these share
     /// same indent? we have places like this where the title doesn't carry
     /// same indent as row below it").** It was 26 wide with an 8pt gap, so a
     /// name started at 34 while the rows under it — a 30pt lead and a 12pt
@@ -201,7 +201,7 @@ enum DSRoomChassis {
     /// The gap from a section's glyph to its name: the row's, mark to words.
     static let headGap: CGFloat = DS.Space.s3
     /// What a title row adds to the outer line its callers pad it by, so the
-    /// screen's name stands in the rows' column (prd §1471).
+    /// screen's name stands in the rows' column.
     static let titleIndent: CGFloat = leadInset - inset
     /// The centre of a feed row's lead mark, measured from the screen edge.
     static var rowLeadCentre: CGFloat { rowInset + DS.Mark.row / 2 }
@@ -209,13 +209,13 @@ enum DSRoomChassis {
     /// the wallet lists' 36pt marks sat 5pt right of the feed's 26pt ones.
     static func rowInset(forMark size: CGFloat) -> CGFloat { rowLeadCentre - size / 2 }
 
-    /// The air under every lead, before the first day (prd §763). The cover
+    /// The air under every lead, before the first day. The cover
     /// carried `s4` and a head carried nothing, so the first divider landed
     /// at a different y per room. The lead owns this and the list owns the
     /// rest.
     static let leadGap: CGFloat = DS.Space.s4
 
-    /// **ONE GAP BETWEEN SECTIONS (prd §1386, the 2026-10-17 design audit,
+    /// **ONE GAP BETWEEN SECTIONS (the 2026-10-17 design audit,
     /// finding 6).** When §1382 dropped the panels' fill, their air stayed on
     /// both sides of every seam, and the List's own section spacing stood
     /// between each of the three Sections a panel is made of: about 190pt of
@@ -225,18 +225,18 @@ enum DSRoomChassis {
     /// panel's foot has no height while it draws no fill.
     static let sectionGap: CGFloat = DS.Space.s8
 
-    /// **THE ONE PICTURE HEIGHT INSIDE A LEAD (prd §766).** The cover's art was
+    /// **THE ONE PICTURE HEIGHT INSIDE A LEAD.** The cover's art was
     /// 176pt, which left a two-line title and nothing else once the box had a
     /// footer to hold. At 120 the eyebrow, the title and the foot all fit, and
     /// the words under a picture start where a pictureless lead's body starts.
     /// A lead that IS a picture (the anniversary photo, a live stream) fills
     /// the whole well instead and takes no part of this.
     ///
-    /// **120 → 88 with the box (prd §1102):** the eyebrow and two lines still
+    /// **120 → 88 with the box:** the eyebrow and two lines still
     /// fit under it in the 204pt box.
     static let leadArtHeight: CGFloat = 88
 
-    // MARK: - The fused rail (prd §547, 2026-09-01)
+    // MARK: - The fused rail (2026-09-01)
 
     /// **THE RAIL AND THE SWITCHER ARE ONE OBJECT NOW** (user, 2026-09-01:
     /// *"what if we made the silouheet row and the scope rail seem like more of
@@ -267,7 +267,7 @@ enum DSRoomChassis {
     /// first row is a different question and stays open.
     static let slabPadding: CGFloat = DS.Space.s1
 
-    // `slabDeckGap` is deleted with `DSRoomRailSlab` (prd §747): it spaced
+    // `slabDeckGap` is deleted with `DSRoomRailSlab`: it spaced
     // that slab's two decks and nothing else. `slabPadding` survives because
     // `slabInnerRadius` derives from it, and `slabRadius` because the shell
     // and the face rail still draw glass at it.
@@ -291,7 +291,7 @@ enum DSRoomChassis {
     }
 
     /// **THE INSET INSIDE THE ROOM CARD'S OWN ROOT** — the one that makes a
-    /// card's content land on the same leading as a feed ROW (prd §495).
+    /// card's content land on the same leading as a feed ROW.
     ///
     /// Derived, never typed, and the derivation is the whole point. A shaped
     /// feed row leads at `DS.Space.s4 + DS.Space.s3` (27pt), and the room card
@@ -308,7 +308,7 @@ enum DSRoomChassis {
     /// eyeballed: the pixel scan was too noisy to settle it and the row's own
     /// `listRowInsets` was exact.
     ///
-    /// **ZERO NOW (prd §1731).** §766's well took `s3` of its own outside the
+    /// **ZERO NOW.** §766's well took `s3` of its own outside the
     /// slot, so this `s3` was the doubling again: a box's number, chart and
     /// picker stood at 46 over rows at 32, and a treemap stopped 14pt short
     /// of the rows' trailing edge. The well's `s3` is the one that closes the
@@ -341,10 +341,10 @@ enum DSRoomChassis {
     /// row count cannot overflow at all.
     static let figureSlot: CGFloat = visualSlot - headlineRow - DS.Space.s3
 
-    /// **THE HEIGHT A HOME CROWN'S LINE REALLY HAS** (prd §588).
+    /// **THE HEIGHT A HOME CROWN'S LINE REALLY HAS**.
     ///
     /// A Home scope passes `reservesHeadline: false` — its crown IS the
-    /// headline (§551) — so it draws into the whole of `visualSlot` rather
+    /// headline — so it draws into the whole of `visualSlot` rather
     /// than into `figureSlot`, and a crown's own text chrome is not the
     /// chassis's reserved row. This is that chrome, spelled with its terms so
     /// the sum can be re-checked rather than re-guessed:
@@ -404,7 +404,7 @@ enum DSRoomChassis {
         crownLine(box: box, chrome: crownChrome + (chips ? crownRangeChips : 0))
     }
 
-    /// **A CROWN'S LINE, GIVEN ITS BOX AND ITS OWN CHROME** (prd §588).
+    /// **A CROWN'S LINE, GIVEN ITS BOX AND ITS OWN CHROME**.
     ///
     /// Two arguments rather than one shared constant, and both are
     /// load-bearing — worth saying, because "one number for all three crowns"
@@ -412,12 +412,12 @@ enum DSRoomChassis {
     ///
     /// **The BOX differs by whether the room reserves a headline.** Wallet and
     /// vibenet open Home with `reservesHeadline: false` — the crown IS the
-    /// headline (§551) — so they draw into the whole of `visualSlot`. Hegotá
+    /// headline — so they draw into the whole of `visualSlot`. Hegotá
     /// passes a headline, so its figure draws into `figureSlot`, 44pt less. A
     /// single constant sized for one is either air or a clip in the other.
     ///
     /// **The CHROME differs by what each crown draws around its line.** Wallet
-    /// carries a range strip and vibenet deliberately does not (§491), which
+    /// carries a range strip and vibenet deliberately does not, which
     /// is 30pt on its own. Forcing all three to one number measured 36–58pt of
     /// dead air in two of them — the precise thing §588 exists to remove, so
     /// spending it to make the constants look tidier would be answering the
@@ -434,7 +434,7 @@ enum DSRoomChassis {
 }
 
 /// THE SLOT ITSELF — one definition of the box every room scope draws into
-/// (prd §495, user: *"Wallet and Vibenet should use same template"*, then
+/// (user: *"Wallet and Vibenet should use same template"*, then
 /// *"one template"*).
 ///
 /// **Shared COMPONENTS were never a shared TEMPLATE, and that is what kept
@@ -462,7 +462,7 @@ struct DSRoomSlot<Figure: View>: View {
     /// Whether to reserve the headline row at all.
     ///
     /// **True for a figure that draws below a heading; FALSE for one that IS
-    /// the heading** (prd §495). Both rooms' Home scopes lead with the crown —
+    /// the heading**. Both rooms' Home scopes lead with the crown —
     /// a figure that occupies exactly the role a headline plays — so
     /// reserving a blank row above it pushes the crown 30pt down the screen
     /// and misaligns it with every other scope's headline, which is the
@@ -488,9 +488,9 @@ struct DSRoomSlot<Figure: View>: View {
     /// offered.
     var reservesHeadline: Bool = true
     /// Extra height over the fixed box, for the one lead the chrome lets
-    /// stand taller (`DSRoomScopeChrome.homeExtra`, prd §1807).
+    /// stand taller (`DSRoomScopeChrome.homeExtra`).
     var extra: CGFloat = 0
-    /// The slot takes its figure's own height (prd §2028): Holdings' balance
+    /// The slot takes its figure's own height: Holdings' balance
     /// with no line under it yet is one number, and the fixed box under it
     /// was an empty band. Only a page with no tiles under its box may ask.
     var hugs: Bool = false
@@ -515,7 +515,7 @@ struct DSRoomSlot<Figure: View>: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(.horizontal, DSRoomChassis.contentInset)
-        // EVERY SLOT IS THE FIXED BOX, HOME'S CROWN INCLUDED (prd §760). §757
+        // EVERY SLOT IS THE FIXED BOX, HOME'S CROWN INCLUDED. §757
         // let the Home crowns drop the floor; §760 gives it back, because every
         // other room's lead is now held to this height and Home is the room the
         // height was taken from.
@@ -533,7 +533,7 @@ struct DSRoomSlot<Figure: View>: View {
                 if let headline {
                     Text(headline)
                         // **ONE RUNG FOR EVERY SCOPE, AND IT IS THIS ONE
-                        // (prd §551, user: "the balance is in such a large
+                        // (user: "the balance is in such a large
                         // font, but on all the other screens … the title is
                         // smaller. we should be consistent").**
                         //

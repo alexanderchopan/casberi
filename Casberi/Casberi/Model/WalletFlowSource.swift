@@ -14,7 +14,7 @@ enum WalletFlowSource {
 
     /// When per-transfer prices started existing at all.
     ///
-    /// `Thing.transferUSD` landed 2026-08-01 (prd §270). A transfer stored
+    /// `Thing.transferUSD` landed 2026-08-01. A transfer stored
     /// before that carries no price and CANNOT gain one: the read that would
     /// fill it dedupes on `sourceRef`, so an old row is only ever re-seen
     /// while it is still inside the wallet's re-read window, and after that
@@ -37,7 +37,7 @@ enum WalletFlowSource {
     }
 
     /// The band, or the reason there is none — exactly one of the two is
-    /// non-nil (prd §589). One walk of the room, so the slot can draw whichever
+    /// non-nil. One walk of the room, so the slot can draw whichever
     /// it got without reading the corpus twice.
     static func verdict(from things: [Thing],
                         since: Date?) -> (band: WalletFlow.Band?, decline: WalletFlow.Decline?) {
@@ -95,7 +95,7 @@ enum WalletFlowSource {
         ]
         guard let band = WalletFlow.band(legs: legs, predating: split.predating) else {
             // Each decline names itself, so a blank card is diagnosable from
-            // the log alone — off the SAME ladder the slot draws (prd §589),
+            // the log alone — off the SAME ladder the slot draws,
             // so the log can never explain a blank the screen described
             // differently.
             switch WalletFlow.decline(legs: legs, predating: split.predating) {
@@ -194,7 +194,7 @@ enum WalletFlowSource {
             let key = thing.transferCounterparty?.lowercased()
                 ?? address
                 ?? "unknown:\(thing.id.uuidString)"
-            // The stamped quantity, for Home's unpriced-token rows (prd §727).
+            // The stamped quantity, for Home's unpriced-token rows.
             let stamped = thing.transferAmount.map(WalletFlow.parseAmount)
             out.append((WalletFlow.Leg(received: received, name: name,
                                        key: key, usd: thing.transferUSD,

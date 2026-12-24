@@ -1,6 +1,6 @@
 import Foundation
 
-/// **Move › Buy (prd §1599).** A card buys USDC or ETH straight
+/// **Move › Buy.** A card buys USDC or ETH straight
 /// into your account, through a seller's own page: Stripe on Ethereum, Ramp
 /// on Base. No server and no fee of ours. Each page does the sign-in, the ID
 /// check and the payment itself; the coins land as an ordinary arrival, read

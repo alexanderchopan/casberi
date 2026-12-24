@@ -1,6 +1,6 @@
 import Foundation
 
-/// WHERE TWO LOOK-ALIKE ADDRESSES ACTUALLY PART (2026-08-22, prd §444).
+/// WHERE TWO LOOK-ALIKE ADDRESSES ACTUALLY PART (2026-08-22).
 ///
 /// `AddressSafety.isLookalike` finds the pair; `AddressCard.lookalikeBand`
 /// prints both in full and tells you to "compare every character before you

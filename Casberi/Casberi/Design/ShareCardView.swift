@@ -4,7 +4,7 @@ import SwiftUI
 /// bottom: the seat or the author, the picture if there is one, the words,
 /// and a foot pinned to the bottom that carries the app icon and the app's name
 /// in the brand ink (and `casberi.app`, quieter, on the far edge) — the one place the brand hue lands on the card, because
-/// the foot is the app's voice and the words above are the thing's (§742).
+/// the foot is the app's voice and the words above are the thing's.
 ///
 /// No rail, bar or stripe on any edge: emphasis is ink (the infographic rule,
 /// general since 2026-09-07). Nothing counts anything. The type is pinned to
@@ -23,8 +23,8 @@ struct ShareCardView: View {
         VStack(alignment: .leading, spacing: 14) {
             head
             if let picture = model.picture {
-                // Cropped from the TOP, the room's shape for a screenshot
-                // (prd §910): the head of a page is what it is about.
+                // Cropped from the TOP, the room's shape for a screenshot:
+                // the head of a page is what it is about.
                 Image(uiImage: picture)
                     .resizable()
                     .scaledToFill()
@@ -51,7 +51,7 @@ struct ShareCardView: View {
     }
 
     /// The seat's mark and name, or — for a post — the author's face and
-    /// handle, because a post's row leads with the person (prd §756).
+    /// handle, because a post's row leads with the person.
     private var head: some View {
         HStack(spacing: 10) {
             if let author = model.author {
@@ -71,7 +71,7 @@ struct ShareCardView: View {
         }
     }
 
-    /// A face with no picture is the handle's first letter in a circle (§753).
+    /// A face with no picture is the handle's first letter in a circle.
     @ViewBuilder private func face(for author: String) -> some View {
         if let face = model.face {
             Image(uiImage: face)
@@ -106,7 +106,7 @@ struct ShareCardView: View {
                 Text(model.title)
                     .dsText(!hasPicture && model.title.count <= 40 ? .heading40 : .heading24)
                     .foregroundStyle(ink.primary)
-                    // A quoted passage is the whole card (prd §1020): it
+                    // A quoted passage is the whole card: it
                     // takes the lines a title never needs.
                     .lineLimit(hasPicture ? 2 : model.quote ? 9 : 3)
                 if !model.words.isEmpty {
@@ -121,7 +121,7 @@ struct ShareCardView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// A folder's things (prd §1021): the feed row's lead and its one-line
+    /// A folder's things: the feed row's lead and its one-line
     /// title, nothing else — the eyebrow already says how many there are.
     private var rowsBlock: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -194,7 +194,7 @@ struct ShareCardView: View {
         .padding(.bottom, 10)
     }
 
-    /// A voice note's strip (prd §1024): the player's 32 capsules, 3pt wide
+    /// A voice note's strip: the player's 32 capsules, 3pt wide
     /// on 2pt gaps, every bar solid, and the length at its end.
     private func waveBlock(_ wave: [CGFloat]) -> some View {
         HStack(alignment: .center, spacing: 8) {
@@ -214,7 +214,7 @@ struct ShareCardView: View {
     /// The app icon and the name in the brand ink, and the address where the
     /// app lives on the far edge — the card is the one thing about Casberi
     /// the person on the other end sees, so it shows the icon they will look
-    /// for on the App Store and says where to find it (prd §1711). The tile
+    /// for on the App Store and says where to find it. The tile
     /// is 24pt, not the old mark's 20, because the C sits inside its tile.
     private var foot: some View {
         HStack(spacing: 8) {

@@ -29,7 +29,7 @@ import Foundation
 /// (ETH borrowed against staked ETH, where price moves barely shift HF at
 /// all). That is why every dot still wears its protocol's OWN number.
 ///
-/// **The sentence a person can act on (prd §1090)** is said AGAINST THE DEBT,
+/// **The sentence a person can act on** is said AGAINST THE DEBT,
 /// which is exact by the health factor's own definition rather than an
 /// approximation: HF falls to 1 when the collateral's value, measured in the
 /// debt, falls by `1 − 1/HF`. So a Morpho market says "wstETH can fall 24%

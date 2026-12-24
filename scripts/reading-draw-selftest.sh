@@ -4,7 +4,7 @@
 # (2026-09-08): the sheet draws the words the app already holds.
 #
 #   Casberi/Casberi/Screens/ThingContent.swift  — kindSwitch's `.link` arm,
-#                                                 resolved by `linkShape` (§709)
+#                                                 resolved by `linkShape`
 #   Casberi/Casberi/Screens/ArticleBody.swift   — the body it mounts
 #
 # WHY A SEPARATE HARNESS, when `feed-reading-selftest.sh` already guards this
@@ -106,7 +106,7 @@ print("\n".join(lines[start:end]))
 PY
 }
 
-# The `.article` case of the `.link` switch (prd §709), sliced from its own
+# The `.article` case of the `.link` switch, sliced from its own
 # `case .article(` to the next `case` at the same indent.
 article_arm() {
   python3 - "$1" <<'PY'
@@ -183,7 +183,7 @@ check_tree() {
     return 1
   fi
 
-  # ── 4. THE PICTURE, THE WORDS, THEN THE DOOR (prd §709, 2026-09-12) ──────
+  # ── 4. THE PICTURE, THE WORDS, THEN THE DOOR (2026-09-12) ──────
   # §455 kept the preview card above the body — art, headline, host, one
   # button. §709 split it: the art stays above the body as a picture only
   # (`artOnly: true`), the headline the sheet has already set is not drawn
@@ -206,12 +206,12 @@ check_tree() {
   fi
   if (( door_at <= body_at )); then
     echo "✗ ${label}: the door out to the site is drawn ABOVE the body — the"
-    echo "  exit comes after the reading, not before it (prd §709)"
+    echo "  exit comes after the reading, not before it"
     return 1
   fi
   if print -r -- "$arm" | grep 'LinkPreviewCard(' | grep -qv 'artOnly: true'; then
     echo "✗ ${label}: the article arm draws the preview CARD — headline and"
-    echo "  host under the art, one row below the sheet's own title (prd §709)"
+    echo "  host under the art, one row below the sheet's own title"
     return 1
   fi
 
@@ -381,12 +381,12 @@ mutate "the fetch's source membership dropped" FeedArticleText.swift \
   'guard sources.contains(thing.source),' \
   'guard true,'
 
-# 9. Listen stands only over something to listen to (prd §1747): the row sits
+# 9. Listen stands only over something to listen to: the row sits
 #    behind the forty-word test, on the line before it. Any body, however
 #    short, used to draw it (a payment request's two lines offered to be read).
 awk '/if ArticleSpeech.worthListening\(body\) \{/{g=NR} /ArticleListenButton\(id: thing.id.uuidString, text: body\)/{b=NR} END{exit !(g && b && b==g+1)}' "$BODY" \
   && grep -q 'static let leastWords = 40' "$BODY" && grep -q 'return words >= leastWords' "$BODY" \
-  || { echo "✗ Listen is drawn over any body again, however short (prd §1747)"; exit 1; }
+  || { echo "✗ Listen is drawn over any body again, however short"; exit 1; }
 
 echo
 echo "✓ reading-draw self-test: guards and mutations all passed"

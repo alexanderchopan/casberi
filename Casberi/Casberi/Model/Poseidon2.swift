@@ -1,6 +1,6 @@
 import Foundation
 
-/// **POSEIDON2 OVER BN254, AZTEC'S HASH (prd §2054).** A zk.money short link's
+/// **POSEIDON2 OVER BN254, AZTEC'S HASH.** A zk.money short link's
 /// tag is three of these (`ZkMoneyLinkTag`). They used to be asked of the Aztec
 /// engine, whose whole wallet page had to start first; here they take under a
 /// millisecond. Width 4, 8 full rounds, 56 partial; the constants are

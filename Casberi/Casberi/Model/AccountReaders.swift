@@ -1,10 +1,10 @@
 import Foundation
 
-/// Who may READ an account (prd §639, 2026-09-06) — the per-account allow-list
+/// Who may READ an account (2026-09-06) — the per-account allow-list
 /// behind the row of reader marks on every account page.
 ///
 /// **A reader is anything that takes a thing out of the corpus to think with
-/// it**: Apple Intelligence when its seat is on (prd §833), and each agent key
+/// it**: Apple Intelligence when its seat is on, and each agent key
 /// the person has added (Claude, Venice, OpenRouter, Grok, Bankr). The paired
 /// MCP client went with the ask (2026-10-01). A person is not a
 /// reader — Find and the feed are theirs, and nothing here ever hides a row
@@ -108,7 +108,7 @@ enum AccountReaders {
         (defaults ?? Self.defaults).removeObject(forKey: key)
     }
 
-    // THE CAPTION IS DELETED (prd §708, user: "get rid of the who may read
+    // THE CAPTION IS DELETED (user: "get rid of the who may read
     // it section, it is really confusing and no one cares, we already in
     // settings give receipts"). `caption(available:denied:connected:)` and
     // its `list(_:)` sentence builder wrote the three-state line under the

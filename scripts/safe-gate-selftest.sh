@@ -1,7 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Casberi Safe service-gate self-test — a refused read is never an empty answer
-# (prd §789):
+# Casberi Safe service-gate self-test — a refused read is never an empty answer:
 #
 #   Casberi/Casberi/Model/SafeServiceLedger.swift   (compiled whole)
 #   Casberi/Casberi/Model/SafeServiceGate.swift
@@ -30,7 +29,7 @@ SIGNER="Casberi/Casberi/Model/SafeSigner.swift"
 ASK="Casberi/Casberi/Model/SafeAsk.swift"
 KIND="Casberi/Casberi/Model/AddressKind.swift"
 
-# A Safe settings change is named by the move, never the moment (prd §1854):
+# A Safe settings change is named by the move, never the moment:
 # the iPhone and the Mac each land it, and a timestamp in the ref kept both,
 # each sheet's History opening the other without end.
 awk '/private static func syncConfig\(/,/^    }/' "$BRIDGE" > "${TMPDIR:-/tmp}/safecfg.$$"
@@ -73,7 +72,7 @@ grep -A1 'IngestSupport\.getJSON' "$S" > "$TMP/s-direct" || true
 grep -qF 'case .throttled(let until, _):' "$P" \
   || { echo "✗ SafeScreen no longer handles a throttled sync"; exit 1; }
 grep -qF 'lastResult = .says(Self.throttledLine' "$P" \
-  || { echo "✗ a throttled Safe sync no longer draws as .says (§711b)"; exit 1; }
+  || { echo "✗ a throttled Safe sync no longer draws as .says"; exit 1; }
 grep -qF 'case .answered: return .landed(added)' "$B" \
   || { echo "✗ syncNow no longer asks the gate whether the pass answered before reporting landed"; exit 1; }
 
@@ -105,7 +104,7 @@ let now = Date(timeIntervalSince1970: 1_800_000_000)
 // Reopening time.
 check(SafeServiceLedger.reopensAt(resetHeader: "196279", now: now) == now.addingTimeInterval(196_279),
       "a measured x-ratelimit-reset (196279s) is believed")
-// ONE MINUTE, not fifteen, since 2026-09-17 (prd §789b). The reads moved to
+// ONE MINUTE, not fifteen, since 2026-09-17. The reads moved to
 // Safe's Client Gateway, which sends no rate-limit header at all and whose 429
 // is a per-IP burst refilling in ~20s — so the headerless default stopped being
 // "a malformed header from a monthly pool" and became the normal case for a

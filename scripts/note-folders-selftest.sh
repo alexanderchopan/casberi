@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Casberi note-folders self-test — the Notes room's folders (prd §980):
+# Casberi note-folders self-test — the Notes room's folders:
 #
 #   Casberi/Casberi/Model/NoteFolders.swift   (compiled WHOLE, Foundation-only)
 #
@@ -22,7 +22,7 @@ cd "$(dirname "$0")/.."
 FOLDERS="Casberi/Casberi/Model/NoteFolders.swift"
 STORE="Casberi/Casberi/Model/NoteFolderStore.swift"
 PINBOARD="Casberi/Casberi/Model/Pinboard.swift"
-# FeedScreen is split across files (prd §718). Checks read the room as ONE text,
+# FeedScreen is split across files. Checks read the room as ONE text,
 # so a guard can neither fail nor pass because its code moved next door.
 FEED_DIR="$(mktemp -d)"
 FEED="$FEED_DIR/FeedScreen.swift"

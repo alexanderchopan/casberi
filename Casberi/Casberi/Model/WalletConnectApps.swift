@@ -1,6 +1,6 @@
 import Foundation
 
-/// The wallet APPS this device has connected with, by their own names (prd §430).
+/// The wallet APPS this device has connected with, by their own names.
 ///
 /// A settled WalletConnect session carries `peer: AppMetadata`, whose `name` is the wallet
 /// app announcing itself — "Rabby", "MetaMask", "Safe{Wallet}". Until now nothing kept it:

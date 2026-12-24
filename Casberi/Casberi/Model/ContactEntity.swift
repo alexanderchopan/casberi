@@ -1,7 +1,7 @@
 import AppIntents
 import SwiftData
 
-/// An entry in Addresses as Shortcuts and Siri see it (prd §1025) — a person,
+/// An entry in Addresses as Shortcuts and Siri see it — a person,
 /// an organisation, a Safe or a publication, by the name the index gives it.
 /// A plain value: the id is the contact's lead identity key (stable while
 /// identities join, `ContactIndex.build`), and nothing here holds a model.
@@ -103,7 +103,7 @@ struct ThingsWithContactIntent: AppIntent {
             return .result(value: [], dialog: "Nothing with \(found.name) yet.",
                            view: IntentRowsSnippet(rows: []))
         }
-        // Redacted at the boundary, as every intent dialog is (prd §277).
+        // Redacted at the boundary, as every intent dialog is.
         let lines = things.map { "\(SecretScan.redacted($0.title)) — \($0.source)" }.joined(separator: "\n")
         return .result(value: things.map(ThingEntity.init),
                        dialog: IntentDialog(full: LocalizedStringResource("With \(found.name):\n\(lines)"),

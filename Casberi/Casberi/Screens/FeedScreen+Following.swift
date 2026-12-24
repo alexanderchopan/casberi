@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-// MARK: - What you follow (prd §1118)
+// MARK: - What you follow
 
 extension FeedScreen {
     /// The box of a room's Subscriptions (or Work's Watching) tile: the
@@ -90,11 +90,11 @@ extension FeedScreen {
     }
 }
 
-// MARK: - Stop following from the row (prd §1302)
+// MARK: - Stop following from the row
 
 extension FeedScreen {
-    /// What you follow stops from its row's hold, as a plan you track does
-    /// (§1301): one choice in the menu. Where stopping also takes what it
+    /// What you follow stops from its row's hold, as a plan you track does:
+    /// one choice in the menu. Where stopping also takes what it
     /// brought in (`FollowingReading.prunes`), the menu asks once more inside
     /// itself, since that removal cannot be taken back.
     @ViewBuilder

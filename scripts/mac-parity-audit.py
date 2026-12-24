@@ -29,12 +29,12 @@ off within a week, so each one is a mechanical fact with no judgement in it.
        alone, which nothing notices until a signed Catalyst archive fails.
 
     3. THE DIGIT SHORTCUTS. ⌘1–⌘3 open the places the rail shows
-       (`PlaceTab.shown`, prd §1402; Activity and Apps alone on the Mac, §1893) through the one door every tab press
+       (`PlaceTab.shown`; Activity and Apps alone on the Mac) through the one door every tab press
        takes (`PlaceTab.open`), never by writing `FeedFilter.source` by hand:
        Library is a place in You, not a source, so a raw write lands a word
        where no predicate matches it. Until §1402 the run was ⌘1–⌘9 against
        the chip strip's `chipOrder`; the strip is gone, and a key may not
-       outlive its control (§360), so a run past the three places is a dead
+       outlive its control, so a run past the three places is a dead
        key.
 
 Static, self-tested, no build, no network, no simulator. Named `*-audit.py` so
@@ -74,7 +74,7 @@ KNOWN_UNSWEPT = {
         "would photograph a room the sweep already covers."
     ),
     "everything": (
-        "composes the page the words make (prd §1211 item 8, Shortcuts' "
+        "composes the page the words make (Shortcuts' "
         "Everything with… door), the same `PivotPage` the `-pivot` hook "
         "raises; a link shot would photograph that page a second time."
     ),
@@ -85,7 +85,7 @@ KNOWN_UNSWEPT = {
     ),
     "pair": (
         "needs a LIVE `wc:` pairing URI, minted by a dapp's relay session "
-        "(prd §913). A made-up one fails in `SafePeer.pair` and flashes a "
+        ". A made-up one fails in `SafePeer.pair` and flashes a "
         "failure, so a sweep shot would certify an error toast. The screen it "
         "lands on is the Safe account page, which `-openSetup \"Safe\"` reaches."
     ),
@@ -247,17 +247,17 @@ def check_digit_shortcuts(findings):
             "the ⌘1–⌘3 run writes `FeedFilter.source` by hand — the places "
             "are opened by `PlaceTab.open`, never by a source write.")
     # A ⌘-digit run past the three: a ForEach from 1 to 4–9 whose shortcut is
-    # the bare command key. The pane's ⌘⌥1–⌘⌥4 (prd §1404) is another run and
+    # the bare command key. The pane's ⌘⌥1–⌘⌥4 is another run and
     # another modifier, so the match reads the modifiers.
     if re.search(r"ForEach\(1\.\.\.[4-9].*?keyboardShortcut\(KeyEquivalent[^\n]*modifiers:\s*\.command\)",
                  body, re.S):
         findings.append(
             "a ⌘-digit run past the three places is back — the chip strip "
-            "those keys addressed is gone (prd §1402), and a key may not "
-            "outlive its control (§360).")
+            "those keys addressed is gone, and a key may not "
+            "outlive its control.")
 
 
-# ── 4. Copy that teaches a TOUCH gesture (prd §607) ────────────────────────
+# ── 4. Copy that teaches a TOUCH gesture ────────────────────────
 # `contextMenu` is a press-and-hold under a finger and a RIGHT-CLICK under a
 # pointer — one modifier, two gestures. So any user-facing string that teaches
 # it has to say which, and the only safe way to say it is `DS.secondaryGesture`.
@@ -375,7 +375,7 @@ def selftest():
         if not good:
             print("       expected %s, got %s" % (want, got))
 
-    # 0. Touch-gesture copy (prd §607). Calls the SHIPPED function, never a
+    # 0. Touch-gesture copy. Calls the SHIPPED function, never a
     # re-implementation — a self-test that mirrors the logic proves only that
     # the mirror agrees with itself.
     case("flags a literal that teaches a press-and-hold",

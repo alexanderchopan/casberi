@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// A CHAIN AND A WALLET AS CHECKUPS, IN THE ROOM'S FRAME (prd §1187, the
+/// A CHAIN AND A WALLET AS CHECKUPS, IN THE ROOM'S FRAME (the
 /// design canvas "People, apps and checks, the Apple pass"): the title is the
 /// name, the box is the reading — L2BEAT's stage as a three-step ladder lit
 /// where the chain stands, Walletbeat's verdicts as a ring with the count
@@ -124,7 +124,7 @@ struct L2beatChainSheet<Tiles: View>: View {
         .padding(.top, DS.Space.s6)
     }
 
-    /// Which copy of L2BEAT's reading this is (§83: a bundled reading and a
+    /// Which copy of L2BEAT's reading this is (a bundled reading and a
     /// fresh one look the same).
     private var freshness: String {
         let attribution = L2beatCopy.attribution + "."
@@ -174,7 +174,7 @@ struct WalletbeatWalletSheet<Tiles: View>: View {
     private var name: String { card?.name ?? entry?.name ?? walletID }
     private var counts: WalletbeatCounts { card?.overall ?? entry?.overall ?? .zero }
 
-    /// Fails first, then partly, each in Walletbeat's own order (§419).
+    /// Fails first, then partly, each in Walletbeat's own order.
     private var shortfalls: [WalletbeatAttribute] {
         guard let card else { return [] }
         return card.attributes.filter { $0.verdict == .fail }
@@ -350,7 +350,7 @@ struct CheckRing: View {
     private static let size: CGFloat = 120
     private static let line: CGFloat = 12
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// The ring draws round once on open (§299); Reduce Motion shows it whole.
+    /// The ring draws round once on open; Reduce Motion shows it whole.
     @State private var drawn: CGFloat = 0
 
     var body: some View {

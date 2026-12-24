@@ -140,7 +140,7 @@ enum AppMetricsDigest {
     ///    a plausible-looking stack of the wrong thread, which is worse than
     ///    no stack. Falls back to the first only when nothing is marked.
     ///
-    /// 2. **Leaf first — and the tree ALREADY IS (prd §628, 2026-09-06).**
+    /// 2. **Leaf first — and the tree ALREADY IS (2026-09-06).**
     ///    `callStackRootFrames` is the crash point, and each `subFrames` step
     ///    is the CALLER: the walk runs leaf → … → `main` → `start`. The first
     ///    cut of this assumed the opposite (root = `main`), reversed the walk,

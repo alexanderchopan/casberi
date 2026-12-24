@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Casberi
 
-/// **The Wallet opens on its last reading** (prd §1593): drawn at once,
+/// **The Wallet opens on its last reading**: drawn at once,
 /// stamped with when it was read, and never over a different set of wallets.
 struct WalletLastReadingTests {
 

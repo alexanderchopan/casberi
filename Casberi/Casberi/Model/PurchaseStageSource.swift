@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// The `Thing` half of the purchase sheet (prd §368, 2026-08-12) — everything
+/// The `Thing` half of the purchase sheet (2026-08-12) — everything
 /// `PurchaseStage.swift` deliberately cannot see.
 ///
 /// The split is the house pattern (`SocialSheet`/`SocialSheetSource`,

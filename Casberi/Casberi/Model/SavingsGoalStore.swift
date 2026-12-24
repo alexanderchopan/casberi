@@ -1,9 +1,9 @@
 import Foundation
 import Observation
 
-/// The savings goal, kept on this phone (prd §1667): read once, written
+/// The savings goal, kept on this phone: read once, written
 /// through `DefaultsWrite`, never synced. The demo shows its own goal when
-/// none is set, so the row is never an empty promise there (§1618).
+/// none is set, so the row is never an empty promise there.
 @MainActor
 @Observable
 final class SavingsGoalStore {
@@ -48,7 +48,7 @@ final class SavingsGoalStore {
 }
 
 extension SavingsGoal {
-    /// What the goal counts now (prd §1700f item 10): both private balances,
+    /// What the goal counts now: both private balances,
     /// 0xBow's approved notes and your Aztec account's private tokens, in
     /// dollars at the last prices read.
     @MainActor

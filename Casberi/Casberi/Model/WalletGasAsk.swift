@@ -19,7 +19,7 @@ enum WalletGasAsk {
         let watched = WalletStore.shared.addresses.map(\.address)
         let addresses = await WalletIngest.resolvedAddresses(watched).filter { ENS.isHexAddress($0) }
         guard !addresses.isEmpty else { return nil }
-        // Sponsored gas is stated alongside (2026-08-03, prd §293): with a
+        // Sponsored gas is stated alongside (2026-08-03): with a
         // smart account somebody else can pay for you, and a total that
         // silently omitted it would answer "what have I spent on gas" without
         // mentioning the part that cost nothing — which is the interesting

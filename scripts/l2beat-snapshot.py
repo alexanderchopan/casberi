@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the bundled L2BEAT directory from L2BEAT's own published assessments.
 
-WHAT THIS TAKES AND WHAT IT DELIBERATELY LEAVES (prd §428). L2BEAT publishes a great deal —
+WHAT THIS TAKES AND WHAT IT DELIBERATELY LEAVES. L2BEAT publishes a great deal —
 total value secured, activity, costs, contracts, permissions, DA layers — and their project
 page is 4.5MB. This reads the RISK TABLE, the STAGE and the MILESTONES and nothing else.
 Pulling in the analytics would make this a different and much larger feature, and none of it
@@ -41,7 +41,7 @@ import urllib.request
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_PATH = os.path.join(REPO_ROOT, "Casberi", "Casberi", "Model", "L2beatDirectory.swift")
 
-SITE = "ethbeat.org"  # L2BEAT renamed itself ETHBEAT, 2026-11-04 (prd §1699)
+SITE = "ethbeat.org"  # L2BEAT renamed itself ETHBEAT, 2026-11-04
 # Their documented, keyless API. The site's own `/api/scaling/*` answers 410 since 2026-12-15.
 SUMMARY_URL = f"https://api.{SITE}/v1/projects?isArchived=false"
 RAW = "https://raw.githubusercontent.com/l2beat/l2beat/main"
@@ -389,7 +389,7 @@ def gather() -> dict:
     return {
         "generated": datetime.date.today().isoformat(),
         "projects": projects,
-        # ONLY the incidents are bundled, and that is the tier split as data (prd §428):
+        # ONLY the incidents are bundled, and that is the tier split as data:
         # FOLLOWING gets L2BEAT's incident history for every chain they cover, which is 33
         # rows and ~8KB; WATCHING a chain adds that chain's full timeline, read live. The
         # alternative — bundling all 226 — measured ~56KB of string literals compiled into
@@ -492,7 +492,7 @@ def render(snapshot: dict) -> str:
     add("// build when this file no longer matches what L2BEAT publishes.")
     add("//")
     add("// These are L2BEAT'S judgments, not ours. Nothing here ranks chains or folds five")
-    add("// risks into a verdict — the one composite shown anywhere is their own stage (prd §428).")
+    add("// risks into a verdict — the one composite shown anywhere is their own stage.")
     add("")
     add("import Foundation")
     add("")
@@ -525,7 +525,7 @@ def render(snapshot: dict) -> str:
     add("")
     add("\t/// L2BEAT's recorded INCIDENTS, across every chain they cover.")
     add("\t///")
-    add("\t/// This is the follow tier as data (prd §428): following L2BEAT gets you these")
+    add("\t/// This is the follow tier as data: following L2BEAT gets you these")
     add("\t/// without naming a chain, because an incident on a chain you do not use is still")
     add("\t/// how you learn what this ecosystem does. A chain's GENERAL milestones — launches,")
     add("\t/// upgrades, proof systems going live — arrive only for chains you watch, read live,")

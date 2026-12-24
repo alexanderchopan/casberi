@@ -44,11 +44,11 @@ final class VoiceCapture: NSObject {
     @ObservationIgnored private var startGeneration = 0
     private(set) var transcript = ""
     private(set) var elapsed: TimeInterval = 0
-    /// The system took the microphone mid-recording — a call, an alarm, Siri
-    /// (prd §972). Capture has STOPPED when this turns true; the caller keeps
+    /// The system took the microphone mid-recording — a call, an alarm, Siri.
+    /// Capture has STOPPED when this turns true; the caller keeps
     /// what was recorded rather than leaving a clock that runs over nothing.
     private(set) var interrupted = false
-    /// The last `levelBars` input levels, 0...1, oldest first (prd §973) —
+    /// The last `levelBars` input levels, 0...1, oldest first —
     /// the live strip the listening band draws in the player's own bar
     /// anatomy, so what you watch while recording is the shape you play back.
     /// Starts as flat zeros, the player's own even placeholder, and fills
@@ -60,7 +60,7 @@ final class VoiceCapture: NSObject {
     /// whole seconds.
     private static let tick: TimeInterval = 0.1
 
-    /// The recognizer handed over its last words (prd §972). Set by the final
+    /// The recognizer handed over its last words. Set by the final
     /// result, or by the recognizer ending on an error; read by `settle`.
     @ObservationIgnored private var recognitionDone = false
     @ObservationIgnored private var settling = false
@@ -142,7 +142,7 @@ final class VoiceCapture: NSObject {
         recorder = try? AVAudioRecorder(
             url: Self.folder.appendingPathComponent("\(fileID.uuidString).m4a"),
             settings: settings)
-        recorder?.isMeteringEnabled = true   // the live level strip (prd §973)
+        recorder?.isMeteringEnabled = true   // the live level strip
         recorder?.record()
 
         // The live transcript — the engine taps the mic in parallel. iOS 26
@@ -220,8 +220,8 @@ final class VoiceCapture: NSObject {
             MainActor.assumeIsolated { self?.advance() }
         }
 
-        // A call or an alarm takes the microphone and capture stops under us
-        // (prd §972). Say so, so the caller keeps what was recorded instead of
+        // A call or an alarm takes the microphone and capture stops under us.
+        // Say so, so the caller keeps what was recorded instead of
         // drawing a live clock — and a Live Activity — over silence.
         interruptionObserver = NotificationCenter.default.addObserver(
             forName: AVAudioSession.interruptionNotification, object: nil, queue: .main
@@ -231,7 +231,7 @@ final class VoiceCapture: NSObject {
             MainActor.assumeIsolated { self?.interrupted = true }
         }
 
-        // The Live Activity (§15): recording state only — the lock screen
+        // The Live Activity: recording state only — the lock screen
         // and Dynamic Island get the timer, never the words. Unavailable on
         // Mac Catalyst (no Dynamic Island/lock screen there).
         #if !targetEnvironment(macCatalyst)
@@ -259,7 +259,7 @@ final class VoiceCapture: NSObject {
     }
 
     /// End the INPUT and give the recognizer a bounded moment to hand over its
-    /// final words (prd §972), before `stop` reads them.
+    /// final words, before `stop` reads them.
     ///
     /// `stop` alone takes whatever partial result exists at that instant: the
     /// legacy task is cancelled before its final result arrives, and the iOS 26
@@ -374,7 +374,7 @@ final class VoiceCapture: NSObject {
                                                         format: analyzerFormat) { [weak self] text in
                 Task { @MainActor in self?.transcript = text }
             } onEnded: { [weak self] text in
-                // The last words and the flag in ONE hop (prd §972): two
+                // The last words and the flag in ONE hop: two
                 // separate main-actor tasks carry no ordering promise.
                 Task { @MainActor in
                     if !text.isEmpty { self?.transcript = text }
@@ -445,7 +445,7 @@ private final class ModernSpeechSession {
                 // same quiet-stop shape as the legacy task's cancel().
             }
             // The sequence ended — finalized through the end of input, or torn
-            // down. Either way these are the last words (prd §972).
+            // down. Either way these are the last words.
             onEnded(latest)
         }
     }
@@ -504,7 +504,7 @@ private final class ModernSpeechSession {
     }
 
     /// End the input and let the analyzer finalize what it heard, WITHOUT
-    /// cancelling the results loop (prd §972) — so the final result reaches
+    /// cancelling the results loop — so the final result reaches
     /// `onEnded` instead of being torn down with the sequence, as `finish`
     /// does for a discard.
     func finishInput() async {

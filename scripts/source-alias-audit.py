@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Renamed-source alias audit (prd §647, 2026-09-08).
+"""Renamed-source alias audit (2026-09-08).
 
 An offer's name is also its rows' `Thing.source` string. So renaming a seat
 strands every row already landed under the old name: `BridgeCatalog.offer(forSource:)`
@@ -42,7 +42,7 @@ time and the watchlist grows a duplicate nobody can explain.
 Nine checks, all static — no build, no simulator, no network.
 
   A. Every VALUE in `Corpus.renamedSources` is a real `Offer(name:)`, or a
-     source built into Your account (`BridgeCatalog.accountSources`, §1975).
+     source built into Your account (`BridgeCatalog.accountSources`).
   B. No KEY is a live offer name (an alias may never shadow a seat).
   C. No KEY is in `Corpus.retiredSources` (a source cannot be both renamed
      onto a live seat and declared to have left the catalog).
@@ -236,7 +236,7 @@ def audit(thing_src, catalog_src, rootshell_src, resolver_srcs,
         return ["A: no `Offer(name:)` literals found in BridgeCatalog.swift"]
 
     retired = set(unescape(s) for s in (swift_set(strip_comments(thing_src), "retiredSources") or []))
-    # What is built into Your account (prd §1975) has no offer and still
+    # What is built into Your account has no offer and still
     # resolves: `BridgeCatalog.category(forSource:)` files it in the Wallet.
     account = set(swift_set(strip_comments(catalog_src), "accountSources") or [])
 
@@ -278,8 +278,8 @@ def audit(thing_src, catalog_src, rootshell_src, resolver_srcs,
             fails.append(f"E: {path}: `{header.strip()}` does not canonicalise — "
                          "a renamed seat's rows draw the blank `app` fallback")
 
-    # E2 — the property that every call site reads must DELEGATE to the memo
-    # (prd §668). Without this, `var assetName` could re-derive the name itself,
+    # E2 — the property that every call site reads must DELEGATE to the memo.
+    # Without this, `var assetName` could re-derive the name itself,
     # skip `Corpus.canonicalSource`, and check E above would stay green because
     # the memo it reads is still correct and simply unused.
     icon = strip_comments(resolver_srcs[0])
@@ -298,7 +298,7 @@ def audit(thing_src, catalog_src, rootshell_src, resolver_srcs,
         call = shell.find("SourceRename.sweep(")
         if gate >= 0 and call > gate:
             fails.append("F: `SourceRename.sweep` is called inside the migration version gate — "
-                         "a one-shot cannot catch rows that sync in after it runs (§647)")
+                         "a one-shot cannot catch rows that sync in after it runs")
 
     # G — only asked when a pair is actually declared, so a tree whose renames
     # all left the ref namespace alone does not have to carry the code.
@@ -309,7 +309,7 @@ def audit(thing_src, catalog_src, rootshell_src, resolver_srcs,
         elif "refPrefix" not in body or "sourceRef =" not in body:
             fails.append("G: `SourceRename.sweep` declares a ref prefix pair it never "
                          "applies — the row converges half-way, finds its seat and its "
-                         "mark, and stays invisible to every exact ref match (§650)")
+                         "mark, and stays invisible to every exact ref match")
 
     return fails
 

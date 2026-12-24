@@ -2,7 +2,7 @@ import Foundation
 import UIKit
 import WebKit
 
-/// YOUR AZTEC ACCOUNT'S ENGINE (prd §1700).
+/// YOUR AZTEC ACCOUNT'S ENGINE.
 ///
 /// Aztec's own wallet (`EmbeddedWallet`, a PXE on this device) on Aztec
 /// mainnet, bundled from `tools/aztec-engine` into a hidden `WKWebView` that no
@@ -33,7 +33,7 @@ final class AztecEngine: NSObject {
     /// engine is not declared to reach its host (it is then refused).
     nonisolated static func service(for url: URL) -> String? {
         // Your own Aztec node: its address is yours (http on a home network
-        // too), asked directly, never through Tor (§1509 item 5).
+        // too), asked directly, never through Tor.
         if let own = OwnNodeStore.aztecNode.flatMap(URL.init(string:)),
            url.host?.lowercased() == own.host?.lowercased(), url.port == own.port, url.scheme == own.scheme {
             return OwnNodeStore.service
@@ -141,7 +141,7 @@ final class AztecEngine: NSObject {
             view.isHidden = true
             webView = view
             attachToWindow(view)
-            // Your own Aztec node, when you set one (prd §1700f item 3).
+            // Your own Aztec node, when you set one.
             var page = URLComponents(string: AztecEngineServer.origin + "/")!
             if let own = OwnNodeStore.aztecNode { page.queryItems = [URLQueryItem(name: "node", value: own)] }
             server?.arm()
@@ -323,7 +323,7 @@ final class AztecEngine: NSObject {
         case "engineExitSent":
             ShieldBridge.exitSent(body)
         case "engineStep":
-            // A send's steps, for the screen that started it (prd §1700w).
+            // A send's steps, for the screen that started it.
             PrivateSendSteps.shared.received(body, plan: .send(.aztec))
         default:
             break

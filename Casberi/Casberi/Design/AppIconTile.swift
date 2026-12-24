@@ -19,7 +19,7 @@ extension DS {
     /// a fill, not an identity, so surfaces that WEAR the hue (the thing
     /// sheet's wash) ask this and stay pure ink on nil (ruling 2026-07-10).
     static func brandHue(for source: String) -> Color? {
-        // Through `canonicalSource` (prd §647) — one line here answers for
+        // Through `canonicalSource` — one line here answers for
         // `brandColor`, the icon stand-in's fill and every wash that reads a
         // source's hue, so a renamed seat's old rows do not go grey.
         switch Corpus.canonicalSource(source).lowercased() {
@@ -40,7 +40,7 @@ extension DS {
         case "x", "twitter":        return Color.fixed("#000000")
         case "notes", "apple notes": return Color.fixed("#ffcc00")
         case "apple journal":       return Color.fixed("#a06ee1")   // Journal's lavender
-        // Apple's own mark is a gradient we may not draw (prd §833); the
+        // Apple's own mark is a gradient we may not draw; the
         // system indigo is the nearest single hue and holds a white glyph.
         case "apple intelligence":  return Color.fixed("#5e5ce6")
         case "day one":             return Color.fixed("#44c0ff")   // Day One blue
@@ -58,7 +58,7 @@ extension DS {
         // way Hyperliquid's dark ground does; the true field still beats a
         // fallback gray for `brandHue`'s other consumers (icon tile, card
         // fill). Fittingly near-neutral for the one bridge whose whole point
-        // is hiding an identity (§268).
+        // is hiding an identity.
         case "railgun":             return Color.fixed("#1a1a24")
         // The five DeFi protocols the wallet already reads, seated in the
         // catalog 2026-07-30. Every one is icon-sampled from the mark bundled
@@ -236,10 +236,10 @@ extension DS {
         case "privacy.com":         return Color.fixed("#232320")   // their near-black (icon-sampled)
         // Wise's bright green, from their published brand palette rather
         // than icon-sampled — no mark is bundled for this seat, so the glyph
-        // is an SF Symbol on this ground (prd §778). Re-sample if a mark is
+        // is an SF Symbol on this ground. Re-sample if a mark is
         // ever bundled.
         case "wise":                return Color.fixed("#9fe870")
-        case "simplefin":           return Color.fixed("#ffffff")   // their mark's white field (`brand-simplefin`, prd §1663)
+        case "simplefin":           return Color.fixed("#ffffff")   // their mark's white field (`brand-simplefin`)
         case "coinbase":            return Color.fixed("#0052ff")   // their official brand blue
         case "kraken":              return Color.fixed("#773bf5")   // their mascot's purple (icon-sampled)
         case "binance":             return Color.fixed("#0b0e11")   // their near-black app-icon field

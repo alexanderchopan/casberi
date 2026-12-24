@@ -1,8 +1,8 @@
 import Foundation
 
-/// WHAT ELSE CAN ACT AS YOU (2026-08-03, prd §293).
+/// WHAT ELSE CAN ACT AS YOU (2026-08-03).
 ///
-/// The approvals card (§292) answers who can move your TOKENS. This answers
+/// The approvals card answers who can move your TOKENS. This answers
 /// the harder version account abstraction introduces: who can act as the
 /// ACCOUNT — sign in its name, move its funds without asking, or replace what
 /// its address even does.
@@ -54,7 +54,7 @@ enum WalletActingParties {
     /// come from its EntryPoint.
     static let entryPointSelector = "0xb0d691fe"
 
-    // MARK: - Is this address a smart account? (2026-08-03, prd §294)
+    // MARK: - Is this address a smart account? (2026-08-03)
 
     /// The smart-account value type lives in `WalletUserOps` — its `vendor`
     /// parser reads a string the remote contract chose, so it belongs where

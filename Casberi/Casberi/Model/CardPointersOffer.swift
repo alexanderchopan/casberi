@@ -1,7 +1,7 @@
 import Foundation
 
-/// An offer sitting on one of your cards, and the room that leads with them
-/// (prd §420). Foundation-only BY DESIGN — `scripts/cardpointers-selftest.sh`
+/// An offer sitting on one of your cards, and the room that leads with them.
+/// Foundation-only BY DESIGN — `scripts/cardpointers-selftest.sh`
 /// compiles it WHOLE.
 ///
 /// **What is measured here and what is not, because the split is unusual.**
@@ -164,7 +164,7 @@ enum CardPointers {
 
 extension CardPointers {
 
-    /// What the CardPointers room LEADS with (prd §420, §487).
+    /// What the CardPointers room LEADS with.
     ///
     /// **It never states a total value, and that is the load-bearing refusal.**
     /// The obvious card here is "$312 waiting for you", and it is false twice
@@ -187,9 +187,9 @@ extension CardPointers {
     /// the tally was a count, which the module doctrine already refuses as a
     /// thing and which nobody can act on; and the footnote described a group
     /// that now sits in the list under its own header, next to the rows it is
-    /// about (§208 — never say one thing twice). What survives is the sentence
+    /// about (never say one thing twice). What survives is the sentence
     /// and the one reading a sorted list genuinely cannot give: whether the
-    /// deadlines are bunched or spread (§417).
+    /// deadlines are bunched or spread.
     struct Room: Equatable {
         var headline: String
         /// Every deadline still ahead, soonest first. The rail's only input —

@@ -39,7 +39,7 @@ struct RootShell: View {
     @State private var deepLinkThing: Thing?
     /// Open a thing by one of the shell's own doors — Spotlight,
     /// `casberi://thing/<id>`, the pane handing one back, `-openThing`. A
-    /// NOTE OF YOURS opens on its page (prd §1099), as a row's tap does; the
+    /// NOTE OF YOURS opens on its page, as a row's tap does; the
     /// rest in the shell's sheet. Decided once, here, so a note whose lock
     /// comes off inside the sheet is not pulled out from under it.
     private func openFromShell(_ thing: Thing?) {
@@ -54,13 +54,13 @@ struct RootShell: View {
     /// The claim link that opened the app, bound by name so the sheet
     /// audit can read its presentation.
     @Bindable private var claimReceived = ClaimReceived.shared
-    /// A paired app's ask (prd §913) — the first waiting one, mounted here
+    /// A paired app's ask — the first waiting one, mounted here
     /// because the relay can ring on any screen.
     @State private var safeAsk: SafePeer.PendingAsk?
     @AppStorage("onboarded") private var onboarded = false
     /// Mirrors `DemoMode.isActive` so the standing demo mark appears and
-    /// disappears with the mode — its layer is in `body`, beside the seat
-    /// (prd §919). Reads the SAME store `DemoMode` writes: under
+    /// disappears with the mode — its layer is in `body`, beside the seat.
+    /// Reads the SAME store `DemoMode` writes: under
     /// `-storeScratch` that is a per-process suite, so a harness run still
     /// shows its own mark while writing nothing into the person's defaults.
     @AppStorage("demo.mode.active", store: ScratchDefaults.standard)
@@ -81,18 +81,18 @@ struct RootShell: View {
     /// explanation, and re-explaining on every cold launch is what made them
     /// permanent furniture in the first place.
     ///
-    // `sources.everOpened` is DELETED (prd §697): it spent the agent bar's
+    // `sources.everOpened` is DELETED: it spent the agent bar's
     // one-time teaching label, and both the bar and the label are gone.
     /// A drag is over the window and a drop would land (one flag per payload
     /// type `dropDestination` accepts) — drives `DropGlow`'s edge answer.
     @State private var dropTargetedURL = false
     @State private var dropTargetedText = false
     @Environment(\.scenePhase) private var scenePhase
-    /// Apple's rating sheet (prd §1477), asked for from `askForRatingIfDue`.
+    /// Apple's rating sheet, asked for from `askForRatingIfDue`.
     @Environment(\.requestReview) private var requestReview
     @State private var hasBeenActive = false
     /// **THE SHELL IS NOT BUILT FOR A SCENE CONNECTED IN THE BACKGROUND**
-    /// (prd §642, build 534's watchdog). False only on a background launch —
+    /// (build 534's watchdog). False only on a background launch —
     /// see `BackgroundLaunch` for why that fact is read from the SCENE at this
     /// very line rather than stamped earlier in the app delegate (build 537
     /// tried the earlier stamp and blanked the Mac), and why building this tree
@@ -109,7 +109,7 @@ struct RootShell: View {
     /// Sam?") searches inside it instead of the whole corpus (2026-07-10).
     @State private var lastAnswerHits: [Thing] = []
     /// Whether the last answer was a NAMED ask, and if so whether it
-    /// synthesized (2026-07-22, §176) — enables the "and bbc?" ellipsis
+    /// synthesized (2026-07-22) — enables the "and bbc?" ellipsis
     /// follow-up to re-run the same shape with a new entity. nil = the last
     /// answer wasn't a named ask, so the ellipsis stays off.
     @State private var lastNamedAskSynth: Bool?
@@ -131,17 +131,17 @@ struct RootShell: View {
                        paneVisible: sceneState.route.path.isEmpty)
     }
     /// What the dock's seat goes back to, or nil while it is the face. A push
-    /// pops (prd §767, the Mac's). **On the phone the face is always the
-    /// face (prd §1207 item 4, amends §1203)**: every category is a stop in
+    /// pops (the Mac's). **On the phone the face is always the
+    /// face (amends §1203)**: every category is a stop in
     /// the walk, so nothing is a level in and nothing needs a ‹.
     private var seatBack: (() -> Void)? {
         if !sceneState.route.path.isEmpty { return { sceneState.route.goBack() } }
         return nil
     }
 
-    /// A tab pressed (prd §1327): the place's own door, the one its tile and
+    /// A tab pressed: the place's own door, the one its tile and
     /// the face took before. The Feed's, pressed on the Feed, returns to the
-    /// top (§1280's face); Library is Sources' place (§1321).
+    /// top (§1280's face); Library is Sources' place.
     private func openPlaceTab(_ tab: PlaceTab) {
         PlaceTab.open(tab, chrome: chrome, route: sceneState.route)
     }
@@ -155,7 +155,7 @@ struct RootShell: View {
     ///
     /// Added 2026-08-27 with the Hegotá seat, and generally useful: a source
     /// room is reachable ONLY by tapping its chip, and a chip folded into a
-    /// category (§351) sits two taps behind a venue switcher. No headless run
+    /// category sits two taps behind a venue switcher. No headless run
     /// can make either tap, so until now the only way to look at a room was by
     /// hand — which is how the Hegotá room reached a device drawing the
     /// prediction-market book with every static check green.
@@ -182,17 +182,17 @@ struct RootShell: View {
             chrome.sourceRequest = room
         }
         // `-openSection <raw>` lands on one of a wallet-family room's tiles
-        // (prd §953) — the section raw value, set on every room that has it,
+        // — the section raw value, set on every room that has it,
         // after the room has mounted, so a capture needs no tap.
         if let raw = UserDefaults.standard.string(forKey: "openSection"), !raw.isEmpty {
             Task { @MainActor in
                 try? await Task.sleep(for: .seconds(4))
                 NSLog("[Casberi] openSection: %@", raw)
-                // A verb tile is never a page (prd §1039); the wallet family
+                // A verb tile is never a page; the wallet family
                 // has none since §1107 and §1108.
                 if let s = WalletSection(rawValue: raw) {
                     if PhoneHome.isOn, s != .home, room == CategoryFold.walletRoom {
-                        // On the phone (prd §1843) a Wallet page is opened from
+                        // On the phone a Wallet page is opened from
                         // Home exactly as Home's own rows open it
                         // (`homeOpen`), never by asking for the room a second
                         // time: that walk is no person's, and a capture of it
@@ -202,16 +202,16 @@ struct RootShell: View {
                         chrome.landWallet(on: s)
                     }
                 }
-                // `-watchedToken <id>`: which token `watchedToken` shows (prd §1632).
+                // `-watchedToken <id>`: which token `watchedToken` shows.
                 if raw == WalletSection.watchedToken.rawValue {
                     chrome.watchedTokenID = UserDefaults.standard.string(forKey: "watchedToken")
                     NSLog("[Casberi] watchedToken: %@", chrome.watchedTokenID ?? "none")
                 }
                 // And a Tokens company pack, by its category name ("Work").
                 if let s = TokensScope.all.first(where: { $0.category == raw }) { chrome.tokensScope = s }
-                // Work's Coming up (prd §1057), for the room sweep.
+                // Work's Coming up, for the room sweep.
                 if let s = WorkScope(rawValue: raw), !s.isVerb { chrome.workScope = s }
-                // Media's Play, Read and Subscriptions (prd §1118, §1204).
+                // Media's Play, Read and Subscriptions.
                 if let s = MediaScope(rawValue: raw) { chrome.mediaScope = s }
             }
         }
@@ -242,7 +242,7 @@ struct RootShell: View {
             }
         }
         // `-walletScope <address | seat:Name>` picks an account in the Wallet's
-        // menu at launch (prd §1048b), so an app pick is captured with no tap.
+        // menu at launch, so an app pick is captured with no tap.
         if let raw = UserDefaults.standard.string(forKey: "walletScope"), !raw.isEmpty {
             Task { @MainActor in
                 try? await Task.sleep(for: .seconds(4))
@@ -256,7 +256,7 @@ struct RootShell: View {
     var body: some View {
         shell
             // Whose money the Wallet opens on is settled before the room
-            // first draws, so a cold open reads once (prd §1587).
+            // first draws, so a cold open reads once.
             .onAppear { WalletWhoseSwitch.applyLaunchChoice(chrome) }
     }
 
@@ -275,13 +275,13 @@ struct RootShell: View {
         .onChange(of: modalUp, initial: true) { _, modal in
             chrome.walkModalOpen = modal
         }
-        // THE LIVE ASK (prd §913). `initial: true` for the sponsor sheet's
+        // THE LIVE ASK. `initial: true` for the sponsor sheet's
         // reason: an ask can be waiting before this view mounts.
         .onChange(of: SafePeer.state.asks.first?.id, initial: true) { _, _ in
-            // The Mac carries no wallet (prd §1893): no ask rises there.
+            // The Mac carries no wallet: no ask rises there.
             safeAsk = WalletHere.isOn ? SafePeer.state.asks.first : nil
         }
-        // The note sheet's two triggers (prd §969) — ONE modifier, because this
+        // The note sheet's two triggers — ONE modifier, because this
         // chain is at the type-checker's edge and two more tipped it over.
         .modifier(NoteSheetHooks(newNote: chrome.newNote, chrome: chrome))
         .onChange(of: composerOpen) { _, open in
@@ -292,11 +292,11 @@ struct RootShell: View {
                 chrome.walkSelected = nil
             }
             // The `else` branch cleared `chrome.risingBriefTitle`, deleted with
-            // the whisper's day content (prd §550): nothing sets a proxy title
+            // the whisper's day content: nothing sets a proxy title
             // any more, so there is no stale word for a next rise to inherit.
         }
         #if targetEnvironment(macCatalyst)
-        // THE MAC'S OWN SWEEP CLOCK (prd §607). Everywhere else, alarms ride
+        // THE MAC'S OWN SWEEP CLOCK. Everywhere else, alarms ride
         // two doors: `WalletBackgroundRefresh`'s `BGAppRefreshTask`, and the
         // activation pass. Neither reaches a Mac that is simply LEFT OPEN.
         // BGTaskScheduler is nominally available under Catalyst and does not
@@ -339,7 +339,7 @@ struct RootShell: View {
         .onChange(of: filter.source, initial: true) { _, _ in
             updateMacWindowTitle()
         }
-        // The demo's mark is the window title (prd §1405), and the Casberi
+        // The demo's mark is the window title, and the Casberi
         // menu's Exit Demo leaves it the way the pill's Exit did.
         .modifier(MacDemoWatch(demoActive: demoActive, exitRequest: chrome.demoExitRequest,
                                onTitle: updateMacWindowTitle, onExit: exitDemoFromMenu))
@@ -397,7 +397,7 @@ struct RootShell: View {
         // up" — a settings screen of white text on a white page.
         //
         // Following the system was also quietly making the Theme row a dead
-        // control on Mac (§83): it moved the page and nothing else.
+        // control on Mac: it moved the page and nothing else.
         //
         // The fix is one source of truth, and the person's own choice is the
         // one that wins — the same sentence on both platforms.
@@ -409,11 +409,11 @@ struct RootShell: View {
         // the newest thing's sheet (the widget-tap route).
         .onOpenURL { route($0) }
         .onAppear {
-            // A paired Safe app can ring while the app is anywhere (prd §913):
+            // A paired Safe app can ring while the app is anywhere:
             // subscribe at launch when this phone holds a key. No key, no
             // relay socket — the peer never starts for a phone that signs
             // nothing.
-            // The Mac carries no wallet (prd §1893): no peer there.
+            // The Mac carries no wallet: no peer there.
             if WalletHere.isOn { SafePeer.startIfNeeded { modelContext } }
             // Landing (2026-07-13, simplified 2026-07-20 — the Pinned board
             // retired, docs/archive/agent-brief.md rulings 11-12; reverted to
@@ -492,7 +492,7 @@ struct RootShell: View {
                 // here is visible, and on the main actor it queued the first
                 // commit behind itself.
                 await FirstPaint.painted()
-                // EVERY LAUNCH, BEFORE THE DEDUPE (prd §647, 2026-09-08): the
+                // EVERY LAUNCH, BEFORE THE DEDUPE (2026-09-08): the
                 // rows of a seat that was RENAMED converge onto its current
                 // name. This is deliberately NOT one of the migrations below —
                 // see `SourceRename` for why a version-stamped one-shot could
@@ -503,36 +503,36 @@ struct RootShell: View {
                 SourceRename.sweep(context: modelContext)
                 SourceRename.sweepSeats(bridges)
                 // Voice notes under the retired "Voice" source converge onto
-                // `You` (prd §972), in the same every-launch shape.
+                // `You`, in the same every-launch shape.
                 SourceRename.sweepVoice(context: modelContext)
                 // A deleted key's "This phone (…)" name, left by builds that
-                // never took it away (prd §2078).
+                // never took it away.
                 AddressBook.shared.forgetPhoneKeys(signer: SignerKey.address(), enclaveExists: SafeEnclaveKey.exists)
-                // Round-ups' old counts become owed, once (prd §1690).
+                // Round-ups' old counts become owed, once.
                 RoundUpsPot.migrate()
                 // Work, Day and Notes as stored names, once (the six
                 // categories, 2026-12-05).
                 SourceRename.migrateCategoryNames()
                 // Markets' sweeps (Stocktwits into Markets, coin converge, dead
-                // logos, removed alerts) went with Markets (prd §1529); its
+                // logos, removed alerts) went with Markets; its
                 // rows go through `sweepRetiredSeats` below.
-                // The seats deleted 2026-10-01 (prd §1038): their rows, seat
+                // The seats deleted 2026-10-01: their rows, seat
                 // records, address-book tags, defaults and devnet keys.
                 SourceRename.sweepRetiredSeats(context: modelContext, store: bridges)
                 // What the ask left behind (2026-10-01): its defaults, the MCP
                 // pairing token, and any MCP save request still in the store.
                 SourceRename.sweepRetiredAsk(context: modelContext)
-                // The spend limit's key and plans (prd §2074), once.
+                // The spend limit's key and plans, once.
                 YourAccountKey.forgetSpendLimit()
-                // What an unfollowed wallet or Safe left behind (prd §1330):
+                // What an unfollowed wallet or Safe left behind:
                 // the unwatched queue, and every detected Safe no follow
                 // reaches any more, with its rows and its tracked queue.
                 FollowPrune.sweepUnfollowed(context: modelContext)
-                // The faces of the people who hold an address (prd §1967),
+                // The faces of the people who hold an address,
                 // from the map the last index build kept: a fetch per card.
                 HolderPhotos.shared.warm(context: modelContext)
                 // A zk.money claim secret whose row is gone leaves this
-                // device's Keychain (prd §1384). One fetch per kept secret: a
+                // device's Keychain. One fetch per kept secret: a
                 // handful at most.
                 var liveClaims = Set<UUID>()
                 for id in ZkMoneyClaims.keptIDs
@@ -541,7 +541,7 @@ struct RootShell: View {
                 }
                 ZkMoneyClaims.prune(keeping: liveClaims)
                 // Every voice note's length, and a few notes' words read back
-                // with their times (prd §987). Its own task: a read is seconds
+                // with their times. Its own task: a read is seconds
                 // of on-device work, and nothing below waits on it.
                 let voiceContext = modelContext
                 Task { @MainActor in await VoiceHeal.run(context: voiceContext) }
@@ -562,7 +562,7 @@ struct RootShell: View {
                 await SpotlightIndex.reindexAll(context: modelContext)
                 await SyncReconcile.dedupeBySourceRef(context: modelContext)
                 #endif
-                // The pages search makes, in Spotlight (prd §1211 item 8),
+                // The pages search makes, in Spotlight,
                 // once a day: the people you deal with and the apps you have.
                 if !SpotlightIndex.pagesFresh {
                     let people = ContactIndexSources.rebuild(context: modelContext)
@@ -582,7 +582,7 @@ struct RootShell: View {
                         // true, and every container that reached v1 already purged),
                         // so lightweight migration simply drops the column.
                         // The 2026-07-06 rename that moved voice notes from
-                        // "You" to "Voice" is DELETED (prd §972): the name is
+                        // "You" to "Voice" is DELETED: the name is
                         // retired and `SourceRename.sweepVoice` moves them back
                         // at every launch. Left here, it would undo that sweep
                         // on a fresh install's first launch.
@@ -644,7 +644,7 @@ struct RootShell: View {
                     // and `SourceRename.sweep` above rewrites both at EVERY
                     // launch. `migrationsCurrent` stays 9, for §647's reason.
                     if migrationsStored < 5 {
-                        // One-time re-write (prd §277, 2026-08-02): keychain
+                        // One-time re-write (2026-08-02): keychain
                         // accessibility is fixed when an item is ADDED, so keys
                         // stored by an earlier build keep the old
                         // backup-restorable policy until they're written again —
@@ -673,7 +673,7 @@ struct RootShell: View {
                         }
                     }
                     if migrationsStored < 7 {
-                        // One-time sweep (prd §510a, 2026-08-28) — the demo rows that
+                        // One-time sweep (2026-08-28) — the demo rows that
                         // outlived every exit. Four families landed under real
                         // namespaces and were never added to
                         // `DemoSeedAll.refPrefixes`, so `clear` walked past
@@ -746,7 +746,7 @@ struct RootShell: View {
                     }
                     // MIGRATION v9 IS GONE, AND ITS ABSENCE IS THE FIX (prd
                     // §647, 2026-09-08). It renamed the two ethrex seats'
-                    // rows (§629) exactly once per install, which is the wrong
+                    // rows exactly once per install, which is the wrong
                     // shape for a store that mirrors to CloudKit: every row that
                     // arrived after the stamp was written kept the old name
                     // forever, resolved to no seat, and drew as a bare chip with
@@ -781,7 +781,7 @@ struct RootShell: View {
             #endif
             #if DEBUG
             // `-seatAttention "<App>"` — mark an app's seat broken, adding the
-            // seat first if it has none (prd §1162), so Home's reconnect rows
+            // seat first if it has none, so Home's reconnect rows
             // and the empty screen's door can be seen without a real key going
             // bad. Here, not in `ProbeHooks`, for `-demoEnter`'s reason: it
             // needs THE live `BridgeStore` — a second instance's write is
@@ -816,7 +816,7 @@ struct RootShell: View {
                 }
             }
             // `-demoExit <s>` — take the pill's Exit after a delay, so where
-            // leaving lands can be seen with no tap (prd §1166).
+            // leaving lands can be seen with no tap.
             let demoExitDelay = UserDefaults.standard.double(forKey: "demoExit")
             if demoExitDelay > 0 {
                 Task { @MainActor in
@@ -887,7 +887,7 @@ struct RootShell: View {
             }
             // `-saveLink "<url>"` keeps a link exactly as a paste would
             // (`Capture.thing(from:)`, source You) — a headless way to land a
-            // YouTube link for the in-sheet player (prd §1092). Once per URL.
+            // YouTube link for the in-sheet player. Once per URL.
             if let raw = UserDefaults.standard.string(forKey: "saveLink"), !raw.isEmpty,
                let thing = Capture.thing(from: raw) {
                 let content = thing.content
@@ -962,7 +962,7 @@ struct RootShell: View {
                 }
             }
             // `-openSettings YES` lands on the Accounts screen's Settings
-            // section (prd §796; it pushed a Settings screen before). Lives HERE, not a screen's
+            // section (it pushed a Settings screen before). Lives HERE, not a screen's
             // own onAppear — content-first landing is now the ONLY landing
             // (the Pinned board it used to have to out-race retired
             // 2026-07-20), so there's only ever one surface to time against.
@@ -975,14 +975,14 @@ struct RootShell: View {
             // are their own door, Apps), so `-accountDetail`, read in
             // `SettingsRows`, stands on the screen this presents.
             // `-openTray YES` / `-traySearch "<words>"`: Search is Library's
-            // field (prd §1715), so the hooks that raised the tray present
+            // field, so the hooks that raised the tray present
             // Library; `LibrarySearch` focuses the field and types.
             if UserDefaults.standard.bool(forKey: "openTray")
                 || UserDefaults.standard.string(forKey: "traySearch") != nil {
                 sceneState.route.present(.casberi)
             }
             if UserDefaults.standard.bool(forKey: "openSettings") {
-                // Settings are on the Account page (prd §1808).
+                // Settings are on the Account page.
                 // `-openDelay <s>` (DEBUG) holds this and `-openRoom` until a
                 // demo poured in the same launch has landed: the Mac's store
                 // captures pour into a fresh scratch store every launch, and a
@@ -997,10 +997,10 @@ struct RootShell: View {
                     chrome.openSettings()
                 }
             }
-            // `-openSafe YES` — the Safe screen itself (prd §1514), for
+            // `-openSafe YES` — the Safe screen itself, for
             // `-pairVerifyProbe` and `-safeSignPreview`: Safe's catalogue door
             // leads to the Wallet, and its own screen opens only once connected.
-            // `-ownNode "<chainId>|<url>"|clear` (prd §1517): check an address
+            // `-ownNode "<chainId>|<url>"|clear`: check an address
             // as the Nodes page does and keep it only if it answers for that
             // chain; `clear` forgets every address.
             if let spec = UserDefaults.standard.string(forKey: "ownNode"), !spec.isEmpty {
@@ -1033,7 +1033,7 @@ struct RootShell: View {
                 sceneState.route.push(.contacts(UserDefaults.standard.string(forKey: "contactsQuery") ?? ""))
                 NSLog("[Casberi] openAddresses: pushed")
             }
-            // `-openReach YES` — the reach screen, the same shape (prd §967).
+            // `-openReach YES` — the reach screen, the same shape.
             // `-seedReceipts YES` records a week's worth of receipts through
             // the ledger's own recorder first, one host of them undeclared, so
             // the merged rows and the finding can be seen on a fresh install.
@@ -1061,8 +1061,8 @@ struct RootShell: View {
             } else {
                 openRoomIfRequested()
             }
-            // **`-openSources` IS DELETED with the folder it opened (prd §697),
-            // and `-openAddressBook` went with the screen (prd §691).** Both
+            // **`-openSources` IS DELETED with the folder it opened,
+            // and `-openAddressBook` went with the screen.** Both
             // sides of a rebase conflict landed on main unresolved — the
             // markers shipped, so `main` could not build. Resolved here the way
             // both rulings say: neither hook exists, so neither block does.
@@ -1086,7 +1086,7 @@ struct RootShell: View {
             if rainDelay > 0 {
                 Task { @MainActor in
                     try? await Task.sleep(for: .seconds(rainDelay))
-                    // The roster a real All-feed pull would set (prd §619).
+                    // The roster a real All-feed pull would set.
                     // On a device with nothing connected this is EMPTY, which
                     // since §655 deals nothing rather than berries — that is
                     // the honest reading (no source was asked), and it is why
@@ -1096,13 +1096,13 @@ struct RootShell: View {
                     NSLog("[Casberi] rainPulse: dealt \(roster.count) tiles")
                 }
             }
-            // `-leadCycleProbe <s>` (prd §901): after the delay, LAND one
+            // `-leadCycleProbe <s>`: after the delay, LAND one
             // Trello-sourced thing so its row appears while you look (the
             // lead turns to the Work glyph and back), then three seconds later
             // MOVE its title in place (the second cycle). Both NSLog. The
             // source needs a dock category ("You" has none and would not turn)
             // and must land as ONE row: Calendar was tried first and folded
-            // with the demo's other events (§896), and a fold's lead never
+            // with the demo's other events, and a fold's lead never
             // cycles.
             let cycleDelay = UserDefaults.standard.double(forKey: "leadCycleProbe")
             if cycleDelay > 0 {
@@ -1111,7 +1111,7 @@ struct RootShell: View {
                     // grouped, and a grouped lead never turns (§901a's trap).
                     clearLeadCycleProbes(in: modelContext)
                     try? await Task.sleep(for: .seconds(cycleDelay))
-                    // `-leadCycleFace YES` (prd §1689): land a Slack message
+                    // `-leadCycleFace YES`: land a Slack message
                     // from a PERSON, whose lead rests on the sender's initial
                     // and turns to Slack's mark and back; the Trello row rests
                     // on its own mark and turns to Work's glyph. Both in Work.
@@ -1261,7 +1261,7 @@ struct RootShell: View {
                 }
             }
             // Debug hook: `-ellipsisProbe "<q1>|<q2>"` runs two asks in
-            // sequence through the REAL answer path (§176) — q1 sets the
+            // sequence through the REAL answer path — q1 sets the
             // named-ask shape, then q2 (a bare "and bbc?") exercises the
             // ellipsis. Logs each doc's first line so the second's rewrite is
             // verifiable headlessly (the stateful follow-up can't be tested
@@ -1427,7 +1427,7 @@ struct RootShell: View {
                     }
                 }
             }
-            // Debug hook: `-appleIntelligenceProbe YES|"<prompt>"` (prd §833) —
+            // Debug hook: `-appleIntelligenceProbe YES|"<prompt>"` —
             // Private Cloud Compute's availability, the seat's switch, and one
             // real call straight to it, whatever the switch says. NSLogs
             // `appleIntelligence|` lines; the call's error names the refusal
@@ -1449,7 +1449,7 @@ struct RootShell: View {
         }
         .onContinueUserActivity(CSSearchableItemActionType) { activity in
             guard let idString = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String else { return }
-            // A page ("Everything with Rui", prd §1211 item 8) opens the page.
+            // A page ("Everything with Rui") opens the page.
             if idString.hasPrefix(SpotlightIndex.pagePrefix) {
                 if ContactIndexSources.contacts.isEmpty { _ = ContactIndexSources.rebuild(context: modelContext) }
                 if let q = SpotlightIndex.page(for: idString) { openPage(q) }
@@ -1483,7 +1483,7 @@ struct RootShell: View {
         }) { opened in
             rootPresented(ClaimOpenedSheet(opened: opened))
         }
-        // AN APP PICKED FROM THE FACE RISES AS A SHEET (prd §1208a).
+        // AN APP PICKED FROM THE FACE RISES AS A SHEET.
         .modifier(AppSheetHost(chrome: chrome, sceneState: sceneState,
                                bridges: bridges, modelContext: modelContext))
         .sheet(item: $safeAsk) { ask in
@@ -1520,7 +1520,7 @@ struct RootShell: View {
         // WINDOW, not a modifier on this tree — see `PrivacyCover`, which
         // carries the two watchdog reports that moved it there.
         .onChange(of: scenePhase) { _, phase in
-            // MOUNT DOOR ONE (prd §642). Any phase that is not `.background`
+            // MOUNT DOOR ONE. Any phase that is not `.background`
             // means a person is about to see this window, so the shell is
             // built — including `.inactive`, which is where a foreground
             // transition passes through and therefore the earliest honest
@@ -1552,7 +1552,7 @@ struct RootShell: View {
         // refresh cadence, standing in for the phone's constant foregrounds.
         .onReceive(NotificationCenter.default.publisher(
             for: UIApplication.didBecomeActiveNotification)) { _ in
-            // MOUNT DOOR THREE (prd §642, added the day the gate blanked the
+            // MOUNT DOOR THREE (added the day the gate blanked the
             // Mac). Above the platform guard on purpose: this is the ONE
             // activation signal a Catalyst launch reliably posts, so on Mac it
             // is not a third belt but the first door that opens at all.
@@ -1565,7 +1565,7 @@ struct RootShell: View {
         // the scenePhase transition), the state is already .active at attach
         // and the notification will never re-post — read it directly once.
         .task {
-            // MOUNT DOOR FOUR (prd §642), and the one that cannot be missed:
+            // MOUNT DOOR FOUR, and the one that cannot be missed:
             // it does not wait for a notification or a transition, it READS the
             // live state once this view is attached. If the app is foreground
             // by then, no signal is owed and none can be lost — which is the
@@ -1586,7 +1586,7 @@ struct RootShell: View {
                   UIApplication.shared.applicationState == .active else { return }
             handleActivation()
         }
-        // MOUNT DOOR TWO (prd §642). UIKit posts this BEFORE the scene phase
+        // MOUNT DOOR TWO. UIKit posts this BEFORE the scene phase
         // moves off `.background`, so on the one path that matters — a
         // background-launched process the person then opens — the shell starts
         // building at the earliest signal there is. Belt and braces with the
@@ -1599,7 +1599,7 @@ struct RootShell: View {
         }
     }
 
-    /// **THE RATING ASK (prd §1477).** Records today as a day of real use,
+    /// **THE RATING ASK.** Records today as a day of real use,
     /// then — once the rule in `RatingAsk` says so, a few seconds into the
     /// foreground and with a still hand — asks for Apple's rating sheet, and
     /// remembers the version that asked. Apple decides whether it shows.
@@ -1667,7 +1667,7 @@ struct RootShell: View {
         // replaced (`redactNow`) lived on the ROOT view, so writing it
         // invalidated the whole body on every foreground and every background
         // — the exact cost `PrivacyCover` exists to remove. Returning
-        // crossfades the cover away (§14); `hide()` is a no-op when none is up.
+        // crossfades the cover away; `hide()` is a no-op when none is up.
         PrivacyCover.hide(on: windowScene)
         guard Date.now.timeIntervalSince(lastActivation) > 2 else { return }
         lastActivation = .now
@@ -1681,15 +1681,15 @@ struct RootShell: View {
         // arriving while you're present.
         AppVisit.markOpened()
         askForRatingIfDue()
-        // What Move will ask, asked now (prd §1610): Tor's circuits open and
+        // What Move will ask, asked now: Tor's circuits open and
         // your tokens read before Move is.
         // Tor connects while the app draws, not when the first wallet read
-        // asks for it (prd §1593), and on ACTIVATION, not after the 250ms
+        // asks for it, and on ACTIVATION, not after the 250ms
         // (first: 800ms) hold that keeps the sweep out of the launch's frames
         // (docs/specs/wallet-perf-spec.md A3): every wallet read waits on its
         // bootstrap. It starts a thread and returns; free once started; no
-        // wallet, no Tor (§1495).
-        // None of it on the Mac, which carries no wallet (prd §1893).
+        // wallet, no Tor.
+        // None of it on the Mac, which carries no wallet.
         if WalletHere.isOn {
             if !WalletStore.shared.addresses.isEmpty, !DemoMode.isActive { TorClient.shared.start() }
             MoveWarm.start()
@@ -1733,15 +1733,15 @@ struct RootShell: View {
         // frames paint stalled the main thread mid-animation. A later
         // foreground has no launch animation to protect, so it runs
         // immediately.
-        // The landings' save waits for a still hand too (prd §725) — the
+        // The landings' save waits for a still hand too — the
         // gate lives in the app, the coalescer in `Shared/`, so the app
         // hands it over here. Idempotent; a static, set on every activation.
         SaveCoalescer.holdForHand = { await GestureGate.idle() }
-        // Every save stamps its inserted things' ARRIVAL (prd §901b), so a
+        // Every save stamps its inserted things' ARRIVAL, so a
         // row lead can tell a landing from the corpus. Idempotent.
         LandingLedger.install()
         let runForegroundWork: @MainActor () -> Void = {
-            // **NOTHING BELOW RUNS UNDER A FINGER (prd §666, 2026-09-09).** The
+            // **NOTHING BELOW RUNS UNDER A FINGER (2026-09-09).** The
             // sweep, the index backfills and the detectors all land on the main
             // actor, and a foreground that arrives while a person is already
             // scrolling used to pay them inside the frames of that scroll. One
@@ -1766,12 +1766,12 @@ struct RootShell: View {
                 // store. See `MoneyActivityDriver.sync`.
                 Task { await MoneyActivityDriver.sync(context: modelContext) }
                 // TAC's price, keyless, so a Tacit balance moves with it
-                // without your co-signer signing (prd §2038).
+                // without your co-signer signing.
                 Task { await TacitAccount.shared.readPriceIfStale() }
                 // Make private's public pool logs, ahead of the hold.
                 Task { await TacitAccount.shared.warmIfStale() }
-                // A newer build on the App Store is said ONCE per release
-                // (prd §1104); Settings keeps saying it under the version.
+                // A newer build on the App Store is said ONCE per release;
+                // Settings keeps saying it under the version.
                 Task { @MainActor in
                     guard onboarded, let newer = await StoreVersion.unannouncedNewer() else { return }
                     chrome.flash(String(localized: "Casberi \(newer) is out"),
@@ -1808,7 +1808,7 @@ struct RootShell: View {
                         await VerbDetection.backfill(context: modelContext)
                     }
                 }
-                // The two model-fed sweeps (prd §282, 2026-08-02) — both bounded
+                // The two model-fed sweeps (2026-08-02) — both bounded
                 // to a handful of rows per foreground, both no-ops without Apple
                 // Intelligence, and both deliberately behind the cheap
                 // deterministic sweeps above: a long transcript's digest and a
@@ -1819,7 +1819,7 @@ struct RootShell: View {
                     await ThreadDigest.sweep(context: modelContext)
                     await ScreenshotNaming.sweep(context: modelContext)
                 }
-                // The wallet widget's payloads (prd §382). This block also ran
+                // The wallet widget's payloads. This block also ran
                 // the Noticed line, the notice, the cluster names, the kept-ask
                 // digests and the Today brief until they went with the ask
                 // (2026-10-01); the widget publish is what is left of it.
@@ -1831,7 +1831,7 @@ struct RootShell: View {
                   // Behind the first paint (2026-09-06): this fetch's transformable
                   // decoding was 61% of the main thread in the pre-paint window.
                   await FirstPaint.painted()
-                  // A COLD LAUNCH WAITS A BEAT MORE (PERF 2026-09-08, prd §651).
+                  // A COLD LAUNCH WAITS A BEAT MORE (PERF 2026-09-08).
                   // Nothing below is drawn by the feed, and the fetch hydrates
                   // 600 rows in the seconds a person starts scrolling in. On a
                   // later foreground the corpus is warm and this runs at once.
@@ -1879,7 +1879,7 @@ struct RootShell: View {
             runForegroundWork()
         }
         // Retire an Apple Intelligence seat this build can no longer honour
-        // (prd §838) — build 633 let people turn on a seat whose first
+        // — build 633 let people turn on a seat whose first
         // question crashed the app, and the gate that fixes that would
         // otherwise strand them on a connected row no door can reach.
         bridges.retireAppleIntelligenceIfUnavailable()
@@ -1894,13 +1894,13 @@ struct RootShell: View {
             group?.removeObject(forKey: "compose.request")
             composerOpen = true
         }
-        // A Quick Note (prd §982) — the note control or the Siri shortcut
+        // A Quick Note — the note control or the Siri shortcut
         // left a flag: raise the note sheet, the New tile's own door.
         if group?.bool(forKey: "note.request") == true {
             group?.removeObject(forKey: "note.request")
             chrome.newNote += 1
         }
-        // Everything with… from Shortcuts (prd §1211 item 8): the words'
+        // Everything with… from Shortcuts: the words'
         // page, through the same door as its link.
         if let words = group?.string(forKey: "everything.request") {
             group?.removeObject(forKey: "everything.request")
@@ -1909,7 +1909,7 @@ struct RootShell: View {
             c.queryItems = [URLQueryItem(name: "q", value: words)]
             if let url = c.url { route(url) }
         }
-        // A notification was tapped (prd §306). The tap left the link rather
+        // A notification was tapped. The tap left the link rather
         // than opening it, because a notification can COLD-LAUNCH the app and
         // `onOpenURL` routing isn't guaranteed live at that instant — the same
         // reason the Control Center flags above are flags.
@@ -1954,13 +1954,13 @@ struct RootShell: View {
             // Ask iOS to sample wallet holdings while we're away, so
             // the value line densifies between opens (no-op without a
             // watched wallet; the OS decides if it ever runs).
-            // Neither on the Mac, which carries no wallet (prd §1893).
+            // Neither on the Mac, which carries no wallet.
             if WalletHere.isOn {
                 WalletBackgroundRefresh.schedule()
                 // …and the private watch, while a fresh address or a waiting
-                // deposit could change (prd §1562).
+                // deposit could change.
                 PrivateWatchTask.schedule()
-                // …and Railgun's sync, while the phone charges (prd §2009 item 4).
+                // …and Railgun's sync, while the phone charges.
                 RailgunSyncTask.schedule()
                 // …and any Aztec deposit still waiting to be claimed.
                 AztecClaimTask.schedule()
@@ -1973,7 +1973,7 @@ struct RootShell: View {
         }
     }
 
-    /// The gate (prd §642). One branch or the other, never both — a
+    /// The gate. One branch or the other, never both — a
     /// `_ConditionalContent`, so the closed side costs a page of colour and
     /// nothing else, and the open side is built exactly the way a cold launch
     /// builds it.
@@ -2044,10 +2044,10 @@ struct RootShell: View {
                 }
 
             // The phone and the iPad draw the toast in its own window, above
-            // every sheet (`ToastWindow`, prd §1443); the Mac draws it here.
+            // every sheet (`ToastWindow`); the Mac draws it here.
             if !ToastWindow.usesWindow { ToastLayer(chrome: chrome) }
 
-            // A send that goes on behind its sheet (prd §1777): over the
+            // A send that goes on behind its sheet: over the
             // band, under every sheet, drawn only while there is one.
             MoveStepCapsule(overHome: sceneState.route.path.isEmpty && !chrome.moveMenu,
                             onShell: sceneState.route.path.isEmpty)
@@ -2058,7 +2058,7 @@ struct RootShell: View {
                 .modifier(FootBarSeat(other: MoveStepCapsule.overBand))
                 .zIndex(2)
 
-            // The capture flight (§1): a proxy card glides from the capture
+            // The capture flight: a proxy card glides from the capture
             // point to the "All" chip, then it pulses once.
             if let flight = chrome.flight {
                 CaptureFlight(flight: flight, target: chrome.feedTabFrame) {
@@ -2082,7 +2082,7 @@ struct RootShell: View {
             // exactly one side of the matched pair present at a time, and a
             // bar sitting inert under the risen sheet was dead weight anyway.
             // The sources panel — a LAYER of this ZStack, not a `.sheet` and not
-            // an `.overlay` on the chain (2026-08-16, §394).
+            // an `.overlay` on the chain (2026-08-16).
             //
             // Not a sheet, because a sheet presents in its own context and the
             // glass cannot sample the feed across it — the whole reason this
@@ -2126,10 +2126,10 @@ struct RootShell: View {
             // What was actually lost with the sheet was DETENTS — dragging UP
             // to full height — not drag-to-dismiss, which is rebuilt in
             // `SourcesOverlay`. Those two got conflated for a moment here.
-            // The rooms tray that stood here (prd §930–§1714) is deleted
+            // The rooms tray that stood here is deleted
             // with prd §1715: Search is Library's field.
 
-            // Move's screen stands under the band (prd §1852): a layer before
+            // Move's screen stands under the band: a layer before
             // the cluster, so the button that shuts it stands over it.
             MoveMenuLayer()
             if !composerOpen {
@@ -2171,33 +2171,33 @@ struct RootShell: View {
                     // dock's leading seat is your face — Accounts since
                     // prd §796 (Settings until then; it is a door in the
                     // Accounts head row now). The
-                    // catalogue stood beside it for a few hours (§697), went
-                    // to the strip's tail (prd §700) and is DELETED there
-                    // (§798): the face is the one fixed mark and the one
+                    // catalogue stood beside it for a few hours, went
+                    // to the strip's tail and is DELETED there:
+                    // the face is the one fixed mark and the one
                     // door to Accounts, and the places scroll.
                     //
                     // No zoom anchor, and none anywhere now: the `.zoom` into
                     // Apps was declared in `MainSurface` against ITS namespace
                     // and grew out of the tail tile's glyph, which §798 took
                     // with the tile.
-                    // On a pushed screen the seat is the way back (prd §767),
+                    // On a pushed screen the seat is the way back,
                     // so no screen needs a back chevron at its top edge.
                     //
                     // **Where the rail stands, this seat is ONLY the way back
-                    // (prd §875, user: "we can't have two account faces so
+                    // (user: "we can't have two account faces so
                     // make the bottom one the back button").** The rail heads
                     // itself with the face (`SourceChips(onAccounts:)`), so a
                     // resting seat here drew a second door to Accounts in the
                     // same frame. With nothing pushed there is nowhere to go
                     // back to, and a seat that did nothing would be §83's
                     // dead control — so it is not mounted at all.
-                    // THE PLACES ARE TABS (prd §1327): on the phone, with
+                    // THE PLACES ARE TABS: on the phone, with
                     // nothing pushed, the band is the tab bar and Search; a
-                    // pushed page keeps the seat as its way back (prd §767).
+                    // pushed page keeps the seat as its way back.
                     if padShell.railInset == 0, sceneState.route.path.isEmpty {
                         VStack(alignment: .trailing, spacing: DS.Space.s3) {
                             // The demo's mark rides the page's title row now
-                            // (`demoTagOnTitle`, prd §1389), never the band:
+                            // (`demoTagOnTitle`), never the band:
                             // the bar unfolds across the width and would meet it.
                             PlaceTabBar(open: openPlaceTab)
                         }
@@ -2242,7 +2242,7 @@ struct RootShell: View {
                 .padding(.leading, padShell.railInset)
                 .padding(.trailing, padShell.paneInset)
                 // The bar's leading is the RAIL's seat, not the window's
-                // margin (§591d) — see `DSDock.clusterInset`, which both this
+                // margin — see `DSDock.clusterInset`, which both this
                 // and `agentSeat` read so the bar cannot drift onto the glass
                 // bar's own edge again.
                 .padding(.leading, DSDock.clusterInset)
@@ -2253,7 +2253,7 @@ struct RootShell: View {
                 // shared bottom padding leaves the bar sitting 6pt low, and why
                 // the number has to follow the fold.
                 .modifier(DSDock.SeatInset())
-                // THE KEYBOARD COVERS THE SEAT TOO (prd §865). Both halves of
+                // THE KEYBOARD COVERS THE SEAT TOO. Both halves of
                 // the dock or neither: this cluster is hosted here and the
                 // band is a `safeAreaInset` inside the stack, so a keyboard
                 // that lifted one and not the other would part the face from
@@ -2273,7 +2273,7 @@ struct RootShell: View {
             // a pushed screen reserves it (`dsDemoMarkClearance`).
             // `rootPresented` for the cover's reason, plus the route and the
             // filter the exit resets.
-            // `DemoCapture` is the one capture door (§864).
+            // `DemoCapture` is the one capture door.
             if demoActive && !DemoCapture.hidesMarking && !DSDemoMark.inBand && !DSDemoMark.inWindowTitle {
                 rootPresented(DemoBanner())
                     .environment(sceneState.route)
@@ -2290,8 +2290,8 @@ struct RootShell: View {
             }
 
             // THE FIRST SCREEN, over the feed (2026-09-05). A layer here rather
-            // than a `.fullScreenCover`, for the sources panel's own reason
-            // (§394): a cover presents in its own context, and the whole point
+            // than a `.fullScreenCover`, for the sources panel's own reason:
+            // a cover presents in its own context, and the whole point
             // of `IntroCover` is that the demo is seen pouring THROUGH it. Last
             // in the stack so it sits over the dock, the bar and the banner —
             // there is nothing to reach under it until it lifts.
@@ -2303,7 +2303,7 @@ struct RootShell: View {
                     withAnimation(DS.Motion.standard) { onboarded = true }
                     sceneState.filter.source = "All"
                     sceneState.filter.tag = "All"
-                    // **THE COVER LIFTS INTO THE WALLET (prd §2027, user: "we
+                    // **THE COVER LIFTS INTO THE WALLET (user: "we
                     // need to put user in the wallet create account flow").**
                     // A new person landed on Home under a grey card and six
                     // app icons, and took Casberi for an apps app. The account
@@ -2363,10 +2363,9 @@ struct RootShell: View {
                     // feed through its four corners once the rise settled. A
                     // phone hides them behind the display's own ~55pt mask;
                     // the two surfaces this app also ships on do not.
-                    // Painted HERE and not inside the composer (prd §577b) —
+                    // Painted HERE and not inside the composer —
                     // this view already ignores the safe areas. The ask's blue
-                    // ground that once stood in for it went with the ask
-                    // (§1047, §1385).
+                    // ground that once stood in for it went with the ask.
                     DS.page.ignoresSafeArea()
                     // THE MORPH RIDES A SHAPE, NEVER THE CONTENT (2026-08-22,
                     // prd §445, user: "the agent still opens in a janky way").
@@ -2387,7 +2386,7 @@ struct RootShell: View {
                     agentSurface
                 }
                 .transition(.opacity)
-                // THE PROXY TITLE IS DELETED (prd §550). It was §167 item 1's
+                // THE PROXY TITLE IS DELETED. It was §167 item 1's
                 // scaffolding: a `heading24` copy of the whisper's own words,
                 // mounted in this same `composerOpen` transaction so the
                 // capsule's title had a live `matchedGeometryEffect` pair to
@@ -2401,22 +2400,22 @@ struct RootShell: View {
                 .zIndex(3)
             }
 
-            // THE NOTE SHEET (prd §969) — its own view, one identifier here.
+            // THE NOTE SHEET — its own view, one identifier here.
             noteLayer
         }
     }
 
 
-    /// THE NOTE SHEET (prd §969): the composer's shape with the ask's parts
+    /// THE NOTE SHEET: the composer's shape with the ask's parts
     /// gone, hosted as the agent is — a layer, never a system sheet — so it
     /// rises over the room and the dock alike. Built fresh on every raise,
     /// like the composer, so a kept note's draft never leaks into the next.
-    /// While a sheet stands (Notes rises as one, §1231) a layer here would
+    /// While a sheet stands (Notes rises as one) a layer here would
     /// open UNDER it, so the sheet raises the page instead (`noteCover`).
     @ViewBuilder private var noteLayer: some View {
         if chrome.noteOpen && !NoteHost.sheetStands(chrome: chrome, route: sceneState.route) {
             NotePageLayer(chrome: chrome)
-            // From the New tile, the page grows out of the tile (prd §1199);
+            // From the New tile, the page grows out of the tile;
             // any other way in rises from the bottom as before.
             .transition(noteEntrance)
             .zIndex(3)
@@ -2524,7 +2523,7 @@ struct RootShell: View {
             sceneState.route.present(.apps)
         case "settings":
             // Casberi's own settings: the Account page, at its Settings
-            // card (prd §1808, §1809); the apps are casberi://apps.
+            // card; the apps are casberi://apps.
             chrome.openSettings()
         // casberi://room/<category | Your notes> — the Category widget's
         // door (2026-10-04): the room a tray pick lands in. On a cold launch
@@ -2543,7 +2542,7 @@ struct RootShell: View {
             Task { @MainActor in
                 for wait in [2.0, 3.0] {
                     try? await Task.sleep(for: .seconds(wait))
-                    // A category the Feed already scrolled to (prd §1208)
+                    // A category the Feed already scrolled to
                     // moves no filter, so "you have not moved" is not a miss.
                     guard sceneState.filter.source == before, chrome.routedRequest != room else { return }
                     chrome.sourceRequest = nil
@@ -2551,7 +2550,7 @@ struct RootShell: View {
                     chrome.sourceRequest = room
                 }
             }
-        // casberi://note — a new note (prd §982), the Quick Note's door by
+        // casberi://note — a new note, the Quick Note's door by
         // link: the New tile's own raise, wherever the shell stands.
         case "note":
             chrome.newNote += 1
@@ -2590,7 +2589,7 @@ struct RootShell: View {
                 )))?.first)
             }
         // casberi://pair?uri=<wc:…> — a WalletConnect pairing link handed to
-        // this phone as a signer (prd §913). Pairs and lands on the Safe page,
+        // this phone as a signer. Pairs and lands on the Safe page,
         // where the session and the ask show; a link that is not a pairing
         // link says so.
         case "pair":
@@ -2645,7 +2644,7 @@ struct RootShell: View {
                     sceneState.route.present(.apps)
                     return
                 }
-                // A source map's circle (prd §1310): that app's feed, once
+                // A source map's circle: that app's feed, once
                 // the composer has gone.
                 if name.hasPrefix("@source:") {
                     composerOpen = false
@@ -2663,7 +2662,7 @@ struct RootShell: View {
                 // answer's tag tile or "Your tags" map (this wrote a
                 // `HomeRoute.openTag` nothing consumed after the board
                 // retired, so the tile was silently inert until 2026-07-22).
-                // A sheet on the phone, a push on the Mac (prd §1132).
+                // A sheet on the phone, a push on the Mac.
                 sceneState.route.present(.project(name))
             }
     }
@@ -2690,11 +2689,11 @@ struct RootShell: View {
         case .kind(let kind):
             sceneState.filter.source = "All"
             sceneState.filter.tag = kind.typeTag
-        // The only destination that sets BOTH (2026-08-05, prd §307) — a room
+        // The only destination that sets BOTH (2026-08-05) — a room
         // and one of its halves. `FeedFilter` has always ANDed these two; until
         // now nothing could ask for the pair, so an imported room's posts,
         // replies and likes were one undifferentiated column. Still the agent's
-        // filter and not a control (§269): the day-section header names it, and
+        // filter and not a control: the day-section header names it, and
         // any source-chip tap clears it.
         case .sourceFacet(let source, let tag):
             sceneState.filter.source = source
@@ -2751,7 +2750,7 @@ struct RootShell: View {
 
     /// Dropped text or a link — same path as the composer, same proof. The
     /// composer's parse card was consent; a drop had none, so its toast
-    /// carries Undo (§12).
+    /// carries Undo.
     private func saveDropped(_ text: String) {
         guard let thing = Capture.thing(from: text) else { return }
         modelContext.insert(thing)
@@ -2794,10 +2793,10 @@ struct RootShell: View {
         chrome.flash("Kept", detail: "It's in your things", tone: .success)
     }
 
-    /// Every save ends here (§1): toast, and — unless the person is already
+    /// Every save ends here: toast, and — unless the person is already
     /// watching the record (any feed shape), where the new row IS the
     /// arrival — the proxy-card flight to the "All" chip. The very first
-    /// thing ever gets its own toast and always flies (§8). The toast's
+    /// thing ever gets its own toast and always flies. The toast's
     /// `.success` tone carries the haptic, so every caller's commit is felt
     /// exactly once, here.
     private func land(_ thing: Thing, undoable: Bool = false) {
@@ -3048,7 +3047,7 @@ struct RootShell: View {
         // The named-ask ellipsis reads the PREVIOUS answer's shape, then this
         // call resets it — set back to non-nil only when a named ask answers
         // below (`answerNamedAsk`), so any other kind of answer turns the
-        // ellipsis off for the next query (§176).
+        // ellipsis off for the next query.
         let priorNamedSynth = lastNamedAskSynth
         lastNamedAskSynth = nil
         // A count/superlative ask is ARITHMETIC, not retrieval — computed
@@ -3092,7 +3091,7 @@ struct RootShell: View {
             lastAnswerHits = []
             // A superlative names a THING, so it answers with that thing beside
             // the line — a count alone would make the person search for the
-            // post it just told them about (2026-08-05, prd §307). Falls
+            // post it just told them about (2026-08-05). Falls
             // through to ordinary retrieval when nothing in scope carries the
             // number, rather than asserting a winner that doesn't exist.
             if case .topThing(let metric, let source, let range, let words) = agg {
@@ -3169,12 +3168,12 @@ struct RootShell: View {
         // word a reminder itself retrieves on — an accident of vocabulary, not
         // a branch. Answers through the composer itself rather than a parallel
         // builder, so the two paths cannot drift (the §132 principle).
-        // "On this day" across every imported room (2026-08-05, prd §310).
+        // "On this day" across every imported room (2026-08-05).
         // Before `matchesUpcoming` because the two vocabularies don't collide
         // and this one is more specific; answered through the composer itself
-        // so the typed ask and a kept pill can never drift (§132).
+        // so the typed ask and a kept pill can never drift.
         // "Where did my money go?" across Peer, the two cards and 0xBow
-        // (2026-08-05, prd §311). Before the wallet branches: those answer
+        // (2026-08-05). Before the wallet branches: those answer
         // about HOLDINGS, this answers about MOVEMENT, and the words don't
         // collide.
         if KeptAskComposers.matchesMoneyFlow(query) {
@@ -3185,7 +3184,7 @@ struct RootShell: View {
                 return result.doc
             }
         }
-        // "What did I spend?" — the card seats' own arithmetic (prd §317).
+        // "What did I spend?" — the card seats' own arithmetic.
         // AFTER money-flow, whose phrasings this one deliberately doesn't
         // claim: "where did my money go" spans four seats and answers better
         // than a total, so the broader question keeps the broader answer.
@@ -3197,7 +3196,7 @@ struct RootShell: View {
                 return result.doc
             }
         }
-        // The wallet-riding seats' own standing questions (prd §311). After
+        // The wallet-riding seats' own standing questions. After
         // the money-flow branch, which spans them, and before the generic
         // named-ask path, whose prefix table these phrasings don't match.
         if let seat = KeptAskComposers.matchesSeatAsk(query) {
@@ -3280,7 +3279,7 @@ struct RootShell: View {
         if let doc = await answerNamedAsk(query, things: allThings(), onProseDoc: onProseDoc, onPartialDoc: onPartialDoc) {
             return doc
         }
-        // Follow-up ellipsis (2026-07-22, §176): after a per-source/publisher
+        // Follow-up ellipsis (2026-07-22): after a per-source/publisher
         // answer, a bare "and bbc?" / "what about calendar" re-runs the SAME
         // shape (recap vs. synthesize) with the new entity — the natural
         // conversational follow-up. Fires ONLY when the last answer was itself
@@ -3310,7 +3309,7 @@ struct RootShell: View {
                                                                   terms: Retriever.contentTerms(query)),
                                                  document: proseDoc,
                                                  onProseDoc: onProseDoc) {
-                // Prose, then the receipts it was drawn from (§175).
+                // Prose, then the receipts it was drawn from.
                 return appendingGrounding(pulse.sample, title: "Drawn from", to: proseDoc(prose))
             }
             return pulseDoc(pulse)
@@ -3325,7 +3324,7 @@ struct RootShell: View {
         // (measured, `-rankSweep` — byte-identical across every floor), so a
         // paraphrase ("that beach place" for a "coastal property" note) comes
         // back empty. When a FRESH ask lands thin and Apple Intelligence is
-        // answering (prd §833 — the on-device model answers nothing since
+        // answering (the on-device model answers nothing since
         // 2026-10-01), it rephrases the query into concrete terms and we UNION
         // anything new those reach — the SAME deterministic retriever, so every
         // hit is still a real ranked thing (honesty rail intact). Purely
@@ -3455,7 +3454,7 @@ struct RootShell: View {
                 return synthesisEmptyDoc(hits)
             }
             // The figure, the prose, and the retrieved things it was drawn from
-            // as tappable receipts (§175).
+            // as tappable receipts.
             return appendingGrounding(hits, title: "Drawn from",
                                       to: AnswerFigure.prepending(figure, to: captioned(prose)))
         }
@@ -3475,7 +3474,7 @@ struct RootShell: View {
     /// plain recap regardless of the minting verb). Honest degradation
     /// throughout: no model, a declined synthesis, or an empty window all fall
     /// to the exact deterministic doc a kept pill would show. Extracted
-    /// (2026-07-22, §176) so the ellipsis follow-up can call it with a rebuilt
+    /// (2026-07-22) so the ellipsis follow-up can call it with a rebuilt
     /// query. Records `lastNamedAskSynth` so the NEXT query's "and X?" ellipsis
     /// knows this chain's shape.
     ///
@@ -3506,7 +3505,7 @@ struct RootShell: View {
         // ellipsis reflects what the person saw — a recognized-but-empty named
         // ask that falls through to another path shouldn't arm "and X?".
         func answered(_ doc: [String]) -> [String] { lastNamedAskSynth = wantsSynthesis; return doc }
-        // Synthesis is Apple Intelligence's (prd §833) — the on-device model
+        // Synthesis is Apple Intelligence's — the on-device model
         // answers nothing since 2026-10-01.
         if wantsSynthesis, AskModel.usesCloud {
             let pool = target.pool(in: composePool())
@@ -3658,7 +3657,7 @@ struct RootShell: View {
     /// The entity named by a bare follow-up ("and bbc?", "what about calendar",
     /// "how about the verge") — the residual after a leading connective, or the
     /// whole thing when it's just a short name, or nil when the query is a
-    /// full sentence that should answer on its own terms (2026-07-22, §176).
+    /// full sentence that should answer on its own terms (2026-07-22).
     /// Deliberately conservative: at most three words and no question word, so
     /// only a genuine "…and X?" ellipsis qualifies; the caller further gates on
     /// the residual resolving to a real entity.
@@ -3707,7 +3706,7 @@ struct RootShell: View {
                                  kind: t.kind.typeTag, source: t.source,
                                  when: shortTime(t.capturedAt),
                                  text: answerSnippet(t, terms: terms),
-                                 // The graph fields (prd §340) — carried on the
+                                 // The graph fields — carried on the
                                  // snapshot so `linked_things` can answer from
                                  // the same rows the other tools search, rather
                                  // than reaching back into SwiftData off its
@@ -3738,7 +3737,7 @@ struct RootShell: View {
     /// Retrieved things flattened for the model — the one place the mapping
     /// lives, so every answer path hands the model the same shape.
     ///
-    /// **And the one place a READER is told what it may see (prd §639).**
+    /// **And the one place a READER is told what it may see.**
     /// `reader` names who this batch is for — the on-device model by default,
     /// the keyed agent on the synthesize path — and `AccountReaders.readable`
     /// subtracts every source whose account page shut that reader out. A
@@ -3753,7 +3752,7 @@ struct RootShell: View {
                                     note: answerSnippet($0, terms: terms),
                                     imageData: $0.kind == .screenshot ? $0.previewImageData : nil,
                                     // Read the FULL text, not the excerpt below
-                                    // (prd §277) — this is what lets the keyed
+                                    // — this is what lets the keyed
                                     // path withhold a screenshot whose secret
                                     // sits past `answerSnippet`'s 300-char cap.
                                     carriesSecret: SecretScan.carriesSecret($0.title + "\n" + $0.content))
@@ -3767,7 +3766,7 @@ struct RootShell: View {
     /// to `enrichedText` — the page's own lede — when the fetch landed one.
     /// Capped at 300 so 16 candidates still fit the on-device context window.
     /// When `terms` are given and the body overflows the cap, the excerpt is
-    /// CENTERED on the first query-term hit (prd §318, `Retriever.matchWindow`)
+    /// CENTERED on the first query-term hit (`Retriever.matchWindow`)
     /// — the head-300 of a long note or article rarely contains the fact the
     /// person asked for, which read back as answers that stayed general.
     private func answerSnippet(_ thing: Thing, terms: [String] = []) -> String {
@@ -3807,7 +3806,7 @@ struct RootShell: View {
     private func streamSynthesis(_ query: String, over candidates: [OnDeviceModel.Candidate],
                                  document: @escaping (String) -> [String],
                                  onProseDoc: @escaping ([String]) -> Void) async -> String? {
-        // Apple Intelligence's alone (prd §833): the on-device model stopped
+        // Apple Intelligence's alone: the on-device model stopped
         // answering as an agent on 2026-10-01.
         guard AskModel.usesCloud else { return nil }
         guard let stream = OnDeviceModel.synthesisStream(query: query, candidates: candidates) else {
@@ -4156,7 +4155,7 @@ struct RootShell: View {
     /// `nil` reverts the title bar to the app's own display name (Info.plist
     /// `CFBundleDisplayName`) — the "All" case, so an unscoped feed reads as
     /// plain "Casberi" exactly as it always has.
-    /// Exit Demo, from the Casberi menu (prd §1405).
+    /// Exit Demo, from the Casberi menu.
     private func exitDemoFromMenu() {
         DemoLeave.run(context: modelContext, store: bridges, route: sceneState.route,
                       filter: sceneState.filter, chrome: chrome)
@@ -4168,9 +4167,9 @@ struct RootShell: View {
         // "whichever window is frontmost", so with two open, one window
         // changing source retitled the other.
         let room = filter.source == "All" ? nil : filter.source
-        // THE DEMO'S MARK (prd §1405): the title bar is drawn for the demo's
+        // THE DEMO'S MARK: the title bar is drawn for the demo's
         // length and says what the pill said; Exit Demo is in the Casberi menu.
-        // The bar stays hidden (prd §1407): drawn, it gave the window a top
+        // The bar stays hidden: drawn, it gave the window a top
         // safe area the pane's column could not paint, a seam across the
         // pane. The title still names the demo everywhere the system names
         // a window; the mark you see is the rail's foot (`PlaceRail`).
@@ -4183,7 +4182,7 @@ struct RootShell: View {
     }
     #endif
 
-    // The toast is `ToastPill` / `ToastLayer` (Shell/ToastWindow.swift, prd §1443).
+    // The toast is `ToastPill` / `ToastLayer` (Shell/ToastWindow.swift).
 
 }
 
@@ -4194,7 +4193,7 @@ private struct CaptureFlight: View {
     let target: CGRect
     var onDone: () -> Void
     @State private var flown = false
-    /// Reduce Motion skips the flight entirely (2026-08-04, prd §299): the
+    /// Reduce Motion skips the flight entirely (2026-08-04): the
     /// proxy card exists ONLY to travel, so a still one is a card that appears
     /// over the feed for a third of a second and vanishes. `onDone` still
     /// fires, so the toast and the corpus behave identically.
@@ -4302,9 +4301,9 @@ enum ShellMetrics {
 
 /// The shell's raised pages: a page made from words and Move's tray. Each
 /// carries the Feed's whole environment, because a sheet inherits none on
-/// Catalyst (prd §872). A modifier of its own, so `RootShell`'s body stays
-/// inside the type-checker's budget. (An app's own sheet, prd §1208a, is
-/// gone: on the phone an app's page pushes, prd §1321, and nothing raised it.)
+/// Catalyst. A modifier of its own, so `RootShell`'s body stays
+/// inside the type-checker's budget. (An app's own sheet, is
+/// gone: on the phone an app's page pushes, and nothing raised it.)
 private struct AppSheetHost: ViewModifier {
     let chrome: ShellChrome
     let sceneState: SceneState
@@ -4313,7 +4312,7 @@ private struct AppSheetHost: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-        // A PAGE MADE FROM WORDS (prd §1209): the tray's "Everything with…"
+        // A PAGE MADE FROM WORDS: the tray's "Everything with…"
         // rises here, with the same environment as an app's sheet.
         .sheet(item: Binding(get: { chrome.pivot }, set: { chrome.pivot = $0 })) { query in
             PivotPage(start: query)
@@ -4331,7 +4330,7 @@ private struct AppSheetHost: ViewModifier {
         }
         #if DEBUG
         // `-pivot "<words>"` composes the first page the words resolve to,
-        // 6s after mount (prd §1209; NSLogs `pivot:` and each offer).
+        // 6s after mount (NSLogs `pivot:` and each offer).
         .task {
             guard let words = UserDefaults.standard.string(forKey: "pivot") else { return }
             try? await Task.sleep(for: .seconds(6))
@@ -4347,13 +4346,13 @@ private struct AppSheetHost: ViewModifier {
             }
         }
         #endif
-        // Move, as a tray (prd §1442).
+        // Move, as a tray.
         .modifier(MoveTrayPresenter(chrome: chrome, route: sceneState.route, bridges: bridges, context: modelContext))
     }
 }
 
 #if targetEnvironment(macCatalyst)
-/// The demo's two Mac hooks (prd §1405), as ONE modifier on the shell's
+/// The demo's two Mac hooks, as ONE modifier on the shell's
 /// chain: the window title follows the demo in and out, and the Casberi
 /// menu's Exit Demo leaves it. A struct of its own because the shell's chain
 /// is at the type-checker's budget — two more `onChange` closures on it

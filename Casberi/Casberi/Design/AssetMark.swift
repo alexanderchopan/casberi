@@ -73,7 +73,7 @@ struct AssetMark: View {
         return TokenIconBook.url(for: name)
     }
 
-    /// **A PAIR IS ITS TWO MARKS (prd §1992):** "TAC/cETH", a liquidity
+    /// **A PAIR IS ITS TWO MARKS:** "TAC/cETH", a liquidity
     /// pool, draws TAC's mark and ETH's, overlapping; Tacit's private "c"
     /// tokens take their underlying's mark (cETH is ETH, cBTC is BTC).
     static func pairSides(_ name: String) -> (String, String)? {
@@ -150,7 +150,7 @@ struct AssetMark: View {
     }
 }
 
-/// The book's picture, arriving over the monogram (prd §931): the monogram
+/// The book's picture, arriving over the monogram: the monogram
 /// draws at once, the picture crossfades in when the loader answers, and a
 /// dead or failed URL leaves the monogram standing — never a blank disc.
 struct RemoteAssetMark: View {
@@ -158,7 +158,7 @@ struct RemoteAssetMark: View {
     let size: CGFloat
     let monogram: String
     var tint: Color?
-    /// A disc under a picture drawn on a clear ground (prd §1929): Arc's
+    /// A disc under a picture drawn on a clear ground: Arc's
     /// black mark vanished on the dark list.
     var backing: Color?
     @State private var image: UIImage?
@@ -215,7 +215,7 @@ enum BrandMark {
     private static let alias: [String: String] = [
         "usdbc": "usdc", "usdce": "usdc", "usdte": "usdt",
         // USDT0 is Tether's own omnichain USDT (LayerZero OFT) — Plasma One's
-        // card money (prd §1311), and a dollar like the rest of the family.
+        // card money, and a dollar like the rest of the family.
         "usdt0": "usdt",
         "cbbtc": "wbtc", "btc": "wbtc", "sats": "wbtc",
         "wsol": "sol", "msol": "sol", "jitosol": "sol",
@@ -278,7 +278,7 @@ struct AssetPairMark: View {
     }
 }
 
-/// **A PROTOCOL'S MARK ON THE CORNER OF A ROW'S LEAD (prd §1685).** The
+/// **A PROTOCOL'S MARK ON THE CORNER OF A ROW'S LEAD.** The
 /// glyph says what the row did; this says who carried it. 14pt, the inline
 /// rung, ringed by the page showing through as `AssetPairMark`'s second disc
 /// is, so it reads as a second thing and draws no line. A name with no
@@ -303,13 +303,13 @@ struct ProtocolBadge: ViewModifier {
     }
 }
 
-/// **A FACE WEARS ITS APP ON ACTIVITY (prd §1810).** Activity is one row per
+/// **A FACE WEARS ITS APP ON ACTIVITY.** Activity is one row per
 /// app, and a row led by a person's face did not say which app it was; the
 /// app's mark rides the face's corner at `ProtocolBadge`'s size and ring. Only
 /// where a row is its title alone (`\.dsTitleOnly`): an app's own page, a
 /// category's page and a sheet already say the app.
 ///
-/// **HOME'S ACTIVITY TOO (prd §1865):** a row there is one app's newest thing,
+/// **HOME'S ACTIVITY TOO:** a row there is one app's newest thing,
 /// and a thing by a person leads with their face, so `always` draws the corner
 /// whatever the row's environment says.
 struct AppCorner: ViewModifier {
@@ -321,7 +321,7 @@ struct AppCorner: ViewModifier {
     func body(content: Content) -> some View {
         content.overlay(alignment: .bottomTrailing) {
             if always || (titleOnly && groupedSource == nil), let source {
-                // An app is a rounded square, a person a circle (prd §1122).
+                // An app is a rounded square, a person a circle.
                 BridgeIcon(name: source, size: DS.Mark.inline)
                     .overlay(RoundedRectangle(cornerRadius: DS.Radius.appIcon(DS.Mark.inline), style: .continuous)
                         .stroke(DS.page, lineWidth: 1.5))
@@ -344,7 +344,7 @@ extension View {
     }
 }
 
-/// A protocol's mark against a row's meta line (prd §1685): the inline rung,
+/// A protocol's mark against a row's meta line: the inline rung,
 /// before the words that say what it pays. Nothing when no mark ships.
 struct ProtocolInlineMark: View {
     let mark: String

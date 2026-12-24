@@ -3,7 +3,7 @@ import AVFoundation
 import Speech
 import SwiftData
 
-/// A KEPT RECORDING, READ BACK OFF ITS FILE (prd §987) — the words and when
+/// A KEPT RECORDING, READ BACK OFF ITS FILE — the words and when
 /// each was said. `VoiceCapture` transcribes live, off the microphone, a chunk
 /// at a time; this reads the whole file once it exists, with the whole
 /// recording as context, and carries a time for every word.
@@ -30,7 +30,7 @@ enum VoiceTranscribe {
         return await AssetInventory.status(forModules: [await transcriber()]) == .installed
     }
 
-    /// Ask the system for the iOS 26 model (prd §987). Only from the heal, and
+    /// Ask the system for the iOS 26 model. Only from the heal, and
     /// only when there is a voice note to read with it: `VoiceCapture` never
     /// downloads mid-recording, so without this a phone that recorded its
     /// first note on the older recognizer could stay on it. Once installed,
@@ -98,7 +98,7 @@ enum VoiceTranscribe {
     }
 }
 
-/// THE VOICE NOTE, SETTLED (prd §987): its length stamped as a span
+/// THE VOICE NOTE, SETTLED: its length stamped as a span
 /// (`capturedAt`…`endAt`, the pair an event already uses for when it runs),
 /// its words and their times read back off the audio, and — once per note per
 /// device — the live words replaced by the analyzer's reading of the whole
@@ -110,7 +110,7 @@ enum VoiceTranscribe {
 enum VoiceHeal {
 
     /// The tag a voice note carries once its words were corrected by hand on
-    /// its page (prd §1099). A tag, because it syncs with the note and no
+    /// its page. A tag, because it syncs with the note and no
     /// surface draws tags.
     static let handEditedTag = "voice-edited"
 
@@ -199,7 +199,7 @@ enum VoiceHeal {
     /// `VoiceTimeline.replaces` says when (never for fewer than half as many
     /// words). The title follows only when it was made from the old words.
     static func rewrite(_ thing: Thing, with words: String) -> Bool {
-        // Words you corrected on the note's page (prd §1099) are yours: the
+        // Words you corrected on the note's page are yours: the
         // recognizer never writes over them, on this device or another.
         guard !thing.tags.contains(handEditedTag) else { return false }
         let old = thing.content

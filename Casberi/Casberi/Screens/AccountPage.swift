@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// ONE account page for every bridge (prd §639, 2026-09-06) — the chassis
+/// ONE account page for every bridge (2026-09-06) — the chassis
 /// `BridgeSetupPage` was, rebuilt to the anatomy the user ruled over four
 /// mockups, and the first surface of the account-manager direction.
 ///
@@ -21,17 +21,17 @@ import SwiftData
 /// 3. **Plain rows** — Activity (opens the room), Your key (where it lives,
 ///    never a character of it), **Notes** — an ENTRY ROW, the note itself
 ///    in the title column, inline and visible on the page, growing as it is
-///    typed or pasted (prd §708; §640's filled box is gone, its reason —
+///    typed or pasted (§640's filled box is gone, its reason —
 ///    "they may have an actual note to paste" — kept). **No "What it
-///    reaches" row** (prd §702, user: "we already have 'what it reaches' in
+///    reaches" row** (user: "we already have 'what it reaches' in
 ///    settings") — the ONE registry is the privacy screen's, where a person
 ///    goes to ask that question about the whole app; the per-account copy
 ///    asked it again, once per account, on the page whose job is connecting.
-///    **No "Who may read it"** (prd §708, user: "it is really confusing and
+///    **No "Who may read it"** (user: "it is really confusing and
 ///    no one cares, we already in settings give receipts") — the marks
 ///    block, the caption and the sheet are deleted; the reader store and its
 ///    enforcement stand, defaulting to every reader, until they are retired.
-/// 4. **Nothing on the page is boxed** (§708, user: the gray boxes "look
+/// 4. **Nothing on the page is boxed** (user: the gray boxes "look
 ///    bolted on and vibe coded"). A row states a fact, a footer under it
 ///    explains it — the setup card, the notes box and the reader-marks block
 ///    were the three exceptions and are gone.
@@ -50,9 +50,9 @@ import SwiftData
 /// guards what the type cannot: that every adopter says "Remove", that no
 /// adopter draws a slab section, that the readers filter is wired at every
 /// model hand-off — the FILTER, which stands; its per-account control is
-/// deleted (§708).
+/// deleted.
 struct AccountPage<Act: View, More: View, KeySheet: View>: View {
-    /// Inside a sheet's stack the next step pushes (prd §1238).
+    /// Inside a sheet's stack the next step pushes.
     @Environment(\.dsInSheetStack) private var inSheetStack
     /// The catalog name — mark, title, reach registry lookup.
     let name: String
@@ -126,13 +126,13 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
     /// first tap once, so they come through the same door. `AnyView` for
     /// `rowMenu`'s reason.
     var cardSheet: ((String) -> AnyView)? = nil
-    /// THE SEAT'S OWN ACTS AS TILES (prd §1196): Sign in, Get key — the ways
+    /// THE SEAT'S OWN ACTS AS TILES: Sign in, Get key — the ways
     /// in that only this seat has. They lead the row; the chassis adds Open,
     /// Website and Pause after them, four at most.
     var tiles: [AccountTile] = []
-    /// **THE ROW DOES THE THING (prd §1464, user: "ok row does the thing").**
+    /// **THE ROW DOES THE THING (user: "ok row does the thing").**
     /// A sign-in page that is not connected starts its sign-in as it opens,
-    /// as a key page puts the caret in its field (§1302): the tap that
+    /// as a key page puts the caret in its field: the tap that
     /// opened the page was the ask. Once per opening; a sign-in closed
     /// unfinished leaves the page, and its tile, to start again.
     var signIn: (() -> Void)? = nil
@@ -160,20 +160,19 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
     @Environment(BridgeStore.self) private var store
     @Environment(ShellChrome.self) private var chrome
     @Environment(HomeRoute.self) private var route
-    /// Opened while Library stood under it (prd §1588).
+    /// Opened while Library stood under it.
     @State private var fromLibrary = false
     @Environment(\.openURL) private var openURL
 
     @State private var today = 0
-    /// Opened from the app's own page (prd §1444): the title is "<App> ·
+    /// Opened from the app's own page: the title is "<App> ·
     /// Settings" with the app the way back, not "Library".
     @State private var fromApp = false
-    /// The verbs the act slot's slabs hand up as tiles (prd §1197).
+    /// The verbs the act slot's slabs hand up as tiles.
     @State private var board = AccountTileBoard()
     @State private var week = 0
     @State private var note = ""
-    /// How far the roster's window has been opened, in `RowWindow` steps
-    /// (prd §710).
+    /// How far the roster's window has been opened, in `RowWindow` steps.
     ///
     /// **EVERY ACCOUNT PAGE IS A `List` INSIDE A SHEET A FINGER CAN DRAG**
     /// (`MainSurface`'s one `.sheet(item: $route.connectForm)`), which is
@@ -187,7 +186,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
     /// raises the count at which it dies; not drawing the rows is the fix
     /// (`RowWindow`'s own ruling).
     @State private var windowSteps = 0
-    /// A CONNECT LANDS YOU IN THE ROOM (prd §1029, user: "once you connect
+    /// A CONNECT LANDS YOU IN THE ROOM (user: "once you connect
     /// and it's successful, it redirects you to the room … automatically").
     /// Armed only while the seat is ABSENT from `BridgeStore`, never by
     /// `state` alone: a dozen adopters derive `connected` from a count or a
@@ -199,12 +198,12 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
     /// Whether the page is still on screen when the landing's beat ends —
     /// a person who left in that beat is not pulled back.
     @State private var onScreen = false
-    /// The act's and `more()`'s drawn heights (prd §1254): a slot whose
+    /// The act's and `more()`'s drawn heights: a slot whose
     /// slabs all rose to the tiles draws nothing, and a card around nothing
     /// would be a name over air, so a card stands only round what drew.
     @State private var actHeight: CGFloat = 0
     @State private var moreHeight: CGFloat = 0
-    /// Whose account this is (prd §1162), read in `onAppear` and on change —
+    /// Whose account this is, read in `onAppear` and on change —
     /// never in the body.
     @State private var identity: String?
 
@@ -226,9 +225,9 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
             // gives it somewhere to go.
     }
 
-    /// One ask per opening of the page (prd §1302).
+    /// One ask per opening of the page.
     @State private var askFocus = DSAskFocus()
-    /// The sign-in this opening started (prd §1464).
+    /// The sign-in this opening started.
     @State private var signInStarted = false
 
     /// The sign-in, once, a beat after the page lands so its sheet rises over
@@ -259,7 +258,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
         List {
             roomFrame
             connectCard
-            // THE ROOM UNDER THE HALF SHEET (prd §653). A medium detent
+            // THE ROOM UNDER THE HALF SHEET. A medium detent
             // covers the bottom half, and the act — the entry row the person
             // came back to paste into — lives there. While the door is up
             // this row holds the sheet's height under the act, so a scroll
@@ -282,11 +281,11 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
             exits
         }
         .listStyle(.plain)
-        // A card's air row is shorter than the system's 44pt floor (prd §1254).
+        // A card's air row is shorter than the system's 44pt floor.
         .environment(\.defaultMinListRowHeight, 0)
         .listSectionSpacing(.compact)
         .scrollContentBackground(.hidden)
-        // No wash (prd §1196): the page's top is the room's frame now — the
+        // No wash: the page's top is the room's frame now — the
         // title, the box, the tiles — and no room pours behind its box.
         .dsAdaptiveContentWidth()
         .dsPageBackground()
@@ -322,7 +321,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
         }
         .task(id: source) { await readCounts() }
         // Whether this app has a plan in the Wallet, for "What you pay"
-        // (read here, never in a body, prd §628).
+        // (read here, never in a body).
         .task(id: seat == nil) {
             guard seat != nil else { return }
             await ServiceLinks.shared.refresh(modelContext, seats: store.bridges.map(\.name))
@@ -348,7 +347,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
             note = AccountNotes.note(for: seatID) ?? ""
             onScreen = true
             if seat == nil { landingArmed = true }
-            // Opened from Library: the landing offers the way back (prd §1588).
+            // Opened from Library: the landing offers the way back.
             fromLibrary = route.shownPlace == .settings
             startSignInIfAsked()
         }
@@ -377,7 +376,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
                 chrome.connectLanding = source
                 let backToLibrary = fromLibrary
                 enterRoom()
-                // **ONE TAP BACK (prd §1588, keeps §1029's landing):** adding
+                // **ONE TAP BACK (keeps §1029's landing):** adding
                 // several apps from Library is one trip each, not a hunt.
                 if backToLibrary {
                     let chrome = chrome, route = route
@@ -396,7 +395,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
         }
     }
 
-    /// The in-app door (prd §653). Mac Catalyst has no Safari controller and
+    /// The in-app door. Mac Catalyst has no Safari controller and
     /// a real browser window to leave open beside the app, so there every
     /// door stays the system action (`DSWebSheet`'s own reasoning).
     private var doorAction: OpenURLAction {
@@ -412,20 +411,20 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
         }
     }
 
-    // MARK: - 1. The room's frame (prd §1196)
+    // MARK: - 1. The room's frame
 
-    /// THE ROOM'S FRAME ON EVERY ACCOUNT PAGE (prd §1196, user: "lets apply
+    /// THE ROOM'S FRAME ON EVERY ACCOUNT PAGE (user: "lets apply
     /// this template now to all"): the title, the box, the tiles — a room's
     /// three rows at a room's sizes, so a setup page and a room put their box
     /// and tiles at one y. The title names the place (Apps, as Settings › Apps
     /// › GitHub); the app is in the box, the way a contact is in its card.
     @ViewBuilder private var roomFrame: some View {
-        // Sources since prd §1254: the Apps screen is deleted (§1234), and
+        // Sources since prd §1254: the Apps screen is deleted, and
         // every app's page is reached from Sources.
         Group {
             if fromApp {
                 // Where you stand is the app's settings; the app's name goes
-                // back to its page (prd §1444).
+                // back to its page.
                 DSRoomTitleRow(title: name, pick: String(localized: "Settings"),
                                onTitle: { route.goBack() })
             } else {
@@ -446,7 +445,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
             .frameRow()
         let shown = shownTiles
         if !shown.isEmpty {
-            // Verbs, so none ever lights (prd §1178) — the user, of a filled
+            // Verbs, so none ever lights — the user, of a filled
             // primary in the mockup: "don't have it be blue if it's not
             // active".
             // **WHAT YOU CAN DO STANDS ON YOUR SIDE (owner, 2026-12-22, "the
@@ -472,10 +471,10 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
     }
 
     /// The box: the header this page always had — mark, name, whose account,
-    /// the state — centred in the room's box at its one size (§760).
+    /// the state — centred in the room's box at its one size.
     private var card: some View {
         VStack(alignment: .leading, spacing: DS.Space.s1) {
-            // `hero`, not `account`: the box is the room's one size (§760),
+            // `hero`, not `account`: the box is the room's one size,
             // and the mark, the name and three lines must fit it unclipped.
             BridgeIcon(name: name, size: DS.Mark.hero)
                 .padding(.bottom, DS.Space.s1)
@@ -483,7 +482,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
                 .dsText(.heading28).foregroundStyle(DS.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-            // WHOSE ACCOUNT (prd §1162): "acme" under GitHub, as Settings draws
+            // WHOSE ACCOUNT: "acme" under GitHub, as Settings draws
             // an Apple Account's email under its name. Only once connected —
             // a name left from a disconnected key would describe nothing here.
             if state.connected, let identity {
@@ -545,7 +544,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
         AppHomepages.url(for: name, derived: SubscriptionAddTray.siteByOffer[name])
     }
 
-    /// Pause or Resume, where reading can be paused (prd §835: never on a
+    /// Pause or Resume, where reading can be paused (never on a
     /// seat that lands nothing, unless it was paused before that ruling), and
     /// not while the key needs fixing — there is nothing reading to pause.
     private var pauseTile: AccountTile? {
@@ -593,10 +592,10 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             act()
         }
-        // THE PAGE'S ONE ASK TAKES THE KEYBOARD (prd §1302): not connected,
+        // THE PAGE'S ONE ASK TAKES THE KEYBOARD: not connected,
         // and a key or a name is what it asks for.
         .environment(\.dsAskFocus, asksForField ? askFocus : nil)
-        // EVERY DOOR IN THE ACT OPENS BESIDE THE PAGE (prd §653). A slab that
+        // EVERY DOOR IN THE ACT OPENS BESIDE THE PAGE. A slab that
         // carries its `url:` opens it through this environment, so a "Get
         // your API key" lands as the in-app Safari sheet — half or full
         // height, the rows beneath still live — instead of backgrounding the
@@ -608,10 +607,10 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
         // not inherit this (verified in the simulator: the door there
         // opened real Safari until it got one).
         .environment(\.openURL, doorAction)
-        // Its slabs stand as tiles under the box (prd §1197) — the act slot
+        // Its slabs stand as tiles under the box — the act slot
         // only, so the key sheet and `more()` draw theirs where they stand.
         .environment(\.accountTileBoard, board)
-        // THE ACT DRAWS ROWS, NOT SLABS (prd §640) — one environment flag, so
+        // THE ACT DRAWS ROWS, NOT SLABS — one environment flag, so
         // all 55 screens change with their call sites untouched. See
         // `Design/DSAccountAct.swift` for what each primitive becomes.
         .dsAccountAct()
@@ -620,9 +619,9 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
         .plainAccountRow()
     }
 
-    // MARK: - The cards (prd §1254)
+    // MARK: - The cards
 
-    /// **THE SETUP AND THE REST ARE THE FEED'S CARDS (prd §1254, user: "yes
+    /// **THE SETUP AND THE REST ARE THE FEED'S CARDS (user: "yes
     /// i like these do it").** Until the app is connected (or while it needs
     /// reconnecting) the act stands in a Connect card; the facts and
     /// `more()` stand in a More card. Each is drawn only round rows that
@@ -657,7 +656,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
     /// Taller than the act's own padding, shorter than any row.
     private static var drawnFloor: CGFloat { 24 }
 
-    /// The card's name on its top (prd §1208d), after the Feed's air.
+    /// The card's name on its top, after the Feed's air.
     @ViewBuilder private func cardTop(_ name: String, glyph: String, air: Bool = false) -> some View {
         if air {
             Color.clear
@@ -693,7 +692,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
         return id
     }
 
-    /// An app you can hold a plan with and have not tracked (prd §1164).
+    /// An app you can hold a plan with and have not tracked.
     private var offersTrack: Bool {
         planID == nil && (seat != nil || state.connected) && SubscriptionPlans.sells(name)
             && !SubscriptionPlans.isTracked(name, among: SubscriptionsReading.shared.items.map(\.name)
@@ -703,13 +702,12 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
     // MARK: - 3. Plain rows
 
     @ViewBuilder private var factRows: some View {
-        // The Activity row is the Open tile now, its fact the box's last line
-        // (prd §1196).
+        // The Activity row is the Open tile now, its fact the box's last line.
         // WHAT YOU PAY — the door to this app's plan in the Wallet, drawn only
         // when a plan is this app's by `ServiceIdentity`'s rule and the
-        // Wallet's reading still holds it (prd §83). It names where the
-        // figure lives and states none: what an app costs is the Wallet's
-        // (prd §1111, §1106a). Gated on the SEAT as well as `state`: the plan
+        // Wallet's reading still holds it. It names where the
+        // figure lives and states none: what an app costs is the Wallet's.
+        // Gated on the SEAT as well as `state`: the plan
         // is a fact about an app you added, true while its key needs fixing.
         if let planID {
             AccountFactRow(glyph: SubscriptionWords.planGlyph,
@@ -718,8 +716,8 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
                            opens: true,
                            action: { openPlan(planID) })
         } else if offersTrack {
-            // TRACK — an app you can hold a plan with and haven't tracked
-            // (prd §1164). Free plans count, so the row never asks whether
+            // TRACK — an app you can hold a plan with and haven't tracked.
+            // Free plans count, so the row never asks whether
             // you pay; it opens the tray on this app's price.
             AccountFactRow(glyph: SubscriptionWords.planGlyph,
                            title: SubscriptionWords.track,
@@ -735,7 +733,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
                            opens: true,
                            action: { sheet = .key })
         }
-        // NOT BEFORE THERE IS AN ACCOUNT (prd §640b, user: "why would we have
+        // NOT BEFORE THERE IS AN ACCOUNT (user: "why would we have
         // a notes field before connected, that doesn't make sense"). A note is
         // a fact about a seat you have; drawn on a page with no seat it is a
         // form field asking you to annotate nothing, above the act that would
@@ -752,7 +750,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
     }
 
     /// The three writes without the tap's haptic — the Activity row's door,
-    /// and the landing a connect makes on its own (prd §1029), where no
+    /// and the landing a connect makes on its own, where no
     /// hand pressed anything. A door sheet still up (the provider's page in
     /// `DSWebSheet`) goes first, so the pop is not made under a presentation.
     private func enterRoom() {
@@ -771,7 +769,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
         chrome.open(.plan(id))
     }
 
-    /// NOTES IS AN ENTRY ROW (prd §708) — the disc, then the note itself in
+    /// NOTES IS AN ENTRY ROW — the disc, then the note itself in
     /// the title column, no fill. §640 drew a caption over a filled box so a
     /// person could paste a real note; the box was the last gray shape on a
     /// page whose rule is that nothing is boxed (user: "they look bolted on
@@ -796,7 +794,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
         // matches' own, so "Quiet" never counts rows the person cannot see.
         let shown = AccountPageShape.matches(rows, query: query)
         let searching = !query.trimmingCharacters(in: .whitespaces).isEmpty
-        // **TWO TIERS WHEN A ROSTER HAS THEM (prd §690).** A directory that
+        // **TWO TIERS WHEN A ROSTER HAS THEM.** A directory that
         // lists what you follow AND what you have only named splits by that,
         // and its header counts only the followed; every other roster keeps
         // the active/quiet split by activity, untouched.
@@ -804,7 +802,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
         let (active, quiet) = tiered
             ? (shown.filter(\.watched), shown.filter { !$0.watched })
             : AccountPageShape.split(shown)
-        // BOUNDED (prd §710) — windowed in DRAW ORDER, then split back, so
+        // BOUNDED — windowed in DRAW ORDER, then split back, so
         // the first screenful is the rows a person came to see (active this
         // week, or followed) and the tail is what gets held back. Slicing each
         // half against its own budget would draw two screenfuls, and slicing
@@ -814,7 +812,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
         let drawnActive = Array(window.shown.prefix(active.count))
         let drawnQuiet = Array(window.shown.dropFirst(active.count))
         if !shown.isEmpty {
-            // The HEADER COUNTS ARE TOTALS, never the window's (§83: a number
+            // The HEADER COUNTS ARE TOTALS, never the window's (a number
             // about nothing). "Watching · 312" over thirty rows is the honest
             // reading — the rows below it are a window, and the opener says
             // so; a count that shrank to the window would hide the 282.
@@ -904,12 +902,12 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
 
     @ViewBuilder private var exits: some View {
         if state.connected {
-            // No Pause on a seat that lands nothing (prd §835): there is no
+            // No Pause on a seat that lands nothing: there is no
             // reading to pause, and pausing did not stop what the seat does
             // (a key still answered; Apple Intelligence still answered in the
             // cloud) — a control that changed a word and nothing else. A seat
             // paused before this ruling keeps Resume, so it is never stuck.
-            // A row only where the tiles had no room for Pause (prd §1196).
+            // A row only where the tiles had no room for Pause.
             let pauseRow = (lands || seat?.status == .paused) && !pauseIsTile
             if pauseRow {
             Button {
@@ -947,7 +945,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
 
     // MARK: - Counts
 
-    /// A fetch belongs in `.task`, never in a body (prd §628).
+    /// A fetch belongs in `.task`, never in a body.
     private func readCounts() async {
         let source = self.source
         let dayStart = Calendar.current.startOfDay(for: .now)
@@ -977,7 +975,7 @@ extension AccountPage {
 }
 
 enum AccountPageSheet: Identifiable {
-    /// Whether it pushes inside a sheet's stack (prd §1238): a thing, Track and the key do (§1247); a card asks its page
+    /// Whether it pushes inside a sheet's stack: a thing, Track and the key do; a card asks its page
     /// (`cardPushes`), and the browser is the system's, so it rises.
     var pushes: Bool {
         switch self {
@@ -991,9 +989,9 @@ enum AccountPageSheet: Identifiable {
     /// A screen only the adopting seat can compose, keyed by whatever it
     /// names its own rows with (`AccountPage.cardSheet`).
     case card(id: String)
-    /// A provider's page, opened beside the rows (prd §653, `DSWebSheet`).
+    /// A provider's page, opened beside the rows (`DSWebSheet`).
     case web(URL)
-    /// Track a subscription, opened on this app (prd §1164).
+    /// Track a subscription, opened on this app.
     case track
     var id: String {
         switch self {
@@ -1054,7 +1052,7 @@ enum AccountPageState {
 /// A plain row on the page background — no card, no separator, the page's
 /// own margins.
 private struct PlainAccountRow: ViewModifier {
-    /// Inside a card (prd §1254) the row stands on the card's middle and in
+    /// Inside a card the row stands on the card's middle and in
     /// the Feed's row column.
     @Environment(\.feedSectionPanel) private var panel
     @Environment(\.feedSectionPanelFilled) private var panelFilled
@@ -1106,7 +1104,7 @@ struct AccountFactRow: View {
         }
     }
 
-    /// The Feed's row (prd §1254): the name over its fact, no chevron.
+    /// The Feed's row: the name over its fact, no chevron.
     private var line: some View {
         DSPushRowLabel(title: Text(title), subtitle: Text(fact), opens: false) {
             Self.disc(glyph)
@@ -1115,7 +1113,7 @@ struct AccountFactRow: View {
     }
 
     /// The leading disc — `DSActRow`'s, so a fact row and an act row cannot
-    /// drift apart (prd §640; they stand in one column).
+    /// drift apart (they stand in one column).
     static func disc(_ glyph: String) -> some View { DSActRow.disc(glyph) }
 }
 
@@ -1140,7 +1138,7 @@ struct AccountRosterRow: View {
     }
 
     /// The feed row's anatomy (`DSFeedRow`): the face in the lead, the name
-    /// over its subline, "You" trailing as a fact (prd §746).
+    /// over its subline, "You" trailing as a fact.
     private var line: some View {
         DSFeedRow(name: row.title,
                   line: subline.isEmpty ? nil : Text(verbatim: subline),
@@ -1148,7 +1146,7 @@ struct AccountRosterRow: View {
             face
         } trailing: {
             if row.isYou {
-                // A fact beside a name (prd §746) — the stamp, not an
+                // A fact beside a name — the stamp, not an
                 // inert chip.
                 DSStamp(word: String(localized: "You"), weight: .good)
             }
@@ -1165,7 +1163,7 @@ struct AccountRosterRow: View {
                 RemoteThumb(urlString: avatar, size: DS.Face.list,
                             fallback: fallbackIcon, circular: true)
             } else if let address = row.faceAddress {
-                // An address IS a face in this app (§690).
+                // An address IS a face in this app.
                 WalletFace(address: address, size: DS.Face.list, circular: true)
             } else {
                 BridgeIcon(name: fallbackIcon, size: DS.Face.list, circular: true)
@@ -1188,7 +1186,7 @@ struct AccountRosterRow: View {
 struct AccountKeySheet<Content: View>: View {
     let name: String
     /// The sheet's title, when "Your <name> key" is not what it holds — Your
-    /// own model's form is an address first and a key only maybe (prd §1478).
+    /// own model's form is an address first and a key only maybe.
     var title: String? = nil
     @ViewBuilder var content: () -> Content
     @Environment(\.dismiss) private var dismiss
@@ -1198,7 +1196,7 @@ struct AccountKeySheet<Content: View>: View {
             List {
                 content()
                     // The same block the act slot draws, so the same grammar
-                    // (prd §640) — this sheet IS where a key is replaced, and
+                    // — this sheet IS where a key is replaced, and
                     // it is the screen the report arrived on.
                     .dsAccountAct()
                     .padding(.vertical, DS.Space.s2)

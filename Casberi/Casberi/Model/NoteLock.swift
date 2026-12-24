@@ -4,7 +4,7 @@ import CryptoKit
 import LocalAuthentication
 import Security
 
-/// A LOCKED NOTE (prd §982, 2026-09-28) — Apple Notes' lock, for a note you
+/// A LOCKED NOTE (2026-09-28) — Apple Notes' lock, for a note you
 /// kept here.
 ///
 /// **Sealed, not hidden.** Locking moves the note's words, its picture and its
@@ -298,7 +298,7 @@ enum NoteLock {
 }
 
 extension ShellChrome {
-    /// Lock a note and say so (prd §982) — the row's menu and the sheet's row,
+    /// Lock a note and say so — the row's menu and the sheet's row,
     /// one wording. A lock that could not be made (no key could be stored)
     /// says that, rather than leaving the words readable under a verb that
     /// looked like it worked.

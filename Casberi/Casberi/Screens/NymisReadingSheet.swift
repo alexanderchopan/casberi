@@ -1,14 +1,14 @@
 import SwiftUI
 
-/// **WHAT NYMIS READ (prd §1701, §1701a, §1701c, §1701d).** The subscription sheet's
+/// **WHAT NYMIS READ.** The subscription sheet's
 /// anatomy: the app's art centred over the account's name, then one card,
 /// "Nymis's reading": Nymis's two summaries in their words (what gives the
 /// address away, then its money trail), or, until Nymis has written them,
 /// each finding's title over Nymis's explanation; Nymis's facts as
-/// label/value rows with the selected related addresses under theirs
-/// (§1701d); then the incomplete line, Scan again, and See more
+/// label/value rows with the selected related addresses under theirs;
+/// then the incomplete line, Scan again, and See more
 /// on Nymis at the foot. A reading stored before §1701c keeps the page's
-/// summary and label/value facts (§1701b). No score, no grade, no points
+/// summary and label/value facts. No score, no grade, no points
 /// (user, 2026-11-04).
 struct NymisReadingSheet: View {
     let address: String
@@ -42,7 +42,7 @@ struct NymisReadingSheet: View {
 
             SheetCard(name: String(localized: "Nymis's reading")) {
                 // Nymis's summaries in their words, or a stored page
-                // reading's (§1701b).
+                // reading's.
                 let paragraphs = reading.overview == nil && reading.financial == nil
                     ? [reading.summary].compactMap { $0 }
                     : [reading.overview, reading.financial].compactMap { $0 }
@@ -52,7 +52,7 @@ struct NymisReadingSheet: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.bottom, DS.Space.s3)
                 }
-                // Nymis's facts (§1701d), the selected related addresses under
+                // Nymis's facts, the selected related addresses under
                 // their row.
                 ForEach(reading.facts ?? [], id: \.self) { fact in
                     factRow(fact.label, fact.value)
@@ -68,7 +68,7 @@ struct NymisReadingSheet: View {
                     findings(reading)
                 }
                 if reading.partial {
-                    // Only when Nymis said incomplete (§1701c), in its words
+                    // Only when Nymis said incomplete, in its words
                     // when it gave a sentence.
                     Group {
                         if let reason = reading.reason {

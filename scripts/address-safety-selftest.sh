@@ -46,7 +46,7 @@ grep -q 'guard (32...44).contains(t.count) else { return false }' \
 TMP=$(mktemp /tmp/address-safety-selftest.XXXXXX).swift
 trap 'rm -f "$TMP"' EXIT
 
-# The shipped shortener itself (prd §1553), then the shims mirroring the
+# The shipped shortener itself, then the shims mirroring the
 # one-liners the guards above pin.
 cat Casberi/Shared/AddressTail.swift > "$TMP"
 cat >> "$TMP" <<'SWIFT'
@@ -127,7 +127,7 @@ expect("a Solana address has no EIP-55 to check",
 expect("a name has no EIP-55 to check", verdict("vitalik.eth"), "unavailable")
 expect("empty input is unavailable", verdict(""), "unavailable")
 
-// AN ADDRESS COPIED OFF A PICTURE (prd §1823): a tester copied Receive's
+// AN ADDRESS COPIED OFF A PICTURE: a tester copied Receive's
 // one-time address out of a screenshot, gaps and all, maybe a zero read as O.
 print("Read off a picture:")
 let shot = "0xDa9188D16C757b91A6896545e948Bb7fDF770D58"
@@ -191,7 +191,7 @@ expect("short strings don't collide", look("0xabc", "0xdef"), "no")
 
 // THE ONE TRUNCATION RULE, AND ITS AMENDMENT REVERSED (2026-08-12 "…XXXX
 // only, i don't want double truncation" → 2026-08-26 "only last four digits no
-// ellipsis" → 2026-08-27, prd §495, back to the ellipsis).
+// ellipsis" → 2026-08-27, back to the ellipsis).
 //
 // The original ruling was about the CASCADE — `0xd889…de…`, an ellipsis
 // arriving twice because two layers each truncated — and that half is
@@ -200,7 +200,7 @@ expect("short strings don't collide", look("0xabc", "0xdef"), "no")
 // four characters to be a fragment OF, so the ellipsis says "something was
 // cut" where nothing was cut from, and costs a sixth of a 66pt slot to do it.
 //
-// 2026-10-26 (prd §1553): the mark is THREE ASCII DOTS, `...eaed`, and the
+// 2026-10-26: the mark is THREE ASCII DOTS, `...eaed`, and the
 // `…` character is gone from every short form.
 //
 // Asserted on the SHAPE rather than on a fixture string, so it cannot be

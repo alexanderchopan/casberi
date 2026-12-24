@@ -150,7 +150,7 @@ enum TacitPocket {
         }
     }
 
-    /// Tacit's farms, priced from their own pools (prd §1993); nil when the
+    /// Tacit's farms, priced from their own pools; nil when the
     /// farm program did not answer.
     static func farms() async -> TacitFarms.Reading? {
         do {

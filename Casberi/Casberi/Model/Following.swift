@@ -1,9 +1,9 @@
 import Foundation
 
-/// **WHAT YOU FOLLOW, LISTED WHERE YOU READ IT (prd §1118).** Reading,
+/// **WHAT YOU FOLLOW, LISTED WHERE YOU READ IT.** Reading,
 /// Media and Work each get one tile that lists what the person chose to
 /// follow there — feeds, channels, shows, boards, repos, packages — in the
-/// Subscriptions anatomy (§1117): a box that counts what arrived, the verb
+/// Subscriptions anatomy: a box that counts what arrived, the verb
 /// first, then one row per thing followed. The account page that used to
 /// hold the list keeps import, export and disconnect.
 ///
@@ -45,7 +45,7 @@ enum Following {
         /// carry only a release id in their ref, never the repo).
         var linkFragments: [String] = []
         /// Its own page, where it has one and no site: a repo, a package, an
-        /// author (prd §1120). The sheet's way out.
+        /// author. The sheet's way out.
         var page: String? = nil
         /// What a remove hands back to the store (an RSS feed's address, a
         /// Substack's input, a package's name). nil when the list is read
@@ -171,7 +171,7 @@ enum Following {
     }
 
     /// The site a feed address names: its host, without `www.`. A YouTube
-    /// or podcast feed is the platform's, so it names no site (§1113: a
+    /// or podcast feed is the platform's, so it names no site (a
     /// shared domain names nothing).
     static func site(ofFeed raw: String) -> String? {
         guard let host = URL(string: raw.trimmingCharacters(in: .whitespaces))?.host?.lowercased()

@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The Walletbeat room's head (prd §419).
+/// The Walletbeat room's head.
 ///
-/// Composed through `DSRoomChassis.Head` (prd §745): the wallets are
+/// Composed through `DSRoomChassis.Head`: the wallets are
 /// `MarkedRow`s — the shape L2BEAT's chains share — and the directory door is
 /// the template's `HeadLink`.
 ///
@@ -37,8 +37,8 @@ struct WalletbeatRoomCard: View {
 				}
 			}
 
-			// The label is the VERB the tier is missing (prd §421), and it NAMES the
-			// wallet when the app already knows which one you use (prd §430). Every word
+			// The label is the VERB the tier is missing, and it NAMES the
+			// wallet when the app already knows which one you use. Every word
 			// of it lives in `WalletbeatRoom`, where the harness compiles it.
 			DSRoomChassis.Block {
 				DSRoomChassis.HeadLink(title: WalletbeatRoom.browseLabel(room), action: onBrowse)

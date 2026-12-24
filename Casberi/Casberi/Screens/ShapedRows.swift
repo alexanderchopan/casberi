@@ -25,7 +25,7 @@ struct BandRow: View {
     /// Honest by construction: the caller derives it from the source's own
     /// current-live set, never from the row's age.
     var live: Bool = false
-    /// The wallet room's ledger reading (prd §158, 2026-07-21): the moved
+    /// The wallet room's ledger reading (2026-07-21): the moved
     /// amount leaves the sentence and becomes a right-aligned figure, so a
     /// stream of transactions scans as a column of magnitudes instead of a
     /// column of prose. Opt-in — only the Wallet shape asks for it.
@@ -36,12 +36,12 @@ struct BandRow: View {
     /// can't support. It's the same fact the title used to carry, moved — not
     /// a second fact invented for the column.
     var moneyColumn: Bool = false
-    /// The Notes room's clock (prd §969): the room draws one plain list with
+    /// The Notes room's clock: the room draws one plain list with
     /// no day dividers, so each row carries its own time at the trailing
     /// edge — Apple Notes' and Messages' grammar. Nil everywhere else: a
     /// row's age went in §902, because the day header already says when.
     var stamp: Date? = nil
-    /// The Notes room's second line for a note of yours (prd §983): what it
+    /// The Notes room's second line for a note of yours: what it
     /// says under its title (`NotePreview`), in place of the line a bridge's
     /// row carries. Only the Notes room asks, and only for a note of yours.
     var notePreview: Bool = false
@@ -53,7 +53,7 @@ struct BandRow: View {
     /// of your own history. Modulo'd so a long feed still finishes the sweep
     /// quickly.
     var rippleIndex: Int = 0
-    /// A screenshot Vision found NO words in (prd §218, 2026-07-25). Such a row
+    /// A screenshot Vision found NO words in (2026-07-25). Such a row
     /// used to wear the dead label "Screenshot"; it now drops the title
     /// entirely and gives the picture the room the words would have had —
     /// because the picture IS the content, and it's the only row you have to
@@ -61,7 +61,7 @@ struct BandRow: View {
     /// minority gate: past half a day's rows these fall back to the ordinary
     /// band, or the All feed would quietly become the Photos grid.
     var imageOnly: Bool = false
-    /// The day's ONE picture read at size (prd §254, 2026-07-31). A post's
+    /// The day's ONE picture read at size (2026-07-31). A post's
     /// photo and an article's art ride this row as a 26pt thumb — small enough
     /// that a day of them is a column of specks, and the picture is the one
     /// thing in that row you can't get from the words. The feed promotes a
@@ -102,7 +102,7 @@ struct BandRow: View {
         guard moneyColumn, let direction = thing.transferDirection,
               let amount = thing.transferAmount, !amount.isEmpty,
               direction == "received" || direction == "sent",
-              // A title that carries the figure keeps it (prd §1386): the
+              // A title that carries the figure keeps it: the
               // column said it twice and truncated the title to do so.
               !thing.title.contains(amount) else { return nil }
         let received = direction == "received"
@@ -141,11 +141,11 @@ struct BandRow: View {
         // which `mailSender` already reads for the circle.
         if thing.kind == .mail, let sender = mailSender { return sender }
         switch thing.source {
-        // Which app wallet the money moved in (prd §803f) — the row's lead is
+        // Which app wallet the money moved in — the row's lead is
         // the app's logo, and its name is the word the logo cannot say.
         case "Privy":
             return thing.authorHandle
-        // Which bank account the money moved in (prd §1663).
+        // Which bank account the money moved in.
         case "SimpleFIN":
             return thing.authorHandle
         // WHO WROTE IT beats where it's from in this slot (2026-08-06) — the
@@ -186,7 +186,7 @@ struct BandRow: View {
         // files nothing) and falls through to the channel — which is the one
         // fact those rows cannot otherwise carry, since YouTube advertises no
         // feed icon and its rows lead with the video's own thumbnail.
-        // Telegram (prd §456): a channel post's `postAuthor` is set only
+        // Telegram: a channel post's `postAuthor` is set only
         // when the channel FORWARDED somebody, so this correctly names the
         // original author on a forward and the channel itself otherwise.
         case "RSS", "Substack", "Podcasts", "YouTube", "Telegram":
@@ -221,11 +221,11 @@ struct BandRow: View {
         // "… with <method> on Peer" template (`PeerBridge.title(for:story:)`
         // is the only place that string is built, so the parse is exact, not
         // a heuristic). No structured field carries the method separately.
-        // WHO IS SELLING IT (2026-08-12, prd §368) — the brand. The bridge
+        // WHO IS SELLING IT (2026-08-12) — the brand. The bridge
         // stamped `authorHandle` since it shipped and this slot had no case
         // for it, so the fact was in the store, in the index, in the demo
         // seed, and on no screen. (Shopify and Deals shared this case until
-        // they were deleted, prd §1049; Open Food Facts' kept rows still
+        // they were deleted; Open Food Facts' kept rows still
         // read it.)
         //
         // It is the same "the row cannot otherwise carry this" reasoning the
@@ -311,7 +311,7 @@ struct BandRow: View {
         return faceSources.contains(thing.source) ? avatar : nil
     }
 
-    /// **WHO A THING IS BY, as one picture (prd §1865).** A followed
+    /// **WHO A THING IS BY, as one picture.** A followed
     /// account's face. Nil for a thing by no one: a move, a mail, a page.
     /// Activity's row leads with this face, its app on the corner.
     static func personFace(_ thing: Thing) -> String? {
@@ -351,7 +351,7 @@ struct BandRow: View {
            let name = Self.protocolRefFamilies[String(ref[..<colon])] {
             return SubscriptionFace.mark(for: name)
         }
-        // A send to a payment-app handle leads with the app (prd §2036).
+        // A send to a payment-app handle leads with the app.
         if thing.source == "Wallet", ref.hasPrefix(WalletPeerSends.refPrefix), let app = thing.transferVenue {
             return SubscriptionFace.mark(for: app)
         }
@@ -362,18 +362,18 @@ struct BandRow: View {
         return nil
     }
 
-    /// **A MOVE A PROTOCOL CARRIED LEADS WITH WHAT IT DID (prd §1685).** A
+    /// **A MOVE A PROTOCOL CARRIED LEADS WITH WHAT IT DID.** A
     /// swap on Uniswap led with your wallet's face, a deposit into Privacy
     /// Pools with the pool's mark, which reads as the token that moved; the
     /// action glyph leads and the protocol rides its corner. A card spend's
-    /// subject is the card (§1311).
+    /// subject is the card.
     private var carrier: String? {
         guard thing.kind == .transaction, !WalletCards.isSpend(thing) else { return nil }
         return ProtocolMark.mark(counterparty: thing.transferCounterparty,
                                  venue: thing.transferVenue, source: thing.source)
     }
 
-    /// **WHO YOU DEALT WITH, WHEN THEY HAVE A FACE (prd §1552, user: "yes,
+    /// **WHO YOU DEALT WITH, WHEN THEY HAVE A FACE (user: "yes,
     /// show the counterparty's avatar too").** A Wallet row leads with the
     /// other side when it is your own account or set a picture with its name
     /// (ENS, else a linked name's); the line still says which wallet. A
@@ -385,7 +385,7 @@ struct BandRow: View {
     }
 
     /// What the row did, when its words dropped the verb for the glyph
-    /// (`WalletRowWords`, prd §1987); the money column's rows only.
+    /// (`WalletRowWords`); the money column's rows only.
     private var wordsAct: WalletActionMark.Action? {
         moneyColumn ? WalletRowWords.read(titleText)?.act : nil
     }
@@ -442,14 +442,14 @@ struct BandRow: View {
     /// mark cannot say sat in the name while the line under it said the name
     /// of the calendar the mark had already said.
     ///
-    /// An all-day event has no clock (prd §1264, §1340): its midnight start
+    /// An all-day event has no clock: its midnight start
     /// read "12:00 AM" under a birthday.
     private var eventClock: String? {
         guard thing.kind == .event, !thing.factList.contains(where: { $0.action == .allDay }) else { return nil }
         return thing.capturedAt.formatted(date: .omitted, time: .shortened)
     }
 
-    /// A voice note's LENGTH (prd §987), on the line where an event's clock
+    /// A voice note's LENGTH, on the line where an event's clock
     /// stands: the one fact the waveform lead cannot say, and the one you
     /// want before pressing play. Off the stored span, so nothing decodes.
     private var voiceLength: String? {
@@ -464,13 +464,13 @@ struct BandRow: View {
         return StoredTitle.said(thing.title)
     }
 
-    /// A payment's figure, read out of its own title (prd §900): "Ada
+    /// A payment's figure, read out of its own title: "Ada
     /// Lovelace · $49.00" draws "Ada Lovelace" with $49.00 in the trailing
-    /// slot, where a transfer's amount already stands (§158, §764), so a
+    /// slot, where a transfer's amount already stands, so a
     /// day's money reads as one column. Gated on the row having a stored
     /// price, so a title that merely LOOKS like it ends in money is left
     /// alone. No sign and no colour: the title says how much, and nothing on
-    /// the row says which way it moved (§83). A transfer keeps its own,
+    /// the row says which way it moved. A transfer keeps its own,
     /// directional path above.
     private var titleMoney: (title: String, amount: String)? {
         guard moneyAmount == nil, thing.priceValue != nil else { return nil }
@@ -490,15 +490,15 @@ struct BandRow: View {
     /// One definition; the `Group` below only switches on it.
     private enum Leader: Equatable {
         case avatar(String)
-        /// A watched wallet's face (`WalletFace`, prd §1551).
+        /// A watched wallet's face (`WalletFace`).
         case wallet(String)
         case initial(String, email: String?)
         /// A brand the row is ABOUT, wearing its bundled mark (`brandMark`).
         case brand(String)
         /// A move a protocol carried: what it did, the protocol on the
-        /// corner (`ProtocolMark`, prd §1685).
+        /// corner (`ProtocolMark`).
         case carried(String)
-        /// An own act whose verb left the name: its glyph (prd §1987).
+        /// An own act whose verb left the name: its glyph.
         case act(WalletActionMark.Action)
         case publisher(String)
         case thumb(String, perishable: Bool, circular: Bool)
@@ -510,12 +510,12 @@ struct BandRow: View {
         case glyph
     }
 
-    /// The app header this row stands under in Home (prd §1103b).
+    /// The app header this row stands under in Home.
     @Environment(\.dsGroupedSource) var groupedSource
     /// Under the Wallet's "Needs you" heading, which says what a stuck word
-    /// or "your signature is needed" would (prd §1378).
+    /// or "your signature is needed" would.
     @Environment(\.dsUnderNeedsYou) private var underNeedsYou
-    /// On Activity, where a row is its title alone (prd §1497).
+    /// On Activity, where a row is its title alone.
     @Environment(\.dsTitleOnly) var titleOnly
     /// On Home a row is a thread (`dsThread`): a source's look draws its
     /// lead outside and one line inside `DSThreadBubble`, as `DSFeedRow`
@@ -527,7 +527,7 @@ struct BandRow: View {
     @Environment(\.dynamicTypeSize) var typeSize
 
     /// A lead that is a picture OF the thing, which under an app header rides
-    /// the trailing edge as a thumbnail (prd §1103b). A face, a mark, a site's
+    /// the trailing edge as a thumbnail. A face, a mark, a site's
     /// icon or a circle crop says who or where, not what, and is dropped there.
     private func isPicture(_ leader: Leader) -> Bool {
         switch leader {
@@ -537,7 +537,7 @@ struct BandRow: View {
         }
     }
 
-    /// Who this item is by, under an app header (prd §1103c): the face the
+    /// Who this item is by, under an app header: the face the
     /// row already leads with, else — on a network that draws posts, where a
     /// notice leads with the liked picture — its author's avatar.
     private var personFace: String? {
@@ -561,7 +561,7 @@ struct BandRow: View {
         } else if let addr = counterpartyFaceAddress {
             return .wallet(addr)
         } else if let act = wordsAct {
-            // **THE LEAD SAYS WHAT YOU DID (prd §1987).** The Wallet's mark on
+            // **THE LEAD SAYS WHAT YOU DID.** The Wallet's mark on
             // the Wallet's own page said nothing; the act's glyph says the
             // verb the name gave up. Someone on the other side keeps their
             // face (above); your own wallet's face yields, the line names it.
@@ -609,7 +609,7 @@ struct BandRow: View {
     /// widget's own `hasNew` guard — otherwise a fresh install would tint
     /// its entire seeded corpus.
     private var newSinceLastSeen: Bool {
-        // `SharedStore.groupDefaults`, not a fresh suite (prd §626): this is
+        // `SharedStore.groupDefaults`, not a fresh suite: this is
         // read ~6× per row per body evaluation, and building the suite was the
         // whole cost.
         let stamp = SharedStore.groupDefaults?.double(forKey: "widget.lastSeen") ?? 0
@@ -623,7 +623,7 @@ struct BandRow: View {
     /// (`NotifySweep.classify`), and the row shouldn't disagree with the
     /// lock screen about which of its own things are alarms.
     ///
-    /// TAKES `isNew` RATHER THAN READING IT (PERF, prd §626). As a computed
+    /// TAKES `isNew` RATHER THAN READING IT (PERF). As a computed
     /// property this was read twice per row per body evaluation — once through
     /// `timeInk`, once for the spoken label — and each read re-entered
     /// `newSinceLastSeen` as well. `liveBody` binds both facts once and hands
@@ -643,7 +643,7 @@ struct BandRow: View {
     /// this check.
     var body: some View {
         if thing.isLive {
-            // A source's own look (prd §1645, `FeedLook`), else the band.
+            // A source's own look (`FeedLook`), else the band.
             let look = feedLook
             if look != .plain { lookRow(look) } else { liveBody }
         }
@@ -651,11 +651,11 @@ struct BandRow: View {
 
     @ViewBuilder private var liveBody: some View {
         // Bound once: `project` reaches a store per call, and both the line and
-        // the spoken label read it (the row-cost discipline, prd §626).
+        // the spoken label read it (the row-cost discipline).
         let project = self.project
         let leader = self.leader
         // Bound once for the same reason, and this pair is the more expensive
-        // of the three (PERF, prd §626). Read as computed properties they cost
+        // of the three (PERF). Read as computed properties they cost
         // SIX `SharedStore.groupDefaults` reads and TWO `NotifySweep.classify`
         // passes per row per body evaluation: `timeInk` reads both, the weight
         // and the animation read `newSinceLastSeen` twice more, and the spoken
@@ -663,7 +663,7 @@ struct BandRow: View {
         let isNew = newSinceLastSeen
         let isAlarm = isAlarmClass(isNew: isNew)
         // A price in a money row's title is what a card paid ("Whole Foods ·
-        // $84.20"): money out, signed as every spend is (prd §2025). A
+        // $84.20"): money out, signed as every spend is. A
         // balance is not a spend (2026-12-11, Linked's "Not in your total"
         // drew Acorns' Invest as −$3,481.22): a state row stays unsigned.
         // In whole dollars, as every balance is; cents are a payment's.
@@ -674,14 +674,14 @@ struct BandRow: View {
             return moneyColumn && !(amount.hasPrefix("−") || amount.hasPrefix("-") || amount.hasPrefix("+"))
                 ? "−" + amount : amount
         }
-        // ONE ANATOMY (prd §744). The title leads; the line says who and
+        // ONE ANATOMY. The title leads; the line says who and
         // where. `sourceBadge` still means "this room mixes sources" — what it
         // used to draw as a 17pt badge over the lead is now the line's first
         // clause, because a badge over a face was the only row in the app that
         // put two marks in the lead.
-        // THE TITLE'S SEAM (prd §915): the object is the name, and the
+        // THE TITLE'S SEAM: the object is the name, and the
         // qualifier the bridge appended after ` — ` is the line's first clause.
-        // THE MONEY ROW'S WORDS (prd §1414): a swap or a Safe sentence is
+        // THE MONEY ROW'S WORDS: a swap or a Safe sentence is
         // read into the three slots — the pair or the act as the name, what
         // came in on the right, what went out or the count on the line — so
         // the one-line name is not cut. Any other title keeps its seam.
@@ -689,7 +689,7 @@ struct BandRow: View {
         let seam = words.map { (name: $0.name, line: $0.qualifier) } ?? TitleSeam.split(titleText)
         let name = underNeedsYou ? NeedsYouWords.name(seam.name) : seam.name
         let said = underNeedsYou ? NeedsYouWords.qualifier(seam.line) : seam.line
-        // A tag payment zk.money has collected says so (prd §2054).
+        // A tag payment zk.money has collected says so.
         let arrived = moneyColumn ? ZkMoneyArrivals.shared.word(for: thing) : nil
         let lead = [arrived ?? words?.clause, said].compactMap { $0 }
         let qualifier = lead.isEmpty ? nil : lead.joined(separator: " · ")
@@ -713,19 +713,19 @@ struct BandRow: View {
                             .background(Circle().fill(.black.opacity(0.55)))
                     }
                 }
-                // ONE CYCLE (prd §901): a row that lands while you look, or
+                // ONE CYCLE: a row that lands while you look, or
                 // whose title moves in place, turns its lead over and back —
                 // to the app's mark, or to its dock category's glyph when the
-                // lead already is the app's mark (§1689). The ledger's rows
+                // lead already is the app's mark. The ledger's rows
                 // keep §171's ripple as their one motion on a retitle. The
-                // landing is the thing's ARRIVAL (`LandingLedger`, §901b).
+                // landing is the thing's ARRIVAL (`LandingLedger`).
                 .leadCycle(source: thing.source, id: thing.id,
                            fact: thing.title, index: rippleIndex,
                            cyclesOnChange: !moneyColumn,
                            restsOnMark: leader == .glyph)
         } trailing: {
             if artTrails, let art = thing.previewImageURL {
-                // **EVERY ACTIVITY ROW IS ONE HEIGHT (prd §1810).** The
+                // **EVERY ACTIVITY ROW IS ONE HEIGHT.** The
                 // picture a like or a post carries rode under the name at
                 // the tile's size, so those rows stood twice as tall as the
                 // rest; on Activity it rides the trailing edge at the lead's.
@@ -734,18 +734,18 @@ struct BandRow: View {
                             perishable: thing.source == "Twitch")
             } else {
             VStack(alignment: .trailing, spacing: 1) {
-                // The words' figure leads (prd §1810): a card's row would
+                // The words' figure leads: a card's row would
                 // draw the transfer's own beside the sentence's.
                 if let figure = words?.figure {
-                    // Money that came in (prd §1987) in the received ink
+                    // Money that came in in the received ink
                     // unless the symbol is flagged a look-alike; everything
                     // else in the primary ink: what left you, a move between
-                    // your own accounts (§1550), a card's spend (§1810).
+                    // your own accounts, a card's spend.
                     Text(figure)
                         .dsText(.label15).fontWeight(.semibold)
                         .monospacedDigit()
                         // What stayed yours (a swap, a buy, a move) is grey
-                        // and unsigned (prd §2025).
+                        // and unsigned.
                         .foregroundStyle(words?.received == true && !thing.hasSecurityFlag("symbol") ? DS.confirmInk
                                          : words?.stayed == true && words?.spent != true ? DS.textSecondary
                                          : DS.textPrimary)
@@ -768,20 +768,20 @@ struct BandRow: View {
                 if live {
                     DSFeedLive()
                 } else if let countdown {
-                    // Primary ink at `label15`'s medium weight (prd §900):
+                    // Primary ink at `label15`'s medium weight:
                     // blue is for what you can tap, and this is a clock
-                    // still ahead of you — the one time a row keeps (§902).
+                    // still ahead of you — the one time a row keeps.
                     Text(countdown).dsText(.label15).foregroundStyle(DS.textPrimary)
                 } else if isAlarm {
-                    // THE AGE IS GONE (prd §902 — user: "do we even need the
+                    // THE AGE IS GONE (user: "do we even need the
                     // time stamps? … who cares if it already says today").
                     // The day header says when. The one age that stays is an
                     // alarm-class arrival's, in the state's own red: a
                     // dispute or a deadline that landed since you left is a
-                    // fact the row may not drop (§83).
+                    // fact the row may not drop.
                     LiveTimeText(date: thing.capturedAt, color: DS.destructiveInk)
                 } else if let stamp {
-                    // The Notes room's clock (prd §969) — the room has no day
+                    // The Notes room's clock — the room has no day
                     // header to say when, so the row does, in the line's ink.
                     LiveTimeText(date: stamp, color: DS.textSecondary)
                 } else if let eventClock {
@@ -800,9 +800,9 @@ struct BandRow: View {
             }
         } below: {
             if artTrails {
-                // On the trailing edge (prd §1810).
+                // On the trailing edge.
             } else if imageOnly {
-                // A wordless screenshot (prd §218): the picture IS the row, so
+                // A wordless screenshot: the picture IS the row, so
                 // it takes the content slot and the name says only where from.
                 PhotoWell(thing: thing)
                     .frame(width: 104, height: 58)
@@ -812,8 +812,8 @@ struct BandRow: View {
                     .padding(.top, DS.Space.s1)
             } else if Self.artRidesBesideIdentity(thing), let art = thing.previewImageURL {
                 // The art that rode BESIDE the identity (right of the title)
-                // moves under the name, at the tile size every strip uses
-                // (prd §730). The day's anchor (§254) keeps its wide frame.
+                // moves under the name, at the tile size every strip uses.
+                // The day's anchor keeps its wide frame.
                 DSFeedTiles {
                     if wideArt {
                         RemoteArt(urlString: art,
@@ -837,7 +837,7 @@ struct BandRow: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(ThingVoice.rowLabel(for: thing,
                                                 // A swap's drawn name drops its verb for
-                                                // the glyph (prd §1555); VoiceOver keeps it.
+                                                // the glyph; VoiceOver keeps it.
                                                 title: eventClock.map { "\(titleText), \($0)" }
                                                     ?? titleFigure.map { "\(titleText), \($0)" }
                                                     ?? words?.spoken
@@ -849,7 +849,7 @@ struct BandRow: View {
     }
 
     /// The row's picture rides the trailing edge at the lead's size: on
-    /// Activity, where a row is its title and nothing under it (prd §1810).
+    /// Activity, where a row is its title and nothing under it.
     private var artTrails: Bool {
         titleOnly && groupedSource == nil && !imageOnly && Self.artRidesBesideIdentity(thing)
     }
@@ -864,10 +864,10 @@ struct BandRow: View {
                 // The flag outranks the app on that corner.
                 .appCorner(thing.isFlagged ? nil : thing.source)
         case .wallet(let addr):
-            // **THE WALLET'S OWN FACE, NEVER A BLOCKIE (prd §1551, user:
+            // **THE WALLET'S OWN FACE, NEVER A BLOCKIE (user:
             // "make sure also an activity we are using the ENS or the Casberi
             // avatar when appropriate").** Your account wears the face you
-            // picked (`YouFace`, §1487), a wallet with an ENS or World App
+            // picked (`YouFace`), a wallet with an ENS or World App
             // picture wears it, and the rest wear `WalletFace`'s tinted
             // mark — the same face the wallet has everywhere else.
             WalletFace(address: addr, size: DS.Face.rowCircle, circular: true)
@@ -877,7 +877,7 @@ struct BandRow: View {
             BridgeIcon(name: mark, size: DS.Face.rowCircle, circular: true)
         case .carried(let mark):
             // The row's own flag outranks the badge on that corner. Its
-            // words name a deposit or a withdrawal the stamp cannot (§1987).
+            // words name a deposit or a withdrawal the stamp cannot.
             let act = wordsAct ?? WalletActionMark.action(direction: thing.transferDirection,
                                                           sourceRef: thing.sourceRef)
             WalletMarkView(mark: .kind(thing.kind, symbol: act.symbol, tint: Color(hex: act.hex),
@@ -901,19 +901,19 @@ struct BandRow: View {
         }
     }
 
-    /// Who and where, as ONE `Text` (prd §744): the source's name first when
+    /// Who and where, as ONE `Text`: the source's name first when
     /// the room mixes sources, then the project label in its source's legible
     /// hue — the hue the trailing label wore since §240, kept on the same words.
-    /// THE LINE SAYS WHAT THE LEAD CANNOT (prd §767): an event's start, then
+    /// THE LINE SAYS WHAT THE LEAD CANNOT: an event's start, then
     /// the source's name only where the lead is not already the source's own
     /// mark, then the project. A calendar row led by the Calendar mark and
     /// lined "Calendar" said one fact twice and dropped the clock into the
     /// title to make room. A face, a publisher's icon or a link's picture does
     /// not name the network, so those rows keep the name.
-    /// What a note of yours says under its title (prd §983).
+    /// What a note of yours says under its title.
     private var previewLine: Text? {
         // A voice note's line leads with its length, then the words after
-        // its title (prd §987, §1099): "0:42 · then the courtyards".
+        // its title: "0:42 · then the courtyards".
         let words = NotePreview.line(title: thing.title, content: thing.content,
                                      isVoice: thing.kind == .voice,
                                      isLocked: NoteLock.isLocked(thing),
@@ -923,23 +923,23 @@ struct BandRow: View {
     }
 
     private func line(project: String?, leader: Leader, qualifier: String? = nil) -> Text? {
-        // THE LINE NEVER NAMES THE SOURCE (prd §902 — user: "i don't even
+        // THE LINE NEVER NAMES THE SOURCE (user: "i don't even
         // want to say the name of the source b/c we have the icon"). §767 let
         // it through where the lead was a face or a picture; the room's
         // mixture is the dock's to say, and the sheet names the source.
-        // The project clause is told apart by WEIGHT, in the line's own ink
-        // (prd §900). It wore the source's brand hue (2026-08-14), and on one
+        // The project clause is told apart by WEIGHT, in the line's own ink.
+        // It wore the source's brand hue (2026-08-14), and on one
         // screen that made Telegram's blue a shade from the tint, so "Pavel
         // Durov" read as a link inside a row that is one tap target. Colour
-        // that says where a row came from goes (§524); the lead already says
+        // that says where a row came from goes; the lead already says
         // it.
         let labelled: Text? = project.map { p in
             Text(p).fontWeight(.medium)
         }
-        // The qualifier leads the line (prd §915): what the title said after
+        // The qualifier leads the line: what the title said after
         // its seam — the game, the board, the verb — in the line's own ink,
         // before the clock and the project.
-        // An event's start left the line for the trailing slot (prd §1472).
+        // An event's start left the line for the trailing slot.
         let parts = [qualifier.map { Text(verbatim: $0) },
                      voiceLength.map { Text(verbatim: $0).monospacedDigit() }, labelled]
             .compactMap { $0 }
@@ -1004,7 +1004,7 @@ struct LiveTimeText: View {
         Text(label)
             .dsText(.subhead15)
             .foregroundStyle(color)
-            // TABULAR, because it ROLLS (prd §586). `.numericText()` morphs
+            // TABULAR, because it ROLLS. `.numericText()` morphs
             // one digit into the next, and on proportional digits each frame
             // of that morph is a different width — so "9m" → "10m" reflows the
             // row's trailing edge while it animates. This is the most-drawn
@@ -1105,7 +1105,7 @@ enum ThingVoice {
 }
 
 
-/// The fat token row (prd §102, 2026-07-17, approved mock; supersedes Option
+/// The fat token row (2026-07-17, approved mock; supersedes Option
 /// A's sparkline-in-the-band): the coin leads at 38pt, the name sits over
 /// "SYMBOL · $94.1B cap", and the right stack is the live price in the
 /// rounded display voice over a solid state pill. The pill carries direction
@@ -1129,7 +1129,7 @@ struct TokenRow: View {
     }
 
     @ViewBuilder private var liveBody: some View {
-        // ONE ANATOMY (prd §744): a 36pt disc and a semibold name made the
+        // ONE ANATOMY: a 36pt disc and a semibold name made the
         // token the loudest row in any room it landed in. It keeps the one
         // thing that is its content — the price where the time would be.
         DSFeedRow(name: tokenName, line: DSFeed.line(vitals)) {
@@ -1384,7 +1384,7 @@ enum RemoteImageLoader {
     }
 
     /// The average color of an already-loaded image — what a media head's
-    /// wash is drawn from (prd §219). Costs one 1×1 redraw of a thumbnail
+    /// wash is drawn from. Costs one 1×1 redraw of a thumbnail
     /// this view already downloaded, so the tint never adds a request.
     ///
     /// Deliberately the AVERAGE, not a "dominant"/quantized pick: a k-means
@@ -1567,7 +1567,7 @@ struct RemoteThumb: View {
 }
 
 
-/// A remote image drawn at the MEDIUM's own proportions (prd §219, 2026-07-25)
+/// A remote image drawn at the MEDIUM's own proportions (2026-07-25)
 /// rather than squeezed into `RemoteThumb`'s square. Same loader, same cache,
 /// same dead-URL fallback — the only difference is that width and height are
 /// given separately, so a 16:9 frame arrives as a frame.
@@ -1633,7 +1633,7 @@ struct RemoteArt: View {
 }
 
 
-/// The media row (prd §219, 2026-07-25) — a media source's native anatomy, the
+/// The media row (2026-07-25) — a media source's native anatomy, the
 /// same permission `MusicRow` has had since 2026-07-11: in its own room the art
 /// leads at the medium's real proportions instead of the All feed's 26pt
 /// square. A YouTube still arrives 85×48, a Steam header 103×48, a podcast
@@ -1688,10 +1688,10 @@ struct MediaRow: View {
 
     @ViewBuilder private var liveBody: some View {
         let byline = self.byline
-        // The title's seam (prd §915): "kestrel live — Factorio" is the name
+        // The title's seam: "kestrel live — Factorio" is the name
         // and the game, on the line beside the channel.
         let seam = TitleSeam.split(thing.title)
-        // ONE ANATOMY (prd §744): the mark leads, the art moves under the name
+        // ONE ANATOMY: the mark leads, the art moves under the name
         // at tile height and keeps its shape's aspect — a video frame cropped
         // square would lose the frame.
         DSFeedRow(name: seam.name, done: done, line: DSFeed.line(seam.line, byline)) {
@@ -1877,14 +1877,14 @@ struct ApprovalCard: View {
 
 /// One grid cell (mock P1): the image, title riding the bottom edge over a
 /// scrim, day pill on the first photo of each day.
-/// One tile in a room's picture grid (prd §910): the picture in the ROOM'S
+/// One tile in a room's picture grid: the picture in the ROOM'S
 /// shape, and the caption UNDER it, never on it.
 ///
 /// Until §910 the cell was a 148pt landscape crop of whatever it held, with
 /// the day in a black capsule on its top corner and the title on a gradient
 /// over its foot. A phone screen is portrait, so the crop showed the middle
 /// band of every screenshot and lost the chrome that names one; the capsule
-/// was a third pill next to `Chip` and `DSStamp` (§746), carrying a fact the
+/// was a third pill next to `Chip` and `DSStamp`, carrying a fact the
 /// day header now carries; and the scrim put text over the one row you read
 /// by looking. The day pill is gone with the grid's own days (the tiles stand
 /// under the rows' header now), and the caption is `subhead15` under the
@@ -1893,7 +1893,7 @@ struct PhotoCell: View {
     /// The room's cell shape: the picture the room holds decides it, not the
     /// cell.
     enum Shape {
-        /// A photograph — a square, centred: Media's every picture (prd §1055),
+        /// A photograph — a square, centred: Media's every picture,
         /// Snapchat memories, and a wordless picture post. (A screenshot's own
         /// 3:4 tile left with the Photos room, prd §1059.)
         case square
@@ -1930,7 +1930,7 @@ struct PhotoCell: View {
     /// another tile has one reserves the line on all three, so the three
     /// pictures keep one height.
     var reservesCaption = false
-    /// This tile's picture is one frame of a video (2026-08-18, prd §396).
+    /// This tile's picture is one frame of a video (2026-08-18).
     /// Passed in rather than derived here, because the two rooms that can hold
     /// one answer the question differently — a connected folder by the file's
     /// own extension, an imported X archive by the tag the importer stamped —
@@ -1985,7 +1985,7 @@ struct PhotoWell: View {
     let thing: Thing
     var size: CGFloat?   // nil = fill available
     /// Which part of a picture that overflows the well survives the crop, in
-    /// fill mode (prd §910): a screenshot keeps its top, a photograph its
+    /// fill mode: a screenshot keeps its top, a photograph its
     /// centre. Ignored by the sized (square) mode, which is a mark.
     var anchor: Alignment = .center
     @State private var image: UIImage?
@@ -2085,7 +2085,7 @@ struct PhotoWell: View {
         if let ref = thing.sourceRef, ref.hasPrefix("files:") { return }
         // Only a Photos asset is left, and it is named by its reference. The
         // stored bytes above are read first because a thing with NO reference
-        // can carry them: a note's picture (prd §974) drew the placeholder
+        // can carry them: a note's picture drew the placeholder
         // forever when this guard stood at the top.
         guard let ref = thing.sourceRef else { return }
         let assetID = ref.replacingOccurrences(of: "phasset:", with: "")
@@ -2135,7 +2135,7 @@ struct TakeawayCard: View {
     }
 
     @ViewBuilder private var liveBody: some View {
-        // ONE ANATOMY (prd §744): the source's name was a 12pt eyebrow over a
+        // ONE ANATOMY: the source's name was a 12pt eyebrow over a
         // heading; the mark says the source, the title is the name.
         DSFeedRow(name: thing.title,
                   line: DSFeed.line(thing.content), lineLines: 3) {
@@ -2170,7 +2170,7 @@ struct ExcerptRow: View {
     /// every scheme-less or normalized link (NSDataDetector rewrites what it
     /// matches).
     ///
-    /// The excerpt starts BELOW the title's own line (prd §398, 2026-08-17).
+    /// The excerpt starts BELOW the title's own line (2026-08-17).
     /// Every importer that names an entry after its opening line — Day One,
     /// Apple Journal, Obsidian, a shared Apple Note — stores the whole body,
     /// so this row drew that line at body size and then immediately again at
@@ -2185,7 +2185,7 @@ struct ExcerptRow: View {
         }
         // A chat's transcript is stored oldest first, so its line is the
         // conversation's END — the latest messages, not the first of the last
-        // sixty the importer kept (prd §1005).
+        // sixty the importer kept.
         if thing.kind == .chat {
             let messages = text.split(separator: "\n").map(String.init)
             return messages.suffix(lines).joined(separator: "\n")
@@ -2204,13 +2204,13 @@ struct ExcerptRow: View {
     }
 
     @ViewBuilder private var liveBody: some View {
-        // ONE ANATOMY (prd §744): the excerpt is the line, clamped at `lines`.
+        // ONE ANATOMY: the excerpt is the line, clamped at `lines`.
         DSFeedRow(name: thing.title,
                   line: DSFeed.line(excerpt),
                   lineLines: lines) {
             BridgeIcon(name: thing.source, size: DS.Mark.row)
         } trailing: {
-            // No age and no length (prd §902): a count is not a fact you
+            // No age and no length: a count is not a fact you
             // decide on, and the day header says when.
             EmptyView()
         } below: {
@@ -2244,7 +2244,7 @@ struct ExcerptRow: View {
 ///
 /// FAILS CLOSED, and that asymmetry is the whole design. A video that reads as
 /// a photo is exactly today's behaviour — no worse. A photo wearing a video
-/// mark is a claim the record cannot support (§83), on the row where it would
+/// mark is a claim the record cannot support, on the row where it would
 /// be believed instantly. So an unrecognised host, an unparseable URL, and a
 /// service that re-homes its posters all resolve to "not a video".
 enum PosterFrame {
@@ -2326,7 +2326,7 @@ struct ReadingRow: View {
     }
 
     @ViewBuilder private var liveBody: some View {
-        // ONE ANATOMY (prd §744): the 56pt art on the left becomes a tile.
+        // ONE ANATOMY: the 56pt art on the left becomes a tile.
         DSFeedRow(name: thing.title, line: DSFeed.line(domain)) {
             BridgeIcon(name: thing.source, size: DS.Mark.row)
         } trailing: {
@@ -2346,7 +2346,7 @@ struct ReadingRow: View {
 
 
 
-// MARK: - App Store Connect — the review row (2026-08-06, prd §324)
+// MARK: - App Store Connect — the review row (2026-08-06)
 
 /// A customer review, in the room that holds it.
 ///
@@ -2385,7 +2385,7 @@ struct AppReviewRow: View {
     }
 
     @ViewBuilder private var liveBody: some View {
-        // ONE ANATOMY (prd §744): it had no lead at all.
+        // ONE ANATOMY: it had no lead at all.
         DSFeedRow(name: thing.title, line: DSFeed.line(bodyText), lineLines: 6) {
             BridgeIcon(name: thing.source, size: DS.Mark.row)
         } trailing: {
@@ -2399,7 +2399,7 @@ struct AppReviewRow: View {
     }
 }
 
-// MARK: - The row's long-press preview (prd §412a, 2026-08-20)
+// MARK: - The row's long-press preview (2026-08-20)
 
 /// What the feed row had to leave out, shown while your finger is still down.
 ///
@@ -2458,7 +2458,7 @@ struct RowPeek: View {
     @ViewBuilder private var liveBody: some View {
         VStack(alignment: .leading, spacing: DS.Space.s3) {
             HStack(spacing: DS.Space.s2) {
-                // A note of yours wears the note, as its row does (prd §978).
+                // A note of yours wears the note, as its row does.
                 BridgeIcon(name: thing.source, size: DS.Mark.badge,
                            symbol: BridgeIcon.noteSymbol(for: thing))
                 Text(thing.source)
@@ -2503,7 +2503,7 @@ struct RowPeek: View {
     }
 
     /// The picture, by where its bytes live. A remote URL rides `RemoteArt` at
-    /// the 16:9 the media rooms already use (§219/§254 — one size for "a picture
+    /// the 16:9 the media rooms already use (one size for "a picture
     /// worth looking at", never a second invented here); stored bytes and
     /// screenshots ride `PhotoWell`, which brings its own liveness guard AND the
     /// `redactionReasons` opt-out — load-bearing here, because a screenshot is
@@ -2528,7 +2528,7 @@ struct RowPeek: View {
     /// is §398's own double-read defect arriving on a new surface.
     private var excerpt: String? {
         // A note of yours reads as its cover does: circles, never a list's
-        // `- [ ]` markdown (prd §982).
+        // `- [ ]` markdown.
         if Pinboard.isNote(thing), thing.kind == .note {
             guard !NoteLock.isLocked(thing) else { return nil }
             let body = NotePreview.body(title: thing.title, content: thing.content)

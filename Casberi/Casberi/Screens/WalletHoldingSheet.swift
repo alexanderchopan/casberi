@@ -7,7 +7,7 @@ import SwiftUI
 /// into Move, Round-ups and Aztec did nothing. One rule now: a tap on any
 /// holding opens its page, which says what it is and where, and lists only
 /// the verbs that work for that place; the long press offers the same verbs.
-/// A public token keeps its own page (`WalletTokenSheet`, prd §1670), which
+/// A public token keeps its own page (`WalletTokenSheet`), which
 /// itemizes networks; this is every other holding's, one place each.
 struct WalletHolding: Identifiable, Equatable {
     /// "lent:<aToken>", "private:<row>", "railgun:<id>", "aztec:<id>", "roundups".
@@ -21,11 +21,11 @@ struct WalletHolding: Identifiable, Equatable {
     /// Its dollars, nil while hidden or unpriced: the page says them whole,
     /// "$1,116", as the token page does, where the row said "$1K".
     var usd: Double? = nil
-    /// How many, with its unit, beside the dollars (prd §2060).
+    /// How many, with its unit, beside the dollars.
     var amount: String? = nil
-    /// The row's own line: network · fact · place (prd §1718).
+    /// The row's own line: network · fact · place.
     let line: String
-    /// Aztec's own ink on its line (prd §1779).
+    /// Aztec's own ink on its line.
     var aztec = false
     let verbs: [Verb]
 
@@ -41,7 +41,7 @@ struct WalletHolding: Identifiable, Equatable {
         case poolsSwap(symbol: String)
         case aztecSend
         case tacitSend
-        /// Withdraw from a Tacit farm (prd §2006), by its pool's LP-share id.
+        /// Withdraw from a Tacit farm, by its pool's LP-share id.
         case tacitFarmWithdraw(lpAsset: String)
         /// Add to Starfish from your account (2026-12-16): ETH, or a token
         /// bought with ETH (2026-12-17).
@@ -78,7 +78,7 @@ struct WalletHolding: Identifiable, Equatable {
             }
         }
 
-        /// The glyphs the token page wears for the same verbs (§1684).
+        /// The glyphs the token page wears for the same verbs.
         var icon: String {
             switch self {
             case .lendWithdraw, .tacitFarmWithdraw, .starfishTakeOut: "arrow.down"
@@ -95,7 +95,7 @@ struct WalletHoldingSheet: View {
     let holding: WalletHolding
     /// One of its moves, opened as its own sheet.
     let open: (Thing) -> Void
-    /// Runs the verb once this sheet has gone (one sheet at a time, §872).
+    /// Runs the verb once this sheet has gone (one sheet at a time).
     let act: (WalletHolding.Verb) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var pending: WalletHolding.Verb?

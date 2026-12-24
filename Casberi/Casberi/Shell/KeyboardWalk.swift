@@ -36,7 +36,7 @@ struct KeyboardWalk: ViewModifier {
     /// split stays in the one place that already decides it.
     let open: (String) -> Void
     /// A row id back to its model, resolved against the LIVE corpus at the
-    /// moment of the keypress (prd §631). The shell holds ids and never models
+    /// moment of the keypress. The shell holds ids and never models
     /// — a `[Thing]` parked on `chrome` is the 2026-07-24 crash class — so the
     /// three row verbs that need a `Thing` ask the page that has the query.
     /// Returns nil for a row the corpus no longer has, which is an ordinary
@@ -109,7 +109,7 @@ struct KeyboardWalk: ViewModifier {
     }
 }
 
-/// What you can do to the row the ring is on (prd §631): ⌘C, Space, and the
+/// What you can do to the row the ring is on: ⌘C, Space, and the
 /// preview Space raises. Split from `KeyboardWalk` because the two are
 /// different questions — and because one chain of nine observers is more than
 /// the Swift type checker will solve in reasonable time, which is a real
@@ -124,8 +124,8 @@ private struct WalkRowVerbs: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            // ⌘C (prd §631). The clipboard write is `DSPasteboard.copy`, so a
-            // row expires like everything else this app copies (§277), and the
+            // ⌘C. The clipboard write is `DSPasteboard.copy`, so a
+            // row expires like everything else this app copies, and the
             // outcome is FLASHED — a copy that silently did nothing is the
             // failure this repo's honesty rule exists for, and a row with
             // neither a link nor words is a real case (an untitled capture

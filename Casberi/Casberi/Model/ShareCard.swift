@@ -9,7 +9,7 @@ import UIKit
 /// thread, a mail, a post, and is the only thing about Casberi the person on
 /// the other end sees. So it is drawn on the ink sheet (the solid black
 /// sheets are the identity, not the theme of the day), it carries the thing's
-/// own words and never a model's (§645), and it draws no figure a reader
+/// own words and never a model's, and it draws no figure a reader
 /// could act on — no balance, no address (§83 applied outward).
 ///
 /// `Model` is pure and built once on the main actor from a live `Thing`;
@@ -32,7 +32,7 @@ enum ShareCard {
         let source: String
         /// The seat's spoken name, for the eyebrow.
         let sourceName: String
-        /// A post leads with its author (prd §756); nil for anything else.
+        /// A post leads with its author; nil for anything else.
         let author: String?
         let day: String
         let title: String
@@ -56,15 +56,15 @@ enum ShareCard {
         var bars: [Int]? = nil
         /// A workout's measurements: (value, unit), drawn as columns.
         var stats: [(String, String)] = []
-        /// A highlight (prd §1020): the title is a quoted passage and the
+        /// A highlight: the title is a quoted passage and the
         /// words name the page, so the statement may run long.
         var quote = false
-        /// A folder's things (prd §1021), each a mark and a one-line title.
+        /// A folder's things, each a mark and a one-line title.
         var rows: [Row] = []
         /// The eyebrow's mark when it is not the seat's: a note's glyph in
-        /// the brand pink (§976a), a folder's, a highlight's.
+        /// the brand pink, a folder's, a highlight's.
         var symbol: String? = nil
-        /// A voice note's waveform (prd §1024): the player's 32 bars, read
+        /// A voice note's waveform: the player's 32 bars, read
         /// off the bytes after the model is built, and its length as drawn
         /// on the row ("0:42"). The card draws every bar solid: no playhead.
         var wave: [CGFloat]? = nil
@@ -91,7 +91,7 @@ enum ShareCard {
         let body = isPost ? post : (stats.isEmpty ? bodyWords(thing, link: link) : "")
         // A post's title is `titleLine()`'s 80-character clamp of the same
         // words, so the card draws the words once, as the statement. Any
-        // other title splits at its one seam (prd §915): the name is the
+        // other title splits at its one seam: the name is the
         // statement, the qualifier leads the words.
         let seam = TitleSeam.split(thing.title)
         let title = isPost ? "" : seam.name
@@ -122,7 +122,7 @@ enum ShareCard {
                      length: voiceLength(thing))
     }
 
-    /// A highlight's card (prd §1020): the passage in quotation marks as
+    /// A highlight's card: the passage in quotation marks as
     /// the statement, the page it came from as the line under it, and the
     /// page's link as the second share item.
     @MainActor
@@ -157,7 +157,7 @@ enum ShareCard {
             && (thing.audio?.isEmpty == false)
     }
 
-    /// The recording as a file for the share sheet (prd §1024): the kept
+    /// The recording as a file for the share sheet: the kept
     /// `.m4a` bytes under the note's name in a temporary folder of their
     /// own. A `Transferable` case could not carry it — the sheet types every
     /// item of one `Transferable` by its first representation, so the
@@ -174,7 +174,7 @@ enum ShareCard {
         return url
     }
 
-    /// The waveform, read off the bytes (prd §1024). Off main; nil when the
+    /// The waveform, read off the bytes. Off main; nil when the
     /// bytes will not decode, and the card then draws no strip.
     static func wave(for audio: Data) async -> [CGFloat]? {
         await VoiceEnvelope.read(url: nil, data: audio)?.bars
@@ -224,7 +224,7 @@ enum ShareCard {
     /// The pictures, fetched: stored pixels are already in the model; a
     /// thing with `previewImageData` but no decoded bitmap is decoded here,
     /// off main; remote art and a face go through the shared URL cache. One
-    /// fetch each, when the card is drawn (`ShareCardWarm`, prd §1371).
+    /// fetch each, when the card is drawn (`ShareCardWarm`).
     static func fetchingPictures(_ model: Model, storedPixels: Data?) async -> Model {
         var out = model
         if out.picture == nil, let data = storedPixels {
@@ -249,7 +249,7 @@ enum ShareCard {
         request.cachePolicy = .returnCacheDataElseLoad
         request.timeoutInterval = 8
         // A picture the card fetches is a host reached, so it is a receipt
-        // like every other read (prd §277, `receipts-coverage-audit.py`).
+        // like every other read (`receipts-coverage-audit.py`).
         NetworkLedger.shared.record(request)
         guard let (data, _) = try? await URLSession.shared.data(for: request) else { return nil }
         return await Task.detached(priority: .userInitiated) { UIImage(data: data) }.value
@@ -304,15 +304,15 @@ enum ShareCard {
 /// the article. Two items, and each target takes all it can.
 ///
 /// The items are UIKit objects for `UIActivityViewController`, never a
-/// `Transferable` through `ShareLink` (prd §1193). CoreTransferable writes
+/// `Transferable` through `ShareLink`. CoreTransferable writes
 /// `public.url` as a property list (`[url, "", {}]`) however the
-/// representation is declared: a proxied `URL` did (§1018), and so did a
+/// representation is declared: a proxied `URL` did, and so did a
 /// `DataRepresentation` of the URL's own bytes, and X posted the plist as
 /// the text both times. A real `URL` handed to the activity controller
 /// reaches a share extension as an `NSURL`, the way every app's link does.
 ///
 /// A thing with no link offers its title as text instead — never the app's
-/// own site in place of a link the thing does not have (§83).
+/// own site in place of a link the thing does not have.
 enum ShareCardPart {
     /// The items for one card: the card, then the link when there is one,
     /// else the words.

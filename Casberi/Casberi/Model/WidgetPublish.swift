@@ -3,9 +3,9 @@ import SwiftData
 import WidgetKit
 import SwiftUI
 
-/// Fills the app group the widgets read from (2026-08-14, prd §382): Home's
-/// balance (§1881, published by Home), your newest notes, today's Feed as
-/// Home's Activity rows and the Watchlist (§1881).
+/// Fills the app group the widgets read from (2026-08-14): Home's
+/// balance (published by Home), your newest notes, today's Feed as
+/// Home's Activity rows and the Watchlist.
 ///
 /// Everything here already existed as a reading the app computes anyway —
 /// the figures Home prints, the Watchlist's prices — and was simply never
@@ -30,7 +30,7 @@ enum WidgetPublish {
         guard let group = UserDefaults(suiteName: SharedStore.appGroup) else { return }
         let things = things.live
         // The Wallet tile is Home's own figures, published by Home as it
-        // draws them (`home(_:)`, prd §1881), never re-derived here.
+        // draws them (`home(_:)`), never re-derived here.
         watchlist(group)
 
         if WidgetPayload.write(notes(context: context), key: WidgetNotes.key,
@@ -47,9 +47,9 @@ enum WidgetPublish {
         sweepRetired(group)
     }
 
-    /// The payloads of widgets that no longer exist: the hero (§877), the
+    /// The payloads of widgets that no longer exist: the hero, the
     /// Today and kept-ask tiles with the pictures the Today rows led with
-    /// (2026-10-01), the Category widget (§1210) — plus the brief's request
+    /// (2026-10-01), the Category widget — plus the brief's request
     /// flag. Cleared rather than left in the app group forever; a no-op once
     /// they are gone.
     static let retiredKeys = ["widget.lede", "widget.ledeAt", "widget.themes", "widget.themesAt",
@@ -59,14 +59,14 @@ enum WidgetPublish {
                               "widget.safe", "widget.safeAt",
                               "widget.requests", "widget.requestsAt",
                               "widget.people", "widget.peopleAt",
-                              // The Category widget's shelves (§1210).
+                              // The Category widget's shelves.
                               "widget.shelves", "widget.shelvesAt",
-                              // The Watchlist widget, gone with Markets (§1529);
-                              // it came back on `widget.watch` (§1881).
+                              // The Watchlist widget, gone with Markets;
+                              // it came back on `widget.watch`.
                               "widget.watchlist", "widget.watchlistAt",
                               // The wallet's line and week's flow, and the
                               // Feed's counts, replaced by Home's figures and
-                              // Activity's rows (§1881).
+                              // Activity's rows.
                               "widget.wallet", "widget.walletAt", "widget.flow", "widget.flowAt",
                               "widget.feed", "widget.feedAt",
                               // The Daily Brief quick action's and the brief
@@ -86,7 +86,7 @@ enum WidgetPublish {
         }
     }
 
-    /// The Notes widget's shelf (prd §1210): your two newest notes.
+    /// The Notes widget's shelf: your two newest notes.
     ///
     /// Notes reads its own fetch — the room's `source == "You"` — because a
     /// note from March is still the newest note, and the newest-600 slice of a
@@ -103,11 +103,11 @@ enum WidgetPublish {
                            glyph: "note.text", rows: rows(notes, stamp: { $0.capturedAt }))
     }
 
-    /// The Feed tile's rows (prd §1881, after §1864): each app's newest thing
+    /// The Feed tile's rows (after §1864): each app's newest thing
     /// today, newest first, as Home's Activity draws it, and how many more
     /// came. Over the caller's newest-600 slice, the slice the Feed's day
-    /// reads. No money (§1208 item 7): the Wallet and Markets are
-    /// left out, so Hide balances (§374) has nothing to withhold here; a thing
+    /// reads. No money: the Wallet and Markets are
+    /// left out, so Hide balances has nothing to withhold here; a thing
     /// with no category (a note of yours) is the Notes tile's.
     static func feed(things: [Thing], now: Date = .now) -> WidgetFeed {
         let calendar = Calendar.current
@@ -159,11 +159,11 @@ enum WidgetPublish {
         }
     }
 
-    /// Home's balance for the Wallet tile (prd §1881), handed over by Home
+    /// Home's balance for the Wallet tile, handed over by Home
     /// from the figures it draws (`FeedScreen.homeWidgetFigures`), so the tile
     /// and Home can never state two totals. Reloads only on a change.
     static func home(_ figures: WidgetWalletHome?) {
-        // No wallet tile on the Mac (prd §1893).
+        // No wallet tile on the Mac.
         #if targetEnvironment(macCatalyst)
         return
         #else
@@ -176,11 +176,11 @@ enum WidgetPublish {
         #endif
     }
 
-    /// Your first four watched tokens and the day's move of each (prd §1881),
+    /// Your first four watched tokens and the day's move of each,
     /// read off what Home's Watchlist row reads. Called on every foreground
     /// and again when the prices land (`WatchlistPrices.refreshIfStale`).
     static func watchlist(_ group: UserDefaults? = UserDefaults(suiteName: SharedStore.appGroup)) {
-        // No Watchlist tile on the Mac (prd §1893).
+        // No Watchlist tile on the Mac.
         #if targetEnvironment(macCatalyst)
         let mac = true
         #else

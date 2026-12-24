@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// WHEN A THING LANDED IN THIS PROCESS (prd §901b, 2026-09-25 — user: "the
+/// WHEN A THING LANDED IN THIS PROCESS (2026-09-25 — user: "the
 /// tile morphs into the category glyph and then back but i don't notice it.
 /// is it live" → "why wouldn't we want to fix it?").
 ///
@@ -21,8 +21,8 @@ import SwiftData
 /// so the two clocks agree to the frame. Process-local on purpose: "landed
 /// while you look" is a fact about this launch, so it is not a stored
 /// property — no schema version, no CloudKit deploy — and a row materialised
-/// from the store carries no stamp, so the corpus you open to stays at rest
-/// (§901). A thing synced in from another device carries none either (no
+/// from the store carries no stamp, so the corpus you open to stays at rest.
+/// A thing synced in from another device carries none either (no
 /// save here); that is the one landing this cannot see.
 ///
 /// Bounded: entries older than `keep` are pruned on every write, so a
@@ -31,10 +31,10 @@ import SwiftData
 /// is furniture, not news.
 ///
 /// Installed once, from `RootShell`, beside `SaveCoalescer.holdForHand`.
-/// Nothing is called out to inside the lock (prd §721).
+/// Nothing is called out to inside the lock.
 enum LandingLedger {
     /// How long a landing is remembered — past `LeadCycle.freshWindow`, with
-    /// room for a coalesced save held for a still hand (prd §725).
+    /// room for a coalesced save held for a still hand.
     static let keep: TimeInterval = 60
 
     /// True while the demo pours; a poured row is not a landing.

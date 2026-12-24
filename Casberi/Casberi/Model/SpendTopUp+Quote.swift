@@ -1,6 +1,6 @@
 import Foundation
 
-/// The swap Spend signs before it pays (prd §1666): what `held` sells for at
+/// The swap Spend signs before it pays: what `held` sells for at
 /// least `cost` USDC on Base, quoted by the pools (and Across, from
 /// Ethereum), proven by the same simulation every swap is before Face ID.
 extension SpendTopUp {

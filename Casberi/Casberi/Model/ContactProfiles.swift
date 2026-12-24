@@ -1,7 +1,7 @@
 import Foundation
 
 /// What a book address says about ITSELF on web3.bio's `/profile` read — its
-/// bio and the handles its name records link (prd §1025). The Addresses index
+/// bio and the handles its name records link. The Addresses index
 /// turns those into "Same person?" suggestions (`ContactSuggest.claimed`); it
 /// never merges on them, because a text record is whatever its owner typed.
 ///

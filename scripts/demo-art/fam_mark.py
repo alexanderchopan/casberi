@@ -1,4 +1,4 @@
-"""fam_mark — made app icons for the demo's own apps (prd §1338).
+"""fam_mark — made app icons for the demo's own apps.
 
 The demo's Privy rows named six real products and drew the stack glyph for
 every one, because the demo never reads Privy's logos. Real names would want

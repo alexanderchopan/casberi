@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi App Store Connect self-test — verifies the SHIPPED pure logic behind
-# the App Store Connect bridge (prd §323, 2026-08-06):
+# the App Store Connect bridge (2026-08-06):
 #
 #   Casberi/Casberi/Model/AppStoreConnectBridge.swift
 #     — ASCJWT           (the claim set, base64url, and the pasted .p8)
@@ -106,7 +106,7 @@ done
 grep -qE 'IngestSupport\.(getJSON|getJSONStatus)\(' "$ASC" \
   || { echo "✗ AppStoreConnectBridge.swift no longer reads through IngestSupport's GET funnel"; exit 1; }
 
-# --- the REQUEST, pinned against Apple's OpenAPI spec (prd §849) ------------
+# --- the REQUEST, pinned against Apple's OpenAPI spec ------------
 # This harness tested shaping and asserted nothing about the URLs, which is why
 # a build read that had NEVER succeeded passed it every night for six weeks.
 # Apple's spec (4.4.1) lists exactly two parameters on the relationship route
@@ -145,12 +145,12 @@ grep -qF 'releaseNotes' "$CODE" \
 # fails on every legitimate edit, and the pressure that creates is to weaken
 # the guard rather than keep the promise.
 #
-# ANCHORED ON THE COPY A PERSON READS (prd §799, 2026-09-17). This read
+# ANCHORED ON THE COPY A PERSON READS (2026-09-17). This read
 # `TokenBridge.canLine` until the wordiness sweep asked who draws it: `can`
 # reaches one screen, `BridgeDetailScreen`, and only a seat with no routed
 # screen lands there — the demo's. So the sentence this guard protected was
 # never on anyone's screen. It reads `NetworkReach`'s App Store Connect
-# purpose now, which Settings draws (§702), and the promise it names is one a
+# purpose now, which Settings draws, and the promise it names is one a
 # person can actually check. Scoped to this service's own Endpoint block for
 # the standing reason: a conduct guard keyed on prose must be anchored to the
 # thing it guards, never to a literal another seat also carries.
@@ -192,7 +192,7 @@ grep -q 'derRepresentation' "$CODE" \
   && { echo "✗ derRepresentation appeared — Apple would refuse every token"; exit 1; }
 
 # A key with no key ID mints a token Apple refuses. `TokenBridge.connected`
-# only sees the key, so this is the check that keeps the seat honest (§83).
+# only sees the key, so this is the check that keeps the seat honest.
 grep -q 'storedKey != nil && !storedKeyID.isEmpty' "$ASC" \
   || { echo "✗ ASCAuth.configured no longer requires a key ID — the seat would read connected and 401"; exit 1; }
 
@@ -230,12 +230,12 @@ grep -q 'thing.dueAt = expires' "$ASC" \
 grep -qi 'reconcileASC\|reconcileAppStore' "$BRIDGES" \
   && { echo "✗ an App Store Connect reconcile pass appeared — every row here should be final"; exit 1; }
 
-# --- the standing's words (prd §324; the head itself deleted 2026-10-01) -----
+# --- the standing's words (the head itself deleted 2026-10-01) -----
 ROOM="Casberi/Casberi/Model/ASCRoom.swift"
-# The one title seam (prd §915): every ASCShape title is `object — qualifier`.
+# The one title seam: every ASCShape title is `object — qualifier`.
 SEAM="Casberi/Casberi/Model/TitleSeam.swift"
 SCREEN="Casberi/Casberi/Screens/AppStoreConnectScreen.swift"
-# FeedScreen is split across files (prd §718). Checks read the room as ONE text,
+# FeedScreen is split across files. Checks read the room as ONE text,
 # so a guard can neither fail nor pass because its code moved next door.
 FEED_DIR="$(mktemp -d -t feedscreen)"
 FEED="$FEED_DIR/FeedScreen.swift"
@@ -252,7 +252,7 @@ done
 grep -q 'observed = true' "$ASC" \
   || { echo "✗ ASCStanding.observed is never set — the head would quote a duration it never watched"; exit 1; }
 grep -q 'if standing.observed,' "$SCREEN" \
-  || { echo "✗ the setup screen no longer gates its duration on observed (§83)"; exit 1; }
+  || { echo "✗ the setup screen no longer gates its duration on observed"; exit 1; }
 
 # ONLY THE NEWEST BUILD MAY CARRY AN EXPIRY ROW. Without this every build in
 # the window lands one, and a superseded build's death sits in the feed beside
@@ -260,18 +260,18 @@ grep -q 'if standing.observed,' "$SCREEN" \
 grep -q 'mayExpire: index == 0' "$ASC" \
   || { echo "✗ every build can land an expiry row again — the feed fills with superseded deadlines"; exit 1; }
 
-# THE ROOM DRAWS NO HEAD CARD (prd §749). Its room covers its newest row like
+# THE ROOM DRAWS NO HEAD CARD. Its room covers its newest row like
 # every room without a visualization, and the head's model is deleted
 # (2026-10-01). A card coming back is the text head the user rejected.
 ! grep -q 'AppStoreConnectRoomCard(' "$FEED" \
-  || { echo "✗ the App Store Connect head card is drawn again — the room covers its newest row (§749)"; exit 1; }
+  || { echo "✗ the App Store Connect head card is drawn again — the room covers its newest row"; exit 1; }
 [ ! -f Casberi/Casberi/Screens/AppStoreConnectRoomCard.swift ] \
-  || { echo "✗ AppStoreConnectRoomCard.swift is back (§749)"; exit 1; }
+  || { echo "✗ AppStoreConnectRoomCard.swift is back"; exit 1; }
 # …and the review row, for the same reason.
 grep -q 'AppReviewRow(thing: thing)' "$FEED" \
   || { echo "✗ reviews no longer render as their own row — the words go back to being invisible"; exit 1; }
 
-# THE REJECTION ALARM (prd §324). Only the ALARMING verdicts may notify — an
+# THE REJECTION ALARM. Only the ALARMING verdicts may notify — an
 # approval is welcome news you will see the moment you open anything, and §306
 # spent a whole ruling on not spending the right-hand slot for good news. The
 # classifier reads the STATE out of the ref rather than the title's prose, so
@@ -319,7 +319,7 @@ pieces = [
     "enum IngestSupport {",
     grab(support, "static func titleLine"),
     "}\n",
-    # `ASCShape.appIcon` (prd §714) reads a build row through `ASCFetch`'s
+    # `ASCShape.appIcon` reads a build row through `ASCFetch`'s
     # field reader. The enum as a whole does network reads through
     # `IngestSupport.getJSON`, so only the pure reader is taken — the
     # `titleLine` precedent above, still the shipped function and never a copy.
@@ -512,7 +512,7 @@ check("DEVELOPER_REJECTED is NOT news — you pressed Reject",
 check("DEVELOPER_REMOVED_FROM_SALE is NOT news — you pulled it",
       !ASCVersionState.developerRemovedFromSale.isNews)
 // TRANSIENT. Resolves itself in minutes; a row would be stale before you read
-// it (§216).
+// it.
 check("PROCESSING_FOR_DISTRIBUTION is NOT news",
       !ASCVersionState.processingForDistribution.isNews)
 check("PROCESSING_FOR_APP_STORE is NOT news",
@@ -576,7 +576,7 @@ check("an unknown processing state → nil", ASCBuildState.parse("QUARANTINED") 
 
 // ── titles, and the ruling behind them ─────────────────────────────────────
 // The version is the OBJECT and the verdict its qualifier after the seam,
-// drawn on the row's line (prd §915) — §303's "the verdict leads" is kept
+// drawn on the row's line — §303's "the verdict leads" is kept
 // by `TitleSeam.join`, which clamps the name so the verdict is whole.
 print("ASCShape — the version leads, the verdict is on the line")
 check("a rejection carries its verdict after the seam",
@@ -600,7 +600,7 @@ check("five stars",  ASCShape.stars(5) == "★★★★★")
 check("one star",    ASCShape.stars(1) == "★☆☆☆☆")
 check("three stars", ASCShape.stars(3) == "★★★☆☆")
 // Nil rather than a clamp: five empty stars for an unreadable rating is a
-// zero-star review that nobody wrote (§83).
+// zero-star review that nobody wrote.
 check("nil → nil",   ASCShape.stars(nil) == nil)
 check("0 → nil",     ASCShape.stars(0) == nil)
 check("6 → nil",     ASCShape.stars(6) == nil)
@@ -631,14 +631,14 @@ check("an expiry names no date (the dueAt carries it)",
 check("a missing build number leaves no dangling word",
       ASCShape.buildLabel(app: "Casberi", build: "") == "Casberi")
 
-// ── the 80-char clamp, which is WHY the verdict leads (prd §303) ────────────
+// ── the 80-char clamp, which is WHY the verdict leads ────────────
 print("the 80-char clamp — the ruling as a test")
 let longApp = "Internal Platform Services Companion"
 let longVersion = "2026.8.6-release-candidate-with-a-long-name"
 let composed = ASCShape.versionTitle(app: longApp, version: longVersion, state: .rejected)
 check("the joined title really would overflow (or this proves nothing)",
       "\(longApp) \(longVersion) — Rejected".count > 80)
-// §915: `join` clamps the NAME, so the verdict is whole on the line and the
+// `join` clamps the NAME, so the verdict is whole on the line and the
 // title line has nothing left to cut.
 check("composed, the verdict SURVIVES after the seam", composed.hasSuffix(" — Rejected"))
 check("composed, the name is truncated (so the clamp really ran)", composed.contains("…"))
@@ -657,7 +657,7 @@ let clampedReview = IngestSupport.titleLine(longReview)
 check("a one-star review keeps its star through the clamp",
       clampedReview.contains("— ★☆☆☆☆"))
 
-// ── the standing's words (prd §324) ───────────────────────────────────────────────
+// ── the standing's words ───────────────────────────────────────────────
 print("ASCRoom.days — whole CALENDAR days, not seconds/86400")
 let cal = Calendar(identifier: .gregorian)
 func at(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 12) -> Date {
@@ -671,7 +671,7 @@ check("11pm → 1am next day is 1, not 0",
       ASCRoom.days(from: at(2026, 8, 6, 23), to: at(2026, 8, 7, 1), calendar: cal) == 1)
 check("the past is negative", ASCRoom.days(from: at(2026, 8, 6), to: at(2026, 8, 1), calendar: cal) == -5)
 
-print("ASCRoom.waitLabel — a duration we didn't watch is NOT shown (§83)")
+print("ASCRoom.waitLabel — a duration we didn't watch is NOT shown")
 // The whole point: on first connect a version in review since Tuesday reads as
 // zero, and "In review · 0 days" is a confident wrong answer.
 check("nil days → nil",  ASCRoom.waitLabel(days: nil) == nil)
@@ -811,7 +811,7 @@ mutate "your own submit announced as news" \
   '        case .waitingForReview:           String(localized: "Waiting for review")
         case .prepareForSubmission, .readyForReview,'
 
-# 8. A transient state landing — a row stale before it is read (§216).
+# 8. A transient state landing — a row stale before it is read.
 mutate "an in-flight build landed" \
   'var terminal: Bool { self != .processing }' \
   'var terminal: Bool { true }'

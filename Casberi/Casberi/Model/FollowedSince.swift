@@ -1,6 +1,6 @@
 import Foundation
 
-/// **WHAT A WALLET YOU FOLLOW DID SINCE YOU LAST LOOKED (prd §1969).**
+/// **WHAT A WALLET YOU FOLLOW DID SINCE YOU LAST LOOKED.**
 /// Following's rows say one line of news, never a balance first: "Swapped ETH
 /// for USDC", "29 moves", or "Nothing new since Tuesday".
 ///
@@ -25,7 +25,7 @@ enum FollowedSince {
     /// One move in a few words, its amount left to its row: "Swapped ETH for
     /// USDC", "Deposited USDC into Morpho", "Received ETH from Mom".
     static func phrase(_ title: String) -> String? {
-        // The row's name left its verb to the glyph (prd §1987); a line has
+        // The row's name left its verb to the glyph; a line has
         // no glyph, so the phrase says it: "Swapped ETH for USDC".
         if let swap = WalletRowWords.swap(title) {
             return "Swapped " + swap.name.replacingOccurrences(of: " → ", with: " for ")

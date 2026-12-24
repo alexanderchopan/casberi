@@ -1,11 +1,11 @@
 import Foundation
 import Observation
 
-/// **YOUR RAILGUN POCKET (prd §1713).** The private balance for any token
+/// **YOUR RAILGUN POCKET.** The private balance for any token
 /// on Ethereum other than ETH and USDC: a Railgun wallet that belongs to your
 /// account (the Safe on this phone), opened in `RailgunEngine`.
 ///
-/// **One root, as the rest of private money (prd §1562).** The wallet's
+/// **One root, as the rest of private money.** The wallet's
 /// phrase is made from 32 bytes of your private root (`.railgunWallet`) and
 /// the SDK's encryption key from another 32 (`.railgunDatabase`), so a new
 /// phone with the root in iCloud Keychain gets the same wallet back. They are
@@ -37,7 +37,7 @@ enum RailgunPocket {
 
     enum Failure: Error, Equatable {
         case noAccount, noRoot, curve
-        /// Handed over and not in a block after four minutes (prd §1895).
+        /// Handed over and not in a block after four minutes.
         case notMined
         /// In a block, and reverted: nothing moved but its gas.
         case failedOnChain
@@ -47,7 +47,7 @@ enum RailgunPocket {
         case notRailgun
         case nothingSpendable
         case notWritten
-        /// No broadcaster answered on Waku (prd §1721 item 3).
+        /// No broadcaster answered on Waku.
         case noBroadcaster
         /// The wallet holds none of the tokens a broadcaster takes its fee in.
         case noFeeToken
@@ -58,11 +58,11 @@ enum RailgunPocket {
         /// The broadcaster asked a fee past its ceiling (security review
         /// 2026-12-18): nothing was sent.
         case feeTooHigh
-        /// A fresh sender's gas is more than your private ETH can pay (§1726).
+        /// A fresh sender's gas is more than your private ETH can pay.
         case noPrivateGas
         /// The fresh sender's gas was sent and has not landed yet: try again.
         case gasOnItsWay
-        /// A private send to this wallet's own 0zk address (prd §1988 item 6).
+        /// A private send to this wallet's own 0zk address.
         case ownAddress
         /// A send to one of your own one-time Receive addresses, which
         /// deposits into Privacy Pools; 0xBow refuses Railgun's money.
@@ -83,7 +83,7 @@ enum RailgunPocket {
     static var available: Bool { true }
 
     /// Railgun's fees as the proxy last answered them, in basis points
-    /// (`shieldFee`/`unshieldFee`, read on every open, §1713 item 6); nil
+    /// (`shieldFee`/`unshieldFee`, read on every open); nil
     /// until an open has read them.
     static var shieldFeeBps: Int?
     static var unshieldFeeBps: Int?
@@ -104,10 +104,9 @@ enum RailgunPocket {
     private static func walletKey(_ root: String) -> String { "railgun.wallet." + root }
 
     /// Whether your current root has a Railgun wallet to read: one opened on
-    /// this phone, or a root this phone did not make (prd §2042). That root
+    /// this phone, or a root this phone did not make. That root
     /// came from iCloud Keychain, so the phone before may have put money in
-    /// Railgun, and only a read can say. No root is ever made just to look
-    /// (§1721 item 1).
+    /// Railgun, and only a read can say. No root is ever made just to look.
     static var hasWallet: Bool {
         guard let id = PrivateRootKey.currentID else { return false }
         return UserDefaults.standard.string(forKey: walletKey(id)) != nil || !PrivateRootKey.madeHere(id)
@@ -184,7 +183,7 @@ enum RailgunPocket {
     /// Reads the pool and your wallet, every root checked. Throws `untrusted`
     /// when a root does not match: the balance it read is not shown as yours.
     ///
-    /// **One sync at a time, joined (prd §1728 item 3).** The Wallet opening
+    /// **One sync at a time, joined.** The Wallet opening
     /// starts one (`RailgunHoldings.warm`); a quote asked while it runs
     /// waits for that one instead of starting a second, and `RailgunSync`
     /// says how long it has run, for Move's line.
@@ -210,13 +209,13 @@ enum RailgunPocket {
 
     private static var running: Task<RailgunEngineWire.Synced, Error>?
 
-    // MARK: - What a move costs (prd §1728 item 6)
+    // MARK: - What a move costs
 
     /// Gas your account pays to move a token in (approve and shield, one
-    /// Safe transaction): 793,342 measured on mainnet (§1713), rounded up.
+    /// Safe transaction): 793,342 measured on mainnet, rounded up.
     static let shieldGas = 800_000
-    /// Gas a plain unshield takes: 516,069 measured (§1713 item 8), rounded
-    /// up. A fresh sender's send is the same call (§1726).
+    /// Gas a plain unshield takes: 516,069 measured, rounded
+    /// up. A fresh sender's send is the same call.
     static let unshieldGas = 520_000
 
     /// Ethereum's gas price now, in wei; nil when the node does not answer.
@@ -281,7 +280,7 @@ enum RailgunPocket {
     /// wallet to `to`: the proof made on this phone, the proxy call sent by
     /// your account. Asks for the device owner first, then Face ID.
     /// `unlocked` runs once you have said yes, so Move's rows start their
-    /// clock after Face ID (prd §1728, §1700x).
+    /// clock after Face ID.
     static func send(token: String, amount: String, to: String, unlocked: @MainActor () -> Void = {},
                      stage: @escaping @Sendable (YourAccountChain.Stage) async -> Void) async throws -> String? {
         guard !feedsPrivacyPools(to) else { throw Failure.toPrivacyPools }
@@ -355,7 +354,7 @@ enum RailgunPocket {
         return hash
     }
 
-    // MARK: - Out, to someone else (prd §1721 item 3)
+    // MARK: - Out, to someone else
 
     /// What sending `amount` (base units, decimal) of `token` from your
     /// Railgun wallet to `to` costs through a broadcaster: the wallet synced
@@ -374,7 +373,7 @@ enum RailgunPocket {
         }
         guard wanted <= spendable[token.lowercased()] ?? 0 else { throw Failure.nothingSpendable }
         // No broadcaster heard, for whatever reason, is one answer: a fresh
-        // sender may carry it instead (§1726).
+        // sender may carry it instead.
         let taken = (try? await RailgunEngine.shared.broadcasters()) ?? []
         guard !taken.isEmpty else { throw Failure.noBroadcaster }
         guard let feeToken = RailgunRouting.feeToken(sending: token, taken: taken.map(\.token), spendable: spendable) else {
@@ -426,7 +425,7 @@ enum RailgunPocket {
         return sent.txHash
     }
 
-    // MARK: - Out, to someone else, from a fresh sender (prd §1726)
+    // MARK: - Out, to someone else, from a fresh sender
 
     /// The fresh sender's gas at today's price: `railgunSendGas` at the cap,
     /// in wei, and what Privacy Pools' relayer takes to bring it.
@@ -458,7 +457,7 @@ enum RailgunPocket {
         UserDefaults.standard.set(Int(sender.index - FreshAddress.senderBase) + 1, forKey: senderKey(sender.root))
     }
 
-    /// **LEFTOVER GAS GOES BACK (prd §2009 item 3).** A one-time sender is
+    /// **LEFTOVER GAS GOES BACK.** A one-time sender is
     /// funded at a fee ceiling it never all spends, and a send that never
     /// lands spends none (2026-11-18: about $2 left on `...5eea`). What is
     /// left on each sender used so far moves into Railgun as WETH, from that
@@ -500,7 +499,7 @@ enum RailgunPocket {
     }
 
     /// This send's fresh sender: the next unused index under your root
-    /// (a private send to Base or Robinhood takes one too, prd §1879).
+    /// (a private send to Base or Robinhood takes one too).
     static func senderAddress() async throws -> (index: UInt32, address: String, root: String) {
         let root = try PrivateRootKey.ensure()
         try await findSenders(root)
@@ -509,7 +508,7 @@ enum RailgunPocket {
         return (index, try FreshSigner.address(index, root: root), root)
     }
 
-    /// **A NEW PHONE GOES ON FROM THE LAST ONE'S SENDERS (prd §2042).** The
+    /// **A NEW PHONE GOES ON FROM THE LAST ONE'S SENDERS.** The
     /// count is this phone's, so a root from iCloud Keychain would start at
     /// its first sender again, and two sends from one address are two sends
     /// anyone can join. Ethereum says which were used; a node that does not
@@ -622,14 +621,14 @@ enum RailgunPocket {
                 (to: prepared.tx.to, data: prepared.tx.data, value: PrivateMoney.decimal(hex: prepared.tx.value))]
     }
 
-    // MARK: - Swap inside your private balance (prd §1875)
+    // MARK: - Swap inside your private balance
 
     /// A private swap ready to go: the engine's swap, the route it takes, and
     /// how it is carried.
     struct SwapPlan: Equatable, Sendable {
         let wire: RailgunEngineWire.Swap
         let quote: YourAccountSwap.Quote
-        /// The broadcaster's quote, or nil: a fresh sender carries it (§1726).
+        /// The broadcaster's quote, or nil: a fresh sender carries it.
         let broadcast: RailgunEngineWire.SwapQuote?
         /// What comes back into the wallet after Railgun's shield fee.
         let buyBack: String
@@ -758,7 +757,7 @@ enum RailgunPocket {
         return hash
     }
 
-    // MARK: - Send to a private address (prd §1877)
+    // MARK: - Send to a private address
 
     /// People paid in one private send besides the first: a Railgun circuit
     /// carries five outputs, your change and a broadcaster's fee among them.
@@ -789,7 +788,7 @@ enum RailgunPocket {
             more.append(.init(amount: hex, to: a.to.trimmingCharacters(in: .whitespacesAndNewlines)))
         }
         let opened = try await open(reason: nil)
-        // Your own 0zk address says so, never "could not be written" (prd §1988).
+        // Your own 0zk address says so, never "could not be written".
         let everyone = [to] + also.map(\.to)
         guard !everyone.contains(where: { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == opened.address.lowercased() })
         else { throw Failure.ownAddress }
@@ -890,7 +889,7 @@ enum RailgunPocket {
         return hash
     }
 
-    /// Your private address on Railgun (prd §1877): what Receive shows for a
+    /// Your private address on Railgun: what Receive shows for a
     /// payer with a private balance of their own. Opens the wallet; reads only.
     static func privateAddress() async throws -> String {
         try await open(reason: nil).address
@@ -924,7 +923,7 @@ enum RailgunPocket {
     }
 }
 
-/// **WHEN THE RAILGUN WALLET IS SYNCING (prd §1728 item 3).** Set while
+/// **WHEN THE RAILGUN WALLET IS SYNCING.** Set while
 /// `RailgunPocket.sync` runs, so Move can say "Getting your private balance
 /// ready · 12 s" in real seconds instead of a word that never changes.
 @MainActor
@@ -933,7 +932,7 @@ final class RailgunSync {
     static let shared = RailgunSync()
     var since: Date?
     /// No trees are kept on this phone yet (the engine's `keptLeaves` is 0):
-    /// this sync builds them, the slow one, once (prd §1885).
+    /// this sync builds them, the slow one, once.
     var firstTime = false
     /// Railgun's own scan, 0–100: the slower of its two trees.
     var percent: Int?

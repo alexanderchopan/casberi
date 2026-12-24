@@ -3,7 +3,7 @@ import SwiftUI
 /// The Wallet's shared row parts: the accounts list's rows and its Rename,
 /// the ways in, a subscription's and a place's row, the moves filter.
 ///
-/// **HOME'S FIVE SHORT LISTS ARE DELETED (prd §1480, retiring §1232's):**
+/// **HOME'S FIVE SHORT LISTS ARE DELETED (retiring §1232's):**
 /// Home is the overview, five doors (`FeedScreen+WalletPages.swift`); the
 /// transactions are Activity's, Subscriptions and the places Spending's,
 /// Cards' asks Needs you's, and the accounts Following's.
@@ -13,9 +13,9 @@ extension FeedScreen {
     static let walletHomeCap = 5
 
     /// What happened, without the states (`MoneyReceipt.isState`): the one
-    /// filter Transactions and the history behind its door share (§837).
+    /// filter Transactions and the history behind its door share.
     /// A Privacy Pools deposit your own private move already says is left
-    /// out too: one move, one row (`MoneyReceipt.privateTwins`, prd §1829).
+    /// out too: one move, one row (`MoneyReceipt.privateTwins`).
     static func walletMoves(_ things: [Thing]) -> [Thing] {
         let moves = things.filter {
             !MoneyReceipt.isState(source: $0.source, ref: $0.sourceRef) && !MoneyReceipt.isOffer(ref: $0.sourceRef)
@@ -25,7 +25,7 @@ extension FeedScreen {
         return moves.enumerated().filter { !twins.contains($0.offset) }.map(\.element)
     }
 
-    /// Home's lists in order, for the pill (prd §1219, §1232).
+    /// Home's lists in order, for the pill.
     static var walletHomeNames: [String] {
         [overviewName, accountsName, needsYouGroup, subscriptionsName, spendingName, cardsName, transactionsName]
     }
@@ -50,9 +50,9 @@ extension FeedScreen {
     static var cardsName: String { String(localized: "Cards") }
     static var transactionsName: String { String(localized: "Transactions") }
 
-    // MARK: - Overview (prd §1257)
+    // MARK: - Overview
 
-    // MARK: - Accounts (prd §1410)
+    // MARK: - Accounts
 
     /// **THE WALLET ADDS ACCOUNTS WHERE THE FEED ADDS FOLLOWS (prd §1410,
     /// user: "we need a way while in wallet to be able to add accounts there
@@ -86,13 +86,13 @@ extension FeedScreen {
 
     /// Through the watched wallet's own rename, which names the address in
     /// the book too, so the name is the name everywhere it is drawn. Your
-    /// own account's blank goes back to "You" (prd §1487); any other's to the
+    /// own account's blank goes back to "You"; any other's to the
     /// short address.
     func saveWalletName() {
         guard let address = walletNaming else { return }
         let draft = walletNameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
         let name = draft.isEmpty && Self.isYourAccount(address) ? WalletStore.yourAccountName : draft
-        // Only your Casberi account is yours (prd §1526 item 4).
+        // Only your Casberi account is yours.
         if !Self.isYourAccount(address), WalletWhose.reservedName(name) {
             chrome.flash(String(localized: "Pick another name"), detail: String(localized: "Only your Casberi account is Yours"), tone: .failure)
             return
@@ -112,7 +112,7 @@ extension FeedScreen {
         let picked = slot.isShowing(chrome.walletScope)
         Button {
             DSHaptic.selection()
-            // A wallet you follow opens its own page (prd §1969); your own
+            // A wallet you follow opens its own page; your own
             // account and an app pick as before, a second tap back to All.
             if !Self.isYourAccount(slot.id), !RoomAccounts.isSeat(slot.id), !slot.id.isEmpty {
                 chrome.openFollowedWallet(slot.id)
@@ -120,10 +120,10 @@ extension FeedScreen {
             }
             withAnimation(DS.Motion.standard) { chrome.walletScope = picked ? nil : slot.id }
         } label: {
-            // The Feed's row (prd §744), as the Wallet's doors are.
+            // The Feed's row, as the Wallet's doors are.
             DSFeedRow(name: slot.name, line: slot.sub.map { Text(verbatim: $0) },
                       trailingBesideLine: true) {
-                // A face keeps its own ramp, centred in the Feed's column (§1170).
+                // A face keeps its own ramp, centred in the Feed's column.
                 switch slot.faces.first {
                 case .wallet(let address)?:
                     WalletFace(address: address, size: DS.Face.row, circular: true)
@@ -157,7 +157,7 @@ extension FeedScreen {
                 } label: {
                     Label(String(localized: "Rename"), systemImage: "pencil")
                 }
-                // What you follow goes from a hold on its row (prd §1302),
+                // What you follow goes from a hold on its row,
                 // through the book row's own unwatch, Undo included. Never
                 // your own account: it holds this phone's keys.
                 if !Self.isYourAccount(address), let entry = AddressBook.shared.entry(for: address) {
@@ -168,7 +168,7 @@ extension FeedScreen {
                     }
                 }
             } else {
-                // An app's page, as the tray's hold offers it (prd §1159).
+                // An app's page, as the tray's hold offers it.
                 Button { openAppPage(slot.name) } label: {
                     Label(String(localized: "Settings"), systemImage: "slider.horizontal.3")
                 }
@@ -176,13 +176,13 @@ extension FeedScreen {
         }
     }
 
-    /// The two ways in, on the Accounts header (prd §1410; §1347's one row
-    /// grew; the Feed's Wallet section that shared them is gone, §1489): the tray that follows an
+    /// The two ways in, on the Accounts header (§1347's one row
+    /// grew; the Feed's Wallet section that shared them is gone): the tray that follows an
     /// address, and the catalogue landed on its Wallet card — 24 apps, too
-    /// many for a menu, so the one door to the catalogue (§1234) as Social's
-    /// More social apps is (§1303).
+    /// many for a menu, so the one door to the catalogue as Social's
+    /// More social apps is.
     ///
-    /// **Create an account leads (prd §1422 item 4, §1433)** while this phone
+    /// **Create an account leads** while this phone
     /// has no account of its own: Move, where it is made — or, when iCloud
     /// Keychain holds one's recovery key, taken back.
     var walletAccountAdds: [SectionAdd] {
@@ -255,7 +255,7 @@ extension FeedScreen {
     }
 
     /// A tile's press: its list's name comes to the top, where the pill
-    /// takes it over, and brightens once — the Feed's landing (prd §1208l),
+    /// takes it over, and brightens once — the Feed's landing,
     /// the section's identity first, then its name, as `settleFeedJump` does.
     func walletHomeJump(_ name: String) {
         Task { @MainActor in
@@ -279,7 +279,7 @@ extension FeedScreen {
         if total > Self.walletHomeCap {
             let open = walletOpenSections.contains(key)
             Section {
-                // The one More row (prd §1386): at the rows' inset, grey,
+                // The one More row: at the rows' inset, grey,
                 // a chevron; never centred.
                 DSMoreRow(title: open ? Text("Show fewer")
                                       : Text(verbatim: noun ?? String(localized: "See all \(total)")),
@@ -300,7 +300,7 @@ extension FeedScreen {
     var walletSpendingKey: String { "\(DemoMode.isActive)|\(walletSubscriptionsKey)" }
 
     /// "$3,410 in October · $280 less than this point in September"; on the
-    /// week window (prd §1468) "$612 this week · $80 less than this point
+    /// week window "$612 this week · $80 less than this point
     /// last week".
     static func spendingLine(_ reading: Spending.Reading, window: Spending.Window = .month,
                              now: Date = .now, mask: String?) -> String {
@@ -328,7 +328,7 @@ extension FeedScreen {
                                point: true)
     }
 
-    /// **THE PACE (prd §1662) NAMES THE GREY LINE:** the last window whole,
+    /// **THE PACE NAMES THE GREY LINE:** the last window whole,
     /// in the statement's own words — "$970 in October" / "$212 last week".
     /// Last month is not a goal, so nothing is "left to match" (user,
     /// 2026-11-14): the two totals stand and the lines compare them. nil
@@ -375,10 +375,10 @@ extension FeedScreen {
         }
     }
 
-    /// Within a tenth, the two read as the same (prd §1468).
+    /// Within a tenth, the two read as the same.
     static let spendingSameShare = 0.10
 
-    /// A place's line (prd §1468): how many times, then how it compares with
+    /// A place's line: how many times, then how it compares with
     /// the last window — more, less, about the same, "none in November" when
     /// it had nothing then (2026-12-05 walk: "2 times · first time" read as
     /// a contradiction), "recurring" for a plan or a bill. Under Hide

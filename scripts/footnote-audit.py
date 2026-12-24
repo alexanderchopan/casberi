@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Footnote audit (prd §748, 2026-09-15).
+"""Footnote audit (2026-09-15).
 
 THE RULING. The user, on why the app reads as "vibecoded": copy that explains
 itself — state lines, captions under marks, footers under rows, empty-state
@@ -56,7 +56,7 @@ DELIBERATE NON-CHECKS, so nobody "improves" this into a lint that cries wolf:
     ceiling, a census count) is usually data with a clause attached, and a
     name-based guess ("note", "caption") flags data rows.
   · It does not count `DSEmptyState`. An empty place saying what it would hold
-    is the page's only content (§611), not a sentence beside a control.
+    is the page's only content, not a sentence beside a control.
   · It does not scan `DSToggleRow`/`DSPushRow` details. A row's subtitle is the
     row's own second line.
 
@@ -89,14 +89,12 @@ ALLOWANCE = {
     # received link says why a private claim waits, in two exclusive
     # branches (too little after gas, or private ETH pays part of it) (b).
     "ClaimLinkViews.swift": (3, "two screens, one exclusive pair; (b)"),
-    # The Move page before an account stands on this phone (prd §1422,
-    # §1427): Create's line, or — when iCloud Keychain holds a recovery key —
+    # The Move page before an account stands on this phone: Create's line, or — when iCloud Keychain holds a recovery key —
     # Move it to this iPhone's. Exclusive states, never on screen together.
     # Three settings cards in one file (Data, Agent key, Notifications). Data
     # holds the librarian disclosure (two exclusive branches, (c)) and the ADP
     # line (a); notifications its no-push ceiling (a). The key card's provider
-    # disclosure left with the card (prd §871); the redaction line was deleted
-    # (prd §1611).
+    # disclosure left with the card; the redaction line was deleted.
     "AccountDetailSheet.swift": (1, "one settings card; (c)"),
     # Settings' steps in the + thread, one on screen at a time: Data's ADP
     # line (a) and Nodes' (your own node sees your address, (c)).
@@ -105,13 +103,13 @@ ALLOWANCE = {
     # screen together: Recovery key's check (Face ID signs a test message,
     # no fee, (b)) and Nodes' (your own node sees your address, (c)).
     "FeedScreen+WalletPages.swift": (2, "two pages, one each; (b), (c)"),
-    # Who sees what (§967, 2026-12-09): what the ledger does not record (a).
+    # Who sees what (2026-12-09): what the ledger does not record (a).
     "NetworkReachScreen.swift": (1, "the ledger's ceiling; (a)"),
     # The watch form and the co-signer block: the second is the one place the
     # app says a key has no recovery phrase (b).
     "SafeScreen.swift": (2, "watch form + co-signer key custody (b)"),
     # The statement's and the recovery's sign blocks — exclusive states on one
-    # sheet, each stating what its signature is NOT (b, prd §913).
+    # sheet, each stating what its signature is NOT (b).
     "SafeAskSheet.swift": (2, "statement vs recovery, each says what it can't do (b)"),
     # A mail thing's header-only line (a) and a Home accessory's read-only
     # line (a) are two kinds' content blocks in one file.
@@ -387,7 +385,7 @@ def main() -> int:
         print("  self-test PASSED" if ok else "  self-test FAILED")
         return 0 if ok else 1
 
-    print("footnote-audit (prd §748)")
+    print("footnote-audit")
     if not self_test():
         print("  refusing to certify: the audit's own self-test failed")
         return 1

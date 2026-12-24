@@ -2,17 +2,17 @@
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi needs-you self-test — Needs you lives in its place, Day is dated
 # rows, the Feed has no Wallet section, and no tab wears a badge
-# (prd §1413, §1489, §1490; was day-needs-selftest.sh, prd §1327 item 9):
+# (was day-needs-selftest.sh):
 #
 #   Casberi/Casberi/Model/WalletNeedsYou.swift  (compiled whole against stubs
 #                                                of the names it reads)
 #
 # WHY A HARNESS. Every failure here renders as a calm list. A Wallet rule the
 # Feed copied instead of shared drifts from the Wallet's own list, and the two
-# places disagree about what needs you (§837); a Day section that gathers
-# Needs you again conflates what waits on you with what is dated (§1413); a
+# places disagree about what needs you; a Day section that gathers
+# Needs you again conflates what waits on you with what is dated; a
 # Work ask gathered into Day stands twice in one Feed, because Work's section
-# draws its own (§1080). Only a case-by-case statement can say the Wallet's
+# draws its own. Only a case-by-case statement can say the Wallet's
 # rule is right, and the drift guards say every reader still asks that one
 # rule. Since prd §1344 it also holds Day's own page deleted: its tiles,
 # Coming up, the page's Needs you card, and since §1413 the week strip and the
@@ -50,8 +50,8 @@ for f in "$WALLET" "$ROOM" "$WROOM" "$WHOME" "$WPAGES" "$TABS" "$RAIL" "$INFEED"
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
-# --- Day's page, its strip and its gather stay deleted (prd §1344, §1413) ----
-# Day is the Feed's section (§1343); its page, its All · Coming up · New tiles,
+# --- Day's page, its strip and its gather stay deleted ----
+# Day is the Feed's section; its page, its All · Coming up · New tiles,
 # Coming up (and the DayDated entries only it drew), the page's calendar box,
 # its Needs you card, the week strip that opened five weeks in place and the
 # gather of every place's Needs you are gone, model included (CLAUDE.md: a
@@ -73,11 +73,11 @@ GONE='DayScope|dayScope|dayComingUp|ComingUpWeek|DayDated|dayDatedRow|DayCalenda
 day_page_gone() { # $1 a root holding the paths above; prints the breach and fails
   local root="$1" f
   for f in "${DELETED_FILES[@]}"; do
-    [[ -e "$root/$f" ]] && { echo "✗ $f is back — Day has no page, no tiles, no Coming up, no strip and no gather (prd §1344, §1413)"; return 1; }
+    [[ -e "$root/$f" ]] && { echo "✗ $f is back — Day has no page, no tiles, no Coming up, no strip and no gather"; return 1; }
   done
   for f in "${WATCHED[@]}"; do
     if grep -v '^[[:space:]]*//' "$root/$f" | grep -Ewq "$GONE"; then
-      echo "✗ $f names Day's deleted page, strip or gather again ($(grep -v '^[[:space:]]*//' "$root/$f" | grep -Ewo "$GONE" | head -1)) — prd §1344, §1413"
+      echo "✗ $f names Day's deleted page, strip or gather again ($(grep -v '^[[:space:]]*//' "$root/$f" | grep -Ewo "$GONE" | head -1))"
       return 1
     fi
   done
@@ -90,8 +90,8 @@ day_page_gone . || exit 1
 grep -q 'WalletNeedsYou.waiting(' "$WROOM" \
   || { echo "✗ the Wallet's Home no longer asks WalletNeedsYou — the Feed and the Wallet can disagree"; exit 1; }
 grep -q '.task(id: feedSectionsKey)' "$FEED" \
-  || { echo "✗ Day's and Notes' rows are no longer read in a task (prd §628)"; exit 1; }
-# No tab wears a badge (prd §1490, user: "there should be no badge"): no dot
+  || { echo "✗ Day's and Notes' rows are no longer read in a task"; exit 1; }
+# No tab wears a badge (user: "there should be no badge"): no dot
 # on the Wallet, no ring on Library, on the phone's bar or the Mac's rail, and
 # nothing left reading the Wallet's asks for one. Needs you is the Wallet
 # Home's list; a broken app says so on its own row.
@@ -99,76 +99,76 @@ TAB_BADGE='LibraryAlarm|WalletAlarm|walletAsks|WalletNeedsSource|DS\.attention|\
 tabs_bare() { # $1 a root holding the files below; prints the breach and fails
   local root="$1" f
   [[ -e "$root/Casberi/Casberi/Model/WalletNeedsSource.swift" ]] \
-    && { echo "✗ WalletNeedsSource.swift is back — nothing counts the Wallet's asks for a tab (prd §1490)"; return 1; }
+    && { echo "✗ WalletNeedsSource.swift is back — nothing counts the Wallet's asks for a tab"; return 1; }
   for f in "$TABS" "$RAIL" "$CHROME" "$SURFACE"; do
     if grep -v '^[[:space:]]*//' "$root/$f" | grep -Eq "$TAB_BADGE"; then
-      echo "✗ $f wears or feeds a tab badge again ($(grep -v '^[[:space:]]*//' "$root/$f" | grep -Eo "$TAB_BADGE" | head -1)) — prd §1490"
+      echo "✗ $f wears or feeds a tab badge again ($(grep -v '^[[:space:]]*//' "$root/$f" | grep -Eo "$TAB_BADGE" | head -1))"
       return 1
     fi
   done
   return 0
 }
 tabs_bare . || exit 1
-# Day is dated rows (prd §1413): nothing in its section names Needs you, and
+# Day is dated rows: nothing in its section names Needs you, and
 # its window is bounded by the cap alone.
 grep -v '^[[:space:]]*//' "$INFEED" | grep -Eq 'needsYou|Needs you|needsYouGroup' \
-  && { echo "✗ Day's section draws Needs you again — it lives in its place (prd §1413)"; exit 1; }
+  && { echo "✗ Day's section draws Needs you again — it lives in its place"; exit 1; }
 grep -q 'let window = dayFeedWindow(visible)' "$INFEED" \
-  || { echo "✗ Day's window is bounded by something other than the cap again (prd §1413)"; exit 1; }
-# --- the Feed's Wallet section stays deleted (prd §1489) ---------------------
+  || { echo "✗ Day's window is bounded by something other than the cap again"; exit 1; }
+# --- the Feed's Wallet section stays deleted ---------------------
 # It repeated the top of the Wallet tab's Home: Needs you, then the moves. The
 # Feed's categories leave the Wallet out, the file that drew its Needs you is
 # gone, and nothing in the Feed's scroll names its reads again.
-# Activity's Money (prd §1807) reads the Wallet's moves ONCE, for its latest
+# Activity's Money reads the Wallet's moves ONCE, for its latest
 # three; a second read is the deleted section's list coming back.
 FEED_WALLET_GONE='walletNeeds|walletNeedsRows|loadWalletNeeds|walletNeedsFirstRows'
 feed_wallet_gone() { # $1 a root holding the files below; prints the breach and fails
   local root="$1"
   [[ -e "$root/Casberi/Casberi/Screens/FeedScreen+WalletNeeds.swift" ]] \
-    && { echo "✗ FeedScreen+WalletNeeds.swift is back — the Feed has no Wallet section (prd §1489)"; return 1; }
+    && { echo "✗ FeedScreen+WalletNeeds.swift is back — the Feed has no Wallet section"; return 1; }
   grep -Eq '^[[:space:]]*[$]0 != CategoryFold[.]walletRoom$' "$root/$HOME_SCOPE" \
-    || { echo "✗ the Feed's categories take the Wallet again (HomeScope.feedCategories, prd §1489)"; return 1; }
+    || { echo "✗ the Feed's categories take the Wallet again (HomeScope.feedCategories)"; return 1; }
   local f
   for f in "$SCROLL" "$FEED"; do
     if grep -v '^[[:space:]]*//' "$root/$f" | grep -Ewq "$FEED_WALLET_GONE"; then
-      echo "✗ $f reads the Feed's Wallet section again ($(grep -v '^[[:space:]]*//' "$root/$f" | grep -Ewo "$FEED_WALLET_GONE" | head -1)) — prd §1489"
+      echo "✗ $f reads the Feed's Wallet section again ($(grep -v '^[[:space:]]*//' "$root/$f" | grep -Ewo "$FEED_WALLET_GONE" | head -1))"
       return 1
     fi
   done
   local moves
   moves=$(grep -v '^[[:space:]]*//' "$root/$SCROLL" | grep -Ewc 'walletMoves' || true)
   [[ "$moves" -le 1 ]] \
-    || { echo "✗ $SCROLL reads the Wallet's moves $moves times — Money's rows are the one read (prd §1809, §1489)"; return 1; }
+    || { echo "✗ $SCROLL reads the Wallet's moves $moves times — Money's rows are the one read"; return 1; }
   grep -v '^[[:space:]]*//' "$root/$FEED" | grep -Ewq 'walletMoves' \
-    && { echo "✗ $FEED reads the Wallet's moves — the Feed has no Wallet section (prd §1489)"; return 1; }
+    && { echo "✗ $FEED reads the Wallet's moves — the Feed has no Wallet section"; return 1; }
   # Money follows every category's rule since prd §1809: each app's newest.
   grep -q 'let landed = Self.walletMoves(money).filter' "$root/$SCROLL" \
     && grep -q 'let moves = Self.newestPerApp(landed)' "$root/$SCROLL" \
-    || { echo "✗ Money on Activity is no longer each app's newest move (prd §1809)"; return 1; }
+    || { echo "✗ Money on Activity is no longer each app's newest move"; return 1; }
   # Home with no feed shows the Wallet's latest `homeFeedlessMoves` moves (prd
   # §1864), by name; a bare three here is §1807's deleted rule coming back.
   grep -q 'landed.sorted { $0.capturedAt > $1.capturedAt }.prefix(Self.homeFeedlessMoves)' "$root/$SCROLL" \
-    || { echo "✗ Home with no feed no longer shows the Wallet's latest moves (prd §1864)"; return 1; }
+    || { echo "✗ Home with no feed no longer shows the Wallet's latest moves"; return 1; }
   grep -q 'prefix(3)' "$root/$SCROLL" \
-    && { echo "✗ Money on Activity is capped at three again — one rule for every category (prd §1809)"; return 1; }
+    && { echo "✗ Money on Activity is capped at three again — one rule for every category"; return 1; }
   return 0
 }
 feed_wallet_gone . || exit 1
-# Every door to Day lands on its section (prd §1344): on the phone a door
+# Every door to Day lands on its section: on the phone a door
 # naming Day is a Feed section, and Day's room on iPad and the Mac draws that
 # one section, never a page of its own.
 grep -q 'scrollSection(RoomAccounts.dayRoom, visible, nextEventID: nextEventID)' "$ROOM" \
-  || { echo "✗ Day's room on iPad and the Mac no longer draws the Feed's Day section (prd §1344)"; exit 1; }
+  || { echo "✗ Day's room on iPad and the Mac no longer draws the Feed's Day section"; exit 1; }
 grep -q 'source != CategoryFold.walletRoom && RoomAccounts.mergedRooms.contains(source)' "$HOME_SCOPE" \
   && ! grep -q 'source != RoomAccounts.dayRoom' "$HOME_SCOPE" \
-  || { echo "✗ a door naming Day no longer lands on its Feed section (HomeScope.isFeedSection, prd §1343)"; exit 1; }
-# Day's + (prd §1343): Track a subscription, in the verb's own word, raising
-# the Wallet's own tray (moved here from day-dated-selftest.sh, §1344).
+  || { echo "✗ a door naming Day no longer lands on its Feed section (HomeScope.isFeedSection)"; exit 1; }
+# Day's +: Track a subscription, in the verb's own word, raising
+# the Wallet's own tray (moved here from day-dated-selftest.sh).
 grep -q 'case .subscription: return SubscriptionWords.track' "$MAKE" \
   || { echo "✗ Day's + lost Track a subscription, or its verb is not SubscriptionWords.track"; exit 1; }
 grep -q 'feedSheet = .subscriptionAdd' "$ROOM" \
   || { echo "✗ Day's Track a subscription no longer raises the Wallet's own tray"; exit 1; }
-# Each place keeps its own Needs you (prd §1329, §1413).
+# Each place keeps its own Needs you.
 grep -q 'WorkAsk.needsYou(' "$ROOM" \
   || { echo "✗ Work's own section lost its Needs you — each place keeps its own"; exit 1; }
 grep -q 'walletDaySections(\[(Self.needsYouGroup' "$WPAGES" \
@@ -225,8 +225,8 @@ func waits(_ source: String, ref: String?, tags: [String] = [], at: Date = ago(1
                            safePending: safe, zfi: zfi, now: now)
 }
 check(waits("Safe", ref: "safe:tx:1", tags: ["Your turn"], safe: ["safe:tx:1"]), "a Safe transaction waiting on your signature needs you")
-check(!waits("Safe", ref: "safe:tx:1", safe: ["safe:tx:1"]), "one collecting others' signatures does not (prd §1340)")
-check(!waits("Privacy Pools", ref: "privacypools:dep:1", tags: ["Pending"]), "a deposit under review waits on the screener, not you (prd §1340)")
+check(!waits("Safe", ref: "safe:tx:1", safe: ["safe:tx:1"]), "one collecting others' signatures does not")
+check(!waits("Privacy Pools", ref: "privacypools:dep:1", tags: ["Pending"]), "a deposit under review waits on the screener, not you")
 check(!waits("Safe", ref: "safe:tx:2", safe: ["safe:tx:1"]), "an executed one does not, whatever its tags")
 check(waits("Privacy Pools", ref: "privacypools:dep:1", tags: ["Needs proof"]), "a deposit waiting on proof needs you")
 check(!waits("Privacy Pools", ref: "privacypools:dep:1", tags: ["Approved"]), "a cleared deposit does not")
@@ -239,7 +239,7 @@ check(waits("Apple Wallet", ref: "aw:1", tags: ["Price rise"], at: ago(24 * 29))
 check(!waits("Apple Wallet", ref: "aw:1", tags: ["Price rise"], at: ago(24 * 31)), "and goes after it")
 check(!waits("Apple Wallet", ref: "aw:2", tags: ["Spend"]), "an ordinary charge does not")
 check(!waits("Safe", ref: nil, safe: ["x"]), "a row with no ref never waits")
-check(waits("Wallet", ref: "aztec:upgrade:0xe37a:future"), "an Aztec upgrade still to come needs you (prd §1446)")
+check(waits("Wallet", ref: "aztec:upgrade:0xe37a:future"), "an Aztec upgrade still to come needs you")
 check(!waits("Wallet", ref: "aztec:upgrade:0xe37a:past"), "one that can already execute does not")
 check(WalletNeedsYou.readsBook(ref: "zfi:reclaim:b:1") && !WalletNeedsYou.readsBook(ref: "wise:transfer:1"),
       "the zFi book is read for reclaim rows only")
@@ -301,7 +301,7 @@ mutate "a Safe transaction waiting on others still waits on you" "$WALLET" \
 mutate "a date months out still needs you" "$WALLET" \
   'return due.timeIntervalSince(now) <= dueHorizon|||return true' || mfail=1
 
-# The stays-deleted guard (prd §1344, §1413), over a copy of the watched
+# The stays-deleted guard, over a copy of the watched
 # files: a deleted file brought back, and a watched file naming the page, the
 # strip or the gather again, must each be caught; the untouched copy must
 # pass, or the catches prove nothing.
@@ -338,7 +338,7 @@ guard_mutate "the strip's picked day comes back" \
 guard_mutate "the calendar takes a tap again" \
   'echo "    var onDay: ((Date) -> Void)? = nil" >> Casberi/Casberi/Screens/WalletCalendar.swift' || mfail=1
 
-# The Feed's Wallet section stays deleted (prd §1489), over its own copy.
+# The Feed's Wallet section stays deleted, over its own copy.
 wallet_root() {
   rm -rf "$TMP/wroot"
   local f
@@ -368,7 +368,7 @@ wallet_mutate "the scroll lists the Wallet's moves again" \
 wallet_mutate "Home with no feed is one row per app again" \
   'sed -i.bak "s/landed.sorted { \$0.capturedAt > \$1.capturedAt }.prefix/moves.prefix/" Casberi/Casberi/Screens/FeedScreen+Scroll.swift' || mfail=1
 
-# The bare-bar guard (prd §1490), over its own copy.
+# The bare-bar guard, over its own copy.
 tabs_root() {
   rm -rf "$TMP/troot"
   local f

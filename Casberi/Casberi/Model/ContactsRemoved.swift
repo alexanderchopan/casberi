@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// **A CONTACT YOU REMOVED STAYS REMOVED (prd §1610, user: "there doesn't
+/// **A CONTACT YOU REMOVED STAYS REMOVED (user: "there doesn't
 /// seem to be a way to remove a contact").** Remove from Contacts forgets
 /// what Casberi itself holds of them (a wallet's name in the book, a name
 /// you saved) and records their keys here, so whatever else still feeds the

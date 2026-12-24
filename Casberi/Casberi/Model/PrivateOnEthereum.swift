@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// **PRIVATE MONEY ON ETHEREUM (prd §1563).** The same three acts as on
+/// **PRIVATE MONEY ON ETHEREUM.** The same three acts as on
 /// Sepolia — into your private balance, from it to an address, and Take it
 /// back — with mainnet's one difference: the sender is YOUR ACCOUNT, the 7579
 /// Safe on this phone, signing with Face ID. Shipping code, in every build
@@ -175,7 +175,7 @@ enum PrivateOnEthereum {
     /// private balance to `to`, through 0xBow's relayer, which posts it and
     /// pays the gas for a fee taken in shares. To a plain address the router
     /// pays the token out (native ETH for ETH); to an address whose owner has
-    /// a private account of their own (`balanceToBalance`, prd §1567) it is
+    /// a private account of their own (`balanceToBalance`) it is
     /// a transfer inside the pool, balance to balance, nothing paid out.
     /// Asks for the device owner first. Returns the relayer's transaction
     /// hash. The whole of it runs alone through the engine (finding 8): no
@@ -190,7 +190,7 @@ enum PrivateOnEthereum {
                      step: (@Sendable (SendStep) async -> Void)? = nil) async throws -> String {
         guard network.yieldPool(for: token) != nil, PrivateMoney.isAddress(to), let hex = PrivateMoney.hex(amount) else { throw Failure.noPool }
         guard let account = PrivateRootKey.currentID else { throw Failure.noRoot }
-        // Told when you are away from Casberi (prd §1881): the relayer took
+        // Told when you are away from Casberi: the relayer took
         // it, or nothing left (every throw here comes before the relay
         // answers). Only a send you asked for (`announce`): the gas a Railgun
         // send or a private address tops up through here is its own move's
@@ -512,7 +512,7 @@ enum PrivateOnEthereum {
         return (tx, made)
     }
 
-    // MARK: - Balance to balance (prd §1567)
+    // MARK: - Balance to balance
 
     /// Whether `owner` has a private account of its own on `net`: a viewing
     /// key registered in the keystore. Read with no account open (one
@@ -526,7 +526,7 @@ enum PrivateOnEthereum {
         return PrivateMoney.hasViewingKey(answer)
     }
 
-    // MARK: - Round-ups into your private balance (prd §1567)
+    // MARK: - Round-ups into your private balance
 
     /// The deposit a Face ID operation on Ethereum carries for round-ups:
     /// `units` of USDC into ppUSDC for the root's account, the registration
@@ -538,14 +538,14 @@ enum PrivateOnEthereum {
         let calls: [(to: String, data: String, value: String)]
         let keep: PrivateMoney.Note
         let figure: String
-        /// What the network it leaves from spends, a bridged ride's input
-        /// (prd §1574): the budget and Across's fee; nil on Ethereum.
+        /// What the network it leaves from spends, a bridged ride's input:
+        /// the budget and Across's fee; nil on Ethereum.
         var spends: String? = nil
         /// What a bridged ride's deposit takes on Ethereum: `spends` less Across's fee.
         var arrives: String? = nil
     }
 
-    /// **A DEPOSIT A BRIDGE PAYS (prd §1574):** the ppUSDC router's call for
+    /// **A DEPOSIT A BRIDGE PAYS:** the ppUSDC router's call for
     /// `budget` of USDC arriving on Ethereum, proved now with the bridge's
     /// headroom, no approvals. An account not registered on Ethereum is told
     /// so: the keystore takes its viewing key only from the account itself.
@@ -570,7 +570,7 @@ enum PrivateOnEthereum {
         return (pool.router, data, note, PrivateMoney.figure(budget, decimals: pool.underlyingDecimals, symbol: pool.symbol))
     }
 
-    /// **ETH PAYS WHEN THE DOLLAR IS SHORT (prd §1578, user: "i want the
+    /// **ETH PAYS WHEN THE DOLLAR IS SHORT (user: "i want the
     /// simplest for the user").** Your private balance takes round-ups in
     /// USDC only. Where the account holds less of the network's dollar than
     /// the ride spends (`spends`, else `units`) beside what the operation's

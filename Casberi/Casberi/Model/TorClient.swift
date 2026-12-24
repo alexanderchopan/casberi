@@ -6,7 +6,7 @@ import TorShim
 import UIKit
 #endif
 
-/// **TOR, IN THE APP (prd §1495, §1546).** tor runs on a thread of its own and
+/// **TOR, IN THE APP.** tor runs on a thread of its own and
 /// answers on a SOCKS port on 127.0.0.1. The app owns its control socket, so
 /// tor stops when the app does and needs no password. This file polls it: how
 /// far it has connected and which port it listens on, then, for as long as it
@@ -18,7 +18,7 @@ import UIKit
 /// A wallet request asks `session(isolation:)` for the URLSession of its
 /// circuit and waits for Tor to connect, up to `connectWait`; an answer of nil
 /// is an outage to its caller — the wallet stands on its last reading, stamped
-/// (prd §825) — and never a direct read. `allowFailover` is off on every proxy.
+/// — and never a direct read. `allowFailover` is off on every proxy.
 ///
 /// Measured 2026-10-24 from the Mac (tor 0.4.9.14): the bundlers, every public
 /// node the account uses, Alchemy, Safe's transaction service, mempool.space,
@@ -58,7 +58,7 @@ final class TorClient: @unchecked Sendable {
     private let controlLock = NSLock()
 
     /// Nothing starts here: the foreground does when a wallet is watched
-    /// (`RootShell`, prd §1593), else the first wallet request (`session`),
+    /// (`RootShell`), else the first wallet request (`session`),
     /// so a person with no wallet never runs Tor.
     private init() {}
 
@@ -185,7 +185,7 @@ final class TorClient: @unchecked Sendable {
     /// same wallet, another key.
     static func retryKey(_ key: String) -> String { key + "#retry" }
 
-    /// **A CIRCUIT THAT GAVE NO ANSWER IS NEVER ASKED AGAIN (prd §1597, user,
+    /// **A CIRCUIT THAT GAVE NO ANSWER IS NEVER ASKED AGAIN (user,
     /// on "Couldn't read Base, Ethereum and Robinhood": "but why").** The
     /// second circuit was one a minute, so Move's ask two seconds on and a
     /// Try again rode the same two dead circuits. Retired, the key's next
@@ -215,7 +215,7 @@ final class TorClient: @unchecked Sendable {
     }
 
     /// A run ended (`tor_run_main` returned): nothing points at its port any
-    /// more, and the next request starts the next run (prd §1546).
+    /// more, and the next request starts the next run.
     private func ended(run: Int) {
         lock.lock()
         let dropped = Array(sessions.values)
@@ -415,7 +415,7 @@ final class TorClient: @unchecked Sendable {
     /// and opened again (`resetNetwork`). Runs on `willEnterForeground`,
     /// before the activation's reads.
     ///
-    /// **A RETURN RESETS, NEVER ONLY NEWNYM (prd §1597).** `NEWNYM` builds new
+    /// **A RETURN RESETS, NEVER ONLY NEWNYM.** `NEWNYM` builds new
     /// circuits over the connection to the guard, and that connection is what
     /// a suspension outlives the NAT of: tor still said ready, every read
     /// stalled 20s, and Base, Ethereum and Robinhood failed at once. A reset
@@ -580,7 +580,7 @@ final class TorClient: @unchecked Sendable {
 }
 
 /// What the Wallet draws about Tor, observed on the main actor. It follows
-/// tor for the life of the run (prd §1546), so "On" is tor's answer of the
+/// tor for the life of the run, so "On" is tor's answer of the
 /// last few seconds, not the first connect's.
 @MainActor @Observable
 final class TorStatus {

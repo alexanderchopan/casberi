@@ -477,7 +477,7 @@ enum ScreenshotTopics {
         // is the opening ask alone, which is what these rooms had before, so a
         // partially-repaired room degrades to its old reading rather than to
         // nothing.
-        // The two journal importers, 2026-08-17 (prd §398) — and the rooms
+        // The two journal importers, 2026-08-17 — and the rooms
         // this switch should have had first. A journal is the same corpus
         // Obsidian is (one kind, the person's own sentences, nobody else's
         // half to leave out) and the only one of the two that is dated by the
@@ -518,7 +518,7 @@ enum ScreenshotTopics {
                 $0.source == source && $0.topicsAt == nil })
         // A SLICE, not the backlog (PERF 2026-09-08). This fetched EVERY
         // unstamped row of the source — fully hydrated, no projection (the
-        // predicate forbids one, §623) — and took the first `limit` in Swift.
+        // predicate forbids one) — and took the first `limit` in Swift.
         // On a bulk-import room that is the whole import on the main actor,
         // every foreground, until seventy-five passes have drained it:
         // sampled on the 6k X fixture at 848 of 1,558 main-thread samples in

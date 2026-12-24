@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// What is left of the agent's instrument panel (prd §334/§336/§337).
+/// What is left of the agent's instrument panel.
 ///
-/// The bento grid itself was deleted with the panel (prd §386p) and sat here
+/// The bento grid itself was deleted with the panel and sat here
 /// with no call site until prd §717's sweep removed it, along with its corner
 /// badge and its tile entrance. The chip peek went in §836, and every figure
 /// only it drew went with it. What survives is what the answer still draws:
@@ -35,7 +35,7 @@ enum AgentPanelGrid {
 
 // MARK: - The figures
 
-/// Draws one `AgentPanel.Figure` — the dial is the one left (prd §836).
+/// Draws one `AgentPanel.Figure` — the dial is the one left.
 ///
 /// Kept as the dial's ONE renderer so its floor, hues and entrance live in one
 /// place; `GenDial` delegates here rather than drawing a second copy.
@@ -46,7 +46,7 @@ struct FigureView: View {
     let figure: AgentPanel.Figure
     let reduceMotion: Bool
 
-    /// The figure's ONE clock, 0 → 1 over the whole entrance (prd §342).
+    /// The figure's ONE clock, 0 → 1 over the whole entrance.
     ///
     /// A monotonic Double driven once from `onAppear` — deliberately NOT
     /// `PhaseAnimator`/`KeyframeAnimator`, which re-run on state-identity
@@ -84,7 +84,7 @@ struct FigureView: View {
 
 // MARK: - The day dial
 
-/// A week of things on a 24-hour clock (prd §337): radially symmetric, no
+/// A week of things on a 24-hour clock: radially symmetric, no
 /// labels to clip, hue carrying identity, and the shape itself is the reading.
 private struct DialFigure: View {
     let marks: [AgentPanel.DialMark]
@@ -101,7 +101,7 @@ private struct DialFigure: View {
             let rMax = side / 2 - 14
             let rMin = rMax * 0.34
             ZStack {
-                // NO RING (§8: nothing draws a line). The hour anchors and
+                // NO RING (nothing draws a line). The hour anchors and
                 // the marks themselves are the clock face.
                 // Six-hour anchors only — 24 ticks is a dotted ring that
                 // reads as texture, not as a clock.

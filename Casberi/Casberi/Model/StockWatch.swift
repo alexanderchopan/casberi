@@ -63,7 +63,7 @@ enum StockWatch {
     }
 
     /// The ticker a watched stock row carries, or nil for any other row.
-    /// A stock's logo (prd §1081): Financial Modeling Prep's public 250px
+    /// A stock's logo: Financial Modeling Prep's public 250px
     /// image, keyless. A ticker it has no image for answers 404 and the row
     /// keeps its lettered mark.
     static func logoURL(_ symbol: String) -> String? {

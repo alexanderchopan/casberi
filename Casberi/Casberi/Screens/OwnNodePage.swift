@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **NODES, UNDER YOUR ACCOUNT (prd §1509 item 5, §1517, canvas figure 14).**
+/// **NODES, UNDER YOUR ACCOUNT (canvas figure 14).**
 /// Each network takes an address or reads its public nodes (no switch since
 /// §1833), and an address is checked against the network's chain id before
 /// it is used; a paste checks itself. One sentence says what Tor no longer
@@ -26,7 +26,7 @@ final class OwnNodeModel {
         for (id, address) in settings.nodes { typed[Int(id) ?? 0] = typed[Int(id) ?? 0] ?? address }
     }
 
-    /// What the field types; a paste is checked at once (prd §1833).
+    /// What the field types; a paste is checked at once.
     func type(_ text: String, key: Int, check: @escaping () async -> Void) {
         let old = typed[key] ?? ""
         typed[key] = text
@@ -85,7 +85,7 @@ final class OwnNodeModel {
         }
     }
 
-    /// Aztec's node (prd §1700f item 3): checked for Aztec mainnet first. The
+    /// Aztec's node: checked for Aztec mainnet first. The
     /// engine reads it from its next start.
     func checkAztec() async {
         let key = OwnNodeStore.aztecKey
@@ -146,7 +146,7 @@ struct OwnNodeRows: View {
                   words: ChainVerify.beaconWords,
                   check: { await model.checkBeacon() }, useList: { model.useList(key: ChainVerify.beaconKey) })
         }
-        // Your Aztec account reads Aztec (prd §1700f item 3).
+        // Your Aztec account reads Aztec.
         if AztecAccountStore.shared.isShown {
             block(name: String(localized: "Aztec"), key: OwnNodeStore.aztecKey,
                   check: { await model.checkAztec() }, useList: { model.useList(key: OwnNodeStore.aztecKey) })

@@ -1,6 +1,6 @@
 import Foundation
 
-/// **LEND (prd §1674).** Move's fifth verb puts your account's USDC or ETH in
+/// **LEND.** Move's fifth verb puts your account's USDC or ETH in
 /// Aave and takes it back: "Lend 500 USDC on Aave on Base." The word is Lend,
 /// never Earn — it says what happens (the money goes to borrowers, and that
 /// is where the rate comes from) and keeps "earning" for the private balance.
@@ -38,7 +38,7 @@ enum AaveLend {
         /// The receipt token that grows: `getReserveData(asset)`'s ninth word.
         let aToken: String
         let decimals: Int
-        /// Who holds it (prd §1970): Aave, or Olla for AZTEC. For Olla,
+        /// Who holds it: Aave, or Olla for AZTEC. For Olla,
         /// `pool` is its vault and `aToken` is stAZTEC.
         var place: Place = .aave
         var native: Bool { symbol == "ETH" }
@@ -64,7 +64,7 @@ enum AaveLend {
         Market(chainId: 1, network: "Ethereum", pool: "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
                symbol: "ETH", asset: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
                aToken: "0x4d5f47fa6a74757f35c14fd3a6ef8e3c9bc514e8", decimals: 18),
-        // **OLLA (prd §1970):** AZTEC staked through Olla's vault, stAZTEC
+        // **OLLA:** AZTEC staked through Olla's vault, stAZTEC
         // back (`OllaStake`, measured there).
         Market(chainId: 1, network: "Ethereum", pool: OllaStake.vault, symbol: "AZTEC", asset: OllaStake.aztec,
                aToken: OllaStake.stAztec, decimals: 18, place: .olla),
@@ -77,7 +77,7 @@ enum AaveLend {
     /// on Robinhood Chain.
     static let chainIds = [8453, 1]
 
-    /// Whether a token is one of these markets' aTokens (prd §1695): what
+    /// Whether a token is one of these markets' aTokens: what
     /// is lent, never a token you can spend, so the Tokens list never counts
     /// it beside Lent (an Alchemy read lists an aToken as a plain ERC-20).
     static func isReceipt(_ contract: String?) -> Bool {

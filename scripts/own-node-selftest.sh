@@ -1,9 +1,9 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Your own node (prd §1517, Phase 5 of docs/specs/signing-safety-spec.md) —
+# Your own node (Phase 5 of docs/specs/signing-safety-spec.md) —
 # `OwnNode`: the address rule (http or https, a host, nothing else), the
 # check's verdict (the chain id must be the network's and a block must
-# answer, a wrong chain is never kept), its words, and the kept setting (no switch, §1833); then the
+# answer, a wrong chain is never kept), its words, and the kept setting (no switch); then the
 # wiring: a network with your node reads from it and from NOTHING else (no
 # fall-through to the list), only a checked address is saved, and the
 # requests name their service to the ledger.
@@ -43,7 +43,7 @@ check(ok.ok && ok.text == "Connected", "the green line drifted from the canvas")
 let wrong = N.words(.wrongChain(1), network: "Base", expected: 8453)
 check(!wrong.ok && wrong.text == "Answers for chain 1, not Base's 8453", "a wrong chain is not said")
 
-// No switch (prd §1833): a network with an address reads from it, one
+// No switch: a network with an address reads from it, one
 // without reads the public nodes; a setting kept with the old switch OFF
 // forgets its addresses, so off still means off.
 let s = N.Settings(nodes: ["8453": "http://192.168.1.20:8545"])
@@ -69,7 +69,7 @@ xcrun swiftc -O -o "$TMP/t" "$NODE" "$TMP/main.swift" 2>"$TMP/err" || { cat "$TM
 # The wiring: your node, and nothing else, for that network.
 awk '/static func rpc\(_ net: Network/,/^    }$/' "$CHAIN" > "$TMP/rpc.swift"
 grep -q 'if let own = OwnNodeStore.settings.address(for: net.chainId) {' "$TMP/rpc.swift" \
-  || { echo "✗ the account's reads no longer ask your node first (prd §1517)"; exit 1; }
+  || { echo "✗ the account's reads no longer ask your node first"; exit 1; }
 awk '/if let own = OwnNodeStore/,/^        }$/' "$TMP/rpc.swift" | grep -qE 'throw (Failure|error\.map)' \
   || { echo "✗ a network with your node falls through to the public nodes — your address would go where you said not to"; exit 1; }
 grep -q 'as: OwnNodeStore.service' "$TMP/rpc.swift" || { echo "✗ requests to your node no longer name their service to the ledger"; exit 1; }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **AN ORDER WAITING, IN NEEDS YOU (prd §1673 item 7).** One row per limit
+/// **AN ORDER WAITING, IN NEEDS YOU.** One row per limit
 /// order this phone placed that CoW has not filled: the amber clock, "1 ETH
 /// for USDC at $2,400", "Since 2:14 PM · until Nov 9 · Cancel". It leaves
 /// when CoW fills it, it expires, or it is cancelled; Cancel is

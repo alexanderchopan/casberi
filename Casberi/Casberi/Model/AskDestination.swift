@@ -1,6 +1,6 @@
 import Foundation
 
-/// What the composer calls the device that answers (prd §543).
+/// What the composer calls the device that answers.
 enum AskDestination {
 
     /// THE DEVICE NAMES ITSELF — never a hardcoded "iPhone".

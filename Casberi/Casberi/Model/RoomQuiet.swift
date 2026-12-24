@@ -1,6 +1,6 @@
 import Foundation
 
-/// WHAT A ROOM SAYS WHEN IT HAS NOTHING (2026-08-04, prd §299).
+/// WHAT A ROOM SAYS WHEN IT HAS NOTHING (2026-08-04).
 ///
 /// Until now every empty room in the app said the same thing: *"Let's fill this
 /// feed. Connect an app and things start landing on their own."* That sentence

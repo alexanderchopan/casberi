@@ -1,4 +1,4 @@
-// SPIKE (prd §1721 item 3): Railgun's Waku broadcaster client, bundled for
+// SPIKE: Railgun's Waku broadcaster client, bundled for
 // the browser exactly as the engine is, finds the broadcasters' fees over
 // the three relays' WebSockets. Read-only: nothing is sent.
 //   node build.mjs src/broadcast-spike.js && node dist/broadcast-spike.js

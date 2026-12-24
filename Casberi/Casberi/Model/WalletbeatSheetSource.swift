@@ -47,7 +47,7 @@ enum WalletbeatSheetSource {
 	}
 
 	/// Every rating revision this device has landed for one wallet, newest first, keyed by
-	/// the attribute it changed (prd §430).
+	/// the attribute it changed.
 	///
 	/// WHY THE REPORT CARD NEEDS THIS: a revision lands as a feed row and scrolls away, so
 	/// somebody re-opening a card they have read before had no way to see what had moved

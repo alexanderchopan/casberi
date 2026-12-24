@@ -1,5 +1,5 @@
 #!/bin/zsh
-# tor-repackage.sh — rebuild Vendor/TorKit/tor.xcframework.zip (prd §1495).
+# tor-repackage.sh — rebuild Vendor/TorKit/tor.xcframework.zip.
 #
 # iCepa/Tor.framework ships tor as `tor-nolzma.xcframework`: STATIC archives
 # wrapped in macOS-style deep framework bundles, 147 MB zipped. Xcode embeds a

@@ -13,7 +13,7 @@ to `ondevice-selftest.sh` (which compiles pure functions, and this is shape):
      it silently stops naming screenshots there, and nothing says so.
   3. The honesty rail still runs. A picture makes a wrong title more fluent,
      not more true, so `grounded` must still reject words the OCR text lacks
-     (prd §218/§282).
+    .
   4. The loader takes a REF, never a `Thing` — a model walked inside an async
      function is the liveness class (docs/liveness.md).
 

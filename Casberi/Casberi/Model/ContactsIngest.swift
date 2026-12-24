@@ -91,7 +91,7 @@ enum ContactsIngest {
                 .filter { !$0.isEmpty }.joined(separator: " ")
             let display = name.isEmpty ? contact.organizationName : name
             guard !display.isEmpty else { continue }
-            // HEAL, then land (2026-08-12, prd §365). This pass used to skip a
+            // HEAL, then land (2026-08-12). This pass used to skip a
             // ref it already had, which was right while the row's whole content
             // was one string built at first sight — and wrong the moment there
             // was anything to keep current. Without it the un-joined facts
@@ -183,7 +183,7 @@ enum ContactsIngest {
                   let data = full.thumbnailImageData, !data.isEmpty
             else { continue }
             thing.previewImageData = data
-            StoredPixels.forget(thing.id)   // a drawn face may be replaced — prd §626
+            StoredPixels.forget(thing.id)   // a drawn face may be replaced
             patched += 1
         }
         if patched > 0 { context.saveHonestly() }
@@ -254,7 +254,7 @@ enum ContactsIngest {
         // Bool the enumeration already carries, never image bytes.
         if !contact.imageDataAvailable, thing.previewImageData != nil {
             thing.previewImageData = nil
-            StoredPixels.forget(thing.id)   // a drawn face was removed — prd §626
+            StoredPixels.forget(thing.id)   // a drawn face was removed
         }
     }
 
@@ -299,7 +299,7 @@ enum ContactsIngest {
         return parts.isEmpty ? nil : parts.joined(separator: "\n")
     }
 
-    /// The ways to reach somebody, un-joined (2026-08-12, prd §365) — the parts
+    /// The ways to reach somebody, un-joined (2026-08-12) — the parts
     /// `line(for:)` below fuses into one sentence with a `·` between them.
     ///
     /// ORDER IS DELIBERATE and `facts`' own contract says a reader must keep

@@ -1,7 +1,7 @@
 import Foundation
 
-/// **SEND FROM YOUR PRIVATE BALANCE TO BASE OR ROBINHOOD (prd §1879).** The
-/// mirror of receiving there (§1878). Your private ETH is withdrawn by 0xBow's
+/// **SEND FROM YOUR PRIVATE BALANCE TO BASE OR ROBINHOOD.** The
+/// mirror of receiving there. Your private ETH is withdrawn by 0xBow's
 /// relayer to a fresh sender on Ethereum (nothing names your account); once
 /// it lands, the sender makes one Across deposit of what it holds, less that
 /// deposit's own gas, to Across's handler on the other network, which
@@ -31,16 +31,16 @@ enum PrivateSendAway {
         let chainId: Int
         let payee: String
         let withdrawal: String
-        /// "USDC" for a dollar send (prd §1880); nil for ETH.
+        /// "USDC" for a dollar send; nil for ETH.
         var symbol: String? = nil
         /// A dollar send's gas, withdrawn in ETH beside it.
         var gasWithdrawal: String? = nil
-        /// **WHAT ALREADY LEFT (prd §1988):** base units of the token that
+        /// **WHAT ALREADY LEFT:** base units of the token that
         /// left your private balance; nil for a send kept before it was.
         var amount: String? = nil
     }
 
-    /// **FINISHING SENDS WHAT ALREADY LEFT (prd §1988).** The earlier send to
+    /// **FINISHING SENDS WHAT ALREADY LEFT.** The earlier send to
     /// `payee` on `chainId`, if one waits: finishing it never reads the new
     /// amount, so the sentence takes this one's and Activity records it.
     static func earlier(to chainId: Int, payee: String) -> Pending? {
@@ -98,7 +98,7 @@ enum PrivateSendAway {
 
     /// Sends `amount` (wei) of your private ETH to `payee` on `chainId`.
     /// Face ID for the withdrawal (`PrivateOnEthereum.send`). Returns the
-    /// sender's Across deposit and what left for it (prd §1988).
+    /// sender's Across deposit and what left for it.
     static func send(amount: String, symbol: String = "ETH", to chainId: Int, payee: String,
                      stage: @escaping @MainActor (String) -> Void) async throws -> Sent {
         guard let network = PrivacyNetwork.forChain(FreshTx.homeChain),
@@ -174,7 +174,7 @@ enum PrivateSendAway {
         return Sent(hash: hash, symbol: "ETH", amount: left ?? held)
     }
 
-    // MARK: - Refunds (prd §1882)
+    // MARK: - Refunds
 
     /// A sender whose Across deposit may yet be refunded to it: watched until
     /// a day past the deposit's fill deadline.
@@ -203,7 +203,7 @@ enum PrivateSendAway {
     /// The gas a refund's transfer may use.
     static let refundGas = 80_000
 
-    /// **WHAT ACROSS GAVE BACK (prd §1882).** Each watched sender holding WETH
+    /// **WHAT ACROSS GAVE BACK.** Each watched sender holding WETH
     /// or USDC sends it to your current receive address on Ethereum, whose
     /// look moves it into your private balance (WETH through Railgun, USDC
     /// into the pool); its gas from the ETH the sender kept. A sender past its
@@ -245,15 +245,15 @@ enum PrivateSendAway {
         }
     }
 
-    // MARK: - Dollars (prd §1880)
+    // MARK: - Dollars
 
     /// The gas a fresh sender's dollar approval and deposit may use on Ethereum.
     static let dollarApproveGas = 80_000
     static let dollarDepositGas = 150_000
 
     /// A dollar send's gas in ETH, base units: the approval and the deposit
-    /// at today's cap, half again (the Railgun sender's way, §1726). Its own
-    /// relayed withdrawal pays a second relayer fee beside it (prd §1988).
+    /// at today's cap, half again (the Railgun sender's way). Its own
+    /// relayed withdrawal pays a second relayer fee beside it.
     static func dollarGas(maxFee: UInt64) -> Decimal {
         var gas = Decimal(dollarApproveGas + dollarDepositGas) * Decimal(maxFee) * Decimal(3) / Decimal(2), up = Decimal()
         NSDecimalRound(&up, &gas, 0, .up)
@@ -278,7 +278,7 @@ enum PrivateSendAway {
         return fees
     }
 
-    /// **A PRIVATE DOLLAR TO BASE OR ROBINHOOD (prd §1880).** `amount` of
+    /// **A PRIVATE DOLLAR TO BASE OR ROBINHOOD.** `amount` of
     /// your private USDC and its gas in your private ETH, both withdrawn to a
     /// fresh sender; then the sender's approval of Ethereum's SpokePool and
     /// its deposit straight to `payee` as the network's dollar. What arrives
@@ -303,8 +303,8 @@ enum PrivateSendAway {
                   FreshTx.homeWorthIt(input: amount, output: first.outputAmount, floor: "1") else {
                 throw Failure.across(String(localized: "Across won't carry this amount"))
             }
-            // Its gas, half again, in your private ETH (the Railgun sender's way, §1726).
-            // **WHAT GAS DOESN'T USE STAYS AT THE SENDER (prd §1988):** no
+            // Its gas, half again, in your private ETH (the Railgun sender's way).
+            // **WHAT GAS DOESN'T USE STAYS AT THE SENDER:** no
             // sweep brings leftover ETH back yet; the sender signs only the
             // approval, Across's deposit and a refund's token transfer
             // (`FreshSigner`), and `lookRefunds` spends that ETH on its gas.

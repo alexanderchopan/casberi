@@ -1,6 +1,6 @@
 import Foundation
 
-/// THE APPLE WALLET ROOM'S JUDGEMENT (2026-08-06, prd §313) — who you actually
+/// THE APPLE WALLET ROOM'S JUDGEMENT (2026-08-06) — who you actually
 /// pay, and what changed since last time.
 ///
 /// FinanceKit is the only source in this app that sees a MERCHANT NAME. The
@@ -22,13 +22,13 @@ import Foundation
 ///   • `creep` — a recurring charge that went UP. Nothing else in a person's
 ///     day says this. The bank shows a charge; it never shows the delta.
 ///   • `silence` — a recurring charge that STOPPED. The PostHog silence idea
-///     (prd §223) pointed at money: the most useful thing a subscription can
+/// pointed at money: the most useful thing a subscription can
 ///     tell you is that it quietly isn't happening any more.
 ///   • `upcoming` — the next expected date per recurring merchant, plus the
 ///     one real deadline FinanceKit hands over, `nextPaymentDueDate`.
 ///   • `merchants` — who you pay, ranked by AMOUNT. It names the lede's top
 ///     merchant and feeds the Today brief. The head's drawn board of it is
-///     deleted (prd §745, §723's card-spend board), so nothing here folds a
+///     deleted (§723's card-spend board), so nothing here folds a
 ///     tail for a drawing any more.
 ///
 /// ## Currencies are NEVER summed
@@ -158,7 +158,7 @@ enum AppleWalletRoom {
 
     struct Card: Equatable {
         var headline: String
-        /// The figure this month's spend leads with (prd §585), nil when the
+        /// The figure this month's spend leads with, nil when the
         /// headline is a statement with no figure in it. Precomputed with the
         /// headline rather than derived at draw time, so the two are composed
         /// from one pass over one window and cannot disagree.
@@ -232,7 +232,7 @@ enum AppleWalletRoom {
     /// Rows on the rail before it caps.
     static let upcomingCap = 4
 
-    /// The month-over-month line's no-direction band (§83: a change that
+    /// The month-over-month line's no-direction band (a change that
     /// rounds to zero has no direction). A few percent is calendar noise — a
     /// 30-day window slides across billing days — and giving it an arrow
     /// invents a trend.
@@ -622,7 +622,7 @@ enum AppleWalletRoom {
 
     // MARK: - Copy
 
-    /// THE LEDE (prd §585) — the month's spend, as a figure.
+    /// THE LEDE — the month's spend, as a figure.
     ///
     /// Takes the same `total` and `currency` the headline formats, and puts
     /// the MERCHANT in the caption where the app's voice already lives ("all
@@ -648,7 +648,7 @@ enum AppleWalletRoom {
                              currency: String) -> String {
         guard let top = merchants.first else {
             // Not "Your card": since iOS 18.4 this room may be standing on a
-            // UK bank account with no card behind it at all (prd §779). The
+            // UK bank account with no card behind it at all. The
             // empty state names the MONTH, which is true of either.
             return String(localized: "Your spending, this month")
         }
@@ -684,7 +684,7 @@ enum AppleWalletRoom {
     /// The month-over-month line. Nil without a real prior window — a first
     /// month has nothing to compare against, and "up from $0" would be the
     /// app congratulating you on existing. Inside `comparisonFlatBand` the
-    /// line carries NO direction (§83): "about the same" is the honest
+    /// line carries NO direction: "about the same" is the honest
     /// reading of a few percent of calendar wobble.
     static func comparisonText(total: Double, prevTotal: Double, prevCount: Int,
                                currency: String) -> String? {

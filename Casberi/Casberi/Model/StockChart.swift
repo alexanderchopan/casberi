@@ -22,7 +22,7 @@ enum StockRange: String, CaseIterable, PriceRange {
 
     /// Yahoo v8 chart params: window + candle size. Yahoo has no hour
     /// window, so the hour is the day's minute candles, the last sixty kept
-    /// (`trailing`, prd §1174).
+    /// (`trailing`).
     var yahoo: (range: String, interval: String) {
         switch self {
         case .hour:  ("1d", "1m")

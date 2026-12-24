@@ -35,7 +35,7 @@ pic("shot-2", "scene_out", (800, 600), "Wordless camera photo for 'Sunday five-a
 pic("shot-3", "scene_out", (800, 600), "Wordless camera photo for 'Watch party — Sunday's final': a living room from behind a sofa, friends' silhouettes, a big glowing TV showing a pitch, scarves", asset="sample-screenshot-3")
 pic("shot-4", "scene_out", (800, 600), "Wordless camera photo for 'Match day — from Dani's story': fans in scarves walking toward a stadium at dusk along a street, flags", asset="sample-screenshot-4")
 
-# ── Privy: the demo's app wallets (DemoSeedAll, prd §1338) ─────────────────
+# ── Privy: the demo's app wallets (DemoSeedAll) ─────────────────
 # Made-up apps, so their marks are drawn, never a real product's logo.
 for slug, name in (("tidepool", "Tidepool"), ("lantern", "Lantern"), ("kitebox", "Kitebox"),
                    ("mossline", "Mossline"), ("pebble-arcade", "Pebble Arcade"), ("sundial", "Sundial")):

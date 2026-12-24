@@ -50,7 +50,7 @@ KNOWN_SUBJECT = {
     "Book club", "Casberi", "casberi", "Quillmark", "Fitness", "Food", "Home",
     "Lisbon trip", "Onchain", "Work",
     "crypto", "economics", "politics", "science", "sports", "tech",
-    # A WALLET'S NAME (prd §419). Walletbeat stamps the affected wallet on each
+    # A WALLET'S NAME. Walletbeat stamps the affected wallet on each
     # security incident, and a wallet you use really is something your corpus can
     # be about — someone with four Rabby incidents has a Rabby theme. So these are
     # subjects, not the state labels beside them ("Vulnerability", "Unresolved"),
@@ -82,7 +82,7 @@ LITERAL = re.compile(r'(?<![=!]=\s)(?<![=!]=)"([A-Za-z][A-Za-z0-9 ]*)"')
 # A `String(localized: "…")` tag is still a literal tag.
 LOCALIZED = re.compile(r'String\(localized:\s*"([^"]*)"\)')
 # A FUNCTION THAT COMPOSES THE ARRAY — the hole this audit had until
-# 2026-09-16 (prd §779), and the house pattern it was blind to.
+# 2026-09-16, and the house pattern it was blind to.
 #
 # `STAMP` reads the three ways a tag is written AT the row: `tags: [...]`,
 # `tags = [...]`, `tags.append(...)`. But the money bridges do not write tags

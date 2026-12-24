@@ -3,12 +3,12 @@ import UIKit
 import UserNotifications
 import UserNotificationsUI
 
-/// The long press of a digest notification (prd §809): the day's things as
+/// The long press of a digest notification: the day's things as
 /// feed rows, under the digest's faces and app tiles. Everything it draws was
 /// decided by the app when it scheduled the digest (`NotifyCard`), and every
 /// picture arrives as one of the notification's own attachments, so this
 /// reads no store, no shared folder and no network, and carries no
-/// entitlement (§809a). A tap anywhere opens the digest's own door.
+/// entitlement. A tap anywhere opens the digest's own door.
 final class NotificationViewController: UIViewController, UNNotificationContentExtension {
     private var host: UIHostingController<DigestCardView>?
 
@@ -55,7 +55,7 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
 }
 
 /// The card: the faces and the title, then one row per thing in the feed
-/// row's anatomy (prd §744) — a 26pt lead, who (or the app) and the time,
+/// row's anatomy — a 26pt lead, who (or the app) and the time,
 /// then the line, whole: nothing here is cut with an ellipsis.
 struct DigestCardView: View {
     let card: NotifyCard

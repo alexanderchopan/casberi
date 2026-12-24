@@ -1,14 +1,14 @@
 import Foundation
 
-/// **THE RECOVERY KEY IS CHECKED ONCE A MONTH (prd §1509 item 4, Phase 4 of
+/// **THE RECOVERY KEY IS CHECKED ONCE A MONTH (Phase 4 of
 /// `docs/specs/signing-safety-spec.md`; user: "every month if that is fine").**
 /// One row in the Wallet's Needs you thirty days after the last good check,
-/// or after the key was made; never a notification, never a badge (§1490).
+/// or after the key was made; never a notification, never a badge.
 /// The check sends nothing and costs no fee: the device owner unlocks the
 /// key, it signs a random challenge verified on this phone against its own
 /// public half, and each network says whether the account still lists the
 /// key's signer among its owners. It is NOT `isValidSignature` on chain:
-/// with the spend limit the threshold is two keys (§1456), so one key alone
+/// with the spend limit the threshold is two keys, so one key alone
 /// would read as a failure.
 ///
 /// Pure (Foundation): the due rule, each network's standing and the

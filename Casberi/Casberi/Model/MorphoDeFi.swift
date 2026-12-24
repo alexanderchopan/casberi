@@ -46,7 +46,7 @@ enum MorphoDeFi {
     private static let chains: [(id: Int, network: String)] = [
         (1, "eth-mainnet"), (8453, "base-mainnet"), (42161, "arb-mainnet"),
         (10, "opt-mainnet"), (137, "matic-mainnet"),
-        // World Chain (prd §795): MEASURED — Morpho's API answers
+        // World Chain: MEASURED — Morpho's API answers
         // `chainId_in: [480]` with World App's Re7 WLD vault positions.
         (480, "worldchain-mainnet"),
     ]
@@ -281,9 +281,9 @@ enum MorphoDeFi {
                     + String(Int(Date.now.timeIntervalSince1970))
                 guard !existing.contains(ref) else { continue }
                 let chainName = WalletIngest.displayName(forNetwork: network) ?? network
-                // Under YOUR line but not the app's (prd §1090) is "below the
+                // Under YOUR line but not the app's is "below the
                 // line you set", never "close to liquidation" — the room still
-                // calls it safe, and two words for one reading disagree (§83).
+                // calls it safe, and two words for one reading disagree.
                 let title = hf < DeFiRisk.floor
                     ? String(localized:
                         "Your Morpho position on \(chainName) is close to liquidation — health factor \(WalletIngest.format(hf))")

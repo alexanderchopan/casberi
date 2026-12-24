@@ -1,7 +1,7 @@
 import Foundation
 
 /// The receipt behind a thing you bought, and the card behind a thing you're
-/// watching (prd §368, 2026-08-12; user: "less like a database field, more
+/// watching (2026-08-12; user: "less like a database field, more
 /// like a receipt… start with shopping").
 ///
 /// **The problem this solves.** The Shopping seats landed eight row shapes and
@@ -34,7 +34,7 @@ import Foundation
 /// **THE CENTRAL RULE, inherited unchanged from `WorkStage`: derive from
 /// stable signals, never from the title.** Every joined title in this codebase
 /// is `String(localized:)`, written in whatever language the device was in when
-/// the row landed (prd §340). So the archetype comes from the `sourceRef`
+/// the row landed. So the archetype comes from the `sourceRef`
 /// prefix — a string this app WROTE, never localized, the same signal
 /// `WorkStage.ascOutcome` reads Apple's raw states out of — and every word
 /// this type returns is produced here, in the language the sheet is being read
@@ -220,7 +220,7 @@ enum PurchaseStage {
     static let purchaseRefs = [
         "privacy:txn:", "bitrefill:order:",
         "applewallet:txn:", "etherficash:spend:",
-        // The third onchain card (prd §857). Its real refs are
+        // The third onchain card. Its real refs are
         // `metamaskcard:spend:<tx>:<logIndex>`, so the prefix catches both the
         // shipped row and the demo's — the §368 lesson, which found every
         // seeded card row falling past the receipt because the demo invented a

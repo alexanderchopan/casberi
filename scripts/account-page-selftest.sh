@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi account-page self-test — the SHIPPED judgement behind every account
-# page (prd §639, 2026-09-06):
+# page (2026-09-06):
 #
 #   Casberi/Casberi/Model/AccountPageShape.swift   the words and the order
 #   Casberi/Casberi/Model/AccountReaders.swift     who may read an account
@@ -16,7 +16,7 @@
 #   · a state line that says "Reading" over a key the provider refused, or
 #     "0 today" for a seat that reads nothing
 #   · a "What it reaches" row growing back onto the page, restating per
-#     account what the privacy screen states once for the whole app (§702)
+#     account what the privacy screen states once for the whole app
 #   · a key row that shows a character of the key
 #   · a deny list written under one seat and read under another, so an agent
 #     the person shut out of one account keeps reading it
@@ -25,7 +25,7 @@
 #   · a roster that swaps two rows between body passes because the sort was
 #     not stable, or that heads its Quiet half with a label over nothing
 #   · a note that stored "" and now counts as a note, or a Notes row that
-#     no longer shows on the page what was typed into it (§708)
+#     no longer shows on the page what was typed into it
 #   · a second removal verb ("Unfollow", "Stop following") creeping back onto
 #     a migrated screen, or a slab section drawn on the page that ruled them
 #     out ("looks like a SaaS tool")
@@ -123,17 +123,17 @@ grep -q 'AccountPageShape.keyFact(' "$TMP/page-bare.swift" \
 grep -q 'secure: true' "$TMP/token-bare.swift" \
   || { echo "✗ the token field lost secure entry"; exit 1; }
 
-# 5. NO reach row on an account page (prd §702, user: "we already have 'what
+# 5. NO reach row on an account page (user: "we already have 'what
 #    it reaches' in settings"). The app's reaches are stated ONCE, on the
 #    privacy screen, which is where a person goes to ask that question about
 #    the whole app; a per-account copy asked it again on every page, and
 #    settings must keep its door or the question is answered nowhere.
 grep -qiE 'leaves? (the|this|your) (phone|device)|routes through|no server' "$TMP/shape-bare.swift" "$TMP/page-bare.swift" \
-  && { echo "✗ a privacy slogan is on the account page — the app's reaches live in settings (§702)"; exit 1; }
+  && { echo "✗ a privacy slogan is on the account page — the app's reaches live in settings"; exit 1; }
 grep -qiE 'What it reaches|reachFact|AccountReach' "$TMP/page-bare.swift" "$TMP/shape-bare.swift" \
-  && { echo "✗ the What it reaches row is back on the account page — it lives in settings alone (§702)"; exit 1; }
+  && { echo "✗ the What it reaches row is back on the account page — it lives in settings alone"; exit 1; }
 grep -q 'route.push(.reach)' "$SETTINGS" \
-  || { echo "✗ settings no longer opens the reach screen — the one place the app's hosts are stated (§702, §967)"; exit 1; }
+  || { echo "✗ settings no longer opens the reach screen — the one place the app's hosts are stated"; exit 1; }
 
 # 6. The room door keeps RoomDoor's three writes in RoomDoor's order.
 python3 - "$TMP/page-bare.swift" <<'PY' || { echo "✗ the Activity row's door no longer closes, pops, then asks — in that order (RoomDoor's lesson)"; exit 1; }
@@ -172,7 +172,7 @@ perl -0ne 'exit(/\.onDisappear \{[^}]*AccountVisits\.stamp\(seatID\)/ ? 0 : 1)' 
 perl -0ne 'exit(/\.onAppear \{[^}]*AccountVisits\.stamp/ ? 0 : 1)' "$TMP/page-bare.swift" \
   && { echo "✗ the visit is stamped on ARRIVAL — the ring would clear before it was seen"; exit 1; }
 
-# 9. "WHO MAY READ IT" IS GONE FROM THE PAGE (prd §708, user: "it is really
+# 9. "WHO MAY READ IT" IS GONE FROM THE PAGE (user: "it is really
 #    confusing and no one cares, we already in settings give receipts"). The
 #    marks, the caption and the per-account toggle are deleted; what must NOT
 #    go with them is the filter itself, which check 10 pins. A block that
@@ -202,10 +202,10 @@ grep -q 'confirmationDialog' "$TMP/detail-bare.swift" \
 grep -qF 'Remove \(bridge.name)' "$TMP/detail-bare.swift" \
   && { echo "✗ BridgeDetailScreen says Remove where every other screen says Disconnect"; exit 1; }
 
-# 12. THE ROOM'S FRAME (prd §1196, amends §639's centred head): the page's
+# 12. THE ROOM'S FRAME (amends §639's centred head): the page's
 #     top is a room's title, box and tiles, through the templates — never a
 #     head drawn to match — and the mark in the box is `hero`, because the
-#     box is one size (§760) and `account`'s 76pt clipped its last line.
+#     box is one size and `account`'s 76pt clipped its last line.
 grep -q 'DSRoomTitleRow(title:' "$TMP/page-bare.swift" \
   || { echo "✗ the account page lost the room's title row"; exit 1; }
 # The head is the wallet's opening card since 2026-12-24 (`DSOpening`), its
@@ -222,7 +222,7 @@ grep -q 'DSReplyActs(acts: shown.map' "$TMP/page-bare.swift" \
 grep -q 'BridgeIcon(name: name, size: DS.Mark.hero)' "$TMP/page-bare.swift" \
   || { echo "✗ the box's mark is not on DS.Mark.hero"; exit 1; }
 
-# 12b. A SLAB STANDS AS A TILE ONLY FROM THE ACT SLOT (prd §1197). The board
+# 12b. A SLAB STANDS AS A TILE ONLY FROM THE ACT SLOT. The board
 #     its tile registers with is handed to the act slot alone: on `more()` or
 #     the key sheet a tagged slab would vanish from a screen whose tiles are
 #     not on it — the key sheet stands OVER the tiles.
@@ -233,7 +233,7 @@ strayb=$(grep -rl 'accountTileBoard, ' Casberi --include='*.swift' | grep -v 'Sc
 [[ -z "$strayb" ]] \
   || { echo "✗ a tile board is set outside the chassis: $strayb"; exit 1; }
 
-# 13. THE ACT DRAWS ROWS (prd §640). The flag that turns every slab primitive
+# 13. THE ACT DRAWS ROWS. The flag that turns every slab primitive
 #     into its row form is set in exactly three places, all on this chassis —
 #     the act slot, its second acts, and the key sheet that draws the same
 #     block. Anywhere else and a slab elsewhere in the app silently becomes a
@@ -246,7 +246,7 @@ stray=$(grep -rl 'dsAccountAct()' Casberi --include='*.swift' | grep -v 'Screens
 [[ -z "$stray" ]] \
   || { echo "✗ dsAccountAct() is set outside the chassis: $stray — §640: two places, nowhere else"; exit 1; }
 
-# 14. NOTES IS AN INLINE ENTRY ROW that GROWS (prd §708, user: "having a way to
+# 14. NOTES IS AN INLINE ENTRY ROW that GROWS (user: "having a way to
 #     add the note inline is better… someone may want to come back to this
 #     page and see it, not have to click another time"; §640's reason kept:
 #     "they may have an actual note to paste"). Two ways to lose it, both of
@@ -397,7 +397,7 @@ let device = R.Reader(id: R.ID.device, name: "On-device", mark: nil)
 let claude = R.Reader(id: R.ID.agent("anthropic"), name: "Claude", mark: "Claude")
 let venice = R.Reader(id: R.ID.agent("venice"), name: "Venice", mark: "Venice")
 check("default: everyone may read", R.mayRead(claude.id, seat: "gh", defaults: suite) && R.denied(seat: "gh", defaults: suite).isEmpty)
-// The CAPTION and its sentence builder went with the page block (§708). What
+// The CAPTION and its sentence builder went with the page block. What
 // is tested here is the deny book and the per-source lookups the ANSWER PATH
 // reads — every one of these failures is silent and none of them renders.
 R.setMayRead(claude.id, false, seat: "gh", source: "GitHub", defaults: suite)

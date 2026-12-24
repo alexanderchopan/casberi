@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// **THE HERO VERB — an act at the head rung (prd §559, 2026-09-01).**
+/// **THE HERO VERB — an act at the head rung (2026-09-01).**
 ///
-/// The devnet rooms' Home panel (prd §553, `DevnetSendPanel`) set "Send",
+/// The devnet rooms' Home panel (`DevnetSendPanel`) set "Send",
 /// "Top up" and "Create account" at `price40` — a VERB wearing the rung the
 /// ramp reserves for a head or a leading figure — and that treatment is the
 /// house identity now: when a surface exists to do one thing, its verb is set
@@ -23,7 +23,7 @@ import SwiftUI
 /// be that audit's finding wearing a bigger font. Nor for any surface with
 /// three or more verbs — a hero verb among peers is just shouting.
 ///
-/// Honesty (§83): a hand-rolled button paints its own background and
+/// Honesty: a hand-rolled button paints its own background and
 /// `.disabled` dims a label, not a fill — so the fill swaps itself when the
 /// tile cannot act. A BUSY tile keeps its fill (it is acting, not refusing)
 /// and shows the spinner in the disc rather than beside the verb, the
@@ -52,7 +52,7 @@ struct DSActVerb: View {
     var tint: Color = DS.pickInk
     /// What stands on the fill: `DS.onPickInk` on the pick (the page's ground,
     /// since `pickInk` became the page's ink on 2026-12-15 and white on it
-    /// drew a blank tile, #647); Aztec's lime takes black (prd §1779).
+    /// drew a blank tile, #647); Aztec's lime takes black.
     var ink: Color = DS.onPickInk
     var busy = false
     var disabled = false

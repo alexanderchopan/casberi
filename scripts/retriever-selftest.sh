@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi retriever self-test — verifies the SHIPPED ranking engine behind
-# every free-text ask (prd §318, 2026-08-06):
+# every free-text ask (2026-08-06):
 #
 #   Casberi/Casberi/Model/Retriever.swift
 #     — rank            (the whole engine, compiled AS SHIPPED against stubs)
@@ -401,7 +401,7 @@ let elsewhereSame = Thing(title: "Receipt for the hotel", source: "Gmail", kind:
 check("a scope that answers is not widened",
       rank("photos receipt", [inRoom, elsewhereSame]) == [inRoom.title])
 
-// §340: a source name introduced as a SUBJECT is not a scope. Reported live —
+// a source name introduced as a SUBJECT is not a scope. Reported live —
 // "what did I post about a wallet" scoped to the Wallet room, stripped the word
 // from the terms, and returned that room's newest transactions. NON-EMPTY, so
 // §318's escape hatch above never fired and the person's own post was never

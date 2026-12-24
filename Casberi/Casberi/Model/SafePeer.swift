@@ -6,7 +6,7 @@ import WalletConnectPairing
 
 /// THIS PHONE AS A WALLETCONNECT PEER — the Safe web app, or any app that
 /// speaks to owner wallets, pairs to it the way it pairs to a hardware
-/// wallet (prd §913; `docs/specs/signer-spec.md` §7's tier 2). The peer takes a
+/// wallet (`docs/specs/signer-spec.md` §7's tier 2). The peer takes a
 /// request, reads it through `SafePeerRequest`, runs it through the same
 /// signer the service path uses, and hands the signature back over the
 /// session. Nothing here decides whether a signature may happen.
@@ -49,7 +49,7 @@ enum SafePeer {
         var pairing = false
         var lastRefusal: String?
         /// A pairing Reown Verify could not confirm, held until the person
-        /// answers (prd §1514): paired on "Pair anyway", refused on "Don't pair".
+        /// answers: paired on "Pair anyway", refused on "Don't pair".
         var check: PairCheck?
     }
 
@@ -130,7 +130,7 @@ enum SafePeer {
     }
 
     private static func refresh(_ sessions: [Session]) {
-        // Only sessions THIS peer settled: a read-only connect (§84) tears
+        // Only sessions THIS peer settled: a read-only connect tears
         // its session down on the spot, so anything left standing is ours —
         // but the test is structural, not temporal: ours carry an account.
         state.sessions = sessions
@@ -185,7 +185,7 @@ enum SafePeer {
 
     // MARK: - The proposal
 
-    /// **PAIRING ASKS REOWN VERIFY FIRST (prd §1509 item 3, §1514).** A site
+    /// **PAIRING ASKS REOWN VERIFY FIRST.** A site
     /// states its own name, so only Verify can say where the request came
     /// from. Confirmed, it pairs as it always did; anything else is held for
     /// the person — amber "Couldn't confirm it's …", red for a reported scam.
@@ -227,7 +227,7 @@ enum SafePeer {
     }
 
     #if DEBUG
-    /// `-pairVerifyProbe valid|unknown|scam` (prd §1514): the pair block's
+    /// `-pairVerifyProbe valid|unknown|scam`: the pair block's
     /// three states with no live site; nothing is held, so neither verb pairs.
     static func previewCheck(_ kind: String) {
         let verdict = SafeSignChecks.pairing(validation: kind == "unknown" ? nil : kind,
@@ -351,9 +351,9 @@ enum SafePeer {
 
     // MARK: - The record
 
-    /// A refused ask is a row where the person looks (prd §913): the app
+    /// A refused ask is a row where the person looks: the app
     /// that tried to send a transaction through this phone is not a toast.
-    /// Its door is that app, by the URL it gave when it paired (§912).
+    /// Its door is that app, by the URL it gave when it paired.
     private static func landRefusal(app: String, url: String, id: String, what: String) {
         guard let context = contextProvider?() else { return }
         let ref = "wallet:saferefused:\(id)"

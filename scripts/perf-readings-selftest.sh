@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Casberi perf-readings self-test (prd §623, 2026-09-05) — proves the logic
+# Casberi perf-readings self-test (2026-09-05) — proves the logic
 # behind the Diagnostics screen's "this device's own perf numbers" block, and
 # pins the wiring that makes those numbers exist.
 #
@@ -37,7 +37,7 @@ SIGNPOSTS="Casberi/Casberi/Model/AppSignposts.swift"
 SWEEP="Casberi/Casberi/Shell/SweepClock.swift"
 SAVE="Casberi/Shared/SaveHonestly.swift"
 PROBES="Casberi/Casberi/Shell/ProbeHooks.swift"
-# FeedScreen is split across files (prd §718). Checks read the room as ONE text,
+# FeedScreen is split across files. Checks read the room as ONE text,
 # so a guard can neither fail nor pass because its code moved next door.
 FEED_DIR="$(mktemp -d -t feedscreen)"
 FEED="$FEED_DIR/FeedScreen.swift"
@@ -77,7 +77,7 @@ done
 # The gate. Both halves: the projection is INSIDE the gate, and the gate is
 # an OS check — not a constant, not a defaults read in Release.
 need "$FEED" 'if Self.sourceRoomLightColumns { d.propertiesToFetch = Self.lightColumns }' \
-  "the source room's propertiesToFetch is no longer behind sourceRoomLightColumns — on iOS 18.6 a predicated partial fetch returns rows the predicate never selected (§592)"
+  "the source room's propertiesToFetch is no longer behind sourceRoomLightColumns — on iOS 18.6 a predicated partial fetch returns rows the predicate never selected"
 need "$FEED" 'if #available(iOS 26.0, *) { return true }' \
   "sourceRoomLightColumns is no longer an iOS 26 availability gate"
 python3 - "$FEED" <<'PY' || exit 1

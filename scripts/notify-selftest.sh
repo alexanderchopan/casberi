@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi notification self-test — the SHIPPED pure judgement behind every
-# notification the app will ever send (prd §306, 2026-08-05):
+# notification the app will ever send (2026-08-05):
 #
 #   Casberi/Casberi/Model/NotifyPlan.swift
 #
@@ -68,7 +68,7 @@ else
   printf '  ✗ DRIFT: an unexpected file submits notifications: %s\n' "$callers"; fail=1
 fi
 
-# §306: the ask happens at the first real alarm, never at launch. A
+# the ask happens at the first real alarm, never at launch. A
 # `requestAuthorization` anywhere but `askIfNeeded` is that rule broken.
 askers=$(grep -rn --include='*.swift' -B2 'requestAuthorization' Casberi/ \
   | grep -E 'UNUserNotificationCenter|notificationCenter' \
@@ -97,9 +97,9 @@ guard "the deadline window rejects the past (> 0, not just <= window)" \
 # ("Apple Wallet · Sep 6" on a banner sent Sep 27).
 guard "a deadline plan is stamped with the sweep's clock, not the row's landing" \
       'occurredAt: now,' "$SWEEP"
-guard "a batch goes out now, never held for a slot (prd §1237)" \
+guard "a batch goes out now, never held for a slot" \
       'identifier: plan\.id, content: content, trigger: nil' "$NOTIFY"
-# The daily whisper was cut (prd §706) — a pending one from an older install
+# The daily whisper was cut — a pending one from an older install
 # must be pulled, or it fires once more with a tap that lands nowhere.
 guard "a retired install's pending whisper is pulled by id" \
       'removePending\(\["whisper\.next"\]\)' "$NOTIFY"
@@ -129,7 +129,7 @@ guard "the source mark folds diacritics, so an accented seat still finds its ass
 guard "payouts stay unwired while paid and failed are indistinguishable" \
       'NOT WIRED, deliberately' "$SWEEP"
 
-# ── the Walletbeat alarm's four gates (prd §422) ────────────────────────────
+# ── the Walletbeat alarm's four gates ────────────────────────────
 # `NotifySweep` is @MainActor + SwiftData, so it cannot be compiled here; these
 # guard the wiring the compiled `NotifyPlan` half cannot see. Every one of them
 # fails SILENTLY in the direction that matters most: drop the watch-list test
@@ -154,14 +154,14 @@ guard "the follow list is derived from the rows the sweep already holds" \
 guard "an unspecified follow list defaults to empty, so nothing alarms" \
       'watchedWallets: Set<String> = \[\]' "$SWEEP"
 # A rating revision is Walletbeat changing its own mind, not something that
-# happened to you — the same test that keeps a card spend quiet (§313).
+# happened to you — the same test that keeps a card spend quiet.
 if grep -qE 'WalletbeatWatch\.isRevisionRef' "$SWEEP"; then
-  printf '  ✗ DRIFT: a Walletbeat rating REVISION reaches the classifier (§422 — it is not news about you)\n'; fail=1
+  printf '  ✗ DRIFT: a Walletbeat rating REVISION reaches the classifier (it is not news about you)\n'; fail=1
 else
   printf '  ✓ a rating revision never notifies\n'
 fi
 
-# ── the entitlement and the promise, tied together (prd §306, 2026-08-14) ──
+# ── the entitlement and the promise, tied together (2026-08-14) ──
 # `interruptionLevel = .timeSensitive` is a line that COMPILES AND RUNS
 # whether or not the app is allowed to mean it: without the entitlement iOS
 # silently caps it to `.active`, nothing fails, no log line appears, and the
@@ -203,7 +203,7 @@ fi
 # This is the half a person can SEE, so it is the half that lies loudest.
 promises=$(grep -cE 'break through' "$SETTINGS" || true)
 if [[ "$promises" -gt 0 ]] && ! ts_key_present "$ENT_IOS"; then
-  printf '  ✗ DRIFT: the settings copy promises break-through with no entitlement (§83)\n'; fail=1
+  printf '  ✗ DRIFT: the settings copy promises break-through with no entitlement\n'; fail=1
 elif [[ "$promises" -gt 0 ]]; then
   printf '  ✓ the break-through promise is backed by the entitlement\n'
 else
@@ -229,18 +229,18 @@ done
 # and `set -e` would take the whole script down there — the right verdict by
 # the wrong door, with every later check skipped.
 if [[ "$back" -eq 0 ]]; then
-  printf '  ✓ no quiet-hours hold anywhere (§870)\n'
+  printf '  ✓ no quiet-hours hold anywhere\n'
 fi
 
 guard "the headline has ONE authority, forwarded from the sweep" \
       'static func headline\(_ kind: NotifyKind\) -> String \{ kind\.headline \}' "$SWEEP"
 
-# ── the digest's wiring (prd §770) ──────────────────────────────────────────
+# ── the digest's wiring ──────────────────────────────────────────
 # The compiled half proves the queue and the words; these guard the one door
 # that decides which plans go where, and the promise the settings page makes.
 guard "submit sends alone only the kinds that stand alone" \
       'eligible\.filter \{ \$0\.kind\.standsAlone \}' "$NOTIFY"
-guard "…and everything else goes out now, one notification per app (prd §1237)" \
+guard "…and everything else goes out now, one notification per app" \
       'NotifyDigest\.groups\(rest\.map\(digestItem\)\)' "$NOTIFY"
 guard "a switch off (Wallet or Feed) silences its arrivals before anything is claimed" \
       'eligible = plans\.filter \{ s\.allows\(category: category\(of: \$0\)\) \}' "$NOTIFY"
@@ -252,19 +252,19 @@ guard "a several-thing digest carries its card and answers to the extension's ca
       'content\.categoryIdentifier = NotifyCard\.category' "$NOTIFY"
 guard "the extension answers to the same category the app sets" \
       '<string>digest</string>' Casberi/NotificationContent/Info.plist
-guard "the card's pictures ride the notification as attachments, the tile sheet first (§809a)" \
+guard "the card's pictures ride the notification as attachments, the tile sheet first" \
       'identifier: NotifyCard\.headAttachment' "$NOTIFY"
 guard "the extension reads its pictures from the notification's attachments" \
       'Self\.images\(notification\.request\.content\.attachments\)' Casberi/NotificationContent/NotificationViewController.swift
-# §809a: the extension needs NO app group. Linking one to a new identifier is a
+# the extension needs NO app group. Linking one to a new identifier is a
 # portal-only step no API can do, and it blocked the first iOS ship of this
 # target; an entitlement, a shared suite or a shared folder brings it back.
 if [[ -e Casberi/NotificationContent/NotificationContent.entitlements ]] \
    || grep -qE 'SharedStore\.|suiteName|containerURL' Casberi/NotificationContent/*.swift \
    || grep -q 'NotificationContent/NotificationContent.entitlements' Casberi/Casberi.xcodeproj/project.pbxproj; then
-  printf '  ✗ DRIFT: the NotificationContent extension reaches for an app group again (§809a)\n'; fail=1
+  printf '  ✗ DRIFT: the NotificationContent extension reaches for an app group again\n'; fail=1
 else
-  printf '  ✓ the NotificationContent extension carries no entitlement and reads no shared store (§809a)\n'
+  printf '  ✓ the NotificationContent extension carries no entitlement and reads no shared store\n'
 fi
 # `hasOwnApp` only orders the names, so a misspelt seat fails at nothing: that
 # app is simply named first as if it had no lock screen of its own.
@@ -331,7 +331,7 @@ ok(NotifyKind.moneyIn.cls == .arrival, "money in is an arrival")
 ok(NotifyKind.likesReceived.cls == .arrival, "likes are an arrival")
 ok(NotifyKind.repliesReceived.cls == .arrival, "replies are an arrival")
 ok(NotifyKind.followersGained.cls == .arrival, "followers are an arrival")
-ok(NotifyClass.allCases.count == 2, "two classes and no third (the whisper is cut, prd §706)")
+ok(NotifyClass.allCases.count == 2, "two classes and no third (the whisper is cut)")
 
 // ── time-sensitive is claimed by exactly two kinds ──────────────────────────
 let ts = NotifyKind.allCases.filter(\.isTimeSensitive)
@@ -353,7 +353,7 @@ ok(NotifyKind.moneyIn.severity == 0, "arrivals never compete for the alarm slot"
 ok(NotifyKind.priceRose.cls == .alarm, "a price rise is an alarm")
 ok(NotifyKind.priceRose.severity > 0, "a price rise has a real severity, not the default 0")
 
-// ── the Walletbeat alarm's rank, and both of its boundaries (prd §422) ──────
+// ── the Walletbeat alarm's rank, and both of its boundaries ──────
 // Asserted as a SANDWICH rather than against one neighbour: the ruling is that
 // a flaw in the software holding your keys outranks one revocable approval and
 // is outranked by a position actually about to be sold, and a test naming only
@@ -401,7 +401,7 @@ ok(mixedOut.count == 3, "one alarm plus both arrivals survive")
 ok(mixedOut.filter { $0.cls == .arrival }.count == 2, "no arrival is ever collapsed away")
 let coins = [plan(.moneyIn, id: "m1", at: at(9)), plan(.moneyIn, id: "m2", at: at(10))]
 ok(NotifyRules.collapse(coins).count == 2,
-   "money no longer collapses here: the digest counts it (prd §770)")
+   "money no longer collapses here: the digest counts it")
 
 // Determinism: same input, same choice, every run.
 let tie = [plan(.approvalGranted, id: "z", at: at(9)), plan(.approvalGranted, id: "a", at: at(9))]
@@ -419,11 +419,11 @@ ok(NotifyRules.deadlinePhrase(cal.date(byAdding: .day, value: 3, to: at(9))!,
 ok(NotifyRules.deadlinePhrase(cal.date(byAdding: .day, value: -1, to: at(9))!,
                               now: at(9), calendar: cal) == "overdue", "the past reads 'overdue'")
 
-// ── your own node stopping (prd §1084; an Aztec stake since Logos went) ──
+// ── your own node stopping (an Aztec stake since Logos went) ──
 ok(NotifyKind.nodeDown.cls == .alarm && NotifyKind.nodeDown.severity > NotifyKind.runningLow.severity
    && NotifyKind.nodeDown.severity < NotifyKind.priceRose.severity && !NotifyKind.nodeDown.isTimeSensitive,
    "a stopped node: an alarm above running low, below money, never breaking a Focus")
-// An app that stopped letting Casberi in (prd §1162): an alarm that waits for the
+// An app that stopped letting Casberi in: an alarm that waits for the
 // digest, above a stopped node, below money already gone.
 ok(NotifyKind.connectionBroken.cls == .alarm && !NotifyKind.connectionBroken.standsAlone
    && NotifyKind.connectionBroken.severity > NotifyKind.nodeDown.severity
@@ -432,11 +432,11 @@ ok(NotifyKind.connectionBroken.cls == .alarm && !NotifyKind.connectionBroken.sta
    "a broken connection: a digest alarm above a stopped node, below money, never breaking a Focus")
 
 // ── every kind has a headline ──────────────────────────────────────────────
-// The headline moved onto the kind (§522) and `NotifySweep.headline` forwards,
+// The headline moved onto the kind and `NotifySweep.headline` forwards,
 // so EVERY kind must answer — not only the ones a switch happened to list.
 for k in NotifyKind.allCases { ok(!k.headline.isEmpty, "\(k) has a non-empty headline") }
 
-// ── the dateline: the event's own time, only when delivery lags it (prd §713) ─
+// ── the dateline: the event's own time, only when delivery lags it ─
 var gmt = Calendar(identifier: .gregorian); gmt.timeZone = TimeZone(identifier: "UTC")!
 gmt.locale = Locale(identifier: "en_US_POSIX")
 func utc(_ d: Int, _ h: Int, _ m: Int = 0) -> Date {
@@ -456,7 +456,7 @@ ok(NotifyRules.datelinePhrase(occurredAt: utc(1, 10, 0), deliveredAt: utc(5, 10,
 ok(NotifyRules.datelinePhrase(occurredAt: utc(5, 9, 0), deliveredAt: utc(5, 8, 0), calendar: gmt) == nil,
    "an event stamped after delivery never draws a dateline")
 
-// ── the digest (prd §770) ───────────────────────────────────────────────────
+// ── the digest ───────────────────────────────────────────────────
 // Everything that does not stand alone becomes ONE notification per category,
 // all at one slot a day. Each failure here renders as an ordinary notification:
 // the same things told twice, a digest at 03:00, a category switched off that
@@ -469,10 +469,10 @@ ok(Set(NotifyKind.allCases.filter(\.standsAlone)) ==
    [.disputeOpened, .deadlineNear, .positionAtRisk, .networkUpgrade, .safeSignatureNeeded,
     .moveSent, .moveSwapped, .moveFailed, .moveArrived, .moveReturned, .readyToUse, .readyToFinish, .readyToClaim,
     .orderFilled, .orderEnded, .moneyInPrivately, .moveSentPublic, .moveSwappedPublic],
-   "exactly these kinds stand alone; everything else goes one per app (prd §1872, §1881)")
+   "exactly these kinds stand alone; everything else goes one per app")
 // Work's Needs you is asked of you, but it is an app's news: one per app.
 ok(!NotifyKind.needsYou.standsAlone && NotifyKind.needsYou.cls == .alarm,
-   "a Work ask goes in its app's notification, as an alarm (prd §1881)")
+   "a Work ask goes in its app's notification, as an alarm")
 ok(Set(ts).isSubset(of: Set(NotifyKind.allCases.filter(\.standsAlone))),
    "a kind that pierces a Focus never waits for the evening slot")
 ok(NotifyKind.digest.cls == .arrival && !NotifyKind.digest.standsAlone,
@@ -492,14 +492,14 @@ ok(lone.place == "Stripe", "…and it says where it came from")
 func social(_ id: String, _ seat: String, _ kind: NotifyKind, at when: Date) -> NotifyDigest.Item {
     var i = item(id, seat, at: when, category: "Social"); i.kind = kind.rawValue; i.title = kind.headline; return i
 }
-// ── a count, and the one thing that is not (prd §883) ──────────────────────
+// ── a count, and the one thing that is not ──────────────────────
 // "For each category tallied up the total numbers… we could still use the
 // icons and images" (user, 2026-09-23). The title is the place alone and the
 // body one line; only something that needs you, and money, are not a count.
 let oneApp = NotifyDigest.plan([social("a", "Bluesky", .likesReceived, at: at(10)),
                                 social("b", "Bluesky", .repliesReceived, at: at(11))])!
 ok(oneApp.kind == .digest && oneApp.title == "Bluesky" && oneApp.body == "b-b · 1 more",
-   "one app with several things is its name, its newest thing and a count (prd §1237)")
+   "one app with several things is its name, its newest thing and a count")
 ok(oneApp.link == "casberi://feed/source/Bluesky", "…and opens that app's room")
 let crowd = NotifyDigest.plans((0..<25).map {
     social("s\($0)", ["Instagram", "Bluesky", "X"][$0 % 3], [.likesReceived, .followersGained, .repliesReceived][$0 % 3], at: at(8))
@@ -591,12 +591,12 @@ ok(NotifyDigest.plan(long)!.body == "Money challenged · 8 more",
    "the most urgent thing is the one named, however few of it arrived")
 for p in [oneApp, crowd[0], money, outnumbered, NotifyDigest.plan(long)!] {
     // 28 and 32 characters: what the lock screen shows of a title and a body
-    // line beside the icon, time and thumbnail on a 390pt phone (§809).
+    // line beside the icon, time and thumbnail on a 390pt phone.
     ok(p.title.count <= 28 && !p.body.contains("\n") && p.body.count <= 32,
        "a batch is an app and one line that fits: \(p.title) / \(p.body)")
 }
 
-// ── the card (prd §881) ──────────────────────────────────────────────────────
+// ── the card ──────────────────────────────────────────────────────
 // The long press is where the day is read: the order above, a row per thing
 // that needs you, per transfer and per reply, one for follows and one for likes.
 let socialDay = [
@@ -629,7 +629,7 @@ ok(moneyCard.rows.first?.who == "mira.eth" && moneyCard.rows.first?.line == "0.4
 ok(NotifyDigest.card(paid + [approval])!.rows.first?.line == "Unlimited USDC to ...9fc1",
    "what needs you leads the card too")
 
-// ── the rank (prd §809) ─────────────────────────────────────────────────────
+// ── the rank ─────────────────────────────────────────────────────
 ok(NotifyDigest.relevance([kinded("a", "W", .moneyIn, body: "a", at: at(9)),
                            kinded("b", "W", .approvalGranted, body: "b", at: at(9))])
    == Double(NotifyKind.approvalGranted.severity) / 100,
@@ -640,7 +640,7 @@ ok(NotifyDigest.relevance([kinded("a", "W", .likesReceived, body: "a", at: at(9)
 ok(NotifyKind.allCases.filter { $0.severity == 0 }.allSatisfy { $0.digestRank < NotifyKind.runningLow.severity },
    "every arrival ranks below every alarm")
 
-// ── the card (prd §809) ─────────────────────────────────────────────────────
+// ── the card ─────────────────────────────────────────────────────
 let replies = ["linda", "jesse", "anna", "rafa", "sam"].enumerated().map {
     kinded("r\($0.offset)", "Bluesky", .repliesReceived, body: "a reply", who: $0.element, at: at(12 - $0.offset))
 }
@@ -769,10 +769,10 @@ mutate "last night and yesterday collapse into one phrase" \
 mutate "a kind loses its headline, so a notification arrives with an empty title" \
        's/case \.nodeDown:         return String\(localized: "Your node stopped"\)/case .nodeDown:         return ""/'
 
-# ── the digest (prd §770) ───────────────────────────────────────────────────
+# ── the digest ───────────────────────────────────────────────────
 mutate "money arriving stands alone again, one buzz per transfer" \
        's/case \.disputeOpened, \.deadlineNear, \.positionAtRisk, \.networkUpgrade, \.safeSignatureNeeded:/case .disputeOpened, .deadlineNear, .positionAtRisk, .networkUpgrade, .safeSignatureNeeded, .moneyIn:/'
-mutate "a move that failed is folded into an app's batch (prd §1881)" \
+mutate "a move that failed is folded into an app's batch" \
        's/case \.moveSent, \.moveSwapped, \.moveFailed, \.moveArrived,/case .moveSent, .moveSwapped, .moveArrived,/'
 mutate "a Safe signature waits for the evening digest" \
        's/case \.disputeOpened, \.deadlineNear, \.positionAtRisk, \.networkUpgrade, \.safeSignatureNeeded:/case .disputeOpened, .deadlineNear, .positionAtRisk, .networkUpgrade:/'
@@ -796,7 +796,7 @@ mutate "names never shrink to fit, so the fewest are always shown" \
        's/\(1\.\.\.min\(3, people\.count\)\)\.reversed\(\)/(1...min(3, people.count))/'
 mutate "the most numerous kind leads the digest again, burying what needs you" \
        's/if a\.rank != b\.rank \{ return a\.rank > b\.rank \}/if a.items.count != b.items.count { return a.items.count > b.items.count }/'
-mutate "what needs you is folded into the count (prd §883)" \
+mutate "what needs you is folded into the count" \
        's/guard lead\.kind\.cls == \.alarm \|\| isMoney\(lead\.kind\) else \{/guard false else {/'
 mutate "money is folded into the count" \
        's/guard lead\.kind\.cls == \.alarm \|\| isMoney\(lead\.kind\) else \{/guard lead.kind.cls == .alarm else {/'
@@ -831,7 +831,7 @@ mutate "the card draws every row, however many" \
 # actually touches.
 #
 # Scoped ON PURPOSE to the branches this pass ADDED (positionAtRisk,
-# runningLow; agentRunFailed went with the Cursor seat, prd §1049) — the pre-existing branches (ASC, wallet
+# runningLow; agentRunFailed went with the Cursor seat) — the pre-existing branches (ASC, wallet
 # approvals, Privacy Pools, Peer, social, Apple Wallet, money-in, Stripe) are
 # a real coverage gap too, but backfilling them is its own pass, not a side
 # effect of this one; the stubs for those four types exist ONLY so the file
@@ -880,13 +880,13 @@ enum ASCVersionState: String {
     var alarming: Bool { self == .rejected || self == .metadataRejected || self == .invalidBinary }
 }
 enum WalletIngest { static let holdingFloor: Double = 1.0 }
-// Work's Needs you (prd §1881): the stub answers by a tag, so the harness
+// Work's Needs you: the stub answers by a tag, so the harness
 // asserts the sweep ASKS, not `WorkAsk`'s own rule (`work-ask-selftest.sh`).
 enum WorkAsk { static func asks(_ thing: Thing, now: Date) -> Bool { thing.tags.contains("ask") } }
 enum StripeWatch { static let source = "Stripe" }
 enum AppleWalletBridge { static let sourceName = "Apple Wallet" }
 
-// Walletbeat (prd §422). These four ARE asserted against, unlike the
+// Walletbeat. These four ARE asserted against, unlike the
 // compile-only stubs above, so each mirrors the real shape rather than merely
 // satisfying the type checker. The BOOK is a plain in-memory dictionary here —
 // the real one is UserDefaults-backed, which a harness cannot and should not
@@ -967,10 +967,10 @@ func runFixtures() {
     ok(NotifySweep.classify(row(ref: "logos:node:offline:1790000000"), now: now) == nil,
        "a Logos node row left from before the seat was deleted never notifies")
 
-    // ── Aztec mainnet staking (prd §1279): money ready and a stopped sequencer
+    // ── Aztec mainnet staking: money ready and a stopped sequencer
     //    notify; an Aztec vote stays a row ──
     ok(NotifySweep.classify(row(ref: "aztec:upgrade:0xe37a:1795000000"), now: now) == .networkUpgrade,
-       "an Aztec upgrade while you hold money there notifies once, as it lands (prd §1872)")
+       "an Aztec upgrade while you hold money there notifies once, as it lands")
     ok(NotifySweep.classify(row(ref: "aztec:exit:0x6f6cab6575da907fe9d035093b214b3c7eddb460:6197"), now: now) == .poolCleared,
        "staked AZTEC that can be withdrawn notifies as money ready for you")
     ok(NotifySweep.classify(row(ref: "aztec:stake:0x70df6cd7e15ca8633ceb17786d2c504c1e53e5f1:stopped:125119"), now: now) == .nodeDown,
@@ -1005,7 +1005,7 @@ func runFixtures() {
     ok(asks.contains { $0.id == "ask:Polar:prod-api-5xx:" + NotifySweep.dayKey(now) },
        "an ask is told once a day by what it says, so the next evaluation's row is not news")
 
-    // ── Safe config (prd §1249): a new fallback handler or new code is the
+    // ── Safe config: a new fallback handler or new code is the
     //    "Module added" news one step over; an owner change alone stays a row ──
     ok(NotifySweep.classify(row(ref: "wallet:safeconfig:eth:0xabc:1790000000", source: "Safe",
                                 tags: ["Control changed"]), now: now) == .approvalGranted,
@@ -1104,7 +1104,7 @@ func runFixtures() {
     for k: NotifyKind in [.positionAtRisk, .runningLow, .walletIncident] {
         ok(!NotifySweep.headline(k).isEmpty, "\(k) has a non-empty headline")
     }
-    // ── the picture ladder, rung 1 and the refined rung 2 (prd §714) ────────────
+    // ── the picture ladder, rung 1 and the refined rung 2 ────────────
     // Every picture a row HOLDS reaches the slot, in a fixed order: the person who
     // acted, then stored bytes, then the row's own art by URL. A row with none is
     // `.none`, honestly.
@@ -1155,7 +1155,7 @@ else
 fi
 
 # The fixed names `NotifySweep.mark` can answer with must each be a bundled
-# `brand-*` asset (prd §714): `AssetMark.image` returns nil for a missing one
+# `brand-*` asset: `AssetMark.image` returns nil for a missing one
 # and the source's mark stands, so a typo here would never fail — it would
 # quietly put the Wallet mark where Hyperliquid's belongs.
 for name in hyperliquid safe morpho uniswap; do

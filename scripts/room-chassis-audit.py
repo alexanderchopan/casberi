@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Room-chassis audit (prd §745, 2026-09-15).
+"""Room-chassis audit (2026-09-15).
 
 WHY THIS EXISTS. User: "move the other 22 onto the shared template, so every
 room's top looks like it came from the same hand". Four source rooms composed
@@ -23,7 +23,7 @@ TWO CHECKS, both on the comment- and string-stripped body of every
      layout is the template's (`dsRoomHeadBlock()`), and since prd §758 that
      template paints NO plate — so a body that paints one is not merely a
      second surface, it is the elevated card coming back to the one kind of
-     block the user has now asked three times to see without one (§749, §757,
+     block the user has now asked three times to see without one (§757,
      §758).
 
 WHAT IT CANNOT SEE: whether the card composes the template WELL — a body that
@@ -180,10 +180,10 @@ def scan(root: Path):
                 continue
             if not TEMPLATE.search(reached):
                 findings.append(("A", rel, f"{name}'s body does not compose DSRoomChassis — "
-                                           "a hand-drawn room head (prd §745)"))
+                                           "a hand-drawn room head"))
             if SURFACE.search(body):
                 findings.append(("B", rel, f"{name}'s body paints its own .dsWidgetSurface() — "
-                                           "a room head draws no plate (prd §745/§758)"))
+                                           "a room head draws no plate"))
         if not named:
             findings.append(("A", rel, f"no `struct …RoomCard` or `{stem}RoomFigure` in a *RoomCard.swift file"))
     return findings, cards

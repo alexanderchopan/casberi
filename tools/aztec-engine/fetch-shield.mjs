@@ -1,4 +1,4 @@
-// Fetches Shield's Aztec contract interfaces (prd §1700d) from Shield's own
+// Fetches Shield's Aztec contract interfaces from Shield's own
 // web app — the only place they are published — and PINS them: each
 // interface's contract class, computed here, must equal the class Aztec
 // mainnet runs at Shield's addresses (measured 2026-11-04), or nothing is

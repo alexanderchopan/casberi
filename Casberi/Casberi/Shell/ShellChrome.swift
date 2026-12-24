@@ -188,7 +188,7 @@ final class ShellChrome {
     /// carousel: user "if you swiped on the screen the rooms change like
     /// swiping tinder cards … so the feed feels more like a carousel").
     var pageDragTarget: String? = nil
-    /// **EVERY PAGE SWIPES RIGHT TO ITS PARENT (prd §1814).** The word the
+    /// **EVERY PAGE SWIPES RIGHT TO ITS PARENT.** The word the
     /// page on screen goes back to inside its own room, the grey name its
     /// title leads with ("Home" over Positions, the app over one of its
     /// lists); nil where the page has no parent or its parent is another
@@ -222,21 +222,21 @@ final class ShellChrome {
     var folderAnchorX: CGFloat = 0
 
     /// A category's folder asked to spring from somewhere that is not its own
-    /// chip — the capsule's lead seat (prd §754). The STRIP answers it, and it
+    /// chip — the capsule's lead seat. The STRIP answers it, and it
     /// has to: the tail lands on the category's chip, and the chip's centre is
     /// the strip's geometry (`SourceChips.anchorX(for:)`), which nothing above
     /// it can compute. Same hop, same reason, as `sourceRequest` — cleared by
     /// the reader.
     var folderRequest: String?
 
-    /// The rooms tray is up (prd §930): the phone's one navigation surface,
+    /// The rooms tray is up: the phone's one navigation surface,
     /// opened and closed by the face in the dock's seat. A layer of
     /// `RootShell`'s stack (`RoomsTray`), so the seat stays above it and the
     /// same tap that opened it closes it (§705's toggle, one size up).
-    /// Search is Library's field (prd §1715): bumped, Library focuses it —
+    /// Search is Library's field: bumped, Library focuses it —
     /// the Mac's ⌘F, the Feed's "an app" way in.
     var librarySearch = 0
-    /// Move, raised as a tray from its tab (prd §1442): an act, not a place.
+    /// Move, raised as a tray from its tab: an act, not a place.
     var moveTray = false {
         didSet {
             guard moveTray, !oldValue else { return }
@@ -248,7 +248,7 @@ final class ShellChrome {
     /// When Move was last raised, for "tap → page drawn" (`PerfReadings`,
     /// prd §2007); taken by the page that draws.
     @ObservationIgnored var moveRaisedAt: Date?
-    /// Move's verbs stand over the page, above its button (prd §1852): the
+    /// Move's verbs stand over the page, above its button: the
     /// phone's menu, in place of the tray's first page.
     /// Raising it starts what Move will read (`MoveWarm`), so the reads run
     /// while a verb is picked rather than from the page's first frame.
@@ -258,10 +258,10 @@ final class ShellChrome {
     /// The verb the menu asked Move's tray to open on (`MoveMenu.Verb`'s raw
     /// value). Read once by the tray, cleared when it leaves.
     var moveAsk: String?
-    /// Move's sheet is whole (prd §1681): a word's choices or the keys are
+    /// Move's sheet is whole: a word's choices or the keys are
     /// open, or an account is being made. Short at rest.
     var moveTall = false
-    /// Move raised onto the setup walk (prd §1741): Home's "Finish setup",
+    /// Move raised onto the setup walk: Home's "Finish setup",
     /// for an account made on the Wallet's first open. Cleared when the walk
     /// ends or the tray leaves.
     var moveWalk = false
@@ -273,15 +273,15 @@ final class ShellChrome {
     /// Bumped when the setup walk closes, so Home's Account door re-reads
     /// `YourAccountFirstOpen.setupPending` (a defaults key no view observes).
     var walkClosed = 0
-    /// Move opens on Send, privately (prd §1554): Holdings' Private header
+    /// Move opens on Send, privately: Holdings' Private header
     /// sends to your private balance, a private row sends from it with the
     /// switch on. Cleared when the tray closes.
     var movePrivately: PrivateMove.Mode?
-    /// Move raised onto your private account on Aztec (prd §1718): Holdings'
+    /// Move raised onto your private account on Aztec: Holdings'
     /// Aztec placeholder opens the deposit, as `movePrivately` opens
     /// Privacy Pools'. Cleared when the tray leaves.
     var moveAztec: AztecMove.Mode?
-    /// Move raised onto a Railgun token (prd §1721): a Holdings row takes it
+    /// Move raised onto a Railgun token: a Holdings row takes it
     /// back to your account. Cleared when the tray leaves.
     var moveRailgun: RailgunMove.Opening?
     /// Move raised onto a swap inside Privacy Pools, by the token it sells
@@ -291,7 +291,7 @@ final class ShellChrome {
     /// Move raised onto Tacit's Send: Holdings' private TAC row's page
     /// (back to public, or to another Tacit account). Cleared when the tray leaves.
     var moveTacitOut = false
-    /// Move raised onto Withdraw from a Tacit farm (prd §2006), by its pool's
+    /// Move raised onto Withdraw from a Tacit farm, by its pool's
     /// LP-share asset id: a farm row in Holdings, or its capsule. Cleared
     /// when the tray leaves.
     var moveTacitFarm: String?
@@ -311,10 +311,10 @@ final class ShellChrome {
     var moveStarfishLink: Int?
     /// Take a Starfish token out to your account, by its symbol.
     var moveStarfishOut: String?
-    /// Move opens on Lend (prd §1674): a lent row in Holdings takes it back.
+    /// Move opens on Lend: a lent row in Holdings takes it back.
     /// Cleared when the tray closes.
     var moveLend: LendMove.Mode?
-    /// The sentence Move was holding when the tray closed (prd §1586): a
+    /// The sentence Move was holding when the tray closed: a
     /// swipe down is not a cancel, so the next open picks it up. Memory
     /// only, and only for a few minutes.
     var moveDraft: MoveSentence.Draft?
@@ -322,17 +322,17 @@ final class ShellChrome {
     /// item 9): Sources or Casberi's own options. Read and cleared there.
     var settingsPick: SettingsFace?
     /// Which face the Sources page opens on: the master list, or Casberi's
-    /// own options (its first row, prd §1231).
+    /// own options (its first row).
     enum SettingsFace { case sources }
-    /// THE FEED IS ONE SCROLL (prd §1208): a category the tray, a widget or
+    /// THE FEED IS ONE SCROLL: a category the tray, a widget or
     /// a link asked for, which the Feed scrolls to and clears.
     var feedJump: String?
     /// The last request the phone routed into the Feed or a sheet, so a door
     /// that retries (`casberi://room`) knows it landed.
     var routedRequest: String?
-    /// A page composed from search words (prd §1209), risen as a sheet.
+    /// A page composed from search words, risen as a sheet.
     var pivot: PivotQuery?
-    /// The face pressed on the Feed (prd §1280): the Feed returns to its top.
+    /// The face pressed on the Feed: the Feed returns to its top.
     var feedTop = 0
     /// **THE PAGE'S TITLE RIDES THE BAR ONCE IT SCROLLS AWAY (prd §2070,
     /// user: "i like B a lot").** Set by the page in front whose title row
@@ -425,7 +425,7 @@ final class ShellChrome {
     ///
     /// **The room's own folder OPENS ON ARRIVAL and closes on a re-tap.** The first cut
     /// defaulted closed, reasoning that a folded chip already wears its active
-    /// venue's mark (§351) so the row was a picker rather than a label. A
+    /// venue's mark so the row was a picker rather than a label. A
     /// second session's user read the missing switcher as the app being broken,
     /// and the user's own correction settled it: *"you can't get to kalshi
     /// without first tapping markets anyways"* — the tap that takes you into a
@@ -435,7 +435,7 @@ final class ShellChrome {
     /// are standing on closes it, and only until you leave.
     ///
     /// **§357 is NOT overturned** — it is enforced one level up, in
-    /// the room's face rail (prd §750: shown whenever there is more than one to pick); a live person scope keeps the room's
+    /// the room's face rail (shown whenever there is more than one to pick); a live person scope keeps the room's
     /// row open whatever this says, because a filter you are standing in must
     /// show you that you are in it and must show its own exit.
     enum OpenFolder: Equatable {
@@ -457,7 +457,7 @@ final class ShellChrome {
 
 
     /// Which watched wallet the Wallet CATEGORY is scoped to — nil = all of
-    /// them (prd §356, 2026-08-11). Holds the RESOLVED-or-watched spelling the
+    /// them (2026-08-11). Holds the RESOLVED-or-watched spelling the
     /// user's own list carries; matched through `WalletStore.scopeMatches`,
     /// never a raw compare (things are stamped with resolved hex while the
     /// scope is the watched spelling).
@@ -475,7 +475,7 @@ final class ShellChrome {
     /// wallet is a feed with no rows and no way to explain itself.
     var walletScope: String? {
         didSet {
-            // An app with no pick is never a scope (prd §1738): a hook or an
+            // An app with no pick is never a scope: a hook or an
             // old door that names it reads as All, or the Wallet stood on a
             // pick no menu row and no rows could honour (seen: an empty box).
             if let seat = RoomAccounts.seat(walletScope, in: CategoryFold.walletRoom), !seat.picks {
@@ -489,15 +489,14 @@ final class ShellChrome {
         }
     }
 
-    /// When the pick last changed, so a count settling after it is no beat
-    /// (prd §1618 item 8).
+    /// When the pick last changed, so a count settling after it is no beat.
     @ObservationIgnored var walletScopeChangedAt = Date.distantPast
 
     /// A Wallet pick not yet landed: Home turns to Activity once if the
-    /// pick has nothing on Home (prd §1615 item 6). Never observed; Home reads it.
+    /// pick has nothing on Home. Never observed; Home reads it.
     @ObservationIgnored var walletPickLanding = false
 
-    /// The app picked in every other merged room (prd §1050k), keyed by room
+    /// The app picked in every other merged room, keyed by room
     /// and held as a `RoomAccounts` scope id — the Wallet keeps `walletScope`,
     /// which also holds addresses. Here for `walletScope`'s reason: the room
     /// remounts when its pick changes the screen it shows.
@@ -510,7 +509,7 @@ final class ShellChrome {
     }
 
     /// A door that named a folded app lands in its merged room, scoped to it.
-    /// An app with no pick (prd §1738) lands on the Wallet section that
+    /// An app with no pick lands on the Wallet section that
     /// already holds its money, on All.
     func pickSeat(_ seat: RoomAccounts.Seat, in room: String) {
         switch seat.landing {
@@ -540,7 +539,7 @@ final class ShellChrome {
         }
     }
 
-    /// THE ACCOUNT RAIL, PUBLISHED TO THE SHELL (prd §750, 2026-09-15, user:
+    /// THE ACCOUNT RAIL, PUBLISHED TO THE SHELL (2026-09-15, user:
     /// "should we put the wallets row of accounts on a third row above the tab
     /// bar like we do for socials? … like on farcaster and bluesky").
     ///
@@ -632,7 +631,7 @@ final class ShellChrome {
     /// A row that scrolls sideways inside the Add thread, in global space:
     /// the thread's swipe back leaves a drag that starts there alone.
     @ObservationIgnored var sidewaysFrame: CGRect = .zero
-    /// The watched token the Wallet's token page shows (prd §1632).
+    /// The watched token the Wallet's token page shows.
     var watchedTokenID: String?
 
     /// Words the tray's search hands to the sheet it opens (Watch a wallet),
@@ -647,7 +646,7 @@ final class ShellChrome {
         /// rail carries the room's handler rather than the shell learning five
         /// key paths.
         let onPick: (String?) -> Void
-        /// An act the pill's list leads with (prd §1107: the Wallet's "Watch
+        /// An act the pill's list leads with (the Wallet's "Watch
         /// a wallet"). Compared by its word: the closure has no identity.
         var action: DSRoomAction? = nil
 
@@ -657,12 +656,12 @@ final class ShellChrome {
         }
     }
 
-    /// Which READING of the wallet room is on screen (prd §483, 2026-08-26) —
+    /// Which READING of the wallet room is on screen (2026-08-26) —
     /// nil until the room resolves one, then whatever was last picked.
     ///
     /// **Here rather than on `FeedScreen` for `walletScope`'s reason exactly**:
     /// the screen carries `.id(filter.source)`, so its `@State` dies on every
-    /// room change, and the control that sets this is shell-mounted (§357) so
+    /// room change, and the control that sets this is shell-mounted so
     /// it would outlive the state it drives. The two properties are separate
     /// because they answer different questions — `walletScope` is WHOSE money,
     /// this is WHICH reading of it — and either can change without the other.
@@ -676,14 +675,14 @@ final class ShellChrome {
     /// at an approval would be answering a question nobody asked.
     ///
     /// Not cleared on a room change on purpose: the wallet CATEGORY spans
-    /// several rooms (§356) and a reading survives moving between them, the
+    /// several rooms and a reading survives moving between them, the
     /// same span `walletScope` keeps. `WalletSection.resolve` handles the case
     /// where the remembered scope's content has since gone.
     var walletSection: WalletSection? {
         didSet { traceWalletPage(from: oldValue) }
     }
 
-    /// **A WALLET PAGE GOES BACK TO WHERE YOU OPENED IT (prd §1827, user:
+    /// **A WALLET PAGE GOES BACK TO WHERE YOU OPENED IT (user:
     /// "if i am on needs you and i swipe right it takes me to home not to
     /// activity. for all pages").** `WalletSection.parent` is a fixed map
     /// drawn for §1480's tiles, and since §1807 the pages open from other
@@ -791,8 +790,8 @@ final class ShellChrome {
 
     /// Landed on Activity from the Wallet. A page or a pick Activity opened
     /// is done with; on the phone the Wallet stands on Home again, so
-    /// Activity's swipe right lands there and not on the page you left
-    /// (prd §1809). The rail's layouts keep the page you were on.
+    /// Activity's swipe right lands there and not on the page you left.
+    /// The rail's layouts keep the page you were on.
     func walletReturned(phone: Bool) {
         if case .activity = walletTrailRoot {
             // A followed wallet opened from Home was looked at.
@@ -806,7 +805,7 @@ final class ShellChrome {
     }
 
     /// One step back from the Wallet page on screen: the title's grey word
-    /// and the swipe right (prd §1814, §1827).
+    /// and the swipe right.
     func walletGoBack() {
         // A past month goes back to this one, on the same page (2026-12-07).
         if walletSection == .spending, MainActor.assumeIsolated({ SpendingReading.shared.month != nil }) {
@@ -821,7 +820,7 @@ final class ShellChrome {
         guard let section = walletSection, section != .home,
               case .page(let page) = walletBackStep(section) else { return }
         if !walletTrail.isEmpty { walletTrail.removeLast() }
-        // Back off a wallet you follow lets its pick go (prd §1969): the
+        // Back off a wallet you follow lets its pick go: the
         // page under it reads your money again.
         if section == .followedWallet, let scope = walletScope, !RoomAccounts.isSeat(scope) {
             // Read, its row glides from New to Quiet on the page behind
@@ -834,7 +833,7 @@ final class ShellChrome {
         walletTraceOff = false
     }
 
-    /// **A WALLET YOU FOLLOW IS A PAGE (prd §1969)** over the list that
+    /// **A WALLET YOU FOLLOW IS A PAGE** over the list that
     /// opened it (Following, or Accounts): the Wallet's pick is its address
     /// while the page stands, so its money and its moves are read alone.
     func openFollowedWallet(_ address: String) {
@@ -856,7 +855,7 @@ final class ShellChrome {
     }
 
     /// Which scopes the wallet room currently HAS something for, published by
-    /// that room and read by the shell-mounted switcher (prd §483).
+    /// that room and read by the shell-mounted switcher.
     ///
     /// **The shell cannot compute this and must not try.** Presence is decided
     /// by `GenStream` contents, `WalletLiveState` and the NFT shelf — all of
@@ -871,14 +870,14 @@ final class ShellChrome {
     /// drift apart.
     var walletSections: [WalletSection] = []
 
-    /// Which of the Notes room's tiles is standing (prd §969, §1127) — Text,
+    /// Which of the Notes room's tiles is standing — Text,
     /// Folders or Voice; never New or Search, which are verbs. Here rather than
     /// in `FeedScreen.@State` because the screen is destroyed on every room
     /// change (`.id(filter.source)`), so a pick held inside it cannot survive
     /// the shell-mounted tiles that set it. Cleared on every source change.
     var notesScope: NotesScope = .text
 
-    /// The folder standing open under the Folders tile (prd §980), by name;
+    /// The folder standing open under the Folders tile, by name;
     /// nil is the folder list. Only ever set while `notesScope == .folders`,
     /// and cleared with it on every source change and every tile pick — the
     /// Folders tile tapped again is the way back to the list. A note made
@@ -890,15 +889,15 @@ final class ShellChrome {
     /// source change.
     var tokensScope: TokensScope = .watchlist
 
-    /// The Notes room's New tile, pressed (prd §969) — a counter `RootShell`
+    /// The Notes room's New tile, pressed — a counter `RootShell`
     /// answers by raising the note sheet, the way `pinPulse` is felt. Bumped
     /// only; whoever raises the sheet reads it.
     var newNote = 0
-    /// The note page stands (prd §969). On the chrome, not `RootShell`'s
+    /// The note page stands. On the chrome, not `RootShell`'s
     /// state, because a sheet raises the page over itself (`NoteHost`).
     var noteOpen = false
     /// Hold the Notes room's New tile → the note sheet rises with the mic
-    /// already live (prd §970) — §384's hold-to-speak, on the one tile that
+    /// already live — §384's hold-to-speak, on the one tile that
     /// makes a note. The same verb the sheet's own mic key starts, reached in
     /// one gesture. Consumed on read by the sheet, like `voiceOnOpen`, so a
     /// later tap of New never inherits a live microphone.
@@ -907,7 +906,7 @@ final class ShellChrome {
         noteVoiceOnOpen = true
         newNote += 1
     }
-    /// The note the sheet opens ON, for the Edit disc (prd §981): its id,
+    /// The note the sheet opens ON, for the Edit disc: its id,
     /// consumed on read by the sheet like `noteVoiceOnOpen`, so the next New
     /// arrives empty.
     var noteToEdit: UUID? = nil
@@ -922,17 +921,17 @@ final class ShellChrome {
         newNote += 1
     }
 
-    /// The Work room's standing tile (prd §1057), All or Coming up; cleared
+    /// The Work room's standing tile, All or Coming up; cleared
     /// on every source change like `notesScope`.
     var workScope: WorkScope = .all
-    /// The Media room's picked tile (prd §1118, §1204): All, Play, Read or
+    /// The Media room's picked tile: All, Play, Read or
     /// Subscriptions. Reading's own tile went with the room it folded into.
     var mediaScope: MediaScope = .all
-    /// Media's tile waiting for its room to arrive (prd §1204): a door that
+    /// Media's tile waiting for its room to arrive: a door that
     /// still names Reading (a widget, a link) lands on Read.
     var landingMediaScope: MediaScope?
 
-    /// The crown pour's hue override (prd §159, 2026-07-21). nil = Casberi's
+    /// The crown pour's hue override (2026-07-21). nil = Casberi's
     /// own tint, the permanent field; the Wallet feed sets a scoped wallet's
     /// face tint here while you stand in that wallet, so the whole crown —
     /// chips included — re-tints to the identity you're inside. Written by
@@ -944,7 +943,7 @@ final class ShellChrome {
     /// 2026-08-03, user: "would the app also be better without the crown pour
     /// on the source feeds? i want it to look sleek").
     ///
-    /// The pour is ONE owned colour everywhere (§159, §204), which is exactly
+    /// The pour is ONE owned colour everywhere, which is exactly
     /// what makes it identity on the rooms that are yours — All, and a wallet
     /// you're standing inside, where it re-tints to that wallet's own face. On
     /// a SOURCE room it is the one thing on screen saying nothing: the room
@@ -999,7 +998,7 @@ final class ShellChrome {
     var composerRequest = 0
     func openComposer() { composerRequest += 1 }
 
-    /// A Find the rooms tray's search hands on (prd §1133e): the words typed
+    /// A Find the rooms tray's search hands on: the words typed
     /// there, searched through your things the moment the composer opens.
     /// Read once and cleared by the composer.
     var findRequest: String?
@@ -1008,11 +1007,11 @@ final class ShellChrome {
         openComposer()
     }
 
-    // `sourcesRequest` / `openSources()` are DELETED (prd §697) — the tray
+    // `sourcesRequest` / `openSources()` are DELETED — the tray
     // they raised became the octopus's folder, and the folder is gone.
 
     /// Find — the composer raised straight into a typed search, nothing
-    /// running until the person types (§215). One verb because three doors now
+    /// running until the person types. One verb because three doors now
     /// reach it: the bar's magnifier, the bar's right-click menu, and Mac's
     /// ⌘F. The two-statement spelling was already drifting into copies.
     func openFind() {
@@ -1021,7 +1020,7 @@ final class ShellChrome {
     }
 
     /// Hold the bar's magnifier → the composer rises with the mic already
-    /// live (prd §384) — one gesture from anywhere to speaking, the most
+    /// live — one gesture from anywhere to speaking, the most
     /// physical form of the app's existing voice verb. Deliberately the SAME
     /// verb the composer's own mic button starts, never a new one: what
     /// speaking means (a capture, stop-and-keep) is unchanged, only the
@@ -1041,7 +1040,7 @@ final class ShellChrome {
     /// berry rain (TileRain, user ask same day).
     var refreshPulse = 0
 
-    /// **When a finger last chose a room from the strip (prd §674).** The
+    /// **When a finger last chose a room from the strip.** The
     /// strip re-centres the active chip on every room change, which is right
     /// for a swipe or a deep link — the chip you land on may be off screen —
     /// and wrong for a TAP, where the chip is provably on screen because you
@@ -1079,7 +1078,7 @@ final class ShellChrome {
     }
 
     /// Bumped by `FeedScreen` the first time a room's body has run (its
-    /// `.task(id: headKey)` mount arm, prd §671) — the signal a category tap
+    /// `.task(id: headKey)` mount arm) — the signal a category tap
     /// waits on before springing its folder, now that the room lands on the
     /// tap's own frame and there is no flight to wait past.
     var roomMounts = 0
@@ -1105,11 +1104,11 @@ final class ShellChrome {
     /// Motion (the writer gates, so the door simply never winds).
     var pullTension: CGFloat = 0
     /// The sources the NEXT `refreshPulse` bump stands for — one tile falls
-    /// per name, in this order (prd §619, 2026-09-05: the rain is the apps
+    /// per name, in this order (2026-09-05: the rain is the apps
     /// the pull is asking, not confetti). Written only through `rain` below.
     /// EMPTY deals nothing at all, which is reachable only with no source
     /// connected: `refreshHue` and the berry drops it coloured are deleted
-    /// (prd §655, 2026-09-08) — every shower in the app is tiles, so a hue
+    /// (2026-09-08) — every shower in the app is tiles, so a hue
     /// nothing renders would be a stored value pretending to be a setting.
     private(set) var refreshRoster: [String] = []
 
@@ -1191,7 +1190,7 @@ final class ShellChrome {
     var chipOrder: [String] = ["All"]
 
     /// Bumped when the person rearranges the category chips in Settings
-    /// (prd §533) — `MainSurface` re-freezes the strip on it.
+    /// — `MainSurface` re-freezes the strip on it.
     ///
     /// A pulse rather than the order itself, and rather than reading
     /// `CategoryOrder.current` per body pass: the strip's order is frozen for
@@ -1201,7 +1200,7 @@ final class ShellChrome {
     /// and is waiting to see. Settings is PUSHED inside the same scene, so no
     /// foreground fires on the way back and without this the new order would
     /// not appear until the app was next backgrounded — which reads exactly
-    /// like a control that did nothing (§83).
+    /// like a control that did nothing.
     var chipOrderPulse = 0
     // `sourceOrder` (the UNFOLDED chip order) was DELETED in §591. It existed
     // for exactly one reader — the sources tray, the screen that claimed to
@@ -1212,7 +1211,7 @@ final class ShellChrome {
     // load-bearing to the next person to read this file.
 
     /// Every FOLDED category's present member seats this session, in learned
-    /// order, keyed by category name (prd §351, 2026-08-11 — generalizes what
+    /// order, keyed by category name (2026-08-11 — generalizes what
     /// was `marketVenues`, a single array only Markets ever filled).
     ///
     /// Published here rather than recomputed in a room because the answer is
@@ -1227,12 +1226,12 @@ final class ShellChrome {
     /// members present) — which cannot happen for a real member, since the fold
     /// is now unconditional the moment ≥1 member is present. (`MarketsRoom`,
     /// which once read `categoryVenues["Markets"]` for its own switcher gate,
-    /// was deleted with the Markets category on 2026-09-06, prd §638; every
+    /// was deleted with the Markets category on 2026-09-06; every
     /// reader now goes through `CategoryFold.switcherFloor`.)
     var categoryVenues: [String: [String]] = [:]
 
     /// Every source with at least one row, from the same walk as
-    /// `categoryVenues` (prd §1064). The demo's menus and tray read it so a
+    /// `categoryVenues`. The demo's menus and tray read it so a
     /// seat the demo connects but pours nothing for is never a pick that
     /// opens an empty room. Empty until the first walk lands, and an empty
     /// set filters nothing.
@@ -1241,14 +1240,14 @@ final class ShellChrome {
     /// Whether a folded app has anything to show — always, outside the demo:
     /// a real app you just connected is a pick even before its first row,
     /// and its room says it is waiting. In the demo nothing is waiting, so a
-    /// seat with no rows is left out (prd §1064, user: "in the demo i
+    /// seat with no rows is left out (user: "in the demo i
     /// shouldn't be able to pick something and it go to empty").
     func seatShows(_ seat: RoomAccounts.Seat) -> Bool {
-        // A source that never surfaces a row (Contacts, §916) is no pick in
-        // any mode: it opened "Nothing here yet" (prd §1073).
+        // A source that never surfaces a row (Contacts) is no pick in
+        // any mode: it opened "Nothing here yet".
         guard Corpus.earnsRoom(seat.source ?? seat.name) else { return false }
         // A seat with money in the total (an exchange) draws its balance,
-        // which is all it lands (prd §1065).
+        // which is all it lands.
         guard DemoMode.isActive, !landedSources.isEmpty, seat.holder == nil
         else { return true }
         return landedSources.contains { seat.owns($0) }
@@ -1259,7 +1258,7 @@ final class ShellChrome {
     ///
     /// Routed through `MainSurface.go(to:)` rather than letting the switcher
     /// write `FeedFilter.source` itself, because `go` is the one door every
-    /// chip tap and swipe already walks through (§265) and it does three things
+    /// chip tap and swipe already walks through and it does three things
     /// a direct write would silently skip: it clears a kind filter that would
     /// otherwise empty the room you land in, it decides which edge the incoming
     /// room slides from, and it is where the fold resolves a label to a seat.
@@ -1276,7 +1275,7 @@ final class ShellChrome {
         }
     }
 
-    /// The room a CONNECT just landed in (prd §1029, §1030) — set by
+    /// The room a CONNECT just landed in — set by
     /// `AccountPage` beside its `sourceRequest`, never by a tap on the
     /// Activity row. A room that has a next step after connecting (GitHub's
     /// watch tray) reads it once and clears it, so the step is offered on
@@ -1297,15 +1296,14 @@ final class ShellChrome {
     struct ServiceDoor: Equatable {
         enum Target: Equatable {
             case plan(String)
-            /// Something followed, in the room that lists it (prd §1118).
+            /// Something followed, in the room that lists it.
             case followed(String, Following.Room)
         }
         let target: Target
         let at: Date
     }
     var serviceDoor: ServiceDoor?
-    /// The tray's search found something Settings holds (prd §1136 item 3,
-    /// §1171): Settings lands on it, then clears this.
+    /// The tray's search found something Settings holds: Settings lands on it, then clears this.
     var settingsLanding: SettingsLanding?
     static let serviceDoorLife: TimeInterval = 8
 
@@ -1313,7 +1311,7 @@ final class ShellChrome {
     /// this waits out that dismissal, then lands in the room and its tile,
     /// on All (a pick made earlier would hide the row the sheet stands on).
     ///
-    /// **AN APP SHEET STEPS DOWN FIRST (prd §1372).** A door taken from an
+    /// **AN APP SHEET STEPS DOWN FIRST.** A door taken from an
     /// app risen over the Feed (X's "What you pay") landed the Wallet BEHIND
     /// that sheet, and the Wallet raised the plan's sheet over it: a sheet
     /// owned by a page under another sheet. Its "Open X" then asked for the
@@ -1335,7 +1333,7 @@ final class ShellChrome {
         }
     }
 
-    /// Land on a room's list of what you follow, on All (prd §1118). A room
+    /// Land on a room's list of what you follow, on All. A room
     /// change resets these rooms' tiles to All (`MainSurface`), so the pick
     /// waits there as `landingFollowing` and is applied after the reset.
     func landOnFollowing(_ room: Following.Room) {
@@ -1351,13 +1349,13 @@ final class ShellChrome {
 
     func pickFollowing(_ room: Following.Room) {
         switch room {
-        // Reading's follows are listed in Media's Subscriptions (prd §1204).
+        // Reading's follows are listed in Media's Subscriptions.
         case .reading, .media: mediaScope = .subscriptions
         case .work:    workScope = .watch
         }
     }
 
-    /// The room that lists what you follow there (prd §1118).
+    /// The room that lists what you follow there.
     static func roomName(_ room: Following.Room) -> String {
         switch room {
         case .reading, .media: RoomAccounts.mediaRoom
@@ -1365,14 +1363,14 @@ final class ShellChrome {
         }
     }
 
-    /// The face on the phone (prd §1280): the Feed from anywhere, the tray
+    /// The face on the phone: the Feed from anywhere, the tray
     /// closed if it was up; on the Feed itself, back to its top.
     func goToFeed() {
         feedTop += 1
         sourceRequest = "All"
     }
 
-    /// The band's Wallet button (prd §1278): the Wallet on Home, on All, from
+    /// The band's Wallet button: the Wallet on Home, on All, from
     /// any page; on the Wallet itself it returns to Home.
     func openWallet() {
         guard WalletHere.isOn else { return }
@@ -1390,7 +1388,7 @@ final class ShellChrome {
         MainActor.assumeIsolated { HoldingsFold.shared.show(lens, place: place) }
     }
 
-    /// The Wallet's Activity, from a finished move's receipt (prd §1805).
+    /// The Wallet's Activity, from a finished move's receipt.
     func openWalletActivity() {
         guard WalletHere.isOn else { return }
         walletScope = nil
@@ -1399,7 +1397,7 @@ final class ShellChrome {
     }
 
     /// The Wallet's Activity from Activity: it goes back there, on the
-    /// section `anchor` names (prd §1827).
+    /// section `anchor` names.
     func openWalletActivity(fromActivity anchor: String?) {
         guard WalletHere.isOn else { return }
         walletScope = nil
@@ -1407,7 +1405,7 @@ final class ShellChrome {
         sourceRequest = CategoryFold.walletRoom
     }
 
-    /// **A CATEGORY OR AN APP IS A PAGE AT ACTIVITY'S PLACE (prd §1809, user:
+    /// **A CATEGORY OR AN APP IS A PAGE AT ACTIVITY'S PLACE (user:
     /// "a thing should open one way only just like it does in wallet").**
     /// The room standing there on the phone, so the routing that makes a
     /// category a section of Activity and an app a risen sheet lets it land:
@@ -1415,20 +1413,20 @@ final class ShellChrome {
     /// nothing that holds things is itself a sheet. Nil on Home and Activity.
     var pageRoom: String?
     /// The category of Activity a page was opened from, so coming back
-    /// lands there and not at the top (prd §1809): read and cleared when
+    /// lands there and not at the top: read and cleared when
     /// Activity returns.
     var activityReturn: String?
 
     /// A category asked for on the phone.
     ///
-    /// **A CATEGORY HAS NO PAGE (prd §1813, user: "what if there were no
+    /// **A CATEGORY HAS NO PAGE (user: "what if there were no
     /// category pages. the only place categories show is on activity").**
     /// The hierarchy is Home, Activity, an app. Asking for a category lands
     /// on its section of Activity, the scroll `routeIntoFeed` makes of a
     /// category with no `pageRoom`. The Wallet's is its Money page and
     /// Notes' is your notes, as before: neither is a category's page.
     func openCategoryPage(_ category: String) {
-        // Asked for on Activity: Money goes back there (prd §1827).
+        // Asked for on Activity: Money goes back there.
         if category == CategoryFold.walletRoom { openWalletActivity(fromActivity: activityReturn); return }
         if category == HomeScope.notesSection { mergedScope[Pinboard.room] = nil; sourceRequest = Pinboard.room; return }
         mergedScope[category] = nil
@@ -1437,7 +1435,7 @@ final class ShellChrome {
         sourceRequest = category
     }
 
-    /// A page opens whole (prd §1812): a door taken on the last visit (Coming
+    /// A page opens whole: a door taken on the last visit (Coming
     /// up, Following) is not where it lands.
     func resetPageDoors() {
         workScope = .all
@@ -1445,8 +1443,8 @@ final class ShellChrome {
     }
 
     /// Open one app's page: its category's, narrowed to it.
-    /// Its callers stand on Activity (prd §1813), so a Wallet page it opens
-    /// goes back there, to the section `activityReturn` names (prd §1827).
+    /// Its callers stand on Activity, so a Wallet page it opens
+    /// goes back there, to the section `activityReturn` names.
     func openAppPage(_ source: String) {
         if BridgeCatalog.category(forSource: source) == CategoryFold.walletCategory {
             openWalletActivity(fromActivity: activityReturn)
@@ -1455,7 +1453,7 @@ final class ShellChrome {
         if Pinboard.isWritten(source) || source == Pinboard.room { sourceRequest = source; return }
         guard let host = RoomAccounts.host(ofSource: source) else { sourceRequest = source; return }
         // An app the Wallet holds lands on Home picked to it, or on the page
-        // that holds its money, and goes back to Activity (prd §1827).
+        // that holds its money, and goes back to Activity.
         let wallet = host.room == CategoryFold.walletRoom
         if wallet { landWallet(on: .home) }
         pickSeat(host.seat, in: host.room)
@@ -1465,11 +1463,11 @@ final class ShellChrome {
         sourceRequest = host.room
     }
 
-    /// One of the Wallet's pages, from Activity's rows (prd §1807): it goes
-    /// back to Activity, on the section `anchor` names (prd §1827).
+    /// One of the Wallet's pages, from Activity's rows: it goes
+    /// back to Activity, on the section `anchor` names.
     func openWalletPage(_ section: WalletSection, fromActivity anchor: String?, keepingScope: Bool = false) {
         guard WalletHere.isOn else { return }
-        // From Home's head the page reads whose money Home showed (§1843).
+        // From Home's head the page reads whose money Home showed.
         if !keepingScope { walletScope = nil }
         landWallet(on: section, fromActivity: anchor)
         sourceRequest = CategoryFold.walletRoom
@@ -1481,16 +1479,16 @@ final class ShellChrome {
     /// name it (`casberi://settings`, the search's hit, `-openSettings`) land on the Wallet's `.yourAccount`, which
     /// draws nothing and raises the thread (`homePlusHooks`).
     func openSettings() {
-        // The Mac carries no wallet (prd §1893): Settings are a page.
+        // The Mac carries no wallet: Settings are a page.
         guard WalletHere.isOn else { settingsRequest &+= 1; return }
         openAdding(.settings(nil))
     }
 
     /// Settings' own page asked for, where there is no wallet to hold them
-    /// (the Mac, prd §1893); `MainSurface` pushes it.
+    /// (the Mac); `MainSurface` pushes it.
     var settingsRequest = 0
 
-    /// Your account's keys (the co-signer and recovery nudges, prd §1480):
+    /// Your account's keys (the co-signer and recovery nudges):
     /// Settings, open at Security.
     func openYourAccount(at anchor: String) {
         guard WalletHere.isOn else { return }
@@ -1499,7 +1497,7 @@ final class ShellChrome {
 
     /// Land in a connected app's feed from a sheet that has just closed.
     /// Already standing in that app's sheet, the closed sheet was the way
-    /// back to it; another app's sheet steps down first (prd §1372).
+    /// back to it; another app's sheet steps down first.
     func openApp(_ source: String) {
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(450))
@@ -1528,7 +1526,7 @@ final class ShellChrome {
     /// Written by the active `FeedScreen`, which only compiles this on Mac.
     var walkOrder: [String] = []
 
-    /// **THE PANE'S VERBS ARE A TOOLBAR ROW (prd §1404).** A thing open in
+    /// **THE PANE'S VERBS ARE A TOOLBAR ROW.** A thing open in
     /// the pane publishes its acts here — the reading sheet's dial, a note's
     /// Share · Lock · Edit — and the pane draws them as one row of 28pt pills
     /// at its head (`PaneVerbBar`), the menu bar lists them with ⌘⌥1–⌘⌥4.
@@ -1538,12 +1536,12 @@ final class ShellChrome {
         let id: String
         let label: String
         let glyph: String
-        /// The thing's own act, drawn in the pick's ink (§1385).
+        /// The thing's own act, drawn in the pick's ink.
         var primary = false
         let run: () -> Void
     }
     var paneVerbs: [PaneVerb] = []
-    /// Exit Demo from the Casberi menu (prd §1405): `RootShell` runs
+    /// Exit Demo from the Casberi menu: `RootShell` runs
     /// `DemoLeave` on the bump, as the pill's Exit did.
     var demoExitRequest = 0
     var paneVerbsOwner: String?
@@ -1600,7 +1598,7 @@ final class ShellChrome {
     /// **A shortcut for a control that isn't on screen is a dead control the
     /// person can't even see to distrust.** `MainSurface.roomControls` mounts
     /// its two controls INSIDE the NavigationStack precisely so a pushed room
-    /// covers them (§357 — "a scope control above a screen it does not scope is
+    /// covers them ("a scope control above a screen it does not scope is
     /// a dead control"); a key equivalent that kept working there would reopen
     /// that hole through the menu bar.
     var shellChromeClear: Bool {
@@ -1640,12 +1638,12 @@ final class ShellChrome {
         walkOpenPulse += 1
     }
 
-    /// Bumped by ⌘C; the active feed page copies `walkSelected` (prd §631).
+    /// Bumped by ⌘C; the active feed page copies `walkSelected`.
     /// A pulse for `walkOpenPulse`'s reason — copying the same row twice is
     /// two events, and a `String?` written twice with the same value is one.
     var walkCopyPulse = 0
 
-    /// Bumped by Space — Quick Look on the walked row (prd §631).
+    /// Bumped by Space — Quick Look on the walked row.
     var walkPeekPulse = 0
 
     /// Whether the selected row is the KIND Quick Look previews, published by
@@ -1654,7 +1652,7 @@ final class ShellChrome {
     ///
     /// It gates the Space command's enabled state, and that gate is doing real
     /// work rather than tidying: a DISABLED menu item hands its key equivalent
-    /// straight back to the responder chain (§256), so on a link row Space
+    /// straight back to the responder chain, so on a link row Space
     /// stays the scroll key it is everywhere else on this platform. Enabling
     /// it everywhere would take Space away from the list to open nothing.
     var walkPeekable = false
@@ -1701,7 +1699,7 @@ final class ShellChrome {
     /// whatever haptic their own gesture already fired, if any.
     enum Tone { case neutral, success, failure }
 
-    /// The SOURCE whose mark rides the current toast (prd §384) — a moment's
+    /// The SOURCE whose mark rides the current toast — a moment's
     /// toast wears the brand it's about ("New high" beside the Wallet mark),
     /// so a rare arrival reads as whose it is before a word is read. nil for
     /// ordinary toasts; set and cleared with `toast` so the mark can never
@@ -1821,7 +1819,7 @@ extension View {
             guard active else { return }
             let moving = phase != .idle
             if chrome.scrolling != moving { chrome.scrolling = moving; GestureGate.set(scrolling: moving) }
-            // The hand, as distinct from the motion (prd §866). `scrolling`
+            // The hand, as distinct from the motion. `scrolling`
             // above spans the fling too; the feed's day seam is felt only
             // while the finger is actually on the glass, so it needs the
             // narrower fact — and this observer already runs, so taking it

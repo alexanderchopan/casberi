@@ -8,19 +8,19 @@ import Translation
 /// 2026-07-18, when it was pulled for reading as borrowed identity over
 /// content (see the ruling further down, where `.dsInk()` is applied) — the
 /// one exception since 2026-08-12 is a MONEY thing, whose own receipt pours
-/// its source's hue at the card's own scale (`MoneyReceiptCard`, prd §369),
+/// its source's hue at the card's own scale (`MoneyReceiptCard`),
 /// never the sheet itself. An eyebrow (source icon · kind · age), the
 /// title large, the thing's media,
 /// then a quiet spec table (WHEN/SITE/BY/FROM/TAGS — labels change per
 /// kind). Verbs are the disc dial everywhere now (standardized 2026-07-23 —
 /// was B1-only; derived, capped, writes confirm), Share always its last
-/// disc. The TAGS row is read-only provenance (prd §178 — the
+/// disc. The TAGS row is read-only provenance (the
 /// filing surface retired; renaming a cluster lives in project detail).
 /// Related streams last. Spacing does the separating — no hairlines.
 struct ThingSheetView: View {
-    /// Inside a sheet's stack the next step pushes (prd §1238).
+    /// Inside a sheet's stack the next step pushes.
     @Environment(\.dsInSheetStack) private var inSheetStack
-    /// Drawn in the Mac's pane (prd §1404): the verbs are the pane's header
+    /// Drawn in the Mac's pane: the verbs are the pane's header
     /// row, and no chevron stands at the top.
     @Environment(\.dsInPane) private var inPane
     /// A note's Share in the pane rises as the share tray (its key is a
@@ -58,11 +58,11 @@ struct ThingSheetView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var systemOpenURL
-    /// A zk.money payment link opened to claim into your account (prd §1822).
+    /// A zk.money payment link opened to claim into your account.
     @State private var zkMoneyClaim: BrowserLink?
     @Environment(ShellChrome.self) private var chrome
-    /// For the Track tray a repeating charge raises (prd §1181); optional, since a
-    /// Catalyst sheet may not carry it (§872), and then Track is not offered.
+    /// For the Track tray a repeating charge raises; optional, since a
+    /// Catalyst sheet may not carry it, and then Track is not offered.
     @Environment(BridgeStore.self) private var bridges: BridgeStore?
 
     @State private var confirmingVerb: Verb?
@@ -99,20 +99,20 @@ struct ThingSheetView: View {
     /// being named, and the draft. The label enriches every FUTURE transfer
     /// with that counterparty (CounterpartyLabels).
     @State private var counterpartyTarget: String?
-    /// The non-wallet identity the Name disc is naming (prd §916): a sender,
+    /// The non-wallet identity the Name disc is naming: a sender,
     /// a poster, a login — saved into `ContactBook`, never the wallet book.
     @State private var identityTarget: Identity?
     /// Flipped by "Not now" so the nudge leaves immediately — the decline is
-    /// also persisted, so it never returns for this address (prd §169).
+    /// also persisted, so it never returns for this address.
 
-    // MARK: - The note anatomies (prd §366)
+    // MARK: - The note anatomies
 
     /// "How it landed" for a note — words, read time, where it came from.
     @State private var noteReception: NoteReception?
     /// What else the corpus holds from the day this entry describes.
     @State private var sameDayThings: [KeyedThing] = []
     /// The same date in the other years of this journal, and the entries either
-    /// side of this one (prd §399). Read once on open, never persisted — the
+    /// side of this one. Read once on open, never persisted — the
     /// `replies`/`approvalCheck` shape this sheet already uses.
     @State private var otherYears: [KeyedThing] = []
     @State private var previousEntry: KeyedThing?
@@ -136,12 +136,11 @@ struct ThingSheetView: View {
     enum FaceTarget: Identifiable {
         case address(AddressBook.Entry)
         /// The person behind an address, when Contacts knows more of them
-        /// than the address (prd §1774).
+        /// than the address.
         case contact(Contact)
-        /// Who an unknown address is: the people you have, or a new name
-        /// (prd §1775).
+        /// Who an unknown address is: the people you have, or a new name.
         case addTo(String)
-        /// A held checklist item's reminder tray (prd §1022). A CASE on the
+        /// A held checklist item's reminder tray. A CASE on the
         /// existing face route rather than a `.sheet` of its own: this view
         /// already carries three sibling `.sheet` modifiers and a fourth is the
         /// half-open-then-close failure the file's own `fullScreenCover`
@@ -151,7 +150,7 @@ struct ThingSheetView: View {
         /// Track a subscription, filled in from a charge that repeats (prd
         /// §1181) — a case here for the reason `remind` is one.
         case track(String)
-        /// What you follow that brought this in, its own page (prd §1325).
+        /// What you follow that brought this in, its own page.
         case followed(String, Following.Room)
 
         var id: String {
@@ -165,22 +164,22 @@ struct ThingSheetView: View {
             }
         }
     }
-    /// An approval thing's prepare card (prd §112) — the grant's LIVE state,
+    /// An approval thing's prepare card — the grant's LIVE state,
     /// the fee to revoke, the doors out. Fetched on open like replies; the
     /// section renders only when the check answered.
     @State private var approvalCheck: WalletPrepare.Check?
-    /// The ENS renew quote and the term it priced (prd §540). The term is held
+    /// The ENS renew quote and the term it priced. The term is held
     /// HERE rather than in the card so re-pricing doesn't tear the card down
     /// and rebuild it mid-interaction.
     @State private var ensRenewTerm: ENSRenew.Term = .oneYear
     @State private var ensRenewQuote: ENSRenewPrepare.Quote?
     @State private var ensRenewIsYours = false
-    /// The name whose renewal is ENS's own app's to do (prd §1573): drawn
+    /// The name whose renewal is ENS's own app's to do: drawn
     /// while there is no quote, so the door never vanishes behind a read
-    /// that failed (prd §1585).
+    /// that failed.
     @State private var ensRenewDoorName: String?
     @State private var safeCheck: SafeBridge.Check?
-    /// The money receipt (prd §369) and what the app says about it. Held in
+    /// The money receipt and what the app says about it. Held in
     /// state rather than computed per body evaluation because the commentary
     /// FETCHES — a merchant board walks that source's rows — and a body can be
     /// re-evaluated many times per open. Recomputed when `safeCheck` answers,
@@ -188,27 +187,27 @@ struct ThingSheetView: View {
     @State private var moneyReceipt: MoneyReceipt?
     @State private var moneySays: MoneyCommentary?
     /// The last three with this party and how many there are in all (prd
-    /// §1181), read with the receipt, never in a body (§628).
+    /// §1181), read with the receipt, never in a body.
     @State private var moneyHistory: [Thing] = []
-    /// The address a poisoner's copy imitates, and the real transfers with it
-    /// (prd §1377): read once per open, never in a body.
+    /// The address a poisoner's copy imitates, and the real transfers with it:
+    /// read once per open, never in a body.
     @State private var poisonOriginal: String?
     @State private var poisonRealTransfers: [Thing] = []
-    /// This year with this party (prd §1181): sent and received, in dollars
+    /// This year with this party: sent and received, in dollars
     /// and counts, this transfer included.
-    /// The same price charged again at least 25 days apart (prd §1352).
+    /// The same price charged again at least 25 days apart.
     @State private var moneyRecurs = false
     /// What this month's visits to a card spend's shop come to, this one
-    /// included (prd §1182).
+    /// included.
     @State private var moneyMonthTotal: String?
     /// Every move with this party, this one counted.
     @State private var moneyHistoryCount = 0
-    /// The event's day around it (prd §1182): this event and its neighbours
-    /// in a four-hour window, read on the sheet's task (§628).
+    /// The event's day around it: this event and its neighbours
+    /// in a four-hour window, read on the sheet's task.
     @State private var dayBlocks: [EventDaySlice.Block] = []
-    /// More from this artist or channel (prd §1186), read on the task (§628).
+    /// More from this artist or channel, read on the task.
     @State private var mediaMore: [Thing] = []
-    /// A song's or an episode's cover colour, the sheet's ground (prd §1650).
+    /// A song's or an episode's cover colour, the sheet's ground.
     @State private var mediaGround: Color?
     /// Mirrors `MoneyActivityDriver.isTracking` for this record, so the control
     /// re-labels itself the moment it is used.
@@ -225,8 +224,8 @@ struct ThingSheetView: View {
     /// place to pay that cost.
     @State private var crossSourceEcho: String?
     /// When this transfer's counterparty was FIRST met across every watched
-    /// wallet (prd §1025) — nil until read, read once per sheet open in the
-    /// counterparty's own `.task`, never in a body (§628). `firstSeenIsThis`
+    /// wallet — nil until read, read once per sheet open in the
+    /// counterparty's own `.task`, never in a body. `firstSeenIsThis`
     /// says the earliest transfer is this one.
     @State private var firstSeen: Date?
     @State private var firstSeenIsThis = false
@@ -238,18 +237,18 @@ struct ThingSheetView: View {
     /// otherwise leave a stale row that traps on read — `liveLinkedNotes`
     /// filters to `.isLive` at render time before anything reads through it.
     @State private var linkedNotes: [KeyedThing] = []
-    /// A locked note's words while this sheet has them open (prd §982) —
+    /// A locked note's words while this sheet has them open —
     /// opened by device-owner authentication, held here only, never written
     /// back. nil is the locked face.
     @State private var openedLock: NoteLock.Sealed?
     /// Why the last Open did not open, when it was not the person declining.
     @State private var lockFailure: NoteLock.Failure?
-    /// The body after a tick (prd §982). The model write lands at once, but
+    /// The body after a tick. The model write lands at once, but
     /// the sheet's body does not observe `content` (measured: the circle
     /// filled only on the next open), so the ticked text is held here and
     /// drawn in its place.
     @State private var tickedBody: String?
-    /// WHAT POINTS AT THIS (2026-08-08, prd §340) — the incoming half, for any
+    /// WHAT POINTS AT THIS (2026-08-08) — the incoming half, for any
     /// thing rather than only an Obsidian note: the notes that wikilink here,
     /// and the posts and notes whose own text carries this thing's link.
     /// Replaces the Obsidian-only `backlinks` shelf and the dead "You wrote"
@@ -265,24 +264,24 @@ struct ThingSheetView: View {
     /// this same sheet over the target, the recursive shape already used
     /// elsewhere in this app (e.g. `-agentThingProbe`'s Stack push).
     @State private var walkingToNote: KeyedThing?
-    /// The page a highlight was kept from (prd §1020), read once on appear.
+    /// The page a highlight was kept from, read once on appear.
     @State private var highlightOrigin: Thing?
-    /// A highlight's card tray (prd §1020).
+    /// A highlight's card tray.
     @State private var sharingHighlight = false
     /// The scope a walked-to sheet inherits, so next/previous keeps following
     /// the SAME list two doors in. Only the neighbour doors set it; every
     /// other walk in this file (a quote, a parent, a vault link, an "on this
     /// date" row) leaves it `.none`, because those leave the list.
     @State private var walkingToScope: WalkScope = .none
-    /// The earlier copy of this thing, when there is one (prd §282) — keyed,
+    /// The earlier copy of this thing, when there is one — keyed,
     /// not raw, because it is a `Thing` held in `@State` and a heal landing
     /// under this open sheet must never leave the row reading a dead model.
     @State private var keptBefore: KeyedThing?
-    /// The other rows about the same object (prd §1079): a PR's earlier
+    /// The other rows about the same object: a PR's earlier
     /// events, an article's other saves. The merged room folds them under its
     /// newest row, so this is where they stay reachable. Newest first.
     @State private var sameObject: [KeyedThing] = []
-    /// Upcoming moments this thing's own text names (prd §282). Plain values,
+    /// Upcoming moments this thing's own text names. Plain values,
     /// not model references — read once off a live `Thing` and safe to hold.
     @State private var facts: [ScreenshotFacts.Fact] = []
     /// Translate verb (2026-07-17): the system Translation sheet, shown over
@@ -295,10 +294,10 @@ struct ThingSheetView: View {
     /// earned it. A short record opens `.medium` instead of one card of
     /// content over a screen of black. Both detents stay a drag away.
     @State private var detent: PresentationDetent
-    /// The content's measured height (prd §886) — the sheet opens exactly this
+    /// The content's measured height — the sheet opens exactly this
     /// tall, capped by the system at its full height. nil until measured.
     @State private var fittedHeight: CGFloat?
-    /// How often you've paid this merchant (prd §364). Held in `@State` and
+    /// How often you've paid this merchant. Held in `@State` and
     /// read once on open rather than computed in `body`: it is a corpus fetch,
     /// and a computed property here would run it on every graph update the
     /// sheet takes — which on a live `@Query` is a lot of them.
@@ -336,7 +335,7 @@ struct ThingSheetView: View {
             // the three copies of this chain were folded into ThingChart).
             || ThingChart.kind(for: thing) != nil
 
-            // An article opens near-full like the page it is (prd §882): its
+            // An article opens near-full like the page it is: its
             // head is the room's cover and its words start under it.
             || ThingContentView.readsAsArticle(thing)
         // A social post's `content` is its permalink — always short — so the
@@ -348,11 +347,11 @@ struct ThingSheetView: View {
     }
 
     @ViewBuilder
-    /// ONE SHEET AT A TIME, FROM THE THING SHEET TOO (prd §1315, user: "i
+    /// ONE SHEET AT A TIME, FROM THE THING SHEET TOO (user: "i
     /// hate that … i'd rather get rid of that behavior b/c it is confusing to
     /// users"). Risen on its own, the thing sheet hosts its own stack, so what
     /// it opens (a quoted post, Follow, Track, Share, an alert) pushes inside
-    /// it with the seat's Back at the foot (§1304) instead of rising over it.
+    /// it with the seat's Back at the foot instead of rising over it.
     /// Pushed inside another sheet's stack, in the Mac's pane, or drawn in
     /// place, it adds nothing. The Mac keeps its own presentations.
     private var standsAlone: Bool {
@@ -363,7 +362,7 @@ struct ThingSheetView: View {
         #endif
     }
 
-    /// Whether a step this sheet opens pushes (prd §1238, §1315).
+    /// Whether a step this sheet opens pushes.
     private var pushesHere: Bool { inSheetStack || standsAlone }
 
     var body: some View {
@@ -377,14 +376,14 @@ struct ThingSheetView: View {
                 // environment, and one that missed this built a second stack and
                 // never showed (a quoted post, measured by the sheet sweep).
                 .environment(\.dsInSheetStack, true)
-                // A sheet, so a pushed step's way back is the seat at the foot
-                // (§1304), never the system's at the top.
+                // A sheet, so a pushed step's way back is the seat at the foot,
+                // never the system's at the top.
                 .environment(\.dsInSheet, true)
             } else {
                 sheetBody
             }
         }
-        // Send raises Move once this sheet has gone (prd §1587): raised
+        // Send raises Move once this sheet has gone: raised
         // while it is still closing, the tray would find the screen busy.
         .onDisappear { if raisesMove, WalletHere.isOn { chrome.moveTray = true } }
     }
@@ -422,7 +421,7 @@ struct ThingSheetView: View {
         ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                // EVERY SHAPE QUESTION, ANSWERED ONCE PER PASS (prd §718). Each
+                // EVERY SHAPE QUESTION, ANSWERED ONCE PER PASS. Each
                 // name below is a computed property that re-derives from the
                 // record on every read, and they chain: `workReading` asks
                 // `purchaseReading`. The body
@@ -435,9 +434,9 @@ struct ThingSheetView: View {
                 let noteShape = self.noteShape
                 let walletbeatShape = self.walletbeatShape
                 let l2beatShape = self.l2beatShape
-                // A Privy app wallet (prd §803e) — a dictionary lookup.
+                // A Privy app wallet — a dictionary lookup.
                 let privyApp = thing.sourceRef.flatMap { PrivyHomeStore.shared.byRef[$0] }
-                // The checkups that stand in the room's frame (prd §1187) and
+                // The checkups that stand in the room's frame and
                 // draw their own tiles.
                 let framedChain: String? = l2beatShape == .chain ? L2beatWatch.chainID(from: thing) : nil
                 let framedWallet: String? = walletbeatShape == .wallet ? WalletbeatWatch.walletID(from: thing) : nil
@@ -449,13 +448,13 @@ struct ThingSheetView: View {
                 let linkOnlyBody = self.linkOnlyBody
                 let framedShot: Bool = moneyReceipt == nil
                     && thing.kind == .screenshot
-                // THE ARTICLE HEAD (prd §882) — drawn exactly where the generic
+                // THE ARTICLE HEAD — drawn exactly where the generic
                 // title block would have been, so every shape ahead of it in
                 // the chain below still wins, and the content view is told to
                 // leave the picture to the head.
-                // MEDIA (prd §897) — a track, a video, an episode; it wins over
+                // MEDIA — a track, a video, an episode; it wins over
                 // the article head, which a video with a stored description met.
-                // A saved TikTok or a reel stands at its own 9:16 (prd §1650).
+                // A saved TikTok or a reel stands at its own 9:16.
                 let verticalHead: Bool = MediaSheetLead.isVertical(thing)
                     && moneyReceipt == nil && !framedShot
                 let mediaHead: Bool = (MediaSheetBox.isMedia(thing) && ThingChart.kind(for: thing) == nil
@@ -467,7 +466,7 @@ struct ThingSheetView: View {
                 let ownReading: Bool = l2beatShape != nil
                     || privyApp != nil || walletbeatShape != nil || noteShape != nil
                 let articleHead: Bool = readsAsArticle && !ownShape && !ownReading
-                // A MOMENT (prd §892): an event, a workout, a reminder — its
+                // A MOMENT: an event, a workout, a reminder — its
                 // head, its title, and WHEN, which the sheet never drew.
                 // A chain's DEADLINE (an unlock, a name's expiry, a vote
                 // closing) is a moment ahead, not money that moved (sheet
@@ -475,12 +474,12 @@ struct ThingSheetView: View {
                 let momentHead = (thing.kind == .event || thing.kind == .reminder || isWalletMoment)
                     && moneyReceipt == nil
                     && ThingChart.kind(for: thing) == nil && !articleHead
-                // A CONVERSATION, A MAIL, A CHAT (prd §894): the shared head,
+                // A CONVERSATION, A MAIL, A CHAT: the shared head,
                 // the dial under it, the words after — they are read for pages.
                 let mailHead = thing.kind == .mail && moneyReceipt == nil
                     && !articleHead && !momentHead && noteShape == nil
                 let talkHead = mailHead
-                // ANYTHING ELSE (prd §1191): the sheet's last arm, in the
+                // ANYTHING ELSE: the sheet's last arm, in the
                 // room's frame with its own tiles.
                 let boxedByShape: Bool = moneyReceipt != nil || framedShot
                     || purchaseReading != nil || workReading != nil
@@ -499,8 +498,8 @@ struct ThingSheetView: View {
                 // media, then spec — each a beat behind the last, one-shot.
                 if !ownHead || (onBack != nil && !inPane) {
                 HStack(spacing: DS.Space.s3) {
-                    // NO CHEVRON IN THE PANE (prd §1404, §752): Escape or the
-                    // open row again returns to the box (§1403).
+                    // NO CHEVRON IN THE PANE: Escape or the
+                    // open row again returns to the box.
                     if let onBack, !inPane {
                         Button(action: onBack) {
                             Image(systemName: "chevron.left")
@@ -518,7 +517,7 @@ struct ThingSheetView: View {
                         // same word VoiceOver reads, so the two can't drift.
                         .dsTooltip(String(localized: "Back"))
                     }
-                    // The article head carries its own eyebrow (prd §882).
+                    // The article head carries its own eyebrow.
                     if !ownHead { eyebrow }
                 }
                     .padding(.horizontal, DS.Space.s4)
@@ -532,7 +531,7 @@ struct ThingSheetView: View {
                 // image in a floating frame — and its verbs become the dial.
                 // Everything else keeps the title-led layout.
                 // The frame is for a thing made of PIXELS, not for one
-                // particular bridge (2026-08-12, prd §365) — a folder-picked
+                // particular bridge (2026-08-12) — a folder-picked
                 // image is the same picture as a screenshot and used to draw
                 // unframed and untappable. `FilesIngest.isStoredPicture` says
                 // why the test is on the ref rather than on the bytes.
@@ -543,21 +542,21 @@ struct ThingSheetView: View {
                     // and the gesture people try first is a tap on the face.
                     // The dial keeps its own verbs at parity, so nothing here
                     // is reachable ONLY by tapping a picture.
-                    // NO PADDING HERE (prd §583). `dsSheetHeadBlock` inside
+                    // NO PADDING HERE. `dsSheetHeadBlock` inside
                     // the card carries the inset now. It used to sit outside
                     // the paper, which — since the paper insets its own
                     // content as well — indented this head one step deeper
                     // than the eyebrow above it and every row below it. The
                     // paper's edge hid that; without it the step is the first
                     // thing you see, which is how it was caught.
-                    // THE ROOM'S FRAME (prd §1181): the party's name as the
+                    // THE ROOM'S FRAME: the party's name as the
                     // sheet's title, the box (its face, what happened, the
                     // amount, its worth, a row of facts), the tiles ending in
                     // the act that keeps up with it, then the last three with
                     // this party as rows — title, box, tiles, list, a room's order.
                     // The party's name is the sheet's title, a room's own row.
                     // The head names the thing itself since prd §1396; only a
-                    // flagged box keeps a title over it (§1377).
+                    // flagged box keeps a title over it.
                     if let flag = moneyFlag {
                         DSRoomTitleRow(title: flag.title)
                             .padding(.horizontal, DSRoomChassis.inset)
@@ -565,7 +564,7 @@ struct ThingSheetView: View {
                             .settleIn(delay: 0.04)
                     }
                     Group {
-                        // What fools you says so in its box (prd §1377).
+                        // What fools you says so in its box.
                         if let flag = moneyFlag {
                             FlaggedReceiptBox(flag: flag,
                                               wallet: MoneyReceiptSource.walletLabel(thing.walletAddress),
@@ -577,13 +576,13 @@ struct ThingSheetView: View {
                                               priced: (thing.transferUSD ?? 0) > 0)
                                 .dsRoomBox()
                         } else if let move = moneyMoveReceipt(moneyReceipt) {
-                            // A MOVE READS AS MOVE'S RECEIPT (prd §2022): its
+                            // A MOVE READS AS MOVE'S RECEIPT: its
                             // title, its lines, its facts, then the tiles.
                             move
                         } else if let plain = moneyPlainReceipt(moneyReceipt) {
                             plain
                         } else {
-                            // ONE HEAD FOR EVERY MONEY SHEET (prd §1394): the
+                            // ONE HEAD FOR EVERY MONEY SHEET: the
                             // party row, the figure, its line, its state —
                             // content-sized in the lead's column, no box.
                             MoneySheetHead(receipt: moneyReceipt, landed: thing.capturedAt,
@@ -598,7 +597,7 @@ struct ThingSheetView: View {
                                            onGround: { mediaGround = moneyTakesGround ? $0 : nil })
                         }
                     }
-                        // Read once per open (§628), the spec row's own read.
+                        // Read once per open, the spec row's own read.
                         .task(id: "firstSeen:\(thing.counterpartyAddress ?? "")") {
                             readFirstSeen()
                             readMoneyHistory()
@@ -606,12 +605,12 @@ struct ThingSheetView: View {
                         }
                         .padding(.top, moneyFlag == nil ? (onBack == nil ? DS.Space.s6 : DS.Space.s4) : DS.Space.s3)
                         .settleIn(delay: 0.06)
-                    // A READING ENDS AT ITS BOX (prd §1341, user, of an Acorns
+                    // A READING ENDS AT ITS BOX (user, of an Acorns
                     // account in Home's Transactions: "this is terrible"): a
                     // balance has no explorer, nobody on the other side and no
                     // history to walk, so no tiles, no history, no lock screen.
                     if moneyReceipt.form == .record {
-                        // A flagged transfer keeps nothing up (prd §1377): no Save
+                        // A flagged transfer keeps nothing up: no Save
                         // or Follow for whoever sent it, no copy of its link.
                         moneyFactRows(moneyReceipt)
                         // Your note, under the paper (2026-12-23). A flagged
@@ -637,8 +636,7 @@ struct ThingSheetView: View {
                                 .settleIn(delay: 0.1)
                         }
                         // ONLY A TRANSFER STILL SETTLING ON ITS CHAIN (Bitcoin's
-                        // confirmations) has news worth the lock screen (prd §1333,
-                        // §1334, user: "follow on lock screen is lame").
+                        // confirmations) has news worth the lock screen (user: "follow on lock screen is lame").
                         if moneyReceipt.finality == .open, moneyReceipt.stamp == .settling {
                             trackRecordControl(moneyReceipt)
                                 .padding(.horizontal, DS.Space.s4)
@@ -654,7 +652,7 @@ struct ThingSheetView: View {
                                 .padding(.top, DS.Space.s6)
                                 .settleIn(delay: 0.11)
                         }
-                        // A flagged transfer lists no history of its own (prd §1377):
+                        // A flagged transfer lists no history of its own:
                         // a poisoner's copy lists your REAL transfers with the
                         // address it imitates, and spam is not a visit.
                         if moneyFlag != nil {
@@ -666,7 +664,7 @@ struct ThingSheetView: View {
                                     .padding(.top, DS.Space.s6)
                                     .settleIn(delay: 0.12)
                             }
-                        // Between your own wallets there is no "them" (prd §1349).
+                        // Between your own wallets there is no "them".
                         } else if moneyHasPerson, !WalletStore.shared.watches(thing.counterpartyAddress),
                            let cp = thing.counterpartyAddress {
                             // THE LAST THREE WITH THEM, AND THE DOOR TO ALL (prd
@@ -685,8 +683,8 @@ struct ThingSheetView: View {
                             // the canvas's sheets):** the last visits there, each
                             // its day and what it cost, whatever month they fell
                             // in; the figure is this month's total, this charge
-                            // counted. It was two lists, "This month" (§1182) and
-                            // "Every charge" (§1354), and a first visit of the
+                            // counted. It was two lists, "This month" and
+                            // "Every charge", and a first visit of the
                             // month listed nothing.
                             MoneyHistoryRows(title: String(localized: "At \(moneyPartyName(moneyReceipt))"),
                                              rows: moneyHistory.keyed,
@@ -697,7 +695,7 @@ struct ThingSheetView: View {
                                              onOpen: { walkingToScope = .none; walkingToNote = KeyedThing($0) })
                                 .padding(.top, DS.Space.s6)
                                 .settleIn(delay: 0.12)
-                        // A Safe settings change lists no History (prd §1854): its
+                        // A Safe settings change lists no History: its
                         // only same-titled kin is the same change landed by
                         // another device, and each listed the other.
                         } else if moneyCard == nil, thing.sourceRef?.hasPrefix("wallet:approval:") != true,
@@ -722,26 +720,26 @@ struct ThingSheetView: View {
                     // the Zoom disc reaches. Not a `Button`: the frame is
                     // content, not a control, so it takes the tap without
                     // gaining a button's press styling.
-                    // Big and unlifted (prd §885): the shadow floated a
+                    // Big and unlifted: the shadow floated a
                     // thumbnail; a picture the column's width is the page.
-                    // THE ROOM'S FRAME (prd §1186): the title, the picture filling
+                    // THE ROOM'S FRAME: the title, the picture filling
                     // the box — a screenshot cropped from its top, as the picture
-                    // grid crops one (§910) — a tap or the corner key to see it
+                    // grid crops one — a tap or the corner key to see it
                     // whole, the tiles, then what was found in it.
-                    // THE CENTRED HEAD (prd §1398): the app's mark, the name,
-                    // the title's line half (§915) with the day; the tiles;
+                    // THE CENTRED HEAD: the app's mark, the name,
+                    // the title's line half with the day; the tiles;
                     // then the picture at the box's size under them.
                     shotFrame
                 } else if let purchaseReading {
-                    // The purchase receipt / watched-product card (prd §364).
+                    // The purchase receipt / watched-product card.
                     // It REPLACES the title block for the same reason the Work
                     // receipt does: the headline it draws IS the subject, and
                     // on a receipt that subject is the merchant the title's
                     // own head was already saying.
-                    // A PURCHASE takes the money sheet's shape (prd §895, §887):
+                    // A PURCHASE takes the money sheet's shape:
                     // the merchant leads, the amount is the head rung.
                     if purchaseReading.archetype != .watch {
-                        // THE CENTRED HEAD (prd §1398): the app's mark, the
+                        // THE CENTRED HEAD: the app's mark, the
                         // merchant, the app with the day; the tiles; the
                         // receipt at the box's size under them.
                         SheetPartyHead(name: purchaseReading.subject, day: thing.capturedAt,
@@ -755,7 +753,7 @@ struct ThingSheetView: View {
                             .dsRoomBox()
                             .padding(.top, DS.Space.s6)
                             .settleIn(delay: 0.1)
-                        // A card bought from Move: its code, read on open (prd §1473).
+                        // A card bought from Move: its code, read on open.
                         BitrefillCodeRows(thing: thing)
                             .padding(.top, DS.Space.s4)
                             .settleIn(delay: 0.12)
@@ -780,7 +778,7 @@ struct ThingSheetView: View {
                     // rather than sitting above it: the headline it draws IS
                     // the title, minus the clause the status line is already
                     // saying, so keeping both would print the row twice.
-                    // WORK leads with where it lives (prd §895): the source's
+                    // WORK leads with where it lives: the source's
                     // mark and the pink day, the project on the line under it.
                     // THE ITEM'S OWN NAME IS THE TITLE (sheet sweep,
                     // 2026-10-16, amends prd §1190's "the project, else the
@@ -788,7 +786,7 @@ struct ThingSheetView: View {
                     // their rooms. The project goes small in the box; a row
                     // whose subject is only money is titled by its amount.
                     let workHead = WorkStage.head(workRow, reading: workReading)
-                    // THE CENTRED HEAD (prd §1398): the app's mark, the item's
+                    // THE CENTRED HEAD: the app's mark, the item's
                     // name, the app with the day; the tiles; the status at the
                     // box's size under them.
                     SheetPartyHead(name: workHead.title ?? workMoneyTitle ?? workReading.subject,
@@ -813,8 +811,8 @@ struct ThingSheetView: View {
                         .settleIn(delay: 0.08)
                     dialResult
                 } else if drawsFramedCheck {
-                // A chain, a wallet or an app's wallet in the room's frame
-                // (prd §1187), each drawing its own tiles.
+                // A chain, a wallet or an app's wallet in the room's frame,
+                // each drawing its own tiles.
                 framedCheck(chain: framedChain, wallet: framedWallet, privy: privyApp)
                     .padding(.top, onBack == nil ? DS.Space.s4 : DS.Space.s3)
             } else if let l2beatShape {
@@ -830,7 +828,7 @@ struct ThingSheetView: View {
                     .padding(.top, DS.Space.s3)
                     .settleIn(delay: 0.06)
             } else if let noteShape {
-                    // THE NOTE ANATOMIES (prd §366). Like the Work receipt
+                    // THE NOTE ANATOMIES. Like the Work receipt
                     // above, these REPLACE the title block rather than sitting
                     // over it: an entry's title was cut out of its own first
                     // line, so drawing both printed that line twice.
@@ -844,9 +842,9 @@ struct ThingSheetView: View {
                     // name and symbol and takes the head rung.
                     // In the room's frame since prd §1188: the asset is the
                     // title; the content boxes the price and seats the tiles.
-                    // THE CENTRED HEAD (prd §1398): the asset's mark, its
+                    // THE CENTRED HEAD: the asset's mark, its
                     // name, the app with the day; the content boxes the price
-                    // and seats the tiles (§1188).
+                    // and seats the tiles.
                     SheetPartyHead(name: Self.chartParts(thing.title).name, day: thing.capturedAt,
                                    line: BridgeCatalog.seatName(forSource: thing.source), centered: true) {
                         AssetMark(name: Self.chartParts(thing.title).name, size: DS.Face.sheet)
@@ -862,9 +860,9 @@ struct ThingSheetView: View {
                           // the moment box below.
                           VerbDerivation.isCalendarEvent(thing),
                           let start = momentStart {
-                    // AN EVENT AS A SLICE OF ITS DAY (prd §1182): the title a
+                    // AN EVENT AS A SLICE OF ITS DAY: the title a
                     // room's, the box the hours around it, the tiles, the facts.
-                    // THE CENTRED HEAD (prd §1397): the calendar's mark, the
+                    // THE CENTRED HEAD: the calendar's mark, the
                     // event's name, where it is from; the hours around it
                     // under the head at the box's height; the tiles.
                     SheetPartyHead(name: TitleSeam.split(thing.title).name, day: nil,
@@ -892,17 +890,17 @@ struct ThingSheetView: View {
                         .settleIn(delay: 0.07)
                     dialResult
                 } else if momentHead {
-                    // THE ROOM'S FRAME (prd §1179, §1190): the title is the
+                    // THE ROOM'S FRAME: the title is the
                     // room's; the box is where it is from, the clock and what
                     // it measured; the tiles, then the facts.
                     // A workout's distance is its box's figure, so the
                     // title keeps the sport alone ("Swim", not "Swim ·
                     // 1,200 m" over "1.20 km", sheet sweep 2026-10-16).
-                    // THE CENTRED HEAD (prd §1397): where it is from, its
+                    // THE CENTRED HEAD: where it is from, its
                     // name, then the clock in the middle, then the tiles.
                     SheetPartyHead(name: MomentSheetBlock.title(TitleSeam.split(thing.title).name,
                                                                 facts: thing.factList),
-                                   // A chain's deadline is the Wallet's: centred (§1740).
+                                   // A chain's deadline is the Wallet's: centred.
                                    day: nil, line: momentSourceLine, centered: isWalletMoment) {
                         if isWalletMoment {
                             BridgeIcon(name: thing.source, size: DS.Face.sheet, circular: true)
@@ -951,19 +949,19 @@ struct ThingSheetView: View {
                 // quotes, how it landed — and its `content` is a permalink, so
                 // the title-stutter test never applied to it anyway.
                 //
-                // `linkOnlyBody` is bypassed for a post (prd §363): an X liked
+                // `linkOnlyBody` is bypassed for a post: an X liked
                 // post really does hold a bare permalink in `content`, and the
                 // content view no longer draws that for a post shape — it
                 // draws the pictures and the quote, which the bare-link test
                 // would take with it.
                 //
-                // A NOTICE is bypassed for the same reason and needs it more
-                // (prd §704): its `content` is ALWAYS a bare x.com permalink,
+                // A NOTICE is bypassed for the same reason and needs it more:
+                // its `content` is ALWAYS a bare x.com permalink,
                 // so the test caught every one of them and left the body to
                 // `LinkPreviewCard` — over a host that serves no `og:` tags, so
                 // the sheet was a headline with nothing under it.
                 //
-                // A note draws NOTHING here (prd §366) and that is the point:
+                // A note draws NOTHING here and that is the point:
                 // the generic content view is where a journal entry's prose was
                 // set at `body20` in `textSecondary` and cut at twelve
                 // lines. `noteHead` above sets the same words at `reading20` in
@@ -985,7 +983,7 @@ struct ThingSheetView: View {
                     && noteShape == nil
                     && walletbeatShape == nil && l2beatShape == nil && privyApp == nil
                     && purchaseReading == nil
-                // A reminder with a due date says it in its head (§892).
+                // A reminder with a due date says it in its head.
                 let dueInHead: Bool = momentHead && (thing.kind == .reminder || isWalletMoment)
                     && thing.dueAt != nil
                 let wordsDiffer: Bool = thing.content.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1008,7 +1006,7 @@ struct ThingSheetView: View {
                         .padding(.top, DS.Space.s3)
                         .settleIn(delay: 0.1)
                 }
-                // HOW IT LANDED, for a note (prd §366) — how long it is, how
+                // HOW IT LANDED, for a note — how long it is, how
                 // long it takes to read, and one sentence saying where it came
                 // from. Same position and the same job as the social block
                 // above, and it takes the same `From` row with it.
@@ -1044,18 +1042,18 @@ struct ThingSheetView: View {
                 }
                 if let check = safeCheck {
                     let signable: Bool = {
-                        // Nothing signs on the Mac (prd §1893).
+                        // Nothing signs on the Mac.
                         guard WalletHere.isOn, case .pending = check.status, thing.sourceRef != nil
                         else { return false }
-                        // Either of this phone's keys (prd §1251): a Safe that
+                        // Either of this phone's keys: a Safe that
                         // names only the Enclave owner lands rows now too.
                         return SignerKey.presence() != .none || SafeEnclaveKey.exists
                     }()
-                    // A `SheetCard` (prd §1409): the s6 every card's caller leaves.
+                    // A `SheetCard`: the s6 every card's caller leaves.
                     SafeQueueCard(check: check, signable: signable)
                         .padding(.horizontal, DS.Space.s4)
                         .padding(.top, DS.Space.s6)
-                    // The ask (prd §425). Under the queue card because that
+                    // The ask. Under the queue card because that
                     // card is what says WHO is still waiting; this is the one
                     // seat in it that is yours. Draws nothing until the chain
                     // has answered every refusal.
@@ -1065,7 +1063,7 @@ struct ThingSheetView: View {
                             .padding(.top, DS.Space.s3)
                     }
                 }
-                // A STATEMENT waiting on this phone (prd §913) — the words
+                // A STATEMENT waiting on this phone — the words
                 // behind the hash and the one Sign, on the row that said
                 // "your signature is needed". Only where a key exists.
                 if let ref = thing.sourceRef, ref.hasPrefix("wallet:safemsg:"),
@@ -1074,7 +1072,7 @@ struct ThingSheetView: View {
                         .padding(.horizontal, DS.Space.s4)
                         .padding(.top, DS.Space.s3)
                 }
-                // The "Name this address?" block is deleted (prd §1350): the
+                // The "Name this address?" block is deleted: the
                 // verb row's Save names the address, and the block said so twice.
                 let headDrawsTiles: Bool = moneyReceipt != nil || framedShot || articleHead
                     || noteShape != nil || talkHead || momentHead || mediaHead
@@ -1101,11 +1099,11 @@ struct ThingSheetView: View {
                         .settleIn(delay: 0.2)
                     dialResult
                 }
-                // The only chip left under a dial (prd §632): a saved agent
+                // The only chip left under a dial: a saved agent
                 // conversation you can carry on. "Ask about this", "Copy as
                 // context" and the Pin chip are gone — the first two were the
                 // agent bar and the Copy disc said twice, and Pin is a disc now.
-                // THAT DAY (prd §366) — the corpus answering a question the
+                // THAT DAY — the corpus answering a question the
                 // journal app this entry came from structurally cannot.
                 if !sameDayThings.isEmpty {
                     SheetCard(name: String(localized: "That day")) {
@@ -1117,7 +1115,7 @@ struct ThingSheetView: View {
                     .padding(.horizontal, DS.Space.s4)
                     .padding(.top, DS.Space.s4)
                 }
-                // THE SAME DATE, IN OTHER YEARS (prd §399). Under "That day",
+                // THE SAME DATE, IN OTHER YEARS. Under "That day",
                 // which answers about the day ACROSS the corpus, because this
                 // one answers about the date ACROSS the years — the wider
                 // reading, and the one that only exists once a journal is deep.
@@ -1131,7 +1129,7 @@ struct ThingSheetView: View {
                     .padding(.horizontal, DS.Space.s4)
                     .padding(.top, DS.Space.s4)
                 }
-                // THE ENTRY BEFORE AND AFTER (prd §399) — last of the note
+                // THE ENTRY BEFORE AND AFTER — last of the note
                 // shelves, because it is the way OUT of this entry and
                 // everything above is about the entry itself.
                 if previousEntry != nil || nextEntry != nil {
@@ -1142,7 +1140,7 @@ struct ThingSheetView: View {
                     .padding(.horizontal, DS.Space.s4)
                     .padding(.top, DS.Space.s4)
                 }
-                // IN THE VAULT (prd §366) — both halves of the graph existed
+                // IN THE VAULT — both halves of the graph existed
                 // and both were a plain list at the very bottom of the sheet.
                 // Counted and led with, they are a reading: this note is a hub,
                 // or this note is a leaf. The two counts are never summed — a
@@ -1154,7 +1152,7 @@ struct ThingSheetView: View {
                         .padding(.horizontal, DS.Space.s4)
                         .padding(.top, DS.Space.s4)
                 }
-                // A highlight's one link is its "from" door (prd §1020).
+                // A highlight's one link is its "from" door.
                 if !liveLinkedNotes.isEmpty, !Highlight.isHighlight(thing) {
                     noteLinksSection
                         .padding(.horizontal, DS.Space.s4)
@@ -1167,7 +1165,7 @@ struct ThingSheetView: View {
                 }
                 relatedShelf
                     .padding(.top, DS.Space.s4)
-                // WHERE IT CAME FROM (prd §1325, retiring §1209a's More):
+                // WHERE IT CAME FROM (retiring §1209a's More):
                 // what you follow, the person, the list, the app — each a
                 // door to its own page, which holds its controls.
                 fromCard
@@ -1182,9 +1180,9 @@ struct ThingSheetView: View {
             .task(id: thing.id) { readFrom() }
         }
         .scrollIndicators(.hidden)
-        // Every head's title row reads the thing's name whole (prd §1258).
+        // Every head's title row reads the thing's name whole.
         .environment(\.dsTitleWraps, true)
-        // A note of yours stands its three keys at the foot (prd §983).
+        // A note of yours stands its three keys at the foot.
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if pagedNote, !inPane {
                 keptNoteBand
@@ -1200,7 +1198,7 @@ struct ThingSheetView: View {
         .onDisappear { if pagedNote, inPane { chrome.clearPaneVerbs(owner: thing.id.uuidString) } }
         .sheet(isPresented: $paneNoteSharing) { ShareTray(thing: thing) }
         // zk.money's own claim page: your account is the wallet it pays,
-        // offered and never sending; no Aztec account (prd §1822).
+        // offered and never sending; no Aztec account.
         .sheet(item: $zkMoneyClaim) { link in
             AztecBrowserView(url: link.url, ethereum: true, desktop: true, throughTor: true)
                 .presentationDragIndicator(.visible)
@@ -1208,7 +1206,7 @@ struct ThingSheetView: View {
         .background {
             if pagedNote, inPane { Color.clear.task(id: thing.id) { await ShareCardWarm.warm(thing) } }
         }
-        // THE SHEET FITS ITS CONTENT (prd §886). The two fixed heights left a
+        // THE SHEET FITS ITS CONTENT. The two fixed heights left a
         // screenshot's sheet half empty: ~540pt of content is too tall for the
         // half detent and far short of the full one. The scroll view knows its
         // content's height including the safe area, so that IS the detent.
@@ -1274,7 +1272,7 @@ struct ThingSheetView: View {
         .toolbar(onBack != nil || inlineRest ? .hidden : .automatic, for: .navigationBar)
         .onAppear {
             streamRelated()
-            // The note anatomies (prd §366). All of it is synchronous and
+            // The note anatomies. All of it is synchronous and
             // scoped: one bounded fetch for an entry, and nothing at all for a vault note (its graph is
             // already read below). No request, no new field, no CloudKit
             // deploy — every number here is arithmetic over what we hold.
@@ -1286,7 +1284,7 @@ struct ThingSheetView: View {
                 // modification time, so "that day" would be the day you last
                 // touched the file, which is a fact about your editor.
                 //
-                // Not for a note of YOURS (prd §981, user: "hide it for you
+                // Not for a note of YOURS (user: "hide it for you
                 // notes"): its day is the day you wrote it, so the shelf
                 // repeated the All feed's own day. It stays for an imported
                 // journal, whose day is one the feed has long scrolled past.
@@ -1295,7 +1293,7 @@ struct ThingSheetView: View {
                         .sameDay(as: thing, context: modelContext).keyed
                 }
                 if shape == .entry {
-                    // THE SAME DATE, IN OTHER YEARS (prd §399) — the room's
+                    // THE SAME DATE, IN OTHER YEARS — the room's
                     // anniversary answers today's date; this answers the
                     // entry's, which is what a journal is opened for. Bounded:
                     // one `fetchLimit = 1` read per candidate year, capped at
@@ -1304,7 +1302,7 @@ struct ThingSheetView: View {
                         .otherYears(of: thing, context: modelContext).keyed
                 }
             }
-            // THE ROWS EITHER SIDE (prd §399, widened by §645 pass 3) — two
+            // THE ROWS EITHER SIDE (widened by §645 pass 3) — two
             // bounded reads, so a room can be read AS a list instead of one
             // sheet at a time.
             //
@@ -1324,18 +1322,18 @@ struct ThingSheetView: View {
                 previousEntry = sides.previous.map(KeyedThing.init)
                 nextEntry = sides.next.map(KeyedThing.init)
             }
-            // How often this merchant has been paid (prd §364) — a corpus read,
+            // How often this merchant has been paid — a corpus read,
             // so it happens once here rather than in `body`.
             if purchaseReading?.archetype == .receipt {
                 purchaseRecurrence = PurchaseStageSource.recurrence(
                     for: thing, context: modelContext)
             }
-            // The deadline hiding in a screenshot's own OCR text (prd §282).
+            // The deadline hiding in a screenshot's own OCR text.
             // Scoped to the kinds whose text is machine-read and therefore
             // never looked at by a person: a note you typed needs no help
             // finding its own date.
             if thing.kind == .screenshot {
-                // The dates now, the model's words when they come (prd §885).
+                // The dates now, the model's words when they come.
                 facts = ScreenshotFacts.datedFacts(for: thing)
                 Task { facts = await ScreenshotFacts.facts(for: thing) }
             }
@@ -1348,12 +1346,12 @@ struct ThingSheetView: View {
             if thing.source == "Obsidian", !thing.wikilinks.isEmpty {
                 linkedNotes = NoteLinks.resolve(thing.wikilinks, context: modelContext).keyed
             } else if NoteSheetSource.isKeptNote(thing), !thing.wikilinks.isEmpty {
-                // A note kept here links anything you keep (prd §982).
+                // A note kept here links anything you keep.
                 linkedNotes = NoteLinks.resolveKept(thing.wikilinks, from: thing,
                                                     context: modelContext).keyed
             }
-            // What points AT this, for every thing rather than only a note
-            // (prd §340). Its own fetches are scoped and skipped where they
+            // What points AT this, for every thing rather than only a note.
+            // Its own fetches are scoped and skipped where they
             // can't answer — a thing with no link and no distinctive title
             // costs nothing here.
             pointingAt = ThingLinksSource.ties(for: thing, context: modelContext)
@@ -1419,7 +1417,7 @@ struct ThingSheetView: View {
             switch target {
             case .address(let entry):  AddressCard(entry: entry)
             // No Send or Pay from here: this sheet stands under the person's,
-            // and its own Send tile is the door to Move (prd §1774).
+            // and its own Send tile is the door to Move.
             case .contact(let contact):
                 ContactSheet(contact: contact, raisesMove: false)
                     .environment(chrome)
@@ -1436,7 +1434,7 @@ struct ThingSheetView: View {
             case .track(let name):
                 SubscriptionAddTray(prefill: .init(name: name, site: nil))
                     // A Catalyst sheet does not inherit the presenter's
-                    // environment (prd §872).
+                    // environment.
                     .environment(chrome)
                     .environment(bridges)
                     .environment(\.modelContext, modelContext)
@@ -1487,7 +1485,7 @@ struct ThingSheetView: View {
     private func nameCounterparty() {
         guard let address = counterpartyTarget else { return }
         counterpartyTarget = nil
-        // Through the BOOK now (prd §169) — naming a counterparty adds it to
+        // Through the BOOK now — naming a counterparty adds it to
         // your address book, so the name survives, gets a card, and can be
         // upgraded to a watch later. Kind detection follows, keyless.
         AddressBook.shared.setName(counterpartyDraft, for: address)
@@ -1532,7 +1530,7 @@ struct ThingSheetView: View {
     /// iPad and Catalyst the sheet is far wider, and a paragraph run full
     /// width makes the eye lose its place returning to each next line.
     @ViewBuilder private var titleBlock: some View {
-        // The title's seam (prd §915): the object is the head, and what the
+        // The title's seam: the object is the head, and what the
         // bridge said after ` — ` — the game, the board, the verb — is one
         // quiet line under it, never inside the head with a dash.
         let seam = TitleSeam.split(thing.title)
@@ -1660,7 +1658,7 @@ struct ThingSheetView: View {
             BridgeIcon(name: thing.source, size: DS.Face.badge, circular: true)
                 // The mark coin-flips as the sheet opens (delight, 2026-07-12).
                 .coinFlip(trigger: thing.id)
-            // A Privy app row is an app wallet, not an "Event" (prd §803f).
+            // A Privy app row is an app wallet, not an "Event".
             Text(thing.sourceRef?.hasPrefix(PrivyHomeFeed.refPrefix) == true
                  ? "App account · made \(shortTime(thing.capturedAt)) ago"
                  : "\(thing.kind.typeTag) · \(shortTime(thing.capturedAt)) ago")
@@ -1672,8 +1670,8 @@ struct ThingSheetView: View {
     /// `thing.source` as a URL path component — a source name can carry
     /// spaces ("Apple Music", "iCloud Mail"), so the eyebrow's door needs
     /// this before handing it to `casberi://feed/source/…`.
-    /// The word under a money head's name (prd §887): "Card" for a card spend,
-    /// "Dust" for a Bitcoin receipt too small to be a payment (§1097), else the
+    /// The word under a money head's name: "Card" for a card spend,
+    /// "Dust" for a Bitcoin receipt too small to be a payment, else the
     /// kind's own tag.
     private var moneyKindWord: String {
         if thing.tags.contains("Card") { return String(localized: "Card") }
@@ -1681,7 +1679,7 @@ struct ThingSheetView: View {
         return thing.kind.typeTag
     }
 
-    /// When a moment is (prd §892): an event's start, a reminder's due.
+    /// When a moment is: an event's start, a reminder's due.
     private var momentStart: Date? {
         thing.kind == .reminder || isWalletMoment ? thing.dueAt : thing.capturedAt
     }
@@ -1703,7 +1701,7 @@ struct ThingSheetView: View {
     }
 
     /// "Reminders · Lisbon trip", "Health · Workout" — where it is from and
-    /// what it is filed under, the kind not said again (prd §1190).
+    /// what it is filed under, the kind not said again.
     private var momentSourceLine: String {
         let workout = thing.factList.contains { $0.action == .metric }
         let tag = workout ? String(localized: "Workout")
@@ -1711,7 +1709,7 @@ struct ThingSheetView: View {
         return [thing.source, tag].compactMap { $0 }.joined(separator: " · ")
     }
 
-    /// Fit the sheet to its content (prd §886). It follows the content while
+    /// Fit the sheet to its content. It follows the content while
     /// the person has not moved it — a body that lands, a row that arrives —
     /// and never overrides a drag to full height. A change under 8pt (a line
     /// re-wrapping) does not move the sheet.
@@ -1725,7 +1723,7 @@ struct ThingSheetView: View {
     }
 
     /// Leave for this thing's source room — the eyebrow's door, and the
-    /// article head's publication line (prd §882).
+    /// article head's publication line.
     private func openSourceRoom() {
         dismissWhenSettled {
             if let url = URL(string: "casberi://feed/source/\(sourcePathComponent)") {
@@ -1760,7 +1758,7 @@ struct ThingSheetView: View {
         }
     }
 
-    // MARK: - The note anatomies (prd §366)
+    // MARK: - The note anatomies
 
     /// Which of the three note anatomies this thing wears, or nil for none.
     /// A DATA test — does the record quote somebody else's work, and is its
@@ -1777,7 +1775,7 @@ struct ThingSheetView: View {
         WalletbeatSheetSource.shape(for: thing)
     }
 
-    /// Which L2BEAT anatomy this thing draws (prd §428). The same three records as
+    /// Which L2BEAT anatomy this thing draws. The same three records as
     /// Walletbeat's room one layer down — a standing assessment, an event, and somebody
     /// changing their reading — and the generic link sheet served all three alike.
     private var l2beatShape: L2beatSheet.Shape? {
@@ -1794,7 +1792,7 @@ struct ThingSheetView: View {
                 L2beatRiskCard(chainID: chainID, showsHeader: false)
             }
         case .milestone:
-            // In the room's frame (prd §1191): the chain is the title.
+            // In the room's frame: the chain is the title.
             let facts = L2beatMilestoneBook.facts(ref: thing.sourceRef)
             newsFrame(title: facts?.projectName ?? thing.source,
                       label: facts?.kind.label ?? thing.source,
@@ -1812,13 +1810,13 @@ struct ThingSheetView: View {
         }
     }
 
-    /// Review news in the room's frame (prd §1191): the chain or wallet is the
+    /// Review news in the room's frame: the chain or wallet is the
     /// title, the box what happened, the tiles, then the reviewer's detail.
     @ViewBuilder
     private func newsFrame<Detail: View>(title: String, label: String, urgent: Bool,
                                          headline: String,
                                          @ViewBuilder detail: () -> Detail) -> some View {
-        // THE CENTRED HEAD (prd §1398): the reviewer's mark, the chain or
+        // THE CENTRED HEAD: the reviewer's mark, the chain or
         // the wallet, the reviewer with the day; the tiles; the news at the
         // box's size under them.
         SheetPartyHead(name: title, day: thing.capturedAt,
@@ -1850,7 +1848,7 @@ struct ThingSheetView: View {
                 WalletbeatReportCard(walletID: walletID, showsHeader: false)
             }
         case .incident:
-            // In the room's frame (prd §1191): the wallet is the title.
+            // In the room's frame: the wallet is the title.
             let facts = WalletbeatIncidentBook.facts(ref: thing.sourceRef)
             let wallet = facts?.wallets.first.flatMap { id in
                 WalletbeatDirectory.wallets.first { $0.id == id }?.name
@@ -1877,21 +1875,21 @@ struct ThingSheetView: View {
     /// The head each shape leads with, in place of the title block.
     @ViewBuilder
     private func noteHead(_ shape: NoteSheet.Shape) -> some View {
-        // THE NOTE HEADS (prd §893) — the shared head (`SheetPartyHead`, §892):
+        // THE NOTE HEADS — the shared head (`SheetPartyHead`):
         // who or what it is from, the pink day, what it is; then the words,
-        // with the dial under the head as an article's is (§882), because a
+        // with the dial under the head as an article's is, because a
         // note, like an article, is read for pages.
         let tags = NoteSheetSource.tags(for: thing)
         VStack(alignment: .leading, spacing: 0) {
             switch shape {
             case .entry where !pagedNote && thing.kind != .voice && !NoteLock.isLocked(thing):
-                // A JOURNAL ENTRY IN THE ROOM'S FRAME (prd §1191): its first
+                // A JOURNAL ENTRY IN THE ROOM'S FRAME: its first
                 // line is the title, the box its day, the time (and the place
                 // and weather where the journal kept them) and its picture,
                 // then the tiles, then the words after the first line.
                 let body = tickedBody ?? NoteSheetSource.prose(for: thing).text
                 let split = Self.keptTitleLine(Self.entrySplit(body), kept: false)
-                // THE CENTRED HEAD (prd §1398): the app's mark, the entry's
+                // THE CENTRED HEAD: the app's mark, the entry's
                 // first line, the app with the day; the dial; the entry's
                 // box under it.
                 SheetPartyHead(name: split.first ?? TitleSeam.name(thing.title), day: thing.capturedAt,
@@ -1927,11 +1925,10 @@ struct ThingSheetView: View {
                     BridgeIcon(name: thing.source, size: DS.Face.shelf, circular: true,
                                symbol: BridgeIcon.noteSymbol(for: thing))
                 }
-                // Where the note is filed, as a door (prd §983; §736: a row
+                // Where the note is filed, as a door (a row
                 // that names a place is a button).
                 if pagedNote, !NoteLock.isLocked(thing) {
-                    // A highlight names the page it came from, as a door
-                    // (prd §1020; §736).
+                    // A highlight names the page it came from, as a door.
                     if let origin = highlightOrigin {
                         highlightOriginLine(origin)
                             .padding(.horizontal, DSRoomChassis.leadInset)
@@ -1945,7 +1942,7 @@ struct ThingSheetView: View {
                     lockedNote
                 } else if thing.kind != .voice {
                     let body = tickedBody ?? NoteSheetSource.prose(for: thing).text
-                    // A list's first item stays an item (prd §982): lifted
+                    // A list's first item stays an item: lifted
                     // into the title it would lose its circle and its tick.
                     let opening = body.trimmingCharacters(in: .whitespacesAndNewlines)
                         .components(separatedBy: "\n").first ?? ""
@@ -1967,7 +1964,7 @@ struct ThingSheetView: View {
                             .padding(.horizontal, DSRoomChassis.leadInset)
                             .padding(.top, DS.Space.s4)
                     }
-                    // A note of yours has no dial (prd §983): its three keys
+                    // A note of yours has no dial: its three keys
                     // stand at the sheet's foot (`keptNoteBand`), and the
                     // words start under the title.
                     if !pagedNote { noteDial }
@@ -1980,7 +1977,7 @@ struct ThingSheetView: View {
                     noteDial
                 }
             case .note:
-                // A VAULT NOTE SAYS ITS APP AND ITS DAY ONCE (prd §1737): the
+                // A VAULT NOTE SAYS ITS APP AND ITS DAY ONCE: the
                 // centred head is the app's mark, the note's name, the app
                 // and the day with its clock. `VaultNoteBox` under the tiles
                 // drew the mark, the app, "Edited <day>" and the clock again
@@ -1994,7 +1991,7 @@ struct ThingSheetView: View {
                     .padding(.top, DS.Space.s6)
                 noteDial
                 // A vault note's body opens with its own title line; the head
-                // just set it, so the prose starts after it (prd §893).
+                // just set it, so the prose starts after it.
                 noteProse(text: Self.droppingTitleLine(NoteSheetSource.prose(for: thing).text,
                                                        title: thing.title))
                     .padding(.horizontal, DSRoomChassis.leadInset)
@@ -2009,7 +2006,7 @@ struct ThingSheetView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// A LOCKED note (prd §982): the lock and one door to open it, or — once
+    /// A LOCKED note: the lock and one door to open it, or — once
     /// opened — the words, read-only, and Remove lock. The sealed record says
     /// "Locked note" and holds nothing else, so there is nothing here to hide:
     /// the words exist on screen only after the device owner opened them.
@@ -2062,7 +2059,7 @@ struct ThingSheetView: View {
         }
     }
 
-    /// A written note of yours is a PAGE (prd §983): no dial, the words
+    /// A written note of yours is a PAGE: no dial, the words
     /// under the title, and three keys at the sheet's foot. Copy and
     /// Translate are the system's, on selected words; Pin, Move and Delete
     /// are the room's long press. A voice note keeps its dial and player.
@@ -2070,7 +2067,7 @@ struct ThingSheetView: View {
         NoteSheetSource.isKeptNote(thing) && thing.kind == .note
     }
 
-    /// The note's keys as the pane's row (prd §1404): what `keptNoteBand`
+    /// The note's keys as the pane's row: what `keptNoteBand`
     /// draws as discs, one pill each, Edit the note's own act.
     private func publishNoteKeys() {
         var verbs: [ShellChrome.PaneVerb] = []
@@ -2110,7 +2107,7 @@ struct ThingSheetView: View {
         chrome.publishPaneVerbs(verbs, owner: thing.id.uuidString)
     }
 
-    /// The note's three keys (prd §983) — the composer's foot: Share and Lock
+    /// The note's three keys — the composer's foot: Share and Lock
     /// as discs, Edit as the wide key. Locked, the one key opens it (Face ID,
     /// Touch ID or the passcode), and once open it is Remove lock; nothing
     /// sealed is shared or edited.
@@ -2141,7 +2138,7 @@ struct ThingSheetView: View {
                 }
             } else {
                 if Highlight.isHighlight(thing) {
-                    // A highlight shares as the quote card (prd §1020), the
+                    // A highlight shares as the quote card, the
                     // dial's share sheet on the note's own key.
                     Button {
                         DSHaptic.tap()
@@ -2189,11 +2186,11 @@ struct ThingSheetView: View {
         .padding(.top, DS.Space.s3)
         .padding(.bottom, DS.Space.s4)
         .background(DSGroundFill(edges: .bottom))
-        // The card is drawn before Share is pressed (prd §1371).
+        // The card is drawn before Share is pressed.
         .task(id: thing.id) { await ShareCardWarm.warm(thing) }
     }
 
-    /// One of the band's discs: the composer's disc anatomy (prd §973).
+    /// One of the band's discs: the composer's disc anatomy.
     private func bandDisc(_ glyph: String) -> some View {
         Image(systemName: glyph)
             .dsGlyph(.feature, weight: .regular)
@@ -2206,7 +2203,7 @@ struct ThingSheetView: View {
 
     /// Where the note is filed — "in Work" — and the door to move it (prd
     /// §983). The room's long press files too; this is the same move from
-    /// inside the note, because a place that is named is a button (§736).
+    /// inside the note, because a place that is named is a button.
     /// Nothing filed and no folder yet draws nothing: there would be nowhere
     /// to move it.
     @ViewBuilder private var noteFolderLine: some View {
@@ -2268,9 +2265,9 @@ struct ThingSheetView: View {
         dialResult
     }
 
-    /// "Journal · written 9:00 PM" — what it is and when in the day (§893).
+    /// "Journal · written 9:00 PM" — what it is and when in the day.
     private var entryLine: String {
-        // A note you wrote is a Note, not a Journal entry (prd §981).
+        // A note you wrote is a Note, not a Journal entry.
         let what = thing.kind == .voice ? String(localized: "Voice note")
             : Highlight.isHighlight(thing) ? String(localized: "Highlight")
             : thing.source == NoteSheetSource.keptSource ? String(localized: "Note")
@@ -2282,7 +2279,7 @@ struct ThingSheetView: View {
         return "\(what) · \(act)"
     }
 
-    // MARK: - Highlights (prd §1020)
+    // MARK: - Highlights
 
     /// What Keep does on this page: nil for a note of yours (its words are
     /// already yours) and for a sealed note; otherwise a highlight is kept
@@ -2354,7 +2351,7 @@ struct ThingSheetView: View {
         return split.rest
     }
 
-    /// "Ethereum — $ETH" as the name and the symbol (prd §897; the seam since
+    /// "Ethereum — $ETH" as the name and the symbol (the seam since
     /// §915). A row landed before §915 ("Ethereum · $ETH") still reads.
     static func chartParts(_ title: String) -> (name: String, symbol: String?) {
         if let page = dexscreenerParts(title) { return page }
@@ -2365,7 +2362,7 @@ struct ThingSheetView: View {
         return (split[0], split.dropFirst().joined(separator: " · "))
     }
 
-    /// A pasted Dexscreener page's own title (prd §1189): "PEPE $1.69B -
+    /// A pasted Dexscreener page's own title: "PEPE $1.69B -
     /// Pepe / WETH on Ethereum / Uniswap - DEX Screener" is the token Pepe,
     /// symbol PEPE. Only that shape, measured off a saved page; anything else
     /// falls through untouched.
@@ -2399,7 +2396,7 @@ struct ThingSheetView: View {
         return sender.contains("@") ? sender : nil
     }
 
-    /// The body, with the two per-source facts the renderer needs (prd §399):
+    /// The body, with the two per-source facts the renderer needs:
     /// is this really markdown, and does `[[this]]` mean anything here.
     ///
     /// A tapped wikilink walks THROUGH the sheet's existing walker rather than
@@ -2425,11 +2422,11 @@ struct ThingSheetView: View {
         },
                   tasks: kept || prose.markdown,
                   onToggleTask: NoteSheetSource.ticksTasks(thing) ? { ordinal in
-            // The one write a kept note takes (prd §982): one marker flips,
+            // The one write a kept note takes: one marker flips,
             // every word stays where it was.
             guard thing.isLive else { return }
             let next = NoteChecklist.toggled(thing.content, ordinal: ordinal)
-            // The last tick of a list is felt as a finish (prd §1193).
+            // The last tick of a list is felt as a finish.
             if NoteChecklist.finished(before: thing.content, after: next) {
                 DSHaptic.success()
                 chrome.flash(String(localized: "All done"), tone: .success)
@@ -2437,8 +2434,7 @@ struct ThingSheetView: View {
             thing.content = next
             modelContext.saveHonestly()
             tickedBody = next
-            // The reminder the app made for this item follows the tick
-            // (prd §1022).
+            // The reminder the app made for this item follows the tick.
             if let item = NoteReminders.item(at: ordinal, in: next) {
                 let done = next.components(separatedBy: "\n").compactMap(NoteChecklist.task)
                     .first { NoteReminders.key($0.text) == NoteReminders.key(item) }?.done ?? false
@@ -2485,7 +2481,7 @@ struct ThingSheetView: View {
         // line. This is the row set the user called "a database field", and on
         // a Work sheet it was very nearly the whole thing — "Site: vercel.com"
         // beside "From: in your things".
-        // "When" and "Due" retired here 2026-08-12 (prd §365). Both existed
+        // "When" and "Due" retired here 2026-08-12. Both existed
         // only because the content anatomy was too thin to carry the fact —
         // and for a calendar event the result was that the sheet printed the
         // SAME string twice on one screen, once in the schedule card and once
@@ -2503,16 +2499,16 @@ struct ThingSheetView: View {
         // has. The project is NOT repeated here — `WorkStageView` draws it
         // directly under the headline, where it reads as part of the sentence
         // rather than as a field.
-        // The pink day in the work head says when it landed (prd §895).
+        // The pink day in the work head says when it landed.
         let hasLanded = false
         let hasEcho = crossSourceEcho != nil
         let hasAgent = thing.provenance.agent != nil
-        // "From" WAS COMPUTED HERE and is DELETED (2026-09-15, prd §736).
+        // "From" WAS COMPUTED HERE and is DELETED (2026-09-15).
         //
         // It had stood down on seven separate conditions already — a social
-        // reception's own sentence (§363), a purchase's (§364), a note's
-        // (§366), an agent sheet's (§367), a Work receipt, an eyebrow that
-        // leads with the person (§451), a devnet event's card (§467) — every
+        // reception's own sentence, a purchase's, a note's,
+        // an agent sheet's, a Work receipt, an eyebrow that
+        // leads with the person, a devnet event's card — every
         // one of them a place where something else said it better, in words
         // rather than behind an 80pt label column. §634 then deleted four of
         // the phrases themselves. What was left failed the same test on the
@@ -2542,8 +2538,8 @@ struct ThingSheetView: View {
                 if hasEcho, let crossSourceEcho {
                     specRow("Also saved from", crossSourceEcho)
                 }
-                // "You wrote · Linked on X, Apr 2019" retired here 2026-08-08
-                // (prd §340): the read is unchanged and better placed. It named
+                // "You wrote · Linked on X, Apr 2019" retired here 2026-08-08:
+                // the read is unchanged and better placed. It named
                 // only the EARLIEST post carrying this link and could not be
                 // tapped; the "Points at this" shelf below lists every one of
                 // them and walks into it.
@@ -2555,7 +2551,7 @@ struct ThingSheetView: View {
                 // captured (native sends have none) (2026-07-15).
                 if hasCounterparty, let cp = thing.counterpartyAddress {
                     counterpartyRow(cp)
-                    // When you first dealt with them (prd §1025): a fact
+                    // When you first dealt with them: a fact
                     // about your own history, read off the transfers you
                     // hold. "This transfer" is the honest form of "a
                     // stranger" — it says what the app saw, not who they are.
@@ -2566,11 +2562,11 @@ struct ThingSheetView: View {
                                       : Text(firstSeen.formatted(.dateTime.month(.abbreviated).day().year())),
                                   lineLimit: 1)
                     }
-                    // Whether the other side is a verified human (prd §791).
+                    // Whether the other side is a verified human.
                     // World Chain only: the book lists World App wallets, which
                     // live there, and an address on any other chain is not one.
                     // Only a VERIFIED mark draws — absence is not a fact about
-                    // a person (§785) — and it reads the observable store.
+                    // a person — and it reads the observable store.
                     if isWorldChainTransfer,
                        case .verified(let until) = WorldIDSource.shared.status(for: cp) {
                         DSSpecRow(label: Text("World ID"),
@@ -2604,7 +2600,7 @@ struct ThingSheetView: View {
         (firstSeen, firstSeenIsThis) = Self.firstSeen(of: cp, this: thing, context: modelContext)
     }
 
-    /// The receipt's history line (prd §1025), named the way the Who row
+    /// The receipt's history line, named the way the Who row
     /// names the other side. nil until read.
     private var counterpartyHistory: String? {
         guard let firstSeen, let cp = thing.counterpartyAddress else { return nil }
@@ -2645,7 +2641,7 @@ struct ThingSheetView: View {
     // `fromRow` was HERE and is DELETED with the row it drew (2026-09-15,
     // prd §736). It had become a door twice — the folder on 2026-08-19 (§408:
     // "would be great to be able to press here and it takes you to folder
-    // where the file is saved") and the message on 2026-09-15 (§735: "can we
+    // where the file is saved") and the message on 2026-09-15 ("can we
     // make it so that if you tap it, it takes the user to the email in the
     // inbox") — which is two people pressing a label, and the answer to the
     // second time is not a third wiring. Both doors survive in the dial, where
@@ -2722,7 +2718,7 @@ struct ThingSheetView: View {
         }
     }
 
-    /// Prices an ENS renewal for one term (prd §540). Reads only — it quotes
+    /// Prices an ENS renewal for one term. Reads only — it quotes
     /// what a renewal would cost and prepares the transaction; nothing here
     /// signs or sends.
     ///
@@ -2745,7 +2741,7 @@ struct ThingSheetView: View {
         }
     }
 
-    /// Compose the money receipt and its commentary, once per open (prd §369).
+    /// Compose the money receipt and its commentary, once per open.
     ///
     /// Synchronous and `@MainActor` throughout, so no `[Thing]` is ever held
     /// across a suspension (the build-250 corollary); the liveness guards live
@@ -2753,7 +2749,7 @@ struct ThingSheetView: View {
     private func loadReceipt() {
         guard thing.isLive else { return }
         let next = MoneyReceiptSource.receipt(for: thing, safe: safeCheck)
-            // A private move's row is a link carrying its words (prd §2022):
+            // A private move's row is a link carrying its words:
             // it opens a receipt as every other move does, never a bare link.
             ?? (PrivateMoney.isActivity(thing.sourceRef)
                 ? MoneyReceipt.compose(MoneyReceiptSource.facts(for: thing, safe: safeCheck)) : nil)
@@ -2772,11 +2768,11 @@ struct ThingSheetView: View {
                                                   safe: safeCheck)
     }
 
-    // MARK: - The receipt in the room's frame (prd §1181)
+    // MARK: - The receipt in the room's frame
 
     /// The party's name for the history: the receipt's party, else its lead.
     private func moneyPartyName(_ r: MoneyReceipt) -> String {
-        // **A SENTENCE IS NOT A NAME (prd §1991):** a receipt titled by its
+        // **A SENTENCE IS NOT A NAME:** a receipt titled by its
         // row ("Deposited 264.45 AZTEC") listed its history "With Deposited
         // 264.45 AZTEC". The other side's own name, else its tail.
         if let cp = thing.counterpartyAddress, r.party == nil || r.party?.isEmpty == true
@@ -2792,23 +2788,23 @@ struct ThingSheetView: View {
         AddressBook.shared.name(for: cp) ?? WalletIngest.knownLabel(for: cp) ?? AddressTail.short(cp)
     }
 
-    /// The two sides of a wallet transfer, for the box's faces (prd §1181).
+    /// The two sides of a wallet transfer, for the box's faces.
     private func moneyTransfer(_ r: MoneyReceipt) -> MoneySheetHead.Transfer? {
         guard moneyHasPerson, let cp = thing.counterpartyAddress, let mine = thing.walletAddress,
               !mine.isEmpty else { return nil }
-        // Your own account is named as Move names it, never "You" (prd §1991).
+        // Your own account is named as Move names it, never "You".
         let mineLabel = YourAccountKey.address?.caseInsensitiveCompare(mine) == .orderedSame
             ? String(localized: "Your public account")
             : WalletStore.shared.addresses
                 .first { $0.address.caseInsensitiveCompare(mine) == .orderedSame }
                 .map { $0.label.isEmpty ? WalletStore.shortAddress(mine) : $0.label } ?? WalletStore.shortAddress(mine)
         let sent = thing.transferDirection != "received"
-        // The row's sentence read for its figure when the bridge stamped none
-        // (prd §1991): the name line keeps its verb, "Deposited to …187a".
+        // The row's sentence read for its figure when the bridge stamped none:
+        // the name line keeps its verb, "Deposited to …187a".
         let said = r.amount == nil ? MoneyReceipt.said(thing.title) : nil
         let who = moneyPartyName(r)
         // Your own other wallet goes by its own name; the receipt's party is
-        // "Everyday to Savings" there (prd §1349).
+        // "Everyday to Savings" there.
         let theirName = WalletStore.shared.watches(cp)
             ? MoneyReceiptSource.walletLabel(cp) ?? who
             : said.map { sent ? String(localized: "\($0.verb) to \(who)") : String(localized: "\($0.verb) from \(who)") } ?? who
@@ -2825,7 +2821,7 @@ struct ThingSheetView: View {
     }
 
     /// This event and the others that overlap the four hours around it, as
-    /// plain blocks (prd §1182). One fetch by time; the kind is read in Swift.
+    /// plain blocks. One fetch by time; the kind is read in Swift.
     private func readDayBlocks(around start: Date) {
         guard thing.isLive else { return }
         let cal = Calendar.current
@@ -2871,7 +2867,7 @@ struct ThingSheetView: View {
     }
 
     /// The artist's other tracks, or the channel's other videos, you have —
-    /// the newest three (prd §1186).
+    /// the newest three.
     private func readMediaMore() {
         guard thing.isLive else { return }
         let source = thing.source, id = thing.id
@@ -2889,11 +2885,11 @@ struct ThingSheetView: View {
         }.prefix(3))
     }
 
-    /// The card that paid, when this is a card spend (prd §1182): its name and
+    /// The card that paid, when this is a card spend: its name and
     /// last four off the account label the bridge stamped ("Apple Card,
     /// ending 4821").
-    /// A trade's two legs, token to token (prd §1351), or a Peer fill's app to
-    /// token (prd §1356).
+    /// A trade's two legs, token to token, or a Peer fill's app to
+    /// token.
     private var moneySwap: MoneySheetHead.Swap? {
         if let swap = SwapStage(thing) {
             var rate: String?
@@ -2917,14 +2913,14 @@ struct ThingSheetView: View {
     }
 
     private var moneyCard: MoneySheetHead.Card? {
-        // **EVERY CARD SPEND IN THE CARD'S OWN LAYOUT (prd §1353).** The
+        // **EVERY CARD SPEND IN THE CARD'S OWN LAYOUT.** The
         // onchain cards (ether.fi, MetaMask Card, Plasma One) name no account,
         // so the card goes by its app's name, never the plain receipt.
         let cardSources: Set<String> = ["Apple Wallet", "MetaMask Card", "ether.fi", "Privacy.com", "Plasma One"]
         // A price rise is news about a plan, not a charge on a card (prd
         // §1357.4): no card, no month of visits.
         // A bank account's row takes the card's layout only when it names a
-        // shop (prd §1663); a deposit is no card spend.
+        // shop; a deposit is no card spend.
         let bankCharge = thing.source == SimpleFINShape.source && SimpleFINShape.isShopCharge(tags: thing.tags)
         guard cardSources.contains(thing.source) || bankCharge, moneyReceipt?.mine == nil,
               !thing.tags.contains("Price rise") else { return nil }
@@ -2953,9 +2949,9 @@ struct ThingSheetView: View {
     /// not a Moved leg (your own wallet) and not a World ID grant (a contract).
     private var moneyHasPerson: Bool {
         // An approval's other side is a contract that can spend, not a person
-        // you paid (prd §1357): no transfer header, no year, no Follow.
+        // you paid: no transfer header, no year, no Follow.
         thing.source == "Wallet" && MovedStage(thing) == nil
-            // A swap's other side is a router, never a person (prd §1351):
+            // A swap's other side is a router, never a person:
             // no "This year with", no Save, no Follow.
             && SwapStage(thing) == nil
             && thing.sourceRef?.hasPrefix("wallet:approval:") != true
@@ -2969,8 +2965,8 @@ struct ThingSheetView: View {
     /// merchant, when you were last there. Nothing the line above says.
     private func moneyCells(_ r: MoneyReceipt) -> [MoneyReceiptCell] {
         var out: [MoneyReceiptCell] = []
-        // A reading states when it was read, and nothing a move would
-        // (prd §1341): no status, no network, no "2nd with".
+        // A reading states when it was read, and nothing a move would:
+        // no status, no network, no "2nd with".
         if r.form == .reading {
             if r.amount != nil {
                 out.append(MoneyReceiptCell(value: thing.capturedAt.formatted(.dateTime.month(.abbreviated).day().hour().minute()),
@@ -2979,11 +2975,11 @@ struct ThingSheetView: View {
             return out
         }
         // An approval is standing permission, never a visit or a settled
-        // move (prd §1360): it is Active, and since when.
+        // move: it is Active, and since when.
         if thing.sourceRef?.hasPrefix("wallet:approval:") == true {
             // The chain's answer, once read: a grant revoked elsewhere says
-            // so (prd §83); the day is the grant's own block time, never the
-            // row's capture time, which falls back to now (prd §1369).
+            // so; the day is the grant's own block time, never the
+            // row's capture time, which falls back to now.
             out.append(MoneyReceiptCell(value: approvalCheck?.active == false
                                             ? String(localized: "Revoked") : String(localized: "Active"),
                                         label: String(localized: "Status")))
@@ -2995,9 +2991,9 @@ struct ThingSheetView: View {
             }
             return out
         }
-        // A swap's facts are its rate and the wallet that traded (prd §1351);
+        // A swap's facts are its rate and the wallet that traded;
         // the box's stamp already says it settled.
-        // A Peer fill in the same layout (prd §1356) keeps only the wallet: its
+        // A Peer fill in the same layout keeps only the wallet: its
         // stamp already says Filled.
         if moneySwap != nil {
             if let swap = SwapStage(thing),
@@ -3022,8 +3018,8 @@ struct ThingSheetView: View {
             }
             return out
         }
-        // The state is the head's word under the figure (prd §1394), never a
-        // row: NEVER A DEFAULT "SETTLED" (prd §83) holds there.
+        // The state is the head's word under the figure, never a
+        // row: NEVER A DEFAULT "SETTLED" holds there.
         // A WALLET IS JUST AN APP (user, 2026-10-17): the account it moved
         // from is a row named Account, as a card's or a bank's would be.
         if let t = moneyTransfer(r) {
@@ -3034,13 +3030,13 @@ struct ThingSheetView: View {
         if let network = WalletIngest.chainName(forContent: thing.content), !network.isEmpty {
             out.append(MoneyReceiptCell(value: network, label: String(localized: "Network")))
         }
-        // No "2nd · With Sam", no "Visit", no "Last visit" (prd §1396, user:
+        // No "2nd · With Sam", no "Visit", no "Last visit" (user:
         // "why do we care about how many times b/c we could be wrong"): a
-        // count of what was fetched is not a count of what happened (§83).
+        // count of what was fetched is not a count of what happened.
         return out
     }
 
-    /// A money sheet stands on its face's colour (prd §1655) when it
+    /// A money sheet stands on its face's colour when it
     /// records what happened. One that asks for a signature (a Safe
     /// proposal, a statement, a standing permission) or warns (a flag, a
     /// poisoning) keeps the ink: no colour behind a decision.
@@ -3052,7 +3048,7 @@ struct ThingSheetView: View {
             .contains(where: ref.hasPrefix)
     }
 
-    /// The flag a flagged transfer's box speaks for (prd §1377), one at a time:
+    /// The flag a flagged transfer's box speaks for, one at a time:
     /// a claim nobody made first, then a copied address, then a copied symbol.
     private var moneyFlag: FlaggedReceiptBox.Flag? {
         guard thing.isFlagged, thing.source == "Wallet" else { return nil }
@@ -3090,7 +3086,7 @@ struct ThingSheetView: View {
                                                      : String(localized: "Sent \(amount)")
     }
 
-    /// A flagged transfer's tiles (prd §1377): the address it imitates, when
+    /// A flagged transfer's tiles: the address it imitates, when
     /// known, then the explorer. Share rides the dial's own slot.
     private var flaggedVerbs: [Verb] {
         var out: [Verb] = []
@@ -3135,7 +3131,7 @@ struct ThingSheetView: View {
         if thing.hasSecurityFlag("poisoning") { modelContext.saveHonestly() }
     }
 
-    /// The token a swap brought in, whose other trades are its list (prd §1373).
+    /// The token a swap brought in, whose other trades are its list.
     private var moneySwapToken: String? {
         guard let swap = SwapStage(thing) else { return nil }
         return MoneyReceipt.split(swap.inAmount).unit
@@ -3149,7 +3145,7 @@ struct ThingSheetView: View {
            let other = MoneyReceiptSource.walletLabel(thing.counterpartyAddress) {
             return String(localized: "With \(other)")
         }
-        // A list is named for what it lists, never the party (prd §1375).
+        // A list is named for what it lists, never the party.
         return String(localized: "History")
     }
 
@@ -3159,10 +3155,10 @@ struct ThingSheetView: View {
         if moneyHasPerson, let cp = thing.counterpartyAddress?.lowercased() {
             if AddressBook.shared.entry(for: cp) == nil {
                 guard nameCounterpartyAction != nil else { return nil }
-                // Save asks who it is (prd §1775): someone you have, or a new name.
-                // Named for what it does to what (prd §1991): it names the address.
+                // Save asks who it is: someone you have, or a new name.
+                // Named for what it does to what: it names the address.
                 return VerbDial.Keep(label: String(localized: "Name"), glyph: "person.crop.circle.badge.plus") {
-                    // With nobody to pick, the name field at once (prd §1967).
+                    // With nobody to pick, the name field at once.
                     if AddToContact.asks(for: cp) { faceTarget = .addTo(cp) } else { nameCounterpartyAction?() }
                 }
             }
@@ -3175,7 +3171,7 @@ struct ThingSheetView: View {
                              tone: added ? .success : .failure)
             }
         }
-        // Only what looks like a subscription (prd §1352): the same price at
+        // Only what looks like a subscription: the same price at
         // least 25 days apart, the Wallet's own test (`Subscriptions.believes`)
         // — three grocery runs at three prices are not a plan to track.
         // A bill recurs by what it is (prd §1341 amended): Track it.
@@ -3196,7 +3192,7 @@ struct ThingSheetView: View {
         let id = thing.id
         var others: [Thing] = []
         if let token = moneySwapToken {
-            // **A SWAP'S LIST IS THE TOKEN'S OTHER TRADES (prd §1373)**, in the
+            // **A SWAP'S LIST IS THE TOKEN'S OTHER TRADES**, in the
             // same wallet: its counterparty is a router every trade shares, and
             // its title is no party ("At Swapped 317.78 MA…").
             let mine = thing.walletAddress
@@ -3215,7 +3211,7 @@ struct ThingSheetView: View {
                 sortBy: [SortDescriptor(\Thing.capturedAt, order: .reverse)])
             others = ((try? modelContext.fetch(d)) ?? []).filter { $0.isLive && $0.id != id }
         } else if let merchant = thing.transferCounterparty, !merchant.isEmpty {
-            // **A SHOP BY ITS NAME, NOT ITS TITLE (prd §1352).** A card spend's
+            // **A SHOP BY ITS NAME, NOT ITS TITLE.** A card spend's
             // title carries its amount ("Whole Foods · $84.20"), so matching
             // titles found no other visit and "This month" never drew.
             let source = thing.source
@@ -3246,7 +3242,7 @@ struct ThingSheetView: View {
         moneyHistory = Array(others.prefix(3))
         moneyHistoryCount = others.count + 1
         let cal = Calendar.current
-        // A card spend's month (prd §1182): what this visit and the others
+        // A card spend's month: what this visit and the others
         // in the same calendar month come to.
         if thing.source != "Wallet" {
             let month = others.filter {
@@ -3288,7 +3284,7 @@ struct ThingSheetView: View {
     }
 
     /// The purchase receipt / watched-product card, when this row is one
-    /// (2026-08-12, prd §364).
+    /// (2026-08-12).
     ///
     /// Sibling to `moneyReceipt` and `workReading`, same contract: nil means
     /// "we have nothing better to say than the title", and the sheet renders
@@ -3350,44 +3346,43 @@ struct ThingSheetView: View {
         var out: [Verb] = []
         // A page on the web, or nothing: a payment's bare hash is no
         // page, and a "Copy link" that copied it, or the title when there
-        // was no content, named a link that was never there (prd §1341).
+        // was no content, named a link that was never there.
         let page = Capture.detectURL(in: thing.content)
             .flatMap { ["http", "https"].contains($0.scheme?.lowercased() ?? "") ? $0 : nil }
-        // "Explorer", whichever site it opens (prd §1181, user: "just say
+        // "Explorer", whichever site it opens (user: "just say
         // explorer"): a tile names the act, never the place.
         if let url = page {
             // A Wise transfer's link is its page in Wise, where a stuck one
-            // is fixed (prd §1332): named for the app, as a song's is (§1186).
+            // is fixed: named for the app, as a song's is.
             // A chain's row opens an explorer; any other app's row opens its
-            // own page, named for where it lands ("Privacy.com", prd §1354).
+            // own page, named for where it lands ("Privacy.com").
             let host = (url.host ?? "").replacingOccurrences(of: "www.", with: "")
             let site = host.isEmpty ? BridgeCatalog.seatName(forSource: thing.source)
                 : host.prefix(1).uppercased() + host.dropFirst()
             let label = thing.source == "Wise" ? "Wise"
-                // A Safe row's link is its transaction in the Safe app (prd §1334).
+                // A Safe row's link is its transaction in the Safe app.
                 : thing.source == "Safe" ? "Safe"
                 : thing.source == "Wallet" ? String(localized: "Explorer") : site
             out.append(Verb(label: label, icon: "arrow.up.right", action: .openURL(url)))
         }
-        // A World ID grant opens where the next one is claimed (prd §792) —
+        // A World ID grant opens where the next one is claimed —
         // only when World App is on this phone to answer the link.
         if WalletIngest.isWorldGrantHolder(thing.counterpartyAddress),
            HandOffState.installedSchemes.contains("worldapp") {
             out.append(Verb(label: "World App", icon: "arrow.up.right",
                             action: .openURL(WalletIngest.worldAppGrantsLink)))
         }
-        // A transaction's link is worth copying; an app's account page is not
-        // (prd §1354).
-        // A swap's tiles are Explorer and Share (prd §1373): its link is the
+        // A transaction's link is worth copying; an app's account page is not.
+        // A swap's tiles are Explorer and Share: its link is the
         // explorer's page, one tap away, so a second tile copying it is noise.
         if page != nil, thing.source == "Wallet", SwapStage(thing) == nil {
             out.append(Verb(label: "Copy link", icon: "doc.on.doc", action: .copyText))
         }
-        // **SEND TO THEM (prd §1587):** the other side of a transfer, with an
+        // **SEND TO THEM:** the other side of a transfer, with an
         // account here to send from; never your own address or a flagged row.
-        // **AGAIN (prd §1752):** a send of your own names the same amount and
+        // **AGAIN:** a send of your own names the same amount and
         // token too, so its tile says what it does; the action is the same.
-        // A send to a payment app no buyer has taken comes back (§2036).
+        // A send to a payment app no buyer has taken comes back.
         if WalletHere.isOn, WalletPeerSends.waitingSale(thing) != nil {
             out.append(Verb(label: String(localized: "Cancel send"), icon: "arrow.uturn.backward", action: .cancelPeerSend))
         }
@@ -3427,7 +3422,7 @@ struct ThingSheetView: View {
     ///
     /// Three gates, each closing a way this could be a disc that does nothing
     /// or one that repeats the disc beside it:
-    ///  · `canOpenURL` (prd §275) — an unclaimed scheme is refused
+    ///  · `canOpenURL` — an unclaimed scheme is refused
     ///    ASYNCHRONOUSLY by LaunchServices and NEITHER `UIApplication.open`'s
     ///    completion nor SwiftUI's `openURL` reports the refusal (measured
     ///    2026-07-16 for `wc:`), so asking first is the only way to know. That
@@ -3447,7 +3442,7 @@ struct ThingSheetView: View {
     /// convenience: that derivation runs OFF the main actor inside GenUI
     /// composition (see `HandOffState`'s own doc) and is called per row for the
     /// feed's swipe and context menus, while `canOpenURL` is main-actor-only and
-    /// a syscall (prd §260). `HandOffState`'s cached answer can't stand in — it
+    /// a syscall. `HandOffState`'s cached answer can't stand in — it
     /// probes a FIXED candidate list of schemes each foreground, and this URL
     /// arrives from somebody's feed, so there is no scheme to pre-probe. The
     /// sheet is `@MainActor` and opens one thing at a time, so it can just ask.
@@ -3464,7 +3459,7 @@ struct ThingSheetView: View {
         return Verb(label: "Episode", icon: "arrow.up.forward.app", action: .openURL(url))
     }
 
-    /// THE DOOR BACK TO X (2026-08-18, prd §396).
+    /// THE DOOR BACK TO X (2026-08-18).
     ///
     /// An imported post is the one record in this app that is also still
     /// sitting on somebody else's site, and until this pass there was no way to
@@ -3483,7 +3478,7 @@ struct ThingSheetView: View {
     /// honest answer for a VIDEO post, which this app holds one frame of and
     /// cannot play: the mp4 lives in an archive folder we deliberately never
     /// copied, so the place to watch it is the place it came from.
-    /// THE DOOR TO DROPBOX (prd §912). A Dropbox row is a `.file` whose bytes
+    /// THE DOOR TO DROPBOX. A Dropbox row is a `.file` whose bytes
     /// are not on this device, so `Verbs`' "Show in Receipts" is scoped away
     /// from it and it had no door at all. `DropboxBridge` writes the file's
     /// page — its folder on dropbox.com, previewing it — on `externalLink`,
@@ -3514,7 +3509,7 @@ struct ThingSheetView: View {
     /// the strongest thing you can do with the row, and the page below it is the
     /// notes — and re-capped at four, so adding one can never turn a sheet into
     /// a menu; the verb that loses is the last derivation ranked, not this one.
-    /// A Privy app's two doors (prd §803e): the app itself, when Privy names
+    /// A Privy app's two doors: the app itself, when Privy names
     /// where it lives, and the wallet on an explorer. Never Export keys or Add
     /// funds (user, 2026-09-17).
     private var privyVerbs: [Verb] {
@@ -3532,7 +3527,7 @@ struct ThingSheetView: View {
         return out
     }
 
-    /// Anything else in the room's frame (prd §1191): its title, the box of
+    /// Anything else in the room's frame: its title, the box of
     /// the thing (its picture, the title's line half, its words — never its
     /// site), the tiles.
     @ViewBuilder
@@ -3540,7 +3535,7 @@ struct ThingSheetView: View {
         // A file's name is whole ("Contract — joinery.pdf"): its dash is the
         // file's own, never §915's seam. A row with nothing but its title
         // puts the title in the box and names its app here (the sweep's P10).
-        // THE CENTRED HEAD (prd §1397): the app's mark (a contact's face),
+        // THE CENTRED HEAD: the app's mark (a contact's face),
         // the name, the app and the day; then the tiles; then what the box
         // drew — its picture, its statement, its words — under them.
         SheetPartyHead(name: ThingSheetBox.frameTitle(thing), day: thing.capturedAt,
@@ -3562,13 +3557,13 @@ struct ThingSheetView: View {
         dialResult
     }
 
-    /// THE RECEIPT'S FACTS ARE ROWS (prd §1386, every kind since §1394):
+    /// THE RECEIPT'S FACTS ARE ROWS (every kind since §1394):
     /// Details, label beside value under the tiles, in the lead's column —
     /// a swap's rate and wallet, a transfer's network and which time this is
     /// with them, a bill's day. Never the state: the head says it once.
     @ViewBuilder
     private func moneyFactRows(_ r: MoneyReceipt) -> some View {
-        // A move's facts stand in its receipt, over the tiles (prd §2022).
+        // A move's facts stand in its receipt, over the tiles.
         if moneyFlag == nil, moneyMoveReceipt(r) == nil, moneyPlainReceipt(r) == nil {
             let cells = moneyCells(r)
             if !cells.isEmpty {
@@ -3585,9 +3580,9 @@ struct ThingSheetView: View {
         }
     }
 
-    // MARK: - A move's receipt (prd §2022)
+    // MARK: - A move's receipt
 
-    /// **THE WALLET'S MOVES READ AS MOVE'S RECEIPT (prd §2022).** A send, a
+    /// **THE WALLET'S MOVES READ AS MOVE'S RECEIPT.** A send, a
     /// receive, a move between your own accounts, a swap, and a private
     /// move: its title, its lines, its facts. Nil for everything else (a card
     /// charge, a bank row, a bill, a balance, an approval, a Safe proposal),
@@ -3609,9 +3604,9 @@ struct ThingSheetView: View {
             }
             if worthLine, let worth { facts.append(.init(name: String(localized: "Worth"), value: worth)) }
         }
-        // When is the receipt's own line, under its amount (prd §2056).
+        // When is the receipt's own line, under its amount.
         let when = thing.capturedAt
-        // Only a move that is over is stamped (prd §83).
+        // Only a move that is over is stamped.
         let settled = moneyMoveState(r) == nil
 
         // A private move: its row's own words, read by their writer.
@@ -3626,7 +3621,7 @@ struct ThingSheetView: View {
             var lines: [MoneyMoveReceipt.Line] = []
             let title: String
             if p.kind == .swapped, let got = p.party {
-                // What you got leads, as every swap's receipt (prd §2056).
+                // What you got leads, as every swap's receipt.
                 common(network: net)
                 return MoneyMoveReceipt(title: String(localized: "Swapped privately"), when: when, status: status, worth: worth,
                                         lines: [MoneyMoveReceipt.placeLine(String(localized: "In"), mine),
@@ -3659,10 +3654,10 @@ struct ThingSheetView: View {
                                     lines: lines, facts: facts)
         }
 
-        // A swap: what you paid and what you got (prd §1351).
+        // A swap: what you paid and what you got.
         if thing.source == "Wallet", let swap = SwapStage(thing) {
             // What you got leads; what you paid is said under it, and the
-            // two tokens are its ends (prd §2056).
+            // two tokens are its ends.
             let paid = MoneyMoveReceipt.amountLine(String(localized: "Paid"), swap.outAmount)
             let got = MoneyMoveReceipt.leadLine(String(localized: "Got"), swap.inAmount)
             var lines = [got]
@@ -3685,7 +3680,7 @@ struct ThingSheetView: View {
                                     lines: lines, facts: facts)
         }
 
-        // Between two of your own accounts (prd §1349).
+        // Between two of your own accounts.
         if let moved = MovedStage(thing) {
             // Where it went is the receipt's line; where it came from is a fact.
             let lines = [MoneyMoveReceipt.Line(label: String(localized: "From"), value: moved.fromLabel),
@@ -3718,7 +3713,7 @@ struct ThingSheetView: View {
                                     lines: lines, facts: facts)
         }
 
-        // Into or out of a private pool, read off its own seat (prd §1341).
+        // Into or out of a private pool, read off its own seat.
         if thing.source == "Privacy Pools" || thing.source == "Railgun" {
             let out = thing.source == "Railgun" && thing.transferDirection == "received"
             var lines = [MoneyMoveReceipt.placeLine(out ? String(localized: "From") : String(localized: "To"), thing.source)]
@@ -3744,7 +3739,7 @@ struct ThingSheetView: View {
     /// it with its app's mark, the card a line, the details its lines. It
     /// lies as it was handed over, never printed (Casberi made no move); a
     /// settled one is stamped Paid or Received, a pending one says so in
-    /// amber and is not stamped (prd §83). A reading (a balance) keeps its
+    /// amber and is not stamped. A reading (a balance) keeps its
     /// head: nothing happened.
     private func moneyPlainReceipt(_ r: MoneyReceipt) -> MoneyMoveReceipt? {
         guard r.form == .record, moneyFlag == nil, moneyMoveReceipt(r) == nil,
@@ -3795,10 +3790,10 @@ struct ThingSheetView: View {
 
     /// Where a move stands, when it is not over: its stamp's word in the
     /// stamp's ink, or Waiting for a record still open (`MoneySheetHead`'s
-    /// note, one word). Nothing for a settled move (prd §83: never a default
+    /// note, one word). Nothing for a settled move (never a default
     /// "Settled").
     private func moneyMoveState(_ r: MoneyReceipt) -> MoveDeckFacts.Fact? {
-        // A tag payment zk.money has collected (prd §2054).
+        // A tag payment zk.money has collected.
         if let arrived = ZkMoneyArrivals.shared.word(for: thing) { return .init(name: String(localized: "Status"), value: arrived) }
         if let stamp = r.stamp {
             switch stamp {
@@ -3810,7 +3805,7 @@ struct ThingSheetView: View {
     }
 
     /// The plain frame's tiles: a link door is named for where it lands
-    /// ("Open in GitHub", else "Open link"), never a bare "Open" (prd §364).
+    /// ("Open in GitHub", else "Open link"), never a bare "Open".
     private var plainVerbs: [Verb] {
         sheetVerbs.map { verb in
             guard case .openURL(let url) = verb.action, url.scheme?.hasPrefix("http") == true,
@@ -3821,12 +3816,12 @@ struct ThingSheetView: View {
     }
 
     /// The thing's own content. A charted row is handed the sheet's tiles to
-    /// stand under its boxed price (prd §1188).
+    /// stand under its boxed price.
     private func sheetContent(articleHead: Bool, mailHead: Bool, chartHead: Bool) -> some View {
         // WHAT THE BOX ALREADY DREW (the redundancy sweep, 2026-10-16): the
         // plain frame's picture, words and a contact's face are added by
         // `PlainBoxDrawn`, which reads the frame from `linkInBox`. A chat with
-        // a person draws none of its messages in the box (prd §1580).
+        // a person draws none of its messages in the box.
         let drawn = SheetBoxDrawn()
         return ThingContentView(thing: thing,
                                 articleArt: !articleHead,
@@ -3843,15 +3838,15 @@ struct ThingSheetView: View {
         dialResult
     }
 
-    /// A picture under the tiles (prd §1397): a post's, an article's.
+    /// A picture under the tiles: a post's, an article's.
     static let sheetArtHeight: CGFloat = 200
 
-    /// A mail in the room's frame (prd §1188): the sender is the title, the
+    /// A mail in the room's frame: the sender is the title, the
     /// subject leads the box, then the tiles, then the message.
     @ViewBuilder
     private var mailFrame: some View {
         let sender = Self.mailSender(thing)
-        // THE CENTRED HEAD (prd §1397): the sender, then the tiles, then
+        // THE CENTRED HEAD: the sender, then the tiles, then
         // the subject and the message.
         SheetPartyHead(name: sender.map { SenderInitial.displayName(of: $0) } ?? thing.source,
                        day: thing.capturedAt,
@@ -3880,14 +3875,14 @@ struct ThingSheetView: View {
             .padding(.top, DS.Space.s6)
     }
 
-    /// An article in the room's frame (prd §1188): the publication is the
+    /// An article in the room's frame: the publication is the
     /// title, the box the picture and the headline, then the tiles, then the
     /// words.
     @ViewBuilder
     private var articleFrame: some View {
-        // THE CENTRED HEAD (prd §1397): the publication, then the tiles,
+        // THE CENTRED HEAD: the publication, then the tiles,
         // then the picture, the headline and the words.
-        // THE NAME IS THE THING (prd §1740): the headline leads, the
+        // THE NAME IS THE THING: the headline leads, the
         // publication is its line; the box under the tiles is the picture.
         SheetPartyHead(name: TitleSeam.split(thing.title).name, day: thing.capturedAt,
                        line: ArticleSheetBox.publication(thing)) {
@@ -3915,10 +3910,10 @@ struct ThingSheetView: View {
             .padding(.top, DS.Space.s6)
     }
 
-    /// A screenshot or a stored photo (prd §1650 item 5).
+    /// A screenshot or a stored photo.
     @ViewBuilder
     private var shotFrame: some View {
-        // A PICTURE LEADS WITH ITS NAME (prd §1650, amends §1398
+        // A PICTURE LEADS WITH ITS NAME (amends §1398
         // for a picture): the name and when on the rows' column,
         // what was found in it as rows you can act on, the
         // picture whole at the column's width, then the tiles.
@@ -3951,7 +3946,7 @@ struct ThingSheetView: View {
         dialResult
     }
 
-    /// A track, a video or an episode leads with itself (prd §1650, amends
+    /// A track, a video or an episode leads with itself (amends
     /// §1398's centred head for media): the frame, the cover or the show art,
     /// the words and chapters the row holds, your plays; then the tiles, then
     /// more from the artist or the channel.
@@ -3973,7 +3968,7 @@ struct ThingSheetView: View {
         }
     }
 
-    /// A chain, a wallet or an app's wallet in the room's frame (prd §1187).
+    /// A chain, a wallet or an app's wallet in the room's frame.
     @ViewBuilder
     private func framedCheck(chain: String?, wallet: String?, privy: PrivyHomeFeed.App?) -> some View {
         if let chain {
@@ -3994,13 +3989,13 @@ struct ThingSheetView: View {
         }
     }
 
-    /// Where a video's frame opens (prd §1186).
+    /// Where a video's frame opens.
     private var mediaOpen: (() -> Void)? {
         guard let url = mediaLink else { return nil }
         return { openURL(url) }
     }
 
-    /// The checkups whose one link is their source's own page (prd §1187),
+    /// The checkups whose one link is their source's own page,
     /// so its tile says the place.
     private var landsAtSource: Bool {
         l2beatShape != nil || walletbeatShape != nil
@@ -4008,8 +4003,8 @@ struct ThingSheetView: View {
 
     private var sheetVerbs: [Verb] {
         var derived = VerbDerivation.verbs(for: thing)
-        // WHERE you land, never "Open" — §302's Explorer ruling, generalised
-        // (prd §364). A Bitrefill order and a Privacy purchase both derived
+        // WHERE you land, never "Open" — §302's Explorer ruling, generalised.
+        // A Bitrefill order and a Privacy purchase both derived
         // the generic "Open link" from their kind, so the one disc that goes
         // anywhere named neither the place nor what you would find there.
         // Only the FIRST verb is renamed, and only when it really is the
@@ -4019,7 +4014,7 @@ struct ThingSheetView: View {
            case .openURL = first.action {
             derived[0] = Verb(label: word, icon: first.icon, action: first.action)
         } else if landsAtSource, let first = derived.first, case .openURL = first.action {
-            // A chain, a wallet or a person in the room's frame (prd §1187):
+            // A chain, a wallet or a person in the room's frame:
             // the link is the reviewer's or the network's own page.
             derived[0] = Verb(label: thing.source, icon: "arrow.up.right", action: first.action)
         }
@@ -4071,9 +4066,9 @@ struct ThingSheetView: View {
         }
     }
 
-    // MARK: - From (prd §1325)
+    // MARK: - From
 
-    /// **WHERE IT CAME FROM, ONE TAP AWAY (prd §1325, user: "today when you
+    /// **WHERE IT CAME FROM, ONE TAP AWAY (user: "today when you
     /// click 'more' it's kind of confusing").** The names on a thing, each a
     /// door to that source's own page, which holds its controls: the feed or
     /// channel you follow (its sheet, Stop following), the contact, the
@@ -4088,10 +4083,10 @@ struct ThingSheetView: View {
         let fresh: (String) -> Bool = { !said.contains(SheetRepeat.normalized($0)) }
         let app = fromApp.flatMap { fresh($0) ? $0 : nil }
         let contact = fromContact.flatMap { fresh($0.title) ? $0 : nil }
-        // A transfer's header already draws its wallet (prd §1349), and a
+        // A transfer's header already draws its wallet, and a
         // receipt's box names it in its Wallet fact.
         let wallet = moneyHasPerson ? nil : fromWallet.flatMap { fresh($0.name) ? $0 : nil }
-        // The follow is the one way to its page from here (§736): a name the
+        // The follow is the one way to its page from here: a name the
         // head already says (§1615's head names the source) gives the row its
         // state for a title instead.
         let follow = fromFollow
@@ -4140,7 +4135,7 @@ struct ThingSheetView: View {
     }
 
     /// The rooms that list what this app brings in, read where they have not
-    /// been (prd §628: from a task), then the follow that owns this row.
+    /// been (from a task), then the follow that owns this row.
     private func readFrom() {
         guard thing.isLive, bridges != nil else { return }
         let reading = FollowingReading.shared
@@ -4247,7 +4242,7 @@ struct ThingSheetView: View {
     /// on, which also means this never spends attention on their behalf.
     ///
     /// Absent entirely when Live Activities are switched off for the app: a
-    /// control that cannot do its job must not be drawn saying it can (§83).
+    /// control that cannot do its job must not be drawn saying it can.
     @ViewBuilder
     private func trackRecordControl(_ receipt: MoneyReceipt) -> some View {
         if MoneyActivityDriver.available {
@@ -4269,7 +4264,7 @@ struct ThingSheetView: View {
                     tracking = MoneyActivityDriver.isTracking(id)
                 }
             } label: {
-                // A verb, so the door row's face (prd §746) — it was a faint
+                // A verb, so the door row's face — it was a faint
                 // capsule, the one pill on the receipt.
                 DSDoorRowLabel(icon: tracking ? "bell.badge.slash" : "bell.badge",
                                title: tracking ? Text("Stop following it")
@@ -4288,13 +4283,13 @@ struct ThingSheetView: View {
     ///
     /// An address that is not in the book still opens, on a TRANSIENT entry.
     /// That is the point rather than an oversight: naming is a deliberate act
-    /// (prd §169 — naming is free, watching is the capped upgrade), so a tap on
+    /// (naming is free, watching is the capped upgrade), so a tap on
     /// a face must not quietly file a stranger's address in your book. The card
     /// reads `book.entry(for:) ?? entry`, so it upgrades itself the moment the
     /// address really is named from inside it.
     private func openAddressCard(_ address: String) {
         guard !address.isEmpty else { return }
-        // **THE PERSON, WHEN THERE IS ONE (prd §1774).** An address Contacts
+        // **THE PERSON, WHEN THERE IS ONE.** An address Contacts
         // has joined to a card, a handle or a second wallet opens that
         // person's sheet, where the address is one row; an address that is
         // all the app knows keeps its own card. The index's last build,
@@ -4326,7 +4321,7 @@ struct ThingSheetView: View {
     /// The Name disc for a thing whose "who" is not a wallet: the first
     /// identity the seam resolves (`ContactIndex.keys`) that is not a contact
     /// card (a card already names itself) — nil where nothing is nameable, so
-    /// no disc is drawn (§83).
+    /// no disc is drawn.
     private var nameIdentityAction: (() -> Void)? {
         let keys = ContactIndex.keys(
             source: thing.source, kind: thing.kind.rawValue, sourceRef: thing.sourceRef,
@@ -4381,7 +4376,7 @@ struct ThingSheetView: View {
         noteLinkList(String(localized: "Links to"), notes: liveLinkedNotes)
     }
 
-    /// The inverse graph, generalized (2026-08-08, prd §340). A thing's own
+    /// The inverse graph, generalized (2026-08-08). A thing's own
     /// outgoing links are written in its text; its incoming ones are written in
     /// everybody else's, which is the one direction a corpus can show and a
     /// single app cannot.
@@ -4476,9 +4471,9 @@ struct ThingSheetView: View {
 
     private var relatedShelf: some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
-            // `factRows` moved under the picture's title (prd §885).
+            // `factRows` moved under the picture's title.
             // The same object's other rows include the earlier copy, so the
-            // one row never says it twice (prd §1079).
+            // one row never says it twice.
             if sameObject.isEmpty { keptBeforeRow } else { sameObjectRows }
             if !relatedStream.els.isEmpty {
                 SheetCard(name: NSLocalizedString(relatedTitle, comment: "")) {
@@ -4489,7 +4484,7 @@ struct ThingSheetView: View {
         }
     }
 
-    // MARK: - What this is about to make you do (prd §282, 2026-08-02)
+    // MARK: - What this is about to make you do (2026-08-02)
 
     /// An upcoming moment this screenshot's own text names — the appointment in
     /// the confirmation you screenshotted, the time somebody sent you. The DATE
@@ -4520,7 +4515,7 @@ struct ThingSheetView: View {
                         .accessibilityHidden(true)
                         .dsGlyph(.caption)
                         .foregroundStyle(DS.textTertiary)
-                    // THE DATE ALONE (prd §885). The row sits under the title
+                    // THE DATE ALONE. The row sits under the title
                     // now, so naming the moment again said the title twice —
                     // and the name is the model's, arriving seconds late, which
                     // resized the row and moved the dial. The label still rides
@@ -4537,13 +4532,13 @@ struct ThingSheetView: View {
             .buttonStyle(RowPress())
             .accessibilityHint(Text("Opens Calendar on this day"))
             .dsHover()
-            // The words' column, under the title it belongs to (§885).
+            // The words' column, under the title it belongs to.
             .padding(.horizontal, DSRoomChassis.leadInset)
             .padding(.bottom, DS.Space.s2)
         }
     }
 
-    // MARK: - Kept before (prd §282, 2026-08-02)
+    // MARK: - Kept before (2026-08-02)
 
     /// "You kept this in April" — the earlier copy of this exact thing, saved
     /// from another app or on another day, as a door to it. Deterministic
@@ -4556,8 +4551,8 @@ struct ThingSheetView: View {
     @ViewBuilder
     private var keptBeforeRow: some View {
         if let earlier = keptBefore, let copy = earlier.live {
-            // A fact row, as every fact on a sheet is (prd §1386): the label,
-            // the one day word (prd §1359) and the app, a door.
+            // A fact row, as every fact on a sheet is: the label,
+            // the one day word and the app, a door.
             DSSpecTable {
                 DSSpecRow(label: Text("Kept before"),
                           value: Text(verbatim: "\(FeedScreen.dayWord(copy.capturedAt)) · \(copy.source)"),
@@ -4571,7 +4566,7 @@ struct ThingSheetView: View {
         }
     }
 
-    // MARK: - The same object (prd §1079)
+    // MARK: - The same object
 
     /// Work's and Reading's rows folded under this one: each a door to that
     /// row, saying what it said (a PR's events) or where it was kept (an
@@ -4633,7 +4628,7 @@ struct ThingSheetView: View {
     }
 
     private func streamRelated() {
-        // NO GUESSES UNDER A THING (prd §632, 2026-09-06). The embedding
+        // NO GUESSES UNDER A THING (2026-09-06). The embedding
         // neighbours and the tag-overlap fallback are gone: cosine similarity
         // with no confidence floor always filled its slots, and a shelf that
         // is half right trains the eye to skip it. What survives makes a
@@ -4758,7 +4753,7 @@ struct ThingSheetView: View {
                 verbResult = String(localized: "Cancelled. The money is back in your account.")
             }
         case .payZkMoney:
-            // Move rises with Send written for this request (prd §1745);
+            // Move rises with Send written for this request;
             // a request that closed since the sheet drew says so.
             if let found = ZkMoney.payableRequest(thing) {
                 verbResult = nil
@@ -4771,7 +4766,7 @@ struct ThingSheetView: View {
             }
         case .claimZkMoneyHere:
             // The whole link, read from this device's Keychain now, in
-            // Casberi's browser: the money lands in your account (prd §1822).
+            // Casberi's browser: the money lands in your account.
             if let url = ZkMoneyClaims.link(for: thing.id) {
                 verbResult = nil
                 zkMoneyClaim = BrowserLink(url: url)
@@ -4781,7 +4776,7 @@ struct ThingSheetView: View {
             }
         case .claimZkMoney:
             // The whole link, read from this device's Keychain now, opened in
-            // Safari where the person's zk.money wallet lives (prd §1384).
+            // Safari where the person's zk.money wallet lives.
             if let url = ZkMoneyClaims.link(for: thing.id) {
                 verbResult = nil
                 await UIApplication.shared.open(url)
@@ -4800,7 +4795,7 @@ struct ThingSheetView: View {
             openAddressCard(address)
         case .edit:
             // The note sheet is the shell's layer, under this sheet, so this
-            // one leaves and the editor rises in its place (prd §981).
+            // one leaves and the editor rises in its place.
             verbResult = nil
             let id = thing.id
             dismissWhenSettled { chrome.editNote(id) }
@@ -4829,23 +4824,23 @@ struct ThingSheetView: View {
 
 /// Minimal flow layout for tag chips (wraps like the prototype's flex-wrap).
 /// A piece of a `FlowLayout` that starts a new line, however much room the
-/// line it would join has left: Move's "Then …" sentence (prd §1494).
+/// line it would join has left: Move's "Then …" sentence.
 struct FlowBreak: LayoutValueKey {
     static let defaultValue = false
 }
 
 struct FlowLayout: Layout {
     var spacing: CGFloat = 8
-    /// The gap between wrapped lines; nil keeps `spacing` (prd §1251: a
+    /// The gap between wrapped lines; nil keeps `spacing` (a
     /// header's words wrap at the type's own leading).
     var lineSpacing: CGFloat? = nil
     /// Added above a piece marked `FlowBreak`: the air between two sentences.
     var breakGap: CGFloat = 0
     /// A piece wider than a whole line is offered the line's width, so it
-    /// can wrap or shrink inside it (Move's sentence, prd §1501). Off for
+    /// can wrap or shrink inside it (Move's sentence). Off for
     /// every other flow, which lays out as it always has.
     var fitsWide = false
-    /// **BALANCED LINES (prd §1889, the user: "these ways it wraps make our
+    /// **BALANCED LINES (the user: "these ways it wraps make our
     /// sentences look like errors").** Lays out at the narrowest width that
     /// keeps the same number of lines, so a wrapped sentence splits evenly
     /// and no word is left alone on its last line ("Send 0.01 ETH / on
@@ -4905,7 +4900,7 @@ struct FlowLayout: Layout {
     /// Wraps against the width it was MEASURED for, not the placed bounds,
     /// which come back rounded to the pixel grid: a piece ending exactly at
     /// the edge would otherwise hop at placement, under a height that left
-    /// it no room (prd §1511).
+    /// it no room.
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         let width = layoutWidth(subviews, proposal.width ?? bounds.width)
         var x = bounds.minX, y = bounds.minY, rowH: CGFloat = 0
@@ -4922,7 +4917,7 @@ struct FlowLayout: Layout {
     }
 }
 
-/// A page the sheet opens in Casberi's browser: zk.money's claim (prd §1822).
+/// A page the sheet opens in Casberi's browser: zk.money's claim.
 struct BrowserLink: Identifiable, Equatable {
     let url: URL
     var id: String { url.absoluteString }

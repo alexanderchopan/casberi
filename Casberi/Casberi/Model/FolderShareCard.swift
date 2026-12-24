@@ -1,6 +1,6 @@
 import Foundation
 
-/// A FOLDER's card (prd §1021): the Notes room's folder, shared as one card
+/// A FOLDER's card: the Notes room's folder, shared as one card
 /// listing what is in it — the folder's name as the statement, the true
 /// count and the day in the eyebrow, then up to five rows, each a thing's
 /// mark and its one-line title (§902's row). A folder has no link, so the

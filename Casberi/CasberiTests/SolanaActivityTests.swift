@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Casberi
 
-/// **Solana's activity read, past §86** (prd §1096): SPL delegates read as
+/// **Solana's activity read, past §86**: SPL delegates read as
 /// grants, the venue table, and the base58 rules the name reads keep. Every
 /// wrong answer here is a confident row: a grant nobody made, a delegate
 /// dropped, a swap "on Orca" that ran on Raydium.

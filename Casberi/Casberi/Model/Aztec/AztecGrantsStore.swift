@@ -2,7 +2,7 @@ import Foundation
 import SwiftUI
 
 /// The authorizations approved in Casberi's browser before Casberi stopped
-/// connecting to Aztec apps (2026-12-06), kept on this phone (prd §1762),
+/// connecting to Aztec apps (2026-12-06), kept on this phone,
 /// and the two things done with them: read which still stand, and take one
 /// back. Nothing adds to the list any more.
 @MainActor
@@ -28,7 +28,7 @@ final class AztecGrantsStore {
             .flatMap { try? JSONDecoder().decode([AztecGrantsShape.Grant].self, from: $0) } ?? []
         #if DEBUG
         // `-aztecGrantsSample YES|one`: two authorizations (or the first
-        // alone) on a simulator, whose account cannot pay for one (prd §1762).
+        // alone) on a simulator, whose account cannot pay for one.
         if Self.sampled {
             grants = [
                 .init(hash: "0x" + String(repeating: "1a", count: 32), host: "app.ravenhouse.xyz",
@@ -58,7 +58,7 @@ final class AztecGrantsStore {
     }
 
     /// Take one back: Face ID, the co-signer, then the registry write with
-    /// "no", the account's own transaction (prd §1762). Throws in words.
+    /// "no", the account's own transaction. Throws in words.
     func takeBack(_ grant: AztecGrantsShape.Grant) async throws {
         guard takingBack == nil else { return }
         takingBack = grant.hash

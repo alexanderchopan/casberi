@@ -182,7 +182,7 @@ enum RecurrencePhrase {
         let interval = max(1, shape.interval)
         // Never `String(localized: "… \(interval) …")` with a bare Int: an
         // interpolated integer is GROUPED, which is how "2019 was your loudest
-        // year" shipped as "2,019" (prd §375). Small numbers do not group
+        // year" shipped as "2,019". Small numbers do not group
         // today; the formatter makes that true by construction rather than by
         // luck.
         let n = interval.formatted(.number.grouping(.never))

@@ -1,6 +1,6 @@
 import Foundation
 
-/// WHOSE account a connection reads (prd §1162) — "acme" under GitHub,
+/// WHOSE account a connection reads — "acme" under GitHub,
 /// "Acme Inc" under Stripe — drawn under the name on its account page.
 ///
 /// A key carries no name, so "Reading" was all a page could say, and a person
@@ -48,7 +48,7 @@ enum AccountIdentity {
     static let changed = Notification.Name("AccountIdentity.changed")
 }
 
-/// The token bridges' "who am I" (prd §1162). None of the kept token
+/// The token bridges' "who am I". None of the kept token
 /// bridges documents one, so a missing name draws nothing, never a guess.
 enum TokenWhoAmI {
     static func name(_ bridge: TokenBridge, token: String) async -> String? {

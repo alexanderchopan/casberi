@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// What a private move costs, in dollars and its parts (prd §1700y, Railgun's
+/// What a private move costs, in dollars and its parts (Railgun's
 /// `RailgunMove.Cost` of §1728 item 6, one shape for both private balances).
 struct PrivateCost: Equatable {
     struct Part: Equatable, Hashable { let words: String; let figure: String; var brand: String? }
@@ -14,7 +14,7 @@ struct PrivateCost: Equatable {
     }
 }
 
-/// **COST IS A ROW (prd §1876, retiring §1700y's line that unfolded and
+/// **COST IS A ROW (retiring §1700y's line that unfolded and
 /// §1754's door on the fee; user: "these detail menus on all our move
 /// actions are sloppy. they are hard to access and janky").** Under a
 /// sentence's choices, in their shape: the name grey, the figure at their
@@ -32,8 +32,8 @@ struct MoveCostRow: View {
             act()
             DSHaptic.selection()
         } label: {
-            // A fact among the facts (prd §1892, §2065); its list takes the
-            // rows' place, so it wears a door's chevron (§1876).
+            // A fact among the facts; its list takes the
+            // rows' place, so it wears a door's chevron.
             MoveReceiptRow(title: MoveDeckFacts.opening(value), sub: name, door: true) { MoveFactMark(lead: lead) }
                 .contentShape(Rectangle())
         }
@@ -42,7 +42,7 @@ struct MoveCostRow: View {
     }
 }
 
-/// **THE COST'S OWN LIST (prd §1876).** It takes the rows' place in the
+/// **THE COST'S OWN LIST.** It takes the rows' place in the
 /// page: its name at its head closes it, as every list's does, with the
 /// figure beside it, then what the figure is made of.
 struct MoveCostList<Rows: View>: View {
@@ -71,7 +71,7 @@ struct MoveCostList<Rows: View>: View {
     }
 }
 
-/// **A PRIVATE SENTENCE'S ROWS, WITH ITS COST (prd §1876, amended by §2065;
+/// **A PRIVATE SENTENCE'S ROWS, WITH ITS COST (amended by §2065;
 /// user, 2026-12-04: "why does send put its cost data behind a chevron?").**
 /// The page's own rows, then the total, then what it is made of, each a row:
 /// the receipt has the room, so nothing opens.
@@ -104,7 +104,7 @@ struct MoveCostRows<Rows: View>: View {
     }
 }
 
-/// **THE FOOT'S ONE THING (prd §1700y, amended by §1876).** A private
+/// **THE FOOT'S ONE THING (amended by §1876).** A private
 /// move's foot holds one thing at a time over its act: what the move buys
 /// you while it is ready ("Private in about an hour"), the steps while it
 /// works and after (`PrivateStepRows`), or the warming row while the
@@ -136,7 +136,7 @@ struct PrivateCostNote: View {
 /// Railgun's §1728 words).
 struct PrivateWarmingRow: View {
     let since: Date
-    /// The first sync on this phone (prd §1885): it builds what later syncs
+    /// The first sync on this phone: it builds what later syncs
     /// keep, so it says so, how far it is, and that only leaving the app
     /// stops it (iOS pauses the engine in the background, never a sheet).
     var firstTime = false

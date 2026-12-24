@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// **ONE DOOR TO THE REST OF A LIST (prd §1386, the 2026-10-17 design audit,
+/// **ONE DOOR TO THE REST OF A LIST (the 2026-10-17 design audit,
 /// finding 2: "More" had three bodies).** A capped list ends in one row:
 /// grey words and a chevron, at the rows' own inset, a full target tall,
 /// whether it adds rows in place ("More from Notes"), opens the whole list
 /// ("See all 11") or folds it back ("Show fewer", no chevron: it goes
 /// nowhere). Never centred, never on a disc, never in the tint: a door is a
-/// place to go, not a thing that is on (prd §1385). `DSMoreLink` stays for
+/// place to go, not a thing that is on. `DSMoreLink` stays for
 /// the small count-link beside a label; a row under a list is this.
 struct DSMoreRow: View {
     let title: Text

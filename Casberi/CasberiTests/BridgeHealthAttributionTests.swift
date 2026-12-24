@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Casberi
 
-/// **Whose refusal a 401/403 is** (prd §1163).
+/// **Whose refusal a 401/403 is**.
 ///
 /// `BridgeHealth` files a refusal under the seat `NetworkReach` names, and
 /// every reader asks by the catalog name. A wrong answer renders as nothing at

@@ -1,6 +1,6 @@
 import Foundation
 
-/// **CHANGE CARRIED TO ROUND-UPS FROM ETHEREUM OR ROBINHOOD (prd §1690).**
+/// **CHANGE CARRIED TO ROUND-UPS FROM ETHEREUM OR ROBINHOOD.**
 /// One operation on the network the send is on: approve that network's
 /// dollar to Across's SpokePool for the input, then its deposit to Base with
 /// a message. On Base, Across's MulticallHandler approves Aave's Pool for

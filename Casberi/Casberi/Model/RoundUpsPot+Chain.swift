@@ -1,6 +1,6 @@
 import Foundation
 
-/// The reads and writes behind Round-ups (prd §1690): the calls a send
+/// The reads and writes behind Round-ups: the calls a send
 /// carries to set its change aside, and the move into your private balance.
 /// Every list here goes through your account's one simulated path, and a
 /// list that does not check out is dropped, never the send.
@@ -8,7 +8,7 @@ extension RoundUpsPot {
     typealias Calls = [(to: String, data: String, value: String)]
     typealias Chain = YourAccountChain
 
-    /// The demo's Round-ups (§1475): $6.20 of the $10, set aside.
+    /// The demo's Round-ups: $6.20 of the $10, set aside.
     static let demoPot = "6200000"
 
     /// Round-ups as drawn: the demo's, or this phone's, with a first move
@@ -26,7 +26,7 @@ extension RoundUpsPot {
     /// The figure Round-ups counts toward now, for words.
     @MainActor static var shownTarget: String { shownMoveAt(poolMinimum: RoundUpsFirstMove.shownMinimum) }
 
-    /// **The target as a round dollar (prd §1718, user: "i'd rather it say
+    /// **The target as a round dollar (user: "i'd rather it say
     /// just $10. 10.06 is wonky").** The move happens at the pool's minimum
     /// ($10.06 today, the ladder's floor plus its fee); the words say the
     /// dollar it rounds to, "$10", everywhere the target is said — the
@@ -186,7 +186,7 @@ extension RoundUpsPot {
         // **A CO-SIGNER REQUIRED ON BASE SIGNS THERE TOO.** This operation is
         // this phone's alone, so where every send needs the co-signer it is
         // not tried: the move rides the next send on Base, which asks both.
-        // Read off the threshold (prd §2074): the spend limit this asked
+        // Read off the threshold: the spend limit this asked
         // before is deleted, and since §1570 it missed a co-signer required
         // with no allowance.
         if ((try? await Chain.knownThreshold(base, account)) ?? 1) >= 2 {

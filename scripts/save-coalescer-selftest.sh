@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Casberi save-coalescer self-test (prd §658, 2026-09-08) — proves that a
+# Casberi save-coalescer self-test (2026-09-08) — proves that a
 # foreground sweep's ~45 per-bridge saves become a handful, and that nothing
 # else is ever held.
 #
@@ -18,7 +18,7 @@
 #
 # WHY A HARNESS: every failure mode here is invisible on a green build. A
 # coalescer that never coalesces is 45 saves a sweep again, each re-running
-# every mounted `@Query` (§646) — the exact cost this replaced, and the app
+# every mounted `@Query` — the exact cost this replaced, and the app
 # renders perfectly. A coalescer that holds a pin, a delete or an edit makes
 # the feed answer a tap a second late. A cap that stops working holds a
 # sweep's rows for as long as the sweep runs. The simulator cannot tell any
@@ -173,7 +173,7 @@ func ms(_ n: Int) async { try? await Task.sleep(for: .milliseconds(n)) }
     SaveCoalescer.flushNow()
     check(saves == 0, "flushNow with nothing pending saves nothing")
 
-    // 7. The hand hold (prd §725): a scheduled flush waits for it; flushNow does not.
+    // 7. The hand hold: a scheduled flush waits for it; flushNow does not.
     saves = 0
     var held = 0
     SaveCoalescer.holdForHand = { held += 1; await ms(500) }
@@ -231,6 +231,6 @@ mutate "flushNow no longer writes" \
   's/guard let context = pending else \{ return \}/guard let context = pending, false else { return }/'
 mutate "a request no longer re-arms the timer" \
   's/flushTask\?\.cancel\(\)\n        flushTask = Task/flushTask = Task/'
-mutate "the scheduled flush stops waiting for the hand (§725)" \
+mutate "the scheduled flush stops waiting for the hand" \
   's/            if let hold = holdForHand \{ await hold\(\) \}\n            guard !Task\.isCancelled else \{ return \}\n//'
 echo "✓ save-coalescer self-test: 6 mutations caught, 10 drift guards"

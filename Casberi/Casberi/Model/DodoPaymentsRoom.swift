@@ -1,6 +1,6 @@
 import Foundation
 
-/// THE DODO PAYMENTS ROOM'S HEAD (2026-09-01, prd §558) — what came in, what
+/// THE DODO PAYMENTS ROOM'S HEAD (2026-09-01) — what came in, what
 /// went back out, and what needs you.
 ///
 /// Until this date Dodo was the one payments seat in the catalog with no head
@@ -135,7 +135,7 @@ struct DodoPaymentsRoom: Equatable {
     /// Currencies drawn. Unlike an onchain card's closed stablecoin set, a
     /// payment processor can bill in anything, so the tail is folded and NAMED
     /// by `coverageNote` rather than silently cut.
-    static let rowCap = 8   // DSRoomChassis.headRowCap (prd §760)
+    static let rowCap = 8   // DSRoomChassis.headRowCap
 
     /// Retries drawn on the rail.
     static let retryCap = 3
@@ -392,7 +392,7 @@ struct DodoPaymentsRoom: Equatable {
     /// really can be missed, while this date is Dodo's own
     /// `next_billing_date` — the moment the next attempt was DUE. This bridge
     /// has no signal for whether that attempt has since happened, so calling it
-    /// missed states an outcome nobody measured (§83, on the card whose subject
+    /// missed states an outcome nobody measured (on the card whose subject
     /// is money).
     static func retryChip(_ retry: Retry) -> String {
         retry.days < 0 ? String(localized: "Retrying") : String(localized: "Next attempt")
@@ -429,7 +429,7 @@ struct DodoPaymentsRoom: Equatable {
             + " · " + paymentsLabel(currency.payments)
     }
 
-    /// The one line at the top of the card. Ranked TROUBLE FIRST (§349): an
+    /// The one line at the top of the card. Ranked TROUBLE FIRST: an
     /// open dispute is money actively at stake and outranks everything; then a
     /// subscription that can still be saved; then the window's revenue, the
     /// everyday reading and the reason most people open the room.

@@ -134,7 +134,7 @@ DEMO_FILES = {
     "WalletIngest": CASBERI / "Model/WalletIngest.swift",
     "MainnetPrices": CASBERI / "Model/MainnetPrices.swift",
     # Read-only reference for check J — the token picture a holdings read
-    # named (prd §931), a per-view fetch the sweep gate cannot see.
+    # named, a per-view fetch the sweep gate cannot see.
     "AssetMark": CASBERI / "Design/AssetMark.swift",
     # Read-only reference for check K — the eight LEGACY demo seats live in
     # `BridgeApp.demo` here rather than in `DemoSeedAll.seatTable`, which is
@@ -182,13 +182,13 @@ DEMO_GATED_READS = [
     # (§638's third amendment), so the rows go with them; the RULE is unchanged
     # and every surviving per-view read below is still held to it.
     # The link card's art and title — moved into `LinkPreviewCard.read` when
-    # the video poster came to share it (prd §1092); the gate moved with it.
+    # the video poster came to share it; the gate moved with it.
     ("ThingContent", "static func read(url: URL, stored"),
     ("ZerionAPI", "static func holdings("),
     # The FUNNEL both holdings providers pass through. Gating Zerion alone
     # moved the request to the Alchemy fallback — measured, not reasoned.
     ("WalletIngest", "private static func holdings(addresses:"),
-    # The token picture behind a mark (prd §931): `TokenIconBook` holds live
+    # The token picture behind a mark: `TokenIconBook` holds live
     # URLs from before the demo was entered, so the gate is in the READER.
     ("AssetMark", "private var remoteURL: String?"),
     # The BITCOIN branch, which reaches the price host BEFORE that funnel and
@@ -198,7 +198,7 @@ DEMO_GATED_READS = [
     # sibling wide open; this is that sibling.
     ("WalletIngest", "private static func walletGroupOutcome("),
     ("ZerionAPI", "static func transactions("),
-    # The devnet Holdings figure's price read (prd §922): a per-view read
+    # The devnet Holdings figure's price read: a per-view read
     # on every devnet room mount, valuing test assets at mainnet prices from
     # `coins.llama.fi`. The demo values its invented holdings at invented
     # prices instead, and never asks the host.
@@ -282,7 +282,7 @@ def read(path):
         print(f"✗ {path} not found")
         sys.exit(1)
     if path.name == "FeedScreen.swift":
-        # FeedScreen is split across files (prd §718): read the room as ONE text.
+        # FeedScreen is split across files: read the room as ONE text.
         return path.read_text() + "".join(
             p.read_text() for p in sorted(path.parent.glob("FeedScreen+*.swift")))
     return path.read_text()
@@ -458,7 +458,7 @@ def check_l_seat_names_resolve_at_runtime(files_text):
               resolves(name), True)
 
 
-# A seat that furnishes a READING rather than rows (2026-08-26, prd §484).
+# A seat that furnishes a READING rather than rows (2026-08-26).
 #
 # Check E asks "does this seat's name appear as a literal anywhere else in
 # `DemoSeedAll`", which is the right question for the eighty seats whose
@@ -476,7 +476,7 @@ def check_l_seat_names_resolve_at_runtime(files_text):
 # name), while M demands the specific fixture the seat's card is drawn from.
 # An entry here without a fixture fails; a fixture that is deleted fails.
 #
-# The DeFi five left this set on 2026-08-29 (prd §515) — not because they stopped
+# The DeFi five left this set on 2026-08-29 — not because they stopped
 # being furnished, but because they stopped being SEATS: all five land under
 # `source: "Wallet"`, so their catalog icons were second doors to the Wallet
 # room, and a demo claiming a seat the catalog no longer offers is fake status
@@ -749,7 +749,7 @@ def check_f_shape_coverage(files_text):
 # ETH Validators, left the catalogue with the builders' scope (2026-12-05);
 # the set stays so a new one is a conscious exemption.
 KNOWN_BALANCE_ONLY: set = set()
-# Its one member, Apple Notes, left the catalogue (prd §1036): it was share-
+# Its one member, Apple Notes, left the catalogue: it was share-
 # sheet instructions with nothing to connect, which is why it never had a seat.
 KNOWN_CHIPLESS_CAPTURE: set = set()
 KNOWN_SEARCH_ONLY = {
@@ -1062,7 +1062,7 @@ def check_k_seeded_refs_are_cleared(files_text):
                       text, re.DOTALL)
     escaped = re.search(r"static let escapedPrefixes: \[String\] = \[(.*?)\n    \]",
                         text, re.DOTALL)
-    # THIRD list (prd §510a): shapes the seeder USED to write. It is swept but
+    # THIRD list: shapes the seeder USED to write. It is swept but
     # never seeded, so its entries are legitimate ref literals that no current
     # prefix covers — the scan below would report every one of them as a
     # finding if the declaration were left inside the body it walks.
@@ -1100,7 +1100,7 @@ def check_k_seeded_refs_are_cleared(files_text):
     check("K every seeded ref is covered by refPrefixes",
           uncovered or "none", "none")
 
-    # ---- The two blind spots this check had until 2026-08-28 (prd §510a) -----
+    # ---- The two blind spots this check had until 2026-08-28 -----
     #
     # The scan above matches `ref:` followed by a LITERAL, which is how most of
     # the seeder writes a ref and is not how any of the four escaped families

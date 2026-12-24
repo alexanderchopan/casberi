@@ -16,7 +16,7 @@ import UIKit
 /// `-rainPulse` now; it was `-berryPulse`, which is what to grep for in
 /// anything written before today.
 ///
-/// **THE DROPS ARE THE APPS THE PULL IS ASKING (prd §619, 2026-09-05 — user:
+/// **THE DROPS ARE THE APPS THE PULL IS ASKING (2026-09-05 — user:
 /// "the rain is trite … what if it was little apps instead").** The berries
 /// were confetti: sixteen circles that said "something happened" and nothing
 /// else. What falls now is the ROSTER — one tile per source this pull is
@@ -33,15 +33,14 @@ import UIKit
 /// and the empty feed's pile: the app's tiles fall when there is
 /// nothing yet, and the same tiles fall on every refresh after.
 ///
-/// **THE BERRIES ARE GONE — every shower is tiles now (prd §655, 2026-09-08;
+/// **THE BERRIES ARE GONE — every shower is tiles now (2026-09-08;
 /// user: "there are a few places in the app like Wallet where the confetti is
 /// literally confetti and not app tiles … any confetti should be app
 /// tiles").** §619 kept one berry case alive: a pull or arrival scoped to a
-/// single WATCHED WALLET rained in that wallet's own face colour (§171,
-/// §501), on the reasoning that "which wallet" is an identity no tile
+/// single WATCHED WALLET rained in that wallet's own face colour, on the reasoning that "which wallet" is an identity no tile
 /// carries. That was true and it was not enough — one surface raining
 /// confetti reads as confetti everywhere, and the wallet's stop is already
-/// said at full strength by the crown's retint (§159), its rail seat and its
+/// said at full strength by the crown's retint, its rail seat and its
 /// row. So a wallet moment rains WALLET tiles, and this file has one branch.
 ///
 /// **An empty roster deals NOTHING, and that is the honest reading** rather

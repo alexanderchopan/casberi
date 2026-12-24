@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 
 /// CardPointers' setup — RFC 8628 device flow, so nobody ever mints, copies or
-/// pastes a token, and no password is typed anywhere near this app (prd §420).
+/// pastes a token, and no password is typed anywhere near this app.
 ///
 /// **The screen's one unusual move: a successful sign-in is not necessarily a
 /// connection.** Every read here needs CardPointers+, and the sign-in response
@@ -70,7 +70,7 @@ struct CardPointersScreen: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
-                // A row, not a capsule beside the code (prd §746).
+                // A row, not a capsule beside the code.
                 DSCopyRow(value: pending.userCode)
                 HStack(spacing: DS.Space.s2) {
                     DSSpinner()
@@ -79,7 +79,7 @@ struct CardPointersScreen: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            // In-app (§653) — the code to type sits on the page behind,
+            // In-app — the code to type sits on the page behind,
             // readable at the half detent, which is the whole reason a device
             // flow's door must not leave the app. It carries `url:` rather
             // than a closure: a closure calling this screen's own `openURL`

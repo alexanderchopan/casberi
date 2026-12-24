@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// THE SLOT DISSOLVE (2026-08-27, prd §501) — a scope's lead drawing fades in
+/// THE SLOT DISSOLVE (2026-08-27) — a scope's lead drawing fades in
 /// where it used to appear already there.
 ///
 /// **Why this is not the ruling it looks like it reverses.** §495 made a scope
@@ -28,11 +28,11 @@ import SwiftUI
 /// parameter (`MicroMotion`'s side of that split): this modifier sequences
 /// nothing, so no caller holds a beat it has to stay in step with.
 ///
-/// **THE ROOM'S ARRIVAL, NOT A SCROLL'S (prd §1379).** Every box wears this
+/// **THE ROOM'S ARRIVAL, NOT A SCROLL'S.** Every box wears this
 /// now, and a box at the top of a `List` is re-mounted when you scroll back to
 /// it. So on APPEAR it fades only inside the page's wave (`feedWaveAt`, the
 /// rows' own `RowEntrance.cascadeWindow`); a box met by scrolling stands at
-/// rest, as a row met by scrolling does (§661). A pick (`key` changing) fades
+/// rest, as a row met by scrolling does. A pick (`key` changing) fades
 /// whenever it happens: the hand asked for it.
 private struct RoomFigureDissolve<K: Equatable>: ViewModifier {
     let key: K
@@ -73,7 +73,7 @@ private struct RoomFigureDissolve<K: Equatable>: ViewModifier {
     }
 }
 
-/// THE RIGHT ID, KEPT PER ROOM (prd §1379): which thing each room's cover
+/// THE RIGHT ID, KEPT PER ROOM: which thing each room's cover
 /// last drew in this process, so a cover that re-mounts can tell a NEW newest
 /// thing from the same one met again by scrolling.
 @MainActor
@@ -88,12 +88,12 @@ enum CoverLedger {
     }
 }
 
-/// A NEW NEWEST THING LANDS (prd §1379). The cover row is keyed by its
+/// A NEW NEWEST THING LANDS. The cover row is keyed by its
 /// thing, so a thing that lands while you look re-mounts it — and past the
 /// page's wave `RowEntrance` stands it at rest, a cut. This fades it in
 /// instead: only when the room's cover CHANGED, only outside the wave (inside
 /// it the row's own entrance carries it — one animation per moment), opacity
-/// only, so the box never moves the tiles (§936).
+/// only, so the box never moves the tiles.
 private struct CoverLanding: ViewModifier {
     let id: UUID
     let room: String
@@ -131,12 +131,12 @@ extension View {
     }
 
     /// A list's lead box arrives with its room, and stands at rest when met
-    /// by scrolling (prd §1379).
+    /// by scrolling.
     func roomBoxArrival() -> some View {
         modifier(RoomFigureDissolve(key: 0, needsWave: true))
     }
 
-    /// The cover fades in when a new newest thing replaces it (prd §1379).
+    /// The cover fades in when a new newest thing replaces it.
     func coverLanding(_ id: UUID, in room: String) -> some View {
         modifier(CoverLanding(id: id, room: room))
     }

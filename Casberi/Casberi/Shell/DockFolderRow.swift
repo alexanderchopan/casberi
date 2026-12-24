@@ -28,19 +28,19 @@ import SwiftUI
 /// has been seen arriving on the pick. Retapping the chip, tapping the feed
 /// or swiping rooms closes it too.
 struct DockSpringRow<Content: View>: View {
-    /// The tapped chip's centre, window space. **nil when no folder is open**
-    /// (prd §753): the row then carries the room's own seat and its faces
-    /// (§754), points at nothing, and sits at the band's leading inset — a tail
+    /// The tapped chip's centre, window space. **nil when no folder is open**:
+    /// the row then carries the room's own seat and its faces,
+    /// points at nothing, and sits at the band's leading inset — a tail
     /// aimed at a chip nobody tapped would be the §649 lie told the other way
     /// round.
     let anchorX: CGFloat?
     /// The least the row may sit in from the band's leading edge — the face's
-    /// column on the phone (prd §935): with the strip gone from the band, the
+    /// column on the phone: with the strip gone from the band, the
     /// capsule landed on the seat's own line and under the face. Zero where
     /// the rail stands, since no seat shares that edge.
     var seatClearance: CGFloat = 0
     /// The row's air off the band's bottom — the seat's own inset on the
-    /// phone, so the capsule and the face share one centre line (§935).
+    /// phone, so the capsule and the face share one centre line.
     var bottomInset: CGFloat = DS.Space.s2
     /// Built with the anchor's x IN THE ROW'S OWN SPACE, so the content can
     /// flow out of that point (see `DockFolderRow`).
@@ -74,7 +74,7 @@ struct DockSpringRow<Content: View>: View {
         return min(max(x / rowWidth, 0.06), 0.94)
     }
 
-    /// The same chip, as a fraction of the BAND (prd §806, 2026-09-17).
+    /// The same chip, as a fraction of the BAND (2026-09-17).
     ///
     /// **A fraction is meaningless without the thing it is a fraction OF, and
     /// these two are fractions of different widths.** `anchorShare` divides by
@@ -132,7 +132,7 @@ struct DockSpringRow<Content: View>: View {
             bandMinX = frame.minX
             bandWidth = frame.width
         }
-        // `bandShare`, NEVER `anchorShare` (prd §806): this modifier is on the
+        // `bandShare`, NEVER `anchorShare`: this modifier is on the
         // scroll view, so the UnitPoint is resolved against the BAND's width.
         .transition(reduceMotion
                     ? .opacity
@@ -153,7 +153,7 @@ struct DockSpringRow<Content: View>: View {
 /// you are (the venues) leads, so the tail still lands on a venue over the
 /// chip; who you are looking at (the faces) follows a gap. Either half may be
 /// empty: a room with one account leaves the venues alone, and a closed folder
-/// leaves ONE venue — the room you are standing in (prd §754), never none. The
+/// leaves ONE venue — the room you are standing in, never none. The
 /// capsule scrolls sideways inside `DockSpringRow`, which is what a long roster
 /// needs.
 struct DockFolderRow<Faces: View>: View {
@@ -165,7 +165,7 @@ struct DockFolderRow<Faces: View>: View {
     /// The room you are standing in — the lit venue.
     let standing: String
     /// **THE ROOM YOU ARE STANDING IN, ALONE AT THE CAPSULE'S HEAD WHILE THE
-    /// FOLDER IS SHUT (prd §754, user: "this isn't how we designed the dock,
+    /// FOLDER IS SHUT (user: "this isn't how we designed the dock,
     /// how a user know they're on forecastor").** Nil when the folder is open,
     /// because `venues` then carries this seat lit among its siblings, and nil
     /// in a room the catalogue gives no category.
@@ -179,7 +179,7 @@ struct DockFolderRow<Faces: View>: View {
     /// the category's when it is open.
     var lead: String? = nil
     /// Springs the standing room's folder — the lead seat's whole act, and the
-    /// same act its dock tile performs (§83: the lit seat may not be a control
+    /// same act its dock tile performs (the lit seat may not be a control
     /// that does nothing, and `folderVenue` returns early on the lit one).
     var onOpenFolder: () -> Void = {}
     /// The folder's name, for VoiceOver's group label.
@@ -205,7 +205,7 @@ struct DockFolderRow<Faces: View>: View {
     private var markSize: CGFloat { compact ? DS.Face.row : DS.Face.list }
     private static var seatPitch: CGFloat { DS.Hit.min + 2 }
 
-    /// **THE BROKEN SET, ONE PASS PER BODY (prd §668).** `folderVenue` asked
+    /// **THE BROKEN SET, ONE PASS PER BODY.** `folderVenue` asked
     /// `bridges.bridges.contains { … }` per venue — a linear scan of the whole
     /// store for each of up to twenty marks, on every body build, and this row
     /// rebuilds whenever the room lands (`standing` changes). One filter over
@@ -221,14 +221,14 @@ struct DockFolderRow<Faces: View>: View {
         // The container the lit venue's lens morphs within — see `folderVenue`.
         DSGlassContainer(spacing: 2) {
         HStack(spacing: 2) {
-            // WHERE YOU ARE, always — one seat with the folder shut (§754),
+            // WHERE YOU ARE, always — one seat with the folder shut,
             // the category's venues with it open. `lead` is nil whenever
             // `venues` is not, so the two never draw together.
             if let lead {
                 leadSeat(lead)
             }
             venueSeats(broken: broken)
-            // The gap between WHERE and WHO. Spacing, never a line (§8: no
+            // The gap between WHERE and WHO. Spacing, never a line (no
             // hairlines); only drawn when both halves are there.
             if !venues.isEmpty || lead != nil {
                 Color.clear.frame(width: DS.Space.s2, height: 1)
@@ -250,20 +250,20 @@ struct DockFolderRow<Faces: View>: View {
         // A folder opening over faces that are already up: the seats are
         // new while the row is not, so `onAppear` has long since fired. Reset
         // on the way out and settle on the way in, or the venues would pop
-        // in place rather than spring out of the chip (§621).
+        // in place rather than spring out of the chip.
         .onChange(of: venues.isEmpty) { _, empty in
             flowed = !empty
         }
     }
 
-    /// The lone standing seat, drawn while the folder is shut (prd §754).
+    /// The lone standing seat, drawn while the folder is shut.
     ///
     /// **A MARK, NO WORD** (user, 2026-09-15, choosing it over a nameplate
     /// pairing the mark with the room's name). The row is marks-only by the
     /// venue switcher's own ruling — a seat is an app the person went and
     /// connected, wearing the mark it is known by, so recognition is already
     /// paid for — and a word here would be the one caption in a capsule that
-    /// has none, including under the faces beside it (§753).
+    /// has none, including under the faces beside it.
     ///
     /// It wears the SAME lens as the lit venue and the same `glassEffectID`,
     /// so opening the folder does not swap one selection for another: the lens
@@ -305,7 +305,7 @@ struct DockFolderRow<Faces: View>: View {
                 .scaleEffect(settled ? 1 : 0.3)
                 .opacity(settled ? 1 : 0)
                 .offset(x: settled ? 0 : anchorLocalX - seatX)
-                // **NO CASCADE — THE ROW ARRIVES WHOLE (prd §678, user:
+                // **NO CASCADE — THE ROW ARRIVES WHOLE (user:
                 // "when you click on the 'life' icon it flashes briefly
                 // that black bar").** The glass slab below is sized by
                 // these seats at their FULL frames — `scaleEffect`,
@@ -341,7 +341,7 @@ struct DockFolderRow<Faces: View>: View {
                 // selection against the row; a lens needs glass on either side
                 // of what it frames, the way the rail's slot has.
                 .padding(DS.Space.s1 + DS.Space.hair)
-                // **THE LIT VENUE SITS IN A GLASS LENS (prd §637, user: "that
+                // **THE LIT VENUE SITS IN A GLASS LENS (user: "that
                 // makes it more cohesive right?").** It wore the same 2.5pt
                 // stroked ring the wallet rail did — the last selection in the
                 // app drawn as an outline. Same treatment as the rail now: the
@@ -373,7 +373,7 @@ struct DockFolderRow<Faces: View>: View {
     }
 }
 
-/// The lit venue's lens — `FaceScopeRail.PickGlass`'s twin (prd §637): glass
+/// The lit venue's lens — `FaceScopeRail.PickGlass`'s twin: glass
 /// applied to the mark's own content, never behind it, morphing between
 /// venues by id inside the row's container. Reduce Motion drops the id so the
 /// lens appears rather than slides; Reduce Transparency plates it via the

@@ -14,7 +14,7 @@ enum AggregateAsk {
         /// "which app sent the most <timeframe>" / "most active app"
         case topSource(range: ClosedRange<Date>?, rangeWords: String?)
         /// "my most liked post", "my best post on X", "most reposted in 2019"
-        /// (2026-08-05, prd §307) — a superlative naming a real THING, not a
+        /// (2026-08-05) — a superlative naming a real THING, not a
         /// tally: the answer is the post itself and the count is how it won.
         ///
         /// It exists because the archive carries `favorite_count` and
@@ -184,12 +184,12 @@ enum AggregateAsk {
                 noun = pool.count == 1 ? "thing" : "things"
             }
             let when = rangeWords.map { " \($0)" } ?? ""
-            // A COMPARATIVE (2026-07-22, §177) — the same count over the period
+            // A COMPARATIVE (2026-07-22) — the same count over the period
             // BEFORE, when the timeframe is one with a nameable predecessor
             // ("this week" → "last week"). "23 links this week — 9 more than
             // last week" reads as intelligence and is pure arithmetic. Only a
             // real, non-zero delta earns the clause (a change that rounds to
-            // nothing has nothing to say, §83); a period with no clean
+            // nothing has nothing to say); a period with no clean
             // predecessor (a bare weekday) simply omits it.
             if let range, let priorLabel = priorPeriodLabel(rangeWords) {
                 // The prior window is normally the same-length span immediately

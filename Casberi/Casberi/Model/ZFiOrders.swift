@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// The orders a watched wallet holds on zFi's boards (2026-10-12, prd §1281):
+/// The orders a watched wallet holds on zFi's boards (2026-10-12):
 /// the app half of `ZFiWire`. Rides the watched wallets like Aztec's stakes:
 /// no account, no key, keyless `eth_call`s through `WalletApprovals`'
 /// mainnet pool — one per board, then each token's symbol and decimals.
@@ -64,7 +64,7 @@ enum ZFiOrders {
         return book
     }
 
-    // MARK: - Needs you (prd §1282)
+    // MARK: - Needs you
 
     /// `zfi:reclaim:<board>:<id>` — an order that stopped filling with its
     /// escrow still on the board. The row stays as history once taken back;
@@ -166,7 +166,7 @@ enum ZFiOrders {
 
     /// One read through the Wallet's mainnet pool, asked up to four times
     /// over about three seconds: `rpc.mevblocker.io` fails in streaks
-    /// (measured for Aztec's reads, prd §1277).
+    /// (measured for Aztec's reads).
     private static func read(_ method: String, _ params: [Any]) async -> Any? {
         let pauses: [Int] = [300, 800, 1_600]
         for attempt in 0...pauses.count {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Design-template audit (prd §715, 2026-09-13; check C prd §746, 2026-09-15;
+"""Design-template audit (2026-09-13; check C prd §746, 2026-09-15;
 check D prd §965, 2026-09-28; check E prd §1385, 2026-10-17).
 
 WHY THIS EXISTS. User: "where if anywhere in the app do we have hand rolled
@@ -14,7 +14,7 @@ checked here. These can, objectively:
      `ProgressView(value:)` is a different control and is not matched.
   B. `.presentationDetents([.medium, .large]` outside `Design/` → the reading
      sheet's chassis, `dsReadSheet(detent:)`.
-  C. A CAPSULE DRAWN BEHIND CONTENT outside `Design/` (prd §746). User: "when
+  C. A CAPSULE DRAWN BEHIND CONTENT outside `Design/`. User: "when
      every choice is a capsule, the screen reads as generated" → "most people
      only need two: a pill you tap to choose something, and a pill that just
      shows a fact. Everything else becomes a row." The choice is `Chip`, the
@@ -42,7 +42,7 @@ file under its allowance passes with a note to tighten it, because the files
 named "owned elsewhere" are being rewritten by other sessions at the same time
 and a check that fails the moment they delete a capsule punishes the fix.
 
-  D. A `Button` STYLED `.plain` (prd §965). User: "all the buttons in the rooms
+  D. A `Button` STYLED `.plain`. User: "all the buttons in the rooms
      [should] have some very subtle micro animation when you touch them". The
      app has had two press styles since 2026-08-04 — `PressSpring` (a 0.96 dip
      for a disc, a chip, a face, a tile) and `RowPress` (a 0.99 settle plus a
@@ -52,7 +52,7 @@ and a check that fails the moment they delete a capsule punishes the fix.
      flicker. A Button carries one of the two now, and `.plain` on a Button is
      a finding. `.plain` on a `ShareLink`, a `Menu`, a `Link` or a
      `NavigationLink` is untouched — `sharelink-style-audit.py` REQUIRES it on
-     a share control in a List row (§693), and those controls draw their own
+     a share control in a List row, and those controls draw their own
      press. Check D reads `Design/` too, because the templates are where a
      plain Button reaches every screen at once.
 
@@ -63,7 +63,7 @@ backwards over balanced braces and parens to its head: `Button {…} label: {…
 `Group {…}.buttonStyle(.plain)` do not. A style handed to a container that
 holds Buttons is the stated ceiling — none exists in the tree today.
 
-  E. TWO INKS THAT BOTH MEAN "PICKED" (prd §1385). The 2026-10-17 design
+  E. TWO INKS THAT BOTH MEAN "PICKED". The 2026-10-17 design
      audit found `DS.brandInk` (pink) lighting the tab pick, the tiles and
      the header pluses while `DS.tint` (the theme blue) lit the pick in
      Library's counts box, Markets' "Following", the Day strip's today disc
@@ -115,7 +115,7 @@ CAPSULE_CALL = re.compile(r"\bCapsule\s*\(")
 CAPSULE_STYLE = re.compile(r"(?:\bin:\s*|\bclipShape\(\s*|\bbackground\(\s*)\.capsule\b")
 FLOW_LINE = re.compile(r"^\s*(?:\}\s*)?(?:if\b|else\b|switch\b|case\b|default\b|guard\b|#if\b|#else\b)")
 
-# ── THE RATCHET (prd §746) ────────────────────────────────────────────────────
+# ── THE RATCHET ────────────────────────────────────────────────────
 # path relative to Casberi/Casberi → (pills it may still draw, why).
 EXEMPT = {
     # ── Owned elsewhere on 2026-09-15: left untouched by §746, tightened as
@@ -131,12 +131,12 @@ EXEMPT = {
                                    "§83 ruling, not a shape swap"),
 }
 
-# ── D. A Button pressed by nothing (prd §965) ─────────────────────────────────
+# ── D. A Button pressed by nothing ─────────────────────────────────
 PRESS_WHY = ("a Button styled .plain answers the finger with a flicker — a row or a word "
              "takes RowPress(), a disc, chip, face or tile takes PressSpring()")
 PLAIN_STYLE = re.compile(r"\.buttonStyle\(\s*\.plain\s*\)")
 
-# ── E. The pick in the wrong ink (prd §1385) ─────────────────────────────────
+# ── E. The pick in the wrong ink ─────────────────────────────────
 TINT_WHY = ("DS.tint on something that is not a chart or an in-text link — a pick, a state "
             "or a verb takes DS.pickInk, a door takes DS.textSecondary with its chevron")
 TINT_TERNARY = re.compile(r"\?\s*DS\.tint\b(?!\s*\()")
@@ -150,7 +150,7 @@ EXEMPT_TINT = {
     "Screens/NoteSheetViews.swift": (2, "a note's wikilinks and markdown links"),
     "Screens/FileverseDocPage.swift": (1, "a doc's markdown links, through .tint"),
     "Screens/WalletRow.swift": (1, "the sparkline's dots"),
-    "Design/DSChatBubble.swift": (1, "your message's fill, as Messages draws it (prd §1615): a side "
+    "Design/DSChatBubble.swift": (1, "your message's fill, as Messages draws it: a side "
                                      "of the conversation, not a pick, a state or a verb"),
     "GenUI/GenRenderer.swift": (3, "a model-emitted bar's segments and a step's next dot — charts"),
 }
@@ -169,7 +169,7 @@ def tint_lines(src: str, screens: bool):
 # user-protected.
 EXEMPT_PLAIN = {
     "Shell/SourceChips.swift": (1, "the dock chip lifts on the pointer wave and is the travelling fill's "
-                                   "source frame (§359); a press dip would move the fill's anchor"),
+                                   "source frame; a press dip would move the fill's anchor"),
     "Shell/DockFolderRow.swift": (2, "the dock, a user-protected differentiator: nothing about it changes here"),
 }
 

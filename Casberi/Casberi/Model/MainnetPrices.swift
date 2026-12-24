@@ -1,13 +1,13 @@
 import Foundation
 
-/// **A DEVNET'S ASSETS, VALUED AT MAINNET PRICES (prd §922).**
+/// **A DEVNET'S ASSETS, VALUED AT MAINNET PRICES.**
 ///
 /// A devnet token is a symbol and a quantity — no rate to the chain's own
 /// coin, no price — so nothing on the chain can size one asset against
 /// another. But a devnet's assets MIRROR mainnet's: vUSDC is a dollar, test
 /// ETH is ETH, PEPE is PEPE. So the Holdings figure values them at mainnet
 /// prices and SAYS SO ("at mainnet prices"), which is a stated convention and
-/// not a claim about what a test token is worth (§83).
+/// not a claim about what a test token is worth.
 ///
 /// **A symbol with no mainnet counterpart is never guessed.** `mainnetSymbol`
 /// answers nil for it, the figure keeps it out of the pack and counts it under
@@ -31,7 +31,7 @@ enum MainnetPrices {
         "link": "chainlink", "uni": "uniswap", "aave": "aave", "ens": "ethereum-name-service",
         "matic": "matic-network", "pol": "matic-network", "op": "optimism",
         "arb": "arbitrum", "wld": "worldcoin-wld", "sol": "solana",
-        // AZTEC on Ethereum, what Olla stakes (prd §1970).
+        // AZTEC on Ethereum, what Olla stakes.
         "aztec": "aztec",
     ]
 
@@ -55,7 +55,7 @@ enum MainnetPrices {
         let mainnet = Set(symbols.compactMap(mainnetSymbol))
         guard !mainnet.isEmpty else { return [:] }
         let wanted = mainnet.compactMap { symbol in ids[symbol].map { (symbol: symbol, id: $0) } }
-        // **THE DEMO REACHES NOTHING (§217, `demo-selftest.py`'s gate list).**
+        // **THE DEMO REACHES NOTHING (`demo-selftest.py`'s gate list).**
         // A poured demo values its invented holdings at invented prices — the
         // whole room is "Not your things" — and never asks a host.
         let fresh = DemoMode.isActive
@@ -71,7 +71,7 @@ enum MainnetPrices {
 
 extension MainnetPrices {
     /// The demo's prices, by CoinGecko id — round, invented, and only ever
-    /// drawn under the demo's own marking (§864).
+    /// drawn under the demo's own marking.
     static let demoPrices: [String: Double] = [
         "ethereum": 2_600, "staked-ether": 2_600, "wrapped-steth": 3_100,
         "bitcoin": 64_000, "wrapped-bitcoin": 64_000, "coinbase-wrapped-btc": 64_000,

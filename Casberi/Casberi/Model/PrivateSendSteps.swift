@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import UIKit
 
-/// **THE STEPS A PRIVATE SEND SHOWS (prd §1700w, §1700x).** A private send
+/// **THE STEPS A PRIVATE SEND SHOWS.** A private send
 /// takes from seconds to a minute: checked, proved or signed on this device,
 /// then on its network. Each engine says each step as it happens: Aztec's
 /// (`tools/aztec-engine/src/steps.js`: the prover's first command, the
@@ -27,9 +27,9 @@ final class PrivateSendSteps {
 
     /// Whose engine proves a send behind its sheet, so only its words reach it.
     /// Whose move a run is. Earn (Aave, Olla) and Tacit go behind their
-    /// sheets too (prd §2003): your account's Face ID is drawn over anything.
+    /// sheets too: your account's Face ID is drawn over anything.
     /// Tacit is two: Make private (`tacitIn`) and back to public or a send
-    /// from Tacit (`tacitOut`), so a failure reopens the right sheet (prd §2005).
+    /// from Tacit (`tacitOut`), so a failure reopens the right sheet.
     enum Source { case aztec, railgun, privacyPools, poolsSwap, earn, tacitIn, tacitOut, tacitFarm, tacitSwap, tacitJoin, starfishOut, move }
 
     /// The engines' step names, as their messages spell them.
@@ -66,7 +66,7 @@ final class PrivateSendSteps {
         @MainActor static var proving: Step { Step(key: .proving, running: DeviceWord.proving, done: DeviceWord.proved) }
         static var signing: Step { Step(key: .signing, running: String(localized: "Signing"), done: String(localized: "Signed")) }
         static func sent(_ place: Place) -> Step { Step(key: .sent, running: place.sending, done: place.sent) }
-        /// Signing, named for who signs (prd §1925, user: "it didn't say
+        /// Signing, named for who signs (user: "it didn't say
         /// signs this iphone or cosigner").
         static func signing(onThisPhone: Bool) -> Step {
             onThisPhone
@@ -79,14 +79,14 @@ final class PrivateSendSteps {
     struct Plan: Equatable {
         let steps: [Step]
 
-        /// It ends on Aztec: its words wear Aztec's ink (prd §1779).
+        /// It ends on Aztec: its words wear Aztec's ink.
         var isAztec: Bool { steps.last == .sent(.aztec) }
 
         /// A private send with a proof: Checking · Proving · Sent.
         @MainActor static func send(_ place: Place) -> Plan { Plan(steps: [.checking, .proving, .sent(place)]) }
         /// A move that is signed, not proved: Checking · Signing · Sent.
         static func signed(_ place: Place) -> Plan { Plan(steps: [.checking, .signing, .sent(place)]) }
-        /// A move into Aztec: its signing step names who signs (prd §1925).
+        /// A move into Aztec: its signing step names who signs.
         static func signed(_ place: Place, onThisPhone: Bool) -> Plan {
             Plan(steps: [.checking, .signing(onThisPhone: onThisPhone), .sent(place)])
         }
@@ -104,8 +104,8 @@ final class PrivateSendSteps {
         var reason: String?
         /// The network took the transaction (a failure after that still reached it).
         var reachedNetwork = false
-        /// A swap inside your private balance (prd §1875): it is told as
-        /// swapped, never as sent (§1881).
+        /// A swap inside your private balance: it is told as
+        /// swapped, never as sent.
         var swap = false
         /// Its own code tells you when it ends (Privacy Pools' send, which
         /// notifies by itself): no second notification here.
@@ -167,7 +167,7 @@ final class PrivateSendSteps {
         Task { await Notifications.outcome(kind, id: id, place: place, body: body, mark: place) }
     }
 
-    /// **A SEND THAT GOES ON BEHIND ITS SHEET (prd §1777, §1806).** Once
+    /// **A SEND THAT GOES ON BEHIND ITS SHEET.** Once
     /// every ask is answered a private send (within Aztec, or from Railgun
     /// to someone) needs nobody for a minute or two, so its sheet closes and
     /// the run moves here, where the shell's capsule draws it
@@ -179,7 +179,7 @@ final class PrivateSendSteps {
     }
     /// Whose engine is proving the send behind the sheet.
     private(set) var awayFrom: Source?
-    /// What the toast says once it lands (prd §1806).
+    /// What the toast says once it lands.
     private(set) var awayLanded: String?
     /// What is moving, when the sheet that closed said so itself.
     private(set) var awaySubject: StepSubject?
@@ -298,8 +298,8 @@ final class PrivateSendSteps {
     /// send that asked it.
     func received(_ body: [String: Any], plan: Plan) {
         guard let step = body["step"] as? String, let kind = Kind(rawValue: body["kind"] as? String ?? "") else { return }
-        // The engine's words about a send behind its sheet go to it there
-        // (prd §1777), and only its own engine's (prd §1806).
+        // The engine's words about a send behind its sheet go to it there,
+        // and only its own engine's.
         if let behind = away, awayFrom == .aztec, behind.kind == kind, behind.isRunning {
             if step != "checking" { away = Self.advanced(behind, step: step, body: body) }
             return
@@ -339,7 +339,7 @@ final class PrivateSendSteps {
     /// a Shield deposit signed by Your account) or by an engine that names
     /// itself. An engine's word goes to its send behind the sheet while one
     /// is going; a caller's is always about the sheet's own run, never the
-    /// one behind it (prd §1806).
+    /// one behind it.
     func mark(_ key: Key, from source: Source? = nil) {
         if let source, source == awayFrom, let behind = away, behind.isRunning {
             away = Self.advanced(behind, step: key.rawValue, body: [:])
@@ -399,8 +399,8 @@ final class PrivateSendSteps {
     }
 }
 
-/// Who a send behind its sheet is to, how much, and whose mark it wears
-/// (prd §2026): the card is the Activity row the send is about to become.
+/// Who a send behind its sheet is to, how much, and whose mark it wears:
+/// the card is the Activity row the send is about to become.
 struct StepSubject: Equatable {
     /// The other side, or the pair when the money stays yours.
     var name: String
@@ -414,7 +414,7 @@ struct StepSubject: Equatable {
     var networkName: String? = nil
 }
 
-/// **THIS DEVICE, BY NAME (prd §1700x).** "Proving on this iPhone" is wrong on
+/// **THIS DEVICE, BY NAME.** "Proving on this iPhone" is wrong on
 /// an iPad and a Mac, and "your phone" is wrong on both too. Whole strings,
 /// never a phrase pieced together, so every language reads right.
 enum DeviceWord {

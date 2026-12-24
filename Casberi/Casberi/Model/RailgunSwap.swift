@@ -1,9 +1,9 @@
 import Foundation
 
-/// **A SWAP INSIDE YOUR PRIVATE BALANCE (prd §1875).** Railgun's classic relay
+/// **A SWAP INSIDE YOUR PRIVATE BALANCE.** Railgun's classic relay
 /// adapter takes the token out of your Railgun wallet, makes the exchange's
 /// two calls, and puts what it bought back in, in one transaction a
-/// broadcaster sends (or a fresh address of yours, §1726): your account
+/// broadcaster sends (or a fresh address of yours): your account
 /// appears nowhere, and the screening node clears the adapter's shield at once
 /// because the same transaction's unshield is already valid (measured
 /// 2026-11-18 in the node's source; the 7702 adapter is not covered there, so
@@ -53,7 +53,7 @@ enum RailgunSwap {
         calls.map { .init(to: $0.to, data: SafeABI.hex($0.data)) }
     }
 
-    /// Whether `s` is a private address on Railgun (prd §1877): `0zk1`, then
+    /// Whether `s` is a private address on Railgun: `0zk1`, then
     /// bech32 characters, 127 in all, as the SDK writes one. The engine asks
     /// the SDK again before anything is proved.
     static func isPrivateAddress(_ s: String) -> Bool {

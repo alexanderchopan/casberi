@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Direct-swap self-test (prd §1539, §1542) — Move's swaps go straight to the
+# Direct-swap self-test — Move's swaps go straight to the
 # exchanges: the phone asks every pool, picks the best output and writes the
 # swap's calls itself.
 #
@@ -26,7 +26,7 @@
 #   • A MULTICALL ANSWER MISREAD: a real `aggregate3` answer from Base, read
 #     back to the amounts the independent decoder read.
 #   • AN OPEN-LIST ROW TAKEN ON FAITH: a malformed address or decimals kept.
-#   • UNISWAP V4 ON ETHEREUM (prd §1678): the quoter's and the Universal
+#   • UNISWAP V4 ON ETHEREUM: the quoter's and the Universal
 #     Router's bytes against `fixtures/direct-swap/uniswap-v4-ethereum.json`,
 #     written by an independent encoder and SIMULATED ON ETHEREUM in one
 #     block (USDC to AZTEC through ETH, ETH in, ETH out); the sold token
@@ -34,16 +34,16 @@
 #     never to another router; TAKE paying the account by name; WETH itself
 #     never written into a pool that holds ETH; an amount past uint128 never
 #     asked.
-#   • UNISWAP V4 ON BASE AND ROBINHOOD (prd §1680): their vectors simulated
+#   • UNISWAP V4 ON BASE AND ROBINHOOD: their vectors simulated
 #     there; Robinhood's router's newer encoding (a per-hop slippage list);
 #     a measured key asked for its own pair only; a pool fee said only where
 #     the pool charges it (no dynamic fee, no hook that takes a cut).
-#   • A THIN POOL SAID (prd §1682): a swap's price impact read against a
+#   • A THIN POOL SAID: a swap's price impact read against a
 #     sliver of it through the same route, the sliver far enough above the
 #     answer's rounding, the warning from 1% and never under.
-#   • A POOL FEE SAID TO FOUR PLACES (prd §1545): rounded to two, trailing
+#   • A POOL FEE SAID TO FOUR PLACES: rounded to two, trailing
 #     zeros trimmed, "under 0.01%" below that; the route keeps the exact fee.
-#   • A ROUND-UP BOUGHT THE WRONG WAY (prd §1545): a buy on the send's own
+#   • A ROUND-UP BOUGHT THE WRONG WAY: a buy on the send's own
 #     network is the exchanges', never Relay's; an exchange buy is
 #     known by its own transaction — this account's dollar leaving in exactly
 #     the buy's amount, in its window — and nothing else.
@@ -101,10 +101,10 @@ check(base.venues.map(\.router) == ["0x2626664c2603336e57b271c5c0b26f421741e481"
                                     "0xcbbb8035cac7d4b3ca7abb74cf7bdf900215ce0d", "0x698cb2b6dd822994581fea6ea4fc755d1363a92f",
                                     "0xcf77a3ba9a5ca399b7c97c74d54e5b1beb874e43", "0x6ff5693b99212da76ad316178a184ab56d299b43"],
       "Base's routers are not the six read on chain (Uniswap SwapRouter02, Slipstream ×3, Aerodrome v2, the Universal Router)")
-// The book as Base's recorded answer saw it: every venue before v4 (prd §1680).
+// The book as Base's recorded answer saw it: every venue before v4.
 let base5 = S.Book(chainId: 8453, weth: base.weth, hubs: base.hubs, venues: Array(base.venues.prefix(5)), slippageBps: base.slippageBps)
 check(S.ethereum.venues.map(\.router) == ["0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45", "0x66a9893cc07d91d95644aedd05d03f95e1dba8af"],
-      "Ethereum's routers are not Uniswap's SwapRouter02 and its Universal Router (v4, prd §1678)")
+      "Ethereum's routers are not Uniswap's SwapRouter02 and its Universal Router (v4)")
 check(S.robinhood.venues.map(\.router) == ["0xcaf681a66d020601342297493863e78c959e5cb2", "0x8e6fd69a77e88ee20ba4b4fbd59dfcda3ec0e98a",
                                             "0x8876789976decbfcbbbe364623c63652db8c0904"],
       "Robinhood Chain's routers are not Uniswap's SwapRouter02, Sushi's RedSnwapper and the Universal Router there")
@@ -254,7 +254,7 @@ let sushiHop = S.Hop(from: S.robinhood.weth, to: "0x5fc5360d0400a0fd4f2af552add0
 check(S.poolCall(sushi, sushiHop)?.to == sushi.factory && S.feeCall(sushi, sushiHop, pool: sushi.factory) == nil,
       "Sushi's pools are not found on its factory, or its fee is read off the pool rather than the tier")
 
-// ── Uniswap v4 on Ethereum, byte for byte against simulated vectors (prd §1678) ──
+// ── Uniswap v4 on Ethereum, byte for byte against simulated vectors ──
 let v4Fixture = try! JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: dir + "/uniswap-v4-ethereum.json"))) as! [String: Any]
 let eth = S.ethereum
 let v4 = eth.venues[1]
@@ -343,7 +343,7 @@ check(S.calls(wethIn, in: eth, sellsETH: true, buysETH: false, amount: over128, 
 check(S.words(handQ.route!) == "On Uniswap · 0.05% and 0.05% pool fees" && S.brief(handQ.route!) == "Uniswap · 0.05% + 0.05%",
       "a v4 route's pools are not said with their keys' fees: \(S.words(handQ.route!))")
 
-// ── Uniswap v4 on Base and Robinhood, byte for byte (prd §1680) ──────────
+// ── Uniswap v4 on Base and Robinhood, byte for byte ──────────
 for (file, book, other) in [("uniswap-v4-base.json", S.base, 4663), ("uniswap-v4-robinhood.json", S.robinhood, 8453)] {
     let fx = try! JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: dir + "/" + file))) as! [String: Any]
     let venue = book.venues.last!, acct = fx["account"] as! String, dl = fx["deadline"] as! Int
@@ -400,7 +400,7 @@ check(S.words(S.Route(venue: rh4, hops: [S.Hop(from: S.robinhood.weth, to: usdg,
       && S.words(S.Route(venue: rh4, hops: [S.Hop(from: usdg, to: "0xce24439f2d9c6a2289f741120fe202248b666666", step: 15)])) == "On Uniswap · under 0.01% pool fee",
       "a dynamic-fee pool's words name a fee, or a measured static fee is not said")
 
-// ── How far a swap moves the price (prd §1682) ───────────────────────────
+// ── How far a swap moves the price ───────────────────────────
 check(S.probe("500000000") == "500000" && S.probe("0500000000") == "500000" && S.probe("123456") == "1234"
       && S.probe("12345") == "1234" && S.probe("1234") == nil && S.probe("0") == nil && S.probe("") == nil,
       "the sliver is not a thousandth, else a hundredth or a tenth, with four digits left: \(S.probe("123456") ?? "nil")")
@@ -416,7 +416,7 @@ check(S.impactWords(0.064) == "Moves the price 6.4%" && S.impactWords(0.01) == "
 // ── Each pool's fee, in words ────────────────────────────────────────────
 check(S.percent(pips: 100) == "0.01%" && S.percent(pips: 500) == "0.05%" && S.percent(pips: 3000) == "0.3%"
       && S.percent(pips: 10000) == "1%", "a pool fee is not said as its percentage")
-// Rounded for reading (prd §1545): two places at most, trailing zeros
+// Rounded for reading: two places at most, trailing zeros
 // trimmed, under a hundredth of a percent said so; the route keeps the exact fee.
 check(S.percent(pips: 773) == "0.08%" && S.percent(pips: 675) == "0.07%" && S.percent(pips: 3050) == "0.31%"
       && S.percent(pips: 2999) == "0.3%" && S.percent(pips: 10049) == "1%",
@@ -434,7 +434,7 @@ check(aeroRoute.fees == [80], "rounding the words changed the route's fee")
 aeroRoute.fees = [150]
 let two = S.Route(venue: base.venues[0], hops: [S.Hop(from: "a", to: "b", step: 100), S.Hop(from: "b", to: "c", step: 3000)])
 check(S.words(two) == "On Uniswap · 0.01% and 0.3% pool fees", "two pools are not both named: \(S.words(two))")
-// Details' row (prd §1556): the exchange and the fees, one line.
+// Details' row: the exchange and the fees, one line.
 check(S.brief(tokenRoute) == "Uniswap · 0.3%" && S.brief(two) == "Uniswap · 0.01% + 0.3%"
       && S.brief(aeroRoute) == "Aerodrome · 0.02%" && S.brief(S.Route(venue: base.venues[1], hops: [S.Hop(from: "a", to: "b", step: 100)])) == "Aerodrome",
       "Details' swap row is not the exchange and its fees alone: \(S.brief(two))")
@@ -453,11 +453,11 @@ check(parsed[8453]?.first?.address == "0x833589fcd6edb6e08f4c7c32d4f71b54bda0291
 check(parsed[10] == nil && parsed[4663]?.first?.logo == nil, "another network's token, or a non-https logo, was kept")
 check(OpenTokenList.search(parsed[8453]!, "usd").count == 1 && OpenTokenList.search(parsed[8453]!, "0x833589FCD6EDB6E08F4C7C32D4F71B54BDA02913").count == 1
       && OpenTokenList.search(parsed[8453]!, "aero").isEmpty, "the list's search does not find by symbol, name or address")
-// A typed word looks further on Base only (prd §1665).
+// A typed word looks further on Base only.
 check(OpenTokenList.wideURL(8453) == "https://tokens.coingecko.com/base/all.json" && OpenTokenList.wideURL(1) == nil
       && OpenTokenList.wideURL(4663) == nil, "the wider list is asked somewhere other than Base, or not on Base")
 
-// ── Round-ups on the exchanges (prd §1545) ───────────────────────────────
+// ── Round-ups on the exchanges ───────────────────────────────
 let ruETH = RoundUps.Target.ethOnBase
 let ruBTC = RoundUps.Target(chainId: 8453, address: "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf", symbol: "cbBTC", decimals: 8, network: "Base")
 let ruMAG7 = RoundUps.Target(chainId: 4663, address: "0x152f7613f362Abf1C05DB2EF2D6ef220302bf840", symbol: "MAG7", decimals: 18, network: "Robinhood Chain")
@@ -505,13 +505,13 @@ let ruBTCNote = RoundUps.SwapBuy(account: ruMe, network: "base-mainnet", dollar:
 check(RoundUps.swapBuy(ruLegs(), wallet: ruMe, network: "base-mainnet", buys: [ruBTCNote])?.filled == nil,
       "ETH that arrived is taken as the cbBTC the buy was for")
 
-// ── Round-ups into your private balance (prd §1561) ───────────────────────
+// ── Round-ups into your private balance ───────────────────────
 // Only where a pool is: a send elsewhere sets nothing aside for it; the
 // change moves together at the threshold, never per send.
 var ruPriv = RoundUps.Setting(on: true)
 ruPriv.toPrivate = true
 let ruPools: Set<Int> = [11155111]
-check(RoundUps.privateChains == [1], "a shipped build counts private round-ups somewhere other than Ethereum (prd §1567)")
+check(RoundUps.privateChains == [1], "a shipped build counts private round-ups somewhere other than Ethereum")
 check(RoundUps.privatePools == [1], "with the kill switch on and an account, private money is not available on Ethereum")
 // The review of 2026-10-26, finding 7: private money is available on Ethereum
 // only with the kill switch on AND an account to own the note; Sepolia's test
@@ -532,12 +532,12 @@ check(ruEthWait.buy == nil && ruEthWait.savedAfter == "2700000", "the change mov
 check(RoundUps.privatePlan(dollarSent: "4300000", saved: "99000000", step: 1, threshold: nil).buy == nil, "it moves with no minimum read")
 check(RoundUps.movesPrivately(ruPriv, chains: ruPools) && !RoundUps.movesPrivately(ruPriv, chains: [])
       && !RoundUps.movesPrivately(RoundUps.Setting(on: true), chains: ruPools), "moving privately is the pick, where a pool is")
-// Counted on every network (prd §1572): a Base send counts on Ethereum's count.
+// Counted on every network: a Base send counts on Ethereum's count.
 check(RoundUps.applies(ruPriv, on: 11155111, chains: ruPools) && RoundUps.applies(ruPriv, on: 8453, chains: ruPools),
-      "moving privately, a send on a network with no pool no longer counts (prd §1572)")
+      "moving privately, a send on a network with no pool no longer counts")
 check(RoundUps.privateCount(for: 8453, chains: [1]) == 1 && RoundUps.privateCount(for: 4663, chains: [1]) == 1
       && RoundUps.privateCount(for: 11155111, chains: [11155111]) == 11155111,
-      "a send off Ethereum counts somewhere other than Ethereum's count (prd §1572)")
+      "a send off Ethereum counts somewhere other than Ethereum's count")
 check(RoundUps.applies(RoundUps.Setting(on: true), on: 8453, chains: ruPools) && !RoundUps.applies(RoundUps.Setting(), on: 8453, chains: ruPools),
       "buying a token, round-ups run as they did")
 check(RoundUps.privateRoute(on: 11155111, pools: ruPools, chains: ruPools) == .deposit, "a Face ID send does not carry the deposit")
@@ -548,7 +548,7 @@ check(RoundUps.privateRoute(on: 8453, pools: ruPools, chains: ruPools) == .notHe
 check(RoundUps.applies(ruPriv, on: 1, chains: [1]) && RoundUps.privateRoute(on: 1, pools: [], chains: [1]) == .waits,
       "a private target with private money unavailable stops counting, or moves")
 check(RoundUps.privateRoute(on: 8453, pools: [], chains: [1]) == .notHere,
-      "a Base send carries a private deposit, though only Ethereum has the pool (prd §1572)")
+      "a Base send carries a private deposit, though only Ethereum has the pool")
 // With no account on the phone (or the kill switch off) private money is not
 // available: the kept target still reads as private, never as its token.
 YourAccountKey.stubbed = nil
@@ -572,7 +572,7 @@ check(RoundUps.privateMove(saved: "0", at: "0") == nil && RoundUps.privateMove(s
 let ruKept = try! JSONDecoder().decode(RoundUps.Setting.self, from: JSONEncoder().encode(RoundUps.Setting(on: true, step: 5)))
 check(ruKept.toPrivate == nil && !RoundUps.movesPrivately(ruKept, chains: ruPools), "a setting kept before moving privately decodes as private")
 
-// ── Swaps and Buy round up too (prd §1561) ────────────────────────────────
+// ── Swaps and Buy round up too ────────────────────────────────
 // A swap rounds up the dollar value of what it sells; it carries the buy only
 // when it sells the dollar (the buy spends the dollar); a Buy only counts.
 check(RoundUps.carriesBuy(.send) && RoundUps.carriesBuy(.swap(sellsDollar: true)), "a send or a dollar swap does not carry the buy")
@@ -588,7 +588,7 @@ check(RoundUps.soldUnits(usd: nil, wrap: false) == nil && RoundUps.soldUnits(usd
 let ruSwap = RoundUps.plan(dollarSent: RoundUps.soldUnits(usd: 41.38, wrap: false)!, saved: "0", step: 1)
 check(ruSwap.change == "620000" && ruSwap.buy == nil && ruSwap.savedAfter == "620000", "a $41.38 swap does not set aside $0.62")
 
-// ── ETH pays when the dollar is short (prd §1578) ─────────────────────────
+// ── ETH pays when the dollar is short ─────────────────────────
 // What a save lacks counts the send's own dollar; ETH is sold for it at a
 // fiftieth more, rounded up to the wei.
 check(RoundUps.dollarShort(spends: "10400000", leaving: "3400000", held: "20000000") == nil, "a save with the dollar there swaps ETH")
@@ -605,7 +605,7 @@ check(RoundUps.ethCovers(swap: "2550000000000000", leaving: "0", held: "51000000
 check(!RoundUps.ethCovers(swap: "2550000000000000", leaving: "0", held: "5099999999999999"), "the swap takes more than half the ETH")
 check(!RoundUps.ethCovers(swap: "2550000000000000", leaving: "1000000000000000", held: "5100000000000000"), "the ETH the send sends is not counted")
 
-// ── WETH and ETH, one for one (prd §1559) ─────────────────────────────────
+// ── WETH and ETH, one for one ─────────────────────────────────
 // Every vector written by the independent encoder and simulated from the
 // account made a real SafeL2 proxy: deposit() wraps; the WETH's transfer to
 // SwapRouter02 and its unwrapWETH9 unwrap, paying exactly the amount — and
@@ -830,7 +830,7 @@ mutate "any token that arrived is the buy's fill" "$ROUNDUPS" \
   'legs.filter { $0.received && $0.contract == buy.target.contract }' 'legs.filter { $0.received }'
 mutate "the change moves into private per send" "$ROUNDUPS" \
   'have > 0, let need = Decimal(string: threshold), have >= need else' 'have > 0, let need = Decimal(string: threshold), need >= 0 else'
-mutate "a Base send counts on its own count, never Ethereum's (prd §1572)" "$ROUNDUPS" \
+mutate "a Base send counts on its own count, never Ethereum's" "$ROUNDUPS" \
   'chains.contains(chainId) ? chainId : ethereumPool' 'chainId'
 mutate "private money ignores the kill switch (finding 7)" "$ROUNDUPS" \
   'chains.filter { $0 != ethereumPool || (mainnetOn && owner) }' 'chains.filter { $0 != ethereumPool || owner }'

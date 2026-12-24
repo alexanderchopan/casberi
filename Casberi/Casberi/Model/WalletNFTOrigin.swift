@@ -1,6 +1,6 @@
 import Foundation
 
-/// WHERE A RECEIVED NFT CAME FROM (2026-08-26, prd §481) — the rule that
+/// WHERE A RECEIVED NFT CAME FROM (2026-08-26) — the rule that
 /// decides whether an NFT arriving at a watched wallet is an event worth a row.
 ///
 /// ## The gap this closes, and why it is a gap rather than an oversight
@@ -36,7 +36,7 @@ import Foundation
 ///
 /// §387 already ruled it out for the shelf — *"a floor is a bid on the thinnest
 /// book in this app, it moves without you, and it would be a number people
-/// believe (§83) beside art somebody keeps for reasons that aren't the
+/// believe beside art somebody keeps for reasons that aren't the
 /// number."* Two more reasons are specific to the event list:
 ///
 /// 1. **It fails by construction on the case it is aimed at.** A collection
@@ -116,7 +116,7 @@ enum WalletNFTOrigin {
     ///   - ownedContracts: the wallet's non-spam held collections on this
     ///     chain, or **nil when the read failed** — the nil is load-bearing and
     ///     is why every arm below fails OPEN.
-    ///   - picked: the collections chosen for the shelf (§387), as pick keys.
+    ///   - picked: the collections chosen for the shelf, as pick keys.
     ///   - verified: the collections OpenSea has safelisted, as pick keys.
     ///   - knownGood: addresses this wallet has SENT to.
     ///   - signed: whether the wallet sent the transaction this leg rode in on;

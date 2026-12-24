@@ -1,6 +1,6 @@
 import SwiftUI
 
-// **A SOURCE'S ROW LOOKS LIKE ITS APP (prd §1645).** `FeedLook` decides which
+// **A SOURCE'S ROW LOOKS LIKE ITS APP.** `FeedLook` decides which
 // look a row wears; this draws it, in the band's own lead, column and 44pt
 // head, with Casberi's type and inks.
 extension BandRow {
@@ -67,7 +67,7 @@ extension BandRow {
 
     /// A look's one line, for a thread's bubble: its title, and the state
     /// or figure the look carries at the edge. The second line stays on the
-    /// thing's sheet (Home is titles, prd §1497).
+    /// thing's sheet (Home is titles).
     @ViewBuilder
     private func threadBody(_ look: FeedLook) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
@@ -165,7 +165,7 @@ extension BandRow {
         }
     }
 
-    /// A status WORD takes its ink (§1004): red broke, amber waits on you,
+    /// A status WORD takes its ink: red broke, amber waits on you,
     /// green landed, a word with no verdict stays grey.
     private func statusWord(_ status: FeedLook.Status) -> some View {
         Text(verbatim: status.word)
@@ -177,7 +177,7 @@ extension BandRow {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// **A STATE IS SAID ONCE (prd §1818).** A bridge leads its title with
+    /// **A STATE IS SAID ONCE.** A bridge leads its title with
     /// the state so a clamp cannot cut it ("Regressed · quillmark-web"), and
     /// the row draws the same word at the right. Where the two match, the
     /// title gives its clause up. Display only: the stored title is unchanged.

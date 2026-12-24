@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Redaction coverage audit (prd §277).
+"""Redaction coverage audit.
 
 `SecretScan` is well tested — `secret-scan-selftest.py` runs 28 fixtures and a
 mutation pass proving every threshold is load-bearing. All of that proves the
@@ -66,7 +66,7 @@ wolf:
     corpus on their own screen is the one place the text belongs. Scoping by
     registry rather than by field read is what keeps the finding count at the
     handful of places that actually leave.
-  · The on-device model, which is exempt BY RULING (prd §277) — it never
+  · The on-device model, which is exempt BY RULING — it never
     leaves the device, and "what's my wifi password?" is a fair question to
     ask your own corpus.
 
@@ -101,7 +101,7 @@ EGRESS = {
     "ContactEntity.swift":
         "the Addresses entity's subtitle (a contact's newest thing) and the "
         "\"Things with someone\" dialog, both rendered by Siri and Shortcuts "
-        "(prd §1025)",
+        "",
 }
 # `AgentContext.swift`, `MCPServer.swift` and `MCPTools.swift` left this list
 # with the MCP door they served (2026-10-01).

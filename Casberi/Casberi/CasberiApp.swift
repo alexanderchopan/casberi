@@ -43,7 +43,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         // NOTHING STAMPS THE BACKGROUND-LAUNCH FACT HERE, and that absence is
-        // the fix rather than an omission (prd §642). Build 537 read
+        // the fix rather than an omission. Build 537 read
         // `application.applicationState` at this line, on the premise that it
         // separates a background launch from a foreground one. It does not:
         // `applicationState` is derived from the app's SCENES, none of which
@@ -80,7 +80,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return true
     }
 
-    /// Quick actions are delivered to the SCENE's delegate (prd §377).
+    /// Quick actions are delivered to the SCENE's delegate.
     func application(_ application: UIApplication, configurationForConnecting session: UISceneSession,
                      options: UIScene.ConnectionOptions) -> UISceneConfiguration {
         let config = UISceneConfiguration(name: nil, sessionRole: session.role)
@@ -101,7 +101,7 @@ struct CasberiApp: App {
     init() {
         _ = LaunchClock.start   // stamp the earliest app-code moment
         // The Apple Intelligence seat shows only where Private Cloud Compute
-        // answers (prd §833); the catalogue asks through a closure so its
+        // answers; the catalogue asks through a closure so its
         // harnesses can compile it alone.
         BridgeCatalog.privateCloudAvailable = { AskModel.cloudAvailable }
         // No recording outlives its process: a recording Live Activity still
@@ -113,7 +113,7 @@ struct CasberiApp: App {
         // rather than crash-looping if the on-disk store can't open — S0:
         // the app must always launch. `SharedStore.degradeReason` is non-nil
         // when that happened; RootShell flashes it once at first appearance.
-        // Timed in RELEASE too (prd §628): the first phone reading put open →
+        // Timed in RELEASE too: the first phone reading put open →
         // first screen at 1.3s median, and nothing on the device could say how
         // much of that is the store opening. One `Date` around the call and
         // one bounded defaults write, once per process.
@@ -146,19 +146,19 @@ struct CasberiApp: App {
         // Register the wallet background-refresh handler before launch
         // finishes (BGTaskScheduler's requirement). One call, no work — the
         // OS decides if it ever runs; scheduling happens when we background.
-        // Neither on the Mac, which carries no wallet (prd §1893).
+        // Neither on the Mac, which carries no wallet.
         if WalletHere.isOn {
             WalletBackgroundRefresh.register()
-            // The private watch (prd §1562): fresh addresses and approvals
+            // The private watch: fresh addresses and approvals
             // while away, through Tor or not at all.
             PrivateWatchTask.register()
-            // Railgun, while the phone charges (prd §2009 item 4).
+            // Railgun, while the phone charges.
             RailgunSyncTask.register()
             // Aztec deposits, claimed while Casberi is shut.
             AztecClaimTask.register()
         }
         // Publish the container so the background task can sweep the corpus
-        // for notifications (prd §306) with no view above it. Must be the SAME
+        // for notifications with no view above it. Must be the SAME
         // container the UI runs on — see `SharedStore.live`.
         SharedStore.adopt(container)
         // MetricKit, for the same reason as the line below it: a diagnostic
@@ -195,7 +195,7 @@ struct CasberiApp: App {
     @Environment(\.supportsMultipleWindows) private var supportsMultipleWindows
 
     /// The venue the frontmost window would land on `delta` steps along its
-    /// room switcher, or nil if there is nowhere to go (prd §360, 2026-08-11).
+    /// room switcher, or nil if there is nowhere to go (2026-08-11).
     ///
     /// **One function answers both "what does this item do" and "is it live",
     /// which is why it returns the destination rather than a Bool.** Written as
@@ -228,7 +228,7 @@ struct CasberiApp: App {
     }
 
     /// The wallet rail's slots in the order it draws them — "All", then each
-    /// watched wallet — or empty when the rail isn't showing (prd §360).
+    /// watched wallet — or empty when the rail isn't showing.
     ///
     /// Positional against what is on screen, exactly as ⌘1–⌘9 is against
     /// `chipOrder`: ⌥3 must mean the third face you can SEE. The watch list is
@@ -333,8 +333,8 @@ struct CasberiApp: App {
             // `CommandGroup` placement can address it — which hands the
             // shortcut back to this item. Edit → Find is where a Mac user
             // looks for it, and it opens Library with its field focused:
-            // Search is Library's field (prd §1715); Return in it still hands
-            // the words to Find (§215).
+            // Search is Library's field; Return in it still hands
+            // the words to Find.
             CommandGroup(after: .pasteboard) {
                 Button("Find…") {
                     guard let chrome = focusedChrome, let scene = focusedScene else { return }
@@ -349,7 +349,7 @@ struct CasberiApp: App {
                 }
                 .keyboardShortcut("r", modifiers: .command)
             }
-            // The demo's way out on the Mac (prd §1405): its mark is the
+            // The demo's way out on the Mac: its mark is the
             // window title, which cannot be pressed.
             CommandGroup(after: .appInfo) {
                 Button("Exit Demo") { focusedChrome?.demoExitRequest += 1 }
@@ -357,7 +357,7 @@ struct CasberiApp: App {
             }
             CommandGroup(replacing: .appSettings) {
                 Button("Settings…") {
-                    // Casberi's own settings: the Account page (prd §1808).
+                    // Casberi's own settings: the Account page.
                     focusedChrome?.openSettings()
                 }
                 .keyboardShortcut(",", modifiers: .command)
@@ -370,13 +370,13 @@ struct CasberiApp: App {
                 }
                 .keyboardShortcut("[", modifiers: .command)
             }
-            // ⌘1–⌘5 open the tabs (prd §1402, §1422; ⌘1–⌘9 switched the
+            // ⌘1–⌘5 open the tabs (⌘1–⌘9 switched the
             // source chip in that position from 2026-07-28, Safari's
             // numbered-tab grammar, against `chipOrder`). The rail is the
             // phone's tab bar — Feed · Wallet · Move · Library · Search — so
             // the keys name what the rail shows, in the bar's order, through
             // the one door every tab press takes (`PlaceTab.open`). A key may
-            // not outlive its control (§360): no chip strip, no key past the
+            // not outlive its control: no chip strip, no key past the
             // last tab.
             CommandGroup(after: .toolbar) {
                 ForEach(Array(PlaceTab.shown.enumerated()), id: \.element) { i, tab in
@@ -387,9 +387,9 @@ struct CasberiApp: App {
                     .keyboardShortcut(KeyEquivalent(Character("\(i + 1)")), modifiers: .command)
                 }
             }
-            // ⌘⌥1–⌘⌥4 — the verbs of the thing open in the pane (prd §1404),
+            // ⌘⌥1–⌘⌥4 — the verbs of the thing open in the pane,
             // the pane's header row from the keyboard. Positional, as the
-            // row reads; disabled past the row's end (§360).
+            // row reads; disabled past the row's end.
             CommandGroup(after: .toolbar) {
                 ForEach(1...4, id: \.self) { n in
                     let verbs = focusedChrome?.paneVerbs ?? []
@@ -402,7 +402,7 @@ struct CasberiApp: App {
                 }
             }
             // ⌘⇧[ / ⌘⇧] — one room left or right INSIDE a folded category
-            // (prd §360, 2026-08-11). Safari's own adjacent-tab pair, and the
+            // (2026-08-11). Safari's own adjacent-tab pair, and the
             // grammar ⌘1–⌘9 above already borrowed: those nine reach the chip
             // STRIP, which since §351 folds a whole category behind one chip,
             // so until now the seats behind that chip — every market venue,
@@ -427,10 +427,10 @@ struct CasberiApp: App {
                 .keyboardShortcut("]", modifiers: [.command, .shift])
                 .disabled(venueNeighbour(1) == nil)
             }
-            // ⌥1–⌥7 — the wallet the room is scoped to (prd §360). "All" is
+            // ⌥1–⌥7 — the wallet the room is scoped to. "All" is
             // always ⌥1, then one key per watched wallet in rail order, so the
             // run is `WalletStore.watchLimit + 2` long (your account rides
-            // outside the limit, prd §1442l) and never grows.
+            // outside the limit) and never grows.
             //
             // OPTION, not command: ⌘1–⌘9 is spent on the chip strip, and these
             // two runs must not be the same key doing different things
@@ -439,7 +439,7 @@ struct CasberiApp: App {
             // every item here disables unless the rail is drawn AND
             // `shellChromeClear` — a disabled item's key equivalent falls
             // through to the responder chain, so the composer keeps its keys.
-            // None on the Mac, which carries no wallet (prd §1893).
+            // None on the Mac, which carries no wallet.
             CommandGroup(after: .toolbar) {
                 if WalletHere.isOn {
                 ForEach(1...(WalletStore.watchLimit + 2), id: \.self) { n in
@@ -487,7 +487,7 @@ struct CasberiApp: App {
                     .keyboardShortcut(.return, modifiers: [])
                     .disabled(!(focusedChrome?.canWalk ?? false)
                               || focusedChrome?.walkSelected == nil)
-                // QUICK LOOK, on Space (prd §631) — the key Finder and Mail
+                // QUICK LOOK, on Space — the key Finder and Mail
                 // both spend on exactly this. Enabled only for the kinds that
                 // HAVE a document behind them (`MacRowHandoff.isPeekable`:
                 // screenshots and files), which is what leaves Space as the
@@ -499,7 +499,7 @@ struct CasberiApp: App {
                               || focusedChrome?.walkSelected == nil
                               || !(focusedChrome?.walkPeekable ?? false))
                 // ⌘C takes the walked row — its link when it has one, its
-                // words when it doesn't (prd §631). The list selection owning
+                // words when it doesn't. The list selection owning
                 // ⌘C is the Mac idiom (Mail copies the message, Finder the
                 // file), and the hazard it has to clear is swallowing ⌘C from
                 // a text selection. MEASURED rather than assumed: every one of

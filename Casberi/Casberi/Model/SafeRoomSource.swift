@@ -153,7 +153,7 @@ enum SafeRoomSource {
     }
 }
 
-// MARK: - The Safe pick's roster (prd §1614)
+// MARK: - The Safe pick's roster
 
 extension SafeRoomSource {
     /// Every Safe you hold a key to, your account first (`yours`, read by
@@ -188,7 +188,7 @@ extension SafeRoomSource {
     }
 }
 
-/// Your account as a Safe, read once the Safe pick's box stands (prd §1614):
+/// Your account as a Safe, read once the Safe pick's box stands:
 /// its keys from what this phone knows, its owners and threshold off Base.
 /// Never in a body — the recovery key is a Keychain item and the rest is a
 /// chain read.

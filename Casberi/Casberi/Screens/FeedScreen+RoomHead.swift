@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 
 // The room's head: the memoised heads, the kind tiles, the per-source heads, split out of
-// FeedScreen.swift (prd §718). Nothing here changed but the file it lives
+// FeedScreen.swift. Nothing here changed but the file it lives
 // in and, where another file reads a member, its access level.
 extension FeedScreen {
     // MARK: - The room's head, memoised
@@ -22,18 +22,18 @@ extension FeedScreen {
         let topicMap: FeedInsight.TopicMap?
         let distribution: FeedInsight.Distribution?
         /// Whether the feeds behind a reading room are still answering
-        /// (2026-08-23, prd §455). Cached HERE rather than in a task of its
+        /// (2026-08-23). Cached HERE rather than in a task of its
         /// own because it has exactly this lifecycle — recompute when the
         /// room, the pull or the room's contents move — and because
         /// `FeedFreshness` is not `@Observable`, so a body read would never
         /// refresh itself and would copy its whole record dictionary once per
         /// followed feed per body pass.
         var feedHealth: FeedRoomHealth.Standing? = nil
-        /// A head that had only its sentence (prd §760). Held as the head rather
+        /// A head that had only its sentence. Held as the head rather
         /// than as the string so the balance mask is read when it is drawn.
         var quietHead: SourceHead? = nil
         /// The picked app's own head, when the Wallet's menu picks an app that
-        /// has one (prd §1048d): drawn in the Wallet's box in place of the
+        /// has one: drawn in the Wallet's box in place of the
         /// balance, so Safe's co-signers or a card's spending stay one pick
         /// away after their rooms folded in.
         var seatHead: SourceHead? = nil
@@ -90,12 +90,12 @@ extension FeedScreen {
                 // almost always lands the row that changed it, and because the
                 // alternative is recomputing the whole chain on a timer.
                 String(chrome.roomRevision),
-                // Privy's balances land no row (prd §803c), so its store's
+                // Privy's balances land no row, so its store's
                 // revision re-keys its head and nobody else's — scoped to its
                 // own room, because `identity` reads an `@Observable` and this
                 // key is evaluated from every room's body (PERF 2026-09-01).
                 source == PrivyHomeFeed.source ? PrivyHomeStore.identity : "",
-                // **AN APP PICK IN A MERGED ROOM (prd §1048d).** `selectedWallet`
+                // **AN APP PICK IN A MERGED ROOM.** `selectedWallet`
                 // reads nil for one, so the pick re-keys here, and a Privy pick
                 // carries Privy's store revision as its own room did.
                 RoomAccounts.isSeat(chrome.roomScope(source)) ? (chrome.roomScope(source) ?? "") : "",
@@ -165,7 +165,7 @@ extension FeedScreen {
     /// A shared read is only free while somebody else is paying for it; the
     /// guard in the body below is what replaces the subsidy.
     /// **THE EMPTINESS TERM SHORT-CIRCUITS ON WHAT IS ALREADY DRAWN (PERF
-    /// 2026-09-04, prd §600).** This key is evaluated on EVERY body pass — that
+    /// 2026-09-04).** This key is evaluated on EVERY body pass — that
     /// is what a `.task(id:)` key is — and `things.isEmpty` is the `@Query`
     /// getter, so asking it materialised the room every time, twice per pass
     /// (both nets share this key). It was added on 2026-09-03 with §592's
@@ -213,7 +213,7 @@ extension FeedScreen {
         return base + (drawn || !things.isEmpty ? "|rows" : "|empty")
     }
 
-    /// The room's ENTIRE contents, for the head alone (prd §600, 2026-09-04).
+    /// The room's ENTIRE contents, for the head alone (2026-09-04).
     ///
     /// **This is the other half of `sourceRoomFetchLimit`, and neither half is
     /// correct without it.** The 2026-08-14 ruling refused a permanent bound on
@@ -281,7 +281,7 @@ extension FeedScreen {
         // (liveness corollary 6 — the one the audit's check 6 exists for, and
         // the reason a PERF change that moves a fetch is always also a liveness
         // change).
-        // THE WHOLE ROOM, never the bounded list (prd §600) — see
+        // THE WHOLE ROOM, never the bounded list — see
         // `fullRoomRows`. This is what lets the query above carry a
         // `fetchLimit` without the head describing a truncated room, which is
         // the entire objection the 2026-08-14 ruling raised.
@@ -289,7 +289,7 @@ extension FeedScreen {
         let base = fullRoomRows(fallback: onScreen)
         let rows = base
         let head = sourceHead(rows)
-        // A quiet head yields only where a cover can carry its line (§906).
+        // A quiet head yields only where a cover can carry its line.
         let quiet = head?.quietLine != nil && Shape(source: source).carriesCover
         var computed = RoomHeads(
             sourceHead: quiet ? nil : head,
@@ -369,7 +369,7 @@ extension FeedScreen {
 
         // A live-room source paints its book above, so the corpus being
         // empty is NOT an empty room — "Let's fill this feed" over a
-        // full market book would be nonsense (prd §234).
+        // full market book would be nonsense.
         // `hasSurfaced` short-circuits — no full `Corpus.surfaced` alloc
         // just to test emptiness (PERF 2026-07-29), and it was allocated
         // twice here per body eval.
@@ -392,25 +392,25 @@ extension FeedScreen {
         // §816, reversing §815's deletion).
         case stripe(StripeRoom)
         case polar(PolarRoom)
-        // Dodo Payments (2026-09-01, prd §558) — the third Merchant of Record,
+        // Dodo Payments (2026-09-01) — the third Merchant of Record,
         // and the only one whose head may state a revenue figure: its bridge
         // lands EVERY succeeded payment, so the sample is the population. See
         // `DodoPaymentsRoom`'s type doc for why Stripe's identical refusal
         // still stands.
         case dodoPayments(DodoPaymentsRoom)
-        // Walletbeat (prd §419) — the only head here whose subject is not the
+        // Walletbeat — the only head here whose subject is not the
         // person's own data at all, but somebody else's review of the software
         // they use. It reads stored ratings beside the landed rows.
         case walletbeat(WalletbeatRoom)
-        // L2BEAT (prd §428) — Walletbeat's twin one layer down: somebody else's
+        // L2BEAT — Walletbeat's twin one layer down: somebody else's
         // review of the RAILS the person's money sits on, rather than of their
         // own data. It reads stored assessments beside the landed rows.
         case l2beat(L2beatRoom)
-        // CardPointers (prd §420) — the offers on your cards, led by the one
+        // CardPointers — the offers on your cards, led by the one
         // that runs out soonest. The only head here whose subject is a
         // DEADLINE somebody else set.
         case cardPointers(CardPointers.Room)
-        // Ethrex Hegotá deliberately has NO case here (prd §500). Its room is
+        // Ethrex Hegotá deliberately has NO case here. Its room is
         // four sections of its own — figure, rail, switcher, list — which is
         // what Wallet does, and what keeps its rails on the ROOM's insets
         // rather than a card's.
@@ -421,32 +421,32 @@ extension FeedScreen {
         // composition strip, which is where they belong.
         // Privacy Pools, Railgun and Safe have NO case since prd §1738: they
         // are no pick in the Wallet's menu, so no box could draw their head.
-        // ONE case for every onchain card (prd §858). The
+        // ONE case for every onchain card. The
         // seat rides along because `CardSpendRoomCard` needs it for the mark
         // and `openNewest` needs it for the lookup — the room itself is
         // seat-agnostic and must stay that way.
         case cardSpend(CardSpendRoom, seat: String)
-        // Privy (prd §803c) — the apps that made you a wallet, and what the
+        // Privy — the apps that made you a wallet, and what the
         // chain says is in them. Composed from `PrivyHomeStore`, because a
         // balance is chain state and lands no row.
         case privy(PrivyHomeFeed.Room)
-        // X (2026-08-13, prd §375) — the first head over an IMPORT rather than
+        // X (2026-08-13) — the first head over an IMPORT rather than
         // a live bridge, and the first that displaces a card the room already
         // drew (`FeedInsight.topicMap`). It declines under `XRoom`'s floors so
         // a shallow archive keeps the treemap; see that type's own note for
         // why the year rows carry each year's subject.
-        // The journal and agent rooms had heads here (§398, §457) — a strip of
+        // The journal and agent rooms had heads here — a strip of
         // years, a strip of months — DELETED in prd §832 (user: "those charts
         // we have at their head is kind of useless"): they lead with their
         // newest entry or conversation, the one template.
 
-        /// THE HEAD'S SENTENCE, WHEN THE SENTENCE IS ALL IT HAS (prd §760, user:
+        /// THE HEAD'S SENTENCE, WHEN THE SENTENCE IS ALL IT HAS (user:
         /// "the cover should always be there"). A head with no rows, no axis and
         /// no strip is a line of words in a box the height of the wallet head,
         /// so the room leads with its newest thing as the cover instead, and
         /// this sentence rides under it. Nil for a head that draws anything
         /// else, which keeps its card. Walletbeat and L2BEAT always keep theirs:
-        /// the directory link is the room's only door to that screen (§421).
+        /// the directory link is the room's only door to that screen.
         var quietLine: String? {
             let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
             switch self {
@@ -478,14 +478,14 @@ extension FeedScreen {
     }
 
     /// True when this room draws no `SourceHead`, so a card that would
-    /// otherwise be a SECOND lead can stand down (prd §401).
+    /// otherwise be a SECOND lead can stand down.
     ///
     /// Deliberately re-composes rather than caching: `sourceHead` is already
     /// evaluated once per body pass for the head itself, both sides are pure
     /// over the same array, and a cached flag is one more thing that can
     /// disagree with what actually drew.
     private var sourceHeadIsAbsent: Bool {
-        // A quiet head draws no card (prd §760), so it is absent here too.
+        // A quiet head draws no card, so it is absent here too.
         sourceHead(liveVisible()).map { $0.quietLine != nil } ?? true
     }
 
@@ -505,20 +505,20 @@ extension FeedScreen {
             return L2beatRoomSource.compose(things: visible).map { .l2beat($0) }
         case CardPointersRoomSource.source:
             return CardPointersRoomSource.compose(things: visible).map { .cardPointers($0) }
-        // The onchain cards (prd §858). Same head, same judgements — the
+        // The onchain cards. Same head, same judgements — the
         // only thing that differs is which rows it reads and whose mark it
         // wears.
         case MetaMaskCardRoomSource.source:
             return MetaMaskCardRoomSource.compose(things: visible)
                 .map { .cardSpend($0, seat: MetaMaskCardRoomSource.source) }
-        // ether.fi Cash (prd §868). Same head again — what
+        // ether.fi Cash. Same head again — what
         // differs is that this room is SHARED with the staking half of the
         // seat, so its source declines the unstake and risk rows rather than
         // counting them as spends it could not price (`CardSpendSeat`).
         case EtherFiCashRoomSource.source:
             return EtherFiCashRoomSource.compose(things: visible)
                 .map { .cardSpend($0, seat: EtherFiCashRoomSource.source) }
-        // The fourth (prd §1311): the same head, counting DAYS — its card
+        // The fourth: the same head, counting DAYS — its card
         // settles once a day, so each row is a day's total.
         case PlasmaOneRoomSource.source:
             return PlasmaOneRoomSource.compose(things: visible)
@@ -535,7 +535,7 @@ extension FeedScreen {
     /// separator, edge-to-edge — the card owns its own padding).
     @ViewBuilder
     func insightSection<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        // A hero is the box (prd §1403): the pane's where there is one.
+        // A hero is the box: the pane's where there is one.
         if roomBoxPlace != .listWithoutBox {
         Section {
             content()

@@ -13,12 +13,12 @@ import Foundation
 /// key, no account and one request — so the branch that fixes TikTok is the
 /// same branch that improves YouTube, Vimeo, SoundCloud and the rest.
 ///
-/// DELIBERATELY NOT A BRIDGE (prd §244). Nothing is connected, nothing syncs,
+/// DELIBERATELY NOT A BRIDGE. Nothing is connected, nothing syncs,
 /// there is no catalog seat and nothing for `catalog-sync.sh` to keep in step
 /// with the website. This is a better READ of a link the person already saved,
 /// which is why it lands in the enrichment chain and not in `BridgeCatalog`.
 /// It is also the whole of what TikTok honestly offers us: their export is
-/// 1–4 days stale (declined, prd §36), they have never had RSS, their Display
+/// 1–4 days stale (declined), they have never had RSS, their Display
 /// API reads only the authenticated account's own posts, and the EEA Data
 /// Portability API needs a server this app doesn't have yet.
 ///
@@ -82,7 +82,7 @@ enum OEmbed {
     /// here — this table is for sites the generic path reads badly.
     private static let endpoints: [(hosts: [String], endpoint: String)] = [
         (["tiktok.com"],              "https://www.tiktok.com/oembed"),
-        // NOT INSTAGRAM — added 2026-07-31 (prd §245), removed 2026-08-02.
+        // NOT INSTAGRAM — added 2026-07-31, removed 2026-08-02.
         //
         // The entry was taken while its fields were in doubt, on the reasoning
         // that the cost of being wrong was zero. The doubt is now settled by
@@ -163,7 +163,7 @@ enum OEmbed {
     ///
     /// `resolve` collapses every failure into nil, which is right for
     /// enrichment — a link keeps the title it has either way. It is wrong for a
-    /// caller that wants to know WHY (2026-08-05, prd §307): a 404 or 410 from
+    /// caller that wants to know WHY (2026-08-05): a 404 or 410 from
     /// these hosts means the post is gone for good, a 403 means it went
     /// private, and an unreachable network means try later. Those are three
     /// different facts about the person's own corpus and only the last is worth

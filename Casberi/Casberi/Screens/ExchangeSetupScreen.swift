@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// Connecting an exchange, read-only (2026-07-21, prd §163). One screen,
+/// Connecting an exchange, read-only (2026-07-21). One screen,
 /// every venue (Kraken/Coinbase, then Binance/Gemini Exchange added
 /// 2026-07-27) — the steps differ only in what the venue calls its
 /// permissions.
@@ -33,7 +33,7 @@ struct ExchangeSetupScreen: View {
     /// triggers a re-render, with no state var of our own to fall out of sync.
     private var connected: Bool { ExchangeBridge.credentials(venue) != nil }
 
-    /// The credentials door, open (prd §186).
+    /// The credentials door, open.
 
     /// The page's one presentation (`AccountPage.sheet`).
     @State private var sheet: AccountPageSheet?
@@ -160,7 +160,7 @@ struct ExchangeSetupScreen: View {
         }
     }
 
-    /// The ONE thing left to say after the door (prd §220). Named per venue,
+    /// The ONE thing left to say after the door. Named per venue,
     /// because the permission a person has to find is named differently in each
     /// dashboard and "give it read access" helps nobody standing in front of a
     /// list of checkboxes — that difference is the only reason this is a
@@ -188,7 +188,7 @@ struct ExchangeSetupScreen: View {
         }
     }
 
-    /// A hand-rolled control must state its own disabled state (§83); the slab
+    /// A hand-rolled control must state its own disabled state; the slab
     /// field does that for us now, so this is just the arm condition.
     private var armed: Bool {
         !checking

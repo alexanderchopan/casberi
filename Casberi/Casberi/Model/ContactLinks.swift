@@ -1,7 +1,7 @@
 import Foundation
 
 /// The link ledger — the ONE thing the Addresses room persists that no seat
-/// already holds (prd §916, `docs/specs/addresses-spec.md` section 2.3).
+/// already holds (`docs/specs/addresses-spec.md` section 2.3).
 ///
 /// A `ContactLink` says two identity keys belong to one contact, and HOW the
 /// app knows it (`LinkTier`). The keys are `Identity.key`'s canonical form
@@ -52,7 +52,7 @@ struct ContactLink: Codable, Equatable, Hashable {
 
     /// The one private key shape: an Apple contact. `CNContact.identifier` is
     /// not stable across devices, and the mirror ledger carries addresses,
-    /// never anybody's phone book (§169) — so an edge touching one never
+    /// never anybody's phone book — so an edge touching one never
     /// leaves the device.
     static let privatePrefix = "contact:"
     var isPublic: Bool {

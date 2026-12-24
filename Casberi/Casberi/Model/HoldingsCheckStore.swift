@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// What the holdings check has found (prd §1825), and the runner that asks.
+/// What the holdings check has found, and the runner that asks.
 /// One wallet at a time, after the holdings read that named it, never more
 /// than once a holdings window. A check that cannot run says so on the rows
 /// it would have proven ("Not checked against Ethereum", 2026-12-08,

@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # ENS renew self-test — the SHIPPED encoding behind the renew card (prd §540,
-# paid in a stablecoin since ENSv2, prd §1585):
+# paid in a stablecoin since ENSv2):
 #
 #   Casberi/Casberi/Model/ENSRenew.swift
 #     — calldata / priceCalldata / isRenewableCalldata  (the ABI bytes)
@@ -77,7 +77,7 @@ strip "$CARD" > "$TMP/card.stripped"
 for verb in eth_sendTransaction eth_sendRawTransaction personal_sign eth_sign signTypedData; do
   if grep -q "$verb" "$TMP/renew.stripped" "$TMP/prepare.stripped" "$TMP/card.stripped"; then
     echo "✗ the ENS renew path names '$verb' — this surface PREPARES a"
-    echo "  transaction and hands it over (§112). It must never submit or sign one."
+    echo "  transaction and hands it over. It must never submit or sign one."
     exit 1
   fi
 done

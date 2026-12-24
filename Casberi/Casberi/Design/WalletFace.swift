@@ -15,7 +15,7 @@ struct WalletFace: View {
     /// The stored hex address — the stable identity (labels are free text).
     let address: String
     var size: CGFloat = 36
-    /// Circle instead of the app-icon squircle (prd §182, 2026-07-22) — the
+    /// Circle instead of the app-icon squircle (2026-07-22) — the
     /// wallet manager's roster mock showed round faces (the "a person, not an
     /// icon" read a roster of PEOPLE wants), and every other use of this view
     /// — rename rows, the switcher chips, transfer stages — keeps the squircle
@@ -23,12 +23,12 @@ struct WalletFace: View {
     /// the clip shape changes, so a wallet's face is still recognizably itself
     /// in both places.
     var circular = false
-    /// **WHERE NO NAME STANDS BESIDE IT, THE FACE SAYS WHO (prd §1388).**
+    /// **WHERE NO NAME STANDS BESIDE IT, THE FACE SAYS WHO.**
     /// §483's one mark depends on a caption; the rooms tray draws its
-    /// wallets as bare discs (§1133c), where four silhouettes read as four
+    /// wallets as bare discs, where four silhouettes read as four
     /// failed loads. There the glyph gives way to the wallet's monogram on
     /// the same tinted ground: a named wallet's initials, an unnamed one's
-    /// last four (§1375). Nil everywhere a name is drawn beside the face.
+    /// last four. Nil everywhere a name is drawn beside the face.
     var monogram: String? = nil
 
     /// The monogram for a label, else for the address: "EV" for Everyday,
@@ -50,13 +50,13 @@ struct WalletFace: View {
     }
 
     /// A watched wallet's resolved picture, else the one a counterparty set
-    /// with its name (`AddressNames`, prd §1552). Display only: nothing asks.
+    /// with its name (`AddressNames`). Display only: nothing asks.
     static func avatar(for address: String) -> String? {
         WalletStore.shared.avatarURL(for: address) ?? AddressNames.shared.avatar(for: address)
     }
 
-    /// The face says WHO, not just which: yours, or a picture someone set
-    /// (§1552). A row leads with a counterparty only when this holds, so a
+    /// The face says WHO, not just which: yours, or a picture someone set.
+    /// A row leads with a counterparty only when this holds, so a
     /// stranger's tinted mark never displaces your own wallet's face.
     @MainActor
     static func hasPicture(_ address: String) -> Bool {
@@ -64,7 +64,7 @@ struct WalletFace: View {
             || HolderPhotos.shared.photo(for: address) != nil
     }
 
-    /// **YOUR OWN ACCOUNT WEARS YOUR FACE (prd §1487, user: "shouldn't we
+    /// **YOUR OWN ACCOUNT WEARS YOUR FACE (user: "shouldn't we
     /// use the avatar that a person picked for the app").** The photo you
     /// picked, else the app's mark: `YouFace`, the tab bar's, so the account
     /// and the You it belongs to are one face. Every other address keeps its
@@ -80,7 +80,7 @@ struct WalletFace: View {
     private var addressFace: some View {
         identicon
             .overlay {
-                // The card's photo of whoever holds this address (prd §1967)
+                // The card's photo of whoever holds this address
                 // leads: a picture you keep of them over one they published.
                 if let held = HolderPhotos.shared.photo(for: address) {
                     Image(uiImage: held).resizable().scaledToFill()
@@ -171,7 +171,7 @@ struct WalletFace: View {
         return Color(hue: hue, saturation: 0.68, brightness: 0.78)
     }
 
-    /// **A PERSON, NOT A PATTERN** (prd §483, 2026-08-26, user: *"these colored
+    /// **A PERSON, NOT A PATTERN** (2026-08-26, user: *"these colored
     /// circles end up looking like bullets or buttons and not necessarily
     /// accounts"*, then *"i think silhouette is best"*).
     ///
@@ -216,7 +216,7 @@ struct WalletFace: View {
         return ground
             .overlay {
                 if let monogram {
-                    // The name, where none stands beside the face (prd §1388):
+                    // The name, where none stands beside the face:
                     // two letters at the glyph's size, four a step smaller.
                     Text(verbatim: monogram)
                         .font(.system(size: size * (monogram.count > 2 ? 0.3 : 0.4), weight: .semibold,
@@ -260,7 +260,7 @@ struct WalletFace: View {
 /// loads through `RemoteImageLoader` with `viaTor`, on the host's circuit,
 /// and the identicon shows through until it lands or if it never does.
 ///
-/// The hatch (prd §171, 2026-07-22): a resolved ENS avatar doesn't pop over
+/// The hatch (2026-07-22): a resolved ENS avatar doesn't pop over
 /// the identicon, it settles onto it — a crossfade with a touch of scale, the
 /// wallet introducing itself. The moment is real (a name resolved just now),
 /// which is the only kind of moment §79 lets us animate.

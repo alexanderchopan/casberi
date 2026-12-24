@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **THE FOLLOW MARK (prd §1230)**: the one control at the end of every add
+/// **THE FOLLOW MARK**: the one control at the end of every add
 /// tray's row — a plus in the tint that turns into a quiet check once
 /// followed (or tracked). Markets' star, the trays' hand-drawn pluses and
 /// checks all draw this, so "follow" looks the same wherever it is offered.

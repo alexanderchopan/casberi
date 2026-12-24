@@ -1,6 +1,6 @@
 import Foundation
 
-/// ONE ROW PER THING YOU BUILD OR READ (prd §1079).
+/// ONE ROW PER THING YOU BUILD OR READ.
 ///
 /// A merged room lists every app's rows by day, so the things those rows are
 /// ABOUT repeat: a pull request is opened, reviewed, commented on and merged,
@@ -41,7 +41,7 @@ enum ObjectFold {
             switch room {
             // Build was Work until the six categories (2026-12-05).
             case "Build", "Work": self = .work
-            // Media folds its Read half's articles (prd §1204): Reading
+            // Media folds its Read half's articles: Reading
             // folded into it, and the fold reads only those rows.
             case "Reading", "Media": self = .reading
             default:        return nil

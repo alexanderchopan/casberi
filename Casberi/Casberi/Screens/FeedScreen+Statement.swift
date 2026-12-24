@@ -167,7 +167,7 @@ extension FeedScreen {
 
     /// One charge in Places' History: the place's face and name, its day
     /// and what paid it, the dollars. It opens the place's charges in a tray.
-    /// A Feed row is its own door and draws no chevron (prd §1272).
+    /// A Feed row is its own door and draws no chevron.
     func statementChargeRow(_ charge: Spending.Charge, place: Spending.Place?, mask: String?) -> some View {
         let line = [Self.statementDay(charge.at), charge.via].compactMap { $0 }.joined(separator: " · ")
         let face = place ?? Spending.Place(name: charge.place, usd: charge.usd, count: 1, address: charge.address)
@@ -202,7 +202,7 @@ extension FeedScreen {
         let now = SpendingReading.clock(month: reading.month, now: .now)
         // **MOCKUP A (user, 2026-12-07: "for fees lets do A"):** what the
         // window is, the figure, its sends, then the comparison on its own
-        // line, green when fees came down; the window trails (prd §1731).
+        // line, green when fees came down; the window trails.
         let charted = page.feesRunning.contains(where: { $0.running.count > 1 }) && page.feesTotal > 0
         let noSends = reading.read && page.fees.isEmpty
         VStack(alignment: .leading, spacing: DSBubble.gap) {
@@ -310,7 +310,7 @@ extension FeedScreen {
                          line: Text(verbatim: Self.statementSends(network.count) + each + percent)) {
             Self.feeNetworkMark(network.name)
         } trailing: {
-            // Under a cent is "<1¢", never "$0.00" (§83).
+            // Under a cent is "<1¢", never "$0.00".
             Text(verbatim: mask ?? (network.usd < 0.01 ? Self.spendingFeeEach(network.usd)
                                                        : AppleWalletRoom.money(network.usd, "USD")))
                 .dsText(.price20).monospacedDigit().foregroundStyle(DS.textPrimary)

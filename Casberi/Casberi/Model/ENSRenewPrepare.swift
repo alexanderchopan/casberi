@@ -1,15 +1,14 @@
 import Foundation
 import SwiftData
 
-/// The reads behind the renew card (2026-08-31, prd §540; stablecoins since
-/// ENSv2, prd §1585) — `ENSRenew` is the pure half and this is the half that
+/// The reads behind the renew card (2026-08-31; stablecoins since
+/// ENSv2) — `ENSRenew` is the pure half and this is the half that
 /// talks to a chain.
 ///
 /// Every call is a keyless JSON-RPC READ on the mainnet hosts
 /// `WalletApprovals` already measured and `NetworkReach` already declares — no
 /// new host, no key, and nothing here can move funds. What it produces is a
-/// quote and a payload; a signature happens in the person's own wallet
-/// (§112).
+/// quote and a payload; a signature happens in the person's own wallet.
 enum ENSRenewPrepare {
 
     /// `.eth` is on Ethereum mainnet and nowhere else.

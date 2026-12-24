@@ -1,4 +1,4 @@
-// The steps a send shows (prd §1700w): checked, proving, handed to Aztec,
+// The steps a send shows: checked, proving, handed to Aztec,
 // then done or failed — each posted once, in order, only for a watched send.
 //
 //   node test/steps.test.mjs            the checks

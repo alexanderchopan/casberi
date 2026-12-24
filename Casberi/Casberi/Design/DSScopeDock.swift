@@ -1,10 +1,10 @@
 import SwiftUI
 
 /// A directory's category tiles on the PHONE'S BOTTOM LINE, in a glass capsule
-/// beside the seat (prd §960, a tester via the user: "the category chips
+/// beside the seat (a tester via the user: "the category chips
 /// should be at the bottom b/c you can't reach them at the top").
 ///
-/// The room faces' arrangement (§935): the capsule starts where the seat
+/// The room faces' arrangement: the capsule starts where the seat
 /// ends and shares its centre line, so the bottom of the screen is one row —
 /// the face, then the tiles, scrolling sideways. It costs no height: a pushed
 /// screen's `dsSeatClearance` already keeps its last row off that line, and
@@ -15,7 +15,7 @@ import SwiftUI
 /// false there and the caller keeps its strip inline. Both callers ask that
 /// ONE question, so the inline strip and the capsule can never both draw.
 ///
-/// **It stands down while the keyboard is up (prd §865)**: the keyboard
+/// **It stands down while the keyboard is up**: the keyboard
 /// covers the seat, and the capsule is the seat's row. Not by
 /// `dsStaysUnderKeyboard` — that belongs to the dock's two files, because on
 /// a scroll view it pins the content under the keyboard (`dock-selftest.sh`).
@@ -23,13 +23,13 @@ struct DSScopeDock<Scope: DSTileScope>: ViewModifier {
     let sections: [Scope]
     let active: Scope
     var attention: Set<Scope> = []
-    /// Tiles that are verbs (Markets' Add, prd §1081): tint, never lit.
+    /// Tiles that are verbs (Markets' Add): tint, never lit.
     var verbs: Set<Scope> = []
     /// How far the content's bottom stands above the safe area's: a pushed
     /// screen stops at its seat clearance, a room's page (the Tokens packs)
     /// reaches the safe area itself, so it passes 0.
     var clearance: CGFloat = DSDock.seatClearance
-    /// A tile's press-and-hold act (Notes' held New records, prd §970), as
+    /// A tile's press-and-hold act (Notes' held New records), as
     /// the inline tiles carry it.
     var hold: DSScopeTiles<Scope>.Hold? = nil
     let onPick: (Scope) -> Void
@@ -49,7 +49,7 @@ struct DSScopeDock<Scope: DSTileScope>: ViewModifier {
     }
 
     /// Every tile a verb: the place's filters are elsewhere (Sources' and
-    /// Apps' counts in the box, prd §1138), so the bar holds only acts.
+    /// Apps' counts in the box), so the bar holds only acts.
     private var onlyVerbs: Bool {
         !sections.isEmpty && sections.allSatisfy { verbs.contains($0) }
     }
@@ -62,7 +62,7 @@ struct DSScopeDock<Scope: DSTileScope>: ViewModifier {
                     .padding(.horizontal, DS.Space.s1)
                     .frame(height: Self.height)
                     // A bar of verbs alone (Sources' Add · Search, Apps'
-                    // Search, prd §1138) is as wide as its tiles and stands
+                    // Search) is as wide as its tiles and stands
                     // at the trailing edge: there is nothing to scroll.
                     .fixedSize(horizontal: onlyVerbs, vertical: false)
                     .clipShape(Capsule())

@@ -14,7 +14,7 @@ import UIKit
 /// 2. `UIApplication.didEnterBackgroundNotification` — if we made it to a
 ///    clean background handoff, we weren't killed mid-setup.
 ///
-/// 3. **Still running `survivalProof` seconds later (prd §607).** Both signals
+/// 3. **Still running `survivalProof` seconds later.** Both signals
 ///    above are EVENTS, and on a Mac neither is reliable. A Catalyst app whose
 ///    window stays open never backgrounds — a person can run it for days
 ///    without one — so signal 2 is effectively iOS-only in practice, and

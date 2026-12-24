@@ -1,6 +1,6 @@
 import Foundation
 
-/// WHEN EACH WORD OF A VOICE NOTE WAS SAID (prd §987) — the transcript read
+/// WHEN EACH WORD OF A VOICE NOTE WAS SAID — the transcript read
 /// back off the kept audio file, one entry per word, so the sheet can light
 /// the words as they play and a tap on a word can seek to it.
 ///
@@ -80,7 +80,7 @@ struct VoiceTimeline: Codable, Equatable {
     }
 
     /// May the whole-file reading `new` replace the live words `old`
-    /// (prd §987)? Only when it says something, says something different,
+    /// ? Only when it says something, says something different,
     /// and has at least half as many words: a reading in the wrong language,
     /// or of a file that decoded short, must never eat what was heard live.
     static func replaces(_ old: String, with new: String) -> Bool {
@@ -122,7 +122,7 @@ struct VoiceTimeline: Codable, Equatable {
     }
 }
 
-/// A recording's LENGTH as the row and the player say it (prd §987): "0:07",
+/// A recording's LENGTH as the row and the player say it: "0:07",
 /// "4:32", "1:02:05". Whole seconds, rounded down while playing so the clock
 /// never shows a second that has not happened, and rounded to nearest for a
 /// length, so a 6.9s note does not read "0:06".

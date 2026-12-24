@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Shield bridge self-test (prd §1700b, §1700d, §1700e) — the words Casberi
+# Shield bridge self-test — the words Casberi
 # writes to Shield's contracts and the guards around them:
 #
 #   Casberi/Casberi/Model/Aztec/ShieldWire.swift
@@ -27,13 +27,12 @@
 #   Casberi/Casberi/Model/Aztec/BrowserEthereum.swift — your account as an
 #   Ethereum provider on Human Passport's page: a page that could send, sign
 #   for another chain or account, read accounts before connecting, or get a
-#   hash signed dressed as a message. In Apps on Aztec's browser it sends
-#   (prd §1700k): only there, only connected, only from your account on
+#   hash signed dressed as a message. In Apps on Aztec's browser it sends:
+# only there, only connected, only from your account on
 #   Ethereum to a named address, the value read exactly, an approval read
 #   with its limit, and never a raw transaction or a batch. That browser says
-#   it is a Mac (prd §1700n), so RainbowKit's phone picker does not drop Casberi.
-#   A sign-in (EIP-4361) is read into words only for the page's own site
-#   (prd §1700o).
+#   it is a Mac, so RainbowKit's phone picker does not drop Casberi.
+#   A sign-in (EIP-4361) is read into words only for the page's own site.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -47,13 +46,13 @@ for f in "$WIRE" "$PROVIDER" "$APP" "$ENGINE"; do [[ -f "$f" ]] || { echo "✗ $
 grep -q 'shield.human.tech' Casberi/Casberi/Model/NetworkReach.swift \
   || { echo "✗ Shield's host is not declared in NetworkReach"; exit 1; }
 if grep -n 'attestation/poch\|cleanHands"\]\s*=' "$APP" "$WIRE" | grep -v '^\s*[0-9]*:\s*///' | grep -q .; then
-  echo "✗ Shield's Proof of Clean Hands (government ID) is asked for: Passport only (prd §1700e)"; exit 1
+  echo "✗ Shield's Proof of Clean Hands (government ID) is asked for: Passport only"; exit 1
 fi
 grep -q '"shieldExit", \[asset.symbol, units, recipient, text, AztecGas.unminted\]' "$APP" \
   && grep -q 'recipient: recipient, transaction: transaction' "$APP" \
   || { echo "✗ an exit no longer pays exactly the address in its sentence, or keeps another"; exit 1; }
 grep -q 'try await AztecCoSign.approve(' "$APP" \
-  || { echo "✗ an exit no longer asks the co-signer first (prd §1700f item 4)"; exit 1; }
+  || { echo "✗ an exit no longer asks the co-signer first"; exit 1; }
 grep -q "caller: AztecAddress.fromStringUnsafe(asset.proxy), call: burn" "$ENGINE" \
   || { echo "✗ the exit's authwit no longer names the bridge's minter proxy: the burn reverts after proving"; exit 1; }
 grep -q "Buffer.from('69328dec', 'hex')" "$ENGINE" \
@@ -68,16 +67,16 @@ grep -q "proxyClass: '0x18fa95a66c31125278bf4d07166e30fff3ad7e12b232710bf7e376f3
 # offers a spent deposit for ever; a private deposit claimed on its own would
 # name the account as that claim's payer.
 GAS="Casberi/Casberi/Model/Aztec/AztecGas.swift"
-# Carried private gas is not on its way (prd §1886): it waits in the fee
+# Carried private gas is not on its way: it waits in the fee
 # contract for the next send, which may be days, and counts as gas.
 grep -q 'return state(waiting: sentUnread || gas.contains { !$0.claimed && $0.ready != true },' "$GAS" \
   && grep -q 'inside: inside + carried(gas), own: own)' "$GAS" \
   && grep -q 'where !deposit.claimed && deposit.isPrivate && deposit.ready != true {' "$GAS" \
   && grep -q 'AztecAccountStore.shared.markGasReady(deposit.nonce)' "$GAS" \
-  || { echo "✗ private gas Aztec has carried reads On its way again until the next send (prd §1886)"; exit 1; }
+  || { echo "✗ private gas Aztec has carried reads On its way again until the next send"; exit 1; }
 grep -q 'let carried = AztecGas.carried(store.snapshot.gas ?? \[\])' Casberi/Casberi/Screens/FeedScreen+WalletAztec.swift \
   && grep -q 'holding.gasUnits + AztecGas.carried(store.snapshot.gas ?? \[\])' Casberi/Casberi/Screens/FeedScreen+WalletAztec.swift \
-  || { echo "✗ the gas row says None, or leaves out gas Aztec has carried (prd §1886)"; exit 1; }
+  || { echo "✗ the gas row says None, or leaves out gas Aztec has carried"; exit 1; }
 MOVE="Casberi/Casberi/Screens/MoveAztecPrivate.swift"
 (( $(cat "$APP" "$MOVE" | grep -c 'AztecGas.unminted\]) as? \[String: Any\]') == 4 )) \
   || { echo "✗ one of the four sends (a claim, a private send, pay many, an exit) no longer offers the waiting gas deposits"; exit 1; }
@@ -94,66 +93,66 @@ grep -q 'YourAccountSwap.checked(quote, sell: sell, amount: units, chainId: net.
   || { echo "✗ gas is bought through calls Swap's own check has not read"; exit 1; }
 grep -q 'bought >= leastBought' "$GAS" \
   || { echo "✗ a gas sale that buys almost nothing is sent anyway"; exit 1; }
-# ETH and WETH are two choices (prd §1943, user: "we can't call weth eth"):
+# ETH and WETH are two choices (user: "we can't call weth eth"):
 # only an ETH pick wraps, with WETH's own deposit(), before anything else.
 (( $(grep -c '(wraps ? wrapCall(asset, needs: max(0, wanted - held) + (Decimal(string: sale ?? "0") ?? 0)) : nil).map { \[\$0\] } ?? \[\]' "$APP") == 2 )) \
-  || { echo "✗ a move-in in ETH no longer wraps it first, in both ways in (prd §1943)"; exit 1; }
+  || { echo "✗ a move-in in ETH no longer wraps it first, in both ways in"; exit 1; }
 grep -q '"amount": units, "tokenSymbol": asset.symbol, "tokenDecimals": asset.decimals\]' "$APP" \
-  || { echo "✗ Shield's limit is asked without the amount: an exit is refused (prd §1949)"; exit 1; }
-# Out as in (prd §1950): the key signs in for a send out that fits its day
+  || { echo "✗ Shield's limit is asked without the amount: an exit is refused"; exit 1; }
+# Out as in: the key signs in for a send out that fits its day
 # out, the co-signer past it, and the day out is counted after it went.
 grep -q 'if let key = await exitKey(usd: usd) {' "$APP" && grep -q 'if !byCoSigner, let usd { ShieldKey.noteMovedOut(usd) }' "$APP" \
   && grep -q 'usd <= max(0, mine.screeningUSD - ShieldKey.movedOutToday()) else { return nil }' "$APP" \
-  || { echo "✗ a send out of Aztec under \$100 a day no longer goes through this iPhone's key (prd §1950)"; exit 1; }
-# Pay many on Aztec (prd §1952): five payments at most, all in one
+  || { echo "✗ a send out of Aztec under \$100 a day no longer goes through this iPhone's key"; exit 1; }
+# Pay many on Aztec: five payments at most, all in one
 # transaction, every one read by your co-signer, Aztec to Aztec only.
 ENGJS="tools/aztec-engine/src/main.js"
 grep -q 'const MAX_PAYS = 5;' "$ENGJS" && grep -q 'pays.length > MAX_PAYS) throw' "$ENGJS" \
   && grep -q 'new BatchCall(wallet, sends)' "$ENGJS" \
-  || { echo "✗ the engine no longer sends every payment in one transaction of five at most (prd §1952)"; exit 1; }
+  || { echo "✗ the engine no longer sends every payment in one transaction of five at most"; exit 1; }
 grep -q 'static let maxPays = 5' "$MOVE" && grep -q 'pays.count < Self.maxPays - 1' "$MOVE" \
-  || { echo "✗ Add another no longer stops at five payments (prd §1952)"; exit 1; }
+  || { echo "✗ Add another no longer stops at five payments"; exit 1; }
 grep -q 'let every = allPays ?? \[(recipient, units)\]' "$MOVE" && grep -q '}.joined(separator: "; "))' "$MOVE" \
-  || { echo "✗ your co-signer no longer reads every payment (prd §1952)"; exit 1; }
+  || { echo "✗ your co-signer no longer reads every payment"; exit 1; }
 grep -q '&& (move.pays.isEmpty || move.toAztec) && !DemoMode.isActive' "$MOVE" \
-  || { echo "✗ several payments can go to an Ethereum address (prd §1952)"; exit 1; }
+  || { echo "✗ several payments can go to an Ethereum address"; exit 1; }
 grep -q 'want += paysUnits' "$MOVE" \
-  || { echo "✗ the kept payments are no longer counted against what you hold (prd §1952)"; exit 1; }
-# A send from Aztec writes its Activity row when it is sent (prd §1953).
+  || { echo "✗ the kept payments are no longer counted against what you hold"; exit 1; }
+# A send from Aztec writes its Activity row when it is sent.
 (( $(grep -c 'PrivateActivity.landAztec(hash:' "$MOVE") == 2 )) \
   && grep -q '"https://aztecscan.xyz/tx-effects/' Casberi/Casberi/Model/FreshReceive.swift \
-  || { echo "✗ a send from Aztec, or out of it, no longer lands an Activity row (prd §1953)"; exit 1; }
+  || { echo "✗ a send from Aztec, or out of it, no longer lands an Activity row"; exit 1; }
 # Its row names where it went, and one hold sends once (user, 2026-11-29).
 grep -q 'activityTitle(figure: figure, to: who, on: "Aztec")' "$MOVE" && grep -q 'on: "Ethereum"),' "$MOVE" \
   || { echo "✗ a send from Aztec no longer names where it went in its Activity row"; exit 1; }
 awk '/guard let recipient, toAztec \|\| toEthereum else/{s=1} s&&/stage = .working\(String\(localized: "Confirm with Face ID"\)\)/{ok=1} s&&/PrivateRootKey.unlock/{exit} END{exit !ok}' "$MOVE" \
   || { echo "✗ a send from Aztec leaves Hold to send live through Face ID: a second hold sends again"; exit 1; }
-# A payment in on Aztec is told and landed; your own claim is not one (prd §1961).
+# A payment in on Aztec is told and landed; your own claim is not one.
 STORE="Casberi/Casberi/Model/Aztec/AztecAccountStore.swift"
 grep -q 'AztecAccountStore.shared.expect(symbol: d.symbol, units: d.amountUnits)' "$APP" \
   && grep -q 'let rise = now - was - (expected\[h.name\] ?? 0)' "$STORE" \
   && grep -q 'if let before { noticeIncoming(before: before, after: snapshot.holdings) }' "$STORE" \
   && grep -q 'awayOnly: false' "$STORE" \
-  || { echo "✗ a payment in on Aztec is no longer told, or your own claim is told as one (prd §1961)"; exit 1; }
-# A deposit already claimed on Aztec is arrived, asked before it is claimed again (prd §2043).
+  || { echo "✗ a payment in on Aztec is no longer told, or your own claim is told as one"; exit 1; }
+# A deposit already claimed on Aztec is arrived, asked before it is claimed again.
 awk '/"shieldClaimed", \[d.symbol, String\(d.nonce\), d.messageHash\]/{a=NR} /"shieldClaim", \[d.symbol/{b=NR} END{exit !(a && b && a<b)}' "$APP" \
   && grep -q 'messageSpent(wallet, AztecAddress.fromStringUnsafe(asset.bridge), messageHash, secret)' "$ENGJS" \
-  || { echo "✗ a deposit whose claim landed unseen says On its way forever (prd §2043)"; exit 1; }
-# Human Passport's door wherever its score is named (prd §1962).
+  || { echo "✗ a deposit whose claim landed unseen says On its way forever"; exit 1; }
+# Human Passport's door wherever its score is named.
 grep -q 'if case .overDailyCap = problem { HumanPassportDoor { passport = true } }' "$MOVE" \
   && grep -q 'if move.failedForScore { HumanPassportDoor { passport = true } }' "$MOVE" \
   && grep -q 'forScore: reason == "needs_passport"' "$APP" \
   && ! grep -rq '"https://app.passport.xyz"' "$MOVE" \
-  || { echo "✗ a place that names the Passport score lost its door, or spells the link itself (prd §1962)"; exit 1; }
-# §1963: Receive says Aztec's real wait; pay many declares gas for its
+  || { echo "✗ a place that names the Passport score lost its door, or spells the link itself"; exit 1; }
+# Receive says Aztec's real wait; pay many declares gas for its
 # payments; a send out ready to finish is said.
 grep -q 'Fact(label: ready, value: String(localized: "In about 20 seconds"))' Casberi/Casberi/Model/ReceiveWords.swift \
   && grep -q 'sendOwn(wallet, interaction, gasJSON, holdsGas(wallet), pays.length, key)' "$ENGJS" \
   && grep -q 'const limits = Gas.from(limitsFor(payments));' "$ENGJS" \
   && grep -q 'await AztecArrivals.tellReadyExits()' "$STORE" \
   && grep -q 'guard case .ready = await ShieldBridge.state(of: exit) else { continue }' Casberi/Casberi/Model/Aztec/AztecArrivals.swift \
-  || { echo "✗ Receive's Aztec wait, pay many's gas or the ready-to-finish notice is gone (prd §1963)"; exit 1; }
-# Aztec accounts by name (prd §1964): the book keys and takes them, Send
+  || { echo "✗ Receive's Aztec wait, pay many's gas or the ready-to-finish notice is gone"; exit 1; }
+# Aztec accounts by name: the book keys and takes them, Send
 # lists them first, and a send offers to save who it paid.
 grep -q 'AztecAddressText.isAztec(token) || RailgunSwap.isPrivateAddress(token)' Casberi/Casberi/Model/AddressBook.swift \
   && grep -q 'ENS.isHexAddress(canonical) || AztecAddressText.isAztec(canonical) ? canonical.lowercased()' Casberi/Casberi/Model/AddressBook.swift \
@@ -162,11 +161,11 @@ grep -q 'AztecAddressText.isAztec(token) || RailgunSwap.isPrivateAddress(token)'
   && grep -q 'out.append(MoveDeckStep(id: "name", word: String(localized: "Name"), value: String(localized: "Save"), glyph: "person.crop.circle.badge.plus") {' "$MOVE" \
   && grep -q 'line: "Ethereum · " + AddressTail.short(e.address)' "$MOVE" \
   && grep -q 'AddressBook.shared.entry(for: to).map { "\\(\$0.name) · \\(AddressTail.short(to))" }' "$MOVE" \
-  || { echo "✗ an Aztec account can no longer be saved, or Send no longer offers the saved ones (prd §1964)"; exit 1; }
+  || { echo "✗ an Aztec account can no longer be saved, or Send no longer offers the saved ones"; exit 1; }
 grep -q 'static let wrapSelector = "0xd0e30db0"' "$APP" \
   || { echo "✗ the wrap is not WETH's deposit()"; exit 1; }
 grep -q '\["USDC", "ETH", "WETH"\].compactMap' "$MOVE" && grep -q 'var wraps: Bool { mode == .deposit && symbol == "ETH" }' "$MOVE" \
-  || { echo "✗ ETH and WETH are no longer separate choices going into Aztec (prd §1943)"; exit 1; }
+  || { echo "✗ ETH and WETH are no longer separate choices going into Aztec"; exit 1; }
 
 # ── A deposit arrives on its own (prd §1700ac) ──────────────────────────
 # The claim ran only while Move's Aztec sentence stood. It is now asked from
@@ -309,7 +308,7 @@ check(!BrowserEthereum.sameSite("evil.xyz", "passport.xyz") && !BrowserEthereum.
 check(!BrowserEthereum.sameSite("evil.github.io", "foo.github.io"), "two sites under one public suffix are the same site")
 check(need("eth_chainId", []) == .answer(.result("\"0x1\"")), "chain is not Ethereum")
 
-// Sending (prd §1700k): Apps on Aztec's browser only.
+// Sending: Apps on Aztec's browser only.
 let olla = "0x3333333333333333333333333333333333333333"
 func sends(_ tx: [String: Any], _ c: Bool = true) -> BrowserEthereum.Need { need("eth_sendTransaction", [tx], c, sends: true) }
 func isSend(_ n: BrowserEthereum.Need) -> Bool { if case .send = n { true } else { false } }
@@ -339,7 +338,7 @@ let noLimit = BrowserEthereum.approval("0x095ea7b3" + String(repeating: "0", cou
 check(noLimit?.unlimited == true, "an approval with no limit read as limited")
 check(BrowserEthereum.approval("0xa9059cbb" + String(repeating: "0", count: 128)) == nil, "a transfer read as an approval")
 
-// Connected as your co-signer (prd §1700l): it never sends, a page that
+// Connected as your co-signer: it never sends, a page that
 // connects again is asked again, and anything else keeps the connection.
 check(BrowserEthereum.asCoSigner(method: "eth_sendTransaction", connected: true, sends: false).sends == false, "the co-signer sends where the page may not")
 check(BrowserEthereum.asCoSigner(method: "eth_sendTransaction", connected: true, sends: true).sends == true, "the co-signer cannot pay where the page may send")
@@ -348,7 +347,7 @@ check(BrowserEthereum.hexQuantity(decimal: "0") == "0x0", "zero not 0x0")
 let maxWei = "115792089237316195423570985008687907853269984665640564039457584007913129639935"
 check(BrowserEthereum.hexQuantity(decimal: maxWei).flatMap { BrowserEthereum.decimal(hexQuantity: $0) } == maxWei, "uint256 max does not survive decimal to hex and back")
 check(BrowserEthereum.hexQuantity(decimal: "12a") == nil && BrowserEthereum.hexQuantity(decimal: "") == nil, "a value that is not digits sent")
-// The co-signer's shortfall (prd §1700l item 10): 0.01 ETH at 1 gwei from
+// The co-signer's shortfall: 0.01 ETH at 1 gwei from
 // nothing needs 0.01 + 0.0006 (300,000 gas, twice the price); enough needs none.
 check(BrowserEthereum.topUp(balanceHex: "0x0", valueWei: "10000000000000000", gasPriceHex: "0x3b9aca00") == "10600000000000000", "an empty co-signer's top-up misread")
 check(BrowserEthereum.topUp(balanceHex: "0x2386f26fc10000", valueWei: "10000000000000000", gasPriceHex: "0x3b9aca00") == "600000000000000", "a top-up not just the difference")
@@ -367,7 +366,7 @@ check(!BrowserEthereum.asksAgainAfterSign(method: "eth_requestAccounts", signedA
 check(!BrowserEthereum.asksAgainAfterSign(method: "eth_requestAccounts", signedAt: signed, now: signed.addingTimeInterval(400), hasCoSigner: true), "asked again long after the sign-in")
 check(!BrowserEthereum.asksAgainAfterSign(method: "eth_requestAccounts", signedAt: nil, now: signed, hasCoSigner: true), "asked again with no sign-in")
 check(!BrowserEthereum.asksAgainAfterSign(method: "eth_accounts", signedAt: signed, now: signed.addingTimeInterval(20), hasCoSigner: true), "a read of accounts asked again")
-// A sign-in, read (prd §1700o): Private Inference's own message, 2026-11-07.
+// A sign-in, read: Private Inference's own message, 2026-11-07.
 let siwe = """
 privateinference.gg wants you to sign in with your Ethereum account:
 0x1111111111111111111111111111111111111111
@@ -398,7 +397,7 @@ let noStatement = siwe.replacingOccurrences(of: "By signing, you are proving you
 check(BrowserEthereum.signIn(noStatement) != nil && BrowserEthereum.signIn(noStatement)?.statement == nil, "a sign-in with no sentence misread")
 check(BrowserEthereum.signIn("Hello from privateinference.gg") == nil, "a plain message read as a sign-in")
 check(BrowserEthereum.signIn(siwe.replacingOccurrences(of: "Nonce: ", with: "Nonc: ")) == nil, "a sign-in with no nonce read as one")
-// Apps on Aztec's browser says it is a Mac (prd §1700n): RainbowKit's
+// Apps on Aztec's browser says it is a Mac: RainbowKit's
 // isMobile() and its isSafari() read the agent alone.
 let agent = BrowserEthereum.desktopAgent(majorVersion: 26)
 check(agent.range(of: "iPhone|iPod|iPad|android", options: [.regularExpression, .caseInsensitive]) == nil, "the agent reads as a phone to RainbowKit")
@@ -409,11 +408,11 @@ EOF
 xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/prov" "$PROVIDER" "$TMP/prov.d/main.swift" 2>"$TMP/perr" || { cat "$TMP/perr"; echo "✗ the provider did not compile"; exit 1; }
 "$TMP/prov" || exit 1
 if grep -n "eth_sendRawTransaction\|wallet_sendCalls" "$PROVIDER" | grep -v '^\s*[0-9]*:\s*///' | grep -q .; then
-  echo "✗ the provider names a raw or batch send: one call per eth_sendTransaction only (prd §1700k)"; exit 1
+  echo "✗ the provider names a raw or batch send: one call per eth_sendTransaction only"; exit 1
 fi
-# Sending is on nowhere a shipped build reaches (prd §1700k, §1700p): Casberi
+# Sending is on nowhere a shipped build reaches: Casberi
 # stopped connecting to Aztec apps (2026-12-06), whose links and tiles were
-# its doors. ProbeHooks is DEBUG's (`-aztecAppEthereum`, prd §1700l),
+# its doors. ProbeHooks is DEBUG's (`-aztecAppEthereum`),
 # compiled out of every shipped build.
 DOORS=$(grep -rln "sends: true" Casberi/Casberi '--include=*.swift' | sort | tr '\n' ' ')
 [[ "$DOORS" == "Casberi/Casberi/Shell/ProbeHooks.swift " ]] \
@@ -421,61 +420,61 @@ DOORS=$(grep -rln "sends: true" Casberi/Casberi '--include=*.swift' | sort | tr 
 # Aztec apps are not connected any more (2026-12-06): no relay, no tiles.
 ! grep -rqE 'AztecAppsStore|AztecApps\.|casberiRelay' Casberi/Casberi '--include=*.swift' \
   || { echo "✗ Aztec apps are connected to your Aztec account again (removed 2026-12-06)"; exit 1; }
-# Aztec's directory is deleted (prd §1821): of its thirteen apps, one worked on a phone.
+# Aztec's directory is deleted: of its thirteen apps, one worked on a phone.
 ! grep -rq 'aztec.network/apps' Casberi/Casberi \
-  || { echo "✗ Aztec's directory is back (prd §1821)"; exit 1; }
-# The account shows once you have it, and a pull never starts the engine cold (prd §1700t).
+  || { echo "✗ Aztec's directory is back"; exit 1; }
+# The account shows once you have it, and a pull never starts the engine cold.
 grep -q 'shown.used || (YourAccountKey.address != nil && AztecProver.isAvailable)' Casberi/Casberi/Model/Aztec/AztecAccountStore.swift \
   && grep -q 'guard isShown, shown.used || addressKnown else { return false }' Casberi/Casberi/Model/Aztec/AztecAccountStore.swift \
   || { echo "✗ the Aztec account waits for first use to show, or a pull starts the engine for someone who never opened Aztec"; exit 1; }
-# The engine starts before it is asked, after the launch draws and with no finger down (prd §1700v).
+# The engine starts before it is asked, after the launch draws and with no finger down.
 grep -q 'AztecAccountStore.shared.warm()' Casberi/Casberi/Model/MoveWarm.swift \
   && awk '/func warm\(\)/,/^    }/' Casberi/Casberi/Model/Aztec/AztecAccountStore.swift | grep -q 'await GestureGate.idle()' \
   && awk '/func warm\(\)/,/^    }/' Casberi/Casberi/Model/Aztec/AztecAccountStore.swift | grep -q 'AztecProver.isAvailable, !DemoMode.isActive' \
   || { echo "✗ Your Aztec account's engine starts only when asked (a 51 s cold start), or starts under a finger, in the demo or on the Mac"; exit 1; }
-# An app that refused your account, and no co-signer: say so and offer to add one (prd §1700u).
+# An app that refused your account, and no co-signer: say so and offer to add one.
 grep -q 'return reconnecting && coSigner == nil && addCoSigner != nil' Casberi/Casberi/Screens/AztecBrowser.swift \
   && grep -q 'chrome.openYourAccount(at: FeedScreen.SecurityAnchor.account.id)' Casberi/Casberi/Screens/AztecBrowser.swift \
   || { echo "✗ a person with no co-signer is asked the same Connect again after an app refused their account"; exit 1; }
 grep -q 'if case .notChecked = simulated.checked' "Casberi/Casberi/Model/YourAccountChain.swift" \
   || { echo "✗ an app's call may be signed without being run on Ethereum first"; exit 1; }
-# Only the browser that may send, and zk.money's claim page, say they are a Mac (prd §1700n, §1822).
+# Only the browser that may send, and zk.money's claim page, say they are a Mac.
 grep -q 'if ethereum && (sends || desktop) {' Casberi/Casberi/Screens/AztecBrowser.swift \
   && grep -q 'page.customUserAgent = BrowserEthereum.desktopAgent(' Casberi/Casberi/Screens/AztecBrowser.swift \
-  || { echo "✗ Apps on Aztec's browser sends the phone's agent: RainbowKit's phone picker drops Casberi (prd §1700n)"; exit 1; }
-# The Mac agent without sending is zk.money's claim page alone, which never sends (prd §1822).
+  || { echo "✗ Apps on Aztec's browser sends the phone's agent: RainbowKit's phone picker drops Casberi"; exit 1; }
+# The Mac agent without sending is zk.money's claim page alone, which never sends.
 [[ "$(grep -rl 'desktop: true' Casberi/Casberi --include='*.swift' | tr '\n' ' ')" == "Casberi/Casberi/Screens/ThingSheetView.swift " ]] \
   && grep -q 'AztecBrowserView(url: link.url, ethereum: true, desktop: true, throughTor: true)' Casberi/Casberi/Screens/ThingSheetView.swift \
-  || { echo "✗ a page other than zk.money's claim says it is a Mac without sending, or the claim page may send (prd §1822)"; exit 1; }
+  || { echo "✗ a page other than zk.money's claim says it is a Mac without sending, or the claim page may send"; exit 1; }
 [[ $(grep -c 'customUserAgent' Casberi/Casberi/Screens/AztecBrowser.swift) -eq 1 ]] \
-  || { echo "✗ the browser's agent is set more than once (prd §1700n)"; exit 1; }
+  || { echo "✗ the browser's agent is set more than once"; exit 1; }
 # The co-signer's sign-in has its own one-method pairing, never the kept
 # Signer session (Safe approvals only), and is checked against the key.
 grep -q 'connect(signer: signer, chainIds: \[chainId\], method: appMethod' Casberi/Casberi/Model/YourAccountSignerLink.swift \
-  || { echo "✗ an app's sign-in rides the Signer's kept session (prd §1700l)"; exit 1; }
+  || { echo "✗ an app's sign-in rides the Signer's kept session"; exit 1; }
 grep -q 'EcRecover.address(digest: digest, signature: signature)?.caseInsensitiveCompare(signer)' Casberi/Casberi/Model/YourAccountSignerLink.swift \
-  || { echo "✗ an app's sign-in is passed on without recovering to the co-signer (prd §1700l)"; exit 1; }
+  || { echo "✗ an app's sign-in is passed on without recovering to the co-signer"; exit 1; }
 # An app's send by the co-signer runs on Ethereum from the co-signer first,
-# goes to its wallet from its own address only (prd §1700l item 9).
+# goes to its wallet from its own address only.
 grep -q '"eth_estimateGas", \[tx\]' Casberi/Casberi/Screens/AztecBrowser.swift \
-  || { echo "✗ the co-signer's send asks its wallet without running first (prd §1700l item 9)"; exit 1; }
+  || { echo "✗ the co-signer's send asks its wallet without running first"; exit 1; }
 grep -q 'guard tx\["from"\]?.caseInsensitiveCompare(signer) == .orderedSame' Casberi/Casberi/Model/YourAccountSignerLink.swift \
-  || { echo "✗ the co-signer's wallet is asked to send from another address (prd §1700l item 9)"; exit 1; }
+  || { echo "✗ the co-signer's wallet is asked to send from another address"; exit 1; }
 # A co-signer that cannot pay is offered a top-up from your account, and the
-# send runs again before its wallet is asked (prd §1700l item 10).
+# send runs again before its wallet is asked.
 grep -q 'if let toppedUp = await topUp(signer: signer, value: value, host: host)' Casberi/Casberi/Screens/AztecBrowser.swift \
   && grep -q 'guard await runsFrom(tx) else' Casberi/Casberi/Screens/AztecBrowser.swift \
-  || { echo "✗ the co-signer's top-up is skipped, or its send is not run again (prd §1700l item 10)"; exit 1; }
+  || { echo "✗ the co-signer's top-up is skipped, or its send is not run again"; exit 1; }
 # Connected, the request goes and the wallet is opened onto it, with Ask
-# again: a wallet left in the background misses it (prd §1700l item 6).
+# again: a wallet left in the background misses it.
 grep -q 'await sent(door(of: pairing.topic))' Casberi/Casberi/Model/YourAccountSignerLink.swift \
-  || { echo "✗ an app's sign-in never opens the wallet onto its request (prd §1700l item 6)"; exit 1; }
+  || { echo "✗ an app's sign-in never opens the wallet onto its request"; exit 1; }
 grep -q 'resend: ask.resends,' Casberi/Casberi/Screens/AztecBrowser.swift && grep -q 'sent: { ask.ask(kept: \$0) }' Casberi/Casberi/Screens/AztecBrowser.swift \
-  || { echo "✗ the browser's co-signer sign-in has no Ask again or wallet door (prd §1700l item 6)"; exit 1; }
+  || { echo "✗ the browser's co-signer sign-in has no Ask again or wallet door"; exit 1; }
 # The Signer sheet waits for the ask sheet to leave: raised while it slid
-# away, it went with it and nothing showed (build 951, prd §1700l item 7).
+# away, it went with it and nothing showed (build 951).
 [[ $(grep -c 'await untilAskSheetGone()' Casberi/Casberi/Screens/AztecBrowser.swift) -ge 2 ]] \
-  || { echo "✗ the Signer sheet is raised over a leaving ask sheet (prd §1700l item 7)"; exit 1; }
+  || { echo "✗ the Signer sheet is raised over a leaving ask sheet"; exit 1; }
 # The provider's own mutations: each must fail the run.
 pmutate() { # label, perl expression
   sed -e '' "$PROVIDER" > "$TMP/prov.swift"
@@ -498,65 +497,65 @@ pmutate "the agent says iPhone" 's/Macintosh; Intel Mac OS X 10_15_7/iPhone; CPU
 pmutate "the co-signer is not asked again" 's/\(connected && !\["eth_requestAccounts", "wallet_requestPermissions"\]\.contains\(method\),/(connected,/'
 
 # ── Mutations: the checks above catch what they claim ───────────────────
-# **Into Aztec from your co-signer (prd §1720).** Shield's portal takes a
+# **Into Aztec from your co-signer.** Shield's portal takes a
 # deposit only from the wallet whose score it signed (its "For" variant is
 # Shield's router's alone), so a co-signer deposit is the co-signer's own
 # send of the plain deposit, signed in by the co-signer, and Move reaches it
 # only when your account is not eligible and your co-signer is.
 grep -q 'let limit = try await limit(.intoAztec, asset: asset, units: units, account: coSigner, aztec: aztec, coSigner: true)' "$APP" \
-  || { echo "✗ the co-signer's deposit is not signed in by the co-signer (prd §1720)"; exit 1; }
+  || { echo "✗ the co-signer's deposit is not signed in by the co-signer"; exit 1; }
 grep -q 'try await coSend(\["from": coSigner, "to": asset.portal, "data": deposit, "value": "0x0"\]' "$APP" \
-  || { echo "✗ the co-signer's deposit is not the co-signer's own send of the plain deposit (prd §1720)"; exit 1; }
+  || { echo "✗ the co-signer's deposit is not the co-signer's own send of the plain deposit"; exit 1; }
 ! grep -q '6641be24\|depositToAztecPrivateFor(' "$APP" "$WIRE" \
-  || { echo "✗ a deposit-for call is written: only Shield's router may make one (NotTrustedForwarder, prd §1720)"; exit 1; }
+  || { echo "✗ a deposit-for call is written: only Shield's router may make one (NotTrustedForwarder)"; exit 1; }
 grep -q 'PersonalSign.digest(message), signer: account' "$APP" \
-  || { echo "✗ the co-signer's sign-in is not checked against the message Casberi wrote (prd §1720)"; exit 1; }
+  || { echo "✗ the co-signer's sign-in is not checked against the message Casberi wrote"; exit 1; }
 MOVEAZ="Casberi/Casberi/Screens/MoveAztecPrivate.swift"
 awk '/if !standing.sanctioned, let found = await signersRead\?\.first \{/{a=NR} /if theirs.eligible, !theirs.sanctioned \{/{b=NR} /viaCoSigner = found/{c=NR} END{exit !(a && b && c && a<b && b<c)}' "$MOVEAZ" \
   && grep -q 'if account.sanctioned || (viaCoSigner == nil && keyOption == nil) {' "$MOVEAZ" \
-  || { echo "✗ Move deposits into Aztec other than from your co-signer or your Shield key: a Safe's sign-in is refused by Shield (prd §1720, §1890, §1920)"; exit 1; }
-# **THE SHIELD KEY FOR EVERYONE (prd §1920, §1922).** The key is the way in;
+  || { echo "✗ Move deposits into Aztec other than from your co-signer or your Shield key: a Safe's sign-in is refused by Shield"; exit 1; }
+# **THE SHIELD KEY FOR EVERYONE.** The key is the way in;
 # the co-signer only past the key's day; it signs in on the phone; its sends
 # pass FreshTx's allowlist, whose pinned pairs are ShieldWire's own.
 grep -q 'guard viaCoSigner != nil else { return key }' "$MOVEAZ" \
   && grep -q 'return (amountUSD ?? 0) <= left ? key : nil' "$MOVEAZ" \
   && grep -q 'let left = max(0, mine.screeningUSD - ShieldKey.movedToday())' "$MOVEAZ" \
   && grep -q 'if let moved { ShieldKey.noteMoved(moved) }' "$MOVEAZ" \
-  || { echo "✗ the Shield key is not the way in up to its day, or its day is not counted (prd §1922)"; exit 1; }
+  || { echo "✗ the Shield key is not the way in up to its day, or its day is not counted"; exit 1; }
 grep -q 'if let key = ShieldKey.address, key.lowercased() == account.lowercased() {' "$APP" \
   && grep -q 'signature = try ShieldKey.signIn(message)' "$APP" \
-  || { echo "✗ the Shield key does not sign in on this phone (prd §1920)"; exit 1; }
+  || { echo "✗ the Shield key does not sign in on this phone"; exit 1; }
 grep -q 'guard let tx = FreshTx.Tx(shield: account,' Casberi/Casberi/Model/Aztec/ShieldKey.swift \
-  || { echo "✗ the Shield key signs a transaction its allowlist did not build (prd §1920)"; exit 1; }
+  || { echo "✗ the Shield key signs a transaction its allowlist did not build"; exit 1; }
 for pair in "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48:0x6c34d66633ffc36be2dfddc7b0c652fbb305e74c" \
             "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2:0x477a911f76c44a5d3e5e692c59945263f61426c4"; do
   tok="${pair%%:*}"; portal="${pair##*:}"
   grep -q "ethToken: \"$tok\"" "$WIRE" && grep -q "portal: \"$portal\"" "$WIRE" \
     && grep -q "(\"$tok\", \"$portal\")" Casberi/Casberi/Model/FreshTx.swift \
-    || { echo "✗ FreshTx's Shield pairs drifted from ShieldWire's assets (prd §1920)"; exit 1; }
+    || { echo "✗ FreshTx's Shield pairs drifted from ShieldWire's assets"; exit 1; }
 done
 ! grep -q 'ShieldBridge.deposit(\|static func deposit(' "$MOVEAZ" "$APP" \
   && ! grep -q 'Sign in to Shield with your account' "$APP" \
-  || { echo "✗ your account signs in to Shield again: its signature is refused, over 256 characters (prd §1890)"; exit 1; }
-# Any amount (prd §1700q): typed, never a list; Send and run() both wait on a clear amount.
+  || { echo "✗ your account signs in to Shield again: its signature is refused, over 256 characters"; exit 1; }
+# Any amount: typed, never a list; Send and run() both wait on a clear amount.
 ! grep -q 'usdcSteps\|wethSteps' "$MOVEAZ" \
-  || { echo "✗ Move's Aztec amount is a fixed list again (prd §1700q)"; exit 1; }
+  || { echo "✗ Move's Aztec amount is a fixed list again"; exit 1; }
 grep -q 'guard stage == .ready, amountOK, let units' "$MOVEAZ" \
-  || { echo "✗ an Aztec move runs without a clear amount (prd §1700q)"; exit 1; }
+  || { echo "✗ an Aztec move runs without a clear amount"; exit 1; }
 grep -q 'move.stage == .ready && move.amountOK &&' "$MOVEAZ" \
-  || { echo "✗ Send stands lit over an unclear amount (prd §1700q)"; exit 1; }
+  || { echo "✗ Send stands lit over an unclear amount"; exit 1; }
 grep -q 'guard let coSigner = found, let theirs, theirs.eligible, !theirs.sanctioned else {' "$APP" \
   && (( $(grep -c 'limit = try await Self.limit(.outOfAztec, asset: asset, units: units, account: coSigner, aztec: aztec, coSigner: true)' "$APP") == 2 )) \
   && grep -q 'where refused.overLimit {' "$APP" \
-  || { echo "✗ an exit signs in to Shield other than by your co-signer (prd §1700r, §1890)"; exit 1; }
+  || { echo "✗ an exit signs in to Shield other than by your co-signer"; exit 1; }
 grep -q 'guard stage == .reading || stage == .ready else { return }' "$MOVEAZ" \
-  || { echo "✗ a refresh behind the stored balance can undo a move under way (prd §1700r)"; exit 1; }
+  || { echo "✗ a refresh behind the stored balance can undo a move under way"; exit 1; }
 grep -q 'if typed.hasPrefix(".") { typed = "0" + typed }' "$MOVEAZ" \
-  || { echo "✗ \".5\" no longer reads as half: Send stays off (prd §1700r)"; exit 1; }
+  || { echo "✗ \".5\" no longer reads as half: Send stays off"; exit 1; }
 grep -q 'case moreThanHeld' "$MOVEAZ" && grep -q 'want > have' "$MOVEAZ" \
-  || { echo "✗ an amount over what you hold is not said (prd §1700q)"; exit 1; }
+  || { echo "✗ an amount over what you hold is not said"; exit 1; }
 
-# **The way into Aztec, as steps (prd §1820).** Shield takes a deposit only
+# **The way into Aztec, as steps.** Shield takes a deposit only
 # from a wallet with a Human Passport score, and a Safe can hold none, so the
 # score is the co-signer's. Before, Move said "Yours 0" and offered Human
 # Passport to someone with no co-signer, where nothing could raise it. Now
@@ -585,8 +584,8 @@ check(AztecWayIn.progress(24, of: 20) == "24", "an enough score reads \"24 of 20
 if bad > 0 { exit(1) }
 print("ok")
 SWIFT
-xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/wayin" "$WAYIN" "$TMP/wmain/main.swift" 2>"$TMP/err" || { cat "$TMP/err"; echo "✗ the way in did not compile (prd §1820)"; exit 1; }
-"$TMP/wayin" >/dev/null || { "$TMP/wayin"; echo "✗ the way into Aztec is wrong (prd §1820)"; exit 1; }
+xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/wayin" "$WAYIN" "$TMP/wmain/main.swift" 2>"$TMP/err" || { cat "$TMP/err"; echo "✗ the way in did not compile"; exit 1; }
+"$TMP/wayin" >/dev/null || { "$TMP/wayin"; echo "✗ the way into Aztec is wrong"; exit 1; }
 waymutate() { # label, perl expression (the way in's own)
   sed -e '' "$WAYIN" > "$TMP/wayin.swift"
   perl -0pi -e "$2" "$TMP/wayin.swift"
@@ -600,17 +599,17 @@ waymutate "19 is enough" 's/score >= threshold else/score >= threshold - 1 else/
 waymutate "your account's score shown" 's/coSignerScore \?\? accountScore/accountScore/'
 waymutate "24 of 20" 's/score >= threshold \? "\\\(score\)" : //'
 grep -q 'switch AztecWayIn.next(coSigner: move.coSigner, score: score, threshold: threshold)' "$MOVEAZ" \
-  || { echo "✗ Move's act is not the way in's next step (prd §1820)"; exit 1; }
+  || { echo "✗ Move's act is not the way in's next step"; exit 1; }
 awk '/case \.coSigner:/{c=NR} c&&/chrome\.openYourAccount\(at: FeedScreen\.SecurityAnchor\.account\.id\)/{o=NR} END{exit !(c && o && o-c<8)}' "$MOVEAZ" \
-  || { echo "✗ Add a co-signer does not open Your account's keys (prd §1820)"; exit 1; }
+  || { echo "✗ Add a co-signer does not open Your account's keys"; exit 1; }
 ! grep -q 'footButton(String(localized: "Human Passport")' "$MOVEAZ" \
-  || { echo "✗ Human Passport is offered whoever asks, a Safe included (prd §1820)"; exit 1; }
+  || { echo "✗ Human Passport is offered whoever asks, a Safe included"; exit 1; }
 grep -q 'AztecWayInRows(coSigner: move.coSigner' "$MOVEAZ" \
-  || { echo "✗ Shield's no is not said as the way in's steps (prd §1820)"; exit 1; }
+  || { echo "✗ Shield's no is not said as the way in's steps"; exit 1; }
 grep -q 'AnyView(PassportScoreBand(address: address' "$MOVEAZ" \
-  || { echo "✗ Human Passport's page has no score under it (prd §1820)"; exit 1; }
+  || { echo "✗ Human Passport's page has no score under it"; exit 1; }
 grep -q 'if let standing = await ShieldBridge.eligibility(address) { score = Int(standing.score) }' "Casberi/Casberi/Screens/AztecWayInRows.swift" \
-  || { echo "✗ the score under Human Passport is not Shield's own read (prd §1820)"; exit 1; }
+  || { echo "✗ the score under Human Passport is not Shield's own read"; exit 1; }
 
 mutate() { # label, perl expression
   sed -e '' "$WIRE" > "$TMP/wire.swift"

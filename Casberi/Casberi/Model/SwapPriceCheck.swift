@@ -8,7 +8,7 @@ import Foundation
 /// pools' price is compared with DeFiLlama's for the same two tokens:
 ///
 /// - The pools' price is the rate a sliver of the amount gets (the impact
-///   probe, prd §1682), so this swap's own size, already said as "Moves the
+///   probe), so this swap's own size, already said as "Moves the
 ///   price N%", is not counted twice; with no sliver, the swap's own rate.
 /// - Allowed: the route's pool fees (1% a hop where a fee is unread or
 ///   dynamic) plus `warnsPast`. Past that it is said in Move's foot; past

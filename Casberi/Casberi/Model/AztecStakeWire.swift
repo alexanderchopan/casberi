@@ -1,7 +1,6 @@
 import Foundation
 
-/// AZTEC staked on Aztec mainnet, read off Ethereum (2026-10-12, prd §1277,
-/// §1279). Foundation-only and pure, so `scripts/aztec-stake-selftest.sh`
+/// AZTEC staked on Aztec mainnet, read off Ethereum (2026-10-12). Foundation-only and pure, so `scripts/aztec-stake-selftest.sh`
 /// compiles it whole against replies saved off mainnet. `AztecStaking` is
 /// the app half.
 ///
@@ -11,8 +10,8 @@ import Foundation
 ///   topic2), for a stake made directly AND for one delegated through the
 ///   StakingRegistry (tx 0x47e2…c6e5). So one filtered `eth_getLogs` over
 ///   the Rollups finds every attester a wallet can withdraw.
-/// - **A stake LIVES on the canonical Rollup, whichever Rollup queued it**
-///   (§1279). Stakes made to follow the latest Rollup moved with each
+/// - **A stake LIVES on the canonical Rollup, whichever Rollup queued it**.
+/// Stakes made to follow the latest Rollup moved with each
 ///   upgrade and emitted nothing: of one delegator's ten stakes, four queued
 ///   on earlier Rollups read status 0 there and VALIDATING on the current
 ///   one. Reading a stake where it was queued drew three of seven (§1277's
@@ -49,7 +48,7 @@ enum AztecStakeWire {
     /// Every Rollup a stake may have been queued on: the canonical one when
     /// this was written (Alpha V5), the two before it, and V6
     /// (`0xe37a…402f`, version 2070860440), the one governance proposal 5
-    /// ("V6UpgradePayload", read 2026-10-20, prd §1446) adds to the Registry.
+    /// ("V6UpgradePayload", read 2026-10-20) adds to the Registry.
     /// The Registry is asked for the rest at run time (`registryRollups`), so
     /// an upgrade after V6 is found without a release. Rewards may still be
     /// owed on any of them.
@@ -112,7 +111,7 @@ enum AztecStakeWire {
     static let getProposalState = "0x9080936f"
 
     /// Missed attestations in a row before a sequencer reads as stopped:
-    /// three slots is ~4 minutes of silence while its committee voted (§1271).
+    /// three slots is ~4 minutes of silence while its committee voted.
     static let stoppedStreak = 3
 
     static let decimals = 1e18
@@ -230,7 +229,7 @@ enum AztecStakeWire {
     /// Whether a staked sequencer is attesting, as Aztec's mainnet node saw
     /// it (`node_getValidatorStats`): its missed attestations in a row and
     /// the slot of its last one. The testnet room's whole duty record went
-    /// with that room (prd §1688); a stake's line needs these two.
+    /// with that room; a stake's line needs these two.
     struct Health: Equatable, Sendable {
         let missedStreak: Int
         let lastAttestationSlot: Int?
@@ -407,7 +406,7 @@ enum AztecStakeWire {
 
     /// `getActions()` on a governance payload, and the Registry's
     /// `addRollup(address)`: a payload that calls it moves Aztec to a new
-    /// Rollup (prd §1446). Selectors read off the contracts 2026-10-20.
+    /// Rollup. Selectors read off the contracts 2026-10-20.
     static let getActions = "0x504d080b"
     static let addRollup = "0x59264f00"
 

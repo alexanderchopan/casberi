@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The approval thing's prepare card (prd §112) — the preparing surface drawn
+/// The approval thing's prepare card — the preparing surface drawn
 /// as UI. Everything on it is a read or a hand-off: the grant's LIVE state,
 /// the fee a revoke would cost, and two doors out (Revoke.cash, where the
 /// signing lives; the prepared transaction on the pasteboard, for any wallet).
@@ -59,7 +59,7 @@ struct ApprovalPrepareCard: View {
                 }
             }
         }
-        // No well (prd §782): the block stands in the sheet's column.
+        // No well: the block stands in the sheet's column.
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -100,7 +100,7 @@ struct ApprovalPrepareCard: View {
         }
     }
 
-    // `doorRow` was HERE and is `DSDoorRow` (prd §560, 2026-09-01). This copy
+    // `doorRow` was HERE and is `DSDoorRow` (2026-09-01). This copy
     // and `SafeQueueCard`'s were byte-identical but for a `.dsHover()`, which
     // the shared one keeps — a pointer target is not a per-sheet decision.
 }

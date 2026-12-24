@@ -31,7 +31,7 @@ struct StarfishTakeOutSheet: View {
     @State private var byLink = false
     private var isSend: Bool { payee != nil || byLink }
     @State private var pasteWords: String?
-    /// Saving who you paid (as Tacit's own send, prd §1983).
+    /// Saving who you paid (as Tacit's own send).
     @State private var saving: String?
     @State private var savingName = ""
 

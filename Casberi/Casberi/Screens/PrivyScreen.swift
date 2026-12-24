@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// Privy's account page (prd §803c). Privy Home lists every app a person has
+/// Privy's account page. Privy Home lists every app a person has
 /// made a wallet in through Privy; this seat signs in on Privy's own page
 /// (`PrivyLoginSheet`), keeps the session on this device, and reads that list.
 /// What is IN each wallet is read from the chain by the Wallet seat's own
@@ -81,7 +81,7 @@ struct PrivyScreen: View {
                    plain: true)
     }
 
-    /// How the room shows your apps (prd §803e) — Casberi's choices, never
+    /// How the room shows your apps — Casberi's choices, never
     /// Privy's settings: nothing here changes anything at Privy.
     @ViewBuilder private var displayBlock: some View {
         let store = PrivyHomeStore.shared

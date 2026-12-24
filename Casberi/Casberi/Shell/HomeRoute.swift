@@ -36,29 +36,29 @@ final class HomeRoute {
             if case .contacts = self { return true }
             return false
         }
-        /// APPS (prd §1111): one list of every app, connected or not, with
+        /// APPS: one list of every app, connected or not, with
         /// the Added filter. §1050g folded Settings into it for four days;
         /// §1111 gave Settings its own door back.
         ///
         /// `.apps` and `.casberi` are DOORS, never pushed since
-        /// prd §1129: `present` and `toggle` land them as places in You
+        /// `present` and `toggle` land them as places in You
         /// (`HomeScope.Place`), so the screen changes and nothing slides.
         case apps
         /// SETTINGS: Casberi's own (theme, iCloud sync, the Data tray, What
         /// this app reaches, Diagnostics), the tray's Settings door and
-        /// `casberi://settings` (prd §933, again since §1111).
+        /// `casberi://settings` (again since §1111).
         case casberi
-        /// SETTINGS' OWN PAGE on the Mac (prd §1893): Settings are the last
-        /// card of the Wallet's Account page everywhere else (§1808), and the
+        /// SETTINGS' OWN PAGE on the Mac: Settings are the last
+        /// card of the Wallet's Account page everywhere else, and the
         /// Mac carries no wallet, so ⌘, and every Settings door push
         /// `SettingsScreen` there.
         case settings
-        /// MOVE: your account (prd §1422) — a place, cut to like Settings,
+        /// MOVE: your account — a place, cut to like Settings,
         /// never pushed.
         case move
         /// What this app reaches and what it reached — one pushed directory
-        /// of the registry and the ledger (prd §967), so its category tiles
-        /// can ride the seat's capsule like Accounts' and Addresses' (§960).
+        /// of the registry and the ledger, so its category tiles
+        /// can ride the seat's capsule like Accounts' and Addresses'.
         /// It was two sheets under the Data tray.
         case reach
         case bridge(BridgeRouter.Destination)
@@ -67,7 +67,7 @@ final class HomeRoute {
         /// navigate intent, so a tag named from the composer lands where a
         /// treemap tap lands.
         case project(String)
-        /// Walletbeat's full directory (prd §421).
+        /// Walletbeat's full directory.
         ///
         /// Its own node so the ROOM can reach it in one push. §234 already ruled that a
         /// browse belongs at the head of the room and "never by a setup screen —
@@ -76,11 +76,11 @@ final class HomeRoute {
         /// catalog and a second tap. The connect screen keeps its own link, which is the
         /// naming step rather than a browse.
         case walletbeatDirectory
-        /// L2BEAT's full directory (prd §428) — its own node for the same reason
+        /// L2BEAT's full directory — its own node for the same reason
         /// Walletbeat's has one: §234's ruling that a browse belongs at the head of the
         /// room, never behind the setup screen.
         case l2beatDirectory
-        /// The address book — everyone you have dealt with (prd §461).
+        /// The address book — everyone you have dealt with.
         ///
         /// Its own node rather than a `.bridge` destination, and that is the
         /// whole point of the split: a bridge destination is a SETUP screen for
@@ -88,14 +88,14 @@ final class HomeRoute {
         /// the roster — the five addresses the app reads — which is the only
         /// thing on that side of the line now.
 
-        /// One page of Settings, drawn in the Accounts pane (prd §876). Only
+        /// One page of Settings, drawn in the Accounts pane. Only
         /// ever placed in `accountsPane`: on a layout with no pane the same
         /// rows raise their sheets, as they always have.
         case settingsPage(SettingsPage)
-        /// THE NOTES PAGE, PUSHED FROM LIBRARY (prd §1347): the Notes folder
+        /// THE NOTES PAGE, PUSHED FROM LIBRARY: the Notes folder
         /// is where Notes is managed, and its first cell opens the room
         /// (`Pinboard.room`: All · Folders · Voice · New) beside Library, as
-        /// a setting opens beside Casberi's folder (§1321).
+        /// a setting opens beside Casberi's folder.
         case notes
         /// THE CONTACTS PAGE, PUSHED FROM LIBRARY (user, 2026-10-30): the
         /// Contacts app in Social's folder opens everyone Casberi knows, the
@@ -115,13 +115,13 @@ final class HomeRoute {
         didSet { if path.isEmpty, sheet != nil { closeSheet() } }
     }
 
-    /// **NOTHING PUSHES ON THE PHONE (prd §1132, user: "agree no pushes").**
-    /// Places switch in place (§1129); anything you open to look at or act on
+    /// **NOTHING PUSHES ON THE PHONE (user: "agree no pushes").**
+    /// Places switch in place; anything you open to look at or act on
     /// rises here: an account page, the wallet's history, What this app
     /// reaches, a directory, a project. A step deeper from inside stacks in
     /// the sheet's own stack (`sheetPath`), the way Apple's sheets do. So the
     /// face is always the tray's door and never a back door. The connect form
-    /// (§218) is this same sheet, rooted at `.connect`.
+    /// is this same sheet, rooted at `.connect`.
     var sheet: SheetRoot?
 
     /// The steps taken inside the sheet, under its root.
@@ -142,7 +142,7 @@ final class HomeRoute {
         sheetPath = []
     }
 
-    /// The You place on screen (prd §1129), written by `MainSurface` from the
+    /// The You place on screen, written by `MainSurface` from the
     /// source it shows. Leaving Apps takes its pane with it, so the next
     /// visit opens on the list rather than on a page chosen last week.
     var shownPlace: HomeScope.Place? {
@@ -163,7 +163,7 @@ final class HomeRoute {
         }
     }
 
-    /// **PAGES, NOT SHEETS, ON THE PHONE (prd §1321, retiring §1132 and
+    /// **PAGES, NOT SHEETS, ON THE PHONE (retiring §1132 and
     /// §1208m there, user: "settings opens up in a sheet within a sheet …
     /// its all very confusing where you are").** A place lands as a page
     /// under the band and a step deeper pushes on the pager's stack, as the
@@ -181,14 +181,14 @@ final class HomeRoute {
         switch door {
         // The catalogue is no place since prd §1136 (Apps left You's tiles):
         // it rises as a sheet over Settings, so a swipe down is the way back
-        // (prd §1142, user: "there is no way to get back").
+        // (user: "there is no way to get back").
         case .casberi: .settings
         case .move: .move
         default: nil
         }
     }
 
-    /// **Accounts is two columns where the shell has a pane (prd §876).** The
+    /// **Accounts is two columns where the shell has a pane.** The
     /// list keeps `PadLayout.listColumnWidth` and whatever a row opens — an
     /// account page, a setup page, a Settings page — is drawn beside it
     /// instead of being pushed over it, the way the feed's pane shows a thing.
@@ -234,12 +234,12 @@ final class HomeRoute {
     }
 
     /// A step deeper: the Mac pushes; everywhere else it rises, or stacks in
-    /// the sheet already up (prd §1132).
+    /// the sheet already up.
     @MainActor private func stack(_ node: Node) {
         #if targetEnvironment(macCatalyst)
         let onPath = true
         #else
-        // The phone pushes a page while nothing is raised (prd §1321); the
+        // The phone pushes a page while nothing is raised; the
         // iPad, and a step inside a sheet already up, keep the sheet.
         let onPath = Self.pushes && sheet == nil
         #endif
@@ -261,7 +261,7 @@ final class HomeRoute {
     /// A You place (Apps, Addresses, Settings) lands in place instead (prd
     /// §1129): the stack empties and the shell cuts to it.
     @MainActor func present(_ door: Node) {
-        // **THE CATALOGUE IS SOURCES › APPS (prd §1234, user: "user needs to
+        // **THE CATALOGUE IS SOURCES › APPS (user: "user needs to
         // land on sources / apps").** The Apps screen was a second list of the
         // same apps that nothing opened on purpose; every door that asked for
         // it lands on Sources' Apps, which runs `openOffer` and clears
@@ -270,7 +270,7 @@ final class HomeRoute {
         if door == .casberi, openOffer != nil || openCategory != nil || openConnect {
             openSources = true
         }
-        // A place lands as a page (prd §1321); any other door is a page
+        // A place lands as a page; any other door is a page
         // pushed on the pager's stack where the shell pushes, else the
         // iPad's sheet.
         if let place = Self.place(door) {
@@ -324,12 +324,12 @@ final class HomeRoute {
     /// "forward" would be worse than none.
     @MainActor func goBack() {
         // The pane's page is a step the person took, so Back closes it
-        // before it leaves Accounts (prd §876).
+        // before it leaves Accounts.
         if paneHostsPushes, !accountsPane.isEmpty {
             accountsPane.removeLast()
             return
         }
-        // A step inside the sheet first, then the sheet itself (prd §1132).
+        // A step inside the sheet first, then the sheet itself.
         if !sheetPath.isEmpty { sheetPath.removeLast(); return }
         if sheet != nil { closeSheet(); return }
         guard !path.isEmpty else { return }
@@ -368,7 +368,7 @@ final class HomeRoute {
         }
     }
 
-    /// Where an offer's Connect goes: **it raises** (prd §219). Connecting is
+    /// Where an offer's Connect goes: **it raises**. Connecting is
     /// one act — paste a key, type a handle, pick a file — so it happens over
     /// the page that sold it to you, with no door to walk. Only the wallet
     /// room is pushed, because it navigates through this very stack and its
@@ -394,12 +394,12 @@ final class HomeRoute {
     /// One, ether.fi), read once by that page and cleared.
     @ObservationIgnored var walletForOffer: String?
 
-    /// An account page, by the same rule Connect takes (prd §1033): raised
+    /// An account page, by the same rule Connect takes: raised
     /// over where you stand, or pushed for the wallet room. The room's own
     /// door opens a CONNECTED seat's page (`destination(forID:)`), which for
     /// Peer and the pools is their own screen rather than the wallet manager
     /// their Connect leads to.
-    /// The app whose own page asked for its settings (prd §1444), so the
+    /// The app whose own page asked for its settings, so the
     /// account page names where you came from: "GitHub · Settings", the app
     /// a grey way back. Read once by that page and cleared; nil from
     /// Library's long press and every other door, which keep "Library".
@@ -431,12 +431,12 @@ final class HomeRoute {
     /// `.apps` push above has mounted the stack.
     var openOffer: String?
 
-    /// Land Settings on Sources › Apps (prd §1234): set by a door that asked
+    /// Land Settings on Sources › Apps: set by a door that asked
     /// for the catalogue, consumed by `SettingsHome`.
     var openSources = false
 
     /// Land Accounts on Connect — the rooms tray's one door to the catalog
-    /// (prd §930; its Manage door is deleted, §958, because the screen's own
+    /// (its Manage door is deleted, because the screen's own
     /// switcher reaches Manage). Set beside `present(.apps)` and consumed by
     /// `AppsScreen` — on appear, and while it is already up, because the tray
     /// can be opened over Accounts and the door must still land.
@@ -460,7 +460,7 @@ final class HomeRoute {
     init() {}
 }
 
-/// The Settings rows that open a page of their own (prd §876). On a layout
+/// The Settings rows that open a page of their own. On a layout
 /// with a pane each is drawn there; without one, the row raises the sheet it
 /// always did, and this enum is never read.
 enum SettingsPage: String, Hashable {

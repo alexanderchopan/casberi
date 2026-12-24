@@ -292,7 +292,7 @@ enum RocketMoneyLive {
 }
 
 /// What the seat lands, and what it says when it can't — `AcornsIngest`'s
-/// shape, for the same reason (prd §780b: both seats ship ahead of their
+/// shape, for the same reason (both seats ship ahead of their
 /// evidence), plus one more failure this seat can have and Acorns cannot.
 ///
 /// **"Not connected" and "nothing taught yet" are different, and a person can
@@ -394,7 +394,7 @@ enum RocketMoneyIngest {
                 let ref = RocketMoneyLive.refPrefix + key
                 let money = value.map { LooseJSON.money($0, currency: LooseJSON.currency(in: record)) }
                 let title = money.map { "\(label) — \($0)" } ?? label
-                // **A FUTURE DATE IS THE NEXT CHARGE (prd §1048f).** The
+                // **A FUTURE DATE IS THE NEXT CHARGE.** The
                 // upcoming page dates each bill by when it will hit, and only
                 // a charge still to come can carry a date after today, so that
                 // date becomes `dueAt` and the bill reaches the Wallet's
@@ -416,7 +416,7 @@ enum RocketMoneyIngest {
                         thing.dueAt = due
                         touched = true
                     }
-                    // The charge as a number (prd §1078), so Coming up can
+                    // The charge as a number, so Coming up can
                     // add up what is due; the title already says it.
                     if let value, let thing = stored(ref), thing.priceValue != abs(value) {
                         thing.priceValue = abs(value)
@@ -458,11 +458,11 @@ enum RocketMoneyIngest {
         return reading.landed
     }
 
-    // MARK: - The accounts it tracks (prd §1704)
+    // MARK: - The accounts it tracks
 
     /// **WHAT ROCKET MONEY HOLDS FOR ITS PICK: THE ACCOUNTS IT TRACKS
-    /// (prd §1704, user: Holdings on every Wallet pick is "important").**
-    /// UNMEASURED (prd §780b): no account here has been read live. The read
+    /// (user: Holdings on every Wallet pick is "important").**
+    /// UNMEASURED: no account here has been read live. The read
     /// is whichever of these operations the page was seen to send — the
     /// conventional names first, then any captured operation named for
     /// accounts or net worth — and the first whose records read as accounts

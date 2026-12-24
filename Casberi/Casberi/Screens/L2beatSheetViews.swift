@@ -1,6 +1,6 @@
 import SwiftUI
 
-// The two L2BEAT sheet heads that aren't the risk card (prd §428).
+// The two L2BEAT sheet heads that aren't the risk card.
 //
 // Every view here is FLAT BY LAW — plain stacks, no generic `Widget`/`Row` mount (the
 // first-frame render-depth lesson, paid three times).
@@ -12,7 +12,7 @@ import SwiftUI
 /// A milestone — L2BEAT's prose, what they class it as, and their citation.
 struct L2beatMilestoneHead: View {
 	let thing: Thing
-	/// In the room's frame (prd §1191): the box says the headline and the
+	/// In the room's frame: the box says the headline and the
 	/// kind, so the head keeps the summary, the facts and the source.
 	var inFrame = false
 
@@ -25,7 +25,7 @@ struct L2beatMilestoneHead: View {
 	@ViewBuilder private var liveBody: some View {
 		let facts = L2beatMilestoneBook.facts(ref: thing.sourceRef)
 		VStack(alignment: .leading, spacing: DS.Space.s4) {
-			// THE CONTAINER'S OWN TITLE RULE (prd §560, 2026-09-01). This was a
+			// THE CONTAINER'S OWN TITLE RULE (2026-09-01). This was a
 			// flat `heading40` — a rung the sheet system uses nowhere else,
 			// with no comment saying why — sitting in the slot where
 			// `ThingSheetView`'s sibling branches set a title. That screen
@@ -70,7 +70,7 @@ struct L2beatMilestoneHead: View {
 		let isIncident = thing.tags.contains(L2beatNewsParse.incidentTag)
 		HStack(spacing: DS.Space.s2) {
 			if let facts {
-				// THE SHARED STAMP (prd §560, 2026-09-01). This was a
+				// THE SHARED STAMP (2026-09-01). This was a
 				// hand-rolled `Capsule` at `label15`/bold, 0.13 wash, 10/4
 				// padding — against `DSStamp`'s `label15`, 0.16 wash, `s2` and
 				// a 24pt floor. That component's own doc records this exact
@@ -169,7 +169,7 @@ struct L2beatRevisionHead: View {
 	let revision: L2beatSheet.Revision
 	let project: L2beatProject?
 	let risk: L2beatRisk?
-	/// In the room's frame (prd §1191): the box says what it is and the
+	/// In the room's frame: the box says what it is and the
 	/// headline, so the head keeps only what landed and the reading.
 	var inFrame = false
 
@@ -238,7 +238,7 @@ struct L2beatRevisionHead: View {
 		.frame(maxWidth: .infinity, alignment: .leading)
 	}
 
-	/// What the box says it was (prd §1191).
+	/// What the box says it was.
 	var label: String {
 		revision.isStageMove
 			? String(localized: "ETHBEAT moved this chain's stage")

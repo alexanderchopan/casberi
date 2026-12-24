@@ -1,7 +1,7 @@
 import Foundation
 
-/// THE CASH THE WALLET TOTAL COUNTS (prd §1048, user: "top number should
-/// include cash and exchange balances"). Exchanges were already in it (§163);
+/// THE CASH THE WALLET TOTAL COUNTS (user: "top number should
+/// include cash and exchange balances"). Exchanges were already in it;
 /// this is the money held at a bank: Wise's balances and Apple Wallet's asset
 /// accounts (Apple Cash, Savings). Both are readings their own seats already
 /// store, so this asks no provider for a balance.
@@ -18,7 +18,7 @@ enum WalletCash {
         /// address and puts no address verb on it.
         let holderID: String
         let label: String
-        /// When the seat read this balance, for Holdings' stamp (prd §1078).
+        /// When the seat read this balance, for Holdings' stamp.
         var readAt: Date? = nil
     }
 
@@ -30,9 +30,9 @@ enum WalletCash {
         Held(currency: "USD", amount: 42.80, holderID: holderPrefix + "bitrefill", label: "Bitrefill"),
         Held(currency: "USD", amount: 86.50, holderID: holderPrefix + "applewallet:Apple Cash", label: "Apple Cash"),
         Held(currency: "USD", amount: 2_410.18, holderID: holderPrefix + "applewallet:Savings", label: "Savings"),
-        // SimpleFIN's two bank accounts (prd §1663), under the holder its
+        // SimpleFIN's two bank accounts, under the holder its
         // own read puts them, beside the demo's rows from the same bank
-        // (Chase, prd §1702; connection "demo"). Its Sapphire is a card: a
+        // (Chase; connection "demo"). Its Sapphire is a card: a
         // card's balance is owed, never held, so it is not here.
         Held(currency: "USD", amount: 4_812.37,
              holderID: SimpleFINShape.holderID(conn: "demo", account: "checking"),
@@ -44,7 +44,7 @@ enum WalletCash {
 
 
     /// Every card balance owed, in words ("$812 owed on Apple Card"), for the
-    /// crown's note. Never counted (prd §1078).
+    /// crown's note. Never counted.
     static func owed() -> [String] {
         var out: [String] = []
         if AppleWalletBridge.connected {
@@ -54,7 +54,7 @@ enum WalletCash {
                 return String(localized: "\(money) owed on \(name)")
             }
         }
-        // A SimpleFIN account below zero is a card's balance (prd §1663):
+        // A SimpleFIN account below zero is a card's balance:
         // owed, said, never subtracted.
         if !DemoMode.isActive, SimpleFINAuth.configured {
             for account in SimpleFINState.standing.accounts {
@@ -69,7 +69,7 @@ enum WalletCash {
     /// Every cash balance the seats hold right now. Off main: it reads the
     /// Keychain (`WiseAuth.configured`).
     static func held() -> [Held] {
-        // **THE DEMO'S CASH (prd §1618 item 7):** its Wise, Bitrefill and
+        // **THE DEMO'S CASH:** its Wise, Bitrefill and
         // Apple Wallet seats say they hold balances, so the
         // demo holds them, where those seats' own reads put them.
         if DemoMode.isActive { return demoHeld }
@@ -82,7 +82,7 @@ enum WalletCash {
                                 readAt: WiseState.standing.lastRead))
             }
         }
-        // Each SimpleFIN account above zero (prd §1663), named as the bank
+        // Each SimpleFIN account above zero, named as the bank
         // names it. A custom currency (a URL) is no money this can price.
         if SimpleFINAuth.configured {
             let standing = SimpleFINState.standing
@@ -93,7 +93,7 @@ enum WalletCash {
                                 label: account.label, readAt: standing.lastRead))
             }
         }
-        // Bitrefill's balance (prd §1051a): money held to spend on gift cards,
+        // Bitrefill's balance: money held to spend on gift cards,
         // read only while the seat is connected, as its room's lede was.
         if TokenBridge.bitrefill.connected, let balance = BitrefillBalance.reading,
            balance.amount > 0, balance.currency.count == 3 {
@@ -154,9 +154,9 @@ enum WalletCash {
     }
 
     /// `rates(for:)`, remembered for ten minutes per code, so a figure that
-    /// asks on every appearance (the Cards tile, prd §1078) asks Kraken once.
+    /// asks on every appearance (the Cards tile) asks Kraken once.
     static func cachedRates(for currencies: Set<String>) async -> [String: Double] {
-        // The demo reaches nothing (§483): its euros convert at a fixed sample
+        // The demo reaches nothing: its euros convert at a fixed sample
         // rate, which the figure names as one (`isSampleRate`).
         if isSampleRate { return demoRates.filter { currencies.contains($0.key) } }
         return await RateCache.shared.rates(for: currencies)
@@ -188,7 +188,7 @@ enum WalletCash {
 
     /// The cash in dollars, ready for `WalletPortfolio.from(venues:)`. A
     /// currency Kraken cannot price is LEFT OUT rather than guessed, and named
-    /// in `unpriced` ("SGD at Wise") so the total can say so (§83, §827).
+    /// in `unpriced` ("SGD at Wise") so the total can say so.
     static func priced() async -> (priced: [(symbol: String, usd: Double, holderID: String, label: String)],
                                    unpriced: [String]) {
         let held = held()

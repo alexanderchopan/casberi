@@ -11,7 +11,7 @@ on **Base Sepolia**, before any of it is built into Casberi:
   the next Enclave key, and the previous key is then refused.
 
 Every contract is Safe's, at the addresses in Safe's own deployment records
-(prd §1380: nothing of ours on chain). The SafeOp hash comes from the module
+(nothing of ours on chain). The SafeOp hash comes from the module
 itself (`getOperationHash`); the WebAuthn bytes are Casberi's §913 encoder,
 compiled in unmodified (`SafeWebAuthnSignature.swift` and its three neighbours).
 

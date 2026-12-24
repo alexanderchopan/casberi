@@ -8,7 +8,7 @@ import LocalAuthentication
 /// next key here, and the chain switches to it in the same transaction it
 /// signs. The blobs are Enclave-wrapped: useless off this device.
 ///
-/// Testnet harness only. Casberi's shipped key is `SafeEnclaveKey` (§913).
+/// Testnet harness only. Casberi's shipped key is `SafeEnclaveKey`.
 enum EnclaveKeys {
     private static let blobsKey = "safe-spike.keys"
     private static let currentKey = "safe-spike.current"

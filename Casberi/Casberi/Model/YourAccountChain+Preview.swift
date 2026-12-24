@@ -1,6 +1,6 @@
 import Foundation
 
-/// **DETAILS: THIS EXACT OPERATION, BEFORE THE TAP (prd §1509 item 1).**
+/// **DETAILS: THIS EXACT OPERATION, BEFORE THE TAP.**
 /// Move asks for a preview whenever its sentence settles: the same route
 /// `MoveSentence.spend` will take, the same calls `transact` signs
 /// (`assemble`), the same unsigned operation (`build`), simulated. What comes back is the fee ceiling, the nonce, what the
@@ -33,9 +33,9 @@ extension YourAccountChain {
         /// pay, a node that would not price it, no Signer where both sign.
         var refusal: String? = nil
         /// Your Signer signs this too: an account that needs both keys on
-        /// this network (prd §1456).
+        /// this network.
         var signerSigns = false
-        /// The fee comes from the account's USDC (prd §1780): the most it
+        /// The fee comes from the account's USDC: the most it
         /// could take, in USDC's base units. `feeWei` is then no ETH of yours.
         var gasUSDC: String? = nil
         /// The refusal is a fee the account cannot pay: the ETH short on
@@ -44,7 +44,7 @@ extension YourAccountChain {
         var shortETHWei: String? = nil
     }
 
-    /// An operation built for a preview, kept for signing (prd §1509).
+    /// An operation built for a preview, kept for signing.
     struct Prepared: @unchecked Sendable {
         enum Signs: Equatable, Sendable { case owner, bothKeys }
         let items: [Item]
@@ -53,8 +53,8 @@ extension YourAccountChain {
         let op: YourAccountOp.Op
         let assembled: AssembledParts?
         let made: Date
-        /// The module's own answer for `op` exactly, asked with the preview
-        /// (prd §1605): signing this operation unchanged checks its hash
+        /// The module's own answer for `op` exactly, asked with the preview:
+        /// signing this operation unchanged checks its hash
         /// against it with no round trip of its own.
         var moduleAnswer: (entry: YourAccountOp.Entry, bytes: [UInt8])? = nil
 
@@ -71,7 +71,7 @@ extension YourAccountChain {
         /// The kept operation for exactly these items on this route, fresh
         /// enough; taken, so it is signed at most once.
         ///
-        /// **A PREVIEW STILL BEING MADE IS WAITED FOR (prd §1610).** A tap
+        /// **A PREVIEW STILL BEING MADE IS WAITED FOR.** A tap
         /// while the preview of these same items is reading took the long
         /// way and asked every one of its questions a second time; now it
         /// waits for that preview, up to `joinWait`, and signs what it made.
@@ -174,7 +174,7 @@ extension YourAccountChain {
         let route: Prepared.Signs = .owner
         // What assembling wrote, kept for a refusal after it: the bundler
         // refusing to price the operation still leaves Details the calls in
-        // words, the pools and the simulation's verdict (prd §1545).
+        // words, the pools and the simulation's verdict.
         var written: Assembled?
         do {
             let parts = try await assemble(items, account: account, roundUp: roundUp)
@@ -198,14 +198,14 @@ extension YourAccountChain {
             previewStep?.now = .pricing
             let built = try await build(net, account: account, deployed: a.deployed, entry: entry, calls: a.calls,
                                         rotateTo: a.nextKey, signerOwner: a.signer.owner, coSignerOwner: coSigner)
-            // Short at the bundler's fast price, its slow one (prd §2072):
+            // Short at the bundler's fast price, its slow one:
             // fitted before the hash is asked, since the fee is in it.
             let paying = await canPay
             let sentETH = a.payments.filter { $0.token.contract == nil }.reduce("0") { YourAccountOp.sum($0, $1.amount) }
             let op = await fitted(built, on: net, ethOut: sentETH, held: paying)
             let fee = op.maxCost.map(String.init)
             // The module asked for this operation's hash now, beside the
-            // balances (prd §1605), so the tap need not ask it.
+            // balances, so the tap need not ask it.
             async let answer = try? moduleAnswer(net, entry: entry, op: op)
             var refusal = short(a.payments, fee: fee, held: paying, net: net, deployed: a.deployed)
             let shortWei: String? = {
@@ -214,7 +214,7 @@ extension YourAccountChain {
                 return YourAccountOp.difference(YourAccountOp.sum(out, fee), paying ?? "0")
             }()
             // Short of ETH for the fee, on a network where it can come from
-            // USDC (prd §1780, §2075): no refusal, and the fee line says so.
+            // USDC: no refusal, and the fee line says so.
             var gasUSDC: String?
             if refusal != nil, net.usdcGas != nil || net.pimlicoGas != nil {
                 let dollar = YourAccountOp.dollar(on: net).contract?.lowercased()
@@ -301,7 +301,7 @@ extension YourAccountChain {
                               deployed: Bool = true) -> String? {
         guard let fee, var held else { return nil }
         #if DEBUG
-        // `-moveSimulateETH` (prd §1542): the same pretended balance the
+        // `-moveSimulateETH`: the same pretended balance the
         // simulation runs with, so Details can be seen; `transact` still refuses.
         if let pretended = simulatedETH { held = pretended }
         #endif
@@ -320,7 +320,7 @@ extension YourAccountChain {
         return YourAccountOp.sum(eth, await deposit)
     }
 
-    // MARK: - The demo (§1475)
+    // MARK: - The demo
 
     /// The demo's preview off its table: its fee, its nonce, the calls in
     /// words, and a real SafeOp over its sends, so Raw transaction shows the
@@ -339,7 +339,7 @@ extension YourAccountChain {
                 if let c = YourAccountOp.call(for: p) { calls.append(c) }
                 words.append(Words.send(figure(p.amount, p.token), p.token.symbol, to: p.toName ?? Words.short(p.to)))
             case .swap(let s) where s.quote.wrap != nil:
-                // WETH and ETH one for one (prd §1559): the one call, its words.
+                // WETH and ETH one for one: the one call, its words.
                 if let w = s.quote.wrap {
                     calls += s.quote.calls.compactMap(YourAccountSwap.accountCall)
                     words.append(Words.wrap(w, figure(s.amount, s.sell)))

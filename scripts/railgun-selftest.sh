@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Casberi Railgun self-test (prd §1713, §1721, §1723): your private balance
+# Casberi Railgun self-test: your private balance
 # on Ethereum for every token but ETH and USDC.
 #
 #   Casberi/Casberi/Model/RailgunRouting.swift   (compiled whole, unmodified)
@@ -21,13 +21,13 @@
 #     balances, hides a token someone else shielded to you (item 4);
 #   • a screen that reaches your account's send (`RailgunPocket.send(token:`)
 #     with any recipient but your own account shows your account paying a
-#     stranger (§1721 item 3); a send to someone else is a broadcaster's
+#     stranger; a send to someone else is a broadcaster's
 #     (`RailgunPocket.send(quote)`), and your account signs nothing in it;
 #   • a fee token picked from what the wallet cannot spend, or a check that
 #     lets the send and its fee overdraw one token, fails at the broadcaster
 #     after the proof, with Face ID already spent;
 #   • a relay socket to any host but the three declared ones reaches
-#     wherever Waku's peer exchange points (§1723).
+#     wherever Waku's peer exchange points.
 #
 # Pure, local, deterministic. Exit non-zero on failure.
 set -euo pipefail
@@ -60,7 +60,7 @@ check(RailgunRouting.goesToRailgun(symbol: "USDC", contract: "0xA0b86991c6218b36
 check(RailgunRouting.goesToRailgun(symbol: "ETH", contract: nil, chainId: 1), "ETH on Ethereum may go to Railgun (2026-11-27)")
 check(!RailgunRouting.goesToRailgun(symbol: "WETH", contract: nil, chainId: 1), "a token with no contract never goes to Railgun")
 check(!RailgunRouting.goesToRailgun(symbol: "DAI", contract: dai, chainId: 8453), "nothing off Ethereum goes to Railgun")
-// §1727: any typed amount moves in at $10 worth or more.
+// any typed amount moves in at $10 worth or more.
 let e18 = "000000000000000000"
 check(RailgunRouting.meetsFloor(units: "10" + e18, decimals: 18, price: 1, floorUSD: 10), "$10 of DAI moves in")
 check(RailgunRouting.meetsFloor(units: "13250000000000000000", decimals: 18, price: 1, floorUSD: 10), "a typed 13.25 DAI moves in")
@@ -70,7 +70,7 @@ check(RailgunRouting.meetsFloor(units: "1" + e18, decimals: 18, price: 15, floor
 check(!RailgunRouting.meetsFloor(units: "600000000000000000", decimals: 18, price: 15, floorUSD: 10), "0.6 LINK at $15 does not")
 check(RailgunRouting.meetsFloor(units: "20000", decimals: 8, price: 60000, floorUSD: 10), "WBTC's eight places")
 check(RailgunRouting.nice(0.666) == 1 && RailgunRouting.nice(12) == 20 && RailgunRouting.nice(10) == 10, "nice rounds up to 1, 2, 5")
-// §1723: the broadcaster's fee token and the relays.
+// the broadcaster's fee token and the relays.
 let weth = "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2", usdc = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
 let taken = [weth, usdc]
 check(RailgunRouting.feeToken(sending: dai, taken: taken, spendable: [dai.lowercased(): 400, usdc.lowercased(): 3]) == usdc, "DAI pays in a token a broadcaster takes and the wallet holds")
@@ -102,31 +102,31 @@ fi
 "$TMP/rule" || fail=1
 
 echo "railgun-selftest: the wiring"
-use "$POCKET" 'u.tx.to.lowercased() == proxy, u.type != 4, u.delegate == nil' "a Safe unshield is the proxy's plain call, never type 4 (§1713 item 3)"
+use "$POCKET" 'u.tx.to.lowercased() == proxy, u.type != 4, u.delegate == nil' "a Safe unshield is the proxy's plain call, never type 4"
 use "$POCKET" 'prepareUnshield(token: token, amount: hexAmount, to: to, forSafe: true)' "the unshield is prepared for a Safe"
 use "$POCKET" 'approve.data.lowercased() == approveCall(amount: hexAmount)' "a shield asks the exact approval and nothing more"
-use "$ENGINE" 'casberi railgun shield v1' "the shield key is derived from Casberi's own string (§1713 item 3)"
-use "$HOLD" 'for b in synced.balances {' "the Private block reads the engine's balances, not the routing (§1713 item 4)"
-use "$HOLD" 'RailgunPocket.hasWallet' "no root is made just to read (§1721 item 1)"
-use "$POCKET" '!= nil || !PrivateRootKey.madeHere(id)' "a root this phone did not make is read: the phone before may have put money in (prd §2042)"
-use "$POCKET" 'try await findSenders(root)' "a new phone goes on from the senders the last one used (prd §2042)"
+use "$ENGINE" 'casberi railgun shield v1' "the shield key is derived from Casberi's own string"
+use "$HOLD" 'for b in synced.balances {' "the Private block reads the engine's balances, not the routing"
+use "$HOLD" 'RailgunPocket.hasWallet' "no root is made just to read"
+use "$POCKET" '!= nil || !PrivateRootKey.madeHere(id)' "a root this phone did not make is read: the phone before may have put money in"
+use "$POCKET" 'try await findSenders(root)' "a new phone goes on from the senders the last one used"
 use "$INGEST" 'await RailgunHoldings.shared.walletHolding()' "Railgun counts in the Wallet's number"
 use "$PRIV" 'walletRailgunRows(mask: mask)' "Holdings draws Railgun's rows in Private"
-use "$PRIV" 'walletRailgunRow(h, units: waiting, line: store.pendingWords(h), pending: true, mask: mask)' "a shield in screening reads as a state, by when (§1713 item 5, §2009)"
+use "$PRIV" 'walletRailgunRow(h, units: waiting, line: store.pendingWords(h), pending: true, mask: mask)' "a shield in screening reads as a state, by when"
 use "$HOLD" 'return shields(of: h, blocked: false).compactMap { s in s.at.map { $0.addingTimeInterval(s.wait) } }.max()' "by when is the shield's block plus Railgun's own wait, never a guess (2026-12-11)"
 use "$PRIV" 'line: String(localized: "Not approved"), pending: true, refused: true' "a shield the screening refused says so (2026-12-11)"
 use "$POCKET" 'recipients.allSatisfy({ $0.to.lowercased() == account })' "Take it back pays your account and no one else (2026-12-11)"
 use "$POCKET" 'hex(digest, prefix: true) == need.digest.lowercased()' "Take it back signs only the digest the engine made too (2026-12-11)"
 use "$ENGINE" 'poiActiveListKeys: poiListKeys()' "broadcasters are heard with Railgun's screening list, never an empty one (2026-12-11)"
-use "$MOVE" 'RailgunRouting.goesToRailgun(symbol: held.token.symbol, contract: held.token.contract,' "Send's To names Railgun for a token that goes there (prd §1713 item 1, §1929)"
+use "$MOVE" 'RailgunRouting.goesToRailgun(symbol: held.token.symbol, contract: held.token.contract,' "Send's To names Railgun for a token that goes there"
 use "$SENT" 'move.toSomeoneElse ? (AddressBook.shared.name(for: move.recipient ?? "") ?? YourAccount.short(move.recipient ?? "")) + "." : String(localized: "your account.")' "the recipient is your account, or someone else by name, else tail"
 use "$SENT" 'case .takeBack where toSomeoneElse:' "a send to someone else is the broadcaster's path, before taking back"
-# §1727: the amount is typed, the $10 floor holds on what is typed, and
+# the amount is typed, the $10 floor holds on what is typed, and
 # nothing moves on an amount the line objects to.
-# §1926: typed on Move's own keypad, never the iPhone's decimal pad.
-use "$SENT" 'MoveKeypad(text: inDollars' "the amount is not typed on Move's own keypad (prd §1926)"
+# typed on Move's own keypad, never the iPhone's decimal pad.
+use "$SENT" 'MoveKeypad(text: inDollars' "the amount is not typed on Move's own keypad"
 use "$SENT" ': $move.amount,' "the keypad no longer types the token's amount when not in dollars (2026-11-27)"
-! grep -q '.keyboardType(.decimalPad)' "$SENT" || { echo "  ✗ the iPhone's decimal pad is back on Railgun's sentence (prd §1926)"; exit 1; }
+! grep -q '.keyboardType(.decimalPad)' "$SENT" || { echo "  ✗ the iPhone's decimal pad is back on Railgun's sentence"; exit 1; }
 use "$SENT" 'if mode == .deposit, !RailgunRouting.meetsFloor(units: units, decimals: h.decimals, price: h.price, floorUSD: Self.floorUSD) {' "a typed amount under \$10 worth does not move in"
 use "$SENT" 'guard let picked, amountOK, !DemoMode.isActive else { return }' "nothing runs on an amount the line objects to"
 use "$SENT" 'move.stage == .ready && move.amountOK && !DemoMode.isActive' "Send waits on a clear amount"
@@ -137,27 +137,27 @@ use "$ENGINE" 'useDNSDiscovery: false' "the broadcasters are found through the r
 use "$ENGINE" "if (getAddress(tx.to) !== getAddress(PROXY)) throw Object.assign(new Error(\`broadcast goes to" "a broadcast is Railgun's proxy call and nothing else"
 use "$ENGINE" '|| getAddress(p.feeToken) !== q.feeToken || BigInt(p.fee) !== q.fee) {' "the page sends only the send and fee it quoted"
 use "Casberi/Casberi/Model/RailgunEngine.swift" 'RailgunRouting.allowsSocket(url, declared: RailgunEngine.broadcasterHosts)' "every relay socket passes the rule"
-# §1726: no broadcaster, a fresh sender — its gas your private ETH's, the proof behind Face ID, your account untouched.
+# no broadcaster, a fresh sender — its gas your private ETH's, the proof behind Face ID, your account untouched.
 body=$(awk '/static func sendFromFresh\(/{on=1} on{print} on && /^    }$/{exit}' "$POCKET")
 if [[ -z "$body" ]] || printf '%s' "$body" | grep -q 'YourAccountChain' || ! printf '%s' "$body" | grep -q 'PrivateRootKey.unlock' \
    || ! printf '%s' "$body" | grep -qF 'u.tx.data.lowercased().hasPrefix(FreshTx.railgunTransact)' \
    || ! printf '%s' "$body" | grep -qF 'u.to.lowercased() == to.lowercased()' \
    || ! printf '%s' "$body" | grep -qF 'guard estimate > 0, estimate <= FreshTx.railgunSendGas'; then
-  echo "  ✗ a fresh sender's send touches your account, skips Face ID, or sends what it did not check (§1726)"; fail=1
+  echo "  ✗ a fresh sender's send touches your account, skips Face ID, or sends what it did not check"; fail=1
 else
   echo "  ✓ a fresh sender's send asks for you, is Railgun's send to the recipient under its gas, your account untouched"
 fi
 use "$POCKET" 'UserDefaults.standard.set(Int(sender.index - FreshAddress.senderBase) + 1, forKey: senderKey(sender.root))' "each send takes a new fresh sender, counted the moment it is sent"
 use "$SENT" 'where [.noFeeToken, .feeTokenPending, .noBroadcaster].contains(failure) {' "no broadcaster, or nothing to pay one in, tries a fresh sender"
 
-# §1725: the relays through Tor on the phone, never a direct socket instead.
+# the relays through Tor on the phone, never a direct socket instead.
 use "Casberi/Casberi/Model/RailgunEngine.swift" 'guard let tor = await TorClient.shared.session(isolation: Self.circuit) else { return nil }' "a relay socket rides Tor, or does not open"
 use "Casberi/Casberi/Model/RailgunEngine.swift" 'engine?.toPage(socket: id, "error", "Tor did not connect")' "no Tor, no socket: the page hears an error, never a direct socket"
 [[ $(grep -c 'try await relaysReady()' Casberi/Casberi/Model/RailgunEngine.swift) == 4 ]] \
-  && echo "  ✓ Tor is up before Waku dials, for the broadcasters and every quote (§1875, §1877)" \
-  || { echo "  ✗ Waku can dial before Tor is up (§1725)"; fail=1; }
+  && echo "  ✓ Tor is up before Waku dials, for the broadcasters and every quote" \
+  || { echo "  ✗ Waku can dial before Tor is up"; fail=1; }
 
-# §1721 item 3: one door to RailgunPocket.send, and its recipient is your account.
+# one door to RailgunPocket.send, and its recipient is your account.
 # The DEBUG probe (Shell/RailgunEngineProbe.swift, compiled out of Release)
 # is the one other caller: it drives the pocket with a test wallet's own money.
 grep -q '^#if DEBUG' Casberi/Casberi/Shell/RailgunEngineProbe.swift \
@@ -165,7 +165,7 @@ grep -q '^#if DEBUG' Casberi/Casberi/Shell/RailgunEngineProbe.swift \
 calls=$(grep -rn 'RailgunPocket\.send(token:' Casberi/Casberi/Screens Casberi/Casberi/Shell | grep -v 'RailgunEngineProbe.swift' | grep -v '^\S*:\s*///' || true)
 count=$(printf '%s\n' "$calls" | grep -c 'RailgunPocket\.send(token:' || true)
 if [[ "$count" != "1" ]] || ! printf '%s' "$calls" | grep -qE 'to: account[,)]'; then
-  echo "  ✗ a screen reaches your account's Railgun send other than taking back to your account (§1721 item 3)"
+  echo "  ✗ a screen reaches your account's Railgun send other than taking back to your account"
   printf '%s\n' "$calls"
   fail=1
 else
@@ -176,15 +176,15 @@ use "Casberi/Casberi/Screens/MoveSentence.swift" 'if RailgunPocket.feedsPrivacyP
 [[ $(grep -c 'guard !feedsPrivacyPools(to) else { throw Failure.toPrivacyPools }' "$POCKET") == 3 ]] \
   && echo "  ✓ every Railgun send refuses your own Privacy Pools address" \
   || { echo "  ✗ a Railgun send can pay your own Privacy Pools address"; fail=1; }
-# §1723: the broadcaster's send asks for you and signs nothing with your account.
+# the broadcaster's send asks for you and signs nothing with your account.
 body=$(awk '/static func send\(_ q: RailgunEngineWire.Quote/{on=1} on{print} on && /^    }$/{exit}' "$POCKET")
 if [[ -z "$body" ]] || printf '%s' "$body" | grep -q 'YourAccountChain' || ! printf '%s' "$body" | grep -q 'PrivateRootKey.unlock'; then
-  echo "  ✗ the broadcaster's send touches your account, or does not ask for you first (§1723)"; fail=1
+  echo "  ✗ the broadcaster's send touches your account, or does not ask for you first"; fail=1
 else
   echo "  ✓ a send to someone else asks for you and your account signs nothing"
 fi
 use "$SENT" 'guard let account = YourAccountKey.address else' "the take-back recipient is your account's address"
-# §1724: what a fresh address is paid moves into Railgun, its shield your engine's.
+# what a fresh address is paid moves into Railgun, its shield your engine's.
 FRESH="Casberi/Casberi/Model/FreshReceive.swift"
 use "$FRESH" 'await lookRailgunTokens(entry, eth: balance, network: network, interactive: force, context: context)' "a fresh address's other tokens are looked at once ETH and USDC are not there"
 use "$FRESH" 'prepared.token.lowercased() == token.contract,' "the shield is of the token that arrived"
@@ -192,14 +192,14 @@ use "$FRESH" 'PrivateMoney.decimal(hex: prepared.amount) == held,' "the shield i
 use "$FRESH" 'guard estimate > 0, estimate <= FreshTx.railgunShieldGas else { throw FreshFailure.gas(estimate) }' "a shield over its gas budget is refused"
 use "$FRESH" 'guard interactive, spendable >= cost else {' "private ETH pays the gas only while you look"
 
-# §1728: dollars, under the floor, ready early, one cost.
+# dollars, under the floor, ready early, one cost.
 MOVEF="Casberi/Casberi/Screens/MoveRailgunPrivate.swift"
 HOLD="Casberi/Casberi/Model/RailgunHoldings.swift"
 use "Casberi/Casberi/Model/MoveWarm.swift" 'RailgunHoldings.shared.warm()' "the Wallet opening syncs your Railgun wallet"
 warm=$(awk '/func warm\(\) \{/{on=1} on{print} on && /^    }$/{exit}' "$HOLD")
 if [[ -z "$warm" ]] || ! printf '%s' "$warm" | grep -q 'await GestureGate.idle()' \
    || ! printf '%s' "$warm" | grep -q 'RailgunPocket.hasWallet' || ! printf '%s' "$warm" | grep -q 'DemoMode.isActive'; then
-  echo "  ✗ the warm sync does not wait for a still hand, or runs with no wallet or in the demo (§1728 item 3)"; fail=1
+  echo "  ✗ the warm sync does not wait for a still hand, or runs with no wallet or in the demo"; fail=1
 else
   echo "  ✓ the warm sync waits for a still hand, needs a wallet, never runs in the demo"
 fi
@@ -209,19 +209,19 @@ use "$MOVEF" 'if usd >= 0.01, usd > (underFloor?.usd ?? 0) { underFloor = Short(
 use "$MOVEF" 'guard let gas = gasUSD(RailgunPocket.unshieldGas, plus: RailgunPocket.lastRelayerFeeWei ?? 0) else { return nil }' "a fresh sender's cost counts the relayer's fee"
 use "$MOVEF" 'guard let feeWords, let feeUSD = broadcasterFeeUSD else { return nil }' "a broadcaster's cost is its quoted fee, priced"
 
-use "$MOVEF" "PrivateStepRows(run: run, confirmed: move.unlockedFirst" "the steps stand in Move's foot, Aztec's rows (§1728 item 5)"
+use "$MOVEF" "PrivateStepRows(run: run, confirmed: move.unlockedFirst" "the steps stand in Move's foot, Aztec's rows"
 use "$MOVEF" "steps.fail(Self.words(error), complete: true)" "a failure stays on the step it reached"
 use "$MOVEF" "steps.begin(.move, plan: .signed(.ethereum))" "a move-in's rows are signed, as Aztec's Shield deposit's"
 use "Casberi/Casberi/Model/RailgunEngine.swift" 'PrivateSendSteps.shared.mark(key, from: .railgun)' "the engine's step lines move the rows"
 [[ $(grep -c "say('step proving')" "$ENGINE") == 8 && $(grep -c "say('step sent')" "$ENGINE") == 3 ]] \
   && echo "  ✓ every proof says it starts, and the broadcaster's hand-over says it left" \
-  || { echo "  ✗ a Railgun proof or hand-over no longer says its step (§1728 item 5)"; fail=1; }
+  || { echo "  ✗ a Railgun proof or hand-over no longer says its step"; fail=1; }
 grep -q "step proving" Casberi/Casberi/Resources/railgun-engine.js \
   && echo "  ✓ the bundled engine carries the step lines" \
   || { echo "  ✗ the bundled engine was not rebuilt with the step lines"; fail=1; }
 
-# §1875: a swap inside your private balance, through the CLASSIC relay adapter only.
-echo "railgun-selftest: the private swap (§1875)"
+# a swap inside your private balance, through the CLASSIC relay adapter only.
+echo "railgun-selftest: the private swap"
 SWAP="Casberi/Casberi/Model/RailgunSwap.swift"
 mkdir -p "$TMP/swap"
 cat > "$TMP/swap/stubs.swift" <<'SWIFT'
@@ -308,8 +308,8 @@ grep -q "quoteSwap" Casberi/Casberi/Resources/railgun-engine.js \
   && echo "  ✓ the bundled engine carries the swap" \
   || { echo "  ✗ the bundled engine was not rebuilt with the swap"; fail=1; }
 
-# §1877: a send to someone's private balance stays inside Railgun; Receive shows your private address.
-echo "railgun-selftest: the private send (§1877)"
+# a send to someone's private balance stays inside Railgun; Receive shows your private address.
+echo "railgun-selftest: the private send"
 use "$ENGINE" "if (!validateRailgunAddress(to)) throw" "a private send goes only to a private address the SDK accepts"
 use "$ENGINE" "if (to === getRailgunAddress(walletID)) throw" "never to your own private address"
 [[ $(grep -c "getAddress(tx.to) !== getAddress(PROXY)\|getAddress(transaction.to) !== getAddress(PROXY)" "$ENGINE") -ge 3 ]] \
@@ -339,13 +339,13 @@ SWIFT
 if ! xcrun swiftc -O -o "$TMP/addr/run" "$SWAP" "$TMP/swap/stubs.swift" "$TMP/addr/main.swift" 2> "$TMP/swap/err2"; then
   echo "  ✗ the private address check does not compile"; head -10 "$TMP/swap/err2"; fail=1
 elif ! "$TMP/addr/run"; then fail=1; fi
-use "Casberi/Casberi/Screens/ReceivePlaces.swift" ": try? await RailgunPocket.privateAddress()" "Receive's To Railgun no longer copies your private address from your own wallet (prd §1929)"
+use "Casberi/Casberi/Screens/ReceivePlaces.swift" ": try? await RailgunPocket.privateAddress()" "Receive's To Railgun no longer copies your private address from your own wallet"
 grep -q "broadcastTransfer" Casberi/Casberi/Resources/railgun-engine.js \
   && echo "  ✓ the bundled engine carries the private send" \
   || { echo "  ✗ the bundled engine was not rebuilt with the private send"; fail=1; }
 
-# §1885: the first sync says so and how far it is; a swap is said as swapped.
-echo "railgun-selftest: the first sync and a swap's words (§1885)"
+# the first sync says so and how far it is; a swap is said as swapped.
+echo "railgun-selftest: the first sync and a swap's words"
 use "$POCKET" "RailgunSync.shared.firstTime = opened.keptLeaves == 0" "the first sync is known by the engine's kept leaves"
 use "Casberi/Casberi/Model/RailgunEngine.swift" 'if line.hasPrefix("progress ") { RailgunSync.shared.heard(line) }' "Railgun's own scan progress reaches the row"
 use "Casberi/Casberi/Screens/PrivateStepRows.swift" ".onChange(of: railgunSync.firstReady)" "a first sync that finishes says so in a toast"
@@ -355,34 +355,34 @@ use "Casberi/Casberi/Model/FreshTx.swift" "return d.hasPrefix(railgunRelay) && c
 grep -q 'railgunRelayAdapt = "0xac9f360ae85469b27aeddeafc579ef2d052ad405"' Casberi/Casberi/Model/FreshTx.swift \
   && echo "  ✓ that adapter is the classic one, never its 7702 twin" \
   || { echo "  ✗ the new address's swap is not held to the classic relay adapter"; fail=1; }
-use "$MOVEF" "RailgunHoldings.shared.afterMove()" "a move done reads the private balance again as it lands (§1887)"
+use "$MOVEF" "RailgunHoldings.shared.afterMove()" "a move done reads the private balance again as it lands"
 use "Casberi/Casberi/Model/RailgunHoldings.swift" "for wait in [20, 45, 90, 180, 300] {" "the re-reads wait for the block and the screening node, five at most"
 use "tools/railgun-engine/src/engine.js" "      await syncTxidTree();" "the sync ties our own transactions to their notes before the proofs we owe"
 use "tools/railgun-engine/src/engine.js" "if (validated == null || after >= validated || (round > 0 && after === before)) return;" "a TXID tree stuck short of the screening node fills its missing unshields, and stops when that does not move it"
 use "Casberi/Casberi/Screens/FeedScreen+Actions.swift" "Task { await RailgunHoldings.shared.refresh(force: true) }" "a pull on the Wallet forces Railgun's read"
-use "tools/railgun-engine/src/engine.js" "const r = indexedDB.open('casberi-railgun-artifacts', 1);" "Railgun's proving files are kept on this phone (§1891)"
+use "tools/railgun-engine/src/engine.js" "const r = indexedDB.open('casberi-railgun-artifacts', 1);" "Railgun's proving files are kept on this phone"
 use "tools/railgun-engine/src/engine.js" "if (!/Timed out downloading artifact/i.test(String(e?.message))) throw e;" "a slow download proves once more, nothing else does"
 [[ $(grep -c "await proving(() => generate" tools/railgun-engine/src/engine.js) -ge 7 ]] && echo "  ✓ every proof waits out a slow download" || { echo "  ✗ a proof skips the slow-download retry"; fail=1; }
 use "tools/railgun-engine/src/engine.js" "if (broadcaster) refusedBroadcasters.add(broadcaster);" "a broadcaster that refused is passed over"
 use "tools/railgun-engine/src/engine.js" "const REFUSED_FOR = 7 * 86400 * 1000;" "and for a week, not a launch"
 [[ $(grep -c "const selected = pickBroadcaster(feeToken" tools/railgun-engine/src/engine.js) -eq 3 ]] && echo "  ✓ every broadcast picks past a refusal" || { echo "  ✗ a broadcast picks a broadcaster that refused"; fail=1; }
 use "Casberi/Casberi/Screens/MoveRailgunPrivate.swift" '"BroadcastRefused"' "a refusal says nothing was sent"
-use "Casberi/Casberi/Model/FreshSigner.swift" "if to.lowercased() == FreshTx.railgunRelayAdapt {" "a Railgun relay is run before it is signed (§1894)"
+use "Casberi/Casberi/Model/FreshSigner.swift" "if to.lowercased() == FreshTx.railgunRelayAdapt {" "a Railgun relay is run before it is signed"
 use "Casberi/Casberi/Model/FreshSigner.swift" "let fits = (held - carried) / UInt64(gas)" "a new address's fee fits what it holds"
 use "Casberi/Casberi/Model/FreshSigner.swift" "guard fits >= max(price, tip) else {" "and under the price now it is not sent"
-[[ $(grep -c "try await Self.mined(hash)" Casberi/Casberi/Screens/MoveRailgunPrivate.swift) -ge 6 ]] && echo "  ✓ every Railgun send waits for its block before it is done (§1895)" || { echo "  ✗ a Railgun send is called done when handed over"; fail=1; }
+[[ $(grep -c "try await Self.mined(hash)" Casberi/Casberi/Screens/MoveRailgunPrivate.swift) -ge 6 ]] && echo "  ✓ every Railgun send waits for its block before it is done" || { echo "  ✗ a Railgun send is called done when handed over"; fail=1; }
 use "Casberi/Casberi/Screens/MoveRailgunPrivate.swift" 'guard try await FreshSigner.landed(hash, on: network) else { throw RailgunPocket.Failure.notMined }' "four minutes with no block is said, never as done"
 use "Casberi/Casberi/Screens/MoveRailgunPrivate.swift" 'if mode == .swap { await requoteSwap() }' "a refusal prices the swap again past that broadcaster"
-use "Casberi/Casberi/Model/AddressBook.swift" "var railgunAccounts: [Entry] { all.filter { RailgunSwap.isPrivateAddress(\$0.address) } }" "the book lists the Railgun addresses you saved (§1965)"
+use "Casberi/Casberi/Model/AddressBook.swift" "var railgunAccounts: [Entry] { all.filter { RailgunSwap.isPrivateAddress(\$0.address) } }" "the book lists the Railgun addresses you saved"
 use "$MOVEF" 'AddressBook.shared.setName(savingName, for: address, networks: ["railgun"])' "a Railgun address you paid can be saved by name"
 use "$MOVEF" 'out.append(MoveDeckStep(id: "name", word: String(localized: "Name")' "the receipt asks the name before the send leaves its sheet"
 use "Casberi/Casberi/Screens/MoveSentence.swift" "AddressBook.shared.railgunAccounts.filter" "Send's To lists your saved Railgun addresses"
 use "Casberi/Casberi/Screens/MoveSentence.swift" "goRailgun(.takeBack, contract: nil, recipient: e.address)" "a saved Railgun address is paid inside Railgun, never publicly"
-use "Casberi/Casberi/Screens/MoveSentence.swift" 'toRow(e.name, sub: "Railgun · " + AddressTail.short(e.address)' "a saved Railgun address names its place in To (§1965a)"
+use "Casberi/Casberi/Screens/MoveSentence.swift" 'toRow(e.name, sub: "Railgun · " + AddressTail.short(e.address)' "a saved Railgun address names its place in To"
 use "Casberi/Casberi/Screens/MoveSentence.swift" 'sub: "Ethereum · " + AddressTail.short(e.address)' "a public contact names its place in To"
 use "$MOVEF" 'AddressBook.shared.name(for: address).map { "\($0) · \(AddressTail.short(address))" }' "the receipt's To keeps the tail beside a saved name"
 use "$MOVEF" 'let to = move.toPrivate || move.toSomeoneElse ? Self.said(move.recipient ?? "")' "a public address you saved is said by name too"
-use "Casberi/Casberi/Model/OnItsWay.swift" 'return by > now ? String(localized: "Private by' "a move in says by when it turns private (§2009)"
+use "Casberi/Casberi/Model/OnItsWay.swift" 'return by > now ? String(localized: "Private by' "a move in says by when it turns private"
 use "Casberi/Casberi/Model/RailgunPocket.swift" "RailgunHoldings.shared.movedIn(token: token)" "a move in starts its hour when it leaves your account"
 use "$MOVEF" "let listed = await YourAccountTokens.list(YourAccountOp.ethereum, term: term)" "a private swap buys any token Uniswap lists"
 use "$MOVEF" "buyFound = listed.filter(\\.onList)" "and only tokens on the list, never a look-alike"

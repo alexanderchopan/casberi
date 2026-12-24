@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// **DETAILS, UNDER THE SENTENCE (prd §1509 item 1, canvas figures 2 and
+/// **DETAILS, UNDER THE SENTENCE (canvas figures 2 and
 /// 4).** The rows Move's grey line opens with its last word: for a send the
 /// full address, from, the network fee in its coin, the nonce and what the
 /// simulation found; for a swap the least it returns, where it swaps and the
-/// pool's fee (prd §1539), the network fee, the exact approval, the nonce and
+/// pool's fee, the network fee, the exact approval, the nonce and
 /// the simulation. Then one door,
 /// Raw transaction. Nothing here is a control but the door: the sentence
 /// above is still the screen.
@@ -35,7 +35,7 @@ struct MoveDetails: View {
             if let preview {
                 if swap { swapRows(preview) } else { sendRows(preview) }
                 // The nonce, the whole address and who sends are Raw
-                // transaction's (prd §1916): the receipt reads in words.
+                // transaction's: the receipt reads in words.
                 checkedRow(preview)
                 foundRows
                 if preview.hash != nil {
@@ -50,21 +50,21 @@ struct MoveDetails: View {
             }
         }
         // No air of its own: in the deck it continues the receipt's rows at
-        // their one pitch (prd §1916).
+        // their one pitch.
         .transition(.opacity)
     }
 
     // MARK: - A send
 
     @ViewBuilder private func sendRows(_ p: YourAccountChain.Preview) -> some View {
-        // **TO IS A NAME AND A TAIL (prd §1916, user, 2026-11-19, of the
+        // **TO IS A NAME AND A TAIL (user, 2026-11-19, of the
         // receipt's 42 characters):** the whole address, checksummed, is Raw
         // transaction's, where it is copied.
         ForEach(to, id: \.self) { address in
             let name = AddressBook.shared.entry(for: address)?.name
             row(String(localized: "To"), [name, AddressTail.short(address)].compactMap { $0 }.joined(separator: " "))
         }
-        // A round-up bought on the exchanges with the send (prd §1545): where,
+        // A round-up bought on the exchanges with the send: where,
         // its pool fee, and the exact approval it makes, as a swap's are.
         ForEach(Array(exchanges(p).enumerated()), id: \.offset) { _, words in
             row(String(localized: "Round-up"), words)
@@ -84,7 +84,7 @@ struct MoveDetails: View {
 
     static func feeWords(_ p: YourAccountChain.Preview, usd: Double?) -> String {
         guard let wei = p.feeWei else { return String(localized: "Not priced") }
-        // From your USDC (prd §1780): the paymaster's most, in its dollars.
+        // From your USDC: the paymaster's most, in its dollars.
         if let units = p.gasUSDC { return String(localized: "Up to $\(YourAccountGas.spoken(units)) from your USDC") }
         guard let usd else { return String(localized: "Up to \(Words.coin(wei)) ETH") }
         return usd < 0.01 ? String(localized: "Under a cent") : String(localized: "Up to \(MoveSentence.money(usd))")
@@ -94,10 +94,10 @@ struct MoveDetails: View {
 
     @ViewBuilder private func swapRows(_ p: YourAccountChain.Preview) -> some View {
         if let leg = p.sold.compactMap(\.across).first {
-            // **TO ANOTHER NETWORK (prd §1555):** what arrives — exactly
+            // **TO ANOTHER NETWORK:** what arrives — exactly
             // what a relayer pays, so its least — Across's fee, rounded as a
             // pool's, and its time.
-            // A swap on arrival (prd §1566): its minimum, of what it buys there.
+            // A swap on arrival: its minimum, of what it buys there.
             let dest = Op.networks.first { $0.chainId == leg.to } ?? p.network
             let token = leg.swap?.buy ?? YourAccountAcross.token(leg.asset, on: dest)
             let least = leg.swap?.minimum ?? leg.outputAmount
@@ -112,7 +112,7 @@ struct MoveDetails: View {
         }
         // Where each swap goes, once per distinct pool: "On Uniswap · 0.05%
         // pool fee". The pool's fee is in the price, so it is never added to
-        // the fee below, and there is no one else's fee to add (prd §1539).
+        // the fee below, and there is no one else's fee to add.
         ForEach(Array(exchanges(p).enumerated()), id: \.offset) { _, words in
             row(String(localized: "Swaps"), words)
         }
@@ -124,15 +124,15 @@ struct MoveDetails: View {
     }
 
     /// Each swap's exchange and pool fee, once each, short enough for the
-    /// row's one line: "Uniswap · 0.01%" (prd §1556).
+    /// row's one line: "Uniswap · 0.01%".
     private func exchanges(_ p: YourAccountChain.Preview) -> [String] {
         var out: [String] = []
         for s in p.sold {
-            // A wrap or an unwrap says so, no pool (prd §1559).
+            // A wrap or an unwrap says so, no pool.
             if let words = s.wrap.map(YourAccountSwap.words) ?? s.route.map(YourAccountSwap.brief), !out.contains(words) {
                 out.append(words)
             }
-            // The swap on arrival, its network named: "Uniswap · 0.05% on Ethereum" (prd §1566).
+            // The swap on arrival, its network named: "Uniswap · 0.05% on Ethereum".
             if let words = s.across.flatMap(YourAccountAcross.arrivalBrief), !out.contains(words) { out.append(words) }
         }
         return out
@@ -140,15 +140,15 @@ struct MoveDetails: View {
 
     // MARK: - What the simulation found
 
-    /// Green only when this exact operation was simulated (§83); "Not run"
+    /// Green only when this exact operation was simulated; "Not run"
     /// when the node would not, never "Goes through". **A TEST RUN, IN
-    /// PLAIN WORDS (prd §1914, user, 2026-11-19: "i have no idea what 'lands
+    /// PLAIN WORDS (user, 2026-11-19: "i have no idea what 'lands
     /// as written' means"):** it was tried first, and it goes through.
     private func checkedRow(_ p: YourAccountChain.Preview) -> some View {
         switch p.checked {
         case .lands:
             return row(String(localized: "Simulated"), String(localized: "Succeeds"), ink: DS.confirmInk)
-        // **SAID ONCE (prd §1916):** what it returns at least is the row
+        // **SAID ONCE:** what it returns at least is the row
         // above, "You get at least"; the simulation says it succeeds.
         case .returnsAtLeast:
             return row(String(localized: "Simulated"), String(localized: "Succeeds"), ink: DS.confirmInk)
@@ -195,9 +195,9 @@ struct MoveDetails: View {
 
     // MARK: - One row
 
-    /// A name, and its value trailing over its line: the Wallet rows' pitch
-    /// (§1482), the body rung.
-    /// **ONE LINE A ROW (user, 2026-10-26, prd §1555):** no subtext under
+    /// A name, and its value trailing over its line: the Wallet rows' pitch,
+    /// the body rung.
+    /// **ONE LINE A ROW (user, 2026-10-26):** no subtext under
     /// any row; a fact worth keeping folds into the value.
     private func row(_ label: String, _ value: String,
                          ink: Color = DS.textPrimary) -> some View {
@@ -208,20 +208,20 @@ struct MoveDetails: View {
                 .multilineTextAlignment(.trailing)
             .fixedSize(horizontal: false, vertical: true)
         }
-        // **EVERY ROW 48 (prd §1916):** the deck's one row height.
+        // **EVERY ROW 48:** the deck's one row height.
         .frame(minHeight: MoveSentence.factHeight)
         .accessibilityElement(children: .combine)
     }
 }
 
-/// **RAW TRANSACTION, A PAGE DEEPER (prd §1509 item 1, canvas figure 3).**
+/// **RAW TRANSACTION, A PAGE DEEPER (canvas figure 3).**
 /// The calls in words first, numbered, the key change included; then the
 /// hash Face ID signs, labelled in ERC-8213's own terms (an "EIP-712 Digest"
 /// for a SafeOp, the "Operation hash" for the session key's), and the
 /// operation's calldata with its byte count and its Calldata Digest, each
 /// with Copy. It takes the sentence's place in Move, its title the way back.
 /// What Raw transaction shows, whoever signs it: Move's own operation, or
-/// a Safe transaction the co-signer is asked for (prd §1514).
+/// a Safe transaction the co-signer is asked for.
 extension MoveDetails {
     /// Move's one waiting form, a spinner and what is being done (spec
     /// 2026-12-10 item 41): "Simulating on Base", or "Checking" before a
@@ -233,7 +233,7 @@ extension MoveDetails {
 
 struct RawTransaction: Equatable {
     let words: [YourAccountPreview.Step]
-    /// The account's nonce, which the receipt no longer shows (prd §1916).
+    /// The account's nonce, which the receipt no longer shows.
     var nonce: UInt64? = nil
     let hash: [UInt8]
     let hashKind: YourAccountPreview.HashKind
@@ -253,7 +253,7 @@ struct MoveRawPage: View {
     /// opens it in place and has none.
     var onBack: (() -> Void)? = nil
     /// Who it goes to, whole and checksummed, and who sends it: the
-    /// receipt says a name and a tail (prd §1916).
+    /// receipt says a name and a tail.
     var to: [String] = []
     var from: String? = nil
 

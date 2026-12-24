@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// What the CardPointers room leads with (prd §420, §487): one sentence about
+/// What the CardPointers room leads with: one sentence about
 /// the deadlines, and the shape of them.
 ///
 /// **It states no summed value, by ruling.** The obvious card is "$312 waiting
@@ -15,7 +15,7 @@ import SwiftUI
 /// undated footnote (now a group header sitting on the rows it describes).
 /// What is left is the sentence and `WalletRunwayRail` — whether the deadlines
 /// are bunched or spread, which is the one reading a sorted list cannot give
-/// (§417) and the reason the head still earns its slot at all.
+/// and the reason the head still earns its slot at all.
 ///
 /// Holds no `Thing` and no door (liveness corollary 5) — it is handed a
 /// headline and a list of dates, and every row below is its own door. Drawn
@@ -32,7 +32,7 @@ struct CardPointersRoomCard: View {
             if !room.deadlines.isEmpty {
                 DSRoomChassis.Block {
                     WalletRunwayRail(dates: room.deadlines)
-                        // The head's one figure box (prd §751).
+                        // The head's one figure box.
                         .frame(height: DSRoomChassis.figureHeight)
                 }
             }

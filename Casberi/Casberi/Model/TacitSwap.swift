@@ -7,7 +7,7 @@ import Foundation
 /// and your co-signer when the account needs both keys), which wraps the ETH
 /// and settles the swap, the relay's tip in it; what it bought lands in your
 /// Tacit account, private. The quote needs no key; the account opens at the
-/// hold (prd §2008).
+/// hold.
 /// **A WALK OF TACIT'S PAGES ON THE DEMO (DEBUG, `-tacitWalk YES`, user,
 /// 2026-12-08: "do a walk of each of these tacit tests on the sim"):** Swap's
 /// Tacit place, Earn's farm deposit and Receive's Request show on the demo,

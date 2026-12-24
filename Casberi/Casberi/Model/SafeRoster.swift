@@ -1,6 +1,6 @@
 import Foundation
 
-/// **THE SAFE PICK'S ROSTER (prd §1614).** Your account is a Safe, so the
+/// **THE SAFE PICK'S ROSTER.** Your account is a Safe, so the
 /// Wallet's Safe pick answers "who can move this money, and what waits on
 /// me?": every Safe you hold a key to, your account first, each with its
 /// owners as faces and how many must sign; and, under the tiles, what can
@@ -116,7 +116,7 @@ struct SafeRoster: Equatable {
     enum Tone: Equatable { case confirm, danger }
 
     /// Your account says None: its modules are its own send path and sign
-    /// with your key (prd §1631).
+    /// with your key.
     static func unsigned(_ safe: Safe) -> (word: String, tone: Tone) {
         if safe.isYourAccount { return (String(localized: "None"), .confirm) }
         switch safe.modules {

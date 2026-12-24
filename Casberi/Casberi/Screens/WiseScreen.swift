@@ -1,14 +1,14 @@
 import SwiftUI
 import SwiftData
 
-/// Wise, connected (2026-09-16, prd §778) — one field, then what you hold.
+/// Wise, connected (2026-09-16) — one field, then what you hold.
 ///
 /// Sentry's shape rather than the generic paste screen's: saving the token is
 /// not the end of connecting, because every read Wise offers is per-PROFILE
 /// and the profile has to be resolved before anything can be asked for. So the
 /// save stores the token, asks Wise which profiles it can see, and keeps the
 /// personal one — and a token Wise refuses is torn back out rather than left
-/// sitting there making the seat read connected (§83).
+/// sitting there making the seat read connected.
 struct WiseScreen: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(BridgeStore.self) private var store
@@ -153,7 +153,7 @@ struct WiseScreen: View {
                 WiseAuth.setProfile(id: profile.id, name: profile.name)
                 tokenField = ""
                 credentialVersion += 1
-                // One shape for one event (§608): the profile's name is the
+                // One shape for one event: the profile's name is the
                 // detail, not a second sentence.
                 result = .connected(profile.name)
                 DSHaptic.success()

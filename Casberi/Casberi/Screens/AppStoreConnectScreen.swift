@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import UniformTypeIdentifiers
 
-/// App Store Connect, connected (prd §323) — three fields, then what Apple can
+/// App Store Connect, connected — three fields, then what Apple can
 /// see of your apps.
 ///
 /// It is the longest connect form in the app, and every field is load-bearing:
@@ -253,9 +253,9 @@ struct AppStoreConnectScreen: View {
             BridgeSetupCard(steps: bridge.steps, startingAt: 2,
                             numbered: false) {
                 if let url = bridge.setupURL {
-                    // Step one, doing itself (prd §218) — and it hands the
+                    // Step one, doing itself — and it hands the
                     // filled slab over to the pick once it has been tapped, the
-                    // import family's `pickLeads` staging (§314). One filled
+                    // import family's `pickLeads` staging. One filled
                     // block at a time, and it is always the next thing to do.
                     if doorTapped {
                         DSSlabDoor(title: bridge.doorTitle,
@@ -312,7 +312,7 @@ struct AppStoreConnectScreen: View {
                         isArmed: hasBothRequired,
                         action: save)
             // The one piece of fine print on this screen, and it sits on
-            // the control it governs (§315): an empty issuer is a real
+            // the control it governs: an empty issuer is a real
             // choice Apple's own token spec defines, and somebody with an
             // individual key who feels obliged to invent a value here gets
             // a 401 they cannot diagnose.
@@ -332,7 +332,7 @@ struct AppStoreConnectScreen: View {
     }
 
     /// "In review · 2 days", or the state alone when this device never watched
-    /// it arrive — `ASCRoom`'s wording and its honest-duration rule (§83).
+    /// it arrive — `ASCRoom`'s wording and its honest-duration rule.
     private func stateLine(_ standing: ASCStanding) -> String {
         let state = ASCVersionState(rawValue: standing.state)
         var line = ASCRoom.stateLabel(state)

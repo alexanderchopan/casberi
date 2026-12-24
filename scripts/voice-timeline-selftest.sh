@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Voice-timeline self-test (prd §987, 2026-09-29) — a kept recording read back
+# Voice-timeline self-test (2026-09-29) — a kept recording read back
 # with a time for every word, its length, and the player's speeds:
 #
 #   Casberi/Casberi/Model/VoiceTimeline.swift   compiled WHOLE and unmodified

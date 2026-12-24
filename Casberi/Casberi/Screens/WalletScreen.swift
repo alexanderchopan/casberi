@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// The FIRST wallet (prd §466, 2026-08-24) — and nothing repeated.
+/// The FIRST wallet (2026-08-24) — and nothing repeated.
 ///
 /// **This screen is the connect act, matching Vibenet's own split a few
 /// commits earlier.** §461 drew the ownership boundary right — this screen
@@ -67,7 +67,7 @@ struct WalletScreen: View {
             // that is not on the screen. §83's dead control in words rather
             // than in pixels, and worse than a dead button: a button that does
             // nothing is at least visible, and this sent people hunting for a
-            // field that had moved (§466 — the roster, and watching a second
+            // field that had moved (the roster, and watching a second
             // through fifth, is the address book's job now).
             //
             // Drawn only while NOT connected now (the chassis's rule), so the
@@ -77,7 +77,7 @@ struct WalletScreen: View {
             mode: .noAccount,
             reads: forOffer.map { String(localized: "\($0) follows the accounts you add here.") },
             // The connect picker, through the page's ONE presentation.
-            // **THE DIRECTORY (prd §690).** Every address you watch or have
+            // **THE DIRECTORY.** Every address you watch or have
             // named, as rows on this page — the accounts-door redesign made
             // each seat's page its directory and four devnet pages got that;
             // this one kept a door to the old book instead of absorbing it.
@@ -129,8 +129,8 @@ struct WalletScreen: View {
     }
 
     /// The act. The FIRST address while there is none; the book's door once
-    /// there is, because watching a second through fifth is its job (§466).
-    /// **ONE FORM, ALWAYS (prd §690).** This swapped the follow field for an
+    /// there is, because watching a second through fifth is its job.
+    /// **ONE FORM, ALWAYS.** This swapped the follow field for an
     /// "Address book" door the moment a first wallet was watched — so the one
     /// place a second wallet could be followed was a screen this page no
     /// longer owns. The field stays; the rows below it are the directory.

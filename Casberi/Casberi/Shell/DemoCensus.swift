@@ -115,7 +115,7 @@ enum DemoCensus {
 
         // ── Agent: every ask kind the composer can be handed ──────────────
         // Pure composers over the corpus: an empty one is a real gap.
-        // `watchlist` left with Markets (prd §1529): the demo holds no watches.
+        // `watchlist` left with Markets: the demo holds no watches.
         let pureKinds = ["wallet", "walletdefi", "walletuniswap", "walletgas",
                          "walletsafe", "overdue", "upcoming", "throwback",
                          "moneyflow", "spend", "showtag:Alert"]
@@ -136,7 +136,7 @@ enum DemoCensus {
         }
 
         // ── Related / links / facts / digests ─────────────────────────────
-        // `related.neighbours` retired with the shelf it censused (prd §632).
+        // `related.neighbours` retired with the shelf it censused.
         out.append(Surface(name: "related.keptBefore", gate: .required) {
             let hits = surfaced.prefix(120).filter { RelatedThings.keptBefore($0, in: all) != nil }.count
             return hits > 0 ? .ok("\(hits) rows have an earlier copy")
@@ -147,9 +147,9 @@ enum DemoCensus {
         // The Feed tile's rows are COMPOSED here and never published: nothing
         // the demo makes reaches a Home Screen (§217 doctrine,
         // `WidgetPublish.publishAll` returns under the demo). What is judged is
-        // what the tile WOULD draw (prd §1881). Ranked, not required: a run
+        // what the tile WOULD draw. Ranked, not required: a run
         // past midnight has no today (the wallet's flow it replaced went with
-        // the line, §1881).
+        // the line).
         out.append(Surface(name: "widget.feed", gate: .ranked) {
             let feed = WidgetPublish.feed(things: surfaced)
             return feed.rows.isEmpty ? .empty("nothing today") : .ok("\(feed.rows.count) rows, \(feed.more) more")

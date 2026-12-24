@@ -80,9 +80,9 @@ grep -q 'RocketMoneyOperations.record(name: name, query: query)' "$VIEW_STRIPPED
 # §780b promoted it out of `#if DEBUG`, which inverts what this guard checks.
 # The DEBUG-only promise is gone; the obligation it was standing in for — the
 # hosts being declared rather than sitting on a denylist — is what remains, and
-# it is now a real ship gate rather than a staging one (prd §205).
+# it is now a real ship gate rather than a staging one.
 grep -q 'api.rocketmoney.com' "$REGISTRY" \
-  || note "api.rocketmoney.com is not in NetworkReach — the seat reaches it on every foreground (ship gate, prd §205)"
+  || note "api.rocketmoney.com is not in NetworkReach — the seat reaches it on every foreground (ship gate)"
 grep -q 'app.rocketmoney.com' "$REGISTRY" \
   || note "app.rocketmoney.com (the sign-in) is not in NetworkReach"
 grep -qE '^\s*(app|api)\.rocketmoney\.com\s*$' "$REACH" \
@@ -90,7 +90,7 @@ grep -qE '^\s*(app|api)\.rocketmoney\.com\s*$' "$REACH" \
 
 # --- guard 4: the probe prints shape, never values --------------------------
 grep -q 'keys.sorted()' "$STRIPPED" \
-  || note "the probe no longer reports KEY NAMES — if it now prints values, it is logging somebody's balances (§780)"
+  || note "the probe no longer reports KEY NAMES — if it now prints values, it is logging somebody's balances"
 grep -qE 'NSLog\([^)]*(data|value|balance|amount)\[' "$STRIPPED" \
   && note "the probe looks like it prints a value — it may print shape only"
 

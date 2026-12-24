@@ -1,12 +1,12 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Casberi Face ID-ahead self-test (prd §1687) — Face ID is asked at the tap,
+# Casberi Face ID-ahead self-test — Face ID is asked at the tap,
 # beside preparing, and the send's first signature takes what it passed.
 #
 #   Casberi/Casberi/Model/FaceIDAhead.swift       one use, waits for the answer, refused throws
 #   Casberi/Casberi/Model/YourAccountKey.swift    `ahead`, `unlockAhead`, and `sign` taking it
 #   Casberi/Casberi/Screens/MoveSentence.swift    asked at the tap, around `spend`, the foot's words
-#   Casberi/Casberi/Model/LendMove.swift          Earn asks at the tap too (prd §2057)
+#   Casberi/Casberi/Model/LendMove.swift          Earn asks at the tap too
 #
 # The pure file is compiled WHOLE and run; the wiring is read by source. What
 # a failure here means (user, 2026-11-03: "the preparing stage is where it
@@ -17,7 +17,7 @@
 #   • Face ID back at the end of preparing (the ahead never reaches `sign`);
 #   • a turned-down Face ID that leaves the reads running to the end;
 #   • the foot saying "Confirm with Face ID" after Face ID passed;
-#   • a sheet held up through "Preparing" after Face ID passed (prd §2057),
+#   • a sheet held up through "Preparing" after Face ID passed,
 #     or the co-signer's sheet raised over a tray that is still closing.
 #
 # `--self-test` runs the same suite: the mutations below ARE its self-test.
@@ -107,7 +107,7 @@ wiring() {
   print -r -- "$MOVEALL" | grep -c 'case .signing: return faceIDPassed ? String(localized: "Preparing…") : String(localized: "Confirm with Face ID")' > /dev/null \
     || { echo "  ✗ the foot asks for Face ID after it passed"; return 1; }
   # Past Face ID nothing on the sheet waits on you: it closes there, and the
-  # co-signer's sheet never rises over a tray still on its way down (prd §2057).
+  # co-signer's sheet never rises over a tray still on its way down.
   print -r -- "$TAP" | grep -A1 'if await unlock.passed() {' | grep -q 'goAway()' \
     || { echo "  ✗ Send keeps its sheet up through Preparing after Face ID passed"; return 1; }
   print -r -- "$TAP" | grep -q 'if s == .cosigning { await away.settled() }' \

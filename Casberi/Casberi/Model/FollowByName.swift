@@ -1,6 +1,6 @@
 import Foundation
 
-/// **WHAT AN APP FOLLOWS BY NAME (prd §1300, user: "every category's + lists
+/// **WHAT AN APP FOLLOWS BY NAME (user: "every category's + lists
 /// its follow-by-name apps from the catalogue").** A Feed section's + is a
 /// list of its category's catalogue apps that can follow something you name
 /// — a person, a channel, a package — connected or not, so a + never has to

@@ -12,7 +12,7 @@ enum Retriever {
     /// Matches are scored, not just found: title hits outweigh tag hits
     /// outweigh content hits, fresh things float, and kind words in the
     /// person's own words filter ("screenshots about work" searches
-    /// screenshots for work). Since 2026-08-06 (prd §318) the scoring is also
+    /// screenshots for work). Since 2026-08-06 the scoring is also
     /// SPECIFIC, three ways: a term's weight is its RARITY in this corpus
     /// (`idfWeight` — "Lisbon" outweighs "work"), a thing matching MORE of the
     /// query outranks one matching a single word (`coverageFactor` — the fix
@@ -137,7 +137,7 @@ enum Retriever {
         // merely resolved. A source name that no thing carries, a facet with
         // nothing behind it and a dropped scope are all filters that did not
         // run, and a chip for one of those would be a control claiming to
-        // explain a result it had no part in (§83).
+        // explain a result it had no part in.
         var scopes: [Scope] = []
         if let sourceMatch { scopes.append(Scope(kind: .source, label: sourceMatch.source)) }
         // Split the query the SAME way a thing's fields are tokenized below —
@@ -160,7 +160,7 @@ enum Retriever {
         if let sourceMatch { terms.removeAll { sourceMatch.words.contains($0) } }
 
         // A FACET word narrows within a named room — "my X replies", "what I
-        // liked on X", "just my own posts on X" (2026-08-05, prd §307).
+        // liked on X", "just my own posts on X" (2026-08-05).
         //
         // GATED ON A SOURCE, deliberately, and this is the whole design. These
         // words are ordinary English and the tags they name are not rare:
@@ -185,7 +185,7 @@ enum Retriever {
         }
 
         // "everything I wrote" — YOUR words, across every room at once
-        // (2026-08-05, prd §310). This is the read that needs the whole corpus
+        // (2026-08-05). This is the read that needs the whole corpus
         // and so belongs to no single room: your Instagram captions, your X
         // posts and replies, your TikTok comments are one body of writing that
         // four separate exports happen to have split up.
@@ -256,7 +256,7 @@ enum Retriever {
         let ask = query.trimmingCharacters(in: CharacterSet(charactersIn: "? ").union(.whitespaces))
         // The ask's own language decides which sentence model embeds it, and a
         // thing embedded in a different one is excluded rather than compared
-        // (2026-08-02, prd §282) — so a Spanish ask reaches Spanish things and
+        // (2026-08-02) — so a Spanish ask reaches Spanish things and
         // never scores noise against an English vector.
         let queried = (!isPoolRefinement && !terms.isEmpty)
             ? EmbeddingIndex.queryVector(for: ask) : nil
@@ -332,7 +332,7 @@ enum Retriever {
                                 .joined(separator: " \u{1} ") + " ")
         }
 
-        // Pass 2 — each term's weight is its RARITY in this corpus (prd §318):
+        // Pass 2 — each term's weight is its RARITY in this corpus:
         // document frequency counted over the filtered set, mapped through
         // `idfWeight` so "Lisbon" pulls several times harder than "work".
         // Computed here, once per query, never per thing.
@@ -411,7 +411,7 @@ enum Retriever {
                 }
                 if stoodIn { matchedTerms += 1; matchedMass += 0.5 * weight }
             }
-            // COVERAGE (prd §318): a thing matching one of four query words is
+            // COVERAGE: a thing matching one of four query words is
             // demoted well below one matching all four — the single biggest
             // cause of "general answers" was OR-semantics letting a lone
             // common word ride into the grounding set. Scales the EXACT
@@ -595,7 +595,7 @@ enum Retriever {
     /// "vehicle" title) untouched.
     static let expansionFloor = 0.6
 
-    /// A term's rarity weight over this corpus (prd §318): 1.5 for a word one
+    /// A term's rarity weight over this corpus: 1.5 for a word one
     /// thing says, tapering to 0.3 for a word every thing says. Log-scaled and
     /// normalized against the corpus size, so the spread is stable whether the
     /// corpus holds 40 things or 2,000 — a rare term pulls roughly 3–5× a
@@ -610,7 +610,7 @@ enum Retriever {
     }
 
     /// How much of the query a thing actually matched, as a multiplier on its
-    /// exact-keyword score (prd §318). Smooth, never zero: full coverage is
+    /// exact-keyword score. Smooth, never zero: full coverage is
     /// 1.0, one-of-four is ~0.33, and a thing with only synonym evidence
     /// (matched 0) keeps a sliver rather than being deleted — the demotion is
     /// the point, not a hard AND (a hard AND would empty every query
@@ -622,7 +622,7 @@ enum Retriever {
 
     /// The window of `body` centered on its first whole-word hit of any term —
     /// what lets the model's per-thing snippet carry the passage that MATCHED
-    /// instead of the opening pleasantries (prd §318: a long note's or fetched
+    /// instead of the opening pleasantries (a long note's or fetched
     /// article's head-300 chars rarely contain the fact the person asked for).
     /// Nil when no term appears as a whole word, and nil when the first hit
     /// already sits inside the head window — the caller's own head excerpt
@@ -725,7 +725,7 @@ enum Retriever {
     }
 
     /// The FACET a query names within a room — a half of that room rather than
-    /// a subject in it (2026-08-05, prd §307).
+    /// a subject in it (2026-08-05).
     ///
     /// The vocabulary is fixed and small on purpose. An importer's tags are the
     /// only ones that partition a room into halves a person would name out
@@ -779,7 +779,7 @@ enum Retriever {
             // words that it made "photos I posted" a filter rather than a
             // hope — and it never reached this table, so for five days the tag
             // existed and no sentence could name it. `Video` lands with it
-            // (2026-08-18, prd §396) rather than after it.
+            // (2026-08-18) rather than after it.
             //
             // ONE `Photo` row, serving BOTH import rooms, and it is here rather
             // than beside `Reel`/`Story` below because it predates them: §395
@@ -796,20 +796,20 @@ enum Retriever {
             // they narrow; unscoped they can never quietly empty a result.
             (["my photos", "photos", "photo", "pictures", "picture"], "Photo"),
             (["my videos", "videos", "video", "gifs", "gif"], "Video"),
-            // The account's own record (2026-08-18, prd §396). "Connected
+            // The account's own record (2026-08-18). "Connected
             // apps" only, never the bare "apps": this app calls its own
             // catalog the apps, so that one word means something else on every
             // other screen and would be the first genuinely misleading facet
             // in the table.
             (["connected apps", "connected accounts", "app access"], "Access"),
             // `Community` went with the X archive importer, its only
-            // producer (prd §1579).
+            // producer.
             // The remaining halves of the four import rooms (2026-08-05,
             // prd §309): Instagram's and TikTok's comments, and Snapchat's two.
             (["my comments", "comments", "comment"], "Comment"),
             (["conversations", "conversation", "chats", "chat"], "Conversation"),
             (["memories", "memory"], "Memory"),
-            // Telegram's three (2026-08-23, prd §456). "Saved" and "Channel"
+            // Telegram's three (2026-08-23). "Saved" and "Channel"
             // are ordinary English and "Forwarded" nearly so, which is exactly
             // why they only ever filter alongside a named source — the gating
             // rule every entry above already lives under.
@@ -823,7 +823,7 @@ enum Retriever {
             // YouTube" narrows, "something short" can't quietly empty a
             // result.
             (["shorts", "short"], "Shorts"),
-            // Instagram's own halves (2026-08-18, prd §395), both read off
+            // Instagram's own halves (2026-08-18), both read off
             // facts the export already states: the permalink says `/reel/` and
             // the file says `stories.json`. Before this a saved reel and a
             // saved photograph were indistinguishable in a room that is mostly
@@ -836,8 +836,8 @@ enum Retriever {
             // is still a reel.
             (["my reels", "reels", "reel"], "Reel"),
             // `Story` went with the Instagram export importer, its only
-            // producer (prd §1579).
-            // App Store Connect's three halves (2026-08-06, prd §324). The
+            // producer.
+            // App Store Connect's three halves (2026-08-06). The
             // room mixes what Apple decided, what customers wrote, and what
             // your builds did — three genuinely different questions, and until
             // now nothing could ask one of them.
@@ -850,13 +850,13 @@ enum Retriever {
             (["my reviews", "reviews", "review", "ratings", "rating"], "Review"),
             (["releases", "release", "versions", "version"], "Release"),
             (["builds", "build"], "Build"),
-            // The outcome facets (2026-08-08, prd §340), which Stripe, Polar
+            // The outcome facets (2026-08-08), which Stripe, Polar
             // and Dodo Payments also land. Three words rather than one bucket,
             // because an expired payment and a failed one are different facts.
             (["failed runs", "failures", "failed", "broke", "errored"], "Failed"),
             (["expired runs", "expired"], "Expired"),
             (["cancelled runs", "cancelled", "canceled"], "Cancelled"),
-            // The Walletbeat room's halves (2026-08-20, prd §419). It holds three
+            // The Walletbeat room's halves (2026-08-20). It holds three
             // genuinely different records — a wallet's standing review, a security
             // incident, and Walletbeat revising one of its own ratings — and until now
             // nothing could ask for one of them.
@@ -872,7 +872,7 @@ enum Retriever {
             // value is that it is curated (the `Photo` precedent, four rows up).
             (["security incidents", "incidents", "incident", "breaches", "breach", "vulnerabilities", "vulnerability"], "Incident"),
             (["rating changes", "revisions", "revision", "ratings", "rating"], "Rating"),
-            // The L2BEAT room's own halves (2026-08-21, prd §428). "Incident" and
+            // The L2BEAT room's own halves (2026-08-21). "Incident" and
             // "Rating" above are SHARED with Walletbeat rather than re-listed — both
             // rooms stamp the same two tags for the same two meanings, and a second
             // entry mapping the same words to the same tag is a duplicate in a curated

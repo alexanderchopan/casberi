@@ -1,6 +1,6 @@
 import Foundation
 
-/// **THE MAC CARRIES NO WALLET (prd §1893, user, 2026-11-18: "remove wallet
+/// **THE MAC CARRIES NO WALLET (user, 2026-11-18: "remove wallet
 /// from mac").** The Mac's last build is a reader of what syncs from the
 /// phone — Activity, Apps, Notes, Settings — and nothing that holds, reads or
 /// moves money: no Home, no Move, no wallet app, row, sheet act, widget,

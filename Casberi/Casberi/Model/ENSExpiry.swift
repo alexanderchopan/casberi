@@ -10,7 +10,7 @@ import SwiftData
 /// `nameExpires(uint256 labelhash)`; ENS's own metadata service carries the
 /// same fact as an "Expiration Date" attribute (measured 2026-07-21). It
 /// answered by name until ENSv2 (2026-10-27) and now takes only the labelhash
-/// (`ENSName.metadataURL`, prd §1573). One GET per name, no key.
+/// (`ENSName.metadataURL`). One GET per name, no key.
 ///
 /// Reads only the names Casberi can already SEE: a watched address the person
 /// typed as a name, and the primary name an address reverse-resolves to. There
@@ -26,7 +26,7 @@ enum ENSExpiry {
     /// (vitalik.eth's real date) and sit in the feed forever — a deadline is
     /// news when it is near, and noise when it isn't.
     ///
-    /// The number lives in `ENSName` since 2026-08-29 (prd §534), with the rest
+    /// The number lives in `ENSName` since 2026-08-29, with the rest
     /// of the ladder. Two spellings of one horizon drift, and then a name is
     /// news in one room and not in the other.
     private static var horizonDays: Int { ENSName.horizonDays }
@@ -40,7 +40,7 @@ enum ENSExpiry {
     /// Found by verification: a watched wallet's own reverse name (`031.eth`)
     /// had expired a month earlier and landed a row reading "expires Jun 20",
     /// present tense, about something already gone.
-    /// The longer of the two periods (prd §1585): a migrated name past its 28
+    /// The longer of the two periods: a migrated name past its 28
     /// days is caught by the ladder's own stage, never by this floor.
     private static var graceDays: Int { ENSName.unmigratedGraceDays }
 
@@ -75,7 +75,7 @@ enum ENSExpiry {
                     // crossing from "expires" to "expired" does so with its
                     // date unchanged — only `now` moved past it. Reconciling on
                     // the date alone would leave it in the present tense forever.
-                    // The NEXT cliff, not the expiry (prd §534): a lapsed name
+                    // The NEXT cliff, not the expiry: a lapsed name
                     // used to sit ninety days overdue against a date that had
                     // stopped being the question, while the moment that
                     // actually mattered — grace ending — passed unannounced.
@@ -105,13 +105,13 @@ enum ENSExpiry {
     }
 
     /// The row's words and its next deadline both come from `ENSName` since
-    /// 2026-08-29 (prd §534) — one ladder, so a name found from a wallet and a
+    /// 2026-08-29 — one ladder, so a name found from a wallet and a
     /// name somebody followed can never disagree about where it stands. The
     /// wording rules this function used to hold are recorded there.
     /// The names worth asking about: what the person typed, plus what each
     /// address says it goes by. Deduped, `.eth` only, lowercased.
     ///
-    /// **A name the ENS seat FOLLOWS is dropped here** (2026-08-29, prd §534).
+    /// **A name the ENS seat FOLLOWS is dropped here** (2026-08-29).
     /// That seat owns the same name under `ens:name:<name>`, in its own room,
     /// and adopts this row when somebody follows it — so leaving the name in
     /// this list would have the two halves reconciling two rows about one
@@ -142,10 +142,9 @@ enum ENSExpiry {
     ///
     /// Only `.eth` names have a registrar expiry at all; a DNS-imported name
     /// (`.com`, `.xyz`) has no labelhash here, so `metadataURL` is nil and the
-    /// name is skipped rather than guessed at. Keyed by labelhash since ENSv2
-    /// (prd §1573).
+    /// name is skipped rather than guessed at. Keyed by labelhash since ENSv2.
     /// Through `ENSName.facts`, the seat's own parse, so an unmigrated name's
-    /// date is its v1 one here too (prd §1585) — two parsers is how the
+    /// date is its v1 one here too — two parsers is how the
     /// wallet room and the ENS room start disagreeing about one name.
     private static func expiryDate(for name: String) async -> (Date, Bool)? {
         guard let url = ENSName.metadataURL(for: name),

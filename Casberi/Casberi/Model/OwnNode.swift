@@ -1,8 +1,8 @@
 import Foundation
 
-/// **YOUR OWN NODE (prd §1509 item 5, Phase 5 of
+/// **YOUR OWN NODE (Phase 5 of
 /// `docs/specs/signing-safety-spec.md`).** Your account reads each network from
-/// its two public nodes, through Tor (§1495). A network you give an address
+/// its two public nodes, through Tor. A network you give an address
 /// reads from it instead, checked before it is used:
 /// `eth_chainId` must be that network's, and `eth_blockNumber` must answer.
 /// Then that network's reads go to your node and to nothing else (falling
@@ -56,7 +56,7 @@ enum OwnNode {
         return withScheme
     }
 
-    /// The words the tray, the page and the Security row share (prd §1833):
+    /// The words the tray, the page and the Security row share:
     /// "Public" is what a network without your node reads from, never
     /// "Casberi's list" (there is no list of ours, only each network's two
     /// public nodes); the field says what to paste.

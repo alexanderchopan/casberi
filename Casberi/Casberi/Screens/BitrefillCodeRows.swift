@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **THE CODE, READ ON OPEN (prd §1473).** A gift card bought from Move
+/// **THE CODE, READ ON OPEN.** A gift card bought from Move
 /// lands as §103's receipt with nothing secret on it; this block, under the
 /// receipt, reads the redemption from Bitrefill for the wallet that paid —
 /// the account signs in if its session has lapsed — and offers the code as

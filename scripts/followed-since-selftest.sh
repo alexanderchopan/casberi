@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# What a wallet you follow did since you last looked (prd §1969), compiled AS
+# What a wallet you follow did since you last looked, compiled AS
 # SHIPPED: `Model/FollowedSince.swift` is Foundation-only, so this compiles it
 # whole beside `WalletRowWords` and `TitleSeam`.
 #
@@ -105,7 +105,7 @@ mutate "one thing done three times said as a count" 'Set(said).count == 1' 'said
 mutate "repeated moves left out of the count" '\(said.count) moves' '\(Set(said).count) moves'
 mutate "the change read off the first sample" 'last(where: { $0.at <= date })' 'first(where: { $0.at <= date })'
 
-# The rule the screens keep (prd §1969): All is your money, no switch.
+# The rule the screens keep: All is your money, no switch.
 grep -q 'FollowedNews.isFollowedRow(thing, followed: leftOut)' "$DERIV" \
     || fail "the Feed and Activity count a wallet you follow again (FeedScreen+Derivations)"
 grep -q 'var walletExcluded' "$TILES" || fail "All no longer leaves out the wallets you follow"

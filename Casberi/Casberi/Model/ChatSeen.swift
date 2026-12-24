@@ -1,6 +1,6 @@
 import Foundation
 
-/// **WHEN YOU LAST OPENED A CHAT (prd §1635),** so its sheet can mark where
+/// **WHEN YOU LAST OPENED A CHAT,** so its sheet can mark where
 /// the messages you have not seen begin ("2 new"). One time per chat, kept on
 /// this device only, the newest 200 chats; a chat never opened here marks
 /// nothing, because "everything is new" says nothing.

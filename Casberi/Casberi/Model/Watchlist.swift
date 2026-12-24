@@ -1,9 +1,9 @@
 import Foundation
 import Observation
 
-/// **THE WATCHLIST (prd §1632): tokens you watch, yours and no account's.**
+/// **THE WATCHLIST: tokens you watch, yours and no account's.**
 /// Kept in `UserDefaults` under a key outside `markets.` and `tokens.watch.`,
-/// which `SourceRename.sweepRetiredSeats` clears at every launch (§1529); no
+/// which `SourceRename.sweepRetiredSeats` clears at every launch; no
 /// `Thing`, so nothing reaches the Feed. The rules are `WatchlistRules`.
 @Observable
 @MainActor
@@ -13,7 +13,7 @@ final class Watchlist {
     static let storeKey = "wallet.watchlist.v1"
 
     /// What the screens show and change: the demo's list in the demo (prd
-    /// §1618: demo data on every tab, never the person's own; user,
+    /// demo data on every tab, never the person's own; user,
     /// 2026-11-04: "the demo doesn't currently have a token watched … have it
     /// watch eth"), else this phone's.
     var tokens: [WatchedToken] {
@@ -72,7 +72,7 @@ final class Watchlist {
     }
 }
 
-/// **THE WATCHLIST'S PRICES (prd §1632 item 8).** One batched DeFiLlama read
+/// **THE WATCHLIST'S PRICES.** One batched DeFiLlama read
 /// of every watched token's price and day's change, at most once in
 /// `WatchlistRules.window`, asked only when Home or the Watchlist page comes
 /// on screen, never by the background sweep. Between reads the last prices
@@ -128,7 +128,7 @@ final class WatchlistPrices {
         let ids = Set(tokens.map(\.id))
         guard !ids.isEmpty, !reading else { return }
         guard WatchlistRules.isStale(readAt: readAt, now: .now) || !ids.isSubset(of: readIDs) else { return }
-        // The demo reaches nothing (§217): round prices, under its marking.
+        // The demo reaches nothing: round prices, under its marking.
         if DemoMode.isActive {
             quotes = Self.demoQuotes(ids)
             readAt = .now
@@ -142,7 +142,7 @@ final class WatchlistPrices {
         quotes.merge(read) { $1 }
         readAt = .now
         readIDs = ids
-        // The Watchlist tile reads these same moves (prd §1881).
+        // The Watchlist tile reads these same moves.
         WidgetPublish.watchlist()
     }
 
@@ -264,7 +264,7 @@ final class WatchlistPrices {
     }
 
     /// The demo's chart: an invented curve ending on its quote, the day's
-    /// move spread over the range, so the box is never empty (§769).
+    /// move spread over the range, so the box is never empty.
     static func demoChart(id: String, range: TokenRange) -> TokenChart? {
         guard let quote = demoQuotes([id])[id] else { return nil }
         let n = 24
@@ -277,7 +277,7 @@ final class WatchlistPrices {
     }
 
     /// The demo's quotes: round, invented, drawn only under the demo's own
-    /// marking (§864). A few coins move; the rest take `MainnetPrices`'
+    /// marking. A few coins move; the rest take `MainnetPrices`'
     /// demo price on a flat day.
     static func demoQuotes(_ ids: Set<String>) -> [String: WatchlistRules.Quote] {
         let moving: [String: (Double, Double)] = [

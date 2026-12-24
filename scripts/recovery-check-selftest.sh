@@ -1,13 +1,13 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# The monthly recovery check (prd §1515, Phase 4 of
+# The monthly recovery check (Phase 4 of
 # docs/specs/signing-safety-spec.md) — `YourAccountRecoveryCheck`: the due rule
 # (thirty days from the last good check, else from the key's making, now
 # when neither is known), each network's standing, and the sentence (green
 # only when the key is here, it signed, and no network the account is on
 # refuses it; red naming the first failure). Then the wiring: the check
 # never asks a chain's isValidSignature (with the spend limit one key alone
-# reads as a failure, §1456), stores only a good check's date, and the row
+# reads as a failure), stores only a good check's date, and the row
 # raises no badge or notification.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -57,7 +57,7 @@ check(none.works && R.sentence(none).works, "a key on no network yet reads as br
 check(R.Standing.notOwner.words == "Not an owner" && R.Standing.owner.words == "An owner" && R.Standing.notOnYet.words == "Not on yet",
       "a network's words drifted from the canvas")
 
-// An account from iCloud Keychain replaces only an empty one (prd §2042).
+// An account from iCloud Keychain replaces only an empty one.
 typealias A = YourAccountArrivedRule
 func coin(_ a: Double, _ usd: Double? = nil) -> A.Balance { A.Balance(native: true, amount: a, usd: usd) }
 func token(_ a: Double, _ usd: Double? = nil) -> A.Balance { A.Balance(native: false, amount: a, usd: usd) }
@@ -81,15 +81,15 @@ xcrun swiftc -O -o "$TMP/t" "$CHECK" "$RULE" "$TMP/main.swift" 2>"$TMP/err" || {
 # The wiring.
 awk '/static func check\(_ account: String, reason: String\)/,/^    }$/' "$RECOVERY" > "$TMP/check.swift"
 grep -q 'isValidSignature' "$TMP/check.swift" && grep -q 'ethCall' "$TMP/check.swift" \
-  && { echo "✗ the check asks a chain to validate the signature — one key alone fails at the spend limit's threshold (§1456)"; exit 1; }
+  && { echo "✗ the check asks a chain to validate the signature — one key alone fails at the spend limit's threshold"; exit 1; }
 grep -q 'key.isValidSignature(ecdsa, for: RecoveryDigest' "$TMP/check.swift" \
   || { echo "✗ the test signature is no longer verified on the phone against the key's public half"; exit 1; }
 grep -q 'if result.works {' "$TMP/check.swift" || { echo "✗ a failed check stores its date — the row would go quiet on a broken key"; exit 1; }
-grep -q 'UNUserNotificationCenter\|\.badge(\|setBadgeCount\|applicationIconBadgeNumber' "$PAGE" && { echo "✗ the recovery check raises a notification or a badge (§1490)"; exit 1; }
+grep -q 'UNUserNotificationCenter\|\.badge(\|setBadgeCount\|applicationIconBadgeNumber' "$PAGE" && { echo "✗ the recovery check raises a notification or a badge"; exit 1; }
 grep -q 'await !YourAccountArrived.isEmpty(leaving)' "$MOVE" \
-  || { echo "✗ taking the account found does not read the one here again first — money that came in since would be lost (prd §2042)"; exit 1; }
+  || { echo "✗ taking the account found does not read the one here again first — money that came in since would be lost"; exit 1; }
 grep -q 'await YourAccountArrived.check()' Casberi/Casberi/Model/BridgeRefresh.swift \
-  || { echo "✗ no foreground looks for an account that reached iCloud Keychain late (prd §2042)"; exit 1; }
+  || { echo "✗ no foreground looks for an account that reached iCloud Keychain late"; exit 1; }
 grep -q 'YourAccountKey.holdsOrigin else { return clear() }' "$ARRIVED" \
-  || { echo "✗ an account brought here is offered another in its place (prd §2042)"; exit 1; }
+  || { echo "✗ an account brought here is offered another in its place"; exit 1; }
 true

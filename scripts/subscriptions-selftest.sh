@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# The Wallet's Subscriptions tile (prd §1105), compiled AS SHIPPED.
+# The Wallet's Subscriptions tile, compiled AS SHIPPED.
 #
 # `Model/Subscriptions.swift`, the `AppleWalletRoom.swift` it reads and the
 # `RoomLede.swift` that one needs are Foundation-only, so this compiles them
@@ -81,7 +81,7 @@ check(items2.count == 1 && items2.first?.was == 10 && items2.first?.amount == 12
 // A plan that stopped is not listed.
 check(compose(found(series("Hulu", [(8, 160), (8, 130), (8, 100)]))).isEmpty,
       "a charge that stopped is not a subscription any more")
-// …however long ago (prd §1106b): `silences` stops reporting at 120 days, and
+// …however long ago: `silences` stops reporting at 120 days, and
 // a plan last charged 126 days ago was listed with a renewal in the past.
 let quit = series("Gym", [(40, 186), (40, 156), (40, 126)])
 check(compose(found(quit)).isEmpty, "a plan quit months ago is not a subscription")
@@ -144,7 +144,7 @@ check(Subscriptions.total(items8) { a, c in c == "USD" ? a : nil }.uncounted == 
 check(abs(Subscriptions.total(items8) { a, c in c == "USD" ? a : (c == "EUR" ? a * 1.1 : nil) }.monthly
           - (20 + 10.99 * 1.1)) < 0.001, "with a rate it converts")
 
-// SUGGESTIONS (prd §1161): two charges, one price, a month or a year apart,
+// SUGGESTIONS: two charges, one price, a month or a year apart,
 // the latest not overdue, not tracked already.
 func spends(_ m: String, _ c: [(Double, Double)], currency: String = "USD") -> [Spend] {
     c.map { Spend(merchant: m, amount: $0.0, currency: currency, date: ago($0.1)) }
@@ -230,7 +230,7 @@ mutate "a currency with no rate counted at par" \
 mutate "a bill and a charge for one plan listed twice" \
   's/if var standing = byKey\[k\] \{\n                if !standing\.foundIn\.contains\(bill\.source\)/if false, var standing = byKey[k] {\n                if !standing.foundIn.contains(bill.source)/'
 
-# §1164: the plan lists, mutated in their own file.
+# the plan lists, mutated in their own file.
 mutate_plans() {
   local why="$1" expr="$2"
   cp "$PLANS" "$work/p.swift"
@@ -246,7 +246,7 @@ mutate_plans "a connect asks again on every reconnect (the asked set ignored)" \
 mutate_plans "a plan already tracked is asked about" \
   's/guard sells\(app\), !isTracked\(app, among: tracked\) else/guard sells(app) else/'
 
-# §1164: every app named as selling a plan is a catalogue app, by its exact name.
+# every app named as selling a plan is a catalogue app, by its exact name.
 catalog_names=$(grep -o 'Offer(name: "[^"]*"' Casberi/Casberi/Model/BridgeCatalog.swift | sed 's/Offer(name: "//; s/"$//')
 for app in $(sed -n '/static let apps: Set<String> = \[/,/\]/p' "$PLANS" | grep -o '"[^"]*"' | tr -d '"' | tr ' ' '_'); do
   print -r -- "$catalog_names" | tr ' ' '_' | grep -qx -- "$app" || fail "SubscriptionPlans.apps names \"${app//_/ }\", which is not a catalogue app"

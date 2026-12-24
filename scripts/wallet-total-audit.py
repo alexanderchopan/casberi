@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Wallet-total audit (prd §825 + §826, 2026-09-18; §1048, 2026-10-01).
+"""Wallet-total audit (2026-09-18; §1048, 2026-10-01).
 
 WHAT THE WALLET ROOM'S CROWN NUMBER IS MADE OF, AND HOW IT FAILS. Renamed from
 `chain-filter-audit.py` when §826 added the composition rules — the chain filter
@@ -32,11 +32,11 @@ So the shape is the check, not any particular chain:
   4. `portfolioRead` stands on the last known reading when the live read
      produced no group AND a wallet was UNREACHED (never merely empty), and
      stamps it (`asOf`), because a dated number may be shown and a dated
-     number presented as current may not (§83).
+     number presented as current may not.
   5. The crown DRAWS that stamp, and the room passes it. A fallback nothing
      says is a fallback that lies.
 
-  6. Privy IS in the number again, and NEVER ALONE (prd §1048, user: "you need
+  6. Privy IS in the number again, and NEVER ALONE (user: "you need
      to include privy with wallet", reversing §826's "leave privy separate").
      §826's case against it stands as the guard: it is the one contributor
      read from a STORED last read while the chains are live, and a pass that
@@ -63,7 +63,7 @@ So the shape is the check, not any particular chain:
      must also be in `defaultNetworkIDs` and carry a `seeded` row, or it is
      money the app silently cannot see.
   11. A chain Alchemy serves WITHOUT PRICES is read through Zerion, and an
-     unpriced native coin is priced through its wrapped form (prd §828).
+     unpriced native coin is priced through its wrapped form.
      MEASURED 2026-09-19 against the user's own wallet: Alchemy's Portfolio
      answered Robinhood with 25 rows and 0 prices, the native ETH included, so
      §826's union read the balances and dropped every dollar at `price > 0`.
@@ -73,7 +73,7 @@ So the shape is the check, not any particular chain:
      which has no contract of its own and was skipped outright.
   12. A followed chain the pass HELD a native balance on and priced nothing is
      named on the crown too ("Couldn't price X"), beside "No answer from X"
-     (prd §828). §827's line read only `RefusedNetworks`, and Alchemy never
+    . §827's line read only `RefusedNetworks`, and Alchemy never
      refuses Robinhood — it answers without prices — so the line stayed
      silent over the one failure it was written for.
   7. The dust floor is the ANSWERING ARM'S, not a constant. $1.99 predates
@@ -110,7 +110,7 @@ FILES = {
 
 # Chains whose Alchemy Portfolio answer carries balances and NO prices —
 # measured, not reasoned (curl the by-address endpoint with `withPrices: true`
-# and count `tokenPrices`). Robinhood, 2026-09-19: 25 rows, 0 priced (§828).
+# and count `tokenPrices`). Robinhood, 2026-09-19: 25 rows, 0 priced.
 UNPRICED_ON_ALCHEMY = {"robinhood-mainnet"}
 
 
@@ -171,10 +171,10 @@ def audit(texts: dict) -> list:
                   for ln in source)
         if not source or not fed:
             bad.append(f"ZerionAPI.{name} builds its chain filter without the caller's "
-                       f"`networks` — a chain nobody enabled can refuse this call (prd §825)")
+                       f"`networks` — a chain nobody enabled can refuse this call")
         if b.count("dataRows(") < 2:
             bad.append(f"ZerionAPI.{name} has no unfiltered retry — one refused chain id "
-                       f"empties this read for every wallet (prd §825)")
+                       f"empties this read for every wallet")
 
     # 3 — the Alchemy arm isolates, and learns.
     alch = body(ingest, "static func collectCandidatesAlchemy(")
@@ -183,17 +183,17 @@ def audit(texts: dict) -> list:
     else:
         if "portfolioTokens(" not in alch or "networks: [network]" not in alch:
             bad.append("collectCandidatesAlchemy no longer asks one network at a time when a "
-                       "body is rejected — one chain takes every wallet's balances (prd §825)")
+                       "body is rejected — one chain takes every wallet's balances")
         if "RefusedNetworks.shared.mark(" not in alch:
             bad.append("collectCandidatesAlchemy no longer LEARNS a refusal — the guard is "
-                       "back to a hand-kept list (prd §825)")
+                       "back to a hand-kept list")
     if re.search(r"\bunprovenNetworks\s*:", ingest) or "unprovenNetworks =" in ingest:
         bad.append("`unprovenNetworks` is back — a list of the chains we already knew about "
-                   "cannot catch the next one (prd §825)")
+                   "cannot catch the next one")
     pt = body(ingest, "static func portfolioTokens(")
     if pt and "status" not in pt:
         bad.append("portfolioTokens no longer reads the status — an outage would be isolated "
-                   "chain by chain as though it were a refusal (prd §825)")
+                   "chain by chain as though it were a refusal")
 
     # 4 — the last-known fallback, gated and stamped.
     pr = body(ingest, "static func portfolioReading(")
@@ -202,35 +202,35 @@ def audit(texts: dict) -> list:
     else:
         if "lastKnownHoldingsByWallet()" not in pr:
             bad.append("portfolioRead no longer falls back to the last known holdings — an "
-                       "unreachable pass shows Privy's stored money and none of yours (prd §825)")
+                       "unreachable pass shows Privy's stored money and none of yours")
         # The fallback's own line: the no-portfolio guard names `unreached`
         # too (its nil says the read failed), so the whole body proves nothing.
         elif not any("unreached" in l for l in pr.split("\n") if "lastKnownHoldingsByWallet()" in l):
             bad.append("portfolioRead's last-known fallback is not gated on UNREACHED — a "
-                       "wallet that answered and holds nothing would show a stale figure (prd §825)")
+                       "wallet that answered and holds nothing would show a stale figure")
         if "asOf" not in pr:
             bad.append("portfolioRead does not stamp the fallback — §83 forbids a dated "
-                       "number presented as current (prd §825)")
+                       "number presented as current")
     if "var asOf: Date?" not in code["WalletPortfolio"]:
-        bad.append("WalletPortfolio dropped `asOf` — nothing can carry the stamp (prd §825)")
+        bad.append("WalletPortfolio dropped `asOf` — nothing can carry the stamp")
 
     # 6 — Privy counts, never alone; cash counts at the combined scope only.
     if "PrivyHomeStore.shared.walletHoldings" not in pr:
         bad.append("portfolioRead no longer reads Privy's app wallets — the merged Wallet "
-                   "counts them (prd §1048)")
+                   "counts them")
     if "venues: cash + privy" not in pr:
         bad.append("portfolioRead reads Privy and cash but doesn't hand them to the "
-                   "portfolio — read and never counted (prd §1048)")
+                   "portfolio — read and never counted")
     guard_line = next((l for l in pr.split("\n") if "else { return (read: nil," in l and "groups.isEmpty" in l), "")
     if not guard_line:
-        bad.append("portfolioRead's no-portfolio guard is gone — this audit is blind (prd §1048)")
+        bad.append("portfolioRead's no-portfolio guard is gone — this audit is blind")
     elif "privy" in guard_line.lower():
         bad.append("Privy can stand ALONE as the wallet total — a pass that reached no chain "
-                   "draws a crown made of stored app-wallet money (prd §826, §1048)")
+                   "draws a crown made of stored app-wallet money")
     if "countsInWallet" in code["PrivyHomeLive"]:
         bad.append("the Privy toggle is back (`countsInWallet`) — the merged Wallet counts "
-                   "Privy with no switch (prd §1048)")
-    # Combined means no address AND no group: Following (prd §1536) reads
+                   "Privy with no switch")
+    # Combined means no address AND no group: Following reads
     # wallets only, so cash is gated on both.
     # Since docs/specs/wallet-perf-spec.md A2 the cash read starts beside the
     # holdings, through one helper whose first line is the gate.
@@ -240,7 +240,7 @@ def audit(texts: dict) -> list:
             or "guard combined else { return ([], []) }" not in body(ingest, "func cashIfCombined(") \
             or "let combined = address == nil && only == nil" not in pr:
         bad.append("cash is not gated on the combined scope — a page scoped to one address "
-                   "would count a bank balance (prd §1048)")
+                   "would count a bank balance")
 
     # 7 — the dust floor belongs to the arm that answered.
     fh = body(ingest, "static func fetchHeldTokensUncached(")
@@ -250,24 +250,24 @@ def audit(texts: dict) -> list:
         if "c.trashFiltered" not in fh:
             bad.append("fetchHeldTokensUncached no longer varies its floor by the answering "
                        "arm — $1.99 on Zerion's trash-filtered read drops the person's own "
-                       "small positions (prd §826)")
+                       "small positions")
         if "c.contract == nil" not in fh.split("let floor =")[-1].split("\n")[0]:
             bad.append("fetchHeldTokensUncached puts a native coin under the $1.99 spam "
                        "floor again — nobody can airdrop a chain's own coin, and the "
                        "Alchemy fallback drops every small ETH balance (2026-09-28)")
         if re.search(r">=\s*holdingFloor", fh):
-            bad.append("fetchHeldTokensUncached is back to the flat `holdingFloor` (prd §826)")
+            bad.append("fetchHeldTokensUncached is back to the flat `holdingFloor`")
 
     # 8 — the union, and the chains that depend on it.
     cc = body(ingest, "static func collectCandidates(addresses:")
     if not cc:
         bad.append("WalletIngest.collectCandidates is gone — this audit is blind")
-    # `addresses:` names whichever wallets Zerion ANSWERED (prd §934 — a wallet
+    # `addresses:` names whichever wallets Zerion ANSWERED (a wallet
     # it refused is asked on Alchemy for every chain, in a call of its own).
     elif not re.search(r"collectCandidatesAlchemy\(addresses: \w+, only:", cc):
         bad.append("collectCandidates no longer asks Alchemy for the chains Zerion cannot map "
                    "— a chain only Alchemy serves is invisible whenever Zerion answers, and "
-                   "its picker row is a dead control (prd §826)")
+                   "its picker row is a dead control")
     # Any selectable chain with no Zerion mapping rides that union, so it must
     # be on by default and seeded — otherwise it is money nobody can see.
     store = code["WalletChainStore"]
@@ -283,10 +283,10 @@ def audit(texts: dict) -> list:
         if net not in defaults:
             bad.append(f"`{net}` has no Zerion mapping and is OFF by default — it can only be "
                        f"read through the Alchemy union, so nobody sees its money unless they "
-                       f"find the row (prd §826)")
+                       f"find the row")
         if net not in seeded:
             bad.append(f"`{net}` is on by default with no `seeded` row — every install that "
-                       f"already saved a chain set keeps it off forever (prd §826)")
+                       f"already saved a chain set keeps it off forever")
 
     # 9 — one rule for which chains are on, and the static path uses it.
     store = code["WalletChainStore"]
@@ -296,50 +296,50 @@ def audit(texts: dict) -> list:
     elif "effectiveIDs" not in active:
         bad.append("activeNetworkIDs no longer resolves through the shared rule — every "
                    "ingest reads this path, so a `seeded` chain is ON in the picker and "
-                   "never asked for on the wire (prd §827)")
+                   "never asked for on the wire")
     eff = body(store, "static func effectiveIDs(")
     if not eff:
         bad.append("WalletChainStore.effectiveIDs is gone — the two copies of 'which chains "
-                   "are on' are back (prd §827)")
+                   "are on' are back")
     elif "seeded" not in eff:
         bad.append("effectiveIDs does not apply `seeded` — a chain added after somebody saved "
-                   "their set reaches only installs made afterwards (prd §827)")
+                   "their set reaches only installs made afterwards")
 
     # 10 — an unreachable selected chain can be stated.
     if "static func unreadableNetworks(" not in ingest:
         bad.append("WalletIngest.unreadableNetworks is gone — the crown cannot say which "
-                   "followed chain it failed to read (prd §827, §83)")
+                   "followed chain it failed to read")
     note = body(code["FeedScreen"], "var walletTotalNote: String?")
     if "note: walletTotalNote" not in code["FeedScreen"] or "if !unreadableChains.isEmpty" not in note:
         bad.append("the wallet room no longer states the chains it could not read — a total "
-                   "that quietly omits one is a false number (prd §827, §83)")
-    # 12 — and the chains it read and could not PRICE (prd §828). Alchemy
+                   "that quietly omits one is a false number")
+    # 12 — and the chains it read and could not PRICE. Alchemy
     # answers Robinhood with every balance and no price, so it was never
     # refused and §827's line stayed silent over the exact failure it was for.
     if "if !unpricedChains.isEmpty" not in note or "WalletIngest.unpricedNetworks()" not in code["FeedScreen"]:
         bad.append("the wallet room no longer names a chain it read and could not price — "
-                   "a native balance with no price leaves the total silently (prd §828, §83)")
+                   "a native balance with no price leaves the total silently")
     held = body(ingest, "static func fetchHeldTokensUncached(")
     if "UnpricedNetworks.shared.record(" not in held:
         bad.append("fetchHeldTokensUncached no longer records a held native balance it could "
-                   "not price — the crown's second honesty line reads nothing (prd §828)")
+                   "not price — the crown's second honesty line reads nothing")
 
     # 11 — a chain Alchemy cannot price is read where it is priced, and a
     # native coin is never skipped by the backstop for having no contract.
     for net in sorted(UNPRICED_ON_ALCHEMY):
         if net not in mapped:
             bad.append(f"`{net}` is not Zerion-mapped — Alchemy answers it with NO prices "
-                       f"(measured), so every dollar there drops at `price > 0` (prd §828)")
+                       f"(measured), so every dollar there drops at `price > 0`")
         if f'"{net}"' not in code["DefiLlamaPrices"]:
             bad.append(f"`{net}` has no DeFiLlama chain key — when Zerion is down, the "
-                       f"backstop cannot price anything Alchemy left unpriced there (prd §828)")
+                       f"backstop cannot price anything Alchemy left unpriced there")
     bp = body(ingest, "static func backstopPrices(")
     if not bp:
         bad.append("WalletIngest.backstopPrices is gone — this audit is blind")
     elif "wrappedNativeContract[" not in bp:
         bad.append("backstopPrices no longer prices a native coin through its wrapped form — "
                    "a native row has no contract, so the coin a wallet holds most of is the "
-                   "one thing guaranteed to vanish when Alchemy leaves it unpriced (prd §828)")
+                   "one thing guaranteed to vanish when Alchemy leaves it unpriced")
 
     # 13 — a chain Zerion answers INCOMPLETELY is read on Alchemy too, and
     # what comes back unpriced is priced off a deep enough pool (2026-09-28:
@@ -373,51 +373,51 @@ def audit(texts: dict) -> list:
     # 5 — and it is drawn, and passed.
     if "asOf" not in body(code["WalletFeedTiles"], "struct WalletBalanceHeadline"):
         bad.append("WalletBalanceHeadline no longer draws `asOf` — the crown would show a "
-                   "dated figure as though it were current (prd §825)")
+                   "dated figure as though it were current")
     if "asOf: portfolio?.asOf" not in code["FeedScreen"]:
         bad.append("the wallet room no longer passes `asOf` to its crown — the stamp exists "
-                   "and reaches nobody (prd §825)")
+                   "and reaches nobody")
 
-    # 6 — a failure never reads as an empty wallet (prd §1592).
+    # 6 — a failure never reads as an empty wallet.
     # The status guard lives in `dataRowsStatus`, which `dataRows` wraps
     # (2026-12-09: the retry reads the status to tell a refusal from no reach).
     if "guard lastStatus == 200," not in body(code["ZerionAPI"], "func dataRowsStatus("):
         bad.append("ZerionAPI.dataRows takes a non-200 `data` as an answer — a wallet Zerion "
-                   "is still indexing (202) reads as holding nothing (prd §1592)")
+                   "is still indexing (202) reads as holding nothing")
     if "guard !result.isEmpty else {" not in body(code["WalletIngest"], "func collectCandidatesZerion("):
         bad.append("an empty Zerion answer is believed alone — your account can stand empty "
-                   "beside its private balance (prd §1592)")
+                   "beside its private balance")
     # Twice: the live read and the read behind a standing entry (2026-12-10).
     if code["WalletIngest"].count("if let result, !result.tokens.isEmpty { store(") < 2:
         bad.append("HoldingsCache keeps an empty read — one wrong 'holds nothing' outlives a "
-                   "relaunch for ten minutes (prd §1592)")
+                   "relaunch for ten minutes")
     if "guard hydrated else { return }" not in body(code["WalletStore"], "private func persist("):
         bad.append("WalletStore saves before it has read the disk — a locked launch writes an "
-                   "empty list over every wallet you follow (prd §1592)")
+                   "empty list over every wallet you follow")
     if "WalletStore.shared.hydrateIfNeeded()" not in code["BridgeRefresh"] \
             or "WalletStore.shared.keepYourAccount()" not in code["BridgeRefresh"]:
         bad.append("the foreground sweep no longer re-reads the watched wallets and puts your "
-                   "account back — a locked launch knows no account until a relaunch (prd §1592)")
+                   "account back — a locked launch knows no account until a relaunch")
 
-    # 7 — the Wallet opens on a number (prd §1593).
+    # 7 — the Wallet opens on a number.
     # Since docs/specs/wallet-perf-spec.md A3: on activation itself, ahead of the
     # sleep that holds the foreground work back, not inside that work.
     act = body(code["RootShell"], "private func handleActivation(").split("let runForegroundWork", 1)[0]
     if "TorClient.shared.start()" not in act:
         bad.append("Tor no longer starts on activation, ahead of the foreground work's sleep — a "
-                   "cold launch waits out the whole connect before any balance (prd §1593)")
+                   "cold launch waits out the whole connect before any balance")
     sb = body(code["FeedScreen"], "func streamBlock(")
     if "WalletLastReading.reading(scope: scopeKey" not in sb.split("holdingsReads += 1", 1)[0]:
         bad.append("streamBlock no longer draws the last reading before the live read — the "
-                   "Wallet stands on Reading for as long as Tor takes (prd §1593)")
+                   "Wallet stands on Reading for as long as Tor takes")
     if "WalletLastReading.remember(read.portfolio" not in sb:
         bad.append("streamBlock no longer keeps a live reading — the next open has nothing to "
-                   "draw at once (prd §1593)")
-    # §1722: the reading says when it was READ (`readAt`, nil when it stands on
+                   "draw at once")
+    # the reading says when it was READ (`readAt`, nil when it stands on
     # last-known samples), and the Wallet remembers it as of that moment.
     if "if let at = reading.readAt" not in sb or "wallets: watched, at: at)" not in sb:
         bad.append("a last-known reading can overwrite the kept live one, or a window hit is "
-                   "remembered as read now (prd §1593, §1722)")
+                   "remembered as read now")
 
     # §1722 — the holdings window is dated and thrown out by a landing: a hit
     # older than a minute stamps the crown, a transfer the pass landed drops
@@ -426,12 +426,12 @@ def audit(texts: dict) -> list:
     wi = code["WalletIngest"]
     if "if asOf == nil, let windowAt, Date().timeIntervalSince(windowAt) >= Self.windowStampAfter" not in wi:
         bad.append("a holdings-window hit is drawn as current — a ten-minute-old figure "
-                   "with no 'as of' (prd §1722, §83)")
+                   "with no 'as of'")
     if "if saved, !touched.isEmpty { await invalidateHoldings(addresses:" not in body(wi, "static func refresh(context:"):
         bad.append("a landed transfer leaves the holdings window standing — the balance "
-                   "reads pre-transfer for up to ten minutes (prd §1722)")
+                   "reads pre-transfer for up to ten minutes")
     if ".onChange(of: wallet.holdingsRevision)" not in code["FeedScreen"]:
-        bad.append("the Wallet room never re-reads after a landing dropped its window (prd §1722)")
+        bad.append("the Wallet room never re-reads after a landing dropped its window")
 
     # §1702 — Plasma One's card balance stands in Holdings on its pick and is
     # NEVER counted: the card contract may itself be a watched address whose
@@ -441,10 +441,10 @@ def audit(texts: dict) -> list:
     for name in ("WalletIngest", "WalletPortfolio", "WalletCash"):
         if re.search(r"PlasmaOneCard\.(balance|storedBalances)\(", code[name]):
             bad.append(f"{name} reads Plasma One's card balance — the card's money may "
-                       "already be in the total through its watched contract (prd §1702)")
+                       "already be in the total through its watched contract")
     own = body(code["FeedScreen"], "func walletSeatItems(")
     if "case PlasmaOneCard.source" not in own or "walletPlasmaOneCard" not in code["FeedScreen"]:
-        bad.append("Plasma One's card balance no longer stands in its Holdings (prd §1702)")
+        bad.append("Plasma One's card balance no longer stands in its Holdings")
 
     # §1703 — every other app's own holdings (MetaMask Card's "Can spend",
     # Privacy.com's limits, ether.fi's Cash accounts, ENS's
@@ -455,22 +455,22 @@ def audit(texts: dict) -> list:
     for name in ("WalletIngest", "WalletPortfolio", "WalletCash"):
         if "SeatHoldings" in code[name]:
             bad.append(f"{name} reads an app's own holdings (SeatHoldings) — they stand in "
-                       "Holdings on its pick and are never counted (prd §1703)")
+                       "Holdings on its pick and are never counted")
     for seat in ("MetaMaskCardBridge.source", "WalletCards.privacySource", "EtherFiCash.source",
                  "ENSWatch.source", "CardPointersIngest.source",
                  "RocketMoneyLive.source"):
         if f"case {seat}" not in own:
-            bad.append(f"{seat}'s holdings no longer stand in its Holdings (prd §1703)")
+            bad.append(f"{seat}'s holdings no longer stand in its Holdings")
 
     # §1738 — Safe, Privacy Pools and Railgun are no pick: their money is a
     # section of the Wallet already (Holdings' Private, Your account), counted
     # there once. A pick-holdings branch for one of them is a second place
-    # the same money could be drawn, behind a pick no menu offers (§723).
+    # the same money could be drawn, behind a pick no menu offers.
     held = own + body(code["FeedScreen"], "func walletSeatOwnHeld(")
     for seat in ("RailgunBridge.sourceName", "PrivacyPoolsBridge.sourceName", "SafeBridge.sourceName"):
         if seat in held:
             bad.append(f"{seat} has a pick-holdings branch again — it is no pick, its money "
-                       "is already a section of the Wallet (prd §1738)")
+                       "is already a section of the Wallet")
     return bad
 
 
@@ -482,7 +482,7 @@ def read() -> dict:
             sys.exit(1)
         out[name] = path.read_text()
         if name == "FeedScreen":
-            # FeedScreen is split across files (prd §718): read the room as ONE text.
+            # FeedScreen is split across files: read the room as ONE text.
             out[name] += "".join(p.read_text() for p in sorted(path.parent.glob("FeedScreen+*.swift")))
     return out
 
@@ -661,7 +661,7 @@ if __name__ == "__main__":
         print("\nThe crown counts the person's OWN accounts, their cash and their Privy apps "
               "(never Privy alone); one refused chain must not empty them all; a real position "
               "is not dust; and a wallet we could not reach stands on its last reading, stamped "
-              "(prd §825, §826, §1048).")
+              ".")
         sys.exit(1)
     print("✓ wallet-total audit: the crown counts the person's own accounts, one refused "
           "chain costs only itself, no real position is dropped as dust, and an unreachable "

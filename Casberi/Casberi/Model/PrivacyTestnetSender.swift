@@ -3,11 +3,11 @@ import Foundation
 import Security
 import P256K
 
-/// **THE TESTNET SENDER (prd §1554) — DEBUG builds only, Sepolia only.**
+/// **THE TESTNET SENDER — DEBUG builds only, Sepolia only.**
 ///
 /// Move to private needs something to SEND the deposit. Your account (prd
 /// §1424) is the right sender and the one this becomes: but it runs on Base,
-/// Ethereum and Robinhood only (Sepolia was removed from it, §1441a), and it
+/// Ethereum and Robinhood only (Sepolia was removed from it), and it
 /// signs with a Secure Enclave key a simulator does not have. So until the
 /// pool reaches mainnet, a DEBUG build sends from this: one secp256k1 key
 /// made on this device, kept in the Keychain on this device only
@@ -46,7 +46,7 @@ enum PrivacyTestnetSender {
     }
 
     /// The sender's address: the device-only key's where one was made before
-    /// the root (prd §1554), else the root's owner (prd §1562), the root made
+    /// the root, else the root's owner, the root made
     /// the first time.
     static func ensure() throws -> String {
         if let legacy = legacyAddress {
@@ -137,7 +137,7 @@ enum PrivacyTestnetSender {
 
     /// Runs one prepared transaction from the sender against the latest
     /// block without sending it (`eth_call`): a call that would revert throws
-    /// `.refused` here, before anything is signed (prd §1561).
+    /// `.refused` here, before anything is signed.
     static func simulate(_ prepared: PrivacyEngineWire.Tx) async throws {
         let from = try ensure()
         let call: [String: Any] = ["from": from, "to": prepared.to, "data": prepared.data, "value": prepared.value]
@@ -154,7 +154,7 @@ enum PrivacyTestnetSender {
 
     /// Signs and sends `prepared` from `from` with `key` at the node's
     /// estimate (×1.25) and fees. The root's owner registers its keystore
-    /// through here when it is not the sender (prd §1562).
+    /// through here when it is not the sender.
     static func send(_ prepared: PrivacyEngineWire.Tx, key: P256K.Recovery.PrivateKey, from: String,
                      gasFloor: Int = 0) async throws -> String {
         let call: [String: Any] = ["from": from, "to": prepared.to, "data": prepared.data, "value": prepared.value]
@@ -168,7 +168,7 @@ enum PrivacyTestnetSender {
 
     /// Signs `prepared` with `key` as `from` at exactly this gas and these
     /// fees, sends it and waits for it to land; returns its hash. The fresh
-    /// addresses send through here (prd §1560), their fees fixed before the
+    /// addresses send through here, their fees fixed before the
     /// deposit's value was planned. Refuses anything off Sepolia.
     static func send(_ prepared: PrivacyEngineWire.Tx, key: P256K.Recovery.PrivateKey, from: String,
                      gas: Int, tip: UInt64, maxFee: UInt64) async throws -> String {

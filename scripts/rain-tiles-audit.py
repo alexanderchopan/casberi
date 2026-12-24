@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""EVERY SHOWER IS THE APP'S OWN TILES, AND IT NAMES WHAT IT STANDS FOR (prd §655).
+"""EVERY SHOWER IS THE APP'S OWN TILES, AND IT NAMES WHAT IT STANDS FOR.
 
 `TileRain` used to have two branches: a roster of source names fell as app
-tiles (§619), and an EMPTY roster fell as sixteen coloured circles. §655 deleted
+tiles, and an EMPTY roster fell as sixteen coloured circles. §655 deleted
 the circles — one surface raining confetti reads as confetti everywhere, and the
 one case the circles survived for (a wallet-scoped pull or arrival, raining that
-wallet's face colour to say WHICH account, §171/§501) is already said at full
+wallet's face colour to say WHICH account) is already said at full
 strength by the crown's retint.
 
 **The finding §655 came from is not the confetti, though — it is the ROSTER.**
@@ -121,7 +121,7 @@ def audit_text(name, text):
     # (4) the hue is deleted everywhere, this file included
     for m in re.finditer(r"\brefreshHue\b", body):
         line = body[:m.start()].count("\n") + 1
-        out.append(f"{name}:{line}: refreshHue is deleted (§655) — a shower's colour is its tiles' own brand")
+        out.append(f"{name}:{line}: refreshHue is deleted — a shower's colour is its tiles' own brand")
 
     # (5) a shower that stands for nothing, written on purpose
     for m in re.finditer(r"\brain\s*\(\s*sources\s*:\s*\[\s*\]\s*\)", body):

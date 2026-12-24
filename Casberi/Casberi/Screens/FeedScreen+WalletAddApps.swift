@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **ADD TO WALLET, AT HOLDINGS' FOOT (prd §1974 item 3, user: "not on home,
+/// **ADD TO WALLET, AT HOLDINGS' FOOT (user: "not on home,
 /// perhaps on holdings at the bottom. home already has an 'apps' link", then
 /// "a row that looks just like it does in the apps section is better").**
 /// A crypto user should not have to find the Wallet in Apps to learn what

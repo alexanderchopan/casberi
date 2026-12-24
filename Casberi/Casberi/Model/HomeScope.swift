@@ -1,6 +1,6 @@
 import Foundation
 
-/// **NOTES AND MARKETS ARE PLACES IN HOME (prd §1127, user: "markets like
+/// **NOTES AND MARKETS ARE PLACES IN HOME (user: "markets like
 /// notes would have no swipe. they both become like all the other apps are
 /// in a room. accessed by the toggle").**
 ///
@@ -9,7 +9,7 @@ import Foundation
 /// room's: they leave the swipe and the pill names the pick. A swipe from
 /// either walks as Home does.
 ///
-/// **THE CATEGORY IS YOU, AND EVERY DOOR IN IT IS A PLACE (prd §1129, user:
+/// **THE CATEGORY IS YOU, AND EVERY DOOR IN IT IS A PLACE (user:
 /// "when i switch to settings or apps it swipes the screen and has a back
 /// button … the screen changes, but it doesn't move"; "home should say You,
 /// and 'home' is what is selected").** Apps, Addresses and Settings stand in
@@ -22,7 +22,7 @@ enum HomeScope {
     /// prefix no seat or catalogue category can spell ("Notes" taught that,
     /// prd §975).
     enum Place: String, CaseIterable {
-        /// `move`: your account's page, the Move tab (prd §1422).
+        /// `move`: your account's page, the Move tab.
         case apps, settings, move
 
         var source: String { "you:" + rawValue }
@@ -38,7 +38,7 @@ enum HomeScope {
     /// don't set a name"). Apple's own top-of-Settings card names you the
     /// same way. The name never leaves the device (`ProfileStore`).
     ///
-    /// The demo is one person's life (prd §1026), and that person is Alex
+    /// The demo is one person's life, and that person is Alex
     /// (user, 2026-10-06: "for the demo don't have my name … that's too long
     /// just have Alex"): the device's own name never titles somebody else's
     /// things, and a short one keeps "Alex · Sources" on one line.
@@ -70,23 +70,23 @@ enum HomeScope {
         label == Pinboard.room || label == markets
     }
 
-    /// **THE PHONE'S TWO PLACES (prd §1208 item 1, retires §1207's walk).**
+    /// **THE PHONE'S TWO PLACES (retires §1207's walk).**
     /// The Feed and the Wallet, one swipe apart; every category is a section
     /// of the Feed's scroll (`feedCategories`), never a page of the swipe.
-    /// The Feed leads (prd §1208g, user: "lets put feed first since it's
+    /// The Feed leads (user: "lets put feed first since it's
     /// what user opens app to"), so its title reads "Feed  Wallet".
     ///
     /// **THE FIVE TABS SINCE prd §1327 item 6**: a swipe on a tab's own page
     /// walks the bar's order, Feed · Day · Wallet · Notes · Library.
     @MainActor static func phoneWalk(chips: [String]) -> [String] {
-        // Home and Activity, one swipe apart (prd §1807): Apps is a card on
+        // Home and Activity, one swipe apart: Apps is a card on
         // Home and no longer a page of the swipe; Move is no place.
         PlaceTabBar.walk.compactMap(\.source)
     }
 
-    /// The categories the Feed stacks (prd §1208 item 2): every one with a
+    /// The categories the Feed stacks: every one with a
     /// room, in the dock's order, the Wallet (its own place) excepted.
-    /// The Feed's Notes section (prd §1347): your notes and the apps you
+    /// The Feed's Notes section: your notes and the apps you
     /// write in. Its rows are `Pinboard.inRoom`'s; the page behind it is
     /// `Pinboard.room`, reached from Library.
     static let notesSection = "Notes"
@@ -97,10 +97,10 @@ enum HomeScope {
         if UserDefaults.standard.bool(forKey: "homeFeedless") { return [] }
         #endif
         let present = Set(chips)
-        // **DAY IS A FEED SECTION (prd §1343, user: "we just make day a
+        // **DAY IS A FEED SECTION (user: "we just make day a
         // section").** Day leads by default and moves like any category, and
         // stands whether or not a chip names it: it is gathered, never one
-        // app's. **THE WALLET IS NOT (prd §1489, amending §1343 item 7, user:
+        // app's. **THE WALLET IS NOT (amending §1343 item 7, user:
         // "we have wallet in the feed and needs you … It kind of seems weird
         // there").** Its section repeated the top of its tab's Home; the tab
         // is one tap away and wears a dot while something waits on you.

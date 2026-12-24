@@ -34,12 +34,12 @@ enum WalletBackgroundRefresh {
     /// only be throttled out by recordSample anyway.
     @MainActor
     static func schedule() {
-        // Widened for notifications (prd §306): this task is no longer only
+        // Widened for notifications: this task is no longer only
         // about the wallet's value line, so a wallet is no longer the only
         // reason to want it. Someone with Stripe connected and no wallet at all
         // still needs the pass that finds a dispute while they are away.
         //
-        // And for a Safe (prd §1249): a pending signature is the one thing
+        // And for a Safe: a pending signature is the one thing
         // this task now FINDS rather than only announces, so a known Safe or a
         // key on this phone is a reason to run on its own.
         guard !WalletStore.shared.addresses.isEmpty || Notifications.settings.anyOn
@@ -73,7 +73,7 @@ enum WalletBackgroundRefresh {
             // The same read a foreground does: holdings, which records the
             // value sample the balance sparkline draws from.
             _ = await WalletIngest.topHoldingsByWallet()
-            // The Safe queues (prd §1249), BEFORE the sweep so a signature
+            // The Safe queues, BEFORE the sweep so a signature
             // waiting on this person lands as a row the sweep can announce
             // while the app is closed. A full bridge read, unlike the rest:
             // bounded inside (`SafeBridge.backgroundSweep`), and cancelled by
@@ -81,7 +81,7 @@ enum WalletBackgroundRefresh {
             if !Task.isCancelled, let context = SharedStore.live?.mainContext {
                 _ = await SafeBridge.backgroundSweep(context: context)
             }
-            // …and then the notification sweep (prd §306). It runs on whatever
+            // …and then the notification sweep. It runs on whatever
             // has ALREADY landed rather than driving a full bridge refresh:
             // this task's budget is seconds, a full sweep is dozens of network
             // reads, and an expired task is one iOS throttles next time. The
@@ -92,8 +92,8 @@ enum WalletBackgroundRefresh {
         }
     }
 
-    /// Sweep the corpus, schedule what deserves it, and re-arm the whisper
-    /// (prd §306). Shared by the background task and the foreground pass, so
+    /// Sweep the corpus, schedule what deserves it, and re-arm the whisper.
+    /// Shared by the background task and the foreground pass, so
     /// the two can never drift into deciding different things.
     ///
     /// Reads `SharedStore.live` rather than opening its own container — two
@@ -103,7 +103,7 @@ enum WalletBackgroundRefresh {
         guard let context = SharedStore.live?.mainContext else { return }
         guard let things = await sweepCorpusPaged(context) else { return }
         let (plans, photos) = NotifySweep.plans(things: things, words: WalletValue.notificationWords)
-        // An app that stopped letting us in belongs to no row (prd §1162):
+        // An app that stopped letting us in belongs to no row:
         // merged into the SAME submit rather than sent on its own, so it
         // competes in one batch with every other alarm — and so
         // `notify-selftest.sh`'s "only one file submits" guard stays true.

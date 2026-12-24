@@ -62,14 +62,14 @@ struct MainSurface: View {
         return d
     }
     @Environment(ShellChrome.self) private var chrome
-    /// Read for the connected-seat chips (prd §234, §1036): a connected seat
+    /// Read for the connected-seat chips: a connected seat
     /// earns a chip with nothing landed yet.
     @Environment(BridgeStore.self) private var store
     // Per-WINDOW, not per-process (see `SceneState`): `RootShell` owns one of
     // each and injects them, so a second window routes and filters on its own.
     @Environment(FeedFilter.self) private var filter
     @Environment(HomeRoute.self) private var route
-    /// The watch list behind the wallet face rail (prd §357) — this surface now
+    /// The watch list behind the wallet face rail — this surface now
     /// draws that rail, so it reads the store directly rather than through the
     /// feed. Process-wide by nature: which wallets you watch is not a property
     /// of a window.
@@ -120,7 +120,7 @@ struct MainSurface: View {
     /// not an axis one.
     private var showsRail: Bool { isRegular }
 
-    /// The width the ROOM gets out of a shell `width` (prd §805): the shell
+    /// The width the ROOM gets out of a shell `width`: the shell
     /// minus the rail's column and the detail pane's, both of which are
     /// reserved by modifiers OUTSIDE the frame this feeds. `nil` when there is
     /// no measurement yet, so the pin is never a guess.
@@ -134,7 +134,7 @@ struct MainSurface: View {
     }
 
     /// What sits BELOW the feed: the demo's marking, the room's own controls,
-    /// then the source strip against the bottom edge (prd §591, 2026-09-03,
+    /// then the source strip against the bottom edge (2026-09-03,
     /// user: *"what if the rail for source chips was at the bottom of the
     /// screen instead of the top and fab became one of them but was first and
     /// fixed on the left"* — "it would kind of be like a mac dock", "on the
@@ -175,7 +175,7 @@ struct MainSurface: View {
     @ViewBuilder
     private var bandInset: some View {
         // **This band wears the FEED's own geometry — the rail's column reserved,
-        // then the same reading cap, centred the same way (prd §361, 2026-08-11,
+        // then the same reading cap, centred the same way (2026-08-11,
         // user: "the demo banner is too wide… lets make it thinner").**
         //
         // Both halves are one bug with two faces, and it is worth stating why a
@@ -200,7 +200,7 @@ struct MainSurface: View {
         // false there, so the iPhone keeps its full-width band exactly as before.
         //
         // The banner is the visible casualty but not the only one: `roomControls`
-        // moved into this inset today (§357), so the venue switcher and the face
+        // moved into this inset today, so the venue switcher and the face
         // rail were mis-columned too — harder to notice, since a control is still
         // tappable everywhere it is not covered.
         //
@@ -341,11 +341,11 @@ struct MainSurface: View {
             // reserved for things you press. Since prd §919 it is a layer of
             // `RootShell`'s stack, an overlay that moves nothing.
             // The room's own two controls, ABOVE the strip and BELOW the feed
-            // (prd §357, moved to this edge by §591). Both were
+            // (moved to this edge by §591). Both were
             // `safeAreaInset`s on `FeedScreen` until §357 — see `roomControls`
             // for why that could not work, an argument the edge does not
             // change.
-            // **A RAIL APPEARING MUST NOT BOUNCE THE SCREEN (prd §674, user:
+            // **A RAIL APPEARING MUST NOT BOUNCE THE SCREEN (user:
             // "when i enter social the screen bounces b/c we have extra stuff
             // at the bottom, it shouldn't do that").** This band is the feed's
             // bottom `safeAreaInset`, so anything that changes its HEIGHT
@@ -370,7 +370,7 @@ struct MainSurface: View {
                 .transaction { t in
                     if t.animation != nil { t.animation = DS.Motion.glide }
                 }
-            // THE STRIP IS GONE FROM THE PHONE'S BAND (prd §930, 2026-09-26).
+            // THE STRIP IS GONE FROM THE PHONE'S BAND (2026-09-26).
             // The category tiles are rows of the rooms tray now (`RoomsTray`,
             // a layer of `RootShell`'s stack the face opens), so nothing here
             // scrolls and the band is the room's own controls alone. The rail
@@ -380,7 +380,7 @@ struct MainSurface: View {
     }
 
     /// The folded-category switcher and the wallet face rail, mounted at the
-    /// SHELL rather than inside the feed (prd §357, 2026-08-11).
+    /// SHELL rather than inside the feed (2026-08-11).
     ///
     /// **They were pinned to the one thing that gets destroyed on every move
     /// they make.** Both were `.safeAreaInset(edge: .top)` on `FeedScreen`, and
@@ -416,7 +416,7 @@ struct MainSurface: View {
     ///
     /// Gating lives with each control (`CategoryFold.switcherFloor`,
     /// `WalletScopeRail.shows`) rather than being restated here.
-    /// **One rail, two rooms** (prd §362, 2026-08-11). The social faces were a
+    /// **One rail, two rooms** (2026-08-11). The social faces were a
     /// head CARD inside the feed (`SocialRosterHero`) that scrolled away and
     /// navigated; they are the same pinned filtering rail the wallets wear now.
     /// They can never both draw — a source is in the Wallet category or it is a
@@ -426,7 +426,7 @@ struct MainSurface: View {
         // **THE FOLDER TOUCHES THE DOCK; THE FACES SIT ABOVE IT** (user,
         // 2026-09-08: "on socials we can't have the avatars in between rows!
         // the rows of sources need to be by the doc and the faces can be above
-        // the row not the other way around" — prd §649).
+        // the row not the other way around").
         //
         // The two are different kinds of control and the order is not a taste
         // question, because ONE OF THEM POINTS. `DockSpringRow` draws a tail —
@@ -447,7 +447,7 @@ struct MainSurface: View {
         // venue over its chip, and nothing that points sits above anything it
         // does not point at. With the folder closed the capsule draws no tail.
         //
-        // **AND THE VENUES LEAD IT WITH THE FOLDER SHUT TOO (prd §754, user:
+        // **AND THE VENUES LEAD IT WITH THE FOLDER SHUT TOO (user:
         // "this isn't how we designed the dock, how a user know they're on
         // forecastor").** For a day the closed capsule carried the faces
         // ALONE — a pill of avatars over a dock whose lit tile said `Social`.
@@ -477,7 +477,7 @@ struct MainSurface: View {
         // folder — see `DockSpringRow`).** The chip itself never moves, so the
         // word that closes the folder is where the finger just was.
         //
-        // **A CAPSULE THAT IS ALREADY UP SHOWS ITS ROOMS (prd §823, user: "when
+        // **A CAPSULE THAT IS ALREADY UP SHOWS ITS ROOMS (user: "when
         // you open wallet it shows all and the other wallets you are following
         // but doesn't show the other rooms unless you press wallet again, and
         // someone may not realize that").** Where the faces mount the row
@@ -489,8 +489,8 @@ struct MainSurface: View {
         let facesShow = roomFacesShow
         let venues = openVenues.isEmpty && facesShow ? restingVenues : openVenues
         if !venues.isEmpty || facesShow {
-            // BESIDE THE FACE, never under it (prd §935). The capsule stood
-            // above the strip; with the strip in the tray (§930) it fell onto
+            // BESIDE THE FACE, never under it. The capsule stood
+            // above the strip; with the strip in the tray it fell onto
             // the seat's own line at the leading edge, where the face already
             // stands, and covered it in every room with faces or venues. On
             // the phone it starts where the seat ends and shares its centre
@@ -508,7 +508,7 @@ struct MainSurface: View {
                     compact: chrome.minimized && !showsRail,
                     anchorLocalX: anchorLocalX,
                     onPick: { venue in
-                        // A finger on the strip, one row down (prd §674).
+                        // A finger on the strip, one row down.
                         chrome.lastChipTouch = Date.timeIntervalSinceReferenceDate
                         chrome.sourceRequest = venue
                     },
@@ -517,7 +517,7 @@ struct MainSurface: View {
             .padding(.horizontal, DS.Space.s4)
             .padding(.top, facesShow && showsRail ? DS.Space.s2 : 0)
         }
-        // THE OCTOPUS'S FOLDER IS GONE (prd §697, 2026-09-11) — with the
+        // THE OCTOPUS'S FOLDER IS GONE (2026-09-11) — with the
         // ask deprecated it held two doors, and two doors are cheaper drawn
         // than hidden behind a tap (`DockDoors`, in the seat the bar had).
     }
@@ -545,7 +545,7 @@ struct MainSurface: View {
     }
 
     /// The standing category's venues, for a capsule the faces keep up while
-    /// the folder is shut (prd §823). Same floor and order as an open folder.
+    /// the folder is shut. Same floor and order as an open folder.
     private var restingVenues: [String] {
         guard let category = currentCategory else { return [] }
         let venues = categoryVenues[category] ?? []
@@ -554,7 +554,7 @@ struct MainSurface: View {
     }
 
     /// The seat drawn alone at the capsule's head while the folder is shut
-    /// (prd §754) — the room you are standing in.
+    /// — the room you are standing in.
     ///
     /// Nil where there is no room to name: the All feed, and any seat the
     /// catalogue files under no category. `filter.source` is a REAL seat at all
@@ -573,7 +573,7 @@ struct MainSurface: View {
     /// `anchorX(for:)`). Same hop, same reason, as `sourceRequest`.
     private func openStandingFolder() {
         guard let category = currentCategory else { return }
-        // On the phone the strip is the rooms tray (prd §930): the seat's tap
+        // On the phone the strip is the rooms tray: the seat's tap
         // raises it, which is the folder one size up — every category and
         // every source, not just this one's.
         if showsRail {
@@ -587,14 +587,14 @@ struct MainSurface: View {
 
     /// Whether any of the room's face rails has something to pick — the same
     /// test each rail makes, asked once so the folder row can decide to mount
-    /// with no venues in it (prd §753).
+    /// with no venues in it.
     private var roomFacesShow: Bool {
-        // THE BAND CARRIES NO FACES (prd §1407): the wallet family's accounts
-        // (§1405) and a social room's people are menus on the room's title.
+        // THE BAND CARRIES NO FACES: the wallet family's accounts
+        // and a social room's people are menus on the room's title.
         false
     }
 
-    /// The faces the folder row carries after its venues (prd §753). At most
+    /// The faces the folder row carries after its venues. At most
     /// one of the two draws: a source is a social room or in the wallet
     /// family, never both.
     @ViewBuilder
@@ -609,9 +609,9 @@ struct MainSurface: View {
 
 
 
-    // THE SOCIAL FACES LEFT THE BAND TOO (prd §1407): `FeedScreen.peopleTitleMenu`.
+    // THE SOCIAL FACES LEFT THE BAND TOO: `FeedScreen.peopleTitleMenu`.
 
-    // THE ACCOUNT RAIL LEFT THE BAND (prd §1405): the wallet family's accounts
+    // THE ACCOUNT RAIL LEFT THE BAND: the wallet family's accounts
     // are a menu on the room's title (`FeedScreen.accountTitleMenu`), read off
     // the rail the chrome still publishes (`ShellChrome.accountRail`).
 
@@ -630,7 +630,7 @@ struct MainSurface: View {
         }
     }
 
-    /// **APPS, ADDRESSES AND SETTINGS ARE PLACES IN YOU (prd §1129).** They
+    /// **APPS, ADDRESSES AND SETTINGS ARE PLACES IN YOU.** They
     /// stand where a room stands, under the You title row each draws
     /// (`YouHead`), so a pick from the pill or the tray cuts to them like
     /// Notes: no push, no back door. The demo's pill reserves its band, as a
@@ -639,11 +639,11 @@ struct MainSurface: View {
     private func youPlace(_ place: HomeScope.Place) -> some View {
         switch place {
         case .apps: appsPlace.dsDemoMarkClearance()
-        // The master list of everything connected (prd §1136 item 3). It
-        // draws through the room's frame (prd §1136f), whose title row
+        // The master list of everything connected. It
+        // draws through the room's frame, whose title row
         // already reserves the demo's band, as every room's does.
         case .settings: SettingsHome()
-        // Your account (prd §1422): a page of its own, never a room.
+        // Your account: a page of its own, never a room.
         case .move: MoveScreen()
         }
     }
@@ -688,14 +688,14 @@ struct MainSurface: View {
         case .bridge(let dest):
             // Mac's connect form is PUSHED, not raised (see
             // `Destination.raisedByConnect`), and the phone's can stack inside
-            // the one sheet (prd §1132), so the one behaviour the sheet's root
+            // the one sheet, so the one behaviour the sheet's root
             // owns — a one-shot form leaving once its key lands — rides here.
             BridgeDestinationView(destination: dest)
                 .connectPushWatcher(dest)
         case .project(let name):
             ProjectDetailScreen(projectName: name)
         case .notes:
-            // The Notes room itself (prd §1347): pushed on the phone and the
+            // The Notes room itself: pushed on the phone and the
             // Mac, risen in the sheet on the iPad, so it draws as a sheet's
             // page there.
             FeedScreen(source: Pinboard.room, isActive: true, inSheet: !HomeRoute.pushes)
@@ -722,7 +722,7 @@ struct MainSurface: View {
             .padSheet()
     }
 
-    /// **THE ONE SHEET (prd §1132).** A connect form keeps its own rule
+    /// **THE ONE SHEET.** A connect form keeps its own rule
     /// (`ConnectFormSheet` leaves once a one-shot key lands); any other root
     /// is the screen that used to push, with Done and the sheet's own stack
     /// for a step deeper.
@@ -751,7 +751,7 @@ struct MainSurface: View {
         }
     }
 
-    /// The Accounts pane (prd §876): the page a row opened, or nothing at
+    /// The Accounts pane: the page a row opened, or nothing at
     /// rest. It says nothing at rest on purpose — the list beside it is the
     /// whole invitation, and a sentence telling you to pick a row is the
     /// explanation §748 asks a screen to earn.
@@ -762,7 +762,7 @@ struct MainSurface: View {
                 leafRoom(node)
                     .id(node)
                     .transition(.opacity)
-                    // The pane's measure (prd §1742).
+                    // The pane's measure.
                     .frame(maxWidth: PadLayout.paneMeasure)
             } else {
                 Color.clear
@@ -788,10 +788,10 @@ struct MainSurface: View {
     @ViewBuilder
     private var railInset: some View {
         if showsRail {
-            // THE RAIL IS THE TAB BAR (prd §1402): the three places and
+            // THE RAIL IS THE TAB BAR: the three places and
             // Move, your face at its head as Library's tile; the category
-            // strip turned 90° (§273) went with the phone's dock. Search is
-            // Library's field (prd §1715), which ⌘F focuses.
+            // strip turned 90° went with the phone's dock. Search is
+            // Library's field, which ⌘F focuses.
             PlaceRail(current: PlaceTab.current(filter.source),
                       open: { PlaceTab.open($0, chrome: chrome, route: route) })
                 // Clearance for the traffic lights (2026-08-17). With the
@@ -931,7 +931,7 @@ struct MainSurface: View {
     /// foreground, and a corpus count change (an arrival or a deletion). A chip
     /// tap changes only the ORDER, which is frozen until foreground anyway.
     @State private var liveChips: [String]?
-    /// A routed door moved the filter (prd §1208): the next source change is
+    /// A routed door moved the filter: the next source change is
     /// that move, and the scopes it picked stand.
     @State private var keepScopes = false
 
@@ -1143,7 +1143,7 @@ struct MainSurface: View {
         for label in labels where CategoryFold.isCategory(label) && venues[label] == nil {
             venues[label] = walk().venues[label] ?? []
         }
-        // **THE LIT CHIP IS THE OPEN FOLDER (§591c, user: "when a user selects a
+        // **THE LIT CHIP IS THE OPEN FOLDER (user: "when a user selects a
         // category chip, it should turn blue" — "right now when i click wallet
         // it stays white").**
         //
@@ -1231,7 +1231,7 @@ struct MainSurface: View {
     /// newest-first, so a source's first appearance IS its newest thing).
     ///
     /// The tap-learned promotion that sat on top of this from 2026-07-21 is
-    /// gone (user, 2026-09-06, prd §634) — see `computedChips`. One order, and
+    /// gone (user, 2026-09-06) — see `computedChips`. One order, and
     /// it is one a person can state after a single look at the strip.
     private var computedChipLabels: [String] { fallbackChips().labels }
 
@@ -1303,7 +1303,7 @@ struct MainSurface: View {
         // size. It stays off the body path for the reason it always did — the
         // callers are `freezeChips`/`refreshLiveChips`, driven by mount,
         // foreground and arrival.
-        // TIMED, AND IN RELEASE (prd §600, 2026-09-04). The 2026-08-11 pass
+        // TIMED, AND IN RELEASE (2026-09-04). The 2026-08-11 pass
         // measured this walk at ~640 of 4,300 main-thread samples on a cold
         // launch and `#Index` landed on 2026-09-01 to make it cheaper — and
         // nothing has ever re-read the number, on either build configuration.
@@ -1334,11 +1334,11 @@ struct MainSurface: View {
     /// room, the catalog fold and the stored category order. Shared by the
     /// synchronous fallback and the background walk (PERF 2026-09-08).
     /// The place beside you on the phone's two-place walk, once it has been
-    /// mounted after a settled moment (prd §1208l); nil keeps the cover.
+    /// mounted after a settled moment; nil keeps the cover.
     @State private var warmNeighbour: String?
 
-    /// The Wallet's Home standing where the phone's Home is the feed's page
-    /// (prd §1843): Yours, Following and All are Home's own choices; an app
+    /// The Wallet's Home standing where the phone's Home is the feed's page:
+    /// Yours, Following and All are Home's own choices; an app
     /// picked is a page of its own and stays, and one account's is
     /// `followedPickOnHome`.
     private var walletHomeIsFeed: Bool {
@@ -1391,8 +1391,8 @@ struct MainSurface: View {
         -> (labels: [String], venues: [String: [String]], sources: [String]) {
         var ordered = walked
         var seen = Set(ordered)
-        // EVERY OTHER CONNECTED SEAT KEEPS A ROOM, EMPTY (prd §1036): the
-        // room holds its settings door (§1033) and Apps gives a connected row
+        // EVERY OTHER CONNECTED SEAT KEEPS A ROOM, EMPTY: the
+        // room holds its settings door and Apps gives a connected row
         // no other way in. Skipped when a landed source already resolves to
         // the seat (an aliased one — "Privacy Pools" for "0xBow Privacy
         // Pools" — must not gain a second room), and a seat whose rows land
@@ -1410,8 +1410,8 @@ struct MainSurface: View {
         // chip memory ... b/c user wanting to reorder is more important").**
         // `ChipMemory`'s decaying visit weight used to re-sort the seats, so
         // the dock quietly rearranged itself between opens — against a person
-        // who had just been given a screen for saying what order they want
-        // (§533). Two orders competing for one strip is one too many, and the
+        // who had just been given a screen for saying what order they want.
+        // Two orders competing for one strip is one too many, and the
         // one a person typed beats the one we inferred.
         //
         // What decides a seat's place now is `ordered` above: the corpus, most
@@ -1421,7 +1421,7 @@ struct MainSurface: View {
         // `ChipMemory` still RECORDS visits — the daily brief and the agent
         // panel rank by them — but nothing about the dock reads it.
         //
-        // **THE APPS A MERGED ROOM FOLDED IN ARE NOT ROOMS (prd §1048, step
+        // **THE APPS A MERGED ROOM FOLDED IN ARE NOT ROOMS (step
         // 4).** Their rows ride the merged room, so they leave the list here —
         // and with it the tray, Recent, search and the swipe, which all read
         // these venues — and the merged room stands in for them even when
@@ -1437,7 +1437,7 @@ struct MainSurface: View {
             ordered.append(room)
         }
         let learned = ordered
-        // Notes is not in the walk (prd §1127, reversing §969's "Notes sits
+        // Notes is not in the walk (reversing §969's "Notes sits
         // second"): it is a place in Home, picked from Home's You pill, and
         // so is Markets. Its door is still always drawn — the pill and the
         // tray's You row — so an empty Notes is still where a first note
@@ -1461,7 +1461,7 @@ struct MainSurface: View {
         // not the learned order every other kind of chip still earns. That
         // ruling is now the DEFAULT rather than the only answer: it is
         // `CategoryOrder.defaultOrder`, and Settings lets the person rearrange
-        // it (prd §533). Everything else about this line is unchanged — "All"
+        // it. Everything else about this line is unchanged — "All"
         // and Pinned are untouched (never part of this ordering) and split off
         // first so the sort below only ever touches what comes after them; a
         // stable sort keeps their relative position exact, and a label the
@@ -1478,8 +1478,7 @@ struct MainSurface: View {
             .sorted { CategoryOrder.rank(of: $0, in: order)
                     < CategoryOrder.rank(of: $1, in: order) }
         // Markets keeps its venues below (the tray's door and Home's pill
-        // read them to know whether it has a room) and leaves the walk
-        // (prd §1127).
+        // read them to know whether it has a room) and leaves the walk.
         let walk = head + rest
         let labels = walk.filter { !HomeScope.leavesWalk($0) }
         // The tray gets the SOURCES, so Pinned is dropped from its list for the
@@ -1492,7 +1491,7 @@ struct MainSurface: View {
         // Venues for every category that actually folded, keyed by category
         // name. Unconditional now — there is no floor below which a category
         // keeps its members' own chips (that floor lived on the OLD Markets-
-        // only fold, deleted with the category on 2026-09-06, prd §638; see
+        // only fold, deleted with the category on 2026-09-06; see
         // `CategoryFold.switcherFloor` for the different question of when a
         // SWITCHER control is worth drawing).
         //
@@ -1534,7 +1533,7 @@ struct MainSurface: View {
     // alert/loss meaning red carries elsewhere. (`DS.washHue` stays for the
     // sheet/detail/setup surfaces, which still wear a source's identity.)
     //
-    // What replaced it (prd §159, 2026-07-21, user: "the app could permanently
+    // What replaced it (2026-07-21, user: "the app could permanently
     // have that blue pour up there instead of black"): a PERMANENT crown pour
     // — one owned field, everywhere, always, which is the boldness §129
     // itself endorsed ("Cash App is bold in ONE color that's *theirs*") and
@@ -1543,7 +1542,7 @@ struct MainSurface: View {
     // that wallet's face color through `chrome.pourHue` — identity as
     // information, the switcher capsule's own grammar at room scale.
     //
-    // AMENDED prd §204 (2026-07-24), then RETIRED (prd §635, 2026-09-06): the
+    // AMENDED prd §204 (2026-07-24), then RETIRED (2026-09-06): the
     // pour became the person's colour, one of six curated options — and by
     // default that option was Ink, which pours nothing. So the shipped state
     // of this whole idea was a settings screen whose only job was to switch on
@@ -1598,7 +1597,7 @@ struct MainSurface: View {
     /// own height, which quietly painted over this field's densest stop for
     /// the whole time the chips are on screen — the crown was only ever
     /// visible in the gaps BETWEEN rows, never behind the chrome itself.
-    // THE CROWN POUR IS GONE (2026-09-06, prd §635), with the picker that
+    // THE CROWN POUR IS GONE (2026-09-06), with the picker that
     // was the only thing that could turn it on. It was a coloured wash down
     // the top of the feed, defaulting to Ink — i.e. OFF — so the feature was
     // six swatches in Settings whose whole job was to switch on a decoration
@@ -1622,11 +1621,11 @@ struct MainSurface: View {
                     categoryVenues: chips.venues,
                     minimized: chrome.minimized,
                     // The rail's face opens the rooms tray, as the phone's
-                    // does (prd §1133f): since §1133 deleted the title pill,
+                    // does: since §1133 deleted the title pill,
                     // the tray is the only place a room's apps, You's places
                     // and search live, and a rail whose face opened Apps left
                     // the iPad and the Mac no way to them.
-                    // The rail's face goes to the Feed (prd §1714), as the
+                    // The rail's face goes to the Feed, as the
                     // phone's has since §1280: the tray it opened is Search,
                     // the rail's own Search tile and ⌘F.
                     onAccounts: {
@@ -1642,7 +1641,7 @@ struct MainSurface: View {
             // **A FOLDER OPENS; IT DOES NOT MOVE THE FEED (§591 amendment,
             // user: "if you tap a folder on mac dock for example it doesn't
             // switch what is on your screen").** Every source-bearing chip is a
-            // category chip with no floor (§351), so this is nearly every tap:
+            // category chip with no floor, so this is nearly every tap:
             // it toggles that category's sources above the strip and leaves the
             // room alone. Picking one of those sources is what moves you, via
             // `chrome.sourceRequest`.
@@ -1651,7 +1650,7 @@ struct MainSurface: View {
             // it — including the folder of the room you are standing in, which
             // is the "make the second row go away" the amendment started from.
             // **A TAP LANDS, AND THE FOLDER SPRINGS UP OVER THE ROOM IT
-            // LANDED IN (prd §663, 2026-09-09, user: "should we make it so if
+            // LANDED IN (2026-09-09, user: "should we make it so if
             // you click another chip it goes to the first thing in that room
             // … or keep it the way it is now, where it only pulls up the
             // icons" → "do it").** This overturns the paragraph above, and
@@ -1683,7 +1682,7 @@ struct MainSurface: View {
                     }
                     return
                 }
-                // **ONE ANIMATION AT A TIME (prd §668, 2026-09-10, user: "when
+                // **ONE ANIMATION AT A TIME (2026-09-10, user: "when
                 // switching tabs on the [dock] bar it lags. if i switch to All
                 // it goes fast, but between any others there is a stutter").**
                 // §663 sprang the folder and dealt the room in the SAME frame,
@@ -1707,7 +1706,7 @@ struct MainSurface: View {
                 if filter.source != before { ChipMemory.visited(filter.source) }
                 let generation = flightGeneration
                 Task { @MainActor in
-                    // **PAST the landing, not level with it** (§668, measured on
+                    // **PAST the landing, not level with it** (measured on
                     // the simulator: level with it, this task and the landing
                     // were both due, this one ran first, `filter.source` was
                     // still the room being left, and the guard below threw the
@@ -1771,7 +1770,7 @@ struct MainSurface: View {
                 // stroke.
                 ThingSheetView(thing: thing, walk: detail.walk, onBack: { detail.clear() })
                     .id(thing.id)
-                    // The pane's verbs are its header row (prd §1404).
+                    // The pane's verbs are its header row.
                     .environment(\.dsInPane, true)
                     .safeAreaInset(edge: .top, spacing: 0) { PaneVerbBar() }
                     // Fill the column BEFORE the ink goes on: `dsInk`'s black
@@ -1818,9 +1817,9 @@ struct MainSurface: View {
     /// and Notes keep, and the reason it isn't duplication of the column beside
     /// it is that the column lists ENTRIES and this shows a BODY.
     ///
-    /// The day keeps its lead (§248) as one line above it — the capsule's own
-    /// sentence (§165) rather than a card, opening the same Today brief through
-    /// the same door (§132). Nothing about what the day says changes; only how
+    /// The day keeps its lead as one line above it — the capsule's own
+    /// sentence rather than a card, opening the same Today brief through
+    /// the same door. Nothing about what the day says changes; only how
     /// much of the column it occupies.
     ///
     /// **`detail.thing` stays nil.** This is deliberately NOT a selection made
@@ -1841,7 +1840,7 @@ struct MainSurface: View {
     /// The nothing-landed branch (a fresh install) is UNCHANGED — no ink, no
     /// strip, the centered mark on the shell's own poured page.
     @ViewBuilder private var paneRest: some View {
-        // **THE PANE AT REST IS THE ROOM'S BOX (prd §1403, user: "we don't
+        // **THE PANE AT REST IS THE ROOM'S BOX (user: "we don't
         // use the side panel on the right well, it always looks kind of
         // empty").** "Latest" — the newest thing in the whole corpus, a note
         // beside the Wallet and the same note the Feed already led with — is
@@ -1852,7 +1851,7 @@ struct MainSurface: View {
         // next thing, Needs you, the days). Notes' box is the newest note,
         // open. Nothing landed keeps the mark below.
         if HomeScope.Place(source: filter.source) == .settings {
-            // LIBRARY'S PANE (prd §876, §1405, §1407): Casberi's folder, the
+            // LIBRARY'S PANE: Casberi's folder, the
             // setting it opened, or an app's page (Contacts, Calendars). At
             // rest it is empty ink: Library's counts box, which stood here,
             // is deleted (2026-10-30), and the folders beside it are the page.
@@ -1860,7 +1859,7 @@ struct MainSurface: View {
                 leafRoom(node)
                     .id(node)
                     .transition(.opacity)
-                    // The pane's measure (prd §1742).
+                    // The pane's measure.
                     .frame(maxWidth: PadLayout.paneMeasure)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .background(DS.inkGround.ignoresSafeArea())
@@ -1886,18 +1885,18 @@ struct MainSurface: View {
                     .equatable()
                     .environment(\.dsRoomBoxPlace, .paneBox)
                     .id("paneBox:" + filter.source)
-                    // The pane's measure (prd §1742): the box and its lists
+                    // The pane's measure: the box and its lists
                     // stop at a reading width, at the pane's leading edge.
                     .frame(maxWidth: PadLayout.paneMeasure)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    // Ink at rest as with a thing open (prd §1407): the box
+                    // Ink at rest as with a thing open: the box
                     // column paints from its top edge, no seam.
                     .dsInk()
             }
         } else {
-            // Nothing landed, or nothing added yet (prd §1742): the mark
-            // alone. The sentence that stood under it described the layout
-            // (§248), and on a first run the start box in the list column
+            // Nothing landed, or nothing added yet: the mark
+            // alone. The sentence that stood under it described the layout,
+            // and on a first run the start box in the list column
             // is the invitation.
             CasberiAppIcon(size: 44)
                 .opacity(0.32)
@@ -1906,10 +1905,10 @@ struct MainSurface: View {
         }
     }
 
-    /// **THE FIRST RUN DRAWS ITS START BOX ON THE MAC (prd §1742).** The
-    /// Feed's box is the pane's beside a pane (§1403), and the pane hosts it
+    /// **THE FIRST RUN DRAWS ITS START BOX ON THE MAC.** The
+    /// Feed's box is the pane's beside a pane, and the pane hosts it
     /// only once something has landed, so a new Mac saw the word "Feed", a
-    /// faint mark and nothing to press: the start box (§1741), the whole
+    /// faint mark and nothing to press: the start box, the whole
     /// first run on the phone, drew nowhere. With nothing added the Feed's
     /// list column keeps its box and the pane rests on the mark.
     private var feedFirstRun: Bool {
@@ -1949,7 +1948,7 @@ struct MainSurface: View {
         // bridge form, and the pour reaches under it because the stack is now
         // full-width.
         // **THE SHELL MEASURES ITSELF IN THE PASS THAT BUILDS THE ROOM, NOT
-        // THE ONE AFTER (prd §805, user: "app still loads like this for a
+        // THE ONE AFTER (user: "app still loads like this for a
         // second or two", with a screenshot of the feed drawn in a column
         // about a third of the screen wide).**
         //
@@ -2002,11 +2001,11 @@ struct MainSurface: View {
         // whether a pane exists rather than re-deriving the breakpoint.
         .onChange(of: showsPane, initial: true) { _, now in
             detail.paneActive = now
-            // …and Accounts reads the same fact (prd §876). A window dragged
+            // …and Accounts reads the same fact. A window dragged
             // narrow past the pane's floor pushes whatever the pane held.
             route.accountsSplit = now
             if !now, !route.accountsPane.isEmpty {
-                // A step, so the phone's sheet takes it as it takes any (§1132).
+                // A step, so the phone's sheet takes it as it takes any.
                 let held = route.accountsPane
                 route.accountsPane = []
                 held.forEach { route.push($0) }
@@ -2037,7 +2036,7 @@ struct MainSurface: View {
             guard liveChips != nil else { return }
             chrome.chipOrder = chipLabels
         }
-        // A rearrangement in Settings (prd §533) — see
+        // A rearrangement in Settings — see
         // `ShellChrome.chipOrderPulse` for why the strip is re-frozen rather
         // than reading the order live. `force`d past the coalescing window:
         // this is a deliberate act, not a lifecycle event, and coalescing it
@@ -2061,7 +2060,7 @@ struct MainSurface: View {
         // **ARRIVING IN A ROOM NO LONGER OPENS ITS FOLDER (2026-09-06).** This
         // set `openFolder` to the room's category on every source change, so
         // that the old always-visible venue switcher had a row to draw in a
-        // folded seat (§357). With the folder a Mac-dock stack that springs
+        // folded seat. With the folder a Mac-dock stack that springs
         // up on a tap and closes on a pick, auto-opening it on arrival made
         // every folded room wear its venues row permanently — measured on the
         // demo census's shots: 80-odd rooms each carrying a second row, and
@@ -2072,7 +2071,7 @@ struct MainSurface: View {
         .onChange(of: filter.source, initial: true) { _, _ in
             _ = BridgeCatalog.category(forSource: filter.source)
         }
-        // Where each folded chip reopens (prd §351, generalizing 2026-08-10).
+        // Where each folded chip reopens (generalizing 2026-08-10).
         // Keyed off `filter.source` itself rather than written inside
         // `go(to:)`, so EVERY route into a category room counts: a chip tap, a
         // swipe, a room's own switcher, and a deep link
@@ -2080,7 +2079,7 @@ struct MainSurface: View {
         // never passes through `go`. `CategoryFold.remember` is a no-op for a
         // source that belongs to no catalog category, so this costs a
         // dictionary lookup on every source switch and nothing else.
-        // **THE PHONE'S HOME IS THE FEED'S PAGE (prd §1843).** The Wallet's
+        // **THE PHONE'S HOME IS THE FEED'S PAGE.** The Wallet's
         // own Home is never the page on the phone: a door, a way back or a
         // launch that lands there lands on Home.
         .onChange(of: chrome.walletSection) { _, _ in homeIsFeedRedirect() }
@@ -2091,33 +2090,33 @@ struct MainSurface: View {
                 return
             }
             if followedPickOnHome { chrome.landWallet(on: .followedWallet) }
-            // The Mac carries no wallet (prd §1893): every door, link, key
+            // The Mac carries no wallet: every door, link, key
             // or launch that names a wallet place lands on Activity.
             if !WalletHere.isOn, WalletHere.isWalletSource(source) {
                 filter.source = "All"
                 return
             }
             // A section change is a step inside the Wallet only while it is
-            // the room on screen (prd §1827, `ShellChrome.walletTrail`).
+            // the room on screen (`ShellChrome.walletTrail`).
             chrome.walletStanding = source == CategoryFold.walletRoom
             if chrome.homeStanding != (source == "All") {
                 withAnimation(DS.Motion.standard) { chrome.homeStanding = source == "All" }
             }
-            // Back on Activity from the Wallet (prd §1827).
+            // Back on Activity from the Wallet.
             if source == "All", old == CategoryFold.walletRoom {
                 chrome.walletReturned(phone: !isRegular)
-                // Home's card reads the choice Holdings holds (prd §1843).
+                // Home's card reads the choice Holdings holds.
                 if PhoneHome.isOn { WalletWhoseSwitch.settleHome(chrome) }
             }
             // A door that wrote Markets straight into the filter (a deep
             // link, a stored order) lands on the Wallet's Markets tile, in
-            // place (prd §1337): Markets is no page of its own.
+            // place: Markets is no page of its own.
             if HomeScope.isMarkets(source) {
                 filter.source = walletLanding(source)
                 return
             }
             // Home and Activity are the places; a page stood only while its
-            // room did (prd §1809).
+            // room did.
             if source == "All" || source == CategoryFold.walletRoom { chrome.pageRoom = nil }
             // **BACK ON HOME FROM A PAGE LANDS AT ITS TOP (user: "if user
             // swipes right it should go to top of home page"),** retiring
@@ -2127,9 +2126,9 @@ struct MainSurface: View {
                 chrome.activityReturn = nil
                 chrome.feedJump = FeedScreen.topJump
             }
-            // On the phone a category is a section of the Feed (prd §1208),
+            // On the phone a category is a section of the Feed,
             // whichever door wrote the filter, unless it was asked for as a
-            // page (§1809): the page underneath stays where it was.
+            // page: the page underneath stays where it was.
             if source != "All", let routed = routeIntoFeed(source) {
                 // A category left the filter on the Feed; an app rose as a
                 // sheet over the page you were on, so that page comes back.
@@ -2152,7 +2151,7 @@ struct MainSurface: View {
             // The doors that write `filter.source` directly (a deep link, a
             // bundle row in All, ⌘1–9, the composer) never pass through
             // `go(to:)`, so a folded app's name is caught here too and sent on
-            // to its merged room, scoped (prd §1048, step 4).
+            // to its merged room, scoped (step 4).
             if let fold = RoomAccounts.host(ofSource: source) {
                 chrome.pickSeat(fold.seat, in: fold.room)
                 filter.source = fold.room
@@ -2175,7 +2174,7 @@ struct MainSurface: View {
                 return
             }
             CategoryFold.remember(source)
-            // Every room opens on its first pick (prd §969).
+            // Every room opens on its first pick.
             chrome.notesScope = .text
             chrome.notesFolder = nil
             chrome.workScope = .all
@@ -2184,7 +2183,7 @@ struct MainSurface: View {
                 chrome.mediaScope = scope
             }
             chrome.landingMediaScope = nil
-            // Unless a door asked for the room's follow list (prd §1118).
+            // Unless a door asked for the room's follow list.
             if let room = chrome.landingFollowing, ShellChrome.roomName(room) == source {
                 chrome.pickFollowing(room)
             }
@@ -2195,7 +2194,7 @@ struct MainSurface: View {
         // A room asking to move to another room — the Markets switcher. See
         // `ShellChrome.sourceRequest` for why it takes this hop instead of
         // writing the filter itself.
-        // A You place asked for through the route (prd §1129): Apps,
+        // A You place asked for through the route: Apps,
         // Addresses or Settings land as a room does, cut, never pushed — and
         // "All" leaves one, for the face's second press.
         .onChange(of: route.placeRequest, initial: true) { _, request in
@@ -2203,7 +2202,7 @@ struct MainSurface: View {
             route.placeRequest = nil
             go(to: request, landNow: true)
             // Counted like any landing, so the tray's You row leads with the
-            // places you open most (prd §1133).
+            // places you open most.
             ChipMemory.visited(request)
         }
         // The route keeps the place on screen, for the face's toggle and the
@@ -2220,7 +2219,7 @@ struct MainSurface: View {
             let asked = named == RoomAccounts.legacyWorkRoom ? RoomAccounts.workRoom : named
             if !WalletHere.isOn, WalletHere.isWalletSource(asked) { return }
             // Beside the rail there is no Feed section to scroll to: the
-            // Notes category opens your notes (prd §1347).
+            // Notes category opens your notes.
             let request = isRegular && asked == HomeScope.notesSection ? Pinboard.room : walletLanding(asked)
             if routeIntoFeed(request) != nil {
                 ChipMemory.visited(request)
@@ -2243,7 +2242,7 @@ struct MainSurface: View {
         // them. This surface owns the stack, so it is the one honest reporter
         // of how deep it is. See `ShellChrome.canWalk`.
         .onChange(of: route.path.isEmpty && route.sheet == nil, initial: true) { _, atRoot in
-            // The one sheet covers the pager as a push did (prd §1132).
+            // The one sheet covers the pager as a push did.
             chrome.walkInPushedRoom = !atRoot
         }
         // Re-sort the strip on the way back IN, never while you're in it
@@ -2269,14 +2268,14 @@ struct MainSurface: View {
         // corpus count the watcher above keys on. Without this the new chip
         // would wait for the next arrival or foreground — i.e. you'd come back
         // from connecting one and find no room to open, which is the whole
-        // point of connecting it (prd §234).
+        // point of connecting it.
         .onChange(of: liveRoomChipCount) { _, _ in refreshLiveChips() }
     }
 
     /// Which edge the incoming room slides from — set by `go(to:)` BEFORE the
     /// source changes, so both halves of the transition read the same answer.
     @State private var slideEdge: Edge = .trailing
-    /// The one door every source switch walks through (prd §265): chip taps and
+    /// The one door every source switch walks through: chip taps and
     /// swipes both come here, so direction, the tag reset, and tap-learning
     /// cannot drift between them.
     private func go(to asked: String, landNow: Bool = false) {
@@ -2298,17 +2297,17 @@ struct MainSurface: View {
         // `filter.source` and therefore out of every query, shape, empty
         // state and deep link downstream. A chip that resolves to nothing
         // does nothing, rather than routing to a room that isn't there.
-        // The Notes door opens every note; an app's icon narrows it (§1235).
+        // The Notes door opens every note; an app's icon narrows it.
         if label == Pinboard.room { chrome.mergedScope[Pinboard.room] = nil }
         let target: String
         if !isRegular, let page = chrome.pageRoom, label == page {
-            // A PAGE ASKED FOR BY ITS ROOM (prd §1809) lands as that room:
+            // A PAGE ASKED FOR BY ITS ROOM lands as that room:
             // never resolved to the venue you last opened in it, which put
             // Telegram where all of Social was asked for. The pick the door
             // made, or cleared, stands.
             target = page
         } else if CategoryFold.isCategory(label) {
-            // THE WALLET IS A TAB (prd §1327): it lands with nothing in it,
+            // THE WALLET IS A TAB: it lands with nothing in it,
             // and before the launch walk has listed its venues. Waiting on
             // the venues left the tab, its swipe and every Markets door dead
             // for a person whose wallets had landed nothing.
@@ -2318,11 +2317,11 @@ struct MainSurface: View {
             target = landing
         } else if Pinboard.isWritten(label),
                   let seat = RoomAccounts.seat(RoomAccounts.seatPrefix + label, in: Pinboard.room) {
-            // What you write lives in Notes (prd §1235).
+            // What you write lives in Notes.
             chrome.pickSeat(seat, in: Pinboard.room)
             target = Pinboard.room
         } else if let fold = RoomAccounts.host(ofSource: label) {
-            // **AN APP FOLDED INTO A MERGED ROOM HAS NO ROOM (prd §1048, step
+            // **AN APP FOLDED INTO A MERGED ROOM HAS NO ROOM (step
             // 4).** Every door that named it lands in the merged room, scoped
             // to it — set BEFORE the same-room guard, so a door taken while
             // already standing in the Wallet still narrows it.
@@ -2358,7 +2357,7 @@ struct MainSurface: View {
     /// it was heading for, which is what a stack of cards does.
     private func deal(to target: String, landNow: Bool = false) {
         settleFlight()
-        // **A TAP CUTS. NOTHING TRAVELS (prd §676, user, four builds running:
+        // **A TAP CUTS. NOTHING TRAVELS (user, four builds running:
         // "there wasn't a sort of scroll when you click the icons in the tab
         // bar" → "it is still the same in 557").** §651 sent every route
         // through the flight below, §671 moved the tap's LANDING to its own
@@ -2407,7 +2406,7 @@ struct MainSurface: View {
 
     /// Land the pending room now, if one is in flight. Idempotent.
     /// The picture of the room being left, flying off above the room that
-    /// **A TAP'S LANDING: a CUT (prd §676).** No card, no cover, no slide —
+    /// **A TAP'S LANDING: a CUT.** No card, no cover, no slide —
     /// the room on screen is replaced by the room you asked for, on the frame
     /// you asked for it, which is what every tab bar on this platform does.
     ///
@@ -2555,11 +2554,11 @@ struct MainSurface: View {
         try? await Task.sleep(for: .milliseconds(360))
         // …and not while the finger is on the room (PERF 2026-09-08). The
         // lift re-runs `FeedScreen.init` unbounded — a 600/1,200-row fetch
-        // plus its per-model snapshot (§646) — and 360ms after a landing is
+        // plus its per-model snapshot — and 360ms after a landing is
         // exactly when a person has started to scroll the room they just
         // reached, so the biggest build of the whole room change used to
         // land inside their scroll. Wait for stillness, bounded: past
-        // `Self.stillnessCapMs` the head is owed regardless (§83 — a room
+        // `Self.stillnessCapMs` the head is owed regardless (a room
         // that describes 150 rows as its whole is the fake status the bound
         // was ruled never to become).
         //
@@ -2569,7 +2568,7 @@ struct MainSurface: View {
         // build landing under that motion is the hitch the report names.
         // `ShellChrome.dockBusy` is the strip's finger and its flick.
         //
-        // **THE FEED'S CAP DOES NOT APPLY TO THE DOCK (prd §725, 2026-09-13,
+        // **THE FEED'S CAP DOES NOT APPLY TO THE DOCK (2026-09-13,
         // user: "the dock sometimes freezes when scrolling back and forth").**
         // `stillnessCapMs` is §83's trade: a person scrolling the ROOM can
         // see its head describe 150 rows as the whole, so the build is owed
@@ -2619,9 +2618,9 @@ struct MainSurface: View {
                 return b >= a ? .trailing : .leading
             }
         }
-        // The phone reads its own walk (prd §1207), the Feed first (§1208g).
+        // The phone reads its own walk, the Feed first.
         if !isRegular {
-            // The Feed's own places stand after it (prd §1208c).
+            // The Feed's own places stand after it.
             if HomeScope.contains(from), HomeScope.contains(to), from != to {
                 return to == "All" ? .leading : .trailing
             }
@@ -2630,7 +2629,7 @@ struct MainSurface: View {
             if let a = place(from), let b = place(to) { return b >= a ? .trailing : .leading }
         }
         let labels = chipLabels
-        // Notes and Markets sit at Home's place in the walk (prd §1127).
+        // Notes and Markets sit at Home's place in the walk.
         let start = HomeScope.contains(from) ? "All" : from
         let end = HomeScope.contains(to) ? "All" : to
         let a = labels.firstIndex(of: CategoryFold.chipLabel(for: start, folded: labels)) ?? 0
@@ -2638,7 +2637,7 @@ struct MainSurface: View {
         return b >= a ? .trailing : .leading
     }
 
-    /// **A DOOR THAT STILL NAMES MARKETS LANDS ON THE WALLET (prd §1529).**
+    /// **A DOOR THAT STILL NAMES MARKETS LANDS ON THE WALLET.**
     /// Markets is gone; an old link (`casberi://room/Markets`, a Shortcut, a
     /// remembered landing) opens the Wallet's Home rather than nothing.
     private func walletLanding(_ label: String) -> String {
@@ -2647,14 +2646,14 @@ struct MainSurface: View {
         return CategoryFold.walletRoom
     }
 
-    /// **ON THE PHONE THE FEED HOLDS THE CATEGORIES (prd §1208).** A door
+    /// **ON THE PHONE THE FEED HOLDS THE CATEGORIES.** A door
     /// that names a category scrolls the Feed to its section; a door that
     /// names an app of one raises that app as a sheet over the page you are
-    /// on (§1208a). The Wallet stays a place, and the rail's
+    /// on. The Wallet stays a place, and the rail's
     /// layouts keep their rooms. True when the request was handled here.
     private func routeIntoFeed(_ label: String) -> Routed? {
         guard !isRegular else { return nil }
-        // AN APP YOU WRITE IN OPENS NOTES, NARROWED TO IT (prd §1235); the
+        // AN APP YOU WRITE IN OPENS NOTES, NARROWED TO IT; the
         // Notes door itself opens every note.
         if Pinboard.isWritten(label), let seat = RoomAccounts.seat(RoomAccounts.seatPrefix + label, in: Pinboard.room) {
             chrome.pickSeat(seat, in: Pinboard.room)
@@ -2664,19 +2663,19 @@ struct MainSurface: View {
     }
 
     private func routeIntoFeed(_ label: String, keepingPick: Bool) -> Routed? {
-        // A PAGE AT ACTIVITY'S PLACE (prd §1809): the category asked for as a
+        // A PAGE AT ACTIVITY'S PLACE: the category asked for as a
         // page lands as its room, and an app as its category's, narrowed.
         if let page = chrome.pageRoom, (RoomAccounts.host(ofSource: label)?.room ?? label) == page {
             return nil
         }
         if label == Pinboard.room, !keepingPick { chrome.mergedScope[Pinboard.room] = nil }
-        // The Notes CATEGORY is the Feed's Notes section (prd §1347), as Day's
+        // The Notes CATEGORY is the Feed's Notes section, as Day's
         // is; `Pinboard.room` stays the page Library's folder pushes.
         let section: String? = label == RoomAccounts.readingRoom ? RoomAccounts.mediaRoom
             : HomeScope.isFeedSection(label) || label == HomeScope.notesSection ? label : nil
         if let section {
             if label == RoomAccounts.readingRoom { chrome.mediaScope = .read }
-            // A door that asked for the section's follow list (prd §1118).
+            // A door that asked for the section's follow list.
             if let room = chrome.landingFollowing, ShellChrome.roomName(room) == section {
                 chrome.pickFollowing(room)
             }
@@ -2689,16 +2688,16 @@ struct MainSurface: View {
             }
             return .section
         }
-        // WHAT OPENS ON TOP IS AN APP (prd §1321, retiring §1208l's rule for
+        // WHAT OPENS ON TOP IS AN APP (retiring §1208l's rule for
         // places, user: "if it is a page then we can do the nav better"):
         // your notes are a page beside the Feed, under the band, as Sources
-        // and Settings are (Markets is the Wallet's tile, §1337, redirected
-        // before this; Day is the Feed's section, §1343, and has no page,
+        // and Settings are (Markets is the Wallet's tile, redirected
+        // before this; Day is the Feed's section, and has no page,
         // §1344); an app picked from the tray, or one that lives in Day
         // (Calendar, Reminders…), still rises over the page you are on.
         if label != Pinboard.room,
            let host = RoomAccounts.host(ofSource: label), HomeScope.isFeedSection(host.room) {
-            // **AN APP IS A PAGE, NEVER A SHEET (prd §1809, retiring §1208a's
+            // **AN APP IS A PAGE, NEVER A SHEET (retiring §1208a's
             // risen app).** A sheet that holds things pushed them inside
             // itself, a second way to open a thing. The app lands as its
             // category's page narrowed to it ("Activity · X"), and whatever
@@ -2719,13 +2718,13 @@ struct MainSurface: View {
         guard let target = neighbour(delta) else {
             // Nothing that way: the rubber-banded room springs home.
             dragCancel()
-            // **A SWIPE PAST EITHER END STOPS (prd §1714, retiring §1062's
+            // **A SWIPE PAST EITHER END STOPS (retiring §1062's
             // and §1125's tray).** The ends raised the tray; the tray is
             // Search now, a mode with the keyboard up and its own button, so
-            // the walk's ends spring back, as they did beside the rail (§1402).
+            // the walk's ends spring back, as they did beside the rail.
             return
         }
-        // Back inside the room (prd §1814): the page comes to rest as a room
+        // Back inside the room: the page comes to rest as a room
         // swipe's does, a cut, and the screen takes its title's way back.
         if target == ShellChrome.backTarget {
             var plain = Transaction()
@@ -2750,7 +2749,7 @@ struct MainSurface: View {
         DSHaptic.fly()
         // A swipe closes an open folder (spec 2026-09-05): you have left the
         // room it was about — **unless the step stays INSIDE that folder's
-        // category (prd §663)**, in which case it is the venue pick the
+        // category**, in which case it is the venue pick the
         // folder exists for, made with a swipe, and the ring is seen arriving
         // on the next venue exactly as a tap's would be.
         if case .category(let open) = chrome.openFolder,
@@ -2765,7 +2764,7 @@ struct MainSurface: View {
         // A step that stays in the room (combined page ↔ an app, app ↔ app)
         // changes the pick and lands nothing, so the card settles back here.
         let staysInRoom = (RoomAccounts.host(ofSource: target)?.room ?? target) == filter.source
-        // A room's own switcher is a tap: it lands now (prd §671), through
+        // A room's own switcher is a tap: it lands now, through
         // `go(to:)` so a folded chip label resolves the same way a chip's does.
         go(to: target, landNow: true)
         if staysInRoom { dragCancel() }
@@ -2778,7 +2777,7 @@ struct MainSurface: View {
 
     /// The chip one step along from the room you are in, or nil at either end.
     ///
-    /// **Walks ROOMS, in the dock's order (prd §663, 2026-09-09, user:
+    /// **Walks ROOMS, in the dock's order (2026-09-09, user:
     /// "should swipe swipe between categories as it does now or individual
     /// rooms" → "individual rooms").** From 2026-08-10 until today this
     /// walked CHIPS — a folded category was one stop, on the reasoning that
@@ -2798,7 +2797,7 @@ struct MainSurface: View {
     /// whole corpus takes more swipes than nine; nobody crosses the corpus
     /// by swiping — a flick on the dock and a tap is how you jump far.
     private func neighbour(_ delta: Int) -> String? {
-        // **TWO POLES ON THE PHONE (prd §1203, user: "i think it is something
+        // **TWO POLES ON THE PHONE (user: "i think it is something
         // about all the swiping in the app … you swipe between wallet, today,
         // and maybe thats it").** The Feed and the Wallet stand side by side;
         // every other room opens on top of the pole you came from, so its
@@ -2806,16 +2805,16 @@ struct MainSurface: View {
         // places (Notes, Markets) stand at the Feed's place. The rail's walk
         // below is untouched: the iPad and the Mac keep every room in a row.
         //
-        // **TWO PLACES AGAIN (prd §1208, retiring §1207's walk).** The
+        // **TWO PLACES AGAIN (retiring §1207's walk).** The
         // Wallet and the Feed; the categories are sections of the Feed's
         // scroll and an app rises as a sheet (`routeIntoFeed`), so a room
         // off the walk goes back to the Feed.
         if !isRegular {
-            // The tabs, in the bar's order (prd §1327 item 6); Markets walks
+            // The tabs, in the bar's order; Markets walks
             // from the Wallet, whose tile it is.
             let walk = phoneWalk
             // **EVERY PAGE SWIPES RIGHT TO ITS PARENT, AND NOWHERE ON THE LEFT
-            // (prd §1814, user: "when i am on Apps page it swiped back to
+            // (user: "when i am on Apps page it swiped back to
             // wallet but most other pages don't swipe").** Apps opens from
             // Home and swiped to Activity; Home's pages sprang back on the
             // right and walked to Activity on the left. Apps goes Home, and
@@ -2825,7 +2824,7 @@ struct MainSurface: View {
             if HomeScope.Place(source: filter.source) != nil {
                 return delta < 0 ? (PhoneHome.isOn ? "All" : CategoryFold.walletRoom) : nil
             }
-            // A Wallet page opened from Activity goes back there (prd §1827):
+            // A Wallet page opened from Activity goes back there:
             // Needs you, Money, Account from Needs you's row.
             if filter.source == CategoryFold.walletRoom, chrome.pageBackWord == nil,
                chrome.walletBacksToActivity {
@@ -2835,23 +2834,23 @@ struct MainSurface: View {
                 return delta < 0 ? ShellChrome.backTarget : nil
             }
             // A page at Activity's place goes back to Activity on the swipe
-            // right, and nowhere on the left (prd §1809).
+            // right, and nowhere on the left.
             if filter.source != "All", filter.source != CategoryFold.walletRoom,
                !HomeScope.isMarkets(filter.source) {
                 return delta < 0 ? "All" : nil
             }
             let here = PlaceTab.current(filter.source)?.source ?? HomeScope.walkStop(filter.source)
-            // **NO SWIPE FORWARD (prd §1836, user: "make the activity change
+            // **NO SWIPE FORWARD (user: "make the activity change
             // re swipe").** Home is the root: its Activity card is the one
             // way in, as every card's page is, and a pull left on Home moves
-            // nothing (§1834). Activity still swipes right to Home, its
+            // nothing. Activity still swipes right to Home, its
             // parent, so the whole app is one rule: a tap goes in, a swipe
             // right goes back.
             if here == CategoryFold.walletRoom, delta > 0 { return nil }
             guard let i = walk.firstIndex(of: here) else { return delta < 0 ? "All" : nil }
             return walk.indices.contains(i + delta) ? walk[i + delta] : nil
         }
-        // **…AND EACH OF ITS APPS (prd §1136 item 9, user: "i swipe and swipe
+        // **…AND EACH OF ITS APPS (user: "i swipe and swipe
         // between the apps and when i hit the last one i swipe into the next
         // room").** A merged room is its combined page, then each connected
         // app A–Z as that room picked to it, then the next category. The
@@ -2877,7 +2876,7 @@ struct MainSurface: View {
         // the only way out is the strip. This is the guarantee the retired
         // `feedLabels` used to make for the pager's pages, kept.
         //
-        // Notes and Markets stand in Home (prd §1127), so a swipe from either
+        // Notes and Markets stand in Home, so a swipe from either
         // walks from Home's place: left to the first room, right to the tray.
         var here = HomeScope.contains(filter.source) ? "All" : filter.source
         // Standing on an app's page: the walk is at that app, not the room.
@@ -2891,12 +2890,12 @@ struct MainSurface: View {
         return rooms[idx + delta]
     }
 
-    /// The phone's walk (prd §1208 item 1, §1208g): the Feed, then the
+    /// The phone's walk: the Feed, then the
     /// Wallet. Read left to right, so a swipe left (delta +1) walks toward
     /// the Wallet.
     var phoneWalk: [String] { HomeScope.phoneWalk(chips: chipLabels) }
 
-    /// A merged room's apps as stops in the walk (prd §1136 item 9): the
+    /// A merged room's apps as stops in the walk: the
     /// connected ones its menu shows, A–Z, each by the source `go(to:)`
     /// resolves into "this room, picked to this app". None where the room
     /// draws no pick (one app).
@@ -2917,7 +2916,7 @@ struct MainSurface: View {
 
     /// The finger moved: the room follows, the ring leans (2026-09-05).
     ///
-    /// Against the END of the walk the room stays put (prd §1834): a page
+    /// Against the END of the walk the room stays put: a page
     /// with nowhere to go on that side does not move under the finger.
     private func dragMove(_ t: CGFloat) {
         // A finger arriving mid-flight lands the pending room as a cut and
@@ -2932,7 +2931,7 @@ struct MainSurface: View {
         let target = neighbour(t < 0 ? 1 : -1)
         let free = target != nil
         GestureGate.set(swipe: true)
-        // **NOWHERE TO GO, NOTHING MOVES (prd §1834, user: "on other screens
+        // **NOWHERE TO GO, NOTHING MOVES (user: "on other screens
         // where there should be no swipe I can still partially left swipe the
         // screen and move the content").** A pull that met nothing dragged
         // the page at a third of the finger (2026-09-05) and read as a swipe
@@ -2971,13 +2970,13 @@ struct MainSurface: View {
         @Bindable var route = route
         return NavigationStack(path: $route.path) {
             // The feeds are one surface and a swipe is a STEP, not a drag
-            // (prd §265, 2026-08-01 — this replaced `TabView(.page)`).
+            // (2026-08-01 — this replaced `TabView(.page)`).
             //
             // The pager carried a continuous scroll position, and for two weeks
             // of builds that position could rest BETWEEN two pages: the user's
             // recording showed a half-and-half frame held for ~0.8s, reported
             // as "swipes only go half way" across 220–225. Four measured cost
-            // removals (§257–§264) each shaved the app's main-thread work and
+            // removals each shaved the app's main-thread work and
             // none fixed it — the last, windowed rows, removed the single
             // largest cost in the app and the symptom survived it. Whatever
             // corrupts a `UICollectionView`'s mid-gesture offset under this
@@ -3000,7 +2999,7 @@ struct MainSurface: View {
             // deep link (casberi://feed/source/X) already writes, so there is
             // still no second source of truth. `.id(filter.source)` is what
             // makes the switch a remove+insert pair the transition can
-            // animate; the windowed rows (§264) are what make a fresh mount
+            // animate; the windowed rows are what make a fresh mount
             // cheap enough to pay at every switch.
             // No SwiftUI gesture here, and that is measured, not stylistic:
             // the first cut used `.simultaneousGesture(DragGesture)` and froze
@@ -3018,7 +3017,7 @@ struct MainSurface: View {
                 // §258 measured that pre-building the neighbour is what made
                 // swipes stall, so the full room mounts on commit and fades in
                 // over its own cover.
-                // THE REAL PAGE FOLLOWS THE FINGER (prd §1208l): with two
+                // THE REAL PAGE FOLLOWS THE FINGER: with two
                 // places on the phone, the one beside you is mounted (once the
                 // screen has settled, never inside a swipe) and slides in with
                 // the page you drag; the cover stands in only until then.
@@ -3028,7 +3027,7 @@ struct MainSurface: View {
                             .equatable()
                     }
                 }
-                // **EVERY SWIPE NAMES WHERE IT GOES (prd §1834, user: "on some
+                // **EVERY SWIPE NAMES WHERE IT GOES (user: "on some
                 // screens when I right swipe I see the name of the page I am
                 // about to go to … not if I am on Risks").** On Home's pages
                 // Activity stands mounted beside you, and the cover was drawn
@@ -3060,10 +3059,10 @@ struct MainSurface: View {
                             // MainSurface render from rebuilding the whole feed
                             // (measured 15 body builds → 2).
                             .equatable()
-                            // WHERE THE BOX DRAWS (prd §1403): beside a pane
+                            // WHERE THE BOX DRAWS: beside a pane
                             // this column is title, tiles, sections, rows; the
                             // box is the pane's at rest (`paneRest`).
-                            // A first run keeps its start box here (prd §1742).
+                            // A first run keeps its start box here.
                             .environment(\.dsRoomBoxPlace,
                                          showsPane && !(shownRoom == "All" && feedFirstRun) ? .listWithoutBox : .list)
                     }
@@ -3134,7 +3133,7 @@ struct MainSurface: View {
             }
             // Hands the room back its whole query once the slide is over.
             .task(id: filter.source) { await releaseSwipeBudget() }
-            // The room's own width, stated (prd §805 — see `body`). This is
+            // The room's own width, stated (see `body`). This is
             // the shell's width MINUS the two columns that are reserved
             // outside this frame: the rail's leading padding
             // (`dsRailColumn`) and the detail pane's trailing inset. Both are
@@ -3258,7 +3257,7 @@ struct MainSurface: View {
                             DS.inkGround.frame(width: PadLayout.paneWidth(for: surfaceWidth))
                         }
                     }
-                    // The table a swipe is dealt on (prd §898) — here, on
+                    // The table a swipe is dealt on — here, on
                     // the shell's own coat, so it reaches the status bar
                     // and the band, not just the pager's frame: the whole
                     // ground goes to the brand hue while a card is in the
@@ -3290,7 +3289,7 @@ struct MainSurface: View {
                 // it lead the sources behind All).
                 ChipMemory.seedFromLaunchArgs()
                 // `-categoryOrder "Life,Wallet"` seeds a rearranged strip
-                // headlessly (prd §533). Same position and same reason as the
+                // headlessly. Same position and same reason as the
                 // seed above: it must land before the freeze it is meant to
                 // decide.
                 CategoryOrder.seedFromLaunchArgs()
@@ -3303,7 +3302,7 @@ struct MainSurface: View {
                 #if DEBUG
                 NSLog("[Casberi] chipLabels: %@", chipLabels.joined(separator: ", "))
                 // The category fold, reported from where it is actually
-                // decided (prd §351, 2026-08-11, superseding the Markets-only
+                // decided (2026-08-11, superseding the Markets-only
                 // `marketsFold|` line this replaces) rather than re-derived in
                 // `ProbeHooks` — which cannot reach `BridgeStore` anyway, and a
                 // probe that recomputes an answer can only ever prove its own
@@ -3446,7 +3445,7 @@ struct MainSurface: View {
                 // reason the feed did — `dsAdaptiveContentWidth` centres them
                 // — and collide at the same widths.
                 pushedRoom(node).dsRailColumn(showsRail)
-                    // NO BACK CHEVRON AT THE TOP (prd §767, §752's rule). The
+                    // NO BACK CHEVRON AT THE TOP (§752's rule). The
                     // dock's leading seat is the back door on every pushed
                     // screen; hiding the system button also switches off
                     // UIKit's edge swipe, which `DSSwipeBack` turns back on.
@@ -3465,13 +3464,13 @@ struct MainSurface: View {
                     // Contacts' field stands beside the seat, so it holds
                     // that line itself.
                     .dsSeatClearance(!node.isContacts || !ContactsPage.ownsFoot(route))
-                    // …and its top edge for the demo's pill (prd §919): the
+                    // …and its top edge for the demo's pill: the
                     // mark floats on the shell, and a pushed screen has no
                     // lead well to absorb it, so it reserves the band.
                     .dsDemoMarkClearance()
             }
         }
-        // The connect form, raised over wherever the person is (prd §218) —
+        // The connect form, raised over wherever the person is —
         // mounted ONCE, on the stack itself, so it covers a pushed catalog or
         // product page too. Every Connect in the app routes through
         // `HomeRoute.openSetup`, so a tile, a peek preview and a product page
@@ -3535,7 +3534,7 @@ struct MainSurface: View {
 /// A view of its own so the ONLY body that re-evaluates on a touch move is
 /// this one; `MainSurface`'s body is the most expensive in the app and must
 /// not depend on a value written sixty times a second.
-/// The pager's clip (prd §677): the page's own rounded card while a drag lifts
+/// The pager's clip: the page's own rounded card while a drag lifts
 /// it, and at rest a rectangle that reaches well below the page's bounds, so
 /// the rows a List draws beneath the bottom band are not sliced off at the
 /// band's top edge. 600pt covers the tallest band (rail + folder + dock) with
@@ -3560,7 +3559,7 @@ private struct PagerDrag<Content: View>: View {
         let x = chrome.pageDragX
         // **TRAVEL FOLLOWS THE FINGER; CARDNESS FOLLOWS THE TURN** (user,
         // 2026-09-08: "the rooms don't seem to be moving like a card when you
-        // swipe" — prd §648).
+        // swipe").
         //
         // Every one of the five card signals below used to be scaled by
         // `abs(x) / pagerFrame.width` — the fraction of the SCREEN the finger
@@ -3591,7 +3590,7 @@ private struct PagerDrag<Content: View>: View {
         // was the honest-motion version of a dead control.
         //
         // Reduce Motion still slides flat, as before.
-        // ONE STRIP (prd §1207 item 3, retires §648's card): the page slides
+        // ONE STRIP (retires §648's card): the page slides
         // flat with the finger — no lift, no tilt, no shadow — and the next
         // one comes in from the edge. The card said "a separate thing",
         // right when the app was its feeds.
@@ -3612,7 +3611,7 @@ private struct PagerDrag<Content: View>: View {
             // holding a PICTURE of the room being turned to, so its rows were
             // showing straight through the live room's own: the same list
             // twice, offset by whatever the two scroll positions differed by.
-            // The picture is gone (prd §898) and the ground beneath is the
+            // The picture is gone and the ground beneath is the
             // brand hue while this card is in the air, which is the same
             // reason twice over: an opaque card is the only kind that does
             // not tint.
@@ -3637,7 +3636,7 @@ private struct PagerDrag<Content: View>: View {
             // invisible on a black page), it tilts about its bottom edge in
             // the direction of travel, shrinks a hair and casts a shadow.
             // Under Reduce Motion it slides flat, as before.
-            // **THE PAGE IS NOT CLIPPED AT REST (prd §677, user: "why is there a
+            // **THE PAGE IS NOT CLIPPED AT REST (user: "why is there a
             // black bar. the shapes and glass bar doesn't go over the screen?").**
             // A `clipShape` with a radius of 0 still clips to the view's BOUNDS,
             // and this page's bounds stop at the bottom band's inset — so every
@@ -3650,7 +3649,7 @@ private struct PagerDrag<Content: View>: View {
             // cardness is untouched. A Shape rather than an `if`, so the page's
             // identity never changes when a drag begins.
             .clipShape(PageClip(lift: lift))
-            // The edge is LIT FROM ABOVE (prd §898e): bright at the top,
+            // The edge is LIT FROM ABOVE: bright at the top,
             // fading down the sides. On the crown's charcoal a black shadow
             // can only darken the ground a few levels, and darkest right
             // against the black card, so the outline is the edge's job, not
@@ -3684,7 +3683,7 @@ private struct PagerDrag<Content: View>: View {
             // watched it arrive there.
             .rotationEffect(.degrees(heading * 4 * lift), anchor: .bottom)
             // The shadow is WIDER since §898b and stays at 40/24: on the
-            // charcoal and black tables (§898e) the lit edge carries the
+            // charcoal and black tables the lit edge carries the
             // cardness and the shadow the depth; a deeper one was boarded
             // and read as black on black at the edge. One shadow, not two —
             // a second full-screen shadow re-rasterised on every touch move
@@ -3719,7 +3718,7 @@ private struct PagerDrag<Content: View>: View {
 /// The word is `DS.swipeTableInk` on the table (white on both tables,
 /// §898e) and the page's own primary where the table stands down (a vivid
 /// page or a photo, `DS.swipeTable == nil`).
-/// The page beside you, real, beneath the one you drag (prd §1208l): off
+/// The page beside you, real, beneath the one you drag: off
 /// its edge at rest, travelling with the finger toward its own place, and at
 /// rest in place when the turn commits, where the landing page replaces it.
 private struct PagerNeighbour<Content: View>: View {
@@ -3749,7 +3748,7 @@ private struct PagerCover: View {
 
     var body: some View {
         // A swipe back to Home inside the Wallet's own pages names Home as
-        // the swipe from Apps does: its mark over its word (prd §1834).
+        // the swipe from Apps does: its mark over its word.
         let raw = chrome.pageDragTarget
         let target = raw == ShellChrome.backTarget && chrome.pageBackWord == PlaceTab.wallet.label
             ? CategoryFold.walletRoom : raw
@@ -3770,15 +3769,15 @@ private struct PagerCover: View {
             VStack(alignment: side >= 0 ? .leading : .trailing,
                    spacing: DS.Space.s3) {
                 if label == ShellChrome.backTarget {
-                    // The page this one goes back to, by its word (§1814).
+                    // The page this one goes back to, by its word.
                     Text(verbatim: chrome.pageBackWord ?? "")
                         .dsText(.heading40).foregroundStyle(DS.headInk)
                 } else if HomeScope.contains(label) {
                     // You's places by their own words: the Feed (prd §1203,
                     // the source is "All") and, since a room opened on top
                     // goes back to the pole it came from, Notes (Markets is
-                    // the Wallet's tile since prd §1337). Library is a tab too
-                    // (prd §1327): named, never "Feed".
+                    // the Wallet's tile since prd §1337). Library is a tab too:
+                    // named, never "Feed".
                     Text(Pinboard.isPinnedRoom(label) ? String(localized: "Notes")
                          : HomeScope.Place(source: label) == .settings ? String(localized: "Apps")
                          : HomeScope.Place(source: label) == .move ? String(localized: "Move")
@@ -3789,7 +3788,7 @@ private struct PagerCover: View {
                     // a white one "looks accidental", a black one too, and
                     // the word beneath already frames it).
                     if RoomAccounts.mergedRooms.contains(landing) {
-                        // A merged room is its category (prd §1057): no
+                        // A merged room is its category: no
                         // app's mark stands for it, so its glyph does, the
                         // one the rooms tray draws.
                         Image(systemName: CategoryFold.glyph(for: landing))
@@ -3799,7 +3798,7 @@ private struct PagerCover: View {
                     } else {
                         BridgeIcon(name: landing, size: DS.Mark.hero, circular: true)
                     }
-                    // The Wallet's place is Home (prd §1807).
+                    // The Wallet's place is Home.
                     Text(label == CategoryFold.walletRoom ? PlaceTab.wallet.label : label)
                         .dsText(.heading40)
                         .foregroundStyle(DS.headInk)
@@ -3819,10 +3818,10 @@ private struct PagerCover: View {
     }
 }
 
-/// The table under the swipe (prd §898, §898c): the shell's ground while a
+/// The table under the swipe: the shell's ground while a
 /// card is in the air, gone at rest — flat (the crown's `#1a1a1a` under the
-/// dark card, §898e; black under the light one, `DS.swipeTable`). Rides
-/// `pageDragProgress` — the ramp the card's own cardness rides (§648), so
+/// dark card; black under the light one, `DS.swipeTable`). Rides
+/// `pageDragProgress` — the ramp the card's own cardness rides, so
 /// the table is fully lit at the turn, holds through the flight (`deal`
 /// animates the progress to ±1) and fades back over the landing spring
 /// (`land` brings it home inside `DS.Motion.standard`), never a cut. A
@@ -3834,7 +3833,7 @@ private struct PagerCover: View {
 /// Flat on purpose: §898b's frosted sheet (`BrandSheet`, one rendered
 /// picture per window size) is deleted with the pink it was lit for. A
 /// charcoal or black table is a surface already; the card's shadow and lit
-/// edge do the rest (§723: a feature off the surface is off the model).
+/// edge do the rest (a feature off the surface is off the model).
 private struct SwipeGround: View {
     @Environment(ShellChrome.self) private var chrome
 

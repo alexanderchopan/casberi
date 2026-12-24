@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// **YOUR PRIVATE NOTES, AND WHAT THE ASP SAYS OF THEM (prd §1554).**
+/// **YOUR PRIVATE NOTES, AND WHAT THE ASP SAYS OF THEM.**
 ///
 /// Each deposit Move to private makes is kept here by its public parts
 /// (`PrivateMoney.Note`); Holdings draws `PrivateMoney.rows` off them. A note
@@ -22,7 +22,7 @@ final class PrivateMoneyStore {
     private(set) var prices: [String: Double] = LastPrices.read(PrivateMoneyStore.pricesKey)
     private static let pricesKey = "privateMoney.prices.v1"
     /// Each yield share's exchange rate (the token's units per whole share)
-    /// and the yearly rate it earns, read live (prd §1563), by lower-cased
+    /// and the yearly rate it earns, read live, by lower-cased
     /// share. Never kept: a launch reads them again.
     private(set) var rates: [String: String] = [:]
     private(set) var apys: [String: Double] = [:]
@@ -30,14 +30,14 @@ final class PrivateMoneyStore {
     /// by share address: read beside the rate, said where the rate is.
     private(set) var feeBps: [String: Int] = [:]
     /// Each yield pool's smallest deposit in its token, read live with the
-    /// rate (prd §1567), by lower-cased share.
+    /// rate, by lower-cased share.
     private(set) var minimums: [String: String] = [:]
     /// Each yield pool's vetting fee on a deposit, basis points, by lower-cased
     /// share: what moving in costs, said by Make private's thread.
     private(set) var vettingBps: [String: Int] = [:]
 
     /// Where round-ups on Ethereum move: ppUSDC's smallest deposit in USDC
-    /// units, once read (prd §1567).
+    /// units, once read.
     var roundUpsMinimum: String? {
         PrivacyNetwork.ethereum.yield.first { !$0.native }.flatMap { minimums[$0.share.lowercased()] }
     }
@@ -49,7 +49,7 @@ final class PrivateMoneyStore {
     func seenInPool(_ commitment: String) -> Bool { poolSeen.contains(commitment.lowercased()) }
     @ObservationIgnored private var yieldRead: Date = .distantPast
 
-    /// **CHECKED AGAINST ETHEREUM (prd §1569a).** False once the last check
+    /// **CHECKED AGAINST ETHEREUM.** False once the last check
     /// proved the notes read do not match the chain: a tree's root the
     /// contract does not know, or a note that is no leaf of it. Held rows say
     /// so in amber. A check that could not run changes nothing; a launch
@@ -72,7 +72,7 @@ final class PrivateMoneyStore {
         if checked.checked { mismatchedRoots.remove(root) } else { mismatchedRoots.insert(root) }
     }
 
-    /// **RESTORING YOUR PRIVATE BALANCE (prd §1567).** True while a new
+    /// **RESTORING YOUR PRIVATE BALANCE.** True while a new
     /// phone finds a root's notes or walks its fresh addresses back (prd
     /// §1562): Holdings' Private header says so in one line, never a page.
     private(set) var restoring = false
@@ -95,7 +95,7 @@ final class PrivateMoneyStore {
 
     var rows: [PrivateMoney.Row] { PrivateMoney.rows(shownNotes, rates: rates) }
 
-    /// **WHAT THE SCREENS DRAW (prd §1618 item 6).** The notes, or in the
+    /// **WHAT THE SCREENS DRAW.** The notes, or in the
     /// demo its own private balance, so 0xBow's box, How hidden and Holdings'
     /// Private section agree with the demo's deposits instead of "$0" beside
     /// them. Never saved, never watched: `notes` stays this phone's.
@@ -119,7 +119,7 @@ final class PrivateMoneyStore {
         ]
     }()
 
-    /// A private row's line (prd §1563): "1.0% on Aave" where its token earns
+    /// A private row's line: "1.0% on Aave" where its token earns
     /// and the rate was read; else nil, and the row says its network.
     func yieldLine(_ row: PrivateMoney.Row) -> String? {
         guard row.kind == .held, let pool = PrivacyNetwork.forChain(row.chainId)?.yield.first(where: { $0.symbol == row.symbol }) else { return nil }
@@ -128,13 +128,13 @@ final class PrivateMoneyStore {
 
     /// A held private row's line, as a lent row's: "3.8% on Aave ·
     /// Ethereum" where its token earns ("On Aave · Ethereum" before the rate
-    /// is read), else the network alone (prd §1690).
+    /// is read), else the network alone.
     /// Whether a held row earns on Aave (its line then names Aave).
     func earnsOnAave(_ row: PrivateMoney.Row) -> Bool {
         row.kind == .held && PrivacyNetwork.forChain(row.chainId)?.yield.contains(where: { $0.symbol == row.symbol }) == true
     }
 
-    /// **Network · fact · place (prd §1718).** "Ethereum · 1.5% on Aave ·
+    /// **Network · fact · place.** "Ethereum · 1.5% on Aave ·
     /// Privacy Pools": where it is, what it does there, and the place that
     /// holds it last — the one grammar every Holdings row reads in, so a
     /// Railgun row beside this one is told apart by its last word, not by a
@@ -144,8 +144,8 @@ final class PrivateMoneyStore {
             .compactMap { $0 }.joined(separator: " · ")
     }
 
-    /// What a held row earns, alone, as Holdings says it under Privacy Pools
-    /// (prd §2046): "1.5% on Aave"; nil where nothing there earns.
+    /// What a held row earns, alone, as Holdings says it under Privacy Pools:
+    /// "1.5% on Aave"; nil where nothing there earns.
     func heldRate(_ row: PrivateMoney.Row) -> String? {
         guard row.kind == .held, let pool = PrivacyNetwork.forChain(row.chainId)?.yield.first(where: { $0.symbol == row.symbol }) else { return nil }
         let rate = PrivateYield.line(apy: heldAPY(row, pool: pool)) ?? String(localized: "On Aave")
@@ -224,7 +224,7 @@ final class PrivateMoneyStore {
     /// Ethereum's ETH rate, for Move's line: "1.0% on Aave", or nil.
     var ethereumYieldLine: String? { yieldLine(symbol: "ETH") }
 
-    /// A token's rate on Ethereum (ETH, USDC or USDT, prd §1567), or nil.
+    /// A token's rate on Ethereum (ETH, USDC or USDT), or nil.
     func yieldLine(symbol: String) -> String? {
         guard let pool = PrivacyNetwork.ethereum.yield.first(where: { $0.symbol == symbol }) else { return nil }
         return PrivateYield.line(apy: apys[pool.share.lowercased()])
@@ -343,7 +343,7 @@ final class PrivateMoneyStore {
         return json["result"] as? String
     }
 
-    /// What Wallet › Needs you shows (prd §1561): every deposit the ASP has
+    /// What Wallet › Needs you shows: every deposit the ASP has
     /// not approved, and in a DEBUG build the samples `-privateNeedsSample`
     /// stood up, which are never kept.
     func asks(now: Date = .now) -> [PrivateMoney.Ask] {
@@ -360,7 +360,7 @@ final class PrivateMoneyStore {
         save()
     }
 
-    /// A note taken back (prd §1561): it left the pool, so it leaves here.
+    /// A note taken back: it left the pool, so it leaves here.
     func remove(commitment: String) {
         notes.removeAll { $0.commitment.lowercased() == commitment.lowercased() }
         samples.removeAll { $0.commitment.lowercased() == commitment.lowercased() }
@@ -408,7 +408,7 @@ final class PrivateMoneyStore {
         DefaultsWrite.set(data, forKey: Self.key)
     }
 
-    /// **PRIVATE MONEY COUNTS IN THE WALLET (prd §1554).** Its one place in
+    /// **PRIVATE MONEY COUNTS IN THE WALLET.** Its one place in
     /// the combined read: approved notes on a network whose coins have value,
     /// in dollars, as a venue named Private (`PrivateMoney.walletSymbol`), so
     /// the box draws one block for it and the total counts it once. A deposit
@@ -455,7 +455,7 @@ final class PrivateMoneyStore {
     private static let pricedAtKey = "privateMoney.pricedAt.v1"
 
     /// The approved private money on `chainId` one send can spend, base
-    /// units: the most any one account holds (prd §1562: a withdrawal spends
+    /// units: the most any one account holds (a withdrawal spends
     /// from one account).
     func spendable(chainId: Int) -> String {
         spendable(chainId: chainId, symbol: "ETH")
@@ -505,7 +505,7 @@ final class PrivateMoneyStore {
     }
 
     /// The notes of one account as the pool holds them (`PrivacyEngine.discover`;
-    /// `root` nil for the device-only account, prd §1562): an unspent note is
+    /// `root` nil for the device-only account): an unspent note is
     /// kept with the approval it had (a new one, change from a spend, keeps
     /// its deposit's label and so its approval); a note the pool no longer
     /// holds unspent is gone, unless it was made in the last ten minutes and
@@ -522,8 +522,8 @@ final class PrivateMoneyStore {
         let byLabel = Dictionary(notes.map { ($0.label.lowercased(), $0) }, uniquingKeysWith: { a, _ in a })
         // Unspent is ACTIVE, and a deposit the ASP has not approved (PENDING)
         // or refused (REJECTED): both still hold their money, and Needs you
-        // asks about them (prd §1561). SPENT and EXITED are gone.
-        // ETH, and on Ethereum each yield pool's shares (prd §1563).
+        // asks about them. SPENT and EXITED are gone.
+        // ETH, and on Ethereum each yield pool's shares.
         let unspent = found.notes.filter { ["ACTIVE", "PENDING", "REJECTED"].contains($0.status.uppercased())
             && ($0.tokenId.lowercased() == PrivateMove.eth.lowercased() || Self.isShare($0.tokenId, on: network)) }
         var next: [PrivateMoney.Note] = unspent.map { n in
@@ -621,7 +621,7 @@ final class PrivateMoneyStore {
     /// The dollars Holdings' rows draw, read when they show.
     func readPrices() async { _ = await walletHolding() }
 
-    /// **A PULL ON THE WALLET ASKS YOUR PRIVATE BALANCE** (prd §1712): the
+    /// **A PULL ON THE WALLET ASKS YOUR PRIVATE BALANCE**: the
     /// ASP for every note still waiting, then the prices, and says whether it
     /// asked, which is when 0xBow's tile falls. Never in the demo.
     func pull() -> Bool {
@@ -645,7 +645,7 @@ final class PrivateMoneyStore {
                   let (data, http) = await IngestSupport.sendRequest(URLRequest(url: url), service: PrivacyEngine.service),
                   http.statusCode == 200, let status = PrivateMoney.status(asp: data) else { continue }
             // Never seen by the ASP hours on: no deposit was made, so no
-            // row says it is being checked (prd §1942).
+            // row says it is being checked.
             if PrivateMoney.aspNeverSaw(data), Date().timeIntervalSince(note.at) > PrivateMoney.neverSeenAfter {
                 #if DEBUG
                 NSLog("privateMoney| asp never saw | %@… | kept %@ | removed", String(note.commitment.prefix(10)),
@@ -667,7 +667,7 @@ final class PrivateMoneyStore {
 
     #if DEBUG
     /// `-privateNeedsSample "waiting,rejected,overdue"`: Needs you's rows with
-    /// no deposit behind them (prd §1561) — a refusal cannot be forced on
+    /// no deposit behind them — a refusal cannot be forced on
     /// Sepolia. Drawn in Needs you only and never saved; Take it back on one
     /// says it is a sample.
     func sampleAsks(_ raw: String) {
@@ -710,7 +710,7 @@ final class PrivateMoneyStore {
         }
         let now = Date()
         let chain = raw == "mainnet" ? 1 : PrivacyNetwork.sepolia.chainId
-        // On Ethereum the notes hold yield SHARES (prd §1563): ppETH and
+        // On Ethereum the notes hold yield SHARES: ppETH and
         // ppUSDC, worth their token at the live rate, the rate line live too.
         let eth = raw == "mainnet" ? PrivacyNetwork.ethereum.yield.first { $0.symbol == "ETH" } : nil
         let usdc = raw == "mainnet" ? PrivacyNetwork.ethereum.yield.first { $0.symbol == "USDC" } : nil

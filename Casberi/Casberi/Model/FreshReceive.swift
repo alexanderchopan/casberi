@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import SwiftData
 
-/// **RECEIVE TO A FRESH ADDRESS (prd §1560, §1562).** The book of fresh
+/// **RECEIVE TO A FRESH ADDRESS.** The book of fresh
 /// addresses and the watch on them.
 ///
 /// Receive with the Private switch on shows the newest address of the
@@ -22,13 +22,13 @@ import SwiftData
 /// 4. the note is kept waiting for approval (Holdings' "ETH, moving in"),
 ///    and one Activity row lands, as a deposit's does.
 ///
-/// **A new phone walks them back (prd §1562, `restore`):** every address of
+/// **A new phone walks them back (`restore`):** every address of
 /// a root this phone has no book for is asked its balance and nonce, in
 /// order, until twenty in a row were never used (`PrivateRoot.nextBatch`);
 /// what was paid and never moved is moved by the next look.
 ///
-/// **On Ethereum (prd §1567)** the same, in every build: what arrives goes
-/// into ppETH (earning, §1563), its gas out of what arrived, the address's
+/// **On Ethereum** the same, in every build: what arrives goes
+/// into ppETH (earning), its gas out of what arrived, the address's
 /// key from the private root signing its own deposit (`FreshSigner`, only
 /// a router's deposit or a token's approval of its router); USDC moves too,
 /// its gas paid out of your private ETH. Sepolia stays DEBUG's. The demo
@@ -39,8 +39,8 @@ final class FreshReceive {
     static let shared = FreshReceive()
 
     private static let key = "freshAddresses.v1"
-    /// The roots whose addresses this phone has walked (prd §1562), by
-    /// "root" on Sepolia and "root:chain" elsewhere (prd §1567).
+    /// The roots whose addresses this phone has walked, by
+    /// "root" on Sepolia and "root:chain" elsewhere.
     private static let walkedKey = "freshAddresses.walked.v1"
 
     private(set) var entries: [FreshAddress.Entry]
@@ -49,10 +49,10 @@ final class FreshReceive {
     /// The root new addresses come from, read in a task (never in a body).
     private(set) var rootID: String?
     /// The network an address's ETH is on its way home from, by entry id
-    /// (prd §1878, `FreshReceive+Home`).
+    /// (`FreshReceive+Home`).
     var homeMoving: [String: String] = [:]
     /// "<symbol>|<network>" for an address whose dollar there waits for a
-    /// little ETH to pay its move (prd §1880).
+    /// little ETH to pay its move.
     var homeNeedsGas: [String: String] = [:]
     @ObservationIgnored private var looking = false
     @ObservationIgnored private var looked: Date = .distantPast
@@ -74,7 +74,7 @@ final class FreshReceive {
     }
 
     /// Where Receive shows a fresh address now: Ethereum, or in a DEBUG
-    /// build Sepolia unless `-privateNetwork ethereum` (prd §1567). Nil with
+    /// build Sepolia unless `-privateNetwork ethereum`. Nil with
     /// the kill switch off.
     var network: PrivacyNetwork? { PrivacyNetwork.current(debugAsks: PrivateMove.debugNetwork) }
 
@@ -140,7 +140,7 @@ final class FreshReceive {
     /// One look at every watched address; a move for each that was paid
     /// enough. At most every 15 s unless `force`. `force` is a person
     /// looking (Receive or Holdings open): only then may a USDC move spend a
-    /// little private ETH on its gas, which asks for you (prd §1567).
+    /// little private ETH on its gas, which asks for you.
     func check(context: ModelContext, force: Bool = false) async {
         guard !DemoMode.isActive, !looking, force || Date().timeIntervalSince(looked) > 15 else { return }
         let watched = FreshAddress.watched(entries)
@@ -149,7 +149,7 @@ final class FreshReceive {
         looked = Date()
         defer { looking = false }
         // What Across gave back to a private send's sender goes on to this
-        // address, and from it into your private balance (prd §1882).
+        // address, and from it into your private balance.
         if let here = current, here.network == FreshTx.homeChain, !(network?.isTest ?? true) {
             await PrivateSendAway.lookRefunds(receiveIndex: here.index, receiveRoot: here.root)
         }
@@ -159,7 +159,7 @@ final class FreshReceive {
             if case .failed = entry.state, !force { continue }
             guard !Task.isCancelled else { return }
             guard let network = PrivacyNetwork.forChain(entry.network) else { continue }
-            // What it was paid on Base or Robinhood goes home first (prd §1878).
+            // What it was paid on Base or Robinhood goes home first.
             await lookHome(entry, network: network)
             // A transaction out for it is asked about first, and nothing new
             // is sent for it while it may still land (findings 2 and 6).
@@ -176,7 +176,7 @@ final class FreshReceive {
                 #endif
                 continue
             }
-            // On Ethereum a fresh address may be paid USDC too (prd §1567).
+            // On Ethereum a fresh address may be paid USDC too.
             let usdcPool = network.yield.first { !$0.native }
             let usdc = usdcPool == nil ? "0" : ((try? await PrivateRPC.tokenBalance(network, token: usdcPool!.underlying, of: entry.address)) ?? "0")
             NSLog("privateWatch| fresh | %@ | %@ | %@ wei | %@ USDC units", network.name, YourAccount.short(entry.address), balance, usdc)
@@ -187,15 +187,15 @@ final class FreshReceive {
             // for its gas.
             switch FreshAddress.lookOrder(eth: balance, usdc: usdc, usdcPool: usdcPool != nil) {
             case .nothing:
-                // Any other token moves into Railgun (prd §1713 item 7, §1724).
+                // Any other token moves into Railgun.
                 await lookRailgunTokens(entry, eth: balance, network: network, interactive: force, context: context)
             case .eth:
                 await lookEthereum(entry, balance: balance, network: network, context: context)
             case .usdc:
                 await lookToken(entry, pool: usdcPool!, held: usdc, eth: balance, network: network, interactive: force, context: context)
             case .both:
-                // **THE TOKEN FIRST WHILE THE ADDRESS'S OWN ETH PAYS ITS GAS
-                // (prd §1778).** ETH moved first took the gas with it and
+                // **THE TOKEN FIRST WHILE THE ADDRESS'S OWN ETH PAYS ITS GAS.**
+                // ETH moved first took the gas with it and
                 // left the USDC waiting on private ETH. The ETH that is left
                 // moves on the next look, from what the chain says then.
                 let cap = (try? await PrivateRPC.fees(network))?.maxFee
@@ -215,7 +215,7 @@ final class FreshReceive {
         }
     }
 
-    /// What Pay the gas sends this address (prd §1779): read now, from the
+    /// What Pay the gas sends this address: read now, from the
     /// chain's own fees and what the address holds. Nil when it cannot be
     /// read, or nothing is short.
     func gasToPay(_ entry: FreshAddress.Entry) async -> String? {
@@ -225,7 +225,7 @@ final class FreshReceive {
         return FreshAddress.gasToPay(ethHeld: held, maxFee: String(fees.maxFee))
     }
 
-    // MARK: - A new phone (prd §1562)
+    // MARK: - A new phone
 
     private func walkKey(_ root: String, _ network: PrivacyNetwork) -> String {
         network.isTest ? root : "\(root):\(network.chainId)"
@@ -297,7 +297,7 @@ final class FreshReceive {
         rootID = PrivateRootKey.currentID
     }
 
-    // MARK: - A move on Ethereum (prd §1567)
+    // MARK: - A move on Ethereum
 
     /// The pool's smallest budget in the token, today: its minimum in shares
     /// (`Entrypoint.assets`) at the share's live rate.
@@ -406,7 +406,7 @@ final class FreshReceive {
         return false
     }
 
-    /// **USDC AT A FRESH ADDRESS, NO GATEKEEPER (prd §1567).** The address
+    /// **USDC AT A FRESH ADDRESS, NO GATEKEEPER.** The address
     /// holds no ETH to move it, so your private ETH pays its gas: a relayed
     /// private withdrawal of just enough ETH to the fresh address (the pool
     /// to the address: nothing names your account), then the address
@@ -531,7 +531,7 @@ final class FreshReceive {
         }
     }
 
-    /// **A TOKEN'S MOVE NAMES ITS STEP (prd §1823; a tester's 1,000 USDC,
+    /// **A TOKEN'S MOVE NAMES ITS STEP (a tester's 1,000 USDC,
     /// 2026-11-16, read "The private account could not be opened" on every
     /// look, which says neither what failed nor what would help).** An
     /// engine failure `PrivateMove.words` has no words of its own for says
@@ -544,7 +544,7 @@ final class FreshReceive {
     }
 
     /// **ANY OTHER TOKEN AT A FRESH ADDRESS MOVES INTO RAILGUN (prd §1713
-    /// item 7, §1724).** The listed tokens (`FreshTx.railgunTokens`) are each
+    /// item 7).** The listed tokens (`FreshTx.railgunTokens`) are each
     /// asked by `balanceOf`; the first paid $10 worth or more moves. Your
     /// private ETH pays its gas, relayed, as USDC's does (no link to your
     /// account); then the address approves Railgun's proxy for exactly what
@@ -570,7 +570,7 @@ final class FreshReceive {
         var step = FreshAddress.SentStep.gas
         do {
             let fees = try await PrivateRPC.fees(network)
-            // The same $10 floor as moving in (§1713 item 2): less is not
+            // The same $10 floor as moving in: less is not
             // worth its gas. No price, no floor to measure: not moved.
             let price = await MainnetPrices.prices(for: [symbol.lowercased()])[symbol.lowercased()]
             let units = (Decimal(string: held) ?? 0) / pow(10, token.decimals)
@@ -726,7 +726,7 @@ final class FreshReceive {
     private func finish(_ entry: FreshAddress.Entry, amount: String, tx: String, symbol: String?, network: PrivacyNetwork, context: ModelContext) {
         let pool = network.yield.first { $0.symbol == (symbol ?? "ETH") }
         set(entry.id, .moved(amount: amount, tx: tx), symbol: symbol)
-        // Railgun's token (§1724): its row, and Railgun's reading again.
+        // Railgun's token: its row, and Railgun's reading again.
         if pool == nil, let token = FreshTx.railgunToken(symbol: symbol) {
             let figure = PrivateMoney.figure(amount, decimals: token.decimals, symbol: token.symbol)
             PrivateActivity.land(hash: tx, title: PrivateMoney.activityTitle(figure: figure, to: nil), chainId: network.chainId, context: context)
@@ -743,7 +743,7 @@ final class FreshReceive {
     private enum FreshFailure: Error { case planned, gas(Int), terms }
 
     #if DEBUG
-    // MARK: - A move on Sepolia (prd §1560)
+    // MARK: - A move on Sepolia
 
     private func look(_ entry: FreshAddress.Entry, balance: String, context: ModelContext) async {
         do {
@@ -822,7 +822,7 @@ final class FreshReceive {
     #endif
 
     /// The newest address of the current root that was never used: where a
-    /// move from another account is withdrawn to (prd §1562), so the watch
+    /// move from another account is withdrawn to, so the watch
     /// moves it in as it would any payment. Release reaches it too (Receive).
     func unusedCurrent() -> FreshAddress.Entry? {
         ensureCurrent()
@@ -851,7 +851,7 @@ final class FreshReceive {
     #endif
 }
 
-/// **A PRIVATE MOVE'S ACTIVITY ROW (prd §1554, §1560).** One Wallet row by
+/// **A PRIVATE MOVE'S ACTIVITY ROW.** One Wallet row by
 /// its transaction (`private:<hash>`), the words with no verb, Etherscan its
 /// door; once per transaction.
 enum PrivateActivity {
@@ -867,7 +867,7 @@ enum PrivateActivity {
         NSLog("privateMove| landed | %@", title)
     }
 
-    /// **A SEND FROM AZTEC IS WRITTEN WHEN IT IS SENT (prd §1953, user: "it
+    /// **A SEND FROM AZTEC IS WRITTEN WHEN IT IS SENT (user: "it
     /// doesn't show in my activity or on home").** Aztec is private, so
     /// nothing reads it back later: the row is landed at the send, its door
     /// Aztecscan's page for the transaction (`/tx-effects/<hash>`, the route
@@ -901,7 +901,7 @@ enum PrivateActivity {
         NSLog("privateMove| came back | %@", title)
     }
 
-    /// A payment in on Aztec (prd §1961): known only as the balance rising,
+    /// A payment in on Aztec: known only as the balance rising,
     /// so it has no transaction to open; keyed by the moment it was seen.
     static func landAztecReceived(title: String, context: ModelContext) {
         let ref = PrivateMoney.activityPrefix + "aztec-in-" + String(Int(Date().timeIntervalSince1970 * 1000))
@@ -911,7 +911,7 @@ enum PrivateActivity {
         NSLog("privateMove| landed aztec in | %@", title)
     }
 
-    /// A payment another Tacit account sent you (prd §2037), as Aztec's.
+    /// A payment another Tacit account sent you, as Aztec's.
     static func landTacitReceived(title: String, context: ModelContext) {
         let ref = PrivateMoney.activityPrefix + "tacit-in-" + String(Int(Date().timeIntervalSince1970 * 1000))
         let thing = Thing(kind: .link, title: title, content: "", source: "Wallet", capturedAt: .now, sourceRef: ref)

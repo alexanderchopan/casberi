@@ -1,22 +1,22 @@
 import SwiftUI
 
-/// A token, as the all-tokens tray draws it — Holdings' row (prd §1954): its
+/// A token, as the all-tokens tray draws it — Holdings' row: its
 /// mark, its symbol and how many you hold, the networks it sits on under them
 /// (2026-11-25), then the day's move (or its share) beside the dollars, which
-/// pin to the edge; Ethereum disagreeing (§1825) takes the line in amber.
+/// pin to the edge; Ethereum disagreeing takes the line in amber.
 struct WalletTokenRowLabel: View {
     let position: WalletPortfolio.Position
     let total: Double
     let move: Double?
 
     /// A row with a line under it keeps the Wallet's 52pt pitch; a one-line
-    /// row is the ledger's 40 (prd §1954).
+    /// row is the ledger's 40.
     var twoLine: Bool {
         HoldingsCheckStore.shared.mismatched(position) || HoldingsCheckStore.shared.unchecked(position) || position.networksLine != nil
     }
 
     /// How many you hold, then where it sits (user, 2026-11-25, amends
-    /// §1954); Ethereum disagreeing (§1825) takes the line in amber, and a
+    /// §1954); Ethereum disagreeing takes the line in amber, and a
     /// check that could not run says so in grey (2026-12-08).
     private var line: String? {
         let status: String?
@@ -32,8 +32,8 @@ struct WalletTokenRowLabel: View {
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
-    /// The day's move, where a read has one (prd §1090); a move that rounds
-    /// to nothing says nothing (§83, prd §1338): a stablecoin's "0.0%" is
+    /// The day's move, where a read has one; a move that rounds
+    /// to nothing says nothing: a stablecoin's "0.0%" is
     /// dropped, not greyed. With no move, its share of the whole.
     private var under: (text: String, ink: Color)? {
         if let move {
@@ -48,7 +48,7 @@ struct WalletTokenRowLabel: View {
     var body: some View {
         // Home's and Move's token row (`TokenRowLabel`): the mark, the
         // symbol over its line, and the dollars over the day pinned to the
-        // edge (prd §1973 item 1; user, 2026-09-26: "the dollar values
+        // edge (user, 2026-09-26: "the dollar values
         // should be aligned").
         TokenRowLabel(symbol: position.symbol,
                       line: line,
@@ -56,25 +56,25 @@ struct WalletTokenRowLabel: View {
                       figure: WalletValue.exactMoney(position.usd),
                       under: under?.text,
                       underInk: under?.ink ?? DS.textTertiary)
-        // Holdings' pitch, no air of its own (prd §1973 item 11).
+        // Holdings' pitch, no air of its own.
         .frame(minHeight: twoLine ? DSFeed.headHeight : WalletCardStyle.ledgerHead)
     }
 }
 
-/// **EVERY TOKEN (prd §1107)** — what Holdings' more row opens: by worth, dust
+/// **EVERY TOKEN** — what Holdings' more row opens: by worth, dust
 /// under a dollar folded into one row at the end, and a search field at the
 /// foot once there are more than twenty. A row opens the token as the room's
-/// row does, after this tray has closed (one sheet at a time, §872).
+/// row does, after this tray has closed (one sheet at a time).
 struct WalletTokensSheet: View {
     let positions: [WalletPortfolio.Position]
     let total: Double
     let moves: [String: Double]
     /// The tokens you hid (`HiddenTokens`): out of the list and the total,
-    /// named in one row at the foot that brings each back (§83).
+    /// named in one row at the foot that brings each back.
     var hidden: [WalletPortfolio.HiddenItem] = []
     let onOpen: (WalletPortfolio.Position) -> Void
     /// Hide (true) or show (false) a token or one contract of it, from a
-    /// row's long press (prd §1591).
+    /// row's long press.
     var onHide: ((HiddenTokens.Target, Bool) -> Void)? = nil
     /// Send or Swap from a row's long press: Move with that token, raised
     /// once this tray has gone. Raised over it, Move could not rise, and
@@ -196,7 +196,7 @@ struct WalletTokensSheet: View {
                 }
                 Spacer(minLength: DS.Space.s2)
             }
-            // The Tokens rows' one pitch (prd §1482), as the dust row's.
+            // The Tokens rows' one pitch, as the dust row's.
             .walletRowPitch()
             .contentShape(Rectangle())
         }
@@ -240,13 +240,13 @@ struct WalletTokensSheet: View {
     }
 }
 
-/// A token's Hide, from a long press (prd §1591): the Tokens list's rows and
+/// A token's Hide, from a long press: the Tokens list's rows and
 /// Holdings' own. A row made of one source hides by its symbol, as before. A
 /// row made of more (a spam token wearing the real one's symbol, or a wallet
 /// beside an exchange) lists each contract with its place and worth, so the
 /// spam goes and the real money stays, and "Every <symbol>" hides them all.
-/// A holding's long press: Send and Swap where it is your own account's
-/// (prd §1609), then Hide (prd §1591).
+/// A holding's long press: Send and Swap where it is your own account's,
+/// then Hide.
 struct TokenHideMenu: View {
     let position: WalletPortfolio.Position
     let onHide: (HiddenTokens.Target, Bool) -> Void

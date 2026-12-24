@@ -53,7 +53,7 @@ def strip_comments(text):
     return "\n".join(re.sub(r"^\s*#.*$", "", line) for line in text.split("\n"))
 
 
-# The third shape (prd §628): a python applier that DOES detect a missing
+# The third shape: a python applier that DOES detect a missing
 # anchor and exits non-zero — and a caller that never looks. Inside a function
 # invoked as `mutate … || fail=1`, `set -e` is off, so the exit is dropped on
 # the floor, no mutant is written, the compile fails on the missing file, and

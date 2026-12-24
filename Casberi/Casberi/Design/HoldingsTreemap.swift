@@ -1,15 +1,15 @@
 import SwiftUI
 
-/// **THE WALLET'S HOLDINGS, AS APPLE WOULD DRAW THEM (prd §939).**
+/// **THE WALLET'S HOLDINGS, AS APPLE WOULD DRAW THEM.**
 ///
-/// The circle pack (§917) scaled the MARK with the share, so a 97% holding
+/// The circle pack scaled the MARK with the share, so a 97% holding
 /// was a 200pt coin (user, 2026-09-26: *"the icons look silly blown up that
 /// large"*), and the unit treemap it replaced sized tiles by square root, so
 /// 97% and 1% looked nearly equal. This one:
 ///
 /// - **True area.** A tile's area is its share of the total, laid out
 ///   squarified (Bruls, Huizing & van Wijk) so tiles stay close to square.
-/// - **The mark is proportional, and capped (prd §957).** A tile carries the
+/// - **The mark is proportional, and capped.** A tile carries the
 ///   token's mark and its share; no name, because the list under the crown
 ///   names every token (user: *"we don't need token name either"*). The mark
 ///   is `markRatio` of the tile's shorter side, between `markFloor` and
@@ -19,7 +19,7 @@ import SwiftUI
 /// - **The tail folds.** Anything under `foldShare`, and anything the layout
 ///   would draw narrower than a tap, joins one "Other" tile that shows its
 ///   share only; that tile is never narrower than `minSide`.
-/// - **A tap opens the token (prd §1595).** A tile with a chart route opens
+/// - **A tap opens the token.** A tile with a chart route opens
 ///   it on the first press. A tile with nothing to open ("Other", a coin
 ///   with no route) lights a stronger grey, quiets the rest, and the number
 ///   above reads its value; a second press puts it out.
@@ -150,7 +150,7 @@ extension EnvironmentValues {
     /// §1090). Empty everywhere but the Wallet's Holdings box, where a fresh
     /// read turns the grey blocks into the day's heat map.
     @Entry var holdingsDayMoves: [String: Double] = [:]
-    /// True on the Wallet's SimpleFIN pick (prd §1702): a currency tile is
+    /// True on the Wallet's SimpleFIN pick: a currency tile is
     /// that bank's cash and wears the bank's mark (`PickBankMark`).
     @Entry var holdingsPickIsBank: Bool = false
 }
@@ -161,18 +161,18 @@ struct HoldingsTreemap: View {
         let usd: Double
         let route: String?
         /// What a pressed tile reads instead of dollars — a devnet token's own
-        /// quantity (prd §949), because test money has no dollar value to state.
+        /// quantity, because test money has no dollar value to state.
         var display: String? = nil
     }
 
     let total: String
-    /// Under the resting number — empty on the Wallet (§939), "assets" on a
+    /// Under the resting number — empty on the Wallet, "assets" on a
     /// devnet, whose number is a count.
     var caption: String = ""
     let holdings: [Holding]
     /// False when the sizes are not shares at all — a devnet where nothing
     /// has a price draws every tile one size, which says "how many", and a
-    /// "33%" on each would state a split nobody measured (§83, prd §1084).
+    /// "33%" on each would state a split nobody measured.
     var showsShares: Bool = true
     var onOpen: ((Holding) -> Void)? = nil
     @State private var lit: String?
@@ -214,7 +214,7 @@ struct HoldingsTreemap: View {
         } else if lit == HoldingsTreemapLayout.otherID, showsShares {
             // With no shares (nothing priced), the folded tail has no share to
             // state either; the count stands.
-            // Test money states no dollars (§949): the folded tail reads its share.
+            // Test money states no dollars: the folded tail reads its share.
             DSFigureReading(number: holdings.contains { $0.display != nil }
                                 ? HoldingsTreemapLayout.percent(litShare)
                                 : WalletValue.money(litShare * sum),
@@ -222,7 +222,7 @@ struct HoldingsTreemap: View {
         } else if let today = todayCaption {
             // **THE LINE WEARS THE DAY, THE BALANCE STAYS WHITE (prd §1809,
             // user: "should we make the balance green?").** Green means up
-            // and red means down (§936); a balance is neither, so the colour
+            // and red means down; a balance is neither, so the colour
             // goes on the line that says which way the day went, and only
             // when it went one way.
             DSFigureReading(number: total, caption: today, captionInk: todayInk)
@@ -236,10 +236,9 @@ struct HoldingsTreemap: View {
         dayMoves.isEmpty || id == HoldingsTreemapLayout.otherID ? nil : dayMoves[HoldingMoves.key(id)]
     }
 
-    /// The day as one percent of the whole balance (prd §1815, retiring
+    /// The day as one percent of the whole balance (retiring
     /// §1081's "2 up, 1 down today" here): over every holding, each by its
-    /// dollars. A change that rounds to zero says "Flat today" with no sign
-    /// (§83).
+    /// dollars. A change that rounds to zero says "Flat today" with no sign.
     private var dayChange: Double? {
         HoldingMoves.dayChange(holdings.map { (usd: $0.usd, move: move($0.id)) })
     }
@@ -267,7 +266,7 @@ struct HoldingsTreemap: View {
         isLit ? DS.fillStrong : DS.fillFaint
     }
 
-    /// The day as words and their ink (prd §1815): "+0.5% today" in the
+    /// The day as words and their ink: "+0.5% today" in the
     /// gain's ink, "Flat today" in grey; nil with no move read.
     static func dayCaption(_ change: Double?) -> (words: String, ink: Color)? {
         guard let change else { return nil }
@@ -279,14 +278,14 @@ struct HoldingsTreemap: View {
     }
 
     /// The day's direction for a tile, as a glyph and its hue (a glyph keeps
-    /// the hue, §1004); none when flat, unread or lit.
+    /// the hue); none when flat, unread or lit.
     private func moveGlyph(_ id: String, lit isLit: Bool) -> (symbol: String, hue: Color)? {
         guard !isLit, let m = move(id), abs(m) >= 0.0005 else { return nil }
         return m > 0 ? ("arrowtriangle.up.fill", DS.confirm) : ("arrowtriangle.down.fill", DS.destructive)
     }
 
     /// What a tile is worth: the holding's money, or Other's true share of
-    /// the sum; test money states its quantity (§949).
+    /// the sum; test money states its quantity.
     private func worth(_ tile: HoldingsTreemapLayout.Tile) -> String? {
         if tile.id == HoldingsTreemapLayout.otherID {
             return showsShares && sum > 0 ? WalletValue.money(tile.share * sum) : nil
@@ -315,7 +314,7 @@ struct HoldingsTreemap: View {
         let shareLine: CGFloat = 15
         let showsMark = !isOther && inner >= mark + worthLine
         let showsShare = inner >= (showsMark ? mark : 0) + worthLine + shareLine
-        // **ONE TAP OPENS THE TOKEN (prd §1595, user: "first tap should open
+        // **ONE TAP OPENS THE TOKEN (user: "first tap should open
         // the token chart. second tap should not even be an action").** Only
         // a tile with nothing to open — "Other" — lights to read its value.
         // Every token opens since prd §1672: its sheet is the door, chart or
@@ -336,7 +335,7 @@ struct HoldingsTreemap: View {
                 if showsMark {
                     if tile.id == PrivateMoney.walletSymbol {
                         // Private money is one block, marked by its eye in
-                        // the app's pink (prd §1554; no lime, §1561).
+                        // the app's pink (no lime).
                         Image(systemName: "eye.slash")
                             .resizable()
                             .scaledToFit()
@@ -346,7 +345,7 @@ struct HoldingsTreemap: View {
                             .frame(width: mark, height: mark, alignment: .leading)
                             .accessibilityHidden(true)
                     } else if tile.id == AztecAccountStore.walletSymbol, let image = BrandMark.image(for: "aztec") {
-                        // Your Aztec account wears Aztec's mark (prd §1700e).
+                        // Your Aztec account wears Aztec's mark.
                         Image(uiImage: image)
                             .resizable()
                             .scaledToFit()
@@ -354,7 +353,7 @@ struct HoldingsTreemap: View {
                             .clipShape(RoundedRectangle(cornerRadius: mark * 0.22, style: .continuous))
                             .accessibilityHidden(true)
                     } else if tile.id == WalletPortfolio.lentSymbol {
-                        // Lent wears its head's glyph (prd §1698).
+                        // Lent wears its head's glyph.
                         Image(systemName: "percent")
                             .resizable()
                             .scaledToFit()
@@ -364,7 +363,7 @@ struct HoldingsTreemap: View {
                             .frame(width: mark, height: mark, alignment: .leading)
                             .accessibilityHidden(true)
                     } else if let app = WalletPortfolio.appCell(tile.id) {
-                        // An app's tile wears its Apps row's mark (prd §1698).
+                        // An app's tile wears its Apps row's mark.
                         Group {
                             if let bank = SimpleFINShape.connID(fromHolder: app.address) {
                                 BankMark(connID: bank, size: mark)
@@ -374,7 +373,7 @@ struct HoldingsTreemap: View {
                         }
                         .accessibilityHidden(true)
                     } else if pickIsBank, Locale.commonISOCurrencyCodes.contains(tile.id) {
-                        // SimpleFIN picked (prd §1702): its cash is the
+                        // SimpleFIN picked: its cash is the
                         // bank's, so the dollars wear the bank's mark.
                         PickBankMark(currency: tile.id, size: mark)
                             .accessibilityHidden(true)
@@ -385,7 +384,7 @@ struct HoldingsTreemap: View {
                 Spacer(minLength: 0)
                 // **A TILE SAYS WHAT AND HOW MUCH, NEVER THE DAY (prd §1338,
                 // amends §1090's tile text).** The day's move is the tile's
-                // edge and the row's number. **THE MONEY LEADS (prd §1389):**
+                // edge and the row's number. **THE MONEY LEADS:**
                 // the dollars at the tile's rung, the share under them in
                 // grey; a small tile keeps the dollars alone. "Other" names
                 // itself.
@@ -399,7 +398,7 @@ struct HoldingsTreemap: View {
                         Color.clear.frame(width: 0, height: 0)
                     }
                 }
-                // **THE NAME STANDS OVER THE DOLLARS (prd §1818, amending
+                // **THE NAME STANDS OVER THE DOLLARS (amending
                 // §1808's "under").** "Other" named itself above its figure
                 // and a token under, so the figures along one row of tiles
                 // stood at two heights. Every tile reads name, then money,
@@ -425,7 +424,7 @@ struct HoldingsTreemap: View {
                                 .lineLimit(1)
                                 .fixedSize()
                             // Too narrow for the dollars, a tile still says
-                            // what it is (prd §1731: no tile stands blank;
+                            // what it is (no tile stands blank;
                             // its name since §1808, where its share stood).
                             Text(verbatim: spoken)
                                 .dsText(.label15)
@@ -435,7 +434,7 @@ struct HoldingsTreemap: View {
                             Color.clear.frame(width: 0, height: 0)
                         }
                     }
-                    // **THE NAME, NOT THE SHARE (prd §1808, user: "it's not
+                    // **THE NAME, NOT THE SHARE (user: "it's not
                     // clear on the treemap what those symbols are for that
                     // one is private and no idea what the percent is").** A
                     // mark alone asked the reader to know every token's
@@ -472,7 +471,7 @@ struct HoldingsTreemap: View {
     }
 }
 
-/// The bank behind a currency tile on SimpleFIN's pick (prd §1702): the one
+/// The bank behind a currency tile on SimpleFIN's pick: the one
 /// connection holding that currency, resolved in a `.task` (the standing is a
 /// defaults read, never a body's); two banks in one currency, or none, keep
 /// the currency's own mark.

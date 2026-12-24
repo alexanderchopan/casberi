@@ -8,19 +8,19 @@ private struct WalletResolvedDraft: Equatable {
     let input: String
     let address: String
     /// The World App username as World stores it, when that is what the
-    /// draft resolved through (prd §802). Nil for every name family.
+    /// draft resolved through. Nil for every name family.
     var worldAppName: String? = nil
 }
 
 /// A typed World App username that found nobody, or could not be asked —
 /// keyed to its draft like `WalletResolvedDraft`, so the preview stops
-/// saying "Looking up" and says which of the two happened (prd §802).
+/// saying "Looking up" and says which of the two happened.
 private struct WalletMissedDraft: Equatable {
     let input: String
     let note: String
 }
 
-/// The ONE way to watch a wallet (prd §466, 2026-08-24) — paste an address,
+/// The ONE way to watch a wallet (2026-08-24) — paste an address,
 /// resolve an ENS/SNS name, connect a wallet app, or peek at an example.
 ///
 /// **Why this is a shared view now.** §461 put this field on `WalletScreen`
@@ -46,7 +46,7 @@ struct WalletWatchField: View {
     var onWatched: () -> Void
     var showsPeekChip: Bool = false
     /// Whether the empty field offers connecting a wallet app. Off in the
-    /// Wallet's own box (prd §1364), which offers watching alone.
+    /// Wallet's own box, which offers watching alone.
     var showsConnect: Bool = true
     /// The connect handshake's picker is a `.sheet(item:)` this field does
     /// NOT own — `FeedScreen`'s single-presentation rule (a `.sheet` inside a
@@ -73,9 +73,9 @@ struct WalletWatchField: View {
 
     var body: some View {
         VStack(spacing: DS.Space.s2) {
-            // **THE VERB IN THE FIELD, THE FORMS UNDER IT (prd §1364, user:
+            // **THE VERB IN THE FIELD, THE FORMS UNDER IT (user:
             // "paste or enter 0x address, .eth, .sol. or .wei name").** The
-            // placeholder named them all (§512a) and was cut off at phone
+            // placeholder named them all and was cut off at phone
             // width, so the forms moved to `formsLine` beneath. A Bitcoin
             // address still watches; the user's list leaves it unnamed.
             DSSlabField(placeholder: String(localized: "Paste or enter an address"),
@@ -93,7 +93,7 @@ struct WalletWatchField: View {
                                  || NameResolve.followTarget(of: draft) != nil,
                         // The paste fills; the preview, the lookalike and
                         // checksum notices and the armed verb then treat it
-                        // exactly as typed (prd §618).
+                        // exactly as typed.
                         paste: { newAddress = $0 },
                         action: watch)
             if draft.isEmpty, result == nil {
@@ -119,7 +119,7 @@ struct WalletWatchField: View {
             // §440): it is only relevant on an empty field, so leaving it
             // under the preview would stack two ways to add one address on
             // top of each other.
-            // **FIRST RUN ONLY (prd §690).** This card drew under the field on a
+            // **FIRST RUN ONLY.** This card drew under the field on a
             // page that now carries fact rows and a directory beneath it, and
             // — a card, not a 56pt row — it overlapped "Connection". With a
             // wallet already watched the page's own Connection row is the door.
@@ -155,7 +155,7 @@ struct WalletWatchField: View {
         let resolved = resolvedDraft?.input == draft ? resolvedDraft?.address : nil
         // A World App username is asked before the book's own test reads the
         // draft: that test takes ANY dotted text as a name, so `laary.8938`
-        // would preview as an address of its own (prd §802).
+        // would preview as an address of its own.
         if case .worldAppUsername? = NameResolve.followTarget(of: draft) { return resolved }
         if book.looksLikeAddress(draft) { return draft }
         return resolved
@@ -174,7 +174,7 @@ struct WalletWatchField: View {
         !book.lookalikes(of: draft).isEmpty || AddressSafety.checksum(draft) == .failed
     }
 
-    /// What the field takes, under it while it is empty (prd §1364).
+    /// What the field takes, under it while it is empty.
     private var formsLine: some View {
         HStack(spacing: 0) {
             Text("0x address, or a .eth, .sol or .wei name")
@@ -295,7 +295,7 @@ struct WalletWatchField: View {
     // MARK: - Watching
 
     private var peekChip: some View {
-        // A verb, so a row (prd §746).
+        // A verb, so a row.
         DSDoorRow(icon: "sparkles", label: "Peek at vitalik.eth") {
             DSHaptic.tap()
             newAddress = "vitalik.eth"
@@ -323,7 +323,7 @@ struct WalletWatchField: View {
     private func addWatched(_ target: WalletFollow.Target) {
         switch WalletFollow.follow(target) {
         case .added:
-            // Watching is consent (prd §207): the wallet-riding seats reflect
+            // Watching is consent: the wallet-riding seats reflect
             // it immediately, not only at the next foreground.
             store.reconcileWalletSeats()
         case .alreadyWatching:

@@ -41,7 +41,7 @@ enum WalletIngest {
         /// coin simply vanishes from the treemap (measured 2026-07-16).
         var nativeDecimals: Int = 18
         /// Whether Alchemy's `getAssetTransfers` takes the `internal`
-        /// category here. MEASURED 2026-09-16 (prd §788) against every chain
+        /// category here. MEASURED 2026-09-16 against every chain
         /// in this table: Ethereum, Base and Polygon answer; Arbitrum,
         /// Optimism, HyperEVM, Monad, Robinhood and World Chain REFUSE THE
         /// WHOLE CALL ("The 'internal' category is not supported for this
@@ -66,7 +66,7 @@ enum WalletIngest {
         Chain(network: "arb-mainnet",  explorer: "https://arbiscan.io/tx/",               symbol: "ETH",   displayName: "Arbitrum"),
         Chain(network: "opt-mainnet",  explorer: "https://optimistic.etherscan.io/tx/",   symbol: "ETH",   displayName: "Optimism"),
         Chain(network: "matic-mainnet",explorer: "https://polygonscan.com/tx/",           symbol: "MATIC", displayName: "Polygon", internalTransfers: true),
-        // HyperEVM and Monad (2026-08-28, prd §512). Both explorers are Etherscan-family
+        // HyperEVM and Monad (2026-08-28). Both explorers are Etherscan-family
         // and were checked on a REAL hash and a REAL address (200 on both
         // `/tx/<hash>` and `/address/<addr>`), which is what
         // `explorerAddressURL`'s `/tx/` → `/address/` rewrite rests on — a
@@ -79,14 +79,14 @@ enum WalletIngest {
         Chain(network: "solana-mainnet", explorer: "https://solscan.io/tx/",              symbol: "SOL",   displayName: "Solana",
               kind: .solana, nativeDecimals: 9),
         Chain(network: "robinhood-mainnet", explorer: "https://robinhoodchain.blockscout.com/tx/", symbol: "ETH", displayName: "Robinhood"),
-        // World Chain (prd §785, 2026-09-16) — the OP-stack chain World App's
+        // World Chain (2026-09-16) — the OP-stack chain World App's
         // accounts live on, so a person who holds WLD or spends from World App
         // reads it here beside every other chain. `worldscan.org` is
         // Etherscan-family, which is what `explorerAddressURL`'s `/tx/` →
         // `/address/` rewrite rests on. MEASURED end to end the same day
-        // (prd §788) and ON by default since — see `WalletChainStore.selectable`.
+        // and ON by default since — see `WalletChainStore.selectable`.
         Chain(network: "worldchain-mainnet", explorer: "https://worldscan.org/tx/", symbol: "ETH", displayName: "World Chain"),
-        // Arc (2026-09-17, prd §808) — Circle's L1, mainnet since 2026-09-16,
+        // Arc (2026-09-17) — Circle's L1, mainnet since 2026-09-16,
         // chain id 5042 (`0x13b2`, from `eth_chainId` on `rpc.mainnet.arc.io`).
         // USDC is its gas coin, 18 decimals as the native balance (docs.arc.io).
         // Zerion (`arc`) accepts it in both filters. Alchemy served it only once
@@ -96,7 +96,7 @@ enum WalletIngest {
         // `/address/`.
         Chain(network: "arc-mainnet", explorer: "https://explorer.arc.io/tx/", symbol: "USDC", displayName: "Arc",
               internalTransfers: true),
-        // Tempo (2026-09-17, prd §810) — Stripe's payments L1, chain id 4217
+        // Tempo (2026-09-17) — Stripe's payments L1, chain id 4217
         // (`0x1079` from `eth_chainId`). It has NO native coin: fees are paid in
         // stablecoins, and `eth_getBalance` answers a meaningless 60-digit
         // number, so nothing may read a native balance here — the symbol is
@@ -107,7 +107,7 @@ enum WalletIngest {
         // `explore.tempo.xyz` answers 200 on `/tx/` and `/address/`.
         Chain(network: "tempo-mainnet", explorer: "https://explore.tempo.xyz/tx/", symbol: "USD", displayName: "Tempo",
               onAlchemy: false),
-        // Plasma (2026-10-15, prd §1311) — the stablecoin L1 Plasma One's card
+        // Plasma (2026-10-15) — the stablecoin L1 Plasma One's card
         // settles on, chain id 9745 (`0x2611` from `eth_chainId` on
         // `rpc.plasma.to`). XPL is its gas coin, 18 decimals. Zerion (`plasma`,
         // `external_id` 0x2611) served positions (WXPL, Plasma One USD) and
@@ -139,7 +139,7 @@ enum WalletIngest {
     }
 
     /// The chain's native coin symbol ("ETH", "MATIC", "SOL") — the prepare
-    /// path's fee line (WalletPrepare, prd §112) quotes fees in it. Read off
+    /// path's fee line (WalletPrepare) quotes fees in it. Read off
     /// THIS table so a fee can never disagree with the treemap's own label
     /// (review 2026-07-17: a hand-rolled second map said "POL" where the
     /// holdings screen says "MATIC").
@@ -189,7 +189,7 @@ enum WalletIngest {
     private static var transferChains: [Chain] { chains.filter { $0.kind == .evm && $0.onAlchemy } }
 
     /// The chains this app's Alchemy key REFUSES, learned from the endpoint
-    /// rather than hand-listed (prd §825, replacing `unprovenNetworks`).
+    /// rather than hand-listed (replacing `unprovenNetworks`).
     ///
     /// The holdings read sends every selected network for up to three wallets
     /// in ONE body, so a chain the endpoint refuses does not fail alone: it
@@ -247,13 +247,13 @@ enum WalletIngest {
             persist()
         }
 
-        /// Forget every learned refusal — `-refusedForget YES` (prd §827b).
+        /// Forget every learned refusal — `-refusedForget YES`.
         ///
         /// A refusal stands for a WEEK, which is right in the field and wrong
         /// at a desk: a chain marked because our network ID was misspelled, or
         /// because one call went out malformed, is then invisible for seven
         /// days with no way back but a reinstall. `robinhood-mainnet` has never
-        /// been sent on a request that could succeed (§826: the Alchemy body
+        /// been sent on a request that could succeed (the Alchemy body
         /// was only built when Zerion was unreached, and the chain was off by
         /// default), so its spelling is UNPROVEN — exactly the case that would
         /// otherwise cost a week to re-test.
@@ -269,8 +269,8 @@ enum WalletIngest {
         }
     }
 
-    /// The chains where a pass HELD a native balance and could price nothing
-    /// (prd §828). The second way a followed chain contributes zero, and the
+    /// The chains where a pass HELD a native balance and could price nothing.
+    /// The second way a followed chain contributes zero, and the
     /// one §827's line could not see: Alchemy answers Robinhood with every
     /// balance and no price, so the chain was never refused and never named —
     /// the exact failure three passes were spent on, silent after all of them.
@@ -308,7 +308,7 @@ enum WalletIngest {
     }
 
     /// Followed chains the last pass HELD money on and could not price, by
-    /// display name (prd §828) — the crown's second honesty line, beside
+    /// display name — the crown's second honesty line, beside
     /// `unreadableNetworks`. "Didn't answer" and "couldn't be priced" are
     /// different facts, and both leave the chain out of the total.
     static func unpricedNetworks() async -> [String] {
@@ -329,14 +329,14 @@ enum WalletIngest {
     }
 
     /// Clears every learned Alchemy refusal so the next pass asks again — for
-    /// `-refusedForget YES` (prd §827b). See `RefusedNetworks.forget`.
+    /// `-refusedForget YES`. See `RefusedNetworks.forget`.
     static func forgetRefusedNetworks() async {
         await RefusedNetworks.shared.forget()
         await invalidateHoldingsCache()
     }
 
     /// The chains the person FOLLOWS that this pass could not read, by display
-    /// name (prd §827) — a chain Zerion does not map and Alchemy rejects.
+    /// name — a chain Zerion does not map and Alchemy rejects.
     ///
     /// **§83: a total that silently omits a chain you switched on is a false
     /// number.** Three passes at "Robinhood shows nothing" all ended with the
@@ -376,7 +376,7 @@ enum WalletIngest {
     @MainActor private static var running = false
     /// Whether a transfer pass is in flight — read by `FollowPrune`, which
     /// keeps an unwatched wallet's tombstone standing until the pass that
-    /// may still be landing its rows has ended (prd §1411).
+    /// may still be landing its rows has ended.
     @MainActor static var isRefreshing: Bool { running }
 
     /// The USD floor a holding must clear to count (ruling 2026-07-15, up from
@@ -410,7 +410,7 @@ enum WalletIngest {
         guard !watched.isEmpty, !running else { return watched.isEmpty ? nil : 0 }
         running = true
         let perf = WalletPerf.Pass()
-        // **THE PASS ENDS WITH ITS OWN PRUNE (prd §1411).** This pass read
+        // **THE PASS ENDS WITH ITS OWN PRUNE.** This pass read
         // `watched` once, above; a wallet unfollowed while it runs keeps
         // landing through every arm below until the pass is over. The
         // unfollow's own prune took what had landed by then and, because
@@ -423,7 +423,7 @@ enum WalletIngest {
         // and stood in Needs you under no wallet at all.
         defer { FollowPrune.pruneUnwatchedWallets(context: context) }
         defer { running = false }
-        // Tag payments still on their way (prd §2054).
+        // Tag payments still on their way.
         Task { @MainActor in await ZkMoneyArrivals.shared.read() }
         // Tacit deposits handed and not yet landed (2026-12-15).
         Task { @MainActor in TacitShield.shared.resume() }
@@ -447,7 +447,7 @@ enum WalletIngest {
         guard !addresses.isEmpty else { return nil }
         perf.mark("resolved")
 
-        // One-time backfill of the spoofed-symbol flag (prd §160) over things
+        // One-time backfill of the spoofed-symbol flag over things
         // that landed before the rule existed — they dedupe out of the pass
         // below and would otherwise stay unflagged forever. It spans every
         // Wallet thing (EVM, Solana, approvals), so it sits here at the top of
@@ -475,10 +475,10 @@ enum WalletIngest {
         // permalink (`chain.explorer + hash`) independent of whatever ref
         // scheme produced it. See `IngestSupport.existingContent`.
         let existingWalletContent = IngestSupport.existingContent(context, source: "Wallet")
-        // Transactions a labelled seat already owns (prd §271) — read once per
+        // Transactions a labelled seat already owns — read once per
         // pass, consulted beside `existingWalletContent` below so a shield or a
         // Privacy Pools deposit never lands a second time as a bare transfer.
-        // …and a send to a payment-app handle owns its transaction (prd §2036).
+        // …and a send to a payment-app handle owns its transaction.
         let seatCovered = WalletRowSupersede.coveredContent(context).union(WalletPeerSends.coveredContent())
 
         // Every (address, chain) pair's NFT legs, both directions in ONE
@@ -552,7 +552,7 @@ enum WalletIngest {
         // re-examined, and without this the flag would ship doing nothing for
         // the very wallet that revealed the attack.
         var healLegs: [Leg] = []
-        // Tacit's withdrawals where the transfer read is blind to them (prd §1676).
+        // Tacit's withdrawals where the transfer read is blind to them.
         let tacit = await tacitWithdrawals(addresses: evmAddresses, zerion: zerionByAddress)
         perf.mark("tacit")
         for (address, chain, received, transfers) in results + tacit {
@@ -591,7 +591,7 @@ enum WalletIngest {
                 // entirely) — its permalink can. See `zerionTransferDict`.
                 if !leg.hash.isEmpty,
                    existingWalletContent.contains(chain.explorer + leg.hash) { continue }
-                // …and the same check against the labelled seats (prd §271):
+                // …and the same check against the labelled seats:
                 // Railgun, Privacy Pools and Peer each describe a
                 // transaction that IS an ordinary transfer, so without this the
                 // feed carries both "Sent 1.2 WETH" and "Shielded 1.2 WETH into
@@ -616,11 +616,11 @@ enum WalletIngest {
                 guard seenGasTxs.insert(key).inserted else { return nil }
                 return WalletGas.Job(network: leg.chain.network, address: leg.address, hash: leg.hash)
             }
-        // **A SWAP TO ANOTHER NETWORK IS ONE ROW (prd §1555).** Its sending
+        // **A SWAP TO ANOTHER NETWORK IS ONE ROW.** Its sending
         // transaction, its arrival on the other network and its refund are
         // the crossing's own row in Activity (`WalletAcross`), never legs of
         // their own: no stray "Sent to Across" and unexplained receive.
-        // One sent from another phone is read off chain first (prd §1566).
+        // One sent from another phone is read off chain first.
         await WalletAcross.foldFromChain(fresh.compactMap { leg in
             guard let chainId = YourAccountOp.network(appName: leg.chain.network)?.chainId else { return nil }
             return WalletAcross.Seen(ref: leg.ref, hash: leg.hash, received: leg.received, wallet: leg.address, chainId: chainId,
@@ -639,7 +639,7 @@ enum WalletIngest {
                                                        from: leg.t["from"] as? String, value: leg.value, at: at,
                                                        in: crossings) else { return true }
                 if case .settles(let state) = hit.take {
-                    // A swap on arrival names what came (prd §1566).
+                    // A swap on arrival names what came.
                     YourAccountAcross.update(hit.id) { x in
                         YourAccountAcross.settle(&x, state, ref: leg.ref, contract: leg.contract,
                                                  value: leg.value, at: at)
@@ -663,7 +663,7 @@ enum WalletIngest {
         // EVM legs anyway.
         let ownedNFTs = await ownedNFTsRead
         // …and the same cached bytes' other two answers, for the NFT-origin
-        // rule (2026-08-26, prd §481). Both are KEEP-ONLY signals: a collection
+        // rule (2026-08-26). Both are KEEP-ONLY signals: a collection
         // somebody picked for their shelf (§387's "a pick overrides the
         // vendor's guess", applied to the feed) and one OpenSea has safelisted.
         // Neither can remove a row, so a failed read costs nothing but a
@@ -718,7 +718,7 @@ enum WalletIngest {
             guard leg.received, let contract = leg.contract else { return false }
             // Spam TOKEN: a received ERC-20 not held above the floor.
             if leg.category == "erc20", let heldPriced, !heldPriced.contains(contract) { return true }
-            // Spam NFT (2026-08-26, prd §481): the 2026-07-15 holdings
+            // Spam NFT (2026-08-26): the 2026-07-15 holdings
             // rule PLUS the question it could never answer — a mint puts
             // the piece in your wallet, so "do you hold it" passes by
             // construction and the only thing left is a reputation flag
@@ -761,16 +761,16 @@ enum WalletIngest {
 
         var landed: [Thing] = []
         /// The watched wallets a transfer or swap landed at this pass: their
-        /// holdings window is thrown out once the landing is saved (prd §1722).
+        /// holdings window is thrown out once the landing is saved.
         var touched: Set<String> = []
-        /// The first wallet this pass received qualifying money at (prd §501).
+        /// The first wallet this pass received qualifying money at.
         /// ONE per pass, never one per transfer — see `WalletArrival.pulse`.
         var arrival: (address: String, amount: String?)?
-        // Round-ups bought on the exchanges this phone signed (prd §1545), once a pass.
+        // Round-ups bought on the exchanges this phone signed, once a pass.
         var swapBuys = RoundUps.swapBuys
         for key in order {
             var legs = groups[key]!
-            // A ROUND-UP BOUGHT ON THE EXCHANGES (prd §1545) rides the same
+            // A ROUND-UP BOUGHT ON THE EXCHANGES rides the same
             // transaction as the send it rounded up, so the transaction both
             // sends and receives: folded as a trade, it would swallow that
             // send. Its own two legs — this account's dollar in exactly the
@@ -827,7 +827,7 @@ enum WalletIngest {
                 if let thing = thing(from: leg.t, chain: leg.chain, received: leg.received,
                                      ref: leg.ref, address: leg.address, names: names) {
                     // The round-up's dollar and the token it bought: kept,
-                    // never spent, never a payment back (prd §1523, §1545).
+                    // never spent, never a payment back.
                     if let target = roundUpLegs[leg.ref] {
                         SpendingSource.stampRoundUp(thing, symbol: target.symbol, network: target.network)
                     }
@@ -851,7 +851,7 @@ enum WalletIngest {
                     WalletSafety.flagSpoofedSymbol(thing, symbols: [leg.asset])
                     landed.append(thing)
                     touched.insert(leg.address.lowercased())
-                    // MONEY THAT REALLY ARRIVED (prd §501) — the four fences
+                    // MONEY THAT REALLY ARRIVED — the four fences
                     // live on `WalletArrival`; three of them are testable
                     // right here, where the leg's direction, its read price
                     // and the flag it just took are all in hand. The fourth
@@ -862,17 +862,17 @@ enum WalletIngest {
                     // that fails to write must not have rained.
                     if arrival == nil, leg.received, !thing.isFlagged, roundUpLegs[leg.ref] == nil,
                        let usd = leg.pricedUSD, usd >= Self.holdingFloor {
-                        // What came, for the words the rain carries (prd §1587).
+                        // What came, for the words the rain carries.
                         arrival = (leg.address, thing.transferAmount)
                     }
                 }
             }
         }
 
-        // The crossings' own rows, after the legs above settled them (prd §1555).
+        // The crossings' own rows, after the legs above settled them.
         perf.mark("before-across")
         var added = await WalletAcross.sync(context: context)
-        // A send to a payment-app handle's own row (prd §2036).
+        // A send to a payment-app handle's own row.
         added += await WalletPeerSends.sync(context: context)
         for thing in landed {
             context.insert(thing)
@@ -893,13 +893,13 @@ enum WalletIngest {
         }
         perf.mark("transfersLanded")
         if saved, !gasJobs.isEmpty { await WalletGas.accumulate(jobs: gasJobs) }
-        // ANNOUNCED ONLY AFTER THE SAVE (prd §501). "Really inserted" is the
+        // ANNOUNCED ONLY AFTER THE SAVE. "Really inserted" is the
         // first of the arrival fences and it is not knowable before this line:
         // a landing the store rejected must never have rained, or the shower
         // celebrates a row that is not there when you look for it.
         if saved, let arrival { WalletArrival.shared.announce(address: arrival.address, amount: arrival.amount) }
         // The balance behind a landed transfer is not the one the window
-        // holds (prd §1722): drop it, and the room reads again.
+        // holds: drop it, and the room reads again.
         if saved, !touched.isEmpty { await invalidateHoldings(addresses: Array(touched)) }
         // Then the already-landed legs this pass re-read (2026-08-02): backfill
         // the price the row may predate, and flag the fictions among them.
@@ -908,7 +908,7 @@ enum WalletIngest {
                             sendSigned: sendSigned)
         // …and take the flag off the sends that were yours all along.
         unflagOwnSends(context: context, sendSigned: sendSigned)
-        // New token approvals ride the same pass (2026-07-16, prd §84) — an
+        // New token approvals ride the same pass (2026-07-16) — an
         // incremental filtered-log read per wallet per chain, landing
         // "Approved X to spend unlimited Y" things whose link is the wallet's
         // Revoke.cash page. Inside the running guard like everything above.
@@ -945,7 +945,7 @@ enum WalletIngest {
                                               existing: IngestSupport.existingSourceRefs(
                                                   context, source: SafeBridge.sourceName)) }
         added += safeAdded
-        // Peer fills ride the same pass (prd §112) — a filtered-log read per
+        // Peer fills ride the same pass — a filtered-log read per
         // wallet against Peer's orchestrators on Base, landing "Bought 25
         // USDC with Venmo on Peer" things. Inside the running guard like
         // everything above. (Said "no-ops unless connected" until 2026-07-30;
@@ -959,12 +959,12 @@ enum WalletIngest {
         // the main actor, so lanes of them run side by side; within a lane
         // the order stands. Zerion still goes through `ZerionLane` and
         // Alchemy through `AlchemyBrake`. The seats join before the prune
-        // below, which must see every row they claimed (prd §271).
+        // below, which must see every row they claimed.
         async let seatsPools = { @MainActor () async -> (Int?, Int?, Int?) in
             let peerAdded = await perf.rider("PeerBridge.sync") { await PeerBridge.sync(context: context,
                                                   addresses: evmAddresses,
                                                   existing: existing) }
-            // Privacy Pools rides the same pass (prd §162) — one filtered
+            // Privacy Pools rides the same pass — one filtered
             // Entrypoint-log read per wallet on mainnet, landing deposits, plus
             // the ASP status poll that lands "your deposit cleared" alerts.
             // Inside the running guard like everything above; not seat-gated
@@ -972,7 +972,7 @@ enum WalletIngest {
             let privacyPoolsAdded = await perf.rider("PrivacyPoolsBridge.sync") { await PrivacyPoolsBridge.sync(context: context,
                                                                   addresses: evmAddresses,
                                                                   existing: existing) }
-            // Railgun rides the same pass (prd §268) — two filtered ERC-20
+            // Railgun rides the same pass — two filtered ERC-20
             // Transfer reads per wallet on mainnet (into the pool, and back out),
             // landing "Shielded 1.2 WETH into Railgun" and "Received 500 USDC
             // from Railgun". Inside the running guard like everything above; not
@@ -984,14 +984,14 @@ enum WalletIngest {
         }()
         async let seatsCards = { @MainActor () async -> (Int?, Int?) in
             // MetaMask Card spends ride the same pass (2026-09-20) — the shape the
-            // Gnosis Pay seat set (prd §222, removed §1318): one filtered
+            // Gnosis Pay seat set (removed §1318): one filtered
             // settlement-transfer read per wallet on Linea, both card programmes
             // in the same call, landing "Spent $12.40 with MetaMask Card" things. No-ops for a wallet that
             // holds no card, which is almost all of them.
             let metamaskCardAdded = await perf.rider("MetaMaskCardBridge.sync") { await MetaMaskCardBridge.sync(context: context,
                                                                   addresses: evmAddresses,
                                                                   existing: existing) }
-            // Plasma One rides the same pass (prd §1311) — an onchain card, and
+            // Plasma One rides the same pass — an onchain card, and
             // the first that settles in a daily batch: one row a day per
             // card. A plain key costs one `eth_getCode`, re-asked daily, and no
             // scan; only an account with code on Plasma is walked.
@@ -1002,8 +1002,8 @@ enum WalletIngest {
         }()
         async let seatsCash = { @MainActor () async -> (Int?, Int?, Int?) in
             // Rows landed before this seat had a room of its own move ONCE, here,
-            // so the first sync after updating leaves nothing behind in Wallet
-            // (prd §311). Cheap and self-terminating — see `moveToOwnRoomOnce`.
+            // so the first sync after updating leaves nothing behind in Wallet.
+            // Cheap and self-terminating — see `moveToOwnRoomOnce`.
             EtherFiCash.moveToOwnRoomOnce(context: context)
             // ether.fi Cash card spends ride the same pass (2026-07-31) — one
             // filtered `Spend` read per Cash account on Optimism, plus the credit
@@ -1025,12 +1025,12 @@ enum WalletIngest {
             return (etherfiCashAdded, etherfiRiskAdded, etherfiUnstakeAdded)
         }()
         async let seatsAztec = { @MainActor () async -> (Int?, Int?) in
-            // …and AZTEC staked on Aztec (prd §1279): an exit that can be taken
+            // …and AZTEC staked on Aztec: an exit that can be taken
             // out, a staked sequencer that stopped attesting, an Aztec vote still
             // to come. Rides the same five-minute book the Positions card reads.
             let aztecAdded = await perf.rider("AztecStaking.syncEvents") { await AztecStaking.syncEvents(context: context, addresses: evmAddresses,
                                                            existing: existing) }
-            // …and zFi orders whose escrow is waiting to be taken back (prd §1282),
+            // …and zFi orders whose escrow is waiting to be taken back,
             // off the same five-minute book Positions reads.
             let zfiAdded = await perf.rider("ZFiOrders.syncEvents") { await ZFiOrders.syncEvents(context: context, addresses: evmAddresses, existing: existing) }
             // …and changes to the contracts holding your money (owner,
@@ -1050,7 +1050,7 @@ enum WalletIngest {
         for n in [peerAdded, privacyPoolsAdded, railgunAdded, metamaskCardAdded, plasmaOneAdded,
                   etherfiCashAdded, etherfiRiskAdded, etherfiUnstakeAdded, aztecAdded, zfiAdded] { added += n ?? 0 }
         // The seats have all run, so any generic row written earlier THIS pass
-        // for a transaction one of them just claimed can now go (prd §271).
+        // for a transaction one of them just claimed can now go.
         // Must run here, after them: the wallet sweep lands first, so on the
         // pass a shield first appears the bare "Sent 1.2 WETH" is already
         // written before anything knows it had a better name. The skip above
@@ -1058,7 +1058,7 @@ enum WalletIngest {
         // Not counted into `added` — removing a duplicate isn't landing a thing.
         WalletRowSupersede.prune(context, covered: WalletRowSupersede.coveredContent(context))
         async let ridePlaces = { @MainActor () async -> (Int?, (added: Int, reached: Bool), Int?) in
-            // for a transaction one of them just claimed can now go (prd §271).
+            // for a transaction one of them just claimed can now go.
             // Must run here, after them: the wallet sweep lands first, so on the
             // pass a shield first appears the bare "Sent 1.2 WETH" is already
             // written before anything knows it had a better name. The skip above
@@ -1069,7 +1069,7 @@ enum WalletIngest {
             // running guard like everything above.
             let ensAdded = await perf.rider("ENSExpiry.sync") { await ENSExpiry.sync(context: context, addresses: evmAddresses,
                                                 existing: existing) }
-            // …and the Solana arm (prd §86), which lands its own things off its own
+            // …and the Solana arm, which lands its own things off its own
             // two calls. Inside the running guard like everything above.
             let solana = await perf.rider("solanaSync") { await solanaSync(context: context, addresses: solanaOnly(addresses),
                                           existing: existing, heldPriced: heldPriced) }
@@ -1137,7 +1137,7 @@ enum WalletIngest {
             let aerodromeAdded = await perf.rider("AerodromeDeFi.syncEvents") { await AerodromeDeFi.syncEvents(context: context,
                                                                 addresses: evmAddresses,
                                                                 existing: existing) }
-            // World ID grants (prd §795): the next grant's opening date and amount,
+            // World ID grants: the next grant's opening date and amount,
             // for watched wallets that have received a grant before.
             let worldAppGrantAdded = await perf.rider("WorldAppDeFi.syncGrantEvents") { await WorldAppDeFi.syncGrantEvents(context: context,
                                                                         addresses: evmAddresses,
@@ -1302,7 +1302,7 @@ enum WalletIngest {
         // ENS registrar controllers (name registrations/renewals).
         "0x253553366da8546fc250f225fe3d25d0c782303b": "ENS",
         "0x283af0b28c62c092c9727f1ee09c02ca627eb7f5": "ENS",
-        // World App on World Chain (prd §791, 2026-09-16). Each is proven by
+        // World App on World Chain (2026-09-16). Each is proven by
         // World's OWN chain state or its own published list, never by a
         // pattern of transfers:
         // • the two Safes a World ID grant is PAID FROM — the `holder()` that
@@ -1319,7 +1319,7 @@ enum WalletIngest {
         "0x30672ebb8d3c3b62c261a23b4a225712ff2cadbc": "World ID grants",
         "0xdaa7bbad496c4d4431423be64d878a769fbdebc8": "World ID grants",
         "0x14a028cc500108307947dca4a1aa35029fb66ce0": "WLD Vault",
-        // Tacit (prd §1982): its chain's contract on Ethereum, `TacitBlocks`,
+        // Tacit: its chain's contract on Ethereum, `TacitBlocks`,
         // which pays out every back-to-public withdrawal (`withdraw(address)`,
         // seen paying the phone's account 5 TAC on 2026-11-25), and its
         // confidential pool, both as Tacit's own config names them
@@ -1331,7 +1331,7 @@ enum WalletIngest {
         // own beta config (`TacitStarfish.landing`).
         "0x000000000000001a8f86d612db457d7c0252a282": "Starfish",
         "0x0000000000005d6d505cda49ff6c6b2fa23c3632": "Starfish",
-        // Aztec mainnet's contracts on Ethereum (prd §1277): the Rollup, GSE,
+        // Aztec mainnet's contracts on Ethereum: the Rollup, GSE,
         // Governance and Fee Juice portal as Aztec's own mainnet node lists
         // them (`node_getNodeInfo`), the two earlier Rollups and the
         // StakingRegistry off their events. MEASURED over 10,000 blocks of the
@@ -1346,7 +1346,7 @@ enum WalletIngest {
         "0xa92ecfd0e70c9cd5e5cd76c50af0f7da93567a4f": "Aztec staking",
         "0x1102471eb3378fee427121c9efcea452e4b6b75e": "Aztec governance",
         "0xaf73dd51d1eb8a079bb097f39c832cdd00ac691c": "Aztec bridge",
-        // zFi (prd §1281), every address from zFi's own README with its code
+        // zFi, every address from zFi's own README with its code
         // read on 2026-10-12. zRouter sits at one address on Ethereum, Base
         // and Robinhood Chain (a lighter build on each L2), so a swap through
         // it reads "on zFi" on all three. The order boards hold escrow (their
@@ -1369,21 +1369,21 @@ enum WalletIngest {
         "0x000000f2303c64ad38956b38917ade68b7a604fe": "zFi",   // Fwabol (superseded)
         "0x0000003b59007e8aa43b0e508aff8a304438333b": "zFi",   // Cowol
         "0x000000dfb53fa7f1c486470034741d5bcbe14be9": "zFi",   // V4Port
-        // CoW Protocol (prd §1282): the settlement contract, and the relayer
+        // CoW Protocol: the settlement contract, and the relayer
         // it names as `vaultRelayer()` on Ethereum, Gnosis, Polygon, Base and
         // Arbitrum (read 2026-10-12). Every CoW swap first approves the relayer.
         "0x9008d19f58aabd9ed0d60971565aa8510560ab41": "CoW Protocol",
         "0xc92e8bdf79f0507f65a392b0ab4667716bfe0110": "CoW Protocol",
     ]
 
-    /// Is this one of the Safes a World ID grant is paid from (prd §791)? Read
+    /// Is this one of the Safes a World ID grant is paid from? Read
     /// off `knownContracts` so the name and the question can never disagree.
     static func isWorldGrantHolder(_ address: String?) -> Bool {
         guard let address else { return false }
         return knownContracts[address.lowercased()] == "World ID grants"
     }
 
-    /// Where a grant row's door lands (prd §792): World App's grants screen,
+    /// Where a grant row's door lands: World App's grants screen,
     /// through the link World's OWN page for its "Worldcoin — Claim your
     /// Worldcoin" app opens it with. MEASURED: World App's universal links
     /// claim only `/grant/*` and `/mini-app/*` WITH a trailing slash, so the
@@ -1396,7 +1396,7 @@ enum WalletIngest {
     ///
     /// Distinct from `knownLabel != nil`, which also answers for an address the
     /// PERSON named — so it can't be used to ask "is this machinery": naming a
-    /// wallet "Mom" would make Mom a contract. The connections card (prd §295)
+    /// wallet "Mom" would make Mom a contract. The connections card
     /// needs the narrow question.
     /// A canonical contract's name, and only that — never a name the person
     /// gave an address, which is theirs to trust, not the sign block's.
@@ -1416,20 +1416,20 @@ enum WalletIngest {
         return AddressBook.shared.name(for: a)
             ?? ContactIndexSources.contact(forKey: Identity.key(.wallet, a)).flatMap { $0.isUnnamed ? nil : $0.name }
             ?? knownContracts[a]
-            // The tag paid at a deposit address, else "zk.money" (prd §1767).
+            // The tag paid at a deposit address, else "zk.money".
             ?? ZkMoney.label(for: a)
             ?? Tacit.knownName(for: a)
-            // The exchange routers the account swaps through (prd §1539):
+            // The exchange routers the account swaps through:
             // a grant to one is that exchange's.
             ?? YourAccountSwap.exchange(ofRouter: a)
             // Relay's router and approval proxy, which swaps went through
-            // before §1539 (pinned from Relay's `/chains`, prd §1440): a
+            // before §1539 (pinned from Relay's `/chains`): a
             // grant in the history to one is still Relay's.
             ?? (relaySwapContracts.contains(a) ? "Relay" : nil)
             ?? acrossLabel(a)
     }
 
-    /// Across's SpokePools and its handler (prd §1555): a crossing another
+    /// Across's SpokePools and its handler: a crossing another
     /// device sent, or one this phone has no note of, still reads as Across's.
     private static func acrossLabel(_ a: String) -> String? {
         YourAccountAcross.isAcross(a) ? "Across" : nil
@@ -1474,8 +1474,8 @@ enum WalletIngest {
             } else if let contact = ContactIndexSources.contact(forKey: Identity.key(.wallet, a)),
                       !contact.isUnnamed {
                 // A contact the index LINKED to this address — a name, a
-                // card — beats every resolver below
-                // (prd §916): "from Jesse", not "from 0x2211…7da9".
+                // card — beats every resolver below:
+                // "from Jesse", not "from 0x2211…7da9".
                 names[a] = contact.name
             } else if let watched = WalletStore.shared.addresses.first(where: {
                 $0.address.lowercased() == a
@@ -1489,7 +1489,7 @@ enum WalletIngest {
             } else if let tacit = Tacit.knownName(for: a) {
                 names[a] = tacit
             } else if YourAccountAcross.isAcross(a) {
-                // Across's SpokePool or handler (prd §1555): a crossing with
+                // Across's SpokePool or handler: a crossing with
                 // no note on this phone still names who carried it.
                 names[a] = "Across"
             } else {
@@ -1551,7 +1551,7 @@ enum WalletIngest {
     /// routes each address by shape. Callers that can only serve EVM (the
     /// transfer sync, the NFT reads) narrow with `evmOnly`.
     ///
-    /// The ORDER the families are tried in moved to `NameResolve` (prd §597) —
+    /// The ORDER the families are tried in moved to `NameResolve` —
     /// it was spelled by hand here and in five other places, each with its own
     /// copy of the comment explaining why `.sol` must be asked before ENS.
     static func resolvedAddresses(_ raw: [String]) async -> [String] {
@@ -1621,13 +1621,13 @@ enum WalletIngest {
         addresses.filter { SNS.isAddress($0) && !BitcoinAddress.isAddress($0) }
     }
 
-    /// The Bitcoin addresses and wallet keys (prd §1097) among a resolved
+    /// The Bitcoin addresses and wallet keys among a resolved
     /// set — `BitcoinBridge`'s input.
     private static func bitcoinOnly(_ addresses: [String]) -> [String] {
         addresses.filter { BitcoinAddress.isWatchable($0) }
     }
 
-    /// Lands the Solana half of a pass (prd §86) — the non-EVM ingest. Sits
+    /// Lands the Solana half of a pass — the non-EVM ingest. Sits
     /// beside the EVM arm rather than inside it because the two share almost
     /// nothing: a different call shape (batched JSON-RPC, not
     /// `getAssetTransfers`), a different notion of direction (signing, not
@@ -1763,7 +1763,7 @@ enum WalletIngest {
             sourceRef: ref)
         thing.walletAddress = owner
         thing.counterpartyAddress = grant.delegate
-        // The block's own time, so "Granted <month>" is the real age (§253).
+        // The block's own time, so "Granted <month>" is the real age.
         thing.grantedAt = move.when
         if let symbol = grant.mint.flatMap({ symbols[$0] }) {
             WalletSafety.flagSpoofedSymbol(thing, symbols: [symbol])
@@ -1830,7 +1830,7 @@ enum WalletIngest {
         // is exactly the signal that this leg came from the fallback path and
         // has to be decoded from shape instead (WalletVerbs).
         if let op = t.operationType { d["zerionOperation"] = op }
-        // The app Zerion says it went through (prd §912), Zerion-only for the
+        // The app Zerion says it went through, Zerion-only for the
         // same reason: the venue a title names when the table has no label.
         if let app = t.applicationName { d["zerionApplication"] = app }
         // What the leg was WORTH when it moved (2026-08-01, the flow band).
@@ -1839,7 +1839,7 @@ enum WalletIngest {
         // signal that this leg came from the fallback path and has no price
         // rather than a price of zero.
         if let usd = t.valueUSD { d["zerionValueUSD"] = usd }
-        // What the transaction cost in gas (prd §1476), Zerion-only like the
+        // What the transaction cost in gas, Zerion-only like the
         // price: the Alchemy arm reads no receipt here.
         if let fee = t.feeUSD { d["zerionFeeUSD"] = fee }
         // That a price was ASKED FOR, separately from whether one came back
@@ -1896,8 +1896,8 @@ enum WalletIngest {
     ///
     /// Bounded (`perPass` rows, stop after three failures in a row) and
     /// resumable by a ledger of refs already answered, in UserDefaults — NOT a
-    /// done flag, because a row can arrive from iCloud after any flag was set
-    /// (prd §647). A ref is written to the ledger only when the chain answered
+    /// done flag, because a row can arrive from iCloud after any flag was set.
+    /// A ref is written to the ledger only when the chain answered
     /// definitively (a time, or "no such transaction"); a network failure
     /// leaves it to the next pass. Rows are found again by ref AFTER each
     /// network wait and checked live, never held across it.
@@ -1968,7 +1968,7 @@ enum WalletIngest {
     }
 
     /// Alchemy returns no `blockTimestamp` on HyperEVM and World Chain, and a
-    /// transfer with no time was landing dated NOW (prd §790). Reads each
+    /// transfer with no time was landing dated NOW. Reads each
     /// missing block's own time once, and drops a transfer whose block could
     /// not be read so the next sync asks again — see `TransferTimes`.
     private static func withBlockTimes(_ transfers: [[String: Any]], url: String,
@@ -1994,7 +1994,7 @@ enum WalletIngest {
     }
 
     /// Tacit's withdrawals on a chain whose transfer read cannot see an
-    /// internal call (prd §1676): read off the pool's own `Transact` event
+    /// internal call: read off the pool's own `Transact` event
     /// through the chain's own node (`Tacit.poolChains`; the request names
     /// the pool, never a wallet), then handed to the pass in the
     /// transfer read's shape. A hash Zerion already lists for the wallet is
@@ -2130,7 +2130,7 @@ enum WalletIngest {
         } else if let op = WalletVerbs.operationVerb(
             operation: t["zerionOperation"] as? String, received: received,
             asset: asset, amount: amount,
-            // Zerion's app name stands in where the table has no label (§912).
+            // Zerion's app name stands in where the table has no label.
             venueName: cp.flatMap({ names[$0] }) ?? (t["zerionApplication"] as? String)) {
             // Zerion already classified this transaction, so the verb is READ,
             // not inferred (2026-07-21) — "Claimed 12 CRV from Curve" where a
@@ -2156,7 +2156,7 @@ enum WalletIngest {
             // `transferAmount`, which is what keeps the stamp below inert for
             // all of them.
             title = minted
-            // THE SHAPE, STAMPED (2026-08-28, prd §516). The field's own
+            // THE SHAPE, STAMPED (2026-08-28). The field's own
             // contract calls it a raw string so that "an unknown future value
             // from a newer synced device degrades to the title-parse fallback"
             // — this is that clause used deliberately, and it is the only way
@@ -2183,7 +2183,7 @@ enum WalletIngest {
             amountText = "\(amount) \(asset)"
         } else if let cp, names[cp] == Tacit.name, !amount.isEmpty,
                   let verb = Tacit.verb(counterparty: cp, received: received) {
-            // Tacit (prd §1281): into or out of a shielded pool, in the same
+            // Tacit: into or out of a shielded pool, in the same
             // venue grammar. Keyed on the ADDRESS as well as the name, so a
             // router's leg stays "Sent … to Tacit" and a name the person gave
             // the address wins.
@@ -2223,7 +2223,7 @@ enum WalletIngest {
         thing.counterpartyAddress = WalletVerbs.isVoid(cp) ? nil : cp
         // zk.money's dated note: what is public about the move, and the pool.
         if zkMoneyMove { thing.enrichedText = ZkMoney.note(portal: ZkMoney.lastPortalTotal) }
-        // Tacit's: what is public about the move (prd §1281).
+        // Tacit's: what is public about the move.
         if counterpartyName == Tacit.name { thing.enrichedText = Tacit.note }
         thing.transferDirection = direction
         thing.transferAmount = amountText
@@ -2233,14 +2233,14 @@ enum WalletIngest {
         // a single direction could be named for it.
         thing.transferUSD = t["zerionValueUSD"] as? Double
         // What the read called the whole transaction, on a send that was not
-        // a plain one (prd §1330): a trade whose other leg never landed, a
+        // a plain one: a trade whose other leg never landed, a
         // deposit, a call. Spending reads it; nothing draws it.
         if !received {
             SpendingSource.stampOperation(thing, t["zerionOperation"] as? String)
-            // The gas it cost (prd §1476), on the sent leg, named for its network.
+            // The gas it cost, on the sent leg, named for its network.
             SpendingSource.stampFee(thing, t["zerionFeeUSD"] as? Double, network: chain.displayName)
             // A round-up's buy, paid to a Relay deposit address this phone
-            // asked for (prd §1523): kept, never spent.
+            // asked for: kept, never spent.
             SpendingSource.stampRoundUp(thing, to: thing.counterpartyAddress, deposits: RoundUps.depositTargets())
         }
         return thing
@@ -2288,7 +2288,7 @@ enum WalletIngest {
             },
             uniquingKeysWith: { first, _ in first })
         var healed = 0
-        // Relay's deposit addresses this phone paid a round-up to (prd §1523), once a pass.
+        // Relay's deposit addresses this phone paid a round-up to, once a pass.
         let roundUpDeposits = RoundUps.depositTargets()
         for leg in legs {
             guard let thing = byRef[leg.ref], thing.isLive else { continue }
@@ -2297,8 +2297,7 @@ enum WalletIngest {
                 thing.transferUSD = usd
                 touched = true
             }
-            // The read's classification, for sends landed before it was kept
-            // (prd §1330).
+            // The read's classification, for sends landed before it was kept.
             if !leg.received,
                SpendingSource.stampOperation(thing, leg.t["zerionOperation"] as? String) {
                 touched = true
@@ -2309,7 +2308,7 @@ enum WalletIngest {
                 touched = true
             }
             // A round-up's buy that landed before its deposit address was
-            // kept on this phone, or on another device (prd §1523).
+            // kept on this phone, or on another device.
             if !leg.received,
                SpendingSource.stampRoundUp(thing, to: thing.counterpartyAddress, deposits: roundUpDeposits) {
                 touched = true
@@ -2382,7 +2381,7 @@ enum WalletIngest {
         /// contracts behind each symbol, so one can be hidden apart (prd
         /// §1591). Empty on a last-known group (a sample keeps symbols only).
         var partsBySymbol: [String: [String: Double]] = [:]
-        /// symbol → contract key → how many TOKENS (prd §1954), keyed as
+        /// symbol → contract key → how many TOKENS, keyed as
         /// `partsBySymbol`; a contract read without a count is absent. Empty
         /// on a last-known group, which keeps dollars only.
         var amountsBySymbol: [String: [String: Double]] = [:]
@@ -2394,7 +2393,7 @@ enum WalletIngest {
         /// When the holdings behind a LIVE group were read: the window's own
         /// time on a hit (`HoldingsCache`), the moment of the fetch otherwise,
         /// nil on a last-known group. A figure served from the window is dated
-        /// by this, never presented as now (prd §1722, §83).
+        /// by this, never presented as now.
         var readAt: Date? = nil
 
         /// "$12.4K across 5 tokens" live, or "$12.4K · as of 2h ago" when the
@@ -2405,7 +2404,7 @@ enum WalletIngest {
     /// "$12.4K across 5 tokens" live, or "$12.4K · as of 2h ago" for a stale
     /// last-known reading — compact, no cents theater. ONE spelling for a
     /// wallet group and the combined portfolio: the room's holdings crown
-    /// reads its number off this line (`GenTagMap.roomReading`, prd §953).
+    /// reads its number off this line (`GenTagMap.roomReading`).
     static func subline(totalUSD: Double, tokenCount: Int, stale: Date?) -> String {
         let amount: String
         if totalUSD >= 1_000_000 { amount = String(format: "$%.1fM", totalUSD / 1_000_000) }
@@ -2452,14 +2451,14 @@ enum WalletIngest {
     /// - **Unscoped, more than one wallet** → ONE combined map. The room whose
     ///   whole identity is "everything together" now answers what the
     ///   portfolio is MADE of, not what each wallet separately holds. (Ruling
-    ///   2026-07-21, prd §155, revising 2026-07-09's "separate, not combined":
+    ///   2026-07-21, revising 2026-07-09's "separate, not combined":
     ///   that ruling protected "which wallet holds what" at a time when the
-    ///   feed had no other way to ask — the wallet switcher, prd §128, is that
+    ///   feed had no other way to ask — the wallet switcher, is that
     ///   way now, one chip tap per wallet, and the held-in breakdown carries
     ///   the same fact down to the position.)
     /// - **Scoped, or a single wallet** → that wallet's own map, unchanged.
-    /// How old a window hit must be before the crown stamps it "as of"
-    /// (prd §1722): `AccountPageShape.ago` says "just now" under a minute.
+    /// How old a window hit must be before the crown stamps it "as of":
+    /// `AccountPageShape.ago` says "just now" under a minute.
     static let windowStampAfter: TimeInterval = 60
 
     @MainActor
@@ -2475,10 +2474,10 @@ enum WalletIngest {
     static func portfolioReading(scopeTo address: String? = nil, only: [String]? = nil,
                                  excluding: [String]? = nil) async
         -> (read: (doc: [String], portfolio: WalletPortfolio)?, failed: Bool, readAt: Date?) {
-        // Following (prd §1536) reads every wallet you follow and nothing
+        // Following reads every wallet you follow and nothing
         // that is not a wallet: no exchange, cash or Privy app.
         let combined = address == nil && only == nil
-        // **THE DEMO READS NOTHING, SO IT BUILDS ITS OWN** (prd §483). Without
+        // **THE DEMO READS NOTHING, SO IT BUILDS ITS OWN**. Without
         // this the Holdings scope is absent from the demo entirely — the room's
         // most distinctive drawing, missing from the thing that exists to show
         // people what the app does. Derived from the demo's OWN seeded value
@@ -2506,7 +2505,7 @@ enum WalletIngest {
             let portfolio = WalletPortfolio.demoFixture(scopeTo: address, only: only, privy: privy, account: account,
                                                         excluding: excluding)
             guard !portfolio.isEmpty else { return (read: nil, failed: false, readAt: nil) }
-            // Cut by section, as the live read is (prd §1698).
+            // Cut by section, as the live read is.
             return (read: (doc: holdingsDoc(portfolio, appsApart: combined), portfolio: portfolio), failed: false, readAt: nil)
         }
         let perfStart = WalletPerf.counts()
@@ -2545,7 +2544,7 @@ enum WalletIngest {
         let perfHoldings = Date()
         var groups = read.groups
         // **A WALLET WE COULDN'T REACH STANDS ON ITS LAST READING, NOT ON
-        // NOTHING (prd §825).** A pass where the chains answered nothing left
+        // NOTHING.** A pass where the chains answered nothing left
         // this room with no number of its own at all, and §826 has since taken
         // the one contributor that kept showing regardless — Privy's stored app
         // wallet figures — out of it, so there is nothing left to paper over a
@@ -2562,19 +2561,19 @@ enum WalletIngest {
         // figures would date a number nothing on screen could date.
         var standsOnLast = false
         if groups.isEmpty, read.unreached > 0 { groups = lastKnownHoldingsByWallet(); standsOnLast = true }
-        // The Wallet feed can scope to one watched wallet (prd §128) — filter
+        // The Wallet feed can scope to one watched wallet — filter
         // the groups AFTER the fetch, never before, so every wallet's value
         // history still samples (holdingsByWallet's recordSample side effect)
         // regardless of what the feed is currently showing.
         if let address { groups = groups.filter { scopeMatch($0.address, address) } }
         if let only { groups = groups.filter { g in only.contains { scopeMatch(g.address, $0) } } }
-        // All is your money (prd §1969): a wallet you follow is never in it.
+        // All is your money: a wallet you follow is never in it.
         if let excluding { groups = groups.filter { g in !excluding.contains { scopeMatch(g.address, $0) } } }
         // Stamped from the groups that SURVIVED the scope, so a scoped page
         // never wears another wallet's date (nil on a live read — the normal
         // case — because a live group carries no `stale`).
         var asOf = groups.compactMap(\.stale).min()
-        // **A WINDOWED FIGURE IS DATED (prd §1722).** The holdings window
+        // **A WINDOWED FIGURE IS DATED.** The holdings window
         // serves a read up to ten minutes old, and until now it was drawn
         // exactly like a live one. The oldest window hit among the groups
         // dates the number, once it is old enough for the stamp to say
@@ -2587,15 +2586,15 @@ enum WalletIngest {
         if asOf == nil, let windowAt, Date().timeIntervalSince(windowAt) >= Self.windowStampAfter {
             asOf = windowAt
         }
-        // Connected exchanges merge into the COMBINED read only (prd §163). A
+        // Connected exchanges merge into the COMBINED read only. A
         // feed scoped to one wallet is answering "what does THIS address hold",
         // and folding a Kraken balance into that would make the scope a lie.
         let exchange = await exchangeRead
         // Cash at a bank — Wise and Apple Wallet's asset accounts — joins the
-        // COMBINED read, as the exchanges do (prd §1048, user: "top number
+        // COMBINED read, as the exchanges do (user: "top number
         // should include cash and exchange balances").
         let (cash, unpricedCash) = await cashRead
-        // **PRIVY IS IN THIS NUMBER AGAIN, AND NEVER ALONE (prd §1048, user:
+        // **PRIVY IS IN THIS NUMBER AGAIN, AND NEVER ALONE (user:
         // "you need to include privy with wallet"; reverses §826).** §826 took
         // it out because it was the one STORED reading beside live ones, and a
         // pass that reached no chain drew a crown made of nothing but app
@@ -2612,23 +2611,23 @@ enum WalletIngest {
         // all on an exchange still has one, and returning nil would paint the
         // empty state over a balance we successfully read. Privy is the one
         // that may not stand alone.
-        // Private money (prd §1554): your own, approved, on a network whose
+        // Private money: your own, approved, on a network whose
         // coins have value; one block, never folded into the token it is. It
         // may stand alone only where no wallet went unread. It is your Casberi
-        // account's, so Yours counts it as All does (prd §1590, user:
+        // account's, so Yours counts it as All does (user:
         // "shouldn't my private balance number be part of my Yours?").
-        // Your Aztec account counts the same way, its own block (prd §1700e).
-        // Railgun's tokens join Privacy Pools' in the one Private block
-        // (prd §1713 item 1, §1721): the same symbol, summed.
+        // Your Aztec account counts the same way, its own block.
+        // Railgun's tokens join Privacy Pools' in the one Private block:
+        // the same symbol, summed.
         let privateParts = privatelyOn ? [await pooledRead, await railgunRead, await aztecRead] : []
         let privately = privateParts.flatMap(\.venues)
         let privateAsOf = privateParts.compactMap(\.asOf).min()
-        // What your account has lent on Aave, Round-ups included (prd §1695):
+        // What your account has lent on Aave, Round-ups included:
         // counted where Private is, the same way, so Tokens, Lent and Private
         // add up to this number. Zerion leaves the aTokens out and
         // `collectCandidates` drops them from Alchemy's read: never twice.
         // A missed Aave read stands on Lent's last reading, and dates the
-        // number (prd §1697): a dated number may be shown, never as current.
+        // number: a dated number may be shown, never as current.
         let (lent, lentAsOf) = await lentRead
         WalletPerf.current(ms: Date().timeIntervalSince(perfT0) * 1000,
                            holdingsMs: perfHoldings.timeIntervalSince(perfT0) * 1000,
@@ -2641,7 +2640,7 @@ enum WalletIngest {
         portfolio.unpricedCash = unpricedCash
         if let lentAsOf { portfolio.asOf = min(portfolio.asOf ?? lentAsOf, lentAsOf) }
         if let privateAsOf { portfolio.asOf = min(portfolio.asOf ?? privateAsOf, privateAsOf) }
-        // What the total leaves out (prd §1078). Combined read only, as the
+        // What the total leaves out. Combined read only, as the
         // cash and Privy themselves are.
         if combined {
             portfolio.owed = WalletCash.owed()
@@ -2654,10 +2653,10 @@ enum WalletIngest {
         // builds its doc by indexing INTO `groups`, so with none to index a
         // portfolio that's real (exchange balances) would otherwise
         // fall through to an empty, broken `root = Stack([])` document.
-        // Yours with private money is two places too (prd §1590).
+        // Yours with private money is two places too.
         if address == nil || !privately.isEmpty || !lent.isEmpty, groups.count + (exchange.isEmpty ? 0 : 1) + (cash.isEmpty ? 0 : 1)
             + (privy.isEmpty ? 0 : 1) + (privately.isEmpty ? 0 : 1) + (lent.isEmpty ? 0 : 1) > 1 || groups.isEmpty, !portfolio.isEmpty {
-            // NO TITLE AND NO SUBLINE (2026-08-22, prd §447) — the map draws
+            // NO TITLE AND NO SUBLINE (2026-08-22) — the map draws
             // bare, and both empties are load-bearing rather than tidying.
             //
             // The title was "What you hold", chosen on 2026-07-21 over
@@ -2687,8 +2686,8 @@ enum WalletIngest {
             // a renderer change. And this composer is feed-only — Home and the
             // Today brief build their own `TagMap` documents, where the title
             // is the only label there is and must stay.
-            // The line carries the total the room's crown reads (prd §953) —
-            // it was "" and the true-area treemap (§939) never drew for the
+            // The line carries the total the room's crown reads —
+            // it was "" and the true-area treemap never drew for the
             // combined portfolio; `GenTagMap` hides it where the crown draws.
             return (read: (doc: holdingsDoc(portfolio, appsApart: combined), portfolio: portfolio), failed: false, readAt: readAt)
         }
@@ -2714,7 +2713,7 @@ enum WalletIngest {
     /// Railgun and Aztec took 5–10 s of the phone's total, behind a cold price
     /// read and Railgun's engine start. Past `LendMove.totalWait` the total
     /// stands on each place's last reading (`standing`, nothing asked),
-    /// dated once it is older than the window stamp (§825), and the read
+    /// dated once it is older than the window stamp, and the read
     /// finishes behind it for the next pass. Never cancelled.
     private static func privateWithin(
         _ read: @escaping @MainActor () async -> [(symbol: String, usd: Double, holderID: String, label: String)],
@@ -2737,8 +2736,8 @@ enum WalletIngest {
     }
 
     /// One map over a whole portfolio — the combined read's, and an app's
-    /// slice of it when the menu picks one (prd §1048b).
-    /// The Holdings box: cut by section (prd §1698), `appsApart` on All,
+    /// slice of it when the menu picks one.
+    /// The Holdings box: cut by section, `appsApart` on All,
     /// where Apps stands beside Tokens. Its count is the Tokens section's.
     static func holdingsDoc(_ portfolio: WalletPortfolio, appsApart: Bool) -> [String] {
         let line = subline(totalUSD: portfolio.totalUSD,
@@ -2764,7 +2763,7 @@ enum WalletIngest {
     /// `topHoldingsByWallet()` read comes back empty (offline / rate-limited)
     /// but the wallet has synced at least once before. Each group is stamped
     /// `stale` with the sample's own time, so a caller can mark it "as of Xh
-    /// ago" and never claim a cached number is current (§83). The cells carry
+    /// ago" and never claim a cached number is current. The cells carry
     /// no tap routes — a sample stores only symbol→USD, not per-token
     /// addresses — so a stale cell shows its magnitude but doesn't open a
     /// chart; that's the honest limit of last-known data. Empty when no wallet
@@ -2817,7 +2816,7 @@ enum WalletIngest {
     }
 
     /// The same read, plus HOW MANY watched wallets could not be reached at
-    /// all (prd §825). `topHoldingsByWallet` collapses "reached, holds
+    /// all. `topHoldingsByWallet` collapses "reached, holds
     /// nothing" and "couldn't reach the chain" into the same absent group,
     /// which is right for a caller that only wants to draw what it has — and
     /// wrong for the one caller that has to decide whether a blank room means
@@ -2961,7 +2960,7 @@ enum WalletIngest {
     }
 
     /// One address that is NOT on the watch list, read for what it holds
-    /// (prd §803c: a Privy app's wallet). The same funnel, cache, floor and
+    /// (a Privy app's wallet). The same funnel, cache, floor and
     /// spam rules as a watched wallet — and deliberately none of a watched
     /// wallet's side effects: no value sample, no book entry, and it never
     /// counts against §170's cap. nil = the chain could not be reached, which
@@ -2974,7 +2973,7 @@ enum WalletIngest {
         guard !DemoMode.isActive else { return nil }
         guard !networks(for: address).isEmpty else { return (0, [:]) }
         // The same candidates, prices and backstop as a watched wallet — and a
-        // CENT floor, unconditionally (§803j, measured). An app wallet holds
+        // CENT floor, unconditionally (measured). An app wallet holds
         // pocket change by design: Privy Home read $1.37, $1.00 and $0.96 for
         // the user's three funded apps, and the $1.99 line zeroed every one, so
         // the room said $0.00 over money the person could see. The spam defence
@@ -3042,11 +3041,11 @@ enum WalletIngest {
         // screen's own holdings/treemap moved to the Feed (2026-07-20) —
         // tapping ETH landed on wallet management, not anything about ETH.
         var routeBySymbol: [String: (usd: Double, route: String)] = [:]
-        // Each symbol's contracts apart (prd §1591): a spam token wearing a
+        // Each symbol's contracts apart: a spam token wearing a
         // real symbol sums into the real one's row, so a hide must be able
         // to take the one contract and leave the rest.
         var parts: [String: [String: Double]] = [:]
-        // How many tokens each contract holds (prd §1954), beside its
+        // How many tokens each contract holds, beside its
         // dollars. A contract any read of which came without a count has
         // none: a partial count presented as the whole is §83's failure.
         var amounts: [String: [String: Double]] = [:]
@@ -3104,14 +3103,14 @@ enum WalletIngest {
     /// null for nearly everything, so the cell string carries no icon data. A
     /// routed cell trails "@t:chain:address" (stripped by KindCountRow.parse,
     /// never shown) so a tap can open that token's chart. "@v:" carries the
-    /// position's display value (prd §145, 2026-07-21): the cell states the
+    /// position's display value (2026-07-21): the cell states the
     /// number its area encodes — the area says "big", the number says how big.
     /// Compact form only, so the marker never contains a space (the parser
     /// slices it as one token).
     static func treemapCells(bySymbol: [String: Double],
                              routes: [String: String]) -> [String] {
         let sorted = bySymbol.sorted { $0.value > $1.value }
-        // **THE TAIL IS ONE CELL (prd §939).** Everything past the top five
+        // **THE TAIL IS ONE CELL.** Everything past the top five
         // rides one "@other" cell, so the holdings treemap can size every tile
         // by its true share of the whole — the top five alone would call a
         // 60% holding 97%.
@@ -3119,11 +3118,11 @@ enum WalletIngest {
         let other = rest > 0 ? ["\(HoldingsTreemapLayout.otherID) \(treemapWeight(rest))\(exactMarker(rest))"] : []
         return sorted.prefix(5)
             .map { sym, usd in
-                // A last reading (prd §825) keeps no routes, so a native coin
-                // takes its wrapped token's by symbol (prd §1595): ETH charted
+                // A last reading keeps no routes, so a native coin
+                // takes its wrapped token's by symbol: ETH charted
                 // on a fresh read and opened nothing on a stale one.
                 let route = (routes[sym] ?? nativeRoute[sym.uppercased()]).map { " @t:\($0)" } ?? ""
-                // A spoofed symbol (prd §160) is marked HERE, on the display
+                // A spoofed symbol is marked HERE, on the display
                 // cell, never on the `bySymbol` key it came from — the key is
                 // the token's identity and is persisted in value samples. The
                 // symbol keeps its real spelling; the glyph is added, nothing
@@ -3156,7 +3155,7 @@ enum WalletIngest {
     /// its tile and $417 in the list).** The weight is a whole number in
     /// square-root space, so a tile that read its money back off it was off
     /// by a dollar; " @u:<dollars>" carries the exact figure, never shown in
-    /// the cell (§491), read by the box's pressed reading alone.
+    /// the cell, read by the box's pressed reading alone.
     static func exactMarker(_ usd: Double) -> String {
         usd.isFinite && usd > 0 ? " @u:" + String(format: "%.2f", usd) : ""
     }
@@ -3170,7 +3169,7 @@ enum WalletIngest {
         let contract: String?
         let network: String
         let usd: Double
-        /// How many TOKENS, not dollars (2026-08-03, prd §292) — the divisor
+        /// How many TOKENS, not dollars (2026-08-03) — the divisor
         /// that turns an allowance into a share of what's actually there, for
         /// `WalletApprovalExposure`. Optional so a cache entry written before
         /// this field existed still decodes (synthesized `Codable` uses
@@ -3203,7 +3202,7 @@ enum WalletIngest {
         let owner: String
         var price: Double?
         /// Whether the arm that produced this had ALREADY dropped spam server
-        /// side (prd §826) — true off Zerion (`filter[trash]=only_non_trash`),
+        /// side — true off Zerion (`filter[trash]=only_non_trash`),
         /// false off Alchemy's Portfolio endpoint, which has no equivalent.
         /// Per candidate rather than per read, because one read can now mix
         /// both arms: Zerion for the chains it maps, Alchemy for the ones it
@@ -3268,7 +3267,7 @@ enum WalletIngest {
         /// every concurrent caller then shares). The actor's serialization is
         /// what makes the check-then-register step race-free — there is no await
         /// between reading `inFlight` and writing it.
-        /// With WHEN they were read (prd §1722): a hit is the entry's own
+        /// With WHEN they were read: a hit is the entry's own
         /// time, so the number drawn from it can say "as of 4m ago" rather
         /// than stand as current (user: "it's often wrong at first").
         func tokens(key: String, fetch: @Sendable @escaping () async -> [HeldToken]?) async -> (tokens: [HeldToken], at: Date)? {
@@ -3282,7 +3281,7 @@ enum WalletIngest {
             // Measured on the owner's phone: Home's total waited 9.1 s for
             // this read after ten minutes away, everything else in it 0.04 s.
             // The entry is the reading of yours already on disk; its own time
-            // goes with it (prd §1722, §825), and when the read lands it is
+            // goes with it, and when the read lands it is
             // stored and `holdingsRevision` re-totals Home. Past the floor,
             // or with nothing stored, the total waits, as before.
             if let e = entry(key), e.at.timeIntervalSinceNow > -Self.standsFor {
@@ -3315,7 +3314,7 @@ enum WalletIngest {
             inFlight[key] = nil
             // A nil (nothing reached) is never stored, so a rate-limited or
             // offline miss isn't remembered and stays free to heal next try.
-            // An empty read is never kept (prd §1592): the window outlives a
+            // An empty read is never kept: the window outlives a
             // relaunch, so one wrong "holds nothing" stood ten minutes over
             // your account however often you opened the app again.
             if let result, !result.tokens.isEmpty { store(key, Entry(tokens: result.tokens, at: result.at)) }
@@ -3361,7 +3360,7 @@ enum WalletIngest {
             UserDefaults.standard.removeObject(forKey: Self.storeKey)
         }
 
-        /// **A TRANSFER THAT LANDED IS NEWS ABOUT THE STATE (prd §1722).**
+        /// **A TRANSFER THAT LANDED IS NEWS ABOUT THE STATE.**
         /// The window's own rule — holdings are a state, dated not wrong —
         /// held until the transactions pass landed the very transfer that
         /// changed the balance and the window kept serving the figure from
@@ -3390,7 +3389,7 @@ enum WalletIngest {
         }
 
         /// The newest read of every address set, whatever its age, never a
-        /// fetch — Markets' "You hold" line (prd §1081) speaks only of what
+        /// fetch — Markets' "You hold" line speaks only of what
         /// the Wallet already read.
         func lastKnown() -> [HeldToken] {
             var all = fresh
@@ -3412,10 +3411,10 @@ enum WalletIngest {
     }
 
     /// What the Wallet last read you hold, in dollars, by lowercased contract
-    /// and by symbol (native coins carry no contract). Never a network read
-    /// (prd §1081): Markets says "You hold" only from a reading already made.
+    /// and by symbol (native coins carry no contract). Never a network read:
+    /// Markets says "You hold" only from a reading already made.
     /// The same last reading as a list, biggest first — the Add sheet's
-    /// "From your Wallet" (prd §1081). Holdings under a dollar are dust.
+    /// "From your Wallet". Holdings under a dollar are dust.
     static func lastKnownHoldings() async -> [(symbol: String, contract: String?, network: String, usd: Double)] {
         var merged: [String: (symbol: String, contract: String?, network: String, usd: Double)] = [:]
         for token in await HoldingsCache.shared.lastKnown() {
@@ -3427,7 +3426,7 @@ enum WalletIngest {
     }
 
     /// One address's last reading, unmerged: what Move's sentence offers to
-    /// spend (prd §1438). Never a network read.
+    /// spend. Never a network read.
     static func lastKnownHoldings(owner: String) async -> [(symbol: String, contract: String?, network: String, usd: Double, amount: Double?)] {
         let key = owner.lowercased()
         return await HoldingsCache.shared.lastKnown()
@@ -3454,7 +3453,7 @@ enum WalletIngest {
 
     /// Drops the holdings window of every wallet in `addresses` and tells the
     /// Wallet room to read again (`WalletStore.holdingsRevision`), once a
-    /// transfer landed at one of them (prd §1722). Nothing moves when no
+    /// transfer landed at one of them. Nothing moves when no
     /// entry named them.
     static func invalidateHoldings(addresses: [String]) async {
         guard await HoldingsCache.shared.invalidate(addresses: addresses) else { return }
@@ -3507,7 +3506,7 @@ enum WalletIngest {
         await fetchHeldTokensDated(addresses: addresses)?.tokens
     }
 
-    /// The same read, with WHEN it was made (prd §1722): the window's time on
+    /// The same read, with WHEN it was made: the window's time on
     /// a hit, now on a live read. The watched wallets' groups carry it so the
     /// crown can date a windowed figure.
     private static func fetchHeldTokensDated(addresses: [String]) async -> (tokens: [HeldToken], at: Date)? {
@@ -3588,7 +3587,7 @@ enum WalletIngest {
         // key's rate limits — the two the backstop exists to cover).
         let priced = await priceSPL(candidates)
         let backstopped = await backstopPrices(priced)
-        // A NATIVE BALANCE WITH NO PRICE IS A READ THAT FAILED (prd §828).
+        // A NATIVE BALANCE WITH NO PRICE IS A READ THAT FAILED.
         let touched = Set(backstopped.filter { $0.amount > 0 }.map(\.network))
         let pricedOn = Set(backstopped.filter { ($0.price ?? 0) > 0 }.map(\.network))
         let heldNative = Set(backstopped.filter { $0.contract == nil && $0.amount > 0 }.map(\.network))
@@ -3616,7 +3615,7 @@ enum WalletIngest {
                              network: c.network, usd: usd, amount: c.amount,
                              owner: c.owner)
         }
-        // **A COIN HELD AND PRICED NOWHERE IS NOT "HOLDS NOTHING" (prd §828).**
+        // **A COIN HELD AND PRICED NOWHERE IS NOT "HOLDS NOTHING".**
         // Every price source missing at once left a wallet with ETH reading
         // as empty: cached for the window, and never `.unreachable`, so the
         // last-known reading could not stand in and the page said "Nothing
@@ -3684,7 +3683,7 @@ enum WalletIngest {
     /// real read builds. `reached` is false only when NOTHING was reachable at
     /// all (the nil the caller turns into "couldn't reach the chain").
     ///
-    /// **ZERION FIRST IS A UNION, NOT AN EITHER/OR (prd §826).** Zerion
+    /// **ZERION FIRST IS A UNION, NOT AN EITHER/OR.** Zerion
     /// answering used to end the read, and Alchemy's body was built only when
     /// Zerion was UNREACHED — so a chain Zerion does not map could never be
     /// read at all while Zerion was up. Robinhood Chain is exactly that chain,
@@ -3700,7 +3699,7 @@ enum WalletIngest {
     /// selected chains it does NOT, in the same pass. That second call happens
     /// only when such a chain is switched on, so nobody pays for a chain they
     /// do not follow.
-    /// **WHAT IS LENT IS NOT A TOKEN (prd §1695).** Every arm's holdings,
+    /// **WHAT IS LENT IS NOT A TOKEN.** Every arm's holdings,
     /// less the Aave markets' aTokens Lend pins: Zerion already leaves them
     /// out (`only_simple`), Alchemy lists them as plain ERC-20s, and Lent
     /// counts your account's in the total once.
@@ -3728,7 +3727,7 @@ enum WalletIngest {
                 .intersection(alchemyNetworks)
             // **ASKED BESIDE ZERION, AND PRICED AT ONCE (2026-12-10).** The
             // blind chains' rows are the unpriced ones (Robinhood: Alchemy
-            // prices none of it, §828), so their DeFiLlama and pool asks were
+            // prices none of it), so their DeFiLlama and pool asks were
             // the price stage's 3–4 s, run only after Zerion's 4–5 s over Tor.
             // Now they overlap. Every wallet is asked here once; a wallet
             // Zerion then does not answer has its full Alchemy read LESS these
@@ -3752,7 +3751,7 @@ enum WalletIngest {
             let b = await early
             if z.reached {
                 // A wallet Zerion did not answer (a refusal past the lane's
-                // retries, prd §934) is asked on Alchemy for EVERY chain it
+                // retries) is asked on Alchemy for EVERY chain it
                 // routes — it was skipped here before, and one wallet's
                 // holdings vanished from the total while the others' stood.
                 var out = z.candidates
@@ -3777,7 +3776,7 @@ enum WalletIngest {
     /// Robinhood: the user's wallet held ~$185 of MUSEGOD there and Zerion's
     /// `/positions` returned the chain without it, trash filter or not — its own
     /// chart dropped the token the same day. Alchemy lists every balance there
-    /// unpriced (§828), and `DexPrices` prices what has a deep enough pool.
+    /// unpriced, and `DexPrices` prices what has a deep enough pool.
     /// Every entry costs one Alchemy Portfolio call per holdings pass for
     /// anyone following the chain.
     static let zerionOmits: Set<String> = ["robinhood-mainnet"]
@@ -3813,11 +3812,11 @@ enum WalletIngest {
         var moves: [(owner: String, read: HoldingMoves.Read)] = []
         var answered: [String] = []
         for (i, result) in holdings.enumerated() {
-            guard let result else {   // this wallet unreached — Alchemy asks for it (§934), the set stands
+            guard let result else {   // this wallet unreached — Alchemy asks for it, the set stands
                 unreached.append(routed[i].address)
                 continue
             }
-            // An empty answer is checked, never believed alone (prd §1592): a
+            // An empty answer is checked, never believed alone: a
             // wallet Zerion has not indexed reads as holding nothing, and a
             // phone that just made an account is exactly that wallet.
             guard !result.isEmpty else {
@@ -3828,16 +3827,16 @@ enum WalletIngest {
             answered.append(routed[i].address)
             let allowed = routed[i].networks
             for h in result where allowed.contains(h.network) {
-                // The mark this read named, into the book (prd §931) — the
+                // The mark this read named, into the book — the
                 // same cleaned symbol the cell will be keyed by.
                 if let icon = h.iconURL { icons.append((symbol: clean(h.symbol), url: icon)) }
-                // The day's move, for the Holdings box (prd §1090), keyed by
+                // The day's move, for the Holdings box, keyed by
                 // the same cleaned symbol the tile is.
                 if let change = h.change1d, let price = h.price {
                     moves.append((owner: routed[i].address,
                                   read: .init(symbol: clean(h.symbol), usd: h.amount * price, change: change)))
                 }
-                // `clean`, not the raw symbol (fixed 2026-07-21, prd §160):
+                // `clean`, not the raw symbol (fixed 2026-07-21):
                 // this arm is the PRIMARY holdings read now, and it was the
                 // one path that skipped the shared label rule — so a spoofed
                 // symbol reached the treemap unmarked here while the Alchemy
@@ -3887,7 +3886,7 @@ enum WalletIngest {
             let asked = Set(chunk.flatMap { $0.networks }).subtracting(refused)
             guard !asked.isEmpty else { continue }
             var rows = await portfolioTokens(url, chunk: chunk, networks: asked)
-            // ONE CHAIN MAY NOT TAKE THE OTHERS WITH IT (prd §825). A body
+            // ONE CHAIN MAY NOT TAKE THE OTHERS WITH IT. A body
             // naming several networks that the endpoint REJECTS is the shape
             // that empties a person's whole treemap — every wallet, every
             // chain, over one chain nobody has proven — so it is asked again
@@ -3923,7 +3922,7 @@ enum WalletIngest {
                     for network in refusals { await RefusedNetworks.shared.mark(network) }
                 }
             } else if rows.refused, let only = asked.first, asked.count == 1 {
-                // A ONE-CHAIN BODY THAT IS REJECTED NAMES ITS CHAIN (prd §827).
+                // A ONE-CHAIN BODY THAT IS REJECTED NAMES ITS CHAIN.
                 // §825 only recorded a refusal when a SIBLING answered, which is
                 // right for a mixed body and leaves the most informative case on
                 // the floor: the union pass (`collectCandidates`) asks Alchemy
@@ -3974,7 +3973,7 @@ enum WalletIngest {
     /// `collectCandidatesAlchemy` isolates on; a later page dropping simply
     /// ends the walk with what already landed, exactly as before.
     ///
-    /// Split out of `collectCandidatesAlchemy` (prd §825) so the whole-body
+    /// Split out of `collectCandidatesAlchemy` so the whole-body
     /// read and the one-network-at-a-time retry are the same request made
     /// twice rather than two spellings that can drift.
     private static func portfolioTokens(
@@ -4026,7 +4025,7 @@ enum WalletIngest {
     /// fast. Total added wait is bounded (~2s worst case) so an offline device
     /// still falls through to the last-known card quickly rather than hanging.
     ///
-    /// The STATUS rides out with the page (prd §825) because the caller has to
+    /// The STATUS rides out with the page because the caller has to
     /// tell a refusal from an outage: a 4xx that is not a 429 is the endpoint
     /// understanding the body and rejecting it — the shape that means one of
     /// the chains named in it is not served — while a 0, a 429 or a 5xx is
@@ -4110,7 +4109,7 @@ enum WalletIngest {
     /// whole wallet's misses go out in one batched request that doesn't ride
     /// the shared Alchemy key.
     ///
-    /// **A NATIVE COIN IS ASKED FOR THROUGH ITS WRAPPED FORM (prd §828).**
+    /// **A NATIVE COIN IS ASKED FOR THROUGH ITS WRAPPED FORM.**
     /// Its row has no contract, so it used to be skipped here outright — and
     /// Alchemy answers some chains with no price at all (Robinhood: 25 rows,
     /// 0 priced, the ETH included), so the coin a wallet holds most of was
@@ -4215,8 +4214,8 @@ enum WalletIngest {
     #if DEBUG
     /// The `-defillamaProbe <address>` walk: for one wallet, how many held
     /// tokens Alchemy leaves unpriced and how many DeFiLlama then rescues — the
-    /// backstop's whole reason to exist, measured end-to-end on a real wallet
-    /// (prd §115). Reuses `collectCandidates` + `priceSPL`, so it exercises the
+    /// backstop's whole reason to exist, measured end-to-end on a real wallet.
+    /// Reuses `collectCandidates` + `priceSPL`, so it exercises the
     /// exact path `fetchHeldTokens` runs, then reports the backstop's verdict
     /// per still-unpriced mint. Reads only.
     static func backstopDiagnostic(address: String) async -> [String] {
@@ -4271,7 +4270,7 @@ enum WalletIngest {
     static func heldPricedContracts(addresses: [String]) async -> Set<String>? {
         guard let tokens = await fetchHeldTokens(addresses: addresses) else { return nil }
         // Each entry normalised the way its OWN family compares, because this
-        // set meets BOTH now (prd §86). An EVM leg's contract arrives
+        // set meets BOTH now. An EVM leg's contract arrives
         // lowercased and its hex is case-insensitive, so folding case is free.
         // A Solana mint is base58, where case IS the address: lowercasing one
         // would match nothing and quietly filter every real SPL receipt out as
@@ -4283,7 +4282,7 @@ enum WalletIngest {
     }
 
     /// The same allowlist keyed by OWNER (lowercased address) — the approvals
-    /// spam filter's shape (prd §84): a fake Approval event naming wallet A
+    /// spam filter's shape: a fake Approval event naming wallet A
     /// must not ride on wallet B's real holding, so the pooled set isn't
     /// allowed there. Entries are normalised per family exactly like
     /// `heldPricedContracts` (EVM lowercased, Solana mints case-preserved);
@@ -4303,7 +4302,7 @@ enum WalletIngest {
     }
 
     /// What one wallet actually holds of one token — symbol, dollars and token
-    /// units (2026-08-03, prd §292). `WalletApprovalExposure`'s pricing half:
+    /// units (2026-08-03). `WalletApprovalExposure`'s pricing half:
     /// an unlimited grant reaches all of `usd`, a capped one reaches the share
     /// its allowance covers, and a token the wallet doesn't hold reaches
     /// nothing.
@@ -4346,7 +4345,7 @@ enum WalletIngest {
     /// present means that (address, chain) was read successfully — a missing key
     /// is "couldn't read", so the caller fails OPEN (an NFT on an unread chain
     /// is never dropped).
-    /// A PROJECTION of `WalletNFTShelf.collections` since 2026-08-15 (prd §387),
+    /// A PROJECTION of `WalletNFTShelf.collections` since 2026-08-15,
     /// not a read of its own — same endpoint, same five chains, same
     /// "address|network" keys, same fail-open contract, and now the same cached
     /// bytes the NFT picker draws its list from. The response has always
@@ -4360,7 +4359,7 @@ enum WalletIngest {
     }
 
     /// The collections OpenSea has SAFELISTED, as `NFTPickKey` keys, flattened
-    /// across every watched wallet (2026-08-26, prd §481).
+    /// across every watched wallet (2026-08-26).
     ///
     /// A THIRD projection of the same cached `WalletNFTShelf.collections` bytes
     /// `ownedNFTContracts` and the picker already share — no request of its own,
@@ -4390,7 +4389,7 @@ enum WalletIngest {
     }
 
     /// How many transaction receipts one pass will buy to answer "did you send
-    /// this?" (prd §481).
+    /// this?".
     ///
     /// A budget rather than a limit on what is judged: reads are keyless (the
     /// measured public RPC pool, zero Alchemy credits) and paced, but a wallet
@@ -4417,7 +4416,7 @@ enum WalletIngest {
     static var nftReceiptBudgetForProbe: Int { nftReceiptBudget }
 
     /// Which of this pass's received-NFT transactions the wallet actually SENT,
-    /// keyed "network|hash|address" (2026-08-26, prd §481).
+    /// keyed "network|hash|address" (2026-08-26).
     ///
     /// One `eth_getTransactionReceipt` per candidate on the same measured
     /// public hosts `WalletGas` already reads — keyless, so this costs no
@@ -4589,7 +4588,7 @@ enum WalletIngest {
     }
 
     /// Whether `address` sent transaction `hash` on `network` — nil when the
-    /// receipt could not be read at all (prd §481).
+    /// receipt could not be read at all.
     ///
     /// The nil and the false are DIFFERENT ANSWERS and the split is the whole
     /// point: nil is "we don't know", which keeps the row, and false is
@@ -4621,7 +4620,7 @@ enum WalletIngest {
         // network (the L1) that would route a HyperEVM token's chart at the
         // wrong book.
         "hyperliquid-mainnet": "hyperevm", "monad-mainnet": "monad",
-        // Measured 2026-09-16 (prd §788): Dexscreener lists WLD's pairs under
+        // Measured 2026-09-16: Dexscreener lists WLD's pairs under
         // `worldchain`; GeckoTerminal spells the same chain `world-chain`,
         // which `TokenChart.geckoTerminalNetwork` translates.
         "worldchain-mainnet": "worldchain",
@@ -4636,9 +4635,9 @@ enum WalletIngest {
     /// form trades on the same pools at the same price, so a native
     /// holdings cell can open a real chart through it instead of dead-ending
     /// on the Wallet screen — and the backstop prices an unpriced native coin
-    /// through it (`backstopPrices`, prd §828). `robinhood-mainnet` has no
+    /// through it (`backstopPrices`). `robinhood-mainnet` has no
     /// `chainSlug` entry (no Dexscreener coverage), so it stays routeless.
-    /// A native coin's chart route by SYMBOL (prd §1595), for cells drawn
+    /// A native coin's chart route by SYMBOL, for cells drawn
     /// from a last reading, which keeps symbols and dollars only. Each is the
     /// wrapped token on its home chain, from `wrappedNativeContract` and
     /// `CoinFollow.wrapped` (WBTC for BTC); a symbol the map never names stays
@@ -4669,7 +4668,7 @@ enum WalletIngest {
         // World Chain is OP-stack, so WETH sits at the predeploy — read back
         // off the chain via `symbol()` (2026-09-16, "WETH"), not assumed.
         "worldchain-mainnet": "0x4200000000000000000000000000000000000006",
-        // Robinhood's WETH (2026-09-19, prd §828) — Alchemy's metadata names
+        // Robinhood's WETH (2026-09-19) — Alchemy's metadata names
         // it WETH and DeFiLlama prices it at ETH's price (0.99 confidence).
         // It is here for the native backstop, not a chart: Robinhood has no
         // `chainSlug`, so its cells stay routeless.
@@ -4819,7 +4818,7 @@ enum WalletIngest {
     ///
     /// Note what the filter does NOT do: `isLetter` is true for Cyrillic and
     /// Greek, so a confusable symbol passes through untouched and paints
-    /// "ÚЅDС" across a treemap cell at display size — the spoof (prd §160) in
+    /// "ÚЅDС" across a treemap cell at display size — the spoof in
     /// a bigger font than the row that started the hunt. That warning is
     /// added in `treemapCells`, NOT here: this return value is an IDENTITY,
     /// not a label — it keys `bySymbol`, `routeBySymbol`, and the holdings
@@ -4845,7 +4844,7 @@ enum WalletIngest {
         return String(format: "%.4f", v)
     }
 
-    /// ONE formatter, not one per call (PERF, prd §628): `format` titles every
+    /// ONE formatter, not one per call (PERF): `format` titles every
     /// wallet and Solana row in the feed, so this ran per row per render for
     /// any amount over a thousand. Thread-safe for formatting since iOS 7,
     /// never mutated after this.

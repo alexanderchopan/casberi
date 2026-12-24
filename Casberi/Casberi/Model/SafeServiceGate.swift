@@ -2,7 +2,7 @@ import Foundation
 import os
 
 /// Every read of Safe's Transaction Service goes through here, so a refused
-/// read is never mistaken for an empty answer (prd §789).
+/// read is never mistaken for an empty answer.
 ///
 /// **What was measured (2026-09-16).** `api.safe.global/tx-service/<seg>/…`
 /// answered every keyless call with `429 {"error_msg":"Monthly quota
@@ -48,13 +48,13 @@ enum SafeServiceGate {
 
     /// v2 since 2026-09-18: a v1 close was written by `api.safe.global`'s
     /// monthly-quota 429, whose reset ran days out. Every read moved to the
-    /// Client Gateway (§789b), but a shut gate sends nothing, so nothing could
+    /// Client Gateway, but a shut gate sends nothing, so nothing could
     /// reopen it and the Safe room said the limit was used up for days. A new
     /// key forgets the old host's closes; the gateway's own are ~60s.
     private static let defaultsKey = "wallet.safe.serviceGate.v2"
 
     /// Held only for the in-memory fold. The `UserDefaults` write happens
-    /// after the lock is released, through `DefaultsWrite` (prd §721).
+    /// after the lock is released, through `DefaultsWrite`.
     private static let lock = OSAllocatedUnfairLock<Ledger>(initialState: {
         guard let data = UserDefaults.standard.data(forKey: defaultsKey),
               var saved = try? JSONDecoder().decode(Ledger.self, from: data)

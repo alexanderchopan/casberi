@@ -17,7 +17,7 @@ final class BridgeStore {
         didSet { persist() }
     }
 
-    /// Whether `bridges` stands on the saved list (prd §1361). False when
+    /// Whether `bridges` stands on the saved list. False when
     /// the launch found none: a fresh install, or a launch that could not
     /// READ the saved list yet. iOS can start the app before the phone's
     /// first unlock (prewarming), when the defaults read as empty; the next
@@ -65,7 +65,7 @@ final class BridgeStore {
     }
 
     /// Reads the saved list once it can be read, keeping any seat this run
-    /// registered before then (prd §1361). Called before every write, at
+    /// registered before then. Called before every write, at
     /// every foreground sweep, and when the phone unlocks.
     func hydrateIfNeeded() {
         guard !hydrated, Self.defaultsReadable else { return }
@@ -99,7 +99,7 @@ final class BridgeStore {
     /// BridgeApp otherwise. Returns true when the bridge is new — callers
     /// celebrate first connections, not re-syncs.
     ///
-    /// **`can` DEFAULTS TO NOTHING (prd §799).** It is drawn in one place,
+    /// **`can` DEFAULTS TO NOTHING.** It is drawn in one place,
     /// `BridgeDetailScreen`, and only a seat with no routed screen lands
     /// there — the demo's. A seat with its own screen may pass sentences, but
     /// nobody will read them, which is how `TokenBridge.canLine` came to hold
@@ -120,7 +120,7 @@ final class BridgeStore {
     /// connect ends in proof; the default is the sync fact.
     func reconnect(_ id: String, proof: String? = nil) {
         guard let i = bridges.firstIndex(where: { $0.id == id }) else { return }
-        // ONE write, and none when nothing changed (prd §670, 2026-09-10).
+        // ONE write, and none when nothing changed (2026-09-10).
         // Two subscript writes here were two `bridges` mutations per sync
         // that landed — each a JSON encode into defaults (`didSet`) and an
         // invalidation of every view reading the list — for a seat that was
@@ -151,7 +151,7 @@ final class BridgeStore {
         bridges[i].statusLine = statusLine
     }
 
-    /// Renames a seat's record in place (2026-09-06, prd §629). A bridge is
+    /// Renames a seat's record in place (2026-09-06). A bridge is
     /// found by NAME on every catalog read (`registerConnected`, the Apps
     /// rows), so a catalog rename without this leaves the seat looking
     /// disconnected while its credentials and rows are all still here. Also
@@ -169,7 +169,7 @@ final class BridgeStore {
     }
 
     /// Renames every record whose name has a current one, then keeps ONE
-    /// record per name (prd §1147): the first that is not paused, else the
+    /// record per name: the first that is not paused, else the
     /// first. Writes `bridges` once, and only when something changed.
     func convergeNames(_ current: (String) -> String) {
         guard let out = Self.converged(bridges, current: current) else { return }
@@ -218,7 +218,7 @@ final class BridgeStore {
     }
 
     /// One catalog seat that RIDES the watched wallets — no account, no key,
-    /// no connect switch (prd §207).
+    /// no connect switch.
     private struct WalletSeat {
         let id: String
         let name: String
@@ -248,7 +248,7 @@ final class BridgeStore {
     /// Peer (no seat since 2026-12-05) and Privacy Pools moved onto that rule on 2026-07-30. They shipped
     /// with the §207 mirror — lit for ANY watched wallet — which claimed a
     /// relationship most people don't have, and made the seat wallpaper for
-    /// the ones who do. Gnosis Pay (§222, removed §1318) and Safe already
+    /// the ones who do. Gnosis Pay (removed §1318) and Safe already
     /// diverged this way;
     /// now there is one rule instead of two, and five more protocols the app
     /// already reads (Aave, Morpho, Hyperliquid, Aerodrome, Uniswap) can wear
@@ -265,7 +265,7 @@ final class BridgeStore {
                          "Amounts and timing only — the merchant never reaches the chain.",
                          "Read-only — never spends, tops up, or changes a spending cap."]),
         // Counted in CARDS. The second line is the one this seat cannot leave
-        // out (prd §1311): the card settles once a day, so the feed is a day's
+        // out: the card settles once a day, so the feed is a day's
         // total, never a purchase — a person must not expect one row a tap.
         WalletSeat(id: "plasmaone", name: "Plasma One",
                    count: { PlasmaOneCard.evidence.count(in: $0) }, noun: "card",
@@ -309,8 +309,8 @@ final class BridgeStore {
         // already registered one.)
     ]
 
-    /// Retire an Apple Intelligence seat this build can no longer honour
-    /// (prd §838). Build 633 shipped the seat reachable on any iOS 27 phone —
+    /// Retire an Apple Intelligence seat this build can no longer honour.
+    /// Build 633 shipped the seat reachable on any iOS 27 phone —
     /// `cloudAvailable` asked Apple's `availability`, which answers about the
     /// DEVICE and never about whether this build holds the managed
     /// entitlement — so people turned it on and the first question crashed the
@@ -364,7 +364,7 @@ final class BridgeStore {
             let n = seat.count(watched)
             guard n > 0 else { remove(seat.id); continue }
             let proof: String = switch seat.noun {
-            // **THE NOUN IS `address`, NOT `wallet` (prd §747, user: "it
+            // **THE NOUN IS `address`, NOT `wallet` (user: "it
             // should always say watching addresses").** The model has always
             // called it that — `WalletStore.WatchedAddress` — and the door
             // that fills this list says `Follow address`. The seat key stays
@@ -407,7 +407,7 @@ final class BridgeStore {
         }
     }
 
-    /// Puts back the seats a lost list dropped (prd §1361), once: every app
+    /// Puts back the seats a lost list dropped, once: every app
     /// that brought in something of yours in the last two weeks is still
     /// connected, because a sweep reads the app's own credential, never its
     /// seat — the feed kept filling while Library said 0. A seat lands here
@@ -468,7 +468,7 @@ final class BridgeStore {
         "Fileverse": "fileverse", "Privy": "privy",
     ]
 
-    /// Whether this seat's key travels through iCloud Keychain (prd §1162) —
+    /// Whether this seat's key travels through iCloud Keychain —
     /// a static table read, never the Keychain, so a body may ask it.
     static func syncsKey(seatID: String) -> Bool {
         keyedSeats.contains { $0.id == seatID }
@@ -484,8 +484,8 @@ final class BridgeStore {
         return seats
     }()
 
-    /// Seats that USED to ride the watched wallets and no longer exist
-    /// (prd §515). A registered seat is persisted, and `reconcileWalletSeats`
+    /// Seats that USED to ride the watched wallets and no longer exist.
+    /// A registered seat is persisted, and `reconcileWalletSeats`
     /// only ever considers ids still in `walletSeats` — so on an install that
     /// had already lit Aave, dropping the entry leaves the seat standing
     /// forever, with a Connect that connects nothing and an Open that opens
@@ -505,7 +505,7 @@ final class BridgeStore {
 
     /// How many watched addresses a wallet-riding seat has really been SEEN at
     /// — the same number `reconcileWalletSeats` gates on, for a screen that
-    /// wants to state it rather than merely act on it (prd §515). Nil for an id
+    /// wants to state it rather than merely act on it. Nil for an id
     /// that does not ride the wallets.
     ///
     /// Reads a persisted mark and never the network, like the reconcile itself,
@@ -595,7 +595,7 @@ struct BridgeApp: Identifiable, Codable {
         // can never trade or move funds; a wallet's swaps/sends/receives just land as things.
         // The status line says SYNC, never an address (2026-08-11). It read
         // "0x1a2b…4f · 4 this week" — a hex nobody watches and a count nothing
-        // computed, which is fake status (§83) in a demo whose whole job is to
+        // computed, which is fake status in a demo whose whole job is to
         // show what the app really does. The room draws every watched wallet as
         // a face directly below this row now, so an address here would be a
         // truncated duplicate of something the rail already says better.

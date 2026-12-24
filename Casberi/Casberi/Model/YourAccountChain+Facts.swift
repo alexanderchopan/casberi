@@ -1,6 +1,6 @@
 import Foundation
 
-/// **WHAT THE ACCOUNT IS, READ ONCE (prd §1602).** Whether it is on a network,
+/// **WHAT THE ACCOUNT IS, READ ONCE.** Whether it is on a network,
 /// which contract it answers through, its threshold, whether it has a spend
 /// limit's sessions, and who its Signer is change only when an operation of
 /// its own changes them (Security's), or from another device. Every send and
@@ -31,7 +31,7 @@ extension YourAccountChain {
         /// Bumped by every forget, so a read begun before it keeps nothing.
         private var generations: [String: Int] = [:]
         /// The reads under way, by key and fact: a second asker joins the
-        /// first (prd §1610: a tap during the read-ahead asked it all again).
+        /// first (a tap during the read-ahead asked it all again).
         private var reading: [String: Task<any Sendable, Error>] = [:]
 
         func get(_ key: String) -> Known? {
@@ -134,7 +134,7 @@ extension YourAccountChain {
         _ = await entry
     }
 
-    /// **KEPT FRESH WHILE MOVE IS OPEN (prd §1610: a send six minutes after
+    /// **KEPT FRESH WHILE MOVE IS OPEN (a send six minutes after
     /// the last found every fact expired and read them all on the tap).**
     /// Every fact read again at once and the record replaced whole, stamped
     /// now, so what is kept never outlives `factsLife` and never lapses

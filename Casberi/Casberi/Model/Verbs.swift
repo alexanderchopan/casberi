@@ -16,27 +16,27 @@ struct Verb: Identifiable {
         case approve                  // S10: the person's yes — IS the consent
         case deny                     // S10: the person's no
         case translate                // read: system Translation sheet over the thing's own text
-        /// The address card for one of YOUR watched wallets (prd §736) — the
+        /// The address card for one of YOUR watched wallets — the
         /// only destination in this enum that never leaves the app, and the
         /// reason it is a case rather than a `.openURL`: the place a wallet
         /// row comes from is a screen Casberi draws, not a page anyone
         /// publishes.
         case openAddress(String)
         /// Reopen a note of yours in the note sheet, its words and picture in
-        /// the field (prd §981). In-app, like `.openAddress`: the sheet is
+        /// the field. In-app, like `.openAddress`: the sheet is
         /// the editor, and closing it keeps the change.
         case edit
-        /// Open a saved zk.money payment link WHOLE (prd §1384). A case, not
+        /// Open a saved zk.money payment link WHOLE. A case, not
         /// `.openURL`, because the secret must not sit in a derived verb: it
         /// is read from this device's Keychain on tap (`ZkMoneyClaims`).
         case claimZkMoney
-        /// A zk.money payment link claimed into your account (prd §1822).
+        /// A zk.money payment link claimed into your account.
         case claimZkMoneyHere
-        /// Pay a saved zk.money request (prd §1745): Move rises with Send
+        /// Pay a saved zk.money request: Move rises with Send
         /// written — the tag, the token, the amount asked plus the fee.
         /// In-app, like `.sendTo`; nothing moves before Face ID there.
         case payZkMoney
-        /// Send to the other side of a transfer (prd §1587): Move rises with
+        /// Send to the other side of a transfer: Move rises with
         /// Send and this address in To. In-app, like `.openAddress`.
         case sendTo(String)
         /// Cancel a send to a payment-app handle no buyer has taken (prd
@@ -155,24 +155,24 @@ enum VerbDerivation {
         case .link:
             // A zk.money payment link whose secret this device kept (prd
             // §1384): the money's way home leads. The index alone is read
-            // here, never the Keychain (prd §628).
+            // here, never the Keychain.
             if ZkMoneyClaims.has(thing.id) {
                 // With an account here, the money lands in it: zk.money's
                 // own claim page, in Casberi's browser, with your account
-                // offered as the wallet it pays (prd §1822). Claiming into
+                // offered as the wallet it pays. Claiming into
                 // a zk.money account stays zk.money's, in Safari.
-                // Never on the Mac, which carries no wallet (prd §1893).
+                // Never on the Mac, which carries no wallet.
                 if WalletHere.isOn, YourAccountDemo.shownAddress != nil {
                     out.append(Verb(label: String(localized: "Claim to your account"), icon: "arrow.down.circle", action: .claimZkMoneyHere))
                 }
                 out.append(Verb(label: "Claim in zk.money", icon: "arrow.up.forward.app", action: .claimZkMoney))
             }
             // A zk.money request still open, with an account here to pay it
-            // from (prd §1745): Pay leads and opens Send already written.
+            // from: Pay leads and opens Send already written.
             if WalletHere.isOn, YourAccountDemo.shownAddress != nil, ZkMoney.payableRequest(thing) != nil {
                 out.append(Verb(label: String(localized: "Pay"), icon: "paperplane", action: .payZkMoney))
             }
-            // A request paid from here (prd §1752): the send's own page on
+            // A request paid from here: the send's own page on
             // the explorer, kept on the row when the send was seen on chain.
             if thing.mark == .done, thing.title.hasPrefix(ZkMoneyLink.paidTitleLead),
                let receipt = webLink(thing.externalLink), receipt.host() == "etherscan.io" {
@@ -218,7 +218,7 @@ enum VerbDerivation {
             // where-you-land rule one step more specific. It names the
             // DESTINATION, never the outcome: "Revoke" would claim this app
             // revokes something, and it does not — the sheet's prepare card
-            // (prd §112) reads and previews, and the signature always happens
+            // reads and previews, and the signature always happens
             // elsewhere.
             if let url = Capture.detectWebURL(in: thing.content) {
                 let isExplorer = WalletIngest.chainName(forContent: thing.content) != nil
@@ -241,7 +241,7 @@ enum VerbDerivation {
                 out.append(Verb(label: "World App", icon: "arrow.up.right",
                                 action: .openURL(WalletIngest.worldAppGrantsLink)))
             }
-            // WHICH WALLET THIS CAME OUT OF, as a door (2026-09-15, prd §736).
+            // WHICH WALLET THIS CAME OUT OF, as a door (2026-09-15).
             //
             // It replaces the spec table's "From — in Main". That row was the
             // last one in the table still saying something true about THIS
@@ -278,7 +278,7 @@ enum VerbDerivation {
                                 action: .openAddress(stored)))
             }
         case .screenshot:
-            // NO ZOOM DISC (prd §885). The picture fills the sheet's column and
+            // NO ZOOM DISC. The picture fills the sheet's column and
             // IS the door to the full-screen viewer (the sheet's own tap), so a
             // disc that opened the same viewer was the same fact twice. The
             // viewer came in 2026-08-02 because "Open in Photos" cannot open a
@@ -312,7 +312,7 @@ enum VerbDerivation {
             // list of its own: that set already means exactly "rows that came
             // in by the archive-load door", and it is what every other
             // aggregate over these rooms narrows by.
-            // A note you wrote EDITS (prd §981, user: "that should be the
+            // A note you wrote EDITS (user: "that should be the
             // button instead of reminders"): the first disc reopens the note
             // sheet with its words, and Reminders gives up its seat — a note
             // of yours is yours to change, not to send away. Every other
@@ -392,7 +392,7 @@ enum VerbDerivation {
         // address or a maps link, routing to it is the most useful move —
         // prepend so it survives the cap. Apple Maps over the web URL, so it
         // opens even if the Maps app was removed (never a dead hand-off).
-        // READ, never detect (PERF 2026-08-01, prd §260). These two were
+        // READ, never detect (PERF 2026-08-01). These two were
         // `NSDataDetector` passes over the row's full text, run from a
         // non-escaping `.contextMenu` builder — i.e. per row, per render, in
         // every room, and ~21% of busy main-thread time while swiping. They are
@@ -444,7 +444,7 @@ enum VerbDerivation {
         // address or a display name (`mailtoURL`) — a coin flip, not a
         // ruling.
         //
-        // 2a — THE MESSAGE, not the app (2026-09-15, prd §735).
+        // 2a — THE MESSAGE, not the app (2026-09-15).
         //
         // This block used to be a paragraph explaining why it could not exist:
         // "no iOS URL opens a specific email (`message://<Message-ID>` is
@@ -843,19 +843,19 @@ enum HandOffState {
     /// device — and on Mac Catalyst nothing claims the scheme at all, which is
     /// the platform that turned the Calendar miss above into an App Store
     /// rejection.
-    /// `message` joined 2026-09-15 with the mail door (prd §735), and is the
+    /// `message` joined 2026-09-15 with the mail door, and is the
     /// `shareddocuments` case exactly: connecting a mailbox over IMAP says the
     /// person has an ADDRESS, which says nothing about whether Apple Mail is
     /// set up on this device — reading iCloud Mail entirely on the web is an
     /// ordinary way to live — and an unclaimed scheme is refused
     /// asynchronously while reporting success.
-    /// `worldapp` joined 2026-09-16 with the World ID grant door (prd §792):
+    /// `worldapp` joined 2026-09-16 with the World ID grant door:
     /// watching a World App wallet says nothing about whether World App is on
     /// THIS phone — it may be somebody else's wallet, or read on a Mac.
     /// `metamask` joined 2026-10-28 with the delegation sheet's Revoke (prd
     /// §1594), for the same reason: a delegation to MetaMask's contract says
     /// nothing about whether MetaMask is on this phone.
-    /// `tg` joined 2026-11-30 with the chat sheet's Reply (prd §2032): reading
+    /// `tg` joined 2026-11-30 with the chat sheet's Reply: reading
     /// your chats through TDLib says nothing about whether Telegram's own app
     /// is on this phone.
     private static let candidates = ["todoist", "googlegmail", "photos-redirect",
@@ -890,7 +890,7 @@ enum HandOffState {
     /// body. `installedSchemes` is a snapshot taken on foreground and nothing
     /// observes it, so a room mounted before that snapshot read every scheme
     /// as absent and dropped its door for the whole visit (the Reminders
-    /// room's New tile, prd §993). Before the first snapshot this asks the
+    /// room's New tile). Before the first snapshot this asks the
     /// system directly — one `canOpenURL` for a listed scheme.
     @MainActor static func answers(_ scheme: String) -> Bool {
         lock.lock()
@@ -925,7 +925,7 @@ enum HandOffState {
 /// which as of today is a promise the app makes to the system and then
 /// doesn't keep.
 ///
-/// AMENDED for one case (prd §1022): a checklist item on a note of yours can
+/// AMENDED for one case: a checklist item on a note of yours can
 /// RING — `NoteReminders` makes a reminder in a list named Casberi and
 /// completes that one reminder when the item is ticked. The app's own
 /// reminder, both ways; a reminder you made in Reminders is still never
@@ -934,7 +934,7 @@ enum HandOff {
 
     static func addToCalendar(_ thing: Thing) async throws {
         // Build 256: a detached Task runs LATER than it was created, so this
-        // row can already be deleted by the time this line does (prd §297).
+        // row can already be deleted by the time this line does.
         guard thing.isLive else { return }
         // The event's own time where it has one, so Calendar opens ON that day
         // rather than today — the same `calshow:` trick the composer's chip
@@ -950,7 +950,7 @@ enum HandOff {
     }
 
     /// Open Calendar ON a date read out of a thing's own text — the hand-off
-    /// half of `ScreenshotFacts` (prd §282, 2026-08-02). Same contract as
+    /// half of `ScreenshotFacts` (2026-08-02). Same contract as
     /// `addToCalendar`: the words go on the clipboard FIRST and
     /// unconditionally, then Calendar opens on the day, and the person writes
     /// the event. Nothing here creates one — "We don't write" still holds, and
@@ -974,7 +974,7 @@ enum HandOff {
     @MainActor
     private static func jump(_ thing: Thing, to url: URL?) async throws {
         // Build 256: a detached Task runs LATER than it was created, so this
-        // row can already be deleted by the time this line does (prd §297).
+        // row can already be deleted by the time this line does.
         guard thing.isLive else { return }
         let text = thing.content.isEmpty ? thing.title : thing.content
         DSPasteboard.copy(text)
@@ -999,7 +999,7 @@ enum HandOff {
     }
 }
 
-// `PlaceWords` was HERE and is DELETED (2026-09-15, prd §736).
+// `PlaceWords` was HERE and is DELETED (2026-09-15).
 //
 // It composed the thing sheet's "From — in your inbox" row: one place phrase
 // per kind, behind an 80pt label column. §634 had already deleted four of its
@@ -1019,7 +1019,7 @@ enum HandOff {
 // Everything else the row could say, the dial already said with a door under
 // it, so the row was the same fact twice with the weaker half on top.
 //
-// Deleted from the model, not just the surface (prd §723): nothing composes a
+// Deleted from the model, not just the surface: nothing composes a
 // place phrase anywhere now. `WalletStore.isAutoName`'s doc names this file's
 // "wallet-place clause" as a caller — that is the `.transaction` arm of
 // `VerbDerivation.verbs(for:)` now, which still needs to tell a name the

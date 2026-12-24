@@ -66,7 +66,7 @@ PY
 grep -q 'ConferenceLink.isConference(url)' "$TMP/sheet.bare" \
   || { echo "✗ the Join verb no longer re-checks the host — any stored link would become a tap target"; exit 1; }
 grep -q 'UIApplication.shared.canOpenURL(url)' "$TMP/sheet.bare" \
-  || { echo "✗ the Join verb lost its canOpenURL gate (prd §275) — it could be a disc that does nothing"; exit 1; }
+  || { echo "✗ the Join verb lost its canOpenURL gate — it could be a disc that does nothing"; exit 1; }
 grep -q 'joinVerb' "$TMP/sheet.bare" \
   || { echo "✗ joinVerb is gone — the stored meeting link is unreachable again"; exit 1; }
 

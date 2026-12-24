@@ -18,7 +18,7 @@
 #     Portfolio) live in the IN-APP pre-release probes, never here — so this can
 #     run nightly without touching the shared-key budget.
 #   * No build, no sim, no computer-use — safe for scheduled/non-interactive runs.
-#   * SCHEDULED since 2026-09-08 (prd §654): `scripts/nightly-live.sh` runs this
+#   * SCHEDULED since 2026-09-08: `scripts/nightly-live.sh` runs this
 #     at 02:45 via `com.casberi.nightly-live` and writes one ledger row per night
 #     to scripts/output/nightly-live.log, which verify.sh reads back and REPORTS.
 #     Before that, every drift row here printed to a terminal nobody opened.
@@ -155,7 +155,7 @@ done
 if [[ -z "$ni" ]]; then warn "NEAR Intents 1Click (unreachable) — round-ups to another network wait"
 elif (( ${#missing} )); then warn "NEAR Intents 1Click no longer lists ${missing[*]} — NearIntents.chainCode"
 else pass "NEAR Intents 1Click (Ethereum, Base and Robinhood listed)"; fi
-# Human Passport (prd §1962): every "Human Passport ›" door opens this one
+# Human Passport: every "Human Passport ›" door opens this one
 # page (`HumanPassport.site`). A move shows as a redirect to another host.
 hp=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time "$TIMEOUT" -H 'User-Agent: Casberi-heartbeat' "https://app.passport.xyz" 2>/dev/null)
 case "$hp" in
@@ -259,7 +259,7 @@ else
   fi
 fi
 
-# Telegram (FeedFollowBridges + TelegramChannel, prd §456) — the SCRAPE with the
+# Telegram (FeedFollowBridges + TelegramChannel) — the SCRAPE with the
 # weakest contract of anything in this file. YouTube at least serves a real
 # feed document; `t.me/s/<channel>` is somebody's WEB PAGE, and every rule the
 # parser follows is a class name or an attribute measured on 2026-08-23 rather
@@ -391,7 +391,7 @@ else
 fi
 
 hr
-# Walletbeat (prd §419) — the bundled directory still matches what they publish.
+# Walletbeat — the bundled directory still matches what they publish.
 #
 # `Model/WalletbeatDirectory.swift` is a SNAPSHOT: 32 wallets' rating counts,
 # generated at ship time because fetching every wallet's ~342KB report to draw a
@@ -437,7 +437,7 @@ fi
 
 hr
 # ---------------------------------------------------------------------------
-# ETHBEAT (prd §428) — its documented, keyless API since 2026-12-15, when the
+# ETHBEAT — its documented, keyless API since 2026-12-15, when the
 # site's own `/api/scaling/*` began to answer 410. Three single fields carry the
 # whole room, and a rename to any of them empties it SILENTLY — a room with no chains and a room whose parse stopped
 # matching render identically. Nothing else in this tree can see that.
@@ -507,7 +507,7 @@ print(staged, five, int(want <= axes), "|".join(sorted(s for s in sent if s not 
     warn "ETHBEAT — the bundled directory is STALE; run scripts/l2beat-snapshot.py before shipping"
   fi
   # 5. The milestone door, joined on the REPO ID and not the slug — the ten
-  #    divergent projects are why (§428). OP Mainnet is one of them, so it is
+  #    divergent projects are why. OP Mainnet is one of them, so it is
   #    the right canary: if this 404s, the join has been flipped back.
   code=$(curl -s -o /dev/null -w '%{http_code}' --max-time "$TIMEOUT" \
     "https://raw.githubusercontent.com/l2beat/l2beat/main/packages/config/src/projects/optimism/optimism.ts" 2>/dev/null)
@@ -519,7 +519,7 @@ print(staged, five, int(want <= axes), "|".join(sorted(s for s in sent if s not 
 fi
 
 hr
-# ── web3.bio (prd §916) ──────────────────────────────────────────────────────
+# ── web3.bio ──────────────────────────────────────────────────────
 # The resolver behind `ENS` since 2026-09-24, keyless. When it stops answering
 # the app resolves NO names (the ensideas fallback went with §1573) and goes
 # QUIET for Base/Linea/Lens names — no row breaks, the linked rows simply never draw
@@ -533,7 +533,7 @@ elif [[ "$w3b" == \[* && "$w3b" == *'"platform":"ens"'* && "$w3b" == *'0xd8da6bf
 else
   fail "web3.bio — /ns/vitalik.eth answered in a shape the app does not parse: $(print -r -- "$w3b" | cut -c1-80)"
 fi
-# ENSv2 (prd §1573): ENS's own integration name answers 0x2222… through the v2
+# ENSv2: ENS's own integration name answers 0x2222… through the v2
 # Universal Resolver and 0x1111… through an outdated one. web3.bio answered the
 # old one from 2026-10-29, so ENS names resolve ON CHAIN since prd §1629 and
 # web3.bio keeps only gateway names (Basenames, Linea) and reverse names, which
@@ -544,11 +544,11 @@ if [[ -z "$urt" ]]; then
 elif [[ "$urt" == *'0x2222222222222222222222222222222222222222'* ]]; then
   pass "web3.bio — resolves through ENSv2 (ur.integration-tests.eth → 0x2222…)"
 else
-  warn "web3.bio — still answers ur.integration-tests.eth with an outdated address; ENS names resolve on chain (§1629), so only its reverse names are affected"
+  warn "web3.bio — still answers ur.integration-tests.eth with an outdated address; ENS names resolve on chain, so only its reverse names are affected"
 fi
 hr
 
-# ── ENS on chain (prd §1629) ─────────────────────────────────────────────────
+# ── ENS on chain ─────────────────────────────────────────────────
 # `ENS.resolve`'s own read: the Universal Resolver's resolve(dns, addr(namehash))
 # for ur.integration-tests.eth, through the eth-mainnet hosts `WalletApprovals`
 # asks. The calldata is `ENSName.Universal.calldata(for:)`'s, pinned in
@@ -571,7 +571,7 @@ done
 (( ur_ok )) || fail "ENS — no eth-mainnet node answered; no ENS name resolves"
 hr
 
-# ── ENS expiry (metadata.ens.domains, prd §1573) ─────────────────────────────
+# ── ENS expiry (metadata.ens.domains) ─────────────────────────────
 # Every expiry row reads this service. It stopped answering by NAME the day
 # ENSv2 activated (400 "Invalid token id") and the rows went dateless with no
 # error anywhere; the app keys it by labelhash since. Pinned to vitalik's
@@ -587,9 +587,9 @@ else
 fi
 hr
 
-# ── ENS renewal (ETHRenewerV1, prd §1585) ────────────────────────────────────
+# ── ENS renewal (ETHRenewerV1) ────────────────────────────────────
 # The renew card prices through `getRenewPrice(label, duration, USDC)` on
-# ETHRenewerV1. ENS moved renewals once already (§1573: the v1 controller lost
+# ETHRenewerV1. ENS moved renewals once already (the v1 controller lost
 # its seat and every prepared transaction reverted after gas). A revert or a
 # zero here means the card's next quote is gone, and its door falls back to
 # ENS's own app. vitalik.eth is unmigrated, so the renewer is the contract that
@@ -607,7 +607,7 @@ else
 fi
 hr
 
-# ── Wei / Gwei name services (prd §597) ─────────────────────────────────────
+# ── Wei / Gwei name services ─────────────────────────────────────
 # The drift class `wei-names-selftest.sh` structurally cannot see: that harness
 # proves the ENCODING is right against fixtures, never that the two contracts
 # still answer or still answer in that shape. And when a name service stops
@@ -670,9 +670,9 @@ case "$revname" in
 esac
 
 hr
-# ── Uniswap v4's pinned pools (prd §1682) ───────────────────────────────────
+# ── Uniswap v4's pinned pools ───────────────────────────────────
 # Swap's v4 venues ask the four standard keys for every pair and a measured
-# list for their own pair (prd §1680); a pool that came to hold money since
+# list for their own pair; a pool that came to hold money since
 # the list was measured is reached only through a standard key, so its swaps
 # fill worse. This names each such pool, and each pinned key that stopped
 # quoting, with the line to paste. It asks third parties, which is why it lives
@@ -687,7 +687,7 @@ case $v4rc in
      print -r -- "$v4out" | grep -v '^uniswap-v4-pools:' | tail -4 | sed 's/^/      /' ;;
 esac
 
-# ── Aztec, in step (prd §2012) ──────────────────────────────────────────────
+# ── Aztec, in step ──────────────────────────────────────────────
 # The engine pins Aztec's SDK and one rollup version; v5 → v6 moved both under
 # it (2026-11). aztec-drift.py asks the node and npm: a `network:` line means
 # the chain moved and sends stop until the engine is rebuilt; `upgrade:` is a
@@ -705,7 +705,7 @@ case $azrc in
   *) warn "Aztec — not checked: $(print -r -- "$azout" | tail -1)" ;;
 esac
 
-# ── zk.money's resolver (prd §1746) ──────────────────────────────────────────
+# ── zk.money's resolver ──────────────────────────────────────────
 # Move's Send pays a tag through the resolver ENS names for zk.money, pinned in
 # ZkMoneyWire.swift. zk.money moved it once (2026-11-03's pin was refused by the
 # gateway eight days later, found by hand on 2026-11-11): every tag then read
@@ -723,7 +723,7 @@ elif [[ -z "$zkens" ]]; then
 elif [[ "0x$zkens" == "$zkpin" ]]; then
   pass "zk.money — ENS still names the pinned resolver ($zkpin)"
 else
-  warn "zk.money — ENS names 0x$zkens, ZkMoneyWire.swift pins $zkpin: paying follows ENS (prd §1750); re-pin and recapture the fixtures so the fallback and the self-test match"
+  warn "zk.money — ENS names 0x$zkens, ZkMoneyWire.swift pins $zkpin: paying follows ENS; re-pin and recapture the fixtures so the fallback and the self-test match"
 fi
 
 hr

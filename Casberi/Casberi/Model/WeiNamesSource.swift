@@ -1,6 +1,6 @@
 import Foundation
 
-/// The reads behind `WeiNames` (prd §597, 2026-09-04) — kept apart from the
+/// The reads behind `WeiNames` (2026-09-04) — kept apart from the
 /// encoders so that file stays Foundation-only and its harness can compile it
 /// whole. Everything here is a keyless `eth_call` on Ethereum mainnet through
 /// `WalletApprovals.rpcRead`, whose hosts are already declared in
@@ -69,7 +69,7 @@ enum WeiNamesSource {
     /// `alice.wei` → the Tacit address its owner published on it (Tacit's
     /// `finance.tacit` record), or nil: no such record, not a Tacit address,
     /// or no answer. The owner is the authority, so no forward check; the
-    /// leader still checks the key behind the address when you pay (prd §2031).
+    /// leader still checks the key behind the address when you pay.
     static func tacitAddress(_ raw: String) async -> String? {
         #if DEBUG
         // `-tacitNameSample "<name>=<tacit1…>"`: the demo, which reaches
@@ -126,7 +126,7 @@ enum WeiNamesSource {
     /// showed those two are consistent, not that the contracts enforce it, and
     /// neither contract's source has been read here. ENSIP-3 requires the same
     /// check on ENS for the same reason: without it a stranger's address can
-    /// present as `vitalik.wei` (§83, on the screen where it costs most).
+    /// present as `vitalik.wei` (on the screen where it costs most).
     ///
     /// The verification costs two calls and is spent only on a NON-EMPTY
     /// answer, which is the rare case — most addresses have set no primary
@@ -219,7 +219,7 @@ enum WeiNamesSource {
             // The zero address is the ONLY unregistered signal — said out
             // loud, because a real id above it looks like a real name.
             lines.append("  → \(WeiNames.address(from: returned) ?? "nobody (zero address — unregistered)")")
-            // Tacit's record on the name (prd §2031), raw then as read.
+            // Tacit's record on the name, raw then as read.
             if let textData = WeiNames.textCalldata(idWord: idWord, key: WeiNames.tacitKey) {
                 let raw = await ethCall(to: registry.contract, data: textData)
                 let text = raw.flatMap(WeiNames.string(from:))

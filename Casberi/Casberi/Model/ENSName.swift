@@ -1,12 +1,12 @@
 import Foundation
 
-/// A followed ENS name and the ladder it walks (2026-08-29, prd §534).
+/// A followed ENS name and the ladder it walks (2026-08-29).
 ///
 /// `ENSExpiry` has read expiry since 2026-07-21, for names the wallet already
 /// SEES — a watched address typed as a name, or the primary name an address
 /// reverse-resolves to. There has never been a way to follow a name you do not
 /// own: a friend's, a brand's, or the one you are waiting on. That act is what
-/// earns ENS a catalog seat at all (prd §515a: a protocol the wallet reads on
+/// earns ENS a catalog seat at all (a protocol the wallet reads on
 /// its own must never also ship as an offer), so the seat is the FOLLOW, and
 /// this file is the part of it that can be proven.
 ///
@@ -44,7 +44,7 @@ enum ENSName {
 
     /// The grace period after a name's expiry, in which nobody else can
     /// register it and anyone can still renew it — which depends on whether
-    /// its owner has moved it to ENSv2 (prd §1585, MEASURED 2026-10-28).
+    /// its owner has moved it to ENSv2 (MEASURED 2026-10-28).
     ///
     /// **An unmigrated name keeps v1's 90 days from its v1 expiry.**
     /// `ETHRenewerV1.GRACE_PERIOD` answers 90 days and a second, counted from
@@ -91,7 +91,7 @@ enum ENSName {
     /// DOC-DERIVED, never measured here: this project can't make a name lapse,
     /// so nothing on this host can watch a premium decay. It is used only to
     /// decide which SENTENCE a released name wears — never to quote a price,
-    /// which would be a number people believe (§83) about a market nobody here
+    /// which would be a number people believe about a market nobody here
     /// can read.
     static let premiumDays = 21
 
@@ -105,7 +105,7 @@ enum ENSName {
 
     /// The `ens:name:` ref a followed name lands under. Built here and never
     /// spelled by hand anywhere else — a prefix re-typed beside its builder is
-    /// where the producer and the consumer start disagreeing (prd §311, and
+    /// where the producer and the consumer start disagreeing (and
     /// `ref-shape-audit.py` exists because of it).
     static func ref(for name: String) -> String { "ens:name:\(name)" }
 
@@ -233,7 +233,7 @@ enum ENSName {
         /// Registered, expiring inside the horizon.
         case expiring
         /// Lapsed, inside the grace period — protected from re-registration,
-        /// and still renewable by anyone (§540).
+        /// and still renewable by anyone.
         case grace
         /// Released, inside the premium window — anyone can register it.
         case premium
@@ -370,7 +370,7 @@ enum ENSName {
         /// permanently, silently overdue).
         ///
         /// The date the name STOPS WORKING, which for an unmigrated name is
-        /// not the date on the wire (prd §1585): the service reports the
+        /// not the date on the wire: the service reports the
         /// ENSv2 expiry, its v1 date plus `migrationBonus`, and the v1 date is
         /// the one ENS's own Explorer and app show.
         let expiry: Date?
@@ -432,11 +432,11 @@ enum ENSName {
     }
 }
 
-// MARK: - Forward resolution through ENS's own Universal Resolver (prd §1629)
+// MARK: - Forward resolution through ENS's own Universal Resolver
 
 extension ENSName {
 
-    /// **A name's address, read on chain (prd §1629, amends §1573 item 2).**
+    /// **A name's address, read on chain (amends §1573 item 2).**
     /// §1573 made web3.bio the only resolver because it answered ENS's test
     /// name `ur.integration-tests.eth` with the current `0x2222…`. By
     /// 2026-10-29 it answered `0x1111…`, the outdated-resolver answer (the

@@ -23,7 +23,7 @@ import SwiftData
 ///     unambiguous, while an incoming address is exactly what a poisoner
 ///     controls, so it can never itself become "known good".
 ///
-/// (3) Spoofed token symbols (2026-07-21, prd §160) — the same attack as (2)
+/// (3) Spoofed token symbols (2026-07-21) — the same attack as (2)
 ///     against the ASSET field: a token whose symbol is a confusable copy of
 ///     a well-known one ("ÚЅDС" for USDC). Purely local, no network at all —
 ///     the rule lives in `SymbolConfusables` and this only flags. Found on a
@@ -265,7 +265,7 @@ enum WalletSafety {
                   let cp = t.counterpartyAddress?.lowercased() else { continue }
             out[owner, default: []].insert(cp)
         }
-        // The second anchor (prd §1025): every address the person NAMED in
+        // The second anchor: every address the person NAMED in
         // the book is one they meant, for every wallet they watch — a
         // look-alike of "Mom" is the attack whether or not this wallet ever
         // paid Mom. Only a typed name: an auto-name (`…44b1`) is how a
@@ -350,7 +350,7 @@ enum WalletSafety {
 
     /// Flags `thing` when a token symbol in the transfer is a confusable copy
     /// of a well-known one — the same class of attack as poisoning, aimed at
-    /// the asset field instead of the address (prd §160, 2026-07-21). The rule
+    /// the asset field instead of the address (2026-07-21). The rule
     /// itself lives in `SymbolConfusables`; this is only the flagging.
     ///
     /// Called for EVERY transfer, not just received ones: unlike poisoning —

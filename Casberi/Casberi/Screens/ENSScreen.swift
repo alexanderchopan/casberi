@@ -1,15 +1,15 @@
 import SwiftUI
 import SwiftData
 
-/// ENS, connected — follow a name and know where it stands (prd §534).
+/// ENS, connected — follow a name and know where it stands.
 ///
 /// The screen's whole act is typing a name, which is what makes this a seat
-/// rather than another wallet-detected protocol (§515a). Keyless: ENS's own
+/// rather than another wallet-detected protocol. Keyless: ENS's own
 /// metadata service, one GET per name, no account and no key.
 ///
 /// Two things it deliberately does NOT do. It never registers or renews —
 /// that is somebody's money and this app's standing promise is that a
-/// signature happens elsewhere (§112) — and it never claims a name is
+/// signature happens elsewhere — and it never claims a name is
 /// available off a failed read: only an explicit 404 from the registrar's own
 /// metadata means nobody holds it.
 struct ENSScreen: View {
@@ -92,7 +92,7 @@ struct ENSScreen: View {
         sheet = .thing(id: uuid)
     }
 
-    /// ONE verb, "Remove" (§639) — this screen said "Unfollow". Named apart
+    /// ONE verb, "Remove" — this screen said "Unfollow". Named apart
     /// from `unfollow(_ name:)` because both take a `String` and the two mean
     /// different things: a roster row's id, and the name it stands for.
     private func removeRow(_ id: String) {
@@ -133,7 +133,7 @@ struct ENSScreen: View {
     }
 
     /// Names the wallet already found. One tap each — never followed on our
-    /// own (§515a: a seat must not light up for work nobody asked for).
+    /// own (a seat must not light up for work nobody asked for).
     @ViewBuilder private var suggestionsBlock: some View {
         Text("From your accounts")
             .dsText(.subhead15).foregroundStyle(DS.textTertiary)

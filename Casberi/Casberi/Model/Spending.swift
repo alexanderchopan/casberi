@@ -20,9 +20,9 @@ enum Spending {
         var at: Date
         /// What paid it, as the person knows it ("Apple Card"), or
         /// `Subscriptions.byYou` for a plan tracked by hand with no card
-        /// behind it (prd §1469); nil when nothing names it.
+        /// behind it; nil when nothing names it.
         var via: String? = nil
-        /// Whose it is (prd §1524): the `Thing.source` its row landed under,
+        /// Whose it is: the `Thing.source` its row landed under,
         /// and the wallet, lowercased, for a send or a card read off one.
         /// Nil for a plan tracked by hand, which is no account's.
         var app: String? = nil
@@ -32,7 +32,7 @@ enum Spending {
         var address: String? = nil
     }
 
-    /// **WHOSE SPENDING THE TILE READS (prd §1524).** All is every account's,
+    /// **WHOSE SPENDING THE TILE READS.** All is every account's,
     /// added up; an account picked in the search tray is that account's
     /// alone: a wallet's sends and the cards read off it, or an app's rows.
     enum Scope: Equatable {
@@ -41,7 +41,7 @@ enum Spending {
         case wallet(Set<String>)
         /// An app: the `Thing.source`s its rows land under.
         case app(Set<String>)
-        /// Your money (prd §1969): everything but the wallets you follow,
+        /// Your money: everything but the wallets you follow,
         /// each in every spelling it is followed by, lowercased.
         case allBut(Set<String>)
 
@@ -61,11 +61,10 @@ enum Spending {
         var name: String
         var usd: Double
         var count: Int
-        /// The same place last window to the same point (prd §1468), nil
+        /// The same place last window to the same point, nil
         /// when it had nothing then — the row says "first time".
         var earlier: Double? = nil
-        /// A plan the Subscriptions tile already believes recurs (prd §1468,
-        /// §1469): it stands in the Subscriptions group, never in Places.
+        /// A plan the Subscriptions tile already believes recurs: it stands in the Subscriptions group, never in Places.
         var recurring: Bool = false
         /// The newest charge in the window, and what paid it — a
         /// subscription's line says both ("Oct 14 · Apple Card").
@@ -86,23 +85,23 @@ enum Spending {
         /// Last window up to this point of it, or nil when nothing was read then.
         var earlier: Double?
         /// Largest first; a place whose refunds cancelled it is left out.
-        /// Never a subscription once the caller names them (prd §1469).
+        /// Never a subscription once the caller names them.
         var places: [Place]
-        /// **THE SUBSCRIPTIONS GROUP (prd §1469):** the plans the
+        /// **THE SUBSCRIPTIONS GROUP:** the plans the
         /// Subscriptions tile believes, charged this window, newest first.
         /// Empty for Home's reading, which names none.
         var subscriptions: [Place] = []
-        /// **RECURRING IS THE SUBSCRIPTIONS GROUP'S SUM (prd §1468, §1469)**,
+        /// **RECURRING IS THE SUBSCRIPTIONS GROUP'S SUM**,
         /// and the rest is Places': each figure in the box is one list
         /// under the tiles, added up.
         var recurring: Double = 0
         /// The same, last window to the same point; nil with `earlier`.
         var earlierRecurring: Double? = nil
-        /// **FEES (prd §1476):** gas, one row per network, largest first,
+        /// **FEES:** gas, one row per network, largest first,
         /// each against the last window as a place is; their sum; last
         /// window's sum; and, when a send in this window carries no fee
         /// (landed before the fact was kept), the day the fees start from,
-        /// so the row says so instead of counting low in silence (§83).
+        /// so the row says so instead of counting low in silence.
         /// Never part of `total`: a fee is not a place you spent at.
         var fees: [Place] = []
         var feesTotal: Double = 0
@@ -112,18 +111,18 @@ enum Spending {
         /// end of each day of the window, in `fees`' order, so the bands
         /// stack to `feesTotal` at the last day.
         var feesRunning: [FeeBand] = []
-        /// **ROUND-UPS (prd §1523):** each buy this window, newest first;
+        /// **ROUND-UPS:** each buy this window, newest first;
         /// their sum; last window's sum; the change still waiting to buy
         /// (the caller's, never read off a row); and, when this window holds
         /// the first buy ever marked, its day, because buys before the mark
-        /// was kept are not counted (§83). Never part of `total`.
+        /// was kept are not counted. Never part of `total`.
         var roundUps: [RoundUp] = []
         var roundUpsTotal: Double = 0
         var earlierRoundUps: Double? = nil
         var roundUpsWaiting: Double = 0
         var roundUpsFrom: Date? = nil
 
-        /// **THE RUNNING LINE (prd §1480 item 14):** what the window had
+        /// **THE RUNNING LINE:** what the window had
         /// spent by the end of each day, from its first day through today,
         /// so the last point is `total`. A place whose refunds cancelled it
         /// is left out here as it is from `total`.
@@ -133,7 +132,7 @@ enum Spending {
         var restRunning: [Double] = []
         /// The last window's, whole, for Places' line behind it.
         var lastRestRunning: [Double] = []
-        /// **THE PACE (prd §1662, user: "Spending pace first"):** the last
+        /// **THE PACE (user: "Spending pace first"):** the last
         /// window WHOLE — never to the same point, that is `earlier` — as
         /// the bar to beat, so nobody sets a budget. Its total, nil when
         /// nothing was read in it (a first month draws no pace); its running
@@ -148,7 +147,7 @@ enum Spending {
         var earlierRest: Double? { earlier.map { max(0, $0 - (earlierRecurring ?? 0)) } }
     }
 
-    /// **THE WINDOW THE TILE READS (prd §1468, user: "we just compare to
+    /// **THE WINDOW THE TILE READS (user: "we just compare to
     /// last month"; "1 week 1 mo"; "get rid of 3 months b/c we won't have
     /// people that long"; of a day, "a day is a list").** This week against
     /// last week to the same point, or this month against last month to the
@@ -186,14 +185,14 @@ enum Spending {
         var machinery: Bool = false
         /// Where it went, as Spending names it; nil leaves the move out.
         var place: String? = nil
-        /// What its transaction cost in gas, in USD, and on which network
-        /// (prd §1476): the `.fee` fact a sent leg carries; nil on a row
+        /// What its transaction cost in gas, in USD, and on which network:
+        /// the `.fee` fact a sent leg carries; nil on a row
         /// landed before the fact was kept, or one the read did not price.
         var feeUSD: Double? = nil
         var network: String? = nil
-        /// What a round-up bought with this send (prd §1523): the `.roundUp`
+        /// What a round-up bought with this send: the `.roundUp`
         /// fact a sent leg to one of Relay's deposit addresses carries, or
-        /// the dollar leg of a buy on the exchanges (§1545). On a received
+        /// the dollar leg of a buy on the exchanges. On a received
         /// leg, the token that exchange buy brought back in its own
         /// transaction: never a payment back.
         var roundUp: RoundUp.Bought? = nil
@@ -201,7 +200,7 @@ enum Spending {
         enum Way: Equatable { case sent, received, swap }
     }
 
-    /// **ONE ROUND-UP'S BUY (prd §1523):** the dollars a send's change
+    /// **ONE ROUND-UP'S BUY:** the dollars a send's change
     /// reached, paid to Relay for the token picked, and when.
     struct RoundUp: Equatable {
         struct Bought: Equatable {
@@ -212,11 +211,11 @@ enum Spending {
         var usd: Double
         var at: Date
         var bought: Bought
-        /// The wallet that paid it, lowercased (prd §1524).
+        /// The wallet that paid it, lowercased.
         var wallet: String? = nil
     }
 
-    /// **ROUND-UPS (prd §1523): what the change bought**, one per
+    /// **ROUND-UPS: what the change bought**, one per
     /// transaction, from a wallet you follow, priced. Kept apart from
     /// spending: the change was not spent, it became a token you hold.
     static func walletRoundUps(_ moves: [Move], own: Set<String>) -> [RoundUp] {
@@ -231,22 +230,22 @@ enum Spending {
         return out
     }
 
-    /// One transaction's gas (prd §1476): the fee a wallet of yours paid,
+    /// One transaction's gas: the fee a wallet of yours paid,
     /// once however many legs the transaction landed as.
     struct Fee: Equatable {
         var tx: String
         var network: String
         var usd: Double
         var at: Date
-        /// The wallet that paid it, lowercased (prd §1524).
+        /// The wallet that paid it, lowercased.
         var wallet: String? = nil
     }
 
-    /// **FEES (prd §1476): gas on every transaction a wallet you follow
+    /// **FEES: gas on every transaction a wallet you follow
     /// sent**, one per transaction. Not only spending: a swap, a deposit and
     /// a move between your own wallets all paid gas, and the fee is the one
     /// part of them that left for good. A fee on a wallet you no longer
-    /// follow is not yours (§1330). The first leg of a transaction that
+    /// follow is not yours. The first leg of a transaction that
     /// carries a fee speaks for it.
     static func walletFees(_ moves: [Move], own: Set<String>) -> [Fee] {
         var seen = Set<String>()
@@ -270,7 +269,7 @@ enum Spending {
     /// chain.
     static let roundTripSkew: TimeInterval = 2 * 60
 
-    /// The sends among a wallet's moves that are SPENDING (prd §1201): money
+    /// The sends among a wallet's moves that are SPENDING: money
     /// that went to a place, never a move of your own, a swap or a contract.
     ///
     /// `own` is the wallets the person follows NOW, resolved and lowercased.
@@ -285,8 +284,8 @@ enum Spending {
     /// - **a send the read classified as anything but a send** — a trade
     ///   whose other leg never landed, a deposit into a protocol, a call;
     /// - **a send to machinery** the caller recognised;
-    /// - **a round-up's buy** (prd §1523): the change, paid to Relay or
-    ///   swapped on the exchanges (§1545) for a token you picked, is kept,
+    /// - **a round-up's buy**: the change, paid to Relay or
+    ///   swapped on the exchanges for a token you picked, is kept,
     ///   not spent. An exchange buy rides the send it rounded up, so its
     ///   token arrives in that same transaction: that arrival pays nothing
     ///   back, answers no send, and the read's "trade" for the transaction
@@ -296,7 +295,7 @@ enum Spending {
     ///   `roundTripWindow`, in a transaction of its own — a cross-chain swap
     ///   or a bridge. Each arrival answers one send at most.
     static func walletSpends(_ moves: [Move], own: Set<String>) -> [Move] {
-        // Transactions whose round-up was bought on the exchanges (prd §1545):
+        // Transactions whose round-up was bought on the exchanges:
         // the token it bought came back in the same transaction.
         let boughtHere = Set(moves.filter { $0.way == .received && $0.roundUp != nil }.map(\.tx))
         // Transactions that paid one of your wallets something, a round-up's
@@ -320,7 +319,7 @@ enum Spending {
             return answers.min(by: { abs(arrivals[$0].at.timeIntervalSince(send.at))
                                      < abs(arrivals[$1].at.timeIntervalSince(send.at)) })
         }
-        // A round-up's buy (prd §1523) takes the token Relay sends back
+        // A round-up's buy takes the token Relay sends back
         // first, so that fill answers no send of yours: the buy rides the
         // same operation as a send, and a $5 send would read as a round trip.
         // An exchange buy's token came back in its own transaction, so it
@@ -374,7 +373,7 @@ enum Spending {
     /// **EARLIER, MONTH BY MONTH (Statement, 2026-12-06):** what each of
     /// the last `count` months spent, this month so far last, oldest first.
     /// Months before the first charge are left out, so a new account draws
-    /// the months it has, never a row of zeros it cannot vouch for (§83).
+    /// the months it has, never a row of zeros it cannot vouch for.
     struct Month: Equatable {
         var start: Date
         var usd: Double
@@ -435,7 +434,7 @@ enum Spending {
 
     /// `isRecurring` answers for a place's name as the caller keys it
     /// (`Subscriptions.key`); the default believes nothing recurs, which is
-    /// Home's reading (§1201).
+    /// Home's reading.
     static func read(_ charges: [Charge], now: Date, calendar: Calendar = .current,
                      window: Window = .month,
                      isRecurring: (String) -> Bool = { _ in false },
@@ -515,7 +514,7 @@ enum Spending {
         reading.running = perDay.map { sum += $0; return sum }
         var restSum: Double = 0
         reading.restRunning = restPerDay.map { restSum += $0; return restSum }
-        // The pace (prd §1662): the last window whole, by day, and how long
+        // The pace: the last window whole, by day, and how long
         // this one runs. A month is the calendar's (30 or 31, February's
         // 28); a week is seven days.
         let end = calendar.date(byAdding: window == .month ? .month : .day,
@@ -542,7 +541,7 @@ enum Spending {
             reading.lastRestRunning = lastRestPerDay.map { lastRestSum += $0; return max(0, lastRestSum) }
             reading.lastWhole = max(0, lastSum)
         }
-        // Fees (prd §1476): by network, this window and the last.
+        // Fees: by network, this window and the last.
         var byNetwork: [String: Place] = [:]
         var earlierByNetwork: [String: Double] = [:]
         var feesTotal: Double = 0, earlierFees: Double = 0
@@ -580,7 +579,7 @@ enum Spending {
         if let firstFee, unpricedSends.contains(where: { $0 >= start && $0 <= now && $0 < firstFee }) {
             reading.feesFrom = firstFee
         }
-        // Round-ups (prd §1523): this window's buys, and the last's sum.
+        // Round-ups: this window's buys, and the last's sum.
         var earlierRoundUps: Double = 0, sawEarlierRoundUp = false
         for buy in roundUps {
             if buy.at >= start && buy.at <= now {

@@ -106,13 +106,13 @@ enum PadLayout {
     /// the middle of a layout, never on its edge.
     static let macIdealWindowSize = CGSize(width: 1120, height: 760)
 
-    /// The list column's cap beside a pane (prd §873). Past this, a wider
+    /// The list column's cap beside a pane. Past this, a wider
     /// window widens the PANE, not the list — Mail's and Notes' shape.
     static let listColumnWidth: CGFloat = 560
 
     /// The detail pane's width for a given total (the whole surface, rail
     /// included). The pane takes everything the rail and the list column leave
-    /// (prd §873, user: "expanding the mac window makes the all feed wider,
+    /// (user: "expanding the mac window makes the all feed wider,
     /// but really should expand the side panel"). It was `total * 0.38`
     /// clamped to 400…560, so past ~1,474pt every added point went to the
     /// list, which caps at `readingMaxWidth` and centres — a wide window bought
@@ -122,9 +122,9 @@ enum PadLayout {
         max(total - railWidth - listColumnWidth, 400)
     }
 
-    /// **THE PANE'S MEASURE (prd §1742).** What the pane draws at rest, and a
+    /// **THE PANE'S MEASURE.** What the pane draws at rest, and a
     /// page it opens, stops at this width and stands at the pane's leading
-    /// edge. The pane takes every point past the list (§873), so at a 1440pt
+    /// edge. The pane takes every point past the list, so at a 1440pt
     /// window its rows ran 792pt, a week strip spread across all of it and a
     /// row's trailing fact stood half a screen from its title, wider with
     /// every point the window grew. A thing open in the pane keeps the whole
@@ -297,7 +297,7 @@ final class PadDetailSelection {
     @discardableResult
     func present(_ thing: Thing, walk: WalkScope = .none) -> Bool {
         guard paneActive, thing.isLive else { return false }
-        // The open row pressed again gives the box back (prd §1403), as
+        // The open row pressed again gives the box back, as
         // Escape does.
         if let open = self.thing, open.id == thing.id { clear(); return true }
         withAnimation(DS.Motion.standard) { self.thing = thing; self.walk = walk }

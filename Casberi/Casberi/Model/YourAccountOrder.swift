@@ -1,13 +1,13 @@
 import Foundation
 
-/// **A LIMIT ORDER IS SWAP'S LAST WORD (prd §1673).** "Swap 1 ETH on Base for
+/// **A LIMIT ORDER IS SWAP'S LAST WORD.** "Swap 1 ETH on Base for
 /// USDC on Base when ETH is $2,400": a CoW Protocol order the account
 /// PRE-SIGNS, filled by CoW's solvers when the price is there, never below it.
 ///
 /// The order is built HERE — the account as owner and receiver, the whole
 /// amount sold, at least the price's amount back, all or nothing, a week to
 /// fill — and its id (`digest ‖ owner ‖ validTo`) is computed here with
-/// `CowOrder.digest` (§1285, §1430: measured byte for byte against CoW's own
+/// `CowOrder.digest` (measured byte for byte against CoW's own
 /// answer on Base). CoW's API is told the order and must answer with that
 /// same id; the account then signs one operation that wraps exactly the ETH
 /// sold (CoW trades WETH), approves exactly the amount sold to CoW's vault
@@ -30,11 +30,11 @@ enum YourAccountOrder {
     /// CoW's placeholder for a buy paid out in ETH.
     static let nativeETH = "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
 
-    /// A week to fill unless the person picks another (prd §1673 item 5).
+    /// A week to fill unless the person picks another.
     static let defaultSeconds: UInt32 = 7 * 24 * 3600
 
     /// How long an order may wait, as the "Until" word offers it: a day, a
-    /// week, a month (prd §1673 item 5).
+    /// week, a month.
     static let expiries: [UInt32] = [24 * 3600, 7 * 24 * 3600, 30 * 24 * 3600]
 
     static func expiryWords(_ seconds: UInt32) -> String {
@@ -46,7 +46,7 @@ enum YourAccountOrder {
         }
     }
 
-    /// CoW's limit-order fee, read off its form 2026-11-02 (prd §1673 item 4).
+    /// CoW's limit-order fee, read off its form 2026-11-02.
     static let feeWords = "0.02%"
 
     /// Wrapped ETH, which CoW trades in place of ETH.
@@ -79,7 +79,7 @@ enum YourAccountOrder {
     private static let dollarSymbols: Set<String> = ["USDC", "USDG", "USDT", "DAI", "USDBC", "USDS"]
 
     /// A dollar by its symbol alone, for an order kept with no contract
-    /// for the token bought (prd §1988).
+    /// for the token bought.
     static func isDollarSymbol(_ symbol: String) -> Bool { dollarSymbols.contains(symbol.uppercased()) }
 
     /// A dollar: the network's own, or one of the common stablecoins.
@@ -98,7 +98,7 @@ enum YourAccountOrder {
         return buy
     }
 
-    /// Whether the sentence draws "when" at all (prd §1673 items 2, 6):
+    /// Whether the sentence draws "when" at all (6):
     /// one network, one CoW settles on, and a price to state.
     static func offersWhen(sell: Op.Token, buy: Op.Token, from: Op.Network, to: Op.Network) -> Bool {
         from == to && supported(from) && sell != buy && priced(sell: sell, buy: buy, on: from) != nil
@@ -152,7 +152,7 @@ enum YourAccountOrder {
         return text.isEmpty ? "0" : String(text)
     }
 
-    /// a + b, both non-negative decimal integers (prd §1988: the approval
+    /// a + b, both non-negative decimal integers (the approval
     /// is every open order's amount on the token, added digit by digit).
     static func plus(_ a: String, _ b: String) -> String {
         let x = a.reversed().compactMap(\.wholeNumberValue), y = b.reversed().compactMap(\.wholeNumberValue)
@@ -203,12 +203,12 @@ enum YourAccountOrder {
     // MARK: - What comes back at that price
 
     /// At least what `sellUnits` of `sell` must buy of `buy` when the priced
-    /// token is at `price` dollars (prd §1673 item 3). When neither token is
+    /// token is at `price` dollars. When neither token is
     /// a dollar the price is of the token bought, and the sold token's dollar
     /// price NOW (`sellDollars`, kept to eight places) turns it into a rate:
     /// the rate is fixed when the order is placed, so the order's words say
     /// the rate (`YourAccountOrders.rateWords`), never "when X is $P" as a
-    /// trigger it does not hold (prd §1988).
+    /// trigger it does not hold.
     static func buyUnits(sellUnits: String, sell: Op.Token, buy: Op.Token, on network: Op.Network,
                          price: Decimal, sellDollars: Double? = nil) -> String? {
         guard !price.isZero, !price.negative, sellUnits.allSatisfy(\.isDigitASCII), !sellUnits.isEmpty,
@@ -305,7 +305,7 @@ enum YourAccountOrder {
     /// Wrap exactly the ETH sold, approve exactly what is sold to the vault
     /// relayer, pre-sign the order. Nothing else, nowhere else.
     ///
-    /// **An approval is a SETTING, not an addition (prd §1988).** A second
+    /// **An approval is a SETTING, not an addition.** A second
     /// order on the same token that approved only its own amount REPLACED the
     /// first's allowance, so the first could no longer fill. `stillOpen` is
     /// the other open orders' amounts on this token (`YourAccountOrders
@@ -342,7 +342,7 @@ enum YourAccountOrder {
 
     /// Cancel: `invalidateOrder(uid)` on the settlement, the owner's own call.
     ///
-    /// **An ETH order cancelled hands back ETH, not WETH (prd §1988).**
+    /// **An ETH order cancelled hands back ETH, not WETH.**
     /// Placing it wrapped the ETH; invalidating alone left the person holding
     /// WETH they never asked for. `unwrap` is WETH's address and the order's
     /// amount, given only when the account holds that WETH beyond what its

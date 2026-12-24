@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-// The wallet room's sections, split out of FeedScreen.swift (prd §718).
+// The wallet room's sections, split out of FeedScreen.swift.
 //
 // FeedScreen was one 12,700-line struct, which is why nearly every visual
 // ruling about the feed landed with no eyes on it: a file that size is read in
@@ -53,7 +53,7 @@ extension FeedScreen {
             + (reading.month.map { "\($0.timeIntervalSince1970)" } ?? "")
     }
 
-    /// Every token the treemap maps, as rows (prd §483).
+    /// Every token the treemap maps, as rows.
     ///
     /// **The half this scope never had.** The room has drawn a holdings BOARD
     /// since §158 and never a list, because the board was the only holdings
@@ -69,13 +69,13 @@ extension FeedScreen {
     /// that the board has always been a partial answer with nothing saying so.
     /// The list is where the rest live, which is the other reason it belongs
     /// here rather than behind a door.
-    /// Each holding's day move (`HoldingMoves`, prd §1090): the last read's,
+    /// Each holding's day move (`HoldingMoves`): the last read's,
     /// while fresh; the demo's fixed table in the demo, which reaches nothing.
     var walletHoldingMoves: [String: Double] {
         DemoMode.isActive ? HoldingMoves.demo : HoldingMoves.current()
     }
 
-    /// A held token's own sheet, where it is by network and place (prd §1670).
+    /// A held token's own sheet, where it is by network and place.
     func walletOpenToken(_ position: WalletPortfolio.Position) {
         feedSheet = .walletToken(position.symbol)
     }
@@ -92,7 +92,7 @@ extension FeedScreen {
         return entries.isEmpty ? nil : entries
     }
 
-    /// The one drawing this scope leads with, in the box (prd §483, §1107).
+    /// The one drawing this scope leads with, in the box.
     ///
     /// **The rule, in the user's own words: "above the toggles is always a
     /// visual of some kind and then a list below it".** Home's visual is the
@@ -103,7 +103,7 @@ extension FeedScreen {
         switch section {
         case .home:
             EmptyView()
-        // **ACTIVITY'S BOX IS THE MONEY OUT AND IN (prd §2039).**
+        // **ACTIVITY'S BOX IS THE MONEY OUT AND IN.**
         // It sums what its list holds: what waits on you or is still ahead,
         // and a repeating bill, left the stream (`promoted`), and a payment
         // nobody has signed is not money out.
@@ -111,16 +111,16 @@ extension FeedScreen {
             let ahead = Set(upcoming.map(\.id))
             WalletActivityFigure(entries: Self.walletActivityEntries(Self.walletMoves(
                 visible.live.filter { !ahead.contains($0.id) && !SubscriptionsSource.isBill($0) })))
-        // Home's doors state their own count (prd §1480); Needs you's rows
-        // say what waits, so it draws no box either (prd §1841).
+        // Home's doors state their own count; Needs you's rows
+        // say what waits, so it draws no box either.
         case .permissions, .threats, .needsYou, .yourAccount:
             EmptyView()
         case .following, .recoveryKey, .nodes:
             walletPageFigure(section, upcoming: upcoming)
-        // The watchlist's count, and a token's price and chart (prd §1632).
+        // The watchlist's count, and a token's price and chart.
         case .watchlist, .watchedToken:
             walletWatchlistFigure(section)
-        // A wallet you follow draws its money in its first rows (prd §1969).
+        // A wallet you follow draws its money in its first rows.
         case .followedWallet:
             EmptyView()
         // Statement's pages each lead with their own figure (the canvas,
@@ -131,20 +131,20 @@ extension FeedScreen {
             // the one section gap (Round-ups' month carries less of its own).
             walletSpendingFigure(page: section)
                 .padding(.bottom, section == .roundUps ? DS.Space.s4 - DS.Space.s6 : -DS.Space.s6)
-        // **SUBSCRIPTIONS, AND ONLY THEM (prd §1111).** The calendar shows
+        // **SUBSCRIPTIONS, AND ONLY THEM.** The calendar shows
         // each renewal on its day and the statement what they cost a month;
         // what waits on you and the dated rows moved to Home. It starts the
-        // reading here, its own fetch (§1105).
+        // reading here, its own fetch.
         case .subscriptions:
             walletSubscriptionsFigure
                 .padding(.bottom, -(DS.Space.s2 + 1))
                 .task(id: walletSubscriptionsKey) {
                     // The tile's reading, and the doors to each service's
-                    // other pages (prd §1113).
+                    // other pages.
                     await ServiceLinks.shared.refresh(modelContext, seats: bridges.bridges.map(\.name))
                     subscriptionsProbe()
                 }
-        // **SPENDING'S BOX IS A STATEMENT (prd §1468):** the window's total,
+        // **SPENDING'S BOX IS A STATEMENT:** the window's total,
         // the line against the last one, the recurring half and the rest,
         // then the window's two words. Its own reading, started here, which
         // decides its empty state as Subscriptions' does.
@@ -152,9 +152,9 @@ extension FeedScreen {
         // Spending reading's own start and its empty states.
         case .spending:
             walletSpendingFigure(page: .spending)
-        // **NFTS DRAW NO MAP OF YOUR TOKENS (prd §2048, user, 2026-12-03:
+        // **NFTS DRAW NO MAP OF YOUR TOKENS (user, 2026-12-03:
         // "when i click nfts i am taken to a treemap of my tokens").** The
-        // page kept Holdings' box from when it was a tile (§1480): with no
+        // page kept Holdings' box from when it was a tile: with no
         // collection picked it read as $230 of TAC and ETH over "Choose
         // collections". Its list is the page; the switch stays where it shows.
         // It opens on its count and the pieces themselves (2026-12-15).
@@ -170,7 +170,7 @@ extension FeedScreen {
         // figure and no map over the list; balances are Home's.
         case .apps where selectedSeat == nil:
             EmptyView()
-        // **THE EMPTY STATE IS IN THE SLOT (prd §611).** A tile onto a page
+        // **THE EMPTY STATE IS IN THE SLOT.** A tile onto a page
         // with nothing draws what would fill it, empty.
         case _ where walletScopeIsEmpty(section):
             WalletScopeEmptyFigure(section: section, reading: holdingsReads > 0)
@@ -189,7 +189,7 @@ extension FeedScreen {
         case .positions where walletPositionCount > 0:
             walletPositionsFigure.padding(.bottom, -(DS.Space.s2 + 1))
         case .positions, .apps:
-            // The map takes what the switch leaves (prd §1526): its
+            // The map takes what the switch leaves: its
             // GeometryReader shrinks, the box keeps its size.
             VStack(alignment: .leading, spacing: DS.Space.s2) {
                 holdingsBlockSection
@@ -213,7 +213,7 @@ extension FeedScreen {
     /// slower.
     static var walletVisualSlot: CGFloat { DSRoomChassis.visualSlot }
 
-    /// THE ROOM'S CHROME: the box, the tiles, the account menu (prd §1039).
+    /// THE ROOM'S CHROME: the box, the tiles, the account menu.
     ///
     /// `DSRoomScopeChrome` carries the whole ruling; what lives here is the
     /// wallet's own answers to it — its accounts, its crown, its figures.
@@ -221,11 +221,11 @@ extension FeedScreen {
     /// **The accounts.** Whole names, never shortened by this caller. "All"
     /// leads and says what it is made of rather than repeating the word.
     ///
-    /// **WATCH IS THE ACCOUNTS LIST'S FIRST ROW, NOT A TILE (prd §1107).** It
-    /// was the last tile (§1039, §1105); watching adds an account, so it
+    /// **WATCH IS THE ACCOUNTS LIST'S FIRST ROW, NOT A TILE.** It
+    /// was the last tile; watching adds an account, so it
     /// stands at the head of the list the account will join, and raises the
-    /// same Watch tray (§1090).
-    /// What Home's box stands over the standard one (prd §1807): the map
+    /// same Watch tray.
+    /// What Home's box stands over the standard one: the map
     /// shares it with the Public · Private line and the switch. The whole
     /// Wallet with something held; an app picked, or an empty wallet, keeps
     /// the standard box.
@@ -241,14 +241,14 @@ extension FeedScreen {
         // inside the crown's closure, the head's arrival never re-drew the box
         // (measured: computed, then the box stayed on "No balance yet").
         let seatHead = selectedSeat != nil ? heads?.seatHead : nil
-        // READ HERE TOO (prd §1403): the crown below runs inside the chrome's
+        // READ HERE TOO: the crown below runs inside the chrome's
         // body, and a `@State` read only from a child's body does not
         // re-evaluate this one — the active page churns for other reasons,
         // but the pane's box is quiet, and its balance landed (logged) while
         // the crown kept drawing "No balance yet" (measured 2026-10-18).
         let _ = portfolioShown?.totalUSD
         let boxUSD = portfolioShown?.totalUSD ?? 0
-        // THE WINDOW IS NOT READ HERE (prd §1716). The 2026-11-06 fix read
+        // THE WINDOW IS NOT READ HERE. The 2026-11-06 fix read
         // `balanceRange` on this line so the 7d · 30d · Followed pick would
         // reach the box, and it did not: this body ran and the row, keyed on
         // the total alone, kept the crown it had. The pick is `@State` inside
@@ -262,29 +262,29 @@ extension FeedScreen {
                 home: .home,
                 inert: inert,
                 // THE PICK IN THE WORD, as Day's and Notes' rows say it (prd
-                // §1267, §1331, user: "needs to mirror what we do on other
+                // §1267, user: "needs to mirror what we do on other
                 // pages"): Home white while you stand on it, the rest grey.
                 bare: false,
-                // **FIVE TILES SCROLL AS THE FEED'S DO (prd §1468, §1328):**
+                // **FIVE TILES SCROLL AS THE FEED'S DO:**
                 // Spending peeks past Security; a second row with one tile
                 // on it was the wrap this rules out.
                 scrollsColumns: true,
                 // The map, the Public · Private line and the switch share
-                // Home's box (prd §1807); at the standard height the map
+                // Home's box; at the standard height the map
                 // kept two holdings and Other.
                 homeExtra: walletHomeExtra,
-                // **RISKS HAS NO BOX (prd §1809, user: "Risks shouldn't have
+                // **RISKS HAS NO BOX (user: "Risks shouldn't have
                 // a box remember we got rid of it").** The disc never worked
                 // and the trend said little; the page is its rows.
                 // Following, a followed wallet, the recovery check, Needs you
-                // and Nodes draw no box either (prd §1969, user: "what is this
+                // and Nodes draw no box either (user: "what is this
                 // empty space", "are there any other pages that have empty
                 // boxes?"): their lists start at the top, a figure in their
                 // first rows.
                 boxless: active == .threats || active == .permissions
                     || active == .following || active == .followedWallet || active == .recoveryKey
                     || active == .needsYou || active == .nodes
-                    // NFTs' list is the page (prd §2048): no box, and where
+                    // NFTs' list is the page: no box, and where
                     // the switch shows it alone, hugged below.
                     || (active == .nfts && !WalletWhoseSwitch.shows(chrome) && walletNFTCount == nil),
                 hugsLead: active == .nfts
@@ -296,7 +296,7 @@ extension FeedScreen {
                 // everything below and settles it back.
                 onPick: { picked in chrome.walletSection = picked },
                 accounts: walletAccountSlots,
-                // Following is no one account (prd §1536): the box stands in
+                // Following is no one account: the box stands in
                 // All's slot and reads Following's money.
                 scope: walletOnFollowing ? nil : chrome.walletScope,
                 onPickAccount: { picked in
@@ -305,11 +305,11 @@ extension FeedScreen {
                 accountAction: .init(title: String(localized: "Follow a wallet"),
                                      symbol: "plus") { feedSheet = .walletFollow },
                 crown: { slot in
-                    // **THE BOX IS BACK ON HOME (prd §760, reversing §757's
+                    // **THE BOX IS BACK ON HOME (reversing §757's
                     // drop).** Every room's lead is held to this height now, and
                     // Home is where it was taken from, so Home keeps it.
-                    // The demo's own account is Yours but is never watched
-                    // (prd §1671), so no slot names it and the chrome hands
+                    // The demo's own account is Yours but is never watched,
+                    // so no slot names it and the chrome hands
                     // the crown All's; it stands in that slot as Following
                     // does, or the box drew nothing on a fresh demo.
                     let crownScope = walletOnFollowing || YourAccountDemo.isDemo(chrome.walletScope ?? "")
@@ -317,9 +317,9 @@ extension FeedScreen {
                     DSRoomSlot(headline: nil, reservesHeadline: false, extra: walletHomeExtra) {
                         if slot.isShowing(crownScope) {
                             // An app the menu picked draws its own head here
-                            // when it has one (prd §1048d); else the balance.
-                            // Safe, Privacy Pools and Railgun are no pick
-                            // (prd §1738): the Wallet already shows them.
+                            // when it has one; else the balance.
+                            // Safe, Privacy Pools and Railgun are no pick:
+                            // the Wallet already shows them.
                             if let seat = selectedSeat, seatKeepsLine(seat),
                                !walletNothingHeld {
                                 // An app that keeps its own line (Privy, prd
@@ -330,8 +330,8 @@ extension FeedScreen {
                                 walletTilesSection(visible, streamTotal: streamTotal,
                                                    drawsChart: true)
                             } else if selectedSeat != nil, !walletNothingHeld {
-                                // An app with money (an exchange, prd §1067;
-                                // a Safe, §1069, user: "Safe should still show
+                                // An app with money (an exchange;
+                                // a Safe, user: "Safe should still show
                                 // balance on home shouldn't it?") leads with
                                 // what it holds, the figure its Holdings tile
                                 // draws. A Safe's waiting signatures stand in
@@ -349,7 +349,7 @@ extension FeedScreen {
                             } else if selectedSeat != nil, !inert.contains(.spending) {
                                 // An app you spend through (Privacy.com,
                                 // Bitrefill) leads with what it spent: Spending's
-                                // statement for the pick (prd §1618 item 4).
+                                // statement for the pick.
                                 walletSpendingFigure
                             } else if selectedSeat != nil,
                                       visible.live.contains(where: { MoneyReceipt.isBill(source: $0.source) }) {
@@ -359,7 +359,7 @@ extension FeedScreen {
                             } else if selectedSeat != nil, let newest = visible.first {
                                 // An app with no money and no head (a Wise
                                 // with nothing priced) leads
-                                // with its newest thing (prd §1067), as every
+                                // with its newest thing, as every
                                 // other room's app pick does, never the
                                 // Wallet's empty balance line.
                                 WalletSeatLatestLead(thing: newest)
@@ -367,10 +367,10 @@ extension FeedScreen {
                                     .onTapGesture { openThing(newest) }
                                     .dsTapCard()
                             } else if selectedSeat == nil, !walletNothingHeld {
-                                // **HOME LEADS WITH THE MAP (prd §1807, user:
+                                // **HOME LEADS WITH THE MAP (user:
                                 // "i think we need the treemap no matter
                                 // what!").** The balance and what it is made
-                                // of; the switch takes its foot (§1526).
+                                // of; the switch takes its foot.
                                 VStack(alignment: .leading, spacing: DS.Space.s2) {
                                     holdingsBlockSection
                                     if WalletWhoseSwitch.shows(chrome) { WalletWhoseSwitch() }
@@ -383,7 +383,7 @@ extension FeedScreen {
                     }
                 },
                 figure: { scope in
-                    // `reservesHeadline: false` (prd §495): Wallet's figures
+                    // `reservesHeadline: false`: Wallet's figures
                     // name themselves inside their own drawing.
                     DSRoomSlot(headline: nil, reservesHeadline: false,
                                hugs: scope == .nfts
@@ -397,20 +397,20 @@ extension FeedScreen {
             .listRowInsets(EdgeInsets(top: 0, leading: 0,
                                       bottom: DSRoomChassis.contentGap, trailing: 0))
             .feedRowBackground(splits: true)
-            // THE PANE'S BOX IS KEYED ON ITS BALANCE (prd §1403, measured
+            // THE PANE'S BOX IS KEYED ON ITS BALANCE (measured
             // 2026-10-18): this body re-evaluated with the total in hand
             // (logged) and the chrome's crown still drew the figure it had at
             // mount — the row's content was not rebuilt. The active page is
             // never caught by this because its landing and pull remount the
             // row for other reasons; the pane's instance keys the row on the
             // one value the box exists to show, so a landed total is a new row.
-            // **THE PAGE TOO (prd §1535, measured 2026-10-25):** a scope switch
+            // **THE PAGE TOO (measured 2026-10-25):** a scope switch
             // (Yours → Everything, a followed wallet → the Wallet tab) remounts
             // nothing, so the page's crown kept the account's $2K over
             // Everything's line while the read had landed $33K (logged).
             // Still keyed on the total, since nothing else rebuilds the row; a
             // remount rolls from the figure on screen rather than replaying
-            // the entrance (`WalletBalanceHeadline.lastShown`, prd §1587).
+            // the entrance (`WalletBalanceHeadline.lastShown`).
             // A hugging page (Statement and its pages) is keyed on itself
             // too: the List kept the fixed box's height for the slip and
             // clipped it under Fees (2026-12-07, measured). And on the
@@ -422,14 +422,14 @@ extension FeedScreen {
             .task { walletFollowProbe() }
             .task { watchTokenProbe() }
             // Where a launch opens the Wallet: Yours, unless you last chose
-            // Everything (prd §1526).
+            // Everything.
             .task { WalletWhoseSwitch.applyLaunchChoice(chrome) }
             // The last followed wallet gone takes the switch with it, so a
-            // Yours or Following pick returns to All (prd §1590).
+            // Yours or Following pick returns to All.
             .onChange(of: WalletWhoseSwitch.followed.isEmpty) { _, none in
                 if none { WalletWhoseSwitch.settleUnfollowed(chrome) }
             }
-            // The tray's Wallet folder leads with Follow a wallet (prd §1133)
+            // The tray's Wallet folder leads with Follow a wallet
             // and can be opened from any room, so it asks; the room raises.
             .onChange(of: chrome.walletFollowPending, initial: true) { _, pending in
                 guard pending, isActive, pinnedWalletSection == nil else { return }
@@ -451,7 +451,7 @@ extension FeedScreen {
         #endif
     }
 
-    /// `-watchToken YES` — raise Watch a token at mount (prd §1632; NSLogs
+    /// `-watchToken YES` — raise Watch a token at mount (NSLogs
     /// `watchToken:`), with `-watchlistSearch "<words>"` typed into it, since
     /// a simulator booted by `simctl` draws no keyboard. Once per launch.
     private func watchTokenProbe() {
@@ -484,13 +484,13 @@ extension FeedScreen {
             // the one you want is in here.
             sub: named.isEmpty ? nil : ListFormatter.localizedString(byJoining: named),
             faces: watched.prefix(2).map { .wallet(address: $0.address) })
-        // **THE APPS THE WALLET FOLDED IN (prd §1048b)**, each under its
+        // **THE APPS THE WALLET FOLDED IN**, each under its
         // kind, after the addresses. The addresses take a section of their
         // own only once an app stands beside them; alone, the menu reads as
         // it always did.
-        // In the demo, only an app with rows or money (prd §1064, §1065).
-        // Only an app whose money is not already a section of the Wallet
-        // (prd §1738): Safe, Privacy Pools and Railgun are never listed.
+        // In the demo, only an app with rows or money.
+        // Only an app whose money is not already a section of the Wallet:
+        // Safe, Privacy Pools and Railgun are never listed.
         let seats = RoomAccounts.connected(in: source, names: connectedSeatNames)
             .filter(chrome.seatShows)
             .filter(\.picks)
@@ -510,20 +510,20 @@ extension FeedScreen {
     }
 
 
-    /// **SIGNATURES WAITING ON YOU, FIRST IN SECURITY (prd §947, §1107).** A
+    /// **SIGNATURES WAITING ON YOU, FIRST IN SECURITY.** A
     /// Safe transaction someone proposed and you have not signed is a power
     /// over your wallet waiting on you — the first group, before Delegations
     /// and Approvals (user: "signatures, delegations, approvals"). The row
-    /// opens the transaction it counts, signed in the app (prd §1684).
+    /// opens the transaction it counts, signed in the app.
     var walletSignatureWarnings: [WalletWarning] {
         walletLive.warnings.filter { $0.kind == .safe }
     }
 
-    /// **A SIGNATURE ROW OPENS THE SIGNATURE (prd §1684, user: "do both").**
+    /// **A SIGNATURE ROW OPENS THE SIGNATURE (user: "do both").**
     /// The Safe's next queued transaction waiting on you (lowest nonce), on its sheet with
-    /// the sign block (§1249); else Safe's own queue; else the Wallet picked
-    /// to Safe, whose box draws the queue (§1048d). Read on the tap, never in
-    /// a body (§628).
+    /// the sign block; else Safe's own queue; else the Wallet picked
+    /// to Safe, whose box draws the queue. Read on the tap, never in
+    /// a body.
     func walletOpenSignature(_ warning: WalletWarning, upcoming: [Thing]) {
         let safe = String(warning.id.dropFirst("safe:".count))
         // The queue's order is its nonce: the next to sign is the lowest.
@@ -569,11 +569,11 @@ extension FeedScreen {
                 }
             }
         } else if !waiting.isEmpty {
-            // Five rows, then one door (prd §1408).
+            // Five rows, then one door.
             let open = walletSecurityOpen(.signatures)
             let shown = open ? waiting : Array(waiting.prefix(Self.walletHomeCap))
             walletCard(String(localized: "Signatures"), glyph: WalletWarning.Kind.safe.glyph, anchor: SecurityAnchor.signatures.id) {
-                // One list row each, at the Wallet's pitch (prd §1482).
+                // One list row each, at the Wallet's pitch.
                 ForEach(shown) { warning in
                     needsYouRow(glyph: warning.kind.glyph, critical: false,
                                 title: warning.rowName ?? warning.title,
@@ -587,9 +587,9 @@ extension FeedScreen {
         }
     }
 
-    /// A Signatures or Threats row: the one push row (prd §1482), its title
-    /// wrapping to two lines (prd §1377), a bare glyph lead (prd §1272) —
-    /// red for a threat (prd §1463).
+    /// A Signatures or Threats row: the one push row, its title
+    /// wrapping to two lines, a bare glyph lead —
+    /// red for a threat.
     func needsYouRow(glyph: String, critical: Bool, title: String, line: String?,
                      leadTint: Color? = nil,
                      action: @escaping () -> Void) -> some View {
@@ -624,7 +624,7 @@ extension FeedScreen {
         }
     }
 
-    // **THE SCOPE TOGGLE'S OWN SECTION IS GONE** (prd §547) — it is the lower
+    // **THE SCOPE TOGGLE'S OWN SECTION IS GONE** — it is the lower
     // deck of `walletScopeRailSection`'s slab now. Two notes from it survive
     // because both are still true of the fused control:
     //
@@ -653,12 +653,12 @@ extension FeedScreen {
     // CHEAPER, since there is now one view to hoist instead of two.
 
     /// What this room publishes to the shell for §483's toggle — the scopes
-    /// that have something. Which of them wanted you (the amber word, §1107)
-    /// is deleted with the word's colour (prd §1252, user: "they need to be
+    /// that have something. Which of them wanted you (the amber word)
+    /// is deleted with the word's colour (user: "they need to be
     /// white … we don't need it"): Needs you on Home says it in a row.
     var walletSectionPublication: WalletSectionPublication {
         guard shape == .wallet else { return .init(sections: []) }
-        // **EVERY SCOPE, ALWAYS (prd §611).** The five flags this used to
+        // **EVERY SCOPE, ALWAYS.** The five flags this used to
         // pass are now `walletScopeIsEmpty`, which decides between a scope's
         // figure and its empty state — the same expressions, one question,
         // so a chip can never lead somewhere blank (§483's Risk report).
@@ -674,7 +674,7 @@ extension FeedScreen {
     /// that draws on a different condition than this names a scope that shows
     /// its figure AND its empty state, or neither.
     ///
-    /// `permissions` is NOT `exposure.isEmpty` (prd §490): the scope draws for
+    /// `permissions` is NOT `exposure.isEmpty`: the scope draws for
     /// a wallet with no token grant at all but a Safe module or a 7702 delegate
     /// acting on it, so it reads the section's own holders.
     /// No wallet in scope holds anything priced.
@@ -683,8 +683,8 @@ extension FeedScreen {
     func walletScopeIsEmpty(_ section: WalletSection) -> Bool {
         switch section {
         // Subscriptions and Spending are decided by their own reading, in
-        // their figure; Activity and Home's doors state their own count
-        // (prd §1480), an empty one included.
+        // their figure; Activity and Home's doors state their own count,
+        // an empty one included.
         case .home, .subscriptions, .spending, .places, .fees, .roundUps,
              .activity, .yourAccount, .following, .needsYou, .permissions, .threats, .recoveryKey, .nodes,
              .watchlist, .watchedToken, .followedWallet:
@@ -695,20 +695,20 @@ extension FeedScreen {
     }
 
 
-    /// **THE SCOPES AN APP PICK CANNOT FILL (prd §1078, §1107).** Security is
-    /// an address's reading, and an app pick clears it (§1067), so it is inert
+    /// **THE SCOPES AN APP PICK CANNOT FILL.** Security is
+    /// an address's reading, and an app pick clears it, so it is inert
     /// for every app. Subscriptions are inert only when this app has
     /// none: a card pays a subscription.
     /// Home never is. On All, nothing is inert: an empty
-    /// scope there explains itself (§611).
+    /// scope there explains itself.
     func walletInertSections(visible: [Thing], upcoming: [Thing]) -> Set<WalletSection> {
-        // Spending reads the picked app's own rows (prd §1524, amending
+        // Spending reads the picked app's own rows (amending
         // §1468): a card's charges stand there, so it stays lit for an app
         // that spends, and dims for one that does not. Fees and Round-ups
         // are a wallet's: a card pays no gas.
         // Permissions, Threats and Your account are an address's readings,
-        // which an app pick clears (§1067), as Security was.
-        // Markets is what YOU watch, no account's, so it stays lit (§1519).
+        // which an app pick clears, as Security was.
+        // Markets is what YOU watch, no account's, so it stays lit.
         var out: Set<WalletSection> = [.fees, .roundUps,
                                        .permissions, .threats, .yourAccount, .recoveryKey, .nodes]
         if case .app(let sources) = walletSpendingScope, sources.isEmpty {
@@ -726,7 +726,7 @@ extension FeedScreen {
         return out
     }
 
-    /// An empty scope's list: rows with nothing in them (prd §769), at the
+    /// An empty scope's list: rows with nothing in them, at the
     /// room's row insets. The lead above already says the state, so VoiceOver
     /// skips these.
     /// A list still on its first read: a told bubble typing (canvas
@@ -766,7 +766,7 @@ extension FeedScreen {
         }
     }
 
-    // **THE FOLLOW DOOR UNDER AN EMPTY LIST IS DELETED (prd §1039).** §771
+    // **THE FOLLOW DOOR UNDER AN EMPTY LIST IS DELETED.** §771
     // put "Follow address" under an empty Activity or Holdings list, where it
     // was the remedy and the only door in reach. Follow is a tile on every page
     // now, directly above the list, and a second control for one consequence
@@ -790,10 +790,10 @@ extension FeedScreen {
         }
     }
 
-    /// **EVERY ACCOUNT CAN CHOOSE (prd §1503, user: "when i click NFTs now it
+    /// **EVERY ACCOUNT CAN CHOOSE (user: "when i click NFTs now it
     /// is empty but we used to have a way for a user to show their NFTs").**
     /// With several wallets and none picked, the shelf has no one wallet to
-    /// speak for (§387) and the page drew nothing, not even its door. It
+    /// speak for and the page drew nothing, not even its door. It
     /// offers each instead: You first, then every wallet you follow.
     @ViewBuilder
     var walletNFTChooseEachSection: some View {
@@ -802,7 +802,7 @@ extension FeedScreen {
         walletCard(String(localized: "Choose collections"), glyph: Self.nftGlyph) {
             if let own {
                 // Named as Home names it (user, 2026-10-25: "should both say
-                // your account"; Home's door is the section's label, §1536).
+                // your account"; Home's door is the section's label).
                 walletNFTChooseRow(address: own, name: String(localized: "Account"))
             }
             ForEach(followed, id: \.address) { entry in
@@ -832,7 +832,7 @@ extension FeedScreen {
     /// The 26pt disc every verb row in this room leads with.
     func walletDoorLead(_ glyph: String, tint: Color = DS.brandInk) -> some View {
         ZStack {
-            // Bare and pink (prd §1272): no disc behind the glyph.
+            // Bare and pink: no disc behind the glyph.
             Color.clear
                 .frame(width: DS.Face.row, height: DS.Face.row)
             Image(systemName: glyph)
@@ -863,7 +863,7 @@ extension FeedScreen {
     /// block — "Lending", "Liquidity" and "Perps" all sit under "What it's
     /// doing" and are indistinguishable without their names. The one label
     /// that goes is `walletComingUpSection`'s, which said exactly what its
-    /// header now says (§208: never say one thing twice).
+    /// header now says (never say one thing twice).
     ///
     /// **The grammar is the stream's own day header**, verbatim — `heading24`
     /// in primary ink at the same insets. That is deliberate on two counts:
@@ -914,7 +914,7 @@ extension FeedScreen {
 
     /// The picked-NFT shelf's wallet, or nil when the shelf draws nothing.
     ///
-    /// Hoisted out of the NFT drawing (2026-08-20; the drawing went with its tile, prd §1048) so the "What you hold"
+    /// Hoisted out of the NFT drawing (2026-08-20; the drawing went with its tile) so the "What you hold"
     /// header can ask whether that block has a second card without restating
     /// the gate — two copies of this condition is how a header starts
     /// appearing over an absent shelf.
@@ -930,7 +930,7 @@ extension FeedScreen {
     }
 
     /// Does the "What you hold" block have anything in it — the treemap, the
-    /// NFT list under it (prd §1048), or both.
+    /// NFT list under it, or both.
     var walletHoldsSomething: Bool {
         !blockStream.els.isEmpty || nftShelfEntry != nil
     }
@@ -945,7 +945,7 @@ extension FeedScreen {
     /// gain. It follows the balance card's own window, so the two can never
     /// describe different periods on one screen.
     ///
-    /// Whose NFT shelf this room draws (2026-08-15, prd §387) — the scoped
+    /// Whose NFT shelf this room draws (2026-08-15) — the scoped
     /// wallet, or the sole watched one.
     ///
     /// nil when several wallets are merged, and the shelf then draws nothing:
@@ -957,13 +957,13 @@ extension FeedScreen {
     var nftShelfWallet: WalletStore.WatchedAddress? {
         let watched = wallet.addresses
         if let selectedWallet {
-            // The demo's own account is no watched wallet (prd §1671), and its
-            // shelf is the demo's drawn pieces whoever holds them (§483).
+            // The demo's own account is no watched wallet, and its
+            // shelf is the demo's drawn pieces whoever holds them.
             if DemoMode.isActive, YourAccountDemo.isDemo(selectedWallet) { return watched.first }
             return watched.first { WalletWatch.sameAddress($0.address, selectedWallet) }
         }
         // **UNSCOPED FALLS BACK TO THE FIRST WALLET WITH PICKS, not to nil**
-        // (2026-08-26, prd §483). The old `count == 1` rule predates the NFTs
+        // (2026-08-26). The old `count == 1` rule predates the NFTs
         // SCOPE existing: it was written when this card sat inside one long
         // room, where showing one wallet's art unscoped would have been a
         // silent claim about all of them. As a scope it is worse than
@@ -977,7 +977,7 @@ extension FeedScreen {
         // never "the one with the most" — a shelf that reshuffles when an
         // airdrop lands reads as broken (§292's total-order rule).
         if watched.count == 1 { return watched.first }
-        // The demo has no pick book by ruling (§387 — a picker there teaches a
+        // The demo has no pick book by ruling (a picker there teaches a
         // decision that evaporates), so the pick test below would always fail
         // and the scope could never appear in the one place it MUST (the demo
         // is the north star, and a scope invisible there is a feature nobody
@@ -986,7 +986,7 @@ extension FeedScreen {
         return watched.first { WalletNFTStore.shared.hasPicks(wallet: $0.address) }
     }
 
-    /// The collections behind the quad, one row each (prd §483, 2026-08-26).
+    /// The collections behind the quad, one row each (2026-08-26).
     ///
     /// A separate section rather than a `layout` branch inside one call so the
     /// room's own rule holds: ONE drawing in the slot, ONE list below, and the
@@ -996,13 +996,13 @@ extension FeedScreen {
     /// **No price on these rows**, which is the whole reason they can say what
     /// they say: §387 refused a floor and §481 refused it again, on the same
     /// ground — a floor is a bid on the thinnest book in this app, it moves
-    /// without you, and printing one puts a number people believe (§83)
+    /// without you, and printing one puts a number people believe
     /// beside art somebody keeps for reasons that are not the number. The
     /// shelf stores no value anywhere, so there is nothing here to round.
     @ViewBuilder
     var walletNFTListSection: some View {
         if let entry = nftShelfEntry {
-            // **THE COLLECTIONS STAND UNDER THEIR NAME (prd §1338).** They drew
+            // **THE COLLECTIONS STAND UNDER THEIR NAME.** They drew
             // as bare rows below the Apps card, reading as Apps that had
             // fallen out of it.
             walletCard(String(localized: "NFTs"), glyph: Self.nftGlyph) {
@@ -1019,12 +1019,12 @@ extension FeedScreen {
     }
 
     /// Security's second group — everything that can act as one of your
-    /// wallets (prd §514; Permissions' until §1107).
+    /// wallets (Permissions' until §1107).
     ///
     /// Separate from `walletApprovalsSection` because the two come from
     /// different reads: a grant opens its own prepare card (live allowance,
-    /// revoke calldata, a Revoke.cash door) and a delegate its own sheet
-    /// (prd §1594), whose Revoke opens the wallet app that set it.
+    /// revoke calldata, a Revoke.cash door) and a delegate its own sheet,
+    /// whose Revoke opens the wallet app that set it.
     @ViewBuilder
     var walletActingSection: some View {
         let holders = WalletPermissionsSource.holders(exposure: walletLive.exposure,
@@ -1106,9 +1106,9 @@ extension FeedScreen {
         if !acts.isEmpty { walletReplies(acts, named: true) }
     }
 
-    /// Approvals — what someone else can still move (2026-08-03, prd §292).
+    /// Approvals — what someone else can still move (2026-08-03).
     ///
-    /// Security's third group (prd §1107): it says who else can reach your
+    /// Security's third group: it says who else can reach your
     /// money, beside what acts as you and the transfers made to fool you.
     /// Nothing renders without a live grant, which on most wallets is most of
     /// the time.
@@ -1119,7 +1119,7 @@ extension FeedScreen {
     /// finger landing (corollary 4's stale-array window, one layer up).
     @ViewBuilder
     var walletApprovalsSection: some View {
-        // Every grant, the box's largest too: the pack names no one (prd §1654).
+        // Every grant, the box's largest too: the pack names no one.
         let exposure = walletLive.exposure
         let revocable = Set(walletRevocable.keys)
         if !exposure.isEmpty {
@@ -1138,22 +1138,21 @@ extension FeedScreen {
     }
 
     /// Lending — Aave and Morpho for the wallets in scope, in ONE card as two
-    /// rows (prd §212, 2026-07-25). They were two full cards until this pass;
+    /// rows (2026-07-25). They were two full cards until this pass;
     /// they were never two subjects, just two providers of one. The treemap
     /// says what you HOLD, this says what you OWE — which is why it earns a
     /// seat here rather than staying two taps down. Nothing renders without a
     /// position on either.
     /// Whether `walletDeFiSection` will draw — the gate spelled once so the
-    /// Worth-a-look sheet's walk door and the card it points at can't disagree
-    /// (prd §449).
+    /// Worth-a-look sheet's walk door and the card it points at can't disagree.
     var hasLendingCard: Bool {
         !walletLive.positions.isEmpty || !walletLive.morpho.isEmpty
     }
 
-    /// **THE APPS THAT HOLD A WALLET FOR YOU, IN HOLDINGS (prd §1124, user:
-    /// "the app list should be in holdings").** Privy's room led with its apps
-    /// (§803e); the merge (§1048) put that head behind an app pick, and an app
-    /// pick with money draws the balance in its place (§1069), so the list
+    /// **THE APPS THAT HOLD A WALLET FOR YOU, IN HOLDINGS (user:
+    /// "the app list should be in holdings").** Privy's room led with its apps;
+    /// the merge put that head behind an app pick, and an app
+    /// pick with money draws the balance in its place, so the list
     /// drew nowhere. It is Holdings' third group: the apps holding money by
     /// value, then the ones used lately, newest use first. Read off the rows,
     /// not `PrivyHomeStore`, so the hide and show-empty choices hold (`shows`)
@@ -1179,9 +1178,9 @@ extension FeedScreen {
         return ranked.map { (r: Ranked) -> FeedRow in r.row }
     }
 
-    /// What an app picked holds as it read it (prd §1618 item 2): its apps
+    /// What an app picked holds as it read it: its apps
     /// (Privy) then its accounts (Acorns, Splits), each by the figure the read
-    /// gave, or none. One tile per row; the map never sums them (§1341: two
+    /// gave, or none. One tile per row; the map never sums them (two
     /// reads may name the same money).
     func walletSeatHeld(_ things: [Thing]) -> [HoldingsTreemap.Holding] {
         let store = PrivyHomeStore.shared
@@ -1205,22 +1204,21 @@ extension FeedScreen {
         return out
     }
 
-    /// **WHAT AN APP HOLDS THAT NO ROW CARRIES (prd §1702, §1703).** The
+    /// **WHAT AN APP HOLDS THAT NO ROW CARRIES.** The
     /// picked app's own holdings (`walletSeatItems`). On that app's pick
     /// only, and never added to anything: it is either already in the
     /// Wallet's number (a card's wallet, a Cash safe) or in no total by rule
-    /// (`wallet-total-audit.py`, §1702, §1703). Privacy Pools' private money
-    /// is Holdings' Private section's, never a pick's (prd §1738).
+    /// (`wallet-total-audit.py`). Privacy Pools' private money
+    /// is Holdings' Private section's, never a pick's.
     func walletSeatOwnHeld(_ things: [Thing]) -> [HoldingsTreemap.Holding] {
         walletSeatItems(things).map {
             .init(id: $0.name, usd: $0.usd, route: nil, display: $0.usd > 0 ? nil : $0.figure)
         }
     }
 
-    /// The app picked's own holdings, as its read left them (prd §1702,
-    /// §1703; `SeatHoldings`): Plasma One's card, ENS's names, CardPointers'
+    /// The app picked's own holdings, as its read left them (`SeatHoldings`): Plasma One's card, ENS's names, CardPointers'
     /// cards, MetaMask Card's "Can spend", Privacy.com's limits, ether.fi's
-    /// Cash accounts, Rocket Money's accounts (§1704). Empty
+    /// Cash accounts, Rocket Money's accounts. Empty
     /// for every other app.
     func walletSeatItems(_ things: [Thing]) -> [SeatHoldings.Item] {
         guard let source = selectedSeat?.source else { return [] }
@@ -1262,7 +1260,7 @@ extension FeedScreen {
         }
     }
 
-    /// The Plasma One card's balance as its last read left it (prd §1702).
+    /// The Plasma One card's balance as its last read left it.
     var walletPlasmaOneCard: (amount: Double, at: Date)? {
         PlasmaOneCard.balance(watched: Set(WalletStore.shared.addresses.map { $0.address.lowercased() }))
     }
@@ -1284,7 +1282,7 @@ extension FeedScreen {
     }
 
     /// The map of `walletSeatHeld`: sized by what each read, one size each
-    /// when none read a figure (a count, as a devnet's, prd §949).
+    /// when none read a figure (a count, as a devnet's).
     func walletSeatHeldMap(_ held: [HoldingsTreemap.Holding], apps: Bool,
                            noun: ((Int) -> String)? = nil) -> some View {
         let priced = held.contains { $0.usd > 0 }
@@ -1295,12 +1293,12 @@ extension FeedScreen {
                                holdings: sized, showsShares: priced)
     }
 
-    /// **AN ACCOUNT'S BALANCE STANDS IN HOLDINGS (prd §1341, user, of an
+    /// **AN ACCOUNT'S BALANCE STANDS IN HOLDINGS (user, of an
     /// Acorns account under Transactions: "this is terrible").** What an app
     /// holds for you, as it last read it — an Acorns account, a Splits
-    /// team's account — beside the apps that made you a wallet (§1124), never
+    /// team's account — beside the apps that made you a wallet, never
     /// in the list of what happened. Not counted in the total: Acorns reads
-    /// two endpoints that may each name the same money, unmeasured (§780b).
+    /// two endpoints that may each name the same money, unmeasured.
     func walletAccountRows(_ things: [Thing]) -> [FeedRow] {
         things.filter {
             MoneyReceipt.isState(source: $0.source, ref: $0.sourceRef)
@@ -1310,13 +1308,13 @@ extension FeedScreen {
         .map(FeedRow.single)
     }
 
-    /// **POSITIONS, UNDER THE TOKENS IN HOLDINGS (prd §1107).** Positions was
+    /// **POSITIONS, UNDER THE TOKENS IN HOLDINGS.** Positions was
     /// its own tile; it is Holdings' second group now, under one header (the
     /// world's word, user: "call it positions"): lending first, closest to
     /// liquidation first, each borrow saying how far it can fall — the
     /// sentence the Risk tile carried — then perps, which state their own
-    /// distance, then liquidity, then AZTEC staked on Aztec (§1277), then
-    /// orders held on zFi's boards (§1281). Nothing renders without a position.
+    /// distance, then liquidity, then AZTEC staked on Aztec, then
+    /// orders held on zFi's boards. Nothing renders without a position.
     @ViewBuilder
     var walletPositionsSections: some View {
         let lending = hasLendingCard
@@ -1326,7 +1324,7 @@ extension FeedScreen {
         let orders = !walletLive.zfiOrders.isEmpty
         if lending || perps || liquidity || staking || orders {
             walletCard(String(localized: "Positions"), glyph: "building.columns") {
-                // **ONE COLUMN, ONE RHYTHM (prd §1338, user: the gaps).** The
+                // **ONE COLUMN, ONE RHYTHM (user: the gaps).** The
                 // five kinds were five list rows, each padding its own foot,
                 // so the air between two kinds was three times the air
                 // between two rows. They stand in one stack now, every row
@@ -1349,7 +1347,7 @@ extension FeedScreen {
     }
 
     /// Positions' opening: what you put in, then what you borrowed against
-    /// it. **Never one net worth** (`WalletComposition`, prd §240): whether a
+    /// it. **Never one net worth** (`WalletComposition`): whether a
     /// debt subtracts is yours to say, so both stand. What no price covers
     /// (AZTEC staked) is its row's alone; with nothing priced, the count.
     var walletPositionsFigure: some View {
@@ -1435,12 +1433,12 @@ extension FeedScreen {
     /// mode, and they were the two least likely to be seen.
     ///
     /// **THEY ARE THE "COMING UP" SCOPE NOW, AND HOME IS ONLY WHAT HAPPENED
-    /// (prd §1041, user: "its own tile").** Every one, uncapped — the
+    /// (user: "its own tile").** Every one, uncapped — the
     /// three-row cap was for the head of a history feed, and this is a scope
     /// of its own — soonest first, which is the point of the scope. They
     /// leave Home's stream whole, so a deadline is never read as a move.
     ///
-    /// **WHAT IS STILL PENDING LEADS IT (prd §1048, step 4).** The folded apps
+    /// **WHAT IS STILL PENDING LEADS IT (step 4).** The folded apps
     /// carry things that are waiting with no date to wait for: a Safe
     /// transaction still in the queue (`SafeBridge.pendingSnapshot`, the
     /// loop-closer's own state, because a queued row keeps its old tags after
@@ -1449,7 +1447,7 @@ extension FeedScreen {
     /// trades and Rocket Money's bills are not here: neither stores a pending
     /// item or a due date the room could read.
     ///
-    /// **THE PENDING RULE IS `WalletNeedsYou.waiting`** (prd §1327 item 9):
+    /// **THE PENDING RULE IS `WalletNeedsYou.waiting`**:
     /// Day gathers the Wallet's Needs you through the same function, so the
     /// two lists can never disagree.
     func walletUpcoming(_ visible: [Thing]) -> [Thing] {
@@ -1464,7 +1462,7 @@ extension FeedScreen {
                                    capturedAt: thing.capturedAt, safePending: safe, zfi: zfi, now: now)
         }
         .sorted { $0.capturedAt > $1.capturedAt }
-        // A bill that repeats is Subscriptions' (prd §1105), never two tiles'.
+        // A bill that repeats is Subscriptions', never two tiles'.
         // A date months out is not waiting on you (`WalletNeedsYou.dueHorizon`).
         let dated = live
             .filter { WalletNeedsYou.dueSoon($0.dueAt, now: now) && !SubscriptionsSource.isBill($0, now: now) }
@@ -1472,10 +1470,10 @@ extension FeedScreen {
         return pending + dated
     }
 
-    /// **SUBSCRIPTIONS' BOX (prd §1105, §1111): what they cost a month, one
+    /// **SUBSCRIPTIONS' BOX: what they cost a month, one
     /// line, and the five weeks as a calendar** (`WalletSubscriptionsFigure`), a face on
     /// each renewal's day. No subscription draws the scope's empty state
-    /// (§769) once the reading has landed, and nothing before it.
+    /// once the reading has landed, and nothing before it.
     @ViewBuilder
     var walletSubscriptionsFigure: some View {
         let reading = SubscriptionsReading.shared
@@ -1497,7 +1495,7 @@ extension FeedScreen {
     }
 
     // `walletComingUpSection` — the deadlines' own card, drawn nowhere since
-    // §483 parked it — is deleted: Coming up is a scope now (prd §1041),
+    // §483 parked it — is deleted: Coming up is a scope now,
     // its rows under the feed's day headers and its figure in the box.
 
     /// "Closes Thursday" / "In 3 weeks" — when the deadline lands, in the
@@ -1596,7 +1594,7 @@ extension FeedScreen {
     func walletLatestLabel(_ rows: [Thing]) -> String {
         let days = Set(rows.live.map { Self.groupingCalendar.startOfDay(for: $0.capturedAt) })
         if days.count == 1, let day = days.first { return dayLabel(day) }
-        // **"Recent", not "Activity" (prd §483).** This fallback read "Activity"
+        // **"Recent", not "Activity".** This fallback read "Activity"
         // until the scope strip took that word for a chip — and this card only
         // draws in the scopes where that chip is NOT selected, so the room said
         // "Activity" in a card 300pt below an "Activity" chip that was greyed
@@ -1605,7 +1603,7 @@ extension FeedScreen {
         return String(localized: "Recent")
     }
 
-    /// One row per move, newest first (prd §942). The runs of routine
+    /// One row per move, newest first. The runs of routine
     /// transfers this folded into "9 transfers" are unfolded: a fold hid the
     /// counterparty and the amount — the two things Activity is read for.
     func walletStreamRows(_ things: [Thing]) -> [FeedRow] {
@@ -1616,7 +1614,7 @@ extension FeedScreen {
     /// §1078, `WalletOwnMoves`): the received leg leaves the list, and the
     /// sent leg's row carries it in `ownMoves`, keyed by the sent leg's id.
     /// `cap` is Home's preview count by default; Activity's page passes nil,
-    /// the whole stream (prd §1480 item 3).
+    /// the whole stream.
     func walletStream(_ things: [Thing], cap: Int? = FeedScreen.walletPreviewRows) -> (rows: [FeedRow], ownMoves: [UUID: KeyedThing]) {
         let cap = cap ?? Int.max
         let pairs = Self.walletOwnPairs(things)
@@ -1634,9 +1632,9 @@ extension FeedScreen {
         return (rows, ownMoves)
     }
 
-    /// The moves between your own accounts among `things` (prd §1078): two
+    /// The moves between your own accounts among `things`: two
     /// wallet legs on one transaction or address, or two of your bank
-    /// accounts trading one sum (prd §2039).
+    /// accounts trading one sum.
     static func walletOwnPairs(_ things: [Thing]) -> [WalletOwnMoves.Pair] {
         let legs = things.compactMap { thing -> WalletOwnMoves.Leg? in
             guard let direction = thing.transferDirection,
@@ -1688,7 +1686,7 @@ extension FeedScreen {
         -> (groups: [(String, [FeedRow])], nets: [String: Double], fresh: (id: String, count: Int)?,
             unpriced: [String: Int], dust: [String: (count: Int, usd: Double)],
             steady: WalletSteadyBook) {
-        // **WHAT IS STILL MOVING LEADS (prd §2039).** A send waiting on a
+        // **WHAT IS STILL MOVING LEADS.** A send waiting on a
         // buyer, a transfer still sending: lifted out of its day into one
         // group at the head, so nothing unfinished is a scroll away.
         let waiting = Set(rows.compactMap { row -> String? in
@@ -1750,7 +1748,7 @@ extension FeedScreen {
             let unpriced = WalletActivityMoney.dayUnpriced(dayEntries)
             if unpriced > 0 { unpricedDays[label] = unpriced }
         }
-        // **NEW SINCE YOU LOOKED, ABOVE WHAT IS NEW (prd §2039).** "10 out
+        // **NEW SINCE YOU LOOKED, ABOVE WHAT IS NEW.** "10 out
         // since 9:39 AM", centred under the new rows, read as money out; the
         // count of rows you have not seen stands over the first of them.
         let fresh: (id: String, count: Int)? = {
@@ -1784,7 +1782,7 @@ extension FeedScreen {
     /// The group a still-moving row stands in at the head of the stream.
     static var underWayGroup: String { String(localized: "Under way") }
 
-    /// A row's line with its state word alone in the attention ink (§1004):
+    /// A row's line with its state word alone in the attention ink:
     /// Wise leads with the stage ("Sending · €141 arrives"), a Peer send ends
     /// with it ("… · Waiting for a buyer"); the rest of the line stays grey.
     static func walletStateLine(_ line: String, waiting: Bool) -> Text {
@@ -1801,8 +1799,8 @@ extension FeedScreen {
     }
 
     /// A row whose money is still moving: a send to a payment app waiting on
-    /// a buyer (§2036), or a transfer whose words say it is still sending
-    /// (`WalletRowWords.waits`, §2025).
+    /// a buyer, or a transfer whose words say it is still sending
+    /// (`WalletRowWords.waits`).
     static func walletIsUnderWay(_ thing: Thing) -> Bool {
         if thing.sourceRef?.hasPrefix(WalletPeerSends.refPrefix) == true {
             let line: String? = TitleSeam.split(thing.title).line
@@ -1811,12 +1809,12 @@ extension FeedScreen {
         return WalletRowWords.read(thing.title)?.waits == true
     }
 
-    /// **"NEEDS YOU" LEADS HOME (prd §1090, Work's §1080 carried over; Home's
+    /// **"NEEDS YOU" LEADS HOME (Work's §1080 carried over; Home's
     /// since §1111, when Coming up became Subscriptions).**
     /// The undated rows — a Safe transaction in the queue, a deposit waiting
     /// on proof — are the ones the box counts as "need you now", so their
     /// group says so, named by what it is rather than a time word, in the
-    /// primary ramp (§740: only a day wears the brand hue).
+    /// primary ramp (only a day wears the brand hue).
     static var needsYouGroup: String { String(localized: "Needs you") }
 
     /// The day sections Home draws twice — what's ahead, then the stream.
@@ -1883,7 +1881,7 @@ extension FeedScreen {
                 // and every pad is spelled out, so the row lands where the header
                 // did.
                 // A list whose panel already says its name draws no second
-                // header (prd §1219).
+                // header.
                 if told {
                     // At the days' rung and edge (2026-12-14), as Home's Needs
                     // you stands over its bubbles.
@@ -1902,10 +1900,10 @@ extension FeedScreen {
                 } else if !headless {
                     HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                         // The day wears the brand hue, as every day header in
-                        // the feed does (prd §740); this was the one in primary.
+                        // the feed does; this was the one in primary.
                         Text(label).dsText(.heading20)
                             .foregroundStyle(named.contains(label) ? DS.textPrimary : DS.headInk)
-                        // **THE DAY CARRIES ITS NET (prd §2039):** what came in
+                        // **THE DAY CARRIES ITS NET:** what came in
                         // less what went out, grey, at the money column's edge;
                         // what stayed yours adds nothing.
                         // **AND WHAT IT LEAVES OUT (2026-12-08):** a token with
@@ -1930,7 +1928,7 @@ extension FeedScreen {
                     .textCase(nil)
                     .padding(.trailing, nets[label] == nil && unpriced[label] == nil ? 0 : DSRoomChassis.rowInset)
                     // The day stands in the rows' column, on a panel or off
-                    // one (prd §1219, §1731): Activity's days stood at the
+                    // one: Activity's days stood at the
                     // tiles' edge, 14pt left of every row under them.
                     .padding(.leading, DSRoomChassis.rowInset)
                     // The FIRST day heading sits directly under the scope
@@ -1977,9 +1975,9 @@ extension FeedScreen {
                                 shapedListRow(thing, index: i, nextEventID: nextEventID,
                                               position: positions[i],
                                               air: walletPageLarger ? Self.rowAirLarger : Self.rowAir)
-                                    // The heading says it waits on you (prd §1378).
+                                    // The heading says it waits on you.
                                     .environment(\.dsUnderNeedsYou, label == Self.needsYouGroup)
-                                    // Holdings' 15pt line, as every move row here (prd §2024).
+                                    // Holdings' 15pt line, as every move row here.
                                     .environment(\.dsFeedLine, .label15)
                             }
                         }
@@ -2254,7 +2252,7 @@ extension FeedScreen {
             return WalletSteady(name: name, line: line,
                                 dollars: dollars,
                                 quantity: tokenMove ? Self.walletSteadyQuantity(split.amount, symbol) : nil,
-                                // A zero wears no sign (§83).
+                                // A zero wears no sign.
                                 sign: paidOff || WalletRowFold.isZero(split.amount) ? "" : sign,
                                 ink: paidOff ? .even : received && !thing.hasSecurityFlag("symbol") ? .into : .out,
                                 lead: .move,
@@ -2310,7 +2308,7 @@ extension FeedScreen {
                                 line: venue.map { String(localized: "on \($0)") } ?? "",
                                 quantity: Self.walletSteadyQuantity(legs.inn.amount, legs.inn.symbol) ?? legs.inn.symbol,
                                 // "0.0000 ETH" is an amount the title rounded
-                                // away: the token alone, never "−0 ETH" (§83).
+                                // away: the token alone, never "−0 ETH".
                                 gave: WalletRowFold.isZero(legs.out.amount) ? legs.out.symbol
                                     : Self.walletSteadyQuantity(legs.out.amount, legs.out.symbol).map { "−" + $0 } ?? legs.out.symbol,
                                 sign: legs.inn.amount == nil ? "" : "+",
@@ -2560,22 +2558,22 @@ extension FeedScreen {
         .listRowSeparator(.hidden)
     }
 
-    /// **A MOVE BETWEEN YOUR OWN ACCOUNTS (prd §1078).** One row for both
+    /// **A MOVE BETWEEN YOUR OWN ACCOUNTS.** One row for both
     /// legs: "Moved 0.5 ETH", where it went from and to, and the amount with
-    /// no sign and no colour, because the money stayed yours (§83). It opens
+    /// no sign and no colour, because the money stayed yours. It opens
     /// the leg that left.
     @ViewBuilder
     func walletOwnMoveRow(sent: Thing, received: Thing, index: Int) -> some View {
         let amount = sent.transferAmount ?? ""
         let money = Self.walletRowUSD(sent).flatMap { usd -> String? in
             guard usd.isFinite else { return nil }
-            // The moves' own formatter (prd §1731): cents under $1,000, as
+            // The moves' own formatter: cents under $1,000, as
             // every other row in the column says its dollars.
             let text = WalletValue.payment(usd)
             return text.contains(where: { ("1"..."9").contains($0) }) ? text : nil
         }
         // Two accounts at one bank drop the bank from the pair and say it on
-        // the line: "Checking → Savings", "Moved · Chase" (prd §2039).
+        // the line: "Checking → Savings", "Moved · Chase".
         let (route, bank) = Self.walletOwnRoute(walletPlaceName(sent), walletPlaceName(received))
         let bankMove = sent.source == SimpleFINShape.source
         Button {
@@ -2587,7 +2585,7 @@ extension FeedScreen {
                                size: DS.Face.list)
                 VStack(alignment: .leading, spacing: 2) {
                     // The pair is the name, the verb and the quantity the
-                    // line (prd §2025), as the ingest's own "Moved" row reads.
+                    // line, as the ingest's own "Moved" row reads.
                     Text(route)
                         .dsText(.body20).foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
@@ -2616,7 +2614,7 @@ extension FeedScreen {
     }
 
     /// A row's dollars, unsigned: the read's price, else a dollar coin's
-    /// quantity, else a bank's or a card's own USD amount (prd §2039).
+    /// quantity, else a bank's or a card's own USD amount.
     static func walletRowUSD(_ thing: Thing) -> Double? {
         if let usd = thing.transferUSD, usd.isFinite { return abs(usd) }
         let parsed = WalletFlow.parseAmount(thing.transferAmount ?? "")
@@ -2629,7 +2627,7 @@ extension FeedScreen {
     }
 
     /// A card's name on its row's line: "Apple Card, ending 4821" is
-    /// "Apple Card" (the receipt keeps the ending, prd §369).
+    /// "Apple Card" (the receipt keeps the ending).
     static func walletCardName(_ account: String) -> String {
         guard let cut = account.range(of: ", ending") else { return account }
         return String(account[..<cut.lowerBound])
@@ -2651,7 +2649,7 @@ extension FeedScreen {
     /// An account's name on a move: the watched address's label, else its
     /// short form; a folded app's leg names the app.
     func walletPlaceName(_ thing: Thing) -> String {
-        // A bank leg names its account (prd §2039), "Chase · Savings".
+        // A bank leg names its account, "Chase · Savings".
         if thing.source == SimpleFINShape.source, let account = thing.authorHandle, !account.isEmpty {
             return account
         }
@@ -2664,7 +2662,7 @@ extension FeedScreen {
         return WalletStore.shortAddress(address)
     }
 
-    /// **ONE MOVE, IN THE WALLET LIST'S ANATOMY (prd §942).** Who it was
+    /// **ONE MOVE, IN THE WALLET LIST'S ANATOMY.** Who it was
     /// with — their face and name, a short address when they have none —
     /// which of your accounts when the room shows all of them, and the amount
     /// signed by direction in plain ink, dollars where the move was priced.
@@ -2676,26 +2674,26 @@ extension FeedScreen {
                        told: Bool = false, asked: Bool = false) -> some View {
         let received = thing.transferDirection == "received"
         let sign = received ? "+" : "−"
-        // **WHO, THEN DOLLARS, THEN THE QUANTITY ON THE LINE (prd §1090).**
+        // **WHO, THEN DOLLARS, THEN THE QUANTITY ON THE LINE.**
         // A card spend names no merchant on chain, so its title was "Spent
         // $12.40 with MetaMask Card" beside "−12.40 USDC": the amount twice and
         // the card cut off. Its who is the card; the dollars stand on the
         // right; the token's quantity moves to the line under the name.
         // A move named only in its title ("Received 12.40 USDC", "Received
         // $12,000 (12,000 USDC) from Acme Labs") drops its verb as every
-        // own act does (prd §1987): the sign on the right says which way.
-        // **ONE RULE (prd §2025):** the name is the other side, the line the
+        // own act does: the sign on the right says which way.
+        // **ONE RULE:** the name is the other side, the line the
         // verb and one fact, the right the money. A title the words can read
         // (a Wise stage, a private place, a receive) gives its name and verb.
         let acted = Self.walletMoveWords(thing)
         let seat = BridgeCatalog.seatName(forSource: thing.source)
         let named = Self.walletMoveName(thing, acted: acted)
         // Under "Needs you" a stuck Wise transfer leads with its amounts, not
-        // the heading's own words (prd §1378).
+        // the heading's own words.
         let who = underNeedsYou ? NeedsYouWords.name(named) : named
-        // A bank account's row names its bank and account (prd §1663):
+        // A bank account's row names its bank and account:
         // the mark is the bank's, the line says which account.
-        // A card's row says which card, "Apple Card" (prd §2039): every
+        // A card's row says which card, "Apple Card": every
         // row is two lines, the card's no longer one.
         let account = thing.source == SimpleFINShape.source || thing.source == AppleWalletBridge.sourceName
             ? thing.authorHandle.flatMap { $0.isEmpty ? nil : Self.walletCardName($0) }
@@ -2703,9 +2701,9 @@ extension FeedScreen {
                 ? WalletStore.shared.label(forAddress: thing.walletAddress) : nil
         let parsed = WalletFlow.parseAmount(thing.transferAmount ?? "")
         // A dollar coin's quantity IS dollars; anything else needs the read's price.
-        // A bank's and a card's own USD amount too (prd §2039).
+        // A bank's and a card's own USD amount too.
         let usd = Self.walletRowUSD(thing)
-        // **AN AMOUNT THAT READS AS NOTHING WEARS NO SIGN (§83).** Dollars
+        // **AN AMOUNT THAT READS AS NOTHING WEARS NO SIGN.** Dollars
         // where they round to something; else the token's own quantity; and a
         // stamp that says no quantity ("ETH") or only zeros ("0.0000 ETH") is
         // drawn quiet and unsigned, never "+$0".
@@ -2723,24 +2721,24 @@ extension FeedScreen {
         // The quantity rides the line only when the right side is dollars —
         // otherwise it IS the right side, and saying it twice is the defect.
         // A bank's or a card's amount IS its dollars ("$10.00"): no token to
-        // say twice (prd §2039).
+        // say twice.
         let quantity = amount.dollars && (thing.transferAmount ?? "").contains(where: { ("1"..."9").contains($0) })
             && !WalletFlow.tokenSymbol(thing.transferAmount ?? "").isEmpty
             ? WalletValue.transferAmount(thing) : nil
-        // The verb leads the line (prd §2025): the words' own ("Made
+        // The verb leads the line: the words' own ("Made
         // private", "Sent · £820 → €961"), else a token's direction; a card's
         // or a bank's row needs none, its name is the shop.
         let tokenMove = !WalletFlow.tokenSymbol(thing.transferAmount ?? "").isEmpty
             && !WalletCards.isSpend(thing)
-        // A tag payment zk.money has collected says so (prd §2054), without its
+        // A tag payment zk.money has collected says so, without its
         // quantity: the two ran past the row, and the dollars stand at its right.
         let arrived = ZkMoneyArrivals.shared.word(for: thing)
         let verb = arrived ?? acted?.clause
             ?? (tokenMove ? (received ? String(localized: "Received") : String(localized: "Sent")) : nil)
-        // A send to a payment-app handle (prd §2036): the line is its app and
+        // A send to a payment-app handle: the line is its app and
         // where it stands, "Venmo · Waiting for a buyer".
         let peerLine = thing.sourceRef?.hasPrefix(WalletPeerSends.refPrefix) == true ? TitleSeam.split(thing.title).line : nil
-        // A card spend with no account named says its card (prd §2039):
+        // A card spend with no account named says its card:
         // "Privacy.com", so no row on Activity is one line.
         let cardLine = account == nil && verb == nil && WalletCards.isSpend(thing) ? seat : nil
         // A card charge still pending says so (walk 2026-12-05): the day's
@@ -2763,9 +2761,9 @@ extension FeedScreen {
             : [plainVerb ? nil : verb, account ?? cardLine, held, tellsQuantity ? quantity : nil]
                 .compactMap { $0 }.joined(separator: " · "))
         // Money that stayed yours (into a private place, a move) is unsigned
-        // and grey (prd §2025): it did not leave you.
+        // and grey: it did not leave you.
         let stays = (acted?.stayed == true && acted?.spent != true) || AppleWalletBridge.isCardPayment(thing)
-        // A title that carries the figure keeps it (prd §1386): "Put 0.3000
+        // A title that carries the figure keeps it: "Put 0.3000
         // ETH into Privacy Pools" beside "−0.3000 ETH" said it twice and
         // truncated the title to do so. The column stays for dollars.
         let trailing: String = {
@@ -2776,12 +2774,12 @@ extension FeedScreen {
             if stays, let first = text.first, first == "−" || first == "+" { text.removeFirst() }
             return text
         }()
-        // A folded app's row (a Wise transfer, prd §1067): no address, no
+        // A folded app's row (a Wise transfer): no address, no
         // card, no token, so its title is the fact and names no counterparty.
         let folded = (thing.counterpartyAddress ?? "").isEmpty && !WalletCards.isSpend(thing)
             && WalletFlow.tokenSymbol(thing.transferAmount ?? "").isEmpty && thing.source != "Wallet"
         Button {
-            // Every row ticks as it opens, as every door does (prd §1587).
+            // Every row ticks as it opens, as every door does.
             DSHaptic.selection()
             openThing(thing)
         } label: {
@@ -2848,9 +2846,9 @@ extension FeedScreen {
                         .dsText(.body20).foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                     if !line.isEmpty {
-                        // 15 in secondary ink, Holdings' line (prd §2024); a
-                        // state still waiting takes the attention ink (§2025).
-                        // Only the state WORD takes it (§1004, design pass
+                        // 15 in secondary ink, Holdings' line; a
+                        // state still waiting takes the attention ink.
+                        // Only the state WORD takes it (design pass
                         // D10): "Sending" amber, "· €141 arrives" grey.
                         Self.walletStateLine(line, waiting: acted?.waits == true || Self.walletIsUnderWay(thing))
                             .dsText(.label15)
@@ -2858,8 +2856,8 @@ extension FeedScreen {
                     }
                 }
                 Spacer(minLength: DS.Space.s2)
-                // − out in the primary ink, + in green, what stayed yours grey
-                // (prd §2025); a look-alike token never wears the green.
+                // − out in the primary ink, + in green, what stayed yours grey;
+                // a look-alike token never wears the green.
                 Text(trailing)
                     .dsText(.price20)
                     .foregroundStyle(stays ? DS.textSecondary
@@ -2890,7 +2888,7 @@ extension FeedScreen {
     func walletMoveMark(_ thing: Thing, acted: WalletRowWords.Words?, peerLine: String?) -> some View {
         let seat = BridgeCatalog.seatName(forSource: thing.source)
         let symbol = WalletFlow.tokenSymbol(thing.transferAmount ?? "")
-        // **A PROTOCOL'S ROW LEADS WITH WHAT IT DID (prd §1685).** A
+        // **A PROTOCOL'S ROW LEADS WITH WHAT IT DID.** A
         // swap's counterparty is a router, whose face is a stranger's
         // tint, and a deposit's lead was its token; the action glyph
         // leads and the protocol rides its corner, so its mark is
@@ -2898,7 +2896,7 @@ extension FeedScreen {
         let carrier = ProtocolMark.mark(counterparty: thing.transferCounterparty,
                                         venue: thing.transferVenue, source: thing.source)
         if peerLine != nil, let app = thing.transferVenue {
-            // The payment app it went to (prd §2036), an app's squircle.
+            // The payment app it went to, an app's squircle.
             BridgeIcon(name: app, size: DS.Face.list)
         } else if let carrier, !WalletCards.isSpend(thing), thing.source != SimpleFINShape.source,
            !(thing.counterpartyAddress ?? "").isEmpty || !symbol.isEmpty {
@@ -2912,15 +2910,15 @@ extension FeedScreen {
             WalletFace(address: address, size: DS.Face.list, circular: true)
         } else if WalletCards.isSpend(thing) {
             // A card spend's subject is the CARD, not the coin it
-            // settled in (prd §1311, user: "why is this showing
+            // settled in (user: "why is this showing
             // Tether"): the row is named for the card two lines down,
             // and a Tether mark beside "Plasma One" reads as Tether's
             // row. The token stays on the subline.
             BridgeIcon(name: BridgeCatalog.seatName(forSource: thing.source),
                        size: DS.Face.list)
         } else if thing.source == SimpleFINShape.source {
-            // A bank account's row wears its bank (prd §1663).
-            // **APPS ARE SQUIRCLES, TOKENS AND PEOPLE CIRCLES (prd §2020):**
+            // A bank account's row wears its bank.
+            // **APPS ARE SQUIRCLES, TOKENS AND PEOPLE CIRCLES:**
             // a bank, a card and a folded app wear the app's shape.
             BankMark(connID: SimpleFINShape.connID(fromRef: thing.sourceRef),
                      size: DS.Face.list)
@@ -2932,14 +2930,14 @@ extension FeedScreen {
         } else if symbol.isEmpty {
             // No address and no token (a transfer named only in its
             // title, "from sam.eth"): the way it moved, never
-            // AssetMark's "?" for an empty name (prd §1076).
+            // AssetMark's "?" for an empty name.
             WalletMarkView(mark: .symbol(thing.transferDirection == "sent"
                                             ? "arrow.up.right" : "arrow.down.left",
                                          tint: DS.textSecondary),
                            size: DS.Face.list)
         } else if acted?.nameIsAsset == true, thing.source != "Wallet" {
             // The app names the other side, so its mark leads, an
-            // app's squircle (prd §2025), never the token's coin.
+            // app's squircle, never the token's coin.
             BridgeIcon(name: seat, size: DS.Face.list)
         } else {
             AssetMark(name: symbol, size: DS.Face.list)
@@ -2990,7 +2988,7 @@ extension FeedScreen {
 
     /// Day groups over the stream's rows, newest first — `dayGroups`' rule
     /// (including its "drop what's still ahead" clause, which is now genuinely
-    /// true here: anything future-dated leads Home under its own day, §1111).
+    /// true here: anything future-dated leads Home under its own day).
     func walletStreamDays(_ rows: [FeedRow]) -> [(String, [FeedRow])] {
         let today = Self.groupingCalendar.startOfDay(for: .now)
         var order: [String] = []
@@ -3006,19 +3004,19 @@ extension FeedScreen {
     /// The stream's door — only when there's more behind it than the preview
     /// showed (no dead control when five rows is the whole history).
     /// The history screen's scope: an app the menu picked (`seat:<name>`), an
-    /// address's book key, or nil for every row (prd §1048, step 4).
+    /// address's book key, or nil for every row (step 4).
     var walletHistoryScope: String? {
         selectedSeat.map(RoomAccounts.scopeID) ?? selectedWallet.map(AddressBook.key(for:))
     }
 
     @ViewBuilder
     func walletSeeAllSection(older: Bool) -> some View {
-        // **ONLY WHEN THERE IS MORE (prd §1587).** Activity already lists
+        // **ONLY WHEN THERE IS MORE.** Activity already lists
         // every row the room fetched; the door stands only when the fetch
         // filled, so what it opens is older than what is here.
         if older {
             Section {
-                // The one More row (prd §1386), at the rows' pitch (prd §1482).
+                // The one More row, at the rows' pitch.
                 DSMoreRow(title: Text("Older transactions")) {
                     route.pushBridge(.walletHistory(scope: walletHistoryScope))
                 }
@@ -3036,7 +3034,7 @@ extension FeedScreen {
     var holdingsBlockSection: some View {
         if !blockStream.els.isEmpty {
                             VStack(alignment: .leading, spacing: DS.Space.s2) {
-                    // THE DRAWING LEADS (2026-08-22, prd §447) — nothing above
+                    // THE DRAWING LEADS (2026-08-22) — nothing above
                     // the map at all. §417 put the concentration sentence here
                     // at `heading24` on Lending's and Approvals' anatomy, and
                     // the same pass put a 22pt "What you hold" header directly
@@ -3045,13 +3043,13 @@ extension FeedScreen {
                     // header is the card's title and always was.
                     GenRender(id: "root", els: blockStream.els)
                         // Private money read after the map was drawn folds
-                        // into its tokens when it lands (prd §1809).
+                        // into its tokens when it lands.
                         .onChange(of: walletPrivateByToken) { _, _ in
                             if let shown = portfolioShown { blockStream.paint(walletMapDoc(shown)) }
                         }
-                        // The day's heat map (prd §1090): each tile's move.
+                        // The day's heat map: each tile's move.
                         .environment(\.holdingsDayMoves, walletHoldingMoves)
-                        // SimpleFIN picked: its cash wears the bank's mark (prd §1702).
+                        // SimpleFIN picked: its cash wears the bank's mark.
                         .environment(\.holdingsPickIsBank, selectedSeat?.source == SimpleFINShape.source)
                         // A tapped holdings cell opens its token's chart
                         // (2026-07-14): the thing sheet when watched, the quick
@@ -3060,7 +3058,7 @@ extension FeedScreen {
                         // controls). The Feed sets its own handler —
                         // HomeScreen's doesn't reach this surface.
                         .environment(\.genProjectTap) { name in
-                            // **A TILE OPENS ITS TOKEN (prd §1672, user: "if you
+                            // **A TILE OPENS ITS TOKEN (user: "if you
                             // tap the eth treemap eth opens but if you tap the
                             // others they don't")**: every held token's tile
                             // opens its sheet, as its row does.
@@ -3085,7 +3083,7 @@ extension FeedScreen {
                                 } else {
                                     // The combined map merges wallets, so a
                                     // cell tapped there carries the "held in"
-                                    // breakdown with it (prd §155) — the fact
+                                    // breakdown with it — the fact
                                     // the per-wallet maps used to carry by
                                     // never merging in the first place.
                                     feedSheet = .token(route.withHolders(
@@ -3124,8 +3122,8 @@ extension FeedScreen {
                 // so it fits at any Dynamic Type size and survives any later
                 // change to `visualSlot`.
                 .environment(\.genFillsRoomSlot, true)
-                // NO BOTTOM PADDING. The old `s3` closed the holdings CARD
-                // (prd §160), and §483 deleted that card; inside a fixed box
+                // NO BOTTOM PADDING. The old `s3` closed the holdings CARD,
+                // and §483 deleted that card; inside a fixed box
                 // it is no longer air below the map but 14pt taken OFF it,
                 // which is 14pt the cells are then clipped by. Every other
                 // scope's figure fills the slot — the NFT quad derives its
@@ -3155,7 +3153,7 @@ extension FeedScreen {
 }
 
 
-/// An app's newest thing, drawn inside the Wallet's box (prd §1067): its
+/// An app's newest thing, drawn inside the Wallet's box: its
 /// mark, where and when, the title on the box's headline rung and a line of
 /// its words. The box supplies the well, so this draws none.
 struct WalletSeatLatestLead: View {
@@ -3196,13 +3194,13 @@ struct WalletSeatLatestLead: View {
 
 extension FeedScreen {
     /// **EVERY TOP-LEVEL SECTION OF A WALLET PAGE STANDS ON THE FEED'S CARD
-    /// (prd §1225, user: "pk do it")**, its name in pink with its glyph, as
+    /// (user: "pk do it")**, its name in pink with its glyph, as
     /// Home's lists do; white is left for a group inside a card. `anchor` is
     /// where a checkup count lands.
     ///
-    /// **A CARD NAMED LIKE ITS PAGE DRAWS NO NAME (prd §1480):** on a page a
+    /// **A CARD NAMED LIKE ITS PAGE DRAWS NO NAME:** on a page a
     /// door opened, the title already says "Wallet · Positions", so the one
-    /// list under it says nothing twice (§208). A page holding several groups
+    /// list under it says nothing twice. A page holding several groups
     /// (Needs you, Permissions, Threats) keeps each group's name.
     @ViewBuilder
     func walletCard<Rows: View>(_ name: String, glyph: String, anchor: String? = nil,
@@ -3259,7 +3257,7 @@ extension FeedScreen {
 
 extension EnvironmentValues {
     /// Whether a row stands under the Wallet's "Needs you" heading
-    /// (`NeedsYouWords`, prd §1378).
+    /// (`NeedsYouWords`).
     var dsUnderNeedsYou: Bool {
         get { self[DSUnderNeedsYouKey.self] }
         set { self[DSUnderNeedsYouKey.self] = newValue }

@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// GENERATIVE SEARCH, v1 (prd §1209): a page made from what you typed — a
+/// GENERATIVE SEARCH, v1: a page made from what you typed — a
 /// person, an app, a category, a stretch of time or words — in every room's
 /// frame: the title, the box, the tiles, the list. Composed by rules over
 /// what you keep, no model: the box is the next dated thing, else the
@@ -18,7 +18,7 @@ struct PivotPage: View {
     @State private var tile = PivotTile(name: nil)
     @State private var shown = Self.firstRows
     @State private var opened: Thing?
-    /// Inside its own stack a thing pushes (prd §1315).
+    /// Inside its own stack a thing pushes.
     @Environment(\.dsInSheetStack) private var inSheetStack
     @State private var related: [Related] = []
 
@@ -72,7 +72,7 @@ struct PivotPage: View {
         .dsRoomList()
         .dsPageBackground()
         .task(id: query.id) { compose() }
-        // Pushes inside the page's own stack (prd §1315).
+        // Pushes inside the page's own stack.
         .dsOneSheet(item: $opened, pushes: { _ in inSheetStack }) { thing in
             ThingSheetView(thing: thing)
         }
@@ -213,7 +213,7 @@ enum PivotCompose {
     static let window = 2_000
     static let cap = 400
 
-    /// The counted facts under the box (prd §1209 item 3): how many and from
+    /// The counted facts under the box: how many and from
     /// how many apps, the newest, the next, and money moved — arithmetic, so
     /// nothing in it can be wrong in a way a sentence could.
     static func facts(_ rows: [Thing], next: Thing?) -> String {
@@ -314,7 +314,7 @@ enum PivotCompose {
             add(recent.filter { thing in thing.dueAt.map { span.contains($0) } ?? false })
         }
         // Words typed after a token narrow the page to the things that say
-        // them, in the title or the body (prd §1211).
+        // them, in the title or the body.
         let narrow = q.narrow?.trimmingCharacters(in: .whitespaces) ?? ""
         func says(_ t: Thing) -> Bool {
             narrow.isEmpty || [t.title, t.postText ?? "", t.summary ?? "", t.authorHandle ?? ""]
@@ -360,7 +360,7 @@ enum PivotCompose {
 
     typealias Related = PivotPage.Related
 
-    /// What the words could make a page of, best first (prd §1209 item 1):
+    /// What the words could make a page of, best first:
     /// a person, an app you have, a category, then the words themselves —
     /// each narrowed by a time phrase when one was said.
     static func resolve(_ words: String, apps: [String], categories: [String]) -> [PivotQuery] {
@@ -434,8 +434,8 @@ private extension View {
     }
 }
 
-/// THE NAMES ON A THING ARE PAGES (prd §1209a): its person, then its app.
-/// The thing sheet's From card (prd §1326) reads the person; nothing comes
+/// THE NAMES ON A THING ARE PAGES: its person, then its app.
+/// The thing sheet's From card reads the person; nothing comes
 /// back for a note of yours or a thing whose person the app does not know.
 enum ThingPivotDoors {
     @MainActor

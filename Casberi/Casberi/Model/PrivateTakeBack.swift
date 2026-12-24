@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import SwiftData
 
-/// **TAKE IT BACK (prd §1561).** A deposit 0xBow's ASP refused (or wants a
+/// **TAKE IT BACK.** A deposit 0xBow's ASP refused (or wants a
 /// proof for, or has left waiting past a week) comes back the public way: the
 /// pool's ragequit, which needs no approval. The circuit fixes where it goes —
 /// the address that owns the private account, the one the deposit came from —
@@ -16,7 +16,7 @@ import SwiftData
 /// no verb: "0.0001 ETH back to ...DeBb".
 ///
 /// On Sepolia (DEBUG builds only) the owner is the DEBUG test sender; on
-/// Ethereum (prd §1563) it is your account, which sends the ragequit and the
+/// Ethereum it is your account, which sends the ragequit and the
 /// zap that turns its shares back into the token in one Face ID operation.
 @MainActor
 @Observable
@@ -58,7 +58,7 @@ final class PrivateTakeBack {
     func run(_ note: PrivateMoney.Note, context: ModelContext?) async -> String? {
         let id = note.commitment
         guard !busy else { return nil }
-        // On Ethereum (prd §1563): the ragequit and the zap in one Face ID
+        // On Ethereum: the ragequit and the zap in one Face ID
         // operation from your account, the owner the pool pays.
         if note.chainId == PrivacyNetwork.ethereum.chainId {
             if DemoMode.isActive || note.labelHash == "0" {
@@ -102,7 +102,7 @@ final class PrivateTakeBack {
         // Alone through the engine, from the open to the send (finding 8).
         return await PrivacyEngine.exclusive {
         do {
-            // The note's own account (prd §1562): the device-only one or a root's.
+            // The note's own account: the device-only one or a root's.
             let account = note.root ?? PrivateRoot.legacy
             stages[id] = .opening
             let owner = try await PrivateAccount.open(account, reason: String(localized: "Take it back"))

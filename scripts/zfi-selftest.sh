@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Casberi zFi + Tacit self-test (2026-10-12, prd §1281):
+# Casberi zFi + Tacit self-test (2026-10-12):
 #
 #   Casberi/Casberi/Model/ZFiWire.swift
 #     — swapOrders / swapOrdersV1 / auctions / bids  (zFi's three boards, read whole)
@@ -8,7 +8,7 @@
 #     — title / state / needsYou                     (the Positions row's words)
 #   Casberi/Casberi/Model/Tacit.swift
 #     — verb                                         (a pool move named Deposited / Withdrew)
-#     — withdrawal / paidOut / transfer              (a withdrawal read off the pool's event, §1676)
+#     — withdrawal / paidOut / transfer              (a withdrawal read off the pool's event)
 #
 # Pure, local, deterministic, against replies saved off mainnet
 # (scripts/fixtures/zfi/*.json). Every failure below is a clean row that
@@ -58,7 +58,7 @@ grep -q 'let verb = Tacit.verb(counterparty: cp, received: received)' Casberi/Ca
   || { echo "✗ the Wallet no longer titles Tacit's pool moves"; exit 1; }
 grep -q 'let tacit = await tacitWithdrawals(addresses: evmAddresses, zerion: zerionByAddress)' Casberi/Casberi/Model/WalletIngest.swift \
   && grep -q 'for (address, chain, received, transfers) in results + tacit {' Casberi/Casberi/Model/WalletIngest.swift \
-  || { echo "✗ the Wallet sweep no longer lands Tacit's withdrawals off the pool's event (§1676)"; exit 1; }
+  || { echo "✗ the Wallet sweep no longer lands Tacit's withdrawals off the pool's event"; exit 1; }
 grep -q 'for chain in transferChains where !chain.internalTransfers {' Casberi/Casberi/Model/WalletIngest.swift \
   || { echo "✗ the pool walk no longer reads only the chains whose transfer read is blind to it"; exit 1; }
 grep -q '"0x000000000000fb114709235f1ccbffb925f600e4": "zFi"' Casberi/Casberi/Model/WalletIngest.swift \
@@ -178,7 +178,7 @@ check(Tacit.verb(counterparty: "0x0000006c96afa6f1cd4df8fe19bc0d8b6a6cd7b5", rec
 check(Tacit.title(.withdrew, amount: "0.88", asset: "ETH") == "Withdrew 0.88 ETH from Tacit", "the venue grammar")
 check(Tacit.knownName(for: stranger) == nil, "anything else is not Tacit")
 
-print("Tacit withdrawals off the pool's event (prd §1676, Robinhood logs read 2026-11-02)")
+print("Tacit withdrawals off the pool's event (Robinhood logs read 2026-11-02)")
 let logs = (try! JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: fix + "/tacit-robinhood-logs.json"))) as! [String: Any])["result"] as! [[String: Any]]
 let decoded = logs.map(Tacit.withdrawal(fromLog:))
 check(decoded[0] == Tacit.Withdrawal(hash: "0x30a057eea4ee7d02487d33e505bdd102449e313230b4cb730f00c1d62cfb7e2d",

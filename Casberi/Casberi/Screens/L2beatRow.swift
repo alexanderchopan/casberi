@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The L2BEAT room's row shapes (prd §428).
+/// The L2BEAT room's row shapes.
 ///
 /// The room holds three kinds of thing and they read differently on purpose: a WATCHED CHAIN
 /// is a standing assessment, a MILESTONE is something that happened on a date, and a
@@ -23,7 +23,7 @@ struct L2beatChainRow: View {
 		let chainID = L2beatWatch.chainID(from: thing)
 		let project = chainID.flatMap { L2beatState.best($0) }
 
-		// ONE ANATOMY (prd §744): the 38pt mark is the 26pt lead, the stage
+		// ONE ANATOMY: the 38pt mark is the 26pt lead, the stage
 		// takes the trailing slot, the risks and the summary are the content.
 		DSFeedRow(name: project?.name ?? thing.title,
 				  line: Text(subtitle(project))) {
@@ -103,7 +103,7 @@ struct L2beatNewsRow: View {
 		let mine = chainID.map { watchedChains.contains($0) } ?? false
 		let tags = thing.tags.filter { $0 != L2beatNewsParse.incidentTag }
 
-		// ONE ANATOMY (prd §744): as `WalletbeatNewsRow`.
+		// ONE ANATOMY: as `WalletbeatNewsRow`.
 		DSFeedRow(name: thing.title,
 				  line: DSFeed.line(thing.summary), lineLines: 3) {
 			ZStack(alignment: .bottomTrailing) {

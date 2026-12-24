@@ -1,6 +1,6 @@
 import Foundation
 
-// Which anatomy an L2BEAT thing's sheet draws (prd §428).
+// Which anatomy an L2BEAT thing's sheet draws.
 //
 // Foundation-only, the `NoteSheet`/`WalletbeatSheet` split: the judgement lives here where
 // `scripts/l2beat-selftest.sh` compiles it whole, and everything that touches `Thing` lives

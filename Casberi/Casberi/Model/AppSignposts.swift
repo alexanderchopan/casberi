@@ -69,7 +69,7 @@ enum AppSignposts {
     @MainActor private static var askOpen = false
     @MainActor private static var askPaintOpen = false
 
-    // The same stopwatch, read on the device (prd §623). Each `.begin` stamps
+    // The same stopwatch, read on the device. Each `.begin` stamps
     // a `Date`; each `.end` hands the elapsed span to `PerfReadings`, so what
     // the Diagnostics screen shows this launch and what MetricKit histograms
     // tomorrow are one measurement. Not a new signpost call site — the

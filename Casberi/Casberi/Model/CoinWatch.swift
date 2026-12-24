@@ -1,12 +1,12 @@
 import Foundation
 import SwiftData
 
-/// Following a coin by its own price (prd §1250; the rules are `CoinFollow`'s).
+/// Following a coin by its own price (the rules are `CoinFollow`'s).
 /// The follow, the launch sweep that converges the old wrapped and symbol-
 /// matched token follows onto it, and CoinPaprika's two keyless reads: the
 /// ticker (price, day move, cap, volume) and the historical ticks a chart and
 /// the row's line draw. `api.coinpaprika.com` was declared for the index's
-/// quotes (§1082); its image host is declared beside it.
+/// quotes; its image host is declared beside it.
 @MainActor
 enum CoinWatch {
 
@@ -47,7 +47,7 @@ enum CoinWatch {
         )
         thing.watchPriceUsd = price.flatMap { $0 > 0 ? $0 : nil }
         thing.authorHandle = symbol
-        // The DEX token's image when the search carried one (prd §1467),
+        // The DEX token's image when the search carried one,
         // else none: the letters draw (CoinPaprika's host is down, measured).
         thing.previewImageURL = imageURL
         context.insert(thing)
@@ -75,14 +75,14 @@ enum CoinWatch {
         add(id: coin.id, name: coin.name, symbol: coin.symbol, price: price, context: context)
     }
 
-    /// EVERY LAUNCH (§647), never a one-shot migration: a followed token that
+    /// EVERY LAUNCH, never a one-shot migration: a followed token that
     /// is a coin (`CoinFollow.convergence`) becomes the coin's follow IN PLACE
     /// — the same row, so when you followed it, the price then and its place
     /// in My order all stay — and its alerts move with its ref. A token whose
     /// coin is already followed folds into that row: its place and alerts go
     /// to the coin, the copy goes. A store with nothing to converge costs one
     /// fetch of Markets' rows; a second run finds nothing.
-    /// EVERY LAUNCH (§647, prd §1467): a followed coin that pointed at
+    /// EVERY LAUNCH: a followed coin that pointed at
     /// CoinPaprika's image host (down, measured) points at nothing, so its
     /// letters draw instead of the broken-image glyph. Returns how many.
     @discardableResult
@@ -132,7 +132,7 @@ enum CoinWatch {
             thing.content = CoinFollow.page(id)
             thing.title = TitleSeam.join(name, "$\(symbol)")
             thing.authorHandle = symbol
-            // The token row's image stays: it is the coin's (prd §1467).
+            // The token row's image stays: it is the coin's.
             moved.append(thing)
         }
         guard !map.isEmpty else { return 0 }

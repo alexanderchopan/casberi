@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// GENERATED ART FOR THE DEMO'S NFT SHELF (2026-08-15, prd §387).
+/// GENERATED ART FOR THE DEMO'S NFT SHELF (2026-08-15).
 ///
 /// Drawn procedurally from a seed — no asset, no network, no bytes on disk, and
 /// **no real NFT**. That last part is the ruling (user: "it can be generated

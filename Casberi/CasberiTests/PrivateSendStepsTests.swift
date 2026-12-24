@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Casberi
 
-/// **A private send's steps, one model for Aztec and Railgun** (prd §1700w, §1700x).
+/// **A private send's steps, one model for Aztec and Railgun**.
 ///
 /// What a wrong answer looks like on screen: a step drawn done that never
 /// happened, seconds on the wrong row, a failure on a step it did not reach,

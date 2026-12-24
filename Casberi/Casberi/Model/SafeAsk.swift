@@ -28,7 +28,7 @@ enum SafeAsk {
         let health = DemoMode.isActive ? .answered : SafeServiceGate.health(since: mark)
         let total = counts.values.reduce(0) { $0 + $1.count }
         // "No Safe detected" and "nothing pending" are claims about reads that
-        // ANSWERED (prd §789). `pendingCounts` drops a refused read on the
+        // ANSWERED. `pendingCounts` drops a refused read on the
         // floor, so the pass's own health decides whether either may be said.
         if total == 0, let refused = Self.refusedSentence(health) {
             return refused

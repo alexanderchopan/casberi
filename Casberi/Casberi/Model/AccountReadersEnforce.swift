@@ -1,14 +1,14 @@
 import Foundation
 import SwiftData
 
-/// The half of `AccountReaders` that needs the app (prd §639): which readers
+/// The half of `AccountReaders` that needs the app: which readers
 /// THIS device actually has, and the filter every model-bound corpus passes
 /// through. Split from the Foundation-only file so the harness can compile
 /// the storage and the caption without a store, a model or a Keychain.
 extension AccountReaders {
 
     /// The readers the page draws: Apple Intelligence when its switch is on
-    /// and it can answer (prd §833). **Only readers that EXIST.** A mark for a
+    /// and it can answer. **Only readers that EXIST.** A mark for a
     /// model that never answers here is a toggle governing nothing — the §83
     /// dead control — so with the switch off the row is empty and the caption
     /// says the default.

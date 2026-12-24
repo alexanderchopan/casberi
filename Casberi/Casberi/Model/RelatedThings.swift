@@ -2,7 +2,7 @@ import Foundation
 import NaturalLanguage
 
 /// Two questions the corpus can answer about a thing you're looking at, both
-/// on-device and both free of the model (prd §282, 2026-08-02):
+/// on-device and both free of the model (2026-08-02):
 ///
 ///   • **Have I kept this before?** — deterministic. Same normalized title,
 ///     or the same link once the tracking junk is off it. Never a guess, so
@@ -41,7 +41,7 @@ enum RelatedThings {
         let account = readsAccount(thing.source)
         // A dated thing — an event, anything with a due date — repeats by
         // design: tomorrow's "Dinner with Sam" and Friday's standup are other
-        // occurrences, not an earlier save (prd §1413, user: "what does this
+        // occurrences, not an earlier save (user: "what does this
         // mean this is some fluff"). It matches by link alone.
         let dated = thing.kind == .event || thing.dueAt != nil
         let title = account || dated ? nil : normalizedTitle(thing.title)
@@ -150,7 +150,7 @@ enum RelatedThings {
         let text = EmbeddingIndex.indexText(for: thing)
         // The thing's OWN language decides the comparison — its stored vector
         // was made that way, and a vector in another language is excluded
-        // rather than compared (prd §282).
+        // rather than compared.
         let language = EmbeddingIndex.language(of: text) ?? EmbeddingIndex.fallbackLanguage
         guard let query = EmbeddingIndex.vector(for: text, language: language) else { return [] }
         let queryNorm = EmbeddingIndex.norm(query)

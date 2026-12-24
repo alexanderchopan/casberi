@@ -1,8 +1,8 @@
 import SwiftUI
 import SwiftData
 
-/// What you follow, drawn (prd §1118): the box, a row and one thing's sheet,
-/// in the Subscriptions anatomy (§1117) so a feed in Reading, a channel in
+/// What you follow, drawn: the box, a row and one thing's sheet,
+/// in the Subscriptions anatomy so a feed in Reading, a channel in
 /// Media and a repo in Work read like a plan in the Wallet and a list in Day.
 
 extension Following.Room {
@@ -11,7 +11,7 @@ extension Following.Room {
         String(localized: "Following")
     }
 
-    /// The first row's words, and its tray's title (prd §1120): what the
+    /// The first row's words, and its tray's title: what the
     /// act really is. A feed is followed — nothing exists until you add it,
     /// so there is nothing to "track", and "subscribe" reads as signing up
     /// with the publisher or paying. Work watches.
@@ -19,15 +19,14 @@ extension Following.Room {
         switch self {
         // One verb in both rooms (user, 2026-10-05: "follow a feed … we can
         // use it in both places"): a channel and a show are feeds too.
-        // Each tray says what it follows, as its row does (prd §1204,
-        // §1217): a site, or a channel or show.
+        // Each tray says what it follows, as its row does: a site, or a channel or show.
         case .reading: String(localized: "Follow a site")
         case .media:   String(localized: "Follow a channel or show")
         case .work:    String(localized: "Follow something")
         }
     }
 
-    /// The verb's undo, in every room (prd §1121); §1117's Track keeps
+    /// The verb's undo, in every room; §1117's Track keeps
     /// Stop tracking.
     var stopWord: String {
         String(localized: "Stop following")
@@ -72,7 +71,7 @@ extension Following.Room {
 
 /// The box: what arrived in thirty days, how many you follow, then the
 /// five-week calendar looking back, each one's face on the days it posted —
-/// the Wallet's box (§1105) with posts for renewals.
+/// the Wallet's box with posts for renewals.
 struct FollowingFigure: View {
     let room: Following.Room
     let items: [Following.Item]
@@ -103,7 +102,7 @@ struct FollowingFigure: View {
         room == .reading ? "" : room.count(items.count)
     }
 
-    /// ONE MARK PER FEED PER DAY, IN ITS OWN FACE (prd §1144, user: "the
+    /// ONE MARK PER FEED PER DAY, IN ITS OWN FACE (user: "the
     /// calendar in the reading room looks horrible"; "it should look like
     /// the other calendars"): a feed's posts are many a day, so marking each
     /// filled every day with a letter and a post count; the day's figure now
@@ -113,7 +112,7 @@ struct FollowingFigure: View {
         let cal = Calendar.current
         // The RAREST feed first, so it takes its day: a blog that writes
         // twice a month shows on the day it wrote, where a feed that posts
-        // every day would otherwise take every day (prd §1144, user: "RSS
+        // every day would otherwise take every day (user: "RSS
         // icon i guess is on every day and the other blogs aren't").
         let rarest = items.sorted {
             $0.arrivals.prefix(while: { $0 >= from }).count < $1.arrivals.prefix(while: { $0 >= from }).count
@@ -165,7 +164,7 @@ struct FollowingRow: View {
 }
 
 /// One thing's sheet: how often it posts, the facts, the service's other
-/// page (its plan in the Wallet — named, never priced, §1113), its site, then Stop tracking for a follow kept here.
+/// page (its plan in the Wallet — named, never priced), its site, then Stop tracking for a follow kept here.
 struct FollowingSheet: View {
     let id: String
     let room: Following.Room
@@ -175,10 +174,10 @@ struct FollowingSheet: View {
     @Environment(BridgeStore.self) private var store
     @Environment(ShellChrome.self) private var chrome
     @State private var confirmingStop = false
-    /// Its three newest, read once the sheet is up (prd §1325, §628).
+    /// Its three newest, read once the sheet is up.
     @State private var recent: [Thing] = []
     @State private var opened: Thing?
-    /// Inside a sheet's stack the next step pushes (prd §1315).
+    /// Inside a sheet's stack the next step pushes.
     @Environment(\.dsInSheetStack) private var inSheetStack
 
     private var item: Following.Item? { FollowingReading.shared.item(id) }
@@ -211,7 +210,7 @@ struct FollowingSheet: View {
     private func content(_ item: Following.Item) -> some View {
         SubscriptionPage(name: item.name, face: item.avatar, statement: statement(item),
                          facts: facts(item), doors: doors(item)) {
-            // EVERYTHING FROM IT, NEWEST FIRST (prd §1325): a thing's From
+            // EVERYTHING FROM IT, NEWEST FIRST: a thing's From
             // card leads here, so the page answers "what is this source".
             if !recent.live.isEmpty {
                 SheetCard(name: String(localized: "Recent")) {
@@ -308,7 +307,7 @@ extension Following {
     }
 }
 
-/// **WHERE THE LIST WENT (prd §1118, §1119).** On a follow app's settings
+/// **WHERE THE LIST WENT.** On a follow app's settings
 /// page, once something is followed: one door to the room that lists it,
 /// in place of the roster and its field. The page keeps what only it can
 /// do — import, export, disconnect.

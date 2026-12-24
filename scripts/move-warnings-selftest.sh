@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Move's warnings (prd §1509 item 2, §1513, Phase 2 of
+# Move's warnings (Phase 2 of
 # docs/specs/signing-safety-spec.md) — `MoveWarnings`: the lookalike of history,
 # the known set's one-way rule (received-from never makes an address known),
 # the guard on OFAC's downloaded list (empty, malformed, sharply smaller),
@@ -145,11 +145,11 @@ xcrun swiftc -O -o "$TMP/t" "$WARN" "$TMP/main.swift" 2>"$TMP/err" || { cat "$TM
 grep -q 'guard let r = resolved, stands(r), !zkMoneyUsed.contains(r.address.lowercased()),' "$SENTENCE" \
   || { echo "✗ a lookalike blocks the line again — §1509 amends §1438b to a second tap"; exit 1; }
 grep -qF '.id(holdWords + (leadWarning.map(warningLine) ?? ""))' "$SENTENCE" \
-  || { echo "✗ a warning that lands mid-hold is signed past unread (prd §2058)"; exit 1; }
+  || { echo "✗ a warning that lands mid-hold is signed past unread"; exit 1; }
 ! grep -q 'armed != armKey' "$SENTENCE" \
-  || { echo "✗ a full hold on 'Swap anyway' does nothing again (prd §2058)"; exit 1; }
+  || { echo "✗ a full hold on 'Swap anyway' does nothing again"; exit 1; }
 grep -q 'if failNote == nil, let note = lineNote {' "$SENTENCE" \
-  || { echo "✗ a warning hides why the move cannot go (prd §2058)"; exit 1; }
+  || { echo "✗ a warning hides why the move cannot go"; exit 1; }
 grep -q 'stage == nil && !all.isEmpty && failNote == nil' "$SENTENCE" \
   || { echo "✗ a send the simulation refuses no longer dims its verb"; exit 1; }
 grep -q 'where sanctions.addresses.contains(a.lowercased())' "$SENTENCE" \

@@ -28,7 +28,7 @@ enum DeFiRisk {
     /// room's warnings and the brief's lede all mean by "at risk".
     static let floor: Double = 1.5
 
-    /// **YOUR LINE (prd §1090).** The health factor under which a borrow
+    /// **YOUR LINE.** The health factor under which a borrow
     /// notifies — `floor` until you pick another from a Risk row ("Tell me
     /// below 2.0"). Only the NOTIFICATION moves: what the room calls "at
     /// risk" stays `floor`, so the bars and the count never change meaning

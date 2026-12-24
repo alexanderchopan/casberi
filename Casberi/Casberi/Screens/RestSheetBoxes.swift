@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// THE REST OF THE SHEETS IN THE ROOM'S FRAME (prd §1191, the design canvas
+/// THE REST OF THE SHEETS IN THE ROOM'S FRAME (the design canvas
 /// "The rest, the Apple pass"): a chat with a person, a
 /// journal entry, a vault note, and anything else. Every word is the
 /// record's own — the reply's first words, the journal's day — never a
@@ -101,7 +101,7 @@ extension EnvironmentValues {
 }
 
 /// The plain frame's share of `SheetBoxDrawn`: the sheet says it drew the
-/// plain frame through `linkInBox` (prd §1258), so this reads that and adds
+/// plain frame through `linkInBox`, so this reads that and adds
 /// what `ThingSheetBox` drew.
 struct PlainBoxDrawn: ViewModifier {
     let thing: Thing
@@ -162,7 +162,7 @@ enum SheetRepeat {
 
 struct ThingSheetBox: View {
     let thing: Thing
-    /// Under the centred head (prd §1397): the head is the face, the name
+    /// Under the centred head: the head is the face, the name
     /// and the app with the day, so the box draws none of them again and
     /// takes its own height under the tiles.
     var headed: Bool = false
@@ -181,7 +181,7 @@ struct ThingSheetBox: View {
 
     // MARK: The plain frame's words, decided once for the box and the sheet
 
-    /// What the title said after its seam (§915): "Failed", "Dataset", "4
+    /// What the title said after its seam: "Failed", "Dataset", "4
     /// missed in a row". The title row shows the name alone, so the line half
     /// is the box's statement, or it is said nowhere. A file's dash is its
     /// own, never the seam.
@@ -224,7 +224,7 @@ struct ThingSheetBox: View {
     /// carries the name) the app it is from.
     static func frameTitle(_ thing: Thing) -> String {
         if thing.kind == .file { return thing.title }
-        // THE NAME IS THE THING (prd §1740): a row with nothing but its
+        // THE NAME IS THE THING: a row with nothing but its
         // title was headed by its app's name ("GitHub") with the title in
         // the box; the left head sets a title whole, so it leads.
         return TitleSeam.split(thing.title).name
@@ -244,7 +244,7 @@ struct ThingSheetBox: View {
         return SheetBoxDrawn(picture: ArticleSheetHead.hasArt(thing), words: said)
     }
 
-    /// The link tile is named for where it lands (prd §364): "Open in GitHub"
+    /// The link tile is named for where it lands: "Open in GitHub"
     /// when the page is the app's own, else "Open link" — never a bare
     /// "Open", which says nothing about where you go.
     static func openLabel(for url: URL, thing: Thing) -> String {
@@ -325,7 +325,7 @@ struct ThingSheetBox: View {
             }
             // The row's own sentence at the headline rung: the title's line
             // half, else (nothing else to say) the title itself. Never a host.
-            // Under the head the title is the head's (prd §1740): the box
+            // Under the head the title is the head's: the box
             // carries it only where it stands alone.
             if let headline = statement ?? (carries && !headed ? TitleSeam.split(thing.title).name : nil) {
                 Text(verbatim: headline)
@@ -338,7 +338,7 @@ struct ThingSheetBox: View {
             if let words {
                 Text(verbatim: words)
                     // Under the head these are the sheet's words, not a
-                    // caption in a box: the body rung (prd §1740).
+                    // caption in a box: the body rung.
                     .dsText(headed || (statement == nil && !pictured) ? .body20 : .subhead15)
                     .foregroundStyle(DS.textSecondary)
                     .lineLimit(statement == nil ? 4 : 2)
@@ -406,8 +406,8 @@ struct PersonFace: View {
 
 // MARK: - Review news
 
-/// An incident, a milestone or a revision L2BEAT or Walletbeat recorded
-/// (prd §1191): what kind it is, whose reading and when, and what happened,
+/// An incident, a milestone or a revision L2BEAT or Walletbeat recorded:
+/// what kind it is, whose reading and when, and what happened,
 /// in the reviewer's words. The detail stands under the tiles.
 struct ReviewNewsBox: View {
     let label: String

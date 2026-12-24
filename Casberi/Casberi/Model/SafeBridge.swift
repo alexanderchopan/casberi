@@ -39,7 +39,7 @@ import SwiftData
 /// than guessed (only "eth" had been confirmed live). It is no longer a
 /// guess: every `shortName` below is read from Safe's own config service
 /// (2026-07-30), `safeAppURL` builds the queue link from it, and since
-/// 2026-07-31 (prd §241) `pendingCounts` hands that link to the Worth-a-look
+/// 2026-07-31 `pendingCounts` hands that link to the Worth-a-look
 /// row that asks a person to go sign something — which until then named the
 /// Safe app in a sentence and offered no way to reach it.
 ///
@@ -53,7 +53,7 @@ import SwiftData
 /// Gnosis Pay accounts being Safes themselves.
 ///
 /// Those four reads left `api.safe.global` for Safe's Client Gateway on
-/// 2026-09-17 (prd §789b) — same facts, same four questions, a host with no
+/// 2026-09-17 — same facts, same four questions, a host with no
 /// shared monthly pool. `SafeGatewayShape` is the whole translation.
 ///
 /// Three enrichments (2026-08-11), all keyless, no new endpoint:
@@ -147,7 +147,7 @@ enum SafeBridge {
         "https://app.safe.global/transactions/queue?safe=\(chain.shortName):\(EIP55.checksum(safeAddress))"
     }
 
-    /// ONE transaction's page in Safe{Wallet} (prd §912) — the route the web
+    /// ONE transaction's page in Safe{Wallet} — the route the web
     /// app itself links a queued or executed row to (`multisig_<safe>_<hash>`
     /// is Safe's own id shape for a multisig transaction). Until this pass a
     /// pending row had no door at all: the person read "your signature is
@@ -160,7 +160,7 @@ enum SafeBridge {
         return "https://app.safe.global/transactions/tx?safe=\(chain.shortName):\(safe)&id=multisig_\(safe)_\(safeTxHash)"
     }
 
-    /// What the proposer's app said about the transaction (prd §912): the
+    /// What the proposer's app said about the transaction: the
     /// transaction service's `origin` is a JSON STRING, `{"name","url","note"}`
     /// — the note a person typed when proposing, else the app that proposed
     /// it. DISPLAY copy (`summary`): the payload authored it. nil whenever the
@@ -175,7 +175,7 @@ enum SafeBridge {
         for key in ["note", "name"] {
             if let text = (object[key] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
                !text.isEmpty {
-                return GitHubEventShape.clamp(text)   // the one body ceiling (§909)
+                return GitHubEventShape.clamp(text)   // the one body ceiling
             }
         }
         return nil
@@ -186,11 +186,11 @@ enum SafeBridge {
         return WalletChainStore.activeNetworkIDs().contains(network)
     }
 
-    /// Safe's Client Gateway, which is what `app.safe.global` itself reads
-    /// (prd §789b). It replaced `api.safe.global/tx-service` for every READ
+    /// Safe's Client Gateway, which is what `app.safe.global` itself reads.
+    /// It replaced `api.safe.global/tx-service` for every READ
     /// in this file: the transaction service meters keyless callers against
     /// one 5,000-a-month pool shared with every keyless caller on earth, and
-    /// that pool was measured empty (§789), so cutting this app's share of it
+    /// that pool was measured empty, so cutting this app's share of it
     /// could not have brought the queue back. The gateway publishes no
     /// `x-ratelimit` header, declares no authentication scheme in its own
     /// OpenAPI, and answers all six of these chains without a key; its only
@@ -234,7 +234,7 @@ enum SafeBridge {
     /// `negativeCacheTTL`). nil means the read itself failed (offline,
     /// rate-limited) — never cached, so a transient outage can't freeze a
     /// real Safe as permanently "not one". Every tx-service read goes through
-    /// `SafeServiceGate` (prd §789), so a 429 is a nil here and never a 404.
+    /// `SafeServiceGate`, so a 429 is a nil here and never a 404.
     private static func isSafe(chain: Chain, address: String) async -> Bool? {
         let key = isSafeKey(chain.seg, address)
         if let cached = UserDefaults.standard.object(forKey: key) as? Bool {
@@ -268,10 +268,10 @@ enum SafeBridge {
     /// unfiltered by the person's chain toggle — detection is cheap and
     /// cached, and the address book wants the answer regardless of which
     /// chains the wallet feed currently reads)? For the address book's kind
-    /// detection (prd §169) — the person supplies a name, the chain supplies
+    /// detection — the person supplies a name, the chain supplies
     /// what the thing is.
     ///
-    /// Nil when no chain said yes and at least one did not answer (prd §789).
+    /// Nil when no chain said yes and at least one did not answer.
     /// It was a `Bool`, so a throttled service read as "not a Safe on any
     /// chain", and `AddressKind` went on to file the Safe as a smart account.
     static func isSafeAnywhere(_ address: String) async -> Bool? {
@@ -344,7 +344,7 @@ enum SafeBridge {
         guard let ids = SafeGatewayShape.queuedIDs(listed.json) else { return nil }
         var rows: [[String: Any]] = []
         for id in ids.prefix(queueDetailCap) {
-            // The background task's expiration cancels it (prd §1249); a read
+            // The background task's expiration cancels it; a read
             // cut short is an unreachable queue, never a shorter one.
             guard !Task.isCancelled else { return nil }
             let read = await SafeServiceGate.get("\(baseURL(chain))/transactions/\(id)")
@@ -385,7 +385,7 @@ enum SafeBridge {
         let modules: [String]  // lowercased, sorted
         let guardAddr: String? // lowercased; nil for the zero address (no guard)
         /// The fallback handler and the Safe's own code (its singleton), both
-        /// lowercased, nil for none (prd §1249) — the two other ways a Safe's
+        /// lowercased, nil for none — the two other ways a Safe's
         /// control changes besides owners, threshold, modules and guard.
         var fallbackHandler: String? = nil
         var implementation: String? = nil
@@ -424,7 +424,7 @@ enum SafeBridge {
         let chain: Chain
         let safeAddress: String
         let viaOwner: String?
-        /// `viaOwner` is one of THIS PHONE's signer keys (prd §1249), not a
+        /// `viaOwner` is one of THIS PHONE's signer keys, not a
         /// watched wallet — so rows file under the Safe itself, since the
         /// key is not an account anybody watches.
         var viaPhone = false
@@ -433,7 +433,7 @@ enum SafeBridge {
         var rowWallet: String { viaPhone ? safeAddress : (viaOwner ?? safeAddress) }
     }
 
-    // MARK: - A Safe nobody follows (prd §1330)
+    // MARK: - A Safe nobody follows
 
     /// Does a current follow reach this Safe: watched itself, or one of its
     /// owners, as last read, a wallet you follow or this phone's key? nil
@@ -461,7 +461,7 @@ enum SafeBridge {
         if kept.count != tracking.count { saveTracking(kept) }
     }
 
-    /// EVERY LAUNCH (prd §1330): every detected Safe that no follow reaches
+    /// EVERY LAUNCH: every detected Safe that no follow reaches
     /// any more is forgotten, and every row filed under it leaves. Unfollowing
     /// a wallet pruned the wallet's own rows and left the Safes it had led to
     /// in the registry, whose queue went on landing under the Safe. A Safe
@@ -494,10 +494,10 @@ enum SafeBridge {
         }
     }
 
-    // MARK: - This phone's own keys as owners (prd §1249)
+    // MARK: - This phone's own keys as owners
 
     /// This phone's signer addresses, lowercased: the §425 key's own, and the
-    /// Enclave key's signer contract where one has been read (prd §913 — the
+    /// Enclave key's signer contract where one has been read (the
     /// same address on every chain the factory reached, so one cached read
     /// names it, `SafeSigner.standing`'s rule). Reads `UserDefaults` only —
     /// never the Keychain — so it costs nothing and raises no prompt.
@@ -536,7 +536,7 @@ enum SafeBridge {
         UserDefaults.standard.set(Array(known), forKey: detectedKey)
     }
     /// Every detected Safe's address, lowercased, across chains — what the
-    /// Wallet's Safe pick slices the total by (prd §1069).
+    /// Wallet's Safe pick slices the total by.
     static func detectedAddresses() -> Set<String> {
         let entries = (UserDefaults.standard.array(forKey: detectedKey) as? [String]) ?? []
         return Set(entries.compactMap { $0.split(separator: ":").last.map { $0.lowercased() } })
@@ -563,7 +563,7 @@ enum SafeBridge {
                                  safeNonce: Int? = nil,
                                  owners: [String] = [], threshold: Int? = nil) {
         rememberDetected(chains[0], safeAddress)
-        // Its owners, so the Safe pick's box can say who holds it (prd §1614).
+        // Its owners, so the Safe pick's box can say who holds it.
         if let threshold, !owners.isEmpty,
            let data = try? JSONEncoder().encode(SafeConfig(threshold: threshold,
                                                           owners: owners.map { $0.lowercased() }.sorted(),
@@ -614,7 +614,7 @@ enum SafeBridge {
     }
 
     /// One detected Safe's currently-enabled modules, read straight off the
-    /// config snapshots `syncConfig` already persists (2026-08-03, prd §293)
+    /// config snapshots `syncConfig` already persists (2026-08-03)
     /// — so this costs no network at all, exactly like `knownCoSigners`.
     ///
     /// `syncConfig` has always ALERTED on a module being enabled, and that
@@ -709,7 +709,7 @@ enum SafeBridge {
     /// to also submit a pending tx to, and a never-executed Safe fails the
     /// nonce check even if someone bothers with a fake pending tx too).
     ///
-    /// `phone` (prd §1249) adds every Safe naming one of this phone's keys as
+    /// `phone` adds every Safe naming one of this phone's keys as
     /// a CURRENT owner, with no `nonce > 0` and no non-empty-queue filter: a
     /// decoy has to be deployed naming an address that already exists, and a
     /// key this app generated has appeared nowhere — `signerSafes`'
@@ -776,7 +776,7 @@ enum SafeBridge {
         params.first { ($0["name"] as? String)?.caseInsensitiveCompare(name) == .orderedSame }?["value"] as? String
     }
 
-    // MARK: - Clear signing (prd §834)
+    // MARK: - Clear signing
 
     /// A call `describe` can only name by its method, in its protocol's own
     /// words — as a quoted phrase, because it lands inside a sentence we
@@ -810,7 +810,7 @@ enum SafeBridge {
     /// rule `tokenFacts` itself follows.
     private static func prefetchFacts(chain: Chain, txs: [[String: Any]]) async -> TokenFacts {
         // Every caller describes right after this, on the main actor; the
-        // clear-signing snapshot is decoded off it first (prd §834).
+        // clear-signing snapshot is decoded off it first.
         await ClearSign.warm()
         guard let network = chain.network else { return [:] }
         var contracts = Set<String>()
@@ -818,7 +818,7 @@ enum SafeBridge {
             contracts.formUnion(neededContracts(tx))
             contracts.formUnion(clearSignTokens(tx, chain: chain))
         }
-        // A CoW order a transaction pre-signs (prd §1285), proven against its
+        // A CoW order a transaction pre-signs, proven against its
         // id before its tokens join the read.
         contracts.formUnion(await CowOrders.prefetch(txs, chainId: chain.chainId))
         guard !contracts.isEmpty else { return [:] }
@@ -851,7 +851,7 @@ enum SafeBridge {
     }
 
     /// The tokens a clear-signing phrase for `tx` would state an amount in,
-    /// so `prefetchFacts` reads their decimals in the same pass (prd §834).
+    /// so `prefetchFacts` reads their decimals in the same pass.
     private static func clearSignTokens(_ tx: [String: Any], chain: Chain) -> Set<String> {
         guard let to = tx["to"] as? String, let data = tx["data"] as? String,
               let bytes = SafeABI.hexBytes(data), bytes.count >= 4
@@ -881,7 +881,7 @@ enum SafeBridge {
     /// wording stands.
     private static func describe(_ tx: [String: Any], chain: Chain, safeAddress: String,
                                  facts: TokenFacts) -> String {
-        // A TOP-LEVEL DELEGATECALL outside a known MultiSend (prd §1249) is
+        // A TOP-LEVEL DELEGATECALL outside a known MultiSend is
         // named for what it does to the Safe, before anything its calldata
         // claims — the sign block's `.delegateCall` reading, in the feed's
         // words, so the row and the sheet cannot disagree about it.
@@ -889,7 +889,7 @@ enum SafeBridge {
            !SafeCalldata.isKnownMultiSend(to) {
             return String(localized: "a call that runs another contract's code as the Safe")
         }
-        // A CoW order proven against the id it pre-signs (prd §1285) names
+        // A CoW order proven against the id it pre-signs names
         // the row by what it trades, as the sign block will.
         if let cow = CowOrders.title(tx, chainId: chain.chainId, token: { address in
             if address == CowOrders.native { return ClearSign.Token(ticker: nativeSymbol(chain), decimals: 18) }
@@ -898,7 +898,7 @@ enum SafeBridge {
         }) {
             return cow
         }
-        // An executed batch read off the history LIST (prd §1249), which
+        // An executed batch read off the history LIST, which
         // carries the gateway's own count and no decoded calls.
         if tx["dataDecoded"] == nil, let count = SafeGatewayShape.int(tx["actionCount"]), count > 1 {
             return String(localized: "a batch of \(count) actions")
@@ -986,7 +986,7 @@ enum SafeBridge {
         return humanize(method)
     }
 
-    /// A call that changes who controls the Safe, named for that (prd §1249)
+    /// A call that changes who controls the Safe, named for that
     /// rather than split on its capitals — "enable module" said nothing about
     /// a contract that can move funds without a signature. The address is
     /// read POSITIONALLY: `disableModule(prevModule, module)` puts the module
@@ -1051,7 +1051,7 @@ enum SafeBridge {
 
     /// "multiSend" → "multi send", "depositETH" → "deposit ETH" — an ABI
     /// method's camelCase as words, through `WalletRowWords.method` (prd
-    /// §1414: splitting on every capital read "deposit e t h"). Purely
+    /// splitting on every capital read "deposit e t h"). Purely
     /// cosmetic; never changes WHICH method is named, only how it reads.
     private static func humanize(_ method: String) -> String {
         WalletRowWords.method(method)
@@ -1113,7 +1113,7 @@ enum SafeBridge {
     /// a signer, or — since prd §1249 — owned by one of this phone's keys)
     /// and lands a thing for every newly seen pending `safeTxHash`, plus a
     /// config-change alert for any Safe whose owners, threshold, modules,
-    /// guard, fallback handler or code drifted since last seen, plus (§1249)
+    /// guard, fallback handler or code drifted since last seen, plus
     /// the executed transactions on its history's first page. Rides
     /// `WalletIngest.refresh` inside its running guard, like the other arms.
     @MainActor
@@ -1146,7 +1146,7 @@ enum SafeBridge {
     }
 
     /// The Safe-at-a-time half of a pass — the SAME routine for the
-    /// foreground sync and the background task (prd §1249), so the two cannot
+    /// foreground sync and the background task, so the two cannot
     /// land the same transaction two different ways. `known` is who "you"
     /// may be: the watched wallets, then this phone's keys. `history` reads
     /// the executed history too, which the background task does not.
@@ -1173,7 +1173,7 @@ enum SafeBridge {
         let detail = await safeDetail(chain: chain, address: safeAddress)
         let currentNonce = detail?.nonce
         let owners = detail?.config.owners ?? []
-        // WHO "you" are (prd §1249). Reached through a watched signer, that
+        // WHO "you" are. Reached through a watched signer, that
         // signer, as before. Watched directly, it used to be nobody — "we
         // don't know which of its N owners you are" — which was true only
         // while nothing in the app was an owner. Now it is the first watched
@@ -1207,7 +1207,7 @@ enum SafeBridge {
             let door = safeTxURL(chain: chain, safeAddress: safeAddress, safeTxHash: safeTxHash)
             if !pass.seen.contains(ref) {
                 // The door is this transaction's own page in Safe{Wallet}
-                // (prd §912) — where the signature it asks for happens.
+                // — where the signature it asks for happens.
                 let thing = Thing(kind: .transaction, title: face.title, content: door,
                                   source: sourceName, sourceRef: ref)
                 thing.walletAddress = candidate.rowWallet
@@ -1268,7 +1268,7 @@ enum SafeBridge {
         }
     }
 
-    // MARK: - Executed history (prd §1249)
+    // MARK: - Executed history
 
     /// The first page of a Safe's executed history, at most this many rows.
     /// The gateway's own page is twenty; one page per Safe per foreground is
@@ -1312,7 +1312,7 @@ enum SafeBridge {
         }
     }
 
-    // MARK: - Background reach (prd §1249)
+    // MARK: - Background reach
 
     /// The background task's Safe read: the queue of every Safe this app has
     /// confirmed real, read through the Client Gateway and landed exactly as
@@ -1335,14 +1335,14 @@ enum SafeBridge {
         guard !detected.isEmpty else { return 0 }
         running = true
         // The sweep ends with its own prune, for the same reason the
-        // foreground pass does (prd §1411): `watched` is read once below, and
+        // foreground pass does: `watched` is read once below, and
         // a wallet unfollowed mid-sweep keeps filing until the sweep is over.
         // Declared first, so it runs after `running` is cleared and consumes
         // the queue.
         defer { FollowPrune.pruneUnwatchedWallets(context: context) }
         defer { running = false }
-        // Resolved, so an owner followed by name still reaches its Safe
-        // (prd §1330): the arm below forgets a Safe nobody reaches.
+        // Resolved, so an owner followed by name still reaches its Safe:
+        // the arm below forgets a Safe nobody reaches.
         let watched = WalletStore.shared.followedAddresses
         let phone = phoneOwners()
         let deadline = ContinuousClock.now.advanced(by: budget)
@@ -1365,7 +1365,7 @@ enum SafeBridge {
             } else if let key = knownOwner(in: owners, known: phone) {
                 candidate = Candidate(chain: chain, safeAddress: safeAddress, viaOwner: key, viaPhone: true)
             } else {
-                // NOBODY YOU FOLLOW REACHES IT (prd §1330). The registry is
+                // NOBODY YOU FOLLOW REACHES IT. The registry is
                 // append-only, so a Safe found through a wallet you have since
                 // unfollowed stayed in it, and this arm filed its queue under
                 // the Safe every night: the unfollowed person's Safe kept
@@ -1399,7 +1399,7 @@ enum SafeBridge {
         let ref: String
         let title: String
         let tags: [String]
-        /// The row's door (prd §912) — healed too, so a row landed before the
+        /// The row's door — healed too, so a row landed before the
         /// door existed gains it on the next pass instead of never.
         let content: String
     }
@@ -1481,7 +1481,7 @@ enum SafeBridge {
         }
         var title = String(localized: "\(have) of \(required) signatures collected on \(description)")
         // No suffix at all when no watched wallet or phone key is an owner —
-        // see `you` at the call site (prd §1249): we don't know which owner
+        // see `you` at the call site: we don't know which owner
         // you are.
         guard knowsYou else { return (title, []) }
         if entry.awaitsYou {
@@ -1524,7 +1524,7 @@ enum SafeBridge {
         /// The Safe's own nonce — the queue POSITION (2026-08-17). Two
         /// tracked transactions sharing one are rivals: a Safe executes
         /// exactly one per nonce, so a signature spent on the loser is spent
-        /// for nothing (§238, which could state this in the sheet and not at
+        /// for nothing (which could state this in the sheet and not at
         /// the room head, because this field wasn't kept). Optional like its
         /// neighbours, so an entry written before this shipped decodes fine
         /// and picks the nonce up on the next sync pass.
@@ -1667,7 +1667,7 @@ enum SafeBridge {
     /// itself.
     ///
     /// `capturedAt` dates the row by the transaction's own clock when the
-    /// caller has one (the executed history, prd §1249); `facts` is a
+    /// caller has one (the executed history); `facts` is a
     /// prefetch the caller already made for several rows at once.
     @MainActor
     private static func landOutcome(context: ModelContext, chain: Chain, hash: String, tx: [String: Any],
@@ -1692,8 +1692,8 @@ enum SafeBridge {
                 String(localized: "Replaced after \($0): \(description) never ran; another transaction took its nonce")
             } ?? String(localized: "Replaced: \(description) never ran; another transaction took its nonce")
         }
-        // The closing row opens the same transaction page the pending row did
-        // (prd §912): Safe's page states executed or replaced by itself.
+        // The closing row opens the same transaction page the pending row did:
+        // Safe's page states executed or replaced by itself.
         let thing = Thing(kind: .transaction, title: title,
                           content: safeTxURL(chain: chain, safeAddress: safeAddress, safeTxHash: hash),
                           source: sourceName, sourceRef: ref)
@@ -1755,10 +1755,10 @@ enum SafeBridge {
         return added
     }
 
-    // MARK: - Connect-time discovery (2026-08-13, prd §376)
+    // MARK: - Connect-time discovery (2026-08-13)
 
     /// What `signerSafes` found, with "couldn't look" kept apart from "found
-    /// none" (§85, the rule `FollowImportSheet` quotes: a read that FAILED and
+    /// none" (the rule `FollowImportSheet` quotes: a read that FAILED and
     /// a read that found nothing are two different facts and never share a
     /// line). A connect picker that says "you sign on no Safes" because
     /// api.safe.global was down has stated something it doesn't know.
@@ -1860,7 +1860,7 @@ enum SafeBridge {
 
     @MainActor private static var running = false
     /// Whether the background sweep is in flight — `FollowPrune` reads it
-    /// beside `WalletIngest.isRefreshing` (prd §1411).
+    /// beside `WalletIngest.isRefreshing`.
     @MainActor static var isSweeping: Bool { running }
 
     /// A standalone sync for `SafeScreen`'s on-appear, matching
@@ -1868,7 +1868,7 @@ enum SafeBridge {
     /// watched wallets itself and reads the existing-refs set scoped to
     /// `sourceName` (2026-08-11 — Safe earned its own chip, so this is no
     /// longer the "Wallet" set `WalletIngest.refresh`'s own pass uses).
-    /// What a sync on the Safe page may say (prd §789). `landed(0)` is
+    /// What a sync on the Safe page may say. `landed(0)` is
     /// "Up to date", so it is returned ONLY when the pass was answered: a
     /// pass in which Safe refused every read used to land exactly there, in
     /// confirm green, and `SafeScreen`'s "Couldn't reach Safe" branch was
@@ -1889,12 +1889,12 @@ enum SafeBridge {
         let watched = WalletStore.shared.addresses.map(\.address)
         let addresses = await WalletIngest.resolvedAddresses(watched).filter { ENS.isHexAddress($0) }
         // A phone that holds a key reads its own Safes with no wallet watched
-        // at all (prd §1249) — the co-signer is an owner in its own right.
+        // at all — the co-signer is an owner in its own right.
         guard !addresses.isEmpty || !phoneOwners().isEmpty else { return .landed(0) }
         let mark = SafeServiceGate.mark()
         var added = await sync(context: context, addresses: addresses,
                                existing: IngestSupport.existingSourceRefs(context, source: sourceName))
-        // Statements waiting on this phone (prd §913) — read only when it
+        // Statements waiting on this phone — read only when it
         // holds a key, on the same pass, so "your signature is needed" says
         // so for a vote as it does for a transaction.
         let statements = await SafeStatementSigner.sweep(
@@ -1915,8 +1915,8 @@ enum SafeBridge {
     private static func configChangeDescriptions(old: SafeConfig, new: SafeConfig, safe: String) -> [String] {
         var out: [String] = []
         let oldOwners = Set(old.owners), newOwners = Set(new.owners)
-        // A key this device exported from your account is named as yours
-        // (prd §1854 item 3): "...b2b6" read as a stranger taking the Safe.
+        // A key this device exported from your account is named as yours:
+        // "...b2b6" read as a stranger taking the Safe.
         func label(_ owner: String) -> String {
             if YourAccountExport.isExported(owner, for: safe) { return String(localized: "your exported key") }
             return WalletIngest.knownLabel(for: owner) ?? WalletStore.shortAddress(owner)
@@ -1951,7 +1951,7 @@ enum SafeBridge {
                 out.append(String(localized: "removed its transaction guard"))
             }
         }
-        // The fallback handler and the Safe's own code (prd §1249), stated
+        // The fallback handler and the Safe's own code, stated
         // only between two snapshots that both READ them — see `extrasRead`.
         if old.extrasRead == true, new.extrasRead == true {
             if old.fallbackHandler != new.fallbackHandler {
@@ -1969,7 +1969,7 @@ enum SafeBridge {
     }
 
     /// The config changes that hand somebody new a way to act as the Safe
-    /// without its owners' signatures (prd §1249): a new fallback handler
+    /// without its owners' signatures: a new fallback handler
     /// (it answers EIP-1271 signature checks on the Safe's behalf) or new
     /// code. Tagged `Control changed`, which `NotifySweep` raises exactly as
     /// it raises `Module added` — the same news, "something new can move your
@@ -1982,7 +1982,7 @@ enum SafeBridge {
 
     /// A change's name: the first 16 hex of SHA-256 over both snapshots'
     /// fields in a fixed order, so every device that saw the same move
-    /// writes the same `sourceRef` (prd §1854).
+    /// writes the same `sourceRef`.
     private static func changeDigest(old: SafeConfig, new: SafeConfig) -> String {
         func line(_ c: SafeConfig) -> String {
             [String(c.threshold), c.owners.joined(separator: ","), c.modules.joined(separator: ","),
@@ -2014,7 +2014,7 @@ enum SafeBridge {
         guard !neverChecked, let previous, previous != config else { return false }
         let phrases = configChangeDescriptions(old: previous, new: config, safe: safeAddress)
         guard !phrases.isEmpty else { return false }
-        // **THE CHANGE NAMES ITSELF, NOT THE MOMENT IT WAS SEEN (prd §1854).**
+        // **THE CHANGE NAMES ITSELF, NOT THE MOMENT IT WAS SEEN.**
         // Each device keeps its own snapshot, so the iPhone and the Mac both
         // land one change; named by when each noticed it, the two never
         // collapsed (`SyncReconcile.dedupeBySourceRef`), and each sheet's
@@ -2026,7 +2026,7 @@ enum SafeBridge {
         let title = phrases.count == 1
             ? String(localized: "Your Safe \(phrases[0])")
             : String(localized: "Your Safe's settings changed: \(phrases.joined(separator: ", "))")
-        // A settings change opens the Safe itself (prd §912): there is no
+        // A settings change opens the Safe itself: there is no
         // per-change page, and the queue is where the owners and modules it
         // names are read and changed back.
         let thing = Thing(kind: .transaction, title: title,
@@ -2177,7 +2177,7 @@ enum SafeBridge {
     @MainActor
     static func outcome(for thing: Thing) async -> Outcome {
         // Build 256: a detached Task runs LATER than it was created, so this
-        // row can already be deleted by the time this line does (prd §297).
+        // row can already be deleted by the time this line does.
         guard thing.isLive else { return .fail("That thing is no longer here.") }
         guard applies(to: thing), let ref = thing.sourceRef, let address = thing.walletAddress
         else { return .fail("not a safe thing") }
@@ -2186,7 +2186,7 @@ enum SafeBridge {
         let seg = parts[2], safeTxHash = parts[3]
         guard let chain = chains.first(where: { $0.seg == seg }) else { return .fail("unknown chain") }
         guard isChainActive(chain) else { return .fail("chain switched off") }
-        // THE DEMO'S QUEUE (prd §1409): a demo ref never reaches the gateway,
+        // THE DEMO'S QUEUE: a demo ref never reaches the gateway,
         // so the sheet's Signatures block was unshowable in the demo while the
         // room's head read the seeded snapshot. The Check is built off that
         // snapshot: the unsigned owners as seeded, the signed ones the demo's
@@ -2225,7 +2225,7 @@ enum SafeBridge {
         // the Safe itself — the same rule the landing wording follows.
         let owners = detail?.config.owners ?? []
         // …or, for a row filed under the Safe itself, this phone's key when
-        // the Safe names it (prd §1249).
+        // the Safe names it.
         let you = owners.contains(address.lowercased()) ? address
             : knownOwner(in: owners, known: phoneOwners())
         let people = roster(owners: owners, tx: root, you: you)
@@ -2303,7 +2303,7 @@ enum SafeBridge {
     }
 }
 
-// MARK: - Clear signing's style in this app (prd §834)
+// MARK: - Clear signing's style in this app
 
 extension ClearSign.Style {
     /// How a clear-signing description names things in Casberi: an address

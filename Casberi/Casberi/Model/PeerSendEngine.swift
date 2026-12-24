@@ -2,7 +2,7 @@ import Foundation
 import UIKit
 import WebKit
 
-/// THE PEER ENGINE: SEND TO A PAYMENT-APP HANDLE (prd §2034).
+/// THE PEER ENGINE: SEND TO A PAYMENT-APP HANDLE.
 ///
 /// Peer's own SDK (`@zkp2p/sdk`, MIT), its sell half only, bundled into one
 /// script (`Resources/peer-engine.js`, built reproducibly by

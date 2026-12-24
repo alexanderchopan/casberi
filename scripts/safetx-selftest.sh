@@ -1,12 +1,12 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi Safe co-signer self-test — the arithmetic behind every signature
-# this app will ever produce (prd §425, docs/specs/signer-spec.md §3/§6/§8).
+# this app will ever produce (docs/specs/signer-spec.md §3/§6/§8).
 #
 #   Casberi/Casberi/Model/SafeTransaction.swift   compiled WHOLE and unmodified
 #   Casberi/Casberi/Model/Keccak256.swift         its only dependency
 #   Casberi/Casberi/Model/SafeSimulation.swift    the sign block's balance
-#                                                 simulation (prd §1249), whole
+#                                                 simulation, whole
 #
 # WHY THIS IS THE MOST LOAD-BEARING HARNESS IN THE REPO. Every other check
 # here guards a wrong READING; this one guards a wrong SIGNATURE. A wrong
@@ -39,11 +39,11 @@ cd "$(dirname "$0")/.."
 TX="Casberi/Casberi/Model/SafeTransaction.swift"
 KECCAK="Casberi/Casberi/Model/Keccak256.swift"
 # `SafeCalldata.read` asks the clear-signing registry for a selector it cannot
-# name (prd §834), so the reader compiles with its describer — Foundation-only
+# name, so the reader compiles with its describer — Foundation-only
 # too, and driven on its own by `clearsign-selftest.sh`.
 CLEARSIGN="Casberi/Casberi/Model/ClearSign.swift"
 SIGNER="Casberi/Casberi/Model/SafeSigner.swift"
-# The balance simulation's plan, request and parse (prd §1249) — Foundation-
+# The balance simulation's plan, request and parse — Foundation-
 # only, compiled whole beside the reader whose `.batch` it plans from.
 SIMULATION="Casberi/Casberi/Model/SafeSimulation.swift"
 KEY="Casberi/Casberi/Model/SignerKey.swift"
@@ -106,16 +106,16 @@ for reach in 'URLSession' 'IngestSupport' 'SecItemAdd' 'import Security' 'import
   printf '%s' "$CODE" | grep -q "$reach" \
     && { echo "✗ SafeTransaction.swift reached $reach — it must stay Foundation-only so this harness can compile it whole"; exit 1; }
 done
-# The simulation's pure half reaches nothing either (prd §1249): its one
+# The simulation's pure half reaches nothing either: its one
 # network call lives in `SafeSimulator.swift`, so this file compiles whole.
 SIM_CODE=$(strip_comments "$SIMULATION")
 for reach in 'URLSession' 'IngestSupport' 'import SwiftData' 'import SwiftUI' 'UserDefaults'; do
   printf '%s' "$SIM_CODE" | grep -qF -- "$reach" \
     && { echo "✗ SafeSimulation.swift reached $reach — it must stay Foundation-only so this harness can compile it whole"; exit 1; }
 done
-# …and the sign block asks for it in a `.task`, never a body (§628).
+# …and the sign block asks for it in a `.task`, never a body.
 grep -q 'simulation = await SafeSimulator.simulate(' "$CARD" \
-  || { echo "✗ the sign block no longer asks for the simulation in its .task (prd §1249)"; exit 1; }
+  || { echo "✗ the sign block no longer asks for the simulation in its .task"; exit 1; }
 
 # The type strings are Safe's, verbatim. A single character here is a
 # different hash, and the mutation pass below proves each one is load-bearing
@@ -189,7 +189,7 @@ guard_check() {   # $1 = SafeSigner.swift path, $2 = SignerKey.swift path
   # …and the signature is checked back to this phone's own address before the
   # bytes are handed out.
   grep -q 'recoveredAddress.lowercased() == expected.lowercased()' "$ky" || return 1
-  # (7) THE N-of-N RULE (prd §426). An N-of-N Safe cannot be repaired once an
+  # (7) THE N-of-N RULE. An N-of-N Safe cannot be repaired once an
   # owner is lost — owner management is itself a threshold-meeting
   # transaction — so it must be STATED. And it must never become a refusal:
   # in a 2-of-2 that names this phone, declining to sign IS the lock. So the
@@ -241,12 +241,12 @@ printf '%s' "$SIGNER_CODE" | grep -q '(queueURL)/multisig-transactions/\\(safeTx
 printf '%s' "$SIGNER_CODE" | grep -q 'tx-service' \
   && { echo "✗ SafeSigner.swift names the transaction service again — its pending endpoints close 2027-01-19"; exit 1; }
 printf '%s' "$SIGNER_CODE" | grep -q '(gatewayURL(rail))/transactions/\\(ready.safeTxHash)/confirmations"' \
-  || { echo "✗ the first door no longer goes to the gateway's confirmations endpoint (prd §1249)"; exit 1; }
+  || { echo "✗ the first door no longer goes to the gateway's confirmations endpoint"; exit 1; }
 # …and the second door is reached ONLY when the first did not take it.
 printf '%s' "$SIGNER_CODE" | grep -q 'if (200..<300).contains(gateway) {' \
   || { echo "✗ the gateway's answer no longer decides whether the transaction service is asked — one signature could be posted twice"; exit 1; }
 # Every host this file names must be Safe's own. TWO of them are, since
-# 2026-09-17 (prd §789b): the one POST lands on the transaction service, where
+# 2026-09-17: the one POST lands on the transaction service, where
 # a confirmation has to go, and the proposal READ moved to Safe's Client
 # Gateway with the rest of this app's Safe reads — the transaction service
 # meters keyless callers against one exhausted 5,000-a-month pool, so leaving
@@ -318,7 +318,7 @@ grep -qE '^[[:space:]]*Offer\(name: "Safe",' "$CATALOG" \
   && { echo "✗ Safe is a catalog offer again — prd §1975 made it Your account, not an app"; exit 1; }
 # …and the two honest limits that make the claim safe to print at all.
 #
-# READ OFF THE SCREEN, NOT THE OFFER (prd §641b). Until §641 these lived in the
+# READ OFF THE SCREEN, NOT THE OFFER. Until §641 these lived in the
 # offer's `features` list, which the product page drew; that page and those
 # lists are deleted, so the catalog literal is now name/tagline/group and can
 # never carry a limit again. The RULING is unchanged — the limit travels with
@@ -369,7 +369,7 @@ open(out, "w").write("\n".join([
     "import Foundation\n",
     "enum SafeSigner {",
     grab("struct Standing: Equatable"),
-    # `Ready` names which of this phone's two keys the Safe lists (prd §913),
+    # `Ready` names which of this phone's two keys the Safe lists,
     # so the identity type rides along or the extraction stops compiling.
     grab("struct Identity: Equatable"),
     grab("struct Ready: Equatable"),
@@ -395,7 +395,7 @@ let TO   = "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd"
 let USDC = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
 let ONE_ETH = "1000000000000000000"
 // Safe's MultiSendCallOnly v1.3.0 (canonical) — a batch is the Safe's only
-// when it is DELEGATECALLed into a known MultiSend (prd §1249).
+// when it is DELEGATECALLed into a known MultiSend.
 let MS = "0x40A2aCCbd92BCA938b02010E17A5b8929b49130D"
 // transfer(0xabcd…abcd, 1_000_000) — one USDC at six decimals.
 let TRANSFER_CALLDATA =
@@ -659,7 +659,7 @@ func packedEntry(op: Int, to: String, value: Int, data: String) -> String {
         + String(format: "%064x", value) + String(format: "%064x", d.count / 2) + d
 }
 /// Every batch here is what Safe{Wallet} sends: a DELEGATECALL into a known
-/// MultiSend. Anything else is no longer read as the Safe's batch (§1249).
+/// MultiSend. Anything else is no longer read as the Safe's batch.
 func batchRead(_ data: String) -> SafeCalldata {
     SafeCalldata.read(data: data, to: MS, value: "0", safe: SAFE, operation: 1)
 }
@@ -785,7 +785,7 @@ check("a nested batch is walked, not refused",
 check("…and an empty batch is never 'fully readable' — [] is the refusal",
       !SafeCalldata.batch([]).isFullyReadable)
 
-// --- THE OPERATION READS FIRST (prd §1249) ----------------------------------
+// --- THE OPERATION READS FIRST ----------------------------------
 // Until §1249 the reader never saw `operation`: a `multiSend` was walked as the
 // Safe's batch whatever contract it went to and however it was called, and a
 // top-level DELEGATECALL into any other contract was summarised as whatever its
@@ -831,7 +831,7 @@ for canonical in ["0xA238CBeb142c10Ef7Ad8442C6D1f9E89e07e7761", "0x998739BFdAAdd
 check("exactly six deployments are known", SafeCalldata.multiSendDeployments.count == 6)
 check("the Safe itself is not a MultiSend", !SafeCalldata.isKnownMultiSend(SAFE))
 
-print("three more changes to who controls the Safe (prd §1249)")
+print("three more changes to who controls the Safe")
 check("disableModule(address,address) → 0xe009cfde",
       SafeCalldata.selector("disableModule(address,address)") == "0xe009cfde")
 check("setFallbackHandler(address) → 0xf08a0323",
@@ -862,7 +862,7 @@ check("a truncated disableModule is undecoded, never a module we made up",
       SafeCalldata.read(data: "0xe009cfde" + "0000000000000000000000001111111111111111111111111111111111111111",
                         to: SAFE, value: "0", safe: SAFE) == .undecoded(selector: "0xe009cfde"))
 
-// --- THE BALANCE SIMULATION (prd §1249) -------------------------------------
+// --- THE BALANCE SIMULATION -------------------------------------
 // The plan decides what is asked; the parse decides what is drawn. Both are
 // pure, so both are pinned here. The response fixtures are AUTHORED from
 // Alchemy's reference, not captured — no build host reaches Alchemy.
@@ -1442,7 +1442,7 @@ mutate "an undecodable calldata claims to be decoded" \
   'if case .undecoded = self { return false }' \
   'if case .undecoded = self { return true }'
 
-# --- THE OPERATION, AND THREE MORE CONTROL CHANGES (prd §1249) --------------
+# --- THE OPERATION, AND THREE MORE CONTROL CHANGES --------------
 
 # The batch walked for a DELEGATECALL into any contract — a stranger's code
 # described as the Safe's own batch.
@@ -1602,7 +1602,7 @@ guard_mutate "the presence check starts decrypting the key" key \
         var item: CFTypeRef?
         let status = SecItemCopyMatching(query as CFDictionary, &item)
         if status == errSecSuccess { return .present }'
-# THE ONE THE RULING TURNS ON (prd §426). Refusing to sign an N-of-N is not a
+# THE ONE THE RULING TURNS ON. Refusing to sign an N-of-N is not a
 # safety measure, it IS the lock: in a 2-of-2 that names this phone, our
 # decline is what stops the Safe reaching its threshold. So the warning must
 # never grow into a refusal, and this proves the guard would notice.

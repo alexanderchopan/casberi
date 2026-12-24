@@ -1,8 +1,8 @@
 import Foundation
 
 /// The Enclave owner on the chain: its address, whether a chain can take it,
-/// and the assertion it makes — verified by the factory BEFORE it leaves
-/// (prd §913). `SafeEnclaveKey` holds the key and `SafeWebAuthnSignature`
+/// and the assertion it makes — verified by the factory BEFORE it leaves.
+/// `SafeEnclaveKey` holds the key and `SafeWebAuthnSignature`
 /// does the arithmetic; this file is where the two meet the network.
 ///
 /// **The address is read, never derived.** `SafeWebAuthnSignerFactory.getSigner`

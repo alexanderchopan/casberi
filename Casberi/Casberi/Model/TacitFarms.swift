@@ -1,6 +1,6 @@
 import Foundation
 
-/// **TACIT'S FARMS (prd §1993).** Tacit pays TAC to whoever keeps private
+/// **TACIT'S FARMS.** Tacit pays TAC to whoever keeps private
 /// liquidity in its pools on Ethereum: an LP share bonded into a farm earns a
 /// part of the farm's TAC stream. Tacit's farm program says, for anyone and
 /// with no key, how much TAC each pool streams in a year and how many of its
@@ -118,7 +118,7 @@ enum TacitFarms {
         }.joined(separator: "/")
     }
 
-    /// **WHAT THE DeFi POOL HOLDS FOR YOU (prd §2006).** Leaving a farm
+    /// **WHAT THE DeFi POOL HOLDS FOR YOU.** Leaving a farm
     /// pays back the pair's two coins and the reward, wTAC, all as private
     /// notes in Tacit's DeFi pool. TAC and cTAC count as TAC; wTAC, the
     /// farms' reward, stands as its own coin, said by its name (user: "if it
@@ -135,7 +135,7 @@ enum TacitFarms {
         return (tac, others)
     }
 
-    /// **A FARM YOU ARE IN STOPS PAYING (prd §2006).** Needs you says it a
+    /// **A FARM YOU ARE IN STOPS PAYING.** Needs you says it a
     /// week before this round's rewards end, and once they have while you
     /// are still in: the position keeps its coins and earns nothing more
     /// unless Tacit adds a round. Never for a farm you are not in.
@@ -165,7 +165,7 @@ enum TacitFarms {
         return ask.ended ? String(localized: "Stopped paying \(day)") : String(localized: "Stops paying \(day)")
     }
 
-    /// **WHAT A WITHDRAWAL PAYS BACK (prd §2006):** the position's share of
+    /// **WHAT A WITHDRAWAL PAYS BACK:** the position's share of
     /// each side of the pool, the fee taken from the coin it is paid in, and
     /// what it earned as wTAC. Read before you hold, so Withdraw can say it in
     /// figures; "about", because a trade can move the pool first.

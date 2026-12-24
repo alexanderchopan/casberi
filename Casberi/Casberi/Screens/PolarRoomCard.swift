@@ -11,7 +11,7 @@ import SwiftUI
 ///
 /// Stores no `Thing` — only value types out of `PolarRoom`, filtered at the
 /// boundary by `PolarRoomSource`. Composed through `DSRoomChassis.Head` and
-/// its `DeadlineRow` (prd §745).
+/// its `DeadlineRow`.
 struct PolarRoomCard: View {
     let room: PolarRoom
     var onOpen: (PolarRoom.Item) -> Void

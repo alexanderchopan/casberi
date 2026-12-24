@@ -2,14 +2,14 @@ import Foundation
 import Observation
 import SwiftData
 
-/// The Subscriptions tile's READING half (prd §1105): landed rows and the
+/// The Subscriptions tile's READING half: landed rows and the
 /// hand-added list turned into the plain values `Subscriptions` merges.
 ///
 /// It reads its own sources with its own fetch rather than the Wallet room's
 /// rows: the room's query is bounded (`sourceRoomFetchLimit`), and a busy
 /// wallet's transfers would push a card's year of charges past the bound —
 /// the series would then stop at two charges and the subscription would
-/// silently vanish. The fetch runs from a `.task`, never a body (prd §628).
+/// silently vanish. The fetch runs from a `.task`, never a body.
 @Observable
 @MainActor
 final class SubscriptionsReading {
@@ -19,7 +19,7 @@ final class SubscriptionsReading {
     private(set) var items: [Subscriptions.Item] = []
     /// What the counted ones cost a month, in dollars.
     private(set) var total = Subscriptions.Total(monthly: 0, counted: 0, uncounted: [])
-    /// Charges that look like a plan and are not tracked yet (prd §1161),
+    /// Charges that look like a plan and are not tracked yet,
     /// offered by Track a subscription.
     private(set) var suggestions: [Subscriptions.Suggestion] = []
     /// True once a read has finished, so the tile can tell "none" from "not yet".
@@ -44,7 +44,7 @@ final class SubscriptionsReading {
         await refresh(context)
     }
 
-    /// A subscription that went up, from any card (prd §1881; Apple Wallet's
+    /// A subscription that went up, from any card (Apple Wallet's
     /// own row already says it, `NotifySweep`'s `.priceRose`): told once per
     /// new price, only while the rise is fresh (`was`, `creepFreshDays`).
     static func announceRises(_ items: [Subscriptions.Item]) {
@@ -131,7 +131,7 @@ enum SubscriptionsSource {
         return out
     }
 
-    /// What Track a subscription offers (prd §1161): the same charges, read
+    /// What Track a subscription offers: the same charges, read
     /// for two at one price (`Subscriptions.suggestions`).
     @MainActor
     static func suggestions(from things: [Thing], tracked: Set<String>, now: Date) -> [Subscriptions.Suggestion] {
@@ -176,7 +176,7 @@ enum SubscriptionsSource {
         case WalletCards.privacySource:
             guard thing.sourceRef?.hasPrefix("privacy:txn:") ?? false else { return nil }
             return "Privacy.com"
-        // A bank account's shop charges only (prd §1663), named as the bank
+        // A bank account's shop charges only, named as the bank
         // names the account.
         case SimpleFINShape.source:
             guard SimpleFINShape.isShopCharge(tags: thing.tags) else { return nil }

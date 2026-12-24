@@ -1,7 +1,7 @@
 import SwiftUI
 
 #if DEBUG
-/// `-privateStepsPreview move|fail|signed|away|awayfail|awayrailgun` (prd §1700w, §1700x, §1777, §1806): plays one
+/// `-privateStepsPreview move|fail|signed|away|awayfail|awayrailgun`: plays one
 /// private send's steps on a timeline over the shell, through the real
 /// `PrivateSendSteps` and the views Move draws.
 ///   - `move`: an Aztec send (checking 2 s, proving 9 s, sent 8 s, done),
@@ -26,7 +26,7 @@ struct PrivateStepsPreview: View {
         } else if let mode {
             ZStack(alignment: .bottom) {
                 DS.surfaceSheet.ignoresSafeArea()
-                // Move's layout (prd §1700x): the sentence alone on top, the
+                // Move's layout: the sentence alone on top, the
                 // rows in the foot above the act.
                 VStack(alignment: .leading, spacing: DS.Space.s4) {
                     Text(verbatim: sentence(mode)).dsText(.heading34).foregroundStyle(DS.textPrimary)
@@ -64,7 +64,7 @@ struct PrivateStepsPreview: View {
     private func play(_ mode: String) async {
         let s = PrivateSendSteps.shared
         let kind: PrivateSendSteps.Kind = .move
-        // `awayrailgun`: a Railgun send to someone, behind its sheet (prd §1806).
+        // `awayrailgun`: a Railgun send to someone, behind its sheet.
         let railgun = mode == "awayrailgun"
         let plan: PrivateSendSteps.Plan = mode == "signed" ? .signed(.ethereum) : railgun ? .send(.ethereum) : .send(.aztec)
         func say(_ step: String, after seconds: Double, extra: [String: Any] = [:]) async {

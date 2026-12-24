@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// RECENTLY DELETED (prd §985) — the notes you deleted on this device in the
+/// RECENTLY DELETED — the notes you deleted on this device in the
 /// last thirty days. A row's tap asks Recover or Delete now, the choice Apple
 /// Notes offers on the same list.
 ///

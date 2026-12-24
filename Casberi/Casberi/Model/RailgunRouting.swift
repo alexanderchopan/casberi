@@ -1,17 +1,17 @@
 import Foundation
 
 /// **WHICH PRIVATE POCKET A TOKEN GOES TO, AND HOW MUCH MOVES (prd §1713
-/// items 1 and 2, §1721).** Foundation-only, so `railgun-selftest.sh`
+/// items 1 and 2).** Foundation-only, so `railgun-selftest.sh`
 /// compiles it whole and unmodified.
 ///
 /// - **The person picks (2026-11-27, user: "now that we added privacy
 ///   providers user should be able to have the choice"; was "routing is by
-///   token", §1721).** On Ethereum Railgun takes every token, ETH (wrapped
+///   token").** On Ethereum Railgun takes every token, ETH (wrapped
 ///   to WETH by its relay adapter) and USDC included; Privacy Pools still
 ///   takes ETH and USDC, so for those both are offered. Off Ethereum,
 ///   nothing goes to Railgun.
 /// - **The same $10 floor** as Privacy Pools: any typed amount moves in
-///   at $10 worth or more at the price Casberi reads (§1727). A token with
+///   at $10 worth or more at the price Casberi reads. A token with
 ///   no price has no floor to measure, so it is not offered in. Taking back
 ///   has no floor.
 enum RailgunRouting {
@@ -45,7 +45,7 @@ enum RailgunRouting {
         return 10 * p
     }
 
-    // MARK: - Broadcasters (prd §1721 item 3, §1723)
+    // MARK: - Broadcasters
 
     /// A relay's socket: `wss` to a declared domain or a host under it (Waku's
     /// peer exchange names the operator's other relays, `seed-a`,

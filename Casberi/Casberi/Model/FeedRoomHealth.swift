@@ -1,7 +1,7 @@
 import Foundation
 
 /// Whether the feeds behind a reading room are still answering — said in the
-/// ROOM, where the silence actually shows (2026-08-23, prd §455).
+/// ROOM, where the silence actually shows (2026-08-23).
 ///
 /// WHY THIS EXISTS. `FeedFreshness.trouble(for:)` has been able to say "hasn't
 /// answered in 12 days" since 2026-08-05, and it said it in exactly one place:

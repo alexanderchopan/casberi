@@ -1,6 +1,6 @@
 import Foundation
 
-/// WHAT THE DESTINATION YOU PICKED CAN ACTUALLY SEE (prd §577, 2026-09-02).
+/// WHAT THE DESTINATION YOU PICKED CAN ACTUALLY SEE (2026-09-02).
 ///
 /// The ask surface turns blue and gives the chosen destination a 176pt face;
 /// under it there is room for one reading. This decides what that reading is,
@@ -63,7 +63,7 @@ enum AskSubject {
     static func invitation(ground: Ground) -> String {
         switch ground {
         case .corpus: return String(localized: "Ask or search")
-        // Find alone (prd §1047: the ask is deleted) says so (prd §1386).
+        // Find alone (the ask is deleted) says so.
         case .search: return String(localized: "Search")
         }
     }

@@ -106,7 +106,7 @@ final class Spike: ObservableObject {
         }
     }
 
-    // MARK: - Recovery (prd §1421)
+    // MARK: - Recovery
 
     func makeRecoveryKey() {
         run("Make the recovery key") { [self] in

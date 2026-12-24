@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **THE WATCHLIST ON THE WALLET (prd §1632).** Yours, apart from Following:
+/// **THE WATCHLIST ON THE WALLET.** Yours, apart from Following:
 /// open on Home under the doors (five tokens, then "All N tokens"), every
 /// token on its page, and one token's price, chart and what you hold on its
 /// own. The store is `Watchlist`, the prices `WatchlistPrices`, the search
@@ -8,7 +8,7 @@ import SwiftUI
 extension FeedScreen {
 
     /// What your own account holds, by symbol, in dollars: the line a
-    /// watched token you hold wears. Your Casberi account only (§1526: only
+    /// watched token you hold wears. Your Casberi account only (only
     /// it is yours), never a wallet you follow.
     /// The figure is Holdings' own for the token, private places and what is
     /// lent included: the same ETH read $417 here and $3,266 there.
@@ -132,13 +132,13 @@ extension FeedScreen {
         if section == .watchedToken, let token = Watchlist.shared.token(chrome.watchedTokenID) {
             TokenChartView(memoryKey: "watch.range.\(token.id)",
                            fetch: { (range: TokenRange) in
-                               // The demo reaches nothing (§217): its own invented curve.
+                               // The demo reaches nothing: its own invented curve.
                                if DemoMode.isActive { return await WatchlistPrices.demoChart(id: token.id, range: range) }
                                return await WatchlistPrices.chart(id: token.id, range: range)
                            },
                            hero: true,
                            object: (name: token.name, symbol: token.symbol)) {
-                // No range answered: say so, never an empty box (§769).
+                // No range answered: say so, never an empty box.
                 WalletScopeEmptyFigure(section: .watchedToken)
             }
             .environment(\.priceBoxed, true)
@@ -197,7 +197,7 @@ extension FeedScreen {
     }
 
     /// "tokens you watch", and when the prices are older than the window,
-    /// when they were read (prd §1632 item 8).
+    /// when they were read.
     private func watchlistCaption(_ count: Int) -> String {
         let words = count == 1 ? String(localized: "token you watch") : String(localized: "tokens you watch")
         let prices = WatchlistPrices.shared
@@ -265,7 +265,7 @@ extension FeedScreen {
 }
 
 extension FeedScreen {
-    /// The watchlist's prices for Home's Watchlist card (prd §1807): the one
+    /// The watchlist's prices for Home's Watchlist card: the one
     /// read outside the watchlist's own page, on screen like the others, and
     /// kept in this file so every caller of the read stands in one place
     /// (`watchlist-selftest.sh`).
@@ -274,10 +274,10 @@ extension FeedScreen {
     }
 }
 
-/// **SWAP FOR A WATCHED TOKEN (prd §1968).** The token's page buys it:
+/// **SWAP FOR A WATCHED TOKEN.** The token's page buys it:
 /// Swap opens with it as what you get, on its network, the token you pay
 /// with open to pick. Drawn only once Move can name the token there and
-/// you have an account (§83: no dead control); a coin Move swaps nowhere,
+/// you have an account (no dead control); a coin Move swaps nowhere,
 /// or a contract on a network Move does not reach, has no row. The read
 /// rides Stop watching, the row that is always drawn: a `.task` on an
 /// empty view inside a `List` never runs.

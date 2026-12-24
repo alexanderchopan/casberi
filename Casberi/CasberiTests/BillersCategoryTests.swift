@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Casberi
 
-/// **Which category a biller files under in Addresses** (prd §1106a).
+/// **Which category a biller files under in Addresses**.
 ///
 /// The catalogue's category when the merchant is an app there, else Wallet.
 /// A wrong answer renders as an ordinary filter: Stripe's charges under Wallet

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The dock's leading seat: your face (prd §700, 2026-09-11) — which opens
+/// The dock's leading seat: your face (2026-09-11) — which opens
 /// your ACCOUNTS since prd §796 (2026-09-17); Settings is a door in that
 /// screen's head row.
 ///
@@ -13,9 +13,9 @@ import SwiftUI
 /// and Settings itself (§357's rule, from the other direction — none of
 /// which the strip's `safeAreaInset` survives).
 ///
-/// **And it holds ONE door again (prd §798, 2026-09-17).** §700 sent the
+/// **And it holds ONE door again (2026-09-17).** §700 sent the
 /// grid to the strip's tail rather than deleting it, and §793 gave it a word
-/// ("Accounts") — by which point the face opened that same screen (§796) and
+/// ("Accounts") — by which point the face opened that same screen and
 /// the dock carried two doors to it, one of them a tile among the places
 /// that is not a place. The tail tile is deleted; this seat is the door.
 ///
@@ -27,11 +27,11 @@ import SwiftUI
 /// by this name.
 struct DockDoors: View {
     @Environment(ShellChrome.self) private var chrome
-    /// Accounts — the avatar door (a toggle, §705).
+    /// Accounts — the avatar door (a toggle).
     var onAccounts: () -> Void
-    /// Pops one frame; set while anything is pushed (prd §767).
+    /// Pops one frame; set while anything is pushed.
     var onBack: (() -> Void)? = nil
-    /// The band's left pill (prd §1295): the face and Search, one glass.
+    /// The band's left pill: the face and Search, one glass.
     var union: DSGlassUnion? = nil
 
     private var markSize: CGFloat { DSDock.agentSize(fold: chrome.fold) }

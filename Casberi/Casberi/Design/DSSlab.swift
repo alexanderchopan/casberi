@@ -63,7 +63,7 @@ enum DSSlab {
             self == .slab ? DSSlab.shape
                 : RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous)
         }
-        /// One glyph rung for both boxes (prd §762): 15 and 14 were a point apart.
+        /// One glyph rung for both boxes: 15 and 14 were a point apart.
         var glyphSize: DSGlyph { .subhead }
     }
 
@@ -126,7 +126,7 @@ struct DSSlabDisc: View {
     var onFill = false
     var busy = false
     /// The commit's disabled state. The fill has already swapped to gray by
-    /// then (§83), so the disc drops its wash with it rather than staying a
+    /// then, so the disc drops its wash with it rather than staying a
     /// bright circle on a dead control.
     var inert = false
 
@@ -212,7 +212,7 @@ struct DSSlabField: View {
     /// addresses, where a capital letter inserted by the keyboard is a wrong
     /// value. A field that holds a NAME somebody is writing says so.
     var autocapitalization: TextInputAutocapitalization = .never
-    /// **A PASTE CONTROL INSIDE THE FIELD (prd §618, 2026-09-05).** Every
+    /// **A PASTE CONTROL INSIDE THE FIELD (2026-09-05).** Every
     /// "paste an address" screen asked for a long-press, a menu and a tap for
     /// the one thing it exists to take. When set, a system `PasteButton`
     /// sits beside the verb while the field is empty and hands the
@@ -224,20 +224,20 @@ struct DSSlabField: View {
     /// It also disables itself when the clipboard holds no text, so an empty
     /// clipboard shows a dimmed control rather than a verb that does nothing.
     var paste: ((String) -> Void)? = nil
-    /// `.vertical` grows the field with its text, up to `lines` (§715) — a
+    /// `.vertical` grows the field with its text, up to `lines` — a
     /// note or a pasted key. A secure field ignores both.
     var axis: Axis = .horizontal
     var lines: ClosedRange<Int> = 1...1
     let action: () -> Void
 
-    /// Inside an account page's act this draws its ROW form (prd §640).
+    /// Inside an account page's act this draws its ROW form.
     @Environment(\.accountAct) private var accountAct
     @Environment(\.accountActInset) private var actInset
     /// The well's own focus, for a caller that passes none: a wrapped
     /// placeholder's second line sits below the field's one, and a tap there
-    /// still has to put the caret in (prd §1027).
+    /// still has to put the caret in.
     @FocusState private var ownFocus: Bool
-    /// The page's one ask (prd §1302): the first field to appear under it
+    /// The page's one ask: the first field to appear under it
     /// takes the keyboard.
     @Environment(\.dsAskFocus) private var askFocus
 
@@ -255,8 +255,8 @@ struct DSSlabField: View {
         .onAppear(perform: claimAsk)
     }
 
-    /// THE ENTRY ROW (prd §640) — the field itself, keeping its placeholder,
-    /// spanning the column (§1027), its commit a check inside the well (§1032).
+    /// THE ENTRY ROW — the field itself, keeping its placeholder,
+    /// spanning the column, its commit a check inside the well.
     ///
     /// The placeholder stays the label: half these fields are also the
     /// roster's filter (§639 amendment), and a search bar re-drawn as
@@ -266,14 +266,14 @@ struct DSSlabField: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: DS.Space.s3) {
                 if let glyph { DSActRow.disc(glyph) }
-                // THE WELL (prd §729): the field, its paste and its clear sit
+                // THE WELL: the field, its paste and its clear sit
                 // inside it; the disc stays outside, in the page's column.
                 HStack(spacing: DS.Space.s2) {
                     entry
                     if busy { ProgressView().controlSize(.small) }
                     // Every empty SECRET field holds out a Paste from the
-                    // first frame (prd §729 — it waited for the door to be
-                    // opened, §653, so a person who copied the key before
+                    // first frame (it waited for the door to be
+                    // opened, so a person who copied the key before
                     // arriving saw no sign the row took one). The system
                     // reads the clipboard, never this app, and the button
                     // dims itself while the clipboard holds no text.
@@ -282,7 +282,7 @@ struct DSSlabField: View {
                     } else if secure, !hasText {
                         pasteButton { pasted in
                             text = pasted
-                            // PASTE IS THE COMMIT (prd §1162). A key is never
+                            // PASTE IS THE COMMIT. A key is never
                             // edited after it is pasted, so the check that
                             // followed every paste was a second tap that only
                             // said "yes, that one" — and the person had just
@@ -310,7 +310,7 @@ struct DSSlabField: View {
                 .frame(minHeight: DSActRow.wellHeight)
                 .background { DSActRow.well }
             }
-            // THE WELL SPANS THE COLUMN (prd §1027, user: "the field should
+            // THE WELL SPANS THE COLUMN (user: "the field should
             // be left justified and span width evenly"). A glyphless well
             // used to start at the title column, so its left margin was the
             // disc's width wider than its right one and the placeholder lost
@@ -324,8 +324,8 @@ struct DSSlabField: View {
     /// The well is holding out Paste: an empty field that takes one.
     private var holdsOutPaste: Bool { !hasText && (paste != nil || secure) }
 
-    /// The commit (prd §1032): a check disc in the well, filled in Paste's
-    /// blue once it can act and a quiet well disc until then (§83 — it states
+    /// The commit: a check disc in the well, filled in Paste's
+    /// blue once it can act and a quiet well disc until then (it states
     /// its own disabled state). The verb's word is its accessibility label.
     private var commitButton: some View {
         Button(action: action) {
@@ -350,7 +350,7 @@ struct DSSlabField: View {
         .transition(.opacity)
     }
 
-    /// THE ENTRY, ITS PLACEHOLDER WRAPPED (prd §1027, user: "it says node …
+    /// THE ENTRY, ITS PLACEHOLDER WRAPPED (user: "it says node …
     /// and doesn't complete. nobody can read that"). A one-line `TextField`
     /// truncates its prompt, and on an account page the prompt is the field's
     /// only label ("LEZ account id, or your node's address" read "…your
@@ -392,7 +392,7 @@ struct DSSlabField: View {
         if let focus { focus.wrappedValue = true } else { ownFocus = true }
     }
 
-    /// Claims the page's ask once, on the first field to appear (prd §1302).
+    /// Claims the page's ask once, on the first field to appear.
     /// A beat later, so the page has settled and the focus holds.
     private func claimAsk() {
         guard let askFocus, !askFocus.claimed else { return }
@@ -439,7 +439,7 @@ struct DSSlabField: View {
                     .accessibilityHidden(true)
             }
             // Its own focus when none is passed, so the page's ask can reach
-            // it (prd §1302).
+            // it.
             withFocus(field())
             if busy { ProgressView().controlSize(.small) }
             if let paste, !hasText { pasteButton(paste) }
@@ -461,7 +461,7 @@ struct DSSlabField: View {
             }
         }
         .padding(.horizontal, size.padding)
-        // **A FLOOR, NOT A FIXED HEIGHT (prd §545, 2026-08-31, reported: "the
+        // **A FLOOR, NOT A FIXED HEIGHT (2026-08-31, reported: "the
         // search and paste field is clipped or messed up somehow").** `.frame
         // (height:)` pins the slab at 56 whatever is inside it, so at larger
         // Dynamic Type the placeholder and its verb are drawn into a box that
@@ -514,7 +514,7 @@ struct DSSlabField: View {
         // fills `DS.surfaceSheet` — black — which is the card's tone, not a
         // well's, and would put the field on the same plane as the thing
         // holding it.
-        // **THE WELL FILL IS GONE; THE POUR STAYS** (prd §590, 2026-09-03,
+        // **THE WELL FILL IS GONE; THE POUR STAYS** (2026-09-03,
         // user: *"the search apps bar looks like it has a card behind it too
         // pls remove"*, after the same ruling took the cards off the catalog's
         // sections and, before that, off every sheet head in §583).
@@ -537,7 +537,7 @@ struct DSSlabField: View {
         // already bounded by the card, so the recess was the least load-bearing
         // there; on the ink page, where this field mostly lives, the pour is
         // doing all the work it ever did.
-        // The pour is 150pt tall by construction (every pour is, §524) and a
+        // The pour is 150pt tall by construction (every pour is) and a
         // field is ~56, so it MUST be trimmed by the field's own bounds, not
         // its own: the first cut clipped the gradient to the gradient's frame,
         // which `.background` then centred on the field — a 150pt well
@@ -598,7 +598,7 @@ struct DSSlabButton: View {
     var busy = false
     var enabled = true
     let action: () -> Void
-    /// A DOOR'S ADDRESS, carried by the control (prd §653). A door that
+    /// A DOOR'S ADDRESS, carried by the control. A door that
     /// opens a page passes `url:` instead of an action, and the slab opens
     /// it from ITS OWN `openURL` — which, inside an account page, is the
     /// page's in-app sheet rather than a trip to Safari. A closure calling
@@ -613,7 +613,7 @@ struct DSSlabButton: View {
         self.busy = busy; self.enabled = enabled; self.action = action
     }
 
-    /// The door form. A nil `url` is an inert control, drawn as one (§83).
+    /// The door form. A nil `url` is an inert control, drawn as one.
     init(title: String, detail: String = "", systemImage: String? = nil,
          busy: Bool = false, enabled: Bool = true, url: URL?,
          onOpen: @escaping () -> Void = {}) {
@@ -622,7 +622,7 @@ struct DSSlabButton: View {
         self.action = {}; self.url = url; self.onOpen = onOpen
     }
 
-    /// THE SAME VERB, AS A TILE ON AN ACCOUNT PAGE (prd §1197): in a page's
+    /// THE SAME VERB, AS A TILE ON AN ACCOUNT PAGE: in a page's
     /// act slot the slab stands under the box as `tile`'s word and glyph and
     /// draws nothing where it was; anywhere else (the key sheet, `more()`, a
     /// screen that is not an account page) it draws as before.
@@ -643,22 +643,21 @@ struct DSSlabButton: View {
         self.tile = tile
     }
 
-    /// Inside an account page's act this draws its ROW form (prd §640).
+    /// Inside an account page's act this draws its ROW form.
     @Environment(\.accountAct) private var accountAct
     @Environment(\.accountActInset) private var actInset
     @Environment(\.accountTileBoard) private var tileBoard
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        // A VERB IS A ROW, EVERYWHERE (prd §1324): the filled slab is
-        // deleted; the commit row (§640) is the button's one form.
+        // A VERB IS A ROW, EVERYWHERE: the filled slab is
+        // deleted; the commit row is the button's one form.
         if let tile, let tileBoard { hoisted(tile, on: tileBoard) }
         else { actRow }
     }
 
     /// Registers the verb with the page's tiles and takes no room. `fire`
-    /// keeps this slab's own `openURL`, so a door still opens beside the page
-    /// (prd §653).
+    /// keeps this slab's own `openURL`, so a door still opens beside the page.
     private func hoisted(_ tile: SlabTile, on board: AccountTileBoard) -> some View {
         let id = "slab:\(tile.label)|\(title)"
         let entry = AccountTile(id: id, label: tile.label, glyph: tile.glyph,
@@ -680,7 +679,7 @@ struct DSSlabButton: View {
         if let url { DSHaptic.tap(); onOpen(); openURL(url) } else { action() }
     }
 
-    /// THE COMMIT ROW (prd §640) — a tinted disc and a tint verb, with the
+    /// THE COMMIT ROW — a tinted disc and a tint verb, with the
     /// address it opens trailing as the row's fact. Colour is the only thing
     /// separating this from a door, which is `DSSlabDisc`'s own grammar; the
     /// fill it used to wear is what made a form out of a column of rows.
@@ -722,7 +721,7 @@ struct DSSlabButton: View {
         Text(LocalizedStringKey(title))
             // `heading20` IS 17-semibold, which is what this spelled by hand as
             // `body20` + an override. Same pixels, and now the rung the ramp
-            // names for "says tappable by WEIGHT" carries it (§613).
+            // names for "says tappable by WEIGHT" carries it.
             .dsText(.heading20)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
@@ -734,7 +733,7 @@ struct DSSlabButton: View {
 /// headed section holding the same four rows was just furniture.
 ///
 /// **Its `detail` TRAILS where the commit's sits under the verb, and that is
-/// semantics rather than an inconsistency (§613).** `DSSlabButton.detail` is
+/// semantics rather than an inconsistency.** `DSSlabButton.detail` is
 /// the ADDRESS the verb opens — it belongs to the verb, so it sits with it.
 /// This one is a fact about what is BEHIND the door ("4 names", "3 chains"),
 /// which is the end of the sentence the title starts. Stacking it under the
@@ -748,11 +747,11 @@ struct DSSlabDoor: View {
     /// The door's address, when it opens a page — see `DSSlabButton.url`.
     private var url: URL? = nil
     private var onOpen: () -> Void = {}
-    /// A nil `url` is an inert control, drawn as one (§83) — the sibling's
+    /// A nil `url` is an inert control, drawn as one — the sibling's
     /// guard, which this door's first cut lacked.
     private var inert = false
     /// `false` draws no chevron: a verb done where it stands ("Try again",
-    /// "Copy address") goes nowhere, and a chevron promises it does (§83).
+    /// "Copy address") goes nowhere, and a chevron promises it does.
     private var opens = true
 
     init(title: String, detail: String = "", systemImage: String? = nil,
@@ -768,13 +767,13 @@ struct DSSlabDoor: View {
         self.inert = url == nil
     }
 
-    /// Inside an account page's act this draws its ROW form (prd §640).
+    /// Inside an account page's act this draws its ROW form.
     @Environment(\.accountAct) private var accountAct
     @Environment(\.accountActInset) private var actInset
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        // A door is a row, everywhere (prd §1324).
+        // A door is a row, everywhere.
         actRow
     }
 
@@ -783,12 +782,12 @@ struct DSSlabDoor: View {
         if let url { onOpen(); openURL(url) } else { action() }
     }
 
-    /// THE DOOR ROW (prd §640) — ink disc, primary title, the fact behind the
+    /// THE DOOR ROW — ink disc, primary title, the fact behind the
     /// door trailing, chevron. Identical anatomy to `AccountFactRow`, because
     /// on the page they stand in one column.
     private var actRow: some View {
         Button(action: fire) {
-            // The Feed's row (prd §1254): the name over the fact behind
+            // The Feed's row: the name over the fact behind
             // the door, no chevron — the row is the door.
             HStack(spacing: DS.Space.s3) {
                 if let systemImage { DSActRow.disc(systemImage) }
@@ -829,7 +828,7 @@ struct DSSlabSwitch: View {
     var detail: String = ""
     @Binding var isOn: Bool
 
-    /// Inside an account page's act this draws its ROW form (prd §640).
+    /// Inside an account page's act this draws its ROW form.
     @Environment(\.accountAct) private var accountAct
     @Environment(\.accountActInset) private var actInset
 
@@ -868,7 +867,7 @@ struct DSSlabSwitch: View {
 /// Every manage page gets exactly one; everything else a footer used to say
 /// moves behind the door or dialog that owns it.
 ///
-/// **PLAIN on the account page (prd §639, 2026-09-06):** left, not centred.
+/// **PLAIN on the account page (2026-09-06):** left, not centred.
 /// Centring is what a card's own sentence does; the account page has no cards
 /// and every other line on it — the readers caption, the roster's labels —
 /// starts at the same margin. One centred paragraph in a left-aligned column
@@ -877,7 +876,7 @@ struct DSSlabNote: View {
     let text: String
     var plain = false
 
-    /// The act is always plain, whatever the call site passes (prd §640) —
+    /// The act is always plain, whatever the call site passes —
     /// a centred paragraph in a left-aligned column of rows reads as a
     /// fragment of some other screen, and 56 call sites had to remember.
     @Environment(\.accountAct) private var accountAct
@@ -886,9 +885,9 @@ struct DSSlabNote: View {
     private var left: Bool { plain || accountAct }
 
     var body: some View {
-        // Drawn by `DSFootnote` (prd §748), the one view an explaining
+        // Drawn by `DSFootnote`, the one view an explaining
         // sentence has, so `footnote-audit.py` counts this note with the rest.
-        // 15pt inside an act (prd §729) is the footnote's own rule now.
+        // 15pt inside an act is the footnote's own rule now.
         DSFootnote(prose: text, centered: !left)
             .padding(.leading, accountAct ? actInset : 0)
             .padding(.vertical, left ? DS.Space.s2 : 0)
@@ -915,7 +914,7 @@ struct DSSlabNote: View {
 /// neutral bullet instead; the checkmark stays for what's actually granted.
 struct DSCheckList: View {
     let lines: [String]
-    /// Quieter and inset inside an act (prd §640): the claim is the same, but
+    /// Quieter and inset inside an act: the claim is the same, but
     /// at `body20` secondary a six-line list out-weighs every row it sits
     /// between.
     @Environment(\.accountAct) private var accountAct
@@ -930,7 +929,7 @@ struct DSCheckList: View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
             ForEach(lines, id: \.self) { line in
                 HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                    // No mark inside an act (prd §729): a check on a line
+                    // No mark inside an act: a check on a line
                     // nobody ticks claims nothing. What survives there is a
                     // list of scopes to tick on the provider's site.
                     if !accountAct {
@@ -964,7 +963,7 @@ extension View {
 }
 
 extension View {
-    /// THE WAY OUT (prd §653, user: "even though there's a sheet, we still
+    /// THE WAY OUT (user: "even though there's a sheet, we still
     /// need to have a hyperlink for them in case they want to go outside the
     /// app"). A door opens its page beside the account page; a long press
     /// on the same door opens it in Safari instead. The in-app sheet's own

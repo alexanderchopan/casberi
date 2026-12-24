@@ -1,6 +1,6 @@
 import Foundation
 
-/// **WHAT YOUR RAILGUN WALLET HOLDS, FOR THE SCREENS (prd §1713, §1721).**
+/// **WHAT YOUR RAILGUN WALLET HOLDS, FOR THE SCREENS.**
 /// The private balance for every token on Ethereum other than ETH and USDC:
 /// the engine's own balances (item 4: whatever the wallet holds, whether or
 /// not Casberi put it there), each token named by its contract and priced
@@ -9,7 +9,7 @@ import Foundation
 ///
 /// - **Read only where a wallet exists** (`RailgunPocket.hasWallet`): no
 ///   private root is ever made just to look. Opened with no reason (the
-///   reads need no Face ID, §1713), synced, every root checked; a sync the
+///   reads need no Face ID), synced, every root checked; a sync the
 ///   roots do not confirm keeps the last reading.
 /// - **At most every ten minutes**: a sync is half a minute or more.
 /// - **The last reading stands** across launches, per account, so the rows
@@ -75,7 +75,7 @@ final class RailgunHoldings {
     static let interval: TimeInterval = 10 * 60
     private static let key = "railgun.holdings.v1"
 
-    /// **WHEN A MOVE IN TURNS PRIVATE (prd §2009):** when each token began
+    /// **WHEN A MOVE IN TURNS PRIVATE:** when each token began
     /// waiting on Railgun's screening, by token: the move in's own moment,
     /// else the first reading that showed it waiting. Railgun lists a
     /// shield about an hour after it lands, so the row says by when.
@@ -195,8 +195,8 @@ final class RailgunHoldings {
         return NSDecimalNumber(decimal: whole).doubleValue.formatted(.number.precision(.significantDigits(1...4)))
     }
 
-    /// **THE WALLET SYNCS BEFORE MOVE ASKS (prd §1728 item 3, after §1700v).**
-    /// A first sync took 61 s on a phone (§1713), and a send to someone
+    /// **THE WALLET SYNCS BEFORE MOVE ASKS (after §1700v).**
+    /// A first sync took 61 s on a phone, and a send to someone
     /// else waited it out under "Finding a broadcaster…". The Wallet opening
     /// or the app coming back (`MoveWarm`, at most once a minute) syncs it
     /// once the launch has drawn and no finger is down; a quote asked
@@ -280,7 +280,7 @@ final class RailgunHoldings {
     }
 
     /// Money that was still in Railgun's screening and now is spendable: told
-    /// when you are away from Casberi (prd §1881), one per token per reading.
+    /// when you are away from Casberi, one per token per reading.
     private func announceReady(was old: [Held], now new: [Held]) {
         for h in new {
             guard let before = old.first(where: { $0.id == h.id }),
@@ -316,7 +316,7 @@ final class RailgunHoldings {
         }
     }
 
-    /// Move reads them too, for its dollars (prd §1728), without a sync.
+    /// Move reads them too, for its dollars, without a sync.
     func readPrices() async {
         let symbols = Set(shown.map { $0.symbol.lowercased() })
         guard !symbols.isEmpty else { return }

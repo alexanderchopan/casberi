@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-// Walletbeat — the wallet apps you use, reviewed by somebody independent (prd §419).
+// Walletbeat — the wallet apps you use, reviewed by somebody independent.
 //
 // Every other seat in the Wallet group reads what your MONEY did. This one reads what the
 // SOFTWARE HOLDING IT does: whether your keys are generated on your own device, whether
@@ -42,9 +42,9 @@ enum WalletbeatWatch {
 
 	// MARK: Following
 
-	/// Whether the seat is ON, independent of whether any wallet is watched (prd §421).
+	/// Whether the seat is ON, independent of whether any wallet is watched.
 	///
-	/// TWO TIERS OVER ONE SEAT, the address book's shape (§169): FOLLOWING is free and
+	/// TWO TIERS OVER ONE SEAT, the address book's shape: FOLLOWING is free and
 	/// gets you Walletbeat's security news — which is what their registry publishes about
 	/// the whole ecosystem, and which this bridge has always fetched WHOLE, filtered by
 	/// nothing. WATCHING a wallet is the upgrade: it adds that wallet's report card, its
@@ -85,7 +85,7 @@ enum WalletbeatWatch {
 	// MARK: The wallets you already told us about
 
 	/// Wallet apps this device has connected with that Walletbeat rates and you do not yet
-	/// watch, most recently connected first (prd §430).
+	/// watch, most recently connected first.
 	///
 	/// §419's naming step is a list of 32 and a search field — homework, on a seat whose
 	/// whole point is that it speaks about YOUR software. A settled WalletConnect session
@@ -264,7 +264,7 @@ enum WalletbeatFetch {
 		guard let raw = await IngestSupport.getJSON(url) else { return nil }
 		// Re-encode rather than plumbing a Data-returning transport: the shared funnel is
 		// where NetworkLedger.record lives, and a second door past it is a receipt that
-		// never gets written (prd §289).
+		// never gets written.
 		guard let data = try? JSONSerialization.data(withJSONObject: raw) else { return nil }
 		return WalletbeatRatingParse.card(from: data, fetchedAt: .now)
 	}
@@ -317,7 +317,7 @@ enum WalletbeatFetch {
 enum WalletbeatIngest {
 	static let source = WalletbeatWatch.source
 
-	/// Ratings are a STATE (§216) — a wallet's standing does not change by the hour, and
+	/// Ratings are a STATE — a wallet's standing does not change by the hour, and
 	/// each read is ~97KB gzipped, so re-reading every foreground would spend real bytes
 	/// to learn nothing. Incidents are EVENTS and are never windowed.
 	static let ratingsWindow: TimeInterval = 6 * 3600
@@ -347,12 +347,12 @@ enum WalletbeatIngest {
 
 	@MainActor
 	private static func run(context: ModelContext) async -> Int? {
-		// The demo reaches nothing (prd §217). Without this a seeded demo seat would read
+		// The demo reaches nothing. Without this a seeded demo seat would read
 		// the live registry and overwrite the seeded ratings with a real wallet's.
 		guard !DemoMode.isActive else { return 0 }
 
 		let watched = WalletbeatWatch.watchedIDs(context: context)
-		// Following alone is enough to read (prd §421). The ratings loop below iterates
+		// Following alone is enough to read. The ratings loop below iterates
 		// `watched`, so an empty list skips it for free and only the incidents run.
 		guard WalletbeatWatch.following || !watched.isEmpty else { return 0 }
 
@@ -438,7 +438,7 @@ enum WalletbeatIngest {
 		// The entry's own revision date is part of the identity, so a rating that goes
 		// FAIL → PASS → FAIL lands twice rather than deduping against its own history.
 		let stamp = card.lastUpdated ?? ""
-		// THE VERDICT IT CAME FROM, appended last (prd §430).
+		// THE VERDICT IT CAME FROM, appended last.
 		//
 		// The sheet could only ever draw where a revision LANDED, and said so in its own
 		// words: "painting an arrow from a 'before' we never stored would be inventing the

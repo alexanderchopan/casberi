@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The sheet sweep's report (prd §1308): one line per sheet that did not open
+"""The sheet sweep's report: one line per sheet that did not open
 or did not close, then the count. Read by `journeys.sh sheets` and printed into
 the nightly's report by `nightly-mac.sh`.
 

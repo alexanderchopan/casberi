@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// The `Thing` half of the note sheet (prd §366, 2026-08-12) — everything
+/// The `Thing` half of the note sheet (2026-08-12) — everything
 /// `NoteSheet.swift` deliberately cannot see.
 ///
 /// The split is the house pattern (`SocialSheet`/`SocialSheetSource`,
@@ -19,7 +19,7 @@ enum NoteSheetSource {
 
     static func isNotes(_ source: String) -> Bool { sources.contains(source) }
 
-    /// A note you kept here (prd §399, 2026-08-17) — the case §366 left out and
+    /// A note you kept here (2026-08-17) — the case §366 left out and
     /// said why.
     ///
     /// A note shared out of Apple Notes lands under source `You` with no record
@@ -42,7 +42,7 @@ enum NoteSheetSource {
     /// force it to carry an exception forever.
     static let keptSource = "You"
 
-    /// A voice note is one too (prd §972): it was recorded here, under `You`
+    /// A voice note is one too: it was recorded here, under `You`
     /// since the "Voice" source was retired, and it keeps the anatomy the
     /// Voice seat gave it — the `recorded` act, no provenance sentence.
     static func isKeptNote(_ thing: Thing) -> Bool {
@@ -92,7 +92,7 @@ enum NoteSheetSource {
         return (body, false)
     }
 
-    /// Sources whose body really IS markdown (prd §399).
+    /// Sources whose body really IS markdown.
     ///
     /// A FACT about each export, not a preference — Day One writes markdown
     /// (`DayOneImport.unescapeMarkdown` exists because it backslash-escapes
@@ -114,7 +114,7 @@ enum NoteSheetSource {
                 // only Obsidian's own syntax means anything to a reader —
                 // rendering `[[x]]` as a link anywhere else would invent a
                 // destination the corpus has no way to resolve. A note kept
-                // HERE is the second (prd §982): its links were made by the
+                // HERE is the second: its links were made by the
                 // note sheet's link key, to things the corpus holds, and
                 // resolve through `NoteLinks.resolveKept`.
                 thing.source == "Obsidian" || isKeptNote(thing))
@@ -169,7 +169,7 @@ enum NoteSheetSource {
         switch source {
         case "Obsidian":  return .vault
         // Nothing was brought and nothing is read for a note kept here — a
-        // typed one or a recorded one (prd §972). The sentence it earns
+        // typed one or a recorded one. The sentence it earns
         // differs by ACT, not by origin — see `NoteReception.sentence`.
         case keptSource:  return .device
         default:          return .export
@@ -181,7 +181,7 @@ enum NoteSheetSource {
         switch thing.kind {
         case .voice: return .recorded
         default:
-            // "kept", never "written" (prd §399): a `You` note may have been
+            // "kept", never "written": a `You` note may have been
             // typed here or shared in from another app, the record cannot tell
             // them apart, and a dateline claiming you wrote somebody else's
             // paragraph is §83 in the loudest slot on the sheet.
@@ -202,7 +202,7 @@ enum NoteSheetSource {
     ///
     /// Excludes the entry itself, its SIBLINGS, and every import receipt.
     ///
-    /// "Sibling" is same source AND same kind since 2026-08-17 (prd §399), not
+    /// "Sibling" is same source AND same kind since 2026-08-17, not
     /// same source. The old rule was written for a journal, where every row is a
     /// `.note` and so the two are identical — and it is wrong for the `You` room
     /// this pass widened the anatomy to, where the same source also holds that
@@ -237,7 +237,7 @@ enum NoteSheetSource {
     // MARK: - The same date, in other years
 
     /// What you wrote on this date in the other years you kept this journal
-    /// (prd §399, 2026-08-17).
+    /// (2026-08-17).
     ///
     /// The ROOM's anniversary answers today's date. This answers the ENTRY's,
     /// which is the reading a journal is actually opened for and the one thing
@@ -293,7 +293,7 @@ enum NoteSheetSource {
     // MARK: - The entry before and the entry after
 
     /// The neighbouring entries in the same journal, in the order they were
-    /// written (prd §399, 2026-08-17).
+    /// written (2026-08-17).
     ///
     /// A journal is a SEQUENCE and the sheet dead-ended: reading three
     /// consecutive days meant sheet, close, scroll, sheet, three times. Two

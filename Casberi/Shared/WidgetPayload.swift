@@ -1,6 +1,6 @@
 import Foundation
 
-/// What the app publishes for the widgets to draw (2026-08-14, prd §382).
+/// What the app publishes for the widgets to draw (2026-08-14).
 ///
 /// The constraint is not negotiable: the widget extension runs in a ~30MB
 /// budget and cannot make a network read, so it can never RECOMPUTE any of
@@ -14,7 +14,7 @@ import Foundation
 /// shelf life, and a widget has no choice but to persist it, so instead it
 /// DROPS it once it ages out. The tile gets quieter, never wrong.
 ///
-/// Four widgets read this, each a small tile (prd §1210, §1881): Notes,
+/// Four widgets read this, each a small tile: Notes,
 /// Wallet, the Feed and the Watchlist. The Today widget and the kept-ask
 /// widget went with the ask (2026-10-01), the Category widget with §1210, and
 /// their payloads with them.
@@ -135,21 +135,21 @@ enum WidgetRunway {
 
 // MARK: - Wallet
 
-/// Home's balance, as the Wallet widget draws it (prd §1881, amends §1210
+/// Home's balance, as the Wallet widget draws it (amends §1210
 /// item 2): the figure Home prints, its day, and Public and Private as Home's
 /// two sections head them. Published BY HOME (`FeedScreen.homeWidgetFigures`),
 /// from the very numbers it draws, so the tile and Home can never state two
 /// totals; the line and the week's In and Out it drew before read the
 /// followed addresses alone and are deleted.
 ///
-/// Under Hide balances (§374) the figures are NOT PUBLISHED AT ALL: a Home
+/// Under Hide balances the figures are NOT PUBLISHED AT ALL: a Home
 /// Screen tile is the most stood-next-to surface the OS has, and a figure that
 /// was never written cannot leak through a rendering bug in a mask.
 struct WidgetWalletHome: Codable, Equatable {
     /// Home's balance, or nil when withheld.
     let total: Double?
     /// The day's move in percent, or nil: unknown, or withheld. Nil is not
-    /// zero (§83).
+    /// zero.
     let dayPct: Double?
     /// Home's Public head, or nil when withheld or when Home draws none.
     let publicUSD: Double?
@@ -190,8 +190,8 @@ enum WidgetWallet {
 // MARK: - Watchlist
 
 /// Your first four watched tokens and the day's move of each, as the
-/// Watchlist widget draws them (prd §1881; the Watchlist went with Markets,
-/// §1529, and came back on Home, §1632). Prices, never balances, so Hide
+/// Watchlist widget draws them (the Watchlist went with Markets,
+/// §1529, and came back on Home). Prices, never balances, so Hide
 /// balances has nothing here to withhold.
 struct WidgetWatch: Codable, Equatable {
     let rows: [Row]
@@ -222,7 +222,7 @@ enum WidgetWatchlist {
     /// The day's move as the tile prints it, and its direction: Home's
     /// Watchlist rule (`WatchlistRules.change`), spelled again here because
     /// the widget target cannot see the app's model. A move that rounds to
-    /// zero has no sign and no colour (§83).
+    /// zero has no sign and no colour.
     static func change(_ percent: Double) -> (words: String, up: Bool?) {
         let tenths = (percent * 10).rounded()
         guard tenths != 0, percent.isFinite else { return ("0.0%", nil) }
@@ -233,7 +233,7 @@ enum WidgetWatchlist {
 
 // MARK: - Notes
 
-/// Your newest notes, for the Notes widget (prd §1210). Small tile only.
+/// Your newest notes, for the Notes widget. Small tile only.
 ///
 /// A row is not a READING: "the newest note" stays true until a newer one
 /// lands. So the window is a week, not a day and a half, and past it the tile
@@ -275,9 +275,9 @@ enum WidgetNotes {
 
 // MARK: - The Feed
 
-/// Today's Feed as Home's Activity draws it (prd §1881, amends §1210 item 3,
+/// Today's Feed as Home's Activity draws it (amends §1210 item 3,
 /// after §1864): each app's newest thing today, newest first, its icon and
-/// its line, no name; then how many more came today. No money (§1208 item 7).
+/// its line, no name; then how many more came today. No money.
 ///
 /// A today is a DATE's reading, so the payload carries its day. The widget
 /// draws the rows only on that day and says so once it has passed; it never

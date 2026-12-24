@@ -1,7 +1,7 @@
 import Foundation
 
 /// What a pending Safe transaction would do to the Safe's own balances, asked
-/// of Alchemy's simulation API when the sign block opens (prd §1249) — the
+/// of Alchemy's simulation API when the sign block opens — the
 /// plan, the request body and the parse, Foundation-only and pure, so
 /// `safetx-selftest.sh` compiles it whole beside `SafeTransaction.swift` and
 /// drives it with fixtures. The one network call is `SafeSimulator`.
@@ -26,7 +26,7 @@ import Foundation
 /// `alchemy_simulateAssetChangesBundle`), not from a response this build has
 /// seen — no build host reaches Alchemy. So the parse is defensive: a change
 /// that touches the Safe and cannot be read makes the WHOLE answer
-/// unreadable, never a shorter list (§83: a list missing the one outflow it
+/// unreadable, never a shorter list (a list missing the one outflow it
 /// could not parse is the fluent wrong summary).
 enum SafeSimulation {
 

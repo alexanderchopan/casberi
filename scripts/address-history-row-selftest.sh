@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi address-history-row self-test — the SHIPPED split behind every row on
-# an address's own profile (prd §443, 2026-08-22):
+# an address's own profile (2026-08-22):
 #
 #   Casberi/Casberi/Model/AddressHistoryRow.swift
 #
@@ -16,7 +16,7 @@
 #     otherwise immaculate
 #   · a spoofed token's trailing phishing domain promoted into the symbol slot,
 #     which is the ONE slot §374's mask leaves visible (the `MoneyReceipt.split`
-#     lesson, §363, in a second file)
+#     lesson, in a second file)
 #   · a stamped "-0.25" printing its own minus beside a verb already saying
 #     "Sent" (prd §446 made the amount unsigned) — direction stated twice,
 #     eight points apart, in two different voices
@@ -71,7 +71,7 @@ grep -q 'AddressHistoryRow.parts(direction: thing.transferDirection,' "$VIEWS" \
   || { echo "✗ the card no longer takes its row split from AddressHistoryRow — the split would be the view's own and nothing could test it"; exit 1; }
 grep -q 'fallbackTitle: WalletValue.title(thing)' "$VIEWS" \
   || { echo "✗ the fallback title no longer comes from WalletValue.title — an unsplittable row would print its amount straight through §374's mask"; exit 1; }
-# THE §374 GATE STILL REACHES THE SPLIT. It is HOISTED now (prd §446) — read
+# THE §374 GATE STILL REACHES THE SPLIT. It is HOISTED now — read
 # once per pass rather than per row, since the spine reduces the whole history
 # and a two-hundred-row walk would otherwise take the same observable read two
 # hundred times — so this can no longer be a grep for `hidden:
@@ -98,7 +98,7 @@ PY2
 grep -q 'mask: BalancePrivacy.mask' "$VIEWS" \
   || { echo "✗ the row split no longer uses the shared mask constant — a second spelling would drift from every other masked figure in the app"; exit 1; }
 
-# NO VERDICT COLOUR (§443). Direction is a fact on this screen, not a win or a
+# NO VERDICT COLOUR. Direction is a fact on this screen, not a win or a
 # loss: `+120 USDC` in confirm-green congratulates you for your mother paying
 # you back, and congratulates you identically for a stranger dusting your
 # wallet. Anchored to the row builder, not the whole file — the lookalike band
@@ -113,7 +113,7 @@ if not m:
 body = m.group(0)
 for token in ("DS.confirm", "DS.destructive"):
     if token in body:
-        sys.stderr.write("✗ the transfer event paints %s — direction is a fact on this screen, not a verdict (§443)\n" % token); sys.exit(1)
+        sys.stderr.write("✗ the transfer event paints %s — direction is a fact on this screen, not a verdict\n" % token); sys.exit(1)
 PY
 
 # The split must never reach for a title. §363's rule, and the reason `parts`
@@ -121,7 +121,7 @@ PY
 # those fields existed carries its number only inside prose.
 for bad in 'title.hasPrefix' 'title.contains' 'title.range(of:'; do
   if grep -qF -- "$bad" "$TMP/row-bare.swift"; then
-    echo "✗ AddressHistoryRow parses a title ($bad) — facts come from stamped fields (§363)"; exit 1
+    echo "✗ AddressHistoryRow parses a title ($bad) — facts come from stamped fields"; exit 1
   fi
 done
 
@@ -153,7 +153,7 @@ check("sent amount", p("sent", "0.25 ETH").amount ?? "nil", "0.25 ETH")
 check("recv lead",   p("received", "120 USDC").lead, "Received")
 check("recv amount", p("received", "120 USDC").amount ?? "nil", "120 USDC")
 
-// UNSIGNED (prd §446). The verb is on the same row, to the left, at a rung the
+// UNSIGNED. The verb is on the same row, to the left, at a rung the
 // eye reaches first — a sign beside it is direction said twice. Asserted for
 // BOTH directions, since a one-sided check passes against a build that signs
 // only the other one.
@@ -266,7 +266,7 @@ mutate "direction inverts" \
   'let received = direction == "received"' \
   'let received = direction == "sent"'
 # A sign reappearing beside a verb that already said it — direction stated
-# twice, in two voices, on a row somebody is reading as a ledger (prd §446).
+# twice, in two voices, on a row somebody is reading as a ledger.
 mutate "the amount grows a sign again" \
   'guard let symbol else { return Parts(lead: verb, amount: shown) }' \
   'guard let symbol else { return Parts(lead: verb, amount: "+" + shown) }'

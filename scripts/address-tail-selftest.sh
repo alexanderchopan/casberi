@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Casberi address-tail self-test — the one shortener (prd §1553, user rule
+# Casberi address-tail self-test — the one shortener (user rule
 # 2026-10-26: "...xxxx", three ASCII dots and the last four, never both ends):
 #
 #   Casberi/Shared/AddressTail.swift   compiled WHOLE and unmodified

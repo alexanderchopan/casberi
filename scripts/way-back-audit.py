@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Way-back audit: every screen has a way back to the one before it.
 
-On the phone nothing pushes (prd §1132): every screen rises as a sheet, and a
+On the phone nothing pushes: every screen rises as a sheet, and a
 sheet goes back with a swipe down. So a screen can only trap you by switching
 the usual way back OFF, and those are the four shapes this audit checks:
 
@@ -14,10 +14,10 @@ the usual way back OFF, and those are the four shapes this audit checks:
   B. `.interactiveDismissDisabled()` turns a sheet's swipe off; a file that
      uses it is listed in ALLOWED with the control that gets you out instead.
   C. `.navigationBarBackButtonHidden(true)` (the Mac's pushes) is paid for by
-     the dock's leading seat (prd §767) and `DSSwipeBack()`, which turns the
+     the dock's leading seat and `DSSwipeBack()`, which turns the
      edge swipe back on; the swipe must sit right beside the hide.
   D. UIKit's `isModalInPresentation = true` is B under another spelling.
-  E. Every push names its way back (prd §1304): a `.navigationDestination`
+  E. Every push names its way back: a `.navigationDestination`
      closure wears `.dsSheetStep()` (in a sheet, the seat's back door at the
      foot, never the system's Back under the sheet's corner) or hides the
      back itself, as the shell's own stack does where the dock's seat is
@@ -49,7 +49,7 @@ ALLOWED = {
     # §1493): "I saved it" and "Remove the key" are the way out.
     "MoveExportKey.swift": "I saved it · Remove the key",
     # A page's ask in Casberi's browser (connect, sign, a transaction) is
-    # answered, never swiped away unanswered (prd §1700 item 6).
+    # answered, never swiped away unanswered.
     "AztecBrowser.swift": "Decline · Connect / Sign / Approve",
 }
 
@@ -215,7 +215,7 @@ def audit(paths):
                 findings.append(
                     f"{rel(path)}:{ln}: navigationBarBackButtonHidden(true) with "
                     f"no DSSwipeBack() beside it — the edge swipe goes with the "
-                    f"button (prd §767)")
+                    f"button")
 
         # E. A push with no way back of its own.
         for m in DESTINATION.finditer(code):
@@ -225,7 +225,7 @@ def audit(paths):
                     f"{rel(path)}:{line_of(m.start())}: a navigationDestination "
                     f"whose step wears neither .dsSheetStep() nor its own "
                     f"hidden back — in a sheet it draws the system's Back "
-                    f"under the sheet's corner (prd §1304)")
+                    f"under the sheet's corner")
 
         # F. The probe that turns the swipe back on.
         if re.search(r"\bstruct\s+DSSwipeBack\b", code):

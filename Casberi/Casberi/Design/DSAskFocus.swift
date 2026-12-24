@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// THE PAGE'S ONE ASK TAKES THE KEYBOARD (prd §1302, user, 2026-10-14: "so
+/// THE PAGE'S ONE ASK TAKES THE KEYBOARD (user, 2026-10-14: "so
 /// what did we do here today? … only specific ones, not sort of a rule or
 /// template for others?", then "yes" to making it one).
 ///
@@ -17,6 +17,6 @@ final class DSAskFocus {
 }
 
 extension EnvironmentValues {
-    /// Set by `AccountPage` on an act that asks for a field (prd §1302).
+    /// Set by `AccountPage` on an act that asks for a field.
     @Entry var dsAskFocus: DSAskFocus? = nil
 }

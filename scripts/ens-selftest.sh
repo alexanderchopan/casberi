@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# ENS self-test — the SHIPPED pure logic behind the ENS seat (prd §534):
+# ENS self-test — the SHIPPED pure logic behind the ENS seat:
 #
 #   Casberi/Casberi/Model/ENSName.swift
 #     — normalized       (which typed/pasted strings name a followable name)
@@ -63,7 +63,7 @@ strip "$EXPIRY" > "$TMP/expiry.stripped"
 
 # --- drift guards ------------------------------------------------------------
 
-# EVERY TAG THIS SEAT STAMPS MUST BE RULED MECHANICAL (prd §540).
+# EVERY TAG THIS SEAT STAMPS MUST BE RULED MECHANICAL.
 # `theme-tags-audit.py` cannot see these and says so in its own header: it reads
 # `tags:` / `tags =` / `tags.append` LITERALS, and these are returned from
 # `ENSName.tag(for:)` as a switch and stamped through a variable. §534 ruled two
@@ -95,7 +95,7 @@ grep -q 'ENSName.nextCliff(expiry: expiry, migrated: migrated)' "$TMP/expiry.str
        echo "  to the next real cliff (grace ending)"; exit 1; }
 
 # ONE PARSE. The wallet half reads the metadata through `ENSName.facts`, so an
-# unmigrated name's v1 date and a migrated name's grace (prd §1585) reach both
+# unmigrated name's v1 date and a migrated name's grace reach both
 # rooms; a second parser would read the wire's ENSv2 date as the expiry.
 grep -q 'ENSName.facts(name: name, json:' "$TMP/expiry.stripped" \
   || { echo "✗ ENSExpiry no longer parses through ENSName.facts — the wallet room"; \
@@ -126,7 +126,7 @@ if a == b or a.startswith(b) or b.startswith(a):
 PY
 
 # NEVER REGISTERS OR RENEWS. The seat's whole promise is that a signature
-# happens elsewhere (§112) — no write verb, no calldata, anywhere in the file.
+# happens elsewhere — no write verb, no calldata, anywhere in the file.
 for verb in 'httpMethod = "POST"' 'httpMethod = "PUT"' 'httpMethod = "DELETE"' 'postJSON'; do
   grep -qF -- "$verb" "$TMP/bridge.stripped" \
     && { echo "✗ ENSBridge.swift contains a write verb ($verb) — this seat must never"; \
@@ -216,7 +216,7 @@ check("the label is everything before .eth", ENSName.label(of: "vitalik.eth") ==
 check("a subname has no single label", ENSName.label(of: "sub.vitalik.eth") == nil)
 check("a non-.eth name has no label", ENSName.label(of: "vitalik.box") == nil)
 
-// ── labelhash — the metadata service's only key since ENSv2 (prd §1573) ─────
+// ── labelhash — the metadata service's only key since ENSv2 ─────
 // The vector is viem's `keccak256(toHex("vitalik"))`, an independent
 // implementation; the live heartbeat reads the service at this same id.
 print("\nlabelhash — the metadata service's key")
@@ -301,7 +301,7 @@ check("grace reads 'expired', past tense — it already happened",
       ENSName.title(name: "vitalik.eth", expiry: graceExpiry, now: ref).contains("expired"))
 check("grace says renew by",
       ENSName.title(name: "vitalik.eth", expiry: graceExpiry, now: ref).contains("— Renew by "))
-// §540. MEASURED 2026-08-31 by reading the deployed controller: `renew` has NO
+// MEASURED 2026-08-31 by reading the deployed controller: `renew` has NO
 // owner check — anyone can renew any name. So a grace title must NOT say the
 // owner is the only one who can act, which is what this file said until §540.
 // Wrong in the direction that talks somebody out of an act they could take.
@@ -351,7 +351,7 @@ check("a zero-valued expiry is dropped, never read as epoch zero",
       ENSName.facts(name: "x.eth",
                     json: ["attributes": [["trait_type": "Expiration Date", "value": 0.0]]])?.expiry == nil)
 
-// ── ENSv2's copy — the bonus and the re-stamped dates (prd §1585) ──────────
+// ── ENSv2's copy — the bonus and the re-stamped dates ──────────
 print("\nENSv2's copy — not a renewal, not a registration")
 // vitalik.eth, measured 2026-10-28: v1 2464042424, ENSv2 2469399224.
 let v1Expiry = Date(timeIntervalSince1970: 2_464_042_424)
@@ -398,7 +398,7 @@ check("a name registered after activation keeps its date",
         == Date(timeIntervalSince1970: 1_793_100_000))
 
 
-// --- the Universal Resolver read (prd §1629) --------------------------------
+// --- the Universal Resolver read --------------------------------
 // Vectors are mainnet's own answers, measured 2026-10-31 through
 // ethereum-rpc.publicnode.com and rpc.mevblocker.io.
 print("Universal Resolver")
@@ -552,7 +552,7 @@ mutate "is_normalized defaults to false" \
   'isNormalized: (root["is_normalized"] as? Bool) ?? false)'
 
 # 11. The metadata service keyed by the NAME again — what shipped until ENSv2
-#     (2026-10-27), when every such read became a silent 400 (prd §1573).
+#     (2026-10-27), when every such read became a silent 400.
 mutate "the metadata URL keyed by name" \
   'labelhash(of: name).map { "https://metadata.ens.domains/mainnet/\(baseRegistrar)/\($0)" }' \
   'labelhash(of: name).map { _ in "https://metadata.ens.domains/mainnet/\(baseRegistrar)/\(name)" }'
@@ -564,7 +564,7 @@ mutate "the name hashed, not the label" \
   'return "0x" + Keccak256.hexString(Keccak256.hash(Array(name.utf8)))'
 
 # 13. v1's 90-day grace back — 62 days of "can still be renewed" about a name
-#     anyone may register (prd §1585).
+#     anyone may register.
 mutate "a migrated name given v1's 90-day grace" \
   'static let migratedGraceDays = 28' \
   'static let migratedGraceDays = 90'
@@ -587,7 +587,7 @@ mutate "a re-stamped registration date kept" \
   'registered: date("Registration Date"),'
 
 # 16. The resolver's own address read back as the name's — every name
-#     would watch ENS's resolver contract (prd §1629).
+#     would watch ENS's resolver contract.
 mutate "the resolver word read as the record" \
   'let record = Array(b[(offset + 32)..<(offset + 64)])' \
   'let record = Array(b[32..<64])'

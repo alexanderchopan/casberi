@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// The named-address ledger (prd §169, 2026-07-21) — one book for every
+/// The named-address ledger (2026-07-21) — one book for every
 /// on-chain address the person has put a name to, whether or not its activity
 /// is watched.
 ///
@@ -31,13 +31,13 @@ final class AddressBook {
     private static let migratedKey = "wallet.addressBook.migrated.v1"
     private static let kindRecheckKey = "wallet.addressBook.kindRecheck.7702"
 
-    /// What the app learned an address IS — detected, never asked (prd §169).
+    /// What the app learned an address IS — detected, never asked.
     /// The person supplies a name; the chain supplies the kind. `unknown` is
     /// the honest resting state: nothing has looked yet, and a row that hasn't
     /// been checked never claims to be a plain wallet.
     enum Kind: String, Codable {
         case unknown, wallet, contract, safe
-        /// An ERC-4337 / ERC-7579 smart account (2026-08-03, prd §294).
+        /// An ERC-4337 / ERC-7579 smart account (2026-08-03).
         ///
         /// It has bytecode, so every read in this app called it a `contract` —
         /// which is true the way "a house is a building" is true, and just as
@@ -60,7 +60,7 @@ final class AddressBook {
         /// entries entirely rather than silently downgrading one to `.wallet`.
         /// Kept for the entries a book already holds.
         case key
-        /// Somebody in the phone's own address book (2026-08-27, prd §498).
+        /// Somebody in the phone's own address book (2026-08-27).
         ///
         /// **This is the case that widens §169's copy test**, and it is a
         /// deliberate reversal rather than an oversight: that ruling made the
@@ -78,8 +78,8 @@ final class AddressBook {
         /// `AddressBook.entry(for:)` answers nil for one, which is what keeps
         /// every write door (rename, note) correctly shut.
         case contact
-        /// A social profile you watch — Bluesky, Farcaster, Twitch
-        /// (prd §498). Ephemeral like `.contact`, for the same reason: a
+        /// A social profile you watch — Bluesky, Farcaster, Twitch.
+        /// Ephemeral like `.contact`, for the same reason: a
         /// handle is not an address, and `SocialRoomSource` already holds the
         /// watch list this reads.
         case social
@@ -162,7 +162,7 @@ final class AddressBook {
         var addedAt: Date
         var kind: Kind = .unknown
         /// Where this entry came from, when we knew at the moment of adding —
-        /// "Farcaster · @jesse" for the verified-address door (prd §169). A
+        /// "Farcaster · @jesse" for the verified-address door. A
         /// pointer captured from a link the app already verified, never an
         /// identity GUESSED across sources: a wrong link silently retitles
         /// history with the wrong name, which the person can't see or correct.
@@ -208,7 +208,7 @@ final class AddressBook {
         /// Where this address has been MET — a tag, never part of its
         /// identity. A fill-in union, like `groups`: an address watched on a
         /// devnet and later met on mainnet carries both tags. No seat writes
-        /// one since the last devnet that did went (prd §1206); the retired
+        /// one since the last devnet that did went; the retired
         /// seats' sweep (`SourceRename.sweepRetiredSeats`) drops their tags. nil/empty means the
         /// mainnet family, which is every entry written before this field
         /// existed. Optional for the Codable reason `groups` documents.
@@ -224,7 +224,7 @@ final class AddressBook {
         /// `groups` documents.
         var avatarURL: String? = nil
         /// WHERE THIS PERSON IS REACHED, one line per account — "Bluesky ·
-        /// uma", "Farcaster · uma" (2026-08-27, prd §498).
+        /// uma", "Farcaster · uma" (2026-08-27).
         ///
         /// It exists because merging a person's accounts into one row
         /// (`AddressBookPeople.merged`, deleted by prd §916) left the card with one `address` field
@@ -289,13 +289,13 @@ final class AddressBook {
     /// the same asymmetry `WalletStore.dedupeKey` keeps.
     static func key(for address: String) -> String {
         let canonical = resolvedForm(of: address)
-        // An Aztec account is hex too, 32 bytes: case is not identity (prd §1964).
-        // A Tacit address (`tc1` hex, `tacit1` bech32m) is case-free too (prd §1983).
+        // An Aztec account is hex too, 32 bytes: case is not identity.
+        // A Tacit address (`tc1` hex, `tacit1` bech32m) is case-free too.
         if TacitOut.isTacitAddress(canonical) { return canonical.lowercased() }
         return ENS.isHexAddress(canonical) || AztecAddressText.isAztec(canonical) ? canonical.lowercased() : canonical
     }
 
-    // MARK: - Names are not identities (2026-07-25, prd §212)
+    // MARK: - Names are not identities (2026-07-25)
 
     /// watched/typed spelling → the address it stands for ("vitalik.eth" →
     /// "0xd8dA…6045"), mirrored from `WalletStore`'s own resolution cache and
@@ -473,17 +473,17 @@ final class AddressBook {
 
     func entry(for address: String) -> Entry? { entries[Self.key(for: address)] }
 
-    /// **AZTEC ACCOUNTS, BY NAME (prd §1964, user: "a user who pays an aztec
+    /// **AZTEC ACCOUNTS, BY NAME (user: "a user who pays an aztec
     /// address today has no way to save it?").** The ones saved, newest first:
     /// Send from Aztec lists them before anything else.
     var aztecAccounts: [Entry] { all.filter { AztecAddressText.isAztec($0.address) } }
 
-    /// **TACIT ACCOUNTS, BY NAME (prd §1983, as Railgun's §1965):** the
+    /// **TACIT ACCOUNTS, BY NAME (as Railgun's §1965):** the
     /// Tacit addresses you saved after paying them; Send's To offers them in
     /// Contacts.
     var tacitAccounts: [Entry] { all.filter { TacitOut.isTacitAddress($0.address) } }
 
-    /// **RAILGUN ADDRESSES, BY NAME (prd §1965):** the private balances you
+    /// **RAILGUN ADDRESSES, BY NAME:** the private balances you
     /// saved, newest first: Send's To list offers them in Contacts.
     var railgunAccounts: [Entry] { all.filter { RailgunSwap.isPrivateAddress($0.address) } }
 
@@ -500,7 +500,7 @@ final class AddressBook {
     func name(for address: String) -> String? {
         guard let entry = entries[Self.key(for: address)], !entry.name.isEmpty else { return nil }
         // A placeholder stored by an older build (`…44b1`, `0x9a2E…44b1`) is
-        // drawn in today's spelling, never its own (prd §1553).
+        // drawn in today's spelling, never its own.
         return WalletStore.isAutoName(entry.name, for: entry.address) ? entry.short : entry.name
     }
 
@@ -540,7 +540,7 @@ final class AddressBook {
             remove(address)
             return nil
         }
-        // Named again: a contact you removed comes back (prd §1610).
+        // Named again: a contact you removed comes back.
         let identity = Identity.key(.wallet, address)
         Task { @MainActor in ContactsRemoved.shared.restore(identity) }
         if var existing = entries[key] {
@@ -557,8 +557,8 @@ final class AddressBook {
             return existing
         }
         // Stored in its RESOLVED form when the name has resolved before, so a
-        // row named by ENS and a row met on-chain are one row from the start
-        // (§212). An unresolved name still stores as typed — `reconcileAliases`
+        // row named by ENS and a row met on-chain are one row from the start.
+        // An unresolved name still stores as typed — `reconcileAliases`
         // folds it in the moment resolution lands.
         let entry = Entry(address: Self.resolvedForm(of: address),
                           name: trimmed, addedAt: .now,
@@ -659,7 +659,7 @@ final class AddressBook {
     /// What the Safe page writes on the names it gives this phone's own keys.
     static let phoneKeyProvenance = "Casberi · signing key"
 
-    /// The name this phone gave one of its keys leaves with the key (prd §2078):
+    /// The name this phone gave one of its keys leaves with the key:
     /// "This phone (…)" on an address no key here signs for is a contract that
     /// can never move, and it reads as a wallet. The signing key's entry stays
     /// while it is that key's address; the Secure Enclave key's while one
@@ -705,7 +705,7 @@ final class AddressBook {
     }
 
     /// This device's book, for the mirror to push — FIXTURES WITHHELD, so a
-    /// demo or a debug seed can never leave this device (2026-09-01, prd §549;
+    /// demo or a debug seed can never leave this device (2026-09-01;
     /// `WalletStore.syncSnapshot`'s rule, which the book was missing). See
     /// `AddressBookFixtures` for why this is the honesty rail and not tidiness:
     /// the standing demo banner is per-device, so on the person's OTHER device
@@ -734,14 +734,14 @@ final class AddressBook {
 
 
 
-    /// Every group's size in ONE walk, keyed the book's own way (prd §440).
+    /// Every group's size in ONE walk, keyed the book's own way.
     ///
     /// `entries(inGroup:)` sorts the whole book, so a caller drawing a row per
     /// group — the filing sheet, the manager's strip — sorts it once per group
     /// on every body pass. This is the same question asked once. Keyed through
     /// `key(forGroup:)` so a lookup can never disagree with `sameGroup` about
     /// whether "family" and "Family" are one group.
-    /// Which KINDS the book currently holds, as raw strings (prd §498) — what
+    /// Which KINDS the book currently holds, as raw strings — what
     /// the filter strip derives its chips from.
     ///
     /// A `Set` off `entries.values` rather than `all.map`, for the reason
@@ -928,7 +928,7 @@ final class AddressBook {
                         lastAddress = token
                     } else if lastAddress != nil {
                         // A trailing token after an address used to file it
-                        // into a group. Groups are gone (prd §691): the token
+                        // into a group. Groups are gone: the token
                         // is read and dropped rather than mistaken for a name.
                     } else {
                         // Leading token — a name for the address still to
@@ -995,14 +995,14 @@ final class AddressBook {
     func looksLikeAddress(_ token: String) -> Bool {
         ENS.isHexAddress(token) || SNS.isAddress(token)
             || BitcoinAddress.isWatchable(token)
-            // Private places' own addresses, saved by name (prd §1964).
+            // Private places' own addresses, saved by name.
             || AztecAddressText.isAztec(token) || RailgunSwap.isPrivateAddress(token)
             || NameResolve.looksLikeName(token)
     }
 
     // MARK: - Migration
 
-    /// Folds the two pre-book name stores into this one, once (prd §169):
+    /// Folds the two pre-book name stores into this one, once:
     /// `CounterpartyLabels` (names given on transaction sheets) and every
     /// watched wallet's own label. Neither source is deleted — the old
     /// defaults key stays put, so a downgrade doesn't lose anything.

@@ -77,7 +77,7 @@ struct WalletFlowBand: View {
     /// finished moving — two beats off one wipe, not three animations arguing
     /// for attention.
     @State private var entered = false
-    /// The pressed lane (2026-08-14, prd §386d) — named IN PLACE, in the
+    /// The pressed lane (2026-08-14) — named IN PLACE, in the
     /// summary's own slot, so the answer appears where the eye already is and
     /// the card never changes height. The §384 press-reveals-a-fact grammar
     /// reaching the one figure it had skipped: a slab already carries its
@@ -97,7 +97,7 @@ struct WalletFlowBand: View {
     /// the device: at 148 the drawing cleared the slot by about 45pt, which is
     /// the dead band this pass was fixing wearing the opposite sign.
     ///
-    /// **DERIVED, not 164 (2026-09-03, prd §589; the slot growth is prd 588).** Wallet's scopes pass
+    /// **DERIVED, not 164 (2026-09-03; the slot growth is prd 588).** Wallet's scopes pass
     /// `reservesHeadline: false`, so the band is offered the WHOLE
     /// `visualSlot`, and a literal here is a second copy of that number that
     /// cannot know when the box moves — prd 588 grew it, and the literal left
@@ -128,7 +128,7 @@ struct WalletFlowBand: View {
             // **The heading and the window went because the drawing already
             // said them.** The band labels its left column with names AND
             // amounts and its right the same way, so "in $7K · out $3K" was the
-            // sum of one column and the sum of the other, both on screen — §208
+            // sum of one column and the sum of the other, both on screen
             // ("never say one thing twice") committed by a header. "Since you
             // started watching" is the same window for every reading in this
             // room and never changes.
@@ -169,7 +169,7 @@ struct WalletFlowBand: View {
 
             // A `Path` and a stack of rectangles read as NOTHING to VoiceOver,
             // and this diagram is the only place the app states where the money
-            // came from and where it went (2026-08-04, prd §299). One figure,
+            // came from and where it went (2026-08-04). One figure,
             // one sentence — the treatment `AddressConnectionsCard` already
             // gives its spine, rather than a dozen stray slab labels.
             .accessibilityElement(children: .combine)
@@ -206,7 +206,7 @@ struct WalletFlowBand: View {
 
     private var summary: String {
         // No `windowLabel`: it is the same window for every reading in this
-        // room, so it never distinguished anything (prd §483).
+        // room, so it never distinguished anything.
         "in \(WalletValue.money(band.inUSD)) · out \(WalletValue.money(band.outUSD))"
     }
 
@@ -281,7 +281,7 @@ struct WalletFlowBand: View {
         let height: CGFloat
     }
 
-    /// **LINES, NOT BANDS** (prd §483, 2026-08-26, user: *"we need a diagram,
+    /// **LINES, NOT BANDS** (2026-08-26, user: *"we need a diagram,
     /// not a table … i think what we had could be fine if they were lines and
     /// not bands"*, then *"do q4"*).
     ///
@@ -346,7 +346,7 @@ struct WalletFlowBand: View {
                 .offset(x: cx - 1.1, y: gateTop)
 
             // **THE OUTER END OF EVERY STRAND IS EVENLY SPACED, NOT
-            // PROPORTIONAL** (prd §483). The labels sat at their lane's own
+            // PROPORTIONAL**. The labels sat at their lane's own
             // proportional position, which is where the AMOUNT puts them — so
             // the small lanes bunched, and once the label became two lines they
             // drew on top of each other on both sides ("Sam" over "Uniswap",

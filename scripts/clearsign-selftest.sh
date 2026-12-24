@@ -1,7 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Casberi clear-signing self-test — ERC-7730 descriptors read on the device
-# (prd §834):
+# Casberi clear-signing self-test — ERC-7730 descriptors read on the device:
 #
 #   Casberi/Casberi/Model/ClearSign.swift            compiled WHOLE
 #   Casberi/Casberi/Model/SafeTransaction.swift      compiled WHOLE (the reader that asks it)

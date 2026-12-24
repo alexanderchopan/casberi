@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Casberi
 
-/// **Remove from Contacts** (prd §1610). A removed contact stays off the
+/// **Remove from Contacts**. A removed contact stays off the
 /// list whatever still feeds it, and naming any one of its identities again
 /// brings every one back. A wrong answer leaves a removed person on the list,
 /// or keeps someone you named again hidden behind a key you did not touch.

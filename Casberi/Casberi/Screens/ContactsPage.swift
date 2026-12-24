@@ -7,7 +7,7 @@ import Contacts
 /// "we should move contacts to social").** Library's counts box is deleted,
 /// and the one list it held that lived nowhere else, everyone Casberi knows,
 /// is the Contacts app's page: a tap on Contacts in Social's folder pushes it
-/// beside Library, as the Notes folder pushes Notes (§1347).
+/// beside Library, as the Notes folder pushes Notes.
 ///
 /// Import the address book leads it until it is yours. Then the faces, New
 /// first, then everyone A–Z, and the field at the foot, across from the way
@@ -87,7 +87,7 @@ struct ContactsPage: View {
             if let head { thread(head) } else { page }
         }
         .onAppear { if typed.isEmpty { typed = query } }
-        // One sheet at a time (prd §1238): inside a sheet these push.
+        // One sheet at a time: inside a sheet these push.
         .modifier(DSOneSheet(route: $sheet, pushes: { _ in head == nil && route.sheet != nil },
                              raised: { content($0) },
                              pushed: { content($0).environment(\.dsInPane, true) }))
@@ -126,7 +126,7 @@ struct ContactsPage: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
-    /// With the environment a Catalyst sheet does not inherit (prd §872).
+    /// With the environment a Catalyst sheet does not inherit.
     private func content(_ raised: ContactsSheet) -> some View {
         Group {
             switch raised {
@@ -141,7 +141,7 @@ struct ContactsPage: View {
                     kept = nil
                     added?(person.name, person.reach)
                 }
-            // A biller's plan opens the Wallet's sheet for it (prd §1275).
+            // A biller's plan opens the Wallet's sheet for it.
             case .plan(let id): SubscriptionSheet(id: id).dsRaisedStack()
             }
         }

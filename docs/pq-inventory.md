@@ -42,7 +42,7 @@ note posted on chain** (H: past private history becomes readable).
 | zk.money links (`Shared/ZkMoneyLink.swift`) | n/a | Ed25519-signed link | T on link authenticity only |
 
 None of this is Casberi's to fix: it waits on the protocols. What Casberi owns is
-**the words**: "private" must not read as "private forever" (prd §83).
+**the words**: "private" must not read as "private forever".
 
 ## In transit (H on traffic)
 

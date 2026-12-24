@@ -9,7 +9,7 @@ import Foundation
 /// `splits()`, `rows(in:excluding:)`, `fold(book:people:)` and `merged(_:)` sat
 /// here dead for two weeks. §916 deletes them: the unified list is the
 /// Addresses index now (`ContactIndex`), where a display name is NEVER a merge
-/// key (§632) — the one rule the deleted `merged` broke on purpose and
+/// key — the one rule the deleted `merged` broke on purpose and
 /// bounded like a heuristic. Its reasoning is kept in the ledger, not here.
 ///
 /// Two things survive because two screens still call them.

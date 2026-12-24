@@ -15,7 +15,7 @@
 # — the `ASCShape`/`StripeShape` precedent. There are no
 # stubs at all: what runs here is the shipped file, byte for byte.
 #
-# THE RULE IT PROTECTS (prd §340). Every `leadClause` in this codebase is
+# THE RULE IT PROTECTS. Every `leadClause` in this codebase is
 # `String(localized:)`, so the title records the outcome in whatever language
 # the device was in WHEN THE ROW LANDED. Reading it back means a device that
 # changed language reports every past failure as a success. So `outcome` may

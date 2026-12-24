@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// World App's money on World Chain, the reads (prd §795, 2026-09-16). The pure
+/// World App's money on World Chain, the reads (2026-09-16). The pure
 /// half — addresses, calldata, the grant calendar, the username parse — is
 /// `WorldApp`. Rides watched wallets like Aerodrome: no account, no key, no
 /// seat. Every call is keyless: `eth_call` on the Wallet's own Alchemy World
@@ -67,7 +67,7 @@ enum WorldAppDeFi {
     /// "World ID grant · 0.96 WLD opens Oct 1" for each watched wallet that has
     /// RECEIVED a grant before — the only evidence this app has that a wallet
     /// is a grant recipient, and one it already holds (a landed row whose
-    /// counterparty is a holder World's `RecurringGrantDrop` names, §791). A
+    /// counterparty is a holder World's `RecurringGrantDrop` names). A
     /// reconciling `dueAt` row, `AerodromeDeFi`'s shape; one per wallet per
     /// grant, so next month lands a new row and this one keeps its date.
     ///
@@ -170,17 +170,17 @@ enum WorldAppDeFi {
 
     static let usernamesAPI = "https://usernames.worldcoin.org/api/v1/"
 
-    /// What a typed World App username answered (prd §802). Three outcomes,
+    /// What a typed World App username answered. Three outcomes,
     /// because "nobody has that name" and "World did not answer" ask the
     /// person for different things, and saying the first when it was the
-    /// second is a false fact (§83).
+    /// second is a false fact.
     enum UsernameLookup: Equatable {
         case found(WorldApp.UsernameHolder)
         case notFound
         case unreachable
     }
 
-    /// Who holds a username somebody typed to FOLLOW (prd §802). One request:
+    /// Who holds a username somebody typed to FOLLOW. One request:
     /// World's record by name is the forward answer, the direction a name is
     /// trusted in, so the reverse check `username(for:)` makes has nothing to
     /// add here. A 404 is nobody; any other failure is unreachable.

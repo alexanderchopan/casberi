@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **SEND AND SWAP ARE A PAD (prd §2076, user, 2026-12-05: "i want to go with
+/// **SEND AND SWAP ARE A PAD (user, 2026-12-05: "i want to go with
 /// A. i like it").** Two sides on top, stacked in one well (`MovePadWell`); the
 /// amount large in the middle with the keys under it; and, once answered, the
 /// two sides said large on the receipt itself ("in the receipt it doesn't
@@ -100,7 +100,7 @@ struct MovePadWell<Rows: View>: View {
 }
 
 /// One side of the move, a row of the well: its word, what it holds, its
-/// mark at the end (prd §2073).
+/// mark at the end.
 struct MovePadSide: View {
     let word: String
     let text: String
@@ -250,7 +250,7 @@ struct MovePadSide: View {
     }
 }
 
-/// **THE OPEN ROW IS THE SEARCH (prd §1931, in the well).** The row you
+/// **THE OPEN ROW IS THE SEARCH (in the well).** The row you
 /// tapped keeps its place and its word, now the pick's ink, and the field
 /// types where its answer stood; a tap on the word shuts it.
 struct MovePadFieldRow<Field: View>: View {
@@ -363,7 +363,7 @@ struct MovePadFact: View {
     }
 }
 
-/// **THE AMOUNT (prd §2076; a row of the pad since 2026-12-06).** The
+/// **THE AMOUNT (a row of the pad since 2026-12-06).** The
 /// figure as it is typed, its unit beside it, a caret while the keys are up,
 /// the unit it is typed in at the row's end, then what the figure means.
 /// Tapped, the keys go down.
@@ -539,9 +539,9 @@ struct MovePadAmount: View {
     }
 }
 
-/// **THE RECEIPT SAYS BOTH SIDES (prd §2076).** What leaves and where it
+/// **THE RECEIPT SAYS BOTH SIDES.** What leaves and where it
 /// goes, each its mark and a large line over a grey one, an arrow between;
-/// a tap on a side goes back to change it. No plate (prd §782).
+/// a tap on a side goes back to change it. No plate.
 struct MovePadSides: View {
     struct Side {
         let text: String
@@ -622,7 +622,7 @@ struct MovePadSides: View {
 /// the figure, left to right. Every way it goes (into a private place, out,
 /// private to private) reads the same. Retires 2026-12-08's spinning digits.
 ///
-/// **WHAT IT CLAIMS (§83).** On Privacy Pools, Railgun and Tacit the deposit
+/// **WHAT IT CLAIMS.** On Privacy Pools, Railgun and Tacit the deposit
 /// itself can be read on the network; what goes dark is what the money does
 /// next. So the dots stand for the work, the words around it say "Private",
 /// and nothing says this deposit is hidden.

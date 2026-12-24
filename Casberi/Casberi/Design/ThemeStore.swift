@@ -86,7 +86,7 @@ final class ThemeStore {
     static var photoFileURL: URL { photoURL }
 
     // The BLEED — the crown pour's colour, six curated swatches — is GONE
-    // (prd §635, 2026-09-06). It defaulted to Ink, which pours nothing, so
+    // (2026-09-06). It defaulted to Ink, which pours nothing, so
     // the whole feature was a settings screen whose job was to switch on a
     // wash §524 had ruled against. See `MainSurface`'s note where the pour
     // itself was removed.
@@ -204,9 +204,9 @@ extension DS {
 /// INSIDE each screen because NavigationStack's UIKit backing is opaque: a
 /// layer behind the nav stack can never show through it.
 struct DSPageBackground: View {
-    /// The pane's box (prd §1403) stands on the pane's ink: its own page
+    /// The pane's box stands on the pane's ink: its own page
     /// coat painted a lighter band above its first row, under the title
-    /// bar, where the ink below could not reach (prd §1407).
+    /// bar, where the ink below could not reach.
     @Environment(\.dsRoomBoxPlace) private var boxPlace
 
     var body: some View {

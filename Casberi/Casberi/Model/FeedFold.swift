@@ -1,7 +1,7 @@
 import Foundation
 
-/// Where a row came from — the ONLY hierarchy the All feed applies
-/// (prd §378). Provenance, never predicted interest: each tier is a
+/// Where a row came from — the ONLY hierarchy the All feed applies.
+/// Provenance, never predicted interest: each tier is a
 /// one-sentence fact about the row's origin, so the feed can be skimmed
 /// without anything being ranked, reordered or scored.
 enum FeedTier {
@@ -16,7 +16,7 @@ enum FeedTier {
     case arrived
 }
 
-/// The feed's provenance tier (prd §378), as a pure function over `Thing`.
+/// The feed's provenance tier, as a pure function over `Thing`.
 ///
 /// This file held the All feed's FOLD decisions — strip or sentence, the
 /// threshold, the clock carve-out — until prd §1103 put every app under its

@@ -7,13 +7,13 @@ import SwiftUI
 /// (`homeFace`, 2026-12-23); on Receive's page, which a few doors still
 /// open, two pockets of cards (`pockets`).
 ///
-/// **RECEIVE IS EVERY PLACE, IN ONE STACK (prd §1946, amending §1929).** Each
+/// **RECEIVE IS EVERY PLACE, IN ONE STACK (amending §1929).** Each
 /// is its name, what it takes or who can pay it, and Copy; a tap opens its
 /// labelled lines (`ReceiveWords.facts`), and Privacy Pools carries its
 /// Status lines there.
 struct ReceivePlaces: View {
     let account: String
-    /// The networks your one public address is good on from this device (§1442k).
+    /// The networks your one public address is good on from this device.
     let networks: [YourAccountOp.Network]
     /// The open card, nil or "" for none.
     @Binding var front: String?
@@ -43,7 +43,7 @@ struct ReceivePlaces: View {
     @Environment(ShellChrome.self) private var chrome
     @Environment(\.modelContext) private var context
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// Which place's Copy reads "Copied" just now (prd §1929).
+    /// Which place's Copy reads "Copied" just now.
     @State private var copied: String?
     /// Money that reached a card while the deck showed (spec item 5).
     @State private var landed: ReceiveArrivals.Landed?
@@ -59,12 +59,12 @@ struct ReceivePlaces: View {
         // place it would have (user, 2026-11-21); its copy says the demo
         // acts later.
         let poolsRow = PrivateMove.freshAvailable || DemoMode.isActive
-        // Tacit's addresses, from its last reading (prd §1981).
+        // Tacit's addresses, from its last reading.
         let tacit = TacitAccount.shared.reading
         let privateShown = poolsRow || RailgunPocket.available || aztec != nil || tacit != nil
         let stack = [aztec != nil ? "aztec" : nil, poolsRow ? "pools" : nil,
                      RailgunPocket.available ? "railgun" : nil, tacit != nil ? "tacit" : nil].compactMap { $0 }
-        // A–Z under Private, as every Move list (prd §1985); on Move's
+        // A–Z under Private, as every Move list; on Move's
         // screen, Home's order, so each card stands where Home's stood.
         let order = home ? Self.homeOrder(stack) : stack
         let ids = order + ["public"]
@@ -145,8 +145,8 @@ struct ReceivePlaces: View {
             let nowhere = networks.isEmpty
             ReceivePocket {
             ReceiveCard(id: "public", name: "Safe", mark: "brand-safe",
-                        // Never an address the account cannot follow (§1442k),
-                        // and never one without its networks (§1486).
+                        // Never an address the account cannot follow,
+                        // and never one without its networks.
                         line: nowhere ? String(localized: "Not on any network from this \(ThisDevice.name) yet")
                             : ReceiveWords.line(.public),
                         tail: nowhere ? nil : AddressTail.short(account),
@@ -287,7 +287,7 @@ struct ReceivePlaces: View {
     }
 
     /// Where "December $1,374" stands on Home: Public's sum, and for as long
-    /// as Copied holds, the address's end and where it is good (§1486).
+    /// as Copied holds, the address's end and where it is good.
     @ViewBuilder
     private func publicNote(figures: WidgetWalletHome?, nowhere: Bool) -> some View {
         let usd = pocketFrom?.publicUSD ?? figures?.publicUSD
@@ -375,7 +375,7 @@ struct ReceivePlaces: View {
                 }
             }
         case "pools":
-            // A one-time address; what arrives moves in by itself (prd §1560).
+            // A one-time address; what arrives moves in by itself.
             // A shut card says its newest Status (spec item 4). Its Copy
             // makes or finds an address never used, open or shut.
             ReceiveCard(id: "pools", name: ReceiveWords.name(.pools), mark: "brand-privacy-pools",
@@ -389,7 +389,7 @@ struct ReceivePlaces: View {
             }
         case "railgun":
             // Your 0zk address, the same every time; only a Railgun
-            // balance pays it (prd §1877). Its tail once the address has
+            // balance pays it. Its tail once the address has
             // been read, never an engine opened for it.
             ReceiveCard(id: "railgun", name: ReceiveWords.name(.railgun), mark: "brand-railgun",
                         line: ReceiveWords.line(.railgun), tail: railgunAddress.map { AddressTail.short($0) },
@@ -509,7 +509,7 @@ struct ReceivePlaces: View {
 
     private func copyPublic() {
         // The demo's address holds no key: money sent there is lost, so it
-        // is never copied (§1475).
+        // is never copied.
         if YourAccountDemo.isDemo(account) { actsLater(); return }
         DSPasteboard.copy(account)
         DSHaptic.tap()
@@ -597,7 +597,7 @@ struct ReceivePlaces: View {
         return (Decimal(string: store.spendable(chainId: FreshTx.homeChain)) ?? 0) >= Decimal(string: "0.001")!
     }
 
-    /// "Base, Ethereum, Robinhood": where the public address is good (prd §1824).
+    /// "Base, Ethereum, Robinhood": where the public address is good.
     private var networkNames: String { networks.map(\.name).joined(separator: ", ") }
 }
 

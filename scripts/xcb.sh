@@ -48,8 +48,8 @@ CMD=${XCB_CMD:-xcodebuild}
 OWN_CMD=${XCB_CMD:-}
 unset XCB_CMD XCB_LOCK XCB_WHAT   # never inherited by what runs under the lock
 [[ -n "${XCB_NO_LOCK:-}" ]] && exec "$CMD" "$@"
-# Your Aztec account's engine and prover are fetched and built, not committed
-# (prd §1700); a real build needs them current. A no-op when they are.
+# Your Aztec account's engine and prover are fetched and built, not committed;
+# a real build needs them current. A no-op when they are.
 if [[ -z "$OWN_CMD" ]]; then
   "${0:A:h}/aztec-engine.sh" ensure || { print -u2 "xcb: the Aztec engine could not be made"; exit 1; }
 fi

@@ -35,11 +35,11 @@ WEB = ROOT / "website"
 
 # A word the app stopped saying, and where. Whole words; "Coinbase" is not "coin".
 RETIRED = [
-    (r"\bLibrary\b", "Library is named Apps (prd §1741)"),
-    (r"\bThreats\b", "Threats is Risks (prd §1741)"),
+    (r"\bLibrary\b", "Library is named Apps"),
+    (r"\bThreats\b", "Threats is Risks"),
     (r"\b[Cc]oins?\b", "say tokens, never coins"),
-    (r"\b[Ss]liders?\b", "Move has no slider (prd §1776)"),
-    (r"\bLend\b", "Move's Lend is Earn (prd §1931)"),
+    (r"\b[Ss]liders?\b", "Move has no slider"),
+    (r"\bLend\b", "Move's Lend is Earn"),
 ]
 
 

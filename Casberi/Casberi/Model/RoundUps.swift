@@ -1,12 +1,12 @@
 import Foundation
 
-/// **ROUND-UPS (prd §1452, §1545).** Every send, swap and buy from your
+/// **ROUND-UPS.** Every send, swap and buy from your
 /// account rounds up to the next $1 (or $5), and the change buys a token you pick —
 /// ETH on Base unless you choose another — once it reaches $5, with the send
 /// that gets it there.
 ///
-/// **How the change buys (prd §1545).** A token on the send's own network is
-/// bought on the exchanges, as Swap buys (§1542): the best of the pinned
+/// **How the change buys.** A token on the send's own network is
+/// bought on the exchanges, as Swap buys: the best of the pinned
 /// pools, the dollar's exact `approve` to that router and one router call,
 /// the minimum written in and the simulation before Face ID. Only a token on
 /// ANOTHER network goes through NEAR Intents' 1Click (Relay's until
@@ -20,13 +20,13 @@ import Foundation
 /// **Why the change waits for $5.** Relay charged a flat few cents a buy
 /// (measured 2026-10-21: ~$0.03 on Base), which is why the count began. The
 /// pools charge nothing beside their fee, which is in the price, and a swap's
-/// gas on Base is about a quarter of a cent (§1539): the $5 now keeps a buy
+/// gas on Base is about a quarter of a cent: the $5 now keeps a buy
 /// to one swap in several sends, so the network fee stays a sliver of what is
 /// bought — on Ethereum, where a swap's gas is dollars, it is what keeps a
 /// $0.70 buy from costing more than it buys. One balance, a running count, a
 /// buy at $5.
 ///
-/// **What it bought is Spending's Round-ups door (prd §1523)**, never part of
+/// **What it bought is Spending's Round-ups door**, never part of
 /// the total: the change was kept, not spent. A Relay buy is known by the
 /// deposit address this phone asked for (`noteDeposit`); an exchange buy by
 /// its own transaction — this account's dollar leaving in exactly the buy's
@@ -36,7 +36,7 @@ enum RoundUps {
     /// for a network's own coin.
     ///
     /// `onExchanges(from:)`: the target is on the send's own network, so the
-    /// pools buy it (§1545); anywhere else Relay does.
+    /// pools buy it; anywhere else Relay does.
     struct Target: Codable, Equatable, Hashable, Sendable {
         var chainId: Int
         var address: String
@@ -61,7 +61,7 @@ enum RoundUps {
         var step = 1
         var target = Target.ethOnBase
         /// The change moves into your private balance instead of buying
-        /// `target` (prd §1561). Off unless picked; nil reads as off, so a
+        /// `target`. Off unless picked; nil reads as off, so a
         /// setting kept before it decodes as it was.
         var toPrivate: Bool? = nil
 
@@ -72,13 +72,13 @@ enum RoundUps {
         /// says `.waits`), never `target` instead.
         var movesPrivately: Bool { RoundUps.movesPrivately(self, chains: RoundUps.privateChains) }
 
-        /// **ONE SWITCH (prd §1572, user: "we are offering too many choices
+        /// **ONE SWITCH (user: "we are offering too many choices
         /// to a user"):** on is the next dollar, into your private balance;
         /// the step and the token are no longer choices. A setting kept by
         /// an older build reads this way too. It saves with your sends only,
-        /// in USDC, ETH swapped to USDC where the dollar is short (prd §1578).
+        /// in USDC, ETH swapped to USDC where the dollar is short.
         ///
-        /// **THE STEP IS A CHOICE AGAIN, OF TWO (prd §1741, amending §1572;
+        /// **THE STEP IS A CHOICE AGAIN, OF TWO (amending §1572;
         /// user: "should we give option of 1 or 5$? … is 1$ enough?").** At
         /// the next dollar a send saves about 50¢, so reaching the $10 that
         /// makes it private took some twenty sends; at $5 it takes about
@@ -91,11 +91,11 @@ enum RoundUps {
         }
     }
 
-    // MARK: - Swaps and Buy round up too (prd §1561)
+    // MARK: - Swaps and Buy round up too
 
     /// What rounds up, and whether its own transaction can carry the buy.
     enum Act: Equatable, Sendable {
-        /// Dollars sent: the transaction carries the buy (§1452).
+        /// Dollars sent: the transaction carries the buy.
         case send
         /// A send with no dollars in it (ETH, a token): its value rounds
         /// up, and like a swap of ETH the change is bought by a later dollar
@@ -108,7 +108,7 @@ enum RoundUps {
         /// bought by the next send or dollar swap.
         case swap(sellsDollar: Bool)
         /// A Bitrefill purchase: paid by a signed authorisation Bitrefill
-        /// submits (§1473), so no call of ours rides it; it only counts.
+        /// submits, so no call of ours rides it; it only counts.
         case buy
     }
 
@@ -133,14 +133,14 @@ enum RoundUps {
         return String(Int64(micro))
     }
 
-    // MARK: - Into your private balance (prd §1561)
+    // MARK: - Into your private balance
 
     /// **WHERE THE CHANGE MAY MOVE INTO YOUR PRIVATE BALANCE:** the network
-    /// this build keeps private money on (prd §1567): Ethereum in every
+    /// this build keeps private money on: Ethereum in every
     /// build (0xBow's pool 1, ppUSDC), or in a DEBUG build Sepolia unless
     /// launched with `-privateNetwork ethereum` — the same choice
     /// `PrivacyNetwork.current` makes. On Base and Robinhood the choice is
-    /// never offered (no dead control, prd §83). A send elsewhere sets
+    /// never offered (no dead control). A send elsewhere sets
     /// nothing aside for a private target.
     static var privateChains: Set<Int> {
         #if PHONE_TESTS
@@ -167,7 +167,7 @@ enum RoundUps {
     }
 
     /// Ethereum's chain id: the one network with value where round-ups move
-    /// into your private balance, as USDC into ppUSDC (prd §1567).
+    /// into your private balance, as USDC into ppUSDC.
     static let ethereumPool = 1
 
     /// When the change moves on Ethereum, in the dollar's units: everything
@@ -198,14 +198,14 @@ enum RoundUps {
     /// nothing aside for a balance it cannot reach. On the private network it
     /// counts whether or not private money is available now (finding 7).
     static func applies(_ setting: Setting, on chainId: Int, chains: Set<Int> = privateChains) -> Bool {
-        // **COUNTED ON EVERY NETWORK (prd §1572):** a send on Base or
+        // **COUNTED ON EVERY NETWORK:** a send on Base or
         // Robinhood counts toward the private balance too, on Ethereum's
         // count (`privateCount`); it moves with a send on Ethereum.
         setting.on
     }
 
     /// The count a private round-up on `chainId` adds to: Ethereum's, for
-    /// every network with value (prd §1572); a test network keeps its own.
+    /// every network with value; a test network keeps its own.
     static func privateCount(for chainId: Int, chains: Set<Int> = privateChains) -> Int {
         chains.contains(chainId) ? chainId : ethereumPool
     }
@@ -271,7 +271,7 @@ enum RoundUps {
         return before == "0" ? nil : before
     }
 
-    // MARK: - ETH pays when the dollar is short (prd §1578)
+    // MARK: - ETH pays when the dollar is short
 
     /// What a save is short of the network's dollar where it leaves from:
     /// what the ride spends, plus what this operation's own sends and swaps
@@ -317,7 +317,7 @@ enum RoundUps {
     }
 
     /// The threshold on a test network, in its coin's base units: test ETH
-    /// has no price (§949), so 0.0001 test ETH stands where $5 stands.
+    /// has no price, so 0.0001 test ETH stands where $5 stands.
     /// DEBUG's `-roundUpsPrivateAt <wei>` lowers it.
     static var privateMoveAt: String {
         #if DEBUG
@@ -358,7 +358,7 @@ enum RoundUps {
             return (UserDefaults.standard.data(forKey: settingKey).flatMap { try? JSONDecoder().decode(Setting.self, from: $0) } ?? Setting()).simple
         }
         set {
-            // The demo's round-ups are its own (prd §1475): a change there
+            // The demo's round-ups are its own: a change there
             // draws, and this phone's setting is never touched.
             guard !YourAccountDemo.isOn else { return }
             if let data = try? JSONEncoder().encode(newValue) { UserDefaults.standard.set(data, forKey: settingKey) }
@@ -367,7 +367,7 @@ enum RoundUps {
 
     /// The change counted so far on a network, in its dollar's units.
     static func saved(on chainId: Int) -> String {
-        // The demo's change so far: $2.60 of the $5 (§1475).
+        // The demo's change so far: $2.60 of the $5.
         if YourAccountDemo.isOn { return chainId == YourAccountOp.base.chainId ? "2600000" : "0" }
         return UserDefaults.standard.string(forKey: savedKey(chainId)) ?? "0"
     }
@@ -378,14 +378,14 @@ enum RoundUps {
     }
 
     /// The change waiting on every network, in dollars: what Spending's
-    /// Round-ups row says is not bought yet (prd §1523).
+    /// Round-ups row says is not bought yet.
     static var waitingUSD: Double {
         YourAccountOp.networks.reduce(0) { sum, net in
             sum + ((Decimal(string: saved(on: net.chainId)).map { NSDecimalNumber(decimal: $0 / pow(10, dollarDecimals)).doubleValue }) ?? 0)
         }
     }
 
-    // MARK: - The buys (prd §1523)
+    // MARK: - The buys
 
     /// **RELAY'S DEPOSIT ADDRESSES (a buy on another network) THIS PHONE PAID A ROUND-UP TO.** Relay
     /// hands out a new address per quote, so nothing on chain says a transfer
@@ -457,7 +457,7 @@ enum RoundUps {
         bought ? plan.savedAfter : (plan.buy ?? plan.savedAfter)
     }
 
-    // MARK: - An exchange buy, known by its transaction (prd §1545)
+    // MARK: - An exchange buy, known by its transaction
 
     /// **A BUY SIGNED ON THE EXCHANGES.** Kept when Face ID is asked for it,
     /// before it lands: the account, the network, the dollar and the exact

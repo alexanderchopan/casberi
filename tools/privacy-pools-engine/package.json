@@ -2,7 +2,7 @@
   "name": "casberi-privacy-pools-engine",
   "private": true,
   "version": "0.1.0",
-  "description": "0xBow's Privacy Pools v2 TypeScript SDK (MIT), bundled into one script for the app's hidden web view (prd §1540). Testnet (Sepolia) only for now.",
+  "description": "0xBow's Privacy Pools v2 TypeScript SDK (MIT), bundled into one script for the app's hidden web view. Testnet (Sepolia) only for now.",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",

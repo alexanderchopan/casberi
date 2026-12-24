@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// **SEND, PRIVATELY (prd §1554; user: "why is Private a verb? it should be a
+/// **SEND, PRIVATELY (user: "why is Private a verb? it should be a
 /// switch on send").** Private is never a verb. Send carries it two ways:
 ///
 /// - **Into your private balance**: "Your private balance" is a recipient,
@@ -45,7 +45,7 @@ struct MovePrivateSentence<Head: View>: View {
     @State private var open: Blank?
     @State private var copied = false
     @State private var typed = ""
-    /// The amount typed in dollars (prd §1979): the figure on the keys, the
+    /// The amount typed in dollars: the figure on the keys, the
     /// token's amount worked out from today's price.
     @State private var inDollars = false
     @State private var dollars = ""
@@ -68,9 +68,9 @@ struct MovePrivateSentence<Head: View>: View {
     private var store: PrivateMoneyStore { .shared }
 
     var body: some View {
-        // **A RECEIPT, AS EVERY VERB'S (prd §1931).**
+        // **A RECEIPT, AS EVERY VERB'S.**
         deck
-        // The deck opens on what is missing once read (prd §1782, as Earn's).
+        // The deck opens on what is missing once read (as Earn's).
         .onChange(of: move.stage == .ready, initial: true) { _, on in
             guard on, open == nil else { return }
             if move.mode == .send, move.recipient == nil, move.tag == nil {
@@ -118,12 +118,12 @@ struct MovePrivateSentence<Head: View>: View {
             move.watcher = { m in MovePrivateToast.say(m, chrome: chrome, context: context) }
             MovePrivateToast.say(move, chrome: chrome, context: context)
         }
-        // A word's choices make the sheet whole, and it stays whole (prd §1681b).
+        // A word's choices make the sheet whole, and it stays whole.
         .onChange(of: open) { _, now in if now != nil { chrome.moveTall = true } }
         .onChange(of: chrome.moveTall) { _, tall in
             if !tall, open != nil { withAnimation(DS.Motion.standard) { open = nil } }
         }
-        // How hidden the money is, read off the main body (prd §628, §1738).
+        // How hidden the money is, read off the main body.
         .task {
             await PoolHistory.refresh()
             hidden = hiddenWords()
@@ -180,29 +180,29 @@ struct MovePrivateSentence<Head: View>: View {
             #endif
         }
         // Switch on, whether the recipient holds a private account of their
-        // own: then it goes balance to balance (prd §1567).
+        // own: then it goes balance to balance.
         .task(id: move.recipient) {
             guard move.mode == .send else { return }
             await move.checkRecipient()
         }
         // An earlier send to the same place is finished, so its amount is
-        // the sentence's (prd §1988).
+        // the sentence's.
         .onChange(of: move.stage == .ready ? move.finishing : nil, initial: true) { _, earlier in
             if earlier != nil { move.adoptFinishing() }
         }
         // A dollar send away: the private ETH its gas takes, once the
-        // relayer's fee is read (prd §1988).
+        // relayer's fee is read.
         .task(id: "\(move.away && move.symbol == "USDC") \(move.quotedFee ?? "")") { await move.readAwayGas() }
         // A USDC link: the ETH beside it for its claim's gas (2026-12-18).
         .task(id: "\(move.link != nil && move.symbol == "USDC") \(move.destination)") { await move.readLinkGas() }
-        // Done, the move lands in Activity as its own row (prd §1554).
+        // Done, the move lands in Activity as its own row.
         .onChange(of: doneHash) { _, hash in
             guard let hash else { return }
             land(hash)
-            // Money moved is felt, as Move's own sends are (prd §1586).
+            // Money moved is felt, as Move's own sends are.
             DSHaptic.success()
         }
-        // Approved is the moment it became private: felt once (prd §1586).
+        // Approved is the moment it became private: felt once.
         .onChange(of: note?.status) { _, now in
             if now == .approved { DSHaptic.success() }
         }
@@ -258,7 +258,7 @@ struct MovePrivateSentence<Head: View>: View {
     // MARK: - The sentence
 
     /// Ready or working: the verb (Move's word, `head`) is the sentence's
-    /// first word (prd §1681). Done says "Sent" in its place.
+    /// first word. Done says "Sent" in its place.
     private var leadsWithVerb: Bool {
         switch move.stage {
         case .reading, .needsFunds, .nothingPrivate: false
@@ -309,10 +309,10 @@ struct MovePrivateSentence<Head: View>: View {
                                 action: { if move.stage == .ready { leave(.pickRecipient) } },
                                 hint: Text("Picks the address"))
             } else if move.recipient != nil || move.tag != nil {
-                // Nobody picked is not said (prd §1791): no "to address".
+                // Nobody picked is not said: no "to address".
                 MoveClause(glue: String(localized: "to")) { recipientWord }
             }
-            // Where it arrives (prd §1879): Base or Robinhood once picked.
+            // Where it arrives: Base or Robinhood once picked.
             // With no one picked yet it goes "to Base", never "your private
             // balance on Base" (the balance stays on Ethereum).
             MovePhrase(move.away ? Self.networkName(move.destination) + "."
@@ -365,15 +365,15 @@ struct MovePrivateSentence<Head: View>: View {
         switch move.stage {
         case .ready, .opening, .preparing, .registering, .proving, .sending:
             if move.mode == .send {
-                // **FACTS, IN THE ANSWERS' COLUMN (prd §1896):** one line of
+                // **FACTS, IN THE ANSWERS' COLUMN:** one line of
                 // " · " parts at the page's edge was the one block on Move
                 // that read as a sentence of small print.
                 VStack(alignment: .leading, spacing: 0) {
                     MoveDeckFacts(title: String(localized: "This send"), facts: sendFacts)
                 }
             } else if move.onEthereum, let short = move.shortDollar?.words {
-                // What there is and earns is the Amount line's note (prd §1992);
-                // the minimum it misses stays the page's alert (§1938).
+                // What there is and earns is the Amount line's note;
+                // the minimum it misses stays the page's alert.
                 usdcShortLine(short)
             }
         case .needsFunds:
@@ -404,7 +404,7 @@ struct MovePrivateSentence<Head: View>: View {
                 .fixedSize(horizontal: false, vertical: true)
         case .done(let hash):
             VStack(alignment: .leading, spacing: DS.Space.s2) {
-                // What went and where it is (prd §1990).
+                // What went and where it is.
                 PrivateFinishLines(headline: finishHeadline)
                     .onAppear { chrome.rain(sources: ["Wallet"]) }
                 // **THE LINK, TO GIVE (docs/specs/claim-links-spec.md):**
@@ -431,7 +431,7 @@ struct MovePrivateSentence<Head: View>: View {
         }
     }
 
-    /// The finish's first line (prd §1990): into Privacy Pools, to someone's
+    /// The finish's first line: into Privacy Pools, to someone's
     /// private balance, back to your public account, or to their address.
     private var finishHeadline: String {
         if move.mode == .deposit {
@@ -452,7 +452,7 @@ struct MovePrivateSentence<Head: View>: View {
         return PrivateFinish.headline(figure, to: .theirPublic(PrivateFinish.who(to)), onItsWay: move.away)
     }
 
-    /// Why USDC is not offered (prd §1938), in amber: under the list's
+    /// Why USDC is not offered, in amber: under the list's
     /// amounts and in the receipt.
     private func usdcShortLine(_ words: String) -> some View {
         Text(verbatim: words)
@@ -471,7 +471,7 @@ struct MovePrivateSentence<Head: View>: View {
 
     /// Switch on: the network where it cannot change, the relayer's fee, what
     /// a crossing keeps and about how long (the relayed withdrawal measured
-    /// 27 s on Sepolia, the proof a few more), as facts (prd §1896).
+    /// 27 s on Sepolia, the proof a few more), as facts.
     private var sendFacts: [MoveDeckFacts.Fact] {
         var facts: [MoveDeckFacts.Fact] = []
         let coin: MoveFactLead = .token(move.symbol)
@@ -479,18 +479,18 @@ struct MovePrivateSentence<Head: View>: View {
         let fee: String? = move.isDollar
             ? move.fee.map { PrivateMoney.figure($0, decimals: 6, symbol: move.symbol) }
             : move.fee.flatMap { PrivateMoney.number($0, decimals: 18, places: move.onEthereum ? 6 : 12) }.map { "\($0) ETH" }
-        // The network is the sentence's last word (prd §1929).
+        // The network is the sentence's last word.
         // To someone with a private account of their own, it stays private:
-        // balance to balance (prd §1567), nothing paid out.
+        // balance to balance, nothing paid out.
         if move.balanceToBalance == true, !move.away {
             facts.append(.init(name: String(localized: "Arrives"), value: String(localized: "in their private balance"), lead: .none))
-            // **THE RELAYER IS PAID HERE TOO (prd §1988):** a transfer is
+            // **THE RELAYER IS PAID HERE TOO:** a transfer is
             // relayed as a withdrawal is, and the line said nothing of it.
             if let fee { facts.append(.init(name: String(localized: "Relayer fee"), value: fee, lead: coin)) }
             facts.append(.init(name: String(localized: "Takes"), value: String(localized: "about a minute"), lead: .symbol("clock.fill")))
             return facts
         }
-        // **FINISHING AN EARLIER SEND (prd §1988):** what goes is what
+        // **FINISHING AN EARLIER SEND:** what goes is what
         // already left, said once, above the rest.
         if let earlier = move.finishing {
             let left = earlier.amount.map { PrivateMoney.figure($0, decimals: PrivateMove.isDollar(earlier.symbol ?? "ETH") ? 6 : 18, symbol: earlier.symbol ?? "ETH") }
@@ -500,7 +500,7 @@ struct MovePrivateSentence<Head: View>: View {
         if let fee, move.finishing == nil { facts.append(.init(name: String(localized: "Relayer fee"), value: fee, lead: coin)) }
         // Paid out: say where, as balance to balance does.
         // Only once the check has answered: "their public account" must not
-        // flip to "private balance" a moment later (prd §1988).
+        // flip to "private balance" a moment later.
         if move.link != nil {
             facts.insert(.init(name: String(localized: "Anyone with the link can claim it"), lead: .symbol("link")), at: 0)
             // **A USDC LINK CARRIES ITS CLAIM'S GAS (2026-12-18):** the ETH
@@ -518,9 +518,9 @@ struct MovePrivateSentence<Head: View>: View {
                 ? String(localized: "in your public account") : String(localized: "in their public account"), lead: .none), at: 0)
         }
         if move.away {
-            // To Base or Robinhood, Across and a one-time sender's gas (prd §1879).
+            // To Base or Robinhood, Across and a one-time sender's gas.
             if move.symbol == "USDC", move.finishing == nil {
-                // **ITS GAS IS A SECOND WITHDRAWAL (prd §1988):** your private
+                // **ITS GAS IS A SECOND WITHDRAWAL:** your private
                 // ETH, the gas half again and its own relayer fee, as a figure.
                 if let gas = move.awayGas.flatMap({ PrivateMoney.numberUp($0, decimals: 18, places: 6) }) {
                     facts.append(.init(name: String(localized: "Gas from your private ETH, with its own relayer fee"),
@@ -535,7 +535,7 @@ struct MovePrivateSentence<Head: View>: View {
                 facts.append(.init(name: String(localized: "Across and gas keep"), value: String(localized: "about 1–2%"), lead: .brand("Across")))
             }
         } else if move.tag != nil {
-            // To a tag, zk.money's own fee follows the relayer's (prd §1874).
+            // To a tag, zk.money's own fee follows the relayer's.
             facts.append(.init(name: String(localized: "zk.money keeps"),
                                value: String(localized: "about $\(ZkMoneyWire.payFeeUSD.formatted(.number.precision(.fractionLength(2))))"), lead: .token("USDC")))
         } else {
@@ -582,15 +582,15 @@ struct MovePrivateSentence<Head: View>: View {
         DSHaptic.selection()
     }
 
-    /// **THE DECK'S STEPS (prd §1927):** To, the network where ETH may
-    /// arrive away (prd §1879), and the amount; a move-in's To goes back to
+    /// **THE DECK'S STEPS:** To, the network where ETH may
+    /// arrive away, and the amount; a move-in's To goes back to
     /// Send's recipients.
     private var steps: [MoveDeckStep] {
         var out: [MoveDeckStep] = []
         let sym = move.word(move.symbol)
         let token = MoveRowMark(token: sym, network: MoveSentence.networkMark(chainId: move.sourceChain))
         if move.mode == .send {
-            // **THE SENTENCE'S WORDS ARE THE LINES (prd §1931):** from, to,
+            // **THE SENTENCE'S WORDS ARE THE LINES:** from, to,
             // the network it arrives on, the token, how much.
             out.append(MoveDeckStep(id: "from", word: String(localized: "From"), answered: true,
                                     value: "Privacy Pools", glyph: "lock.fill") { leave(.switchOff) })
@@ -612,11 +612,11 @@ struct MovePrivateSentence<Head: View>: View {
             out.append(MoveDeckStep(id: "to", word: String(localized: "To"), answered: true,
                                     value: "Privacy Pools", glyph: "lock.fill") { leave(.pickRecipient) })
         }
-        // Finishing an earlier send, its token and amount are fixed (prd §1988).
+        // Finishing an earlier send, its token and amount are fixed.
         let fixed = move.finishing != nil
         out.append(MoveDeckStep(id: "token", word: String(localized: "Token"), on: open == .token, answered: true,
                                 value: "\(sym) · \(move.sourceName)", mark: token) { if !fixed { toggle(.token) } })
-        // **THE OPEN CHIP IS THE FIELD (prd §1989):** the figure in the unit
+        // **THE OPEN CHIP IS THE FIELD:** the figure in the unit
         // it is typed in, $ | token at its end, what it means under it.
         let typing = open == .amount
         let typingDollars = typing && inDollars
@@ -657,13 +657,13 @@ struct MovePrivateSentence<Head: View>: View {
         return MovePrivateCover(from: move.mode == .send, to: to, working: working, proven: proven)
     }
 
-    /// The deck's receipt, nothing open (prd §1927): where it goes and from,
+    /// The deck's receipt, nothing open: where it goes and from,
     /// the facts, how hidden.
     @ViewBuilder private var receipt: some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
-            // The token leads the receipt, as Send's does (prd §1929).
-            // The token and its amount are the receipt's lines (prd §1931).
-            // **NOTHING THE SENTENCE SAYS (prd §1929):** from, to and the
+            // The token leads the receipt, as Send's does.
+            // The token and its amount are the receipt's lines.
+            // **NOTHING THE SENTENCE SAYS:** from, to and the
             // network are its words; the receipt holds the rest.
             if move.mode == .send {
                 MoveDeckFacts(title: String(localized: "This send"), facts: sendFacts)
@@ -673,7 +673,7 @@ struct MovePrivateSentence<Head: View>: View {
                 if move.origin != nil { crossingFacts }
                 if let hidden { hiddenLine(hidden) }
             }
-            // "Through Privacy Pools" is the sentence's own word now (prd §1929).
+            // "Through Privacy Pools" is the sentence's own word now.
         }
     }
 
@@ -691,7 +691,7 @@ struct MovePrivateSentence<Head: View>: View {
         }
     }
 
-    /// **MOVE'S LIST ROW (prd §1896):** the mark centred in the rows' mark
+    /// **MOVE'S LIST ROW:** the mark centred in the rows' mark
     /// column, the words where a row's answer starts, at Move's list rung,
     /// the pick checked; this page drew its own smaller rows.
     private func listRow<Mark: View>(_ title: String, picked: Bool, @ViewBuilder mark: () -> Mark) -> some View {
@@ -713,7 +713,7 @@ struct MovePrivateSentence<Head: View>: View {
     private var arrivesOn: Int { move.away ? move.destination : (move.onEthereum ? 1 : 0) }
 
     /// A blank's choices, on the tray in the sentence's column as Move
-    /// opens them (prd §1616).
+    /// opens them.
     @ViewBuilder private func choices(_ blank: Blank) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             switch blank {
@@ -736,7 +736,7 @@ struct MovePrivateSentence<Head: View>: View {
         }
     }
 
-    /// Where ETH sent to an address arrives (prd §1879): Ethereum, or Base
+    /// Where ETH sent to an address arrives: Ethereum, or Base
     /// or Robinhood through Across.
     private var networks: some View {
         ForEach([1, 8453, 4663], id: \.self) { chain in
@@ -757,7 +757,7 @@ struct MovePrivateSentence<Head: View>: View {
 
     /// The amounts the money can cover: the test account's after the gas a
     /// first deposit takes, or switch on, the approved private balance.
-    /// ETH's amounts, then on Ethereum USDC's (prd §1567): picking one picks
+    /// ETH's amounts, then on Ethereum USDC's: picking one picks
     /// its token too, so the sentence names it.
     @ViewBuilder private var amounts: some View {
         ForEach(move.options.map { "\($0.symbol) \($0.amount)" }, id: \.self) { key in
@@ -783,7 +783,7 @@ struct MovePrivateSentence<Head: View>: View {
         }
     }
 
-    /// The tokens the money holds, each once (prd §1979): another token
+    /// The tokens the money holds, each once: another token
     /// empties the amount.
     @ViewBuilder private var tokenChoices: some View {
         // USDC under the pool's minimum is listed too, and picked says why
@@ -791,7 +791,7 @@ struct MovePrivateSentence<Head: View>: View {
         // list and then get an error").
         let symbols = (move.options.map(\.symbol) + move.dollarPools.map(\.symbol).filter { move.dollarShort($0) != nil })
             .reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
-        // Move's one token list (prd §1910, `move-token-grid-audit.py`), as
+        // Move's one token list (`move-token-grid-audit.py`), as
         // every other place's tokens are drawn.
         MoveTokenGrid(places: [MoveTokenPlace(id: "private", choices: symbols.map { token in
             MoveTokenChoice(id: token, symbol: move.word(token), network: move.sourceName, picked: token == move.symbol) {
@@ -807,7 +807,7 @@ struct MovePrivateSentence<Head: View>: View {
         })])
     }
 
-    /// The steps the money covers, three at most, then Max (prd §1979).
+    /// The steps the money covers, three at most, then Max.
     private var quickKeys: [MoveQuickKeys.Key] {
         // A count of options, never an address's head (the self-test's guard
         // reads a numeric `prefix(` as one).
@@ -842,7 +842,7 @@ struct MovePrivateSentence<Head: View>: View {
     /// The token's places on the keys: six for ETH, two for a dollar.
     private var tokenPlaces: Int { move.isDollar ? 2 : 6 }
 
-    /// **ANY AMOUNT, IN THE TOKEN OR IN DOLLARS (prd §1979).** The steps are
+    /// **ANY AMOUNT, IN THE TOKEN OR IN DOLLARS.** The steps are
     /// the keys' top row with Max; the keys type the figure; the flip types
     /// dollars and works out the token. Under them, the most it can move.
     @ViewBuilder private var amountKeys: some View {
@@ -860,7 +860,7 @@ struct MovePrivateSentence<Head: View>: View {
         }
     }
 
-    /// $ | token, in the field (prd §1989): the same money in the other unit.
+    /// $ | token, in the field: the same money in the other unit.
     private func setDollars(_ on: Bool) {
         guard on != inDollars else { return }
         withAnimation(DS.Motion.standard) {
@@ -873,15 +873,15 @@ struct MovePrivateSentence<Head: View>: View {
         }
     }
 
-    /// The line under the field (prd §1989, was over the keys): the other
+    /// The line under the field (was over the keys): the other
     /// unit's figure and the most it can move, or what is wrong, in amber.
-    /// **A NOTE ABOUT A LINE STANDS UNDER IT (prd §1992).** Moving in, what
+    /// **A NOTE ABOUT A LINE STANDS UNDER IT.** Moving in, what
     /// your account holds and what it earns, under Amount, never at the
     /// page's edge (the first sweep sheet drew it three ways).
     private var depositNote: String? {
         guard move.mode == .deposit, let held = move.held else { return nil }
         guard move.onEthereum else { return String(localized: "\(held) test ETH in this build's account") }
-        // What moves in earns (prd §1563): the rate, read live, or nothing.
+        // What moves in earns: the rate, read live, or nothing.
         let have = move.isDollar
             ? move.dollarBalance.map { PrivateMoney.figure($0, decimals: 6, symbol: move.word(move.symbol)) }.map { String(localized: "\($0) in your account") }
             : String(localized: "\(held) ETH in your account")
@@ -889,7 +889,7 @@ struct MovePrivateSentence<Head: View>: View {
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
-    /// **THE FOOT SAYS WHY IT CAN'T ACT (prd §2068):** said where the act
+    /// **THE FOOT SAYS WHY IT CAN'T ACT:** said where the act
     /// would be, amber, while the keys are down; typing, the field says it.
     private var blocked: String? {
         // A link: ETH, and at least $5 in it (docs/specs/claim-links-spec.md).
@@ -978,7 +978,7 @@ struct MovePrivateSentence<Head: View>: View {
 
     private func take(_ raw: String) {
         let address = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        // A zk.money tag typed here pays as Send's To does (prd §1874).
+        // A zk.money tag typed here pays as Send's To does.
         if move.onEthereum, let tag = ZkMoneyWire.tag(address) {
             notAnAddress = false
             withAnimation(DS.Motion.standard) {
@@ -1007,7 +1007,7 @@ struct MovePrivateSentence<Head: View>: View {
         guard PrivateMoney.isAddress(address) else {
             typed = address
             DSHaptic.failure()
-            // Said, not only felt (prd §1586).
+            // Said, not only felt.
             withAnimation(DS.Motion.standard) { notAnAddress = !address.isEmpty }
             return
         }
@@ -1033,11 +1033,11 @@ struct MovePrivateSentence<Head: View>: View {
 
     private var live: Bool { move.stage == .ready || failed }
 
-    /// **PRIVACY POOLS' DECK (prd §1927, as Earn's §1901).**
+    /// **PRIVACY POOLS' DECK (as Earn's §1901).**
     private var deck: some View {
         MoveReceiptDeck(title: makesPrivate ? MakePrivateChat.title : String(localized: "Send"), inTray: inTray, backDisabled: move.acting, paper: open == nil && move.stage == .ready, back: {
             withAnimation(DS.Motion.standard) {
-                // Back is the menu, never the step before (prd §1911).
+                // Back is the menu, never the step before.
                 open = nil; back?()
             }
         }, folding: folding, lines: {
@@ -1047,7 +1047,7 @@ struct MovePrivateSentence<Head: View>: View {
             // From · Token · Amount on screen, untouchable; no sentence.
             if !isDone, move.stage == .ready || failed || move.acting { MoveReceiptSteps(steps: steps, disabled: !live) }
         }, content: {
-                // The deck's bodies (prd §1992): keys, a list, the receipt or
+                // The deck's bodies: keys, a list, the receipt or
                 // where it stands, each the template's.
                 Group {
                     if open == .amount, live {
@@ -1085,13 +1085,13 @@ struct MovePrivateSentence<Head: View>: View {
         .onChange(of: failed) { _, now in if now { DSHaptic.failure() } }
     }
 
-    /// **THE FOOT'S ONE WORD (prd §1897 item 7).**
+    /// **THE FOOT'S ONE WORD.**
     @ViewBuilder private var footWord: some View {
         switch move.stage {
         case .needsFunds(let address):
             MoveFootWord(word: copied ? String(localized: "Copied") : String(localized: "Copy address")) { copy(address) }
         case .done:
-            // Done ends it, as every receipt does (prd §1586).
+            // Done ends it, as every receipt does.
             MoveFootWord(word: String(localized: "Done")) {
                 MoveDone.fold(inTray: inTray, reduceMotion: reduceMotion, folding: $folding, chrome: chrome) { leave(.switchOff) }
             }
@@ -1103,7 +1103,7 @@ struct MovePrivateSentence<Head: View>: View {
             MoveFootWord(word: blocked ?? "", ink: DS.attentionInk)
         case .ready:
             if move.mode == .send, move.recipient == nil, move.tag == nil {
-                // The word names what is missing (prd §1805).
+                // The word names what is missing.
                 // Grey, as public Send's ask is: pink is the act's.
                 MoveFootWord(word: String(localized: "Choose an address"), asks: true) { toggle(.recipient) }
             } else if move.amount.isEmpty, move.finishing == nil {
@@ -1121,7 +1121,7 @@ struct MovePrivateSentence<Head: View>: View {
         }
     }
 
-    /// **HOW HIDDEN, WHERE YOU SEND OR MOVE IN (prd §1738; counted on the
+    /// **HOW HIDDEN, WHERE YOU SEND OR MOVE IN (counted on the
     /// phone since 2026-12-17, `PoolCover`).** One line: the worst thing the
     /// move gives away, in amber, with what to do when one amount mends it;
     /// else the deposits a send hides among. It advises and never blocks.
@@ -1269,19 +1269,19 @@ struct MovePrivateSentence<Head: View>: View {
 /// How the private sentence is left: the switch turned off, or the
 /// recipient word tapped to pick someone else.
 /// Where a private sentence hands Move back: the switch off, the recipient
-/// list, or (under Railgun's $10, prd §1728 item 2) Receive or Swap.
+/// list, or (under Railgun's $10) Receive or Swap.
 enum MovePrivateLeave { case switchOff, pickRecipient, receive, swap }
 
-/// **THE PRIVATE SWITCH (prd §1554).** Under Send's sentence: the eye-slash,
+/// **THE PRIVATE SWITCH.** Under Send's sentence: the eye-slash,
 /// "Private", an iOS switch. Off by default and never remembered on: each
-/// Send starts public. The app's pink when on, as every switch (prd §1561).
+/// Send starts public. The app's pink when on, as every switch.
 struct MovePrivateSwitch: View {
     @Binding var isOn: Bool
 
     var body: some View {
         HStack(alignment: .center, spacing: DS.Space.s2) {
             // The door rows' column, so "Private" reads with "From another
-            // wallet" and the lines under the address (prd §1616 item 7).
+            // wallet" and the lines under the address.
             Image(systemName: "eye.slash")
                 .dsGlyph(.caption, weight: .semibold)
                 .foregroundStyle(isOn ? DS.moveInk : DS.textTertiary)
@@ -1317,7 +1317,7 @@ enum MovePrivateToast {
     /// One Activity row for the move, by its transaction: the eye-slash
     /// lead, the words with no verb, Etherscan its door.
     static func land(_ hash: String, move: PrivateMove, chrome: ShellChrome, context: ModelContext) {
-        // **NO TRANSACTION, NO ROW (prd §1988):** a deposit Ethereum named
+        // **NO TRANSACTION, NO ROW:** a deposit Ethereum named
         // no hash for wrote an empty row keyed on "", which every later one
         // was deduped against. Holdings shows its note by its commitment.
         guard !hash.isEmpty else { return }
@@ -1327,7 +1327,7 @@ enum MovePrivateToast {
                                                to: move.mode == .send ? (move.tag.map(ZkMoneyWire.display)
                                                    ?? (move.link != nil ? String(localized: "a link") : move.recipient.map(YourAccount.short))) : nil)
         PrivateActivity.land(hash: hash, title: title, chainId: move.sourceChain, context: context)
-        // So its row can say when it arrived (prd §2054).
+        // So its row can say when it arrived.
         if let tag = move.tag, let at = move.paidAt {
             ZkMoneyArrivals.shared.noteSent(tx: hash, to: at)
             ZkMoney.notePaid([(at, ZkMoneyWire.display(tag))])

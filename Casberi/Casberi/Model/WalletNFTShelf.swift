@@ -1,7 +1,7 @@
 import Foundation
 import SwiftUI
 
-/// THE NFT SHELF'S TWO READS AND ITS STORE (2026-08-15, prd §387).
+/// THE NFT SHELF'S TWO READS AND ITS STORE (2026-08-15).
 ///
 /// The pure half is `WalletNFTPicks.swift`; this file is everything that
 /// touches the network, UserDefaults or the main actor.
@@ -63,7 +63,7 @@ enum WalletNFTShelf {
     /// grid.
     ///
     /// **Monad is here and HyperEVM is NOT, and the split was measured, not
-    /// assumed (2026-08-28, prd §512):** `getContractsForOwner` answers 200 on
+    /// assumed (2026-08-28):** `getContractsForOwner` answers 200 on
     /// `monad-mainnet` and **400** on `hyperliquid-mainnet` — Alchemy serves
     /// that chain's RPC, transfers and Portfolio and not its NFT API. Listing
     /// it anyway would spend a request per watched wallet per pass to be told
@@ -71,7 +71,7 @@ enum WalletNFTShelf {
     /// could not see" rather than "you hold nothing" — would put a permanent
     /// unreadable row in the picker for a chain that simply has no read.
     ///
-    /// World Chain joined 2026-09-16 (prd §788): `getContractsForOwner`
+    /// World Chain joined 2026-09-16: `getContractsForOwner`
     /// answers 200 on `worldchain-mainnet`. OpenSea's `/api/v2/chains` does
     /// not list it, so it gets no `openSeaPath` row — Robinhood's shape.
     static let networks = ["eth-mainnet", "base-mainnet", "arb-mainnet",
@@ -290,7 +290,7 @@ enum WalletNFTShelf {
                 // the only place the order still exists; everything downstream
                 // works on a flattened set.
                 // OpenSea's safelist standing, kept for the feed's NFT-origin
-                // rule (prd §481) and drawn nowhere. Two spellings are accepted
+                // rule and drawn nowhere. Two spellings are accepted
                 // because OpenSea's own vocabulary changed and Alchemy passes
                 // through whichever it was given; anything else — "requested",
                 // "not_requested", absent — is NOT evidence of anything and
@@ -333,7 +333,7 @@ enum WalletNFTShelf {
         let network: String
         /// Set ONLY for the demo's own pieces, which are drawn procedurally by
         /// `DemoNFTArt` instead of loaded from a URL — generated art, never a
-        /// real collection's work (prd §387). nil for everything real.
+        /// real collection's work. nil for everything real.
         var demoSeed: Int? = nil
         var openSeaURL: URL? {
             guard !chainPath.isEmpty else { return nil }
@@ -373,7 +373,7 @@ enum WalletNFTShelf {
     /// would make the tap look broken for up to fifteen minutes.
     @MainActor
     /// The demo's own shelf — eight generated pieces across two invented
-    /// collections (prd §387).
+    /// collections.
     ///
     /// **It reaches nothing**: no request, no asset, no URL. `DemoNFTArt` draws
     /// each one from its seed, so the demo shows what the feature LOOKS like

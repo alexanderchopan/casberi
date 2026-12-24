@@ -4,7 +4,7 @@ import SwiftData
 import FoundationModels
 #endif
 
-/// What a long conversation was ABOUT (prd §282, 2026-08-02) — a lazy sweep
+/// What a long conversation was ABOUT (2026-08-02) — a lazy sweep
 /// that reads an imported thread on the person's own silicon and writes two or
 /// three sentences into `enrichedText`.
 ///

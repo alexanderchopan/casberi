@@ -4,13 +4,13 @@ import Testing
 import UIKit
 @testable import Casberi
 
-/// **No two demo rows draw the same picture** (prd §890).
+/// **No two demo rows draw the same picture**.
 ///
 /// Every picture the furnished demo showed was one of four bundled football
 /// photographs, handed out by `DemoSeedAll.art(n % 4)` to thirty-odd rooms —
 /// a Figma screenshot, a Lisbon tram timetable, a Radiohead song and a Notion
 /// page all wore the same luchador mask, and the prd had called the repetition
-/// "by design" (§344). It was the first thing a person scrolling two rooms
+/// "by design". It was the first thing a person scrolling two rooms
 /// would notice, and nothing could see it: every room rendered, every check
 /// was green, because each room on its own drew exactly what it was given.
 ///
@@ -24,7 +24,7 @@ struct DemoPictureTests {
 
     /// Marks that SHOULD repeat, because they are a brand's identity rather
     /// than a picture: a token's mark on each row about that token. A book's
-    /// cover is a picture, and rides one highlight per book (prd §1005).
+    /// cover is a picture, and rides one highlight per book.
     /// Faces never reach these fields — they ride `authorAvatarURL`.
     private static let keyedByThing = ["sample:token-", "sample:coin-"]
 

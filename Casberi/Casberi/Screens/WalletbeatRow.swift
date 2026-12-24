@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The Walletbeat room's row shapes (prd §419).
+/// The Walletbeat room's row shapes.
 ///
 /// The room holds three kinds of thing and they read differently on purpose: a WATCHED
 /// WALLET is a standing report card, an INCIDENT is something that happened on a date, and
@@ -25,7 +25,7 @@ struct WalletbeatWalletRow: View {
 		let entry = walletID.flatMap { id in WalletbeatDirectory.wallets.first { $0.id == id } }
 		let counts = card?.overall ?? entry?.overall ?? .zero
 
-		// ONE ANATOMY (prd §744): the 38pt mark is the 26pt lead, the stage
+		// ONE ANATOMY: the 38pt mark is the 26pt lead, the stage
 		// takes the trailing slot, the bars and the summary are the content.
 		DSFeedRow(name: card?.name ?? thing.title,
 				  line: Text(WalletbeatCopy.coverage(counts))) {
@@ -80,7 +80,7 @@ struct WalletbeatWalletRow: View {
 /// A security incident, or a rating revision — both are things that happened on a day.
 struct WalletbeatNewsRow: View {
 	let thing: Thing
-	/// The wallet apps the person said they use (prd §422). Handed in rather than
+	/// The wallet apps the person said they use. Handed in rather than
 	/// looked up here: a row must not fetch, and the room already holds the watch
 	/// rows it would fetch. Empty for a follower who watches nothing, which is the
 	/// common case and correctly draws no marker.
@@ -103,7 +103,7 @@ struct WalletbeatNewsRow: View {
 			.map { facts in facts.wallets.contains { watchedWallets.contains($0) } }
 			?? thing.authorHandle.map { watchedWallets.contains($0) } ?? false
 		let tags = thing.tags.filter { $0 != WalletbeatNewsParse.openTag }
-		// ONE ANATOMY (prd §744): the 38pt mark is the 26pt lead, its status
+		// ONE ANATOMY: the 38pt mark is the 26pt lead, its status
 		// dot scaled with it; the words that were a third row stay one.
 		DSFeedRow(name: thing.title,
 				  line: DSFeed.line(thing.summary), lineLines: 3) {

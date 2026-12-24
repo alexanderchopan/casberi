@@ -6,12 +6,12 @@ categories share one vocabulary, so a symbol worn by two meanings reads as one
 thing, and a meaning that changes symbol between rooms reads as two (user,
 2026-09-18: "you can't reuse an existing icon we use for a different type of
 tile, and you can't make up new icons for existing icons we have"). Privy's
-Apps wore Frames' glyph for a month with every table check green (prd §831),
+Apps wore Frames' glyph for a month with every table check green,
 because the collision lived in a section enum nobody read. Nothing a build or a
 screenshot sweep does can see either failure: the tile draws, in a real symbol.
 
 These rules lived in `room-kind-tiles-selftest.sh` until the kind tiles were
-deleted with the merged rooms (prd §1057, §1059). They were never about the
+deleted with the merged rooms. They were never about the
 kind tiles; they hold every `DSTileScope` and the dock, so they moved here.
 
 SIX CHECKS, static, no build:
@@ -59,34 +59,34 @@ ALIASES = {
     # it Watch; it wears its own name now, so its alias is gone.)
     # (Reading's Follow wore Watch's eye until prd §1118 made it the first
     # row of its Subscriptions tile, which wears its own name.)
-    # Media's Following (prd §1230; the case keeps its `subscriptions` name
+    # Media's Following (the case keeps its `subscriptions` name
     # for its hooks): what you follow wears Follow's eye, as Work's does.
     ("MediaScope", "subscriptions"): "watch",
-    # The Wallet's Following (prd §1480) is Home's Accounts list renamed —
+    # The Wallet's Following is Home's Accounts list renamed —
     # the accounts you follow — so it wears the Accounts glyph it wore.
     ("WalletSection", "following"): "accounts",
-    # A wallet you follow is a page behind Following (prd §1969): the same
+    # A wallet you follow is a page behind Following: the same
     # people glyph, never a meaning of its own.
     ("WalletSection", "followedWallet"): "accounts",
-    # Your own node's page (prd §1517) wears the node's own glyph.
+    # Your own node's page wears the node's own glyph.
     ("WalletSection", "nodes"): "node",
-    # The Wallet's Needs you (prd §1480) is Home's Needs you list as a page:
+    # The Wallet's Needs you is Home's Needs you list as a page:
     # what waits on you, the bell it wore since §1111.
     ("WalletSection", "needsYou"): "alerts",
 }
 
 # Symbols the user named as one meaning's own (2026-09-18; the Wallet's
-# moved from the credit card to the dollar sign, prd §1063, and the dollar
-# sign to Move, prd §1423, when the Wallet took its tab's wallet).
+# moved from the credit card to the dollar sign, and the dollar
+# sign to Move, when the Wallet took its tab's wallet).
 RESERVED = [("building.columns", "positions"), ("dollarsign", "move"),
             ("checkmark.shield", "review"),
             ("shield", "risk"), ("key", "permissions")]
 
 # Two names for one meaning: the Wallet category and the Wallet tab's (and
-# Settings' Wallets count's) constant are one place (prd §1423).
+# Settings' Wallets count's) constant are one place.
 SAME = {"wallets": "wallet"}
 
-# Today reads the dock's All (prd §1168, §1169); every room's All is a stack.
+# Today reads the dock's All; every room's All is a stack.
 ALL_READ = 'static var feed: String { CategoryFold.glyph(for: "All") }'
 
 
@@ -290,7 +290,7 @@ extension MediaScope: DSTileScope {
     }
 }
 
-// The Feed's tab (prd §1327) wears the inbox tray.
+// The Feed's tab wears the inbox tray.
 enum PlaceTab { static let feedGlyph = ScopeTileGlyph.feed }
 '''
 

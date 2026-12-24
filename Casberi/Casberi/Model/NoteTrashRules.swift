@@ -1,6 +1,6 @@
 import Foundation
 
-/// RECENTLY DELETED (prd §985) — what a deleted note of yours keeps, and for
+/// RECENTLY DELETED — what a deleted note of yours keeps, and for
 /// how long.
 ///
 /// Foundation-only, so `note-folders-selftest.sh` compiles it whole. The
@@ -20,7 +20,7 @@ struct NoteTrashEntry: Codable, Identifiable, Equatable, Sendable {
     let createdAt: Date
     let capturedAt: Date
     let tags: [String]
-    /// A locked note's mark and a voice note's player reference (§982, §971):
+    /// A locked note's mark and a voice note's player reference:
     /// a locked note is archived SEALED, and recovers sealed.
     let sourceRef: String?
     let folder: String?

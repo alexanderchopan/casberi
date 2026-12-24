@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// The avatar door — the ACCOUNTS entry (prd §796, 2026-09-17). It was the
+/// The avatar door — the ACCOUNTS entry (2026-09-17). It was the
 /// Settings entry from the day it lived alone in the top-right toolbar corner
 /// through 2026-07-20, when it joined the catalogue door as a second FIXED
 /// leading chip in `SourceChips` (Stories-style: your own face leads the
-/// strip), and on into the dock's fixed seat (§700). The user re-read it: the
+/// strip), and on into the dock's fixed seat. The user re-read it: the
 /// face is about YOU, and what is yours in this app is your accounts — so the
 /// face opens the Accounts screen, and Settings is a door in that screen's
 /// switcher (`Manage | Connect | Settings`, one section of it). Kept as its own
@@ -12,7 +12,7 @@ import SwiftUI
 /// `AvatarDoor`/`DoorSpin`/`DoorBounce` stay one shared definition regardless
 /// of where the door lives.
 struct AvatarChip: View {
-    /// Opens (and, pressed again, closes — §705) the Accounts screen.
+    /// Opens (and, pressed again, closes) the Accounts screen.
     var onAccounts: () -> Void
     /// Bumped by pull-to-refresh — the avatar does one full spin while the
     /// refresh runs: it's the person's own face doing the work.
@@ -35,13 +35,13 @@ struct AvatarChip: View {
     /// leading seat stands at `DSDock.agentSize`, 56 folding to 48 (prd
     /// §1093), and the face inside grows with it (`DSDock.faceShare`).
     var size: CGFloat = 46
-    /// Set on a pushed screen, and the seat becomes the BACK door (prd §767).
+    /// Set on a pushed screen, and the seat becomes the BACK door.
     /// §752 put every back control in the content or the bottom band, and the
     /// system's chevron still stood at the top of every pushed screen. This
     /// seat already survives into every one of them and already meant "put it
     /// back" on Settings (the 2026-09-12 toggle), so it says so everywhere.
     var onBack: (() -> Void)? = nil
-    /// The rooms tray is up behind this seat (prd §930): the face wears the
+    /// The rooms tray is up behind this seat: the face wears the
     /// tint ring while it is the way OUT, so the same mark reads as the
     /// closer without changing glyph.
     var lit: Bool = false
@@ -102,7 +102,7 @@ struct AvatarChip: View {
         // A disc answers the hand (2026-12-24): this was the one `.plain`
         // left on a door, and its sheet twin (`DSSheetStep`) already sprang.
         .buttonStyle(PressSpring())
-        // The ring and the spoken name, read where they are drawn (prd §670).
+        // The ring and the spoken name, read where they are drawn.
         // The name says what the ring says, because the ring is a visual cue
         // and half the people using this app will never see it.
         .modifier(DoorAlarm(isBack: onBack != nil, name: name))
@@ -170,9 +170,9 @@ private struct DoorBounce: ViewModifier {
 }
 
 /// The avatar (or a person glyph before one's set) — the Accounts entry
-/// (§796; it was Settings' until then). Sized up alongside the Apps door
+/// (it was Settings' until then). Sized up alongside the Apps door
 /// (2026-07-09): the doors earned presence in the bar, not a whisper, and
-/// this one keeps that size now that it stands alone (§798).
+/// this one keeps that size now that it stands alone.
 ///
 /// **While the rooms tray is up it is the OCTOPUS, photo or not (prd §1009,
 /// user: "so that when a user is using the tray they don't see two versions
@@ -184,7 +184,7 @@ struct AvatarDoor: View {
     /// The tray is up (`AvatarChip.lit`): draw the mark, not the face.
     var mark: Bool = false
     /// The face's drawn size: 32 in the rail's 46 disc, more in the dock's
-    /// larger seat (prd §1093).
+    /// larger seat.
     var size: CGFloat = 32
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -228,7 +228,7 @@ struct YouFace: View {
     }
 }
 
-/// The seat's glyph on a pushed screen (prd §767): the way back, in the circle
+/// The seat's glyph on a pushed screen: the way back, in the circle
 /// the face stands in, at the face's own presence.
 struct BackDoorGlyph: View {
     var body: some View {
@@ -239,13 +239,13 @@ struct BackDoorGlyph: View {
     }
 }
 
-/// THE APPS DOOR IS DELETED (prd §798, 2026-09-17). It was a grid glyph that
+/// THE APPS DOOR IS DELETED (2026-09-17). It was a grid glyph that
 /// filled, turned `DS.attention` and pulsed when a connection broke — drawn
 /// in the rail's glass circle and, since §793, in the dock's tail tile called
-/// "Accounts". The face beside it opens that same screen (§796), so the door
+/// "Accounts". The face beside it opens that same screen, so the door
 /// was the same door twice and the user ruled the tile out.
 ///
-/// **The alarm it carried is not deleted with it** (§83: no fake status, and
+/// **The alarm it carried is not deleted with it** (no fake status, and
 /// no silent loss of a real one). `DoorAlarm` below moves it onto the face,
 /// in the dashed-ring vocabulary the chips already use for exactly this fact
 /// (`SourceChips.ChipAttentionRing`, 2026-07-21: dashed means broken, solid
@@ -258,7 +258,7 @@ struct BackDoorGlyph: View {
 /// landing sweep, and read from `AvatarChip`'s own body every one of those
 /// writes would rebuild the dock's fixed seat.
 private struct DoorAlarm: ViewModifier {
-    /// The seat is the BACK door (prd §767) — it is not about your accounts
+    /// The seat is the BACK door — it is not about your accounts
     /// then, so it carries neither the ring nor the accounts label.
     let isBack: Bool
     var name: String? = nil

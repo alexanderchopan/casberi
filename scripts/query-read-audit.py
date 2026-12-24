@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reading a `@Query` array is a FETCH PLUS A PER-MODEL SNAPSHOT (prd §646).
+"""Reading a `@Query` array is a FETCH PLUS A PER-MODEL SNAPSHOT.
 
 Build 537 died `0x8BADF00D` process-exit — "failed to terminate gracefully
 after 5.0s", 5.588s of application CPU at 16%, 99 seconds into a cold launch —
@@ -8,7 +8,7 @@ resolves to `FeedScreen.roomBody.getter` at the `Corpus.hasSurfaced(things)`
 term, with `_SwiftData_SwiftUI` → `SwiftData` → `Encodable.encode(to:)` →
 `memmove` underneath it: the `@Query` getter re-fetching AND `Codable`-
 snapshotting every model it returns. On iOS 18.6 a source room's query carries
-no `propertiesToFetch` at all (`sourceRoomLightColumns` is iOS 26+, §623), so
+no `propertiesToFetch` at all (`sourceRoomLightColumns` is iOS 26+), so
 each of those rows arrives with its heavy inline text.
 
 **The count was the finding, not the line.** A built page materialised the same
@@ -492,19 +492,19 @@ def main() -> int:
                     f"{rel}:{line}: a `.task(id:)`/`.onChange(of:)` key reads the @Query "
                     f"inline (`{expr}`) — that is a fetch and a per-model snapshot on EVERY "
                     f"body pass, for every room, including the ones whose task returns at "
-                    f"its first line. Key it on a member that guards first (prd §646).")
+                    f"its first line. Key it on a member that guards first.")
             for line, name in unguarded_key_member(text):
                 findings.append(
                     f"{rel}:{line}: `{name}` is used as a `.task(id:)` key and reads the "
                     f"@Query with no early return above it — so a room whose task declines "
                     f"still materialises itself to be told so, twice over when two tasks "
-                    f"share the key. `corpusRevision` states the ruling (prd §646).")
+                    f"share the key. `corpusRevision` states the ruling.")
             for line, name, q, hits in repeated_read(text):
                 findings.append(
                     f"{rel}:{line}: `{name}` reads `{q}` {hits} times — a @Query read is not "
                     f"cached between reads, so that is {hits} fetches and {hits} rounds of "
                     f"per-model Codable snapshotting in one body pass. Bind it once and pass "
-                    f"the array down (prd §646).")
+                    f"the array down.")
 
     if findings:
         print("query-read audit: FAIL")

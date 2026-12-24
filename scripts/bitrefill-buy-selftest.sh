@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Buy, Move's fourth verb (prd §1473), compiled AS SHIPPED.
+# Buy, Move's fourth verb, compiled AS SHIPPED.
 #
 # `Model/BitrefillBuy.swift` is Foundation-only, so this compiles it WHOLE,
 # with the typed-data encoder beside it, and holds it to what was MEASURED on
@@ -256,7 +256,7 @@ mutate 's/\.sorted \{ \$0\.value < \$1\.value \}//' "packages in the server's or
 grep -q 'case .buy: buyClauses' "$MOVE" || fail "Move's sentence has no Buy clauses"
 # Buy is a verb of Move's menu since prd §1852; its gift cards are the kind
 # offered only once an account can pay (`buyAvailable`).
-grep -qF 'case .buy, .deposit: buyAvailable ? [.buy, .deposit] : []' "$MOVE" || fail "Buy is drawn with no account (§83)"
+grep -qF 'case .buy, .deposit: buyAvailable ? [.buy, .deposit] : []' "$MOVE" || fail "Buy is drawn with no account"
 grep -q 'if verb == .buy { buyNow(); return }' "$MOVE" || fail "the foot's verb does not buy"
 grep -q 'BitrefillCodeRows(thing: thing)' "$SHEET" || fail "the sheet draws no code rows"
 grep -q 'paid\["PAYMENT-SIGNATURE"\] = header' "$X402" || fail "the payment is not sent in PAYMENT-SIGNATURE"

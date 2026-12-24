@@ -1,6 +1,6 @@
 import Foundation
 
-/// A COIN FOLLOWED BY ITS OWN PRICE (prd §1250).
+/// A COIN FOLLOWED BY ITS OWN PRICE.
 ///
 /// Bitcoin, Ether, Solana and every coin in the index (`CompanyPacks`'
 /// `.token` listings) are followed by their CoinPaprika id (`btc-bitcoin`,
@@ -13,7 +13,7 @@ import Foundation
 /// A token followed by its contract stays a token (`TokenWatch`): the contract
 /// is what the person chose. Only the wrapped forms the household names were
 /// pinned to, and the index's own symbol matches from before this ruling,
-/// converge onto the coin (`convergence`), on every launch (§647).
+/// converge onto the coin (`convergence`), on every launch.
 ///
 /// Foundation-only and pure: `scripts/markets-selftest.sh` compiles it whole.
 /// The reads live in `CoinWatch`; nothing here reaches the network.
@@ -44,7 +44,7 @@ enum CoinFollow {
         return parts[1]
     }
 
-    /// CoinPaprika's image host, MEASURED DOWN (2026-10-21, prd §1467): it
+    /// CoinPaprika's image host, MEASURED DOWN (2026-10-21): it
     /// resolves and then times out, so every followed coin that pointed at
     /// it wore the broken-image glyph. Nothing points at it any more; the
     /// launch sweep clears the rows that did, and a coin's face is the DEX

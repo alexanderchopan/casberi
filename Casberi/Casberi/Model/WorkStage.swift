@@ -391,7 +391,7 @@ enum WorkStage {
     // MARK: - The sheet's title (sheet sweep, 2026-10-16)
 
     /// The object and its qualifier, split at the one seam `TitleSeam` joins
-    /// with (" — ", prd §915). Spelled here so this file stays Foundation-
+    /// with (" — "). Spelled here so this file stays Foundation-
     /// only and compiles alone; `TitleSeam.mark` is the same string.
     static func seam(_ title: String) -> (name: String, line: String?) {
         guard let r = title.range(of: " — ") else { return (title, nil) }

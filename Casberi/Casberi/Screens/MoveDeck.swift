@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **THE DECK (prd §1897–§1901).** Move's page is three bands at fixed
+/// **THE DECK.** Move's page is three bands at fixed
 /// places: the sentence on the page, the facts under it, and the deck on
 /// Home's panel, where the move is changed. The deck leads with the steps as
 /// words; under them stands what the step on is asking (its rows, the keys);
@@ -22,14 +22,14 @@ enum MoveDeck {
     /// no need to scroll"):** 37% of the screen, never under the 288pt a
     /// small phone keeps for its sentence and facts. One height for every
     /// verb and step, so the panel's edge never moves.
-    /// **TALLER WITH THE RECEIPT IN IT (prd §1914, user, 2026-11-19: "should
+    /// **TALLER WITH THE RECEIPT IN IT (user, 2026-11-19: "should
     /// we make the deck be this high on all the move screens?"):** 45%, the
     /// sentence standing alone above it.
     static var bodyHeight: CGFloat { max(288, (UIScreen.main.bounds.height * 0.45).rounded()) }
     /// One key of the keypad: the keys share what the sums and the fade leave,
     /// so the taller deck's keys are taller too (user, 2026-11-19: "keyboard
     /// looks tiny here").
-    /// **64 AT MOST, AT THE BOTTOM (prd §1916, user, 2026-11-19: "number pad
+    /// **64 AT MOST, AT THE BOTTOM (user, 2026-11-19: "number pad
     /// too high"):** the keys stand over the foot, the room above them air.
     static var keyHeight: CGFloat { min(64, max(56, ((bodyHeight - presetHeight - DS.Space.s1 - fade) / 4).rounded(.down))) }
     /// How far a list fades into the foot (user, 2026-11-19: "the rows should
@@ -45,7 +45,7 @@ enum MoveDeck {
     static var listClearance: CGFloat { footHeight + fade }
     /// The keypad's top row of sums.
     static let presetHeight: CGFloat = 44
-    /// A row of a step's list: the Wallet's 40pt pitch (§1482; user,
+    /// A row of a step's list: the Wallet's 40pt pitch (user,
     /// 2026-11-26: "the denser rows are actually more easy to scan").
     static let rowHeight: CGFloat = DSFeed.headHeight + 2 * FeedScreen.rowAir
     /// A field's bar (`moveFieldBar`).
@@ -55,17 +55,17 @@ enum MoveDeck {
     /// Over every section's name in a Move list, the first included (prd
     /// §2019): one step, so sections part evenly.
     static let sectionAir: CGFloat = 24
-    /// Under a section's name, before its first row (prd §2019).
+    /// Under a section's name, before its first row.
     static let headGap: CGFloat = 2
     /// Between a row's lead and its words.
     static let leadGap: CGFloat = 14
-    /// How long the act's word is held before it acts (prd §1897 item 7).
+    /// How long the act's word is held before it acts.
     static let hold: Double = 0.5
     /// The hold's well (round 3): a finger's height and some.
     static let holdHeight: CGFloat = 52
-    /// The foot's one word: the act, Done, a stage (prd §1897 item 7). Not
-    /// the sentence's size, which only the flow names (prd §1501).
-    /// **20 SINCE THE THREE SIZES (prd §1916):** 30 for the sentence and the
+    /// The foot's one word: the act, Done, a stage. Not
+    /// the sentence's size, which only the flow names.
+    /// **20 SINCE THE THREE SIZES:** 30 for the sentence and the
     /// keys, 20 for the steps' act, 17 for everything else.
     static let footRung: DSTextStyle = .heading20
 }
@@ -75,29 +75,29 @@ struct MoveDeckStep: Identifiable {
     let id: String
     let word: String
     var on = false
-    /// Its question has an answer (prd §1904 item 1): white, where one still
+    /// Its question has an answer: white, where one still
     /// to answer stays grey.
     var answered = false
-    /// What answers it, on the receipt's chip (prd §1931); nil asks "Choose".
+    /// What answers it, on the receipt's chip; nil asks "Choose".
     var value: String? = nil
     var mark: MoveRowMark? = nil
-    /// Aztec's own ink (prd §1779).
+    /// Aztec's own ink.
     var aztec = false
     /// A glyph in the chip where there is no mark (Aztec's diamond).
     var glyph: String? = nil
-    /// A line of its own under this one, with no word: Aztec's rule (§1924).
+    /// A line of its own under this one, with no word: Aztec's rule.
     var note: String? = nil
     /// An × at the line's end that takes it out: a payment Add another
-    /// kept (prd §1952).
+    /// kept.
     var remove: (() -> Void)? = nil
-    /// The open amount's unit, at the field's end (prd §1989).
+    /// The open amount's unit, at the field's end.
     var accessory: AnyView? = nil
-    /// The line under the open amount: what the figure means (prd §1989).
+    /// The line under the open amount: what the figure means.
     var fieldNote: (text: String, ink: Color)? = nil
     /// Its answer is fixed (Tacit's one token): drawn as a chip that does
-    /// not press, never one whose tap does nothing (prd §83).
+    /// not press, never one whose tap does nothing.
     var fixed = false
-    /// What it holds stops the move (prd §2068): amber until changed.
+    /// What it holds stops the move: amber until changed.
     var warn = false
     /// The amount of a private move under way turns to dots (`MovePrivateDots`).
     var cover: MovePrivateCover? = nil
@@ -108,7 +108,7 @@ struct MoveDeckStep: Identifiable {
     let act: () -> Void
 }
 
-/// **THE STEPS AS THE RECEIPT'S LINES (prd §1931), DRAWN AS THE PAD (prd
+/// **THE STEPS AS THE RECEIPT'S LINES, DRAWN AS THE PAD (prd
 /// §2076).** A private move's steps: its two sides as the pad's pills, what
 /// else it asks as lines under them, and the amount large, the keys under it,
 /// as Send, Swap, Buy and Earn draw theirs.
@@ -147,7 +147,7 @@ struct MoveReceiptSteps: View {
             }
             ForEach(rest) { s in line(s) }
             // While another step's list is open the list comes straight
-            // under the steps, the amount after it is chosen (prd §2076).
+            // under the steps, the amount after it is chosen.
             if !steps.contains(where: { $0.on && $0.id != "amount" }),
                let a = steps.first(where: { $0.id == "amount" }) {
                 MovePadAmount(text: a.value ?? "0", placeholder: a.value == nil || (a.on && !a.answered),
@@ -155,7 +155,7 @@ struct MoveReceiptSteps: View {
                               unit: a.on ? a.accessory : nil,
                               note: a.on ? a.fieldNote : a.note.map { (text: $0, ink: DS.textSecondary) },
                               cover: a.cover,
-                              // One column of leads down the pad (prd §2076, "A2"): the
+                              // One column of leads down the pad ("A2"): the
                               // amount's unit, small in its disc, under From's mark.
                               lead: pair.count >= 2 ? pair.first?.mark ?? steps.first { $0.id == "token" }?.mark : nil,
                               restInset: MovePad.inset, action: a.act)
@@ -203,7 +203,7 @@ struct MoveReceiptSteps: View {
     static let placeMarks = ["Aztec": "brand-aztec", "Privacy Pools": "brand-privacy-pools",
                              "Railgun": "brand-railgun", "Tacit": "brand-tacit"]
 
-    /// **FROM IS THE TOKEN (prd §2076 item 8; user, 2026-12-05: "this from and
+    /// **FROM IS THE TOKEN (user, 2026-12-05: "this from and
     /// token also seems like could be cobined?").** Where From names a private
     /// place and a Token step follows, they are one pill: the token, the
     /// place's mark its badge, and a tap goes back to Send's one list, which
@@ -234,7 +234,7 @@ struct MoveReceiptSteps: View {
         else { return steps }
         let symbol = value.components(separatedBy: " · ").first ?? value
         // The place's own coin (TAC on Tacit, AZTEC on Aztec) is already its
-        // mark: one logo, never the same one twice (prd §2076 item 15).
+        // mark: one logo, never the same one twice.
         let own = Self.ownCoins[from.value ?? ""] == symbol.uppercased()
         let pill = MoveDeckStep(id: "from", word: from.word, answered: true, value: symbol,
                                 mark: MoveRowMark(token: token.mark?.token ?? symbol, network: own ? nil : place),
@@ -266,7 +266,7 @@ struct MoveReceiptSteps: View {
     }
 }
 
-/// **THE RECEIPT'S PAGE (prd §1931).** The verb's name, its lines, what the
+/// **THE RECEIPT'S PAGE.** The verb's name, its lines, what the
 /// open line asks down to the foot, and the foot. No panel.
 struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
     let title: String
@@ -279,13 +279,13 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
     /// where the receipt ends.
     var paper = false
     let back: () -> Void
-    /// A second word beside back: Add another (prd §1952, as Send's §1931).
+    /// A second word beside back: Add another (as Send's §1931).
     var lead: AnyView? = nil
-    /// A title that is a choice, Earn's Deposit · Withdraw (prd §1934), in
-    /// the title's place; Earn drew the whole deck by hand for it (§1992).
+    /// A title that is a choice, Earn's Deposit · Withdraw, in
+    /// the title's place; Earn drew the whole deck by hand for it.
     var header: AnyView? = nil
     /// Done folds the page down into Activity (`MoveDone.fold`), as public
-    /// Send's does (prd §1935).
+    /// Send's does.
     var folding = false
     @ViewBuilder let lines: () -> Lines
     @ViewBuilder let content: () -> Content
@@ -363,9 +363,9 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
     }
 }
 
-// MARK: - The deck's bodies, one set for every move (prd §1992)
+// MARK: - The deck's bodies, one set for every move
 
-/// **ONE BODY PER KIND, NEVER DRAWN BY HAND (prd §1992, user, 2026-11-26:
+/// **ONE BODY PER KIND, NEVER DRAWN BY HAND (user, 2026-11-26:
 /// "how do we make sure ALL of our move confirmations, receipts, etc follow
 /// same template. it seems like they drift").** What stands under a deck's
 /// lines is keys, a scroll (a list or the receipt) or where the move stands,
@@ -388,7 +388,7 @@ struct MoveDeckKeys<Content: View>: View {
 /// **EVERY FIELD ON MOVE IS ONE BAR (user, 2026-12-07: "make sure nothing
 /// is handrolled").** Public Swap's search, Railgun's, and the private
 /// pages' address fields drew three shapes: one well, the entry well Apps'
-/// field stands on (prd §708).
+/// field stands on.
 extension View {
     func moveFieldBar() -> some View {
         padding(.horizontal, DS.Space.s3)
@@ -397,7 +397,7 @@ extension View {
     }
 }
 
-/// **PASTE AN ADDRESS IS ONE ROW ON EVERY MOVE PAGE (prd §2019; user,
+/// **PASTE AN ADDRESS IS ONE ROW ON EVERY MOVE PAGE (user,
 /// 2026-12-07: "make sure nothing is handrolled").** Its glyph in the mark
 /// column, its words where every row's words start, in the pick's ink (an
 /// Aztec page's own).
@@ -518,7 +518,7 @@ struct MoveDeckStatus<Sentence: View, Content: View>: View {
     }
 }
 
-/// The receipt's facts: rows in the lists' own shape (prd §2065), the value
+/// The receipt's facts: rows in the lists' own shape, the value
 /// over its grey word. A finished move's sheet keeps its lines (`lines`).
 struct MoveDeckFacts: View {
     struct Fact {
@@ -557,7 +557,7 @@ struct MoveDeckFacts: View {
     }
 }
 
-/// **THE STEPS ARE SEGMENTS ON A TRACK (prd §1916, user, 2026-11-19, of
+/// **THE STEPS ARE SEGMENTS ON A TRACK (user, 2026-11-19, of
 /// five mocked step titles: "i like C", then of C against a pill per step:
 /// segments, since the verb's kinds are pills right above).** One dark track
 /// the deck's width, a segment per step at equal widths, the open one on a
@@ -613,7 +613,7 @@ struct MoveDeckSteps: View {
     }
 }
 
-/// **AFTER THE HOLD THE TRACK IS WHERE IT IS (prd §1917).** The steps' own
+/// **AFTER THE HOLD THE TRACK IS WHERE IT IS.** The steps' own
 /// track, its segments now the move's stages: one reached wears a tick and
 /// the lighter fill, the one under way the pick's ink, the rest grey. Never
 /// a control: nothing in it takes a touch.
@@ -701,7 +701,7 @@ struct MoveDeckKinds: View {
     }
 }
 
-/// **ONE ROW FOR EVERY LIST (prd §1899 item 1).** A lead in its column, the
+/// **ONE ROW FOR EVERY LIST.** A lead in its column, the
 /// name over a grey line, the figure trailing. A row that cannot be picked is
 /// dimmed and takes no tap.
 struct MoveDeckRowLabel<Lead: View>: View {
@@ -712,7 +712,7 @@ struct MoveDeckRowLabel<Lead: View>: View {
     var nameInk: Color = DS.textPrimary
     var picked = false
     /// A list's row keeps the deck's pitch; Receive's places and doors keep
-    /// one even gap instead (prd §1901 item 4).
+    /// one even gap instead.
     var minHeight: CGFloat = MoveDeck.rowHeight
     @ViewBuilder let lead: () -> Lead
 
@@ -742,7 +742,7 @@ struct MoveDeckRowLabel<Lead: View>: View {
     }
 }
 
-/// **MOVE'S OWN KEYPAD (prd §1897 item 4).** Digits, the point and delete in
+/// **MOVE'S OWN KEYPAD.** Digits, the point and delete in
 /// three centred columns, the sums as the first row; the figure is typed into
 /// the sentence. Every key goes through one grammar, so a figure that cannot
 /// be expressed is refused and the previous one stands.
@@ -752,13 +752,13 @@ struct MoveKeypad: View {
     var places: Int = 2
     var disabled = false
     /// A key's height: the deck's, or less where the hero figure and its
-    /// token row stand over the keys (prd §1917).
+    /// token row stand over the keys.
     var keyHeight: CGFloat = MoveDeck.keyHeight
-    /// **BIG DIGITS (prd §1931, user: "definitely 1. big digits").**
+    /// **BIG DIGITS (user: "definitely 1. big digits").**
     var big = false
 
     private static let digits = ["1", "2", "3", "4", "5", "6", "7", "8", "9"]
-    /// **A REFUSED KEY KNOCKS (prd §1935):** a digit the figure cannot take
+    /// **A REFUSED KEY KNOCKS:** a digit the figure cannot take
     /// (past the unit's places, a second point) shakes the key once.
     @State private var refused: String?
     @State private var knocks = 0
@@ -784,7 +784,7 @@ struct MoveKeypad: View {
     static func fit(_ h: CGFloat, _ f: CGFloat) -> CGFloat { max(DS.Hit.min, (h * f).rounded()) }
 
     private func grid(_ keyHeight: CGFloat) -> some View {
-        // **ONE GRID WITH THE SUMS (prd §2019, the polish pass):** the
+        // **ONE GRID WITH THE SUMS (the polish pass):** the
         // columns part by the sums' own gap, so each key stands under its
         // sum (they sat 4pt inside them).
         let columns = Array(repeating: GridItem(.flexible(), spacing: MoveReceipt.gap), count: 3)
@@ -804,17 +804,17 @@ struct MoveKeypad: View {
         } label: {
             Group {
                 if delete {
-                    // At the digits' stroke, not heavier (prd §2019).
+                    // At the digits' stroke, not heavier.
                     Image(systemName: "delete.backward").dsGlyph(.feature, weight: .light)
                         .scaleEffect(big ? 1.15 : 1)
                 } else if label == "." {
-                    // **THE POINT STANDS IN THE MIDDLE (prd §2019):** drawn
+                    // **THE POINT STANDS IN THE MIDDLE:** drawn
                     // as a dot, centred like a digit, never on the baseline.
                     Circle().frame(width: big ? 7 : 6, height: big ? 7 : 6)
                 } else if big {
                     Text(verbatim: label).dsText(.heading40).fontWeight(.semibold)
                 } else {
-                    // A key's figure is the sentence's (prd §1916).
+                    // A key's figure is the sentence's.
                     Text(verbatim: label).dsText(MoveSentence.rung).fontWeight(.regular)
                 }
             }
@@ -824,7 +824,7 @@ struct MoveKeypad: View {
             .shake(on: refused == label ? knocks : 0)
         }
         .buttonStyle(PressSpring())
-        // **HOLD DELETE TO CLEAR (prd §1935):** the hold wins over the key's
+        // **HOLD DELETE TO CLEAR:** the hold wins over the key's
         // tap; a short press still deletes one.
         .highPriorityGesture(LongPressGesture(minimumDuration: 0.45).onEnded { _ in
             guard !text.isEmpty, !disabled else { return }
@@ -871,7 +871,7 @@ struct MoveKeypad: View {
     }
 }
 
-/// **HOLD TO ACT (prd §1897 item 7).** The foot's one word at the right of the
+/// **HOLD TO ACT.** The foot's one word at the right of the
 /// back chevron. Held, it fills from the left in the act's ink; let go early
 /// and it empties; full, it acts. VoiceOver acts at once.
 struct MoveHoldWord: View {
@@ -1111,12 +1111,12 @@ enum MoveDone {
     }
 }
 
-/// **THE FOOT (prd §1897 item 7).** The back chevron at the left edge, one
+/// **THE FOOT.** The back chevron at the left edge, one
 /// word at the right: nothing else, and no slab.
 struct MoveDeckFoot<Word: View>: View {
     var backDisabled = false
     let back: (() -> Void)?
-    /// A second word beside back: Add another (prd §1931).
+    /// A second word beside back: Add another.
     var lead: AnyView? = nil
     @ViewBuilder let word: () -> Word
 
@@ -1155,7 +1155,7 @@ struct MoveDeckFoot<Word: View>: View {
     }
 }
 
-/// **ADD ANOTHER, BESIDE BACK (prd §1931, §1952).** One line; on a foot too
+/// **ADD ANOTHER, BESIDE BACK.** One line; on a foot too
 /// narrow for it beside the act, its "+" alone (`moveFootCompact`).
 struct MoveAddAnotherWord: View {
     let hint: Text
@@ -1205,7 +1205,7 @@ extension EnvironmentValues {
 }
 
 extension View {
-    /// **LISTS GO UNDER THE FOOT (prd §1904 item 9, user: "i don't want the
+    /// **LISTS GO UNDER THE FOOT (user: "i don't want the
     /// scrolling lists to feel like they hit a hard black wall at the
     /// bottom").** The body runs on under the foot, its scroll inset by the
     /// foot so the last row can rise above it, and fades out as it passes
@@ -1223,7 +1223,7 @@ extension View {
 }
 
 
-/// **A CHOICE AT HOME'S APP-ICON SIZE (prd §1904 item 11, user: "i really
+/// **A CHOICE AT HOME'S APP-ICON SIZE (user: "i really
 /// liked seeing the tokens as icons in horizontal rows … why not make them
 /// the size of the app icons on home screen?").** Home's circle and column
 /// (`DSHomeCircleMetrics`): the face, its name under it, a grey line under
@@ -1254,7 +1254,7 @@ struct MoveDeckTile<Face: View>: View {
                     // ring (user, 2026-11-19: "redline should go under badge").
                     .background(Circle().strokeBorder(DS.moveInk, lineWidth: 2).opacity(picked ? 1 : 0))
                     .accessibilityHidden(true)
-                // **ONE CAPTION SIZE UNDER EVERY FACE (prd §1916):** 15, the
+                // **ONE CAPTION SIZE UNDER EVERY FACE:** 15, the
                 // size at which "Coinbase" fits its column, so no name is
                 // shrunk to fit while its neighbour is not.
                 // One word never breaks inside itself ("DoorDas / h", walked
@@ -1309,16 +1309,16 @@ struct MoveTokenChoice: Identifiable {
     /// What it earns today ("4.8%"), after the network on its line (prd
     /// §1958): Earn's rows differ by rate, so the rate is on the choice.
     var rate: String?
-    /// **WHERE IT GOES, NOT WHICH NETWORK (prd §1972):** Earn names the
+    /// **WHERE IT GOES, NOT WHICH NETWORK:** Earn names the
     /// place ("Aave", "Olla") after the rate, and the network moves to the
     /// badge on the mark, so token, rate, place and balance fit one line.
     var place: String?
     /// The grey line in place of the network, when a side head already
-    /// names it: the amount, as Holdings' rows (prd §1988).
+    /// names it: the amount, as Holdings' rows.
     var line: String?
     var picked = false
     var dim = false
-    /// **A DOOR, NOT A DEAD ROW (prd §2000):** where there is nothing to
+    /// **A DOOR, NOT A DEAD ROW:** where there is nothing to
     /// move, the trailing word says the way in ("Swap for it") and the row
     /// is that door. A verb, so it wears `DS.moveInk`, never the money
     /// column's grey (design pass D26, owner, 2026-12-10).
@@ -1336,18 +1336,18 @@ struct MoveTokenPlace: Identifiable {
     let id: String
     /// Drawn only when the list holds more than one place or network.
     var title: String?
-    /// **PUBLIC OR PRIVATE (prd §1985), as Home and Holdings group money:**
+    /// **PUBLIC OR PRIVATE, as Home and Holdings group money:**
     /// the group's word stands once above its places, each place's name
     /// under it in grey, as Holdings' Tacit or Privacy Pools.
     var group: String?
     var ink: Color = DS.textPrimary
     /// A line the place keeps under its title, whatever else is shown
-    /// ("Aztec to Aztec only", prd §1898 item 4).
+    /// ("Aztec to Aztec only").
     var rule: String?
     let choices: [MoveTokenChoice]
-    /// "3 more pools": the rest of a long place, shown on a tap (prd §2000).
+    /// "3 more pools": the rest of a long place, shown on a tap.
     var more: (words: String, act: () -> Void)? = nil
-    /// **A PLACE THAT FOLDS (prd §2016):** its mark (an asset's name), the
+    /// **A PLACE THAT FOLDS:** its mark (an asset's name), the
     /// grey word beside its name and what it holds, as From's row draws a
     /// place. Read only by a grid that `folds`.
     var mark: String? = nil
@@ -1358,14 +1358,14 @@ struct MoveTokenPlace: Identifiable {
     var total: String? = nil
 }
 
-/// **EVERY TOKEN LIST IN MOVE IS THIS ONE (prd §1910, user, 2026-11-19: "make
+/// **EVERY TOKEN LIST IN MOVE IS THIS ONE (user, 2026-11-19: "make
 /// it consistent", "it shouldn't be hand rolled on any screen in move").** A
 /// token and its network are one pick: each place under its title, each
-/// token Home's own row (`TokenRowLabel`, prd §1917). No Move screen lays a
+/// token Home's own row (`TokenRowLabel`). No Move screen lays a
 /// token list out by hand (`move-token-grid-audit.py`).
 struct MoveTokenGrid: View {
     let places: [MoveTokenPlace]
-    /// **PLACES FOLD (prd §2016, user, 2026-11-28: "for choosing token its
+    /// **PLACES FOLD (user, 2026-11-28: "for choosing token its
     /// that i have a long list", "like it is on our home page. public title
     /// then base ethereum robinhood then private title and those places which
     /// are tap to open").** Each place is a row: its mark, name, word and
@@ -1382,10 +1382,10 @@ struct MoveTokenGrid: View {
 
     var body: some View {
         let shown = places.filter { !$0.choices.isEmpty }
-        // **NO NETWORK TITLES (prd §1916):** a face's badge says its network,
+        // **NO NETWORK TITLES:** a face's badge says its network,
         // so a place is one grid in the order its caller gives (by worth).
         // A place's title only where there are two places.
-        // A folding list names its one place too (prd §2030): Swap's second
+        // A folding list names its one place too: Swap's second
         // list on one network is still "Public" over that network's line.
         let titled = shown.count > 1 || (folds && shown.contains { $0.group != nil })
         // **ONE FLIGHT KEY, ONE ROW (2026-11-25, user: "some of the tokens
@@ -1407,13 +1407,13 @@ struct MoveTokenGrid: View {
                 let grouped = shown.contains { $0.group != nil }
                 let folding = folds && titled && grouped && !allOpen
                 let isOpen = !folding || !shut.contains(place.id)
-                // Home's side head (prd §1917): bold, a label; the group's
-                // word when places are grouped (prd §1985), else the place's.
+                // Home's side head: bold, a label; the group's
+                // word when places are grouped, else the place's.
                 let head: (String, Color)? = !titled ? nil
                     : grouped ? place.group.flatMap { g in n == 0 || shown[n - 1].group != g ? (g, DS.textPrimary) : nil }
                     : place.title.map { ($0, place.ink) }
                 if let head {
-                    // The list's head, as `listHeader` draws it (prd §2019).
+                    // The list's head, as `listHeader` draws it.
                     // A group's word is the pad's word, grey (user,
                     // 2026-12-06: "the pad and the list below it don't
                     // seem to go together"); a place's own title keeps its ink.
@@ -1591,7 +1591,7 @@ struct MoveTokenGrid: View {
         .accessibilityAddTraits(lone?.picked == true ? [.isButton, .isSelected] : .isButton)
     }
 
-    /// **HOME'S ROW, NOT A TILE (prd §1917, amending §1904 item 11 and
+    /// **HOME'S ROW, NOT A TILE (amending §1904 item 11 and
     /// §1910's tiles; user, 2026-11-20, of tiles against rows: "i liked that
     /// we had token horizontal rows but understand its probably better on
     /// vertical rows").** The network is a word under the symbol, never a
@@ -1611,7 +1611,7 @@ struct MoveTokenGrid: View {
     }
 }
 
-/// Five across, Home's app row folded into rows (prd §1904 item 11).
+/// Five across, Home's app row folded into rows.
 struct MoveDeckGrid<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
@@ -1624,11 +1624,11 @@ struct MoveDeckGrid<Content: View>: View {
     }
 }
 
-/// The keys' caret in the sentence (prd §1904 item 3): the pick's ink, the
+/// The keys' caret in the sentence: the pick's ink, the
 /// figure's height, blinking unless Reduce Motion is on.
 struct MoveCaret: View {
     var ink: Color = DS.moveInk
-    /// The sentence's, or the field's smaller one (prd §1989).
+    /// The sentence's, or the field's smaller one.
     var width: CGFloat = 3
     var height: CGFloat = 34
     @Environment(\.accessibilityReduceMotion) private var still
@@ -1651,14 +1651,14 @@ struct MoveCaret: View {
 }
 
 
-/// Whether the act's word is being held, for the sentence to fill with it
-/// (prd §1904 item 6). One hold at a time: one Move page is up.
+/// Whether the act's word is being held, for the sentence to fill with it.
+/// One hold at a time: one Move page is up.
 @MainActor @Observable final class MoveHoldState {
     static let shared = MoveHoldState()
     var held = false
 }
 
-/// **THE HOLD FILLS THE SENTENCE (prd §1904 item 6).** While the act is
+/// **THE HOLD FILLS THE SENTENCE.** While the act is
 /// held the sentence turns the pick's ink left to right, at the hold's own
 /// pace; let go early and it drains. Reduce Motion fills it at once.
 struct MoveHoldFill: ViewModifier {
@@ -1690,7 +1690,7 @@ extension View {
     func moveHoldFill() -> some View { modifier(MoveHoldFill()) }
 }
 
-/// **THE STEPS TICK UNDER THE RECEIPT (prd §2068).** While a public move
+/// **THE STEPS TICK UNDER THE RECEIPT.** While a public move
 /// runs, the receipt stays where Ready drew it and its three steps stand
 /// under it in the receipt's rows: Sign, Send, Arrive, each a circle to
 /// come, a spinner while it runs, a tick once done. Done folds them into

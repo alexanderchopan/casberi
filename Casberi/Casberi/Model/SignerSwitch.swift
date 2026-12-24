@@ -1,6 +1,6 @@
 import Foundation
 
-/// **ANOTHER WALLET FOR THE CO-SIGNER (prd §1644, user: "rainbow isn't
+/// **ANOTHER WALLET FOR THE CO-SIGNER (user: "rainbow isn't
 /// loading signature for my co-signer … i can't change wallet and so am
 /// stuck").** The pure half of the Signer sheet's way out of one wallet:
 /// which wallet doors a pairing gets, what a kept session's ending does to
@@ -27,7 +27,7 @@ enum SignerSwitch {
     /// Coinbase Wallet) lists no link, and opens over Coinbase's documented
     /// `cbwallet://wc?uri=`; OKX lists `okex://main` (the OKX app) and
     /// `okxwallet://main` (OKX Wallet), one row whichever is installed.
-    /// UNMEASURED (§780b): whether each opens onto the pairing is settled on
+    /// UNMEASURED: whether each opens onto the pairing is settled on
     /// a phone.
     static let wallets = [Wallet(name: "Base", scheme: "cbwallet"),
                           Wallet(name: "Ambire", scheme: "ambire"),
@@ -40,7 +40,7 @@ enum SignerSwitch {
 
     /// The wallet a session's peer names itself as ("MetaMask Wallet",
     /// "Coinbase Wallet", "Rainbow"), so the co-signer's own wallet can be
-    /// opened onto a fresh pairing with no tap (prd §1700l item 12); nil for
+    /// opened onto a fresh pairing with no tap; nil for
     /// one not in `wallets`.
     static func wallet(peerName: String) -> Wallet? {
         let name = peerName.lowercased()
@@ -98,7 +98,7 @@ enum SignerSwitch {
 
     /// Whether the same ask goes on over a fresh pairing in the same sheet:
     /// the person chose another wallet, or a session kept from before is
-    /// gone (prd §1601). A fresh pairing that is gone at once is not chased.
+    /// gone. A fresh pairing that is gone at once is not chased.
     static func pairsAfresh(_ end: End, kept: Bool) -> Bool {
         switch end {
         case .switched: true

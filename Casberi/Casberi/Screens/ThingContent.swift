@@ -56,7 +56,7 @@ enum ProseLinks {
 enum ThingChart {
     case token(chain: String, address: String)
     case stock(ticker: String)
-    /// A coin followed by its CoinPaprika id (prd §1250).
+    /// A coin followed by its CoinPaprika id.
     case coin(id: String)
     /// A watched token with NO resolvable Dexscreener route but a real
     /// `TokenPulse` entry already in memory (2026-08-11) — currently only
@@ -106,18 +106,18 @@ enum ThingChart {
 /// with its waveform. Everything here renders only what the record actually
 /// holds; nothing is fabricated.
 struct ThingContentView: View {
-    /// The sheet's box draws this link already (prd §1258).
+    /// The sheet's box draws this link already.
     @Environment(\.linkInBox) private var linkInBox
     /// What the sheet's box already drew (the redundancy sweep, 2026-10-16):
     /// the body under the tiles never draws it again.
     @Environment(\.sheetBoxDrawn) private var boxDrawn
     let thing: Thing
 
-    /// Whether the article arm draws its picture (prd §882). The sheet's
+    /// Whether the article arm draws its picture. The sheet's
     /// `ArticleSheetHead` draws an article's picture as the lead, so the sheet
     /// passes `false` wherever that head is drawn; every other caller keeps it.
     var articleArt: Bool = true
-    /// Whether a mail draws its sender (prd §894) — the sheet's head does now.
+    /// Whether a mail draws its sender — the sheet's head does now.
     var mailSender: Bool = true
 
     /// True when the `.link` branch below resolves to the LinkPreviewCard,
@@ -165,7 +165,7 @@ struct ThingContentView: View {
             .string(from: NSNumber(value: value))
     }
 
-    /// ONE formatter per currency, not one per call (PERF, prd §628). This is
+    /// ONE formatter per currency, not one per call (PERF). This is
     /// read from `kindSwitch`, a body, so a product row rebuilt a `.currency`
     /// `NumberFormatter` on every render.
     ///
@@ -206,7 +206,7 @@ struct ThingContentView: View {
         // summary block pads its own top.
         VStack(alignment: .leading, spacing: 0) {
             kindContent
-            // An article owns its lede (2026-09-12, prd §709): a fetched body
+            // An article owns its lede (2026-09-12): a fetched body
             // LEADS with the page's description, so appending the summary
             // under it drew the same paragraph twice. `ArticleBody` draws the
             // summary itself when it has no body to draw.
@@ -221,7 +221,7 @@ struct ThingContentView: View {
         .textSelection(.enabled)
     }
 
-    /// What a `.link` row LEADS with, decided once (2026-09-12, prd §709).
+    /// What a `.link` row LEADS with, decided once (2026-09-12).
     ///
     /// The `.link` arm was an if/else chain that drew as it decided, which
     /// was fine until the sheet needed the answer twice: the article arm
@@ -249,7 +249,7 @@ struct ThingContentView: View {
     /// condition by its own opening and pins both halves.
     private var linkShape: LinkShape { Self.linkShape(for: thing) }
 
-    /// Whether a thing reads as an ARTICLE (prd §882) — the one answer the
+    /// Whether a thing reads as an ARTICLE — the one answer the
     /// sheet and this view share, so the sheet's article head can never be
     /// drawn over a body this view would draw as something else.
     static func readsAsArticle(_ thing: Thing) -> Bool {
@@ -322,7 +322,7 @@ struct ThingContentView: View {
                     TokenPulseChartContent(thing: thing, ref: ref)
                 }
             case .article(let door):
-                // THE ARTICLE (2026-08-21, prd §455; widened 2026-09-08, §645
+                // THE ARTICLE (2026-08-21; widened 2026-09-08, §645
                 // pass 1): the sheet draws the words the app holds.
                 //
                 // THE PICTURE, THE WORDS, THEN THE DOOR (2026-09-12, prd
@@ -344,7 +344,7 @@ struct ThingContentView: View {
                     ArticleDoor(url: door)
                 }
             case .card(let url):
-                // A sheet whose box already draws the link (prd §1258) names
+                // A sheet whose box already draws the link names
                 // it under Details; the card would say it twice.
                 if !linkInBox {
                     LinkPreviewCard(url: url, storedImageURL: thing.previewImageURL)
@@ -364,7 +364,7 @@ struct ThingContentView: View {
                 EmptyView()
             }
         case .product:
-            // NOTE (prd §368): the thing SHEET no longer reaches this branch.
+            // NOTE: the thing SHEET no longer reaches this branch.
             // `PurchaseStage` gives every `.product` a watch reading, and
             // `ThingSheetView` turns `contentShown` off for one — the card
             // above it already leads with this art at size and states the
@@ -402,7 +402,7 @@ struct ThingContentView: View {
                     .padding(.bottom, DS.Space.s3)
             }
         case .chat:
-            // Only a real TRANSCRIPT reaches here now (prd §363) — a chat
+            // Only a real TRANSCRIPT reaches here now — a chat
             // whose content genuinely is a conversation. A post-kind `.chat` — a
             // cast, a skeet, a note — is caught by the shape branch above,
             // which is where the 2026-07-16 ruling moved to: a post is one
@@ -427,11 +427,11 @@ struct ThingContentView: View {
             // poster heal landed (2026-08-17): a video now carries
             // `previewImageData` like any picture, so the branch below would
             // claim it and draw the file as a still nothing could play.
-            if let size = StoredPixels.probe(thing) {   // decoded once, off main — prd §626
+            if let size = StoredPixels.probe(thing) {   // decoded once, off main
                 StoredPicture(thing, size: size) { image in
                     FilePictureContent(image: image)
                 }
-                // The name, size and folder BENEATH the picture (prd §365) —
+                // The name, size and folder BENEATH the picture —
                 // the delivery anatomy. Before this an image file drew its
                 // pixels and nothing else, so the one row in the corpus that
                 // could say where a file came from said nothing; a non-image
@@ -451,7 +451,7 @@ struct ThingContentView: View {
                 FileChip(name: thing.title, note: thing.content)
             }
         case .event:
-            // A moment with a clock (prd §365). A WORKOUT leads with what it
+            // A moment with a clock. A WORKOUT leads with what it
             // measured and puts the clock beneath — a run is its distance
             // first — while an event or a booking leads with when it is. Both
             // are the same stub; only the order differs, because for one of
@@ -461,12 +461,12 @@ struct ThingContentView: View {
             MomentStub(start: thing.capturedAt, end: thing.endAt,
                        facts: thing.factList.filter { $0.action != .metric })
         case .contact:
-            // Was `default:` — grey prose (prd §365).
+            // Was `default:` — grey prose.
             PersonCard(name: thing.title, facts: thing.factList,
                        photo: thing.previewImageData, headDrawn: boxDrawn.person)
         case .accessory:
             // Was `default:` — grey prose, identical whether the accessory was
-            // reachable or not (prd §365).
+            // reachable or not.
             AccessoryCard(title: thing.title, facts: thing.factList)
         case .mail:
             // Real inbox mail (MailBridge) carries no body — `content` is
@@ -480,7 +480,7 @@ struct ThingContentView: View {
             MailContentView(thing: thing, showsSender: mailSender)
         case .reminder:
             if let due = thing.dueAt {
-                // The same stub an event gets (prd §365), keeping the one
+                // The same stub an event gets, keeping the one
                 // thing `ReminderDueRow` did that nothing else did: an overdue
                 // deadline READS as overdue rather than as a date with a red
                 // word after it.
@@ -499,14 +499,14 @@ struct ThingContentView: View {
             if !thing.content.isEmpty { CommandCard(text: thing.content) }
         default:
             // Privacy Pools deposits carry their anonymity-set cover on
-            // `enrichedText` (prd §228). The global rule keeps `enrichedText`
+            // `enrichedText`. The global rule keeps `enrichedText`
             // retrieval-only, but here it IS the payoff — how much privacy the
             // deposit has — so this one source shows it, above the receipt URL.
             // Only deposits set it; alerts and ragequits leave it nil.
-            // Peer fills carry the same idea (prd §237): what you actually
+            // Peer fills carry the same idea: what you actually
             // paid vs. market, decoded off the fill's own IntentSignaled event
             // and otherwise thrown away. Same exception, same reasoning.
-            // Railgun unshields carry the same shape (prd §268): the sender is
+            // Railgun unshields carry the same shape: the sender is
             // private BY DESIGN, so the row can't say who paid — and that one
             // sentence is the fact a reader most needs and would otherwise get
             // wrong, which is exactly the bar this exception was written for.
@@ -593,13 +593,13 @@ private struct ScreenshotContent: View {
     let stored: Data?
     @State private var image: UIImage?
     /// The picture's own shape (height over width), read off the Photos asset
-    /// before its pixels arrive so the frame never changes shape (prd §885).
+    /// before its pixels arrive so the frame never changes shape.
     @State private var aspect: CGFloat?
 
     var body: some View {
         Group {
             if image != nil || aspect != nil {
-                // BIG (prd §885): the column's width at the picture's own
+                // BIG: the column's width at the picture's own
                 // shape, capped — see `SheetPicture`.
                 SheetPicture(image: image, aspect: aspect)
             } else {
@@ -625,7 +625,7 @@ private struct ScreenshotContent: View {
         .task { await load() }
     }
 
-    /// WHY THE PICTURE ISN'T HERE, said accurately (prd §365, F5).
+    /// WHY THE PICTURE ISN'T HERE, said accurately (F5).
     ///
     /// This box used to read **"In your photos"** for all four of its causes —
     /// access denied, access limited and this shot not among the shared ones,
@@ -665,7 +665,7 @@ private struct ScreenshotContent: View {
         }
         // The asset's shape first — its pixel size is on the fetched record,
         // so the frame is right before either image lands. The stored copy is
-        // a centre crop (prd §889), so its own shape is only the fallback.
+        // a centre crop, so its own shape is only the fallback.
         let asset = Self.asset(assetID)
         if let asset, asset.pixelWidth > 0 {
             aspect = CGFloat(asset.pixelHeight) / CGFloat(asset.pixelWidth)
@@ -687,7 +687,7 @@ private struct ScreenshotContent: View {
         options.deliveryMode = .highQualityFormat
         options.isNetworkAccessAllowed = true   // iCloud-optimized originals
         // The column's width at 3× — the picture now fills it, and the old
-        // 800×800 box drew a phone screenshot 369 pixels wide (prd §885).
+        // 800×800 box drew a phone screenshot 369 pixels wide.
         let width: CGFloat = 1200
         PHImageManager.default().requestImage(
             for: asset,
@@ -724,7 +724,7 @@ private struct ScreenshotContent: View {
 private struct FilePictureContent: View {
     let image: UIImage
     var body: some View {
-        // The same big frame a screenshot takes (prd §885).
+        // The same big frame a screenshot takes.
         SheetPicture(image: image,
                      aspect: image.size.height / max(image.size.width, 1))
             .padding(.horizontal, DS.Space.s4)
@@ -737,7 +737,7 @@ private struct FilePictureContent: View {
 /// read as hollow. Loads the same PHAsset ScreenshotContent already shows and
 /// shares the real photo instead. One implementation, used by both the thing
 /// sheet's Share row and the Feed row's swipe-to-share.
-/// The URL a row's share menu offers, found ONCE per row (prd §628).
+/// The URL a row's share menu offers, found ONCE per row.
 ///
 /// `ThingShareLink` lives inside every feed row's `.contextMenu`, whose
 /// builder is non-escaping — so its body ran per row per body evaluation,
@@ -793,7 +793,7 @@ struct ThingShareLink<Label: View>: View {
                           preview: SharePreview(thing.title, image: Image(uiImage: screenshotImage))) {
                     label()
                 }
-            } else if let url = ShareTargetMemo.url(for: thing) {   // found once — prd §628
+            } else if let url = ShareTargetMemo.url(for: thing) {   // found once
                 ShareLink(item: url) { label() }
             } else {
                 ShareLink(item: shareText, subject: Text(thing.title)) { label() }
@@ -891,8 +891,7 @@ private struct LinkPreviewCard: View {
                     // card's width — a bare scaledToFill's ideal size would
                     // stretch the whole card past the screen on a wide
                     // banner (the ZStack-expansion gotcha, same fix). The
-                    // picture keeps its own clip; the words stand on nothing
-                    // (prd §782).
+                    // picture keeps its own clip; the words stand on nothing.
                     Color.clear
                         .frame(height: 140)
                         .overlay(Image(uiImage: image).resizable().scaledToFill())
@@ -928,7 +927,7 @@ private struct LinkPreviewCard: View {
     }
 
     /// The page's title and art, downsampled for a banner — shared with the
-    /// video poster (prd §1092), so a YouTube link's picture is read exactly
+    /// video poster, so a YouTube link's picture is read exactly
     /// as its card's always was.
     static func read(url: URL, stored storedImageURL: String?, maxSide: CGFloat = 280) async -> (title: String?, image: UIImage?) {
         // The demo's bundled art, and its wall (2026-08-12). Two separate
@@ -975,7 +974,7 @@ private struct LinkPreviewCard: View {
     }
 }
 
-/// The way out to the page, AFTER the words (2026-09-12, prd §709).
+/// The way out to the page, AFTER the words (2026-09-12).
 ///
 /// One row in the app's own door grammar (`DSDoorRow`), naming the host, so
 /// "Read on theverge.com" is a sentence and not a button labelled Open. It is
@@ -1001,7 +1000,7 @@ struct ArticleDoor: View {
 
 /// The source's own abstract, as `summaryBlock` has always drawn it — ONE
 /// view, because `ArticleBody` draws the same lede when it has no body to
-/// draw (2026-09-12, prd §709), and two spellings of one paragraph drift.
+/// draw (2026-09-12), and two spellings of one paragraph drift.
 struct ThingSummaryText: View {
     let text: String
 
@@ -1090,7 +1089,7 @@ private extension UIImage {
 }
 
 /// Chat content reads as a conversation — one paragraph at a time, separated
-/// by air, never a bubble plate (prd §782). No speakers are invented; the
+/// by air, never a bubble plate. No speakers are invented; the
 /// record holds text, the shape says chat.
 ///
 /// A long imported transcript (ChatGPT, Claude) used to hard-cut at 6
@@ -1109,7 +1108,7 @@ struct ChatBubbles: View {
         let hiddenCount = paragraphs.count - shown.count
         VStack(alignment: .leading, spacing: DS.Space.s4) {
             ForEach(Array(shown.enumerated()), id: \.offset) { _, line in
-                // WHO SAID IT, over what they said (prd §894): "Ada: …" was
+                // WHO SAID IT, over what they said: "Ada: …" was
                 // one line with the speaker inside it. Yours stand on the
                 // trailing side, as the AI conversation's do.
                 let said = Self.speaker(of: String(line))
@@ -1155,13 +1154,13 @@ struct ChatBubbles: View {
     }
 }
 
-/// A chat with a person, as Messages draws it (prd §1580): every message in a
+/// A chat with a person, as Messages draws it: every message in a
 /// `DSChatBubble`, oldest first, yours on the trailing edge, theirs on the
 /// leading. The side says who, so a one-to-one names nobody; a group names a
 /// sender over the first of their run. The newest stand at the foot, so a
 /// long chat hides its OLDEST behind "Show N earlier", never its newest.
 ///
-/// **Times, runs and what is new (prd §1635).** A chat read live keeps when
+/// **Times, runs and what is new.** A chat read live keeps when
 /// each message was sent (`.sent`, aligned to the last lines): a day and a
 /// time stand over a message that opens a day or follows a pause, a run of
 /// one sender's bubbles tightens its joined corners, and "N new" marks where
@@ -1381,7 +1380,7 @@ struct PersonChatBubbles: View {
 /// `FilesIngest.audio(for:)`). Everything below the transport — the decoded
 /// envelope, the transport itself, the session category — is the same for
 /// both, which is why this took a parameter rather than a second copy.
-/// A voice note's player on its own page (prd §1099): the play key, the
+/// A voice note's player on its own page: the play key, the
 /// waveform you tap to seek, the clock and the speed — the transcript is the
 /// page's words under it, which you can change, so the player draws none.
 struct NoteVoicePlayer: View {
@@ -1403,7 +1402,7 @@ private struct VoiceContent: View {
     /// is — it came from a walk of the folder moments ago, and re-statting it
     /// here would only add a disk read that can block on iCloud.
     var fileURL: URL? = nil
-    /// The note's id, which keys its word times (prd §987). Nil for a
+    /// The note's id, which keys its word times. Nil for a
     /// folder's file, which has no words of its own.
     var noteID: UUID? = nil
 
@@ -1417,15 +1416,15 @@ private struct VoiceContent: View {
     /// peaks and valleys.
     @State private var envelope: [CGFloat]?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// Where playback stands, in seconds (prd §987): polled while playing,
+    /// Where playback stands, in seconds: polled while playing,
     /// set by a seek, kept through a pause, back to zero at the end.
     @State private var position: Double = 0
     /// The recording's length, read off the file with the envelope.
     @State private var length: Double?
-    /// When each word was said (prd §987), from the local cache the heal
+    /// When each word was said, from the local cache the heal
     /// writes. Drawn only over the words it times (`matches`).
     @State private var timeline: VoiceTimeline?
-    /// One speed for every recording, remembered (prd §987).
+    /// One speed for every recording, remembered.
     @AppStorage("voice.playbackRate") private var rate: Double = 1
 
     private var audioURL: URL? {
@@ -1477,7 +1476,7 @@ private struct VoiceContent: View {
                         seek(to: timeline.words[i].start)
                     }
                 } else {
-                    // Every word, however long the note (prd §987): the
+                    // Every word, however long the note: the
                     // eight-line cut dropped the end of anything past a
                     // minute, and a voice note's words are its only text.
                     Text(ProseLinks.rendered(transcript))
@@ -1494,7 +1493,7 @@ private struct VoiceContent: View {
             length = read?.length
             await loadTimeline()
         }
-        // The playhead (prd §987): a twentieth of a second is below what a
+        // The playhead: a twentieth of a second is below what a
         // strip of 32 bars or a spoken word can show. Stops with playback.
         .task(id: playing) {
             guard playing else { return }
@@ -1529,7 +1528,7 @@ private struct VoiceContent: View {
     /// says "audio" without claiming to depict this recording's peaks.
     private static let flatBars = [CGFloat](repeating: 10, count: barCount)
 
-    /// The waveform IS the scrubber (prd §987): the bars already played stand
+    /// The waveform IS the scrubber: the bars already played stand
     /// full, the rest fade, and a tap on a bar seeks there. A tap, not a drag
     /// — a drag inside the sheet's scroll would take the scroll from it
     /// (CLAUDE.md's gotcha); VoiceOver adjusts it five seconds a swipe.
@@ -1539,7 +1538,7 @@ private struct VoiceContent: View {
         return HStack(spacing: Self.barGap) {
             ForEach(Array(bars.enumerated()), id: \.offset) { i, h in
                 // The envelope landing rises from the flat placeholder left
-                // to right, a bar at a time (prd §1199); Reduce Motion lands
+                // to right, a bar at a time; Reduce Motion lands
                 // it at once.
                 Capsule().fill(DS.tint).frame(width: Self.barWidth, height: h)
                     .animation(reduceMotion ? nil : DS.Motion.bubble.delay(Double(i) * 0.014),
@@ -1574,8 +1573,8 @@ private struct VoiceContent: View {
             .opacity(length == nil && !started ? 0 : 1)
     }
 
-    /// 1× · 1.5× · 2×, one tap to the next (prd §987). Ink while at 1×, the
-    /// tint when it is anything else — a state worth seeing (prd §767).
+    /// 1× · 1.5× · 2×, one tap to the next. Ink while at 1×, the
+    /// tint when it is anything else — a state worth seeing.
     private var rateKey: some View {
         Button {
             rate = VoiceLength.next(after: rate)
@@ -1693,7 +1692,7 @@ private struct VoiceContent: View {
     }
 }
 
-/// The transcript, lit as it plays (prd §987): the words already said in the
+/// The transcript, lit as it plays: the words already said in the
 /// primary ink, the word being said in the tint, the rest secondary — and
 /// every word a link to its own moment, so a tap on a word seeks there.
 ///
@@ -1740,11 +1739,11 @@ private struct TimedTranscript: View {
 }
 
 /// A file is a row — name, extension badge, and its note when the record
-/// carries one — standing on nothing (prd §782).
+/// carries one — standing on nothing.
 private struct FileChip: View {
     let name: String
     let note: String
-    /// Under a picture (prd §365): the glyph goes, because the pixels above
+    /// Under a picture: the glyph goes, because the pixels above
     /// have already said what this is far better than a `doc` icon can, and the
     /// note becomes the quiet line rather than the payload.
     var compact = false
@@ -1872,7 +1871,7 @@ private struct MailContentView: View {
                         .lineLimit(10)
                 }
             }
-            // WHY THE SHEET STOPS HERE (prd §365). `MailBridge` stores no body
+            // WHY THE SHEET STOPS HERE. `MailBridge` stores no body
             // — `content` is literally "From <sender>" — so this anatomy was a
             // sender chip on an otherwise blank page, with nothing saying
             // whether the message was empty or merely absent. It is absent, and
@@ -1884,7 +1883,7 @@ private struct MailContentView: View {
                 DSFootnote("The header only — the message is still in Mail.")
             }
         }
-        // The words' column under the sheet's head (prd §894).
+        // The words' column under the sheet's head.
         .padding(.horizontal, showsSender ? DS.Space.s4 : DSRoomChassis.leadInset)
         .padding(.bottom, DS.Space.s3)
     }
@@ -1908,7 +1907,7 @@ private struct CommandCard: View {
     }
 }
 
-// MARK: - The stub: a moment with a clock (2026-08-12, prd §365)
+// MARK: - The stub: a moment with a clock (2026-08-12)
 
 /// A moment, drawn as a ticket stub rather than a formatted string in a label
 /// column — an event, a booking, a workout, a reminder.
@@ -1926,7 +1925,7 @@ private struct CommandCard: View {
 ///
 /// NO PERFORATION, despite the stub idea: build brief §8 bans hairlines with
 /// zero exceptions, and a dashed rule is a line. The two halves separate the
-/// way everything else in this app separates — by air, on no plate (prd §782).
+/// way everything else in this app separates — by air, on no plate.
 private struct MomentStub: View {
     let start: Date
     /// nil when no end is really known — an all-day event, or a kind that has
@@ -2034,7 +2033,7 @@ private struct MomentStub: View {
 /// The rows a `ThingFact` list draws — a label, its value, and (when the value
 /// really is reachable) a tap that hands it off.
 ///
-/// EVERY ACTION IS GATED on `canOpenURL` (prd §275). An unclaimed scheme is
+/// EVERY ACTION IS GATED on `canOpenURL`. An unclaimed scheme is
 /// refused asynchronously by LaunchServices and neither `UIApplication.open`'s
 /// completion nor SwiftUI's `openURL` reports the refusal — which is exactly
 /// how "Open in Photos" could be a disc that did nothing, invisibly, for weeks.
@@ -2044,7 +2043,7 @@ private struct MomentStub: View {
 ///
 /// No dividers between rows: §8 bans hairlines outright, so rows separate by
 /// their own spacing.
-/// Shared with `MomentSheetBlock` (prd §892).
+/// Shared with `MomentSheetBlock`.
 struct FactRows: View {
     let facts: [ThingFact]
     @Environment(\.openURL) private var openURL
@@ -2136,7 +2135,7 @@ private struct MetricBand: View {
     }
 }
 
-// MARK: - The card: something that persists (2026-08-12, prd §365)
+// MARK: - The card: something that persists (2026-08-12)
 
 /// A person, drawn as an identity rather than a sentence.
 ///
@@ -2209,7 +2208,7 @@ private struct PersonCard: View {
             }
             // ONE table, both groups — the ways to reach them first, because
             // that is what the sheet is opened for, then what is true about
-            // them. It stands on no plate (prd §782).
+            // them. It stands on no plate.
             let rows = reachable + standing
             if !rows.isEmpty {
                 FactRows(facts: rows)
@@ -2312,7 +2311,7 @@ private struct TokenChartContent: View {
         return (p, thing.capturedAt)
     }
 
-    /// Following a token was Markets' (prd §1529): no page offers it now.
+    /// Following a token was Markets': no page offers it now.
     private var offersWatch: Bool { false }
 
     /// Liveness guard (build 188 — see `ThingRowKeying.swift`). SwiftUI
@@ -2326,7 +2325,7 @@ private struct TokenChartContent: View {
     }
 
     @ViewBuilder private var liveBody: some View {
-        // In the room's frame (prd §1188): the price in the box, the sheet's
+        // In the room's frame: the price in the box, the sheet's
         // tiles, then the rows.
         if let tiles = boxTiles {
             chart
@@ -2338,7 +2337,7 @@ private struct TokenChartContent: View {
         rows
     }
 
-    /// Watch as the fourth tile in the room's frame (prd §1189), where the
+    /// Watch as the fourth tile in the room's frame, where the
     /// "Follow this token" slab stood: while it is not watched and the token
     /// resolved. The tile drops once it is.
     private var watchKeep: VerbDial.Keep? {
@@ -2406,18 +2405,18 @@ private struct TokenChartContent: View {
     /// other quiet cards rather than as a full sheet row.
     @ViewBuilder private var watchRow: some View {
         if let watchedTitle {
-            // The settled state is a FACT, so a stamp (prd §746) — it wore a
+            // The settled state is a FACT, so a stamp — it wore a
             // full-width faint capsule. It keeps the slab's height, so watching
             // doesn't snap the layout, and it stays a label, not a control.
             DSStamp(word: String(localized: "Following"),
                     weight: .good, glyph: "checkmark")
                 .frame(maxWidth: .infinity, minHeight: DSSlab.height)
         } else if let resolved {
-            // **THE COMPONENT, NOT A HAND-ROLLED CAPSULE (prd §613, 2026-09-05;
+            // **THE COMPONENT, NOT A HAND-ROLLED CAPSULE (2026-09-05;
             // supersedes the 2026-07-17 "Big money" capsule this drew.)** It
             // was the last full-width tint fill in the app spelled by hand —
             // centered bold text in a `Capsule`, which is a shape the slab law
-            // (§190) does not have and a treatment nothing else here wears. Its
+            // does not have and a treatment nothing else here wears. Its
             // own comment called it "the one verb", which is exactly what
             // `DSSlabButton` IS, so it says the same thing in the app's words:
             // the glyph disc, the left-anchored verb, one radius.
@@ -2468,7 +2467,7 @@ private struct TokenChartContent: View {
     }
 
     /// One anatomy for every stat — the value in the rounded money voice, its
-    /// caption under it, on no plate (prd §782). Lead wears heading24; the rest
+    /// caption under it, on no plate. Lead wears heading24; the rest
     /// demote to price20 in the same seat.
     private func statCard(label: String, value: Double, lead: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -2521,7 +2520,7 @@ private struct TokenPulseChartContent: View {
                 object: PriceObjectSource.identity(title: thing.title,
                                                    authorHandle: thing.authorHandle),
                 levels: []) { EmptyView() }
-            // In the room's frame (prd §1188), as every other price: it drew
+            // In the room's frame, as every other price: it drew
             // no tiles at all, so the sheet had no Share (sheet sweep,
             // 2026-10-16).
             if let tiles = boxTiles {
@@ -2568,7 +2567,7 @@ private struct StockChartContent: View {
     }
 
     @ViewBuilder private var liveBody: some View {
-        // In the room's frame (prd §1188), as a token's.
+        // In the room's frame, as a token's.
         if let tiles = boxTiles {
             chart
                 .environment(\.priceBoxed, true)
@@ -2609,7 +2608,7 @@ private struct StockChartContent: View {
     }
 }
 
-/// A followed coin's price (prd §1250), drawn natively: CoinPaprika's
+/// A followed coin's price, drawn natively: CoinPaprika's
 /// historical ticks under the same `TokenChartView` a token and a stock wear,
 /// the figure the ticker's live price. The hour is not a range CoinPaprika's
 /// free ticks serve, so a coin's hour chip says it is missing rather than
@@ -2633,7 +2632,7 @@ private struct CoinChartContent: View {
     }
 
     @ViewBuilder private var liveBody: some View {
-        // In the room's frame (prd §1188), as a token's.
+        // In the room's frame, as a token's.
         if let tiles = boxTiles {
             chart
                 .environment(\.priceBoxed, true)
@@ -2654,7 +2653,7 @@ private struct CoinChartContent: View {
     private var chart: some View {
         TokenChartView(memoryKey: "coin.range.\(id)",
                        fetch: { (range: TokenRange) in
-                           // The demo reaches nothing (§217).
+                           // The demo reaches nothing.
                            DemoMode.isActive ? nil : await CoinWatch.chart(id: id, range: range)
                        },
                        since: since,
@@ -2670,7 +2669,7 @@ private struct CoinChartContent: View {
     }
 }
 
-/// THE TILES UNDER A BOXED PRICE (prd §1188), with Alert as the fourth
+/// THE TILES UNDER A BOXED PRICE, with Alert as the fourth
 /// (sheet sweep, 2026-10-16): a watched row's "Add an alert" was a blue
 /// link in a card below, and a chart that drew no tiles at all left the
 /// sheet with no Share. The chart's own keep (a token's Follow) wins the
@@ -2681,7 +2680,7 @@ private struct ChartTiles: View {
     let tiles: (VerbDial.Keep?) -> AnyView
     var keep: VerbDial.Keep? = nil
 
-    // Alert left with Markets (prd §1529): the chart's own keep, or none.
+    // Alert left with Markets: the chart's own keep, or none.
     var body: some View {
         if thing.isLive {
             tiles(keep)
@@ -2695,7 +2694,7 @@ private struct LinkInBoxKey: EnvironmentKey {
 
 extension EnvironmentValues {
     /// Set by a thing sheet whose box draws the thing's link, so the body
-    /// does not draw the link card again (prd §1258).
+    /// does not draw the link card again.
     var linkInBox: Bool {
         get { self[LinkInBoxKey.self] }
         set { self[LinkInBoxKey.self] = newValue }

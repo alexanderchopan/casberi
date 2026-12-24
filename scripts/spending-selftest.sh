@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# The Wallet's Spending (prd §1201, §1330), compiled AS SHIPPED.
+# The Wallet's Spending, compiled AS SHIPPED.
 #
 # `Model/Spending.swift` is Foundation-only, so this compiles it WHOLE. What it
 # guards renders as an ordinary list of places with a plausible total: a swap,
@@ -75,7 +75,7 @@ check(spent([send("x1", 3_000, at: 0), receipt("x2", 3_000, at: 3, from: savings
 check(spent([send("x1", 3_000, at: 0), receipt("x2", nil, at: 3)]) == ["x1"],
       "an unpriced arrival answers nothing")
 
-// A wallet the person no longer follows (prd §1330).
+// A wallet the person no longer follows.
 check(spent([send("v", 10_000, at: 0, wallet: unfollowed)]).isEmpty,
       "a send from a wallet you do not follow is not your spending")
 check(spent([send("v", 3_000, at: 0), receipt("w", 3_000, at: 2, wallet: unfollowed)]) == ["v"],
@@ -87,7 +87,7 @@ check(spent([send("m", 1_200, at: 0, machinery: true)]).isEmpty, "a send to a kn
 check(spent([send("n", 0, at: 0)]).isEmpty, "an unpriced send")
 check(spent([send("p", 12, at: 0, place: nil)]).isEmpty, "a send with no place to name")
 
-// ── The tile's reading (prd §1468): a window, the recurring half, each
+// ── The tile's reading: a window, the recurring half, each
 // place against the last window. ──────────────────────────────────────────
 var cal = Calendar(identifier: .gregorian)
 cal.timeZone = TimeZone(identifier: "UTC")!
@@ -125,7 +125,7 @@ check(month.places.first?.name == "Amazon", "largest first")
 let uber = month.places.first { $0.name == "Uber" }
 check(uber?.earlier == 20, "a place carries its own last-month figure (\(String(describing: uber?.earlier)))")
 check(uber?.recurring == false, "a shop is not recurring")
-// **TWO GROUPS (prd §1469):** a plan stands in Subscriptions, never in
+// **TWO GROUPS:** a plan stands in Subscriptions, never in
 // Places, and each box row is its group's sum.
 check(month.subscriptions.map(\.name) == ["Spotify"], "a plan stands in the Subscriptions group")
 check(month.places.first { $0.name == "Spotify" } == nil, "a plan is never also a place")
@@ -142,7 +142,7 @@ check(week.total == 90, "the week runs from the calendar's week start (\(week.to
 check(week.earlier == 10, "last week to the same point (\(String(describing: week.earlier)))")
 check(week.places.first { $0.name == "Uber" }?.earlier == 10, "a place against last week")
 check(week.places.first { $0.name == "Amazon" } == nil, "a place with nothing this week is not listed")
-// The running line (prd §1480 item 14): Mon Oct 19 → Thu Oct 22, one point a day.
+// The running line: Mon Oct 19 → Thu Oct 22, one point a day.
 check(week.running == [12, 42, 90, 90], "the running line adds each day's charges (\(week.running))")
 check(month.running.count == 22 && month.running.last == month.total, "the month's line ends on its total")
 // A charge dated later today counts (the nightly of 2026-12-01: a bank dates
@@ -153,7 +153,7 @@ let laterToday = Spending.read([C(place: "Uber", usd: 9, at: now.addingTimeInter
                                now: now, calendar: cal)
 check(laterToday.total == 9, "a charge later today counts and tomorrow's does not (\(laterToday.total))")
 
-// ── The pace (prd §1662): the last window WHOLE is the bar to beat, and the
+// ── The pace: the last window WHOLE is the bar to beat, and the
 // chart spans the whole window. ──────────────────────────────────────────
 // September whole: Amazon 10 (Sep 12), Spotify 12 (Sep 19), Uber 20 (Sep 20),
 // Whole Foods 70 (Sep 27, after this day of it, so not in `earlier`).
@@ -182,9 +182,9 @@ check(paid.subscriptions.first?.via == "Apple Card", "a subscription carries wha
 
 let plain = Spending.read(charges, now: now, calendar: cal)
 check(plain.recurring == 0 && plain.places.allSatisfy { !$0.recurring }, "Home's reading believes nothing recurs")
-check(plain.total == month.total && plain.earlier == month.earlier, "Home's reading is the month, unchanged (§1201)")
+check(plain.total == month.total && plain.earlier == month.earlier, "Home's reading is the month, unchanged")
 
-// ── Fees (prd §1476): gas on what your wallets sent, one per transaction. ──
+// ── Fees: gas on what your wallets sent, one per transaction. ──
 func gas(_ tx: String, _ fee: Double?, at m: Double, way: M.Way = .sent, wallet: String = mine, net: String = "Base") -> M {
     M(wallet: wallet, tx: tx, way: way, usd: 100, at: at(m), counterparty: "0xfeed", place: "Somewhere",
       feeUSD: fee, network: fee == nil ? nil : net)
@@ -209,7 +209,7 @@ check(feeRows.feesFrom == day(3), "an unpriced send before the first fee makes t
 check(Spending.read([], now: now, calendar: cal, fees: [Spending.Fee(tx: "a", network: "Base", usd: 0.30, at: day(1))],
                     unpricedSends: [day(0.5)]).feesFrom == nil, "an unpriced send after the first fee says nothing")
 
-// ── Round-ups (prd §1523): the change a send rounded up, paid to Relay for
+// ── Round-ups: the change a send rounded up, paid to Relay for
 // a token you picked. Kept, never spent, and never in the total. ──────────
 let eth = Spending.RoundUp.Bought(symbol: "ETH", network: "Base")
 func buy(_ tx: String, _ usd: Double?, at m: Double, wallet: String = mine, way: M.Way = .sent) -> M {
@@ -221,7 +221,7 @@ check(spent([buy("r1", 5, at: 0), send("s1", 40, at: 1)]) == ["s1"],
 // and is the buy's, never an answer to a $5 send beside it.
 check(spent([buy("op", 5, at: 0), send("op", 5, at: 0), receipt("fill", 4.97, at: 1, from: "0x5011e4")]) == ["op"],
       "Relay's fill answers the round-up's buy, not the send it rode with")
-// An exchange buy (prd §1545) rides the send in ONE transaction: the token it
+// An exchange buy rides the send in ONE transaction: the token it
 // bought comes back in that transaction, stamped, and the read calls the
 // whole transaction a trade. The send is still spending.
 func fill(_ tx: String, _ usd: Double, at m: Double) -> M {
@@ -258,7 +258,7 @@ check(roundUpRows.roundUpsFrom == nil, "a buy marked last window means this wind
 check(Spending.read([], now: now, calendar: cal, roundUps: [R(tx: "a", usd: 5, at: day(4), bought: eth)]).roundUpsFrom == day(4),
       "the first buy ever marked, inside this window, is the day the count starts from")
 
-// ── Whose (prd §1524): All adds every account; an account the search tray
+// ── Whose: All adds every account; an account the search tray
 // picked reads its own rows alone. ─────────────────────────────────────────
 let mineOnly = Spending.Scope.wallet([mine])
 let appleOnly = Spending.Scope.app(["Apple Wallet"])

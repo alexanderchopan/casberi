@@ -1,6 +1,6 @@
 import Foundation
 
-/// Token-symbol spoofing (2026-07-21, prd §160) — the address-poisoning
+/// Token-symbol spoofing (2026-07-21) — the address-poisoning
 /// attack aimed at a different field.
 ///
 /// FOUND on a real watched wallet (poap.eth): transfers landing titled

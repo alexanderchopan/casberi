@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Casberi design-motion audit (prd §299, 2026-08-04) — the design system's
+"""Casberi design-motion audit (2026-08-04) — the design system's
 first MECHANICAL check.
 
 WHY THIS EXISTS. Every other load-bearing rule in this repo is enforced by a
@@ -9,7 +9,7 @@ after a rule got re-broken from memory. The DESIGN SYSTEM had none, and it shows
 in exactly the way you would predict:
 
   · fourteen data drawings shipped with no entrance at all, found by reading
-    (prd §297/§298), not by any check;
+   , not by any check;
   · `SettleIn` — reached by forty call sites through `settleIn`/`staggerIn`,
     including every feed row and the topic map's cells — ignored Reduce Motion
     from the day it shipped until 2026-08-04, so the single preference the whole
@@ -109,7 +109,7 @@ KNOWN_EXEMPT = {
     # borrow. A mark's badge size doesn't communicate anything by growing —
     # it's a fixed dot, always the same fraction of the disc it sits on.
     "AssetMark.swift:AssetMark": "badge size is a fixed proportion of `size`, not data",
-    # FileTypeMark (prd §1645) is a row lead's glyph: a page whose width is a
+    # FileTypeMark is a row lead's glyph: a page whose width is a
     # FIXED 0.8 of `DS.Mark.row` and whose words are the file's extension. No
     # proportion carries a quantity, and it arrives with its row, whose
     # section carries `RowEntrance`; AssetMark's ruling, for the same reason.
@@ -119,10 +119,10 @@ KNOWN_EXEMPT = {
     # perceived. DemoNFTArt's proportions are the information about nothing:
     # every size and position comes from a seeded PRNG, so the shapes carry no
     # quantity and there is no magnitude to perceive. It is a picture standing
-    # in for an NFT (prd §387), not a chart.
+    # in for an NFT, not a chart.
     #
     # It also already HAS its one entrance, one level up and shared, which is
-    # the DialFigure shape above: the tiles ride the NFT rows (`WalletNFTRows.swift`, prd §1048), whose
+    # the DialFigure shape above: the tiles ride the NFT rows (`WalletNFTRows.swift`), whose
     # section carries `RowEntrance`. A per-tile entrance would be a second
     # clock on one card — the double-deal TileRain's "ONE gesture deals ONE
     # shower" lesson forbids, and it would animate eight tiles independently

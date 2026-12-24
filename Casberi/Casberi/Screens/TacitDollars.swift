@@ -3,7 +3,7 @@ import SwiftUI
 /// **$ | TAC ON TACIT'S AMOUNT (2026-11-27, user: "tac doesn't have a dollar
 /// converter like the others do").** Tacit's two sheets type the figure in
 /// TAC or in dollars at today's TAC price (`TacitAccount.tacPrice`), as
-/// Privacy Pools' and Send's amounts do (prd §1989): the dollars work out the
+/// Privacy Pools' and Send's amounts do: the dollars work out the
 /// TAC, rounded down so it is never more than typed.
 @MainActor
 enum TacitDollars {

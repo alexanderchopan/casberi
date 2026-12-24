@@ -220,7 +220,7 @@ struct TacitFarmJoinSheet: View {
         }
     }
 
-    /// **MAX LEAVES THE FEE, AS MOVE'S DOES (prd §2072, `maxLeavesFee`).**
+    /// **MAX LEAVES THE FEE, AS MOVE'S DOES (`maxLeavesFee`).**
     /// Max typed all the ETH there is; once Tacit's quote says that is over
     /// (it takes `value`, the relay's tip included, and the network fee on
     /// top), Max becomes all of it but what the quote adds and the fee, and

@@ -1,13 +1,13 @@
 import Foundation
 
-/// What is left of the agent's instrument panel (prd §334) — the value types
+/// What is left of the agent's instrument panel — the value types
 /// the answer's dial still draws from.
 ///
 /// The panel itself went in §386p, and its last surface, the source chip's
 /// long-press peek on the iPad/Mac rail, went in §836 (user: "i don't think we
 /// need that on ipad and mac"). With it went every per-room figure the peek
 /// previewed — treemap, bars, rail, pulse, curve, wall, flow, runway, worth —
-/// and the ranking that chose between them (§723: a figure deleted from the
+/// and the ranking that chose between them (a figure deleted from the
 /// surface is deleted from the model). What stays has a live producer: the
 /// dial (`KeptAskComposers.dialLine` → `GenDial`). The semantic map's dots
 /// went with the Today brief that drew them (2026-10-01).
@@ -36,7 +36,7 @@ enum AgentPanel {
     /// tripwire for this whole feature: the moment a figure can be words, it
     /// is the list it replaced.
     enum Figure: Equatable {
-        /// The day dial (prd §337) — a week of things on a 24-hour clock.
+        /// The day dial — a week of things on a 24-hour clock.
         /// Radially symmetric: no labels to clip, hue carries identity, and
         /// the shape itself is the reading.
         case dial([DialMark])
@@ -61,7 +61,7 @@ enum AgentPanel {
         }
     }
 
-    /// Money, compact — the ONE formatter the panel uses (prd §341).
+    /// Money, compact — the ONE formatter the panel uses.
     ///
     /// The tiers mirror `WalletIngest.HoldingsGroup.subline`, which is what the
     /// Wallet room itself prints, because the panel is a window onto that room

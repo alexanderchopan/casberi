@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 
 // The feed's one sheet: its route, its content, and every door that opens it, split out of
-// FeedScreen.swift (prd §718). Nothing here changed but the file it lives
+// FeedScreen.swift. Nothing here changed but the file it lives
 // in and, where another file reads a member, its access level.
 extension FeedScreen {
     /// The one sheet this screen can have open at a time (2026-07-24, fixing
@@ -23,45 +23,45 @@ extension FeedScreen {
         /// is every hero and shelf door below.
         case thing(Thing, walk: WalkScope)
         case token(TokenQuickRoute)
-        /// One held token, itemized by where it is (prd §1670), by symbol.
+        /// One held token, itemized by where it is, by symbol.
         case walletToken(String)
         /// Any other holding's page: lent, private, Railgun, Aztec,
         /// Round-ups, each with its own verbs (`WalletHoldingSheet`). Values only.
         case walletHolding(WalletHolding)
-        /// The NFT picker (prd §387). Routed here rather than presented by the
+        /// The NFT picker. Routed here rather than presented by the
         /// shelf card, which lives inside this List's rows — a `.sheet` on a row
         /// resolves to the same presenting controller as this one and the picker
         /// would rise part way and close again (ruling 2026-07-28). Carries only
         /// value types, so no `Thing` and no liveness question.
         case nftPicks(address: String, label: String)
-        /// One thing followed, by its id and room (prd §1118).
+        /// One thing followed, by its id and room.
         case following(String, Following.Room)
-        /// The Feed's sections in order, from its Reorder tile (prd §1345).
+        /// The Feed's sections in order, from its Reorder tile.
         case feedOrder
-        /// The Wallet's Follow (prd §1090), the Watch tile since prd §1105.
+        /// The Wallet's Follow, the Watch tile since prd §1105.
         case walletFollow
         /// One place's charges, from its Places row (2026-12-07).
         case spendingPlace(String)
         case walletTokens
-        /// Gas on Aztec, and Add gas (prd §1761).
+        /// Gas on Aztec, and Add gas.
         case aztecGas
-        /// One thing on its way, its steps (prd §1779).
+        /// One thing on its way, its steps.
         case onItsWay(OnItsWay.Item)
         /// One claim link, by its address (docs/specs/claim-links-spec.md).
         case claimLink(String)
-        /// Watch a token (prd §1632 item 4).
+        /// Watch a token.
         case watchToken
         /// Home's +: every add.
-        /// One subscription, by its key (prd §1105).
+        /// One subscription, by its key.
         case subscription(String)
-        /// Track a subscription by hand (prd §1105, the verb since §1117).
+        /// Track a subscription by hand (the verb since §1117).
         case subscriptionAdd
         /// Track a subscription, opened on one app: raised once on the
-        /// arrival a first connect made (prd §1164).
+        /// arrival a first connect made.
         case subscriptionTrack(String)
-        /// One EIP-7702 delegation, from Permissions (prd §1594). Values only.
+        /// One EIP-7702 delegation, from Permissions. Values only.
         case delegation(WalletDelegation)
-        /// What Nymis read about one address, from Threats' Privacy (prd §1701).
+        /// What Nymis read about one address, from Threats' Privacy.
         case nymisReading(address: String, name: String)
         /// What Walletbeat or ETHBEAT read, from Risks' Ratings (`BeatScan`).
         case beatReading(BeatScan.Kind)
@@ -201,7 +201,7 @@ extension FeedScreen {
     /// `.sheet` modifiers made the first tap self-dismiss).
     /// The screen's one presentation: risen, or pushed inside an app sheet.
     var feedSheetHost: some ViewModifier {
-        // A sheet draws its own box wherever it rose from (prd §1403): the
+        // A sheet draws its own box wherever it rose from: the
         // column's place is the column's.
         DSOneSheet(route: $feedSheet, pushes: pushesInSheet,
                    raised: { raisedSheetContent($0).environment(\.dsRoomBoxPlace, .list) },
@@ -210,7 +210,7 @@ extension FeedScreen {
 
     /// A route risen over a page. A subscription's, a list's or a follow's
     /// sheet opens onward (Edit, a mail, a recent row), so it hosts a stack
-    /// and that step pushes inside it, never a sheet on a sheet (prd §1315).
+    /// and that step pushes inside it, never a sheet on a sheet.
     @ViewBuilder
     func raisedSheetContent(_ route: FeedSheetRoute) -> some View {
         switch route {
@@ -220,7 +220,7 @@ extension FeedScreen {
     }
 
     /// Whether a route pushes inside this app sheet rather than rising over
-    /// it (prd §1238): every route, only inside an app sheet.
+    /// it: every route, only inside an app sheet.
     func pushesInSheet(_ route: FeedSheetRoute) -> Bool { inSheet }
 
     /// A route pushed inside the app sheet: the same view, drawn as a page
@@ -254,14 +254,14 @@ extension FeedScreen {
         case .walletToken(let symbol):
             if let position = portfolioUnhidden?.positions.first(where: { $0.symbol == symbol }) {
                 WalletTokenSheet(position: position, move: { draft in
-                    // Called once this sheet has gone (§872): one sheet at a time.
+                    // Called once this sheet has gone: one sheet at a time.
                     chrome.moveDraft = draft
                     chrome.moveTray = true
                 }, open: { feedSheet = .thing($0, walk: .none) },
                    holdings: walletTokenHoldings(symbol))
             }
         case .walletHolding(let holding):
-            // The verb runs once this sheet has gone (§872).
+            // The verb runs once this sheet has gone.
             WalletHoldingSheet(holding: holding, open: { feedSheet = .thing($0, walk: .none) }) { walletDo($0) }
         case .walletFollow:
             WalletFollowSheet(landsOnClose: true)
@@ -274,24 +274,24 @@ extension FeedScreen {
         case .claimLink(let id):
             if let link = ClaimLinks.shared.links.first(where: { $0.id == id }) { ClaimLinkSheet(link: link) }
         case .onItsWay(let item):
-            // Receive, where the one-time address and its Status stand (prd §1946).
+            // Receive, where the one-time address and its Status stand.
             OnItsWaySheet(item: item, openAddress: {
                 MoveMenu.pick(.receive, chrome)
             }, takeBack: walletTakeBack, takeBackRailgun: walletRailgunTakeBack)
         case .walletTokens:
-            // Every token Holdings folded (prd §1107). A pick closes the tray
-            // first, then opens the token: one sheet at a time (§872).
+            // Every token Holdings folded. A pick closes the tray
+            // first, then opens the token: one sheet at a time.
             // Off the unhidden read, so hiding the last token leaves the
             // tray standing on its Hidden row instead of emptying it.
             if let whole = portfolioUnhidden {
-                // The Tokens section's own rows and total (prd §1695, §1696):
+                // The Tokens section's own rows and total:
                 // never Lent, Private, or on All an app's.
                 let portfolio = whole.hiding(walletHidden).tokensOnly(appsApart: walletOnAll)
                 let hidden = whole.hiddenItems(walletHidden)
                 WalletTokensSheet(positions: portfolio.positions,
                                   total: portfolio.totalUSD,
                                   moves: walletHoldingMoves, hidden: hidden) { position in
-                    // Called once the tray has gone (§872).
+                    // Called once the tray has gone.
                     walletOpenToken(position)
                 } onHide: { target, hide in
                     walletSetHidden(target, hidden: hide)
@@ -303,8 +303,8 @@ extension FeedScreen {
         case .subscription(let id):
             SubscriptionSheet(id: id)
         case .subscriptionAdd:
-            // A Catalyst sheet does not inherit the presenter's environment
-            // (prd §872); the tray reads the connected apps (§1164).
+            // A Catalyst sheet does not inherit the presenter's environment;
+            // the tray reads the connected apps.
             SubscriptionAddTray()
                 .environment(chrome)
                 .environment(bridges)
@@ -377,12 +377,12 @@ extension FeedScreen {
     /// exists (iPhone, an iPad mini in portrait, Slide Over), and the sheet
     /// path below is then exactly the one this app has always taken.
     func openThing(_ thing: Thing) {
-        // Opened is seen (prd §1816), by whichever door below takes it.
+        // Opened is seen, by whichever door below takes it.
         if thing.isLive { ActivitySeen.shared.mark(thing.id) }
-        // A NOTE OF YOURS IS ITS PAGE (prd §1099): it opens where it is
+        // A NOTE OF YOURS IS ITS PAGE: it opens where it is
         // written, read until a tap on the words, never on a reading sheet
         // whose Edit then opened the page. A locked note keeps the sheet's
-        // Face ID door (§982), and a highlight its "from <the page> ›" (§1020).
+        // Face ID door, and a highlight its "from <the page> ›".
         if Self.opensAsPage(thing) {
             chrome.editNote(thing.id, typing: false)
             return
@@ -392,7 +392,7 @@ extension FeedScreen {
         feedSheet = .thing(thing, walk: walk)
     }
 
-    /// Whether a tap opens this thing on the note page (prd §1099).
+    /// Whether a tap opens this thing on the note page.
     static func opensAsPage(_ thing: Thing) -> Bool {
         thing.isLive && Pinboard.isNote(thing)
             && !NoteLock.isLocked(thing) && !Highlight.isHighlight(thing)

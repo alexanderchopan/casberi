@@ -5,7 +5,7 @@ import SwiftData
 /// The Wallet Home's Spending section's READING: landed rows turned into
 /// `Spending.Charge`s, converted to dollars at `WalletCash`'s rates.
 ///
-/// Its own fetch, from a `.task` (prd §628), for `SubscriptionsReading`'s
+/// Its own fetch, from a `.task`, for `SubscriptionsReading`'s
 /// reason: the room's query is bounded, and a busy wallet's transfers would
 /// push a month of card charges past the bound.
 @Observable
@@ -16,7 +16,7 @@ final class SpendingReading {
     private(set) var reading = Spending.Reading(total: 0, earlier: nil, places: [])
     /// True once a read has finished, so the section can tell "none" from "not yet".
     private(set) var read = false
-    /// **THE TILE'S READING (prd §1468):** the same charges over the picked
+    /// **THE TILE'S READING:** the same charges over the picked
     /// window, with the recurring half told apart. Home keeps `reading`, the
     /// month with nothing split, as §1201 drew it.
     private(set) var page = Spending.Reading(total: 0, earlier: nil, places: [])
@@ -25,37 +25,37 @@ final class SpendingReading {
     /// **A PAST MONTH (2026-12-07):** Earlier's row opened it, so the page
     /// reads that month whole; nil is this window, so far.
     private(set) var month: Date? = nil
-    /// **WHOSE (prd §1524):** All, or the account the search tray picked.
+    /// **WHOSE:** All, or the account the search tray picked.
     /// Home's `reading` is always All.
     private(set) var scope: Spending.Scope = .all
     /// The dollar charges of the last fetch, so a window pick re-reads them
     /// with no fetch.
     private var charges: [Spending.Charge] = []
-    /// **FEES (prd §1476):** gas on the transactions your wallets sent, one
+    /// **FEES:** gas on the transactions your wallets sent, one
     /// per transaction, and the sends in the same two months that carry no
     /// fee yet, so the row can say which day the fees start from.
     private var fees: [Spending.Fee] = []
     private var unpricedSends: [Date] = []
-    /// **ROUND-UPS (prd §1523):** what the change bought, one per
+    /// **ROUND-UPS:** what the change bought, one per
     /// transaction, and the change still waiting to buy.
     private var roundUps: [Spending.RoundUp] = []
     private var roundUpsWaiting: Double = 0
     /// What you rounded up this month, in dollars (`RoundUpsLedger.month`).
     private(set) var roundUpsMonth: Double = 0
-    /// **A PLAN TRACKED BY HAND COUNTS ON ITS RENEWAL DAY (prd §1469):**
+    /// **A PLAN TRACKED BY HAND COUNTS ON ITS RENEWAL DAY:**
     /// one charge per renewal at its price, for an item only you added —
     /// nothing a card charged, which is already in `charges`. The tile's
-    /// alone: Home's list is what left your accounts (§1201).
+    /// alone: Home's list is what left your accounts.
     private var tracked: [Spending.Charge] = []
     /// The merchants the Subscriptions tile believes, as `Subscriptions.key`
-    /// spells them, as of the last fetch (prd §1469: subscriptions only; a
+    /// spells them, as of the last fetch (subscriptions only; a
     /// bill whose price moves is a place).
     private var recurringKeys: Set<String> = []
     /// Whether anything could feed the tile: a card, Wise or wallet row in
     /// the last two months, or a plan tracked by hand. Empty and unfed, the
-    /// tile offers its ways in (prd §1469); empty and fed, it says so.
+    /// tile offers its ways in; empty and fed, it says so.
     private(set) var fed = false
-    /// Home's Cards (prd §1232): each card's month, what it owes and its
+    /// Home's Cards: each card's month, what it owes and its
     /// offers, in the order `WalletCardRoll` draws them.
     private(set) var cards: [WalletCardRoll.Card] = []
     /// **STATEMENT'S EARLIER (2026-12-06):** the last six months, oldest
@@ -130,7 +130,7 @@ final class SpendingReading {
         unpricedSends = SpendingSource.unpricedSends(moves, followed: followed)
         roundUps = Spending.walletRoundUps(moves, own: followed)
         arrivals = Spending.walletArrivals(moves, own: followed)
-        // What Round-ups holds now, set aside on Aave (prd §1690).
+        // What Round-ups holds now, set aside on Aave.
         roundUpsWaiting = RoundUpsPot.dollars(RoundUpsPot.shown)
         readRoundUpsMonth(now: now, calendar: calendar)
         recurringKeys = Self.recurring()
@@ -192,14 +192,14 @@ final class SpendingReading {
         return span.end.addingTimeInterval(-1)
     }
 
-    /// The tile's window (prd §1468): re-read from the cached charges, no fetch.
+    /// The tile's window: re-read from the cached charges, no fetch.
     func pick(_ window: Spending.Window, now: Date = .now, calendar: Calendar = .current) {
         guard window != self.window else { return }
         self.window = window
         readPage(now: now, calendar: calendar)
     }
 
-    /// The account the tile reads (prd §1524): re-read from the cached
+    /// The account the tile reads: re-read from the cached
     /// charges, no fetch.
     func narrow(_ scope: Spending.Scope, now: Date = .now, calendar: Calendar = .current) {
         guard scope != self.scope else { return }
@@ -277,7 +277,7 @@ final class SpendingReading {
         if cameIn != self.cameIn { self.cameIn = cameIn }
     }
 
-    /// What the Subscriptions tile believes (prd §1469): every item on it,
+    /// What the Subscriptions tile believes: every item on it,
     /// by merchant key. A snapshot of the reading the tile's `.task` runs
     /// first; Home never needs it.
     private static func recurring() -> Set<String> {
@@ -313,7 +313,7 @@ final class SpendingReading {
 
 enum SpendingSource {
 
-    /// **EACH RENEWAL OF A PLAN ONLY YOU TRACKED (prd §1469)**, from its next
+    /// **EACH RENEWAL OF A PLAN ONLY YOU TRACKED**, from its next
     /// renewal stepped back by its cadence — a month, a year, else its days —
     /// to `from` or the day you tracked it (`since`, by the item's
     /// `manualID`), whichever is later, none after `to`. Never before that
@@ -322,7 +322,7 @@ enum SpendingSource {
     /// the renewal date you gave either: the tray stores the NEXT renewal, a
     /// month ahead, so that floor dropped this month's charge too.
     /// An item a card or a bill also found is left out: its charges are real
-    /// rows already. No price, no cadence or no next date, no charge (§83).
+    /// rows already. No price, no cadence or no next date, no charge.
     static func tracked(_ items: [Subscriptions.Item], since: [String: Date] = [:],
                         from: Date, to: Date, calendar: Calendar = .current) -> [Raw] {
         var out: [Raw] = []
@@ -359,8 +359,7 @@ enum SpendingSource {
         /// The card it went on, for Home's Cards; nil for a move that is no card's.
         var card: String? = nil
         var app: String = ""
-        /// The wallet it left, lowercased: a send, or a card read off one
-        /// (prd §1524).
+        /// The wallet it left, lowercased: a send, or a card read off one.
         var wallet: String? = nil
         /// The address a send went to, when the place is only that address.
         var address: String? = nil
@@ -388,17 +387,17 @@ enum SpendingSource {
                            card: SubscriptionsSource.payer(of: thing), app: thing.source)
             case MetaMaskCardBridge.source, EtherFiCash.source, PlasmaOneCard.source:
                 // The chain names no merchant for any of the three cards, so
-                // the card is the place. Plasma One's row is a day's total
-                // (prd §1311), which a sum by place adds exactly the same.
+                // the card is the place. Plasma One's row is a day's total,
+                // which a sum by place adds exactly the same.
                 // A card read off a wallet the person no longer follows is
-                // not theirs (prd §1330).
+                // not theirs.
                 guard CardSpendSeat.isSpend(thing, seat: thing.source),
                       thing.walletAddress.map({ followed.contains($0.lowercased()) }) ?? true,
                       let amount = thing.priceValue, let currency = thing.priceCurrency else { return nil }
                 return Raw(place: thing.source, amount: abs(amount), currency: currency, at: thing.capturedAt,
                            card: cardName(forSource: thing.source), app: thing.source,
                            wallet: thing.walletAddress?.lowercased())
-            // A bank's row counts only when it names a shop (prd §1663): a
+            // A bank's row counts only when it names a shop: a
             // transfer or a card payment off checking would count a card's
             // spend twice.
             case SimpleFINShape.source:
@@ -427,7 +426,7 @@ enum SpendingSource {
     }
 
     /// The wallets the person follows NOW, lowercased, each in its watched
-    /// and its resolved spelling (prd §1330). Never the wallets the rows
+    /// and its resolved spelling. Never the wallets the rows
     /// were read for: a wallet or Safe that was unfollowed leaves rows
     /// behind until the prune reaches them, and those were never yours.
     @MainActor
@@ -436,7 +435,7 @@ enum SpendingSource {
     }
 
     /// The `Wallet` rows' sends, through `Spending.walletSpends` — the one
-    /// rule for which onchain sends are spending (prd §1201, §1330).
+    /// rule for which onchain sends are spending.
     @MainActor
     static func walletCharges(_ things: [Thing], followed own: Set<String>) -> [Raw] {
         Spending.walletSpends(walletMoves(things), own: own).compactMap { move in
@@ -489,7 +488,7 @@ enum SpendingSource {
             let to = thing.counterpartyAddress?.lowercased()
             let fee = Self.fee(of: thing)
             // A sent leg's stamp is the buy; a received leg's, the token an
-            // exchange buy brought back in the same transaction (prd §1545).
+            // exchange buy brought back in the same transaction.
             let bought = way == .swap ? nil : Self.roundUp(of: thing)
             return Spending.Move(
                 wallet: wallet, tx: tx, way: way,
@@ -542,7 +541,7 @@ enum SpendingSource {
         return true
     }
 
-    // MARK: - What the transaction cost (prd §1476)
+    // MARK: - What the transaction cost
 
     /// The gas a sent leg's transaction cost, in USD, and the network it
     /// was paid on: the `.fee` fact's value and label. Never drawn.
@@ -561,7 +560,7 @@ enum SpendingSource {
         return true
     }
 
-    // MARK: - What a round-up bought (prd §1523)
+    // MARK: - What a round-up bought
 
     /// The token a sent leg's round-up bought and the network it lands on:
     /// the `.roundUp` fact's label and value. Never drawn as a fact row.

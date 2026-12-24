@@ -9,7 +9,7 @@ import Foundation
 enum HomeMessage {
     /// A sale's amount and who or what it was: "Ada Lovelace · $49.00" is
     /// "$49.00" over "Ada Lovelace". Only money that came in: a refund or a
-    /// dispute drawn this large would read as a sale (§83).
+    /// dispute drawn this large would read as a sale.
     static func sale(title: String, tags: [String], priced: Bool) -> (figure: String, words: String)? {
         guard priced, tags.contains("Sale") || tags.contains("Payment"),
               let parts = MoneyClause.split(title) else { return nil }

@@ -1,8 +1,8 @@
 import Foundation
 
-/// **MOVE TO PRIVATE, AND WHAT IS PRIVATE (prd §1554).**
+/// **MOVE TO PRIVATE, AND WHAT IS PRIVATE.**
 ///
-/// What the Wallet shows of Privacy Pools v2 (prd §1541): each deposit you
+/// What the Wallet shows of Privacy Pools v2: each deposit you
 /// make is a NOTE, kept here by its public parts (commitment, label, the
 /// label's hash, the amount, the transaction) and never its secret, which
 /// lives only in the engine's page. A note is waiting until 0xBow's ASP
@@ -42,7 +42,7 @@ enum PrivateMoney {
         /// The private root whose account holds it (`PrivateRoot.id`, prd
         /// §1562); nil for the device-only account notes were made in before.
         var root: String? = nil
-        /// The yield pool's share token the note holds (prd §1563): then
+        /// The yield pool's share token the note holds: then
         /// `amount` is SHARES at `decimals` (18), and what it is worth in
         /// `symbol` is `worth(_:rates:)`. Nil for a plain note (Sepolia).
         var share: String? = nil
@@ -97,7 +97,7 @@ enum PrivateMoney {
         }
     }
 
-    /// **"UNKNOWN" IS NOT "BEING CHECKED" (prd §1942).** The ASP answers
+    /// **"UNKNOWN" IS NOT "BEING CHECKED".** The ASP answers
     /// `unknown` for a label it has never seen: a deposit that never reached
     /// the pool. Read as waiting, its row said "Being checked by Privacy
     /// Pools" for days over 12.98 USDC that sat at the address (2026-11-22).
@@ -138,7 +138,7 @@ enum PrivateMoney {
         var title: String { symbol }
     }
 
-    /// `poi_required` is not approved either (prd §1561): 0xBow wants a proof
+    /// `poi_required` is not approved either: 0xBow wants a proof
     /// this app cannot give, so it is drawn as refused, and asked again.
     static func kind(_ status: Status) -> Row.Kind {
         switch status {
@@ -172,7 +172,7 @@ enum PrivateMoney {
                        since: $0.kind == .waiting ? $0.since : nil) }
     }
 
-    // MARK: - In the Wallet's number (prd §1554)
+    // MARK: - In the Wallet's number
 
     /// Private money's one position in the portfolio: one block in the
     /// Holdings box and one share of the total, never folded into the token
@@ -183,7 +183,7 @@ enum PrivateMoney {
     static let holderID = "private"
 
     /// Networks whose coins have no value: their notes count nothing in the
-    /// total (test money states its quantity, never dollars, §949).
+    /// total (test money states its quantity, never dollars).
     static let testnets: Set<Int> = [11_155_111]
 
     /// A private move's transaction on its network's explorer.
@@ -248,14 +248,14 @@ enum PrivateMoney {
         notes.contains { asksASP($0.status) }
     }
 
-    // MARK: - Needs you (prd §1561)
+    // MARK: - Needs you
 
     /// A deposit Wallet › Needs you shows: one 0xBow's ASP did not approve
     /// (or wants a proof of), red, whose act is Take it back — the ragequit,
     /// a public exit to the address it came from. **A deposit still being
-    /// checked asks nothing of you (prd §1841, amends §1561):** it stays in
-    /// Holdings › Private with its steps, Take it back on its steps sheet
-    /// (§1576), and is never an ask.
+    /// checked asks nothing of you (amends §1561):** it stays in
+    /// Holdings › Private with its steps, Take it back on its steps sheet,
+    /// and is never an ask.
     struct Ask: Equatable, Identifiable {
         let note: Note
         var id: String { note.commitment }
@@ -282,10 +282,10 @@ enum PrivateMoney {
     }
 
     /// What a deposit Privacy Pools has not ruled on says, everywhere it is
-    /// drawn (prd §1841): who it waits on, never "approval", which read as
+    /// drawn: who it waits on, never "approval", which read as
     /// something the person had to approve.
     static var beingChecked: String { String(localized: "Being checked by Privacy Pools") }
-    /// With the day the deposit went in (prd §1938): "Being checked by
+    /// With the day the deposit went in: "Being checked by
     /// Privacy Pools · since Nov 18", so a wait is never of unknown age.
     static func beingChecked(since: Date?, usually: TimeInterval? = nil) -> String {
         guard let since else { return beingChecked }
@@ -323,7 +323,7 @@ enum PrivateMoney {
         String(localized: "\(figure) back to \(owner)")
     }
 
-    /// Round-ups moved in together (prd §1561), with no verb.
+    /// Round-ups moved in together, with no verb.
     static func roundUpsTitle(figure: String) -> String {
         String(localized: "\(figure) round-ups to private")
     }
@@ -367,16 +367,16 @@ enum PrivateMoney {
     /// move and still pay the gas (`reserve`, base units).
     static let ladder = ["0.00001", "0.00005", "0.0001", "0.0005", "0.001", "0.005", "0.01", "0.05"]
 
-    /// On Ethereum (prd §1563): money, not test money — from the pool's
+    /// On Ethereum: money, not test money — from the pool's
     /// smallest deposit (0.004 ETH, `Entrypoint.assets`) up.
     static let mainnetLadder = ["0.001", "0.005", "0.01", "0.025", "0.05", "0.1", "0.25", "0.5", "1"]
 
-    /// USDC on Ethereum (prd §1567): ppUSDC's smallest deposit is 10 shares
+    /// USDC on Ethereum: ppUSDC's smallest deposit is 10 shares
     /// (about $10.05 at the rate read 2026-10-26), so the ladder starts there
     /// and the minimum, read live, takes out a step it does not cover.
     static let usdcLadder = ["10", "20", "50", "100", "250", "500", "1000", "2500"]
 
-    // MARK: - Balance to balance (prd §1567)
+    // MARK: - Balance to balance
 
     /// `Keystore.viewingKeys(address)`: the public viewing key an owner
     /// registered, or zero for an address with no private account.
@@ -410,7 +410,7 @@ enum PrivateMoney {
         return nil
     }
 
-    /// **THE LADDER STARTS AT THE POOL'S MINIMUM (prd §1694).** Steps under
+    /// **THE LADDER STARTS AT THE POOL'S MINIMUM.** Steps under
     /// `minimum` (base units) are dropped, and the minimum itself, rounded
     /// UP to `places` ("10.05" for ppUSDC's ~$10.05), leads: the least Move offers is what 0xBow takes, never the
     /// next round step over it. A plain decimal (`baseUnits` reads it), never
@@ -458,7 +458,7 @@ enum PrivateMoney {
         return plain(gasBudget * price * 2)
     }
 
-    // MARK: - Sending from it (prd §1554)
+    // MARK: - Sending from it
 
     /// What 0xBow's relayer charges for ETH (`/v1/details/evm/<chain>`): a
     /// share in basis points, plus a fixed amount in base units.
@@ -513,7 +513,7 @@ enum PrivateMoney {
         return Wide.decimal(hexDigits: hex.dropFirst(2)) ?? "0"
     }
 
-    // MARK: - In Activity (prd §1554)
+    // MARK: - In Activity
 
     /// A private move's Activity row: `private:<tx hash>`, never a
     /// `privacypools:` ref (the Privacy Pools seat reads those as its own).
@@ -538,18 +538,18 @@ enum PrivateMoney {
         String(localized: "\(paid) for \(got) in Privacy Pools")
     }
 
-    /// A payment in on Aztec (prd §1961): known only as the balance rising.
+    /// A payment in on Aztec: known only as the balance rising.
     static func receivedTitle(figure: String) -> String {
         String(localized: "Received \(figure) privately on Aztec")
     }
 
-    /// Where money moved in lands, named in a row's "to" (prd §2022): a
+    /// Where money moved in lands, named in a row's "to": a
     /// row "1 USDC to Aztec" is money moved in, never a send to someone.
     static let places: Set<String> = ["Aztec", "Privacy Pools", "Railgun"]
-    /// The networks a send's " on <network>" names (§2021).
+    /// The networks a send's " on <network>" names.
     static let rowNetworks: Set<String> = ["Aztec", "Ethereum", "Sepolia", "Base"]
 
-    /// **A PRIVATE ROW'S PARTS, READ BACK BY ITS OWN WRITER (prd §2022).**
+    /// **A PRIVATE ROW'S PARTS, READ BACK BY ITS OWN WRITER.**
     /// A private move's row is a title and a door, nothing stamped beside
     /// them, so its receipt reads the title, and only the shapes this file
     /// writes: each template is the writer's own string, filled with marks

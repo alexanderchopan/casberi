@@ -23,10 +23,10 @@ enum ProbeHooks {
     /// flag lands here. Add the flag in the same commit as the probe.
     private static let secretArgKeys: Set<String> = [
         "-tokenBridge", "-wcProjectID", "-ghClientID",
-        // A Setup Token claims a bank connection; an Access URL IS one (prd §1663).
+        // A Setup Token claims a bank connection; an Access URL IS one.
         "-simplefinConnect",
-        // Safe's API key — a JWT over our own developer account's quota
-        // (prd §789). Not a person's credential, and redacted anyway for
+        // Safe's API key — a JWT over our own developer account's quota.
+        // Not a person's credential, and redacted anyway for
         // `-wcProjectID`'s reason: anything credential-shaped stays out of
         // the log so nobody has to remember which ones are safe.
         "-safeKey",
@@ -34,11 +34,11 @@ enum ProbeHooks {
         // the same reason `-wcProjectID` is: anything credential-shaped stays
         // out of the log, so nobody has to remember which ones are safe.
         "-trelloKey",
-        // An Instagram web session — full account access (prd §726).
+        // An Instagram web session — full account access.
         "-igLiveSession",
-        // A TikTok web session's whole cookie header (prd §731).
+        // A TikTok web session's whole cookie header.
         "-tiktokLiveSession",
-        // A Threads web session's whole cookie header (prd §1131).
+        // A Threads web session's whole cookie header.
         "-threadsLiveSession",
         // A Rocket Money bearer — a live session over linked bank accounts.
         "-rocketSession",
@@ -67,7 +67,7 @@ enum ProbeHooks {
         // sample secret — the whole point of the probe is to hand it one.
         // Printing it verbatim in `probeArgs:` would put a real key in the
         // sim log while testing the feature that exists to keep keys out of
-        // logs (prd §277).
+        // logs.
         "-secretScanProbe",
         // `<provider>:<address>:<app password>` — a mail account's IMAP
         // password and the person's address. It was printed verbatim by
@@ -131,7 +131,7 @@ enum ProbeHooks {
     }
 
     private static let hooks: [Hook] = [
-        // `-activitySeenForget YES` (prd §1831): every Activity row new again,
+        // `-activitySeenForget YES`: every Activity row new again,
         // so a probe sees the full list before a visit hides what it drew.
         Hook(key: "activitySeenForget") { value, _ in
             guard value == "YES" else { return }
@@ -139,7 +139,7 @@ enum ProbeHooks {
             NSLog("[Casberi] activitySeenForget: cleared")
         },
         // `-secretScanProbe "<text>"|corpus` runs the credential tripwire
-        // (prd §277) and reports what it found: the KINDS, and the REDACTED
+        // and reports what it found: the KINDS, and the REDACTED
         // rendering — never the secret itself, which is the point of the
         // feature and so also the rule for its probe. `corpus` walks the
         // stored things instead and names the ones whose Spotlight/Siri
@@ -178,7 +178,7 @@ enum ProbeHooks {
         },
         // `-keychainProbe YES` reports the vault's STORAGE POLICY — how many
         // items are device-only and how many are synchronizable — then forces
-        // the hardening migration and reports again (prd §277). Counts only:
+        // the hardening migration and reports again. Counts only:
         // it never reads or logs a secret's value. The before/after pair is
         // the check that the migration actually re-writes old items, which is
         // invisible otherwise since a wrongly-stored key works perfectly.
@@ -201,7 +201,7 @@ enum ProbeHooks {
                   ? "every item where its rule puts it (pasted keys synced, the rest device-only)"
                   : "STILL MISPLACED — see the counts above")
         },
-        // `-syncProbe YES` — WHAT ICLOUD SYNC IS ACTUALLY DOING (prd §607).
+        // `-syncProbe YES` — WHAT ICLOUD SYNC IS ACTUALLY DOING.
         //
         // Until this landed, nothing anywhere could see the sync path: no
         // probe, no log line, and `verify-mac.sh` launches every run with
@@ -294,7 +294,7 @@ enum ProbeHooks {
                 for line in SweepClock.summary() { NSLog("[Casberi] %@", line) }
             }
         },
-        // `-receiptsProbe YES` dumps the network receipts ledger (prd §277):
+        // `-receiptsProbe YES` dumps the network receipts ledger:
         // one line per host actually reached, with whether the "What this app
         // reaches" registry declares it. A host reading NOT-DECLARED is the
         // runtime form of the audit failure that shipped in build 214.
@@ -390,7 +390,7 @@ enum ProbeHooks {
             NSLog("metricsProbe: %d line(s)", lines.count)
         },
         // `-perfReadingsProbe YES` prints this device's own perf readings
-        // (prd §623, `Model/PerfReadings.swift`) — one `perfReadings|` line per
+        // (`Model/PerfReadings.swift`) — one `perfReadings|` line per
         // line the Diagnostics screen draws, through the SAME
         // `PerfReadings.lines`, so the probe is evidence about the screen. The
         // readings persist across launches, so a launch AFTER one that swept
@@ -445,7 +445,7 @@ enum ProbeHooks {
                 NSLog("receipt| %@ · %d requests · %@", row.host, row.count, verdict)
             }
             NSLog("receiptsProbe: hosts=%d undeclared=%d", rows.count, undeclared)
-            // …then the LEAD CARD's own reading (prd §299). One NSLog per cell
+            // …then the LEAD CARD's own reading. One NSLog per cell
             // (the `-todayProbe` truncation lesson). It exists because the map
             // groups by SERVICE while the lines above are per HOST, so the two
             // can disagree in ways neither alone can show: a host whose
@@ -493,8 +493,8 @@ enum ProbeHooks {
         // account fresh to this device never lands an alert on its FIRST run
         // — the high-water mark has just been seeded from that very read, so
         // there's no history yet to call the balance low relative to.
-        // `-bitrefillPayProbe YES` — the cheapest proof of Buy's payment path
-        // (prd §1473): one $0.002 search paid by the account's signed USDC
+        // `-bitrefillPayProbe YES` — the cheapest proof of Buy's payment path:
+        // one $0.002 search paid by the account's signed USDC
         // authorization, as an invoice is. Needs the account on this phone,
         // on Base, holding at least 0.002 USDC. Logs `bitrefillPayProbe|`.
         Hook(key: "bitrefillPayProbe") { _, _ in
@@ -576,7 +576,7 @@ enum ProbeHooks {
         Hook(key: "ascProbe") { _, _ in
             Task { @MainActor in await ASCIngest.diagnose() }
         },
-        // The WALLET-RIDING room heads (2026-08-10, prd §349). Each rides the
+        // The WALLET-RIDING room heads (2026-08-10). Each rides the
         // watched wallets — no key, no account — so each is probed by landing
         // rows and nothing else; pair with `-walletAddress` plus the seat's own
         // sync probe (`-peerProbe`, `-privacyPoolsProbe`) to land some first.
@@ -585,7 +585,7 @@ enum ProbeHooks {
         // these seats "nothing" is usually the HEALTHY answer — most wallets
         // have never touched Peer, never deposited into a pool, and hold no
         // card — and only one or two causes per room are bugs.
-        // `-metamaskCardRoomProbe` (prd §858) — the second onchain card's head,
+        // `-metamaskCardRoomProbe` — the second onchain card's head,
         // line by line. Same shape as the other card heads' probes because the
         // head is the SAME TYPE; what differs is the source it filters and the six
         // causes of an empty head that its own `probeLines` names.
@@ -599,7 +599,7 @@ enum ProbeHooks {
                 NSLog("[Casberi] %@", line)
             }
         },
-        // `-plasmaOneRoomProbe` (prd §1311) — the fourth onchain card's head,
+        // `-plasmaOneRoomProbe` — the fourth onchain card's head,
         // composed with days as the unit and the card's balance alongside.
         Hook(key: "plasmaOneRoomProbe") { _, context in
             let source = PlasmaOneRoomSource.source
@@ -611,7 +611,7 @@ enum ProbeHooks {
                 NSLog("[Casberi] %@", line)
             }
         },
-        // `-etherfiCashRoomProbe` (prd §868) — the third onchain card's head.
+        // `-etherfiCashRoomProbe` — the third onchain card's head.
         // It fetches the WHOLE room rather than the spends, on purpose: the
         // gap between the two is this seat's own cause of an empty head (the
         // unstake queue and the risk crossings share this room), and a fetch
@@ -628,7 +628,7 @@ enum ProbeHooks {
             }
         },
         // `-privacyPoolsRoomProbe` and `-railgunRoomProbe` are deleted with
-        // their heads (prd §1738).
+        // their heads.
         // Safe's reading (2026-08-11) — its subject is mostly `SafeBridge`'s
         // own tracking state. No head draws it since prd §1738; `SafeAsk`
         // still reads the composition, which is what this logs. Pair with
@@ -644,7 +644,7 @@ enum ProbeHooks {
             }
         },
         // `-cardPointersProbe YES` — CardPointers phase by phase with the
-        // STORED token (prd §420). Every read there needs CardPointers+, so
+        // STORED token. Every read there needs CardPointers+, so
         // the subscription state is printed BEFORE anything is called: an
         // account without it refuses all five tools while `tools/list` still
         // answers, which is a subscription state and not a broken connection,
@@ -653,8 +653,8 @@ enum ProbeHooks {
         Hook(key: "cardPointersProbe") { _, _ in
             Task { @MainActor in await CardPointersAuth.diagnose() }
         },
-        // `-cardPointersRoomProbe YES` — the room head off landed rows alone
-        // (prd §420). No network and no subscription needed, so it works
+        // `-cardPointersRoomProbe YES` — the room head off landed rows alone.
+        // No network and no subscription needed, so it works
         // against the demo corpus and against whatever the last real sync
         // left behind. One NSLog per line (the `-todayProbe` lesson).
         Hook(key: "cardPointersRoomProbe") { _, context in
@@ -710,7 +710,7 @@ enum ProbeHooks {
             Task { await DodoPaymentsFetch.probe() }
         },
         // `-stripeRoomProbe YES` — the Stripe ROOM HEAD's reading, line by line
-        // (2026-08-04, prd §298). One NSLog per line (the `-todayProbe`
+        // (2026-08-04). One NSLog per line (the `-todayProbe`
         // truncation lesson). Spends nothing: it composes the card off landed
         // rows and the stored balance, exactly as the room does.
         //
@@ -733,7 +733,7 @@ enum ProbeHooks {
             }
         },
         // `-dodoPaymentsRoomProbe YES` — the Dodo Payments ROOM HEAD's
-        // reading, line by line (2026-09-01, prd §558). Spends nothing: it
+        // reading, line by line (2026-09-01). Spends nothing: it
         // composes the card off landed rows alone, exactly as the room does.
         // One NSLog per line (the `-todayProbe` truncation lesson), and it
         // prints the two window constants side by side because they live in
@@ -772,7 +772,7 @@ enum ProbeHooks {
                       added.map(String.init) ?? "UNREACHABLE")
             }
         },
-        // `-walletbeatFollow YES|NO` — the free tier, headless (prd §421).
+        // `-walletbeatFollow YES|NO` — the free tier, headless.
         //
         // Declared BEFORE the probes (hooks run in list order) so a run can follow and
         // then read in one launch. It exists because following with NOTHING watched is
@@ -790,7 +790,7 @@ enum ProbeHooks {
             }
         },
         // `-walletbeatConnectedApp "<name[,name]>"|clear` — pretend a wallet app
-        // announced itself over WalletConnect (prd §430).
+        // announced itself over WalletConnect.
         //
         // Declared BEFORE the probes (hooks run in list order) so a run can seed a
         // sighting and read the join in one launch. It exists because the state it
@@ -901,7 +901,7 @@ enum ProbeHooks {
                       shape?.rawValue ?? "generic", thing.title.prefix(46).description, detail)
             }
         },
-        // `-l2beatFollow YES|NO` — the free tier, headless (prd §428).
+        // `-l2beatFollow YES|NO` — the free tier, headless.
         //
         // Declared BEFORE the probes (hooks run in list order) so a run can follow and
         // then read in one launch. It exists because following with NOTHING watched is
@@ -975,7 +975,7 @@ enum ProbeHooks {
             }
         },
         // `-l2beatSheetProbe YES` — which anatomy each landed row's sheet draws, and
-        // whether the facts behind it are actually there (prd §428).
+        // whether the facts behind it are actually there.
         //
         // It exists because a sheet falling back to the GENERIC anatomy looks like a
         // deliberate design rather than a bug: a title, a link and some tags is a
@@ -1021,7 +1021,7 @@ enum ProbeHooks {
             }
         },
         // `-widgetProbe YES` — everything the Home Screen would draw this
-        // launch (prd §382).
+        // launch.
         //
         // Publishes, then reads the payloads back through the SAME readers the
         // widget extension uses — which is what makes it a test of the ROUND
@@ -1039,7 +1039,7 @@ enum ProbeHooks {
         Hook(key: "widgetProbe") { _, context in
             WidgetPublish.probe(context: context)
         },
-        // `-notifyProbe YES` — what would notify, WITHOUT notifying (prd §306).
+        // `-notifyProbe YES` — what would notify, WITHOUT notifying.
         //
         // Runs the real sweep over the real corpus in `dryRun`, so it needs no
         // permission grant and fires nothing: one `notifyPlan|` line per plan
@@ -1070,7 +1070,7 @@ enum ProbeHooks {
                 let things = WalletBackgroundRefresh.sweepCorpus(context) ?? []
                 let (plans, photos) = NotifySweep.plans(things: things, words: WalletValue.notificationWords)
                 let s = Notifications.settings
-                // Which switches are off (prd §1237), because a quiet probe has
+                // Which switches are off, because a quiet probe has
                 // a new cause: Wallet or Feed switched off.
                 NSLog("[Casberi] notify| corpus=%d planned=%d off=%@ asked=%@",
                       things.count, plans.count,
@@ -1172,7 +1172,7 @@ enum ProbeHooks {
         // a card. An empty Apple Wallet room has FIVE causes that render as one
         // silence (not supported, not connected, access denied, a device in
         // neither region FinanceKit serves — the US on 17.4+, the UK on
-        // 18.4+ (prd §779) — or nothing spent yet) and only the last is
+        // 18.4+ — or nothing spent yet) and only the last is
         // normal.
         //
         // One NSLog per line — a joined multi-line message gets truncated by
@@ -1330,7 +1330,7 @@ enum ProbeHooks {
                 if spec == "portal" {
                     let total = await ZkMoney.portalTotal(); NSLog("zkMoney: portal | %@", total.map { "\($0) DAI" } ?? "UNREADABLE")
                 } else if spec.hasPrefix("short=") {
-                    // `short=<zk.money/r#… link>` (prd §1748): the request a
+                    // `short=<zk.money/r#… link>`: the request a
                     // short link names, read as Send's To reads it — the
                     // Aztec engine's one node read, opened with the seed.
                     // Logs the request's title, never the record.
@@ -1422,7 +1422,7 @@ enum ProbeHooks {
             }
         },
         // `-ensRenewProbe "<name>"` — what the renew card WOULD say for one
-        // followed name, and whether it would appear at all (prd §540). One
+        // followed name, and whether it would appear at all. One
         // NSLog per fact (the `-todayProbe` truncation lesson).
         //
         // Reads only: it prices the renewal and encodes the transaction, and
@@ -1570,7 +1570,7 @@ enum ProbeHooks {
                   samples.count, entry.address, real == nil ? "synthetic" : "real")
         },
         // `-nftPicks "<network|contract[,…]>"|clear` seeds the NFT pick book for
-        // the FIRST watched wallet headlessly (prd §387), so the shelf's read
+        // the FIRST watched wallet headlessly, so the shelf's read
         // and its card verify without driving the picker. Declared BEFORE
         // `-nftShelfProbe` — hooks run in list order and the probe must read a
         // seeded book. Each entry is a pick key exactly as the picker makes one
@@ -1602,7 +1602,7 @@ enum ProbeHooks {
             }
         },
         // `-nftCollectionsProbe YES` reads what the picker would LIST for every
-        // watched wallet (prd §387): one `nftCollection|` line per collection
+        // watched wallet: one `nftCollection|` line per collection
         // with its pick key, held count, whether Alchemy flags it spam, whether
         // artwork resolved, and whether it is currently picked — one NSLog each
         // (the `-todayProbe` truncation lesson).
@@ -1709,7 +1709,7 @@ enum ProbeHooks {
             }
         },
         // `-nftShelfProbe YES` composes the shelf the Wallet room would draw
-        // (prd §387) for every watched wallet with picks: the header line, then
+        // for every watched wallet with picks: the header line, then
         // one `nftPiece|` line per piece with the OpenSea door it opens.
         //
         // `pieces=0` is a REAL state with four causes and only one is a bug —
@@ -1752,7 +1752,7 @@ enum ProbeHooks {
                 NSLog("Approval probe: %d landed", n)
             }
         },
-        // `-prepareProbe YES` runs the approval PREPARE path (prd §112) over
+        // `-prepareProbe YES` runs the approval PREPARE path over
         // the newest landed approval thing — receipt refetch → live
         // allowance/operator read → revoke calldata → fee quote — and NSLogs
         // each fact. Reads only, nothing signed or sent. Pairs with
@@ -1776,7 +1776,7 @@ enum ProbeHooks {
         // `-worthALookProbe YES` runs the full Worth-a-look roll-up
         // (`WalletWatch.liveState`, the exact read `FeedScreen` uses) over
         // the watched wallets and NSLogs every section's count — the fastest
-        // way to verify the tray's type-split (2026-07-23, prd §196) actually
+        // way to verify the tray's type-split (2026-07-23) actually
         // sees position risk, flagged transfers, ACTIVE approvals, delegations,
         // and Safe signatures without driving the UI. Pairs with
         // `-walletAddress` + `-approvalProbe`/`-poisoningProbe`/
@@ -1800,7 +1800,7 @@ enum ProbeHooks {
             let line = WalletSafety.poisoningProbe(context: context)
             NSLog("Poisoning probe: %@", line)
         },
-        // `-symbolProbe YES` runs the confusable-symbol rule (prd §160) over
+        // `-symbolProbe YES` runs the confusable-symbol rule over
         // already-landed Wallet things and reports every spoofed symbol it
         // finds, WITH each one's scalars (`U+0055 U+0301 U+0405 …`) — the
         // only form in which "ÚЅDС" and "USDC" are distinguishable in a log,
@@ -1897,7 +1897,7 @@ enum ProbeHooks {
                 for line in lines { NSLog("aerodromeProbe| %@", line) }
             }
         },
-        // `-worldAppProbe YES` (prd §795) — each watched EVM wallet's WLD Vault
+        // `-worldAppProbe YES` — each watched EVM wallet's WLD Vault
         // balance and World App username, the grant calendar, then one
         // next-grant row sync. Pairs with `-walletAddress`.
         Hook(key: "worldAppProbe") { _, context in
@@ -1906,8 +1906,8 @@ enum ProbeHooks {
                 for line in lines { NSLog("worldAppProbe| %@", line) }
             }
         },
-        // `-weiNameProbe <name|0x…|YES>` — the Wei/Gwei name read step by step
-        // (prd §597): a name's registry, its token id and the address it
+        // `-weiNameProbe <name|0x…|YES>` — the Wei/Gwei name read step by step:
+        // a name's registry, its token id and the address it
         // resolves to, or an address's primary name on all three services with
         // the forward-verification verdict beside each. Bare `YES` reads the
         // watched wallets. An empty answer is usually CORRECT here, which is
@@ -1919,12 +1919,12 @@ enum ProbeHooks {
             }
         },
         // `-addressesProbe YES` — the contact index, rebuilt over the stores
-        // and the link ledger, one line per contact (prd §916, step 2 of
+        // and the link ledger, one line per contact (step 2 of
         // docs/specs/addresses-spec.md). The first line's `linked:` count is the
         // measurement the spec's step 3 waits on: how many of the person's
         // own entries actually join. Never prints a phone or an email.
         // `-addressesProbe fill` first asks web3.bio for the book's profiles
-        // (`ContactProfiles.fill`, the sweep's own call, prd §1025), so the
+        // (`ContactProfiles.fill`, the sweep's own call), so the
         // `claimed`/`bio` suggestion lines read a fresh answer.
         Hook(key: "addressesProbe") { spec, context in
             Task { @MainActor in
@@ -1946,7 +1946,7 @@ enum ProbeHooks {
             }
         },
         // `-web3bioProbe <name|0x…>` — every record web3.bio holds for one
-        // query (prd §916): platform, identity, the record's OWN address, and
+        // query: platform, identity, the record's OWN address, and
         // for an address the two verdicts §599 needs — whether the record
         // names this address at all (web3.bio's graph joins others in) and
         // whether the forward query comes back to it. An empty answer is the
@@ -1957,8 +1957,8 @@ enum ProbeHooks {
                 for line in lines { NSLog("web3bio| %@", line) }
             }
         },
-        // `-worldIDProbe <0x…|YES>` — World ID's address book, step by step
-        // (prd §785): the contract, the computed selector, the calldata, the
+        // `-worldIDProbe <0x…|YES>` — World ID's address book, step by step:
+        // the contract, the computed selector, the calldata, the
         // RAW word that came back, and the verdict. Bare `YES` reads the
         // watched wallets. The raw word is printed because the one thing this
         // read is UNMEASURED on is what a permanent verification looks like —
@@ -1978,15 +1978,15 @@ enum ProbeHooks {
         // claimable yet" from "the finalized read didn't run". Pairs with
         // `-walletAddress`.
         // `-aztecStakeProbe <0x wallet>` NSLogs one wallet's AZTEC stakes on
-        // Aztec mainnet (prd §1277), read without watching it: attester,
+        // Aztec mainnet, read without watching it: attester,
         // status, amount and the row's state, then how far the walk went.
         // `-cowOrderProbe "<chainId>:<0x order id>"` — the Safe sign block's
-        // CoW path for one order (prd §1285), NSLogged.
+        // CoW path for one order, NSLogged.
         Hook(key: "cowOrderProbe") { value, _ in
             Task { for line in await CowOrders.probe(value) { NSLog("cowOrder| %@", line) } }
         },
         // `-zfiOrdersProbe <0x wallet>` NSLogs one wallet's orders on zFi's
-        // boards (prd §1281), read without watching it.
+        // boards, read without watching it.
         Hook(key: "zfiOrdersProbe") { value, _ in
             Task {
                 for line in await ZFiOrders.probe(address: value) { NSLog("zfiOrders| %@", line) }
@@ -2018,7 +2018,7 @@ enum ProbeHooks {
             }
         },
         // `-compositionProbe YES` NSLogs the Wallet card's composition strip
-        // (prd §240) — what's deposited into protocols, what's locked in its
+        // — what's deposited into protocols, what's locked in its
         // own units, what's owed, and WHICH protocols each came from. One
         // NSLog per line (the `-todayProbe` truncation lesson). Reads the
         // same live state the feed reads, so it exercises the real gather
@@ -2118,7 +2118,7 @@ enum ProbeHooks {
             }
         },
         // `-exposureProbe YES` NSLogs the approvals card's whole reading
-        // (2026-08-03, prd §292): the headline, then one `exposureRow|` line
+        // (2026-08-03): the headline, then one `exposureRow|` line
         // per grant naming the four fields every shaping decision rests on —
         // the live allowance's verdict (unlimited/capped/forAll), the dollars
         // at stake, whether they could be known at all, and the grant's age.
@@ -2155,7 +2155,7 @@ enum ProbeHooks {
             }
         },
         // `-connectPickerProbe "<addr[,addr]>"` — the connect picker's plan
-        // (2026-08-13, prd §376), over addresses standing in for what a
+        // (2026-08-13), over addresses standing in for what a
         // settled WalletConnect session would have shared, against the REAL
         // watch list and the REAL Safe reverse-lookup.
         //
@@ -2216,7 +2216,7 @@ enum ProbeHooks {
         },
         // (`-connectionsProbe` is deleted with `AddressConnections`, prd §1041:
         // the connections reading lost its last surface with the Accounts tile.)
-        // `-userOpProbe YES` — who actually paid (2026-08-03, prd §293). Walks
+        // `-userOpProbe YES` — who actually paid (2026-08-03). Walks
         // the wallet's recent outgoing transactions, re-reads each receipt and
         // NSLogs one `userOp|` line per transaction naming the attribution the
         // gas total now uses: paid / sponsored (with the paymaster) / not
@@ -2236,7 +2236,7 @@ enum ProbeHooks {
             }
         },
         // `-actingPartiesProbe YES` — what else can act as your account
-        // (2026-08-03, prd §293): Safe modules (which move funds with NO
+        // (2026-08-03): Safe modules (which move funds with NO
         // signature), the EIP-7702 delegate that runs as your wallet, and the
         // ERC-7579 `accountId()` naming what the address is. One NSLog per
         // line (the `-todayProbe` truncation lesson).
@@ -2252,7 +2252,7 @@ enum ProbeHooks {
                 }
             }
         },
-        // `-peerSendSample YES` (prd §2036) — two sends to payment-app
+        // `-peerSendSample YES` — two sends to payment-app
         // handles as Activity keeps them, one waiting on Venmo, one paid on
         // Cash App, with made-up transactions, so their rows can be seen with
         // nothing sent. Logs `peerSendSample|`.
@@ -2282,7 +2282,7 @@ enum ProbeHooks {
                 }
             }
         },
-        // `-acrossSample YES` (prd §1555) — three swaps to another network as
+        // `-acrossSample YES` — three swaps to another network as
         // the Wallet keeps them, one waiting, one filled, one refunded, each
         // with a made-up transaction no node will find, so Activity's rows
         // can be seen with nothing sent. Logs `acrossSample|`.
@@ -2313,7 +2313,7 @@ enum ProbeHooks {
                 NSLog("acrossSample| %d rows added", added)
             }
         },
-        // `-yourAccountProbe <network>` — your account's send (prd §1424),
+        // `-yourAccountProbe <network>` — your account's send,
         // run to the bundler's door and no further: the estimate, Safe's
         // module hash, the Enclave's signature, the passkey factory's check.
         // A 1-wei send to the account itself, so even the bytes it signs
@@ -2325,7 +2325,7 @@ enum ProbeHooks {
                     ?? YourAccountOp.baseSepolia
                 do {
                     let account = try YourAccountKey.create()
-                    // With `-usdcGasProbe YES` (prd §1780) the same 1 wei is
+                    // With `-usdcGasProbe YES` the same 1 wei is
                     // priced as if the account held USDC and no ETH, so the fee
                     // goes through Circle's paymaster: its permit signed, the
                     // bundler's estimate run with it. Nothing is sent.
@@ -2344,7 +2344,7 @@ enum ProbeHooks {
             }
         },
         // `-coSignerOffProbe <create|recovery|outside|adapter|on|off|send|state|all>` —
-        // Off without the co-signer (prd §1647), for real, on Base Sepolia
+        // Off without the co-signer, for real, on Base Sepolia
         // only: `create` makes the account and its recovery key; `recovery`
         // puts the account there with the recovery key an owner; `outside`
         // adds the co-signer `-coSignerOffOwner` (never asked to sign) at one
@@ -2410,7 +2410,7 @@ enum ProbeHooks {
             }
         },
         // `-keysSetupProbe <network>` — the keys chosen at Create riding a
-        // first send (prd §1457), SIMULATED on a network the account is not
+        // first send, SIMULATED on a network the account is not
         // on yet: the recovery key (when this phone holds it), the Signer
         // (`-keysSetupSigner`, else the user's test wallet) and a $1 monthly
         // limit are kept as the walk keeps them, then a 1-wei send to itself
@@ -2438,7 +2438,7 @@ enum ProbeHooks {
             }
         },
         // `-yourAccountRecoverProbe <network>` — recovery, for real, on one
-        // network (prd §1442j): when the recovery key is not on it yet, the
+        // network: when the recovery key is not on it yet, the
         // device key puts it there (creating the account there if need be);
         // then the recovery key moves the network to a FRESH key on this same
         // phone — a second iPhone without a second iPhone. Spends the
@@ -2494,7 +2494,7 @@ enum ProbeHooks {
             }
         },
         // `-adapterInstallProbe <network>` — the account onto Safe's 7579
-        // adapter, SIMULATED (prd §1447 item 11): the bundler's gas estimate
+        // adapter, SIMULATED: the bundler's gas estimate
         // runs all four calls; nothing is sent. `adapterInstall|` lines.
         Hook(key: "adapterInstallProbe") { raw, _ in
             Task { @MainActor in
@@ -2517,7 +2517,7 @@ enum ProbeHooks {
         },
         // `-throwawaySendProbe "<network>|<wei>"` — a REAL send of `wei` ETH
         // from the account to itself, only on the throwaway `-adapterThrowaway`
-        // names (prd §1447 item 13): the adapter's send path, proven on chain.
+        // names: the adapter's send path, proven on chain.
         Hook(key: "throwawaySendProbe") { raw, _ in
             Task { @MainActor in
                 func log(_ line: String) { NSLog("throwawaySend| %@", line) }
@@ -2541,7 +2541,7 @@ enum ProbeHooks {
             }
         },
         // `-requireBothProbe "<network>|<signer address>"` — the Signer an owner
-        // and the threshold 2 (prd §1447 item 16). Simulated unless
+        // and the threshold 2. Simulated unless
         // `-adapterThrowaway` names this account.
         Hook(key: "requireBothProbe") { raw, _ in
             Task { @MainActor in
@@ -2563,7 +2563,7 @@ enum ProbeHooks {
             }
         },
         // `-coSignSendProbe "<network>|<wei>|<signer address>"` — `wei` ETH from
-        // the account to itself signed by BOTH keys (prd §1447 item 16): this
+        // the account to itself signed by BOTH keys: this
         // phone, and the Signer's `r ‖ s ‖ v` handed over through files — the
         // SafeOp hash written to Documents/cosign-hash.txt, the signature read
         // from Documents/cosign-sig.txt (five minutes). Throwaway only.
@@ -2597,9 +2597,9 @@ enum ProbeHooks {
         Hook(key: "signerSheetPreview") { raw, _ in
             Task { @MainActor in
                 try? await Task.sleep(for: .seconds(3))
-                // `kept[:0x…]` (prd §1609): a Signer paired before, "Approve in
+                // `kept[:0x…]`: a Signer paired before, "Approve in
                 // your wallet", and Ask again ten seconds on; with an address,
-                // Use another wallet too (prd §1644). `-signerWalletsInstalled
+                // Use another wallet too. `-signerWalletsInstalled
                 // "metamask,rainbow,rabby"` draws the pairing's wallet doors.
                 if raw.hasPrefix("kept") {
                     let ask = SignerAsk(signer: raw.split(separator: ":").dropFirst().first.map(String.init))
@@ -2619,7 +2619,7 @@ enum ProbeHooks {
         },
         // `-walletCoSignProbe "<network>|<wei>|<signer address>"` — `wei` ETH
         // from the account to itself signed by this phone AND the Signer's own
-        // wallet over WalletConnect (prd §1447 item 17): the sheet shows the
+        // wallet over WalletConnect: the sheet shows the
         // code, the wallet signs the SafeOp as typed data. Throwaway only.
         Hook(key: "walletCoSignProbe") { raw, _ in
             Task { @MainActor in
@@ -2675,7 +2675,7 @@ enum ProbeHooks {
             }
         },
         // `-roundUpsSet "on|off[|<step>[|<saved units on Base>]]"` — round-ups
-        // set as the Security row would set them (prd §1452), and what is
+        // set as the Security row would set them, and what is
         // counted on Base, for a screenshot or a send's dry run.
         Hook(key: "roundUpsSet") { raw, _ in
             let p = raw.split(separator: "|").map(String.init)
@@ -2687,7 +2687,7 @@ enum ProbeHooks {
             NSLog("roundUps| on=%d step=%d saved=%@", setting.on ? 1 : 0, setting.step, RoundUps.saved(on: YourAccountOp.base.chainId))
         },
         // `-roundUpSendProbe "<network>|<dollar units>"` — that much of the
-        // dollar from the account to itself with round-ups as set (prd §1452):
+        // dollar from the account to itself with round-ups as set:
         // the change counted, or bought once the count reaches `RoundUps.buyAt`
         // (on the pools for a token on this network, Relay for one elsewhere,
         // prd §1545). `-coSignWith` for a both-keys account. Throwaway only.
@@ -2719,7 +2719,7 @@ enum ProbeHooks {
             }
         },
         // `-spendProbe "<network>|eth|usdc|<units>"` — Move's own send path
-        // (`MoveSentence.spend`, prd §1455) to the account itself: under the
+        // (`MoveSentence.spend`) to the account itself: under the
         // spend limit on Face ID alone, over it the Signer sheet. Throwaway only.
         Hook(key: "spendProbe") { raw, _ in
             Task { @MainActor in
@@ -2746,11 +2746,11 @@ enum ProbeHooks {
             }
         },
         // `-privacyEngineProbe load|keys|deposit|discover|bench|spend|all|forget`
-        // — the Privacy Pools engine on Sepolia (prd §1540), headless; logs
+        // — the Privacy Pools engine on Sepolia, headless; logs
         // `privacyEngine|` lines (`Shell/PrivacyEngineProbe.swift`).
         Hook(key: "privacyEngineProbe") { raw, _ in PrivacyEngineProbe.run(raw) },
         // `-railgunEngineProbe load|open|sync|shield|unshield|all` — the
-        // Railgun engine on Ethereum (prd §1713), a random wallet, nothing
+        // Railgun engine on Ethereum, a random wallet, nothing
         // sent; logs `railgunEngine|` lines (`Shell/RailgunEngineProbe.swift`).
         Hook(key: "railgunEngineProbe") { raw, _ in RailgunEngineProbe.run(raw) },
         // `-tacitEngineProbe identity|load|open|read|all` — the Tacit engine, a
@@ -2762,7 +2762,7 @@ enum ProbeHooks {
         // account's page (`-openRoom Wallet -openSection tacit`), for a
         // simulator, where no co-signer's wallet can sign; reads nothing.
         // `-tacitNotifySample public|sent` — after 8s, the notification a
-        // Tacit move sends when it ends (prd §1983), for recording: press
+        // Tacit move sends when it ends, for recording: press
         // Home first, since outcomes speak while you are away.
         Hook(key: "tacitNotifySample") { raw, _ in
             Task { @MainActor in
@@ -2778,22 +2778,22 @@ enum ProbeHooks {
             Task { @MainActor in TacitAccount.shared.sample(raw); NSLog("tacitSample: %@", raw) }
         },
         // `-railgunPocket status|shield:<DAI>|send:<DAI|all>[:<0x…>]` — YOUR
-        // Railgun wallet through your account, REAL MONEY, Face ID (prd §1713).
+        // Railgun wallet through your account, REAL MONEY, Face ID.
         Hook(key: "railgunPocket") { raw, _ in RailgunPocketProbe.run(raw) },
-        // `-aztecEngineProbe YES` — your Aztec account's engine on mainnet
-        // (prd §1700), headless; logs `aztecEngine| probe |` lines
+        // `-aztecEngineProbe YES` — your Aztec account's engine on mainnet,
+        // headless; logs `aztecEngine| probe |` lines
         // (`Shell/AztecEngineProbe.swift`).
         Hook(key: "aztecEngineProbe") { raw, _ in AztecEngineProbe.run(raw) },
-        // `-aztecBrowserEthereum <url>` — a page with your account as its Ethereum provider (prd §1700e).
+        // `-aztecBrowserEthereum <url>` — a page with your account as its Ethereum provider.
         Hook(key: "aztecBrowserEthereum") { raw, _ in AztecBrowserProbe.open(raw) },
-        // `-aztecAppEthereum <url>` — the same, sending on (prd §1700k, §1700l).
+        // `-aztecAppEthereum <url>` — the same, sending on.
         Hook(key: "aztecAppEthereum") { raw, _ in AztecBrowserProbe.open(raw, sends: true) },
         // `-privateMoneySample YES|mainnet|none|clear` — sample private notes
         // (approved, waiting; `mainnet`: ppETH and ppUSDC on Ethereum, worth
-        // and rate read live, prd §1563) beside the phone's own, no funds
+        // and rate read live) beside the phone's own, no funds
         // needed; `none` takes them away, `clear` takes EVERY note;
-        // `-privacySenderForget YES` drops the DEBUG Sepolia sender's key
-        // (prd §1554). Logs `privateMoney|`.
+        // `-privacySenderForget YES` drops the DEBUG Sepolia sender's key.
+        // Logs `privateMoney|`.
         Hook(key: "roundUpsFirstSample") { raw, _ in RoundUpsFirstMove.shared.sample(raw) },
         Hook(key: "privateMoneySample") { raw, _ in PrivateMoneyStore.shared.sample(raw) },
         Hook(key: "privacySenderForget") { _, _ in
@@ -2801,11 +2801,11 @@ enum ProbeHooks {
             NSLog("privateMoney| sender forgotten")
         },
         // `-privateNeedsSample "waiting,rejected,proof,overdue"` — Needs you's
-        // deposit rows with no deposit behind them, never kept (prd §1561): a
+        // deposit rows with no deposit behind them, never kept: a
         // refusal cannot be forced on Sepolia. Logs `privateMoney|`.
         Hook(key: "privateNeedsSample") { raw, _ in PrivateMoneyStore.shared.sampleAsks(raw) },
         // `-privateTakeBackProbe "<commitment prefix>|newest"` — Take it back
-        // on a REAL note, headless, whatever the ASP said (prd §1561): the
+        // on a REAL note, headless, whatever the ASP said: the
         // ragequit proved, simulated, signed by the Sepolia sender. Logs
         // `privateTakeBack|`. Moves test money; Sepolia only.
         Hook(key: "privateTakeBackProbe") { raw, context in
@@ -2823,7 +2823,7 @@ enum ProbeHooks {
         },
         // `-roundUpsPrivate "on|<wei counted on Sepolia>"` — round-ups set to
         // move into your private balance, as the Security menu sets them, and
-        // the change counted there (prd §1561): nothing sends publicly on
+        // the change counted there: nothing sends publicly on
         // Sepolia, so the count stands for the sends'. `off` picks the token
         // again. `-roundUpsPrivateMove YES` moves it now (Face ID, the batch's
         // deposit, its Activity row). Logs `roundUpsPrivate|`.
@@ -2840,7 +2840,7 @@ enum ProbeHooks {
             Task { @MainActor in await PrivateMove.moveRoundUpsNow(context: context) }
         },
         // `-freshAddressProbe YES` logs every fresh address and what became of
-        // it; `-freshAddressForget YES` drops them and their root (prd §1560).
+        // it; `-freshAddressForget YES` drops them and their root.
         Hook(key: "freshAddressProbe") { _, _ in
             for e in FreshReceive.shared.entries {
                 NSLog("freshAddress| probe | %u | %@ | %@", e.index, e.address, String(describing: e.state))
@@ -2870,7 +2870,7 @@ enum ProbeHooks {
             NSLog("freshAddress| forgotten")
         },
         // `-backgroundRefreshProbe YES` — the private watch's background body
-        // (prd §1562) run now, in the foreground, with the background's 25 s
+        // run now, in the foreground, with the background's 25 s
         // budget; logs `privateWatch|` lines (`Model/PrivateWatch.swift`).
         // A number in place of YES is the budget in seconds (a pass long
         // enough for Tor's cold start, to see a new phone's restore whole).
@@ -2882,22 +2882,22 @@ enum ProbeHooks {
                 PrivateWatch.logState()
             }
         },
-        // `-privateRecoveryProbe YES` — what this phone holds of private money
-        // (prd §1562): each root by its public id (never its bytes), its
+        // `-privateRecoveryProbe YES` — what this phone holds of private money:
+        // each root by its public id (never its bytes), its
         // owner, the notes by account and the fresh book by root.
         Hook(key: "privateRecoveryProbe") { _, _ in
             Task { @MainActor in PrivateWatch.logState() }
         },
         // `-privateMigrate YES` — Move › Security's Back up: the device-only
         // account's approved balance withdrawn to a fresh address of the
-        // root, then moved in by the watch (prd §1562). Logs `privateMigrate|`.
+        // root, then moved in by the watch. Logs `privateMigrate|`.
         Hook(key: "privateMigrate") { _, context in
             Task { @MainActor in
                 let outcome = await PrivateMigration.run(context: context)
                 NSLog("privateMigrate| outcome | %@", String(describing: outcome))
             }
         },
-        // `-privateForgetLocal YES` — the proof of recovery (prd §1562): this
+        // `-privateForgetLocal YES` — the proof of recovery: this
         // phone forgets what it kept about the roots' notes and fresh
         // addresses (UserDefaults only). The device-only account's records and
         // every Keychain item stay; the next pass rebuilds the rest from the
@@ -2908,13 +2908,13 @@ enum ProbeHooks {
             PrivateRootKey.forgetFound()
             NSLog("privateRoot| forgot this phone's records of the roots' notes and addresses")
         },
-        // `-torProbe YES` — start Tor and prove the route (prd §1495). Logs the
+        // `-torProbe YES` — start Tor and prove the route. Logs the
         // connect time, then Relay's `/chains` over Tor and directly: Relay
         // refuses every exit, so a 403 over Tor and a 200 direct is the proof
         // the request left by Tor. Then a wallet read through the funnel
         // (MEV Blocker's chain id), and how many of that host's receipts went
         // through Tor. `-torProbe fail` stands the failed state up, until the
-        // watch's next poll if tor runs (prd §1546). Logs `torProbe|` lines;
+        // watch's next poll if tor runs. Logs `torProbe|` lines;
         // TorClient's own `tor:` lines carry the connect, lost, back and reset
         // times a phone run measures.
         Hook(key: "torProbe") { raw, _ in
@@ -3005,7 +3005,7 @@ enum ProbeHooks {
             }
         },
         // `-recoveryNudgePreview "<chainId,…>"` — draw Needs you's recovery-key
-        // row for these networks (prd §1442m) on a phone that cannot fix them.
+        // row for these networks on a phone that cannot fix them.
         Hook(key: "recoveryNudgePreview") { raw, _ in
             Task { @MainActor in
                 let ids = raw.split(separator: ",").compactMap { Int($0.trimmingCharacters(in: .whitespaces)) }
@@ -3015,7 +3015,7 @@ enum ProbeHooks {
         },
         // `-yourAccountApproveProbe "<network>|<token>|<spender>|<units>"` —
         // grant ONE small ERC-20 approval from your account, so Revoke
-        // (prd §1437, §1442l) has a real grant to take back. Rides
+        // has a real grant to take back. Rides
         // `YourAccountChain.revoke`, which signs any value-0 calls in one
         // operation; an approve is the same call with a non-zero amount.
         // Spends the account's own gas. Logs `yourAccountApprove|` lines.
@@ -3045,12 +3045,12 @@ enum ProbeHooks {
         },
         // `-yourAccountForgetDevice YES` — this phone forgets its keys and the
         // account, as a lost phone does; the recovery key in iCloud Keychain
-        // stays (prd §1427). The simulator's stand-in for a second iPhone.
+        // stays. The simulator's stand-in for a second iPhone.
         Hook(key: "yourAccountForgetDevice") { _, _ in
             YourAccountKey.forgetDevice()
             NSLog("yourAccountForgetDevice: done, recoverable=%d", YourAccountRecovery.accounts().count)
         },
-        // `-signerProbe YES` — this phone as a Safe co-signer (prd §425),
+        // `-signerProbe YES` — this phone as a Safe co-signer,
         // one NSLog per fact (the `-todayProbe` truncation lesson).
         //
         // It exists because "no Sign button" has SEVEN causes that render as
@@ -3071,7 +3071,7 @@ enum ProbeHooks {
                       String(describing: SignerKey.presence()),
                       SignerKey.address() ?? "-",
                       SignerKey.biometryAvailable() ? "yes" : "no")
-                // Which door took the last posted signature (prd §1249) —
+                // Which door took the last posted signature —
                 // `gateway` is the claim that pass makes, unmeasured until a
                 // device prints it.
                 if let door = SafeSigner.lastDoor() {
@@ -3081,7 +3081,7 @@ enum ProbeHooks {
                     NSLog("signer| lastDoor=-")
                 }
                 NSLog("signer| phoneOwners=%@", SafeBridge.phoneOwners().joined(separator: ","))
-                // The N-of-N reading (prd §426). It is the one fact on this
+                // The N-of-N reading. It is the one fact on this
                 // probe that is about the SAFE rather than the phone, and the
                 // one whose absence is silent: a 2-of-2 looks exactly like a
                 // 2-of-3 everywhere else in the app.
@@ -3157,7 +3157,7 @@ enum ProbeHooks {
             }
         },
         // `-safePeerProbe "<typed data JSON>"` — a paired app's request, read
-        // the way the peer reads it (prd §913): which of the three shapes it
+        // the way the peer reads it: which of the three shapes it
         // is, or which refusal; then the shape's own signer runs every
         // refusal short of the tap. SIGNS NOTHING (`-signerProbe`'s rule).
         // Pass a SafeTx, a SafeMessage or an ExecuteRecovery envelope; the
@@ -3211,7 +3211,7 @@ enum ProbeHooks {
             }
         },
         // `-safeStatementProbe "<safe>|<text or typed data JSON>"` — what a
-        // statement READS as (prd §913): its inner hash, and whether Casberi
+        // statement READS as: its inner hash, and whether Casberi
         // names it. Pure; no network.
         Hook(key: "safeStatementProbe") { spec, _ in
             guard let bar = spec.firstIndex(of: "|") else { NSLog("safeStatement| need <safe>|<message>"); return }
@@ -3268,7 +3268,7 @@ enum ProbeHooks {
         // unreachable/none). Pairs with `-walletAddress` (a Safe address, to
         // exercise anything).
         // `-safeProbe background` runs the background task's Safe read
-        // instead (prd §1249) — the simulator never runs a BGAppRefreshTask,
+        // instead — the simulator never runs a BGAppRefreshTask,
         // so this is the only exerciser it has; it NSLogs `safeBackground|`.
         Hook(key: "safeProbe") { spec, context in
             Task { @MainActor in
@@ -3283,7 +3283,7 @@ enum ProbeHooks {
         },
         // `-peerSeedDeposit "<depositId>[|wallet]"` plants an open-deposits
         // watchlist entry for a real depositId, so the next `-peerProbe`
-        // exercises the sell/stuck-intent paths (prd §237) against a
+        // exercises the sell/stuck-intent paths against a
         // deposit's real signal history instead of waiting for a fresh
         // deposit to be made. Declared BEFORE `-peerProbe` (list order).
         Hook(key: "peerSeedDeposit") { spec, _ in
@@ -3296,10 +3296,10 @@ enum ProbeHooks {
         // Base head first, so real past fills land and the whole path (logs →
         // signal join → deposit token → titles → things) verifies headlessly.
         // Also runs the sell-side deposit-discovery scan and polls the
-        // open-deposits watchlist (prd §237), logged alongside the count.
+        // open-deposits watchlist, logged alongside the count.
         // Pairs with `-walletAddress`.
         Hook(key: "peerProbe") { spec, context in
-            // No seat to switch on anymore (automatic, prd §207) — `probe`
+            // No seat to switch on anymore (automatic) — `probe`
             // rewinds cursors and runs the sweep over the watched wallets
             // directly, so pair this with `-walletAddress`.
             Task { @MainActor in
@@ -3313,7 +3313,7 @@ enum ProbeHooks {
         // watched wallets, NSLogging the landed count and the pending
         // watchlist. A numeric spec rewinds every cursor that many blocks
         // below the mainnet head first; a fresh install backfills from the
-        // deploy block by design (prd §162), so a plain YES already lands
+        // deploy block by design, so a plain YES already lands
         // real deposits for a wallet that has used Privacy Pools. Pairs with
         // `-walletAddress <a depositor wallet>`.
         // `-privacyPoolsSeedPending "<label>[|<scope>]"` plants a PENDING
@@ -3326,7 +3326,7 @@ enum ProbeHooks {
             NSLog("Privacy Pools seed: %@", PrivacyPoolsBridge.pendingSummary())
         },
         Hook(key: "privacyPoolsProbe") { spec, context in
-            // Automatic seat (prd §207) — `probe` runs the sweep directly;
+            // Automatic seat — `probe` runs the sweep directly;
             // pair with `-walletAddress <a depositor wallet>`.
             Task { @MainActor in
                 let n = await PrivacyPoolsBridge.probe(context: context, blocksBack: Int(spec))
@@ -3377,7 +3377,7 @@ enum ProbeHooks {
                       MetaMaskCardBridge.accountSummary())
             }
         },
-        // `-plasmaOneProbe <blocksBack|YES>` (prd §1311) — the Plasma One
+        // `-plasmaOneProbe <blocksBack|YES>` — the Plasma One
         // sweep across the watched wallets: each address's role on Plasma
         // (card, account, plain key), the rows landed, one line each with its
         // part count, and the card's balance. A block is ~1.0s, so 86,400 is a
@@ -3402,13 +3402,13 @@ enum ProbeHooks {
             NSLog("[Casberi] bitcoinHalvingHorizon: %@ days", spec)
         },
         // `-bitcoinProbe <address | xpub/zpub/descriptor>` runs the Bitcoin
-        // sweep for one address or one wallet (prd §1097)
+        // sweep for one address or one wallet
         // directly (bypassing the watch list) and NSLogs balance, tx count,
         // landed things, pending confirmations, and the two one-shot
         // insights' verdicts. Pair with `-walletAddress <a BTC address>` to
         // also exercise the watched-wallet path (holdings fold, per-wallet
         // card) rather than just the sweep itself.
-        // `-simplefinConnect "<setup token | access URL>"|forget` (prd §1663)
+        // `-simplefinConnect "<setup token | access URL>"|forget`
         // — the page's own connect (`SimpleFINConnect.connect`), then the one
         // forced first read. The bridge's developer page hands out a demo
         // token, so the whole path runs on the sim with no subscription.
@@ -3438,7 +3438,7 @@ enum ProbeHooks {
         },
         // `-nymisSample YES|<0x…>` — a made-up Nymis reading for an address
         // (YES: the first wallet in the Wallet), so Threats' Privacy row and
-        // its sheet draw with no scan (prd §1701). Never anyone's real report.
+        // its sheet draw with no scan. Never anyone's real report.
         Hook(key: "nymisSample") { spec, _ in
             Task { @MainActor in
                 let address = NymisScan.isEVMAddress(spec) ? spec
@@ -3688,7 +3688,7 @@ enum ProbeHooks {
         // window (0 disables it) for a probe that needs a genuinely live read.
         // `-refusedForget YES` — forget every learned Alchemy chain refusal and
         // drop the holdings window, so the very next read asks every selected
-        // chain again (prd §827b). A refusal stands a week, which is a trap at a
+        // chain again. A refusal stands a week, which is a trap at a
         // desk: a chain marked because its network ID was misspelled would be
         // invisible for seven days with no way back but a reinstall.
         Hook(key: "refusedForget") { _, _ in
@@ -3713,7 +3713,7 @@ enum ProbeHooks {
             }
         },
         // `-watchlistAdd "<id>|<SYMBOL>|<Name>[,…]"|clear` — watch tokens as
-        // Watch a token does (prd §1632), by DeFiLlama coin id
+        // Watch a token does, by DeFiLlama coin id
         // (`coingecko:bitcoin`, `base:0x…`); logs `watchlistAdd:` per token.
         Hook(key: "watchlistAdd") { spec, _ in
             if spec == "clear" {
@@ -3755,7 +3755,7 @@ enum ProbeHooks {
             Task { await SubscriptionsReading.shared.refresh(context) }
         },
         // `-tagSave "<tag>[:<name>][,…]"|clear` — save zk.money tags as
-        // contacts, as Send's Save row and Contacts' search do (prd §1767).
+        // contacts, as Send's Save row and Contacts' search do.
         // `-tagPaid "<address>:<tag>[,…]"` notes that a one-time address was
         // paid for a tag, as a taken send does, so Again on that row names
         // the tag.
@@ -3776,8 +3776,8 @@ enum ProbeHooks {
             }
         },
         // `-contactJoin "<address>:<contact name>"` — put an address on a
-        // contact as the Who is tray's pick does (prd §1775), then log
-        // whether the address now wears a card photo (prd §1967). Runs after
+        // contact as the Who is tray's pick does, then log
+        // whether the address now wears a card photo. Runs after
         // the first index build, which the Contacts sweep makes.
         Hook(key: "contactJoin") { spec, context in
             let parts = spec.split(separator: ":", maxSplits: 1).map(String.init)
@@ -3805,7 +3805,7 @@ enum ProbeHooks {
             for pair in pairs { NSLog("tagPaid: %@ | %@", AddressTail.short(pair.address), ZkMoney.paidTag(at: pair.address) ?? "refused") }
         },
         // `-addressBook "<Name>:<address>[,<Name>:<address>…]"|clear` — seed the
-        // address book headlessly (prd §169). `clear` empties it. Splits each
+        // address book headlessly. `clear` empties it. Splits each
         // pair on the LAST colon so a name may carry its own.
         Hook(key: "addressBook") { spec, _ in
             if spec == "clear" {
@@ -3843,7 +3843,7 @@ enum ProbeHooks {
         // `-addressBookProbe YES` — report the book and the watch cap: every
         // entry with its detected kind and whether it's watched, plus how the
         // cap currently stands. The one check that naming and watching are
-        // really two tiers over ONE ledger (prd §169/§170).
+        // really two tiers over ONE ledger.
         Hook(key: "addressBookProbe") { _, _ in
             Task { @MainActor in
                 await AddressKind.detectPending(limit: 12)
@@ -3856,7 +3856,7 @@ enum ProbeHooks {
                 // a poisoning collision is the one finding here that means
                 // something is wrong rather than merely describing the book.
                 NSLog("Address-book probe: lookalike collisions=%d", colliding.count)
-                // THE FILTER STRIP (prd §498) — which chips the book would
+                // THE FILTER STRIP — which chips the book would
                 // offer, and how many rows each holds. A chip filtering the
                 // wrong population renders as an ordinary shorter list, so
                 // this is the only place the two can be compared; and an
@@ -3932,14 +3932,14 @@ enum ProbeHooks {
         },
         // `-watchCapProbe <address>` — try to watch one more and NSLog the
         // OUTCOME word (added / alreadyWatching / limitReached / invalid), so
-        // the cap's refusal is verifiable without driving the UI (prd §170).
+        // the cap's refusal is verifiable without driving the UI.
         Hook(key: "watchCapProbe") { address, _ in
             let outcome = WalletStore.shared.outcome(ofAdding: address, label: "")
             NSLog("Watch-cap probe: %@ → %@ (%d/%d watched)", address, "\(outcome)",
                   WalletStore.shared.addresses.count, WalletStore.watchLimit)
         },
         // `-portfolioProbe YES|<watched address>` runs the COMBINED portfolio
-        // read (prd §155) headlessly: the merged total, the token count, which
+        // read headlessly: the merged total, the token count, which
         // treemap shape the feed would paint (one combined map unscoped with
         // more than one wallet, per-wallet maps otherwise), the concentration
         // line, and the per-wallet holders behind the top positions. The one
@@ -3951,10 +3951,10 @@ enum ProbeHooks {
         Hook(key: "portfolioProbe") { value, _ in
             Task { @MainActor in
                 let scope = (value == "YES" || value.isEmpty) ? nil : value
-                // WHAT THE READ STOPPED ASKING FOR (prd §825), first — a chain
+                // WHAT THE READ STOPPED ASKING FOR, first — a chain
                 // this app's Alchemy key refuses is learned at runtime now,
                 // and a refusal nobody can see is a refusal nobody fixes.
-                // WHICH CHAINS ARE ACTUALLY ASKED FOR (prd §827) — the
+                // WHICH CHAINS ARE ACTUALLY ASKED FOR — the
                 // effective set, off the same rule every ingest reads. A chain
                 // ON in the picker but absent here is the defect §827 fixed,
                 // and it is the first line to read when money is missing.
@@ -3966,7 +3966,7 @@ enum ProbeHooks {
                 let unreadable = await WalletIngest.unreadableNetworks()
                 NSLog("Portfolio probe: followed but unreadable = %@",
                       unreadable.isEmpty ? "none" : unreadable.joined(separator: ", "))
-                // ANSWERED, PRICED NOTHING (prd §828) — the failure §827's
+                // ANSWERED, PRICED NOTHING — the failure §827's
                 // line could not see. Read AFTER the pass below would be
                 // fresher; this is the last pass's finding, stated first so
                 // it is never missed.
@@ -3996,11 +3996,11 @@ enum ProbeHooks {
                 NSLog("Portfolio probe: scope=%@ total=%@ tokens=%d wallets=%d map=%@ read=%@",
                       scope ?? "ALL", TokenStats.compact(p.totalUSD), p.tokenCount,
                       p.walletCount, combined ? "COMBINED" : "per-wallet",
-                      // LIVE or the last-known standing in for it (prd §825) —
+                      // LIVE or the last-known standing in for it —
                       // the one line that separates "you hold nothing" from
                       // "we could not look".
                       p.asOf.map { "as of \(AccountPageShape.ago($0))" } ?? "live")
-                // WHAT THE NUMBER IS MADE OF (prd §826) — the holders behind it,
+                // WHAT THE NUMBER IS MADE OF — the holders behind it,
                 // by kind. Privy is NOT among them any more, and a probe that
                 // cannot say so could not have caught the merge in the first
                 // place.
@@ -4060,8 +4060,8 @@ enum ProbeHooks {
                 }
             }
         },
-        // `-tacitProbe <address>` walks Tacit's ETH pool on Robinhood whole
-        // (prd §1676): its withdrawals to the address, and whether Zerion
+        // `-tacitProbe <address>` walks Tacit's ETH pool on Robinhood whole:
+        // its withdrawals to the address, and whether Zerion
         // lists each. Pair with `-liveChains YES`; reads only.
         Hook(key: "tacitProbe") { address, _ in
             Task { @MainActor in
@@ -4194,7 +4194,7 @@ enum ProbeHooks {
                 NSLog("visionProbe: factLabel=%@", fact ?? "—")
             }
         },
-        // ── The on-device intelligence pass (prd §282, 2026-08-02) ──────────
+        // ── The on-device intelligence pass (2026-08-02) ──────────
         //
         // `-embeddingProbe YES` — the semantic index's LANGUAGE census. The
         // one view that shows whether multilingual keying is actually doing
@@ -4321,7 +4321,7 @@ enum ProbeHooks {
             }
         },
         // `-receiptProbe "<title prefix>"` — the money receipt a thing sheet
-        // would draw (prd §369), line by line, plus what the app would say
+        // would draw, line by line, plus what the app would say
         // about it. Keyed on a title prefix for the `-openThing` reason: a UUID
         // changes every install, a title doesn't.
         //
@@ -4377,7 +4377,7 @@ enum ProbeHooks {
                 } else {
                     NSLog("relatedKept| none")
                 }
-                // The neighbours are no longer SHOWN (prd §632) — the sheet
+                // The neighbours are no longer SHOWN — the sheet
                 // draws the earlier copy and, for a token, the things that
                 // name it. Reported here as a diagnostic count only.
                 let near = RelatedThings.neighbours(of: subject, in: all)
@@ -4385,7 +4385,7 @@ enum ProbeHooks {
             }
         },
         // `-linksProbe "<title prefix>"` — what the thing sheet's "Points at
-        // this" shelf shows (prd §340): every other thing whose text names or
+        // this" shelf shows: every other thing whose text names or
         // links this one, and why. Keyed on a title prefix like `-relatedProbe`.
         //
         // An empty result is the healthy common case (most things are pointed
@@ -4796,7 +4796,7 @@ enum ProbeHooks {
             NSLog("Seed-thing cleanup probe: deleted %d", litter.count)
         },
         // `-voiceNoteFile <path to audio>` keeps a voice note under `You`
-        // from a file, as Stop would with the mic's recording (prd §987): the
+        // from a file, as Stop would with the mic's recording: the
         // simulator has no microphone, so this is how a sweep gets a note
         // with real audio — a `say` recording — for the player's playhead,
         // its seek, its speed and the timed words. The transcript starts
@@ -4842,7 +4842,7 @@ enum ProbeHooks {
             }
         },
         // `-voiceHealProbe YES` runs the launch pass over every voice note of
-        // yours (prd §987) and NSLogs what it did, whether the iOS 26 model
+        // yours and NSLogs what it did, whether the iOS 26 model
         // is here, and each note's length and word count.
         Hook(key: "voiceHealProbe") { _, context in
             Task { @MainActor in
@@ -4915,7 +4915,7 @@ enum ProbeHooks {
             Task { @MainActor in await AcornsLive.probe() }
         },
         // `-privyProbe YES` reads Privy Home with the stored session and
-        // reports it as SHAPE — status, key names, counts (prd §803c). The
+        // reports it as SHAPE — status, key names, counts. The
         // sign-in itself is an email code typed into Privy's own page, which
         // no script can drive, so this probe reads a session a person made.
         Hook(key: "privyProbe") { _, context in
@@ -4946,7 +4946,7 @@ enum ProbeHooks {
         },
         // `-rocketProbe YES` runs the seed read, then replays every captured
         // READ and reports each answer's SHAPE — status, JSON type, key names,
-        // never a value (§780). It also names which wanted operations the page
+        // never a value. It also names which wanted operations the page
         // has not taught it yet, which is the difference between "the session
         // is dead" and "you didn't open the Subscriptions page".
         Hook(key: "rocketProbe") { _, _ in
@@ -5268,14 +5268,14 @@ enum ProbeHooks {
              ? CardPointersRoomSource.compose(things: things).map {
                 "\($0.headline) · \($0.deadlines.count) deadlines"
              } : nil)
-        // The wallet-riding heads (2026-08-10, prd §349). Like
+        // The wallet-riding heads (2026-08-10). Like
         // `cursorHead` these read `things` — the fills and the spends ARE
         // the subject — so each `compose` would already answer nil for
         // another room's rows on its own. Gated anyway, so every line in
         // this block reads the same way. `privacyPoolsHead`, `railgunHead`
-        // and `safeHead` are deleted with their heads (prd §1738), and
+        // and `safeHead` are deleted with their heads, and
         // `peerHead` with Peer's room (2026-12-05).
-        // The shared onchain-card head (prd §858). Censused per seat on
+        // The shared onchain-card head. Censused per seat on
         // purpose: they share a TYPE, so a single row would go green off
         // whichever seat happened to have rows and say nothing about the other.
         note("metamaskCardHead", source == MetaMaskCardRoomSource.source
@@ -5286,7 +5286,7 @@ enum ProbeHooks {
              ? PlasmaOneRoomSource.compose(things: things).map {
                 "\(CardSpendRoom.headline($0)) · \(CardSpendRoom.note($0))"
              } : nil)
-        // Privy (prd §803c) — composed from its store, not the rows.
+        // Privy — composed from its store, not the rows.
         note("privyHead", source == PrivyHomeFeed.source
              ? { let r = PrivyHomeStore.shared.room
                  return r.appCount > 0 ? "\(r.appCount) apps · \(r.readCount) read · \(r.fundedCount) funded" : nil }()
@@ -5294,11 +5294,11 @@ enum ProbeHooks {
         // `cursorHead`, `radicleHead`, `appleWallet` and `appStoreConnect` are
         // deleted with their models (2026-10-01): no view had drawn them since
         // §749/§751, and those rooms lead with their newest thing.
-        // `instagramHead` is deleted with its model (prd §821): the Instagram
+        // `instagramHead` is deleted with its model: the Instagram
         // room leads with its newest thing and never had a drawn head since §751.
-        // The journal and agent heads (§398, §457) are DELETED (prd §832):
+        // The journal and agent heads are DELETED:
         // those rooms lead with their newest entry or conversation.
-        // 2. the anniversary — the two journals' entries (§398; Snapchat's
+        // 2. the anniversary — the two journals' entries (Snapchat's
         // memories left in §832). It OUTRANKS every head above in
         // `shapedSections`, so it is printed after them and the `leader`
         // below still names the right winner only because every head above
@@ -5311,12 +5311,12 @@ enum ProbeHooks {
         for cell in map?.cells ?? [] {
             NSLog("[Casberi] roomInsightCell| %@ = %d", cell.label, cell.count)
         }
-        // 4. the bars ARE DELETED (prd §723) — the ranked board headed about
+        // 4. the bars ARE DELETED — the ranked board headed about
         // fifteen rooms and answered a question nobody had. A room that drew
         // one now falls through this chain to whatever ranks next, or to no
         // head at all and the newest thing as a card.
         // 5. the split bar. The wall and the year grid that followed it are
-        // DELETED (prd §832); a room with no head leads with its newest thing.
+        // DELETED; a room with no head leads with its newest thing.
         note("distribution", FeedInsight.distribution(source: source, things: things)?.title)
         NSLog("[Casberi] roomInsight: leads with %@", leader ?? "its newest thing (cover)")
         return leader
@@ -5342,7 +5342,7 @@ enum WalletConnectProbe {
 #endif
 
 #if DEBUG
-/// The throwaway's test Signer (prd §1447 item 16): the SafeOp hash written
+/// The throwaway's test Signer: the SafeOp hash written
 /// to Documents/cosign-hash.txt, its `r ‖ s ‖ v` read from
 /// Documents/cosign-sig.txt within five minutes. A stand-in for the
 /// person's own wallet, never a key in the app.

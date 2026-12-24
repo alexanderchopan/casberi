@@ -1,6 +1,6 @@
 import Foundation
 
-/// **OLLA, EARN'S PLACE FOR AZTEC (prd §1970).** Olla is liquid staking for
+/// **OLLA, EARN'S PLACE FOR AZTEC.** Olla is liquid staking for
 /// the AZTEC token on Ethereum: AZTEC goes into its vault, stAZTEC comes back
 /// in the same transaction, and each stAZTEC is worth more AZTEC as Aztec's
 /// staking rewards come in. Earn takes it as it takes Aave: the token decides

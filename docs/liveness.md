@@ -1,6 +1,6 @@
 # The SwiftData liveness class — reading a deleted `Thing`
 
-**Moved out of `CLAUDE.md` verbatim on 2026-09-08 (prd §654b), not rewritten.** It
+**Moved out of `CLAUDE.md` verbatim on 2026-09-08, not rewritten.** It
 was ONE 12,090-byte line — 12% of the rule sheet's whole budget — and the rule
 sheet's own header says long-form goes to `docs/`. Nothing here is new, nothing
 is summarised, and no corollary was dropped: the text below is the line as it

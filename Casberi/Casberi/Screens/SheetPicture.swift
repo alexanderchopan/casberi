@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A screenshot's sheet shows the picture BIG (prd §885).
+/// A screenshot's sheet shows the picture BIG.
 ///
 /// The feed draws a screenshot as a 148pt tile and Photos as a thumbnail, so
 /// the sheet is the one place it can be seen at size — and it drew it at

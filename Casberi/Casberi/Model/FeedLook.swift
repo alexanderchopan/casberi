@@ -1,15 +1,15 @@
 import Foundation
 
-/// **A SOURCE'S ROW LOOKS LIKE ITS APP (prd §1645).** The Feed's one-line
+/// **A SOURCE'S ROW LOOKS LIKE ITS APP.** The Feed's one-line
 /// row keeps the one signature you would know a source by, drawn in Casberi's
 /// own type and inks, never the app's chrome or its brand colour:
 ///
 ///   • a row that says how it went wears it in the status inks (`WorkStage`)
 ///   • an App Store review is its stars
-///   • an ENS name's days left are the figure at the edge (prd §1648)
+///   • an ENS name's days left are the figure at the edge
 ///
 /// **A look draws only a fact the bridge stored.** Where the fact is missing
-/// the row stays `.plain` (§83).
+/// the row stays `.plain`.
 ///
 /// THE ONE TABLE. Every look is decided here and nowhere else, as
 /// `SocialRoom.rowKind` decides a social row: a new app is a case in this
@@ -43,7 +43,7 @@ enum FeedLook: Equatable {
         var tags: [String] = []
         /// `WorkStage.outcome`, mapped to this table's tones.
         var workOutcome: Status? = nil
-        /// The row carries a stored price: money keeps its column (§900),
+        /// The row carries a stored price: money keeps its column,
         /// and a verdict beside it would push the figure into the title.
         var hasPrice = false
         /// `Thing.authorHandle`: a reviewer, a name.
@@ -121,7 +121,7 @@ enum FeedLook: Equatable {
 }
 
 extension FeedLook {
-    /// **A STATE IS SAID ONCE (prd §1818).** A title that leads or ends with
+    /// **A STATE IS SAID ONCE.** A title that leads or ends with
     /// the very word the row draws at its right gives that clause up:
     /// "Regressed · quillmark-web" beside "Regressed" reads "quillmark-web".
     /// Only a whole clause at a ` · ` seam, matched without case, and never

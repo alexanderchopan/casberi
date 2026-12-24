@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// **A PRIVATE SEND'S STEPS AS ROWS (prd §1700w, §1700x).** One view for every
+/// **A PRIVATE SEND'S STEPS AS ROWS.** One view for every
 /// private balance (Aztec's and Railgun's), so the two read the same: a step
 /// that is done wears the confirm check and its own seconds, the one running
 /// the spinner and its seconds so far, the next an empty circle. A failed run
@@ -77,7 +77,7 @@ struct PrivateStepRows: View {
     }
 }
 
-/// **THE RING IS THE PROGRESS (prd §2026).** One arc per step around the
+/// **THE RING IS THE PROGRESS.** One arc per step around the
 /// destination's mark: a step done is drawn, the one under way breathes, one
 /// to come is faint. Landed, every arc is the confirm green; failed, the
 /// step it failed at is amber; waiting on you, pink. It is the spinner, the
@@ -125,7 +125,7 @@ struct StepRing: View {
     }
 }
 
-/// **THE SEND'S CARD (prd §2026), for both its callers.** A row of Activity
+/// **THE SEND'S CARD, for both its callers.** A row of Activity
 /// on glass: the ring and the mark, who it is to over the step under way,
 /// the money over the seconds. Shut (`expanded` false) it is the ring and
 /// the seconds. Landed, the line says where it went; failed, the reason in
@@ -164,7 +164,7 @@ struct StepCardLabel: View {
                         .lineLimit(failed ? nil : 2)
                         .fixedSize(horizontal: false, vertical: true)
                     if failed {
-                        // A verb is a word (prd §746): the card is the button.
+                        // A verb is a word: the card is the button.
                         // Under the reason, never beside it: a column of its
                         // own squeezed the reason to a word a line and cut it
                         // at four (2026-11-30).
@@ -198,12 +198,12 @@ struct StepCardLabel: View {
     }
 }
 
-/// **MOVE'S SEND, BEHIND ITS SHEET (prd §1777; user, after a send within
+/// **MOVE'S SEND, BEHIND ITS SHEET (user, after a send within
 /// Aztec took 34 s to prove and 75 s to send: "would be good if checking and
 /// proving and then sending is in the background").** Once Face ID and the
 /// co-signer have answered, the sheet closes and this floats over the tab
 /// bar: the step under way and its seconds. Landed, it goes and the app's
-/// own toast says so (prd §1806; user: "we need to have toasts when these
+/// own toast says so (user: "we need to have toasts when these
 /// background actions complete"). A failure stays, and its tap opens the
 /// sentence again with the reason on its step and Try again.
 /// Mounted on the shell, and it ticks only while there is a send to draw.
@@ -278,7 +278,7 @@ struct MoveStepCapsule: View {
         .animation(DS.Motion.standard, value: opened)
         .onChange(of: opened, initial: true) { _, on in chrome.slipHasPlus = on }
         .animation(DS.Motion.standard, value: steps.away.map { !rowSaysIt($0) } ?? false)
-        // **LANDED (prd §2026, amending §1806's toast):** the stamp, the
+        // **LANDED (amending §1806's toast):** the stamp, the
         // hold, the tear. Under Move's sheet the slip is covered, so the
         // toast still says it there.
         .onChange(of: steps.away?.ok) { _, ok in
@@ -286,7 +286,7 @@ struct MoveStepCapsule: View {
             let words = steps.awayLanded ?? run.plan.steps[run.currentIndex].done
             NSLog("moveStepCapsule| landed | %@", words)
             if chrome.moveTray {
-                // A finish rains behind Move's sheet (prd §1990), where no
+                // A finish rains behind Move's sheet, where no
                 // slip can be seen.
                 chrome.rain(sources: ["Wallet"])
                 steps.clearAway()
@@ -308,7 +308,7 @@ struct MoveStepCapsule: View {
         #if DEBUG
         .task { await Self.playSample() }
         #endif
-        // The first Railgun sync on this phone finished (prd §1885): said
+        // The first Railgun sync on this phone finished: said
         // where Move is not open; open, its row already turned to the price.
         .onChange(of: railgunSync.firstReady) { _, _ in
             guard !chrome.moveTray else { return }
@@ -446,8 +446,8 @@ struct MoveStepCapsule: View {
                                        swap: kept.mode == .swap)
             chrome.moveTray = true
         } else if let kept = LendMove.kept, steps.awayFrom == .earn {
-            // Earn on the market that failed, the reason said again
-            // (prd §2003): a new deck reads it fresh.
+            // Earn on the market that failed, the reason said again:
+            // a new deck reads it fresh.
             let why = run.reason
             withAnimation(DS.Motion.standard) { steps.clearAway() }
             LendMove.opening = (kept.chainId, kept.symbol)
@@ -456,14 +456,14 @@ struct MoveStepCapsule: View {
             chrome.moveTray = true
             if let why { chrome.flash(why, tone: .failure, seconds: 6) }
         } else if steps.awayFrom == .tacitIn, TacitShield.shared.step == .readyToSign {
-            // Proved behind the sheet (prd §2006): the sheet again, on
+            // Proved behind the sheet: the sheet again, on
             // its steps, Hold to sign in the foot.
             withAnimation(DS.Motion.standard) { steps.bringBack() }
             chrome.moveTacitIn = true
             chrome.moveTray = true
         } else if steps.awayFrom == .tacitIn || steps.awayFrom == .tacitOut {
-            // Tacit's own sheet again, the reason said once more
-            // (prd §2005): it opens fresh, as every Move page does.
+            // Tacit's own sheet again, the reason said once more:
+            // it opens fresh, as every Move page does.
             let why = run.reason
             let into = steps.awayFrom == .tacitIn
             withAnimation(DS.Motion.standard) { steps.clearAway() }
@@ -471,7 +471,7 @@ struct MoveStepCapsule: View {
             chrome.moveTray = true
             if let why { chrome.flash(why, tone: .failure, seconds: 6) }
         } else if steps.awayFrom == .tacitFarm, let lpAsset = TacitFarmOut.shared.lpAsset {
-            // The farm's Withdraw again (prd §2006): running, its
+            // The farm's Withdraw again: running, its
             // rows; failed, its reason and Try again.
             withAnimation(DS.Motion.standard) { steps.bringBack() }
             chrome.moveTacitFarm = lpAsset
@@ -498,7 +498,7 @@ struct MoveStepCapsule: View {
             if let why { chrome.flash(why, tone: .failure, seconds: 6) }
         } else if steps.awayFrom == .move {
             // Move again, on the sentence it kept (`moveDraft`), the
-            // reason said once more (prd §2007).
+            // reason said once more.
             let why = run.reason
             withAnimation(DS.Motion.standard) { steps.clearAway() }
             // Straight onto its verb, past the phone's menu.
@@ -620,7 +620,7 @@ struct MoveStepCapsule: View {
     }
 
     /// Who the send behind the sheet is to, read off the sentence its sheet
-    /// kept; a place's own name where no one is named (prd §2026).
+    /// kept; a place's own name where no one is named.
     /// **THE SLIP NAMES WHAT MOVES, NEVER "MOVE" (user, 2026-12-06: "i
     /// HATE that it says 'move' b/c nobody knows what that means").** The
     /// sentence is read while Move is open; once its sheet closes the draft

@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Casberi unfollow-prune self-test (prd §1411) — the unwatch tombstone outlives
+# Casberi unfollow-prune self-test — the unwatch tombstone outlives
 # the pass that may still be landing the wallet's rows.
 #
 # The bug (measured 2026-10-18): follow vitalik.eth, unfollow two minutes in,
@@ -57,18 +57,18 @@ check_closing() {
 }
 
 check_gate "$SUPPORT" \
-  || { echo "✗ pruneUnwatchedWallets consumes the unwatched queue while a pass may still be landing — forgetUnwatched must stand under the isRefreshing/isSweeping gate (§1411)"; exit 1; }
+  || { echo "✗ pruneUnwatchedWallets consumes the unwatched queue while a pass may still be landing — forgetUnwatched must stand under the isRefreshing/isSweeping gate"; exit 1; }
 echo "  ✓ the prune consumes the queue only between passes"
 check_closing "$INGEST" "refresh" \
-  || { echo "✗ WalletIngest.refresh does not end with its own prune ahead of 'defer { running = false }' (§1411)"; exit 1; }
+  || { echo "✗ WalletIngest.refresh does not end with its own prune ahead of 'defer { running = false }'"; exit 1; }
 echo "  ✓ the transfer pass ends with its own prune"
 check_closing "$SAFE" "backgroundSweep" \
-  || { echo "✗ SafeBridge.backgroundSweep does not end with its own prune ahead of 'defer { running = false }' (§1411)"; exit 1; }
+  || { echo "✗ SafeBridge.backgroundSweep does not end with its own prune ahead of 'defer { running = false }'"; exit 1; }
 echo "  ✓ the Safe sweep ends with its own prune"
 grep -q 'static var isRefreshing: Bool { running }' "$INGEST" \
-  || { echo "✗ WalletIngest.isRefreshing no longer reads the running flag (§1411)"; exit 1; }
+  || { echo "✗ WalletIngest.isRefreshing no longer reads the running flag"; exit 1; }
 grep -q 'static var isSweeping: Bool { running }' "$SAFE" \
-  || { echo "✗ SafeBridge.isSweeping no longer reads the running flag (§1411)"; exit 1; }
+  || { echo "✗ SafeBridge.isSweeping no longer reads the running flag"; exit 1; }
 echo "  ✓ both flags are read off the passes' own running state"
 
 # ── Mutations: each must be caught, and each must have changed the file. ──
@@ -90,4 +90,4 @@ mutate "$SAFE" 's/(        defer \{ FollowPrune\.pruneUnwatchedWallets\(context:
 check_closing "$TMP/safe-4.swift" "backgroundSweep" && { echo "✗ mutation 4 survived: the sweep's defer order is not guarded"; exit 1; }
 echo "  ✓ 4 mutations caught"
 
-echo "ALL PASS — the unwatch tombstone outlives the pass (prd §1411)"
+echo "ALL PASS — the unwatch tombstone outlives the pass"

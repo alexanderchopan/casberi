@@ -29,14 +29,14 @@ is in git history.)
 
 ---
 
-## 2. The mark — the arm as a c (2026-11-01, prd §1638)
+## 2. The mark — the arm as a c (2026-11-01)
 
 One octopus arm, curled into a lowercase c, leaning −9°. Pink on black, its
 suckers punched through in the ground colour. It replaced the leaning octopus
 (below, now the illustration) as the in-app mark and the wordmark's c, and was
 the app icon until 2026-11-05.
 
-**The app icon is its own drawing since 2026-11-05 (prd §1708): a cursive C.**
+**The app icon is its own drawing since 2026-11-05: a cursive C.**
 On the home screen the c read as a worm: an even body, a round end that read as
 a head, spots for suckers. The icon's arm is a cursive C whose exit stroke runs
 off the tile's right side, the join into an "a" you never see; its other end
@@ -125,7 +125,7 @@ git history.)
 
 | use | value |
 | --- | --- |
-| mark, wordmark | `#FA2D48` (prd §1252; `#FF2D87` until 2026-10-11) |
+| mark, wordmark | `#FA2D48` (`#FF2D87` until 2026-10-11) |
 | ground | `#000000` |
 
 One hue and one ground. No gradients, no second hue. Mono: replace the pink with
@@ -148,7 +148,7 @@ is a bright mark on near-black.
 Three 1024 PNGs, all opaque, in `AppIcon.appiconset`:
 
 - `casberi-octopus-1024-light.png` — the default: the dark art, byte for byte
-  (prd §1639; the arm on a white tile was mostly empty space)
+  (the arm on a white tile was mostly empty space)
 - `casberi-octopus-1024-dark.png` — the same file
 - `casberi-octopus-1024-tinted.png` — white arm, black ground
 
@@ -169,7 +169,7 @@ Export square at 1024 — iOS masks its own corners.
 ## 5. The wordmark
 
 **The arm as the c, then "asberi" in Figtree SemiBold (600), lowercase,
-letter-spacing −0.01em** (prd §1638). The c is the mark's clean cut, its box
+letter-spacing −0.01em**. The c is the mark's clean cut, its box
 0.56 of the type's size, dropped 0.035em under the baseline as a round letter
 overshoots. No suckers in the wordmark: at the header's 19px the c is ten pixels
 tall, and the letters beside it are solid.
@@ -206,7 +206,7 @@ Horizontal (mark left of word) and stacked (mark above word). The mark's stroke
 steps with the text weight so a bold word never sits beside a hairline creature.
 Clear space: roughly the mark's width on all sides.
 
-In-app there is one lockup only — the **Settings colophon**: the app icon, the name, the build (prd §2050),
+In-app there is one lockup only — the **Settings colophon**: the app icon, the name, the build,
 centred at the foot of the list below the last row. It is deliberately not a
 control and carries no affordance; see the comment on `SettingsScreen.colophon`.
 
@@ -243,5 +243,5 @@ Each looks reasonable until it is drawn.
 - Outline the wordmark to SVG for the marketing lockups (`fontTools` is not
   installed on this machine; until then the website sets it live in the embedded
   face, with `casberi-wordmark-c.svg` as the c).
-- The arm icon is shared by iOS and Mac (§4): it ships on each platform with
+- The arm icon is shared by iOS and Mac: it ships on each platform with
   that platform's next build.

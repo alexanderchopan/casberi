@@ -1,9 +1,9 @@
 import Foundation
 
 extension WalletPortfolio {
-    /// The demo's own account for `demoFixture` (prd §1671): its tokens off
+    /// The demo's own account for `demoFixture`: its tokens off
     /// its own table, on All and on its own pick, never under a Safe's (whose
-    /// box adds this account itself, §1442l); nil outside the demo.
+    /// box adds this account itself); nil outside the demo.
     static func demoAccountHeld(scopeTo address: String?, only: [String]?) -> DemoAccountHeld? {
         let account = YourAccountDemo.address
         guard YourAccountDemo.isOn, only == nil,

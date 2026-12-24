@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi Aztec staking self-test — AZTEC a watched wallet staked on Aztec
-# mainnet, read off Ethereum (2026-10-12, prd §1277, §1279):
+# mainnet, read off Ethereum (2026-10-12):
 #
 #   Casberi/Casberi/Model/AztecStakeWire.swift
 #     — attesters / stake     (ValidatorQueued logs; getAttesterView's words)
@@ -52,15 +52,15 @@ fi
 grep -q 'aztec-mainnet.drpc.org' Casberi/Casberi/Model/NetworkReach.swift \
   || { echo "✗ Aztec's mainnet node is not in NetworkReach"; exit 1; }
 grep -q 'for (i, r) in (\[rollup\] + others' "$APP" && grep -q 'await call(r, AztecStakeWire.viewCall(attester))' "$APP" \
-  || { echo "✗ a stake is no longer read on the canonical Rollup first (§1279: three of seven drawn)"; exit 1; }
+  || { echo "✗ a stake is no longer read on the canonical Rollup first (three of seven drawn)"; exit 1; }
 grep -q 'AztecStakeWire.merged(await registryRollups())' "$APP" \
-  || { echo "✗ the Rollups are no longer asked of the Registry: an upgrade's stakes go unseen (prd §1446)"; exit 1; }
+  || { echo "✗ the Rollups are no longer asked of the Registry: an upgrade's stakes go unseen"; exit 1; }
 grep -q 'd.set(walked, forKey: key("cursorSet", withdrawer))' "$APP" \
-  || { echo "✗ a stake walk no longer restarts when a Rollup is added (prd §1446)"; exit 1; }
+  || { echo "✗ a stake walk no longer restarts when a Rollup is added"; exit 1; }
 grep -q 'if ZkMoney.hasDeposited || accountHolds, let wallet = addresses.first, let up = await upcomingUpgrade()' "$APP" \
-  || { echo "✗ the upgrade warning no longer lands for someone with money in zk.money or their own Aztec account (prd §1446, §1872)"; exit 1; }
+  || { echo "✗ the upgrade warning no longer lands for someone with money in zk.money or their own Aztec account"; exit 1; }
 grep -q 'let accountHolds = !DemoMode.isActive && AztecAccountStore.shared.snapshot.holdings.contains(where: \\.isHeld)' "$APP" \
-  || { echo "✗ the upgrade warning no longer asks whether your own Aztec account holds money (prd §1872)"; exit 1; }
+  || { echo "✗ the upgrade warning no longer asks whether your own Aztec account holds money"; exit 1; }
 grep -q 'AztecStakeWire.registry, AztecStakeWire.getCanonicalRollup' "$APP" \
   || { echo "✗ the canonical Rollup is no longer asked of the Registry"; exit 1; }
 grep -q 'if let b = beneficiary, AztecStakeWire.address(reply: b) != address { continue }' "$APP" \
@@ -212,7 +212,7 @@ check(silent.isStopped && AztecStakeWire.state(silent) == "Missing attestations"
 var quiet = carried!; quiet.missedStreak = 2
 check(!quiet.isStopped && AztecStakeWire.state(quiet) == "Validating", "two is not yet a stop")
 check(AztecStakeWire.stoppedTitle(silent) == "Your Aztec sequencer ...e5f1 stopped attesting", "its row")
-// What Aztec's node says of a staked sequencer (prd §1688: the testnet wire's
+// What Aztec's node says of a staked sequencer (the testnet wire's
 // one part mainnet kept).
 let seen = AztecStakeWire.health(reply: json("seq-stats.json"))
 check(seen == AztecStakeWire.Health(missedStreak: 0, lastAttestationSlot: 125_119), "the node's reading: \(String(describing: seen))")
@@ -237,7 +237,7 @@ let pending = AztecStakeWire.proposal(id: 4, view: reply("gov-proposal-4.json"),
 check(AztecStakeWire.voteTitle(pending, now: Date(timeIntervalSince1970: 1_783_023_491)).hasPrefix("Aztec proposal 4 opens for votes "),
       "pending, it says when it opens")
 
-print("an upgrade coming (prd §1446)")
+print("an upgrade coming")
 let up = try! JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: fix + "/governance-v6-upgrade.json"))) as! [String: String]
 check(AztecStakeWire.addedRollup(actions: up["v6Actions"]) == "0xe37a2663cc9c119ba41572c40fab0bbb23a5402f",
       "proposal 5's payload adds V6's Rollup to the Registry")
@@ -279,7 +279,7 @@ check(AztecStakeWire.upgradeWaiting(ref: ref, now: Date(timeIntervalSince1970: 1
       && !AztecStakeWire.upgradeWaiting(ref: ref, now: Date(timeIntervalSince1970: 1_793_000_000)),
       "it waits on you until it can execute")
 check(AztecStakeWire.upgradeTitle(v6!).hasSuffix("take your money out of zk.money first"), "its row")
-check(AztecStakeWire.upgradeTitleForAccount(v6!).hasSuffix("move your money out of Aztec first"), "its row for your own Aztec account (prd §1872, §1929)")
+check(AztecStakeWire.upgradeTitleForAccount(v6!).hasSuffix("move your money out of Aztec first"), "its row for your own Aztec account")
 check(AztecStakeWire.merged(["0x603bb2c05d474794ea97805e8de69bccfb3bca12", "0xABC"]).last == "0xabc"
       && AztecStakeWire.merged([]).count == AztecStakeWire.rollups.count,
       "the Registry's Rollups join the known ones, once each")

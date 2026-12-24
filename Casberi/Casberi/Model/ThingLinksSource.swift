@@ -33,7 +33,7 @@ enum ThingLinksSource {
     /// change. Kept as a list rather than "any source" so the wikilink fetch
     /// stays a handful of source-scoped reads instead of a corpus walk.
     ///
-    /// `You` joined with the note sheet's link key (prd §982): a note you
+    /// `You` joined with the note sheet's link key: a note you
     /// kept that links a thing is exactly "points at this". The fetch reads
     /// every row under `You`, which holds your hand captures too; only rows
     /// whose `wikilinks` are non-empty become nodes.

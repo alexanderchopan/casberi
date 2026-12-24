@@ -32,7 +32,7 @@ enum TokenWatch {
         let priceUsd: String?
         /// The token's logo, when Dexscreener has one — for the search rows.
         let imageURL: String?
-        /// The most liquid pair's facts, for the Add sheet's rows (prd §1081):
+        /// The most liquid pair's facts, for the Add sheet's rows:
         /// liquidity tells the real token from a copy wearing its name.
         var liquidityUsd: Double? = nil
         var marketCap: Double? = nil
@@ -141,7 +141,7 @@ enum TokenWatch {
     @MainActor
     @discardableResult
     static func add(_ token: Resolved, context: ModelContext) -> Thing? {
-        // A household coin is followed by its own price (prd §1250): the
+        // A household coin is followed by its own price: the
         // wrapped token its name was pinned to is plumbing, so every door
         // that follows one (Add, a token's page, a holding) follows the coin.
         if let id = CoinFollow.wrappedCoin(chain: token.chain, address: token.address),

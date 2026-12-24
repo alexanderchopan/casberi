@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # The EIP-191 (`personal_sign`) digest a sign-in message is signed and checked
-# under (Shield's sign-in, prd §1720):
+# under (Shield's sign-in):
 #
 #   Casberi/Casberi/Model/PersonalSign.swift   compiled WHOLE and unmodified
 #   Casberi/Casberi/Model/Keccak256.swift      compiled WHOLE and unmodified

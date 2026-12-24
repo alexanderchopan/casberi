@@ -1,7 +1,7 @@
 import Foundation
 import WebKit
 
-/// One web store per signed-in app (prd §1819).
+/// One web store per signed-in app.
 ///
 /// The cookie seats (X, Instagram, Threads, TikTok, Privy) signed
 /// in inside the app's DEFAULT `WKWebsiteDataStore`, the store the Aztec

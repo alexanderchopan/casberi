@@ -13,7 +13,7 @@
 # numbers are all real numbers — they are just about something other than what
 # the label beside them says:
 #
-#   · a breathing "live" endpoint over a price read an hour ago (§83 — the Home
+#   · a breathing "live" endpoint over a price read an hour ago (the Home
 #     row was denied this exact mark for overclaiming, and the sheet kept it on
 #     a premise that was false)
 #   · a 40pt figure and the pill beneath it describing different moves, because
@@ -52,21 +52,21 @@ grep -q 'var fetchedAt: Date' "$MODEL" \
 # 2. The breathing endpoint is EARNED. A literal `pulses: true` here is the
 #    overclaim reverting, and it looks identical on screen.
 grep -q 'pulses: fresh' "$CHART" \
-  || { echo "✗ the live endpoint halo is no longer gated on freshness (§83)"; exit 1; }
+  || { echo "✗ the live endpoint halo is no longer gated on freshness"; exit 1; }
 grep -q 'TokenChartStyle.isFresh(chart.fetchedAt)' "$CHART" \
   || { echo "✗ the freshness test is gone"; exit 1; }
 
-# 3. No read line (prd §1416): the halo carries freshness. The chart still
+# 3. No read line: the halo carries freshness. The chart still
 #    refetches on foreground, so it never goes stale in silence.
 grep -q 'onChange(of: scenePhase)' "$CHART" \
   || { echo "✗ the chart no longer refetches on foreground — it would go stale in silence"; exit 1; }
 
-# 4. Reduce Motion (prd §299). `design-motion-audit.py` structurally cannot see
+# 4. Reduce Motion. `design-motion-audit.py` structurally cannot see
 #    this one: it reads onAppear-triggered animations and carves out
 #    `withAnimation` inside an `async` func, and `replayReveal` is called from
 #    `load()` via `.task(id:)`.
 grep -q 'guard !reduceMotion else { revealed = true; return }' "$CHART" \
-  || { echo "✗ the draw-on reveal no longer honours Reduce Motion (prd §299)"; exit 1; }
+  || { echo "✗ the draw-on reveal no longer honours Reduce Motion"; exit 1; }
 
 # 5. A range tap must not delete its own controls.
 grep -q 'private var shown: TokenChart?' "$CHART" \
@@ -107,7 +107,7 @@ grep -q 'PriceObjectCard(object: priceObject(' "$CHART" \
 [[ $(grep -c 'object: PriceObjectSource.identity(' "$CONTENT") -eq 4 ]] \
   || { echo "✗ token, stock, coin and pulse no longer ALL draw the object (they diverged by accident once already)"; exit 1; }
 
-# 9. A coin's chart is CoinPaprika's own ticks (prd §1250): a range its free
+# 9. A coin's chart is CoinPaprika's own ticks: a range its free
 #    API does not serve is absent, never drawn from coarser points, and the
 #    figure's move is measured against the price on screen, as a stock's.
 COIN="Casberi/Casberi/Model/CoinWatch.swift"
@@ -197,7 +197,7 @@ check(!TokenChartStyle.isFresh(now.addingTimeInterval(-121), now: now),
 check(!TokenChartStyle.isFresh(now.addingTimeInterval(-3600), now: now),
       "an hour-old price never wears the live mark")
 
-// MARK: flat — a change that rounds away has no direction (§83)
+// MARK: flat — a change that rounds away has no direction
 
 check(TokenChartStyle.isFlat(0.0004), "0.04% is flat")
 check(!TokenChartStyle.isFlat(0.0006), "0.06% is a real move")
@@ -206,7 +206,7 @@ check(TokenChartStyle.changeText(0.0004) == "0.0%",
 check(TokenChartStyle.changeText(0.042).hasPrefix("+"),
       "a real gain keeps its sign")
 
-// MARK: the other end of the same scale — a wipeout the balance denies (§837)
+// MARK: the other end of the same scale — a wipeout the balance denies
 //
 // A devnet's reported header: 983,580 ETH down to 1 ETH is
 // -99.9999%, which the one decimal we print rounds to "-100.0%" — "all of it

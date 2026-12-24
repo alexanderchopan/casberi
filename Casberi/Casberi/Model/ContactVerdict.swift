@@ -3,13 +3,13 @@ import Foundation
 import FoundationModels
 #endif
 
-/// The one place a model belongs in Addresses (prd §916, section 3): a
+/// The one place a model belongs in Addresses (section 3): a
 /// language judgement over two identities' PUBLIC words — display names,
 /// bios, an organisation, a handle — when the person opens a "Same person?"
 /// suggestion. It yields a sentence under the row, never a merge.
 ///
 /// On the phone through `AskModel.session(forceDevice:)`; when Apple grants
-/// the managed entitlement (§833) the same call rides Private Cloud Compute
+/// the managed entitlement the same call rides Private Cloud Compute
 /// and nothing here changes. Never a phone number, never an email address.
 /// File-scope `@Generable`, gated to iOS 26 (CLAUDE.md).
 @available(iOS 26.0, *)

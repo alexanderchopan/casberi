@@ -1,6 +1,6 @@
 import Foundation
 
-/// Whether the App Store has a newer Casberi than this copy (prd §1104). Old
+/// Whether the App Store has a newer Casberi than this copy. Old
 /// TestFlight builds can be expired; an App Store install never can, so a
 /// person who never updates keeps asking about a build that is long fixed.
 /// This asks Apple's public lookup which version is live and lets the shell

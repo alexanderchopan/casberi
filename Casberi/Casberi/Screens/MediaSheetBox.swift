@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A TRACK, A VIDEO, AN EPISODE IN THE ROOM'S FRAME (prd §1186, the design
+/// A TRACK, A VIDEO, AN EPISODE IN THE ROOM'S FRAME (the design
 /// canvas "Thing sheets, the Apple pass"): the title is the sheet's room
 /// title, and the box is the thing — a video's frame fills it, edge to edge,
 /// a door to watching it; show art stands square beside the service, the
@@ -20,7 +20,7 @@ struct MediaSheetBox: View {
         thing.source == "YouTube" || thing.source == "Twitch"
     }
 
-    /// The song, stream or episode alone, off the app's one seam (§915).
+    /// The song, stream or episode alone, off the app's one seam.
     static func title(_ thing: Thing) -> String { TitleSeam.split(thing.title).name }
 
     var body: some View {
@@ -90,7 +90,7 @@ struct MediaSheetBox: View {
                         .lineLimit(2).minimumScaleFactor(0.8)
                 }
                 Spacer(minLength: DS.Space.s2)
-                // The one day word (prd §1359) and the clock.
+                // The one day word and the clock.
                 Text(verbatim: "\(FeedScreen.dayWord(thing.capturedAt)), \(thing.capturedAt.formatted(date: .omitted, time: .shortened))")
                     .dsText(.body20).foregroundStyle(DS.textSecondary)
                     .lineLimit(1).minimumScaleFactor(0.8)
@@ -130,7 +130,7 @@ struct MediaSheetBox: View {
         who != thing.source ? who : nil
     }
 
-    /// What a video's or an episode's title said after its seam (§915) —
+    /// What a video's or an episode's title said after its seam —
     /// "Factorio", "this month's pick" — when it is not the channel the box
     /// already names.
     private var statement: String? {

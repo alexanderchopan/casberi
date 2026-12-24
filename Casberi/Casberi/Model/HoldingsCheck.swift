@@ -1,6 +1,6 @@
 import Foundation
 
-/// **THE WALLET'S HOLDINGS, CHECKED AGAINST ETHEREUM ITSELF (prd §1825).**
+/// **THE WALLET'S HOLDINGS, CHECKED AGAINST ETHEREUM ITSELF.**
 ///
 /// Zerion and Alchemy say what a wallet holds; a provider can be wrong, stale
 /// or lying, and Tor does nothing about that. After each live holdings read,

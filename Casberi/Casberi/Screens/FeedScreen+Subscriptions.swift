@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// THE WALLET'S SUBSCRIPTIONS (prd §1105), a tile again since §1111 (a group
+/// THE WALLET'S SUBSCRIPTIONS, a tile again since §1111 (a group
 /// of Coming up from §1107): each renewal stands on its calendar and their
 /// monthly cost is the statement; the list is Add, then every one, most
 /// expensive first.
@@ -44,8 +44,7 @@ extension FeedScreen {
     /// `-delegationSheet YES|unknown|<0x…>` — with `-openRoom Wallet -openSection
     /// permissions`, raise the first delegation's sheet (or the named
     /// contract's) once the read has landed (DEBUG; NSLogs `delegationSheet:`
-    /// with every delegation), because a `simctl`-launched capture has no tap
-    /// (prd §1594).
+    /// with every delegation), because a `simctl`-launched capture has no tap.
     func delegationSheetProbe() {
         #if DEBUG
         guard !Self.delegationSheetProbed,
@@ -68,7 +67,7 @@ extension FeedScreen {
         #endif
     }
 
-    /// **THE SUBSCRIPTIONS TILE'S LIST (prd §1111).** Every one in the order
+    /// **THE SUBSCRIPTIONS TILE'S LIST.** Every one in the order
     /// it next charges under Track, then, under its own name, what the
     /// monthly total leaves out (no price or no cadence, drawn grey).
     ///
@@ -157,7 +156,7 @@ extension FeedScreen {
         } label: {
             WalletSubscriptionRow(item: item, soon: soon)
                 .contentShape(Rectangle())
-                // Just tracked: one pink pass as it lands (prd §1199).
+                // Just tracked: one pink pass as it lands.
                 .arrivalWash(SubscriptionStore.shared.justTracked(item.id), hue: DS.brand)
         }
         .buttonStyle(RowPress())
@@ -244,7 +243,7 @@ struct WalletSubscriptionRow: View {
     }
 }
 
-// MARK: - Stop tracking from the row (prd §1301)
+// MARK: - Stop tracking from the row
 
 extension FeedScreen {
     /// A plan you track by hand stops from its row's hold, the sheet's act one
@@ -260,7 +259,7 @@ extension FeedScreen {
 
 }
 
-/// **A ROW'S HOLD STOPS IT, WHEREVER THE ROW STANDS (prd §1301, §1317)**:
+/// **A ROW'S HOLD STOPS IT, WHEREVER THE ROW STANDS**:
 /// its room's list and Sources' list under the box draw the same menu, so a
 /// change to what stopping does reaches both.
 @MainActor
@@ -280,7 +279,7 @@ enum StopMenus {
         }
     }
 
-    /// What you follow (§1301). Where stopping also takes what it brought in
+    /// What you follow. Where stopping also takes what it brought in
     /// (`FollowingReading.prunes`), the menu asks once more inside itself,
     /// since that removal cannot be taken back.
     @ViewBuilder

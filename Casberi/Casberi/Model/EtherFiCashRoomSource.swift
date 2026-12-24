@@ -1,11 +1,11 @@
 import Foundation
 import SwiftData
 
-/// The ether.fi Cash room head's reading half (2026-09-21, prd §868) — landed
+/// The ether.fi Cash room head's reading half (2026-09-21) — landed
 /// rows turned into the card's own value, with every judgement left to
 /// `CardSpendRoom`.
 ///
-/// The THIRD seat on the shared head (prd §858). Gnosis Pay (removed, prd
+/// The THIRD seat on the shared head. Gnosis Pay (removed, prd
 /// §1318) and MetaMask Card led with what the card cost since §349 and §858; this room led with its newest row, which for a spending
 /// card is the §247 gap at its widest — a list of purchases is a statement, and
 /// nobody opens a statement to read it line by line. Nothing about the head

@@ -1,16 +1,16 @@
 import Foundation
 import P256K
 
-/// **A FRESH ADDRESS SIGNS ITS OWN DEPOSIT ON ETHEREUM (prd §1567).**
+/// **A FRESH ADDRESS SIGNS ITS OWN DEPOSIT ON ETHEREUM.**
 ///
 /// Address `i`'s key is `FreshAddress.key(root:index:)` of the fresh root
 /// the private root in iCloud Keychain derives (`PrivateRoot.derive(_:
-/// .freshAddresses)`, prd §1562): nothing new is kept, and a new phone walks
+/// .freshAddresses)`): nothing new is kept, and a new phone walks
 /// the same addresses back. The key is made for one signature and zeroed.
 /// It signs only what `FreshTx` can make — a yield router's deposit, or a
 /// token's approval of its own router — so it can pay no one and call
 /// nothing else. Not behind Face ID: what it signs moves money INTO your
-/// private balance, which only you can spend (prd §1562 item 4).
+/// private balance, which only you can spend.
 ///
 /// Shipping code (the kill switch, `PrivateMainnet.on`, is the way off);
 /// the device-only root of the first Sepolia addresses stays DEBUG's
@@ -53,13 +53,13 @@ enum FreshSigner {
     static func send(to: String, data: String, value: String, index: UInt32, root: String, from: String,
                      network: PrivacyNetwork, gas: Int, tip: UInt64, maxFee: UInt64, nonceAt: String = "pending",
                      kept: (_ hash: String, _ nonce: String) -> Void) async throws -> String {
-        // `latest` for a sweep (prd §2009): a send MEV Blocker holds and
+        // `latest` for a sweep: a send MEV Blocker holds and
         // never mines must not leave the next one waiting behind it.
         // A raw transaction names no address a circuit key can see, so the
         // sender names its own circuit (spec 2026-12-10 item 8): two fresh
         // addresses never broadcast from one exit.
         let nonce = try await PrivateRPC.call(network, "eth_getTransactionCount", [from, nonceAt]) as? String ?? "0x0"
-        // **A RAILGUN RELAY IS RUN BEFORE IT IS SENT (prd §1894).** MEV
+        // **A RAILGUN RELAY IS RUN BEFORE IT IS SENT.** MEV
         // Blocker drops a transaction that would revert and says nothing:
         // a private swap read "Swapped" and was never mined (2026-11-18,
         // 0x9d7c8c66…). Its approvals ride inside the relay, so a dry run at
@@ -74,7 +74,7 @@ enum FreshSigner {
                 throw Failure.reverted(why)
             }
         }
-        // **ITS FEE FITS WHAT IT HOLDS (prd §1894).** A fresh address is
+        // **ITS FEE FITS WHAT IT HOLDS.** A fresh address is
         // funded with the gas at one moment's price and sends at the next's:
         // a ceiling over its balance is a transaction no block can take, and
         // MEV Blocker keeps it without a word (2026-11-18, 0x9d7c8c66…, 20
@@ -119,7 +119,7 @@ enum FreshSigner {
         return hash
     }
 
-    /// **A DOLLAR'S MOVE (prd §1880).** Signs and sends a fresh address's
+    /// **A DOLLAR'S MOVE.** Signs and sends a fresh address's
     /// approval of a SpokePool, a dollar's home deposit on Base or Robinhood,
     /// or a fresh sender's dollar deposit on Ethereum, on `node`; nil-built
     /// (`FreshTx.Tx(dollar:)`) for anything else. Kept before it goes.
@@ -150,7 +150,7 @@ enum FreshSigner {
         return hash
     }
 
-    /// **A REFUND SENT ON (prd §1882).** A fresh sender's `amount` of WETH
+    /// **A REFUND SENT ON.** A fresh sender's `amount` of WETH
     /// or USDC to your receive address `receiveIndex`, which this derives
     /// itself under the same root (a receive index, never a sender's): the
     /// only payment a sender's key can make. On Ethereum.
@@ -182,7 +182,7 @@ enum FreshSigner {
         return hash
     }
 
-    /// **AWAY FROM ETHEREUM (prd §1879).** Signs and sends a fresh sender's
+    /// **AWAY FROM ETHEREUM.** Signs and sends a fresh sender's
     /// Across deposit to Base or Robinhood on Ethereum; nil-built
     /// (`FreshTx.Tx(away:)`) for anything else.
     static func sendAway(to: String, data: String, value: String, index: UInt32, root: String, from: String,
@@ -213,7 +213,7 @@ enum FreshSigner {
         return hash
     }
 
-    /// **HOME TO ETHEREUM (prd §1878).** Signs and sends address `index`'s
+    /// **HOME TO ETHEREUM.** Signs and sends address `index`'s
     /// Across deposit to itself on Base or Robinhood, at exactly this gas and
     /// these fees; nil-built (`FreshTx.Tx(home:)`) for anything else. Kept
     /// before it goes, as `send` is.
@@ -256,7 +256,7 @@ enum FreshSigner {
     }
 }
 
-/// **THE PRIVATE MONEY NODE (prd §1554, §1567).** One JSON-RPC call to a
+/// **THE PRIVATE MONEY NODE.** One JSON-RPC call to a
 /// network's node through the engine's door (Tor, a receipt each): what the
 /// fresh addresses and the watch read and send on Sepolia and Ethereum. A
 /// node's "slow down" is waited out; its error is thrown.
@@ -273,7 +273,7 @@ enum PrivateRPC {
         }
     }
 
-    /// The same call to any node (prd §1878: Base's and Robinhood's, where a
+    /// The same call to any node (Base's and Robinhood's, where a
     /// fresh address sends what it was paid home).
     static func call(at node: String, named name: String, _ method: String, _ params: [Any]) async throws -> Any {
         guard let url = URL(string: node) else { throw FreshSigner.Failure.node("no node") }
@@ -332,7 +332,7 @@ enum PrivateRPC {
         throw FreshSigner.Failure.timedOut(hash)
     }
 
-    /// `waitFor` on any node (prd §1880: a dollar's approval on Base or Robinhood).
+    /// `waitFor` on any node (a dollar's approval on Base or Robinhood).
     static func waitFor(at node: String, named name: String, _ hash: String, seconds: Int = 240) async throws {
         for _ in 0..<max(seconds / 3, 1) {
             if let receipt = try? await call(at: node, named: name, "eth_getTransactionReceipt", [hash]) as? [String: Any] {

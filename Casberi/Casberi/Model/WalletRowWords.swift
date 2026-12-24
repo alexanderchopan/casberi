@@ -1,19 +1,19 @@
 import Foundation
 
-/// **A MONEY ROW'S NAME FITS ITS ONE LINE (prd §1414).** The Wallet's rows
-/// draw a one-line name (§902, "don't wrap them"), and two bridges store a
+/// **A MONEY ROW'S NAME FITS ITS ONE LINE.** The Wallet's rows
+/// draw a one-line name ("don't wrap them"), and two bridges store a
 /// whole sentence as the title, so the row cut its tail: "Swapped 0.0136 ETH
 /// → 32.55 USDC on…" and "1 of 2 signatures collected on deposit e t h". The
 /// sentence stays in the store — `SwapStage`, `MoneyReceipt` and the sheet
 /// parse it — and the row reads it into the anatomy's three slots instead:
 ///
-/// - **A swap** is the trade as it reads, its verb left to the swap glyph
-///   (prd §1555): "0.0136 ETH for 32.55 USDC", the venue on the line ("On
+/// - **A swap** is the trade as it reads, its verb left to the swap glyph:
+/// "0.0136 ETH for 32.55 USDC", the venue on the line ("On
 ///   Uniswap"), and VoiceOver keeps "Swapped …" (`spoken`). It was §1414's
 ///   pair, "ETH → USDC on Uniswap", with the amounts on either side.
 /// - **A move between your own accounts** names the two accounts
 ///   ("accountless.eth → You") and puts the amount on the right with no
-///   sign and no colour, because the money stayed yours (§1078, §1550).
+///   sign and no colour, because the money stayed yours.
 /// - **A Safe row** names the act ("Deposit ETH", "Transfer of 1,500 USDC to
 ///   payroll.eth") and puts the count on the line ("1 of 2 signed"), ahead
 ///   of the clause the seam carried ("your signature is needed"), which
@@ -24,7 +24,7 @@ import Foundation
 /// the seam as before. Foundation-only; `wallet-row-words-selftest.sh`
 /// compiles it whole.
 ///
-/// **ONE RULE FOR EVERY ACTIVITY ROW (prd §2025, user, 2026-11-29: "i'd also
+/// **ONE RULE FOR EVERY ACTIVITY ROW (user, 2026-11-29: "i'd also
 /// like to better standardize how our wallet activity rows are titled").**
 /// The NAME is who or where: the other side. When the money stayed yours (a
 /// move between your places, a swap, a buy, making it private) it is the
@@ -53,12 +53,12 @@ enum WalletRowWords {
         /// as a shop's row reads ("Blue Bottle · $6.50").
         var spent = false
         /// What the row did, when its verb left the name for the lead's
-        /// glyph (prd §1987). nil: the verb, if any, is still in the name.
+        /// glyph. nil: the verb, if any, is still in the name.
         var act: WalletActionMark.Action? = nil
         /// The figure is money that came in: signed, in the received green.
         var received = false
         /// The line says a state still waiting on someone ("Sending · …"):
-        /// drawn in the attention ink (prd §2025).
+        /// drawn in the attention ink.
         var waits = false
         /// The name is only the asset ("USDC"): nobody and nowhere was named,
         /// so the row names the other side itself (its tail, else its app).
@@ -73,7 +73,7 @@ enum WalletRowWords {
 
     // MARK: - The verb is the glyph
 
-    /// **THE GLYPH SAYS THE VERB (prd §1987, user, 2026-11-26: "if we were
+    /// **THE GLYPH SAYS THE VERB (user, 2026-11-26: "if we were
     /// using an icon for in vs out we wouldn't need to see 'received' would
     /// we? same for swap and all the other verbs").** "Received 5.214713 USDC
     /// privately on Aztec" ran off its row. Every own act whose verb has a
@@ -128,7 +128,7 @@ enum WalletRowWords {
         // "Burned an NFT": no amount, the thing itself is the name.
         let thing = what.amount == nil ? actName(what.symbol) : what.symbol
         // Into or out of a private place is your money moving between your
-        // own two places: the pair names it (prd §2025).
+        // own two places: the pair names it.
         let hidden = place.map { privatePlaces.contains($0) } ?? false
         var name = place ?? thing
         if hidden, v.act == .deposited, let place { name = "\(publicSide) → \(place)" }
@@ -159,7 +159,7 @@ enum WalletRowWords {
     /// Permit2]" and "Approved <spender> to manage all <asset>"
     /// (`WalletApprovals.title`, `SolanaActivity`): who holds the key is the
     /// name, what it opens stands on the right, unsigned, because nothing
-    /// has moved yet; the key is Permissions' (prd §1987).
+    /// has moved yet; the key is Permissions'.
     private static func granted(_ seam: (name: String, line: String?)) -> Words? {
         var rest = String(seam.name.dropFirst("Approved ".count))
         var via: String?
@@ -205,12 +205,12 @@ enum WalletRowWords {
 
     // MARK: - Card spending
 
-    /// **A CARD'S ROW SAYS ITS AMOUNT ONCE (prd §1810).** "Spent $12.40 with
+    /// **A CARD'S ROW SAYS ITS AMOUNT ONCE.** "Spent $12.40 with
     /// MetaMask Card" and "Settled $246.31 of card spending" carry the figure
     /// in the sentence, and the row drew the transfer's own beside it
     /// ("−12.40 USDC"), which cut the name to make room. The card is the
     /// name and the sentence's figure stands on the right, as a shop's row
-    /// reads. A send, a receive and a swap keep their sentence (§1805).
+    /// reads. A send, a receive and a swap keep their sentence.
     static func spent(_ title: String) -> Words? {
         let seam = TitleSeam.split(title)
         // A card's name is drawn as written ("ether.fi Cash"); what a
@@ -227,7 +227,7 @@ enum WalletRowWords {
             guard let first = figure.first, first.isNumber || first.isCurrencySymbol,
                   figure.contains(where: \.isNumber), !figure.contains(" "),
                   let initial = who.first else { return nil }
-            // Money that left you is signed, as every spend is (prd §2025).
+            // Money that left you is signed, as every spend is.
             // The title is stored in English (2026-12-09) and said here in
             // your language: the noun, the qualifier and the spoken sentence.
             let settled = noun && who.lowercased() == "card spending"
@@ -248,7 +248,7 @@ enum WalletRowWords {
     /// arm; `MovedStage` parses the same). The sentence ran off the row
     /// ("Moved 0.0002 ETH · accountless.eth →…", user 2026-10-26: "I don't
     /// like it when it's an activity item that runs off the screen"), so the
-    /// accounts are the name and the amount stands on the right (prd §1550).
+    /// accounts are the name and the amount stands on the right.
     static func moved(_ title: String) -> Words? {
         let seam = TitleSeam.split(title)
         let prefix = "Moved "
@@ -289,26 +289,26 @@ enum WalletRowWords {
         }
         let inn = leg(rest)
         guard !out.symbol.isEmpty, !inn.symbol.isEmpty else { return nil }
-        // **THE SWAP GLYPH SAYS "SWAPPED" (user, 2026-10-26, prd §1555).** The
+        // **THE SWAP GLYPH SAYS "SWAPPED" (user, 2026-10-26).** The
         // row's name is the trade as it reads, "0.5 ETH for 1,240 USDC", the
         // arrow said as "for"; the venue goes to the line ("On Uniswap").
         // Display only: the stored title keeps "Swapped …", which search,
         // `CounterpartyRetitle`, `BalancePrivacy` and the demo read, and
         // VoiceOver keeps the verb (`spoken`).
-        // **ACTIVITY KEEPS THE SENTENCE MOVE WROTE (prd §1805, amending
+        // **ACTIVITY KEEPS THE SENTENCE MOVE WROTE (amending
         // §1555's "the swap glyph says Swapped"):** a swap's row reads as a
         // send's and a receive's do, verb first, in the past tense.
-        // **THE PAIR IS THE NAME, THE AMOUNTS THE LINE (prd §1863, amending
+        // **THE PAIR IS THE NAME, THE AMOUNTS THE LINE (amending
         // §1805's whole sentence):** "Swapped 1,240 USDC for 0.4962 E…" ran
         // off the row. The name keeps the verb and says what for what
         // ("Swapped USDC for ETH"); the amounts and the venue are the line.
-        // **THE GLYPH SAYS "SWAPPED" AGAIN (prd §1987, amending §1805 item
+        // **THE GLYPH SAYS "SWAPPED" AGAIN (amending §1805 item
         // 8):** the pair is the name ("ETH → TAC"), the lead's two-way arrow
         // the verb; `FollowedSince`, a line with no glyph, keeps the word.
         let name = "\(out.symbol) → \(inn.symbol)"
         let said = "Swapped \(Self.amounted(out)) for \(Self.amounted(inn))"
         let on = venue.flatMap { $0.isEmpty ? nil : $0 }
-        // **THE LINE IS THE VERB, THE RIGHT WHAT CAME IN (prd §2025):** the
+        // **THE LINE IS THE VERB, THE RIGHT WHAT CAME IN:** the
         // line says "Swapped on Uniswap · 0.5 ETH", what went; the right
         // stands what came in, unsigned grey, because it stayed yours.
         let verb = on.map { String(localized: "Swapped on \($0)") } ?? String(localized: "Swapped")
@@ -347,7 +347,7 @@ enum WalletRowWords {
     /// "<Stage> · <amounts>[ · <reference>]" (`WiseBridge.rowTitle`). The
     /// reference ran the name off the row ("Sending · £120 → €141 ·
     /// Invoice…"), so the name is the stage and the amounts, the reference
-    /// the line (prd §1863). "Needs attention · " keeps its seam so the
+    /// the line. "Needs attention · " keeps its seam so the
     /// Needs-you trim (`NeedsYouWords`) still finds it.
     static func wise(_ title: String) -> Words? {
         let seam = TitleSeam.split(title)
@@ -365,7 +365,7 @@ enum WalletRowWords {
                 return Words(name: lead + amounts, clause: reference.isEmpty ? nil : reference,
                              qualifier: seam.line, spoken: seam.name)
             }
-            // **THE REFERENCE NAMES IT, THE STAGE IS THE LINE (prd §2025):**
+            // **THE REFERENCE NAMES IT, THE STAGE IS THE LINE:**
             // "Rent" over "Sent · £820 → €961", the pounds that left on the
             // right; a transfer with no reference is Wise's.
             let said = stage == "Returned" ? String(localized: "Came back") : stage
@@ -400,7 +400,7 @@ enum WalletRowWords {
 
     /// "Bought <what>[ with <method>] on <venue>" (`PeerBridge.title`) and
     /// "Bought <SYMBOL>": a buy is a swap from money, so it reads as one —
-    /// "Venmo → USDC" over "Bought on Peer · 25 USDC" (prd §2025).
+    /// "Venmo → USDC" over "Bought on Peer · 25 USDC".
     static func bought(_ title: String) -> Words? {
         let seam = TitleSeam.split(title)
         guard seam.name.hasPrefix("Bought ") else { return nil }
@@ -451,7 +451,7 @@ enum WalletRowWords {
     }
 
     /// "<name> was registered — it expires <when>" (`ENSBridge`): the name,
-    /// then what happened (prd §2025).
+    /// then what happened.
     static func registered(_ title: String) -> Words? {
         let seam = TitleSeam.split(title)
         let tail = " was registered"

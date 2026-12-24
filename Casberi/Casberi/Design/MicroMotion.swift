@@ -10,7 +10,7 @@ import SwiftUI
 struct SettleIn: ViewModifier {
     var delay: Double = 0
     @State private var on = false
-    /// Added 2026-08-04 (prd §298): this shipped WITHOUT a Reduce Motion guard
+    /// Added 2026-08-04: this shipped WITHOUT a Reduce Motion guard
     /// and reaches 40 call sites through `settleIn`/`staggerIn` — including
     /// every feed row and the topic map's cells — so the one preference the
     /// whole motion system is supposed to respect was being ignored by the
@@ -84,7 +84,7 @@ private struct ShakeOn: ViewModifier {
     /// Increment to shake; each new value plays one shake.
     let trigger: Int
     @State private var phase: CGFloat = 0
-    /// Added 2026-09-28 (prd §973), when the note sheet's Record key became
+    /// Added 2026-09-28, when the note sheet's Record key became
     /// the second caller: the shake had no guard, the one modifier in this
     /// file without it. Under Reduce Motion the failure is still said — by the
     /// caller's buzz and its line — and nothing knocks.
@@ -143,7 +143,7 @@ extension View {
 struct CountUpText: View {
     let text: String
     @State private var shown = 0
-    /// Reduce Motion lands the final number immediately (2026-08-04, prd §299)
+    /// Reduce Motion lands the final number immediately (2026-08-04)
     /// — the count-up is the animation here, so honouring the preference means
     /// showing the answer, not counting faster.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -160,7 +160,7 @@ struct CountUpText: View {
     var body: some View {
         if let parts {
             Text("\(shown)\(parts.rest)")
-                // Tabular, because it rolls — see `LiveTimeText` (prd §586).
+                // Tabular, because it rolls — see `LiveTimeText`.
                 // This modifier counts a figure UP, so every frame between the
                 // old value and the new one is a different number; without
                 // fixed digit widths the label breathes for the whole count.
@@ -409,7 +409,7 @@ extension View {
 
 // MARK: - Arrival wash (something NEW lands: one tint pass, then gone)
 
-/// A row that is new washes once (2026-08-27, prd §501).
+/// A row that is new washes once (2026-08-27).
 ///
 /// **A wash, not a badge.** A marker that stays is a marker you stop reading —
 /// which is exactly what §493 deleted vibenet's attention dots for. This says
@@ -455,7 +455,7 @@ extension View {
     }
 }
 
-// MARK: - A price that rolls (prd §1199)
+// MARK: - A price that rolls
 
 /// A quote's figure moving in place: only the digits that changed roll, up
 /// for a rise and down for a fall (`numericText(value:)`), tinted with the
@@ -490,20 +490,19 @@ struct PriceRoll: ViewModifier {
 }
 
 extension View {
-    /// The figure rolls to a new quote and blinks its direction (prd §1199).
+    /// The figure rolls to a new quote and blinks its direction.
     func dsPriceRoll(_ value: Double, ink: Color = DS.textPrimary) -> some View {
         modifier(PriceRoll(value: value, ink: ink))
     }
 
     /// A figure arriving when its own answer lands: a fade with a slight
-    /// grow from the trailing edge, in the order the answers come back
-    /// (prd §1199).
+    /// grow from the trailing edge, in the order the answers come back.
     func dsFigureArrives() -> some View {
         transition(.opacity.combined(with: .scale(scale: 0.92, anchor: .trailing)))
     }
 }
 
-// MARK: - A strike that draws (prd §1199)
+// MARK: - A strike that draws
 
 /// The line through a ticked item, drawn left to right after the circle
 /// fills instead of appearing; it IS the strikethrough, at its height, so a
@@ -531,7 +530,7 @@ extension View {
     }
 }
 
-// MARK: - Where a verb was pressed (prd §1199)
+// MARK: - Where a verb was pressed
 
 /// The centre of the verb tile last pressed, on screen, for a moment: what it
 /// opens grows out of it (the Notes New tile's page) instead of rising from

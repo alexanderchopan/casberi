@@ -61,7 +61,7 @@ extension AppDelegate {
         // measurement overturned the obvious fix.** Show Toolbar, Customize
         // Toolbar… and Show Sidebar are synthesized for every Catalyst app;
         // this one has no `NSToolbar` and no sidebar, and deliberately never
-        // will (prd §273 — the chip rail IS the navigation, the nav bar is
+        // will (the chip rail IS the navigation, the nav bar is
         // hidden), so all three are dead controls in our own menu bar, exactly
         // like the four File verbs above.
         //

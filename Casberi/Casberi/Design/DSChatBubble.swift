@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// One message of a conversation, as Messages draws it (prd §1213): yours on
-/// the trailing edge in the tint (prd §1615; ink until then), theirs on the
+/// One message of a conversation, as Messages draws it: yours on
+/// the trailing edge in the tint (ink until then), theirs on the
 /// leading edge in the faint fill.
 /// The one shape that stands behind words outside a control, because a
 /// conversation's turns are read by side and by fill before a word is read;
@@ -11,15 +11,15 @@ struct DSChatBubble: View {
     let fromSelf: Bool
     /// A message the Observer says was not delivered draws faded.
     var faded = false
-    /// What a message that is not words carries (prd §1635): "photo",
+    /// What a message that is not words carries: "photo",
     /// "waveform", drawn before its name inside the bubble.
     var glyph: String? = nil
-    /// The run this bubble stands in (prd §1635): a bubble joined to the one
+    /// The run this bubble stands in: a bubble joined to the one
     /// above or below by the same sender tightens that corner on the
     /// sender's side, as Messages draws a run.
     var joinsAbove = false
     var joinsBelow = false
-    /// A Feed row's bubble (prd §1642): it stands on the rows' text edge
+    /// A Feed row's bubble: it stands on the rows' text edge
     /// whoever sent it, the fill alone saying whose, and the row's tap opens
     /// the chat rather than selecting words.
     var onTextEdge = false
@@ -28,14 +28,14 @@ struct DSChatBubble: View {
         self.init(attributed: AttributedString(text), fromSelf: fromSelf, faded: faded)
     }
 
-    /// The Feed's one bubble for a chat (prd §1642).
+    /// The Feed's one bubble for a chat.
     init(feedText text: String, fromSelf: Bool) {
         self.init(attributed: AttributedString(text), fromSelf: fromSelf)
         self.onTextEdge = true
     }
 
     /// Words with their links already painted (`ProseLinks.rendered`), so an
-    /// address in a chat opens (prd §1580).
+    /// address in a chat opens.
     init(attributed: AttributedString, fromSelf: Bool, faded: Bool = false,
          glyph: String? = nil, joinsAbove: Bool = false, joinsBelow: Bool = false) {
         self.text = attributed
@@ -83,7 +83,7 @@ struct DSChatBubble: View {
     }
 
     /// A bubble's fill: yours in the tint, theirs in the strong fill. The
-    /// photo bubble (`ChatPhotoBubble`, prd §1660) wears the same.
+    /// photo bubble (`ChatPhotoBubble`) wears the same.
     static func fill(fromSelf: Bool) -> Color {
         fromSelf ? DS.tint : DS.fillStrong
     }

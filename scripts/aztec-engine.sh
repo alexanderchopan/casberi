@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Makes sure a build has your Aztec account's engine (prd §1700):
+# Makes sure a build has your Aztec account's engine:
 #   - Aztec's native iOS prover, the official v6 static libraries, downloaded
 #     from Aztec's GitHub release into Casberi/vendor/aztec/{ios,sim};
 #   - the engine page, built from tools/aztec-engine into Casberi/AztecEngine.
@@ -65,7 +65,7 @@ ensure_packages() {
 
 ensure_engine() {
   # Shield's Aztec interfaces, fetched from its own site and pinned to the
-  # classes mainnet runs (prd §1700d); kept once fetched.
+  # classes mainnet runs; kept once fetched.
   ensure_packages
   (cd $SRC && node fetch-shield.mjs) || { print -u2 "aztec-engine: Shield's interfaces could not be fetched and pinned"; exit 1; }
   local want; want=$(stamp)

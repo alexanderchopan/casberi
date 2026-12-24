@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Casberi Nymis self-test (prd §1701, §1701a, §1701c, §1701d) — the SHIPPED pure logic behind
+# Casberi Nymis self-test — the SHIPPED pure logic behind
 # Wallet › Threats' Privacy rows, compiled WHOLE and unmodified:
 #
 #   Casberi/Casberi/Model/NymisScan.swift
@@ -27,7 +27,7 @@
 #   · Nymis's web report or a legacy/internal endpoint fetched (§1701c,
 #     Nymis: "Do not scrape web reports or call legacy/internal endpoints")
 #   · a client IP header set (Nymis's proxy supplies it)
-#   · Nymis's facts (§1701d) lost or invented: an empty list or a null count
+#   · Nymis's facts lost or invented: an empty list or a null count
 #     drawn as a row, a related address that is not one, a service named
 #     twice, an activity date shifted a month by the time zone, a category
 #     key shown as a code, a facts row drawn from an unranked list's order
@@ -63,7 +63,7 @@ fi
 if grep -nE '\["(score|grade)"\]' "$SHAPE"; then
   echo "✗ the reading reads Nymis's score or grade"; exit 1
 fi
-# The API only (§1701c): no web view, no report fetched, no legacy or
+# The API only: no web view, no report fetched, no legacy or
 # internal endpoint. See more OPENS the report for the person, from the
 # sheet; the scan code never builds its URL.
 if grep -nE 'WKWebView|WebKit|/analyze/|scan-progress|legacy|__next_f|sidebar' "$SHAPE" "$SCANS" | grep -vE '^\S+:[0-9]+:\s*///'; then
@@ -73,7 +73,7 @@ if grep -nF 'reportURL' "$SCANS"; then
   echo "✗ the scan code builds the report's URL: only the sheet opens it"; exit 1
 fi
 grep -qF 'openURL(url)' "$SHEET" || { echo "✗ See more no longer opens the report for the person"; exit 1; }
-# The findings stand only while there is no summary (§1701c item 3).
+# The findings stand only while there is no summary.
 [[ $(grep -cE '^\s*findings\(reading\)$' "$SHEET") == 1 ]] \
   || { echo "✗ the findings are drawn beside Nymis's summaries"; exit 1; }
 if grep -rnF 'nymis.io/api' Casberi/Casberi | grep -vF "$SHAPE" | grep -vE ':\s*///|NetworkReach'; then
@@ -224,7 +224,7 @@ if case .read(let r, _) = answer(200, #"{"status":"completed","completeness":{"a
 check(answer(200, full, address: "0x000000000000000000000000000000000000b0b0") == .failed,
       "a reply for another address is refused")
 
-// Summaries (§1701c).
+// Summaries.
 let ready = full
     .replacingOccurrences(of: #""summaryStatus":"pending""#, with: #"""
     "summaryStatus":"ready","summaries":{
@@ -266,7 +266,7 @@ check(NymisScan.reportURL(scanID: "../api") == nil, "a scan id that is not a UUI
 check(NymisScan.reportURL(scanID: "BF59181C-42EA-4886-B8E4-BB6C09913C03")?.absoluteString
       == "https://nymis.io/scan/bf59181c-42ea-4886-b8e4-bb6c09913c03", "the report URL is the scan id, lowercased")
 
-// Facts (§1701d).
+// Facts.
 let factsJSON = #"""
 {"kycServices":[{"name":"MoonPay","kinds":["paymentInfrastructure"]},{"name":" Coinbase ","kinds":["exchange"]},{"name":"MoonPay","kinds":["exchange"]},{"kinds":[]}],
  "publicIdentity":[{"platform":"Farcaster","identifier":"alice"},{"platform":"twitter","identifier":"a"},{"platform":"X/Twitter","identifier":"b"}],

@@ -173,7 +173,7 @@ PLAIN_BUTTON = re.compile(r"Button\s*(?:\(action:[^\n]*\)\s*)?\{((?:.|\n){0,500}
 
 
 def check_controls_are_slabs(name, body):
-    """Below a connect screen's identity area, a control is a slab (§190).
+    """Below a connect screen's identity area, a control is a slab.
 
     MEASURED, and the SCOPE is the whole reason it is usable: matching every
     tinted-text button under `Screens/` reports NINETEEN, and nearly all are
@@ -215,7 +215,7 @@ def check_controls_are_slabs(name, body):
     return out
 
 
-# THE SHELF GUARD IS DELETED WITH THE SHELF (prd §639, 2026-09-06).
+# THE SHELF GUARD IS DELETED WITH THE SHELF (2026-09-06).
 #
 # It guarded a defect that was PREVENTED rather than detected: an
 # `AssetRosterShelf` drawing its lone dashed add slot under "Watching 0 · tap

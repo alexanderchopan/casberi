@@ -1,6 +1,6 @@
 import Foundation
 
-/// THE WALLET'S SUBSCRIPTIONS TILE (prd §1105) — what repeats, what it costs,
+/// THE WALLET'S SUBSCRIPTIONS TILE — what repeats, what it costs,
 /// and when it renews next. It took the Cards tile's place: a card's spends
 /// stay on Home and one pick away in the account menu, and the question the
 /// tile answers instead is the one the money direction is built on, "what am I
@@ -14,7 +14,7 @@ import Foundation
 ///     `AppleWalletRoom.recurringSeries` — the same arithmetic that already
 ///     finds a price rise and a charge that stopped, so the tile and those
 ///     rows can never disagree about what recurs;
-///   • a bill Rocket Money dates (`RocketMoneyLive`, prd §1048f);
+///   • a bill Rocket Money dates (`RocketMoneyLive`);
 ///   • one the person added (`SubscriptionStore`), for anything none of the
 ///     above can see.
 /// The onchain cards are NOT read: a chain row says what was spent, never
@@ -25,9 +25,9 @@ import Foundation
 /// A cadence is believed only on the series' own evidence (three settled
 /// charges, every gap within tolerance). A Rocket Money bill whose frequency
 /// the page did not say is listed with its next charge and left out of the
-/// monthly total, named, rather than assumed monthly (§83). A charge that
+/// monthly total, named, rather than assumed monthly. A charge that
 /// stopped (`hasStopped`) is not a subscription any more and is not listed,
-/// however long ago it stopped (prd §1106b). Currencies are never summed without a rate (`total`).
+/// however long ago it stopped. Currencies are never summed without a rate (`total`).
 ///
 /// Foundation-only, and it reads `AppleWalletRoom` (also Foundation-only), so
 /// `scripts/subscriptions-selftest.sh` compiles both WHOLE.
@@ -242,7 +242,7 @@ enum Subscriptions {
         }
     }
 
-    /// A card's series that stopped (prd §1106b): as late as
+    /// A card's series that stopped: as late as
     /// `AppleWalletRoom.silences` calls silent, with NO ceiling. `silences`
     /// stops reporting at `silenceCeilingDays` (120) because a long-quit plan
     /// is no NEWS; a subscription is a standing fact, so the ceiling cannot
@@ -271,7 +271,7 @@ enum Subscriptions {
         return date
     }
 
-    // MARK: - Suggestions (prd §1161)
+    // MARK: - Suggestions
 
     /// A charge that looks like a plan but has not earned a cadence yet: TWO
     /// settled charges at one merchant on one card, a month or a year apart,

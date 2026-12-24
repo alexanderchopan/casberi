@@ -1,11 +1,11 @@
 import SwiftUI
 
-/// ONE CYCLE, NOT A SWITCH (prd §901, 2026-09-23 — user: "i like the idea if
+/// ONE CYCLE, NOT A SWITCH (2026-09-23 — user: "i like the idea if
 /// it could change and change back like one cycle not a switch" … "it should
 /// always be the category not a state b/c then we'd be making up new icons or
 /// glyphs for a user to learn").
 ///
-/// THE FLIP SHOWS THE OTHER ONE (prd §1689, amends §901; user: "what if
+/// THE FLIP SHOWS THE OTHER ONE (amends §901; user: "what if
 /// instead of category icon it flipped to show the source one?" → "yes,
 /// build it", 2026-11-03). A feed row's lead mostly rests on WHO or WHAT —
 /// a face, a wallet, a sender's initial, a publisher, a picture, what a
@@ -22,21 +22,21 @@ import SwiftUI
 /// holds, and turns back. It ends where it began; the WORDS carry what
 /// happened, the back face only says "this one moved", in a mark the app
 /// already taught. No state glyphs (a tick, a clock): those would be a second
-/// vocabulary to learn (§901), and the app and the category are facts the row
+/// vocabulary to learn, and the app and the category are facts the row
 /// already has.
 ///
 /// Two moments, ONE rule, one clock: out at `out`, back at `back`, once.
 ///
 /// - **Landing while looking** — the thing's ARRIVAL (`LandingLedger`, the
-///   moment its context saved it in this process, §901b) is later than the
+///   moment its context saved it in this process) is later than the
 ///   wave the page is standing on (`FeedWaveAt`: stamped at the page's
 ///   landing and every pull, `FeedScreen.shapeWaveAt`) AND within
 ///   `freshWindow` of now. The first bound keeps the corpus you open the app
-///   to at rest (the cascade carries it, §661); the second keeps a row you
+///   to at rest (the cascade carries it); the second keeps a row you
 ///   SCROLL to at rest even if it landed after the wave — never on a row met
 ///   by scrolling. Never `capturedAt`: that is the thing's OWN date, stamped
 ///   from upstream by most bridges, so a reply from forty minutes ago that
-///   arrived just now read as old and never turned (§901b).
+///   arrived just now read as old and never turned.
 /// - **A fact moved** — `fact` (the title) changed while the row was mounted.
 ///   Mounted is the bound: a `List` only holds the visible window, so a heal
 ///   that rewrites 200 rows cycles the few on screen. The wallet ledger's rows
@@ -45,13 +45,13 @@ import SwiftUI
 ///
 /// A source with no category has no second glyph and does not cycle. Reduce
 /// Motion: the words change, the disc stays. The glyph is resolved when the
-/// cycle FIRES, never per body pass (§626: nothing per row per render).
+/// cycle FIRES, never per body pass (nothing per row per render).
 ///
 /// The turn is a Y-axis flip with the faces' visibility derived from the
 /// animated angle (`Face`, an `Animatable` modifier), so one transaction turns
 /// it out and one turns it back — not four with a swap at the edge. The disc
-/// on the back is `DSGlyphLead`, the row lead the Readings rows already wear
-/// (§763), so the flipped face is a shape the feed already draws.
+/// on the back is `DSGlyphLead`, the row lead the Readings rows already wear,
+/// so the flipped face is a shape the feed already draws.
 struct LeadCycle: ViewModifier {
     /// The thing's source: the back face's mark, or its category's glyph.
     let source: String
@@ -62,7 +62,7 @@ struct LeadCycle: ViewModifier {
     /// The row's cascade index, for the stagger that follows `RowEntrance`'s.
     var index: Int = 0
     /// Whether a changed fact cycles. False on the wallet ledger's rows, whose
-    /// retitle already ripples (§171).
+    /// retitle already ripples.
     var cyclesOnChange: Bool = true
     /// A landing stamped by something other than the ledger — the Addresses
     /// list hands a SAVED contact's `addedAt` (a contact is not a `Thing`, so
@@ -79,12 +79,12 @@ struct LeadCycle: ViewModifier {
     /// Whether the lead at rest already IS the app's mark (the row's `.glyph`
     /// lead). Then the back is the category glyph, never the same mark twice.
     var restsOnMark: Bool = false
-    /// The mark's shape on the back: the cover's disc is a circle (§1691).
+    /// The mark's shape on the back: the cover's disc is a circle.
     var markCircular: Bool = false
 
     /// The clock, shared by both moments. `out` sits after the row's own
     /// entrance spring (`DS.Motion.duration`), so the cycle FOLLOWS the
-    /// cascade rather than competing with it (§661: one animation per moment).
+    /// cascade rather than competing with it (one animation per moment).
     /// Each turn is `DS.Motion.turn` (0.6s ease-in-out), so the glyph is
     /// held from 0.9s to `back`: about a second, what the first cut held
     /// (measured 0.87s), with the turns themselves now readable — on
@@ -135,7 +135,7 @@ struct LeadCycle: ViewModifier {
 
     /// Landed after the wave the page stands on, and just now. Read in
     /// `onAppear` only — one dictionary lookup per mount, never per body
-    /// pass (§626).
+    /// pass.
     private var landedWhileLooking: Bool {
         guard let waveAt, let landed = arrival ?? LandingLedger.landedAt(id) else { return false }
         let now = Date.timeIntervalSinceReferenceDate
@@ -145,7 +145,7 @@ struct LeadCycle: ViewModifier {
     private func fire() {
         guard !reduceMotion, !cycling else { return }
         if !restsOnMark, !source.isEmpty, BridgeIcon.hasMark(source) {
-            // The app's own mark, as the bare lead draws it (§1689). A source
+            // The app's own mark, as the bare lead draws it. A source
             // with no mark of its own would turn to the blank `app` square,
             // which says nothing, so it falls to the category below.
             back = .mark(source)

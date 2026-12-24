@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Casberi lead-cycle audit (prd §901, 2026-09-23).
+"""Casberi lead-cycle audit (2026-09-23).
 
 ONE CYCLE, NOT A SWITCH. A feed row's lead turns over and back when the row
 lands while you look or its title moves in place — to the APP's mark (prd
@@ -8,7 +8,7 @@ rests on the app's mark. The user's rules, each of which a later pass could
 quietly undo while the build stays green and the row still animates:
 
   · "what if instead of category icon it flipped to show the source one?"
-    (§1689) — so the back face is `.mark(source)`, drawn by `BridgeIcon`,
+    — so the back face is `.mark(source)`, drawn by `BridgeIcon`,
     unless the caller says the lead `restsOnMark` (the `.glyph` lead), where
     a mark turning to itself is no turn.
 
@@ -34,7 +34,7 @@ WHAT IT CHECKS (each with a mutation in the self-test that must fire):
      thing.title`, `cyclesOnChange: !moneyColumn` — the ledger keeps §171's
      ripple as its one motion on a retitle — and `restsOnMark: leader ==
      .glyph`. The fold rows never carry it.
-  H  the two places a landing is SEEN on the Feed carry it too (prd §1691):
+  H  the two places a landing is SEEN on the Feed carry it too:
      the cover's disc (`FeedLedeCard`, `restsOnMark: discIsMark(…)`) and
      Newest's app icon (`appLead` in `shapedListRow`, `restsOnMark: true`),
      each with the thing's id and title. Without them the newest arrival is
@@ -107,7 +107,7 @@ def audit(cycle: str, rows: str, feed: str, ledger: str = "", root: str = "",
         if not a.startswith(".glyph(CategoryFold.glyph(for:"):
             out.append(f"A: a back face that is neither the app's mark nor CategoryFold.glyph(for:) — `{a}`")
     if ".mark(source)" not in c:
-        out.append("A: the back face never shows the app's mark (§1689)")
+        out.append("A: the back face never shows the app's mark")
     if not re.search(r"if\s+!restsOnMark\b[^{]*\{\s*[^}]*back\s*=\s*\.mark\(source\)", c):
         out.append("A: the app's mark is not guarded by !restsOnMark — a mark lead would turn to itself")
     if not re.search(r"case\s+\.mark\(let\s+(\w+)\):\s*BridgeIcon\(name:\s*\1", c):
@@ -146,13 +146,13 @@ def audit(cycle: str, rows: str, feed: str, ledger: str = "", root: str = "",
         if "fact: thing.title" not in flat:
             out.append("D: the cycle's fact is not the row's title")
         if "id: thing.id" not in flat or "capturedAt" in flat:
-            out.append("D: the caller does not hand the cycle the thing's id for its arrival (§901b) — `capturedAt` is the thing's own date")
+            out.append("D: the caller does not hand the cycle the thing's id for its arrival — `capturedAt` is the thing's own date")
         if "cyclesOnChange: !moneyColumn" not in flat:
             out.append("D: the ledger's rows are not opted out of the change cycle (§171's ripple is their motion)")
         if "restsOnMark: leader == .glyph" not in flat:
-            out.append("D: the caller does not say when its lead rests on the app's mark — the mark would turn to itself (§1689)")
+            out.append("D: the caller does not say when its lead rests on the app's mark — the mark would turn to itself")
 
-    # H — where a landing is seen on the Feed (§1691).
+    # H — where a landing is seen on the Feed.
     def calls(text):
         return [" ".join(c.split()) for c in re.findall(r"\.leadCycle\(([^)]*(?:\([^)]*\)[^)]*)*)\)", text)]
     cover_calls = calls(cv)
@@ -178,7 +178,7 @@ def audit(cycle: str, rows: str, feed: str, ledger: str = "", root: str = "",
 
     # E — the landing rule: the ARRIVAL against the wave, and a fresh window.
     if not re.search(r"landed\s*=\s*(?:arrival\s*\?\?\s*)?LandingLedger\.landedAt\(id\)", c):
-        out.append("E: the landing is not read from LandingLedger.landedAt(id) — the thing's arrival (§901b)")
+        out.append("E: the landing is not read from LandingLedger.landedAt(id) — the thing's arrival")
     if "capturedAt" in c:
         out.append("E: LeadCycle reads capturedAt — the thing's OWN date, not its arrival; a forty-minute-old reply landing now never turns")
     if not re.search(r"landed\s*>\s*waveAt", c):
@@ -339,7 +339,7 @@ def self_test() -> bool:
          GOOD_CYCLE.replace('BridgeCatalog.category(forSource: source)', 'myCategory(source)'), GOOD_ROWS, GOOD_FEED, 1),
         ("A: the flipped face drawn by hand",
          GOOD_CYCLE.replace('DSGlyphLead(glyph: glyph)', 'Image(systemName: glyph)'), GOOD_ROWS, GOOD_FEED, 1),
-        ("A: the category everywhere again — the app's mark never shown (§1689)",
+        ("A: the category everywhere again — the app's mark never shown",
          GOOD_CYCLE.replace('back = .mark(source)', 'back = .glyph(CategoryFold.glyph(for: BridgeCatalog.category(forSource: source) ?? ""))'), GOOD_ROWS, GOOD_FEED, 1),
         ("A: a mark lead turns to itself — the restsOnMark guard dropped",
          GOOD_CYCLE.replace('if !restsOnMark, !source.isEmpty,', 'if !source.isEmpty,'), GOOD_ROWS, GOOD_FEED, 1),
@@ -369,7 +369,7 @@ def self_test() -> bool:
          GOOD_CYCLE.replace('guard let waveAt, let landed = LandingLedger.landedAt(id) else { return false }', 'if let arrival { return true }\n        guard let waveAt, let landed = arrival ?? LandingLedger.landedAt(id) else { return false }'), GOOD_ROWS, GOOD_FEED, 1),
         ("E: the fresh window dropped — a scrolled-to row cycles",
          GOOD_CYCLE.replace('return landed > waveAt && now - landed < Self.freshWindow', 'return landed > waveAt'), GOOD_ROWS, GOOD_FEED, 1),
-        ("E: the landing read off the thing's own date again (§901b)",
+        ("E: the landing read off the thing's own date again",
          GOOD_CYCLE.replace('guard let waveAt, let landed = LandingLedger.landedAt(id) else { return false }', 'guard let waveAt else { return false }\n        let landed = capturedAt.timeIntervalSinceReferenceDate'), GOOD_ROWS, GOOD_FEED, 1),
         ("D: the caller hands the cycle capturedAt instead of the id",
          GOOD_CYCLE, GOOD_ROWS.replace('id: thing.id', 'capturedAt: thing.capturedAt'), GOOD_FEED, 1),
@@ -433,7 +433,7 @@ def main() -> int:
         print("  self-test passed")
         return 0
     read = lambda p: (root / p).read_text(encoding="utf-8", errors="replace")
-    # FeedScreen is split across files (prd §718): read the room as ONE text.
+    # FeedScreen is split across files: read the room as ONE text.
     feed = "".join([read(FEED)] + [p.read_text(encoding="utf-8", errors="replace")
                                    for p in sorted((root / FEED).parent.glob("FeedScreen+*.swift"))])
     findings = audit(read(CYCLE), read(ROWS), feed, read(LEDGER), read(ROOT), read(DEMO),

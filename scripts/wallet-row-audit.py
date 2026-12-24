@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Wallet row audit (prd §1482, 2026-10-23).
+"""Wallet row audit (2026-10-23).
 
 WHY THIS EXISTS. The user, for the third time: *"i swear the spacing of text
 is different on each screen in wallet. like your account is more spacing than
@@ -11,7 +11,7 @@ and the groups drawn inside ONE list row ended 15pt from the trailing edge
 where every other row ended 27. Two earlier passes fixed the rows they looked
 at; nothing held the rest to them, so the next row written drifted again.
 
-THE RULE (prd §1482): every list row on every Wallet page stands in one
+THE RULE: every list row on every Wallet page stands in one
 anatomy — title `body20` over its line `subhead15`, 2pt apart; a head no
 shorter than `DSFeed.headHeight` (44); `FeedScreen.rowAir` (4) above and
 below; `DSRoomChassis.rowInset` both sides. Spelled once: a row of its own is
@@ -39,7 +39,7 @@ WHAT THIS DELIBERATELY DOES NOT CHECK, so it stays honest about its reach:
   · A row in a SHEET (the Tokens tray) keeps its own horizontal padding; its
     pitch and gap are checked, its edges are the tray's.
   · Whether a row is drawn through a template at all. A hand-drawn `HStack`
-    at the right numbers passes; the one-anatomy rule (§744) is
+    at the right numbers passes; the one-anatomy rule is
     `feed-row-skeleton-audit.py`'s, not this file's.
   · Rows outside `FILES`. The Wallet's rows live in these files today; a new
     Wallet file is added here by hand, and `harness-exists-audit.py` does not
@@ -219,10 +219,10 @@ def main(argv) -> int:
         return self_test()
     problems = check(ROOT)
     if problems:
-        print("wallet-row-audit: a Wallet row stands off the one pitch (prd §1482):")
+        print("wallet-row-audit: a Wallet row stands off the one pitch:")
         print("\n".join("  " + p for p in problems))
         return 1
-    print(f"✓ wallet-row-audit: {len(FILES)} files at one row pitch (prd §1482)")
+    print(f"✓ wallet-row-audit: {len(FILES)} files at one row pitch")
     return 0
 
 

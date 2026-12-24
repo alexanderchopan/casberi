@@ -1,12 +1,12 @@
 import Foundation
 
-/// ONE MOVE BETWEEN YOUR OWN ACCOUNTS, ONE ROW (prd §1078, user: "do all the
+/// ONE MOVE BETWEEN YOUR OWN ACCOUNTS, ONE ROW (user: "do all the
 /// changes you suggested"). The One Wallet reads every account you have, so
 /// money moved from one of them to another landed twice: "Sent 0.5 ETH" on
 /// the account it left and "Received 0.5 ETH" on the one it reached, with
 /// opposite signs, as if two things had happened. Home now draws the pair as
 /// one row ("Moved 0.5 ETH · main → Savings") with no sign and no colour,
-/// because money that stayed yours nets to nothing (§83).
+/// because money that stayed yours nets to nothing.
 ///
 /// **Joined on evidence, never on a guess.** A sent leg and a received leg
 /// pair only when they share a transaction link, or when the sent leg went to
@@ -73,7 +73,7 @@ enum WalletOwnMoves {
 
     static func matches(sent: Leg, received: Leg) -> Bool {
         guard sent.id != received.id else { return false }
-        // **TWO OF YOUR BANK ACCOUNTS (prd §2039).** Every SimpleFIN account
+        // **TWO OF YOUR BANK ACCOUNTS.** Every SimpleFIN account
         // read is yours, so a sum leaving one and the same sum reaching
         // another within the posting window is one move: "Checking →
         // Savings", unsigned grey, where it read as "You +$1,960" in the

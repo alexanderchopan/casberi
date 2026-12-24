@@ -2,8 +2,8 @@ import Foundation
 import Testing
 @testable import Casberi
 
-/// **A private send to Base or Robinhood carries Swap's own message**
-/// (prd §1879). `FreshTx.awayMessage` is hand-written so the pure harness
+/// **A private send to Base or Robinhood carries Swap's own message**.
+/// `FreshTx.awayMessage` is hand-written so the pure harness
 /// can compile it; a wrong answer is a fill that runs a message Across's
 /// MulticallHandler reads differently from the one Swap's crossings carry,
 /// which have landed for real.
@@ -29,7 +29,7 @@ struct FreshAwayTests {
         #expect(FreshTx.homeSelector == "0x" + SafeCalldata.selector(YourAccountAcross.depositSignature).dropFirst(2).lowercased())
     }
 
-    /// prd §1880: a dollar's home message is round-ups' own (§1574), drained
+    /// a dollar's home message is round-ups' own, drained
     /// to the address; the dollars are the account's networks' own.
     @Test func theDollarMessageIsRoundUpsOwn() throws {
         let router = try #require(FreshTx.homeRouter)

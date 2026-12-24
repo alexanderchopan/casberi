@@ -325,7 +325,7 @@ final class TacitStarfish {
     /// **STARFISH PUBLISHES NO RATE, SO IT IS MEASURED:** a share's worth,
     /// kept about twice a day for two months, and the rise between the
     /// oldest and newest mark, a year's worth. None under a day of marks,
-    /// as Tacit's own (prd §1999).
+    /// as Tacit's own.
     struct PriceMark: Codable, Equatable { let at: Date; let price: Double }
     private static let marksKey = "tacit.starfish.prices.v1"
     @ObservationIgnored private lazy var marks: [String: [PriceMark]] =

@@ -1,12 +1,12 @@
 import SwiftUI
 import SwiftData
 
-/// The Wallet's Spending tile (prd §1468): the figure in the box and every
+/// The Wallet's Spending tile: the figure in the box and every
 /// place under the tiles, over `SpendingReading`'s page reading. Home's
 /// five-row list and its words stay in `FeedScreen+WalletHome.swift`.
 extension FeedScreen {
 
-    /// **SPENDING'S BOX (prd §1468).** The reading is the tile's own: the
+    /// **SPENDING'S BOX.** The reading is the tile's own: the
     /// Subscriptions tile's items and the billers first, so the recurring
     /// half is what those already believe, then the charges. Nothing spent
     /// draws the scope's empty state once the reading has landed, and
@@ -26,11 +26,11 @@ extension FeedScreen {
                 walletRoundUpsFigure
             } else if reading.page.places.isEmpty && reading.page.subscriptions.isEmpty {
                 if !reading.read {
-                    // Reading draws as Holdings' does (prd §1587).
+                    // Reading draws as Holdings' does.
                     WalletScopeEmptyFigure(section: .spending, reading: true)
                 } else if !reading.fed, wallet.addresses.isEmpty {
-                    // **NOTHING COULD FEED IT YET (prd §1469, user: "a 'start
-                    // here' kinda thing"):** Library's box (§1365), its three
+                    // **NOTHING COULD FEED IT YET (user: "a 'start
+                    // here' kinda thing"):** Library's box, its three
                     // ways into this page, one row each — what a card
                     // charges, what you pay, what a wallet sends. No bank
                     // (user: "nobody will feel comfy adding their bank").
@@ -54,7 +54,7 @@ extension FeedScreen {
                 }
             }
         }
-        // The account the search tray picked, or All (prd §1524); set before
+        // The account the search tray picked, or All; set before
         // the read so its first page is already that account's.
         .onChange(of: walletSpendingScope, initial: true) { _, scope in
             SpendingReading.shared.narrow(scope)
@@ -63,7 +63,7 @@ extension FeedScreen {
             await GestureGate.idle()
             guard !Task.isCancelled else { return }
             await SubscriptionsReading.shared.refresh(modelContext, key: walletSubscriptionsKey)
-            // Each plan's name and mark, as the Subscriptions page reads them (prd §1113).
+            // Each plan's name and mark, as the Subscriptions page reads them.
             await ServiceLinks.shared.refresh(modelContext, seats: bridges.bridges.map(\.name))
             await SpendingReading.shared.refresh(modelContext, key: walletSpendingKey)
         }
@@ -82,7 +82,7 @@ extension FeedScreen {
         walletStatementEarlier
     }
 
-    /// **WHOSE SPENDING (prd §1524):** the app or the wallet the search tray
+    /// **WHOSE SPENDING:** the app or the wallet the search tray
     /// picked, else All. An app is the sources its rows land under, empty
     /// for one that spends nothing (Spending dims there); a wallet is every
     /// spelling it is followed by.
@@ -90,7 +90,7 @@ extension FeedScreen {
         if let seat = selectedSeat {
             return .app(Set(SpendingReading.sources.filter(seat.owns)))
         }
-        // One wallet, or every wallet you follow (prd §1536): each by every
+        // One wallet, or every wallet you follow: each by every
         // spelling it is followed by.
         if let addresses = selectedWallet.map({ [$0] }) ?? walletFollowingOnly {
             var forms: Set<String> = []
@@ -100,7 +100,7 @@ extension FeedScreen {
             }
             return .wallet(forms)
         }
-        // All is your money (prd §1969): never a wallet you follow.
+        // All is your money: never a wallet you follow.
         if let followed = walletExcluded {
             var forms: Set<String> = []
             for address in followed {
@@ -112,7 +112,7 @@ extension FeedScreen {
         return .all
     }
 
-    /// A network's fees (prd §1476): how many transactions, then how it
+    /// A network's fees: how many transactions, then how it
     /// compares with the last window; under Hide balances the count alone.
     func spendingFeeRow(_ network: Spending.Place, window: Spending.Window, mask: String?) -> some View {
         SubscriptionRow(name: network.name,
@@ -144,9 +144,9 @@ extension FeedScreen {
         return cents < 1 ? "<1¢" : "\(Int(cents))¢"
     }
 
-    /// **A ROUND-UP'S BUY (prd §1523):** the token it bought, its day and
+    /// **A ROUND-UP'S BUY:** the token it bought, its day and
     /// network, and the dollars it took. The buy the count starts from says
-    /// so: buys before the mark was kept are not counted (§83).
+    /// so: buys before the mark was kept are not counted.
     func spendingRoundUpRow(_ buy: Spending.RoundUp, mask: String?) -> some View {
         SubscriptionRow(name: buy.bought.symbol,
                         line: Text(verbatim: Self.spendingRoundUpLine(buy, from: SpendingReading.shared.page.roundUpsFrom))) {
@@ -163,7 +163,7 @@ extension FeedScreen {
         return parts.joined(separator: " · ")
     }
 
-    /// A subscription's row (prd §1469): its newest charge's day and what
+    /// A subscription's row: its newest charge's day and what
     /// paid it — "Oct 14 · Apple Card", "Oct 2 · tracked by you" — and what
     /// it cost this window. Never compared: one price compares to itself.
     func spendingSubscriptionRow(_ plan: Spending.Place, mask: String?) -> some View {

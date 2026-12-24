@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// THE LIVE MIC, as one band (prd §970, §973): a breathing dot, the clock, a
+/// THE LIVE MIC, as one band: a breathing dot, the clock, a
 /// word, the live level strip, and the transcript as it grows. Drawn above the
 /// foot of the composer and above the band of the note sheet — one shape, so a
 /// person who has spoken to the agent knows what recording a note looks like,
@@ -11,8 +11,8 @@ import SwiftUI
 /// the level — ten changes a second — re-render this band and nothing above
 /// it. The composer's body is large; it read `elapsed` itself until §973.
 ///
-/// **The motion is the app's own, and every piece of it honours Reduce Motion
-/// (prd §973).** The dot `breathing()` — the one loop the app keeps for
+/// **The motion is the app's own, and every piece of it honours Reduce Motion.**
+/// The dot `breathing()` — the one loop the app keeps for
 /// something real in progress — where it used to step its opacity off the
 /// clock with no guard. The band arrives with `settleIn()`. The strip rides a
 /// short linear tween between samples, and the clock rolls its digits; under
@@ -32,7 +32,7 @@ struct VoiceListeningBand: View {
                     .breathing()
                 Text(String(format: "%d:%02d", Int(voice.elapsed) / 60, Int(voice.elapsed) % 60))
                     .dsText(.label15).foregroundStyle(DS.textSecondary)
-                    // Tabular, because it rolls — see `LiveTimeText` (prd §586).
+                    // Tabular, because it rolls — see `LiveTimeText`.
                     .monospacedDigit()
                     .contentTransition(reduceMotion ? .identity : .numericText())
                     .animation(reduceMotion ? nil : DS.Motion.standard, value: Int(voice.elapsed))

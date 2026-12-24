@@ -1,21 +1,20 @@
 import SwiftUI
 import SwiftData
 
-/// **YOUR PRIVATE BALANCE ON ETHEREUM, FOR EVERY OTHER TOKEN (prd §1713,
-/// §1721).** The sentence Move draws when the token is neither ETH nor USDC:
-/// Railgun holds it, and the person never chose that (§1713 item 1).
+/// **YOUR PRIVATE BALANCE ON ETHEREUM, FOR EVERY OTHER TOKEN.** The sentence Move draws when the token is neither ETH nor USDC:
+/// Railgun holds it, and the person never chose that.
 ///
 /// - **In** (`.deposit`): picked as "Your private balance · Ethereum" with a
 ///   token on Ethereum already in the sentence. "Send 12 DAI to your private
 ///   balance on Ethereum." Your account approves and shields in one Face ID
-///   operation (`RailgunPocket.shield`). The amount is typed (prd §1727);
-///   it moves in at $10 worth or more (§1713 item 2), and a token Casberi
+///   operation (`RailgunPocket.shield`). The amount is typed;
+///   it moves in at $10 worth or more, and a token Casberi
 ///   cannot price is not offered.
 /// - **Out** (`.takeBack`): picked from a Railgun row (Send's token list,
 ///   Holdings). "Send 400 DAI from your private balance to your account."
 ///   your account sends it. To someone else ("…to ...e07a.") a Railgun
 ///   broadcaster sends it, paid inside Railgun in a token it takes, so no
-///   account of yours is on the transaction (§1721 item 3, §1723). A wallet
+///   account of yours is on the transaction. A wallet
 ///   holding none of those tokens is offered a little ETH for fees first.
 ///
 /// The foot says what Railgun takes, read from its proxy (item 6), and
@@ -25,8 +24,8 @@ import SwiftData
 final class RailgunMove {
     enum Mode: Equatable { case deposit, takeBack, swap }
 
-    /// What a private swap buys (prd §1875): a token Railgun holds on
-    /// Ethereum, never ETH or USDC, which are Privacy Pools' (§1713).
+    /// What a private swap buys: a token Railgun holds on
+    /// Ethereum, never ETH or USDC, which are Privacy Pools'.
     struct Buy: Equatable, Identifiable {
         let contract: String
         let symbol: String
@@ -42,7 +41,7 @@ final class RailgunMove {
         var takeBack: Bool
         /// Out to someone else; nil is your account.
         var recipient: String? = nil
-        /// A swap inside your private balance (prd §1875).
+        /// A swap inside your private balance.
         var swap = false
     }
 
@@ -80,12 +79,12 @@ final class RailgunMove {
         var id: String { contract.lowercased() }
     }
 
-    /// **ANY AMOUNT (prd §1727, user: "it should let me enter in a custom
+    /// **ANY AMOUNT (user: "it should let me enter in a custom
     /// amount").** What stands in a typed amount's way is said, never a list
     /// of allowed amounts.
     enum AmountProblem: Equatable {
         case moreThanHeld(String)
-        /// Moving in under $10 worth (§1713 item 2).
+        /// Moving in under $10 worth.
         case underMinimum
     }
 
@@ -99,11 +98,11 @@ final class RailgunMove {
     /// The amount, typed.
     var amount = ""
     private(set) var feeBps: Int?
-    /// Out to someone else (prd §1721 item 3); nil, or your own account's
+    /// Out to someone else; nil, or your own account's
     /// address, is taking it back.
     var recipient: String?
 
-    /// **THE SEND BEHIND ITS SHEET (prd §1806, as Aztec's §1777).** A send to
+    /// **THE SEND BEHIND ITS SHEET (as Aztec's §1777).** A send to
     /// someone asks for Face ID, then needs nobody while it is proved and
     /// handed to a broadcaster. So the sheet closes at that point and the
     /// move is kept here: the shell's capsule draws its steps, a toast says
@@ -122,7 +121,7 @@ final class RailgunMove {
     static var exitSample: Bool { false }
     static var sampleShields: [ExitMatch.Deposit] { [] }
     #endif
-    /// **THE KEPT SEND IS ITS OWN RECIPIENT'S (prd §1988 item 2).** A send
+    /// **THE KEPT SEND IS ITS OWN RECIPIENT'S.** A send
     /// kept behind its sheet, running or failed, is the sentence Move opens
     /// on only for the recipient it was written to: one picked for someone
     /// else came back as the old send, To and all. nil asks for none (the
@@ -145,15 +144,15 @@ final class RailgunMove {
     }
     /// What the toast says when a send behind its sheet lands.
     static var landedWords: String { String(localized: "Sent privately") }
-    /// This move's: a swap lands as one (prd §1875); an unshield to a public
-    /// address lands as sent to it, never "privately" (prd §1988 item 3).
+    /// This move's: a swap lands as one; an unshield to a public
+    /// address lands as sent to it, never "privately".
     private var landed: String {
         if mode == .swap { return String(localized: "Swapped privately") }
         if !toPrivate, toSomeoneElse, let recipient { return String(localized: "Sent to \(AddressBook.shared.name(for: recipient) ?? AddressTail.short(recipient))") }
         return Self.landedWords
     }
 
-    /// **SAID BY WHAT HAPPENED (prd §1988 item 3).** A 0zk send stays inside
+    /// **SAID BY WHAT HAPPENED.** A 0zk send stays inside
     /// Railgun: sent privately. An unshield to a public address puts the
     /// amount and the recipient on Ethereum in the open (only the sender is
     /// hidden): sent to its tail. To your own account: back in it.
@@ -164,7 +163,7 @@ final class RailgunMove {
     }
     /// The broadcaster's terms for the picked amount.
     private(set) var quote: RailgunEngineWire.Quote?
-    /// A private swap's (prd §1875): what it buys, and its plan once priced.
+    /// A private swap's: what it buys, and its plan once priced.
     var buy: Buy?
     private(set) var swapPlan: RailgunPocket.SwapPlan?
     /// The demo's swap: what comes back, priced off its own numbers.
@@ -181,14 +180,14 @@ final class RailgunMove {
     /// The fee token's symbol and decimals, for the line.
     private var feeToken: (symbol: String, decimals: Int)?
     /// No broadcaster can carry it (none answered, or nothing to pay one
-    /// in), and your private ETH pays a fresh sender's gas (prd §1726).
+    /// in), and your private ETH pays a fresh sender's gas.
     private(set) var viaFresh = false
 
     /// The token you hold on Ethereum worth the most, when none reaches the
-    /// $10 floor: the sentence names it (prd §1728 item 2).
+    /// $10 floor: the sentence names it.
     struct Short: Equatable { let symbol: String; let usd: Double }
     private(set) var underFloor: Short?
-    /// Gas now (wei) and ETH's price, for the cost line (prd §1728 item 6).
+    /// Gas now (wei) and ETH's price, for the cost line.
     private var gasPriceWei: Decimal?
     private var ethUSD: Double?
 
@@ -200,7 +199,7 @@ final class RailgunMove {
         return recipient.lowercased() != YourAccountKey.address?.lowercased()
     }
 
-    /// To someone's private balance on Railgun (prd §1877): the send stays
+    /// To someone's private balance on Railgun: the send stays
     /// inside Railgun, a broadcaster (or a fresh sender) carrying it.
     var toPrivate: Bool { mode == .takeBack && (recipient.map(RailgunSwap.isPrivateAddress) == true || !pays.isEmpty) }
 
@@ -243,15 +242,15 @@ final class RailgunMove {
         recipient = address.trimmingCharacters(in: .whitespacesAndNewlines)
         amountChanged()
     }
-    /// The finish was ETH for fees moving in, not this send (prd §1990).
+    /// The finish was ETH for fees moving in, not this send.
     private(set) var feesAdded = false
-    /// A note only the receiver can read (prd §1877).
+    /// A note only the receiver can read.
     var note = ""
     private(set) var transferPlan: RailgunPocket.TransferPlan?
 
     /// **NO FLOOR MOVING IN (2026-11-27, user: "we should remove the
-    /// railgun minimum"):** the $10 was Privacy Pools' minimum copied over
-    /// (§1713); Railgun has none of its own. Kept as a figure, zero, so the
+    /// railgun minimum"):** the $10 was Privacy Pools' minimum copied over;
+    /// Railgun has none of its own. Kept as a figure, zero, so the
     /// checks that read it stand.
     static var floorUSD: Double { 0 }
 
@@ -406,7 +405,7 @@ final class RailgunMove {
             found += under
         case .takeBack, .swap:
             let store = RailgunHoldings.shared
-            // Prices for the dollars and the cost, never a sync (prd §1728),
+            // Prices for the dollars and the cost, never a sync,
             // read beside the fee above.
             await pricesRead
             found = store.spendableShown.map {
@@ -420,7 +419,7 @@ final class RailgunMove {
             ?? found.first
         token = keep?.contract
         if DemoMode.isActive, amount.isEmpty { amount = "25" }
-        // The demo's swap buys WBTC, so its sentence reads whole (prd §1875).
+        // The demo's swap buys WBTC, so its sentence reads whole.
         if DemoMode.isActive, mode == .swap, buy == nil { buy = Self.buyable.first { $0.symbol == "WBTC" } }
         stage = keep == nil ? .nothing : .ready
         amountChanged()
@@ -441,7 +440,7 @@ final class RailgunMove {
         viaFresh = false
         stage = .quoting
         if DemoMode.isActive {
-            // `-railgunDemoFresh YES` shows the fresh sender's line (§1726).
+            // `-railgunDemoFresh YES` shows the fresh sender's line.
             viaFresh = UserDefaults.standard.bool(forKey: "railgunDemoFresh")
             stage = .ready
             return
@@ -449,7 +448,7 @@ final class RailgunMove {
         do {
             let q = try await RailgunPocket.quote(token: picked.contract, amount: picked.units, to: to)
             guard self.picked == picked else { return }
-            // The fee is named or the send is not offered (§83): the
+            // The fee is named or the send is not offered: the
             // holdings reading, else the token's own record.
             if let held = RailgunHoldings.shared.shown.first(where: { $0.id == q.feeToken.lowercased() }) {
                 feeToken = (held.symbol, held.decimals)
@@ -458,7 +457,7 @@ final class RailgunMove {
             } else {
                 feeToken = nil
             }
-            // Its price, for the cost in dollars (prd §1728 item 6); WETH
+            // Its price, for the cost in dollars; WETH
             // reads ETH's.
             feePriceUSD = nil
             if let symbol = feeToken?.symbol.lowercased(), symbol != "weth" {
@@ -484,7 +483,7 @@ final class RailgunMove {
         }
     }
 
-    /// Prices the swap (prd §1875): the route for what reaches the adapter,
+    /// Prices the swap: the route for what reaches the adapter,
     /// what comes back after Railgun's two fees, and who carries it. The
     /// demo prices it off its own numbers and sends nothing.
     private func requoteSwap() async {
@@ -494,7 +493,7 @@ final class RailgunMove {
         viaFresh = false
         stage = .quoting
         #if DEBUG
-        // `-railgunFirstSyncPreview <percent>` (prd §1885): the first sync's
+        // `-railgunFirstSyncPreview <percent>`: the first sync's
         // row in the demo, held there; nothing syncs.
         if DemoMode.isActive, let shown = UserDefaults.standard.string(forKey: "railgunFirstSyncPreview") {
             RailgunSync.shared.since = .now.addingTimeInterval(-95)
@@ -542,7 +541,7 @@ final class RailgunMove {
         }
     }
 
-    /// Prices a send to a private address (prd §1877). The demo asks
+    /// Prices a send to a private address. The demo asks
     /// nothing: its fee is 0.14 USDC.
     private func requoteTransfer() async {
         guard let picked, let to = recipient else { return }
@@ -608,7 +607,7 @@ final class RailgunMove {
         return YourAccountOp.dollars(units, decimals: h.decimals, price: price)
     }
 
-    /// "You have $120.00": the head of the amount's menu (prd §1802).
+    /// "You have $120.00": the head of the amount's menu.
     var haveLine: String? {
         guard let h = holding else { return nil }
         return h.price.map { String(localized: "You have \(Self.usd(YourAccountOp.dollars(h.units, decimals: h.decimals, price: $0)))") }
@@ -651,7 +650,7 @@ final class RailgunMove {
             var half = held / 2, down = Decimal()
             NSDecimalRound(&down, &half, 0, .down)
             guard down > 0 else { return nil }
-            // Half under the floor is no choice moving in (§83).
+            // Half under the floor is no choice moving in.
             if mode == .deposit, !RailgunRouting.meetsFloor(units: NSDecimalNumber(decimal: down).stringValue,
                                                             decimals: h.decimals, price: h.price, floorUSD: Self.floorUSD) { return nil }
             return Self.plain(down, decimals: h.decimals, places: min(h.decimals, 6))
@@ -662,7 +661,7 @@ final class RailgunMove {
         }
     }
 
-    /// What this move costs, in dollars and in its parts (prd §1728 item 6):
+    /// What this move costs, in dollars and in its parts:
     /// Railgun's cut of the amount, then whoever pays the gas — your
     /// account, a broadcaster in its fee token, or your private ETH for a
     /// fresh sender. nil where a price is missing: the line then says
@@ -673,7 +672,7 @@ final class RailgunMove {
             let wei = Decimal(gas) * gasPriceWei + extraWei
             return NSDecimalNumber(decimal: wei / pow(10, 18)).doubleValue * ethUSD
         }
-        // **A 0ZK SEND UNSHIELDS NOTHING (prd §1988 item 1).** It stays
+        // **A 0ZK SEND UNSHIELDS NOTHING.** It stays
         // inside Railgun (`transact` with no unshield), so Railgun's cut of
         // an unshield is never taken: the cost is who carries it, alone. A
         // fresh sender is brought `railgunSendGas` at today's price
@@ -792,7 +791,7 @@ final class RailgunMove {
                 stage = .failed(String(localized: "Couldn't price ETH. Nothing was sent.")); return
             }
             let whole = Self.feesWei(price: price)
-            // A shield like any move-in: its rows are signed (§1728 item 5).
+            // A shield like any move-in: its rows are signed.
             PrivateSendSteps.shared.forget(.move)
             unlockedFirst = false
             PrivateSendSteps.shared.begin(.move, plan: .signed(.ethereum))
@@ -812,7 +811,7 @@ final class RailgunMove {
     }
 
     /// Railgun's fee off its proxy (`shieldFee()`/`unshieldFee()`, basis
-    /// points), never a constant (§1713 item 6). The demo reads nothing:
+    /// points), never a constant. The demo reads nothing:
     /// 25, the value measured on 2026-11-07.
     static func readFee(_ signature: String) async -> Int? {
         if DemoMode.isActive { return 25 }
@@ -822,7 +821,7 @@ final class RailgunMove {
     }
 
     /// Moves it: in through your account's shield, or back to your account.
-    /// **THE STEPS, AS AZTEC'S (prd §1728 item 5, §1700x).** One model and
+    /// **THE STEPS, AS AZTEC'S.** One model and
     /// one set of rows for every private send (`PrivateSendSteps`,
     /// `PrivateStepRows`), standing in the foot over the act. A move-in is
     /// signed: Checking · Signing · Sent on Ethereum. A send to someone is
@@ -836,11 +835,11 @@ final class RailgunMove {
     /// opening faceid or whatever").
     static let signingAway = PrivateSendSteps.Step(key: .signing, running: String(localized: "Confirm with Face ID"),
                                                    done: String(localized: "Signed"))
-    /// A swap's (prd §1875): said as swapped, never as sent.
+    /// A swap's: said as swapped, never as sent.
     static let swapStepsPlan = PrivateSendSteps.Plan(steps: [.checking, .proving, swapped])
     static let swapped = PrivateSendSteps.Step(key: .sent, running: String(localized: "Swapping on Ethereum"),
                                                done: String(localized: "Swapped on Ethereum"))
-    /// A new address of yours carries it (prd §1726): its first step is the
+    /// A new address of yours carries it: its first step is the
     /// gas coming from your private ETH, said as that, never "Checking"
     /// (user, 2026-11-18: "shouldn't it say better things than checking").
     static let payingGas = PrivateSendSteps.Step(key: .checking, running: String(localized: "Paying gas from your private ETH"),
@@ -878,7 +877,7 @@ final class RailgunMove {
                 stage = .working(String(localized: "Confirm with Face ID"))
                 let hash = try await RailgunPocket.transferFromFresh(plan, unlocked: { [weak self] in self?.started(Self.sendFreshPlan, away: true) }) { _ in }
                 try await Self.mined(hash)
-                // What the one-time sender did not spend goes back (prd §2009 item 3).
+                // What the one-time sender did not spend goes back.
                 Task { await RailgunPocket.sweepLeftovers() }
                 finishSteps()
                 stage = .done(String(localized: "Sent privately."))
@@ -895,7 +894,7 @@ final class RailgunMove {
                 let hash = try await RailgunPocket.sendFromFresh(token: picked.contract, amount: picked.units, to: recipient ?? "",
                                                           unlocked: { [weak self] in self?.started(Self.sendFreshPlan, away: true) }) { _ in }
                 try await Self.mined(hash)
-                // What the one-time sender did not spend goes back (prd §2009 item 3).
+                // What the one-time sender did not spend goes back.
                 Task { await RailgunPocket.sweepLeftovers() }
                 finishSteps()
                 stage = .done(sentWords)
@@ -912,7 +911,7 @@ final class RailgunMove {
                 stage = .working(String(localized: "Confirm with Face ID"))
                 let hash = try await RailgunPocket.swapFromFresh(plan, unlocked: { [weak self] in self?.started(Self.swapFreshPlan, away: true) }) { _ in }
                 try await Self.mined(hash)
-                // What the one-time sender did not spend goes back (prd §2009 item 3).
+                // What the one-time sender did not spend goes back.
                 Task { await RailgunPocket.sweepLeftovers() }
                 finishSteps()
                 stage = .done(String(localized: "Swapped privately."))
@@ -943,15 +942,15 @@ final class RailgunMove {
             DSHaptic.success()
             RailgunHoldings.shared.afterMove()
         } catch {
-            // The rows keep the failure on the step it reached (§1700x),
-            // in the sheet or behind it (prd §1806).
+            // The rows keep the failure on the step it reached,
+            // in the sheet or behind it.
             if Self.kept === self, steps.away != nil { steps.failAway(Self.words(error), complete: true) } else { steps.fail(Self.words(error), complete: true) }
             stage = .failed(Self.words(error))
             if Self.kept === self { DSHaptic.failure() }
             // A broadcaster that turned it down sent nothing, and the engine
             // passes it over now: priced again at once, the next way and its
             // cost are on the sheet, so the next tap is the one that goes
-            // (user, 2026-11-18: "fix the two taps"; prd §1895).
+            // (user, 2026-11-18: "fix the two taps").
             if (error as? RailgunEngineWire.Failure)?.name == "BroadcastRefused" {
                 if mode == .swap { await requoteSwap() }
                 else if toPrivate { await requoteTransfer() }
@@ -960,7 +959,7 @@ final class RailgunMove {
         }
     }
 
-    /// **"SWAPPED" IS SAID ONCE IT IS IN A BLOCK (prd §1895).** A send was
+    /// **"SWAPPED" IS SAID ONCE IT IS IN A BLOCK.** A send was
     /// called done when it was handed over; MEV Blocker kept one it could
     /// never mine and the sheet said "Swapped" (2026-11-18). Its receipt is
     /// waited for: a revert is a failure, and four minutes with no block is
@@ -991,13 +990,13 @@ final class RailgunMove {
         if Self.kept === self, steps.away != nil { steps.finishAway() } else { steps.finish() }
     }
 
-    /// The sheet closed over a send still going (prd §1806).
+    /// The sheet closed over a send still going.
     func goAway() {
         PrivateSendSteps.shared.sendAway(from: .railgun, landed: landed)
     }
 
     #if DEBUG
-    /// `-railgunStepsPreview send|in|fail` (prd §1728 item 5): in the demo,
+    /// `-railgunStepsPreview send|in|fail`: in the demo,
     /// plays one run through the real model, sentence and foot: a send to
     /// someone (Face ID, checking 2 s, proving 8 s, handed over), a move-in
     /// (checking, signing, sent), or a send that fails while proving. Nothing
@@ -1023,7 +1022,7 @@ final class RailgunMove {
             stage = .done(String(localized: "Private in about an hour."))
             return
         }
-        // As a real send to someone: behind its sheet from here (prd §1806).
+        // As a real send to someone: behind its sheet from here.
         started(.send(.ethereum), away: true)
         await step(.proving, after: 2)
         if kind == "fail" {
@@ -1048,7 +1047,7 @@ final class RailgunMove {
         PrivateSendSteps.shared.begin(.move, plan: plan, swap: mode == .swap)
         stage = .working(String(localized: "Sending…"))
         // Face ID was the last ask: the rest needs nobody, so the sheet
-        // goes and the shell's capsule says the rest (prd §1806).
+        // goes and the shell's capsule says the rest.
         if away, let onAway, PrivateSendSteps.shared.sendAway(from: .railgun, landed: landed) {
             Self.kept = self
             onAway()
@@ -1086,7 +1085,7 @@ final class RailgunMove {
         }
     }
 
-    /// Says what went wrong (prd §1727): your account's own reason (Face ID,
+    /// Says what went wrong: your account's own reason (Face ID,
     /// gas, Ethereum), never folded into "Railgun did not answer", and the
     /// cause logged whatever the words.
     static func words(_ error: Error) -> String {
@@ -1105,11 +1104,11 @@ final class RailgunMove {
         if case .refused(let why)? = error as? FreshSigner.Failure, why.hasPrefix("its gas rose") {
             return String(localized: "Gas rose while it was paid. Nothing was sent. Try again.")
         }
-        // The dry run reverted: never signed (prd §1894).
+        // The dry run reverted: never signed.
         if case .reverted(_)? = error as? FreshSigner.Failure {
             return String(localized: "Ethereum would have turned it down. Nothing was sent.")
         }
-        // It answered, and refused: nothing went out (prd §1887).
+        // It answered, and refused: nothing went out.
         if (error as? RailgunEngineWire.Failure)?.name == "BroadcastRefused" {
             return String(localized: "Broadcaster refused. Nothing sent. The next try reroutes.")
         }
@@ -1148,7 +1147,7 @@ struct MoveRailgunSentence<Head: View>: View {
     var leave: (MovePrivateLeave) -> Void = { _ in }
     @ViewBuilder let head: () -> Head
 
-    /// The deck's open step (prd §1927): the token, what a swap buys, the
+    /// The deck's open step: the token, what a swap buys, the
     /// amount on Move's keys, or the note.
     private enum Blank { case token, buy, amount, note, recipient }
     @State private var open: Blank?
@@ -1159,16 +1158,16 @@ struct MoveRailgunSentence<Head: View>: View {
     @State private var shields: [String: [ExitMatch.Deposit]] = [:]
     @Environment(\.modelContext) private var modelContext
     /// $ | token on the amount (2026-11-27, user: "railgun also lacks the
-    /// toggle in send"), a dollar token aside (§1989).
+    /// toggle in send"), a dollar token aside.
     @State private var inDollars = false
     @State private var dollars = ""
-    /// The cost's list stands in the receipt's place (prd §1876).
-    /// The note to a private address is being written (prd §1877).
+    /// The cost's list stands in the receipt's place.
+    /// The note to a private address is being written.
     @FocusState private var writing: Bool
-    /// What is typed in the buy list's search, and what Uniswap's list found (prd §2009).
+    /// What is typed in the buy list's search, and what Uniswap's list found.
     @State private var buySearch = ""
     @State private var buyFound: [RailgunMove.Buy] = []
-    /// The Railgun address being named, and the name typed (prd §1965).
+    /// The Railgun address being named, and the name typed.
     @State private var saving: String?
     @State private var savingName = ""
     @Environment(ShellChrome.self) private var chrome
@@ -1177,9 +1176,9 @@ struct MoveRailgunSentence<Head: View>: View {
     @State private var folding = false
 
     var body: some View {
-        // **A RECEIPT, AS EVERY VERB'S (prd §1931).**
+        // **A RECEIPT, AS EVERY VERB'S.**
         deck
-        // **SAVE WHO YOU PAY (prd §1965, as Aztec's §1964):** one field, the
+        // **SAVE WHO YOU PAY (as Aztec's §1964):** one field, the
         // address under it; the book files it as Railgun's.
         .alert("Save this Railgun address", isPresented: Binding(get: { saving != nil }, set: { if !$0 { saving = nil } })) {
             TextField("Name", text: $savingName)
@@ -1197,11 +1196,11 @@ struct MoveRailgunSentence<Head: View>: View {
         // Send opens whole: its deck clips in the short sheet.
         .onAppear { chrome.moveTall = true }
         .onChange(of: open) { _, now in if now != nil { chrome.moveTall = true } }
-        // The deck opens on the keys once read (prd §1782, as Earn's).
+        // The deck opens on the keys once read (as Earn's).
         .onChange(of: move.stage == .ready, initial: true) { _, on in
             if on, open == nil, move.amount.isEmpty { withAnimation(DS.Motion.standard) { open = .amount } }
         }
-        // The token's places at most, and every figure asks again (prd §1727).
+        // The token's places at most, and every figure asks again.
         // Another token types in its own unit first.
         .onChange(of: move.token) { _, _ in inDollars = false; dollars = "" }
         .onChange(of: move.amount) { _, now in
@@ -1214,7 +1213,7 @@ struct MoveRailgunSentence<Head: View>: View {
             move.amountChanged()
         }
         // A send kept behind its sheet is shown as it stands, running or
-        // failed, never read over (prd §1806).
+        // failed, never read over.
         .task(id: move.mode) {
             if RailgunMove.kept !== move { await move.read() }
             #if DEBUG || TESTS
@@ -1274,7 +1273,7 @@ struct MoveRailgunSentence<Head: View>: View {
             MovePhrase(String(localized: "Reading…"), ink: DS.textSecondary)
         case .nothing:
             if move.mode == .deposit, let short = move.underFloor {
-                // Your real number, said once (prd §1728 item 2).
+                // Your real number, said once.
                 MovePhrase(String(localized: "Moving in starts at \(RailgunMove.floorText)."), ink: DS.textSecondary)
                 MovePhrase(String(localized: "Your \(short.symbol) is \(RailgunMove.usd(short.usd))."), ink: DS.textSecondary)
             } else {
@@ -1288,7 +1287,7 @@ struct MoveRailgunSentence<Head: View>: View {
         default:
             if !isDone { head() }
             if picking {
-                // The amount typed, the token its own word (prd §1727).
+                // The amount typed, the token its own word.
                 if !move.amount.isEmpty { MoveClause { MoveWord(move.amount, ink: MoveSentence.settledInk) } }
                 MoveClause {
                     Button { toggle() } label: {
@@ -1317,7 +1316,7 @@ struct MoveRailgunSentence<Head: View>: View {
                                 action: { if move.stage == .ready { leave(.switchOff) } },
                                 hint: Text("Picks where it comes from"))
                 // Your account (your account sends it), or someone else (a
-                // broadcaster sends it, §1721 item 3); a tap picks who.
+                // broadcaster sends it); a tap picks who.
                 MoveWordsClause(glue: String(localized: "to"),
                                 words: !move.pays.isEmpty ? String(localized: "\(move.pays.count + (move.recipient == nil ? 0 : 1)) people's private balances.")
                                     : move.toPrivate ? String(localized: "\(AddressBook.shared.name(for: move.recipient ?? "") ?? YourAccount.short(move.recipient ?? ""))'s private balance.")
@@ -1329,7 +1328,7 @@ struct MoveRailgunSentence<Head: View>: View {
                                 },
                                 hint: Text("Picks the address"))
             case .swap:
-                // One place, named once (prd §1875): "Swap 400 DAI for WBTC
+                // One place, named once: "Swap 400 DAI for WBTC
                 // in your private balance."
                 MoveWordsClause(glue: String(localized: "for"), words: move.buy?.symbol ?? String(localized: "a token"),
                                 ink: move.buy == nil ? DS.textSecondary : DS.textPrimary,
@@ -1351,10 +1350,9 @@ struct MoveRailgunSentence<Head: View>: View {
             Text(verbatim: problemLine).dsText(.body20).foregroundStyle(DS.attentionInk)
                 .fixedSize(horizontal: false, vertical: true)
         case .ready, .quoting:
-            // The amount in dollars, the floor beside it, and three choices
-            // (prd §1728 item 1).
-            // What you have and the sums are the amount's menu (prd §1802).
-            // The floor is still said, as the Amount line's note (§1992).
+            // The amount in dollars, the floor beside it, and three choices.
+            // What you have and the sums are the amount's menu.
+            // The floor is still said, as the Amount line's note.
             EmptyView()
         case .working(let words):
             // The steps stand in the foot; the sentence stands alone.
@@ -1363,7 +1361,7 @@ struct MoveRailgunSentence<Head: View>: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         case .nothing where move.mode == .deposit && move.underFloor != nil:
-            // Get more of it (prd §1728 item 2): Receive, or Swap.
+            // Get more of it: Receive, or Swap.
             if let short = move.underFloor {
                 VStack(alignment: .leading, spacing: 0) {
                     DSDoorRow(icon: "arrow.down.to.line", title: Text("Receive more \(short.symbol)")) { leave(.receive) }
@@ -1407,15 +1405,15 @@ struct MoveRailgunSentence<Head: View>: View {
         }
     }
 
-    // MARK: - The cost (prd §1728 item 6)
+    // MARK: - The cost
 
-    /// The Cost row's cost, once the move is ready to cost (prd §1876).
+    /// The Cost row's cost, once the move is ready to cost.
     private var costRow: PrivateCost? {
         move.stage == .ready && move.amountOK ? move.cost : nil
     }
 
     /// Above the verb: what the cost buys you; the cost is a row among the
-    /// choices (prd §1876). While a send to someone else is quoted, what it
+    /// choices. While a send to someone else is quoted, what it
     /// waits on, in real seconds: the wallet syncing, then the broadcasters.
     @ViewBuilder private var costLine: some View {
         if move.stage == .quoting {
@@ -1429,7 +1427,7 @@ struct MoveRailgunSentence<Head: View>: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         } else {
-            // The shared view (§1700y); no price, Railgun's percentage.
+            // The shared view; no price, Railgun's percentage.
             PrivateCostNote(cost: move.cost, tail: costTail, fallback: readyLine)
         }
     }
@@ -1448,7 +1446,7 @@ struct MoveRailgunSentence<Head: View>: View {
         }
     }
 
-    // MARK: - The steps (prd §1728 item 5, §1700x)
+    // MARK: - The steps
 
     /// This sentence's send, while it works, once it failed with its steps,
     /// and once it is done: the rows stand in the foot over the act.
@@ -1462,7 +1460,7 @@ struct MoveRailgunSentence<Head: View>: View {
         }
     }
 
-    /// The finish's first line (prd §1990): what went and where it is. An
+    /// The finish's first line: what went and where it is. An
     /// unshield to a public address went to it, never "privately" (prd §1988
     /// item 3).
     private var finishHeadline: String {
@@ -1491,9 +1489,9 @@ struct MoveRailgunSentence<Head: View>: View {
     }
 
     /// Where no price makes a dollar cost: Railgun's percentage and who
-    /// pays the gas (§1713 item 6).
+    /// pays the gas.
     private var readyLine: String {
-        // A 0zk send unshields nothing, so Railgun takes no cut (prd §1988).
+        // A 0zk send unshields nothing, so Railgun takes no cut.
         let fee = move.toPrivate ? nil : move.feeBps.map { String(localized: "Railgun takes \(RailgunPocket.percent(bps: $0))") }
         switch move.mode {
         case .deposit:
@@ -1527,20 +1525,20 @@ struct MoveRailgunSentence<Head: View>: View {
         DSHaptic.selection()
     }
 
-    /// **THE FACTS (prd §1927):** what the rows said that is not a choice,
+    /// **THE FACTS:** what the rows said that is not a choice,
     /// as the deck's receipt.
     private var facts: [MoveDeckFacts.Fact] {
         var out: [MoveDeckFacts.Fact] = []
-        // **NOTHING THE SENTENCE SAYS (prd §1929):** where it goes and comes
+        // **NOTHING THE SENTENCE SAYS:** where it goes and comes
         // from are the sentence's words, and the token's chip names Ethereum
-        // ("DAI · Ethereum"), so no Network row repeats it (prd §2066).
-        // What comes back, after Railgun's two fees (prd §1875).
+        // ("DAI · Ethereum"), so no Network row repeats it.
+        // What comes back, after Railgun's two fees.
         if move.mode == .swap, let gets = move.getsWords {
             // "about 0.000393 WBTC": its last word is the token.
             let token = gets.split(separator: " ").last.map(String.init)
             out.insert(.init(name: String(localized: "You get"), value: gets, lead: token.map { .token($0) } ?? .none), at: 0)
         }
-        // "Through Railgun" is the sentence's own word now (prd §1929).
+        // "Through Railgun" is the sentence's own word now.
         if let match = exitMatchFact { out.insert(match, at: 0) }
         return out
     }
@@ -1580,14 +1578,14 @@ struct MoveRailgunSentence<Head: View>: View {
 
     private static var ethereumMark: String? { MoveSentence.networkMark(YourAccountOp.ethereum) }
 
-    /// The deck's receipt: the facts, the cost a row of them (prd §1876),
+    /// The deck's receipt: the facts, the cost a row of them,
     /// and where no price makes a dollar cost, Railgun's percentage.
-    /// The line is the receipt's while the move is ready (prd §1929).
+    /// The line is the receipt's while the move is ready.
     private var lineInDeck: Bool { move.stage == .ready || move.stage == .quoting }
 
     private var receipt: some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
-            // The token and its amount are the receipt's lines (prd §1931).
+            // The token and its amount are the receipt's lines.
             if lineInDeck { line }
             MoveCostRows(cost: costRow, lead: .network(Self.ethereumMark)) {
                 let facts = facts
@@ -1622,8 +1620,8 @@ struct MoveRailgunSentence<Head: View>: View {
     private func toggleBuy() { toggle(.buy) }
 
     /// What a swap can buy: Railgun's listed tokens on Ethereum, as Move's
-    /// one token list (prd §1910), and **any token on Uniswap's list, found
-    /// by name or symbol (prd §2009 item 2)** in the same bar public Swap's
+    /// one token list, and **any token on Uniswap's list, found
+    /// by name or symbol** in the same bar public Swap's
     /// For searches in. What comes back is shielded as any token is.
     private var buyList: some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
@@ -1642,7 +1640,7 @@ struct MoveRailgunSentence<Head: View>: View {
                     withAnimation(DS.Motion.standard) { move.buy = b; open = .amount }
                     move.amountChanged()
                 }
-            // Private over Railgun's line, as Send's Token list (prd §2030).
+            // Private over Railgun's line, as Send's Token list.
             }, mark: "brand-railgun", word: "Ethereum")], folds: true, allOpen: !buySearch.trimmingCharacters(in: .whitespaces).isEmpty)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1670,9 +1668,9 @@ struct MoveRailgunSentence<Head: View>: View {
         }.prefix(24).map { $0 }
     }
 
-    /// $10 · Half · All (prd §1728 item 1): each types its amount, exact;
+    /// $10 · Half · All: each types its amount, exact;
     /// a choice that would be under the floor, or more than you have, is
-    /// not drawn (§83).
+    /// not drawn.
     /// **ONE CONTROL, AS ROUND-UPS' (user, 2026-11-10: "the design needs to
     /// match how we do roundups").** Its halves share the row's width, 4 pt
     /// apart, each a `Chip` that fills, the pick crossfading
@@ -1687,8 +1685,7 @@ struct MoveRailgunSentence<Head: View>: View {
         }
     }
 
-    /// What your private balance holds on Railgun, as Move's one token list
-    /// (prd §1910).
+    /// What your private balance holds on Railgun, as Move's one token list.
     private var tokens: some View {
         MoveTokenGrid(places: [MoveTokenPlace(id: "railgun-held", choices: move.holdings.map { h in
             MoveTokenChoice(id: h.id, symbol: h.symbol, network: "Ethereum", badge: MoveSentence.networkMark(chainId: 1),
@@ -1699,7 +1696,7 @@ struct MoveRailgunSentence<Head: View>: View {
     }
 
     /// The picked token is under Railgun's floor: the floor and your figure.
-    /// **THE FOOT SAYS WHY IT CAN'T ACT (prd §2068):** said where the act
+    /// **THE FOOT SAYS WHY IT CAN'T ACT:** said where the act
     /// would be, amber, while the keys are down; typing, the field says it.
     private var blocked: String? {
         guard open != .amount, move.stage == .ready else { return nil }
@@ -1727,16 +1724,16 @@ struct MoveRailgunSentence<Head: View>: View {
     @Environment(\.makesPrivate) private var makesPrivate
     @Environment(\.horizontalSizeClass) private var sizeClass
 
-    /// **RAILGUN'S DECK (prd §1927, as Earn's §1901).**
+    /// **RAILGUN'S DECK (as Earn's §1901).**
     private var deck: some View {
         MoveReceiptDeck(title: makesPrivate ? MakePrivateChat.title : move.mode == .swap ? String(localized: "Swap") : String(localized: "Send"),
                         inTray: inTray, backDisabled: move.acting, paper: open == nil && picking && !isDone, back: {
             withAnimation(DS.Motion.standard) {
-                // Back is the menu, never the step before (prd §1911).
+                // Back is the menu, never the step before.
                 open = nil; back?()
             }
         }, lead: move.canAddAnother ? AnyView(addAnotherWord) : nil, folding: folding, lines: {
-            // **THE LINES STAND WHILE IT GOES, AS PUBLIC SEND'S (prd §1980).**
+            // **THE LINES STAND WHILE IT GOES, AS PUBLIC SEND'S.**
             if (picking || move.acting), !isDone {
                 MoveReceiptSteps(steps: steps, disabled: !picking)
             }
@@ -1744,7 +1741,7 @@ struct MoveRailgunSentence<Head: View>: View {
                 Group {
                     if open == .amount, picking {
                         MoveDeckKeys {
-                            // The quick amounts are the keys' top row (prd §1932).
+                            // The quick amounts are the keys' top row.
                             let quick = RailgunMove.Pick.allCases.compactMap { p in move.amount(for: p).map { (p, $0) } }
                             if !quick.isEmpty {
                                 MoveQuickKeys(keys: quick.map { p, value in
@@ -1780,7 +1777,7 @@ struct MoveRailgunSentence<Head: View>: View {
                         }
                     } else {
                         // Reading, working, done: with no lines over it,
-                        // the sentence says where it stands (prd §1992).
+                        // the sentence says where it stands.
                         MoveDeckStatus(linesStand: move.acting, sentence: { sentence }) {
                             if let run = stepsRun {
                                 PrivateStepRows(run: run, confirmed: move.unlockedFirst ? String(localized: "Confirmed with Face ID") : nil)
@@ -1810,14 +1807,14 @@ struct MoveRailgunSentence<Head: View>: View {
     /// buys, the amount, and the note to a private address.
     private var steps: [MoveDeckStep] {
         var out: [MoveDeckStep] = []
-        // **THE SENTENCE'S WORDS ARE THE LINES (prd §1931).**
+        // **THE SENTENCE'S WORDS ARE THE LINES.**
         switch move.mode {
         case .deposit:
             out.append(MoveDeckStep(id: "to", word: String(localized: "To"), answered: true, value: "Railgun", glyph: "lock.fill") { leave(.pickRecipient) })
         case .takeBack:
             out.append(MoveDeckStep(id: "from", word: String(localized: "From"), answered: true, value: "Railgun", glyph: "lock.fill") { leave(.switchOff) })
-            // A Railgun address you saved is said by its name (prd §1965).
-            // The name keeps the address's tail, to check by (prd §1965a, as §1964b).
+            // A Railgun address you saved is said by its name.
+            // The name keeps the address's tail, to check by (as §1964b).
             // So is a public address you saved (2026-12-15): picking ana.eth read "...ba72".
             let to = move.toPrivate || move.toSomeoneElse ? Self.said(move.recipient ?? "") : String(localized: "Your public account")
             if move.pays.isEmpty {
@@ -1826,7 +1823,7 @@ struct MoveRailgunSentence<Head: View>: View {
                     leave(.pickRecipient)
                 })
             } else {
-                // The payments Add another kept, each with its × (as Aztec's, prd §1952).
+                // The payments Add another kept, each with its × (as Aztec's).
                 let symbol = move.holding?.symbol ?? ""
                 for pay in move.pays {
                     out.append(MoveDeckStep(id: "pay-\(pay.id.uuidString)", word: String(localized: "To"), answered: true,
@@ -1845,7 +1842,7 @@ struct MoveRailgunSentence<Head: View>: View {
         // one's badge, never "From · Ethereum" (walked 2026-12-15).
         let inside = MoveReceiptSteps.placeMarks["Railgun"]
         let held = move.holding.map { MoveRowMark(token: $0.symbol, network: move.mode == .swap ? inside : MoveSentence.networkMark(chainId: 1)) }
-        // A swap's two sides are From and To, as public Swap's (prd §2073).
+        // A swap's two sides are From and To, as public Swap's.
         out.append(MoveDeckStep(id: "token", word: move.mode == .swap ? String(localized: "From") : String(localized: "Token"),
                                 on: open == .token, answered: move.holding != nil,
                                 value: move.holding.map { move.mode == .swap ? $0.symbol : "\($0.symbol) · Ethereum" }, mark: held) { toggle(.token) })
@@ -1859,8 +1856,8 @@ struct MoveRailgunSentence<Head: View>: View {
                                 value: open == .amount && inDollars ? "$" + (dollars.isEmpty ? "0" : MoveSentence.grouped(dollars))
                                     : move.amount.isEmpty ? (open == .amount ? "0 \(move.holding?.symbol ?? "")" : nil)
                                     : "\(MoveSentence.grouped(move.amount)) \(move.holding?.symbol ?? "")",
-                                // The floor is a rule no menu shows: under Amount (prd §1992).
-                                // Under it, the foot says so instead (prd §2068).
+                                // The floor is a rule no menu shows: under Amount.
+                                // Under it, the foot says so instead.
                                 note: move.mode == .deposit && open != .amount && move.pickedUnder == nil && RailgunMove.floorUSD > 0
                                     ? String(localized: "\(RailgunMove.floorText) or more") : nil,
                                 accessory: move.holding.flatMap { h in
@@ -1887,7 +1884,7 @@ struct MoveRailgunSentence<Head: View>: View {
         if move.toPrivate {
             out.append(MoveDeckStep(id: "note", word: String(localized: "Note"), on: open == .note,
                                     answered: !move.note.isEmpty, value: move.note.isEmpty ? nil : move.note) { toggle(.note) })
-            // **NAME IT BEFORE IT GOES (prd §1965):** a send to someone
+            // **NAME IT BEFORE IT GOES:** a send to someone
             // leaves its sheet once Face ID answers, so the receipt asks too.
             if let address = unsavedRecipient {
                 out.append(MoveDeckStep(id: "name", word: String(localized: "Name"), answered: false, value: String(localized: "Save"), glyph: "person.crop.circle.badge.plus") {
@@ -1904,7 +1901,7 @@ struct MoveRailgunSentence<Head: View>: View {
         AddressBook.shared.name(for: address).map { "\($0) · \(AddressTail.short(address))" } ?? YourAccount.short(address)
     }
 
-    /// **ADD ANOTHER IN THE FOOT, BESIDE BACK (as Aztec's, prd §1952).**
+    /// **ADD ANOTHER IN THE FOOT, BESIDE BACK (as Aztec's).**
     private var addAnotherWord: some View {
         MoveAddAnotherWord(hint: Text("Keeps this payment in the send and starts the next one")) {
             withAnimation(DS.Motion.standard) { move.addAnother(); typedNext = ""; open = .recipient }
@@ -1966,13 +1963,13 @@ struct MoveRailgunSentence<Head: View>: View {
         DSHaptic.selection()
     }
 
-    /// The Railgun address this send pays, if the book has no name for it (prd §1965).
+    /// The Railgun address this send pays, if the book has no name for it.
     private var unsavedRecipient: String? {
         guard move.toPrivate, let address = move.recipient, AddressBook.shared.entry(for: address) == nil else { return nil }
         return address
     }
 
-    /// **THE FOOT'S ONE WORD (prd §1897 item 7).**
+    /// **THE FOOT'S ONE WORD.**
     @ViewBuilder private var footWord: some View {
         switch move.stage {
         case .done:
@@ -1997,7 +1994,7 @@ struct MoveRailgunSentence<Head: View>: View {
         case .ready where move.toPrivate && move.recipient == nil:
             MoveFootWord(word: String(localized: "Choose an address"), asks: true) { toggle(.recipient) }
         case .ready where !DemoMode.isActive && move.amount.isEmpty:
-            // **THE FOOT NAMES WHAT IS MISSING (prd §1917), as public Send's
+            // **THE FOOT NAMES WHAT IS MISSING, as public Send's
             // does:** never a grey act that says nothing.
             MoveFootWord(word: String(localized: "Choose an amount"), asks: true) { toggle(.amount) }
         default:

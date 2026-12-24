@@ -7,7 +7,7 @@ import Foundation
 /// only place that says two of them are the same thing, so a door between
 /// them is drawn from one answer.
 ///
-/// **An uncertain match is no match (prd §83).** A wrong door is worse than
+/// **An uncertain match is no match.** A wrong door is worse than
 /// none: it would put a stranger's page under a plan you pay for. So every
 /// rule here is exact, never `contains`, and anything two services could
 /// both claim belongs to neither.
@@ -126,7 +126,7 @@ enum ServiceIdentity {
         init(offers: [String], hosts: [String: [String]]) {
             var byName: [String: String] = [:]
             // The app's name WHOLE: the web suffix comes off the merchant's
-            // side only (prd §1106a), so "Cal" is not Cal.com.
+            // side only, so "Cal" is not Cal.com.
             for offer in offers {
                 let whole = offer.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
                 if byName[whole] == nil { byName[whole] = offer }

@@ -1,6 +1,6 @@
 import Foundation
 
-/// **AN OPEN TOKEN LIST IN PLACE OF RELAY'S (prd §1542).** Uniswap's default
+/// **AN OPEN TOKEN LIST IN PLACE OF RELAY'S.** Uniswap's default
 /// token list (`tokens.uniswap.org`, the Token Lists standard: one public
 /// JSON file, Cloudflare-served, a day's cache) names the tokens Move offers
 /// unasked and marks "on the list", where Relay's search and its "verified"
@@ -16,7 +16,7 @@ import Foundation
 /// contract is read off the chain, `symbol()` and `decimals()`), and is said
 /// to be "Not on Uniswap's list", so a look-alike never passes as the real one.
 ///
-/// **TYPED WORDS LOOK FURTHER ON BASE (prd §1665).** Uniswap's 195 Base
+/// **TYPED WORDS LOOK FURTHER ON BASE.** Uniswap's 195 Base
 /// tokens left out what Aerodrome mostly trades (BRETT, MIGGLES, SKI, HIGHER,
 /// MOCHI, USDS: measured 2026-11-02), so a word typed on Base also searches
 /// CoinGecko's Base list (`tokens.coingecko.com/base/all.json`, 2,943 tokens,
@@ -32,7 +32,7 @@ enum OpenTokenList {
     /// Said wherever the list's mark is: "Not on Uniswap's list".
     static let name = "Uniswap"
 
-    /// The list a typed word also searches on a network, unmarked (§1665).
+    /// The list a typed word also searches on a network, unmarked.
     static func wideURL(_ chainId: Int) -> String? {
         chainId == 8453 ? "https://tokens.coingecko.com/base/all.json" : nil
     }

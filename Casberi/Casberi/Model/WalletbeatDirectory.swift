@@ -6,7 +6,7 @@
 //
 // These are WALLETBEAT'S judgments, not ours. Nothing here ranks wallets or sums a
 // dimension into a score — a composite is an editorial act Walletbeat itself
-// declines to make (prd §419).
+// declines to make.
 
 import Foundation
 

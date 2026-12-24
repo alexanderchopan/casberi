@@ -1,4 +1,4 @@
-// YOUR ACCOUNT'S CONTRACT NEVER CHANGES (prd §2045). An Aztec account's address
+// YOUR ACCOUNT'S CONTRACT NEVER CHANGES. An Aztec account's address
 // is worked out from its contract's class id, and the class id from the
 // artifact's own metadata, the Aztec version it was built with included. So
 // 6.1.0's package, whose account code is byte for byte 6.0.0's, gave every

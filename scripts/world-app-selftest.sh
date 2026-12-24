@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# World App self-test (prd §795, 2026-09-16) — the pure half of World App's money
+# World App self-test (2026-09-16) — the pure half of World App's money
 # on World Chain, compiled WHOLE and unmodified:
 #
 #   Casberi/Casberi/Model/WorldApp.swift   (+ Keccak256.swift, which it hashes with)
@@ -95,7 +95,7 @@ check(WorldApp.username(fromJSON: ["error": "Record not found."], for: who) == n
 var http = rec; http["profile_picture_url"] = "http://example.com/a.png"
 check(WorldApp.username(fromJSON: http, for: who)?.pictureURL == nil, "a non-https picture is dropped")
 
-// A typed username (prd §802), MEASURED shapes: letters and digits, an optional
+// A typed username, MEASURED shapes: letters and digits, an optional
 // ".NNNN" tag, case ignored, and nothing that could be half an address.
 check(WorldApp.usernameQuery("andy") == "andy", "a bare username")
 check(WorldApp.usernameQuery(" @Andy ") == "Andy", "a leading @ and whitespace are dropped, case kept")
@@ -120,7 +120,7 @@ check(WorldApp.holder(fromJSON: ["username": "andy", "address": "andy.eth"], for
       "a record without a hex address names nobody")
 check(WorldApp.holder(fromJSON: ["error": "Record not found."], forUsername: "andy") == nil, "an error body names nobody")
 
-// Blockscout logs (prd §797): the two shapes that differ from a node's.
+// Blockscout logs: the two shapes that differ from a node's.
 let padded: [String: Any] = ["status": "1", "message": "OK", "result": [
     ["address": "0x2cfc85d8e48f8eab294be644d9e25c3030863003", "blockNumber": "0x4b45cc", "logIndex": "0x9a",
      "transactionHash": "0xabc", "data": "0xff",
@@ -149,7 +149,7 @@ swiftc -O -o "$TMP/run" "$APP" "$KECCAK" "$TMP/main.swift" 2>"$TMP/build.log" \
 # A username is forward-verified: two lookups, the second by the username.
 grep -q 'WorldApp.username(fromJSON: await IngestSupport.getJSON(usernamesAPI + encoded), for: addr) != nil' "$DEFI" \
   || { echo "✗ a World App username is no longer forward-verified — a stranger's handle could name this address"; exit 1; }
-# A typed username is a name ONLY in the follow field (prd §802): the book's bulk
+# A typed username is a name ONLY in the follow field: the book's bulk
 # paste reads a bare word as a person's name, so no Family may claim one.
 ROUTER="Casberi/Casberi/Model/NameResolve.swift"
 FIELD="Casberi/Casberi/Screens/WalletWatchField.swift"
@@ -160,7 +160,7 @@ grep -q 'if let username = WorldApp.usernameQuery(raw) { return .worldAppUsernam
 [[ $(grep -c 'NameResolve.followTarget(of:' "$FIELD") -ge 4 ]] \
   || { echo "✗ the follow field reads a draft without followTarget — a username arms, previews or follows inconsistently"; exit 1; }
 grep -q 'case 404:' "$DEFI" && grep -q 'return .unreachable' "$DEFI" \
-  || { echo "✗ a username lookup no longer tells nobody from unreachable (§83)"; exit 1; }
+  || { echo "✗ a username lookup no longer tells nobody from unreachable"; exit 1; }
 # Every read is demo-gated.
 for fn in 'static func book(addresses:' 'static func syncGrantEvents(' 'static func username(for'; do
   awk -v f="$fn" 'index($0,f){on=1} on{print} on&&/^    }$/{exit}' "$DEFI" | grep -q 'DemoMode.isActive' \
@@ -183,7 +183,7 @@ grep -q '"usernames.worldcoin.org"' Casberi/Casberi/Model/NetworkReach.swift \
 # World Chain approvals ride Blockscout, and the chain is in the approvals table.
 grep -q 'Chain(network: "worldchain-mainnet", chainId: 480,' Casberi/Casberi/Model/WalletApprovals.swift \
   && grep -q 'maxRange: 50_000_000, logsViaBlockscout: true)' Casberi/Casberi/Model/WalletApprovals.swift \
-  || { echo "✗ World Chain is not in the approvals table on Blockscout — its approvals go unread (prd §797)"; exit 1; }
+  || { echo "✗ World Chain is not in the approvals table on Blockscout — its approvals go unread"; exit 1; }
 [[ $(grep -c 'if chain.logsViaBlockscout' Casberi/Casberi/Model/WalletApprovals.swift) -eq 2 ]] \
   || { echo "✗ a log read ignores logsViaBlockscout — World Chain would hit a 100-block RPC cap"; exit 1; }
 grep -q '"worldchain-mainnet.explorer.alchemy.com"' Casberi/Casberi/Model/NetworkReach.swift \

@@ -1,6 +1,6 @@
 import Foundation
 
-/// **MOVE IS READ BEFORE IT OPENS (prd §1610, user: "it takes a few seconds
+/// **MOVE IS READ BEFORE IT OPENS (user: "it takes a few seconds
 /// to read which tokens i have … on fresh boot").** Opening the Wallet, or
 /// the app coming back, starts what Move would ask the moment it opens:
 /// what your account holds on every network, and what the account is
@@ -16,7 +16,7 @@ enum MoveWarm {
     static let every: TimeInterval = 60
 
     static func start() {
-        // In the demo your own account stands aside (§1475), so nothing of
+        // In the demo your own account stands aside, so nothing of
         // it is read: a phone that holds an account and still shows the
         // demo warmed the real one on every launch.
         guard !YourAccountDemo.isOn, let account = YourAccountKey.address else { return }
@@ -26,10 +26,10 @@ enum MoveWarm {
             Task { _ = await YourAccountTokens.readShared(account, on: net) }
             Task { await YourAccountChain.readAhead(account, on: net) }
         }
-        // Your Aztec account's engine too (prd §1700v): Move's Aztec line,
+        // Your Aztec account's engine too: Move's Aztec line,
         // the row and the browser no longer wait out a cold start.
         AztecAccountStore.shared.warm()
-        // Your Railgun wallet's sync too (prd §1728 item 3).
+        // Your Railgun wallet's sync too.
         RailgunHoldings.shared.warm()
         // Privacy Pools' send circuits, once you hold private money there:
         // a private send then proves from this phone's copy.

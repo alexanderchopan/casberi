@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# The rating ask's rule (prd §1477): Apple's sheet is asked for only by
+# The rating ask's rule: Apple's sheet is asked for only by
 # someone using the app on their own things, on enough different days, once
 # per version. A rule that counted the demo, asked a phone with nothing
 # connected, or asked every launch would put Apple's sheet in front of

@@ -1,7 +1,7 @@
 import WidgetKit
 import SwiftUI
 
-/// The Wallet tile (prd §1881, amends §1210 item 2): Home's balance, its day,
+/// The Wallet tile (amends §1210 item 2): Home's balance, its day,
 /// and Public and Private as Home heads them. Small tile only.
 ///
 /// It draws `WidgetWalletHome`, which Home itself publishes from the figures it
@@ -67,7 +67,7 @@ struct WalletWidgetView: View {
                         .minimumScaleFactor(0.7)
                         .privacySensitive()
                     // A reading past the normal cadence says when it was read,
-                    // in the day's place (Home does the same, §825, §1593).
+                    // in the day's place (Home does the same).
                     if let stamp = WidgetStamp.text(for: home.asOf, now: entry.date,
                                                     after: WidgetWallet.stampAfter) {
                         Text(stamp)
@@ -119,7 +119,7 @@ struct WalletWidgetView: View {
         }
     }
 
-    /// A change that rounds to zero has no colour (§83).
+    /// A change that rounds to zero has no colour.
     private func ink(_ pct: Double) -> Color {
         if MoneyFormat.isFlatPercent(pct) { return .secondary }
         return pct > 0 ? WidgetChrome.gain : WidgetChrome.loss

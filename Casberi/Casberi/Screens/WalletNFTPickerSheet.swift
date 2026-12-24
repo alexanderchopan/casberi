@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// THE NFT PICKER (2026-08-15, prd §387) — which collections this wallet shows.
+/// THE NFT PICKER (2026-08-15) — which collections this wallet shows.
 ///
 /// The whole feature's consent step: nothing is on the shelf until somebody
 /// names it here, which is what bounds the recurring read (see
@@ -14,19 +14,19 @@ import SwiftUI
 /// show than hide a bunch in 'junk'"). Alchemy's `isSpam` flag survives as
 /// ORDER ALONE, never as a label and never as a filter: it is a third party's
 /// guess, and printing it beside somebody's collection states a guess as a fact
-/// (§83) on the one screen where they are deciding what they care about.
+/// on the one screen where they are deciding what they care about.
 ///
-/// **Nothing preselected.** The follow-import ruling (§87): when the honest
+/// **Nothing preselected.** The follow-import ruling: when the honest
 /// alternative is a firehose, the person's taps decide, and a preselected list
 /// is a mirror wearing a picker's clothes.
 ///
-/// **No per-piece picking.** The collection is the unit (§240) — "show my
+/// **No per-piece picking.** The collection is the unit — "show my
 /// Squiggles" is a sentence someone means, and picking individual token ids is
 /// the filing §178/§229 retired.
 ///
 /// ## Liveness
 ///
-/// Holds no `Thing` — an NFT is a door, not a corpus row (§72), so nothing here
+/// Holds no `Thing` — an NFT is a door, not a corpus row, so nothing here
 /// touches SwiftData and none of the six liveness corollaries apply.
 struct WalletNFTPickerSheet: View {
     /// The watched entry's own address string, exactly as the watch list stores
@@ -93,8 +93,8 @@ struct WalletNFTPickerSheet: View {
     /// sentence for both would read as a broken screen for the Solana case,
     /// which is not a failure but a fact about whose API exists.
     private var empty: some View {
-        // Monad joined `WalletNFTShelf.networks` with the chain itself
-        // (prd §512). HyperEVM is deliberately not named — Alchemy's NFT
+        // Monad joined `WalletNFTShelf.networks` with the chain itself.
+        // HyperEVM is deliberately not named — Alchemy's NFT
         // API 400s there, so it is not a chain we looked at and found
         // nothing on, and listing it would claim a read we never made.
         DSEmptyState(headline: DSProse.text("Nothing to show yet"),
@@ -116,7 +116,7 @@ struct WalletNFTPickerSheet: View {
                 Button {
                     withAnimation(reduceMotion ? nil : DS.Motion.standard) { sort = option }
                 } label: {
-                    // A CHOICE, so `Chip` (prd §746) — selection is its fill,
+                    // A CHOICE, so `Chip` — selection is its fill,
                     // never a border.
                     Chip(text: option == .name
                          ? String(localized: "A–Z")
@@ -140,7 +140,7 @@ struct WalletNFTPickerSheet: View {
                         cellView(collection)
                     }
                     // A picture LIFTS under the finger where a control dips
-                    // (§384) — these cells are photographs, so they take the
+                    // — these cells are photographs, so they take the
                     // photograph register.
                     .buttonStyle(PressLift())
                     .accessibilityAddTraits(
@@ -204,7 +204,7 @@ struct WalletNFTPickerSheet: View {
 
     /// An unpicked cell sits back a little so the picked ones read as a set at a
     /// glance. Never below legibility — this is emphasis, not a disabled state,
-    /// and every cell here is live (§83: no control that looks inert and isn't,
+    /// and every cell here is live (no control that looks inert and isn't,
     /// and none that looks live and isn't).
     private func pickedDim(_ collection: NFTCollection) -> Double {
         picks.isPicked(wallet: wallet, collection: collection.id) ? 1 : 0.72

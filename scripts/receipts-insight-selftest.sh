@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi receipts-insight self-test — the SHIPPED composition behind the
-# receipts screen's reach map (prd §299, 2026-08-04):
+# receipts screen's reach map (2026-08-04):
 #
 #   Casberi/Casberi/Model/NetworkReceiptsInsight.swift
 #
@@ -82,7 +82,7 @@ check("nor drawn a cell", withDead.cells.count == 1)
 print("")
 print("Grouping is by service, not by host")
 // The measured shape this exists for: one wallet sweep spreads over five
-// per-chain Alchemy hosts (prd §289). Per-host cells would draw five medium
+// per-chain Alchemy hosts. Per-host cells would draw five medium
 // shares where the truth is one large one.
 let wallet = NetworkReceiptsInsight.compose(rows: [
     row("base-mainnet.g.alchemy.com", 40, "Wallet"),

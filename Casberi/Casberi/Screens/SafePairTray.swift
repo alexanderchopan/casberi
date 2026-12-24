@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// **PAIR AN APP, ON ITS OWN PAGE (prd §2052).** The `wc:` field stood on
+/// **PAIR AN APP, ON ITS OWN PAGE.** The `wc:` field stood on
 /// the Safe page beside the typed-data field, two unnamed wells; each is a
 /// line there now and its field is here.
 struct SafePairTray: View {
@@ -35,7 +35,7 @@ struct SafePairTray: View {
     }
 }
 
-/// **READ A PASTED REQUEST, ON ITS OWN PAGE (prd §2052, §913 tier 0).** The
+/// **READ A PASTED REQUEST, ON ITS OWN PAGE (§913 tier 0).** The
 /// typed data of a Safe transaction, a Safe message or a recovery; what it
 /// reads is handed back to the page, which raises the ask once this tray
 /// has gone (one screen, one sheet).

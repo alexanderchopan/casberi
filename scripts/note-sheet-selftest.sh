@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi note-sheet self-test — the SHIPPED pure judgement behind every note
-# thing sheet (prd §366, 2026-08-12):
+# thing sheet (2026-08-12):
 #
 #   Casberi/Casberi/Model/NoteSheet.swift
 #
@@ -81,7 +81,7 @@ PY
 guard "a voice note keeps its player" \
   'noteShape == \.entry, thing\.kind == \.voice' "$VIEW"
 
-# THE FROM ROW IS DELETED (prd §736), so this guard inverts.
+# THE FROM ROW IS DELETED, so this guard inverts.
 #
 # §366 made it stand down here, because "From — written by you" was the ENTIRE
 # spec table on every note in the corpus — one row, behind an 80pt label
@@ -168,17 +168,17 @@ for block in catalog.split("Offer(")[1:]:
 # joins it again must still be listed.
 listed = set(re.findall(r'"([^"]+)"', re.search(
     r'static let sources: Set<String> = \[(.*?)\]', source, re.S).group(1)))
-# Notion joined the Notes category (prd §1358) but its rows are pages, read
+# Notion joined the Notes category but its rows are pages, read
 # as documents in their own sheet, never the note sheet.
 missing = offers - listed - {"Notion"}
 if missing:
     print("  \u2717 catalog Notes seats missing from NoteSheetSource.sources: "
           + ", ".join(sorted(missing)))
     sys.exit(1)
-# Voice is NOT in the set (prd §972): no source carries the name, and a
+# Voice is NOT in the set: no source carries the name, and a
 # voice note takes the kept-note anatomy under `You`.
 if "Voice" in listed:
-    print("  \u2717 Voice is back in NoteSheetSource.sources — no source carries it (prd §972)")
+    print("  \u2717 Voice is back in NoteSheetSource.sources — no source carries it")
     sys.exit(1)
 print("  \u2713 every catalog Notes seat is in NoteSheetSource.sources (%d, no Voice)"
       % len(offers))
@@ -228,7 +228,7 @@ guard "an inline wikilink resolves before it walks" \
 # §399's ruling: a note under `You` gets the anatomy, and claims nothing about
 # who wrote it.
 guard "a kept note reaches the anatomy" 'isKeptNote\(thing\)' "$SOURCE"
-guard "…and only when it is a note, typed or recorded (prd §972)" \
+guard "…and only when it is a note, typed or recorded" \
   'thing\.source == keptSource && \(thing\.kind == \.note \|\| thing\.kind == \.voice\)' "$SOURCE"
 # NOT by joining `sources`, which the catalog guard below checks against the
 # Notes group — `You` is not a catalog seat.
@@ -368,7 +368,7 @@ check("a whole read time is not",
 // keeps, and the only reason any number here can be trusted.
 check("no body means no readings",
       NoteReception.compose(input(words: nil))?.readings.isEmpty == true)
-check("a glance is not measured (prd §632) — under the read-time floor, no words cell",
+check("a glance is not measured — under the read-time floor, no words cell",
       NoteReception.compose(input(words: 40))?.readings.isEmpty ?? true)
 check("a real body still counts",
       NoteReception.compose(input(words: 140))?.readings.first?.text == "140")
@@ -396,7 +396,7 @@ check("a vault with no path still says where it read from",
       NoteReception.compose(input(shape: .note, source: "Obsidian", origin: .vault,
                                   words: 300))?
         .provenance == "Read from your Obsidian vault.")
-check("a device note has NO sentence (prd §632) — nothing for it to name",
+check("a device note has NO sentence — nothing for it to name",
       NoteReception.compose(input(source: "You", origin: .device,
                                   act: .recorded, words: 310))?
         .provenance == nil)
@@ -426,7 +426,7 @@ check("a vault sentence never carries an import clause",
         .provenance?.contains("Imported") == false)
 
 // Nothing honest to say means no card at all — never a spinner, never a zero.
-// TRUE AT LAST (prd §632): this check asserted `!= nil` under its own name
+// TRUE AT LAST: this check asserted `!= nil` under its own name
 // saying "has no card", because the device sentence used to be unconditional
 // — so the one record with nothing to measure and nowhere to be from always
 // got a card anyway. With that sentence gone the assertion says what it is
@@ -451,7 +451,7 @@ check("a future date reads as just now",
 
 print("")
 print("")
-print("The body's own structure (prd §399)")
+print("The body's own structure")
 // A source whose body is NOT markdown takes no MARKERS, whatever it contains —
 // the whole point of the per-source fact. A dash somebody typed is a dash.
 check("a non-markdown body takes no markers",
@@ -653,7 +653,7 @@ check("a hostless one names nothing",
       NoteSheet.wikiTarget(URL(string: "casberi-note://")!) == nil)
 
 print("")
-print("What you KEPT, which is neither writing nor recording (prd §399)")
+print("What you KEPT, which is neither writing nor recording")
 // The ruling §366 deferred: a note shared out of Apple Notes is
 // indistinguishable from one typed here, so the verb claims neither.
 check("kept is its own verb", NoteSheet.Act.kept.verb == "kept")
@@ -664,7 +664,7 @@ let keptDevice = NoteReception.compose(.init(
     shape: .entry, source: "You", origin: .device, act: .kept,
     words: 40, writtenAt: date(2026, 5, 14), landedAt: date(2026, 5, 14),
     now: date(2026, 6, 1)))
-check("a short note typed here has NO reception block at all (prd §632)",
+check("a short note typed here has NO reception block at all",
       keptDevice == nil)
 let recorded = NoteReception.compose(.init(
     shape: .entry, source: "You", origin: .device, act: .recorded,

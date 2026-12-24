@@ -59,7 +59,7 @@ FOUR CHECKS, all static, none needing a build.
      `dsTapTarget()`, an explicit frame at or above the floor, or a named size
      token that already encodes it.
 
-     WIDER THAN CHECK 1 SINCE 2026-09-01 (prd §541): a button whose whole label
+     WIDER THAN CHECK 1 SINCE 2026-09-01: a button whose whole label
      is a ROUND IDENTITY MARK counts too, not just one drawing an SF Symbol.
      `CategoryVenueSwitcher`'s chip — the only way out of a folded category seat
      — shipped a 36pt target and was invisible here for its whole life, because
@@ -172,7 +172,7 @@ KNOWN_EXEMPT = {
     # An entry here is a statement that the control is genuinely
     # unreachable-by-design or genuinely decorative, with the reason written out.
     #
-    # The sankey's lane slabs (2026-08-14, prd §386d). Each slab takes a tap
+    # The sankey's lane slabs (2026-08-14). Each slab takes a tap
     # that names it in the card's summary slot — a sighted-user shortcut — and
     # is `.accessibilityHidden(true)` on purpose: the diagram that contains it
     # is a single `.accessibilityElement(children: .combine)` carrying
@@ -190,7 +190,7 @@ KNOWN_EXEMPT = {
     # above this line, which is code, so the key moved exactly as the
     # note above says it does. The gesture and the ruling are unchanged.
     #
-    # 388 → 480 and 597 (2026-08-26, prd §483): the band lost its card and its
+    # 388 → 480 and 597 (2026-08-26): the band lost its card and its
     # header, `endpoint` put each lane's name and amount on one baseline, and
     # `bandHeight` came down — all code above these lines, so both keys moved
     # exactly as the note above says they do. TWO now rather than one: the lane
@@ -204,7 +204,7 @@ KNOWN_EXEMPT = {
     # this key is fragile BY DESIGN: it drifts safe (a stale key stops
     # exempting and the finding returns loudly), so re-pinning it is the cost
     # of a set that can never silently swallow something new.
-    # 482/599 → 494/611 (2026-09-04, prd §593d): re-pinned after work landed
+    # 482/599 → 494/611 (2026-09-04): re-pinned after work landed
     # above these lines. Found because the audit is a verify.sh ship gate and
     # was RED on `main` — all four keys in this set had drifted at once, which
     # is the cost the note above calls fragile BY DESIGN. Every ruling below is
@@ -218,7 +218,7 @@ KNOWN_EXEMPT = {
 # 44pt minimum touch target"; the rest are full-width or parent-sized.
 NAMED_SIZES = re.compile(
     r"DS\.Hit\.|DS\.Face\.shelf|DS\.Mark\.tile|DS\.Mark\.hero|faceSize|slotHeight"
-    # `rosterSlotWidth` retired here 2026-08-22 (prd §448) with the watched
+    # `rosterSlotWidth` retired here 2026-08-22 with the watched
     # shelf it sized — Watching is a section of the book now, and its rows are
     # ordinary `AddressBookRow`s already covered by the row tiers above.
     r"|doorSide|\.infinity|maxWidth:|DS\.Radius\.widget"
@@ -281,11 +281,11 @@ TAP_DECLARED = re.compile(
 HIDDEN_SURFACE = re.compile(r"accessibilityHidden\(\s*true\s*\)")
 ESCAPE_ACTION = re.compile(r"accessibilityAction\(\s*\.escape\s*\)")
 
-# `DSFeedRow(` is words by construction: the one feed-row anatomy (prd §744)
-# draws its `name:` as text in a head at least 44pt tall (§1017, §1482), so a
+# `DSFeedRow(` is words by construction: the one feed-row anatomy
+# draws its `name:` as text in a head at least 44pt tall, so a
 # row whose name is a variable rather than a `Text(` literal is still a worded,
 # floored target — not a face-only disc (2026-10-23, the Holdings accounts row).
-# `walletLedgerWords(` is the Wallet's one-line ledger row (prd §1956): a
+# `walletLedgerWords(` is the Wallet's one-line ledger row: a
 # name and a fact as `Text`, on the same row head as `DSFeedRow`, so the same
 # reasoning holds (2026-11-23, Private's three rows of §1960).
 WORDS = re.compile(r"\bText\(|\bLabel\(|dsText|LocalizedStringKey|String\(localized:|\bDSFeedRow\(|\bwalletLedgerWords\(")
@@ -507,7 +507,7 @@ def label_component_names(src: str) -> set:
 def view_struct_spans(src: str):
     """(start, end) for each `struct X: View` — the scope a card's tap lives in.
 
-    GENERIC structs count (prd §745): `struct Head<Content: View>: View` was
+    GENERIC structs count: `struct Head<Content: View>: View` was
     invisible to this regex, so the room-head template's whole-card gesture had
     no enclosing struct, and the `dsCardLead` beside it could not answer for it."""
     spans = []
@@ -564,8 +564,8 @@ def audit_text(path: str, raw: str, floor: int, label_names=None):
                               f"{floor}pt floor — add dsTapTarget() after its background"))
             continue
 
-        # CHECK 1 IS GLYPH-ONLY, DELIBERATELY, AND THE ASYMMETRY IS THE POINT
-        # (prd §541). §541 widened check 3 to face buttons because a target is a
+        # CHECK 1 IS GLYPH-ONLY, DELIBERATELY, AND THE ASYMMETRY IS THE POINT.
+        # §541 widened check 3 to face buttons because a target is a
         # target whatever is painted in it — pure geometry, no judgment. The
         # LABEL half is a judgment, and this file's own header already made it
         # the other way: "It never demands a label on a decorative mark.
@@ -735,7 +735,7 @@ def audit_text(path: str, raw: str, floor: int, label_names=None):
                       f"{name} draws from data, carries no words, and declares "
                       "no accessibility stance — VoiceOver gets nothing at all. "
                       "Label it, or accessibilityHidden(true) if the fact is "
-                      "already stated beside it (prd §299)"))
+                      "already stated beside it"))
 
     return found
 
@@ -1248,7 +1248,7 @@ struct W: View {
 """
 
 
-# A GENERIC view struct is a struct too (prd §745). The room-head template is
+# A GENERIC view struct is a struct too. The room-head template is
 # `struct Head<Content: View>: View`, which the span regex could not see, so its
 # whole-face gesture had no enclosing struct and its own `dsCardLead` could not
 # answer for it. The clean fixture pins the fix; the dirty one pins that a
@@ -1283,13 +1283,13 @@ struct Head<Content: View>: View {
 def self_test() -> bool:
     floor = 44
     cases = [
-        ("clean: a GENERIC struct's card lead answers for its tap (§745)",
+        ("clean: a GENERIC struct's card lead answers for its tap",
          CLEAN_GENERIC_LEAD, set()),
-        ("dirty: a GENERIC struct with a lead only next door (§745)",
+        ("dirty: a GENERIC struct with a lead only next door",
          DIRTY_GENERIC_TAP, {"untraited-tap-target"}),
         ("dirty: unlabelled icon button", DIRTY_UNLABELLED, {"unlabelled-icon-button"}),
         ("dirty: sub-floor target", DIRTY_SMALL, {"small-tap-target"}),
-        ("dirty: sub-floor ROUND MARK target (§541)", DIRTY_SMALL_FACE,
+        ("dirty: sub-floor ROUND MARK target", DIRTY_SMALL_FACE,
          {"small-tap-target"}),
         ("clean: the same mark chip at the floor", CLEAN_FACE, set()),
         ("clean: a SQUARE mark button under the floor", CLEAN_SQUARE_MARK, set()),

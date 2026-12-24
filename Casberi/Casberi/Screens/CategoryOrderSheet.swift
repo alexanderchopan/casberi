@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Rearrange the category chips (prd §533, 2026-08-29).
+/// Rearrange the category chips (2026-08-29).
 ///
 /// The strip's category chips have always sat in a hand-authored order (user
 /// ruling 2026-08-11). This is that order handed to the person it was decided
@@ -23,7 +23,7 @@ import SwiftUI
 /// the grabbers ARE the affordance: without them a row that can be dragged
 /// looks exactly like a row that cannot.
 ///
-/// # Only the Feed's sections (prd §1345)
+/// # Only the Feed's sections
 ///
 /// It used to list every slot, a category with nothing behind it saying so.
 /// Opened from the Feed's own Reorder tile, it lists what the Feed draws:
@@ -34,10 +34,10 @@ struct CategoryOrderSheet: View {
 
     /// The working order. Held locally so a drag is instant and the store is
     /// written once per move rather than read back mid-gesture.
-    /// Markets is a place in Home and not in the walk (prd §1127), so it
+    /// Markets is a place in Home and not in the walk, so it
     /// has no slot to move here.
     ///
-    /// **ONLY THE FEED'S SECTIONS (prd §1345, user: "there should be no option
+    /// **ONLY THE FEED'S SECTIONS (user: "there should be no option
     /// to hide a section b/c user has already added them").** Opened from the
     /// Feed's own Reorder tile, it lists what the Feed draws, in its order —
     /// never an empty slot.
@@ -70,7 +70,7 @@ struct CategoryOrderSheet: View {
         .dsAdaptiveContentWidth()
         .dsPageBackground()
         .dsSoftScrollEdges()
-        // `.inline`, not `dsScreenTitle` (prd §560, 2026-09-01): that modifier
+        // `.inline`, not `dsScreenTitle` (2026-09-01): that modifier
         // is the FULL-SCREEN title — large on iPhone — and this is a sheet.
         // Two of the twelve nav sheets wore it, so the family had two title
         // sizes as well as two close placements.

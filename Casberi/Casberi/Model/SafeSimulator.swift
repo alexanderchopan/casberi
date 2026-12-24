@@ -1,8 +1,8 @@
 import Foundation
 
-/// The one network call behind `SafeSimulation` (prd §1249): a pending Safe
+/// The one network call behind `SafeSimulation`: a pending Safe
 /// transaction, simulated as the Safe's own call on Alchemy, read when the
-/// sign block opens — in its `.task`, never in a body (§628).
+/// sign block opens — in its `.task`, never in a body.
 ///
 /// Kept out of `SafeSigner.swift` on purpose: that file may reach Safe's own
 /// hosts and nothing else (`safetx-selftest.sh`'s host guard), and the

@@ -41,7 +41,7 @@ CARD="Casberi/Casberi/Screens/PolarRoomCard.swift"
 BRIDGES="Casberi/Casberi/Model/TokenBridges.swift"
 ROUTING="Casberi/Casberi/Model/BridgeRouting.swift"
 REACH="Casberi/Casberi/Model/NetworkReach.swift"
-# FeedScreen is split across files (prd §718). Checks read the room as ONE text,
+# FeedScreen is split across files. Checks read the room as ONE text,
 # so a guard can neither fail nor pass because its code moved next door.
 FEED_DIR="$(mktemp -d -t feedscreen)"
 FEED="$FEED_DIR/FeedScreen.swift"
@@ -109,7 +109,7 @@ while i < n:
     out.append(src[i]); i += 1
 open(sys.argv[2], "w").write("".join(out))
 PY
-# AMENDED 2026-08-31 (prd §537, user ruling): sales DO land now, so the old
+# AMENDED 2026-08-31 (user ruling): sales DO land now, so the old
 # guards — no `polar:order:` ref, no `/v1/orders` read — are gone with the
 # rule they enforced. What survives is the half of the doctrine that is still
 # true, and it is the half that would fail INVISIBLY: a `subscription_cycle`
@@ -119,16 +119,16 @@ PY
 # the set itself, not a grep for the absent word, so a renewal cannot be let
 # in by any spelling.
 grep -qE 'landableBillingReasons: Set<String> = \["purchase", "subscription_create"\]' "$CODE" \
-  || { echo "✗ PolarShape.landableBillingReasons is not exactly [purchase, subscription_create] — a renewal or a proration may now land as a sale (prd §537)"; exit 1; }
+  || { echo "✗ PolarShape.landableBillingReasons is not exactly [purchase, subscription_create] — a renewal or a proration may now land as a sale"; exit 1; }
 grep -qE 'subscription_cycle' "$CODE" \
-  && { echo "✗ PolarBridge.swift now names subscription_cycle in CODE — a renewal is a tally, never a sale (prd §537)"; exit 1; }
+  && { echo "✗ PolarBridge.swift now names subscription_cycle in CODE — a renewal is a tally, never a sale"; exit 1; }
 
 # A sale must never reach the lock screen: Polar emails you on every one, so
 # a notification fails §306's "did you already know?" test outright. Polar has
 # never appeared in NotifySweep and this keeps it that way, since landing rows
 # is exactly what makes it newly possible.
 grep -q 'Polar' "$(dirname "$0")/../Casberi/Casberi/Model/NotifySweep.swift" \
-  && { echo "✗ NotifySweep now names Polar — a sale must never notify (prd §537: Polar already emails on every one)"; exit 1; }
+  && { echo "✗ NotifySweep now names Polar — a sale must never notify (Polar already emails on every one)"; exit 1; }
 
 # The customer is never read. The setup screen promises in as many words that
 # nothing here reads a customer's name or card, and the sales shape is the

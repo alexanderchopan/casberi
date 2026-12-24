@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// A recovery GUARDIAN's refusals, rail and hand-off (prd §913). This phone
+/// A recovery GUARDIAN's refusals, rail and hand-off. This phone
 /// as one of the guardians a Safe's owner named on Candide's
 /// `SocialRecoveryModule`: its signature approves ONE owner set for ONE
 /// wallet at ONE nonce, the module needs a threshold of guardians and then

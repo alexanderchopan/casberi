@@ -1,6 +1,6 @@
 import Foundation
 
-/// The Wei and Gwei name services (prd §597, 2026-09-04) — `ENS`'s and `SNS`'s
+/// The Wei and Gwei name services (2026-09-04) — `ENS`'s and `SNS`'s
 /// third and fourth sibling, and the first two this app reads STRAIGHT OFF A
 /// CONTRACT rather than through somebody's resolver API.
 ///
@@ -184,7 +184,7 @@ enum WeiNames {
     }
 
     /// The record Tacit's own page writes to a .wei name: its owner's Tacit
-    /// address, so anyone can pay them privately by the name (prd §2031).
+    /// address, so anyone can pay them privately by the name.
     static let tacitKey = "finance.tacit"
 
     /// `reverseResolve(address addr)` — the primary name an address chose,

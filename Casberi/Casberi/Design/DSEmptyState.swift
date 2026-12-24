@@ -1,13 +1,13 @@
 import SwiftUI
 
-/// **A PLACE WITH NOTHING IN IT SAYS WHAT IT WOULD HOLD (prd §611, drawn
+/// **A PLACE WITH NOTHING IN IT SAYS WHAT IT WOULD HOLD (drawn
 /// once by §715, 2026-09-13; redrawn as skeletons by §769 and §771).**
 ///
 /// Two forms, and both draw what would fill the place, empty:
 ///
 /// - `.room(figure)` — a room's lead: the scope's own figure as a still
 ///   skeleton (`DSSkeletonFigure`), the short state centred on it at the
-///   lead's words rung (`heading24`, §766).
+///   lead's words rung (`heading24`).
 /// - `.list(rows:)` — anywhere a list would stand: the short state in a
 ///   bubble, from the left, as a Wallet page's opening says it (2026-12-24;
 ///   it was `DSSkeletonRows` with the state centred on them). `rows` is kept
@@ -20,12 +20,12 @@ import SwiftUI
 /// fix-it lines): "One match under Layer 3", "Solana can't be read yet".
 ///
 /// Static, always: no shimmer, because a moving skeleton means "loading" and
-/// these mean "empty" (§83). No door — a way out is the caller's.
+/// these mean "empty". No door — a way out is the caller's.
 struct DSEmptyState: View {
     enum Scale: Equatable {
         case room(DSSkeleton.Figure)
         case list(rows: Int)
-        /// The words alone, no skeleton: the Feed's quiet day (prd §1428),
+        /// The words alone, no skeleton: the Feed's quiet day,
         /// where the demo, not a drawing, shows what a full Feed holds.
         case bare
     }

@@ -1,7 +1,6 @@
 import Foundation
 
-/// An app that stopped letting us in, said once in that category's digest
-/// (prd §1162).
+/// An app that stopped letting us in, said once in that category's digest.
 ///
 /// A refused key or a lapsed session is no row: nothing lands, and the
 /// corpus sweep only speaks about rows, so a dead connection went untold —
@@ -18,7 +17,7 @@ enum ReconnectNotify {
     /// an app you never connected — a mistyped key on its connect page,
     /// refused and discarded — is not a connection that broke, so it is never
     /// said. `BridgeHealth` files under the catalog name, as the seats are
-    /// named (prd §1163).
+    /// named.
     static func plans(seats: [String]) -> [NotifyPlan] {
         let added = Set(seats)
         let refused = BridgeHealth.allNeedingReconnect().compactMap { name -> (name: String, since: Date)? in

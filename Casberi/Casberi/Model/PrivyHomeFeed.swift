@@ -1,12 +1,12 @@
 import Foundation
 
 /// Privy Home — every app a person has made a wallet in through Privy, read
-/// with their own signed-in session (prd §803b, §803c). The pure half,
+/// with their own signed-in session. The pure half,
 /// Foundation only, so `privy-selftest.sh` compiles it whole.
 ///
 /// ## WHAT WAS MEASURED (2026-09-17)
 ///
-/// On a real sign-in through the web-session capture (§803b):
+/// On a real sign-in through the web-session capture:
 ///
 ///   · `GET privy.home.privy.io/api/v1/privy_home/me` with `Authorization:
 ///     Bearer`, `privy-app-id` and `privy-client` returns
@@ -25,7 +25,7 @@ import Foundation
 /// answers with a bot challenge — so a sync is a plain request, not a hidden
 /// web view.
 ///
-/// **An app's `accounts` hold more than its wallet** (measured, §803j): the
+/// **An app's `accounts` hold more than its wallet** (measured): the
 /// email, Farcaster and X accounts you signed in with, a smart wallet, and any
 /// wallet of your OWN you linked. Only `isAppMadeWallet` is the app's wallet.
 enum PrivyHomeFeed {
@@ -163,7 +163,7 @@ enum PrivyHomeFeed {
 
     enum Failure: Equatable {
         case noSession
-        /// The session is dead. The ONLY outcome that clears it (§711).
+        /// The session is dead. The ONLY outcome that clears it.
         case refused(Int)
         case throttled
         case unreachable
@@ -201,7 +201,7 @@ enum PrivyHomeFeed {
     }
 
     /// Every app with at least one wallet, or nil when the body is not the
-    /// measured shape (§83: an unreadable body is not "no apps"). An app with
+    /// measured shape (an unreadable body is not "no apps"). An app with
     /// no wallet is dropped — there is nothing of it to show.
     static func apps(_ json: Any?) -> [App]? {
         guard let root = json as? [String: Any],
@@ -326,7 +326,7 @@ enum PrivyHomeFeed {
 
     static func ref(_ app: App) -> String { refPrefix + app.id }
 
-    // MARK: - Activity (prd §803f)
+    // MARK: - Activity
 
     static let txPrefix = "privy:tx:"
 
@@ -338,7 +338,7 @@ enum PrivyHomeFeed {
 
     static func txPrefix(appID: String) -> String { "\(txPrefix)\(appID):" }
 
-    /// Apps whose wallet list LOST an address between two reads (§803j): their
+    /// Apps whose wallet list LOST an address between two reads: their
     /// landed activity may have come from a wallet that is no longer theirs —
     /// the person's own linked wallet, read as Zora's until the fix — so it is
     /// cleared and read again. An app that only GAINED a wallet keeps its rows,
@@ -397,14 +397,14 @@ enum PrivyHomeFeed {
             : String(localized: "\(head) to \(who)")
     }
 
-    /// Where an app row opens (prd §912): the app's own site when Privy names
+    /// Where an app row opens: the app's own site when Privy names
     /// one (`custom_origin`), else its first wallet's explorer page — a page
     /// that exists for any address. Empty only for an app with no wallet.
     static func door(_ app: App) -> String {
         app.origin ?? app.wallets.first.map(explorerURL) ?? ""
     }
 
-    // MARK: - The room's sections (prd §803f)
+    // MARK: - The room's sections
 
     /// Each tile holds what its word says: Apps the app wallets, Activity what
     /// moved in them (user, 2026-09-17: "when i click apps vs activity, it is
@@ -621,7 +621,7 @@ enum PrivyHomeFeed {
     }
 
     /// The one line for everything the head does not list — a count, never
-    /// what is still being read (prd §1416).
+    /// what is still being read.
     static func footnote(_ room: Room) -> String? {
         room.quietCount > 0 ? String(localized: "\(room.quietCount) more apps") : nil
     }

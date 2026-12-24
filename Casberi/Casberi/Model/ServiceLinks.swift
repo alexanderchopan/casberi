@@ -8,10 +8,10 @@ import SwiftData
 /// `ServiceIdentity`'s answer alone; this is its READING half.
 ///
 /// It reads through the Wallet tile's own reading (`SubscriptionsReading`),
-/// never a second reader, and from a `.task`, never a body (prd §628). A
+/// never a second reader, and from a `.task`, never a body. A
 /// sheet reads the dictionaries below, which are plain memory.
 ///
-/// **A door is drawn only when its destination exists right now (prd §83).**
+/// **A door is drawn only when its destination exists right now.**
 /// `Link.app` is set only for an app that is connected AND has landed
 /// something, so "Open Linear" never opens an empty page.
 @Observable

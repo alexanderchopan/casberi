@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// **THE SETTING ROW — a switch with the sentence that says what it costs
-/// (prd §715, 2026-09-13).**
+/// (2026-09-13).**
 ///
 /// `DSSlabSwitch` is the setup-screen slab: a 56pt gray block whose detail is
 /// one `label15` line. Every SETTING in a List needed the other shape — a

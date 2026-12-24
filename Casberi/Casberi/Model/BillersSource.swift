@@ -1,10 +1,10 @@
 import Foundation
 import SwiftData
 
-/// The billers' READING half (prd §1106): the Subscriptions tile's own
+/// The billers' READING half: the Subscriptions tile's own
 /// sources and parsers (`SubscriptionsSource`), composed by `Billers`, for the
 /// Addresses index. Main-actor, as every store it reads is; it runs from the
-/// index's rebuild (a probe or a foreground sweep), never from a body (§628).
+/// index's rebuild (a probe or a foreground sweep), never from a body.
 @MainActor
 enum BillersSource {
 
@@ -53,7 +53,7 @@ enum BillersSource {
 
     // MARK: - Category
 
-    /// The category a biller files under in Addresses (prd §1106a): the
+    /// The category a biller files under in Addresses: the
     /// catalogue's own category when the merchant IS an app there (Claude in
     /// Agents, Linear in Work), else Wallet. The merchant is matched by name,
     /// cased as the card cased it, and again without a web suffix

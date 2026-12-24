@@ -3,7 +3,7 @@ import Foundation
 import LocalAuthentication
 import Security
 
-/// THE SAFE OWNER THAT LIVES IN THE SECURE ENCLAVE (prd §913) — a P-256 key
+/// THE SAFE OWNER THAT LIVES IN THE SECURE ENCLAVE — a P-256 key
 /// born inside the chip, one per device, that can never leave it. The Safe
 /// accepts it through Safe's own passkey signer contract
 /// (`SafeWebAuthnSignature.swift`), so this is §425's co-signer with the one
@@ -16,7 +16,7 @@ import Security
 /// Enclave-wrapped `dataRepresentation` in a generic password, `.privateKeyUsage`
 /// (right here, where it governs a real Enclave key, and wrong in `SignerKey`,
 /// where §426 dropped it) with `.biometryCurrentSet`, so **re-enrolling Face
-/// ID destroys the key** (§427: a changed enrolled set is a changed authority
+/// ID destroys the key** (a changed enrolled set is a changed authority
 /// the chain cannot see), and `presence()` tells destroyed from absent
 /// without a prompt. Never that file's item: two seats, two keys.
 ///

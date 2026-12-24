@@ -1,7 +1,7 @@
 import WidgetKit
 import SwiftUI
 
-/// Your two newest notes, on the Home Screen (prd §1210). A small tile only:
+/// Your two newest notes, on the Home Screen. A small tile only:
 /// one tap, and it opens Notes.
 ///
 /// It draws `WidgetNotes.published()`, which the app writes on every

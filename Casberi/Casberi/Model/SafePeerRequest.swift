@@ -1,7 +1,7 @@
 import Foundation
 
 /// What a paired app may ASK this phone, read out of a WalletConnect request
-/// before anything else looks at it (prd §913). Foundation-only and pure;
+/// before anything else looks at it. Foundation-only and pure;
 /// `scripts/safe-signer-selftest.sh` compiles it whole and holds it to one
 /// rule: **the allowlist is the whole door.** A method not in
 /// `allowedMethods` is refused by name before its params are parsed, and a

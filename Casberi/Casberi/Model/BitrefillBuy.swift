@@ -1,6 +1,6 @@
 import Foundation
 
-/// **BUY IS MOVE'S FOURTH VERB (prd §1473).** "$50 gift card for Travel at
+/// **BUY IS MOVE'S FOURTH VERB.** "$50 gift card for Travel at
 /// Delta with USDC on Base." Bitrefill's accountless door
 /// (`api.bitrefill.com/x402`, measured 2026-10-22) needs no account and no
 /// key: the person signs in with this phone's account itself, browses free,
@@ -154,7 +154,7 @@ enum BitrefillBuy {
 
     // MARK: - The seven groups
 
-    /// **BITREFILL'S CATEGORIES, FOLDED TO SEVEN (prd §1473, user: "it makes
+    /// **BITREFILL'S CATEGORIES, FOLDED TO SEVEN (user: "it makes
     /// more sense to use their own categories but not 21 different
     /// categories").** The search answers forty category slugs with counts
     /// (measured 2026-10-22); each product carries its own. The fold is by
@@ -176,7 +176,7 @@ enum BitrefillBuy {
         }
 
         /// The cards people know it by, for the row under the sentence.
-        /// The row's glyph in Buy's category list (prd §1534): every row in
+        /// The row's glyph in Buy's category list: every row in
         /// Move wears a mark, and a category has no logo of its own.
         var glyph: String {
             switch self {
@@ -272,7 +272,7 @@ enum BitrefillBuy {
 
     // MARK: - Where you spend
 
-    /// **CASBERI'S OWN LIST, FIRST (prd §1473).** Spending's places,
+    /// **CASBERI'S OWN LIST, FIRST.** Spending's places,
     /// Subscriptions and what was bought before, matched by name to the
     /// products found — "Amazon" against "Amazon.com USA", "Uber Eats"
     /// against "Uber Eats USA". The web suffix and a trailing country are

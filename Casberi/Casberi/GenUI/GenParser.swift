@@ -27,7 +27,7 @@ struct GenEl: Equatable {
     let args: [GenArg]
     /// True once this element's OWN line has fully arrived (closed its final
     /// paren) — false while it's still the stream's single current frontier
-    /// line, mid-arrival (§199). A plain sentence growing character by
+    /// line, mid-arrival. A plain sentence growing character by
     /// character reads as a typewriter; a component computing LAYOUT from its
     /// args (a treemap's cell shares, a sparkline's point count) does not —
     /// re-deriving those from a partial, still-growing string produces

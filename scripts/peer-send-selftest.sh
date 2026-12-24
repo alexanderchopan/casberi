@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Send to a payment-app handle (prd §2034), compiled AS SHIPPED.
+# Send to a payment-app handle, compiled AS SHIPPED.
 #
 # `Model/PeerSend.swift` is Foundation-only, so this compiles it WHOLE. Every
 # failure it catches is a send that looks right and pays the wrong place:
@@ -110,7 +110,7 @@ mutate "cancel takes any deposit id" 's/guard let wanted = UInt64\(id\) else \{ 
 mutate "ETH let into the deposit" 's/approve\.value == "0", deposit\.value == "0",/approve.value == "0",/'
 mutate "matched read as paid" 's/case "delivered": \.paid/case "delivered", "matched": .paid/'
 
-# The engine holds no key and signs nothing (prd §2034): it may only BUILD
+# The engine holds no key and signs nothing: it may only BUILD
 # Peer's calls. A sell with a signer, a withdraw that sends, or any of
 # peer.buy() (prd §1608 stands) fails here.
 JS="tools/peer-engine/src/engine.js"

@@ -1,10 +1,9 @@
 import SwiftUI
 
-/// **THE PLACES ARE TABS (prd §1327, user: "i feel like the solution is in
+/// **THE PLACES ARE TABS (user: "i feel like the solution is in
 /// the tab bar that we have been avoiding … we need those 'places'
 /// accessible and to make sense, so they need to be on the tab bar").**
-/// Feed · Wallet · Library, in that order: the places you manage (prd §1343,
-/// §1347, user: "tabs should be places you actually manage things"); Day and
+/// Feed · Wallet · Library, in that order: the places you manage (user: "tabs should be places you actually manage things"); Day and
 /// Notes are Feed sections, and Notes' folders live in Library. Library
 /// wears your face, the octopus until you choose one, and carries the face's
 /// broken-app ring.
@@ -13,21 +12,21 @@ import SwiftUI
 /// derived from the one switch the shell already has, and the swipe walks the
 /// same places in the same order (`HomeScope.phoneWalk`).
 ///
-/// **THREE PLACES AND THE ACT (prd §1715, amends §1422's five and §1640's
+/// **THREE PLACES AND THE ACT (amends §1422's five and §1640's
 /// Search circle; user, 2026-11-07: "feed wallet and library are all
 /// places. and 'move' the the fab"; "i do think we can get rid of the
 /// search").** Feed · Wallet · Library stand in the capsule and are the swipe;
-/// Move, an act and a tray (§1442), is the circle at the trailing edge where
+/// Move, an act and a tray, is the circle at the trailing edge where
 /// Search stood. Search is deleted from the bar: it is Library's field
 /// (`LibrarySearch`), and ⌘F focuses that field on the Mac. The order holds
 /// §1640's reading — the Feed first as the place you land, Library last as
 /// the App Library is — and Move beside the Wallet buys nothing, because a
 /// tray raised over wherever you are is not a place anyone walks to.
 ///
-/// **Move is in every build** (prd §1435): no feature is hidden or dormant
+/// **Move is in every build**: no feature is hidden or dormant
 /// in a release (App Review 2.3.1).
 enum PlaceTab: String, Identifiable, CaseIterable {
-    // Home leads (prd §1807): the app is one wallet, and what you have is
+    // Home leads: the app is one wallet, and what you have is
     // the place you land. `feed` and `wallet` keep their names in code; the
     // words drawn are Activity and Home.
     case wallet, feed, library, move
@@ -44,7 +43,7 @@ enum PlaceTab: String, Identifiable, CaseIterable {
     }
 
     /// The place's `filter.source`; nil for Move, which is no place (prd
-    /// §1442: a tray over wherever you are), so the swipe never lands on it.
+    /// a tray over wherever you are), so the swipe never lands on it.
     @MainActor var source: String? {
         switch self {
         case .feed:    "All"
@@ -55,7 +54,7 @@ enum PlaceTab: String, Identifiable, CaseIterable {
     }
 
     /// The glyph the place has always worn on its tile; Apps wears the grid
-    /// (prd §1741, retiring your face on this tab).
+    /// (retiring your face on this tab).
     @MainActor var glyph: String {
         switch self {
         case .feed:    ScopeTileGlyph.activity
@@ -65,14 +64,14 @@ enum PlaceTab: String, Identifiable, CaseIterable {
         }
     }
 
-    /// The tab a source stands in: Markets is a Wallet tile (prd §1232), and
+    /// The tab a source stands in: Markets is a Wallet tile, and
     /// a room off the five is nobody's tab.
-    /// A tab pressed (prd §1327): the place's own door, the one its tile and
+    /// A tab pressed: the place's own door, the one its tile and
     /// the face took before. The Feed's, pressed on the Feed, returns to the
-    /// top (§1280's face); Library is Sources' place (§1321). ONE door for
-    /// the phone's bar, the rail (prd §1402) and the ⌘-digits.
+    /// top (§1280's face); Library is Sources' place. ONE door for
+    /// the phone's bar, the rail and the ⌘-digits.
     @MainActor static func open(_ tab: PlaceTab, chrome: ShellChrome, route: HomeRoute) {
-        // The Mac has no Home and no Move (`WalletHere`, prd §1893): a key
+        // The Mac has no Home and no Move (`WalletHere`): a key
         // or link that still names one lands on Activity.
         let tab = WalletHere.isOn || shown.contains(tab) ? tab : .feed
         withAnimation(DS.Motion.standard) {
@@ -80,11 +79,11 @@ enum PlaceTab: String, Identifiable, CaseIterable {
             case .feed:
                 chrome.goToFeed()
             case .wallet:
-                // Home, not the category you left Activity from (§1812).
+                // Home, not the category you left Activity from.
                 chrome.activityReturn = nil
                 chrome.openWallet()
             case .move:
-                // Move is an act, not a place (prd §1442): its tab raises
+                // Move is an act, not a place: its tab raises
                 // the tray over wherever you are.
                 chrome.moveTray = true
             case .library:
@@ -99,13 +98,12 @@ enum PlaceTab: String, Identifiable, CaseIterable {
     }
 
     /// The places this device draws, in the rail's order: every one, or on
-    /// the Mac, which carries no wallet (prd §1893), Activity and Apps.
+    /// the Mac, which carries no wallet, Activity and Apps.
     static var shown: [PlaceTab] { WalletHere.isOn ? allCases : [.feed, .library] }
 
     @MainActor static func current(_ source: String) -> PlaceTab? {
         if HomeScope.isMarkets(source) { return .wallet }
-        // Day is the Feed's section (prd §1343); the Notes page is Library's
-        // (prd §1347).
+        // Day is the Feed's section; the Notes page is Library's.
         if source == RoomAccounts.dayRoom { return .feed }
         if Pinboard.isPinnedRoom(source) { return .library }
         return allCases.first { $0.source == source }
@@ -113,9 +111,9 @@ enum PlaceTab: String, Identifiable, CaseIterable {
 }
 
 /// The bar itself: three places in one glass capsule and Move a circle beside
-/// it at the trailing edge (prd §1715, amending §1640's Search circle). Read
+/// it at the trailing edge (amending §1640's Search circle). Read
 /// down, the places fold into Move's circle (`ShellChrome.minimized`, the
-/// scroll fold the band already had; prd §1735); a scroll back up unfolds it.
+/// scroll fold the band already had); a scroll back up unfolds it.
 struct PlaceTabBar: View {
     @Environment(ShellChrome.self) private var chrome
     let open: (PlaceTab) -> Void
@@ -131,34 +129,34 @@ struct PlaceTabBar: View {
     /// fill, a lighter pill, as iOS 26's bar draws its selected tab.
     static var lens: Color { DS.page }
     private var size: CGFloat { DSDock.agentSize(fold: chrome.fold) }
-    /// **THE PHONE'S BAR IS FEED · WALLET (prd §1783, amends §1715; user:
+    /// **THE PHONE'S BAR IS FEED · WALLET (amends §1715; user:
     /// "move on right w/ feed and wallet in capsule on left").** Apps left
     /// the bar for the title row's trailing end (`FeedScreen.appsDoor`) and
     /// is still the page past the Wallet on the swipe, as the App Library
     /// is; with it gone nothing stands between the Wallet and Move. The rail
-    /// keeps all three places (§1402).
-    /// **HOME · ACTIVITY (prd §1807, amends §1783).** One wallet: what you
+    /// keeps all three places.
+    /// **HOME · ACTIVITY (amends §1783).** One wallet: what you
     /// have, then what happened. Apps left the swipe and the title row for a
     /// card on Home.
     static let places: [PlaceTab] = [.wallet, .feed]
 
     /// The places a swipe walks: none on the phone, whose Home is the one
-    /// root (§1836, §1843).
+    /// root.
     static var walk: [PlaceTab] { PhoneHome.isOn ? [.feed] : places }
     var body: some View {
-        // Home is the one place and Activity is a card on it (prd §1809), so
+        // Home is the one place and Activity is a card on it, so
         // the capsule that named two places is gone. Home and Activity
         // stand side by side (`places`) so Activity's swipe right lands on a
-        // live Home; Home never swipes forward to it (prd §1836).
+        // live Home; Home never swipes forward to it.
         HStack(spacing: DS.Space.s2) {
-            // The page's title, once it has scrolled away (prd §2070).
+            // The page's title, once it has scrolled away.
             if let title = chrome.bandTitle, !chrome.moveMenu {
                 BandTitleView(title: title, height: size)
                     .transition(.opacity)
             }
             HomePlusButton()
             Spacer(minLength: 0)
-            // **MOVE ALONE (prd §1814, retiring §1812's Home seat; user: "now
+            // **MOVE ALONE (retiring §1812's Home seat; user: "now
             // that activity no longer has category pages, do we need to have
             // wallet be a button in the capsule at bottom?").** The seat was
             // one tap home from four levels down; the levels are Home,
@@ -173,7 +171,7 @@ struct PlaceTabBar: View {
     }
 
     /// Move's seat: it raises the Move tray over
-    /// wherever you stand (prd §1442), through the one door every tab press
+    /// wherever you stand, through the one door every tab press
     /// takes.
     ///
     /// **A PINK GLYPH ON THE BAR'S GLASS (user, 2026-11-09, of the canvas
@@ -185,7 +183,7 @@ struct PlaceTabBar: View {
             taps[.move, default: 0] &+= 1
             DSHaptic.tap()
             // The phone's menu rises over the page, and this button puts it
-            // away again (prd §1852).
+            // away again.
             if chrome.moveMenu {
                 MoveMenu.close(chrome)
             } else if MoveMenu.rises {
@@ -240,7 +238,7 @@ struct FeedTabFrame: View {
     }
 }
 
-/// **THE PHONE'S HOME IS THE FEED'S PAGE (prd §1843).** The Wallet stands at
+/// **THE PHONE'S HOME IS THE FEED'S PAGE.** The Wallet stands at
 /// its head and what is new under it, in one scroll; the Wallet's own Home
 /// page and the separate Activity place are the rail's (iPad, Mac).
 ///

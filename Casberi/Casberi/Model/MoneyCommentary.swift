@@ -1,6 +1,6 @@
 import Foundation
 
-/// What the app SAYS about a receipt (prd §369, 2026-08-12) — the card under the
+/// What the app SAYS about a receipt (2026-08-12) — the card under the
 /// paper.
 ///
 /// **The rule that shapes every case here: a label over a chart is not
@@ -21,7 +21,7 @@ import Foundation
 /// need a fact no bridge stamps, and inventing them by parsing prose is exactly
 /// what this app's own law forbids:
 ///
-///   · **Peer's paid-vs-market spread.** `PeerBridge` computes it (prd §237) and
+///   · **Peer's paid-vs-market spread.** `PeerBridge` computes it and
 ///     keeps it as a SENTENCE on `enrichedText`. There is no stored rate, so the
 ///     two-tick bar cannot be drawn without re-parsing that sentence. It shows
 ///     as `.note` instead — the real sentence, which is still the payoff fact.
@@ -35,7 +35,7 @@ import Foundation
 /// Each becomes drawable the day its bridge stamps the number it already
 /// computed. Until then the honest form is the sentence the bridge wrote.
 enum MoneyCommentary: Equatable {
-    /// Whether the receipt draws this beside its history rows (prd §1181):
+    /// Whether the receipt draws this beside its history rows:
     /// the history and merchant bars ARE the rows now, so only what the rows
     /// cannot say — a ladder, a rate, a note — still stands.
     var drawsBesideRows: Bool {
@@ -138,7 +138,7 @@ enum MoneyCommentary: Equatable {
     /// facts this app does not have. A one-line change in `BitcoinBridge` to
     /// stamp the count it already reads would make both drawable; until then the
     /// honest card names the bar and promises the notice.
-    /// A Bitcoin receipt too small to be a payment (prd §1097). The fact, and
+    /// A Bitcoin receipt too small to be a payment. The fact, and
     /// the one thing it is for: spent beside your other coins, it links them.
     static let dust = MoneyCommentary.note(
         headline: String(localized: "Dust."),
@@ -179,12 +179,12 @@ enum MoneyCommentary: Equatable {
         guard let outUnit = a.unit, let inUnit = b.unit,
               let outValue = number(a.number), let inValue = number(b.number),
               outValue > 0, inValue > 0 else { return nil }
-        // Said from the side that reads as a whole figure (prd §1373):
+        // Said from the side that reads as a whole figure:
         // "1 ETH = 2,499 USDC", never "1 USDC = 0.000400 ETH".
         let flips = inValue < outValue
         let rate = flips ? outValue / inValue : inValue / outValue
         let (from, to) = flips ? (inUnit, outUnit) : (outUnit, inUnit)
-        // Grouped as every other figure is ("12,177", prd §1373).
+        // Grouped as every other figure is ("12,177").
         let shown = rate >= 100 ? rate.formatted(.number.precision(.fractionLength(0)))
             : rate >= 1 ? String(format: "%.2f", rate)
             : String(format: "%.6f", rate)

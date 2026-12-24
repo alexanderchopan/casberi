@@ -1,6 +1,6 @@
 import Foundation
 
-/// **YOUR ACCOUNT'S SEND (prd §1424) — the bytes.** A send is one ERC-4337
+/// **YOUR ACCOUNT'S SEND — the bytes.** A send is one ERC-4337
 /// user operation through Safe's 4337 module: `executeUserOp`, and inside it
 /// either the one payment or, through MultiSend as a delegate call, every
 /// payment the person added and then the key change (the wallet spec,
@@ -32,7 +32,7 @@ enum YourAccountOp {
         /// from the account's own USDC. Base and its testnet only.
         var usdcGas: String? = nil
         /// Pimlico's ERC-20 paymaster for EntryPoint v0.7, where Circle has
-        /// none for it (prd §2075): it takes the fee from the account's USDC
+        /// none for it: it takes the fee from the account's USDC
         /// after the send, at a rate Pimlico signs. Ethereum only.
         var pimlicoGas: String? = nil
         var id: Int { chainId }
@@ -70,9 +70,9 @@ enum YourAccountOp {
         bundlers: ["https://public.pimlico.io/v2/1/rpc", "https://api.candide.dev/public/v3/1"],
         dollar: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", isTest: false,
         pimlicoGas: "0x777777777777AeC03fd955926DbF81597e66834C"))
-    /// Robinhood Chain, back with every feature (prd §1454, amending
+    /// Robinhood Chain, back with every feature (amending
     /// §1449): every contract the account and its spend limit use is there,
-    /// Safe's adapter published at its own address (§1447 item 18); Pimlico's
+    /// Safe's adapter published at its own address; Pimlico's
     /// public bundler serves it, Candide's does not.
     /// **A SECOND BUNDLER (2026-12-09):** Pimlico was this network's only
     /// one, so its outage was every send's. Alchemy's bundler follows it
@@ -82,7 +82,7 @@ enum YourAccountOp {
     /// fee is then the node's (`YourAccountChain.gasPrice`). UNMEASURED: no
     /// send has gone through it yet.
     static let robinhood = Network(
-        name: "Robinhood", chainId: 4663, // one word in every sentence (prd §1479 item 4)
+        name: "Robinhood", chainId: 4663, // one word in every sentence
         rpcs: ["https://rpc.mainnet.chain.robinhood.com", "https://robinhood-rpc.publicnode.com"],
         bundlers: ["https://public.pimlico.io/v2/4663/rpc"],
         dollar: "0x5fc5360d0400a0fd4f2af552add042d716f1d168", dollarSymbol: "USDG", isTest: false)
@@ -105,7 +105,7 @@ enum YourAccountOp {
         usdcGas: "0x31BE08D380A21fc740883c0BC434FcFc88740b58")
 
     /// The account's networks, the same in every build: Base, Ethereum and
-    /// Robinhood Chain (prd §1454), each with send, receive, swap, round-ups
+    /// Robinhood Chain, each with send, receive, swap, round-ups
     /// and the spend limit. Base Sepolia is in none, DEBUG included (prd
     /// §1441a, user: "we got rid of sepolia"); its constant stays for the
     /// dry-run probe alone.
@@ -190,7 +190,7 @@ enum YourAccountOp {
         return callData(calls: calls, rotateTo: next)
     }
 
-    /// The contract an operation goes through (prd §1447 item 11).
+    /// The contract an operation goes through.
     enum Entry: Equatable, Sendable {
         case module4337, adapter
         /// The SafeOp hash's EIP-712 domain: the validating contract itself.
@@ -247,11 +247,11 @@ enum YourAccountOp {
         var maxFeePerGas: UInt64 = 0
         var maxPriorityFeePerGas: UInt64 = 0
         var signature: [UInt8] = []
-        /// Which contract validates and runs it (prd §1447 item 11): Safe's
+        /// Which contract validates and runs it: Safe's
         /// 4337 module, or — once the account is on it — Safe's 7579 adapter.
         var entry: Entry = .module4337
         /// The nonce's 24-byte key, empty for key 0. On the adapter its first
-        /// 20 bytes name the validator (prd §1447 item 14: Smart Sessions).
+        /// 20 bytes name the validator (Smart Sessions).
         var nonceKey: [UInt8] = []
         /// Who fronts the gas, when it is not the account's own ETH (prd
         /// §1780): the paymaster, the gas its two steps may use, and what
@@ -343,7 +343,7 @@ enum YourAccountOp {
 
     /// The SafeOp hash the shared signer is asked to sign — EIP-712 over the
     /// op's fields, Safe4337Module 0.3.0's own type, with no time bounds; the
-    /// paymaster's bytes are in it when gas is paid in USDC (prd §1780). Computed HERE so the bytes Face ID approves are never
+    /// paymaster's bytes are in it when gas is paid in USDC. Computed HERE so the bytes Face ID approves are never
     /// only a node's word: `YourAccountChain.send` refuses unless the
     /// module's `getOperationHash` agrees (`your-account-selftest.sh` pins it
     /// to Base's answer).
@@ -365,7 +365,7 @@ enum YourAccountOp {
     }
 
     /// The SafeOp as EIP-712 typed data — what the Signer's wallet is asked
-    /// to sign with `eth_signTypedData_v4` (prd §1447 item 17), the same
+    /// to sign with `eth_signTypedData_v4`, the same
     /// type, domain and fields `safeOpHash` hashes, so the wallet shows the
     /// person the operation and its digest is this phone's.
     static func safeOpTypedData(_ op: Op, chainId: Int) -> String? {
@@ -455,7 +455,7 @@ enum YourAccountOp {
         return [UInt8](repeating: 0, count: 12) + envelope
     }
 
-    /// Both keys (prd §1447 item 16): the passkey's contract signature and
+    /// Both keys: the passkey's contract signature and
     /// the Signer's `r ‖ s ‖ v` over the same SafeOp hash, in Safe's order —
     /// static parts by owner, ascending, 65 bytes each, the passkey's
     /// assertion after them — behind the 12 bytes of no time bounds.
@@ -468,7 +468,7 @@ enum YourAccountOp {
         return [UInt8](repeating: 0, count: 12) + statics + YourAccount.w(assertion.count) + assertion
     }
 
-    /// Two passkeys this iPhone holds (prd §1647): this phone's key through
+    /// Two passkeys this iPhone holds: this phone's key through
     /// the shared signer and the recovery key through its own signer, over
     /// the same SafeOp hash. Safe's order: both static parts by owner,
     /// ascending, each pointing past the two (130 bytes) to its assertion,
@@ -493,11 +493,11 @@ enum YourAccountOp {
         signature(r: [UInt8](repeating: 0x11, count: 32), s: [UInt8](repeating: 0x22, count: 32), owner: owner)!
     }
 
-    // MARK: - The recovery key's calls (prd §1427)
+    // MARK: - The recovery key's calls
 
     /// Deploy the recovery key's Safe passkey signer (idempotent: the
     /// factory returns the existing one) and make it an owner at threshold 1.
-    /// `threshold` is the one the network already keeps (prd §1456): adding
+    /// `threshold` is the one the network already keeps: adding
     /// a key never lowers it — at 2 the spend limit stands.
     static func addRecoveryCalls(account: String, x: [UInt8], y: [UInt8], signer: String, threshold: Int = 1) -> [Call] {
         let create = YourAccount.sel("createSigner(uint256,uint256,uint176)") + x + y + SafeWebAuthn.verifiersWord!
@@ -506,7 +506,7 @@ enum YourAccountOp {
                 Call(operation: 0, to: account, value: w(0), data: add)]
     }
 
-    /// A key held outside Casberi (prd §1432): an address of the person's own
+    /// A key held outside Casberi: an address of the person's own
     /// — a Ledger, MetaMask — made an owner at threshold 1, so the account
     /// answers to it with no app of ours (Safe's own web app signs for it).
     static func addOwnerCall(account: String, owner: String, threshold: Int = 1) -> Call {
@@ -610,7 +610,7 @@ enum YourAccountOp {
         return SafeCalldata.decimal(word)
     }
 
-    // MARK: - The sentence's arithmetic (prd §1438)
+    // MARK: - The sentence's arithmetic
 
     /// a − b, both decimal strings; "0" when b is the larger (what is left
     /// of a holding once the transaction's earlier lines are taken from it).

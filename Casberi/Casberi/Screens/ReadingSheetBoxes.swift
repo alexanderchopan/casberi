@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// AN ARTICLE IN THE ROOM'S FRAME (prd §1188, the design canvas "Thing
+/// AN ARTICLE IN THE ROOM'S FRAME (the design canvas "Thing
 /// sheets, the Apple pass", Reading): the title is the publication, and the
 /// box says the one thing big: the headline. A long headline moves into the
 /// box, where it can take lines the title row cannot.
@@ -9,7 +9,7 @@ import SwiftUI
 
 struct ArticleSheetBox: View {
     let thing: Thing
-    /// Under the centred head (prd §1397): the picture and the headline
+    /// Under the centred head: the picture and the headline
     /// under the tiles, at their own height; the head said the rest.
     var headed: Bool = false
 
@@ -32,7 +32,7 @@ struct ArticleSheetBox: View {
                         .clipShape(RoundedRectangle(cornerRadius: headed ? DS.Radius.widget : DS.Radius.widget / 2,
                                                     style: .continuous))
                 }
-                // Under the head the headline is the head's (prd §1740).
+                // Under the head the headline is the head's.
                 if !headed {
                     Text(verbatim: TitleSeam.split(thing.title).name)
                         .dsText(ArticleSheetHead.hasArt(thing) ? .heading20 : .heading24)

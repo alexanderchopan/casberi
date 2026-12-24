@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# The co-signer's checks (prd §1514, Phase 3 of docs/specs/signing-safety-spec.md)
+# The co-signer's checks (Phase 3 of docs/specs/signing-safety-spec.md)
 # — `SafeSignChecks`: Reown Verify's answer as the pair block reads it (a
 # missing context is unknown, never confirmed), unlimited approvals found in
 # the calldata itself (ERC-20 approve and increaseAllowance, Permit2,
@@ -85,7 +85,7 @@ xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -O -o "$TMP/t" "$CHECKS" "$
 
 # The wiring: a pairing Verify did not confirm is held for the person.
 awk '/private static func handle\(proposal: Session.Proposal, validation/,/^    }$/' "$PEER" | grep -q 'guard verdict == .confirmed, !ask else {' \
-  || { echo "✗ an unconfirmed pairing is approved on arrival again (prd §1514)"; exit 1; }
+  || { echo "✗ an unconfirmed pairing is approved on arrival again"; exit 1; }
 grep -q 'let validation = verify.map' "$PEER" || { echo "✗ the proposal's VerifyContext is dropped again"; exit 1; }
 grep -q 'SafeSignDetails(chainId: ready.chainId' "$BLOCK" || { echo "✗ the sign block lost its unlimited line and Details"; exit 1; }
 true

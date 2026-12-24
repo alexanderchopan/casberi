@@ -19,7 +19,7 @@ struct TokenSetupScreen: View {
     /// running pass loops once more instead of dropping the request.
     @State private var syncPending = false
     @State private var result: BridgeProof?
-    /// The key a paste replaced, until the new one proves itself (prd §1162).
+    /// The key a paste replaced, until the new one proves itself.
     @State private var replacedToken: String?
     @State private var replacedIdentity: String?
 
@@ -56,7 +56,7 @@ struct TokenSetupScreen: View {
         }
     }
 
-    /// The act field, always first (prd §639). Not connected: the connect
+    /// The act field, always first. Not connected: the connect
     /// form itself. Needs reconnecting: a new token. Connected: a keyed
     /// bridge has nothing to add, so its field replaces the key.
     @ViewBuilder private var actField: some View {
@@ -90,12 +90,12 @@ struct TokenSetupScreen: View {
     ///
     /// It is the act field before connecting (and again when the key is
     /// refused), and the Your key sheet after — the same blocks either way,
-    /// never rewritten (prd §639).
+    /// never rewritten.
     @ViewBuilder private var connectForm: some View {
         setupBlock()
     }
 
-    /// THE WAYS IN, AS TILES (prd §1196): Get key — the door the setup card used to carry — which also unfolds
+    /// THE WAYS IN, AS TILES: Get key — the door the setup card used to carry — which also unfolds
     /// the paste field it leads to. Only while there is a key to get: not
     /// connected, or the key refused. The key sheet keeps its own door, since
     /// it stands over the tiles.
@@ -131,7 +131,7 @@ struct TokenSetupScreen: View {
                             startingAt: doorURL == nil ? 1 : 2,
                             numbered: doorURL == nil) {
                 if door, let url = doorURL {
-                    // Step one, doing itself (prd §218). This screen used to
+                    // Step one, doing itself. This screen used to
                     // say "Open <site>/access_token" in body text and
                     // then leave you to retype it — an instruction the app
                     // could have followed on your behalf the whole time. The
@@ -152,7 +152,7 @@ struct TokenSetupScreen: View {
         }
     }
 
-    /// `keychainNote` is GONE (prd §639): "stays in the Keychain, goes only
+    /// `keychainNote` is GONE: "stays in the Keychain, goes only
     /// to X, and only to read" is said by the Your key row (where it lives)
     /// and the What it reaches row (where it goes) — as facts on rows, not a
     /// gray sentence under a field.
@@ -222,7 +222,7 @@ struct TokenSetupScreen: View {
         var connecting = justConnected
         repeat {
             syncPending = false
-            // Whose account this key reads (prd §1162) — on a fresh paste, or
+            // Whose account this key reads — on a fresh paste, or
             // when nothing is known yet. BEFORE the read, never after: the
             // who-am-I request is recorded in `BridgeHealth` like any other,
             // and a refusal from its endpoint alone would otherwise stand as
@@ -250,10 +250,10 @@ struct TokenSetupScreen: View {
                     }
                     replacedToken = nil
                     // What the provider actually said, and so what to do
-                    // about it (prd §1162) — four remedies, not one sentence.
+                    // about it — four remedies, not one sentence.
                     let status = BridgeHealth.record(for: bridge.rawValue)?.lastStatus
                     // A discarded key leaves no record behind: its refusal is
-                    // not a connection that broke (prd §1162).
+                    // not a connection that broke.
                     BridgeHealth.forget(bridge.rawValue)
                     // `.failed`, not `.says`: the old sentence drew in the
                     // success green, a failure wearing the colour of a win.

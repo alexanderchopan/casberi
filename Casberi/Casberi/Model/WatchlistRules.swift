@@ -1,6 +1,6 @@
 import Foundation
 
-/// A token on the watchlist (prd §1632), by DeFiLlama's coin id: a
+/// A token on the watchlist, by DeFiLlama's coin id: a
 /// CoinGecko coin (`coingecko:hyperliquid`) or a contract on a chain
 /// (`base:0x…`). The id is what every read asks for; the symbol and name are
 /// what the search answered when you watched it.
@@ -10,7 +10,7 @@ struct WatchedToken: Codable, Equatable, Identifiable, Hashable, Sendable {
     let name: String
 }
 
-/// **THE WATCHLIST'S RULES (prd §1632), pure.** The list's order, the price
+/// **THE WATCHLIST'S RULES, pure.** The list's order, the price
 /// window, the day's change in words, and the three keyless answers it reads:
 /// CoinGecko's search, DeFiLlama's prices and change, DeFiLlama's chart.
 /// Foundation only, so `watchlist-selftest.sh` compiles it alone.
@@ -24,7 +24,7 @@ enum WatchlistRules {
 
     /// A price is read at most once in this window (§216's ten minutes).
     static let window: TimeInterval = 10 * 60
-    /// DeFiLlama's own confidence, under which a price is not shown (§83):
+    /// DeFiLlama's own confidence, under which a price is not shown:
     /// the line `DefiLlamaPrices` already draws.
     static let confidenceFloor = 0.9
     /// What the search offers at most.
@@ -348,7 +348,7 @@ enum WatchlistRules {
 
     /// `api.coingecko.com/api/v3/search`: the coins it found, by market-cap
     /// rank. A coin with no rank is left out: it is the unlisted tail, where
-    /// a fake wearing a real ticker lives (§1107a).
+    /// a fake wearing a real ticker lives.
     static func parseSearch(_ data: Data) -> [WatchedToken] {
         guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let coins = root["coins"] as? [[String: Any]] else { return [] }

@@ -1,19 +1,19 @@
 import Foundation
 import Observation
 
-/// What the app shows of your Aztec account (prd §1700, §1700a), kept between
+/// What the app shows of your Aztec account, kept between
 /// launches so the row and Holdings draw at once, before the engine has read.
 ///
 /// - **Used.** The row appears only once the account has been used (an Aztec
-///   app connected, money moved to it, something received; §1700a item 2),
+///   app connected, money moved to it, something received),
 ///   never as an empty "$0 Aztec" row. The engine's first use marks it.
 /// - **The last reading.** The engine's `holdings` (Fee Juice and every token an
 ///   app taught the wallet), stamped with when it was read; a read that fails
-///   keeps the last one (§1548, §825's rule for the Wallet).
+///   keeps the last one (§825's rule for the Wallet).
 ///
 /// The address is the account's public face (its tail on rows); nothing here
 /// is a key. On the Mac the store shows what the iPhone last read through
-/// iCloud only once the engine has run there; the Mac has no prover (§1700).
+/// iCloud only once the engine has run there; the Mac has no prover.
 @MainActor
 @Observable
 final class AztecAccountStore {
@@ -33,7 +33,7 @@ final class AztecAccountStore {
         let privateUnits: String?
         let publicUnits: String?
         /// A collection's token ids you hold privately, and whether there are
-        /// more than were read (prd §1766). Nil for anything but an NFT.
+        /// more than were read. Nil for anything but an NFT.
         var ids: [String]? = nil
         var more: Bool? = nil
         var id: String { address }
@@ -59,7 +59,7 @@ final class AztecAccountStore {
         }
     }
 
-    /// One gas deposit (prd §1700e item 2): the Safe's AZTEC into Aztec's
+    /// One gas deposit: the Safe's AZTEC into Aztec's
     /// Fee Juice portal, waiting for Aztec to carry it, then claimed. Its
     /// claim secret is derived from the root and `nonce`, never stored.
     struct GasDeposit: Codable, Equatable, Identifiable {
@@ -76,14 +76,14 @@ final class AztecAccountStore {
         /// contract, minted by the next send; nil or `"own"` (every deposit
         /// before §1700aa), to the account itself, claimed on its own.
         var kind: String?
-        /// A private deposit Aztec has carried (prd §1886): its gas is there,
+        /// A private deposit Aztec has carried: its gas is there,
         /// waiting for the next send to mint it, no longer on its way.
         var ready: Bool?
         var id: UInt64 { nonce }
         var isPrivate: Bool { kind == "private" }
     }
 
-    /// One Shield deposit (prd §1700e): USDC or WETH from the Safe through
+    /// One Shield deposit: USDC or WETH from the Safe through
     /// Shield's portal, waiting for Aztec, then claimed privately. Its secret
     /// is derived from the root and `nonce`, never stored.
     struct ShieldDeposit: Codable, Equatable, Identifiable {
@@ -99,7 +99,7 @@ final class AztecAccountStore {
         var id: UInt64 { nonce }
     }
 
-    /// One move out through Shield (prd §1700b): burnt on Aztec with a
+    /// One move out through Shield: burnt on Aztec with a
     /// message to Shield's portal, then withdrawn on Ethereum to `recipient`
     /// once Aztec's epoch is proven there (an hour or more).
     struct ShieldExit: Codable, Equatable, Identifiable {
@@ -151,11 +151,11 @@ final class AztecAccountStore {
     }
 
     /// What the screens show: the demo's sample account in the demo (prd
-    /// §1618: demo data on every tab, never the phone's own), else this
+    /// demo data on every tab, never the phone's own), else this
     /// phone's reading.
     var shown: Snapshot { DemoMode.isActive ? Self.demo : snapshot }
 
-    /// Whether the account shows: once you HAVE it (prd §1700t, amending
+    /// Whether the account shows: once you HAVE it (amending
     /// §1700a item 2's "once it is used"). On an iPhone that is the moment
     /// there is Your account; on the Mac, once the iPhone has used it.
     var isShown: Bool {
@@ -179,7 +179,7 @@ final class AztecAccountStore {
         ],
         readAt: nil)
 
-    // MARK: - Worth (prd §1700e)
+    // MARK: - Worth
 
     /// The tokens on Aztec that have a dollar price: Shield's USDC and WETH,
     /// by their contract (pinned, `ShieldBridge`), each the coin it carries.
@@ -224,7 +224,7 @@ final class AztecAccountStore {
     var privateHeld: [Holding] {
         shown.holdings.filter { h in h.kind == .token && (h.privateUnits.flatMap { Decimal(string: $0) } ?? 0) > 0 }
     }
-    /// The collections you hold NFTs from, privately (prd §1766).
+    /// The collections you hold NFTs from, privately.
     var nftsHeld: [Holding] {
         #if DEBUG
         // `-aztecNFTSample YES`: two collections on a simulator that holds none.
@@ -245,7 +245,7 @@ final class AztecAccountStore {
     /// **AZTEC COUNTS IN THE WALLET** as private money does
     /// (`PrivateMoneyStore.walletHolding`): one block named Aztec, its priced
     /// tokens in dollars, counted once, on All and Yours. Its own place, never
-    /// folded into 0xBow's Private (§1700 item 4).
+    /// folded into 0xBow's Private.
     func walletHolding() async -> [(symbol: String, usd: Double, holderID: String, label: String)] {
         guard isShown else { return [] }
         // What is on its way in is priced too, for its row (prd §1700ac);
@@ -287,7 +287,7 @@ final class AztecAccountStore {
         snapshot.gas = (snapshot.gas ?? []) + [deposit]
         snapshot.used = true
         save()
-        // Claimed the moment Aztec carries it, not at the next 30 s ask (prd §2023).
+        // Claimed the moment Aztec carries it, not at the next 30 s ask.
         AztecArrivals.follow()
     }
 
@@ -297,7 +297,7 @@ final class AztecAccountStore {
         snapshot.shield = (snapshot.shield ?? []) + [deposit]
         snapshot.used = true
         save()
-        // Claimed the moment Aztec carries it, not at the next 30 s ask (prd §2023).
+        // Claimed the moment Aztec carries it, not at the next 30 s ask.
         AztecArrivals.follow()
     }
 
@@ -324,19 +324,19 @@ final class AztecAccountStore {
         save()
     }
 
-    // MARK: - Paid on Aztec (prd §1961)
+    // MARK: - Paid on Aztec
 
     /// What this phone's own moves bring into the private balance before the
     /// next reading, by token name (a Shield claim): a rise they explain is
     /// not a payment someone made you.
     private var expectedIn: [String: Decimal] = [:]
 
-    /// Your own move is bringing `units` of `symbol` in (prd §1961).
+    /// Your own move is bringing `units` of `symbol` in.
     func expect(symbol: String, units: String) {
         expectedIn[symbol, default: 0] += Decimal(string: units) ?? 0
     }
 
-    /// **PAID ON AZTEC (prd §1961, user: "1 is good", "build 1").** Aztec is
+    /// **PAID ON AZTEC (user: "1 is good", "build 1").** Aztec is
     /// private, so a payment from another Aztec account is known only as your
     /// private balance rising. A rise your own moves do not explain is a
     /// payment in: told at once (money someone sent you is news, away or not)
@@ -484,7 +484,7 @@ final class AztecAccountStore {
         }
     }
 
-    /// **THE ENGINE STARTS BEFORE IT IS ASKED (prd §1700v, user, 2026-11-09:
+    /// **THE ENGINE STARTS BEFORE IT IS ASKED (user, 2026-11-09:
     /// "start engine early: ok, lets do that").** A cold engine took 51 s to
     /// name the account (measured 2026-11-08 on the simulator), so the row,
     /// Move's Aztec line and an Aztec app in the browser waited on it. The app
@@ -502,7 +502,7 @@ final class AztecAccountStore {
             // A deposit Aztec has carried is claimed here, without Move
             // being opened for it (prd §1700ac).
             await AztecArrivals.settle()
-            // A send out that can now be finished is said (prd §1963).
+            // A send out that can now be finished is said.
             await AztecArrivals.tellReadyExits()
         }
     }
@@ -515,7 +515,7 @@ final class AztecAccountStore {
     /// and reads nothing, as every demo seat rains and reads nothing; a build
     /// with no prover (the Mac) cannot ask, so it rains no Aztec.
     func pull() -> Bool {
-        // Read only an account the engine has run for once (§1700t): a pull
+        // Read only an account the engine has run for once: a pull
         // never starts it cold for someone who has not opened Aztec.
         guard isShown, shown.used || addressKnown else { return false }
         if DemoMode.isActive { return true }

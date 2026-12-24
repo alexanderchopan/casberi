@@ -1,4 +1,4 @@
-// The web view's ONE door to the network (prd §1540). Imported first, so it
+// The web view's ONE door to the network. Imported first, so it
 // is in place before the SDK, viem or snarkjs look for `fetch`.
 //
 // The page's Content-Security-Policy allows `connect-src casberi-engine:`
@@ -44,7 +44,7 @@ async function engineFetch(input, init = {}, extra = {}) {
     throw new TypeError(`Failed to fetch (${String(refusal?.message ?? refusal)})`);
   }
   // The body comes as base64: Colibri's proofs are binary, and text would
-  // mangle them (prd §1569a).
+  // mangle them.
   const nullBody = [101, 204, 205, 304].includes(reply.status);
   const bytes = nullBody ? null : Uint8Array.from(atob(reply.body64 ?? ''), (c) => c.charCodeAt(0));
   return new Response(bytes, { status: reply.status, headers: reply.headers ?? {} });
@@ -52,7 +52,7 @@ async function engineFetch(input, init = {}, extra = {}) {
 
 globalThis.fetch = engineFetch;
 
-// A fetch that says what it is for (prd §1825): the Wallet's holdings check
+// A fetch that says what it is for: the Wallet's holdings check
 // passes `purpose: 'holdings'`, so the app files its requests under that
 // service, and `isolate` (one wallet's address) on the requests that name the
 // wallet, so they ride that wallet's own Tor circuit and no other's.

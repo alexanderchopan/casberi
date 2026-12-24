@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **A MOVE'S RECEIPT IS A LIST (prd §2065, user, 2026-12-04, of the rows
+/// **A MOVE'S RECEIPT IS A LIST (user, 2026-12-04, of the rows
 /// drawn in the picker's own shape: "it's lovely!", then "Yes, all of
 /// them").** The space under the chips holds a list while something is chosen;
 /// once the move is answered it holds these, in the same rows: a mark in the
@@ -34,7 +34,7 @@ struct MoveReadyReceipt: View {
     var open = false
     var onOpen: () -> Void = {}
     var onRaw: () -> Void = {}
-    /// **THE SIDES ARE SAID ABOVE (prd §2076):** the pad's receipt leads
+    /// **THE SIDES ARE SAID ABOVE:** the pad's receipt leads
     /// with what leaves and where it goes, large; this list then drops its
     /// title and what comes back. Every row is one size (2026-12-05).
     var sidesSaid = false
@@ -160,7 +160,7 @@ struct MoveReadyReceipt: View {
 
     // MARK: - The check
 
-    /// Green only when this exact swap was simulated (§83).
+    /// Green only when this exact swap was simulated.
     private func check(_ c: YourAccountPreview.Checked) -> some View {
         let (title, ink, symbol, hue): (String, Color, String, Color) = switch c {
         case .lands, .returnsAtLeast: (String(localized: "Succeeds"), DS.confirmInk, "checkmark.circle.fill", DS.confirm)
@@ -220,7 +220,7 @@ struct MoveReadyReceipt: View {
     }
 }
 
-/// A section's name in a Move list (prd §1916, §2019).
+/// A section's name in a Move list.
 struct MoveListHeader: View {
     let text: String
     var first = false

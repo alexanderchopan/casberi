@@ -1,6 +1,6 @@
 import Foundation
 
-/// What Track a subscription can offer before any card has spoken (prd §1164).
+/// What Track a subscription can offer before any card has spoken.
 ///
 /// A subscription is anything you hold a plan with, FREE ONES INCLUDED (user:
 /// "some people have 0 dollar subscriptions that still should be tracked"),
@@ -10,7 +10,7 @@ import Foundation
 ///   • `popular` — services no catalogue app reads (Netflix, iCloud+), the
 ///     tray's opening list with no card connected. Each carries its own
 ///     domain for the billing door; no price, because a price varies by plan
-///     and country and a wrong one accepted unread is a fake fact (prd §83).
+///     and country and a wrong one accepted unread is a fake fact.
 /// Foundation-only, so `subscriptions-selftest.sh` compiles it as shipped.
 enum SubscriptionPlans {
     struct Service: Equatable {
@@ -23,7 +23,7 @@ enum SubscriptionPlans {
     /// catalogue does not hold.
     static let apps: Set<String> = ["Acorns", "CardPointers", "Coinbase", "Rocket Money"]
 
-    /// The tray's opening list, A–Z (prd §995): the services most people hold
+    /// The tray's opening list, A–Z: the services most people hold
     /// a plan with.
     static let popular: [Service] = [
         .init(name: "1Password", site: "1password.com"),

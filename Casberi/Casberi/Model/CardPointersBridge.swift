@@ -1,10 +1,10 @@
 import Foundation
 
-/// CardPointers — the offers sitting unused on your cards (prd §420).
+/// CardPointers — the offers sitting unused on your cards.
 ///
 /// **Read-only by CONDUCT, and the promise is easy to keep here for once:**
 /// every tool this service exposes is a read. There is no write endpoint to
-/// abstain from, so unlike Cursor (§303) or Privacy.com there is no verb we
+/// abstain from, so unlike Cursor or Privacy.com there is no verb we
 /// are choosing not to send. This file issues `tools/call` against the five
 /// listed tools and nothing else.
 ///
@@ -172,7 +172,7 @@ extension CardPointersAuth {
 
 import SwiftData
 
-/// Landing offers as things (prd §420).
+/// Landing offers as things.
 ///
 /// **§216 decides what lands.** A CARD is state — twelve cards landing as
 /// twelve rows is the §223 count-as-a-thing failure — so cards never land;
@@ -180,7 +180,7 @@ import SwiftData
 /// and it is the one with a clock: its expiry becomes `dueAt`, which is what
 /// makes `NotifySweep`'s generic `deadlineNear`, the "Needs you" widget runway
 /// and `KeptAskComposers.overdue` all work with no new code in any of them —
-/// the App Store Connect route (§323).
+/// the App Store Connect route.
 enum CardPointersIngest {
 
     static let source = "CardPointers"

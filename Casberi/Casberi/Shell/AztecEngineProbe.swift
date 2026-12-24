@@ -2,7 +2,7 @@
 import Foundation
 import UIKit
 
-/// `-aztecEngineProbe YES` — starts your Aztec account's engine (prd §1700)
+/// `-aztecEngineProbe YES` — starts your Aztec account's engine
 /// headless: serve and load the page, start Aztec's wallet on mainnet, make or
 /// find the root in iCloud Keychain, derive the account, and NSLog
 /// `aztecEngine| probe | <step> | <ms> | <detail>` for each, private gas
@@ -11,13 +11,13 @@ enum AztecEngineProbe {
     @MainActor
     static func run(_ raw: String) {
         // `used`: also mark the account used and read its holdings, so the
-        // Wallet's row and Holdings › Private › Aztec show (prd §1700a).
+        // Wallet's row and Holdings › Private › Aztec show.
         // `recycle`: then fail one call as a dead store does, and read the
         // account and the chain again from the page that replaces it.
         // `contracts`: then list every contract the wallet knows by its
         // interface's name and functions.
         // `claims`: then say of each waiting deposit whether Aztec has it, whether
-        // it was claimed, and why its claim would fail (prd §2043). Nothing sent.
+        // it was claimed, and why its claim would fail. Nothing sent.
         guard ["YES", "1", "used", "recycle", "contracts", "claims"].contains(raw) else { return }
         // A phone that locks ends the app mid-read.
         UIApplication.shared.isIdleTimerDisabled = true
@@ -42,7 +42,7 @@ enum AztecEngineProbe {
                     ? "on · \(AddressTail.short(fees?["address"] as? String ?? "")) · holds \(fees?["balance"] ?? "?")" : "off")
                 let plan = try await AztecEngine.shared.call("feeJuicePlan", ["1"]) as? [String: Any]
                 say("gasPlan", "\(plan?["kind"] ?? "?") · to \(AddressTail.short(plan?["to"] as? String ?? ""))")
-                // Whether a deposit was already claimed (prd §2043), asked of
+                // Whether a deposit was already claimed, asked of
                 // Aztec for a real message this account has no secret to: no.
                 let claimed = try await AztecEngine.shared.call("shieldClaimed", ["USDC", "1",
                     "0x00a84ae241e2362b836aa36e8ee489f72fae03003cd10dba522309ccc1d59856"]) as? [String: Any]
@@ -97,10 +97,10 @@ import UIKit
 /// `-aztecBrowserEthereum <url>` — open a page in Casberi's browser at mount
 /// with your account as its Ethereum provider (Human Passport's door, prd
 /// §1700e). `-autoApprove YES` is not honoured here: every ask waits for a
-/// hand. `-aztecAppEthereum <url>` opens it sending on (prd §1700k), the
+/// hand. `-aztecAppEthereum <url>` opens it sending on, the
 /// one door left to that mode since Aztec apps went (2026-12-06);
 /// `-coSignerSample <0x…>` stands in for your co-signer there,
-/// so Connect's quiet line shows on the simulator (prd §1700l);
+/// so Connect's quiet line shows on the simulator;
 /// `-connectRetrySample YES` makes the first Connect the retry after a
 /// sign-in the app turned down, co-signer first.
 enum AztecBrowserProbe {

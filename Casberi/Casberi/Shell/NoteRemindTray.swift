@@ -1,11 +1,10 @@
 import SwiftUI
 import SwiftData
 
-/// REMIND ME (prd §1022): the solid sheet a held checklist item raises. The
-/// Move to shape (§980): the item under the title, the two fixed times,
+/// REMIND ME: the solid sheet a held checklist item raises. The
+/// Move to shape: the item under the title, the two fixed times,
 /// Pick a time, and — when the item already rings — Remove reminder. One
-/// footnote says where it lands, which is the one thing the rows cannot
-/// (§748).
+/// footnote says where it lands, which is the one thing the rows cannot.
 struct NoteRemindTray: View {
     let note: Thing
     let item: String
@@ -78,7 +77,7 @@ struct NoteRemindTray: View {
             act()
         } label: {
             HStack(spacing: DS.Space.s3) {
-                // Bare and pink (prd §1272).
+                // Bare and pink.
                 Image(systemName: glyph)
                     .dsGlyph(.body, weight: .regular)
                     .foregroundStyle(DS.brandInk)

@@ -37,7 +37,7 @@ enum AddressActivity {
     /// fetch both readings start from. Filtered `.live` AT THE BOUNDARY, per
     /// the corollary-4 rule: this hands an array onward, so the guarantee is
     /// made here rather than promised to downstream readers.
-    /// The same fetch, exposed (2026-08-22, prd §441) — so a caller that needs
+    /// The same fetch, exposed (2026-08-22) — so a caller that needs
     /// BOTH this and the connections map pays for one walk instead of two.
     ///
     /// `AddressConnections` reads Wallet things, a strict subset of what this
@@ -62,7 +62,7 @@ enum AddressActivity {
     }
 
     /// What one address's history amounts to — how much, and how recently
-    /// (2026-08-22, prd §440).
+    /// (2026-08-22).
     ///
     /// The count alone was the row's whole relationship fact, and it cannot
     /// separate a correspondent from a stranger: "12 together" reads the same

@@ -1,13 +1,13 @@
 import SwiftUI
 
-// THE TITLE STAYS WITH YOU (prd §2070, user: "is it possible to make it so
+// THE TITLE STAYS WITH YOU (user: "is it possible to make it so
 // when user scrolls up the home. and holdings stay in the header on all
 // pages?", then "i like B a lot. lets do it").
 //
 // A page's path ("Home · Holdings") stands first in its list and scrolls away
-// with the rows (§767). Once it has gone under the top edge the bar draws it
+// with the rows. Once it has gone under the top edge the bar draws it
 // to Move's left, at the bottom, where the thumb is: nothing stands at the top
-// edge (§752). Its grey names go back as the title's do; the last name returns
+// edge. Its grey names go back as the title's do; the last name returns
 // the page to its top, where the title takes its place again. One title on
 // screen at a time.
 
@@ -27,7 +27,7 @@ struct BandTitle: Equatable {
 
 extension FeedScreen {
     /// The path the bar draws once the title has scrolled off, or nil where
-    /// the page has none (Home names nothing, §1843; a room with no pick is
+    /// the page has none (Home names nothing; a room with no pick is
     /// one word, which the bar has no need to repeat).
     var bandTitleNow: BandTitle? {
         guard !homeHeadShown, !inSheet, let pick = roomPick else { return nil }
@@ -88,9 +88,9 @@ extension View {
     }
 }
 
-/// The bar's title, to Move's left (prd §2070): the names before the last
+/// The bar's title, to Move's left: the names before the last
 /// grey and pressable back, the last in the primary ink, pressing it returns
-/// the page to its top. One line; the last name is cut at its tail (§1842).
+/// the page to its top. One line; the last name is cut at its tail.
 struct BandTitleView: View {
     let title: BandTitle
     /// Move's circle's diameter, so the two stand as one band.
@@ -107,7 +107,7 @@ struct BandTitleView: View {
             path(title.parts.suffix(1))
         }
         .dsText(DSRoomTitleRow.rung)
-        // ON MOVE'S GLASS, at Move's height (§2070): the rows pass under the
+        // ON MOVE'S GLASS, at Move's height: the rows pass under the
         // band, and bare words over them read as one more row. Glass is the
         // floating layer's, and this is on it.
         .padding(.horizontal, DS.Space.s4)

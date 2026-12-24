@@ -1,6 +1,6 @@
 import Foundation
 
-/// THE SITE BEHIND EACH APP, for an account page's Website tile (prd §1197).
+/// THE SITE BEHIND EACH APP, for an account page's Website tile.
 ///
 /// `SubscriptionAddTray.siteByOffer` derives a domain from the hosts an app's
 /// bridge reaches, and only when the host's label is the app's own name, so an
@@ -8,7 +8,7 @@ import Foundation
 /// homepage outright.
 ///
 /// **A DOOR, NEVER A REACH.** The tile opens the page in the in-app Safari
-/// sheet (prd §653) or the Mac's browser: the browser makes that request,
+/// sheet or the Mac's browser: the browser makes that request,
 /// never this app, which is `network-reach-audit.sh`'s own reasoning for its
 /// setup doors. Nothing here is fetched; a host the app reads belongs in
 /// `NetworkReach`, never here.

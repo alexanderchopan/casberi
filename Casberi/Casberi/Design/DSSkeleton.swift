@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **AN EMPTY PLACE DRAWS WHAT WOULD FILL IT, EMPTY (prd §769, 2026-09-15,
+/// **AN EMPTY PLACE DRAWS WHAT WOULD FILL IT, EMPTY (2026-09-15,
 /// user: "we need to do a better job on empty states for wallet screens in
 /// the slot and in the list", then "i would expect to see empty skeleton
 /// charts").**
@@ -12,7 +12,7 @@ import SwiftUI
 /// on it, and the list under the tiles draws skeleton rows.
 ///
 /// **Static, always.** No shimmer and no pulse: a moving skeleton is the
-/// platform's "loading", and these say "empty" (§83). The paragraph is not
+/// platform's "loading", and these say "empty". The paragraph is not
 /// deleted — it is the VoiceOver value, so the scope still explains itself to
 /// someone who cannot see the drawing.
 ///
@@ -33,11 +33,11 @@ enum DSSkeleton {
         /// Ranked bars against a threshold.
         case ranked
         /// A to-do list: an open check circle beside each line (the
-        /// Reminders room, prd §993). Reached by its caller, never a glyph —
+        /// Reminders room). Reached by its caller, never a glyph —
         /// no wallet-family scope is a list of to-dos.
         case checklist
         /// The circle pack, five circles of falling size in `CirclePack`'s
-        /// own layout — Permissions' box (prd §1654, §1677).
+        /// own layout — Permissions' box.
         case pack
 
         init(glyph: String) {

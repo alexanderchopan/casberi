@@ -1,6 +1,6 @@
 import Foundation
 
-/// **WHICH REQUESTS GO THROUGH TOR (prd §1495).**
+/// **WHICH REQUESTS GO THROUGH TOR.**
 ///
 /// Every request that names a wallet — yours or one you follow — is sent
 /// through Tor, so no service learns where you are, and none can tell that
@@ -17,8 +17,8 @@ import Foundation
 /// `IsolateSOCKSAuth`, keyed by the SOCKS username). A request naming no
 /// address shares its host's circuit.
 ///
-/// Not a setting and not optional (prd §1495 item 1): where Tor cannot
-/// connect, the wallets stand on their last readings, stamped (prd §825), and
+/// Not a setting and not optional: where Tor cannot
+/// connect, the wallets stand on their last readings, stamped, and
 /// nothing reads them another way.
 enum TorRoute {
 

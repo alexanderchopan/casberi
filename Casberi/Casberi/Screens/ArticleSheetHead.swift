@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// An article's sheet opens like the room it came from (prd §882).
+/// An article's sheet opens like the room it came from.
 ///
 /// The generic sheet set an article as a source line, a title sized by
 /// length, then a 140pt picture inside the body — the same head a note or a
@@ -56,7 +56,7 @@ struct ArticleSheetHead: View {
                     .padding(.horizontal, DS.Space.s4)
                     .padding(.bottom, DS.Space.s6)
             }
-            // The title's seam (prd §915): the object is the head, the
+            // The title's seam: the object is the head, the
             // qualifier — the game, the board — one quiet line under it.
             let seam = TitleSeam.split(thing.title)
             VStack(alignment: .leading, spacing: DS.Space.s3) {

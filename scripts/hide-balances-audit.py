@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hide-wallet-balances audit (prd §374, 2026-08-13).
+"""Hide-wallet-balances audit (2026-08-13).
 
 The §374 privacy gate lives in ONE place per shape (`WalletValue`), and its
 whole value is that a wallet view cannot print a figure without passing through
@@ -53,9 +53,9 @@ WALLET_VIEWS = (
     "AddressBookViews.swift",
     # `GnosisPayRoomCard.swift` became `CardSpendRoomCard.swift` in prd §858
     # (and the Gnosis Pay seat itself went in prd §1318);
-    # `WalletRosterSection.swift` (§511) and `AddressConnectionsCard.swift`
+    # `WalletRosterSection.swift` and `AddressConnectionsCard.swift`
     # are deleted, so their entries named nothing (2026-10-01). The Railgun,
-    # Privacy Pools and Safe head cards went with their picks (prd §1738),
+    # Privacy Pools and Safe head cards went with their picks,
     # Peer's with its room (2026-12-05).
     "CardSpendRoomCard.swift", "SafeQueueCard.swift",
     "TokenQuickSheet.swift", "WalletRow.swift",

@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// **WHAT MOVE LOOKS UP BEFORE YOU SIGN (prd §1509 item 2, §1513).** The
+/// **WHAT MOVE LOOKS UP BEFORE YOU SIGN.** The
 /// reads behind `MoveWarnings`: your own history (on the phone), OFAC's
 /// sanctioned addresses (downloaded whole, matched on the phone), GoPlus's
 /// report on the address (one request per address, through Tor), and when a
@@ -145,7 +145,7 @@ enum MoveChecks {
     }
 
     /// The nodes Base's code thirty days ago is read from, in order: your
-    /// own where you gave one, and nothing else (prd §1517).
+    /// own where you gave one, and nothing else.
     private static func nodes(_ chainId: Int) -> [(url: String, service: String)] {
         guard chainId == YourAccountOp.base.chainId else { return [] }
         if let own = OwnNodeStore.settings.address(for: chainId) { return [(own, OwnNodeStore.service)] }

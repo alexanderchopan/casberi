@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// WATCH A TOKEN (prd §1632 item 4): the Wallet's Follow tray (`WalletFollowSheet`)
+/// WATCH A TOKEN: the Wallet's Follow tray (`WalletFollowSheet`)
 /// for tokens. Before you type, what your account holds and you don't watch
 /// yet; as you type, a name or a ticker asks CoinGecko and a pasted contract
 /// asks every chain, and only a priced token is offered. A tap watches it and
-/// ticks the row; the tray stays open (§1164).
+/// ticks the row; the tray stays open.
 ///
 /// **A row says its own outcome (2026-11-01, user: "inactive plus signs").**
 /// The tray opens with the keyboard up, and the toast stands 140pt above the
@@ -13,7 +13,7 @@ import SwiftUI
 /// and its line says "No price" when nothing prices it; a tap then tries again.
 ///
 /// Optional environment only: on Mac Catalyst a sheet's content is evaluated
-/// where the presenter's `.environment` has not reached (prd §872).
+/// where the presenter's `.environment` has not reached.
 struct WatchTokenSheet: View {
     /// One holding of your own account: its dollars, and the ids it can be
     /// watched under, best first (`WatchlistRules.holdingIDs`).
@@ -36,7 +36,7 @@ struct WatchTokenSheet: View {
     /// Holdings being looked up, and the ones nothing priced, by symbol.
     @State private var looking: Set<String> = []
     @State private var unpriced: Set<String> = []
-    /// Holdings watched while the tray is open: they stay, ticked (§1164).
+    /// Holdings watched while the tray is open: they stay, ticked.
     @State private var watchedHere: Set<String> = []
     @FocusState private var fieldFocused: Bool
 
@@ -302,9 +302,9 @@ struct WatchTokenSheet: View {
     private func search() async {
         let q = trimmed
         guard !q.isEmpty else { found = []; foundFor = ""; searching = false; return }
-        // The demo reaches nothing (§483).
+        // The demo reaches nothing.
         guard !DemoMode.isActive else { found = []; foundFor = q; searching = false; return }
-        // After a pause (prd §1171): never a request per keystroke.
+        // After a pause: never a request per keystroke.
         try? await Task.sleep(for: .milliseconds(450))
         guard !Task.isCancelled else { return }
         searching = true

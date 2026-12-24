@@ -1,7 +1,7 @@
 import Foundation
 
 /// ERC-7730 clear signing — what a contract call DOES, in the words its own
-/// protocol published for it (prd §834).
+/// protocol published for it.
 ///
 /// **Where the words come from.** ERC-7730 is the open format a protocol uses
 /// to describe its calls to a person, and the registry every wallet in the
@@ -112,7 +112,7 @@ enum ClearSign {
             let intent: String?
             let interpolatedIntent: String?
             let fields: [Field]
-            /// Casberi's one extension to ERC-7730 (prd §1283), carried only by
+            /// Casberi's one extension to ERC-7730, carried only by
             /// Casberi's own descriptors: this wording applies when the value
             /// at `path` is `equals`, and the same function's format with no
             /// `when` otherwise. It is how an exact-output swap names its
@@ -243,7 +243,7 @@ enum ClearSign {
 
         // Match on the type-only signature's selector. Two keys sharing one is
         // an invalid descriptor (the spec's rule), so it describes nothing —
-        // unless every format but one says `when` it applies (prd §1283).
+        // unless every format but one says `when` it applies.
         var candidates: [(format: Registry.Format, fn: Function)] = []
         for format in descriptor.formats {
             guard let fn = Function(key: format.key), fn.selector == selector else { continue }

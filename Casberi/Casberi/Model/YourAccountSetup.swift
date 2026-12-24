@@ -1,6 +1,6 @@
 import Foundation
 
-/// **THE KEYS CHOSEN AT CREATE (prd §1457, user: "with the first send").**
+/// **THE KEYS CHOSEN AT CREATE (user: "with the first send").**
 /// A new account holds nothing, so nothing chosen at Create can be put on
 /// chain then: the recovery key is made at once (iCloud Keychain, free), and
 /// the Signer and whether it is required are kept here and ride the first operation
@@ -10,11 +10,10 @@ enum YourAccountSetup {
     struct Choice: Codable, Equatable, Sendable {
         var recovery = false
         var signer: String?
-        /// A spend limit an older build kept (§1455): read only, so it still
-        /// counts as requiring the co-signer. The limit itself is deleted
-        /// (prd §1570, §2074).
+        /// A spend limit an older build kept: read only, so it still
+        /// counts as requiring the co-signer. The limit itself is deleted.
         var limitDollars: Int?
-        /// Every send and swap needs the co-signer (prd §1570).
+        /// Every send and swap needs the co-signer.
         var requiresCoSigner: Bool?
 
         var required: Bool { signer != nil && (requiresCoSigner == true || (limitDollars ?? 0) > 0) }
@@ -31,8 +30,8 @@ enum YourAccountSetup {
     }
 }
 
-/// **YOUR ACCOUNT'S FIGURES FOR SECURITY'S BOX (prd §1462).** Read off
-/// this phone: the round-ups from their setting (§1452), and the Signers as the LAST
+/// **YOUR ACCOUNT'S FIGURES FOR SECURITY'S BOX.** Read off
+/// this phone: the round-ups from their setting, and the Signers as the LAST
 /// READING `MoveSecurity` made of the networks' owners (§825's rule: a
 /// figure the chain gave once stands until it answers again), so the box
 /// never waits on a chain and never shows a zero it did not read.
@@ -70,7 +69,7 @@ struct YourAccountFacts: Equatable {
 
     static let coSignersKey = "yourAccount.coSigners"
 
-    /// The co-signer keys themselves, stamped beside the count (prd §1861):
+    /// The co-signer keys themselves, stamped beside the count:
     /// Permissions names each one without asking a network.
     static func noteCoSigners(_ owners: [String]) {
         var seen = Set<String>()

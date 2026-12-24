@@ -1,7 +1,7 @@
 import SwiftUI
 import Observation
 
-/// **YOUR PRIVATE BALANCE ON AZTEC, IN SEND (prd §1700f items 11–14).** The
+/// **YOUR PRIVATE BALANCE ON AZTEC, IN SEND.** The
 /// same sentence 0xBow's private balance has (`MovePrivateSentence`), for
 /// your Aztec account:
 ///
@@ -55,7 +55,7 @@ final class AztecMove {
     var symbol = "USDC"
     var amount = ""
     var recipient: String?
-    /// **PAY MANY ON AZTEC (prd §1952, user: "lets do the pay to multiple
+    /// **PAY MANY ON AZTEC (user: "lets do the pay to multiple
     /// addresses on aztec").** The payments Add another kept, in the order
     /// kept; the line being written is `recipient` and `amount`. One token
     /// for all; each its own amount, typed as typed, read in the token's
@@ -73,7 +73,7 @@ final class AztecMove {
     /// What the Safe holds on Ethereum, base units, by symbol.
     private(set) var safeHeld: [String: String] = [:]
     /// What your account alone holds, before a co-signer's is counted in
-    /// `safeHeld` (prd §1720): a gas sale is your account's own.
+    /// `safeHeld`: a gas sale is your account's own.
     private var ownHeld: [String: String] = [:]
     /// Whether a deposit brings gas along (the account is short of it).
     private(set) var bringsGas = false
@@ -81,14 +81,14 @@ final class AztecMove {
     /// the open (prd §1700aa): the done line says so, never a quiet downgrade.
     private(set) var paidInTheOpen = false
 
-    /// **THE SEND BEHIND ITS SHEET (prd §1777).** A send within Aztec asks
+    /// **THE SEND BEHIND ITS SHEET.** A send within Aztec asks
     /// for Face ID and the co-signer, then needs nobody while it is checked,
     /// proved and sent (34 s and 75 s on the user's phone). So the sheet
     /// closes at that point and the move is kept here: the shell's capsule
     /// draws its steps, and Move opened on Aztec again shows this same
     /// sentence, running or failed, never a second one beside it.
     static var kept: AztecMove?
-    /// **THE KEPT SEND IS ITS OWN RECIPIENT'S (prd §1988 item 2).** A send
+    /// **THE KEPT SEND IS ITS OWN RECIPIENT'S.** A send
     /// kept behind its sheet, running or failed, is the sentence Move opens
     /// on only for a recipient it pays (the line or a kept payment): one
     /// picked for someone else came back as the old send. nil asks for none
@@ -121,26 +121,26 @@ final class AztecMove {
     }
     private(set) var maxUSD: Double?
     /// Your co-signer, when Shield scores it and not your account: the
-    /// deposit is then the co-signer's own (prd §1720).
+    /// deposit is then the co-signer's own.
     private(set) var viaCoSigner: String?
     /// Your co-signer, eligible or not, and Shield's score for it: the way
-    /// in names them as steps when Shield says no (prd §1820).
+    /// in names them as steps when Shield says no.
     private(set) var coSigner: String?
     private(set) var coSignerScore: Int?
     /// What the co-signer already lets Shield's portal take, by symbol, and
     /// whether your account sends with both keys: the asks it will make,
-    /// counted before the hold (prd §1918).
+    /// counted before the hold.
     private(set) var coSignerAllowance: [String: Decimal] = [:]
     private(set) var bothKeys = false
     /// Your Shield key and what it may still move today, in dollars (prd
-    /// §1920, §1922): the way in for everyone.
+    /// §1920): the way in for everyone.
     private(set) var keyOption: String?
     private(set) var keyLeft: Double?
     /// The co-signer's own limit, when it carries a score: the fallback past
-    /// the key's day (prd §1922).
+    /// the key's day.
     private(set) var coSignerMax: Double?
 
-    /// **THIS IPHONE FIRST (prd §1922, user: "why should you need a cosigner
+    /// **THIS IPHONE FIRST (user: "why should you need a cosigner
     /// to put money INTO aztec").** The move-in goes through your Shield key
     /// whenever what it moves fits what the key has left today; past that,
     /// through your co-signer when Shield scores it.
@@ -150,7 +150,7 @@ final class AztecMove {
         return (amountUSD ?? 0) <= left ? key : nil
     }
 
-    /// A send out fits this iPhone's day out (prd §1950): Shield's $100 less
+    /// A send out fits this iPhone's day out: Shield's $100 less
     /// what this phone counted going out today. The co-signer past it.
     var outFitsKey: Bool {
         guard mode == .send, ShieldKey.address != nil, let usd = amountUSD else { return false }
@@ -165,7 +165,7 @@ final class AztecMove {
         return prices[symbol].map { whole * $0 }
     }
 
-    /// **THE STEPS, SAID BEFORE THE HOLD (prd §1918, user: "i always feel
+    /// **THE STEPS, SAID BEFORE THE HOLD (user: "i always feel
     /// confused how i put money into it").** How many times your co-signer's
     /// wallet will ask: Shield's sign-in (unless one stands), the portal's
     /// approval (unless it already may take this much), the deposit, and the
@@ -179,7 +179,7 @@ final class AztecMove {
         return asks
     }
 
-    // MARK: - In dollars (prd §1700y, as Railgun's §1728)
+    // MARK: - In dollars (as Railgun's §1728)
 
     /// USD per coin, by symbol: USDC, WETH (at ETH's price), AZTEC.
     private(set) var prices: [String: Double] = [:]
@@ -191,7 +191,7 @@ final class AztecMove {
     /// ready · 12 s" in the foot (real seconds, as Railgun's).
     private(set) var readingSince: Date?
 
-    /// Shield's cut, both ways: 0.5% (its own page, prd §1700d).
+    /// Shield's cut, both ways: 0.5% (its own page).
     static let shieldBps = 50
     /// A private send's gas on Aztec: one transfer used 644K to 742K
     /// (twelve fee-bearing mainnet blocks read 2026-11-08); the higher, rounded.
@@ -219,14 +219,14 @@ final class AztecMove {
         return NSDecimalNumber(decimal: u / pow(10, places)).doubleValue * price
     }
 
-    /// "You have $120.00": the head of the amount's menu (prd §1802).
+    /// "You have $120.00": the head of the amount's menu.
     var haveLine: String? {
         guard let available else { return nil }
         return dollars(available, symbol: symbol).map { String(localized: "You have \(Self.usd($0))") }
             ?? String(localized: "You have \(PrivateMoney.figure(available, decimals: decimals, symbol: symbol))")
     }
 
-    /// The line under the sentence: "$25.00 · you have $120.00" (prd §1700y).
+    /// The line under the sentence: "$25.00 · you have $120.00".
     /// No price: what you have, in the token.
     var amountLine: String? {
         guard let available else { return nil }
@@ -237,7 +237,7 @@ final class AztecMove {
         return parts.joined(separator: " · ")
     }
 
-    /// Half · All (prd §1700y, Railgun's §1728 item 1 without its floor):
+    /// Half · All (Railgun's §1728 item 1 without its floor):
     /// each types its amount, exact; one Shield would refuse is not drawn.
     /// 25% · 50% · Max, as every amount's (`MoveQuickKeys.shares`).
     enum Pick: CaseIterable { case quarter, half, all }
@@ -269,7 +269,7 @@ final class AztecMove {
         return NSDecimalNumber(decimal: cut).stringValue
     }
 
-    /// What this move costs, in dollars and its parts (prd §1700y, the shape
+    /// What this move costs, in dollars and its parts (the shape
     /// of Railgun's `Cost`): Shield's cut where Shield carries it, then the
     /// gas: Aztec's from your Fee Juice, Ethereum's from your account, and
     /// 30 AZTEC when gas rides along. nil where a price is missing: the foot
@@ -323,7 +323,7 @@ final class AztecMove {
     }
 
     /// What reaches the recipient of a send out through Shield, base units:
-    /// the amount less Shield's cut, rounded as the cost rounds it (prd §1988).
+    /// the amount less Shield's cut, rounded as the cost rounds it.
     static func afterShield(_ units: String) -> String {
         let whole = Decimal(string: units) ?? 0
         var raw = whole * Decimal(shieldBps) / 10_000, cut = Decimal()
@@ -334,7 +334,7 @@ final class AztecMove {
     /// Out to an Ethereum address that is not your own account, with no
     /// private ETH to claim it from a one-time address: Finish withdraws it
     /// from your account, so the payout is linked to you on Ethereum
-    /// (`ShieldBridge.finish`, prd §1988 item 4; item 51, 2026-12-11).
+    /// (`ShieldBridge.finish`; item 51, 2026-12-11).
     var finishLinksYou: Bool {
         guard mode == .send, toEthereum, let recipient else { return false }
         return recipient.lowercased() != YourAccountKey.address?.lowercased() && claimUnlinked == false
@@ -358,7 +358,7 @@ final class AztecMove {
 
 
     #if DEBUG
-    /// For `CasberiTests`: a sentence's inputs, no network (prd §1700y).
+    /// For `CasberiTests`: a sentence's inputs, no network.
     func seedForTests(mode: Mode, symbol: String, held: String, amount: String, recipient: String? = nil,
                       prices: [String: Double], feePerL2Gas: Decimal?, gasPriceWei: Decimal?,
                       maxUSD: Double? = nil, bringsGas: Bool = false, safeAZTEC: String = AztecGas.rideAlong) {
@@ -401,9 +401,9 @@ final class AztecMove {
 
     var decimals: Int { symbol == "USDC" ? 6 : 18 }
     /// Shield's asset for the picked token: ETH goes in as WETH, wrapped
-    /// first (prd §1943).
+    /// first.
     var asset: ShieldBridge.Asset? { ShieldBridge.assets.first { $0.symbol == (wraps ? "WETH" : symbol) } }
-    /// Plain ETH picked: the move wraps it into WETH first (prd §1943).
+    /// Plain ETH picked: the move wraps it into WETH first.
     var wraps: Bool { mode == .deposit && symbol == "ETH" }
     /// What was typed, in base units: a comma is a decimal point, a leading
     /// point reads as "0.", and a trailing point (mid-typing) is ignored.
@@ -412,14 +412,14 @@ final class AztecMove {
     func units(of typed: String) -> String? {
         var typed = typed.replacingOccurrences(of: ",", with: ".")
         if typed.hasSuffix(".") { typed.removeLast() }
-        // ".5" is half (prd §1700r, user: "the send button stays inactive").
+        // ".5" is half (user: "the send button stays inactive").
         if typed.hasPrefix(".") { typed = "0" + typed }
         return PrivateMoney.baseUnits(typed, decimals: decimals)
     }
     /// How much of the picked token there is to move, base units.
     var available: String? { holdings.first { $0.symbol == symbol }?.units }
 
-    /// **ANY AMOUNT (prd §1700q, user: "we don't want a fixed list we want be
+    /// **ANY AMOUNT (user: "we don't want a fixed list we want be
     /// able to add whatever user wants").** The amount is typed; what stands
     /// in its way is said, never a list of allowed amounts: more than you
     /// hold, or more than Shield moves for your score.
@@ -429,10 +429,10 @@ final class AztecMove {
         /// the most that leaves room.
         case leavesNoGas(String)
         case overShieldCap(Int)
-        /// Over Shield's screening tier, through your Shield key (prd §1920).
+        /// Over Shield's screening tier, through your Shield key.
         case overDailyCap(Int)
     }
-    /// What the kept payments take, base units (prd §1952).
+    /// What the kept payments take, base units.
     var paysUnits: Decimal {
         pays.reduce(Decimal(0)) { $0 + (units(of: $1.amount).flatMap { Decimal(string: $0) } ?? 0) }
     }
@@ -467,7 +467,7 @@ final class AztecMove {
         _ = try? await AztecEngine.shared.call("warmSend", [String(plan[..<bar]), String(plan[plan.index(after: bar)...]), AztecGas.unminted])
     }
 
-    /// Add another keeps the line and starts the next (prd §1952): an Aztec
+    /// Add another keeps the line and starts the next: an Aztec
     /// account on the line, an amount that fits, room for one more.
     var canAddAnother: Bool {
         mode == .send && stage == .ready && toAztec && amountOK && pays.count < Self.maxPays - 1
@@ -480,12 +480,12 @@ final class AztecMove {
     }
     func removePay(_ id: UUID) { pays.removeAll { $0.id == id } }
 
-    /// The last failure was Shield asking for a Human Passport score (prd §1962).
+    /// The last failure was Shield asking for a Human Passport score.
     private(set) var failedForScore = false
 
     var amountProblem: AmountProblem? {
         guard let units, var want = Decimal(string: units), want > 0 else { return nil }
-        // What the kept payments take comes first (prd §1952).
+        // What the kept payments take comes first.
         want += paysUnits
         if let available, let have = Decimal(string: available), want > have {
             return .moreThanHeld(PrivateMoney.figure(available, decimals: decimals, symbol: symbol))
@@ -527,7 +527,7 @@ final class AztecMove {
 
     /// Where the move stands: balances, Shield's word, the account's gas.
     func read() async {
-        // Read afresh, it is a sentence like any other again (prd §1777).
+        // Read afresh, it is a sentence like any other again.
         if Self.kept === self { Self.kept = nil }
         stage = .reading
         readingSince = .now
@@ -535,14 +535,14 @@ final class AztecMove {
         #if DEBUG
         // `-aztecWayInSample none|<score>`: Shield says no, with no co-signer
         // or one short of the score, so the steps are seen with nothing
-        // asked of Shield (prd §1820). The address is made up.
+        // asked of Shield. The address is made up.
         if mode == .deposit, let sample = UserDefaults.standard.string(forKey: "aztecWayInSample") {
             holdings = [Holding(symbol: "USDC", units: "25000000")]
             symbol = "USDC"
             if amount.isEmpty { amount = "20" }
-            // `key`: no co-signer, the move-in goes through your Shield key (prd §1920).
+            // `key`: no co-signer, the move-in goes through your Shield key.
             if sample == "key" {
-                // ETH and WETH as their own choices (prd §1943).
+                // ETH and WETH as their own choices.
                 holdings = [Holding(symbol: "USDC", units: "25000000"), Holding(symbol: "ETH", units: "40000000000000000"),
                             Holding(symbol: "WETH", units: "10000000000000000")]
                 keyOption = "0x0000000000000000000000000000000000005e1d"
@@ -566,11 +566,11 @@ final class AztecMove {
                 + (mode == .deposit ? [Holding(symbol: "ETH", units: "40000000000000000")] : [])
             keepPick()
             if amount.isEmpty, mode == .send { amount = "2" }
-            // The demo's cost is a sample, as Railgun's demo fee is (prd §1700y).
+            // The demo's cost is a sample, as Railgun's demo fee is.
             prices = ["USDC": 1, "ETH": 3000, "WETH": 3000, "AZTEC": 0.0124]
             feePerL2Gas = 2_186_613_113_685
             gasPriceWei = 400_000_000
-            // The steps' row counts a co-signer's asks (prd §1918); made up.
+            // The steps' row counts a co-signer's asks; made up.
             if mode == .deposit { keyOption = "0x0000000000000000000000000000000000005e1d"; keyLeft = 100; maxUSD = 100 }
             #if DEBUG
             // `-aztecGasSample needed|coming|rides|buys`: a send with no gas,
@@ -584,7 +584,7 @@ final class AztecMove {
             default: break
             }
             // `-aztecPaysSample YES`: two payments kept and a third on the
-            // line, made-up Aztec accounts (prd §1952).
+            // line, made-up Aztec accounts.
             if mode == .send, UserDefaults.standard.bool(forKey: "aztecPaysSample"), pays.isEmpty {
                 pays = [Pay(recipient: "0x" + String(repeating: "1a", count: 32), amount: "5"),
                         Pay(recipient: "0x" + String(repeating: "2b", count: 32), amount: "3")]
@@ -607,7 +607,7 @@ final class AztecMove {
             async let aztecRead = Self.balance(of: AztecGas.token, at: safe)
             async let signersRead = try? YourAccountChain.knownSigners(YourAccountOp.ethereum, safe)
             var held = await heldRead
-            // **PLAIN ETH IS ITS OWN CHOICE (prd §1943; user: "if user holds
+            // **PLAIN ETH IS ITS OWN CHOICE (user: "if user holds
             // weth it needs to say weth", "we can't call weth eth").** ETH is
             // wrapped into WETH in the move itself; WETH goes in as it is.
             // A little ETH stays back for the moves' own gas.
@@ -617,12 +617,12 @@ final class AztecMove {
             ownHeld = held
             bringsGas = AztecProver.isAvailable && AztecGas.ridesAlong
             guard let standing = await safeStanding else { stage = .failed(String(localized: "Shield did not answer")); return }
-            // **YOUR CO-SIGNER, WHEN SHIELD SCORES IT (prd §1720).** A Safe
+            // **YOUR CO-SIGNER, WHEN SHIELD SCORES IT.** A Safe
             // cannot link accounts on Human Passport's page; your co-signer
             // can. When your account is not eligible and your co-signer is,
             // the deposit is the co-signer's, and what it holds counts too
             // (your account moves it the rest).
-            // **ALWAYS THE CO-SIGNER (prd §1890).** Shield's sign-in takes one
+            // **ALWAYS THE CO-SIGNER.** Shield's sign-in takes one
             // key's signature (256 characters at most); a Safe answers with
             // its owners' and the contract's, so it can never sign in, even
             // where Shield's screening tier calls it eligible (measured
@@ -645,7 +645,7 @@ final class AztecMove {
                 return await ShieldBridge.eligibility(keyAddress)
             }
             if !standing.sanctioned, let found = await signersRead?.first {
-                // Remembered short of the score too: the way in names it (prd §1820).
+                // Remembered short of the score too: the way in names it.
                 coSigner = found
                 if let theirs = await ShieldBridge.eligibility(found) {
                     coSignerScore = Int(theirs.score)
@@ -665,7 +665,7 @@ final class AztecMove {
                     }
                 }
             }
-            // **YOUR SHIELD KEY, FOR EVERYONE (prd §1920, §1922).** Up to
+            // **YOUR SHIELD KEY, FOR EVERYONE.** Up to
             // Shield's screening tier a day, less what it moved today; what
             // the key holds counts too (a move that stopped half way is
             // finished by the next).
@@ -693,7 +693,7 @@ final class AztecMove {
             keepPick()
             stage = .ready
         case .send:
-            // **WHAT IT LAST READ, AT ONCE (prd §1700r, user: "why does
+            // **WHAT IT LAST READ, AT ONCE (user: "why does
             // 'reading aztec' take so long?" — the engine's start and sync, a
             // minute or two measured).** The stored balance stands while the
             // engine refreshes behind it; a move already under way is never
@@ -719,14 +719,14 @@ final class AztecMove {
     }
 
     private func depositHoldings(_ held: [String: String]) -> [Holding] {
-        // USDC, then plain ETH, then WETH: each by its own name (prd §1943).
+        // USDC, then plain ETH, then WETH: each by its own name.
         ["USDC", "ETH", "WETH"].compactMap { symbol -> Holding? in
             guard let units = held[symbol], let have = Decimal(string: units), have > 0 else { return nil }
             return Holding(symbol: symbol, units: units)
         }
     }
 
-    /// ETH kept back from wrapping for the moves' own gas (prd §1943): the
+    /// ETH kept back from wrapping for the moves' own gas: the
     /// operation, and the ETH your account hands its Shield key or
     /// co-signer for their two sends.
     static let ethReserve: Decimal = 1_000_000_000_000_000   // 0.001 ETH
@@ -780,7 +780,7 @@ final class AztecMove {
         // send. A move-in is signed on Ethereum and may go meanwhile.
         guard mode != .send || !anotherIsGoing else { stage = .failed(String(localized: "A send is still on its way")); return }
         let steps = PrivateSendSteps.shared
-        // Last send's rows go; this send's start at its own tap (prd §1700x).
+        // Last send's rows go; this send's start at its own tap.
         steps.forget(.move)
         let report: @Sendable (YourAccountChain.Stage) async -> Void = { s in
             await MainActor.run {
@@ -796,7 +796,7 @@ final class AztecMove {
             switch mode {
             case .deposit:
                 stage = .working(String(localized: "Checking…"))
-                // A move-in is signed on Ethereum, not proved (prd §1700x), as
+                // A move-in is signed on Ethereum, not proved, as
                 // Railgun's is: Checking · Signing · Sent on Ethereum.
                 steps.begin(.move, plan: .signed(.ethereum, onThisPhone: viaKey != nil))
                 let gas = try await gasPlan(asset)
@@ -818,7 +818,7 @@ final class AztecMove {
                             }
                         }
                     }
-                    // Counted against the key's day (prd §1922).
+                    // Counted against the key's day.
                     if let moved { ShieldKey.noteMoved(moved) }
                     if Self.kept === self, steps.away != nil { steps.finishAway(); Self.kept = nil } else { steps.finish() }
                     HomeMoneyAsk.shared.wentPrivate(symbol)
@@ -842,23 +842,22 @@ final class AztecMove {
                 stage = .working(String(localized: "Confirm with Face ID"))
                 if toAztec {
                     try await PrivateRootKey.unlock(reason: String(localized: "Send privately on Aztec"))
-                    // Your co-signer reads every payment (prd §1952).
+                    // Your co-signer reads every payment.
                     let every = allPays ?? [(recipient, units)]
                     try await AztecCoSign.approve(every.map {
                         String(localized: "Send \(PrivateMoney.figure($0.units, decimals: decimals, symbol: symbol)) on Aztec to \($0.to)")
                     }.joined(separator: "; "))
                     // The rows' clock starts at the tap, before a cold engine
-                    // has said anything (prd §1700w).
+                    // has said anything.
                     steps.begin(.move, plan: .send(.aztec))
                     stage = .working(String(localized: "Sending…"))
                     // Every ask is answered: the rest needs nobody, so the
-                    // sheet goes and the shell's capsule says the rest
-                    // (prd §1777).
+                    // sheet goes and the shell's capsule says the rest.
                     if let onAway, steps.sendAway(from: .aztec, landed: PrivateSendSteps.Place.aztec.sent) {
                         Self.kept = self
                         onAway()
                     }
-                    // One transaction, every payment in it (prd §1952).
+                    // One transaction, every payment in it.
                     let out: [String: Any]?
                     if every.count > 1 {
                         let list = every.map { ["to": $0.to.lowercased(), "units": $0.units] }
@@ -875,7 +874,7 @@ final class AztecMove {
                     steps.finishAway()
                     paidInTheOpen = (out?["paid"] as? String) == "own"
                     AztecPaid.record(every.map(\.to))
-                    // Its Activity row, now: nothing reads it back (prd §1953).
+                    // Its Activity row, now: nothing reads it back.
                     if let tx = out?["tx"] as? String, !tx.isEmpty, let context = SharedStore.live?.mainContext {
                         let total = every.reduce(Decimal(0)) { $0 + (Decimal(string: $1.units) ?? 0) }
                         let figure = PrivateMoney.figure(NSDecimalNumber(decimal: total).stringValue, decimals: decimals, symbol: symbol)
@@ -897,9 +896,9 @@ final class AztecMove {
                         Self.kept = self
                         onAway()
                     }
-                    // Out to Ethereum, its row at once too (prd §1953), naming
-                    // what the recipient gets: the amount less Shield's 0.5%
-                    // (prd §1988 item 3), never the gross.
+                    // Out to Ethereum, its row at once too, naming
+                    // what the recipient gets: the amount less Shield's 0.5%,
+                    // never the gross.
                     if !exit.transaction.isEmpty, let context = SharedStore.live?.mainContext {
                         PrivateActivity.landAztec(hash: exit.transaction,
                                                   title: PrivateMoney.activityTitle(figure: PrivateMoney.figure(Self.afterShield(units), decimals: decimals, symbol: symbol),
@@ -915,8 +914,8 @@ final class AztecMove {
             if Self.kept === self { Self.kept = nil }
             DSHaptic.success()
         } catch {
-            // The rows keep the failure on the step it reached (prd §1700x),
-            // in the sheet or behind it (prd §1777).
+            // The rows keep the failure on the step it reached,
+            // in the sheet or behind it.
             // Your account's own failure is final only once Ethereum shows
             // nothing moved (`YourAccountChain`); any other says what the
             // step it reached allows (`MoveFailure`).
@@ -941,8 +940,8 @@ final class AztecMove {
         guard let safe = YourAccountKey.address, let sale = gasSale else {
             throw AztecGas.Failure(message: String(localized: "Gas for Aztec could not be priced just now. Try again."))
         }
-        // The sale is your account's own, even when your co-signer deposits
-        // (prd §1720): it must hold that much itself.
+        // The sale is your account's own, even when your co-signer deposits:
+        // it must hold that much itself.
         guard (Decimal(string: ownHeld[symbol] ?? "0") ?? 0) >= (Decimal(string: sale) ?? 0) else {
             throw AztecGas.Failure(message: String(localized: "Your account needs some \(symbol) for Aztec gas"))
         }
@@ -968,15 +967,15 @@ struct MoveAztecPrivateSentence<Head: View>: View {
     private enum Blank { case token, recipient, amount }
     @State private var open: Blank?
     /// $ | token on the amount (2026-11-27, user: "the amount also doesn't
-    /// have the toggle"), USDC aside: a dollar is a dollar (§1989).
+    /// have the toggle"), USDC aside: a dollar is a dollar.
     @State private var inDollars = false
     @State private var dollars = ""
-    /// The cost's list stands in the rows' place (prd §1876).
+    /// The cost's list stands in the rows' place.
     @State private var typed = ""
     @State private var notAnAddress = false
     @State private var copied = false
     @State private var passport = false
-    /// The Aztec account being named, and the name typed (prd §1964).
+    /// The Aztec account being named, and the name typed.
     @State private var saving: String?
     @State private var savingName = ""
     @Environment(ShellChrome.self) private var chrome
@@ -985,20 +984,20 @@ struct MoveAztecPrivateSentence<Head: View>: View {
     @State private var folding = false
 
     var body: some View {
-        // **A RECEIPT, AS EVERY VERB'S (prd §1931), IN AZTEC'S INK (§1779).**
+        // **A RECEIPT, AS EVERY VERB'S, IN AZTEC'S INK.**
         deck
         // Send opens whole: its facts and deck clip in the short sheet.
         .onAppear { chrome.moveTall = true }
         .onChange(of: open) { _, now in if now != nil { chrome.moveTall = true } }
         // The deck opens on the keys once read: never an empty panel under a
-        // sentence that asks how much (prd §1782, as Earn's).
+        // sentence that asks how much (as Earn's).
         .onChange(of: live, initial: true) { _, on in
             if on, open == nil, move.amount.isEmpty, move.mode == .deposit || move.recipient != nil {
                 withAnimation(DS.Motion.standard) { open = .amount }
             }
         }
         // A send kept behind its sheet is shown as it stands, running or
-        // failed, never read over (prd §1777).
+        // failed, never read over.
         .task(id: move.mode) {
             #if DEBUG || TESTS
             let fill = PhoneTests.take()
@@ -1056,7 +1055,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             Text(verbatim: saving.map { AddressTail.short($0) } ?? "")
         }
         // Back from Human Passport, Shield is asked again. While the page is
-        // open the co-signer's score is read under it (prd §1820).
+        // open the co-signer's score is read under it.
         .sheet(isPresented: $passport, onDismiss: { Task { await move.read() } }) {
             AztecBrowserView(url: HumanPassport.site, ethereum: true, throughTor: true,
                              above: move.coSigner.map { address in
@@ -1069,19 +1068,19 @@ struct MoveAztecPrivateSentence<Head: View>: View {
     private var live: Bool { move.stage == .ready }
     private var failed: Bool { if case .failed = move.stage { true } else { false } }
 
-    /// The Aztec accounts this send paid that the book has no name for (prd §1964).
+    /// The Aztec accounts this send paid that the book has no name for.
     private var unsavedAztec: [String] {
         let paid = move.pays.map(\.recipient) + (move.recipient.map { [$0] } ?? [])
         var seen = Set<String>()
         return paid.filter { AztecAddressText.isAztec($0) && AddressBook.shared.entry(for: $0) == nil && seen.insert($0.lowercased()).inserted }
     }
 
-    /// The facts, the cost a row of them (prd §1876).
+    /// The facts, the cost a row of them.
     private var receipt: some View {
-        // **THE TOKEN LEADS THE RECEIPT, AS SEND'S DOES (prd §1929):** Home's
+        // **THE TOKEN LEADS THE RECEIPT, AS SEND'S DOES:** Home's
         // row, what leaves and where from; the facts under it.
         VStack(alignment: .leading, spacing: DS.Space.s2) {
-            // The token and its amount are the receipt's lines (prd §1931).
+            // The token and its amount are the receipt's lines.
             MoveCostRows(cost: live && move.amountOK ? move.cost : nil, lead: .network(move.mode == .deposit || move.toEthereum ? Self.ethereumMark : nil)) {
                 let facts = facts
                 MoveDeckFacts(title: facts.isEmpty ? nil : String(localized: "This send"), facts: facts)
@@ -1089,7 +1088,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         }
     }
 
-    /// **THE FACTS UNDER THE SENTENCE (prd §1927):** what the rows said that
+    /// **THE FACTS UNDER THE SENTENCE:** what the rows said that
     /// is not a choice. Where it goes and comes from, its network, who signs,
     /// what Shield takes, and who carries it.
     private var facts: [MoveDeckFacts.Fact] {
@@ -1098,7 +1097,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         default: return []
         }
         var out: [MoveDeckFacts.Fact] = []
-        // **NOTHING THE SENTENCE SAYS (prd §1929):** it names the token,
+        // **NOTHING THE SENTENCE SAYS:** it names the token,
         // the account and Aztec; the receipt says where the money comes from.
         if move.mode == .deposit {
             out.append(.init(name: String(localized: "From"), value: String(localized: "Your public account"), lead: .network(Self.ethereumMark)))
@@ -1109,10 +1108,9 @@ struct MoveAztecPrivateSentence<Head: View>: View {
                                  value: asks == 1 ? String(localized: "Signs once") : String(localized: "Signs \(asks) times"), lead: .symbol("key.fill")))
             }
         } else {
-            // It reaches Aztec, or goes out to Ethereum (prd §1924): named by
-            // the recipient once there is one (prd §1988 item 4).
-            // Until then From's own line says both, and this row said it again
-            // (prd §2062).
+            // It reaches Aztec, or goes out to Ethereum: named by
+            // the recipient once there is one.
+            // Until then From's own line says both, and this row said it again.
             if reachKnown {
                 out.append(.init(name: String(localized: "Reaches"), value: move.toEthereum ? "Ethereum" : "Aztec", ink: DS.aztecInk,
                                  lead: move.toEthereum ? .network(Self.ethereumMark) : .brand("Aztec")))
@@ -1123,13 +1121,13 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             if firstPayment {
                 out.append(.init(name: String(localized: "A first payment hides who paid and how much"), lead: .none))
             }
-            // Out to Ethereum: who signs in to Shield (prd §1950).
+            // Out to Ethereum: who signs in to Shield.
             if live, move.toEthereum {
                 out.append(move.outFitsKey
                            ? .init(name: String(localized: "Signs"), value: String(localized: "This iPhone"), lead: .symbol(DS.isPad ? "ipad" : "iphone"))
                            : .init(name: String(localized: "Over $100 a day"), value: String(localized: "Your co-signer signs"), lead: .symbol("key.fill")))
             }
-            // **FINISH IS YOURS, IN THE OPEN (prd §1988 item 4).** The portal's
+            // **FINISH IS YOURS, IN THE OPEN.** The portal's
             // withdraw is sent from your account, so a payout to someone else
             // links your public account to it on Ethereum. Said, as a fact.
             if live, move.finishLinksYou {
@@ -1145,7 +1143,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
 
     private static var ethereumMark: String? { MoveSentence.networkMark(YourAccountOp.ethereum) }
 
-    /// Someone is picked, so a send has one place it goes (prd §2062).
+    /// Someone is picked, so a send has one place it goes.
     private var reachKnown: Bool { move.toEthereum || move.toAztec || !move.pays.isEmpty }
 
     private var isDone: Bool { if case .done = move.stage { true } else { false } }
@@ -1153,19 +1151,19 @@ struct MoveAztecPrivateSentence<Head: View>: View {
     private var leadsWithVerb: Bool {
         switch move.stage {
         // A failure keeps the sentence's own verb: "Send" drew twice (above
-        // and inside), found by the Railgun session on the simulator (prd §1700y).
+        // and inside), found by the Railgun session on the simulator.
         case .ready, .working, .failed: true
         default: false
         }
     }
 
     private var figure: String {
-        // Several payments say their total (prd §1952).
+        // Several payments say their total.
         let line = Decimal(string: move.units ?? "0") ?? 0
         return PrivateMoney.figure(NSDecimalNumber(decimal: line + move.paysUnits).stringValue, decimals: move.decimals, symbol: move.symbol)
     }
 
-    /// **ADD ANOTHER IN THE FOOT, BESIDE BACK (prd §1952, as Send's §1931).**
+    /// **ADD ANOTHER IN THE FOOT, BESIDE BACK (as Send's §1931).**
     private var addAnotherWord: some View {
         MoveAddAnotherWord(hint: Text("Keeps this payment and starts the next")) {
             withAnimation(DS.Motion.standard) { move.addAnother(); open = .recipient }
@@ -1191,7 +1189,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             MovePhrase(String(localized: "Shield will not move money for this account."), ink: DS.textPrimary)
         case .nothingPrivate:
             MovePhrase(String(localized: "Nothing private to send on Aztec yet."), ink: DS.textSecondary)
-        // **WHAT IS MISSING IS A ROW, NOT THE SENTENCE (prd §1803).** The
+        // **WHAT IS MISSING IS A ROW, NOT THE SENTENCE.** The
         // sentence keeps saying the move; an amber row under the rows says
         // what it waits on, and the button is the fix.
         case .shieldNo, .needsGas, .gasComing:
@@ -1220,7 +1218,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
                 }
             }
             if move.mode == .deposit {
-                // "Your private balance", as on Ethereum (prd §1719): in Move
+                // "Your private balance", as on Ethereum: in Move
                 // a balance is where money sits; "account" stays where it
                 // has an address and apps (Your account, Receive).
                 MoveWordsClause(glue: String(localized: "to"), words: "Aztec.",
@@ -1242,7 +1240,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         Button { if live { toggle(.recipient) } } label: {
             Group {
                 if !move.pays.isEmpty, move.recipient != nil {
-                    // Several payments: how many (prd §1952).
+                    // Several payments: how many.
                     MoveWord(String(localized: "\(move.pays.count + 1) people."), ink: MoveSentence.settledInk)
                 } else if let to = move.recipient {
                     MoveWord(AddressTail.short(to) + ".", ink: MoveSentence.settledInk)
@@ -1261,23 +1259,23 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         switch move.stage {
         case .ready, .working:
             if stepsRun != nil {
-                // The steps stand in the foot; the sentence stands alone (prd §1700x).
+                // The steps stand in the foot; the sentence stands alone.
                 EmptyView()
             } else if move.stage == .ready, !move.pays.isEmpty, move.recipient != nil, !move.toAztec {
-                // Several payments are Aztec to Aztec only (prd §1952).
+                // Several payments are Aztec to Aztec only.
                 Text("Several payments go to Aztec accounts only").dsText(.body20).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
             } else if move.stage == .ready, let problem = move.amountProblem {
                 VStack(alignment: .leading, spacing: DS.Space.s1) {
                     Text(verbatim: problemLine(problem)).dsText(.body20).foregroundStyle(DS.attentionInk)
                         .fixedSize(horizontal: false, vertical: true)
-                    // Where the score is named, its door (prd §1962).
+                    // Where the score is named, its door.
                     if case .overDailyCap = problem { HumanPassportDoor { passport = true } }
                 }
             } else if move.stage == .ready {
-                // The amount in dollars and two choices (prd §1700y, as
+                // The amount in dollars and two choices (as
                 // Railgun's §1728 item 1); what it costs is the foot's.
-                // What you have and Half · All are the amount's menu (prd §1802).
+                // What you have and Half · All are the amount's menu.
                 EmptyView()
             } else {
                 Text(verbatim: readyLine).dsText(.body20).foregroundStyle(DS.textSecondary)
@@ -1290,14 +1288,14 @@ struct MoveAztecPrivateSentence<Head: View>: View {
                 checkAgain
             }
         case .shieldNo(let score, let threshold, let sanctioned):
-            // **THE WAY IN, AS STEPS (prd §1820).** Not "Shield needs 20 ·
+            // **THE WAY IN, AS STEPS.** Not "Shield needs 20 ·
             // Yours 0": what to do, in order, the act always the next one.
             if !sanctioned {
                 AztecWayInRows(coSigner: move.coSigner, score: score, threshold: threshold, maxUSD: move.maxUSD)
             }
         case .needsGas:
             // The deck's facts, and the cost priced now, never a figure
-            // written in (prd §83; the review of 2026-11-27).
+            // written in (the review of 2026-11-27).
             MoveDeckFacts(facts: [
                 .init(name: String(localized: "Gas"), value: String(localized: "Needed first"), ink: DS.attentionInk, lead: .status("exclamationmark.circle.fill", DS.attention)),
                 .init(name: String(localized: "Cost"), value: move.prices["AZTEC"].map {
@@ -1313,14 +1311,14 @@ struct MoveAztecPrivateSentence<Head: View>: View {
                     Text(verbatim: words).dsText(.body20).foregroundStyle(DS.attentionInk)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                // Shield's score named, on the rows or here: its door (prd §1962).
+                // Shield's score named, on the rows or here: its door.
                 if move.failedForScore { HumanPassportDoor { passport = true } }
             }
         case .done:
             VStack(alignment: .leading, spacing: DS.Space.s1) {
                 PrivateFinishLines(headline: finishHeadline, note: finishNote)
                     .onAppear { chrome.rain(sources: ["Wallet"]) }
-                // **SAVE WHO YOU PAID (prd §1964):** each Aztec account sent
+                // **SAVE WHO YOU PAID:** each Aztec account sent
                 // to that has no name yet, one row each.
                 ForEach(unsavedAztec, id: \.self) { address in
                     Button {
@@ -1391,19 +1389,19 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         String(localized: "Shield moves USDC, ETH or WETH from your public Ethereum account.")
     }
 
-    /// How long the send took, tap to block, so the next wait feels known (prd §1700w).
+    /// How long the send took, tap to block, so the next wait feels known.
     private var sentTotal: Int? {
         guard let run = PrivateSendSteps.shared.run, run.kind == .move, run.ok == true else { return nil }
         return run.total
     }
 
-    /// The finish's first line (prd §1990): what went and where it is.
+    /// The finish's first line: what went and where it is.
     private var finishHeadline: String {
         let what = [move.amount, move.symbol].filter { !$0.isEmpty }.joined(separator: " ")
         switch move.mode {
         case .deposit: return PrivateFinish.headline(what, to: .yours("Aztec"), onItsWay: true)
         case .send:
-            // Pay many (prd §1952): each its own amount, so the count.
+            // Pay many: each its own amount, so the count.
             if !move.pays.isEmpty {
                 let count = move.pays.count + (move.recipient == nil ? 0 : 1)
                 return String(localized: "Paid \(count) Aztec accounts, privately")
@@ -1440,13 +1438,13 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         DSHaptic.selection()
     }
 
-    /// The tokens there are to move, each with how much (prd §1700q).
-    /// Move's one token list (prd §1910): your private account's tokens, on
+    /// The tokens there are to move, each with how much.
+    /// Move's one token list: your private account's tokens, on
     /// Aztec, as tiles.
     private var tokens: some View {
         MoveTokenGrid(places: [MoveTokenPlace(id: "aztec", choices: move.holdings.map { holding in
             let places = holding.symbol == "USDC" ? 6 : 18
-            // Going in, the tokens are on Ethereum (prd §1943): said so.
+            // Going in, the tokens are on Ethereum: said so.
             return MoveTokenChoice(id: holding.symbol, symbol: holding.symbol, network: move.mode == .deposit ? "Ethereum" : "Aztec",
                                    badge: move.mode == .deposit ? MoveSentence.networkMark(chainId: 1) : "brand-aztec",
                                    sub: PrivateMoney.figure(holding.units, decimals: places, symbol: ""),
@@ -1459,7 +1457,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
     /// An Aztec account (a private send) or an Ethereum address (out
     /// through Shield), typed or pasted.
     @ViewBuilder private var recipients: some View {
-        // **YOUR ADDRESSES FIRST (prd §1700r, user: "it doesn't suggest my
+        // **YOUR ADDRESSES FIRST (user: "it doesn't suggest my
         // existing addresses" — "it should").** Your account on Ethereum
         // (an exit to yourself), then the address book as Send's To lists it,
         // filtered by what is typed; the field and Paste stay for anyone else.
@@ -1474,7 +1472,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
                     }
                     Spacer(minLength: DS.Space.s2)
                 }
-                .frame(minHeight: MoveDeck.rowHeight)  // every Move row, 40pt (prd §1984)
+                .frame(minHeight: MoveDeck.rowHeight)  // every Move row, 40pt
                 .contentShape(Rectangle())
             }
             .buttonStyle(RowPress())
@@ -1495,17 +1493,17 @@ struct MoveAztecPrivateSentence<Head: View>: View {
 
     private struct Suggestion { let name: String; let line: String; let address: String }
 
-    /// Your account, then the book's Ethereum addresses (prd §1700r).
+    /// Your account, then the book's Ethereum addresses.
     private var suggestions: [Suggestion] {
         let q = typed.trimmingCharacters(in: .whitespaces).lowercased()
         let typingAnAddress = AztecAddressText.isAztec(q) || PrivateMoney.isAddress(q)
         guard !typingAnAddress else { return [] }
-        // **YOUR SAVED AZTEC ACCOUNTS FIRST (prd §1964)**, by the name you gave.
+        // **YOUR SAVED AZTEC ACCOUNTS FIRST**, by the name you gave.
         var out: [Suggestion] = AddressBook.shared.aztecAccounts
             .filter { q.isEmpty || $0.name.lowercased().contains(q) || $0.address.lowercased().hasPrefix(q) }
             .prefix(20)
             .map { Suggestion(name: $0.name, line: "Aztec · " + AddressTail.short($0.address), address: $0.address) }
-        // Several payments go to Aztec accounts only (prd §1952): the rest
+        // Several payments go to Aztec accounts only: the rest
         // are Ethereum addresses, so none is offered.
         guard move.pays.isEmpty else { return out }
         let mine = YourAccountKey.address
@@ -1516,7 +1514,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         for e in AddressBook.shared.all where ENS.isHexAddress(e.address)
             && !(mine.map { WalletWatch.sameAddress($0, e.address) } ?? false)
             && (q.isEmpty || e.name.lowercased().contains(q) || e.address.lowercased().hasPrefix(q)) {
-            // Every row names its place (prd §1964b): an Ethereum Ana is a
+            // Every row names its place: an Ethereum Ana is a
             // send out, never mistaken for an Aztec one.
             out.append(Suggestion(name: e.name, line: "Ethereum · " + AddressTail.short(e.address), address: EIP55.checksum(e.address)))
             if out.count >= 20 { break }
@@ -1541,12 +1539,12 @@ struct MoveAztecPrivateSentence<Head: View>: View {
 
     private var ready: Bool {
         move.stage == .ready && move.amountOK && (move.mode == .deposit || move.toAztec || move.toEthereum)
-            // Several payments are Aztec to Aztec only (prd §1952).
+            // Several payments are Aztec to Aztec only.
             && (move.pays.isEmpty || move.toAztec) && !DemoMode.isActive
     }
 
     /// This sentence's send, while it works, once it failed with its steps, and
-    /// once it is done (prd §1700x): the rows stand in the foot above the act.
+    /// once it is done: the rows stand in the foot above the act.
     private var stepsRun: PrivateSendSteps.Run? {
         guard let run = PrivateSendSteps.shared.run, run.kind == .move else { return nil }
         switch move.stage {
@@ -1560,25 +1558,25 @@ struct MoveAztecPrivateSentence<Head: View>: View {
     @Environment(\.moveBack) private var back
     @Environment(\.makesPrivate) private var makesPrivate
 
-    /// **AZTEC'S DECK (prd §1927, as Earn's §1901):** the steps on Home's
+    /// **AZTEC'S DECK (as Earn's §1901):** the steps on Home's
     /// panel, the list or Move's keys under them, the foot's word held to act.
     private var deck: some View {
         MoveReceiptDeck(title: makesPrivate ? MakePrivateChat.title : String(localized: "Send"), inTray: inTray, backDisabled: move.acting, paper: open == nil && live, back: {
             withAnimation(DS.Motion.standard) {
-                // Back is the menu, never the step before (prd §1911).
+                // Back is the menu, never the step before.
                 open = nil; back?()
             }
         }, lead: move.canAddAnother ? AnyView(addAnotherWord) : nil, folding: folding, lines: {
-            // **THE LINES STAND WHILE IT GOES, AS PUBLIC SEND'S (prd §1980).**
-            // A failure keeps them, still, as every deck's (prd §1992).
+            // **THE LINES STAND WHILE IT GOES, AS PUBLIC SEND'S.**
+            // A failure keeps them, still, as every deck's.
             if live || move.acting || failed {
                 MoveReceiptSteps(steps: steps, disabled: move.acting || failed)
             }
         }, content: {
                 Group {
                     if open == .amount, live {
-                        // **BIG KEYS, AT THE SAME HEIGHT AS SEND'S (prd §1931)**,
-                        // Half and All their top row (prd §1932).
+                        // **BIG KEYS, AT THE SAME HEIGHT AS SEND'S**,
+                        // Half and All their top row.
                         MoveDeckKeys {
                             let quick = AztecMove.Pick.allCases.compactMap { p in move.amount(for: p).map { (p, $0) } }
                             if !quick.isEmpty {
@@ -1600,12 +1598,12 @@ struct MoveAztecPrivateSentence<Head: View>: View {
                     } else if open == .recipient, live {
                         MoveDeckScroll { recipients }
                     } else if live {
-                        // **THE RECEIPT IS THE DECK'S (prd §1927):** nothing
+                        // **THE RECEIPT IS THE DECK'S:** nothing
                         // open, what it is and costs, as Send's Ready.
                         MoveDeckScroll { receipt }
                     } else {
                         // Reading, blocked, working, done: with no lines
-                        // over it, the sentence says where it stands (prd §1992).
+                        // over it, the sentence says where it stands.
                         MoveDeckStatus(linesStand: move.acting || failed, sentence: { sentence }) {
                             if let run = stepsRun {
                                 // Face ID came before a send's clock; a move-in signs inside it.
@@ -1637,8 +1635,8 @@ struct MoveAztecPrivateSentence<Head: View>: View {
 
     private var steps: [MoveDeckStep] {
         var out: [MoveDeckStep] = []
-        // **THE SENTENCE'S WORDS ARE THE LINES (prd §1931), AZTEC'S IN ITS INK
-        // (§1779).**
+        // **THE SENTENCE'S WORDS ARE THE LINES, AZTEC'S IN ITS INK.*
+        // *
         if move.mode == .deposit {
             out.append(MoveDeckStep(id: "to", word: String(localized: "To"), answered: true,
                                     value: "Aztec", aztec: true, glyph: "diamond",
@@ -1646,27 +1644,27 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         } else {
             out.append(MoveDeckStep(id: "from", word: String(localized: "From"), answered: true,
                                     value: "Aztec", aztec: true, glyph: "diamond",
-                                    // Several payments stay on Aztec (prd §1952).
+                                    // Several payments stay on Aztec.
                                     note: move.pays.isEmpty ? MoveSentence.aztecSendRule : MoveSentence.aztecRule) { leave(.switchOff) })
-            // The payments Add another kept, each with its × (prd §1952).
+            // The payments Add another kept, each with its ×.
             for pay in move.pays {
                 out.append(MoveDeckStep(id: "pay-\(pay.id.uuidString)", word: String(localized: "To"), answered: true,
                                         value: "\(AddressBook.shared.name(for: pay.recipient) ?? AddressTail.short(pay.recipient)) · \(pay.amount) \(move.symbol)",
                                         remove: { withAnimation(DS.Motion.standard) { move.removePay(pay.id) } },
                                         face: pay.recipient) {})
             }
-            // A saved account is called by its name (prd §1964).
+            // A saved account is called by its name.
             out.append(MoveDeckStep(id: "to", word: move.pays.isEmpty ? String(localized: "To") : String(localized: "And"),
                                     on: open == .recipient,
                                     answered: move.recipient != nil,
-                                    // The name keeps the address's tail, to check by (prd §1964b).
+                                    // The name keeps the address's tail, to check by.
                                     value: move.recipient.map { to in
                                         AddressBook.shared.entry(for: to).map { "\($0.name) · \(AddressTail.short(to))" } ?? AddressTail.short(to)
                                     },
                                     // A chosen recipient wears its face, as Privacy
                                     // Pools' and Railgun's To do; never the "+".
                                     face: move.recipient) { toggle(.recipient) })
-            // **NAME IT BEFORE IT GOES (prd §1964, from the Railgun session's
+            // **NAME IT BEFORE IT GOES (from the Railgun session's
             // §1965):** the sheet goes behind once Face ID answers, so the
             // done state's Save is seldom seen. An unsaved Aztec account on
             // the line has a Name line that saves it now.
@@ -1693,7 +1691,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
                                             if on { dollars = MoveDollars.usd(from: move.amount, price: aztecPrice) }
                                         }
                                     }),
-                                // Its own line, "$25.00 · you have $120.00" (§1700y), under the field (§1989).
+                                // Its own line, "$25.00 · you have $120.00", under the field.
                                 fieldNote: move.amountLine.map { line in
                                     let over = (Decimal(string: move.units ?? "0") ?? 0) > (Decimal(string: move.available ?? "0") ?? 0)
                                     // Typed in dollars, the token it works out to.
@@ -1704,7 +1702,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         return out
     }
 
-    /// **THE FOOT SAYS WHY IT CAN'T ACT (prd §2068):** said where the act
+    /// **THE FOOT SAYS WHY IT CAN'T ACT:** said where the act
     /// would be, amber, while the keys are down; typing, the field says it.
     private var blocked: String? {
         guard open != .amount, move.stage == .ready, let units = move.units.flatMap({ Decimal(string: $0) }), units > 0,
@@ -1712,14 +1710,14 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         return String(localized: "More than you have")
     }
 
-    /// **THE FOOT'S ONE WORD (prd §1897 item 7):** Hold to send in Aztec's
+    /// **THE FOOT'S ONE WORD:** Hold to send in Aztec's
     /// ink; the stage while it works; what unblocks it; Done or Try again.
     @ViewBuilder private var footWord: some View {
         switch move.stage {
         case .needsFunds(let address):
             MoveFootWord(word: copied ? String(localized: "Copied") : String(localized: "Copy address"), ink: DS.aztecInk) { copy(address) }
         case .shieldNo(let score, let threshold, let sanctioned):
-            // The act is the next step (prd §1820).
+            // The act is the next step.
             if !sanctioned {
                 switch AztecWayIn.next(coSigner: move.coSigner, score: score, threshold: threshold) {
                 case .coSigner:
@@ -1760,7 +1758,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         case _ where blocked != nil:
             MoveFootWord(word: blocked ?? "", ink: DS.attentionInk)
         case .ready where !DemoMode.isActive && move.units == nil:
-            // **THE FOOT NAMES WHAT IS MISSING (prd §1917), as public Send's
+            // **THE FOOT NAMES WHAT IS MISSING, as public Send's
             // does:** never a grey Hold to send that says nothing.
             MoveFootWord(word: String(localized: "Choose an amount"), asks: true) { toggle(.amount) }
         case .ready where !DemoMode.isActive && move.mode != .deposit && !move.toAztec && !move.toEthereum:

@@ -2,7 +2,7 @@ import Foundation
 import CryptoKit
 import P256K
 
-/// A whole Bitcoin WALLET, watched from its public key (prd §1097).
+/// A whole Bitcoin WALLET, watched from its public key.
 ///
 /// §226 read Bitcoin one address at a time, and a modern wallet (Sparrow,
 /// BlueWallet, Ledger, Trezor) never reuses one: every receive takes a fresh

@@ -27,7 +27,7 @@ struct AgentWideKey: View {
     /// word and glyph a rung down. 88 over a keyboard was the tallest thing
     /// on the page.
     var slim = false
-    /// What a glyph-only key says to VoiceOver (prd §973). The default is the
+    /// What a glyph-only key says to VoiceOver. The default is the
     /// wording a bare mic has always carried; a key whose glyph means
     /// something else — dictating, keeping — names it.
     var spoken: String? = nil
@@ -36,7 +36,7 @@ struct AgentWideKey: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: DS.Space.s2) {
-                // ONE KEY, MORPHING (prd §973, the §867 rule): a host draws a
+                // ONE KEY, MORPHING (the §867 rule): a host draws a
                 // single key whose verb changes, so a glyph that changes —
                 // waveform to stop, stop to check — travels instead of
                 // hard-cutting, and a word arriving or leaving fades.

@@ -12,7 +12,7 @@ import Foundation
 /// page, which says the exact figure before the hold.
 ///
 /// Nothing here ranks: places are A–Z, and a figure not read is nil, which
-/// the thread draws as "Couldn't check", never a guess (prd §83).
+/// the thread draws as "Couldn't check", never a guess.
 enum PrivatePlaces {
     enum Place: String, CaseIterable, Sendable, Identifiable {
         case aztec, pools, railgun, starfish, tacit

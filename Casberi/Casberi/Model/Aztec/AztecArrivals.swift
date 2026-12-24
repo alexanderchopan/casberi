@@ -42,7 +42,7 @@ enum AztecArrivals {
         await ShieldBridge.settle()
     }
 
-    /// **CLAIMED THE MOMENT AZTEC HAS IT (prd §2023, user, 2026-11-29: "i did
+    /// **CLAIMED THE MOMENT AZTEC HAS IT (user, 2026-11-29: "i did
     /// a transaction sending usdc to aztec and it took 60 seconds total. any
     /// way we can speed that up?").** The claim was asked only every 30 s
     /// (Move's sentence, the arriving row) or when the Wallet opened, so a
@@ -72,7 +72,7 @@ enum AztecArrivals {
         }
     }
 
-    /// **READY TO FINISH, SAID (prd §1963).** About an hour after a send out
+    /// **READY TO FINISH, SAID.** About an hour after a send out
     /// of Aztec, Aztec's proof reaches Ethereum and Needs you offers Finish;
     /// nothing said so. Each exit is told once, when it first reads ready.
     static func tellReadyExits() async {

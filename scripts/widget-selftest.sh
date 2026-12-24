@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi widget self-test — the contract between the app and its Home Screen
-# (prd §382, 2026-08-14):
+# (2026-08-14):
 #
 #   Casberi/Shared/WidgetPayload.swift
 #     — WidgetPayload.write/read   (the publish round trip, and the reload budget)
@@ -10,7 +10,7 @@
 #     — WidgetWatchlist.change     (a move that rounds to zero has no sign)
 #     — WidgetRunway.positions     (the dated rail's window always contains now)
 #
-# Four small tiles (prd §1210, §1881): Notes, Wallet (Home's figures), Feed
+# Four small tiles: Notes, Wallet (Home's figures), Feed
 # (Home's Activity rows) and Watchlist. The Today and kept-ask tiles and their
 # payloads went with the ask (2026-10-01); the publisher clears what they left.
 #   Casberi/Shared/MoneyFormat.swift
@@ -22,7 +22,7 @@
 # looked at it until today, the screen sweep drives the app and not the Home
 # Screen, and no probe can attach to another process's timeline. So:
 #
-#   • **THE TILE AND HOME STATING TWO TOTALS (prd §1881).** The tile drew the
+#   • **THE TILE AND HOME STATING TWO TOTALS.** The tile drew the
 #     followed addresses' line, a different sum from Home's. Home now hands
 #     the tile the figures it draws; a publisher that re-derives them is how
 #     the two drift apart again.
@@ -104,7 +104,7 @@ strip_comments "$PANEL"   > "$TMP/panel.nc"
 # THE CENTRAL INVARIANT of the whole widget target: it computes nothing and
 # reaches nothing. The extension runs in a ~30MB budget; a network call there is
 # both impossible in practice and a privacy claim broken in principle, since
-# `NetworkReach` (§205) describes what the APP reaches and no screen in it can
+# `NetworkReach` describes what the APP reaches and no screen in it can
 # speak for another process.
 if grep -rlE '\b(URLSession|URLRequest)\b' Casberi/CasberiWidgets >/dev/null 2>&1; then
   print -u2 "✗ a widget file reaches the network — the extension may only read the app group and the store"
@@ -131,14 +131,14 @@ grep -q 'kind: WidgetWallet.kind' "$TMP/walletw.nc" \
 grep -q 'if WidgetPayload.write(figures, key: WidgetWallet.key,' "$TMP/publish.nc" \
   || { print -u2 "✗ the Wallet tile no longer reloads only when Home's figures changed — it would spend the"; \
        print -u2 "  system's refresh budget rewriting identical bytes on every pass."; exit 1; }
-# The Wallet tile is Home's figures, handed over by Home (prd §1881): never
+# The Wallet tile is Home's figures, handed over by Home: never
 # re-derived in the publisher, or the tile and Home state two totals.
 FEEDSCREEN="Casberi/Casberi/Screens/FeedScreen.swift"
 HOMEHEAD="Casberi/Casberi/Screens/FeedScreen+HomeHead.swift"
 strip_comments "$FEEDSCREEN" > "$TMP/feedscreen.nc"
 strip_comments "$HOMEHEAD" > "$TMP/homehead.nc"
 grep -q '.onChange(of: homeWidgetFigures, initial: true)' "$TMP/feedscreen.nc" \
-  || { print -u2 "✗ Home no longer hands its figures to the Wallet tile (prd §1881)"; exit 1; }
+  || { print -u2 "✗ Home no longer hands its figures to the Wallet tile"; exit 1; }
 # Home prints its balance through `HomeArrivalBalance`, which rolls money
 # arriving into the same figure (2026-12-06): that call is the printed total.
 # While your own send is being checked (`OwnSendPending`, 2026-12-09) Home
@@ -149,7 +149,7 @@ grep -q 'let balance = checking ?? homeBalanceUSD(shown)' "$TMP/homehead.nc" \
   && grep -q 'HomeArrivalBalance(balanceUSD: balance,' "$TMP/homehead.nc" \
   && grep -q 'WalletValue.exactMoney(scrubbed?.usd ?? side ?? figure)' "$TMP/homehead.nc" \
   && grep -q 'total: homeBalanceUSD(shown),' "$TMP/homehead.nc" \
-  || { print -u2 "✗ the Wallet tile's total is no longer the balance Home prints (prd §1881)"; exit 1; }
+  || { print -u2 "✗ the Wallet tile's total is no longer the balance Home prints"; exit 1; }
 grep -qE 'combinedValueSamples|WidgetWalletLine' "$TMP/publish.nc" \
   && { print -u2 "✗ the publisher derives a wallet figure of its own again — the tile and Home would state two totals"; exit 1; }
 # The Watchlist tile is republished when its prices land, not only on a foreground.
@@ -168,7 +168,7 @@ done
 # most stood-next-to surface the OS has, and the threat §374 exists for is
 # exactly somebody standing next to you.
 grep -q 'if BalancePrivacy.shared.hidden { return .withheld(asOf: asOf) }' "$TMP/homehead.nc" \
-  || { print -u2 "✗ Home's figures no longer withhold the balance under Hide account balances (§374)"; exit 1; }
+  || { print -u2 "✗ Home's figures no longer withhold the balance under Hide account balances"; exit 1; }
 
 # The import Live Activity must end on BOTH exits. Ending only on success
 # leaves a lock-screen count frozen forever after a failed import, with no way
@@ -190,7 +190,7 @@ for w in NotesWidget WalletWidget FeedWidget WatchlistWidget ComposeControl Note
   grep -q "        $w()" "$TMP/bundle.nc" \
     || { print -u2 "✗ $w is not in the widget bundle — it would never appear in the gallery"; exit 1; }
 done
-# Three widgets, each a small tile (prd §1210). The Category widget went with it.
+# Three widgets, each a small tile. The Category widget went with it.
 grep -q "        CategoryWidget()" "$TMP/bundle.nc" \
   && { print -u2 "✗ CategoryWidget is back in the bundle — §1210 replaced it with Notes and Feed"; exit 1; }
 for wf in WalletWidget NotesWidget FeedWidget WatchlistWidget; do
@@ -198,7 +198,7 @@ for wf in WalletWidget NotesWidget FeedWidget WatchlistWidget; do
   [[ -f "$f" ]] || { print -u2 "missing $f"; exit 1; }
   strip_comments "$f" > "$TMP/$wf.nc"
   grep -q '.supportedFamilies(\[.systemSmall\])' "$TMP/$wf.nc" \
-    || { print -u2 "✗ $wf offers a size other than the small tile (prd §1210)"; exit 1; }
+    || { print -u2 "✗ $wf offers a size other than the small tile"; exit 1; }
 done
 grep -q 'kind: WidgetNotes.kind' "$TMP/NotesWidget.nc" \
   || { print -u2 "✗ the Notes widget no longer uses WidgetNotes.kind"; exit 1; }
@@ -206,16 +206,16 @@ grep -q 'kind: WidgetFeedTile.kind' "$TMP/FeedWidget.nc" \
   || { print -u2 "✗ the Feed widget no longer uses WidgetFeedTile.kind"; exit 1; }
 grep -q 'kind: WidgetWatchlist.kind' "$TMP/WatchlistWidget.nc" \
   || { print -u2 "✗ the Watchlist widget no longer uses WidgetWatchlist.kind"; exit 1; }
-# The pinned price left with Markets (prd §1529); the Watchlist tile came back (§1881).
+# The pinned price left with Markets; the Watchlist tile came back.
 grep -qE "        PriceActivity\(\)" "$TMP/bundle.nc" \
-  && { print -u2 "✗ the pinned price is back in the bundle (prd §1529)"; exit 1; }
+  && { print -u2 "✗ the pinned price is back in the bundle"; exit 1; }
 # A count of today is a DATE's reading: the tile draws it only on that day.
 grep -q 'feed.isCurrent(now: entry.date)' "$TMP/FeedWidget.nc" \
   || { print -u2 "✗ the Feed widget draws its counts without asking whether they are today's"; exit 1; }
-# The Feed holds no money (§1208 item 7), so neither does its tile.
+# The Feed holds no money, so neither does its tile.
 grep -q '"Wallet", "Markets"' "$TMP/publish.nc" \
   || { print -u2 "✗ the Feed widget's payload no longer leaves the money categories out"; exit 1; }
-# A reading past the normal cadence says when it was read (§825).
+# A reading past the normal cadence says when it was read.
 grep -q 'WidgetStamp.text(for: home.asOf' "$TMP/walletw.nc" \
   || { print -u2 "✗ the wallet tile no longer stamps an old reading"; exit 1; }
 for k in widget.shelves widget.shelvesAt widget.wallet widget.flow widget.feed; do
@@ -304,7 +304,7 @@ check(WidgetPayload.read([WidgetWalletHome].self, key: "nostamp", stampKey: "mis
                          freshness: 3600, defaults: d) == nil,
       "an unstamped payload reads as nothing")
 
-// ── Hide balances (§374): the figures are never published ───────────────────
+// ── Hide balances: the figures are never published ───────────────────
 let hidden = WidgetWalletHome.withheld(asOf: now)
 check(hidden.hidden, "a withheld reading says it is hidden")
 check(hidden.total == nil && hidden.publicUSD == nil && hidden.privateUSD == nil && hidden.dayPct == nil,
@@ -344,7 +344,7 @@ check(WidgetRunway.positions(for: [], now: now) == nil, "no deadlines, no rail")
 check(WidgetRunway.positions(for: [now], now: now) == nil,
       "a zero-width window has no shape to draw — the rows say it instead")
 
-// ── the Feed tile (§1881): each app's newest thing today ────────────────────
+// ── the Feed tile: each app's newest thing today ────────────────────
 func item(_ id: String, _ source: String, _ minutes: Double) -> WidgetFeed.Row {
     WidgetFeed.Row(id: id, source: source, title: id, at: now.addingTimeInterval(-minutes * 60))
 }
@@ -369,12 +369,12 @@ _ = WidgetPayload.write(feed, key: WidgetFeedTile.key, stampKey: WidgetFeedTile.
 eq(WidgetFeedTile.published(defaults: d)?.rows.map(\.source) ?? [], ["Bluesky", "GitHub", "X"],
    "the rows survive the round trip")
 
-// ── the Watchlist tile (§1881) ──────────────────────────────────────────────
+// ── the Watchlist tile ──────────────────────────────────────────────
 eq(WidgetWatchlist.change(2.44).words, "+2.4%", "a rise carries a plus")
 check(WidgetWatchlist.change(2.44).up == true, "and reads as up")
 eq(WidgetWatchlist.change(-1.75).words, "\u{2212}1.8%", "a fall carries a minus")
 check(WidgetWatchlist.change(-1.75).up == false, "and reads as down")
-eq(WidgetWatchlist.change(0.04).words, "0.0%", "a move that rounds to zero has no sign (§83)")
+eq(WidgetWatchlist.change(0.04).words, "0.0%", "a move that rounds to zero has no sign")
 check(WidgetWatchlist.change(0.04).up == nil, "and no direction")
 let watch = WidgetWatch(rows: [.init(symbol: "ETH", dayPct: 2.4), .init(symbol: "SOL", dayPct: nil)])
 _ = WidgetPayload.write(watch, key: WidgetWatchlist.key, stampKey: WidgetWatchlist.stampKey, defaults: d)
@@ -491,7 +491,7 @@ mutate "the Feed tile's count of the rest leaves out what one app held back" \
   WidgetPayload.swift \
   'return (rows, items.count - rows.count)|||return (rows, newest.count - rows.count)' || mfail=1
 # The Watchlist tile.
-mutate "a watchlist move that rounds to zero is given a sign (§83)" \
+mutate "a watchlist move that rounds to zero is given a sign" \
   WidgetPayload.swift \
   'guard tenths != 0, percent.isFinite else { return ("0.0%", nil) }|||guard percent.isFinite else { return ("0.0%", nil) }' || mfail=1
 # Hide balances.
@@ -505,7 +505,7 @@ mutate "the Feed tile's counts stay current past midnight" \
   'calendar.isDate(day, inSameDayAs: now)|||true' || mfail=1
 
 # Money.
-mutate "a change that rounds to zero is given a direction (§83)" \
+mutate "a change that rounds to zero is given a direction" \
   MoneyFormat.swift \
   'static func isFlatPercent(_ pct: Double) -> Bool { abs(pct) < 0.05 }|||static func isFlatPercent(_ pct: Double) -> Bool { false }' || mfail=1
 mutate "the thousands rung loses its decimal split" \

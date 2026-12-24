@@ -14,7 +14,7 @@ import SwiftUI
 /// inside the rail instead of hanging off its end; each is centred by nesting
 /// it in a full-size frame rather than by a half-difference computed per shape.
 ///
-/// **A FILLED BAR, NEVER A THUMB (prd §1006).** The lead was a 15pt disc on a
+/// **A FILLED BAR, NEVER A THUMB.** The lead was a 15pt disc on a
 /// 2pt line — a slider's anatomy, so the one deadline that matters read as a
 /// control you could drag. The track is a 6pt bar now and the lead is the
 /// stretch of it from today to the deadline, in the room's hue: how much time
@@ -101,8 +101,8 @@ struct DSRunwayRail: View {
                 }
             }
             .frame(height: Self.leadDot)
-            // The track sits at the middle of the head's one figure box
-            // (prd §751), so a rail room's drawing is as tall as a strip's.
+            // The track sits at the middle of the head's one figure box,
+            // so a rail room's drawing is as tall as a strip's.
             .frame(height: DSRoomChassis.figureHeight)
             .overlay(alignment: .bottomLeading) { tick(String(localized: "Today")) }
             .overlay(alignment: .bottomTrailing) { tick(spanLabel) }
@@ -143,7 +143,7 @@ struct DSRunwayRail: View {
     }
 }
 
-/// The dot press (prd §384): nearest mark within a finger's reach wins.
+/// The dot press: nearest mark within a finger's reach wins.
 ///
 /// A MODIFIER rather than an inline `.gesture`, so a rail with no handler
 /// attaches no gesture at all — an always-on `contentShape(Rectangle())` over

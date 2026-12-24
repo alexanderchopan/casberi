@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// THE NOTE'S EDITOR (prd §1100): a `UITextView`, because a SwiftUI
+/// THE NOTE'S EDITOR: a `UITextView`, because a SwiftUI
 /// `TextField` never says where its cursor is — so §1099's checklist key,
 /// bullets and links could only act on the LAST line, a tap on a word put the
 /// cursor at the end, and the read page had to be a second drawing of the
@@ -151,7 +151,7 @@ struct NoteEditor: UIViewRepresentable {
             restyle()
         }
 
-        /// The marks a cursor stands in show; the rest hide (prd §1101).
+        /// The marks a cursor stands in show; the rest hide.
         func textViewDidChangeSelection(_ textView: UITextView) { restyle() }
 
         func textViewDidBeginEditing(_ textView: UITextView) { parent.onFocus(true) }
@@ -306,7 +306,7 @@ struct NoteEditor: UIViewRepresentable {
         @objc private func tapped(_ g: UITapGestureRecognizer) {
             guard !drawingTick, let view, let index = circleLine(at: g.location(in: view)) else { return }
             // A box being ticked fills with a spring and a line crosses its
-            // words left to right before it sinks (prd §1199); an untick, or
+            // words left to right before it sinks; an untick, or
             // Reduce Motion, commits at once.
             let lines = (view.text ?? "").components(separatedBy: "\n")
             guard lines.indices.contains(index), NoteEditing.isDone(lines[index]) == false,
@@ -393,7 +393,7 @@ struct NoteEditor: UIViewRepresentable {
             let before = view.text ?? ""
             let lines = before.components(separatedBy: "\n")
             let out = NoteEditing.tick(lines: lines, at: index).joined(separator: "\n")
-            // The last tick of a list is felt as a finish (prd §1193).
+            // The last tick of a list is felt as a finish.
             let finished = NoteChecklist.finished(before: NoteChecklist.stored(before),
                                                   after: NoteChecklist.stored(out))
             if finished { DSHaptic.success() } else if !felt { DSHaptic.selection() }
@@ -528,7 +528,7 @@ struct NoteEditor: UIViewRepresentable {
             }
         }
 
-        /// THE AA KEY'S MARKS, DRAWN (prd §1101): bold words in the bold
+        /// THE AA KEY'S MARKS, DRAWN: bold words in the bold
         /// face, italic slanted (Figtree ships no italic), struck words
         /// struck — and the `**`, `_` and `~~` themselves hidden unless the
         /// cursor stands in the run, so someone who never types markdown
@@ -617,16 +617,16 @@ struct NoteEditor: UIViewRepresentable {
     }
 }
 
-/// The page's handle on its editor (prd §1100): the tools on the capsule act
+/// The page's handle on its editor: the tools on the capsule act
 /// at the editor's cursor, and the page hears a tick to keep it at once.
 @MainActor
 final class NoteEditorController {
     /// When a list line last took a swipe: that swipe is not the page's back.
     var lineSwipedAt: Date?
     weak var coordinator: NoteEditor.Coordinator?
-    /// A circle was ticked — the page saves it as it is made (§1099).
+    /// A circle was ticked — the page saves it as it is made.
     var onTick: (() -> Void)?
-    /// The list's last box ticked (prd §1193).
+    /// The list's last box ticked.
     var onFinish: (() -> Void)?
 
     func toggleChecklist() { coordinator?.toggleChecklist() }
@@ -646,7 +646,7 @@ final class NoteEditorController {
 /// The editor's text view: a placeholder, and a paste it can answer first.
 final class NoteTextView: UITextView {
     let placeholderLabel = UILabel()
-    /// Return true when the paste was handled (a bare address, §1100).
+    /// Return true when the paste was handled (a bare address).
     var onPaste: ((String) -> Bool)?
 
     override init(frame: CGRect, textContainer: NSTextContainer?) {

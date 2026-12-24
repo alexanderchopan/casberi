@@ -1,6 +1,6 @@
 # Casberi's Aztec testnet account (no deployment, rotation, recovery, a private pocket)
 
-A private-only Aztec account contract (`contract/src/main.nr`, prd §1419) whose signing key is a P-256 key, verified exactly like Aztec's `EcdsaRAccount` (P-256 over `sha256(outer_hash)`, low-S), so the phone's Secure Enclave key and the signer flow are unchanged. Unlike the stock account:
+A private-only Aztec account contract (`contract/src/main.nr`) whose signing key is a P-256 key, verified exactly like Aztec's `EcdsaRAccount` (P-256 over `sha256(outer_hash)`, low-S), so the phone's Secure Enclave key and the signer flow are unchanged. Unlike the stock account:
 
 - the signing key **rotates**: the current key signs a tx calling `rotate_signing_key(new key)`;
 - a separate **recovery** P-256 key can replace the signing key through `recover(new key, nonce)`, which anyone may submit but only the recovery key can authorise;

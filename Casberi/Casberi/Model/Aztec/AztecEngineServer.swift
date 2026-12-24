@@ -2,7 +2,7 @@ import Foundation
 import Network
 import Security
 
-/// The Aztec engine page's one origin (prd §1700): http://127.0.0.1:48713,
+/// The Aztec engine page's one origin: http://127.0.0.1:48713,
 /// served from inside the app. Loopback is a secure context to WebKit, so the
 /// PXE gets the OPFS storage it keeps the account's notes in, and the isolation
 /// headers give WebAssembly its threads. The port is fixed because the storage

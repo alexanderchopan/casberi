@@ -1,7 +1,7 @@
 import SwiftUI
 
 // THE ACCOUNT MENU OF A MERGED ROOM THAT DRAWS NO SCREEN OF ITS OWN
-// (prd §1049, §1050d, built §1052). Reading first; Agents, Media, Life, Day
+// (built §1052). Reading first; Agents, Media, Life, Day
 // and Work follow. The Wallet keeps its own menu (addresses and apps). A
 // pick narrows the list to that app (`selectedSeat`, through `walletScopeTest`)
 // and the box to that app's own head, or to its newest row.
@@ -20,17 +20,17 @@ extension FeedScreen {
 
 }
 
-// MARK: - Day (prd §1049, built §1056)
+// MARK: - Day (built §1056)
 
 extension FeedScreen {
     /// When a Day row happens: a to-do's due date, else the thing's own time
     /// (an event's start, a mail's arrival).
     static func dayWhen(_ thing: Thing) -> Date { thing.dueAt ?? thing.capturedAt }
 
-    /// THE DAY READS FORWARD (Calendar's agenda, §994): today and the days
+    /// THE DAY READS FORWARD (Calendar's agenda): today and the days
     /// ahead, soonest first, then what already happened, newest day first.
     /// One list, so a mail that arrived this morning stands in today beside
-    /// the meeting after lunch. A day only a renewal stands on (prd §1261)
+    /// the meeting after lunch. A day only a renewal stands on
     /// is a day too, with no things in it.
     func dayRoomGroups(_ visible: [Thing], renewals: [Subscriptions.Item]) -> [(String, [Thing])] {
         let cal = Self.groupingCalendar
@@ -49,20 +49,20 @@ extension FeedScreen {
         }
     }
 
-    /// What Day's + can make (prd §1343): only what a connected seat makes, and only where
-    /// its app answers (§83).
+    /// What Day's + can make: only what a connected seat makes, and only where
+    /// its app answers.
     var dayMakes: [DayMake] {
         let seats = Set(RoomAccounts.connected(in: RoomAccounts.dayRoom, names: connectedSeatNames)
             .map(\.name))
         return DayMake.allCases.filter { make in
             switch make {
-            // **NEW NEEDS NO CONNECT (prd §1233, user: "'day' probably needs
+            // **NEW NEEDS NO CONNECT (user: "'day' probably needs
             // a 'new' right to do event or reminder?").** Both open Apple's own
             // app to write one, which works whether or not Day reads it yet.
             case .event:    return !DS.isMac
             case .reminder: return HandOffState.answers("x-apple-reminderkit")
             case .email:    return dayCompose != nil
-            // Day says when a plan renews (prd §1327 item 3), so it tracks
+            // Day says when a plan renews, so it tracks
             // one too: by hand, it needs nothing connected.
             case .subscription: return true
             }
@@ -82,7 +82,7 @@ extension FeedScreen {
 
     func makeInDay(_ make: DayMake) {
         // Track a subscription is the Wallet's own tray, raised as its
-        // Subscriptions tile raises it (prd §1105, §1117).
+        // Subscriptions tile raises it.
         if make == .subscription {
             feedSheet = .subscriptionAdd
             return
@@ -98,10 +98,10 @@ extension FeedScreen {
         if let url { openExternal(url) }
     }
 
-    /// **DAY HAS NO PAGE OF ITS OWN (prd §1344, after §1343).** On the
+    /// **DAY HAS NO PAGE OF ITS OWN (after §1343).** On the
     /// phone every door to Day lands on the Feed's Day section
     /// (`HomeScope.isFeedSection`). iPad and the Mac keep rooms rather than
-    /// the Feed's sections (§1208), so Day's room there draws that one
+    /// the Feed's sections, so Day's room there draws that one
     /// section and nothing else: the same panel and +, the week and the next
     /// thing, Needs you, the days and More, over the room's own rows.
     @ViewBuilder
@@ -110,7 +110,7 @@ extension FeedScreen {
     }
 }
 
-// MARK: - Life (prd §1231)
+// MARK: - Life
 
 extension FeedScreen {
     /// The Life room: what you made, kept or did.
@@ -121,9 +121,9 @@ extension FeedScreen {
 }
 
 extension FeedScreen {
-    /// The renewals Day's list draws (prd §1261): from today to the end of
+    /// The renewals Day's list draws: from today to the end of
     /// the five weeks its rows are read for (the strip that drew them as
-    /// marks is gone, prd §1413).
+    /// marks is gone).
     func dayRenewals(now: Date = .now) -> [Subscriptions.Item] {
         let today = Self.groupingCalendar.startOfDay(for: now)
         let end = WalletCalendar.window(now: now, calendar: Self.groupingCalendar).end
@@ -136,14 +136,14 @@ extension FeedScreen {
             .sorted { FeedScreen.shownName($0.name) < FeedScreen.shownName($1.name) }
     }
 
-    /// A renewal under its day (prd §1261): the plan's face and name, what
-    /// pays it, no price (§1113). The tap opens it in the Wallet, where its
+    /// A renewal under its day: the plan's face and name, what
+    /// pays it, no price. The tap opens it in the Wallet, where its
     /// price is.
     func dayRenewalRow(_ item: Subscriptions.Item) -> some View {
         let line = [item.cadenceDays == nil ? String(localized: "Next charge") : String(localized: "Renews"),
                     item.paysWith].compactMap(\.self).joined(separator: " · ")
         return Button {
-            // From inside an app sheet, the door steps it down (prd §1372).
+            // From inside an app sheet, the door steps it down.
             chrome.open(.plan(item.id))
         } label: {
             SubscriptionRow(name: FeedScreen.shownName(item.name), line: Text(verbatim: line)) {
@@ -160,7 +160,7 @@ extension FeedScreen {
     }
 }
 
-// MARK: - Work (prd §1049, built §1057)
+// MARK: - Work (built §1057)
 
 extension FeedScreen {
     /// The deadlines ahead, soonest first: a dispute's reply-by, a cert or
@@ -174,7 +174,7 @@ extension FeedScreen {
         .sorted { ($0.dueAt ?? .distantFuture) < ($1.dueAt ?? .distantFuture) }
     }
 
-    /// What is waiting on the person now, newest first (`WorkAsk`, prd §1080).
+    /// What is waiting on the person now, newest first (`WorkAsk`).
     private func workAsks(_ visible: [Thing]) -> [Thing] {
         let now = Date.now
         return visible.filter { $0.isLive && WorkAsk.needsYou(WorkStage.Row($0), at: $0.capturedAt, now: now) }
@@ -183,7 +183,7 @@ extension FeedScreen {
 
     /// The Work room: the newest thing, All · Coming up · Watching, the menu,
     /// then the list — one row per PR, issue, ticket, incident, deployment or
-    /// build, standing at its newest event (prd §1079).
+    /// build, standing at its newest event.
     ///
     /// **The box is the newest event, not the nearest deadline** (prd §1079,
     /// user: "people like to see their PRs and that header card update to
@@ -191,11 +191,11 @@ extension FeedScreen {
     @ViewBuilder
     func workRoomSections(_ allVisible: [Thing], nextEventID: UUID?, heroShown: Bool) -> some View {
         let visible = objectFolded(allVisible)
-        // In the Feed the header names no Coming up (prd §1296) and no
-        // Following (prd §1293): the card is Work's rows.
+        // In the Feed the header names no Coming up and no
+        // Following: the card is Work's rows.
         let comingUp = chrome.workScope == .comingUp && Self.sectionCapNow == nil
         let watching = chrome.workScope == .watch && Self.sectionCapNow == nil
-        // What needs you now leads Coming up, then what is due (prd §1080);
+        // What needs you now leads Coming up, then what is due;
         // a row that is both stands once, under the asks.
         let asks = comingUp ? workAsks(visible) : []
         let askIDs = Set(asks.map(\.id))
@@ -208,20 +208,20 @@ extension FeedScreen {
         } else if let cover {
             Section { ledeListRow(cover) }
         } else if !heroShown {
-            // A head already holds the box (a picked app's own, prd §1067):
+            // A head already holds the box (a picked app's own):
             // a second, empty box under it pushed the tiles off the screen.
             Section {
                 emptyLeadRow(headline: DSProse.text("Nothing yet"),
                              words: Text("What you build lands here"))
             }
         }
-        // In the Feed's scroll the header names these choices (prd §1251);
+        // In the Feed's scroll the header names these choices;
         // the tiles stand on the category's own screen.
         if Self.sectionCapNow == nil, pageUnderActivity {
-            // Rows, not tiles (prd §1812); the whole page alone draws them.
-            // An app's page draws the doors it can fill (prd §1813): Coming
+            // Rows, not tiles; the whole page alone draws them.
+            // An app's page draws the doors it can fill: Coming
             // up where something of its waits or is due, the follow list
-            // where it follows by name. No door onto an empty list (§83).
+            // where it follows by name. No door onto an empty list.
             let waiting = workAsks(visible).count + workDeadlines(visible).count
             let coming = selectedSeat == nil || waiting > 0
             let watched = pageAppFollows ? followingItems(.work).count : 0
@@ -264,7 +264,7 @@ extension FeedScreen {
                         .listRowSeparator(.hidden)
                 }
             } else {
-                // Named by what it is, not by a time (prd §740).
+                // Named by what it is, not by a time.
                 if !waiting.isEmpty {
                     groupedSections([(String(localized: "Needs you"), waiting)],
                                     nextEventID: nextEventID, dated: false)

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **HOME'S CARDS ARE BUTTONS (prd §1807, user: "i think we don't do tiles we
+/// **HOME'S CARDS ARE BUTTONS (user: "i think we don't do tiles we
 /// do cards like buttons basically and they can be larger").** Home is the
 /// balance, the map of what you hold, and six places you go from it. Each
 /// card is one control: its glyph and its state on the top edge, its name at
@@ -16,7 +16,7 @@ enum DSHomeCardMetrics {
     /// screen with nothing to scroll.
     static let height: CGFloat = 88
 
-    /// **THE CARDS TAKE THE SCREEN THEY ARE GIVEN (prd §1808, user: "we can
+    /// **THE CARDS TAKE THE SCREEN THEY ARE GIVEN (user: "we can
     /// have the cards on the home screen fill more space").** 88pt was sized
     /// for the smallest current phone and left a taller one with air under
     /// the third row. Three rows share whatever a taller screen adds over
@@ -35,7 +35,7 @@ struct DSHomeCard<Lead: View>: View {
     let name: String
     /// What the card trails on its top edge: a count, a state word, a move.
     var figure: String? = nil
-    /// A status word takes its ink (prd §1004); a plain count is secondary.
+    /// A status word takes its ink; a plain count is secondary.
     var figureTone: Color = DS.textSecondary
     /// A small drawing in the figure's place, where a picture says it
     /// better than a word (Holdings' line); drawn only with no figure.
@@ -77,7 +77,7 @@ struct DSHomeCard<Lead: View>: View {
             .padding(DS.Space.s4)
             .frame(maxWidth: .infinity, alignment: .leading)
             .frame(height: height)
-            // A step darker than the well (prd §1809): the map above is
+            // A step darker than the well: the map above is
             // drawn at the well's fill, and the cards are not its tiles.
             .dsWell(cornerRadius: DS.Radius.widget, quiet: true)
             .contentShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
@@ -91,7 +91,7 @@ struct DSHomeCard<Lead: View>: View {
 }
 
 extension DSHomeCard where Lead == AnyView {
-    /// A card led by a glyph in the glyph's ink (prd §1252: pink glyphs).
+    /// A card led by a glyph in the glyph's ink (pink glyphs).
     init(glyph: String, glyphTone: Color = DS.brandInk, name: String, figure: String? = nil,
          figureTone: Color = DS.textSecondary, trailing: AnyView? = nil,
          height: CGFloat = DSHomeCardMetrics.height, act: @escaping () -> Void) {

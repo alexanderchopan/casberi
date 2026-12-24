@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi circle-pack self-test — the geometry under the wallet's holdings map
-# and the brief's source mix (prd §917):
+# and the brief's source mix:
 #
 #   Casberi/Casberi/Design/CirclePack.swift   — `CirclePack.layout(shares:in:gap:floor:)`
 #
@@ -17,7 +17,7 @@
 #   · OVERLAP, OR A CIRCLE OFF THE BOX. Marks drawn over each other, or a
 #     satellite clipped by the well — the room's `.clipped()` cuts it honestly
 #     and nothing says a token is missing.
-#   · THE WRONG INDEX. The view keys travel (§501) on the caller's ids; an
+#   · THE WRONG INDEX. The view keys travel on the caller's ids; an
 #     output re-sorted by size moves ETH's circle to USDC's mark.
 #   · OFF-CENTRE. A cluster flush against one edge of a 316pt well.
 #
@@ -107,7 +107,7 @@ check(Set(e.map { Int(($0.radius * 100).rounded()) }).count == 1, "equal shares 
 let z = CirclePack.layout(shares: [10, 0, 1], in: well)
 check(z[1].radius == z[2].radius, "a zero share is drawn like the smallest positive one")
 
-// SHARES IN ANY UNIT (prd §952). Hegotá UTXO sizes coins in test ETH —
+// SHARES IN ANY UNIT. Hegotá UTXO sizes coins in test ETH —
 // 0.006 beside 0.0007 — and the 4pt gap, added before the fit, swamped shares
 // that small: every circle came out equal and fell to the floor. The same
 // ratios in dollars and in ETH must draw the same pack.

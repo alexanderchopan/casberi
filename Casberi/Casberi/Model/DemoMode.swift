@@ -54,7 +54,7 @@ enum DemoMode {
 
     /// The rooms somebody actually OPENED while the demo was furnished —
     /// read by the onboarding fork to decide which card to lead with
-    /// (prd §422; the fork it ordered was deleted 2026-08-31).
+    /// (the fork it ordered was deleted 2026-08-31).
     ///
     /// **Why this can't just read `ChipMemory`.** That store already counts
     /// room opens, and `DemoSeedAll.teardown` calls
@@ -92,7 +92,7 @@ enum DemoMode {
 
     /// Set while the rows have been promised but not yet poured.
     private static let pendingKey = "demo.mode.pourPending"
-    /// The `DemoSeedAll.version` this demo's rows last matched (prd §1005).
+    /// The `DemoSeedAll.version` this demo's rows last matched.
     private static let tableKey = "demo.mode.tableVersion"
 
     /// Rows per beat, and the beat. Together these spend ~1.8s on a ~400-row
@@ -195,7 +195,7 @@ enum DemoMode {
         guard !pouring else { return }
         pouring = true
         defer { pouring = false }
-        // A poured seed is furniture, not a landing (prd §901b): the All
+        // A poured seed is furniture, not a landing: the All
         // feed's leads stay at rest under it.
         LandingLedger.suspended = true
         defer { LandingLedger.suspended = false }
@@ -225,7 +225,7 @@ enum DemoMode {
             try? await Task.sleep(for: pourBeat)
         }
         ScratchDefaults.standard.set(false, forKey: pendingKey)
-        // A fresh pour IS the current table (prd §1005).
+        // A fresh pour IS the current table.
         ScratchDefaults.standard.set(DemoSeedAll.version, forKey: tableKey)
         // The feed's away window marks what landed after the last close.
         // `AppVisit.seedDemo` stamps that close three hours back, and the
@@ -305,7 +305,7 @@ enum DemoMode {
         defer { restamping = false }
 
         // A demo poured under an older table draws what the table says NOW
-        // (prd §1005) — once per table version, before the dates move.
+        // — once per table version, before the dates move.
         let tableChanged = ScratchDefaults.standard.integer(forKey: tableKey) != DemoSeedAll.version
         if tableChanged {
             let moved = DemoSeedAll.refreshLanded(context)
@@ -327,7 +327,7 @@ enum DemoMode {
         // real data mixed in, where the right answer is to do nothing rather
         // than misjudge staleness off a stranger's timeline.
         // A table change re-dates every demo row from the table whatever the
-        // head is (prd §1136i): re-dating only ever touches the table's own
+        // head is: re-dating only ever touches the table's own
         // refs, so it cannot misjudge a stranger's timeline.
         let head = (try? context.fetch(newest))?.first
         let stale = head.map { head in
@@ -347,7 +347,7 @@ enum DemoMode {
         let shiftDays = calendar.dateComponents(
             [.day], from: calendar.startOfDay(for: head?.capturedAt ?? .now),
             to: calendar.startOfDay(for: .now)).day ?? 0
-        // Every row re-dated from the table as of NOW (prd §1136i), so the
+        // Every row re-dated from the table as of NOW, so the
         // demo's today is today at any hour; a row the table no longer holds
         // shifts by whole days, as it always did.
         var fresh: [String: Thing] = [:]
@@ -447,7 +447,7 @@ enum DemoMode {
 /// **THE POUR LANDED, AS A FACT A VIEW CAN SEE (#297, #220, #626).** A
 /// reading keyed on `chrome.refreshPulse` (Spending, Subscriptions) read the
 /// store at mount, while the pour was still writing, and the pour bumps no
-/// pulse on purpose (it is furniture, not a landing, prd §901b): Statement
+/// pulse on purpose (it is furniture, not a landing): Statement
 /// and Places then said "Nothing spent" over a demo that spends. A key that
 /// names this count reads once more when the pour ends.
 @MainActor @Observable

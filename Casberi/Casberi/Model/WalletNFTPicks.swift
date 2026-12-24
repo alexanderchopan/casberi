@@ -1,6 +1,6 @@
 import Foundation
 
-/// THE NFT PICK BOOK (2026-08-15, prd §387) — which collections a watched
+/// THE NFT PICK BOOK (2026-08-15) — which collections a watched
 /// wallet has asked to see, and nothing else.
 ///
 /// Foundation-only BY DESIGN so `scripts/wallet-nft-selftest.sh` can compile it
@@ -10,12 +10,12 @@ import Foundation
 ///
 /// ## Why picks at all
 ///
-/// The wallet NFT shelf shipped once (§72/§124a) and was cut on 2026-07-19 as
+/// The wallet NFT shelf shipped once and was cut on 2026-07-19 as
 /// one of the two biggest credit sinks on the wallet path — `getNFTsForOwner`
 /// fanned per wallet × per chain on every foreground, for a strip nobody used.
 /// It comes back inverted: nothing is shown until somebody names a collection,
 /// so the recurring read is bounded by a choice rather than by what an airdrop
-/// pushed at you. That is the follow-import ruling (prd §87) in a second place
+/// pushed at you. That is the follow-import ruling in a second place
 /// — when the honest alternative is a firehose, a picker is correct, with
 /// nothing preselected and the person's taps deciding.
 ///
@@ -88,14 +88,14 @@ struct NFTCollection: Identifiable, Sendable, Equatable {
     let count: Int
     let isSpam: Bool
     /// Whether OpenSea has SAFELISTED the collection
-    /// (`openSeaMetadata.safelistRequestStatus`, 2026-08-26, prd §481).
+    /// (`openSeaMetadata.safelistRequestStatus`, 2026-08-26).
     ///
     /// Read for the feed's NFT-origin rule, where it can only ever ADD a row:
     /// safelisting is positive evidence, and its ABSENCE is no evidence at all
     /// (most legitimate collections are not safelisted). Deliberately drawn
     /// NOWHERE in the picker — §387 ruled that a third party's classification
     /// may order that list and never label it, and a "verified" badge beside
-    /// somebody's own collection states a guess as a fact (§83) just as loudly
+    /// somebody's own collection states a guess as a fact just as loudly
     /// as a "spam" one does.
     ///
     /// Defaulted so the memberwise init keeps working for any caller that has
@@ -185,7 +185,7 @@ enum NFTCollectionOrder {
     /// of a real wallet, 81 of 100 contracts were `isSpam`. Without the band, an
     /// A–Z list is 81% airdrops and the collections somebody actually wants are
     /// scattered through them. Nothing is hidden and everything stays pickable —
-    /// the flag reaches ORDER alone, never a filter and never a label (§83, and
+    /// the flag reaches ORDER alone, never a filter and never a label (and
     /// the user's "no junk fold" ruling).
     ///
     /// **Count was the original rank and is now shown but never ranked on.** The

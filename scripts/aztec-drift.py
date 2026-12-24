@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""aztec-drift.py — is Casberi still in step with Aztec? (prd §2012)
+"""aztec-drift.py — is Casberi still in step with Aztec?
 
 Keyless. Asks two things and compares them with what Casberi pins:
 

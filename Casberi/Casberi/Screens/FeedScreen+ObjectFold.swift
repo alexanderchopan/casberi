@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-// ONE ROW PER OBJECT IN WORK AND MEDIA'S READ (prd §1079, §1204, `Model/ObjectFold.swift`).
+// ONE ROW PER OBJECT IN WORK AND MEDIA'S READ (`Model/ObjectFold.swift`).
 //
 // The key is read off a row's link, which is `content` — a heavy column the
 // merged room's query leaves out (`lightColumns`), so reading it in a body
@@ -34,7 +34,7 @@ extension FeedScreen {
             if !objectKeys.isEmpty { objectKeys = [:] }
             return
         }
-        // Media's keys are its Read half's (prd §1204): a video or a song
+        // Media's keys are its Read half's: a video or a song
         // saved twice is two plays, never one object. Home folds both, so
         // one article saved in two apps is one row there (best-wallet spec
         // 44): each source is keyed in its own room.

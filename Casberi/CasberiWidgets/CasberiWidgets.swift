@@ -11,17 +11,17 @@ import ActivityKit
 /// computes anything, none reaches the network, and none can (see
 /// `WidgetPayload`).
 ///
-/// Four widgets (prd §1210, §1881), each a small tile: your newest notes,
+/// Four widgets, each a small tile: your newest notes,
 /// Home's balance with Public and Private, today's Feed as Home's Activity
 /// rows, and the Watchlist (back with §1632; the pinned price went with
-/// Markets, §1529). The Today widget (§877) went with the
+/// Markets). The Today widget went with the
 /// ask (2026-10-01) and the Category widget with §1210. Plus two Control
 /// Center buttons (capture and a Quick Note) and the Live Activities below.
 @main
 struct CasberiWidgets: WidgetBundle {
     var body: some Widget {
         NotesWidget()
-        // The Mac carries no wallet (prd §1893): Notes and Feed only there.
+        // The Mac carries no wallet: Notes and Feed only there.
         #if !targetEnvironment(macCatalyst)
         WalletWidget()
         #endif
@@ -30,7 +30,7 @@ struct CasberiWidgets: WidgetBundle {
         WatchlistWidget()
         #endif
         ComposeControl()
-        // A QUICK NOTE from anywhere (prd §982): Control Center, the Lock
+        // A QUICK NOTE from anywhere: Control Center, the Lock
         // Screen and the Action button, onto the note sheet.
         NoteControl()
         #if !targetEnvironment(macCatalyst)
@@ -144,7 +144,7 @@ struct ComposeControl: ControlWidget {
     }
 }
 
-/// A QUICK NOTE (prd §982) — Apple Notes' Quick Note, for Casberi: one press
+/// A QUICK NOTE — Apple Notes' Quick Note, for Casberi: one press
 /// in Control Center, on the Lock Screen or on the Action button, and the note
 /// sheet is up with the keyboard. The same flag-and-activation door as
 /// `OpenComposerIntent` (`note.request`, drained by `RootShell` on

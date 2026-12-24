@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import SwiftData
 
-/// Privy's live door (prd §803c) — the half that touches the Keychain, the
+/// Privy's live door — the half that touches the Keychain, the
 /// network and the corpus. The parse, the URLs and everything measured are in
 /// `PrivyHomeFeed`.
 ///
@@ -49,7 +49,7 @@ final class PrivyHomeStore {
     static let shared = PrivyHomeStore()
 
     private static let appsKey = "privy.home.apps.v1"
-    /// v2 (§803j): every v1 balance was read under the Wallet seat's $1.99
+    /// v2: every v1 balance was read under the Wallet seat's $1.99
     /// floor and says $0 for a wallet holding $1.37, so none of it is kept —
     /// a new key means every wallet is read again, 30 a pass.
     /// v3: v2 could hold the demo's zeros, stored as real reads.
@@ -137,7 +137,7 @@ final class PrivyHomeStore {
         noteShownTotal()
     }
 
-    /// **WHAT YOUR APP WALLETS HELD, OVER TIME (prd §1194).** The Wallet's
+    /// **WHAT YOUR APP WALLETS HELD, OVER TIME.** The Wallet's
     /// Privy page leads with its balance and a line, as an address does; the
     /// line is this series, one point per read that moved the total
     /// (`RoomValueHistory`), because no address of yours is watched for it.
@@ -194,7 +194,7 @@ final class PrivyHomeStore {
     func setHidden(_ ref: String, _ isHidden: Bool) {
         if isHidden { hidden.insert(ref) } else { hidden.remove(ref) }
         recompute()
-        // The total's members changed: the line starts again (§1194).
+        // The total's members changed: the line starts again.
         RoomValueHistory.forget(room: PrivyHomeFeed.source, address: Self.historyKey)
         noteShownTotal()
         if let data = try? JSONEncoder().encode(hidden) { DefaultsWrite.set(data, forKey: Self.hiddenKey) }
@@ -256,7 +256,7 @@ enum PrivyHomeLive {
 
     /// Lands one row per app and reads the wallets' balances. nil = couldn't
     /// run; otherwise how many apps are new. Only a refusal clears the
-    /// session (§711).
+    /// session.
     @MainActor
     @discardableResult
     static func refresh(context: ModelContext, now: Date = .now) async -> Int? {
@@ -264,7 +264,7 @@ enum PrivyHomeLive {
             lastFailure = .noSession
             return nil
         }
-        // The demo reaches nothing (§483): no Privy read, no chain read.
+        // The demo reaches nothing: no Privy read, no chain read.
         guard !DemoMode.isActive else {
             lastFailure = .unreachable
             return nil
@@ -404,7 +404,7 @@ enum PrivyHomeLive {
         var indexed: [Thing] = []
         for app in apps {
             let ref = PrivyHomeFeed.ref(app)
-            // The row's `content` is its DOOR (prd §912): the app's own site,
+            // The row's `content` is its DOOR: the app's own site,
             // else the wallet's explorer page. The wallet line the row draws
             // comes from the store by ref (`PrivyAppRow`), not from here.
             let door = PrivyHomeFeed.door(app)
@@ -467,7 +467,7 @@ enum PrivyHomeLive {
 
     /// Clears the activity landed for apps whose wallet list shrank, and marks
     /// their remaining wallets unread so the next pass reads them again from
-    /// the app's own wallet (§803j). Only `privy:tx:<appID>:` rows — never an
+    /// the app's own wallet. Only `privy:tx:<appID>:` rows — never an
     /// app row, and never another app's.
     @MainActor
     private static func clearActivity(of appIDs: [String], apps: [PrivyHomeFeed.App],
@@ -494,7 +494,7 @@ enum PrivyHomeLive {
     /// What moved in the wallets `PrivyHomeFeed.activityTargets` picks, off the
     /// Wallet seat's own Zerion transfer read. One row per leg, dated when it
     /// was mined, so money arriving notifies through the Wallet digest's own
-    /// `moneyIn` rule (§770) and old history files into the past. A leg Zerion
+    /// `moneyIn` rule and old history files into the past. A leg Zerion
     /// could not price, or worth under a cent, is not landed: on an embedded
     /// wallet nobody watches, an unpriced token is almost always a spam drop.
     @MainActor
@@ -521,8 +521,8 @@ enum PrivyHomeLive {
                                               received: transfer.received, symbol: transfer.symbol)
                 guard !existing.contains(ref) else { continue }
                 // The other side by name where one is already known — a
-                // watched wallet's label, a known contract — never a lookup
-                // (prd §912). The door is the chain's own transaction page,
+                // watched wallet's label, a known contract — never a lookup.
+                // The door is the chain's own transaction page,
                 // through `WalletIngest`'s one explorer table.
                 let who = transfer.counterparty.flatMap(WalletIngest.knownLabel(for:))
                 let door = WalletIngest.explorerURL(forNetwork: transfer.network)
@@ -586,7 +586,7 @@ enum PrivyHomeLive {
                 }
             }
             // Which accounts are the app's OWN wallet and which are a wallet
-            // the person brought (§803j): every account's `type` and key set,
+            // the person brought: every account's `type` and key set,
             // tallied; how many apps share one address; and how many of the
             // addresses are watched in Wallet. Counts and machine words only.
             if let user = (json as? [String: Any])?["user"] as? [String: Any],

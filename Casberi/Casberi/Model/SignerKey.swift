@@ -3,7 +3,7 @@ import Security
 import LocalAuthentication
 import P256K
 
-/// The key that can sign and can never spend (prd §425, `docs/specs/signer-spec.md`
+/// The key that can sign and can never spend (`docs/specs/signer-spec.md`
 /// §4/§6) — a secp256k1 key born on this phone, gated behind Face ID, never
 /// exported, and useful only because a Safe whose threshold is 2 or more will
 /// not execute on one signature.
@@ -50,7 +50,7 @@ enum SignerKey {
     /// is re-pasted; this key deleted by mistake is an ON-CHAIN transaction
     /// by somebody else's wallet (`swapOwner`) before the Safe can be used
     /// again. So it gets its own verb, in the Data tray, with that sentence
-    /// attached (§9).
+    /// attached.
     private static let service = "com.casberi.app.signer"
     private static let account = "safe-cosigner-v1"
 
@@ -239,7 +239,7 @@ enum SignerKey {
     }
 
     /// Deletes the key and forgets the address. The caller owns the sentence
-    /// that must accompany it (§9): the other owners should `swapOwner` this
+    /// that must accompany it: the other owners should `swapOwner` this
     /// address out first, or the Safe is one signature short forever.
     static func delete() {
         let query: [String: Any] = [

@@ -1,6 +1,6 @@
 import Foundation
 
-/// SIMPLEFIN — THE PURE HALF (prd §1663). Everything the seat decides about a
+/// SIMPLEFIN — THE PURE HALF. Everything the seat decides about a
 /// token or a payload, with no network and no store, so
 /// `scripts/simplefin-selftest.sh` compiles this file WHOLE and drives it off
 /// the shapes measured on 2026-11-02.
@@ -31,7 +31,7 @@ import Foundation
 /// **What was NOT seen**, because the demo has none: a credit card's
 /// (negative) balance, a pending transaction, a custom-currency URL, a
 /// `con.auth` error, a 402, and whether a real bank's rows carry `mcc` at all.
-/// The seat says what it does with each rather than guessing (§780b).
+/// The seat says what it does with each rather than guessing.
 enum SimpleFINShape {
     static let source = "SimpleFIN"
 
@@ -143,7 +143,7 @@ enum SimpleFINShape {
         var pending: Bool
         /// A merchant category code, present on a card purchase. The one sign
         /// the bridge gives that money went to a SHOP rather than to another
-        /// account of yours (prd §1663).
+        /// account of yours.
         var mcc: String?
     }
 
@@ -328,7 +328,7 @@ enum SimpleFINShape {
         }
     }
 
-    /// Facet tags (§308). `Purchase` and `Refund` are what Spending and
+    /// Facet tags. `Purchase` and `Refund` are what Spending and
     /// Subscriptions read: a shop's charge and a shop's credit, never a
     /// transfer between your own accounts, which would count a card's spend
     /// twice — once on the card and again as the payment off checking.

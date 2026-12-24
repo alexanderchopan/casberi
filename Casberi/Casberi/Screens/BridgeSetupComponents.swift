@@ -16,7 +16,7 @@ func recentBridgeThings(source: String, context: ModelContext) -> [Thing] {
     return (try? context.fetch(descriptor)) ?? []
 }
 
-// `BridgeSetupMode` — the closed set of ways a bridge connects (§315) — moved
+// `BridgeSetupMode` — the closed set of ways a bridge connects — moved
 // to `Model/BridgeCatalog.swift` in §653, where the catalogue row derives its
 // verb from it and the Foundation-only harnesses can compile it.
 
@@ -59,7 +59,7 @@ extension View {
 
 
 /// THE DOOR AND ITS FOOTER — the trip to the other site, as a row and the
-/// lines under it (prd §708, 2026-09-12; it was ONE FILLED CARD from §640b).
+/// lines under it (2026-09-12; it was ONE FILLED CARD from §640b).
 ///
 /// §640b drew the over-there / here split as a filled shape, and the user's
 /// verdict on the built page was that the gray boxes "look bolted on and
@@ -72,7 +72,7 @@ extension View {
 /// group above it. Everything in the footer happens on the provider's site;
 /// everything below it is a row on the page you are standing on.
 ///
-/// The door keeps its ADDRESS (§613): the verb says what you get, the host
+/// The door keeps its ADDRESS: the verb says what you get, the host
 /// trails it, and it stays on the control so the door is checkable against
 /// the address bar it opens.
 ///
@@ -97,7 +97,7 @@ struct BridgeSetupCard<Door: View>: View {
     }
 }
 
-/// The steps that remain after the door (prd §218, 2026-07-25).
+/// The steps that remain after the door (2026-07-25).
 ///
 /// Every keyed bridge's setup used to open with "Open &lt;url&gt;…" set in body
 /// text inside a card under a gray "Get your token" label — an instruction to
@@ -119,12 +119,12 @@ struct BridgeStepLines: View {
     var inCard = false
     /// The number the first line wears — 2 when a door did step one.
     var startingAt = 2
-    /// Off when what's left after the door isn't a SEQUENCE (prd §220): a lone
+    /// Off when what's left after the door isn't a SEQUENCE: a lone
     /// bold "2" under an unnumbered button sends the eye hunting for a missing
     /// 1, and one instruction was never a series of steps.
     var numbered = true
 
-    /// NO TICKS (prd §729, user: "why do we even need those checks no body is
+    /// NO TICKS (user: "why do we even need those checks no body is
     /// going to check them"). The 2026-08-04 delight pass turned a done step's
     /// numeral into a green check, counted from what the screen could observe
     /// — a door tapped, a field with text. Nobody ticks these lines and the
@@ -158,7 +158,7 @@ struct BridgeStepLines: View {
                             .foregroundStyle(DS.textTertiary)
                             .frame(width: 13, alignment: .trailing)
                     }
-                    // 15pt inside an act too (prd §729, user: "subtext seems
+                    // 15pt inside an act too (user: "subtext seems
                     // unnecessarily small"). §640 dropped it to 13 because
                     // three steps out-weighed the rows they explained; the
                     // answer to that was fewer words, not smaller ones.
@@ -170,7 +170,7 @@ struct BridgeStepLines: View {
                 }
             }
         }
-        // A FOOTER RUNS IN ITS ROW'S OWN COLUMN (prd §708) — inset to the
+        // A FOOTER RUNS IN ITS ROW'S OWN COLUMN — inset to the
         // title column, where `DSSlabNote` and `DSCheckList` already sit,
         // because these lines explain the DOOR ABOVE THEM and text starting
         // at the margin under a column of discs draws a second left edge.
@@ -210,7 +210,7 @@ struct FacePile: View {
 /// result in confirm green (or attention red when it failed). Proof counts
 /// up ("3 games in" earns its number); failure knocks sideways once.
 ///
-/// **The outcome is ONE value** (`BridgeProof`, prd §608). It used to be a
+/// **The outcome is ONE value** (`BridgeProof`). It used to be a
 /// `String?` beside a `Bool` saying whether that string was a failure, and
 /// §252 caught five screens passing a hardcoded `false` while assigning real
 /// failures into the string — a network error rendered in confirm green,
@@ -226,13 +226,13 @@ struct BridgeSyncStatusRows: View {
     /// "these people arrived," not "a number arrived" (delight 2026-07-14).
     var faces: [String] = []
     var faceFallback: String = ""
-    /// Re-runs the read that just failed (prd §717). "Try again" used to be
+    /// Re-runs the read that just failed. "Try again" used to be
     /// prose inside the failure line with nothing to tap; when a screen passes
     /// this, a `.failed` proof draws a "Try again" door directly under the
     /// line. Nil where the failure already brings its own retry back (a
     /// Connect slab reappearing), and never drawn for a non-failure.
     var retry: (() -> Void)? = nil
-    /// Inset to the title column inside an act (prd §640).
+    /// Inset to the title column inside an act.
     @Environment(\.accountAct) private var accountAct
     @Environment(\.accountActInset) private var actInset
     @State private var shakes = 0

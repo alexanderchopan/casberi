@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **LENT, IN HOLDINGS (prd §1674, §1695).** Over Private: a head, "Lent", with
+/// **LENT, IN HOLDINGS.** Over Private: a head, "Lent", with
 /// what is lent in dollars, then one row per market with something in it —
 /// "USDC" over "Base · 5.1% on Aave", its worth in dollars trailing (the
 /// head already says lent). The head opens
@@ -11,13 +11,13 @@ import SwiftUI
 /// included, so the figure grows between reads; the rate is Aave's today.
 extension FeedScreen {
 
-    /// **LENT MONEY STANDS IN PUBLIC (prd §1718, option B; retires §1695's
+    /// **LENT MONEY STANDS IN PUBLIC (option B; retires §1695's
     /// Lent head).** Lent is a fact on a row, not a section: private money
     /// is lent too (on Aave inside Privacy Pools), so a "Lent" section could
     /// never hold all of it. What Aave holds for you on the open chain is
     /// listed among the public rows by worth, each line saying so ("Base ·
     /// 5.1% on Aave"); the Public head's figure counts it (`standing`, a last
-    /// reading included, §1697). nil when nothing here is yours to lend.
+    /// reading included). nil when nothing here is yours to lend.
     var walletLentStanding: (lend: LendMove, account: String, rows: [AaveLend.Market], roundUps: String?)? {
         guard AaveLend.on, selectedSeat == nil, !walletOnFollowing,
               selectedWallet.map(YourAccountDemo.isYours) ?? true, let account = YourAccountDemo.shownAddress else { return nil }
@@ -26,16 +26,16 @@ extension FeedScreen {
         return (lend, account, rows, lend.roundUps != "0" ? lend.roundUps : nil)
     }
 
-    /// One row of Public (prd §1718, §1973): a token held idle on one
+    /// One row of Public: a token held idle on one
     /// network, a token lent there, or Round-ups; sorted together by worth
     /// under their network.
     enum PublicRow: Identifiable {
-        /// What you hold of one token on one network (prd §1973 item 4): its
+        /// What you hold of one token on one network: its
         /// dollars and count there; the tap still opens the whole token.
         case held(WalletPortfolio.Position, network: String, usd: Double, amount: Double?)
         case lent(AaveLend.Market)
         case roundUps(String)
-        /// AZTEC asked back from Olla (prd §1970): waiting, or ready to claim.
+        /// AZTEC asked back from Olla: waiting, or ready to claim.
         case ollaBack(units: String, ready: Bool)
         /// What Aave holds that no market row says yet: the last reading,
         /// while this launch's read has not answered, drawn as the token of
@@ -57,7 +57,7 @@ extension FeedScreen {
         let place: HomePlace
         let rows: [PublicRow]
         /// Each row's dollars, beside `rows`: what folds is the small ones
-        /// (`HoldingsAssets.foldIndex`, prd §2015).
+        /// (`HoldingsAssets.foldIndex`).
         let usds: [Double]
         /// Tokens left to "See all" (the cap, `publicNetworkCap`).
         let cut: Bool
@@ -70,7 +70,7 @@ extension FeedScreen {
     /// The network ids Aave's markets sit on, as a part's key names them.
     static let lentNetworkIDs: [Int: String] = [8453: "base-mainnet", 1: "eth-mainnet"]
 
-    /// **PUBLIC BY NETWORK (prd §1973 item 4; user, 2026-11-25: "i think we
+    /// **PUBLIC BY NETWORK (user, 2026-11-25: "i think we
     /// should do it by network bc it gets hard to process mentally", "look
     /// how organized private looks").** Each network Home lists, in Home's
     /// order, under Home's line (`homePublicPlaces`); under it what you hold
@@ -106,7 +106,7 @@ extension FeedScreen {
         var cut: Set<String> = []
         for (network, rows) in by {
             let sorted = rows.sorted { $0.usd > $1.usd }
-            // Uncapped (prd §2015): Holdings caps the rows over $10 itself
+            // Uncapped: Holdings caps the rows over $10 itself
             // and folds the rest; All counts every one.
             guard let cap else { by[network] = sorted; continue }
             if sorted.count > cap { cut.insert(network) }
@@ -161,13 +161,13 @@ extension FeedScreen {
         }
     }
 
-    /// **ROUND-UPS, IN HOLDINGS (prd §1690).** Its own row in Public, never
+    /// **ROUND-UPS, IN HOLDINGS.** Its own row in Public, never
     /// one of its markets: "Round-ups" over "Base · $6.20 of $10 · Aave", the
     /// dollars trailing. What it holds is set aside, earning, and moves into
     /// your private balance at the figure the line names.
     func walletRoundUpsRow(_ units: String, mask: String?) -> some View {
         let figure = mask ?? WalletValue.exactMoney(RoundUpsPot.dollars(units))
-        // Under Base the row is one fact (prd §2046); its own page says the rest.
+        // Under Base the row is one fact; its own page says the rest.
         let state = String(localized: "Round-ups")
         let holding = walletRoundUpsHolding(units, mask: mask)
         return Button { walletOpenHolding(holding) } label: {
@@ -188,7 +188,7 @@ extension FeedScreen {
         let at = RoundUpsPot.targetWords
         // Worded as a lent row is ("Base · 5.1% on Aave", prd §1718: network
         // · fact · place): both are Aave on Base.
-        // **A USDC ROW (prd §1973 item 8):** the token on top, Round-ups the
+        // **A USDC ROW:** the token on top, Round-ups the
         // fact: "USDC 3.78" over "Base · Round-ups, $3.78 of $10 · Aave".
         let pot = mask == nil ? String(localized: "Round-ups, \(RoundUpsPot.figure(units)) of \(at)") : String(localized: "Round-ups")
         let full = ["Base", pot, "Aave"].joined(separator: " · ")
@@ -213,7 +213,7 @@ extension FeedScreen {
         .contentShape(Rectangle())
     }
 
-    /// **AZTEC ON ITS WAY BACK FROM OLLA (prd §1970):** "AZTEC On its
+    /// **AZTEC ON ITS WAY BACK FROM OLLA:** "AZTEC On its
     /// way" while the queue holds it, "Ready to claim" in the
     /// attention ink once it can be claimed; a tap opens Withdraw on Olla,
     /// which claims what is ready.
@@ -345,8 +345,8 @@ extension FeedScreen {
         // Unpriced, the amount alone: the row's title names the token.
         let figure = mask ?? usd.map(WalletValue.exactMoney)
             ?? WalletValue.held(NSDecimalNumber(decimal: (Decimal(string: units) ?? 0) / pow(10, m.decimals)).doubleValue)
-        // A rate is said one way on Holdings, as the private rows say it
-        // (prd §2029): "Base · 5.1% on Aave"; the rate unread, "Base · Aave".
+        // A rate is said one way on Holdings, as the private rows say it:
+        // "Base · 5.1% on Aave"; the rate unread, "Base · Aave".
         let state = [m.network, Self.lentRate(m, lend: lend) ?? m.placeName].joined(separator: " · ")
         // Its page, Withdraw and Deposit on it (user, 2026-11-21): a tap
         // never jumps straight into Move.

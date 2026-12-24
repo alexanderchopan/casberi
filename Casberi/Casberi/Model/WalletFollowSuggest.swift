@@ -1,7 +1,7 @@
 import Foundation
 
-/// Who the Wallet's Follow tray offers before you type (prd §1090), Social's
-/// "Near you" carried over (§1086): the addresses your own money already
+/// Who the Wallet's Follow tray offers before you type, Social's
+/// "Near you" carried over: the addresses your own money already
 /// moves with, then the names in your book you don't follow.
 ///
 /// Foundation-only by design: `scripts/wallet-makeover-selftest.sh` compiles
@@ -52,7 +52,7 @@ enum WalletFollowSuggest {
     static let limit = 6
 
     /// Kinds that never hold your money with you: a contract is machinery,
-    /// a key signs for an account and holds nothing (prd §294).
+    /// a key signs for an account and holds nothing.
     static let neverOffered: Set<String> = ["contract", "key"]
 
     /// The comparison key: hex case-folds, everything else (Solana, Bitcoin)

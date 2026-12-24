@@ -30,7 +30,7 @@ import SwiftUI
 ///
 /// **The line appears on the SECOND reading, never the first.** One point is
 /// not a history, and a flat line drawn from it would claim a stretch of
-/// stability nobody observed (§83). Until then the crown says so itself.
+/// stability nobody observed. Until then the crown says so itself.
 struct RoomHomeCrown: View {
     /// Oldest first. `usd` carries the room's own unit — see
     /// `RoomValueHistory`.
@@ -41,7 +41,7 @@ struct RoomHomeCrown: View {
     /// How this room spells a number, rounded and exact.
     var format: (Double) -> String = { WalletValue.money($0) }
     var exactFormat: (Double) -> String = { WalletValue.exactMoney($0) }
-    /// The change line's short spelling (prd §920) — two places where the
+    /// The change line's short spelling — two places where the
     /// crown draws four. nil takes `exactFormat`.
     var changeFormat: ((Double) -> String)? = nil
     /// Shown when there is no series at all — a room that has read nothing yet
@@ -55,7 +55,7 @@ struct RoomHomeCrown: View {
     /// which is how much room it has; the chrome above and below the line is
     /// this view's own business, because this view is what draws it.
     var box: CGFloat = DSRoomChassis.visualSlot
-    /// **THE CHIPS ARE PART OF THE CHROME WHEN THEY DRAW (prd §688).** They
+    /// **THE CHIPS ARE PART OF THE CHROME WHEN THEY DRAW.** They
     /// are not always offered — a record with one honest window draws none
     /// (§83's dead control) — so the budget asks rather than reserving space
     /// that is usually empty.
@@ -93,13 +93,13 @@ struct RoomHomeCrown: View {
                 chart: w.chart,
                 caption: caption,
                 captionAddress: captionAddress,
-                // An empty caption takes no row (prd §953), as on the Wallet.
+                // An empty caption takes no row, as on the Wallet.
                 hidesEmptyCaption: true,
                 format: format,
                 exactFormat: exactFormat,
                 changeFormat: changeFormat,
                 // The window as words, dated from the first sample the line
-                // draws (prd §920).
+                // draws.
                 window: w.word,
                 chartHeight: chartHeight(chips: w.offered.count > 1),
                 ranges: w.offered,

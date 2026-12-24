@@ -1,6 +1,6 @@
 import Foundation
 
-/// **WHAT A GITHUB EVENT SAYS** (prd §909, 2026-09-24 — user feedback, off the
+/// **WHAT A GITHUB EVENT SAYS** (2026-09-24 — user feedback, off the
 /// GitHub room: *"Can we read more relevant data to the pull requests and
 /// branches? Just titles and tap to open the whole with body?"*).
 ///
@@ -101,7 +101,7 @@ enum GitHubEventShape {
             let merged = (pr["merged"] as? Bool) == true
                 || string(pr["merged_at"]) != nil
             // The pull request is the object; the verb and the repo are its
-            // qualifier, on the line under it (`TitleSeam`, prd §915).
+            // qualifier, on the line under it (`TitleSeam`).
             return Row(title: TitleSeam.join(title, "\(verb(action, merged: merged)) · \(repo)"),
                        url: string(pr["html_url"]) ?? home,
                        body: string(pr["body"]).map(clamp))

@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi Safe Client Gateway self-test — the translation between Safe's two
-# dialects (prd §789b):
+# dialects:
 #
 #   Casberi/Casberi/Model/SafeGatewayShape.swift   (compiled whole; since prd
 #                                                  §1249 also the executed
@@ -65,7 +65,7 @@ wiring() {
   grep -qF "$GATEWAY_HOST" "$1" \
     || { echo "✗ SafeBridge no longer reads $GATEWAY_HOST — the reads went back to the exhausted pool"; return 1; }
   ! grep -qF "$TXSERVICE_HOST" "$1" \
-    || { echo "✗ SafeBridge names $TXSERVICE_HOST — every READ moved to the gateway (prd §789b); only SafeSigner's one POST may stay"; return 1; }
+    || { echo "✗ SafeBridge names $TXSERVICE_HOST — every READ moved to the gateway; only SafeSigner's one POST may stay"; return 1; }
   # The old tx-service paths do not survive against the new host: the gateway
   # has no /multisig-transactions/ read and its safe path takes no trailing /.
   ! grep -qF 'multisig-transactions' "$1" \
@@ -84,12 +84,12 @@ grep -qF "$TXSERVICE_HOST" "$S" \
 # …and since prd §1249 the confirmation is offered to the gateway FIRST, in the
 # body this harness pins below; the transaction service is the second door.
 grep -qF 'SafeGatewayShape.confirmationBody(signature: signature)' "$S" \
-  || { echo "✗ SafeSigner no longer sends the gateway confirmation body this harness pins (prd §1249)"; exit 1; }
+  || { echo "✗ SafeSigner no longer sends the gateway confirmation body this harness pins"; exit 1; }
 grep -qF '/transactions/\(ready.safeTxHash)/confirmations"' "$S" \
-  || { echo "✗ SafeSigner no longer offers the confirmation to the gateway's addConfirmation (prd §1249)"; exit 1; }
+  || { echo "✗ SafeSigner no longer offers the confirmation to the gateway's addConfirmation"; exit 1; }
 # The history read is the bridge's, on the gateway, first page only.
 grep -qF '/transactions/history")' "$B" \
-  || { echo "✗ SafeBridge no longer reads the gateway's executed history (prd §1249)"; exit 1; }
+  || { echo "✗ SafeBridge no longer reads the gateway's executed history"; exit 1; }
 
 # The gateway is a host this app reaches, so the privacy screen has to say so.
 grep -qF "$GATEWAY_HOST" "$REACH" \
@@ -136,7 +136,7 @@ check(SafeGatewayShape.detail(json("""
 """)).map { $0.owners == ["0xaa","0xbb"] && $0.guardAddr == nil && $0.nonce == 5 } == true,
       "a bare-string body reads identically, and the ZERO guard is also no guard")
 
-// A body we did not understand is not an empty Safe (prd §83).
+// A body we did not understand is not an empty Safe.
 check(SafeGatewayShape.detail(json(#"{"threshold":2,"owners":[]}"#)) == nil,
       "a body with no owners is unreadable, NOT a Safe with nobody on it")
 check(SafeGatewayShape.detail(json(#"{"error":"nope"}"#)) == nil, "an error body is not a config")
@@ -194,7 +194,7 @@ check(row?["operation"] as? Int == 1, "operation 1 (DELEGATECALL) survives — a
 check(row?["value"] as? String == "0", "value stays a string, which is what amountField expects")
 check(row?["nonce"] as? Int == 2, "the nonce is on the row, not nested, where transaction(from:) reads it")
 check((row?["dataDecoded"] as? [String: Any])?["method"] as? String == "multiSend",
-      "the decoded call rides along — this is what the list could NOT give us (§652)")
+      "the decoded call rides along — this is what the list could NOT give us")
 check(row?["safeTxHash"] as? String == "0xeb6ead7a1283a706a527abd3f0366c65135bf3829065de81eb4c214007ad9770",
       "the service's own hash claim, which SafeSigner re-encodes and refuses on mismatch")
 check(row?["gasToken"] as? String == "0x0000000000000000000000000000000000000000",
@@ -397,7 +397,7 @@ if [[ "${1:-}" == "--self-test" ]]; then
   # no id yields no ENTRY, so that is what is broken here.
   mutate_shape 's/!id\.isEmpty\s*\n(\s*)else \{ return nil \}/!id.isEmpty\n$1else { return "" }/' \
                "LABEL and CONFLICT_HEADER rows counted as queued transactions"
-  # An unreadable body folded into an empty answer (prd §83 / §789).
+  # An unreadable body folded into an empty answer.
   mutate_shape 's/guard !owners\.isEmpty else \{ return nil \}//' \
                "a body with no owners returned as a Safe with nobody on it"
 

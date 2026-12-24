@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""uniswap-v4-pools.py — measure the Uniswap v4 pools Swap pins (prd §1678, §1680, §1682).
+"""uniswap-v4-pools.py — measure the Uniswap v4 pools Swap pins.
 
-Swap asks every pool it knows itself (prd §1542): no indexer, no quote
+Swap asks every pool it knows itself: no indexer, no quote
 service. A v4 pool is a key (two tokens, a fee, a tick spacing, a hook), not a
 factory's address, and the account's own nodes cannot list keys (Base's public
 nodes refuse wide log reads, Robinhood's caps them at 10M blocks). So the keys

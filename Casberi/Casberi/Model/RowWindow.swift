@@ -5,7 +5,7 @@ import Foundation
 /// back.
 ///
 /// **A LIST'S ROW COUNT IS A COST A SHEET DRAG PAYS, AND BUILD 539 DIED OF IT
-/// (crash report 2026-09-08, prd §657).** A `0x8BADF00D` scene-update watchdog
+/// (crash report 2026-09-08).** A `0x8BADF00D` scene-update watchdog
 /// — "exhausted real (wall clock) time allowance of 10.00 seconds",
 /// `ProcessVisibility: Background`, 10.358s of application CPU at **16%**. The
 /// faulting stack is a finger:
@@ -49,7 +49,7 @@ enum RowWindow {
 
     /// The rows to draw, and whether any were held back. `more` is false when
     /// the list exactly fills the budget: there is nothing behind it, so an
-    /// opener would be a control that reveals nothing (design law, §83).
+    /// opener would be a control that reveals nothing (design law).
     static func slice<T>(_ rows: [T], steps: Int) -> (shown: [T], more: Bool) {
         let budget = budget(steps: steps)
         guard rows.count > budget else { return (rows, false) }

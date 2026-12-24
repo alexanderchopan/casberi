@@ -3,7 +3,7 @@ import SwiftUI
 import SwiftData
 import ImageIO
 
-/// One decoded copy of a row's OWN stored pixels (prd §626, 2026-09-06),
+/// One decoded copy of a row's OWN stored pixels (2026-09-06),
 /// decoded OFF the main thread and forgotten per row (2026-09-08).
 ///
 /// **The cost this removes, and where it was found.** Five view builders read

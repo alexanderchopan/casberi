@@ -64,7 +64,7 @@ cd "$(dirname "$SELF")/.."
 # concurrent session's `git add -A` landing in that moment publishes the
 # mutation under someone else's commit message. Copies remove the window
 # entirely rather than narrowing it.
-# FeedScreen is split across files (prd §718); the unmutated pass reads the room
+# FeedScreen is split across files; the unmutated pass reads the room
 # as ONE text, and the mutation pass copies that text, so both see every half.
 if [[ -n "${ROOM_PERF_FEED:-}" ]]; then
   FEED="$ROOM_PERF_FEED"
@@ -174,8 +174,8 @@ check "anniversary still derived in the body" \
 #     This is the cost removal itself; without it the memo is dead weight and
 #     every swipe pays exactly what it paid before, with a cache beside it
 #     saying otherwise.
-# `leaderboard` left this list with the ranked board itself (prd §723), and
-# `mosaic` with the art wall (prd §832).
+# `leaderboard` left this list with the ranked board itself, and
+# `mosaic` with the art wall.
 for field in topicMap distribution; do
   check "shapedSections reads heads?.$field" \
         "$FEED" "heads\?\.$field" yes
@@ -190,7 +190,7 @@ check "shapedSections no longer calls sourceHead(visible) inline" \
 #     `.live`-filtered — liveness corollary 6, and the reason the audit's own
 #     check 6 exists. A perf change that moves a fetch is always also a
 #     liveness change.
-#     AMENDED 2026-09-04 (prd §600): the read moved to `fullRoomRows`, so the
+#     AMENDED 2026-09-04: the read moved to `fullRoomRows`, so the
 #     `.live` filter moved with it — onto the fallback it is handed and onto its
 #     own return. The invariant is unchanged and now has two sites, both pinned;
 #     a guarded function that moves takes its guard with it.
@@ -202,7 +202,7 @@ check "fullRoomRows filters .live before it hands rows back" \
 # A6. THE ROOM HAS NO NARROWING LEFT, and the guard is that none comes back.
 #     Two helpers have now held this slot and both were deleted with the room
 #     they scoped: `x402Scoped` with the Circle x402 seat (2026-09-06), and
-#     `roomScoped` with the ranked board that was its only control (prd §723).
+#     `roomScoped` with the ranked board that was its only control.
 #     The rule they encoded still stands for whatever comes third — ONE
 #     narrowing rule, shared by the rows and the head, because two spellings of
 #     one scope is how a head ends up describing rows the reader filtered away.
@@ -290,7 +290,7 @@ task_body="$(perl -0777 -ne 'print $1 if /\.task\(id: headKey\) \{(.*?)\n       
 if print -r -- "$task_body" | grep -Eq 'guard rowBudget == nil else \{ return \}'; then
   ok "the head task declines while rowBudget is set"
 else
-  fail "the head task does NOT decline while rowBudget is set (§83: a head over a truncated room)"
+  fail "the head task does NOT decline while rowBudget is set (a head over a truncated room)"
 fi
 # …and it must come BEFORE the computation, not merely appear in the file.
 if print -r -- "$task_body" \
@@ -314,7 +314,7 @@ if print -r -- "$net_all" | grep -Eq 'guard rowBudget == nil else \{ return \}';
 else
   fail "the All-room staleness net does NOT decline while rowBudget is set"
 fi
-# The two anchors may now have LINES BETWEEN THEM (§623, 2026-09-06 — a
+# The two anchors may now have LINES BETWEEN THEM (2026-09-06 — a
 # `#if DEBUG` roomNet| log sits in the gap). What this guard is actually
 # asserting is that the decline comes FIRST, before the net does any work, so
 # the gap is allowed but must contain no fetch: `[^\n]*\n` repeated, with a
@@ -366,7 +366,7 @@ fi
 
 # B5. The bound applies to the rooms that can be enormous, and the All room's
 #     own ceiling still wins when both are present.
-# AMENDED 2026-09-04 (prd §600), not loosened: the source room took a PERMANENT
+# AMENDED 2026-09-04, not loosened: the source room took a PERMANENT
 # ceiling that day, so the transient budget is now the lower of the two rather
 # than the only bound. The invariant is unchanged — the budget must still reach
 # the descriptor — and the new spelling proves strictly more, since `min` also
@@ -390,7 +390,7 @@ else
 fi
 
 # B7. THE LIFT WAITS FOR A STILL HAND, AND THE FLAG IT WAITS ON CANNOT STICK
-#     (prd §658, amended 2026-09-09 — user: "the nav bar is now very laggy").
+#     (amended 2026-09-09 — user: "the nav bar is now very laggy").
 #     The release polls `ShellChrome.scrolling`; the observer that writes it
 #     only ever sees its own screen's phases, and a screen swapped out
 #     mid-deceleration never reports `.idle`. Left set, the flag held EVERY
@@ -398,7 +398,7 @@ fi
 #     build landing three seconds after arrival under whatever the finger was
 #     doing. Each check below is one door the flag is cleared through, or the
 #     dock's own hold on the lift.
-# THE FEED'S CAP DOES NOT APPLY TO THE DOCK (prd §725, 2026-09-13 — user: "the
+# THE FEED'S CAP DOES NOT APPLY TO THE DOCK (2026-09-13 — user: "the
 # dock sometimes freezes when scrolling back and forth"). `stillnessCapMs` is
 # §83's trade for a person reading the ROOM, who can see its head go stale;
 # a person flicking the dock can see nothing of the kind, and at three
@@ -424,10 +424,10 @@ else
   fail "GestureGate.swift is missing"
 fi
 # The resting snapshot (`captureRestingLook`, a synchronous `drawHierarchy`
-# of the whole window 900ms after a landing) is DELETED with its only reader
-# (prd §898): the swipe's cover draws the next room's name on the brand
+# of the whole window 900ms after a landing) is DELETED with its only reader:
+# the swipe's cover draws the next room's name on the brand
 # ground, not a picture of the room. Nothing else may bring the draw back.
-check "no resting snapshot is taken (prd §898)" "$MAIN" 'drawHierarchy|RoomSnapshots\.capture' no
+check "no resting snapshot is taken" "$MAIN" 'drawHierarchy|RoomSnapshots\.capture' no
 checkm "a room change clears the scroll flag for the arriving room" \
        "$MAIN" 'private func land\(_ target: String[^)]*\) \{(?:(?!\n    \}).)*chrome\.scrolling = false' yes
 if [[ -f "$CHROME" ]]; then
@@ -447,10 +447,10 @@ fi
 if [[ -f "$CHIPS" ]]; then
   check "the strip reports its own scroll phase to the dock flag" \
         "$CHIPS" 'viewport\.moving = phase != \.idle' yes
-  # A finger DRAGGING the strip is its scroll phase (2026-09-09, prd §660) —
+  # A finger DRAGGING the strip is its scroll phase (2026-09-09) —
   # the separate touch tracker that used to report it was the never-recognising
   # UIKit recognizer, deleted with the catcher. The scrub that was the flag's
-  # other half is DELETED too (prd §662h), so the flick is the whole fact.
+  # other half is DELETED too, so the flick is the whole fact.
   check "the dock flag is the flick, and only the flick (the scrub is gone)" \
         "$CHIPS" 'let busy = viewport\.moving$' yes
   # §725 review: a strip that leaves mid-flick clears its flag, as the feed's
@@ -462,7 +462,7 @@ else
 fi
 
 # B8. A ROW MET BY SCROLLING ARRIVES AT REST, AND THE MENU IS BUILT ON PRESS
-#     (prd §661, 2026-09-09 — user: "it's not great on scrolling"). Three
+#     (2026-09-09 — user: "it's not great on scrolling"). Three
 #     costs inside the scroll's own frames, each build-green and each drawing
 #     a room that looks right: the row's context menu derived its verbs per
 #     row build (a `content` fault plus a detector pass in the All room);
@@ -490,14 +490,14 @@ checkm "the row's verbs are derived when the menu rises, not when the row builds
 # brace and its first closing brace runs per row per body build.
 checkm "nothing in the menu builder derives verbs inline" \
        "$FEED" '\.contextMenu \{[^}]*VerbDerivation\.verbs' no
-# "the resting look is not captured while the feed is moving" (prd §661) is
-# retired with the capture itself (prd §898) — see the §898 negative above.
+# "the resting look is not captured while the feed is moving" is
+# retired with the capture itself — see the §898 negative above.
 
 # ------------------------------------------------------------ the instrument
 
 # The clock must cost nothing in a shipped build that was not asked to report.
 #
-# INVERTED 2026-09-04 (prd §600), the way C5's fade assertion was: this used to
+# INVERTED 2026-09-04, the way C5's fade assertion was: this used to
 # demand that every `NSLog` sit under `#if DEBUG`, and that compile-time gate is
 # exactly what made the one instrument built for the one reported symptom unable
 # to say anything about Release on a phone — the configuration this project has
@@ -527,7 +527,7 @@ else
   fail "SwipeClock.swift is missing"
 fi
 
-# ------------------------------------- D: the permanent bound (prd §600)
+# ------------------------------------- D: the permanent bound
 #
 # The 2026-08-14 ruling refused a `fetchLimit` on a source room because
 # `sourceHead` composed from `visible` — so a bound made "your loudest year"
@@ -549,7 +549,7 @@ heads_body="$(perl -0777 -ne 'print $1 if /func recomputeHeads\(\) \{(.*?)\n    
 if print -r -- "$heads_body" | grep -Eq 'fullRoomRows\(fallback:'; then
   ok "recomputeHeads reads the whole room, not the bounded list"
 else
-  fail "recomputeHeads composes from the bounded query (§83: a head over a truncated room)"
+  fail "recomputeHeads composes from the bounded query (a head over a truncated room)"
 fi
 # …and nothing in it may take `visible` as the head's base any more. Negative,
 # so read from the stripped copy — this file documents the change by naming the
@@ -572,7 +572,7 @@ if [[ -z "$full_body" ]]; then
   fail "fullRoomRows is missing (the head has nothing to read the whole room from)"
 else
   if print -r -- "$full_body" | grep -Eq 'fetchLimit'; then
-    fail "fullRoomRows bounds its own fetch (§83: the head sees a truncated room again)"
+    fail "fullRoomRows bounds its own fetch (the head sees a truncated room again)"
   else
     ok "fullRoomRows fetches unbounded"
   fi
@@ -723,7 +723,7 @@ checkm "the matched view is a shape fill, not the risen surface" \
 #     phone hides them behind the display's own mask; the other two surfaces
 #     this app ships on do not.
 #
-#     AMENDED 2026-09-02 (prd §577b), not loosened. §577b made this ground the
+#     AMENDED 2026-09-02, not loosened. §577b made this ground the
 #     ask surface's TINT while a keyed job runs — `(chrome.askOnTint ? DS.tint
 #     : DS.page)` — because a `.background` inside the composer is laid out
 #     within the agent layer's safe-area insets and could never reach the
@@ -733,12 +733,12 @@ checkm "the matched view is a shape fill, not the risen surface" \
 #     ternary that resolves to one, and still demands `.ignoresSafeArea()`
 #     immediately before the `RoundedRectangle` — which is the whole of what
 #     the corners depend on.
-#     AMENDED 2026-10-17 (prd §1385): the ask's blue tint went with the ask, so
+#     AMENDED 2026-10-17: the ask's blue tint went with the ask, so
 #     the ground is the bare page token again — flat, full-bleed, underneath.
 checkm "a flat ground still sits under the matched shape" \
        "$ROOT" 'DS\.page\.ignoresSafeArea\(\)\s*RoundedRectangle' yes
 
-# C5. THERE IS NO BOTTOM FADE, and this check is INVERTED (prd §586a).
+# C5. THERE IS NO BOTTOM FADE, and this check is INVERTED.
 #
 #     It used to demand one: §445 gave the brief's document a gradient into the
 #     chrome so the edge was a dissolve rather than a hard clip. §581b deleted
@@ -753,7 +753,7 @@ checkm "a flat ground still sits under the matched shape" \
 #     removed. Inverted rather than deleted, exactly as §583's tear assertions
 #     were: §445 is still in the ledger arguing for the gradient, and a fade is
 #     easy to re-add by someone reading that entry and not this one.
-checkm "the bottom fade stays gone (prd §581b)" \
+checkm "the bottom fade stays gone" \
        "$COMPOSER" 'LinearGradient\(colors: \[DS\.page\.opacity\(0\), DS\.page\]' no
 
 if [[ "${1:-}" == "--checks-only" ]]; then
@@ -774,7 +774,7 @@ mfails=0
 # mutation deleted a SAFETY NET's guard, left the head task's intact, and
 # survived — a mutation that no longer breaks the rule it names, which is this
 # repo's own standing lesson about a fixture that passes for the wrong reason.
-mutate "the head task stops declining on a bound room (§83)"  feed \
+mutate "the head task stops declining on a bound room"  feed \
   's/guard rowBudget == nil else \{ return \}\n            recomputeHeads\(\)/recomputeHeads()/' || mfails=$((mfails + 1))
 # The same guard on each safety net, pinned separately — each is the whole
 # reason a room swipe no longer runs a full main-actor fetch mid-animation, and
@@ -795,7 +795,7 @@ mutate "the memo is keyed by source alone (a scope change flashes the wrong head
   's/headMemo\[headIdentity\]/headMemo[source]/g' || mfails=$((mfails + 1))
 mutate "the head is recomputed inline again"  feed 's/\? heads\?\.topicMap : nil/? FeedInsight.topicMap(source: source, things: visible) : nil/' \
   || mfails=$((mfails + 1))
-# RETARGETED 2026-09-04 (prd §600): the head's base is `fullRoomRows(...)` now,
+# RETARGETED 2026-09-04: the head's base is `fullRoomRows(...)` now,
 # and the `.live` filter it must keep moved with it — onto `let onScreen =
 # visible.live` and onto `fullRoomRows`' own return. Left pointing at the old
 # expression this matched nothing, which is a mutation that cannot fail and
@@ -819,16 +819,16 @@ mutate "the budget is never released"  main 's/        swipeRowBudget = nil\n//'
 # landing under the next gesture, which is how it was reported.
 mutate "the lift stops waiting on the dock in hand"  main \
   's/while chrome\.dockBusy \|\| \(chrome\.scrolling && waited < Self\.stillnessCapMs\),/while chrome.scrolling && waited < Self.stillnessCapMs,/' || mfails=$((mfails + 1))
-# §725: the dock's hold capped at the feed's three seconds again — build 570's
+# the dock's hold capped at the feed's three seconds again — build 570's
 # shape, the freeze as reported.
 mutate "the dock's hold on the lift is capped at the feed's three seconds"  main \
   's/while chrome\.dockBusy \|\| \(chrome\.scrolling && waited < Self\.stillnessCapMs\),/while chrome.scrolling || chrome.dockBusy, waited < Self.stillnessCapMs,/' || mfails=$((mfails + 1))
-# §898: the capture is deleted with its reader. These two put a window
+# the capture is deleted with its reader. These two put a window
 # snapshot back — the one thing left for the §898 negative to refuse — one as
 # the old capture call, one as a bare `drawHierarchy` under another name.
-mutate "a resting snapshot capture comes back (prd §898)"  main \
+mutate "a resting snapshot capture comes back"  main \
   's/    private func dragMove\(_ t: CGFloat\) \{\n/    private func dragMove(_ t: CGFloat) {\n        RoomSnapshots.capture(source: filter.source, frame: chrome.pagerFrame)\n/' || mfails=$((mfails + 1))
-mutate "a window drawHierarchy comes back under another name (prd §898)"  main \
+mutate "a window drawHierarchy comes back under another name"  main \
   's/^import SwiftUI$/import SwiftUI\nlet reDrawn = UIGraphicsImageRenderer(size: .zero).image { _ in UIView().drawHierarchy(in: .zero, afterScreenUpdates: false) }/m' || mfails=$((mfails + 1))
 mutate "a cancelled waiter spins the gate for the whole cap"  gate \
   's/while busy, !Task\.isCancelled, ContinuousClock\.now < deadline/while busy, ContinuousClock.now < deadline/' || mfails=$((mfails + 1))
@@ -852,7 +852,7 @@ mutate "the dock flag outlives the strip that set it"  chips \
 mutate "the flick stops holding the lift (the dock flag goes dead)"  chips \
   's/let busy = viewport\.moving\n/let busy = false\n/' || mfails=$((mfails + 1))
 
-# B8 (prd §661, 2026-09-09). Each is the shipped shape, restored.
+# B8 (2026-09-09). Each is the shipped shape, restored.
 mutate "a scrolled-in row waits out the first screen's stagger again"  feed \
   's/\n\s*if let waveAt, Date\.timeIntervalSinceReferenceDate - waveAt >= Self\.cascadeWindow \{ shown = true; return \}//' || mfails=$((mfails + 1))
 mutate "the entrance helper stops passing the stamp"  feed \
@@ -862,17 +862,17 @@ mutate "a wave bump stops stamping its time"  feed \
 mutate "the menu derives its verbs per row build again"  feed \
   's/RowVerbMenu\(thing: thing, room: source, run: \{ run\(\$0, on: \$1\) \}/let verbs = VerbDerivation.verbs(for: thing)\n                if let v = verbs.first { Button { run(v, on: thing) } label: { Text(v.label) } }/' || mfails=$((mfails + 1))
 
-# Section D (prd §600). Each of these builds green and renders a room that
+# Section D. Each of these builds green and renders a room that
 # looks entirely correct while making a false claim about it, or pays back the
 # cost the bound was added to remove.
-mutate "the head reads the bounded list again (§83)"  feed \
+mutate "the head reads the bounded list again"  feed \
   's/let base = fullRoomRows\(fallback: onScreen\)/let base = onScreen/' || mfails=$((mfails + 1))
 mutate "the whole-room read is itself bounded (§83 through the back door)"  feed \
   's/        let d = FetchDescriptor<Thing>\(\n            predicate/        var d = FetchDescriptor<Thing>(\n            predicate/; s/(\n        guard let raw = try\? modelContext\.fetch\(d\) else \{ return fallback \})/\n        d.fetchLimit = Self.sourceRoomFetchLimit$1/' \
   || mfails=$((mfails + 1))
 mutate "the whole-room read loses its never-fewer-rows guard"  feed \
   's/return full\.count >= fallback\.count \? full : fallback/return full/' || mfails=$((mfails + 1))
-# Global since the merged rooms took the same ceiling (prd §1048, §1052): with
+# Global since the merged rooms took the same ceiling: with
 # two copies, dropping only the first left the second to satisfy the guard.
 mutate "the source room's permanent ceiling is dropped"  feed \
   's/d\.fetchLimit = min\(Self\.sourceRoomFetchLimit, rowBudget \?\? \.max\)/if let rowBudget { d.fetchLimit = rowBudget }/g' \
@@ -882,7 +882,7 @@ mutate "the ceiling footer goes back to All-only (the bound reads as the end)"  
 mutate "the per-source net compares against an uncapped count"  feed \
   's/min\(rawCount, Self\.sourceRoomFetchLimit\) != things\.count/rawCount != things.count/' \
   || mfails=$((mfails + 1))
-mutate "the swipe suppression swallows Reduce Motion (§299)"  feed \
+mutate "the swipe suppression swallows Reduce Motion"  feed \
   's/guard !reduceMotion, !instant else/guard !instant else/' || mfails=$((mfails + 1))
 mutate "the row entrance stops being suppressed during a swipe"  feed \
   's/instant: rowBudget != nil/instant: false/' || mfails=$((mfails + 1))
@@ -902,7 +902,7 @@ mutate "the morph moves off the shape onto the risen surface"  root \
 mutate "the flat ground under the matched shape is dropped (corners leak on iPad and Mac)"  root \
   's/                    DS\.page\.ignoresSafeArea\(\)\n(?=\s*\/\/ THE MORPH RIDES)//' \
   || mfails=$((mfails + 1))
-# INVERTED with C5 (prd §586a): the old mutation DELETED the fade, and there is
+# INVERTED with C5: the old mutation DELETED the fade, and there is
 # no longer one to delete — so it was a no-op that "survived" every run, which
 # is how this pair announced that the ruling had moved out from under it. It
 # now ADDS the gradient back and proves the check refuses it.

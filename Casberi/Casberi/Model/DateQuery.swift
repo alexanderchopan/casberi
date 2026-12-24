@@ -92,7 +92,7 @@ enum DateQuery {
                          label: calendar.weekdaySymbols[i])
         }
 
-        // A YEAR (2026-08-05, prd §307). Last, after every relative phrase
+        // A YEAR (2026-08-05). Last, after every relative phrase
         // above, because those are more specific and a year can't collide with
         // them.
         //
@@ -148,8 +148,8 @@ enum DateQuery {
                                      String(lower), String(upper)]),
                          // Plain digits and an en dash — never `String(localized:)`
                          // with an Int argument, which GROUPS it ("2,015–2,018").
-                         // That defect shipped once already in `XRoom`'s headline
-                         // (prd §375); a year is a name, not a quantity.
+                         // That defect shipped once already in `XRoom`'s headline;
+                         // a year is a name, not a quantity.
                          label: "\(lower)–\(upper)")
         }
 

@@ -1,9 +1,9 @@
 import BackgroundTasks
 import Foundation
 
-/// **RAILGUN SYNCS WHILE THE PHONE CHARGES (prd §2009 item 4, user: "do 1-5").**
-/// A first sync took minutes on the user's phone with Casberi held open
-/// (prd §1885), and every later one still takes seconds before a private
+/// **RAILGUN SYNCS WHILE THE PHONE CHARGES (user: "do 1-5").**
+/// A first sync took minutes on the user's phone with Casberi held open,
+/// and every later one still takes seconds before a private
 /// move can price. A processing task asks iOS for a few minutes while the
 /// phone is on power and online, so the trees and the balance are current
 /// before you open Move. iOS decides if and when it runs; it never runs on

@@ -3,7 +3,7 @@ import CoreSpotlight
 import Foundation
 import SwiftData
 
-/// A thing's KIND as a Shortcuts value (2026-09-20, prd §855) — the enum the
+/// A thing's KIND as a Shortcuts value (2026-09-20) — the enum the
 /// corpus already files everything under, offered as a picker so a Find query
 /// can say "Kind is Screenshot" instead of hoping the word appears in a title.
 ///
@@ -16,7 +16,7 @@ import SwiftData
 ///
 /// `caseDisplayRepresentations` must name every case or it does not compile —
 /// which is the point: a new kind cannot drift out of the picker the way a
-/// hand-kept table does (prd §831). The retired `.accessory` is listed for
+/// hand-kept table does. The retired `.accessory` is listed for
 /// that reason and no other; it stays in the enum so older rows still decode.
 extension ThingKind: AppEnum {
     static var typeDisplayRepresentation: TypeDisplayRepresentation { "Kind" }
@@ -75,7 +75,7 @@ struct ThingEntity: AppEntity, IndexedEntity {
     var displayRepresentation: DisplayRepresentation {
         // The kind's own SF Symbol (KindGlyph's mapping) — Spotlight, Shortcuts,
         // and Visual Intelligence result cards show a mark, not a bare row.
-        // Redacted here as well as in `attributeSet` (prd §277). The attribute
+        // Redacted here as well as in `attributeSet`. The attribute
         // set is what the semantic INDEX ingests; this is what the Siri,
         // Shortcuts and Visual Intelligence result cards actually SHOW, and a
         // screenshot's title is OCR-derived — so hiding it in one and not the

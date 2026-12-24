@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// THE LEAD'S BODY — what stands between a lead's statement and its foot
-/// (prd §772).
+/// THE LEAD'S BODY — what stands between a lead's statement and its foot.
 ///
 /// **The defect this closes.** §760 gave every room's lead one height and §766
 /// gave it three zones — a statement, a body, and a foot pinned to the bottom —
@@ -22,7 +21,7 @@ import SwiftUI
 /// the rung below rather than to black. The order is in
 /// `FeedLedeCard.bodyRungs`; the drawings are here, one view per rung, because
 /// a rung that only the cover can draw is a rung the next lead to want it will
-/// draw a second time (§489).
+/// draw a second time.
 ///
 /// **Nothing here invents anything.** Every rung draws a fact the thing already
 /// carries, and a rung with no fact draws nothing at all — never a placeholder,
@@ -39,13 +38,13 @@ enum DSLeadBody {
 
 // MARK: - The cast (rung 1)
 
-/// THE PEOPLE A LEAD'S SENTENCE NAMES, as faces (prd §772).
+/// THE PEOPLE A LEAD'S SENTENCE NAMES, as faces.
 ///
 /// "New post notifications for Roman Storm and 7 others" is a sentence about
 /// eight people, and until this the lead drew one of them — `authorAvatarURL`,
 /// at 36pt, in the eyebrow. The other seven were in the same response
 /// (`template.from_users` is an array) and were dropped at parse time by a
-/// ruling written for the ROW's 26pt disc (§707). `ThingCast` keeps them now;
+/// ruling written for the ROW's 26pt disc. `ThingCast` keeps them now;
 /// this draws them.
 ///
 /// **A shelf, not a pile.** `FacePile`'s overlapping ring shape is right where
@@ -76,7 +75,7 @@ struct DSLeadCast: View {
     /// size from the declaration it comes from, and a bare number resolves to
     /// nothing. `shelf` is the rung for a horizontal row of faces.
     var size: CGFloat = DS.Face.shelf
-    /// **How many rows the shelf may take (prd §905).** One is the shelf as
+    /// **How many rows the shelf may take.** One is the shelf as
     /// §772 drew it. The cover's large tier passes two, so a ten-person notice
     /// shows ten faces rather than four and a "+6" — the faces are the lead's
     /// payload, and a second row of them is content the box was holding air
@@ -96,7 +95,7 @@ struct DSLeadCast: View {
         return max(Int((width + Self.spacing) / cell), 1)
     }
 
-    /// **THE NARROWEST ROW, declared (prd §905).** How many cells the shelf is
+    /// **THE NARROWEST ROW, declared.** How many cells the shelf is
     /// sure of on the narrowest phone: at 375pt the cover's inner width is
     /// 311 (the row inset and the well's own padding off each side), and four
     /// `shelf` cells with their spacing are 254. The ROWS the shelf reserves
@@ -233,7 +232,7 @@ struct DSLeadCast: View {
 
 // MARK: - The post a notice is about (rung 2)
 
-/// THE POST A LEAD'S THING IS ABOUT, drawn flat (prd §772).
+/// THE POST A LEAD'S THING IS ABOUT, drawn flat.
 ///
 /// `SocialQuoteCard` has drawn `thing.quote` in the ROW since 2026-07-16 and in
 /// the SHEET since §704, and the cover — the biggest drawing of the same record
@@ -242,7 +241,7 @@ struct DSLeadCast: View {
 /// on the one surface with room for both.
 ///
 /// **Flat, and that is the whole difference from `SocialQuoteCard`.** That card
-/// is `dsWell` — correct inside a row, which stands on nothing (§749), and wrong
+/// is `dsWell` — correct inside a row, which stands on nothing, and wrong
 /// inside a lead, which since §766 IS a well. A well inside a well is the plate-
 /// on-a-plate §759 spent a pass deleting, and it would be the only one left in
 /// the app. Same anatomy, same fields, no ground: a badge face, the handle, the
@@ -274,7 +273,7 @@ struct DSLeadQuote: View {
                     .lineLimit(1)
                 Spacer(minLength: 0)
             }
-            // A WORDLESS post is a real card, not a broken one (prd §704): a
+            // A WORDLESS post is a real card, not a broken one: a
             // photo-only post carries a handle and pictures and no sentence, and
             // an empty `Text` here draws a blank line under the face that reads
             // as a failed fetch.
@@ -301,7 +300,7 @@ struct DSLeadQuote: View {
 
 // MARK: - The thing's own parts (rung 4)
 
-/// THE STRUCTURED PARTS A THING LANDED WITH, as lines (prd §772).
+/// THE STRUCTURED PARTS A THING LANDED WITH, as lines.
 ///
 /// `ThingFact` exists because §365 found every Life bridge joining its facts
 /// into a display string at ingest and throwing the parts away. The sheet draws
@@ -354,7 +353,7 @@ struct DSLeadFacts: View {
 
 // MARK: - What the thing is filed under (rung 5)
 
-/// THE THING'S OWN TAGS, as stamps (prd §772).
+/// THE THING'S OWN TAGS, as stamps.
 ///
 /// The last rung with anything to draw, and deliberately the quietest: a tag
 /// says what a thing is filed under, which is less than what it says. It is
@@ -362,7 +361,7 @@ struct DSLeadFacts: View {
 /// has tags even when it has no summary, no cast, no quote and no parts — so it
 /// is what keeps the ladder from ending in air for the ordinary case.
 ///
-/// **Stamps, not chips (§746).** A chip is a choice and a stamp is a fact, and
+/// **Stamps, not chips.** A chip is a choice and a stamp is a fact, and
 /// nothing here is choosable: the cover is one button, and a tappable tag inside
 /// it could not be tapped.
 struct DSLeadTags: View {

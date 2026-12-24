@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Feed-seam self-test (prd §866, 2026-09-21) — the day seam you feel:
+# Feed-seam self-test (2026-09-21) — the day seam you feel:
 #
 #   Casberi/Casberi/Model/FeedSeam.swift   compiled WHOLE and unmodified
 #
@@ -35,7 +35,7 @@ SEAM="Casberi/Casberi/Model/FeedSeam.swift"
 DIVIDER="Casberi/Casberi/Screens/FeedDayDivider.swift"
 CHROME="Casberi/Casberi/Shell/ShellChrome.swift"
 HAPTICS="Casberi/Casberi/Design/Haptics.swift"
-# FeedScreen is split across files (prd §718). Checks read the room as ONE text,
+# FeedScreen is split across files. Checks read the room as ONE text,
 # so a guard can neither fail nor pass because its code moved next door.
 FEED_DIR="$(mktemp -d)"
 FEED="$FEED_DIR/FeedScreen.swift"
@@ -265,7 +265,7 @@ echo "$arrive" | grep -q 'withAnimation(DS.Motion.draw) { drawn = true }' \
 echo "$arrive" | grep -q 'withAnimation(DS.Motion.slip) { settled = true }' \
   || { echo "✗ the settle is no longer animated — the outline cuts to the solid mark"; exit 1; }
 
-# THE OUTLINE MUST END AS THE MARK IT DRAWS (prd §866). `CasberiMarkShape` took
+# THE OUTLINE MUST END AS THE MARK IT DRAWS. `CasberiMarkShape` took
 # the three-arm small cut for two months with no caller to notice; the floor
 # draws at a rung where `CasberiMark` paints FIVE, so the settle grew two limbs.
 # Derived from the two numbers rather than asserted as a string, so a change to
@@ -293,17 +293,17 @@ awk -v f="$floor_pt" -v c="$cut_at" 'BEGIN { exit !(f >= c) }' \
 # as an empty-state apology, and now it would perform on the way.
 floor=$(awk '/func corpusFloorSection\(/,/^    }$/' "$FEED")
 echo "$floor" | grep -q 'live.count >= 8' \
-  || { echo "✗ the floor's row minimum is gone (prd §218) — it fires on a corpus with no history"; exit 1; }
+  || { echo "✗ the floor's row minimum is gone — it fires on a corpus with no history"; exit 1; }
 echo "$floor" | grep -q '7 \* 86_400' \
-  || { echo "✗ the floor's age minimum is gone (prd §218) — 'this is where it starts · today'"; exit 1; }
+  || { echo "✗ the floor's age minimum is gone — 'this is where it starts · today'"; exit 1; }
 echo "$floor" | grep -q 'filter(\\.isLive)' \
   || { echo "✗ the floor reads capturedAt off a derived array without an isLive filter (the build-150 class)"; exit 1; }
-# NOT OVER A `Show older` DOOR (prd §866a). The window draws 30 rows and a door
+# NOT OVER A `Show older` DOOR. The window draws 30 rows and a door
 # to the rest, and this section renders below that door — so without the gate
 # the feed claims a start date under a button holding the other 122 days, with
 # the app's mark drawn over it. `olderRow`'s own doc already states the rule for
 # `caughtUpFooter`; this is the same claim at the other end of the feed.
 echo "$floor" | grep -q '!memo.windowHasMore' \
-  || { echo "✗ the floor draws while 'Show older' is on screen — 'this is where it starts' over a door to the rest of the corpus (§83)"; exit 1; }
+  || { echo "✗ the floor draws while 'Show older' is on screen — 'this is where it starts' over a door to the rest of the corpus"; exit 1; }
 
 echo "✓ feed-seam-selftest passed"

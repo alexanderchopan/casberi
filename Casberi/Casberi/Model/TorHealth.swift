@@ -7,7 +7,7 @@ enum TorState: Equatable, Sendable {
     case unavailable
     case idle
     /// Bootstrapping at this percent; `connecting(100)` is a connected tor
-    /// with no working circuit, building one (prd §1546).
+    /// with no working circuit, building one.
     case connecting(Int)
     case ready(seconds: Double)
     /// Could not connect within `TorHealth.connectWait`, lost its circuits
@@ -15,7 +15,7 @@ enum TorState: Equatable, Sendable {
     case failed
 }
 
-/// **TOR, WATCHED AFTER IT CONNECTS (prd §1546).** The pure half of
+/// **TOR, WATCHED AFTER IT CONNECTS.** The pure half of
 /// `TorClient`: what tor's answers mean, what the Wallet is told, and when
 /// the client renews circuits, resets tor's connections or runs tor again.
 ///
@@ -51,7 +51,7 @@ enum TorHealth {
     /// (BUG 23847), and tor's own exit aborted the app four times in the
     /// field, so nothing here stops tor and a tor that exits is an outage
     /// until the app is opened again — the wallet stands on its last
-    /// reading, stamped (prd §825).
+    /// reading, stamped.
     static let maxRuns = 1
 
     /// The question the client asks every `pollEvery`.

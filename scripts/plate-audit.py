@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""No plates: what separates two blocks is air (prd §759, §782).
+"""No plates: what separates two blocks is air.
 
 `dsWidgetSurface` — the elevated widget card: the sheet fill at the widget
 radius, lifted off the page by the ambient card shadow — was the app's default
@@ -39,7 +39,7 @@ THE THREE CHECKS
   2. THE INK FILL — `dsInkFill`, the card colour with the pour and no shadow.
      Allowed only on the floating layer (a landing's flight over the feed).
   3. THE WELL — `dsWell`, the recessed rung. A well holds something you TYPE
-     into, a room's lead (§766) or a room scope's figure, a monospaced value,
+     into, a room's lead or a room scope's figure, a monospaced value,
      or a small control face. Every file allowed one is listed below with how
      many it may draw, so a new well in an allowed file fails as surely as a
      well in a new file. The ratchet also fails a STALE allowance: a file that
@@ -71,7 +71,7 @@ WELL = re.compile(r"\.dsWell\(")
 
 # file name → why it may still draw the lift. An entry is a RULING, not a snooze.
 LIFT_ALLOWED = {
-    "Glass.swift": "the definitions themselves (prd §759)",
+    "Glass.swift": "the definitions themselves",
 }
 
 # file name → (ink fills it may draw, why).
@@ -85,22 +85,22 @@ WELL_ALLOWED = {
     # No box draws a well since prd §1381: the top box keeps its size and place, no fill.
     "Glass.swift": (0, "the definition itself"),
     "Composer.swift": (1, "the composer's draft field — the floating layer"),
-    "VoiceListeningBand.swift": (1, "the live transcript, one band for the composer and the note sheet (§970) — the floating layer"),
+    "VoiceListeningBand.swift": (1, "the live transcript, one band for the composer and the note sheet — the floating layer"),
     "AgentChatView.swift": (1, "the agent room's entry field — the one thing §782 "
                                "leaves a well for, and the same shape the composer's "
-                               "own draft field takes (prd §840)"),
-    "AddressBookViews.swift": (2, "the name entry field and the compact copy button's face; the action tiles lost theirs (prd §1268)"),
+                               "own draft field takes"),
+    "AddressBookViews.swift": (2, "the name entry field and the compact copy button's face; the action tiles lost theirs"),
     "ConnectWalletRow.swift": (1, "the pairing URI, a monospaced value with its copy button"),
-    "SafePairTray.swift": (1, "the entry field its two trays share: a pairing link, a pasted signing request (prd §913, §2052)"),
-    "SafeAskSheet.swift": (1, "the pasted statement, an entry field (prd §913)"),
+    "SafePairTray.swift": (1, "the entry field its two trays share: a pairing link, a pasted signing request"),
+    "SafeAskSheet.swift": (1, "the pasted statement, an entry field"),
     "ThingContent.swift": (1, "a monospaced text block"),
     "NoteSheetViews.swift": (1, "a monospaced code block"),
-    "DSHomeCard.swift": (1, "Home's six cards, each one button: a control's face, ruled by the user (prd §1807: "
+    "DSHomeCard.swift": (1, "Home's six cards, each one button: a control's face, ruled by the user ("
                             "\"we do cards like buttons\"; the lifted ink card lost its bottom edge on the black page)"),
-    "FeedScreen+HomeHead.swift": (1, "the phone's Home lead: the start's quiet well only; the head's grey plate (prd §1855) "
-        "is deleted with the balance's lines on the page (prd §1857)"),
+    "FeedScreen+HomeHead.swift": (1, "the phone's Home lead: the start's quiet well only; the head's grey plate "
+        "is deleted with the balance's lines on the page"),
     "FeedScreen+DaySections.swift": (1, "the first run's \"Set up your feed\", the pair of the money card over it "
-                                        "(prd §1847: the wallet's start on a card and the feed's bare read as two "
+                                        "(the wallet's start on a card and the feed's bare read as two "
                                         "unrelated things)"),
 }
 
@@ -123,7 +123,7 @@ def scan(root: Path, tree: str = TREE) -> list[tuple[str, int, str]]:
         if path.name not in LIFT_ALLOWED:
             for i, line in enumerate(lines, start=1):
                 if LIFT.search(line):
-                    findings.append((rel, i, "the elevated card (§759): " + line.strip()))
+                    findings.append((rel, i, "the elevated card: " + line.strip()))
         # 2 and 3. counted spellings
         for regex, allowed, name in ((INK, INK_ALLOWED, "dsInkFill"),
                                      (WELL, WELL_ALLOWED, "dsWell")):
@@ -132,7 +132,7 @@ def scan(root: Path, tree: str = TREE) -> list[tuple[str, int, str]]:
             cap = allowed.get(path.name, (0, ""))[0]
             if len(hits) > cap:
                 for i, text in hits:
-                    findings.append((rel, i, f"{name} ({len(hits)} drawn, {cap} allowed, §782): {text}"))
+                    findings.append((rel, i, f"{name} ({len(hits)} drawn, {cap} allowed): {text}"))
             elif path.name in allowed and len(hits) < cap:
                 findings.append((rel, 0, f"{name}: draws {len(hits)} of its {cap} — "
                                          f"lower the allowance in plate-audit.py"))
@@ -144,7 +144,7 @@ def report(findings: list[tuple[str, int, str]]) -> int:
         print("plate audit: clean — no lift outside Glass.swift, and every "
               "ink fill and well is on the allowance list")
         return 0
-    print("✗ a plate is back on content (prd §759, §782):")
+    print("✗ a plate is back on content:")
     for rel, line, text in findings:
         where = f"{rel}:{line}" if line else rel
         print(f"    {where}  {text}")

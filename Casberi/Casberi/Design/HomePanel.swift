@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **THE FEED RISES ON A PANEL (prd §1858).** On the phone's Home the wallet
+/// **THE FEED RISES ON A PANEL.** On the phone's Home the wallet
 /// stands on the page and what is new stands on a panel under it: a curved
 /// top edge in a faint grey that fades to the page within a screen, so the
 /// feed you scroll is the page's own black and only its edge says where it
@@ -80,7 +80,7 @@ struct HomePanelFade: View {
     }
 }
 
-/// **THE PANEL ITSELF (prd §1858, Move's deck since §1900):** the curved top
+/// **THE PANEL ITSELF (Move's deck since §1900):** the curved top
 /// edge in a faint grey that fades to the page over `fade`. Home lays it under
 /// its List at the cap's place; Move stands its deck on it.
 struct HomePanelSurface: View {

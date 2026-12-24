@@ -1,6 +1,6 @@
 import Foundation
 
-/// The app half of `CowOrder` (prd §1285): before the Safe sign block draws a
+/// The app half of `CowOrder`: before the Safe sign block draws a
 /// transaction that pre-signs a CoW order, ask CoW's public API for the order
 /// by its id, keep it only if `CowOrder.verify` proves it hashes to that id,
 /// and read its tokens' decimals off the chain the signer already reads. A
@@ -48,7 +48,7 @@ enum CowOrders {
         return CowOrder.preSignatures(to: to, data: data, reading: reading)
     }
 
-    /// For the queue's sweep (prd §1285): proves the orders a pass's
+    /// For the queue's sweep: proves the orders a pass's
     /// transactions pre-sign, at most `maxOrders` new fetches a pass, and
     /// returns their tokens so the pass reads their decimals with the rest.
     static func prefetch(_ txs: [[String: Any]], chainId: Int) async -> Set<String> {

@@ -1,7 +1,7 @@
 import Foundation
 
 /// The ONE place a typed name is routed to the service that can answer it
-/// (prd §597, 2026-09-04).
+/// (2026-09-04).
 ///
 /// **Why it exists.** The rule "`.sol` before ENS, because `ENS.looksLikeName`
 /// takes ANY dotted string and would send `toly.sol` to a resolver that
@@ -54,7 +54,7 @@ enum NameResolve {
     static func looksLikeName(_ raw: String) -> Bool { family(of: raw) != nil }
 
     /// What the FOLLOW field can find an address by: a name one of the
-    /// families above claims, or a World App username (prd §802).
+    /// families above claims, or a World App username.
     enum FollowTarget: Equatable {
         case name(Family)
         case worldAppUsername(String)
@@ -139,8 +139,8 @@ enum NameResolve {
     /// `forwardVerified` below, which is what makes the three meet one bar —
     /// so nothing downstream needs a badge saying which names can be trusted,
     /// because an unverifiable one is never returned.
-    /// The label a World App username wears (prd §795) — one spelling, read by
-    /// the address card to say "World App wallet" (§797).
+    /// The label a World App username wears — one spelling, read by
+    /// the address card to say "World App wallet".
     static var worldAppLabel: String { String(localized: "World App") }
 
     static func primaryNames(for hexAddress: String) async -> [PrimaryName] {
@@ -160,7 +160,7 @@ enum NameResolve {
             out.append(PrimaryName(label: registry.label, name: name))
         }
         // The names an address linked to itself elsewhere — Base, Linea,
-        // Lens — off web3.bio (prd §916). Each clears §599's two
+        // Lens — off web3.bio. Each clears §599's two
         // bars: the record's own address is this one (`names(for:)`), and the
         // forward query for that platform and identity comes back to it
         // (`verified`). A record web3.bio joined through its graph — the
@@ -176,7 +176,7 @@ enum NameResolve {
                          into: &named)
         }
         out = named.map { PrimaryName(label: $0.label, name: $0.name) }
-        // World App's username (prd §795), forward-verified inside the lookup —
+        // World App's username, forward-verified inside the lookup —
         // the same bar as the three above. Last: it is an app's handle, not a
         // name registry the address chose on chain.
         if let worldApp = await WorldAppDeFi.username(for: hexAddress) {
@@ -185,7 +185,7 @@ enum NameResolve {
         return out
     }
 
-    /// **A REVERSE RECORD IS A CLAIM, NOT A FACT** (prd §599, 2026-09-04).
+    /// **A REVERSE RECORD IS A CLAIM, NOT A FACT** (2026-09-04).
     ///
     /// Anybody can point a reverse record at any name. ENSIP-3 says so itself
     /// and requires the forward resolution to come back to the same address
@@ -194,7 +194,7 @@ enum NameResolve {
     /// ENS as owing the same check. This app did not make it: `ENS.reverseName`
     /// took `name` off the resolver and handed it straight to a book row, so a
     /// stranger's address could present in our own chrome as `vitalik.eth`
-    /// beside somebody's money (§83, where believing it costs most).
+    /// beside somebody's money (where believing it costs most).
     ///
     /// **Measured 2026-09-04, and the measurement is why the check is OURS.**
     /// `api.ensideas.com` (deleted by §1573) answered forward and reverse with one

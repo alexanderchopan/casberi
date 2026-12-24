@@ -177,7 +177,7 @@ fi
 # Reaped with the Mac leg below, or an audit failing at second 30 leaves an
 # orphan xcodebuild churning behind a finished pass (which reads as a hang —
 # `verify-mac.sh`'s own 2026-08-02 lesson about a run that looks silent).
-# TDLib (prd §1575) is built once into a Mac-wide cache and linked, never
+# TDLib is built once into a Mac-wide cache and linked, never
 # committed; a no-op once it is here.
 "$ROOT/scripts/tdlib.sh"
 BUILDPID=""
@@ -427,7 +427,7 @@ run_harnesses() {
 # email (2026-12-18: it said "ran 484h ago" the morning after a clean night).
 # The nightly's email is where its verdict is read now.
 
-# ── Last nightly LIVE verdict (REPORTS, never gates — 2026-09-08, prd §654) ──
+# ── Last nightly LIVE verdict (REPORTS, never gates — 2026-09-08) ──
 # The devnet drift detectors — Frames' genesis and envelope rows — live in
 # `live-integrations.sh`, which by contract stays out of this pass and which,
 # until §654, NOTHING RAN. `scripts/nightly-live.sh` (a 02:45 LaunchAgent)
@@ -522,7 +522,7 @@ step "Catalog sync"
 "$ROOT/scripts/catalog-sync.sh" || fail "catalog surfaces drifted — run scripts/catalog-sync.sh"
 print -P "%F{green}✓ catalog sync%f"
 
-# A RENAMED SEAT'S OLD ROWS MUST STILL RESOLVE (prd §647). An offer's name is
+# A RENAMED SEAT'S OLD ROWS MUST STILL RESOLVE. An offer's name is
 # also its rows' `Thing.source`, so renaming a seat strands every row already
 # landed under the old name: no catalog offer, therefore no category (its chip
 # escapes `CategoryFold` and draws as a bare circle beside a row of category
@@ -537,7 +537,7 @@ step "Source alias audit"
 "$ROOT/scripts/source-alias-audit.py" || fail "a renamed source resolves to no seat — see the output above"
 print -P "%F{green}✓ source alias audit%f"
 
-# ONE CYCLE, NOT A SWITCH (prd §901, 2026-09-23). A feed row's lead turns over
+# ONE CYCLE, NOT A SWITCH (2026-09-23). A feed row's lead turns over
 # to its dock CATEGORY's glyph and back when the row lands while you look or
 # its title moves in place. The two rules a later pass could undo while the
 # row still animates: the glyph comes from `CategoryFold.glyph(for:)` and
@@ -551,7 +551,7 @@ step "Lead-cycle audit"
 "$ROOT/scripts/lead-cycle-audit.py" || fail "a row lead turns to something other than its dock category's glyph, or does not turn back — see the output above"
 print -P "%F{green}✓ lead-cycle audit%f"
 
-# ONE GLYPH, ONE MEANING, FOR EVERY TILE (prd §815, §831, moved here by §1059).
+# ONE GLYPH, ONE MEANING, FOR EVERY TILE (moved here by §1059).
 # A tile's glyph is its meaning, so a symbol two tiles share reads as one thing
 # and a meaning that changes symbol reads as two. Every `DSTileScope` spells no
 # literal, a case wears its own name's constant or a declared alias, the table
@@ -597,7 +597,7 @@ step "Catalog mode audit"
 "$ROOT/scripts/catalog-mode-audit.py" || fail "a seat's catalogue verb and its setup screen's mode disagree — see the output above"
 print -P "%F{green}✓ catalog mode audit%f"
 
-# Ask-and-remove audit (prd §1302): a connect page's one ask (a key, a name)
+# Ask-and-remove audit: a connect page's one ask (a key, a name)
 # takes the keyboard as the page opens, through `AccountPage` and
 # `DSSlabField` (never on a Sign in page), and every subscription, mail list
 # and followed row in the Feed's and Wallet's lists removes from a hold.
@@ -607,7 +607,7 @@ step "Ask-and-remove audit"
 "$ROOT/scripts/ask-and-remove-audit.py" || fail "a connect page no longer focuses its ask, or an added row lost its hold menu — see the output above"
 print -P "%F{green}✓ ask-and-remove audit%f"
 
-# Sheet-sweep audit (prd §1308): every `.sheet`, `.fullScreenCover`,
+# Sheet-sweep audit: every `.sheet`, `.fullScreenCover`,
 # `.dsOneSheet` and router case in the code has an entry in
 # `scripts/sheet-sweep.json` (which the nightly's sheet sweep opens and
 # closes on the simulator) or an exempt row saying why, and the manifest names
@@ -622,14 +622,14 @@ print -P "%F{green}✓ sheet-sweep audit%f"
 # be swiped away, so its view carries a close control on every branch — the
 # thing sheet's photo zoom drew an EMPTY cover once its row was deleted under
 # it. A sheet's swipe is never switched off unlisted, and a hidden back button
-# keeps its edge swipe (prd §767).
+# keeps its edge swipe.
 step "Way-back audit"
 "$ROOT/scripts/way-back-audit.py" --self-test >/dev/null \
   || fail "the way-back audit's own self-test failed — the check is broken, not the code"
 "$ROOT/scripts/way-back-audit.py" || fail "a screen has no way back — see the output above"
 print -P "%F{green}✓ way-back audit%f"
 
-# A control that calls a closure property nothing ever supplies (prd §669). The
+# A control that calls a closure property nothing ever supplies. The
 # no-op default (`var onRename: (String) -> Void = { _ in }`) compiles, renders
 # and does nothing for every call site there will ever be — §83's dead control
 # with a type signature in front of it, shipped three times in one file. The
@@ -642,9 +642,9 @@ step "Dead-closure audit"
 "$ROOT/scripts/dead-closure-audit.py" || fail "a control calls a closure nothing supplies — see the output above"
 print -P "%F{green}✓ dead-closure audit%f"
 
-# THE DEMO IS MARKED ONCE, CONTINUOUSLY (prd §864, §919, §946). A real person
+# THE DEMO IS MARKED ONCE, CONTINUOUSLY. A real person
 # landed in the demo without realising; the cover now says "Here's a demo."
-# in words (§1083) and a blue pill carrying the fact and the Exit floats
+# in words and a blue pill carrying the fact and the Exit floats
 # over every demo screen, All included (the All feed's own `DemoLead` was the
 # demo said twice, and is deleted). Four ways that quietly stops being true,
 # none of which breaks a build, moves a pixel on a screen the sweep opens, or
@@ -660,9 +660,9 @@ python3 "$ROOT/scripts/demo-marking-audit.py" \
   || fail "the demo's marking has drifted — see the output above"
 print -P "%F{green}✓ demo-marking audit%f"
 
-# One drawn picture per demo subject (prd §890). Every picture the demo showed
+# One drawn picture per demo subject. Every picture the demo showed
 # was one of four football photos cycled by `art(n % 4)` across thirty rooms,
-# and the prd had filed the repetition as "by design" (§344). The poured rows'
+# and the prd had filed the repetition as "by design". The poured rows'
 # half — no two rows share a picture, by ref or by bytes — is
 # `CasberiTests/DemoPictureTests`; this is the files' half: the table, the
 # seed's `art("…")` literals and the asset catalog agree, nothing bundled is
@@ -674,7 +674,7 @@ python3 "$ROOT/scripts/demo-picture-audit.py" \
   || fail "the demo's pictures and their table disagree — see the output above"
 print -P "%F{green}✓ demo-picture audit%f"
 
-# The screenshot VISION pass (prd §889). On iOS 27 the naming and facts passes
+# The screenshot VISION pass. On iOS 27 the naming and facts passes
 # hand the model the shot itself beside its OCR text. No simulator has the
 # on-device model, so this is the only check on its shape: the picture is gated
 # on iOS 27 AND an Apple Intelligence device, the text-only branch survives for
@@ -688,7 +688,7 @@ python3 "$ROOT/scripts/screenshot-vision-audit.py" \
   || fail "the screenshot vision pass lost a gate, its text branch or its honesty rail — see the output above"
 print -P "%F{green}✓ screenshot-vision audit%f"
 
-# The app icon's three luminosity variants (prd §869, amended by §1639: the
+# The app icon's three luminosity variants (amended by §1639: the
 # light PNG is now the dark art ON PURPOSE, the black tile in every appearance,
 # and the audit requires the copy it once forbade). The light PNG had been a
 # BYTE-FOR-BYTE COPY of the dark one — same md5 — so everyone on the light or
@@ -712,7 +712,7 @@ python3 "$ROOT/scripts/app-icon-audit.py" \
   || fail "an app-icon variant is wrong — see the output above"
 print -P "%F{green}✓ app-icon audit%f"
 
-# WHAT THE WALLET ROOM'S CROWN IS MADE OF, AND HOW IT FAILS (prd §825, §826).
+# WHAT THE WALLET ROOM'S CROWN IS MADE OF, AND HOW IT FAILS.
 # The user opened the Wallet room and saw "$6" — a Privy app wallet's stored
 # figure, Zora's — with their own wallets under-read or missing, on "All" and on
 # every individual page. Four separate things made that one number wrong, and
@@ -751,7 +751,7 @@ python3 "$ROOT/scripts/card-spend-audit.py" \
   || fail "an onchain-card seat can silently land nothing, or claim money it cannot know — see above"
 print -P "%F{green}✓ card-spend audit%f"
 
-# A lead that would draw AIR (prd §772). §766 ruled that a room's lead is a
+# A lead that would draw AIR. §766 ruled that a room's lead is a
 # statement, a body and a foot and that "nothing in it is air it could honestly
 # fill" — and the body zone shipped with one possible filler, `summary`, which
 # an article has and a notice, a screenshot, a chat and a contact do not. The
@@ -768,7 +768,7 @@ python3 "$ROOT/scripts/lead-body-audit.py" || fail "a lead's body would draw air
 print -P "%F{green}✓ lead-body audit%f"
 
 # A share control left on the AUTOMATIC button style inside a `List` row is
-# not a button in a row — SwiftUI gives the ROW its action (prd §693). The
+# not a button in a row — SwiftUI gives the ROW its action. The
 # account pages draw their whole act as one row, so RSS's unstyled "Export as
 # OPML" took the follow field's taps: the user could not paste a fourth feed
 # because reaching for the field raised the share sheet, and the empty state
@@ -781,11 +781,11 @@ step "ShareLink style audit"
 "$ROOT/scripts/sharelink-style-audit.py" || fail "a share control in content takes its row's taps — see the output above"
 print -P "%F{green}✓ sharelink style audit%f"
 
-# Two hand-rolled template shapes a text check can tell apart objectively
-# (prd §715): a plain ProgressView and the reading sheet's detents. Everything
+# Two hand-rolled template shapes a text check can tell apart objectively:
+# a plain ProgressView and the reading sheet's detents. Everything
 # else the §715 sweep moved is a judgement a lint would cry wolf on, and is not
-# checked. Check C is a capsule drawn by hand (prd §746); check D is a Button
-# styled `.plain`, which presses with a flicker (prd §965).
+# checked. Check C is a capsule drawn by hand; check D is a Button
+# styled `.plain`, which presses with a flicker.
 step "Design-template audit"
 "$ROOT/scripts/ds-template-audit.py" --self-test >/dev/null \
   || fail "the design-template audit's own self-test failed — the check is broken, not the code"
@@ -808,7 +808,7 @@ print -P "%F{green}✓ hand-rolled design audit%f"
 # store's own lock. That is a two-lock deadlock, and it killed build 570 on
 # the user's phone — main thread stuck in `ViewBodyAccessor.updateBody`, a
 # bridge sweep stuck in `UserDefaultObserver.userDefaultsDidChange`, the app
-# frozen on every page until the watchdog took it (prd §721). Five stores
+# frozen on every page until the watchdog took it. Five stores
 # shipped the shape; the audit reported exactly those five and nothing else
 # over the pre-fix tree, and zero after. Persist through `DefaultsWrite`.
 step "Defaults-lock audit"
@@ -818,7 +818,7 @@ step "Defaults-lock audit"
 print -P "%F{green}✓ defaults-lock audit%f"
 
 # The day divider is the one line of type in the brand pink, and only a label
-# that names a TIME wears it (prd §740). A room grouped by something else
+# that names a TIME wears it. A room grouped by something else
 # ("Your wallets", a repository, "Waiting on you") passes `dated: false`; the
 # nine that do are a floor, and `#FA2D48` is spelled once, in DesignTokens, so
 # the mark and the dividers cannot drift to two pinks. It reads shapes, not
@@ -830,11 +830,11 @@ step "Day-divider audit"
 "$ROOT/scripts/day-divider-audit.py" || fail "a day divider lost the brand ink, or a named group lost its opt-out — see the output above"
 print -P "%F{green}✓ day-divider audit%f"
 
-# A title carries no separators (prd §915): a bridge that composes a title
+# A title carries no separators: a bridge that composes a title
 # with ` · ` puts two facts in one slot, and every failure renders as a
 # perfectly ordinary row. The audit fails a `title:` / `title =` / demo
 # `row(.kind, "…"` literal carrying the dot outside the money allowances
-# (`BandRow.titleMoney`'s own seam, §900), a stale allowance, and any hand
+# (`BandRow.titleMoney`'s own seam), a stale allowance, and any hand
 # split of `" — "` that bypasses `TitleSeam.split`.
 step "Title-seam audit"
 "$ROOT/scripts/title-seam-audit.py" --self-test >/dev/null \
@@ -842,7 +842,7 @@ step "Title-seam audit"
 "$ROOT/scripts/title-seam-audit.py" || fail "a title carries a separator, or a seam is split by hand — see the output above"
 print -P "%F{green}✓ title-seam audit%f"
 
-# A shortened address is its tail, `...e07a` (prd §1553): one spelling, in
+# A shortened address is its tail, `...e07a`: one spelling, in
 # `Shared/AddressTail.swift`. A both-ends shortener, a tail spelled by hand
 # or an old-spelling short id in data renders as an ordinary row, so only a
 # check sees it.
@@ -852,7 +852,7 @@ step "Address-tail audit"
 "$ROOT/scripts/address-tail-audit.py" || fail "an address is shortened somewhere other than AddressTail, or at both ends — see the output above"
 print -P "%F{green}✓ address-tail audit%f"
 
-# Every Move page is one deck, its bodies the template's (prd §1992): a
+# Every Move page is one deck, its bodies the template's: a
 # scroll, a sentence or a fact row drawn by hand on one page drifts from the
 # rest, and a fix made to one never reaches the others.
 step "Move-deck audit"
@@ -861,7 +861,7 @@ step "Move-deck audit"
 "$ROOT/scripts/move-deck-audit.py" || fail "a Move page draws its own body or foot instead of MoveDeck.swift's — see the output above"
 print -P "%F{green}✓ move-deck audit%f"
 
-# Every token list in Move is `MoveTokenGrid` (prd §1910): a token and its
+# Every token list in Move is `MoveTokenGrid`: a token and its
 # network are one pick, drawn one way. A token tile or row drawn by hand on
 # one verb renders fine and looks different from every other, so only a
 # check sees it.
@@ -871,7 +871,7 @@ step "Move token-grid audit"
 "$ROOT/scripts/move-token-grid-audit.py" || fail "a Move screen draws a token list by hand — see the output above"
 print -P "%F{green}✓ Move token-grid audit%f"
 
-# Every source room's head composes the shared chassis (prd §745). Twenty-two of
+# Every source room's head composes the shared chassis. Twenty-two of
 # twenty-six heads were drawn by hand the day their source landed — one anatomy
 # at four gap rungs, two footnote rungs and ten copies of one row — and §495
 # already recorded that shared components never held a shared template. It fails
@@ -884,11 +884,11 @@ step "Room-chassis audit"
 "$ROOT/scripts/room-chassis-audit.py" || fail "a room head is drawn by hand instead of composing DSRoomChassis — see the output above"
 print -P "%F{green}✓ room-chassis audit%f"
 
-# THE ELEVATED CARD HAS ONE CALLER LEFT (prd §759). Five passes deleted
+# THE ELEVATED CARD HAS ONE CALLER LEFT. Five passes deleted
 # `dsWidgetSurface` from every kind of block in the app, each after its own
-# report: rows and the reading cover (§749), account pages (§708), the wallet
-# family's Actions and Readings (§757), every room head (§758), and the
-# remaining forty-four (§759). The sixth session will paste it onto the next
+# report: rows and the reading cover, account pages, the wallet
+# family's Actions and Readings, every room head, and the
+# remaining forty-four. The sixth session will paste it onto the next
 # block it writes — it is one line, it reads as harmless, and it renders as a
 # tidy card in every screenshot, every sweep and every build. Only a grep
 # catches that. `DSScopeTiles` keeps it: a tile you press needs an edge.
@@ -911,7 +911,7 @@ step "Section-glyph audit"
 "$ROOT/scripts/section-glyph-audit.py" || fail "a section name's glyph stands at its own width — see the output above"
 print -P "%F{green}✓ section-glyph audit%f"
 
-# Verb-row audit (prd §1324): the slab buttons — `DSSlabButton`, `DSSlabDoor` —
+# Verb-row audit: the slab buttons — `DSSlabButton`, `DSSlabDoor` —
 # draw as rows. A `.background(` or the slab's own shape coming back inside
 # either is the backed button the user retired; no screen sweep tells a row
 # from a slab, so only a read of `Design/DSSlab.swift` catches it.
@@ -948,7 +948,7 @@ print -P "%F{cyan}▶ Image-route audit%f"
 "$ROOT/scripts/image-route-audit.py" || fail "a face or icon loads outside Tor — see the output above"
 print -P "%F{green}✓ image-route audit%f"
 
-# A landed row carries its door (prd §909, §912). `Thing.init` defaults
+# A landed row carries its door. `Thing.init` defaults
 # `content` to "", so a row with nowhere to go is the path of least resistance
 # and looks like every other row in every screenshot — the Safe signature that
 # asks you to go and sign shipped that way, beside Wise and Privy, each
@@ -960,7 +960,7 @@ step "Empty-door audit"
 "$ROOT/scripts/empty-door-audit.py" || fail "a landed row has no door — see the output above"
 print -P "%F{green}✓ empty-door audit%f"
 
-# Keeps the "What this app reaches" registry complete (prd §205): every host
+# Keeps the "What this app reaches" registry complete: every host
 # the app calls must be disclosed in NetworkReach.swift or the explicit
 # non-reach denylist — an undisclosed fetch host fails here.
 step "Network-reach audit"
@@ -1009,7 +1009,7 @@ step "Info.plist strings audit"
 "$ROOT/scripts/infoplist-strings-audit.py" || fail "a purpose string resolves to its own key name — see the output above"
 print -P "%F{green}✓ infoplist strings audit%f"
 
-# The generator behind `Model/WalletbeatDirectory.swift` (prd §419), proving its
+# The generator behind `Model/WalletbeatDirectory.swift`, proving its
 # own rules still hold. PURE — it runs against fixtures, reaches no host, and is
 # therefore the half of this generator that belongs in a deterministic pass; the
 # STALENESS half needs the network and lives in `live-integrations.sh` instead.
@@ -1022,7 +1022,7 @@ print -P "%F{green}✓ infoplist strings audit%f"
 # erroring), a hardware wallet losing its `maintenance` dimension, or a quote in
 # a wallet name breaking the Swift file it emits. Every one of those renders as
 # a perfectly plausible directory row carrying Walletbeat's name over numbers
-# they did not publish (§83). Note this file is a `*-snapshot.py`, so the
+# they did not publish. Note this file is a `*-snapshot.py`, so the
 # "Self-test completeness" guard above — which globs `*-selftest.*` and
 # `*-audit.*` — could never have found it.
 step "Walletbeat snapshot generator self-test"
@@ -1030,7 +1030,7 @@ step "Walletbeat snapshot generator self-test"
   || fail "the Walletbeat snapshot generator's own self-test failed — the generator is broken, so the next regenerate would write a wrong directory"
 print -P "%F{green}✓ walletbeat snapshot generator self-test%f"
 
-# The L2BEAT bundle's GENERATOR, self-tested (prd §428). Pure and offline — it exercises the
+# The L2BEAT bundle's GENERATOR, self-tested. Pure and offline — it exercises the
 # distilling, the milestone parse and the Swift rendering against fixtures, so a change to
 # how the snapshot is built is caught here rather than at the next regeneration.
 #
@@ -1038,7 +1038,7 @@ print -P "%F{green}✓ walletbeat snapshot generator self-test%f"
 # and must not be: that needs network, which would break this pass's deterministic contract
 # — the same line `live-integrations.sh` exists on the other side of. It runs there,
 # warn-only, and again at ship time.
-# The Uniswap v4 pool list's MEASURER, self-tested (prd §1682). Offline: the parser
+# The Uniswap v4 pool list's MEASURER, self-tested. Offline: the parser
 # against the shipped YourAccountSwap.swift (so an edit to the lists that it can no
 # longer read is caught here, not by a silent nightly), the key hash against a
 # measured pool id, and the drift diff. Its `--check` needs the network and minutes,
@@ -1053,7 +1053,7 @@ python3 -I "$ROOT/scripts/aztec-drift.py" --self-test >/dev/null \
   || fail "the Aztec drift check's self-test failed — run scripts/aztec-drift.py --self-test"
 print -P "%F{green}✓ uniswap v4 pool list self-test%f"
 
-# The v4 swap fixtures' RECORDER (prd §1680): re-quotes and re-simulates
+# The v4 swap fixtures' RECORDER: re-quotes and re-simulates
 # `fixtures/direct-swap/uniswap-v4-<network>.json` when the pool list moves.
 # Recording needs the network; its self-test (payloads, quote and status
 # decoding, one failed call writes nothing) is offline and runs here.
@@ -1081,7 +1081,7 @@ step "Theme tags audit"
 "$ROOT/scripts/theme-tags-audit.py" || fail "a stamped tag is ruled neither subject nor mechanical — see the output above"
 print -P "%F{green}✓ theme tags audit%f"
 
-# Keeps the connect pages from regrowing their wall of text (prd §315).
+# Keeps the connect pages from regrowing their wall of text.
 # Static, no build. It is mechanical for the reason every rule in this file is
 # mechanical: the copy has now been de-walled twice from memory (§218b's "one
 # gray sentence", §314's single footer) and grown back both times — by §315
@@ -1094,7 +1094,7 @@ step "Setup copy audit"
 "$ROOT/scripts/setup-copy-audit.py" || fail "a connect page drifted past its copy budget — see the output above"
 print -P "%F{green}✓ setup copy audit%f"
 
-# The same rule for every OTHER screen (prd §748, user: "one explaining
+# The same rule for every OTHER screen (user: "one explaining
 # sentence per screen at most, and only if it says something the controls
 # don't"). The audit above holds the connect pages; everywhere else the rule
 # lived in memory, which is how §218b's "one gray sentence" grew back to five.
@@ -1107,8 +1107,8 @@ step "Footnote audit"
 "$ROOT/scripts/footnote-audit.py" || fail "a screen grew a second explaining sentence, or drew one by hand — see the output above"
 print -P "%F{green}✓ footnote audit%f"
 
-# The setup screen's SHAPE, where the copy audit above governs its words
-# (prd §608). Static, no build. Mechanical for the reason the copy audit is:
+# The setup screen's SHAPE, where the copy audit above governs its words.
+# Static, no build. Mechanical for the reason the copy audit is:
 # the vocabulary was standard and the ANATOMY was not — sixty-two screens
 # arranging the same six shared blocks in forty-eight distinct orders, seven
 # chassis modifiers copy-pasted sixty-two times with two copies already
@@ -1141,7 +1141,7 @@ step "Connect shape audit"
 "$ROOT/scripts/connect-shape-audit.py" || fail "a connect page's arrangement drifted — see the output above"
 print -P "%F{green}✓ connect shape audit%f"
 
-# The VERB half of the same family (prd §613). §190 gave a manage page one
+# The VERB half of the same family. §190 gave a manage page one
 # shape and the audits above made its words and its arrangement mechanical;
 # the one control every connect screen is FOR stayed hand-rollable, and four
 # of them were hand-rolled — a tint-filled Capsule on the token sheet and
@@ -1155,10 +1155,10 @@ step "Primary verb audit"
 python3 "$ROOT/scripts/primary-verb-audit.py" --self-test >/dev/null \
   || fail "the primary verb audit's own self-test failed — the check is broken, not the code"
 python3 "$ROOT/scripts/primary-verb-audit.py" \
-  || fail "a screen's filled verb is hand-rolled — use DSSlabButton / DSActVerb (prd §613)"
+  || fail "a screen's filled verb is hand-rolled — use DSSlabButton / DSActVerb"
 print -P "%F{green}✓ primary verb audit%f"
 
-# Every Wallet list row at one pitch (prd §1482). Static, no build. The user
+# Every Wallet list row at one pitch. Static, no build. The user
 # reported it three times ("the spacing of text is different on each screen
 # in wallet"); two passes fixed the rows they looked at and nothing held the
 # rest, so the fourth row written drifted again. A screenshot sweep cannot
@@ -1167,20 +1167,20 @@ step "Wallet row audit"
 python3 "$ROOT/scripts/wallet-row-audit.py" --self-test >/dev/null \
   || fail "the wallet row audit's own self-test failed — the check is broken, not the code"
 python3 "$ROOT/scripts/wallet-row-audit.py" \
-  || fail "a Wallet row stands off the one pitch — use walletListRow() / walletStackRow() / walletRowPitch() (prd §1482)"
+  || fail "a Wallet row stands off the one pitch — use walletListRow() / walletStackRow() / walletRowPitch()"
 print -P "%F{green}✓ wallet row audit%f"
 
-# Every row in the app is one pitch (prd §1957): a hand-set `minHeight` on a
+# Every row in the app is one pitch: a hand-set `minHeight` on a
 # row drifts from `DSFeed.headHeight` one file at a time, and a 48pt row
 # beside 40pt ones is caught by eye only. A per-file ratchet of the controls.
 step "Row pitch audit"
 python3 "$ROOT/scripts/row-pitch-audit.py" --self-test >/dev/null \
   || fail "the row pitch audit's own self-test failed — the check is broken, not the code"
 python3 "$ROOT/scripts/row-pitch-audit.py" \
-  || fail "a row sets its own height — name DSFeed.headHeight (prd §1957)"
+  || fail "a row sets its own height — name DSFeed.headHeight"
 print -P "%F{green}✓ row pitch audit%f"
 
-# The Wallet's waits stay cut (prd §1732, docs/specs/wallet-perf-spec.md). Static,
+# The Wallet's waits stay cut (docs/specs/wallet-perf-spec.md). Static,
 # no build. It fails the balance history decoded per read, a second holdings
 # read per wallet in a pass, the total's extras or the filters' reads waiting
 # behind the holdings, a rider or the pass run untimed, and the scope
@@ -1189,10 +1189,10 @@ step "Wallet perf audit"
 python3 "$ROOT/scripts/wallet-perf-audit.py" --self-test >/dev/null \
   || fail "the wallet perf audit's own self-test failed — the check is broken, not the code"
 python3 "$ROOT/scripts/wallet-perf-audit.py" \
-  || fail "a Wallet wait came back — see the output above (prd §1732)"
+  || fail "a Wallet wait came back — see the output above"
 print -P "%F{green}✓ wallet perf audit%f"
 
-# Every row in the APP at one pitch (prd §1496), the Wallet audit's rule
+# Every row in the APP at one pitch, the Wallet audit's rule
 # carried everywhere. Static, no build. Asked to sweep the app, 52 rows drawn
 # by hand outside the templates were found, 33 off the 2pt title gap and
 # several at 48–64pt heads (Move's choices, Markets, the follow trays,
@@ -1203,14 +1203,14 @@ step "Row anatomy audit"
 python3 "$ROOT/scripts/row-anatomy-audit.py" --self-test >/dev/null \
   || fail "the row anatomy audit's own self-test failed — the check is broken, not the code"
 python3 "$ROOT/scripts/row-anatomy-audit.py" \
-  || fail "a row stands off the one pitch — the 2pt title gap and DSFeed.headHeight (prd §1496)"
+  || fail "a row stands off the one pitch — the 2pt title gap and DSFeed.headHeight"
 print -P "%F{green}✓ row anatomy audit%f"
 
-# Keeps every Keychain write device-only and non-syncing (prd §277). Static,
+# Keeps every Keychain write device-only and non-syncing. Static,
 # no build. The failure it catches is invisible at runtime — a key stored with
 # the wrong accessibility works perfectly and also rides an encrypted backup
 # onto another device — so it can only ever be caught mechanically.
-# Keeps the "Hide wallet balances" toggle's promise true (prd §374). A wallet
+# Keeps the "Hide wallet balances" toggle's promise true. A wallet
 # view that calls a raw formatter instead of `WalletValue` renders perfectly
 # and leaks the figure the setting says it hides, while the toggle still sits
 # in Privacy claiming otherwise — invisible at runtime, so mechanical or not at
@@ -1228,7 +1228,7 @@ step "Keychain policy audit"
 "$ROOT/scripts/keychain-audit.py" || fail "a keychain write isn't device-only — see the output above"
 print -P "%F{green}✓ keychain audit%f"
 
-# Keeps the receipts screen's coverage claim true (prd §277). A new bridge
+# Keeps the receipts screen's coverage claim true. A new bridge
 # written with its own URLSession is invisible to the ledger, and the screen
 # goes on implying it saw everything — which is exactly how the first version
 # of this feature shipped.
@@ -1267,7 +1267,7 @@ python3 "$ROOT/scripts/redaction-coverage-audit.py" \
   || fail "corpus text leaves the process unscrubbed — see the output above"
 print -P "%F{green}✓ redaction coverage audit%f"
 
-# The OTHER redaction — the app-switcher privacy cover (§14, goal 6), which
+# The OTHER redaction — the app-switcher privacy cover (goal 6), which
 # `handleDeactivation` raises over the whole shell on any non-active scene
 # phase and exactly one line ever lowers again. That line sat BELOW
 # `handleActivation`'s two-second debounce, so a Control Centre pull, a
@@ -1286,14 +1286,14 @@ python3 "$ROOT/scripts/privacy-cover-audit.py" \
 print -P "%F{green}✓ privacy cover audit%f"
 
 # The THIRD watchdog of the same family, and the first one nobody was looking
-# at (prd §642). iOS launches this app with nobody there — `WalletBackgroundRefresh`
+# at. iOS launches this app with nobody there — `WalletBackgroundRefresh`
 # submits a `BGAppRefreshTask` on every background — and a scene-based app still
 # gets its window scene connected, so SwiftUI built the whole shell for a frame
 # that would never be shown. Build 534 died in one graph update:
 # `GraphHost.flushTransactions` → `DynamicBody.updateValue` →
 # `_swift_getGenericMetadata`, `procRole: Background`, "exhausted real (wall
 # clock) time allowance of 10.00 seconds". The arithmetic is the app's own:
-# first paint is 1.3s (§628) and the report reads 16% CPU, so that build is
+# first paint is 1.3s and the report reads 16% CPU, so that build is
 # about eight seconds of wall clock against a ten-second wall.
 #
 # Mechanical because NO MACHINE HERE CAN BACKGROUND-LAUNCH AN APP. The
@@ -1329,7 +1329,7 @@ python3 "$ROOT/scripts/body-publish-audit.py" \
   || fail "a view body writes the observable state it reads — see the output above"
 print -P "%F{green}✓ body-publish audit%f"
 
-# THE SAME FAMILY, COUNTED RATHER THAN SHAPED (prd §646). Reading a `@Query`
+# THE SAME FAMILY, COUNTED RATHER THAN SHAPED. Reading a `@Query`
 # array is a fetch AND a per-model `Codable` snapshot, and it is not cached
 # between reads — so build 537 materialised one room FOUR times per body pass
 # (twice for `safetyNetKey`, which two `.task(id:)` modifiers share, once for
@@ -1365,7 +1365,7 @@ print -P "%F{green}✓ query-read audit%f"
 # the tree — that was measured at 163 entries, nearly all off-render-path
 # bridge dedupe reads, which is a snooze wearing a registry's clothes
 # (`ref-shape-audit.py`'s refused reverse direction, same reasoning).
-# Five costs that ran PER ROW PER BODY EVALUATION (prd §626), each fixed by
+# Five costs that ran PER ROW PER BODY EVALUATION, each fixed by
 # removing work and each re-introducible by one plausible edit: a quadratic
 # watched-id walk (O(n^2) in the room's size), an app-group suite rebuilt per
 # read, a Set rebuilt per access, an allocation to prove a negative, and an
@@ -1378,7 +1378,7 @@ print -P "%F{green}✓ query-read audit%f"
 # feed feels slower on a big corpus" — the report this repo has already chased
 # four times down three wrong paths.
 # A mutation that changed nothing is not a passing mutation — it is a mutation
-# that did not run, printing a line that claims coverage (prd §627). A perl
+# that did not run, printing a line that claims coverage. A perl
 # substitution is SILENT about a miss, unlike the python string-replace most
 # harnesses here use, so a drifted anchor leaves the mutant byte-identical to
 # the shipped file: every check passes against it and the run reports
@@ -1438,7 +1438,7 @@ python3 "$ROOT/scripts/delete-guard-audit.py" \
   || fail "a prune can fire on an empty upstream read — see the output above"
 print -P "%F{green}✓ delete-guard audit%f"
 
-# A wallet-riding seat has NO connect switch (§207) — watching a wallet is the
+# A wallet-riding seat has NO connect switch — watching a wallet is the
 # whole consent — so its catalog Connect must route to the wallet manager, and
 # its Open to the room its rows land in. Both live in `BridgeRouter` and NEITHER
 # is a compile-time requirement: `destination(forOffer:)` returns an Optional
@@ -1456,7 +1456,7 @@ python3 "$ROOT/scripts/wallet-seat-route-audit.py" \
   || fail "a wallet-riding seat's Connect or Open leads nowhere — see the output above"
 print -P "%F{green}✓ wallet-seat route audit%f"
 
-# The credential tripwire's fixtures (prd §277) — that the shipped patterns and
+# The credential tripwire's fixtures — that the shipped patterns and
 # thresholds still hide a recovery phrase and still leave an ordinary shopping
 # list alone. Reads both out of the Swift source, so re-tuning a number here
 # fails rather than silently changing what the app hides.
@@ -1638,11 +1638,11 @@ harness "Single-NFT approval self-test" "nft-approval self-test" "scripts/nft-ap
 
 harness "Keccak-256 self-test" "keccak256 self-test" "scripts/keccak256-selftest.sh" "the Keccak-256 self-test failed — run scripts/keccak256-selftest.sh"
 
-# Key shape (prd §1162): whose key a paste is, by its issuer's prefix, and what
+# Key shape: whose key a paste is, by its issuer's prefix, and what
 # a failed paste says by what the provider answered (`KeyShape`, `ConnectFailure`).
 harness "Key-shape self-test" "key-shape self-test" "scripts/key-shape-selftest.sh" "the key-shape self-test failed — run scripts/key-shape-selftest.sh"
 
-# Your own model (prd §1478): the address rule (http only to a local host, /v1
+# Your own model: the address rule (http only to a local host, /v1
 # appended, no guessed port), the connect check's status codes, the tool-less
 # memory keyed by address and model, and the answer path's wiring (`OwnModel`).
 
@@ -1653,12 +1653,12 @@ harness "Key-shape self-test" "key-shape self-test" "scripts/key-shape-selftest.
 # looks exactly as safe as it did before.
 harness "Address-safety self-test" "address-safety self-test" "scripts/address-safety-selftest.sh" "the address-safety self-test failed — run scripts/address-safety-selftest.sh"
 
-# The one shortener (`Shared/AddressTail.swift`, prd §1553): `...xxxx` on every
+# The one shortener (`Shared/AddressTail.swift`): `...xxxx` on every
 # family of id, whole below a caller's floor, and the six forwarders pinned to
 # it; eight mutations, each caught.
 harness "Address-tail self-test" "address-tail self-test" "scripts/address-tail-selftest.sh" "the address-tail self-test failed — run scripts/address-tail-selftest.sh"
 
-# Holdings' one list (`Model/HoldingsAssets.swift`, prd §2046): a token's rows
+# Holdings' one list (`Model/HoldingsAssets.swift`): a token's rows
 # across places folded to one, uncounted money never summed, where it is named
 # by worth, the fold under $10; each mutation caught.
 harness "Holdings-assets self-test" "holdings-assets self-test" "scripts/holdings-assets-selftest.sh" "the holdings-assets self-test failed — run scripts/holdings-assets-selftest.sh"
@@ -1680,16 +1680,16 @@ harness "Price-chart self-test" "price-chart self-test" "scripts/price-chart-sel
 # printing "$0", i.e. "reaches nothing" for a grant we had failed to read).
 harness "Wallet-visualization self-test" "wallet-viz self-test" "scripts/wallet-viz-selftest.sh" "the wallet-visualization self-test failed — run scripts/wallet-viz-selftest.sh"
 
-# The wallet manager's map (prd §435) — where every body in the sky sits. Every
+# The wallet manager's map — where every body in the sky sits. Every
 # way this can be wrong draws a beautiful picture that says something false: a
 # person placed between two wallets they never touched, two people stacked on
 # one spot, a layout that reshuffles between opens, a group named over a
 # cluster that isn't its own. It also carries the negatives no assertion can
-# reach — no link carries a weight (§295), and no figure appears anywhere on
+# reach — no link carries a weight, and no figure appears anywhere on
 # this screen (the 2026-08-21 ruling).
 harness "Address-book shape self-test" "address-book self-test" "scripts/address-book-selftest.sh" "the address-book self-test failed — run scripts/address-book-selftest.sh"
 
-# WHERE TWO LOOK-ALIKE ADDRESSES PART (prd §444) — the arithmetic behind the
+# WHERE TWO LOOK-ALIKE ADDRESSES PART — the arithmetic behind the
 # address card's poisoning warning. Every failure renders as a perfectly
 # ordinary highlighted character: an off-by-one marks the wrong column and the
 # person concludes two addresses agree past a point they do not; the EIP-55
@@ -1698,7 +1698,7 @@ harness "Address-book shape self-test" "address-book self-test" "scripts/address
 # and tail runs leave a warning that prints two strings and marks nothing.
 harness "Address-diff self-test" "address-diff self-test" "scripts/address-diff-selftest.sh" "the address-diff self-test failed — run scripts/address-diff-selftest.sh"
 
-# Every row on an address's own profile (prd §443). The split it guards is the
+# Every row on an address's own profile. The split it guards is the
 # one place in the app where a stamped amount is re-composed for DISPLAY rather
 # than read whole, and every way it can be wrong renders as an ordinary row on
 # the screen where you decide whether to trust somebody: a sent transfer
@@ -1709,7 +1709,7 @@ harness "Address-diff self-test" "address-diff self-test" "scripts/address-diff-
 # on this screen, a fact.
 harness "Address history row self-test" "address history row self-test" "scripts/address-history-row-selftest.sh" "the address history-row self-test failed — run scripts/address-history-row-selftest.sh"
 
-# THE ADDRESS CARD'S ONE DATED SPINE (prd §446) — which events exist, in what
+# THE ADDRESS CARD'S ONE DATED SPINE — which events exist, in what
 # order, and what each one says. Every failure renders as a perfectly ordinary
 # card on the screen where you decide whether to trust somebody: a fold saying
 # "9 more" over a preview that hid eight, so the door beside it opens a screen
@@ -1747,7 +1747,7 @@ harness "WalletConnect-picker self-test" "wallet-connect-plan self-test" "script
 # it).
 
 
-# Pure-logic self-test for the X work (prd §280). Static, no build, no
+# Pure-logic self-test for the X work. Static, no build, no
 # network: the archive importer was authored against no real X archive, and
 # its failure mode is a silent wrong answer — a misdated like, a file that
 # parses to zero rows and reads as an empty account. Runs here with the rest
@@ -1766,7 +1766,7 @@ harness "X pure-logic self-test" "X pure-logic self-test" "scripts/x-selftest.sh
 # keeps `og:image`'s SIGNED url out of `previewImageURL` — art that 404s within
 # the week, which is precisely what §245 measured and refused.
 
-# The Telegram channel parse (prd §429) — the one read in this tree with NO
+# The Telegram channel parse — the one read in this tree with NO
 # CONTRACT AT ALL behind it: `t.me/s/<channel>` is somebody's web page, not a
 # feed, so every rule the parser follows is a class name measured on one
 # afternoon. `live-integrations.sh` watches the PAGE nightly; only this can
@@ -1780,66 +1780,66 @@ harness "X pure-logic self-test" "X pure-logic self-test" "scripts/x-selftest.sh
 # this post". It also carries the negative guard keeping the view count out:
 # the page publishes it PRE-ROUNDED ("12.6M"), so landing it in an Int would
 # fabricate precision on the one figure that looks most like a fact.
-# TikTok's live door (prd §731): a read must never mark the inbox read, a dead
+# TikTok's live door: a read must never mark the inbox read, a dead
 # session is a 200 whose body says "Login expired", and the notices' prefix must
 # sit inside `tiktok:` and in Corpus.liveRefPrefixes.
-# Threads' live door (prd §1131): a read never sends the page's mark-seen
+# Threads' live door: a read never sends the page's mark-seen
 # mutation, a stale query id is found again rather than read as a refusal, and
 # only a refusal clears the session.
 # X's notices carry their own time and a landed aggregate is rewritten when its
-# sentence grows (prd §741): every magnitude a time can arrive in, and the rule
+# sentence grows: every magnitude a time can arrive in, and the rule
 # for when a stored notice moves. A notice stamped with the sweep's clock reads
 # "minutes ago" for a like from hours ago, and nothing on screen can tell.
-# Your X Following timeline (prd §1582): an ad lands as a post, a reply thread
+# Your X Following timeline: an ad lands as a post, a reply thread
 # lands a stranger's root, your own posts come back as news, a stale post is
 # landed and pruned on every read, an opened post is pruned, or the "New post"
 # notices land beside the posts that replace them.
-# The X and Instagram DM reads (prd §1244): a message request lands beside your
+# The X and Instagram DM reads: a message request lands beside your
 # conversations, your own lines carry your name or a one-to-one is titled with
 # yourself, Instagram's microseconds date a chat decades away, a second read
 # doubles a transcript — each renders as an ordinary row. Also holds the
 # switches, the no-mark-read rule and the probes' no-words rule.
-# Telegram's chats through TDLib (prd §1575): a login code from the service
+# Telegram's chats through TDLib: a login code from the service
 # account lands in the corpus, a channel or a bot reads as somebody you talk
 # to, a service line lands as a message. Also the switch and no-write rules.
-# Privy Home (prd §803c) — an email account read as a wallet, a "deprecated"
+# Privy Home — an email account read as a wallet, a "deprecated"
 # refresh token stored, a millisecond date in the year 57000, and every empty
 # wallet re-read each pass on the shared Zerion allowance.
 harness "Privy self-test" "Privy self-test" "scripts/privy-selftest.sh" "the Privy self-test failed — run scripts/privy-selftest.sh"
-# SimpleFIN (prd §1663) — a pasted token followed off simplefin.org with the
+# SimpleFIN — a pasted token followed off simplefin.org with the
 # person's bank credentials, a read past the bridge's ~24 a day (it turns the
 # token off), one transaction id in two accounts landed once, and a transfer
 # off checking counted as spending.
 harness "SimpleFIN self-test" "SimpleFIN self-test" "scripts/simplefin-selftest.sh" "the SimpleFIN self-test failed — run scripts/simplefin-selftest.sh"
-# Nymis (prd §1701, §1701a, §1701c, §1701d) — Threats' Privacy rows: an address or scan
+# Nymis — Threats' Privacy rows: an address or scan
 # token in a URL, an unknown status read as done, a 429 read as failure, another
 # address's reply filed here, a score drawn, a scan started by anything but a
 # tap, Nymis's summaries lost, or its web report or a legacy endpoint fetched.
 harness "Nymis self-test" "Nymis self-test" "scripts/nymis-selftest.sh" "the Nymis self-test failed — run scripts/nymis-selftest.sh"
-# What an app picked holds under Holdings (prd §1703): ENS's names, the
+# What an app picked holds under Holdings: ENS's names, the
 # cards CardPointers tracks, Privacy.com's limits, MetaMask Card's "Can
 # spend" and ether.fi's Cash accounts — an unregistered name, a closed
 # card or an allowance taken for a balance each read as a good-looking page.
 harness "Seat holdings self-test" "seat holdings" "scripts/seat-holdings-selftest.sh" "the seat-holdings self-test failed — run scripts/seat-holdings-selftest.sh"
-# Muse through the person's own muse.ai chat (prd §1619) — the reply is every
+# Muse through the person's own muse.ai chat — the reply is every
 # assistant message after the one sent, once the page goes quiet, and only the
 # question is ever typed into it: never a saved thing, never a log line.
-# ChatGPT through the person's own chatgpt.com (prd §1623) — the answer is the
+# ChatGPT through the person's own chatgpt.com — the answer is the
 # current node once finished and newer than the question, the session's
 # bearer never leaves the page, and only the question is typed in.
-# Claude through the person's own claude.ai (prd §1624) — the answer is the
+# Claude through the person's own claude.ai — the answer is the
 # last message once stopped and newer than the question, its text and never
 # its thinking, and only the question is typed in.
-# Claude Code's cloud sessions (prd §1625) — state, line and repo are
+# Claude Code's cloud sessions — state, line and repo are
 # Claude's own, the read is GETs inside claude.ai's page, and nothing logs.
-# Grok through the person's own grok.com (prd §1626) — the answer is the last
+# Grok through the person's own grok.com — the answer is the last
 # response once not partial and newer than the question; grok.com only, never
 # x.com, and only the question is typed in.
-# Gemini through the person's own gemini.google.com (prd §1627) — the answer
+# Gemini through the person's own gemini.google.com — the answer
 # is the newest model-response once there is one more than before; only the
 # question is typed in, and the sheet never clears Google's cookies.
 
-# The onboarding fork's card ordering (prd §422) — the screen where a new
+# The onboarding fork's card ordering — the screen where a new
 # person decides whether to keep the app, so every failure here is expensive
 # and every one of them renders as a perfectly good fork: leading with the
 # card they showed the LEAST interest in, cards that reshuffle between two
@@ -1855,11 +1855,11 @@ harness "Seat holdings self-test" "seat holdings" "scripts/seat-holdings-selftes
 # comes first IS the feature), and that the three follow examples stay the
 # ones measured against the live services rather than plausible fakes.
 
-# The All feed under app headers (prd §1103, which deleted the folds §377
+# The All feed under app headers (which deleted the folds §377
 # drew): every app a header, each as its newest thing, the away section's days
 # grouped apart. A wrong grouping renders perfectly on the LANDING SCREEN, so
 # the rule is pure (`Model/AppGroups.swift`) and compiled whole here, with the
-# provenance tier (§378) that outlived the folds.
+# provenance tier that outlived the folds.
 harness "Feed-groups self-test" "feed-groups self-test" "scripts/feed-groups-selftest.sh" "the feed-groups self-test failed — run scripts/feed-groups-selftest.sh"
 
 # One self-test at a time across sessions (2026-12-15): three sessions each
@@ -1868,7 +1868,7 @@ harness "Feed-groups self-test" "feed-groups self-test" "scripts/feed-groups-sel
 harness "Self-test lock self-test" "self-test lock" "scripts/selftest-lock-selftest.sh" "the self-test lock failed — run scripts/selftest-lock-selftest.sh"
 
 # The bound that keeps a long list from costing a sheet drag ten seconds of
-# wall clock (prd §657, build 539's `0x8BADF00D`). The person room drew EVERY
+# wall clock (build 539's `0x8BADF00D`). The person room drew EVERY
 # row the corpus holds about one person into one `List` section inside a
 # drag-resizable sheet — and UIKit re-runs a sheet's whole list update
 # synchronously on every drag offset, with SwiftUI resolving each row's index
@@ -1882,7 +1882,7 @@ harness "Self-test lock self-test" "self-test lock" "scripts/selftest-lock-selft
 # and that the room still draws THROUGH the window rather than around it.
 harness "Row-window self-test" "row-window self-test" "scripts/row-window-selftest.sh" "the row-window self-test failed — run scripts/row-window-selftest.sh"
 
-# A refused Safe read is never an empty answer (prd §789). Safe's keyless quota
+# A refused Safe read is never an empty answer. Safe's keyless quota
 # is one pool shared by every keyless caller, and when it ran dry every reader
 # folded the 429 into "nothing": the page said "Up to date", the ask said "No
 # Safe wallets detected", the address book filed a Safe as a smart account.
@@ -1891,7 +1891,7 @@ harness "Row-window self-test" "row-window self-test" "scripts/row-window-selfte
 harness "Safe gate self-test" "safe gate self-test" "scripts/safe-gate-selftest.sh" "the Safe gate self-test failed — run scripts/safe-gate-selftest.sh"
 harness "Safe gateway self-test" "safe gateway self-test" "scripts/safe-gateway-selftest.sh" "the Safe Client Gateway self-test failed — run scripts/safe-gateway-selftest.sh"
 
-# ERC-7730 clear signing (prd §834). The sign block describes a call its own
+# ERC-7730 clear signing. The sign block describes a call its own
 # reader cannot name in the words the call's protocol published — fluent by
 # construction, on the one screen where a fluent wrong summary costs money. So
 # the renderer is held to the registry's OWN test vectors (the display its
@@ -1902,7 +1902,7 @@ harness "Clear-signing self-test" "clear-signing self-test" "scripts/clearsign-s
 
 harness "Rocket Money read-only self-test" "rocket money self-test" "scripts/rocketmoney-selftest.sh" "the Rocket Money read-only self-test failed — run scripts/rocketmoney-selftest.sh"
 
-# Pure-logic self-test for the Cloudflare DNS change detector (prd §296). Same
+# Pure-logic self-test for the Cloudflare DNS change detector. Same
 # reasoning as the X harness above: the bridge was authored against Cloudflare's
 # published API reference with no token and no authenticated access, and every
 # failure in `diffDNS` is a silent wrong answer that renders perfectly — a
@@ -1914,7 +1914,7 @@ harness "Rocket Money read-only self-test" "rocket money self-test" "scripts/roc
 # catalog entry, prd §638. The bridge file stays one release; nothing offers
 # it, so nothing proves it. Its UnitTreemap half had nothing to do with x402
 # and is `unit-treemap-selftest.sh` since 2026-09-15.)
-# App Store Connect (2026-08-06, prd §323). Its conduct guard is the strongest
+# App Store Connect (2026-08-06). Its conduct guard is the strongest
 # reason any harness here exists: an App Store Connect key carries a ROLE, not
 # scopes, and no role is read-only for what this bridge reads — the narrowest
 # one that works can also upload a build and submit a version. "Casberi only
@@ -1933,7 +1933,7 @@ harness "App Store Connect pure-logic self-test" "app store connect self-test" "
 # Payments'.
 harness "Polar pure-logic self-test" "polar self-test" "scripts/polar-selftest.sh" "the Polar logic self-test failed — run scripts/polar-selftest.sh"
 
-# Dodo Payments (2026-09-01, prd §558) — the THIRD Merchant of Record, and the
+# Dodo Payments (2026-09-01) — the THIRD Merchant of Record, and the
 # only one whose head states a revenue figure, which is what makes this harness
 # the sharpest of the three. Its bridge has never run against a live account
 # either, and every failure renders as a perfectly ordinary money card: an
@@ -1945,7 +1945,7 @@ harness "Polar pure-logic self-test" "polar self-test" "scripts/polar-selftest.s
 # fortnight of rows and looks correct doing it.
 harness "Dodo Payments pure-logic self-test" "dodo self-test" "scripts/dodo-payments-selftest.sh" "the Dodo Payments logic self-test failed — run scripts/dodo-payments-selftest.sh"
 
-# The contract between the app and its Home Screen (prd §382, 2026-08-14).
+# The contract between the app and its Home Screen (2026-08-14).
 # Mechanical because the widget extension is the ONE surface nothing else in
 # this pass can see: `xcodebuild` compiles it and never runs it, the screen
 # sweep drives the app rather than the Home Screen, and no probe can attach to
@@ -1971,7 +1971,7 @@ harness "Widget payload self-test" "widget self-test" "scripts/widget-selftest.s
 # exists — so a deletion needs its reason on the record exactly as an addition
 # does. `SourceRowPacking.swift` went with it; the harness had no other subject.
 
-# The dock (prd §591, 2026-09-03). Mechanical because every failure here
+# The dock (2026-09-03). Mechanical because every failure here
 # renders as an app that works: a band that drifted back to the top edge is one
 # word and entirely usable afterwards; an agent seat spelled as a literal in one
 # of the two files that need it puts the leading source under the bar, where it
@@ -1982,7 +1982,7 @@ harness "Widget payload self-test" "widget self-test" "scripts/widget-selftest.s
 # screen sweep can see any of it.
 harness "Dock self-test" "dock self-test" "scripts/dock-selftest.sh" "the dock self-test failed — run scripts/dock-selftest.sh"
 
-# Every folded chip's ordering and resolution rules (prd §351, 2026-08-11 —
+# Every folded chip's ordering and resolution rules (2026-08-11 —
 # supersedes the Markets-only harness this line used to run, generalizing it
 # to every catalog category, unconditionally folded). Mechanical for the
 # reason every rule in this file is: the failures render as a perfectly good
@@ -2002,7 +2002,7 @@ harness "Dock self-test" "dock self-test" "scripts/dock-selftest.sh" "the dock s
 harness "Category fold self-test" "category fold self-test" "scripts/category-fold-selftest.sh" "the category fold self-test failed — see $OUT/category-fold-selftest.log (it often passes standalone: scripts/category-fold-selftest.sh)"
 
 # The category chips' order, now that it's the person's and not a constant
-# (prd §533, 2026-08-29) — reconcile, rank, and the store's own idempotence.
+# (2026-08-29) — reconcile, rank, and the store's own idempotence.
 harness "Category order self-test" "category order self-test" "scripts/category-order-selftest.sh" "the category order self-test failed — see $OUT/category-order-selftest.log"
 
 # What a chip tap is allowed to FETCH (PERF 2026-08-13). Tapping an agent chip
@@ -2063,7 +2063,7 @@ harness "Legible-ink self-test" "legible-ink self-test" "scripts/legible-ink-sel
 # now: a save classified as a post sets a URL as somebody's sentence, and a
 # 2019 archive's counts shown with no date read as numbers just measured.
 
-# What anatomy a social ROOM's rows wear (prd §489, 2026-08-26) — the sheet's
+# What anatomy a social ROOM's rows wear (2026-08-26) — the sheet's
 # guard above, one level out, and for a stronger reason: until this pass these
 # rules lived inside five hand-rolled branches in an 8,900-line SwiftUI view,
 # where NO check in this repo could reach them. Not a `swiftc` harness (the file
@@ -2074,16 +2074,16 @@ harness "Legible-ink self-test" "legible-ink self-test" "scripts/legible-ink-sel
 # last block is the one that matters — every catalog `Network` seat must resolve
 # in `SocialRoom.table`, so the ninth network cannot ship without a room.
 
-# One row per object in Work and Reading (prd §1079): which links NAME a PR, an
+# One row per object in Work and Reading: which links NAME a PR, an
 # issue, an incident or an article, and which are dashboards and messages that
 # must never fold. The fold hides rows, so a wrong key renders as a calm room.
 harness "Object fold self-test" "object fold self-test" "scripts/object-fold-selftest.sh" "the object fold self-test failed — run scripts/object-fold-selftest.sh"
 
-# What leads Work's Coming up as "Needs you" (prd §1080): asks and breakages by
+# What leads Work's Coming up as "Needs you": asks and breakages by
 # stable signal per service, never the to-do mark, and a week at most.
 harness "Work ask self-test" "work ask self-test" "scripts/work-ask-selftest.sh" "the work ask self-test failed — run scripts/work-ask-selftest.sh"
 
-# Day gathers every place's Needs you (prd §1327 item 9): newest first, a thing
+# Day gathers every place's Needs you: newest first, a thing
 # once, Work folded before it asks, and the Wallet's one rule shared with Home.
 # It also holds Day's own page, its tiles and Coming up deleted (prd §1344;
 # Coming up's DayDated and its self-test went with them).
@@ -2091,15 +2091,15 @@ harness "Needs-you self-test" "needs-you self-test" "scripts/needs-you-selftest.
 harness "Reading room self-test" "reading room self-test" "scripts/reading-room-selftest.sh" "the reading room self-test failed — run scripts/reading-room-selftest.sh"
 harness "Wallet makeover self-test" "wallet makeover self-test" "scripts/wallet-makeover-selftest.sh" "the wallet makeover self-test failed — run scripts/wallet-makeover-selftest.sh"
 
-# Markets' watchlist and alerts (prd §1081): when an alert fires and turns
+# Markets' watchlist and alerts: when an alert fires and turns
 # itself off, which line a row says, and a heat map that fills its box.
 
-# The tray's one search, grouped by category (prd §1185): which hits match
+# The tray's one search, grouped by category: which hits match
 # (a word's start in a sentence, a coin by any name), which group leads, and
 # the closest names when nothing does.
 harness "Tray search self-test" "tray search" "scripts/tray-search-selftest.sh" "the tray search self-test failed — run scripts/tray-search-selftest.sh"
 
-# The Social room's faces, one per person across networks (prd §1079): joined
+# The Social room's faces, one per person across networks: joined
 # only by the Addresses index, never by a handle or a display name.
 
 # An event's enrichment (`Model/EventDetails.swift`, 2026-08-14) — which link
@@ -2124,7 +2124,7 @@ harness "Calendar self-test" "calendar self-test" "scripts/calendar-selftest.sh"
 # `Content-Disposition: inline`, which is extremely common — silently reporting
 # nothing attached. All three render as a perfectly ordinary row.
 
-# What a NOTE thing sheet shows (prd §366, 2026-08-12) — the category whose
+# What a NOTE thing sheet shows (2026-08-12) — the category whose
 # whole job is to show you words and which showed the fewest of them. Same
 # class again: a word count taken over a clamped body understates a real note
 # by thousands and looks exactly like a measurement; a read time on a
@@ -2133,27 +2133,27 @@ harness "Calendar self-test" "calendar self-test" "scripts/calendar-selftest.sh"
 harness "Note sheet self-test" "note sheet self-test" "scripts/note-sheet-selftest.sh" "the note sheet self-test failed — run scripts/note-sheet-selftest.sh"
 harness "Note checklist self-test" "note checklist self-test" "scripts/note-checklist-selftest.sh" "the note checklist self-test failed — run scripts/note-checklist-selftest.sh"
 
-# Where a share lands (prd §1200): an article in Reading, a video in Media,
+# Where a share lands: an article in Reading, a video in Media,
 # words and pictures in Notes, the pill naming the place. Wrong, a share is
 # filed where nobody looks, and nothing on any screen says so.
 harness "Share home self-test" "share home self-test" "scripts/share-home-selftest.sh" "the share home self-test failed — run scripts/share-home-selftest.sh"
 
-# The Notes room's folders (prd §980): one folder per name whatever its case,
+# The Notes room's folders: one folder per name whatever its case,
 # and a folder a row carries listed before the key-value mirror has landed —
 # both render as an ordinary folder list when wrong.
 harness "Note folders self-test" "note folders self-test" "scripts/note-folders-selftest.sh" "the note folders self-test failed — run scripts/note-folders-selftest.sh"
 
-# The music rooms' tiles (prd §995): A–Z sections with # last, one album per
+# The music rooms' tiles: A–Z sections with # last, one album per
 # name whatever its case, Spotify's year off the album — and every room's
 # tile grid drawn A–Z with its lead first. Each renders as an ordinary list
 # when wrong.
 
-# Recently Deleted (prd §985): a note archived before it is deleted, a window
+# Recently Deleted: a note archived before it is deleted, a window
 # that never reads 0 while a note can come back, and Delete everything that
 # empties the archive — each a loss nobody sees until the note is needed.
 harness "Note trash self-test" "note trash self-test" "scripts/note-trash-selftest.sh" "the note trash self-test failed — run scripts/note-trash-selftest.sh"
 
-# What a WORK thing sheet says HAPPENED (prd §364, 2026-08-12). Same class as
+# What a WORK thing sheet says HAPPENED (2026-08-12). Same class as
 # the social sheet above and the same reason: every failure renders as a
 # perfectly good-looking receipt. A dispute that reads "won" when it was lost,
 # a build that wears green when it broke, a row labelled "Project:" holding
@@ -2164,7 +2164,7 @@ harness "Note trash self-test" "note trash self-test" "scripts/note-trash-selfte
 # failure as a success.
 harness "Work sheet self-test" "Work sheet self-test" "scripts/work-stage-selftest.sh" "the Work sheet self-test failed — run scripts/work-stage-selftest.sh"
 
-# What an AGENT thing sheet shows (prd §367, 2026-08-12) — the category holding
+# What an AGENT thing sheet shows (2026-08-12) — the category holding
 # more text than any other and drawing the least of it. The parse is the sharp
 # part: the speaker labels in a stored transcript are a WIRE FORMAT four
 # importers write, in stable English, and every way of getting it wrong is
@@ -2177,7 +2177,7 @@ harness "Work sheet self-test" "Work sheet self-test" "scripts/work-stage-selfte
 # chat must say what it is missing, and a chat that was never clamped must not
 # claim turns went missing that never existed.
 
-# What a PURCHASE sheet says (prd §368, 2026-08-12) — the shopping category's
+# What a PURCHASE sheet says (2026-08-12) — the shopping category's
 # receipt, and the card behind a product you're only watching. Same class as
 # the two above: an authorization stated as settled, a deal introduced as "a
 # store you follow", a Nutri-Score beside a food this app never graded, a
@@ -2188,7 +2188,7 @@ harness "Work sheet self-test" "Work sheet self-test" "scripts/work-stage-selfte
 # `sourceRef` prefix this app wrote.
 harness "Purchase sheet self-test" "purchase sheet self-test" "scripts/purchase-stage-selftest.sh" "the purchase sheet self-test failed — run scripts/purchase-stage-selftest.sh"
 
-# Pure-logic self-test for the retriever's scoring primitives (prd §318): term
+# Pure-logic self-test for the retriever's scoring primitives: term
 # rarity, query coverage, phrase adjacency, match-centered snippets. The
 # failure mode here is the one no build or sweep can see — a RANKING being
 # wrong: a grounding set diluted by one-common-word matches still paints 16
@@ -2202,7 +2202,7 @@ harness "Retriever pure-logic self-test" "retriever self-test" "scripts/retrieve
 # build, a screen sweep or a landed count can see that: the room renders
 # perfectly and the sync reports success. The parsing half is the same class,
 # one layer up: a note whose excerpt is its YAML frontmatter looks like a note.
-# The picked-NFT shelf (prd §387). This feature's whole justification is that
+# The picked-NFT shelf. This feature's whole justification is that
 # it costs LESS than the shelf it revives — §72/§124a's version was cut on
 # 2026-07-19 as one of the two biggest credit sinks on the wallet path — and
 # that claim rests entirely on wiring no build can check: the spam allowlist and
@@ -2213,12 +2213,12 @@ harness "Retriever pure-logic self-test" "retriever self-test" "scripts/retrieve
 # misses its cache at random and re-buys the read the window exists to avoid.
 harness "Wallet-NFT pure-logic self-test" "wallet-nft self-test" "scripts/wallet-nft-selftest.sh" "the wallet-NFT logic self-test failed — run scripts/wallet-nft-selftest.sh"
 
-# The mark a transaction row leads with (prd §516, 2026-08-28). Every onchain
+# The mark a transaction row leads with (2026-08-28). Every onchain
 # row is one ThingKind, so the wallet's own history drew a column of the
 # identical glyph; this splits it by what the row DID, from stamped fields and
 # the ref alone. Every failure renders as an ordinary row and three are
 # actively misleading: the approval namespace drifting so a GRANT goes back to
-# wearing the exchange arrow (§311 — the room does not break, it goes quiet),
+# wearing the exchange arrow (the room does not break, it goes quiet),
 # sent and received swapped so the mark contradicts the word beside it on a
 # ledger, and the default arm claiming a shape for the swaps and self-moves it
 # exists to refuse. No build, sweep or audit can see any of it.
@@ -2226,7 +2226,7 @@ harness "Wallet action-mark self-test" "wallet action mark" "scripts/wallet-acti
 harness "Protocol-mark self-test" "protocol mark" "scripts/protocol-mark-selftest.sh" "the protocol-mark self-test failed — run scripts/protocol-mark-selftest.sh"
 
 
-# The folder door on a folder-picked file (prd §408, 2026-08-19). Every failure
+# The folder door on a folder-picked file (2026-08-19). Every failure
 # it catches renders as a perfectly ordinary row: a ref that walks upward
 # building a URL onto a folder OUTSIDE the one the person picked, the FILE's
 # path where the folder's was meant (which opens a preview of the thing they
@@ -2237,7 +2237,7 @@ harness "Protocol-mark self-test" "protocol mark" "scripts/protocol-mark-selftes
 # probed and GATED, both verb dispatchers run it, and the hand-off does not
 # quietly take the pasteboard on the way out.
 
-# The message door on a mail thing (prd §735) — the same request as the folder
+# The message door on a mail thing — the same request as the folder
 # door above, one bridge over: the sheet's "From — in your inbox" row is a row
 # that STATES a place, so it is a row people press. What it catches is invisible
 # from a build, a sweep or a screenshot, and every failure renders as an
@@ -2266,7 +2266,7 @@ harness "Protocol-mark self-test" "protocol mark" "scripts/protocol-mark-selftes
 # and nothing here could see it, because on the simulator a picked folder is
 # usually in-sandbox and needs no scope at all.
 
-# The reading rooms, past §312 (prd §455, 2026-08-23). Every failure it catches
+# The reading rooms, past §312 (2026-08-23). Every failure it catches
 # renders as a perfectly ordinary room and none is visible to a build: a health
 # line that names one feed and prints ANOTHER feed's reason; a line drawn for a
 # follow whose feed URL was never resolved, i.e. the app reporting a failure it
@@ -2342,7 +2342,7 @@ harness "Feed-walk self-test" "feed-walk self-test" "scripts/feed-walk-selftest.
 # the wrong rows paints a plausible feed about somebody else. It also guards the
 # one rule that is counter-intuitive: a notification's face is the REPOSITORY's
 # owner, so it may never answer "whose is this".
-# The GitHub person watch (prd §519). What a pasted string ADDRESSES, which no
+# The GitHub person watch. What a pasted string ADDRESSES, which no
 # build and no screen sweep can see and which fails as a watch that looks like
 # it worked: a repo URL read as its owner watches somebody nobody asked for, a
 # loosely-matched host trusts a spoof, and an unvalidated login goes straight
@@ -2351,7 +2351,7 @@ harness "Feed-walk self-test" "feed-walk self-test" "scripts/feed-walk-selftest.
 # `activityLogins`, whose two directions are each a silent failure: drop your
 # own account unconditionally and watching yourself reads nothing forever;
 # never drop it and one endpoint is read twice every sweep.
-# What a GitHub EVENTS row says (prd §909). `GitHubFeeds.swift` touches `Thing`
+# What a GitHub EVENTS row says. `GitHubFeeds.swift` touches `Thing`
 # and no harness can compile it, which is how "Opened a pull request in
 # owner/repo" — no title, no body, a door to the repo's README — shipped
 # unproven for two months while the payload carried all three. Every failure
@@ -2364,7 +2364,7 @@ harness "GitHub event-shape pure-logic self-test" "github-event self-test" "scri
 # on pushes, measured). A gap never read, a push landed twice, or a read past
 # what the feed vouches for all render as an ordinary room.
 
-# The Wei/Gwei name services (prd §597). Nothing on this host can register a
+# The Wei/Gwei name services. Nothing on this host can register a
 # name, so this is the ONLY proof the encodings are right — and every failure
 # is a lookup that looks like it worked. The worst is measured and specific: an
 # unregistered name computes a perfectly good token id and resolves to the ZERO
@@ -2378,7 +2378,7 @@ harness "GitHub event-shape pure-logic self-test" "github-event self-test" "scri
 # that the family order still asks the specific suffixes before ENS's
 # catch-all, and that a resolved name never overwrites one somebody typed.
 harness "Wei/Gwei name pure-logic self-test" "wei-names self-test" "scripts/wei-names-selftest.sh" "the Wei/Gwei name self-test failed — run scripts/wei-names-selftest.sh"
-# web3.bio (prd §916) — the resolver behind `ENS` and the linked Base/Linea/
+# web3.bio — the resolver behind `ENS` and the linked Base/Linea/
 # Lens rows on an address card. What it catches: a reverse answer
 # that names OTHER addresses read as this address's names (web3.bio's graph
 # joins them in — measured on vitalik's, three of four rows), a 404 or an
@@ -2387,16 +2387,16 @@ harness "Wei/Gwei name pure-logic self-test" "wei-names self-test" "scripts/wei-
 # query into a path. Compiles the file whole over a canned network; 13
 # mutations.
 harness "web3.bio pure-logic self-test" "web3bio self-test" "scripts/web3bio-selftest.sh" "the web3.bio self-test failed — run scripts/web3bio-selftest.sh"
-# The Addresses index (prd §916, step 2) — the contact index over the link
-# ledger. What it catches: a display name used as a merge key (§632), a
+# The Addresses index (step 2) — the contact index over the link
+# ledger. What it catches: a display name used as a merge key, a
 # suggestion that merges, a "No" that does not stick or that blocks a later
 # verified fact, a mixed-case address missing its own key, a contact edge in
-# the mirror payload (§169), a lead that moves when a later identity joins,
+# the mirror payload, a lead that moves when a later identity joins,
 # a typed name losing to a seat's display name, and a GitHub notification
 # filed under the repo owner. Two files compiled whole; 14 mutations.
 harness "Addresses index pure-logic self-test" "addresses self-test" "scripts/addresses-selftest.sh" "the Addresses self-test failed — run scripts/addresses-selftest.sh"
 
-# World ID (prd §785). The read is one `eth_call` whose every failure arrives as
+# World ID. The read is one `eth_call` whose every failure arrives as
 # the same silence, and the silence is also the CORRECT answer for almost every
 # address on earth — so a broken read here looks exactly like a working one,
 # forever. The mutations name the four: a mistyped selector (reverts; every
@@ -2406,13 +2406,13 @@ harness "Addresses index pure-logic self-test" "addresses self-test" "scripts/ad
 # verification, which would hand the mark to the poisoned look-alike this fact
 # exists to separate from its target. The drift guards hold what the decoder
 # cannot: that a read which did not answer is never WRITTEN, that `.absent` and
-# `.unknown` draw nothing on either surface (§83 — "not in World ID's book" is
+# `.unknown` draw nothing on either surface ("not in World ID's book" is
 # not a claim about a person), that the host is disclosed under its own service
 # rather than the Wallet bridge's, and that World Chain stays OFF by default
 # while its Alchemy reads are unmeasured.
 harness "World ID pure-logic self-test" "worldid self-test" "scripts/worldid-selftest.sh" "the World ID self-test failed — run scripts/worldid-selftest.sh"
 
-# Transfer times (prd §790). Alchemy returns no `blockTimestamp` on HyperEVM and
+# Transfer times. Alchemy returns no `blockTimestamp` on HyperEVM and
 # World Chain, and a transfer with no time landed dated NOW — a year-old mint as
 # today's news, with nothing empty and nothing crashed to notice. Catches a
 # timeless transfer passed through, a hex block or timestamp read as decimal, a
@@ -2420,11 +2420,11 @@ harness "World ID pure-logic self-test" "worldid self-test" "scripts/worldid-sel
 harness "Bundler-tally self-test" "bundler tally self-test" "scripts/bundler-tally-selftest.sh" "the bundler-tally self-test failed — run scripts/bundler-tally-selftest.sh"
 harness "Move-failure self-test" "move failure self-test" "scripts/move-failure-selftest.sh" "the move-failure self-test failed — run scripts/move-failure-selftest.sh"
 harness "Transfer-times self-test" "transfer times self-test" "scripts/transfer-times-selftest.sh" "the transfer-times self-test failed — run scripts/transfer-times-selftest.sh"
-# Receive › From another wallet (prd §1506). What another wallet of yours is
+# Receive › From another wallet. What another wallet of yours is
 # asked to send: the network's own coin last and short of the gas, no token
 # asked for on a network with no coin to pay, nothing sent to a Relay route it
 # does not take or under its floor, and `transfer` calldata to the word.
-# Move › Sweep (prd §1537). What is swapped for ETH: under $1 or $5 only, never
+# Move › Sweep. What is swapped for ETH: under $1 or $5 only, never
 # ETH, a stranger's token, an unpriced one or round-ups' change; ten at most;
 # a swap returning under half of what it sells stays.
 harness "Dust-sweep self-test" "dust sweep self-test" "scripts/dust-sweep-selftest.sh" "the dust-sweep self-test failed — run scripts/dust-sweep-selftest.sh"
@@ -2452,24 +2452,24 @@ harness "Home-ask-later self-test" "home-ask-later self-test" "scripts/home-ask-
 # ended by the read or the second re-read, never under zero.
 harness "Own-send-pending self-test" "own send pending self-test" "scripts/own-send-pending-selftest.sh" "the own-send-pending self-test failed — run scripts/own-send-pending-selftest.sh"
 harness "NEAR Intents self-test" "near intents self-test" "scripts/near-intents-selftest.sh" "the NEAR Intents self-test failed — run scripts/near-intents-selftest.sh"
-# Move's swaps, straight to the exchanges (prd §1539, §1542). The calls the
+# Move's swaps, straight to the exchanges. The calls the
 # phone writes, byte for byte against swaps simulated on Base; only pinned
 # routers, exact approvals to the router that swaps, the quote less the
 # slippage limit; the best output wins; a real multicall answer read back.
 harness "Direct-swap self-test" "direct swap self-test" "scripts/direct-swap-selftest.sh" "Move's direct swap drifted — run scripts/direct-swap-selftest.sh"
-# Move's swap to another network, through Across (prd §1555). The SpokePool
+# Move's swap to another network, through Across. The SpokePool
 # deposit the phone writes, byte for byte against deposits simulated on each
 # network; the account as depositor and recipient, ETH through the handler's
 # message; Across's terms bounded; the relay hash a real pool's; one row.
 harness "Across-swap self-test" "across swap self-test" "scripts/across-swap-selftest.sh" "Move's swap to another network drifted — run scripts/across-swap-selftest.sh"
 harness "Move-clock self-test" "move clock self-test" "scripts/move-clock-selftest.sh" "Move's stage clock drifted — run scripts/move-clock-selftest.sh"
 harness "Private-bridge self-test" "private bridge self-test" "scripts/private-bridge-selftest.sh" "round-ups saved from Base or Robinhood drifted — run scripts/private-bridge-selftest.sh"
-# Round-ups set aside as you go (prd §1690): the step, Across's floor, the
+# Round-ups set aside as you go: the step, Across's floor, the
 # pot held to the chain, the move at $10, and the change carried to Aave on Base.
 harness "Round-ups self-test" "round-ups self-test" "scripts/round-ups-pot-selftest.sh" "Round-ups drifted — run scripts/round-ups-pot-selftest.sh"
 harness "Voice-timeline self-test" "voice timeline self-test" "scripts/voice-timeline-selftest.sh" "the voice-timeline self-test failed — run scripts/voice-timeline-selftest.sh"
 
-# The feed's day seam and the corpus floor (prd §866). Every failure here is
+# The feed's day seam and the corpus floor. Every failure here is
 # FELT and never seen, which is the one category the screen sweep, the demo
 # census and every room probe are blind to. Catches the four guards that each
 # read like a line you could simplify away — a tick for a divider that merely
@@ -2482,26 +2482,26 @@ harness "Voice-timeline self-test" "voice timeline self-test" "scripts/voice-tim
 # Reduce Motion guard.
 harness "Feed-seam self-test" "feed seam self-test" "scripts/feed-seam-selftest.sh" "the feed-seam self-test failed — run scripts/feed-seam-selftest.sh"
 
-# One grammar down the feed's column (prd §900): a payment's money trails its
+# One grammar down the feed's column: a payment's money trails its
 # title and a fold never shows one, blue is only for what you tap, the older
 # door counts what it holds, and rows carry one padding. `MoneyClause` decides
 # what is money and a wrong split moves a word out of a title, so it is
 # compiled and driven over the titles the bridges actually land.
 harness "Feed-grammar self-test" "feed grammar self-test" "scripts/feed-grammar-selftest.sh" "the feed-grammar self-test failed — run scripts/feed-grammar-selftest.sh"
 
-# World App (prd §795). Every read answers with the same silence when wrong: a
+# World App. Every read answers with the same silence when wrong: a
 # mistyped selector reverts (this file's first draft had two), a vault balance
 # over 18.4 WLD overflows a UInt64 into nothing, an off-by-one grant month
 # states the wrong amount on the wrong date, and a username record for a
 # different address would put a stranger's handle beside your money.
 harness "World App self-test" "world app self-test" "scripts/world-app-selftest.sh" "the World App self-test failed — run scripts/world-app-selftest.sh"
 
-# ENS (prd §534). Catches the silent wrong answer this ladder is built around: a lapsed
+# ENS. Catches the silent wrong answer this ladder is built around: a lapsed
 # name reads as "expires" for its whole ninety-day grace period (the exact bug ENSExpiry
 # shipped with), a subname is followed into a row the registrar 404s forever, or a
 # followed name and the wallet's own ENSExpiry row disagree about which one it is.
 harness "ENS pure-logic self-test" "ens self-test" "scripts/ens-selftest.sh" "the ENS logic self-test failed — run scripts/ens-selftest.sh"
-# The ENS RENEWAL encoding (prd §540). Its own harness rather than a section of
+# The ENS RENEWAL encoding. Its own harness rather than a section of
 # the one above, because what it guards is a different KIND of failure: every
 # other prepared transaction this app produces carries "value": "0x0", and this
 # one moves real money when signed. A wrong byte here is not a crash — it is a
@@ -2509,33 +2509,33 @@ harness "ENS pure-logic self-test" "ens self-test" "scripts/ens-selftest.sh" "th
 harness "ENS renewal encoding self-test" "ens renew self-test" "scripts/ens-renew-selftest.sh" "the ENS renewal encoding self-test failed — run scripts/ens-renew-selftest.sh"
 
 harness "zk.money pure-logic self-test" "zkmoney self-test" "scripts/zkmoney-selftest.sh" "the zk.money logic self-test failed — run scripts/zkmoney-selftest.sh"
-# The Aztec testnet signer (prd §1276): the phone rebuilds the hash from the calls and
+# The Aztec testnet signer: the phone rebuilds the hash from the calls and
 # refuses anything not on an Aztec testnet, so a mainnet request or a blind hash never
 # reaches Face ID.
 harness "Aztec staking self-test" "aztec staking self-test" "scripts/aztec-stake-selftest.sh" "the Aztec staking self-test failed — run scripts/aztec-stake-selftest.sh"
-# Shield, the bridge into and out of your Aztec account (prd §1700d, §1700e): the portal's
+# Shield, the bridge into and out of your Aztec account: the portal's
 # deposit and withdraw bytes against viem, the outbox's leaf id, the deposit's event, the
 # exit's proxy authwit and content selector, and Passport only (never Clean Hands' ID).
 harness "Shield bridge self-test" "shield bridge self-test" "scripts/shield-bridge-selftest.sh" "the Shield bridge self-test failed — run scripts/shield-bridge-selftest.sh"
 # Your Aztec account's engine (the old connect self-test; Aztec apps are not connected since
 # 2026-12-06): the account keeps its address, a send's steps, private gas.
 harness "Aztec connect self-test" "aztec connect self-test" "scripts/aztec-connect-selftest.sh" "the Aztec connect self-test failed — run scripts/aztec-connect-selftest.sh"
-# The authorizations given to Aztec apps before 2026-12-06 (prd §1762): kept until used or
+# The authorizations given to Aztec apps before 2026-12-06: kept until used or
 # revoked, an unread one never dropped, a revoke behind Face ID and the co-signer.
 harness "Aztec authorizations self-test" "aztec authorizations self-test" "scripts/aztec-grants-selftest.sh" "the Aztec authorizations self-test failed — run scripts/aztec-grants-selftest.sh"
 # Every Aztec transaction padded to shared counts (aztec-skill §4.8): no count left bare or
 # below the real one, two phases apart and within 64, the PXE's own default expiry.
 harness "Aztec padding self-test" "aztec padding self-test" "scripts/aztec-padding-selftest.sh" "the Aztec padding self-test failed — run scripts/aztec-padding-selftest.sh"
-# zFi's order boards and Tacit's pools (prd §1281): a stranger's or a closed order drawn
+# zFi's order boards and Tacit's pools: a stranger's or a closed order drawn
 # as yours, an expired one read as open, a router's leg titled as a pool move.
 harness "zFi + Tacit self-test" "zfi + tacit self-test" "scripts/zfi-selftest.sh" "the zFi + Tacit self-test failed — run scripts/zfi-selftest.sh"
-# Casberi's own clear-signing descriptors (prd §1282): zRouter, zFi's boards, Tacit and CoW
+# Casberi's own clear-signing descriptors: zRouter, zFi's boards, Tacit and CoW
 # read through ClearSign on real mainnet calldata; an exact-out swap or an NFT bid refused.
-# A CoW order the Safe sign block states (prd §1285): drawn only if CoW's answer hashes
+# A CoW order the Safe sign block states: drawn only if CoW's answer hashes
 # to the id being signed; nine real orders, tampered copies refused.
 harness "CoW order self-test" "cow order self-test" "scripts/cow-order-selftest.sh" "the CoW order self-test failed — run scripts/cow-order-selftest.sh"
 harness "Casberi clear-signing descriptors self-test" "casberi clear-signing descriptors self-test" "scripts/clearsign-casberi-selftest.sh" "Casberi's clear-signing descriptors failed — run scripts/clearsign-casberi-selftest.sh"
-# Walletbeat (prd §419). Catches the silent wrong answer this seat is built around: a
+# Walletbeat. Catches the silent wrong answer this seat is built around: a
 # coverage gate that stops firing draws a confident ratings bar for a wallet Walletbeat has
 # never examined, so the one nobody has looked at renders as the cleanest on the screen.
 # Also pins the incident parser against their real file shapes — the registry is a third
@@ -2547,7 +2547,7 @@ harness "Walletbeat pure-logic self-test" "walletbeat self-test" "scripts/wallet
 harness "Beat scan self-test" "beat scan self-test" "scripts/beat-scan-selftest.sh" "the Walletbeat/ETHBEAT scan self-test failed — run scripts/beat-scan-selftest.sh"
 harness "Chain address self-test" "chain address self-test" "scripts/chain-address-selftest.sh" "the chain-specific address self-test failed — run scripts/chain-address-selftest.sh"
 
-# L2BEAT (prd §428). Walletbeat's twin one layer down, and the failures it catches are the
+# L2BEAT. Walletbeat's twin one layer down, and the failures it catches are the
 # same class wearing different words: a sentiment that silently defaults to good paints a
 # clean strip for a chain L2BEAT flagged, and a stage that sorts "not applicable" as a zero
 # turns a cited composite into an invented league table. Its sharpest guard is the SECOND
@@ -2557,7 +2557,7 @@ harness "Chain address self-test" "chain address self-test" "scripts/chain-addre
 # API is keyed), so nothing else in this tree can see any of it.
 harness "L2BEAT pure-logic self-test" "l2beat self-test" "scripts/l2beat-selftest.sh" "the L2BEAT logic self-test failed — run scripts/l2beat-selftest.sh"
 
-# CardPointers (prd §420). The wire was MEASURED once, on 2026-08-20, against a free
+# CardPointers. The wire was MEASURED once, on 2026-08-20, against a free
 # account — and that measurement corrected three things a careful reading of their CLI had
 # got wrong, each of which alone ships a bridge that silently never returns a row: the host,
 # the SSE framing, and a pending poll answering HTTP 400. Nothing else in this tree can
@@ -2596,7 +2596,7 @@ harness "Bridge-health self-test" "bridge-health self-test" "scripts/bridge-heal
 
 
 
-# Apple Wallet / FinanceKit (prd §313). Carries more weight than the other
+# Apple Wallet / FinanceKit. Carries more weight than the other
 # room harnesses: NO SIMULATOR SHIPS FINANCEKIT DATA, so the sweep below can
 # never exercise one line of this room — `isDataAvailable` is false there and
 # every path takes its unavailable branch. Stripe and PostHog could at least be
@@ -2607,7 +2607,7 @@ harness "Bridge-health self-test" "bridge-health self-test" "scripts/bridge-heal
 # entitlements) — those are promises on file with Apple, not preferences.
 harness "Apple Wallet pure-logic self-test" "apple wallet self-test" "scripts/applewallet-selftest.sh" "the Apple Wallet logic self-test failed — run scripts/applewallet-selftest.sh"
 
-# Pure-logic self-test for notifications (prd §306). The ONLY automated check
+# Pure-logic self-test for notifications. The ONLY automated check
 # this feature can have: the simulator never runs a BGAppRefreshTask, so the
 # pass that decides what fires cannot be exercised there by any means, and on a
 # device the wrong answer arrives hours later on a lock screen with nobody
@@ -2615,60 +2615,60 @@ harness "Apple Wallet pure-logic self-test" "apple wallet self-test" "scripts/ap
 # never fires, eleven alarms where there should be one and a count.
 harness "Notification pure-logic self-test" "notify self-test" "scripts/notify-selftest.sh" "the notification logic self-test failed — run scripts/notify-selftest.sh"
 
-# The wallet room's SCOPE rules (prd §483) — which of its six readings is on
+# The wallet room's SCOPE rules — which of its six readings is on
 # screen. Every failure renders as a perfectly ordinary room: a scope that never
 # appears (indistinguishable from a wallet that genuinely has no positions), a
 # remembered scope resolving to the wrong one so the room opens somewhere nobody
 # picked, a CONDITIONAL scope landing mid-strip so every chip after it shifts the
 # day an approval is revoked, or a strip drawn over a single scope, which is a
-# label wearing a control's clothes (§83). None of that fails a build or a sweep.
+# label wearing a control's clothes. None of that fails a build or a sweep.
 harness "Wallet section scopes" "wallet sections" "scripts/wallet-section-selftest.sh" "the wallet section self-test failed — run scripts/wallet-section-selftest.sh"
 harness "Wallet card roll" "wallet card roll" "scripts/wallet-card-roll-selftest.sh" "the wallet card roll self-test failed — run scripts/wallet-card-roll-selftest.sh"
-# The Wallet's Spending (prd §1201, §1330): which onchain sends are money spent.
+# The Wallet's Spending: which onchain sends are money spent.
 # A swap, a bridge, a deposit or a wallet the person no longer follows counted
 # as spending draws an ordinary list of places with a plausible total.
 harness "Wallet spending" "spending" "scripts/spending-selftest.sh" "the spending self-test failed — run scripts/spending-selftest.sh"
-# The rating ask (prd §1477): Apple's sheet only for someone using the app on
+# The rating ask: Apple's sheet only for someone using the app on
 # their own things, on four different days, once per version — never the demo.
 harness "Rating ask" "rating ask" "scripts/rating-ask-selftest.sh" "the rating ask self-test failed — run scripts/rating-ask-selftest.sh"
-# Spend pays with anything (prd §1666): ETH or USDC on Base or Ethereum is
+# Spend pays with anything: ETH or USDC on Base or Ethereum is
 # turned into USDC on Base first, sold with room, asked again when short.
 harness "Spend top-up" "spend top-up" "scripts/spend-topup-selftest.sh" "the spend top-up self-test failed — run scripts/spend-topup-selftest.sh"
-# A savings goal on the private balance (prd §1667): the percent never rounds
+# A savings goal on the private balance: the percent never rounds
 # up, the weekly pace divides what is left over whole weeks, a passed day is said.
 harness "Savings goal" "savings goal" "scripts/savings-goal-selftest.sh" "the savings goal self-test failed — run scripts/savings-goal-selftest.sh"
 harness "Starfish stables" "starfish stables" "scripts/starfish-stables-selftest.sh" "the Starfish stablecoin self-test failed — run scripts/starfish-stables-selftest.sh"
 harness "Tacit engine" "tacit engine" "scripts/tacit-engine-selftest.sh" "the Tacit engine self-test failed — run scripts/tacit-engine-selftest.sh"
 harness "Tacit permit" "tacit permit" "scripts/tacit-permit-selftest.sh" "the Tacit permit self-test failed — run scripts/tacit-permit-selftest.sh"
 harness "Tacit farms" "tacit farms" "scripts/tacit-farms-selftest.sh" "the Tacit farms self-test failed — run scripts/tacit-farms-selftest.sh"
-# Lend (prd §1674): the Aave calls byte for byte as simulated, nothing signed
+# Lend: the Aave calls byte for byte as simulated, nothing signed
 # that goes anywhere but the market's asset or Pool, the rate read and compounded.
 harness "Aave lend" "aave lend" "scripts/aave-lend-selftest.sh" "the Aave lend self-test failed — run scripts/aave-lend-selftest.sh"
-# Olla in Earn (prd §1970): AZTEC staked through Olla's vault, the calls byte for
+# Olla in Earn: AZTEC staked through Olla's vault, the calls byte for
 # byte as simulated, nothing signed that is not checked, the queue and the rate read.
 harness "Olla stake" "olla stake" "scripts/olla-stake-selftest.sh" "the Olla stake self-test failed — run scripts/olla-stake-selftest.sh"
-# The Wallet's watchlist (prd §1632): its order, the price window, the day's
+# The Wallet's watchlist: its order, the price window, the day's
 # change, the keyless answers, and that it never reads Zerion or a sweep.
 harness "Watchlist" "watchlist" "scripts/watchlist-selftest.sh" "the watchlist self-test failed — run scripts/watchlist-selftest.sh"
-# The Safe pick's roster (prd §1614): your account leads, who signs each Safe,
+# The Safe pick's roster: your account leads, who signs each Safe,
 # and what moves one without a signature — never your account's own send path.
 harness "Safe roster" "safe roster" "scripts/safe-roster-selftest.sh" "the Safe roster self-test failed — run scripts/safe-roster-selftest.sh"
-# Move's Buy (prd §1599): one card seller per network — Stripe on Ethereum, Ramp
+# Move's Buy: one card seller per network — Stripe on Ethereum, Ramp
 # on Base only with its key — and the page told the coin, network and dollars.
 harness "Card onramp" "card onramp" "scripts/card-onramp-selftest.sh" "the card onramp self-test failed — run scripts/card-onramp-selftest.sh"
 
-# Buy, Move's fourth verb (prd §1473): Bitrefill's accountless door — the fold
+# Buy, Move's fourth verb: Bitrefill's accountless door — the fold
 # of its forty category slugs, the sign-in message the server took byte for
 # byte, the invoice, the x402 authorization the account signs, the order.
 harness "Bitrefill Buy" "bitrefill-buy" "scripts/bitrefill-buy-selftest.sh" "the Buy self-test failed — run scripts/bitrefill-buy-selftest.sh"
 
-# Plasma One's settlement decoder (prd §1311), against a REAL batch of twenty
+# Plasma One's settlement decoder, against a REAL batch of twenty
 # settlements: the amount read off the paired transfer, the hash that proves it,
 # the one recipient, a day keyed in UTC, and a part never counted twice. Each
 # failure draws an ordinary row with the wrong money.
 harness "Plasma One settlements" "plasma one" "scripts/plasma-one-selftest.sh" "the Plasma One settlement self-test failed — run scripts/plasma-one-selftest.sh"
 
-# The Wallet's Subscriptions tile (prd §1105): which repeating charges are
+# The Wallet's Subscriptions tile: which repeating charges are
 # subscriptions, how a card charge, a bill and a hand-added one merge, and the
 # monthly total. Every failure is an ordinary-looking list with wrong numbers:
 # a ride or a grocery bill listed as a plan, a cancelled plan still counted,
@@ -2680,34 +2680,34 @@ harness "Subscriptions pure-logic self-test" "subscriptions" "scripts/subscripti
 # there, the Safe count stays, and the Feed keeps them all.
 harness "Needs-you words self-test" "needs-you words" "scripts/needs-you-words-selftest.sh" "the needs-you words self-test failed — run scripts/needs-you-words-selftest.sh"
 
-# A money row's name fits its one line (prd §1414): a swap reads pair · venue,
+# A money row's name fits its one line: a swap reads pair · venue,
 # in on the right, out on the line; a Safe row names the act and counts on the
 # line; an ABI method keeps a run of capitals whole ("deposit ETH", never
 # "deposit e t h"). Four mutations.
 harness "Wallet-row words self-test" "wallet-row words" "scripts/wallet-row-words-selftest.sh" "the wallet-row words self-test failed — run scripts/wallet-row-words-selftest.sh"
 
-# What a wallet you follow did since you last looked (prd §1969): one phrase a
+# What a wallet you follow did since you last looked: one phrase a
 # move, newest first, three then "N more", a money figure kept; and the rule
 # the screens keep: All is your money, no switch. Six mutations.
 harness "Followed-since self-test" "followed-since" "scripts/followed-since-selftest.sh" "the followed-since self-test failed — run scripts/followed-since-selftest.sh"
 
-# One identity per service (prd §1113): a plan is an app by name, an app
+# One identity per service: a plan is an app by name, an app
 # known by its own registrable domain only. Every failure is a wrong door:
 # "Apple Store" opening Apple Music, a provider's domain naming the seat.
 harness "Service identity pure-logic self-test" "service identity" "scripts/service-identity-selftest.sh" "the service identity self-test failed — run scripts/service-identity-selftest.sh"
-# What you follow, listed where you read it (prd §1118): whose row is which
+# What you follow, listed where you read it: whose row is which
 # follow's, the thirty-day figure, the cadence, the feed's site and
 # its plan. Every failure is an ordinary list: a YouTube row under the RSS feed
 # of the same name, a year counted as a month.
 harness "Following pure-logic self-test" "following" "scripts/following-selftest.sh" "the following self-test failed — run scripts/following-selftest.sh"
 
-# Send to a payment-app handle (prd §2034): which apps a typed $ or @ means,
+# Send to a payment-app handle: which apps a typed $ or @ means,
 # the handle as Peer keeps it, the wait as a fact, dollars to USDC units, and
 # the engine held to building calls, never signing them or buying. Every
 # failure pays the wrong place or says the wrong wait.
 harness "Peer send pure-logic self-test" "peer send" "scripts/peer-send-selftest.sh" "the Peer send self-test failed — run scripts/peer-send-selftest.sh"
 
-# Billers in the address book (prd §1106): every merchant that charges on a
+# Billers in the address book: every merchant that charges on a
 # schedule, the moving bills a subscription refuses included. Every failure is
 # an ordinary-looking address book: the power bill missing, a coffee shop filed
 # as a biller, a cancelled plan still standing, a plan twice, a biller page
@@ -2723,7 +2723,7 @@ harness "Tacit pay-link self-test" "tacit-paylink" "scripts/tacit-paylink-selfte
 # transaction before Face ID. Caught: another contract, more ETH than shown.
 harness "Tacit farm-check self-test" "tacit-farmcheck" "scripts/tacit-farmcheck-selftest.sh" "the Tacit farm-check self-test failed — run scripts/tacit-farmcheck-selftest.sh"
 
-# A source's row looks like its app (prd §1645): the one table that decides
+# A source's row looks like its app: the one table that decides
 # each look, compiled as shipped; a GitHub "Merged" it never stored, a like
 # drawn as a post, a payment's figure pushed into its title all fail here.
 harness "Feed look table self-test" "feed-look" "scripts/feed-look-selftest.sh" "the feed look self-test failed — run scripts/feed-look-selftest.sh"
@@ -2733,7 +2733,7 @@ harness "Feed look table self-test" "feed-look" "scripts/feed-look-selftest.sh" 
 # a half-recognised body, a charge matched weeks away or to one of two apps), and that
 # nothing but the probe calls it. It does not prove the real format is handled.
 
-# Pure-logic self-test for the Stripe and PostHog room heads (prd §298). Neither
+# Pure-logic self-test for the Stripe and PostHog room heads. Neither
 # bridge has ever run against a live account from this host, and every failure
 # here is a silent wrong answer: a dispute due tomorrow placed at the far end of
 # the rail, an overdue window sorted last, a metric that stopped firing ranked
@@ -2750,7 +2750,7 @@ harness "Room-head pure-logic self-test" "room-head self-test" "scripts/room-hea
 harness "Room-runway pure-logic self-test" "room-runway self-test" "scripts/room-runway-selftest.sh" "the room-runway logic self-test failed — run scripts/room-runway-selftest.sh"
 
 # Pure-logic self-test for the WALLET-RIDING room heads — the onchain
-# cards (prd §349; Peer's head went with its room, 2026-12-05). These seats ride the watched wallets, so there
+# cards (Peer's head went with its room, 2026-12-05). These seats ride the watched wallets, so there
 # is no key to mint and nothing on this host can make a fill settle, a screener
 # rule, or a card get swiped: the harness is the only proof these numbers are
 # right. Every failure is a silent wrong answer — a deposit with no state tag
@@ -2758,8 +2758,8 @@ harness "Room-runway pure-logic self-test" "room-runway self-test" "scripts/room
 # never observed.
 harness "Wallet-room pure-logic self-test" "wallet-room self-test" "scripts/wallet-rooms-selftest.sh" "the wallet-room logic self-test failed — run scripts/wallet-rooms-selftest.sh"
 
-# Pure-logic self-test for the MONEY RECEIPT — every money thing's sheet hero
-# (prd §369). This pass replaced a labelled spec table with SENTENCES, and a
+# Pure-logic self-test for the MONEY RECEIPT — every money thing's sheet hero.
+# This pass replaced a labelled spec table with SENTENCES, and a
 # sentence is exactly what nothing else here can check: the build is happy
 # either way, and a screen sweep photographs fluent prose without being able to
 # tell whether it is true. Every failure is a silent wrong answer that renders
@@ -2767,7 +2767,7 @@ harness "Wallet-room pure-logic self-test" "wallet-room self-test" "scripts/wall
 # torn edge (a claim of finality over an amount that can still change), "mostly
 # them sending you" over a 3–2 split, a mean reported as "usually", a phishing
 # domain promoted into the currency slot beside the figure.
-# The Safe co-signer's arithmetic and its six refusals (prd §425). Every other
+# The Safe co-signer's arithmetic and its six refusals. Every other
 # harness here guards a wrong READING; this one guards a wrong SIGNATURE — a
 # wrong domain separator, type hash, ABI padding or inlined `data` field
 # produces a signature that is well-formed, recovers to a real address, and is
@@ -2786,7 +2786,7 @@ harness "Safe co-signer self-test" "safetx self-test" "scripts/safetx-selftest.s
 # itself, which rests on history the reader does not have.
 harness "Safe vectors self-test" "Safe-vectors self-test" "scripts/safe-vectors-selftest.sh" "the Safe vectors self-test failed — run scripts/safe-vectors-selftest.sh"
 
-# The co-signer's OTHER three preimages and its one door (prd §913): EIP-712
+# The co-signer's OTHER three preimages and its one door: EIP-712
 # in general (pinned to the spec's own vector), a Safe message under the
 # Safe's domain, Candide's ExecuteRecovery under the module's, and the
 # WebAuthn digest the Secure Enclave owner signs — plus the peer's allowlist,
@@ -2795,43 +2795,43 @@ harness "Safe vectors self-test" "Safe-vectors self-test" "scripts/safe-vectors-
 # writes counted and their hosts pinned to Safe's own.
 harness "Safe signer §913 self-test" "safe-signer self-test" "scripts/safe-signer-selftest.sh" "the §913 signer self-test failed — run scripts/safe-signer-selftest.sh"
 harness "Your account self-test" "your-account self-test" "scripts/your-account-selftest.sh" "your account's address arithmetic or the Move gate drifted — run scripts/your-account-selftest.sh"
-# A limit order is the one CoW names back (prd §1673): its id, exact calls,
+# A limit order is the one CoW names back: its id, exact calls,
 # prices rounded down, "when" only where CoW fills.
 harness "Limit-order self-test" "limit-order self-test" "scripts/limit-order-selftest.sh" "a limit order could be pre-signed that is not the one the sentence said — run scripts/limit-order-selftest.sh"
-# A Signer is a key that answered (prd §1516): the proof's EIP-712 digest
+# A Signer is a key that answered: the proof's EIP-712 digest
 # against an independent encoder, and the proof before every add.
 harness "Signer-proof self-test" "signer-proof self-test" "scripts/signer-proof-selftest.sh" "a Signer could be added without signing for its address — run scripts/signer-proof-selftest.sh"
-# The co-signer's sheet is never stuck on one wallet (prd §1644): Use another
+# The co-signer's sheet is never stuck on one wallet: Use another
 # wallet re-pairs on the same ask, Cancel drops a wallet that never answered,
 # one door per installed wallet onto its own `wc?uri=` link, `wc:` otherwise.
 harness "Signer-switch self-test" "signer-switch self-test" "scripts/signer-switch-selftest.sh" "the co-signer's sheet can be stuck on one wallet again — run scripts/signer-switch-selftest.sh"
-# Face ID at the tap (prd §1687): asked beside preparing, taken by the send's
+# Face ID at the tap: asked beside preparing, taken by the send's
 # first signature only, a turned-down one ending the send at once.
 harness "Face ID-ahead self-test" "faceid-ahead self-test" "scripts/faceid-ahead-selftest.sh" "Face ID could sign twice, or wait for preparing again — run scripts/faceid-ahead-selftest.sh"
-# Off never needs the co-signer (prd §1647): the phone's key and the recovery
+# Off never needs the co-signer: the phone's key and the recovery
 # key as Safe reads two contract signatures, offered only where both are
 # owners, and the walk asking no co-signer there.
 harness "Co-signer Off self-test" "cosigner-off self-test" "scripts/cosigner-off-selftest.sh" "turning the co-signer off would need the co-signer again — run scripts/cosigner-off-selftest.sh"
 
-# Move's Details (prd §1509): the fee ceiling and its words, ERC-8213's
+# Move's Details: the fee ceiling and its words, ERC-8213's
 # Calldata Digest pinned to the ERC's own vector, the revert words pinned to
 # Base's measured answer, the calls in words; and the wiring — every send
 # simulated before Face ID, a refusal dims the verb, "Not checked" never
 # green, and signing takes the kept preview so Raw's hash is Face ID's.
 harness "Move details self-test" "move-details self-test" "scripts/move-details-selftest.sh" "Move's Details drifted — run scripts/move-details-selftest.sh"
-# Move's warnings (prd §1513): the lookalike of history, the known set's
+# Move's warnings: the lookalike of history, the known set's
 # one-way rule, OFAC's list guard, red over amber, the services' answers as
 # measured; and the second tap that replaced §1438b's block.
 harness "Move warnings self-test" "move-warnings self-test" "scripts/move-warnings-selftest.sh" "Move's warnings drifted — run scripts/move-warnings-selftest.sh"
-# The co-signer's checks (prd §1514): Verify's answer read (missing is
+# The co-signer's checks: Verify's answer read (missing is
 # unknown), unlimited approvals from the bytes with selectors pinned, the
 # three EIP-712 hashes; and an unconfirmed pairing held, never auto-approved.
 harness "Safe sign checks self-test" "safe-sign-checks self-test" "scripts/safe-sign-checks-selftest.sh" "the co-signer's checks drifted — run scripts/safe-sign-checks-selftest.sh"
-# The monthly recovery check (prd §1515): the due rule's edges, each
+# The monthly recovery check: the due rule's edges, each
 # network's standing, the sentence; the signature verified on the phone, not
 # by a chain (§1456's threshold), only a good check dated, no badge.
 harness "Recovery check self-test" "recovery-check self-test" "scripts/recovery-check-selftest.sh" "the recovery check drifted — run scripts/recovery-check-selftest.sh"
-# Your own node (prd §1517): the address rule, the chain-id check (a wrong
+# Your own node: the address rule, the chain-id check (a wrong
 # chain never kept), the switch; and no fall-through to Casberi's list.
 harness "Own node self-test" "own-node self-test" "scripts/own-node-selftest.sh" "your own node drifted — run scripts/own-node-selftest.sh"
 # Chain verification (Walletbeat Stage 2): Ethereum's state reads proven by
@@ -2841,7 +2841,7 @@ harness "Chain verification self-test" "chain-verify self-test" "scripts/chain-v
 
 harness "Money-receipt pure-logic self-test" "money-receipt self-test" "scripts/money-receipt-selftest.sh" "the money-receipt logic self-test failed — run scripts/money-receipt-selftest.sh"
 
-# Pure-logic self-test for the agent's open (prd §332). This is the first screen
+# Pure-logic self-test for the agent's open. This is the first screen
 # a person sees every day, and every failure in it renders perfectly: a tile
 # printing a tally, a tile drawn from a reading nobody took, a row filed under
 # two threads, threads that reshuffle between opens over identical data. No
@@ -2864,11 +2864,11 @@ harness "Agent-panel pure-logic self-test" "agent-panel self-test" "scripts/agen
 # LIFETIME total, so a baseline that fails to roll over charges January's spend
 # to every later month: the ceiling fires on day one, forever, while the
 # settings row states a confident wrong figure.
-# The one seat whose answer carries a proof (prd §848). Pure logic, no key,
+# The one seat whose answer carries a proof. Pure logic, no key,
 # no network — the curve operation itself is exercised in `CasberiTests`.
 harness "Personal-sign self-test" "personal-sign self-test" "scripts/personal-sign-selftest.sh" "the personal-sign self-test failed — run scripts/personal-sign-selftest.sh"
 
-# Pure-logic self-test for the receipts screen's reach map (prd §300). The
+# Pure-logic self-test for the receipts screen's reach map. The
 # card's whole job is to be checkable, so a silent wrong answer here is worse
 # than in any other visualization in the app: an undeclared host folded into
 # "3 more" hides the one row the screen exists to surface, and a truncated tail
@@ -2877,14 +2877,14 @@ harness "Receipts-insight pure-logic self-test" "receipts-insight self-test" "sc
 
 # The ONE 4×3 table every treemap tiles on (`Design/UnitTreemap.swift`): one
 # cell per count, area never rising with rank, no hole or overlap, no second
-# table anywhere in the app, and the leader lockup kept off the word maps
-# (prd §565). It lived in `x402-selftest.sh` and went with that seat on
+# table anywhere in the app, and the leader lockup kept off the word maps.
+# It lived in `x402-selftest.sh` and went with that seat on
 # 2026-09-06; nothing guarded it until 2026-09-15. Its scan walks all of
 # `Casberi/`, which the skip cache cannot key — see the script's stated ceiling.
 harness "Unit-treemap table self-test" "unit-treemap self-test" "scripts/unit-treemap-selftest.sh" "the unit-treemap table self-test failed — run scripts/unit-treemap-selftest.sh"
 
-# The circle pack under the wallet's holdings map and the brief's source mix
-# (prd §917): area is the share, a 44pt floor instead of a fold, no overlap,
+# The circle pack under the wallet's holdings map and the brief's source mix:
+# area is the share, a 44pt floor instead of a fold, no overlap,
 # input order kept for §501's travel. Compiles the shipped Foundation-only
 # geometry with swiftc, so it reads the real code.
 harness "Circle-pack self-test" "circle-pack self-test" "scripts/circle-pack-selftest.sh" "the circle-pack self-test failed — run scripts/circle-pack-selftest.sh"
@@ -2902,7 +2902,7 @@ harness "Circle-pack self-test" "circle-pack self-test" "scripts/circle-pack-sel
 # render perfectly, and are simply wrong.
 harness "Room-perf invariants self-test" "room-perf self-test" "scripts/room-perf-selftest.sh" "the room-perf self-test failed — run scripts/room-perf-selftest.sh"
 
-# What a DRAWING says out loud (prd §299, 2026-08-23). Compiles
+# What a DRAWING says out loud (2026-08-23). Compiles
 # `Casberi/Shared/FigureVoice.swift` whole — the sentences a heatmap, a
 # runway, a ranked board, a split bar and a curve speak to VoiceOver.
 #
@@ -2930,7 +2930,7 @@ harness "Room-perf invariants self-test" "room-perf self-test" "scripts/room-per
 # wiring, and a correct composer with no caller is green to this one alone.
 harness "Figure-voice pure-logic self-test" "figure-voice self-test" "scripts/figure-voice-selftest.sh" "the figure-voice self-test failed — run scripts/figure-voice-selftest.sh"
 
-# WHO CAN ACT FOR YOU — the wallet Permissions scope's rungs (prd §490),
+# WHO CAN ACT FOR YOU — the wallet Permissions scope's rungs,
 # compiled whole. It exists because the failure class is invisible to every
 # other check here: a Safe module and an EIP-7702 delegate have NO dollar
 # amount, so a rung ordered by anything but reach draws a capped grant above
@@ -2946,22 +2946,22 @@ harness "Wallet Permissions rungs self-test" "11 mutations, 10 drift guards" "sc
 
 harness "Zerion lane self-test" "one request at a time, spaced, a 429 waited out on schedule, 4 mutations" "scripts/zerion-lane-selftest.sh" "the zerion lane self-test failed — run scripts/zerion-lane-selftest.sh"
 harness "Alchemy brake self-test" "a 429 holds every Alchemy request, then lets them go spaced, 5 mutations" "scripts/alchemy-brake-selftest.sh" "the alchemy brake self-test failed — run scripts/alchemy-brake-selftest.sh"
-# Tor (prd §1495): every failure here is silent. A wallet read that slipped off
+# Tor: every failure here is silent. A wallet read that slipped off
 # Tor looks exactly like one that didn't, a Feed app routed through Tor shows
 # up as a locked-out session days later, and a fallback to a direct read is
 # invisible by design. The rule, its use in the funnel, and no failover.
 harness "Tor route self-test" "wallets through Tor on their own circuits, refusers and Feed apps direct, 4 mutations" "scripts/tor-route-selftest.sh" "the tor route self-test failed — run scripts/tor-route-selftest.sh"
-# Tor after it connects (prd §1546): a watch that stops at 100% reads "On" for
+# Tor after it connects: a watch that stops at 100% reads "On" for
 # the life of the process over circuits that died minutes ago, and a tor that
 # exited leaves every request at a dead port. Both look like a slow network.
 harness "Tor health self-test" "the watch keeps asking, a return renews, a new network resets, an ended run runs again, 7 mutations" "scripts/tor-health-selftest.sh" "the tor health self-test failed — run scripts/tor-health-selftest.sh"
 harness "Privacy engine self-test" "the wire, the network door, testnet only, 27 pinned circuits, 6 mutations" "scripts/privacy-engine-selftest.sh" "the privacy engine self-test failed — run scripts/privacy-engine-selftest.sh"
 # The Wallet's Ethereum holdings checked against Ethereum itself through
-# Kohaku's verified provider (prd §1825): what is picked, when two amounts
+# Kohaku's verified provider: what is picked, when two amounts
 # agree, two disagreements in a row before a row says so, and a check starts
 # only off a live read and never in the demo.
 harness "Holdings check self-test" "picked, compared, two in a row, live reads only, 6 mutations" "scripts/holdings-check-selftest.sh" "the holdings check self-test failed — run scripts/holdings-check-selftest.sh"
-# Private money (prd §1554, §1560–§1567): Send privately, fresh receive, Needs
+# Private money: Send privately, fresh receive, Needs
 # you and Take it back, round-ups into private, recovery from the iCloud root,
 # Ethereum with Aave yield. A wrong amount, owner or key here moves real money.
 harness "Private money self-test" "send, receive, take back, round-ups, recovery, yield, mainnet calls pinned, every mutation caught" "scripts/private-money-selftest.sh" "the private money self-test failed — run scripts/private-money-selftest.sh"
@@ -2972,12 +2972,12 @@ harness "Private earned self-test" "the SDK's figure only, unavailable shows not
 # Export keys' recovery phrase (2026-12-08): Railgun's 24 words held to
 # BIP-39's own vectors, made from the entropy the wallet is opened with.
 harness "Recovery phrase self-test" "BIP-39's vectors, the wallet's own entropy, the owner asked first, 5 mutations" "scripts/recovery-phrase-selftest.sh" "the recovery phrase self-test failed — run scripts/recovery-phrase-selftest.sh"
-# Railgun (prd §1713, §1721): which private pocket a token goes to (ETH and
+# Railgun: which private pocket a token goes to (ETH and
 # USDC never to Railgun, nothing off Ethereum), the $10 floor and the no-price
 # refusal, the Safe's unshield as the proxy's plain call, and no screen sending
 # Railgun money to anyone but your own account until the broadcaster ships.
 harness "Railgun self-test" "routing by token, the ten-dollar ladder, the Safe unshield, your account sends only to you, the broadcaster's fee and relays" "scripts/railgun-selftest.sh" "the Railgun self-test failed — run scripts/railgun-selftest.sh"
-# The ask capsule (prd §543) — the one control that says who will answer, and
+# The ask capsule — the one control that says who will answer, and
 # the deletions that made it the only one. Every failure renders as a perfectly
 # ordinary capsule: an agent silently missing (a stale recency entry outranking
 # a configured key, or a cap that drops instead of overflowing) is
@@ -2986,7 +2986,7 @@ harness "Railgun self-test" "routing by token, the ten-dollar ladder, the Safe u
 # the same place every time; and a device segment reading "iPhone" on Mac
 # Catalyst is a claim about where the answer runs, made on the control whose
 # whole job is to say where the answer runs. Its drift half was rewritten for
-# the terminal (prd §581) and is what keeps the deletions deleted: the deck,
+# the terminal and is what keeps the deletions deleted: the deck,
 # the capsule, the greeting, the kept pills, the Send-to chips and the brief
 # nav were each a part added to fix the chat, and together they were the
 # confusion — a return needs an argument, not an omission. It also holds the
@@ -2996,7 +2996,7 @@ harness "Railgun self-test" "routing by token, the ten-dollar ladder, the Safe u
 # decrypting Keychain round trips per keystroke.
 harness "Ask destination self-test" "16 mutations, 47 drift guards — incl. the send actually sending the draft" "scripts/ask-destination-selftest.sh" "the ask destination self-test failed — run scripts/ask-destination-selftest.sh"
 
-# THE ANSWER IS THE SCREEN (prd §581). `AgentReply` decides how every written
+# THE ANSWER IS THE SCREEN. `AgentReply` decides how every written
 # answer is set, and both of its judgements are invisible to a build: `prose`
 # must recognise the ONE document shape it can safely re-set — a false positive
 # takes a brief, a Find or an answer with things attached and draws it as a
@@ -3006,7 +3006,7 @@ harness "Ask destination self-test" "16 mutations, 47 drift guards — incl. the
 # failures render as a perfectly ordinary answer.
 harness "Agent reply self-test" "32 assertions, 10 mutations, 7 drift guards — the prose split behind the terminal" "scripts/agent-reply-selftest.sh" "the agent reply self-test failed — run scripts/agent-reply-selftest.sh"
 # The Data tray's iCloud sentence, the guard that can switch sync off on the
-# person's behalf, and the Mac's own relaunch wording (prd §607). The strongest
+# person's behalf, and the Mac's own relaunch wording. The strongest
 # harness reason in this block: NOTHING that exists can see this code run.
 # `verify-mac.sh` launches every run with `-storeScratch YES`, so it has never
 # opened the mirror; the simulator has no second device to receive from; and
@@ -3015,8 +3015,8 @@ harness "Agent reply self-test" "32 assertions, 10 mutations, 7 drift guards —
 # every Mac save landing in an in-memory store and every gate green.
 harness "Cloud-sync self-test" "20 assertions, 6 mutations, 14 drift guards — the tray's sentence, the trap guard, and ⌘Q" "scripts/cloud-sync-selftest.sh" "the cloud-sync self-test failed — run scripts/cloud-sync-selftest.sh"
 
-# MetricKit — the reading of a payload, and the wiring that makes one arrive
-# (prd §620). The strongest harness argument in this block, stronger than the
+# MetricKit — the reading of a payload, and the wiring that makes one arrive.
+# The strongest harness argument in this block, stronger than the
 # cloud-sync one above: that feature at least COULD run somewhere. **Nothing on
 # any machine here can produce a MetricKit payload.** It is delivered on real
 # hardware only, from a shipped build, at most once every 24h — so the
@@ -3033,21 +3033,21 @@ harness "Cloud-sync self-test" "20 assertions, 6 mutations, 14 drift guards — 
 # instrument that costs what it measures, inside the very spans it exists to
 # protect.
 harness "MetricKit self-test" "11 mutations, 14 drift guards — the payload read, and the signposts that make one worth reading" "scripts/metrics-selftest.sh" "the MetricKit self-test failed — run scripts/metrics-selftest.sh"
-# The phone's own perf numbers, on the phone (prd §623): the digest the
+# The phone's own perf numbers, on the phone: the digest the
 # Diagnostics screen draws, the ONE switch that flips BOTH measurement gates,
 # and the OS gate keeping the source room's light-column projection off iOS
-# 18.x, where it returns rows the predicate never selected (§592). Every
+# 18.x, where it returns rows the predicate never selected. Every
 # failure it catches is a silently wrong number on a screen meant to be
 # screenshotted and believed.
 harness "Perf-readings self-test" "4 mutations, 14 drift guards — the on-device perf digest, the measurement switch, and the light-column OS gate" "scripts/perf-readings-selftest.sh" "the perf-readings self-test failed — run scripts/perf-readings-selftest.sh"
 
-# The save coalescer (prd §658, 2026-09-08): ~45 per-bridge saves a sweep,
+# The save coalescer (2026-09-08): ~45 per-bridge saves a sweep,
 # each re-running every mounted @Query, become a handful — and nothing but a
 # bridge pass's own saves is ever held. Compiled against SwiftData on the
 # Mac; test 0 re-checks the premise (autosave never fires on its own).
 harness "Save-coalescer self-test" "22 assertions, 5 mutations, 7 drift guards — one save per burst, and only inside a bridge pass" "scripts/save-coalescer-selftest.sh" "the save-coalescer self-test failed — run scripts/save-coalescer-selftest.sh"
 
-# The account page (prd §639): the shipped words and order of every migrated
+# The account page: the shipped words and order of every migrated
 # setup screen — the state line, the meta line, the row facts, the roster
 # split — plus the two stores behind the page (a private note, and the
 # per-account deny list that decides which reader may be handed a source).
@@ -3073,9 +3073,9 @@ harness "Transaction-notes self-test" "9 checks, 4 mutations — a transaction's
 # `git status`, because the post-commit hook only ever integrated on a REJECTED
 # push and skipped even that whenever the tree was dirty.
 harness "Repo-sync self-test" "6 checks, 2 mutations — the working copy catches up when it is safe, and never when a session is mid-edit" "scripts/repo-sync-selftest.sh" "the repo-sync self-test failed — run scripts/repo-sync-selftest.sh"
-harness "Unfollow-prune self-test" "3 drift guards, 4 mutations — an unwatch's tombstone outlives the pass still landing its rows, and every pass ends with its own prune (prd §1411)" "scripts/unfollow-prune-selftest.sh" "the unfollow-prune self-test failed — run scripts/unfollow-prune-selftest.sh"
+harness "Unfollow-prune self-test" "3 drift guards, 4 mutations — an unwatch's tombstone outlives the pass still landing its rows, and every pass ends with its own prune" "scripts/unfollow-prune-selftest.sh" "the unfollow-prune self-test failed — run scripts/unfollow-prune-selftest.sh"
 
-# The design system's first mechanical check (prd §299). Every other rule in
+# The design system's first mechanical check. Every other rule in
 # this file is enforced by a script; the design system was enforced by memory,
 # which is how fourteen data drawings shipped with no entrance and how the
 # app's two most-used entrances (`SettleIn`, `RowEntrance`) ignored Reduce
@@ -3128,7 +3128,7 @@ python3 "$ROOT/scripts/sentence-case-audit.py" \
   || fail "a display label is Title Case (build-brief §8) — see the output above"
 print -P "%F{green}✓ sentence-case audit%f"
 
-# ONE TINTED HERO TILE PER SCREEN (prd §563). `DSActVerb` reads loud because
+# ONE TINTED HERO TILE PER SCREEN. `DSActVerb` reads loud because
 # its fill is the only saturated block on the surface — §553's own panel says
 # so ("the colour is the only thing saying which one the room is for"), pairing
 # one tint half with one ink half. A second tinted tile leaves the 40pt verb
@@ -3144,10 +3144,10 @@ step "Hero-tint audit"
 python3 "$ROOT/scripts/hero-tint-audit.py" --self-test >/dev/null \
   || fail "the hero-tint audit's own self-test failed — the check is broken, not the code"
 python3 "$ROOT/scripts/hero-tint-audit.py" \
-  || fail "a screen draws more than one hero tile, or hand-rolls one (prd §563) — see the output above"
+  || fail "a screen draws more than one hero tile, or hand-rolls one — see the output above"
 print -P "%F{green}✓ hero-tint audit%f"
 
-# **A SHOWER STANDS FOR THE SOURCES IT NAMES, and confetti is gone (prd §655).**
+# **A SHOWER STANDS FOR THE SOURCES IT NAMES, and confetti is gone.**
 # `TileRain` has one branch now — source tiles — and `ShellChrome.rain(sources:)`
 # is the only door, because `refreshRoster` is STORED STATE and a pulse bump is
 # not a reset. Eight writers set the hue and the pulse by hand and never
@@ -3159,7 +3159,7 @@ step "Rain-tiles audit"
 python3 "$ROOT/scripts/rain-tiles-audit.py" --self-test >/dev/null \
   || fail "the rain-tiles audit's own self-test failed — the check is broken, not the code"
 python3 "$ROOT/scripts/rain-tiles-audit.py" \
-  || fail "a shower deals confetti or stands for an unnamed set (prd §655) — see the output above"
+  || fail "a shower deals confetti or stands for an unnamed set — see the output above"
 print -P "%F{green}✓ rain-tiles audit%f"
 
 step "Design-motion audit"
@@ -3167,7 +3167,7 @@ python3 "$ROOT/scripts/design-motion-audit.py" >/dev/null \
   || fail "the design-motion audit failed — run python3 scripts/design-motion-audit.py"
 print -P "%F{green}✓ design-motion audit%f"
 
-# A SHEET'S HEAD MUST NOT REPEAT ITS TRAY'S TITLE (prd §538/§539, 2026-08-31).
+# A SHEET'S HEAD MUST NOT REPEAT ITS TRAY'S TITLE (2026-08-31).
 # Mechanical because memory lost FOUR TIMES in one afternoon, across two
 # products: two devnet key sheets each passed the byte-identical expression
 # to `DSTray(title:)` and `DSSheetHead(title:)`, a create sheet said its noun
@@ -3242,7 +3242,7 @@ python3 "$ROOT/scripts/design-ramp-audit.py" >/dev/null \
   || fail "a glyph is frozen or a brand mark is off the DS.Mark ramp — run python3 scripts/design-ramp-audit.py"
 print -P "%F{green}✓ design-ramp audit%f"
 
-# The feed's own grammar (prd §586). The five feed rows already agreed on a
+# The feed's own grammar. The five feed rows already agreed on a
 # skeleton — mark, title at body20, one supporting line, the time in the same
 # corner, one vertical rhythm — and NOTHING enforced it: they were written
 # months apart and arrived there independently, which is the shape of every
@@ -3286,7 +3286,7 @@ python3 "$ROOT/scripts/localization-audit.py" >/dev/null \
   || fail "a translation is unreachable, a catalog is missing, or a plural is hand-composed — see the output above"
 print -P "%F{green}✓ localization audit%f"
 
-# Pure-logic self-test for the on-device-intelligence pass (prd §282). Static,
+# Pure-logic self-test for the on-device-intelligence pass. Static,
 # no build, no network — and the ONLY automated check that pass can have: the
 # simulator ships no on-device language model, so every model path there runs
 # its unavailable branch and a sim sweep exercises none of them. What it covers
@@ -3641,11 +3641,11 @@ xcrun simctl terminate "$DEVICE_ID" "$BUNDLE" 2>/dev/null || true
 #     which is the exact registry-drift class this probe's own header
 #     warns about and would have reported three false "gaps" forever.
 #
-# The journal and agent heads (`dayOneHead`…`claudeCodeHead`, prd §398/§457) are
-# DELETED (prd §832): those rooms lead with their newest entry or conversation.
+# The journal and agent heads (`dayOneHead`…`claudeCodeHead`) are
+# DELETED: those rooms lead with their newest entry or conversation.
 #
-# `instagramHead` (2026-08-18, prd §395) was the FOURTEENTH; it is deleted with
-# its model (prd §821) — no view had drawn it since §751, and the room leads with
+# `instagramHead` (2026-08-18) was the FOURTEENTH; it is deleted with
+# its model — no view had drawn it since §751, and the room leads with
 # its newest thing.
 #
 # `railgunHead` (2026-08-11) is the ELEVENTH source head, added by a
@@ -3656,7 +3656,7 @@ xcrun simctl terminate "$DEVICE_ID" "$BUNDLE" 2>/dev/null || true
 # the identical reason — Safe earning its own source in the same pass that
 # gave it a room head.
 #
-# `xHead` (2026-08-13, prd §375) is the THIRTEENTH and the first over an
+# `xHead` (2026-08-13) is the THIRTEENTH and the first over an
 # IMPORT rather than a live bridge, which changes what this check is worth
 # for it: every head above composes from bridge state or from rows a sync
 # lands, while this one composes from an archive's own SPAN — so it is also
@@ -3679,7 +3679,7 @@ xcrun simctl terminate "$DEVICE_ID" "$BUNDLE" 2>/dev/null || true
 # FURNISH THE DEMO — its own step since 2026-08-15, and it has to be.
 #
 # This block used to live inside "Demo panel figure-kind coverage", which was
-# RETIRED with the agent panel the same morning (prd §386p). That step owned the
+# RETIRED with the agent panel the same morning. That step owned the
 # demo entry, the pour wait AND the `POURED` flag — and FIVE later steps read
 # that flag. Deleting it left every one of them dereferencing an unset variable
 # under `set -euo pipefail`, so `verify.sh` aborted at the first of them with
@@ -4005,9 +4005,9 @@ fi
 # exempts `Shape.all` outright (`SHAPE_NO_SOURCE = {"all"}`). So the first
 # screen a first-time opener sees was the one surface with no parity check at
 # all, and it is not a thin one: All is the ONLY room that runs
-# `bundledSections`, which means the cover card (§389c), folding into strips
-# and bundles (§377), the image-only and wide-art treatments, the coarse tail
-# and its subjects (§379) and the away split (§389) live nowhere else in the
+# `bundledSections`, which means the cover card, folding into strips
+# and bundles, the image-only and wide-art treatments, the coarse tail
+# and its subjects and the away split live nowhere else in the
 # app. A demo that cannot produce a strip, or a bundle, or a cover, opens on a
 # flat list of singles and looks a generation behind the app — with every
 # other check in this file green, because every other check is looking at a

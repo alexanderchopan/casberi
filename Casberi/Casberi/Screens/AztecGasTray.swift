@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **GAS ON AZTEC, AND ADD GAS (prd §1761).** Gas came only two ways: riding
+/// **GAS ON AZTEC, AND ADD GAS.** Gas came only two ways: riding
 /// along with a move in, or from an "Add gas" that Send showed after a send
 /// had already failed for want of it. Someone who opened an app first had no
 /// way to get any. Holdings' gas row opens this: what the account holds, how
@@ -16,7 +16,7 @@ struct AztecGasTray: View {
         let store = AztecAccountStore.shared
         let juice = store.shown.holdings.first { $0.kind == .feeJuice }
         // Holdings' own figure: what Aztec has carried for the next send to
-        // mint counts (prd §1886); the tray said 0 beside a row saying 30.
+        // mint counts; the tray said 0 beside a row saying 30.
         let held = (juice?.gasUnits ?? 0) + (DemoMode.isActive ? 0 : AztecGas.carried(store.snapshot.gas ?? []))
         // The Holdings row's own standing (`gasStanding`): gas held is never
         // "None" (walked 2026-11-21: 2.5 drawn beside an amber "None").

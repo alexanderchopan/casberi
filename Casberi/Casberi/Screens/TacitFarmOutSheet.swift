@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **WITHDRAW FROM A TACIT FARM (prd §2006).** Earn's Withdraw on a farm you
+/// **WITHDRAW FROM A TACIT FARM.** Earn's Withdraw on a farm you
 /// are in, in Move's deck as Tacit's other pages are (`TacitOutSheet`): From
 /// the farm, the pair, All of it; what it earned and what comes back; then
 /// Tacit's three steps (claim, release, take out), the sheet going behind
@@ -45,7 +45,7 @@ struct TacitFarmOutSheet: View {
             }
         }, word: { foot })
         .onChange(of: out.step) { _, now in follow(now) }
-        // In Move's tray the steps go behind it (prd §2003).
+        // In Move's tray the steps go behind it.
         .onAppear { out.onAway = chrome.moveTray ? { chrome.moveTray = false } : nil }
         .onAppear { if !out.inFlight, out.lpAsset != lpAsset { out.finish() } }
         #if DEBUG

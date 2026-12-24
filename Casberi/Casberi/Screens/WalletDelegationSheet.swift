@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// A DELEGATION, OPENED FROM PERMISSIONS (prd §1594, user: "how would someone
+/// A DELEGATION, OPENED FROM PERMISSIONS (user: "how would someone
 /// be able to know what they delegated to … and how would they be able to
 /// revoke the delegation").
 ///
-/// The money sheet's anatomy (§1394, §1396), composed from its parts rather
+/// The money sheet's anatomy, composed from its parts rather
 /// than `MoneySheetHead`, which reads a `MoneyReceipt` this has none of: the
 /// delegate's face and name centred, what it can do as the figure, the
 /// networks under it, the state only when there is one to say; then the
@@ -14,8 +14,8 @@ import SwiftUI
 /// undo an EIP-7702 delegation (a new authorization pointing at nothing), and
 /// Casberi holds no key for a wallet it watches; your own account is a Safe,
 /// which carries no delegation. So Revoke opens the wallet app that set it,
-/// where it is undone, and is drawn only while that app is on this phone
-/// (§83). An unknown contract has no app to name, so its sheet says what to
+/// where it is undone, and is drawn only while that app is on this phone.
+/// An unknown contract has no app to name, so its sheet says what to
 /// do instead, in the one sentence it carries (§748's money line).
 struct WalletDelegationSheet: View {
     let delegation: WalletDelegation

@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Billers in the address book (prd §1106), compiled AS SHIPPED.
+# Billers in the address book, compiled AS SHIPPED.
 #
 # `Model/Billers.swift`, the `Subscriptions.swift` it composes through, the
 # `AppleWalletRoom.swift` and `RoomLede.swift` those read, and the address

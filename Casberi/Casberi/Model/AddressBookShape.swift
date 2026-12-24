@@ -1,7 +1,7 @@
 import Foundation
 
 /// How the address book LAYS OUT — the pure half of the manager's list
-/// (2026-08-22, prd §440).
+/// (2026-08-22).
 ///
 /// Foundation-only by design, so `scripts/address-book-selftest.sh` can compile
 /// it whole and unmodified. Every decision here renders as a perfectly ordinary
@@ -174,7 +174,7 @@ enum AddressBookShape {
         sections.compactMap(\.letter)
     }
 
-    // MARK: - The filter chips (prd §498)
+    // MARK: - The filter chips
 
     /// Which population the book is showing — one quiet capsule row, single
     /// select, above the list (user, 2026-08-27: *"we need filter chips
@@ -205,7 +205,7 @@ enum AddressBookShape {
     /// and importing the book's enum would drag `@Observable` in behind it.
     /// A drift guard ties these literals to the enum's own cases.
     enum BookFilter: String, CaseIterable, Sendable {
-        /// `watching` leads the narrowing chips (2026-08-29, prd §511) because
+        /// `watching` leads the narrowing chips (2026-08-29) because
         /// it REPLACES a pinned section: the five addresses this app reads used
         /// to sit in a block above the book, and they are ordinary rows in it
         /// now. Declaration order is strip order, so it sits where that block
@@ -229,9 +229,9 @@ enum AddressBookShape {
         /// `wallets` deliberately takes `unknown` and `smartAccount` as well
         /// as `wallet`: the unmarked "who" population is what somebody means
         /// by the word, `smartAccount` is somebody's own wallet made of code
-        /// (§294 — the whole point of that case), and `unknown` is the resting
+        /// (the whole point of that case), and `unknown` is the resting
         /// state EVERY devnet entry sits in for life, since detection is
-        /// gated off for devnets (§496). Dropping either would file real
+        /// gated off for devnets. Dropping either would file real
         /// wallets outside the wallet chip, which reads as rows going missing.
         /// **`watched` is passed APART from `kind`, and that separation is
         /// §461's ruling in the type system.** Watching is not a kind — it is
@@ -299,7 +299,7 @@ enum AddressBookShape {
         availableFilters(kinds: kinds, watching: watching).contains(selected) ? selected : .all
     }
 
-    // MARK: - The recency phrase (prd §440)
+    // MARK: - The recency phrase
 
     /// When you last dealt with an address, in as few words as the fact needs.
     ///
@@ -318,7 +318,7 @@ enum AddressBookShape {
     static func lastPhrase(_ date: Date, now: Date = .now,
                            calendar: Calendar = .current) -> String? {
         guard date <= now else { return nil }
-        // EVERY RUNG IS MEASURED AGAINST `now` (2026-08-22, prd §448).
+        // EVERY RUNG IS MEASURED AGAINST `now` (2026-08-22).
         //
         // The first two used to be `calendar.isDateInToday(date)` and
         // `isDateInYesterday(date)`, and **those two methods ignore `now`
@@ -372,7 +372,7 @@ enum AddressBookShape {
     // MARK: - Unwatching
 
     /// Whether stopping a watch KEEPS the address in the book, or takes it out
-    /// with the watch (2026-08-29, prd §511).
+    /// with the watch (2026-08-29).
     ///
     /// **The problem it answers.** Watching and naming are two facts and §461
     /// is right to split them — a name you gave a counterparty must survive you
@@ -386,7 +386,7 @@ enum AddressBookShape {
     ///
     /// **The rule is AUTHORSHIP, not attribute.** A name somebody typed, a
     /// note they wrote, a provenance the app verified
-    /// through a door (§169), or a network tag saying it was met somewhere else
+    /// through a door, or a network tag saying it was met somewhere else
     /// are all things this app cannot recreate, and every one of them keeps the
     /// row. A placeholder name and nothing else is ours, and leaves with the
     /// watch.

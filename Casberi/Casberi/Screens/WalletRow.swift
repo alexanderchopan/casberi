@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **THE ROW'S LEADING MARK, LIFTED OUT OF THE GENERIC (prd §588).**
+/// **THE ROW'S LEADING MARK, LIFTED OUT OF THE GENERIC.**
 ///
 /// It lived inside `WalletRow<Trailing>`, which meant it could not be NAMED
 /// without one: `WalletRow<A>.Mark` and `WalletRow<B>.Mark` are different
@@ -41,14 +41,14 @@ enum WalletRowMark {
     case pair(String, String)
     /// A landed thing's own `KindGlyph`. `symbol`/`tint` override the
     /// kind's glyph and hue for a room where the kind says nothing — see
-    /// `WalletActionMark` (prd §516); nil everywhere else. `badge` is the
+    /// `WalletActionMark`; nil everywhere else. `badge` is the
     /// protocol that carried the row, on the glyph's corner (`ProtocolMark`,
     /// prd §1685); a flag outranks it.
     case kind(ThingKind, flagged: Bool = false, symbol: String? = nil,
               tint: Color? = nil, badge: String? = nil)
 }
 
-/// The wallet room's ONE row shape (prd §212, 2026-07-25 — the Cash App pass).
+/// The wallet room's ONE row shape (2026-07-25 — the Cash App pass).
 ///
 /// Before this, every read in the room picked its own container and its own
 /// anatomy: Aave and Morpho were full cards with three-stat layouts, the
@@ -85,7 +85,7 @@ struct WalletRow<Trailing: View>: View {
     /// unlimited USDC"); false for one whose tail is noise. Default clamps,
     /// because most rows here are labels, not sentences.
     var titleWraps = false
-    /// **A SUBTITLE THAT CARRIES ITS OWN INK (prd §588).**
+    /// **A SUBTITLE THAT CARRIES ITS OWN INK.**
     ///
     /// `subtitle` is a `String` and is right for almost every row here, whose
     /// second line is one colour. It is not enough for the three devnet rooms
@@ -140,7 +140,7 @@ struct WalletRow<Trailing: View>: View {
     }
 }
 
-/// `WalletRow`'s mark, at any size (prd §744). Lifted out so a feed row can
+/// `WalletRow`'s mark, at any size. Lifted out so a feed row can
 /// draw the same mark at the anatomy's 26pt lead: the card-offers room and the
 /// vibenet activity drew their rows through `WalletRow` at 36pt, the only two
 /// rooms whose text column started 10pt right of every other.
@@ -242,8 +242,8 @@ struct WalletRowValue: View {
     }
 }
 
-/// The shape of what's ahead (2026-08-20, prd §417) — the widget's runway
-/// (§382a) at card scale, above the Coming up rows.
+/// The shape of what's ahead (2026-08-20) — the widget's runway
+/// at card scale, above the Coming up rows.
 ///
 /// Four rows say WHAT the next things are; a rail says how they're spread —
 /// three deadlines bunched into next week reads completely differently from
@@ -268,7 +268,7 @@ struct WalletRunwayRail: View {
     /// is the sentence spoken, and pretending otherwise would have VoiceOver
     /// announce a decade of transfers as "things ahead".
     ///
-    /// `.behind` is the address card's history span (prd §417): first contact
+    /// `.behind` is the address card's history span: first contact
     /// to now, every transfer a dot. The gap between the last dot and the
     /// marker is the reading a rows-only list can never give — how long since
     /// you two last spoke.
@@ -290,7 +290,7 @@ struct WalletRunwayRail: View {
                 rail(placed, width: geo.size.width)
             }
             .frame(height: band)
-            // Dots on a track read as nothing to VoiceOver (§299, the risk
+            // Dots on a track read as nothing to VoiceOver (the risk
             // strip's own lesson). The rail's claim is a SPREAD, so that is
             // what it says; the rows beneath name each item in full.
             .accessibilityElement(children: .ignore)
@@ -363,7 +363,7 @@ struct WalletRunwayRail: View {
 }
 
 /// A section's name, with an optional count-link on its trailing edge. At the
-/// title rung (prd §764): the cards are gone, so a section's name takes the
+/// title rung: the cards are gone, so a section's name takes the
 /// card-name size, the same `heading24` every other room's sections wear; the
 /// small gray label it was read as an eyebrow by another name. The
 /// label IS the door: "Activity · 128 total ›" replaces a centered "See all"

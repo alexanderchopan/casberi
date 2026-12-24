@@ -3,7 +3,7 @@ import Foundation
 /// How App Store Connect's setup screen words an app's STANDING (2026-08-06,
 /// prd §324) — "In review · 2 days".
 ///
-/// This was the room head's model until the head left the screen (§749) and
+/// This was the room head's model until the head left the screen and
 /// its ranking, headline and note were deleted with it (2026-10-01, the rule
 /// that a feature deleted from the surface is deleted from the model). What
 /// stays is what `AppStoreConnectScreen.stateLine` still draws.
@@ -15,7 +15,7 @@ import Foundation
 /// reads zero for a version that has been in review since Tuesday. So a
 /// duration is shown ONLY for a transition this device actually watched
 /// (`ASCStanding.observed`, gated by the screen), and `waitLabel` refuses day
-/// zero. "0 days" would be a confident wrong answer (§83).
+/// zero. "0 days" would be a confident wrong answer.
 ///
 /// Foundation-only by design so `scripts/appstoreconnect-selftest.sh` can
 /// compile it WHOLE and unmodified.

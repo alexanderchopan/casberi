@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// HIGHLIGHT (prd §1020): a passage you keep off a reading page.
+/// HIGHLIGHT: a passage you keep off a reading page.
 ///
 /// Select words on an article, a mail or any body the app holds, and **Keep**
 /// stands in the selection menu beside Copy (`KeepableText`). Keeping makes a

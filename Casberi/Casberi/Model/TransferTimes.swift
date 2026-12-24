@@ -1,7 +1,7 @@
 import Foundation
 
 /// When an Alchemy transfer happened, on the chains where Alchemy will not say
-/// (prd §790, 2026-09-16).
+/// (2026-09-16).
 ///
 /// `alchemy_getAssetTransfers` with `withMetadata: true` returns
 /// `"metadata": null` on **HyperEVM and World Chain** — every category, every
@@ -11,7 +11,7 @@ import Foundation
 /// through Alchemy on those two chains — every NFT move, which rides Alchemy
 /// unconditionally, and every fungible one while Zerion is unreachable — landed
 /// stamped with the moment of the sync: a year-old mint reads as today's news,
-/// and the feed's order is a lie about when money moved (§83).
+/// and the feed's order is a lie about when money moved.
 ///
 /// The fix reads the time where it lives, on the block: one
 /// `eth_getBlockByNumber` per distinct block, cached for the life of the
@@ -63,7 +63,7 @@ enum TransferTimes {
         }
     }
 
-    // MARK: - The rows already stored wrong (prd §792)
+    // MARK: - The rows already stored wrong
 
     /// The chains whose Alchemy transfers carried no time, with the explorer
     /// prefix `WalletIngest` wrote their links from. The only rows the heal

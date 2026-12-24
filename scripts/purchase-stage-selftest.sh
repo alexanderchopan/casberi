@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # purchase-stage-selftest.sh — the purchase receipt's judgement, compiled AS
-# SHIPPED (prd §368).
+# SHIPPED.
 #
 # WHY THIS EXISTS. `PurchaseStage` decides what a shopping thing sheet SAYS: a
 # purchase or a thing you're watching, who you paid, whether the charge is
@@ -18,7 +18,7 @@
 # — the `WorkStage`/`SocialSheet`/`ASCShape` precedent. No stubs at all: what
 # runs here is the shipped file, byte for byte.
 #
-# THE RULE IT PROTECTS (prd §340, inherited from `WorkStage`). Every joined
+# THE RULE IT PROTECTS (inherited from `WorkStage`). Every joined
 # title in this codebase is `String(localized:)`, so it records the merchant
 # in whatever language the device was in WHEN THE ROW LANDED.
 # So the archetype comes from the `sourceRef` prefix — a string this app WROTE
@@ -181,7 +181,7 @@ ok("no.seller.no.party", PurchaseStage.watchParty(
     row("You", kind: "product", title: "x")) == nil)
 
 // 9 ── State words. A scan says so; Shopify's sale and drop words left with
-// the seat (prd §1049), so a stray tag says nothing.
+// the seat, so a stray tag says nothing.
 eq("food.state", PurchaseStage.watchState(food)?.word, "Scanned")
 ok("sale.silent", PurchaseStage.watchState(
     row("You", kind: "product", title: "x", tags: ["Sale", "Price drop"])) == nil)
@@ -353,7 +353,7 @@ done
 # the §311/§340 shape: the reading composes, and no screen shows it.
 grep -qE 'PurchaseStageView\(thing:' "$ROOT/Casberi/Casberi/Screens/ThingSheetView.swift" \
   || { print -u2 "purchase-stage-selftest: drift — the sheet stopped drawing the purchase card"; exit 1; }
-# …and the spec table's `From` row is DELETED (prd §736), so the stand-down
+# …and the spec table's `From` row is DELETED, so the stand-down
 # this guard protected has nothing left to protect.
 #
 # The history is worth keeping, because it is why §736 was right: the row said
@@ -393,7 +393,7 @@ grep -qE 'case "Open Food Facts":' "$ROOT/Casberi/Casberi/Screens/ShapedRows.swi
 # `purchaseRefs` tests.
 DEMO="$ROOT/Casberi/Casberi/Model/DemoSeedAll.swift"
 # `off:` (Open Food Facts) left this loop and the Nutri-Score guard went with
-# it on 2026-09-06 (prd §638): the seat is retired from the catalog and the
+# it on 2026-09-06: the seat is retired from the catalog and the
 # demo seeds no scan on purpose — a demo row for a seat nobody can connect is
 # the fake status demo-selftest's check D exists to catch. The bridge, the
 # `off:` ref shape and the archetype it forks on stay one release, so the

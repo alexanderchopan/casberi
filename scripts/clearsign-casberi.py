@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Casberi's own ERC-7730 descriptors, merged into the bundled registry (prd §1282).
+"""Casberi's own ERC-7730 descriptors, merged into the bundled registry.
 
 WHAT. `scripts/support/clearsign-casberi.json` describes calls the Ethereum
 Foundation's registry does not: zFi's router and order boards, Tacit's pools

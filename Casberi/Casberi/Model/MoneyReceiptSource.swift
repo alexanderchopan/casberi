@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// The receipt's reading half (prd §369, 2026-08-12) — a landed `Thing` turned
+/// The receipt's reading half (2026-08-12) — a landed `Thing` turned
 /// into `MoneyReceipt.Facts`, with every judgement left on the other side of
 /// the line.
 ///
@@ -27,15 +27,15 @@ enum MoneyReceiptSource {
                         safe: SafeBridge.Check? = nil) -> MoneyReceipt? {
         // A move is a `.transaction`; a READING (an Acorns balance, a Rocket
         // Money plan) lands as whatever kind its seat
-        // writes and opens the receipt's calm form (prd §1341).
+        // writes and opens the receipt's calm form.
         guard thing.isLive,
               thing.kind == .transaction
                 || MoneyReceipt.isReading(source: thing.source, ref: thing.sourceRef)
                 // A Rocket Money bill lands as a note too (prd §1341 amended).
                 || MoneyReceipt.isBill(source: thing.source)
-                // A price rise lands as a note (prd §1357).
+                // A price rise lands as a note.
                 || (thing.source == "Apple Wallet" && thing.tags.contains("Price rise"))
-                // A seller app's sale lands as a link (Polar) (prd §1659).
+                // A seller app's sale lands as a link (Polar).
                 || MoneyReceipt.isSale(source: thing.source, tags: thing.tags)
         else { return nil }
         return MoneyReceipt.compose(facts(for: thing, safe: safe))
@@ -62,7 +62,7 @@ enum MoneyReceiptSource {
         f.authorHandle = thing.authorHandle
         f.dueAt = thing.dueAt
         f.myLabel = walletLabel(thing.walletAddress)
-        // An address with no name goes by its short form (prd §1350), never
+        // An address with no name goes by its short form, never
         // the lead's "Sent to" standing in for a name.
         f.partyLabel = thing.counterpartyAddress
             .flatMap { WalletIngest.knownLabel(for: $0) } ?? thing.transferCounterparty
@@ -70,7 +70,7 @@ enum MoneyReceiptSource {
         f.partyWatched = WalletStore.shared.watches(thing.counterpartyAddress)
         f.network = WalletIngest.chainName(forContent: thing.content)
         // By the explorer, never the unit: a receipt under 0.01 BTC is written
-        // in sats (§227), and reading "BTC" off the amount missed every one.
+        // in sats, and reading "BTC" off the amount missed every one.
         if thing.content.hasPrefix(BitcoinBridge.explorer) {
             f.settling = BitcoinBridge.isSettling(address: thing.walletAddress,
                                                   ref: thing.sourceRef)
@@ -118,9 +118,9 @@ enum MoneyReceiptSource {
         case "Privacy Pools":  return poolsCommentary(thing)
         case "Peer", "Railgun":
             // Their payoff fact is a sentence the bridge already wrote (prd
-            // §237, §268). Shown as itself rather than re-parsed into a chart.
+            // §237). Shown as itself rather than re-parsed into a chart.
             return storedNote(thing)
-        // A Safe's commentary is DELETED (prd §1409): the Signatures block
+        // A Safe's commentary is DELETED: the Signatures block
         // lists who signed, and the hand-off line went with §1334.
         case "Safe":           return nil
         default:               return nil
@@ -132,7 +132,7 @@ enum MoneyReceiptSource {
                                          _ context: ModelContext) -> MoneyCommentary? {
         // A swap states its rate — the one thing a trade is for, and pure
         // arithmetic on the two legs `SwapStage` has parsed since 2026-07-21.
-        // A swap's rate is a fact in its box now (prd §1351), not a line
+        // A swap's rate is a fact in its box now, not a line
         // under it.
         if SwapStage(thing) != nil { return nil }
         if thing.content.hasPrefix(BitcoinBridge.explorer),

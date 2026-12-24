@@ -3,9 +3,9 @@ import Foundation
 /// **TOKENS YOU HID FROM HOLDINGS (user: "should be able to long press and
 /// hide a token").** A hidden token leaves the list, the map and the total;
 /// Holdings ends in one row that names how many are hidden and brings each
-/// back, so the total never drops a token silently (§83).
+/// back, so the total never drops a token silently.
 ///
-/// Two kinds of hide (prd §1591). A SYMBOL hides every holding of that name,
+/// Two kinds of hide. A SYMBOL hides every holding of that name,
 /// the portfolio's own identity for a position (`WalletPortfolio.Position.id`).
 /// A CONTRACT hides one token on one network, because a spam token wearing a
 /// real symbol ("USDC") sums into the real one's row, and hiding it by name
@@ -66,7 +66,7 @@ enum HiddenTokens {
 }
 
 extension WalletPortfolio.Position {
-    /// **The networks a token sits on, in words (prd §1718):** "Base ·
+    /// **The networks a token sits on, in words:** "Base ·
     /// Ethereum", A to Z, each network once. Nothing for a position
     /// read by no contract (a venue's, a last-known sample): the line says
     /// where, or it is not drawn.
@@ -74,7 +74,7 @@ extension WalletPortfolio.Position {
         let networks = Set(parts.map { String($0.key.split(separator: ":", maxSplits: 1).first ?? Substring($0.key)) })
         guard !networks.isEmpty else { return nil }
         // A to Z by name, so one token's networks read the same on every
-        // row and page (prd §1973 item 4): "Base · Ethereum · Robinhood".
+        // row and page: "Base · Ethereum · Robinhood".
         let names = Set(networks.map { HiddenTokens.place("\($0):native") })
             .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
         return names.joined(separator: " · ")

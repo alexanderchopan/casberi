@@ -1,13 +1,13 @@
 import SwiftUI
 
-/// **Who sees what** (prd §205, §277, §967; redrawn 2026-12-09). The registry
+/// **Who sees what** (redrawn 2026-12-09). The registry
 /// says what the app MAY reach and why; the ledger says what it DID this
 /// week. The page groups every service by what it sees (`ReachExposure`),
 /// read off the registry so it cannot drift: the hosts that refuse Tor lead,
 /// open; what sees your IP, what goes through Tor and your apps follow,
 /// folded to their name and count. One line a row: the name, and what it
 /// learns in grey. A tap opens the service: what it does, its route, its
-/// hosts and its week. An app's row is a door to its seat (prd §736).
+/// hosts and its week. An app's row is a door to its seat.
 ///
 /// **The screen's ceiling is stated, not implied.** The ledger records where
 /// it can see (`NetworkLedger`'s own doc): pictures loading into rows and the
@@ -234,11 +234,11 @@ struct NetworkReachScreen: View {
         .dsPageBackground()
         .dsSoftScrollEdges()
         // The name is in the content and the way back is the dock's seat, so
-        // nothing stands at the top edge (prd §767), as Settings' page: the
+        // nothing stands at the top edge, as Settings' page: the
         // inline bar this kept on the phone pushed the title ~50pt down.
         .navigationTitle(Text("Who sees what"))
         .toolbar(.hidden, for: .navigationBar)
-        // The ledger is read on appear, never in a body (§628).
+        // The ledger is read on appear, never in a body.
         .onAppear {
             entries = NetworkLedger.shared.snapshot()
             #if DEBUG
@@ -427,7 +427,7 @@ private struct ReachMark: View {
             BridgeIcon(name: brand, size: DS.Face.list, circular: true)
         } else {
             // No brand: the glyph on the row's lead disc, the size of the
-            // brand discs beside it, never a bare globe (§744, design pass D45).
+            // brand discs beside it, never a bare globe (design pass D45).
             DSGlyphLead(glyph: glyph, tint: DS.textSecondary, size: DS.Face.list)
                 .frame(width: DS.Mark.list, height: DS.Mark.list)
                 .accessibilityHidden(true)
@@ -514,7 +514,7 @@ private struct ReachDetail: View {
         }
     }
 
-    /// What went through Tor, read off the receipts (prd §1495).
+    /// What went through Tor, read off the receipts.
     private func route(_ row: NetworkReachScreen.ServiceRow) -> String {
         guard row.endpoint.throughTor else { return String(localized: "Directly. It sees your IP") }
         if !TorRoute.available { return String(localized: "Directly on this Mac. Tor isn't here yet") }

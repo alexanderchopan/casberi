@@ -45,7 +45,7 @@ because it cannot be trusted. So a rescued room drew "Nothing from <source>
 yet." over a full list, and the net could never once rescue anything: both
 commits that built it (85adc007, fee89e1e) added the fetch and neither touched
 the test one branch upstream. Reported as a Wallet room going empty on a tap
-(prd §592). It renders as a perfectly ordinary empty room, on the exact devices
+. It renders as a perfectly ordinary empty room, on the exact devices
 where the query lies and nowhere else, so no build and no screen sweep can see
 it.
 
@@ -267,7 +267,7 @@ def main() -> int:
                     f"an @Observable write during body invalidates the body that reads it. "
                     f"Publish from .onChange(of:initial:) instead, the way the wallet "
                     f"room already does.")
-            # FeedScreen is split across files (prd §718): every part is checked.
+            # FeedScreen is split across files: every part is checked.
             if path.name == "FeedScreen.swift" or path.name.startswith("FeedScreen+"):
                 for line in emptiness_ignores_fallback(text):
                     findings.append(
@@ -275,12 +275,12 @@ def main() -> int:
                         f"`sourceRoomFallbackSnapshot` — the room DRAWS from it "
                         f"(`feedThings` prefers it) but this asks `things`, the query "
                         f"the safety net exists because it cannot be trusted. A rescued "
-                        f"room then paints its empty state over a full list (prd §592).")
+                        f"room then paints its empty state over a full list.")
                 for line in net_key_ignores_emptiness(text):
                     findings.append(
                         f"{rel}:{line}: `safetyNetKey` no longer moves when the room's "
                         f"emptiness moves — a room that goes empty AFTER it mounts then "
-                        f"never re-runs the net that exists to rescue it (prd §592).")
+                        f"never re-runs the net that exists to rescue it.")
                 for line in missing_budget_guard(text):
                     findings.append(
                         f"{rel}:{line}: a `.task(id: safetyNetKey)` lost its "

@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# tor-route-selftest.sh — which requests go through Tor (prd §1495).
+# tor-route-selftest.sh — which requests go through Tor.
 #
 # `TorRoute` and `NetworkReach` are Foundation-only, so this compiles the two
 # real files against a stub `TorShim` module (so `canImport(TorShim)` holds, as
@@ -9,7 +9,7 @@
 # told apart; a Feed app's host never goes through Tor; and there is no way
 # around Tor to read a wallet (user: "it shouldn't be optional it should be
 # default"). It also asserts the USE — the funnel asks the rule before it sends, a Tor answer never falls back to a direct read, an exit's 403 is an
-# outage and never the provider's refusal (§827b), no proxy may fail over, and
+# outage and never the provider's refusal, no proxy may fail over, and
 # the receipts count what went through Tor — or the rule is a type nothing
 # calls. Five mutations prove the assertions bite, each checked to have
 # CHANGED the source.
@@ -31,10 +31,10 @@ use "Casberi/Casberi/Model/Watchlist.swift" 'return await IngestSupport.getText(
 use "$FUNNEL" 'answer = await torData(for: request, isolation: tor)' "a Tor request no longer goes through torData"
 use "$FUNNEL" 'NetworkLedger.shared.record(request, as: service, throughTor: tor != nil)' "the receipts no longer count what went through Tor"
 use "$FUNNEL" 'guard (again.1 as? HTTPURLResponse)?.statusCode != 403 else {' "an exit's second 403 no longer reads as an outage"
-# A 403 is the provider's own answer only where the caller says so and it carries JSON (prd §2059).
+# A 403 is the provider's own answer only where the caller says so and it carries JSON.
 use "$FUNNEL" 'refusalIsAnswer && (answer.1 as? HTTPURLResponse)?.statusCode == 403' "an exit's 403 reads as a provider's answer for every caller"
 use "Casberi/Casberi/Model/Aztec/ShieldBridge.swift" 'IngestSupport.$refusalIsAnswer.withValue(true) {' "Shield's refusal reads as Tor's: its reason is thrown away"
-# A circuit that gave no answer is retired, so the next ask builds another (prd §1597).
+# A circuit that gave no answer is retired, so the next ask builds another.
 use "$FUNNEL" 'TorClient.shared.retire(first, isolation: key)' "a first circuit that failed is asked again by the next request"
 use "$FUNNEL" 'if !Task.isCancelled { TorClient.shared.retire(second, isolation: retry) }' "a second circuit that failed is asked again by the next request"
 use "$CLIENT" 'guard sessions\[current\] === failed else' "a late failure retires a circuit newer than the one it rode"
@@ -119,9 +119,9 @@ check(way("https://base-rpc.publicnode.com") == .tor(isolation: "base-rpc.public
       "a wallet host's read naming no wallet shares the host's circuit")
 check(way("https://api.bitrefill.com/v2/products", body: rpcBody(a)) == .refusesTor, "Bitrefill refuses Tor and is told apart")
 check(way("https://tokens.uniswap.org") == .tor(isolation: "tokens.uniswap.org"),
-      "Uniswap's token list (prd §1542) does not go through Tor, though it answered through it 3 of 3")
+      "Uniswap's token list does not go through Tor, though it answered through it 3 of 3")
 check(way("https://tokens.coingecko.com/base/all.json") == .tor(isolation: "tokens.coingecko.com"),
-      "CoinGecko's Base list (prd §1665) does not go through Tor, though it answered through it 3 of 3")
+      "CoinGecko's Base list does not go through Tor, though it answered through it 3 of 3")
 check(way("https://linea.gateway.tenderly.co/", body: rpcBody(a)) == .refusesTor, "a Tenderly gateway refuses Tor")
 check(way("https://rpc.gnosischain.com", body: rpcBody(a)) == .refusesTor, "Gnosis's RPC refuses Tor")
 check(way("https://rpc.plasma.to", body: rpcBody(a)) == .tor(isolation: a.lowercased()),

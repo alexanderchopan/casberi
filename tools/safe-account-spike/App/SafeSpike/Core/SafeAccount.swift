@@ -2,8 +2,8 @@ import Foundation
 
 /// "Your account" on a testnet: a Safe 1.4.1 whose one owner is Safe's own
 /// shared passkey signer, configured with this device's P-256 key, run
-/// through Safe's 4337 module. Every contract is Safe's, deployed and audited
-/// (prd §1380); the addresses are Safe's own deployment records, identical on
+/// through Safe's 4337 module. Every contract is Safe's, deployed and audited;
+/// the addresses are Safe's own deployment records, identical on
 /// Base, Base Sepolia, Ethereum and Sepolia (measured 2026-10-19).
 ///
 /// The key that signs is a P-256 key the caller holds (the Secure Enclave in

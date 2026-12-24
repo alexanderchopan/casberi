@@ -31,7 +31,7 @@ struct WalletPerpsCard: View {
 
     var body: some View {
         if !shown.isEmpty {
-            // The group's name is the room's `DSGroupHeader` (prd §945); the
+            // The group's name is the room's `DSGroupHeader`; the
             // second headline restated the first row's own line.
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(shown, id: \.key) { position in
@@ -102,9 +102,9 @@ struct WalletPerpsCard: View {
     /// A position whose liquidation price the API withholds says nothing
     /// rather than guessing — there is no honest number to print there.
     /// "3× cross · 34% from liquidation" — the distance amber only when it is
-    /// near (the one word on the row that needs you, prd §945).
+    /// near (the one word on the row that needs you).
     private static func line(_ position: HyperliquidDeFi.Position) -> Text {
-        // **ONE FACT A ROW (prd §1338).** The distance, amber only when near;
+        // **ONE FACT A ROW.** The distance, amber only when near;
         // the leverage only where the API withholds the distance.
         if let proximity = position.liquidationProximity {
             let pct = Int((proximity * 100).rounded())

@@ -10,12 +10,12 @@ import UIKit
 @Observable
 final class WalletStore {
     static let shared = WalletStore()
-    /// The offer `offerBalance` is holding (prd §2048).
+    /// The offer `offerBalance` is holding.
     @ObservationIgnored private var balanceOffer: Task<Void, Never>?
     private static let key = "wallet.addresses"
 
     struct WatchedAddress: Codable, Identifiable, Equatable {
-        /// LOCAL, and never the merge identity (2026-08-13, prd §372): two
+        /// LOCAL, and never the merge identity (2026-08-13): two
         /// devices watching the same wallet each minted their own UUID, so
         /// keying a merge on this would carry one address home as two rows.
         /// `WalletStore.dedupeKey` is the identity; `applyMerged` keeps the
@@ -71,7 +71,7 @@ final class WalletStore {
     /// person can see. And the short form is PERSISTED as a placeholder name
     /// by `WalletStore.add`, so books written before this ruling hold the old
     /// spelling: use `isAutoName(_:for:)`, never `== shortAddress(…)`.
-    /// **BARE FOUR, no leading ellipsis** (user ruling, prd §483, 2026-08-26:
+    /// **BARE FOUR, no leading ellipsis** (user ruling, 2026-08-26:
     /// *"if there is no name given for an account it shows last four of the
     /// account not even …xxxx just xxxx"*).
     ///
@@ -88,7 +88,7 @@ final class WalletStore {
     /// last four is still caught on exactly the characters the person can see.
     /// Books written before this ruling hold the old spelling, which is why
     /// that helper accepts both.
-    /// **THE ELLIPSIS IS BACK** (prd §495, user 2026-08-27, reversing their own
+    /// **THE ELLIPSIS IS BACK** (user 2026-08-27, reversing their own
     /// 2026-08-26 ruling "if it is an address then only has last four digits no
     /// ellipsis").
     ///
@@ -108,7 +108,7 @@ final class WalletStore {
     /// ellipsis — NO DOUBLE TRUNCATION.** `0xd889…de…` was the real defect,
     /// an ellipsis arriving twice because two layers each truncated, and
     /// `address-safety-selftest` still counts them: exactly one, never two.
-    /// **THREE DOTS, THE TAIL ONLY** (prd §1553, user 2026-10-26): `...9a0b`,
+    /// **THREE DOTS, THE TAIL ONLY** (user 2026-10-26): `...9a0b`,
     /// spelled by `AddressTail` — the one shortener every surface shares.
     static func shortAddress(_ address: String) -> String {
         AddressTail.short(address)
@@ -135,14 +135,14 @@ final class WalletStore {
         // Books written before a spelling change still hold the OLD placeholder,
         // and a placeholder we no longer recognise reads as a name the person
         // typed — so the wallet would stop being offered a real one. Both dead
-        // forms stay listed: the ellipsis-four (to 2026-10-26, prd §495; and to
-        // 2026-08-26, prd §483) and the pre-2026-08-12 head-and-tail.
+        // forms stay listed: the ellipsis-four (to 2026-10-26; and to
+        // 2026-08-26) and the pre-2026-08-12 head-and-tail.
         if name == "…\(address.suffix(4))" { return true }
         return name == "\(address.prefix(6))…\(address.suffix(4))"
     }
 
     /// Bumped when a landed transfer threw out a wallet's holdings window
-    /// (`WalletIngest.invalidateHoldings(addresses:)`, prd §1722), so the
+    /// (`WalletIngest.invalidateHoldings(addresses:)`), so the
     /// Wallet room re-reads the number instead of standing on the old one
     /// until the window ran out.
     var holdingsRevision = 0
@@ -154,7 +154,7 @@ final class WalletStore {
             // ended, so the record ends (and re-watching starts honest, at
             // zero history, not a resurrected line with a hole in it).
             let kept = Set(addresses.map { $0.address.lowercased() })
-            // With the last wallet go the balance's lines (prd §2048).
+            // With the last wallet go the balance's lines.
             if kept.isEmpty, !oldValue.isEmpty {
                 for side in HoldingsLens.allCases {
                     ScratchDefaults.standard.removeObject(forKey: Self.historyKey(Self.sideKey(side)))
@@ -167,19 +167,19 @@ final class WalletStore {
                 // prior watch period whose history was already wiped (the same
                 // "re-watching starts honest, at zero" rule the history obeys).
                 ScratchDefaults.standard.removeObject(forKey: "wallet.high.\(old.address.lowercased())")
-                // The approval block cursors leave too (prd §84) — a stale
+                // The approval block cursors leave too — a stale
                 // cursor would back-fill the unwatched gap into the feed on
                 // re-watch, instead of the silent fresh-baseline seed.
                 WalletApprovals.clearCursors(address: old.address)
                 // The Peer fill cursor leaves with the watch for the same
-                // reason (prd §113).
+                // reason.
                 PeerBridge.clearCursor(address: old.address)
                 // Privacy Pools' cursor and that wallet's pending-status
-                // watchlist leave too (prd §162) — same back-fill reason,
+                // watchlist leave too — same back-fill reason,
                 // plus a stale pending entry would alert for a wallet no
                 // longer watched.
                 PrivacyPoolsBridge.clearState(address: old.address)
-                // Railgun's cursor and its evidence mark leave too (prd §268)
+                // Railgun's cursor and its evidence mark leave too
                 // — same back-fill reason, plus a stale mark would keep the
                 // seat lit for a wallet that's gone.
                 RailgunBridge.clearState(address: old.address)
@@ -187,7 +187,7 @@ final class WalletStore {
                 // (2026-09-20) — same back-fill reason, plus a stale mark would
                 // keep the seat lit for a card whose wallet is gone.
                 MetaMaskCardBridge.clearState(address: old.address)
-                // Plasma One's cursor, role, card and balance (prd §1311).
+                // Plasma One's cursor, role, card and balance.
                 PlasmaOneCard.clearState(address: old.address)
                 // Morpho's activity cursor and risk buckets leave too
                 // (2026-07-21) — same back-fill reason, plus a stale
@@ -268,7 +268,7 @@ final class WalletStore {
                 }
                 // A wallet unwatched HERE has to be remembered as unwatched, or
                 // whichever device still holds it pushes it straight back
-                // (2026-08-13, prd §372). Recorded after the mutation but
+                // (2026-08-13). Recorded after the mutation but
                 // before the push below, which is the ordering that matters —
                 // the tombstone has to be in hand when the blob goes up.
                 //
@@ -277,7 +277,7 @@ final class WalletStore {
                 // every teardown above is equally owed to a watch that ended on
                 // another device.
                 WalletStoreSync.shared.noteRemoval(Self.mirrorKey(old.address))
-                // Its landed rows are owed the same way (prd §1135): queued
+                // Its landed rows are owed the same way: queued
                 // here under both spellings, taken by
                 // `FollowPrune.pruneUnwatchedWallets`, which needs a context
                 // this observer does not have.
@@ -287,7 +287,7 @@ final class WalletStore {
         }
     }
 
-    // MARK: - Sync (WalletStoreSync's own two doors, prd §372)
+    // MARK: - Sync (WalletStoreSync's own two doors)
 
     /// The merge key for one watched wallet — the address AS WATCHED, folded,
     /// and deliberately NOT put through `resolvedForm`.
@@ -377,7 +377,7 @@ final class WalletStore {
     /// ## The cap is GRANDFATHERED, not enforced
     ///
     /// Two devices can each watch five different wallets, and their union is
-    /// ten against a limit of five (§170). Nothing is evicted: `add` already
+    /// ten against a limit of five. Nothing is evicted: `add` already
     /// says "GRANDFATHERED, never evicted" for an install that predates the
     /// cap, and this is that rule reached by a second road. `canWatchMore`
     /// keeps returning false, so no NEW watch is accepted until the person
@@ -530,7 +530,7 @@ final class WalletStore {
             if found == nil, ENS.looksLikeName(entry.label) {
                 found = await ENS.avatar(for: entry.label)
             }
-            // A World App wallet's own picture (prd §795), after ENS — the
+            // A World App wallet's own picture, after ENS — the
             // face a person chose in World App, verified with its username.
             if found == nil, ENS.isHexAddress(entry.address) {
                 found = await WorldAppDeFi.username(for: entry.address)?.pictureURL
@@ -589,7 +589,7 @@ final class WalletStore {
     /// means the line only ever shows the true combined net worth, never a
     /// composition change masquerading as a gain. Empty until at least two such
     /// aligned points exist, so a single-point line never draws.
-    /// **YOUR MONEY'S LINE (prd §1969):** your Casberi account's, never a
+    /// **YOUR MONEY'S LINE:** your Casberi account's, never a
     /// wallet you follow. Every summary of "your money" reads this one.
     func yourValueSamples() -> [ValueSample] {
         guard let yours = YourAccountDemo.shownAddress else { return [] }
@@ -645,7 +645,7 @@ final class WalletStore {
 
     /// The moments behind `combinedValueSamples()` — the WHEN of each point,
     /// so a chart drawn off that line can place things that happened in real
-    /// time (a transaction, prd §155) against it. Same series, same rules.
+    /// time (a transaction) against it. Same series, same rules.
     func combinedSampleDates() -> [Date] { combinedValueSamples().map(\.at) }
 
     /// The combined move attributed by TOKEN, or one wallet's, or (nil) for all
@@ -655,7 +655,7 @@ final class WalletStore {
     /// through the identical path so the two can never diverge on what counts.
     ///
     /// `since` narrows the window to a recent stretch (the day brief's own
-    /// anchor, prd §166) — the start moves forward to the last snapshot at or
+    /// anchor) — the start moves forward to the last snapshot at or
     /// before that date, but NEVER earlier than the cross-wallet alignment
     /// point, so a scoped read keeps §77's guarantee that a composition change
     /// can't masquerade as a move. nil (the default) reads the whole line, the
@@ -754,7 +754,7 @@ final class WalletStore {
         }
     }
 
-    // MARK: - The balance's own lines (prd §2048)
+    // MARK: - The balance's own lines
 
     /// **HOME'S BALANCE, RECORDED, AND ITS TWO SIDES (2026-12-16: the line
     /// follows All, Private and Public).** A wallet's history is what its
@@ -845,7 +845,7 @@ final class WalletStore {
         guard watched != resolved, resolutions[watched] != resolved else { return }
         resolutions[watched] = resolved
         ScratchDefaults.standard.set(resolutions, forKey: "wallet.resolutions")
-        // The book keys on identity, not spelling (prd §212) — a name and the
+        // The book keys on identity, not spelling — a name and the
         // address it stands for are one entry, and this is the moment the two
         // forms meet. Folds any row already standing under the name.
         AddressBook.shared.noteResolution(watched, resolved: resolved)
@@ -855,7 +855,7 @@ final class WalletStore {
         resolutions[watched]
     }
 
-    // MARK: - What you follow, as rows spell it (prd §1330)
+    // MARK: - What you follow, as rows spell it
 
     /// Every followed wallet as an address, in the person's order: the hex
     /// itself, or the hex a name resolved to; lowercased. A name not yet
@@ -890,7 +890,7 @@ final class WalletStore {
         }
     }
 
-    // MARK: - Unwatched, rows still landed (prd §1135)
+    // MARK: - Unwatched, rows still landed
 
     /// Every spelling of a wallet that stopped being watched, until
     /// `FollowPrune.pruneUnwatchedWallets` takes its rows. Filled in
@@ -942,7 +942,7 @@ final class WalletStore {
     /// feed to "vitalik.eth" compared the name against stamped hex, matched
     /// nothing, and showed "Nothing from Wallet yet" over a corpus full of
     /// that wallet's own transactions (caught on camera, 2026-07-20).
-    /// Whether `address` is one of the wallets you watch (prd §1349): a
+    /// Whether `address` is one of the wallets you watch: a
     /// transfer between two of them is a move between your own wallets.
     func watches(_ address: String?) -> Bool {
         guard let address, !address.isEmpty else { return false }
@@ -956,7 +956,7 @@ final class WalletStore {
         return false
     }
 
-    /// Whether `addresses` stands on the saved list (prd §1592, the §1361
+    /// Whether `addresses` stands on the saved list (the §1361
     /// lesson). iOS can start the app before the phone's first unlock, when
     /// the defaults read as empty: the Wallet then knew no account, not even
     /// yours, until a relaunch (user: "it's like it doesn't even register i
@@ -981,7 +981,7 @@ final class WalletStore {
     }
 
     /// Reads the saved list once it can be read, keeping any wallet this run
-    /// added before then, and puts your account back (prd §1592). Called
+    /// added before then, and puts your account back. Called
     /// before every write, at every foreground sweep and when the phone
     /// unlocks.
     func hydrateIfNeeded() {
@@ -1012,7 +1012,7 @@ final class WalletStore {
                     }
             }
         }
-        // The iCloud mirror, one runloop turn later (prd §372) — `attach`
+        // The iCloud mirror, one runloop turn later — `attach`
         // reads `WalletStore.shared`, which does not exist until this
         // initializer returns. `AddressBook`'s own init does the same for the
         // same reason.
@@ -1022,7 +1022,7 @@ final class WalletStore {
         }
     }
 
-    /// **YOUR ACCOUNT IS ALWAYS FOLLOWED (prd §1442l).** Create and recover
+    /// **YOUR ACCOUNT IS ALWAYS FOLLOWED.** Create and recover
     /// add it, but a full list refused the add and nothing said so: its
     /// balance, moves and approvals never reached the Wallet, so Security had
     /// nothing to revoke. Every launch puts it back if it is missing.
@@ -1038,7 +1038,7 @@ final class WalletStore {
         }
     }
 
-    /// **YOUR ACCOUNT IS NAMED YOU (prd §1487, user: "shouldn't the name be
+    /// **YOUR ACCOUNT IS NAMED YOU (user: "shouldn't the name be
     /// you").** The name it is followed under until you give it one, as the
     /// tab bar's face is You.
     static var yourAccountName: String { String(localized: "You") }
@@ -1063,7 +1063,7 @@ final class WalletStore {
         ENS.isHexAddress(address) ? address.lowercased() : address
     }
 
-    // MARK: - The watch cap (prd §170, 2026-07-21)
+    // MARK: - The watch cap (2026-07-21)
 
     /// How many wallets may be WATCHED at once. Watching is the expensive tier
     /// — a Zerion transactions call plus a share of the Portfolio holdings read
@@ -1164,7 +1164,7 @@ final class WalletStore {
 
     func remove(at offsets: IndexSet) {
         addresses.remove(atOffsets: offsets)
-        // An unwatch really forgets (prd §387): NFT picks are filed per wallet,
+        // An unwatch really forgets: NFT picks are filed per wallet,
         // so leaving them behind would silently restore a previous life's shelf
         // if the same address is ever watched again — and would grow the book
         // forever behind a 5-wallet cap.
@@ -1187,7 +1187,7 @@ final class WalletStore {
         let trimmed = label.trimmingCharacters(in: .whitespacesAndNewlines)
         addresses[i].label = trimmed
         addresses[i].updatedAt = .now
-        // Through to the book (prd §169): renaming a watched wallet renames
+        // Through to the book: renaming a watched wallet renames
         // the ADDRESS, so the name outlives the watch and every surface — feed
         // tags, transfer titles, the switcher — keeps reading one word.
         // A blank rename falls back to the short-address name rather than

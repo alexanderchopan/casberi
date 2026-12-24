@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// THE PRIVY ROOM'S HEAD (prd §803c, §803e) — what your app wallets hold, and
+/// THE PRIVY ROOM'S HEAD — what your app wallets hold, and
 /// which apps you use.
 ///
 /// The mockup's order (user, 2026-09-17): the total across every wallet read
@@ -54,7 +54,7 @@ struct PrivyRoomCard: View {
                 }
             }
         } scopes: {
-            // The mockup's tiles (prd §803f), under the well as every scoped
+            // The mockup's tiles, under the well as every scoped
             // room's are. Activity appears once something has moved.
             DSScopeTiles(sections: PrivyHomeFeed.Section.present(hasActivity: store.activityCount > 0),
                          active: store.section) { picked in

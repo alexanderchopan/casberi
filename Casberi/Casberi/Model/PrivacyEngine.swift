@@ -2,14 +2,14 @@ import Foundation
 import UIKit
 import WebKit
 
-/// THE PRIVACY POOLS ENGINE ON THE PHONE (prd §1540, §1541; built 2026-10-26).
+/// THE PRIVACY POOLS ENGINE ON THE PHONE (built 2026-10-26).
 ///
 /// 0xBow's open TypeScript SDK (`@0xbow/privacy-pools-v2-sdk`, MIT) with
 /// snarkjs and viem, bundled into one script (`Resources/privacy-engine.js`,
 /// built reproducibly by `tools/privacy-pools-engine`), running in a hidden
 /// `WKWebView`. WebKit is the host because it has WebAssembly, workers and a
 /// JIT; a bare `JSContext` has none of them usably, and snarkjs needs all
-/// three. The closed Rust alpha is not used (§1540 item 4).
+/// three. The closed Rust alpha is not used.
 ///
 /// **Three doors, all Swift's.**
 /// - The page and its script come from the app over `casberi-engine://`.
@@ -19,7 +19,7 @@ import WebKit
 ///   the page's `fetch` (src/net.js); the page's Content-Security-Policy
 ///   allows no other host. Swift sends it only to a host the engine's
 ///   `NetworkReach` entries declare, through `IngestSupport`'s one funnel —
-///   so Tor for whatever names a wallet (prd §1495), and a receipt for each.
+///   so Tor for whatever names a wallet, and a receipt for each.
 ///
 /// **What it does today:** derive the keys from the seed in
 /// `PrivacyPoolsKey`, read whether the keystore is registered, prepare the
@@ -37,7 +37,7 @@ final class PrivacyEngine: NSObject {
     /// `NetworkReach` service names: the engine's reads, and its circuits.
     static let service = "Privacy Pools engine"
     static let circuitsService = "Privacy Pools circuits"
-    /// The Wallet's holdings check (prd §1825), filed under its own service.
+    /// The Wallet's holdings check, filed under its own service.
     static let holdingsService = "Wallet check"
     static let scheme = "casberi-engine"
 
@@ -150,7 +150,7 @@ final class PrivacyEngine: NSObject {
 
     /// What needs no open account: everything else must be called inside
     /// `exclusive`, or it is refused before it reaches the page.
-    /// `check` is one (prd §1569a): it reads no open account, so it never
+    /// `check` is one: it reads no open account, so it never
     /// holds the queue a Move waits on.
     /// `release` too (website-v2 #125): it gives a reverted relay's notes
     /// back to the engine's own list, reading no account.
@@ -221,14 +221,14 @@ final class PrivacyEngine: NSObject {
     }
 
     /// The notes `discover` found, checked against Ethereum itself through
-    /// Kohaku's verified provider (prd §1569a). Called OUTSIDE `exclusive`:
+    /// Kohaku's verified provider. Called OUTSIDE `exclusive`:
     /// it takes a minute on a first read, and a Move must not wait on it.
     func check(network: PrivacyNetwork, notes: [Wire.CheckNote]) async throws -> Wire.Checked {
         try await call(.check, Wire.Check(network: network, notes: notes), as: Wire.Checked.self)
     }
 
-    /// One wallet's Ethereum holdings, read through the verified provider
-    /// (prd §1825). Account-free, so it never waits on a Move.
+    /// One wallet's Ethereum holdings, read through the verified provider.
+    /// Account-free, so it never waits on a Move.
     func verifyHoldings(owner: String, tokens: [String?]) async throws -> Wire.VerifiedHoldings {
         try await call(.verifyHoldings,
                        Wire.VerifyHoldings(chainId: HoldingsCheck.chainId, rpcUrl: HoldingsCheck.rpcUrl,
@@ -262,7 +262,7 @@ final class PrivacyEngine: NSObject {
     }
 
     /// Hands a prepared spend to the relayer, which posts it and pays its
-    /// gas (prd §1554); the handle is spent either way.
+    /// gas; the handle is spent either way.
     func relay(handle: String) async throws -> Wire.Relayed {
         try await call(.relay, Wire.Handle(handle: handle), as: Wire.Relayed.self)
     }
@@ -272,13 +272,13 @@ final class PrivacyEngine: NSObject {
         try await call(.release, Wire.RelayedTx(tx: tx), as: Wire.Released.self)
     }
 
-    /// Take it back (prd §1561): a ragequit of one whole note to the account's
+    /// Take it back: a ragequit of one whole note to the account's
     /// owner, proof included, for the owner to sign. `discover` first.
     func prepareRagequit(commitment: String) async throws -> Wire.PreparedRagequit {
         try await call(.prepareRagequit, Wire.Ragequit(commitment: commitment), as: Wire.PreparedRagequit.self)
     }
 
-    /// Into a yield pool (prd §1563): a deposit of at most `budget` (0x-hex
+    /// Into a yield pool: a deposit of at most `budget` (0x-hex
     /// base units, fees included) of `tokenId` (ETH, USDC or USDT), proved, for
     /// your account to send. Nothing is sent here.
     func prepareYieldDeposit(tokenId: String, budget: String) async throws -> Wire.PreparedYieldDeposit {
@@ -418,10 +418,10 @@ private final class PrivacyEngineNet: NSObject, WKScriptMessageHandlerWithReply 
         let text = body["body"] as? String
         if let text { request.httpBody = Data(text.utf8) }
         request.timeoutInterval = 60
-        // Old logs from the node that keeps them (prd §1554); the rest, and a
+        // Old logs from the node that keeps them; the rest, and a
         // range past its head, from the network's own node.
         let network = MainActor.assumeIsolated { PrivacyEngine.shared.network ?? .sepolia }
-        // A holdings read keeps the node the Wallet named (prd §1825).
+        // A holdings read keeps the node the Wallet named.
         let routed = purpose == nil
             ? network.logsUrl.map { PrivacyEngineWire.routed(url, body: text, rpcUrl: network.rpcUrl, logsUrl: $0) } ?? url
             : url
@@ -438,7 +438,7 @@ private final class PrivacyEngineNet: NSObject, WKScriptMessageHandlerWithReply 
             for (key, value) in http.allHeaderFields {
                 if let key = key as? String, let value = value as? String { headers[key] = value }
             }
-            // Base64, so a binary answer (Colibri's proofs, prd §1569a)
+            // Base64, so a binary answer (Colibri's proofs)
             // reaches the page byte for byte.
             replyHandler(["status": http.statusCode, "headers": headers,
                                 "body64": data.base64EncodedString()], nil)
@@ -484,7 +484,7 @@ private final class PrivacyEngineNet: NSObject, WKScriptMessageHandlerWithReply 
                 // or a relay that dies there is the whole move (measured
                 // 2026-10-26: two of two failed on one circuit). Its
                 // requests get two more circuits before they are an outage;
-                // they never leave Tor (prd §1554).
+                // they never leave Tor.
                 unanswered += 1
                 let relayer = url.host?.lowercased() == URL(string: relayerUrl)?.host?.lowercased()
                 NSLog("privacyEngine| no answer | %@ | try %d", url.host ?? "?", unanswered)
@@ -524,7 +524,7 @@ final class PrivacyEngineScheme: NSObject, WKURLSchemeHandler {
                   let data = try? Data(contentsOf: url) else { fail(task, 404, "no bundle"); return }
             answer(task, data, type: "text/javascript")
         case "colibri.wasm":
-            // Kohaku's verified provider's light client (prd §1569a).
+            // Kohaku's verified provider's light client.
             guard let url = Bundle.main.url(forResource: "colibri", withExtension: "wasm"),
                   let data = try? Data(contentsOf: url) else { fail(task, 404, "no light client"); return }
             answer(task, data, type: "application/wasm")

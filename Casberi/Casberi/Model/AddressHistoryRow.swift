@@ -1,7 +1,7 @@
 import Foundation
 
 /// A history row on an ADDRESS's own profile, split into the two things a row
-/// on that screen has to say (2026-08-22, prd §443).
+/// on that screen has to say (2026-08-22).
 ///
 /// ## Why the split exists
 ///
@@ -33,7 +33,7 @@ import Foundation
 /// the row.
 ///
 /// **3. THE AMOUNT IS UNSIGNED, and any sign already stamped on it is
-/// stripped (2026-08-22, prd §446).** This reverses the sign this type shipped
+/// stripped (2026-08-22).** This reverses the sign this type shipped
 /// with, and the reason is a fact about the surface: `lead` is the verb, set at
 /// `heading20` and sitting to the LEFT of the amount on the same row, so a `−`
 /// beside it states direction a second time eight points away — and it states
@@ -105,7 +105,7 @@ enum AddressHistoryRow {
     /// "0.9962 ETH" → ("0.9962", "ETH"); "1,200 USDC" → ("1,200", "USDC").
     ///
     /// The symbol is the trailing token and only when it is a plausible one —
-    /// letters only, 2…12 characters, the `MoneyReceipt.split` rule (§363).
+    /// letters only, 2…12 characters, the `MoneyReceipt.split` rule.
     /// A spoofed token whose "symbol" is a phishing domain must not be promoted
     /// into the one slot §374's mask leaves visible, and an amount whose tail
     /// is not a symbol is returned whole rather than guessed at.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""THE FEED ROW SKELETON (prd §586, §744) — one anatomy for the surface people read.
+"""THE FEED ROW SKELETON — one anatomy for the surface people read.
 
 **Since §744 the skeleton is a TEMPLATE, `Design/DSFeedRow.swift`, and this
 audit asserts that every feed row composes it.** The five-row agreement below
@@ -16,7 +16,7 @@ skeleton, and nothing enforced it:
     HStack(alignment: .top, spacing: DS.Space.s3)
       mark            BridgeIcon at DS.Mark.row, or a thumb standing in for it
       VStack          title at body20, supporting line at subhead15/label15
-      trailing        money, a clock ahead of you, or Live — never an age (§902)
+      trailing        money, a clock ahead of you, or Live — never an age
     .padding(.vertical, DS.Space.s2)
 
 **This audit exists because the agreement was DISCOVERED, not designed.** Five
@@ -68,13 +68,13 @@ NOT_ROWS = {
                    "money card (`Design/NotePocket.swift`, 2026-12-23), not a "
                    "lead-and-line feed row",
     "ApprovalCard": "a consent card: two buttons that sign or refuse, which a "
-                    "row's single tap-to-open cannot carry (prd §83)",
+                    "row's single tap-to-open cannot carry",
     "NoteBubbleRow": "the phone's Notes page is a thread: a note is a bubble on "
                      "your side (`Design/NoteBubbleRow.swift`, 2026-12-22), which "
                      "the feed row's lead-and-line skeleton cannot draw",
 }
 
-# A row that DRAWS a time in its trailing slot, and why (prd §902). The age
+# A row that DRAWS a time in its trailing slot, and why. The age
 # left every feed row on 2026-09-23 (user: "do we even need the time stamps?
 # … who cares if it already says today and yesterday") — the day header says
 # when, the sheet has the exact time, and the right slot keeps only money, a
@@ -82,7 +82,7 @@ NOT_ROWS = {
 # a second one cannot arrive quietly.
 KNOWN_TIME = {
     "BandRow": "an alarm-class arrival (a dispute, a deadline) keeps its age in "
-               "the state's own red — a fact the row may not drop (§83)",
+               "the state's own red — a fact the row may not drop",
 }
 
 def body(src: str, name: str) -> str | None:
@@ -138,10 +138,10 @@ def check(src: str, only: "str | None" = None) -> list[str]:
         b = strip_comments(b)
         if "DSFeedRow(" not in b:
             bad.append(f"{name}: does not compose DSFeedRow — a row that draws its "
-                       f"own HStack picks its own lead, name rung and edge (prd §744)")
+                       f"own HStack picks its own lead, name rung and edge")
         if "LiveTimeText" in b and name not in KNOWN_TIME:
             bad.append(f"{name}: draws an age in its trailing slot — the day header "
-                       f"says when (prd §902); a row that must keep one is named in "
+                       f"says when; a row that must keep one is named in "
                        f"KNOWN_TIME with why")
     for name in KNOWN_TIME:
         if only is not None and name != only:
@@ -164,9 +164,9 @@ def check_template(src: str) -> list[str]:
         (".frame(width: Self.leadSize, height: Self.leadSize)",
          "the lead is not framed — a 28pt face or a 38pt mark would push the column right"),
         # The line is 12 by default; Activity alone sets 15 through
-        # `dsFeedLine` (prd §2024), so its DEFAULT must be 12 and the line read it.
+        # `dsFeedLine`, so its DEFAULT must be 12 and the line read it.
         ((".dsText(.subhead15)", "@Entry var dsFeedLine: DSTextStyle = .subhead15"),
-         "the line is not at subhead15 — every row's second line is 12 (prd §764)"),
+         "the line is not at subhead15 — every row's second line is 12"),
     ]:
         if isinstance(needle, tuple):
             ok = needle[0] in b or (needle[1] in b and ".dsText(lineStyle)" in b)
@@ -225,7 +225,7 @@ KNOWN_NO_AMOUNT: "dict[str, str]" = {}
 
 
 def check_money(files: "dict[str, str]") -> "list[str]":
-    """ONE RUNG FOR A SIGNED AMOUNT IN A ROW (prd §587).
+    """ONE RUNG FOR A SIGNED AMOUNT IN A ROW.
 
     Measured when this landed: four activity surfaces drew the same fact three
     ways — `price20` in the Wallet room, `subhead15` on a devnet, `body20` on
@@ -259,7 +259,7 @@ def check_money(files: "dict[str, str]") -> "list[str]":
 
 
 def check_rolls(files: "list[tuple[str, str]]") -> "list[str]":
-    """A NUMBER THAT ROLLS MUST BE TABULAR (prd §586).
+    """A NUMBER THAT ROLLS MUST BE TABULAR.
 
     `.numericText()` morphs one digit into the next, and proportional digits
     are different widths — so every frame of that morph is a different length
@@ -292,7 +292,7 @@ def self_test() -> None:
         ("a row composing the template passes", good.replace("ARow", "TokenRow"), False),
         ("a row drawing its own HStack is flagged",
          good.replace("ARow", "TokenRow").replace("DSFeedRow(name: x)", "HStack"), True),
-        ("a row that draws an age is flagged (prd §902)",
+        ("a row that draws an age is flagged",
          aged.replace("ARow", "TokenRow"), True),
         ("a missing row species is flagged, not skipped", "struct Other: View {}\n", True),
         ("the alarm exception keeps its age",
@@ -402,7 +402,7 @@ if __name__ == "__main__":
         src = by_file.setdefault(path, pathlib.Path(path).read_text())
         bad += check(src, only=name)
     bad += check_template(pathlib.Path(TEMPLATE).read_text())
-    # FeedScreen is split across files (prd §718): read the room as ONE text.
+    # FeedScreen is split across files: read the room as ONE text.
     feed_parts = [pathlib.Path(FEEDSCREEN)] + sorted(pathlib.Path(FEEDSCREEN).parent.glob("FeedScreen+*.swift"))
     bad += check_complete("".join(p.read_text() for p in feed_parts))
     files = []

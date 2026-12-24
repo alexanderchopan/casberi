@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// **ONE SEND TO A PAYMENT-APP HANDLE (prd §2034).** USDC on Base from Your
+/// **ONE SEND TO A PAYMENT-APP HANDLE.** USDC on Base from Your
 /// account into Peer's escrow, for a buyer to pay the handle in dollars.
 ///
 /// Peer registers the handle and builds the two calls (`PeerSendEngine`);
@@ -155,7 +155,7 @@ final class PeerSendMove {
 }
 
 /// The sends to handles you made, kept on this phone so Activity can say
-/// "$20 to @alex on Venmo" (prd §2034 item 8). The handle never leaves it
+/// "$20 to @alex on Venmo". The handle never leaves it
 /// except to Peer.
 @MainActor @Observable
 final class PeerSends {

@@ -3,7 +3,7 @@ import SwiftUI
 
 extension L2beatDirectoryScreen.Layer: DSSectionScope {}
 
-/// Every chain L2BEAT covers (prd §428).
+/// Every chain L2BEAT covers.
 ///
 /// THE SORT IS THE WHOLE DESIGN PROBLEM, and §419 solved it for Walletbeat by refusing every
 /// order but the alphabet and coverage — because Walletbeat publishes no composite and
@@ -28,7 +28,7 @@ extension L2beatDirectoryScreen.Layer: DSSectionScope {}
 /// comparison table — the surface actually built for finding one chain among 105 — made you
 /// scroll for it.
 struct L2beatDirectoryScreen: View {
-    /// Inside a sheet's stack the next step pushes (prd §1238).
+    /// Inside a sheet's stack the next step pushes.
     @Environment(\.dsInSheetStack) private var inSheetStack
 	@Environment(\.modelContext) private var modelContext
 	@Environment(BridgeStore.self) private var store
@@ -109,7 +109,7 @@ struct L2beatDirectoryScreen: View {
 					searchField
 
 					// The app's own scope control, not UIKit's gray segmented one
-					// (prd §716b) — the switcher every room's rail already wears.
+					// — the switcher every room's rail already wears.
 					DSSectionSwitcher(sections: Layer.allCases, active: layer) { picked in
 						withAnimation(DS.Motion.standard) { layer = picked }
 					}

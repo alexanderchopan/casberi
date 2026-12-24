@@ -3,7 +3,7 @@ import SwiftData
 import Testing
 @testable import Casberi
 
-/// **Which rows in an onchain card's room are SPENDS** (prd §868).
+/// **Which rows in an onchain card's room are SPENDS**.
 ///
 /// It lives here rather than in `scripts/wallet-rooms-selftest.sh` for the
 /// reason CLAUDE.md gives: every `swiftc` harness in `scripts/` compiles
@@ -22,7 +22,7 @@ import Testing
 /// is what a third copy of a sibling source would have said — puts them in
 /// `CardSpendRoom.allTime` and in the footnote's count of "spends with no
 /// readable amount": a sentence about money, on the screen where money is the
-/// subject, describing rows that are not purchases (§83).
+/// subject, describing rows that are not purchases.
 struct CardSpendSeatTests {
 
     private static func row(source: String, ref: String?) -> Thing {
@@ -70,7 +70,7 @@ struct CardSpendSeatTests {
 
     /// Stated rather than assumed: these seats own their rooms outright, so
     /// every row is a spend whatever its ref looks like — Plasma One's a day's
-    /// settlement (prd §1311), which every total sums the same.
+    /// settlement, which every total sums the same.
     @Test func aSeatThatOwnsItsRoomAcceptsEveryRow() {
         for seat in [MetaMaskCardBridge.source, PlasmaOneCard.source] {
             #expect(CardSpendSeat.isSpend(Self.row(source: seat, ref: "anything:1"),

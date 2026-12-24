@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Demo marking audit (prd §864, §919, §946, §1083).
+"""Demo marking audit.
 
 WHY THIS EXISTS. Reported by the user: *"i had a user land on demo and not
 realize"* — after the capsule had been restyled four times (§662f blue with a
@@ -17,7 +17,7 @@ a demo census. This file is those four.
 ONE · **THE WAY OUT IS ONE IMPLEMENTATION.** `DemoMode.exit` is reached from
 exactly one place outside `DemoMode` itself, `DemoLeave.run`. The leave is not
 one call: it waits for the fade, deletes in one transaction, resets the source
-and tag and lands on Accounts (§863). A second copy written at a new door
+and tag and lands on Accounts. A second copy written at a new door
 would look right and drop one of those.
 
 TWO · **ONE MARKING, AND IT NEVER STANDS DOWN.** §83's price for the demo is a
@@ -27,9 +27,9 @@ tracks cell recycling, so the first cut left the demo with NO marking for most
 of a screen. With the lead deleted there is nothing for the pill to yield to,
 so its `.opacity(` may read only its own entrance (`settled`), and neither
 `DemoLead` nor its flag (`demoLeadVisible`) may come back into the model
-(§723: a feature deleted from the surface is deleted from the model).
+(a feature deleted from the surface is deleted from the model).
 
-THREE · **THE COVER BEGINS NO DEMO AND PROMISES NONE (§1741, amending
+THREE · **THE COVER BEGINS NO DEMO AND PROMISES NONE (amending
 §1083).** The cover said "Here's a demo." and began one for every new person;
 a tester found that demo "too crowded" and could not say what the app was
 for. The cover now lifts into the person's own empty Feed. A cover that calls
@@ -74,7 +74,7 @@ SURFACE = "Casberi/Casberi/Shell/RootShell.swift"
 FEED = "Casberi/Casberi/Screens/FeedScreen.swift"
 SOURCE_DIRS = ["Casberi/Casberi", "Casberi/Shared", "Casberi/CasberiWidgets"]
 
-# The deleted lead and its flag (§946) — neither may come back.
+# The deleted lead and its flag — neither may come back.
 GONE = ("demoLeadVisible", "struct DemoLead")
 
 
@@ -187,7 +187,7 @@ def audit(root: Path):
     if re.search(r"\.allowsHitTesting\(|\.accessibilityHidden\(\s*(?!true)", banner):
         findings.append(
             f"the pill can stop answering a tap or VoiceOver ({BANNER}) — "
-            "the marking carries the only way out (§946)."
+            "the marking carries the only way out."
         )
     for path in swift_files(root):
         body = strip_comments(path.read_text())
@@ -196,7 +196,7 @@ def audit(root: Path):
                 findings.append(
                     f"`{gone}` is back in {path.relative_to(root).as_posix()}. "
                     "The All feed's lead was deleted as the demo said twice "
-                    "(§946); a second marking needs a ruling, not a revert."
+                    "; a second marking needs a ruling, not a revert."
                 )
 
     # FOUR — the marking answers the capture door, through one definition.
@@ -212,14 +212,14 @@ def audit(root: Path):
     for rel in (SURFACE, FEED):
         body = read(rel)
         if rel == FEED:
-            # FeedScreen is split across files (prd §718): read the room as ONE text.
+            # FeedScreen is split across files: read the room as ONE text.
             body += "".join(read(p.relative_to(root).as_posix())
                             for p in sorted((root / FEED).parent.glob("FeedScreen+*.swift")))
         if rel == SURFACE and capture not in body:
             findings.append(
                 f"{rel} does not read `{capture}`, so `-hideDemoBanner YES` "
                 "leaves the demo's pill in an App Store still or preview — "
-                "and a preview video cannot be painted out by hand (§864)."
+                "and a preview video cannot be painted out by hand."
             )
         if '"hideDemoBanner"' in body:
             findings.append(
@@ -229,8 +229,8 @@ def audit(root: Path):
                 "screenshots."
             )
 
-    # THREE — the cover begins no demo and promises none (§1741, amending
-    # §1083: the cover lifts into the person's own empty Feed).
+    # THREE — the cover begins no demo and promises none (amending
+    # the cover lifts into the person's own empty Feed).
     cover = strip_comments(read(COVER))
     if "DemoMode.begin(" in cover:
         findings.append(
@@ -242,7 +242,7 @@ def audit(root: Path):
     if re.search(r'Text\(\s*(?:verbatim:\s*)?"[^"\n]*\bdemo\b[^"\n]*"', cover, re.I):
         findings.append(
             f"{COVER} draws a `Text(\"…demo…\")` sentence — the cover would "
-            "promise a demo that no longer follows it (§1741)."
+            "promise a demo that no longer follows it."
         )
 
     return findings
@@ -430,7 +430,7 @@ def main() -> int:
     if not findings:
         print("demo marking audit: ok (4 checks)")
         return 0
-    print("The demo's marking has drifted (prd §864, §946, §1083):\n")
+    print("The demo's marking has drifted:\n")
     for f in findings:
         print(f"  · {f}\n")
     return 1

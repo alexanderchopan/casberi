@@ -1,6 +1,6 @@
 # Aztec engine
 
-Aztec's `EmbeddedWallet` behind the wallet-sdk background handler, built as a page the app runs in a hidden web view (prd §1700). Proofs are made by Aztec's native iOS prover, not in JavaScript.
+Aztec's `EmbeddedWallet` behind the wallet-sdk background handler, built as a page the app runs in a hidden web view. Proofs are made by Aztec's native iOS prover, not in JavaScript.
 
 Neither output is committed (72 MB and 57 MB). `scripts/xcb.sh` runs the build before every app build.
 

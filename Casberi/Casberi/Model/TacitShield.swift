@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 import Observation
 
-/// MAKING TAC PRIVATE, IN CASBERI (prd §1971 item 20; user, 2026-11-25: "i
+/// MAKING TAC PRIVATE, IN CASBERI (user, 2026-11-25: "i
 /// thought we were going to make tacit option to make private is not in tacit
 /// website. like so its a simpler ui").
 ///
@@ -29,7 +29,7 @@ final class TacitShield {
         /// Your wallet signs Tacit's message: the account opens at the hold.
         case opening
         case proving
-        /// **PROVED BEHIND THE SHEET, WAITING FOR YOU (prd §2006; user,
+        /// **PROVED BEHIND THE SHEET, WAITING FOR YOU (user,
         /// 2026-11-27: "if it needs that long it should be in the
         /// background").** The proof ran while you were elsewhere; the
         /// co-signer's signature needs you, so it waits for the sheet again.
@@ -47,7 +47,7 @@ final class TacitShield {
     /// Closes the sheet once the co-signer has signed; nil where it stays.
     var onAway: (() -> Void)?
 
-    /// **BEHIND ITS SHEET (prd §2003):** once handed, the capsule's run
+    /// **BEHIND ITS SHEET:** once handed, the capsule's run
     /// hears the rest from here, the sheet being gone.
     private static func followAway(_ step: Step) {
         let steps = PrivateSendSteps.shared
@@ -67,7 +67,7 @@ final class TacitShield {
         guard PrivateSendSteps.shared.awayFrom == .tacitIn else { return }
         let since = Date()
         step = .readyToSign
-        // **IT WAITS ON YOU, AND SAYS SO (prd §2008; user, 2026-11-27: "in
+        // **IT WAITS ON YOU, AND SAYS SO (user, 2026-11-27: "in
         // the toasts it says your cosigner signs but nothing happens").**
         // The capsule says "Ready to sign"; in Casberi with Move closed, the
         // page comes back by itself, Hold to sign in its foot.
@@ -124,7 +124,7 @@ final class TacitShield {
     }
 
     /// What `tac` would cost and land as now. **No account need be open
-    /// (prd §2008; user, 2026-11-27: "you sign before you read the fee"):**
+    /// (user, 2026-11-27: "you sign before you read the fee"):**
     /// the fee is the chain's, the same for everyone, so it is read before
     /// any signature and the account is opened at the hold.
     func quote(tac: Double) async {
@@ -160,7 +160,7 @@ final class TacitShield {
     enum Source: Equatable { case wallet, account }
 
     /// Proves, checks, asks the co-signer, hands it to the leader, and waits.
-    /// **THE ACCOUNT OPENS AT THE HOLD (prd §2008):** closed, your wallet
+    /// **THE ACCOUNT OPENS AT THE HOLD:** closed, your wallet
     /// signs Tacit's message now, after you have seen the fee, never before.
     func send(coSigner: String, from source: Source = .wallet) async {
         guard case .ready = step, units > 0 else { return }
@@ -172,7 +172,7 @@ final class TacitShield {
         if !TacitEngine.shared.isOpen {
             step = .opening
             let opening = Date()
-            // Opened, not read (prd §2044): the proof reads what it needs.
+            // Opened, not read: the proof reads what it needs.
             await TacitAccount.shared.open(coSigner: coSigner, forMove: true)
             for _ in 0..<360 where !TacitEngine.shared.isOpen && TacitAccount.shared.isBusy {
                 try? await Task.sleep(for: .milliseconds(500))
@@ -325,7 +325,7 @@ final class TacitShield {
     /// When the proof began, for the seconds the sheet counts.
     private(set) var provingSince: Date?
 
-    /// **PROVED WHILE YOU READ THE FEE (prd §2013; user, 2026-11-28: "lets
+    /// **PROVED WHILE YOU READ THE FEE (user, 2026-11-28: "lets
     /// do all", of "cut the wait after you sign").** Once a quote stands and
     /// the account is open, the deposit is proved for that amount; Hold then
     /// goes straight to your co-signer. A proof sends nothing (reads only),
@@ -473,7 +473,7 @@ final class TacitShield {
             var landed = s.ok && s.status == "landed"
             if !s.ok, s.http == 404 { landed = await handAgain(id) }
             if landed {
-                // Said while you are away, as Railgun's and Aztec's are (prd §1983, §1881).
+                // Said while you are away, as Railgun's and Aztec's are.
                 let tac = arriving.first { $0.id == id }?.tac
                 Task { await Notifications.outcome(.readyToUse, id: "tacit:in:" + id, place: TacitAccount.name,
                                                    body: tac.map { String(localized: "\(TacitAccountRows.amount($0)) TAC is private on the Tacit chain") }

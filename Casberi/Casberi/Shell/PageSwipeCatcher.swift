@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// The feed pager's swipe input (prd §265) — ONE UIKit pan on the WINDOW,
+/// The feed pager's swipe input — ONE UIKit pan on the WINDOW,
 /// mounted once by the shell.
 ///
 /// Two designs died before this one, both measured:

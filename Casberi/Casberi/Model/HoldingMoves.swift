@@ -1,8 +1,8 @@
 import Foundation
 
-/// WHAT EACH HOLDING DID TODAY (prd §1090), for the Holdings box's heat map.
+/// WHAT EACH HOLDING DID TODAY, for the Holdings box's heat map.
 ///
-/// Markets' box colours each watched name by its day (§1081); the Wallet's
+/// Markets' box colours each watched name by its day; the Wallet's
 /// holdings were grey blocks with a share each, so the one screen about your
 /// own money said less about today than the one about money you only watch.
 /// Zerion already sends a position's day change (`changes.percent_1d`) on the
@@ -11,7 +11,7 @@ import Foundation
 /// by, and the box colours a tile when its symbol has a fresh move.
 ///
 /// **Stale is absent, never old.** A day move read eight hours ago describes
-/// a different day (§83), so a move older than `freshFor` is not returned and
+/// a different day, so a move older than `freshFor` is not returned and
 /// the tile goes back to the plain fill. Kept in defaults only so a cold
 /// launch inside the holdings window (which reads nothing) still colours.
 ///
@@ -57,8 +57,8 @@ enum HoldingMoves {
     }
 
     /// "2 up, 1 down" over the tiles the box draws; a move that rounds to
-    /// zero is neither (§83).
-    /// **THE DAY, AS ONE PERCENT OF EVERYTHING HELD (prd §1815, user: "i
+    /// zero is neither.
+    /// **THE DAY, AS ONE PERCENT OF EVERYTHING HELD (user: "i
     /// don't think saying 1 up today matters. it is a percent change that
     /// matters").** Each holding's dollars now and its move give what it was
     /// worth a day ago; the change is today's total over yesterday's. A
@@ -76,7 +76,7 @@ enum HoldingMoves {
         return now / before - 1
     }
 
-    /// The demo reaches nothing (§483): its four holdings move by fixed,
+    /// The demo reaches nothing: its four holdings move by fixed,
     /// plausible amounts, so the box draws as the real one does.
     static let demo: [String: Double] = ["ETH": 0.021, "USDC": 0.0, "LINK": -0.064, "SOL": 0.038]
 
@@ -121,7 +121,7 @@ enum HoldingMoves {
         let next = replacing(loaded(), owners: owners, with: reads, now: now)
         cached = next
         lock.unlock()
-        // The defaults write happens OUTSIDE the lock (prd §721).
+        // The defaults write happens OUTSIDE the lock.
         if let data = try? JSONEncoder().encode(next) {
             DefaultsWrite.set(data, forKey: defaultsKey)
         }

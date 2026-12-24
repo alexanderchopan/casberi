@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dead-closure audit (prd §669, 2026-09-10).
+"""Dead-closure audit (2026-09-10).
 
 WHY THIS EXISTS. A SwiftUI view that hands its verbs out as closure properties
 can declare one with a NO-OP DEFAULT:
@@ -386,7 +386,7 @@ def main() -> int:
     print("A control calls a closure property no call site ever supplies:\n")
     for rel, lineno, name in findings:
         print(f"  {rel}:{lineno}: `{name}` defaults to a no-op and nothing passes it")
-    print("\nPass it from every call site, or delete the control that calls it (§83).")
+    print("\nPass it from every call site, or delete the control that calls it.")
     return 1
 
 

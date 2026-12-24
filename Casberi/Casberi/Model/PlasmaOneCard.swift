@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// Plasma One — the fourth card that settles ONCHAIN (2026-10-15, prd §1311).
+/// Plasma One — the fourth card that settles ONCHAIN (2026-10-15).
 /// A stablecoin card issued through Rain on Plasma (chain 9745). Rides the
 /// watched wallets like Gnosis Pay, MetaMask Card and ether.fi Cash: no
 /// account, no key, no connect switch — watching the wallet is the consent.
@@ -22,7 +22,7 @@ import SwiftData
 /// Plasma) can hold no card, so it costs one `eth_getCode`, re-asked daily,
 /// and no scan (`Role`).
 ///
-/// Honesty boundaries, inherited from Gnosis Pay's ruling (prd §222):
+/// Honesty boundaries, inherited from Gnosis Pay's ruling:
 /// - CAPTURE ONLY. Nothing here spends, tops up, withdraws, changes a limit or
 ///   signs.
 /// - NO MERCHANT NAMES. Not even a purchase reaches the chain; the merchant
@@ -178,7 +178,7 @@ enum PlasmaOneCard {
 
     // MARK: - The card's balance
 
-    /// The demo card's balance, in USDT0's dollars (prd §1702).
+    /// The demo card's balance, in USDT0's dollars.
     static let demoBalance = 412.30
 
     /// What sits in the card contract — the money the card can still spend —
@@ -194,8 +194,8 @@ enum PlasmaOneCard {
     /// The watched cards' balance, summed, with the oldest reading's time —
     /// nil when no watched wallet has a card read yet.
     static func balance(watched: Set<String>) -> (amount: Double, at: Date)? {
-        // The demo's card holds what its settled days spent from (prd §1702),
-        // read an hour ago; the demo reads no chain (§483).
+        // The demo's card holds what its settled days spent from,
+        // read an hour ago; the demo reads no chain.
         if DemoMode.isActive { return (demoBalance, Date().addingTimeInterval(-3_600)) }
         let defaults = UserDefaults.standard
         let cards = Set(watched.compactMap { defaults.string(forKey: cardKey($0)) })
@@ -386,7 +386,7 @@ enum PlasmaOneCard {
 
     /// A settlement whose host left out `blockTimestamp` is dated by its block;
     /// one that still cannot be dated is HELD (it joins no day), never dated
-    /// now (§790). Both measured hosts carry the field, so this asks nothing.
+    /// now. Both measured hosts carry the field, so this asks nothing.
     private static func dated(_ host: Host,
                               _ settlements: [PlasmaOneSettlement.Settlement]) async
         -> [PlasmaOneSettlement.Settlement] {

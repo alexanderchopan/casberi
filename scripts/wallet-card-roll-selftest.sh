@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Home's Cards (prd §1232), compiled AS SHIPPED.
+# Home's Cards, compiled AS SHIPPED.
 #
 # `Model/WalletCardRoll.swift` is Foundation-only, so this compiles it WHOLE.
 # What it guards renders as an ordinary list: a card that asks for money

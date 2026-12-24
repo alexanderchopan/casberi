@@ -1,7 +1,7 @@
 import Foundation
 
 /// Persist a store's snapshot to `UserDefaults` WITHOUT posting its change
-/// notification from inside a lock (prd §721).
+/// notification from inside a lock.
 ///
 /// **The crash this exists to prevent.** Build 570 on a phone died
 /// `0x8BADF00D` — a scene-update watchdog, main thread deadlocked, four
@@ -14,7 +14,7 @@ import Foundation
 ///     which takes `BridgeHealth.lock`. Every account page does this: 55
 ///     screens call `AccountPageState.of` from their body.
 ///   · A SWEEP, off the main actor, holds `BridgeHealth.lock` (its whole
-///     load-modify-save is one critical section, prd §710) and calls
+///     load-modify-save is one critical section) and calls
 ///     `UserDefaults.standard.set` inside it. **That posts
 ///     `didChangeNotification` synchronously, on the calling thread**, and any
 ///     app with an `@AppStorage` anywhere has SwiftUI's own observer on it:

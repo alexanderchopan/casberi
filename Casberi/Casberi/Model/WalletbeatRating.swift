@@ -1,11 +1,11 @@
 import Foundation
 
-// Walletbeat's ratings, as a model (prd §419).
+// Walletbeat's ratings, as a model.
 //
 // THE CENTRAL RULE: every judgment here is WALLETBEAT'S and the app only ever counts,
 // groups and quotes it. Nothing in this file scores a wallet, ranks one against another,
 // or sums dimensions into a verdict — Walletbeat itself declines to publish a composite,
-// and inventing one would put our editorial judgment behind their name (§83).
+// and inventing one would put our editorial judgment behind their name.
 //
 // WHY COVERAGE LEADS EVERYTHING, measured 2026-08-20 across all 32 rated wallets: most
 // wallets are overwhelmingly UNRATED. Trezor and Firefly are 0 of 25 attributes rated,

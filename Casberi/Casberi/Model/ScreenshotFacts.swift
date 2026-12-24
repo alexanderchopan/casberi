@@ -4,7 +4,7 @@ import Foundation
 import FoundationModels
 #endif
 
-/// What a screenshot is ABOUT to make you do (prd §282, 2026-08-02) — the
+/// What a screenshot is ABOUT to make you do (2026-08-02) — the
 /// appointment in the confirmation email you screenshotted, the date on the
 /// ticket, the time somebody sent you. The text is already on the device
 /// (`ScreenshotOCR` wrote it into `content`); nothing has ever read it for a
@@ -93,7 +93,7 @@ enum ScreenshotFacts {
     }
 
     /// The same moments, named by the thing's own title, with no model call —
-    /// what the sheet draws the instant it opens (prd §885). The row sits
+    /// what the sheet draws the instant it opens. The row sits
     /// under the title now, so it must be there from the first frame: arriving
     /// with the model's words seconds later pushed the dial down. The model's
     /// label then replaces the words in place; the date is the row's identity,

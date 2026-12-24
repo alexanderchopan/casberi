@@ -37,7 +37,7 @@ struct UnitTreemap<Cell: View>: View {
     let count: Int
     var height: CGFloat = 200
     var gap: CGFloat = DS.Space.s2
-    /// Draw every cell the same size (prd §688). Default false: a map whose
+    /// Draw every cell the same size. Default false: a map whose
     /// cells ARE a magnitude keeps the rank-ordered tiling, which is most of
     /// them.
     var even: Bool = false
@@ -61,7 +61,7 @@ struct UnitTreemap<Cell: View>: View {
     /// figure in the app would be the noise the vocabulary exists to prevent.
     var readout: ((Int) -> String?)? = nil
 
-    /// What slot `i` IS, stably, across a re-rank (2026-08-27, prd §501).
+    /// What slot `i` IS, stably, across a re-rank (2026-08-27).
     ///
     /// **Absent by default, and every existing caller stays byte-identical.**
     /// Without it the cells are keyed by slot, so a re-rank swaps their
@@ -100,7 +100,7 @@ struct UnitTreemap<Cell: View>: View {
     ///
     /// (x, y, w, h) in grid units, per cell count. Sized so a 1- to 6-cell map
     /// always fills the board with no holes.
-    /// **EVEN CELLS, still on the 4×3 unit grid (prd §688, user: "treemap
+    /// **EVEN CELLS, still on the 4×3 unit grid (user: "treemap
     /// should all be the same size and fill the slot").**
     ///
     /// The rank-ordered table below is right where the CELLS' SIZES are a
@@ -152,7 +152,7 @@ struct UnitTreemap<Cell: View>: View {
         // in a small tile beside "app · 63" in a tall one, which reads as the
         // map being wrong about its own numbers — and it was.
         //
-        // Rank order is this map's ONLY claim (§300: it is deliberately not
+        // Rank order is this map's ONLY claim (it is deliberately not
         // area-proportional, because true squarified cells arrive as slivers
         // too thin to label). A layout that inverts two ranks breaks the one
         // thing it promises. Areas now run 4·2·2·2·1·1, non-increasing, and
@@ -211,7 +211,7 @@ struct UnitTreemap<Cell: View>: View {
                         .dsReadout(readout?(i))
                 }
             }
-            // THE CELLS TRAVEL WHEN THEY ARE THE SAME CELLS (prd §501). Only
+            // THE CELLS TRAVEL WHEN THEY ARE THE SAME CELLS. Only
             // a caller that opted into `identity` can reach this: without it
             // the keys are slots, which never change, so `value` never
             // changes and the animation is dead weight rather than a

@@ -1,6 +1,6 @@
 import Foundation
 
-/// The receipts screen's lead (prd §299, 2026-08-04) — "What it actually
+/// The receipts screen's lead (2026-08-04) — "What it actually
 /// reached" as one reading instead of a list you have to add up yourself.
 ///
 /// **It composes from what `NetworkLedger` ALREADY stores and nothing else**:

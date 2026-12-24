@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Setup-screen anatomy audit (prd §608, 2026-09-04).
+"""Setup-screen anatomy audit (2026-09-04).
 
-`setup-copy-audit.py` (§315) governs what a connect screen SAYS. Nothing
+`setup-copy-audit.py` governs what a connect screen SAYS. Nothing
 governed what it was SHAPED like, and the shape is where the drift went.
 
 Measured across the sixty-two screens carrying `BridgeSetupHeader`, on the
@@ -26,7 +26,7 @@ CHECKS
      (`BridgeSetupPage`, `BridgeSetupHeader`, `BridgeConnectedState`,
      `RoomDoor`, `RecentThingsSection`) and keeps no chassis modifier of its
      own (`.bridgeSetupWash` / `.listStyle(.insetGrouped)`).
-  B. DELETED with the slots (prd §639, 2026-09-06). The order is the chassis's
+  B. DELETED with the slots (2026-09-06). The order is the chassis's
      now — an adopter fills two closures and hands over data for the rest — so
      it cannot be got wrong by a screen at all, which is strictly better than a
      text check that could. §608 made it an audit rather than a type because
@@ -72,7 +72,7 @@ HAND_DISCONNECT = re.compile(
 # so a seat-level hand-rolled disconnect in the same file is still caught.
 ITEM_DISCONNECT = {
     ("SafeScreen.swift", "Disconnect this app?"): (
-        "one paired app's WalletConnect session (prd §913); the Safe seat's "
+        "one paired app's WalletConnect session; the Safe seat's "
         "own disconnect is the account page's"),
 }
 
@@ -216,7 +216,7 @@ def audit(files):
 
         # --- A. chassis -------------------------------------------------
         #
-        # THE OLD CHASSIS IS GONE (prd §639, 2026-09-06). Every connect screen
+        # THE OLD CHASSIS IS GONE (2026-09-06). Every connect screen
         # is an `AccountPage`, so what A can still catch is a screen that keeps
         # a chassis modifier of its own — the copy-pasted `List` this check was
         # written for, which is how two of the sixty-two silently lost one.
@@ -235,7 +235,7 @@ def audit(files):
 
         # --- B. slot order ----------------------------------------------
         #
-        # DELETED WITH THE SLOTS (prd §639). The order is the chassis's now —
+        # DELETED WITH THE SLOTS. The order is the chassis's now —
         # an adopter fills two closures and hands over data for the rest — so
         # it cannot be got wrong by a screen at all, which is strictly better
         # than a text check that could. §608's own doc said the order was an

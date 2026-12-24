@@ -1,10 +1,10 @@
 import SwiftUI
 
 /// The face rail — ONE control, worn by every room whose contents divide by
-/// somebody (prd §362, 2026-08-11).
+/// somebody (2026-08-11).
 ///
 /// **Why it is one type and not two that look alike.** It shipped as two: the
-/// wallet rail (prd §128/§356/§357) scoped the Wallet category to one watched
+/// wallet rail scoped the Wallet category to one watched
 /// address, and `SocialRosterHero` drew a row of faces at the head of the
 /// Farcaster/Bluesky rooms that NAVIGATED to a person's own screen. They were
 /// built months apart for different jobs and had drifted into three differences
@@ -104,7 +104,7 @@ struct FaceScopeRail: View {
     /// or one card down, which is a fact about the room, not a style.
     var namesInRoom: Bool = false
     /// **Drawn as the upper deck of a container rather than standing on its
-    /// own** (prd §547, 2026-09-01).
+    /// own** (2026-09-01).
     ///
     /// Three consequences, and all three exist because the slab already
     /// provides what the rail was providing for itself. It gives up its PAGE
@@ -150,7 +150,7 @@ struct FaceScopeRail: View {
     /// The trailing verb, when the rail has one. nil = no slot.
     var addTitle: String?
     var onAdd: (() -> Void)?
-    /// The SECOND trailing door — the address book (prd §461, user: "since a
+    /// The SECOND trailing door — the address book (user: "since a
     /// user can only follow five wallets, perhaps we put the address book as a
     /// thing next to the account avatars inside the wallet room").
     ///
@@ -166,7 +166,7 @@ struct FaceScopeRail: View {
     /// look "selected" would claim to be filtering the room behind it. Drawn
     /// after the add slot, so the rail reads: you · add · everyone else.
 
-    /// **THE FACES THE RAIL LEAVES OFF (prd §824, user: "in farcaster i am
+    /// **THE FACES THE RAIL LEAVES OFF (user: "in farcaster i am
     /// following a starter pack of 140 people").** A count above zero draws a
     /// trailing `+N` seat whose tap is `onMore` — a list of everyone. The
     /// caller decides which faces make the rail (`SocialScopeRail.visible`).
@@ -175,7 +175,7 @@ struct FaceScopeRail: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The picked slot's fill travels between slots exactly as the switcher's
-    /// does one deck below (prd §547) — same effect, same Reduce Motion branch.
+    /// does one deck below — same effect, same Reduce Motion branch.
     /// Two decks of one component that animate their pick differently would
     /// undo the fusion the moment anybody tapped.
     @Namespace private var pickNS
@@ -224,7 +224,7 @@ struct FaceScopeRail: View {
     /// stops scrolling on the phone it was measured against — a small phone
     /// still scrolls, and nothing here promises otherwise.
     ///
-    /// **ONE trailing door at the cap, and that arithmetic is why** (prd §461).
+    /// **ONE trailing door at the cap, and that arithmetic is why**.
     /// The book slot is a second one, so at five watched the rail would want
     /// `8 × 44 + 7 × 2 + 36` = 402pt and start scrolling — on the control §450
     /// shrank precisely so it would not. The caller drops the ADD verb at the
@@ -252,7 +252,7 @@ struct FaceScopeRail: View {
     }
 
     /// Whether a slot draws its name under the face. Off on a `namesInRoom`
-    /// rail and off in the folder (§753) — two rulings with one consequence.
+    /// rail and off in the folder — two rulings with one consequence.
     private var drawsCaption: Bool { !namesInRoom && !inFolder }
 
     /// How far an out-of-scope slot recedes (user, 2026-08-13: *"the avatars on
@@ -287,7 +287,7 @@ struct FaceScopeRail: View {
     var body: some View {
         if inFolder {
             // The folder capsule is the glass, the container and the scroll
-            // view (§753) — nesting any of them again here would double it.
+            // view — nesting any of them again here would double it.
             seats
         } else {
             ScrollView(.horizontal, showsIndicators: false) {
@@ -308,10 +308,10 @@ struct FaceScopeRail: View {
 
     @ViewBuilder
     private var seats: some View {
-        // 4pt between faces in the folder (prd §784): at 2 the lenses and
+        // 4pt between faces in the folder: at 2 the lenses and
         // their characters ran together.
         HStack(spacing: inFolder ? 4 : 2) {
-            // THE BOOK LEADS (user ruling, prd §483, 2026-08-26: *"address
+            // THE BOOK LEADS (user ruling, 2026-08-26: *"address
             // book can be first before All"*). It trailed the faces until
             // this, which put the one slot that is a DOOR at the far end of
             // a scrolling strip — reachable only after scrolling past every
@@ -336,7 +336,7 @@ struct FaceScopeRail: View {
     }
 
     /// `+N`, a count in a circle — "All"'s own treatment (a word where a face
-    /// would be), because it is a door to faces, not one of them (prd §824).
+    /// would be), because it is a door to faces, not one of them.
     private var moreSlot: some View {
         let label = String(localized: "\(more) more")
         return Button {
@@ -370,7 +370,7 @@ struct FaceScopeRail: View {
 
     /// The picked slot's fill — nothing at all unless this rail is a deck of the
     /// slab, where it is the same mark the switcher's picked chip wears.
-    /// **THE SCOPED FACE WEARS A RING, NOT A DISC (prd §572).**
+    /// **THE SCOPED FACE WEARS A RING, NOT A DISC.**
     ///
     /// A `tintDim` slab behind the picked face was the fourth way this app's
     /// two stacked rails said "selected" — word fill, icon ring, venue wash,
@@ -405,7 +405,7 @@ struct FaceScopeRail: View {
     /// this reason; this is that pattern.
     private struct PickGlass: ViewModifier {
         let on: Bool
-        /// The slab's inner radius when embedded; a circle in the folder (§753).
+        /// The slab's inner radius when embedded; a circle in the folder.
         let radius: CGFloat
         let reduceMotion: Bool
         let ns: Namespace.ID
@@ -423,7 +423,7 @@ struct FaceScopeRail: View {
 
     /// "All" — the default, and the exit.
     ///
-    /// It CANNOT be a pile of the faces themselves: at the wallet cap (§170)
+    /// It CANNOT be a pile of the faces themselves: at the wallet cap
     /// five overlapped portraits are mush at this size, and a social roster can
     /// run to dozens. It takes the strip's own "All" treatment instead — a word
     /// in a circle, which reads the same at any count.
@@ -482,8 +482,8 @@ struct FaceScopeRail: View {
             .opacity(isOn ? 1 : restOpacity)
             .padding(.vertical, inFolder ? 0 : DS.Space.s1)
             .modifier(pickGlass(isOn))
-            // Becoming the pick is a crossfade on the template's own clock
-            // (prd §966): the lift, the ink and the lens ride it whether or
+            // Becoming the pick is a crossfade on the template's own clock:
+            // the lift, the ink and the lens ride it whether or
             // not the room's handler wrapped the pick in `withAnimation`.
             .animation(DS.Motion.standard, value: isOn)
             // In the folder the lens overhangs a 44pt seat, as a venue's does.
@@ -549,8 +549,8 @@ struct FaceScopeRail: View {
             .opacity(isOn ? 1 : restOpacity)
             .padding(.vertical, inFolder ? 0 : DS.Space.s1)
             .modifier(pickGlass(isOn))
-            // Becoming the pick is a crossfade on the template's own clock
-            // (prd §966): the lift, the ink and the lens ride it whether or
+            // Becoming the pick is a crossfade on the template's own clock:
+            // the lift, the ink and the lens ride it whether or
             // not the room's handler wrapped the pick in `withAnimation`.
             .animation(DS.Motion.standard, value: isOn)
             // In the folder the lens overhangs a 44pt seat, as a venue's does.
@@ -593,7 +593,7 @@ struct FaceScopeRail: View {
     @ViewBuilder
     private func face(_ item: Item) -> some View {
         if inFolder, let characters = Self.characters(for: item) {
-            // Inset 5pt a side (prd §784), so four characters never reach the
+            // Inset 5pt a side, so four characters never reach the
             // circle's edge or the pick ring around it.
             Text(characters)
                 .dsText(.label15)
@@ -609,7 +609,7 @@ struct FaceScopeRail: View {
     }
 
     /// What a face with no picture says inside its circle on the folder row
-    /// (prd §753, user: "if no avatar then ...xxxx is used or even just xxxx
+    /// (user: "if no avatar then ...xxxx is used or even just xxxx
     /// with no elipsis"). An address is its last four characters — the ones a
     /// person checks — and a person with no avatar is the first letter of
     /// their name. nil means the face is a picture or a mark, which is its own
@@ -688,7 +688,7 @@ struct FaceScopeRail: View {
     /// On the social rail `ringed` says "they posted since you last looked". On
     /// the wallet rail that flag is never set — `FaceScopeRail.Item.ringed`'s own
     /// doc says wallets have nothing equivalent to say — which is what leaves
-    /// the mark free to carry selection there (prd §450). §351 reserves a tint
+    /// the mark free to carry selection there. §351 reserves a tint
     /// ring for "the active chip" one tier up in the strip, and this is the same
     /// meaning one tier down, so it reads as the app being consistent rather
     /// than as a third sense for one mark.
@@ -707,9 +707,9 @@ struct FaceScopeRail: View {
     }
 }
 
-/// The wallet adapter (prd §128, widened to the whole Wallet category by §356,
+/// The wallet adapter (widened to the whole Wallet category by §356,
 /// hoisted to the shell by §357, folded into `FaceScopeRail` by §362).
-// **`FramesScopeRail` IS DELETED (prd §747, 2026-09-15).** The Frames room
+// **`FramesScopeRail` IS DELETED (2026-09-15).** The Frames room
 // draws no `FaceScopeRail` any more — its accounts are the cards of
 // `DSAccountDeck`, built by the room's own `slots(_:)` — so the adapter
 // that existed only to feed a rail went with it, per §723.
@@ -717,7 +717,7 @@ struct FaceScopeRail: View {
 
 enum WalletScopeRail {
     /// Whether this room has a roster worth scoping at all. It outlived the
-    /// rail it was named for (§747): the shell reads it to decide whether the
+    /// rail it was named for: the shell reads it to decide whether the
     /// room takes an account scope, and the crown card reads it to decide
     /// whether to name the pick. One rule with two readers on two different
     /// screens, so it is spelled once here, and a copy of this
@@ -728,7 +728,7 @@ enum WalletScopeRail {
             && watched > 1
     }
 
-    // **`items` AND `matches` ARE DELETED (prd §747, 2026-09-15).** The wallet
+    // **`items` AND `matches` ARE DELETED (2026-09-15).** The wallet
     // room draws no `FaceScopeRail` any more — its accounts are the cards of
     // `DSAccountDeck`, built by `FeedScreen.walletAccountSlots` — so the two
     // members that existed only to feed that rail went with it, per §723: a
@@ -739,7 +739,7 @@ enum WalletScopeRail {
     // and the crown card both ask it whether this room has a roster worth
     // scoping, and both still do.
 
-    /// What the CROWN CARD calls the scoped wallet (prd §450) — its name, and
+    /// What the CROWN CARD calls the scoped wallet — its name, and
     /// the address tail that goes beside it.
     ///
     /// **It lives here, next to `items`, because the rail and that card are now
@@ -764,7 +764,7 @@ enum WalletScopeRail {
                         in addresses: [WalletStore.WatchedAddress])
     -> (name: String, detail: String?) {
         let short = WalletStore.shortAddress(address)
-        // Case-insensitive, as the deleted `matches` compared (prd §747): a stored
+        // Case-insensitive, as the deleted `matches` compared: a stored
         // address and a scope can differ only in EIP-55 casing.
         guard let entry = addresses.first(where: {
                   $0.address.caseInsensitiveCompare(address) == .orderedSame }),
@@ -775,7 +775,7 @@ enum WalletScopeRail {
     }
 }
 
-/// THE ONE DRAWER FOR A RAIL ITEM'S FACE (2026-09-15, prd §747).
+/// THE ONE DRAWER FOR A RAIL ITEM'S FACE (2026-09-15).
 ///
 /// It was `FaceScopeRail.face(_:)` and stayed private for as long as the rail
 /// was the only thing that drew one. `DSAccountDeck` draws the same faces at

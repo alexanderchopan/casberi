@@ -15,7 +15,7 @@ import SwiftUI
 /// desk, green finished well, and a row with no verdict wears plain text
 /// rather than a colour implying one. The tone comes from `WorkStage.Tone`,
 /// which reads stable English tags and never a localized title — so the colour
-/// cannot flip when the device language changes (prd §340).
+/// cannot flip when the device language changes.
 struct WorkStageView: View {
     let thing: Thing
     let reading: WorkStage.Reading
@@ -23,7 +23,7 @@ struct WorkStageView: View {
     /// status word does — PagerDuty's "Resolved after 2 hours". Passed in
     /// rather than recomputed so the view never touches the title.
     let detail: String?
-    /// The sheet's head names the project (prd §895), so the line here stands down.
+    /// The sheet's head names the project, so the line here stands down.
     var projectInHead = false
     /// The sheet's TITLE is the item's own name (sheet sweep, 2026-10-16), so
     /// the box does not set it again: it says the state, the amount when it
@@ -58,7 +58,7 @@ struct WorkStageView: View {
             // red tho, b/c it's not necessarily an alert for someone that is
             // bad. i think yellow is fine"). A deadline is a fact about the
             // future, not a verdict on it. A FACT LINE, not a filled capsule
-            // (prd §746, sheet sweep 2026-10-16), and only while the work is
+            // (sheet sweep 2026-10-16), and only while the work is
             // open: "Done" over "Due in 27 days" said two things at once.
             if let due = thing.dueAt, thing.mark != .done {
                 deadlineLine(due).padding(.top, DS.Space.s3)
@@ -254,7 +254,7 @@ struct WorkStageView: View {
         // a sheet: six Work seats write it (GitHub, GitLab, Linear, Jira,
         // Trello, Cloudflare) and until now nothing read it back.
         // Not when the status line above already says the same word (prd
-        // §1190: "In progress" stood twice in one box).
+        // "In progress" stood twice in one box).
         if thing.kind != .transaction, let state = markWord,
            state != (detail ?? reading.statusWord) {
             out.append((state, tint))
@@ -284,8 +284,8 @@ struct WorkStageView: View {
         // label that mattered.
         FlowRail(spacing: DS.Space.s2 - 3) {
             ForEach(Array(pills.enumerated()), id: \.offset) { _, pill in
-                // A FACT — the person's own label — so a stamp, not a pill
-                // (prd §746). The label's colour stays as its dot.
+                // A FACT — the person's own label — so a stamp, not a pill.
+                // The label's colour stays as its dot.
                 HStack(spacing: DS.Space.s2 - 4) {
                     if let dot = pill.1 {
                         Circle().fill(dot).frame(width: 6, height: 6)

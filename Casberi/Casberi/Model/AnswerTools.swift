@@ -37,7 +37,7 @@ enum AnswerTools {
         let source: String
         let when: String
         let text: String
-        /// The graph fields (2026-08-08, prd §340) — what `linked_things` needs
+        /// The graph fields (2026-08-08) — what `linked_things` needs
         /// and no other tool reads. Defaulted so a snapshot built for a
         /// non-graph purpose stays a one-line construction, and because an
         /// absent edge field must mean "no edge", never a crash.
@@ -198,7 +198,7 @@ struct RecentThingsTool: Tool {
     }
 }
 
-/// Follows a graph edge already in the corpus (2026-08-06, prd §340) —
+/// Follows a graph edge already in the corpus (2026-08-06) —
 /// `ThingLinks.pointingAt` over the same snapshot `SearchThingsTool` reads,
 /// the on-device door to the thing sheet's "Points at this" shelf. Search
 /// finds things using the same WORDS; this finds things the person actually
@@ -263,7 +263,7 @@ private func lineFor(_ snap: AnswerTools.Snapshot) -> String {
 @available(iOS 26.0, *)
 enum AnswerToolsModel {
     static func answer(query: String, corpus: [AnswerTools.Snapshot]) async -> AnswerTools.Result? {
-        // Apple Intelligence's (prd §833); the on-device model stopped
+        // Apple Intelligence's; the on-device model stopped
         // answering on 2026-10-01.
         guard AskModel.usesCloud, !corpus.isEmpty else { return nil }
         let sink = ToolHitSink()
@@ -285,7 +285,7 @@ enum AnswerToolsModel {
         detail. If the tools find nothing, say so plainly. No preamble ("Here \
         are…", "I found…"), no markdown, no bullet or numbered lists.
         """ + LanguageStore.shared.llmLanguageDirective
-        // The same model the rest of the answer runs on (prd §833): the
+        // The same model the rest of the answer runs on: the
         // agent's tools read the corpus on the phone either way — only the
         // question and what the tools return go to Private Cloud Compute.
         // A cloud failure is not retried on the phone: the caller falls

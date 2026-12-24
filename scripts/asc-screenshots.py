@@ -8,7 +8,7 @@
   asc-screenshots.py add --iphone67 DIR --iphone61 DIR --ipad DIR [--yes]
                                                    append, keeping what the set holds
 
-Built for the 2.0 resubmission (prd §1077, the 4.1(a) rejection): the old sets
+Built for the 2.0 resubmission (the 4.1(a) rejection): the old sets
 carried an icon pile and a logo grid, and Apple's only remedy is new pictures.
 `replace` targets the iOS version in an editable state (prepare, rejected,
 developer-rejected), DELETES every screenshot in the iPhone 6.5" and iPad 12.9"

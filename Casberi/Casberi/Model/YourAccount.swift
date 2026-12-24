@@ -1,12 +1,12 @@
 import Foundation
 
-/// **YOUR ACCOUNT (docs/specs/safe-wallet-spec.md, prd §1421, §1422) — the
+/// **YOUR ACCOUNT (docs/specs/safe-wallet-spec.md) — the
 /// arithmetic.** A Safe 1.4.1 whose one owner is Safe's own shared passkey
 /// signer, set up with this phone's Secure Enclave key, run through Safe's
 /// 4337 module. Every contract is Safe's, at the addresses in Safe's own
 /// deployment records — identical on Base, Base Sepolia, Ethereum and
 /// Sepolia (measured 2026-10-19) — so the address is one address on every
-/// chain, and nothing of ours is on chain (prd §1380).
+/// chain, and nothing of ours is on chain.
 ///
 /// **The address needs no network.** SafeProxyFactory 1.4.1's CREATE2 is
 /// `keccak(0xff ‖ factory ‖ keccak(keccak(initializer) ‖ saltNonce) ‖
@@ -85,7 +85,7 @@ enum YourAccount {
     }
 
     /// `...78D9`: an address is its last four or the whole of it, never cut
-    /// at both ends (prd §495, §1553; user, 2026-10-19: "last four or entire
+    /// at both ends (user, 2026-10-19: "last four or entire
     /// address never front and end truncation").
     static func short(_ address: String) -> String { AddressTail.short(address, wholeUpTo: 4) }
 }

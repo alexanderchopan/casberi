@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Addresses self-test (prd §916, 2026-09-24) — the contact index and the link
+# Addresses self-test (2026-09-24) — the contact index and the link
 # ledger, the pure half of the unified contacts list:
 #
 #   Casberi/Casberi/Model/ContactIndex.swift   compiled WHOLE and unmodified
@@ -8,17 +8,17 @@
 #
 # WHY A HARNESS. Every wrong answer here draws a perfectly normal row:
 #
-#   • TWO PEOPLE WITH ONE NAME BECOME ONE (§632). A name-only merge compiles,
+#   • TWO PEOPLE WITH ONE NAME BECOME ONE. A name-only merge compiles,
 #     runs, and files a stranger's wallet under your friend.
 #   • A SUGGESTION MERGES. "Looks like the same person" is a question, and a
 #     guess that merges is a claim nobody made.
 #   • A "NO" THAT DOES NOT STICK, or one that blocks a later FACT.
 #   • A MIXED-CASE ADDRESS THAT MISSES ITS OWN LOWERCASED KEY (§857's trap).
 #   • A CONTACT EDGE IN THE MIRROR PAYLOAD. `CNContact.identifier` is
-#     device-local, and the mirror is addresses, not a phone book (§169).
+#     device-local, and the mirror is addresses, not a phone book.
 #   • A LEAD THAT MOVES when a later identity joins, so the id changes and
 #     a row jumps.
-#   • A TYPED NAME LOSING TO A SEAT'S DISPLAY NAME (§169: naming is free).
+#   • A TYPED NAME LOSING TO A SEAT'S DISPLAY NAME (naming is free).
 #   • A GITHUB NOTIFICATION FILED UNDER THE REPO OWNER (`GitHubRowTag`).
 #
 # Pure, local, deterministic — no network, no simulator, no key.
@@ -55,7 +55,7 @@ check(Identity.key(.github, "Torvalds") == "gh:torvalds", "a GitHub login folds 
 check(Identity.key(.email, "Jesse@Example.com") == "mail:jesse@example.com", "an email folds case")
 check(Identity.key(.contact, "contact:ABC-123") == "contact:abc-123", "a contact key keeps its prefix once")
 check(Identity.parse(key: "bsky:jesse")?.kind == .bluesky, "a key parses back to its kind")
-check(Identity.parse(key: "fc:jesse") == nil, "a retired Farcaster key parses to nobody, never a World App name (prd §1110)")
+check(Identity.parse(key: "fc:jesse") == nil, "a retired Farcaster key parses to nobody, never a World App name")
 check(Identity.parse(key: "0xd8da6bf26964af9d7eed9e03e53415d37aa96045")?.kind == .wallet, "a bare address parses as a wallet")
 check(Identity.parse(key: "jesse.base.eth")?.kind == .basename, "a basename parses by shape")
 check(Identity.parse(key: "nonsense") == nil || Identity.parse(key: "nonsense")?.kind == .worldApp,
@@ -63,7 +63,7 @@ check(Identity.parse(key: "nonsense") == nil || Identity.parse(key: "nonsense")?
 check(Identity.parse(key: "nostr:a1b2c3") == nil, "a deleted kind's key parses as nothing, never a World App name")
 check(Identity.make(.wallet, "0xd8da6bf26964af9d7eed9e03e53415d37aa96045").label == "...6045", "a wallet's label is its tail")
 check(Identity.make(.bluesky, "jesse").label == "@jesse", "a handle's label wears the @")
-check(Identity.Kind.classify(primaryName: "@vitalik") == nil, "classify: an @ name is a retired Farcaster handle and names nobody (prd §1110)")
+check(Identity.Kind.classify(primaryName: "@vitalik") == nil, "classify: an @ name is a retired Farcaster handle and names nobody")
 check(Identity.Kind.classify(primaryName: "jesse.base.eth") == .basename, "classify: .base.eth")
 check(Identity.Kind.classify(primaryName: "x.linea.eth") == .linea, "classify: .linea.eth")
 check(Identity.Kind.classify(primaryName: "vitalik.lens") == .lens, "classify: .lens")
@@ -211,7 +211,7 @@ func keys(source: String, kind: String = "link", ref: String? = nil, handle: Str
 check(keys(source: "Wallet", counterparty: A.uppercased().replacingOccurrences(of: "0X", with: "0x")) == [A],
       "a transfer resolves its counterparty, case folded")
 check(keys(source: "Bluesky", handle: "jesse") == ["bsky:jesse"], "a post resolves its author")
-check(keys(source: "Farcaster", handle: "jesse") == [], "a retired Farcaster row resolves nobody (prd §1110)")
+check(keys(source: "Farcaster", handle: "jesse") == [], "a retired Farcaster row resolves nobody")
 check(keys(source: "GitHub", handle: "torvalds") == ["gh:torvalds"], "a GitHub event resolves its actor")
 check(keys(source: "GitHub", handle: "tokio-rs", notif: true) == [], "a GitHub NOTIFICATION resolves nobody — its handle is the repo owner")
 check(keys(source: "Gmail", handle: "jesse@example.com") == ["mail:jesse@example.com"], "a mail row resolves its sender address")
@@ -286,13 +286,13 @@ check(ContactSuggest.suggested(cards: [], seeds: [ContactIndex.Seed(Identity.mak
                                                   ContactIndex.Seed(Identity.make(.bluesky, "b"), name: "Al")]).isEmpty,
       "a two-letter name is too short to suggest on")
 
-// ── More rules (prd §1025): bios, profile links, provenance, senders ────
+// ── More rules: bios, profile links, provenance, senders ────
 let bioIDs = ContactSuggest.handles(inBio: "builder. github.com/JessePollak, bsky.app/profile/jesse.xyz · warpcast.com/jesse. @uma.bsky.social and @plain")
 check(bioIDs.map(\.key) == ["gh:jessepollak", "bsky:jesse.xyz", "bsky:uma.bsky.social"],
       "a bio's LINKS name handles, case folded and trailing punctuation dropped: \(bioIDs.map(\.key))")
 check(!bioIDs.contains { $0.key.hasSuffix("plain") }, "a bare @handle in a bio names nothing — it could be any network")
 check(ContactSuggest.handles(inBio: "farcaster.xyz/jesse warpcast.com/jesse").isEmpty,
-      "a Farcaster link names nobody since the seat was retired (prd §1110)")
+      "a Farcaster link names nobody since the seat was retired")
 let walletJ = ContactIndex.Seed(Identity.make(.wallet, A), name: "Jesse", typed: true)
 let ghPollak = ContactIndex.Seed(Identity.make(.github, "jessepollak"), name: "Jesse Pollak")
 let claimedLinks = ContactSuggest.claimed(
@@ -352,7 +352,7 @@ check(joined.count == 1 && joined[0].has("mail:ana@work.com"), "a Yes files the 
 check(ContactSuggest.next(in: jl, known: cardKnown, joinable: isMail, apart: { _, _ in false }) == nil,
       "a suggestion whose ends are already one contact is not offered")
 
-// The name you gave (prd §1025): only a typed name marks the contact named.
+// The name you gave: only a typed name marks the contact named.
 let namedC = ContactIndex.build(seeds: [walletJ, socialJ],
                                 links: [ContactLink(A, "bsky:jesse", tier: .verified, source: "network.verified")])
 check(namedC.count == 1 && namedC[0].named && namedC[0].name == "Jesse", "a typed name marks the contact named")

@@ -1,9 +1,9 @@
 import Foundation
 
-/// **THE WAY INTO AZTEC, AS STEPS (prd §1820).** Shield moves money into
+/// **THE WAY INTO AZTEC, AS STEPS.** Shield moves money into
 /// Aztec only from a wallet with a Human Passport score (20, no ID). Your
 /// account is a Safe and can never hold one, so the score is your
-/// co-signer's (§1720). Move said "Shield needs a score of 20 · Yours 0"
+/// co-signer's. Move said "Shield needs a score of 20 · Yours 0"
 /// and offered Human Passport, where a Safe can link nothing: someone with
 /// no co-signer had no way in and was not told. Now the move says its three
 /// steps, and the act is always the next one.

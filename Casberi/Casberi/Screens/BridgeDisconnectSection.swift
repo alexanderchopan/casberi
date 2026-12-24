@@ -17,7 +17,7 @@ import SwiftData
 /// …), so removing only the seat would let the next foreground refresh register
 /// it right back — the disconnect wouldn't stick.
 ///
-/// **It is the ONLY disconnect on a setup screen (prd §608).** Eight screens
+/// **It is the ONLY disconnect on a setup screen.** Eight screens
 /// carried a hand-rolled copy — Dropbox, Files, Obsidian, Steam, Slack,
 /// Twitch, the exchanges and every keyed token bridge — and the copies had
 /// drifted three ways. They spelled the verb five different ways ("Disconnect",
@@ -40,7 +40,7 @@ struct BridgeDisconnectSection: View {
     /// exchange leaving your combined total is one; "your things stay" is not
     /// — the dialog below says that by offering the choice.
     var note: String? = nil
-    /// PLAIN on the account page (prd §639): a left-aligned red line on the
+    /// PLAIN on the account page: a left-aligned red line on the
     /// page background rather than a centered card row. The verb, the dialog
     /// and the keep-or-purge choice are byte-identical either way — only the
     /// ground changes, which is the whole point of not re-implementing it.

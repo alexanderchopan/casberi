@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// What one connect handshake found, as a PICKER (2026-08-13, prd §376).
+/// What one connect handshake found, as a PICKER (2026-08-13).
 ///
 /// The handshake used to end in a silent bulk-add: every account the session
 /// shared was watched at once, unnamed, and anything past the watch cap was
@@ -18,7 +18,7 @@ import SwiftUI
 /// making them do the same work twice. What we went and FOUND (Safes) is never
 /// pre-ticked, which is what keeps the two sections meaningfully different.
 struct WalletConnectPickerSheet: View {
-    /// What the picker DOES with what it found (prd §462) — the §461 boundary,
+    /// What the picker DOES with what it found — the §461 boundary,
     /// on one sheet. `.watch` is the roster's: capped at five, starts syncing,
     /// changes what the app fetches. `.name` is the book's: uncapped, writes a
     /// NAME per address and nothing else — the same free tier the field's
@@ -44,7 +44,7 @@ struct WalletConnectPickerSheet: View {
 
     /// The Safe lookup's whole answer, nil until it settles — kept as the
     /// lookup rather than a bare array so "couldn't look" survives to the
-    /// copy (§85). `.reachable == false` and `safes.isEmpty` are two different
+    /// copy. `.reachable == false` and `safes.isEmpty` are two different
     /// sentences and this sheet says both.
     @State private var lookup: SafeBridge.SignerLookup?
     /// Reverse-ENS names, keyed the plan's way. A connected address with a
@@ -151,7 +151,7 @@ struct WalletConnectPickerSheet: View {
 
     private func row(_ row: WalletConnectPlan.Row, plan: WalletConnectPlan.Plan) -> some View {
         let on = picked.contains(row.key)
-        // Three states, three treatments, no dead controls (§83): already
+        // Three states, three treatments, no dead controls: already
         // watched says so and can't be tapped; a row that can't fit says why
         // and can't be tapped; everything else is a real toggle.
         let blocked = !row.alreadyWatching && !on && !plan.canPick(picked)
@@ -184,7 +184,7 @@ struct WalletConnectPickerSheet: View {
                         .opacity(on ? 1 : 0)
                 }
             }
-            // No backing (prd §1269): the check says it is picked.
+            // No backing: the check says it is picked.
             .padding(DS.Space.s3)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
@@ -240,7 +240,7 @@ struct WalletConnectPickerSheet: View {
         .armedPop(n > 0 || closing)
     }
 
-    /// The book's landing (prd §462): a NAME per pick, nothing else. The name
+    /// The book's landing: a NAME per pick, nothing else. The name
     /// is the reverse-ENS answer where one arrived, the short form otherwise —
     /// exactly what a bare paste into the book's field lands, reached through
     /// the richer door. Deliberately absent: `ensureEnabled` (that changes
@@ -292,7 +292,7 @@ struct WalletConnectPickerSheet: View {
             }
         }
         if added > 0 {
-            // Watching is consent (§207): the wallet-riding seats are on the
+            // Watching is consent: the wallet-riding seats are on the
             // moment a wallet is — reflect it now, not at the next foreground.
             store.reconcileWalletSeats()
             DSHaptic.success()

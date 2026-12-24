@@ -5,8 +5,8 @@ import SwiftUI
 /// have for wallet activity"*, then *"so should account sheets, and
 /// permissions sheets"*).
 ///
-/// **Lifted from `MoneyReceiptCard`, which is where this shape was settled**
-/// (§363): a subject disc and a stamp on one row, then the lead, the subject's
+/// **Lifted from `MoneyReceiptCard`, which is where this shape was settled**:
+/// a subject disc and a stamp on one row, then the lead, the subject's
 /// own words, one supporting line, and one sentence saying what it means now.
 /// That anatomy was written for money and is not about money — every part of
 /// it answers a question any event has (who, what state, when, what happened,
@@ -22,7 +22,7 @@ import SwiftUI
 /// signed figure, which does not generalise. This is its head, made available
 /// to sheets that have no amount to draw.
 ///
-/// **THERE IS NO PAPER UNDER IT ANY MORE** (prd §583, 2026-09-03, user: *"i
+/// **THERE IS NO PAPER UNDER IT ANY MORE** (2026-09-03, user: *"i
 /// think it looks WAY better without the card"*). §495's raised ground, ink
 /// pour and torn edge are deleted; the anatomy above is what fixed "a jumble
 /// of text", and the object around it was drawing a second boundary for a
@@ -46,10 +46,10 @@ struct DSSheetHead<Disc: View>: View {
     var stampWeight: DSStamp.Weight = .quiet
     /// When it happened, above the title — the receipt's own `lead`.
     var lead: String?
-    /// The thing's own words, at `heading40` — the HEAD rung (prd §532).
+    /// The thing's own words, at `heading40` — the HEAD rung.
     ///
     /// **This doc said `heading24`, "the receipt's `party` tier", and had said
-    /// it since §532 raised the code without it (prd §560, 2026-09-01).** A
+    /// it since §532 raised the code without it (2026-09-01).** A
     /// stale doc on a shared component is worse than none: it points at the
     /// loser of a settled question, so the next reader either "fixes" the code
     /// down to it or copies the wrong number into a fourth sheet.
@@ -67,7 +67,7 @@ struct DSSheetHead<Disc: View>: View {
     /// than an exception to it** (2026-09-02). "Its title is the largest thing
     /// on the paper" is the premise the whole paragraph above rests on, and in
     /// a tray it is false: `DSTray` draws its own title at `heading40` four
-    /// points higher (§532 — a tray is a place). §560 raised this line without
+    /// points higher (a tray is a place). §560 raised this line without
     /// noticing, so **five of the six heads in the app began drawing a second
     /// head under the first** — 120pt of headline before the first fact, which
     /// on `VibenetCreateSheet` pushed the new account's address under the
@@ -84,7 +84,7 @@ struct DSSheetHead<Disc: View>: View {
     /// What it means NOW, in a sentence. The receipt's own closing line, and
     /// the part that makes a head an answer rather than a label.
     var sentence: String?
-    // `torn` was HERE and is deleted (prd §583, 2026-09-03, user: "i think it
+    // `torn` was HERE and is deleted (2026-09-03, user: "i think it
     // looks WAY better without the card"). It chose whether the paper's bottom
     // edge was scalloped, and there is no paper left for an edge to belong to.
     //
@@ -102,7 +102,7 @@ struct DSSheetHead<Disc: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: 0) {
                 disc()
-                    // THE SUBJECT ARRIVES (prd §501). The sheet's stage
+                    // THE SUBJECT ARRIVES. The sheet's stage
                     // settles in rather than being already there, so opening a
                     // row reads as that row becoming this page.
                     //
@@ -114,7 +114,7 @@ struct DSSheetHead<Disc: View>: View {
                     // the room cannot paint over it, which is why
                     // `AddressFlight` works at all: both of ITS endpoints are
                     // on one screen. The system zoom would cross that boundary
-                    // and is banned here (§232, a deterministic device-
+                    // and is banned here (a deterministic device-
                     // specific crash the simulator never reproduced). So what
                     // ships is the visible half, on one recipe both rooms
                     // read, and the flight proper stays unbuilt with its
@@ -138,7 +138,7 @@ struct DSSheetHead<Disc: View>: View {
                         .foregroundStyle(DS.textTertiary)
                 }
                 Text(title)
-                    // The head rung (prd §532) — this line IS the subject of
+                    // The head rung — this line IS the subject of
                     // the sheet, so it takes the largest words in the app…
                     // **unless the surface already spent that rung** (see
                     // `title`), in which case it takes the next one down.
@@ -163,7 +163,7 @@ struct DSSheetHead<Disc: View>: View {
                     .padding(.top, DS.Space.s4)
             }
         }
-        // **IT IS THE ARRANGEMENT, NOT AN OBJECT** (prd §583, 2026-09-03).
+        // **IT IS THE ARRANGEMENT, NOT AN OBJECT** (2026-09-03).
         //
         // §495 read the head's illegibility ("a jumble of text") as a missing
         // OBJECT and gave it a raised surface, an ink pour and a scalloped
@@ -179,7 +179,7 @@ struct DSSheetHead<Disc: View>: View {
     }
 }
 
-/// THE HEAD'S OWN METRICS, with no object under them (prd §583, 2026-09-03,
+/// THE HEAD'S OWN METRICS, with no object under them (2026-09-03,
 /// user: *"i think it looks WAY better without the card"*).
 ///
 /// **This replaces `DSReceiptPaper`, and the deletion is the ruling.** §495
@@ -225,7 +225,7 @@ extension View {
     /// The head's spacing, with nothing drawn under it.
     ///
     /// `dsReceiptPaper(torn:)` and `dsReceiptPaper(tear:)` were HERE and are
-    /// deleted (prd §583). The `Color?` pour and the `inkCard` fork both set
+    /// deleted. The `Color?` pour and the `inkCard` fork both set
     /// the precedent this follows: an option nobody may take is a fork waiting
     /// to drift back, so the paper is removed rather than defaulted off.
     func dsSheetHeadBlock() -> some View {

@@ -110,7 +110,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCES = [
     ROOT / "Casberi" / "Casberi",
     ROOT / "Casberi" / "Shared",
-    # The widget extension joined 2026-08-14 (prd §382) and had NEVER been in
+    # The widget extension joined 2026-08-14 and had NEVER been in
     # any audit's scope — not this one, not the motion law, not the liveness
     # rules. It was one file for a year, so nobody noticed the gap; it is six
     # now, it draws `Thing`s and money, and its labels already go through
@@ -163,7 +163,7 @@ def ramp_weights(path=TYPOGRAPHY):
 def widget_rung_findings(path=TYPOGRAPHY):
     """CHECK 5 — every `widget*` rung opts out of the Mac point scale.
 
-    The ramp takes a global 0.88 on Catalyst (prd §631) so the app stops
+    The ramp takes a global 0.88 on Catalyst so the app stops
     rendering a phone's point sizes on a machine whose own list text is 13pt.
     A WidgetKit tile is the one surface that must not take it: a widget's
     point dimensions are identical on both platforms, so scaling its text
@@ -187,7 +187,7 @@ def widget_rung_findings(path=TYPOGRAPHY):
                 f"Shared/Typography.swift: `{m.group(1)}` is a widget rung and "
                 f"does not declare `macScales: false` — a WidgetKit tile is the "
                 f"same size on Mac and iOS, so its text must not take the Mac "
-                f"point scale (prd §631)")
+                f"point scale")
     return findings
 
 
@@ -218,7 +218,7 @@ def ramp_size_findings(path=TYPOGRAPHY):
 
 # Each entry is a ruling: "this size is not the ramp's to decide."
 KNOWN_EXEMPT = {
-    # A BITMAP RESOLUTION, not a layout size (prd §619, 2026-09-05). The pull's
+    # A BITMAP RESOLUTION, not a layout size (2026-09-05). The pull's
     # rain deals CALayer tiles, and `face(for:scale:)` renders each app's mark
     # ONCE through `ImageRenderer` at a fixed 32pt to cache a CGImage. The
     # layer decides how big the tile draws; this number decides only how many

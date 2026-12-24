@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 
 // The room's shape: which native shape a source takes, split out of
-// FeedScreen.swift (prd §718). Nothing here changed but the file it lives
+// FeedScreen.swift. Nothing here changed but the file it lives
 // in and, where another file reads a member, its access level.
 extension FeedScreen {
     /// Whether a source renders as the PLAIN shape — no bespoke head or
@@ -26,9 +26,9 @@ extension FeedScreen {
             }
         }
 
-        /// Whether this shape can lead with a cover (`ledeListRow`) at all
-        /// (prd §906). A QUIET head — one with only its sentence — gives way
-        /// to the cover, which carries the sentence as its note (§760); in a
+        /// Whether this shape can lead with a cover (`ledeListRow`) at all.
+        /// A QUIET head — one with only its sentence — gives way
+        /// to the cover, which carries the sentence as its note; in a
         /// shape with no cover path that hand-off left the room with no
         /// lead of any kind (Railgun with no tokens, CardPointers with no
         /// deadlines). Where nothing can carry the line, the head stands.
@@ -52,7 +52,7 @@ extension FeedScreen {
             // need it least.
             case ASCShape.source:       self = .appStoreConnect
             case "Wallet":              self = .wallet
-            // The WALLET-RIDING money rooms (prd §485, 2026-08-26). Both had NO case
+            // The WALLET-RIDING money rooms (2026-08-26). Both had NO case
             // here, so they fell to `.plain` and drew the band's generic
             // sentence row — in rooms whose every row is a transfer, with the
             // amount and the direction already stamped on it
@@ -88,7 +88,7 @@ extension FeedScreen {
             // indirections by name.
             case "Railgun", "Privacy Pools": self = .ledger
             case "Calendar":            self = .calendar
-            // CardPointers, 2026-08-26 (prd §487) — the x402 finding again,
+            // CardPointers, 2026-08-26 — the x402 finding again,
             // six rooms later and with the same three symptoms. It had no case
             // here, so `.plain` drew a `BandRow` per offer: one glyph, the
             // `Card · Merchant` title, and a trailing timestamp that is
@@ -112,7 +112,7 @@ extension FeedScreen {
             case "Reminders":           self = .reminders
             case "Notes":               self = .notes
             case "You":                 self = .you
-            // The media room (prd §219, 2026-07-25): art at the medium's own
+            // The media room (2026-07-25): art at the medium's own
             // proportions instead of the All feed's 26pt square.
             case _ where MediaShape.isMediaFeed(source): self = .media
             default:                    self = .plain
@@ -122,15 +122,15 @@ extension FeedScreen {
     var shape: Shape { Shape(source: source) }
 
     /// The design a row draws in. A merged room's own rows take the room's
-    /// shape; a folded app's row (prd §1048, step 4) keeps its own where its
+    /// shape; a folded app's row (step 4) keeps its own where its
     /// own says something the room's does not — CardPointers' offer terms and
     /// deadline. Every other folded row reads as the room's ledger, which is
     /// already how card spends and transfers want to look.
     func rowShape(_ thing: Thing) -> Shape {
-        // **THE FEED'S WALLET SECTION READS AS THE WALLET (prd §1343, user:
+        // **THE FEED'S WALLET SECTION READS AS THE WALLET (user:
         // "fix rows").** A money row in the Feed keeps the ledger's band, its
         // amount pulled out to the right, as on the Wallet's own lists.
-        // The Feed's Notes section reads as the Notes page (prd §1347).
+        // The Feed's Notes section reads as the Notes page.
         if source == "All", Pinboard.inRoom(thing) { return Shape(source: Pinboard.room) }
         if source == "All", BridgeCatalog.category(forSource: thing.source) == CategoryFold.walletRoom {
             if case .cardPointers = Shape(source: thing.source) { return .cardPointers }

@@ -1,6 +1,6 @@
 import Foundation
 
-/// **RECEIVE ON BASE OR ROBINHOOD, EARN ON ETHEREUM (prd §1878).** A receive
+/// **RECEIVE ON BASE OR ROBINHOOD, EARN ON ETHEREUM.** A receive
 /// address is a plain address, good on every EVM network, so people pay it
 /// on Base and Robinhood too. ETH found there is sent home: the address's
 /// own Across deposit to itself on Ethereum (`FreshTx.homeDeposit`), its gas
@@ -71,7 +71,7 @@ extension FreshReceive {
             guard let raw = try? await PrivateRPC.call(at: node, named: origin.name, "eth_getBalance", [entry.address, "latest"]) as? String
             else { continue }
             let eth = PrivateMoney.decimal(hex: raw)
-            // The dollar first, while the address's ETH pays its gas (prd §1880);
+            // The dollar first, while the address's ETH pays its gas;
             // the ETH left is looked at next time.
             let dollar = await Self.tokenBalance(origin.dollar, of: entry.address, node: node, name: origin.name)
             if dollar != "0" {
@@ -79,7 +79,7 @@ extension FreshReceive {
                 continue
             }
             homeNeedsGas[entry.id] = nil
-            // WETH a refund left there goes home again, its gas the ETH beside it (prd §1882).
+            // WETH a refund left there goes home again, its gas the ETH beside it.
             let weth = await Self.tokenBalance(origin.weth, of: entry.address, node: node, name: origin.name)
             if weth != "0" {
                 await sendWETHHome(entry, root: root, held: weth, eth: eth, origin: origin, node: node, network: network, key: key)
@@ -115,7 +115,7 @@ extension FreshReceive {
     static let dollarApproveGas = 80_000
     static let dollarDepositGas = 400_000
 
-    /// **A DOLLAR GOES HOME INTO THE POOL (prd §1880).** All of it leaves in
+    /// **A DOLLAR GOES HOME INTO THE POOL.** All of it leaves in
     /// one Across deposit whose message runs the ppUSDC deposit this phone
     /// proves for what arrives: what arrives is what was paid less half
     /// again Across's fee (the headroom §1574 measured fills need). Its
@@ -123,7 +123,7 @@ extension FreshReceive {
     /// address's own ETH there; with too little, it waits, and Receive says so.
     private func sendDollarHome(_ entry: FreshAddress.Entry, root: String, held: String, eth: String, origin: FreshTx.HomeOrigin,
                                 node: String, network: PrivacyNetwork, key: String) async {
-        // Twice at most (prd §1882): a dollar Across gave back twice stays
+        // Twice at most: a dollar Across gave back twice stays
         // where it is, and Receive says so, never paying a third fee.
         guard (Self.homeTries[key] ?? 0) < 2 else {
             homeNeedsGas[entry.id] = "\(origin.dollarSymbol)|\(origin.name)|stuck"
@@ -203,7 +203,7 @@ extension FreshReceive {
                                                  tip: fees.tip, maxFee: fees.maxFee) { hash, _ in
                 Self.keepHome(key, HomeSent(tx: hash, at: Date(), amount: held, network: origin.name))
                 Self.tried(key)
-                // Its note waits for the pool to show it, as a bridged round-up's does (§1574).
+                // Its note waits for the pool to show it, as a bridged round-up's does.
                 PrivateMoneyStore.shared.add(.init(commitment: note.commitment, label: note.label, labelHash: note.labelHash,
                                                    symbol: note.symbol, amount: note.amount, decimals: note.decimals,
                                                    chainId: note.chainId, tx: hash, at: Date(), status: .waiting,
@@ -216,7 +216,7 @@ extension FreshReceive {
         }
     }
 
-    /// **WETH A REFUND LEFT (prd §1882)** goes home as ETH did: all of it,
+    /// **WETH A REFUND LEFT** goes home as ETH did: all of it,
     /// pulled by the SpokePool once approved, to the same address on
     /// Ethereum (paid as ETH there), its gas the ETH beside it.
     private func sendWETHHome(_ entry: FreshAddress.Entry, root: String, held: String, eth: String, origin: FreshTx.HomeOrigin,
@@ -320,7 +320,7 @@ extension FreshReceive {
             let tipRaw = (try? await PrivateRPC.call(at: node, named: origin.name, "eth_maxPriorityFeePerGas", [])) as? String
             let fees = TestnetTx.fees(gasPrice: price, tip: UInt64(PrivateMoney.decimal(hex: tipRaw ?? "0x0")) ?? 0)
             // Gas kept for this deposit and, should Across give it back as
-            // WETH, that WETH's approval and deposit too (prd §1882).
+            // WETH, that WETH's approval and deposit too.
             guard let input = FreshTx.homeInput(balance: balance, maxFee: String(fees.maxFee),
                                                 gas: FreshTx.homeGas * 2 + Self.dollarApproveGas) else { return }
             // What Ethereum's look would move: the pool's least plus its deposit's gas there.

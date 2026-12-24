@@ -1,6 +1,6 @@
 // swift-tools-version: 6.0
 
-// Tor, embedded (prd §1495). tor itself is iCepa/Tor.framework's release
+// Tor, embedded. tor itself is iCepa/Tor.framework's release
 // v409.14.1 (tor 0.4.9.14, libevent 2.1.13, OpenSSL 3.6.5), repackaged by
 // `scripts/tor-repackage.sh` from that release's pinned checksum: its static
 // archives, stripped, as a LIBRARY xcframework (`tor.xcframework.zip`, ~10 MB).

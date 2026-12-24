@@ -10,7 +10,7 @@
 # MEASURED 2026-07-27: both environments held ONLY `Users` (CloudKit's own
 # built-in type) — no `CD_Thing` anywhere. So the schema had never been
 # created at all, let alone deployed: the simulator has no iCloud account
-# (prd §525) and every real-device build was TestFlight, i.e. production,
+# and every real-device build was TestFlight, i.e. production,
 # which cannot auto-create. Sync had never run once, silently.
 #
 # This stays a per-release chore, not a one-off: `Thing` gains fields

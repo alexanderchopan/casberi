@@ -1,6 +1,6 @@
 import Foundation
 
-/// **WHO DID IT RIDES THE CORNER (prd §1685, user: "i like C b/c if we do B
+/// **WHO DID IT RIDES THE CORNER (user: "i like C b/c if we do B
 /// it may mistake the token icon for the token someone interacted with").**
 ///
 /// A wallet row that a protocol carried — a swap on Uniswap, a deposit into
@@ -14,7 +14,7 @@ import Foundation
 /// venue a row stamped. It reads STAMPED fields only — the counterparty name
 /// ingest set (`transferCounterparty`), Solana's program slot
 /// (`transferVenue`) and the seat a row landed from (`source`) — never a
-/// title (§363). A venue outside the table gets no badge, never a monogram:
+/// title. A venue outside the table gets no badge, never a monogram:
 /// a corner monogram would be a second, smaller guess beside the glyph.
 ///
 /// Foundation-only BY DESIGN, so `protocol-mark-selftest.sh` compiles it

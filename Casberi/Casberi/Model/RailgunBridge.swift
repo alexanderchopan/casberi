@@ -11,7 +11,7 @@ import SwiftData
 /// So this bridge reads exactly the two doors, and never claims to see the
 /// room. It rides the watched wallets like Peer, Privacy Pools and Gnosis
 /// Pay: no account, no key, no connect switch — watching the wallet is the
-/// consent (prd §207).
+/// consent.
 ///
 /// **The structural difference from Privacy Pools, and why this file looks
 /// like Gnosis Pay instead.** 0xBow's Entrypoint indexes the depositor, so one
@@ -32,7 +32,7 @@ import SwiftData
 ///     unknowable BY DESIGN, so an unshield is the one shape in which someone
 ///     can pay you privately and Casberi can still show the money arriving.
 ///
-/// Honesty boundaries, by ruling (prd §268) — the copy must not overreach:
+/// Honesty boundaries, by ruling — the copy must not overreach:
 /// - CAPTURE ONLY. Nothing here shields, unshields, proves, or signs.
 /// - **NEVER NAME A SENDER.** An unshield arriving at a watched wallet has
 ///   TWO indistinguishable causes — you withdrawing your own funds, or someone
@@ -40,7 +40,7 @@ import SwiftData
 ///   working, not a gap in the read. So the title states only what is
 ///   observable ("Received 500 USDC from Railgun") and `enrichedText` says
 ///   plainly that the sender is private. A title claiming "You unshielded"
-///   would be a fake status (§83) in the one domain where believing it costs
+///   would be a fake status in the one domain where believing it costs
 ///   money.
 /// - **PRIVATE ACTIVITY IS INVISIBLE, AND THAT IS THE POINT.** Transfers,
 ///   swaps and balances inside the pool are never read, never estimated, and

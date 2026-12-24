@@ -2,7 +2,7 @@ import Foundation
 import Security
 
 /// A zk.money payment link's claim secret, kept on THIS device only
-/// (2026-10-17, prd §1384). Shared: the app's paste and the share extension
+/// (2026-10-17). Shared: the app's paste and the share extension
 /// both capture payment links.
 ///
 /// §1273 kept nothing after the `#`, because the row syncs to iCloud and
@@ -20,7 +20,7 @@ import Security
 /// re-ran capture over a link still in the editor).
 ///
 /// The index of ids is not secret: it lets a verb ask "is there one?"
-/// without a Keychain read per row (prd §628), from a set held in memory and
+/// without a Keychain read per row, from a set held in memory and
 /// re-read at most every few seconds, so a row the share extension kept
 /// gains its verb soon after.
 enum ZkMoneyClaims {

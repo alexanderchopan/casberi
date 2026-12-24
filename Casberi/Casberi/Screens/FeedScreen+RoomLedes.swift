@@ -3,7 +3,7 @@ import SwiftData
 
 // The smaller rooms' ledes and groupings: Markets, Bitrefill, the themes
 // lede, the feed-health note and CardPointers, split out of
-// FeedScreen.swift (prd §718). Nothing here changed but the file it lives
+// FeedScreen.swift. Nothing here changed but the file it lives
 // in and, where another file reads a member, its access level.
 extension FeedScreen {
     /// A watched row's day change, token or stock — what the Markets lede
@@ -25,7 +25,7 @@ extension FeedScreen {
     /// bottom by time.
     @ViewBuilder
     func watchlistSection(_ visible: [Thing], nextEventID: UUID?) -> some View {
-        // The span the box is on orders "Movers" too (prd §1081).
+        // The span the box is on orders "Movers" too.
         let ordered = TokenWatchOrder.shared.apply(
             visible, sourceRef: \.sourceRef,
             change24h: { Self.watchChange($0) })
@@ -33,7 +33,7 @@ extension FeedScreen {
         // (standsAlone), so merging only ever joins the still-unpulsed rows.
         let positions = cardRunPositions(count: ordered.count,
                                          isBreaker: { standsAlone(ordered[$0]) })
-        // Drag to reorder (prd §1250): only in My order, only once Reorder was
+        // Drag to reorder: only in My order, only once Reorder was
         // asked for from a row's long press; the list's own handles move the
         // rows and the order saves through `TokenWatchOrder`, as Move to top's.
         let reorderable = marketsReordering && TokenWatchOrder.shared.mode == .manual
@@ -75,7 +75,7 @@ extension FeedScreen {
         }
     }
 
-    /// Reorder, from a row's long press (prd §1250): the list takes its drag
+    /// Reorder, from a row's long press: the list takes its drag
     /// handles. Offered only while the list is in My order.
     func startReorder() {
         guard TokenWatchOrder.shared.mode == .manual else { return }
@@ -83,7 +83,7 @@ extension FeedScreen {
         DSHaptic.tap()
     }
 
-    /// A shape's one glanceable block, in the room's lead box (prd §906).
+    /// A shape's one glanceable block, in the room's lead box.
     ///
     /// It stood bare at its own height with words at the row inset, the one
     /// lead in the app outside the template. Now it is the cover's exact
@@ -113,7 +113,7 @@ extension FeedScreen {
     }
 
     /// A room whose head comes from that room's OWN model rather than from a
-    /// registry over `[Thing]` (2026-08-04, prd §298).
+    /// registry over `[Thing]` (2026-08-04).
     ///
     /// `FeedInsight` is pure over the corpus by contract — it can only count
     /// and group stored fields. These three rooms lead with facts that are not

@@ -128,7 +128,7 @@ SKIP_BUMP=1 \
    compiler can never be:
 
    - **`network-reach-audit.sh`** — every host literal in the app must appear in
-     the "What this app reaches" registry (`Model/NetworkReach.swift`, prd §205)
+     the "What this app reaches" registry (`Model/NetworkReach.swift`)
      or in the audit's explicit non-reach denylist. This is the privacy promise
      as a test: "no server, nothing routes through us" is only checkable because
      that registry is complete, and a bridge whose API host nobody disclosed
@@ -137,12 +137,12 @@ SKIP_BUMP=1 \
      already on testers' devices by the time anyone notices.
    - **`catalog-sync.sh`** — the app catalog, the website shelf and the
      onboarding tiles are ONE set.
-   - **`keychain-audit.py`** (prd §277) — every `SecItemAdd` must be
+   - **`keychain-audit.py`** — every `SecItemAdd` must be
      `…ThisDeviceOnly` and non-synchronizable. Same shape of gate: a key
      stored with the wrong accessibility works perfectly and also rides an
      encrypted backup onto whatever device restores it, so no build, launch
      or screen sweep can ever see it.
-   - **`secret-scan-selftest.py`** (prd §277) — the credential tripwire still
+   - **`secret-scan-selftest.py`** — the credential tripwire still
      hides a recovery phrase and still leaves an ordinary shopping list
      alone. Its thresholds were measured against real fixtures; a silent
      re-tune would either leak a phrase to Spotlight or quietly stop
@@ -168,7 +168,7 @@ SKIP_BUMP=1 \
      source's name with no ranking involved, so unlike the check below it
      can be proven from source text alone.
    - **~~The "Demo panel figure-kind coverage" step~~ — RETIRED 2026-08-15
-     (prd §386p), and worth knowing it existed.** It ran the furnished demo
+    , and worth knowing it existed.** It ran the furnished demo
      through the real agent-panel composer and checked every
      `AgentPanel.Figure` case actually drew — the widest fan-in figure-kind
      check in the tree, and it found a real bug on its first real run
@@ -227,7 +227,7 @@ SKIP_BUMP=1 \
    ```
 
    **A FIFTH check since 2026-09-05, and it is the widest: the demo CENSUS**
-   (`verify.sh` "Demo census", `Shell/DemoCensus.swift`, prd §617) judges every
+   (`verify.sh` "Demo census", `Shell/DemoCensus.swift`) judges every
    OTHER surface — ask kinds, search, widgets, notify plan, related/links/facts,
    wallet cards, social rosters, sheet verbs, every furnished room — over the
    poured demo in one launch, hard-failing a `required` surface that draws

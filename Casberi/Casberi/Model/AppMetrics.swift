@@ -41,7 +41,7 @@ import MetricKit
 /// `AppMetricsDigest` where a harness can reach it.
 ///
 /// **Nothing leaves the device.** No network, so nothing to declare in
-/// `NetworkReach` (prd §205) and no receipt to record: this reads a store the
+/// `NetworkReach` and no receipt to record: this reads a store the
 /// OS already keeps for this app and renders it locally. The one thing it
 /// writes is `remembered` below.
 final class AppMetrics: NSObject, @unchecked Sendable {
@@ -90,8 +90,8 @@ final class AppMetrics: NSObject, @unchecked Sendable {
     /// on the main one, so the cache and the store move together under this —
     /// `BridgeHealth`'s shape, for `BridgeHealth`'s reason.
     private static let lock = NSLock()
-    /// Memoised, because the store write below no longer lands synchronously
-    /// (prd §721): the cache is what every reader reads, so a row remembered a
+    /// Memoised, because the store write below no longer lands synchronously:
+    /// the cache is what every reader reads, so a row remembered a
     /// microsecond ago is never missed by the next merge.
     private static var cache: [Remembered]?
 
@@ -110,7 +110,7 @@ final class AppMetrics: NSObject, @unchecked Sendable {
         Self.cache = kept
         // `DefaultsWrite`, not `UserDefaults.standard.set`: this is inside a
         // lock, and a defaults write posts its change notification
-        // synchronously into SwiftUI's update lock (prd §721).
+        // synchronously into SwiftUI's update lock.
         if let data = try? JSONEncoder().encode(kept) {
             DefaultsWrite.set(data, forKey: Self.storeKey)
         }
@@ -281,7 +281,7 @@ extension AppMetrics {
     private static func row(kind: String, at: Date,
                             diagnostic: MXDiagnostic,
                             tree: MXCallStackTree) -> Remembered {
-        // 40 frames, not the digest's 12 (prd §671): build 551's hang read
+        // 40 frames, not the digest's 12: build 551's hang read
         // `assignWithCopy for FaceScopeRail` under twelve AttributeGraph
         // frames and stopped, so the view whose update was looping was
         // never named — the Casberi caller sat just below the cap.

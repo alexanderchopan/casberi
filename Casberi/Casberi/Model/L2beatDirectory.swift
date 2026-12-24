@@ -5,7 +5,7 @@
 // build when this file no longer matches what L2BEAT publishes.
 //
 // These are L2BEAT'S judgments, not ours. Nothing here ranks chains or folds five
-// risks into a verdict — the one composite shown anywhere is their own stage (prd §428).
+// risks into a verdict — the one composite shown anywhere is their own stage.
 
 import Foundation
 
@@ -1659,7 +1659,7 @@ enum L2beatDirectory {
 
 	/// L2BEAT's recorded INCIDENTS, across every chain they cover.
 	///
-	/// This is the follow tier as data (prd §428): following L2BEAT gets you these
+	/// This is the follow tier as data: following L2BEAT gets you these
 	/// without naming a chain, because an incident on a chain you do not use is still
 	/// how you learn what this ecosystem does. A chain's GENERAL milestones — launches,
 	/// upgrades, proof systems going live — arrive only for chains you watch, read live,

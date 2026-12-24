@@ -75,7 +75,7 @@ final class RSSStore {
         return true
     }
 
-    /// Follows MANY feeds at once — an OPML file's whole scope (prd §710).
+    /// Follows MANY feeds at once — an OPML file's whole scope.
     ///
     /// **`add` in a loop is what froze the RSS page.** Every `feeds` mutation
     /// fires `didSet` → `persist()`, i.e. a full `JSONEncoder` pass over the
@@ -110,7 +110,7 @@ final class RSSStore {
         // Drop the feed's HTTP record with the follow itself (2026-08-05), so
         // re-following a URL that had been failing starts clean instead of
         // inheriting the streak the person just removed it over. BATCHED
-        // (§710) — one encode of the freshness store, not one per feed.
+        // — one encode of the freshness store, not one per feed.
         FeedFreshness.forget(offsets.compactMap { feeds.indices.contains($0) ? feeds[$0].url : nil })
         feeds.remove(atOffsets: offsets)
     }
@@ -149,7 +149,7 @@ final class RSSStore {
         var title: String?
     }
 
-    /// The whole pass's learned facts, applied in ONE write (prd §722).
+    /// The whole pass's learned facts, applied in ONE write.
     ///
     /// **`setTitle`/`setURL` in a loop is `add` in a loop.** §710 fixed the
     /// import path — `feeds` carries `didSet { persist() }`, so every mutation
@@ -246,7 +246,7 @@ enum RSSIngest {
         // "RSS" for the receipts screen. A feed URL is whatever the person
         // pasted, so it can never be in the reach registry (prd §205 lists
         // "the feeds you follow") and the call site has to name the service
-        // itself (prd §289).
+        // itself.
         let outcome = await FeedFreshness.fetch(url, as: "RSS")
         let data: Data
         switch outcome {
@@ -331,7 +331,7 @@ enum RSSIngest {
         // 2026-07-28), doubling the DB round trip for no new information.
         // UNBOUNDED, and left that way on purpose — see `thingsByRef`'s own
         // doc for why a partial fetch is the wrong answer on a HEAL path
-        // (prd §722, found and not fixed).
+        // (found and not fixed).
         let landed = IngestSupport.thingsByRef(context, source: "RSS")
         var existing = Set(landed.keys)
         let backfill = ArtlessBackfill(context, source: "RSS")
@@ -350,7 +350,7 @@ enum RSSIngest {
         }
 
         var reachedAny = false
-        // ONE STORE WRITE, ONE INDEX CALL, FOR THE WHOLE PASS (prd §722).
+        // ONE STORE WRITE, ONE INDEX CALL, FOR THE WHOLE PASS.
         // Both of these were per feed and per item inside the loop below —
         // see `RSSStore.resolve` for the persist, and `SpotlightIndex.index`
         // for the XPC round trip it makes per call.
@@ -431,7 +431,7 @@ enum RSSIngest {
                             thing.postAuthor = author; touched = true
                         }
                         // The abstract, for a row that landed before the feed
-                        // published one — the NerdWallet line (prd §912).
+                        // published one — the NerdWallet line.
                         if (thing.summary ?? "").isEmpty, !item.summary.isEmpty {
                             thing.summary = item.summary; touched = true
                         }
@@ -445,8 +445,8 @@ enum RSSIngest {
                     continue
                 }
                 // A titleless item still has words when it has an abstract:
-                // its first line names it, the Telegram fallback's rule
-                // (prd §912). Only one with neither is skipped.
+                // its first line names it, the Telegram fallback's rule.
+                // Only one with neither is skipped.
                 let rawTitle = item.title.isEmpty ? IngestSupport.titleLine(item.summary) : item.title
                 guard !rawTitle.isEmpty else { continue }
                 let thing = Thing(
@@ -692,7 +692,7 @@ enum FeedParser {
         /// on `Thing.tags`, which feeds §308 facet filtering, so junk here
         /// degrades search.
         var categories: [String] = []
-        /// Rowless facts the item carries for its row (prd §1637), encoded
+        /// Rowless facts the item carries for its row, encoded
         /// (`ThingFact.encoded`): a Telegram post's views and its channel's
         /// subscribers. A later read REPLACES a fact of the same action, so a
         /// count stays the newest the page said. Empty for every other feed.

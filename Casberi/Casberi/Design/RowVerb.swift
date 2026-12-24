@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **THE CATALOGUE'S VERBS, AS THE LAST WORD OF A ROW (prd §746, 2026-09-15).**
+/// **THE CATALOGUE'S VERBS, AS THE LAST WORD OF A ROW (2026-09-15).**
 ///
 /// These were `CapsuleVerb`, drawn by `VerbCapsule` as a filled pill at the
 /// trailing end of a row whose whole width already ran the same action (§641:
@@ -14,13 +14,13 @@ import SwiftUI
 /// Automatic / Fix / Open / Soon, never "GET". Drawn in one place per screen,
 /// so the same state always wears the same word.
 ///
-/// **THE VERB SAYS THE PRICE (prd §653, 2026-09-08).** `allow` is a permission
+/// **THE VERB SAYS THE PRICE (2026-09-08).** `allow` is a permission
 /// sheet, `signIn` a sign-in on their site, `addKey` a key you fetch and
 /// paste, `importFile` an export you point at, and `connect` stays for the
 /// free ones (a handle, an address, a feed). Which one is
 /// `BridgeCatalog.Offer.mode`, held in step by `scripts/catalog-mode-audit.py`.
 ///
-/// `watch` and `automatic` are the wallet-riding seats' pair (prd §515):
+/// `watch` and `automatic` are the wallet-riding seats' pair:
 /// `watch` is the one real act (there is no address yet); `automatic` is the
 /// state after it, and is deliberately NEUTRAL ink — tinting it would promise
 /// work rather than report it. `pair` is gone (prd §653 review).
@@ -28,7 +28,7 @@ import SwiftUI
 /// The ink carries what the pill's fill used to: tint for an act that costs
 /// something, attention for a broken seat, confirm for one that is healthy,
 /// secondary for automatic, tertiary for Soon — which is the one verb that
-/// opens nothing, so it is the one row with no chevron (§83).
+/// opens nothing, so it is the one row with no chevron.
 enum RowVerb {
     case connect, watch, automatic, fix, soon
     case allow, signIn, addKey, importFile
@@ -75,7 +75,7 @@ extension RowVerb {
         }
     }
 
-    /// A dark setup seat's verb, from how it connects (prd §653). `nil` is
+    /// A dark setup seat's verb, from how it connects. `nil` is
     /// the one-tap grant, which is `allow` — the tap raises the system sheet.
     init(mode: BridgeSetupMode?) {
         switch mode {
@@ -88,7 +88,7 @@ extension RowVerb {
         case .onThisDevice:    self = .connect
         case .noAccount:       self = .connect
         // Never reached from the catalogue — a riding seat wears
-        // `WalletSeatStanding.verb` (§515) before this is asked.
+        // `WalletSeatStanding.verb` before this is asked.
         case .watchedWallets:  self = .watch
         }
     }

@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Casberi wallet makeover self-test (prd §1090):
+# Casberi wallet makeover self-test:
 #
 #   Casberi/Casberi/Model/WalletFollowSuggest.swift   (compiled whole)
 #   Casberi/Casberi/Model/HoldingMoves.swift          (compiled whole, DefaultsWrite stubbed)
@@ -46,16 +46,16 @@ grep -q 'holdingsDayMoves' "$TREEMAP" \
 grep -q 'environment(\\.holdingsDayMoves' "$ROOM" \
   || { echo "✗ the Holdings box no longer hands the treemap its moves"; exit 1; }
 grep -q 'WalletRiskScale.shortFall' "$ROOM" \
-  || { echo "✗ a borrow's Positions row no longer says what it can bear (prd §1107)"; exit 1; }
-# A holding's alert menu left with Markets (prd §1529).
+  || { echo "✗ a borrow's Positions row no longer says what it can bear"; exit 1; }
+# A holding's alert menu left with Markets.
 ! grep -q 'walletHoldingAlertMenu\|PriceAlert' "$ROOM" \
-  || { echo "✗ a holding offers a price alert again — Markets is deleted (prd §1529)"; exit 1; }
+  || { echo "✗ a holding offers a price alert again — Markets is deleted"; exit 1; }
 grep -q 'fell below the' Casberi/Casberi/Model/WalletDeFi.swift && grep -q 'fell below the' Casberi/Casberi/Model/MorphoDeFi.swift \
   || { echo "✗ a borrow under your line but over the app's says 'close to liquidation' again"; exit 1; }
 grep -q 'HoldingMoves.note(owners:' "$INGEST" \
   || { echo "✗ the holdings read no longer notes moves per wallet — one wallet's read wipes another's"; exit 1; }
 grep -q 'needsYouGroup' "$ROOM" \
-  || { echo "✗ Home no longer leads with Needs you (prd §1111)"; exit 1; }
+  || { echo "✗ Home no longer leads with Needs you"; exit 1; }
 for f in Casberi/Casberi/Model/WalletDeFi.swift Casberi/Casberi/Model/MorphoDeFi.swift; do
   grep -q 'DeFiRisk.alertLine' "$f" \
     || { echo "✗ $f no longer notifies at your line (DeFiRisk.alertLine)"; exit 1; }
@@ -148,7 +148,7 @@ combined = HM.combine(HM.replacing([:], owners: ["0x1", "0x2"],
                                           (owner: "0x2", read: .init(symbol: "ETH", usd: 1000, change: -0.02))],
                                    now: now), now: now)
 check(abs((combined["ETH"] ?? 9) - 0.01) < 1e-9, "a token in two wallets is weighted by the combined dollars")
-// The day as one percent of the whole (prd §1815).
+// The day as one percent of the whole.
 let day = HoldingMoves.dayChange([(usd: 1020, move: 0.02), (usd: 1000, move: nil)])
 check(day.map { abs($0 - (2020.0 / 2000.0 - 1)) < 1e-9 } ?? false, "the day's change weighs each holding by its dollars, cash flat")
 check(HoldingMoves.dayChange([(usd: 500, move: nil)]) == nil, "no move read, no day's change")

@@ -32,7 +32,7 @@ enum ImportReceipt {
         guard count > 0 else { return }
         let ref = Corpus.importReceiptRef(source: source)
         // The row stands under its app's name, so it does not say the app
-        // again (prd §1863): "Imported 248 things" under Snapchat.
+        // again: "Imported 248 things" under Snapchat.
         let title = count == 1
             ? String(localized: "Imported 1 thing")
             : String(localized: "Imported \(count) things")

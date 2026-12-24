@@ -14,7 +14,7 @@ import Foundation
 /// (developers.zerion.io, `listWalletPositions`) but NOT yet exercised on device
 /// — this file was authored on a Linux box with no Xcode/simulator, so the
 /// field paths, the native-coin shape, and the Solana chain id are spec-derived,
-/// not observed. Mirrors the 1Claw precedent (prd §111): ship behind a probe,
+/// not observed. Mirrors the 1Claw precedent: ship behind a probe,
 /// re-measure before trusting. Run `-zerionProbe <address>` on a real wallet and
 /// compare its holdings against the treemap before relying on it.
 ///
@@ -45,14 +45,14 @@ enum ZerionAPI {
     static let networkFor: [String: String] = [
         "ethereum": "eth-mainnet", "base": "base-mainnet", "arbitrum": "arb-mainnet",
         "optimism": "opt-mainnet", "polygon": "matic-mainnet", "solana": "solana-mainnet",
-        // 2026-08-28 (prd §512). Zerion's own ids, read off `/v1/chains/` and checked
+        // 2026-08-28. Zerion's own ids, read off `/v1/chains/` and checked
         // against a live wallet on each (positions AND transactions), never
         // guessed from the display name: HyperEVM is `hyperevm` here while
         // Alchemy calls the same chain `hyperliquid-mainnet`, and the two
         // spellings sitting either side of one entry is exactly the drift this
         // table exists to hold.
         "hyperevm": "hyperliquid-mainnet", "monad": "monad-mainnet",
-        // 2026-09-16 (prd §788). `world` is Zerion's id for World Chain
+        // 2026-09-16. `world` is Zerion's id for World Chain
         // (`external_id` 0x1e0 = 480, the same answer `eth_chainId` gives), read
         // off `/v1/chains/` and checked against a live World App wallet:
         // positions (USDC, WLD, WETH, ORO…) AND transactions both came back
@@ -64,7 +64,7 @@ enum ZerionAPI {
         // the chain filter on a live wallet — which matters, because one id the
         // filter refuses 400s the call for EVERY wallet (Solana, 2026-07-19).
         "arc": "arc-mainnet",
-        // 2026-09-19 (prd §828). `robinhood` (`external_id` 0x1237 = 4663),
+        // 2026-09-19. `robinhood` (`external_id` 0x1237 = 4663),
         // read off `/v1/chains/` and checked against the user's own wallet:
         // positions came back PRICED (ETH 0.0031 = $8.10) with the filter
         // carrying it. This is the fix §826's Alchemy union could never be —
@@ -72,11 +72,11 @@ enum ZerionAPI {
         // price, the native coin included (25 rows, 0 priced, measured), so
         // that arm dropped every dollar at the `price > 0` guard.
         "robinhood": "robinhood-mainnet",
-        // 2026-09-17 (prd §810). `tempo` (`external_id` 0x1079 = 4217), read off
+        // 2026-09-17. `tempo` (`external_id` 0x1079 = 4217), read off
         // `/v1/chains/`; positions (USDC, pathUSD on a live Tempo wallet) and
         // transactions (dated) both came back with it in the chain filter.
         "tempo": "tempo-mainnet",
-        // 2026-10-15 (prd §1311). `plasma` (`external_id` 0x2611 = 9745), read
+        // 2026-10-15. `plasma` (`external_id` 0x2611 = 9745), read
         // off `/v1/chains/plasma` (positions and transactions both supported);
         // a live Plasma One account answered positions (WXPL priced, Plasma One
         // USD unpriced) and dated USDT0 transactions with it in the filter.
@@ -104,10 +104,10 @@ enum ZerionAPI {
         let owner: String
         /// The token's picture on Zerion's own CDN (`fungible_info.icon.url`),
         /// nil when Zerion lists none — junk mostly. Read into `TokenIconBook`
-        /// by the ingest (prd §931); the parser keeps only `cdn.zerion.io`.
+        /// by the ingest; the parser keeps only `cdn.zerion.io`.
         var iconURL: String? = nil
         /// The position's day change as a fraction (`changes.percent_1d`), for
-        /// the Holdings box's heat map (prd §1090). Nil when Zerion sends none.
+        /// the Holdings box's heat map. Nil when Zerion sends none.
         var change1d: Double? = nil
     }
 
@@ -122,7 +122,7 @@ enum ZerionAPI {
     /// The same read with the status it ended on (0 when nothing was asked
     /// or nothing answered), so a caller can tell a refusal from no reach.
     private static func dataRowsStatus(_ url: String, auth: String, ahead: Bool = false) async -> (rows: [[String: Any]]?, status: Int) {
-        // Through the lane (prd §934, §1722): three in flight, spaced, a
+        // Through the lane: three in flight, spaced, a
         // holdings read `ahead` of a transactions sweep, and a 429 waited out
         // rather than read as "unreached".
         var attempt = 0
@@ -161,14 +161,14 @@ enum ZerionAPI {
             }
             #if DEBUG
             // A refused read is invisible otherwise (nil is also "unreachable"),
-            // and the shared key's daily pool is small (prd §826): say the status.
+            // and the shared key's daily pool is small: say the status.
             if status != 200 { NSLog("[Casberi] zerion: HTTP %d for %@", status, url.prefix(90).description) }
             #endif
             json = body
             lastStatus = status
             break
         }
-        // **ONLY A 200 IS AN ANSWER (prd §1592).** Zerion answers a wallet it
+        // **ONLY A 200 IS AN ANSWER.** Zerion answers a wallet it
         // is still indexing with 202 and a partial or empty `data`; read as an
         // answer, your account stood empty beside its private balance until a
         // relaunch (user: "it shows my private balance but not my main").
@@ -217,8 +217,8 @@ enum ZerionAPI {
         // succeed, not just Solana wallets (an EVM-only address still 400s if
         // `solana` rides along in the filter list).
         //
-        // **THE FILTER IS AN OPTIMISATION, AND CORRECTNESS MAY NOT REST ON IT
-        // (prd §825).** One id this endpoint refuses 400s the call for EVERY
+        // **THE FILTER IS AN OPTIMISATION, AND CORRECTNESS MAY NOT REST ON IT.**
+        // One id this endpoint refuses 400s the call for EVERY
         // wallet on EVERY chain — the Solana lesson above, and the shape that
         // makes each newly mapped chain a loaded gun pointed at the whole
         // room's money. Two changes close it: the list is now built from the
@@ -237,7 +237,7 @@ enum ZerionAPI {
         let stem = "https://api.zerion.io/v1/wallets/\(encoded)/positions/?\(base)"
 
         // The number the person is looking at goes before every transactions
-        // sweep queued on the lane (prd §1722).
+        // sweep queued on the lane.
         var rows: [[String: Any]]?
         var refused = false
         if !ids.isEmpty {
@@ -252,7 +252,7 @@ enum ZerionAPI {
             // times it fired it failed too, because a read that timed out
             // through Tor times out again, at a second round trip and a
             // second request from the day's pool. A refused chain id is the
-            // one failure asking without the filter can answer (prd §825).
+            // one failure asking without the filter can answer.
             rows = await dataRows(stem, auth: auth, ahead: true)
             if WalletPerf.logs { NSLog("walletPerf| zerionRetry %@", rows == nil ? "failed too" : "answered") }
         } else if rows == nil, ids.isEmpty { rows = await dataRows(stem, auth: auth, ahead: true) }
@@ -267,7 +267,7 @@ enum ZerionAPI {
             if let flags = attrs["flags"] as? [String: Any],
                flags["is_trash"] as? Bool == true { continue }
 
-            // ZERION'S OWN "don't count this" FLAG (prd §851). `displayable` is
+            // ZERION'S OWN "don't count this" FLAG. `displayable` is
             // REQUIRED in Zerion's schema and described as whether the position
             // "should be displayable AND CALCULATED IN THE WALLET" — a
             // different axis from `is_trash`, and it was being ignored, so a
@@ -277,7 +277,7 @@ enum ZerionAPI {
             // only honoured on an explicit `true`. Absent or unreadable keeps
             // the position: a total that silently drops real money is worse
             // than one that includes something Zerion would have hidden, and a
-            // missing key must never be read as a verdict (§83).
+            // missing key must never be read as a verdict.
             if let flags = attrs["flags"] as? [String: Any],
                flags["displayable"] as? Bool == false { continue }
 
@@ -303,7 +303,7 @@ enum ZerionAPI {
 
             // `price` is OPTIONAL in Zerion's schema; `value` (the position's
             // worth in the requested currency) is the sibling it publishes
-            // alongside it, and we were ignoring it (prd §851). An unpriced
+            // alongside it, and we were ignoring it. An unpriced
             // position falls to the DeFiLlama backstop and, failing that, is
             // DROPPED by `WalletIngest` — so a position Zerion had already
             // valued could leave the total on a third party's miss.
@@ -500,7 +500,7 @@ enum ZerionAPI {
         /// them differently.
         let valueUSD: Double?
         /// What the whole TRANSACTION cost in gas, in USD — Zerion's own
-        /// `attributes.fee.value` (prd §1476, Spending's Fees row). One
+        /// `attributes.fee.value` (Spending's Fees row). One
         /// figure per transaction, carried on every leg of it; nil when
         /// Zerion priced no fee (a sponsored operation, an unpriced coin).
         let feeUSD: Double?
@@ -515,7 +515,7 @@ enum ZerionAPI {
     /// `filter[chain_ids]` quirk); Solana activity is untouched, still riding
     /// `SolanaActivity`'s Alchemy calls (cheap already — 2 requests/wallet).
     /// `networks` scopes the chain filter exactly as it does for `holdings` —
-    /// and for the same reason (prd §825).
+    /// and for the same reason.
     static func transactions(address: String, networks: Set<String> = []) async -> [Transfer]? {
         // THE DEMO REACHES NOTHING (2026-08-12). Gated at the network
         // boundary, not at a caller: holdings are read from `WalletWatch
@@ -652,7 +652,7 @@ enum ZerionAPI {
         }
         let priced = holdings.filter { $0.price != nil }.count
         let pictured = holdings.filter { $0.iconURL != nil }.count
-        var out = [String(format: "Zerion probe: %d holding(s), %d priced, %d unpriced, %d with a picture (prd §931); book holds %d",
+        var out = [String(format: "Zerion probe: %d holding(s), %d priced, %d unpriced, %d with a picture; book holds %d",
                           holdings.count, priced, holdings.count - priced, pictured,
                           TokenIconBook.all().count)]
         for h in holdings.prefix(15) {

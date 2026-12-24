@@ -9,7 +9,7 @@ enum NavigateIntent {
     case source(String)
     case kind(ThingKind)
     /// A room AND a half of it — "show my X replies", "open my Instagram
-    /// saves" (2026-08-05, prd §307).
+    /// saves" (2026-08-05).
     ///
     /// The pair is the point. `FeedFilter` has carried both a `source` and a
     /// `tag` since it existed, and nothing could ever set them together: a

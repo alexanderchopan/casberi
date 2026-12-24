@@ -39,7 +39,7 @@ enum CounterpartyRetitle {
     /// the string. The original wrote the delimiter search as safe because "the
     /// only ' from '/' to '/' on ' in a wallet title is that clause" — true when
     /// transfers were the only things carrying `counterpartyAddress`, and false
-    /// since approvals started carrying it too (prd §84, 2026-07-16). Naming an
+    /// since approvals started carrying it too (2026-07-16). Naming an
     /// approval's spender ran the blind search over "Approved Uniswap to spend
     /// unlimited USDC through Permit2", matched the `to` in "to spend", and
     /// saved "Approved Uniswap to Mom" — losing the asset, the amount and the

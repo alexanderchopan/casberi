@@ -16,13 +16,13 @@ import Foundation
 ///   borrow. The collateral sits in the safe you watch, already in the
 ///   Wallet's number, so this is NEVER counted.
 /// - **Rocket Money** — the accounts it tracks, each with its balance, a
-///   card's or loan's as owed words (§1704, UNMEASURED). Never counted.
+///   card's or loan's as owed words (UNMEASURED). Never counted.
 ///
-/// Railgun's two public doors (§1705) and 0xBow's private money (§1702) left
-/// with their picks (prd §1738): both are Holdings' Private section's.
+/// Railgun's two public doors and 0xBow's private money left
+/// with their picks: both are Holdings' Private section's.
 ///
 /// Every reading is the app's own, kept as its read left it
-/// (`UserDefaults`, JSON); the demo holds its own (§483: it reads nothing).
+/// (`UserDefaults`, JSON); the demo holds its own (it reads nothing).
 /// `wallet-total-audit.py` rule §1703 fails any of them reaching the
 /// Wallet's number. `seat-holdings-selftest.sh` holds the compositions.
 enum SeatHoldings {
@@ -74,7 +74,7 @@ enum SeatHoldings {
         }
     }
 
-    // MARK: - Privacy.com: a card's limit (UNMEASURED, prd §780b)
+    // MARK: - Privacy.com: a card's limit (UNMEASURED)
 
     /// One card as `GET /v1/cards` describes it. UNMEASURED: the field names
     /// are Privacy's published ones (`token`, `last_four`, `memo`, `state`,
@@ -142,10 +142,10 @@ enum SeatHoldings {
         }
     }
 
-    // MARK: - Rocket Money: the accounts it tracks (UNMEASURED, prd §780b)
+    // MARK: - Rocket Money: the accounts it tracks (UNMEASURED)
 
     /// One account Rocket Money tracks, as its accounts read hands it over.
-    /// UNMEASURED (prd §780b): the operation that carries them is whichever
+    /// UNMEASURED: the operation that carries them is whichever
     /// the live page was seen to send (`RocketMoneyIngest.accountOperations`),
     /// and its field names are conventions `LooseJSON` tries, never observed.
     struct RocketAccount: Equatable, Sendable {
@@ -158,7 +158,7 @@ enum SeatHoldings {
         var closed: Bool = false
     }
 
-    /// A balance on a credit card or a loan is OWED, never held (§1078), so
+    /// A balance on a credit card or a loan is OWED, never held, so
     /// it is stated in words and sized as nothing.
     static func rocketOwes(_ kind: String?) -> Bool {
         guard let kind else { return false }

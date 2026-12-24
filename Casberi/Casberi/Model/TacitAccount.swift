@@ -11,7 +11,7 @@ import Observation
 ///
 /// **What stays when it is closed is the last reading, with its date:** the
 /// two addresses and each network's amount. Nothing in it can spend, and the
-/// Wallet counts it as it counts a wallet it could not reach (prd §825).
+/// Wallet counts it as it counts a wallet it could not reach.
 @MainActor
 @Observable
 final class TacitAccount {
@@ -74,7 +74,7 @@ final class TacitAccount {
         /// private from there by a send. nil when not read.
         var accountTAC: Double? = nil
         /// TAC held privately in Tacit's DeFi pool, wTAC a farm paid
-        /// included (prd §2006); nil when not read whole.
+        /// included; nil when not read whole.
         var defiTAC: Double? = nil
         /// Every other coin the DeFi pool holds for you, by name ("ETH",
         /// "USD"): what leaving a farm paid back. Nil when not read.
@@ -92,26 +92,26 @@ final class TacitAccount {
         /// `earnedSince`, the first reading that knew a rate.
         var earnedTAC: Double? = nil
         /// How many notes the Tacit chain holds at the last reading: the
-        /// crowd a send from it hides in (How hidden, prd §1983).
+        /// crowd a send from it hides in (How hidden).
         var chainNotes: Int? = nil
         var earnedSince: Date? = nil
         /// The network `receive` belongs to: each network has its own
-        /// deposit address, and Receive says which one it shows (prd §1988).
+        /// deposit address, and Receive says which one it shows.
         /// Nil on a reading kept before it was recorded.
         var receiveNetwork: String? = nil
-        /// Your farm positions (prd §1993); nil when they were not read.
+        /// Your farm positions; nil when they were not read.
         var farmed: [TacitFarms.Position]? = nil
-        /// **WHAT A SHARE WAS WORTH, A DAY APART (prd §1999).** The Tacit
+        /// **WHAT A SHARE WAS WORTH, A DAY APART.** The Tacit
         /// chain's share price as read, one mark a day at most, the last 31
         /// days: the rate is today's price against the oldest. Nil on a
         /// reading kept before it was recorded.
         var rateMarks: [RateMark]? = nil
         /// When the Tacit chain was last read whole: a later reading's rise
-        /// in shares is measured from it (prd §2037). Nil on a reading kept
+        /// in shares is measured from it. Nil on a reading kept
         /// before it was recorded, or one whose chain read has not answered.
         var chainAsOf: Date? = nil
 
-        /// **TACIT'S RATE, WHAT IT EARNED (prd §1999):** the share price now
+        /// **TACIT'S RATE, WHAT IT EARNED:** the share price now
         /// against the oldest mark at least a day old, a year's worth. A
         /// share is the pool over the shares, so only the chain's fees move
         /// it; a deposit or a withdrawal, anyone's, does not. Nil under a day
@@ -156,7 +156,7 @@ final class TacitAccount {
         }
     }
 
-    /// The Tacit chain's share price at one reading (prd §1999).
+    /// The Tacit chain's share price at one reading.
     struct RateMark: Codable, Equatable {
         let at: Date
         let rate: Double
@@ -175,16 +175,16 @@ final class TacitAccount {
     private var liveCoinPrices: [String: Double] = [:]
     private var liveTacMove: Double?
 
-    // MARK: - The Tacit chain's rate (prd §2002)
+    // MARK: - The Tacit chain's rate
 
-    /// **WHAT A SHARE EARNED, THE LAST 30 DAYS (prd §2002; user, 2026-11-28:
+    /// **WHAT A SHARE EARNED, THE LAST 30 DAYS (user, 2026-11-28:
     /// "i can't tell what it'll earn b/c it doesn't say the rate").** The
     /// Tacit chain's contract on Ethereum holds its pool and its shares; a
     /// share is the pool over the shares, each with the contract's virtual 1
     /// TAC, so only the chain's fees move it. Read now and 216,000 blocks
     /// back (an archive read, as Olla's rate), a year's worth: what it
     /// earned, never a promise, for anyone, open or not. Nil where the node
-    /// keeps no history; then the marks this phone kept (§1999) stand in.
+    /// keeps no history; then the marks this phone kept stand in.
     private(set) var chainYield: Double?
     private var chainYieldAt: Date?
 
@@ -248,7 +248,7 @@ final class TacitAccount {
 
     var phase: Phase { DemoMode.isActive ? .open : livePhase }
     var reading: Reading? { DemoMode.isActive ? Self.demoReading : liveReading }
-    /// **ONE RULE FOR "YOU HAVE TACIT" (prd §1984):** a reading, and a
+    /// **ONE RULE FOR "YOU HAVE TACIT":** a reading, and a
     /// co-signer to open it. Every Move list asks this, never its own.
     var connected: Bool { reading != nil && (!YourAccountFacts.coSigners.isEmpty || DemoMode.isActive) }
     /// Dollars per ETH, as last priced; nil until a price has answered.
@@ -261,7 +261,7 @@ final class TacitAccount {
     private static let farmsKey = "tacit.farms.v1"
     private var liveFarms: TacitFarms.Reading?
 
-    /// Tacit's farms as last read (prd §1993): public facts, kept between
+    /// Tacit's farms as last read: public facts, kept between
     /// launches, read again each time the account opens.
     var farms: TacitFarms.Reading? { DemoMode.isActive ? TacitFarms.demo : liveFarms }
 
@@ -358,13 +358,13 @@ final class TacitAccount {
         let readsAgain: Bool
     }
 
-    /// The parts of the last open that did not answer (prd §2037): the rest
+    /// The parts of the last open that did not answer: the rest
     /// was read, so the account is open, and these lines stand on older
     /// figures or none.
     enum Part: Hashable { case chain, defi, publicTAC }
     private(set) var missed: Set<Part> = []
 
-    /// **ONE LINE, MOST URGENT FIRST (prd §2033, §2037; user, 2026-12-02):**
+    /// **ONE LINE, MOST URGENT FIRST (user, 2026-12-02):**
     /// a read under way; a failure; the parts a read missed; else how old
     /// the reading is, once it is over an hour, and past three days that it
     /// is no longer in your total. Nil with nothing to say.
@@ -425,7 +425,7 @@ final class TacitAccount {
     /// and my balance says 0").** A reconnect starts from nothing, and the
     /// pools, read first, hold no ETH: the place summed to $0 for the
     /// minutes the chain took. While your TAC has never been read and a read
-    /// is under way, or the chain read failed, the place is unpriced (§83).
+    /// is under way, or the chain read failed, the place is unpriced.
     var tacUnread: Bool {
         guard !DemoMode.isActive, let reading, reading.privateTACAll == nil else { return false }
         return isBusy || missed.contains(.chain)
@@ -447,7 +447,7 @@ final class TacitAccount {
         return DemoMode.isActive || Date.now.timeIntervalSince(reading.asOf) < Self.countsFor
     }
 
-    /// **AN OLD READING STAYS, DATED (prd §2037, retiring §2033's three-day
+    /// **AN OLD READING STAYS, DATED (retiring §2033's three-day
     /// vanishing):** Holdings and Home draw Tacit's place for any reading of
     /// yours, a read under way or a failure; only the totals stop at three
     /// days (`countedUSD`).
@@ -486,7 +486,7 @@ final class TacitAccount {
     /// A DeFi pool coin in dollars: Tacit's USD, USDC and USDT at a dollar,
     /// wTAC at TAC's price (it unwraps one for one), cBTC at Bitcoin's and
     /// wstETH at its own, both from the wallet's mainnet prices; SPX and any
-    /// other coin stand as amounts, never a guess (prd §2006, §2031).
+    /// other coin stand as amounts, never a guess.
     func usd(coin: String, _ amount: Double) -> Double? {
         switch coin {
         case "USD", "USDC", "USDT", "DAI": amount
@@ -538,8 +538,8 @@ final class TacitAccount {
 
     /// Asks `coSigner`'s wallet for Tacit's signature, opens the account it
     /// makes and reads it. A cancelled ask leaves the page as it was.
-    /// `forMove`: a send waits on the open account, not on its balances
-    /// (prd §2044), so the reads wait until `readAfterMove`.
+    /// `forMove`: a send waits on the open account, not on its balances,
+    /// so the reads wait until `readAfterMove`.
     func open(coSigner: String, forMove: Bool = false) async {
         guard !DemoMode.isActive, livePhase != .connecting, livePhase != .signing, livePhase != .reading else { return }
         // The reads go through Tor on iOS, and a cold start takes about a
@@ -662,7 +662,7 @@ final class TacitAccount {
     }
 
     /// The DeFi read into a reading: every coin it names when the page says
-    /// them (prd §2006), its cTAC alone from a page built before.
+    /// them, its cTAC alone from a page built before.
     static func apply(_ defi: TacitEngineWire.DefiReading, to reading: inout Reading) {
         if let held = defi.held {
             let coins = TacitFarms.coins(held)
@@ -673,7 +673,7 @@ final class TacitAccount {
         }
     }
 
-    /// Tacit's farms, read for anyone; kept as they answer (prd §1993).
+    /// Tacit's farms, read for anyone; kept as they answer.
     func readFarms() async {
         guard !DemoMode.isActive, let farms = await TacitPocket.farms() else { return }
         liveFarms = farms
@@ -707,7 +707,7 @@ final class TacitAccount {
         takeChain(chain, coSigner: coSigner.lowercased(), noticing: false)
     }
 
-    // MARK: - Money someone sent you (prd §2037)
+    // MARK: - Money someone sent you
 
     /// **A RISE YOUR OWN MOVES DO NOT EXPLAIN IS A PAYMENT IN (user,
     /// 2026-12-02, of "no notification when someone pays you").** Tacit
@@ -774,7 +774,7 @@ final class TacitAccount {
             r.earnedTAC = (r.earnedTAC ?? 0) + before * (rate - was)
         }
         if r.earnedSince == nil { r.earnedSince = .now }
-        // **THE FIRST MARK, FROM WHAT WAS EARNED (prd §1999).** A reading
+        // **THE FIRST MARK, FROM WHAT WAS EARNED.** A reading
         // kept before marks were recorded holds the TAC its shares earned
         // since `earnedSince`: the price then was the price now less what
         // each share earned, exact while the shares were not changed.
@@ -797,7 +797,7 @@ final class TacitAccount {
     }
 
     /// Your public TAC again, in your co-signer's wallet and your Casberi
-    /// account: two balance reads, no key (after back to public, §1977).
+    /// account: two balance reads, no key (after back to public).
     func readPublic() async {
         guard !DemoMode.isActive, let me = liveReading?.coSigner else { return }
         if let tac = await Self.readTrying({ await TacitPocket.publicTAC(of: me) }) { update(me) { $0.publicTAC = tac } }
@@ -860,8 +860,8 @@ final class TacitAccount {
         return PrivateCost(usd: usd, parts: [])
     }
 
-    /// The DeFi pool and your farm positions again, after a farm was left
-    /// (prd §2006): what it paid back, and the position gone.
+    /// The DeFi pool and your farm positions again, after a farm was left:
+    /// what it paid back, and the position gone.
     func readDefiAndFarms(coSigner: String) async {
         guard !DemoMode.isActive, TacitEngine.shared.isOpen else { return }
         let me = coSigner.lowercased()
@@ -938,7 +938,7 @@ final class TacitAccount {
         priceReadAt = .now
         // `MainnetPrices` answers by LOWERCASE mainnet symbol: asking for
         // "ETH" and reading ["ETH"] found nothing, so private ETH was never
-        // priced (prd §2031).
+        // priced.
         let mint = (network: "eth-mainnet", contract: TacitPocket.tacToken)
         // The mainnet prices and TAC's are asked at once.
         async let tacAsked = DefiLlamaPrices.prices(for: [mint])["\(mint.network)|\(mint.contract)"]
@@ -970,7 +970,7 @@ final class TacitAccount {
     /// A sample reading counts as yours on a simulator with no co-signer.
     @ObservationIgnored private var sampleIsMine = false
 
-    /// `-tacitSample dated|stale|missed|paid` (prd §2037): the TAC-only
+    /// `-tacitSample dated|stale|missed|paid`: the TAC-only
     /// sample read 2 or 5 days ago, with the chain and DeFi pool unread, or
     /// a chain reading whose shares rose by 25 TAC an hour after the last.
     private func sampleStates(_ raw: String) {

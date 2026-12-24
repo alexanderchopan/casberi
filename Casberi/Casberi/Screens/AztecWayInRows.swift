@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **THE WAY INTO AZTEC, AS STEPS (prd §1820).** Under Move's sentence when
+/// **THE WAY INTO AZTEC, AS STEPS.** Under Move's sentence when
 /// Shield will not take the deposit yet: Add a co-signer, Reach a score of
 /// 20, Send through Shield. A step done wears the confirm check and its
 /// fact; the next one Aztec's ink; the rest wait in grey. The rows of a
@@ -49,7 +49,7 @@ struct AztecWayInRows: View {
     }
 }
 
-/// **YOUR SCORE, UNDER HUMAN PASSPORT'S PAGE (prd §1820).** While the page
+/// **YOUR SCORE, UNDER HUMAN PASSPORT'S PAGE.** While the page
 /// is open, Shield is asked for your co-signer's score every few seconds
 /// (its public eligibility read, the one Move already asks), so you know
 /// when to stop: "12 of 20" in the attention ink, then the confirm ink and
@@ -92,7 +92,7 @@ struct PassportScoreBand: View {
 
     private func watch() async {
         #if DEBUG
-        // The way-in sample counts up by itself, asking nobody (prd §1820).
+        // The way-in sample counts up by itself, asking nobody.
         if let sample = UserDefaults.standard.string(forKey: "aztecWayInSample"), let start = Int(sample) {
             score = start
             while !Task.isCancelled, (score ?? 0) < threshold {

@@ -8,12 +8,12 @@ import SwiftUI
 /// seven glyph sizes (9, 10, 11, 12, 13, 14 and a text rung) on rows a person
 /// moves between in two taps. This is the one anatomy: an optional leading
 /// mark, a title, an optional quiet line under it, an optional trailing fact,
-/// (the chevron is deleted, prd §1272).
+/// (the chevron is deleted).
 ///
 /// It draws NO padding and NO background — a List row, a room card and a
 /// sheet each own their own insets, and a template that guessed would be
 /// overridden at every call site. It does hold ONE height: the feed row's
-/// 44pt head (prd §1482), the tap minimum, so no push row is shorter than
+/// 44pt head, the tap minimum, so no push row is shorter than
 /// the row beside it.
 ///
 /// Titles are `Text`, never `String`, so a literal stays localizable and a
@@ -30,7 +30,7 @@ struct DSPushRowLabel<Leading: View, Trailing: View>: View {
     var subtitle: Text? = nil
     var fact: Text? = nil
     /// The fact's ink — tertiary for a fact, the verb's own ink when the
-    /// fact IS the row's verb (prd §746).
+    /// fact IS the row's verb.
     var factTone: Color = DS.textTertiary
     var subtitleTone: Color = DS.textTertiary
     var tint: Color = DS.textPrimary
@@ -45,8 +45,8 @@ struct DSPushRowLabel<Leading: View, Trailing: View>: View {
     @ViewBuilder let leading: () -> Leading
     /// A control at the row's end, after the fact. Empty by default.
     @ViewBuilder let trailing: () -> Trailing
-    /// Where rows are titles alone (Activity, prd §1497) a name is one line,
-    /// as every row beside it is (§1818).
+    /// Where rows are titles alone (Activity) a name is one line,
+    /// as every row beside it is.
     @Environment(\.dsTitleOnly) private var titleOnly
     @Environment(\.dsThread) private var thread
     @Environment(\.dsThreadInside) private var inside
@@ -129,7 +129,7 @@ struct DSPushRowLabel<Leading: View, Trailing: View>: View {
                         .dsText(.subhead15)
                         .foregroundStyle(subtitleTone)
                         // One line under a one-line name (Activity's app
-                        // rows, prd §1840).
+                        // rows).
                         .lineLimit(titleOnly ? 1 : nil)
                         .fixedSize(horizontal: false, vertical: !titleOnly)
                 }
@@ -137,16 +137,16 @@ struct DSPushRowLabel<Leading: View, Trailing: View>: View {
             .layoutPriority(1)
             Spacer(minLength: DS.Space.s2)
             DSPushRowTrail(fact: fact, factTone: factTone, busy: busy, opens: opens)
-                // One line of name gives the fact its width first (prd §1818):
+                // One line of name gives the fact its width first:
                 // "+12" drew as an ellipsis beside a long name.
                 .fixedSize(horizontal: factFits || titleOnly, vertical: false)
             trailing()
         }
-        // **NO SHORTER THAN A FINGER (prd §1482):** the feed row's head
+        // **NO SHORTER THAN A FINGER:** the feed row's head
         // (`DSFeed.headHeight`), so a row with no line stands as tall as
         // one with, and a list of both keeps one pitch.
         // Where rows are titles alone (Home, Activity) the pitch is the
-        // ledger's 40 (prd §1955, user: "make the rows on home be the same
+        // ledger's 40 (user: "make the rows on home be the same
         // height as those in holdings").
         .frame(minHeight: DSFeed.headHeight)
         .contentShape(Rectangle())
@@ -214,7 +214,7 @@ struct DSPushRowTrail: View {
                     .foregroundStyle(factTone)
                     .accessibilityHidden(true)
             }
-            // NO CHEVRON (prd §1272, user: "lets continue going through the
+            // NO CHEVRON (user: "lets continue going through the
             // list"): a Feed row is its own door, so a row in any list draws
             // none; `opens` stays the row's meaning for VoiceOver and its
             // callers. A door OUT of the app still names itself with its
@@ -290,7 +290,7 @@ extension DSPushRow where Leading == EmptyView {
 
 /// A count-link: "See all 128 ›" beside a section label or under a list.
 /// Eight hand-drawn copies at five chevron sizes before §715. A door is grey
-/// with its chevron (prd §1385): the tint it wore read as a pick.
+/// with its chevron: the tint it wore read as a pick.
 struct DSMoreLink: View {
     let title: Text
     var tint: Color = DS.textSecondary

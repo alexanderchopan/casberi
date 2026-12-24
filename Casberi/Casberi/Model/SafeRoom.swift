@@ -316,8 +316,7 @@ struct SafeRoom: Equatable {
     /// there is one — the shape of news nothing else in this app carries:
     /// somebody else is waiting on a decision only you can make. Fully-signed
     /// leads next, because it is an act rather than a wait.
-    /// WHICH TRANSACTIONS THE HEAD IS ABOUT — decided ONCE, read twice
-    /// (prd §585).
+    /// WHICH TRANSACTIONS THE HEAD IS ABOUT — decided ONCE, read twice.
     ///
     /// `headline` and `lede` both open on the same ladder (awaiting you, then
     /// ready, then pending), which is §349's trouble-leads rule: one signature

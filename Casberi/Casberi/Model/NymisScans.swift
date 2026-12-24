@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// **THE SCANS AND WHAT THEY READ (prd §1701, §1701a, §1701c).** `NymisScan` is the
+/// **THE SCANS AND WHAT THEY READ.** `NymisScan` is the
 /// shape; this is the clock and the shelf: a tap asks Nymis's API for a scan,
 /// a poll follows it while the app is open, and the reading is kept on this
 /// phone (Nymis keeps a result 30 minutes). Device-only, never synced: what a
@@ -17,7 +17,7 @@ import Observation
 ///
 /// A scan starts from a tap only (`scan(_:)`: the Scan control, Scan again
 /// and the `-nymisScan` probe). It once also ran on its own when your
-/// account's first transaction landed (§1744); the person ruled that out
+/// account's first transaction landed; the person ruled that out
 /// (2026-12-08): an address goes to Nymis when you send it, never unasked.
 /// `nymis-selftest.sh` holds the caller list.
 @MainActor @Observable
@@ -60,16 +60,16 @@ final class NymisScans {
     /// crash reports and analytics).
     @ObservationIgnored private var tokens: [String: String] = [:]
     @ObservationIgnored private var poll: Task<Void, Never>?
-    /// Address key → the poll waiting on Nymis's summaries (§1701c).
+    /// Address key → the poll waiting on Nymis's summaries.
     @ObservationIgnored private var summaryFollow: [String: Task<Void, Never>] = [:]
 
     static let readingsKey = "nymis.readings.v2"
-    /// v1 held the scraped page's shape (§1701 item 5), which no longer decodes.
+    /// v1 held the scraped page's shape, which no longer decodes.
     static let retiredKeys = ["nymis.readings.v1", "nymis.running.v1", "nymis.auto.v1"]
     static let runningKey = "nymis.running.v2"
     /// Past this a scan that never finished is called failed rather than
     /// polled forever; under Nymis's 30-minute reuse window, so asking again
-    /// with the same key always reattaches (Nymis: 25 minutes, §1701d).
+    /// with the same key always reattaches (Nymis: 25 minutes).
     static let giveUp: TimeInterval = NymisScan.maxAge
     /// Nymis: while summaries are pending, every 5 seconds for at most 30.
     static let summaryEvery: Duration = .seconds(5)
@@ -196,7 +196,7 @@ final class NymisScans {
         case .read(var reading, let summaryPending):
             if reading.scanID == nil { reading.scanID = run.scanID }
             // The findings stand at once; Nymis's summaries follow on the
-            // same scan's poll (§1701c). A cached reply hands no token, so
+            // same scan's poll. A cached reply hands no token, so
             // whatever summaries it carried are all there are.
             let token = tokens[key]
             finish(key, reading)
@@ -226,7 +226,7 @@ final class NymisScans {
         }
     }
 
-    /// Nymis writes its summaries after scoring (§1701c): the same scan is
+    /// Nymis writes its summaries after scoring: the same scan is
     /// polled every 5 s for at most 30 s, stopping at `ready` or
     /// `unavailable`. Read-only, and never asks for another scan. The token
     /// stays in this task's memory.

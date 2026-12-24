@@ -198,7 +198,7 @@ struct CompanyQuote: Hashable, Sendable {
 /// look, not watched, so nothing polls it. Two keyless public feeds: Nasdaq's
 /// quote API for stocks (price and cap in two calls) and CoinPaprika's ticker
 /// for coins. A read that fails leaves no quote, and the row says nothing
-/// rather than a stale or invented figure (§83).
+/// rather than a stale or invented figure.
 @MainActor @Observable
 final class CompanyQuotes {
     static let shared = CompanyQuotes()
@@ -207,7 +207,7 @@ final class CompanyQuotes {
     private var inFlight: Set<String> = []
     private static let freshFor: TimeInterval = 600
 
-    /// The demo's quotes (prd §1082): sample prices near the real ones for
+    /// The demo's quotes: sample prices near the real ones for
     /// the names a viewer would know, a fixed sample for the rest, and a day
     /// move from the ticker itself — the same every launch, never a network
     /// read, so Markets' index and its heat map draw in the demo as they do

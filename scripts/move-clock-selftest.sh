@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Move's stage clock (prd §1602): where a send's time went, from the tap to
+# Move's stage clock: where a send's time went, from the tap to
 # landing. A clock that drops a stage, double-counts one, or counts from the
 # wrong instant sends the next speed pass at the wrong stage, and every number
 # on the receipt still looks plausible.
@@ -40,7 +40,7 @@ check(d.spans(until: at(5)).map(\.seconds) == [2, 3], "a stage entered again add
 
 check(MoveClock.seconds(9.94) == "9.9s" && MoveClock.seconds(10.4) == "10s", "tenths under ten seconds, then whole")
 
-// prd §1605: each stage's requests are the ones that began in it.
+// each stage's requests are the ones that began in it.
 let trips = [MoveClock.Trip(start: at(0.1), seconds: 0.9), MoveClock.Trip(start: at(0.5), seconds: 1.4),
              MoveClock.Trip(start: at(40.2), seconds: 0.6)]
 let counted = c.words(until: at(45), trips: trips, retries: [at(1.0)])
@@ -61,7 +61,7 @@ xcrun swiftc -O "$SRC" "$work/main.swift" -o "$work/t" 2>&1 | grep -v "^$" || tr
 grep -qF 'clock = MoveClock()' "$MOVE" || fail "the clock does not start at the tap"
 grep -qF 'clock?.enter(Self.clockMark(s))' "$MOVE" || fail "the clock does not follow the stages"
 grep -qF 'if BuildChannel.isPreRelease, outcome != nil {' "$MOVE" || fail "the receipt's timing is not pre-release only"
-grep -qF 'IngestSupport.$tripLog.withValue(tripLog)' "$MOVE" || fail "the send's requests are not counted (prd §1605)"
+grep -qF 'IngestSupport.$tripLog.withValue(tripLog)' "$MOVE" || fail "the send's requests are not counted"
 
 mutate() {
   local why="$1" expr="$2"

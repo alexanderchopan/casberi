@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotosUI
 
-/// THE NOTE CAPTURE SHEET (prd §969, 2026-09-28) — the one place in the app you WRITE.
+/// THE NOTE CAPTURE SHEET (2026-09-28) — the one place in the app you WRITE.
 ///
 /// §26 ruled that Casberi does not author: typed composer text never saves,
 /// content is never editable, "if a real quick-jot itch emerges, it becomes a
@@ -14,7 +14,7 @@ import PhotosUI
 ///
 /// **Two verbs, one outcome.** Pulling the sheet down or pressing Done KEEPS
 /// the note — it lands under `You` as a note thing, the same row a note
-/// shared in from Apple Notes gets (§230a), so it stands in the Notes room.
+/// shared in from Apple Notes gets, so it stands in the Notes room.
 /// Share hands the same words to the system share sheet, where Apple Notes'
 /// extension (the only real door into Notes — it has no compose URL),
 /// Messages, Mail and Obsidian take them; the note is kept regardless, so
@@ -37,12 +37,12 @@ import PhotosUI
 /// records; no sheet holds both. Holding the room's New tile lands here
 /// recording (`ShellChrome.noteVoiceOnOpen`).
 ///
-/// **Kept whole (prd §972).** Stop waits up to a second for the recognizer's
+/// **Kept whole.** Stop waits up to a second for the recognizer's
 /// last words, the audio is stored once, and a call that takes the mic or a
 /// sheet closed by another path keeps what was recorded. A voice note's
 /// source is `You`, like every note here; there is no "Voice" room.
 ///
-/// **A note can hold ONE picture (prd §974).** The band's photo disc opens
+/// **A note can hold ONE picture.** The band's photo disc opens
 /// the system picker; the picked picture is drawn above the words, in the
 /// lead's well, the way the sheet under the note draws it (`NoteEntryPhoto`).
 /// It is stored on the note in `previewImageData` at the app's one stored
@@ -54,7 +54,7 @@ import PhotosUI
 /// with one attached the wide key says Done, and while recording the disc
 /// is greyed, because a voice note is its audio.
 ///
-/// **A note of yours EDITS (prd §981, superseding §969's "never opened for
+/// **A note of yours EDITS (superseding §969's "never opened for
 /// editing again").** The sheet's Edit disc (`Verb.Action.edit`) raises this
 /// sheet over the note it came from: its words in the field, its picture in
 /// the well. Closing it writes the change onto the SAME thing — its day, its
@@ -64,7 +64,7 @@ import PhotosUI
 /// The wide key never offers Record while editing, because a recording is a
 /// new note and this sheet is changing an old one.
 ///
-/// **A checklist, a scan and a link (prd §982).** The band's checklist key
+/// **A checklist, a scan and a link.** The band's checklist key
 /// turns the last line into an item (`○ `) or back, Return continues the
 /// list and Return on an empty item ends it (`NoteChecklist`); the note keeps
 /// items as `- [ ]`, which its sheet draws as circles you tick. The photo
@@ -73,7 +73,7 @@ import PhotosUI
 /// kept with the note), and Link something you keep, which writes
 /// `[[its title]]` into the words.
 ///
-/// **A note is ONE PAGE (prd §1099, superseding §983 item 4's page with three
+/// **A note is ONE PAGE (superseding §983 item 4's page with three
 /// keys).** A tap on a note of yours opens it here, not on a reading sheet
 /// whose Edit then opened here: the note stands as its page — the title, the
 /// words, a list's circles you tick — and a tap on the words brings the
@@ -95,22 +95,22 @@ struct NoteCaptureSheet: View {
     let onLand: (Thing) -> Void
 
     @State private var draft = ""
-    /// The list's last box just ticked (prd §1193): "All done" for a beat.
+    /// The list's last box just ticked: "All done" for a beat.
     @State private var allDone = false
-    /// Which line has the keyboard (prd §983): the title, or the words
+    /// Which line has the keyboard: the title, or the words
     /// under it. Two fields over ONE `draft` — see `titleText`.
     @FocusState private var field: NoteField?
     private enum NoteField: Hashable { case title }
-    /// The sheet's own mic (prd §971), never the composer's.
+    /// The sheet's own mic, never the composer's.
     @State private var voice = VoiceCapture()
-    /// Stop was pressed and the recording is being kept (prd §972): the
+    /// Stop was pressed and the recording is being kept: the
     /// recognizer gets up to a second for its last words, and a second tap in
     /// that second must not keep the recording twice.
     @State private var stopping = false
-    /// Bumped when Record meets a refused microphone (prd §973): the key
+    /// Bumped when Record meets a refused microphone: the key
     /// shakes and the phone says so, the app's feel for a failure you caused.
     @State private var refusals = 0
-    /// The note's one picture (prd §974): the bytes the note will store and
+    /// The note's one picture: the bytes the note will store and
     /// the bitmap the well draws, decoded once at pick time.
     @State private var picture: NotePicture?
     @State private var pickerOpen = false
@@ -118,40 +118,40 @@ struct NoteCaptureSheet: View {
     /// Change or Remove, over a picture already attached.
     @State private var pictureDialogOpen = false
     @State private var deleteAsk = false
-    /// The note being edited (prd §981), or nil for a new one. Read once, on
+    /// The note being edited, or nil for a new one. Read once, on
     /// appear, from `chrome.noteToEdit`.
     @State private var editing: Thing?
     /// The edited note's own picture has been read into the well. Until it
     /// has, a close keeps the stored picture rather than clearing it.
     @State private var editPictureRead = false
-    /// The note opened to be READ first (prd §1099): from a row's tap, so no
+    /// The note opened to be READ first: from a row's tap, so no
     /// keyboard rises until a tap on the words asks for one. Read once, on
     /// appear, from `chrome.noteFocusOnOpen`.
     @State private var openedToRead = false
-    /// The editor's handle (prd §1100): the capsule's tools act at its
+    /// The editor's handle: the capsule's tools act at its
     /// cursor, and its ticks are kept as they are made.
     @State private var editor = NoteEditorController()
-    /// AUTOSAVE (prd §1100): the pending save, a beat after typing stops.
+    /// AUTOSAVE: the pending save, a beat after typing stops.
     @State private var autosave: Task<Void, Never>?
     /// The note this page made by autosaving a new one: on close it is
     /// reported as kept (the toast), or — emptied — taken back out.
     @State private var createdHere = false
     /// When the note was last changed by hand, as it opened (the date line).
     @State private var openedEditedAt: Date?
-    /// The words as the page opened on them (prd §1099). A kept note is
+    /// The words as the page opened on them. A kept note is
     /// written back only when its words moved from these: opening and
     /// closing writes nothing, so a recording's full read or a sync landing
     /// while the page stood is never overwritten by the copy it opened with,
     /// and a note's own spelling (`* x`, `+ [X]`) is not normalised by a look.
     @State private var openedDraft: String?
-    /// The document camera, and the words a scan read (prd §982) — kept with
+    /// The document camera, and the words a scan read — kept with
     /// the note under what was typed, never poured into the field, where a
     /// page of receipt at the head rung would bury the sentence being written.
     @State private var scanOpen = false
     @State private var scanText: String?
-    /// The sketch canvas (prd §1023): a drawing kept as the note's one picture.
+    /// The sketch canvas: a drawing kept as the note's one picture.
     @State private var sketchOpen = false
-    /// The link picker (prd §982).
+    /// The link picker.
     @State private var linkPickerOpen = false
     #if DEBUG
     /// The launch hooks have drafted their one note (see `onAppear`).
@@ -159,14 +159,14 @@ struct NoteCaptureSheet: View {
     #endif
 
     /// Words to keep — with the checklist's bare circles taken out, so an
-    /// item with nothing after it is not a note (prd §982).
+    /// item with nothing after it is not a note.
     private var hasDraft: Bool {
         !NoteChecklist.stored(draft).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
-    /// Something to keep: words, or a picture alone (prd §974).
+    /// Something to keep: words, or a picture alone.
     private var hasContent: Bool { hasDraft || picture != nil }
 
-    /// THE PAGE'S TWO LINES (prd §983), over one `draft`. Apple Notes sets
+    /// THE PAGE'S TWO LINES, over one `draft`. Apple Notes sets
     /// the first line as the title and the rest as the note; a `TextField`
     /// sets one style, so the page is two fields — the title on one line,
     /// the words under it — and the draft is still one string, so keeping,
@@ -194,13 +194,13 @@ struct NoteCaptureSheet: View {
         if draft.isEmpty && !isVoiceNote { field = .title } else { editor.focus() }
     }
 
-    /// The page is a voice note's (prd §1099): the player over its words, and
+    /// The page is a voice note's: the player over its words, and
     /// no title line — a voice note's title is its first words.
     private var isVoiceNote: Bool { editing.map { $0.isLive && $0.kind == .voice } ?? false }
 
     /// "28 September 2026 at 9:14 PM" — when the note was written, over the
-    /// page, as Apple Notes dates it (prd §983). An edit keeps its own day;
-    /// a note changed by hand since says when, as it opened (prd §1100):
+    /// page, as Apple Notes dates it. An edit keeps its own day;
+    /// a note changed by hand since says when, as it opened:
     /// "September 28 · Edited 2 minutes ago".
     private var dateLine: String {
         let written = editing.flatMap { $0.isLive ? $0.capturedAt : nil }
@@ -216,7 +216,7 @@ struct NoteCaptureSheet: View {
     /// first tap, so a second tap can never start a second recorder.
     private var isRecording: Bool { voice.isLive }
 
-    /// The one explaining line (prd §748): what happens to the words, or,
+    /// The one explaining line: what happens to the words, or,
     /// with the mic refused, the route to allowing it — the composer's own
     /// line, folded into the footnote so the screen keeps one sentence.
     private var footnote: Text {
@@ -229,7 +229,7 @@ struct NoteCaptureSheet: View {
     }
 
     /// The page draws its footnote only when it says what nothing else on the
-    /// page does (prd §983, §748): the mic refused, a recording that keeps on
+    /// page does: the mic refused, a recording that keeps on
     /// Stop, a scan's words kept unseen. A blank page says nothing — it is a
     /// page.
     private var footnoteShown: Bool {
@@ -238,13 +238,13 @@ struct NoteCaptureSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // NOTHING AT THE TOP (design pass D54, 2026-12-10, §752): the
+            // NOTHING AT THE TOP (design pass D54, 2026-12-10): the
             // chevron disc, the centred date and "All notes" stood over the
             // title. The date is the page's, under the title; the way back is
-            // the dock's leading seat (`seatBand`, §767), as on every pushed
+            // the dock's leading seat (`seatBand`), as on every pushed
             // page, with All notes beside it in the band.
 
-            // THE PAGE (prd §983, superseding §969's heading-34 well): the
+            // THE PAGE (superseding §969's heading-34 well): the
             // picture, the title on one line, the words under it — no box,
             // because the note is the page and not a card on it.
             page
@@ -255,15 +255,15 @@ struct NoteCaptureSheet: View {
                     .padding(.bottom, DS.Space.s2)
             }
 
-            // The live mic, the composer's own band (prd §970), which settles
-            // in as recording starts (prd §973).
+            // The live mic, the composer's own band, which settles
+            // in as recording starts.
             if isRecording {
                 VoiceListeningBand(voice: voice, word: String(localized: "Recording"))
             }
 
-            // THE BAR (prd §983): the page's four tools on one capsule —
+            // THE BAR: the page's four tools on one capsule —
             // Checklist, Attach, Link, Share — and the wide key beside it
-            // carrying the one verb available (Record, Stop, Done, §971). It
+            // carrying the one verb available (Record, Stop, Done). It
             // stands over the keyboard, where Apple Notes keeps its tools.
             // **ONLY WHILE YOU WRITE (owner, 2026-12-24).** At rest the bar
             // stood over the band as a second foot; a note being read keeps
@@ -271,7 +271,7 @@ struct NoteCaptureSheet: View {
             // verb, and a recording for Stop.
             if barStands { toolBar }
 
-            // The dock's band under it (D54): the keyboard covers it (§865),
+            // The dock's band under it (D54): the keyboard covers it,
             // so the bar sits on the keyboard while typing.
             if !chrome.keyboardUp { seatBand }
         }
@@ -279,10 +279,10 @@ struct NoteCaptureSheet: View {
         // sank into the page and the page ran into the keyboard.
         .background(DS.page.ignoresSafeArea())
         // The band arriving and leaving moves the rows above it; that move
-        // eases with the rest of the sheet's changes (prd §973).
+        // eases with the rest of the sheet's changes.
         .animation(reduceMotion ? nil : DS.Motion.standard, value: isRecording)
         .animation(reduceMotion ? nil : DS.Motion.standard, value: picture != nil)
-        // The system picker (prd §974), the profile photo's own door.
+        // The system picker, the profile photo's own door.
         .photosPicker(isPresented: $pickerOpen, selection: $pickerItem, matching: .images)
         .onChange(of: pickerItem) { _, item in
             guard let item else { return }
@@ -323,7 +323,7 @@ struct NoteCaptureSheet: View {
         .sheet(isPresented: $linkPickerOpen) {
             NoteLinkPicker { title in insertLink(title) }.padSheet()
         }
-        // The canvas (prd §1023). Closing keeps: the drawing, flattened over
+        // The canvas. Closing keeps: the drawing, flattened over
         // the page and whatever picture was under it, becomes the note's
         // picture through the one path a photo and a scan take.
         .sheet(isPresented: $sketchOpen) {
@@ -353,14 +353,14 @@ struct NoteCaptureSheet: View {
         }
         #endif
         .onAppear {
-            // Held New (prd §970): recording when the sheet lands, keyboard
+            // Held New: recording when the sheet lands, keyboard
             // down. Consumed on read, so a later tap of New arrives typing,
             // as it should.
             var record = chrome.noteVoiceOnOpen
             chrome.noteVoiceOnOpen = false
-            // The Edit disc (prd §981): open ON the note, consumed on read so
+            // The Edit disc: open ON the note, consumed on read so
             // the next New arrives empty.
-            // A tick is kept as it is made (§1099), whatever closes the page.
+            // A tick is kept as it is made, whatever closes the page.
             editor.onTick = { if let editing { saveEdit(editing, quiet: true) } }
             editor.onFinish = {
                 #if DEBUG
@@ -380,7 +380,7 @@ struct NoteCaptureSheet: View {
                     editing = note
                     openedToRead = !focusOnOpen
                     openedEditedAt = NoteEdits.edited(note)
-                    // A kept list opens as circles (prd §982), under its
+                    // A kept list opens as circles, under its
                     // title when the words alone would not make it.
                     draft = Self.editableDraft(note)
                     openedDraft = draft
@@ -411,7 +411,7 @@ struct NoteCaptureSheet: View {
                     NSLog("[Casberi] noteVoice: raised")
                     record = true
                 }
-                // `-notePicture YES` — land with a picture attached (prd §974),
+                // `-notePicture YES` — land with a picture attached,
                 // for the screen sweep: the simulator's photo library needs a
                 // hand to pick from, so the hook draws one and attaches it the
                 // way the picker would.
@@ -432,7 +432,7 @@ struct NoteCaptureSheet: View {
             if record {
                 startRecording()
             } else if openedToRead {
-                // Opened from its row (prd §1099): the page, read; the
+                // Opened from its row: the page, read; the
                 // keyboard waits for a tap on the words.
             } else if editing != nil {
                 // The long press's Edit lands typing. The thing sheet is
@@ -463,7 +463,7 @@ struct NoteCaptureSheet: View {
             keepAndClose()
         }
         #endif
-        // A call or an alarm took the microphone (prd §972): capture stopped,
+        // A call or an alarm took the microphone: capture stopped,
         // so keep what was recorded and close, rather than leave a clock
         // running over nothing.
         .onChange(of: voice.interrupted) { _, now in
@@ -474,7 +474,7 @@ struct NoteCaptureSheet: View {
         .onReceive(NotificationCenter.default.publisher(for: .voiceRecordingStopRequested)) { _ in
             if isRecording { stopAndKeep() }
         }
-        // The sheet went away by some path that is not its own (prd §972):
+        // The sheet went away by some path that is not its own:
         // never leave the mic live behind it. What was recorded is kept, as a
         // pull-down keeps it.
         .onDisappear {
@@ -495,7 +495,7 @@ struct NoteCaptureSheet: View {
         )
     }
 
-    /// What the wide key says right now (prd §971, §973).
+    /// What the wide key says right now.
     private enum KeyVerb: Equatable { case record, stop, keeping, done }
 
     private var keyVerb: KeyVerb {
@@ -504,13 +504,13 @@ struct NoteCaptureSheet: View {
         return hasContent || editing != nil ? .done : .record
     }
 
-    // MARK: - The picture (prd §974)
+    // MARK: - The picture
 
-    /// The page (prd §983): the picture, the title, the words.
+    /// The page: the picture, the title, the words.
     private var page: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DS.Space.s3) {
-                // THE PICTURE (prd §974): above the words, in the lead's
+                // THE PICTURE: above the words, in the lead's
                 // well — the order the sheet under the note keeps.
                 if let picture {
                     pictureWell(picture)
@@ -532,10 +532,10 @@ struct NoteCaptureSheet: View {
                         // Return on the title goes to the words, as in Notes.
                         .onSubmit { editor.focus() }
                 }
-                // The page's date (prd §983) — a fact, not a control, under
+                // The page's date — a fact, not a control, under
                 // the title since D54 (it stood centred over the page). The
                 // list's last tick turns it to "All done" for a beat, on the
-                // page itself: a toast stands behind this sheet (prd §1193).
+                // page itself: a toast stands behind this sheet.
                 ZStack(alignment: .leading) {
                     if allDone {
                         DSStamp(word: String(localized: "All done"), weight: .good, glyph: "checkmark")
@@ -549,7 +549,7 @@ struct NoteCaptureSheet: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                // THE WORDS (prd §1100): one editor that reads and writes.
+                // THE WORDS: one editor that reads and writes.
                 NoteEditor(text: isVoiceNote ? $draft : bodyText,
                            placeholder: String(localized: "Note"),
                            controller: editor,
@@ -565,12 +565,12 @@ struct NoteCaptureSheet: View {
         .scrollDismissesKeyboard(.interactively)
     }
 
-    /// THE DOCK'S BAND, ON THE PAGE (design pass D54; §767): the leading seat
+    /// THE DOCK'S BAND, ON THE PAGE (design pass D54): the leading seat
     /// as the back door, where every pushed page has it — drawn here because
     /// the page rises over the shell's dock (and, over a sheet, as a cover
     /// with no dock under it). The seat stands on the shell's own metrics
     /// (`clusterInset`, `SeatCentre`, `SeatInset`), so it lands on the seat's
-    /// spot. ALL NOTES (prd §1207 item 6) is the band's other door: the page
+    /// spot. ALL NOTES is the band's other door: the page
     /// you write on is the door to the ones you wrote, and it keeps this one
     /// first, as the way back does.
     private var seatBand: some View {
@@ -714,7 +714,7 @@ struct NoteCaptureSheet: View {
         onClose()
     }
 
-    /// The bar (prd §983): four tools on a capsule and the wide key.
+    /// The bar: four tools on a capsule and the wide key.
     private var toolBar: some View {
         HStack(spacing: DS.Space.s2) {
             HStack(spacing: 0) {
@@ -726,7 +726,7 @@ struct NoteCaptureSheet: View {
             .padding(.horizontal, DS.Space.s1)
             // 56, the foot's disc (2026-12-24); it was the agent key's 88.
             .frame(height: AgentWideKey.slimSide)
-            // The floating layer's glass (§8: glass on the floating layer
+            // The floating layer's glass (glass on the floating layer
             // only) — the bar floats over the keyboard, as Notes' does.
             .dsGlass(cornerRadius: AgentWideKey.slimSide / 2)
             wideKey
@@ -741,7 +741,7 @@ struct NoteCaptureSheet: View {
     /// nothing would be §83's dead control.
     private var toolsLive: Bool { !isRecording && !stopping }
 
-    /// One of the bar's tools (prd §983): a glyph on the bar's capsule, the
+    /// One of the bar's tools: a glyph on the bar's capsule, the
     /// 44pt target, ink when it acts, tertiary when it cannot, the tint when
     /// it is on.
     private func barGlyph(_ name: String, lit: Bool = false, live: Bool) -> some View {
@@ -755,7 +755,7 @@ struct NoteCaptureSheet: View {
             .dsHover()
     }
 
-    /// ATTACH (prd §983, was §982's attach disc): Choose a photo, and Scan a
+    /// ATTACH (was §982's attach disc): Choose a photo, and Scan a
     /// document where the device has a document camera. Link has its own
     /// key now. With a picture attached, Photo raises Change / Remove rather
     /// than a second picker over the first.
@@ -787,12 +787,12 @@ struct NoteCaptureSheet: View {
         }
         .menuStyle(.button)
         .buttonStyle(PressSpring())
-        // A voice note is its audio (§974): no picture joins it.
+        // A voice note is its audio: no picture joins it.
         .disabled(!toolsLive || isVoiceNote)
         .accessibilityLabel(Text("Attach"))
     }
 
-    /// THE AA KEY (prd §1101, user: "so like user who doesn't know markdown
+    /// THE AA KEY (user: "so like user who doesn't know markdown
     /// can make text bold"): the styles Apple Notes' Aa offers, written as the
     /// note's markdown so nobody has to know it — a heading, bold, italic,
     /// strikethrough over the selection (or the next words typed), and the
@@ -823,7 +823,7 @@ struct NoteCaptureSheet: View {
         .accessibilityLabel(Text("Format"))
     }
 
-    /// LINK SOMETHING (prd §982), its own key since §983.
+    /// LINK SOMETHING, its own key since §983.
     private var linkKey: some View {
         Button {
             DSHaptic.tap()
@@ -836,9 +836,9 @@ struct NoteCaptureSheet: View {
         .accessibilityLabel(Text("Link something"))
     }
 
-    /// The CHECKLIST key (prd §982): the words' last line becomes an item,
+    /// The CHECKLIST key: the words' last line becomes an item,
     /// or stops being one — its glyph in the tint while the line being
-    /// written is an item. It acts on the words under the title (§983).
+    /// written is an item. It acts on the words under the title.
     private var checklistDisc: some View {
         Button {
             editor.toggleChecklist()
@@ -850,7 +850,7 @@ struct NoteCaptureSheet: View {
         .accessibilityLabel(Text("Checklist"))
     }
 
-    /// A picked link, written at the editor's cursor (prd §1100) — over the
+    /// A picked link, written at the editor's cursor — over the
     /// `[[` that asked for it, when one did.
     private func insertLink(_ title: String) {
         editor.insertLink(title)
@@ -883,13 +883,13 @@ struct NoteCaptureSheet: View {
         .accessibilityLabel(Text("Photo on this note"))
     }
 
-    /// The one verb available (prd §971), the composer's foot rule applied to
+    /// The one verb available, the composer's foot rule applied to
     /// the note: Stop while recording, Done once there are words, else
     /// Record — the voice kind's own waveform, so the key says what it makes.
     /// A quiet Done over an empty field was §83's dead control — it closed and
     /// kept nothing, which the chevron already does.
     ///
-    /// **ONE key, never four (prd §973).** The verb changes and the key stays,
+    /// **ONE key, never four.** The verb changes and the key stays,
     /// so waveform MORPHS to stop (§867's rule for a glyph that changes), and
     /// while Stop keeps — up to a second, the recognizer settling — stop
     /// morphs to a check: the mark a copy leaves on its own disc, here the
@@ -937,8 +937,8 @@ struct NoteCaptureSheet: View {
         let capture = voice
         Task { @MainActor in
             await capture.start()
-            // Refused — now or on an earlier ask, which iOS does not repeat
-            // (prd §973). Without this the tap did nothing you could see or
+            // Refused — now or on an earlier ask, which iOS does not repeat.
+            // Without this the tap did nothing you could see or
             // feel; the footnote already names the way to allow it. A shake
             // with its failure buzz, as the connect screens do for a failed
             // proof.
@@ -968,12 +968,12 @@ struct NoteCaptureSheet: View {
     }
 
     /// The recording, kept: the recognizer settles first (its last words,
-    /// bounded to a second, prd §972), then `stop(keep: true)` hands over the
+    /// bounded to a second), then `stop(keep: true)` hands over the
     /// transcript and the file. The thing carries the transcript as its words,
     /// the first line as its title, and the audio in its synced field — a
     /// voice note on one phone only is half a feature.
     ///
-    /// **The audio is stored ONCE (prd §972).** The store has held voice audio
+    /// **The audio is stored ONCE.** The store has held voice audio
     /// since the 2026-07-07 move, which read each loose file in and deleted
     /// it; keeping the file as well left a second copy the move never runs
     /// again to clear, and it outlived the note when the note was deleted. The
@@ -1002,7 +1002,7 @@ struct NoteCaptureSheet: View {
             sourceRef: piece.sourceRef)
         thing.audio = bytes
         thing.folder = folder
-        // THE SPAN (prd §987): the note starts when the recording did and ends
+        // THE SPAN: the note starts when the recording did and ends
         // now, so its length is `endAt − capturedAt` — the pair an event uses
         // for when it runs — and the row can say "0:42" with nothing decoded.
         if let bytes, let length = VoiceTranscribe.length(of: bytes) {
@@ -1014,7 +1014,7 @@ struct NoteCaptureSheet: View {
         context.saveHonestly()
         SpotlightIndex.index([thing])
         // Its words, read back off the whole file with a time for each
-        // (prd §987) — after it lands, so Stop never waits on it.
+        // — after it lands, so Stop never waits on it.
         Task { @MainActor in await VoiceHeal.settle(thing, in: context) }
         return thing
     }
@@ -1026,13 +1026,13 @@ struct NoteCaptureSheet: View {
     /// close. Empty words close and keep nothing.
     private func keepAndClose() {
         // Pulled down mid-recording: the recording is kept, as typed words
-        // are — dismiss keeps (§969).
+        // are — dismiss keeps.
         if isRecording { stopAndKeep(); return }
         autosave?.cancel()
         defer { onClose() }
         if let editing {
             if createdHere {
-                // A note this page autosaved into being (prd §1100): emptied,
+                // A note this page autosaved into being: emptied,
                 // it is taken back out — nothing was kept; else it lands now,
                 // with the toast a kept note gets.
                 guard hasContent else {
@@ -1057,7 +1057,7 @@ struct NoteCaptureSheet: View {
         guard let thing = keptThing() else { return nil }
         thing.previewImageData = picture?.bytes
         thing.folder = filingFolder
-        // What the note links (prd §982), so the thing it names shows it
+        // What the note links, so the thing it names shows it
         // under "Points at this".
         thing.wikilinks = NoteLinks.extract(from: thing.content)
         modelContext.insert(thing)
@@ -1066,7 +1066,7 @@ struct NoteCaptureSheet: View {
         return thing
     }
 
-    /// SAVE AS YOU TYPE (prd §1100): a beat after the words stop moving, a
+    /// SAVE AS YOU TYPE: a beat after the words stop moving, a
     /// kept note takes them (quietly — the toast is for closing), and a new
     /// note with something in it is made, so a page the system closes — a
     /// call, a crash, the app killed — has lost nothing. Never while
@@ -1087,7 +1087,7 @@ struct NoteCaptureSheet: View {
         }
     }
 
-    /// Write the sheet onto the note it opened on (prd §981): the words the
+    /// Write the sheet onto the note it opened on: the words the
     /// way a new note takes them (`Capture.thing`'s title and tags), the
     /// picture as it now stands. Its day, folder, pin and id are untouched.
     /// Nothing changed saves nothing; nothing left keeps the note as it was.
@@ -1095,7 +1095,7 @@ struct NoteCaptureSheet: View {
         guard note.isLive else { return }
         let bytes = picture?.bytes ?? (editPictureRead ? nil : note.previewImageData)
         // The checklist's circles back to `- [ ]`, and a scan's words under
-        // what was typed (prd §982) — the same body a new note keeps.
+        // what was typed — the same body a new note keeps.
         let scanned = scanText?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let text = [NoteChecklist.stored(draft).trimmingCharacters(in: .whitespacesAndNewlines), scanned]
             .filter { !$0.isEmpty }.joined(separator: "\n\n")
@@ -1105,7 +1105,7 @@ struct NoteCaptureSheet: View {
         let sameWords = text == note.content.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !sameWords || bytes != note.previewImageData else { return }
         if note.kind == .voice {
-            // A voice note's words, corrected (prd §1099): its title follows
+            // A voice note's words, corrected: its title follows
             // its first words, as a recording's does, and the mark keeps the
             // first full read (`VoiceHeal.rewrite`) from putting the
             // recognizer's words back over yours.
@@ -1150,7 +1150,7 @@ struct NoteCaptureSheet: View {
     }
 
     /// The folder a note made now is filed in: the one standing open in the
-    /// Notes room (prd §980), read when the note is KEPT — New tapped inside
+    /// Notes room, read when the note is KEPT — New tapped inside
     /// a folder makes a note in it.
     private var filingFolder: String? {
         chrome.notesScope == .folders ? chrome.notesFolder : nil
@@ -1161,7 +1161,7 @@ struct NoteCaptureSheet: View {
     /// which is the lede a row needs and nothing the picture does not say.
     /// Nothing written and nothing attached keeps nothing.
     private func keptThing() -> Thing? {
-        // The checklist's circles become `- [ ]` (prd §982), and a scan's
+        // The checklist's circles become `- [ ]`, and a scan's
         // words go under what was typed.
         let words = NoteChecklist.stored(draft).trimmingCharacters(in: .whitespacesAndNewlines)
         let scanned = scanText?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -1182,7 +1182,7 @@ struct NoteCaptureSheet: View {
 }
 
 extension NoteCaptureSheet {
-    /// The words the page opens on (prd §1099). The page's first line IS the
+    /// The words the page opens on. The page's first line IS the
     /// title, so a note whose title is not what its words would make — the
     /// demo's, a note kept with its title apart from its words — opens with
     /// that title as its first line. Without it the page showed the first
@@ -1202,7 +1202,7 @@ extension NoteCaptureSheet {
         return join(title, words)
     }
 
-    /// The title a body makes (prd §982): a list's first item names the note
+    /// The title a body makes: a list's first item names the note
     /// without its box, and a link in the first line names its thing, not
     /// its brackets.
     static func titled(_ title: String, body: String) -> String {
@@ -1235,7 +1235,7 @@ extension NoteCaptureSheet {
     }
 }
 
-/// A picture attached to a note being written (prd §974): the bytes the note
+/// A picture attached to a note being written: the bytes the note
 /// stores and the bitmap the sheet draws, made once when the picker answers.
 struct NotePicture: Equatable {
     let bytes: Data
@@ -1274,7 +1274,7 @@ struct NotePicture: Equatable {
     #endif
 }
 
-/// The note sheet's two triggers on `RootShell` (prd §969): the Notes room's
+/// The note sheet's two triggers on `RootShell`: the Notes room's
 /// New tile (`ShellChrome.newNote`, a counter that is the tap) and the
 /// `-openNote YES` hook at mount. One modifier, because `RootShell`'s body
 /// chain is at the type-checker's edge and two more modifiers tipped it.
@@ -1289,7 +1289,7 @@ struct NoteSheetHooks: ViewModifier {
             .onChange(of: newNote) { _, _ in
                 // A page already up is not rebuilt, so its `onAppear` would
                 // never consume a second request — and the next New would
-                // open that note (prd §1099). The page standing keeps the hand.
+                // open that note. The page standing keeps the hand.
                 guard !chrome.noteOpen else {
                     chrome.noteToEdit = nil
                     chrome.noteFocusOnOpen = true
@@ -1318,7 +1318,7 @@ struct NoteSheetHooks: ViewModifier {
     }
 }
 
-/// The note page (prd §969): the page's ground and the sheet, closed and
+/// The note page: the page's ground and the sheet, closed and
 /// kept through the shell. One view for its two hosts: `RootShell`'s layer,
 /// and the cover a sheet raises over itself (`noteCover`).
 struct NotePageLayer: View {
@@ -1361,7 +1361,7 @@ enum NoteHost {
 extension View {
     /// The note page over this sheet while `hosted` (see `NoteHost`). `wrap`
     /// re-injects what the sheet's own environment cannot hand a cover.
-    /// A Fileverse doc's page (prd §1346) rises the same way, for the same
+    /// A Fileverse doc's page rises the same way, for the same
     /// reason: a layer in the shell would open under the sheet.
     func noteCover<Wrapped: View>(_ chrome: ShellChrome, when hosted: Bool,
                                   @ViewBuilder wrap: @escaping (AnyView) -> Wrapped) -> some View {
@@ -1373,7 +1373,7 @@ extension View {
     }
 }
 
-/// WHEN A NOTE WAS LAST CHANGED BY HAND (prd §1100), for the page's date
+/// WHEN A NOTE WAS LAST CHANGED BY HAND, for the page's date
 /// line. A fact on the note (`ThingFact.Action.edited`, its value ISO 8601)
 /// rather than a new `Thing` property, which would be a CloudKit schema ship
 /// of its own; it syncs with the note, and no surface draws it as a row.

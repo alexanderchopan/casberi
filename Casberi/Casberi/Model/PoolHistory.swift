@@ -55,7 +55,7 @@ enum PoolHistory {
     /// Every deposit read, or the demo's.
     static func deposits(now: Date = .now) -> [PoolCover.Deposit] {
         if DemoMode.isActive { return PoolCover.demo(now: now) }
-        // Never a file read from a body (prd §628): `refresh` loads it.
+        // Never a file read from a body: `refresh` loads it.
         return saved?.deposits ?? []
     }
 

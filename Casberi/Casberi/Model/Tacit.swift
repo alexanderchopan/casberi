@@ -1,7 +1,7 @@
 import Foundation
 
-/// Tacit's contracts, named in the Wallet (2026-10-12, prd §1281). A label,
-/// not a seat, as zk.money is (§1273): Tacit's moves are a watched wallet's
+/// Tacit's contracts, named in the Wallet (2026-10-12). A label,
+/// not a seat, as zk.money is: Tacit's moves are a watched wallet's
 /// own transfers, so they land as Wallet rows and the Wallet NAMES them —
 /// "Deposited 0.88 ETH into Tacit", "Withdrew 0.45 ETH from Tacit".
 ///
@@ -75,7 +75,7 @@ enum Tacit {
         String(localized: "Entering and leaving Tacit is public; inside is private.")
     }
 
-    // MARK: - Withdrawals off the pool's own event (prd §1676)
+    // MARK: - Withdrawals off the pool's own event
 
     /// The ETH pool pays a withdrawal in an internal call, and a chain whose
     /// transfer read refuses `internal` (Robinhood: `WalletIngest.Chain

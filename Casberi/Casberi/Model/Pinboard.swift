@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// THE NOTES ROOM — the notes you wrote (prd §969, 2026-09-28). It held
+/// THE NOTES ROOM — the notes you wrote (2026-09-28). It held
 /// what you pinned too until prd §1175 deleted Pin (user: "why don't we just
 /// get rid of pinning, seems superfluous … it just creates another list when
 /// a person could go where the thing is"); the name `Pinboard` is history.
@@ -18,7 +18,7 @@ import SwiftData
 ///
 /// **What it was.** Pinned — a flat list, newest pin first, behind a door
 /// drawn only once something was pinned (2026-08-10, then §961). The
-/// user folded it into Notes (§969: "pinning could pin things to notes
+/// user folded it into Notes ("pinning could pin things to notes
 /// instead of a separate pinned icon and area"): one always-drawn door in
 /// You, and Pin is how anything in the app gets in. The 2026-08-10 deferral
 /// — "grouping later means one more field on these same rows, not a
@@ -26,8 +26,8 @@ import SwiftData
 /// note alike.
 ///
 /// **Storage** is `source == "You"` with `kind == .note` (or `.voice`),
-/// which is exactly what a note shared in from Apple Notes already lands as
-/// (§230a), so the room reaches those too. `Thing.pinnedAt` is unread.
+/// which is exactly what a note shared in from Apple Notes already lands as,
+/// so the room reaches those too. `Thing.pinnedAt` is unread.
 enum Pinboard {
 
     /// The door's label, and the sentinel `FeedFilter.source` takes when the
@@ -61,24 +61,24 @@ enum Pinboard {
 
     /// A note you wrote — or shared in, or dictated as text — or SPOKE (prd
     /// §971, a voice thing the note sheet recorded): your own source, the
-    /// note or voice kind. The room's one membership since Pin went (§1175).
+    /// note or voice kind. The room's one membership since Pin went.
     static func isNote(_ thing: Thing) -> Bool {
         thing.source == "You" && (thing.kind == .note || thing.kind == .voice)
     }
 
-    /// **NOTES HOLDS EVERYTHING YOU WRITE (prd §1235, user: "notion in notes
+    /// **NOTES HOLDS EVERYTHING YOU WRITE (user: "notion in notes
     /// is smart"; "they stay in life but live in the notes room").** The
     /// apps whose entries list here, whatever their catalogue category:
     /// Obsidian, Apple Journal and Day One stay Life's, Notion stays Work's,
     /// so their tray icons and Markets' packs do not move; their entries
     /// leave those rooms and the Feed and stand in Notes. Read-only, as they
     /// always were: only a note of yours edits, locks or deletes (`isNote`).
-    /// Fileverse's docs too (prd §1346), read-only like the rest.
+    /// Fileverse's docs too, read-only like the rest.
     static let writtenSources: [String] = ["Obsidian", "Apple Journal", "Day One", "Notion", "Fileverse"]
 
     static func isWritten(_ source: String) -> Bool { writtenSources.contains(source) }
 
-    /// **AN OBSIDIAN NOTE'S VAULT FOLDER IS A FOLDER IN NOTES (prd §1248).**
+    /// **AN OBSIDIAN NOTE'S VAULT FOLDER IS A FOLDER IN NOTES.**
     /// The folder it sits in, read off the vault path its row keeps
     /// (`obsidian:/<folder>/<note>.md`); nil at the vault's root and for every
     /// other source (no other import keeps a folder). Read-only: it is the
@@ -99,7 +99,7 @@ enum Pinboard {
     /// be predicated), and this is the half the predicate could not say.
     static func inRoom(_ thing: Thing) -> Bool { isNote(thing) || isWritten(thing.source) }
 
-    /// File a thing in a folder, or take it out with nil (prd §980). A model
+    /// File a thing in a folder, or take it out with nil. A model
     /// write and nothing else, so it is legal from the row's menu. One folder
     /// at most: filing again MOVES it.
     @MainActor
@@ -109,18 +109,18 @@ enum Pinboard {
     }
 }
 
-/// The Notes room's tiles (prd §969, §972, §980, §1099): All · Folders ·
+/// The Notes room's tiles: All · Folders ·
 /// New · Search. All is lit by default and first, as in every room; New and
 /// Search are VERBS — they never light, and they stand last, A–Z among
-/// themselves (§995, §1039). New raises the note page; Search raises the find
+/// themselves. New raises the note page; Search raises the find
 /// tray over your notes.
 ///
-/// **Pinned left the row (prd §1099).** §983 put Pinned at the head of All
+/// **Pinned left the row.** §983 put Pinned at the head of All
 /// under its own name, so the tile showed a list All already led with — the
 /// slot went to Search, the one verb a notes app is for that this room did
-/// not have (Reading, Social and Markets got theirs in §1081–§1086).
+/// not have (Reading, Social and Markets got theirs in §1081).
 ///
-/// **Folders is back, with folders behind it (prd §980).** §972 deleted the
+/// **Folders is back, with folders behind it.** §972 deleted the
 /// tile because §969 drew it before the feature: it lit and showed the same
 /// list as All, §83's dead control. Now it lights onto the folder list
 /// (`NoteFolderName`), a folder opens in the room, and a row files from its
@@ -129,9 +129,9 @@ enum Pinboard {
 /// Foundation-only, like every scope enum, so a harness can compile it
 /// whole; the glyphs are `ScopeTileGlyphs.swift`'s.
 enum NotesScope: String, CaseIterable, Identifiable, Hashable, Sendable {
-    /// Voice (prd §1127) took the title row's Notes · Voice notes pill when
+    /// Voice took the title row's Notes · Voice notes pill when
     /// Home's You pill took the title row: the voice notes you spoke. Search
-    /// is deleted (prd §1171): the tray's search finds your notes.
+    /// is deleted: the tray's search finds your notes.
     ///
     /// **Text, not All (owner, 2026-12-23: "that way folders can have voice
     /// and text in it").** Text is what you wrote, Voice what you recorded,

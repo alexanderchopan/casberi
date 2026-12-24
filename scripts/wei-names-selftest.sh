@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi Wei/Gwei name-service self-test — the SHIPPED pure logic behind
-# `.wei` and `.gwei` name resolution (prd §597, 2026-09-04):
+# `.wei` and `.gwei` name resolution (2026-09-04):
 #
 #   Casberi/Casberi/Model/WeiNames.swift
 #     — Registry / registry(claiming:)  which service owns a suffix
@@ -32,7 +32,7 @@
 #     `vitalik.wei`'s is a full 256 bits — so an `Int` round-trip overflows and
 #     the name reads as one nobody has taken;
 #   • a reverse record believed without the forward check, which lets any
-#     address present as `vitalik.wei` in this app's own chrome (§83).
+#     address present as `vitalik.wei` in this app's own chrome.
 #
 # THE FIXTURES ARE MEASURED, NOT INVENTED. Every calldata string and every
 # return below was taken from the live contracts on 2026-09-04 and the
@@ -153,7 +153,7 @@ eq(WeiNames.computeIdCalldata("VITALIK.WEI"), vitalikWeiCalldata, "computeId can
 eq(WeiNames.resolveCalldata(idWord: vitalikID), resolveCalldata, "resolve calldata")
 eq(WeiNames.resolveCalldata(idWord: "0x" + vitalikID), resolveCalldata, "resolve takes a 0x id")
 eq(WeiNames.resolveCalldata(idWord: "abc"), nil, "a short id is refused, never padded")
-// Tacit's record (prd §2031): text(uint256,string), the key's head at 0x40.
+// Tacit's record: text(uint256,string), the key's head at 0x40.
 eq(WeiNames.textCalldata(idWord: vitalikID, key: WeiNames.tacitKey),
    "0x308e33864c2c7a515beeb81799099653a046698c54e575ec43be9ec53ca9d5f6cf13d2630000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000d66696e616e63652e746163697400000000000000000000000000000000000000", "text calldata for Tacit's finance.tacit record")
 eq(WeiNames.textCalldata(idWord: "abc", key: "k"), nil, "text refuses a short id")
@@ -201,7 +201,7 @@ swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/run" "$NAMES" "$K
 
 # THE FORWARD CHECK. A reverse record is a claim an address makes about itself
 # and this app prints it beside money — so it is believed only once resolving
-# it comes back to the same address (§83; ENSIP-3's rule, for ENSIP-3's reason).
+# it comes back to the same address (ENSIP-3's rule, for ENSIP-3's reason).
 grep -q 'let back = await resolve(name, in: registry)' "$TMP/source.stripped" \
   || { echo "✗ primaryName no longer forward-resolves the name it was given —"; \
        echo "  an unverified reverse record lets any address present as vitalik.wei"; exit 1; }
@@ -254,7 +254,7 @@ PY
 # ONCE; a resurrected ternary is the drift this replaced.
 for f in "$TMP/ingest.stripped" "$TMP/approvals.stripped"; do
   if grep -qE 'SNS\.looksLikeName\([^)]*\)\s*(\?|\|\|)' "$f"; then
-    echo "✗ $(basename $f) spells the family order by hand again (prd §597) —"
+    echo "✗ $(basename $f) spells the family order by hand again —"
     echo "  that is six copies of one rule, which drift rather than break"
     exit 1
   fi
@@ -265,11 +265,11 @@ grep -q 'NameResolve.family(of: address) == .ens' "$TMP/approvals.stripped" \
 grep -q 'await NameResolve.resolve(a)' "$TMP/ingest.stripped" \
   || { echo "✗ WalletIngest.resolvedAddresses no longer routes through NameResolve"; exit 1; }
 
-# §169: A NAME SOMEBODY TYPED IS THEIR DATA. A resolved name may stand in for
+# A NAME SOMEBODY TYPED IS THEIR DATA. A resolved name may stand in for
 # an AUTO name on screen and may never be written into the book.
 if grep -q 'setName' "$TMP/store.stripped"; then
   echo "✗ AddressNames now writes to the address book — a name the ADDRESS"
-  echo "  claims must never overwrite the name the PERSON chose (§169)"
+  echo "  claims must never overwrite the name the PERSON chose"
   exit 1
 fi
 

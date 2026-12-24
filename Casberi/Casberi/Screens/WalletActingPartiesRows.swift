@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// EVERYTHING THAT CAN ACT AS YOUR WALLETS, LISTED (prd §514, 2026-08-28).
+/// EVERYTHING THAT CAN ACT AS YOUR WALLETS, LISTED (2026-08-28).
 ///
 /// **The gap this closes was a claim the code made and could not keep.**
 /// `WalletPermissions.namesShown` says of the two holders a rung names: *"The
@@ -13,7 +13,7 @@ import SwiftUI
 /// four of them unreachable in the app at all.
 ///
 /// **Nothing here signs and nothing here revokes** — §293's shape, and §112's
-/// rule. A delegate row OPENS (prd §1594): its sheet says what it is, where
+/// rule. A delegate row OPENS: its sheet says what it is, where
 /// it is set, and offers the wallet app that set it, where it is undone. A
 /// module row stays still: a module is removed by the Safe's own owners, and
 /// a door with nowhere honest to land would be §83's dead control.
@@ -30,13 +30,13 @@ struct WalletActingPartiesRows: View {
     /// unbounded first, one row per thing however many of your wallets it acts
     /// for.
     let holders: [WalletPermissions.Holder]
-    /// **FIVE ROWS, THEN ONE DOOR (prd §1408).** `cap` holds the list to that
+    /// **FIVE ROWS, THEN ONE DOOR.** `cap` holds the list to that
     /// many until `open`; the door under the rows (`DSMoreRow`) calls `more`.
     /// Nil draws every row, for a caller with no fold.
     var cap: Int? = nil
     var open = false
     var more: (() -> Void)? = nil
-    /// A delegate row's door (prd §1594), handed the holder's key — the
+    /// A delegate row's door, handed the holder's key — the
     /// delegate contract. Nil leaves every row still.
     var onOpen: ((String) -> Void)? = nil
 
@@ -61,9 +61,9 @@ struct WalletActingPartiesRows: View {
         }
     }
 
-    /// **ONE ROW, THE WALLET LIST'S ANATOMY (prd §944).** Mark, name, and one
+    /// **ONE ROW, THE WALLET LIST'S ANATOMY.** Mark, name, and one
     /// line: the power's word — red only when it has no limit, the only red on
-    /// the row — then whose wallet. A delegate opens its sheet (prd §1594),
+    /// the row — then whose wallet. A delegate opens its sheet,
     /// with no chevron, as every list row since §1272.
     @ViewBuilder
     private func row(_ holder: WalletPermissions.Holder) -> some View {

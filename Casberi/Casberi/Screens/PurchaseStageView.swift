@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A purchase drawn as a receipt, and a watched product drawn as a card
-/// (2026-08-12, prd §368; user: "less like a database field, more like a
+/// (2026-08-12; user: "less like a database field, more like a
 /// receipt… start with shopping").
 ///
 /// `PurchaseStage` decides every word and every verdict; this file only sets
@@ -20,7 +20,7 @@ struct PurchaseStageView: View {
     /// How often you've paid this merchant. Passed in rather than read here so
     /// the view stays free of SwiftData — and nil is the common answer.
     var recurrence: PurchaseStageSource.Recurrence?
-    /// The sheet's head draws the verb, the merchant and its picture (prd §895).
+    /// The sheet's head draws the verb, the merchant and its picture.
     var headDrawn = false
 
     /// Liveness guard (build 188, corollary 5 — `ThingRowKeying.swift`).
@@ -56,7 +56,7 @@ struct PurchaseStageView: View {
         // not a loss state and colouring it would editorialize.
         if let amount = reading.amount {
             Text(verbatim: amount)
-                // The head rung, as a money receipt's (prd §895, §887).
+                // The head rung, as a money receipt's.
                 .dsText(headDrawn ? .price64 : .price40)
                 .monospacedDigit()
                 .foregroundStyle(reading.state?.tone == .good && reading.archetype == .receipt
@@ -235,7 +235,7 @@ struct PurchaseStageView: View {
                 }
             }
         }
-        // The fact table stands on nothing; air above it separates it (prd §782).
+        // The fact table stands on nothing; air above it separates it.
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 

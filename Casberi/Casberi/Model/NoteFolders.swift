@@ -1,7 +1,7 @@
 import Foundation
 
 /// THE NOTES ROOM'S FOLDERS — the rule for a folder's NAME and the room's
-/// folder list (prd §980, 2026-09-29).
+/// folder list (2026-09-29).
 ///
 /// A folder is a name. A thing is filed by writing that name to
 /// `Thing.folder` (one folder at most — user: "one folder"), and a pin files

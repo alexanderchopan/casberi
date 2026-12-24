@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Under the Wallet's "Needs you" heading a row does not say it needs you
-# (prd §1378), compiled AS SHIPPED: `Model/NeedsYouWords.swift` is
+# Under the Wallet's "Needs you" heading a row does not say it needs you,
+# compiled AS SHIPPED: `Model/NeedsYouWords.swift` is
 # Foundation-only, so this compiles it whole.
 #
 # Every failure reads as an ordinary row:

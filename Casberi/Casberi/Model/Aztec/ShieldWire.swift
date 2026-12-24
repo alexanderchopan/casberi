@@ -1,7 +1,6 @@
 import Foundation
 
-/// **SHIELD, THE BRIDGE MOVE USES INTO AND OUT OF AZTEC (prd §1700b, §1700d,
-/// §1700e).** Read from Shield's own web app, 2026-11-04 (its API is the site's
+/// **SHIELD, THE BRIDGE MOVE USES INTO AND OUT OF AZTEC.** Read from Shield's own web app, 2026-11-04 (its API is the site's
 /// own `/api/…`):
 ///   - `GET /api/attestation/l1-eligibility?address=` — public: eligible or not,
 ///     by which method, sanctioned, the Passport score and its threshold (20).
@@ -11,7 +10,7 @@ import Foundation
 ///   - `POST /api/attestation/passport` — Shield's signed limit for one move
 ///     (`L1_TO_L2`: an Ethereum signature for the portal's deposit; `L2_TO_L1`:
 ///     an Aztec one for the bridge's exit). Casberi asks only for the Passport
-///     method, never Proof of Clean Hands (government ID, §1700e item 1).
+///     method, never Proof of Clean Hands (government ID).
 /// The deposit is `depositToAztecPrivate(amount, secretHash, cleanHands, passport)`
 /// with `cleanHands` blank, as Shield's own client sends it.
 enum ShieldBridge {
@@ -42,11 +41,10 @@ enum ShieldBridge {
 
     struct Failure: LocalizedError {
         let message: String
-        /// Shield asked for a Human Passport score: its door is drawn (prd §1962).
+        /// Shield asked for a Human Passport score: its door is drawn.
         var forScore = false
         /// Shield's limit for this signer is used or held, or the signer is
-        /// linked to another Aztec account: another signer's is its own
-        /// (prd §2059, §2077).
+        /// linked to another Aztec account: another signer's is its own.
         var overLimit = false
         var errorDescription: String? { message }
     }
@@ -58,7 +56,7 @@ enum ShieldBridge {
         let threshold: Double
         let maxUSD: Double
         let reason: String?
-        /// What Shield's screening tier moves a day with no score (prd §1918a: 100).
+        /// What Shield's screening tier moves a day with no score (100).
         var screeningUSD: Double = 100
     }
 
@@ -94,7 +92,7 @@ enum ShieldBridge {
     }
 
     /// Shield's refusals that are about one signer's limit, read off its own
-    /// page (prd §2059).
+    /// page.
     static let limitReasons: Set<String> = ["daily_limit", "pending_hold", "needs_passport"]
 
     enum Direction: String { case intoAztec = "L1_TO_L2", outOfAztec = "L2_TO_L1" }

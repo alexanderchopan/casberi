@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// **A KEY HAS ITS OWN PAGE (prd §2052).** The Safe page lists this phone's
+/// **A KEY HAS ITS OWN PAGE.** The Safe page lists this phone's
 /// two keys as lines; a line opens this tray, which holds what stood on the
 /// page in three small paragraphs and a red row: the address and Copy, what
 /// it signs for, how to add it to a Safe, and Delete.

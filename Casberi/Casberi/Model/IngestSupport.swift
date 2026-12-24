@@ -99,7 +99,7 @@ enum IngestSupport {
     /// table every remote ingest opens with.
     ///
     /// **THIS REALIZES EVERY COLUMN OF EVERY ROW THE SOURCE HAS EVER LANDED,
-    /// and it is unbounded by construction (prd §722, found and NOT fixed).**
+    /// and it is unbounded by construction (found and NOT fixed).**
     /// It grows with the corpus forever, runs on the main actor, and the feed
     /// bridges run it on every visit to their page and every foreground sweep
     /// — so on the highest-volume source (RSS: fifteen items per feed per
@@ -129,7 +129,7 @@ enum IngestSupport {
     }
 
     /// One source's mail things that carry no `Message-ID` yet, keyed by ref —
-    /// the door's backfill (2026-09-15, prd §735).
+    /// the door's backfill (2026-09-15).
     ///
     /// `artlessThings`' shape and `artlessThings`' reason: a row that landed
     /// before its bridge learned a field stays without it forever unless the
@@ -320,7 +320,7 @@ enum IngestSupport {
         return flat.count > 80 ? String(flat.prefix(80)) + "…" : flat
     }
 
-    /// `titleLine`'s inverse, for a row that draws BOTH (prd §398, 2026-08-17):
+    /// `titleLine`'s inverse, for a row that draws BOTH (2026-08-17):
     /// the body with the line the title was made from taken off the front, or
     /// nil when nothing else is left.
     ///
@@ -399,10 +399,10 @@ enum IngestSupport {
     /// A 200 with a UTF-8 TEXT body, or nil.
     ///
     /// For a public document that is structured but is not JSON — Walletbeat's registry
-    /// entries are TypeScript object literals (prd §419), the shape the X archive
-    /// importer (deleted, §1579) parsed in a file rather than over the wire. It rides the same `send`
+    /// entries are TypeScript object literals, the shape the X archive
+    /// importer (deleted) parsed in a file rather than over the wire. It rides the same `send`
     /// funnel as every other read on purpose: a second door past that funnel is a
-    /// request the receipts screen can never account for (prd §289).
+    /// request the receipts screen can never account for.
     static func getText(_ url: URL, headers: [String: String] = [:],
                         service: String? = nil) async -> String? {
         var request = URLRequest(url: url)
@@ -412,7 +412,7 @@ enum IngestSupport {
         return String(data: data, encoding: .utf8)
     }
 
-    /// A 200's raw bytes, or nil — a bank's icon (prd §1663), through the
+    /// A 200's raw bytes, or nil — a bank's icon, through the
     /// one `send` funnel so the receipts screen accounts for it.
     static func getData(_ url: URL, service: String? = nil) async -> Data? {
         var request = URLRequest(url: url)
@@ -424,7 +424,7 @@ enum IngestSupport {
     }
 
     /// An empty POST whose answer is TEXT, with the status beside it (0 when
-    /// nothing answered). SimpleFIN's claim is its one caller (prd §1663): it
+    /// nothing answered). SimpleFIN's claim is its one caller: it
     /// answers with a bare URL, not JSON, and its 403 means something the
     /// screen has to say on its own.
     static func postText(_ url: URL, service: String? = nil) async -> (text: String?, status: Int) {
@@ -465,7 +465,7 @@ enum IngestSupport {
         return (try? JSONSerialization.jsonObject(with: data), http.statusCode)
     }
 
-    /// Any request, and its body WHATEVER the status (prd §1473): an x402 door
+    /// Any request, and its body WHATEVER the status: an x402 door
     /// answers 402 with the payment it wants in the body, and a refusal with
     /// its reason, so a caller that drops every non-200 body is blind on the
     /// two answers it most needs to read. The same `send`, so the host is
@@ -549,7 +549,7 @@ enum IngestSupport {
     }
 
     /// Like `postJSONStatus`, but decodes the body **even when the status is
-    /// not 200** (2026-08-30, prd §530).
+    /// not 200** (2026-08-30).
     ///
     /// Every other helper here gates the body on a 200, which is right for a
     /// REST bridge — a 404 has nothing worth reading. It is wrong for
@@ -608,13 +608,13 @@ enum IngestSupport {
         return try? JSONSerialization.jsonObject(with: data)
     }
 
-    /// The ONE transport every helper above rides (prd §277). It exists so
+    /// The ONE transport every helper above rides. It exists so
     /// there is a single place that sees every bridge request — `run`,
     /// `getJSONStatus` and `postJSONStatus` each used to call
     /// `session.data(for:)` themselves, which meant no single point could
     /// observe the host. Nothing about the request or the response is
     /// recorded except which host was contacted; see `NetworkLedger`.
-    /// **A SEND'S REQUESTS, COUNTED (prd §1605).** Set by Move for one send:
+    /// **A SEND'S REQUESTS, COUNTED.** Set by Move for one send:
     /// every request this funnel makes in that task tree, when it began and
     /// how long it took, and every circuit retried, so the receipt can say
     /// whether a stage was many reads or one slow one. Nothing about the
@@ -633,7 +633,7 @@ enum IngestSupport {
                              service: String? = nil) async -> (Data, HTTPURLResponse)? {
         let began = Date()
         defer { tripLog?.add(MoveClock.Trip(start: began, seconds: Date().timeIntervalSince(began))) }
-        // A request naming a wallet goes through Tor (prd §1495, `TorRoute`).
+        // A request naming a wallet goes through Tor (`TorRoute`).
         let way = TorRoute.way(for: request, service: service)
         // **NOTHING NAMING AN ADDRESS GOES AROUND TOR (privacy pass
         // 2026-12-18).** A host that refuses every exit was read directly,
@@ -689,7 +689,7 @@ enum IngestSupport {
     /// wallet stands on its last reading. A 403 is one exit's (measured: Alchemy
     /// refuses 80.67.167.81 every time, Safe's service one exit in five), so it
     /// gets one more circuit and then reads as an outage, never as the
-    /// provider's refusal a chain would carry for a week (prd §827b).
+    /// provider's refusal a chain would carry for a week.
     /// A shorter wait over Tor for a caller whose answers are small (a node's
     /// `eth_call`, 1–3s over Tor, measured 2026-10-27): a stalled circuit is
     /// given up on in this many seconds and the fresh one asked, rather than
@@ -698,13 +698,13 @@ enum IngestSupport {
     /// holdings and then back it shows").
     @TaskLocal static var torWait: TimeInterval?
 
-    /// The circuit a caller names for its requests (prd §1825): one wallet's
+    /// The circuit a caller names for its requests: one wallet's
     /// address, for a request whose body names that wallet in a way
     /// `TorRoute.isolationKey` cannot see (a token call's first address is the
     /// token's). Only ever narrows: a request that goes direct stays direct.
     @TaskLocal static var torIsolation: String?
 
-    /// **A 403 CAN BE THE PROVIDER'S OWN ANSWER (prd §2059).** Shield refuses a
+    /// **A 403 CAN BE THE PROVIDER'S OWN ANSWER.** Shield refuses a
     /// move with a 403 that says why, and reading it as an exit's refusal threw
     /// the reason away and asked twice. A caller that expects one says so: a
     /// 403 carrying a JSON object is then the answer; an exit's is a page.
@@ -729,7 +729,7 @@ enum IngestSupport {
         if let answer = try? await first.data(for: request),
            (answer.1 as? HTTPURLResponse)?.statusCode != 403 || answers(answer) { return answer }
         guard !Task.isCancelled else { return nil }
-        // Each circuit that failed is retired (prd §1597), so the next ask —
+        // Each circuit that failed is retired, so the next ask —
         // Move's two seconds on, a Try again — rides circuits never tried.
         TorClient.shared.retire(first, isolation: key)
         tripLog?.retried(at: Date())
@@ -861,7 +861,7 @@ final class ArtlessBackfill {
     }
 }
 
-/// Unfollowing takes its things with it — the general form (prd §286, user
+/// Unfollowing takes its things with it — the general form (user
 /// ruling 2026-08-02: "all things if you unfollow them should remove from
 /// your all b/c you are no longer following them").
 ///
@@ -912,7 +912,7 @@ enum FollowPrune {
     /// would leave most of an unwatched wallet's history sitting in the feed.
     ///
     /// The spellings come from `WalletStore.unwatchedForms()`, typed AND
-    /// resolved (prd §1135): rows carry the resolved hex, so a prune handed
+    /// resolved: rows carry the resolved hex, so a prune handed
     /// "vitalik.eth" matched nothing and every row stayed. A spelling the
     /// list still holds, under either form, keeps its rows.
     @MainActor
@@ -971,7 +971,7 @@ enum FollowPrune {
         return removedIDs.count
     }
 
-    /// EVERY LAUNCH (prd §1330): what an unfollow should have taken and did
+    /// EVERY LAUNCH: what an unfollow should have taken and did
     /// not. The unwatched queue was pruned only by the book's unfollow and
     /// the wallet's own account page, so a wallet removed any other way (an
     /// iCloud merge, a disconnect) kept its rows until a screen nobody

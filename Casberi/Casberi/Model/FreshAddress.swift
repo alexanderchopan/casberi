@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 
-/// **RECEIVE TO A FRESH ADDRESS: THE PURE HALF (prd §1560).**
+/// **RECEIVE TO A FRESH ADDRESS: THE PURE HALF.**
 ///
 /// Receive, with the Private switch on, shows an address never used before.
 /// Anyone pays it from any wallet; what lands is moved into your private
@@ -41,7 +41,7 @@ enum FreshAddress {
 
     static let domain = Array("casberi fresh address v1".utf8)
 
-    /// **Fresh SENDERS (prd §1726)** take indexes from here up, far above any
+    /// **Fresh SENDERS** take indexes from here up, far above any
     /// receive address (the walk's gap limit never reaches them): a Railgun
     /// send no broadcaster can carry is submitted by one, a new one each send.
     static let senderBase: UInt32 = 0x4000_0000
@@ -75,13 +75,13 @@ enum FreshAddress {
         let address: String
         let made: Date
         var state: State
-        /// The private root it comes from (`PrivateRoot.id`, prd §1562); nil
+        /// The private root it comes from (`PrivateRoot.id`); nil
         /// for the device-only root an address made before it came from.
         var root: String? = nil
-        /// The network it was shown for (prd §1567); nil for Sepolia, where
+        /// The network it was shown for; nil for Sepolia, where
         /// every address made before was.
         var chainId: Int? = nil
-        /// What its state counts, by symbol (prd §1567: USDC arrives too);
+        /// What its state counts, by symbol (USDC arrives too);
         /// nil for ETH.
         var symbol: String? = nil
         var id: String { "\(root ?? PrivateRoot.legacy):\(index)" }
@@ -103,7 +103,7 @@ enum FreshAddress {
         /// The move failed; the next look tries again.
         case failed(amount: String)
         /// A token arrived and the address holds no ETH to move it; your
-        /// private ETH is too little to pay its gas (prd §1567).
+        /// private ETH is too little to pay its gas.
         case needsGas(amount: String)
         /// **SENT AND NOT YET SEEN (the review of 2026-10-26, findings 2
         /// and 6).** A transaction for this address is out: its own approval
@@ -148,7 +148,7 @@ enum FreshAddress {
         return (Decimal(string: gas.shortfall) ?? 1) == 0
     }
 
-    /// **WAITING AT A FRESH ADDRESS, FOR HOLDINGS (prd §1778).** What arrived
+    /// **WAITING AT A FRESH ADDRESS, FOR HOLDINGS.** What arrived
     /// and has not moved in, and will not by itself: a token short of gas, or
     /// a move that failed. The newest first. Money that is moving, moved or
     /// too little to move is not here: it has its own row, or none.
@@ -268,7 +268,7 @@ enum FreshAddress {
         to.lowercased() == entrypoint.lowercased() && PrivateMoney.decimal(hex: value) == plan.msgValue
     }
 
-    // MARK: - On Ethereum: into the yield pool, its gas out of what arrived (prd §1567)
+    // MARK: - On Ethereum: into the yield pool, its gas out of what arrived
 
     /// The smallest budget the pool takes, in the token: its minimum (in
     /// shares, `Entrypoint.assets`) at today's rate, rounded up, plus the
@@ -322,7 +322,7 @@ enum FreshAddress {
         return pool.native ? (approvals == 0 && carried <= most && carried > 0) : carried == 0
     }
 
-    /// **A TOKEN AT A FRESH ADDRESS (prd §1567): its gas.** A fresh address
+    /// **A TOKEN AT A FRESH ADDRESS: its gas.** A fresh address
     /// paid USDC holds no ETH to move it. Its approval and deposit cost at
     /// most `need` at `maxFee`; what it already holds counts. The shortfall
     /// is what your private ETH pays it, relayed (no link to your account).
@@ -332,7 +332,7 @@ enum FreshAddress {
         return (PrivateMoney.plain(need), PrivateMoney.plain(max(need - held, 0)))
     }
 
-    /// **PAY THE GAS (prd §1779).** What your account sends a fresh address so
+    /// **PAY THE GAS.** What your account sends a fresh address so
     /// a token waiting there can move: the shortfall at today's cap and half
     /// again (a fee can rise before it lands), in ETH to six places, rounded
     /// up. Nil when the address already holds enough.
@@ -344,7 +344,7 @@ enum FreshAddress {
         return NSDecimalNumber(decimal: rounded).stringValue
     }
 
-    /// **A RAILGUN TOKEN AT A FRESH ADDRESS (prd §1724): its gas.** The
+    /// **A RAILGUN TOKEN AT A FRESH ADDRESS: its gas.** The
     /// approval of Railgun's proxy and the shield, at most, at `maxFee`; the
     /// shortfall is paid from your private ETH, relayed, as USDC's is.
     static func railgunGas(ethHeld: String, maxFee: String) -> (need: String, shortfall: String)? {

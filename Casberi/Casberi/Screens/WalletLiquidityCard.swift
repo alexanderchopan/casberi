@@ -29,7 +29,7 @@ struct WalletLiquidityCard: View {
 
     var body: some View {
         if !book.positions.isEmpty {
-            // The group's name is the room's `DSGroupHeader` (prd §945), and
+            // The group's name is the room's `DSGroupHeader`, and
             // the second headline ("1 of 2 positions idle") is each row's own
             // first word now.
             VStack(alignment: .leading, spacing: 0) {
@@ -64,7 +64,7 @@ struct WalletLiquidityCard: View {
     /// outside it, which is *why* it's idle. On an earning row it's deleted:
     /// being in range is what "Earning" MEANS, and drawing it a second time is
     /// the tally instinct wearing geometry.
-    /// **ONE ROW, THE WALLET LIST'S ANATOMY (prd §945).** The pair, one line
+    /// **ONE ROW, THE WALLET LIST'S ANATOMY.** The pair, one line
     /// — what the position is doing first ("Out of range · 12 days",
     /// "Earning $193", "In range"), then the fee tier and chain — and one
     /// figure. The range bar under an idle row and the stamp under the
@@ -95,7 +95,7 @@ struct WalletLiquidityCard: View {
         return String(localized: "Out of range")
     }
 
-    /// **ONE SENTENCE A ROW (prd §1338).** What the pool is doing and where:
+    /// **ONE SENTENCE A ROW.** What the pool is doing and where:
     /// "Out of range on Base", "Earning $193 on Ethereum". The chain is
     /// said only when two pools share a pair and differ by nothing else; the fee tier
     /// is not a row's fact.

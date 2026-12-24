@@ -47,7 +47,7 @@ enum GestureGate {
         if on { HitchMeter.shared.begin(kind) } else { HitchMeter.shared.end(kind) }
     }
 
-    /// **THE CAP IS FOR A STUCK FLAG, NOT A HAND (prd §725, 2026-09-13, user:
+    /// **THE CAP IS FOR A STUCK FLAG, NOT A HAND (2026-09-13, user:
     /// "the dock sometimes freezes when scrolling back and forth").** Every
     /// gesture ends, and every flag here is cleared at its end (§658's
     /// amendment closed the one door a flag could stick through), so the only
@@ -78,7 +78,7 @@ enum GestureGate {
     }
 }
 
-/// **THE FRAME METER (prd §666).** A `CADisplayLink` that runs only while a
+/// **THE FRAME METER.** A `CADisplayLink` that runs only while a
 /// gesture is under way and records, per gesture, the worst frame and how
 /// many frames missed their budget. Apple's bar is a per-gesture hitch
 /// measurement, not a feeling; MetricKit already hands this app a daily
@@ -90,7 +90,7 @@ enum GestureGate {
 final class HitchMeter: NSObject {
     static let shared = HitchMeter()
 
-    /// `tap` is the dock's chip tap (prd §668) — a gesture that is over
+    /// `tap` is the dock's chip tap — a gesture that is over
     /// before its consequences are, so it is measured as a fixed span rather
     /// than by a finger lifting: see `span(_:for:)`.
     enum Kind: String, Codable { case scroll, dock, swipe, tap }

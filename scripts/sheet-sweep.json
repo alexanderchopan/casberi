@@ -1,5 +1,5 @@
 {
- "_doc": "The sheet sweep's list (prd §1308): scripts/sheet-sweep-audit.py holds it to the code; CasberiUITests/SheetSweepTests.swift walks it.",
+ "_doc": "The sheet sweep's list: scripts/sheet-sweep-audit.py holds it to the code; CasberiUITests/SheetSweepTests.swift walks it.",
  "entries": [
   {
    "id": "sources-new-contact",
@@ -1063,7 +1063,7 @@
    "covers": [
     "Shell/MainSurface.swift:route.sheet#node.settings"
    ],
-   "why": "Settings' own page is asked for only on the Mac (ShellChrome.openSettings, prd §1893), where HomeRoute.pushes is true, so it is pushed on the stack and never rises as this sheet"
+   "why": "Settings' own page is asked for only on the Mac (ShellChrome.openSettings), where HomeRoute.pushes is true, so it is pushed on the stack and never rises as this sheet"
   },
   {
    "covers": [
@@ -1077,7 +1077,7 @@
     "Shell/MainSurface.swift:route.sheet#node.contacts",
     "Shell/MainSurface.swift:route.sheet#node.license"
    ],
-   "why": "on the phone a page since prd §1321 (HomeRoute.present/stack push it on the pager's stack while no sheet is up); this root rises only on the iPad (Sources, a setting, What this app reaches, an app's page or the Wallet's history, a directory, the Notes page Library's Notes folder opens, prd §1347, and the Contacts and Calendars pages its Contacts and Calendar apps open, and a library's license page under Licenses)"
+   "why": "on the phone a page since prd §1321 (HomeRoute.present/stack push it on the pager's stack while no sheet is up); this root rises only on the iPad (Sources, a setting, What this app reaches, an app's page or the Wallet's history, a directory, the Notes page Library's Notes folder opens, and the Contacts and Calendars pages its Contacts and Calendar apps open, and a library's license page under Licenses)"
   },
   {
    "covers": [
@@ -1092,7 +1092,7 @@
     "Screens/AccountScreen.swift:detail#licenses",
     "Screens/AccountScreen.swift:languageOpen"
    ],
-   "why": "on the phone a setting is a page pushed beside Sources (AccountScreen.open, SettingsHome.bandSearches, prd §1321), never a sheet; these rise only on the iPad outside a sheet"
+   "why": "on the phone a setting is a page pushed beside Sources (AccountScreen.open, SettingsHome.bandSearches), never a sheet; these rise only on the iPad outside a sheet"
   },
   {
    "covers": [
@@ -1128,7 +1128,7 @@
    "covers": [
     "Screens/WalletFollowSheet.swift:pickerOpen"
    ],
-   "why": "the WalletConnect picker rises only after a wallet app approves a session, and no simulator has a wallet app (the -wcConnectProbe note); the demo does not draw the Connect row (prd §1417)"
+   "why": "the WalletConnect picker rises only after a wallet app approves a session, and no simulator has a wallet app (the -wcConnectProbe note); the demo does not draw the Connect row"
   },
   {
    "covers": [
@@ -1141,7 +1141,7 @@
    "covers": [
     "Screens/ThingSheetView.swift:faceTarget#remind"
    ],
-   "why": "the thing sheet's Remind me needs a kept note shown as a thing sheet, and on the phone a note of yours always opens as its page (FeedScreen.opensAsPage, prd §1099), whose own hold raises NoteRemindTray"
+   "why": "the thing sheet's Remind me needs a kept note shown as a thing sheet, and on the phone a note of yours always opens as its page (FeedScreen.opensAsPage), whose own hold raises NoteRemindTray"
   },
   {
    "covers": [
@@ -1160,7 +1160,7 @@
    "covers": [
     "Shell/MainSurface.swift:route.sheet#node.apps"
    ],
-   "why": "present(.apps) is rewritten to .casberi (HomeRoute.present, prd §1234), so this sheet is node.casberi's, which on the phone is the Sources page (prd §1321) and rises only on the iPad"
+   "why": "present(.apps) is rewritten to .casberi (HomeRoute.present), so this sheet is node.casberi's, which on the phone is the Sources page and rises only on the iPad"
   },
   {
    "covers": [
@@ -1198,7 +1198,7 @@
    "covers": [
     "Screens/ThingSheetView.swift:paneNoteSharing"
    ],
-   "why": "the Mac pane's Share pill on a note (prd §1404): the note's phone key is a ShareLink a menu item cannot press, so inside the pane Share rises as the share tray; a phone sweep never stands in a pane, and the Mac sweep has no pointer to press the pill"
+   "why": "the Mac pane's Share pill on a note: the note's phone key is a ShareLink a menu item cannot press, so inside the pane Share rises as the share tray; a phone sweep never stands in a pane, and the Mac sweep has no pointer to press the pill"
   },
   {
    "covers": [
@@ -1222,7 +1222,7 @@
    "covers": [
     "Screens/WalletHistoryScreen.swift:sheetThing"
    ],
-   "why": "the history opens from Activity's \"Older transactions\", drawn only when the fetch filled (prd §1587); the demo's Activity never fills it (measured 2026-10-31)"
+   "why": "the history opens from Activity's \"Older transactions\", drawn only when the fetch filled; the demo's Activity never fills it (measured 2026-10-31)"
   },
   {
    "covers": [
@@ -1232,43 +1232,43 @@
     "Screens/AztecBrowser.swift:model.ask#ethTopUp",
     "Screens/MoveAztecPrivate.swift:passport"
    ],
-   "why": "your account on Human Passport's page (prd §1700e): the page opens only from Move's Shield line when Shield finds the account's score short, which the demo never asks, and its two asks are raised only by that live page asking to connect or sign; the demo refuses every account request there (seen on the simulator 2026-11-04 with `-aztecBrowserEthereum`); an Ethereum app's transaction ask (prd §1700k), raised only by a live page opened with sending on, which since Aztec apps went (2026-12-06) only DEBUG's `-aztecAppEthereum` does; and the co-signer's top-up ask (prd §1700l item 10), raised only when such a page's send runs on a co-signer connection whose co-signer holds too little ETH, which needs a live page, a paired co-signer and a chain read the demo never makes"
+   "why": "your account on Human Passport's page: the page opens only from Move's Shield line when Shield finds the account's score short, which the demo never asks, and its two asks are raised only by that live page asking to connect or sign; the demo refuses every account request there (seen on the simulator 2026-11-04 with `-aztecBrowserEthereum`); an Ethereum app's transaction ask, raised only by a live page opened with sending on, which since Aztec apps went (2026-12-06) only DEBUG's `-aztecAppEthereum` does; and the co-signer's top-up ask, raised only when such a page's send runs on a co-signer connection whose co-signer holds too little ETH, which needs a live page, a paired co-signer and a chain read the demo never makes"
   },
   {
    "covers": [
     "Screens/ThingSheetView.swift:zkMoneyClaim"
    ],
-   "why": "zk.money's claim page in Casberi's browser (prd §1822): raised only by Claim to your account on a kept zk.money payment link, whose secret lives in this device's Keychain and is never seeded into the demo, so the sweep's demo launch never has one; the sheet is the same `AztecBrowserView` Human Passport raises"
+   "why": "zk.money's claim page in Casberi's browser: raised only by Claim to your account on a kept zk.money payment link, whose secret lives in this device's Keychain and is never seeded into the demo, so the sweep's demo launch never has one; the sheet is the same `AztecBrowserView` Human Passport raises"
   },
   {
    "covers": [
     "Screens/ThingSheetView.swift:faceTarget#contact"
    ],
-   "why": "the person's sheet rises from a transfer only for an address Contacts joins to a card, a handle or a second wallet, and the demo holds no such contact (measured 2026-11-13 with -addressesProbe: its 3 linked contacts join a card to a mailbox, none a wallet; prd §1774)"
+   "why": "the person's sheet rises from a transfer only for an address Contacts joins to a card, a handle or a second wallet, and the demo holds no such contact (measured 2026-11-13 with -addressesProbe: its 3 linked contacts join a card to a mailbox, none a wallet)"
   },
   {
    "covers": [
     "Screens/ThingSheetView.swift:faceTarget#addTo"
    ],
-   "why": "Save draws only for a counterparty the book does not hold, and the book holds every demo counterparty; it was walked by hand after -addressBook clear (2026-11-13, prd §1775), which the sweep cannot use: it empties the book for every entry after it"
+   "why": "Save draws only for a counterparty the book does not hold, and the book holds every demo counterparty; it was walked by hand after -addressBook clear (2026-11-13), which the sweep cannot use: it empties the book for every entry after it"
   },
   {
    "covers": [
     "Screens/AddressBookViews.swift:askingWho"
    ],
-   "why": "the address card's Name this address pushes `AddToContactTray`, the view faceTarget#addTo raises, only for an address still wearing an auto name when Contacts has someone who could take it (prd §1967); the sweep opens no card on an unnamed address, and it was not walked by hand"
+   "why": "the address card's Name this address pushes `AddToContactTray`, the view faceTarget#addTo raises, only for an address still wearing an auto name when Contacts has someone who could take it; the sweep opens no card on an unnamed address, and it was not walked by hand"
   },
   {
    "covers": [
     "Screens/AddressesScreen.swift:askingWho"
    ],
-   "why": "Contacts' Name on a Not named yet row (or Add on a bare address the search resolved) raises `AddToContactTray`, the view faceTarget#addTo raises, only when someone could take the address (prd §1967); the demo's search found no unnamed wallet row (2026-11-23), and it was not walked by hand"
+   "why": "Contacts' Name on a Not named yet row (or Add on a bare address the search resolved) raises `AddToContactTray`, the view faceTarget#addTo raises, only when someone could take the address; the demo's search found no unnamed wallet row (2026-11-23), and it was not walked by hand"
   },
   {
    "covers": [
     "Screens/MoveLend.swift:farmPage"
    ],
-   "why": "NOT WALKED YET: Tacit's farm page (prd §1993), a remote site in Safari's own sheet, raised from a farm row in Earn's From list; opened by hand on the demo 2026-11-26, the journey to Earn's list is not written"
+   "why": "NOT WALKED YET: Tacit's farm page, a remote site in Safari's own sheet, raised from a farm row in Earn's From list; opened by hand on the demo 2026-11-26, the journey to Earn's list is not written"
   },
   {
    "covers": [

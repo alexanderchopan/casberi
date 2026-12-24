@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// One chain's risk card (prd §428) — the feature's primary surface.
+/// One chain's risk card — the feature's primary surface.
 ///
 /// EVERY AXIS IS SHOWN, in L2BEAT's own order, with L2BEAT's own value and sentence.
 /// Nothing is selected, ranked or summarised: the only editorial act available here would
@@ -119,7 +119,7 @@ struct L2beatRiskCard: View {
 	///
 	/// The rung's MEANING carries the card, not its number: "Stage 1" is jargon from a
 	/// methodology most readers have not read, and a number without its meaning is borrowed
-	/// authority (§83). A chain they do not place on the ladder says so plainly rather than
+	/// authority. A chain they do not place on the ladder says so plainly rather than
 	/// being shown as a zero.
 	@ViewBuilder
 	private func stageCard(_ project: L2beatProject) -> some View {
@@ -224,7 +224,7 @@ struct L2beatRiskCard: View {
 
 	/// ONE card, five gapless rows inside it.
 	///
-	/// The elevation ladder (§61): a grouped section lifts as ONE card and its interior rows
+	/// The elevation ladder: a grouped section lifts as ONE card and its interior rows
 	/// separate by spacing — never by lines, and never by their own shadows.
 	/// ONE TOGGLE, NOT FIVE LINKS. "What this asks" was repeated on every row, so the card's
 	/// most-repeated element was a control rather than a reading — five identical tinted

@@ -14,10 +14,10 @@ struct TokensScope: DSTileScope {
     let category: String?
 
     static let watchlist = TokensScope(category: nil)
-    /// Every alert you set, and the ones that fired (prd §1081).
+    /// Every alert you set, and the ones that fired.
     static let alerts = TokensScope(category: "\u{1}alerts")
     /// The verb, last: find a company or coin in the index and the market,
-    /// and watch it (prd §1081). New since prd §1171b (Search from §1082,
+    /// and watch it. New since prd §1171b (Search from §1082,
     /// Add in §1171): the one word every capsule's `plus` says, as Notes'.
     static let new = TokensScope(category: "\u{1}new")
 
@@ -29,7 +29,7 @@ struct TokensScope: DSTileScope {
     var label: String {
         if self == .alerts { return String(localized: "Alerts") }
         if self == .new { return String(localized: "New") }
-        // The list is the Watchlist; the tile is Markets (prd §1498).
+        // The list is the Watchlist; the tile is Markets.
         return category ?? String(localized: "Watchlist")
     }
 
@@ -52,7 +52,7 @@ struct TokensScope: DSTileScope {
         return Self.packs[category] ?? []
     }
 
-    /// Every pack as one, each company once with all its apps (prd §1082).
+    /// Every pack as one, each company once with all its apps.
     static let everyCompany: [CompanyPacks.Company] = {
         var order: [String] = []
         var merged: [String: CompanyPacks.Company] = [:]
@@ -68,18 +68,18 @@ struct TokensScope: DSTileScope {
         return order.compactMap { merged[$0] }
     }()
 
-    /// THE BOX (prd §1138, user: "the categories w/ no numbers, just their
+    /// THE BOX (user: "the categories w/ no numbers, just their
     /// glyph and name"): every category whose pack holds a company A–Z — a
-    /// tile onto an empty list is a dead control (§83). Markets is a place in
-    /// You (§1123). Watchlist and Alerts
-    /// moved to the bar (prd §1171b, user: "put watchlist and alerts in it so
+    /// tile onto an empty list is a dead control. Markets is a place in
+    /// You. Watchlist and Alerts
+    /// moved to the bar (user: "put watchlist and alerts in it so
     /// markets and notes have their own lil menu capsule"), so the box is the
     /// eight categories two across, as Settings' eight counts stand.
     static let box: [TokensScope] = packs.keys.filter { $0 != HomeScope.markets }
             .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
             .map { TokensScope(category: $0) }
 
-    /// The bar: Watchlist, Alerts, then New, the verb (prd §1171b), as Notes'
+    /// The bar: Watchlist, Alerts, then New, the verb, as Notes'
     /// bar holds its own views and its New.
     static let bar: [TokensScope] = [.watchlist, .alerts, .new]
 

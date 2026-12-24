@@ -1,6 +1,6 @@
 import Foundation
 
-/// GENERATIVE SEARCH, v1 (prd §1209): words become a page, with no model.
+/// GENERATIVE SEARCH, v1: words become a page, with no model.
 ///
 /// What you type is resolved on the phone into the things a page can be made
 /// of — a person, an app, a category, a stretch of time, or plain words —
@@ -28,7 +28,7 @@ struct PivotQuery: Identifiable, Hashable, Sendable {
     var span: DateInterval? = nil
     var spanLabel: String? = nil
     /// Words the page is narrowed to as well, when the subject came from a
-    /// search token and more was typed after it (prd §1211).
+    /// search token and more was typed after it.
     var narrow: String? = nil
 
     var id: String {

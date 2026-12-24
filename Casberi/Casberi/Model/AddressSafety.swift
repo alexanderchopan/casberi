@@ -48,7 +48,7 @@ enum AddressSafety {
 
     // MARK: - An address read off a picture
 
-    /// **AN ADDRESS COPIED OFF A PICTURE (prd §1823; a tester, 2026-11-16,
+    /// **AN ADDRESS COPIED OFF A PICTURE (a tester, 2026-11-16,
     /// copying Receive's one-time address out of a screenshot to pay its
     /// gas: "it thinks the zero is the letter O, and the spaces between are
     /// making it not register").** Receive draws an address in groups of

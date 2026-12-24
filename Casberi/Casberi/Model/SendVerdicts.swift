@@ -32,7 +32,7 @@ final class SendVerdicts {
         }
     }
 
-    /// Through `DefaultsWrite`, off the main thread (prd §721).
+    /// Through `DefaultsWrite`, off the main thread.
     func save() {
         guard dirty, let data = try? JSONEncoder().encode(verdicts) else { return }
         dirty = false

@@ -1,9 +1,9 @@
 import SwiftUI
 
-// The receipt's list under its tiles (prd §1181): the sheet's list, never
+// The receipt's list under its tiles: the sheet's list, never
 // its head, so its section names take the rooms' pink as every list does.
 
-/// THE HISTORY AS ROWS (prd §1181, user, of the bars: "this is dumb"): the
+/// THE HISTORY AS ROWS (user, of the bars: "this is dumb"): the
 /// last three with this party, each opening its own sheet. The door to all
 /// of them is `MoneyYearTotals`', on the address card.
 struct MoneyHistoryRows: View {
@@ -11,15 +11,15 @@ struct MoneyHistoryRows: View {
     let rows: [KeyedThing]
     /// The header's trailing figure (a card spend: this month's total).
     var trailing: String? = nil
-    /// A row's amount, trailing (prd §1182): a card spend's visits read as
+    /// A row's amount, trailing: a card spend's visits read as
     /// their day and what they cost, never the shop's name again.
     var amount: ((Thing) -> String?)? = nil
-    /// The door to every one of them (prd §1396): a More row under the last.
+    /// The door to every one of them: a More row under the last.
     var onAll: (() -> Void)? = nil
     var onOpen: (Thing) -> Void
 
     var body: some View {
-        // NOTHING BEFORE THIS ONE DRAWS NOTHING (prd §1332, the user of the
+        // NOTHING BEFORE THIS ONE DRAWS NOTHING (the user of the
         // Safe sheet's "At Everyday — Nothing before this one."): a card that
         // only says it is empty is a section with nothing to show.
         if !rows.isEmpty {
@@ -27,12 +27,12 @@ struct MoneyHistoryRows: View {
         }
     }
 
-    /// A list row's height (prd §1396): the name over its day, 60pt, as the
-    /// feed's rows stand (§1017).
+    /// A list row's height: the name over its day, 60pt, as the
+    /// feed's rows stand.
     static let rowHeight: CGFloat = DS.Hit.min + DS.Space.s4
 
     private var card: some View {
-        // A list's name on the Feed's card (prd §1258), its figure trailing.
+        // A list's name on the Feed's card, its figure trailing.
         SheetCard(name: title, trailing: trailing) {
             ForEach(rows) { row in
                 if let thing = row.live {
@@ -47,7 +47,7 @@ struct MoneyHistoryRows: View {
                             } else if let trade = SwapStage(thing) {
                                 swapRow(trade, at: thing.capturedAt)
                             } else if let figure = Self.figure(thing) {
-                                // **A TRANSFER IS ONE LINE (prd §2056):** what
+                                // **A TRANSFER IS ONE LINE:** what
                                 // happened, its day in grey, the amount with
                                 // its unit. Under "With Sam" it never says Sam
                                 // or the amount twice.
@@ -56,14 +56,14 @@ struct MoneyHistoryRows: View {
                                            figure: [figure.number.trimmingCharacters(in: CharacterSet(charactersIn: "+−")), figure.unit ?? ""]
                                                .filter { !$0.isEmpty }.joined(separator: " "))
                             } else {
-                                // THE NAME OVER ITS DAY (prd §1396): two short
+                                // THE NAME OVER ITS DAY: two short
                                 // lines, nothing cut.
                                 VStack(alignment: .leading, spacing: 1) {
                                     // The thing alone (§915's seam): under "More from
                                     // Boards of Canada" a row never says the artist again.
                                     Text(verbatim: TitleSeam.split(thing.title).name)
                                         .dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                                    // The one day word (prd §1359).
+                                    // The one day word.
                                     Text(verbatim: FeedScreen.dayWord(thing.capturedAt))
                                         .dsText(.label15).foregroundStyle(DS.textSecondary).lineLimit(1)
                                 }
@@ -80,7 +80,7 @@ struct MoneyHistoryRows: View {
                 DSMoreRow(title: Text("Every transfer"), action: onAll)
             }
         }
-        // In the receipt's column (prd §2056): the card pads its own words.
+        // In the receipt's column: the card pads its own words.
         .padding(.horizontal, DSRoomChassis.leadInset - DS.Space.s4)
     }
 
@@ -101,7 +101,7 @@ struct MoneyHistoryRows: View {
     }
 
     /// One line of the receipt's ledger: the words, the day in grey beside
-    /// them, the figure at the edge (prd §2056), as a Holdings row reads.
+    /// them, the figure at the edge, as a Holdings row reads.
     @ViewBuilder
     private func ledgerLine(_ words: String, day: Date, figure: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
@@ -117,7 +117,7 @@ struct MoneyHistoryRows: View {
         }
     }
 
-    /// A trade as a trade (prd §1373, one line since §2056): "MUSEGOD for
+    /// A trade as a trade (one line since §2056): "MUSEGOD for
     /// MAG7", its day, what came in with its unit.
     @ViewBuilder
     private func swapRow(_ trade: SwapStage, at day: Date) -> some View {

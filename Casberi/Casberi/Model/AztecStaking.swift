@@ -1,8 +1,7 @@
 import Foundation
 import SwiftData
 
-/// AZTEC a watched wallet has staked on Aztec mainnet (2026-10-12, prd §1277,
-/// §1279): the app half of `AztecStakeWire`. Rides the watched wallets like
+/// AZTEC a watched wallet has staked on Aztec mainnet (2026-10-12): the app half of `AztecStakeWire`. Rides the watched wallets like
 /// ether.fi's unstake queue: no account, no key, keyless reads through
 /// `WalletApprovals`' mainnet pool, plus each staked sequencer's record from
 /// Aztec's public mainnet node.
@@ -136,7 +135,7 @@ enum AztecStaking {
     /// read, so the book says it is incomplete rather than empty.
     ///
     /// A stake that is not on the canonical Rollup is looked for on the
-    /// others, newest first (prd §1446): an upgrade that moves the canonical
+    /// others, newest first: an upgrade that moves the canonical
     /// pointer need not move every stake with it, and one left behind is
     /// still the wallet's money.
     private static func readStake(attester: String, withdrawer: String, via: AztecStakeWire.Via,
@@ -364,7 +363,7 @@ enum AztecStaking {
     private static let upgradeCache = CoalescingCache<[AztecStakeWire.Upgrade]>()
 
     /// An Aztec upgrade still to come, read off the newest three proposals,
-    /// an hour fresh (prd §1446). nil when none is coming or governance could
+    /// an hour fresh. nil when none is coming or governance could
     /// not be read: no warning beats a wrong one.
     static func upcomingUpgrade() async -> AztecStakeWire.Upgrade? {
         await upgradeCache.value(key: "upgrade", ttl: 3600) {
@@ -449,8 +448,8 @@ enum AztecStaking {
         // adds a NEW Rollup, and nothing on the old one moves with it (Nyx,
         // 2026-10-20: "Funds left on Alpha V5 will be stuck once Aztec Alpha
         // V6 goes live"). Someone who used zk.money from a watched wallet is
-        // told before it can execute (prd §1446).
-        // Your own Aztec account stands on that Rollup too (prd §1872): its
+        // told before it can execute.
+        // Your own Aztec account stands on that Rollup too: its
         // tokens' bridges are pinned to it, and its gas never comes back.
         // One row either way; the account's words win, zk.money's door
         // stays for someone who only used zk.money.

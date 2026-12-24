@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// THE ROOM'S FRAME, ONE TEMPLATE (prd §1136f, user: "the box should never
+/// THE ROOM'S FRAME, ONE TEMPLATE (user: "the box should never
 /// move down!"; "everything should always be in the same place on every
 /// screen!"; "you shouldn't be handrolling"; "it should be a template").
 ///
@@ -10,7 +10,7 @@ import SwiftUI
 /// drifted by a few points the moment the title's length changed. Through
 /// these the rows are the SAME rows, so the box and the tiles stand at one y
 /// on every screen by construction, never by measurement.
-/// **WHERE THE ROOM'S BOX DRAWS (prd §1403).** On the phone the box leads the
+/// **WHERE THE ROOM'S BOX DRAWS.** On the phone the box leads the
 /// list (`.list`). Where the shell draws a pane the two parts take one column
 /// each: the list column draws no box (`.listWithoutBox`: title, tiles,
 /// sections, rows) and the pane at rest hosts the same room told to draw its
@@ -21,11 +21,11 @@ enum RoomBoxPlace { case list, listWithoutBox, paneBox }
 
 extension EnvironmentValues {
     @Entry var dsRoomBoxPlace: RoomBoxPlace = .list
-    /// The rows under this flag belong to the pane's box (prd §1403).
+    /// The rows under this flag belong to the pane's box.
     @Entry var dsPaneBoxRow: Bool = false
 }
 
-/// The box's row (prd §1403): nothing where the pane holds the box, the box
+/// The box's row: nothing where the pane holds the box, the box
 /// itself in the pane. One modifier, so no caller spells the rule.
 private struct RoomLeadListRow: ViewModifier {
     @Environment(\.dsRoomBoxPlace) private var place
@@ -35,7 +35,7 @@ private struct RoomLeadListRow: ViewModifier {
         if place == .listWithoutBox {
             EmptyView()
         } else {
-            // Every box arrives with its room (prd §1379).
+            // Every box arrives with its room.
             content.roomBoxArrival()
                 .listRowInsets(.init(top: DS.Space.s2, leading: DSRoomChassis.inset,
                                      bottom: DSRoomChassis.leadGap, trailing: DSRoomChassis.inset))
@@ -56,8 +56,8 @@ extension View {
     }
 
     /// The title row: the room's name in the rows' column. The demo's pill
-    /// reserves its band above it (prd §1005) — on a page, never in a sheet,
-    /// which the pill does not cover (prd §1220).
+    /// reserves its band above it — on a page, never in a sheet,
+    /// which the pill does not cover.
     func dsRoomTitleListRow(inSheet: Bool = false) -> some View {
         listRowInsets(.init(top: DS.Space.s2 + (inSheet ? 0 : DSDemoMark.screenClearance),
                             leading: DSRoomChassis.inset,
@@ -66,18 +66,18 @@ extension View {
             .listRowSeparator(.hidden)
     }
 
-    /// The box's row: the lead at its one size (prd §760), the box's gap under
-    /// it (prd §1102: an empty room's tiles stand where a full room's do).
+    /// The box's row: the lead at its one size, the box's gap under
+    /// it (an empty room's tiles stand where a full room's do).
     func dsRoomLeadListRow() -> some View { modifier(RoomLeadListRow()) }
 
-    /// THE ROOM'S BOX OUTSIDE A LIST (prd §1179): a thing sheet's card at a
+    /// THE ROOM'S BOX OUTSIDE A LIST: a thing sheet's card at a
     /// room's one size — `leadBox` inside the head's well, in the rows'
     /// column — so a sheet's card and a room's box are the same box, never a
     /// second one drawn to match. What does not fit is clipped: the box never
-    /// grows (§760), the rest of the sheet carries the overflow.
+    /// grows, the rest of the sheet carries the overflow.
     ///
     /// `bleed`: the content fills the whole box to its corners — a video's
-    /// frame, a picture (prd §1186) — the box's outer size and corner kept.
+    /// frame, a picture — the box's outer size and corner kept.
     @ViewBuilder
     func dsRoomBox(bleed: Bool = false) -> some View {
         if bleed {
@@ -96,7 +96,7 @@ extension View {
 
     /// The tiles' row, straight under the box.
     func dsRoomTilesListRow() -> some View {
-        // CENTERED BETWEEN THE BOX AND THE CARD BELOW (prd §1336, user: "they
+        // CENTERED BETWEEN THE BOX AND THE CARD BELOW (user: "they
         // are close to the top card more than the card below"): the next
         // section's own spacing already stands under the row.
         listRowInsets(.init(top: DS.Space.s3, leading: DSRoomChassis.inset,
@@ -120,10 +120,10 @@ extension EnvironmentValues {
     }
 }
 
-/// A room row's background: bare, as every room's rows stand (prd §749),
-/// or the section panel's fill inside the Feed's scroll (§1208d).
+/// A room row's background: bare, as every room's rows stand,
+/// or the section panel's fill inside the Feed's scroll.
 struct FeedRowBackground: ViewModifier {
-    /// The row is the room's box, or part of it (prd §1403).
+    /// The row is the room's box, or part of it.
     var box: Bool = false
     /// The row holds parts for BOTH columns and gates them itself (the
     /// wallet family's chrome: the box and the tiles on one row).
@@ -137,7 +137,7 @@ struct FeedRowBackground: ViewModifier {
 
     @ViewBuilder
     func body(content: Content) -> some View {
-        // WHERE THE BOX DRAWS (prd §1403): a box row stands in the pane and
+        // WHERE THE BOX DRAWS: a box row stands in the pane and
         // not in the list beside it; every other row the other way round.
         let boxRow = box || paneRow
         if !splits, (place == .paneBox && !boxRow) || (place == .listWithoutBox && boxRow) {
@@ -158,8 +158,8 @@ struct FeedRowBackground: ViewModifier {
 
 extension View {
     /// `.feedRowBackground()`, unless the row stands on a Feed
-    /// section's panel (§1208d).
-    /// `box`: the row is the room's box, or part of it (prd §1403) — drawn
+    /// section's panel.
+    /// `box`: the row is the room's box, or part of it — drawn
     /// in the pane, never in a list column beside one.
     func feedRowBackground(box: Bool = false, splits: Bool = false) -> some View {
         modifier(FeedRowBackground(box: box, splits: splits))
@@ -167,7 +167,7 @@ extension View {
 }
 
 /// A row's own background, or the section panel's fill inside the Feed's
-/// scroll (prd §1208d) — read on the row, where the environment is.
+/// scroll — read on the row, where the environment is.
 struct FeedRunBackground<Base: View>: ViewModifier {
     @Environment(\.feedSectionPanel) private var panel
     @Environment(\.feedSectionPanelInset) private var panelInset
@@ -179,7 +179,7 @@ struct FeedRunBackground<Base: View>: ViewModifier {
 
     @ViewBuilder
     func body(content: Content) -> some View {
-        // The same rule as `FeedRowBackground` (prd §1403): a list row is the
+        // The same rule as `FeedRowBackground`: a list row is the
         // list column's, a row the pane carries is the pane's.
         if (place == .paneBox && !paneRow) || (place == .listWithoutBox && paneRow) {
             EmptyView()

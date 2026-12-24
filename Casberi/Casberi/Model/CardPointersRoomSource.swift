@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// Builds `CardPointers.Room` from the corpus (prd §420).
+/// Builds `CardPointers.Room` from the corpus.
 ///
 /// The usual split: everything touching `Thing` lives here, so the judgement
 /// itself stays Foundation-only and provable in `cardpointers-selftest.sh`.

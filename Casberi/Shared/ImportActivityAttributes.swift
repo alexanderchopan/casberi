@@ -2,7 +2,7 @@ import Foundation
 #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
 import ActivityKit
 
-/// A bulk import, on the lock screen (2026-08-14, prd §382).
+/// A bulk import, on the lock screen (2026-08-14).
 ///
 /// The app's longest single operation had no presence outside the screen that
 /// started it. §307/§309 raised the import caps by more than an order of

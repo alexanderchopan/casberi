@@ -1,6 +1,6 @@
 import Foundation
 
-/// **FACE ID AT THE TAP (prd §1687, user: "the preparing stage is where it
+/// **FACE ID AT THE TAP (user: "the preparing stage is where it
 /// lags").** Face ID used to wait until preparing was done; now it is asked
 /// the moment Send or Swap is tapped, beside the reads, and the context it
 /// passed is handed to the signature, which then needs no second prompt.
@@ -40,7 +40,7 @@ final class FaceIDAhead<Context>: @unchecked Sendable {
     /// it waits for the answer, and throws `Refused` if Face ID was turned
     /// down. Every later signature of the same operation gets nil and asks
     /// Face ID itself, as before.
-    /// **THE SAME FACE ID, ONE MORE OPERATION (prd §1690).** A fresh hand
+    /// **THE SAME FACE ID, ONE MORE OPERATION.** A fresh hand
     /// on this context for the one operation Round-ups adds after the send
     /// (its move on Base): its first signature takes the context this tap
     /// unlocked, so it asks nothing; refused here, refused there.

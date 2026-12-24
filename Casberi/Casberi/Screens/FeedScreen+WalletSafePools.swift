@@ -28,7 +28,7 @@ extension FeedScreen {
         }
     }
 
-    /// Opens Move's private sentence (prd §1554).
+    /// Opens Move's private sentence.
     func walletMovePrivately(_ mode: PrivateMove.Mode) {
         DSHaptic.selection()
         chrome.movePrivately = mode
@@ -37,13 +37,13 @@ extension FeedScreen {
 
 }
 
-/// **YOUR SAFES, AND WITHOUT A SIGNATURE (prd §1614, on Your account's page
+/// **YOUR SAFES, AND WITHOUT A SIGNATURE (on Your account's page
 /// since §1738):** each Safe you hold a key to, who signs it, and what can
-/// move it with nobody signing. Your account says None (prd §1631); a Safe
+/// move it with nobody signing. Your account says None; a Safe
 /// with no module says None; a module on another Safe is red. A row opens
 /// the Safe.
 struct WalletUnsignedSection: View {
-    /// **EACH HALF WHERE IT BELONGS (prd §1786, user, of the two under
+    /// **EACH HALF WHERE IT BELONGS (user, of the two under
     /// Account: "i'm confused where they should go").** Who signs a Safe is
     /// Account's, and only once you hold a key to a Safe besides your own:
     /// for your account alone it said the Keys above it again. What can move
@@ -88,10 +88,10 @@ struct WalletUnsignedSection: View {
             }
             .task(id: queueKey) { await read() }
         case .unsigned:
-            // **ONLY WHAT CAN MOVE ONE (prd §1919, user: "'without a
+            // **ONLY WHAT CAN MOVE ONE (user: "'without a
             // signature' 'none' is weird too. its like a double negative").**
             // An account nothing can move draws no row, and with none the
-            // section is not drawn: nothing for a zero (§1463).
+            // section is not drawn: nothing for a zero.
             if !movable.isEmpty { section }
             else {
                 Color.clear.frame(height: 0).task(id: queueKey) { await read() }
@@ -119,7 +119,7 @@ struct WalletUnsignedSection: View {
         } rows: {
             Section { rows }
         }
-        // Bare, as the Feed's (prd §1382), and as `walletCard` draws it.
+        // Bare, as the Feed's, and as `walletCard` draws it.
         .environment(\.feedSectionPanelFilled, false)
         .task(id: queueKey) { await read() }
     }
@@ -165,7 +165,7 @@ struct WalletUnsignedSection: View {
         }
     }
 
-    /// A status word takes the ink, a glyph keeps the hue (§1004).
+    /// A status word takes the ink, a glyph keeps the hue.
     private func ink(_ tone: SafeRoster.Tone, glyph: Bool) -> Color {
         switch tone {
         case .confirm: glyph ? DS.confirm : DS.confirmInk

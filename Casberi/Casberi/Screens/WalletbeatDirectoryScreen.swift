@@ -3,12 +3,12 @@ import SwiftUI
 
 extension WalletbeatDirectoryScreen.Kind: DSSectionScope {}
 
-/// Every wallet Walletbeat rates (prd §419).
+/// Every wallet Walletbeat rates.
 ///
 /// THE SORT IS THE WHOLE DESIGN PROBLEM, and it is solved by refusing the obvious thing.
 /// A "best first" order needs a composite score across five dimensions; Walletbeat
 /// publishes no such number and neither do we, so offering one would put our weighting
-/// behind their name (§83). The default is ALPHABETICAL, and the only re-order offered is
+/// behind their name. The default is ALPHABETICAL, and the only re-order offered is
 /// by how much has been REVIEWED — which is a fact about Walletbeat's coverage, not a
 /// judgment of the wallet.
 ///
@@ -17,7 +17,7 @@ extension WalletbeatDirectoryScreen.Kind: DSSectionScope {}
 /// and "best" would be a lie — most of this list is a list of unknowns, and the screen has
 /// to say so rather than paint 32 confident strips.
 struct WalletbeatDirectoryScreen: View {
-    /// Inside a sheet's stack the next step pushes (prd §1238).
+    /// Inside a sheet's stack the next step pushes.
     @Environment(\.dsInSheetStack) private var inSheetStack
 	@Environment(\.modelContext) private var modelContext
 	@Environment(BridgeStore.self) private var store
@@ -47,15 +47,15 @@ struct WalletbeatDirectoryScreen: View {
 	@State private var kind: Kind = .software
 	@State private var order: Order = .name
 	@State private var watchedIDs: Set<String> = []
-	/// Wallets with an incident Walletbeat still lists as open (prd §422).
+	/// Wallets with an incident Walletbeat still lists as open.
 	///
 	/// This screen is where somebody chooses which wallet to trust, and until now
 	/// it drew coverage and a maturity stage — but not that one of these wallets
 	/// has an unresolved breach, which is landed data one join away. The single
 	/// most decision-relevant fact on the screen was the one it withheld.
 	@State private var openIncidents: Set<String> = []
-	/// Wallets whose app has really announced itself to this device over WalletConnect
-	/// (prd §430). The one fact on this screen that is about the PERSON rather than about
+	/// Wallets whose app has really announced itself to this device over WalletConnect.
+	/// The one fact on this screen that is about the PERSON rather than about
 	/// the wallet, which is why it is drawn apart from the finding line below it.
 	@State private var connected: Set<String> = []
 	@State private var opened: String?
@@ -70,7 +70,7 @@ struct WalletbeatDirectoryScreen: View {
 			Section {
 				VStack(alignment: .leading, spacing: DS.Space.s3) {
 					// The app's own scope control, not UIKit's gray segmented one
-					// (prd §716) — the switcher every room's rail already wears.
+					// — the switcher every room's rail already wears.
 					DSSectionSwitcher(sections: Kind.allCases, active: kind) { picked in
 						withAnimation(DS.Motion.standard) { kind = picked }
 					}

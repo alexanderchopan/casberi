@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The newest thing, at size — the All feed's cover (prd §389, 2026-08-16).
+/// The newest thing, at size — the All feed's cover (2026-08-16).
 ///
 /// The feed opens on a band row like every other row, so the thing that just
 /// landed looks exactly like the thing that landed on Tuesday. This promotes
@@ -24,7 +24,7 @@ import SwiftUI
 /// should still show it but in a nice card somehow"). `FeedLedeFace` picks one
 /// of four faces; since §749 none of them takes a ground.
 ///
-/// **The colour ground is withdrawn (prd §749).** The pictureless faces stood
+/// **The colour ground is withdrawn.** The pictureless faces stood
 /// on `DS.deckFill`, the brand's hue solved for white ink, under the reasoning
 /// that one cover per feed is the one bright object a screen may spend. The
 /// user ruled the cover unbacked in every room, so the deck, the pour and the
@@ -34,19 +34,19 @@ import SwiftUI
 /// have; decoration in the picture's slot is a claim that there was something
 /// to see (`AssetMark`'s no-invented-hue rule, one medium over).
 ///
-/// **A POST IS COVERED AS A POST (prd §756).** §732 let a post card decline the
+/// **A POST IS COVERED AS A POST.** §732 let a post card decline the
 /// cover, so the rooms whose newest thing is nearly always a post — every social
 /// room — were the ones that never got one. The post yields its card instead:
 /// the row is lifted out of its run as usual, and this card draws it with the
-/// AUTHOR's face and name (a post's row leads with the person, §744, so a cover
+/// AUTHOR's face and name (a post's row leads with the person, so a cover
 /// attributing it to `Farcaster` would be the one place in the app that does
 /// not) and with the whole `postText` rather than `title`, which is an
 /// 80-character clamp written for a row with no room. Three lines, one question
 /// — `SocialRoomSource` answers all of them, because a second place deciding
-/// what a post is drifts (§396a).
+/// what a post is drifts.
 struct FeedLedeCard: View {
     let thing: Thing
-    /// The tick on a list in the Notes box (prd §1099) is a write.
+    /// The tick on a list in the Notes box is a write.
     @Environment(\.modelContext) private var modelContext
     @Environment(ShellChrome.self) private var chrome: ShellChrome?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -58,7 +58,7 @@ struct FeedLedeCard: View {
     /// The room's head sentence when the head had nothing else to draw (prd
     /// §760) — "Nothing needs you" — under the cover, in the note's register.
     var note: String? = nil
-    /// The Feed's box says what it is (prd §1734): "Newest" leads its line,
+    /// The Feed's box says what it is: "Newest" leads its line,
     /// so the one thing standing over the tiles is named. Nil in a room,
     /// whose name already says whose newest thing this is.
     var label: String? = nil
@@ -66,7 +66,7 @@ struct FeedLedeCard: View {
     /// chips stand right under it, and a short note left a third of the
     /// screen empty over them.
     var hugs = false
-    /// **EVERY COVER HOLDS THE BOX (prd §904).** There is no flag here for a
+    /// **EVERY COVER HOLDS THE BOX.** There is no flag here for a
     /// cover to shrink by. §772 let a thin `.words` cover give way to its
     /// words, §775 made every All cover do so and §815 held the kind-tile
     /// rooms' back open — three heights for one lead, decided by three rules
@@ -91,7 +91,7 @@ struct FeedLedeCard: View {
         if thing.isLive { liveBody }
     }
 
-    /// **NO BACKING (prd §749, user: "the most recent item in a lede card w/o
+    /// **NO BACKING (user: "the most recent item in a lede card w/o
     /// backing like we do on the home page and on music and on rss").** The
     /// cover stands on the page's own ink like the rows under it: no fill, no
     /// brand deck, no pour, no shadow. The picture keeps its own rounded
@@ -102,14 +102,14 @@ struct FeedLedeCard: View {
     /// pictureless cover was the one that showed a card, as a brand hue.
     @ViewBuilder private var liveBody: some View {
         let receipt = MoneyReceiptSource.receipt(for: thing)
-        // Read ONCE per body pass (§626, §628): the ladder, then the face
+        // Read ONCE per body pass: the ladder, then the face
         // decided from it — the cast face asks whether the ladder holds a
         // cast, so the roll is never fetched twice.
         let rungs = bodyRungs
         let hasCast = rungs.contains { if case .cast = $0 { return true } else { return false } }
         // A note written here is a Notes thing on its cover, though `You` is
         // no catalog seat: the Notes room's cover drew a title over an empty
-        // box for every note of yours. Locked, it has no words to read (§982).
+        // box for every note of yours. Locked, it has no words to read.
         let ownNote = Pinboard.isNote(thing) && thing.kind == .note && !NoteLock.isLocked(thing)
         // A journal reads as prose, as a note of yours does. It was the Notes
         // category's; Notes is no category since §1056, so it is the shape's.
@@ -121,11 +121,11 @@ struct FeedLedeCard: View {
             return Pinboard.writtenSources.contains(thing.source)
         }()
         // Media's Read half keeps Reading's face, an article's own picture at
-        // its own aspect (prd §1204): the category is Media's, the face is not.
+        // its own aspect: the category is Media's, the face is not.
         let category = journal ? "Notes"
             : RoomAccounts.readSources.contains(thing.source) ? "Reading"
             : BridgeCatalog.category(forSource: thing.source)
-        // The three batch-two facts (prd §908), each read only where its
+        // The three batch-two facts, each read only where its
         // category could use it — a note body is a string walk and a work
         // reading a table lookup, neither owed to a song.
         let stateWord = category == RoomAccounts.workRoom ? WorkStage.reading(workRow)?.statusWord : nil
@@ -139,7 +139,7 @@ struct FeedLedeCard: View {
                                      hasMoment: moment != nil,
                                      hasState: !(stateWord ?? "").isEmpty,
                                      hasProse: !prose.isEmpty)
-        // MEDIA A (prd §907): the art is the well. No block, no inner padding,
+        // MEDIA A: the art is the well. No block, no inner padding,
         // no ladder — the picture fills the lead's box edge to edge, at the
         // box's own radius, the way a live stream and the anniversary photo
         // already do, and the words ride a scrim at its foot. The row's
@@ -157,7 +157,7 @@ struct FeedLedeCard: View {
                                        rungs: [BodyRung], stateWord: String?,
                                        prose: String) -> some View {
         let box = DSRoomChassis.leadBox
-        // THE LONGEST COMPOSITION THAT FITS THE LEAD'S BOX (prd §760, widened
+        // THE LONGEST COMPOSITION THAT FITS THE LEAD'S BOX (widened
         // by §772). It used to vary one number — the excerpt's line count, six
         // then four then two — because the excerpt was the only thing the body
         // could hold. Now the STATEMENT gives way too: it was pinned at three
@@ -171,7 +171,7 @@ struct FeedLedeCard: View {
         //
         // The ladder can choose because the box is DEFINITE: `ViewThatFits`
         // fits against the height it is proposed, and the frame below proposes
-        // one because `minHeight == maxHeight` (prd §904). A `List` row proposes
+        // one because `minHeight == maxHeight`. A `List` row proposes
         // nil on its own, which is why the old shrink path could not run the
         // ladder and drew one capped spelling instead.
         let extra = Extra(stateWord: stateWord, prose: prose)
@@ -192,13 +192,13 @@ struct FeedLedeCard: View {
             cover(face, receipt: receipt, rungs: rungs, fit: Self.fits[12], extra: extra)
         }
         }
-        // Every room's lead is one height (prd §760), and since §766 the cover
+        // Every room's lead is one height, and since §766 the cover
         // draws it the way a head does: `dsRoomHeadBlock` — the inset, the air
         // and the well — around a box `2 × s4` shorter than the lead. It was
         // the one lead with no inner padding, so its words started 15pt higher
         // than a head's in the room next door.
         //
-        // **AND THE BOX NEVER GIVES WAY (prd §904, reversing §772's give-way
+        // **AND THE BOX NEVER GIVES WAY (reversing §772's give-way
         // and §775).** `minHeight == maxHeight`, in every room and the All feed
         // alike, so the same thing stands in the same well wherever it leads.
         // What the ladder cannot fill stays air, on purpose: the user weighed
@@ -209,7 +209,7 @@ struct FeedLedeCard: View {
                alignment: .topLeading)
         .clipped()
         .dsRoomHeadBlock()
-        // The Mac walk's selection washes the well (prd §766). The well is the
+        // The Mac walk's selection washes the well. The well is the
         // cover's edge now, so the wash no longer bleeds past the content.
         .background {
             if selected {
@@ -219,14 +219,14 @@ struct FeedLedeCard: View {
         }
     }
 
-    /// The two batch-two strings a face may need (prd §908), read once in
+    /// The two batch-two strings a face may need, read once in
     /// `liveBody` and carried down so no spelling of the cover re-reads them.
     struct Extra {
         var stateWord: String?
         var prose: String
     }
 
-    /// One spelling of the cover at a fit (prd §760, §772).
+    /// One spelling of the cover at a fit.
     private func cover(_ face: FeedLedeFace.Kind, receipt: MoneyReceipt?,
                        rungs: [BodyRung], fit: Fit, extra: Extra = Extra(stateWord: nil, prose: "")) -> some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -236,24 +236,24 @@ struct FeedLedeCard: View {
                     .padding(.bottom, DS.Space.s3)
             }
             VStack(alignment: .leading, spacing: 0) {
-                // **THE MARK LEADS AS A DISC (prd §567) — UNLESS THE THING IS
-                // A POST, AND THEN THE PERSON DOES (prd §756).** A post's own
-                // row leads with the author's face and name (§744), so a cover
+                // **THE MARK LEADS AS A DISC — UNLESS THE THING IS
+                // A POST, AND THEN THE PERSON DOES.** A post's own
+                // row leads with the author's face and name, so a cover
                 // of that post leading with the network's mark would be the one
                 // place in the app where a post is attributed to Farcaster
                 // rather than to whoever wrote it. Same picture, same fallback
                 // as `PostCard`'s lead: the avatar when there is one, the seat's
                 // mark when there is not.
                 //
-                // **Who and when LEAD, on one line with the disc (prd §766).**
+                // **Who and when LEAD, on one line with the disc.**
                 // The disc sat alone above the title and the source and time
                 // sat under it, so a post, an article and a receipt each put
                 // their statement at a different y. The eyebrow first makes it
                 // one y in every room.
-                // READING A (prd §907) moves the source line UNDER the title,
+                // READING A moves the source line UNDER the title,
                 // where the mock put it: the picture leads, the title names
                 // it, the source says where it is from. Every other face keeps
-                // the eyebrow first (§766: one y for the statement).
+                // the eyebrow first (one y for the statement).
                 // Notes' own newest note names nobody: the page is Notes.
                 if face != .pictureAspect, !(hugs && Pinboard.isNote(thing)) { eyebrow(castFace: face == .cast) }
                 Group {
@@ -272,7 +272,7 @@ struct FeedLedeCard: View {
                     }
                 }
                 .padding(.top, face == .pictureAspect ? 0 : DS.Space.s2)
-                // THE BODY (prd §772). Under the statement, above the note and
+                // THE BODY. Under the statement, above the note and
                 // the foot. `bodyBlock` draws nothing on an empty ladder, so a
                 // thing with no rung pays nothing for this — not even the gap.
                 //
@@ -302,7 +302,7 @@ struct FeedLedeCard: View {
 
     // MARK: - Faces
 
-    /// **THE TITLE TAKES THE HEAD RUNG, BY LENGTH (prd §567).**
+    /// **THE TITLE TAKES THE HEAD RUNG, BY LENGTH.**
     ///
     /// This card is §389's "first object" — the newest thing, promoted out of
     /// the run — and it wore `heading24`, the same rung as the day divider
@@ -316,18 +316,18 @@ struct FeedLedeCard: View {
     /// sentence set as a headline, and the rung stops meaning anything the
     /// first time it wraps to six lines.
     ///
-    /// **The picture face left this rule on 2026-09-14 (§734, below).** The
+    /// **The picture face left this rule on 2026-09-14 (below).** The
     /// length threshold now decides only the faces that have no picture, which
     /// is where it was always doing the work it claims to.
     ///
-    /// **WITHDRAWN (prd §766).** Words take `heading24` and a number takes
+    /// **WITHDRAWN.** Words take `heading24` and a number takes
     /// `price40`, in every lead. A head's sentence was 24 and the cover's was 40
     /// or 24 by the length of a string, so two rooms side by side set the same
     /// kind of line two sizes apart — and a room's statement changed size when
     /// its newest post got longer. The sheet keeps its own length rule; a lead
     /// is one box with one grammar.
 
-    /// **UNDER A PICTURE THE TITLE IS A CAPTION, NOT A HEAD (prd §734, user:
+    /// **UNDER A PICTURE THE TITLE IS A CAPTION, NOT A HEAD (user:
     /// "the header card seems too large with the font so big. It basically
     /// takes up half the screen").** The head rung is for the one object a
     /// surface is about, and on the picture face that object is the picture —
@@ -339,14 +339,14 @@ struct FeedLedeCard: View {
     /// The picture face alone drops to `heading24` at two lines, and gives up
     /// its excerpt: the picture, the title and the eyebrow say it three ways
     /// already, and a fourth block is what the words face exists for. The
-    /// wordless faces keep the head rung untouched — a note IS its words
-    /// (§567), and there is no picture there competing for the claim.
+    /// wordless faces keep the head rung untouched — a note IS its words,
+    /// and there is no picture there competing for the claim.
     ///
     /// The pictureless rung is also the honest one for what these titles ARE:
     /// a screenshot's title is the OCR line the heal wrote and a folder image's
     /// is its filename, so display type is the app shouting a string it
     /// assembled.
-    /// **THE STATEMENT ONLY — the excerpt moved out (prd §772).** It was drawn
+    /// **THE STATEMENT ONLY — the excerpt moved out.** It was drawn
     /// here because it was the body's only rung; now that the body is a ladder
     /// it is one rung of it, drawn by `body(_:fit:)` beside the cast, the post
     /// and the parts. Two places drawing the summary is how the summary ends up
@@ -355,14 +355,14 @@ struct FeedLedeCard: View {
     /// **And the line limit is the fit's, not a constant.** Three lines was the
     /// cap in a box with room for eight, so a note longer than three lines was
     /// cut with 176pt of black beneath the cut. Under a picture it stays at two:
-    /// there the object is the picture (§734) and the words are its caption.
+    /// there the object is the picture and the words are its caption.
     ///
-    /// **AND THE RUNG IS THE FIT'S TOO (prd §905).** §766 fixed the words at
+    /// **AND THE RUNG IS THE FIT'S TOO.** §766 fixed the words at
     /// `heading24` so two rooms' statements never sat two sizes apart by the
     /// length of a string. §905 keeps that reason and moves the decision: the
     /// rung is chosen by what FITS the box, not by a character count, so the
     /// same thing takes the same rung in every room. Under a picture the words
-    /// are a caption (§734) and stay at `heading24` whatever the fit says.
+    /// are a caption and stay at `heading24` whatever the fit says.
     private func titleBlock(underArt: Bool, fit: Fit) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.s1) {
             Text(words)
@@ -378,7 +378,7 @@ struct FeedLedeCard: View {
     /// The figure leads, the sentence follows — `MoneyReceipt`'s own anatomy at
     /// cover scale. Nothing here is parsed back out of a title: every string
     /// comes off the composed receipt, which is assembled from stamped fields
-    /// (that type's central rule, §363).
+    /// (that type's central rule).
     @ViewBuilder private func moneyBlock(_ receipt: MoneyReceipt?) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             if let amount = receipt?.amount {
@@ -386,14 +386,14 @@ struct FeedLedeCard: View {
                     // `verbatim:` like the receipt card's own figure — the
                     // string is already locale-formatted or the bridge's own
                     // stamp, and must not be re-interpolated.
-                    // The receipt's own hero rung (prd §567). `price40`, not
+                    // The receipt's own hero rung. `price40`, not
                     // `price64`: §506's crown is one per surface and this
                     // card sits under the day divider that holds it.
                     Text(verbatim: amount.number)
                         .dsText(.price40)
                         .monospacedDigit()
                         // A receipt whose amount changes in place rolls, as
-                        // every figure in a box does (prd §1379).
+                        // every figure in a box does.
                         .contentTransition(reduceMotion ? .identity : .numericText())
                         .animation(reduceMotion ? nil : ChartEntrance.roll, value: amount.number)
                         .lineLimit(1)
@@ -406,7 +406,7 @@ struct FeedLedeCard: View {
                     }
                 }
                 // The tone COLOUR is deliberately dropped here. It was dropped
-                // for a brand-hue ground that no longer exists (§749); it
+                // for a brand-hue ground that no longer exists; it
                 // stays dropped because the figure is the cover's head, not a
                 // verdict. Direction is not lost — the sign is a glyph
                 // inside `number` (U+2212 / "+"), which is §363's own rule and
@@ -447,7 +447,7 @@ struct FeedLedeCard: View {
         VStack(alignment: .leading, spacing: 2) {
             if let due = thing.dueAt {
                 // §35's perishable countdown, at the rung the money face
-                // takes for the same reason (prd §567).
+                // takes for the same reason.
                 Text(FeedLedeFace.dueLine(due))
                     .dsText(.price40)
                     .foregroundStyle(DS.textPrimary)
@@ -479,10 +479,10 @@ struct FeedLedeCard: View {
         return FeedScreen.dayWord(due)
     }
 
-    // MARK: - The post face (prd §756)
+    // MARK: - The post face
 
     /// The disc's mark is the app's own, so the cycle turns it to the
-    /// category's glyph instead of to itself (§1689).
+    /// category's glyph instead of to itself.
     private func discIsMark(castFace: Bool) -> Bool {
         true
     }
@@ -495,13 +495,13 @@ struct FeedLedeCard: View {
 
     /// What the card says at size: the thing's name.
     private var words: String {
-        // A title's seam (prd §915): the object is the statement, and the
+        // A title's seam: the object is the statement, and the
         // qualifier after ` — ` is `qualifier`, drawn under it.
         TitleSeam.name(thing.title)
     }
 
     /// What the title said after its seam — the game, the board, the verb —
-    /// one quiet line under the statement (prd §915).
+    /// one quiet line under the statement.
     private var qualifier: String? {
         TitleSeam.split(thing.title).line
     }
@@ -519,7 +519,7 @@ struct FeedLedeCard: View {
 
     /// Who and when — the two facts the enlarged title drops by not being a
     /// band.
-    /// Where it came from and when, under the thing itself (prd §567).
+    /// Where it came from and when, under the thing itself.
     ///
     /// **The icon is gone from this row and the NAME is not.** §565's rule is
     /// that a mark restating its own caption is not a mark — true where the
@@ -530,10 +530,10 @@ struct FeedLedeCard: View {
     /// which is a real regression to buy a tidier line.
     private func eyebrow(castFace: Bool) -> some View {
         HStack(spacing: DS.Space.s2) {
-            // WHERE A LANDING IS SEEN (prd §1691): on the Feed the newest
-            // thing is this cover, never a row, so the one cycle (§901) turns
+            // WHERE A LANDING IS SEEN: on the Feed the newest
+            // thing is this cover, never a row, so the one cycle turns
             // this disc — a face to its app's mark, the app's mark to its
-            // category's glyph (§1689). The card is keyed on the thing, so a
+            // category's glyph. The card is keyed on the thing, so a
             // new newest mounts afresh and its arrival is read on appear.
             postDisc(castFace: castFace)
                 .leadCycle(source: thing.source, id: thing.id, fact: thing.title,
@@ -553,7 +553,7 @@ struct FeedLedeCard: View {
         }
     }
 
-    /// A note carries no age (§902; design-system Decided 6): no Notes row
+    /// A note carries no age (design-system Decided 6): no Notes row
     /// says one, so the Notes lede ("You 12m") did not either. A note of
     /// yours, or one from a written app (Day One, Obsidian).
     private var ageless: Bool {
@@ -592,7 +592,7 @@ struct FeedLedeCard: View {
         }
     }
 
-    // MARK: - The faces the face pass ruled (prd §907)
+    // MARK: - The faces the face pass ruled
 
     /// READING A's picture height: the box less what stands under the art —
     /// a two-line title at the large rung (~68), its gap (14), the source
@@ -641,7 +641,7 @@ struct FeedLedeCard: View {
     /// it itself and passes the ladder nothing, so the shelf is never drawn
     /// twice.
     ///
-    /// The sentence takes the FIT's rung and lines (prd §905), not a fixed
+    /// The sentence takes the FIT's rung and lines, not a fixed
     /// `body20` × 3: every spelling of this face was identical, so the ladder
     /// had nothing to choose between and a short sentence stood over half a
     /// well of air (user, 2026-09-24).
@@ -661,7 +661,7 @@ struct FeedLedeCard: View {
         }
     }
 
-    /// The moment a Life thing is about (prd §908): an event's start rides
+    /// The moment a Life thing is about: an event's start rides
     /// `capturedAt` (`ScheduleIngest`'s rule), a reminder's due `dueAt`.
     private var moment: Date? {
         thing.kind == .event ? thing.capturedAt : thing.dueAt
@@ -749,15 +749,15 @@ struct FeedLedeCard: View {
     /// NOTES B: the note reads. Its title small (`heading20`), its first
     /// lines as prose at `body20`, as many as the box holds under the eyebrow
     /// and above the foot. The body is `NoteSheetSource.body(for:)` — the
-    /// sheet's own words, never a model's (§645) — read once in `liveBody`.
+    /// sheet's own words, never a model's — read once in `liveBody`.
     ///
-    /// **A SHORT NOTE CLIMBS THE LADDER (prd §1472, amending §908's "no
+    /// **A SHORT NOTE CLIMBS THE LADDER (amending §908's "no
     /// ladder").** At seven lines of `body20` under a `heading20` title, a
     /// two-line note left most of the box black. The large and mid tiers draw
     /// the title at the ladder's statement rung (28, 24) and the whole note
     /// at `body20` with no cut, so a note that does not fit at those sizes
     /// falls through to the regular tier, which is Notes B as it was: a cover
-    /// keeps its content before its growth (§905).
+    /// keeps its content before its growth.
     private func proseBlock(_ prose: String, fit: Fit) -> some View {
         let grown = fit.tier != .regular
         return VStack(alignment: .leading, spacing: DS.Space.s2) {
@@ -782,9 +782,9 @@ struct FeedLedeCard: View {
         .environment(\.dsYourWords, Pinboard.isNote(thing))
     }
 
-    /// A LIST IN THE BOX TICKS (prd §1099): a note of yours whose words hold
+    /// A LIST IN THE BOX TICKS: a note of yours whose words hold
     /// a checklist draws each item with a circle you tick right here — the
-    /// one write a kept note always took (§982), now one tap from the room.
+    /// one write a kept note always took, now one tap from the room.
     /// The rest of the box still opens the note's page. `prose` is
     /// `NotePreview.body`: the lines under the title, items as `○ `/`◉ `; a
     /// list whose first item became the title shows one item fewer, so the
@@ -796,7 +796,7 @@ struct FeedLedeCard: View {
             .prefix(fit.tier == .regular ? Self.proseLines(fit) : .max))
         let shownItems = prose.components(separatedBy: "\n").filter(Self.isItemLine).count
         let offset = max(0, (NoteChecklist.progress(thing.content)?.total ?? 0) - shownItems)
-        // The rung's own leading between lines (prd §1099), as the prose
+        // The rung's own leading between lines, as the prose
         // beside it draws them.
         VStack(alignment: .leading, spacing: DSTextStyle.body20.lineSpacing) {
             ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
@@ -823,7 +823,7 @@ struct FeedLedeCard: View {
                             .dsText(.body20)
                             .foregroundStyle(done ? DS.textTertiary : DS.textPrimary)
                             .lineLimit(1)
-                            // Drawn across, not stamped on (prd §1199).
+                            // Drawn across, not stamped on.
                             .dsStrikeDraw(done)
                     }
                 } else {
@@ -846,11 +846,11 @@ struct FeedLedeCard: View {
         guard thing.isLive, Pinboard.isNote(thing) else { return }
         let before = thing.content
         let after = NoteChecklist.toggledSinking(before, ordinal: ordinal)
-        // The last tick of a list is felt as a finish (prd §1193).
+        // The last tick of a list is felt as a finish.
         let finished = NoteChecklist.finished(before: before, after: after)
         if finished { DSHaptic.success() } else { DSHaptic.selection() }
         withAnimation(DS.Motion.standard) {
-            // The ticked sink (prd §1100): a ticked item drops to the foot
+            // The ticked sink: a ticked item drops to the foot
             // of its run, as the page's tick does.
             thing.content = after
         }
@@ -858,14 +858,14 @@ struct FeedLedeCard: View {
         if finished { chrome?.flash(String(localized: "All done"), tone: .success) }
     }
 
-    /// **THE PROSE TAKES THE LADDER (prd §1102).** It was a fixed seven,
+    /// **THE PROSE TAKES THE LADDER.** It was a fixed seven,
     /// counted for the 284pt box; at 204 the seventh line was cut in half,
     /// because a fixed count is the one thing `ViewThatFits` cannot step down.
     /// Now it follows the fit's statement lines, capped at the seven it had,
     /// so the ladder takes lines away until the note fits.
     private static func proseLines(_ fit: Fit) -> Int { min(7, fit.statementLines) }
 
-    /// MEDIA A, AMENDED (prd §915): **words never sit on art.** The picture
+    /// MEDIA A, AMENDED: **words never sit on art.** The picture
     /// fills the TOP of the well edge to edge and the words stand under it on
     /// the well's own ground — for a song, a video, a game: the title, then
     /// the artist and the album (or the summary the bridge landed), then the
@@ -919,7 +919,7 @@ struct FeedLedeCard: View {
         }
         .frame(height: DSRoomChassis.leadHeight)
         .frame(maxWidth: .infinity, alignment: .leading)
-        // No well (prd §1381): the art keeps its own corners, the words
+        // No well: the art keeps its own corners, the words
         // stand on the page under it.
         .clipShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
         .background {
@@ -936,7 +936,7 @@ struct FeedLedeCard: View {
     static let mediaArtHeight: CGFloat = DSRoomChassis.leadHeight - 100
 
     /// A media title is "Nightcall — Kavinsky" — the app's one seam
-    /// (`TitleSeam`, prd §915): the name at size, the artist on the line under
+    /// (`TitleSeam`): the name at size, the artist on the line under
     /// it beside the album the bridge landed as `summary`.
     private var mediaTitle: String { TitleSeam.split(thing.title).name }
 
@@ -952,7 +952,7 @@ struct FeedLedeCard: View {
     /// summary). `content` can be a bare permalink and `enrichedText` is
     /// retrieval-only by the 2026-07-15 ruling, so neither may be drawn —
     /// except where the thing's sheet already draws them as its own words: a
-    /// chat's messages (§1005) and a note's body (§1006, `NoteSheetSource`).
+    /// chat's messages and a note's body (`NoteSheetSource`).
     /// Withheld when it merely repeats the title.
     private var excerpt: String? {
         if let summary = thing.summary?.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -960,18 +960,18 @@ struct FeedLedeCard: View {
             return summary
         }
         // A conversation's cover ends on its LATEST messages, the row's own
-        // line (prd §1005): the transcript is stored oldest first, and a chat
+        // line: the transcript is stored oldest first, and a chat
         // carries no summary, so "Chat with Ada" stood over an empty well.
         // A network's post is a `.chat` too, and its `content` is the post's
         // link (a bsky.app permalink, an at:// URI in the old demo), never a
-        // transcript: the cover printed it as the post's words (prd §1070).
+        // transcript: the cover printed it as the post's words.
         // Its words are the title; the quote and facts rungs say the rest.
         if thing.kind == .chat, thing.postText == nil {
             let messages = thing.content.split(separator: "\n").map(String.init)
                 .filter { !Self.isBareLink($0) }
             return messages.isEmpty ? nil : messages.suffix(3).joined(separator: "\n")
         }
-        // **THE THING'S OWN WORDS, when it has no summary (prd §1006).** A note
+        // **THE THING'S OWN WORDS, when it has no summary.** A note
         // you wrote led with its title over a well of air and the word "Note",
         // while its body sat one tap away. The words the sheet itself draws
         // (`NoteSheetSource.body`, §645: never a model's) fill the box instead.
@@ -994,14 +994,14 @@ struct FeedLedeCard: View {
     /// More than the largest spelling's six `body20` lines can draw.
     private static let excerptCeiling = 600
 
-    // MARK: - The body ladder (prd §772)
+    // MARK: - The body ladder
 
     /// One spelling of the cover: a TIER (how large the words and the shelf
     /// draw) and how many lines the statement and the body each get.
     /// `ViewThatFits` walks the ladder richest-first and takes the first that
     /// fits the box.
     ///
-    /// **THE TIER (prd §905).** §904 fixed the box in every room, and the two
+    /// **THE TIER.** §904 fixed the box in every room, and the two
     /// covers the user then pointed at — an article with a one-line lede, a
     /// notice with a cast — drew every rung they had and still stood over
     /// half a well of air. The ladder only ever stepped DOWN: it started at
@@ -1010,7 +1010,7 @@ struct FeedLedeCard: View {
     /// the same regular spelling it did before, and a thing with little to
     /// say fills the box with what it has.
     ///
-    /// **THREE tiers, not two (prd §905a).** §905 shipped with one large tier
+    /// **THREE tiers, not two.** §905 shipped with one large tier
     /// that set the words at `heading40` AND the cast on two rows, so a
     /// notice whose sentence could not take 40pt fell all the way to the
     /// regular tier and drew four faces and a "+5" over a half-empty well —
@@ -1018,11 +1018,11 @@ struct FeedLedeCard: View {
     /// words at `heading24`, the lede and the shelf grown. What grows is
     /// decided per tier, never as one switch.
     enum Tier: Hashable {
-        /// **A SHORT THING FILLS THE BOX BY SIZE (prd §1734).** `heading34`
+        /// **A SHORT THING FILLS THE BOX BY SIZE.** `heading34`
         /// words and a `reading22` lede, tried first and kept only when the
         /// whole thing fits uncut: the box holds one thing, so a two-line
         /// note is set larger where a second thing would have filled the
-        /// air. 34, the screen name's own rung and no larger (§1006).
+        /// air. 34, the screen name's own rung and no larger.
         case poster
         /// `heading28` words, `body20` lede, two face rows. It was
         /// `heading40` until prd §1006: 40 heavy under a 34pt screen name
@@ -1059,7 +1059,7 @@ struct FeedLedeCard: View {
         var castRows: Int { tier == .regular ? 1 : 2 }
     }
 
-    /// Richest first, in three tiers (prd §905, §905a). The LARGE tier goes
+    /// Richest first, in three tiers. The LARGE tier goes
     /// first and the MID tier after it, two spellings each: everything the
     /// thing has to say, grown, and one step of give-way — a cover that would
     /// have to cut its content to keep the growth should keep the content
@@ -1129,7 +1129,7 @@ struct FeedLedeCard: View {
         let facts = thing.factList.filter { !$0.action.isRowless }
         if !facts.isEmpty { out.append(.facts(facts)) }
         // What it is FILED UNDER — the person's subjects, never the kind's own
-        // type tag or a bridge's row labels (prd §1005). "Note  Node  Voucher"
+        // type tag or a bridge's row labels. "Note  Node  Voucher"
         // and a lone "Link" were the model printing through: a type the lead
         // already shows, and labels `HomeComposition` already keeps out.
         let tags = thing.tags.filter {

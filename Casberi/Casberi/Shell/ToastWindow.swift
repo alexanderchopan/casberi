@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// **THE TOAST DRAWS ABOVE EVERY SHEET (prd §1443).** `ShellChrome.flash` sets
+/// **THE TOAST DRAWS ABOVE EVERY SHEET.** `ShellChrome.flash` sets
 /// `chrome.toast`, and the toast used to be drawn in `RootShell`'s own ZStack.
 /// A SwiftUI `.sheet` is presented above that whole tree, so a flash raised
 /// from inside any sheet or tray — a failure, "Address copied", an Undo —
@@ -113,7 +113,7 @@ struct ToastLayer: View {
 }
 
 /// Transient chrome: one surface for everything that arrives at the bottom
-/// edge, its one action a word in the pick's ink (a verb is a word, prd §746).
+/// edge, its one action a word in the pick's ink (a verb is a word).
 /// It was paper, the slip's small sibling with its torn end (owner,
 /// 2026-12-06 and 12-07); it is glass again since 2026-12-21, see the body.
 /// A failure's words take `DS.attentionInk`; red sat too near the action
@@ -134,13 +134,13 @@ struct ToastPill: View {
     var body: some View {
         ZStack(alignment: .leading) {
             HStack(spacing: DS.Space.s2) {
-                // The first thing ever gets the mark (§8). Once. The first-ever
+                // The first thing ever gets the mark. Once. The first-ever
                 // kept ask (composer delight, 2026-07-21) shares the treatment —
                 // both are "your first standing X with Casberi" moments.
                 if text == "Your first thing" || text.hasPrefix("Your first standing question") {
                     CasberiAppIcon(size: DS.Face.badge)
                 } else if let mark {
-                    // A moment's toast wears the brand it's about (prd §384) —
+                    // A moment's toast wears the brand it's about —
                     // whose news this is, said before a word is read.
                     BridgeIcon(name: mark, size: DS.Face.badge, circular: true)
                 }

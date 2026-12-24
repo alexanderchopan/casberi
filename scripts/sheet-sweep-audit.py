@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sheet-sweep audit (prd §1308).
+"""Sheet-sweep audit.
 
 The sheet sweep (`journeys.sh sheets`, `CasberiUITests/SheetSweepTests.swift`)
 opens every sheet, tray and cover in the app on the simulator and closes it
@@ -101,7 +101,7 @@ class Index:
 
     def enum(self, name):
         # "Node@Shell/HomeRoute.swift" names the file: a second `enum Node`
-        # elsewhere (Yjs.swift's, prd §1355) took the route's cases otherwise.
+        # elsewhere (Yjs.swift's) took the route's cases otherwise.
         name, _, home = name.partition("@")
         key = ("enum", name, home)
         if key not in self.memo:
@@ -327,7 +327,7 @@ def main():
     for f in findings:
         print(f"  {f}")
     if findings:
-        print(f"✗ sheet-sweep audit: {len(findings)} finding(s) (prd §1308)")
+        print(f"✗ sheet-sweep audit: {len(findings)} finding(s)")
         return 1
     n = len(inventory(ROOT))
     print(f"✓ sheet-sweep audit: all {n} sheets, trays and covers are in the sweep or say why not")

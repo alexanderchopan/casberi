@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""WHERE THE MIDDLE TIER IS, AND WHAT EACH SITE IS DOING (prd §564).
+"""WHERE THE MIDDLE TIER IS, AND WHAT EACH SITE IS DOING.
 
 The house style is TWO TIERS: one thing enormous, everything else quiet. The
 ramp today is three — 29 sites at the head rungs, ~114 in the middle
@@ -25,7 +25,7 @@ mostly SETTLED — 26 of the 114 are a room head card's lead at `heading24`,
 which §451 ruled deliberately — so "delete the middle tier" would have reversed
 rulings rather than found faults. What is a real fault is a surface with no
 crown AT ALL: everything in the bottom two tiers, so nothing on it is the
-subject. `NetworkReachScreen` was the sharpest case (prd §564) — the app's
+subject. `NetworkReachScreen` was the sharpest case — the app's
 central privacy claim set at `subhead15`, above a list of sixty services each
 of whose NAME was drawn larger than the claim.
 

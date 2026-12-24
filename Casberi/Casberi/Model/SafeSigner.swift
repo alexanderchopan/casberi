@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// The refusals, the rail, and the hand-off (prd §425, `docs/specs/signer-spec.md`
+/// The refusals, the rail, and the hand-off (`docs/specs/signer-spec.md`
 /// §5/§7/§8) — everything between "a transaction is waiting" and "65 bytes
 /// left this phone".
 ///
@@ -47,8 +47,7 @@ enum SafeSigner {
     /// The Gnosis Pay seat had read Gnosis Chain on every wallet pass since
     /// 2026-07-26 through hosts it measured and `NetworkReach` discloses, so
     /// the cross-check had somewhere to run and the refusal no longer
-    /// followed. Those hosts are `GnosisChainRPC`'s since the seat went
-    /// (prd §1318).
+    /// followed. Those hosts are `GnosisChainRPC`'s since the seat went.
     /// See the rail's own comment for what remains unmeasured.
     private struct Rail: Sendable {
         let seg: String
@@ -85,7 +84,7 @@ enum SafeSigner {
     }
 
     /// A constant table, so `nonisolated`: the Enclave signer (not main-actor)
-    /// reads `chainIDs` off it (prd §913).
+    /// reads `chainIDs` off it.
     nonisolated private static let rails: [Rail] = [
         Rail(seg: "eth",  chainId: 1,     network: "eth-mainnet"),
         Rail(seg: "base", chainId: 8453,  network: "base-mainnet"),
@@ -103,8 +102,8 @@ enum SafeSigner {
         // Gnosis Chain on every wallet pass from 2026-07-26 through two hosts
         // it MEASURED (`rpc.gnosischain.com`, `rpc.gnosis.gateway.fm`, both
         // disclosed in `NetworkReach`), so the cross-check does have somewhere
-        // to run. They are `GnosisChainRPC`'s since that seat was removed
-        // (prd §1318); a Safe on Gnosis Chain is still a Safe.
+        // to run. They are `GnosisChainRPC`'s since that seat was removed;
+        // a Safe on Gnosis Chain is still a Safe.
         //
         // UNMEASURED: those hosts are proven for `eth_getLogs` and
         // `eth_getBlockByNumber`, not for `eth_call`. If they refuse it the
@@ -130,7 +129,7 @@ enum SafeSigner {
 
     /// One `eth_call` on a rail chain, through the reader that owns and
     /// discloses its hosts — lent to the statement, recovery and Enclave
-    /// signers (prd §913) so every signature in this app crosses the same
+    /// signers so every signature in this app crosses the same
     /// six rails and no other file names a host.
     static func ethCall(chainId: Int, to: String, data: String) async -> String? {
         guard let rail = rails.first(where: { $0.chainId == chainId }) else { return nil }
@@ -153,8 +152,8 @@ enum SafeSigner {
 
     // MARK: - Which key is speaking
 
-    /// One of this phone's two keys, and the address the Safe knows it by
-    /// (prd §913). The §425 key is an EOA and its address is its own; the
+    /// One of this phone's two keys, and the address the Safe knows it by.
+    /// The §425 key is an EOA and its address is its own; the
     /// Secure Enclave key is a CONTRACT owner whose address is read from
     /// Safe's passkey factory, per chain, so it is nil on a chain the
     /// factory never reached.
@@ -234,7 +233,7 @@ enum SafeSigner {
     /// are then read from the chain, because a cached config is exactly what
     /// an attacker holding the desktop key would change.
     static func standing(budget: Duration = .seconds(8)) async -> StandingReport {
-        // Both keys' addresses (prd §913). The Enclave owner's is the same on
+        // Both keys' addresses. The Enclave owner's is the same on
         // every chain the factory reached, so one cached read names it.
         var mine: [String] = []
         if let k1 = SignerKey.address() { mine.append(k1) }
@@ -272,7 +271,7 @@ enum SafeSigner {
         /// The transaction service did not answer, or answered a shape this
         /// build cannot read.
         case proposalUnreadable
-        /// Safe's shared keyless quota refused the read (prd §789). Not
+        /// Safe's shared keyless quota refused the read. Not
         /// `proposalUnreadable`: nothing is wrong with the proposal, and the
         /// sentence for that one sends somebody looking for a fault that
         /// isn't there. `until` is Safe's own reset, when it sent one.
@@ -299,7 +298,7 @@ enum SafeSigner {
         case nothingToDo
         /// A paired app's own digest of the typed data it sent is not the
         /// hash of the fields it sent — the service-mismatch refusal, for a
-        /// requester that is not Safe's service (prd §913).
+        /// requester that is not Safe's service.
         case requesterHashMismatch(local: String, requester: String)
         /// The Safe names this phone's Enclave owner, but the owner's proxy
         /// has no code yet: the desktop has to run the factory's
@@ -333,7 +332,7 @@ enum SafeSigner {
         /// screen a second round trip to say whether this Safe has a spare
         /// owner.
         let standing: Standing
-        /// Which of this phone's keys the Safe lists (prd §913).
+        /// Which of this phone's keys the Safe lists.
         let signer: Identity
 
         /// This very transaction is the repair for `hasNoSpareOwner`: it adds
@@ -356,7 +355,7 @@ enum SafeSigner {
     /// an unknown hash, not a 401), as the transaction service did.
     private static let queueURL = "https://api.safe.global/queue/api/v1"
 
-    /// The READ's host, and the write's first door (prd §1249) — Safe's own
+    /// The READ's host, and the write's first door — Safe's own
     /// Client Gateway, which takes a bare
     /// `safeTxHash` as a transaction id (measured §789b). The proposal read
     /// moved here with the rest for §789's reason: the transaction service
@@ -465,7 +464,7 @@ enum SafeSigner {
     }
 
     /// The same refusals for a transaction that arrived IN HAND — from a
-    /// paired app over WalletConnect, or pasted (prd §913). There is no
+    /// paired app over WalletConnect, or pasted. There is no
     /// service row to compare against; the requester's own digest of the
     /// typed data stands in for the service's hash, and the chain decides.
     /// The service is still asked, once, for what it knows — whether this
@@ -528,7 +527,7 @@ enum SafeSigner {
         guard let ownersHex = await ownersRead,
               let owners = SafeCall.decodeAddressArray(ownersHex)
         else { return .failure(.chainUnreadable) }
-        // Whichever of this phone's keys the Safe lists speaks (prd §913);
+        // Whichever of this phone's keys the Safe lists speaks;
         // the guard below is the refusal, and it is one line so the harness
         // can hold it.
         guard let signer = identities.first(where: { owners.contains($0.address.lowercased()) })
@@ -560,12 +559,12 @@ enum SafeSigner {
         let confirmations = (row["confirmations"] as? [[String: Any]]) ?? []
         let required = (row["confirmationsRequired"] as? Int) ?? threshold
         // The chain opens the clear-signing registry for a call the reader
-        // cannot name (prd §834). The OPERATION reads first (prd §1249): a
+        // cannot name. The OPERATION reads first: a
         // DELEGATECALL outside a known MultiSend is named for what it is.
         let read = SafeCalldata.read(data: tx.data, to: tx.to, value: tx.value, safe: safeAddress,
                                      operation: tx.operation,
                                      chainId: rail.chainId, style: .casberi())
-        // The one host past Safe's (prd §1285): a CoW order this transaction
+        // The one host past Safe's: a CoW order this transaction
         // pre-signs is fetched from CoW's API by its id and stated only if it
         // hashes to that id; its tokens' decimals come off the same chain the
         // hash above was read from. Anything else, or any failure, leaves the
@@ -615,13 +614,13 @@ enum SafeSigner {
         /// Signed, but the service would not take it. The 65 bytes are handed
         /// back so tier 0 (paste / share) still works — a signature this
         /// phone already made must never be thrown away because a third
-        /// party was down. The paired-app door (prd §913) returns this on
+        /// party was down. The paired-app door returns this on
         /// purpose with `status: 0`: the app that asked delivers.
         case signedNotPosted(signature: String, status: Int)
         case refused(Refusal)
         case keyRefused(SignerKey.Failure)
         /// The Enclave key would not sign — a cancelled prompt, a destroyed
-        /// item (prd §913). Its own case, because its sentences differ.
+        /// item. Its own case, because its sentences differ.
         case enclaveRefused(SafeEnclaveKey.Failure)
     }
 
@@ -637,7 +636,7 @@ enum SafeSigner {
         return await signVerified(ready, post: true)
     }
 
-    /// The paired-app door (prd §913): the same re-check over the fields in
+    /// The paired-app door: the same re-check over the fields in
     /// hand, then the signature handed BACK rather than posted — the app
     /// that asked is the one delivering it to Safe's service, and a second
     /// post of the same signature is a 422 nobody reads.
@@ -679,7 +678,7 @@ enum SafeSigner {
             }
         case .enclave:
             // The Enclave assertion, verified by Safe's factory before it
-            // leaves (prd §913), wrapped as the contract signature the Safe's
+            // leaves, wrapped as the contract signature the Safe's
             // own `checkNSignatures` reads (`v = 0`).
             switch await SafeEnclaveSigner.assert(challenge: hash, chainId: ready.chainId, reason: reason) {
             case .success(let bytes):
@@ -733,7 +732,7 @@ enum SafeSigner {
     }
 
     /// **The only write this app makes** — one signature, offered to Safe at
-    /// two doors in turn, never both successfully (prd §1249).
+    /// two doors in turn, never both successfully.
     ///
     /// 1. **Safe's Client Gateway**, `POST /v1/chains/{chainId}/transactions/
     ///    {safeTxHash}/confirmations` with `{"signedSafeTxHash": "0x…"}` —
@@ -750,7 +749,7 @@ enum SafeSigner {
     ///    with `{"signatures": [ … ]}`, all or nothing. A 409 means this owner
     ///    has already confirmed, so the signature is on record and counts as
     ///    posted. `SafeServiceGate.authorization` rides along (nil while no
-    ///    key ships — prd §789). Until 2026-12-11 this door was the transaction
+    ///    key ships). Until 2026-12-11 this door was the transaction
     ///    service's `confirmations/`, which Safe removes on 2027-01-19.
     ///
     /// Only a non-2xx from the gateway reaches the second door, so a
@@ -786,7 +785,7 @@ enum SafeSigner {
         return status == 409 ? 200 : status
     }
 
-    // MARK: - Which door took the last signature (prd §1249)
+    // MARK: - Which door took the last signature
 
     /// Where the last posted signature landed. `neither` means both doors
     /// refused and the signature went to the clipboard.
@@ -804,7 +803,7 @@ enum SafeSigner {
 
     nonisolated private static let doorKey = "safe.signer.lastDoor.v1"
 
-    /// Persisted through `DefaultsWrite` (prd §721) and logged as
+    /// Persisted through `DefaultsWrite` and logged as
     /// `safeSign|`, so `-signerProbe` and a device log both say which door a
     /// real signature went through.
     private static func recordDoor(_ door: Door, status: Int) {

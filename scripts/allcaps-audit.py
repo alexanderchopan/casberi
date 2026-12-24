@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""No display string is set in ALL CAPS (build-brief §8, prd §453).
+"""No display string is set in ALL CAPS (build-brief §8).
 
 §8's rule is "headers are words in sentence case" — never
 "G E T T I N G  S T A R T E D" and never "GETTING STARTED" — and until
@@ -118,27 +118,27 @@ INTERPOLATION = re.compile(r'\\\(.*?\)')
 KNOWN_ACRONYMS: set[str] = {
     "ETH",
     # The same class as ETH: dollar and Railgun tokens' own tickers, written in
-    # the source where Receive says which ones go where (prd §1928: "ETH, USDC"
+    # the source where Receive says which ones go where ("ETH, USDC"
     # to Privacy Pools, "DAI, USDT +5" to Railgun). "Usdc" is no one's spelling.
     "USDC",
     "USDT",
     "DAI",
-    # Robinhood's dollar, which Privacy Pools takes (prd §1929).
+    # Robinhood's dollar, which Privacy Pools takes.
     "USDG",
     # Tacit's token, spelled as its contract's symbol, the unit beside an
-    # amount on Make private (prd §1971). "Tac" is no one's spelling.
+    # amount on Make private. "Tac" is no one's spelling.
     "TAC",
     # Aztec's token, spelled as its contract's symbol: the gas a first send
     # buys, "30 AZTEC" (prd §1700aa). "Aztec" is the network, not the unit.
     "AZTEC",
     # Graphics Interchange Format — the word X and Instagram both use for an
-    # animated picture, and what a live DM transcript names one (prd §1244).
+    # animated picture, and what a live DM transcript names one.
     "GIF",
     # Non-fungible token — the word every wallet and marketplace uses, and the
-    # NFTs crown's own noun ("1 NFT", prd §943); "NFTs" already passes as mixed
+    # NFTs crown's own noun ("1 NFT"); "NFTs" already passes as mixed
     # case, and "Nft" is a spelling nobody uses.
     "NFT",
-    # An initialism, and the chain's OWN word for the thing (prd §500): EIP-8312
+    # An initialism, and the chain's OWN word for the thing: EIP-8312
     # names the frame, the predeploy is the UTXO vault, and the RPC says so.
     # "Coins" was the friendly gloss and was deliberately retired — the scope
     # chip, the frame mode and the sheets all say UTXO, so exempting the word
@@ -148,7 +148,7 @@ KNOWN_ACRONYMS: set[str] = {
     # since the ENS seat shipped — the screen, the renew card and the router
     # all say ENS — and `NameResolve.primaryNames` labels a resolved primary
     # with it beside the registry's own label. Re-casing it would invent a
-    # spelling nobody, including ENS, uses (prd §597).
+    # spelling nobody, including ENS, uses.
     "ENS",
     # Solana Name Service — Bonfida's, the `.sol` registry the wallet field has
     # resolved since prd §85. web3.bio files a `.sol` record under this

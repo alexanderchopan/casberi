@@ -1,7 +1,7 @@
 import SwiftUI
 
-// THE ROOM'S TITLE NAMES WHERE YOU ARE, AND PRESSES NOTHING (prd §1133, user:
-// "ok, i like this direction"; amends §1127–§1129).
+// THE ROOM'S TITLE NAMES WHERE YOU ARE, AND PRESSES NOTHING (user:
+// "ok, i like this direction"; amends §1127).
 //
 // Mail's shape: the face opens the tray, which says WHERE (a category, an app
 // or account in it, You's places), and the tiles say WHAT (Home, Holdings…).
@@ -10,7 +10,7 @@ import SwiftUI
 // the row is one height picked or not, and you change the pick from the tray.
 
 /// The title row of a You place that is a screen (Apps, Addresses,
-/// Settings): the place alone, in pink (prd §1156, amending §1129 — your
+/// Settings): the place alone, in pink (amending §1129 — your
 /// name lives on the tray's You row, so the title's first word is always
 /// pink and always says where you are).
 struct YouHead: View {
@@ -34,8 +34,8 @@ extension HomeScope.Place {
 }
 
 extension FeedScreen {
-    /// You's place as the title's own word (prd §1156): Home or Notes,
-    /// never your name before it (Markets is the Wallet's tile, §1337).
+    /// You's place as the title's own word: Home or Notes,
+    /// never your name before it (Markets is the Wallet's tile).
     var youPlaceName: String {
         if Pinboard.isPinnedRoom(source) { return String(localized: "Notes") }
         // Activity since prd §1807 ("Feed" from §1203, "Today" before it):
@@ -45,18 +45,18 @@ extension FeedScreen {
 
     /// The room's title row: the room's name, and its pick after a dot
     /// ("Wallet · Markets", "Notes · Books"), the name grey and pressable
-    /// back to the whole room (prd §1262).
+    /// back to the whole room.
     ///
-    /// **THE WALK'S TITLE IS DELETED (prd §1337).** Since the five tabs
-    /// (§1327 item 5) Markets was the one page that still named a stop
-    /// before it ("Wallet · Markets", §1325, the Wallet pressable back);
+    /// **THE WALK'S TITLE IS DELETED.** Since the five tabs
+    /// Markets was the one page that still named a stop
+    /// before it ("Wallet · Markets", the Wallet pressable back);
     /// Markets is the Wallet's own tile now, drawn in place, so it reads the
     /// same through `roomPick`, and `walkNeighbours`, `DSWalkTitleRow` and
     /// the walk's arms went with it.
     var roomTitle: some View {
         HStack(spacing: DS.Space.s3) {
             if homeHeadShown {
-                // **HOME SAYS NO NAME (prd §1843, user: "i'm not sure we need
+                // **HOME SAYS NO NAME (user: "i'm not sure we need
                 // the word 'home' anymore either").** The balance leads the
                 // page; the row stays only to carry the demo's way out.
                 Color.clear
@@ -70,12 +70,12 @@ extension FeedScreen {
             }
             // THE ACCOUNTS ARE A MENU ON THE TITLE where the rail stands (prd
             // §1405): the strip that floated over the rows in the band is
-            // gone, and the Mac has no tray to pick from (§1402).
+            // gone, and the Mac has no tray to pick from.
             accountTitleMenu
         }
     }
 
-    /// The wallet family's accounts beside the title (prd §1405): every slot
+    /// The wallet family's accounts beside the title: every slot
     /// the room published, the act it leads with (Follow a wallet), the one
     /// showing ticked. Regular width only; the phone picks from the tray.
     @ViewBuilder
@@ -109,7 +109,7 @@ extension FeedScreen {
         }
     }
 
-    /// **THE TITLE IS THE WHOLE PATH (prd §1813, amending §1812's last
+    /// **THE TITLE IS THE WHOLE PATH (amending §1812's last
     /// three).** The hierarchy is Home, Activity, an app: a category is a
     /// word on Activity and has no page. An app's page reads "Home ·
     /// Activity · App Store Connect"; a door taken on it reads "Activity ·
@@ -159,11 +159,11 @@ extension FeedScreen {
     }
 
     /// The title's category word pressed: drop the pick `roomPick` names and
-    /// show the whole category (prd §1262), as the tray's category row does.
+    /// show the whole category, as the tray's category row does.
     /// Nil wherever the pick is not one to drop: You's places.
     var clearRoomPick: (() -> Void)? {
         guard roomPick != nil else { return nil }
-        // A door taken on a page (prd §1812): the page's name goes back to
+        // A door taken on a page: the page's name goes back to
         // the whole of it.
         if let scope = pageScope {
             return {
@@ -171,7 +171,7 @@ extension FeedScreen {
                 withAnimation(DS.Motion.standard) { scope.clear() }
             }
         }
-        // "Home · Activity": Home goes home (prd §1809).
+        // "Home · Activity": Home goes home.
         if activityUnderHome {
             return {
                 DSHaptic.selection()
@@ -180,7 +180,7 @@ extension FeedScreen {
         }
         // "Activity · Bluesky": Activity goes back to Activity, where you
         // were in it (no return to the top), the one step an app's page
-        // stands from it (prd §1813). Notes narrowed to a folder or an app
+        // stands from it. Notes narrowed to a folder or an app
         // goes back to Notes first, below.
         if pageUnderActivity, !(Pinboard.isPinnedRoom(source) && notesNarrowed) {
             let room = source
@@ -198,7 +198,7 @@ extension FeedScreen {
                 }
             }
         }
-        // An open Notes folder: "Notes" goes back to the folders (prd §1312).
+        // An open Notes folder: "Notes" goes back to the folders.
         if Pinboard.isPinnedRoom(source), openNotesFolderName != nil {
             return {
                 DSHaptic.selection()
@@ -206,7 +206,7 @@ extension FeedScreen {
             }
         }
         // A page or an app's pick that Activity opened goes back there, a pick
-        // and all (prd §1827).
+        // and all.
         if walletBacksToActivity {
             return {
                 DSHaptic.selection()
@@ -215,7 +215,7 @@ extension FeedScreen {
                 withAnimation(DS.Motion.standard) { chrome.walletGoBack() }
             }
         }
-        // A wallet you follow is a page, not a pick (prd §1969): back goes
+        // A wallet you follow is a page, not a pick: back goes
         // to the list that opened it, and lets the pick go there.
         if source == CategoryFold.walletRoom, chrome.walletSection == .followedWallet {
             return {
@@ -233,7 +233,7 @@ extension FeedScreen {
         }
         if source == CategoryFold.walletRoom, selectedSeat == nil,
            let section = chrome.walletSection, section != .home {
-            // A page goes back to where you opened it (prd §1827, amending
+            // A page goes back to where you opened it (amending
             // §1480 item 9's fixed map): Needs you to Activity, Following
             // to Account, Tokens to Holdings (`ShellChrome.walletBackStep`).
             return {
@@ -255,7 +255,7 @@ extension FeedScreen {
         }
     }
 
-    /// **THE SWIPE RIGHT IS THE TITLE'S WAY BACK (prd §1814).** The word a
+    /// **THE SWIPE RIGHT IS THE TITLE'S WAY BACK.** The word a
     /// swipe right goes back to inside this room, on the phone: the name
     /// `clearRoomPick` is pressed on. Nil where the way back leaves the room
     /// (Activity to Home, a page to Activity), which the pager walks.
@@ -265,13 +265,13 @@ extension FeedScreen {
             if activityUnderHome { return nil }
             if pageUnderActivity, !(Pinboard.isPinnedRoom(source) && notesNarrowed) { return nil }
             // A Wallet page opened from Activity: another place, which the
-            // pager walks to (prd §1827).
+            // pager walks to.
             if walletBacksToActivity { return nil }
         }
         return roomName
     }
 
-    /// **AN APP'S SETTINGS ARE ON ITS PAGE (prd §1444, user: "the settings
+    /// **AN APP'S SETTINGS ARE ON ITS PAGE (user: "the settings
     /// should be in the library somehow or on the apps actual feed page").**
     /// The app the title names, pressed, opens its account page, the one its long
     /// press's Settings opens (`RoomsTray.appItem`, `AppMenu`). Nil unless
@@ -288,7 +288,7 @@ extension FeedScreen {
                 return nil
             }
         } else {
-            // An app's own page: the room IS the app (Library's tap, §1418).
+            // An app's own page: the room IS the app (Library's tap).
             guard pinnedWalletSection == nil, !HomeScope.contains(source),
                   !Pinboard.isPinnedRoom(source), !RoomAccounts.mergedRooms.contains(source)
             else { return nil }
@@ -305,12 +305,12 @@ extension FeedScreen {
     }
 
     /// What the title names after the category's dot, or nil while the room
-    /// shows everything (prd §1133): the app or account picked. You's places
+    /// shows everything: the app or account picked. You's places
     /// name themselves
-    /// (`youPlaceName`, §1156), so they pick nothing.
+    /// (`youPlaceName`), so they pick nothing.
     var roomPick: String? {
-        // Notes names the open folder (prd §1312), else the app you picked
-        // from the tray (prd §1235).
+        // Notes names the open folder, else the app you picked
+        // from the tray.
         if Pinboard.isPinnedRoom(source) {
             // "Activity · Notes" on the phone; a folder or an app picked
             // reads "Notes · Books", as before.
@@ -319,7 +319,7 @@ extension FeedScreen {
         }
         if activityUnderHome { return PlaceTab.feed.label }
         if HomeScope.contains(source) { return nil }
-        // A door taken on a page names itself last (prd §1812).
+        // A door taken on a page names itself last.
         if let scope = pageScope { return scope.label }
         // The page at Activity's place: the app picked, else the category.
         if pageUnderActivity { return selectedSeat?.name ?? BridgeCatalog.seatName(forSource: source) }
@@ -337,14 +337,14 @@ extension FeedScreen {
         if source == CategoryFold.walletRoom, pinnedWalletSection == nil, let seat = selectedSeat {
             return seat.name
         }
-        // The Wallet's tile, now a page (prd §1321): "Wallet · Holdings".
+        // The Wallet's tile, now a page: "Wallet · Holdings".
         if source == CategoryFold.walletRoom, pinnedWalletSection == nil,
            let section = chrome.walletSection, section != .home {
-            // A token's page is named by the token (prd §1632 item 5).
+            // A token's page is named by the token.
             if section == .watchedToken, let token = Watchlist.shared.token(chrome.watchedTokenID) {
                 return token.symbol
             }
-            // A wallet you follow is named by its own name (prd §1969).
+            // A wallet you follow is named by its own name.
             if section == .followedWallet, let address = selectedWallet {
                 return walletFollowingSlots.first { WalletWatch.sameAddress($0.id, address) }?.name
                     ?? WalletStore.shortAddress(address)
@@ -362,28 +362,28 @@ extension FeedScreen {
         return nil
     }
 
-    /// Activity on the phone, titled under Home (prd §1809). The rail's
+    /// Activity on the phone, titled under Home. The rail's
     /// layouts keep "Activity": their places stand side by side in the rail.
     var activityUnderHome: Bool {
         source == "All" && !inSheet && roomSizeClass == .compact
     }
 
     /// A category or an app standing as a page at Activity's place on the
-    /// phone (prd §1809, `ShellChrome.pageRoom`).
+    /// phone (`ShellChrome.pageRoom`).
     ///
     /// Every page off Home and Activity reads this way, Notes
-    /// included: with no bar (§1809) the title's first word is the way back.
+    /// included: with no bar the title's first word is the way back.
     var pageUnderActivity: Bool {
         roomSizeClass == .compact && !inSheet && source != "All"
             && source != CategoryFold.walletRoom && !HomeScope.isMarkets(source)
     }
 
-    /// **MONEY OPENED FROM ACTIVITY IS UNDER ACTIVITY (prd §1840, user: "I
+    /// **MONEY OPENED FROM ACTIVITY IS UNDER ACTIVITY (user: "I
     /// don't think the header should say Home / Money b/c it is Activity /
     /// Money", "the navigation is confusing people").** Activity's Wallet
     /// word or one of its money rows opens Money; the title reads "Home ·
     /// Activity · Money" (or the app's name), the path every app page from
-    /// Activity reads (§1813), and its way back is Activity. Money reached
+    /// Activity reads, and its way back is Activity. Money reached
     /// from Home keeps "Home · Money".
     /// Since the merge with §1827 it reads that ruling's one fact, the
     /// Wallet's trail rooted on Activity, not `activityReturn`.
@@ -394,7 +394,7 @@ extension FeedScreen {
     /// Notes showing one folder or one app's notes.
     var notesNarrowed: Bool { openNotesFolderName != nil || selectedSeat != nil }
 
-    /// The Wallet on the screen goes back to Activity (prd §1827): a page,
+    /// The Wallet on the screen goes back to Activity: a page,
     /// or an app's pick on Home, that Activity opened. The title's word, its
     /// press and the swipe right all read this one fact.
     var walletBacksToActivity: Bool {

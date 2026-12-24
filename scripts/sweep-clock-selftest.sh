@@ -123,7 +123,7 @@ guard "the probe hook exists" \
 cat > "$WORK/main.swift" <<'SWIFT'
 import Foundation
 
-// STUBS for the two app types SweepClock reaches (prd §623, 2026-09-05). This
+// STUBS for the two app types SweepClock reaches (2026-09-05). This
 // harness compiles SweepClock.swift Foundation-only, so anything it names has
 // to exist here or nothing compiles at all — which is how this harness went
 // red: §623 gave the clock a saves count and a Diagnostics reading, and the

@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// People's New contact (prd §1300): a name, and an email or a wallet
+/// People's New contact: a name, and an email or a wallet
 /// address, kept in Casberi's own list without importing Contacts
 /// (`NewContact`). Nothing is written to the phone's address book.
 ///
-/// Optional environment only (prd §872).
+/// Optional environment only.
 struct NewContactSheet: View {
     /// The Add thread says it in its own bubble instead.
     var flashes = true
@@ -30,7 +30,7 @@ struct NewContactSheet: View {
                             isArmed: !name.trimmingCharacters(in: .whitespaces).isEmpty
                                 && NewContact.reach(reach) != nil,
                             submitLabel: .done,
-                            // Usually copied, never typed (prd §1588).
+                            // Usually copied, never typed.
                             paste: { reach = $0 }, action: save)
                 if let failure {
                     DSFootnote(Text(verbatim: failure))
@@ -49,7 +49,7 @@ struct NewContactSheet: View {
             failure = String(localized: "An email, an account address or a name like vitalik.eth.")
             return
         }
-        // The success flash carries the one buzz (prd §1587).
+        // The success flash carries the one buzz.
         if flashes { chrome?.flash(String(localized: "Added"), detail: name.trimmingCharacters(in: .whitespaces), tone: .success) }
         dismiss()
         onSaved(name.trimmingCharacters(in: .whitespaces), reach)

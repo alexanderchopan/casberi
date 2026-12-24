@@ -3,9 +3,9 @@ import Foundation
 /// PRIVACY POOLS' VOCABULARY: the refs its rows land under, the state a
 /// deposit wears, and the one rounding its set size takes.
 ///
-/// This was the Privacy Pools room's head (prd §349, §397, §486): the split
+/// This was the Privacy Pools room's head: the split
 /// bar, the holdings line, the cover line and their words. The head is
-/// deleted with the pick that drew it (prd §1738) — Privacy Pools is no pick
+/// deleted with the pick that drew it — Privacy Pools is no pick
 /// in the Wallet's menu, its money is Holdings' Private section and a deposit
 /// that needs you is Needs you's. What stays is what the bridge, Needs you
 /// and the demo read: one table of prefixes and tags, so the half that lands
@@ -77,7 +77,7 @@ enum PrivacyPoolsRoom {
     ///
     /// The exact count is noise and the ORDER OF MAGNITUDE is the privacy
     /// fact. `PrivacyPoolsBridge` calls this for the per-deposit sentence it
-    /// stores on `enrichedText` (prd §228).
+    /// stores on `enrichedText`.
     static func roundedSet(_ n: Int) -> String {
         guard n >= 100 else { return "\(n)" }
         let digits = String(n).count

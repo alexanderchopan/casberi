@@ -1,6 +1,6 @@
 import Foundation
 
-/// **WHAT A ROOM HELD, OVER TIME (prd §683).**
+/// **WHAT A ROOM HELD, OVER TIME.**
 ///
 /// The wallet-family rooms — Wallet, and once Frames and Logos — all draw the same Home:
 /// a caption, a number, a change, a line, and the range chips over it. The
@@ -91,7 +91,7 @@ enum RoomValueHistory {
 
     /// Drop one series, so the line starts again from the next reading — for
     /// a total whose MEMBERS changed (an app hidden), where joining the old
-    /// line to the new one would draw a move nobody's money made (§83).
+    /// line to the new one would draw a move nobody's money made.
     static func forget(room: String, address: String) {
         var book = book(room: room)
         guard book.removeValue(forKey: address.lowercased()) != nil else { return }
@@ -108,7 +108,7 @@ enum RoomValueHistory {
     /// **Only addresses that have a series of their own take part**, and the
     /// sum is taken over the SHORTEST of them: an address whose readings began
     /// later would otherwise make the total look like a collapse at the moment
-    /// it joined, which is a drop nobody's money made (§83).
+    /// it joined, which is a drop nobody's money made.
     static func combined(room: String, addresses: [String]) -> [WalletStore.ValueSample] {
         let serieses = addresses.map { samples(room: room, address: $0) }.filter { $0.count >= 2 }
         guard !serieses.isEmpty else { return [] }

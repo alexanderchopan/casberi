@@ -2,7 +2,7 @@ import Foundation
 import EventKit
 import SwiftData
 
-/// A CHECKLIST ITEM THAT RINGS (prd §1022): hold an item on a note of yours
+/// A CHECKLIST ITEM THAT RINGS: hold an item on a note of yours
 /// and **Remind me** makes a reminder in Reminders — in a list named Casberi,
 /// titled with the item, due at the time you picked, with this note as its
 /// link — and the item shows when at its trailing edge.

@@ -6,8 +6,8 @@ import SwiftUI
 /// of the mockups, "lets go with E").** The first five watched tokens
 /// (`WatchlistRules.charted`), each window drawn as the percent it is from
 /// where it began, one line each on one scale, so a line above another did
-/// better. No line marks zero (no hairlines) and no tint marks up or down
-/// (prd §1863). The column on the right names each line, and its change is
+/// better. No line marks zero (no hairlines) and no tint marks up or down.
+/// The column on the right names each line, and its change is
 /// on its row below, said once (2026-12-16); a tap opens that token. The windows sit under it as a token's own
 /// boxed chart has them.
 ///
@@ -149,7 +149,7 @@ struct WatchlistCompareChart<Head: View>: View {
 
     private func plot(_ lines: [Line], domain: ClosedRange<Double>) -> some View {
         Chart {
-            // No green and red halves (prd §1863): the lines and their
+            // No green and red halves: the lines and their
             // labels say up and down; a box under them read as two panels.
             ForEach(lines) { line in
                 ForEach(Array(line.values.enumerated()), id: \.offset) { i, v in
@@ -212,7 +212,7 @@ struct WatchlistCompareChart<Head: View>: View {
         let ids = tokens.map(\.id)
         var closes: [String: [Double]] = [:]
         if DemoMode.isActive {
-            // The demo reaches nothing (§217): its own invented curves.
+            // The demo reaches nothing: its own invented curves.
             for id in ids { closes[id] = WatchlistPrices.demoChart(id: id, range: range)?.closes }
         } else {
             closes = await WatchlistPrices.charts(ids: ids, range: range)

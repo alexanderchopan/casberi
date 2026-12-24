@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 
 // The picture grid: which rows are tiles, their captions, and the tile rows, split out of
-// FeedScreen.swift (prd §718). Nothing here changed but the file it lives
+// FeedScreen.swift. Nothing here changed but the file it lives
 // in and, where another file reads a member, its access level.
 extension FeedScreen {
     /// The mixed rooms' grid split, in ONE pass (PERF 2026-09-01): asking the
@@ -22,7 +22,7 @@ extension FeedScreen {
         return (tiles, rest)
     }
 
-    /// THE MEDIA ROOM'S GRID (prd §1049, built §1055): every row with a
+    /// THE MEDIA ROOM'S GRID (built §1055): every row with a
     /// picture is a square tile — a photo, a screenshot, a video's or an
     /// album's art — and a row with none stays a row, because a tile promises
     /// a picture. `previewImageData` is tested last: it is
@@ -40,7 +40,7 @@ extension FeedScreen {
         return thing.title
     }
 
-    /// A day's pictures, three to a row, under the day's header (prd §910).
+    /// A day's pictures, three to a row, under the day's header.
     ///
     /// EACH ROW OF THREE IS ITS OWN `List` ROW. The grid used to be one row —
     /// a `VStack` of every tile in the room — so a 300-screenshot room laid out
@@ -77,7 +77,7 @@ extension FeedScreen {
                             PhotoCell(thing: thing, shape: shape, caption: captions[col],
                                       reservesCaption: reserves)
                         }
-                        // A photograph LIFTS under the finger (prd §384) where
+                        // A photograph LIFTS under the finger where
                         // every control tile dips — a picture is picked up, not
                         // pushed. The cursor bloom is the cell's own.
                         .buttonStyle(PressLift())
@@ -94,7 +94,7 @@ extension FeedScreen {
             }
             .feedRowBackground()
             .listRowSeparator(.hidden)
-            // The grid stands in the rows' column (prd §763), and its rows are
+            // The grid stands in the rows' column, and its rows are
             // one gutter apart: this inset's bottom plus the next one's top.
             .listRowInsets(.init(top: DS.Space.s2, leading: DSRoomChassis.leadInset,
                                  bottom: DS.Space.s1, trailing: DSRoomChassis.leadInset))

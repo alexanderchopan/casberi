@@ -2,7 +2,7 @@ import Foundation
 
 /// The order of the CATEGORY chips in the source strip — the default that
 /// `MainSurface` has carried since 2026-08-11, plus the person's own
-/// rearrangement of it (prd §533, 2026-08-29).
+/// rearrangement of it (2026-08-29).
 ///
 /// # Why this is a preference and the rest of the strip is not
 ///
@@ -63,16 +63,16 @@ enum CategoryOrder {
     ///
     /// Every catalog category IS here, and the harness proves it against
     /// `BridgeCatalog` rather than trusting this list to have been updated.
-    /// "Voice" left this list on 2026-09-28 (prd §972): a voice note is a note
+    /// "Voice" left this list on 2026-09-28: a voice note is a note
     /// of yours, in the Notes room, and no source carries the name any more;
     /// `reconcile` drops it from a stored order as it drops any retired name.
-    /// "Markets" left this list on 2026-09-06 (prd §638) with the category
+    /// "Markets" left this list on 2026-09-06 with the category
     /// itself; `reconcile` drops it from any stored order the same way it
     /// drops every name the catalog has stopped answering to.
     static let defaultOrder: [String] = [
         // SIX CATEGORIES (user ruling 2026-12-05), in the catalogue's own
-        // order. Earlier orders (Day first, prd §1151 and §1343; Notes after
-        // it, §1347) are the record; a stored order is carried over by
+        // order. Earlier orders (Day first; Notes after
+        // it) are the record; a stored order is carried over by
         // `reconcile`'s renames.
         "Wallet", "Build", "Social", "Media", "Life",
     ]
@@ -118,7 +118,7 @@ enum CategoryOrder {
         order.firstIndex(of: label) ?? Int.max
     }
 
-    /// Category names in the person's order (prd §1050j): the rooms tray and
+    /// Category names in the person's order: the rooms tray and
     /// every glass category bar — Settings, Markets, Addresses, What this app
     /// reaches —
     /// read the one order Settings › Feed order sets, so rearranging it moves
@@ -140,7 +140,7 @@ enum CategoryOrder {
         if clean == defaultOrder {
             // Storing the default as if it were a choice would make
             // `isCustom` true for somebody who dragged a chip and dragged it
-            // back, and then "Reset" is a control with nothing to do (§83).
+            // back, and then "Reset" is a control with nothing to do.
             reset()
             return
         }

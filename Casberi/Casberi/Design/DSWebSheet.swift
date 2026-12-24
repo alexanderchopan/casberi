@@ -3,7 +3,7 @@ import SwiftUI
 import SafariServices
 #endif
 
-/// A page opened INSIDE the app (prd §529, 2026-08-29) — Safari's engine and
+/// A page opened INSIDE the app (2026-08-29) — Safari's engine and
 /// Safari's session, presented as a sheet.
 ///
 /// ## WHY THIS EXISTS RATHER THAN `openURL`
@@ -27,7 +27,7 @@ import SafariServices
 /// cannot read a keystroke, a cookie or the page — it is a browser we are
 /// standing next to, not one we are driving.
 ///
-/// ## HALF AND FULL (prd §653)
+/// ## HALF AND FULL
 ///
 /// Every setup screen's door opens here since §653 (`AccountPage.doorAction`),
 /// and the sheet has TWO detents. Dragged to half, the page beneath stays
@@ -37,7 +37,7 @@ import SafariServices
 /// Paste; drag it back up if the site is needed again, same page, still
 /// signed in. It opens full, because a form wants the room. The sheet
 /// DISMISSING is not what offers the paste (every empty secret field holds
-/// one out from the first frame, prd §729), so nothing depends on catching a
+/// one out from the first frame), so nothing depends on catching a
 /// dismissal. The
 /// way OUT is on both sides: the sheet's own compass opens the page in
 /// Safari, and a long press on the door does the same (`dsDoorWayOut`).
@@ -82,7 +82,7 @@ struct DSWebSheet: View {
     /// **It costs a tap, not the feature**, which is why it is recorded rather
     /// than chased: the designed return leg is the DRAG, and that is verified
     /// working from both doors — pulled to half from a key sheet, the key row
-    /// and its paste chip sit live above the page (prd §653). Done is the exit
+    /// and its paste chip sit live above the page. Done is the exit
     /// for somebody who is finished, and it exits to a page whose "Your key"
     /// row reopens the sheet in one tap.
     let onDone: () -> Void

@@ -25,7 +25,7 @@ import SwiftUI
 /// the 40pt minimized step. The capsule grows to hold its word instead, so
 /// every category reads at the same 12pt.
 ///
-/// **A CATEGORY IS A TILE NOW — a glyph over its word (prd §662, 2026-09-09,
+/// **A CATEGORY IS A TILE NOW — a glyph over its word (2026-09-09,
 /// user: "with long words like 'shopping' etc, a user has to scroll further
 /// to read the items and get to categories they may want").** The capsule's
 /// own virtue was its cost: it grew to hold its word, so the strip's pitch
@@ -84,7 +84,7 @@ struct SourceChips: View {
 
     var axis: Axis = .horizontal
     /// The seats behind every folded category chip, in learned order, keyed by
-    /// category name (prd §351, 2026-08-11 — generalizes what was
+    /// category name (2026-08-11 — generalizes what was
     /// `marketVenues`, a single array Markets alone ever filled).
     ///
     /// Passed in rather than read off `ShellChrome`, because the strip renders
@@ -123,7 +123,7 @@ struct SourceChips: View {
     private var fold: CGFloat { axis == .horizontal ? chrome.fold : 0 }
     private var iconSize: CGFloat { DSDock.chipMark(fold: fold) }
     private var chipSize: CGFloat { DSDock.chipFrame(fold: fold) }
-    /// The category TILE (prd §662, 2026-09-09): a glyph over its word in a
+    /// The category TILE (2026-09-09): a glyph over its word in a
     /// FIXED width, the way a tab bar item is. Fixed so every category is the
     /// same width and the scroll is predictable — the capsule grew to hold its
     /// word, so "Shopping" (56pt of word plus 28pt of padding) set the pace.
@@ -138,7 +138,7 @@ struct SourceChips: View {
     /// tile beside "All" in the 238pt the strip has past it (65 fit 3.7).
     private static let tileWidth: CGFloat = 52
     /// A category's CELL — the tile's outer frame, derived from the strip's
-    /// width (prd §662e, 2026-09-09, user: "apple app store uses five total,
+    /// width (2026-09-09, user: "apple app store uses five total,
     /// and for symmetry that is probably what people are used to", then "lets
     /// go with b"): FIVE items rest in the dock — the octopus, "All" and
     /// THREE tiles spread evenly across what is left, the way a tab bar's
@@ -164,7 +164,7 @@ struct SourceChips: View {
     /// them — the Mac's does not stretch its icons across the screen — so
     /// below `restingTiles` the cell is the resting pitch and the tail of the
     /// slab is simply empty. At three it still spreads, which is the ruled
-    /// five-item rest (§662e), and past three the half-cell peek is unchanged.
+    /// five-item rest, and past three the half-cell peek is unchanged.
     private var categoryCount: Int { labels.filter(CategoryFold.isCategory).count }
     private var categoryCell: CGFloat {
         guard axis == .horizontal, stripWidth > 0 else { return Self.tileFloorCell }
@@ -199,7 +199,7 @@ struct SourceChips: View {
     /// under it at every point of the travel.
     private var glyphSize: CGFloat { DSDock.lerp(20, 16, fold) }
 
-    /// ONE shape type for every chip, whatever the chip is (prd §662): a
+    /// ONE shape type for every chip, whatever the chip is: a
     /// `RoundedRectangle` at half the height IS a circle, and at `tileRadius`
     /// it is the tile — so the fill that travels between chips, the standing
     /// ring, the attention ring and the hit region are all drawn from this
@@ -214,7 +214,7 @@ struct SourceChips: View {
             : RoundedRectangle(cornerRadius: iconSize / 2 + inset, style: .circular)
     }
 
-    /// The gap between chips — ZERO since the tiles (prd §662/§662d); it was
+    /// The gap between chips — ZERO since the tiles; it was
     /// `s1` for an hour, `s2` for the capsules and `s3` for the circles.
     ///
     /// Every chip already carries 5pt of ring room a side (`chipSize` over
@@ -232,11 +232,11 @@ struct SourceChips: View {
     /// stays the same width. Uniformity is what makes the type uniform here:
     /// the container bounds the longest word, so nothing else has to.
     private static let railChipWidth: CGFloat = PadLayout.railWidth - 2 * DS.Space.s2
-    /// The avatar's door — Accounts, as a TOGGLE (prd §796; it opened
+    /// The avatar's door — Accounts, as a TOGGLE (it opened
     /// Settings from 2026-07-20, when the face joined this strip
     /// Stories-style, until 2026-09-17). Since prd §798 it is the strip's
     /// ONLY door to that screen: the tail tile that opened it too is gone,
-    /// and this seat routes through `HomeRoute.toggle` (§705) because it
+    /// and this seat routes through `HomeRoute.toggle` because it
     /// stands on top of the screen it opens.
     var onAccounts: () -> Void = {}
     /// Pull-to-refresh spin, threaded through to the avatar exactly as it
@@ -250,7 +250,7 @@ struct SourceChips: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The ONE namespace the strip's selection travels in — the blue fill on a
     /// word chip and the ink ring on a mark chip are the SAME object wearing two
-    /// forms (prd §412b, 2026-08-20).
+    /// forms (2026-08-20).
     ///
     /// **This replaces two namespaces, and overturns the reasoning that split
     /// them.** That note said sharing one "would make each try to become the
@@ -285,7 +285,7 @@ struct SourceChips: View {
     /// The two fixed doors' glass union (2026-08-06) — see `dsGlassDoor`. Owned
     /// here rather than passed in, because the pair only exists in this strip.
     @Namespace private var doorGlassNS
-    /// The strip's viewport width, for `categoryCell` (prd §662e). STATE,
+    /// The strip's viewport width, for `categoryCell`. STATE,
     /// unlike the rest of the viewport sample, because the cells are LAYOUT
     /// and must re-lay when it changes — which is a mount or a rotation,
     /// never a scroll frame: the write below is guarded on inequality.
@@ -383,7 +383,7 @@ struct SourceChips: View {
     // "All" — because that is what the head was from 2026-08-16 until the two
     // doors moved to the sources tray on 2026-08-24 (see `head`). The
     // `avatarWidth`/`catalogueWidth` constants that outlived it are DELETED
-    // with the catalogue door itself (prd §798): nothing read either one —
+    // with the catalogue door itself: nothing read either one —
     // `headTrailingEdge` measures the agent seat on the phone and the "All"
     // chip on the rail — so they were two numbers documenting a head that had
     // not existed for a month.
@@ -403,7 +403,7 @@ struct SourceChips: View {
     /// for no reason.
     private var headTrailingEdge: CGFloat {
         // **On the phone the "head" is the AGENT BAR, which is not this view
-        // at all (§591).** It stands on `RootShell`'s layer in the dock's
+        // at all.** It stands on `RootShell`'s layer in the dock's
         // leading seat, and this strip runs the FULL width underneath it — so
         // the melt is measured from where that bar ends (`DSDock.agentSeat`),
         // exactly as it used to be measured from where the pinned "All" ended.
@@ -427,8 +427,8 @@ struct SourceChips: View {
     }
     /// Where a chip has finished dissolving — fully gone by here.
     ///
-    /// **On the phone this is measured so the RAMP happens UNDER the bar
-    /// (§591d).** It was `headTrailingEdge - 8`, which put the fully-gone point
+    /// **On the phone this is measured so the RAMP happens UNDER the bar.**
+    /// It was `headTrailingEdge - 8`, which put the fully-gone point
     /// 8pt inside the head and therefore the fully-OPAQUE point a whole
     /// `fadeRamp` beyond it — and since §591 made `headTrailingEdge` the agent
     /// bar's seat, that ramp became 24pt of empty air between the bar and the
@@ -475,7 +475,7 @@ struct SourceChips: View {
     /// or the head's own metrics move.
     private var contentLead: CGFloat {
         // On the phone nothing in this view occupies the head's space any more
-        // (§591) — the bar is on another layer — so the resting position is
+        // — the bar is on another layer — so the resting position is
         // the absolute `stripInset` from the viewport's own edge, as it was
         // when the strip ran beneath an overlay. The rail's head is real
         // layout, so the rail keeps the relative form.
@@ -489,7 +489,7 @@ struct SourceChips: View {
             case .vertical:   verticalRail
             }
         }
-        // **A FOLDER ASKED FOR FROM ABOVE THE DOCK (prd §754).** The capsule's
+        // **A FOLDER ASKED FOR FROM ABOVE THE DOCK.** The capsule's
         // lead seat is the standing room, and its tap opens that room's folder
         // — but the folder springs out of the category's CHIP, whose centre is
         // this view's own geometry and nobody else's. So the shell posts the
@@ -544,7 +544,7 @@ struct SourceChips: View {
                     // leaving a call that only looks like it does something.
                     guard now != "All" else { return }
                     // The same rule on the pad rail, which had no guard of any
-                    // kind (prd §674).
+                    // kind.
                     guard !chrome.roomChangeCameFromAChipTouch else { return }
                     withAnimation(DS.Motion.standard) { proxy.scrollTo(now, anchor: .center) }
                 }
@@ -557,7 +557,7 @@ struct SourceChips: View {
 
     /// The horizontal strip. **The active word chip's fill is NOT built here —
     /// it lives in `WordChipFill`, per chip, and that file's own note is the
-    /// authority on why** (prd §359).
+    /// authority on why**.
     ///
     /// This doc used to describe a different implementation entirely: one
     /// capsule hoisted to the row, adopting whichever chip owned `id: active`
@@ -587,7 +587,7 @@ struct SourceChips: View {
         // (and the whole View graph behind it) out of the capture.
         let clear = fadeClear
         let ramp = Self.fadeRamp
-        // The TRAILING melt's edge, in the viewport's own space (prd §662e):
+        // The TRAILING melt's edge, in the viewport's own space:
         // the peeking tile has to dissolve into the slab's far end the way
         // the leading ones dissolve under the bar, or the cue that says
         // "there is more" reads as a tile someone cut in half. Zero until
@@ -656,11 +656,11 @@ struct SourceChips: View {
                     }
                 }
                 // NO FINGER GESTURE ON THIS CONTENT, and that is the ruling
-                // that ends a week (prd §662h): the scrub — a hold, then a
+                // that ends a week: the scrub — a hold, then a
                 // slide that magnified the tiles under the finger — was a
                 // hidden gesture on a screen with no pointer, cost three
                 // passes of arbitration, never fired on a phone, and in its
-                // last form froze this scroll dead (§662g). A flick scrolls,
+                // last form froze this scroll dead. A flick scrolls,
                 // a tap opens the folder, and nothing here claims a touch.
                 // `MainSurface.topInset` measures this strip's NATURAL height
                 // through a sibling `GeometryReader`; this pins the subtree to
@@ -673,13 +673,13 @@ struct SourceChips: View {
                 // strip restored on All must scroll to it like any other room.
                 proxy.scrollTo(active, anchor: .center)
             }
-            // **A chip you TAPPED is not re-centred (prd §359, 2026-08-11)** —
+            // **A chip you TAPPED is not re-centred (2026-08-11)** —
             // the travelling fill needs the whole distance between two chips to
             // happen in. Every OTHER route (a deep link, a swipe step, a
             // restored filter) still re-centres: a selection you cannot see
             // reads as no selection at all.
             .onChange(of: active) { _, now in
-                // A TAP NEVER RE-CENTRES (prd §674) — the chip is on screen,
+                // A TAP NEVER RE-CENTRES — the chip is on screen,
                 // the finger was just on it. Only a swipe or a deep link can
                 // land on a chip that needs scrolling into view.
                 tapped = nil
@@ -707,7 +707,7 @@ struct SourceChips: View {
             // A strip that leaves mid-flick never reports `.idle` — the
             // same door `minimizesChrome` closes for the feed's flag
             // (§658's amendment). Left set, `dockBusy` would hold every waiter for the
-            // whole stuck-flag cap (prd §725).
+            // whole stuck-flag cap.
             .onDisappear {
                 if viewport.moving { viewport.moving = false; publishDockBusy() }
             }
@@ -743,7 +743,7 @@ struct SourceChips: View {
         }
     }
 
-    /// The avatar door — Accounts (§796), and since §798 the rail's whole
+    /// The avatar door — Accounts, and since §798 the rail's whole
     /// head: the catalogue door that stood under it opened the same screen.
     /// Stories-style, your own face leads the strip (2026-07-20). `AvatarChip`
     /// (`TopDoors.swift`) owns the actual door/bounce/spin/alarm — this just
@@ -762,16 +762,16 @@ struct SourceChips: View {
     // would dissolve the head along with the chips. The same geometry is read
     // per chip now, off `fadeClear`/`fadeRamp`, which both halves still share.
 
-    // THE CATALOGUE DOOR IS DELETED (prd §798, user 2026-09-17: "you forgot
+    // THE CATALOGUE DOOR IS DELETED (user 2026-09-17: "you forgot
     // to get rid of the account icon"). `catalogueChip` (the rail's glass
-    // circle, 2026-07-17), `catalogueMark` (the strip's tail tile, §700, a
+    // circle, 2026-07-17), `catalogueMark` (the strip's tail tile, a
     // named tile since §793) and the `openApps` coalesce they shared all went
     // with it, and so did `AppsDoor` in `TopDoors.swift`. The face beside
     // them opens the Accounts screen since §796 — the same screen, one press,
     // from a seat that survives into a pushed room — so the tile was the same
     // door twice, standing in the one place the strip had left to grow into.
     // The breakage alarm the grid glyph carried is NOT lost with it: it rides
-    // the face now (`AvatarChip`'s dashed ring, §83).
+    // the face now (`AvatarChip`'s dashed ring).
 
     /// A folded category chip: its word at full size, in a capsule that grows
     /// to hold it.
@@ -927,31 +927,31 @@ struct SourceChips: View {
         // naming which seat it is.
         let attentionSeats: Set<String> = isCategory ? Set(venues) : [seat]
         // Whether any of those seats is BROKEN is read in two leaves below
-        // (`ChipAttentionRing`, `ChipSpokenLabel`), never here (prd §670): a
+        // (`ChipAttentionRing`, `ChipSpokenLabel`), never here: a
         // scan of `bridges.bridges` in this body made every bridge write —
         // two per sync that lands — rebuild all eleven chips.
         Button {
             DSHaptic.selection()
             // Marks this change as finger-initiated so the strip does not
             // re-centre under it — see the horizontal strip's `onChange`.
-            // The MOMENT is what the guard reads (prd §674); `tapped` stays
+            // The MOMENT is what the guard reads; `tapped` stays
             // for the fill's own travel bookkeeping.
             chrome.lastChipTouch = Date.timeIntervalSinceReferenceDate
             tapped = label
             // Where a folder would spring from — published BEFORE the toggle,
             // so the row's first frame already knows its anchor.
             if let x = anchorX(for: label) { chrome.folderAnchorX = x }
-            // NO ANIMATION AROUND THE LANDING (prd §676). This wrapper made
+            // NO ANIMATION AROUND THE LANDING. This wrapper made
             // every state the tap touched animate, the selection's fill
             // included, and it was never what sprang the folder — the folder
             // has its own `withAnimation(DS.Motion.folder)` in `MainSurface`,
-            // fired after the room's mount (§668).
+            // fired after the room's mount.
             onTap(label)
         } label: {
             ZStack {
                 switch label {
                 case "All":
-                    // A TILE, like every category (prd §767). "All" was the
+                    // A TILE, like every category. "All" was the
                     // strip's one word in a 46pt circle, so the selection
                     // changed shape as it travelled — a blue disc on All, a
                     // blue tile everywhere else — and All was the one chip
@@ -1052,7 +1052,7 @@ struct SourceChips: View {
                 // meant the ring swapping form mid-flight, which is the
                 // blinking this ring exists to avoid.
                 // **A WORD chip has no active ring (user ruling 2026-08-11,
-                // §359: "we don't even need that active ring b/c the color
+                // "we don't even need that active ring b/c the color
                 // changes when you are in an active pill. that ring is getting
                 // in the way sort of").** §358 gave the active word chip a solid
                 // tint fill and white text, and once selection is stated that
@@ -1069,8 +1069,8 @@ struct SourceChips: View {
                 // without becoming unrecognisable — nothing about them changes
                 // colour, so removing the ring there would leave them with no
                 // active state whatsoever.
-                // **THE ROOM YOU ARE STANDING IN, when it is not the lit chip**
-                // (§591c). `isActive` is the OPEN FOLDER now, so opening Social
+                // **THE ROOM YOU ARE STANDING IN, when it is not the lit chip**.
+                // `isActive` is the OPEN FOLDER now, so opening Social
                 // while reading GitHub lights Social and would leave nothing at
                 // all saying where the feed actually is — §357's rule, one
                 // surface over. A tint ring on the standing chip says it
@@ -1104,7 +1104,7 @@ struct SourceChips: View {
                     //
                     // The lean, the matched geometry and the Reduce Motion
                     // branch all moved into `ChipLean` (2026-09-06) — same
-                    // group as the word chips' fill (prd §412b), same reason
+                    // group as the word chips' fill, same reason
                     // the offset sits INSIDE the match, and now the strip does
                     // not rebuild to draw it.
                     SelectionTravel(ns: selectionNS) {
@@ -1118,13 +1118,13 @@ struct SourceChips: View {
             // indistinguishable to anyone who doesn't separate them by
             // color. The solid ring above belongs to selection alone; this
             // one is drawn only where no selection ring is (the `else` it
-            // used to be). A leaf, so the bridge store is read there (§670).
+            // used to be). A leaf, so the bridge store is read there.
             .overlay {
                 ChipAttentionRing(seats: attentionSeats,
                                   shape: chipShape(tile: isWord, outer: true),
                                   enabled: !(isActive && !isWord))
             }
-            // A category's outer frame is its CELL (§662e) — the tile sits
+            // A category's outer frame is its CELL — the tile sits
             // centred in it, and the cell is what spreads across the strip.
             // On the rail the tile sizes to the rail and the cell is moot.
             .frame(width: isWord ? (axis == .horizontal ? categoryCell : nil) : chipSize,
@@ -1135,7 +1135,7 @@ struct SourceChips: View {
             // transform on a flat chip — no layout, no glass to double-render.
             .scaleEffect(m, anchor: .bottom)
             .zIndex(Double(m))
-            // This chip is the travelling fill's SOURCE frame (prd §359) —
+            // This chip is the travelling fill's SOURCE frame —
             // see `travellingFill`. Word chips only: a mark chip cannot take a
             // tint fill without becoming unrecognisable, so it keeps the ring
             // instead and is never a landing site.
@@ -1153,7 +1153,7 @@ struct SourceChips: View {
                 }
             }
             // Same law the catalogue door was fixed under before it was
-            // deleted (prd §798): the chip is its own whole shape. A source chip was already whole (`BridgeIcon` fills its
+            // deleted: the chip is its own whole shape. A source chip was already whole (`BridgeIcon` fills its
             // 46pt with a real image), but "All" is a 12pt word inside a 56pt
             // frame — without this its press had to land on the letters. Same
             // `Capsule(style: .circular)` as the ring, and for the same reason
@@ -1170,7 +1170,7 @@ struct SourceChips: View {
         }
         .buttonStyle(.plain)
         // Names the mark on hover (Mac only, see `dsTooltip`) and to
-        // VoiceOver — ONE string, computed ONCE, in a leaf (prd §670). It was
+        // VoiceOver — ONE string, computed ONCE, in a leaf. It was
         // built twice per chip per body, `ListFormatter` and localized
         // lookups included, once for a modifier that is `self` on a phone.
         .modifier(ChipSpokenLabel(label: label, venues: venues, isActive: isActive))
@@ -1189,7 +1189,7 @@ struct SourceChips: View {
         .accessibilityAddTraits(isActive ? .isSelected : [])
     }
 
-    /// Static, and called from `ChipSpokenLabel` alone (prd §670): the
+    /// Static, and called from `ChipSpokenLabel` alone: the
     /// string depends on the bridge store, which the strip's body no longer
     /// reads.
     fileprivate static func chipAccessibilityLabel(_ label: String, venues: [String],
@@ -1277,7 +1277,7 @@ private struct NotesChipMark: View {
     let size: CGFloat
 
     var body: some View {
-        // The Notes tile's own glyph; a pin until Pin went (prd §1175).
+        // The Notes tile's own glyph; a pin until Pin went.
         Image(systemName: ScopeTileGlyph.notes)
             // Fixed against the circle, not the text size: the neighbouring
             // chips are app icons that don't scale at all, so a glyph that grew
@@ -1327,7 +1327,7 @@ private struct ChipCatchBob: ViewModifier {
 }
 
 /// The strip's WORD chips — "All" and every folded category capsule — wear one
-/// fill, spelled once (prd §358, 2026-08-11).
+/// fill, spelled once (2026-08-11).
 ///
 /// **Why a fill at all.** §355 made these words tint on `dsGlass`, and on the
 /// light theme that glass sits within a few percent of the page behind it, so
@@ -1385,7 +1385,7 @@ private struct SelectionTravel<S: View>: View {
 
     var body: some View {
         // **THE SELECTION DOES NOT TRAVEL, AND THE EFFECT THAT MADE IT TRAVEL
-        // IS GONE (prd §676, user: "the active indicator still slides" → "the
+        // IS GONE (user: "the active indicator still slides" → "the
         // lozenge").** §675 set this transaction's animation to nil and the
         // fill STILL deformed between chips — measured, 8 frames, a blue blob
         // spanning two tiles. `matchedGeometryEffect` is not an animation you
@@ -1406,14 +1406,14 @@ private struct SelectionTravel<S: View>: View {
 }
 
 /// The active word chip's tint fill — the ONE object that travels between
-/// word chips (prd §358/§412b). Nothing else: an inactive word is ink on the
+/// word chips. Nothing else: an inactive word is ink on the
 /// slab's glass since 2026-09-09 (see `horizontalStrip`), the way a tab bar's
 /// unselected items are.
 private struct WordChipFill: ViewModifier {
     let active: Bool
     let ns: Namespace.ID
     /// The chip's own outline (`SourceChips.chipShape`) — a circle under
-    /// "All", the tile under a category (prd §662). One shape TYPE, so the
+    /// "All", the tile under a category. One shape TYPE, so the
     /// travelling fill morphs its corner on the way rather than swapping
     /// shape mid-flight.
     let shape: RoundedRectangle
@@ -1451,7 +1451,7 @@ private struct ChipAttentionRing: View {
 }
 
 /// The chip's spoken name — the tooltip and the accessibility label, ONE
-/// string built ONCE (prd §670). Same string for both so they cannot drift
+/// string built ONCE. Same string for both so they cannot drift
 /// on what a broken connection is called; a leaf so the bridge store it
 /// depends on is read here, not by the strip.
 /// THE MELT, PER CHIP: solid until its leading edge reaches the bar's
@@ -1460,7 +1460,7 @@ private struct ChipAttentionRing: View {
 /// `.scrollView` is the viewport's space. Evaluated by the render server,
 /// never a body pass. A modifier rather than a closure inline in the
 /// `ForEach` since prd §700, which drew a tail mark outside that loop. The
-/// tail is gone (§798) and this stays a modifier: the melt is a rule about
+/// tail is gone and this stays a modifier: the melt is a rule about
 /// the strip, not a line the loop happens to carry.
 private struct ChipMelt: ViewModifier {
     let clear: CGFloat

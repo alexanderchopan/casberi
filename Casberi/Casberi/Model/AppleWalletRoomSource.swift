@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// Apple Wallet's READING half (2026-08-06, prd §313) — landed rows turned into
+/// Apple Wallet's READING half (2026-08-06) — landed rows turned into
 /// the plain values `AppleWalletRoom` judges. The room head this once composed
 /// is deleted with its model (2026-10-01; no view had drawn it since §749/§751);
 /// `spends` stays because the bridge's price-rise and silence rows and the

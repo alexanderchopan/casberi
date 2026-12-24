@@ -8,11 +8,11 @@ import SwiftUI
 /// key held by the person that works without Casberi or Apple.
 ///
 /// A line says what it hands over, or the fact where nothing can be:
-/// - **Safe** a private key, made new and added as an owner (prd §1493);
+/// - **Safe** a private key, made new and added as an owner;
 ///   while one is out the line is its address and Remove, one at a time.
 /// - **Railgun** the wallet's 24 words (`RailgunPocket.exportPhrases`), which
 ///   another Railgun wallet imports.
-/// - **Aztec** the account's three keys (prd §1700f item 6).
+/// - **Aztec** the account's three keys.
 /// - **Privacy Pools** nothing: 0xBow's app makes its keys from a wallet's
 ///   signature and takes no seed, so the balance opens in Casberi only and
 ///   its way out is a send.

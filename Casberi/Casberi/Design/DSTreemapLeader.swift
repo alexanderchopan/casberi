@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **THE TREEMAP'S LEADER CELL, AT THE HEAD RUNG (prd §565).**
+/// **THE TREEMAP'S LEADER CELL, AT THE HEAD RUNG.**
 ///
 /// Every treemap in this app tiles `UnitTreemap.frames(_:)` — a fixed rank
 /// table where AREA says "roughly where in the order" and `DS.ink(magnitude:)`
@@ -29,7 +29,7 @@ import SwiftUI
 /// wrong when reviewed.
 ///
 /// **THE DISC IS OPTIONAL, AND ABSENT IS THE COMMON CASE.** In the panel
-/// (§553) the disc says HOW the act happens; here it would say WHO — so it
+/// the disc says HOW the act happens; here it would say WHO — so it
 /// earns its place only when it carries identity the cell does not otherwise
 /// draw, like a token's bundled brand mark. Where the fallback would be a
 /// monogram of the very name printed beneath it, it is redundant and is left

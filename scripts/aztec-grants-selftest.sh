@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Aztec authorizations self-test (prd §1762) — the authorizations you gave
+# Aztec authorizations self-test — the authorizations you gave
 # Aztec apps before Casberi stopped connecting to them (2026-12-06), listed in
 # Wallet › Permissions until each is used or revoked. What a screen cannot show:
 #

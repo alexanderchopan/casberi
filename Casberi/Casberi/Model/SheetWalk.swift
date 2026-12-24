@@ -10,7 +10,7 @@ import Foundation
 /// `docs/specs/reading-spec.md` A.3 specified an `enum` of three cases (source, kind,
 /// none). It is a STRUCT here because the feed has TWO independent filters that
 /// compose: `FeedFilter.source` (the chip strip) and `FeedFilter.tag` (the
-/// agent's kind filter, §269). A room can be both — "my links, in the RSS
+/// agent's kind filter). A room can be both — "my links, in the RSS
 /// room" — and an enum would need a fourth case to say so, then a fifth the
 /// day a third filter lands. Two optionals say the same thing and cannot go
 /// out of date.
@@ -44,7 +44,7 @@ struct WalkScope: Hashable {
     static func feed(source: String, tag: String, narrowed: Bool) -> WalkScope {
         guard !narrowed else { return .none }
         // An unrecognised tag is not expressible. `tag` only ever holds "All"
-        // or a `ThingKind.typeTag` today (§269), and a scope that guessed at
+        // or a `ThingKind.typeTag` today, and a scope that guessed at
         // an unknown one would walk rows the list is not showing.
         let kindTag = tag == "All" ? nil : tag
         return WalkScope(source: source == "All" ? nil : source,
@@ -94,7 +94,7 @@ enum SheetWalk {
         // one by hand: a door onto our own note about a sync, from inside
         // somebody's diary.
         guard !row.isReceipt else { return false }
-        // A room-only corpus is on one list, its own room's (prd §818).
+        // A room-only corpus is on one list, its own room's.
         guard !row.roomOnly || scope.source == row.source else { return false }
         if let source = scope.source {
             guard row.source == source else { return false }
@@ -113,7 +113,7 @@ enum SheetWalk {
     /// How many rows a bounded neighbour fetch asks for.
     ///
     /// Two until this pass — enough when the only thing that could be rejected
-    /// was one import receipt (§399). The tests above can now reject a run of
+    /// was one import receipt. The tests above can now reject a run of
     /// rows (a bulk import's dump sitting between two All-room entries, a
     /// kind scope in a mixed room), so the window is wider. Still a hard
     /// bound: past this the door is simply absent, which is the honest

@@ -114,7 +114,7 @@ struct PriceObject: Equatable {
     }
 
     /// "+4.2%" / "−1.8%" / "0.0%". A change that rounds away has no direction
-    /// to report (§83) — no sign, and the view gives it no colour either.
+    /// to report — no sign, and the view gives it no colour either.
     static func percent(_ change: Double) -> String {
         guard abs(change * 100) >= flatFloor else { return "0.0%" }
         // U+2212 MINUS SIGN, the figure ramp's own glyph.

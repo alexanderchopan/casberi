@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// The bottom of the corpus — the mark drawing itself over the floor's line
-/// (prd §866).
+/// The bottom of the corpus — the mark drawing itself over the floor's line.
 ///
 /// The line is §218's and unchanged: the real date of the oldest thing kept,
 /// a FACT rather than a compliment, which is why this is a place the app can

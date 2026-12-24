@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Casberi note-checklist self-test (prd §982) — the pure logic behind a note's
+# Casberi note-checklist self-test — the pure logic behind a note's
 # checklist, compiled WHOLE and UNMODIFIED:
 #
 #   Casberi/Casberi/Model/NoteSheet.swift     — taskLine, blocks(tasks:)
@@ -29,7 +29,7 @@ VIEW="Casberi/Casberi/Screens/ThingSheetView.swift"
 SOURCE="Casberi/Casberi/Model/NoteSheetSource.swift"
 LOCK="Casberi/Casberi/Model/NoteLock.swift"
 PREVIEW="Casberi/Casberi/Model/NotePreview.swift"
-# FeedScreen is split across files (prd §718). Checks read the room as ONE text,
+# FeedScreen is split across files. Checks read the room as ONE text,
 # so a guard can neither fail nor pass because its code moved next door.
 FEED_DIR="$(mktemp -d)"
 FEED="$FEED_DIR/FeedScreen.swift"
@@ -62,14 +62,14 @@ guard "a lock drops the vector made from the words" 'thing\.embedding = nil' "$L
 guard "a lock drops the detected phone number" 'thing\.detectedTel = nil' "$LOCK"
 guard "a lock drops the picture" 'thing\.previewImageData = nil' "$LOCK"
 guard "a lock re-indexes Spotlight with the sealed record" 'SpotlightIndex\.index\(\[thing\]\)' "$LOCK"
-guard "the Notes room, and the Feed's Notes section, ask a note of yours for its preview (prd §983, §1347)" \
+guard "the Notes room, and the Feed's Notes section, ask a note of yours for its preview" \
   'notePreview: \(Pinboard\.isPinnedRoom\(source\) \|\| source == "All"\) && Pinboard\.isNote\(thing\)' "$FEED"
-guard "a note of yours draws no dial; its keys stand at the foot (prd §983)" \
+guard "a note of yours draws no dial; its keys stand at the foot" \
   'if !pagedNote \{ noteDial \}' "$VIEW"
-# In the Mac's pane the keys are the pane's header row instead (prd §1404).
+# In the Mac's pane the keys are the pane's header row instead.
 guard "the keys ride the sheet's foot, off the pane" 'if pagedNote, !inPane \{$' "$VIEW"
 guard "  … and the foot is the note's band" '^\s+keptNoteBand$' "$VIEW"
-guard "in the pane the keys publish as the pane's row (prd §1404)" 'if pagedNote, inPane \{ publishNoteKeys\(\) \}' "$VIEW"
+guard "in the pane the keys publish as the pane's row" 'if pagedNote, inPane \{ publishNoteKeys\(\) \}' "$VIEW"
 [[ $fail -eq 0 ]] || { echo "note-checklist-selftest: ✗ drift guard(s) failed"; exit 1; }
 
 TMP=$(mktemp -d)
@@ -139,12 +139,12 @@ check("and keeps again exactly as it was",
 check("Return after a ticked item starts an open one",
       NoteChecklist.continued(old: "\(d)eggs", new: "\(d)eggs\n") == "\(d)eggs\n\(o)")
 
-print("The room's second line (prd §983)")
+print("The room's second line")
 func pv(_ t: String, _ c: String, voice: Bool = false, locked: Bool = false) -> String? {
     NotePreview.line(title: t, content: c, isVoice: voice, isLocked: locked)
 }
 check("a locked note says only that", pv("Locked note", "", locked: true) == "Locked")
-// A voice note's line (prd §1099): its length, then the words past its
+// A voice note's line: its length, then the words past its
 // title — "Voice note" only when it has neither.
 func pvv(_ t: String, _ c: String, _ len: String?) -> String? {
     NotePreview.line(title: t, content: c, isVoice: true, isLocked: false, length: len)
@@ -163,7 +163,7 @@ check("the title is never printed twice", pv("Trip", "Trip\nPack the charger") =
 check("a one-line note has no second line", pv("Just this", "Just this") == nil)
 check("a link reads as its thing", pv("Plan", "Plan\nFor [[Book club]] Friday") == "For Book club Friday")
 
-print("Bullets and numbers (prd §1099)")
+print("Bullets and numbers")
 let b = NoteChecklist.bulletMark
 check("a dash and a space at a line's start become a bullet",
       NoteChecklist.bulleted(old: "Trip\n-", new: "Trip\n- ") == "Trip\n\(b)")
@@ -182,12 +182,12 @@ check("a bullet's first line names the note without its dot", NoteChecklist.plai
 check("the cover keeps a bullet's dot",
       NotePreview.body(title: "T", content: "T\n- milk") == "\(b)milk")
 
-print("The page's tick (prd §1099)")
+print("The page's tick")
 check("the page ticks the second item and nothing else",
       NoteChecklist.toggledEditor("T\n\(o)a\nx\n\(o)b", ordinal: 1) == "T\n\(o)a\nx\n\(d)b")
 check("and unticks it", NoteChecklist.toggledEditor("\(d)b", ordinal: 0) == "\(o)b")
 
-print("A bare address reads as its site (prd §1099)")
+print("A bare address reads as its site")
 check("the scheme and slashes go, the page's last part stays",
       NotePreview.readableLinks("Start at https://en.wikipedia.org/wiki/Bauhaus_Archive.")
           == "Start at en.wikipedia.org › Bauhaus Archive.")
@@ -212,7 +212,7 @@ check("a sentence's full stop is not the address's",
 check("a titled link's address is not bare", shortForm("[Apple](https://apple.com) and more").isEmpty)
 check("prose with no address has none", shortForm("no links here").isEmpty)
 
-print("The editor's rules, at the cursor (prd §1100)")
+print("The editor's rules, at the cursor")
 func E(_ t: String, _ c: Int) -> NoteEditing.Edit { NoteEditing.Edit(text: t, cursor: c) }
 let o2 = NoteChecklist.editorMark, d2 = NoteChecklist.doneEditorMark, b2 = NoteChecklist.bulletMark
 // Return in the MIDDLE of a list, not only at its end.
@@ -239,7 +239,7 @@ check("an unindented line cannot outdent", NoteEditing.indent("b", cursor: 0, by
 check("Move Down swaps a line with the next", NoteEditing.moveLine("a\nb\nc", cursor: 0, by: 1)?.text == "b\na\nc")
 check("Move Up at the top does nothing", NoteEditing.moveLine("a\nb", cursor: 0, by: -1) == nil)
 
-print("The ticked sink (prd §1100)")
+print("The ticked sink")
 check("a ticked item drops to the foot of its run",
       NoteEditing.tick(lines: ["T", "\(o2)a", "\(o2)b", "\(o2)c", "", "x"], at: 1)
           == ["T", "\(o2)b", "\(o2)c", "\(d2)a", "", "x"])
@@ -248,13 +248,13 @@ check("an unticked item rises above the first ticked one",
 check("a kept note's box sinks the same way",
       NoteChecklist.toggledSinking("T\n- [ ] a\n- [ ] b", ordinal: 0) == "T\n- [ ] b\n- [x] a")
 
-print("Headings, quotes and titled links (prd §1100)")
+print("Headings, quotes and titled links")
 check("a heading's mark is not its words", NoteChecklist.plain("# Trip") == "Trip")
 check("a quote's mark is not its words", NoteChecklist.plain("> said") == "said")
 check("a titled link reads as its title",
       NotePreview.plain("see [Bauhaus Archive](https://example.org/b) today") == "see Bauhaus Archive today")
 
-print("The Aa key (prd §1101)")
+print("The Aa key")
 let sel = { (l: Int, n: Int) in NSRange(location: l, length: n) }
 check("bold wraps the selection and keeps it selected",
       NoteEditing.wrap("a big day", selection: sel(2, 3), in: .bold) == NoteEditing.Edit(text: "a **big** day", cursor: 4, length: 3))

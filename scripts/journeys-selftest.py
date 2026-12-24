@@ -123,7 +123,7 @@ def fixture(m):
               and got[0]["note"] == "note here")
         check("six columns still read", got[1]["scrolls"] is None and got[1]["note"] == "old note")
 
-        # The catalogue sweep (prd §1306).
+        # The catalogue sweep.
         cat = pathlib.Path(tmp) / "catalog.tsv"
         cat.write_text("Stripe\tfield\t2\t1\t9.0\tkeyboard\t\n"
                        "Plaid\tSign in\t4\t0\t9.0\tweb page\t\n"

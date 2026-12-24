@@ -1,11 +1,11 @@
 import Foundation
 
-/// **PRIVACY, BY NYMIS (prd §1701, §1701a, §1701c).** What an EVM address gives
+/// **PRIVACY, BY NYMIS.** What an EVM address gives
 /// away, read by Nymis (nymis.io) when you tap Scan on Wallet › Threats, and
 /// drawn as Casberi's own sheet: Nymis's findings. No score anywhere (user,
 /// 2026-11-04: "i would like it to NOT have their score").
 ///
-/// Nymis's public Privacy Score API (their contract, 2026-11-05; §1701a):
+/// Nymis's public Privacy Score API (their contract, 2026-11-05):
 ///
 /// 1. `POST /api/v1/privacy-score` with the address in the JSON BODY, one
 ///    UUIDv4 `Idempotency-Key` per scan the person asked for, and no API key.
@@ -13,20 +13,20 @@ import Foundation
 ///    cached result, read at once. A retry with the same key and address
 ///    reattaches to the same scan for 30 minutes.
 /// 2. `GET /api/v1/privacy-score/status/<scanId>` with the token in the
-///    `x-scan-token` HEADER, every 30 s, then 60 s past five minutes (§1701d), until `completed`, `incomplete`
+///    `x-scan-token` HEADER, every 30 s, then 60 s past five minutes, until `completed`, `incomplete`
 ///    or `failed`.
 /// 3. Nymis's summaries come on the same poll (their client-mode contract,
-///    2026-11-06; §1701c): once scored, `summaryStatus` is `pending`, then
+///    2026-11-06): once scored, `summaryStatus` is `pending`, then
 ///    `ready` with `summaries.overview` and `summaries.financial`, or
 ///    `unavailable`. Polled every 5 s for at most 30 s after scoring.
-/// 4. The finished reply carries `facts` (Nymis release d216e66, §1701d):
+/// 4. The finished reply carries `facts` (Nymis release d216e66):
 ///    exchanges and payment services, public identity, the report's selected
 ///    related addresses (at most five), Safes signed for, contracts deployed,
 ///    the observed activity span, and the unranked categories that gave the
 ///    address away. Deterministic, never AI text, and not exhaustive.
 ///
 /// That is all Casberi reads. Nymis's web reports and its legacy and
-/// internal endpoints are never called (§1701c, Nymis: "Do not scrape web
+/// internal endpoints are never called (Nymis: "Do not scrape web
 /// reports or call legacy/internal endpoints"); See more OPENS the report for
 /// the person and reads nothing.
 ///
@@ -127,7 +127,7 @@ enum NymisScan {
         }
     }
 
-    /// How long to wait before polling a running scan again (Nymis, §1701d):
+    /// How long to wait before polling a running scan again (Nymis):
     /// every 30 s for its first five minutes, then every 60 s. A heavy
     /// wallet can take several minutes.
     static func pollInterval(age: TimeInterval) -> TimeInterval {
@@ -140,7 +140,7 @@ enum NymisScan {
     static let maxAge: TimeInterval = 25 * 60
     /// What the row promises while a scan runs ("takes a few minutes"); past
     /// it, the line says a busy wallet takes longer. Nymis's own fast-poll
-    /// window, and one measured scan ended at 270 s (§1701 item 5).
+    /// window, and one measured scan ended at 270 s.
     static let fewMinutes: TimeInterval = 5 * 60
 
     /// `Retry-After` in seconds or as an HTTP date; a minute when it is
@@ -183,7 +183,7 @@ enum NymisScan {
         let findings: [Finding]
     }
 
-    /// One label/value row of Nymis's facts (§1701d; the scan page's,
+    /// One label/value row of Nymis's facts (the scan page's,
     /// §1701b, on a reading stored before §1701c).
     struct Fact: Codable, Equatable, Hashable, Sendable {
         let label: String
@@ -193,7 +193,7 @@ enum NymisScan {
         var kind: String? = nil
     }
 
-    /// One of the report's selected related addresses (§1701d). Drawn by the
+    /// One of the report's selected related addresses. Drawn by the
     /// sheet, which shortens the address.
     struct Related: Codable, Equatable, Hashable, Sendable {
         let address: String
@@ -208,11 +208,11 @@ enum NymisScan {
         let address: String
         /// Nymis's groups in Nymis's order, empty ones left out.
         let groups: [Group]
-        /// True only when Nymis said `incomplete` (§1701c): a non-
+        /// True only when Nymis said `incomplete`: a non-
         /// authoritative score or partial coverage alone is not a warning.
         var partial: Bool
         let scannedAt: Date
-        /// Nymis's summaries in their words (§1701c): what the address gives
+        /// Nymis's summaries in their words: what the address gives
         /// away, then its money trail. Nil until Nymis has written them, or
         /// when it could not.
         var overview: String? = nil
@@ -222,14 +222,14 @@ enum NymisScan {
         var reason: String? = nil
         /// The scan Nymis files the report under: See more opens it.
         var scanID: String? = nil
-        /// The scan page's summary (§1701b), on a reading stored before
-        /// §1701c. Nothing writes it now.
+        /// The scan page's summary, on a reading stored before
+        /// Nothing writes it now.
         var summary: String? = nil
         /// What gave the address away, in the row's words (§1701d's
         /// `privacyContributors`; §1701b's page before it). Nil when Nymis
         /// named none, as on an incomplete scan.
         var gives: [String]? = nil
-        /// Nymis's facts as label/value rows (§1701d), empty ones left out.
+        /// Nymis's facts as label/value rows, empty ones left out.
         var facts: [Fact]? = nil
         var related: [Related]? = nil
 
@@ -286,7 +286,7 @@ enum NymisScan {
                        related: read?.related)
     }
 
-    // MARK: - Facts (§1701d)
+    // MARK: - Facts
 
     struct FactsRead: Equatable {
         let facts: [Fact]
@@ -426,7 +426,7 @@ enum NymisScan {
     }
 
     /// The row's line: what gave the address away ("Related addresses,
-    /// exchanges, identity"; §1701d, or a stored page reading's, §1701b),
+    /// exchanges, identity"; §1701d, or a stored page reading's),
     /// else Nymis's groups with findings, most first ("Identity,
     /// financial"). Nil when Nymis found nothing.
     static func rowLine(_ reading: Reading) -> String? {
@@ -443,7 +443,7 @@ enum NymisScan {
     }
 
     /// The scan's report on nymis.io, by id (a UUID, or refused): what See
-    /// more OPENS for the person. Casberi never fetches it (§1701c).
+    /// more OPENS for the person. Casberi never fetches it.
     static func reportURL(scanID: String) -> URL? {
         guard UUID(uuidString: scanID) != nil else { return nil }
         return URL(string: "https://\(host)/scan/\(scanID.lowercased())")

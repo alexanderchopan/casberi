@@ -1,7 +1,7 @@
 import Foundation
 
 /// `FeedRoomHealth`'s door to the app — which feeds a reading room follows,
-/// and the live freshness record (2026-08-23, prd §455).
+/// and the live freshness record (2026-08-23).
 ///
 /// Split from the model for the reason every `…RoomSource` here is: the model
 /// is Foundation-only so a harness can compile it whole, and this half reads

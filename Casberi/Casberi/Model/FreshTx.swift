@@ -1,9 +1,9 @@
 import Foundation
 
-/// **A FRESH ADDRESS'S OWN TRANSACTION ON ETHEREUM (prd §1567).**
+/// **A FRESH ADDRESS'S OWN TRANSACTION ON ETHEREUM.**
 ///
 /// What a stranger pays a fresh address is moved into your private balance
-/// by a deposit SENT FROM THAT ADDRESS (prd §1560), its gas out of what
+/// by a deposit SENT FROM THAT ADDRESS, its gas out of what
 /// arrived. On Sepolia the DEBUG `TestnetTx` signs it; on Ethereum this does,
 /// and it can make only the transactions a fresh address has any reason to
 /// send — by construction, as `TestnetTx` can make nothing off a testnet:
@@ -12,14 +12,14 @@ import Foundation
 ///   deposit function (`depositExactSharesNative` to ppETH's, carrying the
 ///   ETH; `depositExactShares` to a token's, carrying none);
 /// - a token's `approve` of exactly that token's own router, carrying no ETH;
-/// - on Ethereum, for a token Railgun holds (prd §1713 item 7, §1724): its
+/// - on Ethereum, for a token Railgun holds: its
 ///   `approve` of Railgun's proxy, and the proxy's `shield`, carrying no ETH;
-/// - on Ethereum, the proxy's `transact` carrying no ETH (prd §1726): a send
+/// - on Ethereum, the proxy's `transact` carrying no ETH: a send
 ///   from your Railgun wallet that a fresh SENDER submits when no broadcaster
 ///   can. The key cannot spend with it: what moves is fixed by a proof only
 ///   your Railgun wallet makes, behind Face ID; the key only pays the gas.
 /// - on Base or Robinhood, Across's deposit of the address's ETH to ITSELF
-///   on Ethereum (prd §1878), no message: money paid there goes home.
+///   on Ethereum, no message: money paid there goes home.
 ///
 /// Nothing else can be built here, so no fresh key can be made to pay
 /// anyone, call anything, or sign anywhere but these four networks. The bytes are EIP-1559
@@ -54,10 +54,10 @@ enum FreshTx {
         // approval of the proxy. Nothing carries ETH.
         if network.chainId == railgunChain {
             if t == railgunProxy { return (d.hasPrefix(railgunShield) || d.hasPrefix(railgunTransact)) && carried.isEmpty }
-            // A private swap (prd §1875): the classic relay adapter's proved
+            // A private swap: the classic relay adapter's proved
             // `relay`, carrying no ETH; never its 7702 twin.
             if t == railgunRelayAdapt {
-                // Leftover gas going back (prd §2009 item 3): the adapter's
+                // Leftover gas going back: the adapter's
                 // multicall of `wrapBase` then `shield`, carrying the ETH.
                 if d.hasPrefix(railgunMulticall) {
                     return !carried.isEmpty && d.contains(railgunWrapBase.dropFirst(2)) && d.contains(railgunShieldCall.dropFirst(2))
@@ -152,7 +152,7 @@ enum FreshTx {
     /// token transfer, with room.
     static let aztecClaimGas = 400_000
 
-    // MARK: - Railgun (prd §1713 item 7, §1724)
+    // MARK: - Railgun
 
     static let railgunChain = 1
     /// Railgun's proxy on Ethereum (`RailgunPocket.proxy`).
@@ -163,7 +163,7 @@ enum FreshTx {
     /// `transact((…)[])`, Railgun's proved send (an unshield here), from the same ABI.
     static let railgunTransact = "0xd8ae136a"
     /// Railgun's classic relay adapter on Ethereum (`NETWORK_CONFIG.relayAdaptContract`),
-    /// the one a private swap goes through (prd §1875).
+    /// the one a private swap goes through.
     static let railgunRelayAdapt = "0xac9f360ae85469b27aeddeafc579ef2d052ad405"
     /// Its `relay((…)[],(bytes31,bool,uint256,(address,bytes,uint256)[]))`, from
     /// Railgun's own ABI (engine 9.9.1, V2/RelayAdapt).
@@ -174,9 +174,9 @@ enum FreshTx {
     static let railgunWrapBase = "0xe9a059a3"
     static let railgunShieldCall = "0x044a40c3"
     /// The most a fresh sender's unshield may use (measured 516,069 from a
-    /// plain key, §1713 item 8), with room; estimated each time and held to it.
+    /// plain key), with room; estimated each time and held to it.
     static let railgunSendGas = 900_000
-    /// The most a fresh sender's private swap may use (prd §1875): Railgun's
+    /// The most a fresh sender's private swap may use: Railgun's
     /// SDK floors a relay-adapt call's limit at 3,200,000
     /// (`MINIMUM_RELAY_ADAPT_CROSS_CONTRACT_CALLS_GAS_LIMIT_V2`); real swaps
     /// used 2.23–2.29M (mainnet, 2026-11-18). Estimated each time, held here.
@@ -215,9 +215,9 @@ enum FreshTx {
         return (token.contract, approve + String(repeating: "0", count: 24) + railgunProxy.dropFirst(2) + word)
     }
 
-    // MARK: - Home to Ethereum (prd §1878)
+    // MARK: - Home to Ethereum
 
-    /// **RECEIVE ON BASE OR ROBINHOOD, EARN ON ETHEREUM (prd §1878).** The
+    /// **RECEIVE ON BASE OR ROBINHOOD, EARN ON ETHEREUM.** The
     /// same address is good on every EVM network, so ETH paid to it on Base
     /// or Robinhood is sent HOME: one Across deposit from the address to
     /// itself on Ethereum, ETH in, ETH out (a SpokePool pays an address with
@@ -232,7 +232,7 @@ enum FreshTx {
         /// Across's SpokePool there (`YourAccountAcross.spokes`, held equal
         /// by `private-money-selftest.sh`).
         let spoke: String
-        /// The network's dollar (prd §1880): USDC on Base, USDG on Robinhood,
+        /// The network's dollar: USDC on Base, USDG on Robinhood,
         /// both 6 decimals (`YourAccountOp`'s, held equal by `FreshAwayTests`).
         let dollar: String
         let dollarSymbol: String
@@ -307,7 +307,7 @@ enum FreshTx {
     /// amount deposited. Read back word by word, so no fresh key can be made
     /// to send anything anywhere else, or to anyone else.
     /// With no value it is WETH the SpokePool pulls (a refund going home
-    /// again, prd §1882), approved first; with a value, native ETH.
+    /// again), approved first; with a value, native ETH.
     static func homeAllowed(to: String, data: String, value: String, chainId: Int, from: String) -> Bool {
         guard let origin = homeOrigins.first(where: { $0.chainId == chainId }), to.lowercased() == origin.spoke,
               PrivateMoney.isAddress(from), let carried = TestnetTx.quantity(value) else { return false }
@@ -331,10 +331,10 @@ enum FreshTx {
     }
 }
 
-// MARK: - Away from Ethereum (prd §1879)
+// MARK: - Away from Ethereum
 
 extension FreshTx {
-    /// **SEND FROM YOUR PRIVATE BALANCE TO BASE OR ROBINHOOD (prd §1879).**
+    /// **SEND FROM YOUR PRIVATE BALANCE TO BASE OR ROBINHOOD.**
     /// The mirror of home: your private ETH is withdrawn to a fresh sender on
     /// Ethereum, and the sender makes one Across deposit of it to Base or
     /// Robinhood, to Across's MulticallHandler with exactly the message Swap's
@@ -419,10 +419,10 @@ extension FreshTx {
     }
 }
 
-// MARK: - Dollars home and away (prd §1880)
+// MARK: - Dollars home and away
 
 extension FreshTx {
-    /// **DOLLARS, BOTH WAYS (prd §1880).** USDC paid on Base or USDG on
+    /// **DOLLARS, BOTH WAYS.** USDC paid on Base or USDG on
     /// Robinhood goes home in one Across deposit whose message lands it
     /// straight in the ppUSDC pool for your private account: the handler
     /// approves the router, runs the deposit this phone proved, and drains
@@ -532,7 +532,7 @@ extension FreshTx {
         let token: String, spoke: String
         if chainId == homeChain { (token, spoke) = (homeUSDC, awaySpoke) }
         else if let origin = homeOrigins.first(where: { $0.chainId == chainId }) {
-            // The dollar, or WETH a refund left there (prd §1882).
+            // The dollar, or WETH a refund left there.
             (token, spoke) = (to.lowercased() == origin.weth ? origin.weth : origin.dollar, origin.spoke)
         }
         else { return false }
@@ -577,7 +577,7 @@ extension FreshTx {
     }
 }
 
-// MARK: - Refunds (prd §1882)
+// MARK: - Refunds
 
 extension FreshTx {
     /// `transfer(address,uint256)`, hex with 0x.
@@ -586,7 +586,7 @@ extension FreshTx {
         return "0xa9059cbb" + addressWord(to) + word
     }
 
-    /// **WHAT ACROSS GAVE BACK GOES TO YOUR OWN RECEIVE ADDRESS (prd §1882).**
+    /// **WHAT ACROSS GAVE BACK GOES TO YOUR OWN RECEIVE ADDRESS.**
     /// A fresh sender on Ethereum whose deposit Across refunded holds WETH or
     /// USDC; it may send exactly that token, all or part, to `recipient`,
     /// which the signer derives itself as one of your receive addresses, and
@@ -603,7 +603,7 @@ extension FreshTx {
 
 extension FreshTx.Tx {
     /// A dollar's move: its approval of a SpokePool, a home deposit on Base
-    /// or Robinhood, or a fresh sender's deposit on Ethereum (prd §1880);
+    /// or Robinhood, or a fresh sender's deposit on Ethereum;
     /// nil for anything else.
     init?(dollar chainId: Int, from: String, nonce: String, maxPriorityFeePerGas: String, maxFeePerGas: String,
           gas: String, to: String, value: String, data: String) {
@@ -647,7 +647,7 @@ extension FreshTx.Tx {
     }
 }
 
-// MARK: - The Shield key (prd §1920)
+// MARK: - The Shield key
 
 extension FreshTx {
     /// What the Shield key may sign, and nothing else: on Ethereum, a Shield

@@ -49,7 +49,7 @@ NAMING="Casberi/Casberi/Model/ScreenshotNaming.swift"
 RETRIEVER="Casberi/Casberi/Model/Retriever.swift"
 ASKCMD="Casberi/Casberi/Model/AskCommands.swift"
 # trackingParams + the real canonicalLink(_ raw:) moved out of RELATED into
-# here (2026-08-08, prd §340) so "you kept this before" and "mentions this"
+# here (2026-08-08) so "you kept this before" and "mentions this"
 # share one canonicalizer; RELATED's own canonicalLink is now a one-line
 # forward into this file, extracted separately below.
 THINGLINKS="Casberi/Casberi/Model/ThingLinks.swift"
@@ -241,7 +241,7 @@ pieces = [
     "enum EmbeddingIndex {",
     block(embed, "enum Header {"),
     "}\n",
-    # The real canonicalizer lives here now (2026-08-08, prd §340) — shared
+    # The real canonicalizer lives here now (2026-08-08) — shared
     # with the "points at this" shelf, so RelatedThings' own canonicalLink
     # below is just the Thing-shaped door onto it.
     "enum ThingLinks {",

@@ -1,11 +1,11 @@
 import Foundation
 
-/// SEND TO A PAYMENT-APP HANDLE, ITS WORDS AND RULES (prd §2034).
+/// SEND TO A PAYMENT-APP HANDLE, ITS WORDS AND RULES.
 ///
 /// Foundation only, so `scripts/peer-send-selftest.sh` holds it without the
 /// app. The engine is `PeerSendEngine`; the page is Send's.
 enum PeerApp: String, CaseIterable, Codable, Hashable, Sendable {
-    // A–Z, the order the To row draws them (§2034 item 2).
+    // A–Z, the order the To row draws them.
     case cashapp, paypal, revolut, venmo, wise, zelle
 
     var name: String {
@@ -19,7 +19,7 @@ enum PeerApp: String, CaseIterable, Codable, Hashable, Sendable {
         }
     }
 
-    /// What the chip asks for once the app is picked first (§2034 item 4).
+    /// What the chip asks for once the app is picked first.
     var askFor: String {
         switch self {
         case .cashapp: String(localized: "Cashtag")
@@ -47,11 +47,11 @@ enum PeerSend {
     /// Who carries a send to a payment app: a name, never translated.
     static let through = "Peer"
 
-    /// Send offers payment apps (prd §2034). One switch, so the row and the
+    /// Send offers payment apps. One switch, so the row and the
     /// rows can be taken out together.
     static let offered = true
 
-    /// The apps a typed handle could belong to (§2034 item 3). `$` is Cash
+    /// The apps a typed handle could belong to. `$` is Cash
     /// App's alone; `@` is Venmo's, Revolut's or Wise's, each asked; a
     /// paypal.me link is PayPal's; an email or a ten-digit US number is
     /// Zelle's. Anything else is not a handle: it stays a name or an address.
@@ -102,7 +102,7 @@ enum PeerSend {
         return allowed && (digits.count == 10 || (digits.count == 11 && digits.hasPrefix("1")))
     }
 
-    /// The wait as a fact (§2034 item 7): Peer's median for that app over
+    /// The wait as a fact: Peer's median for that app over
     /// thirty days, rounded up, never a countdown.
     static func waitWords(seconds: Double) -> String {
         guard seconds > 0 else { return String(localized: "When a buyer pays") }
@@ -135,7 +135,7 @@ enum PeerSend {
 
     /// The engine's two calls are what a send to Peer is: approve Base USDC
     /// to Peer's escrow for exactly this amount, then that escrow's deposit,
-    /// no ETH in either. Anything else is not signed (prd §2034).
+    /// no ETH in either. Anything else is not signed.
     static func planIsOurs(steps: [String], calls: [(to: String, data: String, value: String)], units: UInt64) -> Bool {
         guard steps == ["approve", "createDeposit"], calls.count == 2 else { return false }
         let approve = calls[0], deposit = calls[1]
@@ -185,7 +185,7 @@ enum PeerSend {
         }
     }
 
-    /// Where a send stands, in Status's words (§2034 item 8).
+    /// Where a send stands, in Status's words.
     enum Stage: String, Codable, Equatable { case waiting, paid, cancelled }
 
     static func stage(state: String) -> Stage {

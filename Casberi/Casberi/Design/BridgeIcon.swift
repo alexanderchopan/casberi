@@ -22,10 +22,10 @@ enum BridgeIconArt {
     private static var names: [String: String] = [:]
     private static var images: [String: UIImage?] = [:]
 
-    /// A name that wears another brand's mark: one company's second service
-    /// (prd §1205), never a lookalike. Bitrefill names its cards in full
+    /// A name that wears another brand's mark: one company's second service,
+    /// never a lookalike. Bitrefill names its cards in full
     /// ("Delta Air Lines", "PlayStation Store", "Digital Prepaid Visa"), and
-    /// "AT&T" has a character no asset name carries (prd §1481).
+    /// "AT&T" has a character no asset name carries.
     private static let aliases: [String: String] = [
         "uber eats": "brand-uber",
         "delta air lines": "brand-delta",
@@ -45,7 +45,7 @@ enum BridgeIconArt {
             .replacingOccurrences(of: " ", with: "-")
             .replacingOccurrences(of: ".", with: "")
             // "Disney+" is brand-disneyplus: a "+" in an asset name is not a
-            // name anyone types (prd §1164).
+            // name anyone types.
             .replacingOccurrences(of: "+", with: "plus")
         names[name] = made
         return made
@@ -120,7 +120,7 @@ enum BridgeIconArt {
 }
 
 extension BridgeIcon {
-    /// An app's mark for a menu row: its art, else its glyph (prd §1303).
+    /// An app's mark for a menu row: its art, else its glyph.
     @MainActor @ViewBuilder
     static func menuMark(_ name: String) -> some View {
         if let ui = BridgeIconArt.menuImage(for: name) {
@@ -190,7 +190,7 @@ struct BridgeIcon: View {
     /// from a seat keeps its seat's mark, which is how the room tells a pin
     /// from a note. Callers hold a live model.
     static func noteSymbol(for thing: Thing) -> String? {
-        // A private move's Activity row wears the eye-slash (prd §1554).
+        // A private move's Activity row wears the eye-slash.
         if PrivateMoney.isActivity(thing.sourceRef) { return "eye.slash" }
         guard Pinboard.isNote(thing) else { return nil }
         return Highlight.isHighlight(thing) ? "text.quote" : thing.kind.symbol
@@ -291,7 +291,7 @@ struct TokenIcon: View {
                 .frame(width: size, height: size)
                 .clipShape(Circle())
         } else if !DemoMode.isActive, let url = TokenIconBook.url(for: symbol) {
-            // The picture the holdings read named (prd §931) — the same
+            // The picture the holdings read named — the same
             // middle rung `AssetMark` draws, so a list row and the pack above
             // it wear the same mark for the same coin.
             RemoteAssetMark(urlString: url, size: size,
@@ -301,7 +301,7 @@ struct TokenIcon: View {
 }
 
 extension EnvironmentValues {
-    /// The source whose app header this subtree stands under (prd §1103a);
+    /// The source whose app header this subtree stands under;
     /// `DSFeedRow` draws no lead under it.
     var dsGroupedSource: String? {
         get { self[DSGroupedSourceKey.self] }

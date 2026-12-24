@@ -1,11 +1,11 @@
 import SwiftUI
 
-/// THE FEED ROW — one anatomy for every row a room draws (prd §744, 2026-09-15,
+/// THE FEED ROW — one anatomy for every row a room draws (2026-09-15,
 /// user: "awesome do it all", on the spec "one shape every row uses: picture on
 /// the left, name and time, one line, maybe some tiles").
 ///
 /// Before this the feed had twenty row structs, each written the day its source
-/// landed. `feed-row-skeleton-audit.py` (§586) had found five of them agreeing
+/// landed. `feed-row-skeleton-audit.py` had found five of them agreeing
 /// on a skeleton by accident; the other fifteen put the lead at 26, 36, 38, 44
 /// or 56pt, the name at 12, 13 or 17pt, the picture on the left, the right or
 /// under the name, and the count or the time wherever there was room. Scanned
@@ -13,9 +13,9 @@ import SwiftUI
 ///
 /// ANATOMY, top to bottom, and nothing else:
 ///
-///     lead      46pt (`DS.Mark.row`, prd §1017) centred in a 60pt head:
+///     lead      46pt (`DS.Mark.row`) centred in a 60pt head:
 ///               a source mark, or a person's face
-///     name      17pt primary, ONE line (prd §902) · trailing slot on its baseline
+///     name      17pt primary, ONE line · trailing slot on its baseline
 ///     line      12pt secondary — who, where, the count, the excerpt
 ///     below     tiles at 44pt (`DS.Mark.tile`), a post's words and media,
 ///               a reading's bars — anything that is the row's CONTENT
@@ -44,17 +44,17 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
     var ripple = 0
     /// ONE `Text`, so a clause can carry its own ink (a source's legible hue,
     /// an attention word) without an `HStack` of siblings that SwiftUI squeezes
-    /// one of into a one-word column — `WalletRow.subtitleText`'s lesson (§588).
+    /// one of into a one-word column — `WalletRow.subtitleText`'s lesson.
     var line: Text? = nil
     var lineLines = 2
     /// The lead is a PICTURE of the thing (a screenshot, a photo, an
     /// article's image), not who or where it came from. Under an app header
     /// it moves to the trailing edge as a thumbnail, as a notification
-    /// carries its attachment (prd §1103b); any other lead is dropped there.
+    /// carries its attachment; any other lead is dropped there.
     var leadIsPicture = false
     /// The PERSON this item is by — whose post, mention, like, follow or
     /// push. Under an app header their face rides inline before the title at
-    /// the badge's size (prd §1103c, user: "i like A", and for GitHub "the
+    /// the badge's size (user: "i like A", and for GitHub "the
     /// face is useful"), whatever the lead is: a liked photo keeps its
     /// thumbnail on the right AND the liker's face. Ignored in a room, where
     /// the row's own lead says who.
@@ -76,7 +76,7 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
 
     static var leadSize: CGFloat { DS.Mark.row }
 
-    /// THE HEAD EVERY ROW SHARES (prd §902, 2026-09-23 — user: "ok make the
+    /// THE HEAD EVERY ROW SHARES (2026-09-23 — user: "ok make the
     /// change in terms of height"). A 52pt block the lead is CENTRED in: the
     /// title on one line, the line on one line, and the same height whether
     /// the row has a line or not, so the marks form a column and a scan down
@@ -92,14 +92,14 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
     /// finger.
     static var headHeight: CGFloat { DSFeed.headHeight }
 
-    /// The app this row stands for on Home (prd §1103a, §1157). Home draws
+    /// The app this row stands for on Home. Home draws
     /// the app's icon as the lead, beside the app's name over these words, as
     /// a notification does (`FeedScreen.shapedListRow`), so EVERY row there
     /// draws no lead of its own — a mark, a face or a picture alike — and its
     /// words start at the column's left edge, under the app's name.
     @Environment(\.dsGroupedSource) private var groupedSource
     /// The Feed draws the title and the app's icon and nothing under them
-    /// (prd §1497, user: "it should just be the title and the app icons so
+    /// (user: "it should just be the title and the app icons so
     /// it is cleaner"): the line is dropped wherever this is set.
     @Environment(\.dsTitleOnly) private var titleOnly
     @Environment(\.dsFeedLine) private var lineStyle
@@ -114,7 +114,7 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
     @Environment(\.dsThreadInk) private var wordsInk
     @Environment(\.dsThreadName) private var opening
 
-    /// The line this row draws, nil on the Feed (prd §1497).
+    /// The line this row draws, nil on the Feed.
     private var shownLine: Text? { titleOnly ? nil : line }
 
     var body: some View {
@@ -164,8 +164,8 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
 
     private var plain: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Under an app header the thumbnail's top meets the words' top
-            // (prd §1103b), so every item starts the same distance under its
+            // Under an app header the thumbnail's top meets the words' top,
+            // so every item starts the same distance under its
             // label, picture or not.
             HStack(alignment: groupedSource == nil ? .center : .top, spacing: DS.Space.s3) {
                 if groupedSource == nil {
@@ -197,11 +197,11 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
                         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                             title
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                            // ONE fact, or none (prd §902): money, a clock still
+                            // ONE fact, or none: money, a clock still
                             // ahead of you, or Live. A row's age went — the day
                             // header already says when — and so did a fold's
-                            // count (§902) and then the fold's stacked plate
-                            // (§903): a fold looks like any row.
+                            // count and then the fold's stacked plate:
+                            // a fold looks like any row.
                             trailing
                         }
                         if let line = shownLine {
@@ -213,13 +213,13 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
                     lead
                 }
             }
-            // On Home the row is as tall as its words (prd §1136j, user: "is
+            // On Home the row is as tall as its words (user: "is
             // this a lot of space between rows you only see four on the home
             // screen"): it draws no lead, so the 44pt head a lead needs only
             // pushed air between this app and the next. The app's name over
-            // it and the icon beside it (§1157) keep the cell taller than a
+            // it and the icon beside it keep the cell taller than a
             // finger.
-            // A title-only row is the ledger's (prd §1955): Home reads down.
+            // A title-only row is the ledger's: Home reads down.
             .frame(minHeight: groupedSource == nil ? Self.headHeight : 0,
                    alignment: groupedSource == nil ? .center : .top)
             below
@@ -271,12 +271,12 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
     }
 }
 
-/// THE LEAD FOR A ROW THAT COUNTS A KIND OF THING rather than showing one
-/// (prd §763): a glyph on a faint 26pt disc, so a head's ranked rows share
+/// THE LEAD FOR A ROW THAT COUNTS A KIND OF THING rather than showing one:
+/// a glyph on a faint 26pt disc, so a head's ranked rows share
 /// the feed row's leading column.
 struct DSGlyphLead: View {
     let glyph: String
-    /// Ink for a glyph that states a STATE (prd §767) — Settings' on-device
+    /// Ink for a glyph that states a STATE — Settings' on-device
     /// lock, a saved key. Everything else stays primary.
     var tint: Color = DS.textPrimary
     /// Bump for one bounce (a milestone the row just crossed).
@@ -307,32 +307,32 @@ struct DSGlyphLead: View {
 
 extension EnvironmentValues {
     /// Rows in this subtree draw their title and lead only, no line under
-    /// the title (the Feed, prd §1497).
+    /// the title (the Feed).
     @Entry var dsTitleOnly = false
-    /// The line under a row's name: the Feed's 12, Activity's 15 (prd §2024).
+    /// The line under a row's name: the Feed's 12, Activity's 15.
     @Entry var dsFeedLine: DSTextStyle = .subhead15
 }
 
 /// The feed row's plain helpers, outside the generic so a call site names no
 /// type parameters.
 enum DSFeed {
-    /// The head every row shares (prd §902, §1071, §1482): 44pt, the tap
+    /// The head every row shares: 44pt, the tap
     /// minimum. Here, off the generic, so a row drawn by hand can name it.
     ///
     /// **32 SINCE prd §1957 (user, 2026-11-23: "we need to put contacts and
     /// other places we have rows be in the same 40point … sweep the entire
-    /// app").** Every row in the app is the ledger's (§1954): a one-line row
+    /// app").** Every row in the app is the ledger's: a one-line row
     /// stands 32pt with the list's 4pt air above and below, a 40pt pitch. It
     /// is a MINIMUM: a row with a line under its name is already 44pt of
     /// words (body20 28 + 2 + subhead15 20), so it stands taller by itself.
-    /// The 30pt mark still fits (§1071).
+    /// The 30pt mark still fits.
     static let headHeight: CGFloat = 32
 
-    /// The same head, by its older name (prd §1954).
+    /// The same head, by its older name.
     static let ledgerHead: CGFloat = headHeight
 
     /// A picture standing in a row's head (the thumbnail under an app
-    /// header, §1103b): the two-line row's height, so a row with one is as
+    /// header): the two-line row's height, so a row with one is as
     /// tall as its words were.
     static let pictureHead: CGFloat = 44
 
@@ -369,14 +369,14 @@ extension DSFeedRow where Below == EmptyView {
 /// Two rows spelled it by hand.
 struct DSFeedLive: View {
     var body: some View {
-        // The word alone (prd §784): a green dot beside a green "Live" said
+        // The word alone: a green dot beside a green "Live" said
         // it twice.
         Text("Live").dsText(.label15).foregroundStyle(DS.confirmInk)
     }
 }
 
-/// A row's pictures under the name: at most three tiles at 44pt, 6pt apart
-/// (prd §730). One view so a strip, a bundle and a single thing's art are the
+/// A row's pictures under the name: at most three tiles at 44pt, 6pt apart.
+/// One view so a strip, a bundle and a single thing's art are the
 /// same squares.
 struct DSFeedTiles<Content: View>: View {
     @ViewBuilder var content: Content

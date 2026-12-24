@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// What a bridge says happened (prd §608).
+/// What a bridge says happened.
 ///
 /// **THE FILE IS THIS TYPE ALONE SINCE §639 (2026-09-06).** It was
 /// `BridgeSetupPage.swift`, and it held the chassis of that name plus this

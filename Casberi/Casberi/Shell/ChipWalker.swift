@@ -13,7 +13,7 @@ import SwiftData
 ///
 /// **Why an actor and not a `Task.detached`.** The main `ModelContext` walked
 /// off the main actor is a SIGSEGV that reads like the liveness class and is
-/// not it (prd §617) — so this is a `@ModelActor`, whose context is its own,
+/// not it — so this is a `@ModelActor`, whose context is its own,
 /// created on the same container `SharedStore.adopt` published at launch.
 /// Nothing model-shaped crosses the boundary: the result is names and dates.
 ///
@@ -33,7 +33,7 @@ actor ChipWalker {
     struct Walk: Sendable {
         /// Every seat with a row, newest first — the order the strip wears.
         var newest: [String]
-        /// Every app folded into a merged room that has a row (prd §1064).
+        /// Every app folded into a merged room that has a row.
         /// Such an app earns no room, so `newest` never names it; the demo's
         /// menus read this to leave out a seat with nothing to show.
         var folded: [String] = []
@@ -83,7 +83,7 @@ actor ChipWalker {
             out.append((name, newest.capturedAt))
         }
         let ordered = out.sorted { $0.1 > $1.1 }.map(\.0)
-        // The Notes room's door is always drawn (prd §969), so the walk no
+        // The Notes room's door is always drawn, so the walk no
         // longer asks whether anything is pinned.
         return Walk(newest: ordered, folded: folded)
     }
@@ -100,7 +100,7 @@ enum ChipOrderCache {
         var sources: [String]
     }
 
-    /// `.v2` since the Wallet folded its apps in (prd §1048, step 4): the old
+    /// `.v2` since the Wallet folded its apps in (step 4): the old
     /// cache holds their rooms and would paint them on the first frame.
     private static let key = "dock.order.cache.v2"
 

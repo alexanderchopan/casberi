@@ -8,7 +8,7 @@ import SwiftUI
 ///
 /// A door changes only to say something: Risks takes the attention ink and
 /// a count while a finding is unseen, and Accounts takes it while its setup
-/// waits (§1004).
+/// waits.
 struct DSHomeDoor: View {
     enum Tone: Equatable {
         /// Nothing to say: the word alone.
@@ -63,7 +63,7 @@ enum DSHomeCircleMetrics {
     static let column: CGFloat = 60
 }
 
-/// **A FACT ROW (prd §1851).** Home's Holdings line and the Wallet section's
+/// **A FACT ROW.** Home's Holdings line and the Wallet section's
 /// Watchlist line are one anatomy: the place's glyph, its name in grey, then
 /// each token and its day's move in the day's ink, and the door's chevron.
 /// The row opens its place; it draws no plate and no coin.
@@ -82,13 +82,13 @@ struct DSHomeFactRow: View {
     /// Said in the pick's ink in the items' place, when there are none.
     var verb: String? = nil
     /// The glyph stands in the rows' lead column and the name where their
-    /// words start (prd §1858, user: "make the indent the same so the glyphs
+    /// words start (user: "make the indent the same so the glyphs
     /// are aligned").
     var inRowColumns = false
     @Environment(\.dsTitleOnly) private var titleOnly
 
     var body: some View {
-        // **A NAME IS NEVER CUT TO FIT (prd §1851).** The row drops its last
+        // **A NAME IS NEVER CUT TO FIT.** The row drops its last
         // item until what is left stands whole; only a single item too wide
         // for the row is cut.
         ViewThatFits(in: .horizontal) {
@@ -99,7 +99,7 @@ struct DSHomeFactRow: View {
         }
         .dsText(.label15)
         .lineLimit(1)
-        // Home's rows are the ledger's (prd §1955).
+        // Home's rows are the ledger's.
         .frame(maxWidth: .infinity, minHeight: DSFeed.headHeight, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)

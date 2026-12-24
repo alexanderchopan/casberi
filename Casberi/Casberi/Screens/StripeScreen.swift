@@ -67,7 +67,7 @@ struct StripeScreen: View {
         )
         .onAppear {
             load()
-            // No key: the field takes the keyboard by the page's rule (§1302).
+            // No key: the field takes the keyboard by the page's rule.
             if hasKey { Task { await sync() } }
         }
     }
@@ -83,7 +83,7 @@ struct StripeScreen: View {
             // be useful there — the reorder is what let that sentence lose
             // them (2026-07-31). Unnumbered since 2026-08-14: the door did
             // step one, and a "2" under it read as a missing-1 riddle.
-            // THE FIELD FIRST (prd §1301, user: "yes do all", of the
+            // THE FIELD FIRST (user: "yes do all", of the
             // stripe journey's scroll): the key is pasted back here from
             // Stripe, and under the door and six reads it stood below the fold, a swipe
             // every connect paid. Slabbed with the rest of the family (audit,
@@ -93,7 +93,7 @@ struct StripeScreen: View {
                         action: saveKey)
             BridgeSetupCard(steps: [TokenBridge.stripe.steps[0]], numbered: false) {
                 if let url = TokenBridge.stripe.setupURL {
-                    // Step one, doing itself (prd §218) — verb over address,
+                    // Step one, doing itself — verb over address,
                     // the 2026-08-14 anatomy.
                     DSSlabButton(tile: .getKey, title: TokenBridge.stripe.doorTitle,
                                  detail: TokenBridge.stripe.doorHost,
@@ -122,7 +122,7 @@ struct StripeScreen: View {
     // MARK: - Connected: the balance
 
     /// The one live figure on the screen, and the one thing here that is a
-    /// STATE rather than an event (§216) — so it renders as a card that updates
+    /// STATE rather than an event — so it renders as a card that updates
     /// in place and never lands in the feed as a row. A balance nobody has read
     /// yet shows nothing rather than a fake zero.
     @ViewBuilder private var balanceBlock: some View {

@@ -1,15 +1,15 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Aztec engine self-test (the name is the old one: it began as the connect
-# self-test, prd §1700j). Casberi stopped connecting to Aztec apps on
+# self-test). Casberi stopped connecting to Aztec apps on
 # 2026-12-06, so the connect gate (`tools/aztec-engine/src/connect-gate.js`),
 # an app's authorization (`app-grant.js`) and its call words
 # (`call-words.js`) are no longer reached and no longer checked here; they
 # stay in the pinned bundle. What is checked still runs:
 #
 #   • an Aztec account keeps its address whatever packages are installed;
-#   • the steps a send shows, and a send behind its sheet (prd §1700w, §1777);
-#   • private gas, and how a transaction pays (prd §1700aa, §1759).
+#   • the steps a send shows, and a send behind its sheet;
+#   • private gas, and how a transaction pays (prd §1700aa).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -21,7 +21,7 @@ for f in $MAIN; do [[ -f $f ]] || { echo "✗ $f not found"; exit 1; }; done
         && shasum -a 256 package-lock.json | cut -c1-16 > node_modules/.lock-stamp) # aztec-engine.sh's stamp: no second install
 
 # ── Run ────────────────────────────────────────────────────────────────
-# One key, one address, whatever Aztec packages are installed (prd §2045): 6.1.0
+# One key, one address, whatever Aztec packages are installed: 6.1.0
 # moved every account. The installed package's own contract must fail.
 (cd $ENGINE && node test/account-contract.test.mjs >/dev/null) || { echo "✗ an Aztec account's address moved"; exit 1; }
 (cd $ENGINE && MUTATION=installed node test/account-contract.test.mjs >/dev/null 2>&1) \
@@ -32,7 +32,7 @@ grep -q "pinAccounts(wallet, accountJSON)" $MAIN || { echo "✗ main.js no longe
 # Mutants are made in a scratch folder: a tracked file is never edited.
 TMP=$(mktemp -d "$PWD/$ENGINE/.selftest.XXXXXX"); trap 'rm -rf "$TMP"' EXIT
 
-# ── The steps a send shows (prd §1700w) ─────────────────────────────────
+# ── The steps a send shows ─────────────────────────────────
 STEPS_SRC=$ENGINE/src/steps.js
 grep -q "if (isSendTx(body)) sawSendTx();" $ENGINE/src/net-shim.js \
   && grep -q "    sawProof();" $ENGINE/src/native-backend.js \
@@ -54,7 +54,7 @@ steps_mutant "a failure reads as done" "s/ok ? 'done' : 'failed'/'done'/"
 steps_mutant "only a string body is a send" 's/  else if (ArrayBuffer.isView(body))/  else if (false)/'
 steps_mutant "an unwatched send is not counted" 's/^  reached++;$/  if (watching) reached++;/'
 
-# ── A send behind its sheet (prd §1777) ─────────────────────────────────
+# ── A send behind its sheet ─────────────────────────────────
 # Move's send within Aztec goes on after its sheet closes, in its own slot:
 # a second move started meanwhile must not overwrite it, the engine's words
 # must still reach it, and it comes back only to a sheet with nothing running.
@@ -70,7 +70,7 @@ enum DeviceWord {
     @MainActor static var proving: String { "Proving" }
     @MainActor static var proved: String { "Proved" }
 }
-// What a send ending tells you while you are away (prd §1881): heard, never sent.
+// What a send ending tells you while you are away: heard, never sent.
 enum NotifyKind { case moveFailed, moveSwapped, moveSent }
 enum Notifications { static func outcome(_ kind: NotifyKind, id: String, place: String, body: String, mark: String) async {} }
 @MainActor func runChecks() -> Int {
@@ -87,7 +87,7 @@ enum Notifications { static func outcome(_ kind: NotifyKind, id: String, place: 
     check("a second move in the sheet is not moved by them", s.run?.currentIndex == 0 && s.run?.plan == .signed(.ethereum))
     s.received(["step": "checking", "kind": "move"], plan: .send(.aztec))
     check("a checking for it starts no new run", s.run?.plan == .signed(.ethereum) && s.away?.currentIndex == 1)
-    // prd §1806: one behind the sheet at a time, and each engine's words
+    // one behind the sheet at a time, and each engine's words
     // reach only its own send; a caller's words are the sheet's own.
     check("a second send does not take the slot of one still going", !s.sendAway(from: .railgun, landed: "Sent privately") && s.awayFrom == .aztec && s.run?.isRunning == true)
     s.mark(.sent, from: .railgun)
@@ -121,7 +121,7 @@ enum Notifications { static func outcome(_ kind: NotifyKind, id: String, place: 
     check("a finished send is not failed afterwards", s.away?.ok == true)
     s.clearAway()
     check("put away, its toast's words go with it", s.awayLanded == nil && s.awayFrom == nil)
-    // A Railgun send to someone, behind its sheet (prd §1806).
+    // A Railgun send to someone, behind its sheet.
     s.begin(.move, plan: .send(.ethereum))
     s.sendAway(from: .railgun, landed: "Sent privately")
     s.mark(.proving, from: .railgun)
@@ -141,7 +141,7 @@ exit(fails == 0 ? 0 : 1)
 SWIFT
 swiftc -Onone -o $TMP/steps-run $TMP/Steps.swift Casberi/Casberi/Model/MoveFailure.swift $TMP/main.swift 2>&1 | grep -E 'error:' || true
 [[ -x $TMP/steps-run ]] || { echo "✗ the send-behind-its-sheet harness did not compile"; exit 1; }
-$TMP/steps-run || { echo "✗ a send behind its sheet is not kept apart (prd §1777)"; exit 1; }
+$TMP/steps-run || { echo "✗ a send behind its sheet is not kept apart"; exit 1; }
 away_mutant() { # name, sed expression
   sed "$2" $TMP/Steps.swift > $TMP/StepsMutant.swift
   cmp -s $TMP/Steps.swift $TMP/StepsMutant.swift && { echo "✗ mutation '$1' changed nothing"; exit 1; }
@@ -161,38 +161,38 @@ away_mutant "a send that went away stays in the sheet too" 's/^        run = nil
 # your Shield key goes away after its own Face ID, earlier in the file,
 # 2026-11-27: the send's is the one after the co-signer's approval.)
 awk '/try await AztecCoSign.approve\(/{a=NR} /steps.sendAway\(from: .aztec/{if(a && !s)s=NR} /AztecEngine.shared.call\("sendPrivately"/{c=NR} END{exit !(a && s && c && a<s && s<c)}' $AZTEC_MOVE \
-  || { echo "✗ the sheet closes before Face ID and the co-signer answered, or after the send began (prd §1777)"; exit 1; }
+  || { echo "✗ the sheet closes before Face ID and the co-signer answered, or after the send began"; exit 1; }
 grep -q 'guard mode != .send || !anotherIsGoing else {' $AZTEC_MOVE \
-  || { echo "✗ a second send can start while one is behind its sheet (prd §1777)"; exit 1; }
+  || { echo "✗ a second send can start while one is behind its sheet"; exit 1; }
 grep -q 'move.onAway = inTray ? { chrome.moveTray = false } : nil' $AZTEC_MOVE \
-  || { echo "✗ Send no longer closes its sheet, or closes a page that has no sheet (prd §1777)"; exit 1; }
+  || { echo "✗ Send no longer closes its sheet, or closes a page that has no sheet"; exit 1; }
 awk '/\.task\(id: move\.mode\) \{/{t=1} t && /await move\.read\(\)/{n++; if(/if AztecMove\.kept !== move \{ await move\.read\(\) \}/)k++} t && /^        }$/{t=0} END{exit !(n==1 && k==1)}' $AZTEC_MOVE \
-  || { echo "✗ a send behind its sheet is read over when its sentence opens again (prd §1777)"; exit 1; }
+  || { echo "✗ a send behind its sheet is read over when its sentence opens again"; exit 1; }
 grep -q 'if Self.kept === self, steps.away != nil { steps.failAway(raw, nothingMoved: sure, next: next) }' $AZTEC_MOVE \
-  || { echo "✗ a failure behind the sheet fails whatever is in the sheet (prd §1777)"; exit 1; }
+  || { echo "✗ a failure behind the sheet fails whatever is in the sheet"; exit 1; }
 grep -q 'let aztecMove = (aztec == .send ? AztecMove.kept : nil) ?? AztecMove()' Casberi/Casberi/Screens/MoveSentence.swift \
-  || { echo "✗ Move opened on Aztec no longer shows the send behind its sheet (prd §1777)"; exit 1; }
+  || { echo "✗ Move opened on Aztec no longer shows the send behind its sheet"; exit 1; }
 grep -q 'MoveStepCapsule(' Casberi/Casberi/Shell/RootShell.swift \
-  || { echo "✗ the shell no longer draws a send behind its sheet (prd §1777)"; exit 1; }
+  || { echo "✗ the shell no longer draws a send behind its sheet"; exit 1; }
 grep -q 'if let run = steps.away, !rowSaysIt(run) {' $ROWS_SWIFT \
-  || { echo "✗ the shell's card ticks with nothing to draw, or draws the sheet's own run (prd §1777)"; exit 1; }
-# Landed, the card says it in place, holds, then goes (prd §2026); under
-# Move's sheet, where the card is covered, the toast still says it (§1806).
+  || { echo "✗ the shell's card ticks with nothing to draw, or draws the sheet's own run"; exit 1; }
+# Landed, the card says it in place, holds, then goes; under
+# Move's sheet, where the card is covered, the toast still says it.
 grep -q 'guard steps.away?.started == started, steps.away?.ok == true else { return }' $ROWS_SWIFT \
-  || { echo "✗ a landed card never goes, or takes a newer send with it (prd §2026)"; exit 1; }
+  || { echo "✗ a landed card never goes, or takes a newer send with it"; exit 1; }
 # Since 2026-12-06 the card is a slip of paper (`MoveSlip`): its steps print
 # one step at a time, the last one's own words saying where it landed, then a stamp.
 grep -q 'MoveSlip(run: run, now: now, head: head, stamp: stamp, torn: isTorn)' $ROWS_SWIFT \
   && grep -q 'return \[Line(id: id + 1, words: step.done, tone: .done)\]' Casberi/Casberi/Screens/MoveSlip.swift \
-  || { echo "✗ the slip no longer prints where a send landed (prd §2026)"; exit 1; }
+  || { echo "✗ the slip no longer prints where a send landed"; exit 1; }
 grep -q 'if chrome.moveTray {' $ROWS_SWIFT \
-  || { echo "✗ a send that lands under Move's sheet says nothing (prd §1806, §2026)"; exit 1; }
+  || { echo "✗ a send that lands under Move's sheet says nothing"; exit 1; }
 awk '/guard ok == true, let run = steps.away else/{g=NR} /steps.clearAway\(\)/{if(g && !c)c=NR} /chrome.flash\(words\)/{f=NR} END{exit !(g && c && f && g<c && c<f)}' $ROWS_SWIFT \
-  || { echo "✗ a send behind its sheet lands with no toast, or its capsule stays (prd §1806)"; exit 1; }
+  || { echo "✗ a send behind its sheet lands with no toast, or its capsule stays"; exit 1; }
 # Railgun's send to someone goes behind its sheet after Face ID, and only it.
 RAILGUN_MOVE=Casberi/Casberi/Screens/MoveRailgunPrivate.swift
 [[ $(grep -c 'started(.send(.ethereum), away: true)' $RAILGUN_MOVE) -ge 2 ]] \
-  || { echo "✗ a Railgun send to someone stays in its sheet (prd §1806)"; exit 1; }
+  || { echo "✗ a Railgun send to someone stays in its sheet"; exit 1; }
 # Taking back goes behind its sheet too (2026-11-27, amends §1806 item 3): its
 # signing is your account's Face ID, which iOS draws over anything, and the
 # capsule's marks follow it there.
@@ -201,13 +201,13 @@ grep -q 'started(Self.takeBackPlan, away: true)' $RAILGUN_MOVE \
 grep -q 'steps.mark(.signing, from: away)' $RAILGUN_MOVE \
   || { echo "✗ a take-back behind its sheet: the capsule never hears it signing"; exit 1; }
 grep -q 'if away, let onAway, PrivateSendSteps.shared.sendAway(from: .railgun, landed: landed) {' $RAILGUN_MOVE \
-  || { echo "✗ Railgun's sheet closes before Face ID, or over another send (prd §1806)"; exit 1; }
+  || { echo "✗ Railgun's sheet closes before Face ID, or over another send"; exit 1; }
 awk '/\.task\(id: move\.mode\) \{/{t=1} t && /await move\.read\(\)/{n++; if(/if RailgunMove\.kept !== move \{ await move\.read\(\) \}/)k++} t && /^        }$/{t=0} END{exit !(n==1 && k==1)}' $RAILGUN_MOVE \
-  || { echo "✗ a Railgun send behind its sheet is read over when its sentence opens again (prd §1806)"; exit 1; }
+  || { echo "✗ a Railgun send behind its sheet is read over when its sentence opens again"; exit 1; }
 grep -q 'guard mode == .deposit || !anotherIsGoing else {' $RAILGUN_MOVE \
-  || { echo "✗ a second Railgun proof can start while one is behind its sheet (prd §1806)"; exit 1; }
+  || { echo "✗ a second Railgun proof can start while one is behind its sheet"; exit 1; }
 grep -q 'PrivateSendSteps.shared.mark(key, from: .railgun)' Casberi/Casberi/Model/RailgunEngine.swift \
-  || { echo "✗ Railgun's engine no longer names itself, so its send behind the sheet never moves (prd §1806)"; exit 1; }
+  || { echo "✗ Railgun's engine no longer names itself, so its send behind the sheet never moves"; exit 1; }
 echo "✓ a send behind its sheet: its own slot, the engine's words, one at a time, the shell's capsule"
 
 # ── Private gas (prd §1700aa) ───────────────────────────────────────────
@@ -224,7 +224,7 @@ grep -q "additionalScopes: \[fpc.address\], maxAcceptableGasCost: cap," $MAIN \
   || { echo "✗ a private payment is measured with no ceiling: the contract keeps the whole declared limit"; exit 1; }
 grep -q "    reached: sendsReached," $MAIN \
   || { echo "✗ a failed private send no longer asks whether it reached Aztec before it is tried again"; exit 1; }
-# Pay many (prd §1952) is the fifth: one private transaction for up to five.
+# Pay many is the fifth: one private transaction for up to five.
 (( $(grep -c "await sendOwn(wallet, " $MAIN) == 5 )) \
   || { echo "✗ Casberi's five sends (a claim, a private send, pay many, an exit, an authorization's take-back) no longer all pay through sendOwn"; exit 1; }
 (( $(grep -c "sendOwn(wallet, " $MAIN) == 7 )) \
@@ -255,7 +255,7 @@ fees_mutant "two sends choose how to pay at once" 's/    const mine = last\.then
 (( $(grep -c "ownTurn(() => sendPaying({" $MAIN) == 2 )) \
   || { echo "✗ Casberi's sends, or an app's, no longer take turns: two can be offered the same gas deposit"; exit 1; }
 
-# ── An app's transaction pays as Casberi's own do (prd §1759) ────────────
+# ── An app's transaction pays as Casberi's own do ────────────
 # It named no payer, so the account's own Fee Juice paid: an account whose
 # gas is in the private fee contract could not pay for anything an app asked.
 fees_mutant "an app's transaction skips the private balance" "s/  if \(privateBalance > 0n\) return 'private';\n//"

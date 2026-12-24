@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""A verb is a row, a choice is a pill, nothing else has a backing (prd §1324).
+"""A verb is a row, a choice is a pill, nothing else has a backing.
 
 The slab buttons (`DSSlabButton`, the commit; `DSSlabDoor`, the door) draw one
 form everywhere: the row §640 gave them on account pages. A filled block
 coming back inside either struct is the backed button the user retired
 ("we don't do that anymore"), so this fails on any `.background(` or the
-slab's own shape inside them. Pills stay `Chip` (§746), wells stay fields
-(§1027); neither is read here.
+slab's own shape inside them. Pills stay `Chip`, wells stay fields
+; neither is read here.
 
     python3 scripts/verb-row-audit.py [--self-test]
 """
@@ -38,12 +38,12 @@ def findings(src: str) -> list[str]:
     for name in STRUCTS:
         b = body(src, name)
         if not b:
-            out.append(f"{name} is gone or renamed — the verb-row rule reads it (prd §1324)")
+            out.append(f"{name} is gone or renamed — the verb-row rule reads it")
             continue
         code = "\n".join(l.split("//")[0] for l in b.splitlines())
         for pat in BANNED:
             if pat.search(code):
-                out.append(f"{name} draws a backing again ({pat.pattern}) — a verb is a row (prd §1324)")
+                out.append(f"{name} draws a backing again ({pat.pattern}) — a verb is a row")
     return out
 
 
@@ -77,7 +77,7 @@ def main() -> int:
         for line in f:
             print("✗ " + line)
         return 1
-    print("✓ verb-row audit: the slab buttons are rows (prd §1324)")
+    print("✓ verb-row audit: the slab buttons are rows")
     return 0
 
 

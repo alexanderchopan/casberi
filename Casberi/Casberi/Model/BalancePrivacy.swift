@@ -2,7 +2,7 @@ import Foundation
 import SwiftUI
 import Observation
 
-/// HIDE WALLET BALANCES (2026-08-13, prd §374, user: "should we add a way for a
+/// HIDE WALLET BALANCES (2026-08-13, user: "should we add a way for a
 /// user to 'hide balances'? i think we could make that a toggle in settings /
 /// privacy", then "any dollar or token value, basically all the things in
 /// wallet… so the setting is 'hide wallet balances'").
@@ -26,7 +26,7 @@ import Observation
 /// **2. A hidden value must read as HIDDEN, never as zero and never as
 /// unknown.** The wallet's honesty rails already spend both of those readings:
 /// `WalletApprovalExposure` returns nil for "we can't know" and 0 only for a
-/// grant that genuinely reaches nothing (§292), and `WalletFlow` declines to
+/// grant that genuinely reaches nothing, and `WalletFlow` declines to
 /// draw rather than paint a confident picture of a tenth of a window. A mask
 /// that rendered as "$0" or as a blank would collide with those and turn a
 /// privacy setting into a false statement about somebody's money.
@@ -68,7 +68,7 @@ final class BalancePrivacy {
         withAnimation(DS.Motion.standard) { hidden.toggle() }
     }
 
-    /// HOLD TO PEEK (2026-08-27, prd §501) — true only while a finger is down
+    /// HOLD TO PEEK (2026-08-27) — true only while a finger is down
     /// on a withheld figure.
     ///
     /// **Never persisted, and that is the whole safety argument.** Until this,
@@ -135,7 +135,7 @@ final class BalancePrivacy {
 }
 
 /// The wallet's DISPLAY formatters — `TokenStats.compact` and
-/// `WalletIngest.format` with the privacy gate in front (prd §374).
+/// `WalletIngest.format` with the privacy gate in front.
 ///
 /// It exists so the gate is in one place per shape rather than at forty call
 /// sites, and so the rule is greppable: a wallet VIEW that calls
@@ -153,7 +153,7 @@ enum WalletValue {
     /// "$12.40" — a single payment's dollars to the cent below $1,000 (prd
     /// §1090), where the compact voice would round a card spend to "$12";
     /// whole dollars above it, every digit: a payment is exact, "+$12,000"
-    /// beside "+$1,960", never "+$12K" (prd §2039 item 3; the compact voice
+    /// beside "+$1,960", never "+$12K" (the compact voice
     /// is a balance's). Gated the same way.
     static func payment(_ usd: Double) -> String {
         guard abs(usd) < 1000 else { return exactMoney(abs(usd)) }
@@ -176,7 +176,7 @@ enum WalletValue {
     }
 
     /// "1.42", "40K" — how many of a token you hold, no unit (the row's
-    /// symbol says it, prd §1954): compact from ten thousand so the row's
+    /// symbol says it): compact from ten thousand so the row's
     /// money columns never move. Gated, as every amount is.
     static func held(_ amount: Double) -> String {
         let words: String
@@ -249,7 +249,7 @@ enum WalletValue {
         return BalancePrivacy.mask
     }
 
-    /// What a row says on a notification (prd §1819). A banner is read on a
+    /// What a row says on a notification. A banner is read on a
     /// locked phone by whoever is beside it, the widget's case exactly, so Hide
     /// balances holds there as it does on the tile. Only the Wallet's rows are masked: a
     /// reply count is not a balance.
@@ -283,7 +283,7 @@ enum WalletValue {
     }
 
     /// A transfer's stamped amount alone, gated — "4,242 USDT", no verb and no
-    /// counterparty (prd §449).
+    /// counterparty.
     ///
     /// For the one caller that must NOT say a direction: the wallet's flagged
     /// pile, where the chain's own claim about who sent what is the thing
@@ -302,7 +302,7 @@ enum WalletValue {
 
     /// The asset symbol at the tail of a stamped `transferAmount` ("0.9962
     /// ETH" → "ETH"). Letters only and length-capped, the `MoneyReceipt.split`
-    /// rule (§363): a spoofed token whose "symbol" is a phishing domain must
+    /// rule: a spoofed token whose "symbol" is a phishing domain must
     /// not be promoted into the one slot the mask leaves visible. nil when the
     /// tail isn't a plausible symbol, which masks the amount whole.
     private static func symbol(in amount: String) -> String? {

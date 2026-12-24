@@ -1,8 +1,8 @@
 import SwiftUI
 import SwiftData
 
-/// THE WALLET'S FOLLOW (prd §1090), Social's Follow carried over (§1086): a
-/// tray with the field at the bottom on glass (§752), raised in the room
+/// THE WALLET'S FOLLOW, Social's Follow carried over: a
+/// tray with the field at the bottom on glass, raised in the room
 /// instead of pushing the account page.
 ///
 /// Before you type, the addresses already near your money that you don't
@@ -17,7 +17,7 @@ import SwiftData
 /// once followed.
 ///
 /// Optional environment only: on Mac Catalyst a sheet's content is evaluated
-/// where the presenter's `.environment` has not reached (prd §872).
+/// where the presenter's `.environment` has not reached.
 struct WalletFollowSheet: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(ShellChrome.self) private var chrome: ShellChrome?
@@ -34,12 +34,12 @@ struct WalletFollowSheet: View {
     @State private var following: Set<String> = []
     @State private var justFollowed: String? = nil
     /// The account followed last: the Wallet lands on it as the tray
-    /// closes, its balance rolling in as the read lands (prd §1587).
+    /// closes, its balance rolling in as the read lands.
     @State private var landOn: String? = nil
     /// Raised from the Wallet: closing lands on the account followed.
     var landsOnClose = false
-    /// What a settled WalletConnect session shared, on its way to the picker
-    /// (prd §1417): the tray is where you follow, so connecting is here too.
+    /// What a settled WalletConnect session shared, on its way to the picker:
+    /// the tray is where you follow, so connecting is here too.
     @State private var shared: [WalletConnectBridge.ConnectedAccount] = []
     @State private var pickerOpen = false
     @State private var connectNote: String? = nil
@@ -101,8 +101,8 @@ struct WalletFollowSheet: View {
             chrome.landOnAccount(landOn)
         }
         .task(id: trimmed) { await resolve() }
-        // A sheet on Catalyst does not inherit the presenter's environment
-        // (prd §872), and the picker reads both objects unwrapped.
+        // A sheet on Catalyst does not inherit the presenter's environment,
+        // and the picker reads both objects unwrapped.
         .sheet(isPresented: $pickerOpen, onDismiss: connected) {
             WalletConnectPickerSheet(shared: shared) { _ in }
             .environment(chrome)
@@ -110,7 +110,7 @@ struct WalletFollowSheet: View {
             .padSheet()
         }
         .onAppear {
-            // The words the tray's search was holding (prd §1185).
+            // The words the tray's search was holding.
             if let draft = chrome?.searchDraft { query = draft; chrome?.searchDraft = nil }
             fieldFocused = !embedded
         }
@@ -123,7 +123,7 @@ struct WalletFollowSheet: View {
                           text: $query, focus: $fieldFocused, searching: searching,
                           submitLabel: .done) {
             // The paste is the common way in: an address is copied, never typed.
-            // **THE SYSTEM'S PASTE (prd §1587):** it reads the clipboard with
+            // **THE SYSTEM'S PASTE:** it reads the clipboard with
             // no "Allow Paste" prompt, which a custom button raised each time.
             if UIPasteboard.general.hasStrings {
                 PasteButton(payloadType: String.self) { strings in
@@ -166,11 +166,11 @@ struct WalletFollowSheet: View {
         ForEach(near.filter { !mineKeys.contains(WalletFollowSuggest.key($0.address)) }, id: \.address) {
             row(address: $0.address, name: $0.name)
         }
-        // **Connect a wallet, every time (prd §1417).** §690 kept this to
+        // **Connect a wallet, every time.** §690 kept this to
         // a first run because a card overlapped the page's Connection row,
         // and §1090 moved Follow here without it — so anyone already
         // following a wallet had no way to connect another. The demo reaches
-        // nothing (§483), so the row is not drawn there. Under the names: it is
+        // nothing, so the row is not drawn there. Under the names: it is
         // your own wallet in another app, and the names are who you came for.
         if WalletConnectBridge.isAvailable, wallet.canWatchMore, !DemoMode.isActive {
             ConnectWalletRow(onFound: { found in
@@ -221,7 +221,7 @@ struct WalletFollowSheet: View {
         } else if mine.isEmpty,
                   NameResolve.followTarget(of: trimmed) != nil || book.looksLikeAddress(trimmed) {
             // A name or an address being asked about — during the debounce
-            // too, so a valid name never reads as nothing (prd §1090).
+            // too, so a valid name never reads as nothing.
             HStack(spacing: DS.Space.s2) {
                 DSSpinner(size: .mini)
                 Text("Looking up \(trimmed)…")
@@ -334,13 +334,13 @@ struct WalletFollowSheet: View {
         }
         switch WalletFollow.follow(target) {
         case .added:
-            // Watching is consent (prd §207): the wallet-riding seats reflect
+            // Watching is consent: the wallet-riding seats reflect
             // it now, not at the next foreground.
             store?.reconcileWalletSeats()
             following.insert(WalletFollowSuggest.key(target.address))
             justFollowed = WalletFollowSuggest.key(target.address)
             landOn = target.address
-            // The success flash carries the one buzz (prd §1587).
+            // The success flash carries the one buzz.
             let name = target.label.isEmpty ? WalletStore.shortAddress(target.address) : target.label
             if let added { added(target.address, name) }
             else { chrome?.flash(String(localized: "Following \(name)"), tone: .success) }
@@ -364,7 +364,7 @@ struct WalletFollowSheet: View {
         // Whatever this pass ends on, the spinner is the LAST pass's to set:
         // a cancelled pass hands it to the one that replaced it.
         guard !q.isEmpty else { preview = nil; previewFor = ""; searching = false; return }
-        // A name is asked of the network; the demo reaches nothing (§483).
+        // A name is asked of the network; the demo reaches nothing.
         if NameResolve.followTarget(of: q) != nil {
             guard !DemoMode.isActive else {
                 previewFor = q
@@ -393,8 +393,8 @@ struct WalletFollowSheet: View {
             $0.source == source && $0.capturedAt >= since
         }, sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
         d.fetchLimit = 1500
-        // Only the columns the rule reads (prd §722: every one named). iOS
-        // 26+ only — a predicated partial fetch drops rows on 18.6 (§623).
+        // Only the columns the rule reads (every one named). iOS
+        // 26+ only — a predicated partial fetch drops rows on 18.6.
         if #available(iOS 26.0, *) {
             d.propertiesToFetch = [\.source, \.capturedAt, \.counterpartyAddress,
                                    \.securityFlag, \.transferVenue]

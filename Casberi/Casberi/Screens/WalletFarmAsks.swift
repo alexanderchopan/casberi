@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **A TACIT FARM YOU ARE IN STOPS PAYING (prd §2006),** in Needs you: the
+/// **A TACIT FARM YOU ARE IN STOPS PAYING,** in Needs you: the
 /// pair, when its rewards end, and Withdraw, which opens the farm's own
 /// Withdraw in Move. A week ahead, and after, while you are still in.
 struct WalletFarmAsks: View {

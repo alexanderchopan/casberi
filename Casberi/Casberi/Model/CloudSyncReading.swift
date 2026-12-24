@@ -1,7 +1,7 @@
 import Foundation
 
 /// What the Data tray says about iCloud sync — the DECISION, apart from the
-/// CoreData observation that feeds it (prd §607).
+/// CoreData observation that feeds it.
 ///
 /// Foundation-only by design, so `scripts/cloud-sync-selftest.sh` compiles it
 /// WHOLE and unmodified. That harness is the only proof these sentences are
@@ -91,7 +91,7 @@ enum CloudSyncReading {
         date.formatted(.relative(presentation: .named))
     }
 
-    /// The sentence for a sync the GUARD turned off (prd §607).
+    /// The sentence for a sync the GUARD turned off.
     ///
     /// `SharedStore.containerWithFallback` can disable sync on its own after
     /// two consecutive launches that never proved they survived CloudKit

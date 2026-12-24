@@ -241,8 +241,7 @@ enum FeedFreshness {
     /// failure streak the person just tried to fix.
     static func forget(_ url: String) { forget([url]) }
 
-    /// The same, for a LIST — one lock, one encode, one `UserDefaults` write
-    /// (prd §710).
+    /// The same, for a LIST — one lock, one encode, one `UserDefaults` write.
     ///
     /// `forget` is called per feed at every removal site, and each call was a
     /// full `JSONEncoder` pass over the whole store (up to `cap` records) plus
@@ -279,7 +278,7 @@ enum FeedFreshness {
     /// comes from the person's own input — a site they pasted, a Substack on
     /// its own domain, a podcast feed on whatever host the show publishes from
     /// — so the reach registry structurally cannot name it and the call site
-    /// must (prd §289).
+    /// must.
     static func fetch(_ url: URL, as service: String) async -> FeedFetchOutcome {
         var request = URLRequest(url: url)
         request.timeoutInterval = fetchTimeout
@@ -410,7 +409,7 @@ enum FeedFreshness {
     }
 
     /// The judgement itself, over one record — ONE copy, so the per-URL form
-    /// above and the batch form below cannot drift apart (prd §710).
+    /// above and the batch form below cannot drift apart.
     private static func trouble(_ record: Record) -> String? {
         // Checked BEFORE the failure gate, and it is the whole reason this
         // verdict is stored (2026-08-16): a site that answers 200 with an
@@ -437,7 +436,7 @@ enum FeedFreshness {
     }
 
     /// Every URL's trouble line in ONE pass, keyed by the URL as it was handed
-    /// in — the shape a roster needs (prd §710).
+    /// in — the shape a roster needs.
     ///
     /// `trouble(for:)` takes `lock` per call, and that lock is held by up to
     /// eight concurrent feed fetches, each across a full encode of the whole
@@ -445,8 +444,8 @@ enum FeedFreshness {
     /// pays N contended acquisitions on the main thread every time anything
     /// invalidates — a keystroke in the follow field included. This asks once.
     ///
-    /// A roster must still read it from `onAppear`/`.task` and hold the answer
-    /// (prd §628); the batch makes that read cheap, it does not make a body
+    /// A roster must still read it from `onAppear`/`.task` and hold the answer;
+    /// the batch makes that read cheap, it does not make a body
     /// read acceptable.
     static func troubles(for urls: [String]) -> [String: String] {
         guard !urls.isEmpty else { return [:] }

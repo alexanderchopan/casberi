@@ -1,11 +1,11 @@
 import SwiftUI
 
-/// **THE RAIL IS THE TAB BAR (prd §1402, step 1 of the Mac shell pass).**
+/// **THE RAIL IS THE TAB BAR (step 1 of the Mac shell pass).**
 ///
 /// Where the shell draws a rail (`MainSurface.showsRail`: the Mac and a
 /// regular iPad) it lists what the phone's bar lists (`PlaceTabBar`, prd
-/// §1327, §1343, §1347): Feed · Wallet · Library, and Move. The rail of
-/// nine categories it replaces (§273) was the phone's dock turned 90°, and
+/// §1327): Feed · Wallet · Library, and Move. The rail of
+/// nine categories it replaces was the phone's dock turned 90°, and
 /// the phone no longer has that dock: Day is a Feed section, every other
 /// category is a section of the Feed's one scroll, and the places you
 /// manage are three. A Mac that listed Day twice over (the rail and the
@@ -14,9 +14,9 @@ import SwiftUI
 /// Your face stands at the head of the rail, as it has since 2026-07-20, and
 /// it is Library's tile: Library wears your face on the phone's bar too, so
 /// the rail has one door to it, not a face above a Library tile. The face no
-/// longer opens the rooms tray (§1133f); the Search tile and ⌘F do, as the
-/// phone's Search does (§1664), and the places are ⌘1–⌘5
-/// (`CasberiApp.commands`; a key may not outlive its control, §360).
+/// longer opens the rooms tray; the Search tile and ⌘F do, as the
+/// phone's Search does, and the places are ⌘1–⌘5
+/// (`CasberiApp.commands`; a key may not outlive its control).
 ///
 /// Each tile is the bar's own mark over its word, in the bar's inks: the
 /// pick on `DS.fillStrong` in `DS.brandInk`, the rest `DS.textPrimary`.
@@ -33,14 +33,14 @@ struct PlaceRail: View {
 
     var body: some View {
         VStack(spacing: DS.Space.s2) {
-            // The bar's order (prd §1741): Apps led the rail only while it
+            // The bar's order: Apps led the rail only while it
             // wore your face.
-            // The Mac carries no wallet (prd §1893): no Home, no Move.
+            // The Mac carries no wallet: no Home, no Move.
             if WalletHere.isOn { tile(.wallet) }
             tile(.feed)
             tile(.library)
             // Move stands apart at the end, as the phone's circle does
-            // beside its three places (prd §1715).
+            // beside its three places.
             if WalletHere.isOn {
                 tile(.move)
                     .padding(.top, DS.Space.s3)
@@ -80,7 +80,7 @@ struct PlaceRail: View {
         }
         .buttonStyle(PressSpring())
         .dsHover()
-        // The key with the word (prd §1407): the ⌘-digit in the bar's order (§1402, §1422).
+        // The key with the word: the ⌘-digit in the bar's order.
         .dsTooltip("\(tab.label)  ⌘\((PlaceTab.shown.firstIndex(of: tab) ?? 0) + 1)")
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: tab.label))
@@ -90,7 +90,7 @@ struct PlaceRail: View {
         .background { if tab == .feed { FeedTabFrame() } }
     }
 
-    /// THE DEMO'S MARK ON THE MAC (prd §1407): the rail's foot says Demo and
+    /// THE DEMO'S MARK ON THE MAC: the rail's foot says Demo and
     /// offers Exit, in the pick's ink; the window title says it too. No pill
     /// over the list, no band at the top, nothing the pane's column has to
     /// paint around.

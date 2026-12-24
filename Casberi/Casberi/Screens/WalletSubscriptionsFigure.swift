@@ -1,10 +1,9 @@
 import SwiftUI
 
-/// The Subscriptions tile's box (prd §1105, §1111): what the subscriptions
+/// The Subscriptions tile's box: what the subscriptions
 /// cost a month, one line, then the five weeks as a calendar with a face on
-/// each renewal's day. It was Coming up's box (`WalletDueFigure`, §1078,
-/// §1107), which also added up a month of bills and counted what waited on
-/// you; those rows moved to Home with Coming up (§1111), and the bill
+/// each renewal's day. It was Coming up's box (`WalletDueFigure`), which also added up a month of bills and counted what waited on
+/// you; those rows moved to Home with Coming up, and the bill
 /// arithmetic went with them.
 struct WalletSubscriptionsFigure: View {
     let subscriptions: [Subscriptions.Item]

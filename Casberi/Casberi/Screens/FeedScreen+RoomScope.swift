@@ -1,6 +1,6 @@
 import SwiftUI
 
-// WHOSE FEED THIS IS, IN THE ROOM (prd §959). The social rooms' person pick
+// WHOSE FEED THIS IS, IN THE ROOM. The social rooms' person pick
 // left with their apps (money only, 2026-12-19); a merged room's app is
 // picked in the rooms tray's folder since prd §1133.
 extension FeedScreen {
@@ -9,6 +9,6 @@ extension FeedScreen {
 
     /// A scope is picked in a room whose control now lives in the room, so an
     /// empty result must keep the room (and the control) rather than hand it
-    /// to the generic empty state — whose only door leaves the room (§538).
+    /// to the generic empty state — whose only door leaves the room.
     var roomScopePicked: Bool { mergedMenuDraws && selectedSeat != nil }
 }

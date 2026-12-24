@@ -1,6 +1,6 @@
 import Foundation
 
-/// The two real reads, flattened onto `WalletPermissions.Holder` (prd §490).
+/// The two real reads, flattened onto `WalletPermissions.Holder`.
 ///
 /// Separate from `WalletPermissions` because that file is Foundation-only so
 /// a harness can compile its arithmetic WHOLE, and both source types here
@@ -51,7 +51,7 @@ enum WalletPermissionsSource {
             out.append(.init(power: power(for: grant),
                              name: grant.spender,
                              // An operator grant carries no amount BY
-                             // DEFINITION (§292: this app prices no NFT), so
+                             // DEFINITION (this app prices no NFT), so
                              // its `usd` is dropped even when one somehow
                              // arrived — a priced collection would put a
                              // figure on the one rung that must not have one.

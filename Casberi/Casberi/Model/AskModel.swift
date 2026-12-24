@@ -5,7 +5,7 @@ import FoundationModels
 #endif
 
 /// Apple's model on Private Cloud Compute answering the composer, when the
-/// person turned the Apple Intelligence seat on (prd §833).
+/// person turned the Apple Intelligence seat on.
 ///
 /// **THE PHONE NO LONGER ANSWERS (2026-10-01).** This used to choose between
 /// the model on this iPhone and the same family on Private Cloud Compute, and
@@ -34,7 +34,7 @@ enum AskModel {
     }
 
     /// **The managed entitlement, and why this build knows it only as a
-    /// constant (prd §838).** Apple's `availability` answers about the DEVICE
+    /// constant.** Apple's `availability` answers about the DEVICE
     /// and the SYSTEM — its cases are `.available`, `.deviceNotEligible`,
     /// `.systemNotReady` — and says NOTHING about whether this build may call
     /// Private Cloud Compute. So an unentitled build on an Apple Intelligence
@@ -127,7 +127,7 @@ enum AskModel {
     /// and a DEBUG flag can move it, while this is what builds a session. The
     /// two questions have different answers on a flagged build, and the one
     /// that crashes the app must never be the one a launch argument can turn
-    /// on (prd §838).
+    /// on.
     static var usesCloud: Bool { enabled && entitled && cloudAvailable }
 
     /// What answered the LAST ask-path turn — set by the session's caller once
@@ -143,7 +143,7 @@ enum AskModel {
     ///
     /// **The call is made only when `entitled`.** A probe that ends the
     /// process is not a reading — the `catch` below can report a refusal and
-    /// cannot report a kill (prd §838) — so an unentitled build prints what it
+    /// cannot report a kill — so an unentitled build prints what it
     /// knows and stops. It does not read `usesCloud`: the seat being off is no
     /// reason to refuse a measurement, and the entitlement is.
     static func probe(prompt: String?) async -> [String] {

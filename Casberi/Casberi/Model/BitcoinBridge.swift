@@ -83,7 +83,7 @@ enum BitcoinBridge {
         let spentSats: Int
         let txCount: Int
         /// Outputs this address has received — the times it was paid, change
-        /// sent back to it included. The reuse fact's count (prd §1097).
+        /// sent back to it included. The reuse fact's count.
         let receipts: Int
         var balanceSats: Int { fundedSats - spentSats }
     }
@@ -114,7 +114,7 @@ enum BitcoinBridge {
     /// "token" object behind it. nil only when NEITHER the price nor any
     /// address could be read — a single unreachable address among several
     /// still counts the rest, matching every other multi-address fold here.
-    /// A watched wallet (prd §1097) counts every address its key owns.
+    /// A watched wallet counts every address its key owns.
     @MainActor
     static func balanceUSD(addresses: [String]) async -> Double? {
         guard !addresses.isEmpty, let price = await priceUSD() else { return nil }
@@ -201,12 +201,12 @@ enum BitcoinBridge {
                 thing.walletAddress = unit.watched
                 thing.transferDirection = received ? "received" : "sent"
                 thing.transferAmount = amount
-                // The other side (prd §912): who funded a receive, where a send
+                // The other side: who funded a receive, where a send
                 // went — so the sheet's Who row and the address-book verbs
                 // reach a Bitcoin row as they do an EVM one. Same walk as
                 // `netSats`, same owned set, so a wallet's change is never it.
                 thing.counterpartyAddress = counterparty(tx: tx, owned: unit.owned, received: received)
-                // Dust (prd §1097): a receipt this small costs more to spend than
+                // Dust: a receipt this small costs more to spend than
                 // it holds, and spending it beside your other coins links them —
                 // the reason it is sent. Named on the sheet, never hidden.
                 if received && net <= dustSats { thing.tags = [dustTag] }
@@ -275,7 +275,7 @@ enum BitcoinBridge {
     /// One vout/vin walk: the net satoshi change to the entry in this
     /// transaction — positive received, negative sent (spend amount plus
     /// the fee, the same net-effect-on-balance reading a bank statement
-    /// gives). Counted against EVERY address the entry owns (prd §1097), so
+    /// gives). Counted against EVERY address the entry owns, so
     /// a wallet's change comes back to it instead of reading as spent.
     static func netSats(tx: [String: Any], owned: Set<String>) -> Int? {
         guard let vin = tx["vin"] as? [[String: Any]],
@@ -315,7 +315,7 @@ enum BitcoinBridge {
         return insOwned && outsOwned
     }
 
-    /// The other side of a transaction, off the same vin/vout walk (prd §912):
+    /// The other side of a transaction, off the same vin/vout walk:
     /// for a receive, the largest input that is not ours (who paid); for a
     /// send, the largest output that is not ours (where it went — an output
     /// back to us is change, and skipped). nil for a coinbase receive (no
@@ -366,7 +366,7 @@ enum BitcoinBridge {
         "bitcoin.balance.\(unitKey(watched))"
     }
 
-    /// At or under this, a receipt is dust (prd §1097) — the ceiling dusting
+    /// At or under this, a receipt is dust — the ceiling dusting
     /// sends sit under (546 sats is the legacy relay floor, 294 SegWit's), and
     /// far below what any payment worth the fee to send is.
     static let dustSats = 1_000
@@ -382,7 +382,7 @@ enum BitcoinBridge {
     /// the truth more plainly at that magnitude, not about which is cuter.
     static let satsThreshold = 1_000_000   // 0.01 BTC
 
-    /// ONE formatter, not one per call (PERF, prd §628): `formatAmount` is
+    /// ONE formatter, not one per call (PERF): `formatAmount` is
     /// read from the address book's vintage line, so it ran per row per
     /// render. Thread-safe for formatting since iOS 7, never mutated after
     /// this.
@@ -422,7 +422,7 @@ enum BitcoinBridge {
     }
 
     /// Is this landed transfer still on the confirmation watchlist? Read by the
-    /// receipt (prd §369) to decide whether the paper is torn — a transfer that
+    /// receipt to decide whether the paper is torn — a transfer that
     /// can still be reorganized out of the chain is not a finished record.
     ///
     /// Matched on the ref's SUFFIX rather than by rebuilding `activityRef`: the
@@ -653,7 +653,7 @@ enum BitcoinBridge {
         "bitcoin:utxo:\(key)"
     }
 
-    /// How many receipts at one address make reuse worth saying (prd §1097):
+    /// How many receipts at one address make reuse worth saying:
     /// twice can be a refund; three times is an address being handed out.
     static let reuseReceipts = 3
 
@@ -711,7 +711,7 @@ enum BitcoinBridge {
                  ref: consolidateRef)
         }
 
-        // Reuse (prd §1097): every payment to one address is linked to every
+        // Reuse: every payment to one address is linked to every
         // other payment to it, in public, forever. A standing fact, so the row
         // is RECONCILED as the count climbs (the halving's shape), never
         // re-landed and never stated with a count that has gone stale.
@@ -737,7 +737,7 @@ enum BitcoinBridge {
         return added
     }
 
-    // MARK: - A send that waits (prd §1097)
+    // MARK: - A send that waits
 
     /// An unconfirmed send, as first seen: when, and the fee rate it paid.
     struct Waiting: Codable {
@@ -998,7 +998,7 @@ enum BitcoinBridge {
         }
         let price = await priceUSD()
         if let wallet = BitcoinHD.parse(address) {
-            // A wallet (prd §1097): what the walk found, then the same sweep.
+            // A wallet: what the walk found, then the same sweep.
             let unit = await readUnit(address, transactions: false)
             let state = loadScan(BitcoinHD.fingerprint(address))
             NSLog("[Casberi] bitcoinWallet: %@ — scripts %@ (%@), branches %@, owned %d, used %d, balance %@ sats, most receipts %d, BTC $%@",

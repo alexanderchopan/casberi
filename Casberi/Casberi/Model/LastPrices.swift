@@ -1,6 +1,6 @@
 import Foundation
 
-/// **PRIVATE MONEY IS PRICED FROM THE FIRST FRAME (prd §1593, §1858).**
+/// **PRIVATE MONEY IS PRICED FROM THE FIRST FRAME.**
 ///
 /// The Wallet opens on its last reading (`WalletLastReading`), whose total
 /// counts your private money. The private stores kept what you hold and not
@@ -19,7 +19,7 @@ enum LastPrices {
     }
 
     /// What a store holds after a read: the answer, or what stood when the
-    /// read answered nothing. Prices are read through Tor (prd §1495), and a
+    /// read answered nothing. Prices are read through Tor, and a
     /// read that could not look is not a price of nothing: it emptied the
     /// store, and Private left Home while the total still counted it.
     static func settled(_ found: [String: Double], over standing: [String: Double]) -> [String: Double] {

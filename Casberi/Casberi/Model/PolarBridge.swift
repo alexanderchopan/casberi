@@ -13,7 +13,7 @@ import SwiftData
 /// second kind.
 ///
 /// **The doctrine, inherited from Stripe and then AMENDED for sales (user
-/// ruling 2026-08-31, prd §537).** Stripe's rule is that an individual charge
+/// ruling 2026-08-31).** Stripe's rule is that an individual charge
 /// never lands, because a £9 payment is a tally wearing a currency symbol.
 /// That reasoning holds for a payment PROCESSOR serving businesses at
 /// thousands of charges a day. It does not hold here, and the difference is
@@ -54,7 +54,7 @@ import SwiftData
 ///
 /// **Deliberately NOT built, unlike Stripe: the payments-silence alarm and
 /// the payout-runway alert.** Both are real, dated ADDITIONS Stripe earned
-/// over two separate sessions (§250, then 2026-08-09) — not core to landing a
+/// over two separate sessions (then 2026-08-09) — not core to landing a
 /// room at all. Building four solid shapes beats a sloppier six; either can
 /// follow the exact precedent here if this bridge earns it later.
 ///
@@ -214,7 +214,7 @@ enum PolarAccount {
 
 // MARK: - Per-account state (not Things)
 
-/// The MRR + active-subscriber reading — a STATE (§216), not an event, so it
+/// The MRR + active-subscriber reading — a STATE, not an event, so it
 /// sits behind a freshness window and updates in place. Stripe's
 /// `StripeState.Balance` shape, with a revenue reading in place of a cash
 /// balance: Polar is a subscription-first platform, so "how much recurring
@@ -434,7 +434,7 @@ enum PolarFetch {
         return all
     }
 
-    /// The SALES read (2026-08-31, prd §537). Same page walk and same
+    /// The SALES read (2026-08-31). Same page walk and same
     /// stop-on-a-known-page early exit as `refunds`, for the same reason: the
     /// sort is strictly `-created_at`, so once a full page holds nothing new
     /// every order behind it is older and therefore known too.
@@ -449,7 +449,7 @@ enum PolarFetch {
         }
     }
 
-    // `refund(id:)` deleted 2026-09-20 (prd §852): it requested
+    // `refund(id:)` deleted 2026-09-20: it requested
     // `GET /v1/refunds/{id}`, a path Polar's spec does not have and which
     // answers 404 live while `/v1/refunds/?limit=1` answers 401 — so it always
     // returned nil and its one caller always skipped. Polar's per-object read
@@ -463,7 +463,7 @@ enum PolarFetch {
     static let unhealthyStatuses = ["past_due", "canceled", "unpaid", "incomplete_expired"]
 
     static func unhealthySubscriptions(key: String) async -> [[String: Any]]? {
-        // `status=`, NOT `status[]=` (fixed 2026-09-20, prd §852). Polar's
+        // `status=`, NOT `status[]=` (fixed 2026-09-20). Polar's
         // spec names the parameter `status` and types it `anyOf
         // [SubscriptionStatus, array<SubscriptionStatus>, null]` — repeated
         // `status=a&status=b` is how FastAPI binds the array form. `status[]`
@@ -523,7 +523,7 @@ enum PolarShape {
         var requiresPrior = false
         var amountMinor: Int?
         var currency: String?
-        /// The payload's own words about the object (prd §912): a customer's
+        /// The payload's own words about the object: a customer's
         /// cancellation comment, a refund's comment, an order's item labels.
         /// DISPLAY copy on `Thing.summary` — Polar authored it, so the
         /// retrieval-only `enrichedText` rule does not apply.
@@ -533,7 +533,7 @@ enum PolarShape {
     static func intValue(_ any: Any?) -> Int { PolarFetch.intValue(any) }
 
     /// A non-empty trimmed string off the payload, clamped to the one body
-    /// ceiling; nil for absent, blank or another type (prd §912).
+    /// ceiling; nil for absent, blank or another type.
     static func words(_ any: Any?) -> String? {
         guard let text = (any as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
               !text.isEmpty else { return nil }
@@ -609,9 +609,9 @@ enum PolarShape {
         if let reason = row["reason"] as? String, !reason.isEmpty, reason != "customer_request" {
             title += " — \(reason.replacingOccurrences(of: "_", with: " "))"
         }
-        // The door stays the refunds LIST (prd §912): Polar's dashboard has no
+        // The door stays the refunds LIST: Polar's dashboard has no
         // per-refund page this bridge has seen, and a link that 404s is worse
-        // than one that lands a page away (§83).
+        // than one that lands a page away.
         return Shaped(title: title,
                       url: PolarAccount.dashboardURL("/finance/refunds"),
                       tag: "Refund",
@@ -620,12 +620,12 @@ enum PolarShape {
                       amountMinor: currency.isEmpty ? nil : minor,
                       currency: currency.isEmpty ? nil : currency.uppercased(),
                       // The refund's `comment` — what you or Polar wrote when
-                      // issuing it (prd §912). The refund's own field; never
+                      // issuing it. The refund's own field; never
                       // the customer.
                       summary: words(row["comment"]))
     }
 
-    // MARK: Sales (prd §537)
+    // MARK: Sales
 
     /// The billing reasons that are an EVENT rather than a tally, and the
     /// whole of the §537 amendment in one constant.
@@ -675,14 +675,14 @@ enum PolarShape {
         let product = row["product"] as? [String: Any]
         let productName = (product?["name"] as? String).flatMap { $0.isEmpty ? nil : $0 }
         let title = (productName ?? String(localized: "Sale")) + " · \(money(minor, currency: currency))"
-        // WHAT sold, line by line (prd §912): each order item's `label` (the
+        // WHAT sold, line by line: each order item's `label` (the
         // product or price as Polar names it on the receipt), else the
         // product's own description. Still never `customer`.
         let labels = ((row["items"] as? [[String: Any]]) ?? []).compactMap { words($0["label"]) }
         let summary = labels.isEmpty
             ? words(product?["description"])
             : GitHubEventShape.clamp(labels.joined(separator: "\n"))
-        // The door is THIS order's page under the org's slug (prd §912) —
+        // The door is THIS order's page under the org's slug —
         // `dashboardURL` already falls back to the dashboard root while the
         // slug is unread, so this can never build a slug-less path that 404s.
         // The order route is Polar's own (`/sales/<order id>`); UNMEASURED
@@ -713,9 +713,9 @@ enum PolarShape {
         let product = row["product"] as? [String: Any]
         let name = (product?["name"] as? String).flatMap { $0.isEmpty ? nil : $0 }
         // The product is the object and the verb its qualifier (`TitleSeam`,
-        // §915); the price tail after it is `titleMoney`'s own seam (§900).
+        // §915); the price tail after it is `titleMoney`'s own seam.
         var title = name.map { TitleSeam.join($0, verb) } ?? verb
-        // The price it was, where the row carries one (prd §912): `amount` in
+        // The price it was, where the row carries one: `amount` in
         // minor units, `currency`, and `recurring_interval` ("month"/"year")
         // — "Subscription canceled · Pro · $49.00/month" says what left.
         let minor = intValue(row["amount"])
@@ -724,14 +724,14 @@ enum PolarShape {
             if let interval = words(row["recurring_interval"]) { price += "/\(interval)" }
             title += " · \(price)"
         }
-        // WHY, in the customer's words (prd §912): the comment they typed at
+        // WHY, in the customer's words: the comment they typed at
         // the portal, else Polar's fixed reason ("too_expensive"), as words.
         // These are the subscription's own fields — `customer` stays unread.
         let why = words(row["customer_cancellation_comment"])
             ?? words(row["customer_cancellation_reason"])?.replacingOccurrences(of: "_", with: " ")
-        // The door stays the subscriptions LIST (prd §912): this bridge has
+        // The door stays the subscriptions LIST: this bridge has
         // not seen Polar's per-subscription route, so it links the page it is
-        // sure of rather than one that may 404 (§83).
+        // sure of rather than one that may 404.
         return Shaped(title: title,
                       url: PolarAccount.dashboardURL("/subscriptions"),
                       tag: "Subscription", facets: [facet], when: .now,
@@ -869,7 +869,7 @@ enum PolarIngest {
                   let refundID = row["id"] as? String else { continue }
             seenDisputes.append((dispute, refundID))
         }
-        // THE RE-READ LOOP IS GONE, because it never ran (prd §852). It called
+        // THE RE-READ LOOP IS GONE, because it never ran. It called
         // `GET /v1/refunds/{id}` so a resolution could not be missed when newer
         // refunds pushed a tracked dispute off the page — and **that path does
         // not exist**. Polar's spec has only `/v1/refunds/`, and measured
@@ -966,7 +966,7 @@ enum PolarIngest {
                       tags: [shaped.tag] + shaped.facets,
                       sourceRef: sourceRef)
         t.dueAt = shaped.dueAt
-        // DISPLAY copy (prd §912) — the sheet draws `summary`.
+        // DISPLAY copy — the sheet draws `summary`.
         t.summary = shaped.summary
         if let minor = shaped.amountMinor, let code = shaped.currency,
            let value = StripeMoney.value(minor, currency: code) {
@@ -1051,7 +1051,7 @@ enum PolarIngest {
                   ((row["product"] as? [String: Any])?["name"] as? String) ?? "?")
         }
 
-        // The SALES half (prd §537). Reported separately from the count
+        // The SALES half. Reported separately from the count
         // because "0 sales" has four causes that render as one silence and
         // only one is a bug: a token minted before §537 (no `orders:read`,
         // a 403 — BY FAR the likeliest, and the endpoint status is the only

@@ -1,6 +1,6 @@
 import Foundation
 
-/// **WHAT IS PRIVATE EARNS (prd §1541 item 2, §1563).** On Ethereum every
+/// **WHAT IS PRIVATE EARNS.** On Ethereum every
 /// private deposit goes into 0xBow's yield pool for its token: the pool holds
 /// SHARES (ppETH, ppUSDC), an ERC-4626 wrapper over Aave's deposit, whose
 /// worth in the token rises as Aave pays. So a note's amount is shares, and

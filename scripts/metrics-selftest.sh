@@ -99,7 +99,7 @@ grep -q 'Simulator' "$METRICS" \
 
 # NOTHING LEAVES THE DEVICE. The privacy claim for this feature is that it
 # reads a store the OS already keeps and renders it locally — so there is no
-# host to declare in `NetworkReach` (prd §205) and no receipt to record. The
+# host to declare in `NetworkReach` and no receipt to record. The
 # day this file makes a request, that claim is false and the reach audit cannot
 # see it, because a crash-report uploader is exactly the kind of thing somebody
 # adds "just to a private endpoint". Comment-stripped: the file argues this
@@ -372,7 +372,7 @@ check("a fork follows the HEAVIEST branch, not the first written",
       hot.contains { $0.offset == 3 })
 check("the light branch is not reported", !hot.contains { $0.offset == 2 })
 
-// THE POLARITY, from a real report (prd §628). Build 525's watchdog kill, as
+// THE POLARITY, from a real report. Build 525's watchdog kill, as
 // MetricKit handed it over: the root frame is the CRASH POINT and every
 // subFrames step is the caller, down to dyld's `start`. Fourteen deep, so a
 // twelve-frame cap has to choose an end — and the old `reversed().prefix()`
@@ -441,7 +441,7 @@ check("a frame with no offset still reports its binary",
         #"{"callStacks":[{"threadAttributed":true,"callStackRootFrames":[{"binaryName":"Casberi"}]}]}"#
           .data(using: .utf8)!).first == D.Frame(binary: "Casberi", offset: 0, sampleCount: 0))
 
-// The limit caps from the LEAF end — and the leaf is the ROOT frame (prd §628):
+// The limit caps from the LEAF end — and the leaf is the ROOT frame:
 // offset 0 here is the crash point, 40 is `start`. This check used to assert
 // the opposite, because it was written from the same wrong guess as the code
 // it tested, and it passed for the whole time the screen was cutting off the
@@ -472,7 +472,7 @@ swiftc -Onone -o "$TMP/run" "$DIGEST" "$TMP/main.swift" 2>&1 \
 mutate() {
   local label="$1" from="$2" to="$3"
   local dir="$TMP/mut"; rm -rf "$dir"; mkdir -p "$dir"
-  # THE STATUS IS CHECKED, and it was not (prd §628). This function is called
+  # THE STATUS IS CHECKED, and it was not. This function is called
   # as `mutate … || mut_fail=1`, and `set -e` is OFF inside a function on the
   # left of `||` — so when the python below found no anchor it printed its
   # complaint, wrote no mutant, swiftc failed on the missing file, the
@@ -502,7 +502,7 @@ mutate "the attributed thread is ignored" \
   'let stack = stacks.first { ($0["threadAttributed"] as? Bool) == true } ?? stacks[0]' \
   'let stack = stacks[0]' || mut_fail=1
 # Root first — the reader diagnoses `main`. This IS the shipped bug of build
-# 525 (prd §628): reversing a walk that is already leaf-first and then capping
+# 525: reversing a walk that is already leaf-first and then capping
 # it kept `start`'s end and cut the crash point off.
 mutate "the stack is rendered root-first (build 525's own bug)" \
   'return Array(chain.prefix(limit))' \

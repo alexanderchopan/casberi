@@ -7,7 +7,7 @@ import Foundation
 /// you rounded up, as Statement's is what you spent, so neither a move nor
 /// spending lowers it (owner, 2026-12-16).
 ///
-/// Persisted through `DefaultsWrite` (prd §721: no `UserDefaults` write on
+/// Persisted through `DefaultsWrite` (no `UserDefaults` write on
 /// the main thread's lock); readers read the in-memory copy.
 @MainActor
 enum RoundUpsLedger {

@@ -1,7 +1,7 @@
 import Foundation
 
 /// Safe's Client Gateway speaks a different dialect from the transaction
-/// service, and this file is the whole translation (prd §789b).
+/// service, and this file is the whole translation.
 ///
 /// **Why there is a translation rather than a rewrite.** The readers above it
 /// — `SafeBridge.describe`, `SafeSigner.transaction(from:)`, the confirmation
@@ -79,7 +79,7 @@ enum SafeGatewayShape {
         let owners: [String]   // lowercased, sorted
         let modules: [String]  // lowercased, sorted
         let guardAddr: String? // lowercased; nil for none
-        /// The fallback handler and the singleton the Safe runs (prd §1249),
+        /// The fallback handler and the singleton the Safe runs,
         /// lowercased; nil for none, the zero address, or a body that does
         /// not carry the field. The gateway sends both as `{value, …}`.
         var fallbackHandler: String? = nil
@@ -90,7 +90,7 @@ enum SafeGatewayShape {
 
     /// nil when the body is not a Safe's state at all — an owner set is the
     /// one field a Safe always has, so a body without one is not an empty
-    /// Safe, it is a body we did not understand (§83).
+    /// Safe, it is a body we did not understand.
     static func detail(_ root: Any?) -> Detail? {
         guard let root = root as? [String: Any] else { return nil }
         let owners = addresses(root["owners"]).map { $0.lowercased() }.sorted()
@@ -255,7 +255,7 @@ enum SafeGatewayShape {
 
     // MARK: - POST /v1/chains/{id}/transactions/{safeTxHash}/confirmations
 
-    /// The body of the gateway's `addConfirmation` (prd §1249) — the
+    /// The body of the gateway's `addConfirmation` — the
     /// confirmation write's first door, `SafeSigner.post`. One field,
     /// `signedSafeTxHash`, the 65-byte signature hex; held here so
     /// `safe-gateway-selftest.sh` pins the shape the signer sends.

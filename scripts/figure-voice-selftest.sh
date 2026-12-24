@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi figure-voice self-test — the SHIPPED sentences a DRAWING says out
-# loud (2026-08-23, prd §299):
+# loud (2026-08-23):
 #
 #   Casberi/Shared/FigureVoice.swift
 #     — heatmap       (a calendar grid of daily counts)
@@ -39,7 +39,7 @@
 #   • "next" chosen from every dot rather than the ones still ahead, which
 #     names a date in the past as the thing coming up;
 #   • a ranked figure that drops its folded tail — a chart that silently
-#     truncates looks exactly like a chart with nothing to truncate (§307);
+#     truncates looks exactly like a chart with nothing to truncate;
 #   • a share computed against the wrong denominator;
 #   • a move that rounds away being called "up", which reintroduces the exact
 #     claim `TokenChartStyle.isFlat` refuses to make in ink and in sign.
@@ -252,7 +252,7 @@ mutate "runway picks next from dots already gone" \
   'if let next = dates.filter({ $0 > now }).min() {' \
   'if let next = dates.min() {'
 
-# 6. The folded tail dropped — silent truncation (§307).
+# 6. The folded tail dropped — silent truncation.
 mutate "ranking drops its folded tail" \
   'let rest = drawn - min(2, rows.count)' \
   'let rest = 0'

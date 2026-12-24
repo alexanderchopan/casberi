@@ -1,6 +1,6 @@
 import Foundation
 
-/// **THE ACCOUNT ON SAFE'S 7579 ADAPTER (prd §1447 item 11).**
+/// **THE ACCOUNT ON SAFE'S 7579 ADAPTER.**
 ///
 /// The spend limit lives in Rhinestone's Smart Sessions, an ERC-7579 module,
 /// and a Safe reaches 7579 modules only through Safe's adapter, Safe7579
@@ -31,12 +31,12 @@ enum YourAccount7579 {
     static let adapter = "0x7579EE8307284F293B1927136486880611F20002"
     /// Smart Sessions' current family, each read off its repository's
     /// `Deploy.toml` and artifacts through Safe's singleton factory and
-    /// matched byte for byte on Base and Ethereum (prd §1447 item 14). An
+    /// matched byte for byte on Base and Ethereum. An
     /// older SmartSession (`0x…2B0e…`) shares the Session shape; not it.
     static let smartSession = "0x00000000008bDABA73cD9815d79069c247Eb4bDA"
     /// Multicall3, the standard contract at one address on every network.
     /// Anyone may make it call anything, so a token approved to it is a token
-    /// anyone can take: never approved (prd §1447 item 15, kept by §2074).
+    /// anyone can take: never approved (kept by §2074).
     static let multicall3 = "0xcA11bde05977b3631167028862bE2a173976CA11"
     /// Safe's singleton factory (`CREATE2` of `salt ‖ initcode`, the same
     /// address on every network), which published the adapter on Ethereum in
@@ -91,7 +91,7 @@ enum YourAccount7579 {
         ]
     }
 
-    // MARK: - A session left from the spend limit (deleted, prd §2074)
+    // MARK: - A session left from the spend limit (deleted)
 
     /// `removeSession(permissionId)`: a session left on chain taken back.
     static func removeSessionCall(_ permissionId: [UInt8]) -> Call {

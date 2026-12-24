@@ -45,7 +45,7 @@ Console promotion, live re-export — happened in the session that added the
 field, which is the only way this does not drift. The 2026-08-01 incident was
 20 fields deep precisely because that loop was never closed once.
 
-## `CD_folder` — deployed to both environments (2026-09-28, prd §980)
+## `CD_folder` — deployed to both environments (2026-09-28)
 
 The Notes room's folders added `Thing.folder` and updated
 `docs/cloudkit-schema.ckdb` in a session with no Xcode, so neither live
@@ -138,7 +138,7 @@ is the one at the top of this file: a green static audit means the snapshot is
 current, not that anything is deployed. Run `--live production` on every ship
 that touches `Thing`.
 
-## `CD_authorAvatarData` — deployed to both environments (confirmed 2026-12-11, prd §1660)
+## `CD_authorAvatarData` — deployed to both environments (confirmed 2026-12-11)
 
 §1660 added `Thing.authorAvatarData` (a Telegram chat's face as bytes) on
 2026-11-02 and this section recorded it as owed. Checked live on 2026-12-11:

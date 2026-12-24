@@ -1,7 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Casberi work-ask self-test — what leads Work's Coming up as "Needs you"
-# (prd §1080):
+# Casberi work-ask self-test — what leads Work's Coming up as "Needs you":
 #
 #   Casberi/Casberi/Model/WorkAsk.swift    (compiled whole)
 #   Casberi/Casberi/Model/WorkStage.swift  (compiled whole: the failed tone)
@@ -29,7 +28,7 @@ grep -q 'workAsks(visible)' Casberi/Casberi/Screens/FeedScreen+MergedRoom.swift 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 cp "$ASK" "$STAGE" "$TMP/"
-# The notification sweep's door (prd §1881) reads a stored `Thing` and the
+# The notification sweep's door reads a stored `Thing` and the
 # catalogue: it is the app's, not this rule's, so it is cut here.
 sed -i '' '/^extension WorkAsk {$/,$d' "$TMP/WorkAsk.swift"
 grep -q "static func needsYou" "$TMP/WorkAsk.swift" || { echo "✗ cutting the notification door took the rule with it"; exit 1; }

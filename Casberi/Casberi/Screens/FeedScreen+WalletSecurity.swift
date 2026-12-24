@@ -1,21 +1,21 @@
 import SwiftUI
 
-/// **THE WALLET'S SECURITY TILE (prd §1107)** — who can act for you, and what
+/// **THE WALLET'S SECURITY TILE** — who can act for you, and what
 /// is trying to fool you, in one place.
 ///
 /// It took two tiles' work: Permissions' (Safe signatures, delegations,
-/// approvals, §947) and the three kinds Risk listed as "Worth a look" — address
+/// approvals) and the three kinds Risk listed as "Worth a look" — address
 /// poisoning, fake tokens, fake transfers (user: "those are three rows"). The
 /// loan risk Risk also held went to Holdings, beside the positions it is about.
 ///
 /// **The box is a CHECKUP** (user: "checkup is the best"): six counts, one per
-/// kind, in the list's own order, and no statement over them (§1107a). A count
+/// kind, in the list's own order, and no statement over them. A count
 /// with something behind it is a door to its section; a zero is a fact and
-/// takes no tap (§83). It replaced the ringed faces over "in reach" (user: "i
+/// takes no tap. It replaced the ringed faces over "in reach" (user: "i
 /// HATE the image we have there"); what each grant reaches is on its row.
 ///
 /// The cells stand bare on the box's well, as every figure does: no plate
-/// under a cell (§758, §782).
+/// under a cell.
 struct WalletSecurityCounts: Equatable {
     var signatures = 0
     var delegations = 0
@@ -24,7 +24,7 @@ struct WalletSecurityCounts: Equatable {
     var poisoning = 0
     var fakeTokens = 0
     var fakeTransfers = 0
-    /// **YOUR ACCOUNT'S THREE (prd §1462, user: "F looks the cleanest").**
+    /// **YOUR ACCOUNT'S THREE (user: "F looks the cleanest").**
     /// Nil with no account on this phone.
     var account: YourAccountFacts? = nil
 
@@ -61,8 +61,8 @@ extension FeedScreen {
     }
 
     /// The fakes drawn: by kind in the page's order, three of each until the
-    /// list is opened (prd §1408, user: "my list of 'fake transfers' shows
-    /// tons"; §1919).
+    /// list is opened (user: "my list of 'fake transfers' shows
+    /// tons").
     func walletFakesShown(_ fakes: [Thing], open: Bool? = nil) -> [Thing] {
         let open = open ?? walletSecurityOpen(.toLookAt)
         return Self.walletThreatKinds.flatMap { kind in
@@ -71,16 +71,16 @@ extension FeedScreen {
         }
     }
 
-    /// One flagged transfer. **It opens its own sheet (prd §1377)**, which
+    /// One flagged transfer. **It opens its own sheet**, which
     /// says what it is in its box, and its words say the kind ("A copy of",
     /// "isn't USDC", "You didn't send this"), so no heading repeats it.
-    /// **A SEEN FINDING LEAVES (prd §1919, user: "seen risks need to leave the
+    /// **A SEEN FINDING LEAVES (user: "seen risks need to leave the
     /// page")**, once it has taken its stamp.
     func walletFakeRow(_ thing: Thing) -> some View {
         let kind = Self.walletThreatKind(thing)
         let words = Self.flaggedRowWords(thing, kind: kind)
         let stamp = walletThreatsLeaving[thing.id]
-        // Every threat's glyph is red (prd §1463), fake transfers too, until
+        // Every threat's glyph is red, fake transfers too, until
         // it is seen: then grey under its stamp.
         return needsYouRow(glyph: kind.glyph, critical: stamp == nil,
                            title: words.title, line: words.line,
@@ -100,7 +100,7 @@ extension FeedScreen {
         .walletListRow()
     }
 
-    /// **THREE FINDINGS A KIND, THEN ONE DOOR (prd §1919, user: "perhaps they
+    /// **THREE FINDINGS A KIND, THEN ONE DOOR (user: "perhaps they
     /// only show 3 per category"; §1408's five stays on Permissions).**
     static let walletRisksCap = 3
     static let walletSeenThreatsKey = "security.seen"
@@ -141,7 +141,7 @@ extension FeedScreen {
         }
     }
 
-    /// **MARK ALL AS SEEN, FELT (prd §1919).** The rows on screen take their
+    /// **MARK ALL AS SEEN, FELT.** The rows on screen take their
     /// stamps top to bottom, a tick each; then the list leaves, what you rely
     /// on to its place at the foot, and the flash carries the one success
     /// beat and Undo.
@@ -166,7 +166,7 @@ extension FeedScreen {
         }
     }
 
-    /// **WHERE THE SEEN ONES WENT (prd §1919).** One row at the foot of the
+    /// **WHERE THE SEEN ONES WENT.** One row at the foot of the
     /// findings, "Seen N"; it opens them in place, grey, and each still opens
     /// its sheet.
     @ViewBuilder
@@ -217,7 +217,7 @@ extension FeedScreen {
     }
 
     /// "See all N" under a capped section, "Show fewer" once it is open; no
-    /// door when five is everything (`DSMoreRow`, §1386).
+    /// door when five is everything (`DSMoreRow`).
     @ViewBuilder
     func walletSecurityDoor(_ anchor: SecurityAnchor, total: Int, cap: Int = FeedScreen.walletHomeCap) -> some View {
         if total > cap {
@@ -252,15 +252,15 @@ extension FeedScreen {
     }
 }
 
-/// Grants this phone just took back (prd §1442l). A public node a block
+/// Grants this phone just took back. A public node a block
 /// behind still answers the old allowance, so the re-read after a revoke drew
 /// the grant again with a live Revoke (measured on Base, 2026-10-20). Held two
 /// minutes, by when every node agrees.
 @MainActor
 enum JustRevoked {
     private static var at: [UUID: Date] = [:]
-    /// What was taken back, as it read, for the empty page's Revoked list
-    /// (prd §1633): the page only empties right after you revoke the last
+    /// What was taken back, as it read, for the empty page's Revoked list:
+    /// the page only empties right after you revoke the last
     /// grant on it, so this phone's memory is enough.
     private static var taken: [Taken] = []
     struct Taken {
@@ -290,10 +290,10 @@ enum JustRevoked {
 }
 
 extension FeedScreen {
-    // MARK: - Permissions' rows (prd §1633)
+    // MARK: - Permissions' rows
 
-    /// The grants taken back today, once nothing is left (prd §1633): the
-    /// empty pack draws its skeleton (§1677), and this says what went.
+    /// The grants taken back today, once nothing is left: the
+    /// empty pack draws its skeleton, and this says what went.
     var walletRevokedTodaySection: some View {
         walletCard(String(localized: "Revoked"), glyph: "checkmark.shield") {
             ForEach(JustRevoked.today(scope: chrome.walletScope), id: \.grant.thingID) { taken in
@@ -328,7 +328,7 @@ extension WalletLiveState {
 }
 
 extension FeedScreen {
-    // MARK: - Revoke (prd §1437)
+    // MARK: - Revoke
 
     /// The grants your own account can take back here: its own, on a network
     /// it acts on (Base, Ethereum). Every other grant keeps its prepare card.
@@ -401,7 +401,7 @@ extension FeedScreen {
                     chrome.flash(String(localized: "That grant is no longer here."))
                 }
                 // What landed leaves the list now; the live re-read confirms
-                // the rest, and cannot draw a revoked grant back (§1442l).
+                // the rest, and cannot draw a revoked grant back.
                 withAnimation(DS.Motion.standard) { walletLive.dropJustRevoked() }
                 loadWalletLive()
                 chrome.refreshRooms()

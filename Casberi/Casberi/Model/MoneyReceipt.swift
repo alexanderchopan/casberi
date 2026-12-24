@@ -43,9 +43,9 @@ struct MoneyReceipt: Equatable {
     /// recessed void rather than a monogram, so a designed absence can never be
     /// misread as a face that failed to load.
     enum Absence: Equatable {
-        /// Railgun hides the sender (prd §268). The defining feature, not a gap.
+        /// Railgun hides the sender. The defining feature, not a gap.
         case senderPrivate
-        /// A card that settles onchain carries no merchant name (prd §222).
+        /// A card that settles onchain carries no merchant name.
         case merchantOffchain
     }
 
@@ -89,7 +89,7 @@ struct MoneyReceipt: Equatable {
     enum Stamp: Equatable {
         case settled, pending, settling, filled, yourTurn, shielded, screening
         case needsProof, refund, openPosition, cleared
-        /// A Safe proposal not yet executed (prd §83: never "Settled").
+        /// A Safe proposal not yet executed (never "Settled").
         case waiting
         /// Railgun money leaving the pool: the opposite of shielded.
         case unshielded
@@ -142,7 +142,7 @@ struct MoneyReceipt: Equatable {
     /// The money, split so the number can carry the display ramp's monospaced
     /// digits while its unit sits a rung down. `number` already carries its own
     /// sign — a receipt states direction in the figure, not in a badge beside it.
-    /// **A ROW'S OWN SENTENCE, READ FOR ITS FIGURE (prd §1991):** "Deposited
+    /// **A ROW'S OWN SENTENCE, READ FOR ITS FIGURE:** "Deposited
     /// 264.45 AZTEC" is the verb, the number and the unit. Only that exact
     /// shape, a verb then a number then one word, is read; prose is not.
     struct Said: Equatable {
@@ -231,7 +231,7 @@ struct MoneyReceipt: Equatable {
     var finality: Finality
     var hue: Hue
     /// A record of something that happened, or a READING of where things
-    /// stand (prd §1341): an Acorns account's balance (a
+    /// stand: an Acorns account's balance (a
     /// Rocket Money plan is a bill, a record, since §1341's amendment). A reading draws the box and nothing after it:
     /// no tiles, no history, no lock screen. Last, so every record arm keeps
     /// its call as it was.
@@ -315,7 +315,7 @@ struct MoneyReceipt: Equatable {
         /// Resolved by the source half.
         var myLabel: String?
         var partyLabel: String?
-        /// The other end is one of the wallets you watch (prd §1349).
+        /// The other end is one of the wallets you watch.
         var partyWatched = false
         var network: String?
         /// Bitcoin only — is this transfer still short of
@@ -344,7 +344,7 @@ struct MoneyReceipt: Equatable {
     static let sources: Set<String> = [
         "Wallet", "Apple Wallet", "ether.fi", "Privacy.com",
         "Peer", "Privacy Pools", "Railgun", "Safe", "Wise",
-        // EVERY MONEY ROW IN THE WALLET OPENS THE RECEIPT (prd §1341, user,
+        // EVERY MONEY ROW IN THE WALLET OPENS THE RECEIPT (user,
         // of an Acorns account in Home's Transactions: "they all look like
         // that").
         "Privy", "MetaMask Card", "Plasma One",
@@ -352,18 +352,18 @@ struct MoneyReceipt: Equatable {
     ]
 
     /// The Wallet's apps whose rows are NOT money moves, each with where its
-    /// rows open instead (prd §1341). `money-receipt-selftest.sh` reads every
+    /// rows open instead. `money-receipt-selftest.sh` reads every
     /// Wallet seat out of `RoomAccounts` and fails one in neither this nor
     /// `sources`, so a new money app cannot ship onto the generic sheet.
     static let elsewhere: [String: String] = [
-        "Bitrefill": "orders and refills open the purchase receipt (PurchaseStage, prd §364)",
+        "Bitrefill": "orders and refills open the purchase receipt (PurchaseStage)",
         "CardPointers": "card offers, reminders with an end date, never money moved",
         "ENS": "name expiries, never money moved",
     ]
 
     /// The rows a money app lands as a STATE — what it says you have or pay
-    /// right now, updated in place — rather than as something that happened
-    /// (prd §1341): an Acorns account and its balance. They open the receipt's calm form (`reading`).
+    /// right now, updated in place — rather than as something that happened:
+    /// an Acorns account and its balance. They open the receipt's calm form (`reading`).
     static func isReading(source: String, ref: String?) -> Bool {
         source == "Acorns"
     }
@@ -385,7 +385,7 @@ struct MoneyReceipt: Equatable {
     }
 
     /// Rows that say what WILL happen — a staked-HYPE unlock, a name's expiry,
-    /// a vote closing (prd §83: a deadline is never "Settled"). They are
+    /// a vote closing (a deadline is never "Settled"). They are
     /// moments, not receipts, and fall to the moment head.
     static let ahead = ["hyperliquid:unlock:", "wallet:ensexpiry:", "aerodrome:vote:"]
     static func isAhead(ref: String?) -> Bool {
@@ -404,7 +404,7 @@ struct MoneyReceipt: Equatable {
         ref?.hasPrefix("cardpointers:offer:") == true
     }
 
-    /// A state is never a transaction (prd §1341): an account (Acorns'), or an app that made you a wallet (`privy:app:`,
+    /// A state is never a transaction: an account (Acorns'), or an app that made you a wallet (`privy:app:`,
     /// Holdings' Apps since §1124). Home's Transactions and the history
     /// behind it leave these out, and Holdings lists them.
     ///
@@ -417,13 +417,13 @@ struct MoneyReceipt: Equatable {
             || ref?.hasPrefix("privy:app:") == true
     }
 
-    /// **ONE MOVE, ONE ROW (prd §1829, user: "this is a duplicate. both are
+    /// **ONE MOVE, ONE ROW (user: "this is a duplicate. both are
     /// the same action").** Your account's move into your private balance
     /// lands its own row (`private:<tx hash>`, "0.025 ETH to your private
     /// balance"), and the Privacy Pools seat reads the same deposit off the
     /// chain ("Put 0.0250 ETH into Privacy Pools", its link the same
     /// transaction). The private row stands, in the words the private
-    /// balance is said in everywhere (§1719); the seat's row is the twin.
+    /// balance is said in everywhere; the seat's row is the twin.
     /// `rows` are each row's `sourceRef` and `content`, in list order; the
     /// result is the indices to leave out. The seat keeps its row: its
     /// review state and its room read it.
@@ -492,13 +492,13 @@ struct MoneyReceipt: Equatable {
         let unit = split(f.amount).unit
         if unit == "BTC" { return bitcoin(f) }
 
-        // **A SWAP SAYS WHAT IT TRADED (prd §1351, user: "ok").** "Swapped ETH
+        // **A SWAP SAYS WHAT IT TRADED (user: "ok").** "Swapped ETH
         // for USDC" over the legs the title's own " → " separates (the
         // `SwapStage` parse), settled; the header draws the two tokens.
         if f.title.hasPrefix("Swapped "), let arrow = f.title.range(of: " → ") {
             let out = split(String(f.title.dropFirst("Swapped ".count)[..<arrow.lowerBound]
                 .replacingOccurrences(of: "Swapped ", with: "")))
-            // The venue's " on Uniswap" is no leg (prd §1373): it read as the
+            // The venue's " on Uniswap" is no leg: it read as the
             // token, titling a trade "Swapped USDC for Uniswap".
             var inLeg = String(f.title[arrow.upperBound...])
             if let on = inLeg.range(of: " on ") { inLeg = String(inLeg[..<on.lowerBound]) }
@@ -526,7 +526,7 @@ struct MoneyReceipt: Equatable {
         }
         let received = direction == "received"
         let parts = split(raw)
-        // **BETWEEN YOUR OWN WALLETS IT SAYS WHERE IT WENT (prd §1349, user:
+        // **BETWEEN YOUR OWN WALLETS IT SAYS WHERE IT WENT (user:
         // "yes do all").** "Everyday to Savings", never one wallet's name as
         // if it were a person.
         let between: String? = f.partyWatched
@@ -579,7 +579,7 @@ struct MoneyReceipt: Equatable {
     // MARK: Card spends
 
     /// Apple Wallet, ether.fi Cash, Privacy.com, MetaMask Card and Plasma
-    /// One (prd §1341; a Plasma One row is a day's settled spending). One arm,
+    /// One (a Plasma One row is a day's settled spending). One arm,
     /// because a card spend is a card spend; the differences that matter are
     /// which subject can be drawn (a merchant name, or a void where the chain
     /// carries none) and whether the amount can still change.
@@ -596,7 +596,7 @@ struct MoneyReceipt: Equatable {
         // unit beside the figure, never a bare number.
         let fallback = split(f.amount)
         let money = priced ?? fallback.number
-        // The three onchain cards: the chain carries no shop (prd §222).
+        // The three onchain cards: the chain carries no shop.
         let onchain = ["ether.fi", "MetaMask Card", "Plasma One"].contains(f.source)
         return MoneyReceipt(
             subject: merchant.map { Subject.named($0) }
@@ -605,7 +605,7 @@ struct MoneyReceipt: Equatable {
             mine: nil,
             // An onchain card names no shop (the chain carries none), so the
             // lead completes itself with the card rather than dangling as
-            // "Spent at" over nothing (prd §1074).
+            // "Spent at" over nothing.
             lead: merchant == nil && onchain
                 ? (refund ? String(localized: "Refunded to \(f.source)")
                           : String(localized: "Spent with \(f.source)"))
@@ -624,7 +624,7 @@ struct MoneyReceipt: Equatable {
             hue: hue)
     }
 
-    /// A bank account's row (prd §1663). A shop's charge or credit is a card
+    /// A bank account's row. A shop's charge or credit is a card
     /// spend and reads as one; anything else is money that left or reached
     /// the account with no shop named — a bill, a transfer, a deposit — and
     /// never reads "Spent at".
@@ -702,7 +702,7 @@ struct MoneyReceipt: Equatable {
             mine: f.walletAddress,
             lead: sell ? String(localized: "Sold through")
                        : String(localized: "Bought with"),
-            // **TITLED BY WHAT YOU TRADED (prd §1356)**, "Bought 250 USDC",
+            // **TITLED BY WHAT YOU TRADED**, "Bought 250 USDC",
             // never the rail's name alone.
             party: parts.number.isEmpty ? rail
                 : (sell ? String(localized: "Sold \(parts.number) \(parts.unit ?? "")")
@@ -718,14 +718,14 @@ struct MoneyReceipt: Equatable {
             hue: .peer)
     }
 
-    /// A row's own title as the sheet's (prd §1357): the sentence the bridge
+    /// A row's own title as the sheet's: the sentence the bridge
     /// wrote, a parenthetical restatement dropped ("Received $12,000 (12,000
     /// USDC) from Acme Labs" → "Received $12,000 from Acme Labs").
     static func actionTitle(_ title: String) -> String {
         title.replacingOccurrences(of: #" \([^)]*\)"#, with: "", options: .regularExpression)
     }
 
-    /// "Uniswap can spend your USDC" → "USDC" (prd §1360).
+    /// "Uniswap can spend your USDC" → "USDC".
     static func approvalToken(_ title: String) -> String? {
         guard let r = title.range(of: " can spend your ") else { return nil }
         let token = String(title[r.upperBound...]).trimmingCharacters(in: .whitespaces)
@@ -739,7 +739,7 @@ struct MoneyReceipt: Equatable {
         return (words[1], words[2])
     }
 
-    /// **A PRICE RISE IS A RECEIPT (prd §1357).** It opened the bare sheet —
+    /// **A PRICE RISE IS A RECEIPT.** It opened the bare sheet —
     /// an empty card, Reminders and Copy. Now: the plan and how much it went
     /// up as the title (the row's own words), what it costs now, what it was.
     private static func priceRise(_ f: Facts) -> MoneyReceipt {
@@ -775,7 +775,7 @@ struct MoneyReceipt: Equatable {
 
     // MARK: Wise
 
-    /// **A WISE TRANSFER IS A RECEIPT (prd §1332, user, going through the
+    /// **A WISE TRANSFER IS A RECEIPT (user, going through the
     /// Wallet's screens: "lets start with this from wise").** It drew the
     /// bare card, a face over nothing, under its raw title ("Needs attention
     /// · £200 → €235 · Deposit"). Now it names the transfer by the reference
@@ -825,7 +825,7 @@ struct MoneyReceipt: Equatable {
             hue: .neutral)
     }
 
-    // MARK: Privy (prd §1341)
+    // MARK: Privy
 
     /// What moved in a wallet an app made for you (`PrivyHomeLive`): the
     /// app's name rides `authorHandle`, the other side `counterpartyAddress`,
@@ -853,7 +853,7 @@ struct MoneyReceipt: Equatable {
             hue: .wallet)
     }
 
-    // MARK: Readings (prd §1341)
+    // MARK: Readings
 
     /// WHERE THINGS STAND, NOT WHAT HAPPENED: an account's balance (Acorns).
     /// The receipt's calm
@@ -954,7 +954,7 @@ struct MoneyReceipt: Equatable {
             subject: .named(f.source),
             mine: nil,
             lead: String(localized: "Put into"),
-            // Titled by what happened (prd §1357), never the app's name.
+            // Titled by what happened, never the app's name.
             party: actionTitle(f.title),
             titleFallback: parts.number.isEmpty ? f.title : nil,
             amount: parts.number.isEmpty ? nil
@@ -991,7 +991,7 @@ struct MoneyReceipt: Equatable {
                 : worthLine(f.usd),
             sentence: placeSentence(unshield ? String(localized: "Arrived")
                                              : String(localized: "Shielded"), f),
-            // Out of the pool is UNshielded (prd §83): "Shielded" over an
+            // Out of the pool is UNshielded: "Shielded" over an
             // unshield said the opposite of what happened.
             stamp: unshield ? .unshielded : .shielded,
             // The arrival genuinely is final. Privacy is not incompleteness.
@@ -1003,7 +1003,7 @@ struct MoneyReceipt: Equatable {
 
     private static func safe(_ f: Facts) -> MoneyReceipt {
         let yourTurn = f.tags.contains("Your turn")
-        // **A PROPOSAL IS NEVER SETTLED (prd §83).** Only the closing row the
+        // **A PROPOSAL IS NEVER SETTLED.** Only the closing row the
         // bridge lands when a transaction leaves the queue
         // (`wallet:safeoutcome:`) is an outcome; every queue row is waiting,
         // whether or not the sheet's live check has answered.
@@ -1014,7 +1014,7 @@ struct MoneyReceipt: Equatable {
         let have = counts?.0 ?? 0
         let need = counts?.1 ?? 0
         let short = need > 0 && have < need ? need - have : 0
-        // NAMED BY WHAT IT DOES (prd §1334, user: "ok on B"): the action the
+        // NAMED BY WHAT IT DOES (user: "ok on B"): the action the
         // row's own sentence carries ("a transfer of 1,500 USDC to
         // payroll.eth") is the title ("Send 1,500 USDC") and its party the
         // box's line ("to payroll.eth"); the Safe's name is the eyebrow.
@@ -1029,7 +1029,7 @@ struct MoneyReceipt: Equatable {
                 ? String(localized: "Signed, waiting to be executed")
                 : String(localized: "Waiting on its signers")
         return MoneyReceipt(
-            // The Safe's own mark, not a blank person (prd §1334).
+            // The Safe's own mark, not a blank person.
             subject: .named("Safe"),
             mine: f.counterpartyAddress,
             lead: outcome ? String(localized: "Sent from")
@@ -1133,10 +1133,10 @@ struct MoneyReceipt: Equatable {
     /// a headline figure it was never given.
     private static func generic(_ f: Facts, hue: Hue) -> MoneyReceipt? {
         // A row dated ahead (a deadline the bridge stamped `dueAt` on) says
-        // what WILL happen: a moment, never a receipt (prd §83).
+        // what WILL happen: a moment, never a receipt.
         if f.dueAt.map({ $0 > f.capturedAt }) == true { return nil }
         let risk = f.tags.contains("At risk")
-        // An approval says who can spend what (prd §1357): "Uniswap can spend
+        // An approval says who can spend what: "Uniswap can spend
         // your USDC", never the wallet's name as if it were the other side.
         let approval = f.sourceRef?.hasPrefix("wallet:approval:") == true
         // A figure the bridge stamped is drawn once, in the box, unsigned —
@@ -1147,7 +1147,7 @@ struct MoneyReceipt: Equatable {
         // wallet's name standing in for what happened.
         return MoneyReceipt(
             // An approval's other side is a contract that can spend, never a
-            // person (prd §1360): the token it may spend, no face, no badge.
+            // person: the token it may spend, no face, no badge.
             subject: approval
                 ? approvalToken(f.title).map { Subject.asset($0) } ?? .named("Wallet")
                 : subject(address: f.counterpartyAddress,
@@ -1156,7 +1156,7 @@ struct MoneyReceipt: Equatable {
             mine: approval ? nil : f.walletAddress,
             lead: String(localized: "In your account"),
             party: approval ? f.title : actionTitle(f.title),
-            // **SAID ONCE (prd §1360, user: "seems silly to repeat the same
+            // **SAID ONCE (user: "seems silly to repeat the same
             // thing three times").** The title is the sentence; the box
             // states the figure, or nothing, never the sentence again.
             titleFallback: nil,
@@ -1165,7 +1165,7 @@ struct MoneyReceipt: Equatable {
                 : (parts.number.isEmpty ? nil : Amount(number: parts.number, unit: parts.unit, tone: .plain)),
             secondary: worthLine(f.usd),
             sentence: placeSentence(String(localized: "Happened"), f),
-            // SETTLED ONLY WHEN IT SETTLED (prd §83): a past move the bridge
+            // SETTLED ONLY WHEN IT SETTLED: a past move the bridge
             // stamped a direction or a figure on. A trade or a supply with
             // neither states no status rather than a default one.
             stamp: risk ? .openPosition
@@ -1276,7 +1276,7 @@ struct MoneyReceipt: Equatable {
         let parts = raw.split(separator: " ")
         guard parts.count >= 2, let last = parts.last,
               last.count <= unitCap,
-              // A ticker may carry a digit ("MAG7", "1INCH", prd §1373), never
+              // A ticker may carry a digit ("MAG7", "1INCH"), never
               // punctuation, and is never a bare number.
               last.allSatisfy({ $0.isLetter || $0.isNumber }),
               last.contains(where: { $0.isLetter }) else { return (raw, nil) }

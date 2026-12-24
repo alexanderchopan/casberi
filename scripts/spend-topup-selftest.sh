@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Spend pays with anything (prd §1666): ETH or USDC on Base or Ethereum is
+# Spend pays with anything: ETH or USDC on Base or Ethereum is
 # turned into USDC on Base first. What is sold must cover the card with room,
 # a short quote must be asked again for more, and only Base and Ethereum's
 # ETH and dollar may pay — or the card is refused at Bitrefill after a swap

@@ -1,11 +1,11 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Casberi feed-groups self-test — the All feed under app headers (prd §1103),
-# and the provenance tier that outlived the folds (prd §378):
+# Casberi feed-groups self-test — the All feed under app headers,
+# and the provenance tier that outlived the folds:
 #
 #   Casberi/Casberi/Model/AppGroups.swift
-#     — Home's rows stand in CATEGORY sections, in the person's dock order
-#       (§1152); an unknown category follows A–Z, a thing with none goes last
+#     — Home's rows stand in CATEGORY sections, in the person's dock order;
+# an unknown category follows A–Z, a thing with none goes last
 #     — every app gets a header, even an app that brought one thing
 #     — an app stands as its NEWEST thing (`rowCap`), the header the door
 #     — apps are ordered by their newest thing, so a section reads in time
@@ -28,7 +28,7 @@ cd "$(dirname "$0")/.."
 
 GROUPS_SRC="Casberi/Casberi/Model/AppGroups.swift"
 TIER_SRC="Casberi/Casberi/Model/FeedFold.swift"
-# FeedScreen is split across files (prd §718). Guards read the room as ONE
+# FeedScreen is split across files. Guards read the room as ONE
 # text, so a guard can neither fail nor pass because its code moved next door.
 FEED_DIR="$(mktemp -d -t feedscreen)"
 FEED="$FEED_DIR/FeedScreen.swift"
@@ -105,7 +105,7 @@ check(ids(twoDays, 0) == ["a1", "b1"] && ids(twoDays, 1) == ["b2", "a2"],
       "sections never merge: each day groups on its own")
 check(twoDays.heads.count == 4, "an app seen on two days heads both")
 
-// ---- categories (§1152) ----------------------------------------------------
+// ---- categories ----------------------------------------------------
 // App → category: A and B are Social, C is Day, M a category the order has
 // never heard of, N another, Y has none (a note of yours).
 let cats: [String: String] = ["A": "Social", "B": "Social", "C": "Day", "M": "Markets", "N": "Labs"]
@@ -211,7 +211,7 @@ guard() {
 print "drift guards:"
 guard "the feed groups by app through AppGroups" \
       "$FEED" 'AppGroups\.group\('
-guard "Home stands in category sections, in the dock's order (§1152)" \
+guard "Home stands in category sections, in the dock's order" \
       "$FEED" 'order: CategoryOrder\.current'
 guard "Home's rows go into category sections before the app headers" \
       "$FEED" 'memo\.groups = source == "All" \? Self\.categorySections\(dayRows\) : dayRows'
@@ -223,29 +223,29 @@ guard "each section is named by its category, a door to its page" \
       "$FEED" 'categoryHeaderRow\(label\)'
 guard "the category opens its combined page, as the tray's row does" \
       "$FEED" 'chrome\.sourceRequest = category'
-guard "the app's row carries when its thing landed (§1157)" \
+guard "the app's row carries when its thing landed" \
       "$FEED" 'app: heads\[row\.id\]\.map \{ \(source: \$0, date: row\.date\) \}'
-guard "the app's name and time ride the row's top line (§1157)" \
+guard "the app's name and time ride the row's top line" \
       "$FEED" 'if let app \{ appLine\(app\.source, at: app\.date(, place: place)?\) \}'
-guard "Home draws the whole day, no window and no Show older (§1154)" \
+guard "Home draws the whole day, no window and no Show older" \
       "$FEED" 'let window = \(shown: byApp\.groups, more: false, hidden: 0\)'
-guard "the app's icon leads its row on Home (§1157; it carries the cycle since §1691)" \
+guard "the app's icon leads its row on Home (it carries the cycle since §1691)" \
       "$FEED" '^ *appLead\(app\.source\)$'
-guard "the icon draws at the one row lead, a door to the app's room (§1157, §1496)" \
+guard "the icon draws at the one row lead, a door to the app's room" \
       "$FEED" 'BridgeIcon\(name: source, size: DS\.Mark\.row\)'
 guard "a row under a header is told whose header it stands under" \
       "$FEED" '\.environment\(\\\.dsGroupedSource, row\.source\)'
-guard "a row under a header draws no lead, a face included (§1103a)" \
+guard "a row under a header draws no lead, a face included" \
       "$ROW" 'if groupedSource == nil \{'
-guard "a picture lead rides the trailing edge as a thumbnail (§1103b)" \
+guard "a picture lead rides the trailing edge as a thumbnail" \
       "$ROW" 'if groupedSource != nil, leadIsPicture \{'
-guard "the words start at the column's edge, the icon beside them (§1157)" \
+guard "the words start at the column's edge, the icon beside them" \
       "$ROW" 'groupedSource == nil \? Self\.leadSize \+ DS\.Space\.s3 : 0'
-guard "a row on Home stands at the one gap, as on every other Feed page (§1157, §1496, §1661)" \
+guard "a row on Home stands at the one gap, as on every other Feed page" \
       "$FEED" 'top: standsAlone\(thing\) \? DS\.Space\.s2 : air'
-guard "a person's face rides inline before the title under a header (§1103c)" \
+guard "a person's face rides inline before the title under a header" \
       "$ROW" 'if let groupedSource, let face \{'
-guard "a notice on a post network hands in its author's face (§1103c)" \
+guard "a notice on a post network hands in its author's face" \
       "Casberi/Casberi/Screens/ShapedRows.swift" 'face: personFace'
 guard "and its words sit at the top of the head, hugging the label" \
       "$ROW" 'alignment: groupedSource == nil \? \.center : \.top'

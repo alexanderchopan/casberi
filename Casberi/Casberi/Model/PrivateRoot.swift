@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 
-/// **ONE ROOT FOR PRIVATE MONEY, AND HOW A NEW PHONE GETS IT BACK (prd §1562).**
+/// **ONE ROOT FOR PRIVATE MONEY, AND HOW A NEW PHONE GETS IT BACK.**
 ///
 /// Private money had two secrets, both device-only: the seed of your private
 /// account (`PrivacyPoolsKey`) and the root of the fresh addresses
@@ -15,13 +15,13 @@ import Foundation
 ///     railgun wallet   = HKDF-SHA256(root, salt …, info "railgun wallet"): a BIP-39 phrase's 32 bytes of entropy
 ///     railgun database = HKDF-SHA256(root, salt …, info "railgun database"): the SDK's wallet encryption key
 ///
-/// Railgun's two (prd §1713) are read like the pool seed, without Face ID,
+/// Railgun's two are read like the pool seed, without Face ID,
 /// so the balance reads in the background; what spends asks first.
 ///
 /// The seed enters 0xBow's own HKDF tree exactly where the device-only seed
 /// did; the fresh root enters `FreshAddress.key` exactly where the
 /// device-only root did; the owner (DEBUG, Sepolia: the stand-in for your
-/// account, §1554 item 4) owns the account's keystore entry. So a phone that
+/// account) owns the account's keystore entry. So a phone that
 /// holds the root rebuilds all three, and with them the notes (found again
 /// from the pool's own events, `PrivacyEngine.discover`) and the fresh
 /// addresses (walked to the gap, below).
@@ -38,7 +38,7 @@ enum PrivateRoot {
         case testnetOwner = "testnet owner"
         case railgunWallet = "railgun wallet"
         case railgunDatabase = "railgun database"
-        /// The one key that moves money into Aztec without a co-signer (prd §1920).
+        /// The one key that moves money into Aztec without a co-signer.
         case shieldKey = "aztec shield key"
         /// Claim links' keys, one per link by counter (docs/specs/claim-links-spec.md).
         case claimLinks = "claim links"
@@ -61,7 +61,7 @@ enum PrivateRoot {
         return nil
     }
 
-    /// The Shield key's secp256k1 scalar (prd §1920): the first counter whose
+    /// The Shield key's secp256k1 scalar: the first counter whose
     /// output is a scalar, as the owner's is.
     static func shieldKey(_ root: [UInt8]) -> [UInt8]? {
         for counter in UInt32(0)..<64 {
@@ -78,7 +78,7 @@ enum PrivateRoot {
         return digest.prefix(8).map { String(format: "%02x", $0) }.joined()
     }
 
-    /// Notes and fresh addresses made before the root (prd §1554, §1560)
+    /// Notes and fresh addresses made before the root
     /// belong to the device-only account: `nil` in a note's or an entry's
     /// `root`, "legacy" where an id must be a word.
     static let legacy = "legacy"

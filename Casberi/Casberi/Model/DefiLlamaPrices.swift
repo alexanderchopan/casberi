@@ -1,7 +1,7 @@
 import Foundation
 
 /// A keyless price backstop over DeFiLlama's coins API (`coins.llama.fi`),
-/// added 2026-07-17 (prd §115). It fills the one gap the wallet's Alchemy
+/// added 2026-07-17. It fills the one gap the wallet's Alchemy
 /// pricing leaves: a held token Alchemy doesn't price is silently DROPPED by
 /// `WalletIngest.fetchHeldTokens`' `price > 0` guard, so a real holding can
 /// vanish from the treemap — worst on Solana, where Alchemy prices only native
@@ -24,7 +24,7 @@ enum DefiLlamaPrices {
     /// `chainSlug` (DeFiLlama, Dexscreener, and GeckoTerminal happen to spell
     /// every chain we read the same way). A network absent here simply isn't
     /// backstopped rather than asked with a bad key. The watchlist's tray
-    /// reads it too, to watch a holding by its contract (prd §1632).
+    /// reads it too, to watch a holding by its contract.
     static let chainKey: [String: String] = [
         "eth-mainnet": "ethereum", "base-mainnet": "base", "arb-mainnet": "arbitrum",
         "opt-mainnet": "optimism", "matic-mainnet": "polygon", "solana-mainnet": "solana",
@@ -35,12 +35,12 @@ enum DefiLlamaPrices {
         // `hyperevm`, but `hyperliquid` is the key its own `/chains` listing
         // publishes, so that is the one kept.
         "hyperliquid-mainnet": "hyperliquid", "monad-mainnet": "monad",
-        // Measured 2026-09-16 (prd §788): WLD priced at 0.99 confidence under
+        // Measured 2026-09-16: WLD priced at 0.99 confidence under
         // `wc`, `worldchain` and `world chain` alike. `/chains` publishes only
         // the display name "World Chain", which cannot ride a URL path
         // unescaped; `wc` is DeFiLlama's own internal id for chain 480.
         "worldchain-mainnet": "wc",
-        // Measured 2026-09-19 (prd §828): WETH priced at 0.99 confidence
+        // Measured 2026-09-19: WETH priced at 0.99 confidence
         // under `robinhood`, the key `/chains` publishes as "Robinhood Chain"
         // (4663). `robinhood-chain` and `rhc` answer nothing.
         "robinhood-mainnet": "robinhood",
@@ -105,7 +105,7 @@ enum DefiLlamaPrices {
     /// The `price` field, tolerant of the JSON number arriving as Double, Int,
     /// or String, and rejecting a non-finite value (`Double("1e400")` is
     /// `.infinity`, not nil — the same guard `WalletIngest.firstPrice` keeps).
-    /// **MAINNET PRICES BY COINGECKO ID (prd §922)** — the same endpoint,
+    /// **MAINNET PRICES BY COINGECKO ID** — the same endpoint,
     /// addressed as `coingecko:<id>`, for `MainnetPrices`: a devnet's assets
     /// valued at what their mainnet namesakes trade for. USD per unit, keyed
     /// by the id given; an id DeFiLlama does not price, or prices under the

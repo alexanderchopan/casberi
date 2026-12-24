@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// Taking one import back out (2026-08-05, prd §310).
+/// Taking one import back out (2026-08-05).
 ///
 /// WHY THIS EXISTS. Deleting was all-or-nothing: the Data tray's "Delete
 /// everything" (and its sibling verb, "Delete access" — ruling 2026-07-13) or
@@ -46,8 +46,8 @@ enum ImportRemoval {
         guard hasLiveHalf(source) else {
             return (try? context.fetchCount(descriptor)) ?? 0
         }
-        // Telegram has one (prd §456), and X and Instagram their notices
-        // (§704, §733): those rows share this source and are NOT part of any
+        // Telegram has one, and X and Instagram their notices:
+        // those rows share this source and are NOT part of any
         // import, so counting them here would offer to remove rows this
         // button must never touch.
         // `propertiesToFetch` keeps the walk to the one column that decides.
@@ -63,7 +63,7 @@ enum ImportRemoval {
     /// covered the day it declares a prefix — and so this file never needs to
     /// know which seat it is.
     ///
-    /// Asked BY SOURCE (prd §733). This used to infer the owner from the
+    /// Asked BY SOURCE. This used to infer the owner from the
     /// prefix's spelling (`source.lowercased() + ":"`), which only Telegram's
     /// `telegram:post:` satisfies: X's `x-live:notif:` and Instagram's
     /// `ig-live:notif:` both read as "no live half", so the count took the
@@ -86,7 +86,7 @@ enum ImportRemoval {
                           progress: ((Int) -> Void)? = nil) async -> Int {
         guard Corpus.bulkImportSources.contains(source) else { return 0 }
         var removed = 0
-        // Rows this pass must LEAVE BEHIND — a source's live half (prd §456).
+        // Rows this pass must LEAVE BEHIND — a source's live half.
         // They are stepped over with an offset rather than simply filtered
         // out, and that is load-bearing: filtering alone would break the loop
         // the moment one page happened to be all live rows, silently leaving

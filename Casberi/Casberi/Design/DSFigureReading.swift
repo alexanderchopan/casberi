@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// **ONE NUMBER, ONE CAPTION (prd §936).** Every wallet-family tile's reading.
+/// **ONE NUMBER, ONE CAPTION.** Every wallet-family tile's reading.
 ///
-/// The pass before this (§920–§929) gave each tile three lines — caption,
+/// The pass before this gave each tile three lines — caption,
 /// figure, sentence — and the sentence was doing the chart's job ("reach 2 of
 /// your 5", "Yours · quiet ones nothing reaches"). The user's read of it:
 /// *"sometimes i feel it looks vibecoded"*. Apple's Health and Stocks put one
@@ -11,7 +11,7 @@ import SwiftUI
 /// the one fact that needs you, appended in the alarm ink — never a second
 /// colour for decoration.
 ///
-/// Only the reading clears the gear (§920); the figure under it takes the
+/// Only the reading clears the gear; the figure under it takes the
 /// whole width.
 struct DSFigureReading: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -19,10 +19,10 @@ struct DSFigureReading: View {
     let caption: String
     var alarm: String? = nil
     /// The number's ink — the change on a money line is the one place a
-    /// number wears gain or loss (§936: red and green mean up and down).
+    /// number wears gain or loss (red and green mean up and down).
     var numberInk: Color = DS.textPrimary
     /// The caption's ink: a line that says up or down wears the gain's or
-    /// the loss's (prd §1809); every other caption is secondary.
+    /// the loss's; every other caption is secondary.
     var captionInk: Color = DS.textSecondary
 
     var body: some View {
@@ -34,7 +34,7 @@ struct DSFigureReading: View {
                 .foregroundStyle(numberInk)
                 .monospacedDigit()
                 // Rolls when its number changes, whoever changed it; in place
-                // under Reduce Motion (prd §1379).
+                // under Reduce Motion.
                 .contentTransition(reduceMotion ? .identity : .numericText())
                 .animation(reduceMotion ? nil : ChartEntrance.roll, value: number)
                 .lineLimit(1)

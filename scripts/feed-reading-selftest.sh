@@ -45,7 +45,7 @@ INSIGHT="Casberi/Casberi/Model/FeedInsight.swift"
 # The cover and the two post cards — §756's three readers of one answer.
 LEDE="Casberi/Casberi/Screens/FeedLedeCard.swift"
 ROWS="Casberi/Casberi/Screens/ShapedRows.swift"
-# FeedScreen is split across files (prd §718). Checks read the room as ONE text,
+# FeedScreen is split across files. Checks read the room as ONE text,
 # so a guard can neither fail nor pass because its code moved next door.
 FEED_DIR="$(mktemp -d -t feedscreen)"
 FEED="$FEED_DIR/FeedScreen.swift"
@@ -168,18 +168,18 @@ done
 for gone in 'FeedInsight.Leaderboard' 'LeaderboardHero' 'roomScoped'; do
   grep -q "$gone" "$FEED" \
     && { echo "✗ FeedScreen still names $gone — the ranked board and its room"; \
-         echo "  scope were deleted together (prd §723)"; exit 1; }
+         echo "  scope were deleted together"; exit 1; }
 done
 grep -qE '\bstruct Leaderboard\b|\bstatic func leaderboard\(' "$INSIGHT" \
-  && { echo "✗ FeedInsight grew a ranked board back (prd §723)"; exit 1; }
+  && { echo "✗ FeedInsight grew a ranked board back"; exit 1; }
 grep -q 'LeaderboardHero' "$RENDER" \
-  && { echo "✗ LeaderboardHero is back — nothing draws it (prd §723)"; exit 1; }
+  && { echo "✗ LeaderboardHero is back — nothing draws it"; exit 1; }
 # What REPLACED it: a room with no head falls through to the All feed's own
 # cover, on the All feed's own terms. `heroShown` is the whole mechanism.
 grep -q 'memo.lede = heroShown ? nil : ledeThingID' "$FEED" \
   || { echo "✗ the newest-thing cover is no longer gated on heroShown — the"; \
        echo "  rooms the board used to head would draw no card at all"; exit 1; }
-# A ROOM ALWAYS COVERS ITS NEWEST THING (prd §723). The age floor and the two
+# A ROOM ALWAYS COVERS ITS NEWEST THING. The age floor and the two
 # row floors are the All feed's alone: a river's cover claims recency, a room's
 # answers "the newest thing from this source", which is true at any age. Three
 # checks because the floor is asked in three places and a room must clear all
@@ -199,156 +199,156 @@ grep -q 'guard isRoom || Self.isCoverFresh(thing.capturedAt, away: AppVisit.away
 # `coverDeclines` since prd §756 — `standsAlone` minus the posts — and it must
 # stay a separate question from `standsAlone`, which the run layout still asks
 # for every row. Since prd §763 a ROOM skips a declining row and covers the next
-# one; the All feed still declines outright. The Notes room never declines
-# (prd §979): its rows are whatever you pinned, and a room holding only a pinned
+# one; the All feed still declines outright. The Notes room never declines:
+# its rows are whatever you pinned, and a room holding only a pinned
 # token pulse had no cover, so its tiles rose to the top of the screen.
 grep -q 'if source != Pinboard.room, coverDeclines(thing) {' "$FEED" \
   || { echo "✗ the cover no longer asks coverDeclines outside the Notes room — a consent"; \
-       echo "  card or a token pulse would draw twice (prd §723/§756), or the Notes room"; \
-       echo "  declines its pinned pulse and its tiles rise to the top (prd §979)"; exit 1; }
+       echo "  card or a token pulse would draw twice, or the Notes room"; \
+       echo "  declines its pinned pulse and its tiles rise to the top"; exit 1; }
 grep -A1 'if source != Pinboard.room, coverDeclines(thing) {' "$FEED" | grep -q 'guard isRoom else { return nil }' \
   || { echo "✗ the All feed's cover reaches past a declining row (prd §763 ruled for"; \
        echo "  rooms) — an older card would sit above a newer consent card"; exit 1; }
 _veto=$(awk '/private func coverDeclines\(/{f=1} f{print} f&&/^    }$/{exit}' "$TMP/feed.nocomment")
 case "$_veto" in
   *"standsAlone(thing)"*) ;;
-  *) echo "✗ coverDeclines no longer starts from standsAlone (prd §756) — a consent"; \
+  *) echo "✗ coverDeclines no longer starts from standsAlone — a consent"; \
      echo "  card's verbs would be buried under a cover of the same thing."; exit 1;;
 esac
 grep -q 'Text(words)' "$TMP/lede.nocomment" \
-  || { echo "✗ the cover's title block no longer draws \`words\` (prd §756) — the post"; \
+  || { echo "✗ the cover's title block no longer draws \`words\` — the post"; \
        echo "  branch would be computed and thrown away."; exit 1; }
-# THE COVER IS A LEAD LIKE ANY OTHER (prd §766): the head's block and well, and words at the FIT's rung — never a length-picked one.
+# THE COVER IS A LEAD LIKE ANY OTHER: the head's block and well, and words at the FIT's rung — never a length-picked one.
 grep -q '\.dsRoomHeadBlock()' "$TMP/lede.nocomment" \
-  || { echo "✗ the cover no longer draws the head template's block and well (prd §766)"; exit 1; }
-# The foot's count is DELETED (prd §914, user: "people don't want to know").
+  || { echo "✗ the cover no longer draws the head template's block and well"; exit 1; }
+# The foot's count is DELETED (user: "people don't want to know").
 ! grep -q 'LeadFooter' "$TMP/lede.nocomment" \
-  || { echo "✗ the cover draws the lead's count foot again (prd §914)"; exit 1; }
-# THE LADDER GROWS (prd §905): the words, the lede and the cast shelf take the
+  || { echo "✗ the cover draws the lead's count foot again"; exit 1; }
+# THE LADDER GROWS: the words, the lede and the cast shelf take the
 # rung the FIT names, and the fit is chosen by what fits the box — never by a
 # string's length (§766's reason, kept) and never a third rung (§762's ramp).
 grep -q 'dsText(underArt ? .heading24 : fit.statementRung)' "$TMP/lede.nocomment" \
-  || { echo "✗ the cover's statement no longer takes the fit's rung, caption-fixed under art (prd §905)"; exit 1; }
+  || { echo "✗ the cover's statement no longer takes the fit's rung, caption-fixed under art"; exit 1; }
 grep -q 'dsText(fit.ledeRung)' "$TMP/lede.nocomment" \
-  || { echo "✗ the cover's lede no longer takes the fit's rung (prd §905)"; exit 1; }
+  || { echo "✗ the cover's lede no longer takes the fit's rung"; exit 1; }
 grep -q 'rows: fit.castRows' "$TMP/lede.nocomment" \
-  || { echo "✗ the cast shelf no longer takes the fit's rows (prd §905)"; exit 1; }
+  || { echo "✗ the cast shelf no longer takes the fit's rows"; exit 1; }
 # Three rungs since prd §1734: a short thing alone in the box takes the screen
-# name's `heading34` (the poster tier), never larger (§1006).
+# name's `heading34` (the poster tier), never larger.
 grep -q 'case .poster: .heading34' "$TMP/lede.nocomment" \
   && grep -q 'case .large: .heading28' "$TMP/lede.nocomment" \
   && grep -q 'case .mid, .regular: .heading24' "$TMP/lede.nocomment" \
-  || { echo "✗ the fit's statement rung is not the three-rung switch on the tier (prd §905, §762, §1006, §1734)"; exit 1; }
+  || { echo "✗ the fit's statement rung is not the three-rung switch on the tier"; exit 1; }
 grep -q 'tier == .regular ? 1 : 2' "$TMP/lede.nocomment" \
-  || { echo "✗ the shelf's rows are not the tier's — mid and large both grow it (prd §905a)"; exit 1; }
+  || { echo "✗ the shelf's rows are not the tier's — mid and large both grow it"; exit 1; }
 # `heading28` (was `heading40` until prd §1006) is the LADDER's rung and lives only in the tier switch. `body20`
 # is the app's body rung and the §907 faces draw it on their own terms (a
 # cast's caption, the media scrim's line), so it is not fenced here.
-# Outside the switch exactly ONE line spells it: WORK B's state word (prd §908),
+# Outside the switch exactly ONE line spells it: WORK B's state word,
 # a face's own statement at the large rung. A second is the ladder leaking.
 [ "$(grep -E 'heading28' "$TMP/lede.nocomment" | grep -vcE 'tier == |case \.large:')" -eq 1 ] \
   || { echo "✗ the large words rung is spelled outside the fit's tier switch more than the"; \
-       echo "  one place §908 allows (the state word) — the ladder is leaking (prd §905)"; exit 1; }
+       echo "  one place §908 allows (the state word) — the ladder is leaking"; exit 1; }
 # The tiers are tried LARGE, then MID, then REGULAR, two spellings each for the
 # grown tiers: the ladder steps up before it steps down, a cover that must cut
 # content to keep the growth keeps the content instead, and a sentence that
-# cannot take 40pt still gets its two rows of faces (prd §905a, build 664).
+# cannot take 40pt still gets its two rows of faces (build 664).
 python3 - "$TMP/lede.nocomment" <<'PY2' || exit 1
 import re, sys
 src = open(sys.argv[1]).read()
 m = re.search(r"static let fits: \[Fit\] = \[(.*?)\]", src, re.S)
 if not m:
-    print("✗ the fit ladder is gone (prd §905)"); sys.exit(1)
+    print("✗ the fit ladder is gone"); sys.exit(1)
 tiers = re.findall(r"tier:\s*\.(large|mid|regular)", m.group(1))
 if tiers != ["large"] * 2 + ["mid"] * 2 + ["regular"] * 8:
-    print("✗ the fit ladder is not two large, two mid, then eight regular (prd §905a):", tiers); sys.exit(1)
+    print("✗ the fit ladder is not two large, two mid, then eight regular:", tiers); sys.exit(1)
 PY2
-# EVERY COVER HOLDS THE BOX (prd §904, reversing §772's give-way and §775). The
+# EVERY COVER HOLDS THE BOX (reversing §772's give-way and §775). The
 # frame's floor and ceiling are the same box, and nothing on the card or at its
 # mount can lower the floor: no `fillsLead`, no `holdsLead`, no `fillsTheBox`.
 # (2026-12-15) Notes' newest alone hugs its words: an opening, not a cover.
 grep -q 'minHeight: hugs ? nil : box,' "$TMP/lede.nocomment" && grep -q 'maxHeight: hugs ? nil : box,' "$TMP/lede.nocomment" \
   || { echo "✗ the cover's frame no longer pins minHeight and maxHeight to the one box —"; \
-       echo "  a lead in one room would stand shorter than the same lead in another (prd §904)"; exit 1; }
+       echo "  a lead in one room would stand shorter than the same lead in another"; exit 1; }
 grep -vE 'minHeight: hugs \? nil : box,' "$TMP/lede.nocomment" | grep -qE 'minHeight: [^b]' \
-  && { echo "✗ the cover's minHeight is decided by something other than the box (prd §904)"; exit 1; }
+  && { echo "✗ the cover's minHeight is decided by something other than the box"; exit 1; }
 grep -qE 'fillsLead|holdsLead|fillsTheBox|shortFit' "$TMP/lede.nocomment" "$TMP/feed.nocomment" \
   && { echo "✗ a switch that lets a cover shrink is back (prd §904 deleted fillsLead,"; \
        echo "  holdsLead, fillsTheBox and shortFit — one height, every room)"; exit 1; }
 grep -q 'leaderboard' "$TMP/feed.nocomment" \
-  && { echo "✗ FeedScreen's code still mentions a leaderboard (prd §723)"; exit 1; }
-# THE SHAPED ROOMS COVER TOO (prd §732). §723 reached only `bundledSections`;
+  && { echo "✗ FeedScreen's code still mentions a leaderboard"; exit 1; }
+# THE SHAPED ROOMS COVER TOO. §723 reached only `bundledSections`;
 # music and the reading list route through `groupedSections` and kept a count
 # lede ("N songs today", "N saved this month") in the cover's slot.
 grep -qE '\b(ListeningLede|ReadingLede|listeningLedeSection|readingLedeSection)\b' "$TMP/feed.nocomment" \
-  && { echo "✗ a count lede is back in a shaped room — the newest thing is its head (prd §732)"; exit 1; }
+  && { echo "✗ a count lede is back in a shaped room — the newest thing is its head"; exit 1; }
 # The generic room path (social, Reading, Media…); the reading list's own arm
-# left with its room (Bookmarks folded into Reading, prd §1059).
+# left with its room (Bookmarks folded into Reading).
 # The PREFIX, not the closing paren: §959 gave the generic path a trailing
 # `scopeControl:` argument, and a guard pinned to `)` read that as the cover gone.
 [ "$(grep -c 'cover: heroShown ? nil : ledeThingID(in: days)' "$TMP/feed.nocomment")" -ge 1 ] \
-  || { echo "✗ a headless room no longer covers its newest thing (prd §732)"; exit 1; }
-# The music rooms' own cover check is deleted with `musicSections` (prd §1055):
+  || { echo "✗ a headless room no longer covers its newest thing"; exit 1; }
+# The music rooms' own cover check is deleted with `musicSections`:
 # Apple Music and Spotify fold into Media, whose plain path covers its newest.
 # The picture-grid page (Photos', reachable from Library by §1418) leads with
 # its newest thing, lifted out ABOVE the grid (`newestLead`). No grid declines
 # the cover any more.
 grep -qE 'cover: heroShown \|\| !(memoryTiles|tiles|photoTiles|imageTiles)\.isEmpty' "$FEED" \
-  && { echo "✗ a picture grid declines the cover again (prd §832)"; exit 1; }
+  && { echo "✗ a picture grid declines the cover again"; exit 1; }
 [ "$(grep -c 'let (cover, uncovered) = newestLead(visible, heroShown: heroShown)' "$FEED")" -eq 1 ] \
-  || { echo "✗ a picture-grid room no longer leads with its newest thing above the grid (prd §821, §832)"; exit 1; }
+  || { echo "✗ a picture-grid room no longer leads with its newest thing above the grid"; exit 1; }
 grep -q 'photoGridSection' "$FEED" \
   && { echo "✗ a room draws one grid of every picture it holds again — the tiles stand under the rows' day headers since prd §910"; exit 1; }
-# THE DAY'S PICTURES TILE UNDER ITS HEADER (prd §910). Five rooms pass their
+# THE DAY'S PICTURES TILE UNDER ITS HEADER. Five rooms pass their
 # tile test to `groupedSections`, which hands it to every `daySection`; the
 # section splits its own rows and draws the tiles between its header and its
 # run. The four mixed rooms tile what has pixels and nothing to say, and Media
-# every picture (prd §1055), as squares.
+# every picture, as squares.
 [ "$(grep -c 'isTile: ' "$FEED")" -ge 7 ] \
-  || { echo "✗ a picture room no longer tiles per day (prd §910) — expected five callers plus the two parameters"; exit 1; }
+  || { echo "✗ a picture room no longer tiles per day — expected five callers plus the two parameters"; exit 1; }
 grep -q 'if !tiles.isEmpty { tileRows(tiles, shape: tileShape) }' "$FEED" \
-  || { echo "✗ the day section no longer draws its tiles under its header (prd §910)"; exit 1; }
+  || { echo "✗ the day section no longer draws its tiles under its header"; exit 1; }
 # One List row per three tiles, and the count is FIXED — the grid used to
 # reflow from two-up to three-up on the day a room grew past twelve. A store
 # header (Steam's) is drawn whole, one to a row (2026-12-05), by its shape.
 grep -q 'let perRow = shape == .header ? 1 : 3$' "$FEED" \
-  || { echo "✗ the grid's column count is no longer a fixed three (prd §910)"; exit 1; }
+  || { echo "✗ the grid's column count is no longer a fixed three"; exit 1; }
 grep -q 'perRow = items.count > 12' "$FEED" \
-  && { echo "✗ the grid reflows on its count again (prd §910)"; exit 1; }
+  && { echo "✗ the grid reflows on its count again"; exit 1; }
 # THE CELL: the room's shape, the caption under the picture, no pill.
 # `.square` is the one centred shape; a pin is cropped from its top, where its
 # headline is.
 grep -qE 'self == \.square \? \.center : \.top' "$ROWS" \
-  || { echo "✗ a pin tile is no longer cropped from its top (prd §910)"; exit 1; }
+  || { echo "✗ a pin tile is no longer cropped from its top"; exit 1; }
 grep -q 'dayPill' "$ROWS" \
-  && { echo "✗ the tile wears a day pill again — the day header says when (prd §910, §746)"; exit 1; }
+  && { echo "✗ the tile wears a day pill again — the day header says when"; exit 1; }
 grep -q 'LinearGradient(colors: \[.clear, .black.opacity(0.65)\]' "$ROWS" \
-  && { echo "✗ the tile's caption rides a scrim over the picture again (prd §910)"; exit 1; }
-# THE COVER STANDS ABOVE THE FIRST DAY IN EVERY ROOM (prd §906). The day-grouped
+  && { echo "✗ the tile's caption rides a scrim over the picture again"; exit 1; }
+# THE COVER STANDS ABOVE THE FIRST DAY IN EVERY ROOM. The day-grouped
 # rooms draw it from `groupedSections`, before the days; the All feed from
 # `bundledSections`, before the first divider; `daySection` only lifts the
 # covered thing out of its run. A cover drawn inside a day section again would
 # put the same card at two heights depending on the room.
 grep -q 'if let coverThing { Section { ledeListRow(coverThing) } }' "$FEED" \
-  || { echo "✗ groupedSections no longer draws a shaped room's cover above the days (prd §906)"; exit 1; }
+  || { echo "✗ groupedSections no longer draws a shaped room's cover above the days"; exit 1; }
 # Home draws its cover through `homeLead` since prd §1136i (today's cover, else
 # the newest thing kept), still as the first Section above the day dividers.
 grep -q 'homeLead(homeCover, heroShown: heroShown)' "$FEED" && grep -q 'Section { ledeListRow(ledeThing, label: ' "$FEED" \
-  || { echo "✗ the All feed no longer draws its cover above the first divider (prd §906)"; exit 1; }
-# A hero holds Home's box (a live stream, §591b): the empty day may not stand
+  || { echo "✗ the All feed no longer draws its cover above the first divider"; exit 1; }
+# A hero holds Home's box (a live stream): the empty day may not stand
 # under it as a second box ("Friday" under a live stream, 2026-10-09).
 grep -q '} else if source == "All", !heroShown {' "$FEED" \
-  || { echo "✗ Home draws its empty day under a hero again — two boxes (prd §591b)"; exit 1; }
+  || { echo "✗ Home draws its empty day under a hero again — two boxes"; exit 1; }
 grep -qE 'coverThing.isLive \{ ledeListRow\(coverThing\) \}|if let cover, cover.isLive \{ ledeListRow\(cover\) \}' "$FEED" \
-  && { echo "✗ a cover is drawn inside a day section again — under its header, at a second height (prd §906)"; exit 1; }
-# A quiet head yields to the cover only where a cover can stand (prd §906).
+  && { echo "✗ a cover is drawn inside a day section again — under its header, at a second height"; exit 1; }
+# A quiet head yields to the cover only where a cover can stand.
 grep -q 'let quiet = head?.quietLine != nil && Shape(source: source).carriesCover' "$FEED" \
-  || { echo "✗ a quiet head in a shape with no cover path leaves the room with no lead again (prd §906)"; exit 1; }
-# A SUPPRESSION TERM IS NOT A HEAD (prd §755). `rosterAccounts` belongs in every
+  || { echo "✗ a quiet head in a shape with no cover path leaves the room with no lead again"; exit 1; }
+# A SUPPRESSION TERM IS NOT A HEAD. `rosterAccounts` belongs in every
 # gate that picks a head card — it is why a social room draws no topic map, no
 # mosaic, no distribution and no density grid — and it draws NOTHING itself, so
 # `heroShown` may not carry it. It did for a month: the faces were a card in the
-# feed when the term was written (§219), left for the shell in §362 and for the
+# feed when the term was written, left for the shell in §362 and for the
 # dock's own capsule in §753, and the term stayed. Every social room with two or
 # more accounts drew no head and no cover — an empty slot at the top of the one
 # room family whose newest thing is what you came for.
@@ -360,7 +360,7 @@ _hero=$(awk '/let heroShown = /{f=1} f{print} f&&/distribution != nil/{exit}' "$
   || { echo "✗ could not read heroShown's expression — the §755 check below would"; \
        echo "  pass on nothing."; exit 1; }
 case "$_hero" in
-  *rosterAccounts*) echo "✗ heroShown counts rosterAccounts as a head again (prd §755) — the faces"; \
+  *rosterAccounts*) echo "✗ heroShown counts rosterAccounts as a head again — the faces"; \
        echo "  have not drawn in the feed since §362, so this suppresses the cover in"; \
        echo "  every social room and puts nothing in its place."; exit 1;;
 esac
@@ -370,18 +370,18 @@ grep -q 'if echo.thing.previewImageData != nil { picture } else { words }' Casbe
   || { echo "✗ OnThisDayHero no longer falls back to words — a text anniversary would draw an empty slot"; exit 1; }
 for gone in Model/AgentRoom Model/AgentRoomSource Screens/AgentRoomCard Model/JournalRoom Screens/JournalRoomCard; do
   if [ -e "Casberi/Casberi/$gone.swift" ]; then
-    echo "✗ $gone is back (prd §832) — the chat and journal rooms lead with their newest thing"; exit 1
+    echo "✗ $gone is back — the chat and journal rooms lead with their newest thing"; exit 1
   fi
 done
-# The density grid that term suppressed is DELETED (prd §832), with every
+# The density grid that term suppressed is DELETED, with every
 # room figure that could stand in for the newest thing: the year-heatmap
 # registry and the art wall. A room with no head leads with its cover.
 [ -e Casberi/Casberi/Model/FeedHeatmap.swift ] \
-  && { echo "✗ the year-heatmap registry is back (prd §832) — it held the slot the newest thing leads"; exit 1; }
+  && { echo "✗ the year-heatmap registry is back — it held the slot the newest thing leads"; exit 1; }
 grep -q 'static func mosaic(' Casberi/Casberi/Model/FeedInsight.swift \
-  && { echo "✗ the art wall is back (prd §832) — it held the slot the newest thing leads"; exit 1; }
+  && { echo "✗ the art wall is back — it held the slot the newest thing leads"; exit 1; }
 grep -qE 'ImageMosaicHero|calendarHeatmapSection|heatmapLabel' "$TMP/feed.nocomment" \
-  && { echo "✗ the room can draw a wall or a year grid in its lead again (prd §832)"; exit 1; }
+  && { echo "✗ the room can draw a wall or a year grid in its lead again"; exit 1; }
 
 # ── 4. Feed health, in the room ────────────────────────────────────────────
 grep -q 'FeedRoomHealthSource.standing(for: source)' "$FEED" \

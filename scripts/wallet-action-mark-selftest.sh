@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi wallet-action-mark self-test — the SHIPPED pure logic behind the mark
-# a transaction row leads with (2026-08-28, prd §516):
+# a transaction row leads with (2026-08-28):
 #
 #   Casberi/Casberi/Model/WalletActionMark.swift
 #
@@ -87,7 +87,7 @@ guard "WalletApprovals still stamps the approval/permit2 namespaces" "$APPROVALS
   'wallet:\\\(e\.viaPermit2 \? "permit2" : "approval"\):'
 guard "both namespaces are still the ones the mark tests" "$TMP/mark.nc" \
   '"wallet:approval:", "wallet:permit2:"'
-# The Solana arm's grant (an SPL delegate, prd §1096): stamped by WalletIngest,
+# The Solana arm's grant (an SPL delegate): stamped by WalletIngest,
 # tested by the mark. Either half renamed alone and the grant goes quiet.
 guard "the Solana arm stamps the sol-approval namespace" "$INGEST" \
   '"wallet:sol-approval:'
@@ -136,7 +136,7 @@ guard "the gen-UI activity rows gate on the two DIRECTIONAL values" "$ASKS" \
 guard_absent "the mark never reaches for an adaptive state colour" "$TMP/mark.nc" \
   'DS\.(confirm|destructive|attention)'
 guard_absent "the mark never imports SwiftUI" "$TMP/mark.nc" 'import SwiftUI'
-# §363: facts come from stamped fields, never from a localized title.
+# facts come from stamped fields, never from a localized title.
 guard_absent "the mark never reads a title" "$TMP/mark.nc" \
   '\.(title|hasPrefix\("Sent|hasPrefix\("Minted)'
 # The hue has to REACH the glyph, or every mark draws in the kind's own amber
@@ -190,7 +190,7 @@ expect("the namespace beats a direction that arrives beside it",
 expect("the namespace must LEAD the ref",
        act(nil, "wallet:eth-mainnet:wallet:approval:0xabc").rawValue, "exchanged")
 
-print("the acts only a row's words name (prd §1987), never a stamp:")
+print("the acts only a row's words name, never a stamp:")
 expect("a deposit goes into the tray", "\(WalletActionMark.Action.deposited.symbol) \(WalletActionMark.Action.deposited.hex)",
        "tray.and.arrow.down #5e5ce6")
 expect("a withdrawal comes out of it", WalletActionMark.Action.withdrew.symbol, "tray.and.arrow.up")

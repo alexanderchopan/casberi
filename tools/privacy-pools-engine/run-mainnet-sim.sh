@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Every mainnet move, simulated (prd §1563), then each mutation, which must be
+# Every mainnet move, simulated, then each mutation, which must be
 # CAUGHT (its run fails). Writes mainnet-sim.json, the record, on a clean pass.
 # Nothing is signed or sent: see mainnet-sim.mjs.
 #   ./run-mainnet-sim.sh

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **A FINDING YOU PUT AWAY IS STAMPED, THEN LEAVES (prd §1919, user: "i
+/// **A FINDING YOU PUT AWAY IS STAMPED, THEN LEAVES (user: "i
 /// think so but couldn't tell what it actually did").** Mark all as seen
 /// turned rows grey and nothing else; now each row on screen takes the word
 /// "Seen" on its trailing edge, one after another with a tick each, and the

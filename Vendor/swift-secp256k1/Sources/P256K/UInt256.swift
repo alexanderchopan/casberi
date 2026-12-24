@@ -212,7 +212,7 @@ public extension SIMDWordsInteger {
     var trailingZeroBitCount: Int {
         guard _isNonzero else { return Self.bitWidth }
         var result = 0
-        // §738: `words` alone is ambiguous under Xcode 27's standard library.
+        // `words` alone is ambiguous under Xcode 27's standard library.
         for word in words as SIMDWrapper<Vector> {
             result += word.trailingZeroBitCount
             guard word == 0 else { break }

@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// THE LIVE ASK (prd §913) — a paired app rang while you hold the phone, or
+/// THE LIVE ASK — a paired app rang while you hold the phone, or
 /// you pasted a request, and here is what it wants signed. One sheet for
 /// the three shapes this phone signs; each shape's block is the same block
 /// its landed row draws, so a request over the relay and a row in the feed
@@ -96,7 +96,7 @@ struct SafeAskSheet: View {
 
 // MARK: - A statement
 
-/// What a Safe is being asked to SAY, and the one Sign for it (prd §913).
+/// What a Safe is being asked to SAY, and the one Sign for it.
 /// Drawn under a landed `wallet:safemsg:` row and on the live ask alike.
 struct SafeStatementBlock: View {
     enum Source: Equatable {
@@ -346,7 +346,7 @@ struct SafeStatementBlock: View {
 // MARK: - A recovery
 
 /// What a guardian is being asked to APPROVE, read off the chain, and the
-/// one Sign for it (prd §913).
+/// one Sign for it.
 struct SafeRecoveryBlock: View {
     let request: SafeRecovery.Request
     let requesterHash: [UInt8]?

@@ -1,6 +1,6 @@
 import Foundation
 
-/// zFi's order boards on Ethereum, read (2026-10-12, prd §1281): the pure
+/// zFi's order boards on Ethereum, read (2026-10-12): the pure
 /// half of `ZFiOrders`. Foundation only, so `zfi-selftest.sh` compiles it
 /// whole against replies saved off mainnet.
 ///

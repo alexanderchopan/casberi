@@ -19,7 +19,7 @@ enum SpotlightIndex {
     /// index surfaces never drift apart on what a thing says about itself.
     static func attributeSet(for thing: Thing) -> CSSearchableItemAttributeSet {
         let attrs = CSSearchableItemAttributeSet(contentType: .text)
-        // The credential tripwire (prd §277, 2026-08-02). This donation is the
+        // The credential tripwire (2026-08-02). This donation is the
         // widest surface the corpus has — system-wide Spotlight plus the
         // semantic index Siri and Apple Intelligence ground on — and all of it
         // sits OUTSIDE the app. A screenshot's OCR lands on `content`
@@ -74,7 +74,7 @@ enum SpotlightIndex {
         CSSearchableIndex.default().indexSearchableItems(items)
     }
 
-    /// Money stays out of the system's search (prd §1819). This donation
+    /// Money stays out of the system's search. This donation
     /// reaches Spotlight and the semantic index Siri and Apple Intelligence
     /// ground on, both outside the app and neither behind Hide balances, so a
     /// Wallet row (a transfer's amount, a counterparty, a card's merchant)
@@ -194,7 +194,7 @@ enum SpotlightIndex {
         if let newest { defaults.set(newest, forKey: watermarkKey) }
     }
 
-    // MARK: - Pages (prd §1211 item 8)
+    // MARK: - Pages
 
     /// "Everything with Rui", "Everything from Telegram": the pages search
     /// composes, findable from the system's own search. A tapped result

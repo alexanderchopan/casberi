@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Casberi World ID self-test (prd §785, 2026-09-16) — the SHIPPED pure logic
+# Casberi World ID self-test (2026-09-16) — the SHIPPED pure logic
 # behind "is this address a verified human":
 #
 #   Casberi/Casberi/Model/WorldID.swift
@@ -26,7 +26,7 @@
 #   • AN UNREACHABLE CHAIN READ AS A ZERO. `WorldIDSource.fill` must write a
 #     record only when the chain ANSWERED; a zero written on a network failure
 #     turns "we could not ask" into "this person is not verified" — the one
-#     lie this feature exists to avoid (§83). A drift guard below.
+#     lie this feature exists to avoid. A drift guard below.
 #   • AN EXPIRED VERIFICATION STILL CLAIMING. The book stores a second, not a
 #     boolean, so the verdict has to be read against a clock — and a card that
 #     keeps saying "verified human" three years after the mark ran out is a
@@ -197,7 +197,7 @@ grep -q 'WorldID.verifiedUntilSeconds(from: returned) ?? WorldID.unreadableSecon
 grep -q 'case .absent, .unknown:' "$TMP/card.stripped" \
   || { echo "✗ the address card no longer answers .absent/.unknown together — absence must draw nothing"; exit 1; }
 grep -A 1 'case .absent, .unknown:' "$TMP/card.stripped" | grep -q 'EmptyView()' \
-  || { echo "✗ the address card draws something for .absent/.unknown — 'not in World ID's book' is not a fact about a person (§83)"; exit 1; }
+  || { echo "✗ the address card draws something for .absent/.unknown — 'not in World ID's book' is not a fact about a person"; exit 1; }
 # 2c. THE CARD READS THE STORE, never a `@State` copy taken after `fill`
 #     returns: `fill` returns immediately for an address already in flight, so
 #     a copy made then stays `.unknown` for the whole visit.
@@ -241,7 +241,7 @@ grep -q "$worldid_host" "$WORLDID" \
 grep -q 'service: "World ID"' "$TMP/source.stripped" \
   || { echo "✗ the read no longer names itself to NetworkLedger — the receipts screen would attribute it to the Wallet bridge"; exit 1; }
 
-# 5. WORLD CHAIN IS ON BY DEFAULT, because it was measured (prd §788, which
+# 5. WORLD CHAIN IS ON BY DEFAULT, because it was measured (which
 #    amends §785's off-until-measured guard rather than deleting it). On means
 #    three things together, and each alone ships a quiet hole: in the default
 #    set (fresh installs), in the seed list (every install that chose its
@@ -260,7 +260,7 @@ grep -q '("worldchain-mainnet", "World Chain")' "$CHAINS" \
 # check about World Chain for a reason that had nothing to do with it.
 defaults=$(sed -n '/defaultNetworkIDs = \[/,/\]/p' "$CHAINS")
 echo "$defaults" | grep -q 'worldchain-mainnet' \
-  || { echo "✗ World Chain is not ON by default (prd §788)"; exit 1; }
+  || { echo "✗ World Chain is not ON by default"; exit 1; }
 # GENERATION-AGNOSTIC (prd §827a bumped every seed key to .v2, and the next
 # repair will bump them again) — this check is about the ROW existing, never
 # about which generation it names.
@@ -269,13 +269,13 @@ grep -qE '\("worldchain-mainnet", *"wallet\.chains\.worldchainSeeded\.v[0-9]+"\)
 grep -q '"world": "worldchain-mainnet"' "$(dirname "$CHAINS")/ZerionAPI.swift" \
   || { echo "✗ World Chain is on by default but Zerion does not map it — every wallet pays an Alchemy chain for it"; exit 1; }
 # …and the Alchemy arm never asks it for `internal` transfers, which refuses
-# the WHOLE call there (measured on six chains, prd §788).
+# the WHOLE call there (measured on six chains).
 if grep -q 'network: "worldchain-mainnet".*internalTransfers: true' "$(dirname "$CHAINS")/WalletIngest.swift"; then
   echo "✗ World Chain asks Alchemy for internal transfers — the call is refused whole"; exit 1
 fi
 
-# 6. THE GRANT DOOR LANDS WHERE IT SAYS, ONLY ON A GRANT, ONLY WHEN IT CAN OPEN
-#    (prd §792). `worldapp://grants` is the link World's own page uses; an
+# 6. THE GRANT DOOR LANDS WHERE IT SAYS, ONLY ON A GRANT, ONLY WHEN IT CAN OPEN.
+# `worldapp://grants` is the link World's own page uses; an
 #    unclaimed custom scheme opens NOTHING, so both dials gate on World App
 #    answering it here, and the scheme must be declared or it never answers.
 INGEST_W="Casberi/Casberi/Model/WalletIngest.swift"

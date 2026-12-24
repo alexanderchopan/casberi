@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// Builds `WalletbeatRoom` from the corpus plus the stored ratings (prd §419).
+/// Builds `WalletbeatRoom` from the corpus plus the stored ratings.
 ///
 /// The split from `WalletbeatRoom` is the usual one: everything that touches `Thing` or
 /// UserDefaults lives here, so the judgement itself stays Foundation-only and provable.
@@ -10,7 +10,7 @@ enum WalletbeatRoomSource {
 
 	/// Rows the head draws before folding. Four wallets is what a person watches; a fifth
 	/// is named in the coverage note rather than drawn.
-	static let rowCap = 8   // DSRoomChassis.headRowCap (prd §751, §760)
+	static let rowCap = 8   // DSRoomChassis.headRowCap
 
 	/// How long an incident counts as recent. Thirty days, because these are disclosures
 	/// rather than alerts — a breach three weeks old is still the most important thing
@@ -29,14 +29,14 @@ enum WalletbeatRoomSource {
 				incidents.append(thing)
 			}
 		}
-		// Either tier composes a head (prd §421): watched wallets rank, and a follower with
+		// Either tier composes a head: watched wallets rank, and a follower with
 		// no watches gets the incident standing. Neither present means no room at all —
 		// the chip only exists when rows do.
 		guard !watches.isEmpty || !incidents.isEmpty else { return nil }
 
 		let cards = WalletbeatState.cards()
 		// Read once per compose, off two local records — no request, and nothing is
-		// resolved that the directory does not currently rate (prd §430).
+		// resolved that the directory does not currently rate.
 		let connectedName = WalletbeatMatch.suggestions(
 			apps: WalletConnectApps.sightings(),
 			// From the ROWS this compose is already holding, never a second fetch: the
@@ -149,7 +149,7 @@ enum WalletbeatRoomSource {
 			"news=\(things.filter { WalletbeatWatch.isNewsRef($0.sourceRef) }.count) revisions=\(things.filter { WalletbeatWatch.isRevisionRef($0.sourceRef) }.count) newsReadAt=\(WalletbeatState.newsReadAt.map(IngestSupport.isoString) ?? "never")",
 		]
 
-		// The WalletConnect join (prd §430). It has FOUR states that all render as one
+		// The WalletConnect join. It has FOUR states that all render as one
 		// absent offer — no handshake has ever settled on this device, an app whose name
 		// Walletbeat does not rate, a name whose key is claimed by two entries and is
 		// therefore refused, and every match already watched — and only the third is a

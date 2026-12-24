@@ -1,10 +1,10 @@
 import Foundation
 
-/// **A SAVINGS GOAL ON YOUR PRIVATE BALANCE (prd §1667).** One number you
+/// **A SAVINGS GOAL ON YOUR PRIVATE BALANCE.** One number you
 /// set, kept on this phone, and optionally a day to reach it by. What counts
 /// toward it is the private money Holdings already shows (`PrivateMoney`,
-/// approved and earning on Aave, §1563), which round-ups and Send to your
-/// private balance fill (§1578). Nothing moves on its own: the goal only
+/// approved and earning on Aave), which round-ups and Send to your
+/// private balance fill. Nothing moves on its own: the goal only
 /// says where you stand and, with a day, what a week takes to get there.
 ///
 /// Pure (Foundation only): `savings-goal-selftest.sh` compiles it whole.

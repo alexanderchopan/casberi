@@ -1,6 +1,6 @@
 import Foundation
 
-/// PLASMA ONE'S SETTLEMENT, DECODED (2026-10-15, prd §1311) — the pure half of
+/// PLASMA ONE'S SETTLEMENT, DECODED (2026-10-15) — the pure half of
 /// the fourth onchain card. Foundation and `Keccak256` only, so
 /// `scripts/plasma-one-selftest.sh` compiles this file WHOLE and unmodified
 /// against real logs; everything that asks a host lives in `PlasmaOneCard`.
@@ -84,7 +84,7 @@ enum PlasmaOneSettlement {
         let block: Int
         /// The block's time, from the log itself (`blockTimestamp`, which
         /// both measured hosts carry); nil when a host leaves it out, and then
-        /// the bridge asks for the block rather than dating it now (§790).
+        /// the bridge asks for the block rather than dating it now.
         let at: Date?
         /// Whole dollars.
         let amount: Double

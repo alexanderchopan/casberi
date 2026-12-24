@@ -1,7 +1,7 @@
 import Foundation
 
 /// THE PERMIT YOUR CO-SIGNER SIGNS TO MAKE TAC PRIVATE, AND WHAT IS CHECKED
-/// BEFORE IT IS ASKED FOR (prd §1971 item 20).
+/// BEFORE IT IS ASKED FOR.
 ///
 /// A deposit to the Tacit chain is proved on this phone by Tacit's own code
 /// (`TacitEngine.shieldProve`), and the TAC reaches it through an EIP-2612

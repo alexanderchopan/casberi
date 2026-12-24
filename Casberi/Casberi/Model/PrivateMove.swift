@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import SwiftData
 
-/// **SEND, PRIVATELY (prd §1554).** Two acts on Send, neither a verb:
+/// **SEND, PRIVATELY.** Two acts on Send, neither a verb:
 ///
 /// - **Into your private balance** (`Mode.deposit`, the recipient "Your
 ///   private balance"): the private account opens (its seed behind Face ID),
@@ -14,7 +14,7 @@ import SwiftData
 ///   address, and hands it to 0xBow's relayer, which posts it and pays the
 ///   gas for a fee. Only APPROVED private money is spendable.
 ///
-/// On Ethereum (prd §1563, every build, `PrivateMainnet.on`) your account
+/// On Ethereum (every build, `PrivateMainnet.on`) your account
 /// sends with Face ID and what moves in earns on Aave (`PrivateOnEthereum`);
 /// on Sepolia (DEBUG builds only) the DEBUG test sender sends
 /// (`PrivacyTestnetSender`).
@@ -73,7 +73,7 @@ final class PrivateMove {
     @ObservationIgnored var watcher: (@MainActor (PrivateMove) -> Void)?
     /// Switch on: who it goes to, an address.
     var recipient: String?
-    /// **A ZK.MONEY TAG, PAID FROM YOUR PRIVATE BALANCE (prd §1874).** The
+    /// **A ZK.MONEY TAG, PAID FROM YOUR PRIVATE BALANCE.** The
     /// bare tag; its one-time deposit address is asked of zk.money's
     /// resolver at the moment of sending, never kept, and the relayer pays
     /// it in USDC (a deposit takes dollars; your private balance holds USDC
@@ -84,9 +84,9 @@ final class PrivateMove {
     /// marked sent just before the relay (`ClaimLinks.ready`). ETH, or USDC
     /// with ETH beside it for the claim's gas (`linkGas`, 2026-12-18).
     var link: ClaimLink.Link?
-    /// The one-time address `tag` was paid at (prd §2054).
+    /// The one-time address `tag` was paid at.
     private(set) var paidAt: String?
-    /// **WHERE A SEND ARRIVES (prd §1879, §1880):** Ethereum, or ETH or USDC
+    /// **WHERE A SEND ARRIVES:** Ethereum, or ETH or USDC
     /// to Base or Robinhood through a fresh sender and Across (`PrivateSendAway`).
     var destination: Int = 1
     /// A send of ETH to Base or Robinhood.
@@ -149,7 +149,7 @@ final class PrivateMove {
     }
 
     /// On Ethereum: the relayer's quoted fee for a send, base units of ETH
-    /// (its fee is gas, quoted in shares at today's price, prd §1563), and
+    /// (its fee is gas, quoted in shares at today's price), and
     /// the pool's smallest deposit.
     private(set) var quotedFee: String?
     /// The relayer's fee for Max: every note `maxSpend` takes, priced on its
@@ -161,7 +161,7 @@ final class PrivateMove {
     /// (`TorFallback`): the foot says "not through Tor".
     private(set) var relayerDirect = false
     private(set) var minimum: String?
-    /// A dollar on Ethereum, USDC (prd §1567) or USDT (2026-12-06): what
+    /// A dollar on Ethereum, USDC or USDT (2026-12-06): what
     /// your account holds, the pool's smallest deposit in it (read live), and
     /// the relayer's fee on a send, one note and Max's.
     struct Dollar: Equatable {
@@ -173,7 +173,7 @@ final class PrivateMove {
     /// Each dollar's figures, by symbol.
     private(set) var dollars: [String: Dollar] = [:]
     /// The token the amount is in: "ETH", or on Ethereum a dollar Privacy
-    /// Pools holds, "USDC" or "USDT" (prd §1567).
+    /// Pools holds, "USDC" or "USDT".
     var symbol = "ETH"
     /// The dollar pools this move offers: Ethereum's, USDC first.
     var dollarPools: [PrivacyNetwork.YieldPool] {
@@ -185,7 +185,7 @@ final class PrivateMove {
     /// What your account holds of the dollar being moved, base units.
     var dollarBalance: String? { dollars[symbol]?.balance }
     /// Switch on: the recipient has a private account of their own, so the
-    /// send goes balance to balance (prd §1567); nil while it is asked.
+    /// send goes balance to balance; nil while it is asked.
     private(set) var balanceToBalance: Bool?
     /// The sender's Sepolia ETH and the gas a first move keeps back, base units.
     private(set) var balance: String?
@@ -197,7 +197,7 @@ final class PrivateMove {
     /// kill switch is off; Sepolia in a DEBUG build.
     static var available: Bool { PrivacyNetwork.current(debugAsks: debugNetwork) != nil }
 
-    /// Receive to a fresh address (prd §1560, §1567): wherever private money
+    /// Receive to a fresh address: wherever private money
     /// is — Ethereum in every build (the fresh key signs its own deposit
     /// through `FreshSigner`, which can make nothing but a router's deposit
     /// or its approval), Sepolia in a DEBUG one. On Ethereum the note's
@@ -216,7 +216,7 @@ final class PrivateMove {
     /// The token the engine is asked for: ETH's sentinel, or the dollar's contract.
     var tokenId: String { network.dollar(symbol)?.underlying ?? Self.eth }
 
-    /// A dollar's amounts on Ethereum (prd §1567): into your private balance,
+    /// A dollar's amounts on Ethereum: into your private balance,
     /// what your account holds of it from the pool's smallest deposit up
     /// (its gas is ETH, held back from ETH's); from it, what is approved
     /// after the relayer's fee.
@@ -253,7 +253,7 @@ final class PrivateMove {
         return PrivateMoney.leastMoveIn(ladder: dollarLadder(dollar), decimals: 6, minimum: floor)?.step
     }
 
-    /// **A DOLLAR UNDER THE POOL'S MINIMUM SAYS SO (prd §1938).** Moving in
+    /// **A DOLLAR UNDER THE POOL'S MINIMUM SAYS SO.** Moving in
     /// on Ethereum, an account holding some USDC but less than ppUSDC takes
     /// was offered ETH alone, with no word why ("i have 6 dollars … only
     /// shows me ethereum"). Nil when that dollar is offered or none is held.
@@ -274,7 +274,7 @@ final class PrivateMove {
         return nil
     }
 
-    /// A dollar's steps moving in: from its pool's minimum, to the cent (prd §1694).
+    /// A dollar's steps moving in: from its pool's minimum, to the cent.
     /// **MOVE IN OFFERS WHAT OTHERS PUT IN (2026-12-17).** The round figures
     /// other people deposited most over 90 days (`PoolCover.common`), three
     /// at most, smallest first: one of them hides among many. The ladder
@@ -402,7 +402,7 @@ final class PrivateMove {
     }
 
     /// Pays `tag` (or an address, `tag` nil): to a tag, the amount moves to
-    /// USDC's if it was ETH's (prd §1874).
+    /// USDC's if it was ETH's.
     func pay(tag newTag: String?, address: String? = nil) {
         tag = newTag
         link = nil
@@ -544,7 +544,7 @@ final class PrivateMove {
         if let units = p.amount, let shown = Self.plain(units, decimals: decimals) { amount = shown }
     }
 
-    /// **A DOLLAR SEND AWAY PAYS ITS GAS IN PRIVATE ETH (prd §1988).** About
+    /// **A DOLLAR SEND AWAY PAYS ITS GAS IN PRIVATE ETH.** About
     /// what `PrivateSendAway.sendDollar` takes from your private ETH, base
     /// units: the gas, half again, plus its own withdrawal's relayer fee.
     /// Nil until read (`readAwayGas`), or where it is not that send.
@@ -586,7 +586,7 @@ final class PrivateMove {
 
     /// A typed amount the move can take.
     var amountFits: Bool {
-        // Finishing, nothing more leaves your private balance (prd §1988).
+        // Finishing, nothing more leaves your private balance.
         if finishing != nil { return true }
         guard let units = PrivateMoney.baseUnits(amount, decimals: decimals).flatMap({ Decimal(string: $0) }), units > 0,
               let top = most.flatMap({ Decimal(string: $0) }) else { return false }
@@ -602,7 +602,7 @@ final class PrivateMove {
     }
 
     /// Switch on, a new recipient: asks the keystore whether they hold a
-    /// private account (prd §1567), so the line can say where it goes.
+    /// private account, so the line can say where it goes.
     func checkRecipient() async {
         // A deposit address is nobody's private account: paid out, always.
         if tag != nil { balanceToBalance = false; return }
@@ -682,7 +682,7 @@ final class PrivateMove {
         if onEthereum { await readEthereum(mine); return }
         #if DEBUG
         if mode == .send { await readSend(mine); return }
-        // The demo reaches nothing (§217): its sentence stands on a pretended
+        // The demo reaches nothing: its sentence stands on a pretended
         // balance, and the act says it works once you leave the demo.
         if DemoMode.isActive {
             balance = "50000000000000000"
@@ -745,7 +745,7 @@ final class PrivateMove {
         #endif
     }
 
-    /// On Ethereum (prd §1563): into your private balance, what your
+    /// On Ethereum: into your private balance, what your
     /// account holds after the gas a first move keeps back, in the pool's
     /// smallest deposit or more; from it, what is approved after the
     /// relayer's quoted fee.
@@ -769,7 +769,7 @@ final class PrivateMove {
                     dollars[pool.symbol, default: Dollar()].minimum = "10000000"
                 }
             }
-            // A tag is paid in USDC (prd §1874), on the demo too.
+            // A tag is paid in USDC, on the demo too.
             if mode == .send, tag != nil {
                 guard let first = options.first else {
                     stage = .failed(String(localized: "zk.money tags take USDC; Privacy Pools has none"))
@@ -814,7 +814,7 @@ final class PrivateMove {
             }
             guard mine == reads else { return }
             let options = self.options
-            // A tag is paid in private USDC alone (prd §1874).
+            // A tag is paid in private USDC alone.
             if tag != nil, options.isEmpty {
                 stage = .failed(String(localized: "zk.money tags take USDC; Privacy Pools has none"))
                 return
@@ -923,7 +923,7 @@ final class PrivateMove {
         }
     }
 
-    /// A yield pool's smallest deposit in its token, read live (prd §1567).
+    /// A yield pool's smallest deposit in its token, read live.
     static func minimumBudget(_ pool: PrivacyNetwork.YieldPool) async -> String? {
         guard let config = await PrivateOnEthereum.terms(pool), config.enabled,
               let answer = await PrivateOnEthereum.ethCall(to: pool.share, data: PrivateYield.exchangeRateCall),
@@ -962,7 +962,7 @@ final class PrivateMove {
     }
 
     /// The quote, through Tor. The relayer's front end answers some Tor
-    /// exits with nothing (prd §1554), so no answer gets two more circuits
+    /// exits with nothing, so no answer gets two more circuits
     /// before it is an outage, as the engine's own relayer requests do.
     static func relayerQuote(_ pool: PrivacyNetwork.YieldPool, network: PrivacyNetwork,
                              inputs: Int = 1, outputs: Int = 1) async -> Quote {
@@ -991,13 +991,13 @@ final class PrivateMove {
     /// The act: a deposit, or switch on a relayed withdrawal.
     func run() async {
         runBegan = Date()
-        // zk.money's deposit addresses are Ethereum's (prd §1874).
+        // zk.money's deposit addresses are Ethereum's.
         if tag != nil, !onEthereum {
             stage = .failed(String(localized: "zk.money takes DAI, USDC or USDT on Ethereum"))
             return
         }
-        // Where a private send goes is known before anything is proved
-        // (prd §1567): asked again if the node had not answered, and never
+        // Where a private send goes is known before anything is proved:
+        // asked again if the node had not answered, and never
         // paid out publicly on a guess.
         if mode == .send, !DemoMode.isActive, balanceToBalance == nil {
             await checkRecipient()
@@ -1013,13 +1013,13 @@ final class PrivateMove {
     }
 
     /// On Ethereum: your account's Face ID operation into the yield pool, or
-    /// a relayed send from your private balance (prd §1563).
+    /// a relayed send from your private balance.
     private func runEthereum() async {
         if DemoMode.isActive {
             stage = .failed(YourAccountDemo.actsLater)
             return
         }
-        // Finishing an earlier send kept before its amount was (prd §1988):
+        // Finishing an earlier send kept before its amount was:
         // nothing is typed and nothing new leaves, so no figure is needed.
         guard let value = PrivateMoney.baseUnits(amount, decimals: decimals) ?? (mode == .send && away && finishing != nil ? "0" : nil)
         else { return }
@@ -1032,7 +1032,7 @@ final class PrivateMove {
             if mode == .send {
                 let to: String
                 if let tag {
-                    // Asked now, fresh (prd §1692, §1874): a deposit address
+                    // Asked now, fresh: a deposit address
                     // is single-use, and only USDC goes to one from here.
                     guard symbol == "USDC", Self.tagTakes(amount) else {
                         stage = .failed(ZkMoneyWire.payRefusal(chainId: 1, token: symbol == "USDC" ? ZkMoneyWire.usdc : nil,
@@ -1085,7 +1085,7 @@ final class PrivateMove {
                     let sent = try await PrivateSendAway.send(amount: value, symbol: symbol, to: destination, payee: to) { [weak self] _ in
                         self?.stage = .sending
                     }
-                    // **WHAT WENT IS WHAT ACTIVITY SAYS (prd §1988):** an
+                    // **WHAT WENT IS WHAT ACTIVITY SAYS:** an
                     // earlier send finished sends its own amount, not the typed one.
                     symbol = sent.symbol
                     if let shown = Self.plain(sent.amount, decimals: decimals) { amount = shown }
@@ -1181,7 +1181,7 @@ final class PrivateMove {
                 HomeMoneyAsk.shared.wentPrivate(went)
                 // Kept whether or not Ethereum named its transaction (finding 2):
                 // the sentence follows the note by its commitment. **NO HASH,
-                // NO ACTIVITY ROW (prd §1988):** `.done("")` lands nothing
+                // NO ACTIVITY ROW:** `.done("")` lands nothing
                 // (`MovePrivateSentence.land`), so no row is keyed on "".
                 deposited = made.commitment
                 stage = .done(made.tx ?? "")
@@ -1218,7 +1218,7 @@ final class PrivateMove {
         let engine = PrivacyEngine.shared
         let started = Date()
         do {
-            // One withdrawal spends from one account (prd §1562): the
+            // One withdrawal spends from one account: the
             // current root's when it covers the amount and its fee, else the
             // one that does.
             let fee = PrivateMoney.relayFee(value, terms: terms ?? PrivateMoney.measuredTerms)
@@ -1233,7 +1233,7 @@ final class PrivateMove {
             let found = try await engine.discover()
             PrivateMoneyStore.shared.reconcile(found, root: account == PrivateRoot.legacy ? nil : account)
             stage = .proving
-            // Balance to balance when they hold a private account (prd §1567),
+            // Balance to balance when they hold a private account,
             // else paid out to the address.
             let spend = balanceToBalance == true ? try await engine.prepareTransfer(tokenId: PrivateMove.eth, amount: hex, to: to)
                 : try await engine.prepareWithdraw(tokenId: PrivateMove.eth, amount: hex, to: to)
@@ -1276,7 +1276,7 @@ final class PrivateMove {
         let engine = PrivacyEngine.shared
         let started = Date()
         do {
-            // New money goes to the current root's account (prd §1562), the
+            // New money goes to the current root's account, the
             // one a new phone gets back; the root is made the first time.
             let account = try PrivateRootKey.ensure()
             stage = .opening
@@ -1300,7 +1300,7 @@ final class PrivateMove {
             NSLog("privateMove| deposited | %@ | %@ ETH | label hash %@ | %d s",
                   hash, amount, deposit.labelHash, Int(Date().timeIntervalSince(started)))
             #endif
-            // Round-ups due on Sepolia ride the send you confirmed (prd §1561).
+            // Round-ups due on Sepolia ride the send you confirmed.
             await Self.moveRoundUps(engine: engine, context: context)
             stage = .done(hash)
             await PrivateMoneyStore.shared.refresh(force: true)
@@ -1322,7 +1322,7 @@ final class PrivateMove {
     /// sentence follows it whether or not a transaction was named (finding 2).
     var deposited: String?
 
-    // MARK: - Round-ups into your private balance (prd §1561)
+    // MARK: - Round-ups into your private balance
 
     /// **THE CHANGE MOVES TOGETHER.** When round-ups move privately and what
     /// is counted on Sepolia has reached `RoundUps.privateMoveAt`, a send the
@@ -1377,7 +1377,7 @@ final class PrivateMove {
 
     private static func moveRoundUpsAlone(context: ModelContext?) async {
         do {
-            // Into the current root's account (prd §1562).
+            // Into the current root's account.
             let account = try PrivateRootKey.ensure()
             let engine = PrivacyEngine.shared
             try await PrivateAccount.open(account, reason: String(localized: "Move to private"))
@@ -1395,7 +1395,7 @@ final class PrivateMove {
     #endif
 
     /// What `words` says of an engine failure it has no words of its own
-    /// for. A fresh address's move names its step instead (prd §1823).
+    /// for. A fresh address's move names its step instead.
     /// The reason in a relayer's refusal ("HTTP 400: Bad Request: {…}"):
     /// the body's `message`, `error` or `reason`, or nil.
     /// The relayer's quote no longer stands: it expired, or gas rose past it

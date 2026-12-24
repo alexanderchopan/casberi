@@ -48,9 +48,9 @@ extension FeedScreen {
     /// the foot, with a Mark as seen in both. They are one plate under the
     /// count now, what you rely on first, then the fakes, and one reply puts
     /// them away. This goes over the order Privacy, permissions, threats
-    /// (prd §1809) for what is new only; the rest of the page keeps it.
+    /// for what is new only; the rest of the page keeps it.
     ///
-    /// Three of a kind of fake, then one door for all of them (prd §1919).
+    /// Three of a kind of fake, then one door for all of them.
     @ViewBuilder
     func walletRisksToLookAt(risks: [KnownRisks.Risk], fakes: [Thing]) -> some View {
         let total = risks.count + fakes.count

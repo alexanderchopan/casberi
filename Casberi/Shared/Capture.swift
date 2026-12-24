@@ -13,7 +13,7 @@ enum Capture {
     static func thing(from raw: String, source: String = "You") -> Thing? {
         let (stripped, tags) = extractTags(from: raw)
         // Every zk.money payment link's claim secret leaves the text before
-        // any branch reads it (prd §1384): only the first is staged, and
+        // any branch reads it: only the first is staged, and
         // only a site that inserts the row keeps it (`ZkMoneyClaims.commit`).
         // The zk.money branch reads the ORIGINAL text: its payment link is
         // known by its fragment, and `capture` scrubs the content itself
@@ -38,7 +38,7 @@ enum Capture {
             thing.dueAt = zk.expires
         } else if detectURL(in: text) != nil {
             // The link is kept without the parameters that exist only to say
-            // who shared it and where it was clicked (prd §1819).
+            // who shared it and where it was clicked.
             let kept = withoutTrackers(text)
             thing = Thing(
                 kind: .link,

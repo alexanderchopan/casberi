@@ -3,7 +3,7 @@ import Foundation
 import LocalAuthentication
 import Security
 
-/// **YOUR ACCOUNT'S RECOVERY KEY (prd §1421, §1427): a P-256 key in iCloud
+/// **YOUR ACCOUNT'S RECOVERY KEY: a P-256 key in iCloud
 /// Keychain**, so every device signed in to the person's Apple ID holds it
 /// and a new iPhone takes the account back with no phrase. It is the
 /// account's second owner, at threshold 1 with no delay, through its own
@@ -97,7 +97,7 @@ enum YourAccountRecovery {
 
     /// Sign 32 pre-hashed bytes with the recovery key, after the device owner
     /// says yes: `r ‖ s`, `s` low. A context already answered (one Face ID
-    /// for a walk of networks, prd §1647) answers again without asking.
+    /// for a walk of networks) answers again without asking.
     static func sign(_ digest: [UInt8], for account: String, reason: String,
                      context given: LAContext? = nil) async throws -> (r: [UInt8], s: [UInt8]) {
         let context = given ?? LAContext()
@@ -132,7 +132,7 @@ extension YourAccountRecovery {
     }
 }
 
-// MARK: - The monthly check (prd §1509 item 4, §1515)
+// MARK: - The monthly check
 
 extension YourAccountRecovery {
     typealias Check = YourAccountRecoveryCheck

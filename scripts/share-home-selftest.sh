@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Casberi share-home self-test (prd §1200) — where a share into Casberi lands,
+# Casberi share-home self-test — where a share into Casberi lands,
 # compiled WHOLE and UNMODIFIED:
 #
 #   Casberi/Shared/ShareHome.swift — forLink, link(inText:), source, mediaHosts

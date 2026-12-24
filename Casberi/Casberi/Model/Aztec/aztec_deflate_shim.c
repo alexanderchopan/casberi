@@ -1,4 +1,4 @@
-// Your Aztec account's prover (prd §1700): Aztec's static library is linked
+// Your Aztec account's prover: Aztec's static library is linked
 // against libdeflate's gzip calls, which iOS does not ship. These seven are the
 // calls it makes, done with the system zlib. iOS only: Mac Catalyst links no
 // prover (no Catalyst slice exists), so it compiles none of this.

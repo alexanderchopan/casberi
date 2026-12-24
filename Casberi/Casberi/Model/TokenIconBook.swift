@@ -1,6 +1,6 @@
 import Foundation
 
-/// **THE TOKEN MARKS THE HOLDINGS READ ALREADY CARRIES (prd §931).**
+/// **THE TOKEN MARKS THE HOLDINGS READ ALREADY CARRIES.**
 ///
 /// Zerion's positions answer names an icon for nearly every real token
 /// (`fungible_info.icon.url`, measured 2026-09-26: 8 of 12 rows on a busy
@@ -25,10 +25,10 @@ import Foundation
 ///
 /// Bounded and ordered: the newest 600 symbols, oldest forgotten first, so a
 /// wallet that has touched ten thousand airdrops does not grow a defaults
-/// blob forever. Persisted through `DefaultsWrite` (§721 — never a defaults
+/// blob forever. Persisted through `DefaultsWrite` (never a defaults
 /// write under a lock the main thread can contend).
 ///
-/// **A fiat currency is never in the book (prd §1400).** The book is keyed
+/// **A fiat currency is never in the book.** The book is keyed
 /// by symbol alone, and the Wallet's cash tiles (`WalletCash`: Apple Cash,
 /// Wise) are keyed by their currency code — so an airdropped junk token
 /// whose symbol was "USD" handed its pyramid-and-eye logo to the Apple
@@ -43,7 +43,7 @@ enum TokenIconBook {
     /// The one host a book entry may name — the host Zerion's own CDN
     /// answers from. Anything else is refused at `note`, not at fetch time.
     static let host = "cdn.zerion.io"
-    /// **AND THE HOSTS THE OPEN TOKEN LIST NAMES (prd §1534, §1542).** Move's
+    /// **AND THE HOSTS THE OPEN TOKEN LIST NAMES.** Move's
     /// lists read Uniswap's token list anyway (`OpenTokenList`), and each
     /// entry carries its logo (`logoURI`), so the For list's tokens wear their
     /// pictures with no request of their own — the rule above, applied to a

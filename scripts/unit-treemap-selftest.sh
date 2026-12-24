@@ -6,7 +6,7 @@
 #   Casberi/Casberi/Design/UnitTreemap.swift   — `frames(_:)`, `evenFrames(_:)`
 #
 # RECOVERED 2026-09-15. These checks lived in `scripts/x402-selftest.sh`, which
-# was deleted on 2026-09-06 with the Circle x402 seat (prd §638, third
+# was deleted on 2026-09-06 with the Circle x402 seat (third
 # amendment). The treemap half had nothing to do with x402 — that harness was
 # merely where the receipts/x402/topic maps first met — and it went with the
 # seat, so for nine days the table the whole app ranks by was unguarded while
@@ -14,8 +14,8 @@
 #
 # WHY A HARNESS. Every failure here renders as a perfectly convincing map:
 #
-#   · AREA RISING WITH RANK. The map is rank-ordered, not area-proportional
-#     (§300), so a tile's size is its RANK and nothing else. It shipped: the
+#   · AREA RISING WITH RANK. The map is rank-ordered, not area-proportional,
+# so a tile's size is its RANK and nothing else. It shipped: the
 #     six-cell table gave rank 3 one unit and ranks 4–5 two each, so "t.co · 97"
 #     drew smaller than "app · 63" (user-reported, 2026-08-06).
 #   · A HOLE or an OVERLAP. A table that ranks correctly but leaves a unit empty
@@ -27,7 +27,7 @@
 #     one was corrected, so the holdings map and the receipts map disagreed
 #     about rank 3. Each table was internally consistent; only the pair was
 #     wrong. So the guard is "there is one table", not "every table ranks".
-#   · A WORD AT THE HEADLINE RUNG (prd §565). `DSTreemapLeader` sets slot 0's
+#   · A WORD AT THE HEADLINE RUNG. `DSTreemapLeader` sets slot 0's
 #     figure at `price40` — right for a count, wrong for a term, and the word
 #     maps live in `GenRenderer.swift`. Recovered with the rest because it was
 #     in the same deleted block and is guarded nowhere else.
@@ -123,7 +123,7 @@ def check_table(name, table, ranked):
 src = open(treemap).read()
 ranked = read_table(src, "frames", "static var maxCells")
 check_table("frames", ranked, True)
-# `evenFrames` (prd §688) is equal-area by design, except five, which twelve
+# `evenFrames` is equal-area by design, except five, which twelve
 # units cannot split — so it is held to shape and cell count, not to rank.
 even = read_table(src, "evenFrames", "static func frames(")
 check_table("evenFrames", even, False)
@@ -160,17 +160,17 @@ for root, dirs, files in os.walk(scan_root):
 if "UnitTreemap<EmptyView>.frames(items.count)" not in open(genui).read():
     fail("GenTagMap no longer reads UnitTreemap's table — the holdings map can drift again")
 
-# THE LEADER LOCKUP IS FOR A NUMBER, NEVER A WORD (prd §565). Comment-stripped:
+# THE LEADER LOCKUP IS FOR A NUMBER, NEVER A WORD. Comment-stripped:
 # both files explain the exclusion in prose that names `DSTreemapLeader`.
 def code(path):
     return "\n".join(l.split("//")[0] for l in open(path).read().splitlines())
 if "DSTreemapLeader" in code(genui):
     fail("GenRenderer.swift reaches DSTreemapLeader — it draws the WORD maps "
-         "(TopicMapHero, GenTagMap); a term at price40 is a headline (prd §565)")
+         "(TopicMapHero, GenTagMap); a term at price40 is a headline")
 lsrc = open(leader).read()
 if "let figure: String" not in lsrc or "let name: String" not in lsrc:
     fail("DSTreemapLeader no longer splits figure from name — one title lets a "
-         "word be passed where a number belongs (prd §565)")
+         "word be passed where a number belongs")
 
 sys.exit(bad)
 PY

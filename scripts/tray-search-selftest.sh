@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi tray-search self-test — the rules behind the tray's one search,
-# grouped by category (prd §1185):
+# grouped by category:
 #
 #   Casberi/Casberi/Model/TraySearch.swift  (compiled whole)
 #
@@ -18,7 +18,7 @@ SRC="Casberi/Casberi/Model/TraySearch.swift"
 TRAY="Casberi/Casberi/Shell/LibrarySearch.swift"
 [[ -f "$SRC" ]] || { echo "✗ $SRC not found"; exit 1; }
 
-# Library's field uses the rules (prd §1715, the tray's search until then): it
+# Library's field uses the rules (the tray's search until then): it
 # groups through TraySearch, and the search runs after a pause, outside the body.
 grep -q 'TraySearch.groups(' "$TRAY" \
   || { echo "✗ the tray no longer groups its hits through TraySearch.groups"; exit 1; }
@@ -26,9 +26,9 @@ grep -q 'TraySearch.closest(' "$TRAY" \
   || { echo "✗ the tray no longer offers the closest names when nothing matches"; exit 1; }
 grep -q '\.task(id: query)' "$TRAY" \
   || { echo "✗ the tray's search no longer runs after a pause — it would rebuild in every body"; exit 1; }
-# Companies and the market left the tray with Markets (prd §1529).
+# Companies and the market left the tray with Markets.
 ! grep -q 'MarketsIndex\|MarketsSearchRead\|CompanyQuotes' "$TRAY" \
-  || { echo "✗ the tray asks the market again — Markets is deleted (prd §1529)"; exit 1; }
+  || { echo "✗ the tray asks the market again — Markets is deleted"; exit 1; }
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT

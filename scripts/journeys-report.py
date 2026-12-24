@@ -37,7 +37,7 @@ becomes the baseline):
                   only when it changes: the gap is the work.
 It REPORTS and never gates, like perf.sh: exit 0 unless its input is missing.
 
-THE CATALOGUE SWEEP (prd §1306, `--catalog catalog.tsv [targets.json]`): one
+THE CATALOGUE SWEEP (`--catalog catalog.tsv [targets.json]`): one
 row per app — app, ask (field | the tile pressed | none | broken), taps from
 Sources, scrolls, seconds, what opened, note. Flagged: over the tap target,
 no first step found, or a step broken (the row's note says which). A summary

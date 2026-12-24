@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **LEND (prd §1674).** Move's verb for Aave, in Move's anatomy: the verbs
+/// **LEND.** Move's verb for Aave, in Move's anatomy: the verbs
 /// on their own line (`head`, Move's own, Lend bright), then
 ///
 ///     500 USDC
@@ -16,12 +16,12 @@ struct MoveLendSentence<Head: View>: View {
     let move: LendMove
     let account: String
     var inTray = false
-    /// The page's name over it (prd §1896); the verb word leads the sentence.
+    /// The page's name over it; the verb word leads the sentence.
     var title: String = String(localized: "Earn")
-    /// **TACIT EARNS (prd §1986):** its row opens Make private on Deposit and
+    /// **TACIT EARNS:** its row opens Make private on Deposit and
     /// back to public on Withdraw, Tacit's own sheets.
     var tacit: ((LendMove.Mode) -> Void)? = nil
-    /// **WITHDRAW FROM A FARM (prd §2006):** a farm you are in opens its
+    /// **WITHDRAW FROM A FARM:** a farm you are in opens its
     /// Withdraw, by the pool's LP-share id.
     var farm: ((String) -> Void)? = nil
     /// **INTO A FARM (2026-12-08):** an ETH farm's Deposit, by LP-share id
@@ -30,7 +30,7 @@ struct MoveLendSentence<Head: View>: View {
     /// Aave, privately: Privacy Pools' move in (Deposit) or its Send back to
     /// your account (Withdraw), raised by Move (2026-11-27).
     var privately: ((LendMove.Mode) -> Void)? = nil
-    /// **A DOOR, NOT A DEAD ROW (prd §2000):** a place you hold nothing for
+    /// **A DOOR, NOT A DEAD ROW:** a place you hold nothing for
     /// opens Swap to buy its token on its network.
     var swapFor: ((YourAccountOp.Token, Int) -> Void)? = nil
     @ViewBuilder let head: () -> Head
@@ -40,35 +40,35 @@ struct MoveLendSentence<Head: View>: View {
     /// reads "Choose" until a place is picked.
     @State private var placeAsked = false
     /// $ | token on the amount (2026-11-27, user: "on withdraw in earn there
-    /// isn't a toggle same in deposit"), a dollar token aside (§1989).
+    /// isn't a toggle same in deposit"), a dollar token aside.
     @State private var inDollars = false
     @State private var dollars = ""
-    /// Tacit's farm page, raised from a farm row (prd §1993).
+    /// Tacit's farm page, raised from a farm row.
     @State private var farmPage = false
-    /// Every farm, past the first two (prd §2000).
+    /// Every farm, past the first two.
     @State private var allFarms = false
-    /// The cost's list stands in the rows' place (prd §1876).
+    /// The cost's list stands in the rows' place.
     @Environment(\.openURL) private var openURL
     @Environment(ShellChrome.self) private var chrome
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     /// `place` is To's list on Deposit (Aave, Olla, Tacit, the farms);
-    /// `network` is From's (prd §1998).
+    /// `network` is From's.
     enum Blank { case amount, network, place }
 
     var body: some View {
-        // **EARN IS A RECEIPT (prd §1931):** its name, Type · From · Amount,
+        // **EARN IS A RECEIPT:** its name, Type · From · Amount,
         // what the open line asks, the foot. No sentence, no panel.
-        // **EARN OPENS ON YOUR MONEY (prd §2000):** what is earning, then
+        // **EARN OPENS ON YOUR MONEY:** what is earning, then
         // where more could; a row opens the deck on it.
         Group {
             if move.home { homeDeck.transition(.opacity) } else { deck.transition(.opacity) }
         }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        // A word's choices make the sheet whole, and it stays whole (prd §1681b).
+        // A word's choices make the sheet whole, and it stays whole.
         .onChange(of: open) { _, now in if now != nil { chrome.moveTall = true } }
         // The deck opens on the keys once Aave is read: never an empty panel
-        // under a sentence that asks how much (prd §1782).
+        // under a sentence that asks how much.
         .onChange(of: live, initial: true) { _, on in
             guard on, !move.home, open == nil, move.units == nil else { return }
             // Withdraw not opened on one position asks where first, as
@@ -80,10 +80,10 @@ struct MoveLendSentence<Head: View>: View {
             if !tall, open != nil { withAnimation(DS.Motion.standard) { open = nil } }
         }
         .task(id: account) {
-            // Tacit's farms, beside the markets' read (prd §1993).
+            // Tacit's farms, beside the markets' read.
             if tacit != nil, TacitAccount.shared.connected {
                 Task { await TacitAccount.shared.readFarmsIfStale() }
-                // Tacit's rate, the last 30 days off its contract (prd §2002).
+                // Tacit's rate, the last 30 days off its contract.
                 Task { await TacitAccount.shared.readChainYield() }
                 // Your public TAC, so Tacit's row never offers "Swap for it"
                 // over TAC an unread reading missed (user, 2026-11-27).
@@ -102,7 +102,7 @@ struct MoveLendSentence<Head: View>: View {
         .onChange(of: doneHash) { _, hash in
             if hash != nil { DSHaptic.success() }
         }
-        // In the tray, a move goes behind it once Face ID has answered (prd §2003).
+        // In the tray, a move goes behind it once Face ID has answered.
         .onAppear { move.onAway = inTray ? { chrome.moveTray = false } : nil }
         .sheet(isPresented: $farmPage) {
             DSWebSheet(url: TacitFarms.page) { farmPage = false }
@@ -133,18 +133,18 @@ struct MoveLendSentence<Head: View>: View {
         } else {
             let done = doneHash != nil
             let glue: String = switch (move.mode, done) {
-            // **EARN SAYS EARN (prd §1901, the user: "you have 'lend' on the
+            // **EARN SAYS EARN (the user: "you have 'lend' on the
             // screen but it is now Earn").**
             case (.lend, false): String(localized: "Earn with")
             case (.lend, true): String(localized: "Earning with")
             case (.takeBack, false): String(localized: "Take back")
             case (.takeBack, true): String(localized: "Took back")
             }
-            // "Lend" and "Take back" are Move's verb word (`head`, prd §1681),
+            // "Lend" and "Take back" are Move's verb word (`head`),
             // which opens the verbs; done, the past tense stands in its place.
             if !done { head() }
             MoveClause(glue: done ? glue : nil) {
-                // **NEVER "0 USDC" BEFORE A FIGURE (prd §1916):** the amount
+                // **NEVER "0 USDC" BEFORE A FIGURE:** the amount
                 // still to type is a grey "an amount of USDC", as Send's is.
                 let unset = move.units == nil && !move.all && !done
                 Button { toggle(.amount) } label: {
@@ -155,8 +155,8 @@ struct MoveLendSentence<Head: View>: View {
                 .accessibilityLabel(Text("Amount, \(move.figure)"))
                 .accessibilityHint(Text("Picks how much"))
             }
-            // One "on" (prd §1800): "Earn with 100 USDC on Base." Aave is a
-            // fact, "Through" (prd §1901).
+            // One "on": "Earn with 100 USDC on Base." Aave is a
+            // fact, "Through".
             MoveClause(glue: String(localized: "on")) {
                 Button { toggle(.network) } label: {
                     MoveWord((move.network?.name ?? "") + ".", ink: MoveSentence.settledInk)
@@ -173,20 +173,20 @@ struct MoveLendSentence<Head: View>: View {
     @ViewBuilder private var line: some View {
         switch move.stage {
         case .ready, .working:
-            // The sentence stands alone while the steps run in the foot (prd §1700z).
+            // The sentence stands alone while the steps run in the foot.
             if stepsRun == nil {
             VStack(alignment: .leading, spacing: DS.Space.s2) {
                 if let market {
                     // What you have and Half · All are the amount's own
-                    // menu (prd §1802); Aave's rate is the cost line's.
+                    // menu; Aave's rate is the cost line's.
                     if !hasAny {
                         Text(move.mode == .lend ? String(localized: "No \(market.symbol) on \(market.network) to earn with")
                              : String(localized: "Nothing earning on \(market.network)"))
                             .dsText(.body20).foregroundStyle(DS.textTertiary)
                     } else if move.mode == .lend {
-                        // **THE AUDIT GAP, SAID ONCE (prd §1970):** Olla's own docs
+                        // **THE AUDIT GAP, SAID ONCE:** Olla's own docs
                         // say its live StakingManager carries an unaudited change;
-                        // its day to take back is a fact now (prd §2000). Aave
+                        // its day to take back is a fact now. Aave
                         // says where its rate comes from, and that it moves.
                         DSFootnote(prose: market.place == .olla ? String(localized: "Olla's latest contract change isn't covered by its audit.")
                                    : String(localized: "Aave lends it out; that sets the rate, which moves."))
@@ -216,11 +216,11 @@ struct MoveLendSentence<Head: View>: View {
         }
     }
 
-    /// What lending earns today, or where taking back lands: a fact (prd §1896).
+    /// What lending earns today, or where taking back lands: a fact.
     private var rateFact: (name: String, value: String)? {
         let olla = market?.place == .olla
         switch move.mode {
-        // **OLLA'S RATE IS WHAT IT EARNED (prd §1970):** the share price over
+        // **OLLA'S RATE IS WHAT IT EARNED:** the share price over
         // the last 30 days, a year's worth, never a promise.
         case .lend where olla:
             return market.flatMap { AaveLend.rateOnly(move.rates[LendMove.key($0)]) }
@@ -252,7 +252,7 @@ struct MoveLendSentence<Head: View>: View {
 
     /// The transaction on its own network's explorer, the hosts Move's own
     /// receipt links (`MoveSentence.explorer`); a network with none draws no
-    /// link, never another network's explorer (prd §1988: anything not
+    /// link, never another network's explorer (anything not
     /// Ethereum was sent to Basescan).
     private func explorer(_ hash: String) -> (name: String, url: URL)? {
         let name: String, host: String
@@ -281,7 +281,7 @@ struct MoveLendSentence<Head: View>: View {
 
     // MARK: - The foot
 
-    /// This sentence's own send, while it works, failed or done (prd §1700z).
+    /// This sentence's own send, while it works, failed or done.
     private var stepsRun: PrivateSendSteps.Run? {
         guard let run = PrivateSendSteps.shared.run, run.kind == .move, run.plan == move.plan else { return nil }
         switch move.stage {
@@ -294,21 +294,20 @@ struct MoveLendSentence<Head: View>: View {
 
     @Environment(\.moveBack) private var back
 
-    /// **EARN'S DECK (prd §1901 items 1–3, §1911):** Earn · Take back as
+    /// **EARN'S DECK:** Earn · Take back as
     /// chips over From · Amount on Home's panel, the foot's word held to act.
     private var deck: some View {
-        // **THE RECEIPT'S PAGE, EVERY VERB'S (prd §1992):** Earn drew its own
+        // **THE RECEIPT'S PAGE, EVERY VERB'S:** Earn drew its own
         // copy of `MoveReceiptDeck` for its title; the title is now the
         // deck's `header`.
         MoveReceiptDeck(title: title, inTray: inTray, backDisabled: move.acting, back: {
             withAnimation(DS.Motion.standard) {
-                // Back is Earn's home, never the step before (prd §1911,
-                // §2000); opened on one position, there is none: the menu.
+                // Back is Earn's home, never the step before; opened on one position, there is none: the menu.
                 if move.onRow { open = nil; back?() } else { goHome() }
             }
         }, header: doneHash == nil ? AnyView(kindTitle) : nil, lines: {
             if move.stage == .reading {
-                // **READING DRAWS THE PAGE, EMPTY (prd §2000, §769):** the
+                // **READING DRAWS THE PAGE, EMPTY:** the
                 // lines it will fill, their chips unfilled, no act.
                 VStack(alignment: .leading, spacing: MoveReceipt.gap) {
                     ForEach(Array([(String(localized: "To"), 96.0), (String(localized: "From"), 148.0), (String(localized: "Amount"), 84.0)].enumerated()), id: \.offset) { _, line in
@@ -325,9 +324,9 @@ struct MoveLendSentence<Head: View>: View {
         }, content: {
             Group {
                 if open == .amount {
-                    // **BIG KEYS, AT THE SAME HEIGHT AS SEND'S (prd §1931).**
+                    // **BIG KEYS, AT THE SAME HEIGHT AS SEND'S.**
                     MoveDeckKeys {
-                        // The quick shares are the keys' top row (prd §1932).
+                        // The quick shares are the keys' top row.
                         if canUseAll {
                             MoveQuickKeys(keys: MoveQuickKeys.shares.map { p in
                                 MoveQuickKeys.Key.share(p, on: p == 100 && move.all) { pickShare(p) }
@@ -351,7 +350,7 @@ struct MoveLendSentence<Head: View>: View {
                 } else if open == .place {
                     MoveDeckScroll { placeRows }.padding(.horizontal, MovePad.inset)
                 } else {
-                    // **THE RECEIPT IS THE DECK'S (prd §1927, §1929):** the
+                    // **THE RECEIPT IS THE DECK'S:** the
                     // facts under the steps, never between the sentence
                     // and the plate.
                     MoveDeckScroll { receipt }
@@ -368,20 +367,20 @@ struct MoveLendSentence<Head: View>: View {
         .onChange(of: failedNow) { _, now in if now { DSHaptic.failure() } }
     }
 
-    /// **TO · FROM · AMOUNT (prd §1931, §1998).** Deposit and Withdraw in the
+    /// **TO · FROM · AMOUNT.** Deposit and Withdraw in the
     /// title (user: "instead of an earn pill it could be deposit and instead of
     /// take back it could be withdraw"), the place on To (From, withdrawing),
     /// the token on From, the figure and its quick shares on Amount.
     private var receiptLines: some View {
-        // **EARN IS A PAD, AS SEND AND SWAP ARE (prd §2076):** its two sides
+        // **EARN IS A PAD, AS SEND AND SWAP ARE:** its two sides
         // as pills, the amount large under them.
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
-            // **TO PICKS THE PLACE (prd §1998; user, 2026-11-27: "aave isn't
+            // **TO PICKS THE PLACE (user, 2026-11-27: "aave isn't
             // tappable. the earn places come up when i click from").**
             // Depositing, To is where it earns, a choice under Public and
             // Private; From is your token, its network in words. Withdrawing,
             // the place is where the money comes from, so From holds it and
-            // To is your public account, a pill that does not press (§2066).
+            // To is your public account, a pill that does not press.
             MovePadWell(joined: market != nil) {
                 if move.mode == .lend {
                     // From leads, as on every Move page: what leaves, then
@@ -422,7 +421,7 @@ struct MoveLendSentence<Head: View>: View {
         }
     }
 
-    /// What the figure means, under it (prd §1989): typed in dollars, the
+    /// What the figure means, under it: typed in dollars, the
     /// token it works out to.
     private var amountNote: (text: String, ink: Color)? {
         guard open == .amount, let m = market,
@@ -481,7 +480,7 @@ struct MoveLendSentence<Head: View>: View {
 
     private func pickShare(_ p: Int) {
         inDollars = false
-        // A sum is a whole answer (prd §2076 item 12): the keys go down.
+        // A sum is a whole answer: the keys go down.
         defer { withAnimation(DS.Motion.standard) { open = nil } }
         guard let m = market, let have = move.available(m).flatMap({ Decimal(string: $0) }) else { return }
         if p == 100 {
@@ -500,7 +499,7 @@ struct MoveLendSentence<Head: View>: View {
             if let run = stepsRun {
                 PrivateStepRows(run: run).transition(.opacity)
             }
-            // **READY IS THE RECEIPT, AS SEND'S AND SWAP'S (prd §1932; user,
+            // **READY IS THE RECEIPT, AS SEND'S AND SWAP'S (user,
             // 2026-11-21: "fix earn's ready screen").** Each fact's word in
             // the label column, its value where the chips' words start: what
             // there is, the rate, who carries it, the fee. The fee is a plain
@@ -528,7 +527,7 @@ struct MoveLendSentence<Head: View>: View {
         if let get = ollaYouGet {
             out.append(.init(name: String(localized: "You get"), value: get, lead: .brand("Olla")))
         }
-        // **WHAT IT EARNED, WITHDRAWING (prd §2000):** above what went
+        // **WHAT IT EARNED, WITHDRAWING:** above what went
         // in, since this phone first read it; and the rate it earns.
         if hasAny, move.mode == .takeBack, !move.claims {
             if let e = move.earned(m), let usd = move.dollars(e.units, in: m), usd >= 0.005 {
@@ -590,7 +589,7 @@ struct MoveLendSentence<Head: View>: View {
     }
 
     /// The markets Earn offers: not refused, and Olla only to someone with
-    /// AZTEC or something there (prd §1970).
+    /// AZTEC or something there.
     private var offered: [AaveLend.Market] {
         AaveLend.markets.filter { m in
             !move.refused.contains(LendMove.key(m))
@@ -602,7 +601,7 @@ struct MoveLendSentence<Head: View>: View {
     private func worth(_ m: AaveLend.Market) -> Double? { move.available(m).flatMap { move.dollars($0, in: m) } }
 
     /// One market as From's row: the token, its network in words, its rate
-    /// today (prd §1958, §1972), what there is trailing. One with nothing is
+    /// today, what there is trailing. One with nothing is
     /// dimmed, never hidden.
     private func choice(_ m: AaveLend.Market) -> MoveTokenChoice {
         let name = YourAccountOp.networks.first { $0.chainId == m.chainId }?.name ?? m.network
@@ -621,10 +620,10 @@ struct MoveLendSentence<Head: View>: View {
         }
     }
 
-    /// **FROM (prd §1998, amending §1972's place on the row).** Depositing,
+    /// **FROM (amending §1972's place on the row).** Depositing,
     /// the tokens the place in To takes, from your public account, by worth.
     /// Withdrawing, every place under Public or Private, its name a grey
-    /// head, as Holdings groups money (§1985): Aave, Olla and the farms you
+    /// head, as Holdings groups money: Aave, Olla and the farms you
     /// are in under Public, Tacit's private TAC under Private.
     @ViewBuilder private var fromRows: some View {
         if move.mode == .lend {
@@ -680,11 +679,11 @@ struct MoveLendSentence<Head: View>: View {
         }
     }
 
-    /// **TO, DEPOSITING (prd §1998).** Where the money earns, under Public
+    /// **TO, DEPOSITING.** Where the money earns, under Public
     /// and Private: Aave and Olla hold it in the open from your public
     /// account, the farms are Tacit's pools on Ethereum, and Tacit's TAC
     /// earns private. Each names what it takes and its rate today, and
-    /// trails what you have for it, or the way to get some (prd §2000).
+    /// trails what you have for it, or the way to get some.
     private var placeRows: some View {
         // **PRIVATE FIRST, IN EVERY LIST (user, 2026-12-08).**
         var places = [MoveTokenPlace(id: "tacit", group: String(localized: "Private"), choices: aavePrivateChoice + tacitChoice + starfishChoice)]
@@ -694,7 +693,7 @@ struct MoveLendSentence<Head: View>: View {
     }
 
     /// Aave and Olla as places: every market not refused, Olla too when you
-    /// hold no AZTEC, since its row is now the way to buy some (prd §2000).
+    /// hold no AZTEC, since its row is now the way to buy some.
     private var publicPlaces: [MoveTokenChoice] {
         let markets = AaveLend.markets.filter { !move.refused.contains(LendMove.key($0)) }
         let aave = markets.filter { $0.place == .aave }, olla = markets.filter { $0.place == .olla }
@@ -709,7 +708,7 @@ struct MoveLendSentence<Head: View>: View {
     /// One place on To's list: its markets' tokens and rates, what you have
     /// for it in dollars; picked, its richest market with something to move.
     /// Holding none of what it takes, "Swap for it" opens Swap to buy its
-    /// first token there (prd §2000), never a dimmed row.
+    /// first token there, never a dimmed row.
     private func placeChoice(_ name: String, _ ms: [AaveLend.Market]) -> MoveTokenChoice {
         var tokens: [String] = []
         for m in ms where !tokens.contains(m.symbol) { tokens.append(m.symbol) }
@@ -734,7 +733,7 @@ struct MoveLendSentence<Head: View>: View {
         }
     }
 
-    /// **INTO THE DECK (prd §2000).** From Earn's home or To's list: the
+    /// **INTO THE DECK.** From Earn's home or To's list: the
     /// mode, the place's richest market with something to move (the one in
     /// hand if it is one), and From open when there is more than one.
     /// Tacit is one of the places to choose: its list opens rather than the keys.
@@ -763,22 +762,22 @@ struct MoveLendSentence<Head: View>: View {
     }
 
     /// "1.4–5.1%", or "5.1%" when the rates round alike: the facts, no
-    /// "best" (prd §1958 item 2).
+    /// "best".
     static func rateSpan(_ apys: [Double]) -> String? {
         guard let lo = apys.min(), let hi = apys.max(), let top = AaveLend.rateOnly(hi) else { return nil }
         guard let low = AaveLend.rateOnly(lo), low != top else { return top }
         return "\(low.dropLast())–\(top)"
     }
 
-    /// **TACIT'S FARMS (prd §1993; user, 2026-11-26: "Farms in Earn").**
+    /// **TACIT'S FARMS (user, 2026-11-26: "Farms in Earn").**
     /// Each pool Tacit pays TAC to, at the rate its own pools price, highest
     /// first; Withdraw lists the ones you are in. A farm is entered and left
     /// on Tacit's own page, so a row opens it: Casberi reads, Tacit moves.
-    /// Shown while a Tacit account is connected, as Tacit's own row (§1986),
+    /// Shown while a Tacit account is connected, as Tacit's own row,
     /// under Private with it (user, 2026-12-08: "if private they should be
     /// first in the earn lists with the rest of private"): the pools are on
     /// Ethereum, but the position is your Tacit account's, and Holdings
-    /// counts it Private. They stood under Public (prd §1998).
+    /// counts it Private. They stood under Public.
     private var farmPlace: [MoveTokenPlace] {
         let tacit = TacitAccount.shared
         guard self.tacit != nil, tacit.connected, let farms = tacit.farms else { return [] }
@@ -799,7 +798,7 @@ struct MoveLendSentence<Head: View>: View {
             }
         }
         let day = farms.endsAt.formatted(.dateTime.month(.abbreviated).day())
-        // **THE RULE IS THE HEAD (prd §2000):** when, and where you join,
+        // **THE RULE IS THE HEAD:** when, and where you join,
         // in the grey head; two pools, the rest a tap away.
         // ETH's pools join here (2026-12-08), so "on Tacit's site" is said
         // only where every pool still goes there (the demo).
@@ -817,7 +816,7 @@ struct MoveLendSentence<Head: View>: View {
 
     /// **AAVE, PRIVATELY (2026-11-27, user: "if we have aave public and aave
     /// private shouldn't we list both?").** Privacy Pools' ETH, USDC and USDT are
-    /// Aave positions (prd §1563): what you hold there earns Aave's rate. Its
+    /// Aave positions: what you hold there earns Aave's rate. Its
     /// row names that, at today's rates; Deposit opens Privacy Pools' move in,
     /// Withdraw its Send back to your account. Its figure is Home's.
     private var aavePrivateChoice: [MoveTokenChoice] {
@@ -836,13 +835,12 @@ struct MoveLendSentence<Head: View>: View {
         }]
     }
 
-    /// **TACIT (prd §1986), UNDER PRIVATE (prd §1998).** Private TAC earns a
+    /// **TACIT, UNDER PRIVATE.** Private TAC earns a
     /// share of the Tacit chain's fees: Deposit is Make private (your public
     /// TAC), Withdraw is back to public (your private TAC). Its rate is what
-    /// a share earned over the marks this phone kept (prd §1999, user:
+    /// a share earned over the marks this phone kept (user:
     /// "for the main tacit it should say the earn rate"), none under a day
-    /// of them. Shown while a Tacit account is connected, dimmed when empty
-    /// (§1984).
+    /// of them. Shown while a Tacit account is connected, dimmed when empty.
     /// **STARFISH IN EARN (user, 2026-12-17: "should part of tacit go in
     /// Earn?"):** wstETH, bought with your ETH, earns Lido's staking rate
     /// privately, plus Starfish's own fees. Plain ETH stays in Send: Starfish
@@ -878,7 +876,7 @@ struct MoveLendSentence<Head: View>: View {
         let usd = TacitAccount.shared.tacPrice.map { held * $0 }
         let mode = move.mode
         let rate = AaveLend.rateOnly(TacitAccount.shared.earnRate(r))
-        // No public TAC to make private: the row buys some (prd §2000).
+        // No public TAC to make private: the row buys some.
         let buys = mode == .lend && held <= 0 && swapFor != nil
         return [MoveTokenChoice(id: "tacit|TAC", symbol: mode == .lend ? "Tacit" : "TAC", network: String(localized: "Tacit chain"),
                                 sub: buys ? nil : usd.map { MoveSentence.money($0, whole: true) } ?? "\(TacitAccountRows.amount(held)) TAC",
@@ -893,9 +891,9 @@ struct MoveLendSentence<Head: View>: View {
         }]
     }
 
-    // MARK: - Earn's home (prd §2000)
+    // MARK: - Earn's home
 
-    /// **EARN OPENS ON YOUR MONEY (prd §2000).** What is earning and what a
+    /// **EARN OPENS ON YOUR MONEY.** What is earning and what a
     /// year of it comes to at today's rates; then each position, a door to
     /// Withdraw; then where more could earn, a door to Deposit. No act in the
     /// foot: every row is one.
@@ -915,7 +913,7 @@ struct MoveLendSentence<Head: View>: View {
                 // pass D24): a group, never a white title.
                 MoveTokenGrid(places: [
                     MoveTokenPlace(id: "earning", group: String(localized: "Earning"), choices: earningRows.map(\.choice)),
-                    // **READY TO EARN (prd §2001; user: "earn more shows what i
+                    // **READY TO EARN (user: "earn more shows what i
                     // am earning too doesn't it?"):** what you hold that a
                     // place takes and is not in yet.
                     MoveTokenPlace(id: "more", group: String(localized: "Ready to earn"), choices: moreRows),
@@ -926,7 +924,7 @@ struct MoveLendSentence<Head: View>: View {
 
     @ViewBuilder private var homeHead: some View {
         if move.readFor == nil {
-            // Reading: the figure's place, empty (prd §769).
+            // Reading: the figure's place, empty.
             Capsule().fill(DS.fillFaint).frame(width: 140, height: 40)
                 .accessibilityLabel(Text("Reading what is earning"))
         } else {
@@ -954,7 +952,7 @@ struct MoveLendSentence<Head: View>: View {
         let choice: MoveTokenChoice
         let usd: Double?
         let year: Double?
-        /// Dollars earned above what went in (prd §2000).
+        /// Dollars earned above what went in.
         let earned: Double?
     }
 
@@ -971,8 +969,8 @@ struct MoveLendSentence<Head: View>: View {
             let usd = move.dollars(units, in: m)
             // **THE NETWORK IS A WORD ON THE LINE, NEVER A SQUARE ON THE
             // MARK (design-system ruling 9, user, 2026-12-09, over §1972's
-            // badge; design pass D23).** The figure still never cuts
-            // (§2010): it keeps its width and the line gives way.
+            // badge; design pass D23).** The figure still never cuts:
+            // it keeps its width and the line gives way.
             let line = [net, m.placeName, AaveLend.rateOnly(move.rates[key])].compactMap { $0 }.joined(separator: " · ")
             out.append(Earning(choice: MoveTokenChoice(id: "earning|\(key)", symbol: m.symbol, network: net,
                                                        // Dollars or nothing: a raw amount shown while the
@@ -993,7 +991,7 @@ struct MoveLendSentence<Head: View>: View {
                                                        line: line) { tacit(.takeBack) },
                                usd: usd, year: usd.flatMap { u in apy.map { u * $0 } }, earned: earned))
         }
-        // **YOUR FARMS EARN TOO (prd §2006):** each position at its farm's
+        // **YOUR FARMS EARN TOO:** each position at its farm's
         // rate today, a door to its Withdraw.
         let tacitAccount = TacitAccount.shared
         if self.tacit != nil, tacitAccount.connected, let farms = tacitAccount.farms {
@@ -1074,7 +1072,7 @@ struct MoveLendSentence<Head: View>: View {
     private var isDone: Bool { if case .done = move.stage { true } else { false } }
     private var signing: Bool { if case .working(.signing) = move.stage { !move.faceIDPassed } else { false } }
 
-    /// **EARN · DEPOSIT · WITHDRAW (prd §2001; user, 2026-11-27: "in the
+    /// **EARN · DEPOSIT · WITHDRAW (user, 2026-11-27: "in the
     /// title we should still show deposit and withdraw … kinda like how we
     /// have gift cards and tokens besides themselves in buy").** The page you
     /// are on in white, the others grey, a tap switches; always drawn, so
@@ -1155,7 +1153,7 @@ struct MoveLendSentence<Head: View>: View {
         }]
     }
 
-    /// **THE FOOT'S ONE WORD (prd §1897 item 7):** Hold to earn, Hold to take
+    /// **THE FOOT'S ONE WORD:** Hold to earn, Hold to take
     /// back; the stage while it works; Done or Try again after.
     @ViewBuilder private var footWord: some View {
         switch move.stage {
@@ -1175,7 +1173,7 @@ struct MoveLendSentence<Head: View>: View {
             // something is earning; until then the foot names no verb.
             EmptyView()
         case .ready where blocked != nil:
-            // **THE FOOT SAYS WHY IT CAN'T ACT (prd §2068):** the act's place
+            // **THE FOOT SAYS WHY IT CAN'T ACT:** the act's place
             // holds the reason, amber, and nothing to press.
             MoveFootWord(word: blocked ?? "", ink: DS.attentionInk)
         case .ready where live && (placeAsked || (open == .place && move.units == nil && !move.claims)):
@@ -1185,7 +1183,7 @@ struct MoveLendSentence<Head: View>: View {
             // list stood open under "Choose an amount").**
             MoveFootWord(word: String(localized: "Choose a token"), asks: true) { toggle(.network) }
         case .ready where live && move.units == nil && !move.claims:
-            // **THE FOOT NAMES WHAT IS MISSING (prd §1917), as public Send's
+            // **THE FOOT NAMES WHAT IS MISSING, as public Send's
             // does:** never a grey Hold to deposit that says nothing.
             MoveFootWord(word: String(localized: "Choose an amount"), asks: true) { toggle(.amount) }
         case .ready:
@@ -1198,7 +1196,7 @@ struct MoveLendSentence<Head: View>: View {
         }
     }
 
-    // No credit under the act (prd §1754, retiring §1685's): the sentence
+    // No credit under the act (retiring §1685's): the sentence
     // already says "on Aave".
 
     /// What stops the move, said where its act would be: Olla's floor, or
@@ -1214,7 +1212,7 @@ struct MoveLendSentence<Head: View>: View {
     private var footVerb: String {
         switch move.stage {
         // The rows say each step; the act waits, as Aztec's and Railgun's do.
-        // Passed at the tap (prd §2057), Face ID is not asked for again.
+        // Passed at the tap, Face ID is not asked for again.
         case .working(.signing) where !move.faceIDPassed: String(localized: "Confirm with Face ID")
         case .working(.cosigning): String(localized: "Waiting for your co-signer…")
         // The act's own word: "Sending…" stood for a deposit (2026-12-08).

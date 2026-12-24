@@ -4,7 +4,7 @@ import Security
 /// Personal-access tokens live in the Keychain — never UserDefaults, never a
 /// server. One generic-password item per bridge, readable only by this app.
 ///
-/// **A pasted key reaches your other devices (prd §1162, amends §277 item 2;
+/// **A pasted key reaches your other devices (amends §277 item 2;
 /// user, 2026-10-07: "yes let them").** §277 made every item device-only and
 /// never weighed what that cost: someone on the iPhone and the Mac connected
 /// every keyed account twice. A key you PASTE now syncs through iCloud
@@ -25,7 +25,7 @@ import Security
 /// An allowlist, not a denylist: a credential nobody classified stays on the
 /// device, which costs a second paste rather than shipping a session cookie.
 ///
-/// **Storage policy for what stays (prd §277, 2026-08-02).** An item that
+/// **Storage policy for what stays (2026-08-02).** An item that
 /// does not sync is `…ThisDeviceOnly` and explicitly non-synchronizable. Both
 /// matter, and they stop different things:
 ///
@@ -63,7 +63,7 @@ enum TokenVault {
         ]
     }
 
-    /// The policy for a key that syncs (prd §1162). A synchronizable item
+    /// The policy for a key that syncs. A synchronizable item
     /// cannot be `ThisDeviceOnly`, so it is plain `AfterFirstUnlock` — still
     /// readable while the screen is locked, which is when bridges sync.
     ///
@@ -84,7 +84,7 @@ enum TokenVault {
     }
 
     /// The application identifier both platforms are signed with — the one
-    /// keychain group the iPhone and the Mac can both read (prd §1162).
+    /// keychain group the iPhone and the Mac can both read.
     static let sharedAccessGroup = "35428TQK3S.com.casberi.app"
 
     /// Add `query`; if the named group is refused (`errSecMissingEntitlement`,
@@ -101,11 +101,11 @@ enum TokenVault {
         return SecItemAdd(bare as CFDictionary, nil)
     }
 
-    /// Whether this item reaches the person's other devices (prd §1162).
+    /// Whether this item reaches the person's other devices.
     static func syncs(_ key: String) -> Bool { syncedKeys.contains(key) }
 
-    /// Bridges whose key stays on this device. SimpleFIN's Access URL stays
-    /// (prd §1663): the bridge allows about
+    /// Bridges whose key stays on this device. SimpleFIN's Access URL stays:
+    /// the bridge allows about
     /// 24 reads a day per token, and two devices sharing one would spend it
     /// twice and get it turned off. Each device claims its own token.
     static let localTokenBridges: Set<TokenBridge> = [.simplefin]
@@ -120,7 +120,7 @@ enum TokenVault {
         return keys
     }()
 
-    /// The key, THIS DEVICE'S OWN COPY FIRST (prd §1162). A key pasted before
+    /// The key, THIS DEVICE'S OWN COPY FIRST. A key pasted before
     /// §1162 keeps its device-only copy beside the synced one
     /// (`migrateToSynced` never deletes it), and two devices may each have
     /// held a different key for one app — a work account here, a personal one
@@ -151,7 +151,7 @@ enum TokenVault {
         items().map { Set($0.compactMap { $0[kSecAttrAccount as String] as? String }) }
     }
 
-    /// Bumped by EVERY write below (prd §628), so a reader that memoises a
+    /// Bumped by EVERY write below, so a reader that memoises a
     /// Keychain answer — `AgentKey.configured` — can key on it and never miss
     /// a writer. A `SecItemCopyMatching` is an IPC round trip to securityd,
     /// and three sheet bodies were making one (or eight) per body evaluation.
@@ -159,10 +159,10 @@ enum TokenVault {
     /// foreground sweep bumps it too (`noteArrivals`).
     nonisolated(unsafe) static var generation = 0
 
-    /// A synced key may have arrived since the last look (prd §1162).
+    /// A synced key may have arrived since the last look.
     static func noteArrivals() { generation += 1 }
 
-    /// Store a key. **A replace UPDATES in place** (prd §1162): a delete
+    /// Store a key. **A replace UPDATES in place**: a delete
     /// followed by an add reaches the other device as two changes, and one
     /// sweep landing between them reads the key as removed and drops the seat
     /// — losing its pause and its health record when the add arrives as a new
@@ -209,7 +209,7 @@ enum TokenVault {
     /// ruling 2026-07-13: delete THINGS and delete ACCESS are two verbs).
     /// One service-wide delete, so every current and future token, key, and
     /// mail password is covered without an enumeration to forget. Synced keys
-    /// go from every device (prd §1162).
+    /// go from every device.
     static func deleteAll() {
         generation += 1
         let query: [String: Any] = [
@@ -302,7 +302,7 @@ enum TokenVault {
     }
 
     /// Carry every pasted key stored device-only by an earlier build into
-    /// iCloud Keychain (prd §1162), so a key pasted before this build reaches
+    /// iCloud Keychain, so a key pasted before this build reaches
     /// the other device too — without it, only keys pasted from now on would.
     ///
     /// **It COPIES and never deletes.** Synchronizability is part of an

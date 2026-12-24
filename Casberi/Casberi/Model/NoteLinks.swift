@@ -84,7 +84,7 @@ extension NoteLinks {
 }
 
 // The INVERSE graph — which landed notes link TO this one — shipped here
-// 2026-08-06 and retired 2026-08-08 (prd §340), superseded by
+// 2026-08-06 and retired 2026-08-08, superseded by
 // `ThingLinksSource.ties`/`ThingLinks.pointingAt`: the same wikilink read,
 // generalized so it answers for any thing rather than only an Obsidian note,
 // and joined with the mention edge on one shelf ("Points at this") instead of

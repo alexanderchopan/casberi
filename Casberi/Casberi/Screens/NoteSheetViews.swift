@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// THE NOTE SHEET'S THREE ANATOMIES (prd §366, 2026-08-12).
+/// THE NOTE SHEET'S THREE ANATOMIES (2026-08-12).
 ///
 /// Every view here is FLAT BY LAW — plain stacks, no generic `Widget`/`Row`
 /// mount (the first-frame render-depth lesson, paid three times).
@@ -45,14 +45,14 @@ struct NoteProse: View {
     /// the sheet always passes one — a tinted word that does nothing is the
     /// dead control the honesty law bans.
     var onWikilink: ((String) -> Void)?
-    /// Does the body carry checklist items (prd §982)? A note kept here, and
+    /// Does the body carry checklist items? A note kept here, and
     /// every markdown body (`- [ ]` is a task in every markdown reader).
     var tasks: Bool = false
     /// Tick or untick the item at this ordinal. nil draws the items as
     /// facts — a vault's list is the vault's to tick, and a locked note's
     /// words are read-only while it is open.
     var onToggleTask: ((Int) -> Void)?
-    /// When the item at an ordinal rings (prd §1022), and what a hold on it
+    /// When the item at an ordinal rings, and what a hold on it
     /// does; both nil for every body but a note of yours.
     var taskWhen: ((Int) -> String?)?
     var onHoldTask: ((Int) -> Void)?
@@ -69,7 +69,7 @@ struct NoteProse: View {
     /// code fence starts drawing correctly in one room and as prose in the
     /// other.
     var tier: DSTextStyle = .reading20
-    /// Keep a passage out of a paragraph (prd §1020): set by a reading page,
+    /// Keep a passage out of a paragraph: set by a reading page,
     /// never by a note of yours.
     @Environment(\.keepPassage) private var keepPassage
     /// The ink the prose is set in (2026-08-21).
@@ -167,7 +167,7 @@ struct NoteProse: View {
         case .paragraph(let text):
             if let keepPassage, !markdown, !wikilinks {
                 // A page that offers Keep draws its paragraphs in the text
-                // view that carries it (prd §1020), in the same rung.
+                // view that carries it, in the same rung.
                 KeepableText(text: text, tier: tier, ink: ink, onKeep: keepPassage)
             } else {
                 prose(text)
@@ -224,7 +224,7 @@ struct NoteProse: View {
     }
 
     /// A plain body with its `[[links]]` drawn as links and nothing else read
-    /// as markdown (prd §982). The target and alias split exactly as
+    /// as markdown. The target and alias split exactly as
     /// `NoteSheet.markdownWithWikilinks` splits them, so a tap resolves the
     /// same title the vault path would.
     static func wikiRendered(_ text: String) -> AttributedString {
@@ -271,8 +271,8 @@ struct NoteProse: View {
         var body = text
         if wikilinks { body = NoteSheet.markdownWithWikilinks(body) }
         guard markdown else {
-            // A note kept here is not markdown, but its `[[links]]` are
-            // (prd §982): only those become links, and every other
+            // A note kept here is not markdown, but its `[[links]]` are:
+            // only those become links, and every other
             // character stays exactly as it was typed.
             if wikilinks { return Text(Self.wikiRendered(text)) }
             return Text(ProseLinks.rendered(body))
@@ -299,7 +299,7 @@ struct NoteProse: View {
 /// person made.
 ///
 /// Not chips-as-controls: these are what the note SAYS it is about. Tapping
-/// one is the tag filter's job and the tag filter is the agent's (§269), so
+/// one is the tag filter's job and the tag filter is the agent's, so
 /// nothing here is a button and nothing here is dead.
 struct NoteTagFlow: View {
     let tags: [String]
@@ -307,7 +307,7 @@ struct NoteTagFlow: View {
     var body: some View {
         FlowLayout(spacing: DS.Space.s2) {
             ForEach(tags, id: \.self) { tag in
-                // A fact, never a control: `DSStamp` (prd §746).
+                // A fact, never a control: `DSStamp`.
                 DSStamp(word: tag)
             }
         }
@@ -334,7 +334,7 @@ struct NoteGraphCounts: View {
     let linkedFrom: Int
 
     var body: some View {
-        // Two figures on no plate, air between them (prd §782).
+        // Two figures on no plate, air between them.
         HStack(alignment: .top, spacing: DS.Space.s4) {
             cell(linksOut, String(localized: "links out"))
             cell(linkedFrom, String(localized: "notes link here"))
@@ -409,7 +409,7 @@ struct NoteSameDayShelf: View {
     }
 
     @ViewBuilder private func thumb(_ thing: Thing) -> some View {
-        if let size = StoredPixels.probe(thing) {   // decoded once, off main — prd §626
+        if let size = StoredPixels.probe(thing) {   // decoded once, off main
             StoredPicture(thing, size: size) { image in
                 Image(uiImage: image).resizable().scaledToFill()
             }
@@ -426,7 +426,7 @@ struct NoteSameDayShelf: View {
 
 // MARK: - How it landed
 
-/// The block that replaced the spec table on a note sheet (prd §366).
+/// The block that replaced the spec table on a note sheet.
 ///
 /// The table's whole contribution to a note was one row reading `From —
 /// written by you`, in its own card, behind an 80pt label column. It said less
@@ -440,7 +440,7 @@ struct NoteSameDayShelf: View {
 ///   ruling, one category over).
 /// - **No glyphs on the numbers.** The noun is written out under each, where
 ///   it reads correctly at any Dynamic Type size.
-/// - **No bars, no trend, no delta.** A reading, never news (§223). The
+/// - **No bars, no trend, no delta.** A reading, never news. The
 ///   tripwire: the moment this grows a "+120 words since Tuesday" line it has
 ///   become the tally the module doctrine bans.
 /// - **A measurement we cannot make has no cell**, and one we can only bound
@@ -486,7 +486,7 @@ struct NoteReceptionCard: View {
 
 // MARK: - The entry's own photograph
 
-/// A journal entry's picture (prd §399, 2026-08-17).
+/// A journal entry's picture (2026-08-17).
 ///
 /// §398 landed the two journal exports' photographs — Day One's `photos/`,
 /// Apple Journal's `Resources/` — as the same `previewImageData` thumbnail
@@ -518,7 +518,7 @@ struct NoteEntryPhoto: View {
                 // honours `redactionReasons` — a private photograph at this size
                 // surviving into the app-switcher snapshot is exactly the leak
                 // that guard exists to stop.
-                // The lead's well, as an article's picture (prd §893).
+                // The lead's well, as an article's picture.
                 PhotoWell(thing: thing, size: nil)
                     .frame(height: DSRoomChassis.sheetArtHeight)
                     .frame(maxWidth: .infinity)
@@ -536,8 +536,7 @@ struct NoteEntryPhoto: View {
 
 // MARK: - The same date, in other years
 
-/// What you wrote on this date in the other years you kept this journal
-/// (prd §399).
+/// What you wrote on this date in the other years you kept this journal.
 ///
 /// The room's anniversary answers TODAY's date; this answers the ENTRY's, which
 /// is the reading a journal is opened for. A year leads each row because the
@@ -587,7 +586,7 @@ struct NoteOtherYearsList: View {
 
 // MARK: - The entry before, and the entry after
 
-/// The two doors that make a journal readable AS a journal (prd §399).
+/// The two doors that make a journal readable AS a journal.
 ///
 /// A journal is a sequence and the sheet dead-ended, so reading three
 /// consecutive days meant sheet, close, scroll, sheet, three times over. These
@@ -640,7 +639,7 @@ struct WalkDoors: View {
                     .frame(maxWidth: .infinity, alignment: trailing ? .trailing : .leading)
                     if trailing { chevron(systemImage) }
                 }
-                // A door on no plate (prd §782): the chevron and the whole-width
+                // A door on no plate: the chevron and the whole-width
                 // target say it opens; 44pt tall like every row.
                 .frame(maxWidth: .infinity, minHeight: DSFeed.headHeight)
                 .contentShape(Rectangle())
@@ -667,7 +666,7 @@ struct WalkDoors: View {
     }
 }
 
-// MARK: - Checklist (prd §982)
+// MARK: - Checklist
 
 /// One checklist item: Apple Notes' circle, and the words beside it.
 ///
@@ -683,7 +682,7 @@ struct NoteTaskRow: View {
     let text: Text
     let tier: DSTextStyle
     let onToggle: (() -> Void)?
-    /// When the item rings (prd §1022), at its trailing edge; nil draws none.
+    /// When the item rings, at its trailing edge; nil draws none.
     var when: String? = nil
     /// A hold on the item — Remind me. nil for a list that is a fact.
     var onHold: (() -> Void)? = nil

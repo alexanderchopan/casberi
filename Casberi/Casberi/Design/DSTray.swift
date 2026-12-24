@@ -14,7 +14,7 @@ import UIKit
 /// `.fileImporter`, `.confirmationDialog`, etc. to the `DSTray`.
 struct DSTray<Content: View>: View {
     /// The air under a tray's content. A body that must reach the sheet's
-    /// edge (Move's open list, prd §1616 item 5) steps past it by this much.
+    /// edge (Move's open list) steps past it by this much.
     static var bottomPadding: CGFloat { DS.Space.s6 }
 
     let title: String
@@ -31,19 +31,19 @@ struct DSTray<Content: View>: View {
     /// its natural size instead of clipping at a hard ceiling.
     var detents: Set<PresentationDetent>?
     /// The title in the brand pink, as a place's title row wears it (prd
-    /// §1227: Data, opened from Settings, reads like Settings).
+    /// Data, opened from Settings, reads like Settings).
     var brandTitle: Bool = false
     /// The body is its own `ScrollView` with a field pinned under it (the
     /// find trays' shape). Pushed in a pane it must NOT be wrapped in a second
     /// scroller: the inner one then grows to its whole list and the field
-    /// lands under the last row, off screen (prd §1292, the Track tray
+    /// lands under the last row, off screen (the Track tray
     /// opened inside Sources).
     var scrollsItself: Bool = false
     /// No title row: the content's own first line is its head (Move's verbs,
     /// prd §1442). The Mac's Done stays, on a row of its own.
     var titled: Bool = true
     /// The detent the caller moves, for a tray that grows when its content
-    /// does (Move's choices, prd §1442). Nil keeps the sheet's own.
+    /// does (Move's choices). Nil keeps the sheet's own.
     var selection: Binding<PresentationDetent>? = nil
     /// The content stands on the home indicator's line, with no 24pt under
     /// it: Move's Deck, whose foot is its last row and whose list wants the
@@ -79,7 +79,7 @@ struct DSTray<Content: View>: View {
     /// phone tray gains no second control.
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dsInPane) private var inPane
-    /// The page it was pushed from, on the phone's pages (prd §1321): the
+    /// The page it was pushed from, on the phone's pages: the
     /// title reads "Sources · Data", the grey word going back.
     @Environment(\.dsTitleBack) private var titleBack
 
@@ -163,7 +163,7 @@ struct DSTray<Content: View>: View {
             HStack(alignment: .firstTextBaseline, spacing: DS.Space.s3) {
                 Text(LocalizedStringKey(title))
                     // The page's title rung since 2026-12-24; it was the head
-                    // rung (§532, `heading40`), twice a page's own name.
+                    // rung (`heading40`), twice a page's own name.
                     .dsText(DSRoomTitleRow.rung)
                     .foregroundStyle(brandTitle ? DS.headInk : DS.textPrimary)
                     .multilineTextAlignment(.leading)
@@ -176,7 +176,7 @@ struct DSTray<Content: View>: View {
                 // See `dismiss` above. The measurement is unchanged: this sits
                 // on the title's own line and the title still reports its own
                 // height, so `titleOverflow` reads exactly what it did before.
-                // Not in the Accounts pane (prd §876): nothing was presented,
+                // Not in the Accounts pane: nothing was presented,
                 // so there is nothing to dismiss — the seat's Back closes it.
                 if !inPane {
                     Spacer(minLength: DS.Space.s3)
@@ -240,7 +240,7 @@ struct DSTray<Content: View>: View {
         // choosing between two nearly-equal heights on open.
         // …and the Mac twin of that line, because the line above does NOTHING
         // there (2026-08-20). See `dsSizedSheet`.
-        // THE CORNER UIKIT DRAWS FOR US (prd §560, 2026-09-01). `DS.Radius`'s
+        // THE CORNER UIKIT DRAWS FOR US (2026-09-01). `DS.Radius`'s
         // own `presentedSheet` doc argues this for "the most-opened surface in
         // the app" and it had reached exactly three sheets — the reading
         // three, which spell it by hand — while all 26 trays took whatever the
@@ -278,7 +278,7 @@ struct DSTray<Content: View>: View {
         // every tray in this app is a `DSTray`, so one line covers all of them
         // and a tray built tomorrow can't be born silent.
         // The presentation half, only when the tray IS the presentation: a
-        // tray pushed inside another sheet (prd §1238) or drawn in a pane
+        // tray pushed inside another sheet or drawn in a pane
         // must not set the HOST sheet's detents, or the whole sheet shrinks
         // to the pushed tray's height.
         .modifier(DSTrayPresentation(active: !inPane,
@@ -298,7 +298,7 @@ struct DSTray<Content: View>: View {
                 .background(DS.surfaceSheet.ignoresSafeArea())
                 .dsColorScheme()
         } else if inPane {
-            // A PAGE, not a sheet (prd §876): the Accounts pane gives the
+            // A PAGE, not a sheet: the Accounts pane gives the
             // tray a column of its own, so its height is the column's and
             // the body scrolls there. The presentation modifiers above are
             // inert outside a presentation; the ground is the pane's.
@@ -566,13 +566,13 @@ extension EnvironmentValues {
 
 
 extension EnvironmentValues {
-    /// True for a surface drawn in the Accounts pane rather than presented
-    /// (prd §876). A tray there drops its Done and scrolls as a page; a nav
+    /// True for a surface drawn in the Accounts pane rather than presented.
+    /// A tray there drops its Done and scrolls as a page; a nav
     /// sheet drops its toolbar exit. One flag, set once by `SettingsPageView`.
     @Entry var dsInPane: Bool = false
 }
 
-/// The page a pushed page came from, named first in its title (prd §1321).
+/// The page a pushed page came from, named first in its title.
 struct DSTitleBack {
     let word: String
     let action: () -> Void

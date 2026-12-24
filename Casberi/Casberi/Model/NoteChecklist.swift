@@ -1,6 +1,6 @@
 import Foundation
 
-/// A note's CHECKLIST (prd §982, 2026-09-28) — the one piece of structure the
+/// A note's CHECKLIST (2026-09-28) — the one piece of structure the
 /// note sheet writes, because a list of things to do is the most common note
 /// anybody jots, and Apple Notes' checklist is the one format people reach for
 /// in it.
@@ -15,8 +15,8 @@ import Foundation
 /// **Ticking an item is the one write a kept note takes.** §26 rules that a
 /// note is captured whole and never edited. A tick is not an edit of the
 /// words — it is the state of the list, the way a pin is the state of a row —
-/// and a checklist you cannot tick is a list with its only verb missing
-/// (§83). `toggled(_:ordinal:)` flips exactly one marker and leaves every
+/// and a checklist you cannot tick is a list with its only verb missing.
+/// `toggled(_:ordinal:)` flips exactly one marker and leaves every
 /// character of the words where it was.
 ///
 /// Foundation-only, so `note-checklist-selftest.sh` compiles it whole.
@@ -25,17 +25,17 @@ enum NoteChecklist {
     /// The circle the field draws for an item (U+25CB), and a space.
     static let editorMark = "\u{25CB} "
     /// A ticked item in the field (U+25C9), when a kept list is opened to be
-    /// edited (prd §981): its tick survives the edit.
+    /// edited: its tick survives the edit.
     static let doneEditorMark = "\u{25C9} "
     static let openMark = "- [ ] "
     static let doneMark = "- [x] "
-    /// A bullet in the field (prd §1099): `- ` or `* ` typed at the start of
+    /// A bullet in the field: `- ` or `* ` typed at the start of
     /// a line becomes `• `, as Apple Notes turns a dash into a list. The note
     /// keeps it as markdown's `- `.
     static let bulletMark = "\u{2022} "
     static let keptBullet = "- "
 
-    // MARK: - Bullets and numbers (prd §1099)
+    // MARK: - Bullets and numbers
 
     /// A line's bullet words, or nil when it is not a bullet — in either
     /// spelling (`• ` in the field, `- ` / `* ` kept), never a task.
@@ -100,7 +100,7 @@ enum NoteChecklist {
         return text
     }
 
-    /// Whether this tick finished the list (prd §1193): every item of a list
+    /// Whether this tick finished the list: every item of a list
     /// of two or more is done now, and was not before. One tick, one moment.
     static func finished(before: String, after: String) -> Bool {
         guard let now = progress(after), now.total >= 2, now.done == now.total else { return false }
@@ -124,7 +124,7 @@ enum NoteChecklist {
     static func plain(_ line: String) -> String {
         if let t = task(line) { return t.text }
         if let words = bullet(line) { return words.trimmingCharacters(in: .whitespaces) }
-        // A heading's or a quote's mark is markdown's, not its words (§1100).
+        // A heading's or a quote's mark is markdown's, not its words.
         let opened = line.trimmingCharacters(in: .whitespaces)
         for mark in ["# ", "> "] where opened.hasPrefix(mark) {
             return String(opened.dropFirst(mark.count)).trimmingCharacters(in: .whitespaces)
@@ -145,7 +145,7 @@ enum NoteChecklist {
         draft.components(separatedBy: "\n").compactMap { line -> String? in
             let lead = line.prefix(while: { $0 == " " })
             let body = line.dropFirst(lead.count)
-            // A bullet keeps as markdown's dash (prd §1099); an empty one is
+            // A bullet keeps as markdown's dash; an empty one is
             // dropped, like an empty item.
             if body.hasPrefix(bulletMark) || body == "\u{2022}" {
                 let words = body.dropFirst(1).trimmingCharacters(in: .whitespaces)
@@ -161,7 +161,7 @@ enum NoteChecklist {
         .joined(separator: "\n")
     }
 
-    /// A kept note opened to be edited (prd §981): its `- [ ]` and `- [x]`
+    /// A kept note opened to be edited: its `- [ ]` and `- [x]`
     /// items back into the field's circles, so the list reads as a list
     /// while it is changed and keeps its ticks when it is kept again.
     static func editable(_ text: String) -> String {
@@ -195,7 +195,7 @@ enum NoteChecklist {
         return draft + "\n" + editorMark
     }
 
-    /// The page's tick (prd §1099): a note opened on its page draws its items
+    /// The page's tick: a note opened on its page draws its items
     /// as circles you tick before you type, and the tick flips the
     /// `ordinal`-th item of the DRAFT (counted from 0) between `○ ` and `◉ `,
     /// every other character left where it was. The draft is kept the way
@@ -231,7 +231,7 @@ enum NoteChecklist {
     static func continued(old: String, new: String) -> String? {
         guard new.count == old.count + 1, new.hasSuffix("\n"), new.hasPrefix(old) else { return nil }
         let lines = old.components(separatedBy: "\n")
-        // A bullet or a numbered line continues the same way (prd §1099):
+        // A bullet or a numbered line continues the same way:
         // the next line takes the next mark, and Return on an empty one ends
         // the list.
         if let last = lines.last {
@@ -268,7 +268,7 @@ enum NoteChecklist {
     }
 }
 
-/// THE EDITOR'S LIST RULES, AT THE CURSOR (prd §1100). `NoteChecklist`'s
+/// THE EDITOR'S LIST RULES, AT THE CURSOR. `NoteChecklist`'s
 /// writing half acts on the LAST line, because a SwiftUI `TextField` never
 /// says where its cursor is; the note's editor is a `UITextView` now, so each
 /// rule here takes the text and the cursor (a UTF-16 offset, as UIKit counts)
@@ -287,7 +287,7 @@ enum NoteEditing {
         var length: Int = 0
     }
 
-    // MARK: - Formatting, for someone who never types markdown (prd §1101)
+    // MARK: - Formatting, for someone who never types markdown
 
     /// The inline marks the Aa key writes: markdown's, so the note reads the
     /// same in Obsidian, a share and the agent.
@@ -596,7 +596,7 @@ enum NoteEditing {
 extension NoteChecklist {
     /// A kept note's `ordinal`-th task ticked or unticked, then sunk to the
     /// foot of its run (or raised above the run's first ticked item) — the
-    /// box's tick (prd §1100), the same rule the editor's tick keeps.
+    /// box's tick, the same rule the editor's tick keeps.
     static func toggledSinking(_ text: String, ordinal: Int) -> String {
         let lines = text.components(separatedBy: "\n")
         var seen = 0

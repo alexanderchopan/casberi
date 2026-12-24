@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ONE DRAWN PICTURE PER DEMO SUBJECT, AND NOTHING SHIPPED THAT NOTHING DRAWS (prd §890).
+"""ONE DRAWN PICTURE PER DEMO SUBJECT, AND NOTHING SHIPPED THAT NOTHING DRAWS.
 
 Every picture the furnished demo showed was one of four bundled football
 photographs: `DemoSeedAll.art(n)` returned `sample:demo-shot-\\((n % 4) + 1)`
@@ -113,7 +113,7 @@ def audit(table: dict, assets: dict, seed: str) -> list:
     for m in re.finditer(r"\b(art|pixels)\(\s*([^\"\s)][^)]*)\)", code):
         if not re.search(r"\d|%|^\s*[ijn]\s*$", m.group(2)):
             continue
-        out.append(f"{m.group(1)}({m.group(2)}) takes an index, not a key — the n % 4 cycle (prd §890)")
+        out.append(f"{m.group(1)}({m.group(2)}) takes an index, not a key — the n % 4 cycle")
 
     # (5) the bundle budget
     total = 0

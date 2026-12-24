@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi row-window self-test — the bound that keeps a long list from costing
-# a sheet drag ten seconds of wall clock (prd §657, build 539's watchdog):
+# a sheet drag ten seconds of wall clock (build 539's watchdog):
 #
 #   Casberi/Casberi/Model/RowWindow.swift
 #   Casberi/Casberi/Screens/AccountPage.swift
@@ -15,7 +15,7 @@
 # What can be proven here is the arithmetic and the wiring:
 #
 #   · the slice never hands out more than the budget
-#   · the opener is drawn when and only when rows were held back (§83: a
+#   · the opener is drawn when and only when rows were held back (a
 #     control that reveals nothing is a dead control)
 #   · a step opens exactly one more screenful, and the growth stays linear
 #   · the account page draws THROUGH the window, not around it
@@ -29,7 +29,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 WINDOW="Casberi/Casberi/Model/RowWindow.swift"
-# FeedScreen is split across files (prd §718). Checks read the room as ONE text,
+# FeedScreen is split across files. Checks read the room as ONE text,
 # so a guard can neither fail nor pass because its code moved next door.
 FEED_DIR="$(mktemp -d -t feedscreen)"
 FEED="$FEED_DIR/FeedScreen.swift"
@@ -41,7 +41,7 @@ done
 
 # --- drift guards -----------------------------------------------------------
 
-# --- the account-page chassis (prd §710) ------------------------------------
+# --- the account-page chassis ------------------------------------
 # The SECOND surface of build 539's class, and the one that reaches 55 screens
 # at once: every account page is a `List` inside `MainSurface`'s one
 # `.sheet(item: $route.connectForm)`, so a finger can drag it, and the roster
@@ -56,7 +56,7 @@ sed -E 's://.*$::' "$ACCOUNT" > "$ASTRIPPED"
 trap 'rm -f "$ASTRIPPED"' EXIT
 
 grep -q 'RowWindow.slice(active + quiet, steps: windowSteps)' "$ACCOUNT" \
-  || { echo "✗ the account page no longer slices its roster through RowWindow — all 55 pages are unbounded inside a draggable sheet again (prd §710)"; exit 1; }
+  || { echo "✗ the account page no longer slices its roster through RowWindow — all 55 pages are unbounded inside a draggable sheet again"; exit 1; }
 grep -q 'ForEach(drawnActive)' "$ACCOUNT" \
   || { echo "✗ the account page's active half no longer draws the window's own rows"; exit 1; }
 grep -q 'ForEach(drawnQuiet)' "$ACCOUNT" \
@@ -75,7 +75,7 @@ grep -q 'onAppear.*windowSteps' "$ASTRIPPED" \
 # The header counts are TOTALS. A count that shrank to the window would hide
 # what was held back, on the one row a person reads to learn how many they follow.
 grep -qF 'AccountPageShape.watchingLabel(rows.filter(\.watched).count)' "$ACCOUNT" \
-  || { echo "✗ Watching · N no longer counts the whole roster — a window's own count is not the fact that row states (§83)"; exit 1; }
+  || { echo "✗ Watching · N no longer counts the whole roster — a window's own count is not the fact that row states"; exit 1; }
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"; rm -f "$ASTRIPPED"' EXIT
@@ -105,7 +105,7 @@ check("each step opens exactly one more screenful",
 check("a step really draws what its budget promises",
       RowWindow.slice(thousand, steps: 3).shown.count == 120)
 
-// 3. The opener is drawn when and only when something was held back (§83).
+// 3. The opener is drawn when and only when something was held back.
 check("a short list draws every row", RowWindow.slice([1, 2, 3], steps: 0).shown.count == 3)
 check("…and offers no opener", !RowWindow.slice([1, 2, 3], steps: 0).more)
 let exact = Array(0..<RowWindow.rowTarget)

@@ -189,7 +189,7 @@ def ref_family(ref):
 #
 # A source the demo seeds but no bridge lands (`You`) has no bridge opinion to
 # disagree with; that is the app's own capture path. "Voice" left with its
-# source (prd §972).
+# source.
 KNOWN_NO_BRIDGE_KIND = {"You", "Contacts"}
 
 
@@ -351,13 +351,13 @@ DISPLAY_FIELDS = {
 # not fake.
 KNOWN_HONEST_ABSENCE = {
     # Snapchat's saved chats are both people's words; the export carries no
-    # engagement counts at all (§246).
+    # engagement counts at all.
     "Snapchat": {"likeCount", "repostCount", "replyCount"},
     # An Instagram SAVE is a handle and a timestamp and nothing else —
-    # measured against four independent parsers (§245).
+    # measured against four independent parsers.
     "Instagram": {"postText", "summary", "likeCount", "replyCount", "repostCount"},
     # Peer stamps no money: the amount is prose in a title and the token
-    # differs per fill, so a summed figure would add USDC to ETH (§311).
+    # differs per fill, so a summed figure would add USDC to ETH.
     "Peer": {"priceValue", "priceCurrency"},
 }
 

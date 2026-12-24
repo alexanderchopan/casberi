@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Casberi background-launch audit (prd §642, 2026-09-07) — the shell is not
+"""Casberi background-launch audit (2026-09-07) — the shell is not
 BUILT for a scene connected in the background, and every door that could hide
 that fact is checked.
 

@@ -1,23 +1,23 @@
 import SwiftUI
 
-/// The one head the thing sheets share (prd §892): a face, the name of who or
+/// The one head the thing sheets share: a face, the name of who or
 /// what it is from, the day in the divider's pink on the name's line, and a
 /// quiet line under it saying what it is. The post, money and devnet-event
-/// heads (§884, §887, §891) drew this shape on their own; the kinds after them
+/// heads drew this shape on their own; the kinds after them
 /// compose it from here, so the next one cannot drift.
 ///
-/// **The day is the divider's word** (`FeedScreen.dayWord`, §882) — never an
+/// **The day is the divider's word** (`FeedScreen.dayWord`) — never an
 /// age — and this is its only brand ink (`day-divider-audit.py` check 5).
 struct SheetPartyHead<Face: View>: View {
     let name: String
     let day: Date?
     let line: String?
-    /// The clock beside the day (prd §1397); off where the day is the fact.
+    /// The clock beside the day; off where the day is the fact.
     var clock: Bool = true
-    /// **MONEY IS CENTRED, READING IS LEFT (prd §1740, amends §1397).** A
+    /// **MONEY IS CENTRED, READING IS LEFT (amends §1397).** A
     /// purchase, a chart and a review keep the centred head the money sheets
     /// wear; everything read in the Feed leads from the rows' left edge, as a
-    /// post, a song and a video already do (§1650, §1651).
+    /// post, a song and a video already do.
     var centered: Bool = false
     /// The face's door, where it has one (a person's profile, a room).
     var onFace: (() -> Void)? = nil
@@ -82,11 +82,11 @@ struct SheetPartyHead<Face: View>: View {
         .lineLimit(1)
     }
 
-    /// **CENTRED, THREE THINGS (prd §1397, user: "give mail, post, event,
+    /// **CENTRED, THREE THINGS (user: "give mail, post, event,
     /// contact and the other thing sheets the same centred head").** The
     /// face at `DS.Face.sheet`, the name at the head rung, one grey line —
     /// what it is and when, the day in the divider's ink with the clock
-    /// beside it — as the money sheet's head stands (§1396). The title row
+    /// beside it — as the money sheet's head stands. The title row
     /// and the box that stood over every other kind said the name twice.
     private var centredBody: some View {
         VStack(spacing: DS.Space.s3) {
@@ -106,7 +106,7 @@ struct SheetPartyHead<Face: View>: View {
     }
 }
 
-/// WHEN, under a moment's title (prd §892) — the event sheet drew none of it.
+/// WHEN, under a moment's title — the event sheet drew none of it.
 ///
 /// `contentShown` has excluded `.event` since the "When" row was retired
 /// (2026-08-12), on the promise that the content view spoke for the clock; the
@@ -122,7 +122,7 @@ struct MomentSheetBlock: View {
     var overdue = false
     var isReminder = false
     var facts: [ThingFact] = []
-    /// Which half draws (prd §1179): the clock in a sheet's card, the fact
+    /// Which half draws: the clock in a sheet's card, the fact
     /// rows under its tiles, or both where no card stands.
     enum Part { case whole, box, rows }
     var part: Part = .whole
@@ -132,7 +132,7 @@ struct MomentSheetBlock: View {
     /// ("Staked HYPE unlocks" — the line is just the day and the hour).
     enum DueWord { case due, ends, on }
     var dueWord: DueWord = .due
-    /// Under the centred head (prd §1397): the clock stands in the middle.
+    /// Under the centred head: the clock stands in the middle.
     var centered: Bool = false
 
     /// Inside the card the well gives the inset; outside, the lead's column.
@@ -172,7 +172,7 @@ struct MomentSheetBlock: View {
         VStack(alignment: centered ? .center : .leading, spacing: 0) {
             if part != .rows { clock.multilineTextAlignment(centered ? .center : .leading) }
             if part != .box, !rows.isEmpty {
-                // Rows in the lead's column, no card (prd §1381, §1386).
+                // Rows in the lead's column, no card.
                 FactRows(facts: rows)
                     .padding(.horizontal, DSRoomChassis.leadInset)
                     .padding(.top, part == .rows ? 0 : DS.Space.s4)
@@ -186,7 +186,7 @@ struct MomentSheetBlock: View {
 
     @ViewBuilder private var clock: some View {
             if !metrics.isEmpty {
-                // A run is its distance first (prd §365), the clock beneath.
+                // A run is its distance first, the clock beneath.
                 HStack(alignment: .top, spacing: DS.Space.s6) {
                     ForEach(metrics) { metric in
                         VStack(alignment: .leading, spacing: 2) {
@@ -223,7 +223,7 @@ struct MomentSheetBlock: View {
     }
 
     /// "Due Tuesday 12:00 PM", "Overdue · Today 3:38 AM", "Ends Oct 20" —
-    /// the one day word (`FeedScreen.dayWord`, prd §1359) and the clock,
+    /// the one day word (`FeedScreen.dayWord`) and the clock,
     /// never a long weekday with its month, day and year (sheet sweep,
     /// 2026-10-16). An offer ends on a DAY; its clock is the feed's hour.
     private var dueLine: String {

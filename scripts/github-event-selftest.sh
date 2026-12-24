@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi GitHub event-shape self-test — the SHIPPED pure logic behind what a
-# GitHub events row SAYS (prd §909, 2026-09-24):
+# GitHub events row SAYS (2026-09-24):
 #
 #   Casberi/Casberi/Model/GitHubEventShape.swift
 #     — row(type:repo:payload:)  (the title, the page a tap opens, the words)
@@ -41,7 +41,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 SHAPE="Casberi/Casberi/Model/GitHubEventShape.swift"
-# The one title seam (prd §915): a row's title is `object — qualifier`.
+# The one title seam: a row's title is `object — qualifier`.
 SEAM="Casberi/Casberi/Model/TitleSeam.swift"
 for f in "$SHAPE"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
@@ -77,7 +77,7 @@ func pr(_ action: String, merged: Bool? = nil, mergedAt: String? = nil,
 // ── pull requests — the title, the door, the words ─────────────────────────
 print("PullRequestEvent — the pull request itself, not the repo")
 let opened = row("PullRequestEvent", pr("opened"))
-// The pull request is the OBJECT (prd §915): its title leads, and the verb
+// The pull request is the OBJECT: its title leads, and the verb
 // and the repo are the qualifier after the seam, drawn on the row's line.
 check("the title leads, then the verb and the repo after the seam",
       opened?.title == "Fix the flaky test — Opened · o/r")

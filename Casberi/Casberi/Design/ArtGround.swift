@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A cover's colour for a sheet's ground (prd §1650): the song's and the
+/// A cover's colour for a sheet's ground: the song's and the
 /// episode's sheets stand on it, as Apple Music's album page does.
 @MainActor
 enum ArtGround {
@@ -14,10 +14,10 @@ enum ArtGround {
         return deepened(hue: h, saturation: s)
     }
 
-    /// A MARK's colour for a money sheet's ground (prd §1655): a logo, an
+    /// A MARK's colour for a money sheet's ground: a logo, an
     /// avatar or an app icon is flat colour over black or white, so its
     /// average is a colour it does not have (Netflix's black icon read
-    /// maroon, §1649 item 2). The neutral pixels are set aside and the
+    /// maroon). The neutral pixels are set aside and the
     /// largest hue among the rest is the colour; a mark that is mostly
     /// neutral gives nil and the ink stays.
     static func markColor(from image: UIImage) -> Color? {
@@ -68,7 +68,7 @@ enum ArtGround {
 }
 
 /// A page that knows its ground hands it up to the sheet that paints it
-/// (the subscription page, prd §1655): the page sits inside the scroll,
+/// (the subscription page): the page sits inside the scroll,
 /// the ground belongs behind it.
 struct ArtGroundPreference: PreferenceKey {
     static var defaultValue: Color? { nil }
@@ -97,7 +97,7 @@ extension View {
     }
 }
 
-/// The picture behind a money face, the one its view draws (prd §1655): an
+/// The picture behind a money face, the one its view draws: an
 /// app's bundled art, a token's mark, a person's avatar. Nil where the face
 /// is drawn, not pictured (a glyph, a monogram, an identicon, your own
 /// face): those keep the ink.
@@ -117,7 +117,7 @@ enum FaceArt {
     /// `WalletFace`'s picture: the avatar the address set, never yours.
     static func address(_ address: String) async -> UIImage? {
         guard !YourAccountDemo.isYours(address) else { return nil }
-        // The holder's card photo leads, as on the face (prd §1967).
+        // The holder's card photo leads, as on the face.
         if let held = await HolderPhotos.shared.photo(for: address) { return held }
         guard let url = WalletFace.avatar(for: address) else { return nil }
         return await picture(url)

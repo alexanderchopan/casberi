@@ -1,4 +1,4 @@
-// The private balance, checked against Ethereum itself (prd §1569a), through
+// The private balance, checked against Ethereum itself, through
 // Kohaku's verified provider (`@kohaku-eth/provider`, the Ethereum
 // Foundation's) and Colibri, the light client it wraps.
 //
@@ -188,7 +188,7 @@ export async function checkTrees(n, { notes, hash, say, now }) {
     notesUnplaced: notes.length - placed.length };
 }
 
-// The Wallet's holdings, checked against Ethereum itself (prd §1825).
+// The Wallet's holdings, checked against Ethereum itself.
 //
 // The same verified provider in Colibri's HYBRID mode: the prover hands over
 // only the block's proof, and the balance and the token's storage come from

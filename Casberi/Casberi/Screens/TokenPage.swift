@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// **ONE TOKEN PAGE (prd §2060, user, 2026-12-04, of WETH's sheet: "the send
+/// **ONE TOKEN PAGE (user, 2026-12-04, of WETH's sheet: "the send
 /// and swap buttons are so small and close to each other i feel like these
 /// token pages could be improved"; of three mocked, "Verbs at the foot").**
 /// What it is worth leads, then how much of it and where, its price, the
@@ -78,7 +78,7 @@ struct TokenPage<Places: View>: View {
                     if !line.isEmpty {
                         // Whole facts to a line, no loose dot (`DSFactLines`).
                         DSFactLines(line)
-                            .foregroundStyle(DS.textSecondary) // never a place's colour (prd §1973 item 3)
+                            .foregroundStyle(DS.textSecondary) // never a place's colour
                     }
                     // One plain line, as every Wallet page draws its chart
                     // (2026-12-15); the pill says which way (2026-12-22).
@@ -101,7 +101,7 @@ struct TokenPage<Places: View>: View {
     // MARK: - Its price
 
     /// A contract's own chart, else the coin's by name; a token nothing
-    /// prices draws none, nor a dollar, whose line is noise. The demo reaches nothing (§483): its own curve.
+    /// prices draws none, nor a dollar, whose line is noise. The demo reaches nothing: its own curve.
     @ViewBuilder private var chart: some View {
         let coin = MainnetPrices.ids[symbol.lowercased()].map { "coingecko:\($0)" }
         if YourAccountOrder.isDollarSymbol(symbol) {

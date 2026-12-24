@@ -1,6 +1,6 @@
 import Foundation
 
-/// **A CONTACT TYPED BY HAND (prd §1300, user: "people's i guess should add
+/// **A CONTACT TYPED BY HAND (user: "people's i guess should add
 /// contacts and a contact entry if they don't want to import").** People is
 /// the one list of everyone (`ContactIndex`): your contacts, the people
 /// behind your accounts, your wallet book. Someone who will not import their

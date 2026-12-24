@@ -1,8 +1,8 @@
 import Foundation
 
-/// The wallet room's SCOPE — which of its pages is on screen (prd §483).
+/// The wallet room's SCOPE — which of its pages is on screen.
 ///
-/// **FIVE TILES, EVERY LIST BEHIND A DOOR (prd §1480, user: "i want to totally
+/// **FIVE TILES, EVERY LIST BEHIND A DOOR (user: "i want to totally
 /// refactor wallet. it has the right things, but has redundancy, shows too
 /// much"; Markets deleted by §1529).** The tiles are Home · Holdings ·
 /// Activity · Spending, and each answers one question:
@@ -13,18 +13,18 @@ import Foundation
 ///   • **Holdings** is what the money is: Accounts, Tokens, Positions, Apps,
 ///     NFTs, each a door.
 ///   • **Spending** is a reading of Activity: Subscriptions, Places, Fees,
-///     Round-ups (§1523).
+///     Round-ups.
 ///
 /// Security is deleted (user: "we will break those out into what they are"):
 /// your account's controls are Your account's, approvals and delegations are
 /// Permissions, the three kinds of flagged transfer are Threats, and a Safe
 /// signature waiting on you is a Needs you row.
 ///
-/// **A PAGE IS A SCOPE WITH NO TILE.** Subscriptions was the first (§1232);
+/// **A PAGE IS A SCOPE WITH NO TILE.** Subscriptions was the first;
 /// every door opens one. A page names the page it opened from (`parent`), and
-/// its title's category word goes back there (prd §1480 item 9).
+/// its title's category word goes back there.
 ///
-/// **ORDER is the publication's, and the tiles DRAW it (prd §1686, amending
+/// **ORDER is the publication's, and the tiles DRAW it (amending
 /// §995 for the Wallet: `keepsOrder`)**: Home · Holdings · Activity ·
 /// Spending. The self-test pins both.
 ///
@@ -33,13 +33,13 @@ import Foundation
 enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     // ── The tiles ────────────────────────────────────────────────────────────
     case home
-    /// Every transaction by day, pending first (prd §1480 item 3).
+    /// Every transaction by day, pending first.
     case activity
-    /// A reading of Activity: subscriptions, places, fees (prd §1468, §1480).
+    /// A reading of Activity: subscriptions, places, fees.
     case spending
 
     // ── Home's doors ─────────────────────────────────────────────────────────
-    /// The account the app made you, and its controls (prd §1480 item 6).
+    /// The account the app made you, and its controls.
     case yourAccount
     /// Every other account the Wallet reads, where you add, rename and remove.
     case following
@@ -49,55 +49,55 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     case permissions
     /// Address poisoning, fake tokens, fake transfers.
     case threats
-    /// The tokens you watch, open on Home and all of them here (prd §1632).
+    /// The tokens you watch, open on Home and all of them here.
     case watchlist
     /// One watched token: its price, its chart, what you hold of it.
     case watchedToken
-    /// One wallet you follow, on its own page (prd §1969): what it did since
+    /// One wallet you follow, on its own page: what it did since
     /// you looked, what it holds, its activity. Read through the Wallet's
     /// pick (`walletScope` is its address); never your money.
     case followedWallet
 
     // ── Your account's doors ─────────────────────────────────────────────────
-    /// The monthly recovery check (prd §1509 item 4, §1515).
+    /// The monthly recovery check.
     case recoveryKey
-    /// Your own node per network (prd §1509 item 5, §1517).
+    /// Your own node per network.
     case nodes
 
     // ── Holdings' doors ──────────────────────────────────────────────────────
-    /// Lending, perps, liquidity, stakes and orders (prd §1107).
+    /// Lending, perps, liquidity, stakes and orders.
     case positions
-    /// The apps that made you a wallet (prd §1124).
+    /// The apps that made you a wallet.
     case apps
     case nfts
 
     // ── Spending's doors ─────────────────────────────────────────────────────
-    /// What renews, and what it costs (prd §1111).
+    /// What renews, and what it costs.
     case subscriptions
     case places
     case fees
-    /// What your account's round-ups bought, never in the total (prd §1523).
+    /// What your account's round-ups bought, never in the total.
     case roundUps
 
     var id: String { rawValue }
 
     /// The tiles, in the publication's order: the ones that are never empty
-    /// first (§483), so the strip's head is the same on every wallet. They
-    /// draw in this order, not A–Z (prd §1686). `allCases` adds the pages.
-    /// **ONE TILE, SO NONE (prd §1807).** Home is the Wallet's only place;
+    /// first, so the strip's head is the same on every wallet. They
+    /// draw in this order, not A–Z. `allCases` adds the pages.
+    /// **ONE TILE, SO NONE.** Home is the Wallet's only place;
     /// Holdings, Activity and Spending are pages reached from Home's cards
     /// and from Activity's Money, each with Home behind its title.
     static let order: [WalletSection] = [.home]
 
-    /// Home's doors, in the row's order (prd §1480 item 2; Markets left for
-    /// its tile, §1498).
+    /// Home's doors, in the row's order (Markets left for
+    /// its tile).
     static let homeDoors: [WalletSection] = [.yourAccount, .following, .needsYou,
                                              .permissions, .threats]
     /// The pages Home's holdings card leads to: each goes back to Home.
     static let holdingsDoors: [WalletSection] = [.apps, .positions, .nfts]
-    /// Spending's doors (prd §1480 item 5; Round-ups, §1523).
+    /// Spending's doors (Round-ups).
     static let spendingDoors: [WalletSection] = [.subscriptions, .places, .fees, .roundUps]
-    /// Your account's doors (prd §1515): the recovery key's check.
+    /// Your account's doors: the recovery key's check.
     static let yourAccountDoors: [WalletSection] = [.recoveryKey, .nodes]
 
     /// The page a page was opened from, where its title goes back: nil for a
@@ -127,10 +127,10 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     var label: String {
         switch self {
         case .home:            return String(localized: "Home")
-        // Wallet, the word Activity names it by (prd §1828, amending §1812
+        // Wallet, the word Activity names it by (amending §1812
         // item 5; ruled twice the same day, also §1832): "Money" since §1808
         // stood under Activity's "Wallet".
-        // **ACTIVITY, THE WORD ITS DOOR SAYS (prd §2025, user, 2026-11-29: "on
+        // **ACTIVITY, THE WORD ITS DOOR SAYS (user, 2026-11-29: "on
         // home it's listed as Activity, but when you open it the title is
         // Wallet. probably they should be the same").** The Mac's rail names
         // the Feed Activity, so the Mac keeps Wallet.
@@ -211,7 +211,7 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// Which scopes the strip offers: **every tile, on every wallet (prd §611).**
+    /// Which scopes the strip offers: **every tile, on every wallet.**
     static func present() -> [WalletSection] { order }
 
     /// The pages a door may open: the tiles, and every page behind a door.
@@ -219,7 +219,7 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         tiles + allCases.filter { !tiles.contains($0) && !$0.isTile }
     }
 
-    /// **THE SHORT STATE, drawn where the scope's headline would go (prd §611).**
+    /// **THE SHORT STATE, drawn where the scope's headline would go.**
     var emptyHeadline: String? {
         switch self {
         case .home:            return String(localized: "No balance yet")
@@ -245,17 +245,17 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// **THE CLAUSE THE HEADLINE AND THE DRAWING CANNOT SAY (prd §799).**
+    /// **THE CLAUSE THE HEADLINE AND THE DRAWING CANNOT SAY.**
     /// VoiceOver's value: what the scope holds, with the bound on the read.
     var emptyBody: String? {
         switch self {
         case .home:
-            // What was found, never why nothing was (§83).
+            // What was found, never why nothing was.
             return String(localized: "What these accounts are worth, and the line it traces.")
         case .activity:
             return String(localized: "Every send, receipt, swap and charge, by day.")
         case .spending:
-            // What counts, and what is left out (§1201).
+            // What counts, and what is left out.
             return String(localized: "Card and wallet spending by week or month, without your own moves or swaps.")
         case .yourAccount:
             return String(localized: "The account Casberi makes you, its keys and its round-ups.")
@@ -305,6 +305,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     }
 
     /// Whether the strip is worth drawing at all: one scope is a label, not a
-    /// control (§83).
+    /// control.
     static func shows(present: [WalletSection]) -> Bool { present.count > 1 }
 }

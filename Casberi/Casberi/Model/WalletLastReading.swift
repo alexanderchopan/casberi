@@ -1,8 +1,8 @@
 import Foundation
 
-/// **THE WALLET OPENS ON ITS LAST READING (prd §1593, user: "it's better but
+/// **THE WALLET OPENS ON ITS LAST READING (user: "it's better but
 /// still takes a few seconds, maybe bc of Tor").** Every wallet read goes
-/// through Tor (§1495), and a cold launch waits for Tor to connect and then
+/// through Tor, and a cold launch waits for Tor to connect and then
 /// for the read itself, so the Wallet stood on "Reading" for seconds over
 /// money it had shown an hour ago. The last live reading of each scope is
 /// kept here and drawn at once, stamped with when it was read (§825's "as
@@ -55,7 +55,7 @@ enum WalletLastReading {
     }
 
     /// `at` is when the holdings were READ — a window hit's own time, never
-    /// the moment it was served (prd §1722), so the stamp drawn next open is
+    /// the moment it was served, so the stamp drawn next open is
     /// the data's age and not the cache's.
     @MainActor static func remember(_ portfolio: WalletPortfolio, scope: String?, wallets: [String],
                                     at: Date = Date()) {

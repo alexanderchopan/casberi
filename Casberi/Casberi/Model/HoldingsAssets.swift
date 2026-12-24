@@ -26,7 +26,7 @@ enum HoldingsAssets {
         /// venue ("Aave"), an account's name.
         let place: String
         /// One short grey fact after the place, the words its row says under
-        /// Private or Public (prd §2048): "1.5% on Aave", "Earned 2.1", a
+        /// Private or Public: "1.5% on Aave", "Earned 2.1", a
         /// state. Nil where the place says it all.
         var fact: String? = nil
         var amount: Double? = nil
@@ -41,7 +41,7 @@ enum HoldingsAssets {
         /// the two apart (Networks, Private).
         var privately = false
         /// Which row it is among all that were listed, so All opens what the
-        /// row opens under its place (prd §2048). Set by who lists them.
+        /// row opens under its place. Set by who lists them.
         var key = ""
         /// The place's own id, whose mark it wears ("base-mainnet").
         var placeID = ""

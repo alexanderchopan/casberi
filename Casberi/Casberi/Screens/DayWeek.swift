@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **DAY IS THE WEEK (prd §1640, user, 2026-11-01: "it feels like the
+/// **DAY IS THE WEEK (user, 2026-11-01: "it feels like the
 /// calendar part of the feed should show a calendar"; of the mock, "i like
 /// the calendar that shows the week", "i like it having the week like you
 /// drew. and agree media has its own layout").** The Feed's Day section
@@ -22,7 +22,7 @@ struct DayWeek: View {
 
     let marks: [Mark]
     var now: Date = .now
-    /// The app the week opens; nil draws the week with no door (§83).
+    /// The app the week opens; nil draws the week with no door.
     let open: (() -> Void)?
 
     /// Two faces fit a day's column at every width the phone draws.

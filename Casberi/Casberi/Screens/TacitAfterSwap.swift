@@ -1,13 +1,13 @@
 import Foundation
 
-/// **TAC YOU JUST BOUGHT CAN GO PRIVATE (prd §2069).** A swap leaves TAC in
+/// **TAC YOU JUST BOUGHT CAN GO PRIVATE.** A swap leaves TAC in
 /// your public account, and Make private was a trip through Earn. The swap's
 /// end offers it, the amount filled in. Nothing moves until you hold to sign.
 @MainActor
 enum TacitAfterSwap {
     /// The offer's words, on the toast and the swap's receipt row alike. Kept
     /// here, not in Move: §1781 keeps Make private out of Move's verbs, and
-    /// this is an offer after a swap, never a verb (prd §2069).
+    /// this is an offer after a swap, never a verb.
     static var verb: String { String(localized: "Make private") }
 
     /// The amount Make private opens on; taken once by its sheet.

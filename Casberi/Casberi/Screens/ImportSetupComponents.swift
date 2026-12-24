@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// The shape of an import setup screen (prd §314, 2026-08-06).
+/// The shape of an import setup screen (2026-08-06).
 ///
 /// WHY THIS EXISTS. Reported of X: *"the twitter connect page looks terrible.
 /// three large buttons and tons of text."* The count was right, and every one
@@ -95,7 +95,7 @@ enum ImportRequestMark {
 ///      screen. Tapping re-opens it for a fresher export and clears the mark,
 ///      so the cycle starts clean rather than reading "Asked 8 months ago".
 ///
-/// **CLOSED UNTIL ASKED on a two-verb page (prd §794).** A seat with a live
+/// **CLOSED UNTIL ASKED on a two-verb page.** A seat with a live
 /// sign-in beside its archive (X, Instagram, TikTok) passes `closedDetail`,
 /// and the block is ONE `Import` row until tapped — so the page reads
 /// Connect, Import, and the archive's steps never stand between a person and
@@ -120,7 +120,7 @@ struct ImportArchiveSection: View {
     var pickIcon = "folder"
     /// Whether this source already has things in the corpus — the collapse.
     let alreadyImported: Bool
-    /// Set on a two-verb page (prd §794): the `Import` row's detail while
+    /// Set on a two-verb page: the `Import` row's detail while
     /// nothing is imported, and the switch that keeps the block closed until
     /// asked. nil keeps the one-page staging above.
     var closedDetail: String? = nil
@@ -148,7 +148,7 @@ struct ImportArchiveSection: View {
     /// status rows inside one slab section, and a `Section` nested in a `VStack`
     /// inside a `List` is not a thing SwiftUI will render.
     var body: some View {
-        // Flush inside an account page's act (prd §640): the rows below carry
+        // Flush inside an account page's act: the rows below carry
         // their own 56pt height, and 8pt of air between them here would read
         // as a gap the identical rows outside this stack do not have.
         VStack(alignment: .leading, spacing: accountAct ? 0 : DS.Space.s2) {
@@ -173,7 +173,7 @@ struct ImportArchiveSection: View {
             }
         }
         .onAppear { waiting = ImportRequestMark.waitingLine(source) }
-        // The job is done: back to the one row (prd §794).
+        // The job is done: back to the one row.
         .onChange(of: alreadyImported) { _, now in if now { expanded = false } }
     }
 
@@ -204,7 +204,7 @@ struct ImportArchiveSection: View {
                 }
             }
         }
-        // THE FIRST STEP IS A TILE (prd §1306, the catalogue sweep: every
+        // THE FIRST STEP IS A TILE (the catalogue sweep: every
         // import page showed "no first step" under its box, the pick sitting
         // below the export's steps). The pick stands under the box as Import,
         // as a sign-in page's Sign in does; the steps stay in the card for
@@ -220,7 +220,7 @@ struct ImportArchiveSection: View {
         return alreadyImported ? String(localized: "A newer archive") : closedDetail
     }
 
-    /// The door itself opens the page (in-app, §653); this stamps the ask.
+    /// The door itself opens the page (in-app); this stamps the ask.
     private func markDoor() {
         ImportRequestMark.mark(source)
         waiting = ImportRequestMark.waitingLine(source)
@@ -235,7 +235,7 @@ struct ImportArchiveSection: View {
     }
 }
 
-/// How old the import is, and the way back out (prd §310, redressed §314).
+/// How old the import is, and the way back out (redressed §314).
 ///
 /// The removal is unchanged in every respect that matters — same scope, same
 /// confirmation, same recoverability. What changed is its WEIGHT. It shipped as
@@ -260,7 +260,7 @@ struct ImportUpkeepSection: View {
     /// Hands back how many really went, so the screen can put it in its own
     /// status line rather than this component growing one.
     let onRemoved: (Int) -> Void
-    /// PLAIN on the account page (prd §639), the way `BridgeDisconnectSection`
+    /// PLAIN on the account page, the way `BridgeDisconnectSection`
     /// is: the same verb and the same dialog, left-aligned on the page's own
     /// ground rather than centred in a card, and the footer as an ordinary
     /// tertiary line rather than a `Section` footer the plain list draws at a
@@ -293,7 +293,7 @@ struct ImportUpkeepSection: View {
         }
     }
 
-    /// The one sentence, drawn once for both layouts (prd §748).
+    /// The one sentence, drawn once for both layouts.
     private var footnote: some View {
         DSFootnote(prose: footerText, scale: plain ? .meta : .page)
     }

@@ -8,7 +8,7 @@ import Foundation
 /// Each `make…` returns nil unless the source qualifies and enough real data
 /// exists to say something — a near-empty overview simply doesn't render.
 ///
-/// **THERE WAS A THIRD, AND IT IS DELETED (prd §723, 2026-09-14.)** A
+/// **THERE WAS A THIRD, AND IT IS DELETED (2026-09-14.)** A
 /// ranked-bars leaderboard headed about fifteen rooms — "Your publishers",
 /// "Your top artists", "Who writes you", "Your channels" — and the user
 /// ruled it out entirely: *"i don't think it really matters … seems like we
@@ -46,8 +46,8 @@ enum FeedInsight {
         }
     }
 
-    // Privacy Pools' `shieldedReview` (prd §311) is deleted with the head it
-    // fell back from (prd §1738): no room carries that source.
+    // Privacy Pools' `shieldedReview` is deleted with the head it
+    // fell back from: no room carries that source.
 
     /// Where your assigned Linear work sits — the tracker's standing question
     /// (prd §164's "mood" tier; 2026-07-22). Deliberately NOT the GitHub
@@ -119,7 +119,7 @@ enum FeedInsight {
         // you write about" would be a lie if it counted what you tapped.
         let title: String
         let unit: (one: String, many: String)
-        // A SET since 2026-08-05 (prd §309), not one kind. TikTok was declined
+        // A SET since 2026-08-05, not one kind. TikTok was declined
         // a map entirely because its writing spans two — captions ride the
         // `.link` rows of your own videos, comments are `.note`s — and a map
         // over one kind would have covered half the writing while claiming all
@@ -128,10 +128,10 @@ enum FeedInsight {
         switch source {
         // Photos and Files had cases here (2026-07-30, 2026-08-02) and lost
         // them in prd §832: both rooms lead with their newest thing, the X and
-        // Instagram way (§821), so a map there is a figure no room draws (§723).
-        // Instagram, X and TikTok had cases here (§247, 2026-08-05) and lost
+        // Instagram way, so a map there is a figure no room draws.
+        // Instagram, X and TikTok had cases here (2026-08-05) and lost
         // them in prd §821: those rooms lead with their newest thing alone —
-        // no tiles either — so a map there is a figure no room draws (§723).
+        // no tiles either — so a map there is a figure no room draws.
         // Obsidian, 2026-08-06. The room this card was always most obviously
         // for, and the last one to get it: a vault is nothing BUT the person's
         // own writing, one kind, no import receipt to exclude and no

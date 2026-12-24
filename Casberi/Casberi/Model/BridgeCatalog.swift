@@ -13,7 +13,7 @@ enum BridgeCatalog {
         /// "Arrives with bridges" instead of pretending.
         let connectable: Bool
         /// Named things this offer reads that have no seat of their own
-        /// (prd §515) — the protocols, venues or formats it covers. Two jobs,
+        /// — the protocols, venues or formats it covers. Two jobs,
         /// both of which the five retired DeFi seats used to do badly: catalog
         /// SEARCH matches these, so typing "aave" finds the seat that really
         /// reads it instead of one that misleads you; and the product page
@@ -61,10 +61,10 @@ enum BridgeCatalog {
         var unavailableOnMac: Bool = false
 
         /// True for a seat that exists only where Apple's Private Cloud
-        /// Compute answers (prd §833): iOS 27, an Apple Intelligence device
+        /// Compute answers: iOS 27, an Apple Intelligence device
         /// with it on, and the managed entitlement on this build. `offers`
         /// drops it everywhere else, for `unavailableOnMac`'s reason — a seat
-        /// nobody on this device can turn on is a dead control (§83).
+        /// nobody on this device can turn on is a dead control.
         var needsPrivateCloud: Bool = false
 
         /// True when this offer joined within the last week — the window the
@@ -76,14 +76,14 @@ enum BridgeCatalog {
         }
 
         /// HOW THIS OFFER CONNECTS — the closed set every setup screen's
-        /// `mode:` chip draws (§315), answered here for the CATALOGUE ROW
-        /// (prd §653, 2026-09-08). `nil` is the one-tap case: a system
+        /// `mode:` chip draws, answered here for the CATALOGUE ROW
+        /// (2026-09-08). `nil` is the one-tap case: a system
         /// permission, one grant, no fields.
         ///
         /// This replaces `qualifier`, which had been DEAD since 2026-07-16:
         /// the row badge it fed died that day (user: *"'no account' repeatedly
         /// under the names... extra text the user doesn't need"*) and the
-        /// Discover eyebrow it also fed went with the product page (§641), so
+        /// Discover eyebrow it also fed went with the product page, so
         /// for seven weeks it computed three words nobody drew. §653 puts the
         /// cost back on the row WITHOUT a second line: the row's VERB says it
         /// — Allow / Sign in / Add key / Import / Connect — one slot, the same
@@ -138,14 +138,14 @@ enum BridgeCatalog {
         // connect said otherwise. Their rows keep their sources and stand in
         // the Wallet (`accountSources` below); their reads run with the
         // Wallet's.)
-        // Wallet group, and the only seat here that reads no money at all (prd §419):
+        // Wallet group, and the only seat here that reads no money at all:
         // every other one reads what your funds did, this reads what the SOFTWARE
         // holding them does. Walletbeat is an independent, MIT-licensed registry.
         Offer(name: "Walletbeat", tagline: "How your wallet apps actually behave", group: "Reading", connectable: true,
               needsSetup: true, added: day(2026, 8, 20)),
         Offer(name: "ENS",         tagline: "", group: "Wallet", connectable: true,
               needsSetup: true, added: day(2026, 8, 29)),
-        // WALLET group (user ruling, 2026-08-20, prd §420). Settled twice the
+        // WALLET group (user ruling, 2026-08-20). Settled twice the
         // same afternoon: first to Shopping on §222's receipts-vs-account
         // line, then to Wallet on a better one — WALLET IS THE INSTRUMENTS YOU
         // PAY WITH, SHOPPING IS THE MERCHANTS YOU SPEND AT. Privacy.com moved
@@ -179,13 +179,13 @@ enum BridgeCatalog {
         // and Baanx so a search for either finds the seat that really reads it.
         Offer(name: "MetaMask Card", tagline: "", group: "Wallet", connectable: true,
               alsoReads: ["Linea", "Base", "Baanx"], needsSetup: true, added: day(2026, 9, 20)),
-        // Plasma One (prd §1311) — an onchain card, Wallet for the same
+        // Plasma One — an onchain card, Wallet for the same
         // reason as the others: the money is in your own account until the card
         // settles. `alsoReads` carries the chain and the issuer so a search for
         // either finds the seat that reads them.
         Offer(name: "Plasma One", tagline: "", group: "Wallet", connectable: true,
               alsoReads: ["Plasma", "Rain", "USDT0"], needsSetup: true, added: day(2026, 10, 15)),
-        // Apple Wallet (prd §313, 2026-08-06) — FinanceKit, granted by Apple
+        // Apple Wallet (2026-08-06) — FinanceKit, granted by Apple
         // for this bundle id on request QVDBMBPMJU. Wallet group beside the
         // onchain cards: a card feed belongs with the cards.
         // The summary's third paragraph is the entitlement's terms in plain
@@ -217,19 +217,19 @@ enum BridgeCatalog {
               needsSetup: true, added: day(2026, 9, 15)),
         Offer(name: "Rocket Money", tagline: "", group: "Wallet", connectable: true,
               needsSetup: true, added: day(2026, 9, 15)),
-        // Privy (prd §803c) — every app that made you a wallet through Privy,
+        // Privy — every app that made you a wallet through Privy,
         // with what the chain says is in each. Wallet group: the unit is an
         // app, but the subject is money you hold.
         Offer(name: "Privy", tagline: "Every app account you've made", group: "Wallet", connectable: true,
               needsSetup: true, added: day(2026, 9, 17)),
-        // Wise (prd §778, 2026-09-16) — balances and transfers over a
+        // Wise (2026-09-16) — balances and transfers over a
         // read-only personal token. The tagline names BOTH halves because the
         // seat is honestly two things, and neither alone would be worth a
         // tile: a balance with no movement is a number, and a transfer list
         // with no balance has no context.
         Offer(name: "Wise",        tagline: "", group: "Wallet", connectable: true,
               needsSetup: true, added: day(2026, 9, 16)),
-        // SimpleFIN (prd §1663, 2026-11-02) — your banks and cards through a
+        // SimpleFIN (2026-11-02) — your banks and cards through a
         // SimpleFIN Bridge subscription the person pays for themselves:
         // balances into the Wallet's total, shop charges into Spending.
         Offer(name: "SimpleFIN",   tagline: "Your banks and cards", group: "Wallet", connectable: true,
@@ -243,7 +243,7 @@ enum BridgeCatalog {
         // the combined portfolio, so an exchange belongs beside the wallets
         // whose total it joins — not in Markets, which was where things you
         // watched rather than owned lived until that category was deleted
-        // (2026-09-06, prd §638).
+        // (2026-09-06).
         Offer(name: "Coinbase",    tagline: "",  group: "Wallet",    connectable: true,
               needsSetup: true, added: day(2026, 7, 21)),
         Offer(name: "Kraken",      tagline: "",  group: "Wallet",    connectable: true,
@@ -257,7 +257,7 @@ enum BridgeCatalog {
         // the two are never confused for one another.
         Offer(name: "Gemini Exchange", tagline: "", group: "Wallet", connectable: true,
               needsSetup: true, added: day(2026, 7, 27)),
-        // Markets is deleted (prd §1529, user: "i do want to cut it"); its
+        // Markets is deleted (user: "i do want to cut it"); its
         // rows and defaults go through `SourceRename.sweepRetiredSeats`.
         // (Peer was an offer here from 2026-07-17 until 2026-12-05: its reader
         // still names Peer trades in the Wallet's Activity, and Send's Peer
@@ -266,7 +266,7 @@ enum BridgeCatalog {
         // your account itself, Your Safes and Without a signature on its
         // page, and its tile read as an app to connect. Signing for another
         // Safe stays on `SafeScreen`, reached by a pairing link.)
-        // THE FIVE THAT ARE NOT SEATS (prd §515, 2026-08-29) — Aave, Morpho,
+        // THE FIVE THAT ARE NOT SEATS (2026-08-29) — Aave, Morpho,
         // Uniswap, Hyperliquid and Aerodrome had offers here from 2026-07-30
         // until this date, and the reason they are gone is the one test that
         // separates a seat from a reading: **a catalog seat lands rows under a
@@ -291,7 +291,7 @@ enum BridgeCatalog {
         // source, so its icon is the only door to a room nothing else opens.
         Offer(name: "ether.fi",    tagline: "Your staked ETH, and the card",     group: "Wallet",    connectable: true,
               needsSetup: true, added: day(2026, 7, 31)),
-        // WALLET since 2026-09-06 (prd §638), and the alternative §428 named
+        // WALLET since 2026-09-06, and the alternative §428 named
         // on 2026-08-21 is now the home: L2BEAT reviews CHAINS, and Wallet —
         // where Walletbeat sits reviewing wallet apps — was always the other
         // defensible seat. Markets won then because it was a venue you go to
@@ -306,12 +306,12 @@ enum BridgeCatalog {
         // survived the category that held it; this finishes the job the
         // ruling started, and the group goes with the seat rather than
         // sitting in Wallet with nothing in it. Wallet keeps the NFTs you
-        // HOLD — `WalletNFTShelf`/`WalletNFTPicks` (prd §387) read Alchemy on
+        // HOLD — `WalletNFTShelf`/`WalletNFTPicks` read Alchemy on
         // the wallet's own sweep and are a different feature entirely; what
         // goes is following a chain for other people's new drops.
         // Its code was deleted with the other retired seats' (§638's third
         // amendment).
-        // Wallet (prd §1049, §1051a): the last Shopping seat once Deals and
+        // Wallet: the last Shopping seat once Deals and
         // Shopify left, and money you spend from a balance you hold — so it
         // folds into the One Wallet, and the Shopping category goes with it.
         Offer(name: "Bitrefill",   tagline: "",             group: "Wallet",  connectable: true,
@@ -329,7 +329,7 @@ enum BridgeCatalog {
               needsSetup: true, added: day(2026, 7, 31)),
         Offer(name: "Polar",       tagline: "Sales and subscribers",             group: "Work",      connectable: true,
               needsSetup: true, added: day(2026, 8, 30)),
-        // WORK (prd §1049, built §1057): a merchant's sales, beside Stripe
+        // WORK (built §1057): a merchant's sales, beside Stripe
         // and Polar, never the One Wallet's money.
         Offer(name: "Dodo Payments", tagline: "", group: "Work",      connectable: true,
               needsSetup: true, added: day(2026, 8, 30)),
@@ -355,7 +355,7 @@ enum BridgeCatalog {
         #endif
     }
 
-    /// Whether Private Cloud Compute can answer here (prd §833). A closure the
+    /// Whether Private Cloud Compute can answer here. A closure the
     /// app sets at launch to `AskModel.cloudAvailable`, rather than a direct
     /// read, because the catalogue harnesses compile this file alone; their
     /// default is true, so every offer stays visible to the checks.
@@ -391,7 +391,7 @@ enum BridgeCatalog {
         //   • Wallet leads, Markets sits far from it (ruling 2026-07-23) — two
         //     crypto bands up top read as a crypto-only app. Markets is now
         //     ninth, so that gap is wider than it has ever been.
-        //   • Work is second (ruling 2026-08-06, prd §321): 14 live seats,
+        //   • Work is second (ruling 2026-08-06): 14 live seats,
         //     every one a real connect, and the strongest answer to the same
         //     crypto-wall problem.
         //   • Life third pulls the Apple apps (Photos, Calendar, Reminders,
@@ -411,7 +411,7 @@ enum BridgeCatalog {
         // MARKETS SAT AHEAD OF SHOPPING AND NOTES (same ruling), well clear of
         // Wallet — seventh, not second — so the 2026-07-23 property this
         // order exists to protect (no two crypto bands up top) held. The
-        // band is gone entirely since 2026-09-06 (prd §638): Tokens, L2BEAT
+        // band is gone entirely since 2026-09-06: Tokens, L2BEAT
         // and (for one day) OpenSea fold into Wallet, the other seven seats
         // are retired,
         // and the "two crypto bands" problem is closed by there being one.
@@ -436,7 +436,7 @@ enum BridgeCatalog {
         // and to-dos, `RoomAccounts.dayGroup`) and a Notes section (your
         // notes and the apps you write in, `Pinboard`), both built from
         // Life's apps and standing in Life's slot (`HomeScope.feedCategories`).
-        // The Notes ROOM is `Pinboard.room` ("Your notes", §975), never a
+        // The Notes ROOM is `Pinboard.room` ("Your notes"), never a
         // category. Fitness and Learning went with their last apps.
         // MONEY ONLY (user ruling 2026-12-19): every app that is not about
         // money left the catalogue. Build keeps the four that show money you
@@ -445,7 +445,7 @@ enum BridgeCatalog {
         ("Wallet",  "Wallet",      ["Wallet"]),
         ("Build",   "Stripe",      ["Work"]),
         ("Social",  "Contacts",    ["Network", "People", "Mail"]),
-        // MEDIA HOLDS READING (prd §1204): what you read, watch and listen
+        // MEDIA HOLDS READING: what you read, watch and listen
         // to. The groups keep their own names, so a reading app's page still
         // says "Reading".
         ("Media",   "Walletbeat",     ["Watching", "Listening", "Games", "Images", "Photos", "Reading", "Saves"]),
@@ -459,7 +459,7 @@ enum BridgeCatalog {
     /// The category that holds the apps you write in (Life since the six
     /// categories, 2026-12-05; Notes from prd §1347), derived from the table
     /// rather than spelled a second time: Library's folder for it leads with the
-    /// Notes page. Never the Notes room's id, which is `Pinboard.room` (§975).
+    /// Notes page. Never the Notes room's id, which is `Pinboard.room`.
     static var notesCategory: String? {
         categories.first { $0.groups.contains("Notes") }?.name
     }
@@ -493,7 +493,7 @@ enum BridgeCatalog {
     /// different answers and `category(of:)`'s default must not leak here.
     ///
     /// A source with no seat has no category. The one that had a filing
-    /// anyway, "Voice", is gone (prd §972): a voice note's source is `You`,
+    /// anyway, "Voice", is gone: a voice note's source is `You`,
     /// the table that filed Voice under Notes had no other entry, and it is
     /// deleted with it.
     static func category(forSource source: String) -> String? {
@@ -602,7 +602,7 @@ enum BridgeCatalog {
             }
         }
         for offer in allOffers.reversed() { map[offer.name] = offer.name }
-        // RENAMED SEATS, LAST AND NON-DESTRUCTIVELY (prd §647, 2026-09-08).
+        // RENAMED SEATS, LAST AND NON-DESTRUCTIVELY (2026-09-08).
         // A row keeps its `source` string forever, so a seat that was renamed
         // leaves rows behind that resolve to no offer at all — no category, so
         // the chip escapes `CategoryFold` and sits in the dock as a bare circle
@@ -629,7 +629,7 @@ enum BridgeCatalog {
     }
 }
 
-/// How a bridge connects, as a closed set (prd §315, 2026-08-06). LIVES IN
+/// How a bridge connects, as a closed set (2026-08-06). LIVES IN
 /// THE MODEL since §653: the catalogue row derives its verb from it
 /// (`Offer.mode`), and the harnesses that compile this file alone need it.
 ///
@@ -690,12 +690,12 @@ enum BridgeSetupMode {
     /// (the pure one-tap grants have no screen and are `mode == nil`).
     static let onDeviceSeats: Set<String> = ["Apple Wallet"]
 
-    /// Reads the wallets already watched — no connection of its own (§515):
+    /// Reads the wallets already watched — no connection of its own:
     /// `WalletSeatStanding.seats`, by offer name (that table is by seat id and
     /// is not compiled by the harnesses that compile this file).
     static let walletRidingSeats: Set<String> = [
         // MetaMask Card belongs here because it rides the watched wallets, and
-        // leaving it out is not cosmetic (prd §857): `Offer.mode` falls
+        // leaving it out is not cosmetic: `Offer.mode` falls
         // through to `.pasteKey`, so the catalogue row offered **Add key** for
         // a seat that takes no key and cannot be connected at all — §83's dead
         // control, shipped by omission. `catalog-mode-audit.py` check F exists

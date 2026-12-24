@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// The MetaMask Card room head's reading half (2026-09-20, prd §858) — landed
+/// The MetaMask Card room head's reading half (2026-09-20) — landed
 /// rows turned into the card's own value, with every judgement left to
 /// `CardSpendRoom`.
 ///
@@ -15,9 +15,9 @@ import SwiftData
 ///
 /// **This seat's history is SHORTER than Gnosis Pay's was, and the head already
 /// handles it.** `MetaMaskCardBridge` backfills about six days on Linea and
-/// one on Base (prd §857b — Base's only usable host serves 2,000 blocks at a
+/// one on Base (Base's only usable host serves 2,000 blocks at a
 /// time), so a fresh connection cannot know a prior 30-day window at all.
-/// Monad reads whole history through an index (prd §860) — but almost all of
+/// Monad reads whole history through an index — but almost all of
 /// it is vmUSD, a vault share priced only while under a week old, so a first
 /// sight's older Monad spends are `unpriced` and never enter a window's sum.
 /// `CardSpendRoom.knowsPriorWindow` refuses the comparison rather than
@@ -40,7 +40,7 @@ enum MetaMaskCardRoomSource {
         // Live at the BOUNDARY, before any stored property is read
         // (corollary 4). Through `CardSpendSeat` rather than a bare source
         // test, so the three card seats and the door under the card decide
-        // what a spend is in one place (prd §868). For this seat it answers
+        // what a spend is in one place. For this seat it answers
         // the same thing the bare test did — every row in this room IS a
         // spend — and that is now stated rather than assumed.
         let rows = things.live.filter { CardSpendSeat.isSpend($0, seat: source) }
@@ -56,7 +56,7 @@ enum MetaMaskCardRoomSource {
     /// which is the token-denominated display string ("12.40 USDC") and would
     /// have to be parsed back apart, and never the title, which is prose.
     ///
-    /// A WETH spend carries NEITHER field on purpose (prd §857: the chain has
+    /// A WETH spend carries NEITHER field on purpose (the chain has
     /// no price at the moment of the swipe, so writing a bare number would read
     /// as dollars downstream). It arrives here as an unreadable amount and is
     /// COUNTED as `unpriced` rather than dropped silently — which is the right

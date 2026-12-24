@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# A source's row looks like its app (prd §1645), compiled AS SHIPPED.
+# A source's row looks like its app, compiled AS SHIPPED.
 #
 # `Model/FeedLook.swift` is Foundation-only, so this compiles it whole — no
 # stubs, no copied logic — and asks it what each source's row wears. Every

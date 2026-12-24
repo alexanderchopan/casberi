@@ -4,7 +4,7 @@ import UserNotifications
 import UIKit
 #endif
 
-/// The scheduling half of notifications (prd §306). Makes NO decisions — every
+/// The scheduling half of notifications. Makes NO decisions — every
 /// rule about what fires, when it may be delivered and what it says lives in
 /// `NotifyPlan.swift`, which is Foundation-only so the harness can compile it.
 /// This file does the four things that need a framework: ask permission,
@@ -20,7 +20,7 @@ enum Notifications {
 
     // MARK: - Settings
 
-    /// One switch per CATEGORY, and nothing else (prd §770, §870). Stored in
+    /// One switch per CATEGORY, and nothing else. Stored in
     /// the app group so the background task reads the same values the settings
     /// screen writes.
     ///
@@ -28,7 +28,7 @@ enum Notifications {
     /// category holds is delivered on its own except the four kinds in
     /// `NotifyKind.standsAlone`, so a switch has two states and no third. Off
     /// means off for those four too: a switch that still let some things
-    /// through would be a switch that lies (§83).
+    /// through would be a switch that lies.
     ///
     /// Every category defaults ON. §644 kept arrivals off because each one was
     /// its own notification riding a grant given for a dispute; one digest
@@ -39,19 +39,19 @@ enum Notifications {
     /// arrives switched on like every other. The two class switches
     /// (`notify.alarms`, `notify.arrivals`) are read once, only to carry an
     /// install that had BOTH off into all-off; nothing writes them now. The
-    /// daily whisper's keys (§706) and quiet hours' three (§870) stay unread
+    /// daily whisper's keys and quiet hours' three stay unread
     /// as before.
     struct Settings: Sendable, Equatable {
         var off: Set<String> = []
 
-        /// **TWO SWITCHES, WALLET AND FEED (prd §1237, user: "lets do wallet
+        /// **TWO SWITCHES, WALLET AND FEED (user: "lets do wallet
         /// and feed as two categories and user can decide on or off and they
         /// are for as things arrive").** The per-category switches and the
         /// evening digest are deleted: the Wallet's apps answer to Wallet,
         /// every other category to Feed.
         static let wallet = "Wallet"
         static let feed = "Feed"
-        /// The Mac carries no wallet (prd §1893): Feed is its one switch,
+        /// The Mac carries no wallet: Feed is its one switch,
         /// and Wallet is never on there.
         #if targetEnvironment(macCatalyst)
         static let switches = [feed]
@@ -91,7 +91,7 @@ enum Notifications {
             if let off = d.stringArray(forKey: "notify.offSwitches") {
                 s.off = Set(off)
             } else if let old = d.stringArray(forKey: "notify.offCategories").map(Set.init) {
-                // Carried once from the per-category switches (prd §1237):
+                // Carried once from the per-category switches:
                 // Wallet stays off if it was; Feed is off only if every other
                 // category was, so nobody who silenced the lot hears more.
                 if old.contains(Settings.wallet) { s.off.insert(Settings.wallet) }
@@ -133,7 +133,7 @@ enum Notifications {
     }
 
     /// The ask happens the first time something ACTUALLY ARRIVES for a switch
-    /// that is on — never at launch (§306). An ask at launch arrives before the
+    /// that is on — never at launch. An ask at launch arrives before the
     /// person has seen anything worth being told about, gets declined, and the
     /// decline is permanent short of a trip to Settings. Widened from "the
     /// first alarm" in §770: a category whose only news is a digest would
@@ -157,7 +157,7 @@ enum Notifications {
             // — see `schedule`'s note. Passing the dead option would still
             // read as "we asked for it" while asking for nothing, so it stays
             // out even now that the level is honoured.
-            // No `.badge`: the app never sets one (prd §713 — it asked for
+            // No `.badge`: the app never sets one (it asked for
             // five weeks and badged nothing, which is asking for something
             // while reading as "we use it"). A red count on the icon is the
             // one persistent bid for attention the OS offers, and §644 is
@@ -239,7 +239,7 @@ enum Notifications {
             eligible = eligible.filter { !ledger.hasFired($0.id) }
         }
 
-        // **AS THINGS ARRIVE (prd §1237).** What stands alone goes on its own;
+        // **AS THINGS ARRIVE.** What stands alone goes on its own;
         // the rest goes out now, ONE notification per app per sweep ("Bluesky
         // · Ana replied · 4 more"), so a busy refresh is a stack, not a flood.
         let alone = NotifyRules.collapse(eligible.filter { $0.kind.standsAlone })
@@ -287,7 +287,7 @@ enum Notifications {
     /// One app's several arrivals as ONE notification, posted now (prd
     /// §1237): the app as the title, its lead and a count as the body, the
     /// faces and app tiles as the thumbnail, and the long press the card,
-    /// drawn by the NotificationContent extension (prd §809).
+    /// drawn by the NotificationContent extension.
     private static func scheduleBatch(_ group: [NotifyDigest.Item], now: Date) async {
         guard let plan = NotifyDigest.plan(group) else { return }
         let content = UNMutableNotificationContent()
@@ -302,7 +302,7 @@ enum Notifications {
         if let link = plan.link { info["link"] = link }
         // Every picture rides the notification as an ATTACHMENT, the tile
         // sheet first (iOS draws the first as the thumbnail), so the
-        // extension needs no app group and no shared folder (§809a).
+        // extension needs no app group and no shared folder.
         var attachments: [UNNotificationAttachment] = []
         if let sheet = await tileSheetPNG(for: group),
            let made = write(sheet, id: plan.id + ".tiles", identifier: NotifyCard.headAttachment) {
@@ -322,7 +322,7 @@ enum Notifications {
         rememberSent(plan, at: now)
     }
 
-    /// Delivered when the sweep finds it — there is no hold (prd §870).
+    /// Delivered when the sweep finds it — there is no hold.
     ///
     /// The app used to run quiet hours of its own, and it was both unexplained
     /// and wrong twice over: it held `positionAtRisk` and `safeSignatureNeeded`
@@ -363,7 +363,7 @@ enum Notifications {
         // notification arrives looking exactly right — it just stops piercing
         // a Focus, while the settings row goes on promising it will. Both
         // halves are tied together mechanically in notify-selftest.sh.
-        // Three OS levels for the app's two classes (prd §713): a dispute or
+        // Three OS levels for the app's two classes: a dispute or
         // a deadline is time-sensitive and pierces a Focus; every other alarm
         // is active and lights the screen; an ARRIVAL is passive — it lands in
         // Notification Center without lighting the screen or sounding, and is
@@ -374,7 +374,7 @@ enum Notifications {
             : (plan.cls == .alarm ? .active : .passive)
         if let link = plan.link { content.userInfo = ["link": link] }
         // A Safe signature waiting on this person carries one action, "Review
-        // and sign" (prd §1249) — a door to the sign block, never a signature:
+        // and sign" — a door to the sign block, never a signature:
         // the action opens the app on the row's sheet, and the Sign there is
         // still behind the key's own Face ID.
         if plan.kind == .safeSignatureNeeded { content.categoryIdentifier = Self.safeSignCategory }
@@ -387,11 +387,11 @@ enum Notifications {
         rememberSent(plan, at: now)
     }
 
-    // MARK: - The last thing sent (prd §713)
+    // MARK: - The last thing sent
 
     /// The one fact that answers "does this work at all" from the settings
     /// sheet: what was last scheduled, and for when. A diagnostic, never a
-    /// lane (§644) — one title and one date, overwritten each time.
+    /// lane — one title and one date, overwritten each time.
     static var lastSent: (title: String, at: Date)? {
         guard let title = store.string(forKey: "notify.lastTitle"),
               let at = store.object(forKey: "notify.lastAt") as? Date else { return nil }
@@ -416,7 +416,7 @@ enum Notifications {
            let made = write(data, id: plan.id + ".photo") {
             return made
         }
-        // Rung 2, refined (prd §714): the event's OWN bundled mark before the
+        // Rung 2, refined: the event's OWN bundled mark before the
         // source's — USDC's coin on a transfer, Morpho's on a position — through
         // the same `BrandMark` the treemap and the wallet rows draw. A name
         // with no asset resolves nil and the source's mark stands, as before.
@@ -435,7 +435,7 @@ enum Notifications {
         return nil
     }
 
-    // MARK: - The digest's thumbnail (prd §770)
+    // MARK: - The digest's thumbnail
 
     private enum LoadedTile: Sendable {
         case picture(Data)
@@ -518,7 +518,7 @@ enum Notifications {
         }
     }
 
-    // MARK: - The card's faces (prd §809)
+    // MARK: - The card's faces
 
     /// Fills each row's lead: the item's picture when it has one (a face, a
     /// cover), otherwise its own mark, otherwise its app's — rung 1 and rung 2
@@ -603,14 +603,14 @@ enum Notifications {
     /// lock screen is byte-identical to the one in the Apps catalog. Internal
     /// since prd §877: the Today widget's leads are the same marks.
     static func brandAsset(_ name: String) -> UIImage? {
-        // DIACRITICS ARE FOLDED (2026-08-29, prd §522). Asset names in this
+        // DIACRITICS ARE FOLDED (2026-08-29). Asset names in this
         // catalog are plain ASCII — "Ethrex Hegotá" (the seat's name until §629) was filed as
         // `brand-ethrex-hegota` — so a source whose name carries an accent
         // resolved to nothing and fell straight to rung 3, an honest blank slot
         // for a mark that was sitting right there. Found the moment a devnet
         // gained a notification; it would have been just as true of any future
         // seat with an accent in its name.
-        // …and through `canonicalSource` (prd §647), for the same reason one
+        // …and through `canonicalSource`, for the same reason one
         // rung up: a notification's source may be a seat's PRE-RENAME name.
         let asset = "brand-" + Corpus.canonicalSource(name).lowercased()
             .folding(options: .diacriticInsensitive, locale: Locale(identifier: "en_US_POSIX"))
@@ -638,7 +638,7 @@ enum Notifications {
 
     // MARK: - Your own moves, ending
 
-    /// One of your own moves ended (prd §1881): sent privately, arrived,
+    /// One of your own moves ended: sent privately, arrived,
     /// came back, ready to use, an order filled or ended; and two kinds of
     /// money news no row carries (money at a private address, a subscription
     /// that went up on a card other than Apple Wallet's). Under the Wallet
@@ -668,7 +668,7 @@ enum Notifications {
 
     // MARK: - The retired whisper
 
-    /// The daily whisper (§165) was a one-shot re-scheduled by every sweep, so
+    /// The daily whisper was a one-shot re-scheduled by every sweep, so
     /// an install that had it on carries a pending `whisper.next` that would
     /// still fire once after the update — with a tap that lands nowhere. Pulled
     /// once per launch; cheap, and idempotent when there is nothing to pull.
@@ -715,8 +715,8 @@ enum Notifications {
     /// The digest's category, so iOS hands its long press to the
     /// NotificationContent extension. No actions: every row in the card is
     /// already a door to its own thing, and a button repeating one would be
-    /// the same door twice (§736). The one category WITH an action is the
-    /// Safe signature alert's (prd §1249): "Review and sign" says what the
+    /// the same door twice. The one category WITH an action is the
+    /// Safe signature alert's: "Review and sign" says what the
     /// tap is for, on the one alert where the person's next act is theirs.
     /// On `daemon` for the reason `removePending` gives: it is called from
     /// `didFinishLaunching`, where a stalled daemon would hold the launch.
@@ -725,7 +725,7 @@ enum Notifications {
             UNUserNotificationCenter.current().setNotificationCategories([
                 UNNotificationCategory(identifier: NotifyCard.category, actions: [],
                                        intentIdentifiers: [], options: []),
-                // prd §1249: FOREGROUND, because the sign block is in the app
+                // FOREGROUND, because the sign block is in the app
                 // and a signature is never made from a notification;
                 // AUTHENTICATION REQUIRED, because the sheet it opens shows a
                 // Safe's pending transaction, which a locked phone should not.
@@ -741,7 +741,7 @@ enum Notifications {
         }
     }
 
-    /// The Safe signature alert's category and its one action (prd §1249).
+    /// The Safe signature alert's category and its one action.
     /// `nonisolated` because `registerCategories` runs on the daemon queue.
     nonisolated static let safeSignCategory = "safe.sign"
     nonisolated static let safeSignAction = "safe.sign.review"

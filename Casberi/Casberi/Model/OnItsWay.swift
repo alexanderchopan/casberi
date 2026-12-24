@@ -1,6 +1,6 @@
 import Foundation
 
-/// **ON ITS WAY, STEP BY STEP (prd §1779; user: "we need on its way").** Money
+/// **ON ITS WAY, STEP BY STEP (user: "we need on its way").** Money
 /// that has left one place and not arrived in another is never invisible:
 /// the Wallet's Home lists each thing still travelling, its row says the step
 /// it is on and how many there are, and its page lists them all.
@@ -22,7 +22,7 @@ enum OnItsWay {
         case railgun
         /// Deposited for Aztec, not handed over yet.
         case aztec
-        /// Into, out of or across Tacit's chain, not taken yet (prd §1983).
+        /// Into, out of or across Tacit's chain, not taken yet.
         case tacit
     }
 
@@ -57,7 +57,7 @@ enum OnItsWay {
         [String(localized: "Arrived at your private address"),
          String(localized: "Gas for the move"),
          String(localized: "Moving in"),
-         // The same words as `PrivateMoney.beingChecked` (prd §1841); this
+         // The same words as `PrivateMoney.beingChecked`; this
          // file compiles alone in `private-money-selftest.sh`.
          String(localized: "Being checked by Privacy Pools")]
     }
@@ -72,17 +72,17 @@ enum OnItsWay {
 
     /// Moved in, being checked: the last step of the same trip, and nobody
     /// is waiting on you. `commitments` are the notes Take it back returns
-    /// (prd §1576, on this sheet since §1841).
+    /// (on this sheet since §1841).
     static func waitingApproval(id: String, title: String, usd: Double?, words: String? = nil, commitments: [String] = []) -> Item {
         var item = Item(id: "approval:" + id, trip: .approval, title: title, usd: usd, steps: addressSteps, current: 3, needs: nil,
                         commitments: commitments)
-        // Since when, and how long it usually takes (prd §1938, §2046).
+        // Since when, and how long it usually takes.
         if let words { item.steps[3] = words }
         return item
     }
 
     /// Moved into Railgun: its screening lists it in about an hour.
-    /// `privateBy` says by when (prd §2009); `wait` overrides those words
+    /// `privateBy` says by when; `wait` overrides those words
     /// (change waiting on its proof has no hour). `refused`: the screening
     /// turned it down, and only Take it back moves it. `shields` are what
     /// Take it back returns.
@@ -96,7 +96,7 @@ enum OnItsWay {
     }
 
     /// "Private by 4:12 PM" while Railgun's hour runs, "Still being checked"
-    /// past it, "Private in about an hour" with no start known (prd §2009).
+    /// past it, "Private in about an hour" with no start known.
     static func railgunWait(by: Date?, now: Date = .now) -> String {
         guard let by else { return String(localized: "Private in about an hour") }
         return by > now ? String(localized: "Private by \(by.formatted(date: .omitted, time: .shortened))")

@@ -1,14 +1,14 @@
 import WidgetKit
 import SwiftUI
 
-/// The Feed's contents in Feed order, on the Home Screen (prd §1210): each
+/// The Feed's contents in Feed order, on the Home Screen: each
 /// category with something today, in the order Settings › Feed order sets,
 /// and how many came today. A small tile only: one tap, and it opens the Feed.
 ///
 /// It draws `WidgetFeedTile.published()`, which the app writes on every
 /// foreground (`WidgetPublish.feed`). The counts are for one day: past
 /// midnight the tile stops showing them and asks you to open the app, since
-/// a count of yesterday drawn as today's is a wrong number (§83).
+/// a count of yesterday drawn as today's is a wrong number.
 struct FeedWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: WidgetFeedTile.kind, provider: FeedProvider()) { entry in
@@ -68,7 +68,7 @@ struct FeedWidgetView: View {
                 if feed.rows.isEmpty {
                     line(String(localized: "Nothing yet today"))
                 } else {
-                    // Home's Activity at tile size (§1864): the app's icon and
+                    // Home's Activity at tile size: the app's icon and
                     // its newest thing, one line, no name.
                     ForEach(Array(feed.rows.prefix(WidgetFeedTile.rowCap)), id: \.id) { row in
                         HStack(spacing: 7) {

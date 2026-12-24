@@ -230,7 +230,7 @@ $JTAIL
 Re-run with \`scripts/journeys.sh\`."
 fi
 
-# THE CATALOGUE SWEEP (prd §1306): every app's first step from Sources, one
+# THE CATALOGUE SWEEP: every app's first step from Sources, one
 # row each, flagged over 3 taps or with no first step. Reported in the log and
 # kept beside its pictures, never filed: a flag is a design question for the
 # weekly review, as a journey that only got longer is.
@@ -242,7 +242,7 @@ else
   print -r -- "catalogue: no report — read /tmp/nightly-catalog.log"
 fi
 
-# THE SHEET SWEEP (prd §1308): every sheet, tray and cover in
+# THE SHEET SWEEP: every sheet, tray and cover in
 # `scripts/sheet-sweep.json` opened, pulled down, and closed by its own
 # control. A sheet that will not open or will not close is a bug a person
 # meets, so it FILES, keyed `sheet-<id>`, the row's note as its body; a row
@@ -297,7 +297,7 @@ else
   print -r -- "sheets: no results — read /tmp/nightly-sheets.log"
 fi
 
-# THE APP-PAGE SWEEP (prd §1622): every app's page over the poured demo, each
+# THE APP-PAGE SWEEP: every app's page over the poured demo, each
 # Wallet app on its four tiles. A page that did not land, holds no rows, or
 # says "Nothing held" over money FILES, keyed `app-page-<target>`; a thin page
 # (under three rows) is reported only. Complete when every target reported.
@@ -319,7 +319,7 @@ else
   print -r -- "app pages: no report — read /tmp/nightly-app-pages.log"
 fi
 
-# THE MOVE-DECK SWEEP (prd §1992): every Move deck shot over the demo and laid
+# THE MOVE-DECK SWEEP: every Move deck shot over the demo and laid
 # on one sheet, for the eye. Report-only: nothing files from it.
 "$ROOT/scripts/move-deck-sweep.sh" > /tmp/nightly-move-decks.log 2>&1
 MOVE_DECKS_DIR=$(print -l -- "$ROOT"/scripts/output/move-decks-*(/om[1]N) 2>/dev/null)

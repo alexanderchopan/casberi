@@ -314,7 +314,7 @@ enum KeptAskComposers {
         let ids = things.indices.map { "a\($0)" }
         var lines = ["act = Widget(\"\(title)\", \"\(things.count)\", [\(ids.joined(separator: ", "))])"]
         for (i, t) in things.enumerated() {
-            // The two DIRECTIONAL values only (prd §516). `transferDirection`
+            // The two DIRECTIONAL values only. `transferDirection`
             // is a raw string whose vocabulary grew — a mint stamps
             // `"minted"` — and `!dir.isEmpty` would have called every one of
             // those "Sent", with an empty amount and no counterparty beside
@@ -453,7 +453,7 @@ enum KeptAskComposers {
         let line = String(localized: "\(overdue.count) thing overdue.")
         // AgendaRow, not the generic Row — an overdue task has a due date, so
         // it draws on the time rail (the most-overdue leads, emphasized).
-        // The axis leads when there's a spread to show (2026-08-14, prd §384):
+        // The axis leads when there's a spread to show (2026-08-14):
         // four rows can't say whether the lateness is one bad afternoon or a
         // month of drift — the runway can, and the standing rule above
         // (`compose`'s own doc) is that an ask backed by a real visualization
@@ -474,11 +474,11 @@ enum KeptAskComposers {
     /// passed yet.
     ///
     /// Nothing in the app surfaced a future `dueAt` before this. The old "Coming
-    /// up" card did, and it died with the Home board (prd §131) as a renderer
+    /// up" card did, and it died with the Home board as a renderer
     /// with no surviving emitter; since then `dueAt` has only ever been read
     /// looking BACKWARD, by `overdue`. That left a real gap rather than a
     /// cosmetic one: 1Claw landed grant expiries as a structured `dueAt`
-    /// (until its seat was deleted, prd §638), and they were invisible until
+    /// (until its seat was deleted), and they were invisible until
     /// the day they expired.
     ///
     /// Scoped to DEADLINES, never to calendar events. An event's start rides
@@ -520,7 +520,7 @@ enum KeptAskComposers {
             ? String(localized: "1 thing due in the next week.")
             : String(localized: "\(due.count) things due in the next week.")
         let delta = "\(due.count), \(due.count == 1 ? "1 thing" : "\(due.count) things") due"
-        // The axis leads (2026-08-14, prd §384) — the rows can't show the
+        // The axis leads (2026-08-14) — the rows can't show the
         // SPREAD, which is the one thing "what's due" is really asking: a
         // clear week with one Friday deadline and a pile-up tomorrow are the
         // same four rows without it.
@@ -986,7 +986,7 @@ enum KeptAskComposers {
     /// `AgentPanelFigures.dial` has placed marks on this clock since §339 and is
     /// covered by `agent-panel-selftest`; this hands it the rows and serialises
     /// what comes back. The figure lost its only home when the agent panel was
-    /// deleted (§386p) — this is where it lives now.
+    /// deleted — this is where it lives now.
     ///
     /// The window is `AnswerFigure.barsWindowDays` rather than the composer's
     /// own default, so the two WHEN rungs can never disagree about which week
@@ -1074,7 +1074,7 @@ enum KeptAskComposers {
         // display-safe, not just a good change-detection key. (A same-count
         // reshuffle of WHICH things match goes undetected — the same
         // accepted limitation every other count-only composer already has.)
-        // The ROOM, not the list (2026-08-14, prd §384): a result set has a
+        // The ROOM, not the list (2026-08-14): a result set has a
         // shape — where the matches live, what they look like — and twelve
         // uniform rows can't show either. Both figures read EVERY hit, not
         // the drawn twelve (`TodayBrief.runwayCard`'s rule: truncating the
@@ -1104,7 +1104,7 @@ enum KeptAskComposers {
     /// (`GenTagMap`'s §225 route — it asks the source's own recap). The
     /// subline is the span of YEARS the matches cover, the one fact neither
     /// the rows nor the count can show at a glance — `String(min)`, never a
-    /// grouped interpolation (§375: a year printed as "2,019" is a quantity).
+    /// grouped interpolation (a year printed as "2,019" is a quantity).
     /// Internal rather than private since 2026-08-16 (`AnswerFigure`'s richer
     /// WHERE rung, above `sourceMixLine`'s miniature).
     static func sourceMapLine(_ hits: [Thing]) -> String? {
@@ -1213,10 +1213,10 @@ enum KeptAskComposers {
         if !cards.isEmpty {
             // One currency only — see `FeedInsight.cardMonths` for why. Taken
             // from the whole set rather than from `cards.first`, which is an
-            // arbitrary row in corpus order (prd §868): a card may land a
+            // arbitrary row in corpus order: a card may land a
             // spend carrying NO price at all — MetaMask Card's WETH does, on
             // purpose, since the chain has no price at the moment of the swipe
-            // (prd §857) — and drawing the currency from that row made the
+            // — and drawing the currency from that row made the
             // total sum a set of rows that all had nil amounts, i.e. zero,
             // which `PriceFormat` then declined and the count line covered.
             // Nothing failed; the flow just quietly stopped stating money.
@@ -1263,7 +1263,7 @@ enum KeptAskComposers {
 
     /// "How's my card?" / "what's shielded?" / "anything to claim?" — the
     /// three standing questions the wallet-riding seats answer and that no ask
-    /// reached (2026-08-05, prd §311). `WalletAsk`, `WalletDeFiAsk` and
+    /// reached (2026-08-05). `WalletAsk`, `WalletDeFiAsk` and
     /// `SafeAsk` all existed; these four seats had none, so the only way to
     /// their rows was to find the chip and scroll.
     ///
@@ -1348,7 +1348,7 @@ enum KeptAskComposers {
         } ?? String(localized: "\(head) on cards in the last 30 days")
 
         let newest = recent.sorted { $0.capturedAt > $1.capturedAt }
-        // The weekly shape (2026-08-14, prd §384) — a total can't say whether
+        // The weekly shape (2026-08-14) — a total can't say whether
         // the month was steady or one bad weekend, which is the first thing a
         // spend answer gets asked next. Scoped to the DOMINANT currency only,
         // the same rule as the merchant clause above: bars summing euros and
@@ -1434,7 +1434,7 @@ enum KeptAskComposers {
     // MARK: - On this day, across every import
 
     /// "What was I doing on this day?" — the same calendar day in prior years,
-    /// read across ALL of the imported rooms at once (2026-08-05, prd §310).
+    /// read across ALL of the imported rooms at once (2026-08-05).
     ///
     /// WHY IT ISN'T THE HEATMAP'S ECHO. `OnThisDay` already rides inside each
     /// room's own heatmap card, which means it can only ever speak about ONE
@@ -1529,7 +1529,7 @@ enum KeptAskComposers {
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .first { !$0.isEmpty && !$0.hasPrefix("http") } ?? ""
         // A note's words begin with its own title, which the row already
-        // draws: the line carries what the title does not (prd §764).
+        // draws: the line carries what the title does not.
         let title = thing.title.trimmingCharacters(in: .whitespacesAndNewlines)
         let body = !title.isEmpty && raw.hasPrefix(title)
             ? String(raw.dropFirst(title.count)).trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1553,7 +1553,7 @@ enum KeptAskComposers {
     /// Strips what would break the one-line gen-UI grammar — the same
     /// treatment `HomeComposition.q`/`RootShell.genSafe` each already give
     /// their own doc lines. Shared with `MarketsAsk` from 2026-07-28 until that
-    /// composer was deleted (2026-09-06, prd §638) — a
+    /// composer was deleted (2026-09-06) — a
     /// fourth private copy would have been the point where the convention
     /// stopped paying for itself.
     static func genSafe(_ s: String) -> String {

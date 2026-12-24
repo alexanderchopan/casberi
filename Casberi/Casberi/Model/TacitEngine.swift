@@ -81,7 +81,7 @@ final class TacitEngine: NSObject {
             // fee … and is taking a while").** Outside the window WebKit
             // treats the page as a background one and freezes its timers, as
             // Railgun's sync and Privacy Pools' proof measured; likely why a
-            // send's proof stood past two minutes (§1994). 1×1, all but
+            // send's proof stood past two minutes. 1×1, all but
             // invisible, in no one's way.
             view.alpha = 0.01
             view.isUserInteractionEnabled = false
@@ -193,7 +193,7 @@ final class TacitEngine: NSObject {
         try await call(.warm, Wire.Empty(), as: Wire.Warmed.self)
     }
 
-    /// Tacit's farms: rates' inputs, read for anyone, no key (prd §1993).
+    /// Tacit's farms: rates' inputs, read for anyone, no key.
     func farms() async throws -> Wire.Farms {
         try await call(.farms, Wire.Empty(), as: Wire.Farms.self)
     }
@@ -203,7 +203,7 @@ final class TacitEngine: NSObject {
         try await call(.farmed, Wire.Empty(), as: Wire.Farmed.self)
     }
 
-    /// Leaving a farm (prd §2006), Tacit's own three steps: claim what the
+    /// Leaving a farm, Tacit's own three steps: claim what the
     /// position earned, release its shares, take them out as the pair's two
     /// coins. Each is signed in the page and proved and sent by Tacit's relay.
     func farmQuote(lpAsset: String) async throws -> Wire.FarmQuote {
@@ -294,7 +294,7 @@ final class TacitEngine: NSObject {
         try await call(.shieldOffer, Wire.Empty(), as: Wire.ShieldHanded.self)
     }
 
-    // MARK: Back to public (prd §1977)
+    // MARK: Back to public
 
     private func outAsk(to: String, units: UInt64) -> Wire.OutAsk {
         Wire.OutAsk(rpcUrl: TacitNetwork.ethereum.yours.rpcUrl, blocks: TacitChain.blocks, leader: TacitChain.leader,
@@ -314,7 +314,7 @@ final class TacitEngine: NSObject {
         try await call(.outHand, Wire.Empty(), as: Wire.ShieldHanded.self)
     }
 
-    // MARK: Send privately (prd §1982)
+    // MARK: Send privately
 
     func payQuote(units: UInt64) async throws -> Wire.OutQuote {
         try await call(.payQuote, outAsk(to: "", units: units), as: Wire.OutQuote.self)
@@ -520,7 +520,7 @@ final class TacitEngine: NSObject {
         (NetworkReach.endpoint(forService: service)?.hosts ?? []) + TacitNetwork.yourNodeHosts
     }
 
-    /// The service a request goes as: your own node's, directly (prd §1517),
+    /// The service a request goes as: your own node's, directly,
     /// or the engine's, through Tor.
     static func service(for url: URL) -> String {
         TacitNetwork.yourNodeHosts.contains(url.host?.lowercased() ?? "") ? OwnNodeStore.service : service
@@ -529,7 +529,7 @@ final class TacitEngine: NSObject {
 
 /// **TACIT READS YOUR OWN NODE (2026-12-09, ETHBEAT's Tacit review).** A
 /// network you gave an address reads from it and nothing else, directly, as
-/// every other read of your account does (`YourAccountChain.rpc`, prd §1517).
+/// every other read of your account does (`YourAccountChain.rpc`).
 extension TacitNetwork {
     var yours: TacitNetwork {
         guard let own = OwnNodeStore.settings.address(for: chainId) else { return self }

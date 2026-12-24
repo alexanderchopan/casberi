@@ -1,4 +1,4 @@
-// Casberi's Privacy Pools engine (prd §1540): 0xBow's open TypeScript SDK,
+// Casberi's Privacy Pools engine: 0xBow's open TypeScript SDK,
 // driven from Swift through one entry point, `casberiEngine.call(method,
 // paramsJSON)`, which always resolves to a JSON envelope:
 //   {"ok":true,"value":…}  or  {"ok":false,"error":{"name":…,"message":…}}
@@ -99,7 +99,7 @@ async function poseidon() {
 }
 
 // Poseidon(label) as a decimal string: the id 0xBow's ASP files a deposit
-// under (`/labels/<id>/status`), never the label itself (prd §1554).
+// under (`/labels/<id>/status`), never the label itself.
 async function labelHashOf(label) {
   return BigInt((await poseidon()).hash([hex(label)])).toString(10);
 }
@@ -153,7 +153,7 @@ async function session(route, acct = account) {
     .withNoteManager(acct.notes)
     .withCircuitArtifacts(artifacts)
     .withProofService(new ProofService({ circuitArtifacts: artifacts, groth16Prover: timedProver }, { logger: log }));
-  // 0xBow's yield pools (prd §1563): what is private earns on Aave. Each
+  // 0xBow's yield pools: what is private earns on Aave. Each
   // share token (ppETH, ppUSDC) has its router, which wraps on the way in
   // and unwraps on the way out; ppETH's takes and pays native ETH.
   const yields = yieldDeployments(n);
@@ -256,7 +256,7 @@ function inputsFor(tokenId, amount) {
   return picked;
 }
 
-// A withdrawal from the yield pool, relayed (prd §1563): `amount` is what the
+// A withdrawal from the yield pool, relayed: `amount` is what the
 // recipient should get in the token (ETH or USDC, base units). It is turned
 // into shares at today's rate, the relayer quotes its fee in shares and signs
 // the payout, and the proof binds the router as the processor, so the router
@@ -448,7 +448,7 @@ const methods = {
       sessions: {},
     };
     // The relayer, asked directly for a yield withdrawal's quote and handed
-    // its proof (prd §1563): the SDK's own interactor and schemas.
+    // its proof: the SDK's own interactor and schemas.
     account.relayer = new RelayerInteractor({ relayers: [relayerInfo('withdraw')], httpClient: new HTTPClient(), addressSchema: AddressSchema }, { logger: logger('relayer') });
     const s = now();
     await session('withdraw');
@@ -487,20 +487,20 @@ const methods = {
       commitment: r.pendingNote.commitment,
       label: hex(r.pendingNote.label),
       // The ASP keys a deposit by Poseidon(label), in decimal; asked with the
-      // raw label it reads `unknown` forever (prd §1554).
+      // raw label it reads `unknown` forever.
       labelHash: await labelHashOf(r.pendingNote.label),
       ms: Math.round(now() - t),
       proofs,
     };
   },
 
-  // Into the yield pool (prd §1563): what is private earns on Aave. `budget`
+  // Into the yield pool: what is private earns on Aave. `budget`
   // is the most of the token (ETH or USDC, base units) the deposit may
   // spend, the pool's vetting fee and the router's buffer included; the
   // shares are sized to fit it (`sizeSharesForBudget`). For ETH the router
   // takes the budget as the transaction's value and refunds what it did not
   // use; for a token the approvals come back too. Nothing is sent here.
-  // A yield deposit funded from another network (prd §1574): the bridge's
+  // A yield deposit funded from another network: the bridge's
   // handler pays the router on Ethereum, so no wallet approvals come back,
   // and it is sized with the 500 ppm headroom the SDK's own cross-chain path
   // uses, so the share price may drift while the bridge fills. The note is
@@ -563,7 +563,7 @@ const methods = {
     await s.discoverNotes();
     const exported = await s.exportAccount();
     const notes = (exported.notes ?? []).map((n) => ({ commitment: n.commitment, tokenId: n.tokenId, value: hex(n.value), status: n.status, label: hex(n.label),
-      // The time the vault stamped into the note's leaf (`check`, prd §1569c).
+      // The time the vault stamped into the note's leaf (`check`).
       createdAtBlock: n.createdAtBlock == null ? null : hex(n.createdAtBlock) }));
     const balances = {};
     for (const n of notes) if (n.status === NoteStatus.ACTIVE) balances[n.tokenId] = hex(BigInt(balances[n.tokenId] ?? 0) + BigInt(n.value));
@@ -606,7 +606,7 @@ const methods = {
   },
 
   // The notes `discover` found, checked against Ethereum itself through
-  // Kohaku's verified provider (src/verified.js, prd §1569a). It reads no open
+  // Kohaku's verified provider (src/verified.js). It reads no open
   // account: the app passes the network and the commitments, and calls it
   // outside the one-flow queue.
   async check({ network, notes }) {
@@ -617,7 +617,7 @@ const methods = {
   },
 
   // One wallet's Ethereum holdings, each read through Kohaku's verified
-  // provider (src/verified.js, prd §1825). Account-free: it reads no open
+  // provider (src/verified.js). Account-free: it reads no open
   // account, takes only the wallet's public address and the tokens to read.
   async verifyHoldings(params) {
     const t = now();
@@ -625,7 +625,7 @@ const methods = {
     return { tokens, ms: Math.round(now() - t) };
   },
 
-  // Balance to balance (prd §1567): the recipient's own private account,
+  // Balance to balance: the recipient's own private account,
   // found by its owner's address in the keystore. The SDK reads the
   // recipient's viewing key there and refuses an address with none
   // (`RecipientViewingKeyUnregistered`), never falling back to secrets the
@@ -707,7 +707,7 @@ const methods = {
     };
   },
 
-  // Take it back (prd §1561): the ragequit, a public exit of one whole note
+  // Take it back: the ragequit, a public exit of one whole note
   // to the address that owns the account (the circuit fixes the recipient).
   // It needs no approval from 0xBow, so it is the way back for a deposit
   // the ASP refused or never answered. `discover` must have run, so the note
@@ -742,7 +742,7 @@ const methods = {
   },
 
   // Hands a prepared withdrawal or transfer to the relayer, which posts it
-  // and pays its gas (prd §1554): the handle is spent either way, so a second
+  // and pays its gas: the handle is spent either way, so a second
   // tap cannot post one proof twice. Returns the transaction's hash.
   async relay({ handle }) {
     const p = prepared.get(handle);

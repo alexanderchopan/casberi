@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi room-head self-test — the SHIPPED pure judgement behind the Stripe and
-# PostHog feed-room heads (prd §298, 2026-08-04):
+# PostHog feed-room heads (2026-08-04):
 #
 #   Casberi/Casberi/Model/StripeRoom.swift
 #
@@ -43,7 +43,7 @@ done
 # `position` is worthless if the source never filters the window.
 SRC_STRIPE="Casberi/Casberi/Model/StripeRoomSource.swift"
 CARD_STRIPE="Casberi/Casberi/Screens/StripeRoomCard.swift"
-# FeedScreen is split across files (prd §718). Checks read the room as ONE text,
+# FeedScreen is split across files. Checks read the room as ONE text,
 # so a guard can neither fail nor pass because its code moved next door.
 FEED_DIR="$(mktemp -d -t feedscreen)"
 FEED="$FEED_DIR/FeedScreen.swift"
@@ -58,28 +58,28 @@ grep -q 'StripeRoom.position(days: item.days, span: span)' "$CARD_STRIPE" \
   || { echo "✗ the Stripe rail no longer places marks through the shipped position()"; exit 1; }
 grep -q 'case .stripe(let room)' "$FEED" \
   || { echo "✗ the Stripe head is no longer rendered from the sourceHead chain"; exit 1; }
-# ONE FIGURE HEIGHT AND ONE ROW CAP FOR EVERY CHART HEAD (prd §751).
+# ONE FIGURE HEIGHT AND ONE ROW CAP FOR EVERY CHART HEAD.
 HEADDS="Casberi/Casberi/Design/DSRoomHead.swift"
 grep -q 'static let figureHeight: CGFloat = 56' "$HEADDS" \
-  || { echo "✗ DSRoomChassis.figureHeight moved from the metric disc's 56pt (§751)"; exit 1; }
+  || { echo "✗ DSRoomChassis.figureHeight moved from the metric disc's 56pt"; exit 1; }
 grep -q 'static let height: CGFloat = DSRoomChassis.figureHeight' "$HEADDS" \
-  || { echo "✗ SpanStrip no longer fills the head's figure box (§751)"; exit 1; }
+  || { echo "✗ SpanStrip no longer fills the head's figure box"; exit 1; }
 [[ "$(grep -c 'DSRoomChassis.figureHeight' Casberi/Casberi/Design/DSRunwayRail.swift)" -ge 2 ]] \
-  || { echo "✗ DSRunwayRail no longer draws into the head's figure box (§751)"; exit 1; }
+  || { echo "✗ DSRunwayRail no longer draws into the head's figure box"; exit 1; }
 grep -q 'frame(height: DSRoomChassis.figureHeight)' Casberi/Casberi/Screens/CardPointersRoomCard.swift \
-  || { echo "✗ the CardPointers rail no longer draws into the head's figure box (§751)"; exit 1; }
+  || { echo "✗ the CardPointers rail no longer draws into the head's figure box"; exit 1; }
 grep -q 'static var markSize: CGFloat { 56 }' Casberi/Casberi/Screens/AssetRoster.swift \
-  || { echo "✗ the metric disc's size moved — DSRoomChassis.figureHeight was taken from it (§751)"; exit 1; }
+  || { echo "✗ the metric disc's size moved — DSRoomChassis.figureHeight was taken from it"; exit 1; }
 for f in StripeRoomSource PolarRoomSource WalletbeatRoomSource L2beatRoomSource DodoPaymentsRoom CardSpendRoom; do
   grep -qE 'static let rowCap = 8\b' "Casberi/Casberi/Model/$f.swift" \
-    || { echo "✗ $f.rowCap is not DSRoomChassis.headRowCap (8) — a head is handed a different number of rows than the fit can choose from (§751, §760)"; exit 1; }
+    || { echo "✗ $f.rowCap is not DSRoomChassis.headRowCap (8) — a head is handed a different number of rows than the fit can choose from"; exit 1; }
 done
-# The onchain card head is shared (prd §858, every card seat since §868; Gnosis
-# Pay's left with its seat, §1318): the literal lives on CardSpendRoom, and each
+# The onchain card head is shared (every card seat since §868; Gnosis
+# Pay's left with its seat): the literal lives on CardSpendRoom, and each
 # seat's source must take it from there rather than spell its own.
 for f in MetaMaskCardRoomSource EtherFiCashRoomSource PlasmaOneRoomSource; do
   grep -qE 'static let rowCap = CardSpendRoom\.rowCap\b' "Casberi/Casberi/Model/$f.swift" \
-    || { echo "✗ $f.rowCap is not CardSpendRoom.rowCap — a card seat's head is capped apart from the shared one (§858, §760)"; exit 1; }
+    || { echo "✗ $f.rowCap is not CardSpendRoom.rowCap — a card seat's head is capped apart from the shared one"; exit 1; }
 done
 
 # The §219 failure inverted — see the probe's own comment.
@@ -159,7 +159,7 @@ check("further out counts days", StripeRoom.value(days: 5) == "5 days")
 check("only a dispute wears a chip", StripeRoom.chip(item("a", days: 3)) != nil)
 check("a retry needs nothing from you and wears none",
       StripeRoom.chip(item("a", days: 3, dispute: false)) == nil)
-// Sentence case since 2026-08-22 (prd §453) — §8 has no ALL-CAPS anything,
+// Sentence case since 2026-08-22 — §8 has no ALL-CAPS anything,
 // and this chip was one of 29 labels that had drifted into caps. Pinned here
 // so the shout cannot come back through the one room head that carries it;
 // `allcaps-audit.py` holds the rest of the tree.
@@ -198,7 +198,7 @@ print("Stripe — the note never repeats the headline")
 check("when a deadline leads, the note carries the money",
       StripeRoom.note(room(items: [item("a", days: 4)])) == "£2,140.00 available")
 // Unread is not zero, and must never render as a number — and under a
-// deadline it says nothing at all (prd §1006).
+// deadline it says nothing at all.
 check("an unread balance under a deadline says nothing, never zero",
       StripeRoom.note(room(available: nil, asOf: nil, items: [item("a", days: 4)])) == nil)
 check("when money leads, the note carries what's still moving",
@@ -235,7 +235,7 @@ check("a read zero balance is stated as a fact, not an apology",
 check("a read zero balance with a deadline doesn't apologise either",
       StripeRoom.note(room(available: nil, pending: "$1,200.00", items: [item("a", days: 1)]))
         == "$1,200.00 pending")
-check("an UNREAD balance stays silent rather than apologising (prd §1006)",
+check("an UNREAD balance stays silent rather than apologising",
       StripeRoom.note(room(available: nil, asOf: nil, items: [item("a", days: 1)])) == nil)
 check("a full set of drawn rows says nothing",
       StripeRoom.coverageNote(room(items: [item("a", days: 1)])) == nil)

@@ -45,7 +45,7 @@ enum ChipMemory {
     /// front slot.
     static func visited(_ source: String) {
         guard source != "All" else { return }
-        // The demo keeps its OWN record of the same event (prd §422): the
+        // The demo keeps its OWN record of the same event: the
         // counters here are wiped per-source by `DemoSeedAll.teardown`, so
         // by the time the onboarding fork asks what somebody opened, the
         // answer has already been erased. Forwarded from this one place
@@ -63,7 +63,7 @@ enum ChipMemory {
     }
 
     /// Every landing key, the newest visit first — the tray's Recent row
-    /// (prd §1136 item 8) reads it and keeps the apps.
+    /// reads it and keeps the apps.
     static func recent() -> [String] {
         lastVisit.sorted { $0.value > $1.value }.map(\.key)
     }

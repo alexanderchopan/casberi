@@ -3,10 +3,10 @@ import SwiftData
 
 // Row dispatch: the row entrance, the run backgrounds, the shaped list row,
 // the social row and the shaped row, and the row's long-press verbs, split out of
-// FeedScreen.swift (prd §718). Nothing here changed but the file it lives
+// FeedScreen.swift. Nothing here changed but the file it lives
 // in and, where another file reads a member, its access level.
 extension FeedScreen {
-    /// Every feed row's entrance, from ONE place (prd §600, 2026-09-04).
+    /// Every feed row's entrance, from ONE place (2026-09-04).
     ///
     /// Twenty call sites spelled `RowEntrance(index:wave:style:)` by hand, so
     /// adding the swipe suppression below would have meant twenty identical
@@ -235,7 +235,7 @@ extension FeedScreen {
             // A COLOURED ROW IS ALWAYS ITS OWN CARD — the run position is
             // deliberately ignored rather than threaded through. A run's whole
             // mechanic is that middle rows go square and GAPLESS so one
-            // silhouette casts one shadow (§61), which is only true while every
+            // silhouette casts one shadow, which is only true while every
             // row in it shares a fill; with a hue per source, a merged run
             // renders as butted stripes of different colours and the shadow
             // falls across the seam. Forcing `.only` here keeps that geometry
@@ -243,7 +243,7 @@ extension FeedScreen {
             // sites pass a breaker predicate they have no reason to know about.
             dayCardBackground(.only, fill: skin.fill, shadowed: false)
         } else {
-            // ROWS ARE BARE AGAIN (prd §749, 2026-09-15, user: "i made a
+            // ROWS ARE BARE AGAIN (2026-09-15, user: "i made a
             // mistake by adding cards to rows i think it makes the app look
             // worse"). §743's per-row plate is withdrawn for every row,
             // cards by anatomy included: the day header groups, the ink is
@@ -275,10 +275,10 @@ extension FeedScreen {
                                grouped: Bool = false,
                                app: (source: String, date: Date)? = nil,
                                // The place a gathered row came from (Day's
-                               // Needs you, prd §1327 item 9), named first on
+                               // Needs you), named first on
                                // the app's line.
                                place: String? = nil,
-                               // The air either side (prd §1661): the Feed's
+                               // The air either side: the Feed's
                                // 16pt gap, the Wallet's `rowAir`.
                                air: CGFloat = FeedScreen.thingAir,
                                // A bubble on Home: where it stands in its run.
@@ -292,19 +292,19 @@ extension FeedScreen {
         // gesture — tap opens the sheet, everything else stays long-press.
         // Zoom source removed with the thing-open zoom (prd 232, 2026-07-30).
         //
-        // HOME READS AS NOTIFICATIONS (prd §1157, user: "what would apple
-        // do", "make the change"): the app's icon leads at `DS.Mark.row` (§1496),
+        // HOME READS AS NOTIFICATIONS (user: "what would apple
+        // do", "make the change"): the app's icon leads at `DS.Mark.row`,
         // level with the app's name, and spans the name, the title and the
         // line; the name and the time ride the top line inside the row. The
-        // icon is its own door to the app's room, the header's tap (§1103);
+        // icon is its own door to the app's room, the header's tap;
         // the rest of the row opens the thing.
         let skin = rowSkin(thing)
         return HStack(alignment: .top, spacing: DS.Space.s3) {
             if grouped {
                 // A row under an app header leads with the app's icon, and
-                // its own lead is not drawn (§1103a), so the one cycle turns
+                // its own lead is not drawn, so the one cycle turns
                 // THIS icon — to the category's glyph, since it already is
-                // the app's mark (prd §1691, §1689). Newest is where a
+                // the app's mark. Newest is where a
                 // landing's neighbours stand when several arrive at once.
                 if let app {
                     appLead(app.source)
@@ -335,7 +335,7 @@ extension FeedScreen {
             }
             .buttonStyle(RowPress())
         }
-        // New since you last looked, on the Feed only: no dot (prd §1735),
+        // New since you last looked, on the Feed only: no dot,
         // only the note that counts the section's "N new" down.
         .overlay(alignment: .leading) {
             if source == "All", let since = newSince, thing.capturedAt > since {
@@ -365,9 +365,9 @@ extension FeedScreen {
                                              selected: DS.isMac
                                                 && chrome.walkSelected == thing.id.uuidString,
                                              skin: skin)))
-            // Feed rhythm: `air` (prd §1661, see `thingAir`). A card that
+            // Feed rhythm: `air` (see `thingAir`). A card that
             // stands alone keeps s2 — it has no padding of its own inside.
-            // ONE GAP, HOME INCLUDED (§1496, retiring §1157's `groupAir`):
+            // ONE GAP, HOME INCLUDED (retiring §1157's `groupAir`):
             // every Feed page spaces its rows alike, the 24pt section names
             // separating the groups; the Wallet passes `rowAir`, its 52pt.
             .environment(\.dsThreadRun, threadRun ?? .init())
@@ -377,7 +377,7 @@ extension FeedScreen {
                                  bottom: standsAlone(thing) ? DS.Space.s2 : air,
                                  trailing: DSRoomChassis.rowInset))
             .listRowSeparator(.hidden)
-            // A row is draggable OUT of the window on Mac (prd §631) — its
+            // A row is draggable OUT of the window on Mac — its
             // link where it has one, its words otherwise. `macRowDrag` is
             // `self` everywhere else, and its doc records why touch is a
             // deliberate omission rather than an oversight.
@@ -394,7 +394,7 @@ extension FeedScreen {
             // for Open/Unpin all along (`GenRenderer.pinnedRowActions`).
             .contextMenu {
                 // THE MENU IS BUILT WHEN IT RISES, NOT WHEN THE ROW DOES (PERF
-                // 2026-09-09, user: "it's not great on scrolling"; prd §661).
+                // 2026-09-09, user: "it's not great on scrolling").
                 // `contextMenu(menuItems:)` takes a NON-ESCAPING builder, so
                 // everything once written inline here ran on every row body
                 // build — and the first thing it did was
@@ -410,7 +410,7 @@ extension FeedScreen {
                 RowVerbMenu(thing: thing, room: source, run: { run($0, on: $1) }, onDelete: askDeleteNote,
                             onFile: fileThing, onNewFolder: { folderPrompt = .make(filing: $0) })
             } preview: {
-                // What the band could not fit (prd §412a) — the full title, the
+                // What the band could not fit — the full title, the
                 // picture at a size worth looking at, the opening words. Until
                 // this landed the menu had no `preview:` at all, so the system
                 // lifted a snapshot of the 44pt row: a bigger copy of what your
@@ -428,7 +428,7 @@ extension FeedScreen {
                            wideArt: Bool = false,
                            replies: [String: [Thing]] = [:],
                            // The app's line above already says the time
-                           // (Newest, §1256), so the row draws no second one.
+                           // (Newest), so the row draws no second one.
                            timed: Bool = false) -> some View {
         // Dead-model guard first (corollary 3, build 176 — see
         // `ThingRowKeying`). This is where build 176 trapped: `thing.kind`,
@@ -456,7 +456,7 @@ extension FeedScreen {
             switch rowShape(thing) {
             case .calendar:  BandRow(thing: thing, emphasized: thing.id == nextEventID)
             case .reminders: BandRow(thing: thing)
-            // A CardPointers offer is three facts, not one (prd §487): who it
+            // A CardPointers offer is three facts, not one: who it
             // is with, what it gives, and when it runs out. `BandRow` could
             // draw one of them — the title — and did, while the terms sat on
             // `summary` (which it never reads) and the deadline on `dueAt`
@@ -475,10 +475,10 @@ extension FeedScreen {
             // row in the single Button that opens the sheet, and a second one
             // here would be a button inside a button.
             case .cardPointers:
-                // ONE ANATOMY (prd §744): the card's initials at the 26pt lead,
+                // ONE ANATOMY: the card's initials at the 26pt lead,
                 // not `WalletRow`'s 36, so this room's column matches every other.
                 // The offer is the MERCHANT's, so its own mark leads where one
-                // is bundled (prd §1202); the card's initials otherwise.
+                // is bundled; the card's initials otherwise.
                 let merchant = CardPointers.merchant(title: thing.title, card: thing.authorHandle)
                 DSFeedRow(name: merchant,
                           // Their words for what the offer gives, never a
@@ -502,7 +502,7 @@ extension FeedScreen {
                                              ? DS.attentionInk : DS.textTertiary)
                     }
                 }
-            // The medium's own proportions (prd §219) — a still arrives as a
+            // The medium's own proportions — a still arrives as a
             // still, a Steam header as a capsule, a pin as a pin. One row
             // height across all of them, so the feed keeps a single rhythm.
             case .media where MediaShape.art(for: thing.source) != nil:
@@ -515,19 +515,19 @@ extension FeedScreen {
             // with its text, a conversation with its opening line, a post
             // with its author and media, a link with where it's from. All
             // keeps the band — these relax only inside the source's shape.
-            // The wallet room reads as a ledger (prd §157): the band, with the
+            // The wallet room reads as a ledger: the band, with the
             // moved amount pulled out of the sentence into a right-aligned
             // figure. Same anatomy as every other row — one opt-in flag.
-            // An app wallet folded into the Wallet (prd §1048, step 4) keeps
+            // An app wallet folded into the Wallet (step 4) keeps
             // its own row: its logo, when it was last used, what it holds.
             case .wallet where thing.sourceRef?.hasPrefix(PrivyHomeFeed.refPrefix) == true:
                 PrivyAppRow(thing: thing)
-            // A swap to another network is one row, its state in it (prd §1555).
+            // A swap to another network is one row, its state in it.
             case .wallet where thing.sourceRef?.hasPrefix(YourAccountAcross.refPrefix) == true:
                 AcrossCrossingRow(thing: thing)
             case .wallet: BandRow(thing: thing, moneyColumn: true, rippleIndex: index)
             // The same ledger reading for the wallet-riding money rooms
-            // (prd §485, 2026-08-26) — one flag, one anatomy. See `Shape.init`.
+            // (2026-08-26) — one flag, one anatomy. See `Shape.init`.
             case .ledger: BandRow(thing: thing, moneyColumn: true, rippleIndex: index)
             case .notes:  ExcerptRow(thing: thing, lines: 3)
             case .chat:   ExcerptRow(thing: thing, lines: 2)
@@ -577,7 +577,7 @@ extension FeedScreen {
                 // the next event's countdown and a stream's Live state ride
                 // the row in All too, not just in their source's shape. A
                 // watched token whose pulse has landed wears the fat anatomy
-                // (TokenRow, prd §102) everywhere too; until it lands, the
+                // (TokenRow) everywhere too; until it lands, the
                 // plain band + timestamp — never a faked price.
                 if let pulse = TokenPulse.shared.pulse(for: thing) {
                     TokenRow(thing: thing, pulse: pulse)
@@ -594,11 +594,11 @@ extension FeedScreen {
                                imageURL: thing.previewImageURL)
                         .task(id: symbol) { await CompanyQuotes.shared.load([company]) }
                 } else if thing.sourceRef?.hasPrefix(PrivyHomeFeed.refPrefix) == true {
-                    // An app wallet (prd §803e): its own logo, when it was last
+                    // An app wallet: its own logo, when it was last
                     // used, and what it holds — in the room and in All alike.
                     PrivyAppRow(thing: thing)
                 } else if thing.sourceRef?.hasPrefix(PrivyHomeFeed.txPrefix) == true {
-                    // What moved in an app wallet (prd §803f): the wallet
+                    // What moved in an app wallet: the wallet
                     // room's money column, under the app's own logo.
                     BandRow(thing: thing, moneyColumn: true)
                 } else {
@@ -633,9 +633,9 @@ extension FeedScreen {
                                 // NO AGE, the Notes page included (2026-12-05,
                                 // retiring §969's clock): some of its rows drew
                                 // one and others none, and no other list's rows
-                                // carry one (§902, §1737). Newest first says
+                                // carry one. Newest first says
                                 // the order; a note's page says when.
-                                // What a note of yours says (prd §983).
+                                // What a note of yours says.
                                 notePreview: (Pinboard.isPinnedRoom(source) || source == "All") && Pinboard.isNote(thing),
                                 imageOnly: imageOnly,
                                 wideArt: wideArt)
@@ -649,7 +649,7 @@ extension FeedScreen {
 /// The compact Feed treemap — 5 cells, areas "a a b c / a a d e", 140pt tall,
 
 /// A feed row's long-press verbs, derived when the menu RISES (PERF
-/// 2026-09-09, prd §661).
+/// 2026-09-09).
 ///
 /// This body used to be the inline content of `shapedListRow`'s
 /// `.contextMenu`, and that builder is non-escaping: SwiftUI evaluates it
@@ -682,7 +682,7 @@ struct RowVerbMenu: View {
     /// menu item's content is gone once it fires, and a delete reaches every
     /// device through iCloud, so it is never one slip away.
     var onDelete: ((Thing) -> Void)? = nil
-    /// Files the row in a folder, or unfiles it with nil (prd §980) — any
+    /// Files the row in a folder, or unfiles it with nil — any
     /// row in the Notes room, a pin as much as a note.
     var onFile: ((Thing, String?) -> Void)? = nil
     /// Asks for a new folder's name, then files the row in it.
@@ -696,7 +696,7 @@ struct RowVerbMenu: View {
     }
 
     @ViewBuilder private var menu: some View {
-        // A NOTE OF YOURS HOLDS FIVE (prd §983): Pin, Move to folder, Lock,
+        // A NOTE OF YOURS HOLDS FIVE: Pin, Move to folder, Lock,
         // Share, Delete — the note's own sheet keeps only Share, Lock and
         // Edit, and Copy and Translate are the system's on selected words.
         // Nothing to open in another app, so no Open in app either.
@@ -745,7 +745,7 @@ struct RowVerbMenu: View {
         }
         // Anything the Notes room holds files (user: "anything in the
         // room"); one folder at most, so a pick MOVES it. Built when the
-        // press raises the menu (§661), so the store read is not per row.
+        // press raises the menu, so the store read is not per row.
         if let onFile, Pinboard.inRoom(thing) {
             let current = thing.folder
             Menu {
@@ -779,7 +779,7 @@ struct RowVerbMenu: View {
                 Label("Move to folder", systemImage: "folder")
             }
         }
-        // Lock a note of yours (prd §982): the person's own write over their
+        // Lock a note of yours: the person's own write over their
         // own note, reaching nothing outside the app and undone by Remove
         // lock on its sheet — which is what makes it legal in this menu.
         if NoteLock.canLock(thing) {
@@ -820,7 +820,7 @@ struct RowEntrance: ViewModifier {
     let index: Int
     let wave: Int
     let style: Style
-    /// Skip the stagger and appear at rest (PERF 2026-09-04, prd §600).
+    /// Skip the stagger and appear at rest (PERF 2026-09-04).
     ///
     /// A room change is a REMOUNT (§265's `.id(filter.source)`), so every swipe
     /// played this cascade on the first thirteen rows — thirteen animation
@@ -839,7 +839,7 @@ struct RowEntrance: ViewModifier {
     var instant: Bool = false
     /// When the wave this row belongs to began — `FeedScreen.shapeWaveAt`,
     /// stamped at the screen's mount and beside every `shapeWave` bump (PERF
-    /// 2026-09-09, user: "it's not great on scrolling"; prd §661).
+    /// 2026-09-09, user: "it's not great on scrolling").
     ///
     /// The stagger is `min(index, 12) × step`, and a row deep in a room never
     /// has an index under twelve — so every row that SCROLLED into view sat
@@ -860,7 +860,7 @@ struct RowEntrance: ViewModifier {
     /// shorter than any scroll that reaches a thirteenth row.
     static let cascadeWindow: TimeInterval = 1.0
     @State private var shown = false
-    /// Added 2026-08-04 (prd §299). This is the entrance EVERY feed row in the
+    /// Added 2026-08-04. This is the entrance EVERY feed row in the
     /// app wears, and it ignored Reduce Motion from the day it shipped —
     /// exactly the gap `SettleIn` had, found by the same audit on the same day.
     /// A person who has asked the system for less motion was getting a fully

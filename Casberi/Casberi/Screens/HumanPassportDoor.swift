@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **HUMAN PASSPORT, WHEREVER ITS SCORE IS NAMED (prd §1962, user: "telling a
+/// **HUMAN PASSPORT, WHEREVER ITS SCORE IS NAMED (user: "telling a
 /// user they need a passport score without giving them the link seems bad").**
 /// One link for every door to it, so a move of Passport's site is one change
 /// (`live-integrations.sh` asks it nightly).

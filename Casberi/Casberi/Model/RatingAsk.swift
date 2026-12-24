@@ -1,6 +1,6 @@
 import Foundation
 
-/// **THE RATING ASK (prd §1477, user, 2026-10-23: "the in app star rating i
+/// **THE RATING ASK (user, 2026-10-23: "the in app star rating i
 /// would do").** Apple's own rating sheet, five stars over the app, asked
 /// for through `requestReview` — never a sheet of ours, never a "Do you
 /// like Casberi?" pre-question. Apple decides whether it appears, shows it

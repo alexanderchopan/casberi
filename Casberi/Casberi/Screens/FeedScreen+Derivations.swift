@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 
 // The feed's derivations: what is visible, the memo keys, and the room scopes, split out of
-// FeedScreen.swift (prd §718). Nothing here changed but the file it lives
+// FeedScreen.swift. Nothing here changed but the file it lives
 // in and, where another file reads a member, its access level.
 extension FeedScreen {
     /// Cheap identity for a derivation input — count + every id and capture
@@ -100,21 +100,21 @@ extension FeedScreen {
         // resolved again for every row, and the app pick builds a set over
         // every connected bridge.
         let walletAllows = walletScopeTest()
-        // **A WALLET YOU FOLLOW IS NEVER YOUR FEED (prd §1969):** its moves
+        // **A WALLET YOU FOLLOW IS NEVER YOUR FEED:** its moves
         // stand on its own page in Following, never in Activity, the Wallet
         // or the Feed. Its page (a followed wallet picked) keeps them.
         let leftOut = FollowedNews.isFollowed(selectedWallet) ? [] : FollowedNews.followed
-        // DAY IS ITS OWN DOOR (prd §1231): on the phone's scrolling Feed the
+        // DAY IS ITS OWN DOOR: on the phone's scrolling Feed the
         // calendar and to-dos stand behind the Day tile, never in the Feed —
         // its box, its glances or its sections.
         let dropsDay = source == "All" && scrollsCategories
         return base.filter { thing in
-            // Day's apps are Life's in the catalogue (prd §1239), and their
+            // Day's apps are Life's in the catalogue, and their
             // rows stand on Day alone, never in Life's list.
             if dropsDay || source == RoomAccounts.lifeRoom, RoomAccounts.isDaySource(thing.source) {
                 return false
             }
-            // WHAT YOU WRITE LIVES IN NOTES (prd §1235): an Obsidian, journal
+            // WHAT YOU WRITE LIVES IN NOTES: an Obsidian, journal
             // or Notion entry leaves Life, Work and the Feed.
             if !Pinboard.isPinnedRoom(source), !Pinboard.isWritten(source),
                Pinboard.isWritten(thing.source) {
@@ -144,7 +144,7 @@ extension FeedScreen {
                 && walletAllows(thing)
                 && (leftOut.isEmpty || !FollowedNews.isFollowedRow(thing, followed: leftOut))
                 && notesScopeAllows(thing)
-                // Privy's display choices (prd §803e): hidden apps, and empty
+                // Privy's display choices: hidden apps, and empty
                 // apps nobody uses unless the person asked to see them.
                 && (thing.source != PrivyHomeFeed.source
                     || PrivyHomeStore.shared.shows(thing, inRoom: source == PrivyHomeFeed.source))
@@ -152,7 +152,7 @@ extension FeedScreen {
     }
 
     /// The wallet apps the person said they use, for the Walletbeat room's
-    /// incident rows (prd §422). Derived from the room's own rows rather than
+    /// incident rows. Derived from the room's own rows rather than
     /// fetched — §419's decision to make the watch a `Thing` is what makes that
     /// possible, and it means the marker can never disagree with the watch rows
     /// sitting directly above it in the same feed.
@@ -167,8 +167,8 @@ extension FeedScreen {
         return memo.walletbeatWatched
     }
 
-    /// The chains the person said they use, for the L2BEAT room's milestone rows
-    /// (prd §428). Derived from the room's own rows rather than fetched — making
+    /// The chains the person said they use, for the L2BEAT room's milestone rows.
+    /// Derived from the room's own rows rather than fetched — making
     /// the watch a `Thing` is what makes that possible, and it means the marker
     /// can never disagree with the watch rows sitting above it in the same feed.
     ///
@@ -179,7 +179,7 @@ extension FeedScreen {
         return memo.l2beatWatched
     }
 
-    /// Rebuild both watched-id sets, ONCE per body pass (prd §626).
+    /// Rebuild both watched-id sets, ONCE per body pass.
     ///
     /// The two callers above are read per row, and each used to walk
     /// `visible.live` itself — the room's whole corpus per row. This walks it
@@ -235,7 +235,7 @@ extension FeedScreen {
     /// the "slow-motion" first load. The debounced snapshot changes at most
     /// once per 250ms, so the list settles into place instead of thrashing.
     ///
-    /// **IT TAKES THE ARRAY, IT DOES NOT FETCH ONE (prd §646, 2026-09-08).**
+    /// **IT TAKES THE ARRAY, IT DOES NOT FETCH ONE (2026-09-08).**
     /// The non-All arm below read `things.count` — the `@Query` getter, so a
     /// full materialisation of the room on every body pass, to key an
     /// ANIMATION. It is `rows.count` now: the array `listBody` already binds
@@ -255,7 +255,7 @@ extension FeedScreen {
         return debouncedAllSnapshot?.count ?? 0
     }
 
-    /// Is this room one the wallet scope may narrow (prd §356) — every seat in
+    /// Is this room one the wallet scope may narrow — every seat in
     /// the Wallet category, which is what the face rail is offered on.
     ///
     /// **The gate is the room, never the scope's own nil-ness**, and that
@@ -266,24 +266,24 @@ extension FeedScreen {
     /// and the room renders EMPTY with nothing on screen able to explain why.
     var roomTakesWalletScope: Bool {
         // Privy's rows are apps, not a watched wallet's transfers — they carry
-        // no `walletAddress`, so a picked wallet would empty the room (§803c).
+        // no `walletAddress`, so a picked wallet would empty the room.
         BridgeCatalog.category(forSource: source) == CategoryFold.walletCategory
             && source != PrivyHomeFeed.source
     }
 
-    /// The per-wallet scope (prd §128, widened to the whole Wallet category by
+    /// The per-wallet scope (widened to the whole Wallet category by
     /// §356) — everything passes in "All"; when scoped, only rows belonging to
     /// that watched wallet. Matched through `WalletStore.scopeMatches`
     /// (2026-07-20): things are stamped with the RESOLVED hex while the scope
     /// is the WATCHED spelling, so a raw compare empties an ENS/SNS-watched
     /// wallet's scoped feed entirely.
     private func walletScopeTest() -> (Thing) -> Bool {
-        // An app the menu picked (prd §1048b) keeps its own rows, and an app
+        // An app the menu picked keeps its own rows, and an app
         // whose rows don't ride this room keeps none: its money is in the box.
         if let seat = selectedSeat { return { seat.owns($0.source) } }
         guard roomTakesWalletScope else { return { _ in true } }
         let wallet = self.wallet
-        // Following (prd §1536): any wallet you follow, never yours or an app.
+        // Following: any wallet you follow, never yours or an app.
         if let only = walletFollowingOnly {
             return { thing in only.contains { wallet.scopeMatches(thing.walletAddress, scope: $0) } }
         }

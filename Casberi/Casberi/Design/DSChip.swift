@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **THE CHOICE — a pill you tap to choose something (prd §746, 2026-09-15).**
+/// **THE CHOICE — a pill you tap to choose something (2026-09-15).**
 ///
 /// The user's ruling: *"most people only need two: a pill you tap to choose
 /// something, and a pill that just shows a fact."* This is the first of the
@@ -24,19 +24,19 @@ struct Chip: View {
     var count: Int? = nil
     /// Which alternative is on. The fill is NEUTRAL (`fillStrong` over
     /// `fillFaint`), never tint: the vibenet room ruled that blue means
-    /// urgency there (§715), and the range strip already selected this way,
+    /// urgency there, and the range strip already selected this way,
     /// so the one choice in the app takes the selection both already used.
     var selected = false
-    /// The target. 44 everywhere (§717), except a strip whose box is budgeted
-    /// by someone else's layout — `DSRangeChips` inside a crown (§688) — which
+    /// The target. 44 everywhere, except a strip whose box is budgeted
+    /// by someone else's layout — `DSRangeChips` inside a crown — which
     /// passes its own, never under the height the control it replaced had.
     var hit: CGFloat = DS.Hit.min
-    /// **A SEGMENT, NOT A PILL (prd §920).** In a range row every chip takes
+    /// **A SEGMENT, NOT A PILL.** In a range row every chip takes
     /// an equal share of the width, the way Stocks' and Health's period
     /// pickers do; a chip on its own still hugs its word.
     var fills = false
     /// An ink of the caller's in place of the choice's own: the pane's
-    /// toolbar row draws a thing's own act in `DS.pickInk` (prd §1404).
+    /// toolbar row draws a thing's own act in `DS.pickInk`.
     var ink: Color? = nil
 
     var body: some View {
@@ -83,7 +83,7 @@ private struct RangePick<Option: Hashable>: DSSectionScope {
     func hash(into hasher: inout Hasher) { hasher.combine(option) }
 }
 
-/// **THE WINDOW PICKER, ONCE (prd §686), as chips (prd §746).**
+/// **THE WINDOW PICKER, ONCE, as chips.**
 ///
 /// The 7d / 30d / Watched choice the crown and the Activity chart both offer.
 /// It was a segmented box — a recessed track with a raised tile — which was a
@@ -100,12 +100,12 @@ struct DSRangeChips<Option: Hashable>: View {
     /// strip picks a different type.
     let label: (Option) -> String
     let onPick: (Option) -> Void
-    /// **THE WINDOW AS SLIM TEXT (prd §942).** Words on the figure's last
+    /// **THE WINDOW AS SLIM TEXT.** Words on the figure's last
     /// line — the picked one in primary ink, the rest quiet — where a figure
     /// wants its bars to reach the floor and a row of pills would take the
     /// box's bottom fifth.
     var slim = false
-    /// A tap on the lit word still picks it (prd §1536): the Wallet's
+    /// A tap on the lit word still picks it: the Wallet's
     /// Following stays lit with one followed wallet open, and tapping it
     /// goes back to all of them.
     var repicks = false
@@ -155,10 +155,10 @@ struct DSRangeChips<Option: Hashable>: View {
                             .dsText(.subhead15)
                             .fontWeight(r == range ? .semibold : .regular)
                             .foregroundStyle(r == range ? DS.textPrimary : DS.textTertiary)
-                            // The pick crossfades (prd §966); the weight snaps,
+                            // The pick crossfades; the weight snaps,
                             // which is the one channel SwiftUI will not tween.
                             .animation(DS.Motion.standard, value: r == range)
-                            // A 44pt target in a 32pt line (prd §1731): the
+                            // A 44pt target in a 32pt line: the
                             // word is hit at `DS.Hit.min` and laid out at
                             // `hit`, so the crown's budget does not move.
                             .frame(minHeight: DS.Hit.min)
@@ -169,11 +169,11 @@ struct DSRangeChips<Option: Hashable>: View {
                     .accessibilityAddTraits(r == range ? .isSelected : [])
                 }
             }
-            // Leading, with no trailing gap of its own (prd §1731): a spacer
+            // Leading, with no trailing gap of its own: a spacer
             // here cost a fixed-size picker one `s4` at its trailing end.
             .frame(maxWidth: .infinity, alignment: .leading)
         } else if ranges.count > 1 {
-            // **ONE EVEN ROW (prd §920).** Every window takes the same share
+            // **ONE EVEN ROW.** Every window takes the same share
             // of the width and the row spans the figure above it — Stocks'
             // and Health's period pickers — where three loose pills of three
             // widths sat left-aligned under a plot that reached the edge.

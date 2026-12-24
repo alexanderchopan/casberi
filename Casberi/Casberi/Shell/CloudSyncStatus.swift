@@ -21,7 +21,7 @@ enum CloudSyncStatus {
     private static let lastErrorKey = "icloud.sync.lastError"
     private static let lastErrorDateKey = "icloud.sync.lastErrorDate"
     private static let lastSuccessDateKey = "icloud.sync.lastSuccessDate"
-    /// The mirror's three event types, kept APART (prd §607).
+    /// The mirror's three event types, kept APART.
     ///
     /// `lastSuccessDate` above is stamped by ANY succeeded event — and
     /// `.setup` is an event. So a launch that connected to CloudKit and then
@@ -62,7 +62,7 @@ enum CloudSyncStatus {
         if event.succeeded {
             defaults.set(Date.now, forKey: lastSuccessDateKey)
             // …and again under the event's OWN type, so the tray can say which
-            // direction actually moved (prd §607). A `switch` with no default:
+            // direction actually moved. A `switch` with no default:
             // a fourth event type Apple adds must be a compile error here
             // rather than silently stamping nothing, because the failure is a
             // tray that goes quiet with no way to tell it from a dead mirror.

@@ -13,7 +13,7 @@ import SwiftData
 /// **The row is one line** (owner, 2026-12-21, canvas "one list in two
 /// places"): the face, the name, and what they are reached at trailing, an
 /// address's tail. Never a company or a role (user, 2026-09-25), no money
-/// (user, 2026-08-21), no counts (§345), and no seat marks: the same wallet
+/// (user, 2026-08-21), no counts, and no seat marks: the same wallet
 /// badge stood on every row and said nothing. A wallet nobody has named
 /// carries `Name` there instead, so the group is the nudge.
 ///
@@ -22,11 +22,11 @@ import SwiftData
 /// AND Social — and a chip is drawn only for a category that holds somebody,
 /// so a selected chip never stands over an empty list (the Accounts rule).
 struct AddressesSection: View {
-    /// Inside a sheet's stack the next step pushes (prd §1238).
+    /// Inside a sheet's stack the next step pushes.
     @Environment(\.dsInSheetStack) private var inSheetStack
     /// The Accounts screen's search field, shared; the query filters the rows
     /// live over every identity a row carries. It is a filter, not a
-    /// resolver (§690: a new address is asked for on the seat pages).
+    /// resolver (a new address is asked for on the seat pages).
     let query: String
 
     @Environment(\.modelContext) private var modelContext
@@ -37,7 +37,7 @@ struct AddressesSection: View {
     @Binding var scope: AddressScope
     /// The scopes this list holds, handed up for that capsule.
     /// Opens a biller's subscription over the screen that holds this list
-    /// (Settings, prd §1143), instead of leaving for the Wallet. Declared
+    /// (Settings), instead of leaving for the Wallet. Declared
     /// before `onScopes`, so a trailing closure still means `onScopes`.
     var openPlan: ((String) -> Void)? = nil
     /// Keeps somebody by hand: the first disc of the faces.
@@ -48,7 +48,7 @@ struct AddressesSection: View {
     /// The wallet the naming alert is naming — a `Not named yet` row's own
     /// `Name`, or the resolver's bare address.
     @State private var namingAddress: String?
-    /// A `Name` that asks who it is first (prd §1967): someone you have,
+    /// A `Name` that asks who it is first: someone you have,
     /// or the naming alert.
     @State private var askingWho: WhoIs?
     /// What the search RESOLVED (2026-09-25): an address, a name or a handle
@@ -71,7 +71,7 @@ struct AddressesSection: View {
     /// rather than an empty sheet (review, 2026-09-25).
     @State private var asked: AskedPair?
     /// What the row body reads per contact, computed ONCE in `refresh()` so a
-    /// row carries values and never walks its identities per render (§626).
+    /// row carries values and never walks its identities per render.
     @State private var extras: [String: RowExtras] = [:]
 
     struct AskedPair: Identifiable {
@@ -83,7 +83,7 @@ struct AddressesSection: View {
 
     struct RowExtras {
         let arrival: TimeInterval?
-        /// The row's line — computed once, never per render (§626).
+        /// The row's line — computed once, never per render.
         let line: String?
     }
     /// The wave this list stands on (`LeadCycle`'s rule): a contact whose
@@ -132,7 +132,7 @@ struct AddressesSection: View {
                 list
             }
         }
-        // The index is rebuilt on appear, never in a body (§628). It reads
+        // The index is rebuilt on appear, never in a body. It reads
         // the stores and the ledger only — no network.
         .task { await refresh() }
         .onChange(of: scopes, initial: true) { _, held in onScopes(held) }
@@ -192,7 +192,7 @@ struct AddressesSection: View {
         // You are not an address you deal with (`ContactIndexSources.isYours`):
         // Manage holds your accounts, and a sheet offering to unfollow
         // yourself is a dead verb.
-        // Who you deal with, and nothing of yours (prd §1392).
+        // Who you deal with, and nothing of yours.
         contacts = ContactIndexSources.rebuild(context: modelContext)
             .filter(ContactIndexSources.isListed)
         extras = Dictionary(uniqueKeysWithValues: contacts.map {
@@ -222,8 +222,8 @@ struct AddressesSection: View {
         // Names and human handles only — a hex address is
         // noise to a language model (measured: it called one "a random
         // string"), and a mailbox is not public. Only a YES is drawn: a
-        // model's doubt is not a fact the row can stand on (§632).
-        // A joinable end's name IS its mailbox (prd §1025), so a name with
+        // model's doubt is not a fact the row can stand on.
+        // A joinable end's name IS its mailbox, so a name with
         // an `@` is never handed over, and an end with nothing public left
         // asks the model nothing.
         let describe = { (c: Contact) in
@@ -269,7 +269,7 @@ struct AddressesSection: View {
     }
 
     /// An identity that may join a contact without being a row of its own —
-    /// a mail sender's address the inbox offered beside a card (prd §1025).
+    /// a mail sender's address the inbox offered beside a card.
     static func joinable(_ key: String) -> Bool {
         key.hasPrefix(Identity.Kind.email.prefix) && ContactIndexSources.contact(forKey: key) == nil
     }
@@ -318,11 +318,10 @@ struct AddressesSection: View {
     /// A query worth asking about: a hex address, or a dotted name with no
     /// spaces. A person's name is not — that is the filter's job, and
     /// web3.bio would 404 on it every keystroke. Nor is an `@handle`: it
-    /// asked web3.bio for a Farcaster name until the seat was retired
-    /// (prd §1110).
+    /// asked web3.bio for a Farcaster name until the seat was retired.
     static func resolvable(_ q: String) -> Bool {
         if ENS.isHexAddress(q) { return true }
-        // `@bob` is zk.money's spelling of bob.zk.money (prd §1767).
+        // `@bob` is zk.money's spelling of bob.zk.money.
         if ZkMoneyWire.atTag(q) != nil { return true }
         guard !q.contains(" "), q.count >= 3, !q.hasPrefix("@") else { return false }
         return q.contains(".") && !q.hasPrefix(".") && !q.hasSuffix(".")
@@ -332,7 +331,7 @@ struct AddressesSection: View {
     /// inside). An address answers even when web3.bio holds nothing for it:
     /// a pasted address is still a row to name or follow. A name or handle
     /// that web3.bio does not know answers nil — there is nothing honest
-    /// to draw for it (§83).
+    /// to draw for it.
     @MainActor
     static func resolve(_ q: String) async -> Resolved? {
         if ENS.isHexAddress(q) {
@@ -345,7 +344,7 @@ struct AddressesSection: View {
             return Resolved(query: q, address: address, name: named ?? WalletStore.shortAddress(address),
                             identities: identities, avatar: records.compactMap(\.avatar).first)
         }
-        // **A zk.money TAG IS FOUND ON CHAIN (prd §1767).** web3.bio does not
+        // **A zk.money TAG IS FOUND ON CHAIN.** web3.bio does not
         // know the tags, so a search for one found nobody. The name registry
         // says whether the tag is taken; a taken one is a person to save and
         // to pay. It carries no address: the wallet behind a tag is private,
@@ -355,7 +354,7 @@ struct AddressesSection: View {
             return Resolved(query: q, address: nil, name: tag, identities: [Identity.make(.zkMoney, tag)], avatar: nil)
         }
         guard case .records(let records) = await Web3Bio.lookup(q), !records.isEmpty else { return nil }
-        // An ENS name's address is the chain's, never web3.bio's (prd §1629):
+        // An ENS name's address is the chain's, never web3.bio's:
         // web3.bio named ENSv2 names at their outdated address.
         let address = NameResolve.family(of: q) == .ens
             ? await ENS.resolve(q)
@@ -385,7 +384,7 @@ struct AddressesSection: View {
     }
 
     /// The resolved row: the face and the name in the list's own anatomy,
-    /// with what web3.bio knows as its line; then its doors as rows (§746);
+    /// with what web3.bio knows as its line; then its doors as rows;
     /// then the newest things the corpus already holds with it.
     @ViewBuilder
     private func resolverBlock(_ hit: Resolved) -> some View {
@@ -404,7 +403,7 @@ struct AddressesSection: View {
                 if WalletHere.isOn, let address = hit.address {
                     DSDoorRow(icon: "eye", title: Text("Follow \(hit.name)")) { follow(hit, address: address) }
                 }
-                // A tag found is someone to pay, saved or not (prd §1767):
+                // A tag found is someone to pay, saved or not:
                 // Send opens on Ethereum with the tag in To. This is the
                 // page, not a card, so nothing is closing under Move.
                 if WalletHere.isOn, YourAccountDemo.shownAddress != nil,
@@ -436,7 +435,7 @@ struct AddressesSection: View {
 
     /// Follow, from the search — the same choke point every door funnels
     /// through (`WalletStore.outcome(ofAdding:)`), worded as a social
-    /// profile's door words it: the cap still NAMES the wallet (§170).
+    /// profile's door words it: the cap still NAMES the wallet.
     private func follow(_ hit: Resolved, address: String) {
         let label = hit.isNamed ? hit.name : ""
         switch WalletStore.shared.outcome(ofAdding: address, label: label) {
@@ -488,7 +487,7 @@ struct AddressesSection: View {
     private var scopes: [AddressScope] {
         let held = Set(contacts.flatMap(\.categories))
         return [AddressScope(name: nil)]
-            // The person's category order (prd §1050j), as every glass
+            // The person's category order, as every glass
             // category bar reads it, not A to Z.
             + CategoryOrder.sorted(BridgeCatalog.categories.map(\.name).filter { held.contains($0) })
                 .map { AddressScope(name: $0) }
@@ -516,7 +515,7 @@ struct AddressesSection: View {
     }
 
     /// One row's height: the 44pt head and 4pt of air either side, every
-    /// list's pitch (prd §1496; it was 56 for 36pt faces, which are 30 since
+    /// list's pitch (it was 56 for 36pt faces, which are 30 since
     /// §1071, so the faces still stand apart).
     static let rowPitch: CGFloat = DSFeed.headHeight + 2 * FeedScreen.rowAir
 
@@ -648,7 +647,7 @@ struct AddressesSection: View {
     /// addresses they carry that the name does not already say (never a
     /// card ref, never the name itself), at most three. Nil draws one line.
     static func line(of contact: Contact) -> String? {
-        // **THE LINE SAYS WHO, NEVER WHAT MOVED (prd §1392; the 2026-08-21
+        // **THE LINE SAYS WHO, NEVER WHAT MOVED (the 2026-08-21
         // rule: no balances in the address book).** The newest thing read
         // "Sent 0.15 ETH to Sam" under every row, a ledger wearing faces;
         // the line is the contact's identities, a biller's how it bills.
@@ -694,7 +693,7 @@ struct AddressesSection: View {
     }
 
     /// A biller that is a subscription opens the Wallet's sheet for it, the
-    /// one page about what it charges (prd §1114); a moving bill, which the
+    /// one page about what it charges; a moving bill, which the
     /// Subscriptions tile does not list, keeps its own page here, and so does
     /// everyone else.
     private func open(_ contact: Contact) {
@@ -773,7 +772,7 @@ struct AddressesSection: View {
 extension AddressesSection {
     /// The ground a pinned head and a mark's ring are cut from: the page's
     /// own colour — or NOTHING over a photo theme, where a flat band would be
-    /// a plate on the person's picture (§782; review, 2026-09-25). A head
+    /// a plate on the person's picture (review, 2026-09-25). A head
     /// over a photo pins transparent, and the rows show through it.
     static var ground: Color {
         ThemeStore.shared.backgroundPhoto == nil ? DS.page : .clear
@@ -801,7 +800,7 @@ private struct PairFace: View {
 }
 
 /// The "Same person?" sheet: the two faces, where each lives, the model's
-/// line when the phone gave one, and the two answers as rows (§746). Yes is
+/// line when the phone gave one, and the two answers as rows. Yes is
 /// a verified edge you made; No is remembered forever for the pair.
 private struct SamePersonSheet: View {
     let a: Contact
@@ -873,7 +872,7 @@ extension Contact {
             let category: String
             switch identity.kind {
             case .wallet, .ens, .basename, .linea, .lens, .worldApp, .zkMoney: category = "Wallet"
-            // A biller files where the app it bills for lives (prd §1106a).
+            // A biller files where the app it bills for lives.
             case .biller: category = BillersSource.category(ofMerchant: identity.body)
             case .bluesky:                                           category = "Social"
             case .github:                                            category = RoomAccounts.workRoom
@@ -996,7 +995,7 @@ struct ContactFace: View {
 /// each line saying HOW the app knows it: verified, you confirmed, from their
 /// contact card. "With you" (the things across the corpus) is the next pass.
 struct ContactSheet: View {
-    /// Inside a sheet's stack the next step pushes (prd §1238).
+    /// Inside a sheet's stack the next step pushes.
     @Environment(\.dsInSheetStack) private var inSheetStack
     let contact: Contact
     /// Called after a change this sheet made (a rename, an unfollow) so the
@@ -1004,7 +1003,7 @@ struct ContactSheet: View {
     var onChanged: (() -> Void)? = nil
     /// False where this sheet rises over another (a transfer's): Move cannot
     /// rise under a sheet still standing, so Send and Pay are not drawn
-    /// there (§83, prd §1774).
+    /// there.
     var raisesMove = true
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
@@ -1015,7 +1014,7 @@ struct ContactSheet: View {
     /// this contact — VALUE snapshots, never a held `[Thing]` (the liveness
     /// class in CLAUDE.md); a tap refetches by id.
     @State private var withYou: [WithYouRow] = []
-    /// "Replied to you" (prd §1025): their replies to your posts, the Today
+    /// "Replied to you": their replies to your posts, the Today
     /// widget's "who answered you" for one person. Read on open, five at most,
     /// and kept out of "With you" so no row is drawn twice.
     @State private var waiting: [WithYouRow] = []
@@ -1023,14 +1022,14 @@ struct ContactSheet: View {
     @State private var withYouLimit = 20
     @State private var openedThing: Thing?
     /// The card's reachable facts (a phone, a mailbox) for the dial — read
-    /// off the Contacts thing in `.task`, never in the body (§628).
+    /// off the Contacts thing in `.task`, never in the body.
     @State private var cardPhone: String?
     @State private var cardEmail: String?
     @State private var composer: Composer?
     @State private var renaming = false
     @State private var removing = false
     @State private var draft = ""
-    /// The wallets World ID's address book marks verified (prd §785): read
+    /// The wallets World ID's address book marks verified: read
     /// on open, at most three, drawn as the wallet row's fact. Lapsed and
     /// absent draw nothing here — the card says the date.
     @State private var verifiedHumans: Set<String> = []
@@ -1059,10 +1058,10 @@ struct ContactSheet: View {
         func hash(into hasher: inout Hasher) { hasher.combine(id) }
     }
 
-    /// Pushed inside a sheet's stack (prd §1238) it brings no stack of its
+    /// Pushed inside a sheet's stack it brings no stack of its
     /// own; risen on its own, it does.
     var body: some View {
-        // **MOVE RISES WHEN THE WHOLE SHEET HAS GONE (prd §1772).** On the
+        // **MOVE RISES WHEN THE WHOLE SHEET HAS GONE.** On the
         // stack, not its first page: a wallet's card pushed over that page
         // had already made it disappear, so Send from the card closed the
         // sheet and nothing rose (seen on the simulator, 2026-11-13).
@@ -1091,7 +1090,7 @@ struct ContactSheet: View {
             #else
             // Risen on its own it is a sheet, so a thing pushed from it (a
             // transfer with this person) draws the seat's back door at its
-            // foot (prd §1304, §767); a bare stack left that step with none.
+            // foot; a bare stack left that step with none.
             NavigationStack { stackContent }
                 .environment(\.dsInSheet, true)
             #endif
@@ -1105,7 +1104,7 @@ struct ContactSheet: View {
                     VStack(spacing: DS.Space.s3) {
                         // Enters at the row's size and grows to its own —
                         // `AddressReveal`'s hero, for its stated reason: the
-                        // zoom transition is out for sheets (§232), and a
+                        // zoom transition is out for sheets, and a
                         // scale is the part of the flight that can be claimed
                         // honestly from here.
                         ContactFace(contact: contact, size: DS.Face.profile)
@@ -1128,13 +1127,13 @@ struct ContactSheet: View {
                     // sheet's own discs — Messages and Mail through the
                     // system composers (the one sanctioned write, the person
                     // taps Send), Copy where they have exactly one address.
-                    // Drawn only where a disc can act (§83): no phone, no
+                    // Drawn only where a disc can act: no phone, no
                     // Message; the simulator has no Messages at all.
                     if !dial.isEmpty {
                         HStack(alignment: .top, spacing: DS.Space.s4 + 2) {
                             ForEach(dial, id: \.label) { disc in
                                 Button(action: disc.act) {
-                                    // No backing (prd §1268): the glyph pink, the
+                                    // No backing: the glyph pink, the
                                     // word white, as every door row's.
                                     VStack(spacing: DS.Space.s1) {
                                         Image(systemName: copied == disc.label ? "checkmark" : disc.icon)
@@ -1160,7 +1159,7 @@ struct ContactSheet: View {
                         ForEach(contact.identities, id: \.key) { identity in
                             // A biller's "address" is a merchant's name, which
                             // the heading already says: it draws what it bills
-                            // instead (prd §1106).
+                            // instead.
                             if identity.kind == .biller {
                                 if let biller = BillersSource.byKey[identity.key] {
                                     BillerFacts(biller: biller)
@@ -1183,7 +1182,7 @@ struct ContactSheet: View {
                                 ForEach(withYou) { row in withYouRow(row) }
                                 // The door the spec named and the first pass
                                 // left out: a full list stops at its cap and
-                                // says so, never silently (§83).
+                                // says so, never silently.
                                 if withYou.count >= withYouLimit {
                                     DSDoorRow(icon: "clock.arrow.circlepath", label: "Show older") {
                                         withYouLimit += 80
@@ -1199,8 +1198,8 @@ struct ContactSheet: View {
                     // wallet's name goes in the wallet book and retitles its
                     // transfers; anything else the person names is a
                     // `ContactBook` save. A card's name is Apple's to change,
-                    // so a card-led contact draws no row (§83).
-                    // **PAY (prd §1767).** A contact with a zk.money tag is
+                    // so a card-led contact draws no row.
+                    // **PAY.** A contact with a zk.money tag is
                     // someone to pay: the verb leads the card's rows, and the
                     // tag's own row opens the same Send.
                     if let tag = contact.identities.first(where: { $0.kind == .zkMoney }), let pay = door(for: tag) {
@@ -1212,7 +1211,7 @@ struct ContactSheet: View {
                             renaming = true
                         }
                     }
-                    // REMOVE (prd §1610, user: "there doesn't seem to be a way
+                    // REMOVE (user: "there doesn't seem to be a way
                     // to remove a contact"): every contact on the list, however
                     // it got there. Its wallets and saved names go, and a card
                     // or a follow that still feeds it keeps it off the list;
@@ -1247,7 +1246,7 @@ struct ContactSheet: View {
                 }
             }
             // The card always stands in a stack, its own or the one it was
-            // pushed into (`body`), so a thing pushes (prd §1315).
+            // pushed into (`body`), so a thing pushes.
             .dsOneSheet(item: $openedThing, pushes: { _ in true }) { thing in ThingSheetView(thing: thing) }
             .sheet(item: $composer) { which in
                 switch which {
@@ -1291,13 +1290,13 @@ struct ContactSheet: View {
     private func pushedPage(_ door: Door) -> some View {
         switch door {
         // One wallet of several: its own card carries Send, and Move rises
-        // once this sheet has gone (prd §1772).
+        // once this sheet has gone.
         case .address(let entry): AddressCard(entry: entry, onSend: raisesMove ? sendFromCard : nil)
         }
     }
 
     /// The row states the address and the service it is on; it is a button
-    /// only where a door exists (§83), else a fact. It LEADS with the seat's
+    /// only where a door exists, else a fact. It LEADS with the seat's
     /// mark, the dock's own chip (user, 2026-09-25: "icon tiles … like the
     /// source chips we have in our dock"), and carries no line at all: not
     /// "verified" (user: "that just becomes questionable what it really
@@ -1307,9 +1306,9 @@ struct ContactSheet: View {
     private func identityRow(_ identity: Identity) -> some View {
         // Every row COPIES its full value from a trailing glyph (user,
         // 2026-09-25: "we need to have a way for user to see full address or
-        // copy it"), the address card's own shape — the copy is felt (§867)
+        // copy it"), the address card's own shape — the copy is felt
         // and marks its glyph for a beat. A row with a door opens on tap; one
-        // without copies on tap too, so nothing on it is dead (§83). No
+        // without copies on tap too, so nothing on it is dead. No
         // subtitle (user: "even the name of the service is redundant if we
         // are using the icon"); the mark, at the DOCK's size
         // (`DockFolderRow.markSize`, `DS.Face.list`), says the service.
@@ -1317,7 +1316,7 @@ struct ContactSheet: View {
         let title = Text(identity.kind == .contact ? contact.name : identity.label)
         let mark = BridgeIcon(name: Self.mark(identity), size: DS.Face.list, circular: true)
         // The one fact a wallet row may trail: World ID's own book says a
-        // verified human holds it (prd §785 — only `verified` draws here;
+        // verified human holds it (only `verified` draws here;
         // a zero is never "not a person").
         let fact: Text? = identity.kind == .wallet && verifiedHumans.contains(identity.body)
             ? Text("Verified human") : nil
@@ -1353,10 +1352,10 @@ struct ContactSheet: View {
     }
 
     @State private var copied: String?
-    /// The tag Pay was tapped for (prd §1767): Send opens for it once this
+    /// The tag Pay was tapped for: Send opens for it once this
     /// card has gone.
     @State private var paying: String?
-    /// The wallet Send was tapped for (prd §1771), raised the same way.
+    /// The wallet Send was tapped for, raised the same way.
     @State private var sending: String?
 
     private func copy(_ value: String, key: String) {
@@ -1382,11 +1381,11 @@ struct ContactSheet: View {
         cardEmail ?? contact.identities.first { $0.kind == .email }?.body
     }
 
-    /// **SEND, FROM A PERSON (prd §1771).** The one address Send may open on:
+    /// **SEND, FROM A PERSON.** The one address Send may open on:
     /// a contact with exactly one wallet, a 0x address Move can send to, that
     /// the book does not know as a contract or a key, with an account here to
     /// send from. Two wallets is a choice this disc cannot make, so each keeps
-    /// its own page and the disc is not drawn (§83).
+    /// its own page and the disc is not drawn.
     private var sendAddress: String? {
         let wallets = contact.identities.filter { $0.kind == .wallet }
         guard raisesMove, wallets.count == 1, let body = wallets.first?.body, Self.sendable(body) else { return nil }
@@ -1396,7 +1395,7 @@ struct ContactSheet: View {
     /// An address Send may open on: an account here to send from, a 0x
     /// address, and not one the book knows as a contract or a key.
     static func sendable(_ address: String) -> Bool {
-        // Never on the Mac, which carries no wallet (prd §1893).
+        // Never on the Mac, which carries no wallet.
         guard WalletHere.isOn, YourAccountDemo.shownAddress != nil, ENS.isHexAddress(address) else { return false }
         let kind = AddressBook.shared.entry(for: address)?.kind
         return kind != .contract && kind != .key
@@ -1513,7 +1512,7 @@ struct ContactSheet: View {
             case .github:
                 take(FetchDescriptor(predicate: #Predicate { $0.authorHandle == body && $0.source == "GitHub" }))
             case .biller:
-                // A merchant's charges and bills (prd §1106), matched by name
+                // A merchant's charges and bills, matched by name
                 // in Swift over each billing seat's newest rows.
                 for thing in BillersSource.things(forKey: identity.key, context: context,
                                                   limit: depth ?? limit * 2, keep: keep) {
@@ -1524,7 +1523,7 @@ struct ContactSheet: View {
                 continue
             }
         }
-        // Screenshots that NAME them (prd §1025): the OCR text (`content`)
+        // Screenshots that NAME them: the OCR text (`content`)
         // spelling one of their public handles or names — `@jesse`, a Bluesky
         // handle, `jesse.base.eth`. The newest screenshots only, matched in
         // Swift (a `.contains` predicate is the trap CLAUDE.md records), and
@@ -1593,7 +1592,7 @@ struct ContactSheet: View {
     }
 
     /// Their replies to your posts — `socialContext == "reply"`, set only on
-    /// the inbound read of YOUR posts (§804), the widget's own test. Not the
+    /// the inbound read of YOUR posts, the widget's own test. Not the
     /// to-do mark: a bridge sets it to mean "open" (an issue anyone filed in
     /// a repo you watch), so it cannot say a thing waits on you, and a
     /// GitHub review request arrives as a notification, which names the repo
@@ -1619,10 +1618,10 @@ struct ContactSheet: View {
         case .email:
             guard let url = URL(string: "mailto:\(identity.body)") else { return nil }
             return { openURL(url) }
-        // **A zk.money TAG'S DOOR IS PAY (prd §1767).** It has no public page
+        // **A zk.money TAG'S DOOR IS PAY.** It has no public page
         // to open: its wallet is private. With an account here to send from,
         // the row opens Send on Ethereum with the tag in To, which sets up
-        // the dollar you hold; with none it stays a fact that copies (§83).
+        // the dollar you hold; with none it stays a fact that copies.
         case .zkMoney:
             guard raisesMove, WalletHere.isOn, YourAccountDemo.shownAddress != nil, let bare = ZkMoneyWire.tag(identity.body) else { return nil }
             let tag = ZkMoneyWire.display(bare)
@@ -1683,7 +1682,7 @@ struct ContactSheet: View {
     }
 }
 
-/// The address a `Name` asks about (prd §1967), as a sheet's item.
+/// The address a `Name` asks about, as a sheet's item.
 struct WhoIs: Identifiable, Hashable {
     let address: String
     var id: String { address }

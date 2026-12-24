@@ -21,15 +21,15 @@ final class WalletChainStore {
     /// and a live tx explorer) before it lands here; adding a chain the Portfolio
     /// prices endpoint doesn't cover would 400 the whole holdings read.
     ///
-    /// Solana (2026-07-16) arrived in two halves. Holdings first (prd §85): the
+    /// Solana (2026-07-16) arrived in two halves. Holdings first: the
     /// Portfolio endpoint takes `solana-mainnet` on the same key, so a `.sol`
     /// name lands a wallet with a real treemap. Activity followed the same day
-    /// (prd §86) once the cost was MEASURED rather than assumed — it rides
+    /// once the cost was MEASURED rather than assumed — it rides
     /// `SolanaActivity`, not `getAssetTransfers`, which stays EVM-only (hence
     /// `WalletIngest.transferChains`). Solana is a full chain here now; the
     /// split lives in HOW each half is read, not in what a person gets.
     ///
-    /// HyperEVM and Monad (2026-08-28, prd §512) join as full EVM chains, MEASURED
+    /// HyperEVM and Monad (2026-08-28) join as full EVM chains, MEASURED
     /// end-to-end before landing here rather than added on their reputation:
     /// Zerion serves both (`hyperevm` / `monad` chain ids — positions AND
     /// transactions, so holdings and activity both arrive on the primary
@@ -48,8 +48,8 @@ final class WalletChainStore {
     /// because that is the chain a token balance lives on, and calling the row
     /// "Hyperliquid" would claim the perps book is in it.
     ///
-    /// **World Chain (prd §785, 2026-09-16) landed UNMEASURED and OFF, and
-    /// was measured end to end the same evening (prd §788), which put it ON.**
+    /// **World Chain (2026-09-16) landed UNMEASURED and OFF, and
+    /// was measured end to end the same evening, which put it ON.**
     /// Zerion serves it as `world` (positions and transactions, one request
     /// per wallet like HyperEVM and Monad), Alchemy's Portfolio `by-address`
     /// call takes `worldchain-mainnet` beside `eth-mainnet` in one body,
@@ -89,7 +89,7 @@ final class WalletChainStore {
     /// transactions calls ask for the chains the caller routes in ONE request
     /// per wallet, so switching them on spends nothing on the read that runs.
     ///
-    /// **ROBINHOOD IS ON since 2026-09-18 (prd §826), and the reasoning that
+    /// **ROBINHOOD IS ON since 2026-09-18, and the reasoning that
     /// kept it off was measuring the wrong thing.** It was "a chain you turn on"
     /// because it has no Zerion mapping and so "costs a real extra chain in the
     /// Alchemy body" — but that body was only ever built when Zerion was
@@ -126,7 +126,7 @@ final class WalletChainStore {
     /// state Solana was in before its own flag existed. Solana keeps its
     /// original key spelling so a device that already seeded it is not asked
     /// twice.
-    /// **EVERY KEY IS `.v2`, AND THAT IS THE REPAIR (prd §827a).** The `.v1`
+    /// **EVERY KEY IS `.v2`, AND THAT IS THE REPAIR.** The `.v1`
     /// flags are POISONED: the loop that wrote them ran `defaults.set(true,
     /// forKey:)` BEFORE the guard that adds the chain, and the assignment that
     /// would have added it could not persist from inside `init`. So a device can
@@ -154,22 +154,22 @@ final class WalletChainStore {
         // by default") — free like World Chain: Zerion's one call per wallet
         // already carries it, and it rides no Alchemy request.
         ("arc-mainnet",         "wallet.chains.arcSeeded.v2"),
-        // Robinhood (2026-09-18, prd §826) — it shipped OFF and its toggle
+        // Robinhood (2026-09-18) — it shipped OFF and its toggle
         // could not work, so every install that ever saw the picker has it
         // stored as off for a reason that was never true. The seed row is what
         // reaches those installs; without it this default would only ever
         // apply to phones set up after today, which is the exact state Solana
         // was in before its own flag existed.
         ("robinhood-mainnet",   "wallet.chains.robinhoodSeeded.v2"),
-        // Tempo (2026-09-17, prd §810, user: "lets add tempo on by default") —
+        // Tempo (2026-09-17, user: "lets add tempo on by default") —
         // free the same way: Zerion only, no Alchemy request.
         ("tempo-mainnet",       "wallet.chains.tempoSeeded.v1"),
-        // Plasma (2026-10-15, prd §1311) — free like Tempo: Zerion only, and a
+        // Plasma (2026-10-15) — free like Tempo: Zerion only, and a
         // Plasma One cardholder's money (WXPL, Plasma One USD) lives there.
         ("plasma-mainnet",      "wallet.chains.plasmaSeeded.v2"),
     ]
 
-    /// **THE ONE RULE FOR "WHICH CHAINS ARE ON" (prd §827).** Pure: it reads
+    /// **THE ONE RULE FOR "WHICH CHAINS ARE ON".** Pure: it reads
     /// `UserDefaults` and writes nothing, so the static read path every ingest
     /// uses can call it freely.
     ///
@@ -182,7 +182,7 @@ final class WalletChainStore {
     /// picker. So `seeded` — the mechanism whose own doc says a saved set that
     /// predates an option "means never asked, not off" — **never affected a
     /// single read.** It was decorative from the day it was written, which
-    /// silently cost World Chain (§788), Arc (§808) and Robinhood (§826) on
+    /// silently cost World Chain, Arc and Robinhood on
     /// every install that had ever saved a chain set: the chain was ON in the
     /// picker and never once asked for on the wire. Three passes at "Robinhood
     /// shows nothing" ended here.

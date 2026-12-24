@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Derive the constants the co-signer's four new doors stand on (prd §913).
+"""Derive the constants the co-signer's four new doors stand on.
 
 WHY THIS EXISTS. §425's co-signer signs ONE thing — a Safe transaction hash —
 and `scripts/support/safetx-vectors.py` derives every number that hash rests

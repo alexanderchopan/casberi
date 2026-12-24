@@ -5,7 +5,7 @@ import SwiftData
 ///
 /// A handful of protocols in this app have no account and no key: Peer,
 /// Privacy Pools, Safe, Morpho, Hyperliquid, Aerodrome, Uniswap, the cards.
-/// Watching a wallet is the whole consent (prd §207), and every one of their
+/// Watching a wallet is the whole consent, and every one of their
 /// sweeps runs unconditionally inside `WalletIngest.refresh` — the catalog
 /// seat gates nothing, and never has since §207 took the connect switches
 /// away. So a seat costs no requests at all; it is pure display.

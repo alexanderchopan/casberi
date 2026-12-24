@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Home names every app that stopped working (prd §1162).
+// Home names every app that stopped working.
 extension FeedScreen {
     /// The apps that need reconnecting, at the head of Home, each a door to
     /// its own page — where the fix is.

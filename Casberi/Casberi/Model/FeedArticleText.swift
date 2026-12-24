@@ -218,7 +218,7 @@ enum FeedArticleText {
         return inFlight.contains(ref)
     }
 
-    /// THE ARTICLE, BECAUSE SOMEBODY OPENED IT (2026-08-23, prd §455).
+    /// THE ARTICLE, BECAUSE SOMEBODY OPENED IT (2026-08-23).
     ///
     /// WHY THIS EXISTS. `sweep` is a background pass and is bounded like one:
     /// `perPass` (6) rows per foreground, inside a thirty-day `window`,
@@ -243,7 +243,7 @@ enum FeedArticleText {
     ///     publisher's server the same dead question forever. A person
     ///     re-opening a story is not that, and refusing them on the strength
     ///     of two failures the app made last week is a control that does
-    ///     nothing for a reason nobody can see (§83).
+    ///     nothing for a reason nobody can see.
     ///   * **`perPass` and `pace`.** There is nothing to pace: one open is one
     ///     request, and the bound on how many is how many stories somebody
     ///     opens.
@@ -268,7 +268,7 @@ enum FeedArticleText {
         defer { inFlight.remove(ref) }
 
         // Read BEFORE the fetch — it names the service for the receipts screen
-        // (prd §289: this host is the person's own publisher, so the reach
+        // (this host is the person's own publisher, so the reach
         // registry structurally cannot name it and the call site must), and
         // the row can be gone by the time the fetch returns.
         let service = receiptService(for: thing.source)

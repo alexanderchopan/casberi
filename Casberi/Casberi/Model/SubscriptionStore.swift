@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// The subscriptions the person added by hand (prd §1105) — anything no card,
+/// The subscriptions the person added by hand — anything no card,
 /// account or bill reading can see. Kept in `UserDefaults` and mirrored
 /// through iCloud key-value storage (`KeyValueMirror`), `NoteFolderStore`'s
 /// shape: a handful of small records, no `Thing` field and no CloudKit
@@ -49,7 +49,7 @@ final class SubscriptionStore {
     }
 
     /// Tracked by hand in the last few seconds: the row that lands takes
-    /// one wash so the eye finds it (prd §1199).
+    /// one wash so the eye finds it.
     func justTracked(_ id: String) -> Bool {
         guard let at = entries[id]?.at else { return false }
         return at.timeIntervalSinceNow > -8

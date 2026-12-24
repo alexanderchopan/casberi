@@ -3,7 +3,7 @@ import SwiftData
 
 // The visit and the verbs: last-seen stamps, landing and leaving, the swipe's
 // verbs, pull and refresh, the wallet's live read and the block stream, split out of
-// FeedScreen.swift (prd §718). Nothing here changed but the file it lives
+// FeedScreen.swift. Nothing here changed but the file it lives
 // in and, where another file reads a member, its access level.
 extension FeedScreen {
     /// Per-source last-visit stamps. All keeps its original "feed.lastSeen"
@@ -24,7 +24,7 @@ extension FeedScreen {
 
     func land() {
         freezeBoundary()
-        // Activity fixes what this visit shows (prd §1831).
+        // Activity fixes what this visit shows.
         if source == "All" { ActivitySeen.shared.beginVisit() }
         // Replay the shape's entrance ONLY the first time this page is landed
         // (2026-07-30, user: swiping between screens had a tiny lag; "just
@@ -41,13 +41,13 @@ extension FeedScreen {
         }
         streamBlock()
         loadWalletLive()
-        // Every landing writes the crown pour's hue (prd §159): the scoped
+        // Every landing writes the crown pour's hue: the scoped
         // wallet's face tint when you're standing inside one, else nil —
         // Casberi's own blue. Written unconditionally, not just by the Wallet
         // page, so arriving on ANY page resets a scoped tint the wallet page
         // left behind; no leave() bookkeeping to race the pager's ordering.
         chrome.pourHue = roomTakesWalletScope ? selectedWallet.map(WalletFace.tint) : nil
-        // And how much of it this room gets (prd §297, 2026-08-03) — the rule
+        // And how much of it this room gets (2026-08-03) — the rule
         // and its reasoning live together on `ShellChrome`. Written
         // unconditionally beside the hue for the same reason: arriving on any
         // page settles the crown, with no leave() bookkeeping to race the
@@ -59,7 +59,7 @@ extension FeedScreen {
     /// "New since" line is honest, and let the boundary freeze afresh then.
     func leave() {
         stampSeen(source)
-        // What Activity drew is seen now (prd §1831).
+        // What Activity drew is seen now.
         if source == "All" { ActivitySeen.shared.endVisit() }
         visitFrozen = false
     }
@@ -107,7 +107,7 @@ extension FeedScreen {
         case .copyText:
             DSPasteboard.copy(thing.content.isEmpty ? thing.title : thing.content)
             // The row's copy and the sheet's copy are the same act and now
-            // feel the same (prd §867). `flash` defaults to `.neutral`, which
+            // feel the same. `flash` defaults to `.neutral`, which
             // fires nothing, so this was the app's other silent pasteboard
             // write — and a bare String is not localized by `Text`, while the
             // `.addToReminders` arm four lines up already passes through the
@@ -136,7 +136,7 @@ extension FeedScreen {
                 }
             }
         case .payZkMoney:
-            // Send written for this request (prd §1745).
+            // Send written for this request.
             if let found = ZkMoney.payableRequest(thing) {
                 chrome.moveDraft = MoveSentence.payDraft(found, thing: thing.id)
                 chrome.moveTray = true
@@ -144,11 +144,11 @@ extension FeedScreen {
                 chrome.flash(String(localized: "This request is no longer open."), tone: .failure)
             }
         case .claimZkMoney:
-            // The whole link, read from this device's Keychain on tap (prd §1384).
+            // The whole link, read from this device's Keychain on tap.
             if let url = ZkMoneyClaims.link(for: thing.id) { UIApplication.shared.open(url) }
             else { chrome.flash(String(localized: "Link not found"), detail: String(localized: "It is no longer on this device"), tone: .failure) }
         case .claimZkMoneyHere:
-            // Casberi's browser is the sheet's to raise (prd §1822).
+            // Casberi's browser is the sheet's to raise.
             openThing(thing)
         case .openAddress:
             // An in-app destination the feed cannot present itself opens the
@@ -156,7 +156,7 @@ extension FeedScreen {
             // `ThingSheetView`, which is where this row's tap already goes.
             openThing(thing)
         case .edit:
-            // A note of yours, reopened in the note sheet (prd §981).
+            // A note of yours, reopened in the note sheet.
             chrome.editNote(thing.id)
         case .approve:
             // The MCP door's save requests (PRD §34) went with the door
@@ -199,30 +199,30 @@ extension FeedScreen {
     /// as one function so the two triggers can never drift into dealing the
     /// roster/pulse/sync sequence differently.
     func performPull() async {
-        // WHAT FALLS (prd §619): the sources this pull asks. All → the whole
+        // WHAT FALLS: the sources this pull asks. All → the whole
         // connected sweep; a folded category → its connected members; a
         // source's own room → that source.
         //
-        // **A WALLET-SCOPED PULL FALLS AS ITS SEAT'S TILES TOO (prd §655).**
+        // **A WALLET-SCOPED PULL FALLS AS ITS SEAT'S TILES TOO.**
         // It used to empty the roster so the shower could say "which wallet"
-        // in a hue (§171) rather than "Wallet", which the room already does —
+        // in a hue rather than "Wallet", which the room already does —
         // and that was the app's last berry. The hue this set (`refreshHue`)
         // is deleted with the berries; the wallet's stop still travels on
         // `chrome.pourHue` (set by `land()`), which is what retints the
-        // crown (§159) and was always the stronger telling of the same fact.
+        // crown and was always the stronger telling of the same fact.
         var roster: [String] = source == "All"
             ? BridgeRefresh.roster(store: bridges)
             : CategoryFold.isCategory(source) ? BridgeRefresh.roster(store: bridges, category: source)
             : [source]
         // The private places the Wallet's pull asks: Railgun, Privacy Pools,
-        // your Aztec account (prd §1712).
+        // your Aztec account.
         if source == "All" || source == "Wallet" {
             roster = BridgeRefresh.privateRoster(after: roster)
             // A pull is a person asking: Railgun reads now, whatever the
             // reading's age (its window is for the automatic reads).
             Task { await RailgunHoldings.shared.refresh(force: true) }
             // Tacit's prices, keyless: its balance moves with TAC's price on
-            // a pull; the notes stay your co-signer's Read again (prd §2038).
+            // a pull; the notes stay your co-signer's Read again.
             Task { await TacitAccount.shared.readPriceIfStale(force: true) }
         }
         // The apps a pull asks type on Home until they answer (`SweepAsking`);
@@ -268,7 +268,7 @@ extension FeedScreen {
             if walletLive != WalletLiveState() { walletLive = WalletLiveState() }
             return
         }
-        // An app picked from the menu (prd §1067): lending, perps and
+        // An app picked from the menu: lending, perps and
         // approvals are an address's, and an app holds none of them, so
         // reading every address's under the app's name drew Morpho and Aave
         // under Coinbase.
@@ -306,7 +306,7 @@ extension FeedScreen {
             // each tile's own RowEntrance carries its reveal.
             withAnimation(DS.Motion.standard) { walletLive = state }
         }
-        // Whether this wallet has anything to PICK (prd §387).
+        // Whether this wallet has anything to PICK.
         //
         // Read HERE rather than inside the shelf card, and that placement is
         // the whole fix: the card draws nothing until it knows, so a card that
@@ -330,7 +330,7 @@ extension FeedScreen {
     }
 
     func streamBlock() {
-        // The phone's Home wears the Wallet at its head (prd §1843).
+        // The phone's Home wears the Wallet at its head.
         BridgeRefresh.walletShown = walletReadsHere
         guard walletReadsHere else {
             if !blockStream.els.isEmpty { blockStream.paint([]) }
@@ -338,24 +338,24 @@ extension FeedScreen {
             return
         }
         // The treemap paints as soon as holdings land, and the portfolio behind
-        // it lands on the same beat — one read, both answers (prd §155), so the
+        // it lands on the same beat — one read, both answers, so the
         // balance number, the map, and the concentration line can never be
         // three different moments. Scoped to the selected wallet when the feed
-        // is (prd §128) — the doc generator filters its groups to that address;
+        // is — the doc generator filters its groups to that address;
         // nil paints the combined map.
         let scope = selectedWallet
-        // An app the menu picked (prd §1048b) reads the combined portfolio and
+        // An app the menu picked reads the combined portfolio and
         // keeps its own slice; the guard below compares the whole scope, so a
         // pick that moves between two apps is caught as well.
         let seat = selectedSeat
         let scopeKey = chrome.walletScope
         let only = walletFollowingOnly
-        // All is your money (prd §1969): the wallets you follow are left out,
+        // All is your money: the wallets you follow are left out,
         // and the remembered reading is keyed on what was read.
         let excluding = walletExcluded
         let watched = wallet.addresses.map(\.address)
             .filter { a in !(excluding ?? []).contains { WalletWatch.sameAddress($0, a) } }
-        // **THE LAST READING, AT ONCE (prd §1593).** A scope with nothing on
+        // **THE LAST READING, AT ONCE.** A scope with nothing on
         // screen draws what it last read, stamped with when, while the live
         // read waits on Tor; the live answer replaces it, and a failed one
         // keeps it, stamped, as §825 does.
@@ -400,25 +400,25 @@ extension FeedScreen {
                 let shown = read.portfolio.hiding(walletHidden)
                 withAnimation(DS.Motion.standard) {
                     // Drawn from the portfolio, never the read's own document:
-                    // the map folds private money into its tokens (§1809).
+                    // the map folds private money into its tokens.
                     blockStream.paint(shown.isEmpty ? [] : walletMapDoc(shown))
                     portfolio = read.portfolio
                     portfolioScope = scopeKey
                 }
                 // No last reading to draw first: the live one is the open.
                 WalletPerf.openDrew()
-                // Kept for the next open (prd §1593): the Wallet's own
+                // Kept for the next open: the Wallet's own
                 // reading only — live, or the window's, dated when it was
-                // read (§1722) — never one standing on last-known samples.
+                // read — never one standing on last-known samples.
                 if let at = reading.readAt, !DemoMode.isActive {
                     WalletLastReading.remember(read.portfolio, scope: scopeKey, wallets: watched, at: at)
                 }
                 // A read that found the same figures still dates the Wallet
-                // tile now (prd §1881): `onChange` only fires on a change.
+                // tile now: `onChange` only fires on a change.
                 publishHomeWidget(homeWidgetFigures)
             } else if reading.failed, portfolio != nil, portfolioScope == scopeKey {
                 // A read that could not look keeps the map this scope already
-                // drew (prd §825): a rate-limited pass is not an empty wallet.
+                // drew: a rate-limited pass is not an empty wallet.
                 NSLog("[Casberi] walletHoldings: read failed, keeping the last map")
             } else if !blockStream.els.isEmpty || portfolio != nil {
                 withAnimation(DS.Motion.standard) {

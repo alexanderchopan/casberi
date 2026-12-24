@@ -1,7 +1,7 @@
 import Foundation
 import CoreGraphics
 
-/// **THE CIRCLE PACK'S LAYOUT (prd §917) — pure, Foundation-only, and the
+/// **THE CIRCLE PACK'S LAYOUT — pure, Foundation-only, and the
 /// half a harness can compile on its own.**
 ///
 /// The wallet's holdings map and the brief's source mix tiled `UnitTreemap`'s

@@ -2,10 +2,10 @@ import Foundation
 import Observation
 import SwiftData
 
-/// The Notes room's folder list on disk and in iCloud (prd §980).
+/// The Notes room's folder list on disk and in iCloud.
 ///
 /// `NoteFolderName` owns the rules; this owns where the list lives:
-/// UserDefaults `notes.folders.local.v1` through `DefaultsWrite` (§721), and
+/// UserDefaults `notes.folders.local.v1` through `DefaultsWrite`, and
 /// the same `KeyValueMirror` the address book rides, behind the same
 /// `icloud.sync` consent. A folder's MEMBERS are not here — each row carries
 /// its own `Thing.folder` through CloudKit — so this list only has to keep a

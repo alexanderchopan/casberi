@@ -65,8 +65,8 @@ final class JourneyTests: XCTestCase {
     /// the app.
     @MainActor func testSpending() {
         let w = Walk("spending", launch: Walk.demo, test: self)
-        // Spending is a row in Home's Wallet section (prd §1870); the bar is
-        // Move alone (§1809), so there is no Wallet tab to take first.
+        // Spending is a row in Home's Wallet section; the bar is
+        // Move alone, so there is no Wallet tab to take first.
         w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Statement"), "Statement row on Home")
         w.tap(w.visible(.button, "label BEGINSWITH %@", "Statement"), "Statement row")
         // The Statement slip's total is Spent, this month's (2026-12-06):
@@ -76,7 +76,7 @@ final class JourneyTests: XCTestCase {
     }
 
     /// Track a subscription by hand, from the Library tab and the
-    /// plus on Sources' Subscriptions count (§1161, §1164, §1292). Hulu is in
+    /// plus on Sources' Subscriptions count. Hulu is in
     /// the catalogue's Popular group and nowhere in the demo, so it is not
     /// already tracked. Return in the tray's search picks the exact catalogue
     /// match; the price field may or may not take focus on its own, and is
@@ -84,14 +84,14 @@ final class JourneyTests: XCTestCase {
     /// reads "Tracking Hulu".
     @MainActor func testSubscription() {
         let w = Walk("subscription", launch: Walk.demo, test: self)
-        // Day's header + (prd §1343): Library's Subscriptions count is
-        // deleted (§1612).
-        // The Feed's section tiles (prd §1328) take you to Day's section,
+        // Day's header +: Library's Subscriptions count is
+        // deleted.
+        // The Feed's section tiles take you to Day's section,
         // whose header carries the + (`SectionAddControl`).
         // Home draws no Day section and no + since categories became words
-        // on Activity (prd §1813). Subscriptions stand whole on Spending's
+        // on Activity. Subscriptions stand whole on Spending's
         // page, Track last (f3fbdb83b, "as Cash App does"): Home's Spending
-        // row (§1870), then Track, which leads the page since 2026-12-18
+        // row, then Track, which leads the page since 2026-12-18
         // (scrollUntil returns at once when it is already in view).
         w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Statement"), "Statement row on Home")
         w.tap(w.visible(.button, "label BEGINSWITH %@", "Statement"), "Statement row")
@@ -110,7 +110,7 @@ final class JourneyTests: XCTestCase {
         w.finish()
     }
 
-    /// Follow a wallet from Sources' Wallets plus (§1292), by typing its
+    /// Follow a wallet from Sources' Wallets plus, by typing its
     /// address (a person would paste; the 42 characters are counted as
     /// typed). Following is refused inside the demo, so this starts where
     /// `connect` does, on Sources after Exit. Done when the row says
@@ -149,11 +149,11 @@ final class JourneyTests: XCTestCase {
         w.finish()
     }
 
-    // MARK: - Every app in the catalogue (prd §1306)
+    // MARK: - Every app in the catalogue
 
     /// THE CATALOGUE SWEEP: every app, opened as a person finds it (Sources'
     /// search › its row), then its page's first step — a field that already
-    /// has the keyboard (a key or a name, §1302), else the one tile that
+    /// has the keyboard (a key or a name), else the one tile that
     /// starts the connect (Sign in, Allow, Import…), pressed once to see what
     /// it opens. One row per app in `catalog.tsv`: what the ask was, the taps
     /// to reach it from Sources, what opened. Over 3 taps, or no ask found,
@@ -172,8 +172,8 @@ final class JourneyTests: XCTestCase {
         let fresh = ["-onboarded", "YES", "-demo.corpusAllowed", "NO", "-deeplink", "casberi://apps"]
         for name in names {
             let w = Walk("catalog-\(Walk.slug(name))", launch: fresh, test: self, quiet: true)
-            // Settings opens on Sources with Casberi's folder up (prd §1321);
-            // Library's field finds every app (prd §1715).
+            // Settings opens on Sources with Casberi's folder up;
+            // Library's field finds every app.
             w.maybe(w.el(.button, "label == %@", "Close Casberi"), within: 5, "close Casberi's folder")
             w.begin()
             w.openApps()
@@ -194,7 +194,7 @@ final class JourneyTests: XCTestCase {
     // MARK: - Acting on what you have
 
     /// SHARE A THING you are looking at: its sheet's Share raises the system
-    /// share sheet with the card (prd §1370), which is the end of ours. The
+    /// share sheet with the card, which is the end of ours. The
     /// demo's one X post (`find`'s) is open as the setup (`-openThing`),
     /// since getting to a thing is `find`'s job.
     @MainActor func testShare() {
@@ -210,14 +210,14 @@ final class JourneyTests: XCTestCase {
 
     /// STOP TRACKING a plan you track by hand (only those can stop; a card's
     /// plan is the card's): Sources › Subscriptions › hold Hulu › Stop
-    /// tracking, the row's own menu (§1301). Hulu is tracked by
+    /// tracking, the row's own menu. Hulu is tracked by
     /// `-subscriptionTrack` as the walk's setup.
     @MainActor func testStopTracking() {
         let w = Walk("stoptracking", launch: Walk.demo + ["-subscriptionTrack", "Hulu:15.99"], test: self)
-        // The Wallet's Spending lists Subscriptions (prd §1469, §1480);
-        // Library's count is deleted (§1612).
-        // Spending is a row in Home's Wallet section (prd §1870); the bar is
-        // Move alone (§1809), so there is no Wallet tab to take first.
+        // The Wallet's Spending lists Subscriptions;
+        // Library's count is deleted.
+        // Spending is a row in Home's Wallet section; the bar is
+        // Move alone, so there is no Wallet tab to take first.
         w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Statement"), "Statement row on Home")
         w.tap(w.visible(.button, "label BEGINSWITH %@", "Statement"), "Statement row")
         // Subscriptions stand whole on Spending's page (f3fbdb83b); each plan
@@ -253,11 +253,11 @@ final class JourneyTests: XCTestCase {
         // The intro cover is one button and lifts by itself after the demo
         // pour; a person who taps it skips the wait.
         w.maybe(w.el(.button, "label BEGINSWITH %@", "Keep it moving"), within: 8, "intro cover")
-        // The band's "Exit demo" (prd §1322).
+        // The band's "Exit demo".
         w.maybe(w.el(.button, "label == %@", "Exit demo"), within: 8, "band, Exit demo")
         // On Apps, its field on screen. Casberi's folder was the test until
-        // Apps stopped drawing a Casberi row (prd §1111) and Settings became
-        // the Account page (prd §1808); the field stands on Apps alone (§1715).
+        // Apps stopped drawing a Casberi row and Settings became
+        // the Account page; the field stands on Apps alone.
         w.openApps()
         w.see(w.el(.textField, "label == %@ OR placeholderValue == %@", "Search", "Search"), "Apps")
         w.begin()
@@ -334,7 +334,7 @@ final class JourneyTests: XCTestCase {
             begin()
         }
 
-        /// The words a tile that STARTS a connect wears (`SlabTile`, prd §1302):
+        /// The words a tile that STARTS a connect wears (`SlabTile`):
         /// a door to the provider's key page is not the ask, the field is.
         static let askTiles = ["Sign in", "Allow", "Import", "Folder", "Photos", "Key file",
                                "Password", "Follow", "Turn on", "Approve", "Get app", "Connect",
@@ -358,7 +358,7 @@ final class JourneyTests: XCTestCase {
                 return ("connected", "")
             }
             // An app with no page of its own fires the system's ask as its row
-            // is tapped (prd §1275): an alert, or Apple's own sheet (Health).
+            // is tapped: an alert, or Apple's own sheet (Health).
             if springboard.alerts.firstMatch.exists {
                 shoot("ask: system")
                 let alert = springboard.alerts.firstMatch
@@ -435,7 +435,7 @@ final class JourneyTests: XCTestCase {
         /// A tap on something that may not be there (a cover a later journey
         /// never meets): tapped and counted when it shows, skipped when not.
         /// Apps' page. Apps left the phone's bar for the trailing end of the
-        /// Feed's and the Wallet's title row (prd §1783), and draws no door on
+        /// Feed's and the Wallet's title row, and draws no door on
         /// its own page, where the demo's Exit lands: standing there already
         /// (its field on screen) takes no tap, anywhere else the door does.
         func openApps() {

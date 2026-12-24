@@ -35,7 +35,7 @@ design/launch-video/rec-farcaster-out/
 
 # Python bytecode. `scripts/` is run directly and several audits import each
 # other through importlib, so a `__pycache__` appears on any run — twice it has
-# been committed by a `git add -A` (2026-09-01, prd §540). It goes stale the
+# been committed by a `git add -A` (2026-09-01). It goes stale the
 # next time the script is edited, and every commit here is pushed to a PUBLIC
 # remote immediately, so the noise lands in a world-readable diff.
 __pycache__/
@@ -44,7 +44,7 @@ __pycache__/
 # TDLib, built and cached by scripts/tdlib.sh (a symlink into ~/Library/Caches; never committed)
 Vendor/TDLib/
 
-# Your Aztec account (prd §1700): built and fetched by scripts/aztec-engine.sh
+# Your Aztec account: built and fetched by scripts/aztec-engine.sh
 Casberi/AztecEngine/
 Casberi/vendor/aztec/
 tools/aztec-engine/node_modules/

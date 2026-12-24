@@ -55,7 +55,7 @@ struct SaveThingIntent: AppIntent {
 }
 
 /// What Siri and Shortcuts SHOW for the things you have with someone (prd
-/// §282, 2026-08-02; `ThingsWithContactIntent`, §1025) — the matched things
+/// §282, 2026-08-02; `ThingsWithContactIntent`) — the matched things
 /// as rows, instead of the titles glued into one spoken paragraph.
 ///
 /// Plain values, never `Thing`s: a snippet view is rendered by the system, in
@@ -154,7 +154,7 @@ enum IntentCorpus {
     }
 }
 
-/// A new note (prd §982) — the app's half of the Quick Note. The widget
+/// A new note — the app's half of the Quick Note. The widget
 /// extension declares the same intent for its Control Center control; both
 /// write `note.request` into the app group, which `RootShell` drains on
 /// activation by raising the note sheet.
@@ -170,7 +170,7 @@ struct NewNoteIntent: AppIntent {
     }
 }
 
-/// Everything with… from Shortcuts and Siri (prd §1211 item 8): the words
+/// Everything with… from Shortcuts and Siri: the words
 /// become the page search would make — a person, an app, a span or the words
 /// — composed in the app. A flag, like the Quick Note's, because a cold
 /// launch has no live router yet.
@@ -200,7 +200,7 @@ struct CasberiShortcuts: AppShortcutsProvider {
             shortTitle: "Save a thing",
             systemImageName: "plus"
         )
-        // Your things with someone in Addresses (prd §1025) — Siri asks
+        // Your things with someone in Addresses — Siri asks
         // who when the phrase does not name them.
         AppShortcut(
             intent: ThingsWithContactIntent(),
@@ -211,7 +211,7 @@ struct CasberiShortcuts: AppShortcutsProvider {
             shortTitle: "Things with someone",
             systemImageName: "person.crop.circle"
         )
-        // A Quick Note by voice or the Action button (prd §982): the same
+        // A Quick Note by voice or the Action button: the same
         // flag the Control Center note control writes.
         AppShortcut(
             intent: NewNoteIntent(),

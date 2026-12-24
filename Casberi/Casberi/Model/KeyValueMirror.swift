@@ -1,7 +1,7 @@
 import Foundation
 
 /// One person's small, user-authored records carried between their own devices
-/// through `NSUbiquitousKeyValueStore` (2026-08-13, prd §372).
+/// through `NSUbiquitousKeyValueStore` (2026-08-13).
 ///
 /// This is `AddressBookSync` (2026-08-01) with the address book taken out of
 /// it. That file was written for one store, and §266 named the consequence at
@@ -146,7 +146,7 @@ final class KeyValueMirror<Entry: KeyValueMirrored> {
 
     /// Whether a key was deleted, here or on another device, within the
     /// tombstone's life: what a store reads to clear what a deleted entry
-    /// left behind (`PriceAlertStore.sweepRemoved`, prd §1467).
+    /// left behind (`PriceAlertStore.sweepRemoved`).
     func wasRemoved(_ key: String) -> Bool { tombstones[key] != nil }
 
     private func persistTombstones() {

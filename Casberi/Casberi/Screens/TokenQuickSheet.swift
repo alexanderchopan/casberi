@@ -43,7 +43,7 @@ struct TokenQuickRoute: Identifiable, Equatable {
     /// "tokens:" ref format live in exactly one place.
     @MainActor
     func watchedThing(in context: ModelContext) -> Thing? {
-        // A household coin's wrapped token is followed as the coin (prd §1250).
+        // A household coin's wrapped token is followed as the coin.
         let ref = CoinFollow.wrappedCoin(chain: chain, address: address).map(CoinFollow.ref) ?? "tokens:\(id)"
         var d = FetchDescriptor<Thing>(predicate: #Predicate { $0.sourceRef == ref })
         d.fetchLimit = 1
@@ -71,7 +71,7 @@ struct TokenQuickSheet: View {
                     // No pool anywhere (dead/illiquid) — say so; the door out
                     // is the explorer link, honestly labeled.
                     if let url = URL(string: "https://dexscreener.com/\(route.chain)/\(route.address)") {
-                        // A door row, not a plate (prd §782).
+                        // A door row, not a plate.
                         Link(destination: url) {
                             DSDoorRowLabel(icon: "arrow.up.right",
                                            title: Text("No live price for this token — view on Dexscreener"))
@@ -117,7 +117,7 @@ struct TokenQuickSheet: View {
     /// show the ticker the holding carried in; only a token with neither
     /// (no cell symbol, unresolved) falls back to the short address.
     private var headerTitle: String {
-        // A native coin charts through its wrapped token (prd §1595): the
+        // A native coin charts through its wrapped token: the
         // ETH you tapped keeps its name, never "Wrapped Ether · $WETH".
         if let resolved, route.symbol.map({ $0.caseInsensitiveCompare(resolved.symbol) == .orderedSame }) ?? true {
             return "\(resolved.name) · $\(resolved.symbol)"
@@ -127,12 +127,12 @@ struct TokenQuickSheet: View {
     }
 
     /// "Held in" — which watched wallets hold this token, in their own face
-    /// colors (2026-07-21, prd §155). Only with MORE THAN ONE holder: naming
+    /// colors (2026-07-21). Only with MORE THAN ONE holder: naming
     /// the single wallet a position sits in says nothing the screen you tapped
     /// from didn't already say.
     @ViewBuilder private var heldInSection: some View {
         if route.holders.count > 1 {
-            // The room's shared row anatomy (prd §212) — same face mark, same
+            // The room's shared row anatomy — same face mark, same
             // rounded title, same trailing money as the wallet feed's own
             // rows, so a holding read here and a holding read there are
             // visibly the same kind of statement.

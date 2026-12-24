@@ -66,7 +66,7 @@ struct TacitSwapSheet: View {
         }, word: { foot })
         .animation(DS.Motion.standard, value: keys)
         .onChange(of: quote) { _, q in
-            // Max leaves the relay's tip and the fee (prd §2072).
+            // Max leaves the relay's tip and the fee.
             guard let q, q.over == true, !swap.busy,
                   let fit = TacitFarmJoinSheet.maxLeavingFee(have: have, typed: amount, value: q.value, fee: q.fee) else { return }
             inDollars = false
@@ -96,7 +96,7 @@ struct TacitSwapSheet: View {
     private var steps: [MoveDeckStep] {
         [
             // A swap's two sides are From and To, as Railgun's private
-            // swap and public Swap draw them (prd §2073; 2026-12-08 walk:
+            // swap and public Swap draw them (2026-12-08 walk:
             // "none of that design looks like how the rest of Move is").
             MoveDeckStep(id: "token", word: String(localized: "From"), answered: true, value: "ETH · Ethereum",
                          mark: MoveRowMark(token: "ETH", network: MoveSentence.networkMark(chainId: 1))) { close() },

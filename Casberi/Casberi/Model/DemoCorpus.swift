@@ -85,7 +85,7 @@ enum DemoCorpus {
     }
 
     /// Today at a clock time, so an event's row and its words agree (prd
-    /// §1340: "Evening run" read 9:49 AM because it was dated "45 minutes
+    /// "Evening run" read 9:49 AM because it was dated "45 minutes
     /// from now"). `ahead` moves a time already past to tomorrow, for the one
     /// event the agenda needs ahead of now.
     private static func today(_ hour: Int, _ minute: Int = 0, ahead: Bool = false) -> Date {
@@ -121,7 +121,7 @@ enum DemoCorpus {
     static func clear(_ context: ModelContext) -> Int {
         let fixtures = Set(things().map { "\($0.source)\u{0}\($0.title)" })
         guard let all = try? context.fetch(FetchDescriptor<Thing>()) else { return 0 }
-        // The refs these fixtures DO carry (prd §510a). The empty-ref rule below
+        // The refs these fixtures DO carry. The empty-ref rule below
         // is the general one and it silently exempted the four wallet rows,
         // which have carried `wallet:0xa1…a4` since this seeder was written —
         // so `-demoSeed clear` reported a number that was four short and left
@@ -306,7 +306,7 @@ enum DemoCorpus {
 }
 
 /// A one-liner for stamping a field on a `Thing` built inside an array literal
-/// (2026-08-28, prd §516). The fixtures above are written as literals, and a
+/// (2026-08-28). The fixtures above are written as literals, and a
 /// `var` per row to set one property would restructure the whole list.
 private extension Thing {
     func stamped(_ apply: (Thing) -> Void) -> Thing { apply(self); return self }

@@ -10,8 +10,8 @@ import Observation
 /// Every read rides the Wallet's mainnet hosts (`WalletApprovals.rpcRead`),
 /// already disclosed under the Wallet in `NetworkReach`. Nothing here reaches
 /// zk.money's own servers, except `depositAddress(tag:)`: Move's Send asks
-/// the resolver's gateway for a fresh deposit address when you pay a tag
-/// (prd §1692), disclosed under Your account.
+/// the resolver's gateway for a fresh deposit address when you pay a tag,
+/// disclosed under Your account.
 enum ZkMoney {
     /// The name every zk.money counterparty wears. A rename of the row
     /// (`CounterpartyRetitle`) reads it back through `knownName`.
@@ -25,7 +25,7 @@ enum ZkMoney {
     /// good; a negative is never kept — an address is code-less until the
     /// relayer sweeps it, minutes after the send. Read from any thread (the
     /// thing sheet's `knownLabel`), so it sits behind a lock; the defaults
-    /// write happens OUTSIDE it (`defaults-lock-audit.py`, prd §721).
+    /// write happens OUTSIDE it (`defaults-lock-audit.py`).
     private static let lock = NSLock()
     nonisolated(unsafe) private static var deposits: Set<String> =
         Set(UserDefaults.standard.stringArray(forKey: depositsKey) ?? [])
@@ -36,13 +36,13 @@ enum ZkMoney {
     }
 
     /// Whether a watched wallet has put money into zk.money on this device:
-    /// one recognised deposit or savings address is enough (prd §1446).
+    /// one recognised deposit or savings address is enough.
     static var hasDeposited: Bool { !depositsSnapshot().isEmpty }
 
     /// The portals' DAI as last read in a pass that named a zk.money move.
     nonisolated(unsafe) static var lastPortalTotal: Decimal?
 
-    // MARK: - Who a deposit address was for (prd §1767)
+    // MARK: - Who a deposit address was for
 
     private static let paidKey = "zkmoney.paid.v1"
     nonisolated(unsafe) private static var paid: [[String]] =
@@ -57,7 +57,7 @@ enum ZkMoney {
 
     /// Send paid these tags at these addresses: kept, and each address is a
     /// deposit address from now, before its sweep gives it code. The
-    /// defaults writes happen outside the lock (prd §721).
+    /// defaults writes happen outside the lock.
     static func notePaid(_ pairs: [(address: String, tag: String)]) {
         guard !pairs.isEmpty else { return }
         lock.lock()
@@ -185,7 +185,7 @@ enum ZkMoney {
     /// (it is asked through Tor, as every Your account request is).
     static func depositAddress(tag: String) async -> PayAnswer {
         guard !DemoMode.isActive, let call = ZkMoneyWire.resolveCall(tag: tag) else { return .unreachable }
-        // The resolver ENS names for zk.money now (prd §1750); the pinned
+        // The resolver ENS names for zk.money now; the pinned
         // one only when the registry cannot be reached.
         var resolver = ZkMoneyWire.resolver
         if case .result(let word) = await WalletApprovals.ethCallKeepingRevert(network: network, to: ZkMoneyWire.ensRegistry,
@@ -216,21 +216,21 @@ enum ZkMoney {
     }
 }
 
-// MARK: - Paying a saved request (prd §1745, §1748)
+// MARK: - Paying a saved request
 
 extension ZkMoney {
     /// What Pay opens Send with for a saved request.
     enum Payable {
         /// A long link, read: the sentence is written at once.
         case written(pay: ZkMoneyWire.RequestPayment, symbol: String?)
-        /// A short link (prd §1748): it goes into To as it stands, and To
+        /// A short link: it goes into To as it stands, and To
         /// looks it up as it does a pasted one.
         case link(String)
     }
 
     /// What Pay would open for `thing`, when it is a zk.money request still
-    /// open: not expired, not already paid. nil otherwise, so no Pay is drawn
-    /// (§83). The title's first words gate the read: this runs for every
+    /// open: not expired, not already paid. nil otherwise, so no Pay is drawn.
+    /// The title's first words gate the read: this runs for every
     /// visible row (`VerbDerivation.verbs`), and only a request row parses
     /// its link again. A short link's expiry is not known until To reads it.
     static func payableRequest(_ thing: Thing, now: Date = .now) -> Payable? {
@@ -250,7 +250,7 @@ extension ZkMoney {
     /// The demo reads no chain: a short link there opens to this.
     static let demoRequest = ZkMoneyLink.Link.request(tag: "zac", amount: Decimal(string: "20.5"), symbol: "DAI", note: nil, expires: nil)
 
-    /// **THE REQUEST A SHORT LINK NAMES (prd §1748, §2054).** The link's seed
+    /// **THE REQUEST A SHORT LINK NAMES.** The link's seed
     /// derives a tag; one keyless read asks the Aztec node for the records
     /// under it; each is opened here with the seed (`ZkMoneyLink.open`), and
     /// the newest that opens to a request is it. nil when the node is not
@@ -263,7 +263,7 @@ extension ZkMoney {
         if DemoMode.isActive { return demoRequest }
         guard let tag = ZkMoneyWire.linkTag(short) else { return nil }
         let own = OwnNodeStore.aztecNode
-        // The answer is small: a stalled circuit is given up on early (§1597).
+        // The answer is small: a stalled circuit is given up on early.
         let reply = await IngestSupport.$torWait.withValue(8) {
             await IngestSupport.postJSON(own ?? AztecEngine.node, body: ZkMoneyWire.linkCall(tag: tag),
                                          service: own == nil ? AztecEngine.service : OwnNodeStore.service)
@@ -276,7 +276,7 @@ extension ZkMoney {
     }
 }
 
-/// **A TAG PAYMENT SAYS WHEN IT ARRIVED (prd §2054, user: "Say when a tag
+/// **A TAG PAYMENT SAYS WHEN IT ARRIVED (user: "Say when a tag
 /// payment arrives").** A tag is paid at a one-time address that has no code
 /// until zk.money collects the money from it, seconds to minutes after the
 /// send. The address was proven to be zk.money's when it was paid, so code

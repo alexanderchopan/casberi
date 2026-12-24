@@ -40,7 +40,7 @@ cd "$(dirname "$0")/.."
 
 WALK="Casberi/Casberi/Model/SheetWalk.swift"
 SOURCE="Casberi/Casberi/Model/NoteSheetSource.swift"
-# FeedScreen is split across files (prd §718). Checks read the room as ONE text,
+# FeedScreen is split across files. Checks read the room as ONE text,
 # so a guard can neither fail nor pass because its code moved next door.
 FEED_DIR="$(mktemp -d -t feedscreen)"
 FEED="$FEED_DIR/FeedScreen.swift"
@@ -178,7 +178,7 @@ check("…and inside its own room it is",
       SheetWalk.eligible(row("b", source: "Instagram", showsInAll: false),
                          scope: instagram, from: "a"))
 
-print("\n…a room-only corpus is on its own room's list and no other (prd §818)")
+print("\n…a room-only corpus is on its own room's list and no other")
 check("a room-only row is walked to inside its own room",
       SheetWalk.eligible(row("b", source: "Contacts", roomOnly: true),
                          scope: WalkScope.feed(source: "Contacts", tag: "All", narrowed: false),

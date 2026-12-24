@@ -1,7 +1,7 @@
 import Foundation
 
 /// Tier-2 and tier-3 links from the corpus — what a rule can say about two
-/// identities being one contact (prd §916, `docs/specs/addresses-spec.md` section 3).
+/// identities being one contact (`docs/specs/addresses-spec.md` section 3).
 ///
 /// **Stated** (tier 3): a contact card's own field names a handle the app
 /// follows — "Bluesky: jesse", "GitHub: torvalds" in the card's social
@@ -11,7 +11,7 @@ import Foundation
 /// **Suggested** (tier 2): the corpus makes it LOOK like one person — a card's
 /// full name equals a seat's display name, an email's mailbox equals a GitHub
 /// login you watch, two social accounts share a display name. A suggestion
-/// NEVER merges (§632); it draws one "Same person?" row, and the person
+/// NEVER merges; it draws one "Same person?" row, and the person
 /// decides. A "No" is remembered forever for the pair.
 ///
 /// Foundation-only, so `scripts/addresses-selftest.sh` compiles it whole and
@@ -100,7 +100,7 @@ enum ContactSuggest {
         return out
     }
 
-    // MARK: - More rules (prd §1025)
+    // MARK: - More rules
 
     /// What else the app knows about ONE identity that a rule can read: the
     /// words it says about itself (a Bluesky bio, a web3.bio

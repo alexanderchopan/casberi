@@ -387,7 +387,7 @@ func comp(_ line: String?) -> String {
     return String(line[eq.upperBound..<open])
 }
 
-print("the ranking — WHERE leads, WHEN follows (§247: when is the weakest lead)")
+print("the ranking — WHERE leads, WHEN follows (when is the weakest lead)")
 // Two sources, four rows, all inside the bars window: BOTH emitters would
 // draw, and the mix must win. This is the assertion the whole ranking rests
 // on, so it is deliberately a case where the loser could have drawn.

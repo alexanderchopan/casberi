@@ -37,7 +37,7 @@ struct AccountDetailSheet: View {
     @State private var importing = false
     @State private var importResult: String?
     @State private var deleteResult: String?
-    /// "What this app reaches" is its own pushed screen (prd §967, one
+    /// "What this app reaches" is its own pushed screen (one
     /// screen for the registry and the ledger), so the door here leaves this
     /// tray and pushes — `dismiss` where this is a sheet, never in the pane,
     /// where it would pop the page instead.
@@ -62,7 +62,7 @@ struct AccountDetailSheet: View {
     /// `NetworkReachScreen` composes it. Nil on an empty ledger, which is
     /// a fresh install and gets the door's standing subtitle instead.
     @State private var reach: NetworkReceiptsInsight.Reach?
-    /// The trailing figures (prd §1611): names in the book, and the apps
+    /// The trailing figures: names in the book, and the apps
     /// Delete access would disconnect — the same set `deleteAccess` drops.
     @State private var addressCount = 0
     @State private var accessCount = 0
@@ -77,7 +77,7 @@ struct AccountDetailSheet: View {
                detents: detail == .notifications ? nil : [.large], brandTitle: detail == .data) {
             switch detail {
             case .data:
-                // THE BOX, THEN CARDS (prd §1227, user: "7 looks good"): the
+                // THE BOX, THEN CARDS (user: "7 looks good"): the
                 // Wallet's shape, scrolling at full height; the switches stay
                 // switches, standing on the Privacy card.
                 ScrollView {
@@ -99,7 +99,7 @@ struct AccountDetailSheet: View {
         .onDisappear { if detail == .data { Self.removeExports() } }
         .onAppear {
             #if DEBUG
-            // The gate's marker (prd §872). It is logged from the SHEET's own
+            // The gate's marker. It is logged from the SHEET's own
             // appearance, not from the launch hook that asked for it, because
             // the failure this exists to catch happens while the presentation
             // is being built — before a frame, and long before a flag being
@@ -173,8 +173,8 @@ struct AccountDetailSheet: View {
     /// both wipes reachable (each still confirms) without the chrome.
     private var controls: some View {
         VStack(alignment: .leading, spacing: DS.Space.s3) {
-            // "What this app reaches" left this card for the box's proof line
-            // (prd §1611): the claim and its evidence stand together.
+            // "What this app reaches" left this card for the box's proof line:
+            // the claim and its evidence stand together.
             SectionPanelCard(name: String(localized: "Your data"), glyph: "folder", inset: Self.cardInset) {
                 exportControl
                 DSPushRow(title: Text("Import an export"),
@@ -183,9 +183,9 @@ struct AccountDetailSheet: View {
                     columnGlyph("square.and.arrow.down")
                 }
             }
-            // DELETE AS ROWS (prd §1226): one red row per wipe, stacked,
+            // DELETE AS ROWS: one red row per wipe, stacked,
             // each its own verb — never two words side by side. Each says
-            // how much it takes, trailing (prd §1611).
+            // how much it takes, trailing.
             SectionPanelCard(name: String(localized: "Delete"), glyph: "trash", inset: Self.cardInset) {
                 DSPushRow(title: Text("Delete things"),
                           fact: Text(thingCount.formatted(.number.grouping(.automatic))),
@@ -199,7 +199,7 @@ struct AccountDetailSheet: View {
                           action: { confirmDeleteAccess = true }) {
                     columnGlyph("key", destructive: true)
                 }
-                // A THIRD verb, and only when there is a key (prd §425). It is
+                // A THIRD verb, and only when there is a key. It is
                 // not folded into "Delete access" on purpose: that wipe is one
                 // service-wide Keychain call, and a token deleted by mistake is
                 // re-pasted, while this key deleted by mistake needs somebody
@@ -215,7 +215,7 @@ struct AccountDetailSheet: View {
                 }
             }
             // Outcome lines arrive with the settle beat — a result, not a flicker.
-            // In the rows' text column, as every line on this page is (prd §1611).
+            // In the rows' text column, as every line on this page is.
             Group {
                 if let importResult {
                     Text(importResult)
@@ -229,13 +229,13 @@ struct AccountDetailSheet: View {
                 }
             }
             .padding(.leading, Self.cardInset + Self.textColumn)
-            // The tripwire's sentence is deleted (prd §1611, user: "this is
-            // unecessary too"); `SecretScan` (§277) still does what it said.
+            // The tripwire's sentence is deleted (user: "this is
+            // unecessary too"); `SecretScan` still does what it said.
         }
     }
 
     /// Where a row's words start: past the section name's glyph column, so
-    /// a switch, a note and a door read down one edge (prd §1611, user: "make
+    /// a switch, a note and a door read down one edge (user: "make
     /// sure all this text is indented the same").
     private static let textColumn = DSRoomChassis.headGlyph + DSRoomChassis.headGap
     /// The cards' names stand on the box's edge, the figure's (2026-12-05):
@@ -253,7 +253,7 @@ struct AccountDetailSheet: View {
             .accessibilityHidden(true)
     }
 
-    /// Export, as two rows (prd §1611): the whole file, and the address book
+    /// Export, as two rows: the whole file, and the address book
     /// alone only when the book has names — a second row over an empty book
     /// is the dead control §83 bans. It was one row opening a menu, because
     /// no API fires a share sheet from a closure; two `ShareLink` rows say
@@ -315,13 +315,12 @@ struct AccountDetailSheet: View {
     /// ADP nudge is the same shape and cost 60 when it landed).
     private var privacyHeight: CGFloat {
         var height: CGFloat = icloudSync ? (syncHasLiveError ? 760 : 720) : 645
-        // The box's well, three groups' air and Delete as stacked rows
-        // (prd §1226).
+        // The box's well, three groups' air and Delete as stacked rows.
         height += 104
         if SafeSigner.hasAnyKey { height += 52 }
         // The secret-scan sentence — always present, two lines.
         height += 60
-        // The guard's notice (prd §607) — three wrapped lines, and it appears
+        // The guard's notice — three wrapped lines, and it appears
         // only in the sync-OFF case, i.e. over the 645 above. Added here
         // rather than as a fifth ternary arm, which is what this property's
         // own doc says goes wrong.
@@ -333,13 +332,13 @@ struct AccountDetailSheet: View {
     /// property up: a tray is a single detent that does not scroll, so a
     /// constant is where it quietly starts clipping its last row.
     ///
-    /// **The constant it replaces was sized for a card that no longer exists**
-    /// (§870). 525/600 was tuned when this card held THREE switches — two
+    /// **The constant it replaces was sized for a card that no longer exists**.
+    /// 525/600 was tuned when this card held THREE switches — two
     /// classes and quiet hours — and §770 replaced those with one switch per
     /// category you have an account in. `BridgeCatalog.categories` has NINE, so
     /// a well-connected account has been six switches over its budget for a
     /// week, and the row that falls off the bottom of a fixed detent is a
-    /// control you cannot reach (§83). Deleting quiet hours moved that
+    /// control you cannot reach. Deleting quiet hours moved that
     /// threshold by one and is the reason it was looked at, not its cause.
     ///
     /// The terms: a `DSToggleRow` is its 31pt switch plus the stack's `s4`,
@@ -355,7 +354,7 @@ struct AccountDetailSheet: View {
             + (notifyAuthorized ? 75 : 0)
     }
 
-    // MARK: - Licenses (prd §1508; one row per library, 2026-10-30)
+    // MARK: - Licenses (one row per library, 2026-10-30)
 
     /// Casberi's own license leads, its two doors under it, then "Built with"
     /// and one row per library, A–Z, its license and holder on the line. A
@@ -390,7 +389,7 @@ struct AccountDetailSheet: View {
                         DSPushRow(title: Text(verbatim: name),
                                   subtitle: Licenses.lines[name].map { Text(verbatim: $0) },
                                   opens: false) {
-                            // As the reach door leaves (prd §967): a sheet
+                            // As the reach door leaves: a sheet
                             // closes first, a page stacks the library on it.
                             if let openLibrary { openLibrary(name); return }
                             if !inPane { dismiss() }
@@ -413,7 +412,7 @@ struct AccountDetailSheet: View {
 
     private var syncHasLiveError: Bool { CloudSyncStatus.hasLiveError }
 
-    /// One call into `CloudSyncReading` (prd §607). The sentence used to be
+    /// One call into `CloudSyncReading`. The sentence used to be
     /// assembled here off `lastSuccessDate`, which is stamped by ANY succeeded
     /// mirror event — `.setup` included — so this read "Synced just now" over
     /// a mirror that had connected and exchanged nothing. It also told a Mac
@@ -437,7 +436,7 @@ struct AccountDetailSheet: View {
     /// failing sync, blue = the one filled button in `controls`).
     private var dataCard: some View {
         VStack(alignment: .leading, spacing: DS.Space.s4) {
-            // THE BOX (prd §1226): what is kept and that nothing routes
+            // THE BOX: what is kept and that nothing routes
             // through us, in a well like every screen's box; the switches
             // and doors stand under it in named groups.
             VStack(alignment: .leading, spacing: DS.Space.s3) {
@@ -449,7 +448,7 @@ struct AccountDetailSheet: View {
                 (Text("things · ")
                     + Text(storeSize))
                     .dsText(.body20).foregroundStyle(DS.textSecondary)
-                // Where they are (prd §1611): the copy iCloud holds only once
+                // Where they are: the copy iCloud holds only once
                 // the mirror is engaged, so a fresh flip still reads "only".
                 // `DS.device` carries its own "this".
                 Text(icloudSync && SharedStore.cloudSyncActive
@@ -470,13 +469,13 @@ struct AccountDetailSheet: View {
             // keyed ask is still a per-answer tap on a device whose default
             // answer never left.
             VStack(alignment: .leading, spacing: DS.Space.s2) {
-                // A FACT, so a stamp (prd §746) — it was a confirm-washed
+                // A FACT, so a stamp — it was a confirm-washed
                 // capsule. prd §718: "answers" named the deprecated ask. The
                 // app's own claim without it is the one NetworkReach makes
                 // checkable.
                 DSStamp(word: String(localized: "Private — nothing routes through Casberi"),
                         weight: .good, glyph: "sparkles")
-                // THE CLAIM'S EVIDENCE (prd §1611): the week's receipts under
+                // THE CLAIM'S EVIDENCE: the week's receipts under
                 // the stamp, and the door to them — it was a row in Your data.
                 Button {
                     DSHaptic.tap()
@@ -499,8 +498,8 @@ struct AccountDetailSheet: View {
             }
             .padding(DS.Space.s4)
             .frame(maxWidth: .infinity, alignment: .leading)
-            // Data's box, without its well (prd §1381).
-            // Two threats, two sections (prd §1611): where your copy lives,
+            // Data's box, without its well.
+            // Two threats, two sections: where your copy lives,
             // and who can read your screen. They were one "Privacy" card.
             SectionPanelCard(name: String(localized: "Where it's kept"), glyph: "icloud", inset: Self.cardInset) {
             // iCloud sync. The container binds at launch, so a fresh flip says
@@ -523,7 +522,7 @@ struct AccountDetailSheet: View {
                           Self.syncTurned($0)
                       }))
             // The guard turned it off; say so where the toggle is, until they
-            // act on it (prd §607). Above the error line because it explains
+            // act on it. Above the error line because it explains
             // the toggle's own POSITION, which is the first thing read here.
             if !icloudSync, SharedStore.syncDisabledByGuard {
                 Text(CloudSyncReading.guardNotice(deviceName: DS.device))
@@ -548,7 +547,7 @@ struct AccountDetailSheet: View {
             // keep it is to say what today is.
             if icloudSync {
                 // The lock stands in the glyph column, the words in the
-                // rows' (prd §1611).
+                // rows'.
                 HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
                     Image(systemName: "lock")
                         .dsGlyph(.caption, weight: .regular)
@@ -571,11 +570,11 @@ struct AccountDetailSheet: View {
     // cost nothing new: the registry is a static list, and the receipts card
     // composes from a ledger this sheet already had to read nothing extra for.
 
-    /// The stamp's evidence (prd §1611), the door to What this app reaches.
+    /// The stamp's evidence, the door to What this app reaches.
     /// A week with receipts states the ledger's verdict, its fact in the
     /// primary ink; an undeclared host takes attention, never destructive —
-    /// a finding to look at, as the map behind it draws it (§300). An empty
-    /// ledger says so, never a count of what COULD reach (prd §1226: "85
+    /// a finding to look at, as the map behind it draws it. An empty
+    /// ledger says so, never a count of what COULD reach ("85
     /// reaching now" read as traffic).
     private var reachProof: Text {
         guard let reach else {
@@ -594,15 +593,15 @@ struct AccountDetailSheet: View {
         return week + fact.fontWeight(.semibold).foregroundStyle(DS.textPrimary)
     }
 
-    // MARK: - Notifications (prd §306)
+    // MARK: - Notifications
 
     /// One switch per CATEGORY, only for the categories you have an account
-    /// in (prd §770). Never one per bridge: a per-source list grows every time
+    /// in. Never one per bridge: a per-source list grows every time
     /// the catalog does. Never a level per category either: on means the
     /// digest, for all of them, and the settings page stays a column of
     /// switches.
     ///
-    /// And nothing else (prd §870, user: "nobody understands what it means and
+    /// And nothing else (user: "nobody understands what it means and
     /// less is more"). The quiet-hours switch is gone: iOS's own Focus already
     /// decides what may reach a sleeping person, per person and system-wide,
     /// and it does it better than a switch in here can.
@@ -642,7 +641,7 @@ struct AccountDetailSheet: View {
 
     private var notifyStatusLine: String {
         if notifyAuthorized {
-            // The last thing sent, when there is one (prd §713) — the fact
+            // The last thing sent, when there is one — the fact
             // that answers "does this work at all" without a lane.
             if let last = Notifications.lastSent {
                 let when = last.at.formatted(.dateTime.weekday(.wide).hour().minute())
@@ -650,7 +649,7 @@ struct AccountDetailSheet: View {
             }
             return "On"
         }
-        // Before iOS has been asked there is nothing to say (prd §1237, user:
+        // Before iOS has been asked there is nothing to say (user:
         // "get rid of 'asks when something arrives'").
         return Notifications.hasAsked ? "Off in \(DS.settingsAppName)" : ""
     }
@@ -671,14 +670,14 @@ struct AccountDetailSheet: View {
                            isOn: Binding<Bool>) -> some View {
         DSToggleRow(title: Text(title), detail: Text(DSProse.unorphaned(subtitle)),
                     detailTone: subtitleTone, isOn: isOn)
-            // In the rows' text column, under the section's name (prd §1611).
+            // In the rows' text column, under the section's name.
             .padding(.leading, Self.textColumn)
     }
 
 
     // MARK: - Live facts
 
-    /// Snapshotted at `onAppear` with the other live facts above (prd §628)
+    /// Snapshotted at `onAppear` with the other live facts above
     /// — this was the one computed property in this sheet still running a
     /// whole-store `COUNT` per body evaluation, the exact shape build 525's
     /// CPU report caught one screen up in Settings.
@@ -896,7 +895,7 @@ struct AccountDetailSheet: View {
         let voice = (try? FileManager.default.contentsOfDirectory(
             at: VoiceCapture.folder, includingPropertiesForKeys: nil)) ?? []
         for url in voice { try? FileManager.default.removeItem(at: url) }
-        // Recently Deleted's archive (prd §985) is the store's too.
+        // Recently Deleted's archive is the store's too.
         NoteTrash.shared.eraseAll()
         ThemeStore.shared.backgroundPhoto = nil
         ProfileStore.shared.avatar = nil
@@ -932,7 +931,7 @@ struct AccountDetailSheet: View {
     /// credentials powered unregister so nothing claims a connection it no
     /// longer has. Things stay untouched.
     /// The seats a credential powers — what `deleteAccess` unregisters, and
-    /// what its row counts (prd §1611).
+    /// what its row counts.
     static func accessCount(_ store: BridgeStore) -> Int {
         store.bridges.filter { credentialBacked.contains($0.id) && $0.status == .connected }.count
     }
@@ -941,23 +940,23 @@ struct AccountDetailSheet: View {
     /// this same consent (it mirrors through the key-value store, not the
     /// model container, so nothing else starts it): turned on, it exchanges
     /// at once rather than at the next edit. On also retires the guard's
-    /// notice, which only ever describes a live situation (prd §607).
+    /// notice, which only ever describes a live situation.
     static func syncTurned(_ on: Bool) {
         guard on else { return }
         SharedStore.syncDisabledByGuard = false
         AddressBookSync.shared.syncNow()
-        // The Addresses ledger and saved contacts ride it too (prd §916).
+        // The Addresses ledger and saved contacts ride it too.
         ContactLinksStore.shared.syncNow()
         ContactBook.shared.syncNow()
         ContactsRemoved.shared.syncNow()
-        // The WATCH list rides it too (prd §372): without it, sync carried
+        // The WATCH list rides it too: without it, sync carried
         // your names to a second device and not the wallets behind them.
         WalletStoreSync.shared.syncNow()
-        // The Notes room's folder list (prd §980).
+        // The Notes room's folder list.
         NoteFolderStore.shared.syncNow()
     }
 
-    /// Both of this phone's Safe keys (prd §913): the verb says "signing
+    /// Both of this phone's Safe keys: the verb says "signing
     /// key", and the Enclave one is a signing key too.
     static func deleteSigner() -> String {
         SignerKey.delete()

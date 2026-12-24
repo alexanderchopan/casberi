@@ -1,6 +1,6 @@
 import Foundation
 
-/// BILLERS IN THE ADDRESS BOOK (prd §1106) — every merchant that charges you
+/// BILLERS IN THE ADDRESS BOOK — every merchant that charges you
 /// on a schedule, as a row in Addresses beside the people and wallets.
 ///
 /// A biller is wider than a subscription on purpose. A subscription is ONE

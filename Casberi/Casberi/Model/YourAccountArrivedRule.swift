@@ -1,7 +1,7 @@
 import Foundation
 
 /// When an account that arrives from iCloud Keychain may take the place of
-/// the one here (prd §2042): only when the one here is empty, since its key
+/// the one here: only when the one here is empty, since its key
 /// leaves with it. Anything that cannot be priced counts as money, and a
 /// network that did not answer proves nothing. Foundation only, so
 /// `recovery-check-selftest.sh` runs it.

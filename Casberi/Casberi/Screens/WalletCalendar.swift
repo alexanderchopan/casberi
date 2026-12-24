@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// THE WALLET'S CALENDAR (prd §1105): five weeks from the start of this one,
+/// THE WALLET'S CALENDAR: five weeks from the start of this one,
 /// each renewal on its day as its face, in the Subscriptions tile's box
 /// (Coming up's too until §1111 made that tile Subscriptions).
 ///
@@ -8,7 +8,7 @@ import SwiftUI
 /// never pages and nothing in it claims a horizontal drag the room's pager
 /// owns.
 ///
-/// **What you follow is the same calendar looking BACK (prd §1118)**: the five
+/// **What you follow is the same calendar looking BACK**: the five
 /// weeks that END with this one, each follow's face on the days it posted.
 /// The days after today stay quiet.
 struct WalletCalendar: View {
@@ -20,11 +20,11 @@ struct WalletCalendar: View {
         /// Rings the face in the attention hue: it needs you, or it carries a
         /// word (a price rise).
         var attention = false
-        /// The thing's own picture (a feed's mark, prd §1144); nil draws the
+        /// The thing's own picture (a feed's mark); nil draws the
         /// app's mark by `face`, else its letter.
         var url: String? = nil
         /// Draws beside the day's first face rather than under its count
-        /// (Day's renewals, prd §1263), so a day an event also marks shows
+        /// (Day's renewals), so a day an event also marks shows
         /// both.
         var pairs = false
     }
@@ -34,11 +34,11 @@ struct WalletCalendar: View {
     /// The five weeks ending with this one, not starting with it (what you follow).
     var looksBack = false
     /// The faces stacked behind a day's first when more than one marked it.
-    /// Reading draws none (prd §1144, user: "i don't think we need to count
+    /// Reading draws none (user: "i don't think we need to count
     /// the number of feeds per day").
     var counts = true
     // The dot cells, the picked day and the one-week form that the Feed's
-    // Day strip wore are deleted with it (prd §1413): every calendar draws
+    // Day strip wore are deleted with it: every calendar draws
     // its five weeks of faces, and none takes a tap.
 
     static let weeks = 5
@@ -98,13 +98,13 @@ struct WalletCalendar: View {
         let label = number == 1 && index > 0
             ? day.formatted(.dateTime.month(.abbreviated).day())
             : "\(number)"
-        // A pairing mark under another face stands beside it (prd §1263).
+        // A pairing mark under another face stands beside it.
         let partner = marks.first.flatMap { first in
             marks.dropFirst().first { $0.pairs && $0.face != first.face }
         }
         return ZStack {
             if let first = marks.first {
-                // A dated thing TAKES its day (the box is 206pt, prd §919):
+                // A dated thing TAKES its day (the box is 206pt):
                 // the face stands where the number would, the grid says which
                 // day it is, and today keeps its tint as a ring.
                 // **A CROWDED DAY IS ONE FACE WITH ITS COUNT (owner,
@@ -208,10 +208,10 @@ struct WalletCalendar: View {
 struct SubscriptionFace: View {
     let name: String
     var size: CGFloat = DS.Face.row
-    /// The thing's own picture, where it has one (a feed's mark, prd §1118).
+    /// The thing's own picture, where it has one (a feed's mark).
     var url: String? = nil
     /// An app's own rounded square where the face is the page's art (prd
-    /// §1649, §1122); a row's lead stays round.
+    /// §1649); a row's lead stays round.
     var circular = true
 
     var body: some View {

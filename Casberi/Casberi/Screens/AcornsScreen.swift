@@ -8,7 +8,7 @@ import SwiftData
 /// write.
 ///
 /// **This page has one job `SpotifyScreen` does not have, and it is the reason
-/// the seat could be promoted ahead of its evidence (prd §780b).** No
+/// the seat could be promoted ahead of its evidence.** No
 /// authenticated Acorns response has ever been seen from this repo, so the read
 /// may come back in a shape `LooseJSON` cannot make a row out of. The page says
 /// which of the three things happened — rows landed, the account is empty, or
@@ -27,7 +27,7 @@ struct AcornsScreen: View {
     @State private var harvestedThisCover = false
     /// The next read is the first of a session this sign-in just captured.
     /// Refused there, nothing was ever connected, so it is never "signed
-    /// you out" (§83): the web view can hand back a visitor's cookies when
+    /// you out": the web view can hand back a visitor's cookies when
     /// the sign-in is left before it finishes.
     @State private var firstReadOfSignIn = false
     @State private var reading = AcornsIngest.lastReading
@@ -165,7 +165,7 @@ struct AcornsScreen: View {
             }
             return
         }
-        // Landed nothing AND understood nothing is not "Up to date" (§83).
+        // Landed nothing AND understood nothing is not "Up to date".
         if added == 0, !reading.understoodSomething, !reading.unreadable.isEmpty {
             result = .says(String(localized: "Signed in, but nothing readable came back yet."))
             register(proof: String(localized: "Signed in"))

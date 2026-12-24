@@ -9,12 +9,12 @@ import Foundation
 /// overflows onto Alchemy's per-wallet × per-chain fan-out, and Alchemy
 /// reported 10% of an hour's requests rate limited. A screen being looked at
 /// does not need a live balance; a wallet that cannot be reached stands on its
-/// last reading (prd §825), and the demo carries its own money.
+/// last reading, and the demo carries its own money.
 ///
 /// Blocked at the network boundary, as the demo is, because 17 files build
 /// these URLs. A blocked request fails as a dropped connection, status 0 — an
 /// outage, never a 4xx, so `WalletIngest.RefusedNetworks` learns nothing and
-/// no chain is marked refused for a week (prd §827b).
+/// no chain is marked refused for a week.
 ///
 /// `-liveChains YES` puts the reads back, for work that needs a real answer
 /// (`-holdingsProbe`, `-portfolioProbe`, a new chain), for that launch only.

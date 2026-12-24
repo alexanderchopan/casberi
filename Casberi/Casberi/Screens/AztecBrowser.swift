@@ -1,12 +1,12 @@
 import SwiftUI
 import WebKit
 
-/// **A PAGE IN CASBERI'S BROWSER (prd §1700 item 5).** A site in a web view,
+/// **A PAGE IN CASBERI'S BROWSER.** A site in a web view,
 /// with this view naming the page's origin itself — the page cannot claim
 /// one. Opened with `ethereum`, the page gets your account as an Ethereum
 /// provider (`BrowserEthereum`): connect, then each message signed, asked
-/// here one sheet at a time (Human Passport, prd §1700e; zk.money's claim,
-/// §1822). With `sends` (prd §1700k) a page may also send a transaction on
+/// here one sheet at a time (Human Passport; zk.money's claim,
+/// §1822). With `sends` a page may also send a transaction on
 /// Ethereum: the sheet says what it does, then Face ID and, when the account
 /// needs both keys, the Signer. Aztec apps are no longer connected to your
 /// Aztec account here (2026-12-06): the relay and its asks are deleted.
@@ -20,7 +20,7 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
         /// lines, and whether Casberi could read it at all.
         case ethSend(id: String, host: String, says: String, lines: [String], unread: Bool)
         /// Your co-signer cannot pay an app's send: move what it lacks from
-        /// your account first (prd §1700l item 10). Amounts in wei.
+        /// your account first. Amounts in wei.
         case ethTopUp(id: String, host: String, signer: String, amount: String, holds: String, needs: String)
 
         var id: String {
@@ -36,7 +36,7 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
     let start: URL
     let page: WKWebView
     let ethereum: Bool
-    /// Whether this page may send a transaction from your account (prd §1700k).
+    /// Whether this page may send a transaction from your account.
     let sends: Bool
     /// The Ethereum provider's connection, for this page's host only.
     private var ethConnectedHost: String?
@@ -50,7 +50,7 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
     /// The connect sheet's answer was "Use your co-signer instead".
     private var choseCoSigner = false
     /// You signed into this site with your co-signer before, so its Connect
-    /// leads with it and says so (prd §1700l item 11).
+    /// leads with it and says so.
     @Published private(set) var rememberedCoSigner = false
     /// Lands a co-signer's send for an app in the Wallet's Activity (prd
     /// §1700l item 13); the view hands it its model context.
@@ -59,7 +59,7 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
     /// co-signer; until then, a connect again leads with the co-signer.
     private var coSignerSigned = false
     /// When your account last signed for this page: a connect soon after
-    /// is a sign-in the app turned down (prd §1700l).
+    /// is a sign-in the app turned down.
     private var accountSignedAt: Date?
     /// This Connect follows a sign-in the app turned down, so it leads
     /// with your co-signer.
@@ -80,7 +80,7 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
     @Published private(set) var refusedTor = false
     var link: String { start.absoluteString }
     /// The page is loading, and whether there is a page to go back to: the
-    /// band under the page says both (prd §1756).
+    /// band under the page says both.
     @Published private(set) var loading = false
     /// The page is not asked for yet.
     @Published private(set) var opening = true
@@ -121,14 +121,14 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
         config.websiteDataStore = self.throughTor ? WKWebsiteDataStore(forIdentifier: Self.torStore) : .default()
         page = WKWebView(frame: .zero, configuration: config)
         // A page that may send says it is a Mac, so a RainbowKit picker
-        // draws Casberi under Installed (prd §1700n). A page that only needs
-        // your address (zk.money's claim, prd §1822) says so too, and can
+        // draws Casberi under Installed. A page that only needs
+        // your address (zk.money's claim) says so too, and can
         // still send nothing.
         if ethereum && (sends || desktop) {
             page.customUserAgent = BrowserEthereum.desktopAgent(majorVersion: ProcessInfo.processInfo.operatingSystemVersion.majorVersion)
         }
         // A swipe from the edge goes back a page and forward again: Home's
-        // door opens a directory you walk through (prd §1700i).
+        // door opens a directory you walk through.
         page.allowsBackForwardNavigationGestures = true
         // Clear until the page paints: a web view is white first, and that
         // flashed over the dark sheet for as long as a page took to load.
@@ -168,7 +168,7 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
     func open() async {
         if ethereum, sends, let account = YourAccountKey.address, !DemoMode.isActive {
             #if DEBUG
-            // `-coSignerSample <0x…>`: a co-signer for the simulator, which has none (prd §1700l).
+            // `-coSignerSample <0x…>`: a co-signer for the simulator, which has none.
             if let sample = UserDefaults.standard.string(forKey: "coSignerSample") { coSigner = sample }
             // `-connectRetrySample YES`: the first Connect is the retry after a turned-down sign-in.
             if UserDefaults.standard.bool(forKey: "connectRetrySample") { reconnecting = true }
@@ -225,7 +225,7 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
             replyHandler(reply.body, nil); return
         }
         // Connected as your co-signer, the page knows the co-signer's address,
-        // never sends, and is asked again when it connects again (prd §1700l).
+        // never sends, and is asked again when it connects again.
         var connected = ethConnectedHost == here, mayEnd = sends
         if ethCoSigner != nil {
             (connected, mayEnd) = BrowserEthereum.asCoSigner(method: method, connected: connected, sends: mayEnd)
@@ -331,7 +331,7 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
             sending = String(localized: "Sending on Ethereum…")
             defer { sending = nil }
             // The Signer sheet may be raised for this send: not over the ask
-            // sheet while it leaves (prd §1700l item 7).
+            // sheet while it leaves.
             await untilAskSheetGone()
             do {
                 let sent = try await YourAccountChain.appCalls(
@@ -379,7 +379,7 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
         waiting.forEach { $0.resume() }
     }
 
-    /// A signature from your co-signer's own wallet (prd §1700l), over a
+    /// A signature from your co-signer's own wallet, over a
     /// pairing that asks for this one method and is let go once answered;
     /// the Signer sheet shows the link, as it does for a send.
     private func coSign(_ method: String, params: [String], digest: [UInt8], signer: String) async -> BrowserEthereum.Reply {
@@ -406,7 +406,7 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
         }
     }
 
-    /// An app's send, paid by your co-signer (prd §1700l item 9): said on the
+    /// An app's send, paid by your co-signer: said on the
     /// sheet, run on Ethereum from the co-signer's address first (a call that
     /// would fail, or a balance that cannot pay, asks no wallet), then sent by
     /// the co-signer's own wallet, which shows the amount again.
@@ -419,7 +419,7 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
         let tx = ["from": signer, "to": to, "data": data, "value": hexValue]
         if !(await runsFrom(tx)) {
             // It cannot pay: offer to move what it lacks from your account,
-            // then run it again (prd §1700l item 10).
+            // then run it again.
             if let toppedUp = await topUp(signer: signer, value: value, host: host) { return toppedUp }
             guard await runsFrom(tx) else {
                 let why = String(localized: "This would fail from your co-signer (\(AddressTail.short(signer))). Nothing sent.")
@@ -505,7 +505,7 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
         UIApplication.shared.open(link)
     }
 
-    /// What an app's transaction does, in words (prd §1700k): a token
+    /// What an app's transaction does, in words: a token
     /// approval read here, any other call through clear signing
     /// (`ClearSign`, the Ethereum Foundation's registry), tokens named off
     /// their own contracts; a call neither can read says so.
@@ -588,7 +588,7 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
         ask = queue.removeFirst()
     }
 
-    /// The connect sheet's quiet line: connect as your co-signer (prd §1700l).
+    /// The connect sheet's quiet line: connect as your co-signer.
     func connectAsCoSigner(_ ask: Request) async {
         guard case .ethConnect = ask, coSigner != nil else { return }
         choseCoSigner = true
@@ -602,13 +602,13 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
     }
 }
 
-/// **THE BROWSER'S ONE BAND (prd §1756).** Under the page, never over it and
-/// never at the top (prd §752): which site this is, whether it is still at
+/// **THE BROWSER'S ONE BAND.** Under the page, never over it and
+/// never at the top: which site this is, whether it is still at
 /// work, the way back a page, and the page again.
 /// The browser had none of the four: a loading page was a blank sheet, a
 /// tapped link looked dead, and an app that would not offer Casberi twice
 /// left no way to try again but closing (seen walking Aztec's directory,
-/// 2026-11-12). Back stands only while there is a page to go back to (§83).
+/// 2026-11-12). Back stands only while there is a page to go back to.
 private struct AztecBrowserBand: View {
     @ObservedObject var model: AztecBrowserModel
 
@@ -660,7 +660,7 @@ struct AztecBrowserView: View {
     @Environment(ShellChrome.self) private var chrome: ShellChrome?
 
     /// What stands between the page and its band: Move's live Passport
-    /// score (prd §1820); nil for every other page.
+    /// score; nil for every other page.
     private let above: AnyView?
 
     init(url: URL, ethereum: Bool = false, sends: Bool = false, desktop: Bool = false, throughTor: Bool = false, onlyCoSigner: String? = nil, above: AnyView? = nil) {
@@ -721,7 +721,7 @@ struct AztecBrowserView: View {
                           remembered: model.rememberedCoSigner, coSignerOnly: model.coSignerOnly,
                           useCoSigner: { Task { await model.connectAsCoSigner(ask) } },
                           addCoSigner: chrome.map { chrome in {
-                              // No co-signer to sign in with (prd §1700u): turn
+                              // No co-signer to sign in with: turn
                               // the app down, leave the browser, land on Your
                               // account's keys, where Co-signer is added.
                               Task { await model.answer(ask, yes: false) }
@@ -745,26 +745,26 @@ struct AztecAskSheet: View {
     let ask: AztecBrowserModel.Request
     /// Whether this page may send from your account, so Connect says so.
     var sends = false
-    /// Your co-signer, offered on Connect in a quiet line (prd §1700l).
+    /// Your co-signer, offered on Connect in a quiet line.
     var coSigner: String? = nil
     /// The page is connected as your co-signer, so it signs there.
     var asCoSigner = false
     /// Connect again after a sign-in the app turned down: the co-signer leads.
     var reconnecting = false
-    /// You signed in here with your co-signer before (prd §1700l item 11).
+    /// You signed in here with your co-signer before.
     var remembered = false
     /// This site only ever gets your co-signer: your account is not offered.
     var coSignerOnly = false
     var useCoSigner: () -> Void = {}
     /// Where an app turned your account down and there is no co-signer to
-    /// sign in with instead: Your account's keys (prd §1700u). Nil where the
+    /// sign in with instead: Your account's keys. Nil where the
     /// browser cannot reach the shell.
     var addCoSigner: (() -> Void)? = nil
-    /// The whole sign-in message, opened from its door (prd §1700o).
+    /// The whole sign-in message, opened from its door.
     @State private var whole = false
 
     /// The message as a sign-in for the page's own site, or nil: a sign-in
-    /// that names another site is drawn whole, with its warning (prd §1700o).
+    /// that names another site is drawn whole, with its warning.
     private var signIn: BrowserEthereum.SignIn? {
         guard case .ethSign(_, let host, let text) = ask, let s = BrowserEthereum.signIn(text), s.isFor(host: host) else { return nil }
         return s
@@ -776,7 +776,7 @@ struct AztecAskSheet: View {
     }
 
     /// The app turned your account down and you have no co-signer: the way
-    /// on is to add one (prd §1700u), never the same Connect again.
+    /// on is to add one, never the same Connect again.
     private var needsCoSigner: Bool {
         if case .ethConnect = ask { return reconnecting && coSigner == nil && addCoSigner != nil }
         return false
@@ -788,7 +788,7 @@ struct AztecAskSheet: View {
             VStack(alignment: .leading, spacing: DS.Space.s6) {
                 content
                 // ONE hero verb (hero-tint-audit): the co-signer leads when the
-                // app turned your account's sign-in down (prd §1700l), else the yes.
+                // app turned your account's sign-in down, else the yes.
                 DSActVerb(title: leadsWithCoSigner ? String(localized: "Use your co-signer")
                                  : needsCoSigner ? String(localized: "Add a co-signer") : acceptWord,
                           glyph: leadsWithCoSigner || needsCoSigner ? "person.badge.key" : acceptGlyph,
@@ -801,7 +801,7 @@ struct AztecAskSheet: View {
                     DSDoorRow(icon: "link", title: Text(reconnecting ? "Connect your account anyway" : "Connect your account instead")) { answer(true) }
                 }
                 DSDoorRow(icon: "xmark", title: Text(declineWord), role: .destructive) { answer(false) }
-                // For an app that takes only a plain key's signature (prd §1700l).
+                // For an app that takes only a plain key's signature.
                 if case .ethConnect = ask, !leadsWithCoSigner, let coSigner {
                     DSDoorRow(icon: "person.badge.key",
                               title: Text("Use your co-signer instead (\(AddressTail.short(coSigner)))")) { useCoSigner() }
@@ -815,7 +815,7 @@ struct AztecAskSheet: View {
     }
 
     /// A site's name that breaks at its dots, never inside a word: "Connect
-    /// app.ravenhouse.xyz?" drew "app.ravenhouse.xy" over "z?" (prd §1756).
+    /// app.ravenhouse.xyz?" drew "app.ravenhouse.xy" over "z?".
     static func breaking(_ host: String) -> String {
         host.replacingOccurrences(of: ".", with: ".\u{200B}")
     }
@@ -875,7 +875,7 @@ struct AztecAskSheet: View {
             }
         case .ethSign(_, let host, let text):
             if let s = signIn, !whole {
-                // A sign-in in words (prd §1700o): the app's sentence, then
+                // A sign-in in words: the app's sentence, then
                 // what it signs in as, until when, and what else it reaches.
                 if let statement = s.statement {
                     Text(verbatim: statement).dsText(.body20).foregroundStyle(DS.textPrimary)

@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// APPLE WALLET'S SETUP SCREEN (2026-08-06, prd §313).
+/// APPLE WALLET'S SETUP SCREEN (2026-08-06).
 ///
 /// **This screen is a contract, not copy.** Apple granted the FinanceKit
 /// entitlement against a written description of exactly this screen: that
@@ -69,8 +69,7 @@ struct AppleWalletScreen: View {
                 }
             },
             more: {
-                // The entitlement's terms are said before Connect, once
-                // (prd §1416).
+                // The entitlement's terms are said before Connect, once.
                 EmptyView()
             },
             keySheet: { EmptyView() }
@@ -95,7 +94,7 @@ struct AppleWalletScreen: View {
     // MARK: - Connect
 
     @ViewBuilder private var connectBlock: some View {
-        // The screen's one verb as the screen's one filled block (prd §218) —
+        // The screen's one verb as the screen's one filled block —
         // it was a plain list row, which on a page with no rows around it read
         // as a label rather than the act itself.
         DSSlabButton(tile: .allow, title: connecting ? "Connecting…" : "Connect Apple Wallet",
@@ -109,7 +108,7 @@ struct AppleWalletScreen: View {
 
     /// The honest dead-end. An unsupported device gets a real explanation
     /// rather than a Connect button that can only fail — the no-dead-controls
-    /// rule (§83).
+    /// rule.
     @ViewBuilder private var unavailableBlock: some View {
         DSProse.text("Needs iOS 17.4 in the US or iOS 18.4 in the UK.")
             .dsText(.subhead15)
@@ -123,7 +122,7 @@ struct AppleWalletScreen: View {
     /// Balances are shown per account and NEVER summed. Three accounts are
     /// three facts; one total across a credit line, a cash balance and savings
     /// is an accounting choice nobody agreed on — the wallet composition
-    /// ruling (§240), and `StripeScreen`'s standing rule about currencies.
+    /// ruling, and `StripeScreen`'s standing rule about currencies.
     @ViewBuilder private var balanceBlock: some View {
         ForEach(balances.keys.sorted(), id: \.self) { name in
             HStack {

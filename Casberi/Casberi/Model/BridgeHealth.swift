@@ -57,7 +57,7 @@ enum BridgeHealth {
     /// opinion that could disagree with the receipts screen.
     static func record(host: String?, status: Int, named: String?) {
         guard let bridge = owningBridge(host: host, named: named) else { return }
-        // READ AND WRITE UNDER ONE LOCK (prd §710). This is reached from
+        // READ AND WRITE UNDER ONE LOCK. This is reached from
         // `IngestSupport.send`, which is not main-actor and runs a sweep's
         // bridges concurrently — so load-modify-save raced itself, and two
         // responses landing together dropped one of the two records. A
@@ -119,12 +119,12 @@ enum BridgeHealth {
     /// and declares which bridge owns each service, so this reads that
     /// registry rather than introducing a second mapping to keep in step.
     /// The answer is the seat's CATALOG NAME, the key every reader uses
-    /// (prd §1163) — the registry's audit holds it to that.
+    /// — the registry's audit holds it to that.
     private static func owningBridge(host: String?, named: String?) -> String? {
         guard let endpoint = owningEndpoint(host: host, named: named),
               // An import's rider (a public page, an avatar CDN, an export's
               // expiring link) carries no key of the seat's, so its 401/403
-              // is not a refusal of the seat (prd §1163).
+              // is not a refusal of the seat.
               endpoint.credentialed
         else { return nil }
         return endpoint.bridge
@@ -140,7 +140,7 @@ enum BridgeHealth {
             // A host two services share (`www.instagram.com`: the export's
             // captions and the live door) resolves to whichever is listed
             // first. The caller's claim settles it, believed only when the
-            // claimed service itself lists this host (prd §1163).
+            // claimed service itself lists this host.
             if let claimed, claimed.covers(host: host) { return claimed }
             if let service = NetworkReach.service(forHost: host),
                let found = NetworkReach.endpoint(forService: service),
@@ -218,7 +218,7 @@ enum BridgeHealth {
         save(book)
     }
 
-    /// Moves a seat's record to a new name (2026-09-06, prd §629) — the
+    /// Moves a seat's record to a new name (2026-09-06) — the
     /// ledger is keyed by the bridge's NAME, so a catalog rename that left
     /// this behind would drop the seat's last-checked time and any standing
     /// refusal on the floor. A no-op when nothing is filed under the old name.
@@ -255,9 +255,9 @@ enum BridgeHealth {
     // `Codable` bridge entry. Those decode with `try?` falling back to an EMPTY
     // list, and Swift's synthesized decoder does not apply defaults for a
     // missing key, so adding a field there silently unfollows every seat on
-    // the device (measured, prd §312).
+    // the device (measured).
     //
-    // MEMOISED, AND LOCK-GUARDED (prd §710) — `FeedFreshness`'s shape, for
+    // MEMOISED, AND LOCK-GUARDED — `FeedFreshness`'s shape, for
     // `FeedFreshness`'s two reasons.
     //
     // READ: every account page asks this THREE TIMES PER BODY EVALUATION —
@@ -296,7 +296,7 @@ enum BridgeHealth {
     /// `UserDefaults.standard.set` — a defaults write posts its change
     /// notification synchronously, SwiftUI observes it, and the observer takes
     /// the update lock a view body already holds while waiting for `lock`
-    /// right here. That is the deadlock that killed build 570 (prd §721); this
+    /// right here. That is the deadlock that killed build 570; this
     /// file was the one that shipped it.
     private static func save(_ book: [String: Record]) {
         cache = book

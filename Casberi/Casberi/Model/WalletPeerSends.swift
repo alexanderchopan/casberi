@@ -1,9 +1,9 @@
 import Foundation
 import SwiftData
 
-/// **A SEND TO A PAYMENT-APP HANDLE, AS ONE ROW IN ACTIVITY (prd §2036).**
+/// **A SEND TO A PAYMENT-APP HANDLE, AS ONE ROW IN ACTIVITY.**
 /// Each send this phone made (`PeerSends`) is one Wallet thing,
-/// `wallet:peer:<id>`, worded by Activity's one rule (§2025): the name is who
+/// `wallet:peer:<id>`, worded by Activity's one rule: the name is who
 /// (`@alexanderchopan`, `$accountless`), the line is the app and where it
 /// stands ("Venmo · Waiting for a buyer", then "Paid"), the right is the
 /// money, and the lead is the app's own mark.
@@ -12,8 +12,8 @@ import SwiftData
 /// escrow, the permission it gave the escrow and the EntryPoint leg every
 /// Your-account transaction carries land as no rows of their own
 /// (`coveredContent`, `coversApproval`, and a prune of any already landed),
-/// as Across' crossing owns its legs (§1555) and a labelled seat its
-/// transaction (§271).
+/// as Across' crossing owns its legs and a labelled seat its
+/// transaction.
 @MainActor
 enum WalletPeerSends {
 
@@ -100,7 +100,7 @@ enum WalletPeerSends {
     }
 
     /// "@alexanderchopan — Venmo · Waiting for a buyer": the seam is the
-    /// line (§915), so the name stays who and the line says the rest.
+    /// line, so the name stays who and the line says the rest.
     static func title(_ sale: PeerSends.Sale) -> String {
         "\(sale.app.shown(sale.handle)) — \(sale.app.name) · \(stageWords(sale.stage))"
     }

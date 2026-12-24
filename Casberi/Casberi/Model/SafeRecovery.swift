@@ -1,7 +1,7 @@
 import Foundation
 
-/// A recovery GUARDIAN's arithmetic — Candide's `SocialRecoveryModule`
-/// (prd §913). Foundation-only and pure; `scripts/safe-signer-selftest.sh`
+/// A recovery GUARDIAN's arithmetic — Candide's `SocialRecoveryModule`.
+/// Foundation-only and pure; `scripts/safe-signer-selftest.sh`
 /// compiles it whole, and both type hashes are asserted equal to the
 /// constants the module's own source publishes.
 ///

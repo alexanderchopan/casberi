@@ -3,7 +3,7 @@ import Foundation
 import ActivityKit
 #endif
 
-/// Starts, moves and ends the import Live Activity (2026-08-14, prd §382).
+/// Starts, moves and ends the import Live Activity (2026-08-14).
 ///
 /// Lives beside `ImportCommit` rather than inside it so the committer stays what
 /// it is — a chunked save loop with no opinion about presentation — and so the

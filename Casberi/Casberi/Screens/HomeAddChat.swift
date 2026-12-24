@@ -465,7 +465,7 @@ struct HomeAddChat: View {
                 }
             }
             guard let then else { return }
-            // A sheet asked for while the cover is still leaving is dropped (§872).
+            // A sheet asked for while the cover is still leaving is dropped.
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(120))
                 then()
@@ -1347,7 +1347,7 @@ struct HomeAddChat: View {
         withAnimation(DS.Motion.standard) { lines.append(Line(words: words)) }
     }
 
-    /// Your node, asked for its network before it is used (prd §1509): the
+    /// Your node, asked for its network before it is used: the
     /// answer is a line, and one that fails leaves the question standing.
     private func askNode(_ key: Int, _ words: String) {
         guard !asksNode, let line = OwnNodeLine.all.first(where: { $0.id == key }) else { return }

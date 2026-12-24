@@ -12,7 +12,7 @@ import SwiftData
 /// Scoped by the same wallet the feed was scoped to — arriving here from a
 /// wallet-scoped feed keeps that scope rather than silently widening it.
 struct WalletHistoryScreen: View {
-    /// Inside a sheet's stack the next step pushes (prd §1238).
+    /// Inside a sheet's stack the next step pushes.
     @Environment(\.dsInSheetStack) private var inSheetStack
     /// nil = every watched wallet (the feed's "All" chip).
     let scope: String?
@@ -29,7 +29,7 @@ struct WalletHistoryScreen: View {
     /// nothing saying so. The feed already holds every Thing in memory, so the
     /// cap bought no memory back either; the five-row preview is what keeps
     /// the common case cheap.
-    /// Every source the Wallet room reads (prd §1048, step 4) — its own rows
+    /// Every source the Wallet room reads (step 4) — its own rows
     /// and every app it folded in — so the door's count and this list agree.
     private static var descriptor: FetchDescriptor<Thing> {
         let members = RoomAccounts.roomSources(CategoryFold.walletRoom)
@@ -39,7 +39,7 @@ struct WalletHistoryScreen: View {
     }
 
     private var visible: [Thing] {
-        // What happened, never a state (prd §1341): Home's Transactions
+        // What happened, never a state: Home's Transactions
         // filter, so the door's count opens the list it counts.
         let moves = FeedScreen.walletMoves(all.live)
         guard let scope else { return moves }
@@ -108,7 +108,7 @@ struct WalletHistoryScreen: View {
             if !visible.isEmpty {
                 ForEach(groups, id: \.0) { label, rows in
                     Section {
-                        // The day is a row, not a header (prd §784): a plain
+                        // The day is a row, not a header: a plain
                         // list pins headers over the rows scrolling under them.
                         WalletSectionLabel(title: label)
                             .listRowBackground(Color.clear)
@@ -127,7 +127,7 @@ struct WalletHistoryScreen: View {
                                 // exceptions) — a List hands out separators by
                                 // default, so every row here opts out explicitly.
                                 .listRowSeparator(.hidden)
-                                // No card per row (prd §212, 2026-07-25). This page
+                                // No card per row (2026-07-25). This page
                                 // is the room's longest list, and the list card row
                                 // gave all 128 transactions an opaque surface and a
                                 // shadow each — a stack of parcels where the day
@@ -171,7 +171,7 @@ struct WalletHistoryScreen: View {
     }
 }
 
-/// One transaction line — the room's shared row anatomy (prd §212), with the
+/// One transaction line — the room's shared row anatomy, with the
 /// thing's own `KindGlyph` as its mark. Flat by construction: this page is a
 /// long list, so the row stays a single shallow body rather than routing
 /// through the generic widget path (the §gotchas render-depth lesson, applied
@@ -195,7 +195,7 @@ private struct WalletHistoryRow: View {
     }
 
     @ViewBuilder private var liveBody: some View {
-        // What this row DID, not what kind it is (prd §516). Every row on this
+        // What this row DID, not what kind it is. Every row on this
         // page is `.transaction`, so the kind's own `⇄` in the kind's own
         // amber was a column of one repeated mark — see `WalletActionMark` for
         // what it may read and what it refuses to guess.
@@ -203,7 +203,7 @@ private struct WalletHistoryRow: View {
                                           sourceRef: thing.sourceRef)
         // The feed row's anatomy (`DSFeedRow`) at the Wallet's pitch
         // (`walletRowPitch`), the transaction's own mark in the lead. Who
-        // carried it rides the glyph's corner, never leads (prd §1685).
+        // carried it rides the glyph's corner, never leads.
         DSFeedRow(name: titleText,
                   line: walletLabel.map { Text(verbatim: $0) },
                   lineLines: 1,
@@ -216,7 +216,7 @@ private struct WalletHistoryRow: View {
                            size: DS.Mark.row)
         } trailing: {
             VStack(alignment: .trailing, spacing: 1) {
-                // THE AMOUNT IS A FIGURE, NOT PART OF THE SENTENCE (prd §587).
+                // THE AMOUNT IS A FIGURE, NOT PART OF THE SENTENCE.
                 // It sat inside the title here — "Received 0.42 ETH from
                 // coinbase.eth" at the title rung — while the SAME transaction
                 // in the Wallet room draws it as a signed figure in this slot.
@@ -239,7 +239,7 @@ private struct WalletHistoryRow: View {
     }
 
     /// The signed amount, when this row really moved a token — `BandRow`'s own
-    /// rule and its own guard conditions (prd §587). Nil for everything else,
+    /// rule and its own guard conditions. Nil for everything else,
     /// which is why the trailing slot degrades to just the time.
     private var moneyAmount: (text: String, received: Bool)? {
         guard let direction = thing.transferDirection,

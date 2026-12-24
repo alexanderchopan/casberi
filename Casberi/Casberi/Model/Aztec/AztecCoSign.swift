@@ -1,6 +1,6 @@
 import Foundation
 
-/// **THE CO-SIGNER APPROVES AZTEC TOO (prd §1700f item 4).** With the
+/// **THE CO-SIGNER APPROVES AZTEC TOO.** With the
 /// co-signer on (your Safe at two keys), every transaction your Aztec account
 /// makes — a private send, the exit's Aztec half, an Aztec app's — first asks
 /// the Signer to sign a readable statement of it, through its wallet as a send

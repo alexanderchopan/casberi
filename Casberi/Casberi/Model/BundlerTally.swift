@@ -90,7 +90,7 @@ enum BundlerTally {
         let now = adding(cache ?? before, host: host, refused: isRefusal(answered: answered, error: error))
         cache = now
         lock.unlock()
-        // The write leaves the lock first (prd §721, `defaults-lock-audit.py`).
+        // The write leaves the lock first (`defaults-lock-audit.py`).
         if let data = try? JSONEncoder().encode(now) { DefaultsWrite.set(data, forKey: key, in: defaults) }
     }
 }

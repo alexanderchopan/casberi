@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import SwiftData
 
-/// **THE WALLETS YOU FOLLOW ARE NEVER YOUR MONEY (prd §1969).** Your money is
+/// **THE WALLETS YOU FOLLOW ARE NEVER YOUR MONEY.** Your money is
 /// your Casberi account and the apps, exchanges and banks you connect; a
 /// wallet you follow stands in Following alone, never in Home's balance,
 /// Holdings, Activity, Spending or the Feed. This is the one rule for which
@@ -74,7 +74,7 @@ final class FollowedNews {
     }
 
     /// One bounded fetch of the Wallet's rows back to the oldest look, split
-    /// by followed wallet. In a task, never a body (§628).
+    /// by followed wallet. In a task, never a body.
     func refresh(_ context: ModelContext, now: Date = .now) {
         let followed = Self.followed
         guard !followed.isEmpty else {

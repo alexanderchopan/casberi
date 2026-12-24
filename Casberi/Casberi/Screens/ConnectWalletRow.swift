@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The "Connect a wallet" row — ONE implementation of the WalletConnect
-/// handshake's UI, for both screens that offer it (prd §462).
+/// handshake's UI, for both screens that offer it.
 ///
 /// §461 split the wallet manager into the roster and the Address Book, and the
 /// connect flow stayed on the roster alone — which made connecting read as
@@ -56,7 +56,7 @@ struct ConnectWalletRow: View {
                 }
                 .frame(minHeight: DSFeed.headHeight)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                // A row, not a card (prd §782): it stands in the page's
+                // A row, not a card: it stands in the page's
                 // column on nothing, and air separates it from its neighbours.
                 .contentShape(Rectangle())
             }

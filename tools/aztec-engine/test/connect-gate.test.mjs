@@ -1,5 +1,5 @@
-// An Aztec app finds Casberi, and gets nothing before the person says yes
-// (prd §1700j). Runs Aztec's own wallet-sdk on both sides — the app's
+// An Aztec app finds Casberi, and gets nothing before the person says yes.
+// Runs Aztec's own wallet-sdk on both sides — the app's
 // WalletManager, the relay's ContentScriptConnectionHandler and the engine's
 // BackgroundConnectionHandler — over a JSON hop like the native one, with the
 // engine's gate (src/connect-gate.js) between them.

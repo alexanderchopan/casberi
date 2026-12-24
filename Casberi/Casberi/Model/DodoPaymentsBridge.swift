@@ -264,7 +264,7 @@ enum DodoPaymentsShape {
         var counterparty: String?
         var amountMajor: Double?
         var currency: String?
-        /// The payload's own words about the object (prd §912): the payment a
+        /// The payload's own words about the object: the payment a
         /// refund or dispute is against, a payment's rail and invoice. DISPLAY
         /// copy on `Thing.summary` — Dodo authored it, so the retrieval-only
         /// `enrichedText` rule does not apply.
@@ -272,7 +272,7 @@ enum DodoPaymentsShape {
     }
 
     /// A non-empty trimmed string off the payload; nil for absent, blank or
-    /// another type (prd §912).
+    /// another type.
     static func words(_ any: Any?) -> String? {
         guard let text = (any as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
               !text.isEmpty else { return nil }
@@ -300,7 +300,7 @@ enum DodoPaymentsShape {
         let name = (customer?["name"] as? String).flatMap { $0.isEmpty ? nil : $0 }
         let text = currency.isEmpty ? nil : StripeMoney.text(minor, currency: currency)
         let title = [name, text].compactMap { $0 }.joined(separator: " · ")
-        // HOW it was paid and WHICH invoice (prd §912): `payment_method` is
+        // HOW it was paid and WHICH invoice: `payment_method` is
         // Dodo's rail word ("card", "upi"), `invoice_id` the receipt's own id
         // — the two facts a person matches against their books.
         let facts = [words(row["payment_method"]).map { "Paid by \($0)" },
@@ -329,7 +329,7 @@ enum DodoPaymentsShape {
             amountMajor = StripeMoney.value(minor, currency: currency)
         }
         if let reason = row["reason"] as? String, !reason.isEmpty { title += " — \(reason)" }
-        // English facet, never localized (§308/§340) — the outcome must
+        // English facet, never localized — the outcome must
         // survive a language change, and "succeeded" reads as the healthy
         // default so it earns no facet of its own.
         let facets = status.isEmpty || status == "succeeded" ? [] : [status.capitalized]
@@ -338,7 +338,7 @@ enum DodoPaymentsShape {
             when: date(row["created_at"]) ?? .now,
             amountMajor: amountMajor,
             currency: currency.isEmpty ? nil : currency.uppercased(),
-            // The payment it refunds, by id (prd §912) — the one fact that
+            // The payment it refunds, by id — the one fact that
             // joins this row to the sale it undoes.
             summary: words(row["payment_id"]).map { "Refunds payment \($0)" }
         )
@@ -347,7 +347,7 @@ enum DodoPaymentsShape {
     /// Dispute AMOUNT arrives as a STRING ("to accommodate precision", per
     /// Dodo's own docs) with no stated unit, and this reads it as a major-unit
     /// decimal. Still UNMEASURED — but no longer a coin-flip, and the reasoning
-    /// is recorded because the naive "fix" is wrong (2026-09-20, prd §853).
+    /// is recorded because the naive "fix" is wrong (2026-09-20).
     ///
     /// **The case FOR minor units** is that Dodo states them everywhere it
     /// states anything: `total_amount` is "in the currency's smallest unit
@@ -412,7 +412,7 @@ enum DodoPaymentsShape {
                       summary: disputedPayment(row))
     }
 
-    /// The payment a dispute is against, by id (prd §912) — both halves of a
+    /// The payment a dispute is against, by id — both halves of a
     /// dispute name it, so the sheet reads the same line opened and closed.
     private static func disputedPayment(_ row: [String: Any]) -> String? {
         words(row["payment_id"]).map { "Disputes payment \($0)" }
@@ -432,8 +432,8 @@ enum DodoPaymentsShape {
         case "on_hold":   verb = "Subscription on hold";  facet = "OnHold";    stillRecoverable = true
         case "paused":    verb = "Subscription paused";   facet = "Paused";    stillRecoverable = true
         // The EIGHTH value of Dodo's `SubscriptionStatus`, missed because this
-        // switch was written from the seven statuses the author had seen
-        // (prd §851). `past_due` is dunning — a payment has failed and the
+        // switch was written from the seven statuses the author had seen.
+        // `past_due` is dunning — a payment has failed and the
         // subscription is in its retry window — so it was the one unhealthy
         // state being treated as healthy. Recoverable by definition: that is
         // what the retry window is for.
@@ -445,7 +445,7 @@ enum DodoPaymentsShape {
         // The customer is the object and the verb its qualifier (`TitleSeam`,
         // §915); with no name the verb stands alone.
         var title = name.map { TitleSeam.join($0, verb) } ?? verb
-        // WHAT it was worth (prd §912): `recurring_pre_tax_amount` is minor
+        // WHAT it was worth: `recurring_pre_tax_amount` is minor
         // units in `currency` by Dodo's own wording (the same sentence
         // `total_amount` carries), so it goes through the one money reader.
         let minor = intValue(row["recurring_pre_tax_amount"])
@@ -600,9 +600,9 @@ enum DodoPaymentsIngest {
     }
 
     private static func thing(_ shaped: DodoPaymentsShape.Shaped, kind: ThingKind, sourceRef: String) -> Thing {
-        // The door stays the dashboard ROOT (prd §912, unchanged from §853):
+        // The door stays the dashboard ROOT (unchanged from §853):
         // no per-object route is documented in this file or by Dodo, and a
-        // link that lands is worth more than one that guesses (§83).
+        // link that lands is worth more than one that guesses.
         let t = Thing(kind: kind,
                       title: IngestSupport.titleLine(shaped.title),
                       content: DodoPaymentsAccount.dashboardURL,
@@ -611,7 +611,7 @@ enum DodoPaymentsIngest {
                       tags: [shaped.tag] + shaped.facets,
                       sourceRef: sourceRef)
         t.dueAt = shaped.dueAt
-        // DISPLAY copy (prd §912) — the sheet draws `summary`.
+        // DISPLAY copy — the sheet draws `summary`.
         t.summary = shaped.summary
         t.transferCounterparty = shaped.counterparty
         if let amount = shaped.amountMajor, let currency = shaped.currency {

@@ -2,9 +2,9 @@ import Foundation
 import Observation
 import SwiftData
 
-/// **THE READING HALF OF `Following` (prd §1118).** Reads each room's
+/// **THE READING HALF OF `Following`.** Reads each room's
 /// stores and the rows they landed, and hands both to `Following.compose`.
-/// From a `.task`, never a body (prd §628); a sheet and a row read
+/// From a `.task`, never a body; a sheet and a row read
 /// `items(for:)`, which is plain memory.
 ///
 /// The stores stay the truth: following and stopping write the store first
@@ -16,7 +16,7 @@ final class FollowingReading {
 
     private(set) var items: [Following.Room: [Following.Item]] = [:]
 
-    /// The paid plan a followed thing is in the Wallet, by its id (§1113).
+    /// The paid plan a followed thing is in the Wallet, by its id.
     private(set) var planIDs: [String: String] = [:]
     /// The rooms read at least once, so a box can tell "none" from "not yet".
     private(set) var read: Set<Following.Room> = []
@@ -36,7 +36,7 @@ final class FollowingReading {
         return nil
     }
 
-    /// **WHAT BROUGHT THIS ROW IN (prd §1325).** The thing you follow that a
+    /// **WHAT BROUGHT THIS ROW IN.** The thing you follow that a
     /// landed row is, by the rule the list counts with (`Following.owner`),
     /// and the room that lists it. Nil
     /// for a room not read yet: the caller reads it first, from a task.
@@ -99,7 +99,7 @@ final class FollowingReading {
     }
 
     /// Stop following, the way each app's own page does it: the store
-    /// first, its rows with it where that page prunes them (prd §286), then
+    /// first, its rows with it where that page prunes them, then
     /// every room that reads the app re-read.
     func stop(_ item: Following.Item, context: ModelContext) {
         guard let key = item.removeKey else { return }
@@ -117,7 +117,7 @@ final class FollowingReading {
         }
     }
 
-    /// Whether stopping takes what already arrived with it (prd §286): every
+    /// Whether stopping takes what already arrived with it: every
     /// app's own page prunes but RSS's.
     nonisolated static func prunes(_ seat: String) -> Bool { seat != "RSS" }
 

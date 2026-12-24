@@ -9,7 +9,7 @@ shell.
 `handleDeactivation` covers the app on ANY non-active scene phase — a Control
 Centre pull, a Notification Centre swipe, a system alert, a two-second peek at
 the app switcher — so the snapshot iOS takes shows the mark and not content
-(§14, goal 6). Exactly one line anywhere in the app lowers it again, and it
+(goal 6). Exactly one line anywhere in the app lowers it again, and it
 lives in `handleActivation`.
 
 **AMENDED 2026-09-05 — the cover is a `UIWindow`, and check D is why.** It was

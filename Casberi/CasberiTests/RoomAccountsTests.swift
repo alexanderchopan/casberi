@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Casberi
 
-/// **The account menu's apps** (prd §1048b): a pick is a scope id, a scope id
+/// **The account menu's apps**: a pick is a scope id, a scope id
 /// names one app, and the app's slice of the total holds only its own money.
 /// The failure this guards was measured: the Wallet's whole total drawn under
 /// an app's name.
@@ -47,18 +47,18 @@ struct RoomAccountsTests {
         #expect(RoomAccounts.host(ofSource: PrivacyPoolsBridge.sourceName)?.seat.name == "Privacy Pools")
         #expect(RoomAccounts.host(ofSource: "Privacy Pools") != nil)
         // Bitrefill folded in with §1051a; L2BEAT and Walletbeat went to
-        // Reading, which folded into Media (§1204).
+        // Reading, which folded into Media.
         #expect(RoomAccounts.host(ofSource: "Bitrefill")?.room == CategoryFold.walletRoom)
         #expect(RoomAccounts.host(ofSource: "ETHBEAT")?.room == RoomAccounts.mediaRoom)
         #expect(RoomAccounts.host(ofSource: "Walletbeat")?.room == RoomAccounts.mediaRoom)
         for room in [CategoryFold.walletRoom, "Markets"] {
             #expect(RoomAccounts.host(ofSource: room) == nil, "\(room) stays its own room")
         }
-        // Contacts is Social's (§1068), the one app left there.
+        // Contacts is Social's, the one app left there.
         #expect(RoomAccounts.host(ofSource: "Contacts")?.room == RoomAccounts.socialRoom)
     }
 
-    // MARK: - Media's Read half (prd §1052, folded into Media by §1204)
+    // MARK: - Media's Read half (folded into Media by §1204)
 
     /// Media holds the two readers of money news (money only, 2026-12-19),
     /// both in its Read half, A to Z, and no Wallet app.
@@ -98,7 +98,7 @@ struct RoomAccountsTests {
         #expect(BridgeCatalog.category(forSource: "Contacts") == "Social")
         #expect(RoomAccounts.seats(for: RoomAccounts.socialRoom).map(\.name) == ["Contacts"])
         #expect(BridgeCatalog.notesCategory == "Life")
-        #expect(BridgeCatalog.notesCategory != Pinboard.room, "the room's id is not the category (§975)")
+        #expect(BridgeCatalog.notesCategory != Pinboard.room, "the room's id is not the category")
         #expect(RoomAccounts.workRoom == "Build")
     }
 
@@ -110,7 +110,7 @@ struct RoomAccountsTests {
                 == ["Media", "Life", "Build", "Wallet", "Social"])
     }
 
-    // MARK: - Work (prd §1057)
+    // MARK: - Work
 
     /// Build holds the apps that show money you earn.
     @Test func workHoldsEveryBuilderSeat() {
@@ -120,9 +120,9 @@ struct RoomAccountsTests {
         #expect(RoomAccounts.host(ofSource: "Dodo Payments")?.room == RoomAccounts.workRoom)
     }
 
-    // MARK: - Deleted networks (prd §1206, §1688; Logos and Testnets 2026-11-25)
+    // MARK: - Deleted networks (Logos and Testnets 2026-11-25)
 
-    /// A deleted network is no seat in any room (§723), and Testnets is no
+    /// A deleted network is no seat in any room, and Testnets is no
     /// category or room any more.
     @MainActor @Test func deletedNetworksAreNoSeat() {
         #expect(RoomAccounts.host(ofSource: "Logos") == nil)
@@ -139,7 +139,7 @@ struct RoomAccountsTests {
         #expect(!CategoryOrder.reconcile(["Testnets", "Build"]).contains("Testnets"))
     }
 
-    /// Social became one room too (prd §1068).
+    /// Social became one room too.
     @Test func socialIsItsCategory() {
         #expect(RoomAccounts.room(ofCategory: "Social") == RoomAccounts.socialRoom)
     }

@@ -86,7 +86,7 @@ enum BridgeRefresh {
     /// `force: true` (pull-to-refresh) always runs live, matching the
     /// gesture's own contract of bypassing every other TTL/cache in the
     /// refresh path — only the automatic scenePhase-driven sweep is gated.
-    /// WHO A PULL ASKS (prd §619, 2026-09-05) — the connected seats, in the
+    /// WHO A PULL ASKS (2026-09-05) — the connected seats, in the
     /// store's own order, by the name `BridgeIcon` draws. This is what the
     /// refresh shower rains as tiles, so it is defined here beside the sweep
     /// it describes rather than guessed by the view: "connected" is exactly
@@ -99,14 +99,14 @@ enum BridgeRefresh {
             .filter { category == nil || CategoryFold.isMember($0, of: category!) }
     }
 
-    /// **THE PRIVATE PLACES A WALLET PULL ASKS, AND RAINS (prd §1712).**
+    /// **THE PRIVATE PLACES A WALLET PULL ASKS, AND RAINS.**
     /// `roster` names a seat only once it is lit, so the Wallet's pull rained
     /// Wallet and Safe (user, 2026-11-07: "should also show the Aztec icon,
     /// not just safe", then "also include the privacy pools one and rail
     /// gun"). Each tile below stands for a read the pull makes:
     /// - **Railgun and Privacy Pools**: `WalletIngest.refresh` asks both
     ///   for every followed Ethereum address, lit or not (their sweeps are
-    ///   never seat-gated, §207, §268); your private balance's notes are
+    ///   never seat-gated); your private balance's notes are
     ///   asked again too (`PrivateMoneyStore.pull`).
     /// - **Aztec**: your private account, read again (`AztecAccountStore.pull`).
     /// A seat already in `roster` is not named twice. The demo rains each and
@@ -156,7 +156,7 @@ enum BridgeRefresh {
         }
         if !force, let last = lastSweep, Date.now.timeIntervalSince(last) < minSweepInterval { return }
         lastSweep = .now
-        // **THE MAC CARRIES NO WALLET (prd §1893):** no wallet app, account,
+        // **THE MAC CARRIES NO WALLET:** no wallet app, account,
         // chain or private balance is read there. One constant, not
         // `WalletHere`, because the harnesses compile this file alone.
         #if targetEnvironment(macCatalyst)
@@ -164,7 +164,7 @@ enum BridgeRefresh {
         #else
         let wallet = true
         #endif
-        // OFAC's sanctioned addresses for Move's checks (prd §1513): once a
+        // OFAC's sanctioned addresses for Move's checks: once a
         // day, whole, with an account on this phone.
         if wallet { MoveChecks.refreshSanctionsIfDue() }
         // This pass's pace, fixed here rather than read per slot — see
@@ -180,17 +180,17 @@ enum BridgeRefresh {
         // `BridgeHealth.reconcile` for why it reads the previous pass rather
         // than this one. Pure local bookkeeping over ~60 seats, no request.
         BridgeHealth.reconcile(store: store)
-        // Pasted keys travel through iCloud Keychain (prd §1162): carry any
+        // Pasted keys travel through iCloud Keychain: carry any
         // key an earlier build kept device-only across once, then give every
         // key that arrived from the other device its seat — before the loops
         // below, so a key that just arrived is read on this same pass.
         TokenVault.migrateToSynced()
         // A list a locked launch could not read is read now, before anything
-        // below registers a seat into it (prd §1361); then, once, the seats
+        // below registers a seat into it; then, once, the seats
         // the lost list dropped come back from what their apps brought in.
         store.hydrateIfNeeded()
         // The watched wallets too, and your account back in them, every
-        // foreground: a locked launch read neither (prd §1592).
+        // foreground: a locked launch read neither.
         WalletStore.shared.hydrateIfNeeded()
         WalletStore.shared.keepYourAccount()
         store.restoreSeatsFromRows(context: context)
@@ -207,7 +207,7 @@ enum BridgeRefresh {
         func connected(_ id: String) -> Bool {
             store.bridges.contains { $0.id == id && $0.status == .connected }
         }
-        // Privy Home (prd §803c) — the app list changes when you sign in to a
+        // Privy Home — the app list changes when you sign in to a
         // new app, and each pass also re-reads a bounded set of balances, so
         // it rides the same ten-minute throttle and by-name pause.
         let privyPaused = store.bridges.contains { $0.id == PrivyHomeFeed.seatID && $0.status == .paused }
@@ -221,7 +221,7 @@ enum BridgeRefresh {
         // One publisher, one feed — its own slot rather than riding RSS's,
         // because a NerdWallet row is stamped `NerdWallet` and a person who
         // has not turned the seat on must pay nothing for it.
-        // The two finance seats (§780b) — each sweeps only while its own
+        // The two finance seats — each sweeps only while its own
         // session is in the Keychain, so a person who never connected pays
         // nothing for either.
         if wallet, AcornsAuth.connected {
@@ -236,7 +236,7 @@ enum BridgeRefresh {
                 _ = await RocketMoneyIngest.refresh(context: context)
             }
         }
-        // Your money on a network without the recovery key (prd §1442m): a
+        // Your money on a network without the recovery key: a
         // few reads per network, at most every ten minutes, and a row under
         // Needs you when this phone can fix it. Never signs: that is Face ID.
         if wallet, YourAccountKey.address != nil {
@@ -244,11 +244,11 @@ enum BridgeRefresh {
                 await BridgeRefresh.stagger(s)
                 await YourAccountProtection.check()
                 // Your own account, when its key reached iCloud Keychain after
-                // this phone had made another (prd §2042).
+                // this phone had made another.
                 await YourAccountArrived.check()
                 // Round-ups' first move, once it is on Ethereum.
                 await RoundUpsFirstMove.shared.check()
-                // The monthly recovery check's row (prd §1515).
+                // The monthly recovery check's row.
                 await MainActor.run { RecoveryCheckState.shared.refresh() }
             }
         }
@@ -282,7 +282,7 @@ enum BridgeRefresh {
                 _ = await ContactsIngest.refresh(context: context)
             }
         }
-        // Apple Wallet (prd §313). Gated on the bridge's OWN flag rather than
+        // Apple Wallet. Gated on the bridge's OWN flag rather than
         // the catalog seat: the seat is registered by a successful read, so
         // gating on it would mean a device that connected but has nothing yet
         // never reads again. `refresh` re-checks authorization itself and
@@ -305,7 +305,7 @@ enum BridgeRefresh {
         // while a wallet is watched, dropped when the last one goes.
         store.reconcileWalletSeats()
         // A phone that signs for a Safe reads that Safe's queue with no wallet
-        // watched at all (prd §1249); with one watched, `WalletIngest.refresh`
+        // watched at all; with one watched, `WalletIngest.refresh`
         // below carries the phone's Safes in the same pass.
         if wallet, WalletStore.shared.addresses.isEmpty, SafeSigner.hasAnyKey {
             let s = slot(); BridgeRefresh.landingTask { @MainActor in
@@ -322,7 +322,7 @@ enum BridgeRefresh {
             BridgeRefresh.landingTask { @MainActor in
                 await BridgeRefresh.stagger(s)
                 _ = await WalletIngest.refresh(context: context)
-                // The dates §790 fixed only going forward (prd §792).
+                // The dates §790 fixed only going forward.
                 if BridgeRefresh.dueForHeal("wallet.transferTimes") {
                     await WalletIngest.healUntimedTransferDates(context: context)
                 }
@@ -336,7 +336,7 @@ enum BridgeRefresh {
                 await BridgeRefresh.stagger(s2)
                 _ = await WalletIngest.topHoldingsByWallet()
                 await WalletStore.shared.loadAvatars()
-                // What your own wallets call themselves (prd §597) — ENS, Wei
+                // What your own wallets call themselves — ENS, Wei
                 // and Gwei primary names, so a wallet pasted as bare hex stops
                 // reading as `…44b1` everywhere. Bounded by the watch cap
                 // itself (five), and by `AddressNames`' own freshness window,
@@ -352,28 +352,28 @@ enum BridgeRefresh {
                 await AddressNames.shared.fill(
                     AddressBook.shared.all.map(\.address)
                     + ContactIndexSources.recentCounterparties(context: context))
-                // What the book's addresses say about themselves on web3.bio
-                // (prd §1025): a bio and the handles their names link, which
+                // What the book's addresses say about themselves on web3.bio:
+                // a bio and the handles their names link, which
                 // become "Same person?" suggestions and never merges. Book
                 // only, newest first, six a pass, a fortnight's freshness.
                 await ContactProfiles.shared.fill(
                     AddressBook.shared.all.sorted { $0.addedAt > $1.addedAt }.map(\.address))
                 // The Addresses index, after the names landed (prd §916,
                 // section 2.4): stores and ledger only, no network, behind a
-                // still hand so a sweep never lands inside a gesture (§666).
+                // still hand so a sweep never lands inside a gesture.
                 await GestureGate.idle()
                 ContactIndexSources.rebuild(context: context)
             }
         }
         // The watchlist's price pulse, its widget and the pinned price left
-        // with Markets (prd §1529).
+        // with Markets.
         if connected("walletbeat") {
             let s = slot(); BridgeRefresh.landingTask { @MainActor in
                 await BridgeRefresh.stagger(s)
                 _ = await WalletbeatIngest.refresh(context: context)
             }
         }
-        // ENS (prd §534) — the watch lives in the corpus (the thing IS the
+        // ENS — the watch lives in the corpus (the thing IS the
         // follow), the seat gates the foreground poll: a
         // person who never connected it pays nothing, and a disconnected seat
         // stays disconnected.
@@ -389,7 +389,7 @@ enum BridgeRefresh {
                 _ = await L2beatIngest.refresh(context: context)
             }
         }
-        // CardPointers (prd §420). Gated on the SUBSCRIPTION as well as the
+        // CardPointers. Gated on the SUBSCRIPTION as well as the
         // seat: every tool there refuses an account without CardPointers+, so
         // a sweep for one is a guaranteed round trip to be told no, on every
         // foreground, forever. `CardPointersIngest.refresh` re-checks the same

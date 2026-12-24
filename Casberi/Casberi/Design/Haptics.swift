@@ -10,7 +10,7 @@ import Observation
 /// from the ticks a drag makes crossing slots. Sparingly — one animation per
 /// moment applies to the fingers too.
 ///
-/// Feel rides SwiftUI's `.sensoryFeedback` (§16): each call bumps a counter
+/// Feel rides SwiftUI's `.sensoryFeedback`: each call bumps a counter
 /// on the bus, and `dsSensoryFeedback()` declares the counter → feedback
 /// mapping. `DSHaptic` stays as the call-site grammar, so a moment still reads
 /// `DSHaptic.success()` where it happens.
@@ -41,7 +41,7 @@ final class HapticBus {
     var spring = 0
     var fly = 0
     var pour = 0
-    /// The feed's day seam (prd §866) — see `DSHaptic.seam`.
+    /// The feed's day seam — see `DSHaptic.seam`.
     var seam = 0
     private init() {}
 }
@@ -67,7 +67,7 @@ enum DSHaptic {
 
     // MARK: - The dock's grammar (2026-09-06)
     //
-    // The dock is the signature interaction (prd §620/§621), and until this
+    // The dock is the signature interaction, and until this
     // pass its four moments all felt the same `selection` tick or nothing:
     // the fold settling, a folder springing up, a room card flying off, the
     // pull-to-refresh rain. Four moments, four feels, each lighter or softer
@@ -85,7 +85,7 @@ enum DSHaptic {
     /// The refresh rain dealt.
     static func pour() { HapticBus.shared.pour += 1 }
 
-    /// A day seam passed under the finger (prd §866) — the ONE verb here that
+    /// A day seam passed under the finger — the ONE verb here that
     /// names something the person did not do. Every other feel in this grammar
     /// answers an act: a choice, a toggle, a write, a fold, a fling. This one
     /// answers a POSITION — the feed crossing from one day into the next while

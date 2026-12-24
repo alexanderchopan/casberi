@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// THE STRIPE ROOM'S HEAD (2026-08-04, prd §298) — what the money is doing, and
+/// THE STRIPE ROOM'S HEAD (2026-08-04) — what the money is doing, and
 /// what needs you by when.
 ///
 /// A heavy headline stating the whole finding as a sentence, one axis drawn
@@ -32,7 +32,7 @@ import SwiftUI
 /// `StripeRoomSource` filtered at the boundary. The lookup happens at the tap,
 /// in the section that owns the sheet.
 ///
-/// Composed through `DSRoomChassis.Head` and its `DeadlineRow` (prd §745),
+/// Composed through `DSRoomChassis.Head` and its `DeadlineRow`,
 /// which Polar and Dodo Payments draw too.
 struct StripeRoomCard: View {
     let room: StripeRoom

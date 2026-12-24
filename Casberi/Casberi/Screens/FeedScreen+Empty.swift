@@ -2,13 +2,13 @@ import SwiftUI
 import SwiftData
 
 // The empty and quiet states, split out of
-// FeedScreen.swift (prd §718). Nothing here changed but the file it lives
+// FeedScreen.swift. Nothing here changed but the file it lives
 // in and, where another file reads a member, its access level.
 extension FeedScreen {
     // MARK: - Pieces
 
-    /// This room's own quiet words, or nil to use the generic invitation
-    /// (prd §299). Maps the seat's SwiftUI-side status onto `RoomQuiet.Seat`,
+    /// This room's own quiet words, or nil to use the generic invitation.
+    /// Maps the seat's SwiftUI-side status onto `RoomQuiet.Seat`,
     /// which is the only place the two vocabularies meet.
     private var quietWords: RoomQuiet.Words? {
         guard source != "All" else { return nil }
@@ -25,7 +25,7 @@ extension FeedScreen {
                                emptyRead: TokenBridge(rawValue: seatName)?.emptyReadNote)
     }
 
-    /// The seat an empty screen speaks for (prd §1162).
+    /// The seat an empty screen speaks for.
     ///
     /// Through the catalog — see `activeSourceBridge`. A bare `==` resolved
     /// the wallet-riding rooms to no seat at all, so `.none` won the switch
@@ -51,7 +51,7 @@ extension FeedScreen {
     ///
     /// A connected room says so and stops inviting you to connect it; a paused
     /// one names the state you chose; a BROKEN one says it's broken, which the
-    /// generic copy hid behind a cheerful invitation (prd §299). Everything
+    /// generic copy hid behind a cheerful invitation. Everything
     /// else — All, and any room with no seat — keeps the original.
     @ViewBuilder
     var emptyState: some View {
@@ -87,7 +87,7 @@ extension FeedScreen {
         .padding(.top, DS.Space.s6)
     }
 
-    /// The one act an empty room offers, at the head rung (prd §563).
+    /// The one act an empty room offers, at the head rung.
     ///
     /// **Both empty states shared one shape: a control set SMALLER than the
     /// prose above it** — `heading40`, then `body20`, then a `body20`
@@ -104,7 +104,7 @@ extension FeedScreen {
     /// rule true of the file that draws both.
     ///
     /// The invitation's door is the CATALOG. A broken or paused screen's door
-    /// is that app's own page (prd §1162): until then it was the catalog too,
+    /// is that app's own page: until then it was the catalog too,
     /// under the words "Open <app>" — and the catalog hides an app you have
     /// already added, so the one fix this screen offered led somewhere the
     /// broken app was not listed.
@@ -117,7 +117,7 @@ extension FeedScreen {
         .settleIn(delay: 0.1)
     }
 
-    /// An empty page with no app of its own to speak for (prd §1420, user,
+    /// An empty page with no app of its own to speak for (user,
     /// 2026-10-18, of "One inbox for all your apps" and its pile of apps:
     /// "it should not exist why does it always come up"). That start screen
     /// replaced ANY page that had no rows and no exception of its own (Today,
@@ -146,7 +146,7 @@ extension FeedScreen {
                 .dsText(.body20)
                 .foregroundStyle(DS.textSecondary)
                 .multilineTextAlignment(.center)
-            // The one way back, as a row sized to its words (prd §746).
+            // The one way back, as a row sized to its words.
             DSDoorRow(icon: "line.3.horizontal.decrease.circle", label: "Show everything") {
                 DSHaptic.selection()
                 withAnimation(DS.Motion.standard) {
@@ -237,7 +237,7 @@ extension FeedScreen {
     var emptyLine: String {
         let tagLabel = ThingKind.from(typeTag: filter.tag)?.typeTagPlural ?? filter.tag
         // The Notes room is reachable while empty — its door is always drawn
-        // (prd §969) — so this line is the first thing a person sees there.
+        // — so this line is the first thing a person sees there.
         // It says what the two verbs are rather than that the room is empty,
         // because unlike every other room nothing will ever arrive here on
         // its own.

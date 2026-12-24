@@ -15,12 +15,12 @@ enum BridgeRouter {
     enum Destination: Identifiable, Hashable {
         case wallet
         /// Signing for a Safe: this phone as a co-signer, a paired Safe app,
-        /// an Enclave owner (prd §425, §913). No offer since prd §1975 (Safe
+        /// an Enclave owner. No offer since prd §1975 (Safe
         /// is Your account, not an app), so no seat opens it: a pairing link
         /// (`casberi://pair`) pushes it.
         case safe
         case exchange(ExchangeBridge.Venue)
-        /// ENS (prd §534) — keyless with a FOLLOW list on screen, Walletbeat's
+        /// ENS — keyless with a FOLLOW list on screen, Walletbeat's
         /// exact reason: as `.token` it would inherit `finishesOnConnect ==
         /// true` and the raised sheet would dismiss itself the moment the first
         /// followed name registered the seat, and the first name almost always
@@ -31,14 +31,14 @@ enum BridgeRouter {
         /// destination rather than riding `.token`: as `.token` it would inherit
         /// `finishesOnConnect == true` and the raised sheet would dismiss itself the
         /// moment the first watched wallet registered the seat — and the first wallet
-        /// almost always wants a second (prd §419).
+        /// almost always wants a second.
         case walletbeat
-        /// L2BEAT, for Walletbeat's exact reason (prd §428): keyless, with a WATCH
+        /// L2BEAT, for Walletbeat's exact reason: keyless, with a WATCH
         /// LIST on screen, so as `.token` it would inherit `finishesOnConnect == true`
         /// and the raised sheet would dismiss itself the moment the first watched
         /// chain registered the seat — and the first chain almost always wants a second.
         case l2beat
-        /// CardPointers (prd §420) — its own destination rather than `.token`
+        /// CardPointers — its own destination rather than `.token`
         /// because there is no token to paste: sign-in is a device flow, and
         /// the screen has a real state between "signed in" and "connected"
         /// (an account without CardPointers+), which `.token`'s
@@ -46,10 +46,10 @@ enum BridgeRouter {
         case cardPointers
         case acorns
         case rocketMoney
-        // Privy Home (prd §803c) — a web sign-in, one account.
+        // Privy Home — a web sign-in, one account.
         case privy
         case token(TokenBridge)
-        /// Apple Wallet (prd §313) — FinanceKit. Its own Destination rather
+        /// Apple Wallet — FinanceKit. Its own Destination rather
         /// than `.token` because it has no token at all: consent is Apple's
         /// own per-account prompt, and the screen must state the entitlement's
         /// terms BEFORE that prompt is raised.
@@ -82,17 +82,17 @@ enum BridgeRouter {
         /// Tacit adds with one tap and opens with your co-signer's signature.
         case tacit
         /// SimpleFIN CLAIMS the pasted token for an Access URL and checks it
-        /// with one read before keeping it — Wise's reason (prd §1663).
+        /// with one read before keeping it — Wise's reason.
         case simplefin
         /// Every wallet transaction, day by day (2026-07-20) — the page behind
         /// the Wallet feed's "See all". Carries the feed's wallet scope so the
         /// door doesn't silently widen it; nil is every watched wallet.
         case walletHistory(scope: String?)
-        /// One picked NFT collection's pieces, three across (prd §943) — the
+        /// One picked NFT collection's pieces, three across — the
         /// door on each collection row under the NFTs crown.
         case nftCollection(wallet: String, collection: String, name: String)
         /// The wallet's connection plumbing — chains, WalletConnect key, and
-        /// Disconnect (prd §182, 2026-07-22, amending §139). §139 killed doors
+        /// Disconnect (2026-07-22, amending §139). §139 killed doors
         /// to READS ("every safety fact had a better home that isn't a page");
         /// this is configuration, set once and rarely revisited, and it was
         /// charging every visit to the manager rent it shouldn't pay. One door
@@ -102,7 +102,7 @@ enum BridgeRouter {
         /// Calendar, …) — the generic detail page, never EmptyView.
         case detail(id: String)
 
-        /// **Connect raises; Open pushes** (prd §219, 2026-07-25, correcting
+        /// **Connect raises; Open pushes** (2026-07-25, correcting
         /// §218's split). Connecting is one act, wherever it lands — paste a
         /// key, type a handle, pick a file — so it rises as a sheet over the
         /// page that sold it to you, and you never walk a door to do it.
@@ -121,7 +121,7 @@ enum BridgeRouter {
         /// room pushes its own screens** (`.walletConnection`, `.walletHistory`)
         /// through `HomeRoute`, which is the stack BEHIND a sheet — so opening
         /// it in one would send its doors somewhere the person can't see. It's
-        /// also where 0xBow's Connect landed (§209).
+        /// also where 0xBow's Connect landed.
         /// **NOTHING raises on Mac (2026-08-20, user: "when you go to connect
         /// an app a small modal pops up").**
         ///
@@ -236,7 +236,7 @@ enum BridgeRouter {
         // the spends live in the feed, where every other landed thing lives,
         // so it opens that room (`roomSource(forID:)`).
         Row(offer: "MetaMask Card", id: "metamaskcard", destination: .wallet),
-        // Plasma One, the same for the same reasons (prd §1311).
+        // Plasma One, the same for the same reasons.
         Row(offer: "Plasma One", id: "plasmaone", destination: .wallet),
         // (Aave, Morpho, Uniswap, Hyperliquid and Aerodrome had rows here
         // until prd §515. They are not seats any more: all five land under
@@ -246,7 +246,7 @@ enum BridgeRouter {
         // What the wallet reads for you is stated on the Wallet offer now;
         // `roomSource` below carries the rule that kept them out.)
         Row(offer: "ether.fi",    id: "etherfi",     destination: .wallet),
-        // Read-only exchange seats (prd §163) — Wallet group by ruling: their
+        // Read-only exchange seats — Wallet group by ruling: their
         // balances merge into the combined total, so they belong beside the
         // wallets they join.
         Row(offer: "Coinbase",  id: "coinbase", destination: .exchange(.coinbase)),
@@ -288,7 +288,7 @@ enum BridgeRouter {
     }
 
     /// A catalog offer's `BridgeStore` id — the join the catalog screens need
-    /// to ask a seat about itself before it is connected (prd §515: which verb
+    /// to ask a seat about itself before it is connected (which verb
     /// a wallet-riding seat wears, and what its page says under it). Nil for an
     /// offer with no row, which is every offer that registers no seat.
     static func id(forOffer name: String) -> String? {
@@ -314,7 +314,7 @@ enum BridgeRouter {
     ///
     /// It had seven entries until prd §515 and has two. The five DeFi
     /// protocols (Aave, Morpho, Uniswap, Hyperliquid, Aerodrome) all land
-    /// `source: "Wallet"` (prd §349) — so what this table did for them was
+    /// `source: "Wallet"` — so what this table did for them was
     /// point Open at the room the WALLET seat's own Open opens, which is
     /// §494's fix working exactly as designed and revealing that the seat, not
     /// the door, was the mistake. They are not offers any more. The onchain
@@ -335,7 +335,7 @@ enum BridgeRouter {
     /// short of anything.
     static func roomSource(forID id: String) -> String? {
         switch id {
-        // NOTHING MAY ANSWER "Wallet" HERE (prd §515). A seat whose rows land
+        // NOTHING MAY ANSWER "Wallet" HERE. A seat whose rows land
         // under another seat's source has no room of its own, so its icon is
         // a second door to a room that already has one — which is exactly what
         // Aave, Morpho, Uniswap, Hyperliquid and Aerodrome were until they
@@ -402,7 +402,7 @@ struct BridgeDestinationView: View {
     }
 }
 
-/// The connect form as a RAISED sheet (prd §218, 2026-07-25) — the bridge's
+/// The connect form as a RAISED sheet (2026-07-25) — the bridge's
 /// own setup screen, unedited, over the page that sold it to you.
 ///
 /// It owns one rule the pushed route doesn't need: **a one-shot form leaves
@@ -416,7 +416,7 @@ struct BridgeDestinationView: View {
 /// `BridgeDetailScreen` read.
 struct ConnectFormSheet<Deeper: View>: View {
     let destination: BridgeRouter.Destination
-    /// The steps taken inside the sheet (`HomeRoute.sheetPath`, prd §1132):
+    /// The steps taken inside the sheet (`HomeRoute.sheetPath`):
     /// an account page's own doors stack here instead of pushing behind it.
     @Binding var path: [HomeRoute.Node]
     @ViewBuilder let deeper: (HomeRoute.Node) -> Deeper
@@ -433,7 +433,7 @@ struct ConnectFormSheet<Deeper: View>: View {
     var body: some View {
         NavigationStack(path: $path) {
             BridgeDestinationView(destination: destination)
-                // "Done", not "Close" (prd §560, 2026-09-01) — this was the
+                // "Done", not "Close" (2026-09-01) — this was the
                 // one site in the family with the other word. A connect form
                 // is finished rather than abandoned: you either connected or
                 // you did not, and both are done.
@@ -441,7 +441,7 @@ struct ConnectFormSheet<Deeper: View>: View {
                 .navigationDestination(for: HomeRoute.Node.self) { deeper($0).dsSheetStep() }
         }
         .environment(\.dsInSheetStack, true)
-        // THE GRABBER WENT WITH THE WORD (prd §560, 2026-09-01). A
+        // THE GRABBER WENT WITH THE WORD (2026-09-01). A
         // `presentationDragIndicator(.visible)` was here, and this was the
         // only nav sheet that had one: a tray exits by its grabber and a nav
         // sheet by its button, one exit affordance per family, never both
@@ -465,7 +465,7 @@ struct ConnectFormSheet<Deeper: View>: View {
         // and iPad had been quietly living with the same box all along.
         //
         // `dsNavSheet` is that `.page` plus the presented corner, as the
-        // family's one chassis (prd §560).
+        // family's one chassis.
         .dsNavSheet()
         .onChange(of: live) { _, isLive in
             // A beat, so the screen's own success moment (the icon's coin
@@ -514,7 +514,7 @@ private struct ConnectPushWatcher: ViewModifier {
             guard isLive, destination.finishesOnConnect else { return }
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(700))
-                // `topNode`, not `path.last`: in the Accounts pane (prd §876)
+                // `topNode`, not `path.last`: in the Accounts pane
                 // the form is the pane's top, and `path.last` is `.apps`.
                 guard route.topNode == .bridge(destination) else { return }
                 route.goBack()

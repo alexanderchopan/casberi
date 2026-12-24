@@ -1,6 +1,6 @@
 import Foundation
 
-/// **ROUND-UPS SAVED FROM BASE OR ROBINHOOD (prd §1574, user: "yes do phase
+/// **ROUND-UPS SAVED FROM BASE OR ROBINHOOD (user: "yes do phase
 /// b").** A save with nothing on Ethereum: one operation on the network the
 /// money is on approves its dollar to Across's SpokePool and deposits it with
 /// a message; on Ethereum Across's MulticallHandler approves the ppUSDC

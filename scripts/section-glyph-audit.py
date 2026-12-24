@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Section-glyph audit — a section name draws NO glyph (prd §1814).
+"""Section-glyph audit — a section name draws NO glyph.
 
-WHY THIS EXISTS. From 2026-10-23 (prd §1496) every section name led with a
+WHY THIS EXISTS. From 2026-10-23 every section name led with a
 pink 17pt symbol framed in the row's lead column, and this audit held the
 column, the rung and the gap. The user, 2026-11-15: "right now with the
 glyphs everywhere it can bleed all together"; "drop and put to left edge".
@@ -16,7 +16,7 @@ a finding. `ALLOW` lists the files where that shape is something else, each
 with its reason. `heading20` is a row's emphasis since rows went to 20/15
 (2026-12-16), so a glyph before it is a row or a callout, not a section name.
 
-THE SECOND CHECK (prd §1496, kept). The chassis still defines the lead
+THE SECOND CHECK (kept). The chassis still defines the lead
 column as the row's (`DS.Mark.row`) and its gap as the row's (`DS.Space.s3`):
 rows indent their words by it under a name that no longer does.
 
@@ -37,10 +37,10 @@ HEADING = re.compile(r"dsText\(\.heading(2[4-9]|3\d)\)")
 ALLOW = {
     "Casberi/Casberi/Design/DSTraySearchField.swift": "a field's own glyph beside its words",
     "Casberi/Casberi/Screens/MoveBack.swift": "a back row: the chevron is the control; and `MoveRowGlyph`, "
-                                              "a Move row's lead on its disc, never a section name (prd §1892)",
+                                              "a Move row's lead on its disc, never a section name",
     "Casberi/Casberi/Screens/TacitAccountRows.swift": "`actionRow`, a verb row (Make private, Buy TAC) at `body20` "
                                                       "with its glyph in the rows' lead column; the window reached "
-                                                      "`head`, the next function, whose section name draws no glyph (prd §1971)",
+                                                      "`head`, the next function, whose section name draws no glyph",
 }
 
 
@@ -66,7 +66,7 @@ def findings(files):
 
 
 def chassis_findings(text):
-    """The column is the row's lead and the gap the row's (prd §1496)."""
+    """The column is the row's lead and the gap the row's."""
     out = []
     if "static let headGlyph: CGFloat = DS.Mark.row" not in text:
         out.append(("DSRoomChassis.headGlyph", "column"))
@@ -118,7 +118,7 @@ def self_test():
     led = SELF_TEST.replace('            Text("Activity")', GLYPH + '            Text("Activity")', 1)
     assert led != SELF_TEST
     case("a bare section name with a door's chevron is clean", SELF_TEST, 0)
-    case("a section name led by a glyph is flagged (prd §1814)", led, 1)
+    case("a section name led by a glyph is flagged", led, 1)
     case("a glyph before a name on a larger heading is flagged too",
          led.replace(".dsText(.heading24)", ".dsText(.heading28)", 1), 1)
     case("a glyph before a row's emphasis (`heading20`) is a row, not a section",
@@ -149,11 +149,11 @@ def main():
     if hits:
         for where, why in hits:
             if why == "glyph":
-                print(f"✗ {where}: a section name led by a glyph — a section name is its name alone, at the left edge (prd §1814)")
+                print(f"✗ {where}: a section name led by a glyph — a section name is its name alone, at the left edge")
             elif why == "column":
-                print(f"✗ {where}: the lead column is not the row's, DS.Mark.row (prd §1496)")
+                print(f"✗ {where}: the lead column is not the row's, DS.Mark.row")
             else:
-                print(f"✗ {where}: the lead gap is not the row's, DS.Space.s3 (prd §1496)")
+                print(f"✗ {where}: the lead gap is not the row's, DS.Space.s3")
         print(f"section-glyph-audit: {len(hits)} finding(s)")
         sys.exit(1)
     print("✓ section-glyph audit: no section name wears a glyph, and the rows' column is the chassis's")

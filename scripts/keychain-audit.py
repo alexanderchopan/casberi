@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keychain storage policy audit (prd §277).
+"""Keychain storage policy audit.
 
 Every secret this app writes to the Keychain must be stored so that it cannot
 ride an encrypted device backup onto another phone, and cannot ride iCloud
@@ -49,37 +49,37 @@ SYNC = re.compile(r"\bkSecAttrSynchronizable\b")
 # stated reason. Empty by design — an entry here is a conscious "this item may
 # survive a backup restore."
 KNOWN_EXEMPT: dict[str, str] = {
-    # The locked-note key (prd §982, the user's ruling 2026-09-28): its whole
+    # The locked-note key (the user's ruling 2026-09-28): its whole
     # job is to reach the person's other devices, so a locked note opens on
     # each of them and survives a new phone — Apple Notes' own design. It is
     # synchronizable through iCloud Keychain (end-to-end encrypted) and
     # AfterFirstUnlock, because a synchronizable item cannot be ThisDeviceOnly.
     # Opening a note is gated by device-owner authentication in the app.
-    "NoteLock.swift": "the locked-note key syncs through iCloud Keychain by ruling (prd §982)",
-    # Your account's recovery key (prd §1421, §1427): its whole job is to be
+    "NoteLock.swift": "the locked-note key syncs through iCloud Keychain by ruling",
+    # Your account's recovery key: its whole job is to be
     # on the person's next iPhone when this one is lost, so it is
     # synchronizable through iCloud Keychain (end-to-end encrypted),
     # AfterFirstUnlock (a synchronizable item cannot be ThisDeviceOnly), in the
     # app id's shared group so the Mac reads it, and every signature asks for
     # the device owner first. It only ever moves the account to a new key.
-    "YourAccountRecovery.swift": "the recovery key syncs through iCloud Keychain by ruling (prd §1421, §1427)",
-    # The private money root (prd §1562): the private account's seed, its
+    "YourAccountRecovery.swift": "the recovery key syncs through iCloud Keychain by ruling",
+    # The private money root: the private account's seed, its
     # owner and the fresh addresses are derived from it, so its whole job is
     # to be on the person's next iPhone — losing the phone must not lose the
     # private balance or what waits at a fresh address. Stored as the
     # recovery key is: synchronizable through iCloud Keychain (end-to-end
     # encrypted), AfterFirstUnlock, in the app id's shared group; spending
     # asks for the device owner first.
-    "PrivateRootKey.swift": "the private money root syncs through iCloud Keychain so a new phone gets private money back (prd §1562)",
-    # Your Aztec account's root (prd §1700): the account's secret and signing
+    "PrivateRootKey.swift": "the private money root syncs through iCloud Keychain so a new phone gets private money back",
+    # Your Aztec account's root: the account's secret and signing
     # key are derived from it, so a new phone signed in to the same Apple
     # account gets the same Aztec account and its notes back. Stored as the
     # private money root is: synchronizable through iCloud Keychain (end-to-end
     # encrypted), AfterFirstUnlock, in the app id's shared group.
-    "AztecRoot.swift": "your Aztec account's root syncs through iCloud Keychain so a new phone gets the account back (prd §1700)",
+    "AztecRoot.swift": "your Aztec account's root syncs through iCloud Keychain so a new phone gets the account back",
 }
 
-# Files that write BOTH kinds by a stated rule (prd §1162, user 2026-10-07:
+# Files that write BOTH kinds by a stated rule (user 2026-10-07:
 # "yes let them"): a pasted API key syncs through iCloud Keychain, everything
 # else stays device-only. Not an exemption — the file is still audited, and
 # must still name a ThisDeviceOnly policy (what stays) and
@@ -88,7 +88,7 @@ KNOWN_EXEMPT: dict[str, str] = {
 # on the other platform (the Mac's default group is not the iPhone's), so a
 # sync that does not name the shared group is the bug this would hide.
 SYNC_RULED: dict[str, str] = {
-    "TokenVault.swift": "pasted keys sync, sessions and refresh tokens stay (prd §1162)",
+    "TokenVault.swift": "pasted keys sync, sessions and refresh tokens stay",
 }
 ACCESS_GROUP = re.compile(r"\bkSecAttrAccessGroup\b")
 

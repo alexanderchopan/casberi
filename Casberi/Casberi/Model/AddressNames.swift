@@ -1,7 +1,7 @@
 import Foundation
 
 /// What an address calls ITSELF, across every name service this app reads
-/// (prd §597, 2026-09-04) — ENS, Wei and Gwei.
+/// (2026-09-04) — ENS, Wei and Gwei.
 ///
 /// **This is not the address book's name.** §169 says a name the person typed
 /// is their data; this is a claim the ADDRESS makes, and the two are kept
@@ -38,13 +38,13 @@ final class AddressNames {
 
     /// One address's answer. `names` empty means ASKED AND NONE — distinct
     /// from no record at all, which means never asked, and the two must never
-    /// render the same way (§83: "no ENS" is a claim we have not earned until
+    /// render the same way ("no ENS" is a claim we have not earned until
     /// we have looked).
     struct Record: Codable, Equatable {
         var names: [Entry]
         var askedAt: Date
         /// The picture the address set with its name (ENS first, else a
-        /// linked name's), a plain http(s) URL (prd §1552). Asked only for an
+        /// linked name's), a plain http(s) URL. Asked only for an
         /// address that has a name; nil is no picture.
         var avatar: String? = nil
         /// When the picture was asked; nil on a record kept before §1552,
@@ -116,14 +116,14 @@ final class AddressNames {
     }
 
     /// The picture this address set with its name, when one was found — what
-    /// `WalletFace` draws for a counterparty you do not watch (prd §1552).
+    /// `WalletFace` draws for a counterparty you do not watch.
     /// Display only, like `rowName`: nothing here asks.
     func avatar(for address: String) -> String? {
         records[Self.key(for: address)]?.avatar
     }
 
     /// Worth asking again: past `freshness`, or a named address kept before
-    /// pictures were (§1552), whose picture was never asked.
+    /// pictures were, whose picture was never asked.
     private func isStale(_ record: Record) -> Bool {
         Date.now.timeIntervalSince(record.askedAt) > Self.freshness
             || (record.avatarAskedAt == nil && !record.names.isEmpty)
@@ -140,7 +140,7 @@ final class AddressNames {
         asking.insert(key)
         defer { asking.remove(key) }
         let found = await NameResolve.primaryNames(for: address)
-        // The picture rides the name (§1552): asked only when a name was
+        // The picture rides the name: asked only when a name was
         // found, and the name's own read (web3.bio, cached for the launch)
         // already holds it, so most cost no request of their own.
         var avatar: String?

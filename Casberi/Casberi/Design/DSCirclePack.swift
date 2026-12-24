@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **THE CIRCLE PACK (prd §917): each item is one circle whose AREA is its
+/// **THE CIRCLE PACK: each item is one circle whose AREA is its
 /// share and whose MARK is its label.**
 ///
 /// The Watch honeycomb and App Library move applied to a figure: an icon is
@@ -11,7 +11,7 @@ import SwiftUI
 /// like different apps:
 ///
 ///   · THE ENTRANCE — biggest first, `settleIn` at the treemap's 60ms beat.
-///   · THE TRAVEL (§501) — keyed by the caller's identity, so the same
+///   · THE TRAVEL — keyed by the caller's identity, so the same
 ///     holdings re-measured under one account MOVE to their new sizes and
 ///     places rather than cutting. Reduce Motion stills both.
 ///   · THE PRESS — `DSTileButtonStyle`, exactly as a cell pressed.
@@ -21,8 +21,8 @@ import SwiftUI
 /// word tiles: the wallet's holdings and the sources have marks on one scale
 /// and come here; the themes, the OCR terms, the receipts' hosts and the
 /// devnets' unpriced holdings keep `UnitTreemap`. Nothing here draws a
-/// figure or a word inside the circle — the rows under the map carry both
-/// (§491), and Hide balances (§374) leaves a pack of shares unmoved.
+/// figure or a word inside the circle — the rows under the map carry both,
+/// and Hide balances leaves a pack of shares unmoved.
 /// One circle's facts. File-scope rather than nested, so a caller names it
 /// without spelling the view's mark type.
 struct DSCirclePackItem: Identifiable, Equatable {

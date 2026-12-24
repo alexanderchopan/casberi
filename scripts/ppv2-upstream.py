@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""What 0xBow changed in Privacy Pools v2 since we last looked (prd §1583).
+"""What 0xBow changed in Privacy Pools v2 since we last looked.
 
-Private money runs 0xBow's v2 SDK in the engine's web view (§1540, §1544) and
-is live on Ethereum (§1563). Nothing told us when 0xBow shipped: the SDK is
+Private money runs 0xBow's v2 SDK in the engine's web view and
+is live on Ethereum. Nothing told us when 0xBow shipped: the SDK is
 pinned at one version (`tools/privacy-pools-engine/package.json`), its circuits
 by hash (`PrivacyArtifactPins.swift`), its contracts by address
 (`PrivacyEngineWire.swift`'s `ethereum`). This reads five things against the

@@ -1,4 +1,4 @@
-// CASBERI'S AZTEC ENGINE (prd §1700): your Aztec account's wallet, in a hidden
+// CASBERI'S AZTEC ENGINE: your Aztec account's wallet, in a hidden
 // web view no app page can load. Aztec's own `EmbeddedWallet` (a PXE on this
 // device) on Aztec mainnet; every proof on Aztec's native iOS prover
 // (native-backend.js); every request through the app (net-shim.js). Built from
@@ -69,7 +69,7 @@ const READS = new Set([
   'registerSender', 'registerContract', 'getPrivateEvents', 'executeUtility', 'simulateTx', 'requestCapabilities',
 ]);
 
-// Casberi's own calls that are sends: Move draws their steps (prd §1700w).
+// Casberi's own calls that are sends: Move draws their steps.
 const WATCHED_OWN = new Set(['sendPrivately', 'sendPrivatelyMany', 'shieldExit']);
 const native = (name, value) => window.webkit?.messageHandlers?.[name]?.postMessage(JSON.stringify(value));
 const t0 = performance.now();
@@ -188,11 +188,11 @@ function getWallet() {
     openedStore = { close: () => Promise.all([walletStore.close(), pxeStore.close()]) };
     const chain = await wallet.getChainInfo();
     log('pxeReady', { chainId: chain.chainId.toBigInt().toString(), version: chain.version.toBigInt().toString() });
-    pinAccounts(wallet, accountJSON); // the same address on every engine (prd §2045)
+    pinAccounts(wallet, accountJSON); // the same address on every engine
     const manager = await wallet.createSchnorrInitializerlessAccount(secret, Fr.ZERO, signingKey, 'Casberi');
     accountAddress = manager.address.toString();
     // A phone that ran 6.1.0's engine still knows the other address: no app is
-    // ever offered it (prd §2045).
+    // ever offered it.
     const every = wallet.getAccounts.bind(wallet);
     wallet.getAccounts = async () => (await every()).filter(a => a.item.toString() === accountAddress);
     log('accountReady', { address: accountAddress });
@@ -226,7 +226,7 @@ function fieldText(raw) {
   }
 }
 
-// SHIELD (prd §1700d): the bridge Move uses. Its interfaces come from its own
+// SHIELD: the bridge Move uses. Its interfaces come from its own
 // web app (fetch-shield.mjs, pinned to mainnet's classes); here each contract
 // is registered only when the node runs the pinned class at that address.
 const SHIELD = {
@@ -393,7 +393,7 @@ async function feeFor(wallet, interaction, gasJSON, payments = 1) {
 // One of Casberi's own sends, paid privately when it can be, in its turn:
 // it chooses how to pay only once the send before it has landed.
 const ownTurn = inTurn();
-// Payments one Aztec transaction carries (prd §1952): Aztec's APP_MAX_CALLS.
+// Payments one Aztec transaction carries: Aztec's APP_MAX_CALLS.
 const MAX_PAYS = 5;
 
 // FASTER SENDS (2026-11-28): Send measures how it will pay while the person
@@ -471,7 +471,7 @@ async function ownFeeJuice(wallet) {
   }
 }
 
-// AN APP'S TRANSACTION, PAID AS CASBERI'S OWN ARE (prd §1759). The app's
+// AN APP'S TRANSACTION, PAID AS CASBERI'S OWN ARE. The app's
 // payload names no payer, so Casberi's payment goes in front of the app's
 // calls, as Aztec's own `send` puts a payment method's; measured first the
 // same way, never above what is there, and in the same turn as Casberi's
@@ -498,7 +498,7 @@ function sendForApp(wallet, payload, opts, gasJSON) {
       ? wallet.sendTx(mergeExecutionPayloads([await paid.fee.paymentMethod.getExecutionPayload(), payload]), payingOptions(opts, paid))
       : wallet.sendTx(payload, opts)),
     reached: sendsReached,
-    // An account with no gas of its own is told so before anything is proved (prd §1761).
+    // An account with no gas of its own is told so before anything is proved.
     ownHolds: async () => (await ownFeeJuice(wallet)) > 0n,
     log,
   }));
@@ -524,7 +524,7 @@ const own = {
     await getWallet();
     return { address: accountAddress };
   },
-  // What the account holds (prd §1700, step 2): Fee Juice, the gas every
+  // What the account holds (step 2): Fee Juice, the gas every
   // transaction pays, read from Aztec's own protocol contract; and every token
   // an app taught the wallet (an app registers its contracts, interface and
   // all, when it connects — Shield's USDC and WETH, measured 2026-11-04), read
@@ -574,7 +574,7 @@ const own = {
           }
           return null;
         };
-        // NFTS YOU HOLD PRIVATELY (prd §1766): a collection that answers
+        // NFTS YOU HOLD PRIVATELY: a collection that answers
         // `get_private_nfts(owner, page)`, the standard's own read (a page of
         // token ids, zero for an empty slot, and whether there is more).
         // Four pages at most; a collection held in the open is not read.
@@ -614,7 +614,7 @@ const own = {
     }
     return out;
   },
-  // GAS (prd §1700e item 2): your Safe deposits AZTEC into Aztec's own Fee
+  // GAS: your Safe deposits AZTEC into Aztec's own Fee
   // Juice portal for this account; the claim's secret is derived from the
   // root and the deposit's nonce, so a new phone can still claim it.
   // Since prd §1700aa the deposit goes to the private fee contract, claimable
@@ -651,7 +651,7 @@ const own = {
     log('feeJuiceClaimed', { tx: receipt.txHash.toString(), status: receipt.status });
     return { tx: receipt.txHash.toString(), status: String(receipt.status) };
   },
-  // SHIELD INTO AZTEC (prd §1700e): the deposit's claim secret, derived from
+  // SHIELD INTO AZTEC: the deposit's claim secret, derived from
   // the root and a nonce like gas's, and the claim on Aztec once the bridge's
   // message is there; its fee is the account's own Fee Juice.
   async shieldPlan(nonce) {
@@ -663,7 +663,7 @@ const own = {
     const wallet = await getWallet();
     return { ready: await isL1ToL2MessageReady(wallet.aztecNode, Fr.fromString(messageHash)) };
   },
-  // Whether a Shield deposit was already claimed (prd §2043): a claim that
+  // Whether a Shield deposit was already claimed: a claim that
   // landed while the app was put away never answered, and claiming it again
   // fails for good. Shield's bridge consumes its message as Fee Juice does
   // (read from its own interface's source), siloed by the bridge.
@@ -689,7 +689,7 @@ const own = {
     log('shieldClaimed', { tx: receipt.txHash.toString(), status: receipt.status, paid });
     return { tx: receipt.txHash.toString(), status: String(receipt.status), paid, gasNonce };
   },
-  // Why a claim will not go through (prd §2043): the same call, run and not
+  // Why a claim will not go through: the same call, run and not
   // sent, with no payment in front of it to hide the reason. Reads only.
   async shieldClaimProbe(symbol, amount, nonce, leafIndex, gasJSON) {
     const wallet = await getWallet();
@@ -721,7 +721,7 @@ const own = {
       return { ok: false, error: String(e?.message ?? e).slice(0, 600) };
     }
   },
-  // A private send inside Aztec (prd §1700e): Shield's token, account to
+  // A private send inside Aztec: Shield's token, account to
   // account, no one's permission; the app has asked Face ID before calling.
   async sendPrivately(symbol, to, units, gasJSON) {
     const wallet = await getWallet();
@@ -774,7 +774,7 @@ const own = {
       if (next && !sendingOwn) own.warmSend(...next).catch(() => {});
     }
   },
-  // PAY MANY (prd §1952): every payment one private transfer, all in ONE
+  // PAY MANY: every payment one private transfer, all in ONE
   // transaction, so one proof, one fee and one Face ID. Aztec's entrypoint
   // carries five app calls at most (APP_MAX_CALLS, 5 in v6.0.0): more is
   // refused here, never split behind the person's back.
@@ -794,7 +794,7 @@ const own = {
     log('sentPrivatelyMany', { tx: receipt.txHash.toString(), status: receipt.status, paid, pays: pays.length });
     return { tx: receipt.txHash.toString(), status: String(receipt.status), paid, gasNonce };
   },
-  // SHIELD OUT OF AZTEC (prd §1700b, §1700d): read from Shield's own client.
+  // SHIELD OUT OF AZTEC: read from Shield's own client.
   // The bridge checks Shield's signed Passport limit (an Aztec signature over
   // this account), sends a message to the portal on Ethereum and burns the
   // tokens through its minter proxy, which this account authorises for
@@ -849,7 +849,7 @@ const own = {
     return { epoch: String(w.epochNumber), checkpoints: String(w.numCheckpointsInEpoch), leaf: String(w.leafIndex),
              path: w.siblingPath.toBufferArray().map(b => '0x' + b.toString('hex')) };
   },
-  // REVEAL KEY (prd §1700f item 6): what another Aztec wallet needs to open
+  // REVEAL KEY: what another Aztec wallet needs to open
   // this same account — its secret key, its Schnorr signing key, the salt and
   // the account's kind. Casberi's own call only (never an app's); the app has
   // asked Face ID and the co-signer before calling.
@@ -859,7 +859,7 @@ const own = {
     return { address: accountAddress, secretKey: secret.toString(), signingKey: signingKey.toString(),
              salt: Fr.ZERO.toString(), kind: 'schnorr-initializerless' };
   },
-  // What a send costs right now (prd §1700y): the node's minimum fee per
+  // What a send costs right now: the node's minimum fee per
   // unit of gas, Fee Juice in its smallest unit. Move multiplies it by a
   // send's measured gas for "Costs about $0.02".
   async minFees() {
@@ -885,7 +885,7 @@ const own = {
     const balance = await privateGasBalance(fpc, AztecAddress.fromStringUnsafe(accountAddress));
     return { on: true, address: fpc.address.toString(), balance: balance.toString() };
   },
-  // `-aztecEngineProbe appgas` (prd §1759): one harmless call, handed over
+  // `-aztecEngineProbe appgas`: one harmless call, handed over
   // as an app's arrives (through the wire's own schema, naming no payer),
   // measured with the private payment in front of it. Nothing is sent. An
   // account with gas answers its measure; one without answers the contract's
@@ -915,7 +915,7 @@ const own = {
       return { on: true, kind, payer: String(payload.feePayer ?? ''), measured: false, error: String(e?.message ?? e).slice(0, 200) };
     }
   },
-  // AUTHORIZATIONS YOU HAVE GIVEN (prd §1762). Which of these hashes Aztec's
+  // AUTHORIZATIONS YOU HAVE GIVEN. Which of these hashes Aztec's
   // public registry still holds for this account: one the app has used, or
   // one taken back, no longer stands. A read; nothing sent.
   async grantsStanding(hashesJSON) {
@@ -1020,7 +1020,7 @@ async function describe(wallet, args, fee) {
   return { calls, fee };
 }
 
-// A PUBLIC AUTHORIZATION (prd §1760, `app-grant.js`): the Nulo wallet's
+// A PUBLIC AUTHORIZATION (`app-grant.js`): the Nulo wallet's
 // `grantPublicAuthwit`, answered as Nulo answers it. The contract must be one
 // the app has registered with the wallet (its interface names the function
 // and encodes the arguments); the registry write is the account's own
@@ -1056,7 +1056,7 @@ async function grantForApp(wallet, args, origin) {
   log('appGranted', { tx: sent.receipt.txHash.toString(), status: sent.receipt.status, paid: sent.paid });
   native('engineAppPaid', { paid: sent.paid, gasNonce: sent.gasNonce });
   // Kept by the phone: what was authorized, for whom, and the hash that
-  // takes it back (prd §1762).
+  // takes it back.
   native('engineAppGranted', {
     origin, hash, caller: asked.caller, contract: asked.contract, method: asked.method, args: words,
     tx: sent.receipt.txHash.toString(),
@@ -1084,7 +1084,7 @@ async function callForApp(method, args, origin) {
       wallet: { name: WALLET.walletName, version: WALLET.walletVersion },
     };
   }
-  // Two of the Nulo wallet's methods (prd §1760). Its features list names
+  // Two of the Nulo wallet's methods. Its features list names
   // what a build can route; Casberi claims none of them.
   if (method === 'grantPublicAuthwit') return grantForApp(wallet, args, origin);
   if (method === 'getWalletFeatures') return [];
@@ -1099,8 +1099,8 @@ async function callForApp(method, args, origin) {
   const parsed = schemaHasMethod(WalletSchema, method)
     ? await parseWithOptionals(args ?? [], getSchemaParameters(WalletSchema[method]))
     : args ?? [];
-  // An approved transaction reports its steps to the browser (prd §1700w).
-  // One that names no payer is paid as Casberi's own sends are (prd §1759);
+  // An approved transaction reports its steps to the browser.
+  // One that names no payer is paid as Casberi's own sends are;
   // one that names its own is sent as the app wrote it.
   let run = () => wallet[method](...parsed);
   if (method === 'sendTx' && !parsed[0]?.feePayer) {
@@ -1108,7 +1108,7 @@ async function callForApp(method, args, origin) {
       const sent = await sendForApp(wallet, parsed[0], parsed[1] ?? {}, gas);
       log('appPaid', { how: sent.paid });
       native('engineAppPaid', { paid: sent.paid, gasNonce: sent.gasNonce });
-      // For the Wallet's Activity (prd §1764): the site, its calls, the hash.
+      // For the Wallet's Activity: the site, its calls, the hash.
       const hash = sent.receipt?.receipt?.txHash ?? sent.receipt?.txHash;
       native('engineAppSent', {
         origin, tx: hash ? hash.toString() : '',
@@ -1214,7 +1214,7 @@ window.casberiEngine = {
   call(id, method, argsJSON) {
     const fn = own[method];
     const go = () => fn(...JSON.parse(argsJSON ?? '[]'));
-    // Move's sends report their steps (prd §1700w); claims and reads do not.
+    // Move's sends report their steps; claims and reads do not.
     const run = !fn ? Promise.reject(new Error(`unknown call ${method}`))
       : WATCHED_OWN.has(method) ? watched('move', go) : go();
     run.then(

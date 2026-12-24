@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **ONE SHEET AT A TIME (prd §1238, user: "a sheet opens on top of a sheet
+/// **ONE SHEET AT A TIME (user: "a sheet opens on top of a sheet
 /// … isn't that weird?").** One route either rises as a sheet or, where the
 /// screen already stands in a sheet, PUSHES inside that sheet's stack, with
 /// the system's Back. `pushes` decides per route: the system's own pickers
@@ -25,12 +25,12 @@ struct DSOneSheet<Route: Identifiable, Raised: View, Pushed: View>: ViewModifier
 extension EnvironmentValues {
     /// True inside a sheet that hosts a `NavigationStack` (the app sheet, the
     /// route sheet, the connect form): a presentation made there pushes
-    /// instead of rising (prd §1238).
+    /// instead of rising.
     @Entry var dsInSheetStack: Bool = false
 }
 
 extension View {
-    /// `.sheet(isPresented:)`, or a push where `pushes` (prd §1238).
+    /// `.sheet(isPresented:)`, or a push where `pushes`.
     func dsOneSheet<Content: View>(isPresented: Binding<Bool>, pushes: Bool,
                                    @ViewBuilder content: @escaping () -> Content) -> some View {
         self
@@ -53,9 +53,9 @@ extension View {
 
 extension View {
     /// A page that RISES ON ITS OWN hosts a stack, so what it opens pushes
-    /// inside it instead of rising over it (prd §1315, user: "i hate that …
+    /// inside it instead of rising over it (user: "i hate that …
     /// i'd rather get rid of that behavior"). The system bar is hidden and
-    /// a pushed step's way back is the seat at the foot (`dsInSheet`, §1304).
+    /// a pushed step's way back is the seat at the foot (`dsInSheet`).
     /// Inside another sheet's stack it adds nothing; the Mac keeps its own
     /// presentations.
     @ViewBuilder func dsRaisedStack() -> some View {
@@ -68,7 +68,7 @@ extension View {
     }
 }
 
-/// **A STACK ONLY WHEN STANDING ALONE (prd §1247).** A view that wraps
+/// **A STACK ONLY WHEN STANDING ALONE.** A view that wraps
 /// itself in a `NavigationStack` for its own pushes would nest a stack when
 /// it is itself pushed inside a sheet's; this adds the stack only when the
 /// view stands alone, and marks it as a sheet's stack so what it raises

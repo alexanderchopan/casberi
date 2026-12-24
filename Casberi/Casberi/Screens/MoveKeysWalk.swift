@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **YOUR ACCOUNT, RIGHT AFTER CREATE (prd §1457, rebuilt by §1501).**
+/// **YOUR ACCOUNT, RIGHT AFTER CREATE (rebuilt by §1501).**
 /// Four steps in the sentence's grammar, each one that can wait — a recovery
 /// key in iCloud Keychain, a co-signer in another wallet, with a co-signer a
 /// spend limit, and round-ups — then the account itself, Created, with Done.
@@ -19,7 +19,7 @@ struct MoveKeysWalk: View {
     enum Ending { case close, receive }
     let done: (Ending) -> Void
 
-    /// `intro` opens the walk and is no step (prd §1741a): it says what the
+    /// `intro` opens the walk and is no step: it says what the
     /// wallet holds, has nothing to choose, and wears no counter.
     enum Step: Int { case intro = 0, recovery, signer, limit, roundUps, created }
 
@@ -28,12 +28,12 @@ struct MoveKeysWalk: View {
     @State private var connecting = false
     @State private var note: String?
     @State private var roundUps = RoundUps.Setting(on: true)
-    /// The recovery key was made with the account (prd §2027): its page is
+    /// The recovery key was made with the account: its page is
     /// skipped and the count is of two. Read once, so it never changes midway.
     private let backedUp: Bool
-    /// Round-ups were turned on with the account (prd §2027): no page asks.
+    /// Round-ups were turned on with the account: no page asks.
     private let roundedUp: Bool
-    /// An account made for you on this install (prd §2027, user: "cosigner
+    /// An account made for you on this install (user: "cosigner
     /// can just be something in their account they do but we just let them
     /// find"): the walk is the opening page and the end. A co-signer is
     /// Account's; a page here asks only for what could not be done for you.
@@ -72,7 +72,7 @@ struct MoveKeysWalk: View {
     /// "1 of 3", and it never changes midway (user, 2026-11-13: it read
     /// "of 4" then "of 3"): the limit is the co-signer's second half, so
     /// it keeps the co-signer's number.
-    /// Nothing is left to ask (prd §2027, user: "we don't even need to say
+    /// Nothing is left to ask (user: "we don't even need to say
     /// 'create account' we can make it say 'creating account'"): the
     /// opening page says what is happening and leaves by itself.
     private var auto: Bool { brief && backedUp && roundedUp }
@@ -139,14 +139,14 @@ struct MoveKeysWalk: View {
     // MARK: - The steps
 
     @ViewBuilder private var content: some View {
-        // Each step is one running sentence at Move's one size (§1501), the
+        // Each step is one running sentence at Move's one size, the
         // pick pink, and one line of small print at most.
         switch step {
         case .intro, .created:
             opening
         case .recovery:
             MoveFlow {
-                // No line of one word (prd §2027, user: "these single words
+                // No line of one word (user: "these single words
                 // on a row look weird"): each page's words break as phrases.
                 MoveWord(String(localized: "Your key,"))
                 MoveWord(String(localized: "backed up"))
@@ -154,34 +154,34 @@ struct MoveKeysWalk: View {
             }
             // "Device", not "iPhone": the key opens it on an iPad or a Mac on
             // the same Apple Account too. No "sign in": there is no Casberi
-            // login to sign into (§1501).
+            // login to sign into.
             small(String(localized: "Lose this device, open your account on another."))
         case .signer:
             MoveFlow {
                 MoveWord(String(localized: "A co-signer"))
-                // Everything, not sends alone (prd §2027, user: "its not 'for
+                // Everything, not sends alone (user: "its not 'for
                 // sends' its for all things. so say transactions").
                 MoveClause(glue: String(localized: "for every")) { MoveWord(String(localized: "transaction."), ink: DS.moveInk) }
             }
-            // **RECOMMENDED, AND WHY (prd §1741a, user: "it really makes
+            // **RECOMMENDED, AND WHY (user: "it really makes
             // aztec easier to use. how can we somehow say its good to turn
             // on"; "i like recommended. and say use another wallet to approve
             // every send and swap. i think the aztec line comes after").**
             // The word leads in the primary ink; when it lands moved to the
-            // next step, where it is required (§1499).
+            // next step, where it is required.
             Text(Self.signerWords)
                 .dsText(.body20).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, DS.Space.s4)
         case .limit:
-            // One switch, never an amount (prd §1570): required or not.
+            // One switch, never an amount: required or not.
             MoveFlow {
                 MoveWord(String(localized: "Require your co-signer"))
                 MoveClause(glue: String(localized: "for every")) { MoveWord(String(localized: "transaction."), ink: DS.moveInk) }
             }
             small(String(localized: "Starts on your first move; off in Settings. Recovery needs it."))
         case .roundUps:
-            // **THE PAYOFF, NOT THE MECHANISM (prd §1741, user: "save change,
+            // **THE PAYOFF, NOT THE MECHANISM (user: "save change,
             // earn interest, privately works. i mean it moves to private
             // balance").** A tester met "Round up your sends into Round-ups."
             // and asked whether privacy was the point. The line under it says
@@ -193,11 +193,11 @@ struct MoveKeysWalk: View {
                 MoveWord(String(localized: "privately."), ink: DS.moveInk)
             }
             // One control under the headline, then one paragraph in one size
-            // that follows the pick (prd §1741a, user, of the pick beside the
+            // that follows the pick (user, of the pick beside the
             // foot's acts: "ugly and weird"; of four pieces in three sizes:
             // "this looks messy").
             // The sums as Move's large rows, each saying what it saves, and
-            // one line (prd §1803, user: "no pill buttons; far less text").
+            // one line (user: "no pill buttons; far less text").
             MoveSecurity.RoundUpStepPick(setting: $roundUps)
                 .padding(.top, DS.Space.s2)
             // The same words as Account's Round-ups tray (user, 2026-11-22):
@@ -369,9 +369,9 @@ struct MoveKeysWalk: View {
     }
 
     private var steps: some View {
-        // **THE WALK'S ACTS ARE MOVE'S CARDS (prd §1803):** the step's act
+        // **THE WALK'S ACTS ARE MOVE'S CARDS:** the step's act
         // in the pick's card, what puts it off in the grey one beside it,
-        // as Move's foot draws Back and its verb (§1781, §1801).
+        // as Move's foot draws Back and its verb.
         HStack(spacing: DS.Space.s3) {
             Button { advance() } label: {
                 Text(String(localized: "Later"))
@@ -417,7 +417,7 @@ struct MoveKeysWalk: View {
         note = nil
         switch step {
         case .intro:
-            // Everything was done for you (prd §2027, user: "rain tiles
+            // Everything was done for you (user: "rain tiles
             // then the wallet and apps privately onboarding screen then
             // land on the new home"): the opening page, then Ready. A send's own page
             // shows its round-up before you confirm it.

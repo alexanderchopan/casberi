@@ -2,7 +2,7 @@ import Foundation
 import UIKit
 import WebKit
 
-/// THE RAILGUN ENGINE ON THE PHONE (prd §1713; built 2026-11-07).
+/// THE RAILGUN ENGINE ON THE PHONE (built 2026-11-07).
 ///
 /// Railgun's open wallet SDK (`@railgun-community/wallet` 11.3.0 over engine
 /// 9.9.1, MIT) with ethers and snarkjs, bundled into one module script
@@ -26,9 +26,9 @@ import WebKit
 /// from the current-tree checkpoint and check every root (`sync`), read the
 /// balances by token with what is spendable, prepare a shield or an
 /// unshield for your account to send, and hand a private send to a Railgun
-/// broadcaster (`broadcastSend`, prd §1721). Ethereum only.
+/// broadcaster (`broadcastSend`). Ethereum only.
 /// The pool's trees are kept between launches in the engine's own IndexedDB
-/// store (§1713 item 9); see `start()`.
+/// store; see `start()`.
 @MainActor
 final class RailgunEngine: NSObject {
 
@@ -41,7 +41,7 @@ final class RailgunEngine: NSObject {
     typealias Wire = RailgunEngineWire
 
     private var webView: WKWebView?
-    /// The broadcasters' relay sockets (prd §1721 item 3), Swift's own.
+    /// The broadcasters' relay sockets, Swift's own.
     private var sockets: RailgunEngineSocket?
     private var readyWaiters: [CheckedContinuation<Void, Error>] = []
     private var isReady = false
@@ -106,7 +106,7 @@ final class RailgunEngine: NSObject {
             // The engine's OWN persistent store, apart from every other web
             // view: the pool's trees live there in IndexedDB, so a launch after
             // the first resumes from the last block it read instead of
-            // rebuilding them (prd §1713 item 9). What is kept is the public
+            // rebuilding them. What is kept is the public
             // pool and the SDK's wallet record, which it encrypts with the
             // Keychain's key — but NOT the notes it found: the SDK keeps each
             // decrypted commitment (amount, memo, 0zk addresses) in plain
@@ -172,12 +172,11 @@ final class RailgunEngine: NSObject {
             readyWaiters = []
             return
         }
-        // A proof starting, a send handed over: Move's rows (prd §1728,
-        // §1700x). `mark` does nothing when no send of Move's is running.
+        // A proof starting, a send handed over: Move's rows. `mark` does nothing when no send of Move's is running.
         if line.hasPrefix("step "), let key = PrivateSendSteps.Key(rawValue: String(line.dropFirst(5))) {
             PrivateSendSteps.shared.mark(key, from: .railgun)
         }
-        // The scan's progress, for the waiting row (prd §1885).
+        // The scan's progress, for the waiting row.
         if line.hasPrefix("progress ") { RailgunSync.shared.heard(line) }
         // The page's lines name notes, amounts and addresses: a
         // sysdiagnose would tie this phone to a broadcast (security review
@@ -258,7 +257,7 @@ final class RailgunEngine: NSObject {
                        as: Wire.PreparedUnshield.self)
     }
 
-    // MARK: - Broadcasters (prd §1721 item 3)
+    // MARK: - Broadcasters
 
     /// Starts listening for Railgun's broadcasters over the relays and waits
     /// up to `waitMs` for a fee: the tokens they take, right now.
@@ -267,7 +266,7 @@ final class RailgunEngine: NSObject {
         return try await call(.broadcasters, Wire.Listen(waitMs: waitMs), as: Wire.Listening.self).tokens
     }
 
-    /// Tor up before Waku dials (prd §1725): libp2p gives a dial a few
+    /// Tor up before Waku dials: libp2p gives a dial a few
     /// seconds, and a circuit takes ~18 s on first use (measured on the
     /// simulator), so dials made while it connects time out and are not
     /// retried. Throws when Tor does not connect: nothing is sent another way.
@@ -293,7 +292,7 @@ final class RailgunEngine: NSObject {
                        as: Wire.Broadcasted.self)
     }
 
-    // MARK: - A private swap (prd §1875)
+    // MARK: - A private swap
 
     /// What the swap costs through a broadcaster that carries relay-adapt
     /// sends and takes `feeToken`; kept in the page for `broadcastSwap`.
@@ -314,7 +313,7 @@ final class RailgunEngine: NSObject {
         try await call(.prepareSwap, swap, as: Wire.PreparedSwap.self)
     }
 
-    // MARK: - A private send (prd §1877)
+    // MARK: - A private send
 
     func quoteTransfer(_ t: Wire.Transfer) async throws -> Wire.TransferQuote {
         try await relaysReady()
@@ -423,7 +422,7 @@ private final class RailgunEngineLog: NSObject, WKScriptMessageHandler {
     }
 }
 
-// MARK: - The relays' sockets (prd §1721 item 3)
+// MARK: - The relays' sockets
 
 /// Railgun's broadcasters are reached over Waku, which speaks only
 /// WebSocket. The page's `WebSocket` is a stand-in (`socket.js`) that posts
@@ -431,10 +430,10 @@ private final class RailgunEngineLog: NSObject, WKScriptMessageHandler {
 /// `NetworkReach` entry declares, records the host, and hands every frame
 /// back. The page itself can open no socket (its CSP names no host).
 ///
-/// **Through Tor (prd §1725).** On the phone every relay socket rides Tor,
+/// **Through Tor.** On the phone every relay socket rides Tor,
 /// on one circuit kept for the broadcasters, so the relays never learn this
 /// phone's address; where Tor does not connect the socket fails and nothing
-/// is sent, never a direct socket instead. The Mac has no Tor (§1495) and
+/// is sent, never a direct socket instead. The Mac has no Tor and
 /// connects directly, as its wallet reads do.
 @MainActor
 private final class RailgunEngineSocket: NSObject, WKScriptMessageHandler, URLSessionWebSocketDelegate {

@@ -1,7 +1,7 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi protocol-mark self-test — the SHIPPED rule for which protocol's mark
-# rides the corner of a wallet row's action glyph (prd §1685):
+# rides the corner of a wallet row's action glyph:
 #
 #   Casberi/Casberi/Model/ProtocolMark.swift
 #
@@ -128,23 +128,23 @@ guard "a swap's feed row asks the rule (it carries no direction)" "$BAND" \
   'return ProtocolMark\.mark\(counterparty: thing\.transferCounterparty'
 guard "the feed row's carried lead is the action glyph with the badge" "$BAND" \
   'case \.carried\(let mark\):'
-guard_absent "Lend's foot repeats no credit: the sentence says Aave (prd §1754)" "$LEND" 'Powered by Aave'
-# §1927: on the deck, the protocol is a fact (Through), as Earn's Aave is.
-# §1929: the sentence names the place ("to Privacy Pools"), so its receipt does not again.
-guard "the private send names Privacy Pools in its sentence (prd §1929)" "$PRIVATE" 'words: "Privacy Pools",'
-guard_absent "the private send's foot repeats no credit (prd §1927)" "$PRIVATE" 'Powered by Privacy Pools'
+guard_absent "Lend's foot repeats no credit: the sentence says Aave" "$LEND" 'Powered by Aave'
+# on the deck, the protocol is a fact (Through), as Earn's Aave is.
+# the sentence names the place ("to Privacy Pools"), so its receipt does not again.
+guard "the private send names Privacy Pools in its sentence" "$PRIVATE" 'words: "Privacy Pools",'
+guard_absent "the private send's foot repeats no credit" "$PRIVATE" 'Powered by Privacy Pools'
 guard "Move's mark door falls back to the rule" \
   "Casberi/Casberi/Screens/MoveSentence.swift" 'ProtocolMark\.mark\(forVenue: service\)'
-# No small mark on a Holdings row's second line (prd §1718, user: "even aave
+# No small mark on a Holdings row's second line (user: "even aave
 # itself is a token in reality so that can be confusing"): the words carry
 # the place, last — "Base · 5.1% · Aave", "Ethereum · 1.5% on Aave · Privacy Pools".
-guard_absent "a Lent row's line wears a small mark again (prd §1718)" "$LENT" 'ProtocolInlineMark\('
-guard_absent "a private row's line wears a small mark again (prd §1718)" "$HELD" 'ProtocolInlineMark\('
-# §2029: a lent row says its rate as the private rows do, "5.1% on Aave", and
-# the rate unread is the place alone (`lentRate`, §2046).
-guard "a Lent row's line ends on its place (Aave or Olla, prd §1970, §2029)" "$LENT" 'let line = Self\.lentRate\(m, lend: lend\) \?\? m\.placeName'
+guard_absent "a Lent row's line wears a small mark again" "$LENT" 'ProtocolInlineMark\('
+guard_absent "a private row's line wears a small mark again" "$HELD" 'ProtocolInlineMark\('
+# a lent row says its rate as the private rows do, "5.1% on Aave", and
+# the rate unread is the place alone (`lentRate`).
+guard "a Lent row's line ends on its place (Aave or Olla)" "$LENT" 'let line = Self\.lentRate\(m, lend: lend\) \?\? m\.placeName'
 guard "a private row's line ends on its place" "Casberi/Casberi/Model/PrivateMoneyStore.swift" '\[PrivateMoney\.network\(row\.chainId\), heldRate\(row\), PrivacyPoolsBridge\.sourceName\]'
-guard_absent "the rule never reads a title (§363)" "$MARK" '\.title'
+guard_absent "the rule never reads a title" "$MARK" '\.title'
 
 if (( fail )); then echo "protocol-mark self-test: FAILED"; exit 1; fi
 echo "protocol-mark self-test: ok"

@@ -2,7 +2,7 @@
 import Darwin
 import Foundation
 
-/// `-privacyEngineProbe <step>` — drives the Privacy Pools engine (prd §1540)
+/// `-privacyEngineProbe <step>` — drives the Privacy Pools engine
 /// headless on Sepolia and NSLogs `privacyEngine| <step> | <ms> | <detail>`
 /// with this app's memory footprint (the page's own memory is WebKit's
 /// web-content process, measured from outside).
@@ -93,7 +93,7 @@ enum PrivacyEngineProbe {
             let found = try await engine.discover()
             let balances = found.balances.map { "\($0.tokenId.prefix(8)) \($0.value)" }.joined(separator: ", ")
             log("discover", ms(t), "\(found.notes.count) notes · balance [\(balances)]")
-            // Checked against the chain through Kohaku's provider (prd §1569a).
+            // Checked against the chain through Kohaku's provider.
             let c = Date()
             let checked = try await engine.check(network: engine.network ?? .sepolia, notes: PrivateWatch.counted(found))
             let trees = checked.trees.sorted { $0.key < $1.key }

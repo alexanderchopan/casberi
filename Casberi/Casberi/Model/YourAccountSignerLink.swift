@@ -4,7 +4,7 @@ import Security
 import WalletConnectNetworking
 import WalletConnectSign
 
-/// **THE SIGNER'S SIGNATURE, FROM THE PERSON'S OWN WALLET (prd §1447 item 17).**
+/// **THE SIGNER'S SIGNATURE, FROM THE PERSON'S OWN WALLET.**
 ///
 /// When an operation needs both keys, the Signer (MetaMask, Rabby, any
 /// WalletConnect wallet) signs the SafeOp as typed data; before it becomes a
@@ -16,7 +16,7 @@ import WalletConnectSign
 ///   method, `eth_signTypedData_v4`, no events;
 /// - the settled session must name the Signer's address on that chain, or
 ///   nothing is asked;
-/// - **the session is KEPT for the next send (prd §1601, user: "it took me
+/// - **the session is KEPT for the next send (user: "it took me
 ///   ten minutes to send b/c i had to go back and forth")**: one chain, one
 ///   method, the Signer's own address, so a later send asks it again with no
 ///   scan and the wallet still asks the person each time. A session that is
@@ -35,13 +35,13 @@ enum YourAccountSignerLink {
         case refused(String)
         case malformedSignature
         /// The wallet's answer to the proof is not a signature by the
-        /// Signer's key (prd §1516): another key's, or a contract's.
+        /// Signer's key: another key's, or a contract's.
         case notProven
-        /// The wallet turned the connection down (prd §1601).
+        /// The wallet turned the connection down.
         case declined
-        /// A kept session the wallet no longer has (prd §1601).
+        /// A kept session the wallet no longer has.
         case gone
-        /// The person chose another wallet (prd §1644).
+        /// The person chose another wallet.
         case switched
     }
 
@@ -55,9 +55,9 @@ enum YourAccountSignerLink {
     /// the pairing link at once (a QR for a wallet on another device, a link
     /// for one on this phone); the answer is `r ‖ s ‖ v`, `v` 27 or 28.
     /// A session kept from an earlier send is asked first, with no scan:
-    /// `kept` gets the wallet's own door, if it named one (prd §1601).
+    /// `kept` gets the wallet's own door, if it named one.
     ///
-    /// **ANOTHER WALLET (prd §1644).** `switching` fires when the person
+    /// **ANOTHER WALLET.** `switching` fires when the person
     /// chooses another wallet: the session asked is let go and the same
     /// signature is asked over a fresh pairing, the ask never ending. How
     /// each other ending treats the session is `SignerSwitch.closes`: a
@@ -74,15 +74,15 @@ enum YourAccountSignerLink {
                 let pairing = try await connect(signer: signer, chainIds: [chainId], timeout: timeout, show: show)
                 // Connected: the code has done its work, so the sheet says to
                 // approve in the wallet, as for a kept session, with its door
-                // and Ask again (prd §1609). Its door is THIS session's: a wallet
+                // and Ask again. Its door is THIS session's: a wallet
                 // just let go may still be listed for the same address.
                 asked = (pairing, door(of: pairing.topic))
             }
             guard let (pairing, door) = asked else { throw Failure.unavailable }
             let sent = OSAllocatedUnfairLock(initialState: false)
             do {
-                // The request goes first, then the wallet is opened onto it
-                // (prd §1605): it is waiting there when the wallet comes up.
+                // The request goes first, then the wallet is opened onto it:
+                // it is waiting there when the wallet comes up.
                 return try await request(pairing, typedData: typedData, chainId: chainId, timeout: timeout,
                                          resend: resend, switching: switching,
                                          sent: { sent.withLock { $0 = true }; kept(door) })
@@ -97,7 +97,7 @@ enum YourAccountSignerLink {
         }
     }
 
-    /// **An app's sign-in, by your co-signer (prd §1700l).** For a page in
+    /// **An app's sign-in, by your co-signer.** For a page in
     /// Apps on Aztec's browser that takes only a plain key's signature: one
     /// `personal_sign` or `eth_signTypedData_v4` on Ethereum, over a pairing
     /// of its own that asks for that one method and is let go once answered,
@@ -105,8 +105,7 @@ enum YourAccountSignerLink {
     /// The answer must recover to `signer` over `digest`, or nothing goes
     /// back to the page. Once the wallet has connected, the request goes and
     /// `sent` gets the wallet's own door, so the wallet is opened onto it, and
-    /// each `resend` asks the same question again (as a send does, prd §1605,
-    /// §1609): a wallet left in the background misses a request.
+    /// each `resend` asks the same question again (as a send does): a wallet left in the background misses a request.
     static func signForApp(method appMethod: String, params: [String], digest: [UInt8], signer: String,
                            timeout: Duration = wait, resend: SignerSignal? = nil,
                            sent: @MainActor (URL?) -> Void = { _ in },
@@ -122,7 +121,7 @@ enum YourAccountSignerLink {
         return signature
     }
 
-    /// **An app's send, by your co-signer (prd §1700l item 9).** One
+    /// **An app's send, by your co-signer.** One
     /// `eth_sendTransaction` on Ethereum from the co-signer's address, over a
     /// pairing of its own as a sign-in's; the wallet shows the amount and
     /// sends it, and the answer must be a transaction hash.
@@ -178,7 +177,7 @@ enum YourAccountSignerLink {
 
     /// The wallet holding `signer`, from a session it settled before (the
     /// Signer's kept one, or any other naming that address): the co-signer's
-    /// wallet is opened onto a fresh pairing with no tap (prd §1700l item 12).
+    /// wallet is opened onto a fresh pairing with no tap.
     static func walletHolding(_ signer: String) -> SignerSwitch.Wallet? {
         guard WalletConnectBridge.isAvailable else { return nil }
         WalletConnectBridge.configureIfNeeded()
@@ -207,7 +206,7 @@ enum YourAccountSignerLink {
         return nil
     }
 
-    /// What a failed ask means for its session (prd §1644), or nil for an
+    /// What a failed ask means for its session, or nil for an
     /// answer (a refusal, a malformed signature) that leaves it as it is.
     /// A cancelled ask is the person's, whatever the request threw.
     private static func ending(_ error: Error, sent: Bool) -> SignerSwitch.End? {
@@ -221,7 +220,7 @@ enum YourAccountSignerLink {
     }
 
     /// A live session with `signer` on `chainId` that asks for this
-    /// signature and nothing else, and the wallet's own door (prd §1601).
+    /// signature and nothing else, and the wallet's own door.
     /// A watch-only session asks for nothing, and Receive's asks for a send,
     /// so neither is ever taken for this.
     static func keptSession(signer: String, chainId: Int) -> (Pairing, URL?)? {
@@ -273,13 +272,13 @@ enum YourAccountSignerLink {
         return uri
     }
 
-    /// **ONE SCAN FOR EVERY NETWORK (prd §1456).** One proposal naming every
+    /// **ONE SCAN FOR EVERY NETWORK.** One proposal naming every
     /// network the batch will ask on, one method; the settled session must
     /// name the Signer. Several requests then ride it, one per network.
-    /// With no Signer yet (choosing one at Create, prd §1457), the wallet's
+    /// With no Signer yet (choosing one at Create), the wallet's
     /// first address is the Signer — a key only once `prove` says so.
     /// `method` is the one thing the session may ask: a signature here, a
-    /// send for Receive › From another wallet (prd §1506).
+    /// send for Receive › From another wallet.
     static func connect(signer: String?, chainIds: [Int], method: String = method,
                         timeout: Duration = .seconds(300),
                         show: @MainActor (URL) -> Void) async throws -> Pairing {
@@ -328,7 +327,7 @@ enum YourAccountSignerLink {
         // Listened to before the request goes, so a tap is never missed.
         let resends = resend?.stream(), switches = switching?.stream()
         async let answer = answer(to: ids, topic: pairing.topic, timeout: timeout, switching: switches)
-        // **ASK AGAIN (prd §1609, user: "sometimes it doesn't fire w/
+        // **ASK AGAIN (user: "sometimes it doesn't fire w/
         // rainbow").** A wallet in the background can miss a request; the
         // same question is asked again on the same session, and whichever
         // asking it answers is the answer.
@@ -367,7 +366,7 @@ enum YourAccountSignerLink {
         }
     }
 
-    /// **The wallet holds the Signer's key (prd §1516).** One typed-data
+    /// **The wallet holds the Signer's key.** One typed-data
     /// signature over the account, the key and a fresh challenge, which must
     /// recover to `pairing.signer`; asked on Base when the wallet agreed to
     /// it. Throws `.notProven` for any other answer.
@@ -393,7 +392,7 @@ enum YourAccountSignerLink {
 
     /// The session torn down, answered or not, once more after a second if
     /// the relay refused: a wallet let go that stays listed is the one the
-    /// next send asks again (prd §1644).
+    /// next send asks again.
     static func close(_ pairing: Pairing) {
         Task.detached {
             if (try? await WalletConnectBridge.tearDown(topic: pairing.topic)) != nil { return }
@@ -445,7 +444,7 @@ enum YourAccountSignerLink {
         return nil
     }
 
-    /// Every id one question was asked under (prd §1609): an Ask again is a
+    /// Every id one question was asked under: an Ask again is a
     /// new request with a new id, and the answer to any of them is the answer.
     final class Asked: @unchecked Sendable {
         private let lock = NSLock()
@@ -458,9 +457,8 @@ enum YourAccountSignerLink {
     enum Answer { case answered(RPCResult), gone, switched, none }
 
     /// The wallet's answer to `id`; `.gone` the moment the wallet deletes
-    /// the session `topic` (prd §1601), `.none` once `timeout` passes or the
-    /// task is cancelled; `.switched` when the person chooses another wallet
-    /// (prd §1644).
+    /// the session `topic`, `.none` once `timeout` passes or the
+    /// task is cancelled; `.switched` when the person chooses another wallet.
     static func answer(to ids: Asked, topic: String?, timeout: Duration,
                        switching: AsyncStream<Void>? = nil) async -> Answer {
         await withTaskGroup(of: Answer.self) { group in
@@ -499,7 +497,7 @@ enum YourAccountSignerLink {
     enum Settlement { case settled(Session), declined, none }
 
     /// The session the wallet settles, or `.declined` the moment it turns
-    /// the proposal on `pairingTopic` down (prd §1601: a refusal used to be
+    /// the proposal on `pairingTopic` down (a refusal used to be
     /// waited out for the whole five minutes).
     static func settlement(of pairingTopic: String, timeout: Duration) async -> Settlement {
         await withTaskGroup(of: Settlement.self) { group in

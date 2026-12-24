@@ -2,7 +2,7 @@ import Foundation
 import SwiftData
 import CryptoKit
 
-/// App Store Connect (2026-08-06, prd §323) — what Apple did to your app,
+/// App Store Connect (2026-08-06) — what Apple did to your app,
 /// beside what Stripe did to your money and what Sentry did to your crashes.
 ///
 /// This is the seat for the half of shipping that happens on somebody else's
@@ -29,7 +29,7 @@ import CryptoKit
 /// ## What deliberately does NOT land
 ///
 /// Downloads, impressions, conversion rate, crash counts. All tallies, all
-/// forbidden by the module doctrine (§216) for the reason PostHog taught: a
+/// forbidden by the module doctrine for the reason PostHog taught: a
 /// number that moves every day is a STATE, and a state updates in place or it
 /// buries the feed. The Analytics API is a request-then-poll job, not a GET
 /// that returns news, and stays out.
@@ -40,7 +40,7 @@ import CryptoKit
 ///
 /// A version moving to WAITING_FOR_REVIEW does not land either, nor one you
 /// rejected yourself: those are YOUR acts, and you were standing there. The
-/// same test that keeps an Apple Wallet charge quiet (§313 — your bank already
+/// same test that keeps an Apple Wallet charge quiet (your bank already
 /// told you) keeps your own submit quiet here.
 ///
 /// ## Read-only is by CONDUCT, and this is the weakest grade in the catalog
@@ -371,7 +371,7 @@ enum ASCVersionState: String, CaseIterable {
     case readyForDistribution        = "READY_FOR_DISTRIBUTION"
     case readyForSale                = "READY_FOR_SALE"
     // The 20th value of Apple's `AppStoreVersionState`, missed until the enum
-    // was diffed against the spec (2026-09-20, prd §849). Without it `parse`
+    // was diffed against the spec (2026-09-20). Without it `parse`
     // returned nil and `versionThing`'s guard dropped the row — a release going
     // live for pre-order customers, silently absent. Only reachable through the
     // deprecated `appStoreState` fallback, since `AppVersionState` has no
@@ -398,7 +398,7 @@ enum ASCVersionState: String, CaseIterable {
     ///     you nothing. This is §313's rule (a charge your bank already pushed
     ///     you never notifies) applied to release management.
     ///   • **It is transient.** PROCESSING_* resolves itself in minutes and
-    ///     would land a row that is stale before you read it (§216).
+    ///     would land a row that is stale before you read it.
     ///   • **It is bookkeeping.** REPLACED_WITH_NEW_VERSION is what happens to
     ///     the old row when the new one ships — the shipping is the news, and
     ///     this is its shadow.
@@ -420,7 +420,7 @@ enum ASCVersionState: String, CaseIterable {
                                           String(localized: "Live on the App Store")
         // Its OWN clause, not folded in with the two above: a pre-order is
         // buyable and not yet installable, and saying "Live on the App Store"
-        // about it would overclaim (§83).
+        // about it would overclaim.
         case .preorderReadyForSale:       String(localized: "Live for pre-order")
         // The four verdicts you need to see, and the reason the clause LEADS.
         case .rejected:                   String(localized: "Rejected")
@@ -515,7 +515,7 @@ enum ASCBuildState: String {
 // MARK: - Shaping
 
 /// Every title this bridge writes, and nothing else — pure, so the harness can
-/// hold it to the one ruling that matters here (§303): `IngestSupport.titleLine`
+/// hold it to the one ruling that matters here: `IngestSupport.titleLine`
 /// clamps at 80 characters, so anything parked at the END of a title is what
 /// the clamp eats. A rejection reading as a success is the fake status §83
 /// bans, so the verdict LEADS every row it appears on.
@@ -524,7 +524,7 @@ enum ASCShape {
     static let source = "App Store Connect"
 
     /// `"Casberi 1.4 — Rejected"`: the version is the object, the verdict its
-    /// qualifier on the line (`TitleSeam`, prd §915). §303's reason for
+    /// qualifier on the line (`TitleSeam`). §303's reason for
     /// leading with the verdict — the 80-character clamp ate a trailing one —
     /// is kept by `join`, which clamps the NAME so the verdict is whole.
     static func versionTitle(app: String, version: String, state: ASCVersionState) -> String {
@@ -533,7 +533,7 @@ enum ASCShape {
         return TitleSeam.join(name, verdict)
     }
 
-    /// `"Crashes on launch — ★★☆☆☆ · Casberi"` (`TitleSeam`, prd §915): the
+    /// `"Crashes on launch — ★★☆☆☆ · Casberi"` (`TitleSeam`): the
     /// review's own words are the object, the rating and the app its
     /// qualifier on the line. The whole point of a review row is which ones
     /// are bad, and `join` clamps the words rather than the stars, so a
@@ -557,7 +557,7 @@ enum ASCShape {
              + String(repeating: "☆", count: 5 - rating)
     }
 
-    /// `"Casberi build 267 — Ready to test"` (`TitleSeam`, §915).
+    /// `"Casberi build 267 — Ready to test"` (`TitleSeam`).
     static func buildTitle(app: String, build: String, state: ASCBuildState) -> String {
         TitleSeam.join(buildLabel(app: app, build: build), state.clause)
     }
@@ -620,7 +620,7 @@ enum ASCShape {
         return nil
     }
 
-    /// The build's own TestFlight page (prd §912) — the id is in hand on
+    /// The build's own TestFlight page — the id is in hand on
     /// every build row, so the door is the build, not the list it sits in.
     static func buildURL(appID: String, buildID: String) -> String {
         "https://appstoreconnect.apple.com/apps/\(appID)/testflight/ios/\(buildID)"
@@ -637,7 +637,7 @@ enum ASCShape {
 /// sync of an account with six shipped versions would land six "Live on the
 /// App Store" rows dated today — pure backfill wearing news, which is exactly
 /// the bug `HyperliquidDeFi.sync` shipped and had to be fixed for.
-/// WHERE ONE APP STANDS RIGHT NOW — the state half of this bridge (§216), and
+/// WHERE ONE APP STANDS RIGHT NOW — the state half of this bridge, and
 /// the thing the feed rows structurally cannot say.
 ///
 /// A row is an event: "Rejected · Casberi 1.4" is true forever and answers a
@@ -783,7 +783,7 @@ enum ASCFetch {
     }
 
     /// The TOP-LEVEL builds collection filtered to one app — **not**
-    /// `/apps/{id}/builds` (fixed 2026-09-20, prd §849).
+    /// `/apps/{id}/builds` (fixed 2026-09-20).
     ///
     /// The relationship route accepts exactly two parameters, `fields[builds]`
     /// and `limit`; Apple's own OpenAPI spec (4.4.1) lists no `sort` on it, and
@@ -910,7 +910,7 @@ enum ASCIngest {
                 await (versionTask, reviewTask, buildTask)
 
             // The app's OWN icon, off the newest build's `iconAssetToken`
-            // (prd §714) — the one picture a rejection can honestly wear on
+            // — the one picture a rejection can honestly wear on
             // the lock screen. Opportunistic: absent on an account whose key
             // cannot read builds, and then the version row carries none.
             let icon = ASCShape.appIcon(buildRows ?? [])
@@ -939,7 +939,7 @@ enum ASCIngest {
             // head's runway shows the whole shelf.
             //
             // **Which one is newest is decided HERE, not by the server**
-            // (2026-09-20, prd §849). This used to read "the read is
+            // (2026-09-20). This used to read "the read is
             // `sort=-uploadedDate`, so index 0 is it" — and that sort was being
             // rejected with a 400, so the array was empty and the sentence was
             // never tested. It is the same reasoning `standingFor` already
@@ -1037,7 +1037,7 @@ enum ASCIngest {
             sourceRef: "asc:version:\(id):\(state.rawValue)"
         )
         // NO RELEASE NOTES, and that is now a decision rather than a hope
-        // (2026-09-20, prd §849). This read `attributes["releaseNotes"]`
+        // (2026-09-20). This read `attributes["releaseNotes"]`
         // "opportunistically", justified by a comment claiming Apple serves it
         // beside the state on some accounts — "one payload, two shapes in the
         // wild", borrowed from the genuine `appVersionState`/`appStoreState`

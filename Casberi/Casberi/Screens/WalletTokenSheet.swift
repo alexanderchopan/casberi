@@ -1,17 +1,17 @@
 import SwiftUI
 
-/// **ONE TOKEN, WHERE IT IS (prd §1670).** Holdings sums a symbol across every
+/// **ONE TOKEN, WHERE IT IS.** Holdings sums a symbol across every
 /// network and place; a tap on its row opens this sheet, which takes the sum
 /// apart under one heading per kind of place, never mixed (user, 2026-11-02:
 /// "you are mixing chains and places"): Networks (its contracts summed across
 /// your wallets), then Accounts, each biggest first. Every token
 /// opens here, so a tap never lands on the whole list ("a user may want to see
 /// just that token"); the Tokens door and See all open the list. Its price
-/// chart stands under the total (prd §1672).
+/// chart stands under the total.
 struct WalletTokenSheet: View {
     let position: WalletPortfolio.Position
-    /// Opens Move with this token picked (prd §1684): the sheet closes first,
-    /// one sheet at a time (§872).
+    /// Opens Move with this token picked: the sheet closes first,
+    /// one sheet at a time.
     let move: (MoveSentence.Draft) -> Void
     /// One of its moves, opened as its own sheet.
     let open: (Thing) -> Void
@@ -41,7 +41,7 @@ struct WalletTokenSheet: View {
 
     /// What kind of place holds it, in the order the sheet lists them: on a
     /// network, or in an ACCOUNT someone else holds for you — a bank, an
-    /// exchange, Wise, an app — one word for all (prd §1670, user: "is Wise a
+    /// exchange, Wise, an app — one word for all (user: "is Wise a
     /// bank? Maybe we just create one generic word for all").
     enum Kind: Int, CaseIterable {
         case network, privately, wallet, account
@@ -140,7 +140,7 @@ struct WalletTokenSheet: View {
         let amount = mine.map { m in m.contains { $0.counted && $0.amount == nil } ? nil
             : m.filter(\.counted).reduce(0) { $0 + ($1.amount ?? 0) } } ?? position.amount
         let lone = groups.count == 1 && groups[0].1.count == 1 ? groups[0].1[0].name : nil
-        // **ACT WHERE YOU LOOK (prd §1684):** what your account holds of it
+        // **ACT WHERE YOU LOOK:** what your account holds of it
         // sends or swaps from here, Move's sentence filled in on the network
         // you hold most of it on; nothing for a token only a followed wallet,
         // an exchange or an app holds.
@@ -164,7 +164,7 @@ struct WalletTokenSheet: View {
             if lone == nil {
                 ForEach(groups, id: \.0) { kind, rows in
                     VStack(alignment: .leading, spacing: 0) {
-                        // Named only where two kinds would mix (prd §1670).
+                        // Named only where two kinds would mix.
                         if groups.count > 1 {
                             Text(verbatim: kind.title).dsText(.heading20).foregroundStyle(DS.textPrimary)
                                 .frame(minHeight: MoveReceipt.factHeight)

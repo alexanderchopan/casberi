@@ -56,7 +56,7 @@ struct ProjectDetailScreen: View {
                 // Header card — paints at once from what the tile knew.
                 header
 
-                // The composition paints under the header (record, §5).
+                // The composition paints under the header (record).
                 GenRender(id: "root", els: stream.els)
             }
             .padding(.top, ShellMetrics.topInset)
@@ -67,7 +67,7 @@ struct ProjectDetailScreen: View {
         .dsPageBackground()
         .dsSoftScrollEdges()
         .navigationBarTitleDisplayMode(.inline)
-        // Paint the whole composition at once — a record, not a stream (§5).
+        // Paint the whole composition at once — a record, not a stream.
         // This screen is a zoom-transition DESTINATION (HomeScreen pushes it
         // with .navigationTransition(.zoom)). Streaming gen content under a zoom
         // transition HANGS THE MAIN THREAD: each typewriter tick mutates `els`,

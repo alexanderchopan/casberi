@@ -1,6 +1,6 @@
 import Foundation
 
-/// **SWEEP (prd §1537).** Move's fifth verb: every token on one network worth
+/// **SWEEP.** Move's fifth verb: every token on one network worth
 /// less than $1 (or $5, the round-ups choice), swapped for ETH in ONE
 /// transaction and one Face ID (user, 2026-10-26: "default to 1$ but give
 /// user option to set to 5$. just like we do roundups. one faceid. … it needs
@@ -8,7 +8,7 @@ import Foundation
 ///
 /// This file picks what is swept and what stays, and why; the swaps are
 /// Move's own (`YourAccountChain.Swap`), quoted off the pools themselves
-/// (Uniswap, and Aerodrome on Base, prd §1539) and signed through
+/// (Uniswap, and Aerodrome on Base) and signed through
 /// `YourAccountChain.transact`, which simulates the whole batch before Face
 /// ID and refuses it unless every swap pays its minimum. Pure: amounts are
 /// base-unit decimal strings, so `dust-sweep-selftest.sh` reads it with no
@@ -92,7 +92,7 @@ enum DustSweep {
     private static let underKey = "yourAccount.sweep.under"
 
     /// $1 or $5; $1 until you pick. The demo's line is the default and never
-    /// written (§1475).
+    /// written.
     static var under: Int {
         get {
             if YourAccountDemo.isOn { return defaultUnder }

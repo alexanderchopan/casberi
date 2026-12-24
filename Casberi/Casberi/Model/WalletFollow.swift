@@ -1,7 +1,7 @@
 import Foundation
 
 /// What a typed follow target stands for — the ONE spelling the Wallet's two
-/// follow doors share (prd §1090): the account page's field
+/// follow doors share: the account page's field
 /// (`WalletWatchField`) and the room's Follow tray (`WalletFollowSheet`).
 ///
 /// Resolving is pure: it never turns a chain on. The chain a target needs
@@ -14,7 +14,7 @@ enum WalletFollow {
         let address: String
         /// The name the person typed, or World's username — the book's label.
         let label: String
-        /// The chain a follow of this target keeps on (§788, §802, a `.sol` name).
+        /// The chain a follow of this target keeps on (a `.sol` name).
         let chain: String?
         /// World App's spelling of the username, when that is what resolved.
         var worldAppName: String? = nil
@@ -34,7 +34,7 @@ enum WalletFollow {
             switch await WorldAppDeFi.holder(ofUsername: name) {
             case .found(let holder):
                 // A World App wallet keeps its money on World Chain; the chain
-                // is on by default (§788), and this keeps it on for somebody
+                // is on by default, and this keeps it on for somebody
                 // who switched it off, as a `.sol` name does for Solana.
                 return .found(Target(address: holder.address, label: holder.name,
                                      chain: "worldchain-mainnet", worldAppName: holder.name))
@@ -64,7 +64,7 @@ enum WalletFollow {
                                  chain: family == .sns ? "solana-mainnet" : nil))
         }
         if let refusal = TronAddress.refusal(input) { return .missed(refusal) }
-        // A Bitcoin wallet's key (prd §1097) follows like an address; a private
+        // A Bitcoin wallet's key follows like an address; a private
         // key, a multisig or a testnet key says why it can't, instead of nothing.
         if let refusal = BitcoinHD.refusal(input) { return .missed(refusal) }
         if BitcoinHD.isWallet(input) {

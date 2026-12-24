@@ -1,9 +1,9 @@
 import Foundation
 
-/// **YOUR ACCOUNT'S SWAP, STRAIGHT TO THE EXCHANGES (prd §1539, §1542;
+/// **YOUR ACCOUNT'S SWAP, STRAIGHT TO THE EXCHANGES (§1542;
 /// replacing §1440's Relay).** No middleman: the phone asks every pool it
 /// knows on the network itself — Uniswap v3 on Base, Ethereum and Robinhood
-/// Chain; Uniswap v4 on Ethereum (§1678); Aerodrome's Slipstream and v2 pools
+/// Chain; Uniswap v4 on Ethereum; Aerodrome's Slipstream and v2 pools
 /// on Base; Sushi on Robinhood — through the account's
 /// own node, takes the best output, and writes the swap's calls itself. The
 /// account signs those calls in its own operation, beside any sends, so Add
@@ -38,7 +38,7 @@ enum YourAccountSwap {
     typealias Op = YourAccountOp
 
     /// Relay's word for the network's own coin, still spoken by Receive from
-    /// another network (§1453, §1470), which Relay carries.
+    /// another network, which Relay carries.
     static let native = "0x0000000000000000000000000000000000000000"
 
     static func currency(_ token: Op.Token) -> String {
@@ -59,7 +59,7 @@ enum YourAccountSwap {
         /// same call as Uniswap's), swapped through Sushi's RedSnwapper
         /// handing the tokens to its RouteProcessor (`Venue.executor`).
         case sushi
-        /// Uniswap v4 (prd §1678, §1680): V4Quoter and the Universal Router;
+        /// Uniswap v4: V4Quoter and the Universal Router;
         /// a pool is one of the venue's pinned keys (`Venue.pools`), the step
         /// its index. Its pools hold ETH itself, never WETH (`Venue.wethIsETH`),
         /// and the router is handed what it sells rather than approved.
@@ -70,7 +70,7 @@ enum YourAccountSwap {
     /// its hook (the zero address for none), and its two tokens as the pool
     /// names them (ETH the zero address) — nil for a standard key, asked
     /// for every pair; a measured key is asked for its own pair only
-    /// (`scripts/uniswap-v4-pools.py`, prd §1680).
+    /// (`scripts/uniswap-v4-pools.py`).
     struct V4Pool: Equatable, Hashable, Sendable {
         let fee: Int
         let tickSpacing: Int
@@ -171,14 +171,14 @@ enum YourAccountSwap {
     ///
     /// Uniswap v4 from Uniswap's deployments page ("v4 Base deployments":
     /// PoolManager 0x498581ff…, V4Quoter 0x0d5e0f97…, UniversalRouter
-    /// 0x6ff5693b…), each one's `poolManager()` read on chain (prd §1680).
+    /// 0x6ff5693b…), each one's `poolManager()` read on chain.
     /// Its pools that hold money and are not a standard key are measured
     /// (`baseV4Pools`); a pool of WETH itself (Base's launchpad coins pair
     /// with it, not ETH) is not asked, since v4 here swaps ETH.
     ///
     /// Slippage 0.5%: Base's sequencer orders by fee, not by a public
     /// mempool's bidding, and measured direct quotes sat within 0.12% of
-    /// each other (prd §1539).
+    /// each other.
     static let base = Book(
         chainId: 8453,
         weth: "0x4200000000000000000000000000000000000006",
@@ -244,8 +244,8 @@ enum YourAccountSwap {
                              V4Pool(fee: 3000, tickSpacing: 60), V4Pool(fee: 10000, tickSpacing: 200)]
 
     /// Ethereum's v4 pools: the standard four, then AZTEC/ETH's key (read off
-    /// the PoolManager's `Initialize` for pool 0xce2899b1…, prd §1678), then
-    /// the rest measured (prd §1680).
+    /// the PoolManager's `Initialize` for pool 0xce2899b1…), then
+    /// the rest measured.
     static let ethereumV4Pools = v4Standard + [
         V4Pool(fee: 500, tickSpacing: 10, hooks: "0xd53006d1e3110fd319a79aeec4c527a0d265e080",
                pair: [native, "0xa27ec0006e59f245217ff08cd52a7e8b169e62d2"]),  // AZTEC / ETH 0.05%
@@ -297,12 +297,12 @@ enum YourAccountSwap {
                pair: ["0x2260fac5e5542a773aa44fbcfedf7c193bc2c599", "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"]),  // WBTC / wstETH 0.25%, $2,606,497
         V4Pool(fee: 250, tickSpacing: 3,
                pair: ["0x1abaea1f7c830bd89acc67ec4af516284b1bc33c", "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"]),  // EUROC / USDC 0.025%, $529,408
-        // TAC, Tacit's token (prd §1971 item 17, user: "we really need to
+        // TAC, Tacit's token (user: "we really need to
         // find a way you can swap for it too"): pinned under the measuring
         // floor on purpose, because the app reads a Tacit account. Its key
         // read off the PoolManager's `Initialize` for pool 0x6104d61f… on
         // 2026-11-24, hashed back to the id and quoted. A 4.8% fee and about
-        // $42K: a swap of any size says how far it moves the price (§1682).
+        // $42K: a swap of any size says how far it moves the price.
         // Added at the end of the list then, so no pinned pool's step moved.
         V4Pool(fee: 48000, tickSpacing: 960,
                pair: [native, "0xa1313eb9f3a445606d9583bcac3ebeb56a858279"]),  // TAC / ETH 4.8%, $42,310
@@ -342,8 +342,8 @@ enum YourAccountSwap {
     ///
     /// Uniswap v4 from Uniswap's deployments page ("v4 Robinhood Chain
     /// deployments": PoolManager 0x8366a39c…, Quoter 0x8dc178ef…,
-    /// UniversalRouter 0x88767899…), each one's `poolManager()` read on chain
-    /// (prd §1680). Most of the network's money is v4 (PONS/USDG ~$66M,
+    /// UniversalRouter 0x88767899…), each one's `poolManager()` read on chain.
+    /// Most of the network's money is v4 (PONS/USDG ~$66M,
     /// ETH/USDG ~$16M, MOW and BLORB ~$10M each, measured 2026-11-03), most
     /// of it behind hooks; its router takes the newer encoding (`hopSlippage`).
     static let robinhood = Book(
@@ -366,7 +366,7 @@ enum YourAccountSwap {
         slippageBps: 50)
 
 
-    // MARK: - Uniswap v4's measured pools (prd §1680)
+    // MARK: - Uniswap v4's measured pools
     //
     // Written by `scripts/uniswap-v4-pools.py` on 2026-11-03: every v4 pool
     // holding at least $500K whose key is not standard, its key read off the
@@ -443,7 +443,7 @@ enum YourAccountSwap {
     static func book(_ chainId: Int) -> Book? { books.first { $0.chainId == chainId } }
 
     /// Where the account swaps: every live network it is on (Base, Ethereum,
-    /// Robinhood Chain, prd §1454), so send, receive and swap arrive
+    /// Robinhood Chain), so send, receive and swap arrive
     /// together. Never a test network.
     static func supported(_ network: Op.Network) -> Bool {
         !network.isTest && book(network.chainId) != nil
@@ -761,16 +761,16 @@ enum YourAccountSwap {
         /// The pools it goes through; nil for the demo's estimate.
         let route: Route?
         /// The calls that do it: an exact approval, then one router call.
-        /// To another network (prd §1555): the swap's calls, if anything is
+        /// To another network: the swap's calls, if anything is
         /// swapped first, then the crossing's.
         let calls: [Call]
         /// The crossing, for a swap whose token is on another network: what
-        /// `buyAmount` arrives through, and Across's terms (prd §1555).
+        /// `buyAmount` arrives through, and Across's terms.
         var across: YourAccountAcross.Leg? = nil
         /// WETH and ETH on one network: the network's own WETH contract,
-        /// one for one, no pool (prd §1559).
+        /// one for one, no pool.
         var wrap: Wrap? = nil
-        /// How far this swap moves its pools' price (prd §1682): 0.064 for
+        /// How far this swap moves its pools' price: 0.064 for
         /// 6.4%; nil where it could not be read.
         var impact: Double? = nil
         /// How far under DeFiLlama's price the pools pay, past the fees and
@@ -781,11 +781,11 @@ enum YourAccountSwap {
         var exchange: String? { route?.venue.exchange }
     }
 
-    // MARK: - WETH and ETH, one for one (prd §1559)
+    // MARK: - WETH and ETH, one for one
 
     /// **WETH IS ETH, WRAPPED.** No pool trades a token for itself, so WETH
     /// for ETH found no route ("No pool … swaps WETH for ETH") and a refund
-    /// that came back as WETH (§1556) could not be ETH again. Now it is one
+    /// that came back as WETH could not be ETH again. Now it is one
     /// for one, exactly what is sold, no fee but the network's:
     ///
     /// - **ETH for WETH** is the network's WETH's own `deposit()`, the amount
@@ -1042,7 +1042,7 @@ enum YourAccountSwap {
 
     /// **NOTHING SIGNED BUT WHAT THESE RULES ALLOW.** The quote's calls, if
     /// every one is a router pinned for `chainId`, the sold token's exact
-    /// approval to one, or (Uniswap v4, prd §1678) the sold token's exact
+    /// approval to one, or (Uniswap v4) the sold token's exact
     /// hand-over to a pinned v4 router just before it swaps; ETH leaves only
     /// when ETH is sold and only the amount sold, and there is exactly one
     /// swap; nil otherwise. An `approve` is returned apart, so a batch can
@@ -1175,7 +1175,7 @@ enum YourAccountSwap {
         return a
     }
 
-    // MARK: - How far a swap moves the price (prd §1682)
+    // MARK: - How far a swap moves the price
 
     /// **THE PRICE IT MOVES.** A thin pool fills, and the swap pays for its
     /// thinness in a worse rate than the pool's own price (the AZTEC swap
@@ -1214,7 +1214,7 @@ enum YourAccountSwap {
 
     // MARK: - In words
 
-    /// **A POOL FEE, ROUNDED FOR READING (user, 2026-10-26, prd §1545).**
+    /// **A POOL FEE, ROUNDED FOR READING (user, 2026-10-26).**
     /// Millionths as a percentage to at most two places, trailing zeros
     /// trimmed: 3000 → "0.3%", 500 → "0.05%", 773 → "0.08%", 10000 → "1%";
     /// anything below a hundredth of a percent reads "under 0.01%" (80, a
@@ -1243,7 +1243,7 @@ enum YourAccountSwap {
     /// "On Uniswap"
     static func on(_ exchange: String) -> String { String(localized: "On \(exchange)") }
 
-    /// **THE EXCHANGE THAT DID IT (user ruling, prd §1539).** "On Uniswap ·
+    /// **THE EXCHANGE THAT DID IT (user ruling).** "On Uniswap ·
     /// 0.05% pool fee"; through two pools, "On Aerodrome · under 0.01% and 0.3%
     /// pool fees"; the exchange alone when the fees could not be read. The
     /// pool fee is part of the price: there is no middleman's fee to add.
@@ -1256,7 +1256,7 @@ enum YourAccountSwap {
         return String(localized: "On \(name) · \(list) pool fees")
     }
 
-    /// **A DETAILS ROW'S VALUE FITS ONE LINE (user, 2026-10-26, prd §1556).**
+    /// **A DETAILS ROW'S VALUE FITS ONE LINE (user, 2026-10-26).**
     /// The exchange and its pools' fees, nothing else: "Uniswap · 0.01%",
     /// "Aerodrome · 0.05% + 0.3%", the exchange alone when the fees could not
     /// be read. The row's name ("Swaps", "Round-up") says what it is.
@@ -1276,7 +1276,7 @@ enum YourAccountSwap {
     }
 
     /// Each exchange the routes pass through, once, in order: the names
-    /// `credit` says and whose marks lead its line (prd §1675).
+    /// `credit` says and whose marks lead its line.
     static func exchanges(_ routes: [Route]) -> [String] {
         var names: [String] = []
         for r in routes where !names.contains(r.venue.exchange) { names.append(r.venue.exchange) }

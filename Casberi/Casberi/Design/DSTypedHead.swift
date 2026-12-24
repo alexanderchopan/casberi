@@ -14,7 +14,7 @@ import SwiftUI
 struct DSTypedHead: View {
     var caption: String? = nil
     let figure: String
-    /// The figure's ink: gain or loss where the figure is a change (§936).
+    /// The figure's ink: gain or loss where the figure is a change.
     var ink: Color = DS.textPrimary
     var line: String? = nil
 

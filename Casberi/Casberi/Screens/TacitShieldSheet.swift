@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// MAKE TAC PRIVATE, AS A SEND (prd §1971 item 20; the canvas "Make TAC
+/// MAKE TAC PRIVATE, AS A SEND (the canvas "Make TAC
 /// private, quieter", user: "Build it").
 ///
 /// Send's own rows, every fact a row with a figure, no sentences: To Tacit,
@@ -20,10 +20,10 @@ struct TacitShieldSheet: View {
     /// The TAC a swap just bought (`TacitAfterSwap`), and the amount it filled in.
     @State private var wanted: String?
     @State private var filled = ""
-    /// Drawn inside Move, over Send's sentence (prd §1976), not as a sheet:
+    /// Drawn inside Move, over Send's sentence, not as a sheet:
     /// its foot leads with Move's way back, and Done goes back to Move.
     var leave: (() -> Void)? = nil
-    /// Opened from Earn: Earn · Deposit · Withdraw in the title's place (prd §2005).
+    /// Opened from Earn: Earn · Deposit · Withdraw in the title's place.
     var header: AnyView? = nil
 
     private var coSigner: String? { YourAccountFacts.coSigners.first }
@@ -39,11 +39,11 @@ struct TacitShieldSheet: View {
 
     @Environment(\.moveBack) private var moveBack
     @Environment(\.makesPrivate) private var makesPrivate
-    /// The step whose list or keys stand in the deck (prd §1931).
+    /// The step whose list or keys stand in the deck.
     @State private var open: Open? = .amount
     private enum Open { case amount, from }
 
-    /// **MOVE'S DECK, AS RAILGUN'S (prd §1983, §1927):** To, From, Token and
+    /// **MOVE'S DECK, AS RAILGUN'S:** To, From, Token and
     /// Amount as the sentence's chips, the amount on Move's own keys, then
     /// the receipt; while it goes, its steps.
     var body: some View {
@@ -89,10 +89,10 @@ struct TacitShieldSheet: View {
         }
         // The shared steps follow the shield's own (2026-11-27).
         .onChange(of: shield.step) { _, now in follow(now) }
-        // In Move's tray the send goes behind it (prd §2003).
+        // In Move's tray the send goes behind it.
         .onAppear { shield.onAway = chrome.moveTray ? { chrome.moveTray = false } : nil }
         // Its proof done behind the sheet, the page comes back by itself
-        // while you are in Casberi with Move closed (prd §2008).
+        // while you are in Casberi with Move closed.
         .onAppear {
             let chrome = chrome
             TacitShield.onReadyToSign = {
@@ -103,7 +103,7 @@ struct TacitShieldSheet: View {
             }
         }
         // Opens empty, as every Move page does: Max is a key (2026-11-27).
-        // After a swap that bought TAC it opens on what you bought (prd §2069).
+        // After a swap that bought TAC it opens on what you bought.
         .onAppear {
             shield.reset()
             wanted = TacitAfterSwap.opening
@@ -114,7 +114,7 @@ struct TacitShieldSheet: View {
         #if DEBUG || TESTS
         .task { if let f = PhoneTests.take(), let a = f.amount { amount = a; source = .account; open = nil } }
         #endif
-        // The rate the receipt says (prd §2004), read once an hour.
+        // The rate the receipt says, read once an hour.
         .task { await TacitAccount.shared.readChainYield() }
         // Ethereum's gas, for the fee in dollars (2026-11-27).
         .task { await TacitAccount.shared.readGasPrice() }
@@ -219,7 +219,7 @@ struct TacitShieldSheet: View {
     @ViewBuilder private var receipt: some View {
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
             MoveDeckFacts(title: String(localized: "This send"), facts: [
-                // What lands leads, as a swap's does (prd §2065).
+                // What lands leads, as a swap's does.
                 // What is not yet quoted is left out, never drawn as a dash.
                 arrivesWords.map { MoveDeckFacts.Fact(name: String(localized: "You get"), value: $0, lead: .token("TAC")) },
                 feeWords.map { MoveDeckFacts.Fact(name: String(localized: "Fee"), value: $0, lead: .symbol("dollarsign")) },
@@ -249,7 +249,7 @@ struct TacitShieldSheet: View {
         amount = Self.maxText(held)
     }
 
-    /// **FEE AND YOU GET AGREE (prd §1988 item 5).** Both ways prove the same
+    /// **FEE AND YOU GET AGREE.** Both ways prove the same
     /// deposit (`shieldProve`), and the chain takes its fee from its shares
     /// either way: `arrives` is the amount less `quote.fee`. So the Fee says
     /// that cut on both. From your wallet the leader's sweep fee is paid on
@@ -270,15 +270,15 @@ struct TacitShieldSheet: View {
         return account.feeCost(tac: tac)?.amount ?? Self.tacText(tac)
     }
 
-    /// **WHAT IT EARNS (prd §2004; user: "add the rate to tacit's make
+    /// **WHAT IT EARNS (user: "add the rate to tacit's make
     /// private sheet too").** What a share of the Tacit chain earned, as
-    /// Olla's says it (§1970), and what a year of it would add to what
+    /// Olla's says it, and what a year of it would add to what
     /// arrives at that rate: figures, never a promise.
     private var earnFacts: [MoveDeckFacts.Fact] {
         guard let r = account.reading, let rate = account.earnRateOver(r), let pct = AaveLend.rateOnly(rate.apy) else { return [] }
         var out: [MoveDeckFacts.Fact] = [
             .init(name: String(localized: "Earned"), value: String(localized: "\(pct) a year · last \(rate.days) days"), lead: .none),
-            // How it comes back, as Aave's and Olla's say (prd §2005):
+            // How it comes back, as Aave's and Olla's say:
             // back to public lands in a few minutes (`TacitOutSheet`).
             .init(name: String(localized: "Take back"), value: String(localized: "any time, in a few minutes"), lead: .none),
         ]
@@ -347,7 +347,7 @@ struct TacitShieldSheet: View {
             if stepsRun?.isRunning != true {
                 steps.forget(.move)
                 steps.begin(.move, plan: Self.plan, quiet: true)
-                // **THE PROOF GOES BEHIND THE SHEET (prd §2006):** it can take
+                // **THE PROOF GOES BEHIND THE SHEET:** it can take
                 // minutes and asks nobody; it waits at Ready to sign.
                 if let onAway = shield.onAway, steps.sendAway(from: .tacitIn, landed: String(localized: "Made private on Tacit")) {
                     onAway()
@@ -361,7 +361,7 @@ struct TacitShieldSheet: View {
         case .handing:
             beginIfAhead()
             steps.mark(.sent)
-            // The co-signer has signed: nothing more asks you (prd §2003).
+            // The co-signer has signed: nothing more asks you.
             if let onAway = shield.onAway, steps.sendAway(from: .tacitIn, landed: String(localized: "Made private on Tacit")) {
                 onAway()
             }
@@ -371,7 +371,7 @@ struct TacitShieldSheet: View {
         }
     }
 
-    /// A proof made while you read the fee (prd §2013) never says Proving:
+    /// A proof made while you read the fee never says Proving:
     /// the run begins at the first step after the hold instead.
     private func beginIfAhead() {
         let steps = PrivateSendSteps.shared
@@ -382,7 +382,7 @@ struct TacitShieldSheet: View {
 
     // MARK: - The foot
 
-    /// **THE FOOT SAYS WHY IT CAN'T ACT (prd §2068):** said where the act
+    /// **THE FOOT SAYS WHY IT CAN'T ACT:** said where the act
     /// would be, amber, while the keys are down; typing, the field says it.
     private var blocked: String? {
         guard open != .amount, TacitDollars.note(amount: amount, have: Self.maxText(held), inDollars: false)?.ink == DS.attentionInk else { return nil }
@@ -421,8 +421,8 @@ struct TacitShieldSheet: View {
             default:
                 if !TacitEngine.shared.isOpen, !DemoMode.isActive, let coSigner, (tac ?? 0) > 0, (tac ?? 0) <= held {
                     // Closed, the account is opened here, then quoted: never a
-                    // word that asks you to go and do it (§780c).
-                    // Connect, Tacit's own word (prd §1971 item 12): your
+                    // word that asks you to go and do it.
+                    // Connect, Tacit's own word: your
                     // wallet signs, and the fee is read the moment the account
                     // is open, not after every balance is.
                     MoveFootWord(word: String(localized: "Connect")) {
@@ -442,7 +442,7 @@ struct TacitShieldSheet: View {
     }
 
     private var canSend: Bool {
-        // Open or not: the account opens at the hold (prd §2008).
+        // Open or not: the account opens at the hold.
         guard !DemoMode.isActive, coSigner != nil, let tac, tac > 0, tac <= held, shield.quote != nil else { return false }
         return true
     }

@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Casberi
 
-/// **Hiding one contract, not a name** (prd §1591): a spam token wearing a
+/// **Hiding one contract, not a name**: a spam token wearing a
 /// real symbol sums into the real one's row, so a hide must take that one
 /// contract off the row, the wallet that held it and the total, and leave
 /// the real money standing.

@@ -43,7 +43,7 @@ import Foundation
 enum SwipeClock {
     // MARK: - Gate
 
-    /// **THIS CLOCK REPORTS IN RELEASE NOW (PERF 2026-09-04, prd §600).**
+    /// **THIS CLOCK REPORTS IN RELEASE NOW (PERF 2026-09-04).**
     ///
     /// It was `#if DEBUG` from the day it shipped, which made the one
     /// instrument built for the one reported symptom — "lag swiping between
@@ -108,7 +108,7 @@ enum SwipeClock {
     }
 
     /// Time one synchronous block on the shell's own path, swipe or not
-    /// (prd §600, 2026-09-04).
+    /// (2026-09-04).
     ///
     /// Deliberately NOT `mark`: that one is silent unless a swipe is in flight,
     /// which is correct for a swipe trace and useless for a LAUNCH, where the

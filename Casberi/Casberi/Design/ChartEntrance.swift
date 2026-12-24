@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The chart-entrance grammar (2026-08-03, prd §297) — one vocabulary for
+/// The chart-entrance grammar (2026-08-03) — one vocabulary for
 /// "a drawing draws itself", so every visualization in the app arrives the
 /// same way instead of however whoever built it happened to remember.
 ///
@@ -92,7 +92,7 @@ enum ChartEntrance {
     // A money total rolling from an anchor to now, then its delta pill landing
     // after. `GenMoneyHero` staged this in the Today brief on 2026-07-22 and
     // its own doc claimed the wallet room already shared the idiom — it didn't,
-    // and when the room finally got it (§297) the constants were copied across
+    // and when the room finally got it the constants were copied across
     // rather than shared, which is the exact drift this file exists to stop.
     // Both read these now.
 
@@ -216,12 +216,12 @@ struct ShareBar: View {
     /// Draw full, then recede to `fraction` — see the type doc.
     var melt: Bool = false
     /// The fill, when this bar's room spends colour on something other than
-    /// "here is a share" (2026-08-26, prd §488).
+    /// "here is a share" (2026-08-26).
     ///
     /// Every caller before Altana drew a share of a whole, where the tint is
     /// the room's ordinary voice. A KEY SHELF is a different sentence — bar
     /// length is time remaining, and blue is spent on urgency and only on
-    /// urgency (§471), so an unhurried key must be able to draw the same
+    /// urgency, so an unhurried key must be able to draw the same
     /// SHAPE in a quieter fill. Defaulted, so no existing caller changes and
     /// there is still exactly one bar object in the app.
     var fill: Color = DS.tint

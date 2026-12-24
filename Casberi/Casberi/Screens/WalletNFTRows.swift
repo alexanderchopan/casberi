@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// EVERY PIECE THE SHELF HOLDS (prd §493, was the collections behind the quad).
+/// EVERY PIECE THE SHELF HOLDS (was the collections behind the quad).
 ///
 /// The scope's list half, and the reason the quad may cap at four: the pick is
 /// unlimited and `WalletNFTShelf.pieceCap` fetches up to 24, so a drawing that
@@ -10,7 +10,7 @@ import SwiftUI
 /// **There is no price column and there will not be one.** §387 refused a floor
 /// price and §481 refused it again, on the same ground — a floor is a bid on
 /// the thinnest book in this app, it moves without you, and a number people
-/// believe (§83) does not belong beside art somebody keeps for reasons that are
+/// believe does not belong beside art somebody keeps for reasons that are
 /// not the number. `WalletNFTShelf` stores no value anywhere, so there is
 /// nothing here to round.
 ///
@@ -22,7 +22,7 @@ import SwiftUI
 struct WalletNFTCollectionRows: View {
     let wallet: String
     var onEdit: () -> Void
-    /// Opens a collection's pieces (prd §943) — routed out, one screen one
+    /// Opens a collection's pieces — routed out, one screen one
     /// presentation. Handed the collection's key and its name.
     var onOpen: ((String, String) -> Void)? = nil
 
@@ -35,7 +35,7 @@ struct WalletNFTCollectionRows: View {
 
     private var demo: Bool { DemoMode.isActive }
 
-    /// **ONE ROW PER COLLECTION, THE UNIT YOU PICKED (prd §943, amending
+    /// **ONE ROW PER COLLECTION, THE UNIT YOU PICKED (amending
     /// §493).** The list under the crown named every piece — the crown's own
     /// art again, three lines each. It names what you chose instead: the
     /// collection, its first piece as the mark, and nothing under the name

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **THE WAY BACK TO MOVE'S MENU (prd §1781).** Every foot's back chevron is
+/// **THE WAY BACK TO MOVE'S MENU.** Every foot's back chevron is
 /// `MoveDeckFoot`'s; the sentences Move mounts (Lend, a private send,
 /// Receive privately, Receive on Aztec) read its act from the environment
 /// Move sets over them. (`MoveBackCard`, the chevron drawn by hand, went with
@@ -28,7 +28,7 @@ extension EnvironmentValues {
     }
 }
 
-/// **A CHOICE'S ROW (prd §1782).** The name small above, what is picked
+/// **A CHOICE'S ROW.** The name small above, what is picked
 /// large beneath it, a chevron at the trailing edge: the answer is the
 /// thing seen and pressed, where a small figure at the far edge read as a
 /// settings form.
@@ -40,16 +40,16 @@ struct MoveChoiceRowLabel: View {
     var chevron = true
     /// The token's or the network's own mark, before the value.
     var mark: MoveRowMark?
-    /// One amber word before the answer: "New", on a first send (prd §1805).
+    /// One amber word before the answer: "New", on a first send.
     var note: String?
-    /// **AN UNANSWERED ROW IS NAMED BY WHAT IT ASKS (prd §1892).** Nothing
+    /// **AN UNANSWERED ROW IS NAMED BY WHAT IT ASKS.** Nothing
     /// picked yet: the row's name is its one line, in `ink` (the pick's pink
     /// on the next row, grey on the rest). Five rows reading "Choose" read
     /// as five disabled rows.
     var asks = false
-    /// Its list is open under it (prd §1889): the chevron turns up.
+    /// Its list is open under it: the chevron turns up.
     var isOpen = false
-    /// A figure is being typed in it (prd §1892): the row keeps a slot at
+    /// A figure is being typed in it: the row keeps a slot at
     /// `figureRung` for the caller's field (`figureSlot`), and grows to hold it.
     var typing = false
     /// The grey line under a typed figure, where it says more than the
@@ -57,7 +57,7 @@ struct MoveChoiceRowLabel: View {
     var caption: String?
 
     var body: some View {
-        // **HOME'S ROW (prd §1889, the user over Home and Move side by side:
+        // **HOME'S ROW (the user over Home and Move side by side:
         // "i like it").** The mark leads, what is picked is the row's name,
         // and what the row asks is its grey line under it, as every Wallet
         // row reads; a chevron because something opens. A row with no mark
@@ -68,7 +68,7 @@ struct MoveChoiceRowLabel: View {
                     MoveRowMark(token: mark.token, network: mark.network, brand: mark.brand, size: Self.markSize)
                 } else {
                     // No mark yet: the row's own glyph on a quiet disc, as
-                    // Home's rows lead (prd §1889).
+                    // Home's rows lead.
                     MoveRowGlyph(symbol: Self.glyph(for: name))
                 }
             }
@@ -113,7 +113,7 @@ struct MoveChoiceRowLabel: View {
     static let markSize: CGFloat = 36
     /// Between a row's answer and its name.
     static let lineGap: CGFloat = 2
-    /// **THE AMOUNT IS THE FIGURE WHILE IT IS TYPED (prd §1892).** The typed
+    /// **THE AMOUNT IS THE FIGURE WHILE IT IS TYPED.** The typed
     /// figure was the smallest thing on the screen, at the row's far edge.
     static let figureRung: DSTextStyle = .price40
     /// A row holding a typed figure and its line.
@@ -144,12 +144,12 @@ struct MoveChoiceRowLabel: View {
         }
     }
     static let leadGap: CGFloat = DS.Space.s4
-    /// Where a row's words start: an open list lines up under them (prd §1889).
+    /// Where a row's words start: an open list lines up under them.
     static var leadColumn: CGFloat { markSize + leadGap }
     static let height: CGFloat = 64
 }
 
-/// **A FACT UNDER THE CHOICES (prd §1892, every sentence since §1896).** Its
+/// **A FACT UNDER THE CHOICES (every sentence since §1896).** Its
 /// name grey, its figure trailing, at the facts' pitch, in the answers'
 /// column: the private sends and Earn wrote theirs as a line at the page's
 /// edge ("about a minute", "Earns 5.1% today"). A fact with no figure is
@@ -160,9 +160,9 @@ struct MoveFactRow: View {
     var valueInk: Color = DS.textPrimary
     var nameInk: Color = DS.textSecondary
     /// In the rows' column under a sentence still drawn with them; the
-    /// Deck's facts stand at the page's edge (prd §1897 item 1).
+    /// Deck's facts stand at the page's edge.
     var indented = true
-    /// A row's height; under a deck's chips, the facts' own (prd §2061).
+    /// A row's height; under a deck's chips, the facts' own.
     var height: CGFloat = MoveSentence.factHeight
     /// A word that acts on the fact, in the figure's place ("Use all",
     /// prd §1916).
@@ -227,7 +227,7 @@ struct MoveFactRow: View {
 }
 
 /// A typed figure at its own width, drawn smaller only when it is wider
-/// than its row (prd §1892): a field cannot shrink its own text, and
+/// than its row: a field cannot shrink its own text, and
 /// eighteen decimals at `figureRung` ran off the trailing edge.
 struct MoveFigureFit<Content: View>: View {
     @ViewBuilder let content: () -> Content
@@ -244,7 +244,7 @@ struct MoveFigureFit<Content: View>: View {
     }
 }
 
-/// **A ROW'S GLYPH ON A QUIET DISC (prd §1889, Receive's places since
+/// **A ROW'S GLYPH ON A QUIET DISC (Receive's places since
 /// §1892):** the lead of a Move row with no token, network or app mark of
 /// its own, at the mark's size, so every answer starts at one edge.
 struct MoveRowGlyph: View {
@@ -259,7 +259,7 @@ struct MoveRowGlyph: View {
     }
 }
 
-/// **A NETWORK ALWAYS SHOWS ITS MARK (prd §1792, user: "are we going to
+/// **A NETWORK ALWAYS SHOWS ITS MARK (user: "are we going to
 /// show icons for networks? we should always imo").** A token wears its
 /// own mark with its network's as a badge; a network alone wears its own.
 /// In rows and menus, never inside Move's sentence.
@@ -306,7 +306,7 @@ struct MoveListBack: View {
 
     var body: some View {
         Button(action: act) {
-            // The glyph in the head column, as every section name's (prd §1496).
+            // The glyph in the head column, as every section name's.
             HStack(spacing: DSRoomChassis.headGap) {
                 Image(systemName: "chevron.left").dsGlyph(.body, weight: .semibold)
                     .frame(width: DSRoomChassis.headGlyph)
@@ -322,11 +322,11 @@ struct MoveListBack: View {
     }
 }
 
-/// **A MOVE PAGE'S NAME STAYS, ITS ROWS PASS UNDER IT (prd §1892).** Every
+/// **A MOVE PAGE'S NAME STAYS, ITS ROWS PASS UNDER IT.** Every
 /// sentence Move mounts leads with its verb as the page's name; a page
 /// longer than the sheet scrolled it away and cut its top row against the
 /// grabber. It stands over the page on the page's own ground, which fades
-/// out under it as the foot's fades in (§1610).
+/// out under it as the foot's fades in.
 struct MovePinnedHead<Head: View>: View {
     let inTray: Bool
     @ViewBuilder let head: () -> Head
@@ -352,7 +352,7 @@ struct MovePinnedHead<Head: View>: View {
 }
 
 extension View {
-    /// **A FOOT'S GROUND FADES IN (prd §1610, every sentence since §1892).**
+    /// **A FOOT'S GROUND FADES IN (every sentence since §1892).**
     /// The page's own ground under a mounted sentence's foot, soft over
     /// `MoveSentence.footFade` above it: a row passing under goes soft
     /// instead of being cut in half.
@@ -372,7 +372,7 @@ extension View {
     }
 }
 
-/// The mark on a menu's current pick (prd §1804): it draws itself in.
+/// The mark on a menu's current pick: it draws itself in.
 struct MoveMenuCheck: View {
     var ink: Color = DS.moveInk
 

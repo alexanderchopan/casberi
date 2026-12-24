@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// A Safe STATEMENT's refusals, rail and hand-off (prd §913) — the co-signer
+/// A Safe STATEMENT's refusals, rail and hand-off — the co-signer
 /// signing what a Safe says rather than what it spends. `SafeStatement.swift`
 /// does the arithmetic and the reading; this file decides whether a
 /// signature may happen, and it is one file for `SafeSigner`'s reason: the
@@ -114,7 +114,7 @@ enum SafeStatementSigner {
     private static let queueURL = "https://api.safe.global/queue/api/v1"
 
     /// One message as the Client Gateway serves it. **UNMEASURED against the
-    /// gateway** (2026-09-24, prd §913): built to the gateway's documented
+    /// gateway** (2026-09-24): built to the gateway's documented
     /// message shape with no network egress from the authoring host. Every
     /// miss reads as "the service does not know this message", which
     /// refuses (`messageUnknown`) — it can never sign something else.
@@ -290,10 +290,10 @@ enum SafeStatementSigner {
     /// to create. Neither is measured with a real signature yet.
     ///
     /// A signature on a message the service already knows is offered to the
-    /// Client Gateway first (prd §1249): `POST /v1/chains/{chainId}/messages/
+    /// Client Gateway first: `POST /v1/chains/{chainId}/messages/
     /// {messageHash}/signatures` with `{"signature": …}` — safe-client-
     /// gateway's `updateMessageSignature`, the transaction-confirmation door's
-    /// twin, and for the same reason (the service's keyless pool, §789).
+    /// twin, and for the same reason (the service's keyless pool).
     /// UNMEASURED: no build host has sent one; a non-2xx falls through to the
     /// Queue Service. CREATING a message stays on the Queue Service: the
     /// gateway's create route takes fields (`safeAppId`, `origin`) this app
@@ -372,7 +372,7 @@ enum SafeStatementSigner {
     /// (`wallet:safemsg:`), and re-faced once signed. Runs inside the Safe
     /// sync; a phone with no key reads nothing.
     ///
-    /// **UNMEASURED against the gateway's list shape** (prd §913): a body
+    /// **UNMEASURED against the gateway's list shape**: a body
     /// this reader does not understand lands nothing, never a wrong row.
     static func sweep(context: ModelContext, existing: Set<String>) async -> Int {
         guard SafeSigner.hasAnyKey else { return 0 }

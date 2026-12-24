@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Row-pitch audit (prd §1957, 2026-11-23).
+"""Row-pitch audit (2026-11-23).
 
 WHY THIS EXISTS. The user, after Holdings and Home moved to a 40pt row:
 "we need to put contacts and other places we have rows be in the same 40point
@@ -36,7 +36,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 DIRS = ["Casberi/Casberi/Screens", "Casberi/Casberi/Shell"]
 SITE = re.compile(r"minHeight:\s*([1-9]\d*(?:\.\d+)?|DS\.Hit\.min)\b")
 
-# Controls, not rows, left after the sweep (prd §1957). Filled from the tree.
+# Controls, not rows, left after the sweep. Filled from the tree.
 ALLOWED = {
     "Casberi/Casberi/Screens/AccountDetailSheet.swift": 1,
     "Casberi/Casberi/Screens/AddressBookViews.swift": 2,
@@ -57,8 +57,8 @@ ALLOWED = {
     "Casberi/Casberi/Screens/FreshKeyExport.swift": 1,   # the blurred key's well, as MoveExportKey's
     "Casberi/Casberi/Screens/MoveLend.swift": 2,  # + Deposit/Withdraw under the title, controls
     "Casberi/Casberi/Screens/MovePrivate.swift": 3,
-    "Casberi/Casberi/Screens/MoveRailgunPrivate.swift": 1,  # + Send's note field (prd §2009), a control
-    "Casberi/Casberi/Screens/MoveReadyReceipt.swift": 1,  # Details, a control (prd §2065)
+    "Casberi/Casberi/Screens/MoveRailgunPrivate.swift": 1,  # + Send's note field, a control
+    "Casberi/Casberi/Screens/MoveReadyReceipt.swift": 1,  # Details, a control
     "Casberi/Casberi/Screens/MoveScreen.swift": 2,
     "Casberi/Casberi/Screens/MoveSecurity.swift": 3,
     "Casberi/Casberi/Screens/MoveSentence.swift": 13,

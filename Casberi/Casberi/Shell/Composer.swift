@@ -15,7 +15,7 @@ struct Composer: View {
     /// bubble's card surface and morph so the field, chips, and tools read as
     /// native page content, not a stranded card.
     var embedded: Bool = false
-    // `onHeight` was HERE and is deleted (prd §669). It reported the content's
+    // `onHeight` was HERE and is deleted. It reported the content's
     // natural height so a hosting sheet could hug it, defaulted to a no-op,
     // and NO CALL SITE EVER PASSED IT — including the one embedded host there
     // is. §581 then made this surface FILL rather than hug, so the reading had
@@ -90,7 +90,7 @@ struct Composer: View {
         let id = UUID()
         let question: String
         let els: GenEls
-        /// Apple's model on Private Cloud Compute wrote it (prd §833), not the
+        /// Apple's model on Private Cloud Compute wrote it, not the
         /// one on this iPhone — carried like the rest, so the badge on a turn
         /// you scroll back to still says where the question went.
         var cloud = false
@@ -110,7 +110,7 @@ struct Composer: View {
     @State private var turns: [ConvoTurn] = []
     /// Which settled answer the paper is showing — nil is the newest, which is
     /// where every new answer puts it back. §581's roll is retired: one turn
-    /// on the paper, and this is the only way to another (prd §581a item 6).
+    /// on the paper, and this is the only way to another.
     @State private var browsing: Int?
     /// The question currently being answered — shown above the live answer
     /// until it settles into a turn.
@@ -125,7 +125,7 @@ struct Composer: View {
     /// True while an answer is actually being produced (model running) — the
     /// after-answer verb (Keep) waits for the settle.
     @State private var inFlight = false
-    /// Whether the CURRENT answer came from Private Cloud Compute (prd §833).
+    /// Whether the CURRENT answer came from Private Cloud Compute.
     /// Read off `AskModel` once the answer settles — what answered, never what
     /// the seat asked for.
     @State private var cloudCurrent = false
@@ -302,7 +302,7 @@ struct Composer: View {
     /// `matchedGeometryEffect(id: "whisperTitleMorph")` in the SAME namespace
     /// this header uses, and two live views sharing one matched id is
     /// undefined. That whole choreography is deleted with the capsule's day
-    /// content (prd §550) — nothing mints a proxy title now — so the term was
+    /// content — nothing mints a proxy title now — so the term was
     /// vacuously true and is gone with it. The frame simply always paints for
     /// an open that owes an answer, which is what it was always for.
     private var risingHandoff: Bool {
@@ -325,10 +325,10 @@ struct Composer: View {
     /// it is at REST, with nothing answered and nothing answering. Tapping the
     /// field over an answer raises the keyboard and does nothing else.
     private var atRest: Bool {
-        // The `!onTint` term is GONE (prd §577c). It made seven bands mount
+        // The `!onTint` term is GONE. It made seven bands mount
         // and unmount from the field's own focus, and the field lives inside
         // them — see `askPanel` for the watchdog hang that caused. The brief
-        // LANDING (§181) also counted as rest, until the brief went with the
+        // LANDING also counted as rest, until the brief went with the
         // ask (2026-10-01).
         isOpen && !hasDraft && !isRecording && !handingOff && !answering
     }
@@ -352,11 +352,11 @@ struct Composer: View {
     private var isRecording: Bool { voice.isLive }
     private var hasDraft: Bool { !draft.trimmingCharacters(in: .whitespaces).isEmpty }
 
-    // MARK: - The ask panel's readings (prd §577, restructured §577c)
+    // MARK: - The ask panel's readings (restructured §577c)
     //
     // `askSurface` is DELETED. It was a second container holding a second copy
     // of the field, switched in when `asking` flipped — and that switch is
-    // what rebuilt the `UITextView` and hung the app (§577c). Its parts were
+    // what rebuilt the `UITextView` and hung the app. Its parts were
     // not the problem and all survive, inside the one panel: the rail is the
     // panel's head, the invitation is the field at the head rung, the send
     // pill is the control row's trailing item, and the reading below is
@@ -408,7 +408,7 @@ struct Composer: View {
             // Opens UNFOCUSED (2026-07-12): the tray leads with the field's
             // invitation and the ask chips visible — tapping the field is
             // what raises the keyboard to ask.
-            // THE ✕ IS DELETED (prd §575, 2026-09-02). It and the chevron in
+            // THE ✕ IS DELETED (2026-09-02). It and the chevron in
             // the control row both called `close()` — one surface, one verb,
             // two controls, which is exactly the duplication §543 removed from
             // the send row hours after shipping it. The chevron survives
@@ -445,7 +445,7 @@ struct Composer: View {
     // MARK: - Open
 
     private var openBubble: some View {
-        // THE TERMINAL (prd §581, 2026-09-03). Three parts and no fourth: the
+        // THE TERMINAL (2026-09-03). Three parts and no fourth: the
         // ROLL of answers, the words, and the FOOT that holds every
         // destination and the one verb that is available.
         //
@@ -516,7 +516,7 @@ struct Composer: View {
 
             agentFoot
         }
-        // THE SURFACE FILLS (prd §581). It used to HUG, which was right when
+        // THE SURFACE FILLS. It used to HUG, which was right when
         // the body was a stack of chrome bands and is wrong now: the terminal
         // is paper over a foot, so at rest — blank paper — a hugging column
         // floats the invitation and the keys in the middle of the screen
@@ -542,7 +542,7 @@ struct Composer: View {
         // the same lesson: the open composer cannot depend on the glass
         // pipeline. The FAB keeps its glass; the bubble is ink, and the
         // scale animation carries the open. Glass on the floating layer is
-        // permitted, not required (§8).
+        // permitted, not required.
         // BLACK, not the sheet grey (2026-08-15, user: "make the agent brief
         // go back to black background too"). `surfaceSheet` is the CARD
         // token (#111113 dark), and using it as the whole surface's ground
@@ -553,8 +553,8 @@ struct Composer: View {
         // is what the approved reference screenshot shows and what gives the
         // cards a real floor to sit on. Opaque now too — the 0.97 was
         // letting the feed glow through a surface that claims to be a room.
-        // THE BLUE (prd §577) — under the surface's own ground rather than
-        // THE BLUE GROUND IS GONE (prd §581). §577 turned the whole surface
+        // THE BLUE — under the surface's own ground rather than
+        // THE BLUE GROUND IS GONE. §577 turned the whole surface
         // `DS.tint` while a keyed ask was out, and §577b had already pulled it
         // back to the wait alone after the user's "we really went overkill with
         // all this blue". The terminal retires the last of it: the wait is a
@@ -564,7 +564,7 @@ struct Composer: View {
         .background(embedded ? Color.clear : DS.inkGround, in: bubbleShape)
         .clipShape(embedded ? AnyShape(Rectangle()) : AnyShape(bubbleShape))
         .scaleEffect(embedded ? 1 : (isOpen ? 1 : 0.3), anchor: .bottomTrailing)
-        // THE MORPH LEFT THIS CONTAINER (2026-08-22, prd §445, user: "the
+        // THE MORPH LEFT THIS CONTAINER (2026-08-22, user: "the
         // agent still opens in a janky way"). It was
         // `.modifier(MorphMatch(ns: embedded ? glassNamespace : nil))` here,
         // and the ruling it kept — a plain frame interpolation, never a
@@ -644,7 +644,7 @@ struct Composer: View {
                 // Raised by the bar's magnifier (2026-07-30): the field takes
                 // focus and nothing else happens — no brief, no ask. Cleared
                 // on read so an ordinary later open doesn't inherit it.
-                // THE RISE LANDS YOU TYPING (prd §577b, user: "we want it to
+                // THE RISE LANDS YOU TYPING (user: "we want it to
                 // be super fast when it opens too").
                 //
                 // The hold used to land on the ink rest surface, and the blue
@@ -664,7 +664,7 @@ struct Composer: View {
                     chrome.focusDraftOnOpen = false
                     fieldFocused = true
                 }
-                // Raised by HOLDING the magnifier (prd §384): the mic is
+                // Raised by HOLDING the magnifier: the mic is
                 // already live when the surface lands. Same verb as the mic
                 // button — `voice.start()` and stop-and-keep — just reached
                 // in one gesture. Cleared on read for the same reason
@@ -718,7 +718,7 @@ struct Composer: View {
         // sanctions while something real is pending; nothing was.
     }
 
-    // MARK: - The roll (prd §581)
+    // MARK: - The roll
 
     /// ONE ANSWER ON THE PAPER, and history behind a control.
     ///
@@ -952,7 +952,7 @@ struct Composer: View {
     /// kept asks (2026-10-01).
     @ViewBuilder
     private var keepVerbs: some View {
-        // VERBS, so rows (prd §746) — they were a flow of chips.
+        // VERBS, so rows — they were a flow of chips.
         VStack(alignment: .leading, spacing: 0) {
             if !keptCurrent, currentStreamed, let text = keepableText(answerStream.els) {
                 DSDoorRow(icon: "tray.and.arrow.down", label: "Save as a note") {
@@ -965,12 +965,12 @@ struct Composer: View {
     }
 
     /// The live mic, above the foot — the one band the note sheet draws too
-    /// (`VoiceListeningBand`, prd §970).
+    /// (`VoiceListeningBand`).
     private var recordingBand: some View {
         VoiceListeningBand(voice: voice)
     }
 
-    // MARK: - The foot (prd §581)
+    // MARK: - The foot
 
     /// The words, and under them every destination beside the one verb that is
     /// available.
@@ -1031,7 +1031,7 @@ struct Composer: View {
             }
             .animation(DS.Motion.standard, value: hasDraft)
             .animation(DS.Motion.standard, value: inFlight)
-            // Recording is the third state the foot moves between (prd §973);
+            // Recording is the third state the foot moves between;
             // mic to Stop snapped while the other two animated.
             .animation(DS.Motion.standard, value: isRecording)
             // The Live Activity's Stop (`StopVoiceRecordingIntent`): the words
@@ -1068,7 +1068,7 @@ struct Composer: View {
     /// nothing (§581c's own near-miss, kept from recurring by being in one
     /// function rather than at each call site).
     ///
-    /// The recognizer SETTLES first (prd §972): the input ends and it gets up
+    /// The recognizer SETTLES first: the input ends and it gets up
     /// to a second to hand over its last words, so the field never receives a
     /// sentence missing its end. A second Stop while it settles does nothing.
     private func endDictation() {
@@ -1099,7 +1099,7 @@ struct Composer: View {
     /// bans. It is also the one place two verbs are right where §529's
     /// Ask/Do pair was not: Ask reaches a model and Find provably reaches
     /// none, which is a difference somebody can act on.
-    /// The foot's one key (prd §581), drawn ONCE (prd §973): the verb changes
+    /// The foot's one key, drawn ONCE: the verb changes
     /// and the key stays, so its glyph morphs — mic to stop — instead of one
     /// key hard-cutting to another. `footVerb` below chooses the verb, and
     /// every reason for every choice stays with it.
@@ -1182,7 +1182,7 @@ struct Composer: View {
     /// week synthesis, prd 54): consume it once the bubble is up and send
     /// through the real answer path. fillDraft keeps the paste heuristic
     /// from reading the programmatic set as a capture.
-    /// The rooms tray's "Search your things" (prd §1133e): the words typed
+    /// The rooms tray's "Search your things": the words typed
     /// there, filled and found, the same Find a typed query and Return run.
     private func consumeFindRequest() {
         guard isOpen, let query = chrome.findRequest else { return }
@@ -1515,7 +1515,7 @@ struct Composer: View {
     ///
     /// A find gets its own words, not "Answered": nothing wrote this — the
     /// retriever ranked your own things and they're shown as they are. A
-    /// cloud answer (prd §833) names Apple Intelligence and Private Cloud
+    /// cloud answer names Apple Intelligence and Private Cloud
     /// Compute both: the first is the switch the person turned on, the second
     /// is the promise that it left this phone and where it went.
     private func provenanceBadge(cloud: Bool = false, found: Bool = false) -> some View {
@@ -1578,7 +1578,7 @@ struct Composer: View {
     // MARK: - Ask chips + input bar (chat grammar: by the bottom)
 
 
-    /// THE ASK CHIPS ARE DELETED (prd §543, 2026-08-31).
+    /// THE ASK CHIPS ARE DELETED (2026-08-31).
     ///
     /// `launcherChips` (Wallet / Work / Day) and the observation chip that
     /// was all the dynamic row still rendered both go here. The report was
@@ -1598,7 +1598,7 @@ struct Composer: View {
 
 
 
-    // `categoryChipsRow` is DELETED (prd §543). It was one chip reading
+    // `categoryChipsRow` is DELETED. It was one chip reading
     // "What's going on?", i.e. a fourth door onto the day the greeting sits
     // above and the field can ask for by name. `categoryChips` itself stays:
     // it is computed from the sources actually seen and the ask recognizers
@@ -1607,7 +1607,7 @@ struct Composer: View {
     // MARK: - Input bar (chat grammar: pinned to the bottom)
 
 
-    /// THE SURFACE TURNS BLUE WHILE YOU ARE ASKING (prd §577, 2026-09-02,
+    /// THE SURFACE TURNS BLUE WHILE YOU ARE ASKING (2026-09-02,
     /// user: "we could be using the extreme sizes b/c it's just a question…
     /// and bold", then "even using the blue and white motif").
     ///
@@ -1631,7 +1631,7 @@ struct Composer: View {
     /// so this can only ever replace an EMPTY surface, never a document.
     /// Reversing that would put the blue over a finished answer, which is the
     /// exact report ("the answer VANISHED") `restChrome` records.
-    /// DELETED as a gate (prd §577c) — see `showsRail`. Deriving the
+    /// DELETED as a gate — see `showsRail`. Deriving the
     /// surface's STRUCTURE from the field's own focus and draft is what
     /// rebuilt the text view on every keystroke boundary.
 
@@ -1666,7 +1666,7 @@ struct Composer: View {
                 // The examples aren't lost: the ask chips below are the
                 // corpus-derived specifics, and they're tappable, which a
                 // placeholder never was.
-                // THE INVITATION IS THE CROWN AT REST (prd §575) — see
+                // THE INVITATION IS THE CROWN AT REST — see
                 // `restingPanel`. `heading40` is the head rung, and this is
                 // the one place on the surface that earns it: §506 allows one
                 // crown per surface and at rest there is nothing else here,
@@ -1680,7 +1680,7 @@ struct Composer: View {
                 // placeholder. So the invitation shrinks as you start to
                 // write, which is the honest transition — it stops being the
                 // subject the instant you are.
-                // THE WORDS TAKE THE HEAD RUNG ON THE BLUE (prd §577), and
+                // THE WORDS TAKE THE HEAD RUNG ON THE BLUE, and
                 // that AMENDS §575's ruling rather than reversing it. That one
                 // dropped the invitation to `body20` on focus, and its stated
                 // reason was a mismatch: "a 40pt invitation standing beside a
@@ -1740,7 +1740,7 @@ struct Composer: View {
                 }
     }
 
-    // `sendButton` is DELETED (prd §543, 2026-08-31). The arrow meant "ask",
+    // `sendButton` is DELETED (2026-08-31). The arrow meant "ask",
     // and on a surface whose other controls were named "Ask Claude" and "Ask
     // Bankr" that made the DEVICE the one unnamed destination — asked
     // directly, the reported confusion was exactly "is the ask asking the
@@ -1889,7 +1889,7 @@ struct Composer: View {
                 var streamed = false
                 let paintPartial: ([String]) -> Void = { partialDoc in
                     // Prose arriving live — paint each growing snapshot; the
-                    // Insight breathes its dot while this fires (§2). A stale
+                    // Insight breathes its dot while this fires. A stale
                     // ask's partials never paint over a newer one.
                     guard gen == askGeneration else { return }
                     streamed = true
@@ -1933,7 +1933,7 @@ struct Composer: View {
                 // A newer ask (or close) overtook this one — its answer owns
                 // the stream now; this one retires silently.
                 guard gen == askGeneration else { return }
-                // What answered, read once (prd §833).
+                // What answered, read once.
                 cloudCurrent = AskModel.lastAnsweredInCloud
                 // Prose already painted its way in; settle on the final text.
                 // A lookup or the fallback never streamed, so reveal it with
@@ -2004,7 +2004,7 @@ private extension View {
     }
 }
 
-/// One verb for the composer's foot key (prd §973) — what `footSlot` draws.
+/// One verb for the composer's foot key — what `footSlot` draws.
 /// A value, so the foot holds ONE `AgentWideKey` whose content changes.
 private struct FootVerb {
     var title: String? = nil

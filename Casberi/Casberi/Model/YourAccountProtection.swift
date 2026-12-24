@@ -1,11 +1,11 @@
 import Foundation
 import Observation
 
-/// **WHERE YOUR MONEY IS NOT YET COVERED BY THE RECOVERY KEY (prd §1442m).**
+/// **WHERE YOUR MONEY IS NOT YET COVERED BY THE RECOVERY KEY.**
 ///
 /// Your account exists on a network only after its first operation there,
-/// only the iPhone that made it can make that operation (§1442k), and the
-/// recovery key goes on network by network (§1427). So money sent to a
+/// only the iPhone that made it can make that operation, and the
+/// recovery key goes on network by network. So money sent to a
 /// network the account was never opened on can be moved by one phone only,
 /// and lost with it (measured 2026-10-20: ~$1 of ETH on Robinhood Chain).
 ///

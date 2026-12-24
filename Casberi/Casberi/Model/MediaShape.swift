@@ -1,7 +1,7 @@
 import Foundation
 import CoreGraphics
 
-/// What shape a media source's art actually IS (prd §219, 2026-07-25).
+/// What shape a media source's art actually IS (2026-07-25).
 ///
 /// Every media source was being squeezed into a square: the row's leading slot
 /// is 26pt square (`BandRow`) and the feed head's mosaic was a rigid 4-across
@@ -75,7 +75,7 @@ enum MediaShape {
     // MARK: - Decay
 
     /// How fresh a landed item looks, 1 → `floor`, which the row spends as
-    /// SATURATION on the art (prd §219). The answer to "am I behind?" without
+    /// SATURATION on the art. The answer to "am I behind?" without
     /// a digit: the top of the feed is in full color and it drains as you
     /// scroll back, so a backlog reads as color leaving the screen rather than
     /// as a count you're being scolded with.

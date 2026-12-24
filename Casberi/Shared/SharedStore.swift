@@ -10,7 +10,7 @@ import Security
 enum SharedStore {
     static let appGroup = "group.com.casberi.app"
 
-    /// The app-group suite, made ONCE (prd §626, 2026-09-06).
+    /// The app-group suite, made ONCE (2026-09-06).
     ///
     /// `UserDefaults(suiteName:)` is not a lookup — it opens the suite and
     /// builds a search list — and 25 call sites constructed a fresh one per
@@ -90,7 +90,7 @@ enum SharedStore {
     /// in `containerWithFallback`.
     static let cloudTrapStreakKey = "icloud.cloudTrapStreak"
 
-    /// Set when THIS app turned sync off on the person's behalf (prd §607).
+    /// Set when THIS app turned sync off on the person's behalf.
     ///
     /// The auto-disable below is the right call — a crash-looping mirror has
     /// to be broken out of — but its only notice was a four-second flash at
@@ -189,7 +189,7 @@ enum SharedStore {
 
     /// The container the APP is actually running on, published so code with no
     /// view above it can read the corpus — today that is the background refresh
-    /// task, which needs to sweep for notifications (prd §306) while no
+    /// task, which needs to sweep for notifications while no
     /// SwiftUI environment exists.
     ///
     /// A published reference rather than a second `containerWithFallback()`

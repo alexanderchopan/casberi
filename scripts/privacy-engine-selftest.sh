@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# privacy-engine-selftest.sh — the Privacy Pools engine's Swift side (prd §1540).
+# privacy-engine-selftest.sh — the Privacy Pools engine's Swift side.
 #
 # The engine is 0xBow's SDK in a hidden web view (`PrivacyEngine`). What makes
 # it safe to run is Swift's, and Foundation-only, so this compiles the real
@@ -9,7 +9,7 @@
 #     error, and nothing else ever reads as a value;
 #   - the network door: only https, the default port, no credentials, and a
 #     host the engine's NetworkReach entry declares, on the label boundary;
-#   - two networks (prd §1563): `PrivacyNetwork.check` opens Sepolia and
+#   - two networks: `PrivacyNetwork.check` opens Sepolia and
 #     Ethereum and refuses every other chain, and Ethereum too when the kill
 #     switch (`PrivateMainnet.on`) is off — compiled both ways; Ethereum's
 #     addresses, first block and yield pools are the ones read on chain;
@@ -54,7 +54,7 @@ awk '/static let pretending: Bool = \{/,/\}\(\)/' Casberi/Casberi/Model/YourAcco
     || { echo "✗ pretend money can be on outside a DEBUG simulator build, and it opens the network door"; exit 1; }
 use /tmp/pe-net.$$ 'IngestSupport.sendRequest(request, service: service)' "the engine's requests no longer go through the funnel"
 # The service a request is filed under comes from the app's own rule, and the
-# door checks that service's hosts (prd §1825); a circuit the page names is
+# door checks that service's hosts; a circuit the page names is
 # only ever an address (`PrivacyEngineWire.isolation`).
 use /tmp/pe-net.$$ 'let service = PrivacyEngine.service(for: purpose)' "the door no longer files a request under the service its purpose names"
 use /tmp/pe-net.$$ 'NetworkReach.endpoint(forService: service)?.hosts' "the door no longer checks a request against its own service's hosts"
@@ -92,14 +92,14 @@ use "$ENGJS" "import './net.js';" "engine.js no longer imports net.js first"
 # Two networks, on both sides; the kill switch is a constant in shipping code.
 awk '/func open\(seed: Data/,/^    }$/' "$ENGINE" | grep -qF 'try network.check()' || { echo "✗ open no longer checks the network first"; exit 1; }
 use "$ENGJS" "const NETWORKS = new Set([11155111, 1]);" "the page no longer refuses a chain it does not serve"
-awk '/^enum PrivateMainnet \{/,/^\}/' "$WIRE" | grep -qF 'static let on = true' || { echo "✗ the kill switch is not ONE constant, on (prd §1563: on for the App Store and TestFlight)"; exit 1; }
+awk '/^enum PrivateMainnet \{/,/^\}/' "$WIRE" | grep -qF 'static let on = true' || { echo "✗ the kill switch is not ONE constant, on (on for the App Store and TestFlight)"; exit 1; }
 awk '/^enum PrivateMainnet \{/,/^\}/' "$WIRE" | grep -q '#if' && { echo "✗ the kill switch hides behind a build flag"; exit 1; }
 use "$WIRE" 'static var served: Set<Int> { PrivateMainnet.on ? testnets.union([1]) : testnets }' "Ethereum is served without the kill switch"
 # The bundle is the build of these sources: its testnet guard and door are in it.
 use "$BUNDLE" "engineNet" "the shipped bundle has no network door — rebuild with tools/privacy-pools-engine/build.mjs"
 use "$BUNDLE" "11155111" "the shipped bundle has no network guard — rebuild"
 use "$BUNDLE" "prepareYieldDeposit" "the shipped bundle cannot deposit into a yield pool — rebuild"
-# Balance to balance on a yield pool (prd §1567): the transfer moves SHARES,
+# Balance to balance on a yield pool: the transfer moves SHARES,
 # sized from the token's amount at today's rate, to the recipient the
 # keystore names — never secrets the app would have to deliver.
 use "$ENGJS" "value = (await y.deposit.sharesForUnderlying(value)) + 1n;" "a transfer on a yield pool is not sized in shares"
@@ -124,7 +124,7 @@ python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["scenar
 # The seed is device-only behind Face ID outside DEBUG simulator builds.
 use "$KEY" "kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly, [.biometryCurrentSet]" "the seed is no longer device-only behind Face ID"
 use "$KEY" "kSecAttrSynchronizable as String: false" "the seed may sync"
-# Checked against Ethereum through Kohaku's provider (prd §1569a): it fails
+# Checked against Ethereum through Kohaku's provider: it fails
 # closed, it asks only for the head and a tree's current root (never a note), its
 # hosts are the engine's declared ones, binary proofs cross the door intact,
 # and the watch checks what it has just discovered.
@@ -151,7 +151,7 @@ use /tmp/pe-trees.$$ "tree.limit.to = head - 1n;" "the readers read to a block C
 # A tree that differs is read again from its first block before it is believed (a reorg, Kohaku V12 F-5).
 use /tmp/pe-trees.$$ "tree[name] = makeReader(name, n, tree.limit);" "a differing tree is believed without a fresh read"
 rm -f /tmp/pe-trees.$$
-# The holdings check (prd §1825): hybrid mode, so the prover is never sent an
+# The holdings check: hybrid mode, so the prover is never sent an
 # address (remote mode sent it two of three times, measured); fail closed;
 # only the node's requests carry the wallet's circuit; one wallet a call.
 awk '/export async function verifyHoldings/,0' "$VERIFIED" > /tmp/pe-hold.$$
@@ -182,7 +182,7 @@ use "$BUNDLE" "currentRootIndex" "the shipped bundle does not check the current 
 use "$BUNDLE" "NodeBehind" "the shipped bundle believes a node behind the head — rebuild"
 # A note's leaf is Poseidon(COMMITMENT_LEAF_TAG, commitment, its block's
 # timestamp), never the bare commitment: comparing commitments called every
-# real note "Doesn't match Ethereum" from 3.0.30 to 3.0.33 (prd §1569c).
+# real note "Doesn't match Ethereum" from 3.0.30 to 3.0.33.
 use "$VERIFIED" "hash.hash([COMMITMENT_LEAF_TAG, hex(n.commitment), hex(n.createdAtBlock)])" "the check no longer compares a note's timestamped leaf"
 grep -q "notes.filter((c) => !inTree.has(leafKey(c)))" "$VERIFIED" && { echo "✗ the check compares bare commitments to the tree's leaves"; exit 1; }
 use "$ENGJS" "createdAtBlock: n.createdAtBlock == null ? null : hex(n.createdAtBlock)" "discover no longer hands back each note's leaf time"
@@ -232,7 +232,7 @@ check(W.relayOutcome(receipt: ["status": "0x1"]) == true, "a mined send went")
 check(W.relayOutcome(receipt: ["status": "0x0"]) == false, "a mined revert is a revert")
 check(W.relayOutcome(receipt: NSNull()) == nil && W.relayOutcome(receipt: nil) == nil, "not mined yet is unknown, never a revert")
 check(W.relayOutcome(receipt: ["blockNumber": "0x1"]) == nil, "a receipt without a status is unknown")
-// The holdings check's door (prd §1825): a circuit is an address or nothing,
+// The holdings check's door: a circuit is an address or nothing,
 // and only `holdings` is a purpose.
 let named = #"{"params":[{"to":"0x1","data":"0x70a08231000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045"}]}"#
 check(W.isolation("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", naming: named) == "0xd8da6bf26964af9d7eed9e03e53415d37aa96045", "a wallet's address its request names is its circuit, lowercased")
@@ -257,7 +257,7 @@ check(!allows("https://api-dev.0xbow.io.evil.com/x"), "a declared host as a pref
 check(!allows("https://li.quest/v1/quote"), "an undeclared host is refused")
 check(!allows("casberi-engine://engine/x"), "the app's own scheme never reaches the network door")
 
-// Two networks behind one switch (prd §1563).
+// Two networks behind one switch.
 check((try? PrivacyNetwork.sepolia.check()) != nil, "Sepolia opens")
 let eth = PrivacyNetwork.ethereum
 if PrivateMainnet.on {

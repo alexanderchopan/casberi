@@ -1,7 +1,7 @@
 import Foundation
 import UIKit
 
-/// Shield's app half (prd §1700d, §1700e): its API, the Safe's sign-in, the
+/// Shield's app half: its API, the Safe's sign-in, the
 /// moves in and out. What it writes and reads is `ShieldWire.swift`.
 extension ShieldBridge {
     // MARK: - Where you stand (public, no sign-in)
@@ -22,7 +22,7 @@ extension ShieldBridge {
 
     @MainActor private static var session: (account: String, token: String, until: Date)?
 
-    /// Whether a sign-in for `account` still stands, so none is asked (prd §1918).
+    /// Whether a sign-in for `account` still stands, so none is asked.
     @MainActor static func signedIn(_ account: String) -> Bool {
         guard let s = session else { return false }
         return s.account.lowercased() == account.lowercased() && s.until > .now
@@ -30,7 +30,7 @@ extension ShieldBridge {
 
     /// A session token for `account`, signing in (Face ID) when there is none.
     /// `coSigner`: `account` is your co-signer, whose own wallet signs the
-    /// sign-in through the Signer sheet (prd §1720) — the wallet Shield
+    /// sign-in through the Signer sheet — the wallet Shield
     /// scored when you linked accounts on its page.
     @MainActor
     static func token(account: String, aztec: String, coSigner: Bool = false) async throws -> String {
@@ -43,12 +43,12 @@ extension ShieldBridge {
         let message = siwe(account: EIP55.checksum(account), aztec: aztec, nonce: nonce, now: .now)
         let signature: [UInt8]
         if let key = ShieldKey.address, key.lowercased() == account.lowercased() {
-            // Your Shield key signs in on this phone, asking no one (prd §1920).
+            // Your Shield key signs in on this phone, asking no one.
             do { signature = try ShieldKey.signIn(message) } catch {
                 throw Failure(message: String(localized: "This iPhone could not sign in to Shield"))
             }
         } else {
-            // Only one key's signature signs in (prd §1890): a Safe's is refused.
+            // Only one key's signature signs in: a Safe's is refused.
             guard coSigner else { throw Failure(message: String(localized: "Shield takes a sign-in from your co-signer, not your account")) }
             let hex = "0x" + Array(message.utf8).map { String(format: "%02x", $0) }.joined()
             signature = try await SignerRequestSheet.asking(signer: account, title: String(localized: "Your co-signer signs in to Shield")) { ask in
@@ -80,7 +80,7 @@ extension ShieldBridge {
     @MainActor
     static func limit(_ direction: Direction, asset: Asset, units: String, account: String, aztec: String,
                       coSigner: Bool = false) async throws -> Limit {
-        // **A LIMIT ASKED IS HELD (prd §2059).** Shield reserves the amount for
+        // **A LIMIT ASKED IS HELD.** Shield reserves the amount for
         // 35 minutes when it signs a limit, so a send out that stopped after
         // it (Face ID let go, a proof that failed) tries again with the limit
         // it has, once, rather than using up the day asking.
@@ -90,7 +90,7 @@ extension ShieldBridge {
             if (Double(held.limit.deadline) ?? 0) > Date.now.timeIntervalSince1970 + 300 { return held.limit }
         }
         let token = try await token(account: account, aztec: aztec, coSigner: coSigner)
-        // **AN EXIT NAMES ITS AMOUNT TOO (prd §1949).** Shield's API answered
+        // **AN EXIT NAMES ITS AMOUNT TOO.** Shield's API answered
         // an exit without one "Validation error: amount — required" (measured
         // 2026-11-23); the amount, token and decimals go both ways, and an
         // exit adds the bridge.
@@ -110,7 +110,7 @@ extension ShieldBridge {
             let reason = (o?["reason"] as? String) ?? ""
             NSLog("shieldBridge| no limit | %@ | status %d | %@", direction.rawValue, status, reason)
             guard status != 0 else { throw Failure(message: String(localized: "Shield did not answer")) }
-            // Shield's own "needs_passport" refusal names the score (prd §1962).
+            // Shield's own "needs_passport" refusal names the score.
             throw Failure(message: reason == "pending_hold"
                             ? String(localized: "An earlier try holds part of your limit. It frees within 35 minutes.")
                             : why ?? String(localized: "Shield did not give a limit for this move"),
@@ -123,10 +123,10 @@ extension ShieldBridge {
         return limit
     }
 
-    /// **A KEY LINKED TO ANOTHER AZTEC ACCOUNT IS PASSED OVER (prd §2077).**
+    /// **A KEY LINKED TO ANOTHER AZTEC ACCOUNT IS PASSED OVER.**
     /// Shield links an Ethereum signer to the first Aztec account it signs
     /// in for, for good. Your Shield key signed in for the address Aztec
-    /// 6.1.0 moved you to (§2045), so Shield refuses it for your real one;
+    /// 6.1.0 moved you to, so Shield refuses it for your real one;
     /// another signer's link is its own, as its limit is.
     static func linkedElsewhere(reason: String, why: String?) -> Bool {
         let r = reason.lowercased()
@@ -148,7 +148,7 @@ extension ShieldBridge {
 // MARK: - Into Aztec
 
 extension ShieldBridge {
-    /// **INTO AZTEC FROM YOUR CO-SIGNER (prd §1720).** Shield scores the
+    /// **INTO AZTEC FROM YOUR CO-SIGNER.** Shield scores the
     /// wallet that signs in, and its portal takes a deposit only from that
     /// wallet (`depositToAztecPrivateFor` answers `NotTrustedForwarder` to
     /// anyone but Shield's router, measured 2026-11-07), so when your
@@ -238,7 +238,7 @@ extension ShieldBridge {
         return pending
     }
 
-    /// **INTO AZTEC THROUGH YOUR SHIELD KEY (prd §1920).** No co-signer: the
+    /// **INTO AZTEC THROUGH YOUR SHIELD KEY.** No co-signer: the
     /// key on this phone (`ShieldKey`) signs in, Shield's screening tier
     /// gives it up to $100 a day, your account hands it what it lacks (the
     /// token, and ETH for its two sends) in one operation with Face ID, and
@@ -326,7 +326,7 @@ extension ShieldBridge {
     }
 
     /// ETH the Shield key lacks for its sends, wei, or nil: as the co-signer's.
-    /// **PLAIN ETH GOES IN TOO (prd §1943, user: "Yes, wrap ETH").** Shield
+    /// **PLAIN ETH GOES IN TOO (user: "Yes, wrap ETH").** Shield
     /// takes WETH only, so when ETH is the pick, all your account hands over
     /// (the move, and gas bought with it) is wrapped first in the same
     /// operation (WETH's own `deposit()`): ETH in, as much WETH out, no fee
@@ -397,7 +397,7 @@ extension ShieldBridge {
     }
 
     /// Opens the co-signer's own wallet onto a fresh pairing, on the phone,
-    /// when a session it settled before names it (prd §1700l item 12).
+    /// when a session it settled before names it.
     @MainActor
     static func openCoSignerWallet(_ signer: String, onto pairing: URL) {
         guard UIDevice.current.userInterfaceIdiom == .phone,
@@ -413,7 +413,7 @@ extension ShieldBridge {
         for d in AztecAccountStore.shared.snapshot.shield ?? [] where !d.claimed {
             guard let ready = try? await AztecEngine.shared.call("messageReady", [d.messageHash]) as? [String: Any],
                   ready["ready"] as? Bool == true else { continue }
-            // **ALREADY CLAIMED IS ARRIVED (prd §2043, user, 2026-12-02: "i
+            // **ALREADY CLAIMED IS ARRIVED (user, 2026-12-02: "i
             // have 8 usdc coming to aztec but it never arrives").** A claim
             // that landed while Casberi was put away never answered, so the
             // deposit stayed "On its way" and every later claim failed. The
@@ -429,11 +429,11 @@ extension ShieldBridge {
             do {
                 // The claim mints a waiting gas deposit and pays from it (prd §1700aa).
                 let out = try await AztecEngine.shared.call("shieldClaim", [d.symbol, d.amountUnits, String(d.nonce), d.leafIndex, AztecGas.unminted]) as? [String: Any]
-                // Your own money coming in, not a payment to you (prd §1961).
+                // Your own money coming in, not a payment to you.
                 AztecAccountStore.shared.expect(symbol: d.symbol, units: d.amountUnits)
                 AztecGas.spent(by: out)
                 AztecAccountStore.shared.markShieldClaimed(d.nonce)
-                // Told when you are away from Casberi (prd §1881).
+                // Told when you are away from Casberi.
                 let arrived = String(localized: "\(AztecAccountStore.figure(d)) from Ethereum")
                 Task { await Notifications.outcome(.moveArrived, id: "aztec:\(d.nonce)", place: "Aztec",
                                                    body: arrived, mark: "Aztec") }
@@ -470,16 +470,16 @@ extension ShieldBridge {
         guard !DemoMode.isActive else { throw Failure(message: String(localized: "The demo moves nothing")) }
         guard let account = YourAccountKey.address else { throw Failure(message: String(localized: "There is no account on this iPhone")) }
         guard let standing = await eligibility(account) else { throw Failure(message: String(localized: "Shield did not answer")) }
-        // **OUT AS IN, BY YOUR CO-SIGNER (prd §1700r, user: "it says shield
+        // **OUT AS IN, BY YOUR CO-SIGNER (user: "it says shield
         // needs a human passport score of 20 and mine is 0" — the deposit had
-        // gone in by the co-signer, §1720).** When your account is not
+        // gone in by the co-signer).** When your account is not
         // eligible and your co-signer is, the co-signer signs in to Shield for
         // the exit's limit. The exit itself is proved here and pays only the
         // address in the sentence.
-        // Always by your co-signer (prd §1890): your account's own sign-in
+        // Always by your co-signer: your account's own sign-in
         // is refused, whatever Shield's screening tier says of it.
         guard !standing.sanctioned else { throw Failure(message: String(localized: "Shield will not move money for this account")) }
-        // **THIS IPHONE FIRST, OUT AS IN (prd §1950, user: "Yes, build it").**
+        // **THIS IPHONE FIRST, OUT AS IN (user: "Yes, build it").**
         // Up to what your Shield key has left of Shield's $100 a day out, the
         // key signs in, no co-signer; past it, your co-signer and its score.
         let aztec = try await AztecEngine.shared.accountAddress()
@@ -492,8 +492,8 @@ extension ShieldBridge {
             } catch let refused as Failure where refused.overLimit {
                 // This phone counts only what it saw go out; Shield counts
                 // every limit it signed. Past that, or when Shield has linked
-                // the key to another Aztec account (§2077), your co-signer's
-                // limit is its own (prd §2059); with none, Shield's reason stands.
+                // the key to another Aztec account, your co-signer's
+                // limit is its own; with none, Shield's reason stands.
                 guard let coSigner = try? await exitCoSigner(account, threshold: standing.threshold) else { throw refused }
                 limit = try await Self.limit(.outOfAztec, asset: asset, units: units, account: coSigner, aztec: aztec, coSigner: true)
                 byCoSigner = true
@@ -512,7 +512,7 @@ extension ShieldBridge {
         guard let json = try? JSONSerialization.data(withJSONObject: passport), let text = String(data: json, encoding: .utf8) else {
             throw Failure(message: String(localized: "This move could not be written"))
         }
-        // Any Ethereum address may be paid (prd §1700f item 14); the portal
+        // Any Ethereum address may be paid; the portal
         // pays exactly this one.
         guard recipient.count == 42, recipient.lowercased().hasPrefix("0x"), recipient.dropFirst(2).allSatisfy(\.isHexDigit) else {
             throw Failure(message: String(localized: "That isn't an Ethereum address"))
@@ -575,7 +575,7 @@ extension ShieldBridge {
     }
 
     /// Your Shield key, when a send out of `usd` fits what it has left of
-    /// Shield's day out and Shield still takes it (prd §1950); nil otherwise,
+    /// Shield's day out and Shield still takes it; nil otherwise,
     /// or while the amount is unpriced.
     @MainActor
     static func exitKey(usd: Double?) async -> String? {
@@ -657,7 +657,7 @@ extension ShieldBridge {
     /// Ethereum shows two addresses: where it goes, and who paid the fee to
     /// release it. Paid to anyone but your account, the fee is a one-time
     /// address's, its gas a relayed withdrawal of your private ETH (as a
-    /// Railgun send from a fresh sender, prd §1726), so nothing on Ethereum
+    /// Railgun send from a fresh sender), so nothing on Ethereum
     /// points to your account.
     @MainActor
     static func claimsUnlinked(_ recipient: String) async -> Bool {

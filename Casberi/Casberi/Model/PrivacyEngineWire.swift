@@ -1,6 +1,6 @@
 import Foundation
 
-/// WHAT CROSSES BETWEEN THE APP AND THE PRIVACY POOLS ENGINE (prd §1540).
+/// WHAT CROSSES BETWEEN THE APP AND THE PRIVACY POOLS ENGINE.
 ///
 /// The engine is 0xBow's open TypeScript SDK in a hidden web view
 /// (`PrivacyEngine`). Swift calls one function, `casberiEngine.call(method,
@@ -63,22 +63,22 @@ enum PrivacyEngineWire {
         let network: PrivacyNetwork
     }
 
-    /// The check against Ethereum (prd §1569a): no open account, only the
+    /// The check against Ethereum: no open account, only the
     /// network and the commitments `discover` returned.
     struct Check: Encodable {
         let network: PrivacyNetwork
         let notes: [CheckNote]
     }
 
-    /// A note as its leaf is made (prd §1569c): the vault inserts
+    /// A note as its leaf is made: the vault inserts
     /// Poseidon(tag, commitment, the block's timestamp), not the commitment.
     struct CheckNote: Encodable, Equatable {
         let commitment: String
         let createdAtBlock: String?
     }
 
-    /// One wallet's Ethereum holdings to read through the verified provider
-    /// (prd §1825): nil is the network's own coin.
+    /// One wallet's Ethereum holdings to read through the verified provider:
+    /// nil is the network's own coin.
     struct VerifyHoldings: Encodable, Equatable {
         let chainId: Int
         let rpcUrl: String
@@ -114,7 +114,7 @@ enum PrivacyEngineWire {
         var atLeast: String? = nil
     }
 
-    /// Into a yield pool (prd §1563): the most of the token the deposit may
+    /// Into a yield pool: the most of the token the deposit may
     /// spend, 0x-hex base units, fees included.
     struct YieldDeposit: Encodable, Equatable {
         let tokenId: String
@@ -126,7 +126,7 @@ enum PrivacyEngineWire {
         let label: String
     }
 
-    /// One note to take back (prd §1561), by its commitment.
+    /// One note to take back, by its commitment.
     struct Ragequit: Encodable, Equatable {
         let commitment: String
     }
@@ -182,13 +182,13 @@ enum PrivacyEngineWire {
         let commitment: String
         let label: String
         /// Poseidon(label), decimal: what 0xBow's ASP files the deposit
-        /// under (prd §1554). The raw label reads `unknown` forever.
+        /// under. The raw label reads `unknown` forever.
         let labelHash: String
         let ms: Int
         let proofs: [Proof]
     }
 
-    /// A yield deposit, proved (prd §1563): the router's call (for ETH its
+    /// A yield deposit, proved: the router's call (for ETH its
     /// value is `maxUnderlyingIn`, the router refunding what it did not use),
     /// a token's approvals, the note, and the sizing — shares bought, the
     /// token they cost now, the most it may cost. Hex base units.
@@ -207,7 +207,7 @@ enum PrivacyEngineWire {
         let proofs: [Proof]
     }
 
-    /// A yield deposit a bridge's handler pays on Ethereum (prd §1574): the
+    /// A yield deposit a bridge's handler pays on Ethereum: the
     /// router's call alone, no approvals, sized with the bridge's headroom.
     struct PreparedBridgedDeposit: Decodable, Equatable {
         let tx: Tx
@@ -261,7 +261,7 @@ enum PrivacyEngineWire {
     }
 
     /// The balance `discover` found, checked against Ethereum itself through
-    /// Kohaku's verified provider (prd §1569a): each tree's root proven known
+    /// Kohaku's verified provider: each tree's root proven known
     /// to its contract, and every note counted a leaf of the proven state tree.
     struct Checked: Decodable, Equatable {
         struct Tree: Decodable, Equatable {
@@ -302,7 +302,7 @@ enum PrivacyEngineWire {
         let ms: Int
         let proofs: [Proof]
         /// The relayer's signed quote, as far as the app reads it: on a yield
-        /// pool (prd §1563) the fee is shares, and what the router pays the
+        /// pool the fee is shares, and what the router pays the
         /// recipient is `quotedUnderlyingOut`, never less than the floor.
         var fee: SpendFee? = nil
     }
@@ -342,7 +342,7 @@ enum PrivacyEngineWire {
         var minUnderlyingOut: String? = nil
     }
 
-    /// A prepared spend, named for the relayer (prd §1554).
+    /// A prepared spend, named for the relayer.
     struct Handle: Codable, Equatable {
         let handle: String
     }
@@ -375,7 +375,7 @@ enum PrivacyEngineWire {
         }
     }
 
-    /// A ragequit, proved (prd §1561): the transaction for the account's
+    /// A ragequit, proved: the transaction for the account's
     /// owner to sign, the whole note's value and where the circuit sends it.
     struct PreparedRagequit: Decodable, Equatable {
         let handle: String
@@ -396,7 +396,7 @@ enum PrivacyEngineWire {
         let zkeyBytes: Int
     }
 
-    // MARK: - Where a node request goes (prd §1554)
+    // MARK: - Where a node request goes
 
     /// The JSON-RPC methods a request body names: one object or a batch.
     static func rpcMethods(_ body: String?) -> [String] {
@@ -424,7 +424,7 @@ enum PrivacyEngineWire {
     /// A free node's "slow down", by status or in the body: retried after a
     /// pause, never handed to the SDK as an answer.
     /// MEV Blocker's busy answer to a log window (`-32603 service temporarily
-    /// unavailable`, Ethereum, prd §1563) is the same kind: asked again, it
+    /// unavailable`, Ethereum) is the same kind: asked again, it
     /// answers.
     static func throttled(status: Int, body: String) -> Bool {
         status == 429 || body.range(of: #"too many requests|rate.?limit|temporarily unavailable"#,
@@ -437,7 +437,7 @@ enum PrivacyEngineWire {
     /// the default port, and a host the engine's own `NetworkReach` entries
     /// declare (`declared`), on the label boundary. Everything else the page
     /// asks for is refused before it leaves the phone.
-    /// What a request from the page is for (prd §1825). The page names it;
+    /// What a request from the page is for. The page names it;
     /// the app files the request under that service and checks it against
     /// that service's hosts. Only the Wallet's holdings check has one.
     enum Purpose: String {
@@ -469,7 +469,7 @@ enum PrivacyEngineWire {
     }
 }
 
-/// **THE KILL SWITCH (prd §1563).** Private money on Ethereum — your
+/// **THE KILL SWITCH.** Private money on Ethereum — your
 /// private balance, earning on Aave — is ON in every build, the App Store's
 /// and TestFlight's included (user, 2026-10-26: "we want it on for app store
 /// and testflight"). This one constant turns it off in a hurry: false, and no
@@ -480,7 +480,7 @@ enum PrivateMainnet {
 }
 
 /// One Privacy Pools v2 deployment the engine may use: Sepolia (the DEBUG
-/// build's test money) and Ethereum (prd §1563). `check` refuses every other
+/// build's test money) and Ethereum. `check` refuses every other
 /// chain, and Ethereum when the kill switch is off.
 struct PrivacyNetwork: Codable, Equatable {
     let chainId: Int
@@ -498,7 +498,7 @@ struct PrivacyNetwork: Codable, Equatable {
     let keystore: String
     let aspRegistry: String
     let fromBlock: Int
-    /// 0xBow's yield pools here (prd §1563): what is private earns on Aave.
+    /// 0xBow's yield pools here: what is private earns on Aave.
     /// Empty on Sepolia, which has none.
     var yield: [YieldPool] = []
     /// 0xBow's contract that swaps one private balance for another
@@ -546,10 +546,10 @@ struct PrivacyNetwork: Codable, Equatable {
         // The KEYSTORE's first block, not pool 4's (10,994,884): the SDK
         // takes one `deploymentBlock` for every contract, and the keystore
         // is older; scanning from the pool leaves holes in its tree and a
-        // spend's witness fails (`keystoreLeaves.0 undefined`, prd §1554).
+        // spend's witness fails (`keystoreLeaves.0 undefined`).
         fromBlock: 10_932_354)
 
-    /// **ETHEREUM (prd §1563)**, 0xBow's production v2 (pool 1), read
+    /// **ETHEREUM**, 0xBow's production v2 (pool 1), read
     /// 2026-10-26 from the production relayer (`/v1/details/evm/1`: the
     /// contracts, the signer, the processors and the yield pools), the ASP
     /// (`api-v2.0xbow.io/global/public/entrypoints`: the keystore) and the
@@ -567,7 +567,7 @@ struct PrivacyNetwork: Codable, Equatable {
     }
     static let ethereum = PrivacyNetwork(
         chainId: 1,
-        // State, calls and logs through Tor from MEV Blocker (§1495): the
+        // State, calls and logs through Tor from MEV Blocker: the
         // SDK reads logs in 10,000-block windows, which MEV Blocker answers
         // through Tor, now and then after a "temporarily unavailable" the
         // door waits out (measured 2026-10-26: the v2 contracts' 2,912 logs
@@ -611,7 +611,7 @@ struct PrivacyNetwork: Codable, Equatable {
         // From the production relayer's details, read 2026-12-14.
         relaySwaps: "0xd0395c08DD8eA7671a7A65bDca8E473e8E8260a8")
 
-    /// The node old logs come from (prd §1554): PublicNode answers "pruned
+    /// The node old logs come from: PublicNode answers "pruned
     /// history unavailable" for the keystore's first blocks, and every other
     /// free Sepolia node tried caps the range or rate-limits; Tenderly's
     /// gateway served the whole range (measured 2026-10-26). It lags the

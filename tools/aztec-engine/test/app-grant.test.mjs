@@ -1,4 +1,4 @@
-// An app's public authorization (prd §1760): what a `grantPublicAuthwit`
+// An app's public authorization: what a `grantPublicAuthwit`
 // request must be before anything is built from it, and what the sheet draws
 // of its arguments.
 //

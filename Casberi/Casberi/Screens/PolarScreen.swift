@@ -61,7 +61,7 @@ struct PolarScreen: View {
 
 
     /// The one live figure on the screen, and a STATE rather than an event
-    /// (§216) — so it renders as a card that updates in place and never
+    /// — so it renders as a card that updates in place and never
     /// lands in the feed as a row.
     @ViewBuilder private var readingBlock: some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
@@ -88,7 +88,7 @@ struct PolarScreen: View {
 
     // MARK: - The key
 
-    /// The connect form — steps whole, furniture gone (prd §218). It is the
+    /// The connect form — steps whole, furniture gone. It is the
     /// act field with no key, and the "Your key" sheet once there is one, so a
     /// key is replaced by exactly the path it was pasted.
     @ViewBuilder private var tokenBlock: some View {

@@ -25,23 +25,23 @@ enum FeedLedeFace {
     enum Kind: String, Equatable {
         /// The thing's own picture — stored pixels or remote art — as a band
         /// over the words: every category's picture face until its own batch
-        /// of the face pass (prd §907) rules on it.
+        /// of the face pass rules on it.
         case picture
-        /// READING A (prd §907): the page's picture tall, the title under it,
+        /// READING A: the page's picture tall, the title under it,
         /// the source line under that.
         case pictureAspect
-        /// MEDIA A (prd §907) and PHOTOS A (prd §908): the art IS the well,
+        /// MEDIA A and PHOTOS A: the art IS the well,
         /// the words on a scrim. One drawing, two rulings.
         case mediaArt
-        /// LIFE B (prd §908): the date tile beside the title, the moment's
+        /// LIFE B: the date tile beside the title, the moment's
         /// line under, the place and the tags from the ladder.
         case dateTile
-        /// WORK B (prd §908): the state word leads at size, the title under.
+        /// WORK B: the state word leads at size, the title under.
         case stateWord
-        /// NOTES B (prd §908): the note reads — its title small, its first
+        /// NOTES B: the note reads — its title small, its first
         /// lines as prose.
         case prose
-        /// SOCIAL C (prd §907): the cast is the picture, the sentence its
+        /// SOCIAL C: the cast is the picture, the sentence its
         /// caption.
         case cast
         /// A money receipt (`MoneyReceiptSource.receipt`), which nine sources
@@ -58,7 +58,7 @@ enum FeedLedeFace {
         /// a consolation prize.
         case words
 
-        /// Whether the body ladder (§772) draws under this face's statement.
+        /// Whether the body ladder draws under this face's statement.
         /// A face that is a picture, or that draws its one rung itself,
         /// passes none — §734's reason: the picture is the object, and a
         /// shelf under it would clip.
@@ -72,14 +72,14 @@ enum FeedLedeFace {
 
     /// The ladder. Ordered most-specific first, and every rung is a fact about
     /// the thing rather than a judgement about it — the same discipline that
-    /// keeps the cover's PICK positional (§389).
+    /// keeps the cover's PICK positional.
     ///
     /// There is no `none`: the decision to have a cover at all belongs to
     /// `FeedScreen.ledeThingID`, which declines three ways before this is ever
     /// asked.
     /// Once a cover is drawing, it draws something.
     ///
-    /// **THE FACE PASS (prd §907): one box, a designed face per category.** The
+    /// **THE FACE PASS: one box, a designed face per category.** The
     /// category is the dock's (`BridgeCatalog.category(forSource:)`), read
     /// once at the mount and handed in, so this stays a pure decision. The
     /// order is the order the user ruled the faces: money is a receipt
@@ -88,7 +88,7 @@ enum FeedLedeFace {
     /// Reading's picture stands tall; every other picture keeps the band
     /// until its batch; a clock, then words.
     ///
-    /// **Batch two (prd §908):** Photos takes Media's drawing (a screenshot is
+    /// **Batch two:** Photos takes Media's drawing (a screenshot is
     /// Life's picture); a Life thing with a moment takes the date tile; a
     /// Build thing (Work until 2026-12-05) with a state word leads with it; a Notes thing with a body
     /// reads. `hasMoment` is an event's start or a reminder's due; `hasState`

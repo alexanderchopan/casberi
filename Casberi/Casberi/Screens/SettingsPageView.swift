@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One Settings page drawn in the Accounts pane (prd §876, user: "we should
+/// One Settings page drawn in the Accounts pane (user: "we should
 /// put all settings in the pane too").
 ///
 /// Each case is the SAME view the row raises as a sheet where there is no

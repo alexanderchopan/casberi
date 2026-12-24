@@ -40,7 +40,7 @@ struct DSStamp: View {
 
     let word: String
     var weight: Weight = .quiet
-    /// An SF Symbol before the word, in the word's ink (§715) — for a stamp
+    /// An SF Symbol before the word, in the word's ink — for a stamp
     /// whose state has a conventional mark (a lock, a shield).
     var glyph: String? = nil
 
@@ -68,7 +68,7 @@ struct DSStamp: View {
             .animation(DS.Motion.standard, value: word)
             .animation(DS.Motion.standard, value: weight)
             .pulseOnChange(of: weight, scale: 1.12)
-            // A WORD, NOT A CAPSULE (prd §583, 2026-09-03). The wash and the
+            // A WORD, NOT A CAPSULE (2026-09-03). The wash and the
             // horizontal padding are deleted with the paper this pill used to
             // sit on: a capsule is a small card, and the ruling that took the
             // card off the head takes the card off the badge in the corner of
@@ -102,7 +102,7 @@ struct DSStamp: View {
         }
     }
 
-    // `wash` was HERE and is deleted with the capsule (prd §583). Its own doc
+    // `wash` was HERE and is deleted with the capsule. Its own doc
     // recorded the reason it was awkward — "a tertiary-grey wash is invisible
     // on a raised surface" — which was `quiet` telling us a fill behind one
     // word was never carrying much.

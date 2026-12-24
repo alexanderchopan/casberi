@@ -1,10 +1,10 @@
 #!/bin/zsh
-# THE APP-PAGE SWEEP (prd §1622, user: "Yes, add it"): every app's page opened
+# THE APP-PAGE SWEEP (user: "Yes, add it"): every app's page opened
 # over the poured demo — each catalogue app's own page (Library's door), and
 # each Wallet app on Home, Holdings, Activity and Spending — and judged from
 # the line the app logs as the page settles (`-appPageProbe`, `appPage|`).
 # The Wallet's app pages regressed for four weeks because no check ever opened
-# one (§1618): this is that check.
+# one: this is that check.
 #
 # A page FAILS when it did not land (the app opened something else), holds no
 # rows, or stands on Holdings as "Nothing held" over money it has. Under three
@@ -28,7 +28,7 @@ def choose(kind, target, lines):
     Feed: take the newest line naming the target, else the newest at all."""
     lines = [l for l in lines if l.strip()]
     if kind == "app":
-        # A notes app opens Your notes narrowed to it (prd §1235 item 3):
+        # A notes app opens Your notes narrowed to it:
         # its line names the app as the pick, not the room.
         mine = [l for l in lines if l.split("|")[0].strip() == target
                 or "pick=%s " % target in l + " "]
@@ -60,7 +60,7 @@ def classify(kind, target, line):
         # A balance-only app (an exchange) lands no feed row ever (its rows
         # count 0 by design, `LiveRoomSources.landsNothing`): what it holds is
         # its content, and its Activity and Spending stand dimmed, so the page
-        # shows Home instead (prd §1618 item 5).
+        # shows Home instead.
         if rows == 0 and f.get("held") == "full":
             shown = f.get("tile")
             return "ok", "holdings" + ("" if shown == tile else f" · {tile} dimmed, shows {shown}")
@@ -130,13 +130,13 @@ WAIT="${APP_PAGES_WAIT:-16}"
 
 # The targets: every catalogue app by its group, read off the catalogue itself
 # so a new app is swept the night it lands. The Wallet's apps open inside the
-# Wallet (its menu, prd §1048b) on each of four tiles; the Wallet itself and
-# Contacts (Social's page, §1612) are no app page.
+# Wallet (its menu) on each of four tiles; the Wallet itself and
+# Contacts (Social's page) are no app page.
 # Apple Intelligence is in `LiveRoomSources.landsNothing`
 # and holds no money in the demo: no page to land on (Library pushes its own
 # screen), so it is not swept. The exchanges are in that set too, but
 # their balances make them a Wallet pick, so they stay.
-# A Wallet app that is NO PICK (prd §1738: Safe, Privacy Pools, Railgun, whose
+# A Wallet app that is NO PICK (Safe, Privacy Pools, Railgun, whose
 # doors land on Holdings › Private or Your account) has no page of its own:
 # `-walletScope seat:<name>` reads as All for it, so sweeping it would judge
 # the Wallet four times under another name. Read off `RoomAccounts`, never a
@@ -147,7 +147,7 @@ s = open(sys.argv[1]).read()
 live = open(sys.argv[2]).read()
 import os
 def seat_name(spelled):
-    # A seat named by a constant (`TacitAccount.name`, prd §1981) reads that
+    # A seat named by a constant (`TacitAccount.name`) reads that
     # constant's literal from its own file; a literal is itself.
     if spelled.startswith('"'):
         return spelled.strip('"')
@@ -169,7 +169,7 @@ for name, group in re.findall(r'Offer\(name: "([^"]+)",\s*tagline: "[^"]*",\s*gr
     if name in no_pick:
         continue
     if group == "Wallet":
-        # NO WALLET APP HAS A PAGE OF ITS OWN ON THE PHONE (prd §1807, §1843;
+        # NO WALLET APP HAS A PAGE OF ITS OWN ON THE PHONE (§1843;
         # user, 2026-11-28: the app-page failures were the test, not the app).
         # Apps pushes a connected app's own page (`SettingsHome.openOffer`),
         # and an Activity door opens the whole Wallet's Activity

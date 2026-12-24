@@ -1,6 +1,6 @@
 import Foundation
 
-/// What this app reaches, and why (prd §205) — the honesty feature made
+/// What this app reaches, and why — the honesty feature made
 /// legible. Casberi has no server, so every network call goes STRAIGHT from
 /// this iPhone to the service it names; the promise "nothing routes through
 /// us" is only trustworthy if a person can see the whole list. This is that
@@ -20,7 +20,7 @@ import Foundation
 /// URLs interpolate the chain's name as their first component, so the audit's
 /// `https://[a-z.-]+` scan matched nothing at all there and five Alchemy RPC
 /// hosts the wallet reaches on every sweep were never disclosed. The receipts
-/// screen (`NetworkLedger`, prd §277) is what found them — it records what was
+/// screen (`NetworkLedger`) is what found them — it records what was
 /// actually reached, which is exactly the check a source scan can't be. The
 /// audit now also reads interpolated forms with a literal tail; the class to
 /// remember is that anything assembled at runtime needs a HAND-WRITTEN entry,
@@ -40,7 +40,7 @@ enum NetworkReach {
     enum Reach {
         /// Reached only while its owning bridge is connected — the common case.
         /// `bridge` is the seat's CATALOG NAME (`BridgeCatalog.offers`), never
-        /// its seat id (prd §1163): `BridgeHealth` files a refusal under it and
+        /// its seat id: `BridgeHealth` files a refusal under it and
         /// every reader — the account page, the seat's status, Home, the
         /// digest, "reaching now" on this list — keys by the name.
         /// `bridge-health-selftest.sh` fails on any other spelling.
@@ -59,7 +59,7 @@ enum NetworkReach {
         let purpose: String
         /// The hosts this service talks to. Shown small under the purpose.
         let hosts: [String]
-        /// Whether these calls carry the seat's own credential (prd §1163).
+        /// Whether these calls carry the seat's own credential.
         /// false for the imports' riders — a public page, an avatar CDN, an
         /// export's expiring link — whose 401/403 says nothing about the
         /// seat's key, so `BridgeHealth` never files it against the seat.
@@ -122,7 +122,7 @@ enum NetworkReach {
                  hosts: ["www.tiktok.com", "vimeo.com", "soundcloud.com",
                          "open.spotify.com", "www.flickr.com", "publish.x.com",
                          "www.youtube.com"]),
-        // `StoreVersion` (prd §1104): at most twice a day, Apple's public
+        // `StoreVersion`: at most twice a day, Apple's public
         // lookup says which Casberi is live, so an old install can be told.
         Endpoint(service: "App Store",
                  reach: .always,
@@ -151,19 +151,19 @@ enum NetworkReach {
                          // HyperEVM (Alchemy names it `hyperliquid-mainnet`)
                          // and Monad, 2026-08-28.
                          "hyperliquid-mainnet.g.alchemy.com", "monad-mainnet.g.alchemy.com",
-                         // World Chain, 2026-09-16 (prd §785) — a chain you
+                         // World Chain, 2026-09-16 — a chain you
                          // switch on, off by default until it is measured.
                          "worldchain-mainnet.g.alchemy.com",
-                         // World Chain's approval logs (prd §797): its public
+                         // World Chain's approval logs: its public
                          // RPCs cap eth_getLogs at 100 blocks, so the owner-
                          // filtered log read rides World Chain's Blockscout.
                          "worldchain-mainnet.explorer.alchemy.com",
-                         // Arc, 2026-09-17 (prd §808): the transfer and
+                         // Arc, 2026-09-17: the transfer and
                          // NFT sync, and the Portfolio fallback.
                          "arc-mainnet.g.alchemy.com",
                          "solana-mainnet.g.alchemy.com", "robinhood-mainnet.g.alchemy.com",
                          "api.zerion.io",
-                         // Token pictures the positions read names (prd §931):
+                         // Token pictures the positions read names:
                          // fetched only from Zerion's own CDN, never learned
                          // by a request of their own.
                          "cdn.zerion.io", "coins.llama.fi",
@@ -186,7 +186,7 @@ enum NetworkReach {
                          "base-rpc.publicnode.com"],
                  throughTor: true,
                  refusesTor: ["api.geckoterminal.com"]),
-        // World ID (2026-09-16, prd §785). ITS OWN HOST, and that is a fix
+        // World ID (2026-09-16). ITS OWN HOST, and that is a fix
         // rather than a preference (`/code-review`, same day). This read
         // happens whether or not you watch a wallet — opening an address card
         // or a person's room is what buys it — so it needs its own row here,
@@ -218,7 +218,7 @@ enum NetworkReach {
                  hosts: ["relay.walletconnect.org", "verify.walletconnect.org"]),
         Endpoint(service: "Wallet names",
                  reach: .whenConnected(bridge: "Wallet"),
-                 // Widened 2026-09-04 (prd §597) and the widening is real: this
+                 // Widened 2026-09-04 and the widening is real: this
                  // used to say "for the wallets you watch", and the names an
                  // address goes by are now read for an address you OPEN in the
                  // book too — which is a larger set than the five you watch.
@@ -226,12 +226,12 @@ enum NetworkReach {
                  // the mainnet RPC hosts already declared above, so it adds no
                  // host here; it is named because the privacy screen answers
                  // "what does this app ask about me", not "which hostnames".
-                 // World App usernames joined 2026-09-16 (prd §795): World's
+                 // World App usernames joined 2026-09-16: World's
                  // public usernames service, and the host its pictures are
                  // served from. Also asked for a counterparty met on World
                  // Chain, which is the one reach the sentence below adds.
                  purpose: "Resolves .eth, .sol, .wei and .gwei names, Base and Linea names, World App usernames, and their avatars — for the accounts you follow, for an address when you open it in your address book, for the other side of a World Chain transfer, and for a World App username you type to follow — and reads the Lens and Base names an address has linked to itself. Carries only the name or address being looked up. The .wei and .gwei registries are read directly on Ethereum, through the public nodes listed under “Wallet activity”.",
-                 // web3.bio joined 2026-09-24 (prd §916): one keyless lookup
+                 // web3.bio joined 2026-09-24: one keyless lookup
                  // that answers every name service at once (ensideas, the
                  // fallback, deleted by §1573 at ENSv2). Avatars it returns
                  // live on third-party image hosts, loaded the way ENS avatars
@@ -241,7 +241,7 @@ enum NetworkReach {
                          "usernames.worldcoin.org",
                          "static.usernames.app-backend.toolsforhumanity.com"],
                  throughTor: true),
-        // Aztec staking (prd §1277, §1279) — the contracts are read through
+        // Aztec staking — the contracts are read through
         // the mainnet hosts under "Wallet activity"; this host is Aztec's own
         // public mainnet node, asked one staked sequencer at a time.
         Endpoint(service: "Aztec staking",
@@ -250,7 +250,7 @@ enum NetworkReach {
                  hosts: ["aztec-mainnet.drpc.org"],
                  credentialed: false,
                  throughTor: true),
-        // Your Aztec account (prd §1700): Aztec's own wallet in a hidden web
+        // Your Aztec account: Aztec's own wallet in a hidden web
         // view (`AztecEngine`). The page reaches no host itself (its
         // Content-Security-Policy); every request it makes comes to
         // `AztecEngineServer`'s `/net`, which sends it only to a host listed
@@ -261,7 +261,7 @@ enum NetworkReach {
                  hosts: ["aztec-mainnet.drpc.org"],
                  credentialed: false,
                  throughTor: true),
-        // Shield (prd §1700d, §1700e): the bridge Move uses into and out of
+        // Shield: the bridge Move uses into and out of
         // Aztec. Its own site's API: where your Safe stands (public), the
         // sign-in your Safe signs, and its signed limit for one move.
         Endpoint(service: "Shield bridge",
@@ -270,7 +270,7 @@ enum NetworkReach {
                  hosts: ["shield.human.tech"],
                  credentialed: false,
                  throughTor: true),
-        // Human Passport (prd §1700e): the page where your account earns the
+        // Human Passport: the page where your account earns the
         // score Shield asks for, opened in Casberi's browser with your account
         // as its Ethereum provider. The page is theirs; Casberi signs only
         // what you approve there and sends nothing.
@@ -289,7 +289,7 @@ enum NetworkReach {
                  reach: .whenConnected(bridge: "Wallet"),
                  // A SEND in a registry that is otherwise all reads, and it is
                  // named in the same breath as them rather than filed somewhere
-                 // quieter (prd §425). If a person is going to scan one line on
+                 // quieter. If a person is going to scan one line on
                  // this screen, it should be the line where something leaves.
                  //
                  // The superlative it used to carry ("the only thing Casberi
@@ -300,7 +300,7 @@ enum NetworkReach {
                  // about THIS send and holds however many others exist.
                  purpose: "Reads your Aave, Spark and Morpho lending positions, Hyperliquid perps/spot/staked HYPE, veAERO locks on Aerodrome, and any Safe signatures awaiting you, for the accounts you follow — keyless, public data. Also reads Aave's public rate to compare against a vault you hold. If you make this phone a Safe signer and tap Sign, one 65-byte signature is sent to Safe's own service (its gateway first, its transaction service only if the gateway does not take it) — a signature, never a transaction: it can never execute anything on its own. A statement your Safe signs (a sign-in, a Snapshot vote) is read back from Safe's service by its hash and the signature is sent the same way; a paired Safe app gets its signature over the WalletConnect relay instead. Before an Enclave key signs, Safe's passkey factory on the chain is asked to verify the exact bytes. When a Safe transaction you are asked to sign approves a CoW Protocol order, the order is read from CoW's public API by its id and shown only if it matches that id.",
                  hosts: ["blue-api.morpho.org", "app.morpho.org", "app.aave.com", "app.spark.fi",
-                         // Safe is TWO hosts since 2026-09-17 (prd §789b): the
+                         // Safe is TWO hosts since 2026-09-17: the
                          // Client Gateway answers every READ — what your Safes
                          // are, who signs for them, what is waiting — and,
                          // since prd §1249, is offered the signature POST
@@ -308,11 +308,11 @@ enum NetworkReach {
                          // the gateway does not. Both are Safe's own.
                          "safe-client.safe.global", "api.safe.global",
                          "api.hyperliquid.xyz",
-                         // A CoW order a Safe transaction pre-signs (prd §1285):
+                         // A CoW order a Safe transaction pre-signs:
                          // read by its id, drawn only if it hashes to that id.
                          "api.cow.fi"],
                  throughTor: true),
-        // Token prices: what Markets read until it was deleted (prd §1529),
+        // Token prices: what Markets read until it was deleted,
         // filed under the Wallet, whose token pages still chart a token you
         // hold. Yahoo's two chart hosts are built at runtime (`StockChart`
         // tries `"https://\(host).finance.yahoo.com/…"` with query1 then
@@ -322,7 +322,7 @@ enum NetworkReach {
                  reach: .whenConnected(bridge: "Wallet"),
                  purpose: "Fetches the public price history of a token you hold or watch to draw its chart on \(DS.device), its public price and day's change, and finds a token you search for by name or ticker. Carries only the token, ticker or words you typed — nothing about you, and never a portfolio.",
                  hosts: ["api.dexscreener.com", "api.geckoterminal.com",
-                         // The watchlist (prd §1632), keyless: CoinGecko's
+                         // The watchlist, keyless: CoinGecko's
                          // search for a name or a ticker, DeFiLlama's prices,
                          // day's change and chart. DeFiLlama is the Wallet's
                          // price backstop too; here it carries no address.
@@ -330,11 +330,11 @@ enum NetworkReach {
                          "api.stocktwits.com",
                          "query1.finance.yahoo.com", "query2.finance.yahoo.com",
                          "api.nasdaq.com", "api.coinpaprika.com",
-                         // A followed coin's mark (prd §1250), keyless.
+                         // A followed coin's mark, keyless.
                          "static.coinpaprika.com",
-                         // A watched stock's logo (prd §1081), keyless.
+                         // A watched stock's logo, keyless.
                          "financialmodelingprep.com"]),
-        // Walletbeat (prd §419). Two hosts and no third: their ratings are
+        // Walletbeat. Two hosts and no third: their ratings are
         // published as JSON on their own beta build, and their security
         // incidents live only in their public repo, so those are read straight
         // from raw file storage. There is deliberately NO GitHub API host —
@@ -344,7 +344,7 @@ enum NetworkReach {
                  reach: .whenConnected(bridge: "Walletbeat"),
                  purpose: "Reads Walletbeat's public review of each wallet app you name, and their published list of wallet security incidents. Carries only the name of the wallet being read; there is no account and no key, so nothing identifies you.",
                  hosts: ["walletbeat.eth.limo", "raw.githubusercontent.com"]),
-        // L2BEAT (prd §428). Two hosts and no third: their risk assessment is
+        // L2BEAT. Two hosts and no third: their risk assessment is
         // published as JSON on their own site, and the milestones live only in
         // their public repo, so those are read straight from raw file storage.
         // There is deliberately NO GitHub API host — the file for a project is
@@ -358,7 +358,7 @@ enum NetworkReach {
                  reach: .whenConnected(bridge: "ETHBEAT"),
                  purpose: "Reads ETHBEAT's public risk assessment of every chain they cover, and the incidents they have recorded. Carries nothing about you — not even which chains you follow, since one request returns them all; there is no account and no key.",
                  hosts: ["api.ethbeat.org", "ethbeat.org", "raw.githubusercontent.com"]),
-        // CardPointers (prd §420). ONE host, and it covers the sign-in too —
+        // CardPointers. ONE host, and it covers the sign-in too —
         // the device flow reads as "plain REST outside MCP", which invites the
         // assumption it lives on their marketing domain; measured 2026-08-20,
         // `/api/device/code` and `/api/device/token` are both on the MCP host.
@@ -380,8 +380,8 @@ enum NetworkReach {
                  // Tenderly, the log fallback, refused Tor and read direct:
                  // gone (spec 2026-12-10 item 11).
                  throughTor: true),
-        // The Privacy Pools engine (prd §1540): 0xBow's SDK in a hidden web
-        // view, on Ethereum (§1563) and Sepolia. The page can reach no host itself (its
+        // The Privacy Pools engine: 0xBow's SDK in a hidden web
+        // view, on Ethereum and Sepolia. The page can reach no host itself (its
         // Content-Security-Policy); every request it makes is handed to
         // `PrivacyEngine`, which sends it only to a host listed HERE
         // (`PrivacyEngineWire.allows`), through the funnel.
@@ -398,7 +398,7 @@ enum NetworkReach {
                          // LI.FI, a private swap's price (2026-12-14): through
                          // Tor only, as the relay itself.
                          "li.quest",
-                         // Kohaku's verified provider, Colibri's hosts (prd §1569a).
+                         // Kohaku's verified provider, Colibri's hosts.
                          "mainnet.colibri-proof.tech", "mainnet1.colibri-proof.tech",
                          "sync-mainnet.beaconcha.in", "mainnet.checkpoint.sigp.io",
                          "sepolia.colibri-proof.tech", "sepolia1.colibri-proof.tech",
@@ -420,7 +420,7 @@ enum NetworkReach {
                  purpose: "Downloads, once, the public circuit files Privacy Pools proofs are made with (3 to 66 MB each), from public IPFS gateways, and checks each against the fingerprint the app carries before using it.",
                  hosts: ["gateway.pinata.cloud", "ipfs.io"],
                  credentialed: false),
-        // The Wallet's holdings, checked against Ethereum itself (prd §1825):
+        // The Wallet's holdings, checked against Ethereum itself:
         // Kohaku's verified provider in the engine's page, Colibri in hybrid
         // mode. The prover and the beacon hosts are sent block numbers only,
         // never an address (measured 2026-11-16); the node, the one the
@@ -434,7 +434,7 @@ enum NetworkReach {
                          "sync-mainnet.beaconcha.in", "mainnet.checkpoint.sigp.io"],
                  credentialed: false,
                  throughTor: true),
-        // Reach is WALLET: Railgun is no app (prd §1975), and the read runs
+        // Reach is WALLET: Railgun is no app, and the read runs
         // for every watched wallet.
         Endpoint(service: "Railgun",
                  reach: .whenConnected(bridge: "Wallet"),
@@ -444,8 +444,8 @@ enum NetworkReach {
         // The Tacit engine: Tacit's own private-ETH wallet in a hidden web
         // view, opened read-only, on the Privacy Pools engine's pattern. The
         // page can reach no host itself; every request is handed to
-        // `TacitEngine`, which sends it only to a host listed HERE. Keyless
-        // (§1163). The history feeds serve the whole pool, the same bytes to
+        // `TacitEngine`, which sends it only to a host listed HERE. Keyless.
+        // The history feeds serve the whole pool, the same bytes to
         // every wallet; the nodes are asked what your receive address holds,
         // so the reads go through Tor.
         Endpoint(service: "Tacit engine",
@@ -466,14 +466,14 @@ enum NetworkReach {
                  hosts: ["tacit-points.onrender.com"],
                  credentialed: false,
                  throughTor: true),
-        // The Railgun engine (prd §1713; in every build since §1721):
+        // The Railgun engine (in every build since §1721):
         // Railgun's open wallet SDK in a hidden web view, the Privacy Pools
         // engine's pattern. The page can reach no
         // host itself; every request is handed to `RailgunEngine`, which sends
         // it only to a host listed HERE. The indexer and the screening node
         // serve the whole pool's trees, the same bytes to every wallet, so
         // no request here names you; the proxy call that does is your
-        // account's own send. Keyless (§1163).
+        // account's own send. Keyless.
         Endpoint(service: "Railgun engine",
                  reach: .whenConnected(bridge: "Wallet"),
                  purpose: "Reads Railgun's pool on Ethereum for your private balance of any other token: the pool's two trees from Railgun's public indexer, the public proving files once, and the pool's roots from MEV Blocker's public node. Asked about the whole pool, never about you, through Tor.",
@@ -498,7 +498,7 @@ enum NetworkReach {
                  hosts: ["ppoi.fdi.network"],
                  credentialed: false,
                  throughTor: true),
-        // Railgun's broadcasters (prd §1721 item 3): a send from your private
+        // Railgun's broadcasters: a send from your private
         // balance to someone else is handed to a broadcaster over Waku, whose
         // relays are the only sockets the engine's page may open
         // (`RailgunEngineSocket`). The relays carry every wallet's fee offers
@@ -510,7 +510,7 @@ enum NetworkReach {
                  // operator's others (`seed-a`, `support-1`…), all under it.
                  hosts: ["rootedinprivacy.com"],
                  credentialed: false,
-                 // On the phone through Tor, one circuit (prd §1725).
+                 // On the phone through Tor, one circuit.
                  throughTor: true),
         Endpoint(service: "Peer",
                  // Reach WALLET since 2026-12-05: Peer is no app of its own,
@@ -519,11 +519,11 @@ enum NetworkReach {
                  purpose: "Reads your settled Peer trades off Base's public chain, for the accounts you follow, so the Wallet's Activity can say what each one was.",
                  hosts: ["mainnet.base.org", "base-rpc.publicnode.com"],
                  throughTor: true),
-        // Send to a payment-app handle (prd §2034): Peer's own SDK, its sell
+        // Send to a payment-app handle: Peer's own SDK, its sell
         // half, in a hidden web view (`PeerSendEngine`), on the Tacit engine's
         // pattern. The page can reach no host itself; every request is handed
-        // to Swift, which sends it only to a host listed HERE. Keyless
-        // (§1163). The handle is the one thing about you it carries: Peer
+        // to Swift, which sends it only to a host listed HERE. Keyless.
+        // The handle is the one thing about you it carries: Peer
         // must know who to pay.
         Endpoint(service: "Peer engine",
                  reach: .whenConnected(bridge: "Wallet"),
@@ -532,16 +532,16 @@ enum NetworkReach {
                  credentialed: false,
                  throughTor: true),
         // Gnosis Chain's two public nodes, kept when the Gnosis Pay seat that
-        // measured them went (prd §1318): `SafeSigner` asks a Safe on Gnosis
+        // measured them went: `SafeSigner` asks a Safe on Gnosis
         // Chain for its own transaction hash through them (`GnosisChainRPC`),
         // and that is now their only use. Reach WALLET with the Safe reads.
-        // Your account (prd §1424): the Move page's reads and its one send.
+        // Your account: the Move page's reads and its one send.
         // Public nodes for balances and the chain's checks, public ERC-4337
         // bundlers (Pimlico's, then Candide's: keyless; on Robinhood then
         // Alchemy's, on the Wallet's shared key, 2026-12-09) for the send. Reach
         // WALLET: the account is one of the Wallet's, and nothing is reached
         // until it exists on this phone. Base Sepolia's hosts are DEBUG's
-        // only (`YourAccountOp.networks`, prd §1439a).
+        // only (`YourAccountOp.networks`).
         Endpoint(service: "Your account",
                  reach: .whenConnected(bridge: "Wallet"),
                  purpose: "Reads what your account holds on Base, Ethereum and Robinhood Chain, and when you tap Send, sends the transaction you signed to a public bundler that puts it on chain (Pimlico's, then Candide's; on Robinhood Chain, Alchemy's when Pimlico's does not answer). A swap asks the exchanges' own contracts for a price through the same public nodes (Uniswap, and Aerodrome on Base), and this phone writes the swap itself, to those exchanges' routers only, for exactly the amount sold; the network's node simulates it and nothing is signed unless you would receive at least the quoted minimum. The tokens it offers come from Uniswap's public token list, downloaded whole once a day; a word typed on Base also searches CoinGecko's public Base list, downloaded whole once a day the same way. A swap to another network asks Across what its relayers charge for it, and this phone writes the deposit into Across's own contract itself, your account as the one who gets it and the one any refund goes back to; then it reads the other network to see it arrive. A swap set to wait for a price is a CoW Protocol order this phone builds and pre-signs: CoW's API is told the order (your account's address, the tokens, the amounts, the expiry) and must answer with the id this phone computed, then is asked where the order stands until it fills, expires or you cancel it. A round-up's buy on another network asks NEAR Intents' 1Click for a deposit address for exactly that amount, through Tor, refused unless it names your account as the one that gets it and the one any refund goes back to. Paying a zk.money tag asks zk.money's resolver operator for a fresh deposit address for that tag, named in the request and nothing else; the address is checked on Ethereum against the proof it comes with before anything is signed. Robinhood Chain's node is also asked for Tacit's pool log whole, so a withdrawal from it to a wallet you follow lands; that read names the pool, never a wallet. A token's picture is fetched from the image address the token list gives for it (CoinGecko's) carrying nothing about you. Carries your account's public address, the swap and the signed transaction, nothing else about you.",
@@ -553,11 +553,11 @@ enum NetworkReach {
                          // deposit address; answered through Tor 2 of 2.
                          "1click.chaindefuser.com",
                          "rpc.mainnet.chain.robinhood.com", "robinhood-rpc.publicnode.com",
-                         // Uniswap's token list (prd §1542): one public file,
+                         // Uniswap's token list: one public file,
                          // naming no wallet; answered through Tor 3 of 3
                          // (2026-10-26).
                          "tokens.uniswap.org",
-                         // CoinGecko's Base list (prd §1665): one public file,
+                         // CoinGecko's Base list: one public file,
                          // searched by a typed word only; answered through Tor
                          // 3 of 3 (2026-11-02).
                          "tokens.coingecko.com",
@@ -566,21 +566,21 @@ enum NetworkReach {
                          // naming the account as depositor and recipient;
                          // answered through Tor (2026-10-26).
                          "app.across.to",
-                         // Token pictures the list names (prd §1534, §1542),
+                         // Token pictures the list names,
                          // fetched only from these, never learned by a request
                          // of their own (`TokenIconBook.listHosts`).
                          "coin-images.coingecko.com", "assets.coingecko.com",
-                         // A limit order (prd §1673): posted pre-signed under the
+                         // A limit order: posted pre-signed under the
                          // id this phone computed, then read by that id.
                          "api.cow.fi",
-                         // Paying a zk.money tag (prd §1692): its resolver's
+                         // Paying a zk.money tag: its resolver's
                          // EIP-3668 gateway, asked for one deposit address with
                          // its proof; the proof is checked on chain. The domain,
-                         // since zk.money moves the host under it (prd §2053).
+                         // since zk.money moves the host under it.
                          "zk.money"],
                  credentialed: false,
                  throughTor: true),
-        // Your own node (prd §1517): an address the person types, per network,
+        // Your own node: an address the person types, per network,
         // reached directly (a home node is on their own network). Every
         // request names this service to `NetworkLedger` (the §289 rule).
         Endpoint(service: "Your own node",
@@ -601,7 +601,7 @@ enum NetworkReach {
                          "mainnet.checkpoint.sigp.io", "mainnet-checkpoint-sync.attestant.io"],
                  credentialed: false,
                  throughTor: true),
-        // Move's checks (prd §1509 item 2, §1513): what a send or a swap is
+        // Move's checks: what a send or a swap is
         // looked up against before you sign. GoPlus names the address you
         // are about to pay, and Blockscout or Base's node the contract, so all go through
         // Tor on a circuit of their own; OFAC's list is downloaded whole
@@ -612,7 +612,7 @@ enum NetworkReach {
                  hosts: ["api.gopluslabs.io", "eth.blockscout.com", "robinhoodchain.blockscout.com", "mainnet.base.org", "base-rpc.publicnode.com"],
                  credentialed: false,
                  throughTor: true),
-        // Bitrefill's accountless checkout (prd §1473): Move's Buy. Reached
+        // Bitrefill's accountless checkout: Move's Buy. Reached
         // only when you tap Buy — a sign-in signed by your account, the
         // catalogue, an invoice, and its payment as a signed USDC
         // authorization. No account, no key; the codes are bound to the
@@ -638,7 +638,7 @@ enum NetworkReach {
         // card spend has been seen, but the read that discovers one runs for
         // every watched wallet. Declaring it under its own seat would say
         // this host is only reached after connecting, which is false.
-        // Plasma One (prd §1311) — Reach WALLET for MetaMask Card's reason: the
+        // Plasma One — Reach WALLET for MetaMask Card's reason: the
         // read that discovers a card runs for every watched wallet. Two hosts,
         // measured to agree exactly; `rpc.plasma.to` is Plasma's own.
         Endpoint(service: "Plasma One",
@@ -714,7 +714,7 @@ enum NetworkReach {
                  reach: .whenConnected(bridge: "App Store Connect"),
                  purpose: "Reads your apps' review status, your customer reviews and your builds, with a key you generate and a token this iPhone signs itself — nothing about the key ever leaves the Keychain. Your sales only if you give it your vendor number, and then one day's proceeds and units, never your analytics. Apple has no read-only role, so nothing here submits, releases, removes an app from sale, replies, or uploads. appstoreconnect.apple.com is the page that generates the key and the page a row links to — opened in your browser, never called by the app.",
                  hosts: ["api.appstoreconnect.apple.com", "appstoreconnect.apple.com"]),
-        // Wise (2026-09-16, prd §778) — one host, fixed. `wise.com` is the
+        // Wise (2026-09-16) — one host, fixed. `wise.com` is the
         // settings page the setup door OPENS in the browser and is a
         // different host from the API, which is exactly the linear.app /
         // api.linear.app case the audit's denylist is written for.
@@ -722,7 +722,7 @@ enum NetworkReach {
                  reach: .whenConnected(bridge: "Wise"),
                  purpose: "Reads which profile your token belongs to, your balances, and the transfers you have sent — with a personal API token you mint yourself and can scope read-only. Nothing here can send money, convert a balance, or add a recipient. Your card spending is not read at all: it lives in Wise's balance statement, behind a signed-approval step this app does not implement. wise.com is where the token is created — opened in your browser, never called by the app.",
                  hosts: ["api.transferwise.com"]),
-        // Nymis (2026-11-04, prd §1701, §1701a, §1701c, §1701d, §1744a) — no seat:
+        // Nymis (2026-11-04) — no seat:
         // Wallet › Risks' Privacy rows. Reached only when you tap Scan on an address (never unasked, 2026-12-08),
         // and then only until that scan and its summaries are read: Nymis's
         // Partner API in public client mode, the address in a POST body, its
@@ -748,7 +748,7 @@ enum NetworkReach {
                  reach: .always,
                  purpose: "When you tap Scan on Where your money sits in Wallet › Risks: reads ETHBEAT's public ratings of every chain and privacy project it covers, two pages that list them all, then picks out the ones you use on this phone. Nothing about you is sent.",
                  hosts: ["api.ethbeat.org", "ethbeat.org"]),
-        // SimpleFIN (2026-11-02, prd §1663) — the claim host is whatever the
+        // SimpleFIN (2026-11-02) — the claim host is whatever the
         // pasted Setup Token names and the read host whatever the claim hands
         // back, so the FAMILY is declared, AWS's way; `SimpleFINShape.
         // isAllowed` refuses any token or URL off it before a request is made.
@@ -774,7 +774,7 @@ enum NetworkReach {
                  reach: .whenConnected(bridge: "Acorns"),
                  purpose: "Signs you in on Acorns' own page, then reads your accounts and balances as you. Read-only — nothing here can move money.",
                  hosts: ["oak.acorns.com", "api.acorns.com"]),
-        // Privy (prd §803c): signs in on Privy Home's own page, then reads
+        // Privy: signs in on Privy Home's own page, then reads
         // which apps made the person a wallet. Balances are NOT read here —
         // they ride the wallet holdings read, already declared above.
         Endpoint(service: "Privy",
@@ -806,7 +806,7 @@ enum NetworkReach {
     }
 
     /// Which declared service a host belongs to, or nil if this registry
-    /// never claimed it (prd §277). The receipts screen reads this to sort a
+    /// never claimed it. The receipts screen reads this to sort a
     /// host it actually observed into "declared" or "not declared" — the
     /// runtime counterpart to `scripts/network-reach-audit.sh`, which can
     /// only see host LITERALS in source and is therefore blind to a host
@@ -859,7 +859,7 @@ enum NetworkReach {
 
     /// What only a DEBUG build reaches while it is still being tested; a
     /// release lists none of it. Empty since the Railgun engine shipped in
-    /// every build (prd §1721).
+    /// every build.
     static let inTesting: [Endpoint] = []
 
     static func endpoint(forService service: String) -> Endpoint? {

@@ -1,12 +1,12 @@
 import SwiftUI
 import SwiftData
 
-// The Notes room (prd §969, §980, §985): its order, scope, tiles, sections,
+// The Notes room: its order, scope, tiles, sections,
 // folders and deletes, split out of
-// FeedScreen.swift (prd §718). Nothing here changed but the file it lives
+// FeedScreen.swift. Nothing here changed but the file it lives
 // in and, where another file reads a member, its access level.
 extension FeedScreen {
-    /// The Notes room's rows in the Notes room's order (prd §969): the
+    /// The Notes room's rows in the Notes room's order: the
     /// query's `source == "You"` half narrowed to the note kind, then newest
     /// first by `Pinboard.stamp` — the pin's time for a pin, the capture for
     /// a note. One plain list, no day dividers: the feed's dividers say when
@@ -17,9 +17,9 @@ extension FeedScreen {
             .sorted { $0.capturedAt > $1.capturedAt }
     }
 
-    /// The Notes room's tile (prd §969), gated on the room like the two
+    /// The Notes room's tile, gated on the room like the two
     /// above. Pinned narrows to what you pinned — a pinned note included,
-    /// which is what "this one on top" means here. Folders (prd §980) narrows
+    /// which is what "this one on top" means here. Folders narrows
     /// to what you filed: the open folder's rows, or every filed row under
     /// the folder list, so the lead covers the newest thing you filed. New is
     /// a verb and never stands.
@@ -30,7 +30,7 @@ extension FeedScreen {
             // A voice note of yours; a pinned row from a seat is not one.
             return thing.source == "You" && thing.kind.rawValue == "voice"
         case .folders:
-            // Your folders, and Obsidian's vault folders (prd §1248).
+            // Your folders, and Obsidian's vault folders.
             let vault = Pinboard.vaultFolder(thing)
             guard thing.folder != nil || vault != nil else { return false }
             guard let open = chrome.notesFolder else { return true }
@@ -46,14 +46,14 @@ extension FeedScreen {
         }
     }
 
-    /// The Notes room's tiles (prd §969, §1099, §1127, §1171): Text · Folders ·
+    /// The Notes room's tiles: Text · Folders ·
     /// Voice · New, on the same template as every room's. New is a VERB in
     /// the row — it never lights. New raises the note
-    /// page; held, it raises the page with the mic live (prd §970), and
+    /// page; held, it raises the page with the mic live, and
     /// under Voice a plain tap records too, because that is the only note
     /// that tile lists. Its plus arms into the voice kind's waveform as
-    /// the hold builds (prd §973). Search is the tray's (prd §1171).
-    /// Notes' held New: raises the page with the mic live (prd §970).
+    /// the hold builds. Search is the tray's.
+    /// Notes' held New: raises the page with the mic live.
     var notesHold: DSScopeTiles<NotesScope>.Hold {
         DSScopeTiles<NotesScope>.Hold(
             glyph: "waveform",
@@ -62,7 +62,7 @@ extension FeedScreen {
     }
 
     /// A Notes tile's act, wherever the tile stands: the bottom bar on the
-    /// phone (prd §1136 item 2), the strip under You's tiles beside the rail.
+    /// phone, the strip under You's tiles beside the rail.
     /// The phone's Notes page is a thread of your own bubbles.
     var notesAsThread: Bool { DSScopeDock<NotesScope>.atBottom(roomSizeClass) }
 
@@ -71,7 +71,7 @@ extension FeedScreen {
             if chrome.notesScope == .voice { chrome.newNoteByVoice() } else { chrome.newNote += 1 }
         } else {
             // Any pick closes an open folder — Folders tapped again is
-            // the way back to the folder list (prd §980).
+            // the way back to the folder list.
             withAnimation(DS.Motion.standard) {
                 chrome.notesScope = picked
                 chrome.notesFolder = nil
@@ -92,7 +92,7 @@ extension FeedScreen {
             // The picks are the cards behind one another, as Home's views
             // are (`NotePocket`, 2026-12-23; it was the bar, then Record and
             // New note as replies). On things stands only while something
-            // has a note, so nothing lights onto an empty list (§83).
+            // has a note, so nothing lights onto an empty list.
             NotePocketHead(scopes: NotesScope.allCases.filter { !$0.isVerb && (!$0.isAbout || !attached.notes.isEmpty) },
                            active: chrome.notesScope) { pickNotesScope($0) }
             .onAppear {
@@ -161,7 +161,7 @@ extension FeedScreen {
     /// Notes' tiles beside the rail (iPad, Mac): one strip under You's tiles.
     /// On the phone they ride the floating bar (`dsScopeDock` on the list)
     /// and nothing stands here, so You's tiles are the only tiles under the
-    /// box (prd §1136 item 2: a place's own filters never sit under You's).
+    /// box (a place's own filters never sit under You's).
     @ViewBuilder
     var notesInlineTiles: some View {
         if !DSScopeDock<NotesScope>.atBottom(roomSizeClass) {
@@ -178,12 +178,12 @@ extension FeedScreen {
         }
     }
 
-    /// THE NOTES ROOM (prd §969): the newest thing as the cover in the lead
+    /// THE NOTES ROOM: the newest thing as the cover in the lead
     /// box, the tiles under it, then ONE plain list in `Pinboard.stamp`'s
     /// order — no day dividers (user: "apple notes also doesn't separate by
     /// days"). The room never has a head, so the tiles always stand here.
     ///
-    /// Under the Folders tile (prd §980) the list is the FOLDERS — New folder
+    /// Under the Folders tile the list is the FOLDERS — New folder
     /// first, then each folder with its count — and the cover is the newest
     /// thing filed anywhere. A folder opens in place: its name as a row that
     /// leads back, then its rows, and New files what it makes there.
@@ -195,9 +195,9 @@ extension FeedScreen {
         let cover = coverThing(coverID, in: visible)
         let folderList = chrome.notesScope == .folders && chrome.notesFolder == nil
         // Nothing filed holds the lead's box empty over the folder list, as
-        // an empty room does (§979: the tiles never rise).
-        // Notes is off You's tiles (prd §1207 item 9) and its own tiles left
-        // the bar (prd §1209a): on the phone they stand under the box, as
+        // an empty room does (the tiles never rise).
+        // Notes is off You's tiles and its own tiles left
+        // the bar: on the phone they stand under the box, as
         // every page's do; beside the rail, the strip below.
         let about = chrome.notesScope.isAbout
         // Notes on things are listed under Text alone, so only Text counts them.
@@ -219,8 +219,8 @@ extension FeedScreen {
             AttachedNoteRows(notes: attached.notes, slips: notesAsThread, open: openAttached)
         } else {
             if chrome.notesScope == .text {
-                // One plain list, no day dividers (§969); the Pinned group
-                // that led it (§983, §985) went with Pin (§1175).
+                // One plain list, no day dividers; the Pinned group
+                // that led it went with Pin.
                 daySection(Pinboard.room, visible, nextEventID: nextEventID, dated: false,
                            cover: coverID, headed: false)
                 // What you wrote on things follows what you wrote here.
@@ -258,7 +258,7 @@ extension FeedScreen {
 
     #if DEBUG
     /// `-notesScope folders|voice|things` lands on that scope at mount (prd
-    /// §1099, §1127; NSLogs `notesProbe:`).
+    /// §1099; NSLogs `notesProbe:`).
     /// Once per launch.
     func notesProbe() {
         guard !Self.notesProbed else { return }
@@ -271,7 +271,7 @@ extension FeedScreen {
     }
     #endif
 
-    /// The folder list (prd §980): New folder, then every folder — the
+    /// The folder list: New folder, then every folder — the
     /// stored ones and any a row carries — with how many rows it holds. A
     /// folder's long press renames or deletes it; deleting unfiles its rows.
     /// `filed` is this render's `visible`, which under the list is every
@@ -295,7 +295,7 @@ extension FeedScreen {
     private func noteFolderList(_ filed: [Thing]) -> some View {
         let names = NoteFolderStore.shared.list(with: filed)
         let counts = NoteFolderName.counts(filed: filed.map { $0.isLive ? $0.folder : nil })
-        // THE FOLDERS ARE THE FEED'S CARD (prd §1267): each folder a Feed
+        // THE FOLDERS ARE THE FEED'S CARD: each folder a Feed
         // row — the mark bare in the 46pt column, its count trailing, no
         // chevron. No name over them: the bar's lit pick says Folders.
             ForEach(names, id: \.self) { name in
@@ -311,7 +311,7 @@ extension FeedScreen {
                 }
                 .frame(minHeight: DSFeed.headHeight)
                 .contextMenu {
-                    // Share leads (prd §1021): the folder as one card.
+                    // Share leads: the folder as one card.
                     Button {
                         folderShare = FolderShareCard.Input(name: name, things: filed.filter {
                             $0.folder.map(NoteFolderName.key) == NoteFolderName.key(name)
@@ -332,7 +332,7 @@ extension FeedScreen {
                 }
                 .noteFolderRowChrome(pocket: notesAsThread)
             }
-            // OBSIDIAN'S VAULT FOLDERS (prd §1248), after yours: the vault's
+            // OBSIDIAN'S VAULT FOLDERS, after yours: the vault's
             // own, so they open and never rename or delete here.
             let vaults = Dictionary(grouping: filed.compactMap { $0.isLive ? Pinboard.vaultFolder($0) : nil },
                                     by: { $0 }).mapValues(\.count)
@@ -342,7 +342,7 @@ extension FeedScreen {
                           fact: Text(verbatim: "\(vaults[name] ?? 0)"),
                           opens: false,
                           action: { openFolder(Pinboard.vaultPrefix + name) }) {
-                    // A row's lead is 30pt (prd §744), centred in the folders'
+                    // A row's lead is 30pt, centred in the folders'
                     // 46pt column: at the column's size the vault's tiles
                     // filled their rows and touched.
                     BridgeIcon(name: "Obsidian", size: DS.Mark.row)
@@ -352,9 +352,9 @@ extension FeedScreen {
                 .frame(minHeight: DSFeed.headHeight)
                 .noteFolderRowChrome(pocket: notesAsThread)
             }
-            // New folder after the folders (prd §983): the list is what you
+            // New folder after the folders: the list is what you
             // have, and the verb that adds one follows it.
-            // The folders' own anatomy (prd §986): the same 26pt mark column
+            // The folders' own anatomy: the same 26pt mark column
             // and gap, so its word starts where every folder's does — the
             // sheet door's 18pt column put it 16pt left of them. A verb, so
             // no chevron and no circle.
@@ -368,7 +368,7 @@ extension FeedScreen {
             }
             .frame(minHeight: DSFeed.headHeight)
             .noteFolderRowChrome(pocket: notesAsThread)
-            // RECENTLY DELETED (prd §985), last (owner, 2026-12-23): what you
+            // RECENTLY DELETED, last (owner, 2026-12-23): what you
             // threw away never leads what you can make. Only while it holds
             // something: an empty one is a door onto nothing.
             let trashed = NoteTrash.shared.entries.count
@@ -425,7 +425,7 @@ extension FeedScreen {
         chrome.flash(String(localized: "Folder deleted"))
     }
 
-    /// The row menu's Move to folder (prd §980): file, move, or unfile.
+    /// The row menu's Move to folder: file, move, or unfile.
     func fileThing(_ thing: Thing, in folder: String?) {
         guard thing.isLive else { return }
         Pinboard.file(thing, in: folder)
@@ -444,7 +444,7 @@ extension FeedScreen {
     /// Delete a note of yours, confirmed. The store mirrors to iCloud, so the
     /// note leaves every device; Spotlight forgets it, as the drop toast's
     /// Undo does (`RootShell.undoCapture`). It is archived FIRST, in Recently
-    /// Deleted on this device (prd §985), and a note the archive could not
+    /// Deleted on this device, and a note the archive could not
     /// write is not deleted: the dialog promised it could come back.
     func deleteNote(_ thing: Thing) {
         guard thing.isLive, Pinboard.isNote(thing) else { return }
@@ -463,7 +463,7 @@ extension FeedScreen {
         chrome.flash(String(localized: "Note deleted"), detail: String(localized: "Recoverable for \(NoteTrashRules.keepDays) days"))
     }
 
-    /// Recently Deleted's Recover (prd §985): the note back in the room,
+    /// Recently Deleted's Recover: the note back in the room,
     /// in its folder and pin, on its own day.
     func recoverNote(_ entry: NoteTrashEntry) {
         guard NoteTrash.shared.recover(entry, into: modelContext) != nil else {
@@ -478,8 +478,8 @@ extension FeedScreen {
 
 extension View {
     /// A folder row in the Notes room's list: in the rows' column, on
-    /// nothing, like every row (prd §749).
-    /// In the Folders card (prd §1267) a row stands on the card's middle,
+    /// nothing, like every row.
+    /// In the Folders card a row stands on the card's middle,
     /// in the Feed's row column.
     func noteFolderRowChrome(pocket: Bool = false) -> some View {
         modifier(NoteFolderRowChrome(pocket: pocket))

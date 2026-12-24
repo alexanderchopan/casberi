@@ -1,6 +1,6 @@
 import Foundation
 
-/// WHETHER AN ADDRESS BELONGS TO A VERIFIED HUMAN (prd §785, 2026-09-16) — the
+/// WHETHER AN ADDRESS BELONGS TO A VERIFIED HUMAN (2026-09-16) — the
 /// pure half, encoders and verdict, with every read in `WorldIDSource`.
 ///
 /// World ID's address book is one contract on World Chain holding one mapping:
@@ -8,7 +8,7 @@ import Foundation
 /// expires, or zero for an address it has never seen. Anybody may read it. So
 /// this is a keyless `eth_call` and **no seat, no account, no key and no
 /// World App** — the same class as `WeiNames` and for the same reason (prd
-/// §515a: a fact the wallet can read on its own never also ships as an offer).
+/// a fact the wallet can read on its own never also ships as an offer).
 ///
 /// **Foundation-only BY DESIGN** (`Keccak256` beside it is pure too), so
 /// `scripts/worldid-selftest.sh` compiles this file WHOLE and unmodified and
@@ -23,7 +23,7 @@ import Foundation
 /// resolves an account's verified addresses, so the room can finally answer
 /// "is anybody there" instead of leaving you to guess.
 ///
-/// Not worth, and the surfaces must never say otherwise (§83): **a zero is
+/// Not worth, and the surfaces must never say otherwise: **a zero is
 /// not "not a person".** It means this book has no verification for this
 /// address, which is the ordinary answer for almost every address on earth.
 /// So `absent` and `unknown` both draw NOTHING. `verified` draws, and so does

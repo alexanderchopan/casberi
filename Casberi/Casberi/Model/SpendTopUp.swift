@@ -1,10 +1,10 @@
 import Foundation
 
-/// **SPEND PAYS WITH ANYTHING (prd §1666).** Bitrefill's accountless door
-/// takes USDC on Base alone (§1473), so Spend's "with" was a fact, not a
+/// **SPEND PAYS WITH ANYTHING.** Bitrefill's accountless door
+/// takes USDC on Base alone, so Spend's "with" was a fact, not a
 /// choice. Now it is a choice: ETH or USDC, on Base or Ethereum. Anything
-/// but USDC on Base is turned into it first — on Base through its own pools
-/// (§1542), from Ethereum by Across (§1555, §1566) — and the card is paid
+/// but USDC on Base is turned into it first — on Base through its own pools,
+/// from Ethereum by Across — and the card is paid
 /// once the dollars are read on Base, exactly as before.
 ///
 /// What is sold is the card's price in the token, plus `headroomBps` for the

@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-/// **HAS THIS PERSON ADDED ANYTHING YET (prd §1365 item 3).** The answer the
+/// **HAS THIS PERSON ADDED ANYTHING YET.** The answer the
 /// Feed's box reads (`StartWaysIn`), so "Start with any of these" gives way
 /// the moment anything is added. Library's box read it too until that box was
 /// deleted (2026-10-30).
@@ -12,8 +12,8 @@ import SwiftData
 final class FirstRun {
     static let shared = FirstRun()
 
-    /// The people in Addresses other than you: they can't be read in a body
-    /// (§628), so a screen's task reads them here.
+    /// The people in Addresses other than you: they can't be read in a body,
+    /// so a screen's task reads them here.
     private(set) var people = 0
 
     /// Reads what a body cannot, and the readings the other kinds keep. On a
@@ -25,13 +25,13 @@ final class FirstRun {
             .filter(ContactIndexSources.isListed).count
     }
 
-    /// Nothing added: no app (Markets is a place, not an app, prd §1123),
+    /// Nothing added: no app (Markets is a place, not an app),
     /// nothing followed, nobody, no subscription, no address.
     func isEmpty(bridges: BridgeStore) -> Bool {
         #if DEBUG
         // `-firstRunPreview YES`: draw the first run on a machine that has
         // apps connected (bridges live in defaults, which no scratch store
-        // empties), so the Mac's start box can be seen (prd §1742).
+        // empties), so the Mac's start box can be seen.
         if UserDefaults.standard.bool(forKey: "firstRunPreview") { return true }
         #endif
         return bridges.bridges.allSatisfy {

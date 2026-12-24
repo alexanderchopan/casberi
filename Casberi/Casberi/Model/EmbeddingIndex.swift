@@ -11,7 +11,7 @@ import SwiftData
 /// ~35 capture sites — which also embeds CloudKit-synced and pre-existing
 /// things. The vector rides the thing as packed Float32 bytes (`Thing.embedding`).
 ///
-/// **Multilingual (2026-08-02, prd §282).** The index was pinned to
+/// **Multilingual (2026-08-02).** The index was pinned to
 /// `.english` from the day it shipped, so a corpus in any other language got
 /// NOTHING from it — every Bluesky/Farcaster/note/screenshot in Spanish,
 /// German or Japanese scored 0 on the semantic pass and fell back to keyword
@@ -292,7 +292,7 @@ enum EmbeddingIndex {
     ///
     /// Every other reader here SCORES a packed vector in place (`similarity`
     /// walks the bytes without ever materialising them) because scoring is all
-    /// retrieval needs. The panel's semantic map (§337) is the one caller that
+    /// retrieval needs. The panel's semantic map is the one caller that
     /// has to PROJECT them, so it needs the numbers themselves — which is why
     /// this exists and why it is the only unpacking path: a second hand-rolled
     /// one would be a second place to get the header offset wrong, and a wrong

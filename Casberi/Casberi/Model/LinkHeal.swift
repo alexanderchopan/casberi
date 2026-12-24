@@ -114,7 +114,7 @@ enum LinkHeal {
 }
 
 /// The scan half of `LinkHeal`, on its own context against the shared
-/// container — `ArticleScout`'s shape (prd §878), for its reason.
+/// container — `ArticleScout`'s shape, for its reason.
 @ModelActor
 actor LinkScout {
     struct Candidate: Sendable {

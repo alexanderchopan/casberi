@@ -25,7 +25,7 @@ import { secp, keccak_256, sha256, hexToBytes, bytesToHex } from '../vendor/dapp
 import { makeConfidentialPoolUx } from '../vendor/dapp/confidential-pool-ux.js';
 import { setActiveNetwork } from '../vendor/dapp/confidential-deployments.js';
 import { poseidon2, poseidon3, poseidon4, poseidon5 } from '../vendor/dapp/vendor/tacit-poseidon.min.js';
-// Making TAC private (prd §1971 item 20): Tacit's own chain client proves a
+// Making TAC private: Tacit's own chain client proves a
 // deposit with Tacit's own prover on this phone, and hands it, with the
 // permit your co-signer signs, to the Tacit chain's leader. The engine never
 // signs and never sends a transaction: the permit is the wallet's, checked
@@ -34,7 +34,7 @@ import { makeChainClient } from '../vendor/dapp/tacit-chain-client.js';
 import { makeTacitAddress } from '../vendor/dapp/tacit-address.js';
 import { makeHalo2System } from '../vendor/dapp/btc-pool-halo2-prover.js';
 import pin from '../vendor/dapp/btc-pool/pin.json';
-// Leaving a farm (prd §2006): Tacit's own farm steps, as its Earn tab takes
+// Leaving a farm: Tacit's own farm steps, as its Earn tab takes
 // them. Each step is built and signed here with the account's key and
 // proved and sent by Tacit's relay; the app's own account sends nothing.
 import * as farmOps from '../vendor/dapp/farm-ops.js';
@@ -156,7 +156,7 @@ function stages(kind, t) {
 }
 
 // A spend proves on the page's one thread, so it waits for the DeFi read in
-// flight (the reads that held Make private, prd §1973 item 23) rather than
+// flight (the reads that held Make private) rather than
 // share the thread with it.
 async function settle(kind) {
   if (!defiRead) return;
@@ -363,7 +363,7 @@ const methods = {
     return { ms };
   },
 
-  // Tacit's farms (prd §1993): each LP pool's TAC emission over a year, the
+  // Tacit's farms: each LP pool's TAC emission over a year, the
   // shares staked in it, and the pool's own reserves, as Tacit's farm
   // program reads them for anyone. No key: the account need not be open.
   // Value units are 8 decimals, every asset the farms pair alike.
@@ -383,7 +383,7 @@ const methods = {
     };
   },
 
-  // Your farm positions (prd §1993): the LP shares you have bonded into a
+  // Your farm positions: the LP shares you have bonded into a
   // farm and the TAC each has earned and not yet claimed, found with your
   // key as Tacit's own Earn tab finds them. Read only: nothing is claimed.
   async farmed() {
@@ -403,7 +403,7 @@ const methods = {
     } finally { key.fill(0); }
   },
 
-  // LEAVING A FARM (prd §2006), in Tacit's own three steps, each its own
+  // LEAVING A FARM, in Tacit's own three steps, each its own
   // call so the app can say where it stands and pick up where it stopped:
   // 1. `farmClaim`: harvest what the position has earned, as a wTAC note.
   //    A harvest re-stamps the position, so it goes first: an unbond pays
@@ -415,7 +415,7 @@ const methods = {
   //    as its two coins, the relay's fee from the first.
   // Every step is signed here and proved and sent by Tacit's relay, which
   // sees the step's witness; nothing is sent from your Casberi account.
-  // What taking a farm's shares out costs now (prd §2006): Tacit's relay fee,
+  // What taking a farm's shares out costs now: Tacit's relay fee,
   // in the pool's first coin, which the take-out pays from that coin. A read:
   // nothing is built or signed. The coins themselves the app works out from
   // the pool's reserves, which the farm read already holds.
@@ -490,7 +490,7 @@ const methods = {
   },
 
   // What a deposit of `units` (TAC, 8 decimals) costs and lands as now.
-  // **BEFORE ANY SIGNATURE (prd §2008; user, 2026-11-27: "you sign before
+  // **BEFORE ANY SIGNATURE (user, 2026-11-27: "you sign before
   // you read the fee"):** the fee is the chain's, the same for every
   // account, so with no account open it is asked through a client on a
   // throwaway key that proves nothing and is never handed anything.
@@ -585,7 +585,7 @@ const methods = {
   // the ETH it takes, the shares, the network fee, what it gives up against
   // the market (`cost`, %), and what that asks of you first (`ack`: nil,
   // "box" a tick, "type" the number typed), Tacit's thresholds.
-  // No key: the account opens at the hold (prd §2008), after the quote.
+  // No key: the account opens at the hold, after the quote.
   async farmJoinQuote({ rpcUrl, lpAsset, wei, from, tacEth = 0, ethUsd = 0, btcUsd = 0 }) {
     if (!/^0x[0-9a-fA-F]{40}$/.test(from ?? '')) throw Object.assign(new Error('no account pays'), { name: 'BadAccount' });
     const ux = poolUx(), rpc = rpcAt(rpcUrl);
@@ -743,7 +743,7 @@ const methods = {
     return { id, kept: JSON.stringify(kept) };
   },
 
-  // BACK TO PUBLIC (prd §1977). Your private TAC on the Tacit chain, out to
+  // BACK TO PUBLIC. Your private TAC on the Tacit chain, out to
   // an Ethereum address: proved on this phone with the Tacit key, handed to
   // the leader, and once it lands in a block the address is OWED it on
   // Tacit's contract, which anyone may pay out with `withdraw(address)`.
@@ -751,7 +751,7 @@ const methods = {
   //
   // What a withdrawal of `units` costs now, and the most that can go, after
   // the account's notes are read (the client keeps its own, in memory).
-  // **BEFORE THE ACCOUNT OPENS (prd §2013):** the fee and the holders' cut
+  // **BEFORE THE ACCOUNT OPENS:** the fee and the holders' cut
   // are the chain's, the same for everyone, so with no account open they
   // are asked through the keyless quoter; `most`, which needs your notes,
   // is then null and the app holds the amount to what you hold.
@@ -790,7 +790,7 @@ const methods = {
     });
   },
 
-  // SEND PRIVATELY (prd §1982). Private TAC on the Tacit chain to another
+  // SEND PRIVATELY. Private TAC on the Tacit chain to another
   // Tacit account: its chain address (`tc1…`) or its whole Tacit address
   // (`tacit1…`, whose chain lane names it). Proved with the Tacit key, handed
   // to the leader like a withdrawal (`outHand`), and nothing to collect: the

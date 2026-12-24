@@ -1,9 +1,9 @@
 import Foundation
 
-/// **SWAP QUOTES, ASKED OF THE POOLS THEMSELVES (prd §1539, §1542).** Every
+/// **SWAP QUOTES, ASKED OF THE POOLS THEMSELVES.** Every
 /// pool `YourAccountSwap.Book` names on the network is asked at once through
 /// Multicall3, by the account's own node (`rpc`: the public nodes through
-/// Tor, or your own node, §1517): every pool straight across, and every pool
+/// Tor, or your own node): every pool straight across, and every pool
 /// into WETH or the network's dollar; then, on each venue, the best pool on
 /// from there. The best output wins, its pools' fees are read for the words,
 /// and the calls are written here, on the phone, with the minimum and the
@@ -50,7 +50,7 @@ extension YourAccountChain {
         return YourAccountSwap.Priced(route: await withFees(found.best.route, net), out: found.best.out)
     }
 
-    /// `bestRoute`, with the price probe (prd §1682) asked IN THE SAME
+    /// `bestRoute`, with the price probe asked IN THE SAME
     /// ROUNDS (2026-12-10): each first-round pool is asked for `probe` too,
     /// and each second-round pool for what its first pool paid for `probe`,
     /// in the same `aggregate3` slices. The best route's probe answer is then
@@ -212,15 +212,15 @@ extension YourAccountChain {
         guard YourAccountSwap.supported(net), let book = YourAccountSwap.book(net.chainId) else {
             throw Failure(message: String(localized: "Swaps are not on \(net.name)"))
         }
-        // WETH and ETH are one for one through the network's WETH, no pool
-        // (prd §1559): exact, so the demo's estimate is the same.
+        // WETH and ETH are one for one through the network's WETH, no pool:
+        // exact, so the demo's estimate is the same.
         if let w = YourAccountSwap.wrap(sell: sell, buy: buy, chainId: net.chainId) {
             guard let q = YourAccountSwap.wrapQuote(w, amount: amount, account: account, chainId: net.chainId) else {
                 throw Failure(message: String(localized: "This swap could not be written"))
             }
             return q
         }
-        // The demo's estimate comes off its own prices (§1475), never a node.
+        // The demo's estimate comes off its own prices, never a node.
         if YourAccountDemo.isDemo(account) {
             guard let q = YourAccountDemo.quote(sell: sell, buy: buy, amount: amount) else {
                 throw Failure(message: String(localized: "No price for this in the demo"))
@@ -235,7 +235,7 @@ extension YourAccountChain {
         // The market's price for both ends, beside every round (improve spec
         // item 17): it reads no pool.
         async let market = marketPrices(net, from, to)
-        // How far it moves the price (prd §1682: the same route asked for a
+        // How far it moves the price (the same route asked for a
         // sliver of the amount) is asked in the quote's own rounds
         // (`bestRouteProbed`, 2026-12-10), never after them.
         let probe = YourAccountSwap.probe(amount)
@@ -306,7 +306,7 @@ extension YourAccountChain {
         return units
     }
 
-    /// **ONE QUOTE, ASKED ONCE (prd §1601).** The sentence's quote, its
+    /// **ONE QUOTE, ASKED ONCE.** The sentence's quote, its
     /// preview's and signing's assembly asked the pools for the same swap one
     /// after another, two to four round trips over Tor each; a quote younger
     /// than `quoteLife` is taken again. Never older: the preview, asked again
@@ -325,12 +325,12 @@ extension YourAccountChain {
     }
 
     @MainActor private static var ethPrices: [Int: (price: Double, at: Date)] = [:]
-    /// A token's pool price, kept a minute as ETH's is (prd §1601): Move
+    /// A token's pool price, kept a minute as ETH's is: Move
     /// reads the holdings again on every return, and each price was two to
     /// four rounds over Tor.
     @MainActor private static var tokenPrices: [String: (price: Double, at: Date)] = [:]
 
-    /// **A DOLLAR PRICE OFF THE POOLS (prd §1542; was Relay's price API).**
+    /// **A DOLLAR PRICE OFF THE POOLS (was Relay's price API).**
     /// ETH: what 0.01 ETH buys of the network's dollar, times a hundred, kept
     /// a minute. Any other token: what one whole token buys of ETH, at that.
     /// The pools' own fee and depth are in it, so it is what the token would

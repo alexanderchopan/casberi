@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 
 /// The standing "this is the demo" mark (see `DemoMode`) — a blue pill that
-/// floats over every demo screen (prd §919; the shape's reasons are on
+/// floats over every demo screen (the shape's reasons are on
 /// `DSDemoMark`).
 ///
 /// **Not decoration — it is the honesty rule's price for the demo existing.**
@@ -38,9 +38,9 @@ struct DemoBanner: View {
     /// One slow breath on arrival — the ENTRANCE.
     @State private var settled = false
 
-    /// **A BLUE PILL THAT FLOATS, WITH THE VERB ON IT (prd §919, 2026-09-25;
+    /// **A BLUE PILL THAT FLOATS, WITH THE VERB ON IT (2026-09-25;
     /// `DSDemoMark` holds the geometry and the reasons).** Four restyles of a
-    /// glass capsule and a real person still walked past it (§864); the user
+    /// glass capsule and a real person still walked past it; the user
     /// looked at glass, blue and white mocked on the real rooms and chose
     /// blue — the app's own word for "tap me". One clause and one verb: the
     /// fact, then `Exit`. The exit is DIRECT — a control that
@@ -62,7 +62,7 @@ struct DemoBanner: View {
                 Text("Not your things")
                     .dsText(.body20)
                     .fixedSize(horizontal: false, vertical: true)
-                // Weight carries the verb (§764): the fact is regular, the
+                // Weight carries the verb: the fact is regular, the
                 // door is the heavier rung.
                 Text("Exit")
                     .dsText(.heading20)
@@ -77,9 +77,9 @@ struct DemoBanner: View {
             leave()
         }
         .scaleEffect(settled ? 1 : 0.92)
-        // THE ONE MARKING, EVERYWHERE (prd §946). All used to lead with its
-        // own `DemoLead` and this stood down under it (§864); once the pill
-        // carried the same fact and the same Exit (§919) the two were the
+        // THE ONE MARKING, EVERYWHERE. All used to lead with its
+        // own `DemoLead` and this stood down under it; once the pill
+        // carried the same fact and the same Exit the two were the
         // demo said twice, so the lead is deleted and this never yields.
         .opacity(settled ? 1 : 0)
         .onAppear {
@@ -105,11 +105,11 @@ struct DemoBanner: View {
     }
 }
 
-/// **THE DEMO TAG, IN THE BAND (prd §1322).** "Exit demo" on the demo's
+/// **THE DEMO TAG, IN THE BAND.** "Exit demo" on the demo's
 /// blue, between the search pill and the Wallet; the tap exits, as the top
-/// pill's Exit always did (§919).
+/// pill's Exit always did.
 struct DemoTag: View {
-    /// The title's line is shorter than a control's floor (prd §1389); the
+    /// The title's line is shorter than a control's floor; the
     /// pill's target still reaches it.
     var height: CGFloat = DS.Hit.min
     @Environment(\.modelContext) private var modelContext
@@ -123,7 +123,7 @@ struct DemoTag: View {
         // longer matched to a seat beside it: a small pill, the Hit floor.
         // "Exit demo" with the door glyph (user: "it needs to be wider and
         // say … 'exit demo'"): the verb names what the tap does, so the tap
-        // does it, no question first (§919; user, of a confirm box: "we don't
+        // does it, no question first (user, of a confirm box: "we don't
         // do that anymore").
         DSDemoPill(height: height) {
             HStack(spacing: DS.Space.s2) {
@@ -146,7 +146,7 @@ struct DemoTag: View {
     }
 }
 
-/// **EXIT DEMO STANDS ON THE TITLE'S LINE (prd §1389, user: "that won't
+/// **EXIT DEMO STANDS ON THE TITLE'S LINE (user: "that won't
 /// work for exit the demo b/c the tab bar expands. we could put it back in
 /// the header area").** On the phone the pill sits at the trailing end of
 /// the page's title row — "Feed", "Wallet · Holdings", "Library" — in the
@@ -177,7 +177,7 @@ struct DemoTagOnTitle: ViewModifier {
 }
 
 extension View {
-    /// The page's title row carries the demo's way out (prd §1389).
+    /// The page's title row carries the demo's way out.
     func demoTagOnTitle() -> some View { modifier(DemoTagOnTitle()) }
 }
 
@@ -211,7 +211,7 @@ enum DemoLeave {
             DemoMode.exit(context: context, store: store)
             filter.source = "All"
             filter.tag = "All"
-            // SETTINGS, WHERE A FIRST RUN SETS UP (prd §1166, user: "i think
+            // SETTINGS, WHERE A FIRST RUN SETS UP (user: "i think
             // user should land on settings"): its Start here and every app
             // by category, instead of the catalogue raised over an empty feed.
             route.present(.casberi)

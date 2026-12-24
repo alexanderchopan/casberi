@@ -5,7 +5,7 @@ Three seats read a card whose swipe settles on a public chain — ether.fi Cash
 on Optimism, MetaMask Card on Linea (2026-09-20), Plasma One on Plasma (prd
 §1311). They are the same object read three times, and every one of them is a
 filtered log read, a cursor, an evidence mark and a money formatter. (Gnosis
-Pay on Gnosis Chain, prd §222, was the first, and left with prd §1318.)
+Pay on Gnosis Chain, was the first, and left with prd §1318.)
 
 Every check below guards a failure that COMPILES, RENDERS AND LOOKS RIGHT. That
 is the whole reason this file exists: a card seat that is subtly wrong does not
@@ -118,7 +118,7 @@ def check_price_pairing(name, text):
         if re.search(r"\bpriceValue\s*=", line) and not guarded:
             out.append(f"{name}: writes priceValue outside the currency unwrap "
                        f"— a token with no currency would publish a bare number "
-                       f"that reads as dollars downstream (§83)")
+                       f"that reads as dollars downstream")
         depth += line.count("{") - line.count("}")
         guarded = [d for d in guarded if d <= depth]
     return out

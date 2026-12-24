@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// One wallet's report card (prd §419) — the feature's primary surface.
+/// One wallet's report card — the feature's primary surface.
 ///
 /// EVERY ATTRIBUTE IS SHOWN, in Walletbeat's own order, with Walletbeat's own sentence.
 /// Nothing is selected, ranked or summarised: the only editorial act available here would
@@ -27,7 +27,7 @@ struct WalletbeatReportCard: View {
 	@State private var watching = false
 	@State private var incidents: [KeyedThing] = []
 	/// What Walletbeat has changed its mind about since this device started watching,
-	/// keyed by attribute (prd §430). Empty for an unwatched wallet, which is correct —
+	/// keyed by attribute. Empty for an unwatched wallet, which is correct —
 	/// nothing was ever read to compare against.
 	@State private var revised: [String: WalletbeatSheet.Revision] = [:]
 
@@ -223,7 +223,7 @@ struct WalletbeatReportCard: View {
 	///
 	/// The first cut gave every attribute its own `dsWidgetSurface`, which for a
 	/// well-rated wallet is twenty-nine floating shadows down one screen. The elevation
-	/// ladder (§61) says a grouped section lifts as ONE card and its interior rows
+	/// ladder says a grouped section lifts as ONE card and its interior rows
 	/// separate by spacing — never by lines, and never by their own shadows.
 	@ViewBuilder
 	private func dimensionSection(card: WalletbeatCard, dimension: WalletbeatDimension) -> some View {
@@ -336,8 +336,8 @@ struct WalletbeatReportCard: View {
 /// their own answer to why the question is worth asking at all.
 struct WalletbeatAttributeRow: View {
 	let attribute: WalletbeatAttribute
-	/// Walletbeat changing its mind about THIS attribute, if this device saw it happen
-	/// (prd §430). Nil is the common case and draws nothing.
+	/// Walletbeat changing its mind about THIS attribute, if this device saw it happen.
+	/// Nil is the common case and draws nothing.
 	var revision: WalletbeatSheet.Revision?
 
 	@State private var expanded = false

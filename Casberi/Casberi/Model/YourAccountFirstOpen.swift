@@ -1,6 +1,6 @@
 import UIKit
 
-/// **YOUR ACCOUNT IS MADE WHEN YOU FIRST OPEN THE WALLET (prd §1741, user:
+/// **YOUR ACCOUNT IS MADE WHEN YOU FIRST OPEN THE WALLET (user:
 /// "we could also create account automatically for the user"; of the walk:
 /// "behind the door is good").** A new person opened the Wallet onto a page
 /// with nothing in it and a verb, and had to walk four steps before owning
@@ -27,7 +27,7 @@ enum YourAccountFirstOpen {
     }
 
     /// The account was made on this install, so nothing was in it before:
-    /// Home may say $0 while its first read is still out (prd §2027). An
+    /// Home may say $0 while its first read is still out. An
     /// account brought back from iCloud Keychain is not, and waits to be read.
     static func madeHere(_ account: String) -> Bool {
         UserDefaults.standard.bool(forKey: madeKey(account))
@@ -63,7 +63,7 @@ enum YourAccountFirstOpen {
               !WalletStore.shared.addresses.contains(where: { $0.label == WalletStore.yourAccountName }),
               !UserDefaults.standard.bool(forKey: triedKey),
               // Before the first unlock nothing saved can be read, so an
-              // empty read proves nothing (prd §1361).
+              // empty read proves nothing.
               UIApplication.shared.isProtectedDataAvailable
         else { return nil }
         let saved = !YourAccountRecovery.accounts().isEmpty
@@ -80,13 +80,13 @@ enum YourAccountFirstOpen {
             WalletStore.shared.add(made, label: WalletStore.yourAccountName)
             UserDefaults.standard.set(true, forKey: pendingKey(made))
             UserDefaults.standard.set(true, forKey: madeKey(made))
-            // **BACKED UP WITHOUT ASKING (prd §2027, user: "is there a way to
+            // **BACKED UP WITHOUT ASKING (user: "is there a way to
             // make the backup to keychain happen automatically w/o them
             // choosing").** The recovery key is free and asks nothing of the
             // person, so an account made for them is made recoverable; the
             // walk's recovery page is skipped for it. A Keychain that
             // refuses leaves the page and the nudge to ask, as before.
-            // **ROUND-UPS START ON, AT $1 (prd §2027, user: "we can make
+            // **ROUND-UPS START ON, AT $1 (user: "we can make
             // roundups be automatic").** The walk's last page says so and
             // where to turn it off; nothing moves until the first send.
             if empty, !RoundUps.setting.on { RoundUps.setting = RoundUps.Setting(on: true).simple }
@@ -113,8 +113,8 @@ enum YourAccountFirstOpen {
         UserDefaults.standard.bool(forKey: pendingKey(account))
     }
 
-    /// The walk ended, on Done or on Receive, or was put away unfinished
-    /// (prd §1741b): the door is Your account again, and its word says what
+    /// The walk ended, on Done or on Receive, or was put away unfinished:
+    /// the door is Your account again, and its word says what
     /// is still missing.
     static func walked(_ account: String) {
         UserDefaults.standard.removeObject(forKey: pendingKey(account))

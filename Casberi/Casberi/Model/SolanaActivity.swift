@@ -1,6 +1,6 @@
 import Foundation
 
-/// Solana activity (2026-07-16, prd §86) — the wallet bridge's non-EVM half,
+/// Solana activity (2026-07-16) — the wallet bridge's non-EVM half,
 /// and the thing prd §85 deliberately left unbuilt. `alchemy_getAssetTransfers`
 /// has no Solana equivalent, so this rebuilds the same story from the calls
 /// Solana does offer.
@@ -246,7 +246,7 @@ enum SolanaActivity {
 
     /// The newest signature each wallet's last LANDED pass saw, by address
     /// (base58, case kept). Read once per launch into memory, written through
-    /// `DefaultsWrite` (prd §721). An entry is only ever advanced by
+    /// `DefaultsWrite`. An entry is only ever advanced by
     /// `WalletIngest.solanaSync`, and only when every move in the read landed
     /// or was ruled not-news — never past a move dropped for want of a name,
     /// which the next pass asks about again.

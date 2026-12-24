@@ -1,4 +1,4 @@
-// The Railgun page's ONE door to the network (prd §1713): Swift (`railgunNet`).
+// The Railgun page's ONE door to the network: Swift (`railgunNet`).
 // Imported FIRST by engine.js, so it is in place before the SDK, its GraphQL
 // client or ethers look for `fetch`. An ES module's imports all run before its
 // own body, and a library that keeps the `fetch` it found at load keeps the

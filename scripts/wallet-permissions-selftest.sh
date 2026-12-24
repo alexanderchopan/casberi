@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# WHO CAN ACT FOR YOU — the Permissions rungs (prd §490), compiled AS SHIPPED.
+# WHO CAN ACT FOR YOU — the Permissions rungs, compiled AS SHIPPED.
 #
 # `Model/WalletPermissions.swift` is Foundation-only by design, so this
 # compiles it WHOLE and unmodified — no stubs, no copied logic. Every failure
@@ -23,7 +23,7 @@ cd "$(dirname "$0")/.."
 
 SRC="Casberi/Casberi/Model/WalletPermissions.swift"
 MAP="Casberi/Casberi/Model/WalletPermissionsSource.swift"
-# FeedScreen is split across files (prd §718). Every check reads the room as ONE
+# FeedScreen is split across files. Every check reads the room as ONE
 # text, so a guard can neither fail nor pass because its code moved next door.
 FEED_DIR="$(mktemp -d -t feedscreen)"
 FEED="$FEED_DIR/FeedScreen.swift"
@@ -142,7 +142,7 @@ check(WalletPermissions.foldedCount(five) == 2, "the fold counts the 2 holders b
 check(WalletPermissions.foldedCount(Array(five.prefix(4))) == nil, "nothing folded is nil")
 check(WalletPermissions.rungsShown == 4, "four rungs drawn")
 
-// ── ONE HOLDER PER THING THAT CAN ACT (prd §514) ─────────────────────────────
+// ── ONE HOLDER PER THING THAT CAN ACT ─────────────────────────────
 //
 // The report: "6 · Can act as your wallet" naming `…51d3 · …51d3`, because
 // `WalletActingParties.read` answers per ACCOUNT and six of your wallets
@@ -313,7 +313,7 @@ strip() { sed -E 's://.*::' "$1" | sed -E '/^[[:space:]]*\/\/\//d'; }
 # upper half under §1107): what acts as you, then what can spend for you.
 grep -q 'walletActingSection' "$FEED" && grep -q 'walletApprovalsSection' "$FEED" \
   && grep -q 'case .permissions:' "$FEED" \
-  || fail "Permissions no longer lists what acts as you and what can spend for you (prd §1480)"
+  || fail "Permissions no longer lists what acts as you and what can spend for you"
 
 # The scope's EMPTY flag must be the section's OWN gate, computed from the same
 # source with the same arguments — §483's rule, whose failure was a chip that
@@ -355,7 +355,7 @@ grep -q 'acting: await actingRead' "$STATE" \
   || fail "the acting-parties read is no longer published into WalletLiveState"
 
 
-# An operator grant, or one NFT's approval, must never carry a figure — §292
+# An operator grant, or one NFT's approval, must never carry a figure
 # prices no NFT.
 grep -q 'usd: grant.forAll || grant.tokenNumber != nil ? nil : grant.usd' "$MAP" \
   || fail "an operator grant or one NFT's approval can now carry a dollar amount"
@@ -388,7 +388,7 @@ grep -q 'walletActingSection' "$FEED" \
 # Since the Frames restore (1610c0ad) a second `case .permissions:` at the same
 # indent — Frames' reading headline — sits EARLIER in the file, so the first
 # match is no longer the room's rows. Take the block that draws the acting list.
-# The empty scope's skeleton gate (prd §769/§771) sits between the case and the
+# The empty scope's skeleton gate sits between the case and the
 # lists, so the window is wide enough to reach past it (eight lines since
 # §1633's revoked-today branch and the lead verb stand before them).
 # Since prd §1480 the lists stand on the Permissions page: the acting list,
@@ -402,13 +402,13 @@ grep -q 'walletActingSection' "$FEED" \
 order=$(strip "$FEED" | sed '/^[[:space:]]*$/d' | grep -A 18 'func walletPermissionRows(' \
         | grep -oE 'wallet(PermissionsOpening|ApprovalReplies|ApprovalsSection|ActingSection)' | tr '\n' ' ')
 grep -q 'walletPermissionRows(standsEmpty: false)' "$FEED_BARE" \
-  || fail "Risks no longer draws Permissions' rows (prd §1809)"
+  || fail "Risks no longer draws Permissions' rows"
 [[ "$order" == "walletPermissionsOpening walletApprovalReplies walletApprovalsSection walletActingSection walletActingSection walletApprovalsSection walletApprovalReplies "* ]] \
   || fail "Permissions no longer opens, offers its replies, then lists approvals and who acts; or Risks' own order changed (got: $order)"
 strip "$FEED" | sed '/^[[:space:]]*$/d' | grep -A 8 'func walletNeedsYouPage(' | grep -q 'walletSignaturesSection' \
-  || fail "signatures waiting on you no longer lead Needs you (prd §947, §1480)"
+  || fail "signatures waiting on you no longer lead Needs you"
 
-# NOTHING HERE SIGNS OR REVOKES (§112/§293), AND ONE ROW OPENS (prd §1594,
+# NOTHING HERE SIGNS OR REVOKES, AND ONE ROW OPENS (prd §1594,
 # amending §514's "a list, not a control"): a delegate row hands its key to
 # `onOpen`, whose sheet says what it is and offers the wallet app that set it.
 # Nothing else in the list is a control — no page, no sheet, no tap of its own
@@ -416,10 +416,10 @@ strip "$FEED" | sed '/^[[:space:]]*$/d' | grep -A 8 'func walletNeedsYouPage(' |
 strip "$ROWS" | grep -qE 'openURL|onTap|sheet' \
   && fail "the acting-parties list grew a control — §112: it opens no page and no sheet of its own"
 [[ $(strip "$ROWS" | grep -c 'Button') -le 1 ]] \
-  || fail "the acting-parties list grew a second control — only a delegate row opens (prd §1594)"
+  || fail "the acting-parties list grew a second control — only a delegate row opens"
 if strip "$ROWS" | grep -q 'Button'; then
   strip "$ROWS" | grep -B1 'Button' | grep -q 'holder.power == .actsAsWallet, let onOpen' \
-    || fail "a row other than a delegate opens — a module stays still (prd §1594)"
+    || fail "a row other than a delegate opens — a module stays still"
 fi
 
 # The row's words are the RUNG's, so a row and the crown above it can never
@@ -431,7 +431,7 @@ grep -qE 'holder\.power\.(phrase|short)' "$ROWS" \
 # rather than tidied one.
 grep -q 'holder.accounts.map' "$ROWS" \
   || fail "a merged holder no longer names the wallets it acts for"
-# §293's ceiling sentence is cut (prd §1416): the list names who can act, and
+# §293's ceiling sentence is cut: the list names who can act, and
 # narrates nothing about what it could not read.
 grep -q 'modulesUnreadable' "$ROWS" \
   && fail "the list narrates unreadable modules again — §1416 cut it"
@@ -450,7 +450,7 @@ GRANTS="Casberi/Casberi/Screens/WalletApprovalExposureCard.swift"
 # component would otherwise score the prose as the code (the Obsidian/Cursor
 # lesson, caught by mutation on this guard's first run).
 strip "$GRANTS" | grep -q 'onOpen(grant)' || fail "the approvals rows stopped opening their grant — they are as inert as the list above them"
-strip "$GRANTS" | grep -q 'buttonStyle(RowPress())' || fail "the approvals rows stopped answering the hand (prd §965)"
+strip "$GRANTS" | grep -q 'buttonStyle(RowPress())' || fail "the approvals rows stopped answering the hand"
 # ...and §1272: no chevron in any spelling, the deleted component included.
 strip "$GRANTS" | grep -qE 'DSChevron|Image\(systemName: "chevron' && fail "the approvals rows draw a chevron again — prd §1272: a row is its own door"
 # A tap that finds nothing must SAY so — a silent return is indistinguishable
@@ -461,6 +461,6 @@ strip "$FEED" | sed '/^[[:space:]]*$/d' | grep -A 3 'first(where: { $0.isLive &&
 
 # (The devnets' Permissions figure, `RoomPermissionsFigure`, and its two
 # guards — one ordered sentence, the count drawn as a figure — went with
-# Hegotá Frames, its last caller, prd §1206; the Wallet's card went with §1107.)
+# Hegotá Frames, its last caller; the Wallet's card went with §1107.)
 
 print "  ok   18 mutations, 20 drift guards"

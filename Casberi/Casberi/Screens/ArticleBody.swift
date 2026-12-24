@@ -3,7 +3,7 @@ import SwiftData
 import SwiftUI
 
 /// A followed article's own words, fetched when you open it and readable
-/// aloud (2026-08-23, prd §455).
+/// aloud (2026-08-23).
 ///
 /// WHY THIS VIEW EXISTS. `FeedArticleText` has read the body of RSS and
 /// Substack rows since 2026-08-06 and `ThingContentView` has drawn it since
@@ -58,7 +58,7 @@ struct ArticleBody: View {
             || body == thing.title.trimmingCharacters(in: .whitespacesAndNewlines)
         if !body.isEmpty, !dupe {
             VStack(alignment: .leading, spacing: DS.Space.s2) {
-                // Only over something to listen to (prd §1747): a request's
+                // Only over something to listen to: a request's
                 // two lines, a caption, a one-line note get no Listen.
                 if ArticleSpeech.worthListening(body) {
                     ArticleListenButton(id: thing.id.uuidString, text: body)
@@ -82,12 +82,12 @@ struct ArticleBody: View {
                           headings: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            // The rows' column (prd §882), where `ArticleSheetHead` sets the
+            // The rows' column, where `ArticleSheetHead` sets the
             // headline, so the words start under the words.
             .padding(.horizontal, DSRoomChassis.leadInset)
             .padding(.bottom, DS.Space.s3)
         } else {
-            // THE LEDE STANDS IN (2026-09-12, prd §709). The article arm owns
+            // THE LEDE STANDS IN (2026-09-12). The article arm owns
             // the summary now — `ThingContentView` no longer appends its
             // `summaryBlock` under an article, because a fetched body LEADS
             // with the page's description (`ReadableBody.compose`), so the
@@ -134,7 +134,7 @@ struct ArticleBody: View {
 
 // MARK: - Listen
 
-/// Read the article aloud, on this device (2026-08-23, prd §455).
+/// Read the article aloud, on this device (2026-08-23).
 ///
 /// The one verb this corpus can offer that the publisher's own page cannot:
 /// the words are already here, `AVSpeechSynthesizer` is on-device, and nothing
@@ -163,7 +163,7 @@ struct ArticleListenButton: View {
     private var isMine: Bool { speech.speakingID == id }
 
     var body: some View {
-        // A verb, so a row (prd §746) — it was a chip that turned filled
+        // A verb, so a row — it was a chip that turned filled
         // blue while speaking, which is a button wearing a chip's name.
         DSDoorRow(icon: isMine ? "stop.fill" : "speaker.wave.2",
                   title: isMine ? Text("Stop") : Text("Listen")) {
@@ -265,7 +265,7 @@ private final class SpeechCoordinator: NSObject, AVSpeechSynthesizerDelegate {
 }
 
 extension ArticleSpeech {
-    /// **LISTEN IS FOR SOMETHING TO LISTEN TO (prd §1747; user, 2026-11-11, of
+    /// **LISTEN IS FOR SOMETHING TO LISTEN TO (user, 2026-11-11, of
     /// "Listen" over a payment request's two lines: "wtf is this").** Every
     /// link sheet with any body drew the read-aloud row, so a note of three
     /// words offered to be read to you. It stands only over a body of forty

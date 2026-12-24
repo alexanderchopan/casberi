@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The dock's shared metrics (prd §591, 2026-09-03).
+/// The dock's shared metrics (2026-09-03).
 ///
 /// The source strip sits against the bottom edge now and the agent bar stands
 /// in its leading corner — but they are two views on two layers, not one
@@ -40,7 +40,7 @@ enum DSDock {
     /// 46→40 on scroll and a bar that did not would grow relatively larger
     /// exactly when the row got tighter.
     ///
-    /// **THE SEAT OUTGREW THE CHIP (prd §1093, 2026-10-04, user feedback:
+    /// **THE SEAT OUTGREW THE CHIP (2026-10-04, user feedback:
     /// "the fab is too small and disappears when it is over a social icon
     /// that is the same size").** The seat is centred on the row icons'
     /// column (`clusterInset`), so every row lead and every 46pt face
@@ -63,10 +63,10 @@ enum DSDock {
     }
 
     /// The face's share of the disc it stands in: 32 in 46, the rail's seat
-    /// unchanged, and the dock's seat grows its face with its glass (§1093).
+    /// unchanged, and the dock's seat grows its face with its glass.
     static let faceShare: CGFloat = 32.0 / 46.0
 
-    /// **THE LEADING SEAT HOLDS ONE DOOR — YOUR FACE (2026-09-11, prd §700).**
+    /// **THE LEADING SEAT HOLDS ONE DOOR — YOUR FACE (2026-09-11).**
     /// §697 seated two marks here, the face and the catalogue grid, and the
     /// grid moved the same day to the TAIL of the strip (user: "have the app
     /// icon not be fixed on the tab bar. only make the avatar be fixed"): the
@@ -91,7 +91,7 @@ enum DSDock {
     /// than its neighbours at rest — the Mac dock's magnification, as a share
     /// of the chip (2026-09-09). Read by the strip's wave
     /// (`SourceChips.wave(for:)`, pointer only since prd §662h); the caption that once named the lifted
-    /// chip is deleted (prd §662b), so nothing else keys on it.
+    /// chip is deleted, so nothing else keys on it.
     static let scrubLift: CGFloat = 0.4
 
     /// The air between the bar's trailing edge and the first chip.
@@ -105,7 +105,7 @@ enum DSDock {
 
     /// Where the bar's leading edge sits, measured from the window.
     ///
-    /// **`slabInset + railLead`, not `slabInset` (§591d).** The bar and the glass
+    /// **`slabInset + railLead`, not `slabInset`.** The bar and the glass
     /// bar behind it were both inset by `DS.Space.s4` and therefore landed on
     /// the SAME line — measured on the simulator at slab 18.0pt against pill
     /// 18.3pt, so the octopus sat flush against the rail's edge with no air at
@@ -158,7 +158,7 @@ enum DSDock {
     /// because `RootShell` hosts the bar and cannot see inside `SourceChips`.
     /// They are the one thing in this file that must be re-derived if the chip
     /// ramp moves; the drift guard in `dock-selftest.sh` pins them together.
-    /// The air inside the dock's glass slab, above and below the chips (§591d).
+    /// The air inside the dock's glass slab, above and below the chips.
     /// Named here rather than spelled at the strip, because the bar's own
     /// alignment is measured from it and the two must move together — adding
     /// this padding without updating the inset is exactly what dropped the bar
@@ -167,7 +167,7 @@ enum DSDock {
     /// chips").
     static let slabPad: CGFloat = 5
 
-    /// How far the glass bar is inset from the window's edges (§591d).
+    /// How far the glass bar is inset from the window's edges.
     ///
     /// The bar needs edges to be separate FROM — full bleed is what made it
     /// invisible — and the CHIPS SCROLL INSIDE IT, so this is also the scroll
@@ -216,7 +216,7 @@ enum DSDock {
         chipBottomInset(fold: fold) + (chipFrame(fold: fold) - agentSize(fold: fold)) / 2
     }
 
-    /// **THE FACE SHRINKS ABOUT ITS CENTRE (prd §947).** The seat is pinned
+    /// **THE FACE SHRINKS ABOUT ITS CENTRE.** The seat is pinned
     /// at its leading edge, so as the fold took it 46 → 40 its centre drifted
     /// 3pt left of the column every row icon and tray disc is centred on
     /// (user: "are these all aligned correctly?"). Half the shrink goes back
@@ -245,7 +245,7 @@ enum DSDock {
     /// account page).
     ///
     /// The seat survives into every pushed screen on purpose — it is the face
-    /// on the root and the back door above it (prd §767, §796) — and it is
+    /// on the root and the back door above it — and it is
     /// hosted on `RootShell`'s ZStack, which is OUTSIDE the stack's safe
     /// area. So a pushed screen reserved nothing for it: the root feed pays
     /// for the whole band with `MainSurface`'s bottom `safeAreaInset`, and
@@ -254,7 +254,7 @@ enum DSDock {
     /// by hand; every other pushed screen — every account page among them —
     /// ended its last row under the seat's glass.
     ///
-    /// That is the honesty law's own failure mode from the other side (§83):
+    /// That is the honesty law's own failure mode from the other side:
     /// not a dead control, but a live one hidden under a floating one, and the
     /// row underneath here is `Disconnect`. Scrolling UNDER the seat is the
     /// whole point of the glass and is untouched — this is about where the

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The renew card on a followed name's sheet (2026-08-31, prd §540) — the
+/// The renew card on a followed name's sheet (2026-08-31) — the
 /// §112 preparing surface, drawn. `ApprovalPrepareCard`'s shape with one
 /// difference that changes everything: **this one's transaction moves money.**
 ///
@@ -8,7 +8,7 @@ import SwiftUI
 /// allowance and the fee are read live; the two doors go to ENS's own app
 /// (where the renewal actually happens) and to the pasteboard (the prepared
 /// approval and renewal, for any wallet). Since ENSv2 the money is a
-/// stablecoin (prd §1585).
+/// stablecoin.
 /// No control on this card can spend anything, and the footer says so in the
 /// same words the rest of the app uses.
 ///
@@ -67,7 +67,7 @@ struct ENSRenewCard: View {
                 }
             }
         }
-        // No well (prd §782): the block stands in the sheet's column.
+        // No well: the block stands in the sheet's column.
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -142,7 +142,7 @@ struct ENSRenewCard: View {
         return Text("Paid in \(symbol).")
     }
 
-    // `doorRow` was HERE and is `DSDoorRow` (prd §560, 2026-09-01) — the third
+    // `doorRow` was HERE and is `DSDoorRow` (2026-09-01) — the third
     // of three private copies, and the one that had drifted: it painted the
     // whole row `DS.tint` and dropped the icon column, so the same door read
     // as a link here and as a row on the two sheets beside it.
@@ -161,8 +161,7 @@ struct ENSRenewCard: View {
     }
 }
 
-/// What stands in the card's place when there is no quote (prd §1573,
-/// §1585): while it is read, when neither contract says the name is
+/// What stands in the card's place when there is no quote: while it is read, when neither contract says the name is
 /// renewable, or while `ENSRenew.prepares` is off. ENS's own app, where the
 /// renewal happens. No deadline line — the sheet's title already says it
 /// (measured on screen).

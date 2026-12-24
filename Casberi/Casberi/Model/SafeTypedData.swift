@@ -1,7 +1,7 @@
 import Foundation
 
-/// EIP-712 in general, and the three shapes a Safe owner is asked to sign
-/// (prd §913). Foundation-only and pure, compiled WHOLE by
+/// EIP-712 in general, and the three shapes a Safe owner is asked to sign.
+/// Foundation-only and pure, compiled WHOLE by
 /// `scripts/safe-signer-selftest.sh` and pinned to the vectors
 /// `scripts/support/safe-signer-vectors.py` derives — the spec's own "Ether
 /// Mail" digest first, so the encoder is trusted before it is trusted with

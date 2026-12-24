@@ -31,7 +31,7 @@ struct DSSpecTable<Rows: View>: View {
     @ViewBuilder var rows: () -> Rows
 
     var body: some View {
-        // Rows carry their own height (prd §1396): 44pt each, no air between.
+        // Rows carry their own height: 44pt each, no air between.
         Grid(alignment: .leadingFirstTextBaseline,
              horizontalSpacing: DS.Space.s3,
              verticalSpacing: 0) {
@@ -65,12 +65,12 @@ struct DSSpecRow: View {
     /// `chevron.right` goes deeper, `square.and.pencil` edits in place.
     var glyph: String? = nil
     /// A tap for the whole row. nil leaves it inert — and inert is the
-    /// default, so a row cannot become a control by accident (§83).
+    /// default, so a row cannot become a control by accident.
     var action: (() -> Void)? = nil
 
     var body: some View {
         GridRow {
-            // ONE LINE, ONE SIZE (prd §1396, user: "messy and tight together so
+            // ONE LINE, ONE SIZE (user: "messy and tight together so
             // it all bleeds together"): the label grey and the value white at
             // the body rung, 44pt tall, as Apple's detail rows read. A 12pt
             // label beside a 17pt value read as fine print.
@@ -81,7 +81,7 @@ struct DSSpecRow: View {
                 .frame(minHeight: DSFeed.headHeight)
                 .gridColumnAlignment(.leading)
             HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                // THE VALUE STANDS AT THE TRAILING EDGE (prd §1740): packed
+                // THE VALUE STANDS AT THE TRAILING EDGE: packed
                 // against its label it read as one grey-and-white phrase,
                 // beside list rows whose figures already trail. The spacer
                 // still gives a tappable row its whole width.

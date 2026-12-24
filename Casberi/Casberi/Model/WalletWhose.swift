@@ -1,6 +1,6 @@
 import Foundation
 
-/// **YOURS · FOLLOWING · ALL (prd §1526, §1536, user, 2026-10-25: "the underlying problem
+/// **YOURS · FOLLOWING · ALL (user, 2026-10-25: "the underlying problem
 /// is user doesn't have an easy way to toggle between the aggregated view or
 /// just their own wallet"; "Yours means casberi").**
 ///
@@ -9,7 +9,7 @@ import Foundation
 /// Wallet to this phone's Casberi account (`chrome.walletScope` = its
 /// address), Following to every wallet you follow (`followingScope`), All
 /// clears the pick. It is the ONLY whose-control: Home and Holdings draw no
-/// rows that pick an account (§1536). One followed wallet, opened from
+/// rows that pick an account. One followed wallet, opened from
 /// Following's list, lights Following, and the switch is the way back.
 ///
 /// Foundation-only, so the rules below are one place: what is lit, whether
@@ -20,7 +20,7 @@ enum WalletWhose: String, CaseIterable, Hashable, Sendable {
 
     static let defaultsKey = "wallet.whose.v1"
 
-    /// **FOLLOWING IS A PICK OF ITS OWN (prd §1536, user: "i think yours
+    /// **FOLLOWING IS A PICK OF ITS OWN (user: "i think yours
     /// following all switch is most sensible").** The scope that stands for
     /// every wallet you follow at once — not an address, not an app — so
     /// `selectedWallet` and `selectedSeat` both read it as nil.
@@ -40,7 +40,7 @@ enum WalletWhose: String, CaseIterable, Hashable, Sendable {
     /// The words the switch offers: Yours when your Casberi account is in
     /// the Wallet, Following and All when you follow a wallet.
     ///
-    /// **NO FOLLOWED WALLET, NO SWITCH (prd §1590, user: "Should the app even
+    /// **NO FOLLOWED WALLET, NO SWITCH (user: "Should the app even
     /// show 'all' if you arne't following a wallet? i don't think so").** With
     /// nothing followed, everything in the Wallet is yours: the Wallet stands
     /// on All, unlabelled, so a bank or an exchange still counts.
@@ -82,7 +82,7 @@ enum WalletWhose: String, CaseIterable, Hashable, Sendable {
         }
     }
 
-    /// **ONLY YOUR CASBERI ACCOUNT IS YOURS (prd §1526 item 4, user: "i don't
+    /// **ONLY YOUR CASBERI ACCOUNT IS YOURS (user: "i don't
     /// think we should give people option to name a followed address 'yours'
     /// anymore b/c that'll get too confusing w/ the casberi account").** A
     /// name a followed wallet may not take.

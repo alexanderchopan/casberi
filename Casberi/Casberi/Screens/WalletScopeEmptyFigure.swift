@@ -24,13 +24,13 @@ struct WalletScopeEmptyFigure: View {
     let section: WalletSection
     /// Whether to take the SCOPE SLOT's own horizontal pad.
     ///
-    /// **False on Home's crown (prd §761).** Every scope's figure draws inside
+    /// **False on Home's crown.** Every scope's figure draws inside
     /// `WalletCardStyle.pad`; Home's crown does not — it sets no horizontal
     /// padding of its own and inherits the chassis's inset — so the slot form
     /// would set these words 16pt right of the balance they stand in for.
     ///
     /// It does NOT switch the height. `DSRoomSlot`'s 300pt box is back on Home
-    /// (§760, reversing §757's drop) so that every room's lead is one height,
+    /// (reversing §757's drop) so that every room's lead is one height,
     /// and this fills it like any other scope's empty state: top-aligned, in
     /// the box, at the same rung.
     var padded: Bool = true

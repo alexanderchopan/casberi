@@ -113,7 +113,7 @@ struct NoteSlip<Content: View>: View {
 }
 
 /// A note of your own as a slip: its title, a voice note led by its wave.
-/// No day and no age, as the bubbles had none (prd §969).
+/// No day and no age, as the bubbles had none.
 struct NoteSlipRow: View {
     let thing: Thing
     let index: Int

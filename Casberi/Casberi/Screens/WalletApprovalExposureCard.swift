@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// WHAT SOMEONE ELSE CAN STILL MOVE — the wallet room's approvals card
-/// (2026-08-03, prd §292, ruled from `design/wallet-viz/approval-exposure-mocks.html`).
+/// (2026-08-03, ruled from `design/wallet-viz/approval-exposure-mocks.html`).
 ///
 /// The room has listed approvals since §196, as rows in the stream and as a
 /// tray line counting them. This is the first surface that ORDERS them, by the
@@ -49,7 +49,7 @@ import SwiftUI
 /// `Thing` lookup happens at the tap, in the section that owns the sheet.
 struct WalletApprovalExposureCard: View {
     let exposure: WalletApprovalExposure
-    /// **FIVE ROWS, THEN ONE DOOR (prd §1408).** `cap` holds the list to that
+    /// **FIVE ROWS, THEN ONE DOOR.** `cap` holds the list to that
     /// many until `open`; the door under the rows (`DSMoreRow`) calls `more`.
     /// Nil draws every grant, for a caller with no fold.
     var cap: Int? = nil
@@ -57,7 +57,7 @@ struct WalletApprovalExposureCard: View {
     var more: (() -> Void)? = nil
     /// Opens a grant's own prepare card (live allowance, revoke calldata, fee
     /// quote, Revoke.cash door). Reads and previews only — prd §112.
-    /// **REVOKE IN THE APP (prd §1437).** The grants your own account can take
+    /// **REVOKE IN THE APP.** The grants your own account can take
     /// back here, by thing; `revoke` takes one;
     /// every one at once is a reply under the list (`walletApprovalReplies`). While
     /// one runs, `revoking` names the grants in flight and the stage's word
@@ -104,10 +104,10 @@ struct WalletApprovalExposureCard: View {
     /// One grant. The whole row is the tap target — a row is a read with ONE
     /// gesture (ruling 2026-07-16), and it carries no presentation of its own
     /// (the half-open-then-close lesson, 2026-07-28).
-    /// **ONE ROW, THE WALLET LIST'S ANATOMY (prd §944).** Mark, name, one
+    /// **ONE ROW, THE WALLET LIST'S ANATOMY.** Mark, name, one
     /// line — the grant's word, red only when it has no limit, then the token
     /// — and the amount at stake trailing. The row is its own door (prd
-    /// §1272: no chevron); the delegations above have none. An unpriced grant
+    /// no chevron); the delegations above have none. An unpriced grant
     /// states no amount at all; the note under the list says why it is not
     /// in the total.
     private func row(_ grant: WalletApprovalExposure.Grant) -> some View {
@@ -199,7 +199,7 @@ enum WalletApprovalAge {
         return monthYear.string(from: date)
     }
 
-    /// ONE formatter, not one per call (PERF, prd §628): this is read from the
+    /// ONE formatter, not one per call (PERF): this is read from the
     /// card's own `detail(_:)`, so it ran per approval per render.
     /// Thread-safe for formatting since iOS 7, never mutated after this.
     private static let monthYear: DateFormatter = {

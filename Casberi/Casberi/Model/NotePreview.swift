@@ -1,12 +1,12 @@
 import Foundation
 
-/// The Notes room's second line (prd §983) — what a note of yours SAYS, under
+/// The Notes room's second line — what a note of yours SAYS, under
 /// its title, the way Apple Notes previews a note in its list.
 ///
 /// A list says how far along it is and what is next ("2 of 3 done · bread"),
 /// a locked note says only that it is locked (its record holds nothing else,
 /// §982), a voice note says how long it runs and the words after its title
-/// ("0:42 · then the courtyards", prd §1099) — "Voice note" only when it has
+/// ("0:42 · then the courtyards") — "Voice note" only when it has
 /// neither, because the waveform lead already says what it is — a one-line
 /// note draws no second line,
 /// and anything else shows the first line after the one its title was made from
@@ -29,7 +29,7 @@ enum NotePreview {
             case (nil, nil):            return String(localized: "Voice note")
             }
         }
-        // A highlight's line names the page it was kept from (prd §1020).
+        // A highlight's line names the page it was kept from.
         if let origin, !origin.isEmpty { return origin }
         if let list = NoteChecklist.progress(content) {
             let next = content.components(separatedBy: "\n")
@@ -47,7 +47,7 @@ enum NotePreview {
     /// box's markdown. The caller draws nothing for a locked or voice note.
     static func body(title: String, content: String) -> String {
         underTitle(title: title, content: content).map { line in
-            // A bullet keeps its dot on the cover (prd §1099).
+            // A bullet keeps its dot on the cover.
             if NoteChecklist.bullet(line) != nil { return NoteChecklist.bulletMark + plain(line) }
             guard let item = NoteChecklist.task(line) else { return plain(line) }
             return (item.done ? NoteChecklist.doneEditorMark : NoteChecklist.editorMark)
@@ -85,7 +85,7 @@ enum NotePreview {
             .replacingOccurrences(of: "]]", with: ""))
     }
 
-    /// A pasted link the editor titled, `[title](address)` (prd §1100),
+    /// A pasted link the editor titled, `[title](address)`,
     /// reads as its title.
     static func titledLinks(_ line: String) -> String {
         guard line.contains("]("),
@@ -96,7 +96,7 @@ enum NotePreview {
                                            withTemplate: "$1")
     }
 
-    /// A bare address, as the room reads it (prd §1099): its site and the
+    /// A bare address, as the room reads it: its site and the
     /// last part of its path — "en.wikipedia.org › Bauhaus Archive" — never
     /// the scheme and the slashes, which filled the Notes box with
     /// "https://en.wikipedia.org/wiki/". Only the address's own words: no

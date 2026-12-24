@@ -1,11 +1,11 @@
 import Foundation
 import Observation
 
-/// **A THREAT YOU HAVE SEEN STOPS COUNTING (prd §1587).** The Threats door's
+/// **A THREAT YOU HAVE SEEN STOPS COUNTING.** The Threats door's
 /// red figure was every flagged transfer ever, so it only grew. Opening one,
 /// or holding it for Mark as seen, keeps its id here; the door counts what
 /// is left, and a seen one leaves the page for the Seen row at its foot
-/// (prd §1919, over §1587's grey row). On this device only.
+/// (over §1587's grey row). On this device only.
 @MainActor @Observable
 final class ThreatsSeen {
     static let shared = ThreatsSeen()
@@ -20,7 +20,7 @@ final class ThreatsSeen {
 
     func contains(_ id: UUID) -> Bool { ids.contains(id.uuidString) }
 
-    /// Every finding on the page at once (prd §1849): Risks' "Mark all as
+    /// Every finding on the page at once: Risks' "Mark all as
     /// seen".
     func markAll(_ all: [UUID]) {
         let fresh = all.map(\.uuidString).filter { !ids.contains($0) }
@@ -29,7 +29,7 @@ final class ThreatsSeen {
         if let data = try? JSONEncoder().encode(ids) { DefaultsWrite.set(data, forKey: Self.defaultsKey) }
     }
 
-    /// Undo of a Mark all as seen (prd §1919): the findings come back as new.
+    /// Undo of a Mark all as seen: the findings come back as new.
     func unmark(_ all: [UUID]) {
         let back = all.map(\.uuidString).filter { ids.contains($0) }
         guard !back.isEmpty else { return }

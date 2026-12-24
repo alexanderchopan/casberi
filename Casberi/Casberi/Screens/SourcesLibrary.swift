@@ -1,15 +1,15 @@
 import SwiftUI
 
-/// **APPS: RECENT, THE WALLET, THEN THE FEED (prd §1974, retiring §1316's
+/// **APPS: RECENT, THE WALLET, THEN THE FEED (retiring §1316's
 /// grid of folders).** Recent leads; the Wallet is its own section, two rows
 /// of its apps; the Feed's categories follow in the product's order
 /// (`CategoryOrder`, 2026-12-05), one line each. Yours are
-/// lit and the rest step back (§1733). A tap on a section or a line springs
-/// its folder open in place, over the page (`SourcesOpenFolder`, §1316):
+/// lit and the rest step back. A tap on a section or a line springs
+/// its folder open in place, over the page (`SourcesOpenFolder`):
 /// yours first, the rest with a plus.
 ///
 /// The search field stays above the folders: on the phone Sources rises as a
-/// sheet over the band's search (§1245), and a focused field lists every app
+/// sheet over the band's search, and a focused field lists every app
 /// A–Z, as the App Library's does.
 struct SourcesLibrary: View {
     struct Folder: Identifiable {
@@ -21,7 +21,7 @@ struct SourcesLibrary: View {
         /// last, then the rest of `apps`. Nil takes `apps`; the open folder
         /// stays A–Z either way.
         var faces: [String]? = nil
-        /// The apps of yours that need you (prd §1733), A–Z.
+        /// The apps of yours that need you, A–Z.
         var needs: [String] = []
         var id: String { category }
     }
@@ -31,7 +31,7 @@ struct SourcesLibrary: View {
     let has: (String) -> Bool
     /// Whether an app of yours needs you: the one amber dot.
     let needs: (String) -> Bool
-    /// The apps of yours last opened here, newest first (prd §1733).
+    /// The apps of yours last opened here, newest first.
     let recents: [String]
     /// With nothing added: the apps a first run could start with.
     let starts: [String]
@@ -42,7 +42,7 @@ struct SourcesLibrary: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.s6) {
-            // **ONE TAP TO WHAT YOU USE (prd §1733).** The apps of yours last
+            // **ONE TAP TO WHAT YOU USE.** The apps of yours last
             // opened here; before anything is yours, the same row is the way
             // in, each app wearing the plus.
             if !recents.isEmpty {
@@ -52,13 +52,13 @@ struct SourcesLibrary: View {
                 SourcesQuickStrip(title: String(localized: "Start with any of these"), apps: starts, adds: true,
                                 needs: { _ in false }, settings: { _ in nil }, open: openApp)
             }
-            // **THE WALLET, THEN THE FEED (prd §1974, retiring §1316's
+            // **THE WALLET, THEN THE FEED (retiring §1316's
             // folder grid; user: "we could also have wallet be first and like
             // a different section than the feed ones").** A crypto user
             // scanned nine folders to find Wallet among the feeds. Now the
             // Wallet stands first under its own word, then the Feed's
-            // categories under theirs, in order: every one the same row
-            // (§1974a). Never "Wallet" under "Wallet" (prd §1839): the
+            // categories under theirs, in order: every one the same row.
+            // Never "Wallet" under "Wallet": the
             // Wallet's line reads Money (2026-12-12; it read Apps, under a
             // page already called Apps).
             if let wallet = folders.first(where: { $0.category == CategoryFold.walletCategory }) {
@@ -69,7 +69,7 @@ struct SourcesLibrary: View {
             if !feed.isEmpty {
                 section(String(localized: "Feed"), feed)
             }
-            // No Settings folder here (prd §1808): Casberi's settings are
+            // No Settings folder here: Casberi's settings are
             // on the Account page, with the account they belong to.
         }
     }
@@ -134,7 +134,7 @@ struct SourcesLibrary: View {
     }
 }
 
-/// **WHAT IS YOURS IS IN COLOUR; THE REST STEPS BACK (prd §1733, amending
+/// **WHAT IS YOURS IS IN COLOUR; THE REST STEPS BACK (amending
 /// §1319's green dot).** A dot on every app you have said nothing once most
 /// were lit, and a full Library and an empty one looked alike. An app you
 /// could add draws at `stepped`; the one dot left is amber, on an app of
@@ -160,7 +160,7 @@ private extension View {
     }
 }
 
-/// The mark, which springs in the moment an app becomes yours (prd §1588):
+/// The mark, which springs in the moment an app becomes yours:
 /// back in its folder after a connect, the new one is the one that lights.
 private struct SourcesStateMark: ViewModifier {
     /// How far an app you could add steps back.
@@ -195,11 +195,11 @@ private struct SourcesStateMark: ViewModifier {
     }
 }
 
-/// Library's row over the folders (prd §1733): up to five apps at the seat
+/// Library's row over the folders: up to five apps at the seat
 /// size, each one tap from its room, or from its way in while it wears the
 /// plus.
 ///
-/// **THE EMPTY FEED DRAWS THIS ROW TOO (prd §1741).** Its box is the same
+/// **THE EMPTY FEED DRAWS THIS ROW TOO.** Its box is the same
 /// six apps with their names under them (`named`), so the Feed and Apps offer
 /// one list in one drawing. The way-in row holds every starter; its gaps
 /// give way on a narrow phone before an icon does.
@@ -243,7 +243,7 @@ struct SourcesQuickStrip: View {
                                     // Its own width, centred under the icon,
                                     // so a long name never widens the row; two
                                     // words take two lines, or "Apple Wallet"
-                                    // ran into "Calendar" (prd §2027).
+                                    // ran into "Calendar".
                                     .multilineTextAlignment(.center)
                                     .lineLimit(name.contains(" ") ? 2 : 1)
                                     .fixedSize()
@@ -263,7 +263,7 @@ struct SourcesQuickStrip: View {
     }
 }
 
-/// **THE EMPTY FEED'S BOX (prd §1741, user: "connect apps and their content
+/// **THE EMPTY FEED'S BOX (user: "connect apps and their content
 /// shows up here"; of a connect row under it: "i think its better without").**
 /// One sentence saying what the Feed is, and the six apps a first run can
 /// start with, drawn by Library's own row. No demo, no category tiles and no
@@ -271,7 +271,7 @@ struct SourcesQuickStrip: View {
 /// the lead's one size (the top-card rule).
 struct FeedStartBox: View {
     /// The lead's one size (the Mac's and iPad's box); on the phone's
-    /// Activity it stands under the Wallet at its own height (prd §1839).
+    /// Activity it stands under the Wallet at its own height.
     var fitsLead = true
     /// Closes the box for good, drawn as a cross beside the sentence (prd
     /// §1857); nil draws none.
@@ -294,9 +294,9 @@ struct FeedStartBox: View {
 
     private var words: some View {
         VStack(alignment: .leading, spacing: DS.Space.s6) {
-            // The sentence the panel's design settled (prd §1839).
+            // The sentence the panel's design settled.
             // On the phone's first run it answers the card over it, "Set up
-            // your wallet" (prd §1847, user: "for apps it could say set up
+            // your wallet" (user: "for apps it could say set up
             // your feed").
             HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                 (fitsLead ? Text("Add your apps and what's new in them shows up here.") : Text("Set up your feed"))
@@ -325,7 +325,7 @@ struct FeedStartBox: View {
     }
 }
 
-/// **ONE CATEGORY IN APPS IS ONE ROW (prd §1974a, user of the first build:
+/// **ONE CATEGORY IN APPS IS ONE ROW (user of the first build:
 /// "its like one giant square", "even the numbers are truncated", "more
 /// spacing between them", then "they should all be the same size … even if
 /// wallet is separated").** Seven lines of touching icons read as one wall,
@@ -333,8 +333,8 @@ struct FeedStartBox: View {
 /// category, the Wallet's too, is one row of one height, as Settings draws
 /// one: its name, three of its apps small at the right (yours first, the
 /// rest stepped back), its fact ("3 of 22", the amber word, or nothing) and a
-/// chevron. The whole row is one door, to its folder (§1316); the apps are
-/// opened there. Holdings' foot draws the same row (prd §1974 item 3) under
+/// chevron. The whole row is one door, to its folder; the apps are
+/// opened there. Holdings' foot draws the same row under
 /// its own words, "Add to Wallet", with no fact.
 struct SourcesCategoryRow: View {
     let folder: SourcesLibrary.Folder
@@ -362,7 +362,7 @@ struct SourcesCategoryRow: View {
         } label: {
             // The feed row's anatomy (`DSFeedRow`): no lead, the name, and
             // the apps and the count trailing beside it. No chevron: a row
-            // in a list is its own door (prd §1272).
+            // in a list is its own door.
             DSFeedRow(name: title ?? name ?? folder.category, trailingBesideLine: true) {
                 EmptyView()
             } trailing: {
@@ -413,21 +413,21 @@ struct SourcesCategoryRow: View {
     }
 }
 
-/// **A FOLDER SPRINGS OPEN IN PLACE (prd §1316).** Over the page, never a
+/// **A FOLDER SPRINGS OPEN IN PLACE.** Over the page, never a
 /// sheet: the page dims under it, a tap outside closes it, and an app opens
-/// from here as its row would (yours goes, the rest their way in, §1418). It
+/// from here as its row would (yours goes, the rest their way in). It
 /// stays open behind what that raises, so coming back is the folder again.
-/// Yours wear the green dot, the rest the pink plus (§1319).
+/// Yours wear the green dot, the rest the pink plus.
 struct SourcesOpenFolder: View {
     let folder: SourcesLibrary.Folder
     let has: (String) -> Bool
     var needs: (String) -> Bool = { _ in false }
     let open: (String) -> Void
-    /// An app of yours's page, offered on its long press (prd §1418); nil for
+    /// An app of yours's page, offered on its long press; nil for
     /// one you could add.
     let settings: (String) -> (() -> Void)?
     let close: () -> Void
-    /// **THE NOTES FOLDER LEADS WITH YOUR NOTES (prd §1347).** Notes is a
+    /// **THE NOTES FOLDER LEADS WITH YOUR NOTES.** Notes is a
     /// category again, and its folder is where you manage it: the first
     /// cell opens the Notes page itself (All · Folders · Voice · New) as a
     /// page pushed beside Library, the way a setting opens from Casberi's
@@ -438,7 +438,7 @@ struct SourcesOpenFolder: View {
     private let columns = Array(repeating: GridItem(.flexible(), spacing: DS.Space.s2, alignment: .top),
                                 count: 4)
 
-    /// **YOURS, THEN ADD (prd §1733).** Two groups, each under its word: what
+    /// **YOURS, THEN ADD.** Two groups, each under its word: what
     /// you have, whole and in colour, then what you could add, each wearing
     /// the plus. They stood in one grid, told apart by a dot and a badge.
     private var apps: some View {
@@ -521,8 +521,8 @@ struct SourcesOpenFolder: View {
     }
 }
 
-/// Your notes, the Notes folder's first cell (prd §1347): the mark a note
-/// of yours wears (`BridgeIcon`'s symbol drawing, §976a) over the page's
+/// Your notes, the Notes folder's first cell: the mark a note
+/// of yours wears (`BridgeIcon`'s symbol drawing) over the page's
 /// name. Never a dot or a plus: it is a page, not an app.
 private struct SourcesFolderNotesPage: View {
     let action: () -> Void
@@ -591,7 +591,7 @@ private struct SourcesFolderApp: View {
     }
 }
 
-/// **AN APP'S LONG PRESS, WHEREVER IT IS DRAWN (prd §1159, §1418): Open,
+/// **AN APP'S LONG PRESS, WHEREVER IT IS DRAWN: Open,
 /// then Settings, its account page.** The tray's icon, Library's folder and
 /// its rows hold the same two, so a tap goes and a hold manages everywhere.
 struct AppMenu: View {

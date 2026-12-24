@@ -3,12 +3,12 @@ import SwiftUI
 import VisionKit
 #endif
 
-/// SCAN A DOCUMENT into a note (prd §982) — Apple's own document camera
+/// SCAN A DOCUMENT into a note — Apple's own document camera
 /// (`VNDocumentCameraViewController`, the one Apple Notes presents), so the
 /// edge finding, the perspective fix and the retake are Apple's and nothing
 /// here draws a camera.
 ///
-/// A note holds ONE picture (§974), so the first page is the note's picture,
+/// A note holds ONE picture, so the first page is the note's picture,
 /// at the app's one stored size; every page's words are read on this device
 /// by the same reader a screenshot goes through (`ScreenshotOCR.text(for:)`)
 /// and kept with the note, so a scanned receipt is found by what it says.

@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// **LEND, IN MOVE (prd §1674).** The sentence's state: which market (a
+/// **LEND, IN MOVE.** The sentence's state: which market (a
 /// token on a network), how much, and whether it lends or takes back. The
 /// calls are `AaveLend`'s, checked by `AaveLend.checked`, and go through your
 /// account's one simulated path (`YourAccountChain.lendCalls`): run against
@@ -40,7 +40,7 @@ final class LendMove {
     /// Base units, decimal, by `key(market)`.
     private(set) var held: [String: String] = [:]
     private(set) var lent: [String: String] = [:]
-    /// **ROUND-UPS IS NOT LENT (prd §1690).** What Round-ups keeps in Aave's
+    /// **ROUND-UPS IS NOT LENT.** What Round-ups keeps in Aave's
     /// USDC on Base, split off the account's aUSDC there: never offered to
     /// Take back, never drawn as lent, held as its own row in Holdings.
     private(set) var roundUps = "0"
@@ -53,10 +53,10 @@ final class LendMove {
     private(set) var refused: Set<String> = []
     /// ETH kept back for the operation's fee, per network (base units).
     private(set) var reserve: [Int: String] = [:]
-    /// Each network's gas price, wei, for the cost line (prd §1700z).
+    /// Each network's gas price, wei, for the cost line.
     private(set) var gasPriceWei: [Int: Decimal] = [:]
 
-    // MARK: - Olla (prd §1970)
+    // MARK: - Olla
 
     /// stAZTEC held, base units.
     private(set) var ollaShares = "0"
@@ -110,25 +110,25 @@ final class LendMove {
     /// A market was tapped, so nothing but a pick moves off it (`settle`).
     private var named = false
 
-    /// **EARN OPENS ON YOUR MONEY (prd §2000).** Earn's first page is what
+    /// **EARN OPENS ON YOUR MONEY.** Earn's first page is what
     /// is earning and where more could; a deck opened on one position (a
     /// lent row in Holdings) skips it.
     var home: Bool
     /// Opened on one position: back leaves Earn, as there is no home under it.
     let onRow: Bool
 
-    /// **A MOVE GOING ON BEHIND ITS SHEET (prd §2003).** Kept here while the
+    /// **A MOVE GOING ON BEHIND ITS SHEET.** Kept here while the
     /// capsule draws it, so its task and its words outlive the sheet.
     static var kept: LendMove?
     /// Closes the sheet; nil where Earn is a page, which stays.
     var onAway: (() -> Void)?
-    /// Face ID asked at the tap has passed (prd §2057): the foot no longer asks for it.
+    /// Face ID asked at the tap has passed: the foot no longer asks for it.
     private(set) var faceIDPassed = false
 
     /// Holdings' reading of your account's lent money, kept between visits.
     static let holdings = LendMove(mode: .takeBack)
 
-    // MARK: - In the Wallet's number (prd §1695)
+    // MARK: - In the Wallet's number
 
     /// Lent's one position in the portfolio, as Private's is: one block in
     /// the box and one share of the total, never folded into the token it
@@ -155,7 +155,7 @@ final class LendMove {
     /// is an empty market "nothing lent" rather than "not reached".
     private(set) var lentAnswered = false
 
-    /// **LENT STANDS ON ITS LAST READING (prd §1697, as a wallet does, §825).**
+    /// **LENT STANDS ON ITS LAST READING (as a wallet does).**
     /// What was lent, in dollars, when every market last answered and was
     /// priced, kept on the phone per account; a read that misses a market, or
     /// a price, stands on it, dated, for up to three days. Never zero for
@@ -216,8 +216,8 @@ final class LendMove {
         // perf, measured on the owner's phone 2026-12-09):** Earn's read is
         // Aave, Olla with its archive call, gas and prices, and it took
         // 82–132 s; the total waited on it while every other part was in by
-        // 10 s. Past the bound the total stands on the last reading, dated
-        // (§825), and the read finishes behind it for the next pass.
+        // 10 s. Past the bound the total stands on the last reading, dated,
+        // and the read finishes behind it for the next pass.
         // **ONLY WHAT IS LENT (2026-12-09, the spec's B):** the total waits
         // on each market's aToken balance, Olla's stake and requests, and
         // prices (`readLent`), never on gas, what is held, the reserves or
@@ -336,7 +336,7 @@ final class LendMove {
         self.all = all
     }
 
-    // MARK: - In dollars, as every Move sentence says them (prd §1700z)
+    // MARK: - In dollars, as every Move sentence says them
 
     /// A market's token amount, base units, in dollars.
     func dollars(_ units: String, in m: Market) -> Double? {
@@ -349,7 +349,7 @@ final class LendMove {
     }
 
     /// "$250.00" (or "0.08 ETH" with no price): what the amount may come out
-    /// of, the You have fact's value (prd §1898 item 6).
+    /// of, the You have fact's value.
     var haveFigure: String? {
         guard let m = market, let have = available(m) else { return nil }
         return dollars(have, in: m).map(Self.usd) ?? PrivateMoney.figure(have, decimals: m.decimals, symbol: m.symbol)
@@ -379,7 +379,7 @@ final class LendMove {
         return PrivateCost(usd: usd, parts: [.init(words: String(localized: "Gas, from your account"), figure: figure)])
     }
 
-    /// The step rows' plan: signed, sent on this network (prd §1700z).
+    /// The step rows' plan: signed, sent on this network.
     var plan: PrivateSendSteps.Plan {
         .signed(chainId == 1 ? .ethereum : .base)
     }
@@ -627,7 +627,7 @@ final class LendMove {
             switch mode {
             case .lend: AaveLend.lend(units, in: m, account: account)
         // All of what you lent, never Round-ups beside it: Aave's `max` only
-        // where Round-ups holds nothing in this market (prd §1690).
+        // where Round-ups holds nothing in this market.
             case .takeBack: AaveLend.takeBack(units, all: all && !(RoundUpsPot.market == m && roundUps != "0"), in: m, account: account)
             }
         }
@@ -636,7 +636,7 @@ final class LendMove {
                                               next: String(localized: "Try again")))
             return
         }
-        // What the toast says once it lands behind the sheet (prd §2003).
+        // What the toast says once it lands behind the sheet.
         let landed: String = switch (m.place, mode) {
         case (.olla, _) where claims: String(localized: "Claimed from Olla")
         case (.olla, .lend): String(localized: "Deposited on Olla")
@@ -651,11 +651,11 @@ final class LendMove {
         case (.aave, .lend): String(localized: "Lend \(figure) on Aave")
         case (.aave, .takeBack): String(localized: "Take back \(figure) from Aave")
         }
-        // The rows in the foot, as every Move sentence has (prd §1700z).
+        // The rows in the foot, as every Move sentence has.
         let steps = PrivateSendSteps.shared
         steps.begin(.move, plan: plan)
         stage = .working(.preparing)
-        // **BEHIND ITS SHEET ONCE FACE ID HAS ANSWERED (prd §2003; user:
+        // **BEHIND ITS SHEET ONCE FACE ID HAS ANSWERED (user:
         // "make sure the same happens for the others too aave etc"):**
         // nothing after asks anyone; the shell's capsule says the rest, the
         // toast the end.
@@ -665,7 +665,7 @@ final class LendMove {
                 onAway()
             }
         }
-        // **FACE ID AT THE TAP, AS SEND ASKS IT (prd §2057, §1687):** asked
+        // **FACE ID AT THE TAP, AS SEND ASKS IT:** asked
         // beside the reads, so "Preparing" is not waited through on the
         // sheet; the operation's signature takes what it passed.
         faceIDPassed = false
@@ -737,7 +737,7 @@ final class LendMove {
         }
     }
 
-    // MARK: - Olla's reads and calls (prd §1970)
+    // MARK: - Olla's reads and calls
 
     /// Olla's calls for this move: claim what is ready, deposit at no less
     /// than 0.5% under today's price, or ask the shares back.
@@ -823,7 +823,7 @@ final class LendMove {
         return OllaStake.amount(answer)
     }
 
-    /// **READY TO CLAIM, SAID ONCE (prd §1970):** a request Olla finalized is
+    /// **READY TO CLAIM, SAID ONCE:** a request Olla finalized is
     /// told while you are away, once per request.
     private func tellOllaReady(_ m: Market) async {
         guard !DemoMode.isActive else { return }
@@ -858,7 +858,7 @@ final class LendMove {
         #endif
     }
 
-    // MARK: - Earned (prd §2000)
+    // MARK: - Earned
 
     /// **WHAT IT EARNED, AGAINST WHAT WENT IN.** A position's basis is what
     /// it held when this phone first read it, plus what Earn moved in since,
@@ -939,7 +939,7 @@ final class LendMove {
     }
 
     /// About what an amount earns in a year at the market's rate today, in
-    /// dollars: a figure, never a promise (prd §2000).
+    /// dollars: a figure, never a promise.
     func yearly(_ units: String, in m: Market) -> Double? {
         guard let usd = dollars(units, in: m), let rate = rates[Self.key(m)] else { return nil }
         return usd * rate

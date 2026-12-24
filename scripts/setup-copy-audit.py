@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Connect-page copy audit (prd §315, 2026-08-06).
+"""Connect-page copy audit (2026-08-06).
 
 WHY THIS EXISTS. The connect screens have now been de-walled TWICE. §218b ruled
 "one gray sentence per screen"; by §314 the import screens carried five notes
@@ -48,7 +48,7 @@ SEVEN CHECKS, all static — no build, no simulator:
      must be a string some bridge really stamps as `Thing.source`, and every
      `TokenBridge` rawValue must be one too (that enum's `source` forwards it
      for the whole paste-a-token family). See the ROOM DOOR section below.
-  8. SAID ONCE (prd §729, user: "it says read only like several times.
+  8. SAID ONCE (user: "it says read only like several times.
      drastically remove redundancy we want this as concise as possible").
      Three shapes, each one a line that repeats what a control beside it
      already says, so each can be caught by its words rather than by a
@@ -60,7 +60,7 @@ SEVEN CHECKS, all static — no build, no simulator:
          wore a green check that meant nothing;
        · a NOTE that reassures about where a secret goes ("Keychain", "own
          page", "password never …") — the in-app sheet IS the provider's
-         page, and the app's reaches are stated once, in Settings (§702).
+         page, and the app's reaches are stated once, in Settings.
      The shared step tables (`TokenBridges.steps`, `MailProvider.steps`) are
      read too, because most seats draw their steps from there.
 
@@ -74,12 +74,12 @@ and gets turned off within a week:
   · It does not read the intro for QUALITY. It cannot tell a true sentence from
     a false one, and pretending otherwise would be the fake status §83 bans.
   · It does not require an intro at all when there is no `BridgeSetupHeader`.
-    `StocktwitsScreen` has none by ruling (§185) and carries its honesty fact
+    `StocktwitsScreen` has none by ruling and carries its honesty fact
     on the slab note beside the field instead — a real design decision, not an
     omission.
   · It does not count words in `summary`. That is the CONNECTED state, read in
     a different place for a different reason, and holding it to a connect
-    page's budget would delete true differentiating information (§192).
+    page's budget would delete true differentiating information.
     `canLine` was the other half of this exemption until prd §799 deleted it:
     the wordiness sweep asked who DRAWS a seat's `can` sentences and the answer
     was one screen, `BridgeDetailScreen`, which only the demo's seats reach —
@@ -104,7 +104,7 @@ MODEL = os.path.join(ROOT, "Casberi", "Casberi", "Model")
 MAX_INTRO_SENTENCES = 2
 MAX_INTRO_WORDS = 30
 MAX_STEP_WORDS = 14
-# ONE LINE, MEASURED (prd §640b, user: "each bullet should only be one line
+# ONE LINE, MEASURED (user: "each bullet should only be one line
 # no orphan words"; re-measured for prd §729). A step or a checklist line
 # renders at 15pt regular in the act's title column, 330pt wide on a 390pt
 # screen — §729 raised it from 13pt (user: "subtext seems unnecessarily
@@ -270,7 +270,7 @@ CATALOG = os.path.join(ROOT, "Casberi", "Casberi", "Model", "BridgeCatalog.swift
 # URL lands on the tab directly.
 #
 # The check is mechanical for the reason every other rule here is: this family
-# has been de-walled three times now (§218b, §314, §315) and each ruling was
+# has been de-walled three times now and each ruling was
 # re-broken from memory. THREE sub-rules, each naming a distinct way a route
 # gets back into the big words:
 #
@@ -381,7 +381,7 @@ def audit_door_table(name: str, body: str):
 # desync happened because a second file hardcoded the literal instead).
 # A source can be REAL and still have no room: `chiplessSources` ("You") is
 # stamped on rows and deliberately earns no chip and no room (Contacts left
-# this set when it got a room, prd §818) — `Corpus.earnsRoom` is the one place
+# this set when it got a room) — `Corpus.earnsRoom` is the one place
 # that answer is declared. A door onto one of those passes the "is it stamped"
 # test and still lands nowhere, so it is checked separately and read OUT of
 # Thing.swift rather than copied here, or this goes stale the day the rule moves.
@@ -519,11 +519,11 @@ def audit_door_mechanics(page_src: str):
     if pop < 0 or ask < 0:
         return ["AccountPage.swift: openRoom no longer pops the stack and asks "
                 "for a source — the door navigates by some other means this "
-                "check cannot see (§460)"]
+                "check cannot see"]
     if close < 0:
         return ["AccountPage.swift: openRoom never calls closeConnectForm() — "
                 "raised as the connect sheet it pops and switches rooms BEHIND "
-                "itself, so the tap does nothing from the front (§83, reported "
+                "itself, so the tap does nothing from the front (reported "
                 "2026-08-28)"]
     if not close < pop < ask:
         return ["AccountPage.swift: openRoom's door writes are out of order — "
@@ -645,7 +645,7 @@ def audit_seat_rooms(routing_src: str, store_src: str, stamped: set,
     return findings
 
 
-# ── check 7e — two seats, one room (prd §515, 2026-08-29) ──────────────────
+# ── check 7e — two seats, one room (2026-08-29) ──────────────────
 #
 # Check 7c asks whether a seat's door names a REAL room. This asks the harder
 # question underneath it: whether that room is the seat's OWN.
@@ -664,7 +664,7 @@ def audit_seat_rooms(routing_src: str, store_src: str, stamped: set,
 # "Peer"`) is exactly right and must never be flagged.
 #
 # Plus a tripwire under the five, because this seating has now been questioned
-# twice by the same person (§494, §515) and re-added seats are how a ruling
+# twice by the same person and re-added seats are how a ruling
 # gets undone by memory: none of the five may return as an Offer, a router Row
 # or a WalletSeat. `BridgeStore.retiredWalletSeats` names them as bare strings
 # and is deliberately not one of those three shapes.
@@ -694,7 +694,7 @@ def audit_seat_room_ownership(routing_src: str, store_src: str, catalog_src: str
         if room in offers and room != offer_of.get(sid):
             findings.append(f"BridgeRouting.swift: seat “{sid}” opens “{room}”, "
                             f"which is another seat's own room — two icons, one "
-                            f"room (§515: a seat lands rows under a source of "
+                            f"room (a seat lands rows under a source of "
                             f"its own)")
     seated = (set(OFFER_NAME_RE.findall(catalog_src))
               | set(WALLET_SEAT_ID_RE.findall(store_src))
@@ -746,7 +746,7 @@ def audit_catalog(src: str):
 
 # ── the checks ─────────────────────────────────────────────────────────────
 
-# ── check 8: said once (prd §729) ─────────────────────────────────────────
+# ── check 8: said once ─────────────────────────────────────────
 
 COPY_PASTE_RE = re.compile(r"\b(copy|paste)\b", re.I)
 CLAIM_RE = re.compile(r"^(Reads|Never|Can't|Cannot|Only reads)\b")
@@ -756,7 +756,7 @@ REASSURANCE_RE = re.compile(r"Keychain|own page|password never|never (enters|tou
 def step_findings(where: str, lit: str):
     if COPY_PASTE_RE.search(lit):
         return [f"{where}: a step says copy or paste — the field under it holds "
-                f"out a Paste and names the value (§729) — {lit[:60]}"]
+                f"out a Paste and names the value — {lit[:60]}"]
     return []
 
 
@@ -774,13 +774,13 @@ def audit_said_once(name: str, body: str):
         for lit in literals(balanced(body, m.end() - 1)):
             if CLAIM_RE.search(lit):
                 findings.append(f"{name}: a checklist line is a claim, not a scope "
-                                f"to tick — the door already says it (§729) — {lit[:60]}")
+                                f"to tick — the door already says it — {lit[:60]}")
     for m in re.finditer(r"\bDSSlabNote\(", body):
         for lit in literals(balanced(body, m.end() - 1)):
             if REASSURANCE_RE.search(lit):
                 findings.append(f"{name}: a note reassures where a secret goes — the "
                                 f"sheet is the provider's page, and reaches are "
-                                f"stated once in Settings (§729) — {lit[:60]}")
+                                f"stated once in Settings — {lit[:60]}")
     return findings
 
 
@@ -856,7 +856,7 @@ def audit_source(name: str, src: str, stamped: set = None,
                 findings.append(f"{name}: step wraps to a second line at "
                                 f"{len(lit)} chars (max {MAX_STEP_CHARS}) — {lit[:60]}…")
 
-    # 3c: A DOOR ABOVE STEPS IS ONE OBJECT (prd §640b, unboxed by §708). The
+    # 3c: A DOOR ABOVE STEPS IS ONE OBJECT (unboxed by §708). The
     # two together are one thing — the trip to the provider's site — and drawn
     # as loose siblings they read as two of the eight blocks §640b collapsed.
     # `BridgeSetupCard` is the pairing and is no longer a filled card; the
@@ -888,7 +888,7 @@ def audit_source(name: str, src: str, stamped: set = None,
 
     # 5: the wall, rebuilt under a new name.
     if "BridgeFooterNote" in body:
-        findings.append(f"{name}: BridgeFooterNote is deleted (§315) — "
+        findings.append(f"{name}: BridgeFooterNote is deleted — "
                         f"the intro sentence replaced it")
     for m in re.finditer(r"\}\s*footer:\s*\{", body):
         block = balanced(body, m.end() - 1)
@@ -897,7 +897,7 @@ def audit_source(name: str, src: str, stamped: set = None,
             findings.append(f"{name}: section footer carries {total} words "
                             f"(max {FOOTER_WORD_FLOOR}) — that is the wall again")
 
-    # 8: said once (prd §729).
+    # 8: said once.
     findings += audit_said_once(name, body)
 
     # 6: the door is a verb, not a route.
@@ -1243,7 +1243,7 @@ def self_test() -> bool:
     else:
         print("  ✓ catches roomSource() disappearing")
 
-    # ── check 7e — two seats, one room (prd §515) ─────────────────────────
+    # ── check 7e — two seats, one room ─────────────────────────
     catalog_7e = ('Offer(name: "Wallet", tagline: "…"\n'
                   'Offer(name: "Peer", tagline: "…"\n')
     routing_7e_ok = ('    static func roomSource(forID id: String) -> String? {\n'
@@ -1443,7 +1443,7 @@ def main() -> int:
         print("  self-test PASSED" if ok else "  self-test FAILED")
         return 0 if ok else 1
 
-    print("setup-copy-audit (prd §315)")
+    print("setup-copy-audit")
     if not self_test():
         print("  refusing to certify: the audit's own self-test failed")
         return 1
@@ -1464,7 +1464,7 @@ def main() -> int:
     findings += audit_token_sources(
         strip_comments(open(os.path.join(MODEL, "TokenBridges.swift")).read()), stamped)
 
-    # Check 8 — the shared step tables (prd §729).
+    # Check 8 — the shared step tables.
     for table in ("TokenBridges.swift",):
         findings += audit_step_table(
             table, strip_comments(open(os.path.join(MODEL, table)).read()))
@@ -1482,7 +1482,7 @@ def main() -> int:
     catalog_findings, offers = audit_catalog(strip_comments(open(CATALOG).read()))
     findings += catalog_findings
 
-    # Check 7e — whether the room a seat opens is the seat's own (prd §515).
+    # Check 7e — whether the room a seat opens is the seat's own.
     findings += audit_seat_room_ownership(
         strip_comments(open(os.path.join(MODEL, "BridgeRouting.swift")).read()),
         strip_comments(open(os.path.join(MODEL, "BridgeStore.swift")).read()),

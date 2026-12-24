@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A scope that can stand as a TILE: its word, with a glyph over it (prd §752).
+/// A scope that can stand as a TILE: its word, with a glyph over it.
 /// A refinement rather than a new requirement on `DSSectionScope`, because the
 /// directory screens and the person room scope with that protocol too and draw
 /// words only.
@@ -9,12 +9,12 @@ protocol DSTileScope: DSSectionScope {
     /// (`ScopeTileGlyph`), so a scope called Activity wears the same glyph in
     /// every room.
     var glyph: String { get }
-    /// True when the scopes are SPANS OF TIME, which read in time, never A–Z
-    /// (prd §999): Calendar's Today · Week · Month.
+    /// True when the scopes are SPANS OF TIME, which read in time, never A–Z:
+    /// Calendar's Today · Week · Month.
     static var readsInTime: Bool { get }
     /// True when the caller's order IS the meaning and must stand as given:
     /// a thing sheet's tiles, whose first is the thing's own act and whose
-    /// last is always Share (prd §1178), never A–Z.
+    /// last is always Share, never A–Z.
     static var keepsOrder: Bool { get }
 }
 
@@ -43,19 +43,19 @@ extension DSTileScope {
 /// **Home is a tile, and there is no back chevron.** Leaving a scope and moving
 /// sideways are one act on a grid that shows both, so one control does both.
 ///
-/// **The tile speaks at the page's volume** (prd §1336) — a 30pt semibold glyph
+/// **The tile speaks at the page's volume** — a 30pt semibold glyph
 /// over a `tile15` word, 70pt tall, no backing; the pick fills its glyph and
 /// takes the full ink, the rest stand in secondary ink. The row sits centred
 /// between the box above and the list below (`dsRoomTilesListRow`). A short last
 /// row is left-aligned, and every column is the same width in every room.
 ///
-/// **Flat, never raised** (§752b). The first build gave each tile
+/// **Flat, never raised**. The first build gave each tile
 /// `dsWidgetSurface` — the big cards' sheet fill, a 150pt pour and an 18pt
 /// shadow — and eight of them side by side smeared into dark columns on the
 /// device. A tile is a control on the page, like the dock's, so it takes one
 /// flat `surfaceRaised` fill and nothing else.
 ///
-/// **A room with one scope draws no grid** (§83): a single tile is a control
+/// **A room with one scope draws no grid**: a single tile is a control
 /// that offers nothing.
 ///
 /// **It scrolls away with the page.** Pinning was tried in §495 and a plain
@@ -75,7 +75,7 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
     /// fill, because the dock's don't: a row of ten grey squares is the plate
     /// §782 deleted.
     var strip: Bool = false
-    /// **THE GRID'S COLUMNS, SCROLLING (prd §1328, user: "should the icons
+    /// **THE GRID'S COLUMNS, SCROLLING (user: "should the icons
     /// in the Feed row … be same spacing the icons on the other rows are? i
     /// think so yes", "what would apple do").** Tiles one grid column wide,
     /// so they stand where every other room's row stands them, and a row
@@ -86,12 +86,12 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
     /// §969): drawn in tint, never lit, and every tap fires — a verb has no
     /// "already picked".
     var verbs: Set<Scope> = []
-    /// A verb tile's SECOND verb, reached by holding it (prd §970, §973): the
+    /// A verb tile's SECOND verb, reached by holding it: the
     /// Notes room's New, held, opens the note sheet recording. Nil, and a hold
     /// is a tap. Only a verb tile takes it — a scope has nothing a hold could
     /// mean.
     ///
-    /// **A hold you can see, feel and reach (prd §973).** A finger resting on
+    /// **A hold you can see, feel and reach.** A finger resting on
     /// the tile past a tap ARMS it: the glyph morphs into `glyph` (the plus
     /// becomes the waveform), which says what holding will do before it does
     /// it. The hold lands with the LIFT buzz — the app's feel for picking
@@ -103,22 +103,22 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
         let act: (Scope) -> Void
     }
     var hold: Hold? = nil
-    /// **SCOPES THAT CAN HOLD NOTHING HERE (prd §1078, user: "do all the
+    /// **SCOPES THAT CAN HOLD NOTHING HERE (user: "do all the
     /// changes you suggested").** An app the Wallet's menu picked (a card, an
     /// exchange) has no positions, no risk and no grants: those belong to
     /// addresses. Such a tile stays in its place, because the tiles never
     /// move, and draws dimmed and disabled, because a tile onto a page that
-    /// can never fill for this account is a dead control (§83). The picked
+    /// can never fill for this account is a dead control. The picked
     /// tile is never inert.
     var inert: Set<Scope> = []
-    /// **A ROW OF DOORS DRAWS NO BACKING AND NO PICK (prd §1252, user: "pink
+    /// **A ROW OF DOORS DRAWS NO BACKING AND NO PICK (user: "pink
     /// glyphs with … white words").** The Feed's and the Wallet's four open
     /// sheets on the phone (all but Feed and Home), so a lit tile only ever
     /// marked the page the title already names: glyph over word on the page,
     /// every glyph pink, every word in the page's ink. A room's own tiles
     /// switch in place and keep their pick.
     var bare: Bool = false
-    /// Centred under a centred head (prd §1396, a money sheet's): fewer
+    /// Centred under a centred head (a money sheet's): fewer
     /// than a row of tiles stand in the middle at the grid's own column
     /// width, never flush left under a face in the middle of the sheet.
     var centered: Bool = false
@@ -130,16 +130,16 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
     /// window if no release reaches the button.
     @State private var held: Scope? = nil
     /// Where each verb tile stands on screen, so what it opens can grow out
-    /// of it (`DSTileOrigin`, prd §1199).
+    /// of it (`DSTileOrigin`).
     @State private var verbFrames: [Scope: CGRect] = [:]
-    /// A plus turns a quarter each time it is pressed (prd §1199).
+    /// A plus turns a quarter each time it is pressed.
     @State private var plusTurn: Double = 0
-    /// Each tile's taps, so every tap bounces its glyph once (prd §1349):
+    /// Each tile's taps, so every tap bounces its glyph once:
     /// a glyph with a filled form showed the pick by morphing, and one
     /// without (Markets' chart, the Feed's jump tiles) answered nothing.
     @State private var taps: [Scope: Int] = [:]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// The verb tile a finger is resting on (prd §973), and the one that has
+    /// The verb tile a finger is resting on, and the one that has
     /// rested long enough to arm — past a tap, before the hold lands.
     @GestureState private var pressing: Scope? = nil
     @State private var arming: Scope? = nil
@@ -153,7 +153,7 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
     /// Frozen, like the dock's `CategoryGlyph`, so a wide symbol and a tall one
     /// seat the word at the same height.
     private static var glyphSize: CGFloat { 30 }
-    /// **THE PICK IS A LIFTED GREY, THE GLYPHS ARE PINK (prd §1252, user:
+    /// **THE PICK IS A LIFTED GREY, THE GLYPHS ARE PINK (user:
     /// "white words everywhere but pink glyphs", "pink on every").** Music's
     /// sidebar: every glyph in the hue, every word in the page's ink, the
     /// picked row one grey brighter. It was the page's ink with black words
@@ -167,7 +167,7 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
     /// section; a room's tiles speak it too.
     private static var tileHeight: CGFloat { 70 }
 
-    /// The boxes', the panels' and the glance tiles' corner (prd §1208l):
+    /// The boxes', the panels' and the glance tiles' corner:
     /// one radius for every block on a page.
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous)
@@ -183,7 +183,7 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
             // chips' own shape (`DSBubbleChip`): the word in a lifted grey
             // bubble, the pick filled in the page's ink, one row that scrolls
             // when it is longer than the page. A verb (New) stands last. The
-            // glyph-over-word grid (prd §1336) is retired; the strip below
+            // glyph-over-word grid is retired; the strip below
             // keeps the dock's look.
             ViewThatFits(in: .horizontal) {
                 bubbleRow
@@ -194,7 +194,7 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
             .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
             .accessibilityElement(children: .contain)
         } else if strip, !sections.isEmpty, sections.allSatisfy({ verbs.contains($0) }) {
-            // VERBS ALONE (prd §1138): Sources' Add · Search and Apps' Search,
+            // VERBS ALONE: Sources' Add · Search and Apps' Search,
             // whose filters are the counts in the box. Nothing scrolls.
             HStack(spacing: DS.Space.s1) {
                 ForEach(sections) { section in
@@ -203,12 +203,12 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
                 }
             }
         } else if sections.count > 1, strip {
-            // A VERB STANDS STILL AT THE STRIP'S END (prd §1081): the scopes
+            // A VERB STANDS STILL AT THE STRIP'S END: the scopes
             // scroll, and a verb (Markets' Add) is pinned after them, so it
             // is never off the edge of a long row — a verb nobody can see is
             // a verb nobody can find.
             //
-            // A row that FITS is as wide as its tiles (prd §1177, user: "make
+            // A row that FITS is as wide as its tiles (user: "make
             // this capsule shorter and get rid of the empty space between
             // voice and new"): the scroll view took every point it was
             // offered, so Notes' New stood at the far edge of an empty run.
@@ -251,24 +251,24 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
 
     /// **A ROOM'S TILES READ A–Z (user, 2026-09-29: "for music rooms all
     /// tiles need to be alphabetical", then "that's a rule for any room").**
-    /// Spans of time are the one exception (`readsInTime`, prd §999, user:
+    /// Spans of time are the one exception (`readsInTime`, user:
     /// "the tile order needs to be today week month new"): Month · Today ·
     /// Week is alphabetical and reads as nothing.
     /// All and the wallet family's Home stay first (user: leads stay), a
     /// verb (New) stays last because it is not a list, and everything
     /// between sorts by the word the person reads, in their language.
-    /// **SEVERAL VERBS READ A–Z AMONG THEMSELVES (prd §1039)** — Reading
+    /// **SEVERAL VERBS READ A–Z AMONG THEMSELVES** — Reading
     /// carries two (Follow · Search), after every scope. A lead
     /// is known by its GLYPH: `tile-glyph-audit.py` holds every tile glyph
     /// to one meaning, so `ScopeTileGlyph.all` and `.home` can only be All
     /// and Home. Not "whatever is first": a room may list a scope first that
     /// is not a lead. The wallet family sorted this
-    /// way already (`DSRoomScopeChrome.ordered`, prd §950); here it is the
+    /// way already (`DSRoomScopeChrome.ordered`); here it is the
     /// template's, so no room can forget it. The strip is exempt: it is a
     /// directory's categories, which keep the dock's own order.
     static func alphabetical(_ sections: [Scope], verbs: Set<Scope>) -> [Scope] {
         let isLead: (Scope) -> Bool = {
-            // You's Today (`feed`, prd §1168) leads its four too; as "Home"
+            // You's Today (`feed`) leads its four too; as "Home"
             // it led only because H sorts before M.
             $0.glyph == ScopeTileGlyph.all || $0.glyph == ScopeTileGlyph.home
                 || $0.glyph == ScopeTileGlyph.feed
@@ -308,7 +308,7 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
                 // The dock's glyph, bouncing once when its tile becomes the
                 // pick — in the strip only, the one place these tiles ARE the
                 // dock's (user, 2026-09-17). A room's scope grid stays still.
-                // **THE PICK FILLS ITS GLYPH (prd §1336)**, as a tab bar
+                // **THE PICK FILLS ITS GLYPH**, as a tab bar
                 // marks where you are; the rest stay drawn in line.
                 CategoryGlyph(name: arming == section ? (hold?.glyph ?? section.glyph) : section.glyph,
                               size: Self.glyphSize, isActive: strip && isOn,
@@ -322,7 +322,7 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
                     .dsText(.tile15)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
-                    // NO TILE HAS A BACKING (prd §1267, user: "no backing"): a
+                    // NO TILE HAS A BACKING (user: "no backing"): a
                     // row of doors draws every word white; a row that switches
                     // in place says its pick in the word — white, the rest
                     // grey — and a verb's word takes the unpicked ink, so
@@ -337,11 +337,11 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
                              // One ink now, so the pick says itself (2026-12-15).
                              : isOn || bare || isVerb ? Self.glyphInk : DS.textSecondary)
             .frame(maxWidth: .infinity, minHeight: Self.tileHeight)
-            // A disabled tile swaps its fill (§83), never only its ink.
-            // No fill, picked or not (prd §1267): an inert tile is dimmed
+            // A disabled tile swaps its fill, never only its ink.
+            // No fill, picked or not: an inert tile is dimmed
             // glyph and word and disabled, which is the §83 answer without
             // a plate.
-            // **BECOMING THE PICK IS A CROSSFADE (prd §966).** The fill and the
+            // **BECOMING THE PICK IS A CROSSFADE.** The fill and the
             // ink ride the template's own clock, so a room whose pick handler
             // forgets `withAnimation` still slides the tint in under the
             // finger instead of snapping it on release.
@@ -380,7 +380,7 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
             // own Button live everywhere else.
             including: (isVerb && hold != nil) ? .all : .subviews
         )
-        // ARMING (prd §973): a finger still down past a tap's length morphs
+        // ARMING: a finger still down past a tap's length morphs
         // the glyph; lifting early, or the hold landing, morphs it back.
         .onChange(of: pressing == section) { _, down in
             guard isVerb, hold != nil else { return }
@@ -406,7 +406,7 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
 
     /// One room tile as a bubble: Home's filter chip, word only. The pick is
     /// filled in the page's ink; a section that wants you says so in its
-    /// word's tone (§1004); an inert one is dimmed and disabled (§83).
+    /// word's tone; an inert one is dimmed and disabled.
     private func bubble(_ section: Scope, on: Bool, inert: Bool, wants: Bool) -> some View {
         Text(section.label)
             .dsText(.label15)

@@ -145,7 +145,7 @@ enum BitcoinAddress {
         return (Int(version), program)
     }
 
-    // MARK: - Encoding (the HD wallet arm, prd §1097)
+    // MARK: - Encoding (the HD wallet arm)
 
     /// Raw bytes → base58, leading zero bytes kept as leading `1`s — the
     /// inverse of `base58Decode`, for the addresses `BitcoinHD` derives.
@@ -225,7 +225,7 @@ enum BitcoinAddress {
         return base58CheckPayload(address) != nil || segwitProgram(address) != nil
     }
 
-    /// An address, or a whole wallet's public key (`BitcoinHD`, prd §1097) —
+    /// An address, or a whole wallet's public key (`BitcoinHD`) —
     /// the gate for the paths that READ Bitcoin (the watch, the ingest, the
     /// balance). `isAddress` stays the gate for the paths that need one
     /// address: an explorer link, a script kind, a lookalike check.

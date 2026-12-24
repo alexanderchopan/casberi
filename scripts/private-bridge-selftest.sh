@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# private-bridge-selftest.sh — round-ups saved from Base or Robinhood (prd §1574):
+# private-bridge-selftest.sh — round-ups saved from Base or Robinhood:
 # the handler's message on Ethereum (approve the router, the deposit, drain to
 # the account, NO fallback recipient so a failed deposit refunds where it
 # left), what is sent so the budget arrives (Across's fee and half again,
@@ -119,10 +119,10 @@ grep -qF 'PrivateBridge.ride(leaving: value' Casberi/Casberi/Model/PrivateMove.s
   || { echo "✗ Make private from Base no longer keeps to the amount typed"; exit 1; }
 grep -qF 'await move.readCrossing()' Casberi/Casberi/Screens/MovePrivate.swift \
   || { echo "✗ Across's fee is no longer read before the hold"; exit 1; }
-# Save now is deleted (prd §1578): a round-up saves with your sends only.
+# Save now is deleted: a round-up saves with your sends only.
 grep -qF 'saveRoundUpsNow' Casberi/Casberi/Screens/MoveSecurity.swift Casberi/Casberi/Screens/HomeAddChat.swift \
-  && { echo "✗ Save now is back: round-ups save with your sends only (prd §1578)"; exit 1; }
+  && { echo "✗ Save now is back: round-ups save with your sends only"; exit 1; }
 # Since §1690 the bridged save is Round-ups' move from Base.
 grep -qF 'var ride = try await PrivateBridge.ride(budget: total, from: base, account: account)' Casberi/Casberi/Model/RoundUpsPot+Chain.swift \
   || { echo "✗ Round-ups no longer moves into the private pool from Base"; exit 1; }
-echo "✓ private bridge: the handler's message, the fee and the two calls (prd §1574)"
+echo "✓ private bridge: the handler's message, the fee and the two calls"

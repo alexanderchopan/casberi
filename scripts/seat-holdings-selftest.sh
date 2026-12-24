@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Casberi seat-holdings self-test (prd §1703) — what an app picked in the
+# Casberi seat-holdings self-test — what an app picked in the
 # Wallet shows under Holdings when no wallet read carries it, compiled WHOLE
 # and unmodified:
 #
@@ -16,8 +16,8 @@
 #   · MetaMask Card's "Can spend" taking the allowance when the wallet holds
 #     less (the usual case: allowances are often unlimited)
 #
-# Railgun's doors (§1705) and 0xBow's private money (§1702) left with their
-# picks (prd §1738): both are Holdings' Private section's, and a branch for
+# Railgun's doors and 0xBow's private money left with their
+# picks: both are Holdings' Private section's, and a branch for
 # either coming back here is a pick no menu offers.
 #
 # Pure, local, deterministic — no network, no simulator. Exit non-zero on failure.
@@ -36,18 +36,18 @@ for seat in MetaMaskCardBridge.source WalletCards.privacySource EtherFiCash.sour
             ENSWatch.source CardPointersIngest.source RocketMoneyLive.source; do
   grep -qF "case $seat" "$W" || fail "$seat no longer stands in its pick's Holdings"
 done
-# A seat that is no pick (prd §1738) has no Holdings of its own to stand in.
+# A seat that is no pick has no Holdings of its own to stand in.
 # Comment lines dropped first: the code says what was deleted by naming it.
 grep -vE '^\s*//' "$W" > "${TMPDIR:-/tmp}/seat-holdings-wallet.$$"
 for gone in 'case RailgunBridge.sourceName' 'selectedSeat?.source == PrivacyPoolsBridge.sourceName' \
             'selectedSeat?.source == SafeBridge.sourceName' 'SeatHoldings.railgun'; do
   if grep -qF "$gone" "${TMPDIR:-/tmp}/seat-holdings-wallet.$$"; then
     rm -f "${TMPDIR:-/tmp}/seat-holdings-wallet.$$"
-    fail "'$gone' is back in the Wallet's pick holdings — that seat is no pick (§1738)"
+    fail "'$gone' is back in the Wallet's pick holdings — that seat is no pick"
   fi
 done
 rm -f "${TMPDIR:-/tmp}/seat-holdings-wallet.$$"
-grep -qF 'static func railgun(' "$SRC" && fail "SeatHoldings.railgun is back with no pick to draw it (§1738)"
+grep -qF 'static func railgun(' "$SRC" && fail "SeatHoldings.railgun is back with no pick to draw it"
 grep -qF 'walletSeatOwnHeld(visible).isEmpty ? "empty" : "full"' Casberi/Casberi/Screens/FeedScreen+AppPageProbe.swift \
   || grep -qF '&& walletSeatOwnHeld(visible).isEmpty ? "empty" : "full"' Casberi/Casberi/Screens/FeedScreen+AppPageProbe.swift \
   || fail "the app-page probe no longer counts an app's own holdings"
@@ -70,10 +70,10 @@ grep -qF 'guard let query = catalogue[name], RocketMoneyOperations.isRead(query)
 # A Privacy.com read stays a GET: no card is ever made, closed or funded here.
 grep -nE 'POST|httpMethod' Casberi/Casberi/Model/PrivacyBridge.swift | grep -vE '^\s*[0-9]+:\s*///' \
   && fail "PrivacyBridge.swift writes"
-# Every new read says what it has not measured (prd §780b).
+# Every new read says what it has not measured.
 for f in Casberi/Casberi/Model/PrivacyBridge.swift \
          Casberi/Casberi/Model/MetaMaskCardBridge.swift Casberi/Casberi/Model/RocketMoneyLive.swift; do
-  grep -q 'UNMEASURED (prd §780b)' "$f" || fail "$f's new read does not say it is UNMEASURED"
+  grep -q 'UNMEASURED' "$f" || fail "$f's new read does not say it is UNMEASURED"
 done
 echo "  ok   drift guards"
 

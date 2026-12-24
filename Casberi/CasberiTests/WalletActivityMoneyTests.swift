@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Casberi
 
-/// **Activity's money: the box, the day nets and the bank pairs** (prd §2039).
+/// **Activity's money: the box, the day nets and the bank pairs**.
 ///
 /// Each wrong answer here draws a plausible figure: income that was your own
 /// transfer, a day net that counts a swap, a card charge and its refund

@@ -1,9 +1,9 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Casberi limit-order self-test (2026-11-02, prd §1673):
+# Casberi limit-order self-test (2026-11-02):
 #
 #   Casberi/Casberi/Model/YourAccountOrder.swift
-#     — uid / order / appDataHash  (the id CoW's own API answered, §1430)
+#     — uid / order / appDataHash  (the id CoW's own API answered)
 #     — calls / cancelCalls        (wrap exactly, approve exactly, pre-sign, withdraw)
 #     — buyUnits / Decimal / price (the price arithmetic, digit by digit)
 #     — offersWhen / priced        (where the sentence ends "when", and of which token)
@@ -42,22 +42,22 @@ grep -q 'let sent = try await privateCalls(calls, on: net, reason: reason, stage
 awk '/service: "Your account"/,/throughTor/' Casberi/Casberi/Model/NetworkReach.swift | grep -q '"api.cow.fi"' \
   || { echo "✗ api.cow.fi is not declared under Your account"; exit 1; }
 # The sentence ends "now." at rest, whole and signable, until a price is
-# picked (prd §1683, retiring §1673 item 2's "Pick when"); a price places a
+# picked (retiring §1673 item 2's "Pick when"); a price places a
 # CoW order.
 grep -q 'return whenFor == limitPair ? (whenPick ?? .now) : .now' "$MOVE" \
-  || { echo "✗ \"when\" no longer answers Now at rest (prd §1683)"; exit 1; }
-! grep -q 'Pick when' "$MOVE" || { echo "✗ the foot waits on \"when\" again (prd §1683)"; exit 1; }
+  || { echo "✗ \"when\" no longer answers Now at rest"; exit 1; }
+! grep -q 'Pick when' "$MOVE" || { echo "✗ the foot waits on \"when\" again"; exit 1; }
 grep -q 'if limiting { placeOrder(); return }' "$MOVE" \
   || { echo "✗ sign() no longer places a priced order"; exit 1; }
-# The presets and the unit (prd §1683).
+# The presets and the unit.
 grep -q 'static let whenPresets = \[5, 10, 25\]' "$MOVE" \
-  || { echo "✗ the presets are no longer +5% +10% +25% (prd §1683)"; exit 1; }
-# The unit is the price field's own % | $ (prd §1989, was the list's two chips).
+  || { echo "✗ the presets are no longer +5% +10% +25%"; exit 1; }
+# The unit is the price field's own % | $ (was the list's two chips).
 grep -q 'MoveUnitSwitch(symbol: "\$", dollars: priceInPercent, disabled: stage != nil, first: "%")' "$MOVE" \
-  || { echo "✗ the price field no longer offers % and $ (prd §1989)"; exit 1; }
-# Typed on Move's keys, never the iPhone's keyboard (prd §1989).
+  || { echo "✗ the price field no longer offers % and $"; exit 1; }
+# Typed on Move's keys, never the iPhone's keyboard.
 grep -q 'MoveKeypad(text: priceDigits' "$MOVE" \
-  || { echo "✗ a custom price is no longer typed on Move's keys (prd §1989)"; exit 1; }
+  || { echo "✗ a custom price is no longer typed on Move's keys"; exit 1; }
 
 # Answered, a limit order is the paper (2026-12-08): the sides large, and
 # the lines it drew before stand down, so nothing is said twice.
@@ -65,12 +65,12 @@ grep -q '} else if limitReady {' "$MOVE" && grep -q 'if limitReady { return true
   && grep -q 'if !limitReady { limitLine(with) }' "$MOVE" && grep -q 'receipt == nil, !limitReady {' "$MOVE" \
   || { echo "✗ an answered limit order is off the paper, or says its lines twice"; exit 1; }
 
-# At rest the sentence says nothing of when (prd §1754): the ledger's When
-# row is the door, there before the tokens are picked (prd §1673d), and the
+# At rest the sentence says nothing of when: the ledger's When
+# row is the door, there before the tokens are picked, and the
 # clause is drawn once a price is picked.
 grep -q 'if whenSpoken { whenClause }' "$MOVE" && grep -q 'return with == nil || buy == nil' "$MOVE" \
   && grep -q 'LedgerRow(id: "choicewhen", name: Self.rowName(.when, verb: verb),' "$MOVE" \
-  || { echo "✗ \"when\" waits for the bought token again (prd §1673d)"; exit 1; }
+  || { echo "✗ \"when\" waits for the bought token again"; exit 1; }
 
 grep -q 'priceWords: Self.priceWords(v, places: p.places), seconds: orderSeconds)' "$MOVE" \
   || { echo "✗ the order no longer waits as long as Until says"; exit 1; }
@@ -98,7 +98,7 @@ let aero = Op.Token(symbol: "AERO", decimals: 18, contract: "0x940181a94a35a4569
 let usdt = Op.Token(symbol: "USDT", decimals: 6, contract: "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2")
 func d(_ s: String, signed: Bool = false) -> O.Decimal { O.Decimal.parse(s, signed: signed)! }
 
-// The id (prd §1430): the order CoW's API accepted on Base on 2026-10-19,
+// The id: the order CoW's API accepted on Base on 2026-10-19,
 // rebuilt here from its terms, must hash to the id CoW answered.
 let owner = "0xb91a38aA11C903bf5A465326b9c0cf8680F43416"
 let order = O.order(sell: eth, buy: usdc, on: base, account: owner,

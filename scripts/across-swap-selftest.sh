@@ -1,6 +1,6 @@
 #!/bin/zsh
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
-# Across self-test (prd §1555) — Move's swap to another network: the phone
+# Across self-test — Move's swap to another network: the phone
 # asks Across only its fee and writes the SpokePool deposit itself.
 #
 #   Casberi/Casberi/Model/YourAccountAcross.swift   compiled WHOLE and unmodified
@@ -27,7 +27,7 @@
 #   • THE WALLET'S ONE ROW: the sending transaction, the arrival (exactly the
 #     amount, this wallet, this network, in its window) and the refund (from
 #     the SpokePool, after the deadline) are the crossing's, and nothing else.
-#   • A SWAP ON THE RECEIVING NETWORK (prd §1566) that pays someone else,
+#   • A SWAP ON THE RECEIVING NETWORK that pays someone else,
 #     names another fallback, takes a looser minimum than the network's
 #     slippage, goes through a router of another network, or carries the
 #     fee question's message. Every vector in `fixtures/across-swap/
@@ -188,7 +188,7 @@ check(!X.acceptable(leg("9499999999999999", deadline: 1_000_7200), now: 1_000_00
 check(X.acceptable(leg("9500000000000000", deadline: 1_000_7200), now: 1_000_0000), "exactly 5% is refused")
 check(!X.acceptable(leg("9989268712761862", deadline: 1_000_0000 + 21_601), now: 1_000_0000), "a deadline past six hours is taken")
 check(!X.acceptable(leg("9989268712761862", deadline: 1_000_0000), now: 1_000_0000), "a deadline already past is taken")
-// ── Someone else is paid (prd §1770): a zk.money tag's one-time address ────
+// ── Someone else is paid: a zk.money tag's one-time address ────
 let payee = "0x5a3e9d1b2c4f6a8e0d7c9b1a3f5e7d9c2b4a6e8f"
 if let d = legs.firstIndex(where: { $0.0.asset == .dollar }) {
     var paid = legs[d].0; paid.payee = payee
@@ -307,7 +307,7 @@ whole.outputUnits = "50000000"
 check(X.figure(whole) == "50.00", "a whole dollar is not said with cents: \(X.figure(whole))")
 var eth = c; eth.decimals = 18; eth.state = .refunded; eth.inputUnits = "10000000000000000"; eth.refundSymbol = "WETH"
 check(X.figure(eth) == "0.01" && X.title(eth) == "Refunded 0.01 WETH on Ethereum", "an ETH refund is not said as WETH")
-// What comes back is listed in Move's holdings (prd §1556): WETH for ETH,
+// What comes back is listed in Move's holdings: WETH for ETH,
 // from the deadline on, never before, never for a crossing that filled.
 eth.refundContract = "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
 check(X.returning(eth, now: 0)?.contract == "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
@@ -321,7 +321,7 @@ check(X.returning(arrived, now: arrived.fillDeadline + 1) == nil, "a filled cros
 var unsentBack = eth; unsentBack.tx = nil
 check(X.returning(unsentBack, now: 0) == nil, "a crossing never sent lists a refund")
 
-// ── A swap on the receiving network (prd §1566) ─────────────────────────────
+// ── A swap on the receiving network ─────────────────────────────
 // Each vector: written by an independent encoder, its deposit simulated on
 // the sending network, the handler's message run on the receiving one as a
 // fill runs it (the swap paid the account its quote), and run again with a
@@ -475,7 +475,7 @@ check(X.title(swapRefund) == "Refunded 0.01 WETH on Base" && X.figure(swapRefund
       "a refund counted in the token it was to buy: \(X.title(swapRefund))")
 check(X.returning(swapRefund, now: 0)?.decimals == 18, "the WETH a swap's refund returns is not counted in WETH's decimals")
 
-// ── A crossing from another device, read off chain (prd §1566) ─────────────
+// ── A crossing from another device, read off chain ─────────────
 // Real Across deposits on Base and their fills on Ethereum and Robinhood,
 // as the public nodes answered: the deposit's own log names the crossing,
 // the receiving pool's FilledRelay names its fill, and the Wallet's two legs
@@ -585,9 +585,9 @@ wire "$CHAIN" 'guard let checked = YourAccountAcross.checked(crossCalls, leg: le
 wire "$CHAIN" 'if let crossing = a.crossing, a.sold.contains(where: { $0.across.map(YourAccountAcross.viaHandler) == true }),' \
   "ETH or a swap on arrival is signed without the arrival proven"
 wire "$CHAIN" 'arriving = Task { await arrivalCheck(dest, leg: proving, account: account) }' \
-  "the handler's run on the receiving network is not simulated before Face ID (prd §1566)"
+  "the handler's run on the receiving network is not simulated before Face ID"
 wire "$CHAIN" 'arrives = await arriving.value' \
-  "the arrival's proof is started and never waited for before Face ID (prd §1566)"
+  "the arrival's proof is started and never waited for before Face ID"
 wire "Casberi/Casberi/Model/YourAccountChain+Across.swift" 'let fees = try await acrossFees(asset, from: net, to: dest, amount: bridged, account: account, through: arrivalRoute,' \
   "Across's fee for a swap on arrival is asked without its message"
 wire "Casberi/Casberi/Model/YourAccountChain+Across.swift" 'let out = await routeOut(dest, route, amount: fees.outputAmount),' \
@@ -595,7 +595,7 @@ wire "Casberi/Casberi/Model/YourAccountChain+Across.swift" 'let out = await rout
 wire "Casberi/Casberi/Model/YourAccountChain+Across.swift" 'read = ["to": bought, "data": SafeABI.hex(YourAccount.sel("balanceOf(address)") + YourAccount.w(account))]' \
   "the simulation on the receiving network does not read the token bought"
 wire "$INGEST" 'await WalletAcross.foldFromChain(fresh.compactMap { leg in' \
-  "a crossing from another device is not read off chain (prd §1566)"
+  "a crossing from another device is not read off chain"
 wire "Casberi/Casberi/Model/WalletAcross.swift" 'let deposit = YourAccountAcross.deposited(logs, origin: first.chainId, account: first.wallet) else { continue }' \
   "the fold off chain does not read the deposit's own log"
 wire "Casberi/Casberi/Model/WalletAcross.swift" 'for f in YourAccountAcross.filled(logs, dest: first.chainId) {' \
@@ -611,18 +611,18 @@ wire "$CHAIN" 'var mustCheck: Bool { steps.contains { $0.swap != nil } || crossi
 wire "$CHAIN" 'guard items.count == 1, let dest = s.to else {' "a crossing is batched with other moves"
 wire "$CHAIN" 'if let crossing = crossingNow, !dryRun { YourAccountAcross.note(crossing) }' \
   "the crossing is not kept before Face ID (or a dry run keeps one)"
-# prd §1601: kept only once the recheck has passed, inside operate's gate.
+# kept only once the recheck has passed, inside operate's gate.
 wire "$CHAIN" 'keepBeforeFaceID()' "the crossing is kept before its recheck passed, or never"
 wire "$INGEST" 'guard let hit = YourAccountAcross.take(ref: leg.ref, hash: leg.hash, received: leg.received,' \
   "the Wallet lands a crossing's legs as rows of their own"
 wire "$INGEST" 'var added = await WalletAcross.sync(context: context)' "the crossing's row is never written"
 wire "$REACH" '"app.across.to",' "Across's host is not declared in NetworkReach"
 wire "Casberi/Casberi/Model/WalletAcross.swift" 'YourAccountTokens.remember(back, on: net)' \
-  "a refund's WETH is never listed in Move's holdings (prd §1556)"
+  "a refund's WETH is never listed in Move's holdings"
 wire "Casberi/Casberi/Screens/MoveSentence.swift" 'return (exact ? "" : "≈ ") + Self.figure(back, decimals: token.decimals) + " " + token.symbol' \
-  "the print line says ≈ before an exact Across output (prd §1556)"
+  "the print line says ≈ before an exact Across output"
 wire "Casberi/Casberi/Screens/MoveDetails.swift" 's.route.map(YourAccountSwap.brief)' \
-  "Details' swap row is the foot's whole sentence again (prd §1556)"
+  "Details' swap row is the foot's whole sentence again"
 
 # --- the mutation pass ------------------------------------------------------
 mutate() {

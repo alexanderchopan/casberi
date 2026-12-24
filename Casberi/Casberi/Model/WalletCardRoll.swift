@@ -1,6 +1,6 @@
 import Foundation
 
-/// **THE WALLET'S CARDS (prd §1232, user: "is having a cards section useful in
+/// **THE WALLET'S CARDS (user: "is having a cards section useful in
 /// a way that isn't covered by spending? if so we should have it too").**
 /// Spending answers where the money went; this answers what each card asks of
 /// you: what it spent this month, what it owes and when, and the offers on it.

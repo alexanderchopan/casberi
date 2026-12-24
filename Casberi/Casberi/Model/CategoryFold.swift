@@ -1,6 +1,6 @@
 import Foundation
 
-/// The category fold (prd §351, 2026-08-11, generalizing `MarketsRoom`): every
+/// The category fold (2026-08-11, generalizing `MarketsRoom`): every
 /// source-bearing chip in the strip is a CATEGORY chip, ALWAYS — not a fold
 /// that only kicks in once a category is crowded.
 ///
@@ -12,7 +12,7 @@ import Foundation
 /// moment the user answered "i want the category chips always" rather than
 /// "fold when crowded." `MarketsRoom` shimmed onto this file for a month for
 /// the callers that still needed Markets specifically, and was deleted with
-/// the category itself on 2026-09-06 (prd §638).
+/// the category itself on 2026-09-06.
 ///
 /// **THE CENTRAL INVARIANT survives unchanged.** A category name is a chip
 /// LABEL, never a source: `FeedFilter.source` stays a real seat at all times,
@@ -56,7 +56,7 @@ enum CategoryFold {
     /// that only earns its place by offering a choice. At one member it names
     /// the room and shows you its face; at two it also switches. That is the
     /// same reading `MainSurface.roomControls` already gave it by mounting it
-    /// on the shell rather than the screen (§357).
+    /// on the shell rather than the screen.
     ///
     /// (`MarketsRoom.switcherFloor` aliased this until the Markets category was
     /// deleted, 2026-09-06, prd §638.)
@@ -105,7 +105,7 @@ enum CategoryFold {
     /// The SF Symbol a category chip wears above its word (prd §662,
     /// 2026-09-09, user: "with long words like 'shopping' a user has to scroll
     /// further… icons with the words under them"). A category has no brand to
-    /// wear (§351), so these are the system's own glyphs, each chosen by the
+    /// wear, so these are the system's own glyphs, each chosen by the
     /// user from three rendered options against the alternatives:
     /// `dollarsign` for the Wallet since prd §1063 (it was `creditcard.fill`,
     /// chosen over the dollar sign because the room holds EVM, Solana and
@@ -125,9 +125,9 @@ enum CategoryFold {
     }
 
     private static let glyphs: [String: String] = [
-        // The wallet its tab wears (prd §1423); the dollar sign went to Move.
+        // The wallet its tab wears; the dollar sign went to Move.
         "Wallet":   "wallet.bifold",
-        // Markets wears its seat's own glyph (`KindGlyph`, prd §1050).
+        // Markets wears its seat's own glyph (`KindGlyph`).
         "Markets":  "chart.line.uptrend.xyaxis",
         // Build is what Work was (the six categories, 2026-12-05).
         "Build":    "hammer",
@@ -139,7 +139,7 @@ enum CategoryFold {
         "Notes":    "note.text",
         // SF Symbols names this pair backwards: `face.smiling` draws FILLED
         // and `.inverse` the outline, so the outline every other category
-        // wears is `.inverse` (prd §1198, measured off the rendered glyphs).
+        // wears is `.inverse` (measured off the rendered glyphs).
         "Life":     "face.smiling.inverse",
         "Agents":   "terminal",
         "Media":    "play.circle",
@@ -178,7 +178,7 @@ enum CategoryFold {
     /// Peer are lenses on YOUR ADDRESSES, so folding them behind one Wallet chip loses
     /// nothing.
     ///
-    /// **WALLETBEAT WAS EXEMPTED FOR A DAY (user ruling 2026-08-20, prd §423), THEN NOT.**
+    /// **WALLETBEAT WAS EXEMPTED FOR A DAY (user ruling 2026-08-20), THEN NOT.**
     /// The argument was that reviewing the SOFTWARE your money sits in is a change of
     /// subject rather than a change of view. The reversal: it is a SOURCE ROOM in the
     /// Wallet band like any other, and belongs behind that chip — a top-level chip is
@@ -239,7 +239,7 @@ enum CategoryFold {
     }
 
     /// What a seat is CALLED in a switcher capsule, which is not always what
-    /// it is (prd §356, user: "we could make the 'wallet' room be 'wallets'
+    /// it is (user: "we could make the 'wallet' room be 'wallets'
     /// plural to make it different").
     ///
     /// Exactly one seat renames today, for one reason: standing in the balance
@@ -281,7 +281,7 @@ enum CategoryFold {
     }
 
     /// A category whose chip always opens on ONE member, regardless of where
-    /// you last stood — Wallet, and only Wallet (user ruling, prd §354,
+    /// you last stood — Wallet, and only Wallet (user ruling,
     /// 2026-08-11: "wallet should always land on balance room"). The balance
     /// room is the SUBJECT — Peer, Privacy Pools, the cards and Railgun are
     /// ledgers riding the same watched addresses — so the chip reopening on

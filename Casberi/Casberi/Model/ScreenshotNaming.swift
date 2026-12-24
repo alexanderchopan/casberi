@@ -11,7 +11,7 @@ enum ScreenshotTitle {
     static let placeholder = "Screenshot"
 }
 
-/// Naming a screenshot the heuristic couldn't (prd §282, 2026-08-02).
+/// Naming a screenshot the heuristic couldn't (2026-08-02).
 ///
 /// `ScreenshotTitle.from` picks the first OCR line with three or more words,
 /// and §218 already paid for why it works that way: Vision returns regions

@@ -31,7 +31,7 @@ EXPOSURE="Casberi/Casberi/Model/WalletApprovalExposure.swift"
 USEROPS="Casberi/Casberi/Model/WalletUserOps.swift"
 PARTIES="Casberi/Casberi/Model/WalletActingParties.swift"
 PORTFOLIO="Casberi/Casberi/Model/WalletPortfolio.swift"
-# FeedScreen is split across files (prd §718). Every check reads the room as ONE
+# FeedScreen is split across files. Every check reads the room as ONE
 # text, so a guard can neither fail nor pass because its code moved next door.
 FEED_DIR="$(mktemp -d -t feedscreen)"
 FEED="$FEED_DIR/FeedScreen.swift"
@@ -74,7 +74,7 @@ grep -q 'static let unlimitedThreshold: Double = 1e40' Casberi/Casberi/Model/Wal
 grep -q 'var amount: Double? = nil' Casberi/Casberi/Model/WalletIngest.swift \
   || { echo "✗ HeldToken.amount is gone — the capped arm of $EXPOSURE cannot work"; exit 1; }
 
-# --- the holdings card's word budget (prd §447, 2026-08-22) -----------------
+# --- the holdings card's word budget (2026-08-22) -----------------
 # The block printed SEVEN text objects above one drawing, four of them prose,
 # and two of those were verbatim repeats of things already on the screen. The
 # cut is only as durable as these guards, because every one of the deleted
@@ -96,17 +96,17 @@ grep -q 'var amount: Double? = nil' Casberi/Casberi/Model/WalletIngest.swift \
 INGEST_CODE=$(sed 's://.*::' "$INGEST")
 # Since prd §953 the combined document carries its "$35K across N tokens"
 # line again — it is the Holdings crown's NUMBER, read by `GenTagMap.roomReading`
-# to take the true-area treemap branch (§939), which never drew for the
+# to take the true-area treemap branch, which never drew for the
 # combined portfolio while the line was empty. It still DRAWS nothing: the
 # document renders only in the crown's slot, and the renderer hides the line
 # wherever the crown reads it. So: the title stays empty, and the hide is
 # asserted in the renderer rather than the emptiness in the document.
 grep -q 'root = TagMap(\\(q("")), \\(q(line))' <<< "$INGEST_CODE" \
-  || { echo "✗ the combined holdings map grew a title again (prd §447), or lost the line"; \
-       echo "  the crown reads its number from (prd §953)."; exit 1; }
+  || { echo "✗ the combined holdings map grew a title again, or lost the line"; \
+       echo "  the crown reads its number from."; exit 1; }
 GEN_CODE=$(sed 's://.*::' Casberi/Casberi/GenUI/GenRenderer.swift)
 grep -qF '!(fillsRoomSlot && Self.roomReading(el.str(1)) != nil)' <<< "$GEN_CODE" \
-  || { echo "✗ the holdings map draws its line under the crown that states it (prd §447, §953)"; exit 1; }
+  || { echo "✗ the holdings map draws its line under the crown that states it"; exit 1; }
 # …and the SCOPED map keeps its label, which is a wallet's NAME and therefore
 # not a duplicate of anything. Asserted so the cut above can't be over-applied.
 grep -q 'TagMap(\\(q(g.label))' <<< "$INGEST_CODE" \
@@ -118,7 +118,7 @@ grep -q 'TagMap(\\(q(g.label))' <<< "$INGEST_CODE" \
 # of each other once the group headers landed in the same pass.
 FEED_CODE=$(sed 's://.*::' "$FEED" | sed '/^[[:space:]]*\/\/\//d')
 if grep -q 'concentrationLead' <<< "$FEED_CODE"; then
-  echo "✗ the holdings card grew a lead above its map again (prd §447) — the"
+  echo "✗ the holdings card grew a lead above its map again — the"
   echo "  §417 group header IS this card's title"
   exit 1
 fi
@@ -126,19 +126,19 @@ fi
 # (3) The tail is composed by the MODEL. A join assembled in the view would be
 # a second definition of concentration, and the two would drift — the reason
 # the old `concentrationLead` comment already gave for not inventing one.
-# (2c) ACTIVITY IS THE MOVES IN TIME (prd §942, user: "i also don't think in
+# (2c) ACTIVITY IS THE MOVES IN TIME (user: "i also don't think in
 # vs out is good b/c you want to see them chronologically"). The in/out blocks,
-# their net and the unpriced-token rows are deleted with their model (§723); the
+# their net and the unpriced-token rows are deleted with their model; the
 # brief keeps its band. A flow section back above the stream is the reversion.
 grep -q 'walletFlowSection\|WalletFlowRows(' <<< "$FEED_CODE" \
-  && { echo "✗ the in/out blocks are back in the Wallet room (prd §942) — Activity is one"; \
+  && { echo "✗ the in/out blocks are back in the Wallet room — Activity is one"; \
        echo "  row per move under the day headers"; exit 1; }
 grep -q 'WalletFlowBand(band: band' <<< "$FEED_CODE" \
-  && { echo "✗ the sankey is back in the room's list half (prd §692) — the band"; \
+  && { echo "✗ the sankey is back in the room's list half — the band"; \
        echo "  belongs to the brief (GenRenderer), not to Home"; exit 1; }
 grep -q 'holdingsTail\|WalletAllocationDoor\|WalletAllocationTray' \
   <<< "$FEED_CODE$(sed 's://.*::' "$TILES")" \
-  && { echo "✗ the holdings tail is back (prd §1309) — its door and line were deleted"; \
+  && { echo "✗ the holdings tail is back — its door and line were deleted"; \
        echo "  with the allocation tray, view and model"; exit 1; }
 
 TMP=$(mktemp -d /tmp/wallet-viz-selftest.XXXXXX)
@@ -204,8 +204,8 @@ enum WalletStore {
         let usd: Double
         var holdings: [String: Double]? = nil
     }
-    // **INERT BY CONSTRUCTION** (prd §495). `WalletPortfolio.demoFixture`
-    // (§484) reads the real store, the watch helper and the exchange table,
+    // **INERT BY CONSTRUCTION**. `WalletPortfolio.demoFixture`
+    // reads the real store, the watch helper and the exchange table,
     // so the file stopped compiling against the old stub — which reported as
     // this whole harness failing, not as one function being unreachable.
     //
@@ -231,7 +231,7 @@ enum WalletWatch {
     }
 }
 
-// The One Wallet's venues and app slices (prd §1048, §1048b). `isVenue` reads
+// The One Wallet's venues and app slices. `isVenue` reads
 // the cash prefix and `scoped(to:)` a seat's `holds`, so both are spelled as
 // shipped; neither is under test here (`WalletTotalTests` holds them).
 enum WalletCash {
@@ -426,7 +426,7 @@ do {
 check(WalletFlow.band(legs: [leg(true, "A", nil), leg(false, "B", nil)]) == nil,
       "declines when nothing could be priced")
 check(WalletFlow.band(legs: []) == nil, "declines on no legs")
-// **A LANE KNOWS ITS COUNTERPARTY (prd §692)** — the rows draw a face from it,
+// **A LANE KNOWS ITS COUNTERPARTY** — the rows draw a face from it,
 // and an empty or side-bearing key draws the wrong one. An address contains no
 // colon, so splitting on the FIRST is total.
 if let keyed = WalletFlow.band(legs: [leg(true, "A", 500, key: "0xaaa"),
@@ -656,7 +656,7 @@ check(!WalletStables.isDollar("USDCoin"), "a lookalike symbol is not a dollar")
 check(!WalletStables.isDollar("USDT_CLAIM"), "a scam symbol is not a dollar")
 
 // ═══════════════════════════════════════════════════════════════════════════
-// WalletApprovalExposure — what someone else can still move (prd §292)
+// WalletApprovalExposure — what someone else can still move
 // ═══════════════════════════════════════════════════════════════════════════
 print("\nApproval exposure")
 
@@ -729,7 +729,7 @@ func g(_ spender: String, usd: Double?, unlimited: Bool = true,
     WalletApprovalExposure.Grant(
         thingID: UUID(), spender: spender,
         // A distinct raw address per spender name, so a fixture can never
-        // accidentally prove two spenders are one address (prd §365).
+        // accidentally prove two spenders are one address.
         spenderAddress: "0x" + String(spender.utf8.map { String(format: "%02x", $0) }.joined()),
         named: !spender.hasPrefix("0x"),
         symbol: symbol, forAll: forAll, unlimited: unlimited, usd: usd,
@@ -814,7 +814,7 @@ check(WalletApprovalExposure.money(0.004) == "<$0.01", "under a cent says so, ne
 check(WalletApprovalExposure.money(.nan) == "$0", "a NaN total never renders as NaN")
 
 // ═══════════════════════════════════════════════════════════════════════════
-// WalletUserOps — who actually paid (prd §293)
+// WalletUserOps — who actually paid
 // ═══════════════════════════════════════════════════════════════════════════
 print("\nUserOperation attribution")
 
@@ -896,7 +896,7 @@ check(WalletUserOps.unknownEmitters(
         logs: [uoLog(sender: ME, paymaster: ZERO, costWei: TENTH)]).isEmpty,
       "a known EntryPoint is not reported as drift")
 
-// WHO SENT IT, asked without the money (2026-08-26, prd §481) — the NFT-origin
+// WHO SENT IT, asked without the money (2026-08-26) — the NFT-origin
 // rule's only question of a receipt. It must agree with `attribution` on every
 // case above, because it IS `attribution`: two readings of one receipt
 // eventually disagree about a Safe, and then the gas total and the feed filter
@@ -966,7 +966,7 @@ check(attr([["topics": [UOTOPIC, "0x00", pad(ME), pad(ZERO)], "data": uoData(cos
            from: ME, fallback: 0.5) == .paid(native: 0.5),
       "an event with no emitter address at all is ignored")
 
-// ── smart-account vendor naming (prd §294) ────────────────────────────────
+// ── smart-account vendor naming ────────────────────────────────
 // A contract can return ANY string from `accountId()`, so the vendor badge is
 // only rendered when the answer is plainly a name — otherwise attacker-chosen
 // text lands in the app's own chrome.
@@ -1007,10 +1007,10 @@ eq(WalletUserOps.word(nil, at: 0), 0, "absent data reads zero")
 // (AddressConnections' assertions are deleted with the model, prd §1041.)
 
 // ===========================================================================
-// WalletPortfolio — the merged book (prd §155)
+// WalletPortfolio — the merged book
 // ===========================================================================
 // The concentration and stable-share line this section once proved is deleted
-// with the holdings tail that drew it (prd §1309); the merge stays, because
+// with the holdings tail that drew it; the merge stays, because
 // the crown, the treemap and the token sheet's holders all read it.
 print("")
 print("WalletPortfolio — the merge")
@@ -1041,7 +1041,7 @@ eq(wpBook.positions.first?.usd, 12_100, "…summed across both wallets holding i
 check(wpBook.positions.map(\.symbol).count == Set(wpBook.positions.map(\.symbol)).count,
       "no symbol appears twice — a duplicate would split a share and understate it")
 
-// ── Holdings by section (prd §1695, §1696, §1698) ──────────────────────────
+// ── Holdings by section ──────────────────────────
 // A book with a wallet, an exchange, a cash account, Lent and Private: every
 // section separate, so Tokens is the wallet's alone on All.
 let wpAll = WalletPortfolio.from(groups: [wpGroup("main", ["ETH": 2_100, "USDC": 640])],

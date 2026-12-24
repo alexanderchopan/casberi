@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// HOLD TO PEEK (2026-08-27, prd §501) — press and hold a withheld figure and
+/// HOLD TO PEEK (2026-08-27) — press and hold a withheld figure and
 /// it reads for as long as you hold it.
 ///
 /// The reasoning for the reveal being global rather than per-figure, and for it

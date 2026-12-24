@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// AN EVENT AS A SLICE OF ITS DAY (prd §1182, the design canvas "Thing
+/// AN EVENT AS A SLICE OF ITS DAY (the design canvas "Thing
 /// sheets, the Apple pass"): the box shows the event between what comes
 /// before and after it, four hours of the day on a fixed grid, the event in
 /// the tint and its neighbours on the quiet fill. The clock and the day lead.
 ///
 /// Values only: the sheet hands over plain blocks, read off the store on its
-/// task (§628), so nothing here touches a model.
+/// task, so nothing here touches a model.
 struct EventDaySlice: View {
     struct Block: Identifiable, Equatable {
         let id: String

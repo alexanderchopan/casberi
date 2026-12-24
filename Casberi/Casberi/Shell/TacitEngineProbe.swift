@@ -177,7 +177,7 @@ enum TacitEngineProbe {
                         let same = last?.next == whole.next && last?.worth == whole.worth && last?.notes == whole.notes
                         log("stretch", ms(t), "\(stretches) stretches to \(from) · whole to \(whole.next) · same \(same)")
                     case "pay":
-                        // Send privately (prd §1982), read only: this key's own
+                        // Send privately, read only: this key's own
                         // chain address decoded as a recipient, a malformed one
                         // refused, and the quote for 1 TAC. Nothing is proved.
                         guard key != nil else { throw TacitEngineWire.Failure(name: "NotOpen", message: "open first") }
@@ -198,7 +198,7 @@ enum TacitEngineProbe {
                         let p = try await TacitEngine.shared.payQuote(units: 100_000_000)
                         log("keyless", ms(t), "out fee \(o.fee) · most \(o.most ?? "unread") · pay fee \(p.fee) · most \(p.most ?? "unread")")
                     case "out":
-                        // Back to public (prd §1977), read only: the notes
+                        // Back to public, read only: the notes
                         // scanned, the quote for 1 TAC, the most that can go,
                         // and what the contract owes this key's own address.
                         // A random key holds nothing, so nothing is proved.
@@ -219,7 +219,7 @@ enum TacitEngineProbe {
                         let r = try await TacitEngine.shared.farmed()
                         log("farmed", ms(t), "\(r.positions.count) positions · page \(r.ms) ms")
                     case "farms":
-                        // Keyless: what Earn reads with no account open (prd §1993).
+                        // Keyless: what Earn reads with no account open.
                         let t = Date()
                         let r = try await TacitEngine.shared.farms()
                         log("farms", ms(t), "\(r.pools.count) pools · active \(r.active) · \(r.pools.map(\.pair).joined(separator: ","))")

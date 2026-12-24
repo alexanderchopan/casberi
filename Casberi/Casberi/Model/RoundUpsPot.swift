@@ -1,6 +1,6 @@
 import Foundation
 
-/// **ROUND-UPS, SET ASIDE (prd §1690, user: "i guess what i am worried about
+/// **ROUND-UPS, SET ASIDE (user: "i guess what i am worried about
 /// is that a user spends the money that they were supposed to save").**
 /// Until §1690 the change was a number on this phone and the dollars stayed
 /// in the account, spendable, until a send carried ~$10 into the private

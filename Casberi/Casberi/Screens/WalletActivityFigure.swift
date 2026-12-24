@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// **ACTIVITY'S BOX: WHAT WENT OUT AND WHAT CAME IN (prd §2039, retiring
+/// **ACTIVITY'S BOX: WHAT WENT OUT AND WHAT CAME IN (retiring
 /// §1480 item 3's count).** "27 transactions this month" said how busy the
 /// money was, never how much moved, over a month of empty bars on the 2nd.
 /// The box leads with the window's money out and in, the line says it
@@ -9,7 +9,7 @@ import SwiftUI
 /// **THE HEAD IS ON THE PAGE (owner, 2026-12-11; it was a straight slip from
 /// 2026-12-07).** In and Out side by side, then the line that draws them:
 /// money out so far, day by day, over the last window's, then Yours ·
-/// Everything and Week · Month as slim words (§942, §1468). The slip stays
+/// Everything and Week · Month as slim words. The slip stays
 /// where its lines add up: Statement and a move's receipt.
 ///
 /// It sums `WalletActivityMoney`'s entries, the same the day headers add, so
@@ -118,7 +118,7 @@ struct WalletActivityFigure: View {
                     flowOut(reading, mask: mask, style: .price28)
                 }
             }
-            // Drawn only once there is a last window to draw against (§83).
+            // Drawn only once there is a last window to draw against.
             if reading.earlierOut != nil, let pace = Self.pace(reading), mask == nil {
                 // **THE CHART IS THE COMPARISON (owner, 2026-12-16):** the line
                 // of words over it said it twice. VoiceOver hears the words.
@@ -132,7 +132,7 @@ struct WalletActivityFigure: View {
         }
             // **WEEK AND MONTH ARE THE BAR (owner, 2026-12-22, over D8's
             // words at the left edge):** the card's width, as Home's lens is.
-            // The whose switch that led this foot offers nothing (prd §1969).
+            // The whose switch that led this foot offers nothing.
             DSRangeChips(ranges: Spending.Window.allCases, range: window,
                          label: { $0 == .week ? String(localized: "Week") : String(localized: "Month") },
                          bubbles: true) { picked in
@@ -198,7 +198,7 @@ struct WalletActivityFigure: View {
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-                // A figure that changes rolls, never pops (prd §1587).
+                // A figure that changes rolls, never pops.
                 .contentTransition(.numericText(value: value))
         }
         .accessibilityElement(children: .combine)
@@ -366,7 +366,7 @@ struct WalletPaceLines: View {
             }
         }
         // The line over it says the same fact in words ("$994 more than by
-        // now in November"), so VoiceOver reads that once (prd §299).
+        // now in November"), so VoiceOver reads that once.
         .accessibilityHidden(true)
         .onAppear {
             let today = Calendar.current.startOfDay(for: .now)

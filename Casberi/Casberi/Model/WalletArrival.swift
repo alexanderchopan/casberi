@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// MONEY THAT REALLY ARRIVED (2026-08-27, prd §501).
+/// MONEY THAT REALLY ARRIVED (2026-08-27).
 ///
 /// Stripe has celebrated money landing since §250 — its arrivals rain, and its
 /// challenged money deliberately does not — and the wallet, the room whose
@@ -14,7 +14,7 @@ import Observation
 /// It rained in the receiving wallet's own rail stop until prd §655
 /// (2026-09-08) made every shower in the app the app's own TILES, with no
 /// exception — a Wallet tile now, and the stop still travels on the crown's
-/// retint (§159). That is why this type holds an address rather than a
+/// retint. That is why this type holds an address rather than a
 /// colour, and why the address survives the change unread: `Model` does not
 /// know about hues, and the stop was `WalletFace`'s to decide.
 ///
@@ -70,7 +70,7 @@ final class WalletArrival {
     private(set) var address: String?
 
     /// What arrived, as its row says it ("250 USDC"), when known: the
-    /// words the rain carries (prd §1587).
+    /// words the rain carries.
     private(set) var amount: String?
 
     @MainActor
