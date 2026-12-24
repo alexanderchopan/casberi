@@ -11,20 +11,26 @@ import SwiftData
 /// and the plus menu").** Your face left the card's corner, where it was a
 /// second door beside the balance; Settings is the +'s last row, and opens in
 /// the chat as every other row does. The goal and Round-ups are one row,
-/// Savings. The names are plural: what the row opens lists what you have.
+/// Round-ups: "Savings" read as a savings account. The names are plural: what
+/// the row opens lists what you have.
+///
+/// **NO SECOND LINE (owner, 2026-12-24: "we could have the entire menu
+/// without subtext").** Most of the grey lines said the name again ("Watchlist"
+/// over "Prices"). A name that could not stand alone was made to: Linked
+/// accounts, Followed wallets, Round-ups.
 enum HomeAddItem: String, CaseIterable, Identifiable {
     case contact, follow, link, subscription, watch, savings, coSigner, tacit, note, settings
     var id: String { rawValue }
 
-    /// The one word on its row.
+    /// Its name, alone on its row.
     var label: String {
         switch self {
         case .contact: String(localized: "Contacts")
-        case .follow: String(localized: "Wallets")
-        case .link: String(localized: "Linked")
+        case .follow: String(localized: "Followed wallets")
+        case .link: String(localized: "Linked accounts")
         case .subscription: String(localized: "Subscriptions")
         case .watch: String(localized: "Watchlist")
-        case .savings: String(localized: "Savings")
+        case .savings: String(localized: "Round-ups")
         case .coSigner: String(localized: "Co-signer")
         case .tacit: String(localized: "Tacit")
         case .note: String(localized: "Notes")
@@ -45,22 +51,6 @@ enum HomeAddItem: String, CaseIterable, Identifiable {
         case .coSigner: "key.fill"
         case .tacit, .settings: "" // Tacit's logo and your own face, never a glyph
         case .note: "note.text"
-        }
-    }
-
-    /// What it is, under its word on the menu.
-    var sub: String {
-        switch self {
-        case .contact: String(localized: "People you pay")
-        case .follow: String(localized: "Addresses")
-        case .link: String(localized: "Banks, cards, exchanges")
-        case .subscription: String(localized: "Bills")
-        case .watch: String(localized: "Prices")
-        case .savings: String(localized: "Goal, round-ups")
-        case .coSigner: String(localized: "A second key")
-        case .tacit: String(localized: "Your Tacit account")
-        case .note: String(localized: "Keep anything")
-        case .settings: String(localized: "Security, privacy, app")
         }
     }
 
@@ -560,7 +550,7 @@ struct HomeAddChat: View {
     /// **A LIST ON GLASS, OUT OF THE + (owner, 2026-12-22, of a canvas of
     /// four: the grid of faces "feels like a launcher"; a list reads as
     /// choices, and on glass it is "most like Messages").** Each choice is its
-    /// face, its word and what it is.
+    /// face and its name.
     private var faces: some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(adding.items) { item in
@@ -584,14 +574,9 @@ struct HomeAddChat: View {
                                         .foregroundStyle(DS.newInk)
                                 }
                             }
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(verbatim: item.label)
-                                .dsText(.heading20).foregroundStyle(DS.textPrimary)
-                                .lineLimit(1).minimumScaleFactor(0.8)
-                            Text(verbatim: item.sub)
-                                .dsText(.label15).foregroundStyle(DS.textSecondary)
-                                .lineLimit(1).minimumScaleFactor(0.8)
-                        }
+                        Text(verbatim: item.label)
+                            .dsText(.heading20).foregroundStyle(DS.textPrimary)
+                            .lineLimit(1).minimumScaleFactor(0.8)
                         Spacer(minLength: 0)
                     }
                     .padding(.horizontal, DS.Space.s3)
@@ -602,7 +587,6 @@ struct HomeAddChat: View {
                 }
                 .buttonStyle(RowPress())
                 .accessibilityLabel(Text(verbatim: item.label))
-                .accessibilityHint(Text(verbatim: item.sub))
             }
         }
         .padding(.vertical, DS.Space.s2)
