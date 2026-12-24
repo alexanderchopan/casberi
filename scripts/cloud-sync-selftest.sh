@@ -218,8 +218,8 @@ print("")
 print("The guard's notice")
 // It must not be mistakable for the person's own choice.
 let notice = CloudSyncReading.guardNotice(deviceName: mac)
-check("the guard notice says the app turned it off", notice.contains("turned itself off"))
-check("the guard notice says nothing was lost", notice.contains("Nothing was lost"))
+check("the guard notice says the app turned it off", notice.contains("Sync stopped after two failed launches"))
+check("the guard notice says nothing was lost", notice.contains("Everything is on"))
 check("the guard notice names where the corpus is", notice.contains(mac))
 
 print("")

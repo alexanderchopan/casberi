@@ -505,7 +505,8 @@ grep -q 'if let facts = YourAccountFacts.current, facts.signers == 0' "$FIG" && 
 grep -q 'YourAccountFacts.noteSigners(Set(live.flatMap' Casberi/Casberi/Screens/MoveSecurity.swift || { echo "✗ the box's Signers figure is no longer stamped by Security's read (prd §1462)"; exit 1; }
 # The box's "Limit a month" went with the box (prd §1480); the limit is Your account's row word (prd §1496).
 # The co-signer row is its name, address and switch (prd §1700f item 7: "it's just on or off").
-! grep -q 'Every send and swap needs approval in' Casberi/Casberi/Screens/MoveSecurity.swift || { echo "✗ the co-signer row grew its line back (prd §1700f item 7)"; exit 1; }
+# The tray that turns it on still says so, once, "per network": that sentence is not the row's.
+! grep 'Every send and swap needs approval in' Casberi/Casberi/Screens/MoveSecurity.swift | grep -qv 'per network' || { echo "✗ the co-signer row grew its line back (prd §1700f item 7)"; exit 1; }
 # The wash says the state (prd §1463): a threat red, an ask orange, on green, nothing for a zero.
 # A count on Home's doors is white (prd §1737, amending §1463 and §1496 for the doors): no pink, amber or red figure, grey when nothing waits (prd §1618).
 grep -q 'figureTone: needs > 0 ? DS.textPrimary : DS.textSecondary' "$FIG" || { echo "✗ Needs you's count is no longer white, grey at none (prd §1737, §1618)"; exit 1; }

@@ -268,7 +268,7 @@ check("a connected room says it is connected", connected?.headline == "Bluesky i
 // The whole point: never invite someone to connect what they already connected.
 check("a connected room offers NO connect door", connected?.offersDoor == false)
 check("a connected room explains the emptiness",
-      connected?.detail.contains("syncs on its own") == true)
+      connected?.detail.contains("fills as things arrive") == true)
 
 // §291's ruling generalised: a bridge that knows WHY empty is legitimate says
 // so, and beats anything generic.
