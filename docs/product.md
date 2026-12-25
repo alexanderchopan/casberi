@@ -473,6 +473,10 @@ Make private and Bridge live inside those pages.
   **Tacit is one place in Send** (2026-12-22, owner: "starfish should be with
   Tacit in a Tacit category"): From lists Starfish's tokens under Tacit, each
   saying Starfish on its line, and To stands Starfish right after Tacit.
+  **One Tacit balance:** a token held on Tacit's first chain and on
+  Starfish is one row with one figure in Tacit's list; its page says how
+  much is in each place and carries both places' moves. A token in one
+  place alone keeps that place's row.
   **Take out** (every Starfish token's page, and Send's From): an exit to
   your public account, or a private send to a pasted `tacit2:` address or
   .wei, .gwei or .eth name, or one you saved after paying them (Starfish addresses are
