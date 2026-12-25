@@ -268,7 +268,32 @@ def icon_svg(ground="#000", ink="#FA2D48", size=32):
             f'<rect width="100" height="100" fill="{ground}"/><path d="{d}" fill="{ink}"/>{rings}</svg>\n')
 
 
+def icon_layers(ink="#FA2D48", size=1024):
+    """The icon cut into the layers Icon Composer takes, each a square SVG
+    with nothing behind it: the arm with every sucker's ring cut clean
+    through (so the ground shows in it, where the flat icon paints black),
+    and the suckers' dots, which sit over those holes. The ground is a fill
+    set in Icon Composer, not a layer. No rounding, light or shade: the
+    system applies those."""
+    contour, holes = icon_arm()
+    k, o = ICON["zoom"], 50 - 50 * ICON["zoom"]
+    head = f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 100 100">'
+    d = "M" + " L".join(f"{_f(o + x * k)},{_f(o + y * k)}" for x, y in contour) + " Z"
+    for x, y, r in holes:
+        cx, cy, rr = o + x * k, o + y * k, r * k
+        d += (f" M{_f(cx - rr)},{_f(cy)} a{_f(rr)},{_f(rr)} 0 1,0 {_f(2 * rr)},0"
+              f" a{_f(rr)},{_f(rr)} 0 1,0 {_f(-2 * rr)},0 Z")
+    arm = f'{head}<path d="{d}" fill="{ink}" fill-rule="evenodd"/></svg>\n'
+    dots = head + "".join(
+        f'<circle cx="{_f(o + x * k)}" cy="{_f(o + y * k)}" r="{_f(r * k * ICON["ring"])}" fill="{ink}"/>'
+        for x, y, r in holes) + "</svg>\n"
+    return {"1-arm.svg": arm, "2-suckers.svg": dots}
+
+
 def main():
+    os.makedirs(os.path.join(HERE, "layers"), exist_ok=True)
+    for name, text in icon_layers().items():
+        open(os.path.join(HERE, "layers", name), "w").write(text)
     open(os.path.join(HERE, "casberi-favicon.svg"), "w").write(icon_svg())
     open(os.path.join(HERE, "casberi-mark.svg"), "w").write(svg(FULL))
     open(os.path.join(HERE, "casberi-mark-small.svg"), "w").write(svg(CLEAN, size=29))
