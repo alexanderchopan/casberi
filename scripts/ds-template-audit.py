@@ -123,8 +123,6 @@ EXEMPT = {
     "Screens/ShapedRows.swift": (2, "feed rows — being rewritten by another session"),
     "Shell/DockFolderRow.swift": (2, "the dock, a user-protected differentiator: nothing about it changes here"),
     # ── A real pill, kept on a stated reason and OWED.
-    "Screens/WalletFeedTiles.swift": (1, "the wallet crown's face chips — a choice, but each carries a face, a value and a delta "
-                                         "Chip cannot; owed with the room-head migration"),
     "GenUI/GenRenderer.swift": (3, "a distribution bar's clip is a drawing; the Suggest element's "
                                    "Review word and the approval card's Approve/Deny are model-emitted DISPLAY forms with no "
                                    "action (a later pass kept GenUI kinds) — owed: whether an inert verb shape may render at all is a "

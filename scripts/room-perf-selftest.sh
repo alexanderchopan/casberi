@@ -168,7 +168,8 @@ for field in topicMap distribution; do
   check "shapedSections no longer calls FeedInsight.$field inline" \
         "$FEED" "FeedInsight\.$field\(source: source, things: visible\)" no
 done
-check "shapedSections reads heads?.sourceHead" "$FEED" 'heads\?\.sourceHead' yes
+# A room has no head card now, so there is no memoised head to read; the
+# inline call must still not come back.
 check "shapedSections no longer calls sourceHead(visible) inline" \
       "$FEED" 'sourceHead\(visible\)' no
 

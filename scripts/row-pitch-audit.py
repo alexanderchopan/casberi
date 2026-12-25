@@ -39,7 +39,7 @@ SITE = re.compile(r"minHeight:\s*([1-9]\d*(?:\.\d+)?|DS\.Hit\.min)\b")
 # Controls, not rows, left after the sweep. Filled from the tree.
 ALLOWED = {
     "Casberi/Casberi/Screens/AccountDetailSheet.swift": 1,
-    "Casberi/Casberi/Screens/AddressBookViews.swift": 2,
+    "Casberi/Casberi/Screens/AddressBookViews.swift": 3,  # the More menu's label is a control
     "Casberi/Casberi/Screens/AddressesScreen.swift": 1,
     "Casberi/Casberi/Screens/AztecBrowser.swift": 1,
     "Casberi/Casberi/Screens/CategoryOrderSheet.swift": 1,

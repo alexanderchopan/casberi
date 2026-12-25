@@ -394,7 +394,7 @@ extension FeedScreen {
                 HomeArrivalBalance(balanceUSD: balance, side: side, lens: lens, mask: mask, sendAt: sending?.at,
                                    line: HomeBalanceLine.points(walletBalanceSamples(lens), now: side ?? balance),
                                    // On the card's lip where there is one (`homeMoneyWidget`).
-                                   stamp: walletHoldingsLensOn ? nil : homeStatus.map { homeStamp($0.asOf, readingNow: $0.reading) })
+                                   stamp: walletHoldingsLensOn ? nil : homeLipStamp)
                 // **THE BALANCE ALONE (owner, 2026-12-23).** No day's change
                 // under it: Watchlist says what prices did.
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -509,6 +509,29 @@ extension FeedScreen {
         return !readingNow ? Text("as of \(AccountPageShape.ago(asOf))")
             : Self.homeTorStarting ? Text("as of \(ago) · connecting to Tor")
             : Text("as of \(ago) · reading now")
+    }
+
+    /// What the balance leaves out, named and nothing more: a chain that
+    /// didn't answer, or one that answered with no prices. Nil when every
+    /// chain answered and priced. A total that quietly omits one is a false
+    /// number.
+    var walletTotalNote: String? {
+        var parts: [String] = []
+        if !unreadableChains.isEmpty {
+            parts.append(unreadableChains.joined(separator: ", "))
+        }
+        if !unpricedChains.isEmpty {
+            parts.append(unpricedChains.joined(separator: ", "))
+        }
+        guard !parts.isEmpty else { return nil }
+        return String(localized: "Not counting \(parts.joined(separator: ", "))")
+    }
+
+    /// The balance's one stamp: when it was read while it is old, else what
+    /// it leaves out. An old figure is already stamped as old.
+    var homeLipStamp: Text? {
+        if let status = homeStatus { return homeStamp(status.asOf, readingNow: status.reading) }
+        return walletTotalNote.map { Text($0) }
     }
 
     /// When the balance was read, while it is not live, and whether a read

@@ -310,7 +310,7 @@ def audit(texts: dict) -> list:
         bad.append("WalletIngest.unreadableNetworks is gone — the crown cannot say which "
                    "followed chain it failed to read")
     note = body(code["FeedScreen"], "var walletTotalNote: String?")
-    if "note: walletTotalNote" not in code["FeedScreen"] or "if !unreadableChains.isEmpty" not in note:
+    if "return walletTotalNote.map" not in code["FeedScreen"] or "if !unreadableChains.isEmpty" not in note:
         bad.append("the wallet room no longer states the chains it could not read — a total "
                    "that quietly omits one is a false number")
     # 12 — and the chains it read and could not PRICE. Alchemy
@@ -371,10 +371,10 @@ def audit(texts: dict) -> list:
                    "share (2026-09-28)")
 
     # 5 — and it is drawn, and passed.
-    if "asOf" not in body(code["WalletFeedTiles"], "struct WalletBalanceHeadline"):
-        bad.append("WalletBalanceHeadline no longer draws `asOf` — the crown would show a "
+    if "AccountPageShape.ago(asOf)" not in body(code["FeedScreen"], "func homeStamp("):
+        bad.append("Home's stamp no longer draws `asOf` — the crown would show a "
                    "dated figure as though it were current")
-    if "asOf: portfolio?.asOf" not in code["FeedScreen"]:
+    if "homeStamp(status.asOf, readingNow: status.reading)" not in code["FeedScreen"]:
         bad.append("the wallet room no longer passes `asOf` to its crown — the stamp exists "
                    "and reaches nobody")
 
@@ -543,7 +543,7 @@ def self_test() -> int:
         ("the portfolio loses its stamp", "WalletPortfolio",
          lambda t: t.replace("var asOf: Date? = nil", "var stampedAt: Date? = nil", 1)),
         ("the crown stops passing the stamp", "FeedScreen",
-         lambda t: t.replace("asOf: portfolio?.asOf,", "")),
+         lambda t: t.replace("return homeStamp(status.asOf, readingNow: status.reading)", "return nil")),
         ("Privy may stand alone", "WalletIngest",
          lambda t: t.replace("|| !cash.isEmpty || ((!privately.isEmpty",
                              "|| !cash.isEmpty || !privy.isEmpty || ((!privately.isEmpty")),
@@ -583,7 +583,7 @@ def self_test() -> int:
         ("effectiveIDs stops applying seeded", "WalletChainStore",
          lambda t: t.replace("let pending = Set(seeded.filter", "let pending = Set([String]().filter")),
         ("the crown stops naming an unreadable chain", "FeedScreen",
-         lambda t: t.replace("note: walletTotalNote", "note: nil")),
+         lambda t: t.replace("return walletTotalNote.map { Text($0) }", "return nil")),
         ("the note drops the unreadable half", "FeedScreen",
          lambda t: t.replace("if !unreadableChains.isEmpty {", "if false {")),
         ("the note drops the unpriced half", "FeedScreen",

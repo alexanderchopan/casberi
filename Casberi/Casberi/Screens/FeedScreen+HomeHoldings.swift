@@ -119,8 +119,8 @@ extension FeedScreen {
                     HomeLensStack.name(lens)
                         .accessibilityHidden(true)
                     Spacer(minLength: 0)
-                    if let status = homeStatus {
-                        homeStamp(status.asOf, readingNow: status.reading)
+                    if let stamp = homeLipStamp {
+                        stamp
                             .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                             .lineLimit(1).minimumScaleFactor(0.8)
                             .transition(.opacity)
