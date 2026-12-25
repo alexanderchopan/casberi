@@ -295,10 +295,24 @@ extension FeedScreen {
             }
             // **WHAT A FARM PAID BACK:** every other coin the DeFi
             // pool holds for you, its amount, dollars only for Tacit's USD.
+            // The bitcoin at the key's own address joins Tacit's BTC, one row.
+            let btc = reading.bitcoinBTC ?? 0
             ForEach(reading.defiOthers) { coin in
                 walletTacitToken(coin.name, tacit: coin.amount, usd: priced(tacit.usd(coin: coin.name, coin.amount)), fact: nil,
                                  holding: walletTacitCoinHolding(coin.name, amount: coin.amount,
-                                                                 usd: tacit.usd(coin: coin.name, coin.amount), mask: mask), mask: mask)
+                                                                 usd: tacit.usd(coin: coin.name, coin.amount), mask: mask), mask: mask,
+                                 onBitcoin: coin.name == "BTC" ? btc : 0, bitcoinUSD: priced(tacit.bitcoinBtcUSD))
+            }
+            if btc > 0, !reading.defiOthers.contains(where: { $0.name == "BTC" }) {
+                walletTacitToken("BTC", tacit: 0, usd: nil, fact: nil,
+                                 holding: walletTacitCoinHolding("BTC", amount: 0, usd: nil, mask: mask), mask: mask,
+                                 onBitcoin: btc, bitcoinUSD: priced(tacit.bitcoinBtcUSD))
+            }
+            // Other Tacit tokens on Bitcoin: seen, an amount and no price.
+            ForEach(reading.bitcoinTokens ?? []) { token in
+                walletTacitToken(token.name, tacit: 0, usd: nil, fact: nil,
+                                 holding: walletTacitCoinHolding(token.name, amount: 0, usd: nil, mask: mask), mask: mask,
+                                 onBitcoin: token.amount)
             }
             // **YOUR FARMS:** each position its pair, with the TAC
             // it has earned and not claimed; its worth counts in Private. Its

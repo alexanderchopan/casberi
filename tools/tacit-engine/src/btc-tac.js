@@ -186,21 +186,26 @@ export function commitmentHash(amount, blinding) {
   return bytesToHex(keccak_256(hexToBytes(be(a.x) + be(a.y))));
 }
 
-// → { address, units, notes, unverified, unverifiedNotes, unread, attested, height }
+// → { address, units, notes, unverified, unverifiedNotes, unread, attested, height, sats, others }
 //   units        TAC (8 decimals) in notes that pass all three checks
 //   unverified   TAC the key opens that the attested set does not hold (yet):
 //                just arrived, or not a valid note. Never part of `units`.
 //   unread       outputs the set holds as TAC that this key's reading could
 //                not open (a kind of note not read here)
 //   attested     false when the set could not be checked against Ethereum:
-//                then nothing is counted
+//                then no token is counted
+//   sats         bitcoin in confirmed outputs that carry no Tacit note: an
+//                output the set holds, or one the key opens, is a note's own
+//                and is never counted as bitcoin
+//   others       every other Tacit token held, by the same three checks:
+//                [{ asset, units, notes }]
 // `explorer(path)` answers a public Bitcoin explorer's JSON; `live()` Tacit's
 // live set; `attested()` the digest the pool on Ethereum holds.
 export async function bitcoinTac({ priv, explorer, live, attested }) {
   const address = bitcoinAddress(priv);
   const utxos = await explorer(`/address/${address}/utxo`);
   if (!Array.isArray(utxos)) throw Object.assign(new Error('the explorer did not list the address'), { name: 'Explorer' });
-  const none = { address, units: 0n, notes: 0, unverified: 0n, unverifiedNotes: 0, unread: 0, attested: true, height: 0 };
+  const none = { address, units: 0n, notes: 0, unverified: 0n, unverifiedNotes: 0, unread: 0, attested: true, height: 0, sats: 0n, others: [] };
   if (!utxos.length) return none;
   if (utxos.length > MOST_OUTPUTS) throw Object.assign(new Error(`the address holds ${utxos.length} outputs`), { name: 'TooMany' });
   let tracked = null;
@@ -208,20 +213,70 @@ export async function bitcoinTac({ priv, explorer, live, attested }) {
   const txs = new Map();
   const fetchTx = (id) => { if (!txs.has(id)) txs.set(id, explorer(`/tx/${id}`)); return txs.get(id); };
   const out = { ...none, attested: !!tracked, height: tracked?.height ?? 0 };
+  const others = new Map();
   const one = async (u) => {
     const t = tracked?.get(u.txid, u.vout) ?? null;
     const tx = await fetchTx(u.txid);
     const note = await openNote({ tx, vout: u.vout, priv, fetchTx });
-    if (!note) { if (t && t.asset === TAC_ASSET) out.unread += 1; return; }
-    if (note.asset !== TAC_ASSET) return;
+    if (!note) {
+      if (t) { if (t.asset === TAC_ASSET) out.unread += 1; return; }
+      // No note here. With no checked set to say so, only a transaction that
+      // is not Tacit's at all is plain bitcoin.
+      if (u.status?.confirmed && (tracked || !envelopeOf(tx))) out.sats += BigInt(u.value ?? 0);
+      return;
+    }
     // A note bound to another chain is credited only as Tacit's own wallet
     // does: bound by a bound transfer, with no auth key, at an address with
     // no Taproot key (this one is P2WPKH).
     const boundOk = !!t && t.bound && note.opcode === T_CXFER_BOUND && /^0{64}$/.test(t.authKey || '');
     const bound = !!t && (t.bound || note.opcode === T_CXFER_BOUND) && !boundOk;
-    if (t && !bound && t.asset === TAC_ASSET && t.commitmentHash === commitmentHash(note.amount, note.blinding)) { out.units += note.amount; out.notes += 1; }
+    const held = t && !bound && t.asset === note.asset && t.commitmentHash === commitmentHash(note.amount, note.blinding);
+    if (note.asset !== TAC_ASSET) {
+      if (!held) return;
+      const o = others.get(note.asset) ?? { asset: note.asset, units: 0n, notes: 0 };
+      o.units += note.amount; o.notes += 1; others.set(note.asset, o);
+      return;
+    }
+    if (held) { out.units += note.amount; out.notes += 1; }
     else { out.unverified += note.amount; out.unverifiedNotes += 1; }
   };
   for (let i = 0; i < utxos.length; i += 6) await Promise.all(utxos.slice(i, i + 6).map(one));
+  out.others = [...others.values()].sort((a, b) => (a.asset < b.asset ? -1 : 1));
+  return out;
+}
+
+// A token's id is the hash of the output that made it.
+export function assetIdFor(etchTxid, etchVout) {
+  return bytesToHex(sha256(concatBytes(reverseBytes(hexToBytes(etchTxid)), u32le(etchVout))));
+}
+
+export const T_CETCH = 0x21, T_PETCH = 0x27;
+// The name and decimals a token was made with, read from the transaction
+// that made it: [opcode][ticker length 1][ticker 1–16][decimals 1]…
+export function decodeEtch(payload) {
+  if (!payload || payload.length < 4 || (payload[0] !== T_CETCH && payload[0] !== T_PETCH)) return null;
+  const n = payload[1];
+  if (n < 1 || n > 16 || payload.length < 3 + n) return null;
+  let ticker;
+  try { ticker = new TextDecoder('utf-8', { fatal: true }).decode(payload.slice(2, 2 + n)); } catch { return null; }
+  const decimals = payload[2 + n];
+  return decimals > 8 ? null : { ticker, decimals };
+}
+
+// The name of each token, taken from Bitcoin and not from anyone's word:
+// `etch` is where Tacit says the token was made, believed only when it
+// hashes to the token's id; the name is then read off that transaction.
+// → [{ asset, ticker, decimals }], a token that does not check out left out.
+export async function tokenNames({ tokens, explorer }) {
+  const out = [];
+  for (const k of tokens) {
+    try {
+      if (assetIdFor(k.etchTxid, k.etchVout) !== k.asset) continue;
+      const tx = await explorer(`/tx/${k.etchTxid}`);
+      if (tx?.txid !== k.etchTxid || !tx?.status?.confirmed) continue;
+      const made = decodeEtch(envelopeOf(tx)?.payload);
+      if (made) out.push({ asset: k.asset, ...made });
+    } catch { /* left out */ }
+  }
   return out;
 }

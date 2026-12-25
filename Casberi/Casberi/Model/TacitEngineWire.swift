@@ -14,7 +14,7 @@ enum TacitEngineWire {
 
     enum Method: String, CaseIterable {
         case info, open, read, chain, defi, close
-        case bitcoinAddress, bitcoinTac
+        case bitcoinAddress, bitcoinTac, bitcoinTokenNames
         case farms, farmed, warm
         case farmClaim, farmRelease, farmTakeOut, farmQuote
         case farmJoinQuote, farmJoinStart, farmJoinSent, farmJoinStopped, farmJoinStatus
@@ -562,6 +562,33 @@ enum TacitEngineWire {
         /// False when the set could not be checked against Ethereum: then
         /// nothing was counted, and the read is not a reading.
         let attested: Bool
+        /// Bitcoin (0x-hex sats) in confirmed outputs that carry no note.
+        let sats: String
+        /// Every other Tacit token held, by the same checks, with where
+        /// Tacit says it was made (believed only once it hashes to the id).
+        let others: [BitcoinToken]
+        /// Tokens held whose making Tacit could not point to: not shown.
+        let unnamed: Int
+    }
+
+    struct BitcoinToken: Codable, Equatable {
+        let asset: String
+        let units: String
+        let notes: Int
+        let etchTxid: String
+        let etchVout: Int
+    }
+
+    /// The transactions that made the tokens, as the explorer's JSON text.
+    struct BitcoinNamesAsk: Encodable {
+        let tokens: [BitcoinToken]
+        let txs: String
+    }
+
+    /// A token's name and decimals, read from the transaction that made it.
+    struct BitcoinNames: Decodable, Equatable {
+        struct Name: Decodable, Equatable { let asset: String; let ticker: String; let decimals: Int }
+        let names: [Name]
     }
 
     /// Your private TAC in Tacit's DeFi pool, its private pool on Ethereum.

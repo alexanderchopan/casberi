@@ -192,6 +192,12 @@ final class TacitEngine: NSObject {
                        as: Wire.BitcoinTac.self)
     }
 
+    /// The names of the other tokens held on Bitcoin, read from the
+    /// transactions that made them.
+    func bitcoinTokenNames(_ tokens: [Wire.BitcoinToken], txs: String) async throws -> [Wire.BitcoinNames.Name] {
+        try await call(.bitcoinTokenNames, Wire.BitcoinNamesAsk(tokens: tokens, txs: txs), as: Wire.BitcoinNames.self).names
+    }
+
     /// Your private TAC in Tacit's DeFi pool. About 20 to 40 seconds.
     func defi() async throws -> Wire.DefiReading {
         try await call(.defi, Wire.Empty(), as: Wire.DefiReading.self)

@@ -167,6 +167,9 @@ extension FeedScreen {
                 if let tac = reading.bitcoinTAC, tac > 0 {
                     add(Entry(symbol: "TAC", place: place.name, fact: "Bitcoin", amount: tac, usd: tacit.bitcoinTacUSD ?? 0), opens: nil)
                 }
+                if let btc = reading.bitcoinBTC, btc > 0 {
+                    add(Entry(symbol: "BTC", place: place.name, fact: "Bitcoin", amount: btc, usd: tacit.bitcoinBtcUSD ?? 0), opens: nil)
+                }
                 for a in TacitShield.shared.arriving {
                     let usd = tacit.tacPrice.map { a.tac * $0 }
                     let item = OnItsWay.tacitIn(id: a.id, title: "\(TacitAccountRows.amount(a.tac)) TAC", usd: usd)

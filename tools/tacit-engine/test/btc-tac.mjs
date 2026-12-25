@@ -17,7 +17,7 @@ import { secp, keccak_256, sha256, hexToBytes, bytesToHex } from '../vendor/dapp
 import { makeConfidentialPool } from '../vendor/dapp/confidential-pool.js';
 import { loadTrackedNotes } from '../vendor/dapp/tracked-notes.js';
 import { CONFIDENTIAL_DEPLOYMENTS } from '../vendor/dapp/confidential-deployments.js';
-import { openNote, bitcoinTac, bitcoinAddress, commitmentHash, envelopeOf, decodeTransfer, bytesToPoint, TAC_ASSET, MOST_OUTPUTS } from '../src/btc-tac.js';
+import { openNote, bitcoinTac, bitcoinAddress, commitmentHash, envelopeOf, decodeTransfer, bytesToPoint, TAC_ASSET, MOST_OUTPUTS, tokenNames, assetIdFor } from '../src/btc-tac.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const { vectors, addresses } = JSON.parse(readFileSync(join(here, 'btc-tac-vectors.json'), 'utf8'));
@@ -78,6 +78,34 @@ r = await run({ entries: [entry], k: hexToBytes(vectors.find((v) => v.name === '
 check(r.units === 0n && r.unverified === 0n && r.unread === 1, 'a TAC note in the set this key cannot open is said, not counted');
 r = await run({ entries: [entry], utxos: [] });
 check(r.units === 0n && r.notes === 0 && r.attested, 'an address with nothing holds nothing');
+// Every other Tacit token, by the same checks
+const otherEntry = { txid: other.tx.txid, vout: 0, hash: other.expect.commitmentHash, asset: other.expect.asset, bound: false };
+const otherRun = (entries) => run({ entries, utxos: [{ txid: other.tx.txid, vout: 0, value: 546, status: { confirmed: true } }], txs: [other.tx], k: priv(other) });
+r = await otherRun([otherEntry]);
+check(r.units === 0n && r.others.length === 1 && r.others[0].asset === other.expect.asset && r.others[0].units === BigInt(other.expect.amount) && r.sats === 0n, 'another token the set holds is counted as itself, and its output is not bitcoin');
+r = await otherRun([{ ...otherEntry, hash: 'ab'.repeat(32) }]);
+check(r.others.length === 0, 'another token at another commitment is not counted');
+r = await otherRun([{ ...otherEntry, asset: TAC_ASSET }]);
+check(r.others.length === 0 && r.units === 0n, 'another token the set holds as TAC is not counted as either');
+// The bitcoin at the address
+const plain = { txid: '11'.repeat(32), status: { confirmed: true }, vin: [{ witness: ['aa', 'bb'] }], vout: [] };
+r = await run({ entries: [entry], utxos: [{ txid: mine.tx.txid, vout: 0, value: 546, status: { confirmed: true } }, { txid: plain.txid, vout: 0, value: 5000, status: { confirmed: true } }, { txid: plain.txid, vout: 1, value: 700, status: { confirmed: false } }], txs: [mine.tx, plain] });
+check(r.sats === 5000n && r.units === BigInt(mine.expect.amount), 'bitcoin is what confirmed outputs with no note hold; a note\'s own output and an unconfirmed one are left out');
+r = await run({ entries: [], utxos: [{ txid: mine.tx.txid, vout: 0, value: 546, status: { confirmed: true } }, { txid: mine.tx.txid, vout: 3, value: 900, status: { confirmed: true } }], txs: [mine.tx] });
+check(r.sats === 900n, 'an output of a Tacit transaction that carries no note is bitcoin when the set is checked');
+r = await run({ entries: [], digest: '0x' + 'cd'.repeat(32), utxos: [{ txid: mine.tx.txid, vout: 3, value: 900, status: { confirmed: true } }, { txid: plain.txid, vout: 0, value: 5000, status: { confirmed: true } }], txs: [mine.tx, plain] });
+check(r.sats === 5000n, 'with no checked set, only a transaction that is not Tacit\'s counts as bitcoin');
+// A token's name, read from Bitcoin
+const etches = JSON.parse(readFileSync(new URL('./btc-etch.json', import.meta.url), 'utf8'));
+const TETH = '3cba71e1114af183cdeacc6b8457a474d17529fd28704480ca799d0d03126f34';
+const etchOf = async (path) => etches.find((x) => path === '/tx/' + x.txid);
+check(assetIdFor(etches[1].txid, 0) === TAC_ASSET && assetIdFor(etches[0].txid, 0) === TETH, 'a token\'s id is the hash of the output that made it');
+let names = await tokenNames({ tokens: [{ asset: TETH, etchTxid: etches[0].txid, etchVout: 0 }, { asset: TAC_ASSET, etchTxid: etches[1].txid, etchVout: 0 }], explorer: etchOf });
+check(names.length === 2 && names[0].ticker === 'tETH' && names[0].decimals === 8 && names[1].ticker === 'TAC' && names[1].decimals === 8, 'the name and decimals are read from the transaction that made the token');
+names = await tokenNames({ tokens: [{ asset: TETH, etchTxid: etches[1].txid, etchVout: 0 }, { asset: TETH, etchTxid: etches[0].txid, etchVout: 1 }], explorer: etchOf });
+check(names.length === 0, 'a token pointed at a transaction that did not make it has no name');
+names = await tokenNames({ tokens: [{ asset: TETH, etchTxid: etches[0].txid, etchVout: 0 }], explorer: async () => ({ ...etches[0], status: { confirmed: false } }) });
+check(names.length === 0, 'a name from an unconfirmed transaction is not taken');
 let threw = null;
 try { await run({ entries: [entry], utxos: Array.from({ length: MOST_OUTPUTS + 1 }, (_, i) => ({ txid: mine.tx.txid, vout: i })) }); } catch (e) { threw = e.name; }
 check(threw === 'TooMany', 'an address with too many outputs is refused, nothing counted');

@@ -13,7 +13,7 @@ import { makeEvmPoolWallet, CHAINS, POOL, ROUTER } from '../vendor/tacit-evm-poo
 // `spend`, `publish` or `makeNote`.
 import { makeChainWallet, worthOf } from '../vendor/dapp/tacit-chain-wallet.js';
 import { stretched } from './stretch.js';
-import { bitcoinTac, bitcoinAddress } from './btc-tac.js';
+import { bitcoinTac, bitcoinAddress, tokenNames, assetIdFor } from './btc-tac.js';
 import { CONFIDENTIAL_DEPLOYMENTS } from '../vendor/dapp/confidential-deployments.js';
 import { spentList } from './spent.js';
 import { chainSeed, chainLane } from '../vendor/dapp/tacit-chain-lane.js';
@@ -390,8 +390,29 @@ const methods = {
         return (await res.json()).result;
       },
     });
+    // Where each other token was made, as Tacit says it; kept only when it
+    // hashes to the token's own id. The name is read from Bitcoin after.
+    const others = [];
+    for (const o of r.others) {
+      try {
+        const res = await fetch(`https://api.tacit.finance/assets/${o.asset}?network=mainnet`);
+        const j = res.ok ? await res.json() : null;
+        if (j && typeof j.etch_txid === 'string' && assetIdFor(j.etch_txid, j.etch_vout) === o.asset)
+          others.push({ asset: o.asset, units: hex(o.units), notes: o.notes, etchTxid: j.etch_txid, etchVout: j.etch_vout });
+      } catch { /* left out */ }
+    }
     return { address: r.address, units: hex(r.units), notes: r.notes, unverified: hex(r.unverified), unverifiedNotes: r.unverifiedNotes,
-      unread: r.unread, attested: r.attested, height: r.height, ms: Math.round(now() - t) };
+      unread: r.unread, attested: r.attested, height: r.height, sats: hex(r.sats), others, unnamed: r.others.length - others.length,
+      ms: Math.round(now() - t) };
+  },
+
+  // THE NAMES OF THE OTHER TOKENS, READ FROM BITCOIN: `tokens` are the
+  // `others` above, `txs` the transactions that made them (the explorer's
+  // JSON text). A token whose transaction does not check out has no name.
+  async bitcoinTokenNames({ tokens, txs }) {
+    const byId = new Map(JSON.parse(txs).map((x) => [x.txid, x]));
+    const names = await tokenNames({ tokens, explorer: async (path) => byId.get(path.replace(/^\/tx\//, '')) });
+    return { names };
   },
 
   // THE POOL'S PUBLIC WRAP LOGS, READ AHEAD: the slot a Make

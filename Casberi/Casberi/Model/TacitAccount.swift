@@ -52,6 +52,12 @@ final class TacitAccount {
     }
 
     /// What a reading found. Public facts only: no key, no note.
+    struct BitcoinToken: Codable, Equatable, Identifiable {
+        let name: String
+        let amount: Double
+        var id: String { name }
+    }
+
     struct Reading: Codable, Equatable {
         let coSigner: String
         /// The address another Tacit account pays.
@@ -115,6 +121,12 @@ final class TacitAccount {
         /// here, so it is never part of `privateTACAll`, which Send spends.
         /// nil when it was not read.
         var bitcoinTAC: Double? = nil
+        /// The bitcoin at the key's own Bitcoin address, in outputs that
+        /// carry no Tacit note. Read, never moved. nil when not read.
+        var bitcoinBTC: Double? = nil
+        /// Other Tacit tokens the key holds on Bitcoin, each named by the
+        /// transaction that made it. Amounts only: none has a price to trust.
+        var bitcoinTokens: [BitcoinToken]? = nil
 
         /// **TACIT'S RATE, WHAT IT EARNED:** the share price now
         /// against the oldest mark at least a day old, a year's worth. A
@@ -258,7 +270,11 @@ final class TacitAccount {
         #if DEBUG
         // `-tacitBitcoinSample 40`: TAC on Bitcoin on the demo, nothing read.
         let onBitcoin = UserDefaults.standard.double(forKey: "tacitBitcoinSample")
-        if onBitcoin > 0 { var r = demoReading; r.bitcoinTAC = onBitcoin; return r }
+        if onBitcoin > 0 {
+            var r = demoReading
+            r.bitcoinTAC = onBitcoin; r.bitcoinBTC = 0.0021; r.bitcoinTokens = [.init(name: "tETH", amount: 0.05)]
+            return r
+        }
         #endif
         return demoReading
     }
@@ -494,13 +510,19 @@ final class TacitAccount {
         return tac * tacPrice
     }
 
+    /// The bitcoin at the key's address in dollars; nil when none or unpriced.
+    var bitcoinBtcUSD: Double? {
+        guard let btc = reading?.bitcoinBTC, btc > 0, let price = coinPrice("btc") else { return nil }
+        return btc * price
+    }
+
     /// The account's PRIVATE money in dollars, what the Wallet's Private
     /// total counts: private ETH and private TAC, and what Starfish holds. Public TAC is left out: it
     /// is in your co-signer's own wallet. nil when nothing held has a price.
     var privateUSD: Double? {
         let starfish = TacitStarfish.shared.countedUSD
-        guard reading != nil, usd != nil || privateTacUSD != nil || bitcoinTacUSD != nil || farmUSD != nil || starfish != nil else { return nil }
-        return (starfish ?? 0) + (usd ?? 0) + (privateTacUSD ?? 0) + (bitcoinTacUSD ?? 0) + (farmUSD ?? 0) + (reading?.defiOthers.compactMap { usd(coin: $0.name, $0.amount) }.reduce(0, +) ?? 0)
+        guard reading != nil, usd != nil || privateTacUSD != nil || bitcoinTacUSD != nil || bitcoinBtcUSD != nil || farmUSD != nil || starfish != nil else { return nil }
+        return (starfish ?? 0) + (usd ?? 0) + (privateTacUSD ?? 0) + (bitcoinTacUSD ?? 0) + (bitcoinBtcUSD ?? 0) + (farmUSD ?? 0) + (reading?.defiOthers.compactMap { usd(coin: $0.name, $0.amount) }.reduce(0, +) ?? 0)
     }
 
     /// A DeFi pool coin in dollars: Tacit's USD, USDC and USDT at a dollar,
@@ -650,6 +672,8 @@ final class TacitAccount {
                           farmed: reading.farmed, rateMarks: reading.rateMarks)
         reading.accountTAC = prior?.accountTAC
         reading.bitcoinTAC = prior?.bitcoinTAC
+        reading.bitcoinBTC = prior?.bitcoinBTC
+        reading.bitcoinTokens = prior?.bitcoinTokens
         keep(reading)
         missed = []
         // Public TAC on both keys, the prices, the Tacit chain and the
@@ -679,7 +703,9 @@ final class TacitAccount {
             }
             group.addTask { @MainActor in await self.readFarms() }
             group.addTask { @MainActor in
-                if let tac = await TacitPocket.bitcoinTAC() { self.update(me) { $0.bitcoinTAC = tac } }
+                if let side = await TacitPocket.bitcoinSide() {
+                    self.update(me) { $0.bitcoinTAC = side.tac; $0.bitcoinBTC = side.btc; $0.bitcoinTokens = side.tokens }
+                }
             }
         }
         livePhase = .open
