@@ -341,9 +341,10 @@ grep -q '} else if source == "All", !heroShown {' "$FEED" \
   || { echo "✗ Home draws its empty day under a hero again — two boxes"; exit 1; }
 grep -qE 'coverThing.isLive \{ ledeListRow\(coverThing\) \}|if let cover, cover.isLive \{ ledeListRow\(cover\) \}' "$FEED" \
   && { echo "✗ a cover is drawn inside a day section again — under its header, at a second height"; exit 1; }
-# A quiet head yields to the cover only where a cover can stand.
-grep -q 'let quiet = head?.quietLine != nil && Shape(source: source).carriesCover' "$FEED" \
-  || { echo "✗ a quiet head in a shape with no cover path leaves the room with no lead again"; exit 1; }
+# The room head is deleted, so no quiet head is left to yield to the cover.
+# It must not come back by the old line without its guard coming back too.
+grep -q 'head?.quietLine' "$FEED" \
+  && { echo "✗ a room head's quiet line is read again — the head was deleted, and its cover guard with it"; exit 1; }
 # A SUPPRESSION TERM IS NOT A HEAD. `rosterAccounts` belongs in every
 # gate that picks a head card — it is why a social room draws no topic map, no
 # mosaic, no distribution and no density grid — and it draws NOTHING itself, so
