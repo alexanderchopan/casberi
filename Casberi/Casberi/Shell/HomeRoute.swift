@@ -62,11 +62,6 @@ final class HomeRoute {
         /// It was two sheets under the Data tray.
         case reach
         case bridge(BridgeRouter.Destination)
-        /// A tag's project view — the same screen the feed's Themes treemap
-        /// opens. Pushed by an Ask answer's ProjectTile and the "open work"
-        /// navigate intent, so a tag named from the composer lands where a
-        /// treemap tap lands.
-        case project(String)
         /// Walletbeat's full directory.
         ///
         /// Its own node so the ROOM can reach it in one push. An earlier ruling already said that a

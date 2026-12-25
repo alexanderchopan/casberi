@@ -40,9 +40,8 @@ HAPTICS="Casberi/Casberi/Design/Haptics.swift"
 FEED_DIR="$(mktemp -d)"
 FEED="$FEED_DIR/FeedScreen.swift"
 cat Casberi/Casberi/Screens/FeedScreen.swift Casberi/Casberi/Screens/FeedScreen+*.swift > "$FEED"
-FLOOR="Casberi/Casberi/Screens/CorpusFloor.swift"
 MARK="Casberi/Casberi/Design/CasberiMark.swift"
-for f in "$SEAM" "$DIVIDER" "$CHROME" "$HAPTICS" "$FEED" "$FLOOR" "$MARK"; do
+for f in "$SEAM" "$DIVIDER" "$CHROME" "$HAPTICS" "$FEED" "$MARK"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
@@ -236,74 +235,5 @@ pour_i=$(intensity_of pour)
   || { echo "✗ could not read the seam/pour intensities — the grammar's shape changed"; exit 1; }
 awk -v s="$seam_i" -v p="$pour_i" 'BEGIN { exit !(s < p) }' \
   || { echo "✗ the seam ($seam_i) is not lighter than the pour ($pour_i) — a passive crossing may not outweigh an event"; exit 1; }
-
-# --- drift guard: the floor's mark ---------------------------------------------
-# `CasberiMarkShape` existed with ZERO callers for two months (its screen
-# was cut and took its one call site with it). A guard here, because that is
-# exactly how it went dead the first time.
-grep -q 'CasberiMarkShape()' "$FLOOR" \
-  || { echo "✗ the floor no longer draws the mark's outline — the draw-on is gone"; exit 1; }
-grep -q 'struct CasberiMarkShape' "$MARK" \
-  || { echo "✗ CasberiMarkShape is gone — the floor's draw-on cannot compile"; exit 1; }
-grep -q 'CorpusFloor(oldest:' "$FEED" \
-  || { echo "✗ the feed no longer draws the floor — the line went with it"; exit 1; }
-# Both halves, or it is an outline octopus rather than the app's mark.
-grep -q 'trim(from: 0, to: drawn ? 1 : 0)' "$FLOOR" \
-  || { echo "✗ the outline no longer trims — it appears instead of drawing"; exit 1; }
-grep -q 'CasberiAppIcon(size:' "$FLOOR" \
-  || { echo "✗ the drawing never settles into the real mark"; exit 1; }
-# THE USE, NOT THE DECLARATION. Both of these first shipped as a grep for the
-# identifier, and both survived a mutation that deleted the line doing the work
-# while leaving the identifier sitting there (the `@Environment` property, the
-# `.trim` modifier). A guard that a mutation walks through is not a guard.
-arrive=$(awk '/private func arrive\(\)/,/^    }$/' "$FLOOR")
-[[ -n "$arrive" ]] || { echo "✗ could not find CorpusFloor.arrive()"; exit 1; }
-echo "$arrive" | grep -q 'guard !reduceMotion else { drawn = true; settled = true; return }' \
-  || { echo "✗ the floor's draw-on ignores Reduce Motion — it performs where the person asked it not to"; exit 1; }
-echo "$arrive" | grep -q 'withAnimation(DS.Motion.draw) { drawn = true }' \
-  || { echo "✗ the outline is no longer ANIMATED on — the trim jumps to 1 and the mark appears"; exit 1; }
-echo "$arrive" | grep -q 'withAnimation(DS.Motion.slip) { settled = true }' \
-  || { echo "✗ the settle is no longer animated — the outline cuts to the solid mark"; exit 1; }
-
-# THE OUTLINE MUST END AS THE MARK IT DRAWS. `CasberiMarkShape` took
-# the three-arm small cut for two months with no caller to notice; the floor
-# draws at a rung where `CasberiMark` paints FIVE, so the settle grew two limbs.
-# Derived from the two numbers rather than asserted as a string, so a change to
-# either rung re-answers the question instead of going stale.
-grep -q 'fileprivate static var silhouette: Path { fullCut.body }' "$MARK" \
-  || { echo "✗ the drawn-on outline is not the full cut's silhouette — it changes shape at the settle"; exit 1; }
-cut_at=$(grep -o 'static let smallCutBelow: CGFloat = [0-9.]*' "$MARK" | grep -o '[0-9.]*$')
-floor_rung=$(grep -o 'private static let size = DS.Mark.[a-z]*' "$FLOOR" | sed 's/.*DS.Mark.//')
-# A rung may name another rung (`tile` is `Face.seat` now):
-# follow one reference to its number.
-floor_rhs=$(grep -o "static let $floor_rung: CGFloat = [A-Za-z0-9_.]*" Casberi/Casberi/Design/DesignTokens.swift \
-  | head -1 | sed 's/.*= //')
-case "$floor_rhs" in
-  ''|*[!0-9.]*)
-    floor_ref=${floor_rhs##*.}
-    floor_pt=$(grep -o "static let $floor_ref: CGFloat = [0-9.]*" Casberi/Casberi/Design/DesignTokens.swift \
-      | head -1 | grep -o '[0-9.]*$');;
-  *) floor_pt=$floor_rhs;;
-esac
-[[ -n "$cut_at" && -n "$floor_pt" ]] \
-  || { echo "✗ could not read smallCutBelow ($cut_at) or the floor's rung $floor_rung ($floor_pt)"; exit 1; }
-awk -v f="$floor_pt" -v c="$cut_at" 'BEGIN { exit !(f >= c) }' \
-  || { echo "✗ the floor draws at ${floor_pt}pt, under smallCutBelow (${cut_at}) — the solid mark takes the SMALL cut there, so the full-arm outline now loses two arms at the settle instead of gaining them"; exit 1; }
-# The age gate is what makes this honest at all: a floor on a young corpus reads
-# as an empty-state apology, and now it would perform on the way.
-floor=$(awk '/func corpusFloorSection\(/,/^    }$/' "$FEED")
-echo "$floor" | grep -q 'live.count >= 8' \
-  || { echo "✗ the floor's row minimum is gone — it fires on a corpus with no history"; exit 1; }
-echo "$floor" | grep -q '7 \* 86_400' \
-  || { echo "✗ the floor's age minimum is gone — 'this is where it starts · today'"; exit 1; }
-echo "$floor" | grep -q 'filter(\\.isLive)' \
-  || { echo "✗ the floor reads capturedAt off a derived array without an isLive filter (the build-150 class)"; exit 1; }
-# NOT OVER A `Show older` DOOR. The window draws 30 rows and a door
-# to the rest, and this section renders below that door — so without the gate
-# the feed claims a start date under a button holding the other 122 days, with
-# the app's mark drawn over it. `olderRow`'s own doc already states the rule for
-# `caughtUpFooter`; this is the same claim at the other end of the feed.
-echo "$floor" | grep -q '!memo.windowHasMore' \
-  || { echo "✗ the floor draws while 'Show older' is on screen — 'this is where it starts' over a door to the rest of the corpus"; exit 1; }
 
 echo "✓ feed-seam-selftest passed"

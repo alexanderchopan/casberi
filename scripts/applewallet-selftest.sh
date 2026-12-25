@@ -224,12 +224,6 @@ grep -q 'reconcileSilences' "$BRIDGE" \
 grep -q 'pendingFloor(context: context)' "$BRIDGE" \
   || { echo "✗ the read window no longer follows the oldest pending row — a long hold is stranded again"; exit 1; }
 
-# The spend ask reads the declared set, never a hand-typed source list.
-grep -q 'Corpus.cardSpendSources' "Casberi/Casberi/Model/KeptAskComposers.swift" \
-  || { echo "✗ the spend ask no longer reads Corpus.cardSpendSources"; exit 1; }
-grep -q 'row.tags.contains("Refund")' "Casberi/Casberi/Model/KeptAskComposers.swift" \
-  || { echo "✗ the money-flow card total no longer subtracts refunds — every refund would read as money spent"; exit 1; }
-
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 

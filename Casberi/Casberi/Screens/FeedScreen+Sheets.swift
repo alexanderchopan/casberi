@@ -250,7 +250,7 @@ extension FeedScreen {
             // different cause.
             ThingSheetView(thing: thing)
         case .token(let route):
-            TokenQuickSheet(route: route)
+            TokenQuickSheet(route: route, open: { feedSheet = .thing($0, walk: .none) })
         case .walletToken(let symbol):
             if let position = portfolioUnhidden?.positions.first(where: { $0.symbol == symbol }) {
                 WalletTokenSheet(position: position, move: { draft in

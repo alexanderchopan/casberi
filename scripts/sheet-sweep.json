@@ -1084,21 +1084,6 @@
   },
   {
    "covers": [
-    "Screens/AccountScreen.swift:detail#data",
-    "Screens/AccountScreen.swift:detail#notifications",
-    "Screens/AccountScreen.swift:detail#licenses",
-    "Screens/AccountScreen.swift:languageOpen"
-   ],
-   "why": "on the phone a setting is a page pushed beside Sources (AccountScreen.open, SettingsHome.bandSearches), never a sheet; these rise only on the iPad outside a sheet"
-  },
-  {
-   "covers": [
-    "Shell/MainSurface.swift:route.sheet#node.project"
-   ],
-   "why": "its one door is a circle on Find's source map (`genProjectTap`), which the sweep does not search; the composer's `show <topic>` cannot reach it, since it parses with no tags"
-  },
-  {
-   "covers": [
     "Screens/FeedScreen+Sheets.swift:feedSheet#nftPicks"
    ],
    "why": "both Choose collections controls hide while DemoMode.isActive, and the sweep runs in the demo"

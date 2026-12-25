@@ -43,7 +43,7 @@ cd "$(dirname "$0")/.."
 ORDER="Casberi/Casberi/Model/CategoryOrder.swift"
 MAIN="Casberi/Casberi/Shell/MainSurface.swift"
 SHEET="Casberi/Casberi/Screens/CategoryOrderSheet.swift"
-SETTINGS="Casberi/Casberi/Screens/AccountScreen.swift"
+SETTINGS="Casberi/Casberi/Screens/HomeAddSettings.swift"
 CHROME="Casberi/Casberi/Shell/ShellChrome.swift"
 CATALOG="Casberi/Casberi/Model/BridgeCatalog.swift"
 for f in "$ORDER" "$MAIN" "$SHEET" "$SETTINGS" "$CHROME" "$CATALOG"; do

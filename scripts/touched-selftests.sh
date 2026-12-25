@@ -80,10 +80,10 @@ if [[ "${1:-}" == --self-test ]]; then
     && print "  ✓ TOUCHED_SLOW moves the line" \
     || { print "  ✗ TOUCHED_SLOW does not move the line"; bad=1; }
   rm -rf "${d:?}"; DUR="${TOUCHED_DUR_DIR:-${VERIFY_CACHE_DIR:-$HOME/Library/Caches/casberi-verify/harness}/durations}"
-  got=("${(@f)$(select_for Casberi/Casberi/Screens/CorpusFloor.swift)}")
+  got=("${(@f)$(select_for Casberi/Casberi/Design/CasberiMark.swift)}")
   (( ${got[(Ie)scripts/feed-seam-selftest.sh]} )) \
     && print "  ✓ a staged source selects the self-test that reads it" \
-    || { print "  ✗ CorpusFloor.swift did not select feed-seam-selftest.sh: ${got[*]}"; bad=1; }
+    || { print "  ✗ CasberiMark.swift did not select feed-seam-selftest.sh: ${got[*]}"; bad=1; }
   got=("${(@f)$(select_for scripts/dock-selftest.sh)}")
   (( ${got[(Ie)scripts/dock-selftest.sh]} )) \
     && print "  ✓ a staged self-test selects itself" \

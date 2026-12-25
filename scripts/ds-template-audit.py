@@ -122,11 +122,6 @@ EXEMPT = {
     #    those sessions land.
     "Screens/ShapedRows.swift": (2, "feed rows — being rewritten by another session"),
     "Shell/DockFolderRow.swift": (2, "the dock, a user-protected differentiator: nothing about it changes here"),
-    # ── A real pill, kept on a stated reason and OWED.
-    "GenUI/GenRenderer.swift": (3, "a distribution bar's clip is a drawing; the Suggest element's "
-                                   "Review word and the approval card's Approve/Deny are model-emitted DISPLAY forms with no "
-                                   "action (a later pass kept GenUI kinds) — owed: whether an inert verb shape may render at all is a "
-                                   "honesty-rule ruling, not a shape swap"),
 }
 
 # ── D. A Button pressed by nothing ─────────────────────────────────
@@ -150,7 +145,6 @@ EXEMPT_TINT = {
     "Screens/WalletRow.swift": (1, "the sparkline's dots"),
     "Design/DSChatBubble.swift": (1, "your message's fill, as Messages draws it: a side "
                                      "of the conversation, not a pick, a state or a verb"),
-    "GenUI/GenRenderer.swift": (3, "a model-emitted bar's segments and a step's next dot — charts"),
 }
 
 

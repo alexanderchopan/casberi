@@ -40,9 +40,8 @@ GLYPH="Casberi/Casberi/Design/KindGlyph.swift"
 ROW="Casberi/Casberi/Screens/WalletRow.swift"
 HISTORY="Casberi/Casberi/Screens/WalletHistoryScreen.swift"
 BOOK="Casberi/Casberi/Screens/AddressBookViews.swift"
-ASKS="Casberi/Casberi/Model/KeptAskComposers.swift"
 
-for f in "$MARK" "$APPROVALS" "$INGEST" "$GLYPH" "$ROW" "$HISTORY" "$BOOK" "$ASKS"; do
+for f in "$MARK" "$APPROVALS" "$INGEST" "$GLYPH" "$ROW" "$HISTORY" "$BOOK"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
@@ -118,13 +117,6 @@ guard "the wallet history screen asks for the action mark" "$HISTORY" \
   'WalletActionMark\.action\('
 guard "an address's own history asks for it too" "$BOOK" \
   'WalletActionMark\.action\('
-
-# The reader whose vocabulary this ruling widened. `activityRows` used to
-# accept any non-empty direction and print everything that was not "received"
-# as "Sent" — which for a mint is a wrong verb, an empty amount and no
-# counterparty.
-guard "the gen-UI activity rows gate on the two DIRECTIONAL values" "$ASKS" \
-  'dir == WalletActionMark\.sent \|\| dir == WalletActionMark\.received'
 
 # NEGATIVES, over the comment-stripped copy.
 # The hues are FIXED hexes from the kind palette, never `DS.confirm`/

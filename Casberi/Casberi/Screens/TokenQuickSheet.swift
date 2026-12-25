@@ -51,91 +51,60 @@ struct TokenQuickRoute: Identifiable, Equatable {
     }
 }
 
+/// A token you don't hold, on the held token's page: the same mark and name
+/// from the left, the same chart, the wallets that hold it where a holding's
+/// places stand. No figure and no verbs, because none of it is yours to move.
 struct TokenQuickSheet: View {
     let route: TokenQuickRoute
-    @Environment(\.modelContext) private var modelContext
-    @Environment(BridgeStore.self) private var store
+    var open: (Thing) -> Void = { _ in }
     /// Resolved identity, live from the same search that powers watching.
     @State private var resolved: TokenWatch.Resolved?
-    @State private var watchedTitle: String?
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                DSSheetHead(disc: {
-                    BridgeIcon(name: TokenWatch.source, size: DS.Face.shelf, circular: true)
-                },
-                            lead: String(localized: "Token"),
-                            title: headerTitle)
-                TokenChartView(chain: route.chain, address: route.address) {
-                    // No pool anywhere (dead/illiquid) — say so; the door out
-                    // is the explorer link, honestly labeled.
-                    if let url = URL(string: "https://dexscreener.com/\(route.chain)/\(route.address)") {
-                        // A door row, not a plate.
-                        Link(destination: url) {
-                            DSDoorRowLabel(icon: "arrow.up.right",
-                                           title: Text("No live price for this token — view on Dexscreener"))
-                        }
-                        .buttonStyle(RowPress())
-                        .dsHover()
-                    }
-                }
-                // No top padding: the head block's own bottom inset is the gap.
-                .padding(.horizontal, DS.Space.s4)
-                heldInSection
-            }
-            .padding(.bottom, DS.Space.s6)
+        TokenPage(symbol: symbol ?? "",
+                  title: symbol ?? AddressTail.short(route.address),
+                  figure: "",
+                  line: "",
+                  route: "\(route.chain):\(route.address)",
+                  accounts: Set(route.holders.map { $0.address.lowercased() }),
+                  verbs: [],
+                  unpriced: AnyView(unpricedDoor),
+                  open: open) {
+            heldInSection
         }
-        .scrollIndicators(.hidden)
-        // No wash: Tokens' mark is a near-black chart-on-black tile by
-        // deliberate ruling (`AppIconTile.brandHue`'s own comment — "a
-        // gold/green wash fought the chart's own red"), which is permanent
-        // rather than a placeholder, unlike a hueless keyed bridge that might
-        // rebrand. `DS.washHue(for: "Tokens")` has therefore always nil'd, so
-        // the pour-in animation this sheet carried (`washPoured`, an
-        // `onAppear` delay+offset) never once ran — removed rather than kept
-        // as permanently-dead code (found auditing the pour rules, 2026-08-24;
-        // the same wordless-ink treatment `GrokSetupScreen` describes for its
-        // own pure-black mark applies here too, this sheet just has no
-        // variable `name` to call `bridgeSetupWash(name:)` with).
-        .dsInk()
-        .dsReadSheet()
         .task {
             // The address IS the query — but the SAME address can be a
             // different token on another chain (the OP-stack WETH predeploy,
             // bridged deployments), so only the hit on this cell's own chain
-            // counts. No chain match → no identity and no Watch verb; the
-            // chart still draws (honest: we know the route, not the name).
+            // counts. No chain match → no identity; the chart still draws
+            // (honest: we know the route, not the name).
             resolved = await TokenWatch.search(route.address)
                 .first { $0.id == route.id }
         }
     }
 
-    private var shortAddress: String { WalletStore.shortAddress(route.address) }
+    /// The ticker the holding carried in, else the live resolve's. A native
+    /// coin charts through its wrapped token, so the ETH you tapped keeps
+    /// its name and never reads WETH.
+    private var symbol: String? { route.symbol ?? resolved?.symbol }
 
-    /// A live resolve gives us `Name · $SYMBOL`; before it lands we still
-    /// show the ticker the holding carried in; only a token with neither
-    /// (no cell symbol, unresolved) falls back to the short address.
-    private var headerTitle: String {
-        // A native coin charts through its wrapped token: the
-        // ETH you tapped keeps its name, never "Wrapped Ether · $WETH".
-        if let resolved, route.symbol.map({ $0.caseInsensitiveCompare(resolved.symbol) == .orderedSame }) ?? true {
-            return "\(resolved.name) · $\(resolved.symbol)"
+    /// No pool anywhere (dead or illiquid): say so, with the one door out.
+    @ViewBuilder private var unpricedDoor: some View {
+        if let url = URL(string: "https://dexscreener.com/\(route.chain)/\(route.address)") {
+            Link(destination: url) {
+                DSDoorRowLabel(icon: "arrow.up.right",
+                               title: Text("No live price for this token — view on Dexscreener"))
+            }
+            .buttonStyle(RowPress())
+            .dsHover()
         }
-        if let symbol = route.symbol { return "$\(symbol)" }
-        return shortAddress
     }
 
-    /// "Held in" — which watched wallets hold this token, in their own face
-    /// colors (2026-07-21). Only with MORE THAN ONE holder: naming
-    /// the single wallet a position sits in says nothing the screen you tapped
-    /// from didn't already say.
+    /// "Held in": which watched wallets hold this token, in their own face
+    /// colors. Only with more than one holder: naming the single wallet a
+    /// position sits in says nothing the screen you tapped from didn't.
     @ViewBuilder private var heldInSection: some View {
         if route.holders.count > 1 {
-            // The room's shared row anatomy — same face mark, same
-            // rounded title, same trailing money as the wallet feed's own
-            // rows, so a holding read here and a holding read there are
-            // visibly the same kind of statement.
             VStack(alignment: .leading, spacing: DS.Space.s1) {
                 WalletSectionLabel(title: String(localized: "Held in"))
                 ForEach(route.holders) { holder in
@@ -144,9 +113,7 @@ struct TokenQuickSheet: View {
                     }
                 }
             }
-            .padding(.horizontal, DS.Space.s4)
             .padding(.top, DS.Space.s6)
         }
     }
-
 }

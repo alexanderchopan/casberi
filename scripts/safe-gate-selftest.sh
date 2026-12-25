@@ -6,7 +6,6 @@
 #   Casberi/Casberi/Model/SafeServiceGate.swift
 #   Casberi/Casberi/Model/SafeBridge.swift
 #   Casberi/Casberi/Model/SafeSigner.swift
-#   Casberi/Casberi/Model/SafeAsk.swift
 #   Casberi/Casberi/Model/AddressKind.swift
 #   Casberi/Casberi/Screens/SafeScreen.swift
 #
@@ -26,7 +25,6 @@ LEDGER="Casberi/Casberi/Model/SafeServiceLedger.swift"
 GATE="Casberi/Casberi/Model/SafeServiceGate.swift"
 BRIDGE="Casberi/Casberi/Model/SafeBridge.swift"
 SIGNER="Casberi/Casberi/Model/SafeSigner.swift"
-ASK="Casberi/Casberi/Model/SafeAsk.swift"
 KIND="Casberi/Casberi/Model/AddressKind.swift"
 
 # A Safe settings change is named by the move, never the moment:
@@ -42,7 +40,7 @@ grep -q 'thing.sourceRef?.hasPrefix("wallet:safeconfig:") != true' Casberi/Casbe
 grep -q 'if YourAccountExport.isExported(owner, for: safe) { return String(localized: "your exported key") }' "$BRIDGE" \
   || { echo "✗ a key you exported reads as a stranger's tail in a Safe owner change"; exit 1; }
 SCREEN="Casberi/Casberi/Screens/SafeScreen.swift"
-for f in "$LEDGER" "$GATE" "$BRIDGE" "$SIGNER" "$ASK" "$KIND" "$SCREEN"; do
+for f in "$LEDGER" "$GATE" "$BRIDGE" "$SIGNER" "$KIND" "$SCREEN"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
@@ -55,7 +53,7 @@ trap 'rm -rf "$TMP"' EXIT
 # SIGPIPEs the `sed` feeding it and fails a check that matched.
 strip() { local out="$TMP/${1:t}"; [[ -f "$out" ]] || sed -E 's://.*$::' "$1" > "$out"; print -r -- "$out"; }
 
-B=$(strip "$BRIDGE"); S=$(strip "$SIGNER"); A=$(strip "$ASK"); K=$(strip "$KIND"); P=$(strip "$SCREEN")
+B=$(strip "$BRIDGE"); S=$(strip "$SIGNER"); K=$(strip "$KIND"); P=$(strip "$SCREEN")
 
 # Every tx-service GET goes through the gate. A direct `IngestSupport.getJSON`
 # against `baseURL(` is a read whose 429 becomes nil again.
@@ -76,9 +74,6 @@ grep -qF 'lastResult = .says(Self.throttledLine' "$P" \
 grep -qF 'case .answered: return .landed(added)' "$B" \
   || { echo "✗ syncNow no longer asks the gate whether the pass answered before reporting landed"; exit 1; }
 
-# The ask checks the pass before saying "none" or "nothing pending".
-grep -qF 'if total == 0, let refused = Self.refusedSentence(health)' "$A" \
-  || { echo "✗ SafeAsk can say 'No Safe accounts detected' over a refused pass"; exit 1; }
 
 # The address book does not file a contract while Safe's answer is unknown.
 grep -qF 'guard isSafe != nil else { return }' "$K" \

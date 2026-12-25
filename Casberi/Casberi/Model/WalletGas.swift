@@ -94,24 +94,6 @@ enum WalletGas {
         }
     }
 
-    /// The sponsored running total across the given addresses, in USD — nil
-    /// when nobody has been sponsored, so the ask can stay silent rather than
-    /// print "$0 sponsored" at everyone who has never used a paymaster.
-    @MainActor
-    static func sponsoredUSD(addresses: [String]) async -> Double? {
-        var sum = 0.0
-        var any = false
-        for address in addresses {
-            for network in WalletChainStore.allNetworkIDs {
-                let amount = UserDefaults.standard.double(forKey: sponsoredKey(network, address))
-                guard amount > 0, let price = await nativePrice(network: network) else { continue }
-                sum += amount * price
-                any = true
-            }
-        }
-        return any ? sum : nil
-    }
-
     /// The running total for one watched address, per chain's native symbol
     /// — empty for a wallet that hasn't initiated anything since being
     /// watched (never a fabricated zero row for a chain with no story).

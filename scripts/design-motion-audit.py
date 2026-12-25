@@ -92,15 +92,6 @@ KNOWN_EXEMPT = {
     # (2026-12-05). Its `scaleEffect` reads the window's size, not data: it is
     # layout, and an entrance on it would animate the entire app in.
     "PadLayout.swift:PadPhoneColumn": "the iPad's whole-shell scale; layout, not a drawing",
-    # DialFigure's entrance is real and lives one struct UP: `FigureView` owns
-    # the one `paint` clock (with the Reduce Motion collapse the first check
-    # demands) and hands it down as `ring`/`sweep`; DialFigure gates each
-    # mark's opacity on the sweep reaching its own hour — that IS the radar
-    # sweep. A second entrance state inside the child would put two clocks on
-    # one figure, the double-deal TileRain's "ONE gesture deals ONE shower"
-    # lesson forbids. The audit cannot follow a value across a struct
-    # boundary, so: a conscious ruling, not a snooze.
-    "AgentPanelGrid.swift:DialFigure": "entrance is FigureView's shared clock, passed as t",
     # `size * 0.3` on the state badge is a FIXED proportion of the mark's own
     # size parameter, not a magnitude read off data — the same shape
     # `WalletFace`'s identicon blobs already draw (`d * 0.5`, `d * 0.42`),

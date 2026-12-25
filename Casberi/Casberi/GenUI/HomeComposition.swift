@@ -17,28 +17,6 @@ enum HomeComposition {
         let things: [Thing]
     }
 
-    /// Until tags form, the map speaks in APPS: real things clustered by
-    /// source (min 2, "You" included). Honest for a fresh corpus — bridge
-    /// things arrive untagged, and a real user's Home earned no map at all.
-    static func sourceClusters(things: [Thing]) -> [Cluster] {
-        var buckets: [String: [Thing]] = [:]
-        // `where thing.isLive` — this is called from a view body with a
-        // caller-derived array, so a delete can land between the derive and
-        // this loop. Guarding the SHARED helper covers every caller, which is
-        // the half of corollary 2 that was written down and never enforced.
-        for thing in things where thing.isLive {
-            buckets[thing.source, default: []].append(thing)
-        }
-        return buckets
-            .filter { $0.value.count >= 2 }
-            .map { Cluster(name: $0.key, things: $0.value) }
-            .sorted {
-                $0.things.count != $1.things.count
-                    ? $0.things.count > $1.things.count
-                    : $0.name < $1.name
-            }
-    }
-
     /// THE TAGS A THEME IS NEVER MADE OF (2026-08-14).
     ///
     /// A theme is what your corpus is ABOUT. Until this date the only tags

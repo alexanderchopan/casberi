@@ -12,7 +12,7 @@ What it inventories, from `Casberi/Casberi/**/*.swift`:
 
   * every `.sheet(`, `.fullScreenCover(`, `.dsOneSheet(` and
     `DSOneSheet(route:` site, keyed
-    `<file>:<binding>` (`Screens/AccountScreen.swift:languageOpen`); a binding
+    `<file>:<binding>` (`Screens/ThingStage.swift:sharing`); a binding
     a file presents twice is `<binding>@2`.
   * a site whose item is a ROUTE ENUM is one key per case
     (`Screens/FeedScreen.swift:feedSheet#walletTokens`), so a case added to a
@@ -272,9 +272,9 @@ def self_test():
     a_key = manifest["entries"][0]["covers"][0]
     cases = [
         # A new sheet in the code with no entry.
-        ("code", "Screens/AccountScreen.swift", ".sheet(isPresented: $languageOpen)",
-         ".sheet(isPresented: $sweepProbe) { EmptyView() }\n        .sheet(isPresented: $languageOpen)",
-         "AccountScreen.swift:sweepProbe: a sheet the sweep never opens"),
+        ("code", "Screens/ThingStage.swift", ".sheet(isPresented: $sharing)",
+         ".sheet(isPresented: $sweepProbe) { EmptyView() }\n            .sheet(isPresented: $sharing)",
+         "ThingStage.swift:sweepProbe: a sheet the sweep never opens"),
         # A new case on a router.
         ("code", "Screens/ContactsPage.swift", "case newContact\n",
          "case newContact\n    case sweepProbe\n", "ContactsPage.swift:sheet#sweepProbe"),

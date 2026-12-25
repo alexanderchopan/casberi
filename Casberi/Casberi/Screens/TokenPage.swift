@@ -6,8 +6,9 @@ import SwiftUI
 /// token pages could be improved"; of three mocked, "Verbs at the foot").**
 /// What it is worth leads, then how much of it and where, its price, the
 /// places it is in, what it last did; its verbs are your replies at the
-/// foot, where the thumb is. A public token (`WalletTokenSheet`) and every
-/// other holding (`WalletHoldingSheet`) compose this one page.
+/// foot, where the thumb is. A public token (`WalletTokenSheet`), every
+/// other holding (`WalletHoldingSheet`) and a token you don't hold
+/// (`TokenQuickSheet`) compose this one page.
 struct TokenPage<Places: View>: View {
     struct Verb: Identifiable {
         let word: String
@@ -28,6 +29,10 @@ struct TokenPage<Places: View>: View {
     /// ("Ethereum · Railgun") are its own. Nil for a public token.
     var within: String?
     let verbs: [Verb]
+    /// What stands where the chart would when nothing prices this contract:
+    /// a token you don't hold has no figure either, so a bare name would be
+    /// a dead end. A held token draws nothing there.
+    var unpriced: AnyView? = nil
     let open: (Thing) -> Void
     @ViewBuilder let places: () -> Places
 
@@ -68,13 +73,16 @@ struct TokenPage<Places: View>: View {
                             .minimumScaleFactor(0.7)
                             .accessibilityAddTraits(.isHeader)
                     }
-                    Text(verbatim: figure)
-                        .dsText(.price64)
-                        .foregroundStyle(DS.textPrimary)
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                        .padding(.top, DS.Space.s3)
+                    // A token you don't hold has no worth to lead with.
+                    if !figure.isEmpty {
+                        Text(verbatim: figure)
+                            .dsText(.price64)
+                            .foregroundStyle(DS.textPrimary)
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
+                            .padding(.top, DS.Space.s3)
+                    }
                     if !line.isEmpty {
                         // Whole facts to a line, no loose dot (`DSFactLines`).
                         DSFactLines(line)
@@ -107,7 +115,7 @@ struct TokenPage<Places: View>: View {
         if YourAccountOrder.isDollarSymbol(symbol) {
             EmptyView()
         } else if !DemoMode.isActive, let route, let r = TokenQuickRoute.from(sentinel: "@token:\(route)") {
-            TokenChartView(chain: r.chain, address: r.address) { EmptyView() }.withRangesBelow()
+            TokenChartView(chain: r.chain, address: r.address) { unpriced ?? AnyView(EmptyView()) }.withRangesBelow()
         } else if let coin {
             TokenChartView(memoryKey: "watch.range.\(coin)",
                            fetch: { (range: TokenRange) in

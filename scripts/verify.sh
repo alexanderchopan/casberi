@@ -2004,23 +2004,6 @@ harness "Category fold self-test" "category fold self-test" "scripts/category-fo
 # (2026-08-29) — reconcile, rank, and the store's own idempotence.
 harness "Category order self-test" "category order self-test" "scripts/category-order-selftest.sh" "the category order self-test failed — see $OUT/category-order-selftest.log"
 
-# The deterministic figure above a free-text answer's prose (2026-08-15) — the
-# app's own arithmetic over the rows the model is about to read. Every way it
-# fails renders as a perfectly good-looking answer, and three of them render as
-# a perfectly good-looking CHART: `dailyBars` floors on the count it is HANDED
-# rather than what falls inside its seven-day window, so an archive retrieval
-# clears the floor and draws seven columns of zero (the exact rendering
-# `archiveRecap` cites as its reason to carry no bars at all); a floor that
-# drifts, a ranking that always picks the emitter that declined, or an eyebrow
-# that stops being passed all show up as "no figure", which is indistinguishable
-# from the answer shape we had yesterday; and the splice is string surgery on
-# `root = Stack([…])`, where one wrong bracket makes GenParser drop the prose and
-# the grounding rows along with the chart. Plus the standing promise: the figure
-# is composed BEFORE the model call, so no model output can reach the component
-# grammar and no `Thing` is read across that suspension (build 250's class, in
-# this very function). Unreachable by every other check here — the synthesis
-# branch needs Apple Intelligence, which no simulator has.
-harness "Answer-figure self-test" "answer-figure self-test" "scripts/answer-figure-selftest.sh" "the answer-figure self-test failed — run scripts/answer-figure-selftest.sh"
 
 # Whether the All feed's source tint is READABLE (2026-08-14). A `BandRow`'s
 # trailing label wears its source's own brand hue, and this is the second time
@@ -2823,13 +2806,6 @@ harness "Chain verification self-test" "chain-verify self-test" "scripts/chain-v
 
 harness "Money-receipt pure-logic self-test" "money-receipt self-test" "scripts/money-receipt-selftest.sh" "the money-receipt logic self-test failed — run scripts/money-receipt-selftest.sh"
 
-# Pure-logic self-test for the agent's open. This is the first screen
-# a person sees every day, and every failure in it renders perfectly: a tile
-# printing a tally, a tile drawn from a reading nobody took, a row filed under
-# two threads, threads that reshuffle between opens over identical data. No
-# crash, no empty state, no log line — a build succeeds and the room simply
-# says something untrue in the largest type on it.
-harness "Agent-panel pure-logic self-test" "agent-panel self-test" "scripts/agent-panel-selftest.sh" "the agent-panel logic self-test failed — run scripts/agent-panel-selftest.sh"
 
 # What a KEY may reach and what it may cost (2026-08-20). Two failure classes
 # that a build, a sim sweep and every static audit are blind to, because no
@@ -2960,15 +2936,6 @@ harness "Recovery phrase self-test" "BIP-39's vectors, the wallet's own entropy,
 # Railgun money to anyone but your own account until the broadcaster ships.
 harness "Railgun self-test" "routing by token, the ten-dollar ladder, the Safe unshield, your account sends only to you, the broadcaster's fee and relays" "scripts/railgun-selftest.sh" "the Railgun self-test failed — run scripts/railgun-selftest.sh"
 
-# THE ANSWER IS THE SCREEN. `AgentReply` decides how every written
-# answer is set, and both of its judgements are invisible to a build: `prose`
-# must recognise the ONE document shape it can safely re-set — a false positive
-# takes a brief, a Find or an answer with things attached and draws it as a
-# bare paragraph, silently dropping every row — and `split` must never cut
-# inside a number, because an agent writes about money and a decimal read as a
-# sentence end puts "Swapped 0." at 40pt across the top of the screen. Both
-# failures render as a perfectly ordinary answer.
-harness "Agent reply self-test" "32 assertions, 10 mutations, 7 drift guards — the prose split behind the terminal" "scripts/agent-reply-selftest.sh" "the agent reply self-test failed — run scripts/agent-reply-selftest.sh"
 # The Data tray's iCloud sentence, the guard that can switch sync off on the
 # person's behalf, and the Mac's own relaunch wording. The strongest
 # harness reason in this block: NOTHING that exists can see this code run.

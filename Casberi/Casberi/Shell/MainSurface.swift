@@ -677,13 +677,15 @@ struct MainSurface: View {
         case .casberi:
             SettingsHome()
         case .settings:
-            SettingsScreen()
+            SettingsHome()
         case .move:
             MoveScreen()
         case .reach:
             NetworkReachScreen()
-        case .settingsPage(let page):
-            SettingsPageView(page: page)
+        case .settingsPage:
+            // A setting is a step in the + chat; the pane page that drew
+            // one was the Mac's.
+            SettingsHome()
         case .bridge(let dest):
             // Mac's connect form is PUSHED, not raised (see
             // `Destination.raisedByConnect`), and the phone's can stack inside
@@ -691,8 +693,6 @@ struct MainSurface: View {
             // owns — a one-shot form leaving once its key lands — rides here.
             BridgeDestinationView(destination: dest)
                 .connectPushWatcher(dest)
-        case .project(let name):
-            ProjectDetailScreen(projectName: name)
         case .notes:
             // The Notes room itself: pushed on the phone and the
             // Mac, risen in the sheet on the iPad, so it draws as a sheet's

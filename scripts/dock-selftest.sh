@@ -811,15 +811,6 @@ strip_comments "Casberi/Casberi/Screens/SettingsHome.swift" > "$TMP/apps.nc"
 grep -q 'route.openAccount(' "$TMP/apps.nc" \
   || { echo "✗ an Accounts row no longer REPLACES the pane's page — rows would stack"; \
        echo "  pages behind each other."; fail=1; }
-# Every SettingsPage case is opened by a row, or it is a page nothing reaches.
-strip_comments "Casberi/Casberi/Screens/AccountScreen.swift" > "$TMP/settings.nc"
-# Feed order left Settings for the Feed's Reorder tile.
-# Diagnostics is deleted, so no row opens it.
-for page in data notifications language; do
-  grep -q "open(.$page)" "$TMP/settings.nc" \
-    || { echo "✗ no Settings row opens .$page through open(_:sheet:) — on the Mac it"; \
-         echo "  would still raise a sheet over the pane."; fail=1; }
-done
 
 
 # --- 12. THE SWIPE SLIDES ON THE PAGE'S OWN GROUND, AND THE COVER DRAWS NO GROUND (amending the brand-ground swipe) --

@@ -37,9 +37,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 RUNWAY="Casberi/Casberi/Model/RoomRunway.swift"
-RAIL="Casberi/Casberi/Design/DSRunwayRail.swift"
 [[ -f "$RUNWAY" ]] || { echo "✗ $RUNWAY not found"; exit 1; }
-[[ -f "$RAIL" ]] || { echo "✗ $RAIL not found"; exit 1; }
 
 # --- drift guards -------------------------------------------------------------
 # Wiring the compiled functions cannot prove about themselves.
@@ -71,17 +69,6 @@ for pair in \
   grep -q 'RoomRunway.spanLabel(span: span)' "$f" \
     || { echo "✗ $n.spanLabel no longer forwards to RoomRunway"; exit 1; }
 done
-
-# THE RAIL IS SIZED FROM DATA, SO IT ARRIVES (design-motion law), and it is
-# hidden from VoiceOver because every mark is a row below it that speaks.
-grep -q 'chartWipe(reduceMotion:' "$RAIL" \
-  || { echo "✗ DSRunwayRail no longer arrives — a rail that simply IS reads as chrome"; exit 1; }
-grep -q 'accessibilityHidden(true)' "$RAIL" \
-  || { echo "✗ DSRunwayRail no longer hides from VoiceOver — the rows below already speak these facts"; exit 1; }
-# A rail with no handler must attach NO gesture: an always-on contentShape over
-# an inert rail swallows taps meant for whatever sits behind it.
-grep -q 'if let onPick' "$RAIL" \
-  || { echo "✗ DSRunwayRail's pick is no longer conditional — an inert rail would swallow taps"; exit 1; }
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT

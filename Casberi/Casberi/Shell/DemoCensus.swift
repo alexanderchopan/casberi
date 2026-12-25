@@ -113,25 +113,13 @@ enum DemoCensus {
                                  store: BridgeStore) -> [Surface] {
         var out: [Surface] = []
 
-        // ── Agent: every ask kind the composer can be handed ──────────────
-        // Pure composers over the corpus: an empty one is a real gap.
-        // `watchlist` left with Markets: the demo holds no watches.
-        let pureKinds = ["wallet", "walletdefi", "walletuniswap", "walletgas",
-                         "walletsafe", "overdue", "upcoming", "throwback",
-                         "moneyflow", "spend", "showtag:Alert"]
-        for kind in pureKinds {
-            out.append(Surface(name: "ask.\(kind)", gate: .required) {
-                await askVerdict(kind, things: surfaced, context: context)
-            })
-        }
         // ── Search: the retriever over the demo's own words ───────────────
         for q in ["what did I save about work", "ETH", "release", "dispute", "screenshot"] {
             out.append(Surface(name: "search.\(q.replacingOccurrences(of: " ", with: "_"))",
                                gate: .required) {
-                guard let r = KeptAskComposers.search(q, things: surfaced) else {
-                    return .empty("no hits")
-                }
-                return .ok("\(r.doc.count) lines · \(r.digest)")
+                // What the Everything page asks, the same way.
+                let hits = Retriever.find(q, in: surfaced).hits
+                return hits.isEmpty ? .empty("no hits") : .ok("\(hits.count) hits")
             })
         }
 
@@ -289,13 +277,6 @@ enum DemoCensus {
     }
 
     // MARK: - Helpers
-
-    private static func askVerdict(_ kind: String, things: [Thing], context: ModelContext) async -> Verdict {
-        guard let r = await KeptAskComposers.compose(kind, things: things, context: context) else {
-            return .empty("compose returned nil")
-        }
-        return r.doc.isEmpty ? .empty("empty doc · \(r.digest)") : .ok("\(r.doc.count) lines · \(r.digest)")
-    }
 
     /// `WalletWatch.liveState` is read ONCE for the five cards that share it.
     private final class LiveOnce {

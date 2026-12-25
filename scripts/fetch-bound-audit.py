@@ -150,12 +150,6 @@ KNOWN_UNBOUNDED: dict[tuple[str, str], str] = {
     # Wallet account page grew — same verb, same dialog, same
     # keep-or-purge choice — so it is deleted, and the purge it defended now
     # runs only through `BridgeDisconnectSection.disconnect` above.
-    ("Screens/ProjectDetailScreen.swift", "corpus"):
-        "A project is defined by a TAG, and a `#Predicate` over the "
-        "transformable `tags` array COMPILES CLEAN AND TRAPS AT RUNTIME (see "
-        "CLAUDE.md) — so there is no predicated form to write. A fetchLimit "
-        "would drop the older half of a long-running project, which is the half "
-        "this screen exists to show. Light-columned instead.",
 
     # --- The demo's own lifecycle -------------------------------------------
     ("Model/DemoMode.swift", "pourIfNeeded"):

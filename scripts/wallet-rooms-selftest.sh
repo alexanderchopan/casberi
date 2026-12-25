@@ -413,13 +413,6 @@ grep -q 'if entry.awaitsYou {' "Casberi/Casberi/Model/SafeBridge.swift" \
 grep -q 'nonce: tx\["nonce"\] as? Int' "Casberi/Casberi/Model/SafeBridge.swift" \
   || { echo "✗ SafeBridge no longer stamps the queue nonce — same-nonce rivals become undetectable"; exit 1; }
 
-# `SafeAsk` reads the composition this file tests (no head draws
-# it). If the ask stops reading it, the Safe sections below test a model with
-# no reader.
-grep -q 'SafeRoomSource.compose()' "Casberi/Casberi/Model/SafeAsk.swift" \
-  || { echo "✗ SafeAsk no longer reads SafeRoomSource.compose — the Safe queue's rules below would have no reader but a probe"; exit 1; }
-grep -q 'SafeRoom.stateLabel(lead)' "Casberi/Casberi/Model/SafeAsk.swift" \
-  || { echo "✗ SafeAsk no longer says the lead's state through SafeRoom.stateLabel"; exit 1; }
 
 # The widget half (the Today tile's Safe call) and the brief's stuck-signature
 # rung went with the ask (2026-10-01). `SafeRoom.stuckLine` stays, read by

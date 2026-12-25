@@ -57,9 +57,8 @@ BUNDLE="Casberi/CasberiWidgets/CasberiWidgets.swift"
 WALLETW="Casberi/CasberiWidgets/WalletWidget.swift"
 ROOT="Casberi/Casberi/Shell/RootShell.swift"
 COMMIT="Casberi/Casberi/Model/ImportCommit.swift"
-PANEL="Casberi/Casberi/Model/AgentPanel.swift"
 for f in "$PAYLOAD" "$MONEY" "$PUBLISH" "$BUNDLE" "$WALLETW" \
-         "$ROOT" "$COMMIT" "$PANEL"; do
+         "$ROOT" "$COMMIT"; do
   [[ -f "$f" ]] || { print -u2 "missing $f"; exit 1; }
 done
 
@@ -94,7 +93,6 @@ strip_comments "$BUNDLE"  > "$TMP/bundle.nc"
 strip_comments "$WALLETW" > "$TMP/walletw.nc"
 strip_comments "$ROOT"    > "$TMP/root.nc"
 strip_comments "$COMMIT"  > "$TMP/commit.nc"
-strip_comments "$PANEL"   > "$TMP/panel.nc"
 
 # --- drift guards -----------------------------------------------------------
 # Wiring the compiled functions cannot prove on their own. A perfect payload is
@@ -177,12 +175,6 @@ grep -q 'if BalancePrivacy.shared.hidden { return .withheld(asOf: asOf) }' "$TMP
   || { print -u2 "✗ ImportCommit no longer ends the Live Activity on its failure path —"; \
        print -u2 "  a failed import would leave a frozen count on the lock screen forever."; exit 1; }
 
-# ONE money table. Two copies drift, and then the tile and the balance card
-# print different figures for one wallet on one screen at the same moment.
-grep -q 'MoneyFormat.compactUSD(usd)' "$TMP/panel.nc" \
-  || { print -u2 "✗ AgentPanel.compactUSD no longer forwards to MoneyFormat — there are two tables again"; exit 1; }
-grep -qE '\$%\.1fK' "$TMP/panel.nc" \
-  && { print -u2 "✗ AgentPanel has grown its own compactUSD table back"; exit 1; }
 
 # Every tile the bundle declares must actually be in the bundle. A widget
 # struct that compiles and is never listed is invisible with no error anywhere.

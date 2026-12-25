@@ -37,7 +37,6 @@ grep -q '"x.com", "twitter.com"' "$OEMBED" \
 grep -q 'text("title") ?? blockquoteText' "$OEMBED" \
   || { echo "✗ parse no longer falls back to the embed's blockquote"; exit 1; }
 RETRIEVER="Casberi/Casberi/Model/Retriever.swift"
-COMPOSERS="Casberi/Casberi/Model/KeptAskComposers.swift"
 grep -q 'Self.sourceFilter(in: query)' "$RETRIEVER" \
   || { echo "✗ rank no longer resolves a source from the query"; exit 1; }
 grep -q 'thing.source != sourceMatch.source' "$RETRIEVER" \
@@ -48,8 +47,6 @@ grep -q 'sourceMatch != nil || facetMatch != nil' "$RETRIEVER" \
   || { echo "✗ a BARE source or facet ask no longer lists that set"; exit 1; }
 grep -q '!thing.tags.contains(facetMatch.tag)' "$RETRIEVER" \
   || { echo "✗ a named facet is no longer used as a filter"; exit 1; }
-grep -q 'Corpus.bulkImportSources.contains(source)' "$COMPOSERS" \
-  || { echo "✗ contextRecap no longer routes an imported room past the week window"; exit 1; }
 # The room's own registries. X was in NONE of these until 2026-08-05, so the
 # room led with nothing at all — and `healTopics(source: "X")` had been called
 # by the import screen the whole time against a switch that answered nil.

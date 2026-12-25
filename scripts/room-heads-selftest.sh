@@ -58,8 +58,6 @@ grep -q 'things.live' "$SRC_STRIPE" \
 HEADDS="Casberi/Casberi/Design/DSRoomHead.swift"
 grep -q 'static let figureHeight: CGFloat = 56' "$HEADDS" \
   || { echo "✗ DSRoomChassis.figureHeight moved from the metric disc's 56pt"; exit 1; }
-[[ "$(grep -c 'DSRoomChassis.figureHeight' Casberi/Casberi/Design/DSRunwayRail.swift)" -ge 2 ]] \
-  || { echo "✗ DSRunwayRail no longer draws into the head's figure box"; exit 1; }
 for f in StripeRoomSource PolarRoomSource WalletbeatRoomSource L2beatRoomSource DodoPaymentsRoom CardSpendRoom; do
   grep -qE 'static let rowCap = 8\b' "Casberi/Casberi/Model/$f.swift" \
     || { echo "✗ $f.rowCap is not DSRoomChassis.headRowCap (8) — a head is handed a different number of rows than the fit can choose from"; exit 1; }

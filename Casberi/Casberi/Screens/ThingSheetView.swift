@@ -907,8 +907,11 @@ struct ThingSheetView: View {
                     SheetPartyHead(name: MomentSheetBlock.title(TitleSeam.split(thing.title).name,
                                                                 facts: thing.factList),
                                    day: nil, line: momentSourceLine) {
-                        BridgeIcon(name: thing.source, size: isWalletMoment ? DS.Face.shelf : DS.Face.row,
-                                   circular: true)
+                        if isWalletMoment {
+                            BridgeIcon(name: thing.source, size: DS.Face.shelf, circular: true)
+                        } else {
+                            BridgeIcon(name: thing.source, size: DS.Face.row, circular: true)
+                        }
                     }
                         .padding(.top, onBack == nil ? DS.Space.s6 : DS.Space.s4)
                         .settleIn(delay: 0.06)

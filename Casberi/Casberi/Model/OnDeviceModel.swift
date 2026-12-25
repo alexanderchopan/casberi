@@ -72,12 +72,6 @@ enum OnDeviceModel {
         /// Without this the model can only restate titles, which reads as a
         /// generic inventory rather than an answer about what's IN the things.
         var note: String = ""
-        /// A screenshot's own downscaled picture (already-encoded JPEG,
-        /// ~480pt, q0.7 — `Thing.previewImageData`), 2026-07-21. nil for
-        /// every other kind. Only the BYO-key vision path reads this — the
-        /// on-device model and `numberedCandidates` stay text-only, so it
-        /// carries no @Guide/prompt weight there.
-        var imageData: Data? = nil
         /// Whether the SOURCE thing carried a secret anywhere in its full
         /// text. Computed by whoever builds the candidate, from
         /// `thing.content` — NOT from `note`, which is a 300-character
@@ -204,17 +198,6 @@ enum OnDeviceModel {
 
     // MARK: - Lifecycle
 
-    /// Starts a fresh answer CONVERSATION (2026-07-15) — drops the persistent
-    /// session so the next Ask begins with no transcript. Called when the
-    /// composer opens, so one conversation's turns never bleed into the next.
-    /// A no-op where the model isn't available.
-    static func resetConversation() {
-        #if canImport(FoundationModels)
-        if #available(iOS 26.0, *) {
-            Task { @MainActor in ConversationModel.reset() }
-        }
-        #endif
-    }
 }
 
 #if canImport(FoundationModels)
