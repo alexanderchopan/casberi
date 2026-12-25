@@ -69,14 +69,6 @@ extension DSRoomChassis {
     /// and devnet rooms draw into `visualSlot` and are not governed by this.
     static let figureHeight: CGFloat = 56
 
-    /// The most rows a model hands a head (since raised). The chart-head rule
-    /// capped every head at three; the one-height rule fills the lead's fixed box instead
-    /// (user: "put as many rows in the header as fit"), so the model hands over
-    /// up to eight — more than a 286pt box can hold — and `LeadFit` draws as
-    /// many as fit. The models spell the literal (they compile without
-    /// SwiftUI), and `room-heads-selftest.sh` holds each one to this.
-    static let headRowCap = 8
-
     // MARK: - Facts
 
     /// What the card leads with.

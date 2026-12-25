@@ -198,49 +198,12 @@ extension FeedScreen {
         }
     }
 
-    /// What the crown gives back when it stops drawing the line.
-    ///
-    /// **THE TOGGLE MUST NOT MOVE BETWEEN SCOPES** (user ruling: *"when
-    /// toggling between home activity etc, the bar SHOULD NOT MOVE"*). A control
-    /// that jumps as you use it is one you stop aiming at — and it jumped by
-    /// construction, because Home's crown carries a 96pt chart plus its range
-    /// chips while every other scope's crown carries neither.
-    ///
-    /// So the non-Home crowns reserve exactly what Home's chart and chips
-    /// occupy, and the scope's own drawing sits in that reserved space. The
-    /// number is spelled here rather than measured, because measuring it would
-    /// mean the bar settles a frame LATE — which is the same jump, arriving
-    /// slower.
-    static var walletVisualSlot: CGFloat { DSRoomChassis.visualSlot }
-
-    /// THE ROOM'S CHROME: the box, the tiles, the account menu.
-    ///
-    /// `DSRoomScopeChrome` carries the whole ruling; what lives here is the
-    /// wallet's own answers to it — its accounts, its crown, its figures.
-    ///
-    /// **The accounts.** Whole names, never shortened by this caller. "All"
-    /// leads and says what it is made of rather than repeating the word.
-    ///
-    /// **WATCH IS THE ACCOUNTS LIST'S FIRST ROW, NOT A TILE.** It
-    /// was the last tile; watching adds an account, so it
-    /// stands at the head of the list the account will join, and raises the
-    /// same Watch tray.
-    /// What Home's box stands over the standard one: the map
-    /// shares it with the Public · Private line and the switch. The whole
-    /// Wallet with something held; an app picked, or an empty wallet, keeps
-    /// the standard box.
-    var walletHomeExtra: CGFloat { selectedSeat == nil && !walletNothingHeld ? 56 : 0 }
-
     @ViewBuilder
     func walletScopeChromeSection(_ active: WalletSection,
                                   visible: [Thing],
                                   upcoming: [Thing],
                                   inert: Set<WalletSection> = [],
                                   streamTotal: Int) -> some View {
-        // Read HERE, in this body, and captured by the crown below: read only
-        // inside the crown's closure, the head's arrival never re-drew the box
-        // (measured: computed, then the box stayed on "No balance yet").
-        let seatHead = selectedSeat != nil ? heads?.seatHead : nil
         // READ HERE TOO: the crown below runs inside the chrome's
         // body, and a `@State` read only from a child's body does not
         // re-evaluate this one — the active page churns for other reasons,
@@ -268,10 +231,6 @@ extension FeedScreen {
                 // Spending peeks past Security; a second row with one tile
                 // on it was the wrap this rules out.
                 scrollsColumns: true,
-                // The map, the Public · Private line and the switch share
-                // Home's box; at the standard height the map
-                // kept two holdings and Other.
-                homeExtra: walletHomeExtra,
                 // **RISKS HAS NO BOX (user: "Risks shouldn't have
                 // a box remember we got rid of it").** The disc never worked
                 // and the trend said little; the page is its rows.
@@ -303,83 +262,10 @@ extension FeedScreen {
                 },
                 accountAction: .init(title: String(localized: "Follow a wallet"),
                                      symbol: "plus") { feedSheet = .walletFollow },
-                crown: { slot in
-                    // **THE BOX IS BACK ON HOME (reversing the earlier
-                    // drop).** Every room's lead is held to this height now, and
-                    // Home is where it was taken from, so Home keeps it.
-                    // The demo's own account is Yours but is never watched,
-                    // so no slot names it and the chrome hands
-                    // the crown All's; it stands in that slot as Following
-                    // does, or the box drew nothing on a fresh demo.
-                    let crownScope = walletOnFollowing || YourAccountDemo.isDemo(chrome.walletScope ?? "")
-                        ? nil : chrome.walletScope
-                    DSRoomSlot(headline: nil, reservesHeadline: false, extra: walletHomeExtra) {
-                        if slot.isShowing(crownScope) {
-                            // An app the menu picked draws its own head here
-                            // when it has one; else the balance.
-                            // Safe, Privacy Pools and Railgun are no pick:
-                            // the Wallet already shows them.
-                            if let seat = selectedSeat, seatKeepsLine(seat),
-                               !walletNothingHeld {
-                                // An app that keeps its own line (Privy, user: "the landing needs to be balance
-                                // sparkline. today it repeats the holdings")
-                                // leads as an address does: the number and
-                                // its line. Holdings stays Holdings' own.
-                                walletTilesSection(visible, streamTotal: streamTotal,
-                                                   drawsChart: true)
-                            } else if selectedSeat != nil, !walletNothingHeld {
-                                // An app with money (an exchange;
-                                // a Safe, user: "Safe should still show
-                                // balance on home shouldn't it?") leads with
-                                // what it holds, the figure its Holdings tile
-                                // draws. A Safe's waiting signatures stand in
-                                // Home's Needs you, where they already are.
-                                holdingsBlockSection
-                            } else if selectedSeat != nil, !walletSeatHeld(visible).isEmpty {
-                                // **WHAT THE APP HOLDS FOR YOU (ruled, item
-                                // 4):** Acorns' accounts, Splits' team, Privy's
-                                // apps, as Holdings maps them, never its newest
-                                // row, which is Activity's first.
-                                walletSeatHeldMap(walletSeatHeld(visible), apps: !walletAppRows(visible).isEmpty)
-                            } else if let head = seatHead {
-                                sourceHeadCard(head, visible: visible)
-                                    .environment(\.dsRoomHeadInWell, true)
-                            } else if selectedSeat != nil, !inert.contains(.spending) {
-                                // An app you spend through (Privacy.com,
-                                // Bitrefill) leads with what it spent: Spending's
-                                // statement for the pick.
-                                walletSpendingFigure
-                            } else if selectedSeat != nil,
-                                      visible.live.contains(where: { MoneyReceipt.isBill(source: $0.source) }) {
-                                // An app that tracks your bills (Rocket Money)
-                                // leads with what they cost a month.
-                                walletSubscriptionsFigure
-                            } else if selectedSeat != nil, let newest = visible.first {
-                                // An app with no money and no head (a Wise
-                                // with nothing priced) leads
-                                // with its newest thing, as every
-                                // other room's app pick does, never the
-                                // Wallet's empty balance line.
-                                WalletSeatLatestLead(thing: newest)
-                                    .contentShape(Rectangle())
-                                    .onTapGesture { openThing(newest) }
-                                    .dsTapCard()
-                            } else if selectedSeat == nil, !walletNothingHeld {
-                                // **HOME LEADS WITH THE MAP (user:
-                                // "i think we need the treemap no matter
-                                // what!").** The balance and what it is made
-                                // of; the switch takes its foot.
-                                VStack(alignment: .leading, spacing: DS.Space.s2) {
-                                    holdingsBlockSection
-                                    if WalletWhoseSwitch.shows(chrome) { WalletWhoseSwitch() }
-                                }
-                            } else {
-                                walletTilesSection(visible, streamTotal: streamTotal,
-                                                   drawsChart: true)
-                            }
-                        }
-                    }
-                },
+                // Home's box is empty: no iPhone or iPad draws the Wallet's old
+                // Home (every pick of it opens a page), so its crown, map and
+                // per-app leads are gone.
+                crown: { _ in EmptyView() },
                 figure: { scope in
                     // `reservesHeadline: false`: Wallet's figures
                     // name themselves inside their own drawing.
@@ -846,70 +732,6 @@ extension FeedScreen {
 
     // MARK: - The wallet room's section headers
 
-    /// A named block of the wallet room (2026-08-20, user ruling: *"should
-    /// there be section headers between things"*).
-    ///
-    /// The room stacks up to nine live-state cards before the stream, and its
-    /// arc — what you hold, what it's doing, who can reach it, what's ahead —
-    /// existed only in the `.wallet` case's own comments. On screen it read as
-    /// nine slabs of equal weight with no landmarks: no orientation, no sense
-    /// of how much was left, which is what "it seems like a long feed" is
-    /// describing. These are the landmarks.
-    ///
-    /// **The card labels STAY.** A header names the block; a card's own
-    /// `WalletSectionLabel` distinguishes it from its SIBLINGS inside that
-    /// block — "Lending", "Liquidity" and "Perps" all sit under "What it's
-    /// doing" and are indistinguishable without their names. The one label
-    /// that goes is `walletComingUpSection`'s, which said exactly what its
-    /// header now says (never say one thing twice).
-    ///
-    /// **The grammar is the stream's own day header**, verbatim — `heading24`
-    /// in primary ink at the same insets. That is deliberate on two counts:
-    /// this room already had a group-header tier and it was the day names, so
-    /// "What you hold" and "Today" are peers because they ARE peers (both are
-    /// top-level blocks of one room); and a second, smaller tier would mean
-    /// inventing a rung the ramp doesn't carry between `heading24` and
-    /// `label15`, for one screen.
-    ///
-    /// **Never rendered over nothing.** Every card here self-gates, so a
-    /// header emitted unconditionally would promise content on the wallets
-    /// that have least of it — a "What it's doing" over a wallet with no
-    /// positions is worse than no header at all, because a header is a claim
-    /// that something follows. Hence the hoisted predicates below: each one
-    /// asks the same question its cards ask, so the header and the block can
-    /// never disagree.
-    ///
-    /// The hero (balance + flow) deliberately gets NO header — a title above
-    /// the first thing on a screen is noise, and the room's own name is the
-    /// chip you tapped to get here.
-    func walletGroupHeader(_ title: String) -> some View {
-        Section {
-            Text(title)
-                .dsText(.heading24)
-                .foregroundStyle(DS.textPrimary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityAddTraits(.isHeader)
-                // Index 0 so the header LEADS its block's stagger rather than
-                // popping in ahead of it — every other row in this room wears
-                // this entrance, and a header that didn't would be the one
-                // thing on screen that arrives without the wave.
-                .modifier(rowEntrance(0))
-                .padding(.leading, DS.Space.s4)
-                // s8 above, s1 below (2026-08-22). At s6/s1 the header sat
-                // 24 from the card it left and 14 from the card it names —
-                // near enough to even that it read as floating between the
-                // two rather than belonging to the one below. The gap above
-                // has to beat the gap below by enough to be seen doing it;
-                // 32 against 14 is that. (Below is s1 plus the next card's
-                // own s3, which is why this is not simply doubled.)
-                .padding(.top, DS.Space.s8)
-                .padding(.bottom, DS.Space.s1)
-                .listRowInsets(EdgeInsets())
-                .feedRowBackground()
-                .listRowSeparator(.hidden)
-        }
-    }
-
     /// The picked-NFT shelf's wallet, or nil when the shelf draws nothing.
     ///
     /// Hoisted out of the NFT drawing (2026-08-20; the drawing went with its tile) so the "What you hold"
@@ -925,12 +747,6 @@ extension FeedScreen {
                 || WalletNFTStore.shared.hasPicks(wallet: entry.address)
         else { return nil }
         return entry
-    }
-
-    /// Does the "What you hold" block have anything in it — the treemap, the
-    /// NFT list under it, or both.
-    var walletHoldsSomething: Bool {
-        !blockStream.els.isEmpty || nftShelfEntry != nil
     }
 
     /// Where the money moved (2026-08-01, `WalletFlowBand`) — inflows, the
@@ -1263,34 +1079,6 @@ extension FeedScreen {
         PlasmaOneCard.balance(watched: Set(WalletStore.shared.addresses.map { $0.address.lowercased() }))
     }
 
-    /// What `walletSeatOwnHeld`'s map counts, in the app's own unit.
-    var walletSeatOwnNoun: (Int) -> String {
-        switch selectedSeat?.source {
-        case PlasmaOneCard.source?, CardPointersIngest.source?, WalletCards.privacySource?:
-            return { $0 == 1 ? String(localized: "card") : String(localized: "cards") }
-        case ENSWatch.source?:
-            return { $0 == 1 ? String(localized: "name") : String(localized: "names") }
-        case EtherFiCash.source?, RocketMoneyLive.source?:
-            return { $0 == 1 ? String(localized: "account") : String(localized: "accounts") }
-        case MetaMaskCardBridge.source?:
-            return { $0 == 1 ? String(localized: "card") : String(localized: "cards") }
-        default:
-            return { $0 == 1 ? String(localized: "token") : String(localized: "tokens") }
-        }
-    }
-
-    /// The map of `walletSeatHeld`: sized by what each read, one size each
-    /// when none read a figure (a count, as a devnet's).
-    func walletSeatHeldMap(_ held: [HoldingsTreemap.Holding], apps: Bool,
-                           noun: ((Int) -> String)? = nil) -> some View {
-        let priced = held.contains { $0.usd > 0 }
-        let sized = priced ? held.filter { $0.usd > 0 } : held.map { .init(id: $0.id, usd: 1, route: nil, display: $0.display) }
-        let noun = noun?(held.count) ?? (apps ? (held.count == 1 ? String(localized: "app") : String(localized: "apps"))
-            : (held.count == 1 ? String(localized: "account") : String(localized: "accounts")))
-        return HoldingsTreemap(total: String(held.count), caption: noun,
-                               holdings: sized, showsShares: priced)
-    }
-
     /// **AN ACCOUNT'S BALANCE STANDS IN HOLDINGS (user, of an
     /// Acorns account under Transactions: "this is terrible").** What an app
     /// holds for you, as it last read it — an Acorns account, a Splits
@@ -1510,103 +1298,6 @@ extension FeedScreen {
         return FeedLedeFace.dueLine(due)
     }
 
-
-    /// The newest few transactions, drawn INSIDE the balance card
-    /// (2026-08-18, user ruling: "the real answer is the user will want to see
-    /// them above the fold").
-    ///
-    /// **Not a second row anatomy.** These are `BandRow`s with the money
-    /// column, byte-identical to what the stream below draws, because the
-    /// law for this room is one row shape and a compact variant here would be
-    /// the second. So a row reads the same whether you meet it up top or two
-    /// screens down, and the fold's rows and this card's can never disagree
-    /// about how a transfer looks.
-    ///
-    /// **The door is the section label's count-link, not a centred see-all
-    /// row.** `WalletRowChevron`'s own note records that this room once
-    /// carried six grammars for "there's more" and that exactly two survived
-    /// the one-row-shape pass — a chevron on a row, and a count-link on a section
-    /// label. This is the second one, at its documented shape.
-    ///
-    /// **Every row it takes, the stream gives up** (see the `.wallet` case's
-    /// `led` set), so nothing is said twice and nothing is hidden: the rest of
-    /// the stream still reads below, and the full history is one tap away.
-    @ViewBuilder
-    func walletTodayCard(_ rows: [Thing], streamTotal: Int) -> some View {
-        // Only when there IS more behind it — a wallet whose whole history is
-        // these three rows would otherwise get a door onto what it can already
-        // see (the honesty rule's dead-control clause).
-        let hasMore = streamTotal > rows.count
-        VStack(alignment: .leading, spacing: DS.Space.s2) {
-            WalletSectionLabel(
-                title: walletLatestLabel(rows),
-                // NO COUNTER (user ruling: *"we can just say see all
-                // activity or see activity. we dont need a counter"*). The
-                // number was a second fact competing with the verb, and it is
-                // the one that changes every sync.
-                trailingTitle: hasMore ? String(localized: "See activity") : nil,
-                onTapTrailing: hasMore
-                    ? { route.pushBridge(.walletHistory(scope: walletHistoryScope)) }
-                    : nil)
-            ForEach(Array(rows.keyed.enumerated()), id: \.element.id) { i, item in
-                // `live` INSIDE the closure, before any read (corollary 3):
-                // this re-evaluates against the array it already holds when a
-                // heal's delete lands.
-                if let thing = item.live {
-                    Button {
-                        openThing(thing)
-                    } label: {
-                        BandRow(thing: thing, moneyColumn: true, rippleIndex: i)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(RowPress())
-                    .dsHover()
-                    .macHoverLift()
-                }
-            }
-        }
-        // **NO SURFACE (user ruling: *"we need to put the
-        // transactions that are showing outside of a card, remember we are
-        // going to the restrained design?"*).** The rows sit bare on the page
-        // and separate by air and heading weight, which is the direction's own
-        // rule: text sections lose their box, DRAWINGS keep one. The sparkline
-        // directly above still has its ground because `TokenChartPlot`'s fill
-        // is calibrated against it; three rows of type need nothing.
-        //
-        // Only the horizontal inset survives, so the rows land on the same
-        // 18pt margin the crown's figure and the toggle already sit on — a
-        // card's own padding was what put them 36pt in.
-        .padding(.vertical, DS.Space.s2)
-    }
-
-    /// What to call the card above — and the reason it is a function rather
-    /// than the literal "Today" the mock carried.
-    ///
-    /// A day word is only honest while every row it covers falls on that day.
-    /// A wallet that last moved in March would wear "Today" over three
-    /// five-month-old transfers — a fake status, in the largest claim on
-    /// the card. So the day label is used when the rows agree on a day (the
-    /// ordinary case on an active wallet, where it reads exactly as asked),
-    /// and the room's own neutral word otherwise. Each row carries its own
-    /// timestamp either way, so nothing is lost by the fallback.
-    func walletLatestLabel(_ rows: [Thing]) -> String {
-        let days = Set(rows.live.map { Self.groupingCalendar.startOfDay(for: $0.capturedAt) })
-        if days.count == 1, let day = days.first { return dayLabel(day) }
-        // **"Recent", not "Activity".** This fallback read "Activity"
-        // until the scope strip took that word for a chip — and this card only
-        // draws in the scopes where that chip is NOT selected, so the room said
-        // "Activity" in a card 300pt below an "Activity" chip that was greyed
-        // out. Two different things wearing one word, with the deselected one
-        // implying the card belonged to a scope you were not in.
-        return String(localized: "Recent")
-    }
-
-    /// One row per move, newest first. The runs of routine
-    /// transfers this folded into "9 transfers" are unfolded: a fold hid the
-    /// counterparty and the amount — the two things Activity is read for.
-    func walletStreamRows(_ things: [Thing]) -> [FeedRow] {
-        walletStream(things).rows
-    }
 
     /// Home's rows with each move between your own accounts drawn once (`WalletOwnMoves`): the received leg leaves the list, and the
     /// sent leg's row carries it in `ownMoves`, keyed by the sent leg's id.
@@ -3148,45 +2839,6 @@ extension FeedScreen {
     }
 }
 
-
-/// An app's newest thing, drawn inside the Wallet's box: its
-/// mark, where and when, the title on the box's headline rung and a line of
-/// its words. The box supplies the well, so this draws none.
-struct WalletSeatLatestLead: View {
-    let thing: Thing
-
-    /// Liveness guard (build 188, `ThingRowKeying.swift`): a heal can delete
-    /// the thing while this is on screen.
-    var body: some View {
-        if thing.isLive { liveBody }
-    }
-
-    private var liveBody: some View {
-        VStack(alignment: .leading, spacing: DS.Space.s2) {
-            HStack(spacing: DS.Space.s2) {
-                BridgeIcon(name: BridgeCatalog.seatName(forSource: thing.source),
-                           size: DS.Face.badge, circular: true)
-                Text(thing.source)
-                Text(verbatim: "·")
-                LiveTimeText(date: thing.capturedAt)
-            }
-            .dsText(.subhead15)
-            .foregroundStyle(DS.textTertiary)
-            Text(thing.title)
-                .dsText(.heading28)
-                .foregroundStyle(DS.textPrimary)
-                .lineLimit(3)
-            // A link is no line to read (the post cover's rule, kept here too).
-            if !thing.content.isEmpty, !FeedLedeCard.isBareLink(thing.content) {
-                Text(thing.content)
-                    .dsText(.body20)
-                    .foregroundStyle(DS.textSecondary)
-                    .lineLimit(3)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-}
 
 extension FeedScreen {
     /// **EVERY TOP-LEVEL SECTION OF A WALLET PAGE STANDS ON THE FEED'S CARD

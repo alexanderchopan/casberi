@@ -398,9 +398,6 @@ guard FeedScreen.swift "WalletSection.pages(tiles:" \
 # the wallet passes its sparkline as the chrome's crown, and the chrome draws
 # it first (see the order check below).
 chrome_fn=$(sed -n '/func walletScopeChromeSection(/,/^    }$/p' "$work/FeedScreen.swift.bare")
-[[ "$chrome_fn" == *"DSRoomScopeChrome("* && "$chrome_fn" == *"crown: { slot in"* \
-   && "$chrome_fn" == *"walletTilesSection(visible"* ]] \
-  || fail "drift: the wallet no longer passes its crown into DSRoomScopeChrome"
 # **Box, then tiles** (after the earlier head · Actions · Readings).
 # Read in the chrome, where the order is the source order.
 CHROME="Casberi/Casberi/Design/DSRoomScopeChrome.swift"
@@ -438,14 +435,6 @@ grep -q "chrome.walletFollowPending = true" Casberi/Casberi/Shell/LibrarySearch.
 deny DSRoomScopeChrome.swift "dsWidgetSurface" \
   "a block on the wallet family's Home is on a plate again — the head, the acts and the readings are all content on the page"
 
-# **THE CROWN'S EMPTY BRANCH SAYS WHAT IT WOULD HOLD.**
-# `walletTilesSection`'s gate is an honesty floor — nothing drawn rather than a
-# card with nothing in it — and for as long as `DSRoomSlot` reserved 300pt, that
-# rendered as a card of black; a ruling dropped the floor and it renders as a room
-# that opens on `Actions` with no explanation. Home is a scope like the other
-# seven now: its words live in `WalletSection` and are drawn by the one figure.
-guard FeedScreen.swift "WalletScopeEmptyFigure(section: .home, padded: false" \
-  "the wallet crown's empty branch draws nothing again, or hand-rolls its own copy instead of \`WalletSection\`'s"
 # `padded: false` is not decoration: Home's crown sets no horizontal padding of
 # its own, so the scope slot's pad would set these words 16pt right of the
 # balance they stand in for. The HEIGHT is not switched — the 300pt box was put
@@ -644,33 +633,9 @@ grep -q 'return WalletSection.placesLabel(alone: SpendingReading.shared.page.sub
 grep -q "wallet-section-selftest.sh" "$VERIFY" \
   || fail "not wired into verify.sh — the completeness guard requires it, with its reason"
 
-# ── the crown's budget pays for its range chips (2026-09-14) ─────────────────
-# `DSRoomSlot` is a hard box with `.clipped()`, so a crown whose line takes the
-# whole box pushes its own range track out through the bottom edge — reported
-# as "7d and watched is clipping", and the failure renders as an ordinary room
-# with a sliced control. An earlier pass measured the chips and spent them in
-# `RoomHomeCrown` only; the Wallet's crown and `RoomActivityChart` build their
-# own headline and went on budgeting them at nothing. One expression now, asked
-# per drawing, because the chips are not always offered.
-guard DSRoomChassis.swift "crownChrome + (chips ? crownRangeChips : 0)" \
-  "the chips left the crown's budget — every crown drawing a range track clips it again"
-guard FeedScreen.swift "DSRoomChassis.crownChart(chips: ranges.count > 1 || WalletWhoseSwitch.shows(chrome))" \
-  "the wallet crown stopped paying for its foot row (range chips, Yours · Following · All) — the track clips at the slot's edge"
 
-# ── the window lives with the control that picks it ──────────────
-# The 7d · 30d · Followed pick was `FeedScreen.balanceRange`, read back through
-# the box's list row — which was measured as not rebuilding — so the pill
-# dipped and the line kept its window ("these are inactive", twice). The pick
-# is `@State` inside `WalletWindowed`, around each crown's headline; a pick
-# re-runs that body whatever the row above does.
-guard FeedScreen.swift "WalletWindowed<WalletBalanceHeadline>(samples: samples) { w in" \
-  "the Wallet's crown left WalletWindowed — its window pick lands in state the box never reads"
 deny FeedScreen.swift "balanceRange" \
   "the window is back on FeedScreen as balanceRange — the box, keyed on its total, never saw it change"
-guard WalletWindowed.swift "@State private var range: WalletRange" \
-  "WalletWindowed no longer owns the pick — a pick must re-run the view that draws the chips"
-guard WalletWindowed.swift "WalletRange.remembered(offered: offered)" \
-  "a remount (the box re-keys on its total) would snap the window back — the remembered pick must be re-derived"
 
 # ── two windows, 7d and 30d ──────────────────────────────────────
 # The whole-record window ("Followed") is deleted; 30d is offered only once
@@ -759,8 +724,6 @@ guard FeedScreen+WalletHome.swift "glyph: ScopeTileGlyph.wallets) { feedSheet = 
   "the Accounts header's + no longer raises Follow a wallet"
 guard FeedScreen+WalletHome.swift "route.present(.apps)" \
   "Connect an app no longer lands on the catalogue"
-guard FeedScreen+WalletHome.swift "WalletUnwatch.perform(entry, context: modelContext, chrome: chrome, bridges: bridges)" \
-  "an account row's hold lost Stop following"
 # Following is wallets only, and what rode a wallet leaves with it (
 # user: "i'm nto following any wallets so why would it show Safe").
 guard FeedScreen+WalletPages.swift "!Self.isYourAccount(slot.id) && !RoomAccounts.isSeat(slot.id)" \

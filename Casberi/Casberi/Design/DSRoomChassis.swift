@@ -131,21 +131,6 @@ enum DSRoomChassis {
     // is not in a real install, so a shipping room already shows half a row
     // more than the demo does.
 
-    /// Figure → account rail.
-    static let railGap: CGFloat = DS.Space.s1
-
-    /// Account rail → scope switcher.
-    ///
-    /// Tighter than `railGap` on purpose: the rail and the switcher are two
-    /// controls that scope the same room, and they read as a pair rather than
-    /// as two unrelated strips.
-    ///
-    /// It stays EQUAL to `railGap` rather than smaller: at `s1` the two are
-    /// already as close as the ramp goes, and the pairing it exists to state
-    /// is carried by both being the tightest gap on the page while
-    /// `contentGap` below them is the widest.
-    static let switcherGap: CGFloat = DS.Space.s1
-
     /// Scope switcher → the first thing it scopes.
     ///
     /// The widest of the three, and the only one that is a SEPARATION rather
@@ -340,96 +325,6 @@ enum DSRoomChassis {
     /// cut in half). A figure whose cells are `figureSlot` divided by its own
     /// row count cannot overflow at all.
     static let figureSlot: CGFloat = visualSlot - headlineRow - DS.Space.s3
-
-    /// **THE HEIGHT A HOME CROWN'S LINE REALLY HAS**.
-    ///
-    /// A Home scope passes `reservesHeadline: false` — its crown IS the
-    /// headline — so it draws into the whole of `visualSlot` rather
-    /// than into `figureSlot`, and a crown's own text chrome is not the
-    /// chassis's reserved row. This is that chrome, spelled with its terms so
-    /// the sum can be re-checked rather than re-guessed:
-    ///
-    ///     reading      caption `label15` 20 + `s1` 4 + `heading24` 30  = 54
-    ///     stack gap    `s1`                                         =  4
-    ///     chart inset  the plot's own `.padding(.top, s1)`          =  4
-    ///     stack gap    `s1`                                         =  4
-    ///     range chips  `label15` 20 + 5pt padding each side         = 30
-    ///     card padding `.padding(.vertical, s2)`, iOS `s2` being 10 = 20
-    ///
-    /// Spelled against the iOS rung deliberately: `s2` is 8 on Catalyst, so a
-    /// Mac crown has 4pt MORE line than this reserves. Air, not a clip — which
-    /// is the direction a floor is allowed to be wrong in.
-    ///
-    /// **It is a FLOOR for the line, not a fit.** The box clips, so being a
-    /// few points generous costs a band of dead air and being a few points
-    /// mean costs the bottom of the drawing — and the crown change's whole complaint was
-    /// air. Which direction to be wrong in is therefore settled: generous.
-    static let crownChrome: CGFloat = 116
-
-    /// **AND THE RANGE CHIPS, WHICH `crownChrome` DOES NOT COVER (
-    /// user: "looks like the rail is touching the ranges" / "the silhouettes
-    /// are coming off the top of the rail").**
-    ///
-    /// Two reports of one fault, measured on the simulator: the chips track's
-    /// bottom sat 13px above the rail slab's own top edge and the faces inside
-    /// it were flush to that edge. `crownChrome` was set when the crown drew
-    /// caption, number and change — the one-Home change gave every devnet the chips too, and
-    /// nothing added their height to the budget, so the crown overflowed its
-    /// box and pushed the chips down onto the rail.
-    ///
-    /// 5pt vertical padding each side of a `label15` segment, the 3pt track
-    /// inset twice, and `s2` above the track — `DSRangeChips`' own numbers,
-    /// added up rather than guessed, and generous for the same reason
-    /// `crownChrome` is: the box clips, so a few points of air beats a few
-    /// points off the bottom of the line.
-    static let crownRangeChips: CGFloat = 46
-
-    /// **WHAT IS LEFT OF THE BOX FOR A CROWN'S LINE — chips included (an
-    /// amendment, 2026-09-14, user: "7d and watched is clipping").**
-    ///
-    /// The holdings change added `crownRangeChips` and spent it in `RoomHomeCrown`, the shared
-    /// template. The WALLET room does not go through that template — it builds
-    /// `WalletBalanceHeadline` itself — and it read the bare `crownChart`
-    /// constant, which budgets `crownChrome` alone. So the one room that has
-    /// drawn range chips the longest was the one room still paying nothing for
-    /// them: its line took the whole box and pushed the track out through
-    /// `DSRoomSlot`'s clip, which is the report above. `RoomActivityChart` drew
-    /// the same chips against the same bare budget one tab over.
-    ///
-    /// A constant could not be right for both cases — the chips are not always
-    /// offered (a record with one honest window draws none, a dead control)
-    /// — so this asks, and there is nothing left for a caller to get wrong but
-    /// the question it is answering.
-    static func crownChart(box: CGFloat = DSRoomChassis.visualSlot, chips: Bool) -> CGFloat {
-        crownLine(box: box, chrome: crownChrome + (chips ? crownRangeChips : 0))
-    }
-
-    /// **A CROWN'S LINE, GIVEN ITS BOX AND ITS OWN CHROME**.
-    ///
-    /// Two arguments rather than one shared constant, and both are
-    /// load-bearing — worth saying, because "one number for all three crowns"
-    /// was tried first and is wrong.
-    ///
-    /// **The BOX differs by whether the room reserves a headline.** Wallet and
-    /// vibenet open Home with `reservesHeadline: false` — the crown IS the
-    /// headline — so they draw into the whole of `visualSlot`. Hegotá
-    /// passes a headline, so its figure draws into `figureSlot`, 44pt less. A
-    /// single constant sized for one is either air or a clip in the other.
-    ///
-    /// **The CHROME differs by what each crown draws around its line.** Wallet
-    /// carries a range strip and vibenet deliberately does not, which
-    /// is 30pt on its own. Forcing all three to one number measured 36–58pt of
-    /// dead air in two of them — the precise thing the crown change exists to remove, so
-    /// spending it to make the constants look tidier would be answering the
-    /// complaint with the complaint.
-    ///
-    /// What IS shared is the EXPRESSION. Every crown says
-    /// `crownLine(box:chrome:)` with its own two terms spelled beside it, so
-    /// the day this slot moves again all three move with it and no room can be
-    /// left behind — which is the failure this whole ruling is cleaning up.
-    static func crownLine(box: CGFloat, chrome: CGFloat) -> CGFloat {
-        max(0, box - chrome)
-    }
 
 }
 

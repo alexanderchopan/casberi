@@ -112,31 +112,6 @@ extension FeedScreen {
         return .all
     }
 
-    /// A network's fees: how many transactions, then how it
-    /// compares with the last window; under Hide balances the count alone.
-    func spendingFeeRow(_ network: Spending.Place, window: Spending.Window, mask: String?) -> some View {
-        SubscriptionRow(name: network.name,
-                        line: Text(verbatim: Self.spendingFeeLine(network, window: window, mask: mask))) {
-            Text(verbatim: mask ?? AppleWalletRoom.money(network.usd, "USD"))
-                .dsText(.price20).monospacedDigit().foregroundStyle(DS.textPrimary)
-        }
-        .walletListRow()
-    }
-
-    static func spendingFeeLine(_ network: Spending.Place, window: Spending.Window,
-                                now: Date = .now, mask: String?) -> String {
-        let count = network.count == 1 ? String(localized: "One send")
-                                       : String(localized: "\(network.count) sends")
-        guard mask == nil else { return count }
-        // What one send cost there (Statement's Fees, 2026-12-06).
-        let each = network.count > 1
-            ? " · " + String(localized: "\(spendingFeeEach(network.usd / Double(network.count))) a send") : ""
-        guard let earlier = network.earlier, earlier > 0 else {
-            return "\(count)\(each) · \(spendingNoneBefore(window, now: now))"
-        }
-        return "\(count)\(each) · \(spendingAgainst(network.usd, earlier: earlier, window: window, now: now, point: false))"
-    }
-
     /// A send's fee: cents under a dollar ("4¢", "<1¢"), else dollars.
     static func spendingFeeEach(_ usd: Double) -> String {
         guard usd < 1 else { return AppleWalletRoom.money(usd, "USD") }
@@ -144,43 +119,4 @@ extension FeedScreen {
         return cents < 1 ? "<1¢" : "\(Int(cents))¢"
     }
 
-    /// **A ROUND-UP'S BUY:** the token it bought, its day and
-    /// network, and the dollars it took. The buy the count starts from says
-    /// so: buys before the mark was kept are not counted.
-    func spendingRoundUpRow(_ buy: Spending.RoundUp, mask: String?) -> some View {
-        SubscriptionRow(name: buy.bought.symbol,
-                        line: Text(verbatim: Self.spendingRoundUpLine(buy, from: SpendingReading.shared.page.roundUpsFrom))) {
-            Text(verbatim: mask ?? AppleWalletRoom.money(buy.usd, "USD"))
-                .dsText(.price20).monospacedDigit().foregroundStyle(DS.textPrimary)
-        }
-        .walletListRow()
-    }
-
-    static func spendingRoundUpLine(_ buy: Spending.RoundUp, from: Date?) -> String {
-        var parts = [buy.at.formatted(.dateTime.month(.abbreviated).day()),
-                     String(localized: "on \(buy.bought.network)")]
-        if let from, from == buy.at { parts.append(String(localized: "first counted")) }
-        return parts.joined(separator: " · ")
-    }
-
-    /// A subscription's row: its newest charge's day and what
-    /// paid it — "Oct 14 · Apple Card", "Oct 2 · tracked by you" — and what
-    /// it cost this window. Never compared: one price compares to itself.
-    func spendingSubscriptionRow(_ plan: Spending.Place, mask: String?) -> some View {
-        SubscriptionRow(name: plan.name, line: Text(verbatim: Self.spendingSubscriptionLine(plan))) {
-            Text(verbatim: mask ?? AppleWalletRoom.money(plan.usd, "USD"))
-                .dsText(.price20).monospacedDigit().foregroundStyle(DS.textPrimary)
-        }
-        .walletListRow()
-    }
-
-    static func spendingSubscriptionLine(_ plan: Spending.Place) -> String {
-        var parts: [String] = []
-        if let at = plan.lastAt { parts.append(at.formatted(.dateTime.month(.abbreviated).day())) }
-        if let via = plan.via, !via.isEmpty {
-            parts.append(via == Subscriptions.byYou ? String(localized: "tracked by you") : via)
-        }
-        if parts.isEmpty { parts.append(spendingTimes(plan.count)) }
-        return parts.joined(separator: " · ")
-    }
 }

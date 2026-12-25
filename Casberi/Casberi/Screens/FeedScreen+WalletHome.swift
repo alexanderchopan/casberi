@@ -54,31 +54,6 @@ extension FeedScreen {
 
     // MARK: - Accounts
 
-    /// **THE WALLET ADDS ACCOUNTS WHERE THE FEED ADDS FOLLOWS (as ruled,
-    /// user: "we need a way while in wallet to be able to add accounts there
-    /// same way like in feed you can add stuff to follow").** Until now the
-    /// one door was the accounts menu's first row, which on the phone lives
-    /// in the tray behind the face. Accounts is a list on Home like the
-    /// others: the accounts menu's rows — the addresses you follow, then the
-    /// apps folded in — five then a door, and its header wears the Feed's +
-    /// (`walletAccountAdds`). A tap scopes the Wallet to one as the menu does,
-    /// the one showing ticked, a second tap back to All; a hold on an address
-    /// offers Stop following and on an app its settings.
-    @ViewBuilder
-    func walletAccountsSection(_ slots: [DSAccountSlot]) -> some View {
-        let open = walletOpenSections.contains("accounts")
-        let shown = open ? slots : Array(slots.prefix(Self.walletHomeCap))
-        walletPanel(Self.accountsName, glyph: Self.walletHomeGlyph(Self.accountsName), things: []) {
-            ForEach(shown) { slot in walletAccountRow(slot) }
-            walletHomeDoor("accounts", total: slots.count)
-        }
-        .dsNameAlert("Name this account", isPresented: Binding(holding: $walletNaming), text: $walletNameDraft,
-                     message: walletNaming.map(Self.isYourAccount) == true
-                         ? Text("Blank names it You.")
-                         : Text("Blank shows the address instead."),
-                     save: { saveWalletName() }, cancel: { walletNaming = nil })
-    }
-
     /// This phone's own account, or the demo's while the demo is on.
     static func isYourAccount(_ address: String) -> Bool {
         YourAccountDemo.isYours(address)
@@ -103,77 +78,6 @@ extension FeedScreen {
             AddressBook.shared.setName(name, for: address)
         }
         walletNaming = nil
-    }
-
-    /// One account: its face, its name over the line the menu gives it, the
-    /// pick ticked in the pick's ink.
-    @ViewBuilder
-    func walletAccountRow(_ slot: DSAccountSlot) -> some View {
-        let picked = slot.isShowing(chrome.walletScope)
-        Button {
-            DSHaptic.selection()
-            // A wallet you follow opens its own page; your own
-            // account and an app pick as before, a second tap back to All.
-            if !Self.isYourAccount(slot.id), !RoomAccounts.isSeat(slot.id), !slot.id.isEmpty {
-                chrome.openFollowedWallet(slot.id)
-                return
-            }
-            withAnimation(DS.Motion.standard) { chrome.walletScope = picked ? nil : slot.id }
-        } label: {
-            // The Feed's row, as the Wallet's doors are.
-            DSFeedRow(name: slot.name, line: slot.sub.map { Text(verbatim: $0) },
-                      trailingBesideLine: true) {
-                // A face keeps its own ramp, centred in the Feed's column.
-                switch slot.faces.first {
-                case .wallet(let address)?:
-                    WalletFace(address: address, size: DS.Face.row, circular: true)
-                case .mark(_, let source)?, .avatar(_, let source)?:
-                    BridgeIcon(name: source, size: DS.Face.row)
-                case nil:
-                    BridgeIcon(name: slot.name, size: DS.Face.row)
-                }
-            } trailing: {
-                if picked {
-                    Image(systemName: "checkmark")
-                        .dsGlyph(.body, weight: .semibold)
-                        .foregroundStyle(DS.pickInk)
-                        .accessibilityHidden(true)
-                }
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(RowPress())
-        .dsHover()
-        .accessibilityLabel(Text(verbatim: picked ? "\(slot.name), showing" : slot.name))
-        // The air the Subscriptions rows take, so the two lists read alike.
-        .walletListRow()
-        .contextMenu {
-            if case .wallet(let address)? = slot.faces.first {
-                // Any account takes a name (user: "should be able to name
-                // your account").
-                Button {
-                    walletNameDraft = slot.name == WalletStore.shortAddress(address) ? "" : slot.name
-                    walletNaming = address
-                } label: {
-                    Label(String(localized: "Rename"), systemImage: "pencil")
-                }
-                // What you follow goes from a hold on its row,
-                // through the book row's own unwatch, Undo included. Never
-                // your own account: it holds this phone's keys.
-                if !Self.isYourAccount(address), let entry = AddressBook.shared.entry(for: address) {
-                    Button(role: .destructive) {
-                        WalletUnwatch.perform(entry, context: modelContext, chrome: chrome, bridges: bridges)
-                    } label: {
-                        Label(String(localized: "Stop following"), systemImage: "trash")
-                    }
-                }
-            } else {
-                // An app's page, as the tray's hold offers it.
-                Button { openAppPage(slot.name) } label: {
-                    Label(String(localized: "Settings"), systemImage: "slider.horizontal.3")
-                }
-            }
-        }
     }
 
     /// The two ways in, on the Accounts header (the one row
@@ -244,16 +148,6 @@ extension FeedScreen {
         }
     }
 
-    /// A Home list on the Feed's panel, under an identity the list knows
-    /// before its rows are laid out — the Feed's own `sectionID` — so a
-    /// tile can scroll to a list still off screen.
-    func walletPanel<Rows: View>(_ name: String, glyph: String, things: [Thing],
-                                 @ViewBuilder rows: @escaping () -> Rows) -> some View {
-        ForEach([Self.sectionID(name)], id: \.self) { _ in
-            panelSection(name, glyph: glyph, things: things, rows: rows)
-        }
-    }
-
     /// A tile's press: its list's name comes to the top, where the pill
     /// takes it over, and brightens once — the Feed's landing,
     /// the section's identity first, then its name, as `settleFeedJump` does.
@@ -272,42 +166,11 @@ extension FeedScreen {
         }
     }
 
-    /// "See all 9" under a capped section, "Show fewer" once it is open; no
-    /// door when the cap already shows everything.
-    @ViewBuilder
-    func walletHomeDoor(_ key: String, total: Int, noun: String? = nil) -> some View {
-        if total > Self.walletHomeCap {
-            let open = walletOpenSections.contains(key)
-            Section {
-                // The one More row: at the rows' inset, grey,
-                // a chevron; never centred.
-                DSMoreRow(title: open ? Text("Show fewer")
-                                      : Text(verbatim: noun ?? String(localized: "See all \(total)")),
-                          opens: !open) {
-                    withAnimation(DS.Motion.standard) {
-                        if open { walletOpenSections.remove(key) } else { walletOpenSections.insert(key) }
-                    }
-                }
-                .walletListRow()
-            }
-        }
-    }
-
     // MARK: - Spending
 
     /// Re-read when the room's rows change, the demo flips, or its pour
     /// lands (`walletSubscriptionsKey` carries `DemoPoured`).
     var walletSpendingKey: String { "\(DemoMode.isActive)|\(walletSubscriptionsKey)" }
-
-    /// "$3,410 in October · $280 less than this point in September"; on the
-    /// week window "$612 this week · $80 less than this point
-    /// last week".
-    static func spendingLine(_ reading: Spending.Reading, window: Spending.Window = .month,
-                             now: Date = .now, mask: String?) -> String {
-        let total = spendingTotal(reading, window: window, now: now, mask: mask)
-        guard let compare = spendingCompare(reading, window: window, now: now, mask: mask) else { return total }
-        return "\(total) · \(compare)"
-    }
 
     /// "$3,410 in October" / "$612 this week".
     static func spendingTotal(_ reading: Spending.Reading, window: Spending.Window = .month,
@@ -377,40 +240,6 @@ extension FeedScreen {
 
     /// Within a tenth, the two read as the same.
     static let spendingSameShare = 0.10
-
-    /// A place's line: how many times, then how it compares with
-    /// the last window — more, less, about the same, "none in November" when
-    /// it had nothing then (2026-12-05 walk: "2 times · first time" read as
-    /// a contradiction), "recurring" for a plan or a bill. Under Hide
-    /// balances the count alone.
-    static func spendingPlaceLine(_ place: Spending.Place, window: Spending.Window,
-                                  now: Date = .now, mask: String?) -> String {
-        let times = spendingTimes(place.count)
-        guard mask == nil else { return times }
-        if place.recurring { return "\(times) · \(String(localized: "recurring"))" }
-        guard let earlier = place.earlier, earlier > 0 else {
-            return "\(times) · \(spendingNoneBefore(window, now: now))"
-        }
-        return "\(times) · \(spendingAgainst(place.usd, earlier: earlier, window: window, now: now, point: false))"
-    }
-
-    /// One place's row, on Home and on the tile.
-    func spendingPlaceRow(_ place: Spending.Place, window: Spending.Window, mask: String?) -> some View {
-        SubscriptionRow(name: place.name,
-                        line: Text(verbatim: Self.spendingPlaceLine(place, window: window, mask: mask))) {
-            Text(verbatim: mask ?? AppleWalletRoom.money(place.usd, "USD"))
-                .dsText(.price20).monospacedDigit().foregroundStyle(DS.textPrimary)
-        }
-        .walletListRow()
-    }
-
-    /// "none in November" / "none last week": the window before held nothing.
-    static func spendingNoneBefore(_ window: Spending.Window, now: Date = .now) -> String {
-        switch window {
-        case .month: String(localized: "none in \(spendingLastWindow(window, now: now))")
-        case .week: String(localized: "none last week")
-        }
-    }
 
     static func spendingTimes(_ count: Int) -> String {
         count == 1 ? String(localized: "Once") : String(localized: "\(count) times")

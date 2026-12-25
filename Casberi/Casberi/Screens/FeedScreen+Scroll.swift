@@ -1150,9 +1150,6 @@ extension FeedScreen {
         .listRowSeparator(.hidden)
     }
 
-    /// How far above the line a name starts handing off to the pill.
-    static let handoffSpan: CGFloat = 56
-
     /// The pinned header's foot: a row whose bottom has passed it
     /// is under the header, out of sight (`NewSeenMark` notes it read there). The
     /// demo's band moves the header down, so the line moves with it.
@@ -1534,89 +1531,6 @@ struct NewSeenMark: View {
     }
 }
 
-
-/// Two across; one across at the accessibility text sizes, where a square
-/// cannot hold the words.
-struct GlanceGrid<Content: View>: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @ViewBuilder let content: () -> Content
-
-    var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.Space.s2),
-                                 count: typeSize.isAccessibilitySize ? 1 : 2),
-                  spacing: DS.Space.s2, content: content)
-    }
-}
-
-/// The glance frame's one height.
-enum GlanceMetrics {
-    static let height: CGFloat = 168
-}
-
-/// THE GLANCE TILE'S FRAME: one height, the room's faint
-/// fill, a press, a head of mark · category · when, then the words, then
-/// "N new". What this app reaches draws a category in it (the Feed's and the
-/// Wallet's tiles are gone).
-struct GlanceShell<Top: View, Mark: View, Words: View>: View {
-    let category: String
-    let when: String?
-    var fresh: Int = 0
-    let accessibility: Text
-    let action: () -> Void
-    @ViewBuilder let top: Top
-    @ViewBuilder let mark: Mark
-    @ViewBuilder let words: Words
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 0) {
-                top
-                VStack(alignment: .leading, spacing: DS.Space.s1) {
-                    HStack(spacing: DS.Space.s2) {
-                        mark
-                        Text(verbatim: category)
-                            .dsText(.label15)
-                            .fontWeight(.semibold)
-                            .foregroundStyle(DS.headInk)
-                            .lineLimit(1)
-                        Spacer(minLength: 0)
-                        if let when {
-                            Text(verbatim: when)
-                                .dsText(.label15)
-                                .foregroundStyle(DS.textTertiary)
-                                .lineLimit(1)
-                        }
-                    }
-                    words
-                }
-                .padding(.horizontal, DS.Space.s3)
-                .padding(.vertical, DS.Space.s3)
-                Spacer(minLength: 0)
-                if fresh > 0 {
-                    Text("\(fresh) new")
-                        .dsText(.label15)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(DS.textSecondary)
-                        .padding(.horizontal, DS.Space.s3)
-                        .padding(.bottom, DS.Space.s3)
-                }
-            }
-            // A square, until the words need more (the accessibility sizes).
-            .frame(maxWidth: .infinity,
-                   minHeight: typeSize.isAccessibilitySize ? nil : GlanceMetrics.height,
-                   maxHeight: typeSize.isAccessibilitySize ? nil : GlanceMetrics.height,
-                   alignment: .topLeading)
-            .background(DS.fillFaint, in: RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
-            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
-        }
-        .buttonStyle(PressSpring())
-        .accessibilityLabel(accessibility)
-        .accessibilityValue(fresh > 0 ? Text("\(fresh) new") : Text(verbatim: ""))
-        .accessibilityHint(Text("Shows this section"))
-    }
-}
 
 /// A section's name on its panel: the category's glyph
 /// and its name in the brand pink, then whatever the section says beside it.

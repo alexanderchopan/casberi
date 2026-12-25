@@ -28,13 +28,6 @@ extension FeedScreen {
         }
     }
 
-    /// Opens Move's private sentence.
-    func walletMovePrivately(_ mode: PrivateMove.Mode) {
-        DSHaptic.selection()
-        chrome.movePrivately = mode
-        chrome.moveTray = true
-    }
-
 }
 
 /// **YOUR SAFES, AND WITHOUT A SIGNATURE (on Your account's page

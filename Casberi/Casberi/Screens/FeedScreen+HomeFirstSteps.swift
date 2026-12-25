@@ -114,35 +114,4 @@ extension FeedScreen {
         }
     }
 
-    /// Private money that is yours to put to work, said once.
-    /// **NOT ON HOME YET (code review, 2026-12-22).** Move's Earn lends your
-    /// PUBLIC account's tokens on Aave, so this line promised one thing and
-    /// opened another. It stands again when its reply opens private earning.
-    @ViewBuilder
-    var homeEarnStepRow: some View {
-        let steps = HomeFirstSteps.shared
-        if !steps.earnDone, AaveLend.on, !DemoMode.isActive, HomeMoneyAsk.shared.ask == nil,
-           YourAccountDemo.shownAddress != nil, homeSides.privateUSD >= 1 {
-            let act = {
-                withAnimation(DS.Motion.standard) { steps.earnDone = true }
-                MoveMenu.pick(.earn, chrome)
-            }
-            VStack(spacing: HomeThread.close) {
-                homeStepHeader(String(localized: "Earn"))
-                HomeAskThread(later: { steps.earnDone = true }) {
-                    HomeTold(words: Text("Your private money can earn"),
-                             said: String(localized: "Your private money can earn"), arrow: false, open: act) {
-                        CasberiSeal(size: DS.Mark.row)
-                    }
-                } reply: {
-                    DSAskButton(word: String(localized: "Earn"), action: act)
-                }
-            }
-            .listRowInsets(.init(top: 0, leading: HomeSlipPaper.margin,
-                                 bottom: HomeThread.gap, trailing: HomeSlipPaper.margin))
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
-            .transition(.opacity.combined(with: .offset(y: 8)))
-        }
-    }
 }

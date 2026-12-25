@@ -217,14 +217,6 @@ extension FeedScreen {
     /// strengths were built, shipped and rejected the same night.
     func rowSkin(_ thing: Thing) -> DS.RowSkin? { nil }
 
-    /// Rooms that hold more than one source. "All" is the one that always
-    /// does; the Notes room is selected by its own query rather than by its
-    /// name, so it stays here. A folded category (Markets) resolves to a real seat before
-    /// it reaches here, so it is correctly NOT in this set.
-    private var roomMixesSources: Bool {
-        source == "All" || source == Pinboard.room
-    }
-
     @ViewBuilder
     func runBackground(_ position: RunPosition, bare: Bool,
                                selected: Bool = false,

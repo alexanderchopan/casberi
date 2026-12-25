@@ -265,17 +265,6 @@ struct HoldingsTreemap: View {
         isLit ? DS.fillStrong : DS.fillFaint
     }
 
-    /// The day as words and their ink: "+0.5% today" in the
-    /// gain's ink, "Flat today" in grey; nil with no move read.
-    static func dayCaption(_ change: Double?) -> (words: String, ink: Color)? {
-        guard let change else { return nil }
-        let tenths = (abs(change) * 1000).rounded() / 10
-        guard tenths > 0 else { return (String(localized: "Flat today"), DS.textSecondary) }
-        let figure = tenths.formatted(.number.precision(.fractionLength(1)))
-        return change > 0 ? (String(localized: "+\(figure)% today"), DS.confirmInk)
-            : (String(localized: "-\(figure)% today"), DS.destructiveInk)
-    }
-
     /// The day's direction for a tile, as a glyph and its hue (a glyph keeps
     /// the hue); none when flat, unread or lit.
     private func moveGlyph(_ id: String, lit isLit: Bool) -> (symbol: String, hue: Color)? {

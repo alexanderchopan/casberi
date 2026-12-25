@@ -682,12 +682,6 @@ extension FeedScreen {
                                             hidden: figures.hidden, asOf: .now))
     }
 
-    /// The day under the balance: the move alone ("+0.9%"), its sign saying
-    /// which way; a day that rounds to zero has none.
-    static func homeDay(_ change: Double?) -> String? {
-        change.map { WatchlistRules.change($0 * 100).words }
-    }
-
     /// Your account was made for you and its walk has not been taken.
     var homeSetupPending: Bool {
         SettingsStanding.setupPending(chrome)
@@ -709,11 +703,6 @@ extension FeedScreen {
 
     /// A place's row on Home: tight, so the deck stands high.
     static let homePlacePitch: CGFloat = 26
-    static let homeChipsGap: CGFloat = DS.Space.s8
-    /// The air under the doors, over the panel's curved edge.
-    /// As much as the balance stands over Public (2026-12-07, user: "more
-    /// evenly spaced ... smaller gap at top and more of gap at bottom").
-    static let homeDoorsFoot: CGFloat = DS.Space.s6
 
     /// The card's height while it has no balance to draw.
     static let homeStartHeight: CGFloat = 200
@@ -1101,47 +1090,6 @@ extension FeedScreen {
             default: a.offset < b.offset
             }
         }.map(\.element)
-    }
-
-    /// One private holding on Home: a token in one place.
-    struct HomePrivateEntry: Identifiable {
-        enum Place { case pools, railgun(contract: String), aztec }
-        let id: String
-        let symbol: String
-        let usd: Double
-        let line: String
-        let place: Place
-    }
-
-    /// Your private money by token and place, every part of the "Private"
-    /// figure (`walletPrivateUSD`): Privacy Pools' held notes, Railgun's
-    /// tokens and your Aztec account's private ones, each with the line its
-    /// row wears on Holdings.
-    var homePrivateEntries: [HomePrivateEntry] {
-        var out: [HomePrivateEntry] = []
-        let pools = PrivateMoneyStore.shared
-        for row in pools.rows where row.kind == .held {
-            if let usd = PrivateMoney.rowUSD(row, prices: pools.shownPrices) {
-                out.append(.init(id: "pools:" + row.id, symbol: row.symbol, usd: usd,
-                                 line: pools.heldLine(row), place: .pools))
-            }
-        }
-        let railgun = RailgunHoldings.shared
-        for held in railgun.spendableShown {
-            if let usd = railgun.usd(held, units: held.spendable) {
-                out.append(.init(id: "railgun:" + held.id, symbol: held.symbol, usd: usd,
-                                 line: String(localized: "Ethereum · Railgun"), place: .railgun(contract: held.contract)))
-            }
-        }
-        let aztec = AztecAccountStore.shared
-        if aztec.isShown {
-            for held in aztec.privateHeld {
-                if let usd = aztec.usd(held, units: held.privateUnits) {
-                    out.append(.init(id: "aztec:" + held.id, symbol: held.name, usd: usd, line: "Aztec", place: .aztec))
-                }
-            }
-        }
-        return out
     }
 
     // MARK: - The lines

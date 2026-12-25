@@ -268,28 +268,9 @@ struct DSAccountSlot: Identifiable, Equatable {
     /// A glyph drawn on the note's mark in place of a face: the
     /// Notes room's two kinds, which are not apps with a brand.
     var symbol: String? = nil
-    /// Draw `symbol` as a You door: the brand pink on the raised
-    /// disc, the tray's own You row in a list. Drawn on the "All" slot too,
-    /// because Home is a door of its own.
-    var brandDisc: Bool = false
 }
 
 extension DSAccountSlot {
-    /// **THE PICKER'S ON THIS PHONE / WATCHING SECTIONS** for a
-    /// devnet, where this phone holds keys: "All" stays first and ungrouped,
-    /// this phone's accounts follow, then the ones you watch.
-    static func groupedByPhone(_ slots: [DSAccountSlot],
-                               onPhone: (String) -> Bool) -> [DSAccountSlot] {
-        let accounts = slots.filter { !$0.id.isEmpty }.map { slot -> (DSAccountSlot, Bool) in
-            var slot = slot
-            let held = onPhone(slot.id)
-            slot.group = held ? String(localized: "On this phone") : String(localized: "Following")
-            return (slot, held)
-        }
-        return slots.filter { $0.id.isEmpty }
-            + accounts.filter { $0.1 }.map { $0.0 }
-            + accounts.filter { !$0.1 }.map { $0.0 }
-    }
 
     func isShowing(_ scope: String?) -> Bool {
         guard let scope, !scope.isEmpty else { return id.isEmpty }

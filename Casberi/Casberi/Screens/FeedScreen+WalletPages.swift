@@ -907,62 +907,6 @@ extension FeedScreen {
         return "\(app) · \(holder.label)"
     }
 
-    /// One group of Holdings' money, each holder its balance; a wallet's row
-    /// narrows the Wallet to it.
-    @ViewBuilder
-    func walletHolderList(_ holders: [WalletPortfolio.Holder], section: WalletSection) -> some View {
-        let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-        if !holders.isEmpty {
-            walletCard(section.label, glyph: section.glyph) {
-                ForEach(holders) { holder in
-                    let isVenue = WalletPortfolio.isVenue(holder.address)
-                    // Your own account keeps a name you gave it, else "Your account".
-                    let watchedLabel = wallet.addresses.first { WalletWatch.sameAddress($0.address, holder.address) }
-                        .map(\.label).flatMap { $0.isEmpty ? nil : $0 }
-                    let name = isVenue ? (section == .apps ? Self.linkedName(holder) : holder.label)
-                        : watchedLabel ?? (Self.isYourAccount(holder.address) ? String(localized: "Your account")
-                                                                                : WalletStore.shortAddress(holder.address))
-                    Button {
-                        DSHaptic.selection()
-                        if !isVenue { withAnimation(DS.Motion.standard) { chrome.walletScope = holder.address } }
-                        // **AN APP'S ROW NARROWS TO THE APP:**
-                        // the Wallet's menu pick for its seat, else the app itself.
-                        else if let seat = RoomAccounts.seats(for: CategoryFold.walletRoom).first(where: { $0.holds(holder.address) }) {
-                            withAnimation(DS.Motion.standard) { chrome.walletScope = RoomAccounts.scopeID(seat) }
-                        } else {
-                            chrome.openApp(holder.label)
-                        }
-                    } label: {
-                        DSFeedRow(name: name, trailingBesideLine: true) {
-                            Group {
-                                if let app = Self.privyApp(holder.address), app.logoURL != nil {
-                                    // A Privy app wears its own logo, as Privy's
-                                    // room draws it; the catalogue has none.
-                                    PrivyAppMark(logoURL: app.logoURL)
-                                } else if let bank = SimpleFINShape.connID(fromHolder: holder.address) {
-                                    BankMark(connID: bank, size: DS.Face.row)
-                                } else if isVenue {
-                                    BridgeIcon(name: Self.venueMark(holder), size: DS.Face.row)
-                                } else {
-                                    WalletFace(address: holder.address, size: DS.Face.row, circular: true)
-                                }
-                            }
-                        } trailing: {
-                            // Linked's rows are whole dollars, as Home's line is, so
-                            // they add up to it by eye (2026-12-07).
-                            walletRowFigure(mask ?? (section == .apps ? WalletValue.exactMoney(holder.usd.rounded())
-                                                                      : WalletValue.money(holder.usd)))
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(RowPress())
-                    .dsHover()
-                    .walletListRow()
-                }
-            }
-        }
-    }
-
     /// The Privy app a `privy:` holder names, for its logo.
     static func privyApp(_ holderID: String) -> PrivyHomeFeed.App? {
         guard holderID.hasPrefix(WalletPortfolio.privyHolderPrefix) else { return nil }

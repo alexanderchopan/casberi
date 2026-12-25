@@ -338,16 +338,6 @@ extension FeedScreen {
         openThing(match)
     }
 
-    /// Open a thing by its `id.uuidString`, resolved against the live feed — the
-    /// head-card contract for a head whose members carry ids rather than
-    /// `sourceRef`s (the cross-source thread; not every thing has a unique ref).
-    /// Liveness inside the filter, before any stored read (corollary 3).
-    private func openByID(_ id: String, in visible: [Thing]) {
-        guard let match = visible.first(where: { $0.isLive && $0.id.uuidString == id })
-        else { return }
-        openThing(match)
-    }
-
     /// Open the newest row of a source that a predicate accepts — for a head
     /// that ranks something owning MANY rows and so
     /// cannot name a single `sourceRef`. Liveness is checked inside the filter,

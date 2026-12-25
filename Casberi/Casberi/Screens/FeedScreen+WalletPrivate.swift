@@ -215,12 +215,6 @@ extension FeedScreen {
         }
     }
 
-    /// What your Tacit account held at its last reading, in dollars; 0 with
-    /// no reading or no price.
-    var walletTacitUSD: Double {
-        TacitAccount.shared.countedUSD ?? 0
-    }
-
     /// Your Tacit account in Holdings › Private: a row for its private ETH
     /// and one for its private TAC on the Tacit chain, each the door to its
     /// page. An account holding only TAC had no row and so no door here
@@ -702,26 +696,6 @@ extension FeedScreen {
     var walletSavingsGoalPercent: String? {
         guard walletShowsPrivatePlaces, let goal = SavingsGoalStore.shared.shown else { return nil }
         return SavingsGoal.percent(saved: SavingsGoal.savedNow(), goal: goal)
-    }
-
-    /// Whether Send offers your private balance on Aztec: its To list's own
-    /// rule, so the door never promises a row the list will not draw.
-    static var aztecTakesMoney: Bool {
-        (YourAccountKey.address != nil || DemoMode.isActive) && AztecProver.isAvailable
-    }
-
-    /// The private dollars the balance counts: Privacy Pools' held rows, your
-    /// Aztec account's and Railgun's, as the Private section's head adds
-    /// them.
-    var walletPrivateUSD: Double {
-        let store = PrivateMoneyStore.shared
-        let pools = store.rows.filter { $0.kind == .held }
-            .compactMap { PrivateMoney.rowUSD($0, prices: store.shownPrices) }.reduce(0, +)
-        let aztecStore = AztecAccountStore.shared
-        let aztec = aztecStore.isShown
-            ? aztecStore.privateHeld.compactMap { aztecStore.usd($0, units: $0.privateUnits) }.reduce(0, +) : 0
-        let railgun = RailgunHoldings.shared
-        return pools + aztec + railgun.shown.compactMap { railgun.usd($0, units: $0.amount) }.reduce(0, +)
     }
 
     /// Your private balance by token, in dollars: Privacy Pools' held notes

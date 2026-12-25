@@ -86,14 +86,6 @@ struct WalletSpendingFigure: View {
         .accessibilityElement(children: .contain)
     }
 
-    /// The Fees door's line: "Not in the total",
-    /// or "From Oct 23" while a send in the window carries no fee yet.
-    static func feesLine(_ reading: Spending.Reading, mask: String?) -> String {
-        guard mask == nil, let from = reading.feesFrom else { return String(localized: "Not in the total") }
-        let day = from.formatted(.dateTime.month(.abbreviated).day())
-        return String(localized: "From \(day) · not in the total")
-    }
-
     static func label(_ window: Spending.Window) -> String {
         switch window {
         case .week:  return String(localized: "Week")

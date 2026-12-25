@@ -475,18 +475,6 @@ extension FeedScreen {
         nil
     }
 
-    /// True when this room draws no `SourceHead`, so a card that would
-    /// otherwise be a SECOND lead can stand down.
-    ///
-    /// Deliberately re-composes rather than caching: `sourceHead` is already
-    /// evaluated once per body pass for the head itself, both sides are pure
-    /// over the same array, and a cached flag is one more thing that can
-    /// disagree with what actually drew.
-    private var sourceHeadIsAbsent: Bool {
-        // A quiet head draws no card, so it is absent here too.
-        sourceHead(liveVisible()).map { $0.quietLine != nil } ?? true
-    }
-
     /// Resolve this room's own head, or nil. One `switch` so adding a fourth
     /// per-source head is one case here rather than an edit to five gates.
     private func sourceHead(_ visible: [Thing], for headSource: String? = nil) -> SourceHead? {

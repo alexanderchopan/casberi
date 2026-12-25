@@ -892,18 +892,6 @@ grep -qE 'item\.ringed \|\| \(namesInRoom && isOn\)' "$TMP/rail.nc" \
        echo "  pick alone — and ungated, a social 'posted since you looked' ring and a"; \
        echo "  'this is the one you picked' ring become one mark meaning two things."; exit 1; }
 
-# The other half: the crown card must actually NAME the scope, through the rail's
-# own function. Two derivations of "what is this wallet called" is how the ringed
-# face and the name a centimetre below it end up disagreeing.
-grep -q 'WalletScopeRail.caption(for:' "$TMP/feed.nc" \
-  && grep -q 'captionAddress: selectedWallet' "$TMP/feed.nc" \
-  || { echo "✗ the wallet crown no longer names the scoped wallet — so the rail"; \
-       echo "  captions nothing, the card says 'Balance', and the app has no place at all"; \
-       echo "  that says which wallet you are looking at."; exit 1; }
-grep -q 'if let captionAddress' "$TMP/tiles.nc" \
-  || { echo "✗ WalletBalanceHeadline no longer draws the scoped wallet's face beside its"; \
-       echo "  name — the badge is what ties the ringed face in the rail above to"; \
-       echo "  the name below it, so without it the ring reads as a coincidence."; exit 1; }
 
 # An unnamed wallet gets `shortAddress` and NOTHING fuller, though the card has
 # the room. `AddressSafety.displayForm` keys on that function on purpose — the
