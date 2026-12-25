@@ -230,6 +230,10 @@ final class SheetSweepTests: XCTestCase {
         if let s = step["tap"] as? String {
             let e = Self.element(w, s, hittable: true)
             w.tap(e, s)
+        } else if let s = step["tapTop"] as? String {
+            // A card in a stack: the cards below cover its centre, so a
+            // person taps the strip that shows.
+            Self.element(w, s, hittable: true).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)).tap()
         } else if let s = step["hold"] as? String {
             w.hold(Self.element(w, s, hittable: true), s)
         } else if let s = step["maybe"] as? String {

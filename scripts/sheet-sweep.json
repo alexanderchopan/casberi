@@ -602,13 +602,10 @@
      "wait": 8
     },
     {
-     "swipeUp": 1
-    },
-    {
      "tap": "button:^Shield"
     }
    ],
-   "anchor": "text:^Shield signs every move"
+   "anchor": "text:^Shield signs every"
   },
   {
    "id": "wallet-nymis-reading",
@@ -647,6 +644,12 @@
    ],
    "steps": [
     {
+     "wait": 8
+    },
+    {
+     "swipeUp": 1
+    },
+    {
      "tap": "button:^Where your money sits"
     }
    ],
@@ -675,7 +678,10 @@
      "tap": "button:=Track a subscription"
     }
    ],
-   "anchor": "field:?Any name"
+   "anchor": "field:?Any name",
+   "swipe": false,
+   "control": "button:=Close",
+   "afterControl": "button:=Track a subscription"
   },
   {
    "id": "wallet-aztec-gas",
@@ -716,7 +722,7 @@
      "wait": 8
     },
     {
-     "tap": "button:^8 more"
+     "tap": "button:^8 more, "
     },
     {
      "tap": "button:^DAI. "
@@ -725,7 +731,7 @@
      "tap": "button:^Railgun"
     }
    ],
-   "anchor": "button:=Send DAI"
+   "anchor": "button:=Swap"
   },
   {
    "id": "wallet-on-its-way",
@@ -790,25 +796,19 @@
      "wait": 1
     },
     {
-     "tap": "button:=Settings"
+     "tap": "button:=Followed wallets"
     },
     {
      "wait": 1
     },
     {
-     "tap": "button:^Your accounts, "
-    },
-    {
-     "swipeUp": 1
-    },
-    {
-     "tap": "button:^Other accounts"
-    },
-    {
-     "tap": "button:^Follow a wallet"
+     "maybe": "button:^Follow a wallet"
     }
    ],
-   "anchor": "field:?Address or name"
+   "anchor": "field:?Address or name",
+   "swipe": false,
+   "control": "button:=Close",
+   "afterControl": "button:=Add"
   },
   {
    "id": "watch-token",
@@ -830,7 +830,10 @@
      "tap": "button:^Watch a token"
     }
    ],
-   "anchor": "field:?A name, a ticker or an address"
+   "anchor": "field:?Name or address",
+   "swipe": false,
+   "control": "button:=Close",
+   "afterControl": "button:^Watch a token"
   },
   {
    "id": "notes-trash",
@@ -853,7 +856,7 @@
      "tap": "button:=Delete note"
     },
     {
-     "tap": "button:^Folders"
+     "tapTop": "button:^Folders"
     },
     {
      "tap": "button:^Recently deleted"
@@ -962,22 +965,16 @@
      "wait": 1
     },
     {
-     "tap": "button:^App, "
+     "tap": "button:^Privacy, "
     },
     {
      "wait": 1
     },
     {
-     "tap": "button:^About"
-    },
-    {
-     "wait": 1
-    },
-    {
-     "tap": "button:=Who sees what"
+     "tap": "button:^Who sees what"
     }
    ],
-   "anchor": "text:=Who sees what"
+   "anchor": "text:=Can see your IP"
   },
   {
    "id": "spending-place",
@@ -1040,7 +1037,7 @@
      "tap": "button:=Add"
     }
    ],
-   "anchor": "text:=What do you want to add?",
+   "anchor": "button:=Followed wallets",
    "swipe": false,
    "control": "button:=Close",
    "afterControl": "button:=Add"
