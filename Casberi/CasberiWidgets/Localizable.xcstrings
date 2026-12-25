@@ -1465,6 +1465,34 @@
         }
       }
     },
+    "Opens a new note.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Abre una nota nueva."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "新規ノートを開きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "새 노트를 엽니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "打开新笔记。"
+          }
+        }
+      }
+    },
     "Opens the composer from Control Center.": {
       "localizations": {
         "es": {
