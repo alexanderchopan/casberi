@@ -13,6 +13,8 @@ import { makeEvmPoolWallet, CHAINS, POOL, ROUTER } from '../vendor/tacit-evm-poo
 // `spend`, `publish` or `makeNote`.
 import { makeChainWallet, worthOf } from '../vendor/dapp/tacit-chain-wallet.js';
 import { stretched } from './stretch.js';
+import { bitcoinTac, bitcoinAddress } from './btc-tac.js';
+import { CONFIDENTIAL_DEPLOYMENTS } from '../vendor/dapp/confidential-deployments.js';
 import { spentList } from './spent.js';
 import { chainSeed, chainLane } from '../vendor/dapp/tacit-chain-lane.js';
 import { unifiedAddress } from '../vendor/dapp/tacit-unified.js';
@@ -348,6 +350,49 @@ const methods = {
     try { const r = await read; poolWalked = true; return r; } finally { if (defiRead === read) defiRead = null; }
   },
 
+  // The key's own Bitcoin address, where Tacit's TAC on Bitcoin is held. The
+  // app asks a public explorer what is there and hands the answer to
+  // `bitcoinTac`; this page reaches no explorer itself.
+  async bitcoinAddress() {
+    if (!identity) throw Object.assign(new Error('the account is not open'), { name: 'NotOpen' });
+    return { address: bitcoinAddress(identity) };
+  },
+
+  // TAC held on Bitcoin, READ ONLY (src/btc-tac.js): nothing is signed or
+  // sent. `utxos` is the explorer's list of the address's unspent outputs and
+  // `txs` the transaction of each, both as the explorer's own JSON text. A
+  // note counts only when the key opens it AND Tacit's set of live notes,
+  // checked against the digest the pool on Ethereum holds (read at `rpcUrl`),
+  // has it at that commitment. 8 decimals, as on the Tacit chain.
+  async bitcoinTac({ rpcUrl, utxos, txs }) {
+    if (!identity) throw Object.assign(new Error('the account is not open'), { name: 'NotOpen' });
+    const t = now();
+    const list = JSON.parse(utxos), byId = new Map(JSON.parse(txs).map((x) => [x.txid, x]));
+    const address = bitcoinAddress(identity);
+    const pool = CONFIDENTIAL_DEPLOYMENTS.mainnet.pool;
+    const r = await bitcoinTac({
+      priv: identity,
+      explorer: async (path) => {
+        if (path === `/address/${address}/utxo`) return list;
+        const tx = byId.get(path.replace(/^\/tx\//, ''));
+        if (!tx) throw Object.assign(new Error('a transaction was not given'), { name: 'Explorer' });
+        return tx;
+      },
+      live: async () => {
+        const res = await fetch('https://api.tacit.finance/reflection/live?network=mainnet');
+        if (!res.ok) throw new Error(`reflection/live ${res.status}`);
+        return res.json();
+      },
+      attested: async () => {
+        const res = await fetch(rpcUrl, { method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_call',
+            params: [{ to: pool, data: '0x' + bytesToHex(keccak_256(new TextEncoder().encode('attestedReflectionDigest()'))).slice(0, 8) }, 'latest'] }) });
+        return (await res.json()).result;
+      },
+    });
+    return { address: r.address, units: hex(r.units), notes: r.notes, unverified: hex(r.unverified), unverifiedNotes: r.unverifiedNotes,
+      unread: r.unread, attested: r.attested, height: r.height, ms: Math.round(now() - t) };
+  },
 
   // THE POOL'S PUBLIC WRAP LOGS, READ AHEAD: the slot a Make
   // private's return path needs comes from every TAC Wrap log, and a phone

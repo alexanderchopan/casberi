@@ -278,7 +278,9 @@ extension FeedScreen {
                                           figure: figure)
                 }
             }
-            if let tac = reading.privateTACAll, tac > 0 {
+            let onBitcoin = reading.bitcoinTAC ?? 0
+            if (reading.privateTACAll ?? 0) > 0 || onBitcoin > 0 {
+                let tac = reading.privateTACAll ?? 0
                 // What the chain's fees added since the first reading that knew
                 // the rate (user, 2026-11-24: "should we show rewards too a
                 // user is earning?"), on the row since its page went.
@@ -288,7 +290,8 @@ extension FeedScreen {
                 // happens").** Send on it opens Tacit's Send in Move: back to
                 // public, or to another Tacit account.
                 walletTacitToken("TAC", tacit: tac, usd: priced(tacit.privateTacUSD), fact: fact,
-                                 holding: walletTacitTACHolding(tac, mask: mask), mask: mask)
+                                 holding: walletTacitTACHolding(tac, mask: mask), mask: mask,
+                                 onBitcoin: onBitcoin, bitcoinUSD: priced(tacit.bitcoinTacUSD))
             }
             // **WHAT A FARM PAID BACK:** every other coin the DeFi
             // pool holds for you, its amount, dollars only for Tacit's USD.
@@ -310,7 +313,7 @@ extension FeedScreen {
             let starfish = TacitStarfish.shared
             // A token Tacit's first chain also holds is one row above, with
             // both places on its page; the rest are Starfish's alone.
-            let tacitHolds = Set((reading.ethAll > 0 ? ["ETH"] : []) + ((reading.privateTACAll ?? 0) > 0 ? ["TAC"] : [])
+            let tacitHolds = Set((reading.ethAll > 0 ? ["ETH"] : []) + ((reading.privateTACAll ?? 0) > 0 || onBitcoin > 0 ? ["TAC"] : [])
                                  + reading.defiOthers.map(\.name))
             ForEach(starfish.held.filter { !tacitHolds.contains($0.symbol) }) { coin in
                 walletTacitLine(coin.symbol, held: WalletValue.held(coin.amount), fact: starfish.fact(coin),
@@ -387,43 +390,54 @@ extension FeedScreen {
         .walletListRow()
     }
 
-    /// **ONE TACIT BALANCE (owner: "one tacit balance").** A token held on
-    /// Tacit's first chain and on Starfish is one row with one figure; its
-    /// page is any token's page, with its two places listed.
-    /// Held in one place only, the row is that place's, as before.
+    /// **ONE TACIT BALANCE (owner: "one tacit balance").** A token held in
+    /// more than one of Tacit's places (its first chain, Starfish, and for
+    /// TAC Bitcoin) is one row with one figure; its page is any token's page,
+    /// with its places listed. Held in one place only, the row is that
+    /// place's, as before. `onBitcoin` is TAC read on Bitcoin: seen, and not
+    /// moved from here.
     @ViewBuilder
-    func walletTacitToken(_ symbol: String, tacit: Double, usd: Double?, fact: String?, holding: WalletHolding, mask: String?) -> some View {
+    func walletTacitToken(_ symbol: String, tacit: Double, usd: Double?, fact: String?, holding: WalletHolding, mask: String?,
+                          onBitcoin: Double = 0, bitcoinUSD: Double? = nil) -> some View {
         let starfish = TacitStarfish.shared
-        if let coin = starfish.held.first(where: { $0.symbol == symbol }), coin.amount > 0 {
-            let both: Double? = { if let usd, let more = starfish.usd(coin) { usd + more } else { nil } }()
-            walletTacitLine(symbol, held: WalletValue.held(tacit + coin.amount),
+        let coin = starfish.held.first(where: { $0.symbol == symbol && $0.amount > 0 })
+        let parts: [(name: String, amount: Double, usd: Double?)] = [
+            tacit > 0 ? ("Tacit", tacit, usd) : nil,
+            coin.map { ("Starfish", $0.amount, starfish.usd($0)) },
+            onBitcoin > 0 ? ("Bitcoin", onBitcoin, bitcoinUSD) : nil,
+        ].compactMap { $0 }
+        if parts.count > 1 {
+            let amount = parts.reduce(0) { $0 + $1.amount }
+            let dollars = parts.contains { $0.usd == nil } ? nil : parts.reduce(0) { $0 + ($1.usd ?? 0) }
+            let held = "\(TacitAccountRows.amount(amount)) \(symbol)"
+            let verbs = (tacit > 0 ? holding.verbs : []) + (coin.map { walletStarfishHolding($0, mask: mask).verbs } ?? [])
+            walletTacitLine(symbol, held: WalletValue.held(amount),
                             // A Starfish reading too old to count says its date.
-                            fact: starfish.isCurrent ? "Tacit · Starfish" : starfish.fact(coin),
-                            figure: both.map { mask ?? WalletValue.exactMoney($0) },
-                            holding: walletTacitBothHolding(symbol, tacit: tacit, usd: both, first: holding, coin: coin, mask: mask))
-        } else {
+                            fact: coin.map { starfish.isCurrent ? nil : starfish.fact($0) }.flatMap { $0 } ?? parts.map(\.name).joined(separator: " · "),
+                            figure: dollars.map { mask ?? WalletValue.exactMoney($0) },
+                            // Moving between Tacit's own places stays on Move,
+                            // so the foot is one line as on every token page.
+                            holding: WalletHolding(id: "tacit:all:" + symbol, symbol: symbol,
+                                                   figure: dollars.map { mask ?? WalletValue.exactMoney($0) } ?? held,
+                                                   usd: mask == nil ? dollars : nil, amount: held, line: "",
+                                                   verbs: verbs.reduce(into: []) { if !$0.contains($1), $1 != .starfishMove { $0.append($1) } },
+                                                   places: parts.map { p in
+                                                       .init(name: p.name, figure: mask ?? p.usd.map(WalletValue.exactMoney)
+                                                           ?? "\(TacitAccountRows.amount(p.amount)) \(symbol)")
+                                                   },
+                                                   within: holding.line + " · Starfish"))
+        } else if tacit > 0 {
             walletTacitLine(symbol, held: WalletValue.held(tacit), fact: fact,
                             figure: usd.map { mask ?? WalletValue.exactMoney($0) }, holding: holding)
+        } else if onBitcoin > 0 {
+            // On Bitcoin alone: its page says so, and has no moves.
+            let held = "\(TacitAccountRows.amount(onBitcoin)) \(symbol)"
+            walletTacitLine(symbol, held: WalletValue.held(onBitcoin), fact: "Bitcoin",
+                            figure: bitcoinUSD.map { mask ?? WalletValue.exactMoney($0) },
+                            holding: WalletHolding(id: "tacit:bitcoin:" + symbol, symbol: symbol,
+                                                   figure: bitcoinUSD.map { mask ?? WalletValue.exactMoney($0) } ?? held,
+                                                   usd: mask == nil ? bitcoinUSD : nil, amount: held, line: "Bitcoin · Tacit", verbs: []))
         }
-    }
-
-    /// The page of a token in both of Tacit's places: any token's page, its
-    /// places listed with what is in each, as a public token's are. Its moves
-    /// are Send, Add and Take out; moving between Tacit's own two places stays
-    /// on Move, so the foot is one line as on every token page.
-    func walletTacitBothHolding(_ symbol: String, tacit: Double, usd: Double?, first: WalletHolding, coin: TacitStarfish.Coin,
-                                mask: String?) -> WalletHolding {
-        let held = "\(TacitAccountRows.amount(tacit + coin.amount)) \(symbol)"
-        let second = walletStarfishHolding(coin, mask: mask)
-        let part: (WalletHolding, Double) -> String = { h, amount in
-            h.usd.map(WalletValue.exactMoney) ?? mask ?? "\(TacitAccountRows.amount(amount)) \(symbol)"
-        }
-        return WalletHolding(id: "tacit:both:" + symbol, symbol: symbol,
-                             figure: usd.map { mask ?? WalletValue.exactMoney($0) } ?? held,
-                             usd: mask == nil ? usd : nil, amount: held, line: "",
-                             verbs: (first.verbs + second.verbs.filter { !first.verbs.contains($0) }).filter { $0 != .starfishMove },
-                             places: [.init(name: "Tacit", figure: part(first, tacit)), .init(name: "Starfish", figure: part(second, coin.amount))],
-                             within: first.line + " · Starfish")
     }
 
     /// A Starfish coin's page: what is held; ETH's has Add.

@@ -14,6 +14,7 @@ enum TacitEngineWire {
 
     enum Method: String, CaseIterable {
         case info, open, read, chain, defi, close
+        case bitcoinAddress, bitcoinTac
         case farms, farmed, warm
         case farmClaim, farmRelease, farmTakeOut, farmQuote
         case farmJoinQuote, farmJoinStart, farmJoinSent, farmJoinStopped, farmJoinStatus
@@ -536,6 +537,31 @@ enum TacitEngineWire {
         let status: String?
         let error: String?
         let height: Int?
+    }
+
+    struct BitcoinAddress: Decodable, Equatable { let address: String }
+
+    /// What a public explorer says the key's Bitcoin address holds, as the
+    /// explorer's own JSON text, and the node the attested digest is read at.
+    struct BitcoinTacAsk: Encodable {
+        let rpcUrl: String
+        let utxos: String
+        let txs: String
+    }
+
+    /// TAC held on Bitcoin, read only. `units` (0x-hex, 8 decimals) counts
+    /// only notes the key opens that Tacit's Ethereum-attested set holds;
+    /// `unverified` is what the key opens that the set does not hold, never
+    /// counted; `unread` is notes the set holds that this read cannot open.
+    struct BitcoinTac: Decodable, Equatable {
+        let units: String
+        let notes: Int
+        let unverified: String
+        let unverifiedNotes: Int
+        let unread: Int
+        /// False when the set could not be checked against Ethereum: then
+        /// nothing was counted, and the read is not a reading.
+        let attested: Bool
     }
 
     /// Your private TAC in Tacit's DeFi pool, its private pool on Ethereum.
