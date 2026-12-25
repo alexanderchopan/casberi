@@ -389,7 +389,7 @@ extension FeedScreen {
 
     /// **ONE TACIT BALANCE (owner: "one tacit balance").** A token held on
     /// Tacit's first chain and on Starfish is one row with one figure; its
-    /// page says how much is in each place and carries both places' moves.
+    /// page is any token's page, with its two places listed.
     /// Held in one place only, the row is that place's, as before.
     @ViewBuilder
     func walletTacitToken(_ symbol: String, tacit: Double, usd: Double?, fact: String?, holding: WalletHolding, mask: String?) -> some View {
@@ -407,17 +407,23 @@ extension FeedScreen {
         }
     }
 
-    /// The page of a token in both of Tacit's places: the whole, how much is
-    /// where, and each place's own moves.
+    /// The page of a token in both of Tacit's places: any token's page, its
+    /// places listed with what is in each, as a public token's are. Its moves
+    /// are Send, Add and Take out; moving between Tacit's own two places stays
+    /// on Move, so the foot is one line as on every token page.
     func walletTacitBothHolding(_ symbol: String, tacit: Double, usd: Double?, first: WalletHolding, coin: TacitStarfish.Coin,
                                 mask: String?) -> WalletHolding {
         let held = "\(TacitAccountRows.amount(tacit + coin.amount)) \(symbol)"
         let second = walletStarfishHolding(coin, mask: mask)
+        let part: (WalletHolding, Double) -> String = { h, amount in
+            h.usd.map(WalletValue.exactMoney) ?? mask ?? "\(TacitAccountRows.amount(amount)) \(symbol)"
+        }
         return WalletHolding(id: "tacit:both:" + symbol, symbol: symbol,
                              figure: usd.map { mask ?? WalletValue.exactMoney($0) } ?? held,
-                             usd: mask == nil ? usd : nil, amount: held,
-                             line: "Tacit \(TacitAccountRows.amount(tacit)) · Starfish \(TacitAccountRows.amount(coin.amount))",
-                             verbs: first.verbs + second.verbs.filter { !first.verbs.contains($0) })
+                             usd: mask == nil ? usd : nil, amount: held, line: "",
+                             verbs: (first.verbs + second.verbs.filter { !first.verbs.contains($0) }).filter { $0 != .starfishMove },
+                             places: [.init(name: "Tacit", figure: part(first, tacit)), .init(name: "Starfish", figure: part(second, coin.amount))],
+                             within: first.line + " · Starfish")
     }
 
     /// A Starfish coin's page: what is held; ETH's has Add.

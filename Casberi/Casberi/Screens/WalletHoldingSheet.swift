@@ -28,6 +28,17 @@ struct WalletHolding: Identifiable, Equatable {
     /// Aztec's own ink on its line.
     var aztec = false
     let verbs: [Verb]
+    /// The places it is in and what is in each, when there is more than one:
+    /// listed on its page as any token's places are.
+    var places: [Place] = []
+    /// The places whose moves are its own, when its line does not name them.
+    var within: String? = nil
+
+    struct Place: Equatable, Identifiable {
+        let name: String
+        let figure: String
+        var id: String { name }
+    }
 
     /// What a holding can do, by place. Values only, so the sheet's route
     /// holds no closure; the screen runs it once the page has gone.
@@ -104,16 +115,23 @@ struct WalletHoldingSheet: View {
         TokenPage(symbol: holding.symbol,
                   title: holding.title ?? holding.symbol,
                   figure: holding.usd.map(WalletValue.exactMoney) ?? holding.figure,
-                  line: [holding.usd == nil ? nil : holding.amount, holding.line].compactMap { $0 }.joined(separator: " · "),
+                  line: [holding.usd == nil ? nil : holding.amount, holding.line].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "),
                   accounts: Set([YourAccountDemo.shownAddress?.lowercased()].compactMap { $0 }),
-                  within: holding.line,
+                  within: holding.within ?? holding.line,
                   verbs: holding.verbs.map { verb in
                       TokenPage.Verb(word: verb.word) {
                           pending = verb
                           dismiss()
                       }
                   },
-                  open: open) { EmptyView() }
+                  open: open) {
+            if !holding.places.isEmpty {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(holding.places) { TokenPlaceRow(name: $0.name, figure: $0.figure) }
+                }
+                .padding(.top, DS.Space.s4)
+            }
+        }
             .onDisappear {
                 guard let verb = pending else { return }
                 pending = nil
