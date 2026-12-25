@@ -28,20 +28,7 @@
 #      posts — a fake status the 2026-08-14 ruling refuses, reintroduced
 #      by the very change that was careful not to.
 #
-#   C. THE AGENT'S RISE MORPHS A SHAPE, NEVER THE CONTENT (2026-08-22).
-#      `matchedGeometryEffect` matches SIZE. Paired with the
-#      composer's content container it proposed the agent bar's capsule to the
-#      whole risen surface, so every frame of the rise laid the brief's entire
-#      document out at an interpolating size on the main actor — a full layout
-#      pass per frame, growing with the brief.
-#
-#      The condition: `MorphMatch` rides `RootShell`'s ground SHAPE (a fill,
-#      which has no layout children) and never returns to `Composer`'s
-#      container. Put it back and the build is green, the animation still
-#      looks like the approved morph, and the open is janky again — which is
-#      exactly how it survived four prior perf passes.
-#
-# All three failures are INVISIBLE to everything else: the build is green,
+# Both failures are INVISIBLE to everything else: the build is green,
 # every static audit is green, the screen renders, and the number — or the
 # frame rate — is simply wrong.
 #
@@ -76,7 +63,6 @@ fi
 MAIN="${ROOM_PERF_MAIN:-Casberi/Casberi/Shell/MainSurface.swift}"
 SIGNAL="${ROOM_PERF_SIGNAL:-Casberi/Casberi/Model/CorpusSignal.swift}"
 CLOCK="${ROOM_PERF_CLOCK:-Casberi/Casberi/Shell/SwipeClock.swift}"
-COMPOSER="${ROOM_PERF_COMPOSER:-Casberi/Casberi/Shell/Composer.swift}"
 ROOT="${ROOM_PERF_ROOT:-Casberi/Casberi/Shell/RootShell.swift}"
 CHROME="${ROOM_PERF_CHROME:-Casberi/Casberi/Shell/ShellChrome.swift}"
 CHIPS="${ROOM_PERF_CHIPS:-Casberi/Casberi/Shell/SourceChips.swift}"
@@ -640,7 +626,6 @@ mutate() {  # mutate <description> <which: feed|main> <perl-expression>
   cp "$MAIN"   "$dir/MainSurface.swift"
   cp "$SIGNAL" "$dir/CorpusSignal.swift"
   cp "$CLOCK"  "$dir/SwipeClock.swift"
-  cp "$COMPOSER" "$dir/Composer.swift"
   cp "$ROOT"     "$dir/RootShell.swift"
   cp "$CHROME"   "$dir/ShellChrome.swift"
   cp "$CHIPS"    "$dir/SourceChips.swift"
@@ -649,7 +634,6 @@ mutate() {  # mutate <description> <which: feed|main> <perl-expression>
   case "$which" in
     feed)     src="$FEED";     tgt="$dir/FeedScreen.swift"  ;;
     main)     src="$MAIN";     tgt="$dir/MainSurface.swift" ;;
-    composer) src="$COMPOSER"; tgt="$dir/Composer.swift"    ;;
     root)     src="$ROOT";     tgt="$dir/RootShell.swift"   ;;
     clock)    src="$CLOCK";    tgt="$dir/SwipeClock.swift"  ;;
     chrome)   src="$CHROME";   tgt="$dir/ShellChrome.swift" ;;
@@ -682,7 +666,6 @@ mutate() {  # mutate <description> <which: feed|main> <perl-expression>
   ROOM_PERF_MAIN="$dir/MainSurface.swift" \
   ROOM_PERF_SIGNAL="$dir/CorpusSignal.swift" \
   ROOM_PERF_CLOCK="$dir/SwipeClock.swift" \
-  ROOM_PERF_COMPOSER="$dir/Composer.swift" \
   ROOM_PERF_ROOT="$dir/RootShell.swift" \
   ROOM_PERF_CHROME="$dir/ShellChrome.swift" \
   ROOM_PERF_CHIPS="$dir/SourceChips.swift" \
@@ -697,64 +680,6 @@ mutate() {  # mutate <description> <which: feed|main> <perl-expression>
   return 0
 }
 
-# ------------------------------------------------------------- C: the rise
-
-# C1. The morph is OFF the composer's content container. This is the whole
-#     removal: `matchedGeometryEffect` proposes the paired frame, so a content
-#     container wearing it is re-laid-out at every frame of the rise.
-#
-#     Negative, and therefore read from the comment-stripped copy — `Composer`
-#     documents this rule by naming the exact modifier it must no longer carry.
-check "the composer's container carries no MorphMatch" \
-      "$COMPOSER" '\.modifier\(MorphMatch' no
-
-# C2/C3. It rides the ground SHAPE instead, in `RootShell`'s agent layer. C3 is
-#     the one that matters: a fill has no layout children, so the same
-#     interpolation costs nothing to run. Checked as an ORDER, not as a set of
-#     words, or moving the modifier back onto `agentSurface` passes.
-check "RootShell's agent layer carries the morph" \
-      "$ROOT" 'MorphMatch\(ns: agentMorph\)' yes
-checkm "the matched view is a shape fill, not the risen surface" \
-       "$ROOT" 'RoundedRectangle\(.*?\)\s*\.fill\(DS\.page\)\s*\.ignoresSafeArea\(\)\s*\.modifier\(MorphMatch\(ns: agentMorph\)\)' yes
-
-# C4. The flat ground stays BENEATH it. The matched shape carries a corner
-#     radius, and a rounded rectangle sized to a square-cornered window (iPad,
-#     Mac) shows the feed through its four corners once the rise settles. A
-#     phone hides them behind the display's own mask; the other two surfaces
-#     this app ships on do not.
-#
-#     AMENDED 2026-09-02, not loosened. A later change made this ground the
-#     ask surface's TINT while a keyed job runs — `(chrome.askOnTint ? DS.tint
-#     : DS.page)` — because a `.background` inside the composer is laid out
-#     within the agent layer's safe-area insets and could never reach the
-#     status bar or the home indicator. The ruling C4 exists for is about the
-#     ground being FLAT, FULL-BLEED and UNDERNEATH; which colour it is was
-#     never the point. So the pattern accepts either the bare token or a
-#     ternary that resolves to one, and still demands `.ignoresSafeArea()`
-#     immediately before the `RoundedRectangle` — which is the whole of what
-#     the corners depend on.
-#     AMENDED 2026-10-17: the ask's blue tint went with the ask, so
-#     the ground is the bare page token again — flat, full-bleed, underneath.
-checkm "a flat ground still sits under the matched shape" \
-       "$ROOT" 'DS\.page\.ignoresSafeArea\(\)\s*RoundedRectangle' yes
-
-# C5. THERE IS NO BOTTOM FADE, and this check is INVERTED.
-#
-#     It used to demand one: the rise fix gave the brief's document a gradient into the
-#     chrome so the edge was a dissolve rather than a hard clip. A later ruling deleted
-#     it FROM A DEVICE REPORT — the fade painted `DS.page` over the last 40pt
-#     of the paper, and the last 40pt is where the newest sentence sits, so the
-#     line you most want to read was the one being dimmed. A fade earns its
-#     place where content runs under FLOATING chrome; this foot is opaque and
-#     adjacent, so there is nothing to run under.
-#
-#     The guard was not updated with the ruling, so it has been RED on the tree
-#     since 2026-09-03 — asserting a treatment a later ruling deliberately
-#     removed. Inverted rather than deleted, exactly as the receipt paper's tear assertions
-#     were: an old ruling is still on record arguing for the gradient, and a fade is
-#     easy to re-add by someone reading that entry and not this one.
-checkm "the bottom fade stays gone" \
-       "$COMPOSER" 'LinearGradient\(colors: \[DS\.page\.opacity\(0\), DS\.page\]' no
 
 if [[ "${1:-}" == "--checks-only" ]]; then
   exit $(( fails > 0 ))
@@ -890,25 +815,6 @@ mutate "SwipeClock loses its release gate (the phone can never be measured)"  cl
   's/UserDefaults\.standard\.bool\(forKey: "swipeTimer"\)/true/' || mfails=$((mfails + 1))
 mutate "SwipeClock.step stops consulting its gate"  clock \
   's/        guard isOn else \{ return \}\n        t0 = \.now/        t0 = .now/' || mfails=$((mfails + 1))
-
-# Section C. Each of these builds green, renders correctly, and re-introduces
-# a defect a person feels rather than sees.
-mutate "the morph goes back on the composer's content"  composer \
-  's/(\.scaleEffect\(embedded \? 1 : \(isOpen \? 1 : 0\.3\), anchor: \.bottomTrailing\))/$1\n        .modifier(MorphMatch(ns: embedded ? glassNamespace : nil))/' \
-  || mfails=$((mfails + 1))
-mutate "the morph moves off the shape onto the risen surface"  root \
-  's/\.modifier\(MorphMatch\(ns: agentMorph\)\)\n                    agentSurface/\n                    agentSurface\n                        .modifier(MorphMatch(ns: agentMorph))/' \
-  || mfails=$((mfails + 1))
-mutate "the flat ground under the matched shape is dropped (corners leak on iPad and Mac)"  root \
-  's/                    DS\.page\.ignoresSafeArea\(\)\n(?=\s*\/\/ THE MORPH RIDES)//' \
-  || mfails=$((mfails + 1))
-# INVERTED with C5: the old mutation DELETED the fade, and there is
-# no longer one to delete — so it was a no-op that "survived" every run, which
-# is how this pair announced that the ruling had moved out from under it. It
-# now ADDS the gradient back and proves the check refuses it.
-mutate "the bottom fade is re-added over the newest sentence"  composer \
-  's/^import SwiftUI$/import SwiftUI\nlet reAdded = LinearGradient(colors: [DS.page.opacity(0), DS.page], startPoint: .top, endPoint: .bottom)/m' \
-  || mfails=$((mfails + 1))
 
 if (( mfails > 0 )); then
   print -r -- "room-perf-selftest: $mfails mutation(s) survived"

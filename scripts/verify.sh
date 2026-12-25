@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Casberi deterministic verify: build → install → screen sweep → answer probe.
+# Casberi deterministic verify: build → install → screen sweep.
 # Exit 0 = everything green. Screenshots land in scripts/output/<timestamp>/.
 #
 # Usage: scripts/verify.sh [--build-only | --ios-only]
@@ -2004,23 +2004,6 @@ harness "Category fold self-test" "category fold self-test" "scripts/category-fo
 # (2026-08-29) — reconcile, rank, and the store's own idempotence.
 harness "Category order self-test" "category order self-test" "scripts/category-order-selftest.sh" "the category order self-test failed — see $OUT/category-order-selftest.log"
 
-# What a chip tap is allowed to FETCH (PERF 2026-08-13). Tapping an agent chip
-# used to materialise the entire store twice on the main actor — once in
-# `answerDocument` before any composer ran, once in the settle path above the
-# line that paints the answer — which is why opening the agent felt fast (its
-# board fetch moved off the critical path in the 2026-08-11 pass) and tapping a
-# chip did not. The fix scopes the first fetch per KIND, and that trade is only
-# safe while the declared scope keeps matching what the composer actually
-# reads. Every way it can rot is silent: a `.none` kind handed `things` reads an
-# EMPTY corpus and answers "nothing" over a full room; a `moneyFlow` leg added
-# without its source reaching the fetch quietly stops counting; a `showtag:`
-# scope narrowed to a `#Predicate` over the transformable `tags` attribute
-# compiles clean and TRAPS at runtime; and the settle bookkeeping drifting back
-# above the paint restores half the latency with nothing on screen to say so.
-# None of it is visible to the build, the sweep, or the nightly perf pass —
-# which times launch, RSS and answer latency, all of them upstream of this work.
-harness "Ask-scope self-test" "ask-scope self-test" "scripts/ask-scope-selftest.sh" "the ask-scope self-test failed — run scripts/ask-scope-selftest.sh"
-
 # The deterministic figure above a free-text answer's prose (2026-08-15) — the
 # app's own arithmetic over the rows the model is about to read. Every way it
 # fails renders as a perfectly good-looking answer, and three of them render as
@@ -2976,24 +2959,6 @@ harness "Recovery phrase self-test" "BIP-39's vectors, the wallet's own entropy,
 # refusal, the Safe's unshield as the proxy's plain call, and no screen sending
 # Railgun money to anyone but your own account until the broadcaster ships.
 harness "Railgun self-test" "routing by token, the ten-dollar ladder, the Safe unshield, your account sends only to you, the broadcaster's fee and relays" "scripts/railgun-selftest.sh" "the Railgun self-test failed — run scripts/railgun-selftest.sh"
-# The ask capsule — the one control that says who will answer, and
-# the deletions that made it the only one. Every failure renders as a perfectly
-# ordinary capsule: an agent silently missing (a stale recency entry outranking
-# a configured key, or a cap that drops instead of overflowing) is
-# indistinguishable from a key never configured; a non-total order reshuffles
-# the row between opens, which destroys the one property it needs — being in
-# the same place every time; and a device segment reading "iPhone" on Mac
-# Catalyst is a claim about where the answer runs, made on the control whose
-# whole job is to say where the answer runs. Its drift half was rewritten for
-# the terminal and is what keeps the deletions deleted: the deck,
-# the capsule, the greeting, the kept pills, the Send-to chips and the brief
-# nav were each a part added to fix the chat, and together they were the
-# confusion — a return needs an argument, not an omission. It also holds the
-# two wiring bugs found, both of which render as perfectly ordinary
-# controls: a send routed to `askWithKey` does nothing on the first message of
-# every conversation, and a foot reading `AgentKey.configured` spends seven
-# decrypting Keychain round trips per keystroke.
-harness "Ask destination self-test" "16 mutations, 47 drift guards — incl. the send actually sending the draft" "scripts/ask-destination-selftest.sh" "the ask destination self-test failed — run scripts/ask-destination-selftest.sh"
 
 # THE ANSWER IS THE SCREEN. `AgentReply` decides how every written
 # answer is set, and both of its judgements are invisible to a build: `prose`
@@ -3577,27 +3542,6 @@ sweep apps    "casberi://account"
 # 2026-08-12) — the screen carrying the privacy copy, the sync toggle and both
 # delete verbs had no iOS screenshot in any automated pass.
 sweep settings "casberi://settings"
-
-# ── 4. Answer-path probe (headless, logs to console) ────────────────
-step "Answer probe"
-xcrun simctl terminate "$DEVICE_ID" "$BUNDLE" 2>/dev/null || true
-# Stream the app's log DURING the probe (log show --last is unreliable for
-# fresh lines); on-device inference can take ~15s cold, so give it 25.
-xcrun simctl spawn "$DEVICE_ID" log stream --predicate 'process == "Casberi" AND eventMessage CONTAINS "answerProbe"' \
-  --style compact > "$OUT/answer-probe.log" 2>/dev/null &
-LOGPID=$!
-xcrun simctl launch "$DEVICE_ID" "$BUNDLE" -onboarded YES -answerProbe "what did I save about work" -probeDelay 2 >/dev/null
-for i in {1..25}; do
-  sleep 1
-  grep -q "answerProbe(" "$OUT/answer-probe.log" 2>/dev/null && break
-done
-xcrun simctl io "$DEVICE_ID" screenshot "$OUT/answer-probe.png" >/dev/null
-kill $LOGPID 2>/dev/null || true
-if [[ -s "$OUT/answer-probe.log" ]]; then
-  print -P "%F{green}✓ answer probe logged%f"
-else
-  print -P "%F{yellow}⚠ no probe log lines captured (model may be unavailable on this host) — check $OUT/answer-probe.png%f"
-fi
 
 xcrun simctl terminate "$DEVICE_ID" "$BUNDLE" 2>/dev/null || true
 

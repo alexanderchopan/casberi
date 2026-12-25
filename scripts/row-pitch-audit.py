@@ -74,7 +74,6 @@ ALLOWED = {
     "Casberi/Casberi/Screens/ShapedRows.swift": 2,
     "Casberi/Casberi/Screens/SubscriptionSheets.swift": 1,
     "Casberi/Casberi/Screens/WalletApprovalExposureCard.swift": 1,
-    "Casberi/Casberi/Shell/Composer.swift": 2,
     "Casberi/Casberi/Shell/LibrarySearch.swift": 1,
     "Casberi/Casberi/Shell/ToastWindow.swift": 1,
 }

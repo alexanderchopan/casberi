@@ -141,8 +141,7 @@ NOTE_ALLOWANCE = {
 
 # Files that hold an `AccountPage` call but are not connect screens, or are
 # shared components rather than a screen.
-SKIP = {"BridgeSetupComponents.swift", "ImportSetupComponents.swift",
-        "AccountPage.swift"}
+SKIP = {"BridgeSetupComponents.swift", "AccountPage.swift"}
 
 # Pages that legitimately declare NO mode (check 1), each with its
 # reason. The mode answers "what am I in for" and is drawn only while NOT

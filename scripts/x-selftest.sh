@@ -50,8 +50,6 @@ grep -q '!thing.tags.contains(facetMatch.tag)' "$RETRIEVER" \
   || { echo "✗ a named facet is no longer used as a filter"; exit 1; }
 grep -q 'Corpus.bulkImportSources.contains(source)' "$COMPOSERS" \
   || { echo "✗ contextRecap no longer routes an imported room past the week window"; exit 1; }
-grep -q 'scoped.predicate = #Predicate { \$0.source == source }' Casberi/Casberi/Shell/RootShell.swift \
-  || { echo "✗ an ask naming a source is no longer fetched scoped to it"; exit 1; }
 # The room's own registries. X was in NONE of these until 2026-08-05, so the
 # room led with nothing at all — and `healTopics(source: "X")` had been called
 # by the import screen the whole time against a switch that answered nil.

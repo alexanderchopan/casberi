@@ -76,8 +76,7 @@ sleep 1
 # answer read clean (docs/specs/perf-spec.md P4). Same Release-capable gate the
 # phone's "Measure stalls" switch flips.
 PID=$(xcrun simctl launch "$DEVICE_ID" "$BUNDLE" \
-  -onboarded YES -deeplink casberi://home -sweepTimer YES \
-  -answerProbe "what did I save about work" -probeDelay 5 2>/dev/null | awk -F': ' '{print $NF}')
+  -onboarded YES -deeplink casberi://home -sweepTimer YES 2>/dev/null | awk -F': ' '{print $NF}')
 
 # Steady-state memory: sample RSS ~3s in — past first frame, before inference.
 sleep 3
@@ -87,16 +86,6 @@ if [[ -n "${PID:-}" ]] && kill -0 "$PID" 2>/dev/null; then
   [[ "$RSS_KB" == <-> ]] && MEM_MB=$(( RSS_KB / 1024 ))
 fi
 
-# Wait for the answer probe to log its latency. A cold first inference (no
-# prior warm — e.g. perf.sh run standalone, not after verify.sh) can take ~25s
-# on top of the 5s probe delay, so give it a wide window.
-for i in {1..45}; do
-  # Match the latency line specifically — NOT the filter-header line that
-  # `log stream` prints, which echoes the predicate text (and thus the bare
-  # substring "answerProbe(") before any real event arrives.
-  grep -Eq 'answerProbe\(.+\) [0-9]+ms' "$LOG" 2>/dev/null && break
-  sleep 1
-done
 # The sweep report lands on its own clock — a settle of 2.6s after the last
 # slot, and the automatic sweep is paced over several seconds — so give it a
 # bounded window of its own rather than folding it into the answer wait. An
@@ -113,7 +102,9 @@ xcrun simctl terminate "$DEVICE_ID" "$BUNDLE" 2>/dev/null || true
 # ── Parse the two logged latencies (empty → n/a) ────────────────────────
 num() { grep -o '[0-9]\+ms' | grep -o '[0-9]\+' | head -1; }
 LAUNCH_MS=$(grep 'launchTimer' "$LOG" 2>/dev/null | num); : ${LAUNCH_MS:=n/a}
-ANSWER_MS=$(grep 'answerProbe(' "$LOG" 2>/dev/null | num); : ${ANSWER_MS:=n/a}
+# The answer path went with the composer; the column stays so the history
+# file keeps its shape.
+ANSWER_MS=n/a
 
 # ── Previous run (for regression deltas) ────────────────────────────────
 PREV_LAUNCH=n/a; PREV_MEM=n/a; PREV_ANSWER=n/a

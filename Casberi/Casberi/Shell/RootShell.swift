@@ -26,14 +26,12 @@ struct RootShell: View {
     /// THIS window's scene, read off the view's own UIWindow rather than
     /// asked of `UIApplication` (see `WindowSceneReader`).
     @State private var windowScene: UIWindowScene?
-    @State private var draft = ""
-    @State private var composerOpen = false
     /// Something is over the room — the keyboard walk stands down (see the
     /// `walkModalOpen` hand-off below). A property, not an expression in the
     /// modifier chain: six `||` operands there put `RootShell`'s body past
     /// the type-checker's limit the day the note sheet joined them.
     private var modalUp: Bool {
-        composerOpen || chrome.noteOpen || deepLinkThing != nil
+        chrome.noteOpen || deepLinkThing != nil
             || safeAsk != nil || !onboarded || ClaimReceived.shared.opened != nil
     }
     @State private var deepLinkThing: Thing?
@@ -105,14 +103,6 @@ struct RootShell: View {
     /// Debounce for `handleActivation`'s two Mac launch-time doors — see its
     /// note. Distant past so the first activation always passes.
     @State private var lastActivation = Date.distantPast
-    /// The last answer's grounding — a follow-up ("which ones were from
-    /// Sam?") searches inside it instead of the whole corpus (2026-07-10).
-    @State private var lastAnswerHits: [Thing] = []
-    /// Whether the last answer was a NAMED ask, and if so whether it
-    /// synthesized (2026-07-22) — enables the "and bbc?" ellipsis
-    /// follow-up to re-run the same shape with a new entity. nil = the last
-    /// answer wasn't a named ask, so the ellipsis stays off.
-    @State private var lastNamedAskSynth: Bool?
     /// iPad (2026-07-25). The floating agent cluster lives in THIS ZStack,
     /// which is deliberately outside `MainSurface`'s safe-area insets (ruling
     /// 6 — the bar rides every screen this app can push, not just the feed),
@@ -145,10 +135,6 @@ struct RootShell: View {
     private func openPlaceTab(_ tab: PlaceTab) {
         PlaceTab.open(tab, chrome: chrome, route: sceneState.route)
     }
-    /// The bar↔surface morph (2026-07-20) — shared between `AgentBar` and
-    /// `Composer`'s `glassNamespace`, both keying `matchedGeometryEffect` to
-    /// the same `"agentMorph"` id.
-    @Namespace private var agentMorph
 
 
     /// `-openRoom "<Source>"` scopes the feed to one source's room.
@@ -284,17 +270,6 @@ struct RootShell: View {
         // The note sheet's two triggers — ONE modifier, because this
         // chain is at the type-checker's edge and two more tipped it over.
         .modifier(NoteSheetHooks(newNote: chrome.newNote, chrome: chrome))
-        .onChange(of: composerOpen) { _, open in
-            if open {
-                OnDeviceModel.resetConversation()
-                // Whatever the walk had selected belongs to the feed you just
-                // left; coming back should not find a stale ring on a row.
-                chrome.walkSelected = nil
-            }
-            // The `else` branch cleared `chrome.risingBriefTitle`, deleted with
-            // the whisper's day content: nothing sets a proxy title
-            // any more, so there is no stale word for a next rise to inherit.
-        }
         #if targetEnvironment(macCatalyst)
         // THE MAC'S OWN SWEEP CLOCK. Everywhere else, alarms ride
         // two doors: `WalletBackgroundRefresh`'s `BGAppRefreshTask`, and the
@@ -324,12 +299,6 @@ struct RootShell: View {
             }
         }
         #endif
-        // A surface requested an ask (the weekend cover) — open the composer;
-        // it consumes the query once it mounts (prd 54).
-        .onChange(of: chrome.askRequest) { _, request in
-            guard request != nil else { return }
-            composerOpen = true
-        }
         #if targetEnvironment(macCatalyst)
         // The window title says where you are (Mac polish, 2026-07-28) — it
         // said "Casberi" always, which wastes the one piece of Mac chrome
@@ -1237,54 +1206,6 @@ struct RootShell: View {
                     }
                 }
             }
-            // Debug hook: `simctl launch ... -answerProbe "what did I save about work"`
-            // runs the whole answer path (retrieve → on-device compose → doc)
-            // and logs the composition + its latency, so it can be verified and
-            // timed without the UI. `-probeDelay <s>` waits before the probe
-            // (lets prewarm settle, to A/B warm vs `-noPrewarm` cold).
-            if let q = UserDefaults.standard.string(forKey: "answerProbe") {
-                let delay = UserDefaults.standard.double(forKey: "probeDelay")
-                Task {
-                    if delay > 0 { try? await Task.sleep(for: .seconds(delay)) }
-                    // Ensure the semantic index is built before the headless
-                    // ask, so a probe verifies meaning-retrieval deterministically
-                    // (the live app builds this on foreground instead).
-                    await EmbeddingIndex.indexPending(context: modelContext)
-                    let start = Date()
-                    let doc = await answerDocument(q) { partial in
-                        NSLog("[Casberi] answerProbe stream →\n%@", partial.joined(separator: "\n"))
-                    }
-                    let ms = Int(Date().timeIntervalSince(start) * 1000)
-                    NSLog("[Casberi] answerProbe(\"%@\") %dms →\n%@", q, ms, doc.joined(separator: "\n"))
-                }
-            }
-            // Debug hook: `-ellipsisProbe "<q1>|<q2>"` runs two asks in
-            // sequence through the REAL answer path — q1 sets the
-            // named-ask shape, then q2 (a bare "and bbc?") exercises the
-            // ellipsis. Logs each doc's first line so the second's rewrite is
-            // verifiable headlessly (the stateful follow-up can't be tested
-            // across two separate launches, which each reset @State).
-            if let spec = UserDefaults.standard.string(forKey: "ellipsisProbe"),
-               let bar = spec.range(of: "|") {
-                let q1 = String(spec[spec.startIndex..<bar.lowerBound])
-                let q2 = String(spec[bar.upperBound...])
-                Task { @MainActor in
-                    let d1 = await answerDocument(q1) { _ in }
-                    NSLog("[Casberi] ellipsisProbe q1=\"%@\" synth=%@ → %@", q1,
-                          lastNamedAskSynth.map(String.init(describing:)) ?? "nil",
-                          d1.first ?? "(none)")
-                    let d2 = await answerDocument(q2) { _ in }
-                    for line in d2 { NSLog("[Casberi] ellipsisDoc| %@", line) }
-                }
-            }
-            // Debug hook: open the composer so `-uiAnswerProbe` (handled in the
-            // composer) can drive a real send for an on-screen answer.
-            if UserDefaults.standard.string(forKey: "uiAnswerProbe") != nil
-                || UserDefaults.standard.string(forKey: "composerDraft") != nil
-                || UserDefaults.standard.string(forKey: "composerType") != nil
-                || UserDefaults.standard.bool(forKey: "openComposer") {
-                composerOpen = true
-            }
             // Debug hook: `-rankSweep "q1|q2|q3"` — run `Retriever.rank` over
             // the real corpus for SEVERAL queries in ONE launch, logging each
             // query's hit count and top three titles (`rankSweep|` per query,
@@ -1313,33 +1234,6 @@ struct RootShell: View {
                         let hits = Retriever.rank(query, in: corpus, isPoolRefinement: false)
                         let top = hits.prefix(3).map(\.title).joined(separator: " ⁄ ")
                         NSLog("[Casberi] rankSweep| %@ → %d | %@", query, hits.count, top)
-                    }
-                }
-            }
-            // `-openComposerDelay <s>` opens the composer after a delay.
-            let composerDelay = UserDefaults.standard.double(forKey: "openComposerDelay")
-            if composerDelay > 0 {
-                Task { @MainActor in
-                    try? await Task.sleep(for: .seconds(composerDelay))
-                    composerOpen = true
-                }
-            }
-            // `-composerCycles <n>` raises and lowers the agent n times, ~8s
-            // apart. The ONE way to measure what an open actually costs in
-            // practice: `RootShell` renders the composer as
-            // `if composerOpen { … }`, so every raise builds a brand-new
-            // `Composer` and every lower destroys it — which means the FIRST
-            // open a launch makes is the only one `-openComposer` can show,
-            // and it is the atypical one.
-            let cycles = UserDefaults.standard.integer(forKey: "composerCycles")
-            if cycles > 0 {
-                Task { @MainActor in
-                    for i in 1...cycles {
-                        try? await Task.sleep(for: .seconds(8))
-                        composerOpen = false
-                        try? await Task.sleep(for: .milliseconds(600))
-                        NSLog("[Casberi] composerCycle| raise %d", i)
-                        composerOpen = true
                     }
                 }
             }
@@ -1407,22 +1301,6 @@ struct RootShell: View {
                           OEmbed.title(embed, host: url.host()) ?? "-")
                     NSLog("[Casberi] oembedProbe enrichedText → %@",
                           OEmbed.enrichedText(embed) ?? "-")
-                }
-            }
-            // Debug hook: `-toolAnswer "<query>"` runs the tool-calling agent
-            // path (AnswerTools) in isolation — the model searches the corpus
-            // via tools and answers, logging the prose and the ids it grounded
-            // on. nil where the model is unavailable (the honest fallback the
-            // default lookup path takes to the scoring doc).
-            if let q = UserDefaults.standard.string(forKey: "toolAnswer") {
-                Task { @MainActor in
-                    let snap = toolSnapshot(terms: Retriever.contentTerms(q))
-                    if let r = await AnswerTools.answer(query: q, corpus: snap) {
-                        NSLog("[Casberi] toolAnswer(\"%@\") → %@\n  grounded on %d things: %@",
-                              q, r.prose, r.hitIDs.count, r.hitIDs.joined(separator: ", "))
-                    } else {
-                        NSLog("[Casberi] toolAnswer(\"%@\") → nil (model unavailable/declined — expected on sim)", q)
-                    }
                 }
             }
             // Debug hook: `-appleIntelligenceProbe YES|"<prompt>"` —
@@ -1503,15 +1381,7 @@ struct RootShell: View {
     /// file and so never showed it. Same view, same order, just staged.
     private var shellPhaseAware: some View {
         shellBase
-        .animation(DS.Motion.standard, value: composerOpen)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { shellWidth = $0 }
-        // The bar rides RootShell's OWN ZStack now (2026-07-19 — it replaced
-        // the FAB, which used to live on MainSurface's root content
-        // specifically so pushed rooms could slide over it; the bar
-        // deliberately does the opposite, per ruling 6).
-        .onChange(of: chrome.composerRequest) { _, _ in
-            composerOpen = true
-        }
         // Privacy as the default (goal 6): leaving the app covers the corpus,
         // so the app-switcher snapshot shows the mark rather than content. The
         // person can turn it off in Privacy (Hide previews). The cover is a
@@ -2125,137 +1995,135 @@ struct RootShell: View {
             // Move's screen stands under the band: a layer before
             // the cluster, so the button that shuts it stands over it.
             MoveMenuLayer()
-            if !composerOpen {
-                // The floating cluster (whisper + bar) renders as one
-                // coordinated glass system (2026-07-23) — the container gives
-                // both elements a SHARED backdrop sample, so as feed content
-                // scrolls behind the pair they lens the same field consistently
-                // instead of each sampling on its own. Spacing is 0 ON PURPOSE:
-                // a non-zero spacing would let the two shapes MERGE into a
-                // liquid bridge, and the whisper is deliberately inset a step
-                // narrower to read as SEPARATE from the bar (2026-07-22, the
-                // double-bar ruling) — coordinated, not fused.
-                DSGlassContainer(spacing: 0) {
-                // **LEADING since (2026-09-03).** The 2026-08-07 ruling
-                // that moved this cluster off the centre of the bottom edge
-                // stands whole — centred chrome sat over the middle of the
-                // reading column, which is the one column this app exists to
-                // serve — and only the corner changed, because the bottom edge
-                // now holds the source dock and the bar is its first seat
-                // (user: "fab became one of them but was first and fixed on
-                // the left").
+            // The floating cluster (whisper + bar) renders as one
+            // coordinated glass system (2026-07-23) — the container gives
+            // both elements a SHARED backdrop sample, so as feed content
+            // scrolls behind the pair they lens the same field consistently
+            // instead of each sampling on its own. Spacing is 0 ON PURPOSE:
+            // a non-zero spacing would let the two shapes MERGE into a
+            // liquid bridge, and the whisper is deliberately inset a step
+            // narrower to read as SEPARATE from the bar (2026-07-22, the
+            // double-bar ruling) — coordinated, not fused.
+            DSGlassContainer(spacing: 0) {
+            // **LEADING since (2026-09-03).** The 2026-08-07 ruling
+            // that moved this cluster off the centre of the bottom edge
+            // stands whole — centred chrome sat over the middle of the
+            // reading column, which is the one column this app exists to
+            // serve — and only the corner changed, because the bottom edge
+            // now holds the source dock and the bar is its first seat
+            // (user: "fab became one of them but was first and fixed on
+            // the left").
+            //
+            // The reach argument the trailing corner was chosen on is not
+            // reversed so much as spent differently: the strip that was
+            // hardest to reach is down here now, so the whole of the app's
+            // navigation is in the thumb zone and the corner is decided by
+            // reading order instead — a dock is read from its fixed end,
+            // and in an LTR layout that end is the left.
+            //
+            // `.leading` rather than a hard left edge, so an RTL layout
+            // gets the mirrored corner for free — unchanged, and now
+            // load-bearing on both sides, since `MainSurface` reserves the
+            // seat with a `.padding(.leading,)` that mirrors too.
+            VStack(alignment: .leading, spacing: DS.Space.s2) {
+                // THE HINT AND THE BAR ARE BOTH GONE (
+                // 2026-09-11). `AgentHintCapsule` taught the hold that
+                // raised the agent, and `AgentBar` was the agent's own
+                // seat; the ask is deprecated, so what stands in the
+                // dock's leading seat is your face — Accounts since
+                // a while ago (Settings until then; it is a door in the
+                // Accounts head row now). The
+                // catalogue stood beside it for a few hours, went
+                // to the strip's tail and is DELETED there:
+                // the face is the one fixed mark and the one
+                // door to Accounts, and the places scroll.
                 //
-                // The reach argument the trailing corner was chosen on is not
-                // reversed so much as spent differently: the strip that was
-                // hardest to reach is down here now, so the whole of the app's
-                // navigation is in the thumb zone and the corner is decided by
-                // reading order instead — a dock is read from its fixed end,
-                // and in an LTR layout that end is the left.
+                // No zoom anchor, and none anywhere now: the `.zoom` into
+                // Apps was declared in `MainSurface` against ITS namespace
+                // and grew out of the tail tile's glyph, which was later taken
+                // with the tile.
+                // On a pushed screen the seat is the way back,
+                // so no screen needs a back chevron at its top edge.
                 //
-                // `.leading` rather than a hard left edge, so an RTL layout
-                // gets the mirrored corner for free — unchanged, and now
-                // load-bearing on both sides, since `MainSurface` reserves the
-                // seat with a `.padding(.leading,)` that mirrors too.
-                VStack(alignment: .leading, spacing: DS.Space.s2) {
-                    // THE HINT AND THE BAR ARE BOTH GONE (
-                    // 2026-09-11). `AgentHintCapsule` taught the hold that
-                    // raised the agent, and `AgentBar` was the agent's own
-                    // seat; the ask is deprecated, so what stands in the
-                    // dock's leading seat is your face — Accounts since
-                    // a while ago (Settings until then; it is a door in the
-                    // Accounts head row now). The
-                    // catalogue stood beside it for a few hours, went
-                    // to the strip's tail and is DELETED there:
-                    // the face is the one fixed mark and the one
-                    // door to Accounts, and the places scroll.
-                    //
-                    // No zoom anchor, and none anywhere now: the `.zoom` into
-                    // Apps was declared in `MainSurface` against ITS namespace
-                    // and grew out of the tail tile's glyph, which was later taken
-                    // with the tile.
-                    // On a pushed screen the seat is the way back,
-                    // so no screen needs a back chevron at its top edge.
-                    //
-                    // **Where the rail stands, this seat is ONLY the way back
-                    // (user: "we can't have two account faces so
-                    // make the bottom one the back button").** The rail heads
-                    // itself with the face (`SourceChips(onAccounts:)`), so a
-                    // resting seat here drew a second door to Accounts in the
-                    // same frame. With nothing pushed there is nowhere to go
-                    // back to, and a seat that did nothing would be a
-                    // dead control — so it is not mounted at all.
-                    // THE PLACES ARE TABS: on the phone, with
-                    // nothing pushed, the band is the tab bar and Search; a
-                    // pushed page keeps the seat as its way back.
-                    if padShell.railInset == 0, sceneState.route.path.isEmpty {
-                        VStack(alignment: .trailing, spacing: DS.Space.s3) {
-                            // The demo's mark rides the page's title row now
-                            // (`demoTagOnTitle`), never the band:
-                            // the bar unfolds across the width and would meet it.
-                            PlaceTabBar(open: openPlaceTab)
-                        }
-                    } else if padShell.railInset == 0 || !sceneState.route.path.isEmpty {
-                        DockDoors(onAccounts: {
-                                      // THE FACE GOES TO THE FEED (
-                                      // amends the earlier face and tray rulings on the
-                                      // phone): the band is three places, the
-                                      // Feed, the tray (the bar) and the
-                                      // Wallet. On the Feed it returns to the
-                                      // top; with the tray up it closes it.
-                                      // The rail's face on iPad and Mac still
-                                      // opens the tray (`SourceChips`).
-                                      DSHaptic.selection()
-                                      withAnimation(DS.Motion.standard) {
-                                          chrome.goToFeed()
-                                      }
-                                  },
-                                  onBack: seatBack)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            // The band's Search bar and Wallet button went
-                            // when Search is a tab and the Wallet is
-                            // one, so the face alone stands here, as the way back.
+                // **Where the rail stands, this seat is ONLY the way back
+                // (user: "we can't have two account faces so
+                // make the bottom one the back button").** The rail heads
+                // itself with the face (`SourceChips(onAccounts:)`), so a
+                // resting seat here drew a second door to Accounts in the
+                // same frame. With nothing pushed there is nowhere to go
+                // back to, and a seat that did nothing would be a
+                // dead control — so it is not mounted at all.
+                // THE PLACES ARE TABS: on the phone, with
+                // nothing pushed, the band is the tab bar and Search; a
+                // pushed page keeps the seat as its way back.
+                if padShell.railInset == 0, sceneState.route.path.isEmpty {
+                    VStack(alignment: .trailing, spacing: DS.Space.s3) {
+                        // The demo's mark rides the page's title row now
+                        // (`demoTagOnTitle`), never the band:
+                        // the bar unfolds across the width and would meet it.
+                        PlaceTabBar(open: openPlaceTab)
                     }
+                } else if padShell.railInset == 0 || !sceneState.route.path.isEmpty {
+                    DockDoors(onAccounts: {
+                                  // THE FACE GOES TO THE FEED (
+                                  // amends the earlier face and tray rulings on the
+                                  // phone): the band is three places, the
+                                  // Feed, the tray (the bar) and the
+                                  // Wallet. On the Feed it returns to the
+                                  // top; with the tray up it closes it.
+                                  // The rail's face on iPad and Mac still
+                                  // opens the tray (`SourceChips`).
+                                  DSHaptic.selection()
+                                  withAnimation(DS.Motion.standard) {
+                                      chrome.goToFeed()
+                                  }
+                              },
+                              onBack: seatBack)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        // The band's Search bar and Wallet button went
+                        // when Search is a tab and the Wallet is
+                        // one, so the face alone stands here, as the way back.
                 }
-                }
-                // Pinned to the trailing edge (2026-08-07). The iPad cap the
-                // two frames here used to carry moved ONTO the whisper capsule
-                // above, which is the only element that still wants a width —
-                // the bar hugs its own controls now, so at 1376pt it is a
-                // corner pill rather than the mile-long bar with a placeholder
-                // floating in it that the cap was written for.
-                //
-                // The insets are unchanged and still load-bearing: this ZStack
-                // sits OUTSIDE MainSurface's safe-area insets, so the rail and
-                // pane widths have to be restated here for the cluster to float
-                // over the feed it belongs to rather than over the detail pane's
-                // content — and on iPad the TRAILING inset is what now decides
-                // which edge "the corner" means, which is exactly why that
-                // arithmetic lives in `PadLayout` and not inline.
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.leading, padShell.railInset)
-                .padding(.trailing, padShell.paneInset)
-                // The bar's leading is the RAIL's seat, not the window's
-                // margin — see `DSDock.clusterInset`, which both this
-                // and `agentSeat` read so the bar cannot drift onto the glass
-                // bar's own edge again.
-                .padding(.leading, DSDock.clusterInset)
-                .modifier(DSDock.SeatCentre())
-                .padding(.trailing, DS.Space.s4)
-                // Aligned to the chip row's CENTRE, not to the bottom edge
-                // (the folder amendment) — see `DSDock.agentBottomInset` for why a
-                // shared bottom padding leaves the bar sitting 6pt low, and why
-                // the number has to follow the fold.
-                .modifier(DSDock.SeatInset())
-                // THE KEYBOARD COVERS THE SEAT TOO. Both halves of
-                // the dock or neither: this cluster is hosted here and the
-                // band is a `safeAreaInset` inside the stack, so a keyboard
-                // that lifted one and not the other would part the face from
-                // the row it leads. The full-height pin that makes this work
-                // is INSIDE the modifier — see `dsStaysUnderKeyboard`, which
-                // says why the opt-out alone was not enough.
-                .dsStaysUnderKeyboard()
-                .transition(.opacity)
             }
+            }
+            // Pinned to the trailing edge (2026-08-07). The iPad cap the
+            // two frames here used to carry moved ONTO the whisper capsule
+            // above, which is the only element that still wants a width —
+            // the bar hugs its own controls now, so at 1376pt it is a
+            // corner pill rather than the mile-long bar with a placeholder
+            // floating in it that the cap was written for.
+            //
+            // The insets are unchanged and still load-bearing: this ZStack
+            // sits OUTSIDE MainSurface's safe-area insets, so the rail and
+            // pane widths have to be restated here for the cluster to float
+            // over the feed it belongs to rather than over the detail pane's
+            // content — and on iPad the TRAILING inset is what now decides
+            // which edge "the corner" means, which is exactly why that
+            // arithmetic lives in `PadLayout` and not inline.
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, padShell.railInset)
+            .padding(.trailing, padShell.paneInset)
+            // The bar's leading is the RAIL's seat, not the window's
+            // margin — see `DSDock.clusterInset`, which both this
+            // and `agentSeat` read so the bar cannot drift onto the glass
+            // bar's own edge again.
+            .padding(.leading, DSDock.clusterInset)
+            .modifier(DSDock.SeatCentre())
+            .padding(.trailing, DS.Space.s4)
+            // Aligned to the chip row's CENTRE, not to the bottom edge
+            // (the folder amendment) — see `DSDock.agentBottomInset` for why a
+            // shared bottom padding leaves the bar sitting 6pt low, and why
+            // the number has to follow the fold.
+            .modifier(DSDock.SeatInset())
+            // THE KEYBOARD COVERS THE SEAT TOO. Both halves of
+            // the dock or neither: this cluster is hosted here and the
+            // band is a `safeAreaInset` inside the stack, so a keyboard
+            // that lifted one and not the other would part the face from
+            // the row it leads. The full-height pin that makes this work
+            // is INSIDE the modifier — see `dsStaysUnderKeyboard`, which
+            // says why the opt-out alone was not enough.
+            .dsStaysUnderKeyboard()
+            .transition(.opacity)
 
             // THE DEMO'S STANDING MARK, over everything but the cover.
             // Hosted HERE, beside the seat and outside the
@@ -2337,60 +2205,6 @@ struct RootShell: View {
                 })
                 .zIndex(10)
                 .transition(.opacity.combined(with: .move(edge: .top)))
-            }
-
-            // The agent, full screen (ruling 3 — never a sheet/tray). Grows
-            // out of the bar's own frame (2026-07-20, `agentMorph` — the
-            // "now-playing bar" morph the design is named after): the outer
-            // shape is `matchedGeometryEffect`-paired with `AgentBar`'s via
-            // `Composer`'s `glassNamespace`, so the sheet's bounds visibly
-            // interpolate from the small capsule to full screen instead of
-            // sliding up as an unrelated sheet. Content still needs its own
-            // fade-in since the frame match alone doesn't animate opacity.
-            if composerOpen {
-                ZStack {
-                    // The settled ground. Kept as its own flat fill BENEATH
-                    // the matched shape rather than folded into it: that shape
-                    // carries a corner radius, and a rounded rectangle sized
-                    // to a square-cornered window (iPad, Mac) would show the
-                    // feed through its four corners once the rise settled. A
-                    // phone hides them behind the display's own ~55pt mask;
-                    // the two surfaces this app also ships on do not.
-                    // Painted HERE and not inside the composer —
-                    // this view already ignores the safe areas. The ask's blue
-                    // ground that once stood in for it went with the ask.
-                    DS.page.ignoresSafeArea()
-                    // THE MORPH RIDES A SHAPE, NEVER THE CONTENT (2026-08-22,
-                    // user: "the agent still opens in a janky way").
-                    // See `Composer`'s own note at the modifier this replaces
-                    // for the mechanism: `matchedGeometryEffect` matches SIZE,
-                    // so pairing it with the composer's content container laid
-                    // the entire risen document out at every interpolating
-                    // frame between the bar's capsule and the full screen.
-                    //
-                    // A fill has no layout children, so the same interpolation
-                    // costs nothing to run. The content above is laid out once
-                    // at full size and crossfades in with the layer, which is
-                    // what the transition below already does.
-                    RoundedRectangle(cornerRadius: DS.Radius.sheet, style: .continuous)
-                        .fill(DS.page)
-                        .ignoresSafeArea()
-                        .modifier(MorphMatch(ns: agentMorph))
-                    agentSurface
-                }
-                .transition(.opacity)
-                // THE PROXY TITLE IS DELETED. It was the brief design pass's
-                // scaffolding: a `heading24` copy of the whisper's own words,
-                // mounted in this same `composerOpen` transaction so the
-                // capsule's title had a live `matchedGeometryEffect` pair to
-                // fly into while the real masthead was still 400ms away. The
-                // capsule no longer opens a titled document, so there are no
-                // words to fly and nothing on this side to receive them.
-                //
-                // The bar↔surface SHAPE morph below is a different pairing
-                // (`MorphMatch`, id "agentMorph") and is untouched — that one
-                // is the rise itself.
-                .zIndex(3)
             }
 
             // THE NOTE SHEET — its own view, one identifier here.
@@ -2602,97 +2416,7 @@ struct RootShell: View {
 
     // MARK: - Screens
 
-    /// The agent, full screen (docs/archive/agent-brief.md ruling 3) — the composer's
-    /// entire existing pipeline (lastAnswerHits, GenStream),
-    /// unchanged, now hosted as a persistent ZStack layer instead of a sheet.
-    private var agentSurface: some View {
-        Composer(isOpen: .constant(true), draft: $draft, embedded: true,
-                 answer: answerDocument,
-                 knownSources: { bridges.bridges.map(\.name) },
-                 // Fixed 2026-07-20 — this was hardcoded nil, silently
-                 // dropping the "meets you where you are" lead chip since
-                 // the agent shell was built. sceneState.filter.source is
-                 // the same active-chip signal MainSurface itself binds
-                 // against; "All" is a safe sentinel that never collides
-                 // with a real source name.
-                 contextSource: { sceneState.filter.source == "All" ? nil : sceneState.filter.source },
-                 onNavigate: navigate,
-                 onKeepAnswer: keepAnswer,
-                 glassNamespace: agentMorph,
-                 resolveThing: { idString in
-                     guard let uuid = UUID(uuidString: idString) else { return nil }
-                     return (try? modelContext.fetch(FetchDescriptor<Thing>(
-                         predicate: #Predicate { $0.id == uuid })))?.first
-                 },
-                 onLowerAgent: {
-                     composerOpen = false
-                 })
-            .environment(\.genProjectTap) { name in
-                // The apps answer's catalog door: "@apps" routes to the Apps
-                // page here too (same marker the quiet-day invite uses on
-                // Home) — a card that did nothing inside the composer would
-                // be a dead control (honesty rule).
-                if name == "@apps" {
-                    composerOpen = false
-                    sceneState.route.present(.apps)
-                    return
-                }
-                // A source map's circle: that app's feed, once
-                // the composer has gone.
-                if name.hasPrefix("@source:") {
-                    composerOpen = false
-                    chrome.openApp(String(name.dropFirst("@source:".count)))
-                    return
-                }
-                // Other sentinels ("@wallet", "@token:…") are surface routes,
-                // not tags — from the composer they'd open a bogus tag view
-                // literally named "@token:…"; an unknown sentinel does
-                // nothing.
-                guard !name.hasPrefix("@") else { return }
-                composerOpen = false
-                sceneState.filter.source = "All"
-                // Land on the All feed with the tag's project view: an
-                // answer's tag tile or "Your tags" map (this wrote a
-                // `HomeRoute.openTag` nothing consumed after the board
-                // retired, so the tile was silently inert until 2026-07-22).
-                // A sheet on the phone, a push on the Mac.
-                sceneState.route.present(.project(name))
-            }
-    }
-
-    // MARK: - Capture (rung 1 write: the composer saves to us)
-
-    /// A typed ask that names a place — the same destinations the UI's own
-    /// taps reach: a tag view, a source's feed, a kind's feed.
-    private func navigate(_ intent: NavigateIntent) {
-        // The composer closed itself before calling here (its close() owns
-        // the morph + state reset) — this only moves the shell.
-        // Every destination here is content, not a door — drop any Apps/Settings
-        // the singleton still holds, else asking to open a tag while in the
-        // store re-presents the store.
-        sceneState.route.path = []
-        composerOpen = false
-        switch intent {
-        case .tag(let name):
-            sceneState.filter.source = "All"
-            sceneState.route.present(.project(name))
-        case .source(let source):
-            sceneState.filter.source = source
-            sceneState.filter.tag = "All"
-        case .kind(let kind):
-            sceneState.filter.source = "All"
-            sceneState.filter.tag = kind.typeTag
-        // The only destination that sets BOTH (2026-08-05) — a room
-        // and one of its halves. `FeedFilter` has always ANDed these two; until
-        // now nothing could ask for the pair, so an imported room's posts,
-        // replies and likes were one undifferentiated column. Still the agent's
-        // filter and not a control: the day-section header names it, and
-        // any source-chip tap clears it.
-        case .sourceFacet(let source, let tag):
-            sceneState.filter.source = source
-            sceneState.filter.tag = tag
-        }
-    }
+    // MARK: - Capture
 
     /// A local file dropped in from Finder/Safari/Mail — genuinely a Mac-only
     /// path (2026-07-28): iOS has nowhere to drag a file FROM into this app
@@ -2772,20 +2496,6 @@ struct RootShell: View {
     }
 
 
-    /// Keep a synthesis answer — the recap lands as a note in your things so
-    /// it isn't ephemeral (2026-07-12). A quiet outcome toast, no flight: the
-    /// composer is open over the feed, and a proxy card flying behind it reads
-    /// as noise. The note is findable and syncs like any other.
-    private func keepAnswer(_ text: String) {
-        let firstLine = text.split(separator: "\n", maxSplits: 1).first.map(String.init) ?? text
-        let title = firstLine.count > 80 ? String(firstLine.prefix(80)) + "…" : firstLine
-        let thing = Thing(kind: .note, title: title, content: text, source: "You")
-        modelContext.insert(thing)
-        modelContext.saveHonestly()
-        SpotlightIndex.index([thing])
-        chrome.flash("Kept", detail: "It's in your things", tone: .success)
-    }
-
     /// Every save ends here: toast, and — unless the person is already
     /// watching the record (any feed shape), where the new row IS the
     /// arrival — the proxy-card flight to the "All" chip. The very first
@@ -2834,1212 +2544,6 @@ struct RootShell: View {
             chrome.toast = nil
             chrome.toastAction = nil
         }
-    }
-
-    /// The person's OWN tags — every tag minus the built-in kind tags (Link,
-    /// Note, …, which every thing wears automatically) — with how many things
-    /// carry each, biggest first, the name breaking ties.
-    private func tagCounts(in all: [Thing]) -> [(tag: String, count: Int)] {
-        let typeTags = Set(ThingKind.allCases.map { $0.typeTag.lowercased() })
-        var counts: [String: Int] = [:]
-        for thing in all {
-            for tag in thing.tags where !typeTags.contains(tag.lowercased()) {
-                counts[tag, default: 0] += 1
-            }
-        }
-        return counts
-            .sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
-            .map { (tag: $0.key, count: $0.value) }
-    }
-
-    /// "what tags do i have" — the tag set, computed. A list shows the tag
-    /// treemap (tap a cell to open that tag, the same push Home makes); a
-    /// count answers in one line. No tags yet points at how tags get made
-    /// (honesty rule: no dead end).
-    private func tagsDoc(_ ask: TagsAsk.Intent, in all: [Thing]) -> [String] {
-        let counts = tagCounts(in: all)
-        guard !counts.isEmpty else {
-            let line = "No tags yet — they arrive from imports, bridges, and #hashtags."
-            return ["root = Stack([ins])", "ins = Insight(\"\(genSafe(line))\")"]
-        }
-        switch ask {
-        case .count:
-            let line = String(localized: "You have \(counts.count) tag.")
-            return ["root = Stack([ins])", "ins = Insight(\"\(genSafe(line))\")"]
-        case .list:
-            let n = counts.count
-            let line = n > 6
-                ? "\(n) tags."
-                : String(localized: "You have \(n) tag.")
-            // TagMap caps at 6 cells; hand it the biggest, "Label Count" each.
-            let cells = counts.prefix(6).map { "\(tagMapLabel($0.tag)) \($0.count)" }
-            return ["root = Stack([ins, map])",
-                    "ins = Insight(\"\(genSafe(line))\")",
-                    "map = TagMap(\"\(genSafe(String(localized: "Your tags")))\", null, [\(cells.joined(separator: ", "))])"]
-        }
-    }
-
-    /// "what apps do you have" — the app set, computed. Connected seats speak
-    /// first (names, plus an honest attention count); a catalog ask answers by
-    /// size with a taste of names. Every variant carries the catalog door —
-    /// the same "@apps" card the quiet day's slot uses — so the answer opens
-    /// the real Apps surface instead of dead-ending in prose.
-    private func appsDoc(_ ask: AppsAsk.Intent) -> [String] {
-        let seats = bridges.bridges
-        let shelf = BridgeCatalog.offers.filter(\.connectable)
-        let emptyLine = "No apps connected yet — \(shelf.count) to connect."
-        let line: String
-        switch ask {
-        case .count:
-            line = seats.isEmpty
-                ? emptyLine
-                : "\(seats.count) of \(shelf.count) apps connected."
-        case .connected:
-            if seats.isEmpty {
-                line = emptyLine
-            } else {
-                var l = String(localized: "You've connected \(seats.count) app — \(naturalList(seats.map(\.name))).")
-                let needs = bridges.attentionCount
-                if needs > 0 { l += " " + String(localized: "\(needs) need attention.") }
-                line = l
-            }
-        case .catalog:
-            line = seats.isEmpty
-                ? "\(shelf.count) apps to connect."
-                : "\(shelf.count) apps to connect — you've connected \(seats.count)."
-        }
-        return ["root = Stack([ins, door])",
-                "ins = Insight(\"\(genSafe(line))\")",
-                "door = AppsInvite(\"\(genSafe(String(localized: "Browse apps")))\", \"\")"]
-    }
-
-    /// Names as a sentence — "A, B, and C", folding overflow into "N more"
-    /// (a 20-seat answer should scan, not scroll).
-    private func naturalList(_ names: [String], max: Int = 6) -> String {
-        var parts = Array(names.prefix(max))
-        if names.count > parts.count { parts.append("\(names.count - parts.count) more") }
-        guard parts.count > 1 else { return parts.first ?? "" }
-        return parts.dropLast().joined(separator: ", ")
-            + (parts.count == 2 ? " and " : ", and ") + parts.last!
-    }
-
-    /// A tag name safe as a bare TagMap cell label — a comma or bracket would
-    /// break the cell list's grammar, and the trailing count is its own token.
-    private func tagMapLabel(_ tag: String) -> String {
-        genSafe(tag)
-            .replacingOccurrences(of: ",", with: " ")
-            .replacingOccurrences(of: "[", with: "")
-            .replacingOccurrences(of: "]", with: "")
-    }
-
-    /// How an Ask gets answered. Lookups ("find X", "what did I save") want a
-    /// structured list, so they use guided generation → a Widget of real things
-    /// (the strong honesty rail: the model returns indices, never free text).
-    /// Open synthesis ("what's my week", "recap") wants a short summary, so it
-    /// streams plain prose. The router leans to lookup when unsure — structure
-    /// is the safer default.
-    private enum AnswerMode { case lookup, synthesis }
-
-    /// True when the ask carries an explicit retrieval verb — an unambiguous
-    /// lookup signal, so routing can take the fast heuristic and skip the
-    /// model round-trip (`resolvedMode`). These win outright, even over a
-    /// temporal cue ("what did I save this week" is still a lookup).
-    private func hasLookupVerb(_ query: String) -> Bool {
-        let q = query.lowercased().replacingOccurrences(of: "\u{2019}", with: "'")
-        let lookupVerbs = ["find", "search", "show", "save", "saved",
-                           "where", "which", "list", "look up"]
-        return lookupVerbs.contains(where: q.contains)
-    }
-
-    private func answerMode(_ query: String) -> AnswerMode {
-        // Smart punctuation types U+2019 — "what's my week" must match the
-        // "what's my" cue whichever apostrophe the keyboard chose.
-        let q = query.lowercased().replacingOccurrences(of: "\u{2019}", with: "'")
-        if hasLookupVerb(query) { return .lookup }
-        // Otherwise a reflection/summary cue routes to prose. The status
-        // cues ride along so a content-qualified status ask ("what's
-        // happening with bitcoin") streams prose like its bare form would —
-        // one phrase family, one answer shape (review 2026-07-11).
-        let synthesisCues = ["what's my", "whats my", "how was", "how's my", "hows my",
-                             "summar", "synthes", "digest", "tl;dr", "tldr",
-                             "recap", "overview", "catch me up", "my week",
-                             "my day", "my month", "lately", "what did i do",
-                             "what have i", "going on", "highlights",
-                             "happening", "what's new", "whats new", "anything new",
-                             "what's up", "whats up", "fill me in", "the latest",
-                             "did i miss"]
-        if synthesisCues.contains(where: q.contains) { return .synthesis }
-        return .lookup
-    }
-
-    /// The routing decision, model-refined (2026-07-15). An explicit retrieval
-    /// verb is unambiguous — take the fast heuristic, no model call. Otherwise
-    /// the on-device model routes (its read beats any hand-enumerated cue list);
-    /// when it's unavailable or declines, the keyword heuristic stands in —
-    /// zero regression on non-Apple-Intelligence devices.
-    private func resolvedMode(_ query: String) async -> AnswerMode {
-        if hasLookupVerb(query) { return .lookup }
-        if let plan = await QueryPlan.make(query) {
-            return plan.synthesis ? .synthesis : .lookup
-        }
-        return answerMode(query)
-    }
-
-    /// The answer path. The scoring engine always runs first and grounds the
-    /// answer (RAG retriever + universal fallback). On Apple-Intelligence
-    /// devices the free on-device model answers over the SAME retrieved things,
-    /// two ways by intent: a lookup composes a Widget of the real things it
-    /// picked (never invents one); a synthesis streams a short plain summary,
-    /// growing through `onProseDoc`, grounded on those same things. Everywhere
-    /// else — or if the model declines — the scoring doc paints unchanged (zero
-    /// regression). `onProseDoc` fires only while prose streams; lookups and the
-    /// fallback never call it and return one doc to reveal at once.
-    /// `onPartialDoc` is the brief's own early-paint channel — see
-    /// `Composer.answer` for why it is separate from `onProseDoc`.
-    private func answerDocument(_ query: String,
-                                onProseDoc: @escaping ([String]) -> Void,
-                                onPartialDoc: @escaping ([String]) -> Void = { _ in }) async -> [String] {
-        // TAP → FIRST PAINT, measured here because this is the ONE funnel every
-        // ask goes through — a typed question, a kept chip, the whisper's tap,
-        // the brief. See `AskClock` for why the existing answer metric cannot
-        // see this span. DEBUG-only and free in release, the bargain
-        // `LaunchPerf`'s span markers already make.
-        //
-        // The two channels are wrapped rather than instrumented at their call
-        // sites: there are five of those and they are exactly the kind of list
-        // that goes stale, where a wrapper here covers a branch added later for
-        // free.
-        //
-        // RELEASE TOO, since 2026-09-05: the same two moments go to MetricKit
-        // as `AskFirstPaint` / `AskSettled` signposts, which is how this span
-        // gets measured on a phone (docs/specs/perf-spec.md P0). ONE wrapper feeds
-        // both instruments — two would be the second-copy drift this codebase
-        // keeps paying for, and here the copies would disagree about which
-        // channel painted first.
-        AppSignposts.beginAsk()
-        defer { AppSignposts.endAsk() }
-        #if DEBUG
-        let askClock = AskClock(query)
-        defer { askClock.settled() }
-        #endif
-        let rawProse = onProseDoc, rawPartial = onPartialDoc
-        let onProseDoc: ([String]) -> Void = { doc in
-            AppSignposts.askFirstPaint()
-            #if DEBUG
-            askClock.paint("prose")
-            #endif
-            rawProse(doc)
-        }
-        let onPartialDoc: ([String]) -> Void = { doc in
-            AppSignposts.askFirstPaint()
-            #if DEBUG
-            askClock.paint("partial")
-            #endif
-            rawPartial(doc)
-        }
-        // The named-ask ellipsis reads the PREVIOUS answer's shape, then this
-        // call resets it — set back to non-nil only when a named ask answers
-        // below (`answerNamedAsk`), so any other kind of answer turns the
-        // ellipsis off for the next query.
-        let priorNamedSynth = lastNamedAskSynth
-        lastNamedAskSynth = nil
-        // A count/superlative ask is ARITHMETIC, not retrieval — computed
-        // over the corpus directly, no model, always correct (2026-07-10).
-        // Memoized and LAZY (2026-07-21): this used to fetch the whole corpus
-        // unconditionally as the first line of every ask, even ones (wallet,
-        // token, apps) that never touch it. `AggregateAsk.parse`/`StatusAsk.pulse`
-        // take their corpus argument as an `@autoclosure` for the same reason —
-        // together, a plain lookup query now never materializes the corpus here.
-        var cachedAllThings: [Thing]?
-        func allThings() -> [Thing] {
-            if let cachedAllThings { return cachedAllThings }
-            let fetched = fullCorpus()
-            cachedAllThings = fetched
-            return fetched
-        }
-        func knownSources() -> [String] { Array(Set(allThings().map(\.source))) }
-        // A tag-vocabulary ask ("what tags do i have", "how many tags") is
-        // answered from the tag SET itself — computed, never the model, always
-        // correct. Runs BEFORE AggregateAsk so "how many tags" counts tags, not
-        // things, and before retrieval so the literal words never become search
-        // terms and surface noise (2026-07-12).
-        if let tagsAsk = TagsAsk.parse(query) {
-            // Arithmetic answers carry no retrieval grounding — clear the last
-            // hits so a keyed retry re-retrieves for THIS question instead of
-            // silently grounding on a previous one's evidence (review 2026-07-13).
-            lastAnswerHits = []
-            return tagsDoc(tagsAsk, in: allThings())
-        }
-        // An apps ask ("what apps do you have") is a meta-question about the
-        // app set — connected seats + the catalog — answered computed, never
-        // the model. Before AggregateAsk so "how many apps" counts apps, not
-        // things, and before retrieval so "apps"/"have" never become search
-        // terms and surface noise (the bug: this ask fell through to the
-        // term-scored retriever and answered with unrelated things, 2026-07-17).
-        if let appsAsk = AppsAsk.parse(query) {
-            lastAnswerHits = []
-            return appsDoc(appsAsk)
-        }
-        if let agg = AggregateAsk.parse(query, sources: knownSources()) {
-            lastAnswerHits = []
-            // A superlative names a THING, so it answers with that thing beside
-            // the line — a count alone would make the person search for the
-            // post it just told them about (2026-08-05). Falls
-            // through to ordinary retrieval when nothing in scope carries the
-            // number, rather than asserting a winner that doesn't exist.
-            if case .topThing(let metric, let source, let range, let words) = agg {
-                if let best = AggregateAsk.topThing(metric: metric, source: source,
-                                                    range: range, rangeWords: words,
-                                                    things: allThings()) {
-                    lastAnswerHits = [best.thing]
-                    return ["root = Stack([ins, res])",
-                            "ins = Insight(\"\(genSafe(best.line))\")"]
-                        + groundingLines([best.thing], title: "The post")
-                }
-            } else {
-                let line = AggregateAsk.answer(agg, things: allThings())
-                return ["root = Stack([ins])", "ins = Insight(\"\(genSafe(line))\")"]
-            }
-        }
-        // A watchlist ask ("how's my watchlist") is answered from the same
-        // 24h curves the feed pulse draws — computed, current, no model
-        // (2026-07-14). Before StatusAsk on purpose: the words name the
-        // watchlist, not the feeds.
-        if TokensAsk.matches(query) {
-            lastAnswerHits = []
-            let moves = await TokensAsk.moves(context: modelContext)
-            // The market half of this ask went with the Kalshi and Polymarket
-            // seats (2026-09-06) — a watchlist is tokens again, as it was
-            // before 2026-07-28.
-            guard !moves.isEmpty else {
-                // Empty MOVES isn't an empty WATCHLIST — offline, every pulse
-                // fetch fails and a "nothing watched" line would be a fake
-                // status (honesty rule). Say which nothing this is.
-                let watchesNothing = TokensAsk.watched(modelContext).isEmpty
-                return proseDoc(watchesNothing
-                    ? "Nothing followed yet — add one from Apps."
-                    : "Couldn't read your watchlist's prices right now — check your connection.")
-            }
-            // TokenChip rows alongside the summary — `KeptAskComposers.watchlistDoc`.
-            return KeptAskComposers.watchlistDoc(line: TokensAsk.line(moves), moves: moves)
-        }
-        // A wallet ask ("how's my wallet") is answered from the live holdings
-        // and the forward-only value line — computed, no model (2026-07-15).
-        // Before StatusAsk on purpose: the word "wallet" names the holdings, not
-        // the feeds' pulse.
-        if WalletAsk.matches(query) {
-            lastAnswerHits = []
-            // Scoped to the two rooms `walletDoc` reads rather than the whole
-            // store. Its interim (the last kept reading, painted while the
-            // live reads were out) went with the kept asks (2026-10-01).
-            let corpus = keptCorpus(for: "wallet")
-            guard let line = await WalletAsk.answer() else {
-                return proseDoc(String(localized: "Follow an account from Apps → Wallet."))
-            }
-            // The real holdings treemap alongside the summary, plus the
-            // landed approvals + latest activity — shared with the kept-ask
-            // composer via `KeptAskComposers.walletDoc` so the two paths agree.
-            let groups = await WalletIngest.topHoldingsByWallet()
-            // `.live` AFTER the live reads (liveness corollary 6, build 250).
-            // `corpus` is fetched above, before two awaits that can take
-            // seconds, and the app's own foreground sweep deletes rows in
-            // exactly that window — reading a stored property on a tombstoned
-            // `Thing` traps inside SwiftData, with the app possibly not even
-            // in the foreground. The old code fetched HERE, below the awaits,
-            // and got this for free; moving the fetch above them so the local
-            // half can paint early is precisely what makes the guard load-
-            // bearing. One filter at the last await is sufficient because this
-            // is `@MainActor` and nothing below suspends.
-            return KeptAskComposers.walletDoc(line: line, groups: groups, things: corpus.live)
-        }
-        // "What's coming up?" — the forward deadlines, computed, no model
-        // (2026-07-21). This branch is what makes the typed ask agree with the
-        // kept chip: without it the words fall through to retrieval, and since
-        // no THING contains the phrase "coming up", a corpus with two live
-        // deadlines answered "nothing in your things matches that" (measured
-        // on-sim). "Overdue" only ever appeared to work here because it is a
-        // word a reminder itself retrieves on — an accident of vocabulary, not
-        // a branch. Answers through the composer itself rather than a parallel
-        // builder, so the two paths cannot drift (the same-path principle).
-        // "On this day" across every imported room (2026-08-05).
-        // Before `matchesUpcoming` because the two vocabularies don't collide
-        // and this one is more specific; answered through the composer itself
-        // so the typed ask and a kept pill can never drift.
-        // "Where did my money go?" across Peer, the two cards and 0xBow
-        // (2026-08-05). Before the wallet branches: those answer
-        // about HOLDINGS, this answers about MOVEMENT, and the words don't
-        // collide.
-        if KeptAskComposers.matchesMoneyFlow(query) {
-            lastAnswerHits = []
-            if let result = await KeptAskComposers.compose("moneyflow",
-                                                          things: keptCorpus(for: "moneyflow"),
-                                                          context: modelContext) {
-                return result.doc
-            }
-        }
-        // "What did I spend?" — the card seats' own arithmetic.
-        // AFTER money-flow, whose phrasings this one deliberately doesn't
-        // claim: "where did my money go" spans four seats and answers better
-        // than a total, so the broader question keeps the broader answer.
-        if KeptAskComposers.matchesSpend(query) {
-            lastAnswerHits = []
-            if let result = await KeptAskComposers.compose("spend",
-                                                          things: keptCorpus(for: "spend"),
-                                                          context: modelContext) {
-                return result.doc
-            }
-        }
-        // The wallet-riding seats' own standing questions. After
-        // the money-flow branch, which spans them, and before the generic
-        // named-ask path, whose prefix table these phrasings don't match.
-        if let seat = KeptAskComposers.matchesSeatAsk(query) {
-            lastAnswerHits = []
-            if let result = await KeptAskComposers.compose("context:" + seat,
-                                                          things: keptCorpus(for: "context:" + seat),
-                                                          context: modelContext) {
-                return result.doc
-            }
-        }
-        if KeptAskComposers.matchesThrowback(query) {
-            lastAnswerHits = []
-            if let result = await KeptAskComposers.compose("throwback",
-                                                          things: keptCorpus(for: "throwback"),
-                                                          context: modelContext) {
-                return result.doc
-            }
-        }
-        if KeptAskComposers.matchesUpcoming(query) {
-            lastAnswerHits = []
-            if let result = await KeptAskComposers.compose("upcoming",
-                                                          things: keptCorpus(for: "upcoming"),
-                                                          context: modelContext) {
-                return result.doc
-            }
-        }
-        // A DeFi ask ("how's my loan", "what's my health factor", "how are
-        // my Morpho vaults") — live read over Aave + Spark + Morpho, no
-        // model (2026-07-20; Morpho 2026-07-21, Spark 2026-07-30). Same slot
-        // as WalletAsk, right after it: both need a watched wallet, and
-        // "aave"/"morpho"/"health factor" never collides with the generic
-        // wallet words (bare "spark" deliberately isn't one of the triggers
-        // — see `WalletDeFiAsk`'s own doc comment).
-        if WalletDeFiAsk.matches(query) {
-            lastAnswerHits = []
-            guard let line = await WalletDeFiAsk.answer() else {
-                return proseDoc(String(localized: "Nothing to read yet — follow an account from Apps → Wallet."))
-            }
-            return proseDoc(line)
-        }
-        // A Uniswap LP ask ("how's my uniswap position", "am I in range") —
-        // live read, no model (2026-07-30). Same slot as the DeFi ask, right
-        // after it: `UniswapAsk` is a sibling to `WalletDeFiAsk`, not folded
-        // into it, since a liquidity position isn't a loan.
-        if UniswapAsk.matches(query) {
-            lastAnswerHits = []
-            guard let line = await UniswapAsk.answer() else {
-                return proseDoc(String(localized: "Nothing to read yet — follow an account from Apps → Wallet."))
-            }
-            return proseDoc(line)
-        }
-        // A gas ask ("what have I spent on gas") — live read, no model.
-        if WalletGasAsk.matches(query) {
-            lastAnswerHits = []
-            guard let line = await WalletGasAsk.answer() else {
-                return proseDoc(String(localized: "Nothing to read yet — follow an account from Apps → Wallet."))
-            }
-            return proseDoc(line)
-        }
-        // A Safe ask ("anything pending on my Safe") — live read, no model.
-        if SafeAsk.matches(query) {
-            lastAnswerHits = []
-            guard let line = await SafeAsk.answer() else {
-                return proseDoc(String(localized: "Nothing to read yet — follow an account from Apps → Wallet."))
-            }
-            return proseDoc(line)
-        }
-        // A named source/publisher ask ("synthesize my Verge feed", "what
-        // happened in BBC", the existing "what's new in Calendar"/"how's my
-        // GitHub") — 2026-07-22, recognized via the SAME
-        // `KeptAskComposers.namedAskTarget` the kept-pill minting uses (see
-        // Composer.recognizeKeptAskKind), so a fresh ask and its kept re-run
-        // can never disagree about which real entity it named, or what its
-        // deterministic recap says. Checked BEFORE StatusAsk on purpose: a
-        // query naming a real source/publisher would otherwise reach
-        // StatusAsk's cue check, get REJECTED by its filler-word gate (the
-        // name survives filler-stripping as a leftover content word), and
-        // fall through anyway — checking here first just skips that
-        // always-failing detour.
-        if let doc = await answerNamedAsk(query, things: allThings(), onProseDoc: onProseDoc, onPartialDoc: onPartialDoc) {
-            return doc
-        }
-        // Follow-up ellipsis (2026-07-22): after a per-source/publisher
-        // answer, a bare "and bbc?" / "what about calendar" re-runs the SAME
-        // shape (recap vs. synthesize) with the new entity — the natural
-        // conversational follow-up. Fires ONLY when the last answer was itself
-        // a named ask (`priorNamedSynth` non-nil, captured at the top before
-        // this call reset it) AND the residual names a real entity — so it
-        // never hijacks an ordinary short query.
-        if let synth = priorNamedSynth, let entity = ellipsisEntity(query) {
-            let rebuilt = (synth ? "synthesize " : "what happened in ") + entity
-            if let doc = await answerNamedAsk(rebuilt, things: allThings(), onProseDoc: onProseDoc, onPartialDoc: onPartialDoc) {
-                return doc
-            }
-        }
-        // A status ask ("tell me what's going on") names no content to score,
-        // so it grounds on recency itself: the newest things from every source
-        // in a recent window — the feeds' pulse. The model synthesizes over
-        // that sample; everywhere else the counted pulse line answers
-        // (2026-07-11).
-        if let pulse = StatusAsk.pulse(query, things: allThings()) {
-            lastAnswerHits = pulse.sample
-            // The away recap's watchlist and wallet lines rode here until
-            // "while I was away" went with the ask (2026-10-01).
-            guard !pulse.pool.isEmpty else {
-                return proseDoc(StatusAsk.line(pulse))
-            }
-            if let prose = await streamSynthesis(query,
-                                                 over: candidates(pulse.sample,
-                                                                  terms: Retriever.contentTerms(query)),
-                                                 document: proseDoc,
-                                                 onProseDoc: onProseDoc) {
-                // Prose, then the receipts it was drawn from.
-                return appendingGrounding(pulse.sample, title: "Drawn from", to: proseDoc(prose))
-            }
-            return pulseDoc(pulse)
-        }
-        // A follow-up ("which ones were from sam") searches the LAST
-        // answer's grounding, not the whole corpus (2026-07-10).
-        let pool = isFollowUp(query) && !lastAnswerHits.isEmpty ? lastAnswerHits : nil
-        var hits = retrieve(query, in: pool)
-        // SEMANTIC RECALL (2026-08-07). The keyword retriever finds only things
-        // that share WORDS with the query; the sentence embedding meant to
-        // bridge vocabulary gaps contributes almost nothing on a real corpus
-        // (measured, `-rankSweep` — byte-identical across every floor), so a
-        // paraphrase ("that beach place" for a "coastal property" note) comes
-        // back empty. When a FRESH ask lands thin and Apple Intelligence is
-        // answering (the on-device model answers nothing since
-        // 2026-10-01), it rephrases the query into concrete terms and we UNION
-        // anything new those reach — the SAME deterministic retriever, so every
-        // hit is still a real ranked thing (honesty rail intact). Purely
-        // additive: primary ranking is untouched, and it's a no-op when the ask
-        // wasn't thin, the model declines, or there's no model (zero
-        // regression). Skipped for a follow-up (its pool is deliberately the
-        // last answer's things, and a widened search would lose that anchor).
-        if pool == nil, hits.count < 8, AskModel.usesCloud,
-           let phrases = await OnDeviceModel.expandQuery(query) {
-            var seen = Set(hits.map(\.id))
-            for phrase in phrases {
-                for extra in retrieve(phrase, in: nil) where seen.insert(extra.id).inserted {
-                    hits.append(extra)
-                }
-                if hits.count >= 16 { break }
-            }
-            hits = Array(hits.prefix(16))
-        }
-        lastAnswerHits = hits
-        // If the query names a tag ("about work"), the answer opens with that
-        // tag's tile — tap it to open the tag's view, the same push the Home
-        // treemap makes (a topic opens its view, not a Feed filter).
-        let tag = matchedTag(query, in: allThings())
-        // THE MODEL ANSWERS ONLY WHEN APPLE INTELLIGENCE IS ON (2026-10-01).
-        // The on-device model stopped answering as an agent; without the seat
-        // a typed question gets the retrieved things themselves, as a device
-        // without Apple Intelligence always did.
-        guard AskModel.usesCloud, !hits.isEmpty else {
-            return retrievalDoc(hits, tag: tag, in: allThings())
-        }
-        switch await resolvedMode(query) {
-        case .lookup:
-            // The fast COMPOSE path is the default: it answers over the
-            // keyword+semantic retriever's set, which ranks BETTER than the
-            // agent's keyword-only tools and returns in ~half the time. The
-            // tool-calling AGENT only earns its extra latency when that retrieval
-            // came back THIN — a couple of hits — where its whole-corpus,
-            // multi-hop search has room to round the answer out (gate added
-            // 2026-07-15; the count is the qualifying-hit count, so a bare
-            // kind/date list — many hits — correctly stays on the fast path). A
-            // FOLLOW-UP ("which of those…") always stays on compose so
-            // "those"/"them" keep meaning the last answer's things — the agent
-            // searches everything and has no such anchor. Both ground on real
-            // things (honesty rail): tool hits map back to real rows, and the
-            // model never invents one. Threshold is a one-line tunable — raise
-            // it to lean on the agent, lower it to lean on speed.
-            let followUp = isFollowUp(query) && !lastAnswerHits.isEmpty
-            let retrievalThin = hits.count < 4
-            // A lookup gets a figure too (2026-08-16). `.synthesis` has led with
-            // one for a while and this branch never did, which made the picture
-            // an accident of which mode the router happened to pick rather than
-            // a property of having retrieved something. Computed HERE for the
-            // same two reasons the synthesis arm states: the rows are live at
-            // this instant and only the finished `String` crosses the await
-            // (corollary 6 out of reach), and the figure is stable from the
-            // first painted frame.
-            //
-            // The tools arm re-derives its own below, because it answers over
-            // `grounded` — a DIFFERENT set, found by the agent's own search —
-            // and a figure drawn from the pre-retrieval would be a picture of
-            // rows that are not the ones underneath it.
-            let lookupFigure = AnswerFigure.line(for: hits)
-            #if DEBUG
-            NSLog("[Casberi] lookup route: %d hits, followUp=%@ → %@", hits.count,
-                  followUp ? "yes" : "no",
-                  (!followUp && retrievalThin) ? "agent" : "compose")
-            #endif
-            if !followUp, retrievalThin,
-               let result = await AnswerTools.answer(
-                   query: query, corpus: toolSnapshot(terms: Retriever.contentTerms(query))) {
-                let grounded = things(forIDs: result.hitIDs)
-                if !grounded.isEmpty {
-                    lastAnswerHits = grounded
-                    let toolFigure = AnswerFigure.line(for: grounded)
-                    return AnswerFigure.prepending(
-                        toolFigure,
-                        to: modelDoc(insight: toolFigure == nil ? result.prose
-                                                                : AnswerFigure.caption(result.prose),
-                                     hits: grounded,
-                                     picks: Array(grounded.prefix(6).indices),
-                                     tag: tag, in: allThings()))
-                }
-                // Tools found nothing the pre-retrieval didn't — fall through to
-                // compose over `hits` (the stronger semantic retriever's set).
-            }
-            guard let answer = await OnDeviceModel.compose(
-                query: query,
-                candidates: candidates(hits, terms: Retriever.contentTerms(query))) else {
-                // The fallback keeps its figure: the model declining is exactly
-                // when the app's own arithmetic is the whole answer.
-                return AnswerFigure.prepending(
-                    lookupFigure, to: retrievalDoc(hits, tag: tag, in: allThings()))
-            }
-            return AnswerFigure.prepending(
-                lookupFigure,
-                to: modelDoc(insight: lookupFigure == nil ? answer.insight
-                                                         : AnswerFigure.caption(answer.insight),
-                             hits: hits, picks: answer.picks, tag: tag, in: allThings()))
-        case .synthesis:
-            // The app's own arithmetic over the same rows the model is about to
-            // read — where they came from, or when they landed (`AnswerFigure`,
-            // 2026-08-15). Computed HERE, before the await, for two reasons that
-            // both matter: the hits are live at this instant and are not read
-            // across the suspension (only the finished `String` is captured, so
-            // the whole corollary-6 class is out of reach), and the figure is
-            // then stable from the FIRST painted frame — the prose grows
-            // beneath a picture that is already there, rather than a chart
-            // popping in after the typewriter settles.
-            let figure = AnswerFigure.line(for: hits)
-            // The prose is a CAPTION once a figure leads it (2026-08-16) — the
-            // picture is the app's own arithmetic and the sentence is the one
-            // part of this screen that can be wrong, so it does not get to be
-            // the largest thing on it. With no figure the prose IS the answer
-            // and is left whole; `caption` is never called on that path.
-            //
-            // Applied to the STREAMED snapshots too, not just the settled doc,
-            // and that is the point rather than a side effect: the caption
-            // writes itself and then stops, instead of growing for a paragraph
-            // and being cut at the last frame under the reader's eyes.
-            func captioned(_ text: String) -> [String] {
-                proseDoc(figure == nil ? text : AnswerFigure.caption(text))
-            }
-            guard let prose = await streamSynthesis(
-                query, over: candidates(hits, terms: Retriever.contentTerms(query)),
-                document: captioned,
-                onProseDoc: { onProseDoc(AnswerFigure.prepending(figure, to: $0)) }) else {
-                return synthesisEmptyDoc(hits)
-            }
-            // The figure, the prose, and the retrieved things it was drawn from
-            // as tappable receipts.
-            return appendingGrounding(hits, title: "Drawn from",
-                                      to: AnswerFigure.prepending(figure, to: captioned(prose)))
-        }
-    }
-
-    /// A named source/publisher/person ask ("synthesize my Verge feed", "what
-    /// happened in BBC", "what did Sam send", the existing "what's new in
-    /// Calendar"/"how's my GitHub") — recognized via the SAME
-    /// `KeptAskComposers.namedAskTarget` the kept-pill minting uses
-    /// (Composer.recognizeKeptAskKind), so a fresh ask and its kept re-run can
-    /// never disagree about which real entity it named. Returns nil when the
-    /// query names no real entity, so the caller falls through.
-    ///
-    /// "synthesize"/"summarize"/"recap" asks for the model's OWN prose over the
-    /// same pool the deterministic recap would show — a LIVE-only upgrade
-    /// (ruling 13: a kept pill never re-synthesizes, it always re-runs the
-    /// plain recap regardless of the minting verb). Honest degradation
-    /// throughout: no model, a declined synthesis, or an empty window all fall
-    /// to the exact deterministic doc a kept pill would show. Extracted
-    /// (2026-07-22) so the ellipsis follow-up can call it with a rebuilt
-    /// query. Records `lastNamedAskSynth` so the NEXT query's "and X?" ellipsis
-    /// knows this chain's shape.
-    ///
-    /// `things` is an `@autoclosure` (PERF 2026-08-11). Two things follow, and
-    /// the second is the whole point:
-    ///
-    ///   • A query that names NO entity — the common case, since this is one
-    ///     of a dozen branches every ask walks — no longer materialises the
-    ///     corpus to find that out. `namedAskTarget` resolves the prefix
-    ///     table without it.
-    private func answerNamedAsk(_ query: String, things fetchAll: @autoclosure () -> [Thing],
-                                onProseDoc: @escaping ([String]) -> Void,
-                                onPartialDoc: @escaping ([String]) -> Void) async -> [String]? {
-        var cachedAll: [Thing]?
-        func all() -> [Thing] {
-            if let cachedAll { return cachedAll }
-            let fetched = fetchAll()
-            cachedAll = fetched
-            return fetched
-        }
-        guard let (target, wantsSynthesis) = KeptAskComposers.namedAskTarget(query, things: all())
-        else { return nil }
-        // The pool this target composes over: the corpus it was handed. A
-        // `.category` target (the Money/Work/Life briefs) scoped its own fetch
-        // here until the briefs went with the ask (2026-10-01).
-        func composePool() -> [Thing] { all() }
-        // Records the shape only when it ACTUALLY answers, so the next query's
-        // ellipsis reflects what the person saw — a recognized-but-empty named
-        // ask that falls through to another path shouldn't arm "and X?".
-        func answered(_ doc: [String]) -> [String] { lastNamedAskSynth = wantsSynthesis; return doc }
-        // Synthesis is Apple Intelligence's — the on-device model
-        // answers nothing since 2026-10-01.
-        if wantsSynthesis, AskModel.usesCloud {
-            let pool = target.pool(in: composePool())
-            let now = Date.now
-            var recent = pool.filter { $0.capturedAt >= now.addingTimeInterval(-3 * 86_400) }
-            if recent.isEmpty {
-                recent = pool.filter { $0.capturedAt >= now.addingTimeInterval(-7 * 86_400) }
-            }
-            // An ARCHIVE has no recent window and never will (2026-08-05). Both filters above are empty the moment an import
-            // finishes, so "summarize my X" could not reach the model at all —
-            // it fell to the deterministic recap every time, which is the one
-            // shape that can't summarize anything. A bulk-import room hands
-            // over its newest instead, which is what the cap below would have
-            // taken from a live room anyway.
-            if recent.isEmpty {
-                recent = pool
-                    .filter { !Corpus.isImportReceipt($0)
-                              && Corpus.bulkImportSources.contains($0.source) }
-                    .sorted { $0.capturedAt > $1.capturedAt }
-            }
-            if !recent.isEmpty {
-                let capped = Array(recent.prefix(16))
-                lastAnswerHits = capped
-                if let prose = await streamSynthesis(
-                    query, over: candidates(capped, terms: Retriever.contentTerms(query)),
-                    document: proseDoc,
-                    onProseDoc: onProseDoc) {
-                    return answered(appendingGrounding(capped, title: "Drawn from", to: proseDoc(prose)))
-                }
-            }
-        }
-        lastAnswerHits = []
-        guard let doc = await KeptAskComposers.compose(target.keptKind, things: composePool(),
-                                                       context: modelContext)?.doc
-        else { return nil }
-        return answered(doc)
-    }
-
-    /// The whole corpus, newest first — the answer path's unscoped read.
-    ///
-    /// INSTRUMENTED (2026-08-11) rather than guessed at. "Is the ask slow
-    /// because of this fetch or because of the live network reads?" is the
-    /// question this pass opened with, and the two need opposite fixes, so the
-    /// split is measured instead of argued: this line and `TodayBrief`'s own
-    /// `briefPerf|`/`composeTimingDEBUG|` together account for a scoped ask
-    /// end to end, in one tap. DEBUG-only and free in release — the bargain
-    /// `LaunchPerf`'s span markers already make.
-    private func fullCorpus() -> [Thing] {
-        #if DEBUG
-        let t0 = Date.now
-        #endif
-        var d = FetchDescriptor<Thing>(sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
-        // LIGHT-COLUMNED (PERF 2026-09-01). Unbounded is correct here and is
-        // not the cost being paid: arithmetic over the corpus ("how many
-        // things", "what tags do I have") must see every row or it is a wrong
-        // answer, so this fetch may never carry a `fetchLimit`. What it may
-        // stop carrying is the heavy inline text.
-        //
-        // WHAT EVERY CONSUMER ACTUALLY READS, checked one by one rather than
-        // assumed: `tagsDoc`/`matchedTag`/`tagTile` read `tags`; `knownSources`
-        // reads `source`; `AggregateAsk`/`StatusAsk` read `capturedAt`,
-        // `source`, `kind`, `likeCount`, `repostCount`; the evidence filter
-        // reads `id`. All of them are in `lightColumns`. The retrieval branch
-        // does NOT rank over this array at all — `hits` come from `retrieve`,
-        // which has its own scoped window — so the ranker's need for `content`
-        // is not served from here and never was.
-        //
-        // THE COMBINATION THAT IS A DEFECT IS NOT THIS ONE. `propertiesToFetch`
-        // paired with a `#Predicate` can hand back a set the predicate never
-        // selected, including an empty one, and differs across OS versions —
-        // that is the 2026-08-31 source-room regression, and it is why
-        // `FeedScreen`'s source branch deliberately carries no column list.
-        // This fetch has NO predicate, which is the All room's configuration
-        // and has been correct in ship for months.
-        //
-        // The residue is a FAULT, never a wrong row: `TodayBrief` and
-        // `KeptAskComposers` read `content`/`enrichedText`/`postText` for the
-        // handful of rows a module actually shows, and those fault on first
-        // touch — a cheap local read, once, on a few rows, in place of
-        // hydrating the heavy text for every row in the store on every ask.
-        // That is the same trade `lightColumns`' own doc-comment describes.
-        //
-        // UNMEASURED on device; the `askPerf| fullCorpus=` line below is the
-        // before/after number, and it is Debug-only.
-        d.propertiesToFetch = FeedScreen.lightColumns
-        let rows = (try? modelContext.fetch(d)) ?? []
-        #if DEBUG
-        NSLog("[Casberi] askPerf| fullCorpus=%dms rows=%d",
-              Int(Date.now.timeIntervalSince(t0) * 1000), rows.count)
-        #endif
-        return rows
-    }
-
-    /// The rows one ask KIND actually needs, fetched scoped (PERF
-    /// 2026-08-13). Named for the kept asks it was written for; they went with
-    /// the ask (2026-10-01), and the typed asks still compose through it.
-    ///
-    /// Every kept-ask branch in `answerDocument` used to open with
-    /// `allThings()` — `fullCorpus()`, an unbounded fully-hydrated fetch of the
-    /// entire store on the main actor — and then hand it to a composer that
-    /// filters it down to one or two source rooms on its first line. On a
-    /// corpus carrying a bulk import that is the whole felt cost of tapping a
-    /// chip, and it is why the agent OPENS fast (its board fetch moved off the
-    /// critical path in the 2026-08-11 pass) and a chip tap does not.
-    /// `KeptAskComposers.corpusNeed` declares the scope, derived from the same
-    /// constants the composers filter on.
-    ///
-    /// FAILS SAFE, exactly as the category version it replaces did: a `try?`
-    /// swallows a throw, and an EMPTY scoped read is treated as no scope at all
-    /// and re-fetched whole. So the worst case is the performance we had
-    /// yesterday, never a wrong or an empty answer — which matters because a
-    /// silently-empty scope here would read as "nothing overdue" / "no card
-    /// spending" over a corpus full of both, with every screen still perfect.
-    private func keptCorpus(for kind: String) -> [Thing] {
-        let need = KeptAskComposers.corpusNeed(for: kind)
-        // The ceiling `scopedCorpus` uses: high enough that no real scope is
-        // truncated, still a ceiling.
-        let ceiling = 20_000
-        var descriptor = FetchDescriptor<Thing>(
-            sortBy: [SortDescriptor(\.capturedAt, order: .reverse)]
-        )
-        descriptor.fetchLimit = ceiling
-        switch need {
-        case .none:
-            // The composer takes no `things` at all — fetching for it was pure
-            // waste. Six kinds, every one of them a live read.
-            #if DEBUG
-            NSLog("[Casberi] keptCorpus| kind=%@ need=none rows=0", kind)
-            #endif
-            return []
-        case .whole:
-            return fullCorpus()
-        case .sources(let sources):
-            guard !sources.isEmpty else { return fullCorpus() }
-            descriptor.predicate = #Predicate { sources.contains($0.source) }
-        case .dated:
-            descriptor.predicate = #Predicate { $0.dueAt != nil }
-        case .handle(let handle):
-            descriptor.predicate = #Predicate { $0.authorHandle == handle }
-        }
-        let rows = (try? modelContext.fetch(descriptor)) ?? []
-        #if DEBUG
-        NSLog("[Casberi] keptCorpus| kind=%@ rows=%d", kind, rows.count)
-        #endif
-        return rows.isEmpty ? fullCorpus() : rows
-    }
-
-    /// The entity named by a bare follow-up ("and bbc?", "what about calendar",
-    /// "how about the verge") — the residual after a leading connective, or the
-    /// whole thing when it's just a short name, or nil when the query is a
-    /// full sentence that should answer on its own terms (2026-07-22).
-    /// Deliberately conservative: at most three words and no question word, so
-    /// only a genuine "…and X?" ellipsis qualifies; the caller further gates on
-    /// the residual resolving to a real entity.
-    private func ellipsisEntity(_ query: String) -> String? {
-        // Normalize the curly apostrophe the same way `WalletAsk.matches` and
-        // the rest of the ask parsers do, so a contracted "what's" is caught
-        // by the query-word guard below rather than slipping through as an
-        // entity string (review, 2026-07-22).
-        var q = query.lowercased()
-            .replacingOccurrences(of: "\u{2019}", with: "'")
-            .trimmingCharacters(in: CharacterSet(charactersIn: "? "))
-            .trimmingCharacters(in: .whitespaces)
-        for lead in ["and how about ", "what about ", "how about ", "and ", "also "] where q.hasPrefix(lead) {
-            q = String(q.dropFirst(lead.count)); break
-        }
-        q = q.trimmingCharacters(in: .whitespaces)
-        guard !q.isEmpty, q.split(separator: " ").count <= 3 else { return nil }
-        // A residual that starts with a question/command word is a real query,
-        // not an entity — don't rewrite it. Both bare and contracted forms,
-        // matching the file's normalization convention.
-        let firstWord = q.split(separator: " ").first.map(String.init) ?? q
-        let queryWords: Set<String> = ["what", "what's", "whats", "how", "how's", "hows",
-                                       "who", "who's", "whos", "when", "where", "why",
-                                       "show", "find", "synthesize", "summarize", "recap",
-                                       "is", "are", "do", "did", "my"]
-        guard !queryWords.contains(firstWord) else { return nil }
-        return q
-    }
-
-    /// The corpus flattened to a plain `Sendable` snapshot for the tool-calling
-    /// agent (AnswerTools) — the newest 2000 things, so a tool's `call` never
-    /// reaches SwiftData off its actor. Same evidence shape (title/kind/source/
-    /// when + excerpt) the single-shot candidates use.
-    private func toolSnapshot(terms: [String] = [],
-                              reader: String = AccountReaders.ID.device) -> [AnswerTools.Snapshot] {
-        var descriptor = FetchDescriptor<Thing>(
-            sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
-        descriptor.fetchLimit = 2000
-        // The tools search THIS snapshot, so the reader's subtraction
-        // happens here as well as on the candidates — a search tool
-        // that could reach a shut-out source would undo the candidate filter.
-        let all = AccountReaders.readable((try? modelContext.fetch(descriptor)) ?? [],
-                                          by: reader)
-        return all.map { t in
-            AnswerTools.Snapshot(id: t.id.uuidString, title: t.title,
-                                 kind: t.kind.typeTag, source: t.source,
-                                 when: shortTime(t.capturedAt),
-                                 text: answerSnippet(t, terms: terms),
-                                 // The graph fields — carried on the
-                                 // snapshot so `linked_things` can answer from
-                                 // the same rows the other tools search, rather
-                                 // than reaching back into SwiftData off its
-                                 // actor. `mentions` early-outs per field, so a
-                                 // row with no URL in it costs a `contains`.
-                                 at: t.capturedAt,
-                                 link: ThingLinks.canonicalLink(t.content),
-                                 mentions: ThingLinksSource.mentions(of: t),
-                                 wikilinks: t.wikilinks,
-                                 sourceRef: t.sourceRef)
-        }
-    }
-
-    /// Real things for the ids the tool-calling agent surfaced, in the tool's
-    /// SURFACED order (relevance, most relevant first) — the honesty rail: an
-    /// agent answer's grounding rows are the real things its tools returned,
-    /// never invented. Ids that no longer resolve (a thing deleted mid-answer)
-    /// are dropped.
-    private func things(forIDs ids: [String]) -> [Thing] {
-        let wanted = ids.compactMap { UUID(uuidString: $0) }
-        guard !wanted.isEmpty else { return [] }
-        let fetched = (try? modelContext.fetch(
-            FetchDescriptor<Thing>(predicate: #Predicate { wanted.contains($0.id) }))) ?? []
-        let byID = Dictionary(fetched.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        return wanted.compactMap { byID[$0] }
-    }
-
-    /// Retrieved things flattened for the model — the one place the mapping
-    /// lives, so every answer path hands the model the same shape.
-    ///
-    /// **And the one place a READER is told what it may see.**
-    /// `reader` names who this batch is for — the on-device model by default,
-    /// the keyed agent on the synthesize path — and `AccountReaders.readable`
-    /// subtracts every source whose account page shut that reader out. A
-    /// thing a reader may not read is simply not in its corpus; nothing
-    /// downstream has to know the row exists.
-    private func candidates(_ things: [Thing],
-                            terms: [String] = [],
-                            reader: String = AccountReaders.ID.device) -> [OnDeviceModel.Candidate] {
-        AccountReaders.readable(things, by: reader).map {
-            OnDeviceModel.Candidate(title: $0.title, kind: $0.kind.typeTag,
-                                    source: $0.source, when: shortTime($0.capturedAt),
-                                    note: answerSnippet($0, terms: terms),
-                                    imageData: $0.kind == .screenshot ? $0.previewImageData : nil,
-                                    // Read the FULL text, not the excerpt below
-                                    // — this is what lets the keyed
-                                    // path withhold a screenshot whose secret
-                                    // sits past `answerSnippet`'s 300-char cap.
-                                    carriesSecret: SecretScan.carriesSecret($0.title + "\n" + $0.content))
-        }
-    }
-
-    /// A short, single-line excerpt of a thing's body for the model — the
-    /// substance the title alone can't carry (a note's text, a chat's gist, a
-    /// saved link's fetched article). Empty when nothing adds over the title.
-    /// For a bare-URL link the body IS the URL (no prose), so it falls through
-    /// to `enrichedText` — the page's own lede — when the fetch landed one.
-    /// Capped at 300 so 16 candidates still fit the on-device context window.
-    /// When `terms` are given and the body overflows the cap, the excerpt is
-    /// CENTERED on the first query-term hit (`Retriever.matchWindow`)
-    /// — the head-300 of a long note or article rarely contains the fact the
-    /// person asked for, which read back as answers that stayed general.
-    private func answerSnippet(_ thing: Thing, terms: [String] = []) -> String {
-        let rawBody = thing.content.trimmingCharacters(in: .whitespacesAndNewlines)
-        // A bare link carries no prose the title doesn't already imply — reach
-        // for the fetched article text instead.
-        let bodyIsBareURL = rawBody.lowercased().hasPrefix("http") && !rawBody.contains(" ")
-        var body = (rawBody.isEmpty || rawBody == thing.title || bodyIsBareURL) ? "" : rawBody
-        if body.isEmpty, let extra = thing.enrichedText?.trimmingCharacters(in: .whitespacesAndNewlines) {
-            body = extra
-        }
-        guard !body.isEmpty else { return "" }
-        let flat = body.replacingOccurrences(of: "\n", with: " ")
-            .replacingOccurrences(of: "\t", with: " ")
-        let squeezed = flat.replacingOccurrences(of: "  ", with: " ")
-        guard squeezed.count > 300 else { return squeezed }
-        if !terms.isEmpty, let window = Retriever.matchWindow(in: squeezed, terms: terms) {
-            return window
-        }
-        return String(squeezed.prefix(300)) + "…"
-    }
-
-    /// Streams the model's grounded synthesis, painting each snapshot through
-    /// `onProseDoc`; returns the final prose, or nil when the model is
-    /// unavailable, declined, or wrote nothing — the caller then paints its
-    /// grounded fallback. One loop for every synthesis path, so a streaming
-    /// fix can't miss one.
-    ///
-    /// `document` is how a caller shapes each snapshot (2026-08-16). It
-    /// defaults to `proseDoc`, which is what every caller did inline before —
-    /// the synthesis arm overrides it so the streamed snapshots are CAPTIONED
-    /// as they arrive rather than at the last frame. Passing the raw snapshot
-    /// is what makes that possible at all: the callback used to receive the
-    /// finished document, by which point the prose was already sealed inside an
-    /// `Insight(…)` argument and could only have been cut back out of the
-    /// grammar — the MoneyReceipt refusal, one screen over.
-    private func streamSynthesis(_ query: String, over candidates: [OnDeviceModel.Candidate],
-                                 document: @escaping (String) -> [String],
-                                 onProseDoc: @escaping ([String]) -> Void) async -> String? {
-        // Apple Intelligence's alone: the on-device model stopped
-        // answering as an agent on 2026-10-01.
-        guard AskModel.usesCloud else { return nil }
-        guard let stream = OnDeviceModel.synthesisStream(query: query, candidates: candidates) else {
-            return nil
-        }
-        var last = ""
-        for await snapshot in stream {
-            last = snapshot
-            onProseDoc(document(snapshot))
-        }
-        let final = last.trimmingCharacters(in: .whitespacesAndNewlines)
-        return final.isEmpty ? nil : final
-    }
-
-    /// A synthesis snapshot as a composition — a single growing Insight. The
-    /// prose is the answer; the grounded things are what it was written from.
-    private func proseDoc(_ text: String) -> [String] {
-        ["root = Stack([ins])",
-         "ins = Insight(\"\(genSafe(text))\")"]
-    }
-
-    /// The grounding list as doc lines — `res = Widget(title, count, rows)`
-    /// plus one Row per real thing. Every answer doc that paints things emits
-    /// its rows here, so the Row grammar and its escaping live in one place.
-    ///
-    /// Each Row now carries its thing's id (arg 4, 2026-07-22) — so a grounding
-    /// row OPENS on tap, pushing its thing-view onto the agent's Stack (ruling
-    /// 8: tapping content inside an answer drills in, never ejects). Before
-    /// this the id was omitted and every "Found"/grounding row was inert; the
-    /// id was already the one thing the renderer's tap needed (`GenRow` reads
-    /// `el.str(4)`). `widgetRef`/`rowPrefix` let a second grounding list live
-    /// in the same doc without colliding with the default `res`/`r0` refs
-    /// (used by `appendingGrounding`'s synthesis receipts).
-    private func groundingLines(_ things: [Thing], title: String,
-                                widgetRef: String = "res", rowPrefix: String = "r") -> [String] {
-        let ids = things.indices.map { "\(rowPrefix)\($0)" }
-        var lines = ["\(widgetRef) = Widget(\"\(genSafe(title))\", \"\(things.count)\", [\(ids.joined(separator: ", "))])"]
-        for (i, t) in things.enumerated() {
-            lines.append("\(rowPrefix)\(i) = Row(\"\(genSafe(t.title))\", \"\(t.kind.typeTag)\", \"\(t.source)\", \"\(shortTime(t.capturedAt))\", \"\(t.id.uuidString)\")")
-        }
-        return lines
-    }
-
-    /// Appends a "Drawn from" receipt Widget to a finished answer doc — the
-    /// things a SYNTHESIS was written from, shown under the prose so every
-    /// model answer is verifiable at a glance and tappable into the Stack
-    /// (2026-07-22). Splices a `grd` ref into the root's list by suffix
-    /// surgery before the closing "])", and its rows carry a distinct
-    /// `g` prefix so they never collide with a doc's own `res`/`r0` rows.
-    /// A doc with no root, or no things to show, is returned untouched — the
-    /// prose stands alone rather than wearing an empty footer.
-    private func appendingGrounding(_ things: [Thing], title: String, to doc: [String]) -> [String] {
-        let shown = Array(things.prefix(4))
-        guard !shown.isEmpty,
-              let i = doc.firstIndex(where: { $0.hasPrefix("root = Stack([") }),
-              doc[i].hasSuffix("])")
-        else { return doc }
-        var out = doc
-        out[i] = String(out[i].dropLast(2)) + ", grd])"
-        return out + groundingLines(shown, title: title, widgetRef: "grd", rowPrefix: "g")
-    }
-
-    /// A synthesis that came back empty — the model refused (a title tripped a
-    /// guardrail) or the window's things don't sum into a line. It must NOT
-    /// read as a failed lookup: a bare "Found" list under "what's my week"
-    /// looks broken (audit 2026-07-11). Instead say so plainly and frame the
-    /// grounding things as grounding, not search results. No hits → the honest
-    /// nothing-here line the retrieval path already writes.
-    private func synthesisEmptyDoc(_ hits: [Thing]) -> [String] {
-        let shown = Array(hits.prefix(4))
-        guard !shown.isEmpty else { return retrievalDoc(hits) }
-        return ["root = Stack([ins, res])",
-                "ins = Insight(\"\(genSafe("Couldn't pull these into a summary."))\")"]
-            + groundingLines(shown, title: "From your things")
-    }
-
-    /// The status answer where the model isn't (or declined): the counted
-    /// pulse line, grounded by the things it was counted from — one row per
-    /// active source, so "what's going on" reads across the feeds.
-    private func pulseDoc(_ pulse: StatusAsk.Pulse) -> [String] {
-        var seen = Set<String>()
-        let shown = Array(pulse.sample.filter { seen.insert($0.source).inserted }.prefix(4))
-        guard !shown.isEmpty else { return proseDoc(StatusAsk.line(pulse)) }
-        return ["root = Stack([ins, res])",
-                "ins = Insight(\"\(genSafe(StatusAsk.line(pulse)))\")"]
-            + groundingLines(shown, title: "From your feeds")
-    }
-
-    /// Pronoun-shaped questions lean on what was just answered.
-    private func isFollowUp(_ query: String) -> Bool {
-        let q = " \(query.lowercased()) "
-        return ["them", "those", "these", "ones", "one of", "of that"].contains {
-            q.contains(" \($0) ") || q.contains(" \($0)?")
-        }
-    }
-
-    /// Resolves the corpus to score, then delegates the actual scoring to
-    /// `Retriever.rank` (2026-07-20 extraction — that engine is now shared
-    /// with a kept-ask "search" composer, so both re-run identically). A
-    /// follow-up passes its narrowed `pool` straight through; otherwise this
-    /// fetches the newest 2000 things (raised from 500, 2026-07-15: the older
-    /// cap made anything past the recent 500 invisible to answers even
-    /// though it carried an embedding). Scoring is linear over this set and
-    /// runs on the Ask path, so it stays bounded — but 2000 covers a heavy
-    /// corpus without a felt cost.
-    private func retrieve(_ query: String, in pool: [Thing]? = nil) -> [Thing] {
-        let corpus: [Thing]
-        if let pool {
-            corpus = pool
-        } else {
-            corpus = scopedCorpus(for: query)
-        }
-        return Retriever.rank(query, in: corpus, isPoolRefinement: pool != nil)
-    }
-
-    /// The things an ask is scored against.
-    ///
-    /// A query that NAMES a source is fetched scoped to that source instead of
-    /// through the global recency window (2026-08-05). The window is the
-    /// reason: 2,000 newest things is generous for a corpus that arrives a few
-    /// rows at a time, and useless for one that arrives all at once dated
-    /// across a decade — an imported X archive of 3,500 posts had well over
-    /// half of itself permanently outside any answer, including the answers
-    /// that named X explicitly. Scoping by predicate costs the same single
-    /// fetch and reaches the whole room.
-    ///
-    /// FALLS BACK rather than answering empty. A catalog name the person has
-    /// nothing from resolves here and fetches nothing, and returning that would
-    /// turn a question whose wording happens to contain an app's name into
-    /// "nothing matches". An empty scoped read is treated as no scope at all,
-    /// and `Retriever.rank` independently declines to honour a filter the
-    /// corpus can't confirm.
-    private func scopedCorpus(for query: String) -> [Thing] {
-        var descriptor = FetchDescriptor<Thing>(
-            sortBy: [SortDescriptor(\.capturedAt, order: .reverse)]
-        )
-        if let named = Retriever.sourceFilter(in: query) {
-            // Bound into a local — a `#Predicate` captures values, not the
-            // members of a tuple it was handed.
-            let source = named.source
-            var scoped = descriptor
-            scoped.predicate = #Predicate { $0.source == source }
-            // High enough that no real room is truncated, still a ceiling: the
-            // scoring pass below is linear over whatever this returns.
-            scoped.fetchLimit = 20_000
-            let rows = (try? modelContext.fetch(scoped)) ?? []
-            if !rows.isEmpty { return rows }
-        }
-        descriptor.fetchLimit = 2000
-        return (try? modelContext.fetch(descriptor)) ?? []
-    }
-
-    /// Today's doc, verbatim — the record paints from the top 4 hits. The
-    /// universal fallback and the empty state.
-    private func retrievalDoc(_ hits: [Thing], tag: String? = nil, in things: [Thing] = []) -> [String] {
-        let shown = Array(hits.prefix(4))
-        guard !shown.isEmpty else {
-            // Say what WOULD work, not just that nothing did (2026-07-10) —
-            // and don't suggest asking about things when there are none.
-            let total = (try? modelContext.fetchCount(FetchDescriptor<Thing>())) ?? 0
-            let line = total == 0
-                ? "Nothing here yet — connect an app, or capture something."
-                : "Nothing matches that. Try your links, events, or what landed today."
-            return ["root = Stack([ins])",
-                    "ins = Insight(\"\(genSafe(line))\")"]
-        }
-        let tile = tagTile(tag, in: things)
-        var doc = ["root = Stack([\(tile == nil ? "res" : "tag, res")])"]
-        if let tile { doc.append(tile) }
-        return doc + groundingLines(shown, title: "Found")
-    }
-
-    /// A tappable tile for the tag an answer is about — opens that tag's view.
-    /// nil when the query names no known tag. The tile's name arg is what the
-    /// tap routes on (GenProjectTile → genProjectTap → HomeRoute.path's
-    /// `.project` node, the same screen the feed's treemap opens).
-    /// Takes the corpus already fetched by the caller (2026-07-21) — this and
-    /// `matchedTag` used to each run their OWN full-corpus fetch on the common
-    /// retrieval path, on top of `answerDocument`'s own.
-    private func tagTile(_ tag: String?, in things: [Thing]) -> String? {
-        guard let tag else { return nil }
-        let count = things.filter { $0.tags.contains { $0.caseInsensitiveCompare(tag) == .orderedSame } }.count
-        guard count > 0 else { return nil }
-        return "tag = ProjectTile(\"2\", \"\(genSafe(tag))\", \"\", \"\(String(localized: "\(count) thing"))\", \"\(count) things\", null)"
-    }
-
-    /// The existing tag a query names, if any — a query term (minus stopwords
-    /// and kind words) that matches a tag's name exactly, case-insensitively.
-    private func matchedTag(_ query: String, in things: [Thing]) -> String? {
-        let stops: Set<String> = ["about", "my", "the", "a", "in", "from", "for",
-                                  "of", "what", "did", "i", "save", "saved", "show",
-                                  "find", "me", "all", "any"]
-        let terms = query.lowercased()
-            .components(separatedBy: CharacterSet.alphanumerics.inverted)
-            .filter { !$0.isEmpty && !stops.contains($0) }
-        guard !terms.isEmpty else { return nil }
-        let tags = Set(things.flatMap(\.tags))
-        // Prefer a whole-query match ("book club"), else any single term.
-        if let whole = tags.first(where: { $0.caseInsensitiveCompare(terms.joined(separator: " ")) == .orderedSame }) {
-            return whole
-        }
-        return terms.lazy.compactMap { term in
-            tags.first { $0.caseInsensitiveCompare(term) == .orderedSame }
-        }.first
-    }
-
-    /// The model's answer as a composition: its one plain sentence up top, then
-    /// the things it picked — painted from the REAL things (the model chose
-    /// indices, never content), so every row is honest. No picks = just the
-    /// sentence (the model said nothing fits).
-    private func modelDoc(insight: String, hits: [Thing], picks: [Int], tag: String? = nil,
-                         in things: [Thing] = []) -> [String] {
-        let clean = genSafe(insight)
-        let picked = picks.compactMap { hits.indices.contains($0) ? hits[$0] : nil }.prefix(6)
-        let tile = tagTile(tag, in: things)
-        guard !picked.isEmpty else {
-            var doc = ["root = Stack([\(tile == nil ? "ins" : "ins, tag")])",
-                       "ins = Insight(\"\(clean)\")"]
-            if let tile { doc.append(tile) }
-            return doc
-        }
-        let children = tile == nil ? "ins, res" : "ins, tag, res"
-        var doc = ["root = Stack([\(children)])",
-                   "ins = Insight(\"\(clean)\")"]
-        if let tile { doc.append(tile) }
-        return doc + groundingLines(Array(picked), title: "Found")
-    }
-
-    /// Strips what would break the one-line gen-UI grammar (quotes end a
-    /// string; newlines end a line) — model output is untrusted text.
-    private func genSafe(_ s: String) -> String {
-        s.replacingOccurrences(of: "\"", with: "")
-            .replacingOccurrences(of: "\n", with: " ")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    private func shortTime(_ date: Date) -> String {
-        let s = Date.now.timeIntervalSince(date)
-        if s < 3600 { return "\(max(1, Int(s / 60)))m" }
-        if s < 86_400 { return "\(Int(s / 3600))h" }
-        return "\(Int(s / 86_400))d"
     }
 
     #if targetEnvironment(macCatalyst)
@@ -4245,51 +2749,6 @@ enum ShellMetrics {
     /// scrolls only once a row would sit under it.
     static var floor: CGFloat { PhoneHome.isOn ? 60 : bottomInset - 40 }
 }
-
-#if DEBUG
-/// `askPerf| firstPaint=` — the span a tap actually owns, which until now
-/// nothing measured (2026-08-16).
-///
-/// `scripts/perf.sh` tracks "answer latency" via `-answerProbe`, and that
-/// number starts inside the answer path and ends when the document is
-/// returned — so BOTH halves of the wait belong to neither end of it: the
-/// corpus fetch upstream of the composer, and everything between a document
-/// being computed and a pixel of it appearing. That is not a hypothetical
-/// gap; it is exactly why the two ask-path regressions found on 2026-08-13
-/// (`RootShell.answerDocument` opening every kept branch with an unbounded
-/// `fullCorpus()`, and `Composer`'s settle block fetching the whole store
-/// again ABOVE the paint line) read clean on every nightly while the chip
-/// taps they governed were the slowest thing in the app. **A metric measuring
-/// the wrong span reads clean**, and this is the missing span.
-///
-/// Reports two moments, because they answer different questions: FIRST PAINT
-/// is what the person experiences (whichever channel fires first — the brief's
-/// early partial, a `lastKnownDoc` interim, or streaming prose), and SETTLED is
-/// when the real document lands. A branch with no early channel at all shows
-/// `firstPaint=never`, which is itself the finding: it means that ask has
-/// nothing to show until it is completely finished.
-@MainActor final class AskClock {
-    private let t0 = Date.now
-    private let query: String
-    private var paintedMs: Double?
-    init(_ query: String) { self.query = query }
-
-    /// First writer wins — later paints are the document being refined, not the
-    /// wait ending.
-    func paint(_ channel: String) {
-        guard paintedMs == nil else { return }
-        let ms = Date.now.timeIntervalSince(t0) * 1000
-        paintedMs = ms
-        NSLog("[Casberi] askPerf| firstPaint=%dms via=%@ q=\"%@\"", Int(ms), channel, query)
-    }
-
-    func settled() {
-        NSLog("[Casberi] askPerf| settled=%dms firstPaint=%@ q=\"%@\"",
-              Int(Date.now.timeIntervalSince(t0) * 1000),
-              paintedMs.map { "\(Int($0))ms" } ?? "never", query)
-    }
-}
-#endif
 
 /// The shell's raised pages: a page made from words and Move's tray. Each
 /// carries the Feed's whole environment, because a sheet inherits none on

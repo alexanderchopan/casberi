@@ -20,7 +20,6 @@ A sweep that catches regressions between working sessions. Drive everything with
    - Home's holdings, with no `-openRoom`: `-holdingsLens all|private|public`, and `-holdingsOpen YES` for the open list.
    - Wallet pages: `-openRoom Wallet -openSection home|activity|spending`. Wait about 15s, because the page lands about 5s after the room.
    - Move: `-openRoom "you:move"` for its page, `-openMove YES` for its tray. Add `-movePreview create|recover|keys|ready` (with `-openRoom "you:move"`), or `-moveSendDraft` / `-moveSwapDraft` for a filled sentence.
-   - Composer: `-openComposer YES`; add `-findProbe "<words>"` for a result.
    - Note sheet: `-openNote YES`, with `-noteDraft`, `-notePicture` or `-noteVoice YES`. Shoot `-noteVoice` last: its speech-recognition alert can't be granted and sticks over later shots.
    - Contacts: `-openAddresses YES`. Who sees what: `-openReach YES`, adding `-seedReceipts YES` for an undeclared host.
    - Thing sheet: `-deeplink casberi://thing/latest`. Person card: `-deeplink "casberi://person/<Bluesky|X>/<handle>"`.

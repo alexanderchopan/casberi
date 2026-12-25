@@ -86,62 +86,7 @@ trap 'rm -rf "$TMP"' EXIT
 # Negative guards read a COMMENT-STRIPPED copy: `AnswerFigure.swift` documents
 # these rules by naming the very things it must not do, so a guard grepping raw
 # source fires on the prose explaining it (the Obsidian/Cursor lesson).
-python3 - "$ROOTSHELL" "$TMP/rootshell.nc.swift" <<'PY'
-import re, sys
-src = open(sys.argv[1], encoding="utf-8").read()
-src = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
-src = re.sub(r"//[^\n]*", "", src)
-open(sys.argv[2], "w", encoding="utf-8").write(src)
-PY
-NC="$TMP/rootshell.nc.swift"
-
-# THE ORDERING GUARD, and the reason it is the first check here. The figure is
-# computed from `hits` BEFORE `streamSynthesis` is awaited. That single fact is
-# what keeps two separate promises: the model never influences the figure, and
-# no `Thing` is read across a suspension (corollary 6 — the class that crashed
-# build 250 in this very file). Assert the `let figure` line precedes the
-# `await streamSynthesis` of the same branch.
-FIG_LINE=$(grep -n 'let figure = AnswerFigure.line(for: hits)' "$NC" | head -1 | cut -d: -f1 || true)
-[[ -n "$FIG_LINE" ]] \
-  || { print "✗ the free-text tail no longer composes a figure over its retrieved set"; exit 1; }
-AWAIT_LINE=$(awk -v s="$FIG_LINE" 'NR > s && /await streamSynthesis/ { print NR; exit }' "$NC" || true)
-[[ -n "$AWAIT_LINE" ]] \
-  || { print "✗ could not find the synthesis await after the figure — the call site moved"; exit 1; }
-(( FIG_LINE < AWAIT_LINE )) \
-  || { print "✗ the figure is composed AFTER the model call. Two things break at once:"; \
-       print "  a Thing read across that suspension is build 250's crash class, and"; \
-       print "  the figure is no longer provably independent of what the model wrote."; exit 1; }
-
-# The streaming painter must carry the figure too, or it pops in only once the
-# typewriter settles — and the partials would paint a document whose shape
-# changes under the reader at the last frame.
-grep -q 'onProseDoc(AnswerFigure.prepending(figure, to: \$0))' "$NC" \
-  || { print "✗ the streamed partials no longer carry the figure — it would appear only at the end"; exit 1; }
-# …and the settled document.
-grep -q 'AnswerFigure.prepending(figure, to: captioned(prose))' "$NC" \
-  || { print "✗ the settled synthesis document no longer carries the figure"; exit 1; }
-# The STREAM is captioned too, and this is its own assertion because the two
-# facts are now spelled in two places. `streamSynthesis` shapes each snapshot
-# through `document:`; handing it the bare `proseDoc` there would stream the
-# whole paragraph and cut it only once, at the last frame — the document
-# visibly shrinking under the reader at the moment it settles.
-grep -q 'document: captioned' "$NC" \
-  || { print "✗ the synthesis stream no longer shapes its snapshots through the caption —"; \
-       print "  the prose would grow to full length and be cut at the final frame."; exit 1; }
-
-# THE CAPTION IS CONDITIONAL, and that condition is the whole ruling. With a
-# figure the prose is a remark beside verified arithmetic; with NO figure it is
-# the entire answer, and cutting it there leaves a question answered by a
-# fragment and nothing else. A refactor that clamps unconditionally is invisible
-# — every answer still paints, just shorter — so it is asserted rather than
-# trusted, at all three call sites that can produce one.
-grep -q 'proseDoc(figure == nil ? text : AnswerFigure.caption(text))' "$NC" \
-  || { print "✗ the synthesis caption is no longer conditional on a figure having drawn."; \
-       print "  With no figure the prose IS the answer and must be left whole."; exit 1; }
-grep -q 'toolFigure == nil ? result.prose' "$NC" \
-  || { print "✗ the tools arm clamps its prose without checking that its figure drew"; exit 1; }
-grep -q 'lookupFigure == nil ? answer.insight' "$NC" \
-  || { print "✗ the lookup arm clamps its prose without checking that its figure drew"; exit 1; }
+# The call-site guards over the shell went with the answer path that called it.
 
 # THE DSL GUARD. `AnswerFigure` may read the rows and nothing else: no query, no
 # prose, no model. A parameter of any of those shapes is the refactor this

@@ -975,62 +975,6 @@ final class ShellChrome {
         source == "All" || source == "Wallet" ? 1 : 0
     }
 
-    /// A surface asked the composer to run an ask (the weekend cover's week
-    /// synthesis, prd 54) — RootShell opens the bubble on set; the composer
-    /// consumes the query and sends it through the real answer path.
-    var askRequest: String?
-    func ask(_ query: String) {
-        askRequest = query
-    }
-
-    /// The agent rose to be TYPED IN, not to deliver something (2026-07-30) —
-    /// set by the bar's magnifier, consumed by the composer, which focuses the
-    /// field on open instead of landing on the day brief. Deliberately not an
-    /// `askRequest` of its own: there is no query yet, and the whole point of
-    /// the Find door is that nothing runs until the person says what they want.
-    var focusDraftOnOpen = false
-
-    /// The FAB lives on MainSurface's root now (it belongs to Home/Feed, not
-    /// to pushed rooms or forms) — bumping this asks RootShell, which still
-    /// owns the sheet, to open the composer.
-    var composerRequest = 0
-    func openComposer() { composerRequest += 1 }
-
-    /// A Find the rooms tray's search hands on: the words typed
-    /// there, searched through your things the moment the composer opens.
-    /// Read once and cleared by the composer.
-    var findRequest: String?
-    func openFind(_ query: String) {
-        findRequest = query
-        openComposer()
-    }
-
-    // `sourcesRequest` / `openSources()` are DELETED — the tray
-    // they raised became the octopus's folder, and the folder is gone.
-
-    /// Find — the composer raised straight into a typed search, nothing
-    /// running until the person types. One verb because three doors now
-    /// reach it: the bar's magnifier, the bar's right-click menu, and Mac's
-    /// ⌘F. The two-statement spelling was already drifting into copies.
-    func openFind() {
-        focusDraftOnOpen = true
-        openComposer()
-    }
-
-    /// Hold the bar's magnifier → the composer rises with the mic already
-    /// live — one gesture from anywhere to speaking, the most
-    /// physical form of the app's existing voice verb. Deliberately the SAME
-    /// verb the composer's own mic button starts, never a new one: what
-    /// speaking means (a capture, stop-and-keep) is unchanged, only the
-    /// distance to it. Consumed on read like `focusDraftOnOpen`, so an
-    /// ordinary later open never inherits a live microphone — a mic that
-    /// starts itself unasked is the one thing this flag must never cause.
-    var voiceOnOpen = false
-    func openVoice() {
-        voiceOnOpen = true
-        openComposer()
-    }
-
     /// Bumped by every pull-to-refresh on the main surface (Home board or
     /// feed alike — the per-tab distinction died with the tabs). MainSurface
     /// hangs the refresh delight off it: the avatar door's spin (TopDoors,
@@ -1560,8 +1504,7 @@ final class ShellChrome {
 
     /// Bumped by the Open command; the active feed page opens `walkSelected`
     /// through its own `openThing` (so the pane/sheet split stays in one
-    /// place). A counter rather than a flag, for the same reason
-    /// `composerRequest` is one: two Returns in a row are two opens.
+    /// place). A counter rather than a flag: two Returns in a row are two opens.
     var walkOpenPulse = 0
 
     /// Something is raised over the shell — the risen agent, the sources tray,

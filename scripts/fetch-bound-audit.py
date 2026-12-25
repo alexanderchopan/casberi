@@ -35,15 +35,6 @@ CHECK 2 — A `@Query`-BACKED DESCRIPTOR, PREDICATE OR NOT.
   so it is not a bound at all in the state the room actually rests in, and the
   source room is registered rather than quietly counted as fixed.
 
-CHECK 3 — `fullCorpus()` KEEPS ITS INSTRUMENTATION.
-  `RootShell.fullCorpus()` is the deliberate whole-corpus door and the largest
-  unbounded read left standing. It is allowed to exist because it is MEASURED:
-  its `askPerf| fullCorpus=%dms rows=%d` line is the only before/after number
-  anyone has for it, and "is the ask slow because of this fetch or because of
-  the live network reads?" needs opposite fixes depending on the answer. Losing
-  the log line loses the ability to ask. Grep-anchored, so a rename fails loudly
-  rather than passing vacuously.
-
 WHAT IT DELIBERATELY DOES NOT FLAG, so it cannot become a lint that cries wolf:
 
   * A PREDICATED descriptor that is not `@Query`-backed. MEASURED on this tree:
@@ -105,15 +96,6 @@ SKIP_FILES = {"ProbeHooks.swift"}
 # thing that would have to change for the exemption to stop being true. "It is
 # slow but fine" is not one of those, and no entry below says it.
 KNOWN_UNBOUNDED: dict[tuple[str, str], str] = {
-
-    # --- The deliberate whole-corpus door ------------------------------------
-    ("Shell/RootShell.swift", "fullCorpus"):
-        "THE unscoped read of the answer path, and the one this audit exists "
-        "around rather than against. Every scoping this app has (`keptCorpus`, "
-        "`scopedCorpus`) falls back to it by design, so a "
-        "fetchLimit here would silently narrow every ask that failed to scope. "
-        "Check 3 holds its instrumentation instead, which is the honest trade: "
-        "measured, not hidden.",
 
     # --- Off the render path: background, App Intents, Shortcuts -------------
     ("Model/WalletBackgroundRefresh.swift", "sweepCorpus"):
@@ -210,16 +192,6 @@ KNOWN_UNBOUNDED: dict[tuple[str, str], str] = {
         "would report on a slice while naming the corpus.",
 
     # --- The render path, stated rather than excused -------------------------
-    ("Shell/Composer.swift", "scheduleLiveRead"):
-        "GUARDED BY A COUNT, which is the pattern the rest of this file should "
-        "copy: the `fetchCount` two lines above bails past `liveReadCeiling`, "
-        "so an oversized corpus costs one cheap SQL COUNT and never reaches "
-        "this fetch. The bound is on the store's size, not on the rows.",
-    ("Shell/Composer.swift", "runFind"):
-        "Find is the composer's DETERMINISTIC door and its badge says "
-        "'Matched on this iPhone' — a retrieval over a truncated corpus would "
-        "make that sentence false, silently, on the one surface whose promise "
-        "is that nothing was left out. Fires on a tap, never during a body.",
     ("Shell/RootShell.swift", "shell"):
         "Migration v1's one-time voice-audio move (2026-07-07), in the launch "
         "migration block: it runs once per install, ever, and must reach every "
@@ -267,7 +239,7 @@ DECL = re.compile(
     # which is what keeps a local `var d = FetchDescriptor…` out.
     r"(?:var|let)\s+(\w+)\s*:\s*(?:FetchDescriptor|[^=\n]*\{[ \t]*$))")
 
-FULL_CORPUS = re.compile(r"func\s+fullCorpus\s*\([^)]*\)[^\n{]*\{")
+
 
 
 def strip_comments(text: str, blank_strings: bool = True) -> str:
@@ -455,27 +427,7 @@ def findings(text: str) -> list[tuple[int, str, str]]:
     return out
 
 
-def full_corpus_unmeasured(text: str) -> bool:
-    """True when `fullCorpus()` no longer says how long it took.
 
-    The log line must be inside the function's OWN body — anchored there rather
-    than anywhere in the file, since the comment above it quotes the string
-    verbatim and a file-wide grep therefore passes on the prose.
-    """
-    clean = strip_comments(text, blank_strings=False)
-    m = FULL_CORPUS.search(clean)
-    if not m:
-        return True
-    i, depth = m.end() - 1, 0
-    while i < len(clean):
-        if clean[i] == "{":
-            depth += 1
-        elif clean[i] == "}":
-            depth -= 1
-            if depth == 0:
-                break
-        i += 1
-    return "askPerf| fullCorpus=" not in clean[m.end():i]
 
 
 def self_test() -> bool:
@@ -558,30 +510,6 @@ def self_test() -> bool:
     check("the symbol is the enclosing declaration",
           [s for _, s, _ in findings(nestedsym)], ["body"])
 
-    # --- check 3 fixtures ---
-    measured = ('    private func fullCorpus() -> [Thing] {\n'
-                '        let rows = (try? c.fetch(FetchDescriptor<Thing>())) ?? []\n'
-                '        NSLog("[Casberi] askPerf| fullCorpus=%dms rows=%d", n, rows.count)\n'
-                '        return rows\n    }\n')
-    check("an instrumented fullCorpus passes", full_corpus_unmeasured(measured), False)
-    check("a silent fullCorpus is a finding",
-          full_corpus_unmeasured(measured.replace('NSLog("[Casberi] askPerf| fullCorpus=%dms rows=%d", n, rows.count)', '_ = n')), True)
-    check("a renamed fullCorpus fails loudly",
-          full_corpus_unmeasured(measured.replace("fullCorpus() ->", "wholeCorpus() ->")), True)
-    # THE ONE THAT ALREADY FIRED. `RootShell` names this log line in a comment
-    # two lines above it, so the first cut of check 3 — a file-wide grep — went
-    # green against a real tree with the `NSLog` deleted.
-    prosed = ('    // the `askPerf| fullCorpus=` line below is the only number.\n'
-              '    private func fullCorpus() -> [Thing] {\n'
-              '        return (try? c.fetch(FetchDescriptor<Thing>())) ?? []\n    }\n')
-    check("prose naming the log line does not satisfy it",
-          full_corpus_unmeasured(prosed), True)
-    # ...and the comment must not stop the real line counting, either.
-    check("the same prose above a real log line still passes",
-          full_corpus_unmeasured(
-              '    // the `askPerf| fullCorpus=` line below is the only number.\n' + measured),
-          False)
-
     return ok
 
 
@@ -597,7 +525,6 @@ def main() -> int:
 
     problems: list[str] = []
     used: set[tuple[str, str]] = set()
-    saw_full_corpus = False
 
     for src in SOURCES:
         for path in sorted((ROOT / src).rglob("*.swift")):
@@ -616,18 +543,6 @@ def main() -> int:
                     f"({why}). Set `fetchLimit`, or add "
                     f'("{key_file}", "{sym}") to KNOWN_UNBOUNDED with the reason it '
                     f"must read everything.")
-            if path.name == "RootShell.swift":
-                saw_full_corpus = True
-                if full_corpus_unmeasured(text):
-                    problems.append(
-                        f"{rel}: `fullCorpus()` lost its `askPerf| fullCorpus=` line. "
-                        f"It is the largest unbounded read left standing and is allowed "
-                        f"to exist because it is MEASURED — without the number there is "
-                        f"no way to tell a slow ask's fetch from its live reads.")
-
-    if not saw_full_corpus:
-        problems.append("RootShell.swift not found — check 3 measured nothing.")
-
     stale = sorted(set(KNOWN_UNBOUNDED) - used)
     for key in stale:
         problems.append(

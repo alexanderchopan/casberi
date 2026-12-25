@@ -183,11 +183,7 @@ grep -q 'AccountReaderMark\|Who may read it' "$TMP/page-bare.swift" \
 grep -q 'AccountReaders.caption' Casberi --include='*.swift' -r \
   && { echo "✗ the readers caption has a call site again — the copy was deleted with the block"; exit 1; }
 
-# 10. ENFORCEMENT — every hand-off to a model passes through the reader filter.
-grep -q 'AccountReaders.readable(things, by: reader).map' "$TMP/root-bare.swift" \
-  || { echo "✗ RootShell.candidates no longer filters by reader — the answer path ignores the allow-list"; exit 1; }
-grep -q 'let all = AccountReaders.readable((try? modelContext.fetch(descriptor)) ?? \[\]' "$TMP/root-bare.swift" \
-  || { echo "✗ RootShell.toolSnapshot no longer filters by reader — a search tool would hand back the hidden rows"; exit 1; }
+# 10. The answer path's reader filter went with the answer path.
 # The MCP door's own filter went with the door (2026-10-01).
 
 # 11. The disconnect is the SHARED one, worn plain — never a second dialog.

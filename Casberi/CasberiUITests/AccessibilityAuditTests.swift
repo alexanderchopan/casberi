@@ -44,7 +44,6 @@ final class AccessibilityAuditTests: XCTestCase {
         Screen(name: "thing-sheet", args: ["-deeplink", "casberi://thing/latest"]),
         Screen(name: "accounts", args: ["-deeplink", "casberi://account"]),
         Screen(name: "settings", args: ["-openSettings", "YES"]),
-        Screen(name: "composer", args: ["-openComposer", "YES"]),
         Screen(name: "setup-todoist", args: ["-openSetup", "Todoist", "-deeplink", "casberi://account"]),
     ]
 
@@ -57,7 +56,7 @@ final class AccessibilityAuditTests: XCTestCase {
     /// launch args are UserDefaults, and the last screen's would otherwise
     /// leak into this one (CLAUDE.md, screen-audit's "launch args are STICKY").
     static let clearedHooks = ["-openRoom", "", "-openThing", "", "-openSettings", "NO",
-                               "-openComposer", "NO", "-openSetup", "", "-deeplink", "",
+                               "-openSetup", "", "-deeplink", "",
                                "-accountDetail", ""]
 
     override func setUp() {

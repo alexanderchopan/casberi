@@ -293,7 +293,7 @@ struct CasberiApp: App {
         .commands {
             CommandGroup(replacing: .newItem) {
                 Button("New Thing…") {
-                    focusedChrome?.openComposer()
+                    focusedChrome?.newNote += 1
                 }
                 .keyboardShortcut("n", modifiers: .command)
                 // A second window (multi-window, 2026-08-02). ⇧⌘N rather than

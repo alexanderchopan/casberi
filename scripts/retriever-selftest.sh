@@ -42,10 +42,6 @@ done
 # `matchWindow` is worthless if the snippet path never hands it the query's
 # terms — the model then reads the head-300 characters exactly as before.
 
-grep -q 'Retriever.matchWindow(in: squeezed, terms: terms)' "$ROOTSHELL" \
-  || { echo "✗ answerSnippet no longer centers on the match — the model reads the head-300 again"; exit 1; }
-grep -q 'Retriever.contentTerms(query)' "$ROOTSHELL" \
-  || { echo "✗ no call site hands the snippet its query terms — matchWindow never runs"; exit 1; }
 # The honesty rail, unchanged by this pass and easy to lose in a rescore: a
 # thing with NO keyword evidence may only answer on a STRONG semantic match.
 grep -q 'score > 0 || sim >= semanticQualifyFloor' "$RETRIEVER" \

@@ -24,8 +24,6 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - **The Wallet's Home lists, five rows and a door (`FeedScreen+WalletHome.swift`); Spending is this month by place (`Spending`, `SpendingSource`), never a move of your own, a swap or a contract; Needs you takes a stuck Wise transfer and a price rise; a swap or Safe row's name fits its line (`WalletRowWords`)**
 - `-saveLink "<url>"` — keep a link as a paste would, once per URL (NSLogs `saveLink:`); pair with `-openThing`
 - `-openThing "<title prefix>"` — open the newest thing whose title starts with the prefix (NSLogs `openThing:`). It runs at mount, before ingest hooks land anything, so land first and relaunch.
-- `-answerProbe "<query>"` — run the answer path headless, NSLog the result (`-probeDelay <s>` to wait first). Deterministic unless the Apple Intelligence seat answers.
-- `-uiAnswerProbe "<query>"` — send through the composer's real UI path.
 - `-forceBackgroundLaunch YES` — stamp this launch as a background launch so `RootShell`'s gate stays closed (NSLogs `backgroundLaunch: yes`); the sim cannot background-launch, so a pass proves the branch renders, not that the watchdog is beaten.
 - `-ratingAskProbe YES` — ask for Apple's rating sheet on the next foreground whatever the rule says (`Model/RatingAsk.swift`: four days of real use, never the demo, once per version; `rating-ask-selftest.sh`; NSLogs `ratingAsk|`)
 - `-roundUpsFirstSample coming|ready` — draw a new account's first Round-ups move between its halves: Needs you's "Finish moving Round-ups" and the page's sentence, nothing sent (`RoundUpsFirstMove`)
@@ -81,8 +79,6 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - **The page is not clipped at rest and the bottom band paints no plate** (`dock-selftest.sh`) → docs/hooks/design.md
 - **The dock's folder touches the dock, a face rail sits above it, and the band's scrim ramps over a fixed 24pt** → docs/hooks/design.md
 - **First run: the cover lifts into one page in Move's tray ("A wallet that shows you all of it and moves it privately."), then Home at $0; the account comes with its recovery key and round-ups on (`YourAccountFirstOpen`); a co-signer is Account's; the demo is `-demoEnter` only**
-- `-findProbe` — with `-openComposer YES` (it fires only once the composer is open), fill the composer and fire Find (the composer's deterministic door): runs KeptAskComposers.search → docs/hooks/agent.md
-- `-openComposer` `-composerDraft` — open the composer empty (its field and foot); -composerDraft "<text>" → docs/hooks/agent.md
 - **Notes, its sheet, voice, checklists, highlights, folders and sketches** (`-openNote` `-noteVoice` `-notePicture` `-noteDraft` `-notesScope` `-voiceNoteFile` `-voiceHealProbe`); `Pinboard.room` is `"Your notes"`, never the drawn word → docs/hooks/notes.md
 - `-oembedProbe` — ask an allowlisted host what a saved link IS, keylessly (Model/OEmbed.swift), and NSLog every field → docs/hooks/bridges.md
 - **The keyed agent got tools, a receipt, a model choice and a librarian** → docs/hooks/agent.md
