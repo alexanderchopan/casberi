@@ -84,9 +84,13 @@ All tokens live in `Design/DesignTokens.swift`, `Design/Color+Hex.swift` and `Sh
 | `lifted` | `#2c2c2e` | your reply, a press, a slip |
 | `raised` | `#343439` | the second slip, so a slip's edge shows |
 
+The older named surfaces in `DesignTokens.swift` (`surfaceWell`, `surfaceListRow`, `surfaceRaised`, `gray200`, `gray300`) keep their own values until they move onto the ladder.
+
 Light keeps a value per use, since its page is grey (`#f2f2f7`) and its cards white: openings and lists are white, said is `#e3e3e8` and a reply `#dedee3`.
 
-**Corners.** What you hold or are told turns at 22 (`DS.Radius.card`, `DSBubble.radius`): a card, a bubble, a tile, a plate. What stands inside one turns at 12 (`inner`): a picture, a well, a small control. What you press is round: a disc, a pill, a bar. A floating glass panel is 26. A presented sheet takes the system's corner. A brand card inside the money card is 18, so it sits inside the card's own turn.
+**Corners.** What you hold or are told turns at 22 (`DS.Radius.card`, `DSBubble.radius`): a card, a bubble, a tile, a plate. What stands inside one turns at 12 (`inner`): a picture, a well, a small control. What you press is round: a disc, a pill, a bar. A floating glass panel is 26. A presented sheet takes the system's corner. The money card, and the cards cut to it (a page's head, the Notes pocket), turn at 28 (`HomeSlipPaper.corner`), and a brand card inside it at 18, so it sits inside the card's own turn.
+
+A grey or a corner is written once, in these tokens, `Design/` included (`token-source-audit.py`). What stood before that check is listed in it by file, and the list only shrinks.
 
 **The type ramp.** Every row in the app is 20 over 15. A new size is a decision: `design-ramp-audit.py` fails a rung not listed in `RAMP_SIZES`.
 

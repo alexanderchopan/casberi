@@ -3093,6 +3093,17 @@ python3 "$ROOT/scripts/rain-tiles-audit.py" \
   || fail "a shower deals confetti or stands for an unnamed set — see the output above"
 print -P "%F{green}✓ rain-tiles audit%f"
 
+# A GREY OR A CORNER IS DEFINED ONCE. The hand-rolled audit keeps raw values
+# out of the screens, but a Design file may define them, and each new card
+# brought a grey of its own: eleven stood where the system named three. This
+# reads the definitions too, so a new part cannot bring its own.
+step "Token source audit"
+python3 "$ROOT/scripts/token-source-audit.py" --self-test >/dev/null \
+  || fail "the token source audit's own self-test failed — the check is broken, not the code"
+python3 "$ROOT/scripts/token-source-audit.py" \
+  || fail "a grey or a corner is written outside the tokens — see the output above"
+print -P "%F{green}✓ token source audit%f"
+
 step "Design-motion audit"
 python3 "$ROOT/scripts/design-motion-audit.py" >/dev/null \
   || fail "the design-motion audit failed — run python3 scripts/design-motion-audit.py"
