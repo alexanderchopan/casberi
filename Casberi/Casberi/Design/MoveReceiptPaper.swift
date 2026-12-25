@@ -66,9 +66,6 @@ struct MoveReceiptPaper<Content: View>: View {
             .padding(.bottom, MoveReceiptPaperMetrics.inset + MoveReceiptTornEdge.depth)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background { MoveReceiptTornEdge().fill(DS.receiptPaper).overlay(MoveReceiptFoot(edge: MoveReceiptTornEdge())) }
-            // One layer, so the perforation's holes cut through the paper to
-            // the page behind it.
-            .compositingGroup()
             // The sheet's top edge catches the light; its face stays plain.
             .cardEdge(outline: MoveReceiptTornEdge())
             .overlay(alignment: .topTrailing) {
@@ -192,35 +189,6 @@ struct MoveReceiptFoot<Edge: Shape>: View {
             .clipShape(edge)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-    }
-}
-
-/// **A RECEIPT IS PERFORATED WHERE ITS STUB TEARS OFF (owner, of the canvas
-/// "Skeuomorphism in Casberi", picking C of three textures).** A row of
-/// holes from edge to edge, between the amount and the facts under it, each
-/// punched through to the page. Grain was turned down on this paper as "a
-/// fuzzy monitor": on a black screen noise reads as a fault, so the paper's
-/// one texture is structure, drawn where no words stand.
-struct MoveReceiptPerforation: View {
-    private static let hole: CGFloat = 4
-    private static let pitch: CGFloat = 12
-
-    var body: some View {
-        Canvas { context, size in
-            let count = max(1, Int((size.width / Self.pitch).rounded(.down)))
-            let step = size.width / CGFloat(count)
-            for n in 0..<count {
-                let x = step * (CGFloat(n) + 0.5) - Self.hole / 2
-                context.fill(Path(ellipseIn: CGRect(x: x, y: 0, width: Self.hole, height: Self.hole)),
-                             with: .color(.black))
-            }
-        }
-        .frame(height: Self.hole)
-        // Out to the paper's own edges, past its margin.
-        .padding(.horizontal, -MoveReceiptPaperMetrics.inset)
-        .blendMode(.destinationOut)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 }
 

@@ -185,8 +185,6 @@ struct MoneyMoveReceipt: View {
             // the 48pt a finger needs.
             let listed = lines.filter { !$0.leads }.map { MoveDeckFacts.Fact(name: $0.label, value: $0.value) } + facts
             if !listed.isEmpty {
-                MoveReceiptPerforation()
-                    .padding(.top, MoveReceipt.gap)
                 MoveDeckFacts(facts: listed, lines: true, lineHeight: MoveReceiptPaperMetrics.lineHeight)
                     .padding(.top, MoveReceipt.gap)
             }
