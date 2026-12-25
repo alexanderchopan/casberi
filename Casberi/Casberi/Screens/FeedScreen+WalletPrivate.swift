@@ -387,7 +387,7 @@ extension FeedScreen {
         .walletListRow()
     }
 
-    /// **ONE TACIT BALANCE (owner: "one tacit balance").** A token held on
+    /// **ONE ROW FOR A TOKEN ON TACIT AND STARFISH.** A token held on
     /// Tacit's first chain and on Starfish is one row with one figure; its
     /// page is any token's page, with its two places listed.
     /// Held in one place only, the row is that place's, as before.

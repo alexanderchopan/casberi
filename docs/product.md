@@ -473,7 +473,7 @@ Make private and Bridge live inside those pages.
   **Tacit is one place in Send** (2026-12-22, owner: "starfish should be with
   Tacit in a Tacit category"): From lists Starfish's tokens under Tacit, each
   saying Starfish on its line, and To stands Starfish right after Tacit.
-  **One Tacit balance:** a token held on Tacit's first chain and on
+  **One row for a token on Tacit and Starfish:** a token held on Tacit's first chain and on
   Starfish is one row with one figure in Tacit's list; its page is any
   token's page, its places listed as a public token's are, with Send, Add
   and Take out at the foot. Moving between Tacit's two places stays on Move. A token in one
