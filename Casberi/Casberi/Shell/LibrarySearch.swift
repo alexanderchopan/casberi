@@ -1380,14 +1380,14 @@ struct LibrarySearch: View {
 
     static let resultHeight: CGFloat = DSFeed.headHeight + 2 * FeedScreen.rowAir
 
-    /// Hand the words to Find and close the tray.
+    /// Everything that says the words, on the page search's own
+    /// "Everything" row opens. It handed them to the old composer's Find,
+    /// a second search over the same things with its own look.
     private func searchThings() {
         let words = query.trimmingCharacters(in: .whitespaces)
         guard !words.isEmpty else { return }
-        DSHaptic.selection()
         rememberSearch()
-        close()
-        chrome.openFind(words)
+        openPivot(PivotQuery(subject: .words(words), span: nil, spanLabel: nil))
     }
 
     static let searchHeight: CGFloat = 40

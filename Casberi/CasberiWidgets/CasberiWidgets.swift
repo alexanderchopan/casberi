@@ -118,29 +118,18 @@ struct VoiceRecordingActivity: Widget {
 }
 #endif
 
-/// Control Center's capture button — one press anywhere, the composer opens.
-/// The intent leaves a flag in the app group; the shell reads it on activation.
-struct OpenComposerIntent: AppIntent {
-    static let title: LocalizedStringResource = "Save a thing"
-    static let description = IntentDescription("Opens Casberi's composer.")
-    static let openAppWhenRun = true
-
-    func perform() async throws -> some IntentResult {
-        UserDefaults(suiteName: SharedStore.appGroup)?
-            .set(true, forKey: "compose.request")
-        return .result()
-    }
-}
-
+/// Control Center's capture button: one press anywhere and a new note is
+/// up, as `NoteControl` does. It opened the old composer, which is retired;
+/// the kind is kept so a button already placed still works.
 struct ComposeControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "casberi.compose") {
-            ControlWidgetButton(action: OpenComposerIntent()) {
-                Label("Save a thing", systemImage: "plus.circle.fill")
+            ControlWidgetButton(action: NewNoteIntent()) {
+                Label("New note", systemImage: "plus.circle.fill")
             }
         }
         .displayName("Save to Casberi")
-        .description("Opens the composer.")
+        .description("Opens a new note.")
     }
 }
 

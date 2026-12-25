@@ -1886,12 +1886,7 @@ struct RootShell: View {
         HandOffState.refresh(connected: Set(
             bridges.bridges.filter { $0.status == .connected }
                 .map { $0.name.lowercased() }))
-        // Control Center's button left a flag — open the composer.
         let group = UserDefaults(suiteName: SharedStore.appGroup)
-        if group?.bool(forKey: "compose.request") == true {
-            group?.removeObject(forKey: "compose.request")
-            composerOpen = true
-        }
         // A Quick Note — the note control or the Siri shortcut
         // left a flag: raise the note sheet, the New tile's own door.
         if group?.bool(forKey: "note.request") == true {
