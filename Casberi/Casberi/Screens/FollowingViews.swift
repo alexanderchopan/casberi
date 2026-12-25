@@ -273,21 +273,21 @@ struct FollowingSheet: View {
     private func doors(_ item: Following.Item) -> [SubscriptionDoor] {
         var out: [SubscriptionDoor] = []
         if let planID = FollowingReading.shared.planIDs[item.id], SubscriptionsReading.shared.items.contains(where: { $0.id == planID }) {
-            out.append(.init(id: "plan", icon: SubscriptionWords.planGlyph, title: Text("Subscription in Wallet")) {
+            out.append(.init(id: "plan", icon: SubscriptionWords.planGlyph, title: String(localized: "Subscription in Wallet")) {
                 dismiss()
                 chrome.open(.plan(planID))
             })
         }
         if let site = item.site, let url = URL(string: "https://\(site)") {
             out.append(.init(id: "site", icon: SubscriptionWords.wayOutGlyph,
-                             title: Text("Open \(SubscriptionWords.host(site))")) { openURL(url) })
+                             title: String(localized: "Open \(SubscriptionWords.host(site))")) { openURL(url) })
         }
         if item.site == nil, let page = item.page, let url = URL(string: page) {
             out.append(.init(id: "page", icon: SubscriptionWords.wayOutGlyph,
-                             title: Text("Open on \(SubscriptionWords.host(page))")) { openURL(url) })
+                             title: String(localized: "Open on \(SubscriptionWords.host(page))")) { openURL(url) })
         }
         if item.removable {
-            out.append(.init(id: "stop", icon: "trash", title: Text(verbatim: room.stopWord), role: .destructive) {
+            out.append(.init(id: "stop", icon: "trash", title: room.stopWord, role: .destructive) {
                 confirmingStop = true
             })
         }
@@ -298,11 +298,11 @@ struct FollowingSheet: View {
 extension Following {
     /// The door from a plan to the same service where it is
     /// followed: "Posts in Reading", "Uploads in Media", "Updates in Work".
-    static func doorWords(_ room: Room) -> LocalizedStringKey {
+    static func doorWords(_ room: Room) -> String {
         switch room {
-        case .reading: "New in Media"   // Reading folded into Media
-        case .media:   "New in Media"
-        case .work:    "Updates in Work"
+        case .reading: String(localized: "New in Media")   // Reading folded into Media
+        case .media:   String(localized: "New in Media")
+        case .work:    String(localized: "Updates in Work")
         }
     }
 }

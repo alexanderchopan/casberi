@@ -572,6 +572,8 @@ struct ThingSheetView: View {
                             move
                         } else if let plain = moneyPlainReceipt(moneyReceipt) {
                             plain
+                        } else if let grant = moneyGrantReceipt(moneyReceipt) {
+                            grant
                         } else {
                             // ONE HEAD FOR EVERY MONEY SHEET: the
                             // party row, the figure, its line, its state —
@@ -776,6 +778,14 @@ struct ThingSheetView: View {
                     // their rooms. The project goes small in the box; a row
                     // whose subject is only money is titled by its amount.
                     let workHead = WorkStage.head(workRow, reading: workReading)
+                    // A sale, a payout or a refund is money: it lies on
+                    // the paper every other money record lies on, its state
+                    // the stamp once it is over.
+                    if let sale = workSaleReceipt(workHead) {
+                        sale
+                            .padding(.top, onBack == nil ? DS.Space.s6 : DS.Space.s4)
+                            .settleIn(delay: 0.06)
+                    } else {
                     // THE CENTRED HEAD: the app's mark, the item's
                     // name, the app with the day; the tiles; the status at the
                     // box's size under them.
@@ -796,6 +806,7 @@ struct ThingSheetView: View {
                         .padding(.horizontal, DSRoomChassis.inset)
                         .padding(.top, DS.Space.s6)
                         .settleIn(delay: 0.1)
+                    }
                     VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil)
                         .padding(.top, DSRoomChassis.leadGap)
                         .settleIn(delay: 0.08)
@@ -3270,6 +3281,33 @@ struct ThingSheetView: View {
     /// A Work row named only by its amount ("Refund · $29.00" once the
     /// status word has said "Refunded") takes the amount as its title, from
     /// the row's own stored currency.
+    private func workSaleReceipt(_ head: (title: String?, line: String?)) -> MoneyMoveReceipt? {
+        guard let reading = workReading, reading.face == .money, let figure = workMoneyTitle else { return nil }
+        // Money in wears its plus, as on every other paper.
+        let tags = Set(thing.tags)
+        let gain = tags.contains("Payout") && !tags.contains("Failed") || tags.contains("Recovered")
+        var lead = MoneyMoveReceipt.Line(label: String(localized: "Amount"), value: (gain ? "+" : "") + figure)
+        lead.leads = true
+        let word = WorkStage.statusDetail(workRow, clause: reading.statusWord) ?? reading.statusWord
+        let over = reading.tone == .landed
+        let ink: Color = reading.tone == .failed ? DS.destructiveInk : DS.attentionInk
+        // Named only by its amount, the paper says the amount: the head names the app.
+        return MoneyMoveReceipt(title: head.title ?? BridgeCatalog.seatName(forSource: thing.source),
+                                mark: .app(thing.source),
+                                when: thing.capturedAt,
+                                stamp: over ? word : nil, gain: gain,
+                                status: over ? nil : word.map { .init(word: $0, ink: ink) },
+                                worth: workLine(head.line), lines: [lead],
+                                facts: workDueFact.map { [$0] } ?? [], prints: false)
+    }
+
+    /// When an open sale is due: a dispute's answer, an invoice's day.
+    private var workDueFact: MoveDeckFacts.Fact? {
+        guard let due = thing.dueAt, thing.mark != .done else { return nil }
+        return .init(name: String(localized: "Due"), value: due.formatted(.dateTime.month(.abbreviated).day()),
+                     ink: DS.attentionInk)
+    }
+
     private var workMoneyTitle: String? {
         guard let value = thing.priceValue, let code = thing.priceCurrency, !code.isEmpty
         else { return nil }
@@ -3516,7 +3554,7 @@ struct ThingSheetView: View {
     @ViewBuilder
     private func moneyFactRows(_ r: MoneyReceipt) -> some View {
         // A move's facts stand in its receipt, over the tiles.
-        if moneyFlag == nil, moneyMoveReceipt(r) == nil, moneyPlainReceipt(r) == nil {
+        if moneyFlag == nil, moneyMoveReceipt(r) == nil, moneyPlainReceipt(r) == nil, moneyGrantReceipt(r) == nil {
             let cells = moneyCells(r)
             if !cells.isEmpty {
                 DSSpecTable {
@@ -3738,6 +3776,43 @@ struct ThingSheetView: View {
                                 // What arrives (a Wise transfer); a card's second line is its card, a line already.
                                 worth: card == nil ? r.secondary : nil,
                                 lines: lines, facts: facts, prints: false)
+    }
+
+    /// An approval and a Safe change lie on the same paper as every other
+    /// money record, so no money sheet keeps a centred head. What a contract
+    /// can spend is the figure; whether the grant still stands is the word in
+    /// the stamp's place, in attention ink while it does.
+    private func moneyGrantReceipt(_ r: MoneyReceipt) -> MoneyMoveReceipt? {
+        let approval = thing.sourceRef?.hasPrefix("wallet:approval:") == true
+        let safeChange = thing.sourceRef?.hasPrefix("wallet:safeconfig:") == true
+        guard moneyFlag == nil, approval || safeChange else { return nil }
+        var lines: [MoneyMoveReceipt.Line] = []
+        if approval, let amount = r.amount {
+            let value = [amount.number, amount.unit ?? ""].filter { !$0.isEmpty }.joined(separator: " ")
+            var lead = MoneyMoveReceipt.Line(label: String(localized: "Can spend"), value: value)
+            lead.leads = true
+            lines.append(lead)
+        }
+        var facts: [MoveDeckFacts.Fact] = []
+        var stamp: String?
+        var status: MoneyMoveReceipt.Status?
+        for cell in moneyCells(r) {
+            guard cell.label == String(localized: "Status") else {
+                facts.append(.init(name: cell.label, value: cell.value, ink: cell.wants ? DS.attentionInk : DS.textPrimary))
+                continue
+            }
+            // A grant that still stands is not over: no stamp yet.
+            if approval, approvalCheck?.active != false {
+                status = .init(word: cell.value, ink: DS.attentionInk)
+            } else {
+                stamp = cell.value
+            }
+        }
+        let mark: MoneyMoveReceipt.Mark = approval
+            ? r.amount?.unit.map { .asset($0) } ?? .app(thing.source) : .app("Safe")
+        return MoneyMoveReceipt(title: r.party ?? thing.title, mark: mark,
+                                when: thing.grantedAt ?? thing.capturedAt,
+                                stamp: stamp, status: status, lines: lines, facts: facts, prints: false)
     }
 
     /// Where a move stands, when it is not over: its stamp's word in the

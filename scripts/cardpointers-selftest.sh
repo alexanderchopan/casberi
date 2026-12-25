@@ -314,10 +314,9 @@ strip_comments () { sed -e 's://.*::' "$1"; }
 FEED_DIR="$(mktemp -d -t feedscreen)"
 FEED="$FEED_DIR/FeedScreen.swift"
 cat Casberi/Casberi/Screens/FeedScreen.swift Casberi/Casberi/Screens/FeedScreen+*.swift > "$FEED"
-CARD="Casberi/Casberi/Screens/CardPointersRoomCard.swift"
 ROOMSRC="Casberi/Casberi/Model/CardPointersRoomSource.swift"
 BRIDGE="Casberi/Casberi/Model/CardPointersBridge.swift"
-for f in "$FEED" "$CARD" "$ROOMSRC" "$BRIDGE"; do
+for f in "$FEED" "$ROOMSRC" "$BRIDGE"; do
   [ -f "$f" ] || { echo "✗ missing $f"; exit 1; }
 done
 
@@ -347,10 +346,6 @@ guard "the row leads with the merchant, not the landed title" "$FEED" 'CardPoint
 
 # The head is a sentence and a rail. Each denial is a block deleted for a
 # stated reason, and each would come back looking like an improvement.
-guard "the head draws the rail" "$CARD" 'WalletRunwayRail(dates: room.deadlines)'
-deny "the head names a single soonest offer again" "$CARD" 'soonest'
-deny "the head grows a card-by-card tally again" "$CARD" 'room.cards'
-deny "the head states a total value" "$CARD" 'total'
 
 # The status is read from the row, or a redeemed coupon is counted in
 # "N offers waiting" forever and sits in the list looking available.

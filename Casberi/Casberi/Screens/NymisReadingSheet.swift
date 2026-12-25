@@ -26,18 +26,24 @@ struct NymisReadingSheet: View {
     }
 
     private func content(_ reading: NymisScan.Reading) -> some View {
+        // The held token's sheet, for a reading: the mark and the name on
+        // one line from the left, when it was read, what Nymis said, then
+        // what you can do as your replies.
         VStack(alignment: .leading, spacing: DS.Space.s4) {
-            VStack(spacing: DS.Space.s3) {
-                BridgeIcon(name: "Nymis", size: DS.Face.art, circular: false)
-                    .shadow(color: .black.opacity(0.4), radius: 20, y: 12)
-                Text(verbatim: name)
-                    .dsText(.heading24).foregroundStyle(DS.textPrimary)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
+            VStack(alignment: .leading, spacing: DS.Space.s1) {
+                HStack(spacing: DS.Space.s3) {
+                    BridgeIcon(name: "Nymis", size: DS.Face.shelf, circular: true)
+                        .accessibilityHidden(true)
+                    Text(verbatim: name)
+                        .dsText(.heading24).foregroundStyle(DS.textPrimary)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                        .accessibilityAddTraits(.isHeader)
+                }
                 Text(verbatim: String(localized: "Read by Nymis \(reading.scannedAt.formatted(.dateTime.month(.abbreviated).day().hour().minute()))"))
-                    .dsText(.body20).foregroundStyle(DS.textSecondary)
+                    .dsText(.label15).foregroundStyle(DS.textSecondary)
             }
-            .frame(maxWidth: .infinity)
+            .padding(.horizontal, DSRoomChassis.leadInset - DS.Space.s4)
             .padding(.top, DS.Space.s4)
 
             SheetCard(name: String(localized: "Nymis's reading")) {
@@ -83,17 +89,22 @@ struct NymisReadingSheet: View {
                 }
             }
 
-            SheetCard(name: String(localized: "More")) {
-                DSDoorRow(icon: "arrow.clockwise", title: Text("Scan again")) {
-                    NymisScans.shared.scan(address)
-                    dismiss()
-                }
-                if let id = reading.scanID, let url = NymisScan.reportURL(scanID: id) {
-                    DSDoorRow(icon: "safari", title: Text("See more on Nymis")) { openURL(url) }
-                }
-            }
+            DSReplyActs(acts: replies(reading), largest: 1)
+                .padding(.top, DS.Space.s2)
         }
         .padding(DS.Space.s4)
+    }
+
+    /// Scan again, then Nymis's own page: the likeliest last.
+    private func replies(_ reading: NymisScan.Reading) -> [DSReplyActs.Act] {
+        var out: [DSReplyActs.Act] = [.init(String(localized: "Scan again")) {
+            NymisScans.shared.scan(address)
+            dismiss()
+        }]
+        if let id = reading.scanID, let url = NymisScan.reportURL(scanID: id) {
+            out.append(.init(String(localized: "See more on Nymis")) { openURL(url) })
+        }
+        return out
     }
 
     /// One label/value row; a related address stands in from the label.

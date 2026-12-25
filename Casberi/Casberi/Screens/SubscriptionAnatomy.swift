@@ -29,7 +29,7 @@ struct SubscriptionFact: Identifiable {
 struct SubscriptionDoor: Identifiable {
     let id: String
     let icon: String
-    let title: Text
+    let title: String
     var role: ButtonRole? = nil
     let act: () -> Void
 }
@@ -52,81 +52,59 @@ struct SubscriptionPage<Tail: View>: View {
     let facts: [SubscriptionFact]
     let doors: [SubscriptionDoor]
     @ViewBuilder var tail: Tail
-    @State private var ground: Color?
-
     var body: some View {
-        VStack(alignment: .leading, spacing: DS.Space.s4) {
-            // THE APP'S ART IS THE COVER: drawn large and
-            // centred over its name and what it costs, as a money sheet's
-            // face is; the sheet stands on its colour, handed up to
-            // `subscriptionSheet()`, which paints it.
-            VStack(spacing: DS.Space.s3) {
-                SubscriptionFace(name: name, size: DS.Face.art, url: face, circular: false)
-                    .shadow(color: .black.opacity(0.4), radius: 20, y: 12)
-                    .task(id: "\(name)|\(face ?? "")") { await readGround() }
-                Text(verbatim: name)
-                    .dsText(.heading24).foregroundStyle(DS.textPrimary)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
+        // The held token's sheet, for a thing you pay for: its mark and name
+        // on one line from the left, what it costs, the facts, then what you
+        // can do as your replies. The centred art, its shadow and the door
+        // rows went, so every sheet about one thing reads the same way.
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: DS.Space.s3) {
+                    SubscriptionFace(name: name, size: DS.Face.shelf, url: face)
+                        .accessibilityHidden(true)
+                    Text(verbatim: name)
+                        .dsText(.heading24).foregroundStyle(DS.textPrimary)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                        .accessibilityAddTraits(.isHeader)
+                }
                 if let statement {
-                    VStack(spacing: 2) {
-                        HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                            Text(verbatim: statement.figure)
-                                .dsText(.price40).monospacedDigit().foregroundStyle(DS.textPrimary)
-                            if let word = statement.word {
-                                Text(verbatim: word).dsText(.body20).foregroundStyle(DS.textSecondary)
-                            }
-                        }
-                        if let note = statement.note {
-                            note.dsText(.heading20).foregroundStyle(DS.attentionInk)
-                        }
+                    Text(verbatim: statement.figure)
+                        .dsText(.price64).monospacedDigit().foregroundStyle(DS.textPrimary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .padding(.top, DS.Space.s3)
+                    if let word = statement.word {
+                        Text(verbatim: word).dsText(.body20).foregroundStyle(DS.textSecondary)
+                    }
+                    if let note = statement.note {
+                        note.dsText(.body20).fontWeight(.medium).foregroundStyle(DS.attentionInk)
                     }
                 }
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.top, DS.Space.s4)
-            // The Feed's cards: the facts as Details, the
-            // doors as More.
-            if !facts.isEmpty {
-                SheetCard(name: String(localized: "Details")) {
-                    ForEach(facts) { fact in
-                        HStack(alignment: .firstTextBaseline, spacing: DS.Space.s3) {
-                            Text(verbatim: fact.label).dsText(.body20).foregroundStyle(DS.textPrimary)
-                            Spacer(minLength: DS.Space.s2)
-                            Text(verbatim: fact.value).dsText(.body20).foregroundStyle(DS.textSecondary)
-                                .multilineTextAlignment(.trailing)
+                if !facts.isEmpty {
+                    DSSpecTable {
+                        ForEach(facts) { fact in
+                            DSSpecRow(label: Text(verbatim: fact.label), value: Text(verbatim: fact.value))
                         }
-                        .padding(.vertical, DS.Space.s2)
-                        .accessibilityElement(children: .combine)
                     }
+                    .padding(.top, DS.Space.s6)
                 }
             }
+            .padding(.horizontal, DSRoomChassis.leadInset)
             if !doors.isEmpty {
-                SheetCard(name: String(localized: "More")) {
-                    VStack(spacing: 0) {
-                        ForEach(doors) { door in
-                            DSDoorRow(icon: door.icon, title: door.title, role: door.role, act: door.act)
-                        }
-                    }
-                }
+                // The likeliest last and largest; the way out of tracking is
+                // the quiet one, furthest from the thumb.
+                DSReplyActs(acts: doors.reversed().map { door in
+                    .init(door.title, id: door.id, quiet: door.role == .destructive) { door.act() }
+                }, largest: 1)
+                    .padding(.horizontal, DSRoomChassis.inset)
+                    .padding(.top, DS.Space.s6)
             }
             tail
         }
-        .padding(DS.Space.s4)
-        .preference(key: ArtGroundPreference.self, value: ground)
-    }
-
-    /// The picture `SubscriptionFace` draws: its own, else the app's art.
-    /// A lettered face keeps the ink.
-    private func readGround() async {
-        var image: UIImage?
-        if let face {
-            image = await FaceArt.picture(face)
-        } else if let mark = SubscriptionFace.mark(for: name) {
-            image = FaceArt.app(mark)
-        }
-        let colour = image.flatMap(ArtGround.markColor(from:))
-        withAnimation(DS.Motion.standard) { ground = colour }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, DS.Space.s8)
+        .padding(.bottom, DS.Space.s6)
     }
 }
 

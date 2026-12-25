@@ -42,7 +42,6 @@ ROOM="Casberi/Casberi/Model/DodoPaymentsRoom.swift"
 SHARED_RUNWAY="Casberi/Casberi/Model/RoomRunway.swift"
 SOURCE="Casberi/Casberi/Model/DodoPaymentsRoomSource.swift"
 BRIDGE="Casberi/Casberi/Model/DodoPaymentsBridge.swift"
-CARD="Casberi/Casberi/Screens/DodoPaymentsRoomCard.swift"
 # FeedScreen is split across files. Checks read the room as ONE text,
 # so a guard can neither fail nor pass because its code moved next door.
 FEED_DIR="$(mktemp -d -t feedscreen)"
@@ -51,7 +50,7 @@ cat Casberi/Casberi/Screens/FeedScreen.swift Casberi/Casberi/Screens/FeedScreen+
 PROBES="Casberi/Casberi/Shell/ProbeHooks.swift"
 THING="Casberi/Shared/Thing.swift"
 DEMO="Casberi/Casberi/Model/DemoSeedAll.swift"
-for f in "$ROOM" "$SOURCE" "$BRIDGE" "$CARD" "$FEED" "$PROBES" "$THING" "$DEMO"; do
+for f in "$ROOM" "$SOURCE" "$BRIDGE" "$FEED" "$PROBES" "$THING" "$DEMO"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
@@ -73,14 +72,6 @@ BRIDGE_WINDOW=$(grep -oE 'static let windowDays = [0-9]+' "$BRIDGE" | grep -oE '
 [[ "$ROOM_WINDOW" == "$BRIDGE_WINDOW" ]] \
   || { echo "✗ DodoPaymentsRoom.windowDays ($ROOM_WINDOW) != DodoPaymentsAccount.windowDays ($BRIDGE_WINDOW) — the card would state a $ROOM_WINDOW-day total over $BRIDGE_WINDOW days of rows"; exit 1; }
 
-grep -q 'case .dodoPayments(let room)' "$FEED" \
-  || { echo "✗ the Dodo Payments head is no longer rendered from the sourceHead chain"; exit 1; }
-grep -q 'DodoPaymentsRoomSource.compose(things: visible)' "$FEED" \
-  || { echo "✗ the Dodo Payments head is not wired into sourceHead — it can never draw"; exit 1; }
-grep -q 'DodoPaymentsRoom.position(days: retry.days, span: span)' "$CARD" \
-  || { echo "✗ the retry rail no longer places marks through the shipped position()"; exit 1; }
-grep -q 'DodoPaymentsRoom.share(payments: currency.payments, of: top)' "$CARD" \
-  || { echo "✗ the currency bars no longer use the shipped share() — a bar could state a cross-currency comparison"; exit 1; }
 grep -q 'things.live' "$SOURCE" \
   || { echo "✗ DodoPaymentsRoomSource no longer filters live at the boundary (corollary 4)"; exit 1; }
 grep -q 'Hook(key: "dodoPaymentsRoomProbe")' "$PROBES" \
@@ -96,8 +87,6 @@ grep -q 'dodoHead          "Dodo Payments"' scripts/verify.sh \
 # room must accept a mask, and the card must actually supply one.
 grep -q 'mask: String? = nil' "$ROOM" \
   || { echo "✗ DodoPaymentsRoom no longer takes a mask — hide-balances cannot reach this card"; exit 1; }
-grep -q 'BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil' "$CARD" \
-  || { echo "✗ the card no longer supplies the hide-balances mask — money would draw with balances hidden"; exit 1; }
 
 # THE DEMO. `verify.sh`'s room-head coverage hard-fails when a head cannot
 # compose over the demo corpus, and a demo dispute row whose ref loses its

@@ -37,7 +37,6 @@ ROOM="Casberi/Casberi/Model/PolarRoom.swift"
 SHARED_RUNWAY="Casberi/Casberi/Model/RoomRunway.swift"
 SOURCE="Casberi/Casberi/Model/PolarRoomSource.swift"
 BRIDGE="Casberi/Casberi/Model/PolarBridge.swift"
-CARD="Casberi/Casberi/Screens/PolarRoomCard.swift"
 BRIDGES="Casberi/Casberi/Model/TokenBridges.swift"
 ROUTING="Casberi/Casberi/Model/BridgeRouting.swift"
 REACH="Casberi/Casberi/Model/NetworkReach.swift"
@@ -47,7 +46,7 @@ FEED_DIR="$(mktemp -d -t feedscreen)"
 FEED="$FEED_DIR/FeedScreen.swift"
 cat Casberi/Casberi/Screens/FeedScreen.swift Casberi/Casberi/Screens/FeedScreen+*.swift > "$FEED"
 PROBES="Casberi/Casberi/Shell/ProbeHooks.swift"
-for f in "$ROOM" "$SOURCE" "$BRIDGE" "$CARD" "$BRIDGES" "$ROUTING" "$REACH" "$FEED" "$PROBES"; do
+for f in "$ROOM" "$SOURCE" "$BRIDGE" "$BRIDGES" "$ROUTING" "$REACH" "$FEED" "$PROBES"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
@@ -59,12 +58,6 @@ grep -q 'items.sort { $0.days < $1.days }' "$SOURCE" \
   || { echo "✗ Polar deadlines no longer sort soonest-first — the rail and the rows would disagree about the lead"; exit 1; }
 grep -q 'things.live' "$SOURCE" \
   || { echo "✗ PolarRoomSource no longer filters live at the boundary (corollary 4)"; exit 1; }
-grep -q 'PolarRoom.position(days: item.days, span: span)' "$CARD" \
-  || { echo "✗ the Polar rail no longer places marks through the shipped position()"; exit 1; }
-grep -q 'case .polar(let room)' "$FEED" \
-  || { echo "✗ the Polar head is no longer rendered from the sourceHead chain"; exit 1; }
-grep -q 'PolarRoomSource.compose(things: visible)' "$FEED" \
-  || { echo "✗ the Polar head is not wired into sourceHead — it can never draw"; exit 1; }
 grep -q 'PolarIngest.refresh(context: context)' "$BRIDGES" \
   || { echo "✗ TokenBridge.refresh no longer routes Polar to PolarIngest — the bridge lands nothing"; exit 1; }
 grep -q 'api.polar.sh' "$REACH" \

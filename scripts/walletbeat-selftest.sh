@@ -26,7 +26,6 @@ BRIDGE="Casberi/Casberi/Model/WalletbeatBridge.swift"
 SRC="Casberi/Casberi/Model/WalletbeatRoomSource.swift"
 VIEWS="Casberi/Casberi/Screens/WalletbeatViews.swift"
 ROWS="Casberi/Casberi/Screens/WalletbeatRow.swift"
-CARD="Casberi/Casberi/Screens/WalletbeatRoomCard.swift"
 DIRSCREEN="Casberi/Casberi/Screens/WalletbeatDirectoryScreen.swift"
 # FeedScreen is split across files. Checks read the room as ONE text,
 # so a guard can neither fail nor pass because its code moved next door.
@@ -50,7 +49,7 @@ SHEETVIEW="Casberi/Casberi/Screens/ThingSheetView.swift"
 RETRIEVER="Casberi/Casberi/Model/Retriever.swift"
 SNAP="scripts/walletbeat-snapshot.py"
 
-for f in "$RATING" "$NEWS" "$ROOM" "$DIR" "$BRIDGE" "$SRC" "$VIEWS" "$ROWS" "$CARD" "$DIRSCREEN" "$SHEET" "$SHEETSRC" "$SHEETVIEWS" "$CARDSCREEN" "$MATCH" "$APPS" "$WCBRIDGE" "$SETUP" "$SNAP"; do
+for f in "$RATING" "$NEWS" "$ROOM" "$DIR" "$BRIDGE" "$SRC" "$VIEWS" "$ROWS" "$DIRSCREEN" "$SHEET" "$SHEETSRC" "$SHEETVIEWS" "$CARDSCREEN" "$MATCH" "$APPS" "$WCBRIDGE" "$SETUP" "$SNAP"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
@@ -267,7 +266,6 @@ fi
 # --------------------------------------------------------------------------------------
 strip_comments "$WCBRIDGE" > "$TMP/wc.nc"
 strip_comments "$APPS" > "$TMP/apps.nc"
-strip_comments "$CARD" > "$TMP/card.nc"
 strip_comments "$SHEETVIEWS" > "$TMP/sheetviews.nc"
 
 # The ONE connect path, counted: `connect(open:)` (the kit's modal left 2026-12-16).
@@ -309,13 +307,6 @@ guard 'WalletbeatWatch.connectedIDs()' "$DIRSCREEN" \
   "the directory no longer marks the wallets whose apps have really connected here"
 guard 'WalletbeatCopy.connectedMarker' "$DIRSCREEN" \
   "the directory spells its own marker — three surfaces describing one fact in three words"
-guard 'WalletbeatRoom.browseLabel(room)' "$CARD" \
-  "the room card composes its own button label — the one piece of this room's copy nothing proves"
-# The NEGATIVE half: a label composed in the view is a label the harness never sees.
-if grep -qF 'Watch the wallet apps you use' "$TMP/card.nc"; then
-  echo "✗ the room card carries button copy of its own again (every word lives in WalletbeatRoom)"
-  exit 1
-fi
 guard 'connectedName: connectedName' "$TMP/src.nc" \
   "the room source no longer carries the connected wallet through — the button can never name one"
 guard 'watched: watches.compactMap { WalletbeatWatch.walletID(from: $0) }' "$TMP/src.nc" \

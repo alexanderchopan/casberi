@@ -95,7 +95,6 @@ BR_PEER="Casberi/Casberi/Model/PeerBridge.swift"
 BR_POOLS="Casberi/Casberi/Model/PrivacyPoolsBridge.swift"
 BR_METAMASK="Casberi/Casberi/Model/MetaMaskCardBridge.swift"
 BR_RAILGUN="Casberi/Casberi/Model/RailgunBridge.swift"
-CARD_SPEND="Casberi/Casberi/Screens/CardSpendRoomCard.swift"
 # FeedScreen is split across files. Checks read the room as ONE text,
 # so a guard can neither fail nor pass because its code moved next door.
 FEED_DIR="$(mktemp -d -t feedscreen)"
@@ -233,10 +232,6 @@ for f in "$SRC_METAMASK"; do
     || { echo "✗ $f no longer filters live at the boundary (corollary 4)"; exit 1; }
 done
 
-# Rendered at all. A head that composes and is never drawn is the social
-# roster, which spent weeks that way.
-grep -q 'case .cardSpend(let room, let seat)' "$FEED" \
-  || { echo "✗ the onchain-card head is no longer rendered from the sourceHead chain"; exit 1; }
 
 # --- the three retired heads stay retired --------------------------
 # Safe, Privacy Pools and Railgun are no pick in the Wallet's menu, so a head
@@ -282,16 +277,10 @@ grep -q 'landing: .yourAccount' "$ACCOUNTS" \
 
 # The cards draw through the SHIPPED arithmetic and honour the row caps, so a
 # card cannot quietly re-rank or over-draw what the room composed.
-grep -q 'room.currencies.prefix(CardSpendRoom.rowCap)' "$CARD_SPEND" \
-  || { echo "✗ the onchain-card head no longer honours the currency cap"; exit 1; }
 
 # the head is SHARED, so every card seat must reach it. A rename that
 # quietly dropped one would leave that room leading with its newest row and
 # nothing would fail — the silence this whole harness exists to break.
-grep -q 'case MetaMaskCardRoomSource.source:' "$FEED" \
-  || { echo "✗ the sourceHead switch no longer claims the MetaMask Card room"; exit 1; }
-grep -q 'CardSpendRoomCard(room: room, seat: seat)' "$FEED" \
-  || { echo "✗ the shared card is no longer drawn with its seat — the mark would be wrong"; exit 1; }
 grep -q 'static let source = MetaMaskCardBridge.source' "Casberi/Casberi/Model/MetaMaskCardRoomSource.swift" \
   || { echo "✗ MetaMaskCardRoomSource spells its own source instead of taking the bridge's"; exit 1; }
 
@@ -304,8 +293,6 @@ SRC_ETHERFI="Casberi/Casberi/Model/EtherFiCashRoomSource.swift"
 for f in "$SEAT" "$SRC_ETHERFI"; do
   [[ -f "$f" ]] || { echo "✗ $f not found — the ether.fi Cash head is gone"; exit 1; }
 done
-grep -q 'case EtherFiCashRoomSource.source:' "$FEED" \
-  || { echo "✗ the sourceHead switch no longer claims the ether.fi Cash room"; exit 1; }
 grep -q 'static let source = EtherFiCash.source' "$SRC_ETHERFI" \
   || { echo "✗ EtherFiCashRoomSource spells its own source instead of taking the bridge's"; exit 1; }
 
@@ -330,11 +317,6 @@ for f in "$SRC_ETHERFI" "$SRC_METAMASK" "Casberi/Casberi/Model/PlasmaOneRoomSour
     echo "✗ $(basename "$f") still carries a bare source filter — a shared room's non-spend rows would reach the head"; exit 1
   fi
 done
-# The DOOR asks the same question the head composed with. It used to match on
-# `priceCurrency` alone, which was right only by coincidence: no unstake row
-# happens to carry a currency today.
-grep -qF 'CardSpendSeat.isSpend(thing, seat: seat)' "$FEED" \
-  || { echo "✗ the card head's door no longer asks CardSpendSeat whether the row is a spend"; exit 1; }
 
 # The demo pours this room, and its rows must wear the REAL namespace — else
 # the one surface anyone sees without an account shows a card seat with no card.
@@ -386,8 +368,6 @@ grep -q 't.transferAmount = r.amount' "$DEMO" \
 # The strip exists so that superseding `FeedInsight.cardMonths` costs nothing.
 # A head outranks the generic registries, so a head that draws less than the
 # card it displaced is a regression wearing a new feature.
-grep -q 'CardSpendRoom.monthShare(total: month.total, of: top)' "$CARD_SPEND" \
-  || { echo "✗ the onchain-card history strip no longer sizes its columns through the shipped monthShare()"; exit 1; }
 # `cardMonths` went with the boards; the card head is no longer
 # superseding anything, it is simply the room's head.
 # The drawn-nowhere failure inverted — see `-roomInsightProbe`'s own comment. A head in

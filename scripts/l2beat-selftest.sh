@@ -28,7 +28,6 @@ SRC="Casberi/Casberi/Model/L2beatRoomSource.swift"
 SHEETSRC="Casberi/Casberi/Model/L2beatSheetSource.swift"
 VIEWS="Casberi/Casberi/Screens/L2beatViews.swift"
 ROWS="Casberi/Casberi/Screens/L2beatRow.swift"
-CARD="Casberi/Casberi/Screens/L2beatRoomCard.swift"
 DIRSCREEN="Casberi/Casberi/Screens/L2beatDirectoryScreen.swift"
 CARDSCREEN="Casberi/Casberi/Screens/L2beatCardScreen.swift"
 SHEETVIEWS="Casberi/Casberi/Screens/L2beatSheetViews.swift"
@@ -47,7 +46,7 @@ NOTIFY="Casberi/Casberi/Model/NotifySweep.swift"
 SNAP="scripts/l2beat-snapshot.py"
 
 for f in "$RATING" "$NEWS" "$ROOM" "$SHEET" "$DIR" "$BRIDGE" "$SRC" "$SHEETSRC" "$VIEWS" \
-         "$ROWS" "$CARD" "$DIRSCREEN" "$CARDSCREEN" "$SHEETVIEWS" "$SNAP"; do
+         "$ROWS" "$DIRSCREEN" "$CARDSCREEN" "$SHEETVIEWS" "$SNAP"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
@@ -85,7 +84,6 @@ strip_comments "$DEMO"   > "$TMP/demo.nc"
 strip_comments "$ROWS"   > "$TMP/rows.nc"
 strip_comments "$DIRSCREEN" > "$TMP/dirscreen.nc"
 strip_comments "$CARDSCREEN" > "$TMP/cardscreen.nc"
-strip_comments "$CARD"   > "$TMP/card.nc"
 
 echo "Drift guards"
 
@@ -96,10 +94,6 @@ guard 'L2beatRoom.ranked(items)' "$SRC" \
   "the room's chains are no longer ranked — a recent incident would sort arbitrarily"
 guard 'ranked.prefix(rowCap)' "$SRC" \
   "the room head no longer honours its row cap"
-guard 'case .l2beat(let room)' "$FEED" \
-  "the ETHBEAT head is no longer rendered from the sourceHead chain"
-guard 'case L2beatRoomSource.source:' "$FEED" \
-  "FeedScreen no longer composes the ETHBEAT head"
 guard 'case "ETHBEAT":              self = .l2beat' "$FEED" \
   "the ETHBEAT source no longer maps to its own room shape — it would fall back to plain bands"
 guard 'L2beatChainRow(thing: thing)' "$FEED" \
@@ -141,12 +135,6 @@ guard '.id(risk.axis)' "$TMP/cardscreen.nc" \
   "the risk rows lost their anchors — a pick on the strip key would scroll nowhere, silently"
 guard 'onScrollToAxis:' "$TMP/cardscreen.nc" \
   "the card screen no longer hands in a scroll — the key becomes a legend on its own screen"
-# The key belongs ONLY where a cell is wide enough to carry a word. A 62-point directory
-# column and a 74-point room-head column are not, which is why the bare strip still exists.
-if grep -qF 'L2beatStripKey' "$TMP/rows.nc" "$TMP/card.nc"; then
-  echo "✗ the keyed strip is drawn on a ROW — those cells are ~14pt wide and cannot carry a name"
-  exit 1
-fi
 # the key is tappable only where a host can act on the pick. The thing sheet embeds this
 # card inside a scroll it does not own, so a required handler would make it a dead control.
 guard 'var onPick: ((L2beatRiskAxis) -> Void)?' "$TMP/views.nc" \
@@ -245,9 +233,6 @@ guard 'L2beatState.hasSeededIncidents' "$TMP/bridge.nc" \
 guard 'rotationSlice' "$TMP/bridge.nc" \
   "the rotating milestone walk is gone — the incident feed would only ever refresh on an app update"
 
-# ---- A browse is mounted by the ROOM ------------------------------------------------
-guard 'route.push(.l2beatDirectory)' "$FEED" \
-  "the room's browse no longer opens the directory directly"
 guard 'case l2beatDirectory' "$ROUTE" \
   "the directory lost its own route node — the room can only reach it via the catalog"
 guard 'case .l2beatDirectory:' "$SURFACE" \

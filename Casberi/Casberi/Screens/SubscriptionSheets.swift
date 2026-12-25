@@ -114,27 +114,27 @@ struct SubscriptionSheet: View {
         let link = ServiceLinks.shared.byPlan[item.id]
         if let (followed, room) = FollowingReading.shared.followed(planID: item.id) {
             out.append(.init(id: "followed", icon: ScopeTileGlyph.subscriptions,
-                             title: Text(Following.doorWords(room))) {
+                             title: Following.doorWords(room)) {
                 dismiss()
                 chrome.open(.followed(followed.id, room))
             })
         }
         if let app = link?.app {
-            out.append(.init(id: "app", icon: SubscriptionWords.appGlyph, title: Text("Open \(app)")) {
+            out.append(.init(id: "app", icon: SubscriptionWords.appGlyph, title: String(localized: "Open \(app)")) {
                 dismiss()
                 chrome.openApp(app)
             })
         }
         if let site = item.site, let url = URL(string: "https://\(site)") {
             out.append(.init(id: "manage", icon: SubscriptionWords.wayOutGlyph,
-                             title: Text("Manage on \(site)")) { openURL(url) })
+                             title: String(localized: "Manage on \(site)")) { openURL(url) })
         }
         if let manualID = item.manualID,
            let manual = SubscriptionStore.shared.entries[manualID] {
-            out.append(.init(id: "edit", icon: "pencil", title: Text("Edit")) { editing = manual })
+            out.append(.init(id: "edit", icon: "pencil", title: String(localized: "Edit")) { editing = manual })
         }
         if item.manualID != nil {
-            out.append(.init(id: "stop", icon: "trash", title: Text("Stop tracking"), role: .destructive) {
+            out.append(.init(id: "stop", icon: "trash", title: String(localized: "Stop tracking"), role: .destructive) {
                 confirmingRemove = true
             })
         }
