@@ -142,7 +142,7 @@ struct SignerRequestSheet: View {
             .scaledToFit()
             .frame(width: side, height: side)
             .padding(side < 160 ? DS.Space.s2 : DS.Space.s3)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: DS.Radius.widget))
+            .background(Color.white, in: RoundedRectangle(cornerRadius: DS.Radius.card))
             .accessibilityLabel(Text("WalletConnect code"))
     }
 

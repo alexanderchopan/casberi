@@ -38,6 +38,7 @@ extension View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(HomeSlipPaper.fill,
                         in: RoundedRectangle(cornerRadius: HomeWidgetShape.corner, style: .continuous))
+            .cardEdge(RoundedRectangle(cornerRadius: HomeWidgetShape.corner, style: .continuous))
     }
 
     /// One line of a Settings plate.

@@ -104,7 +104,7 @@ struct MoveReceiptPaper<Content: View>: View {
             try? await Task.sleep(for: .milliseconds(320))
             withAnimation(.easeIn(duration: 0.14)) { stamped = true }
             try? await Task.sleep(for: .milliseconds(140))
-            if stamp != nil { DSHaptic.lift() }
+            if stamp != nil { DSHaptic.paper() }
             onPrinted()
         }
     }

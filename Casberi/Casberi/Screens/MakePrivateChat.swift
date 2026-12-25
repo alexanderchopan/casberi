@@ -370,7 +370,7 @@ private struct PrivatePlaceCard: View {
         .padding(.top, DS.Space.s2)
         .padding(.bottom, DS.Space.s2 + overlap)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(tint, in: RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+        .background(tint, in: RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
         .contentShape(Rectangle())
         .environment(\.colorScheme, place == .railgun ? .dark : .light)
         .accessibilityElement(children: .ignore)

@@ -258,7 +258,7 @@ struct LandFlash: ViewModifier {
     func body(content: Content) -> some View {
         content
             .background(alignment: .leading) {
-                RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous)
+                RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous)
                     .fill(tint.opacity(on ? 0.14 : 0))
                     .padding(.horizontal, DS.Space.s2)
                     .padding(.vertical, -DS.Space.s1)
@@ -433,7 +433,7 @@ private struct ArrivalWash: ViewModifier {
     func body(content: Content) -> some View {
         content
             .background(hue.opacity(lit ? 0.16 : 0),
-                        in: RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
+                        in: RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous))
             .task {
                 guard on, !washed, !reduceMotion else { return }
                 washed = true

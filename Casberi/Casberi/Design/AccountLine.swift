@@ -207,6 +207,7 @@ struct AccountPlate<Content: View>: View {
         .padding(.top, DS.Space.s1)
         .padding(.bottom, DS.Space.s3)
         .background(SectionPanel.fill, in: DSBubble.told())
+        .cardEdge(DSBubble.told())
         .padding(.horizontal, -Self.bleed)
     }
 }

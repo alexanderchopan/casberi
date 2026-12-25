@@ -28,8 +28,8 @@ enum HomePlaceBand {
     /// A Copy chip on a place, on Home's card and under it.
     static let chip: CGFloat = 30
     /// What an opened place's rows stand on: a step off Home's card.
-    static let neutral = Color.adaptive(dark: "#2c2c30", light: "#f2f2f7")
-    private static let dark = Color(hex: "#141416")
+    static let neutral = Color.adaptive(dark: DSGrey.lifted, light: "#f2f2f7")
+    private static let dark = Color(hex: DSGrey.well)
 
     static let safe = Tint(fill: ReceiveCardTint.account, ink: dark)
 

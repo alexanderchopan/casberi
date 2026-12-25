@@ -317,8 +317,6 @@ extension DSTextStyle {
     /// post's own words, a sheet's lead summary. What separates it from
     /// `body20` is air, not size.
     static let reading20 = DSTextStyle(size: 20, weight: .regular, tracking: 0, lineHeight: 30, relative: .body)
-    /// A short thing's words in the box's poster tier.
-    static let reading22 = DSTextStyle(size: 22, weight: .regular, tracking: 0, lineHeight: 30, relative: .title2)
     /// A row's figure, bold at the row size, so a row is two sizes, not four.
     static let price20 = DSTextStyle(size: 20, weight: .bold, tracking: 0, lineHeight: 25, relative: .body)
     /// Monospaced body — command cards, diagnostic log lines.
@@ -334,8 +332,6 @@ extension DSTextStyle {
     /// because a caption that is a NAME needs the weight. `label12` and
     /// `fact15` folded in.
     static let label15 = DSTextStyle(size: 15, weight: .medium, tracking: 0, lineHeight: 20, relative: .subheadline)
-    /// A row tile's word, bold at the line size.
-    static let tile15 = DSTextStyle(size: 15, weight: .bold, tracking: 0, lineHeight: 19, relative: .subheadline)
     /// Monospaced line — an address or a code under a row's title.
     static let mono15 = DSTextStyle(size: 15, weight: .regular, tracking: 0, lineHeight: 20, relative: .subheadline, monospaced: true)
 

@@ -91,8 +91,8 @@ struct DSActVerb: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(DS.Space.s3)
             .background(disabled ? AnyShapeStyle(DS.gray100) : AnyShapeStyle(tint),
-                        in: RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+                        in: RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
         }
         .buttonStyle(PressSpring())
         .disabled(disabled || busy)

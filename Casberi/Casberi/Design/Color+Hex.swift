@@ -50,3 +50,22 @@ extension Color {
     /// A token whose value does not change across light/dark (e.g. the tint).
     static func fixed(_ hex: String) -> Color { Color(hex: hex) }
 }
+
+/// The greys of the dark theme, darkest first. A surface takes one of these
+/// six and never a hex of its own: eleven had gathered, several a step
+/// apart, because each card brought its own. Light keeps a value per use,
+/// since its page is grey and its cards white.
+enum DSGrey {
+    /// Under a key, and the farthest strip of a pocket.
+    static let base = "#0e0e10"
+    /// Lists, a page's opening, the farthest card of a stack.
+    static let well = "#121214"
+    /// The card behind the one in front.
+    static let behind = "#18181b"
+    /// A card in front, what is said to you, paper.
+    static let card = "#1c1c1e"
+    /// Your reply, a press, a slip.
+    static let lifted = "#2c2c2e"
+    /// The second slip, so a slip's edge shows on the first.
+    static let raised = "#343439"
+}

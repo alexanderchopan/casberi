@@ -1,3 +1,4 @@
+import CoreMotion
 import SwiftUI
 
 /// **A CARD HAS THICKNESS (owner, of the canvas "Skeuomorphism in Casberi":
@@ -25,6 +26,77 @@ enum CardThickness {
     static let lipRise: CGFloat = -5
 }
 
+/// **ONE LIGHT.** Every lit edge is lit from the same place, and that place
+/// follows the phone: lean it left and the light runs to the left of each
+/// edge, on every card at once, as one lamp over a real wallet would. It
+/// only moves where the light falls along an edge that is already drawn; no
+/// face changes and nothing glows.
+///
+/// The phone's lean is read twenty times a second and kept in steps of a
+/// twentieth, so a phone lying still publishes nothing and no view redraws.
+/// Reduce Motion, a device with no motion sensor and the simulator leave
+/// `lean` nil, and the edge is lit evenly, as it was before.
+@MainActor @Observable final class CardLight {
+    static let shared = CardLight()
+    /// -1 leaning left, 1 leaning right; nil where there is no lean to follow.
+    private(set) var lean: CGFloat?
+    @ObservationIgnored private let motion = CMMotionManager()
+    /// The lean that puts the light at the end of an edge: half of flat.
+    private static let reach = 0.5
+    private static let steps = 20.0
+
+    private init() {}
+
+    func start() {
+        #if DEBUG
+        // `-cardLean 0.6`: a fixed lean, to see the light on the simulator.
+        if let fixed = UserDefaults.standard.object(forKey: "cardLean") as? NSString {
+            lean = CGFloat(max(-1, min(1, fixed.doubleValue)))
+            return
+        }
+        #endif
+        guard motion.isDeviceMotionAvailable, !motion.isDeviceMotionActive,
+              !UIAccessibility.isReduceMotionEnabled else { return }
+        motion.deviceMotionUpdateInterval = 1 / Self.steps
+        motion.startDeviceMotionUpdates(to: .main) { [weak self] data, _ in
+            guard let x = data?.gravity.x else { return }
+            MainActor.assumeIsolated { self?.take(x) }
+        }
+    }
+
+    func stop() {
+        motion.stopDeviceMotionUpdates()
+        lean = nil
+    }
+
+    private func take(_ x: Double) {
+        let next = CGFloat((max(-1, min(1, x / Self.reach)) * Self.steps).rounded() / Self.steps)
+        if next != lean { lean = next }
+    }
+}
+
+/// Where the one light falls along a lit edge. Its own view, so a lean
+/// redraws the edges and never the cards under them.
+struct CardLit: ViewModifier {
+    /// How much of the edge's light is left at its far end.
+    private static let far = 0.35
+    /// How far from the middle the light travels, of half the edge.
+    private static let travel: CGFloat = 0.8
+
+    func body(content: Content) -> some View {
+        if let lean = CardLight.shared.lean {
+            content.mask {
+                LinearGradient(stops: [.init(color: .black.opacity(Self.far), location: 0),
+                                       .init(color: .black, location: 0.5 + lean * Self.travel / 2),
+                                       .init(color: .black.opacity(Self.far), location: 1)],
+                               startPoint: .leading, endPoint: .trailing)
+            }
+        } else {
+            content
+        }
+    }
+}
+
 extension View {
     /// The lit top edge of a card cut to `shape`.
     func cardEdge<S: InsettableShape>(_ shape: S, brand: Bool = false, on: Bool = true) -> some View {
@@ -36,6 +108,7 @@ extension View {
                         LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
                             .frame(height: CardThickness.fall)
                     }
+                    .modifier(CardLit())
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
@@ -57,6 +130,7 @@ extension View {
                     LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
                         .frame(height: CardThickness.fall)
                 }
+                .modifier(CardLit())
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
@@ -85,6 +159,7 @@ struct CardPocketLip: View {
         Rectangle().fill(fill)
             .overlay(alignment: .top) {
                 Rectangle().fill(DS.overArtInk.opacity(CardThickness.greyEdge)).frame(height: 1)
+                    .modifier(CardLit())
             }
             .shadow(color: DS.cardShadow, radius: CardThickness.lipShade, x: 0, y: CardThickness.lipRise)
             .padding(.top, Self.room)
@@ -103,11 +178,11 @@ struct CardPocketLip: View {
 /// a key goes down, it does not shrink. The switch and the bar stay flat;
 /// at their size the depth could not be told.
 struct PressKey: ButtonStyle {
-    var corner: CGFloat = DS.Radius.widget
+    var corner: CGFloat = DS.Radius.card
     /// How far a key stands off its base, and so how far it travels.
     static let travel: CGFloat = 2
     /// The base: a step under the page in dark, a step under a tile in light.
-    static let base = Color.adaptive(dark: "#0b0b0c", light: "#c4c4cb")
+    static let base = Color.adaptive(dark: DSGrey.base, light: "#c4c4cb")
 
     func makeBody(configuration: Configuration) -> some View {
         let shape = RoundedRectangle(cornerRadius: corner, style: .continuous)

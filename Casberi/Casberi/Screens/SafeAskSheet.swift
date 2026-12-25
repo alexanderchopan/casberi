@@ -202,7 +202,7 @@ struct SafeStatementBlock: View {
                 .padding(.horizontal, DS.Space.s3)
                 .frame(minHeight: 44)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .dsWell(cornerRadius: DS.Radius.control, recessed: true)
+                .dsWell(cornerRadius: DS.Radius.inner, recessed: true)
             DSSlabDoor(title: String(localized: "Read it"), systemImage: "text.magnifyingglass", opens: false) {
                 phase = .checking
                 attempt += 1

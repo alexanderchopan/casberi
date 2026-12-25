@@ -257,9 +257,9 @@ enum DSRoomChassis {
     // `slabInnerRadius` derives from it, and `slabRadius` because the shell
     // and the face rail still draw glass at it.
 
-    /// The slab's own corner — `DS.Radius.widget`, because that is the rung for
+    /// The slab's own corner — `DS.Radius.card`, because that is the rung for
     /// an object of this size and this is not a new kind of thing.
-    static let slabRadius: CGFloat = DS.Radius.widget
+    static let slabRadius: CGFloat = DS.Radius.card
 
     /// **The one selection shape, in BOTH decks** — a face slot and a scope chip
     /// are filled by the same rounded rect at the same radius, so "this is the

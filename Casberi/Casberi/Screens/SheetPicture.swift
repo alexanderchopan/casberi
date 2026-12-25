@@ -37,7 +37,7 @@ struct SheetPicture: View {
                 }
                 .clipped()
         }
-        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
     }
 }
 

@@ -15,10 +15,10 @@ struct HomeLensStack: ViewModifier {
     /// How much of a card behind shows: its name's line.
     static let peek: CGFloat = 38
     /// The card in front, a step lighter than the two behind it.
-    static let front = Color.adaptive(dark: "#1e1e21", light: "#ffffff")
+    static let front = Color.adaptive(dark: DSGrey.card, light: "#ffffff")
     /// Behind it, farthest first.
-    static let behind = [Color.adaptive(dark: "#131315", light: "#e6e6ea"),
-                         Color.adaptive(dark: "#18181b", light: "#f0f0f3")]
+    static let behind = [Color.adaptive(dark: DSGrey.well, light: "#e6e6ea"),
+                         Color.adaptive(dark: DSGrey.behind, light: "#f0f0f3")]
     static var shape: UnevenRoundedRectangle {
         UnevenRoundedRectangle(cornerRadii: .init(topLeading: HomeSlipPaper.corner, bottomLeading: HomeSlipPaper.corner,
                                                   bottomTrailing: HomeSlipPaper.corner, topTrailing: HomeSlipPaper.corner),

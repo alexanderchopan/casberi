@@ -42,7 +42,7 @@ struct JournalEntryBox: View {
                         PhotoWell(thing: thing)
                             .frame(width: 128)
                             .frame(maxHeight: .infinity)
-                            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.widget / 2, style: .continuous))
+                            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card / 2, style: .continuous))
                     }
                     .buttonStyle(PressSpring())
                     .accessibilityLabel(Text("The entry's picture"))
@@ -319,7 +319,7 @@ struct ThingSheetBox: View {
                            maxHeight: headed ? ThingSheetView.sheetArtHeight
                                : statement == nil && words == nil ? .infinity : Self.artHeight)
                     .frame(maxWidth: .infinity)
-                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.widget / 2, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card / 2, style: .continuous))
             } else if !headed {
                 BridgeIcon(name: thing.source, size: DS.Face.seat, circular: true)
             }

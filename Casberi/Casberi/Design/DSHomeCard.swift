@@ -79,8 +79,8 @@ struct DSHomeCard<Lead: View>: View {
             .frame(height: height)
             // A step darker than the well: the map above is
             // drawn at the well's fill, and the cards are not its tiles.
-            .dsWell(cornerRadius: DS.Radius.widget, quiet: true)
-            .contentShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+            .dsWell(cornerRadius: DS.Radius.card, quiet: true)
+            .contentShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
         }
         .buttonStyle(PressSpring())
         .dsHover()

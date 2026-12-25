@@ -97,6 +97,6 @@ private struct SafePasteField: View {
             .padding(.horizontal, DS.Space.s3)
             .frame(minHeight: DSActRow.wellHeight)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .dsWell(cornerRadius: DS.Radius.control, recessed: true)
+            .dsWell(cornerRadius: DS.Radius.inner, recessed: true)
     }
 }

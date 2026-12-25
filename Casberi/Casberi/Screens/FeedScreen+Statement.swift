@@ -511,7 +511,7 @@ struct StatementMonthBars: View {
                             // **POUR INK, THIS MONTH A STEP BRIGHTER (design
                             // pass D12, owner 2026-12-10):** a white bar
                             // outshouted the statement's figure.
-                            RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
+                            RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous)
                                 // Greys that show on the bubble's, this month
                                 // a step brighter, never white (D12).
                                 .fill(last ? DS.textSecondary : DS.textTertiary.opacity(0.55))

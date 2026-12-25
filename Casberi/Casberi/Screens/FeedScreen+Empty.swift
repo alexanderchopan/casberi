@@ -175,7 +175,7 @@ extension FeedScreen {
         case .photos:
             HStack(spacing: DS.Space.s3) {
                 ForEach(0..<3, id: \.self) { i in
-                    RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
+                    RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous)
                         .fill(DS.gray100)
                         .frame(height: 90)
                         .staggerIn(index: i + 3)
@@ -184,21 +184,21 @@ extension FeedScreen {
         case .wallet:
             // A skeleton treemap mosaic — echoes the Wallet feed's real
             // holdings treemap (uneven tile sizes, not a uniform grid).
-            RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous)
+            RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
                 .fill(DS.surfaceSheet)
                 .frame(height: 160)
                 .overlay {
                     HStack(spacing: DS.Space.s2) {
                         VStack(spacing: DS.Space.s2) {
-                            RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
+                            RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous)
                                 .fill(DS.gray100).frame(height: 88)
-                            RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
+                            RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous)
                                 .fill(DS.gray100)
                         }
                         VStack(spacing: DS.Space.s2) {
-                            RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
+                            RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous)
                                 .fill(DS.gray100)
-                            RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
+                            RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous)
                                 .fill(DS.gray100).frame(height: 56)
                         }
                         .frame(width: 72)
@@ -220,7 +220,7 @@ extension FeedScreen {
                     .padding(.horizontal, DS.Space.s3)
                     .padding(.vertical, DS.Space.s3)
                     .background(DS.gray100.opacity(0.4),
-                                in: RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
+                                in: RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous))
                     .staggerIn(index: i + 3)
                 }
             }

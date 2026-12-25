@@ -1466,12 +1466,15 @@ struct SectionPanel: View {
 
     var body: some View {
         let r = DSBubble.radius
-        UnevenRoundedRectangle(topLeadingRadius: part == .top ? r : 0,
-                               bottomLeadingRadius: part == .bottom ? (told ? r / 4 : r) : 0,
-                               bottomTrailingRadius: part == .bottom ? r : 0,
-                               topTrailingRadius: part == .top ? r : 0,
-                               style: .continuous)
+        let shape = UnevenRoundedRectangle(topLeadingRadius: part == .top ? r : 0,
+                                           bottomLeadingRadius: part == .bottom ? (told ? r / 4 : r) : 0,
+                                           bottomTrailingRadius: part == .bottom ? r : 0,
+                                           topTrailingRadius: part == .top ? r : 0,
+                                           style: .continuous)
+        shape
             .fill(filled ? (lit ? DS.fillFaint : Self.fill) : Color.clear)
+            // What holds rows is a card, so its top catches the light.
+            .cardEdge(shape, on: filled && part == .top)
             .padding(.horizontal, inset)
     }
 
@@ -1491,9 +1494,9 @@ struct SectionPanel: View {
     /// "should we use darker gray for any of our bubbles?").** Three greys,
     /// one order: your replies `DSBubble.lifted`, the page's answer
     /// `DSBubble.quiet`, the list under it this one.
-    static let fill = Color.adaptive(dark: "#121214", light: "#ffffff")
+    static let fill = Color.adaptive(dark: DSGrey.well, light: "#ffffff")
     /// Something said on a page of lists (a risk, a move under way).
-    static let said = Color.adaptive(dark: "#1c1c1e", light: "#ffffff")
+    static let said = Color.adaptive(dark: DSGrey.card, light: "#ffffff")
 
     /// **ONE BUBBLE PER SECTION (owner, 2026-12-10: "home w/o bubbles doesn't
     /// necessarily look cohesive"; "did transactions change?").** Move's pages
@@ -2042,7 +2045,8 @@ struct SectionPanelCard<Content: View>: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(filled ? SectionPanel.fill : Color.clear,
-                    in: RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+                    in: RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
+        .cardEdge(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous), on: filled)
     }
 }
 

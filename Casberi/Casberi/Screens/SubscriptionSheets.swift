@@ -501,7 +501,7 @@ struct SubscriptionAddTray: View {
                         .focused($focus, equals: .site)
                         .padding(.horizontal, DS.Space.s3)
                         .frame(minHeight: DS.Hit.min)
-                        .background(RoundedRectangle(cornerRadius: DS.Radius.sheet, style: .continuous)
+                        .background(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
                             .fill(DS.fillFaint))
                 } else {
                     DSMoreLink(title: Text("More")) {

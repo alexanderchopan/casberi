@@ -29,7 +29,7 @@ struct ArticleSheetBox: View {
                     art
                         .frame(height: headed ? ThingSheetView.sheetArtHeight : Self.artHeight)
                         .frame(maxWidth: .infinity)
-                        .clipShape(RoundedRectangle(cornerRadius: headed ? DS.Radius.widget : DS.Radius.widget / 2,
+                        .clipShape(RoundedRectangle(cornerRadius: headed ? DS.Radius.card : DS.Radius.card / 2,
                                                     style: .continuous))
                 }
                 // Under the head the headline is the head's.

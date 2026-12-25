@@ -85,6 +85,21 @@ enum DSHaptic {
     /// The refresh rain dealt.
     static func pour() { HapticBus.shared.pour += 1 }
 
+    // MARK: - A feel for each material
+    //
+    // A card, a key and paper are drawn as three things, so the hand is told
+    // which one it touched. Glass says nothing: it floats and carries no
+    // weight. Each names a feel the grammar above already has, so there is
+    // no new buzz to learn, only one place that says which material gets it.
+
+    /// A card came forward: Home's three views, a place on Receive, a pick
+    /// in the Notes pocket. Soft, as a card seating in a wallet.
+    static func card() { spring() }
+    /// A key went down: Move's Buy, Earn, Send and Swap. Small and crisp.
+    static func key() { snap() }
+    /// Paper was handed over: a receipt stamped. The heaviest of the three.
+    static func paper() { lift() }
+
     /// A day seam passed under the finger — the ONE verb here that
     /// names something the person did not do. Every other feel in this grammar
     /// answers an act: a choice, a toggle, a write, a fold, a fling. This one

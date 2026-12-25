@@ -439,18 +439,18 @@ struct OnThisDayHero: View {
                 .frame(height: DSRoomChassis.leadHeight)
                 .frame(maxWidth: .infinity)
                 .clipped()
-                .clipShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
                 .overlay(alignment: .bottomLeading) {
                     LinearGradient(colors: [.clear, .black.opacity(0.7)],
                                    startPoint: .center, endPoint: .bottom)
-                        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.widget,
+                        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card,
                                                     style: .continuous))
                         .allowsHitTesting(false)
                     Text(echo.label)
                         .dsText(.body20).foregroundStyle(DS.overArtInk)
                         .padding(DS.Space.s3)
                 }
-                .contentShape(RoundedRectangle(cornerRadius: DS.Radius.widget,
+                .contentShape(RoundedRectangle(cornerRadius: DS.Radius.card,
                                                style: .continuous))
         }
         .buttonStyle(DSTileButtonStyle())
@@ -622,7 +622,7 @@ struct TopicMapHero: View {
                             DS.surfaceSheet
                             DS.ink(magnitude: Double(cell.count) / Double(maxCount))
                         }
-                        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous))
                     }
                 // One stop per cell, and the RANK said out loud (
                 // 2026-08-23). The cell draws its label over its count as two
@@ -700,7 +700,7 @@ struct LiveStreamHero: View {
                             }
                         }
                     }
-                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
                 VStack(alignment: .leading, spacing: DS.Space.s1) {
                     HStack(spacing: 5) {
                         // The dot breathes (delight, 2026-08-03) — lawful
@@ -1171,7 +1171,7 @@ private struct GenTagMap: View {
                         }
                         .opacity((preview ? (breathe ? 0.55 : 0.85) : 1)
                                  * (isWeekend && animated && !on ? 0 : 1))
-                        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous))
                     }
                 Group {
                     if preview {
@@ -1366,7 +1366,7 @@ struct GenSkeletonRow: View {
 struct GenSkeletonTile: View {
     var minHeight: CGFloat = 96
     var body: some View {
-        RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous)
+        RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
             .fill(DS.surfaceSheet)
             .frame(minHeight: minHeight)
             .genSkeletonPulse()
@@ -1398,7 +1398,7 @@ struct GenSkeletonTile: View {
 struct GenSkeletonBlock: View {
     var minHeight: CGFloat = 96
     var body: some View {
-        RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous)
+        RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
             .fill(DS.surfaceSheet)
             .frame(maxWidth: .infinity, minHeight: minHeight)
             .padding(.horizontal, DS.Space.s4)

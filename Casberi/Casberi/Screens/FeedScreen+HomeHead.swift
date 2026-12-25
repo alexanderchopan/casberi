@@ -302,7 +302,7 @@ extension FeedScreen {
             homeMoneyStack
                 .padding(DS.Space.s3)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .dsWell(cornerRadius: DS.Radius.widget, quiet: true)
+                .dsWell(cornerRadius: DS.Radius.card, quiet: true)
         }
     }
 

@@ -38,7 +38,7 @@ enum MoveMenu {
     @MainActor static func pick(_ verb: Verb, _ chrome: ShellChrome) {
         // The cards stand until the page covers them: a second verb waits.
         guard !chrome.moveTray else { return }
-        DSHaptic.selection()
+        DSHaptic.key()
         chrome.moveAsk = verb.rawValue
         // A verb's page is whole: the sheet rises to its full
         // height at once, never short and then tall once the page mounts.
@@ -144,7 +144,7 @@ private struct MoveMenuScreen: View {
             return
         }
         withAnimation(DS.Motion.glide.speed(1.8)) { ground = true }
-        withAnimation(reduceMotion ? DS.Motion.glide : DS.Motion.bubble.delay(0.07)) { up = true }
+        withAnimation(reduceMotion ? DS.Motion.glide : DS.Motion.standard.delay(0.07)) { up = true }
     }
 }
 
@@ -297,8 +297,8 @@ struct MoveMenuCard: View {
                         .frame(maxWidth: .infinity, minHeight: verbHeight)
                         // Whole tiles (owner's drawing, 2026-12-23): a reply's
                         // square corner read as a tile cut off.
-                        .background(DS.textPrimary.opacity(0.12), in: RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
-                        .contentShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+                        .background(DS.textPrimary.opacity(0.12), in: RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
+                        .contentShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
                 }
                 .buttonStyle(PressKey())
                 // Left standing under the growth: its own corner where it starts and ends.

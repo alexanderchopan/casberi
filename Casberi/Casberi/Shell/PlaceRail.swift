@@ -71,11 +71,11 @@ struct PlaceRail: View {
             .frame(width: Self.tileWidth, height: Self.tileHeight)
             .background {
                 if on {
-                    RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous)
+                    RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
                         .fill(DS.fillStrong)
                 }
             }
-            .contentShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
         }
         .buttonStyle(PressSpring())
         .dsHover()

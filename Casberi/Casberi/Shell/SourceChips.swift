@@ -191,10 +191,10 @@ struct SourceChips: View {
     private static let restingTiles = 3
     /// The narrowest cell: the tile plus its ring room, the zero-gap pitch.
     private static let tileFloorCell: CGFloat = 52 + 5
-    /// The tile's corner — `DS.Radius.sheet`, a rounded rectangle rather than
+    /// The tile's corner — `DS.Radius.card`, a rounded rectangle rather than
     /// the capsule the word wore: a stadium 56 wide and 46 tall cuts the ends
     /// of the caption under its glyph.
-    private static let tileRadius: CGFloat = DS.Radius.sheet
+    private static let tileRadius: CGFloat = DS.Radius.card
     /// The glyph, folding with the chip (46→40) so the caption keeps its seat
     /// under it at every point of the travel.
     private var glyphSize: CGFloat { DSDock.lerp(20, 16, fold) }

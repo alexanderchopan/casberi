@@ -131,7 +131,7 @@ struct ReceiveCard<Content: View>: View {
         // Under Reduce Motion the deck takes its new shape at once:
         // no travel (spec item 7).
         withAnimation(reduceMotion ? nil : ReceiveDeck.open) { front?.wrappedValue = open ? "" : id }
-        DSHaptic.selection()
+        DSHaptic.card()
     }
 
     private var fill: Color { pageScheme == .light ? (lightPageTint ?? tint) : tint }
@@ -197,7 +197,7 @@ struct ReceiveCard<Content: View>: View {
         .background { if home { Rectangle().fill(fill) } else { shape.fill(fill) } }
         .clipShape(home ? AnyShape(HomePlaceBand.shape) : AnyShape(Rectangle().inset(by: -1000)))
         .cardEdge(HomePlaceBand.shape, brand: true, on: home)
-        .cardEdge(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous), brand: true, on: !home)
+        .cardEdge(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous), brand: true, on: !home)
         .cardShade()
         .scaleEffect(pressed && acts ? 0.97 : 1)
         .animation(DS.Motion.press, value: pressed)
@@ -228,7 +228,7 @@ struct ReceiveCard<Content: View>: View {
 
     private var shape: AnyShape {
         home ? AnyShape(HomePlaceBand.shape)
-            : AnyShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+            : AnyShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
     }
 
     /// The head is the whole shut card: a name beside its mark, with air, so five places stand over the balance on one screen.
@@ -484,7 +484,7 @@ struct ReceiveTitleCard: View {
 enum ReceivePocketShape {
     /// The grey showing either side of the cards and above the first.
     static var lip: CGFloat { DS.Space.s2 }
-    static var radius: CGFloat { DS.Radius.widget + lip }
+    static var radius: CGFloat { DS.Radius.card + lip }
 }
 
 /// The grey pocket a group's places stand in, its front the group's
@@ -642,7 +642,7 @@ enum ReceiveDeck {
     /// Twice the corner's radius and 4pt: at one radius the card above still
     /// curved inside the next one's top corner (measured on the iPhone 17,
     /// 2026-12-10).
-    static let minOverlap: CGFloat = DS.Radius.widget * 2 + DS.Space.s1
+    static let minOverlap: CGFloat = DS.Radius.card * 2 + DS.Space.s1
     /// **HOW A CARD MOVES (owner, 2026-12-11: "on the receive cards the
     /// movement could be better").** `glide` (0.28 s, no give) snapped a card
     /// open like a list row; a card in a wallet has weight, so it opens and
@@ -741,7 +741,7 @@ enum ReceiveCardTint {
     /// Private's, Public's and Move's cards: the quiet bubble's grey
     /// (`DSBubble.quiet`, `#1c1c1e`), a card on the black page and apart from
     /// Railgun's `#62626c`. `SectionPanel.fill`'s `#111113` read as the page.
-    static let title = Color(hex: "#1c1c1e")
+    static let title = Color(hex: DSGrey.card)
 }
 
 /// **THE DECK'S ONE MEMORY (spec 2026-12-10 item 11).** The card you last

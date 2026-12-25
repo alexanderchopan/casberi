@@ -2020,7 +2020,7 @@ struct ThingSheetView: View {
                     .frame(maxWidth: .infinity)
                     .overlay { Image(uiImage: image).resizable().scaledToFill() }
                     .clipped()
-                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
                     .padding(.horizontal, DS.Space.s4)
                     .padding(.top, DS.Space.s4)
                     .accessibilityLabel(Text("Photo on this note"))

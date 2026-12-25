@@ -379,7 +379,7 @@ struct MoveKeysWalk: View {
                     .lineLimit(1)
                     .padding(.horizontal, DS.Space.s6)
                     .frame(minHeight: MoveSentence.actHeight)
-                    .background(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous).fill(DS.fillStrong))
+                    .background(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous).fill(DS.fillStrong))
                     .contentShape(Rectangle())
             }
             .buttonStyle(PressSpring())

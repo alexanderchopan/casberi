@@ -66,7 +66,7 @@ enum DSActRow {
     /// material, and on ink it has an edge (the address book's finding).
     static let wellHeight: CGFloat = 44
     static var well: some View {
-        let shape = RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous)
         return shape.fill(DS.surfaceWell).overlay { shape.fill(DS.pourInk) }
     }
 

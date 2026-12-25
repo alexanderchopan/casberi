@@ -1396,6 +1396,8 @@ struct RootShell: View {
             // drives stores the shell reads, and a build that starts one turn
             // sooner is a build that has already read them.
             if phase != .background { shellMounted = true }
+            // The one light follows the phone only while someone is looking.
+            if phase == .active { CardLight.shared.start() } else { CardLight.shared.stop() }
             if phase == .active {
                 // The phone's activation door. On Mac Catalyst the LAUNCH
                 // transition never arrives here — the scene is already
@@ -1441,6 +1443,8 @@ struct RootShell: View {
             // platform. Ungated by platform: a door that only exists on Mac is
             // how the first cut of this gate shipped.
             if UIApplication.shared.applicationState != .background { shellMounted = true }
+            // A launch that is already active owes no phase change.
+            if UIApplication.shared.applicationState == .active { CardLight.shared.start() }
             // TOR AT THE SHELL'S FIRST ATTACH (2026-12-10, improve spec item
             // 26): ahead of activation, which waits out the launch's first
             // frame, and every first wallet read waits on the bootstrap. The

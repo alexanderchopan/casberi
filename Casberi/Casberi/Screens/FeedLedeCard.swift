@@ -213,7 +213,7 @@ struct FeedLedeCard: View {
         // cover's edge now, so the wash no longer bleeds past the content.
         .background {
             if selected {
-                RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous)
+                RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
                     .fill(DS.tintDim)
             }
         }
@@ -232,7 +232,7 @@ struct FeedLedeCard: View {
         VStack(alignment: .leading, spacing: 0) {
             if face == .picture || face == .pictureAspect {
                 art(height: face == .pictureAspect ? Self.tallArtHeight : Self.artHeight)
-                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous))
                     .padding(.bottom, DS.Space.s3)
             }
             VStack(alignment: .leading, spacing: 0) {
@@ -690,7 +690,7 @@ struct FeedLedeCard: View {
                         .foregroundStyle(DS.textSecondary)
                 }
                 .frame(width: Self.dateTileSide, height: Self.dateTileSide)
-                .background(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
+                .background(RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous)
                     .fill(DS.fillFaint))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(words)
@@ -770,7 +770,7 @@ struct FeedLedeCard: View {
                 tickableProse(prose, fit: fit)
             } else {
                 Text(verbatim: prose)
-                    .dsText(fit.tier == .poster ? .reading22 : .body20)
+                    .dsText(fit.tier == .poster ? .reading20 : .body20)
                     .foregroundStyle(DS.textPrimary)
                     .multilineTextAlignment(.leading)
                     .lineLimit(grown ? nil : Self.proseLines(fit))
@@ -891,7 +891,7 @@ struct FeedLedeCard: View {
                         }
                     }
                 }
-                .clipShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
             VStack(alignment: .leading, spacing: DS.Space.s1) {
                 Text(mediaTitle)
                     .dsText(.heading24)
@@ -921,10 +921,10 @@ struct FeedLedeCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         // No well: the art keeps its own corners, the words
         // stand on the page under it.
-        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
         .background {
             if selected {
-                RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous)
+                RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
                     .fill(DS.tintDim)
             }
         }
@@ -1019,7 +1019,7 @@ struct FeedLedeCard: View {
     /// decided per tier, never as one switch.
     enum Tier: Hashable {
         /// **A SHORT THING FILLS THE BOX BY SIZE.** `heading34`
-        /// words and a `reading22` lede, tried first and kept only when the
+        /// words and a `reading20` lede, tried first and kept only when the
         /// whole thing fits uncut: the box holds one thing, so a two-line
         /// note is set larger where a second thing would have filled the
         /// air. 34, the screen name's own rung and no larger.
@@ -1050,7 +1050,7 @@ struct FeedLedeCard: View {
         /// The lede's rung.
         var ledeRung: DSTextStyle {
             switch tier {
-            case .poster: .reading22
+            case .poster: .reading20
             case .large, .mid: .body20
             case .regular: .subhead15
             }

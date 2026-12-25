@@ -806,7 +806,7 @@ struct BandRow: View {
                 // it takes the content slot and the name says only where from.
                 PhotoWell(thing: thing)
                     .frame(width: 104, height: 58)
-                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.control,
+                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.inner,
                                                 style: .continuous))
                     .macHoverBloom()
                     .padding(.top, DS.Space.s1)
@@ -1520,7 +1520,7 @@ struct RemoteArt: View {
     /// A perishable image (a live-stream frame) changes behind its URL.
     var perishable = false
     var freshness: Double = 1
-    var cornerRadius: CGFloat = DS.Radius.control
+    var cornerRadius: CGFloat = DS.Radius.inner
     @State private var image: UIImage?
     @State private var failed = false
 
@@ -1892,7 +1892,7 @@ struct PhotoCell: View {
             Color.clear
                 .aspectRatio(shape.ratio, contentMode: .fit)
                 .overlay { PhotoWell(thing: thing, size: nil, anchor: shape.anchor) }
-                .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous))
                 // A poster frame says it is one. Bottom-trailing, the corner
                 // nothing else claims now that the pill and the scrim are gone.
                 .overlay(alignment: .bottomTrailing) {
@@ -1951,7 +1951,7 @@ struct PhotoWell: View {
             if !redaction.isEmpty {
                 // A plain well, the same shape and size the image would be —
                 // the layout never shifts, the picture simply isn't there.
-                RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous)
+                RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous)
                     .fill(DS.fillFaint)
             } else if size != nil {
                 content

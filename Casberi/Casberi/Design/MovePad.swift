@@ -27,7 +27,7 @@ enum MovePad {
     static let plateOutset: CGFloat = DS.Space.s3  // the paper's own outset: one edge for both (Fable, 2026-12-09)
     static let plateRadius: CGFloat = 14
     static let seamRadius: CGFloat = 6
-    static let wellRadius: CGFloat = DS.Radius.widget
+    static let wellRadius: CGFloat = DS.Radius.card
     /// The arrow's hole on the seam.
     static let arrowDisc: CGFloat = 30
     /// The word's column, so From's answer and To's start together, at the

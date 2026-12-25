@@ -3,6 +3,7 @@
 All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag stays here; the long entry moved to `docs/hooks/`** — open the named file for the measured quirks, the decisions with reasons, and what each probe exists to separate:
 
 - `-deeplink <casberi://url>` — open a deep link on launch.
+- `-cardLean <-1…1>` — fix the lean the cards' lit edges follow (`Design/CardThickness.swift`, `CardLight`); the simulator has no motion sensor, so this is how the one light is seen there.
 - `-liveChains YES` — DEBUG reaches no Alchemy/Zerion host without it (`Model/ChainReadsOff.swift`)
 - `-demoCensus YES` — over a poured demo (`-demoEnter YES` first), compose every surface in one process and NSLog `demoCensus| <surface> | … | ok|empty|skipped`; a new surface is one row in `DemoCensus.registry` (`Shell/DemoCensus.swift`).
 - `-chipStats "<source:n[,…]>"|clear` — seed the source strip's tap-learning counters (`Model/ChipMemory.swift`); every mount NSLogs `chipLabels:`.

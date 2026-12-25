@@ -26,7 +26,7 @@ enum DS {
     /// Page background — live-themed (mode, curated color, photo-implies-dark).
     static var page: Color { themedPage }
     /// Elevated background (nav glass base, some tiles).
-    static let background100  = Color.adaptive(dark: "#1c1c1e", light: "#ffffff")
+    static let background100  = Color.adaptive(dark: DSGrey.card, light: "#ffffff")
     /// The one sheet-surface token — cards, tiles, trays. Brief §8.
     ///
     /// **INK SINCE 2026-08-31 (`#111113` → `#000000` in dark; light
@@ -103,7 +103,7 @@ enum DS {
         Color.fixed("#f2a33c"), Color.fixed("#ff7a9c"),
     ]
 
-    static let gray100  = Color.adaptive(dark: "#2c2c2e", light: "#e5e5ea")
+    static let gray100  = Color.adaptive(dark: DSGrey.lifted, light: "#e5e5ea")
     static let gray200  = Color.adaptive(dark: "#3a3a3c", light: "#d1d1d6")
     static let gray300  = Color.adaptive(dark: "#48484a", light: "#c7c7cc")
     static let gray400  = Color.adaptive(dark: "#545458a6", light: "#3c3c434a")
@@ -286,7 +286,7 @@ enum DS {
     /// **`#1c1c1e` IN DARK (user, 2026-12-12: "do you think our slips are
     /// too dark").** At `#111113` the paper and its torn edge nearly left the
     /// black page.
-    static let receiptPaper = Color.adaptive(dark: "#1c1c1e", light: "#e5e5ea")
+    static let receiptPaper = Color.adaptive(dark: DSGrey.card, light: "#e5e5ea")
 
     /// The lift under a `surfaceRaised` container. **Transparent in DARK on
     /// purpose** — `cardShadow` is calibrated for a card on the BLACK page,
@@ -490,7 +490,7 @@ enum DS {
     static var headInk: Color { textPrimary }
 
     /// The fill of a main act (Move's Send and Swap), and the words on it.
-    static let pickFill = Color.adaptive(dark: "#2c2c2e", light: "#dedee3")
+    static let pickFill = Color.adaptive(dark: DSGrey.lifted, light: "#dedee3")
     static var onPickFill: Color { Color.adaptive(dark: "#ffffff", light: "#000000") }
 
     // The swipe's table (`swipeTable`, `swipeTableInk`) is
@@ -553,7 +553,7 @@ enum DS {
     /// the chrome still reads as chrome without sampling anything beneath
     /// it. Alpha-free on purpose: the setting's whole request is that nothing
     /// shows through.
-    static let glassOpaque = Color.adaptive(dark: "#1c1c1e", light: "#f2f2f7")
+    static let glassOpaque = Color.adaptive(dark: DSGrey.card, light: "#f2f2f7")
     static let scrim       = Color.adaptive(dark: "#00000080", light: "#0000004d")
 
     /// The cast under a floating glass control (composer, FAB, toasts).
@@ -944,17 +944,18 @@ enum DS {
     /// paper having a top and stops reading as a header.
     static let pourInk = Color.adaptive(dark: "#ffffff14", light: "#0000000d")
 
-    // MARK: - Radii  (brief §8 is law; control/pill fill the gaps §8 omits)
+    // MARK: - Radii
 
     enum Radius {
-        static let card: CGFloat  = 10   // §8 law (prototype rendered 18)
-        static let sheet: CGFloat = 16   // §8 law (prototype rendered 22)
-        static let control: CGFloat = 12 // prototype
-        /// A widget or tile surface: the v94 prototype's 20, kept over §8's 10;
-        /// 22 since 2026-12-10, the bubbles' own corner (`DSBubble.radius`),
-        /// so Receive's cards, Account's plates and every tile turn as Move's
-        /// bubbles do (canvas "The chat look, across the app").
-        static let widget: CGFloat = 22
+        /// What you hold or are told: a card, a bubble, a tile, a plate.
+        /// One corner, so a card and the bubble under it turn alike.
+        static let card: CGFloat = 22
+        /// What stands inside a card or a bubble: a picture, a well, a small
+        /// control. Smaller, so it sits inside the card's own turn.
+        static let inner: CGFloat = 12
+        /// A sheet surface drawn by hand. A presented sheet takes the
+        /// system's corner (`presentedSheet`).
+        static let sheet: CGFloat = 22
         static let pill: CGFloat = 9999
         /// A bar, a swatch or a pin drawn inside a figure.
         static let mark: CGFloat = 3
@@ -1060,8 +1061,6 @@ enum DS {
         /// for it for any INDICATOR that names a position; keep `standard`
         /// for things that appear or grow.
         static let glide = Animation.spring(duration: 0.28, bounce: 0)
-        /// Slightly longer for the composer bubble (prototype: 260ms).
-        static let bubble = Animation.spring(duration: 0.3, bounce: 0.2)
         /// The dock's folder springing up out of its chip (2026-09-05) —
         /// livelier than `standard`, because the overshoot IS the personality.
         static let folder = Animation.spring(duration: 0.42, bounce: 0.32)
@@ -1088,14 +1087,11 @@ enum DS {
         /// A chart's line or a figure drawing itself in (`ChartEntrance.wipe`).
         static let draw = Animation.easeOut(duration: ChartEntrance.wipe)
         /// One thing giving way to the next in place: a list swapped under a
-        /// chip, a veil lifting, a row's mark crossing over.
+        /// chip, a veil lifting, a row's mark crossing over, a thing leaving
+        /// ahead of the next, a level following a live reading.
         static let swap = Animation.easeOut(duration: 0.2)
         /// A glyph swelling and settling to say it is there (Home's + hint).
         static let pulse = Animation.easeInOut(duration: 0.45)
-        /// A thing leaving ahead of the one that takes its place.
-        static let leave = Animation.easeOut(duration: 0.16)
-        /// Following a finger or a live reading (a chart scrubbed, a level).
-        static let scrub = Animation.snappy(duration: 0.15)
         /// Something waiting, breathing until it is done. Repeats; stop it
         /// by animating the value back with `nil`.
         static let breathe = Animation.easeInOut(duration: 0.85).repeatForever(autoreverses: true)

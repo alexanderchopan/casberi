@@ -29,7 +29,7 @@ struct ShareCardView: View {
                     .resizable()
                     .scaledToFill()
                     .frame(width: ShareCard.size.width - pad * 2, height: 200, alignment: .top)
-                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
             }
             if let figure = model.figure {
                 figureBlock(figure)

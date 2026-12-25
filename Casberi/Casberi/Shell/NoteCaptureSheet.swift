@@ -366,7 +366,7 @@ struct NoteCaptureSheet: View {
                 #if DEBUG
                 NSLog("noteFinish: all done")
                 #endif
-                withAnimation(DS.Motion.bubble) { allDone = true }
+                withAnimation(DS.Motion.standard) { allDone = true }
                 Task { @MainActor in
                     try? await Task.sleep(for: .seconds(1.6))
                     withAnimation(DS.Motion.standard) { allDone = false }
@@ -861,7 +861,7 @@ struct NoteCaptureSheet: View {
     /// trap). A tile, so it presses (`PressSpring`) and its tap asks Change or
     /// Remove.
     private func pictureWell(_ picture: NotePicture) -> some View {
-        let shape = RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
         return Button {
             DSHaptic.selection()
             pictureDialogOpen = true

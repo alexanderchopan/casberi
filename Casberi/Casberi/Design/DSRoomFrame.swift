@@ -83,7 +83,7 @@ extension View {
         if bleed {
             frame(maxWidth: .infinity, minHeight: DSRoomChassis.leadHeight,
                   maxHeight: DSRoomChassis.leadHeight)
-                .clipShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
                 .padding(.horizontal, DSRoomChassis.inset)
         } else {
             frame(maxWidth: .infinity, minHeight: DSRoomChassis.leadBox,

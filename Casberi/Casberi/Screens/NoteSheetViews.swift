@@ -204,7 +204,7 @@ struct NoteProse: View {
             }
             .padding(DS.Space.s3)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .dsWell(cornerRadius: DS.Radius.widget)
+            .dsWell(cornerRadius: DS.Radius.card)
         }
     }
 
@@ -392,7 +392,7 @@ struct NoteSameDayShelf: View {
             VStack(alignment: .leading, spacing: DS.Space.s2) {
                 thumb(thing)
                     .frame(width: 92, height: 68)
-                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card,
+                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.inner,
                                                 style: .continuous))
                 Text(thing.title)
                     .dsText(.label15)
@@ -523,9 +523,9 @@ struct NoteEntryPhoto: View {
                     .frame(height: DSRoomChassis.sheetArtHeight)
                     .frame(maxWidth: .infinity)
                     .clipped()
-                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.widget,
+                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card,
                                                 style: .continuous))
-                    .contentShape(RoundedRectangle(cornerRadius: DS.Radius.widget,
+                    .contentShape(RoundedRectangle(cornerRadius: DS.Radius.card,
                                                    style: .continuous))
             }
             .buttonStyle(DSTileButtonStyle())

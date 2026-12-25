@@ -410,7 +410,7 @@ struct L2beatRiskRow: View {
 		}
 		.padding(focused ? DS.Space.s2 : 0)
 		.background(
-			RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous)
+			RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
 				.fill(focused ? DS.fillFaint : .clear)
 		)
 	}

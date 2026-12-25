@@ -13,7 +13,7 @@ enum DSBubble {
     /// A bubble you are told, or one at rest: a step up from the page.
     /// Light is a real step under the page's `#f2f2f7`: at `#ebebf0` the two
     /// were 1.06 apart and the bubble could not be seen (2026-12-15).
-    static let quiet = Color.adaptive(dark: "#1c1c1e", light: "#e3e3e8")
+    static let quiet = Color.adaptive(dark: DSGrey.card, light: "#e3e3e8")
     /// **WHAT YOUR APPS SAY IS A STEP DARKER (owner, 2026-12-15: "the darker
     /// gray … makes it more easy to scan, and gives the vibe of bubbles and
     /// no bubbles").** The feed's own bubbles, a list's grey in dark: still a
@@ -23,18 +23,18 @@ enum DSBubble {
     /// **WHITE IN LIGHT (2026-12-15),** as every list is (`SectionPanel.fill`):
     /// `#ebebf0` vanished on the grouped page, and an opening and the list
     /// under it are one paper in either theme.
-    static let news = Color.adaptive(dark: "#121214", light: "#ffffff")
+    static let news = Color.adaptive(dark: DSGrey.well, light: "#ffffff")
     /// Move's shut fields and lists: `news` in dark, and in light a grey,
     /// because Move's sheet is white itself.
-    static let field = Color.adaptive(dark: "#121214", light: "#ebebf0")
+    static let field = Color.adaptive(dark: DSGrey.well, light: "#ebebf0")
     /// **A PAGE STARTS AT THE DARKEST GREY (owner, 2026-12-15, canvas
     /// "Casberi: darker grays": "i like the second row too the darker one").**
     /// A page's opening, Move's fields and its lists take `news`, as Home's
     /// money does; this is the one step up, for the field you are in and
     /// Statement's doors. Light keeps `lifted`'s own.
-    static let step = Color.adaptive(dark: "#1c1c1e", light: "#dedee3")
+    static let step = Color.adaptive(dark: DSGrey.card, light: "#dedee3")
     /// The open field, and a grey reply: the Move button's own grey.
-    static let lifted = Color.adaptive(dark: "#2c2c2e", light: "#dedee3")
+    static let lifted = Color.adaptive(dark: DSGrey.lifted, light: "#dedee3")
     /// A field's and a list's corner.
     static let radius: CGFloat = 22
     /// The air between two bubbles on a page.
@@ -457,7 +457,7 @@ private struct TypingDots: UIViewRepresentable {
 struct DSThreadBubble: ViewModifier {
     static let padH: CGFloat = 14
     static let padV: CGFloat = 8
-    static let radius: CGFloat = 20
+    static let radius: CGFloat = DSBubble.radius
     /// **TWO LINES (2026-12-10, owner: "should feed items be allowed to be
     /// two lines long so there isn't so much truncation").** A message that
     /// wraps is a chat's normal; the mark and the padding cost a thread

@@ -102,7 +102,7 @@ struct PriceObjectCard<Evidence: View>: View {
         // paper: pour, clipped silhouette, `raisedShadow`. It reads on the
         // ink ground by its pour and its shadow, not by a tonal step.
         .background(DSGroundFill())
-        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card + 4,
+        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.inner,
                                     style: .continuous))
         .shadow(color: DS.raisedShadow, radius: 10, y: 2)
     }

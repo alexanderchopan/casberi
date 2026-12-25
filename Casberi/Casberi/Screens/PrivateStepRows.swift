@@ -192,7 +192,7 @@ struct StepCardLabel: View {
         .padding(.trailing, DS.Space.s4)
         .padding(.vertical, DS.Space.s2)
         .frame(maxWidth: expanded ? 400 : nil)
-        .dsGlass(cornerRadius: DS.Radius.widget)
+        .dsGlass(cornerRadius: DS.Radius.card)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(verbatim: "\(subject.name), \(line)"))
     }

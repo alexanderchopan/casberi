@@ -110,7 +110,7 @@ struct ENSRenewCard: View {
                         .padding(.horizontal, DS.Space.s3)
                         .padding(.vertical, DS.Space.s2)
                         .background(
-                            RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous)
+                            RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous)
                                 .fill(option == term ? DS.fillStrong : DS.fillFaint))
                 }
                 .buttonStyle(PressSpring())

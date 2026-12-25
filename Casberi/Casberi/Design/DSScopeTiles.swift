@@ -44,7 +44,7 @@ extension DSTileScope {
 /// sideways are one act on a grid that shows both, so one control does both.
 ///
 /// **The tile speaks at the page's volume** — a 30pt semibold glyph
-/// over a `tile15` word, 70pt tall, no backing; the pick fills its glyph and
+/// over a `label15` word, 70pt tall, no backing; the pick fills its glyph and
 /// takes the full ink, the rest stand in secondary ink. The row sits centred
 /// between the box above and the list below (`dsRoomTilesListRow`). A short last
 /// row is left-aligned, and every column is the same width in every room.
@@ -169,7 +169,7 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
     /// The boxes', the panels' and the glance tiles' corner:
     /// one radius for every block on a page.
     private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous)
+        RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
     }
 
     /// The column the scrolling row shows (`scrollsColumns`): the pick.
@@ -318,7 +318,7 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
                 // a dot (user, 2026-09-24: "if we want yellow just make the
                 // word Risk yellow"). The picked tile keeps its pick ink.
                 Text(section.label)
-                    .dsText(.tile15)
+                    .dsText(.label15)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     // NO TILE HAS A BACKING (user: "no backing"): a

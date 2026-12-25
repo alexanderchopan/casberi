@@ -12,7 +12,7 @@ import SwiftUI
 /// was one rule, and the rule generalizes to every manage page in the catalog:
 ///
 /// **Below a screen's identity area, every control is a slab** — one height,
-/// one radius (`DS.Radius.widget`, the tile radius §8 already sanctions). The
+/// one radius (`DS.Radius.card`, the tile radius §8 already sanctions). The
 /// only round things on a manage page are people and assets (the shelf's mark
 /// grammar). The eye then reads a rhythm instead of a collage.
 ///
@@ -39,7 +39,7 @@ import SwiftUI
 enum DSSlab {
     static let height: CGFloat = 56
     static var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous)
+        RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
     }
 
     /// TWO SIZES, named (2026-08-28 component sweep).
@@ -50,7 +50,7 @@ enum DSSlab {
     /// the tray already spends carefully. Both existed already — three trays
     /// had hand-rolled the compact one and two directory screens had
     /// hand-rolled the slab one, spelling its height as
-    /// `DS.Radius.widget + 36` — so this names the rungs rather than
+    /// `DS.Radius.card + 36` — so this names the rungs rather than
     /// inventing one, and there are two so nobody has to hand-tune a third.
     enum Size {
         case slab, compact
@@ -61,7 +61,7 @@ enum DSSlab {
         /// radius — 20 on a 44pt box reads as a capsule that failed.
         var shape: RoundedRectangle {
             self == .slab ? DSSlab.shape
-                : RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous)
+                : RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous)
         }
         /// One glyph rung for both boxes: 15 and 14 were a point apart.
         var glyphSize: DSGlyph { .subhead }

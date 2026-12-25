@@ -298,9 +298,9 @@ struct CopyAddressButton: View {
                         .dsGlyph(.caption)
                         .foregroundStyle(copied ? DS.confirm : DS.textSecondary)
                         .frame(width: 28, height: 28)
-                        .dsWell(cornerRadius: DS.Radius.card)
+                        .dsWell(cornerRadius: DS.Radius.inner)
                         // DRAWN 28, TARGETED 44.
-                        .dsTapTarget(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
+                        .dsTapTarget(RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous))
                 }
             }
             .contentShape(Rectangle())
@@ -860,7 +860,7 @@ struct AddressCard: View {
                 .onSubmit { commitName() }
                 .padding(.horizontal, DS.Space.s3)
                 .frame(minHeight: DS.Hit.min)
-                .dsWell(cornerRadius: DS.Radius.control, recessed: true)
+                .dsWell(cornerRadius: DS.Radius.inner, recessed: true)
                 .onAppear {
                     // One turn later: a `@FocusState` set in the same turn the
                     // field first appears is read before the field exists to

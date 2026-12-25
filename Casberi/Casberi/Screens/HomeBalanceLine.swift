@@ -33,7 +33,7 @@ struct HomeBalanceLine: View {
                            lineWidth: 2, fillOpacity: 0, endpointDot: true,
                            cursorIndex: scrub,
                            onScrub: touchable ? { at in
-                               withAnimation(reduceMotion ? nil : at == nil ? DS.Motion.standard : DS.Motion.scrub) {
+                               withAnimation(reduceMotion ? nil : at == nil ? DS.Motion.standard : DS.Motion.swap) {
                                    scrub = at
                                }
                            } : nil)

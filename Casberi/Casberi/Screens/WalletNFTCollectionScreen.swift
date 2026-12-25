@@ -41,7 +41,7 @@ struct WalletNFTCollectionScreen: View {
                         cell(piece)
                     }
                 }
-                .clipShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
                 .listRowInsets(EdgeInsets(top: DS.Space.s3, leading: DSRoomChassis.inset,
                                           bottom: DS.Space.s3, trailing: DSRoomChassis.inset))
                 .listRowBackground(Color.clear)

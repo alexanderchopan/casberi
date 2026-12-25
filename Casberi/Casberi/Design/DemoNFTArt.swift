@@ -86,7 +86,7 @@ struct DemoNFTArt: View {
                 }
             }
             .frame(width: side, height: side)
-            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
         }
         .aspectRatio(1, contentMode: .fit)
         .accessibilityHidden(true)

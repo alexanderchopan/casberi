@@ -56,7 +56,7 @@ struct ShotWhole: View {
         PhotoWell(thing: thing, anchor: .top)
             .aspectRatio(ratio ?? 3 / 4, contentMode: .fit)
             .frame(maxWidth: .infinity)
-            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.sheet, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous))
             .task(id: thing.id) {
                 if let size = StoredPixels.probe(thing), size.height > 0 { ratio = size.width / size.height }
             }

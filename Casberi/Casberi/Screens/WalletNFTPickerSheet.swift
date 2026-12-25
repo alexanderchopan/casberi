@@ -196,7 +196,7 @@ struct WalletNFTPickerSheet: View {
                 // hue (`AssetMark`'s rule).
                 DSPlaceholderArt(glyph: "square.on.square", size: Self.cell, ground: DS.gray200)
                 .frame(width: Self.cell, height: Self.cell)
-                .clipShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
             }
         }
         .opacity(pickedDim(collection))

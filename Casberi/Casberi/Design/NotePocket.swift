@@ -18,12 +18,12 @@ enum NotePocket {
     /// The card the slips stand in.
     static var card: Color { HomeLensStack.front }
     /// Two greys a step apart, turn about, so a slip's edge shows.
-    private static let tones = [Color.adaptive(dark: "#2c2c30", light: "#f2f2f7"),
-                                Color.adaptive(dark: "#343439", light: "#e8e8ed")]
+    private static let tones = [Color.adaptive(dark: DSGrey.lifted, light: "#f2f2f7"),
+                                Color.adaptive(dark: DSGrey.raised, light: "#e8e8ed")]
     static func tone(_ index: Int) -> Color { tones[abs(index) % 2] }
     /// The strips behind the front card, farthest first; four picks at most.
     static func behind(_ slot: Int, of count: Int) -> Color {
-        let all = [Color.adaptive(dark: "#0e0e10", light: "#dcdce1")] + HomeLensStack.behind
+        let all = [Color.adaptive(dark: DSGrey.base, light: "#dcdce1")] + HomeLensStack.behind
         return all[max(0, min(all.count - 1, all.count - count + slot))]
     }
     static var top: UnevenRoundedRectangle {
@@ -56,7 +56,7 @@ struct NotePocketHead: View {
         ZStack(alignment: .top) {
             ForEach(Array(behind.enumerated()), id: \.element) { slot, one in
                 Button {
-                    DSHaptic.selection()
+                    DSHaptic.card()
                     pick(one)
                 } label: {
                     name(one)

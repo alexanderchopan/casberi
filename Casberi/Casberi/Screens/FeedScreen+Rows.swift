@@ -134,7 +134,7 @@ extension FeedScreen {
     private func dayCardBackground(_ position: RunPosition,
                                    fill: Color = DS.surfaceSheet,
                                    shadowed: Bool = true) -> some View {
-        let r = DS.Radius.card
+        let r = DS.Radius.inner
         let top = position == .first || position == .only
         let bottom = position == .last || position == .only
         return UnevenRoundedRectangle(topLeadingRadius: top ? r : 0,
@@ -165,7 +165,7 @@ extension FeedScreen {
     /// `selected` is the keyboard walk's position (Mac, 2026-07-31) and is
     /// painted HERE rather than as a `.background` on the row's content,
     /// because this function already owns row-surface geometry. The first cut
-    /// drew its own `RoundedRectangle` at `DS.Radius.widget` inside the row's
+    /// drew its own `RoundedRectangle` at `DS.Radius.card` inside the row's
     /// `listRowInsets`, which put a smaller, rounder, differently-inset rect
     /// floating inside the card it was meant to be selecting — and mid-run it
     /// could not take the square shoulders a merged run demands, so the
@@ -252,7 +252,7 @@ extension FeedScreen {
         // `position` and `bare` are unread now: the wash takes
         // one `.only` shape and inset. There is now no plate under
         // it — the row is bare, so the wash is the whole surface.
-        RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
+        RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous)
             .fill(DS.tintDim)
             .padding(.horizontal, DS.Space.s4)
             .padding(.vertical, DS.Space.s1)

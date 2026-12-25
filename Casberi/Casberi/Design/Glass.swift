@@ -254,7 +254,7 @@ extension View {
     /// No border (anti-pattern: borders on cards) — the sheet fill plus a soft
     /// ambient shadow carry elevation (elevation ladder, 2026-07-12). Content
     /// never wears glass — glass is the floating layer only.
-    func dsCard(cornerRadius: CGFloat = DS.Radius.card) -> some View {
+    func dsCard(cornerRadius: CGFloat = DS.Radius.inner) -> some View {
         dsElevatedSurface(cornerRadius: cornerRadius)
     }
 
@@ -286,7 +286,7 @@ extension View {
     /// `plate-audit.py` fails every caller outside this file, so a plate coming
     /// back is a ruling somebody takes deliberately rather than a modifier that
     /// crept into a paste.
-    func dsWidgetSurface(cornerRadius: CGFloat = DS.Radius.widget,
+    func dsWidgetSurface(cornerRadius: CGFloat = DS.Radius.card,
                          fillOpacity: Double = 1) -> some View {
         dsElevatedSurface(cornerRadius: cornerRadius, fillOpacity: fillOpacity)
     }
@@ -320,7 +320,7 @@ extension View {
     /// `quiet` takes `fillQuiet`, a step under the well, for a control's
     /// face that stands beside a figure drawn at the well's fill (Home's
     /// cards under the holdings map).
-    func dsWell(cornerRadius: CGFloat = DS.Radius.card, recessed: Bool = false,
+    func dsWell(cornerRadius: CGFloat = DS.Radius.inner, recessed: Bool = false,
                 quiet: Bool = false) -> some View {
         background(recessed ? DS.surfaceWell : quiet ? DS.fillQuiet : DS.fillFaint,
                    in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
@@ -549,7 +549,7 @@ extension View {
     /// the ink page. Those sites want the fill AND the top; only the outermost
     /// of them wants the lift, and that one has `dsCard`/`dsWidgetSurface`
     /// already.
-    func dsInkFill(cornerRadius: CGFloat = DS.Radius.card) -> some View {
+    func dsInkFill(cornerRadius: CGFloat = DS.Radius.inner) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         return background {
             shape

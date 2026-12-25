@@ -193,7 +193,7 @@ struct IntroCover: View {
         // on top of each other.
         let swapping = order.enumerated().filter { $0.offset % 3 == 0 }
         for (_, row) in swapping {
-            withAnimation(DS.Motion.leave) { standing[row] = nil }
+            withAnimation(DS.Motion.swap) { standing[row] = nil }
             try? await Task.sleep(for: .seconds(0.04))
         }
         try? await Task.sleep(for: .seconds(0.12))
@@ -212,7 +212,7 @@ struct IntroCover: View {
         for next in 1..<Self.moves.count {
             // Leave first, then arrive, as the bubbles do: swapped in place,
             // two cards crossfade on top of each other.
-            withAnimation(DS.Motion.leave) { verbCard = false }
+            withAnimation(DS.Motion.swap) { verbCard = false }
             try? await Task.sleep(for: .seconds(0.16))
             verb = next
             withAnimation(DS.Motion.folder) { verbCard = true }

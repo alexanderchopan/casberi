@@ -319,7 +319,7 @@ struct CheckLadder: View {
                     .fontWeight(.semibold)
                     .foregroundStyle(rung == lit ? DS.inkGround : DS.textSecondary)
                     .frame(maxWidth: .infinity, minHeight: 32)
-                    .background(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
+                    .background(RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous)
                         .fill(rung == lit ? DS.pickInk : DS.fillFaint))
             }
         }

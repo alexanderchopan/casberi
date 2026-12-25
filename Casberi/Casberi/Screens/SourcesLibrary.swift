@@ -93,6 +93,7 @@ struct SourcesLibrary: View {
             .padding(.horizontal, DS.Space.s4)
             .padding(.vertical, DS.Space.s1)
             .background(SectionPanel.fill, in: DSBubble.told())
+            .cardEdge(DSBubble.told())
             // Out to the Wallet's lists' edge, the words in the page's column.
             .dsOpeningEdge()
         }
@@ -508,7 +509,7 @@ struct SourcesOpenFolder: View {
             }
             .padding(DS.Space.s6)
             .frame(maxWidth: 440)
-            .background(DS.surfaceRaised, in: RoundedRectangle(cornerRadius: DS.Radius.widget + DS.Space.s2,
+            .background(DS.surfaceRaised, in: RoundedRectangle(cornerRadius: DS.Radius.card + DS.Space.s2,
                                                                style: .continuous))
             .padding(DS.Space.s6)
         }

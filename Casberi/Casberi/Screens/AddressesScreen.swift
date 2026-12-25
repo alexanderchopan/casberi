@@ -614,6 +614,7 @@ struct AddressesSection: View {
         .padding(.vertical, DS.Space.s2)
         .padding(.horizontal, DS.Space.s4)
         .background(DSBubble.news, in: DSBubble.told())
+        .cardEdge(DSBubble.told())
         .padding(.horizontal, -DS.Space.s4)
     }
 

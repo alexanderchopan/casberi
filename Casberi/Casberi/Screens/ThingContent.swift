@@ -602,7 +602,7 @@ private struct ScreenshotContent: View {
                 // shape, capped — see `SheetPicture`.
                 SheetPicture(image: image, aspect: aspect)
             } else {
-                RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
+                RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous)
                     .fill(DS.fillFaint)
                     .frame(height: 140)
                     .overlay(
@@ -867,7 +867,7 @@ private struct LinkPreviewCard: View {
                     Color.clear
                         .frame(height: 140)
                         .overlay(Image(uiImage: image).resizable().scaledToFill())
-                        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous))
                         .padding(.horizontal, DS.Space.s4)
                         .padding(.bottom, DS.Space.s3)
                 }
@@ -894,7 +894,7 @@ private struct LinkPreviewCard: View {
                     Color.clear
                         .frame(height: 140)
                         .overlay(Image(uiImage: image).resizable().scaledToFill())
-                        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous))
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     if let title {
@@ -1030,9 +1030,9 @@ private struct StoredArtContent: View {
                     .scaledToFit()
                     .frame(maxHeight: 280)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous))
             } else {
-                RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
+                RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous)
                     .fill(DS.fillFaint)
                     .frame(height: 140)
                     .overlay(
@@ -1540,7 +1540,7 @@ private struct VoiceContent: View {
                 // to right, a bar at a time; Reduce Motion lands
                 // it at once.
                 Capsule().fill(DS.tint).frame(width: Self.barWidth, height: h)
-                    .animation(reduceMotion ? nil : DS.Motion.bubble.delay(Double(i) * 0.014),
+                    .animation(reduceMotion ? nil : DS.Motion.standard.delay(Double(i) * 0.014),
                                value: envelope == nil)
                     .opacity(!started ? 0.7
                              : (Double(i) + 0.5) / Double(bars.count) <= played ? 1 : 0.3)

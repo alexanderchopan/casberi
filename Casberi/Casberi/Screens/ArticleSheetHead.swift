@@ -52,7 +52,7 @@ struct ArticleSheetHead: View {
             if Self.hasArt(thing) {
                 art
                     .frame(height: DSRoomChassis.sheetArtHeight)
-                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
                     .padding(.horizontal, DS.Space.s4)
                     .padding(.bottom, DS.Space.s6)
             }

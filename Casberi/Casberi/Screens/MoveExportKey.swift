@@ -259,7 +259,7 @@ struct MoveExportKey: View {
                     .interpolation(.none).resizable().scaledToFit()
                     .frame(maxWidth: 200)
                     .padding(DS.Space.s3)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: DS.Radius.widget))
+                    .background(Color.white, in: RoundedRectangle(cornerRadius: DS.Radius.card))
             } else {
                 Text(verbatim: key.grouped)
                     .dsText(.mono20)
@@ -287,7 +287,7 @@ struct MoveExportKey: View {
         }
         .frame(maxWidth: .infinity, minHeight: 140)
         .padding(DS.Space.s4)
-        .background(DS.fillFaint, in: RoundedRectangle(cornerRadius: DS.Radius.widget))
+        .background(DS.fillFaint, in: RoundedRectangle(cornerRadius: DS.Radius.card))
         .contentShape(Rectangle())
         .onLongPressGesture(minimumDuration: 60, maximumDistance: 60, perform: {}, onPressingChanged: { pressing in
             withAnimation(DS.Motion.standard) { revealed = pressing }
