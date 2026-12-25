@@ -189,7 +189,10 @@ One scroll and the only root.
   on, Following while you follow a wallet, Watchlist while you watch a token,
   Linked when something is linked and the card has no row for it. No bubble
   stands empty to nudge.
-- Empty, Home draws the start: set up your wallet.
+- Empty, Home draws the start: set up your wallet. Once the account has been
+  made at first open and its walk is not yet taken, the start says "Your
+  account is ready" and offers Add money, as the first page did: it never
+  offers to create an account that exists.
 
 ### Add (the +)
 It opens as a list on glass over Home, dimmed (owner, 2026-12-22), and once you

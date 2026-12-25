@@ -25,11 +25,14 @@ struct WalletStartFigure: View {
     var body: some View {
         if bare {
             VStack(alignment: .leading, spacing: DS.Space.s1) {
-                Text("Set up your wallet")
+                // An account made at first open exists before its walk is
+                // taken: the card says so, as the first page did, and never
+                // offers to create what is already there.
+                Text(walk ? "Your account is ready" : "Set up your wallet")
                     .dsText(.heading24)
                     .foregroundStyle(DS.textPrimary)
                 // A verb, so a reply on your side; the reply gives the tick.
-                DSReplyActs(acts: [.init(String(localized: "Create account"), id: "start") {
+                DSReplyActs(acts: [.init(walk ? String(localized: "Add money") : String(localized: "Create account"), id: "start") {
                     if walk { chrome.moveWalk = true }
                     chrome.moveTray = true
                 }], largest: 1)
