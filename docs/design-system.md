@@ -185,6 +185,7 @@ Home follows this since 2026-12-21. Add and Make private break 2: your answer we
 - **A verb under a sheet's reading is a reply,** not a door row: ENS renew, revoking an approval, On its way, the lookalike warning, a Bitrefill code, a biller's Manage, setting up the wallet, a signer request. A list of places or links stays rows.
 - **A tray ends on the white pill** (`DSAskButton`), drawn only while it can act: Aztec gas, the wallet picker, the export-key tray.
 - **A chain's or wallet's check sheet stands its reading on the opening card.**
+- **A flagged transfer's evidence stands on the opening card, never on the receipt's paper.** A receipt says money moved; a poisoner's dust, a fake token and a spam claim are the cases where none of yours did.
 - **The photo viewer's close is at the foot,** the last control that stood at the top of a screen. Privy's app list and Connection's chains stand in a bubble; an account page's and a Privy app's mark are round.
 - **Home's balance names what it leaves out.** A chain that didn't answer, or answered with no prices, is named on the card's lip ("Not counting Base") where the reading's age goes; an old reading keeps its age there instead. A total that quietly omits a chain is a false number.
 - **A room has no head card.** The head template and its eight app cards (Stripe, Polar, Dodo, CardPointers, card spend, Privy, Walletbeat, ETHBEAT) are deleted: no page on the phone was handed a head, so none drew. An app's page is its name, its doors and its rows.

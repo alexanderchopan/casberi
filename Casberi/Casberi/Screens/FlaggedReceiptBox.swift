@@ -72,7 +72,7 @@ struct FlaggedReceiptBox: View {
                 spam
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
     // MARK: - Poisoning

@@ -557,15 +557,20 @@ struct ThingSheetView: View {
                     Group {
                         // What fools you says so in its box.
                         if let flag = moneyFlag {
-                            FlaggedReceiptBox(flag: flag,
-                                              wallet: MoneyReceiptSource.walletLabel(thing.walletAddress),
-                                              network: WalletIngest.chainName(forContent: thing.content)
-                                                  .flatMap { $0.isEmpty ? nil : $0 },
-                                              landed: thing.capturedAt,
-                                              amount: WalletValue.transferAmount(thing),
-                                              happened: flaggedHappened,
-                                              priced: (thing.transferUSD ?? 0) > 0)
-                                .dsRoomBox()
+                            // The evidence stands on the opening card, not on
+                            // the receipt's paper: a receipt says money
+                            // moved, and here none of yours did.
+                            DSOpening {
+                                FlaggedReceiptBox(flag: flag,
+                                                  wallet: MoneyReceiptSource.walletLabel(thing.walletAddress),
+                                                  network: WalletIngest.chainName(forContent: thing.content)
+                                                      .flatMap { $0.isEmpty ? nil : $0 },
+                                                  landed: thing.capturedAt,
+                                                  amount: WalletValue.transferAmount(thing),
+                                                  happened: flaggedHappened,
+                                                  priced: (thing.transferUSD ?? 0) > 0)
+                            }
+                            .padding(.horizontal, HomeSlipPaper.margin)
                         } else if let move = moneyMoveReceipt(moneyReceipt) {
                             // A MOVE READS AS MOVE'S RECEIPT: its
                             // title, its lines, its facts, then the tiles.
