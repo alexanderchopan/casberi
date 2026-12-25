@@ -163,6 +163,8 @@ extension FeedScreen {
         .modifier(HomeLensRide(lens: lensOn ? lens : nil))
         // All, Private and Public are the cards behind this one.
         .modifier(HomeLensStack(lens: lensOn ? lens : nil) { one in
+            // The card seats in front with a tick.
+            DSHaptic.selection()
             HomeLensRide.leave(from: lens, to: one)
             withAnimation(reduceMotion ? nil : DS.Motion.slip) { HoldingsFold.shared.pick(one) }
         })

@@ -105,6 +105,8 @@ struct NoteSlip<Content: View>: View {
         .padding(.horizontal, DS.Space.s4)
         .frame(minHeight: NotePocket.pitch)
         .background(NotePocket.tone(index), in: HomePlaceBand.shape)
+        // A slip has an edge, as Home's cards do (`CardThickness`).
+        .cardEdge(HomePlaceBand.shape)
         .background(index == 0 ? NotePocket.card : NotePocket.tone(index - 1))
         .padding(.horizontal, HomePlaceBand.inset)
         .background(NotePocket.card)
@@ -157,6 +159,8 @@ struct NotePocketFoot<Acts: View>: View {
             }
             .padding(.horizontal, HomePlaceBand.inset + DS.Space.s4)
             .frame(minHeight: HomePlaceBand.foot)
+            // The pocket's lip over the last slip, where there is one.
+            .background { if slips > 0 { CardPocketLip(fill: NotePocket.card) } }
         }
         .background(NotePocket.card, in: NotePocket.bottom)
     }

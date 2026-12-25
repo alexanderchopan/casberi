@@ -66,6 +66,8 @@ struct MoveReceiptPaper<Content: View>: View {
             .padding(.bottom, MoveReceiptPaperMetrics.inset + MoveReceiptTornEdge.depth)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background { MoveReceiptTornEdge().fill(DS.receiptPaper).overlay(MoveReceiptFoot(edge: MoveReceiptTornEdge())) }
+            // The sheet's top edge catches the light; its face stays plain.
+            .cardEdge(outline: MoveReceiptTornEdge())
             .overlay(alignment: .topTrailing) {
                 if let stamp {
                     MoveReceiptStamp(word: stamp, ink: stampInk)

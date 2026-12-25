@@ -105,7 +105,17 @@ struct WidgetField: View {
     }
 
     private func card(_ fill: Color) -> some View {
-        UnevenRoundedRectangle(cornerRadii: .init(topLeading: 22, topTrailing: 22), style: .continuous).fill(fill)
+        // A card has an edge and shades the one behind it, as on Home
+        // (`CardThickness`, spelled here because `Design/` is app-side).
+        let shape = UnevenRoundedRectangle(cornerRadii: .init(topLeading: 22, topTrailing: 22), style: .continuous)
+        return shape.fill(fill)
+            .shadow(color: .black.opacity(scheme == .dark ? 0.55 : 0.12), radius: 3, x: 0, y: -1.5)
+            .overlay {
+                shape.strokeBorder(Color.white.opacity(0.10), lineWidth: 1)
+                    .mask(alignment: .top) {
+                        LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 12)
+                    }
+            }
     }
 }
 

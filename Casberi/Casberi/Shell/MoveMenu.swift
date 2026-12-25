@@ -300,7 +300,7 @@ struct MoveMenuCard: View {
                         .background(DS.textPrimary.opacity(0.12), in: RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
                         .contentShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
                 }
-                .buttonStyle(PressSpring())
+                .buttonStyle(PressKey())
                 // Left standing under the growth: its own corner where it starts and ends.
                 .moveGrowBubble(verb)
             }

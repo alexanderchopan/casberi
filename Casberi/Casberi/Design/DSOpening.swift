@@ -24,6 +24,7 @@ struct DSOpening<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(DS.Space.s4)
             .background(HomeLensStack.front, in: HomeLensStack.shape)
+            .cardEdge(HomeLensStack.shape)
             // The bubble tapped on Home grows to here (`CardGrow`).
             .cardGrowTarget()
             .bubbleArrives(0, from: DSBubble.dealt, once: true)

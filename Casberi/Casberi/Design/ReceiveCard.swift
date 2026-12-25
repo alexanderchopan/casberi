@@ -197,7 +197,8 @@ struct ReceiveCard<Content: View>: View {
         .background { if home { Rectangle().fill(fill) } else { shape.fill(fill) } }
         .clipShape(home ? AnyShape(HomePlaceBand.shape) : AnyShape(Rectangle().inset(by: -1000)))
         .cardEdge(HomePlaceBand.shape, brand: true, on: home)
-        .cardShade(on: home)
+        .cardEdge(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous), brand: true, on: !home)
+        .cardShade()
         .scaleEffect(pressed && acts ? 0.97 : 1)
         .animation(DS.Motion.press, value: pressed)
         .contentShape(shape)
