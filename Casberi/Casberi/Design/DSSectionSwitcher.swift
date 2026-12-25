@@ -89,7 +89,9 @@ struct DSSectionSwitcher<Scope: DSSectionScope>: View {
     let onPick: (Scope) -> Void
 
     @Namespace private var ns
+    @State private var lift = PickLift()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     /// The shape a pick fills, and the shape a tap is caught by — one value, so
     /// the target can never drift from the thing that looks tappable.
@@ -189,6 +191,7 @@ struct DSSectionSwitcher<Scope: DSSectionScope>: View {
         // two scopes draws a short capsule rather than a full-width bar with
         // four empty inches in it — `CategoryVenueSwitcher`'s own rule.
         .frame(maxWidth: .infinity, alignment: .leading)
+        .onChange(of: active.id) { lift.moved(still: reduceMotion || reduceTransparency) }
     }
 
     private func chip(_ section: Scope) -> some View {
@@ -203,7 +206,7 @@ struct DSSectionSwitcher<Scope: DSSectionScope>: View {
                 // The word carries the attention, never a dot (user, 2026-09-24).
                 Text(section.label)
                     .dsText(.label15)
-                    .foregroundStyle(isOn ? DS.page : wants ? DS.attentionInk : DS.textSecondary)
+                    .foregroundStyle(isOn ? (lift.up ? DS.textPrimary : DS.page) : wants ? DS.attentionInk : DS.textSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(scrolls ? 1 : 0.6)
                     // **A CHIP'S WORD NEVER ACCEPTS A NARROWER WIDTH (
@@ -228,7 +231,9 @@ struct DSSectionSwitcher<Scope: DSSectionScope>: View {
                     if isOn {
                         // White with the page's colour in it, as every picked
                         // chip is (`DSBubbleChip`).
-                        let fill = pickShape.fill(DS.textPrimary)
+                        // The strip clips to its capsule, so the lifted pick
+                        // grows sideways only.
+                        let fill = GlassPick(fill: DS.textPrimary, up: lift.up, grow: CGSize(width: 1.08, height: 1))
                         if reduceMotion {
                             fill
                         } else {

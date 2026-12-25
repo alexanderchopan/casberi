@@ -221,6 +221,9 @@ struct AccountSwitch: View {
     var disabled = false
     let pick: (Bool) -> Void
     @Namespace private var track
+    @State private var lift = PickLift()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
         HStack(spacing: 0) {
@@ -233,6 +236,7 @@ struct AccountSwitch: View {
         .fixedSize()
         .disabled(disabled)
         .animation(DS.Motion.standard, value: second)
+        .onChange(of: second) { lift.moved(still: reduceMotion || reduceTransparency) }
     }
 
     private func segment(_ word: String, lit: Bool, _ act: @escaping () -> Void) -> some View {
@@ -247,11 +251,12 @@ struct AccountSwitch: View {
                 // The bar's own pick at a row's size (2026-12-22, after "one
                 // bar for every pick"): the white pick slides, its word in
                 // the pick's ink. It was a grey pill of its own.
-                .foregroundStyle(lit ? DS.onPickInk : DS.textSecondary)
+                // Under the lifted glass both words are read through it.
+                .foregroundStyle(lit ? (lift.up ? DS.textPrimary : DS.onPickInk) : DS.textSecondary)
                 .padding(.horizontal, 10)
                 .frame(minWidth: 40, minHeight: 26)
                 .background {
-                    if lit { Capsule().fill(DS.pickInk).matchedGeometryEffect(id: "pick", in: track) }
+                    if lit { GlassPick(fill: DS.pickInk, up: lift.up).matchedGeometryEffect(id: "pick", in: track) }
                 }
                 .dsTapTarget()
                 .contentShape(Rectangle())
