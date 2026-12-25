@@ -443,8 +443,8 @@ grep -q 'lands: false' "$TMP/wallet-screen-bare.swift" \
 # is the same rule `AddressFlightOverlay` states about a travelling face: the
 # sizes a growing face passes through have to be sizes the face has really
 # been, and `face-ramp-audit` can only see that when they are named.
-grep -q 'addressHeroArrival(size: Self.identityFace)' "$TMP/views-bare.swift" \
-  || { echo "✗ the address card's hero no longer enters at the row's size — the sheet's 96pt face reads as a picture this screen had rather than as the one you tapped"; exit 1; }
+grep -q 'addressHeroArrival(size: DS.Face.shelf)' "$TMP/views-bare.swift" \
+  || { echo "✗ the address card's hero no longer enters at the row's size — the sheet's head face reads as a picture this screen had rather than as the one you tapped"; exit 1; }
 grep -q 'DS.Face.list / size' "$TMP/reveal-bare.swift" \
   || { echo "✗ the hero's entering size is no longer a ramp tier — a literal there is a size the face has never been drawn at"; exit 1; }
 grep -q 'guard !reduceMotion else { grown = true; return }' "$TMP/reveal-bare.swift" \

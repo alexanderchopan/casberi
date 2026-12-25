@@ -33,8 +33,10 @@ struct L2beatChainSheet<Tiles: View>: View {
             DSRoomTitleRow(title: project?.name ?? chainID)
                 .padding(.horizontal, DSRoomChassis.inset)
                 .settleIn(delay: 0.04)
-            box
-                .dsRoomBox()
+            // The reading stands on the opening card, as every page's does;
+            // the old room box drew no card at all.
+            DSOpening { box }
+                .padding(.horizontal, HomeSlipPaper.margin)
                 .padding(.top, DS.Space.s3)
                 .settleIn(delay: 0.06)
             tiles(keep)
@@ -57,14 +59,13 @@ struct L2beatChainSheet<Tiles: View>: View {
                 .lineLimit(3)
                 .minimumScaleFactor(0.8)
                 .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
             if let project, !project.risks.isEmpty {
                 let pass = project.risks.filter { $0.worstSentiment == .good }.count
                 CheckTally(pass: pass, of: project.risks.count,
                            words: String(localized: "\(pass) of \(project.risks.count) checks pass"))
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: spoken))
     }
@@ -186,8 +187,10 @@ struct WalletbeatWalletSheet<Tiles: View>: View {
             DSRoomTitleRow(title: name)
                 .padding(.horizontal, DSRoomChassis.inset)
                 .settleIn(delay: 0.04)
-            box
-                .dsRoomBox()
+            // The reading stands on the opening card, as every page's does;
+            // the old room box drew no card at all.
+            DSOpening { box }
+                .padding(.horizontal, HomeSlipPaper.margin)
                 .padding(.top, DS.Space.s3)
                 .settleIn(delay: 0.06)
             tiles(keep)
@@ -223,7 +226,6 @@ struct WalletbeatWalletSheet<Tiles: View>: View {
                 }
                 Spacer(minLength: 0)
             }
-            .frame(maxHeight: .infinity)
             // What the ring cannot say on its own: how much is rated at all.
             if counts.judged < counts.applicable {
                 Text(verbatim: WalletbeatCopy.coverage(counts))
@@ -231,7 +233,7 @@ struct WalletbeatWalletSheet<Tiles: View>: View {
                     .foregroundStyle(DS.textSecondary)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: spoken))
     }

@@ -2,12 +2,14 @@ import SwiftUI
 import SwiftData
 
 /// GENERATIVE SEARCH, v1: a page made from what you typed — a
-/// person, an app, a category, a stretch of time or words — in every room's
-/// frame: the title, the box, the tiles, the list. Composed by rules over
-/// what you keep, no model: the box is the next dated thing, else the
-/// newest; the tiles are the categories actually present; the facts under
-/// the box are counted, never written. Names among the results are chips
-/// that make their own page (a pivot); the way back is the first chip.
+/// person, an app, a category, a stretch of time or words — in a page's
+/// shape: its name, the opening card, the tiles, the list in one bubble.
+/// Composed by rules over what you keep, no model: the card names who or
+/// what the page is about, its mark and name from the left, over facts that
+/// are counted, never written; the list leads with the next dated thing,
+/// else runs newest first; the tiles are the categories actually present.
+/// Names among the results are chips that make their own page (a pivot);
+/// the way back is the first chip.
 struct PivotPage: View {
     let start: PivotQuery
 
@@ -21,6 +23,9 @@ struct PivotPage: View {
     /// Inside its own stack a thing pushes.
     @Environment(\.dsInSheetStack) private var inSheetStack
     @State private var related: [Related] = []
+    /// The person the page is about, found when it is composed, never in a
+    /// body: the card wears their face.
+    @State private var person: Contact?
 
     static let firstRows = 20
     static let moreRows = 30
@@ -29,10 +34,11 @@ struct PivotPage: View {
 
     var body: some View {
         let rows = filtered
+        let next = PivotCompose.next(in: rows)
         List {
             DSRoomTitleRow(title: query.title, pick: query.pick)
                 .dsRoomTitleListRow(inSheet: true)
-            Section { box(rows) }
+            Section { opening(rows, next: next) }
             if tiles.count > 1 {
                 Section {
                     DSScopeTiles(sections: tiles, active: tile) { picked in
@@ -47,26 +53,18 @@ struct PivotPage: View {
             if !related.isEmpty || trail.count > 1 {
                 Section { relatedRow }
             }
-            Section {
-                // Keyed by value and read live (`ThingRowKeying`): a heal can
-                // delete a row while this page holds it.
-                ForEach(Array(rows.prefix(shown)).keyed) { item in
-                    if let thing = item.live { row(thing) }
-                }
-                if rows.count > shown {
-                    Button {
-                        DSHaptic.tap()
-                        withAnimation(DS.Motion.standard) { shown += Self.moreRows }
-                    } label: {
-                        DSPushRowLabel(title: Text("More"), fact: Text("\(rows.count - shown) more"),
-                                       tint: DS.textSecondary, opens: false) {
-                            DSGlyphLead(glyph: "arrow.down", tint: DS.textSecondary)
-                        }
-                        .frame(minHeight: DSFeed.headHeight)
+            if rows.isEmpty {
+                if composed {
+                    Section {
+                        DSEmptyState(headline: Text("Nothing yet"),
+                                     words: Text("Nothing you keep matches this."),
+                                     scale: .list(rows: 3))
+                            .frame(maxWidth: .infinity)
+                            .pivotRowInsets()
                     }
-                    .buttonStyle(RowPress())
-                    .pivotRowInsets()
                 }
+            } else {
+                Section { list(Self.led(rows, by: next)) }
             }
         }
         .dsRoomList()
@@ -78,27 +76,86 @@ struct PivotPage: View {
         }
     }
 
-    // MARK: - The box
+    // MARK: - The opening
 
-    @ViewBuilder
-    private func box(_ rows: [Thing]) -> some View {
-        let next = PivotCompose.next(in: rows)
-        if let lead = next ?? rows.first {
-            Button { opened = lead } label: {
-                FeedLedeCard(thing: lead, note: PivotCompose.facts(rows, next: next))
-                    .contentShape(Rectangle())
+    /// **THE PAGE OPENS ON WHO IT IS ABOUT.** The mark and the name on one
+    /// line from the left, as a sheet about one thing leads, over the counted
+    /// facts. It was a room's box holding the newest thing: a page about a
+    /// person opened on one of their things, and the person was only the
+    /// title. That thing now leads the list under the card.
+    private func opening(_ rows: [Thing], next: Thing?) -> some View {
+        DSOpening {
+            HStack(spacing: DS.Space.s3) {
+                mark
+                    .accessibilityHidden(true)
+                Text(verbatim: query.title)
+                    .dsText(.heading24)
+                    .foregroundStyle(DS.textPrimary)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityAddTraits(.isHeader)
             }
-            .buttonStyle(RowPress())
-            .dsRoomLeadListRow()
-        } else {
-            DSEmptyState(headline: composed ? Text("Nothing yet") : Text(verbatim: query.title),
-                         words: composed ? Text("Nothing you keep matches this.") : Text(verbatim: " "),
-                         scale: .list(rows: 3))
-                .frame(maxWidth: .infinity,
-                       minHeight: DSRoomChassis.leadBox, maxHeight: DSRoomChassis.leadBox)
-                .dsRoomHeadBlock()
-                .dsRoomLeadListRow()
+            if !rows.isEmpty {
+                // Whole facts to a line, no loose dot (`DSFactLines`).
+                DSFactLines(PivotCompose.facts(rows, next: next))
+                    .foregroundStyle(DS.textSecondary)
+            }
         }
+        .walletOpeningRow()
+    }
+
+    /// The subject's own mark: a person's face, an app's icon, else the
+    /// glyph a door to this page wears.
+    @ViewBuilder
+    private var mark: some View {
+        switch query.subject {
+        case .person:
+            if let person {
+                ContactFace(contact: person, size: DS.Face.shelf)
+            } else {
+                DSGlyphLead(glyph: query.doorGlyph, size: DS.Face.shelf)
+            }
+        case .app(let name):
+            BridgeIcon(name: name, size: DS.Face.shelf, circular: true)
+        case .category, .words, .span:
+            DSGlyphLead(glyph: query.doorGlyph, size: DS.Face.shelf)
+        }
+    }
+
+    // MARK: - The list
+
+    /// The next dated thing still ahead leads the list, where the card's
+    /// "Next" fact points; the rest run newest first.
+    static func led(_ rows: [Thing], by next: Thing?) -> [Thing] {
+        guard let next else { return rows }
+        return [next] + rows.filter { $0.id != next.id }
+    }
+
+    /// **ONE BUBBLE.** A list that does not run by day stands in one bubble
+    /// on the opening card's edge, the way to the rest its last row.
+    private func list(_ rows: [Thing]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // Keyed by value and read live (`ThingRowKeying`): a heal can
+            // delete a row while this page holds it.
+            ForEach(Array(rows.prefix(shown)).keyed) { item in
+                if let thing = item.live { row(thing) }
+            }
+            if rows.count > shown {
+                Button {
+                    DSHaptic.tap()
+                    withAnimation(DS.Motion.standard) { shown += Self.moreRows }
+                } label: {
+                    DSPushRowLabel(title: Text("More"), fact: Text("\(rows.count - shown) more"),
+                                   tint: DS.textSecondary, opens: false) {
+                        DSGlyphLead(glyph: "arrow.down", tint: DS.textSecondary)
+                    }
+                    .frame(minHeight: DSFeed.headHeight)
+                }
+                .buttonStyle(RowPress())
+                .padding(.vertical, FeedScreen.rowAir)
+            }
+        }
+        .pivotBubbleRow()
     }
 
     // MARK: - Tiles
@@ -130,7 +187,8 @@ struct PivotPage: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
-        .pivotRowInsets()
+        // The air every list row has, inside the bubble.
+        .padding(.vertical, FeedScreen.rowAir)
     }
 
     // MARK: - Pivots
@@ -185,6 +243,11 @@ struct PivotPage: View {
     private func compose() {
         let q = query
         things = PivotCompose.things(for: q, context: context)
+        if case .person(let id, _) = q.subject {
+            person = ContactIndexSources.contacts.first { $0.id == id }
+        } else {
+            person = nil
+        }
         related = PivotCompose.related(things.live, excluding: q)
         composed = true
     }
@@ -431,6 +494,18 @@ private extension View {
                             bottom: DS.Space.s2, trailing: DSRoomChassis.rowInset))
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
+    }
+
+    /// The list's one bubble as a row of the List: the opening card's grey
+    /// and shape, on its edge, the rows inside in the page's column.
+    func pivotBubbleRow() -> some View {
+        padding(.horizontal, DS.Space.s4)
+            .padding(.vertical, DS.Space.s2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(HomeLensStack.front, in: HomeLensStack.shape)
+            .dsOpeningEdge()
+            .padding(.top, DS.Space.s2)
+            .walletStackRow()
     }
 }
 

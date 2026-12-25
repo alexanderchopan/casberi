@@ -35,17 +35,7 @@ struct ApprovalPrepareCard: View {
                 // The door is built from the thing's own fields (owner +
                 // chain), never read off `content` — a door labelled
                 // Revoke.cash must only ever open Revoke.cash.
-                if let url = URL(string: check.revokeURL) {
-                    DSDoorRow(icon: "arrow.up.right", label: "Revoke on Revoke.cash") {
-                        openURL(url)
-                    }
-                }
-                if let json = check.transactionJSON {
-                    DSDoorRow(icon: copied ? "checkmark" : "doc.on.doc",
-                              label: copied ? "Copied" : "Copy revoke transaction") {
-                        copy(json)
-                    }
-                }
+                DSReplyActs(acts: replies, largest: 1)
             } else {
                 // The closed loop, from reads alone: the person revoked in
                 // their wallet or on Revoke.cash, and the chain now says so.
@@ -61,6 +51,20 @@ struct ApprovalPrepareCard: View {
         }
         // No well: the block stands in the sheet's column.
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// The two ways out are verbs, so they answer on your side as a
+    /// transaction's do: the copy quiet, Revoke.cash last.
+    private var replies: [DSReplyActs.Act] {
+        var out: [DSReplyActs.Act] = []
+        if let json = check.transactionJSON {
+            out.append(.init(copied ? String(localized: "Copied") : String(localized: "Copy revoke transaction"),
+                             id: "copy", quiet: true) { copy(json) })
+        }
+        if let url = URL(string: check.revokeURL) {
+            out.append(.init(String(localized: "Revoke on Revoke.cash"), id: "revoke") { openURL(url) })
+        }
+        return out
     }
 
     /// Copy + the brief "Copied" acknowledgment — TokenSetupScreen's
@@ -99,8 +103,4 @@ struct ApprovalPrepareCard: View {
             Spacer(minLength: 0)
         }
     }
-
-    // `doorRow` was HERE and is `DSDoorRow` (2026-09-01). This copy
-    // and `SafeQueueCard`'s were byte-identical but for a `.dsHover()`, which
-    // the shared one keeps — a pointer target is not a per-sheet decision.
 }

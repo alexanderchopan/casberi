@@ -30,7 +30,10 @@ struct BitrefillCodeRows: View {
                     if let code = r.code { DSCopyRow(value: code, label: "Copy code") }
                     if let pin = r.pin { DSCopyRow(value: pin, label: "Copy PIN") }
                     if let link = r.link, let url = URL(string: link) {
-                        DSDoorRow(icon: "arrow.up.right", title: Text("Redeem at \(thing.transferCounterparty ?? "the merchant")")) { openURL(url) }
+                        // A verb, so a reply on your side.
+                        DSReplyActs(acts: [.init(String(localized: "Redeem at \(thing.transferCounterparty ?? "the merchant")"),
+                                                 id: "redeem") { openURL(url) }], largest: 1)
+                            .padding(.top, DS.Space.s2)
                     }
                     if let text = r.instructions {
                         Text(verbatim: text)
@@ -45,11 +48,12 @@ struct BitrefillCodeRows: View {
                             .foregroundStyle(DS.textSecondary)
                     }
                 } else {
-                    DSDoorRow(icon: reading ? "hourglass" : "key.fill",
-                              title: Text(reading ? "Reading from Bitrefill…" : "Show the code")) {
+                    // A verb, so a reply on your side; while it reads, the
+                    // word waits its turn.
+                    DSReplyActs(acts: [.init(reading ? String(localized: "Reading from Bitrefill…") : String(localized: "Show the code"),
+                                             id: "show", waits: reading) {
                         Task { await read(invoiceID) }
-                    }
-                    .disabled(reading)
+                    }], largest: 1)
                     if let note {
                         Text(verbatim: note)
                             .dsText(.body20)

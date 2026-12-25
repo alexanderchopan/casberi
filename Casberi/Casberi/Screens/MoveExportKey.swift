@@ -323,10 +323,10 @@ struct MoveExportKey: View {
         }
     }
 
-    // MARK: - The foot (the keys walk's: a grey word, a pink verb)
+    // MARK: - The foot (the keys walk's: a grey word, the verb in the white pill)
 
     private var foot: some View {
-        HStack(alignment: .firstTextBaseline) {
+        HStack {
             if case .aztecShown = stage {
                 Spacer(minLength: DS.Space.s3)
                 verb(String(localized: "I saved it"), enabled: true) { close() }
@@ -361,16 +361,17 @@ struct MoveExportKey: View {
         .background(DS.surfaceSheet)
     }
 
-    private func verb(_ word: String, enabled: Bool, _ act: @escaping () -> Void) -> some View {
-        Button(action: act) {
+    /// The tray ends on the thread's pill. A verb that cannot act yet stands
+    /// down; while the key is being revealed its word stays, in grey, so the
+    /// page never reads as hung.
+    @ViewBuilder private func verb(_ word: String, enabled: Bool, _ act: @escaping () -> Void) -> some View {
+        if enabled {
+            DSAskButton(word: word, action: act)
+        } else if stage == .creating {
             Text(verbatim: word)
-                .dsText(.heading34)
-                .foregroundStyle(enabled ? DS.moveInk : DS.textTertiary)
-                .lineLimit(1).minimumScaleFactor(0.75)
-                .frame(minHeight: 48, alignment: .trailing)
+                .dsText(.heading20).foregroundStyle(DS.textSecondary)
+                .frame(minHeight: DS.Hit.min)
         }
-        .buttonStyle(RowPress())
-        .disabled(!enabled)
     }
 
     // MARK: - Acting

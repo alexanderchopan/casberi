@@ -139,7 +139,7 @@ wiring() {
   strip "$link" | awk '/static func connect\(signer/,/^    }/' | grep 'throw Failure.notTheSigner(accounts.first?.address ?? "")' >/dev/null \
     || { echo "  ✗ a wallet connected as another address is no longer refused"; return 1; }
 
-  strip "$sheet" | grep 'DSDoorRow(icon: "arrow.triangle.swap", label: "Use another wallet") { ask.useAnother() }' >/dev/null \
+  strip "$sheet" | grep 'out.append(.init(String(localized: "Use another wallet"), id: "another", quiet: true) { ask.useAnother() })' >/dev/null \
     || { echo "  ✗ the kept sheet has no Use another wallet"; return 1; }
   strip "$sheet" | awk '/func useAnother\(\)/,/^    }/' | grep 'switches.fire()' >/dev/null \
     || { echo "  ✗ Use another wallet tells no one"; return 1; }
@@ -268,7 +268,7 @@ mutate "a Cancel read as a timeout" "$LINK" \
 mutate "notTheSigner loosened" "$LINK" \
   'throw Failure.notTheSigner(accounts.first?.address ?? "")' 'return Pairing(topic: session.topic, signer: signer, chainIds: [])'
 mutate "no Use another wallet row" "$SHEET" \
-  'DSDoorRow(icon: "arrow.triangle.swap", label: "Use another wallet") { ask.useAnother() }' 'EmptyView()'
+  'out.append(.init(String(localized: "Use another wallet"), id: "another", quiet: true) { ask.useAnother() })' ''
 mutate "the row tells no one" "$SHEET" \
   '        switches.fire()' '        _ = switches'
 mutate "coSigner deaf to the switch" "$SHEET" \

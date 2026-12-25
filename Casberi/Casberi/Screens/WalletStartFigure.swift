@@ -28,11 +28,11 @@ struct WalletStartFigure: View {
                 Text("Set up your wallet")
                     .dsText(.heading24)
                     .foregroundStyle(DS.textPrimary)
-                DSDoorRow(icon: WalletSection.yourAccount.glyph, title: Text("Create account")) {
-                    DSHaptic.selection()
+                // A verb, so a reply on your side; the reply gives the tick.
+                DSReplyActs(acts: [.init(String(localized: "Create account"), id: "start") {
                     if walk { chrome.moveWalk = true }
                     chrome.moveTray = true
-                }
+                }], largest: 1)
             }
             .padding(.vertical, DS.Space.s2)
             .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -49,9 +49,8 @@ struct WalletStartFigure: View {
             Text(made ? "Your account is ready" : "Set up your wallet")
                 .dsText(.heading24)
                 .foregroundStyle(DS.textPrimary)
-            DSDoorRow(icon: made ? "plus" : WalletSection.yourAccount.glyph,
-                      title: Text(made ? "Add money" : "Create account")) {
-                DSHaptic.selection()
+            // A verb, so a reply on your side; the reply gives the tick.
+            DSReplyActs(acts: [.init(made ? String(localized: "Add money") : String(localized: "Create account"), id: "start") {
                 if walk { chrome.moveWalk = true }
                 // **ADD MONEY IS RECEIVE (spec 2026-12-10 item 35):** Move's
                 // menu has no Receive (it is the button's hold), so at $0 it
@@ -61,7 +60,7 @@ struct WalletStartFigure: View {
                     chrome.moveTall = true
                 }
                 chrome.moveTray = true
-            }
+            }], largest: 1)
             WalletWatchField(onWatched: {}, showsPeekChip: true, showsConnect: false,
                              onConnectFound: { _ in })
                 .padding(.top, DS.Space.s2)

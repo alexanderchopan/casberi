@@ -30,7 +30,9 @@ struct BillerFacts: View {
                 fact(String(localized: "Since"), since.formatted(.dateTime.month(.wide).year()))
             }
             if let site = item.site, let url = URL(string: "https://\(site)") {
-                DSDoorRow(icon: "arrow.up.right", title: Text("Manage on \(site)")) { openURL(url) }
+                // A verb under the facts, so a reply on your side.
+                DSReplyActs(acts: [.init(String(localized: "Manage on \(site)"), id: "manage") { openURL(url) }], largest: 1)
+                    .padding(.top, DS.Space.s2)
             }
         }
     }

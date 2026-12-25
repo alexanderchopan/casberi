@@ -56,22 +56,29 @@ struct ENSRenewCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            if let url = URL(string: quote.ensURL) {
-                DSDoorRow(icon: "arrow.up.right", label: "Renew on ENS") { openURL(url) }
-            }
-            if let json = quote.transactionJSON {
-                DSDoorRow(icon: copied ? "checkmark" : "doc.on.doc",
-                          label: copied ? "Copied"
-                              : quote.needsApproval ? "Copy approval and renewal" : "Copy renewal transaction") {
-                    copy(json)
-                }
-            }
+            DSReplyActs(acts: replies, largest: 1)
         }
         // No well: the block stands in the sheet's column.
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: - Parts
+
+    /// The two ways out are verbs, so they answer on your side as a
+    /// transaction's do: the copy quiet, ENS's own app last.
+    private var replies: [DSReplyActs.Act] {
+        var out: [DSReplyActs.Act] = []
+        if let json = quote.transactionJSON {
+            out.append(.init(copied ? String(localized: "Copied")
+                             : quote.needsApproval ? String(localized: "Copy approval and renewal")
+                             : String(localized: "Copy renewal transaction"),
+                             id: "copy", quiet: true) { copy(json) })
+        }
+        if let url = URL(string: quote.ensURL) {
+            out.append(.init(String(localized: "Renew on ENS"), id: "renew") { openURL(url) })
+        }
+        return out
+    }
 
     /// Why the card is here at all: the deadline, in the tense of the rung the
     /// name is actually on. Grace is the one worth spelling out — the name has
@@ -142,11 +149,6 @@ struct ENSRenewCard: View {
         return Text("Paid in \(symbol).")
     }
 
-    // `doorRow` was HERE and is `DSDoorRow` (2026-09-01) — the third
-    // of three private copies, and the one that had drifted: it painted the
-    // whole row `DS.tint` and dropped the icon column, so the same door read
-    // as a link here and as a row on the two sheets beside it.
-
     /// Copy + the brief acknowledgment, reset included — a button stuck on
     /// "Copied" reads as state it no longer has (`ApprovalPrepareCard`'s
     /// shape).
@@ -177,8 +179,8 @@ struct ENSRenewDoor: View {
 
     @ViewBuilder private var liveBody: some View {
         if let url = URL(string: "https://app.ens.domains/\(name)") {
-            DSDoorRow(icon: "arrow.up.right", label: "Renew on ENS") { openURL(url) }
-                .frame(maxWidth: .infinity, alignment: .leading)
+            // A verb, so a reply on your side.
+            DSReplyActs(acts: [.init(String(localized: "Renew on ENS"), id: "renew") { openURL(url) }], largest: 1)
         }
     }
 }

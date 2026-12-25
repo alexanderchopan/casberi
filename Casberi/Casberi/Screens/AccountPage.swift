@@ -476,7 +476,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
         VStack(alignment: .leading, spacing: DS.Space.s1) {
             // `hero`, not `account`: the box is the room's one size,
             // and the mark, the name and three lines must fit it unclipped.
-            BridgeIcon(name: name, size: DS.Mark.hero)
+            BridgeIcon(name: name, size: DS.Mark.hero, circular: true)
                 .padding(.bottom, DS.Space.s1)
             Text(name)
                 .dsText(.heading28).foregroundStyle(DS.textPrimary)

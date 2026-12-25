@@ -40,24 +40,41 @@ struct SignerRequestSheet: View {
                 // Connecting only reads, so nothing is being waited on until
                 // a wallet has been opened.
                 if !ask.reads || ask.link == nil || opened { waiting }
-                // No answer yet: the same question again, and the wallet
-                // reopened onto it.
-                if ask.canAskAgain {
-                    DSDoorRow(icon: "arrow.clockwise", label: "Ask again") { ask.again() }
-                }
-                // Out of a wallet that will not answer, the ask kept:
-                // the same signature over a fresh pairing.
+                // What Use another wallet asks of the other wallet.
                 if ask.kept, ask.canSwitch, let signer {
-                    DSDoorRow(icon: "arrow.triangle.swap", label: "Use another wallet") { ask.useAnother() }
                     DSFootnote("It must hold \(AddressTail.short(signer, wholeUpTo: 4))'s key.")
                 }
-                if !ask.reads {
-                    DSDoorRow(icon: "xmark", label: "Cancel") { ask.cancel() }
-                }
+                let acts = replies
+                if !acts.isEmpty { DSReplyActs(acts: acts, largest: 1) }
             }
         }
         .onAppear { installed = Self.installedWallets() }
         .onDisappear { ask.dismissed() }
+    }
+
+    /// The sheet's verbs answer on your side, as a transaction's do: Cancel
+    /// the quiet one, the wallet's door last.
+    private var replies: [DSReplyActs.Act] {
+        var out: [DSReplyActs.Act] = []
+        if !ask.reads {
+            out.append(.init(String(localized: "Cancel"), id: "cancel", quiet: true) { ask.cancel() })
+        }
+        // Out of a wallet that will not answer, the ask kept: the same
+        // signature over a fresh pairing.
+        if ask.kept, ask.canSwitch, signer != nil {
+            out.append(.init(String(localized: "Use another wallet"), id: "another", quiet: true) { ask.useAnother() })
+        }
+        // No answer yet: the same question again, and the wallet reopened
+        // onto it.
+        if ask.canAskAgain {
+            out.append(.init(String(localized: "Ask again"), id: "again") { ask.again() })
+        }
+        // Opened, never asked `canOpenURL` first: a wallet's own scheme is
+        // not one this app declares, so the answer would always be no.
+        if ask.kept, let door = ask.door {
+            out.append(.init(String(localized: "Open wallet"), id: "open") { UIApplication.shared.open(door) })
+        }
+        return out
     }
 
     /// Which of `SignerSwitch.wallets` this phone has. The Mac answers none,
@@ -76,17 +93,12 @@ struct SignerRequestSheet: View {
     }
 
     /// A Signer paired before: no code, its wallet asked again.
-    @ViewBuilder private var kept: some View {
+    private var kept: some View {
         Text(signer.map { String(localized: "Approve in the wallet holding \(AddressTail.short($0, wholeUpTo: 4)).") }
              ?? String(localized: "Approve in your wallet."))
             .dsText(.body20)
             .foregroundStyle(DS.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
-        // Opened, never asked `canOpenURL` first: a wallet's own scheme is
-        // not one this app declares, so the answer would always be no.
-        if let door = ask.door {
-            DSDoorRow(icon: "arrow.up.forward.app", label: "Open wallet") { UIApplication.shared.open(door) }
-        }
     }
 
     @ViewBuilder private func pairing(_ url: URL) -> some View {
@@ -155,7 +167,7 @@ struct SignerRequestSheet: View {
                     withAnimation(DS.Motion.standard) { opened = true }
                 }
             } else {
-                DSDoorRow(icon: "arrow.up.forward.app", label: "Open wallet") {
+                DSReplyActs(acts: [.init(String(localized: "Open wallet"), id: "open") {
                     // The wallet that claims WalletConnect's own link (Rainbow,
                     // Trust, Zerion…); none here, the link is copied instead.
                     if UIApplication.shared.canOpenURL(door.url) {
@@ -165,7 +177,7 @@ struct SignerRequestSheet: View {
                         DSPasteboard.copySensitive(door.url.absoluteString)
                         withAnimation(DS.Motion.standard) { copiedInstead = true }
                     }
-                }
+                }], largest: 1)
             }
         }
         if copiedInstead {

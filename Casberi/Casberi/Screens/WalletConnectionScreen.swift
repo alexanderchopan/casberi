@@ -44,48 +44,59 @@ struct WalletConnectionScreen: View {
                 .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                 .padding(.top, DS.Space.s3)
                 .plainAccountRow()
-            ForEach(WalletChainStore.selectable, id: \.id) { chain in
-                Button {
-                    toggleChain(chain.id)
-                } label: {
+            // The chains are one list in one bubble, as the Wallet's pages
+            // stand theirs; the caption over it is its name.
+            SectionPanelGroup {
+                EmptyView()
+            } rows: {
+                Section {
+                    ForEach(WalletChainStore.selectable, id: \.id) { chain in
+                        Button {
+                            toggleChain(chain.id)
+                        } label: {
+                            HStack(spacing: DS.Space.s3) {
+                                Text(chain.name)
+                                    .dsText(.body20).foregroundStyle(DS.textPrimary)
+                                Spacer()
+                                if chainStore.isSelected(chain.id) {
+                                    Image(systemName: "checkmark")
+                                        .dsGlyph(.body).foregroundStyle(DS.pickInk)
+                                }
+                            }
+                            .frame(minHeight: AccountFactRow.height)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(RowPress())
+                        .plainAccountRow()
+                    }
+                    // Bitcoin is watched and has been since 2026-07-27, and this
+                    // screen was the only place that could say so and didn't —
+                    // reported as "bitcoin doesn't show as an address for the
+                    // wallet to watch". It is STATED, never a toggle:
+                    // `BitcoinBridge` rides neither Alchemy nor Zerion, so it has
+                    // no `WalletChainStore` id to switch, and it reads only when a
+                    // Bitcoin address is actually watched — a switch would govern
+                    // nothing for everyone who watches none, which is the dead
+                    // control the honesty rule bans. Not a `Button`, so there is no tap to
+                    // disappoint; the trailing words carry the condition.
                     HStack(spacing: DS.Space.s3) {
-                        Text(chain.name)
+                        Text("Bitcoin")
                             .dsText(.body20).foregroundStyle(DS.textPrimary)
                         Spacer()
-                        if chainStore.isSelected(chain.id) {
-                            Image(systemName: "checkmark")
-                                .dsGlyph(.body).foregroundStyle(DS.pickInk)
-                        }
+                        Text("When you follow one")
+                            .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                     }
                     .frame(minHeight: AccountFactRow.height)
-                    .contentShape(Rectangle())
+                    .plainAccountRow()
+                    // "A Bitcoin address is read too, from its own public API." is
+                    // gone: the row above says Bitcoin is read when you
+                    // watch one, and where the app reaches is stated once, in
+                    // Settings.
                 }
-                .buttonStyle(RowPress())
-                .plainAccountRow()
             }
-            // Bitcoin is watched and has been since 2026-07-27, and this
-            // screen was the only place that could say so and didn't —
-            // reported as "bitcoin doesn't show as an address for the
-            // wallet to watch". It is STATED, never a toggle:
-            // `BitcoinBridge` rides neither Alchemy nor Zerion, so it has
-            // no `WalletChainStore` id to switch, and it reads only when a
-            // Bitcoin address is actually watched — a switch would govern
-            // nothing for everyone who watches none, which is the dead
-            // control the honesty rule bans. Not a `Button`, so there is no tap to
-            // disappoint; the trailing words carry the condition.
-            HStack(spacing: DS.Space.s3) {
-                Text("Bitcoin")
-                    .dsText(.body20).foregroundStyle(DS.textPrimary)
-                Spacer()
-                Text("When you follow one")
-                    .dsText(.subhead15).foregroundStyle(DS.textSecondary)
-            }
-            .frame(minHeight: AccountFactRow.height)
-            .plainAccountRow()
-            // "A Bitcoin address is read too, from its own public API." is
-            // gone: the row above says Bitcoin is read when you
-            // watch one, and where the app reaches is stated once, in
-            // Settings.
+            .environment(\.feedSectionPanelFilled, SectionPanel.bubbled)
+            .environment(\.feedSectionTold, true)
+            .environment(\.feedSectionClose, true)
         }
         .listStyle(.plain)
         .listSectionSpacing(.compact)

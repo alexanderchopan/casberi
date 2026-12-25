@@ -544,7 +544,6 @@ struct AddressCard: View {
                     reachSection
                     noteBlock
                     spine(things)
-                    nameNudge(hasThings: !things.isEmpty)
                     // Room for the pinned verb bar. `DS.Hit.min` plus the
                     // bar's own padding — spelled from the token so the two
                     // cannot drift apart.
@@ -556,9 +555,9 @@ struct AddressCard: View {
             // The name hands off to the nav title as the header leaves
             // (2026-08-22). The subject of this sheet is an
             // identity, and until now it left the screen entirely the moment
-            // you started reading the history that belongs to it. 96 is where
-            // the 76pt face has cleared the bar; the fade is over the last 24
-            // so the two never both read as the title.
+            // you started reading the history that belongs to it. The fade
+            // ends as the head's line clears the bar (`titleReveal`), so the
+            // two never both read as the title.
             .onScrollGeometryChange(for: CGFloat.self) { geo in
                 max(0, geo.contentOffset.y + geo.contentInsets.top)
             } action: { _, new in
@@ -637,171 +636,77 @@ struct AddressCard: View {
         .dsNavSheet()
     }
 
-    /// 0 while the face is still on screen, 1 once it has cleared the bar.
+    /// 0 while the head's line is still on screen, 1 once it has cleared the
+    /// bar: the mark's own height under the air over it, faded in over the
+    /// last stretch.
     private var titleReveal: Double {
-        min(1, max(0, (scrolled - 72) / 24))
+        let cleared = Self.headTop + DS.Face.shelf
+        let fade = DS.Space.s6
+        return min(1, max(0, (scrolled - (cleared - fade)) / fade))
     }
 
     // MARK: - Identity
 
-    /// The face, the name, what it is, the address, and the groups it is filed
-    /// under — everything answering "who is this", in one field wearing this
-    /// address's own colour.
+    /// The mark, the name and what it is: everything answering "who is
+    /// this", as the held token's sheet leads: the mark and the name on one
+    /// line from the left, the kind under them in grey. A sheet about one
+    /// thing opens the same way whether the thing is a token, a subscription
+    /// or an address, so the eye starts in one place on all of them.
     ///
-    /// **There is no pour here any more (2026-08-22, user ruling).** It was the
-    /// old pour recipe, and on a device it drew a hard black line across the
-    /// top of the sheet: the gradient `ignoresSafeArea()`, but a sheet's own
-    /// chrome above it does not, so the wash stopped at the grabber instead of
-    /// running to the edge. Offered the choice between making it cover the
-    /// whole sheet and dropping the colour, the ruling was to drop it — "i'd
-    /// rather just do that".
+    /// It composes its own line, not a shared head, for one reason: this head
+    /// is partly a control. Naming happens in place (`nameField`), because
+    /// naming is the act this card exists for and an alert covered the
+    /// retitle sweeping down the history, so the title is a field and no
+    /// head that takes a `String` can hold it.
     ///
-    /// The identity colour itself STAYS, on the face, the copy pill and the
-    /// group chips: the face is made OF the address, so its hue is the
-    /// address's own identity rather than decoration. What went is the wash
-    /// behind them. Note this screen is a SHEET, which is why it diverges from
-    /// the app-detail page and the token quick sheet, where the pour has the
-    /// full page to run into.
-    /// **IT IS A PIECE OF PAPER NOW** (user: *"should look like the
-    /// activity sheets we have in terms of design … still look like a contact
-    /// page … i want it to look nice"*).
-    ///
-    /// An earlier change gave every other sheet in the app one head — a subject disc and a
-    /// stamp, then the name, then supporting lines, all on the money receipt's
-    /// own raised paper with a pour down it. This card was the
-    /// last identity sheet still drawing its head bare on the page, which is
-    /// exactly what "a jumble of text" described one room over. A later change has since
-    /// taken the paper off every head, so "bare on the page" is what all of
-    /// them do now — the fix was the ARRANGEMENT, not the object.
-    ///
-    /// It composes `dsSheetHeadBlock` rather than `DSSheetHead` for ONE reason,
-    /// and it is a real one: this head is partly a control. A ruling moved
-    /// renaming in place because naming is the act this card exists for and an
-    /// alert covered the retitle cascade — so the title is a field, not a
-    /// `String`, and the shared type cannot take it. Everything else about the
-    /// paper is the shared modifier's, so the two can differ only in what
-    /// stands on them.
-    ///
-    /// **What stays a contact page rather than a receipt**: the face is
-    /// centred and profile-sized (an identity leads with a face; a transaction
-    /// leads with a disc in the corner), the address keeps its chunked
-    /// monospace block, and the verbs stay on the paper. The hue is the
-    /// ADDRESS'S OWN (the face is made of the address, so the pour
-    /// behind it is that person's colour rather than a room's).
+    /// The address's own hue stays on the mark and nowhere else: the mark is
+    /// made of the address, so there the colour is identity. Behind it, it
+    /// would be a tint with nothing to say.
     private var identityHeader: some View {
-        VStack(spacing: 0) {
-            // The stamp row — what this address IS to you, when that is
-            // something worth saying at the top. Trailing and above the face,
-            // so it never pushes the face off centre.
-            HStack {
-                Spacer(minLength: 0)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: DS.Space.s3) {
+                // THE FACE IS MADE OF THE ADDRESS: see `AddressReveal`.
+                AddressMark(entry: current, size: DS.Face.shelf)
+                    .addressFaceReveal(hue: pourHue, isFace: current.kind.glyph == nil)
+                    // Entering at the size the row drew it. Outside the
+                    // reveal, so the ring grows with the face.
+                    .addressHeroArrival(size: DS.Face.shelf)
+                nameField
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 if let stamp = identityStamp {
-                    // A WORD, NOT A CAPSULE. This is a hand-rolled
-                    // `DSStamp` — same slot, same `label15`, a wash at 0.14
-                    // against that component's 0.16 — which is why the
-                    // sweep of `DSStamp` did not reach it, and why it would
-                    // have been left as the app's only remaining pill in a
-                    // head's corner. It is drawn here rather than through the
-                    // component for the reason the paragraph above gives:
-                    // this head is partly a control and composes its own
-                    // parts. It still follows the component's rulings.
+                    // What this address is to you, a quiet word at the end of
+                    // the name's line: neither state is one to act on, so it
+                    // takes no ink of its own. It leaves when the state does:
+                    // naming an address ends "Not kept" in the same beat the
+                    // title changes.
                     Text(stamp)
                         .dsText(.label15)
                         .foregroundStyle(DS.textSecondary)
-                        .frame(minHeight: 24)
-                        // IT LEAVES WHEN THE STATE DOES. "Not kept"
-                        // is the state an address opened through a connections
-                        // node is in, and naming it is what ends that state —
-                        // `isInBook` flips in the same beat the title changes.
-                        // That is a real transition between two things the
-                        // card says about the same address, and it was drawn
-                        // as a word disappearing.
+                        .lineLimit(1)
+                        .fixedSize()
                         .transition(.opacity)
                 }
             }
-            .frame(height: 22)
             .animation(DS.Motion.standard, value: identityStamp)
-
-            // THE FACE IS MADE OF THE ADDRESS — see `AddressReveal`.
-            // At `identityFace`, half again the old profile size: this is the
-            // subject of the screen and on a consumer profile the face is the
-            // first thing, not a thumbnail above a table.
-            AddressMark(entry: current, size: Self.identityFace)
-                .addressFaceReveal(hue: pourHue, isFace: current.kind.glyph == nil)
-                // …entering at the size the row was drawing it.
-                // OUTSIDE the reveal deliberately, so the ring grows with the
-                // face rather than being drawn at its final radius around a
-                // face that is still arriving.
-                .addressHeroArrival(size: Self.identityFace)
-            nameField
-                .padding(.top, DS.Space.s3)
-            // The quiet tier. With the name at the head rung this
-            // is the fact BENEATH it — what kind of thing this is and its
-            // short form — and at `body20` the head read as three tiers of
-            // text under a face rather than a name with a caption.
-            Text(kindLine)
-                .dsText(.label15).foregroundStyle(DS.textTertiary)
-                .multilineTextAlignment(.center)
-                .padding(.top, DS.Space.hair)
+            // What kind of thing this is, under the name. A person whose
+            // accounts are listed below says nothing here, and draws no line.
+            if !kindLine.isEmpty {
+                Text(kindLine)
+                    .dsText(.label15).foregroundStyle(DS.textSecondary)
+                    .padding(.top, DS.Space.s1)
+            }
             bitcoinVintageLine
             worldIDLine
                 .animation(DS.Motion.standard, value: worldStatus)
-            // THE GROUP RIDES THE IDENTITY — where a contacts app
-            // puts somebody's company. It used to sit in the verb row beside
-            // Copy, which made filing look like an action of the same weight
-            // as copying an address; it is a fact about who this is.
         }
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, DS.Space.s4)
-        .padding(.top, DS.Space.s2)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, DSRoomChassis.leadInset)
+        .padding(.top, Self.headTop)
         .padding(.bottom, DS.Space.s6)
-        // INK, NOT A POUR (user ruling, 2026-08-28: *"i don't like the crown
-        // pours on the contact sheets they should just be ink"*).
-        //
-        // A later change replaced the receipt paper here with an ambient hue wash —
-        // the person's own colour (the face is made of the address)
-        // falling to nothing behind the identity. The wash is gone; the sheet
-        // takes the app's own ink like every other content surface.
-        //
-        // This is the Ink ruling reaching one more surface, and for its
-        // reason rather than by analogy: a tint poured behind a face is a
-        // colour with nothing to say — it is derived from the address, so it
-        // carries no state, no warning and no identity a person could learn.
-        // The face directly above it already IS that colour, at full strength
-        // and in the one place it means something.
-        //
-        // `pourHue` STAYS — it still feeds the face reveal and the copy sweep,
-        // which are moments rather than background, and which the design law
-        // is happy to spend a hue on.
     }
 
-    /// The identity face — bigger than `DS.Face.profile` because this sheet's
-    /// subject IS the face. Not added to the ramp: it is one
-    /// screen's hero size, and `face-ramp-audit` reads the ramp for marks that
-    /// repeat.
-    /// **THE NAME TAKES THE HEAD RUNG, BY LENGTH.**
-    ///
-    /// An earlier change gave this sheet a 96pt face and then set the person's name under
-    /// it at `heading40` — the rung ruled to be one that "sets a sentence, never a
-    /// figure", sitting between `heading24` and `price40` and matching neither.
-    /// Under a hero face, on a sheet about one person, the name was the middle
-    /// tier.
-    ///
-    /// **It also fixes a real drift: the two states disagreed.** The editing
-    /// `TextField` was `heading40` and the resting `Text` was `heading24`, so
-    /// tapping the name to rename it changed its size. One rule now serves
-    /// both, which is what makes the in-place rename read as editing
-    /// the thing rather than replacing it with a control.
-    ///
-    /// A paragraph never takes it. The threshold is smaller than the
-    /// feed lede's 56 because this name is CENTRED on a narrower column, so
-    /// what fits is fewer characters — a long ENS subdomain keeps `heading24`
-    /// rather than wrapping to four centred lines.
-    static func nameRung(_ name: String) -> DSTextStyle {
-        name.count <= 32 ? .heading40 : .heading24
-    }
-
-    static let identityFace: CGFloat = 96
+    /// The air over the head, under the sheet's bar.
+    private static let headTop: CGFloat = DS.Space.s2
 
     /// The state worth stamping on an identity — one of your own five, or a
     /// row you are looking at without having kept it. Neutral ink either way:
@@ -941,30 +846,30 @@ struct AddressCard: View {
     @ViewBuilder
     private var nameField: some View {
         if editingName {
-            VStack(spacing: DS.Space.s2) {
-                TextField("Name", text: $nameDraft)
-                    .dsText(Self.nameRung(nameDraft))
-                    .foregroundStyle(DS.textPrimary)
-                    .multilineTextAlignment(.center)
-                    .textInputAutocapitalization(.words)
-                    .autocorrectionDisabled()
-                    .submitLabel(.done)
-                    .focused($nameFocused)
-                    .onSubmit { commitName() }
-                    .padding(.horizontal, DS.Space.s3)
-                    .frame(minHeight: DS.Hit.min)
-                    .dsWell(cornerRadius: DS.Radius.control, recessed: true)
-                    .padding(.horizontal, DS.Space.s4)
-            }
-            .onAppear {
-                // One turn later: a `@FocusState` set in the same turn the
-                // field first appears is read before the field exists to take
-                // it, and the keyboard silently never rises.
-                DispatchQueue.main.async { nameFocused = true }
-            }
-            .onChange(of: nameFocused) { _, focused in
-                if !focused { commitName() }
-            }
+            // At the name's own rung and from the left, where the name
+            // stood: the rename edits the thing, it does not replace it with
+            // a control somewhere else.
+            TextField("Name", text: $nameDraft)
+                .dsText(.heading24)
+                .foregroundStyle(DS.textPrimary)
+                .multilineTextAlignment(.leading)
+                .textInputAutocapitalization(.words)
+                .autocorrectionDisabled()
+                .submitLabel(.done)
+                .focused($nameFocused)
+                .onSubmit { commitName() }
+                .padding(.horizontal, DS.Space.s3)
+                .frame(minHeight: DS.Hit.min)
+                .dsWell(cornerRadius: DS.Radius.control, recessed: true)
+                .onAppear {
+                    // One turn later: a `@FocusState` set in the same turn the
+                    // field first appears is read before the field exists to
+                    // take it, and the keyboard silently never rises.
+                    DispatchQueue.main.async { nameFocused = true }
+                }
+                .onChange(of: nameFocused) { _, focused in
+                    if !focused { commitName() }
+                }
         } else {
             Button { beginRename() } label: {
                 HStack(spacing: DS.Space.s2) {
@@ -983,8 +888,12 @@ struct AddressCard: View {
                     // types itself over the space it left. See
                     // `AddressArrivingName` for why only an arrival types.
                     AddressArrivingName(name: shownName,
-                                        style: Self.nameRung(shownName),
+                                        style: .heading24,
                                         typeOn: shownName == arrivedName)
+                        // One line beside the mark: a long name shrinks a
+                        // step, then ends at its tail.
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                         .transition(.scale(scale: 0.9).combined(with: .opacity))
                         .id(shownName)
                         .animation(DS.Motion.standard, value: shownName)
@@ -1179,7 +1088,7 @@ struct AddressCard: View {
                 }
             }
             // On no plate: the rows stand in the sheet's column.
-            .padding(.horizontal, DS.Space.s4)
+            .padding(.horizontal, DSRoomChassis.leadInset)
             .padding(.bottom, DS.Space.s6)
             // The unfold and the fold back, on the app's own spring.
             .animation(DS.Motion.standard, value: copyOpen)
@@ -1426,8 +1335,7 @@ struct AddressCard: View {
             if let since = BitcoinBridge.vintage(for: current.address) {
                 Text("\(amount) · oldest piece from \(since.formatted(.dateTime.month(.wide).year()))")
                     .dsText(.subhead15).foregroundStyle(DS.textSecondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, DS.Space.s4)
+                    .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text(verbatim: amount)
                     .dsText(.subhead15).foregroundStyle(DS.textSecondary)
@@ -1452,14 +1360,12 @@ struct AddressCard: View {
         case .verified(let until):
             Text("Verified human · World ID until \(until.formatted(.dateTime.month(.wide).year()))")
                 .dsText(.subhead15).foregroundStyle(DS.textSecondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, DS.Space.s4)
+                .fixedSize(horizontal: false, vertical: true)
                 .transition(.opacity)
         case .lapsed(let at):
             Text("World ID verification lapsed \(at.formatted(.dateTime.month(.wide).year()))")
                 .dsText(.subhead15).foregroundStyle(DS.textTertiary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, DS.Space.s4)
+                .fixedSize(horizontal: false, vertical: true)
                 .transition(.opacity)
         case .absent, .unknown:
             EmptyView()
@@ -1579,7 +1485,7 @@ struct AddressCard: View {
                 .padding(.top, DS.Space.s1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, DS.Space.s4)
+            .padding(.horizontal, DSRoomChassis.leadInset)
             .padding(.vertical, DS.Space.s3)
         }
     }
@@ -1671,135 +1577,81 @@ struct AddressCard: View {
 
     // MARK: - The spine
 
-    /// ONE DATED SPINE (2026-08-22) — see `AddressSpine`.
+    /// ONE DATED RUN, IN ONE BUBBLE: see `AddressSpine`.
     ///
-    /// It replaces `lede` / `reachedWallets` / `historySection` / `detailsList`,
-    /// which were four treatments of one shape: a dated fact about this
-    /// address. The standing permission is simply the newest event, so it no
-    /// longer has to WIN a ranking against the relationship — an address that
-    /// can move your tokens right now *and* has twelve transactions with you
-    /// now shows both, which the old `lede` could not.
-    ///
-    /// The rail is STRUCTURAL and not a divider: it connects the dots down one
-    /// column, which is why the no-hairlines law is intact — nothing here
-    /// separates two sections, it joins one sequence.
+    /// Every dated fact about this address, newest first: what it can move
+    /// right now, each transfer, the door to the whole history, and where the
+    /// relationship starts. A transfer is a list's own row (`DSFeedRow`: the
+    /// face, what happened, its day, the amount), so a move reads here as it
+    /// does in Transactions; the facts around the transfers are quiet lines
+    /// in the same bubble. The dots and the rail they hung on are gone: the
+    /// bubble already says these rows are one run.
     ///
     /// **No `Thing` reaches this view tree.** `spineEvents` reduces every row
-    /// to value types at the boundary, so the whole SwiftData liveness corollary
-    /// chain (1–6) is answered by construction rather than by six guards.
+    /// to value types at the boundary, so a row deleted under the card leaves
+    /// nothing here to invalidate.
     @ViewBuilder
     private func spine(_ things: [Thing]) -> some View {
         let events = spineEvents(things)
         if !events.isEmpty {
-            // ACTIVITY, named the way Wallet names it — the list
-            // ran straight out of the note with no header, so two unlike
-            // sections read as one run of rows.
-            // The Feed's section name, no glyph.
-            HStack(spacing: DSRoomChassis.headGap) {
+            VStack(alignment: .leading, spacing: DS.Space.s2) {
+                // The section's name at the left edge, its rows in one bubble
+                // under it, as a page's sections stand.
                 Text("Activity")
                     .dsText(.heading24)
-                    .foregroundStyle(DS.headInk)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, DS.Space.s4)
-            .padding(.top, DS.Space.s6)
-            VStack(spacing: 0) {
-                ForEach(Array(events.enumerated()), id: \.element.id) { index, event in
-                    spineEvent(event, index: index, isLast: index == events.count - 1)
+                    .foregroundStyle(DS.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(events.enumerated()), id: \.element.id) { index, event in
+                        spineEvent(event, index: index)
+                    }
                 }
+                .padding(.horizontal, DS.Space.s4)
+                .padding(.vertical, DS.Space.s2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(HomeLensStack.front, in: HomeLensStack.shape)
+                // The words keep the sheet's column; the bubble reaches past it.
+                .padding(.horizontal, -DS.Space.s4)
             }
-            .padding(.horizontal, DS.Space.s4)
-            .padding(.top, DS.Space.s4 + 4)
+            .padding(.horizontal, DSRoomChassis.leadInset)
+            .padding(.top, DS.Space.s6)
         }
-        // THE VOID SAYS WHAT ARRIVES (seen on a device). The common
-        // card is a young one — just named, nothing landed — and it rendered as
-        // a hero, one dot, and sixty percent black: an earlier pass ranked a rich card and
-        // nobody designed the empty one. One tertiary sentence turns the void
-        // from broken-looking into waiting; it states what WILL fill the space,
-        // never a count of nothing. Gated on the corpus, not the events —
-        // the named/filed dots above are exactly when this card is looked at.
-        // …but NEVER to a person who has no address: a Bluesky
-        // profile will never have a transfer, so promising one is a false
-        // claim about a thing that cannot happen.
+        // A young card says what will arrive: just named, nothing landed, it
+        // was a head over an empty sheet. One quiet sentence states what
+        // fills the space, never a count of nothing. Never for a person with
+        // no address: a profile will never have a transfer, so promising one
+        // is a claim about a thing that cannot happen.
         if things.isEmpty, !current.kind.isMonogram {
             DSFootnote(prose: unnamed
                  ? String(localized: "Transfers with this address land here as they arrive.")
                  : String(localized: "Transfers with \(current.name) land here as they arrive."))
-                // THE ONE THING NAMING CHANGES ON A YOUNG CARD.
-                // A change built the retitle cascade so you can watch a name sweep
-                // down every landed transfer — and the common card
-                // is a young one with nothing landed, where the cascade has
-                // nothing to sweep. This sentence is the only place such a
-                // card visibly learns the name, and it swapped silently.
-                //
-                // A cross-fade and not the title's typewriter: this is a
-                // sentence adopting a word you supplied, not a name arriving
-                // from somewhere else, and typing your own name back at you is
+                // The one place a young card visibly learns its name. A
+                // cross-fade, not the title's typewriter: this sentence adopts
+                // a word you supplied, and typing your own name back at you is
                 // the app performing your act (`AddressArrivingName`'s rule).
                 .contentTransition(.opacity)
                 .animation(DS.Motion.standard, value: current.name)
-                .frame(maxWidth: .infinity, alignment: events.isEmpty ? .center : .leading)
-                .padding(.horizontal, DS.Space.s4)
-                .padding(.top, events.isEmpty ? DS.Space.s4 + 4 : DS.Space.s4)
-        }
-    }
-
-    /// One event: the rail column, then what it says.
-    ///
-    /// The rail column takes the row's full height (`maxHeight: .infinity`) so
-    /// the line runs from this dot to the next one whatever the content does —
-    /// a fixed length would leave a gap under a two-line caption and overshoot
-    /// a one-line one, which reads as the spine being broken.
-    private func spineEvent(_ event: AddressSpine.Event,
-                            index: Int, isLast: Bool) -> some View {
-        HStack(alignment: .top, spacing: DS.Space.s3) {
-            VStack(spacing: 0) {
-                Circle()
-                    .fill(dotInk(event))
-                    .frame(width: 9, height: 9)
-                    .padding(.top, dotDrop(event))
-                if !isLast {
-                    Rectangle()
-                        .fill(DS.fillLine)
-                        .frame(width: 1)
-                        .frame(maxHeight: .infinity)
-                }
-            }
-            .frame(width: 12)
-            .frame(maxHeight: .infinity)
-            spineContent(event)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.bottom, isLast ? 0 : gapBelow(event))
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        // A beat at a time down the spine, the cascade the history
-        // rows already wore — the spine is longer, so it keeps the same rate
-        // rather than compressing.
-        .settleIn(delay: 0.05 + Double(index) * 0.04)
-    }
-
-    /// The dot's ink says what KIND of event this is, and only that. `attention`
-    /// is the one colour on the spine and it is STATE, not identity — the
-    /// address's own hue belongs to the face, the copy pill and the verb bar
-    /// (the colour division).
-    private func dotInk(_ event: AddressSpine.Event) -> Color {
-        switch event {
-        case .standing:            return DS.attention
-        case .transfer:            return DS.textSecondary
-        case .fold, .root:         return DS.textTertiary
+                .padding(.horizontal, DSRoomChassis.leadInset)
+                .padding(.top, DS.Space.s4)
         }
     }
 
-    /// Where the dot sits against the first line of its content — optical, and
-    /// different per event because the first line is a different rung.
-    private func dotDrop(_ event: AddressSpine.Event) -> CGFloat {
-        if case .standing = event { return 5 }
-        return 6
+    /// One event in the bubble: a transfer as a row, anything else as a line.
+    private func spineEvent(_ event: AddressSpine.Event, index: Int) -> some View {
+        spineContent(event)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, rowAir(event))
+            // A beat at a time down the run, so a long history arrives in
+            // order and not all at once.
+            .settleIn(delay: 0.05 + Double(index) * 0.04)
     }
 
-    private func gapBelow(_ event: AddressSpine.Event) -> CGFloat {
-        if case .standing = event { return DS.Space.s6 }
-        return DS.Space.s4
+    /// A transfer keeps the air every list row has; a line of words takes
+    /// the air a fact's line takes.
+    private func rowAir(_ event: AddressSpine.Event) -> CGFloat {
+        if case .transfer = event { return FeedScreen.rowAir }
+        return DS.Space.s2
     }
 
     @ViewBuilder
@@ -1813,19 +1665,18 @@ struct AddressCard: View {
         }
     }
 
-    /// WHAT THIS ADDRESS CAN MOVE RIGHT NOW, as the head of the
-    /// spine rather than a card competing with the relationship.
+    /// WHAT THIS ADDRESS CAN MOVE RIGHT NOW, leading the run.
     ///
     /// Four states and three of them are absences that must not be confused:
-    /// the read hasn't answered (`nil` — no event at all, since we cannot claim
-    /// an exposure we have not read), it answered with no live grants (no
-    /// event: an address that can move nothing is the overwhelmingly common
-    /// case and a green "nothing to worry about" panel on every contact is
-    /// chrome), it answered with grants nobody could price (the caption, no
-    /// figure), and it answered with a real figure.
+    /// the read hasn't answered (`nil`: no event at all, since an exposure
+    /// that was not read cannot be claimed), it answered with no live grants
+    /// (no event: an address that can move nothing is the common case, and a
+    /// "nothing to worry about" line on every contact is chrome), it answered
+    /// with grants nobody could price (the caption, no figure), and it
+    /// answered with a real figure.
     ///
-    /// Every number is the approvals card's and none is recomputed here, so this card and the
-    /// approvals card can never state the same grant two ways.
+    /// Every number is the approvals card's and none is recomputed here, so
+    /// the two can never state the same grant two ways.
     private func standingContent(_ standing: AddressSpine.Standing) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Standing · now")
@@ -1837,41 +1688,37 @@ struct AddressCard: View {
                     .padding(.top, DS.Space.s1)
             }
             Text(standing.caption)
-                .dsText(.body20).foregroundStyle(DS.textTertiary)
+                .dsText(.body20).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, DS.Space.s1)
         }
         .accessibilityElement(children: .combine)
     }
 
-    /// One transfer. The verb leads and the stamped amount trails, per
-    /// `AddressHistoryRow` — and the amount is UNSIGNED here: the
-    /// verb is eight points to its left saying `Sent`, so a `−` beside it
-    /// states direction twice, and it wears no state colour because green on
-    /// an inbound transfer congratulates you for being paid back and
-    /// congratulates you identically for being dusted.
+    /// One transfer, as a list draws one: this address's face, what happened
+    /// over its day, the stamped amount trailing. The amount is UNSIGNED: the
+    /// verb beside it says `Sent`, so a minus states direction twice. It wears
+    /// no state colour, because green on an inbound transfer congratulates
+    /// you for being paid back and congratulates you identically for being
+    /// dusted.
     private func transferContent(_ transfer: AddressSpine.Transfer) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(transfer.lead)
-                    .dsText(.heading20).foregroundStyle(DS.textPrimary)
-                    .lineLimit(2)
-                    // The rename cascade (see `rename(to:)`) — each event picks
-                    // up the new name a beat after the one above it.
-                    .contentTransition(.opacity)
-                    .animation(DS.Motion.standard.delay(Double(transfer.cascadeStep) * 0.06),
-                               value: renameCascade)
-                Text(AddressSpine.meta(transfer.date, walletName: transfer.walletName))
-                    .dsText(.subhead15).foregroundStyle(DS.textTertiary)
-            }
-            Spacer(minLength: DS.Space.s2)
+        DSFeedRow(name: transfer.lead,
+                  // The rename cascade (see `rename(to:)`): each row picks up
+                  // the new name a beat after the one above it.
+                  ripple: transfer.cascadeStep,
+                  line: Text(verbatim: AddressSpine.meta(transfer.date, walletName: transfer.walletName))) {
+            AddressMark(entry: current, size: DS.Mark.row)
+                .accessibilityHidden(true)
+        } trailing: {
             if let amount = transfer.amount {
-                Text(amount)
-                    .dsText(.mono20).foregroundStyle(DS.textPrimary)
+                Text(verbatim: amount)
+                    .dsText(.price20).foregroundStyle(DS.textPrimary)
                     .monospacedDigit()
                     .lineLimit(1)
             }
         }
+        .animation(DS.Motion.standard.delay(Double(transfer.cascadeStep) * 0.06),
+                   value: renameCascade)
         .accessibilityElement(children: .combine)
     }
 
@@ -1879,7 +1726,7 @@ struct AddressCard: View {
     private func foldContent(line: String, total: Int) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
             Text(line)
-                .dsText(.subhead15).foregroundStyle(DS.textTertiary)
+                .dsText(.subhead15).foregroundStyle(DS.textSecondary)
             Spacer(minLength: DS.Space.s2)
             NavigationLink {
                 AddressHistoryScreen(entry: current)
@@ -1895,13 +1742,14 @@ struct AddressCard: View {
         }
     }
 
-    /// The oldest thing the app honestly knows — where the relationship starts.
+    /// The oldest thing the app honestly knows: where the relationship
+    /// starts, said quietly under the rows it began.
     private func rootContent(eyebrow: String, sentence: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: DS.Space.hair) {
             Text(eyebrow)
-                .dsText(.label15).foregroundStyle(DS.textTertiary)
+                .dsText(.label15).foregroundStyle(DS.textSecondary)
             Text(sentence)
-                .dsText(.body20).foregroundStyle(DS.textPrimary)
+                .dsText(.body20).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
@@ -2008,32 +1856,6 @@ struct AddressCard: View {
         return .none
     }
 
-    // MARK: - The invitation
-
-    /// WHY NAMING IS WORTH DOING, said where it applies.
-    ///
-    /// `rename(to:)`'s own header has said for a year that a name "rewrites
-    /// every transaction you've ever had with this address, all at once, and
-    /// that is the entire argument for naming anything" — and the card never
-    /// once said it to the person standing on it. It appears only while the
-    /// address is still wearing a placeholder, which is exactly when the
-    /// argument is live; once it carries a real name this would be a panel
-    /// explaining a decision already made.
-    @ViewBuilder
-    private func nameNudge(hasThings: Bool) -> some View {
-        if unnamed, !editingName {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Give them a name")
-                    .dsText(.heading20).foregroundStyle(DS.textPrimary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(DS.Space.s4)
-            .padding(.horizontal, DS.Space.s4)
-            .padding(.top, DS.Space.s6)
-            .settleIn(delay: 0.14)
-        }
-    }
-
     /// The person's free-text note on this address (2026-08-27, the
     /// address-book unification) — the one field on this card that isn't a
     /// fact the chain or the corpus supplied.
@@ -2098,7 +1920,7 @@ struct AddressCard: View {
                     .focused($noteFocused)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, DS.Space.s4)
+            .padding(.horizontal, DSRoomChassis.leadInset)
             .padding(.top, DS.Space.s6)
             .onAppear { noteDraft = current.note ?? "" }
             .onChange(of: current.note) { _, new in

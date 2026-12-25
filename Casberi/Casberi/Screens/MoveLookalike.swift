@@ -22,7 +22,9 @@ struct MoveLookalikePair: View {
         VStack(alignment: .leading, spacing: DS.Space.s3) {
             block(String(localized: "The one you pasted, a lookalike"), a, against: b, ink: DS.attentionInk, mark: DS.attentionInk)
             block(knownWords, b, against: a, ink: DS.textSecondary, mark: DS.textPrimary)
-            DSDoorRow(icon: "arrow.uturn.left", title: Text("Send to \(AddressTail.short(b)) instead"), act: sendKnown)
+            // A verb, so a reply on your side.
+            DSReplyActs(acts: [.init(String(localized: "Send to \(AddressTail.short(b)) instead"), id: "sendKnown", act: sendKnown)],
+                        largest: 1)
         }
         .accessibilityElement(children: .contain)
     }

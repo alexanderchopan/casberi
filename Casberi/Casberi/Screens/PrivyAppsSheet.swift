@@ -12,17 +12,28 @@ struct PrivyAppsSheet: View {
         let apps = store.apps.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
         DSSheetStack {
             List {
-                ForEach(apps) { app in
-                    let ref = PrivyHomeFeed.ref(app)
-                    HStack(spacing: DS.Space.s3) {
-                        PrivyAppMark(logoURL: app.logoURL)
-                        DSToggleRow(title: Text(verbatim: app.name),
-                                    detail: PrivyHomeFeed.lastUsed(app.lastActiveAt, now: .now).map { Text(verbatim: $0) },
-                                    isOn: Binding(get: { !store.hidden.contains(ref) },
-                                                  set: { store.setHidden(ref, !$0) }))
+                // One list, one bubble, as the Wallet's pages stand theirs:
+                // nameless, since the title over it already says what it is.
+                SectionPanelGroup {
+                    EmptyView()
+                } rows: {
+                    Section {
+                        ForEach(apps) { app in
+                            let ref = PrivyHomeFeed.ref(app)
+                            HStack(spacing: DS.Space.s3) {
+                                PrivyAppMark(logoURL: app.logoURL)
+                                DSToggleRow(title: Text(verbatim: app.name),
+                                            detail: PrivyHomeFeed.lastUsed(app.lastActiveAt, now: .now).map { Text(verbatim: $0) },
+                                            isOn: Binding(get: { !store.hidden.contains(ref) },
+                                                          set: { store.setHidden(ref, !$0) }))
+                            }
+                            .plainAccountRow()
+                        }
                     }
-                    .dsListRow()
                 }
+                .environment(\.feedSectionPanelFilled, SectionPanel.bubbled)
+                .environment(\.feedSectionTold, true)
+                .environment(\.feedSectionClose, true)
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)

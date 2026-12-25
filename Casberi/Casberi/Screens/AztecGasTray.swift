@@ -38,8 +38,15 @@ struct AztecGasTray: View {
                      ?? String(localized: "30 AZTEC, plus Ethereum gas"))
                     .dsText(.body20).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                DSSlabButton(title: String(localized: "Add private gas"), systemImage: "fuelpump", busy: adding,
-                             enabled: !adding && state != .arriving && !DemoMode.isActive) { add() }
+                // The tray ends on the thread's pill, at the thumb. While gas
+                // is on its way the word above says so and the pill stands
+                // down, so nothing inert is left to press.
+                if state != .arriving {
+                    DSAskButton(word: String(localized: "Add private gas")) { add() }
+                        .disabled(DemoMode.isActive)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .transition(.opacity)
+                }
                 if let failed {
                     Text(verbatim: failed).dsText(.subhead15).foregroundStyle(DS.attentionInk)
                         .fixedSize(horizontal: false, vertical: true)

@@ -39,18 +39,11 @@ struct OnItsWaySheet: View {
                 ForEach(item.steps.indices, id: \.self) { n in
                     row(n)
                 }
-                if item.trip == .address {
-                    DSDoorRow(icon: "arrow.down", label: "Open the address") {
-                        opens = true
-                        dismiss()
-                    }
-                    .padding(.top, DS.Space.s2)
-                }
-                if !notes.isEmpty || !shields.isEmpty {
-                    DSDoorRow(icon: "arrow.uturn.backward", label: "Take it back") {
-                        confirming = true
-                    }
-                    .padding(.top, DS.Space.s2)
+                // The way on is a verb, so it answers on your side.
+                let acts = replies(takes: !notes.isEmpty || !shields.isEmpty)
+                if !acts.isEmpty {
+                    DSReplyActs(acts: acts, largest: 1)
+                        .padding(.top, DS.Space.s2)
                 }
             }
         }
@@ -72,6 +65,21 @@ struct OnItsWaySheet: View {
                 if shields.isEmpty { takeBack(notes.map(\.commitment)) } else { takeBackRailgun(shields) }
             }
         }
+    }
+
+    /// Take it back gives the privacy up, so it is the quiet one.
+    private func replies(takes: Bool) -> [DSReplyActs.Act] {
+        var out: [DSReplyActs.Act] = []
+        if takes {
+            out.append(.init(String(localized: "Take it back"), id: "takeBack", quiet: true) { confirming = true })
+        }
+        if item.trip == .address {
+            out.append(.init(String(localized: "Open the address"), id: "open") {
+                opens = true
+                dismiss()
+            })
+        }
+        return out
     }
 
     private enum Phase { case done, now, ahead }

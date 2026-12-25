@@ -29,7 +29,8 @@ struct PrivyAppMark: View {
                 withAnimation(DS.Motion.standard) { logo = art }
             }
             .frame(width: DS.Mark.row, height: DS.Mark.row)
-            .clipShape(RoundedRectangle(cornerRadius: DS.Mark.row * 0.24, style: .continuous))
+            // Round, as every list's mark is at a row's size.
+            .clipShape(Circle())
             .accessibilityHidden(true)
     }
 }

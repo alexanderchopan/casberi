@@ -384,8 +384,9 @@ struct AddressesSection: View {
     }
 
     /// The resolved row: the face and the name in the list's own anatomy,
-    /// with what web3.bio knows as its line; then its doors as rows;
-    /// then the newest things the corpus already holds with it.
+    /// with what web3.bio knows as its line; then what you can do with it
+    /// as your replies; then the newest things the corpus already holds
+    /// with it.
     @ViewBuilder
     private func resolverBlock(_ hit: Resolved) -> some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -399,22 +400,12 @@ struct AddressesSection: View {
             }
             .frame(minHeight: Self.rowPitch)
             .dsListRow()
-            VStack(spacing: 0) {
-                if WalletHere.isOn, let address = hit.address {
-                    DSDoorRow(icon: "eye", title: Text("Follow \(hit.name)")) { follow(hit, address: address) }
-                }
-                // A tag found is someone to pay, saved or not:
-                // Send opens on Ethereum with the tag in To. This is the
-                // page, not a card, so nothing is closing under Move.
-                if WalletHere.isOn, YourAccountDemo.shownAddress != nil,
-                   let tag = hit.identities.first(where: { $0.kind == .zkMoney })?.body {
-                    DSDoorRow(icon: "paperplane", title: Text("Pay \(hit.name)")) {
-                        chrome.moveDraft = MoveSentence.sendDraft(to: tag, on: YourAccountOp.ethereum)
-                        chrome.moveTray = true
-                    }
-                }
-                DSDoorRow(icon: "person.crop.circle.badge.plus", label: "Add to Addresses") { add(hit) }
-            }
+            // What you can do with who was found, as your replies under the
+            // row: the likeliest last. A tag found is someone to pay, saved
+            // or not: Send opens on Ethereum with the tag in To. This is the
+            // page, not a card, so nothing is closing under Move.
+            DSReplyActs(acts: resolverActs(hit), line: true)
+                .padding(.top, DS.Space.s2)
             if !resolvedWithYou.isEmpty {
                 Text("With you").dsText(.heading20).foregroundStyle(DS.textPrimary)
                     .padding(.top, DS.Space.s3)
@@ -433,6 +424,24 @@ struct AddressesSection: View {
         }
     }
 
+    /// The found row's replies: keep it, then follow it or pay it, the
+    /// likeliest last.
+    private func resolverActs(_ hit: Resolved) -> [DSReplyActs.Act] {
+        var out: [DSReplyActs.Act] = [
+            .init(String(localized: "Add to Addresses"), id: "add") { add(hit) },
+        ]
+        if WalletHere.isOn, let address = hit.address {
+            out.append(.init(String(localized: "Follow \(hit.name)"), id: "follow") { follow(hit, address: address) })
+        }
+        if WalletHere.isOn, YourAccountDemo.shownAddress != nil,
+           let tag = hit.identities.first(where: { $0.kind == .zkMoney })?.body {
+            out.append(.init(String(localized: "Pay \(hit.name)"), id: "pay") {
+                chrome.moveDraft = MoveSentence.sendDraft(to: tag, on: YourAccountOp.ethereum)
+                chrome.moveTray = true
+            })
+        }
+        return out
+    }
     /// Follow, from the search — the same choke point every door funnels
     /// through (`WalletStore.outcome(ofAdding:)`), worded as a social
     /// profile's door words it: the cap still NAMES the wallet.
@@ -800,8 +809,8 @@ private struct PairFace: View {
 }
 
 /// The "Same person?" sheet: the two faces, where each lives, the model's
-/// line when the phone gave one, and the two answers as rows. Yes is
-/// a verified edge you made; No is remembered forever for the pair.
+/// line when the phone gave one, and the two answers as your replies. Yes
+/// is a verified edge you made; No is remembered forever for the pair.
 private struct SamePersonSheet: View {
     let a: Contact
     let b: Contact
@@ -817,14 +826,17 @@ private struct SamePersonSheet: View {
         // through beneath it (measured on the sim, 2026-09-25).
         ScrollView {
         VStack(alignment: .leading, spacing: DS.Space.s6) {
-            HStack(spacing: DS.Space.s4) {
-                ContactFace(contact: a, size: DS.Face.profile)
-                ContactFace(contact: b, size: DS.Face.profile)
+            // From the left, as every sheet about one thing leads: the two
+            // faces on a line, the question under them, the answers as your
+            // replies at the foot.
+            HStack(spacing: DS.Space.s3) {
+                ContactFace(contact: a, size: DS.Face.shelf)
+                ContactFace(contact: b, size: DS.Face.shelf)
             }
-            .frame(maxWidth: .infinity)
             .padding(.top, DS.Space.s6)
             VStack(alignment: .leading, spacing: DS.Space.s1) {
                 Text("Same person?").dsText(.heading24).foregroundStyle(DS.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
                 // Each side says WHERE it is ("Nils on Bluesky and Nils on
                 // Farcaster"): two bare names were the same word twice.
                 Text("\(whereA) and \(whereB)")
@@ -835,12 +847,13 @@ private struct SamePersonSheet: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            VStack(spacing: DS.Space.s1) {
-                DSDoorRow(icon: "checkmark.circle", label: "Yes, same person", act: yes)
-                DSDoorRow(icon: "xmark.circle", label: "No", act: no)
-            }
+            // No is the quiet one; Yes stands last, nearest the thumb.
+            DSReplyActs(acts: [
+                .init(String(localized: "No"), id: "no", quiet: true, act: no),
+                .init(String(localized: "Yes, same person"), id: "yes", act: yes),
+            ], largest: 1)
         }
-        .padding(.horizontal, DS.Space.s4)
+        .padding(.horizontal, DSRoomChassis.leadInset)
         .padding(.bottom, DS.Space.s8)
         .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -989,11 +1002,11 @@ struct ContactFace: View {
 
 // MARK: - The sheet (section 1: identities as doors)
 
-/// One contact: face, name, then every address as a row
-/// with no section word above them (user, 2026-09-25) — each a door where the
-/// app has one (the address card, the person's room, a profile page, a feed),
-/// each line saying HOW the app knows it: verified, you confirmed, from their
-/// contact card. "With you" (the things across the corpus) is the next pass.
+/// One contact, in a page's shape: the page's name, the person on the
+/// opening card, what you can do as your replies, then every address as a
+/// row in one bubble with no section word above them, each a door where the
+/// app has one (the address card, a profile page, a feed). Under them, what
+/// the corpus holds with this person, in bubbles of its own.
 struct ContactSheet: View {
     /// Inside a sheet's stack the next step pushes.
     @Environment(\.dsInSheetStack) private var inSheetStack
@@ -1021,7 +1034,7 @@ struct ContactSheet: View {
     /// How many "With you" rows are asked for; `Show older` raises it.
     @State private var withYouLimit = 20
     @State private var openedThing: Thing?
-    /// The card's reachable facts (a phone, a mailbox) for the dial — read
+    /// The card's reachable facts (a phone, a mailbox) for the replies — read
     /// off the Contacts thing in `.task`, never in the body.
     @State private var cardPhone: String?
     @State private var cardEmail: String?
@@ -1100,129 +1113,10 @@ struct ContactSheet: View {
     private var stackContent: some View {
         Group {
             ScrollView {
-                VStack(alignment: .leading, spacing: DS.Space.s6) {
-                    VStack(spacing: DS.Space.s3) {
-                        // Enters at the row's size and grows to its own —
-                        // `AddressReveal`'s hero, for its stated reason: the
-                        // zoom transition is out for sheets, and a
-                        // scale is the part of the flight that can be claimed
-                        // honestly from here.
-                        ContactFace(contact: contact, size: DS.Face.profile)
-                            .addressHeroArrival(size: DS.Face.profile)
-                        Text(contact.name)
-                            .dsText(.heading24)
-                            .foregroundStyle(DS.textPrimary)
-                            .multilineTextAlignment(.center)
-                        // No kind word under the name (user, 2026-09-25: "what
-                        // does that even mean … his smart account presumably is
-                        // in the list as wallet"): the kind shapes the face and
-                        // the wallet row's own card says what the address is.
-                        // No company or role either (user, same day: "that's
-                        // meaningless") — they are searched, never drawn.
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, DS.Space.s6)
-
-                    // The dial (2026-09-25): how to REACH them, as the thing
-                    // sheet's own discs — Messages and Mail through the
-                    // system composers (the one sanctioned write, the person
-                    // taps Send), Copy where they have exactly one address.
-                    // Drawn only where a disc can act: no phone, no
-                    // Message; the simulator has no Messages at all.
-                    if !dial.isEmpty {
-                        HStack(alignment: .top, spacing: DS.Space.s4 + 2) {
-                            ForEach(dial, id: \.label) { disc in
-                                Button(action: disc.act) {
-                                    // No backing: the glyph pink, the
-                                    // word white, as every door row's.
-                                    VStack(spacing: DS.Space.s1) {
-                                        Image(systemName: copied == disc.label ? "checkmark" : disc.icon)
-                                            .dsGlyph(.title, weight: .regular)
-                                            .foregroundStyle(DS.brandInk)
-                                            .dsSymbolSwap(copied == disc.label ? "checkmark" : disc.icon)
-                                            .frame(width: 52, height: 36)
-                                        Text(disc.label)
-                                            .dsText(.label15)
-                                            .foregroundStyle(DS.textPrimary)
-                                    }
-                                }
-                                .buttonStyle(PressSpring())
-                            }
-                        }
-                        .frame(maxWidth: .infinity)
-                    }
-
-                    // No section word (user, 2026-09-25: "you can't say
-                    // 'identities' … doesn't even need a section descriptor"):
-                    // the rows are the addresses, under the name.
-                    VStack(spacing: 0) {
-                        ForEach(contact.identities, id: \.key) { identity in
-                            // A biller's "address" is a merchant's name, which
-                            // the heading already says: it draws what it bills
-                            // instead.
-                            if identity.kind == .biller {
-                                if let biller = BillersSource.byKey[identity.key] {
-                                    BillerFacts(biller: biller)
-                                }
-                            } else {
-                                identityRow(identity)
-                            }
-                        }
-                    }
-                    if !waiting.isEmpty {
-                        SheetCard(name: String(localized: "Replied to you")) {
-                            VStack(spacing: 0) {
-                                ForEach(waiting) { row in withYouRow(row) }
-                            }
-                        }
-                    }
-                    if !withYou.isEmpty {
-                        SheetCard(name: String(localized: "With you")) {
-                            VStack(spacing: 0) {
-                                ForEach(withYou) { row in withYouRow(row) }
-                                // The door the spec named and the first pass
-                                // left out: a full list stops at its cap and
-                                // says so, never silently.
-                                if withYou.count >= withYouLimit {
-                                    DSDoorRow(icon: "clock.arrow.circlepath", label: "Show older") {
-                                        withYouLimit += 80
-                                        let shown = Set(waiting.map(\.id))
-                                        withYou = Self.things(for: contact, context: modelContext, limit: withYouLimit)
-                                            .filter { !shown.contains($0.id) }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    // RENAME (2026-09-25) — the one verb the sheet lacked. A
-                    // wallet's name goes in the wallet book and retitles its
-                    // transfers; anything else the person names is a
-                    // `ContactBook` save. A card's name is Apple's to change,
-                    // so a card-led contact draws no row.
-                    // **PAY.** A contact with a zk.money tag is
-                    // someone to pay: the verb leads the card's rows, and the
-                    // tag's own row opens the same Send.
-                    if let tag = contact.identities.first(where: { $0.kind == .zkMoney }), let pay = door(for: tag) {
-                        DSDoorRow(icon: "paperplane", label: "Pay") { pay() }
-                    }
-                    if contact.lead.kind != .contact {
-                        DSDoorRow(icon: "character.cursor.ibeam", label: "Rename") {
-                            draft = contact.isUnnamed ? "" : contact.name
-                            renaming = true
-                        }
-                    }
-                    // REMOVE (user: "there doesn't seem to be a way
-                    // to remove a contact"): every contact on the list, however
-                    // it got there. Its wallets and saved names go, and a card
-                    // or a follow that still feeds it keeps it off the list;
-                    // Unfollow stays its own door.
-                    if ContactIndexSources.isListed(contact) {
-                        DSDoorRow(icon: "minus.circle", label: "Remove from Contacts", role: .destructive) {
-                            removing = true
-                        }
-                    }
+                VStack(alignment: .leading, spacing: 0) {
+                    head
+                    lists
                 }
-                .padding(.horizontal, DS.Space.s4)
                 .padding(.bottom, DS.Space.s8)
             }
             .dsPageBackground()
@@ -1283,6 +1177,92 @@ struct ContactSheet: View {
                 pushedPage(door).dsSheetStep()
             }
         }
+    }
+
+    /// The page's name, the person on the opening card, and what you can do
+    /// with them. Its own builder, so the sheet's body stays quick to check.
+    @ViewBuilder
+    private var head: some View {
+        // The page's name, then the person on the opening card,
+        // the mark and the name from the left. No kind word under
+        // the name: the kind shapes the face, and a wallet row's
+        // own card says what the address is. No company or role
+        // either: they are searched, never drawn.
+        DSRoomTitleRow(title: String(localized: "Contacts"), pick: contact.name)
+            .padding(.horizontal, DSRoomChassis.inset)
+            .padding(.top, DS.Space.s4)
+        DSOpening {
+            HStack(spacing: DS.Space.s3) {
+                // Enters at the row's size and grows to its own:
+                // a sheet cannot fly the face from its row, and a
+                // scale is the part of that flight it can claim.
+                ContactFace(contact: contact, size: DS.Face.shelf)
+                    .addressHeroArrival(size: DS.Face.shelf)
+                Text(contact.name)
+                    .dsText(.heading24)
+                    .foregroundStyle(DS.textPrimary)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityAddTraits(.isHeader)
+            }
+        }
+        .padding(.horizontal, HomeSlipPaper.margin)
+        .padding(.top, DS.Space.s3)
+
+        // What you can do with them, as your replies under the
+        // card. Only what can act is drawn: no phone, no Message.
+        let acts = replies
+        if !acts.isEmpty {
+            DSReplyActs(acts: acts, line: true)
+                .padding(.horizontal, DSRoomChassis.inset)
+                .padding(.top, DSRoomChassis.leadGap)
+        }
+    }
+
+    /// Their addresses, then what the corpus holds with them, each list in
+    /// one bubble.
+    private var lists: some View {
+        VStack(alignment: .leading, spacing: DS.Space.s6) {
+            // A biller's "address" is a merchant's name, which
+            // the card already says: it draws what it bills
+            // instead, and its own reply under that.
+            ForEach(contact.identities.filter { $0.kind == .biller }, id: \.key) { identity in
+                if let biller = BillersSource.byKey[identity.key] {
+                    BillerFacts(biller: biller)
+                }
+            }
+            // No section word: the rows are their addresses, in
+            // one bubble under the card.
+            let reached = contact.identities.filter { $0.kind != .biller }
+            if !reached.isEmpty {
+                bubble {
+                    ForEach(reached, id: \.key) { identity in identityRow(identity) }
+                }
+            }
+            if !waiting.isEmpty {
+                section(String(localized: "Replied to you")) {
+                    ForEach(waiting) { row in withYouRow(row) }
+                }
+            }
+            if !withYou.isEmpty {
+                section(String(localized: "With you")) {
+                    ForEach(withYou) { row in withYouRow(row) }
+                    // A full list stops at its cap and says so,
+                    // never silently: the way to the rest is the
+                    // list's last row, not a verb about them.
+                    if withYou.count >= withYouLimit {
+                        DSMoreRow(title: Text("Show older"), opens: false) {
+                            withYouLimit += 80
+                            let shown = Set(waiting.map(\.id))
+                            withYou = Self.things(for: contact, context: modelContext, limit: withYouLimit)
+                                .filter { !shown.contains($0.id) }
+                        }
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, DSRoomChassis.rowInset)
+        .padding(.top, DS.Space.s6)
     }
 
     /// Its own builder: inline, the sheet's body no longer type-checked.
@@ -1368,15 +1348,9 @@ struct ContactSheet: View {
         }
     }
 
-    // MARK: - The dial, and Rename
+    // MARK: - Reaching them, and Rename
 
-    private struct Disc {
-        let icon: String
-        let label: String
-        let act: () -> Void
-    }
-
-    /// The mailbox a Mail disc addresses: the card's, else a mail identity.
+    /// The mailbox the Mail reply addresses: the card's, else a mail identity.
     private var mailAddress: String? {
         cardEmail ?? contact.identities.first { $0.kind == .email }?.body
     }
@@ -1384,8 +1358,8 @@ struct ContactSheet: View {
     /// **SEND, FROM A PERSON.** The one address Send may open on:
     /// a contact with exactly one wallet, a 0x address Move can send to, that
     /// the book does not know as a contract or a key, with an account here to
-    /// send from. Two wallets is a choice this disc cannot make, so each keeps
-    /// its own page and the disc is not drawn.
+    /// send from. Two wallets is a choice this reply cannot make, so each keeps
+    /// its own page and the reply is not drawn.
     private var sendAddress: String? {
         let wallets = contact.identities.filter { $0.kind == .wallet }
         guard raisesMove, wallets.count == 1, let body = wallets.first?.body, Self.sendable(body) else { return nil }
@@ -1406,28 +1380,86 @@ struct ContactSheet: View {
         dismiss()
     }
 
-    private var dial: [Disc] {
-        var out: [Disc] = []
+    /// **WHAT YOU CAN DO WITH THEM IS ON YOUR SIDE.** One run of replies
+    /// under the card, the likeliest last: the two that change the book are
+    /// the quiet ones, furthest from the thumb; then how to reach them
+    /// (Messages and Mail through the system composers, the one sanctioned
+    /// write, where the person taps Send; Copy where they have exactly one
+    /// address); then the money, Send and Pay. A reply is drawn only where it
+    /// can act: no phone, no Message; the simulator has no Messages at all.
+    private var replies: [DSReplyActs.Act] {
+        var out: [DSReplyActs.Act] = []
+        // Every contact on the list can leave it, however it got there. Its
+        // wallets and saved names go; a card or a follow that still feeds it
+        // keeps it off the list.
+        if ContactIndexSources.isListed(contact) {
+            out.append(.init(String(localized: "Remove from Contacts"), id: "remove", quiet: true) {
+                removing = true
+            })
+        }
+        // A wallet's name goes in the wallet book and retitles its transfers;
+        // anything else the person names is a `ContactBook` save. A card's
+        // name is Apple's to change, so a card-led contact draws none.
+        if contact.lead.kind != .contact {
+            out.append(.init(String(localized: "Rename"), id: "rename", quiet: true) {
+                draft = contact.isUnnamed ? "" : contact.name
+                renaming = true
+            })
+        }
+        let wallets = contact.identities.filter { $0.kind == .wallet }
+        if wallets.count == 1, let one = wallets.first {
+            // The copy is felt and says so in its own word for a beat.
+            out.append(.init(copied == Self.copyReply ? String(localized: "Copied") : String(localized: "Copy"),
+                             id: Self.copyReply) {
+                copy(one.body, key: Self.copyReply)
+            })
+        }
+        if MessageCompose.canMail, mailAddress != nil {
+            out.append(.init(String(localized: "Mail"), id: "mail") { composer = .mail })
+        }
+        if MessageCompose.canText, cardPhone != nil {
+            out.append(.init(String(localized: "Message"), id: "message") { composer = .messages })
+        }
         if let to = sendAddress {
             // Move rises once the card has gone, as Pay's does (`onDisappear`).
-            out.append(Disc(icon: "arrow.up", label: String(localized: "Send")) {
+            out.append(.init(String(localized: "Send"), id: "send") {
                 sending = to
                 dismiss()
             })
         }
-        if MessageCompose.canText, cardPhone != nil {
-            out.append(Disc(icon: "message", label: String(localized: "Message")) { composer = .messages })
-        }
-        if MessageCompose.canMail, mailAddress != nil {
-            out.append(Disc(icon: "envelope", label: String(localized: "Mail")) { composer = .mail })
-        }
-        let wallets = contact.identities.filter { $0.kind == .wallet }
-        if wallets.count == 1, let one = wallets.first {
-            out.append(Disc(icon: "doc.on.doc", label: String(localized: "Copy")) {
-                copy(one.body, key: String(localized: "Copy"))
-            })
+        // A contact with a zk.money tag is someone to pay: the likeliest
+        // thing to do here, so it stands last; the tag's own row opens the
+        // same Send.
+        if let tag = contact.identities.first(where: { $0.kind == .zkMoney }), let pay = door(for: tag) {
+            out.append(.init(String(localized: "Pay"), id: "pay") { pay() })
         }
         return out
+    }
+
+    /// The Copy reply's key in `copied`, apart from every identity row's.
+    private static let copyReply = "reply:copy"
+
+    /// A section's name at the left edge, its rows in one bubble under it.
+    private func section<Rows: View>(_ name: String, @ViewBuilder _ rows: () -> Rows) -> some View {
+        VStack(alignment: .leading, spacing: DS.Space.s2) {
+            Text(verbatim: name)
+                .dsText(.heading24)
+                .foregroundStyle(DS.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+            bubble(rows)
+        }
+    }
+
+    /// Rows that do not run by date stand in one bubble, on the opening
+    /// card's edge and in its grey: the words keep the page's column and the
+    /// bubble reaches past it.
+    private func bubble<Rows: View>(@ViewBuilder _ rows: () -> Rows) -> some View {
+        VStack(alignment: .leading, spacing: 0) { rows() }
+            .padding(.horizontal, DS.Space.s4)
+            .padding(.vertical, DS.Space.s2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(HomeLensStack.front, in: HomeLensStack.shape)
+            .padding(.horizontal, -DS.Space.s4)
     }
 
     /// The card's first phone and mailbox, off its facts — one fetch by the

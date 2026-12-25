@@ -288,7 +288,7 @@ use "$HOLD" 'return DSPushRow(title: Text(verbatim: ask.title), subtitle: line(a
 use "$HOLD" 'return Text("Take it back").foregroundStyle(DS.destructiveInk)' "Take it back is no longer a word in the row's line"
 awk '/guard !working else \{ return \}/{getline; print}' "$HOLD" | grep -q 'confirming = ask' || { echo "✗ Take it back opens without the dialog"; exit 1; }
 # A deposit still being checked: Take it back on its steps sheet, behind the dialog.
-use "Casberi/Casberi/Screens/OnItsWaySheet.swift" 'DSDoorRow(icon: "arrow.uturn.backward", label: "Take it back") {' "a deposit being checked can no longer be taken back"
+use "Casberi/Casberi/Screens/OnItsWaySheet.swift" 'out.append(.init(String(localized: "Take it back"), id: "takeBack", quiet: true) { confirming = true })' "a deposit being checked can no longer be taken back"
 use "Casberi/Casberi/Screens/OnItsWaySheet.swift" 'if shields.isEmpty { takeBack(notes.map(\.commitment)) } else { takeBackRailgun(shields) }' "Take it back on the steps sheet takes nothing back"
 use "$HOLD" 'commitments: notes.map(\.commitment))' "a waiting row's steps sheet is not handed its notes"
 use "$ENGJS" 'const r = await s.prepareRageQuit({ commitment: note.commitment });' "the engine no longer proves a ragequit"

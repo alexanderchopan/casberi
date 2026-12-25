@@ -66,7 +66,9 @@ struct PhotoViewer: View {
                 .multilineTextAlignment(.center)
             }
         }
-        .overlay(alignment: .topTrailing) { closeButton }
+        // The way out stands at the foot's leading edge, where every page's
+        // does, in the thumb's reach: nothing is left at the top of a screen.
+        .overlay(alignment: .bottomLeading) { closeButton }
         .task { await load() }
     }
 

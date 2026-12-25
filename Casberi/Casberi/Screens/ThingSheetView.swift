@@ -718,7 +718,7 @@ struct ThingSheetView: View {
                     // the box — a screenshot cropped from its top, as the picture
                     // grid crops one — a tap or the corner key to see it
                     // whole, the tiles, then what was found in it.
-                    // THE CENTRED HEAD: the app's mark, the name,
+                    // The head, from the left: the app's mark, the name,
                     // the title's line half with the day; the tiles;
                     // then the picture at the box's size under them.
                     shotFrame
@@ -731,12 +731,12 @@ struct ThingSheetView: View {
                     // A PURCHASE takes the money sheet's shape:
                     // the merchant leads, the amount is the head rung.
                     if purchaseReading.archetype != .watch {
-                        // THE CENTRED HEAD: the app's mark, the
+                        // The head, from the left: the app's mark, the
                         // merchant, the app with the day; the tiles; the
                         // receipt at the box's size under them.
                         SheetPartyHead(name: purchaseReading.subject, day: thing.capturedAt,
-                                       line: BridgeCatalog.seatName(forSource: thing.source), centered: true) {
-                            BridgeIcon(name: thing.source, size: DS.Face.sheet, circular: true)
+                                       line: BridgeCatalog.seatName(forSource: thing.source)) {
+                            BridgeIcon(name: thing.source, size: DS.Face.shelf, circular: true)
                         }
                             .padding(.top, onBack == nil ? DS.Space.s6 : DS.Space.s4)
                             .settleIn(delay: 0.06)
@@ -786,7 +786,7 @@ struct ThingSheetView: View {
                             .padding(.top, onBack == nil ? DS.Space.s6 : DS.Space.s4)
                             .settleIn(delay: 0.06)
                     } else {
-                    // THE CENTRED HEAD: the app's mark, the item's
+                    // The head, from the left: the app's mark, the item's
                     // name, the app with the day; the tiles; the status at the
                     // box's size under them.
                     SheetPartyHead(name: workHead.title ?? workMoneyTitle ?? workReading.subject,
@@ -843,12 +843,12 @@ struct ThingSheetView: View {
                     // name and symbol and takes the head rung.
                     // In the room's frame: the asset is the
                     // title; the content boxes the price and seats the tiles.
-                    // THE CENTRED HEAD: the asset's mark, its
+                    // The head, from the left: the asset's mark, its
                     // name, the app with the day; the content boxes the price
                     // and seats the tiles.
                     SheetPartyHead(name: Self.chartParts(thing.title).name, day: thing.capturedAt,
-                                   line: BridgeCatalog.seatName(forSource: thing.source), centered: true) {
-                        AssetMark(name: Self.chartParts(thing.title).name, size: DS.Face.sheet)
+                                   line: BridgeCatalog.seatName(forSource: thing.source)) {
+                        AssetMark(name: Self.chartParts(thing.title).name, size: DS.Face.shelf)
                     }
                         .padding(.top, onBack == nil ? DS.Space.s6 : DS.Space.s4)
                         .settleIn(delay: 0.06)
@@ -863,7 +863,7 @@ struct ThingSheetView: View {
                           let start = momentStart {
                     // AN EVENT AS A SLICE OF ITS DAY: the title a
                     // room's, the box the hours around it, the tiles, the facts.
-                    // THE CENTRED HEAD: the calendar's mark, the
+                    // The head, from the left: the calendar's mark, the
                     // event's name, where it is from; the hours around it
                     // under the head at the box's height; the tiles.
                     SheetPartyHead(name: TitleSeam.split(thing.title).name, day: nil,
@@ -897,17 +897,13 @@ struct ThingSheetView: View {
                     // A workout's distance is its box's figure, so the
                     // title keeps the sport alone ("Swim", not "Swim ·
                     // 1,200 m" over "1.20 km", sheet sweep 2026-10-16).
-                    // THE CENTRED HEAD: where it is from, its
+                    // The head, from the left: where it is from, its
                     // name, then the clock in the middle, then the tiles.
                     SheetPartyHead(name: MomentSheetBlock.title(TitleSeam.split(thing.title).name,
                                                                 facts: thing.factList),
-                                   // A chain's deadline is the Wallet's: centred.
-                                   day: nil, line: momentSourceLine, centered: isWalletMoment) {
-                        if isWalletMoment {
-                            BridgeIcon(name: thing.source, size: DS.Face.sheet, circular: true)
-                        } else {
-                            BridgeIcon(name: thing.source, size: DS.Face.row, circular: true)
-                        }
+                                   day: nil, line: momentSourceLine) {
+                        BridgeIcon(name: thing.source, size: isWalletMoment ? DS.Face.shelf : DS.Face.row,
+                                   circular: true)
                     }
                         .padding(.top, onBack == nil ? DS.Space.s6 : DS.Space.s4)
                         .settleIn(delay: 0.06)
@@ -918,8 +914,7 @@ struct ThingSheetView: View {
                                          isReminder: thing.kind == .reminder || isWalletMoment,
                                          facts: momentFacts, part: .box,
                                          dueWord: thing.source == "CardPointers" ? .ends
-                                            : isWalletMoment ? .on : .due,
-                                         centered: isWalletMoment)
+                                            : isWalletMoment ? .on : .due)
                             .padding(.horizontal, DSRoomChassis.leadInset)
                             .padding(.top, DSRoomChassis.leadGap)
                             .settleIn(delay: 0.08)
@@ -1815,12 +1810,12 @@ struct ThingSheetView: View {
     private func newsFrame<Detail: View>(title: String, label: String, urgent: Bool,
                                          headline: String,
                                          @ViewBuilder detail: () -> Detail) -> some View {
-        // THE CENTRED HEAD: the reviewer's mark, the chain or
+        // The head, from the left: the reviewer's mark, the chain or
         // the wallet, the reviewer with the day; the tiles; the news at the
         // box's size under them.
         SheetPartyHead(name: title, day: thing.capturedAt,
-                       line: BridgeCatalog.seatName(forSource: thing.source), centered: true) {
-            BridgeIcon(name: thing.source, size: DS.Face.sheet, circular: true)
+                       line: BridgeCatalog.seatName(forSource: thing.source)) {
+            BridgeIcon(name: thing.source, size: DS.Face.shelf, circular: true)
         }
             .padding(.top, DS.Space.s6)
         ReviewNewsBox(label: label, urgent: urgent,
@@ -1888,7 +1883,7 @@ struct ThingSheetView: View {
                 // then the tiles, then the words after the first line.
                 let body = tickedBody ?? NoteSheetSource.prose(for: thing).text
                 let split = Self.keptTitleLine(Self.entrySplit(body), kept: false)
-                // THE CENTRED HEAD: the app's mark, the entry's
+                // The head, from the left: the app's mark, the entry's
                 // first line, the app with the day; the dial; the entry's
                 // box under it.
                 SheetPartyHead(name: split.first ?? TitleSeam.name(thing.title), day: thing.capturedAt,
@@ -1919,7 +1914,7 @@ struct ThingSheetView: View {
                         .padding(.horizontal, DS.Space.s4)
                         .padding(.bottom, DS.Space.s6)
                 }
-                SheetPartyHead(name: thing.source, day: thing.capturedAt, line: entryLine, centered: true,
+                SheetPartyHead(name: thing.source, day: thing.capturedAt, line: entryLine,
                                onFace: Corpus.earnsRoom(thing.source) ? openSourceRoom : nil) {
                     BridgeIcon(name: thing.source, size: DS.Face.shelf, circular: true,
                                symbol: BridgeIcon.noteSymbol(for: thing))
@@ -3525,7 +3520,7 @@ struct ThingSheetView: View {
         // A file's name is whole ("Contract — joinery.pdf"): its dash is the
         // file's own, never the title seam. A row with nothing but its title
         // puts the title in the box and names its app here (the sweep's P10).
-        // THE CENTRED HEAD: the app's mark (a contact's face),
+        // The head, from the left: the app's mark (a contact's face),
         // the name, the app and the day; then the tiles; then what the box
         // drew — its picture, its statement, its words — under them.
         SheetPartyHead(name: ThingSheetBox.frameTitle(thing), day: thing.capturedAt,
@@ -3873,7 +3868,7 @@ struct ThingSheetView: View {
     @ViewBuilder
     private var mailFrame: some View {
         let sender = Self.mailSender(thing)
-        // THE CENTRED HEAD: the sender, then the tiles, then
+        // The head, from the left: the sender, then the tiles, then
         // the subject and the message.
         SheetPartyHead(name: sender.map { SenderInitial.displayName(of: $0) } ?? thing.source,
                        day: thing.capturedAt,
@@ -3907,7 +3902,7 @@ struct ThingSheetView: View {
     /// words.
     @ViewBuilder
     private var articleFrame: some View {
-        // THE CENTRED HEAD: the publication, then the tiles,
+        // The head, from the left: the publication, then the tiles,
         // then the picture, the headline and the words.
         // THE NAME IS THE THING: the headline leads, the
         // publication is its line; the box under the tiles is the picture.

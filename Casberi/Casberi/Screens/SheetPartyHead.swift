@@ -14,18 +14,13 @@ struct SheetPartyHead<Face: View>: View {
     let line: String?
     /// The clock beside the day; off where the day is the fact.
     var clock: Bool = true
-    /// **MONEY IS CENTRED, READING IS LEFT (amends the centred head).** A
-    /// purchase, a chart and a review keep the centred head the money sheets
-    /// wear; everything read in the Feed leads from the rows' left edge, as a
-    /// post, a song and a video already do.
-    var centered: Bool = false
     /// The face's door, where it has one (a person's profile, a room).
     var onFace: (() -> Void)? = nil
     @ViewBuilder let face: () -> Face
 
-    var body: some View {
-        if centered { centredBody } else { leadingBody }
-    }
+    /// Every sheet's head leads from the rows' left edge; the centred head
+    /// a purchase, a chart and a review wore is gone.
+    var body: some View { leadingBody }
 
     /// The face at the row's size beside what it is and when; the name
     /// under them at the title rung, whole, on the rows' left edge.
@@ -80,29 +75,6 @@ struct SheetPartyHead<Face: View>: View {
             }
         }
         .lineLimit(1)
-    }
-
-    /// **CENTRED, THREE THINGS (user: "give mail, post, event,
-    /// contact and the other thing sheets the same centred head").** The
-    /// face at `DS.Face.sheet`, the name at the head rung, one grey line —
-    /// what it is and when, the day in the divider's ink with the clock
-    /// beside it — as the money sheet's head stands. The title row
-    /// and the box that stood over every other kind said the name twice.
-    private var centredBody: some View {
-        VStack(spacing: DS.Space.s3) {
-            faceDoor
-            VStack(spacing: DS.Space.s1) {
-            Text(verbatim: name)
-                .dsText(.heading20).foregroundStyle(DS.textPrimary)
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-            if line?.isEmpty == false || day != nil {
-                lineRow
-            }
-            }
-        }
-        .padding(.horizontal, DSRoomChassis.leadInset)
-        .frame(maxWidth: .infinity)
     }
 }
 

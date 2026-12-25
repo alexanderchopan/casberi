@@ -221,23 +221,23 @@ struct WalletConnectPickerSheet: View {
 
     // MARK: - Acting
 
-    private var addButton: some View {
-        let plan = self.plan
+    /// The tray ends on the thread's pill, and it stands only once there is
+    /// something to add: with nothing picked the title already asks, and a
+    /// pill that cannot act would be a dead control.
+    @ViewBuilder private var addButton: some View {
         let n = picked.count
-        // With no room at all there is nothing to add, so the button stops
-        // pretending to be one rather than sitting there permanently inert.
+        // With no room at all there is nothing to add, so the pill closes
+        // the tray instead.
         let closing = plan.selectionCeiling == 0
-        return DSSlabButton(
-            title: closing ? String(localized: "Done")
-                           : (n == 0 ? (mode == .watch ? String(localized: "Pick what to follow")
-                                                       : String(localized: "Pick what to save"))
-                                     : (mode == .watch ? String(localized: "Follow \(n)")
-                                                       : String(localized: "Save \(n)"))),
-            enabled: n > 0 || closing
-        ) {
-            if closing { dismiss() } else if mode == .watch { watchPicked() } else { namePicked() }
+        if n > 0 || closing {
+            DSAskButton(word: closing ? String(localized: "Done")
+                                      : (mode == .watch ? String(localized: "Follow \(n)")
+                                                        : String(localized: "Save \(n)"))) {
+                if closing { dismiss() } else if mode == .watch { watchPicked() } else { namePicked() }
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .transition(.opacity)
         }
-        .armedPop(n > 0 || closing)
     }
 
     /// The book's landing: a NAME per pick, nothing else. The name
