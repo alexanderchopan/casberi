@@ -108,38 +108,6 @@ extension AddressBook.Entry {
 }
 
 
-/// Where a book row's tap can go — ONE presentation per screen.
-///
-/// A route rather than three `.sheet` modifiers, for the reason FeedScreen
-/// learned the hard way and this file's own callers have re-learned twice:
-/// sibling `.sheet`s on one screen start silently self-dismissing each other's
-/// first tap. Shared between the manager and the group screen so both offer
-/// the same three doors and neither grows a fourth of its own.
-enum AddressBookSheetRoute: Identifiable {
-    case entry(AddressBook.Entry)
-    /// The filing sheet.
-    case move(AddressBook.Entry)
-    case newGroup
-    /// What a settled WalletConnect session handed over, on its way to the
-    /// picker (2026-08-13). Routed through this enum rather than
-    /// hung off the manager as a fourth `.sheet` for the reason above.
-    case connectPicker([WalletConnectBridge.ConnectedAccount])
-
-    /// Spelled out rather than computed off the payload, so two cases can
-    /// never collide on an address whose key happens to read like a sentinel.
-    var id: String {
-        switch self {
-        case .entry(let e):  return "entry:" + e.id
-        case .move(let e):   return "move:" + e.id
-        case .newGroup:      return "newGroup"
-        // Keyed by the addresses themselves: connecting the same wallet twice
-        // is the same sheet, and a fresh identity would re-present it over
-        // itself mid-dismiss.
-        case .connectPicker(let a): return "connect:" + a.map(\.address).joined(separator: ",")
-        }
-    }
-}
-
 /// What an address IS, as a mark. A wallet is a WHO — it wears the same
 /// identicon face the watched wallets and transfer stages use, so the same
 /// address looks the same everywhere. Everything else is machinery and wears a

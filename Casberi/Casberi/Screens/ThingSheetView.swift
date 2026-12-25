@@ -205,8 +205,6 @@ struct ThingSheetView: View {
     /// The event's day around it: this event and its neighbours
     /// in a four-hour window, read on the sheet's task.
     @State private var dayBlocks: [EventDaySlice.Block] = []
-    /// More from this artist or channel, read on the task.
-    @State private var mediaMore: [Thing] = []
     /// A song's or an episode's cover colour, the sheet's ground.
     @State private var mediaGround: Color?
     /// Mirrors `MoneyActivityDriver.isTracking` for this record, so the control
@@ -452,15 +450,8 @@ struct ThingSheetView: View {
                 // title block would have been, so every shape ahead of it in
                 // the chain below still wins, and the content view is told to
                 // leave the picture to the head.
-                // MEDIA — a track, a video, an episode; it wins over
-                // the article head, which a video with a stored description met.
-                // A saved TikTok or a reel stands at its own 9:16.
-                let verticalHead: Bool = MediaSheetLead.isVertical(thing)
-                    && moneyReceipt == nil && !framedShot
-                let mediaHead: Bool = (MediaSheetBox.isMedia(thing) && ThingChart.kind(for: thing) == nil
-                    && moneyReceipt == nil && !framedShot) || verticalHead
                 let chartHead: Bool = ThingChart.kind(for: thing) != nil
-                let readsAsArticle: Bool = !mediaHead && ThingContentView.readsAsArticle(thing)
+                let readsAsArticle: Bool = ThingContentView.readsAsArticle(thing)
                     && moneyReceipt == nil && !framedShot
                 let ownShape: Bool = purchaseReading != nil || workReading != nil
                 let ownReading: Bool = l2beatShape != nil
@@ -486,10 +477,10 @@ struct ThingSheetView: View {
                     || drawsFramedCheck || l2beatShape != nil || walletbeatShape != nil
                     || noteShape != nil
                 let boxedByHead: Bool = chartHead || mailHead || momentHead
-                    || mediaHead || articleHead
+                    || articleHead
                 let plainHead: Bool = !boxedByShape && !boxedByHead
                 let ownHead: Bool = articleHead || framedShot || moneyReceipt != nil
-                    || mediaHead || chartHead
+                    || chartHead
                     || workReading != nil
                     || (purchaseReading.map { $0.archetype != .watch } ?? false)
                     || momentHead || noteShape != nil || talkHead || framesOwnTiles || plainHead
@@ -934,8 +925,6 @@ struct ThingSheetView: View {
                         .padding(.top, DSRoomChassis.leadGap)
                         .settleIn(delay: 0.07)
                     dialResult
-                } else if mediaHead {
-                    mediaFrame
                 } else if articleHead {
                     articleFrame
                 } else {
@@ -989,7 +978,7 @@ struct ThingSheetView: View {
                     != thing.title.trimmingCharacters(in: .whitespacesAndNewlines)
                 let hasWords: Bool = !linkOnlyBody && thing.kind != .event && wordsDiffer
                 let contentShown: Bool = shapeHasBody && !dueInHead && hasWords
-                if contentShown && !mediaHead {
+                if contentShown {
                     sheetContent(articleHead: articleHead, mailHead: mailHead, chartHead: chartHead)
                         .environment(\.linkInBox, plainHead)
                         // A work item's words stand on its title's column.
@@ -1074,7 +1063,7 @@ struct ThingSheetView: View {
                 // The "Name this address?" block is deleted: the
                 // verb row's Save names the address, and the block said so twice.
                 let headDrawsTiles: Bool = moneyReceipt != nil || framedShot || articleHead
-                    || noteShape != nil || talkHead || momentHead || mediaHead
+                    || noteShape != nil || talkHead || momentHead
                     || workReading != nil || framesOwnTiles || chartHead || plainHead
                 let purchaseAllowsDial: Bool = purchaseReading == nil || purchaseReading?.archetype == .watch
                 if !headDrawsTiles && purchaseAllowsDial {
@@ -2848,42 +2837,6 @@ struct ThingSheetView: View {
             }
     }
 
-    /// Where a media thing plays: its page.
-    private var mediaLink: URL? {
-        let raw = thing.externalLink ?? thing.content
-        return raw.hasPrefix("http") ? URL(string: raw) : nil
-    }
-
-    /// The shelf's header names what it lists, never the artist or channel
-    /// again: the box names them, and From's row too (the sweep).
-    private var mediaMoreTitle: String {
-        switch thing.source {
-        case "YouTube":  return String(localized: "More videos")
-        case "Twitch":   return String(localized: "More streams")
-        case "Podcasts": return String(localized: "More episodes")
-        default:         return String(localized: "More episodes")
-        }
-    }
-
-    /// The artist's other tracks, or the channel's other videos, you have —
-    /// the newest three.
-    private func readMediaMore() {
-        guard thing.isLive else { return }
-        let source = thing.source, id = thing.id
-        let artist = TitleSeam.split(thing.title).line
-        let channel = thing.authorHandle
-        guard artist != nil || channel != nil else { mediaMore = []; return }
-        var d = FetchDescriptor<Thing>(predicate: #Predicate { $0.source == source },
-                                       sortBy: [SortDescriptor(\Thing.capturedAt, order: .reverse)])
-        d.fetchLimit = 400
-        let mine = TitleSeam.split(thing.title).name
-        mediaMore = Array(((try? modelContext.fetch(d)) ?? []).filter { t in
-            guard t.isLive, t.id != id, TitleSeam.split(t.title).name != mine else { return false }
-            if let artist { return TitleSeam.split(t.title).line == artist }
-            return t.authorHandle == channel
-        }.prefix(3))
-    }
-
     /// The card that paid, when this is a card spend: its name and
     /// last four off the account label the bridge stamped ("Apple Card,
     /// ending 4821").
@@ -3945,28 +3898,6 @@ struct ThingSheetView: View {
         dialResult
     }
 
-    /// A track, a video or an episode leads with itself (amends
-    /// the centred head for media): the frame, the cover or the show art,
-    /// the words and chapters the row holds, your plays; then the tiles, then
-    /// more from the artist or the channel.
-    @ViewBuilder
-    private var mediaFrame: some View {
-        MediaSheetLead(thing: thing, onOpen: mediaOpen, onGround: { mediaGround = $0 })
-            .padding(.top, [.video, .vertical].contains(MediaSheetLead.kind(of: thing)) ? 0 : (onBack == nil ? DS.Space.s2 : 0))
-            .settleIn(delay: 0.06)
-        VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil)
-            .padding(.top, DS.Space.s6)
-            .settleIn(delay: 0.08)
-            .task(id: thing.id) { readMediaMore() }
-        dialResult
-        if !mediaMore.isEmpty {
-            MoneyHistoryRows(title: mediaMoreTitle, rows: mediaMore.keyed,
-                             onOpen: { walkingToScope = .none; walkingToNote = KeyedThing($0) })
-                .padding(.top, DS.Space.s6)
-                .settleIn(delay: 0.12)
-        }
-    }
-
     /// A chain, a wallet or an app's wallet in the room's frame.
     @ViewBuilder
     private func framedCheck(chain: String?, wallet: String?, privy: PrivyHomeFeed.App?) -> some View {
@@ -3986,12 +3917,6 @@ struct ThingSheetView: View {
                 dialResult
             }
         }
-    }
-
-    /// Where a video's frame opens.
-    private var mediaOpen: (() -> Void)? {
-        guard let url = mediaLink else { return nil }
-        return { openURL(url) }
     }
 
     /// The checkups whose one link is their source's own page,
@@ -4121,7 +4046,6 @@ struct ThingSheetView: View {
         if let handle = thing.authorHandle, !handle.isEmpty {
             out += [handle, "@\(handle)"]
         }
-        if MediaSheetBox.isMedia(thing) { out.append(seam.line ?? "") }
         if let sender = Self.mailSender(thing) { out.append(SenderInitial.displayName(of: sender)) }
         if let project = workReading?.project { out.append(project) }
         if let r = moneyReceipt {

@@ -209,8 +209,6 @@ KNOWN_EXEMPT = {
     # was RED on `main` — all four keys in this set had drifted at once, which
     # is the cost the note above calls fragile BY DESIGN. Every ruling below is
     # unchanged; only the offsets moved.
-    "WalletFlowBand.swift:494",
-    "WalletFlowBand.swift:611",
 }
 
 # Size expressions that already encode the floor, so an explicit number is not

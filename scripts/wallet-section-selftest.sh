@@ -254,11 +254,10 @@ SCROLL="Casberi/Casberi/Screens/FeedScreen+Scroll.swift"
 WHOSE="Casberi/Casberi/Model/WalletWhose.swift"
 WHOSESWITCH="Casberi/Casberi/Screens/WalletWhoseSwitch.swift"
 WINDOWED="Casberi/Casberi/Screens/WalletWindowed.swift"
-HOMECROWN="Casberi/Casberi/Screens/RoomHomeCrown.swift"
 PORTFOLIO="Casberi/Casberi/Model/WalletPortfolio.swift"
 for f in "$MAIN" "$FEED" "$CHROME" "$SWITCH" "$CHROMEVIEW" "$SCOPEHEAD" \
          "$SRC" "$CHASSIS" "$CHIPS" "$EMPTYFIG" "$HISTORY" "$WALLETHOME" "$SCROLL" \
-         "$WHOSE" "$WHOSESWITCH" "$WINDOWED" "$HOMECROWN" "$PORTFOLIO"; do
+         "$WHOSE" "$WHOSESWITCH" "$WINDOWED" "$PORTFOLIO"; do
   strip_comments "$f" > "$work/$(basename $f).bare"
 done
 
@@ -668,10 +667,6 @@ guard FeedScreen.swift "WalletWindowed<WalletBalanceHeadline>(samples: samples) 
   "the Wallet's crown left WalletWindowed — its window pick lands in state the box never reads"
 deny FeedScreen.swift "balanceRange" \
   "the window is back on FeedScreen as balanceRange — the box, keyed on its total, never saw it change"
-guard RoomHomeCrown.swift "WalletWindowed<WalletBalanceHeadline>(samples: samples)" \
-  "RoomHomeCrown left WalletWindowed — the devnets' crown picks its window by a second rule"
-deny RoomHomeCrown.swift "@State private var range" \
-  "RoomHomeCrown grew its own window state again — one rule, WalletWindowed"
 guard WalletWindowed.swift "@State private var range: WalletRange" \
   "WalletWindowed no longer owns the pick — a pick must re-run the view that draws the chips"
 guard WalletWindowed.swift "WalletRange.remembered(offered: offered)" \

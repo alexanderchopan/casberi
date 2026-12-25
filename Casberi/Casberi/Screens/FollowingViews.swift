@@ -306,31 +306,3 @@ extension Following {
         }
     }
 }
-
-/// **WHERE THE LIST WENT.** On a follow app's settings
-/// page, once something is followed: one door to the room that lists it,
-/// in place of the roster and its field. The page keeps what only it can
-/// do — import, export, disconnect.
-struct FollowListDoor: View {
-    let room: Following.Room
-    let count: Int
-    @Environment(ShellChrome.self) private var chrome
-    @Environment(HomeRoute.self) private var route
-
-    var body: some View {
-        DSDoorRow(icon: ScopeTileGlyph.watch,
-                  title: Text(verbatim: Self.words(room, count))) {
-            route.closeConnectForm()
-            route.path = []
-            chrome.landOnFollowing(room)
-        }
-    }
-
-    static func words(_ room: Following.Room, _ count: Int) -> String {
-        switch room {
-        case .reading: String(localized: "\(count) following in Media")
-        case .media:   String(localized: "\(count) following in Media")
-        case .work:    String(localized: "\(count) following in Work")
-        }
-    }
-}

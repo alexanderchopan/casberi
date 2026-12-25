@@ -151,60 +151,6 @@ extension FeedScreen {
         return date.formatted(.dateTime.month(.wide).year())
     }
 
-    /// Music lands in SITTINGS, not calendar days (ruling 2026-07-21) — the
-    /// day header answers "when" but the real unit of listening is the
-    /// session. Consecutive plays less than 45 min apart cluster into one
-    /// group, labelled by its start ("This morning", "Yesterday evening",
-    /// "Mon evening"). A single session that straddles the whole day still
-    /// reads as one card; two listens hours apart split honestly.
-    func sessionGroups(_ visible: [Thing]) -> [(String, [Thing])] {
-        let sorted = visible.sorted { $0.capturedAt > $1.capturedAt }
-        guard let first = sorted.first else { return [] }
-        let gap: TimeInterval = 45 * 60
-        var sessions: [[Thing]] = []
-        var current: [Thing] = [first]
-        for t in sorted.dropFirst() {
-            if let last = current.last,
-               last.capturedAt.timeIntervalSince(t.capturedAt) <= gap {
-                current.append(t)
-            } else {
-                sessions.append(current)
-                current = [t]
-            }
-        }
-        sessions.append(current)
-        let labelled = sessions.map { (sessionLabel($0.first!.capturedAt), $0) }
-        // groupedSections keys its ForEach on the label, so two sittings that
-        // share one ("this morning" twice, >45 min apart) would collide into
-        // one SwiftUI id. Append the start clock ONLY to a colliding label, so
-        // the common single-session case stays clean.
-        var counts: [String: Int] = [:]
-        for (label, _) in labelled { counts[label, default: 0] += 1 }
-        return labelled.map { label, rows in
-            guard (counts[label] ?? 0) > 1 else { return (label, rows) }
-            let time = rows.first!.capturedAt.formatted(date: .omitted, time: .shortened)
-            return ("\(label) · \(time)", rows)
-        }
-    }
-
-    private func sessionLabel(_ date: Date) -> String {
-        let cal = Self.groupingCalendar
-        let part: String
-        switch cal.component(.hour, from: date) {
-        case 5..<12:  part = String(localized: "morning")
-        case 12..<17: part = String(localized: "afternoon")
-        case 17..<22: part = String(localized: "evening")
-        default:      part = String(localized: "late night")
-        }
-        if cal.isDateInToday(date) {
-            return String(localized: "This \(part)")
-        }
-        if cal.isDateInYesterday(date) {
-            return String(localized: "Yesterday \(part)")
-        }
-        return "\(date.formatted(.dateTime.weekday(.abbreviated))) \(part)"
-    }
-
     // MARK: - Bundling (ruling 2026-07-09: volume compresses, never reorders)
 
     /// A feed row in the All shape: a thing, or one row standing in for a
@@ -350,21 +296,6 @@ extension FeedScreen {
         // bare "Today" above "Yesterday" on a day-old pour, 2026-09-26). The
         // cover still resolves from `memo.days`, which is untouched.
         .filter { !$0.1.isEmpty }
-    }
-
-    /// The first row at-or-past the last-visit boundary — the "new since"
-    /// divider renders above it. Nil when nothing is new (no divider at the
-    /// very top) or everything is (no divider at the very bottom).
-    ///
-    /// Takes the already-bundled groups so the caller computes them ONCE per
-    /// render and shares them — as a bare computed property this rebuilt the
-    /// whole bundle chain, and it was read once per row (the Feed-freeze
-    /// O(rows × corpus) blowup, perf pass 2026-07-13).
-    func boundaryID(in groups: [(String, [FeedRow])]) -> String? {
-        guard let newSince else { return nil }
-        let all = groups.flatMap(\.1)
-        guard let first = all.first, first.date > newSince else { return nil }
-        return all.first(where: { $0.date <= newSince })?.id
     }
 
     /// Past this, the newest thing is not news and gets no cover.

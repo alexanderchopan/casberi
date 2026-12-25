@@ -50,7 +50,7 @@ ROLL_DIRS = ["Casberi/Casberi/Screens", "Casberi/Casberi/Design",
 # proves this list against what `FeedScreen`'s row builders actually construct,
 # so a new species cannot land without being named here.
 FEED_ROWS = {
-    "BandRow": ROWS, "ReadingRow": ROWS, "ExcerptRow": ROWS, "MediaRow": ROWS,
+    "BandRow": ROWS, "ExcerptRow": ROWS, "MediaRow": ROWS,
     "TokenRow": ROWS, "CompanyRow": ROWS,
     "AppReviewRow": ROWS,
     "TakeawayCard": ROWS,

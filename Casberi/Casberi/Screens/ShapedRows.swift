@@ -1178,70 +1178,6 @@ struct TokenRow: View {
 }
 
 
-/// The 24h price line (Option A, 2026-07-10): 2pt round stroke, no axes, no
-/// dots — the signed percent beneath carries the number, the line carries
-/// the shape. Green up / red down is state (the color law's third permitted
-/// job), matching the confirm/destructive family. Feed rows retired it for
-/// the fat token anatomy (TokenRow, 2026-07-17); TokenWatchScreen's
-/// management rows still wear it.
-struct Sparkline: View {
-    let closes: [Double]
-    let up: Bool
-
-    /// The move the curve draws, as a percentage — the only unit that is true
-    /// for every row this component serves (tokens, stocks, market points).
-    ///
-    /// `up` is the CALLER's verdict and stays the one that decides the stroke,
-    /// so the drawing is untouched; the sentence prefers the closes when they
-    /// can be read, because they carry the size the flag cannot. A first close
-    /// of zero yields no percentage — dividing by it would invent one — so the
-    /// figure falls back to the flag's bare direction.
-    private var spoken: String {
-        guard let first = closes.first, let last = closes.last, first != 0 else {
-            return FigureVoice.trend(direction: up ? .up : .down, move: nil)
-        }
-        let change = (last - first) / abs(first)
-        return FigureVoice.trend(direction: .of(change: change),
-                                 move: TokenChartStyle.changeText(change))
-    }
-
-    var body: some View {
-        Canvas { ctx, canvasSize in
-            guard closes.count >= 2,
-                  let lo = closes.min(), let hi = closes.max() else { return }
-            let span = hi - lo
-            let inset: CGFloat = 1   // half the stroke, so peaks aren't clipped
-            let stepX = (canvasSize.width - inset * 2) / CGFloat(closes.count - 1)
-            var path = Path()
-            for (i, close) in closes.enumerated() {
-                let t = span > 0 ? (close - lo) / span : 0.5
-                let point = CGPoint(
-                    x: inset + CGFloat(i) * stepX,
-                    y: inset + CGFloat(1 - t) * (canvasSize.height - inset * 2))
-                if i == 0 { path.move(to: point) } else { path.addLine(to: point) }
-            }
-            // A DASHED stroke when the line is down (2026-07-21): direction
-            // was hue alone, and this component is reusable — the one call
-            // site that pairs it with a signed number can't vouch for the
-            // next. Solid-up / dashed-down survives greyscale.
-            ctx.stroke(path, with: .color(up ? DS.confirm : DS.destructive),
-                       style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round,
-                                          dash: up ? [] : [3, 2]))
-        }
-        .frame(width: 46, height: 14)
-        // The label carried DIRECTION and nothing else, so a curve that had
-        // crept a tenth of a percent and one that had halved were the same
-        // three words. The dash above already survives greyscale; this is the
-        // same fact for someone who never sees the stroke at all.
-        .accessibilityLabel(Text(spoken))
-        // A draw-on reveal was built here and REVERTED (review 2026-07-11):
-        // row @State resets on List recycling, so the wipe replayed on every
-        // scroll pass — motion claiming a data arrival that didn't happen.
-        // The draw-in belongs where data actually lands (the Home chart,
-        // prd 36q); a row's one arrival animation is RowEntrance's.
-    }
-}
-
 
 /// The one remote-image pipeline behind RemoteThumb and PostMedia (extracted
 /// 2026-07-13 — the two views had grown twin copies of the same fetch/decode/
@@ -2294,52 +2230,6 @@ struct VideoMark: View {
 
 
 // MARK: - Bookmarks — the reading row (shaped feeds, 2026-07-13)
-
-/// A saved link's native anatomy: the page's image leads at reading size when
-/// it has one, the title reads at two lines, and the DOMAIN sits where a note
-/// would put its excerpt — where it's from is what you scan a reading list by.
-///
-/// Written for a "Safari" bridge that never shipped under that name — Safari
-/// and Chrome exports merged into one "Bookmarks" offer on 2026-07-28,
-/// and `FeedScreen`'s `Shape` enum went on mapping `case "Safari"`
-/// for another two weeks while `BookmarksImport` landed real `.link` things
-/// as `source: "Bookmarks"` that fell through to the plain band row instead
-/// of this one. Rewired 2026-08-10.
-struct ReadingRow: View {
-    let thing: Thing
-
-    /// "www." stripped — the domain is identity, the subdomain is plumbing.
-    private var domain: String? {
-        let text = thing.content.isEmpty ? thing.title : thing.content
-        guard let host = Capture.detectURL(in: text)?.host() else { return nil }
-        return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
-    }
-
-    /// Liveness guard (build 188 — see `ThingRowKeying.swift`). SwiftUI
-    /// re-evaluates a LEAF view's body on the model's own observation,
-    /// independent of the parent that made it, so a guard in the parent's
-    /// `ForEach` closure cannot protect a row already in the tree. The
-    /// original body moved to `liveBody`; everything it reads now sits behind
-    /// this check.
-    var body: some View {
-        if thing.isLive { liveBody }
-    }
-
-    @ViewBuilder private var liveBody: some View {
-        // ONE ANATOMY: the 56pt art on the left becomes a tile.
-        DSFeedRow(name: thing.title, line: DSFeed.line(domain)) {
-            BridgeIcon(name: thing.source, size: DS.Mark.row)
-        } trailing: {
-            EmptyView()
-        } below: {
-            if let art = thing.previewImageURL, !art.isEmpty {
-                DSFeedTiles {
-                    RemoteThumb(urlString: art, size: DS.Mark.tile, fallback: thing.source)
-                }
-            }
-        }
-    }
-}
 
 
 // MARK: - Shape ledes (2026-07-13: every shape earns one glanceable block)

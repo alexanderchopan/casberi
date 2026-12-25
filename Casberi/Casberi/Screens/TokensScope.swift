@@ -52,22 +52,6 @@ struct TokensScope: DSTileScope {
         return Self.packs[category] ?? []
     }
 
-    /// Every pack as one, each company once with all its apps.
-    static let everyCompany: [CompanyPacks.Company] = {
-        var order: [String] = []
-        var merged: [String: CompanyPacks.Company] = [:]
-        for company in packs.keys.sorted().flatMap({ packs[$0] ?? [] }) {
-            if let seen = merged[company.name] {
-                let seats = seen.seats + company.seats.filter { !seen.seats.contains($0) }
-                merged[company.name] = .init(name: company.name, listing: seen.listing, seats: seats)
-            } else {
-                order.append(company.name)
-                merged[company.name] = company
-            }
-        }
-        return order.compactMap { merged[$0] }
-    }()
-
     /// THE BOX (user: "the categories w/ no numbers, just their
     /// glyph and name"): every category whose pack holds a company A–Z — a
     /// tile onto an empty list is a dead control. Markets is a place in

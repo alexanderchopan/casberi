@@ -110,59 +110,6 @@ enum DSSlab {
     static let disc: CGFloat = 28
 }
 
-/// A slab's leading glyph disc — one definition, both slabs.
-///
-/// Shared rather than spelled twice because the two differ ONLY in colour and
-/// that difference is the whole grammar (`DevnetSendPanel`'s rule: the tinted
-/// half is the commit, the ink half is the door, and colour is the only thing
-/// saying which is which). Two copies drift, and then a page's commit and its
-/// door disagree about what a disc is.
-struct DSSlabDisc: View {
-    let systemImage: String
-    /// True on the filled primary: a white wash and a white glyph. False on an
-    /// ink slab, where the tint moves from the fill to the glyph — the one
-    /// place a door carries the app's colour, so the page reads as one family
-    /// without a second block competing with the commit.
-    var onFill = false
-    var busy = false
-    /// The commit's disabled state. The fill has already swapped to gray by
-    /// then, so the disc drops its wash with it rather than staying a
-    /// bright circle on a dead control.
-    var inert = false
-
-    @ScaledMetric(relativeTo: .body) private var size: CGFloat = DSSlab.disc
-
-    var body: some View {
-        ZStack {
-            Circle().fill(wash).frame(width: size, height: size)
-            if busy {
-                ProgressView().controlSize(.small)
-                    .tint(onFill ? .white : DS.pickInk)
-            } else {
-                Image(systemName: systemImage)
-                    .accessibilityHidden(true)
-                    .dsGlyph(DSSlab.Size.slab.glyphSize)
-                    .foregroundStyle(glyph)
-            }
-        }
-    }
-
-    private var wash: AnyShapeStyle {
-        if inert { return AnyShapeStyle(Color.white.opacity(0.10)) }
-        // On the fill, a white wash — the only value that reads on every brand
-        // hue a tinted slab can take. Off it, `pickDim`: `fillFaint` is a 4%
-        // white and disappears entirely against `gray100`, which is the door's
-        // own background.
-        return onFill ? AnyShapeStyle(Color.white.opacity(0.22))
-                      : AnyShapeStyle(DS.pickDim)
-    }
-
-    private var glyph: AnyShapeStyle {
-        if inert { return AnyShapeStyle(DS.textTertiary) }
-        return onFill ? AnyShapeStyle(Color.white) : AnyShapeStyle(DS.pickInk)
-    }
-}
-
 /// The field slab — one shape holding both the input and its verb. Replaces
 /// field-plus-side-pill, which read as two controls for one act.
 ///
@@ -812,54 +759,6 @@ struct DSSlabDoor: View {
         .disabled(inert)
         .opacity(inert ? 0.5 : 1)
         .dsDoorWayOut(url)
-    }
-}
-
-/// A switch slab — the shape for a control that STARTS something, on the
-/// pages where flipping it is the whole act (a seat on Peer or Privacy
-/// Pools). Those rows aren't settings
-/// hiding in a card; each one is that screen's connect verb for one lane, so
-/// it gets a full block rather than a line in a stacked toggle list.
-///
-/// The detail line stays ONE line and carries the lane's own fact, never an
-/// explanation — explanations belong to the screen's single sentence.
-struct DSSlabSwitch: View {
-    let title: String
-    var detail: String = ""
-    @Binding var isOn: Bool
-
-    /// Inside an account page's act this draws its ROW form.
-    @Environment(\.accountAct) private var accountAct
-    @Environment(\.accountActInset) private var actInset
-
-    var body: some View {
-        if accountAct { toggle.dsActRowFrame(glyphless: true) }
-        else {
-            toggle
-                .padding(.horizontal, DS.Space.s4)
-                .frame(height: DSSlab.height)
-                .background(DS.gray100, in: DSSlab.shape)
-        }
-    }
-
-    private var toggle: some View {
-        // `Toggle` rather than a hand-rolled knob: it keeps the switch trait
-        // for VoiceOver and the whole label as the target. (Sim gotcha, not a
-        // bug: switches ignore a synthetic tap — drive them with a drag
-        // across the knob.)
-        Toggle(isOn: $isOn) {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(LocalizedStringKey(title))
-                    .dsText(.body20)
-                    .foregroundStyle(DS.textPrimary)
-                if !detail.isEmpty {
-                    Text(detail)
-                        .dsText(.label15).foregroundStyle(DS.textTertiary)
-                        .lineLimit(1)
-                }
-            }
-        }
-        .tint(DS.toggleTint)
     }
 }
 

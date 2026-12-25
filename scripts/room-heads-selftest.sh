@@ -68,8 +68,6 @@ grep -q 'static let height: CGFloat = DSRoomChassis.figureHeight' "$HEADDS" \
   || { echo "✗ DSRunwayRail no longer draws into the head's figure box"; exit 1; }
 grep -q 'frame(height: DSRoomChassis.figureHeight)' Casberi/Casberi/Screens/CardPointersRoomCard.swift \
   || { echo "✗ the CardPointers rail no longer draws into the head's figure box"; exit 1; }
-grep -q 'static var markSize: CGFloat { 56 }' Casberi/Casberi/Screens/AssetRoster.swift \
-  || { echo "✗ the metric disc's size moved — DSRoomChassis.figureHeight was taken from it"; exit 1; }
 for f in StripeRoomSource PolarRoomSource WalletbeatRoomSource L2beatRoomSource DodoPaymentsRoom CardSpendRoom; do
   grep -qE 'static let rowCap = 8\b' "Casberi/Casberi/Model/$f.swift" \
     || { echo "✗ $f.rowCap is not DSRoomChassis.headRowCap (8) — a head is handed a different number of rows than the fit can choose from"; exit 1; }

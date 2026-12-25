@@ -352,24 +352,6 @@ struct MovePinnedHead<Head: View>: View {
 }
 
 extension View {
-    /// **A FOOT'S GROUND FADES IN (every sentence now).**
-    /// The page's own ground under a mounted sentence's foot, soft over
-    /// `MoveSentence.footFade` above it: a row passing under goes soft
-    /// instead of being cut in half.
-    func moveFootGround(inTray: Bool) -> some View {
-        background {
-            Group { if inTray { DS.surfaceSheet } else { DSPageBackground() } }
-                .mask {
-                    VStack(spacing: 0) {
-                        LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
-                            .frame(height: MoveSentence.footFade)
-                        Color.black
-                    }
-                }
-                .padding(.top, -MoveSentence.footFade)
-                .allowsHitTesting(false)
-        }
-    }
 }
 
 /// The mark on a menu's current pick: it draws itself in.

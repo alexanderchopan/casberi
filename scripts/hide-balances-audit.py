@@ -48,7 +48,7 @@ RAW = [
 WALLET_VIEWS = (
     "WalletFeedTiles.swift", "WalletScreen.swift", "WalletWatchField.swift",
     "WalletHistoryScreen.swift",
-    "WalletFlowBand.swift", "WalletLiquidityCard.swift", "WalletPerpsCard.swift",
+    "WalletLiquidityCard.swift", "WalletPerpsCard.swift",
     "WalletApprovalExposureCard.swift",
     "AddressBookViews.swift",
     # `GnosisPayRoomCard.swift` became `CardSpendRoomCard.swift`
