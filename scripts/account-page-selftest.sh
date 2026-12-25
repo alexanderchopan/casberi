@@ -215,7 +215,7 @@ fi
 # account's Send and a transaction's Share are; they were the rooms' tiles.
 grep -q 'DSReplyActs(acts: shown.map' "$TMP/page-bare.swift" \
   || { echo "✗ the account page's verbs are not replies on your side (DSReplyActs)"; exit 1; }
-grep -q 'BridgeIcon(name: name, size: DS.Mark.hero)' "$TMP/page-bare.swift" \
+grep -q 'BridgeIcon(name: name, size: DS.Mark.hero, circular: true)' "$TMP/page-bare.swift" \
   || { echo "✗ the box's mark is not on DS.Mark.hero"; exit 1; }
 
 # 12b. A SLAB STANDS AS A TILE ONLY FROM THE ACT SLOT. The board
