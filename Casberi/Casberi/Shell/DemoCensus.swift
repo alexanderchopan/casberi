@@ -114,7 +114,10 @@ enum DemoCensus {
         var out: [Surface] = []
 
         // ── Search: the retriever over the demo's own words ───────────────
-        for q in ["what did I save about work", "ETH", "release", "dispute", "screenshot"] {
+        // Words the money-only demo holds: a transfer's reference and a place
+        // you paid. "release" and "screenshot" named things the demo no longer
+        // has, so a search for them is rightly empty.
+        for q in ["what did I save about work", "ETH", "invoice", "dispute", "Whole Foods"] {
             out.append(Surface(name: "search.\(q.replacingOccurrences(of: " ", with: "_"))",
                                gate: .required) {
                 // What the Everything page asks, the same way.
