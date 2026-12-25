@@ -85,22 +85,6 @@ extension FeedScreen {
         let anniversary: OnThisDay.Echo? = liveStream == nil
             ? journalAnniversary(visible: visible)
             : nil
-        // READ, NOT COMPUTED (PERF 2026-08-21). The five registry answers below
-        // come from `heads`, filled by this screen's own `.task(id: headKey)`;
-        // the GATES stay here, unchanged, because `liveStream` and `anniversary`
-        // hold `Thing`s and so can never be cached — and because one place for
-        // the ranking is the whole reason these were gathered into a chain of
-        // re-stated conditions rather than five independent lets (2026-08-04).
-        // A nil `heads` is a head that has not been computed yet and draws
-        // exactly what a head that DECLINED draws.
-        // In a merged room an app pick shows that app's own head, or none —
-        // never the room's, which describes every app.
-        // The Wallet draws the picked app's head in its own box (`walletRoom`'s
-        // crown), so here it would be the same card twice.
-        let roomHead = selectedSeat != nil
-            ? (shape == .wallet ? nil : heads?.seatHead)
-            : heads?.sourceHead
-        let sourceHead = liveStream == nil && anniversary == nil ? roomHead : nil
         // (The All feed's cross-source "thread" head lived here for one day and
         // was DELETED. It ranked a shared WORD as a subject, so its
         // headline read "Wallet" over a Files row, an x402 blurb containing
@@ -114,9 +98,9 @@ extension FeedScreen {
         // and since 2026-07-31 what an Instagram export's own captions and
         // comments are about. When there's too little text to say anything it
         // returns nil and the next card down takes the head.
-        let topicMap = liveStream == nil && sourceHead == nil && anniversary == nil
+        let topicMap = liveStream == nil && anniversary == nil
             ? heads?.topicMap : nil
-        let distribution = liveStream == nil && sourceHead == nil && anniversary == nil
+        let distribution = liveStream == nil && anniversary == nil
             && topicMap == nil
             ? heads?.distribution : nil
         // The art wall (`FeedInsight.mosaic`) and the year heatmap
@@ -142,16 +126,9 @@ extension FeedScreen {
         // they do in the Feed's sections: the newest thing stays a
         // row. The pane and the rooms on the iPad and the Mac keep theirs.
         let heroShown = liveStream != nil || anniversary != nil || topicMap != nil
-            || sourceHead != nil || distribution != nil || pageUnderActivity
+            || distribution != nil || pageUnderActivity
         if let liveStream {
             insightSection { LiveStreamHero(thing: liveStream) { openThing(liveStream) } }
-        } else if let sourceHead {
-            // Each card holds no `Thing` — it hands back its own value and the
-            // lookup happens HERE, against the live corpus, in the view that
-            // owns the sheet.
-            insightSection {
-                sourceHeadCard(sourceHead, visible: visible)
-            }
         } else if let anniversary {
             insightSection {
                 OnThisDayHero(echo: anniversary) { feedSheet = .thing(anniversary.thing, walk: .none) }
@@ -639,83 +616,6 @@ extension FeedScreen {
         let all = groups.flatMap(\.1)
         guard let first = all.first, first.capturedAt > newSince else { return nil }
         return all.first(where: { $0.capturedAt <= newSince })?.id
-    }
-
-    /// A source's own head card, for its room — and, since
-    /// the Wallet folded its apps in, for the Wallet's box when the menu picks
-    /// one of them (the precedent set for Work's Stripe).
-    /// Each card holds no `Thing` — it hands back its own value and the lookup
-    /// happens HERE, against the live corpus, in the view that owns the sheet.
-    @ViewBuilder
-    func sourceHeadCard(_ sourceHead: SourceHead, visible: [Thing]) -> some View {
-        switch sourceHead {
-        case .stripe(let room):
-            StripeRoomCard(room: room) { item in
-                openBySourceRef(item.id, in: visible)
-            }
-        case .polar(let room):
-            PolarRoomCard(room: room) { item in
-                openBySourceRef(item.id, in: visible)
-            }
-        case .dodoPayments(let room):
-            DodoPaymentsRoomCard(room: room) { currency in
-                // A currency owns many payments, so the honest landing
-                // is its most recent one — the Gnosis Pay rule, matched
-                // on the same `priceCurrency` field the room groups by.
-                openNewest(source: DodoPaymentsRoomSource.source, in: visible) { thing in
-                    thing.priceCurrency == currency.code
-                }
-            } onOpenRetry: { retry in
-                openBySourceRef(retry.id, in: visible)
-            }
-        case .cardPointers(let room):
-            // No callback: the head stopped naming a single
-            // offer, so it has nothing to open — every offer is its own
-            // row a scroll below, and each of those is its own door.
-            CardPointersRoomCard(room: room)
-        case .walletbeat(let room):
-            WalletbeatRoomCard(room: room) { ref in
-                // The card names a real row's `sourceRef`, so this lands
-                // exactly — the card itself holds no `Thing` (corollary 5)
-                // and the lookup happens here, against the live corpus.
-                openBySourceRef(ref, in: visible)
-            } onBrowse: {
-                // A step, not a connect act, so it rises as the one
-                // sheet on the phone and pushes on the Mac. Straight to
-                // the directory, never via the connect screen: the ruling is
-                // that a browse is mounted by the room, and routing through the
-                // setup screen made reading the list a trip into the catalog
-                // plus a second tap.
-                route.push(.walletbeatDirectory)
-            }
-        case .l2beat(let room):
-            L2beatRoomCard(room: room) { ref in
-                openBySourceRef(ref, in: visible)
-            } onBrowse: {
-                // A step, and straight to the directory rather
-                // than via the connect screen
-                // (a browse is mounted by the room).
-                route.push(.l2beatDirectory)
-            }
-        case .cardSpend(let room, let seat):
-            CardSpendRoomCard(room: room, seat: seat) { currency in
-                // A currency owns many spends, so the honest landing is
-                // its most recent one — and it must be a SPEND, asked
-                // through the same rule the head composed with.
-                // Matching on `priceCurrency` alone was right
-                // only by coincidence: ether.fi's room also holds
-                // unstake and risk rows, and none of them happens to
-                // carry a currency today.
-                openNewest(source: seat, in: visible) { thing in
-                    CardSpendSeat.isSpend(thing, seat: seat)
-                        && thing.priceCurrency == currency.code
-                }
-            }
-        case .privy(let room):
-            PrivyRoomCard(room: room) { ref in
-                openBySourceRef(ref, in: visible)
-            }
-        }
     }
 
 }

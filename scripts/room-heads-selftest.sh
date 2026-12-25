@@ -54,20 +54,12 @@ grep -q 'items.sort { $0.days < $1.days }' "$SRC_STRIPE" \
   || { echo "✗ Stripe deadlines no longer sort soonest-first — the rail and the rows would disagree about the lead"; exit 1; }
 grep -q 'things.live' "$SRC_STRIPE" \
   || { echo "✗ StripeRoomSource no longer filters live at the boundary (corollary 4)"; exit 1; }
-grep -q 'StripeRoom.position(days: item.days, span: span)' "$CARD_STRIPE" \
-  || { echo "✗ the Stripe rail no longer places marks through the shipped position()"; exit 1; }
-grep -q 'case .stripe(let room)' "$FEED" \
-  || { echo "✗ the Stripe head is no longer rendered from the sourceHead chain"; exit 1; }
 # ONE FIGURE HEIGHT AND ONE ROW CAP FOR EVERY CHART HEAD.
 HEADDS="Casberi/Casberi/Design/DSRoomHead.swift"
 grep -q 'static let figureHeight: CGFloat = 56' "$HEADDS" \
   || { echo "✗ DSRoomChassis.figureHeight moved from the metric disc's 56pt"; exit 1; }
-grep -q 'static let height: CGFloat = DSRoomChassis.figureHeight' "$HEADDS" \
-  || { echo "✗ SpanStrip no longer fills the head's figure box"; exit 1; }
 [[ "$(grep -c 'DSRoomChassis.figureHeight' Casberi/Casberi/Design/DSRunwayRail.swift)" -ge 2 ]] \
   || { echo "✗ DSRunwayRail no longer draws into the head's figure box"; exit 1; }
-grep -q 'frame(height: DSRoomChassis.figureHeight)' Casberi/Casberi/Screens/CardPointersRoomCard.swift \
-  || { echo "✗ the CardPointers rail no longer draws into the head's figure box"; exit 1; }
 for f in StripeRoomSource PolarRoomSource WalletbeatRoomSource L2beatRoomSource DodoPaymentsRoom CardSpendRoom; do
   grep -qE 'static let rowCap = 8\b' "Casberi/Casberi/Model/$f.swift" \
     || { echo "✗ $f.rowCap is not DSRoomChassis.headRowCap (8) — a head is handed a different number of rows than the fit can choose from"; exit 1; }

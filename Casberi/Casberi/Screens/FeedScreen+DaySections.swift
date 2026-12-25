@@ -743,8 +743,6 @@ extension FeedScreen {
             FeedLedeCard(thing: thing,
                          selected: DS.isMac
                             && chrome.walkSelected == thing.id.uuidString,
-                         // A quiet head's sentence, under the cover.
-                         note: heads?.quietHead?.quietLine,
                          label: label,
                          hugs: hugs)
                 .modifier(rowEntrance(0))

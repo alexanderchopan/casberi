@@ -18,7 +18,6 @@ extension FeedScreen {
     /// the SwiftData liveness class this file documents at length, arriving by
     /// the one route none of its six corollaries covers.
     struct RoomHeads {
-        let sourceHead: SourceHead?
         let topicMap: FeedInsight.TopicMap?
         let distribution: FeedInsight.Distribution?
         /// Whether the feeds behind a reading room are still answering
@@ -29,14 +28,6 @@ extension FeedScreen {
         /// refresh itself and would copy its whole record dictionary once per
         /// followed feed per body pass.
         var feedHealth: FeedRoomHealth.Standing? = nil
-        /// A head that had only its sentence. Held as the head rather
-        /// than as the string so the balance mask is read when it is drawn.
-        var quietHead: SourceHead? = nil
-        /// The picked app's own head, when the Wallet's menu picks an app that
-        /// has one: drawn in the Wallet's box in place of the
-        /// balance, so Safe's co-signers or a card's spending stay one pick
-        /// away after their rooms folded in.
-        var seatHead: SourceHead? = nil
     }
 
     /// The last head computed for each room, kept ACROSS the mount.
@@ -288,21 +279,13 @@ extension FeedScreen {
         let onScreen = visible.live
         let base = fullRoomRows(fallback: onScreen)
         let rows = base
-        let head = sourceHead(rows)
-        // A quiet head yields only where a cover can carry its line.
-        let quiet = head?.quietLine != nil && Shape(source: source).carriesCover
-        var computed = RoomHeads(
-            sourceHead: quiet ? nil : head,
+        let computed = RoomHeads(
             topicMap: FeedInsight.topicMap(source: source, things: rows),
             distribution: FeedInsight.distribution(source: source, things: rows),
             // Reads the follow stores and `FeedFreshness`, never `rows` — the
             // whole point is a feed that has stopped producing rows, so a
             // verdict derived from the room's contents could not see it.
-            feedHealth: FeedRoomHealthSource.standing(for: source),
-            quietHead: quiet ? head : nil)
-        if let seat = selectedSeat, let seatSource = seat.source {
-            computed.seatHead = sourceHead(rows.filter { seat.owns($0.source) }, for: seatSource)
-        }
+            feedHealth: FeedRoomHealthSource.standing(for: source))
         Self.headMemo[headIdentity] = computed
         heads = computed
         SwipeClock.mark("heads", detail: "rows=\(rows.count)")
@@ -387,134 +370,11 @@ extension FeedScreen {
         // read just stops happening whenever there is anything to draw.
     }
 
-    enum SourceHead {
-        // Stripe's head came back with its kind tiles in its scopes slot (reversing its deletion).
-        case stripe(StripeRoom)
-        case polar(PolarRoom)
-        // Dodo Payments (2026-09-01) — the third Merchant of Record,
-        // and the only one whose head may state a revenue figure: its bridge
-        // lands EVERY succeeded payment, so the sample is the population. See
-        // `DodoPaymentsRoom`'s type doc for why Stripe's identical refusal
-        // still stands.
-        case dodoPayments(DodoPaymentsRoom)
-        // Walletbeat — the only head here whose subject is not the
-        // person's own data at all, but somebody else's review of the software
-        // they use. It reads stored ratings beside the landed rows.
-        case walletbeat(WalletbeatRoom)
-        // L2BEAT — Walletbeat's twin one layer down: somebody else's
-        // review of the RAILS the person's money sits on, rather than of their
-        // own data. It reads stored assessments beside the landed rows.
-        case l2beat(L2beatRoom)
-        // CardPointers — the offers on your cards, led by the one
-        // that runs out soonest. The only head here whose subject is a
-        // DEADLINE somebody else set.
-        case cardPointers(CardPointers.Room)
-        // Ethrex Hegotá deliberately has NO case here. Its room is
-        // four sections of its own — figure, rail, switcher, list — which is
-        // what Wallet does, and what keeps its rails on the ROOM's insets
-        // rather than a card's.
-        // The WALLET-RIDING seats that own a source room (2026-08-10). Aave/Morpho/Hyperliquid/Aerodrome/Uniswap still land under
-        // `source: "Wallet"` and have no room of their own to head; their
-        // readings are the Wallet room's balance card, DeFi tiles and
-        // composition strip, which is where they belong.
-        // Privacy Pools, Railgun and Safe have NO case now: they
-        // are no pick in the Wallet's menu, so no box could draw their head.
-        // ONE case for every onchain card. The
-        // seat rides along because `CardSpendRoomCard` needs it for the mark
-        // and `openNewest` needs it for the lookup — the room itself is
-        // seat-agnostic and must stay that way.
-        case cardSpend(CardSpendRoom, seat: String)
-        // Privy — the apps that made you a wallet, and what the
-        // chain says is in them. Composed from `PrivyHomeStore`, because a
-        // balance is chain state and lands no row.
-        case privy(PrivyHomeFeed.Room)
-        // X (2026-08-13) — the first head over an IMPORT rather than
-        // a live bridge, and the first that displaces a card the room already
-        // drew (`FeedInsight.topicMap`). It declines under `XRoom`'s floors so
-        // a shallow archive keeps the treemap; see that type's own note for
-        // why the year rows carry each year's subject.
-        // The journal and agent rooms had heads here — a strip of
-        // years, a strip of months — DELETED (user: "those charts
-        // we have at their head is kind of useless"): they lead with their
-        // newest entry or conversation, the one template.
-
-        /// THE HEAD'S SENTENCE, WHEN THE SENTENCE IS ALL IT HAS (user:
-        /// "the cover should always be there"). A head with no rows, no axis and
-        /// no strip is a line of words in a box the height of the wallet head,
-        /// so the room leads with its newest thing as the cover instead, and
-        /// this sentence rides under it. Nil for a head that draws anything
-        /// else, which keeps its card. Walletbeat and L2BEAT always keep theirs:
-        /// the directory link is the room's only door to that screen.
-        var quietLine: String? {
-            let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-            switch self {
-            case .stripe(let room):
-                return room.items.isEmpty ? StripeRoom.headline(room) : nil
-            case .polar(let room):
-                return room.items.isEmpty ? PolarRoom.headline(room) : nil
-            case .dodoPayments(let room):
-                return room.retries.isEmpty && room.currencies.count <= 1
-                    ? DodoPaymentsRoom.headline(room, mask: mask) : nil
-            case .cardPointers(let room):
-                return room.deadlines.isEmpty ? room.headline : nil
-            case .privy(let room):
-                return room.funded.isEmpty && room.readCount == 0 ? PrivyHomeFeed.headline(room) : nil
-            case .cardSpend(let room, _):
-                return room.months.isEmpty && room.currencies.count <= 1
-                    ? CardSpendRoom.headline(room, mask: mask) : nil
-            case .walletbeat, .l2beat:
-                return nil
-            }
-        }
-    }
-
     /// Which rooms may lead with an anniversary: none since the two journals
     /// left with their apps (money only, 2026-12-19). Snapchat's memories room
     /// was the other and left earlier.
     func journalAnniversary(visible: [Thing]) -> OnThisDay.Echo? {
         nil
-    }
-
-    /// Resolve this room's own head, or nil. One `switch` so adding a fourth
-    /// per-source head is one case here rather than an edit to five gates.
-    private func sourceHead(_ visible: [Thing], for headSource: String? = nil) -> SourceHead? {
-        switch headSource ?? source {
-        case "Stripe":
-            return StripeRoomSource.compose(things: visible).map { .stripe($0) }
-        case "Polar":
-            return PolarRoomSource.compose(things: visible).map { .polar($0) }
-        case DodoPaymentsRoomSource.source:
-            return DodoPaymentsRoomSource.compose(things: visible).map { .dodoPayments($0) }
-        case WalletbeatRoomSource.source:
-            return WalletbeatRoomSource.compose(things: visible).map { .walletbeat($0) }
-        case L2beatRoomSource.source:
-            return L2beatRoomSource.compose(things: visible).map { .l2beat($0) }
-        case CardPointersRoomSource.source:
-            return CardPointersRoomSource.compose(things: visible).map { .cardPointers($0) }
-        // The onchain cards. Same head, same judgements — the
-        // only thing that differs is which rows it reads and whose mark it
-        // wears.
-        case MetaMaskCardRoomSource.source:
-            return MetaMaskCardRoomSource.compose(things: visible)
-                .map { .cardSpend($0, seat: MetaMaskCardRoomSource.source) }
-        // ether.fi Cash. Same head again — what
-        // differs is that this room is SHARED with the staking half of the
-        // seat, so its source declines the unstake and risk rows rather than
-        // counting them as spends it could not price (`CardSpendSeat`).
-        case EtherFiCashRoomSource.source:
-            return EtherFiCashRoomSource.compose(things: visible)
-                .map { .cardSpend($0, seat: EtherFiCashRoomSource.source) }
-        // The fourth: the same head, counting DAYS — its card
-        // settles once a day, so each row is a day's total.
-        case PlasmaOneRoomSource.source:
-            return PlasmaOneRoomSource.compose(things: visible)
-                .map { .cardSpend($0, seat: PlasmaOneRoomSource.source) }
-        case PrivyHomeFeed.source:
-            let room = PrivyHomeStore.shared.room
-            return room.appCount > 0 ? .privy(room) : nil
-        default:
-            return nil
-        }
     }
 
     /// The list-row chrome every insight hero mounts in (clear background, no
