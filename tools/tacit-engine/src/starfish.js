@@ -305,7 +305,7 @@ export async function starfishExitStart({ root, nodes, asset, units, to, gift = 
     given = await giftAt(giftEnv(root, w), giftIndexOf(await w.notes()), false);
     to = given.address;
   }
-  const priv = !!given || /^tacit2:[0-9a-f]{64}$/i.test(String(to || '')) || /^[a-z0-9-]+(\.[a-z0-9-]+)*\.wei$/.test(String(to || ''));
+  const priv = !!given || /^tacit2:[0-9a-f]{64}$/i.test(String(to || '')) || /^[a-z0-9-]+(\.[a-z0-9-]+)*\.(wei|gwei|eth)$/.test(String(to || ''));
   if (!priv && !/^0x[0-9a-f]{40}$/i.test(String(to || ''))) throw Object.assign(new Error('not an Ethereum address'), { name: 'BadAddress' });
   if (!EXIT_ASSETS.has(Number(asset))) throw Object.assign(new Error('not a Starfish token'), { name: 'BadAsset' });
   const [quoted, quote] = gate(), [decided, go] = gate();

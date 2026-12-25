@@ -735,30 +735,30 @@
         }
       }
     },
-    "A tacit2: address or a .wei name, privately" : {
+    "A tacit2: address or a .wei, .gwei or .eth name, privately" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Una dirección tacit2: o un nombre .wei, en privado"
+            "value" : "Una dirección tacit2: o un nombre .wei, .gwei o .eth, en privado"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "tacit2: 地址或 .wei 名称，私密发送"
+            "value" : "tacit2: 地址或 .wei、.gwei 或 .eth 名称，私密发送"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "tacit2:アドレスか.wei名へ、非公開で"
+            "value" : "tacit2:アドレスか.wei、.gwei、.eth名へ、非公開で"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "tacit2: 주소나 .wei 이름으로, 비공개로"
+            "value" : "tacit2: 주소나 .wei, .gwei, .eth 이름으로, 비공개로"
           }
         }
       }
@@ -2175,30 +2175,30 @@
         }
       }
     },
-    "Copy a tacit2: address or a .wei name first" : {
+    "Copy a tacit2: address or a .wei, .gwei or .eth name first" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Copia primero una dirección tacit2: o un nombre .wei"
+            "value" : "Copia primero una dirección tacit2: o un nombre .wei, .gwei o .eth"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请先复制 tacit2: 地址或 .wei 名称"
+            "value" : "请先复制 tacit2: 地址或 .wei、.gwei 或 .eth 名称"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "先にtacit2:アドレスか.wei名をコピーしてください"
+            "value" : "先にtacit2:アドレスか.wei、.gwei、.eth名をコピーしてください"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "먼저 tacit2: 주소나 .wei 이름을 복사하세요"
+            "value" : "먼저 tacit2: 주소나 .wei, .gwei, .eth 이름을 복사하세요"
           }
         }
       }
@@ -5427,6 +5427,62 @@
         }
       }
     },
+    "Starfish didn't take your %@. It was sent back to your account" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish no aceptó tus %@. Se devolvió a tu cuenta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfishは%@を受け取りませんでした。あなたのアカウントに返されました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish가 %@을(를) 받지 않았습니다. 계정으로 돌려보냈습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish 没有收下你的 %@。已退回你的账户"
+          }
+        }
+      }
+    },
+    "Starfish already sent it back to your account" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish ya lo devolvió a tu cuenta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfishはすでにあなたのアカウントに返しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish가 이미 계정으로 돌려보냈습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starfish 已把它退回你的账户"
+          }
+        }
+      }
+    },
     "Starfish has room for %@ again" : {
       "localizations" : {
         "es" : {
@@ -6319,6 +6375,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "对这个金额来说费用太高。请换个更大的金额"
+          }
+        }
+      }
+    },
+    "The fee is too big for that amount. Use at least %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La comisión es demasiado alta para esa cantidad. Usa al menos %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その金額には手数料が高すぎます。%@以上にしてください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그 금액에는 수수료가 너무 큽니다. %@ 이상으로 하세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对这个金额来说费用太高。请至少用 %@"
           }
         }
       }
@@ -186658,6 +186742,34 @@
         }
       }
     },
+    "Your balance couldn't be read. Type an amount" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo leer tu saldo. Escribe una cantidad"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "残高を読み取れませんでした。金額を入力してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잔액을 읽지 못했습니다. 금액을 입력하세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取你的余额。请输入金额"
+          }
+        }
+      }
+    },
     "Reading your chats…" : {
       "localizations" : {
         "es" : {
@@ -302337,6 +302449,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "正在私密发送"
+          }
+        }
+      }
+    },
+    "Being sent privately to %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviándose en privado a %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@へ非公開で送信中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에게 비공개로 보내는 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在私密发送给 %@"
           }
         }
       }

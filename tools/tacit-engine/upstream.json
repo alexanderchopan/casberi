@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/z0r0z/tacit",
-  "commit": "5604439dad56d6e71e7ae5a5110565c2439a59dc",
+  "commit": "7443eb4b8d2e8b595126c383cd840097e5a0644c",
   "license": "MIT",
   "files": {
     "vendor/dapp/adaptor-btc-lock.js": {
@@ -101,7 +101,7 @@
     },
     "vendor/dapp/community-nodes.js": {
       "from": "dapp/community-nodes.js",
-      "sha256": "9c0b86ad27c184f4e8a073ce3abca650c7fe1da7a03ddd9374384c4c81b58da5"
+      "sha256": "3ec4040bfca07e1ef1bf7e3c1e2a0d186fdecd66510c809c8dada6d2e703ef4e"
     },
     "vendor/dapp/confidential-adaptor.js": {
       "from": "dapp/confidential-adaptor.js",
@@ -198,7 +198,7 @@
     "vendor/dapp/confidential-pool-ux.js": {
       "from": "dapp/confidential-pool-ux.js",
       "commit": "efd86821028c67610569a0c385738fef77a1d42e",
-      "sha256": "753f1b29ad57acf650497571705efab0b1f9d28fb29cd84e424e3a037bfc3fb4"
+      "sha256": "d57f7439a34c5d99e7bde0ba746ca2a6713f18c8863548b04380b6455feff2a3"
     },
     "vendor/dapp/confidential-pool.js": {
       "from": "dapp/confidential-pool.js",
@@ -340,12 +340,12 @@
     },
     "vendor/dapp/pool-snapshot.js": {
       "from": "dapp/pool-snapshot.js",
-      "sha256": "0740f053230935f90bf84837a9483df3a5fda0b13db1bcc9fc6e71787a6b097e"
+      "sha256": "9a636cb56a91287758f3bbea0825efe73a68648c94304d71ec0d1c8b7782b908"
     },
     "vendor/dapp/private-route.js": {
       "from": "dapp/private-route.js",
       "commit": "efd86821028c67610569a0c385738fef77a1d42e",
-      "sha256": "37412e3fe7341a6c647cd06ece43f838b1731aa077aeae27a024d252c893f1e0"
+      "sha256": "f1dd6e364a94b22f192c0ec15ab2e13429a5093ddbf31a100195c9c2c493d070"
     },
     "vendor/dapp/relay-gateway-doc.js": {
       "from": "dapp/relay-gateway-doc.js",
@@ -368,12 +368,12 @@
     },
     "vendor/dapp/rpc-pace.js": {
       "from": "dapp/rpc-pace.js",
-      "sha256": "65a3585642df16339d1c947681946bf2a79763ca257fd2fad17b5bc2d4645481"
+      "sha256": "6394c88d01fd67761c8503a4fed8dc90971d619212ee082804bf34c4c52d70c3"
     },
     "vendor/dapp/sealed-request.js": {
       "from": "dapp/sealed-request.js",
       "commit": "efd86821028c67610569a0c385738fef77a1d42e",
-      "sha256": "9e3809918eb12ca85819da1ac0bd486cc32ff16d825d5ff9fd62795242311746"
+      "sha256": "274657ceafeda75dde4195eb25ee4021d67ea9b40d24587848d64b924b43fd56"
     },
     "vendor/dapp/sha3.js": {
       "from": "dapp/sha3.js",
@@ -382,22 +382,22 @@
     "vendor/dapp/starfish/wallet/activity.js": {
       "from": "dapp/starfish/wallet/activity.js",
       "commit": "a431b882ebe224dbf7eb58ba3645311837c150c5",
-      "sha256": "def360203bb9bacbef147caf3c51602d12329251dc74e9fed1ec86df1d9eeb4a"
+      "sha256": "f3d1b44d247317faf864e14604cc1886ed721f0ffd60b0b42077ef3d5f4b8a05"
     },
     "vendor/dapp/starfish/wallet/scan-cache.js": {
       "commit": "9514af06de11ade42ef321825e5546301e54e72d",
       "from": "dapp/starfish/wallet/scan-cache.js",
-      "sha256": "996e4c06f7843f0bab17e5f559fd0eac851d3aad8f0c60994f93d6ff4bf976bc"
+      "sha256": "bace8f03211df81faef8cd1bb228cd289914e461715ed704c7d3c9d8b45cb51f"
     },
     "vendor/dapp/starfish/wallet/starfish-v2-wallet.js": {
       "from": "dapp/starfish/wallet/starfish-v2-wallet.js",
       "commit": "a431b882ebe224dbf7eb58ba3645311837c150c5",
-      "sha256": "eb36aab028da817ca8f0ce98fc92c9084809d26d86a40bebe719110e8d11962e"
+      "sha256": "ef1851ee33e033b8432e33e9adc17aec24e84051ac46207f74f7b79500bc63bd"
     },
     "vendor/dapp/starfish/wallet/starfish-v2.js": {
       "from": "dapp/starfish/wallet/starfish-v2.js",
       "commit": "a431b882ebe224dbf7eb58ba3645311837c150c5",
-      "sha256": "55f73af66706c677b30975017b22a99bac6b2e12fbbf18d4c44250e569d3ad43"
+      "sha256": "d9b667d8163ffa61f83e1b01c9a4d5e441a7f623ad6a8ec9672b5e6cc5867ff0"
     },
     "vendor/dapp/starfish/wallet/tacit_wallet_v2.js": {
       "commit": "9514af06de11ade42ef321825e5546301e54e72d",
@@ -484,12 +484,12 @@
     },
     "vendor/tacit-evm-pool-wallet.js": {
       "from": "dapp/evm-pool/tacit-evm-pool-wallet.js",
-      "sha256": "8af80c97f4395fe9c74c36947c9fb08b15c9b4256a533c32a0b48a6be363ed9e"
+      "sha256": "bf53dd5be519b707c8575af156361f21d8c31b7ce4a67ad0dbbd9a235af3e594"
     },
     "vendor/dapp/starfish/wallet/move.js": {
       "commit": "2d66bb36763508a73da10413fe49ffb1c5af39d0",
       "from": "dapp/starfish/wallet/move.js",
-      "sha256": "89684372d6431d9adea98ef6012d3ae4ebfb41300b25912200312da211ca63bf"
+      "sha256": "befe9d977582c66c306b76dc73812ca6080f4ac2bfdce7e80a3fc64f49113ee0"
     },
     "vendor/dapp/starfish/wallet/move-guard.js": {
       "commit": "2d66bb36763508a73da10413fe49ffb1c5af39d0",
@@ -499,7 +499,7 @@
     "vendor/dapp/starfish/wallet/gift.js": {
       "commit": "c1177c6d7145257e2716afe65f593b43d498e74f",
       "from": "dapp/starfish/wallet/gift.js",
-      "sha256": "d89674b962d0587e462ec4303d2dfb1eb858fc4fe9b2a1459c572521e34116cb"
+      "sha256": "27956f9f63efc71bc43e22f21e501b235e5ddffba959a5290db68aec090abcea"
     },
     "vendor/dapp/starfish/wallet/exodus-local.js": {
       "from": "dapp/starfish/wallet/exodus-local.js",
@@ -508,8 +508,20 @@
     },
     "vendor/dapp/starfish/wallet/points-link.js": {
       "from": "dapp/starfish/wallet/points-link.js",
-      "sha256": "90968b6d67768f3ecc2b44439cbc6e1a2c4af479e47fa00aebe13e3f9a4d45de"
+      "sha256": "65fe3a01ec20cdd05a78b6c94a1a94d3c789fccd8045b179c4bcad4e26e8f477"
+    },
+    "vendor/dapp/ask.js": {
+      "from": "dapp/ask.js",
+      "sha256": "34b00aa32ac375c2bc6acee5486a1e6f6f1118f89dd401e489f0d72cc61e9405"
+    },
+    "vendor/dapp/note-opening.js": {
+      "from": "dapp/note-opening.js",
+      "sha256": "c4e906f7cf3b9222b8be46faf3a58fc7be5a04e64eef150441e6badaaa69d991"
+    },
+    "vendor/dapp/tracked-notes.js": {
+      "from": "dapp/tracked-notes.js",
+      "sha256": "449fe28b3e8cfb14835c09463db56f9ad5506389060a7a2737f5075f4097f92c"
     }
   },
-  "note": "Tacit builds this one file from dapp/evm-pool-wallet.js with build/build-evm-pool-wallet.mjs; it carries Poseidon and snarkjs 0.7.6 (in its prove worker, which the read-only engine never starts). build.mjs refuses a vendor file whose hash is not the one above. The files under vendor/dapp/ are Tacit's chain wallet and what it imports, at the same commit, kept at their own relative paths so their imports resolve: the engine uses its key derivation and its note scan only, and calls nothing in it that spends. Fourteen files name their own commit, efd8682, newer than the pin: the chain wallet and client and the DeFi pool's file, taken for their privacy and fee fixes, and what the pool's file now imports. The engine hands the pool its own fetch (`ownFetch`), so Tacit's private route in those files is never asked: every read still leaves through the engine's one door. The files under vendor/dapp/starfish/wallet/ are Tacit's wallet for Starfish, its second chain, at their own commit 9514af0, and starfish-v2.js and starfish-v2-wallet.js at 2d66bb3 (2026-12-17: TAC paid for with ETH, DAI by an exact approval). src/starfish.js hands the wallet Casberi's account as owner and a sendTx that returns each transaction to Swift, which checks and sends it. move.js and move-guard.js (2d66bb3) are Tacit's move of TAC from its first chain into Starfish: src/starfish.js hands them its own reads and fetch (`moveFetch`), so their private-route import is a shim (src/move-route.js) that refuses. On 2026-12-23 starfish-v2.js, starfish-v2-wallet.js and activity.js moved to a431b88 for combining notes (`combine`), and exodus-local.js came with them as an import; the wasm is unchanged. Of the new code the engine calls `combine` alone. Since the 2026-12-24 update to 5604439 one file stands apart: vendor/dapp/farm/zap.js is no longer in Tacit's tree, and stays as it was at a1342ad (the farm join reads it)."
+  "note": "Tacit builds this one file from dapp/evm-pool-wallet.js with build/build-evm-pool-wallet.mjs; it carries Poseidon and snarkjs 0.7.6 (in its prove worker, which the read-only engine never starts). build.mjs refuses a vendor file whose hash is not the one above. The files under vendor/dapp/ are Tacit's chain wallet and what it imports, at the same commit, kept at their own relative paths so their imports resolve: the engine uses its key derivation and its note scan only, and calls nothing in it that spends. Fourteen files name their own commit, efd8682, newer than the pin: the chain wallet and client and the DeFi pool's file, taken for their privacy and fee fixes, and what the pool's file now imports. The engine hands the pool its own fetch (`ownFetch`), so Tacit's private route in those files is never asked: every read still leaves through the engine's one door. The files under vendor/dapp/starfish/wallet/ are Tacit's wallet for Starfish, its second chain, at their own commit 9514af0, and starfish-v2.js and starfish-v2-wallet.js at 2d66bb3 (2026-12-17: TAC paid for with ETH, DAI by an exact approval). src/starfish.js hands the wallet Casberi's account as owner and a sendTx that returns each transaction to Swift, which checks and sends it. move.js and move-guard.js (2d66bb3) are Tacit's move of TAC from its first chain into Starfish: src/starfish.js hands them its own reads and fetch (`moveFetch`), so their private-route import is a shim (src/move-route.js) that refuses. On 2026-12-23 starfish-v2.js, starfish-v2-wallet.js and activity.js moved to a431b88 for combining notes (`combine`), and exodus-local.js came with them as an import; the wasm is unchanged. Of the new code the engine calls `combine` alone. Since the update to 5604439 one file stands apart: vendor/dapp/farm/zap.js is no longer in Tacit's tree, and stays as it was at a1342ad (the farm join reads it)."
 }

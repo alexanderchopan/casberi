@@ -473,9 +473,22 @@ Make private and Bridge live inside those pages.
   **Tacit is one place in Send** (2026-12-22, owner: "starfish should be with
   Tacit in a Tacit category"): From lists Starfish's tokens under Tacit, each
   saying Starfish on its line, and To stands Starfish right after Tacit.
+  **One Tacit balance:** a token held on Tacit's first chain and on
+  Starfish is one row with one figure in Tacit's list; its page is any
+  token's page, its places listed as a public token's are, with Send, Add
+  and Take out at the foot. Moving between Tacit's two places stays on Move. A token in one
+  place alone keeps that place's row.
+  **TAC on Bitcoin, read only:** the same key holds TAC on Bitcoin, Tacit's
+  first home, and Tacit's row counts it, as a place named Bitcoin on TAC's
+  page. A note counts only when the key opens it and Tacit's set of live
+  notes, checked against its pool on Ethereum, holds it, so the figure can
+  be short and never long. It is seen, not moved: Casberi holds, sends and
+  receives no bitcoin, and Send never spends this TAC. Private weighed
+  against Posted: the explorer learns that address is being looked at,
+  through Tor, so the money you have is on the page.
   **Take out** (every Starfish token's page, and Send's From): an exit to
   your public account, or a private send to a pasted `tacit2:` address or
-  .wei name, or one you saved after paying them (Starfish addresses are
+  .wei, .gwei or .eth name, or one you saved after paying them (Starfish addresses are
   kept in Contacts by name); proved here, no Face ID; Tacit's fee leaves on
   top. The proof goes on behind the sheet (2026-12-20): from the hold the
   sheet closes and the capsule says the rest, as Tacit's own send does; a
