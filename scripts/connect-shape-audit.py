@@ -129,8 +129,25 @@ CONTROLS = ("DSSlabField(", "DSSlabDoor(", "DSSlabButton(", "DSSlabSwitch(",
             "BridgeFieldRow(")
 
 
+def answers_field(lines, i, indent):
+    """True when the statement just before line `i` is a key's `DSSlabField(`
+    (`secure: true`). A finder's field is not: its result would split it from
+    what it browses."""
+    for j in range(i - 1, -1, -1):
+        text = lines[j].lstrip()
+        at = len(lines[j]) - len(text)
+        if not text or at > indent:
+            continue  # blank, or a wrapped argument of the statement above
+        return (at == indent and text.startswith("DSSlabField(")
+                and any("secure: true" in x for x in lines[j:i]))
+    return False
+
+
 def check_status_last(name, body):
     """The sync result reports at the END of its block, never inside it.
+
+    One exception: directly under the key field (`secure: true`) it answers. A refused key
+    said after Stripe's list of reads landed off screen.
 
     MEASURED: zero findings on the clean tree, and it fires on the exact
     ordering both connect pages shipped (proven by mutation, see --self-test).
@@ -147,6 +164,8 @@ def check_status_last(name, body):
         if "BridgeSyncStatusRows(" not in line:
             continue
         indent = len(line) - len(line.lstrip())
+        if answers_field(lines, i, indent):
+            continue
         for j in range(i + 1, min(i + 40, len(lines))):
             nxt = lines[j]
             if not nxt.strip():
@@ -265,6 +284,19 @@ struct X: View {
 }
 '''
 
+FIELD_STATUS = '''
+struct X: View {
+    var body: some View {
+        VStack {
+            DSSlabField(placeholder: "Key", secure: true,
+                        action: save)
+            BridgeSyncStatusRows(proof: result)
+            DSSlabButton(title: "Get key", action: open)
+        }
+    }
+}
+'''
+
 DIRTY_STATUS = '''
     private var watchSection: some View {
         Section {
@@ -369,6 +401,8 @@ def self_test():
          check_status_last, DIRTY_STATUS, True)
     case("passes the result reporting last",
          check_status_last, CLEAN_STATUS, False)
+    case("passes the answer under its own key field",
+         check_status_last, FIELD_STATUS, False)
     case("catches a blue text link doing a control's job in a slab block",
          check_controls_are_slabs, DIRTY_LINK, True)
     case("still catches it wearing RowPress, the style every Button now carries",
