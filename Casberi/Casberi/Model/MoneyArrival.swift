@@ -122,7 +122,11 @@ enum MoneyArrivalSource {
         let received = "received"
         let d = FetchDescriptor<Thing>(predicate: #Predicate<Thing> { $0.transferDirection == received },
                                        sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
-        let things = ((try? context.fetch(d)) ?? []).filter(\.isLive)
+        // A wallet you follow is not your money: its transfer never prints on
+        // your balance, and Home never asks to make private what you cannot move.
+        let followed = FollowedNews.followed
+        let things = ((try? context.fetch(d)) ?? [])
+            .filter { $0.isLive && !FollowedNews.isFollowedRow($0, followed: followed) }
         let legs = things.map { t in
             MoneyArrival.Leg(at: t.capturedAt, usd: t.transferUSD,
                              symbol: MoneyArrival.symbol(ofAmount: t.transferAmount), flagged: t.isFlagged,
