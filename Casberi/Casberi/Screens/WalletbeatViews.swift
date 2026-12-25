@@ -141,7 +141,7 @@ struct WalletbeatMark: View {
 	}
 
 	var body: some View {
-		RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
+		RoundedRectangle(cornerRadius: size <= DS.Face.row ? size / 2 : size * 0.28, style: .continuous)
 			.fill(DS.surfaceWell)
 			.frame(width: size, height: size)
 			.overlay {

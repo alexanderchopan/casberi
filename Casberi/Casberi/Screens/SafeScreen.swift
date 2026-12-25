@@ -216,6 +216,7 @@ struct SafeScreen: View {
     @ViewBuilder private var connectBlock: some View {
         VStack(alignment: .leading, spacing: 0) {
             section(String(localized: "Following"))
+            sectionBubble {
             if hasWallets {
                 AccountLine(label: String(localized: "Addresses"), value: "\(walletCount)", end: .opens) {
                     route.pushBridge(.wallet)
@@ -234,7 +235,20 @@ struct SafeScreen: View {
             if safeCount == 0 {
                 DSSlabNote(text: String(localized: "Follow a Safe or one of its signers."), plain: true)
             }
+            }
         }
+    }
+
+    /// A section's lines stand in one bubble, on the opening card's edge
+    /// and in its grey, as every Wallet page's sections do. The name stays
+    /// over it at the left edge.
+    private func sectionBubble<Rows: View>(@ViewBuilder _ rows: () -> Rows) -> some View {
+        VStack(alignment: .leading, spacing: 0) { rows() }
+            .padding(.horizontal, DS.Space.s4)
+            .padding(.vertical, DS.Space.s2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(HomeLensStack.front, in: HomeLensStack.shape)
+            .padding(.horizontal, -DS.Space.s4)
     }
 
     /// A section's name: the section rung, at the page's
@@ -328,6 +342,7 @@ struct SafeScreen: View {
     @ViewBuilder private var keysBlock: some View {
         VStack(alignment: .leading, spacing: 0) {
             section(String(localized: "This phone signs"))
+            sectionBubble {
             keyLine(.signer, made: signerAddress != nil, erased: signerPresence == .destroyed,
                     address: signerAddress, make: makeSigner)
             // **Offered only where it can be checked**: the chip exists
@@ -358,6 +373,7 @@ struct SafeScreen: View {
                     .settleIn()
             }
             if let keysNote { DSFootnote(prose: keysNote, scale: .page) }
+            }
         }
     }
 
@@ -467,6 +483,7 @@ struct SafeScreen: View {
         if hasKey {
             VStack(alignment: .leading, spacing: 0) {
                 section(String(localized: "Safe apps"))
+                sectionBubble {
                 ForEach(SafePeer.state.sessions) { session in
                     DSPushRow(title: Text(verbatim: session.name),
                               subtitle: Text(verbatim: String(localized: "paired · until \(session.expires.formatted(.relative(presentation: .named)))")),
@@ -476,6 +493,7 @@ struct SafeScreen: View {
                 }
                 AccountLine(label: String(localized: "Pair an app"), end: .opens) { sheet = .card(id: "pair") }
                 AccountLine(label: String(localized: "Read a pasted request"), end: .opens) { sheet = .card(id: "request") }
+                }
             }
         }
     }
@@ -562,6 +580,7 @@ struct SafeScreen: View {
         if !guards.isEmpty {
             VStack(alignment: .leading, spacing: DS.Space.s2) {
                 section(String(localized: "Guarding"))
+                sectionBubble {
                 ForEach(guards, id: \.wallet) { guardStanding in
                     DSPushRow(title: Text(verbatim: WalletIngest.knownLabel(for: guardStanding.wallet)
                                           ?? WalletStore.shortAddress(guardStanding.wallet)),
@@ -573,6 +592,7 @@ struct SafeScreen: View {
                                                                   module: guardStanding.module,
                                                                   wallet: guardStanding.wallet)
                     }
+                }
                 }
             }
         }

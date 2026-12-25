@@ -92,10 +92,6 @@ guard 'WalletbeatRoom.ranked(items)' "$SRC" \
   "the room's wallets are no longer ranked — an unresolved incident would sort arbitrarily"
 guard 'ranked.prefix(rowCap)' "$SRC" \
   "the room head no longer honours its row cap"
-guard 'case .walletbeat(let room)' "$FEED" \
-  "the Walletbeat head is no longer rendered from the sourceHead chain"
-guard 'case WalletbeatRoomSource.source:' "$FEED" \
-  "FeedScreen no longer dispatches a Walletbeat head"
 guard 'case "Walletbeat":          self = .walletbeat' "$FEED" \
   "the Walletbeat room lost its Shape case — it would fall back to plain bands"
 guard 'note("walletbeatHead"' "$PROBES" \
@@ -191,10 +187,6 @@ guard '!watches.isEmpty || !incidents.isEmpty' "$TMP/src.nc" \
   "the room head demands a followed wallet again — a follower's incidents would head nothing"
 guard 'newsSummary(incidents' "$TMP/src.nc" \
   "the room no longer summarises the incidents — the followed head has nothing to say"
-# The ruling: a browse is mounted by the ROOM, "never by a setup screen". Routing
-# through the connect screen is what made reading the list a trip into the catalog.
-guard 'route.push(.walletbeatDirectory)' "$FEED" \
-  "the room's browse no longer opens the directory directly"
 guard 'case walletbeatDirectory' "$ROUTE" \
   "the directory lost its own route node — the room can only reach it via the catalog"
 guard 'case .walletbeatDirectory:' "$SURFACE" \

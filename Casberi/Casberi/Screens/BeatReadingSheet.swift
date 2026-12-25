@@ -31,20 +31,26 @@ struct BeatReadingSheet: View {
 
     private func content(_ reading: BeatScan.Reading) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.s4) {
-            VStack(spacing: DS.Space.s3) {
-                BridgeIcon(name: kind.source, size: DS.Face.art, circular: false)
-                    .shadow(color: .black.opacity(0.4), radius: 20, y: 12)
-                Text(verbatim: kind.title)
-                    .dsText(.heading24).foregroundStyle(DS.textPrimary)
-                    .multilineTextAlignment(.center)
+            // The held token's sheet, for a rating: the source's mark and the
+            // question on one line from the left, then when it was read.
+            VStack(alignment: .leading, spacing: DS.Space.s1) {
+                HStack(spacing: DS.Space.s3) {
+                    BridgeIcon(name: kind.source, size: DS.Face.shelf, circular: true)
+                        .accessibilityHidden(true)
+                    Text(verbatim: kind.title)
+                        .dsText(.heading24).foregroundStyle(DS.textPrimary)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                        .accessibilityAddTraits(.isHeader)
+                }
                 Text(verbatim: String(localized: "Read from \(kind.source) \(reading.scannedAt.formatted(.dateTime.month(.abbreviated).day().hour().minute()))"))
-                    .dsText(.body20).foregroundStyle(DS.textSecondary)
+                    .dsText(.label15).foregroundStyle(DS.textSecondary)
                 if let asOf = reading.networksAsOf {
                     Text("Networks as of \(asOf.formatted(.dateTime.month(.abbreviated).day()))")
-                        .dsText(.body20).foregroundStyle(DS.textSecondary)
+                        .dsText(.label15).foregroundStyle(DS.textSecondary)
                 }
             }
-            .frame(maxWidth: .infinity)
+            .padding(.horizontal, DSRoomChassis.leadInset - DS.Space.s4)
             .padding(.top, DS.Space.s4)
 
             if !reading.changes.isEmpty {
@@ -99,12 +105,11 @@ struct BeatReadingSheet: View {
                 }
             }
 
-            SheetCard(name: String(localized: "More")) {
-                DSDoorRow(icon: "arrow.clockwise", title: Text("Scan again")) {
-                    rescan()
-                    dismiss()
-                }
-            }
+            DSReplyActs(acts: [.init(String(localized: "Scan again")) {
+                rescan()
+                dismiss()
+            }], largest: 1)
+                .padding(.top, DS.Space.s2)
         }
         .padding(DS.Space.s4)
     }

@@ -111,7 +111,7 @@ struct WalletbeatNewsRow: View {
 				if let wallet {
 					WalletbeatMark(name: wallet.name, walletID: wallet.id, size: DS.Mark.row)
 				} else {
-					RoundedRectangle(cornerRadius: DS.Mark.row * 0.28, style: .continuous)
+					RoundedRectangle(cornerRadius: DS.Mark.row / 2, style: .continuous)
 						.fill(DS.surfaceWell)
 						.frame(width: DS.Mark.row, height: DS.Mark.row)
 						.overlay(

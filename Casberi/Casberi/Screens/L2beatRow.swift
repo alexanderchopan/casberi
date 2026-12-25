@@ -110,7 +110,7 @@ struct L2beatNewsRow: View {
 				if let project {
 					L2beatMark(name: project.name, chainID: project.id, size: DS.Mark.row)
 				} else {
-					RoundedRectangle(cornerRadius: DS.Mark.row * 0.28, style: .continuous)
+					RoundedRectangle(cornerRadius: DS.Mark.row / 2, style: .continuous)
 						.fill(DS.surfaceWell)
 						.frame(width: DS.Mark.row, height: DS.Mark.row)
 						.overlay(
