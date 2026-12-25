@@ -1359,7 +1359,19 @@ struct MainSurface: View {
         return !RoomAccounts.isSeat(scope)
     }
 
+    /// A linked app picked on the Wallet's Home, which the phone no longer
+    /// has: the app's Transactions stand instead, whatever door picked it
+    /// (the account page's Open, the landing after linking, a deep link).
+    /// Home's own Linked row already went there (`homeOpenLinked`); the old
+    /// per-app home drew a crown and a treemap that no other page has.
+    private var seatPickOnHome: Bool {
+        guard !isRegular, PhoneHome.isOn, filter.source == CategoryFold.walletRoom,
+              (chrome.walletSection ?? .home) == .home else { return false }
+        return RoomAccounts.isSeat(chrome.walletScope)
+    }
+
     private func homeIsFeedRedirect() {
+        if seatPickOnHome { chrome.openWalletPage(.activity, fromActivity: nil, keepingScope: true); return }
         if followedPickOnHome { chrome.landWallet(on: .followedWallet); return }
         guard walletHomeIsFeed else { return }
         withAnimation(DS.Motion.standard) { filter.source = "All" }
@@ -2088,6 +2100,7 @@ struct MainSurface: View {
                 filter.source = "All"
                 return
             }
+            if seatPickOnHome { chrome.openWalletPage(.activity, fromActivity: nil, keepingScope: true) }
             if followedPickOnHome { chrome.landWallet(on: .followedWallet) }
             // The Mac carries no wallet: every door, link, key
             // or launch that names a wallet place lands on Activity.
