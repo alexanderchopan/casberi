@@ -309,7 +309,31 @@ struct DSTray<Content: View>: View {
         } else if ink {
             tray.dsInk(presented: true)
         } else {
-            tray.presentationBackground(DS.surfaceSheet).dsColorScheme()
+            tray.modifier(DSTrayGround()).dsColorScheme()
+        }
+    }
+}
+
+/// **A TRAY TAKES THE SYSTEM'S SHEET (owner: "lets do all the things they
+/// say").** Apple's guide to adopting Liquid Glass says sheets adopt the
+/// material, that a half sheet lets content show through and turns opaque
+/// as it reaches full height, and to remove a custom background so a sheet
+/// matches every other one on the phone. A tray painted the sheet's grey
+/// over that. With no background set the system draws it: a short tray (a
+/// claim link, Aztec's gas) is glass, and a tall one (a private key, a list
+/// pulled up) is solid by the time it is read. A request to sign keeps its
+/// own ground (`ink`), and a reading sheet opens full height, so neither
+/// stands on a moving page. Reduce Transparency, and a system before the
+/// glass, keep the grey.
+private struct DSTrayGround: ViewModifier {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *), !reduceTransparency {
+            content
+        } else {
+            content.presentationBackground(DS.surfaceSheet)
         }
     }
 }
