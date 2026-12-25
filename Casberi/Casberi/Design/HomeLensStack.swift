@@ -78,7 +78,9 @@ struct HomeLensStack: ViewModifier {
                 .padding(.top, inFront ? Self.headAir : (Self.peek - 20) / 2)
                 .padding(.horizontal, DS.Space.s4)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .background(Self.tone(slot), in: Self.shape)
+                // Each card shades the one behind it; the farthest has none.
+                .background { Self.shape.fill(Self.tone(slot)).cardShade(on: slot > 0) }
+                .cardEdge(Self.shape)
                 .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())

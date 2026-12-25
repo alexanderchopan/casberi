@@ -219,6 +219,7 @@ struct ReceivePlaces: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             // Its own height, as Home's card takes (`homeMoneyWidget`).
             .fixedSize(horizontal: false, vertical: true)
+            .cardPocketLip(on: privateShown)
             // The card's empty foot is where a carried token is dropped, and
             // where what just came in is said.
             .overlay(alignment: .bottom) {
@@ -235,7 +236,8 @@ struct ReceivePlaces: View {
                         .transition(.opacity)
                 }
             }
-            .background(HomeLensStack.front, in: HomeLensStack.shape)
+            .background { HomeLensStack.shape.fill(HomeLensStack.front).cardShade() }
+            .cardEdge(HomeLensStack.shape)
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { envelope.pocket = $0 }
             .animation(reduceMotion ? nil : DS.Motion.standard, value: envelope.over)
             .animation(reduceMotion ? nil : DS.Motion.standard, value: carried)
@@ -243,8 +245,10 @@ struct ReceivePlaces: View {
             .padding(.top, HomeLensStack.peek * 2)
             .background(alignment: .top) {
                 ZStack(alignment: .top) {
-                    HomeLensStack.shape.fill(HomeLensStack.behind[0]).frame(height: HomeLensStack.peek * 3)
-                    HomeLensStack.shape.fill(HomeLensStack.behind[1]).frame(height: HomeLensStack.peek * 3)
+                    HomeLensStack.shape.fill(HomeLensStack.behind[0]).cardEdge(HomeLensStack.shape)
+                        .frame(height: HomeLensStack.peek * 3)
+                    HomeLensStack.shape.fill(HomeLensStack.behind[1]).cardShade().cardEdge(HomeLensStack.shape)
+                        .frame(height: HomeLensStack.peek * 3)
                         .offset(y: HomeLensStack.peek)
                 }
                 .accessibilityHidden(true)

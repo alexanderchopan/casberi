@@ -153,10 +153,13 @@ extension FeedScreen {
         // Its own height whatever the row offers: offered less, the rows'
         // room gave way and the cards ran down into the foot.
         .fixedSize(horizontal: false, vertical: true)
+        // Private's cards stand in the pocket; the other views' rows lie on the card.
+        .cardPocketLip(on: lensOn && homePlated && lens == .privately)
         // A view's card carries what is on it (`HomeLensRide`); one view has its own.
         .background(lensOn ? HomeLensStack.front : HomeSlipPaper.fill, in: shape)
         // Rows on their way out stay inside the card as it shortens.
         .clipShape(shape)
+        .cardEdge(shape, on: lensOn)
         .modifier(HomeLensRide(lens: lensOn ? lens : nil))
         // All, Private and Public are the cards behind this one.
         .modifier(HomeLensStack(lens: lensOn ? lens : nil) { one in
@@ -242,6 +245,8 @@ extension FeedScreen {
                     .padding(.bottom, HomePlaceBand.run)
                     .background { Rectangle().fill(HomePlaceBand.safe.fill) }
                     .clipShape(HomePlaceBand.shape)
+                    .cardEdge(HomePlaceBand.shape, brand: true)
+                    .cardShade()
                     VStack(spacing: 0) {
                         ForEach(publicly) { group in
                             homePlaceRow(group.place, mask: mask, empty: group.rows.isEmpty) {
@@ -565,6 +570,8 @@ extension FeedScreen {
             }
             .background { Rectangle().fill(open ? HomePlaceBand.neutral : band.fill) }
             .clipShape(HomePlaceBand.shape)
+            .cardEdge(HomePlaceBand.shape, brand: true)
+            .cardShade()
             .padding(.bottom, last ? 0 : -HomePlaceBand.corner)
         } else {
             VStack(spacing: 0) {
