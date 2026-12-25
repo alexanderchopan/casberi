@@ -478,19 +478,12 @@ Make private and Bridge live inside those pages.
   token's page, its places listed as a public token's are, with Send, Add
   and Take out at the foot. Moving between Tacit's two places stays on Move. A token in one
   place alone keeps that place's row.
-  **What the key holds on Bitcoin, read only:** the same key holds TAC on
-  Bitcoin, Tacit's first home, and Tacit's row counts it, as a place named
-  Bitcoin on TAC's page. So are the bitcoin at that address, on BTC's row,
-  and any other Tacit token there, as an amount with no price: its name is
-  read from the Bitcoin transaction that made it, never taken on anyone's
-  word, and a token with no such name is not shown. A note counts only when
-  the key opens it and Tacit's set of live notes, checked against its pool
-  on Ethereum, holds it, so a figure can be short and never long; bitcoin
-  counts only in confirmed outputs that carry no note. All of it is seen,
-  not moved: Casberi makes no Bitcoin transaction, because a Bitcoin key is
-  kept differently from everything else here, and Send never spends any of
-  it. Private weighed against Posted: the explorer learns that address is
-  being looked at, through Tor, so the money you have is on the page.
+  **A card lists what you can move from it.** What the same key holds on
+  Bitcoin (TAC, bitcoin, other Tacit tokens) and in Tacit's Tide Pool is not
+  in Tacit's card or its total: a balance you want to move and then find you
+  cannot is a worse experience than a total that leaves it out. Posted
+  weighed against Crafted here. Money that is only read has its own places:
+  a linked app, or a wallet you follow.
   **Take out** (every Starfish token's page, and Send's From): an exit to
   your public account, or a private send to a pasted `tacit2:` address or
   .wei, .gwei or .eth name, or one you saved after paying them (Starfish addresses are

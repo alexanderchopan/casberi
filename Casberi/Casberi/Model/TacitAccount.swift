@@ -52,12 +52,6 @@ final class TacitAccount {
     }
 
     /// What a reading found. Public facts only: no key, no note.
-    struct BitcoinToken: Codable, Equatable, Identifiable {
-        let name: String
-        let amount: Double
-        var id: String { name }
-    }
-
     struct Reading: Codable, Equatable {
         let coSigner: String
         /// The address another Tacit account pays.
@@ -116,17 +110,6 @@ final class TacitAccount {
         /// in shares is measured from it. Nil on a reading kept
         /// before it was recorded, or one whose chain read has not answered.
         var chainAsOf: Date? = nil
-        /// TAC the same key holds on Bitcoin, read only: notes the key opens
-        /// that Tacit's Ethereum-attested set holds. It cannot be sent from
-        /// here, so it is never part of `privateTACAll`, which Send spends.
-        /// nil when it was not read.
-        var bitcoinTAC: Double? = nil
-        /// The bitcoin at the key's own Bitcoin address, in outputs that
-        /// carry no Tacit note. Read, never moved. nil when not read.
-        var bitcoinBTC: Double? = nil
-        /// Other Tacit tokens the key holds on Bitcoin, each named by the
-        /// transaction that made it. Amounts only: none has a price to trust.
-        var bitcoinTokens: [BitcoinToken]? = nil
 
         /// **TACIT'S RATE, WHAT IT EARNED:** the share price now
         /// against the oldest mark at least a day old, a year's worth. A
@@ -264,20 +247,7 @@ final class TacitAccount {
     static let demoTacPrice = 0.78
 
     var phase: Phase { DemoMode.isActive ? .open : livePhase }
-    var reading: Reading? { DemoMode.isActive ? Self.demoReadingShown : liveReading }
-    /// The demo's reading, as it is shown.
-    private static var demoReadingShown: Reading {
-        #if DEBUG
-        // `-tacitBitcoinSample 40`: TAC on Bitcoin on the demo, nothing read.
-        let onBitcoin = UserDefaults.standard.double(forKey: "tacitBitcoinSample")
-        if onBitcoin > 0 {
-            var r = demoReading
-            r.bitcoinTAC = onBitcoin; r.bitcoinBTC = 0.0021; r.bitcoinTokens = [.init(name: "tETH", amount: 0.05)]
-            return r
-        }
-        #endif
-        return demoReading
-    }
+    var reading: Reading? { DemoMode.isActive ? Self.demoReading : liveReading }
     /// **ONE RULE FOR "YOU HAVE TACIT":** a reading, and a
     /// co-signer to open it. Every Move list asks this, never its own.
     var connected: Bool { reading != nil && (!YourAccountFacts.coSigners.isEmpty || DemoMode.isActive) }
@@ -504,25 +474,13 @@ final class TacitAccount {
         return tac * tacPrice
     }
 
-    /// TAC on Bitcoin in dollars; nil when not read, none, or unpriced.
-    var bitcoinTacUSD: Double? {
-        guard let tac = reading?.bitcoinTAC, tac > 0, let tacPrice else { return nil }
-        return tac * tacPrice
-    }
-
-    /// The bitcoin at the key's address in dollars; nil when none or unpriced.
-    var bitcoinBtcUSD: Double? {
-        guard let btc = reading?.bitcoinBTC, btc > 0, let price = coinPrice("btc") else { return nil }
-        return btc * price
-    }
-
     /// The account's PRIVATE money in dollars, what the Wallet's Private
     /// total counts: private ETH and private TAC, and what Starfish holds. Public TAC is left out: it
     /// is in your co-signer's own wallet. nil when nothing held has a price.
     var privateUSD: Double? {
         let starfish = TacitStarfish.shared.countedUSD
-        guard reading != nil, usd != nil || privateTacUSD != nil || bitcoinTacUSD != nil || bitcoinBtcUSD != nil || farmUSD != nil || starfish != nil else { return nil }
-        return (starfish ?? 0) + (usd ?? 0) + (privateTacUSD ?? 0) + (bitcoinTacUSD ?? 0) + (bitcoinBtcUSD ?? 0) + (farmUSD ?? 0) + (reading?.defiOthers.compactMap { usd(coin: $0.name, $0.amount) }.reduce(0, +) ?? 0)
+        guard reading != nil, usd != nil || privateTacUSD != nil || farmUSD != nil || starfish != nil else { return nil }
+        return (starfish ?? 0) + (usd ?? 0) + (privateTacUSD ?? 0) + (farmUSD ?? 0) + (reading?.defiOthers.compactMap { usd(coin: $0.name, $0.amount) }.reduce(0, +) ?? 0)
     }
 
     /// A DeFi pool coin in dollars: Tacit's USD, USDC and USDT at a dollar,
@@ -671,9 +629,6 @@ final class TacitAccount {
                           receiveNetwork: paidAt.map { $0.network.name } ?? reading.receiveNetwork,
                           farmed: reading.farmed, rateMarks: reading.rateMarks)
         reading.accountTAC = prior?.accountTAC
-        reading.bitcoinTAC = prior?.bitcoinTAC
-        reading.bitcoinBTC = prior?.bitcoinBTC
-        reading.bitcoinTokens = prior?.bitcoinTokens
         keep(reading)
         missed = []
         // Public TAC on both keys, the prices, the Tacit chain and the
@@ -702,11 +657,6 @@ final class TacitAccount {
                 if let farmed = await TacitPocket.farmed() { self.update(me) { $0.farmed = farmed } }
             }
             group.addTask { @MainActor in await self.readFarms() }
-            group.addTask { @MainActor in
-                if let side = await TacitPocket.bitcoinSide() {
-                    self.update(me) { $0.bitcoinTAC = side.tac; $0.bitcoinBTC = side.btc; $0.bitcoinTokens = side.tokens }
-                }
-            }
         }
         livePhase = .open
     }

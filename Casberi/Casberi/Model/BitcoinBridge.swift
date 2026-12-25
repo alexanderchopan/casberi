@@ -46,7 +46,7 @@ import SwiftData
 /// wrapping — unlike the EVM legs' hex-encoded values elsewhere in this app.
 enum BitcoinBridge {
 
-    static let hosts = ["https://mempool.space/api", "https://blockstream.info/api"]
+    private static let hosts = ["https://mempool.space/api", "https://blockstream.info/api"]
     /// The public web explorer a landed thing's content links to — same host
     /// as the primary API, a plain `/tx/<txid>` permalink. Internal (not
     /// private) because `WalletIngest.chainName(forContent:)` matches on it

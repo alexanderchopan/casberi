@@ -295,7 +295,6 @@ if command -v node >/dev/null; then
   (cd tools/tacit-engine && node test/two-notes.mjs) || fail "what two notes can send at once is wrong, so a take-out fails after the hold"
   (cd tools/tacit-engine && node test/gift-link.mjs) || fail "a claim link is not made again as it was given, so its money is lost"
   (cd tools/tacit-engine && node test/chain-scan.mjs) || fail "the chain scan does not find an account's own notes"
-  (cd tools/tacit-engine && node test/btc-tac.mjs >/dev/null) || fail "TAC on Bitcoin is read wrong: a note Tacit's own code made does not open, or one Ethereum does not attest is counted"
   (cd tools/tacit-engine && node test/fingerprint.mjs --check >/dev/null) || fail "the pinned Tacit code derives different addresses from the same keys"
 fi
 if [[ -d tools/tacit-engine/node_modules/esbuild ]]; then
