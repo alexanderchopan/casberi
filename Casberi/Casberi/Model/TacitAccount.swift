@@ -252,14 +252,15 @@ final class TacitAccount {
     static let demoTacPrice = 0.78
 
     var phase: Phase { DemoMode.isActive ? .open : livePhase }
-    var reading: Reading? {
-        guard DemoMode.isActive else { return liveReading }
+    var reading: Reading? { DemoMode.isActive ? Self.demoReadingShown : liveReading }
+    /// The demo's reading, as it is shown.
+    private static var demoReadingShown: Reading {
         #if DEBUG
         // `-tacitBitcoinSample 40`: TAC on Bitcoin on the demo, nothing read.
         let onBitcoin = UserDefaults.standard.double(forKey: "tacitBitcoinSample")
-        if onBitcoin > 0 { var r = Self.demoReading; r.bitcoinTAC = onBitcoin; return r }
+        if onBitcoin > 0 { var r = demoReading; r.bitcoinTAC = onBitcoin; return r }
         #endif
-        return Self.demoReading
+        return demoReading
     }
     /// **ONE RULE FOR "YOU HAVE TACIT":** a reading, and a
     /// co-signer to open it. Every Move list asks this, never its own.
