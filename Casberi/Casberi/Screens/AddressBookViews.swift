@@ -548,7 +548,7 @@ struct AddressCard: View {
                     // Room for the pinned verb bar. `DS.Hit.min` plus the
                     // bar's own padding — spelled from the token so the two
                     // cannot drift apart.
-                    Color.clear.frame(height: bottomBarShown ? DS.Hit.min + 46 : DS.Space.s4)
+                    Color.clear.frame(height: DS.Space.s4)
                 }
             }
             .scrollIndicators(.hidden)
@@ -578,7 +578,6 @@ struct AddressCard: View {
                 }
             }
             .dsSheetDismiss { dismiss() }
-            .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
             // Someone you have, or a new name; the card stands in a stack,
             // so the tray pushes inside it.
             .dsOneSheet(isPresented: $askingWho, pushes: true) {
@@ -908,7 +907,11 @@ struct AddressCard: View {
                 } label: { Label("Remove from book", systemImage: "trash") }
             }
         } label: {
-            actionTileFace("ellipsis", String(localized: "More"))
+            Text("More")
+                .dsText(.label15)
+                .foregroundStyle(DS.textSecondary)
+                .frame(minHeight: DS.Hit.min)
+                .contentShape(Rectangle())
         }
         .dsHover()
         .accessibilityLabel(Text("More"))
@@ -1282,40 +1285,36 @@ struct AddressCard: View {
     @ViewBuilder
     private var actionTiles: some View {
         let copyValue = reachLines.first?.clipboard
-        HStack(spacing: DS.Space.s2) {
-            // **SEND LEADS, AND THE NOTE TILE IS GONE (user: "or
-            // remove the jump to note?").** Four tiles at most; the note's
-            // field stands on this card under them, so its tile was a jump
-            // to something already on screen.
-            if let onSend, ContactSheet.sendable(current.address) {
-                actionTile("arrow.up", String(localized: "Send")) {
-                    DSHaptic.tap()
-                    onSend(current.address)
-                }
-            }
-            if let copyValue {
-                actionTile("doc.on.doc", String(localized: "Copy")) {
-                    didCopy(copyValue)
-                }
-            }
-            if let link = explorerLink {
-                // "Explorer", not the explorer's NAME. `link.label` is "View
-                // on Etherscan", which on a device overflowed its tile and
-                // stretched it wider than its two neighbours — the equal grid
-                // is what makes this row read as one control (seen on a
-                // device). Which explorer it opens is a fact about
-                // the destination, not about the button.
-                actionTile("arrow.up.right", String(localized: "Explorer")) {
-                    DSHaptic.tap()
-                    openURL(link.url)
-                }
-            }
-            if hasOverflow {
-                overflowMenu
-            }
+        // What you can do with an address is on your side, as on a
+        // transaction's sheet: replies, the likeliest last. The glyph tiles
+        // and the pinned slab were this card's own parts.
+        VStack(alignment: .trailing, spacing: DS.Space.s2) {
+            if hasOverflow { overflowMenu }
+            DSReplyActs(acts: replies(copyValue), line: true)
         }
+        .frame(maxWidth: .infinity, alignment: .trailing)
         .padding(.horizontal, DS.Space.s4)
         .padding(.bottom, DS.Space.s6)
+    }
+
+    private func replies(_ copyValue: String?) -> [DSReplyActs.Act] {
+        var out: [DSReplyActs.Act] = []
+        if let link = explorerLink {
+            out.append(.init(String(localized: "Explorer"), quiet: true) { openURL(link.url) })
+        }
+        if let copyValue {
+            out.append(.init(String(localized: "Copy")) { didCopy(copyValue) })
+        }
+        if bottomBarShown {
+            // Who is this: someone you have, else the name in place.
+            out.append(.init(String(localized: "Name")) {
+                if canRename, AddToContact.asks(for: entry.address) { askingWho = true } else { beginRename() }
+            })
+        }
+        if let onSend, ContactSheet.sendable(current.address) {
+            out.append(.init(String(localized: "Send")) { onSend(current.address) })
+        }
+        return out
     }
 
     /// EVERY copy on this card runs through here — the tile's and
@@ -1340,32 +1339,6 @@ struct AddressCard: View {
             guard copyToken == token else { return }
             withAnimation(DS.Motion.standard) { copyOpen = false }
         }
-    }
-
-    private func actionTile(_ glyph: String, _ title: String,
-                            _ act: @escaping () -> Void) -> some View {
-        Button(action: act) {
-            actionTileFace(glyph, title)
-        }
-        .buttonStyle(PressSpring())
-        .dsHover()
-    }
-
-    /// One tile's face, shared by the Button tiles and the More menu: no
-    /// backing, the glyph pink and the word white, as every door's (user: "no backing"; the well stood until then).
-    private func actionTileFace(_ glyph: String, _ title: String) -> some View {
-        VStack(spacing: DS.Space.s1 + 2) {
-            Image(systemName: glyph)
-                .dsGlyph(.title, weight: .regular)
-                .foregroundStyle(DS.brandInk)
-            Text(title)
-                .dsText(.label15)
-                .foregroundStyle(DS.textPrimary)
-                .lineLimit(1)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, DS.Space.s2)
-        .contentShape(Rectangle())
     }
 
     private var addressBlock: some View {
