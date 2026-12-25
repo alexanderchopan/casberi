@@ -248,6 +248,8 @@ struct SafeScreen: View {
             .padding(.vertical, DS.Space.s2)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(HomeLensStack.front, in: HomeLensStack.shape)
+            // A card in the money card's grey has its lit edge.
+            .cardEdge(HomeLensStack.shape)
             .padding(.horizontal, -DS.Space.s4)
     }
 

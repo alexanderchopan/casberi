@@ -1551,6 +1551,7 @@ struct HomeAddChat: View {
             }
             .padding(.top, HomePlaceBand.inset)
             .background(NotePocket.card, in: HomeLensStack.shape)
+            .cardEdge(HomeLensStack.shape)
         }
     }
 

@@ -1610,6 +1610,8 @@ struct AddressCard: View {
                 .padding(.vertical, DS.Space.s2)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(HomeLensStack.front, in: HomeLensStack.shape)
+                // A card in the money card's grey has its lit edge.
+                .cardEdge(HomeLensStack.shape)
                 // The words keep the sheet's column; the bubble reaches past it.
                 .padding(.horizontal, -DS.Space.s4)
             }
