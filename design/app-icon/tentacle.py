@@ -294,6 +294,9 @@ def main():
     os.makedirs(os.path.join(HERE, "layers"), exist_ok=True)
     for name, text in icon_layers().items():
         open(os.path.join(HERE, "layers", name), "w").write(text)
+        # The app's Icon Composer file holds its own copy of each layer.
+        composed = os.path.join(HERE, "..", "..", "Casberi", "Casberi", "AppIcon.icon", "Assets", name)
+        open(composed, "w").write(text)
     open(os.path.join(HERE, "casberi-favicon.svg"), "w").write(icon_svg())
     open(os.path.join(HERE, "casberi-mark.svg"), "w").write(svg(FULL))
     open(os.path.join(HERE, "casberi-mark-small.svg"), "w").write(svg(CLEAN, size=29))
