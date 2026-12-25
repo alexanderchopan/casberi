@@ -9529,6 +9529,8 @@ struct MoveSentence: View, Equatable {
                         .foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                 }
+                MoveReceiptPerforation()
+                    .padding(.top, DS.Space.s3)
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(rows) { row in
                         MoveReceiptPaperLine(name: row.opens.map { $0 == .from ? Self.rowName(.from, verb: verb) : deckWord($0) } ?? row.name,
