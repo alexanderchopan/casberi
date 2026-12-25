@@ -258,8 +258,10 @@ has "$M/TacitPocket.swift" "digest: TacitIdentity.starfishDigest, signer: coSign
 has "$M/TacitStarfish.swift" "guard to == Self.landing, value == Decimal(units) * pow(Decimal(10), 10) else {" "a Starfish deposit is sent without its place and amount checked"
 has "$M/TacitStarfish.swift" "static let landing = \"0x000000000000001a8f86d612db457d7c0252a282\"" "Starfish's landing contract moved"
 hasnt "$M/TacitStarfish.swift" "TokenVault" "Starfish keeps its root"
-has "tools/tacit-engine/vendor/dapp/starfish/wallet/starfish-v2-wallet.js" "of its fee for this spend, more than this page pays" "Tacit reworded its fee refusal, which Casberi says in its own words"
-has "$M/TacitStarfish.swift" "f.message.contains(\"more than this page pays\")" "a fee over Tacit's limit is shown in Tacit's units"
+has "tools/tacit-engine/vendor/dapp/starfish/wallet/starfish-v2-wallet.js" "more than 5% of this amount, so it was not paid. Use at least" "Tacit reworded its fee refusal, which Casberi says in its own words"
+has "tools/tacit-engine/vendor/dapp/starfish/wallet/starfish-v2-wallet.js" "this allows. Try again. Nothing was sent." "Tacit reworded its second fee refusal, which Casberi says in its own words"
+has "$M/TacitStarfish.swift" 'message.contains("more than 5% of this amount") || message.contains("this allows. Try again")' "Casberi no longer knows Tacit's fee refusal"
+has "$M/TacitStarfish.swift" "if feeRefused(f.message) { return String(localized: \"The fee is too big for that amount. Try a larger one\") }" "a fee over Tacit's limit is shown in Tacit's units"
 # A claim link (2026-12-21): Tacit's own gift, paid to the link's address and
 # nowhere else, given without a PIN's claim it has one, taken back only to
 # these keys. The link is never kept, and claimed is said only of a link that

@@ -318,7 +318,7 @@ final class StarfishReceive {
             case "Rewards": return String(localized: "Tacit rewards didn't answer. Retry, or turn them off")
             default: break
             }
-            if f.message.contains("more than this page pays") { return String(localized: "Starfish's fee went up. Review it again") }
+            if TacitStarfish.feeRefused(f.message) { return String(localized: "Starfish's fee went up. Review it again") }
         }
         return TacitStarfish.depositWords(error)
     }

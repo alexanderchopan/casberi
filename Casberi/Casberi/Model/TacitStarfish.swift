@@ -495,7 +495,7 @@ final class TacitStarfish {
         case _ where slow: return String(localized: "Waiting on Starfish's next block")
         case .add: return String(localized: "On its way to Starfish")
         case .takeOut: return String(localized: "On its way back")
-        case .send: return String(localized: "Being sent privately")
+        case .send: return m.to.map { String(localized: "Being sent privately to \($0)") } ?? String(localized: "Being sent privately")
         case .combine: return String(localized: "Combining")
         }
     }
@@ -611,6 +611,13 @@ final class TacitStarfish {
             keepMoves()
             await Notifications.outcome(.moveSent, id: "starfish:refused:" + m.id, place: "Starfish",
                                         body: String(localized: "Starfish didn't combine your \(m.symbol). It stayed as it was"), mark: TacitAccount.name)
+        } else if m.kind == .add, let r = m.reclaim, await depositHeld(r) == false {
+            // Tacit's relay sends a deposit no block took back to the
+            // account that paid: nothing is left to get back.
+            moves.removeAll { $0.id == m.id }
+            keepMoves()
+            await Notifications.outcome(.moveSent, id: "starfish:refused:" + m.id, place: "Starfish",
+                                        body: String(localized: "Starfish didn't take your \(amount). It was sent back to your account"), mark: TacitAccount.name)
         } else if m.kind == .add, m.reclaim != nil {
             update(m.id) { $0.refused = true }
             await Notifications.outcome(.moveSent, id: "starfish:refused:" + m.id, place: "Starfish",
@@ -621,6 +628,20 @@ final class TacitStarfish {
             await Notifications.outcome(.moveSent, id: "starfish:refused:" + m.id, place: "Starfish",
                                         body: String(localized: "Starfish didn't take it. Your \(amount) stayed where it was"), mark: TacitAccount.name)
         }
+    }
+
+    /// Whether Ethereum still holds a deposit no block took in; nil when it
+    /// could not be read, which is never taken as "gone". The landing
+    /// contract's own record, keyed by the same words its `reclaim` takes.
+    private func depositHeld(_ r: TacitEngineWire.StarfishReclaim) async -> Bool? {
+        guard let call = try? await TacitEngine.shared.starfishReclaimCall(r), call.to.lowercased() == Self.landing,
+              call.data.count > 10, let args = SafeABI.hexBytes(String(call.data.dropFirst(10))),
+              let keySel = SafeABI.hexBytes("0aea3f4f"), let heldSel = SafeABI.hexBytes("1808eeb8"),
+              let key = try? await YourAccountChain.ethCall(YourAccountOp.ethereum, to: call.to, data: keySel + args),
+              let keyBytes = SafeABI.hexBytes(key), keyBytes.count == 32,
+              let record = try? await YourAccountChain.ethCall(YourAccountOp.ethereum, to: call.to, data: heldSel + keyBytes),
+              let words = SafeABI.hexBytes(record), words.count >= 96 else { return nil }
+        return words[12..<32].contains { $0 != 0 }
     }
 
     /// Get back a deposit no block took in: the landing contract's
@@ -634,6 +655,13 @@ final class TacitStarfish {
         reclaiming = m.id
         reclaimWords = nil
         defer { reclaiming = nil }
+        if await depositHeld(r) == false {
+            moves.removeAll { $0.id == m.id }
+            keepMoves()
+            reclaimWords = String(localized: "Starfish already sent it back to your account")
+            stopEngineIfIdle()
+            return
+        }
         do {
             let call = try await TacitEngine.shared.starfishReclaimCall(r)
             guard call.to.lowercased() == Self.landing else { throw TacitEngineWire.Failure(name: "Unchecked", message: "not Starfish's contract") }
@@ -1134,11 +1162,12 @@ final class TacitStarfish {
     }
 
     /// Whether `text` names a Starfish account a private send can pay: a
-    /// whole `tacit2:` address or a .wei name.
+    /// whole `tacit2:` address, or a .wei, .gwei or .eth name whose owner put
+    /// a Starfish address on it (Tacit's wallet reads it on two nodes).
     nonisolated static func isStarfishAddress(_ text: String) -> Bool {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         return t.range(of: "^tacit2:[0-9a-f]{64}$", options: .regularExpression) != nil
-            || t.range(of: "^[a-z0-9-]+(\\.[a-z0-9-]+)*\\.wei$", options: .regularExpression) != nil
+            || t.range(of: "^[a-z0-9-]+(\\.[a-z0-9-]+)*\\.(wei|gwei|eth)$", options: .regularExpression) != nil
     }
 
     /// Your co-signer opens the account (once a sitting), then Tacit's
@@ -1386,6 +1415,8 @@ final class TacitStarfish {
             }
             if f.message.contains("cap") { return String(localized: "Starfish is full for that token right now") }
             if f.message.contains("node fee") { return String(localized: "Add more than the fee") }
+            if let least = feeLeast(f.message) { return String(localized: "The fee is too big for that amount. Use at least \(least)") }
+            if feeRefused(f.message) { return String(localized: "The fee is too big for that amount. Try a larger one") }
             if f.message.contains("no ETH price") || f.message.contains("price moved") { return String(localized: "No price for that right now. Try another amount") }
         }
         return unnamedWords(error)
@@ -1403,6 +1434,20 @@ final class TacitStarfish {
         return message.isEmpty ? String(localized: "Starfish could not be read") : String(message.prefix(160))
     }
 
+    /// Tacit's wallet refusing its fee, in either of its wordings: over 5%
+    /// of the amount, or over what the review allowed.
+    nonisolated static func feeRefused(_ message: String) -> Bool {
+        message.contains("more than 5% of this amount") || message.contains("this allows. Try again")
+    }
+
+    /// The least amount Tacit's refusal names ("Use at least 14 TAC"), when
+    /// it names one: said with the refusal, so the next try goes through.
+    nonisolated static func feeLeast(_ message: String) -> String? {
+        guard message.contains("more than 5% of this amount"),
+              let r = message.range(of: "Use at least [0-9.,]+ [A-Za-z]+", options: .regularExpression) else { return nil }
+        return String(message[r].dropFirst("Use at least ".count))
+    }
+
     /// A take-out's or send's, in its own words.
     static func takeOutWords(_ error: Error) -> String {
         if let f = error as? TacitEngineWire.Failure {
@@ -1410,7 +1455,8 @@ final class TacitStarfish {
             if f.name == "Silent" { return String(localized: "Starfish didn't answer. Retry, or send via Ethereum from Tacit") }
             // Tacit's wallet refuses a fee over 5% of the amount (TAC has no
             // floor under that, so about 14 TAC is the least it takes).
-            if f.message.contains("more than this page pays") { return String(localized: "The fee is too big for that amount. Try a larger one") }
+            if let least = feeLeast(f.message) { return String(localized: "The fee is too big for that amount. Use at least \(least)") }
+            if feeRefused(f.message) { return String(localized: "The fee is too big for that amount. Try a larger one") }
             if f.message.contains("still landing") { return String(localized: "Wait for your last Starfish move to land") }
             if f.message.contains("name could not") || f.name == "BadAddress" { return String(localized: "That name or address could not be checked") }
         }

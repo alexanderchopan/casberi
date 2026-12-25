@@ -26,6 +26,8 @@ struct StarfishDepositSheet: View {
     @State private var pay: StarfishStables.Pay?
     /// Your stablecoins on Ethereum, in base units, read when the page opens.
     @State private var stables: [String: UInt128] = [:]
+    /// The node was asked three times and never said what you hold.
+    @State private var unread = false
     @State private var amount = ""
     /// $ | token, as every amount on Move's keys (`MoveDollars`).
     @State private var inDollars = false
@@ -157,6 +159,7 @@ struct StarfishDepositSheet: View {
             read.merge(got) { _, new in new }
             stables.merge(got) { _, new in new }
         }
+        unread = pay.map { stables[$0.symbol] == nil } ?? false
         // DAI you already hold pays before your ETH does.
         if symbol == "DAI", pay == nil, amount.isEmpty, !starfish.depositBusy, (read["DAI"] ?? 0) > 0 { pay = StarfishStables.pay("DAI") }
     }
@@ -223,13 +226,25 @@ struct StarfishDepositSheet: View {
                                  if on { dollars = MoveDollars.usd(from: amount, price: price) }
                              }
                          }),
-                         fieldNote: pay != nil || paysETH ? MoveFieldNote.against(typed: amount, have: (pay.map { heldAmount($0) } ?? held).map { TacitShieldSheet.maxText($0) }, symbol: typedSymbol) : nil,
+                         fieldNote: balanceNote,
                          warn: tooMuch,
                          cover: provingCover) {
                 DSHaptic.selection()
                 withAnimation(DS.Motion.standard) { open = open == .amount ? nil : .amount }
             },
         ]
+    }
+
+    /// What you have, under the amount. While it is being read the shares
+    /// are off, and the line says why (owner: "25%, 50% and Max aren't
+    /// doing anything"); typing an amount still works.
+    private var balanceNote: (text: String, ink: Color)? {
+        guard pay != nil || paysETH else { return nil }
+        if let have = pay.map({ heldAmount($0) }) ?? held {
+            return MoveFieldNote.against(typed: amount, have: TacitShieldSheet.maxText(have), symbol: typedSymbol)
+        }
+        return unread ? (String(localized: "Your balance couldn't be read. Type an amount"), DS.attentionInk)
+            : (String(localized: "Reading your balance…"), DS.textSecondary)
     }
 
     /// What lands, Tacit's fee and when; for a token bought with ETH, the

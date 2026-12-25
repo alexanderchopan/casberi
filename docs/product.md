@@ -475,7 +475,7 @@ Make private and Bridge live inside those pages.
   saying Starfish on its line, and To stands Starfish right after Tacit.
   **Take out** (every Starfish token's page, and Send's From): an exit to
   your public account, or a private send to a pasted `tacit2:` address or
-  .wei name, or one you saved after paying them (Starfish addresses are
+  .wei, .gwei or .eth name, or one you saved after paying them (Starfish addresses are
   kept in Contacts by name); proved here, no Face ID; Tacit's fee leaves on
   top. The proof goes on behind the sheet (2026-12-20): from the hold the
   sheet closes and the capsule says the rest, as Tacit's own send does; a
