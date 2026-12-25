@@ -44,16 +44,15 @@ final class JourneyTests: XCTestCase {
         w.finish()
     }
 
-    /// Write a note from Home: the +, Notes, New note, a title,
-    /// Done.
+    /// Write a note from Home: the +, Notes, the words, Send; you land in
+    /// the note, and All notes is at its foot.
     @MainActor func testNote() {
         let w = Walk("note", launch: Walk.demo, test: self)
         w.tap(w.visible(.button, "label == %@", "Add"), "+ on Home")
-        w.tap(w.visible(.button, "label == %@", "Add a note"), "Add a note")
+        w.tap(w.visible(.button, "label == %@", "Notes"), "Notes")
         // The field at the foot is focused as the question is asked.
         w.type("Buy film", "type the note")
         w.tap(w.visible(.button, "label == %@", "Send"), "Send")
-        w.see(w.el(.staticText, "label == %@", "Kept in Notes"), "the thread says it is kept")
         w.tap(w.visible(.button, "label == %@", "All notes"), "All notes")
         w.see(w.el(.any, "label CONTAINS %@", "Buy film"), "note in Notes")
         w.finish()
@@ -98,15 +97,13 @@ final class JourneyTests: XCTestCase {
         w.tap(w.visible(.button, "label BEGINSWITH %@", "Subscriptions"), "Subscriptions")
         w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Track a subscription"), "Track on Subscriptions")
         w.tap(w.visible(.button, "label BEGINSWITH %@", "Track a subscription"), "Track a subscription")
-        w.focus(w.el(.textField, "placeholderValue == %@", "Search, or type any name"), "tray search field")
+        w.focus(w.el(.textField, "placeholderValue == %@", "Any name"), "tray search field")
         w.type("Hulu\n", "type Hulu, Return")
         w.focus(w.el(.textField, "placeholderValue == %@", "0"), "price field")
         w.type("15.99", "type price")
         w.tap(w.el(.button, "label == %@", "Track Hulu"), "Track Hulu")
-        // The notice "Tracking Hulu" flashes on the tap; the ticked row says
-        // the same but is disabled and may sit in Popular below the fold,
-        // where a lazy list has not drawn it (measured 2026-10-14: not found).
-        w.see(w.el(.any, "label == %@", "Tracking Hulu"), "Hulu tracked")
+        // The thread answers with the next renewal.
+        w.see(w.el(.any, "label CONTAINS %@", "Hulu renews"), "Hulu tracked")
         w.finish()
     }
 
@@ -145,7 +142,7 @@ final class JourneyTests: XCTestCase {
         w.focus(w.el(.secureTextField, "label BEGINSWITH %@ OR placeholderValue BEGINSWITH %@", "rk_live_", "rk_live_"), "key field")
         // Return saves, as the field's button does: the key, then Go.
         w.type("rk_live_" + String(repeating: "x", count: 24) + "\n", "type a key, Return")
-        w.see(w.el(.staticText, "label CONTAINS %@", "accept that key"), "Stripe answered")
+        w.see(w.el(.staticText, "label BEGINSWITH %@", "Stripe refused it"), "Stripe answered")
         w.finish()
     }
 
@@ -258,6 +255,9 @@ final class JourneyTests: XCTestCase {
         // On Apps, its field on screen. Casberi's folder was the test until
         // Apps stopped drawing a Casberi row and Settings became
         // the Account page; the field stands on Apps alone.
+        // Apps by its link: Home draws no door to it, and the simulator may
+        // hold no demo to exit, so where this starts is not left to state.
+        w.relaunch(["-onboarded", "YES", "-deeplink", "casberi://apps"])
         w.openApps()
         w.see(w.el(.textField, "label == %@ OR placeholderValue == %@", "Search", "Search"), "Apps")
         w.begin()
