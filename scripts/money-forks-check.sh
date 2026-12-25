@@ -41,7 +41,12 @@ xcrun simctl bootstatus "$U" -b >/dev/null 2>&1
 # account and the run stopped at "the app made no account" (#693). So the run
 # leaves the demo first, and puts it back on the way out.
 WAS_DEMO=0
-indemo() { [[ $(xcrun simctl spawn "$U" defaults read com.casberi.app demo.mode.active 2>/dev/null) == 1 ]]; }
+# Read from the app's own plist: `simctl spawn … defaults read` answers from the
+# simulator's global domain, so it never saw the demo and no move ran (#693).
+indemo() {
+  local d; d=$(xcrun simctl get_app_container "$U" com.casberi.app data 2>/dev/null) || return 1
+  [[ $(plutil -extract 'demo\.mode\.active' raw "$d/Library/Preferences/com.casberi.app.plist" 2>/dev/null) == true ]]
+}
 forget() { for k in "$@"; do xcrun simctl spawn "$U" defaults delete com.casberi.app "$k" >/dev/null 2>&1; done; }
 finish() {
   xcrun simctl terminate "$U" com.casberi.app >/dev/null 2>&1
