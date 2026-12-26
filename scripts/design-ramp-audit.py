@@ -45,7 +45,7 @@ Two checks, both static, neither needing a build:
      `.fontWeight(.y)` is the app's own idiom and correct — size from the ramp,
      weight as emphasis (`heading20`'s doc rules it, and 250-odd call sites use
      it). What is not correct is restating the rung's OWN weight:
-     `.dsText(.price20).fontWeight(.bold)` when `price20` is already bold. It
+     `.dsText(.price20).fontWeight(.medium)` when `price20` is already medium. It
      renders identically, so nothing can see it, and each one is an author who
      did not know what the rung carried — the exact reading-drift a named ramp
      exists to prevent. The rung→weight table is parsed out of
@@ -426,7 +426,7 @@ DIRTY_WEIGHT_INLINE = """
 import SwiftUI
 struct A: View {
     var body: some View {
-        Text("Hi").dsText(.price20).fontWeight(.bold)
+        Text("Hi").dsText(.price20).fontWeight(.medium)
     }
 }
 """
@@ -449,7 +449,7 @@ struct A: View {
     // A glyph used to read .font(.system(size: 13, weight: .semibold)) here,
     // the mark used to be BridgeIcon(name: n, size: 38), the colophon used to
     // be .font(.system(size: 17, weight: .semibold)) over .font(.footnote),
-    // and this line used to read .dsText(.price20).fontWeight(.bold).
+    // and this line used to read .dsText(.price20).fontWeight(.medium).
     var body: some View {
         HStack {
             Image(systemName: "chevron.right").dsGlyph(.caption)
@@ -537,7 +537,7 @@ def _self_test():
     # that silently passes everything — the failure mode this repo calls a false
     # green. So the parse is asserted against the real ramp, not trusted.
     w = ramp_weights()
-    for rung, weight in (("price20", "bold"), ("label15", "medium"),
+    for rung, weight in (("price20", "medium"), ("label15", "medium"),
                          ("body20", "regular"), ("heading20", "semibold")):
         got = w.get(rung)
         mark = "✓" if got == weight else "✗"

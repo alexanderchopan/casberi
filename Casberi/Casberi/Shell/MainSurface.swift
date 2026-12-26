@@ -2111,6 +2111,10 @@ struct MainSurface: View {
             // A section change is a step inside the Wallet only while it is
             // the room on screen (`ShellChrome.walletTrail`).
             chrome.walletStanding = source == CategoryFold.walletRoom
+            let room = source != "All" && !chrome.walletStanding
+            if chrome.roomStanding != room {
+                withAnimation(DS.Motion.standard) { chrome.roomStanding = room }
+            }
             if chrome.homeStanding != (source == "All") {
                 withAnimation(DS.Motion.standard) { chrome.homeStanding = source == "All" }
             }

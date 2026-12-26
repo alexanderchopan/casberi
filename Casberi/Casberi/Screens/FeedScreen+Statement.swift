@@ -39,7 +39,7 @@ extension FeedScreen {
         // **THE FIGURE, THEN WHAT MAKES IT (owner, 2026-12-15, retiring the
         // slip):** Spent said to you, and the pages it adds up from answering
         // on your side, as Home's five places answer the balance.
-        VStack(alignment: .leading, spacing: DSBubble.gap) {
+        VStack(alignment: .leading, spacing: DSRoomChassis.leadGap) {
             // **THE MONTHS STAND IN THE ANSWER (owner, 2026-12-15):** the bars
             // were the one Wallet chart loose on the page, under a title.
             // They wear their sums and names, so they need no title, and

@@ -38,11 +38,11 @@ first puts a person in a demo they never asked for, the second promises one
 that does not follow. (A demo already running still pours under the cover,
 so `pourIfNeeded` is allowed.)
 
-FOUR · **THE MARKING ANSWERS THE CAPTURE DOOR, THROUGH ONE DEFINITION.**
-`-hideDemoBanner YES` (2026-09-08) takes the demo's marking out of an App Store
-still or preview, because the honesty rule's price is owed to a real user and not to a
-capture. `DemoCapture.hidesMarking` is the one definition; the shell reads it
-to mount the pill, and nothing else reads the raw key — two spellings of one
+FOUR · **THE MARKING ANSWERS ONE DOOR, THROUGH ONE DEFINITION.** A DEBUG build
+leaves the marking off unless `-showDemoBanner YES` asks for it: only a DEBUG
+argument begins the demo, so whoever is in one there asked for it. A shipped
+build always draws it, for an install still in a demo begun before that.
+`DemoCapture.hidesMarking` is the one definition; the shell reads it to mount the pill, and nothing else reads the raw key — two spellings of one
 DEBUG door drift apart, and the half that drifts is the half nobody
 screenshots.
 
@@ -208,6 +208,14 @@ def audit(root: Path):
             f"({BANNER}). Two spellings of one DEBUG door drift apart, and "
             "the half that drifts is the half nobody screenshots."
         )
+    # A shipped build always draws it: the hidden half is DEBUG's alone.
+    door = re.search(r"static var hidesMarking: Bool \{(.*?)\n    \}", banner, re.S)
+    if door and not re.search(r"#if DEBUG\b.*#else\s*return false\s*#endif", door.group(1), re.S):
+        findings.append(
+            f"`{capture}` can hide the pill in a shipped build ({BANNER}). "
+            "An install still in the demo would show made-up money with no "
+            "mark and no way out."
+        )
     # The raw key may be read ONLY through that one door.
     for rel in (SURFACE, FEED):
         body = read(rel)
@@ -217,13 +225,12 @@ def audit(root: Path):
                             for p in sorted((root / FEED).parent.glob("FeedScreen+*.swift")))
         if rel == SURFACE and capture not in body:
             findings.append(
-                f"{rel} does not read `{capture}`, so `-hideDemoBanner YES` "
-                "leaves the demo's pill in an App Store still or preview — "
-                "and a preview video cannot be painted out by hand."
+                f"{rel} does not read `{capture}`, so a "
+                "DEBUG build draws the pill over every title it stands beside."
             )
-        if '"hideDemoBanner"' in body:
+        if '"showDemoBanner"' in body:
             findings.append(
-                f"{rel} reads the `hideDemoBanner` key directly instead of "
+                f"{rel} reads the `showDemoBanner` key directly instead of "
                 f"through `{capture}`. One door, one definition — a second "
                 "copy drifts, and the half that drifts is the half nobody "
                 "screenshots."
@@ -268,7 +275,13 @@ struct DemoBanner: View {
 
 @MainActor
 enum DemoCapture {
-    static var hidesMarking: Bool { false }
+    static var hidesMarking: Bool {
+        #if DEBUG
+        return !flag
+        #else
+        return false
+        #endif
+    }
 }
 
 @MainActor
@@ -390,8 +403,15 @@ def self_test() -> int:
         mutate(
             SURFACE,
             "DemoCapture.hidesMarking",
-            'UserDefaults.standard.string(forKey: "hideDemoBanner") != nil',
+            'UserDefaults.standard.string(forKey: "showDemoBanner") != nil',
             "a second definition of the capture door was not reported",
+        )
+        # 6b · a shipped build hides the pill too.
+        mutate(
+            BANNER,
+            "        #else\n        return false\n        #endif",
+            "        #else\n        return true\n        #endif",
+            "a shipped build that hides the pill was not reported",
         )
         # 7 · the cover begins the demo again.
         mutate(

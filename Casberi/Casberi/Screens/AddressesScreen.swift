@@ -93,11 +93,11 @@ struct AddressesSection: View {
     @State private var waveAt: TimeInterval?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DS.Space.s6) {
+        VStack(alignment: .leading, spacing: DSRoomChassis.leadGap) {
             if query.isEmpty {
                 // Faces, then the page's one act as your reply (owner,
                 // 2026-12-24, "All four"): New left the row of faces.
-                VStack(alignment: .trailing, spacing: DS.Space.s3) {
+                VStack(alignment: .trailing, spacing: DSRoomChassis.leadGap) {
                     if hasRecent { faces }
                     DSReplyActs(acts: [.init(String(localized: "New contact"), act: onNew)])
                 }
@@ -611,11 +611,7 @@ struct AddressesSection: View {
         // **ONE BUBBLE (owner, 2026-12-24, "All four"),** as every list
         // that does not run by date is: the words keep their column and the
         // bubble reaches past it.
-        .padding(.vertical, DS.Space.s2)
-        .padding(.horizontal, DS.Space.s4)
-        .background(DSBubble.news, in: DSBubble.told())
-        .cardEdge(DSBubble.told())
-        .padding(.horizontal, -DS.Space.s4)
+        .dsListCard()
     }
 
     /// A–Z, a name that starts with a digit or a symbol after the letters,
@@ -1223,7 +1219,7 @@ struct ContactSheet: View {
     /// Their addresses, then what the corpus holds with them, each list in
     /// one bubble.
     private var lists: some View {
-        VStack(alignment: .leading, spacing: DS.Space.s6) {
+        VStack(alignment: .leading, spacing: DSRoomChassis.sectionGap) {
             // A biller's "address" is a merchant's name, which
             // the card already says: it draws what it bills
             // instead, and its own reply under that.
@@ -1451,18 +1447,10 @@ struct ContactSheet: View {
         }
     }
 
-    /// Rows that do not run by date stand in one bubble, on the opening
-    /// card's edge and in its grey: the words keep the page's column and the
-    /// bubble reaches past it.
+    /// Rows that do not run by date stand in one card (`dsListCard`).
     private func bubble<Rows: View>(@ViewBuilder _ rows: () -> Rows) -> some View {
         VStack(alignment: .leading, spacing: 0) { rows() }
-            .padding(.horizontal, DS.Space.s4)
-            .padding(.vertical, DS.Space.s2)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(HomeLensStack.front, in: HomeLensStack.shape)
-            // A card in the money card's grey has its lit edge.
-            .cardEdge(HomeLensStack.shape)
-            .padding(.horizontal, -DS.Space.s4)
+            .dsListCard()
     }
 
     /// The card's first phone and mailbox, off its facts — one fetch by the

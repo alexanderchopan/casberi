@@ -117,10 +117,6 @@ enum PlaceTab: String, Identifiable, CaseIterable {
 struct PlaceTabBar: View {
     @Environment(ShellChrome.self) private var chrome
     let open: (PlaceTab) -> Void
-    /// Each tab's presses, for the glyph's bounce (user, 2026-10-19: "they
-    /// should" animate when touched). Library's face spins instead, on the
-    /// shower its tap deals (`PlaceTab.open`).
-    @State private var taps: [PlaceTab: Int] = [:]
 
     /// **THE LABELS WIN OVER THE PAGE (user, 2026-10-15: "it is hard to see
     /// the icons and words especially when selected").** The glass takes the
@@ -163,24 +159,30 @@ struct PlaceTabBar: View {
             // Activity and an app now, every page swipes right to its parent
             // and every title leads back, so the act stands by itself on the
             // bar's glass, as it was first drawn.
-            moveSeat
-                .dsGlass(cornerRadius: size / 2, tint: Self.lens)
+            MoveDoor(open: { open(.move) })
                 // The capture flight lands on the one thing here.
                 .background { FeedTabFrame() }
         }
     }
+}
 
-    /// Move's seat: it raises the Move tray over
-    /// wherever you stand, through the one door every tab press
-    /// takes.
-    ///
-    /// **A PINK GLYPH ON THE BAR'S GLASS (user, 2026-11-09, of the canvas
-    /// "Move button: white or glass with pink": "lets make move glass w/
-    /// pink"; amends the earlier solid ink disc).** Its glyph wears the
-    /// verb's pink (`DS.moveInk`), always, with no word under it.
-    private var moveSeat: some View {
+/// Move's seat: it raises the Move tray over wherever you stand. Its own view,
+/// so the tab bar and a pushed page's foot (`PushedFoot`) draw one button.
+///
+/// **A PINK GLYPH ON THE BAR'S GLASS (user, 2026-11-09, of the canvas
+/// "Move button: white or glass with pink": "lets make move glass w/
+/// pink"; amends the earlier solid ink disc).** Its glyph wears the
+/// verb's pink (`DS.moveInk`), always, with no word under it.
+struct MoveDoor: View {
+    @Environment(ShellChrome.self) private var chrome
+    let open: () -> Void
+    /// Its presses, for the glyph's bounce.
+    @State private var taps = 0
+    private var size: CGFloat { DSDock.agentSize(fold: chrome.fold) }
+
+    var body: some View {
         Button {
-            taps[.move, default: 0] &+= 1
+            taps &+= 1
             DSHaptic.tap()
             // The phone's menu rises over the page, and this button puts it
             // away again.
@@ -189,7 +191,7 @@ struct PlaceTabBar: View {
             } else if MoveMenu.rises {
                 withAnimation(DS.Motion.standard) { chrome.moveMenu = true }
             } else {
-                open(.move)
+                open()
             }
         } label: {
             Group {
@@ -198,7 +200,7 @@ struct PlaceTabBar: View {
                         .dsGlyph(.body, weight: .bold)
                         .foregroundStyle(DS.moveInk)
                 } else {
-                    MoveMark(taps: taps[.move] ?? 0)
+                    MoveMark(taps: taps)
                 }
             }
             .frame(width: size, height: size)
@@ -207,6 +209,28 @@ struct PlaceTabBar: View {
         .buttonStyle(PressSpring())
         .accessibilityLabel(chrome.moveMenu ? Text("Close") : Text(verbatim: PlaceTab.move.label))
         .accessibilityHint(Text("Receive, buy, earn, send or swap."))
+        .dsGlass(cornerRadius: size / 2, tint: PlaceTabBar.lens)
+    }
+}
+
+/// **A PUSHED PAGE'S FOOT: BACK ON THE LEFT, MOVE ON THE RIGHT.** Contacts and
+/// a linked account had the way back alone, so Move came and went as you walked
+/// the app. Its own view because the root must not read `moveMenu`
+/// (`MoveMenuLayer`): over Move's cards the way back steps aside and Move is
+/// the ✕, as on a Wallet page.
+struct PushedFoot<Back: View>: View {
+    @Environment(ShellChrome.self) private var chrome
+    /// Off beside the rail, which has its own Move, and on Move's own page.
+    let moves: Bool
+    let open: () -> Void
+    @ViewBuilder let back: Back
+
+    var body: some View {
+        HStack(spacing: DS.Space.s2) {
+            if !chrome.moveMenu { back.transition(.opacity) }
+            Spacer(minLength: 0)
+            if moves { MoveDoor(open: open) }
+        }
     }
 }
 

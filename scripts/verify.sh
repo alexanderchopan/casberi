@@ -651,8 +651,8 @@ print -P "%F{green}✓ dead-closure audit%f"
 # shows in a demo census: a second copy of the exit that drops a step of the
 # leave; a pill that stands down for anything (a screen with NO marking), or
 # the deleted lead coming back; a hardcoded `"demo"` spelling Latin letters
-# across a translated cover; and a second spelling of the `-hideDemoBanner`
-# capture door.
+# across a translated cover; and a second spelling of the `-showDemoBanner`
+# door.
 step "Demo-marking audit"
 python3 "$ROOT/scripts/demo-marking-audit.py" --self-test >/dev/null \
   || fail "the demo-marking audit's own self-test failed — the check is broken, not the code"

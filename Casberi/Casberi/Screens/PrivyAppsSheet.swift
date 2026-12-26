@@ -32,7 +32,6 @@ struct PrivyAppsSheet: View {
                     }
                 }
                 .environment(\.feedSectionPanelFilled, SectionPanel.bubbled)
-                .environment(\.feedSectionTold, true)
                 .environment(\.feedSectionClose, true)
             }
             .listStyle(.plain)

@@ -20,6 +20,18 @@ extension FeedScreen {
         section == .spending || section == .activity
     }
 
+    /// A page with no box: its first row is its head, or its list.
+    func walletHeadBoxless(_ section: WalletSection) -> Bool {
+        switch section {
+        case .threats, .permissions, .following, .followedWallet, .recoveryKey, .needsYou, .nodes: true
+        case .apps: selectedSeat == nil
+        // NFTs' list is the page: no box, and where the switch shows it
+        // alone, hugged below.
+        case .nfts: !WalletWhoseSwitch.shows(chrome) && walletNFTCount == nil
+        default: false
+        }
+    }
+
     /// Whether this page's head hugs what it holds. Linked's is type alone,
     /// and so is an app's page opened from it (user, 2026-12-07: a map of
     /// one tile "makes no sense for the individual pages").
@@ -127,17 +139,15 @@ extension FeedScreen {
         // 2026-12-07): Places its total and line, Fees its total and
         // words, Round-ups its ring.
         case .places, .fees, .roundUps:
-            // The head's own foot goes: a named list follows, and its air is
-            // the one section gap (Round-ups' month carries less of its own).
+            // Round-ups' month carries less air of its own than a section.
             walletSpendingFigure(page: section)
-                .padding(.bottom, section == .roundUps ? DS.Space.s4 - DS.Space.s6 : -DS.Space.s6)
+                .padding(.bottom, section == .roundUps ? DS.Space.s4 : 0)
         // **SUBSCRIPTIONS, AND ONLY THEM.** The calendar shows
         // each renewal on its day and the statement what they cost a month;
         // what waits on you and the dated rows moved to Home. It starts the
         // reading here, its own fetch.
         case .subscriptions:
             walletSubscriptionsFigure
-                .padding(.bottom, -(DS.Space.s2 + 1))
                 .task(id: walletSubscriptionsKey) {
                     // The tile's reading, and the doors to each service's
                     // other pages.
@@ -162,7 +172,6 @@ extension FeedScreen {
             VStack(alignment: .leading, spacing: DS.Space.s3) {
                 if let entry = nftShelfEntry, walletNFTCount != nil {
                     WalletNFTOpening(wallet: entry.address)
-                        .padding(.bottom, -(DS.Space.s2 + 1))
                 }
                 if WalletWhoseSwitch.shows(chrome) { WalletWhoseSwitch() }
             }
@@ -181,13 +190,11 @@ extension FeedScreen {
         // accounts it is in, and where the most of it sits. No map: the
         // list under it is the same accounts, biggest first.
         case .apps where linkedHeadIsType:
-            // Its list takes no name, so the head's own foot goes too: the
-            // one gap under every opening.
-            walletLinkedFigure.padding(.bottom, -(DS.Space.s2 + 1))
+            walletLinkedFigure
         // **POSITIONS OPENS ON ITS OWN MONEY (owner, 2026-12-15).** It kept
         // Holdings' map: "$35K" of Chase and Coinbase over two loans.
         case .positions where walletPositionCount > 0:
-            walletPositionsFigure.padding(.bottom, -(DS.Space.s2 + 1))
+            walletPositionsFigure
         case .positions, .apps:
             // The map takes what the switch leaves: its
             // GeometryReader shrinks, the box keeps its size.
@@ -239,12 +246,7 @@ extension FeedScreen {
                 // empty space", "are there any other pages that have empty
                 // boxes?"): their lists start at the top, a figure in their
                 // first rows.
-                boxless: active == .threats || active == .permissions
-                    || active == .following || active == .followedWallet || active == .recoveryKey
-                    || active == .needsYou || active == .nodes
-                    // NFTs' list is the page: no box, and where
-                    // the switch shows it alone, hugged below.
-                    || (active == .nfts && !WalletWhoseSwitch.shows(chrome) && walletNFTCount == nil),
+                boxless: walletHeadBoxless(active),
                 hugsLead: active == .nfts
                     // Statement and its pages hug what they hold: the slip
                     // whole, teeth and all (the canvas, 2026-12-07).
@@ -279,7 +281,10 @@ extension FeedScreen {
                 }
             )
             .listRowInsets(EdgeInsets(top: 0, leading: 0,
-                                      bottom: DSRoomChassis.contentGap, trailing: 0))
+                                      // What follows a head owns the gap
+                                      // over itself, one on every page.
+                                      bottom: walletHeadBoxless(active) ? DSRoomChassis.contentGap : 0,
+                                      trailing: 0))
             .feedRowBackground(splits: true)
             // THE PANE'S BOX IS KEYED ON ITS BALANCE (measured
             // 2026-10-18): this body re-evaluated with the total in hand
@@ -618,6 +623,7 @@ extension FeedScreen {
     var walletTypingSection: some View {
         Section {
             HStack { DSTypingBubble(); Spacer(minLength: 0) }
+                .padding(.top, DSRoomChassis.leadGap)
                 .walletStackRow()
         }
     }
@@ -646,7 +652,8 @@ extension FeedScreen {
                 .padding(.horizontal, DS.Space.s4)
                 .padding(.vertical, DS.Space.s3)
                 .background(SectionPanel.fill, in: DSBubble.list())
-                .walletOpeningRow()
+                .cardEdge(DSBubble.list())
+                .walletRepliesRow()
         }
     }
 
@@ -917,7 +924,7 @@ extension FeedScreen {
                ? [.init(walletRevoking?.word ?? String(localized: "Revoke all \(revocable.count)"),
                         id: "revoke-all", waits: walletRevoking != nil) { walletRevoke(Array(revocable)) }]
                : [])
-        if !acts.isEmpty { walletReplies(acts, named: true) }
+        if !acts.isEmpty { walletReplies(acts) }
     }
 
     /// Approvals — what someone else can still move (2026-08-03).
@@ -1555,7 +1562,7 @@ extension FeedScreen {
             Section {
                 if bubbled {
                     Color.clear
-                        .frame(height: groupIndex == 0 ? DS.Space.s1 : DS.Space.s4)
+                        .frame(height: DSRoomChassis.sectionGap - DS.Space.s4)
                         .listRowInsets(EdgeInsets())
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
@@ -1580,7 +1587,7 @@ extension FeedScreen {
                         .accessibilityAddTraits(.isHeader)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.leading, DSRoomChassis.rowInset)
-                        .padding(.top, groupIndex == 0 ? DS.Space.s1 : DS.Space.s6)
+                        .padding(.top, groupIndex == 0 && !ledger ? DS.Space.s1 : DS.Space.s6)
                         .padding(.bottom, DS.Space.s1)
                         .listRowInsets(EdgeInsets())
                         .feedRowBackground()
@@ -1619,12 +1626,10 @@ extension FeedScreen {
                     // one: Activity's days stood at the
                     // tiles' edge, 14pt left of every row under them.
                     .padding(.leading, DSRoomChassis.rowInset)
-                    // The FIRST day heading sits directly under the scope
-                    // switcher, which already carries its own bottom inset — the
-                    // macro pad belongs BETWEEN days, not above the first one, and
-                    // spending it there opened a ~45pt dead band on Activity that
-                    // Home (whose lead section is a small header) never had.
-                    .padding(.top, bubbled ? DS.Space.s4 : (groupIndex == 0 ? DS.Space.s1 : DS.Space.s6))
+                    // Every day takes the same air, the first too: the head
+                    // over it on Transactions leaves none of its own. Inside
+                    // a card (the pane's), the first day takes little.
+                    .padding(.top, bubbled ? DS.Space.s4 : (groupIndex == 0 && !ledger ? DS.Space.s1 : DS.Space.s6))
                     .padding(.bottom, DS.Space.s1)
                     .listRowInsets(EdgeInsets())
                     .modifier(DayBubbleCap(part: .top, on: bubbled))
@@ -2472,14 +2477,13 @@ extension FeedScreen {
             openThing(thing)
         } label: {
             let mark = walletMoveMark(thing, acted: acted, peerLine: peerLine)
+            let cameIn = !stays && trailing.hasPrefix("+") && !thing.hasSecurityFlag("symbol")
             if told {
                 let large = typeSize.isAccessibilitySize
                 let lines: Int? = large ? nil : DSThreadBubble.lines
                 let toldFigure = Text(trailing)
-                    .dsText(.price20)
-                    .foregroundStyle(stays ? DS.textSecondary
-                                     : trailing.hasPrefix("+") && !thing.hasSecurityFlag("symbol") ? DS.confirmInk
-                                     : DS.textPrimary)
+                    .dsText(.price20).fontWeight(cameIn ? .semibold : .medium)
+                    .foregroundStyle(cameIn ? DS.confirmInk : stays ? DS.textSecondary : DS.textPrimary)
                     .monospacedDigit()
                     .lineLimit(1)
                 // A thread's row (Under way): the mark is the speaker, the
@@ -2547,9 +2551,8 @@ extension FeedScreen {
                 // − out in the primary ink, + in green, what stayed yours grey;
                 // a look-alike token never wears the green.
                 Text(trailing)
-                    .dsText(.price20)
-                    .foregroundStyle(stays ? DS.textSecondary
-                                     : trailing.hasPrefix("+") && !thing.hasSecurityFlag("symbol") ? DS.confirmInk
+                    .dsText(.price20).fontWeight(cameIn ? .semibold : .medium)
+                    .foregroundStyle(cameIn ? DS.confirmInk : stays ? DS.textSecondary
                                      : amount.known || acted?.figure != nil ? DS.textPrimary : DS.textTertiary)
                     .monospacedDigit()
                     .lineLimit(1)
@@ -2857,14 +2860,13 @@ extension FeedScreen {
         if walletPageNames(name) {
             // Nameless, never bubbleless (owner, 2026-12-15): Linked's list
             // stood bare over "Not in your total" in its bubble.
-            SectionPanelGroup(anchor: anchor ?? name) {
+            SectionPanelGroup(anchor: anchor ?? name, lead: DSRoomChassis.leadGap) {
                 EmptyView()
             } rows: {
                 Section { rows() }
             }
             .environment(\.feedSectionPanelFilled, bubbled && SectionPanel.bubbled)
-            .environment(\.feedSectionTold, true)
-            // The opening over it already says what it is: one small gap.
+            // The opening over it already says what it is: one group's gap.
             .environment(\.feedSectionClose, true)
         } else {
             SectionPanelGroup(anchor: anchor) {
@@ -2875,21 +2877,13 @@ extension FeedScreen {
             // One bubble per section, as the Feed's (4.0.1). Time runs on the
             // page (`bubbled: false`): a chart of months is a ledger.
             .environment(\.feedSectionPanelFilled, bubbled && SectionPanel.bubbled)
-            // **EVERY WALLET BUBBLE IS SAID TO YOU (owner, 2026-12-10: "the
-            // bubbles on the wallet pages should have that tear drop kind of
-            // pointy edge … so they look like a chat thing and not just a
-            // card").** The small corner at the foot, on the leading side:
-            // the trailing one is your own reply's (Move).
-            .environment(\.feedSectionTold, true)
         }
     }
 
     /// What you can do on this page, as your replies (`DSReplyActs`).
-    /// `named`: a named list follows, whose own air is the section gap.
-    func walletReplies(_ acts: [DSReplyActs.Act], named: Bool = false) -> some View {
+    func walletReplies(_ acts: [DSReplyActs.Act]) -> some View {
         Section {
             DSReplyActs(acts: acts)
-                .padding(.bottom, named ? -(DSBubble.gap + Self.rowAir) : 0)
                 .walletRepliesRow()
         }
     }
@@ -3028,7 +3022,7 @@ private struct DayBubbleCap: ViewModifier {
     @Environment(\.feedSectionPanelInset) private var inset
     func body(content: Content) -> some View {
         if on {
-            content.listRowBackground(SectionPanel(part: part, inset: inset, filled: true, told: true))
+            content.listRowBackground(SectionPanel(part: part, inset: inset, filled: true))
         } else {
             content.feedRowBackground()
         }

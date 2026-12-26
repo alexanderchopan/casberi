@@ -297,7 +297,7 @@ extension FeedScreen {
                         withAnimation(DS.Motion.standard) { chrome.walletSection = .activity }
                     }
                 }
-                .walletFollowedCard()
+                .walletFollowedCard(top: DSRoomChassis.leadGap)
             }
         }
     }
@@ -324,12 +324,12 @@ extension FeedScreen {
 
 private extension View {
     /// Home's money card: the same paper, shape and margins.
-    func walletFollowedCard() -> some View {
+    func walletFollowedCard(top: CGFloat = DS.Space.s2) -> some View {
         padding(.horizontal, DS.Space.s4)
             .padding(.vertical, HomeSlipPaper.pad)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(HomeSlipPaper.fill, in: DSBubble.told(HomeSlipPaper.corner))
-            .listRowInsets(.init(top: DS.Space.s2, leading: HomeSlipPaper.margin,
+            .background(HomeSlipPaper.fill, in: HomeLensStack.shape)
+            .listRowInsets(.init(top: top, leading: HomeSlipPaper.margin,
                                  bottom: 0, trailing: HomeSlipPaper.margin))
             .feedRowBackground()
             .listRowSeparator(.hidden)

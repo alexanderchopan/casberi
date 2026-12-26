@@ -661,7 +661,8 @@ extension FeedScreen {
                 }
                 Section {
                     DSFootnote("Face ID signs a test message; each network confirms it. No fee.")
-                        .walletListRow()
+                        .padding(.top, DSRoomChassis.leadGap)
+                        .walletStackRow()
                 }
             } else {
                 walletCard(WalletSection.recoveryKey.label, glyph: "") { RecoveryCheckRows() }

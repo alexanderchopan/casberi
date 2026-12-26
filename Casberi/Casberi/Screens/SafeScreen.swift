@@ -239,18 +239,11 @@ struct SafeScreen: View {
         }
     }
 
-    /// A section's lines stand in one bubble, on the opening card's edge
-    /// and in its grey, as every Wallet page's sections do. The name stays
-    /// over it at the left edge.
+    /// A section's lines stand in one card, as every Wallet page's sections
+    /// do. The name stays over it at the left edge.
     private func sectionBubble<Rows: View>(@ViewBuilder _ rows: () -> Rows) -> some View {
         VStack(alignment: .leading, spacing: 0) { rows() }
-            .padding(.horizontal, DS.Space.s4)
-            .padding(.vertical, DS.Space.s2)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(HomeLensStack.front, in: HomeLensStack.shape)
-            // A card in the money card's grey has its lit edge.
-            .cardEdge(HomeLensStack.shape)
-            .padding(.horizontal, -DS.Space.s4)
+            .dsListCard()
     }
 
     /// A section's name: the section rung, at the page's
@@ -260,9 +253,10 @@ struct SafeScreen: View {
             .dsText(.heading24)
             .foregroundStyle(DS.textPrimary)
             .accessibilityAddTraits(.isHeader)
-            .frame(maxWidth: .infinity, minHeight: AccountLines.pitch, alignment: .bottomLeading)
-            .padding(.top, DS.Space.s4)
-            .padding(.bottom, DS.Space.s1)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // The Wallet pages' own (`SectionPanelName`).
+            .padding(.top, DSRoomChassis.sectionGap)
+            .padding(.bottom, DS.Space.s2)
     }
 
     /// The page's trays, through its one presentation (`AccountPageSheet.card`).

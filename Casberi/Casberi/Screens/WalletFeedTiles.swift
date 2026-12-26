@@ -86,15 +86,16 @@ extension View {
             // A page with no box keeps the chrome's row over this one, which
             // stood it 4pt under every boxed page's opening (2026-12-15).
             .padding(.top, -DS.Space.s1)
-            .padding(.bottom, DS.Space.s1)
             .walletStackRow()
     }
 
-    /// A page's replies as their own row: the bubbles' edge, air over them.
+    /// What stands in a head's group, as its own row: the bubbles' edge and
+    /// the group's one gap over it. Nothing under it: what follows owns the
+    /// air over itself, a list this same gap and a named section its larger.
     func walletRepliesRow() -> some View {
         self.dsOpeningEdge()
-            .padding(.vertical, DSBubble.gap)
-            .walletListRow()
+            .padding(.top, DSRoomChassis.leadGap)
+            .walletStackRow()
     }
 
     /// A hand-drawn row's height inside a stack: the feed row's

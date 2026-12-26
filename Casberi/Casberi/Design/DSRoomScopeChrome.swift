@@ -202,7 +202,9 @@ struct DSRoomScopeChrome<Scope: DSTileScope, Crown: View, Figure: View>: View {
         // column, and gives up that width instead. The tiles below keep
         // `inset`, which is now the well's edge.
         .padding(.horizontal, DS.Space.s3)
-        .padding(.vertical, DS.Space.s2)
+        .padding(.top, DS.Space.s2)
+        // A head that hugs ends where its words do.
+        .padding(.bottom, hugsLead ? 0 : DS.Space.s2)
         // NO WELL: the slot keeps its size and place, the
         // figure stands on the page.
         .padding(.horizontal, DSRoomChassis.inset)

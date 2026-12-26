@@ -57,7 +57,7 @@ struct ContactsPage: View {
 
     /// The page itself, the same in both places.
     private var everyone: some View {
-        VStack(alignment: .leading, spacing: DS.Space.s4) {
+        VStack(alignment: .leading, spacing: DSRoomChassis.leadGap) {
             importRow
             AddressesSection(query: typed, scope: $scope,
                              openPlan: { id in sheet = .plan(id) },
@@ -79,7 +79,7 @@ struct ContactsPage: View {
     private var backSeat: DSFindSeat? {
         guard Self.ownsFoot(route), !chrome.keyboardUp else { return nil }
         return DSFindSeat(leading: DSDock.clusterInset, side: DSDock.agentSize(minimized: false),
-                          lift: DSDock.agentBottomInset(minimized: false))
+                          lift: DSDock.agentBottomInset(minimized: false), move: true)
     }
 
     var body: some View {

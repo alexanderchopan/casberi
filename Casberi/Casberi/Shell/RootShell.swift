@@ -2068,6 +2068,8 @@ struct RootShell: View {
                         PlaceTabBar(open: openPlaceTab)
                     }
                 } else if padShell.railInset == 0 || !sceneState.route.path.isEmpty {
+                    PushedFoot(moves: padShell.railInset == 0 && sceneState.route.path.last != .move,
+                               open: { openPlaceTab(.move) }) {
                     DockDoors(onAccounts: {
                                   // THE FACE GOES TO THE FEED (
                                   // amends the earlier face and tray rulings on the
@@ -2083,7 +2085,7 @@ struct RootShell: View {
                                   }
                               },
                               onBack: seatBack)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                         // The band's Search bar and Wallet button went
                         // when Search is a tab and the Wallet is
                         // one, so the face alone stands here, as the way back.

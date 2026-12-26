@@ -190,7 +190,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-watchCapProbe <address>` — attempt one more watch, NSLog the outcome; one add per launch.
 - `-holdingsWindowProbe` `-holdingsWindow` — the holdings freshness window (HoldingsCache in Model/WalletIngest.swift) → docs/hooks/wallet.md
 - `-portfolioProbe YES|<watched address>` — the combined portfolio read headless: merged total, token count and treemap shape. Spends Alchemy credits → docs/hooks/wallet.md
-- `-hideDemoBanner YES` — leave the demo banner unmounted for App Store stills (DEBUG only; pair with `-demoEnter YES`).
+- `-showDemoBanner YES` — draw the demo's "Exit demo" button, which a DEBUG build leaves off (pair with `-demoEnter YES`).
 - `-leadCycleProbe <s>` — land one Trello thing after the delay, then retitle it 3s later (NSLogs `leadCycle:`), so both lead cycles show
 - `-rainPulse <s>` — bump `ShellChrome.refreshPulse` after a delay (NSLogs `rainPulse: dealt N tiles`); deal rain only through `ShellChrome.rain(sources:)` → docs/verify.md
 - `-wiseProbe` — Wise (2026-09-16): a personal API token, read-only, the Bitrefill/Privacy.com pattern → docs/hooks/system.md

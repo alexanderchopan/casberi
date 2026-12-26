@@ -182,16 +182,17 @@ extension View {
 }
 
 /// The way out.
-/// The DEBUG door that takes the demo's marking out of a marketing capture
-/// (`-hideDemoBanner YES`, 2026-09-08). ONE definition, read by the pill's
-/// host and by `DSDemoMark.marking` — the pill was painted out of every still
-/// by hand until this flag, and a preview video cannot be painted at all.
-/// DEBUG only, so no shipped build can read it.
+/// The mark is off in a DEBUG build. Only a DEBUG launch argument begins the
+/// demo (`-demoEnter`), so whoever is in one there asked for it, and "Exit
+/// demo" only took the title's room. `-showDemoBanner YES` draws it. A shipped
+/// build always draws it: an install that entered the demo before it closed to
+/// people may still be in one, and must see that and have the way out. ONE
+/// definition, read by the pill's host and by `DSDemoMark.marking`.
 @MainActor
 enum DemoCapture {
     static var hidesMarking: Bool {
         #if DEBUG
-        return UserDefaults.standard.string(forKey: "hideDemoBanner") != nil
+        return !UserDefaults.standard.bool(forKey: "showDemoBanner")
         #else
         return false
         #endif

@@ -344,7 +344,6 @@ struct NetworkReachScreen: View {
             Section { rows() }
         }
         .environment(\.feedSectionPanelFilled, group.map(open.contains) ?? true)
-        .environment(\.feedSectionTold, true)
     }
 
     @ViewBuilder

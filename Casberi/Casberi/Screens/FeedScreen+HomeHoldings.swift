@@ -105,7 +105,7 @@ extension FeedScreen {
     func homeMoneyWidget() -> some View {
         let lensOn = walletHoldingsLensOn
         let lens: HoldingsLens = lensOn ? HoldingsFold.shared.lens : .all
-        let shape = lensOn ? HomeLensStack.shape : DSBubble.told(HomeSlipPaper.corner)
+        let shape = HomeLensStack.shape
         VStack(alignment: .leading, spacing: 0) {
             if lensOn {
                 // Its name rides the card with the rest (`HomeLensRide`); the
@@ -740,9 +740,9 @@ struct HomeHoldingsCard<Rows: View>: View {
             // A row's own air is part of it: the marks end as far from the
             // card's edge as they start from its side.
             .padding(.vertical, HomeSlipPaper.pad - (HomeHoldingPitch.line - DS.Mark.row) / 2)
-            .background(HomeSlipPaper.fill, in: DSBubble.told(HomeSlipPaper.corner))
+            .background(HomeSlipPaper.fill, in: HomeLensStack.shape)
             // Rows on their way out stay inside the card as it shortens.
-            .clipShape(DSBubble.told(HomeSlipPaper.corner))
+            .clipShape(HomeLensStack.shape)
     }
 
     private var list: some View {

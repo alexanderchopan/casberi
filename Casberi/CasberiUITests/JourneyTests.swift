@@ -113,7 +113,7 @@ final class JourneyTests: XCTestCase {
     /// `connect` does, on Sources after Exit. Done when the row says
     /// "Following".
     @MainActor func testWallet() {
-        let w = Walk("wallet", launch: [], test: self)
+        let w = Walk("wallet", launch: ["-showDemoBanner", "YES"], test: self)
         leaveDemo(w)
         // Apps has no Wallet row to open since the six categories (c92eb8414:
         // Wallet is a header over its apps), so the address goes where a
@@ -135,7 +135,7 @@ final class JourneyTests: XCTestCase {
     /// which is as far as a walk can honestly go; every step before it is
     /// ours. After Exit, as connect is.
     @MainActor func testStripe() {
-        let w = Walk("stripe", launch: [], test: self)
+        let w = Walk("stripe", launch: ["-showDemoBanner", "YES"], test: self)
         leaveDemo(w)
         openApp(w, "Stripe")
         // A slab field says its placeholder as its label.
@@ -250,7 +250,7 @@ final class JourneyTests: XCTestCase {
         // The intro cover is one button and lifts by itself after the demo
         // pour; a person who taps it skips the wait.
         w.maybe(w.el(.button, "label BEGINSWITH %@", "Keep it moving"), within: 8, "intro cover")
-        // The band's "Exit demo".
+        // "Exit demo", which a DEBUG build draws only when asked (the launch).
         w.maybe(w.el(.button, "label == %@", "Exit demo"), within: 8, "band, Exit demo")
         // On Apps, its field on screen. Casberi's folder was the test until
         // Apps stopped drawing a Casberi row and Settings became

@@ -1436,8 +1436,6 @@ extension EnvironmentValues {
     @Entry var feedSectionPanelFilled: Bool = false
     /// Rows here stand in told bubbles (Home's Needs you, C2).
     @Entry var feedToldBubbles: Bool = false
-    /// The section's bubble is told: its foot keeps the small corner.
-    @Entry var feedSectionTold: Bool = false
 }
 
 struct SectionPanel: View {
@@ -1458,16 +1456,13 @@ struct SectionPanel: View {
     /// rows read `feedSectionPanelFilled` (false); the top and bottom caps
     /// took this default, so every connect screen kept its grey card.
     var filled = false
-    /// A bubble that TELLS you something (Needs you, a risk, an empty
-    /// section's one line) keeps a received message's small corner at its
-    /// foot (owner, 2026-12-10, canvas "Bubbles: refine and delight", 2):
-    /// the shape says who is talking, never a second grey.
-    var told = false
 
+    /// Round all the way: a list is a card. The small corner is a message's,
+    /// and a list that wore it read as one long message.
     var body: some View {
         let r = DSBubble.radius
         let shape = UnevenRoundedRectangle(topLeadingRadius: part == .top ? r : 0,
-                                           bottomLeadingRadius: part == .bottom ? (told ? r / 4 : r) : 0,
+                                           bottomLeadingRadius: part == .bottom ? r : 0,
                                            bottomTrailingRadius: part == .bottom ? r : 0,
                                            topTrailingRadius: part == .top ? r : 0,
                                            style: .continuous)
@@ -1868,13 +1863,15 @@ extension SectionPanelName where Trailing == EmptyView {
 struct SectionPanelGroup<Header: View, Rows: View>: View {
     var anchor: String? = nil
     var lit = false
+    /// The air over a list that takes no name: a named one has the section
+    /// gap, and one that opens a sheet has the sheet's own.
+    var lead: CGFloat = 0
     @Environment(\.feedSectionPanelInset) private var panelInset
     @Environment(\.feedSectionPanelFilled) private var panelFilled
     @Environment(\.dsRoomBoxPlace) private var place
     @Environment(\.dsPaneBoxRow) private var paneRow
     @Environment(\.feedSectionLeads) private var leads
     @Environment(\.feedSectionClose) private var close
-    @Environment(\.feedSectionTold) private var told
     @ViewBuilder let header: Header
     @ViewBuilder let rows: Rows
 
@@ -1917,6 +1914,13 @@ struct SectionPanelGroup<Header: View, Rows: View>: View {
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
                         .accessibilityHidden(true)
+                } else if tight, lead > 0 {
+                    Color.clear
+                        .frame(height: lead)
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                        .accessibilityHidden(true)
                 } else if !tight {
                     Color.clear
                         .frame(height: DSRoomChassis.sectionGap - DS.Space.s4)
@@ -1953,7 +1957,7 @@ struct SectionPanelGroup<Header: View, Rows: View>: View {
                 .frame(height: panelFilled ? DS.Space.s4 : 0)
                 .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
-                .listRowBackground(SectionPanel(part: .bottom, inset: panelInset, filled: panelFilled, told: told))
+                .listRowBackground(SectionPanel(part: .bottom, inset: panelInset, filled: panelFilled))
                 .accessibilityHidden(true)
         }
     }

@@ -225,7 +225,7 @@ private struct WalletHistoryRow: View {
                     // `BandRow`'s rung: one size at a row's right.
                     Text(money.text)
                         // Transactions' figure rung (2026-12-24: it was 15).
-                        .dsText(.price20)
+                        .dsText(.price20).fontWeight(money.received ? .semibold : .medium)
                         .foregroundStyle(money.received ? DS.confirmInk : DS.textPrimary)
                         .monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
                 }

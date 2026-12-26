@@ -78,9 +78,9 @@ All tokens live in `Design/DesignTokens.swift`, `Design/Color+Hex.swift` and `Sh
 | Step | Hex | For |
 |---|---|---|
 | `base` | `#0e0e10` | under a key, the farthest strip of a pocket |
-| `well` | `#121214` | lists, a page's opening, the farthest card of a stack |
+| `well` | `#121214` | a list's card, the farthest card of a stack |
 | `behind` | `#18181b` | the card behind the one in front |
-| `card` | `#1c1c1e` | a card in front, what is said to you, the field you're in, paper |
+| `card` | `#1c1c1e` | a card in front, a page's opening, what is said to you, the field you're in, paper |
 | `lifted` | `#2c2c2e` | your reply, a press, a slip |
 | `raised` | `#343439` | the second slip, so a slip's edge shows |
 
@@ -102,7 +102,7 @@ A grey or a corner is written once, in these tokens, `Design/` included (`token-
 | `heading24` | a section, a card, and the figure beside it |
 | `heading20` | a screen's name, a day, a switcher, a sheet's or tray's title, emphasis in a row |
 | `sentence32` | Move's sentence |
-| `price20` … `price104` | money, by size; a row's figure is `price20`, every digit, never "$5K" |
+| `price20` … `price104` | money, by size; a row's figure is `price20`, medium, every digit, never "$5K"; money in is semibold with its green |
 | `body20` · `reading20` | a row's title; body text and reading |
 | `subhead15` · `label15` | a row's second line; a fact, label, chip or a tile's word |
 | `mono15` · `mono20` · `mono24` · `monoCode40` | addresses and codes |
@@ -146,7 +146,8 @@ Widgets keep their own `widget*` rungs. Each tile heads with its name alone in p
 | The one verb an ask waits for | `DSReplyBubble`; on Home `DSAskButton`, a white pill |
 | A note in the Notes list | A slip in the pocket (`NotePocket`, `NoteSlipRow`; `NoteSlip` for a note on a thing). Beside the rail on iPad, notes on things stay bubbles (`.noteBubble()`) |
 | What is said, with its tail | `DSBubble.says()`; slabs, fields and chips keep `told()` / `reply()` |
-| What you can do | `DSReplyActs`; a page's own pages `DSReplyDoors` |
+| What you can do | `DSReplyActs`: one act is large, several about one thing stand in one line (`line: true`); a page's own pages `DSReplyDoors` |
+| The card a list stands in | `SectionPanelGroup` in a `List`, `dsListCard()` outside one |
 | A Move page | `MoveReceiptDeck`, `MovePad`, `MoveReceipt` |
 | Marks by size; holdings by value | `DSCirclePack`; `HoldingsTreemap` |
 | A price over time | `TokenChartView`: one plain white line, nothing under it |
@@ -172,7 +173,9 @@ The test for any screen that speaks: hide the words, and it still reads as a con
 ## Pages
 
 - **A page of rows has one foundation.** Its name (`DSRoomTitleRow`, never a system title bar), a head card when the page has a figure or something needs you, the page's one act as your reply right under it, then its rows in one card. A list that runs by date (Transactions' days, Statement's months) runs bare on the page.
-- **A page off Home shows the back disc** in the +'s seat and Move on the right, both on glass. The + stands on Home only.
+- **A list is one card everywhere:** `well`, 22 at all four corners, its top edge lit. The head's lighter grey and 28 corner belong to the head alone, and the small corner to what is said, so a list never looks like a second head or a long message.
+- **Three gaps.** 18 (`DSRoomChassis.leadGap`) inside a group: head to reply, reply to list. 32 (`sectionGap`) over a named section. `s2` under a section's name, which reads as about 14 from the word to its card. Each part owns the air over itself and none under it, so two parts never add theirs together. The bar that changes a head's card stays 14 under it.
+- **Every page off Home has the same foot:** the back disc in the +'s seat and Move on the right, both on glass, on Notes, Contacts and a linked account as on a Wallet page. Contacts' search stands between them. Move's own page has no Move, and the + stands on Home only.
 - **Every page swipes right to its parent.**
 - **One act, one design.** A page's own reply for what the + adds (Follow a wallet, Watch a token, Track a subscription, Link an account) raises the + thread at that step.
 - **A sheet closes by its grabber.** No "Done" at the top. A web sign-in alone keeps one: its page takes the drag, and leaving early is a cancel the caller has to hear.

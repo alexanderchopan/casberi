@@ -1606,14 +1606,7 @@ struct AddressCard: View {
                         spineEvent(event, index: index)
                     }
                 }
-                .padding(.horizontal, DS.Space.s4)
-                .padding(.vertical, DS.Space.s2)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(HomeLensStack.front, in: HomeLensStack.shape)
-                // A card in the money card's grey has its lit edge.
-                .cardEdge(HomeLensStack.shape)
-                // The words keep the sheet's column; the bubble reaches past it.
-                .padding(.horizontal, -DS.Space.s4)
+                .dsListCard()
             }
             .padding(.horizontal, DSRoomChassis.leadInset)
             .padding(.top, DS.Space.s6)

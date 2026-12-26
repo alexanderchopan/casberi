@@ -57,7 +57,7 @@ struct DSTraySearchField<Idle: View>: View {
         // the text field itself.
         .onTapGesture { focus.wrappedValue = true }
         .padding(.leading, seat?.field ?? DS.Space.s4)
-        .padding(.trailing, DS.Space.s4)
+        .padding(.trailing, DS.Space.s4 + (seat?.after ?? 0))
         .padding(.bottom, seat?.fieldLift ?? DS.Space.s2)
     }
 }
@@ -110,6 +110,9 @@ struct DSFindSeat: Equatable {
     let lift: CGFloat
     /// A second button stands beside it: the way back a step.
     var back = false
+    /// Move stands at the field's other end, the same size.
+    var move = false
+    var after: CGFloat { move ? side + DS.Space.s2 : 0 }
     var field: CGFloat { leading + side + DS.Space.s2 + (back ? side + DS.Space.s2 : 0) }
     /// The field centred on the button.
     var fieldLift: CGFloat { max(0, lift - (Self.height - side) / 2) }

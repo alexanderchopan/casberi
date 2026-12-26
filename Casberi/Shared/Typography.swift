@@ -317,8 +317,10 @@ extension DSTextStyle {
     /// post's own words, a sheet's lead summary. What separates it from
     /// `body20` is air, not size.
     static let reading20 = DSTextStyle(size: 20, weight: .regular, tracking: 0, lineHeight: 30, relative: .body)
-    /// A row's figure, bold at the row size, so a row is two sizes, not four.
-    static let price20 = DSTextStyle(size: 20, weight: .bold, tracking: 0, lineHeight: 25, relative: .body)
+    /// A row's figure: medium at the row size, a step over the regular name
+    /// beside it. It was bold here and medium on Home and Transactions, so one
+    /// token weighed two ways a page apart. Money in is semibold, with its green.
+    static let price20 = DSTextStyle(size: 20, weight: .medium, tracking: 0, lineHeight: 25, relative: .body)
     /// Monospaced body — command cards, diagnostic log lines.
     static let mono20 = DSTextStyle(size: 20, weight: .regular, tracking: 0, lineHeight: 27, relative: .body, monospaced: true)
     /// A deposit address read against another wallet's, in groups of four:

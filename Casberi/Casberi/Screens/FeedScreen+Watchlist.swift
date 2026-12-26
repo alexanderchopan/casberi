@@ -80,7 +80,7 @@ extension FeedScreen {
         // **THE VERB LEADS THE LIST (owner, 2026-12-24, one foundation;
         // amends 2026-12-07, when it ended it):** under a long list it was a
         // scroll away. The +'s own step: one act, one design.
-        walletReplies([.init(String(localized: "Watch a token")) { chrome.homeAdding = homeAdding(at: .watch) }], named: !tokens.isEmpty)
+        walletReplies([.init(String(localized: "Watch a token")) { chrome.homeAdding = homeAdding(at: .watch) }])
             .task(id: tokens.map(\.id)) { await WatchlistPrices.shared.refreshIfStale(tokens) }
         if !tokens.isEmpty {
             walletCard(String(localized: "Tokens"), glyph: ScopeTileGlyph.watch) {

@@ -112,7 +112,7 @@ for t in "${TARGETS[@]}"; do
   # ("20|0x…|USDC@Base" launched as "20"), so Send never reached Ready.
   args=(${(s: :)a[3]})
   xcrun simctl terminate "$DEV" "$BUNDLE" 2>/dev/null
-  xcrun simctl launch --console-pty "$DEV" "$BUNDLE" -onboarded YES -hideDemoBanner YES -theme.light NO \
+  xcrun simctl launch --console-pty "$DEV" "$BUNDLE" -onboarded YES -theme.light NO \
     "${args[@]}" ${(z)${MOVE_DECKS_ARGS:-}} > "$OUT/$name.log" 2>&1 &
   pid=$!
   sleep "$WAIT"

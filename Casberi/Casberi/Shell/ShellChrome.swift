@@ -351,11 +351,21 @@ final class ShellChrome {
     /// **EVERY PAGE OFF HOME HAS THE SAME WAY BACK (owner, 2026-12-24: "i want
     /// consistency in the app").** A pushed page had the back disc at the
     /// foot and a Wallet page had only its title's grey word and the swipe.
-    /// The disc stands in the +'s seat on a Wallet page, where the + is not.
-    var walletBackStands: Bool {
-        guard !homeStanding, walletStanding, bandTitle == nil, !moveMenu,
-              let section = walletSection else { return false }
+    /// The disc stands in the +'s seat on a Wallet page, where the + is not,
+    /// and on a room of its own (Notes).
+    var backStands: Bool {
+        guard !homeStanding, bandTitle == nil, !moveMenu else { return false }
+        if roomStanding { return true }
+        guard walletStanding, let section = walletSection else { return false }
         return section != .home
+    }
+
+    /// The back disc's step: a Wallet page's own, a step inside the room as
+    /// the swipe right takes it (an open Notes folder), else Home.
+    func goBackFromRoom() {
+        if walletStanding { walletGoBack(); return }
+        if pageBackWord != nil { swipeBack &+= 1; return }
+        openWallet()
     }
     /// The toast opens out of the +, and closes into it. Read as it is raised
     /// and again as it goes: under a sheet there is no + to open from.
@@ -565,6 +575,8 @@ final class ShellChrome {
     /// stands on Home only (owner, 2026-12-22), and Home's own flag stays up
     /// while a Wallet page covers it.
     var homeStanding = true
+    /// A room that is neither Home nor the Wallet is in front: Notes.
+    var roomStanding = false
     private(set) var homeAddTaps = 0
     /// The + is open: what Home handed it (`HomeAddChat`).
     var homeAdding: HomeAdding?

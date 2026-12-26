@@ -1145,7 +1145,9 @@ Declined or removed, and not coming back without a new decision:
   Spotify, Duolingo, Kindle, Raindrop, Readwise; and Bankr, Radicle, Splits,
   ETH Validators. **Peer as an app** went too; Send's cash-out through Peer
   stays, and Peer trades keep their names in Transactions.
-- **A demo for users.** The demo is a testing and screenshot tool.
+- **A demo for users.** The demo is a testing and screenshot tool, and test
+  builds draw no "Exit demo" over its pages. A shipped build still does, for
+  an old install left in one.
 - **Writing through a cookie session,** and a World ID seat (not buildable).
 - **A Mac app,** for now.
 

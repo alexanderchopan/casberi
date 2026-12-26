@@ -186,32 +186,6 @@ struct AccountSubhead: View {
     }
 }
 
-/// **A GROUP ON ITS PLATE (amending the no-plates rule for Account's three
-/// groups only):** Home's section panel, its name at the section rung,
-/// the lines on it. The plate reaches past the lines' column by `bleed`, so
-/// the words stand where they would without it.
-struct AccountPlate<Content: View>: View {
-    let name: String
-    var glyph: String = ""
-    @ViewBuilder let content: () -> Content
-
-    /// To the Wallet's bubbles' edge (`HomeSlipPaper.margin`).
-    static var bleed: CGFloat { DSRoomChassis.rowInset - HomeSlipPaper.margin }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            SectionPanelName(name: name, glyph: glyph, inset: 0)
-            content()
-        }
-        .padding(.horizontal, Self.bleed)
-        .padding(.top, DS.Space.s1)
-        .padding(.bottom, DS.Space.s3)
-        .background(SectionPanel.fill, in: DSBubble.told())
-        .cardEdge(DSBubble.told())
-        .padding(.horizontal, -Self.bleed)
-    }
-}
-
 /// **A SWITCH IS TWO WORDS ON ONE TRACK:** Off | On,
 /// Dark | Light, Wallet | Activity; the lit one is the setting. A tap on the
 /// other word asks. Move's $ | token switch in a setting's place.

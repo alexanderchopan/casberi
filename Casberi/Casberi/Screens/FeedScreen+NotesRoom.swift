@@ -119,8 +119,11 @@ extension FeedScreen {
             }
             .feedRowBackground()
             .listRowSeparator(.hidden)
+            // The page's last row is its one act, at the edge the back disc
+            // stands on, so the list ends a disc's height higher.
             .listRowInsets(EdgeInsets(top: 0, leading: HomeSlipPaper.margin,
-                                      bottom: DS.Space.s4, trailing: HomeSlipPaper.margin))
+                                      bottom: DS.Space.s4 + DSDock.agentSize(minimized: false),
+                                      trailing: HomeSlipPaper.margin))
         }
     }
 

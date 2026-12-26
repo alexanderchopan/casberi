@@ -496,17 +496,10 @@ private extension View {
             .listRowSeparator(.hidden)
     }
 
-    /// The list's one bubble as a row of the List: the opening card's grey
-    /// and shape, on its edge, the rows inside in the page's column.
+    /// The list's one card as a row of the List, a group's gap under the head.
     func pivotBubbleRow() -> some View {
-        padding(.horizontal, DS.Space.s4)
-            .padding(.vertical, DS.Space.s2)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(HomeLensStack.front, in: HomeLensStack.shape)
-            // A card in the money card's grey has its lit edge.
-            .cardEdge(HomeLensStack.shape)
-            .dsOpeningEdge()
-            .padding(.top, DS.Space.s2)
+        dsListCard()
+            .padding(.top, DSRoomChassis.leadGap)
             .walletStackRow()
     }
 }

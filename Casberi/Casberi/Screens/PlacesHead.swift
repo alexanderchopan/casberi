@@ -186,11 +186,7 @@ struct PlacesHead: View {
                 .accessibilityAddTraits(focus == place.name ? [.isButton, .isSelected] : .isButton)
             }
         }
-        .padding(.horizontal, DSRoomChassis.rowInset - HomeSlipPaper.margin)
-        .padding(.vertical, DS.Space.s3)
-        .background(SectionPanel.fill, in: DSBubble.told())
-        .cardEdge(DSBubble.told())
-        .dsOpeningEdge()
+        .dsListCard(vertical: DS.Space.s3)
     }
 }
 
