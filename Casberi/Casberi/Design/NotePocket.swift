@@ -17,10 +17,9 @@ enum NotePocket {
     static let head: CGFloat = 46
     /// The card the slips stand in.
     static var card: Color { HomeLensStack.front }
-    /// Two greys a step apart, turn about, so a slip's edge shows.
-    private static let tones = [Color.adaptive(dark: DSGrey.lifted, light: "#f2f2f7"),
-                                Color.adaptive(dark: DSGrey.raised, light: "#e8e8ed")]
-    static func tone(_ index: Int) -> Color { tones[abs(index) % 2] }
+    /// One grey for every slip: its lit edge parts it from the next. Two
+    /// greys turn about read as pinstripes down a long list.
+    static let slip = Color.adaptive(dark: DSGrey.lifted, light: "#f2f2f7")
     /// The strips behind the front card, farthest first; four picks at most.
     static func behind(_ slot: Int, of count: Int) -> Color {
         let all = [Color.adaptive(dark: DSGrey.base, light: "#dcdce1")] + HomeLensStack.behind
@@ -104,10 +103,10 @@ struct NoteSlip<Content: View>: View {
         }
         .padding(.horizontal, DS.Space.s4)
         .frame(minHeight: NotePocket.pitch)
-        .background(NotePocket.tone(index), in: HomePlaceBand.shape)
+        .background(NotePocket.slip, in: HomePlaceBand.shape)
         // A slip has an edge, as Home's cards do (`CardThickness`).
         .cardEdge(HomePlaceBand.shape)
-        .background(index == 0 ? NotePocket.card : NotePocket.tone(index - 1))
+        .background(index == 0 ? NotePocket.card : NotePocket.slip)
         .padding(.horizontal, HomePlaceBand.inset)
         .background(NotePocket.card)
         .contentShape(Rectangle())
@@ -149,7 +148,7 @@ struct NotePocketFoot<Acts: View>: View {
     var body: some View {
         VStack(spacing: 0) {
             if slips > 0 {
-                NotePocket.tone(slips - 1)
+                NotePocket.slip
                     .frame(height: HomePlaceBand.run)
                     .padding(.horizontal, HomePlaceBand.inset)
             }

@@ -92,11 +92,11 @@ struct DSReplyActs: View {
     var pair = false
 
     /// The rungs from the foot up: type, then air at the sides and over.
-    private static let rungs: [(text: DSTextStyle, h: CGFloat, v: CGFloat, r: CGFloat)] = [
-        (.heading20, DS.Space.s4, DS.Space.s3, 22),
-        (.heading20, 18, 14, 24),
-        (.heading24, 20, DS.Space.s4, 26),
-        (.heading28, DS.Space.s6, 18, HomeSlipPaper.corner),
+    private static let rungs: [(text: DSTextStyle, h: CGFloat, v: CGFloat)] = [
+        (.heading20, DS.Space.s4, DS.Space.s3),
+        (.heading20, 18, 14),
+        (.heading24, 20, DS.Space.s4),
+        (.heading28, DS.Space.s6, 18),
     ]
 
     /// In one line at the smallest rung, over something you read; two lines
@@ -151,10 +151,8 @@ struct DSReplyActs: View {
                 .contentTransition(.opacity)
                 .padding(.horizontal, rung.h)
                 .padding(.vertical, rung.v)
-                .background(DSBubble.lifted, in: DSBubble.says(rung.r, yours: true))
-                .contentShape(Rectangle())
         }
-        .buttonStyle(PressSpring())
+        .buttonStyle(PressPill())
         .disabled(act.waits)
         .bubbleArrives(1 + up, from: DSBubble.dealt)
     }

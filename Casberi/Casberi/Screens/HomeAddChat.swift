@@ -849,7 +849,7 @@ struct HomeAddChat: View {
                 if let at = line.answers, !settled {
                     // Your pick flew here from its place on the menu. Two of
                     // yours together stand close, with no question between.
-                    reply(line.words, flies: at == .menu && i == 0 ? item : nil) { back(to: at, from: line.id) }
+                    picked(line.words, flies: at == .menu && i == 0 ? item : nil) { back(to: at, from: line.id) }
                         .accessibilityHint(Text("Choose something else"))
                         .padding(.bottom, lines.dropFirst(i + 1).first?.answers == nil ? DS.Space.s3 : 0)
                 } else if line.answers != nil {
@@ -1606,14 +1606,18 @@ struct HomeAddChat: View {
             .modifier(HomeAddFlies(item: flies, flight: flight, source: stage != .menu))
     }
 
-    /// Yours: one size, a choice or a thing said (owner, 2026-12-22).
-    private func reply(_ words: String, run: DSThreadRun = DSThreadRun(),
-                       flies: HomeAddItem? = nil, act: @escaping () -> Void) -> some View {
+    /// A choice not yet made: a raised pill, so it reads as a button.
+    private func reply(_ words: String, act: @escaping () -> Void) -> some View {
+        HomeAddReply(words: words, act: act)
+    }
+
+    /// One you made: said, so flat, and a tap goes back to it.
+    private func picked(_ words: String, flies: HomeAddItem? = nil, act: @escaping () -> Void) -> some View {
         Button {
             DSHaptic.selection()
             act()
         } label: {
-            bubble(words, run: run, flies: flies)
+            bubble(words, flies: flies)
         }
         .buttonStyle(PressSpring())
         // A long one still starts short of the other side.
@@ -1686,10 +1690,8 @@ struct HomeAddReply: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, DSThreadBubble.padH)
                 .padding(.vertical, DSThreadBubble.padV)
-                .background(DSBubble.lifted, in: DSBubble.says(yours: true))
-                .contentShape(Rectangle())
         }
-        .buttonStyle(PressSpring())
+        .buttonStyle(PressPill())
         .padding(.leading, DS.Space.s8)
         .frame(maxWidth: .infinity, alignment: .trailing)
     }

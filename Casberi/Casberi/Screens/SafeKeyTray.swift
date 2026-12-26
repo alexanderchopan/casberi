@@ -42,8 +42,16 @@ struct SafeKeyTray: View {
         return report.reachable && report.safes.isEmpty
     }
 
+    /// As tall as its words: the Secure Enclave key says one thing and offers
+    /// two, and 520 left half the sheet empty over Delete. The signing key
+    /// also lists the Safes it signs for.
+    private var height: CGFloat {
+        guard key == .enclave else { return 520 }
+        return erased ? 220 : 340
+    }
+
     var body: some View {
-        DSTray(title: key.title, height: 520) {
+        DSTray(title: key.title, height: height, detents: [.height(height), .large]) {
             VStack(alignment: .leading, spacing: 0) {
                 if erased {
                     DSProse.text("Re-enrolling Face ID erased this key. Have an owner swap it out.")
@@ -56,15 +64,17 @@ struct SafeKeyTray: View {
                     }
                 } else {
                     lines
-                    Text(how)
+                    Text(key == .enclave ? how + " " + cost : how)
                         .dsText(.body20).foregroundStyle(DS.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, DS.Space.s4)
                     if needsASafe, let url = URL(string: "https://app.safe.global/new-safe/create") {
                         AccountLine(label: String(localized: "Set up a Safe"), end: .leaves) { openURL(url) }
                     }
-                    DSFootnote(prose: cost)
-                        .padding(.top, DS.Space.s3)
+                    if key == .signer {
+                        DSFootnote(prose: cost)
+                            .padding(.top, DS.Space.s3)
+                    }
                     Spacer(minLength: DS.Space.s4)
                     AccountLine(label: key == .signer
                                     ? String(localized: "Delete this phone's key")
@@ -136,10 +146,11 @@ struct SafeKeyTray: View {
             : String(localized: "Add this address as owner and set threshold 2.")
     }
 
-    /// What having it costs: the page's one explaining sentence.
+    /// What having it costs. That a Secure Enclave key can't leave the phone
+    /// is its name's to say, and Delete's.
     private var cost: String {
         key == .signer
             ? String(localized: "No recovery phrase. Add a third owner.")
-            : String(localized: "Secure Enclave, can't be exported. Your other wallet deploys its signer once.")
+            : String(localized: "That wallet deploys its signer once.")
     }
 }

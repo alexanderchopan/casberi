@@ -31,7 +31,7 @@ struct PeerSendSheet: View {
     private var shown: String { app.shown(handle) }
 
     var body: some View {
-        MoveReceiptDeck(title: String(localized: "Send"), inTray: true, backDisabled: move.inFlight, back: {
+        MoveReceiptDeck(title: String(localized: "Send"), inTray: true, backDisabled: move.inFlight, paper: open == nil && !sending && !amount.isEmpty, back: {
             withAnimation(DS.Motion.standard) { moveBack?() ?? leave() }
         }, lines: {
             MoveReceiptSteps(steps: steps, disabled: sending)
@@ -111,7 +111,7 @@ struct PeerSendSheet: View {
     /// as a plain fact, and who carries it.
     @ViewBuilder private var receipt: some View {
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
-            MoveDeckFacts(title: String(localized: "This send"), facts: [
+            MoveDeckFacts(facts: [
                 .init(name: String(localized: "They get"),
                       value: units.map { String(localized: "$\(PeerSend.dollarsText($0)) on \(app.name)") }, lead: .brand(app.name)),
                 .init(name: String(localized: "Fee"), value: String(localized: "Network fee only"), lead: .symbol("dollarsign")),

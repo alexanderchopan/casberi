@@ -107,7 +107,7 @@ struct StarfishReceiveSheet: View {
                     MoveDeckFacts(title: String(localized: "Your \(symbol) address"), facts: [
                         .init(name: String(localized: "Address"), value: AddressTail.short(address), lead: .token(symbol)),
                         .init(name: String(localized: "Send at least"), value: TacitStarfish.amountText(least, symbol), lead: .symbol("arrow.down")),
-                    ] + (earns ? [.init(name: String(localized: "Earns"), value: String(localized: "Tacit's rewards, for your co-signer"), lead: .symbol("leaf.fill"))] : []))
+                    ] + (earns ? [.init(name: String(localized: "Co-signer earns"), value: String(localized: "Tacit's rewards"), lead: .symbol("leaf.fill"))] : []))
                     VStack(alignment: .leading, spacing: 0) {
                         if !DemoMode.isActive {
                             DSCopyRow(value: address, label: "Copy address", sensitive: false)
@@ -120,14 +120,14 @@ struct StarfishReceiveSheet: View {
                         DSFootnote("Send only \(symbol), on Ethereum. Anything else may be lost.")
                     }
                 case .done(let moved):
-                    MoveDeckFacts(title: String(localized: "This move"), facts: [
+                    MoveDeckFacts(facts: [
                         .init(name: String(localized: "At least"), value: TacitStarfish.amountText(moved, symbol), lead: .token(symbol)),
                         .init(name: String(localized: "Arrives"), value: starfish.arrives, lead: .symbol("clock.fill")),
                     ])
                 default:
                     MoveDeckFacts(title: String(localized: "How it works"), facts: [
                         .init(name: String(localized: "First"), value: String(localized: "Pay from any wallet"), lead: .symbol("1.circle")),
-                        .init(name: String(localized: "Then"), value: String(localized: "You finish adding it here"), lead: .symbol("2.circle")),
+                        .init(name: String(localized: "Then"), value: String(localized: "You finish it here"), lead: .symbol("2.circle")),
                         .init(name: String(localized: "Public"), value: String(localized: "The payment in"), lead: .symbol("eye")),
                     ])
                     if !receive.waiting(symbol) {
@@ -150,7 +150,7 @@ struct StarfishReceiveSheet: View {
     }
 
     private func finishFacts(_ q: StarfishReceive.Quote) -> some View {
-        MoveDeckFacts(title: String(localized: "This move"), facts: [
+        MoveDeckFacts(facts: [
             .init(name: String(localized: "At least"), value: TacitStarfish.amountText(q.arrives, symbol), lead: .token(symbol)),
             .init(name: String(localized: "Tacit's relay"), value: String(localized: "Up to \(TacitStarfish.amountText(q.tip, symbol))"), lead: .symbol("bolt.fill")),
             .init(name: String(localized: "Fee"), value: String(localized: "Up to \(TacitStarfish.amountText(q.fee, symbol))"), lead: .symbol("dollarsign")),

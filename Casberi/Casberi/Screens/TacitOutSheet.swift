@@ -58,7 +58,7 @@ struct TacitOutSheet: View {
     /// sentence's words as chips, the amount on Move's own keys, then the
     /// receipt; while it goes, its steps; at the end, where it landed.
     var body: some View {
-        MoveReceiptDeck(title: String(localized: "Send"), inTray: true, backDisabled: out.inFlight, paper: open == nil && !sending, back: {
+        MoveReceiptDeck(title: String(localized: "Send"), inTray: true, backDisabled: out.inFlight, paper: open == nil && !sending && !amount.isEmpty, back: {
             withAnimation(DS.Motion.standard) { moveBack?() ?? leave() }
         }, header: header, lines: {
             // **THE LINES STAND WHILE IT GOES, AS EVERY PRIVATE SEND'S
@@ -279,8 +279,8 @@ struct TacitOutSheet: View {
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
             // A fee not yet quoted is left out, never drawn as a dash.
             // To someone else it ends in the open, said as Privacy Pools' send says it.
-            MoveDeckFacts(title: String(localized: "This send"), facts: (elseTo == nil ? [] : [
-                MoveDeckFacts.Fact(name: String(localized: "Arrives"), value: String(localized: "in their public account"), lead: .none),
+            MoveDeckFacts(facts: (elseTo == nil ? [] : [
+                MoveDeckFacts.Fact(name: String(localized: "Reaches"), value: String(localized: "Their public account"), lead: .symbol("person")),
             ]) + (feeWords.map { [MoveDeckFacts.Fact(name: String(localized: "Fee"), value: $0, lead: .symbol("dollarsign"))] } ?? []) + [
                 MoveDeckFacts.Fact(name: elseTo == nil ? String(localized: "Arrives") : String(localized: "Takes"),
                                    value: elseTo != nil ? String(localized: "a few minutes") : payTo == nil ? String(localized: "In a few minutes") : String(localized: "In about a minute"), lead: .symbol("clock.fill")),

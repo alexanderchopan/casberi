@@ -232,7 +232,7 @@ struct MoveLendSentence<Head: View>: View {
         // the last 30 days, a year's worth, never a promise.
         case .lend where olla:
             return market.flatMap { AaveLend.rateOnly(move.rates[LendMove.key($0)]) }
-                .map { (String(localized: "Earned"), String(localized: "\($0) a year · last 30 days")) }
+                .map { (String(localized: "Last \(30) days"), String(localized: "\($0) a year")) }
         case .lend:
             return market.flatMap { AaveLend.rateOnly(move.rates[LendMove.key($0)]) }
                 .map { (String(localized: "Earns"), String(localized: "\($0) today")) }
@@ -295,7 +295,9 @@ struct MoveLendSentence<Head: View>: View {
         // **THE RECEIPT'S PAGE, EVERY VERB'S:** Earn drew its own
         // copy of `MoveReceiptDeck` for its title; the title is now the
         // deck's `header`.
-        MoveReceiptDeck(title: title, inTray: inTray, backDisabled: move.acting, back: {
+        MoveReceiptDeck(title: title, inTray: inTray, backDisabled: move.acting,
+                        // Answered and still yours to change, it is the paper, as Send's is.
+                        paper: open == nil && live && !placeAsked && market != nil && move.units != nil, back: {
             withAnimation(DS.Motion.standard) {
                 // Back is Earn's home, never the step before; opened on one position, there is none: the menu.
                 if move.onRow { open = nil; back?() } else { goHome() }
@@ -507,8 +509,7 @@ struct MoveLendSentence<Head: View>: View {
             // fact: its one part (gas) said again behind a door, rounded
             // another way ("under $0.01" over "about $0.00"), told nothing.
             if live, stepsRun == nil {
-                MoveDeckFacts(title: facts.isEmpty ? nil : move.mode == .lend ? String(localized: "This deposit") : String(localized: "This withdrawal"),
-                              facts: facts)
+                MoveDeckFacts(facts: facts)
                 .transition(.opacity)
             }
             line
@@ -532,8 +533,8 @@ struct MoveLendSentence<Head: View>: View {
         // in, since this phone first read it; and the rate it earns.
         if hasAny, move.mode == .takeBack, !move.claims {
             if let e = move.earned(m), let usd = move.dollars(e.units, in: m), usd >= 0.005 {
-                out.append(.init(name: String(localized: "Earned"),
-                                 value: String(localized: "\(LendMove.usd(usd)) since \(e.since.formatted(.dateTime.month(.abbreviated).day()))"), lead: coin))
+                out.append(.init(name: String(localized: "Earned since \(e.since.formatted(.dateTime.month(.abbreviated).day()))"),
+                                 value: LendMove.usd(usd), lead: coin))
             }
             if m.place == .aave, let rate = AaveLend.rateOnly(move.rates[LendMove.key(m)]) {
                 out.append(.init(name: String(localized: "Earns"), value: String(localized: "\(rate) today"), lead: .none))
@@ -547,8 +548,7 @@ struct MoveLendSentence<Head: View>: View {
         // a promise; Olla's rate is the last 30 days'.
         if hasAny, move.mode == .lend {
             if let units = move.units, let year = move.yearly(units, in: m), year >= 0.01 {
-                out.append(.init(name: m.place == .olla ? String(localized: "In a year, at the last 30 days' rate") : String(localized: "In a year, at today's rate"),
-                                 value: String(localized: "about \(LendMove.usd(year))"), lead: .none))
+                out.append(.init(name: String(localized: "A year at that rate"), value: "≈ " + LendMove.usd(year), lead: .none))
             }
             out.append(.init(name: String(localized: "Take back"),
                              value: m.place == .olla ? String(localized: "in about a day") : String(localized: "any time, at once"),
@@ -556,7 +556,7 @@ struct MoveLendSentence<Head: View>: View {
         }
         if m.place == .olla, move.mode == .takeBack {
             if !move.claims, hasAny {
-                out.append(.init(name: String(localized: "Casberi tells you when"), value: String(localized: "Claim it here"), lead: .none))
+                out.append(.init(name: String(localized: "Casberi tells you when to claim it"), lead: .symbol("bell.fill")))
             }
             if !move.ollaWaiting.isEmpty {
                 out.append(.init(name: String(localized: "On its way"),

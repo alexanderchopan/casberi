@@ -67,7 +67,7 @@ struct StarfishDepositSheet: View {
 
     var body: some View {
         MoveReceiptDeck(title: PrivateCompare.shared.starfish ? MakePrivateChat.title : String(localized: "Send"), inTray: true, backDisabled: starfish.depositBusy,
-                        paper: open == nil, back: {
+                        paper: open == nil && !amount.isEmpty, back: {
             withAnimation(DS.Motion.standard) {
                 if let moveBack { moveBack() } else if let leave { leave() } else { dismiss() }
             }
@@ -251,7 +251,7 @@ struct StarfishDepositSheet: View {
     /// most it may cost. Nothing drawn unread.
     @ViewBuilder private var receipt: some View {
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
-            MoveDeckFacts(title: String(localized: "This send"), facts: quotedFacts + [
+            MoveDeckFacts(facts: quotedFacts + [
                 MoveDeckFacts.Fact(name: String(localized: "Arrives"), value: starfish.arrives, lead: .symbol("clock.fill")),
             ] + (symbol == "wstETH" ? [MoveDeckFacts.Fact(name: String(localized: "Earns"), value: String(localized: "Lido's staking rate"),
                                                           lead: .symbol("leaf.fill"))] : []))

@@ -37,7 +37,7 @@ struct TacitSwapSheet: View {
     private var asks: Bool { quote.map { $0.checked != true || cost >= 15 } ?? false }
 
     var body: some View {
-        MoveReceiptDeck(title: String(localized: "Swap"), inTray: true, backDisabled: swap.busy, paper: !keys && !swap.busy, back: close,
+        MoveReceiptDeck(title: String(localized: "Swap"), inTray: true, backDisabled: swap.busy, paper: !keys && !swap.busy && !amount.isEmpty, back: close,
                         header: header, lines: {
             // **THE LINES STAND WHILE IT GOES, AS EVERY PRIVATE SEND'S
             // (2026-12-12, user: "tacit should be the same as every other").**
@@ -120,7 +120,7 @@ struct TacitSwapSheet: View {
 
     @ViewBuilder private var receipt: some View {
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
-            MoveDeckFacts(title: String(localized: "This swap"), facts: facts)
+            MoveDeckFacts(facts: facts)
             if asks, !swap.busy, swap.step != .done {
                 Button {
                     DSHaptic.selection()
@@ -150,19 +150,18 @@ struct TacitSwapSheet: View {
         guard let q = quote else { return [] }
         var out: [MoveDeckFacts.Fact] = []
         if let got = Double(q.out) {
-            out.append(.init(name: String(localized: "You get, about"),
-                             value: "\(got.formatted(.number.precision(.significantDigits(1...4)))) \(to)", lead: .token(to)))
+            out.append(.init(name: String(localized: "You get"),
+                             value: "≈ \(got.formatted(.number.precision(.significantDigits(1...4)))) \(to)", lead: .token(to)))
         }
         if let tip = TacitFarmCheck.amount(q.tip) {
-            out.append(.init(name: String(localized: "Tacit's relay"), value: TacitFarmJoinSheet.eth(tip), lead: .none))
+            out.append(.init(name: String(localized: "Tacit's relay"), value: TacitAccount.shared.feeCost(eth: NSDecimalNumber(decimal: tip).doubleValue)?.amount ?? TacitFarmJoinSheet.eth(tip), lead: .none))
         }
         if let fee = TacitFarmCheck.amount(q.fee) {
-            out.append(.init(name: String(localized: "Network fee, at most"), value: TacitFarmJoinSheet.eth(fee), lead: .symbol("dollarsign")))
+            out.append(.init(name: String(localized: "Network fee"), value: TacitFarmJoinSheet.upTo(eth: fee), lead: .symbol("dollarsign")))
         }
-        out.append(.init(name: String(localized: "Against the market"),
-                         value: q.checked != true ? String(localized: "Not checked")
-                             : cost <= 0 ? String(localized: "Nothing given up") : String(localized: "\(cost)% given up"), lead: .none))
-        out.append(.init(name: String(localized: "Private"), value: String(localized: "In your Tacit account"), lead: .none))
+        out.append(.init(name: String(localized: "Price"),
+                         value: q.checked != true ? String(localized: "Not checked") : TacitFarmJoinSheet.price(cost), lead: .none))
+        out.append(.init(name: String(localized: "Stays"), value: String(localized: "Private in Tacit"), lead: .symbol("lock.fill")))
         return out
     }
 

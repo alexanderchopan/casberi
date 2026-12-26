@@ -229,3 +229,26 @@ struct PressKey: ButtonStyle {
             .animation(DS.Motion.press, value: down)
     }
 }
+
+/// **A BUTTON AMONG BUBBLES IS A RAISED PILL.** In a reply's grey and corner
+/// it was the same shape as a thing said, and nobody would take it for a
+/// button. It is round at the ends, a step lighter than any bubble, and stands
+/// on a base light enough to see on a black page, then goes down onto it.
+struct PressPill: ButtonStyle {
+    /// Grey in light too: a sheet there is white, and a white pill vanished on it.
+    static let fill = Color.adaptive(dark: DSGrey.key, light: "#dedee3")
+    static let base = Color.adaptive(dark: DSGrey.card, light: "#b4b4bc")
+    static let travel: CGFloat = 3
+
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = Capsule(style: .continuous)
+        let down = configuration.isPressed
+        configuration.label
+            .background(Self.fill, in: shape)
+            .cardEdge(shape, on: !down)
+            .offset(y: down ? Self.travel : 0)
+            .background { shape.fill(Self.base).offset(y: Self.travel).opacity(down ? 0 : 1) }
+            .contentShape(shape)
+            .animation(DS.Motion.press, value: down)
+    }
+}

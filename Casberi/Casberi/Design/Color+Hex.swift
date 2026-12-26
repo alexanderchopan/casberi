@@ -66,6 +66,6 @@ enum DSGrey {
     static let card = "#1c1c1e"
     /// Your reply, a press, a slip.
     static let lifted = "#2c2c2e"
-    /// The second slip, so a slip's edge shows on the first.
-    static let raised = "#343439"
+    /// A button that stands among bubbles, a step over your reply's grey.
+    static let key = "#3a3a3c"
 }

@@ -173,9 +173,9 @@ final class RailgunMove {
     /// "about 0.0063 WBTC": what comes back into your private balance.
     var getsWords: String? {
         guard let buy else { return nil }
-        if let demoBack { return String(localized: "about \(demoBack) \(buy.symbol)") }
+        if let demoBack { return "≈ \(demoBack) \(buy.symbol)" }
         guard let plan = swapPlan else { return nil }
-        return String(localized: "about \(RailgunHoldings.figure(plan.buyBack, decimals: buy.decimals)) \(buy.symbol)")
+        return "≈ \(RailgunHoldings.figure(plan.buyBack, decimals: buy.decimals)) \(buy.symbol)"
     }
     /// The fee token's symbol and decimals, for the line.
     private var feeToken: (symbol: String, decimals: Int)?
@@ -682,11 +682,11 @@ final class RailgunMove {
             guard picked != nil else { return nil }
             if viaFresh {
                 guard let gas = gasUSD(FreshTx.railgunSendGas, plus: RailgunPocket.lastRelayerFeeWei ?? 0) else { return nil }
-                return PrivateCost(usd: gas, parts: [.init(words: String(localized: "A new address sends it, paying gas from private ETH"),
-                                                           figure: String(localized: "about \(Self.usd(gas))"))])
+                return PrivateCost(usd: gas, parts: [.init(words: String(localized: "Gas from private ETH"),
+                                                           figure: PrivateCost.figure(gas))])
             }
-            guard let feeWords, let feeUSD = broadcasterFeeUSD else { return nil }
-            return PrivateCost(usd: feeUSD, parts: [.init(words: String(localized: "Broadcaster's fee"), figure: feeWords)])
+            guard let feeUSD = broadcasterFeeUSD else { return nil }
+            return PrivateCost(usd: feeUSD, parts: [.init(words: String(localized: "Broadcaster's fee"), figure: PrivateCost.figure(feeUSD))])
         }
         guard let picked, let h = holding, let price = h.price, let bps = feeBps,
               let units = Decimal(string: picked.units) else { return nil }
@@ -695,45 +695,45 @@ final class RailgunMove {
         let cutText = NSDecimalNumber(decimal: cut).stringValue
         var usd = YourAccountOp.dollars(cutText, decimals: h.decimals, price: price)
         var parts = [PrivateCost.Part(words: String(localized: "Railgun"),
-                               figure: RailgunHoldings.figure(cutText, decimals: h.decimals) + " " + h.symbol, brand: "Railgun")]
+                               figure: PrivateCost.figure(usd), brand: "Railgun")]
         switch mode {
         case .deposit:
             guard let gas = gasUSD(RailgunPocket.shieldGas * (feesAlong == nil ? 1 : 2)) else { return nil }
             usd += gas
-            parts.append(.init(words: String(localized: "Gas, from your account"), figure: String(localized: "about \(Self.usd(gas))")))
+            parts.append(.init(words: String(localized: "Gas from your account"), figure: PrivateCost.figure(gas)))
             // Not a cost: it stays yours, in Railgun, for the first send's fee.
             if let fees = feesAlong, let ethUSD {
                 let feeUSD = NSDecimalNumber(decimal: fees / pow(10, 18)).doubleValue * ethUSD
-                parts.append(.init(words: String(localized: "ETH for Railgun's fees, moved in with it"),
-                                   figure: String(localized: "about \(Self.usd(feeUSD))")))
+                parts.append(.init(words: String(localized: "ETH for fees, stays yours"),
+                                   figure: PrivateCost.figure(feeUSD)))
             }
         case .takeBack where toSomeoneElse && viaFresh:
             guard let gas = gasUSD(RailgunPocket.unshieldGas, plus: RailgunPocket.lastRelayerFeeWei ?? 0) else { return nil }
             usd += gas
-            parts.append(.init(words: String(localized: "A new address sends it, paying gas from private ETH"),
-                               figure: String(localized: "about \(Self.usd(gas))")))
+            parts.append(.init(words: String(localized: "Gas from private ETH"),
+                               figure: PrivateCost.figure(gas)))
         case .takeBack where toSomeoneElse:
-            guard let feeWords, let feeUSD = broadcasterFeeUSD else { return nil }
+            guard let feeUSD = broadcasterFeeUSD else { return nil }
             usd += feeUSD
-            parts.append(.init(words: String(localized: "Broadcaster's fee"), figure: feeWords))
+            parts.append(.init(words: String(localized: "Broadcaster's fee"), figure: PrivateCost.figure(feeUSD)))
         case .takeBack:
             guard let gas = gasUSD(RailgunPocket.unshieldGas) else { return nil }
             usd += gas
-            parts.append(.init(words: String(localized: "Gas, from your account"), figure: String(localized: "about \(Self.usd(gas))")))
+            parts.append(.init(words: String(localized: "Gas from your account"), figure: PrivateCost.figure(gas)))
         case .swap:
             // Railgun takes its fee twice: out to the exchange and back in.
             usd *= 2
-            parts[0] = .init(words: String(localized: "Railgun, out and back in"),
-                             figure: RailgunPocket.percent(bps: bps * 2), brand: "Railgun")
+            parts[0] = .init(words: String(localized: "Railgun, both ways"),
+                             figure: PrivateCost.figure(usd), brand: "Railgun")
             if viaFresh {
                 guard let gas = gasUSD(FreshTx.railgunSwapGas, plus: RailgunPocket.lastRelayerFeeWei ?? 0) else { return nil }
                 usd += gas
-                parts.append(.init(words: String(localized: "A new address sends it, paying gas from private ETH"),
-                                   figure: String(localized: "about \(Self.usd(gas))")))
+                parts.append(.init(words: String(localized: "Gas from private ETH"),
+                                   figure: PrivateCost.figure(gas)))
             } else {
-                guard let feeWords, let feeUSD = broadcasterFeeUSD else { return nil }
+                guard let feeUSD = broadcasterFeeUSD else { return nil }
                 usd += feeUSD
-                parts.append(.init(words: String(localized: "Broadcaster's fee"), figure: feeWords))
+                parts.append(.init(words: String(localized: "Broadcaster's fee"), figure: PrivateCost.figure(feeUSD)))
             }
         }
         return PrivateCost(usd: usd, parts: parts)
@@ -1539,7 +1539,10 @@ struct MoveRailgunSentence<Head: View>: View {
             out.insert(.init(name: String(localized: "You get"), value: gets, lead: token.map { .token($0) } ?? .none), at: 0)
         }
         // "Through Railgun" is the sentence's own word now.
-        if let match = exitMatchFact { out.insert(match, at: 0) }
+        // Who sends it is a privacy fact, so it is a line of its own, never
+        // the first half of the gas's.
+        if move.viaFresh { out.append(.init(name: String(localized: "Sent by"), value: String(localized: "A new address"), lead: .symbol("person.crop.circle.dashed"))) }
+        out.insert(contentsOf: exitMatchFacts, at: 0)
         return out
     }
 
@@ -1547,13 +1550,11 @@ struct MoveRailgunSentence<Head: View>: View {
     /// `ExitMatch`).** Taken back to a public address in the amount a shield
     /// of yours came in, or within a day of one. A send that stays private
     /// (0zk) is no exit.
-    private var exitMatchFact: MoveDeckFacts.Fact? {
+    private var exitMatchFacts: [MoveDeckFacts.Fact] {
         guard move.mode == .takeBack, !move.toPrivate, let symbol = move.holding?.symbol,
               let exit = Decimal(string: move.amount.replacingOccurrences(of: ",", with: ".")), exit > 0,
-              let found = ExitMatch.finding(exit: exit, deposits: (shields[symbol] ?? []) + RailgunMove.sampleShields, now: .now) else { return nil }
-        return .init(name: ExitMatch.words(found),
-                     value: ExitMatch.suggestionText(found).map { String(localized: "Try \($0) \(symbol)") },
-                     ink: DS.attentionInk, lead: .status("exclamationmark.circle.fill", DS.attention))
+              let found = ExitMatch.finding(exit: exit, deposits: (shields[symbol] ?? []) + RailgunMove.sampleShields, now: .now) else { return [] }
+        return ExitMatch.facts(found, symbol: symbol)
     }
 
     /// Railgun's shields from your own account (`RailgunBridge`'s rows), the
@@ -1590,7 +1591,7 @@ struct MoveRailgunSentence<Head: View>: View {
             MoveCostRows(cost: costRow, lead: .network(Self.ethereumMark)) {
                 let facts = facts
                 if !facts.isEmpty || costRow != nil {
-                    MoveDeckFacts(title: move.mode == .swap ? String(localized: "This swap") : String(localized: "This send"), facts: facts)
+                    MoveDeckFacts(facts: facts)
                 }
             }
             if costRow == nil, move.stage == .ready, move.amountOK {
@@ -1727,7 +1728,7 @@ struct MoveRailgunSentence<Head: View>: View {
     /// **RAILGUN'S DECK (as Earn's).**
     private var deck: some View {
         MoveReceiptDeck(title: makesPrivate ? MakePrivateChat.title : move.mode == .swap ? String(localized: "Swap") : String(localized: "Send"),
-                        inTray: inTray, backDisabled: move.acting, paper: open == nil && picking && !isDone, back: {
+                        inTray: inTray, backDisabled: move.acting, paper: open == nil && picking && !isDone && !move.amount.isEmpty && !(move.toPrivate && move.recipient == nil), back: {
             withAnimation(DS.Motion.standard) {
                 // Back is the menu, never the step before.
                 open = nil; back?()

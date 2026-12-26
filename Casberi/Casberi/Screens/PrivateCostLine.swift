@@ -7,6 +7,13 @@ struct PrivateCost: Equatable {
     let usd: Double
     let parts: [Part]
 
+    /// A part's own figure, in dollars as the total over it is, so the lines
+    /// add up: a token's digits beside a percentage beside dollars did not.
+    static func figure(_ usd: Double) -> String {
+        usd < 0.01 ? String(localized: "under $0.01")
+            : usd.formatted(.currency(code: "USD").precision(.fractionLength(2)))
+    }
+
     /// The Cost row's figure: "about $0.39", or "under $0.01".
     var amount: String {
         usd < 0.01 ? String(localized: "under $0.01")
@@ -95,7 +102,7 @@ struct MoveCostRows<Rows: View>: View {
         if cost.parts.count == 1 {
             // It is the total, so it wears the total's $ (user, 2026-12-05:
             // "why would this have a globe instead of a dollar sign").
-            return [.init(name: "\(name) · \(cost.parts[0].words)", value: cost.amount, lead: .symbol("dollarsign"))]
+            return [.init(name: cost.parts[0].words, value: cost.amount, lead: .symbol("dollarsign"))]
         }
         return [.init(name: name, value: cost.amount, lead: .symbol("dollarsign"))]
             // The parts are what the cost is made of, grey under the total,

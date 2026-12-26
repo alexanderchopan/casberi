@@ -230,6 +230,12 @@ struct MoveSentence: View, Equatable {
         DSHaptic.selection()
     }
 
+    /// Into Starfish, from its card in To.
+    private func goStarfish(_ symbol: String) {
+        DSHaptic.selection()
+        withAnimation(DS.Motion.standard) { open = nil; PrivateCompare.shared.starfish = false; chrome.moveStarfish = symbol }
+    }
+
     /// `origin`: moving in, the network it leaves when that is not Ethereum.
     private func goPrivate(_ mode: PrivateMove.Mode, from origin: Op.Network? = nil) {
         privateMove.mode = mode
@@ -5495,7 +5501,7 @@ struct MoveSentence: View, Equatable {
             if searches { searchRow(for: which) }
             ScrollView {
                 rows()
-                    .padding(.horizontal, cardsOpen ? MovePlaceCards.out : 0)
+                    .padding(.horizontal, cardsOpen || cardsInTo ? MovePlaceCards.out : 0)
                     .padding(.top, cardsOpen ? 0 : DS.Space.s2)
                     .padding(.bottom, DS.Space.s2)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -5780,8 +5786,8 @@ struct MoveSentence: View, Equatable {
         }
         if verb == .deposit, let seller = depositSeller {
             // **WHERE IT ARRIVES, AND WHO TAKES THE CARD.**
-            rows.append(LedgerRow(id: "arrives", name: String(localized: "Arrives in"),
-                                  value: String(localized: "Your public account \(AddressTail.short(account))")))
+            rows.append(LedgerRow(id: "arrives", name: String(localized: "To public account"),
+                                  value: AddressTail.short(account)))
             rows.append(LedgerRow(id: "card", name: String(localized: "Card taken by"), value: seller.name, marks: [seller.name]))
         }
         if verb == .send {
@@ -5845,7 +5851,7 @@ struct MoveSentence: View, Equatable {
         guard let wei = shownPreview?.feeWei else { return nil }
         // Taken from your USDC: its own dollars, and it says so.
         if let units = shownPreview?.gasUSDC {
-            return String(localized: "up to $\(YourAccountGas.spoken(units)) from your USDC")
+            return String(localized: "up to $\(YourAccountGas.spoken(units)) in USDC")
         }
         if let usd = networkFeeUSD {
             return usd < 0.01 ? String(localized: "under a cent") : String(localized: "up to \(Self.money(usd))")
@@ -7052,6 +7058,10 @@ struct MoveSentence: View, Equatable {
         .padding(.top, DS.Space.s1)
     }
 
+    /// Send's To holds cards among its rows: as wide as they are, and no
+    /// higher, since Paste stands over them.
+    private var cardsInTo: Bool { verb == .send && deckOpen == .to }
+
     /// Send's From, both of Swap's lists and what pays on Buy: Home's cards.
     private var cardsOpen: Bool {
         switch deckOpen {
@@ -7520,7 +7530,6 @@ struct MoveSentence: View, Equatable {
                 && searched("Starfish")
             let privateShown = poolsHere || railgunHere || aztecHere || takesTacit || starfishHere
             let totals = privateShown ? yourPlaceTotals : [:]
-            if privateShown { listHeader(String(localized: "Private"), first: !atRest, quiet: true) }
             // **MAKE PRIVATE'S COMPARISON, HERE TOO (2026-12-17, owner: "the
             // more we make those cohesive the better").** With a token picked
             // and two places or more, the same choices change each row's line
@@ -7528,27 +7537,35 @@ struct MoveSentence: View, Equatable {
             let comparing = picked != nil && [poolsHere, railgunHere, aztecHere, takesTacit, starfishHere].filter { $0 }.count >= 2
             if comparing {
                 PrivatePlaceTopics(topic: sendTopicBinding)
-                    .padding(.bottom, DS.Space.s2)
+                    .containerValue(\.bubbleLoose, true)
                     .transition(.opacity)
             }
-            // **A–Z UNDER PRIVATE**, as From lists them.
+            // **YOUR PRIVATE PLACES ARE HOME'S CARDS HERE TOO,** as From's and
+            // Swap's lists draw them, richest first; the cards say they are
+            // private, so no head does. A place is one tap: it never opens.
+            var cards: [(usd: Double, place: MoveTokenPlace)] = []
+            let _ = {
+                func card(_ id: String, _ name: String, mark: String, usd: Double?, line: String?, act: @escaping () -> Void) {
+                    cards.append((usd ?? 0, MoveTokenPlace(id: id, title: name, choices: [], mark: mark,
+                                                           total: placeFigure(usd), fact: line, act: act)))
+                }
             if aztecHere {
                 // Its chain alone, as every place: the token
                 // picked already keeps to what it takes (`aztecHere`).
-                toRow("Aztec", sub: privateLine(.aztec, base: nil, picked: picked, comparing: comparing),
-                      trailing: placeFigure(totals["aztec"]), image: "brand-aztec") {
+                card("aztec", "Aztec", mark: "brand-aztec", usd: totals["aztec"],
+                     line: privateLine(.aztec, base: nil, picked: picked, comparing: comparing)) {
                     goAztec(.deposit)
                 }
             }
             if poolsHere {
-                toRow("Privacy Pools", sub: privateLine(.pools, base: privateNet, picked: picked, comparing: comparing),
-                      trailing: placeFigure(totals["pools"]), image: "brand-privacy-pools") {
+                card("pools", "Privacy Pools", mark: "brand-privacy-pools", usd: totals["pools"],
+                     line: privateLine(.pools, base: privateNet, picked: picked, comparing: comparing)) {
                     goPrivate(.deposit)
                 }
             }
             if railgunHere {
-                toRow("Railgun", sub: privateLine(.railgun, base: String(localized: "Ethereum"), picked: picked, comparing: comparing),
-                      trailing: placeFigure(totals["railgun"]), image: "brand-railgun") {
+                card("railgun", "Railgun", mark: "brand-railgun", usd: totals["railgun"],
+                     line: privateLine(.railgun, base: String(localized: "Ethereum"), picked: picked, comparing: comparing)) {
                     goRailgun(.deposit, contract: with?.token.contract)
                 }
             }
@@ -7557,18 +7574,23 @@ struct MoveSentence: View, Equatable {
             let starfishUSD = TacitStarfish.shared.held.compactMap { TacitStarfish.shared.usd($0) }.reduce(0, +)
             // Tacit, then its Starfish: one family, side by side.
             if takesTacit {
-                toRow("Tacit", sub: privateLine(.tacit, base: nil, picked: picked, comparing: comparing),
-                      trailing: placeFigure(totals["tacit"].map { max(0, $0 - starfishUSD) }), image: "brand-tacit") {
+                card("tacit", "Tacit", mark: "brand-tacit", usd: totals["tacit"].map { max(0, $0 - starfishUSD) },
+                     line: privateLine(.tacit, base: nil, picked: picked, comparing: comparing)) {
                     if tacitETHHere { sendToTacitPool(); return }
                     DSHaptic.selection()
                     withAnimation(DS.Motion.standard) { open = nil; tacitOpen = true }
                 }
             }
             if starfishHere {
-                toRow("Starfish", sub: privateLine(.starfish, base: "Tacit", picked: picked, comparing: comparing), trailing: placeFigure(starfishUSD), image: "brand-tacit") {
-                    DSHaptic.selection()
-                    withAnimation(DS.Motion.standard) { open = nil; PrivateCompare.shared.starfish = false; chrome.moveStarfish = picked ?? "ETH" }
+                card("starfish", "Starfish", mark: "brand-tacit", usd: starfishUSD,
+                     line: privateLine(.starfish, base: "Tacit", picked: picked, comparing: comparing)) {
+                    goStarfish(picked ?? "ETH")
                 }
+            }
+            }()
+            if !cards.isEmpty {
+                MovePlaceCards(places: cards.sorted { $0.usd > $1.usd }.map(\.place))
+                    .containerValue(\.bubbleLoose, true)
             }
             // **PUBLIC (user, 2026-12-07):** your own account, under its own
             // head as Receive and From group it, offered while a private place
@@ -8507,6 +8529,7 @@ struct MoveSentence: View, Equatable {
                 MoveDeckKinds(title: pageTitle(verb), kinds: verbKinds.sorted { kindWord($0).localizedStandardCompare(kindWord($1)) == .orderedAscending }.map { v in
                     MoveKindTitle.Kind(id: kindWord(v), word: kindWord(v), on: v == verb) { pickVerb(v) }
                 }, disabled: stage != nil)
+                .padding(.horizontal, paperOn ? DSBubble.outset : 0)
             } else if receipt == nil {
                 // Done, the paper says how it ended (its stamp, or its head).
                 Text(verbatim: pageTitle(verb))
@@ -8517,19 +8540,11 @@ struct MoveSentence: View, Equatable {
                     .accessibilityAddTraits(.isHeader)
                     .moveGrowTitle()
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, paperOn ? DSBubble.outset : 0)
             }
             VStack(alignment: .leading, spacing: 0) {
             receiptLines
-                // **THE PAPER STANDS A ROW'S GAP UNDER THE ROWS (owner,
-                // 2026-12-22: "practically touching the item above").** It
-                // started 4pt under When; now the gap the rows keep.
-                .padding(.bottom, paperOn && !limitReady ? DS.Space.s3 : 0)
-                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.paperSpace)).maxY } action: { pickersEnd = $0 }
                 .padding(.top, MoveReceipt.gap)
-                // **THE SLIP SITS ON THE FOOT (round 4, 2026-12-08).** Ready,
-                // the paper stands on the hold, its torn edge just over it,
-                // so what you agree to and the act are one glance.
-                .padding(.top, paperLiftShown)
                 .onPreferenceChange(MoveChipLinesKey.self) { chipLinesShown = $0 }
                 // Over the deck: When's fact row tucks into the deck's top
                 // air (`whenFact`), and the deck drawn over it took its tap.
@@ -8552,7 +8567,7 @@ struct MoveSentence: View, Equatable {
                 .padding(.top, MoveReceipt.gap - (cardsOpen ? MovePlaceCards.lift : 0))
                 .deckUnderFoot()
                 // Wide enough for the cards; what else is listed steps back in.
-                .padding(.horizontal, cardsOpen ? -MovePlaceCards.out : 0)
+                .padding(.horizontal, cardsOpen || cardsInTo ? -MovePlaceCards.out : 0)
                 MoveDeckFoot(backDisabled: stage != nil, back: { withAnimation(DS.Motion.standard) { deckBack() } },
                              lead: receipt.map { AnyView(shareWord($0)) }
                                 // A warned act stands alone: beside Add another its word
@@ -8572,20 +8587,16 @@ struct MoveSentence: View, Equatable {
             // **THE PAPER ENDS (user, 2026-12-06, of the canvas "Ready page
             // as a receipt": "i like A"):** as tall as its lines, then torn,
             // as the slip in the toast is; run to the floor it read as a slab.
-            .background(alignment: .top) {
-                // Sweep's pickers are controls: they stand over the paper,
-                // never on it (2026-12-07).
-                // The rows stand over the paper, never on it, as Sweep's
-                // pickers always did: it starts where they end.
-                // A ready limit order still draws its sides on the paper, so its
-                // paper starts at the top as before.
-                if paperOn { MoveReadyPaper(end: paperEnd, top: limitReady ? MoveReceipt.gap : pickersEnd + MoveReceipt.gap - DS.Space.s2) }
-            }
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { paperRoom = $0; relift() }
-            .coordinateSpace(.named(Self.paperSpace))
-            .animation(DS.Motion.standard, value: paperOn)
             .frame(maxHeight: .infinity)
         }
+        // **THE WHOLE MOVE IS ON THE PAPER:** its title, From, To and Amount,
+        // then what it costs, as the private pages print theirs. With the rows
+        // over it, the paper held a few loose details and read as no receipt.
+        .background(alignment: .top) {
+            if paperOn { MoveReadyPaper(end: paperEnd) }
+        }
+        .coordinateSpace(.named(Self.paperSpace))
+        .animation(DS.Motion.standard, value: paperOn)
         // Done folds the page down into Activity.
         .scaleEffect(folding ? 0.3 : 1, anchor: .bottom)
         .opacity(folding ? 0 : 1)
@@ -8664,9 +8675,8 @@ struct MoveSentence: View, Equatable {
             limitSides.transition(.opacity)
         } else if padShown {
             // **ONE SHAPE FOR FROM AND TO (user, 2026-12-09, of Fable's
-            // review: "yes"):** Ready keeps the rows you answered, bare under
-            // the title; the paper under them holds the receipt's lines
-            // alone. Large sides on the paper were a third way to draw them.
+            // review: "yes"):** Ready keeps the rows you answered, each still
+            // a tap away from changing; the paper comes up behind them.
             padHead.transition(.opacity)
         } else if verb == .sweep {
             sweepWell
@@ -8796,35 +8806,8 @@ struct MoveSentence: View, Equatable {
     /// Ready, and while it is sent: the page under the title is the paper.
     /// Where the Ready paper's last line ends, in `paperSpace`.
     @State private var paperEnd: CGFloat = 0
-    /// The page's height under the title, in `paperSpace` (round 4).
-    @State private var paperRoom: CGFloat = 0
 
-    /// How far the Ready paper is lowered to stand on the foot (round 4):
-    /// the room left under its last line, less the foot and a step of air.
-    /// None while the keyboard or a stage is up, once done, or for Sweep,
-    /// whose pickers stand over the paper.
-    private var paperLiftShown: CGFloat {
-        // The slip no longer stands on the foot: with the rows over it,
-        // lowering it opened a void under them (Fable's review, gift cards).
-        return 0
-    }
-    /// The lift, worked out from where the paper ends with the lift it was
-    /// measured under taken off, so lowering it never moves its own measure.
-    @State private var paperLift: CGFloat = 0
-
-    private func notePaperEnd(_ end: CGFloat) {
-        paperEnd = end
-        relift()
-    }
-
-    private func relift() {
-        guard paperEnd > 0, paperRoom > 0 else { return }
-        let unlowered = paperEnd - paperLiftShown
-        let lift = max(0, (paperRoom - MoveDeck.footHeight - DS.Space.s3 - unlowered).rounded())
-        if abs(lift - paperLift) > 1 { paperLift = lift }
-    }
-    /// Where Sweep's pickers end, in `paperSpace`: its paper starts under them.
-    @State private var pickersEnd: CGFloat = 0
+    private func notePaperEnd(_ end: CGFloat) { paperEnd = end }
     private static let paperSpace = "movePaper"
 
     /// Sweep's Ready is the paper too (user, 2026-12-07: "Yes, paper").
@@ -8832,6 +8815,8 @@ struct MoveSentence: View, Equatable {
         if limitReady { return true }
         guard receipt == nil, deckReady || stage != nil else { return false }
         if verb == .sweep { return !sweepItems.isEmpty }
+        // Buying with a card has two answers, and its paper says who takes it.
+        if verb == .deposit { return true }
         return sidesShown && with != nil && units != nil
     }
 
@@ -9775,10 +9760,7 @@ struct MoveSentence: View, Equatable {
                     } else {
                         let facts = readyFacts(listed: false)
                         if !facts.isEmpty {
-                            // Buy by card prints the name at the left and the
-                            // answer at the right, as the paper's lines do
-                            // (user, 2026-12-09: "flip").
-                            MoveDeckFacts(title: readyTitle, facts: facts, lines: verb == .deposit, lineHeight: verb == .deposit ? MoveReceiptPaperMetrics.lineHeight : MoveSentence.factHeight)
+                            MoveDeckFacts(facts: facts)
                                 // On the paper (a gift card) its facts stand `outset` in, as
                                 // the paper's own lines (walked 2026-12-10: flush to the edge).
                                 .padding(.horizontal, paperOn ? DSBubble.outset : 0)
@@ -9878,10 +9860,7 @@ struct MoveSentence: View, Equatable {
                     } else {
                         let facts = readyFacts(listed: false)
                         if !facts.isEmpty {
-                            // Buy by card prints the name at the left and the
-                            // answer at the right, as the paper's lines do
-                            // (user, 2026-12-09: "flip").
-                            MoveDeckFacts(title: readyTitle, facts: facts, lines: verb == .deposit, lineHeight: verb == .deposit ? MoveReceiptPaperMetrics.lineHeight : MoveSentence.factHeight)
+                            MoveDeckFacts(facts: facts)
                                 // On the paper (a gift card) its facts stand `outset` in, as
                                 // the paper's own lines (walked 2026-12-10: flush to the edge).
                                 .padding(.horizontal, paperOn ? DSBubble.outset : 0)

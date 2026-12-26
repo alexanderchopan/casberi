@@ -289,7 +289,7 @@ final class AztecMove {
             let text = NSDecimalNumber(decimal: cut).stringValue
             guard let cutUSD = dollars(text, symbol: symbol) else { return false }
             usd += cutUSD
-            parts.append(.init(words: String(localized: "Shield"), figure: PrivateMoney.figure(text, decimals: decimals, symbol: symbol), brand: "Shield"))
+            parts.append(.init(words: String(localized: "Shield"), figure: PrivateCost.figure(cutUSD), brand: "Shield"))
             return true
         }
         switch mode {
@@ -298,26 +298,26 @@ final class AztecMove {
             let gas = Decimal(Self.depositGas + (bringsGas ? Self.gasAlongGas : 0) + (buysGas ? Self.gasBuyGas : 0)) * gasPriceWei / pow(10, 18)
             let gasUSD = NSDecimalNumber(decimal: gas).doubleValue * eth
             usd += gasUSD
-            parts.append(.init(words: String(localized: "Gas, from your account"), figure: String(localized: "about \(Self.usd(gasUSD))")))
+            parts.append(.init(words: String(localized: "Gas from your account"), figure: PrivateCost.figure(gasUSD)))
             if buysGas {
                 // Bought with a little of what you move.
                 guard let sale = gasSale, let along = dollars(sale, symbol: symbol) else { return nil }
                 usd += along
                 parts.append(.init(words: String(localized: "Private gas"),
-                                   figure: PrivateMoney.figure(sale, decimals: decimals, symbol: symbol)))
+                                   figure: PrivateCost.figure(along)))
             } else if bringsGas {
                 guard let along = dollars(AztecGas.rideAlong, symbol: "AZTEC") else { return nil }
                 usd += along
-                parts.append(.init(words: String(localized: "Private gas"), figure: "30 AZTEC"))
+                parts.append(.init(words: String(localized: "Private gas"), figure: PrivateCost.figure(along)))
             }
         case .send where toEthereum:
             guard shieldCut(), let gas = aztecGas(Self.exitMana) else { return nil }
             usd += gas
-            parts.append(.init(words: Self.gasWords, figure: String(localized: "about \(Self.usd(gas))")))
+            parts.append(.init(words: Self.gasWords, figure: PrivateCost.figure(gas)))
         case .send:
             guard let gas = aztecGas(Self.sendMana) else { return nil }
             usd += gas
-            parts.append(.init(words: Self.gasWords, figure: String(localized: "about \(Self.usd(gas))")))
+            parts.append(.init(words: Self.gasWords, figure: PrivateCost.figure(gas)))
         }
         return PrivateCost(usd: usd, parts: parts)
     }
@@ -1066,6 +1066,11 @@ struct MoveAztecPrivateSentence<Head: View>: View {
     }
 
     private var live: Bool { move.stage == .ready }
+    /// Nothing left to choose, so the page is a slip: a slip with a blank on
+    /// it is not a record of a move.
+    private var settled: Bool {
+        (DemoMode.isActive || move.units != nil) && (move.mode == .deposit || move.toAztec || move.toEthereum)
+    }
     private var failed: Bool { if case .failed = move.stage { true } else { false } }
 
     /// The Aztec accounts this send paid that the book has no name for.
@@ -1083,7 +1088,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             // The token and its amount are the receipt's lines.
             MoveCostRows(cost: live && move.amountOK ? move.cost : nil, lead: .network(move.mode == .deposit || move.toEthereum ? Self.ethereumMark : nil)) {
                 let facts = facts
-                MoveDeckFacts(title: facts.isEmpty ? nil : String(localized: "This send"), facts: facts)
+                MoveDeckFacts(facts: facts)
             }
         }
     }
@@ -1561,7 +1566,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
     /// **AZTEC'S DECK (as Earn's):** the steps on Home's
     /// panel, the list or Move's keys under them, the foot's word held to act.
     private var deck: some View {
-        MoveReceiptDeck(title: makesPrivate ? MakePrivateChat.title : String(localized: "Send"), inTray: inTray, backDisabled: move.acting, paper: open == nil && live, back: {
+        MoveReceiptDeck(title: makesPrivate ? MakePrivateChat.title : String(localized: "Send"), inTray: inTray, backDisabled: move.acting, paper: open == nil && live && settled, back: {
             withAnimation(DS.Motion.standard) {
                 // Back is the menu, never the step before.
                 open = nil; back?()

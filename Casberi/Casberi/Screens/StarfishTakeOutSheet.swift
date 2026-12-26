@@ -49,7 +49,7 @@ struct StarfishTakeOutSheet: View {
 
     var body: some View {
         MoveReceiptDeck(title: isSend ? String(localized: "Send") : String(localized: "Take out"), inTray: true, backDisabled: busy,
-                        paper: open == nil, back: {
+                        paper: open == nil && !amount.isEmpty, back: {
             withAnimation(DS.Motion.standard) {
                 if let moveBack { moveBack() } else if let leave { leave() } else { dismiss() }
             }
@@ -233,7 +233,7 @@ struct StarfishTakeOutSheet: View {
     @ViewBuilder private var receipt: some View {
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
             if combining != .idle { combineFacts } else {
-                MoveDeckFacts(title: String(localized: "This send"), facts: quotedFacts + [
+                MoveDeckFacts(facts: quotedFacts + [
                     MoveDeckFacts.Fact(name: String(localized: "Arrives"), value: starfish.arrives, lead: .symbol("clock.fill")),
                 ])
             }
@@ -273,7 +273,7 @@ struct StarfishTakeOutSheet: View {
         MoveDeckFacts(title: String(localized: "Combine your \(symbol)"), facts: {
             guard let (makes, fee) = starfish.combineQuote else { return [] }
             return [
-                .init(name: String(localized: "Your two largest amounts become"), value: text(makes), lead: .token(symbol)),
+                .init(name: String(localized: "Two largest become"), value: text(makes), lead: .token(symbol)),
                 .init(name: String(localized: "Fee"), value: text(fee), lead: .symbol("dollarsign")),
             ]
         }() + [.init(name: String(localized: "Ready"), value: starfish.arrives, lead: .symbol("clock.fill"))])

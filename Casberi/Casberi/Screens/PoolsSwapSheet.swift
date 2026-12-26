@@ -57,7 +57,7 @@ struct PoolsSwapSheet: View {
     }
 
     var body: some View {
-        MoveReceiptDeck(title: String(localized: "Swap"), inTray: true, backDisabled: swap.busy, paper: open == nil && !swap.busy, back: close,
+        MoveReceiptDeck(title: String(localized: "Swap"), inTray: true, backDisabled: swap.busy, paper: open == nil && !swap.busy && to != nil && !amount.isEmpty, back: close,
                         header: header, lines: {
             MoveReceiptSteps(steps: steps, disabled: swap.busy)
         }, content: {
@@ -159,7 +159,7 @@ struct PoolsSwapSheet: View {
 
     @ViewBuilder private var receipt: some View {
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
-            MoveDeckFacts(title: String(localized: "This swap"), facts: facts)
+            MoveDeckFacts(facts: facts)
             if let why = failure ?? quote?.refused {
                 Text(verbatim: why).dsText(.body20).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
@@ -184,7 +184,7 @@ struct PoolsSwapSheet: View {
             return "\(shown) \(b.symbol)"
         }
         var out: [MoveDeckFacts.Fact] = [
-            .init(name: String(localized: "You get, about"), value: figure(q.gets), lead: .token(b.symbol)),
+            .init(name: String(localized: "You get"), value: "≈ " + figure(q.gets), lead: .token(b.symbol)),
             .init(name: String(localized: "At least"), value: figure(q.atLeast), lead: .token(b.symbol)),
             .init(name: String(localized: "Relayer fee"), value: money(q.fee, a), lead: .token(a.symbol)),
         ]
@@ -193,8 +193,8 @@ struct PoolsSwapSheet: View {
             out.append(.init(name: String(localized: "Swap cost, by LI.FI"), value: "\(percent)%",
                              ink: under > PoolsSwap.lifiFee + SwapPriceCheck.warnsPast ? DS.attentionInk : DS.textPrimary, lead: .symbol("dollarsign")))
         } else {
-            out.append(.init(name: String(localized: "LI.FI keeps"), value: "0.25%", lead: .symbol("dollarsign")))
-            if q.under == nil { out.append(.init(name: String(localized: "Against the market"), value: String(localized: "Not checked"), lead: .none)) }
+            out.append(.init(name: String(localized: "LI.FI"), value: "0.25%", lead: .symbol("dollarsign")))
+            if q.under == nil { out.append(.init(name: String(localized: "Price"), value: String(localized: "Not checked"), lead: .none)) }
         }
         out.append(.init(name: String(localized: "Ready"), value: String(localized: "once 0xBow approves it"), lead: .symbol("clock.fill")))
         return out

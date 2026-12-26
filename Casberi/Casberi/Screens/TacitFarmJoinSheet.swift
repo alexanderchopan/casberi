@@ -36,7 +36,7 @@ struct TacitFarmJoinSheet: View {
     private var cost: Int { Int((quote?.cost ?? 0).rounded()) }
 
     var body: some View {
-        MoveReceiptDeck(title: String(localized: "Deposit"), inTray: true, backDisabled: join.busy, paper: !keys && !join.busy, back: close,
+        MoveReceiptDeck(title: String(localized: "Deposit"), inTray: true, backDisabled: join.busy, paper: !keys && !join.busy && !amount.isEmpty, back: close,
                         header: header, lines: {
             // **THE LINES STAND WHILE IT GOES, AS EVERY PRIVATE SEND'S
             // (2026-12-12, user: "tacit should be the same as every other").**
@@ -119,7 +119,7 @@ struct TacitFarmJoinSheet: View {
     /// The quote's facts; the price check's ask under them.
     @ViewBuilder private var receipt: some View {
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
-            MoveDeckFacts(title: String(localized: "This deposit"), facts: facts)
+            MoveDeckFacts(facts: facts)
             if quote?.ack != nil, !join.busy, join.step != .done {
                 ackRow
             }
@@ -130,6 +130,17 @@ struct TacitFarmJoinSheet: View {
         }
     }
 
+    /// The most a fee may take, in dollars where ETH has a price.
+    static func upTo(eth fee: Decimal) -> String {
+        TacitAccount.shared.feeCost(eth: NSDecimalNumber(decimal: fee).doubleValue).map { $0.usd < 0.01 ? $0.amount : String(localized: "Up to \(PrivateCost.figure($0.usd))") }
+            ?? String(localized: "Up to \(Self.eth(fee))")
+    }
+
+    /// The pool's price beside the market's, `cost` percent under it.
+    static func price(_ cost: Int) -> String {
+        cost <= 0 ? String(localized: "At the market") : String(localized: "\(cost)% under market")
+    }
+
     private var facts: [MoveDeckFacts.Fact] {
         guard let q = quote, q.plan else { return [] }
         var out: [MoveDeckFacts.Fact] = []
@@ -137,16 +148,15 @@ struct TacitFarmJoinSheet: View {
             out.append(.init(name: String(localized: "Into the pool"), value: Self.eth(eth), lead: .token("ETH")))
         }
         if let fee = TacitFarmCheck.amount(q.fee) {
-            out.append(.init(name: String(localized: "Network fee, at most"), value: Self.eth(fee), lead: .symbol("dollarsign")))
+            out.append(.init(name: String(localized: "Network fee"), value: Self.upTo(eth: fee), lead: .symbol("dollarsign")))
         }
         if q.checked == true {
-            out.append(.init(name: String(localized: "Against the market"),
-                             value: cost <= 0 ? String(localized: "Nothing given up") : String(localized: "\(cost)% given up"), lead: .none))
+            out.append(.init(name: String(localized: "Price"), value: Self.price(cost), lead: .none))
         } else {
-            out.append(.init(name: String(localized: "Against the market"), value: String(localized: "Not checked"), lead: .none))
+            out.append(.init(name: String(localized: "Price"), value: String(localized: "Not checked"), lead: .none))
         }
-        out.append(.init(name: String(localized: "Private"), value: String(localized: "Your share, in Tacit's pool"), lead: .none))
-        out.append(.init(name: String(localized: "Take back"), value: String(localized: "Withdraw, any time"), lead: .none))
+        out.append(.init(name: String(localized: "Your share"), value: String(localized: "Private in Tacit"), lead: .symbol("lock.fill")))
+        out.append(.init(name: String(localized: "Take back"), value: String(localized: "Any time"), lead: .none))
         return out
     }
 

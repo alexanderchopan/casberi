@@ -313,7 +313,7 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
     @ViewBuilder private var deck: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let header {
-                header
+                header.padding(.horizontal, paper ? DSBubble.outset : 0)
             } else {
                 Text(verbatim: title)
                     .dsText(.heading34)
@@ -322,6 +322,7 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
                     .minimumScaleFactor(0.7)
                     .accessibilityAddTraits(.isHeader)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, paper ? DSBubble.outset : 0)
             }
             VStack(alignment: .leading, spacing: 0) {
                 lines()
@@ -349,12 +350,14 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
             // a line added later (a farm's quoted Fee) hung under the torn
             // edge (walked 2026-12-17).
             .environment(\.movePaperEnd, { id, end in if paperEnds[id] != end { paperEnds[id] = end } })
-            .background(alignment: .top) {
-                if paper { MoveReadyPaper(end: paperEnd, top: MoveReceipt.gap - DS.Space.s2) }
-            }
-            .coordinateSpace(.named(MovePaperEndKey.space))
-            .animation(DS.Motion.standard, value: paper)
         }
+        // The whole move is on the paper, its title the first line: a title
+        // left over it read as a second heading.
+        .background(alignment: .top) {
+            if paper { MoveReadyPaper(end: paperEnd) }
+        }
+        .coordinateSpace(.named(MovePaperEndKey.space))
+        .animation(DS.Motion.standard, value: paper)
         .scaleEffect(folding ? 0.3 : 1, anchor: .bottom)
         .opacity(folding ? 0 : 1)
         .padding(.horizontal, MoveSentence.sideInset(inTray))
@@ -443,16 +446,19 @@ struct MovePasteRow: View {
 }
 
 /// **READY'S PAPER, ONE SHAPE (canvas "Ready page as a receipt", A).** The
-/// slip's paper from `top`, as tall as its lines (`end`, in the page's
-/// space), then torn; public Send and Swap and every deck page lay it.
+/// slip's paper from just over the title, as tall as its lines (`end`, in the
+/// page's space), then torn; public Send and Swap and every deck page lay it.
 struct MoveReadyPaper: View {
     let end: CGFloat
-    var top: CGFloat = MoveReceipt.gap
+    /// The paper's air over the title, which keeps its place as it comes up.
+    private var top: CGFloat { -DS.Space.s3 }
 
     var body: some View {
         MoveSlipEdge(torn: true)
             .fill(DS.receiptPaper)
             .overlay(MoveReceiptFoot(edge: MoveSlipEdge(torn: true)))
+            // Its top edge catches the light, as the printed receipt's does.
+            .cardEdge(outline: MoveSlipEdge(torn: true))
             .frame(height: end > 0 ? end - top + DS.Space.s1 + MoveReceiptTornEdge.depth : nil)
             // **THE PAPER STANDS IN THE BUBBLES' COLUMN (2026-12-10):** it
             // reached 12pt past them each side; its lines inset instead.
@@ -560,6 +566,15 @@ struct MoveDeckFacts: View {
     /// A value that followed its word ("in about a day") opens a row now.
     static func opening(_ value: String) -> String {
         value.prefix(1).localizedUppercase + value.dropFirst()
+    }
+}
+
+extension ExitMatch {
+    /// The warning in its own words, then the amount to try as a line.
+    static func facts(_ found: Finding, symbol: String) -> [MoveDeckFacts.Fact] {
+        let lead = MoveFactLead.status("exclamationmark.circle.fill", DS.attention)
+        return [.init(name: words(found), ink: DS.attentionInk, lead: lead)]
+            + (suggestionText(found).map { [.init(name: String(localized: "Try instead"), value: "\($0) \(symbol)", ink: DS.attentionInk, lead: lead)] } ?? [])
     }
 }
 

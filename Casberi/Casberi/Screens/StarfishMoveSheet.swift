@@ -62,21 +62,21 @@ struct StarfishMoveSheet: View {
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
             switch starfish.moving {
             case .finish(let moves, let tip, let fee):
-                MoveDeckFacts(title: String(localized: "This move"), facts: [
+                MoveDeckFacts(facts: [
                     .init(name: String(localized: "At least"), value: TacitStarfish.amountText(moves, "TAC"), lead: .token("TAC")),
                     .init(name: String(localized: "Tacit's relay"), value: String(localized: "Up to \(TacitStarfish.amountText(tip, "TAC"))"), lead: .symbol("bolt.fill")),
                     .init(name: String(localized: "Fee"), value: TacitStarfish.amountText(fee, "TAC"), lead: .symbol("dollarsign")),
                     .init(name: String(localized: "Arrives"), value: starfish.arrives, lead: .symbol("clock.fill")),
                 ])
             case .done(let moved):
-                MoveDeckFacts(title: String(localized: "This move"), facts: [
+                MoveDeckFacts(facts: [
                     .init(name: String(localized: "You get"), value: TacitStarfish.amountText(moved, "TAC"), lead: .token("TAC")),
                     .init(name: String(localized: "Arrives"), value: starfish.arrives, lead: .symbol("clock.fill")),
                 ])
             default:
-                MoveDeckFacts(title: String(localized: "This move"), facts: [
-                    .init(name: String(localized: "First"), value: String(localized: "Tacit sends it to your Starfish box"), lead: .symbol("1.circle")),
-                    .init(name: String(localized: "Then"), value: String(localized: "Finish, and a relay adds it"), lead: .symbol("2.circle")),
+                MoveDeckFacts(facts: [
+                    .init(name: String(localized: "First"), value: String(localized: "Tacit sends it over"), lead: .symbol("1.circle")),
+                    .init(name: String(localized: "Then"), value: String(localized: "You finish it here"), lead: .symbol("2.circle")),
                 ])
             }
             if case .failed(let why) = starfish.moving {

@@ -88,14 +88,13 @@ struct TacitFarmOutSheet: View {
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
             if let position, let farms = account.farms {
                 VStack(alignment: .leading, spacing: 0) {
-                    MoveListHeader(text: String(localized: "You get"), first: true)
-                    ForEach(TacitFarms.payout(position, in: farms, fee: out.feeFor == lpAsset ? out.fee : nil)) { coin in
-                        coinRow(coin, about: coin.name != "wTAC")
+                    let coins = TacitFarms.payout(position, in: farms, fee: out.feeFor == lpAsset ? out.fee : nil)
+                    ForEach(coins) { coin in
+                        coinRow(coin, first: coin.id == coins.first?.id)
                     }
                 }
             }
-            MoveDeckFacts(title: String(localized: "This withdrawal"), facts: facts)
-                .padding(.top, MoveDeck.sectionAir)
+            MoveDeckFacts(facts: facts)
             if case .failed(let why) = out.step, out.lpAsset == lpAsset {
                 Text(verbatim: why).dsText(.body20).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
@@ -114,7 +113,8 @@ struct TacitFarmOutSheet: View {
         // A fee not yet quoted is left out, never drawn as a dash.
         let feeValue = cost?.amount ?? fee.map { String(localized: "about \(TacitAccountRows.amount($0.amount)) \($0.coin)") }
         return (feeValue.map { [MoveDeckFacts.Fact(name: String(localized: "Fee"), value: $0, lead: .symbol("dollarsign"))] } ?? []) + [
-            .init(name: String(localized: "Arrives"), value: String(localized: "In a few minutes, private in Tacit"), lead: .symbol("clock.fill")),
+            .init(name: String(localized: "Arrives"), value: String(localized: "In a few minutes"), lead: .symbol("clock.fill")),
+            .init(name: String(localized: "Stays"), value: String(localized: "Private in Tacit"), lead: .symbol("lock.fill")),
         ]
     }
 
@@ -126,11 +126,13 @@ struct TacitFarmOutSheet: View {
 
     /// One coin coming back: its mark and its amount (wTAC says it is what it
     /// earned); "about" until it lands.
-    private func coinRow(_ coin: TacitFarms.Coin, about: Bool) -> some View {
+    private func coinRow(_ coin: TacitFarms.Coin, first: Bool = false, about: Bool = true) -> some View {
         let figure = "\(Self.figure(coin.amount)) \(coin.name)"
-        return MoveReceiptRow(title: about ? MoveDeckFacts.opening(String(localized: "about \(figure)")) : figure,
-                              sub: coin.name == "wTAC" ? String(localized: "What it earned") : nil) {
-            MoveFactMark(lead: .token(coin.name == "wTAC" ? "TAC" : coin.name))
+        let earned = coin.name == "wTAC"
+        return MoveReceiptRow(title: earned || !about ? figure : "≈ \(figure)",
+                              sub: earned ? String(localized: "What it earned")
+                                  : !about ? nil : first ? String(localized: "You get") : String(localized: "And")) {
+            MoveFactMark(lead: .token(earned ? "TAC" : coin.name))
         }
     }
 

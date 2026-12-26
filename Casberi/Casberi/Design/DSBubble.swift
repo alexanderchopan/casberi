@@ -55,15 +55,13 @@ enum DSBubble {
     static let dealt: CGFloat = 0.72
     static let markEdge: CGFloat = (MovePad.pillMark - MoveDeck.lead) / 2
 
-    /// **WHAT IS SAID HAS A TAIL (owner, 2026-12-21: "re bubble tails, good";
-    /// Messages is the bar).** A message, round all the way, its tail out of
-    /// the bottom corner on its speaker's side. Slabs, cards, fields, chips and
-    /// buttons are round at all four corners (`list`): they hold things or
-    /// are pressed, nobody says them, and one tight corner read as a mistake
-    /// beside its round neighbour. In a run the last bubble alone has the tail.
+    /// **WHAT IS SAID IS ROUND, WITH NO TAIL.** The side it stands on, its
+    /// grey and the air round it already say who is speaking, and a point on
+    /// one corner was the only sharp shape among round cards. Bubbles of one
+    /// run still tuck in the corners where they meet.
     static func says(_ r: CGFloat = DSThreadBubble.radius, yours: Bool = false,
-                     run: DSThreadRun = DSThreadRun(), tail: Bool = true) -> DSTailedBubble {
-        DSTailedBubble(radius: r, yours: yours, run: run, tail: tail && run.ends)
+                     run: DSThreadRun = DSThreadRun()) -> DSSaidBubble {
+        DSSaidBubble(radius: r, yours: yours, run: run)
     }
     /// A list, a slab, a field, a chip, a button: round all the way.
     static func list(_ r: CGFloat = radius) -> RoundedRectangle {
@@ -71,50 +69,31 @@ enum DSBubble {
     }
 }
 
-/// A message's shape (`DSBubble.says`). The tail reaches `reach` past the
-/// bubble's side and is drawn outside its bounds, so nothing lays out round it
-/// and the words never move for it.
-struct DSTailedBubble: Shape {
+/// A message's shape (`DSBubble.says`).
+struct DSSaidBubble: Shape {
     var radius: CGFloat
     var yours = false
     var run = DSThreadRun()
-    var tail = true
-
-    /// How far the tail stands out from the bubble's side.
-    static let reach: CGFloat = 7
 
     func path(in rect: CGRect) -> Path {
         let r = min(radius, rect.height / 2, rect.width / 2)
         let top = run.opens ? r : min(r, DSThreadRun.joined)
         let foot = run.ends ? r : min(r, DSThreadRun.joined)
-        let body = UnevenRoundedRectangle(
+        return UnevenRoundedRectangle(
             topLeadingRadius: yours ? r : top, bottomLeadingRadius: yours ? r : foot,
             bottomTrailingRadius: yours ? foot : r, topTrailingRadius: yours ? top : r,
             style: .continuous).path(in: rect)
-        guard tail else { return body }
-        var hook = Path()
-        hook.move(to: CGPoint(x: 7, y: 0))
-        hook.addCurve(to: CGPoint(x: 0, y: 17), control1: CGPoint(x: 7, y: 8), control2: CGPoint(x: 5.5, y: 13.5))
-        hook.addCurve(to: CGPoint(x: 17, y: 12), control1: CGPoint(x: 7, y: 18.2), control2: CGPoint(x: 13, y: 16.5))
-        hook.addLine(to: CGPoint(x: 22, y: 0))
-        hook.closeSubpath()
-        // Told: out of the bottom left corner. Yours: its mirror.
-        let place = yours
-            ? CGAffineTransform(a: -1, b: 0, c: 0, d: 1, tx: rect.maxX + Self.reach, ty: rect.maxY - 17)
-            : CGAffineTransform(translationX: rect.minX - Self.reach, y: rect.maxY - 17)
-        return body.union(hook.applying(place))
     }
 }
 
 /// **BUBBLES FROM ONE SIDE STAND AS A RUN (owner, 2026-12-14, canvas "Home
 /// as a chat", E).** Every bubble on Home had the same point and the same
 /// gap, so a section read as a column of cards. In a chat the messages one
-/// side sends in a row stand close, their shared corners tucked in, and the
-/// last one alone has the point.
+/// side sends in a row stand close, their shared corners tucked in.
 struct DSThreadRun: Equatable {
     /// The first of its run: its top corner is round.
     var opens = true
-    /// The last of its run: it wears the point.
+    /// The last of its run: its foot is round.
     var ends = true
     /// Its place among the bubbles told together: they land in turn.
     var order = 0
@@ -468,8 +447,7 @@ struct DSThreadBubble: ViewModifier {
                 .padding(.vertical, Self.padV)
         }
             .frame(width: picture == nil ? nil : DSThreadPicture.width, alignment: .leading)
-            // The picture and words stay in the bubble; the tail is its ground's.
-            .clipShape(DSBubble.says(Self.radius, yours: trailing, run: run, tail: false))
+            .clipShape(DSBubble.says(Self.radius, yours: trailing, run: run))
             .background(trailing ? DSBubble.lifted : fill, in: DSBubble.says(Self.radius, yours: trailing, run: run))
             // The words take the line before the air beside them does: with
             // a `Spacer` sharing the row, a title wrapped at half the width.

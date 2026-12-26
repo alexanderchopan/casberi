@@ -376,7 +376,7 @@ final class LendMove {
         // The part's figure is the total's own words: one part, one figure,
         // never "under $0.01" over "about $0.00" (user, 2026-11-21).
         let figure = PrivateCost(usd: usd, parts: []).amount
-        return PrivateCost(usd: usd, parts: [.init(words: String(localized: "Gas, from your account"), figure: figure)])
+        return PrivateCost(usd: usd, parts: [.init(words: String(localized: "Gas from your account"), figure: figure)])
     }
 
     /// The step rows' plan: signed, sent on this network.

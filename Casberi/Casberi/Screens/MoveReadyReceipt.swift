@@ -48,7 +48,7 @@ struct MoveReadyReceipt: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if !sidesSaid { MoveListHeader(text: title, first: true) }
+            if !sidesSaid, !paper { MoveListHeader(text: title, first: true) }
             if let gets, !sidesSaid {
                 MoveReceiptRow(title: gets.figure, sub: getsLine(gets)) {
                     MoveRowMark(token: gets.token, network: gets.network, size: MoveDeck.lead)
@@ -63,10 +63,10 @@ struct MoveReadyReceipt: View {
             if let preview {
                 let stops = Self.stops(preview, through: through, takesSaid: takesSaid)
                 ForEach(Array(stops.enumerated()), id: \.offset) { _, stop in
-                    MoveReceiptRow(title: stop.title, sub: stop.sub) { mark(stop.exchange) }
+                    MoveReceiptRow(title: stop.value ?? stop.name, sub: stop.value == nil ? nil : stop.name) { mark(stop.exchange) }
                 }
                 MoveReceiptRow(title: MoveDetails.feeWords(preview, usd: networkFeeUSD),
-                               sub: String(localized: "Fee on \(preview.network.name)")) {
+                               sub: String(localized: "Fee")) {
                     MoveRowMark(network: MoveSentence.networkMark(preview.network), size: MoveDeck.lead)
                 }
                 MoveDeckFacts(facts: others)
@@ -108,46 +108,38 @@ struct MoveReadyReceipt: View {
 
     struct Stop: Equatable {
         let exchange: String?
-        let title: String
-        var sub: String?
+        let name: String
+        /// Nil where the line is one sentence.
+        var value: String?
     }
 
-    /// Every exchange the swap passes through, once, with what it may take:
-    /// who may spend is a security fact, so an approval whose exchange is not
-    /// among them keeps a row of its own.
+    /// Every exchange the swap passes through, once; when it arrives, and
+    /// what an exchange may take, are lines of their own: who may spend is a
+    /// security fact, and joined to another it read as neither.
     static func stops(_ p: YourAccountChain.Preview, through: String, takesSaid: Bool = false) -> [Stop] {
         var out: [Stop] = []
-        func add(_ exchange: String?, _ title: String, _ sub: String? = nil) {
-            guard !out.contains(where: { $0.title == title }) else { return }
-            out.append(Stop(exchange: exchange, title: title, sub: sub))
+        func add(_ exchange: String?, _ name: String, _ value: String? = nil) {
+            let stop = Stop(exchange: exchange, name: name, value: value)
+            if !out.contains(stop) { out.append(stop) }
         }
         for s in p.sold {
             if let wrap = s.wrap {
                 add(nil, YourAccountSwap.words(wrap))
             } else if let route = s.route {
-                add(route.venue.exchange, YourAccountSwap.brief(route))
+                add(route.venue.exchange, through, YourAccountSwap.brief(route))
             }
             if let leg = s.across {
-                add("Across", "Across · " + YourAccountSwap.percent(pips: leg.feePips), YourAccountAcross.time(leg.seconds))
-                if let words = YourAccountAcross.arrivalBrief(leg) { add(leg.swap?.route.venue.exchange, words) }
+                add("Across", through, "Across · " + YourAccountSwap.percent(pips: leg.feePips))
+                if let words = YourAccountAcross.arrivalBrief(leg) { add(leg.swap?.route.venue.exchange, String(localized: "Then"), words) }
+                if let time = YourAccountAcross.time(leg.seconds) { add(nil, String(localized: "Arrives"), time) }
             }
         }
         for a in p.approvals {
-            let takes = String(localized: "Can take \(a.figure) \(a.symbol)")
-            if let n = out.firstIndex(where: { $0.exchange == a.spender }) {
-                // Said already: the exchange swaps what the From line names.
-                if takesSaid { continue }
-                out[n].sub = [out[n].sub, takes].compactMap { $0 }.joined(separator: " · ")
-            } else {
-                out.append(Stop(exchange: a.spender, title: a.spender, sub: takes))
-            }
+            // Said already: the exchange swaps what the From line names.
+            if takesSaid, out.contains(where: { $0.exchange == a.spender }) { continue }
+            add(a.spender, String(localized: "\(a.spender) can take"), "\(a.figure) \(a.symbol)")
         }
-        // One shape a row: an exchange with nothing more to say is what it goes through.
-        return out.map { stop in
-            var s = stop
-            if s.sub == nil, s.exchange != nil { s.sub = through }
-            return s
-        }
+        return out
     }
 
     @ViewBuilder private func mark(_ exchange: String?) -> some View {

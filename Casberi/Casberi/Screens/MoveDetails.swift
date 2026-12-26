@@ -85,7 +85,7 @@ struct MoveDetails: View {
     static func feeWords(_ p: YourAccountChain.Preview, usd: Double?) -> String {
         guard let wei = p.feeWei else { return String(localized: "Not priced") }
         // From your USDC: the paymaster's most, in its dollars.
-        if let units = p.gasUSDC { return String(localized: "Up to $\(YourAccountGas.spoken(units)) from your USDC") }
+        if let units = p.gasUSDC { return String(localized: "Up to $\(YourAccountGas.spoken(units)) in USDC") }
         guard let usd else { return String(localized: "Up to \(Words.coin(wei)) ETH") }
         return usd < 0.01 ? String(localized: "Under a cent") : String(localized: "Up to \(MoveSentence.money(usd))")
     }

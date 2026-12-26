@@ -369,7 +369,7 @@ struct MovePrivateSentence<Head: View>: View {
                 // " · " parts at the page's edge was the one block on Move
                 // that read as a sentence of small print.
                 VStack(alignment: .leading, spacing: 0) {
-                    MoveDeckFacts(title: String(localized: "This send"), facts: sendFacts)
+                    MoveDeckFacts(facts: sendFacts)
                 }
             } else if move.onEthereum, let short = move.shortDollar?.words {
                 // What there is and earns is the Amount line's note;
@@ -469,6 +469,12 @@ struct MovePrivateSentence<Head: View>: View {
         return String(localized: "At least \(least) moves in, plus \(fee) \(coin) kept for the network fee.")
     }
 
+    /// A fee in dollars, as every slip says its costs; nil with no price.
+    private func feeDollars(_ units: String, decimals: Int, price: Double?) -> String? {
+        guard let price, price > 0, let whole = Decimal(string: units) else { return nil }
+        return PrivateCost(usd: NSDecimalNumber(decimal: whole / pow(10, decimals)).doubleValue * price, parts: []).amount
+    }
+
     /// Switch on: the network where it cannot change, the relayer's fee, what
     /// a crossing keeps and about how long (the relayed withdrawal measured
     /// 27 s on Sepolia, the proof a few more), as facts.
@@ -476,14 +482,20 @@ struct MovePrivateSentence<Head: View>: View {
         var facts: [MoveDeckFacts.Fact] = []
         let coin: MoveFactLead = .token(move.symbol)
         // A Sepolia fee is a few hundred-millionths: it keeps its digits.
-        let fee: String? = move.isDollar
+        let fee: String? = move.fee.flatMap { feeDollars($0, decimals: move.isDollar ? 6 : 18, price: price) } ?? (move.isDollar
             ? move.fee.map { PrivateMoney.figure($0, decimals: 6, symbol: move.symbol) }
-            : move.fee.flatMap { PrivateMoney.number($0, decimals: 18, places: move.onEthereum ? 6 : 12) }.map { "\($0) ETH" }
+            : move.fee.flatMap { PrivateMoney.number($0, decimals: 18, places: move.onEthereum ? 6 : 12) }.map { "\($0) ETH" })
+        // A fee paid from your private ETH, whatever is being sent.
+        func ethFee(_ wei: String?) -> String? {
+            guard let wei else { return nil }
+            return feeDollars(wei, decimals: 18, price: store.shownPrices["eth"])
+                ?? PrivateMoney.numberUp(wei, decimals: 18, places: 6).map { String(localized: "about \($0) ETH") }
+        }
         // The network is the sentence's last word.
         // To someone with a private account of their own, it stays private:
         // balance to balance, nothing paid out.
         if move.balanceToBalance == true, !move.away {
-            facts.append(.init(name: String(localized: "Arrives"), value: String(localized: "in their private balance"), lead: .none))
+            facts.append(.init(name: String(localized: "Reaches"), value: String(localized: "Their private balance"), lead: .none))
             // **THE RELAYER IS PAID HERE TOO:** a transfer is
             // relayed as a withdrawal is, and the line said nothing of it.
             if let fee { facts.append(.init(name: String(localized: "Relayer fee"), value: fee, lead: coin)) }
@@ -506,53 +518,53 @@ struct MovePrivateSentence<Head: View>: View {
             // **A USDC LINK CARRIES ITS CLAIM'S GAS (2026-12-18):** the ETH
             // beside it and that withdrawal's relayer fee, as one figure.
             if move.symbol == "USDC" {
-                if let gas = move.linkGasWithFee.flatMap({ PrivateMoney.numberUp($0, decimals: 18, places: 6) }) {
+                if let gas = ethFee(move.linkGasWithFee) {
                     facts.append(.init(name: String(localized: "Gas for the claim"),
-                                       value: String(localized: "about \(gas) ETH"), lead: .token("ETH")))
+                                       value: gas, lead: .token("ETH")))
                 } else {
                     facts.append(.init(name: String(localized: "Gas for the claim"), value: String(localized: "in ETH"), lead: .token("ETH")))
                 }
             }
         } else if let to = move.recipient, move.tag == nil, !move.away, move.balanceToBalance == false {
-            facts.insert(.init(name: String(localized: "Arrives"), value: PrivateMove.isYours(to)
-                ? String(localized: "in your public account") : String(localized: "in their public account"), lead: .none), at: 0)
+            facts.insert(.init(name: String(localized: "Reaches"), value: PrivateMove.isYours(to)
+                ? String(localized: "Your public account") : String(localized: "Their public account"), lead: .none), at: 0)
         }
         if move.away {
             // To Base or Robinhood, Across and a one-time sender's gas.
             if move.symbol == "USDC", move.finishing == nil {
                 // **ITS GAS IS A SECOND WITHDRAWAL:** your private
                 // ETH, the gas half again and its own relayer fee, as a figure.
-                if let gas = move.awayGas.flatMap({ PrivateMoney.numberUp($0, decimals: 18, places: 6) }) {
-                    facts.append(.init(name: String(localized: "Gas from your private ETH, with its own relayer fee"),
-                                       value: String(localized: "about \(gas) ETH"), lead: .token("ETH")))
+                if let gas = ethFee(move.awayGas) {
+                    facts.append(.init(name: String(localized: "Gas from private ETH"),
+                                       value: gas, lead: .token("ETH")))
                 } else {
                     facts.append(.init(name: String(localized: "Gas"), value: String(localized: "from your private ETH"), lead: .token("ETH")))
                 }
-                facts.append(.init(name: String(localized: "Across keeps"), value: String(localized: "about 0.1%"), lead: .brand("Across")))
+                facts.append(.init(name: String(localized: "Across"), value: String(localized: "about 0.1%"), lead: .brand("Across")))
             } else if move.symbol == "USDC" {
-                facts.append(.init(name: String(localized: "Across keeps"), value: String(localized: "about 0.1%"), lead: .brand("Across")))
+                facts.append(.init(name: String(localized: "Across"), value: String(localized: "about 0.1%"), lead: .brand("Across")))
             } else {
-                facts.append(.init(name: String(localized: "Across and gas keep"), value: String(localized: "about 1–2%"), lead: .brand("Across")))
+                facts.append(.init(name: String(localized: "Across and gas"), value: String(localized: "about 1–2%"), lead: .brand("Across")))
             }
         } else if move.tag != nil {
             // To a tag, zk.money's own fee follows the relayer's.
-            facts.append(.init(name: String(localized: "zk.money keeps"),
+            facts.append(.init(name: String(localized: "zk.money"),
                                value: String(localized: "about $\(ZkMoneyWire.payFeeUSD.formatted(.number.precision(.fractionLength(2))))"), lead: .token("USDC")))
         } else {
             facts.append(.init(name: String(localized: "Takes"), value: String(localized: "about a minute"), lead: .symbol("clock.fill")))
         }
         // The relayer refused Tor and was asked directly (`TorFallback`).
         if move.relayerDirect { facts.append(.init(name: String(localized: "Not through Tor"), ink: DS.attentionInk, lead: .status("exclamationmark.circle.fill", DS.attention))) }
-        if let match = exitMatchFact { facts.insert(match, at: 0) }
+        facts.insert(contentsOf: exitMatchFacts, at: 0)
         return facts
     }
 
     /// **AN EXIT THAT MATCHES A DEPOSIT (improve spec 2026-12-10 item 13,
     /// `ExitMatch`).** Paid out in the amount a deposit of yours came in;
     /// "Wait a day" already says soon, so soon is not said here.
-    private var exitMatchFact: MoveDeckFacts.Fact? {
+    private var exitMatchFacts: [MoveDeckFacts.Fact] {
         guard move.mode == .send, move.finishing == nil,
-              let exit = Decimal(string: move.amount.replacingOccurrences(of: ",", with: ".")), exit > 0 else { return nil }
+              let exit = Decimal(string: move.amount.replacingOccurrences(of: ",", with: ".")), exit > 0 else { return [] }
         let chain = move.network.chainId
         let deposits = store.shownNotes.filter {
             $0.symbol == move.symbol && $0.chainId == chain && PrivateMoney.kind($0.status) != .refused
@@ -561,10 +573,8 @@ struct MovePrivateSentence<Head: View>: View {
             guard let units = Decimal(string: worth.amount) else { return nil }
             return ExitMatch.Deposit(amount: units / pow(10, worth.decimals), at: note.at)
         }
-        guard let found = ExitMatch.finding(exit: exit, deposits: deposits, now: .now, saysSoon: false) else { return nil }
-        return .init(name: ExitMatch.words(found),
-                     value: ExitMatch.suggestionText(found).map { String(localized: "Try \($0) \(move.symbol)") },
-                     ink: DS.attentionInk, lead: .status("exclamationmark.circle.fill", DS.attention))
+        guard let found = ExitMatch.finding(exit: exit, deposits: deposits, now: .now, saysSoon: false) else { return [] }
+        return ExitMatch.facts(found, symbol: move.symbol)
     }
 
     private var approval: String {
@@ -666,7 +676,7 @@ struct MovePrivateSentence<Head: View>: View {
             // **NOTHING THE SENTENCE SAYS:** from, to and the
             // network are its words; the receipt holds the rest.
             if move.mode == .send {
-                MoveDeckFacts(title: String(localized: "This send"), facts: sendFacts)
+                MoveDeckFacts(facts: sendFacts)
                 if let hidden { hiddenLine(hidden) }
             } else {
                 line
@@ -683,8 +693,8 @@ struct MovePrivateSentence<Head: View>: View {
             usdcShortLine(why)
         } else if move.crossingKey != nil {
             let fee = move.crossingFee.flatMap { PrivateMoney.numberUp($0, decimals: move.decimals, places: move.isDollar ? 2 : 6) }
-            MoveDeckFacts(title: String(localized: "This move"), facts: [
-                .init(name: String(localized: "Across keeps"),
+            MoveDeckFacts(facts: [
+                .init(name: String(localized: "Across"),
                       value: fee.map { String(localized: "about \($0) \(move.word(move.symbol))") } ?? String(localized: "Checking…"),
                       lead: .brand("Across")),
             ])
@@ -1035,7 +1045,9 @@ struct MovePrivateSentence<Head: View>: View {
 
     /// **PRIVACY POOLS' DECK (as Earn's).**
     private var deck: some View {
-        MoveReceiptDeck(title: makesPrivate ? MakePrivateChat.title : String(localized: "Send"), inTray: inTray, backDisabled: move.acting, paper: open == nil && move.stage == .ready, back: {
+        MoveReceiptDeck(title: makesPrivate ? MakePrivateChat.title : String(localized: "Send"), inTray: inTray, backDisabled: move.acting, paper: open == nil && move.stage == .ready
+                            && !(move.mode == .send && move.recipient == nil && move.tag == nil)
+                            && (!move.amount.isEmpty || move.finishing != nil), back: {
             withAnimation(DS.Motion.standard) {
                 // Back is the menu, never the step before.
                 open = nil; back?()

@@ -22,7 +22,7 @@ struct MovePlaceCards: View {
     /// The place standing open; none until a tap or a pick opens one.
     @State private var open: String?
 
-    private var held: [MoveTokenPlace] { places.filter { !$0.choices.isEmpty } }
+    private var held: [MoveTokenPlace] { places.filter { !$0.choices.isEmpty || $0.act != nil } }
 
     var body: some View {
         let privately = held.filter { Self.band($0.id) != nil }
@@ -107,7 +107,7 @@ struct MovePlaceCards: View {
         case "railgun": HomePlaceBand.tint(FeedScreen.homeRailgunPlace)
         case "aave": HomePlaceBand.aave
         case "olla": HomePlaceBand.olla
-        case "tacit", "tacit-swap": HomePlaceBand.tint(FeedScreen.homeTacitPlace)
+        case "tacit", "tacit-swap", "starfish": HomePlaceBand.tint(FeedScreen.homeTacitPlace)
         default: nil
         }
     }

@@ -58,7 +58,7 @@ struct StarfishForceSheet: View {
 
     @ViewBuilder private var receipt: some View {
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
-            MoveDeckFacts(title: String(localized: "This send"), facts: facts)
+            MoveDeckFacts(facts: facts)
             if case .failed(let why) = starfish.forcing {
                 Text(verbatim: why).dsText(.body20).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
