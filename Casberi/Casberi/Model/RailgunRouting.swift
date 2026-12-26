@@ -149,6 +149,10 @@ enum RailgunTrouble: Equatable {
         return silent.contains(where: said.contains) ? .noAnswer : .refused
     }
 
+    /// A gateway's error is a server between answers: asked again, never
+    /// handed to the SDK, which drops the whole sync over one.
+    static func passes(status: Int) -> Bool { [502, 503, 504].contains(status) }
+
     /// **A SMALL READ GIVES UP ON A DEAD CIRCUIT SOONER THAN THE SDK GIVES UP
     /// ON US.** Opening the wallet asks the node its block, and Railgun's
     /// SDK waits 60 s for it. A request here held one circuit 120 s before it
@@ -156,7 +160,11 @@ enum RailgunTrouble: Equatable {
     /// send with it. These answers take 1 to 9 s through Tor: 20 s a circuit
     /// leaves time for a second. Logs, estimates and files keep the long wait.
     static let smallReadWait: TimeInterval = 20
-    static func wait(methods: [String]) -> TimeInterval? {
+    /// The indexer's pages, 14 MB, start within seconds: a circuit silent
+    /// for 45 s is dead (one held a sync 120 s, met on the simulator).
+    static let indexerWait: TimeInterval = 45
+    static func wait(methods: [String], path: String = "") -> TimeInterval? {
+        if path.hasSuffix("/graphql") { return indexerWait }
         let small: Set<String> = ["eth_blockNumber", "eth_chainId", "net_version", "eth_call", "eth_gasPrice",
                                   "eth_feeHistory", "eth_maxPriorityFeePerGas", "eth_getBlockByNumber"]
         return !methods.isEmpty && methods.allSatisfy(small.contains) ? smallReadWait : nil

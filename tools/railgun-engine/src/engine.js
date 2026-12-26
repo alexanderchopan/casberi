@@ -78,6 +78,8 @@ let openedRandom = false;
 let encryptionKey = null;
 let utxo = null;
 let txid = null;
+// When either tree last said anything.
+let heard = 0;
 let seen = null;
 // Railgun's proving files, kept on this phone (IndexedDB, beside the trees)
 // under a memory copy: they came from IPFS on every launch, and the
@@ -229,8 +231,8 @@ async function startOnce(persist) {
     lastSaid[name] = key;
     say(`progress ${name} ${e.scanStatus} ${Math.round((e.progress ?? 0) * 100)}%`);
   };
-  setOnUTXOMerkletreeScanCallback((e) => { if (e.chain?.id === CHAIN.id) { utxo = e; progress('utxo', e); } });
-  setOnTXIDMerkletreeScanCallback((e) => { if (e.chain?.id === CHAIN.id) { txid = e; progress('txid', e); } });
+  setOnUTXOMerkletreeScanCallback((e) => { if (e.chain?.id === CHAIN.id) { utxo = e; heard = now(); progress('utxo', e); } });
+  setOnTXIDMerkletreeScanCallback((e) => { if (e.chain?.id === CHAIN.id) { txid = e; heard = now(); progress('txid', e); } });
   setOnBalanceUpdateCallback((e) => { if (e.chain?.id === CHAIN.id) seen = e; });
   started = true;
 }
@@ -584,8 +586,18 @@ const methods = {
     requireOpen();
     const t = now();
     const cap = Number(p.capMs ?? 600000);
+    // Last sync's failure is not this one's.
+    if (utxo?.scanStatus === 'Incomplete') utxo = null;
+    if (txid?.scanStatus === 'Incomplete') txid = null;
+    heard = now();
     const scan = awaitWalletScan(walletID, CHAIN);
     await refreshBalances(CHAIN, [walletID]);
+    // A tree that gave up says Incomplete once and never tries again by
+    // itself, and this waited out the whole cap, ten minutes, on one bad
+    // answer from the indexer (a 502, met on the simulator). Given up, or
+    // silent past any request's own retries: go on to `syncTxidTree`, which
+    // asks again.
+    const over = () => utxo?.scanStatus === 'Incomplete' || txid?.scanStatus === 'Incomplete' || now() - heard > 150000;
     const complete = () => utxo?.scanStatus === 'Complete' && txid?.scanStatus === 'Complete';
     // The wallet's decrypt announces itself only when it runs: with nothing
     // new, or a scan already under way, it may never, and this waited out
@@ -595,12 +607,12 @@ const methods = {
     let settledTimer;
     const settled = new Promise((r) => {
       const from = now();
-      settledTimer = setInterval(() => { if (complete() && now() - from > 5000) r(); }, 500);
+      settledTimer = setInterval(() => { if ((complete() || over()) && now() - from > 5000) r(); }, 500);
     });
     await Promise.race([scan, settled, new Promise((r) => setTimeout(r, cap))]);
     clearInterval(settledTimer);
     const until = now() + cap;
-    while (!complete() && now() < until) await new Promise((r) => setTimeout(r, 1000));
+    while (!complete() && !over() && now() < until) await new Promise((r) => setTimeout(r, 1000));
     // The TXID tree ties a transaction of ours to its notes, and the proofs
     // we owe the screening node need that tie. Railgun syncs the tree 10 s
     // after a scan and makes the proofs before then, and nothing made them
@@ -613,6 +625,9 @@ const methods = {
       say(`txidSync failed ${String(e?.message ?? e).slice(0, 200)}`);
     }
     const synced = Math.round(now() - t);
+    // Still short: the indexer or the node did not answer. Said as that, never
+    // as records that did not check out, and the app runs it once more.
+    if (!complete()) throw Object.assign(new Error(`no answer from Railgun's indexer or node: utxo ${utxo?.scanStatus} txid ${txid?.scanStatus}`), { name: 'SyncIncomplete' });
     reportPOIs();
 
     const engine = getEngine();

@@ -107,6 +107,9 @@ check(RailgunTrouble.ended(under: "sync") == "PageEnded" && RailgunTrouble.ended
 check((RailgunTrouble.wait(methods: ["eth_blockNumber"]) ?? 999) * 2 < 60, "two circuits are tried inside the SDK's 60 s for the node's block")
 check(RailgunTrouble.wait(methods: ["eth_call", "eth_call"]) != nil, "a batch of small reads gives up as soon")
 check(RailgunTrouble.wait(methods: ["eth_getLogs"]) == nil && RailgunTrouble.wait(methods: ["eth_call", "eth_getLogs"]) == nil && RailgunTrouble.wait(methods: []) == nil, "logs and files keep the long wait")
+check(RailgunTrouble.passes(status: 502) && RailgunTrouble.passes(status: 503) && !RailgunTrouble.passes(status: 200) && !RailgunTrouble.passes(status: 400), "a gateway's error is asked again, an answer is not")
+check(RailgunTrouble.wait(methods: [], path: "/squid-railgun-ethereum-v2/graphql") == RailgunTrouble.indexerWait, "a silent circuit to the indexer is left before its 120 s")
+check(RailgunTrouble.of(name: "SyncIncomplete", message: "no answer from Railgun's indexer or node: utxo Complete txid Incomplete") == .noAnswer && RailgunTrouble.passes(name: "SyncIncomplete"), "a sync cut short is silence, run once more")
 exit(bad == 0 ? 0 : 1)
 SWIFT
 if ! xcrun swiftc -O -o "$TMP/rule" "$ROUTE" "$TMP/main.swift" 2> "$TMP/err"; then
@@ -117,6 +120,8 @@ fi
 echo "railgun-selftest: the wiring"
 use "$POCKET" 'u.tx.to.lowercased() == proxy, u.type != 4, u.delegate == nil' "a Safe unshield is the proxy's plain call, never type 4"
 use "$POCKET" 'let u = try await ready(reason: String(localized: "Send from Railgun"), unlocked: unlocked)' "a send's open, sync and proof run once more when they fail, Face ID asked once"
+use "$ENGINE" 'while (!complete() && !over() && now() < until)' "a sync that gave up is not waited on"
+use "$ENGINE" "{ name: 'SyncIncomplete' }" "a sync cut short is never called complete"
 use "$POCKET" 'openOnce(reason: first ? reason : nil)' "the second run never asks Face ID again"
 use "Casberi/Casberi/Model/RailgunEngine.swift" 'IngestSupport.$torWait.withValue(wait) { await Self.send(request) }' "a small read leaves a dead circuit before the SDK gives up"
 use "Casberi/Casberi/Model/RailgunEngine.swift" 'guard await TorClient.shared.session(isolation: node) != nil else {' "Tor is up before the SDK's clock starts"

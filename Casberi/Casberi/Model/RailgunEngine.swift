@@ -626,7 +626,7 @@ private final class RailgunEngineNet: NSObject, WKScriptMessageHandlerWithReply 
         // A proving file is tens of megabytes from an IPFS gateway.
         request.timeoutInterval = 120
         let rpcMethods = PrivacyEngineWire.rpcMethods(body["body"] as? String)
-        let wait = RailgunTrouble.wait(methods: rpcMethods)
+        let wait = RailgunTrouble.wait(methods: rpcMethods, path: url.path)
         #if DEBUG
         let what = rpcMethods.isEmpty ? url.path : rpcMethods.joined(separator: ",")
         let tor: Bool = if case .tor = TorRoute.way(for: request, service: RailgunEngine.service(for: request)) { true } else { false }
@@ -658,7 +658,7 @@ private final class RailgunEngineNet: NSObject, WKScriptMessageHandlerWithReply 
         for attempt in 0..<4 {
             if let answer = await IngestSupport.sendRequest(request, service: RailgunEngine.service(for: request)) {
                 let text = String(decoding: answer.0.prefix(512), as: UTF8.self)
-                if PrivacyEngineWire.throttled(status: answer.1.statusCode, body: text), attempt < 3 {
+                if PrivacyEngineWire.throttled(status: answer.1.statusCode, body: text) || RailgunTrouble.passes(status: answer.1.statusCode), attempt < 3 {
                     try? await Task.sleep(for: .milliseconds(500 << attempt))
                     continue
                 }
