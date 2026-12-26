@@ -116,8 +116,10 @@ enum DemoCensus {
         // ── Search: the retriever over the demo's own words ───────────────
         // Words the money-only demo holds: a transfer's reference and a place
         // you paid. "release" and "screenshot" named things the demo no longer
-        // has, so a search for them is rightly empty.
-        for q in ["what did I save about work", "ETH", "invoice", "dispute", "Whole Foods"] {
+        // has, so a search for them is rightly empty. The question asked in a
+        // sentence names a thing too: one only the sentence model can answer
+        // ("about work") is empty on a device that has not downloaded it.
+        for q in ["what did I spend at Whole Foods", "ETH", "invoice", "dispute", "Whole Foods"] {
             out.append(Surface(name: "search.\(q.replacingOccurrences(of: " ", with: "_"))",
                                gate: .required) {
                 // What the Everything page asks, the same way.
