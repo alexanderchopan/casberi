@@ -271,3 +271,4 @@ Which commit each shipped build was made from. `scripts/testflight.sh` and `scri
 | 1242 | 5.0.4 | iOS | `0464f03fb` | clean | 2026-12-25 |
 | 1243 | 5.0.4 | iOS | `1e13b293f` | clean | 2026-12-25 |
 | 1244 | 5.0.4 | iOS | `4d7882e58` | clean | 2026-12-25 |
+| 1245 | 5.0.4 | iOS | `d1b8e367d` | clean | 2026-12-26 |
