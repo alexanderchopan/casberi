@@ -184,9 +184,30 @@ struct MoveSentence: View, Equatable {
         railgunMove.mode = mode
         railgunMove.wanted = contract
         railgunMove.recipient = mode == .takeBack ? recipient : nil
+        // A To already picked stays, never the token being sold.
+        if mode == .swap {
+            railgunMove.buy = wantedOnEthereum.flatMap { t in
+                t.contract.flatMap { $0.lowercased() == contract?.lowercased() ? nil : .init(contract: $0, symbol: t.symbol, decimals: t.decimals) }
+            }
+        }
         withAnimation(DS.Motion.standard) { open = nil; railgunOpen = true }
         DSHaptic.selection()
         Task { await railgunMove.read() }
+    }
+
+    /// The To picked before a private From. Private swaps stay on Ethereum, so
+    /// one picked on another network is asked again, never quietly moved.
+    private var wantedOnEthereum: Op.Token? {
+        guard verb == .swap, destinationPicked, let buy, buy.onList, buyHome == Op.ethereum else { return nil }
+        return buy.token
+    }
+
+    /// The same, where Privacy Pools holds it: by its contract, not its name.
+    private var poolsWanted: String? {
+        guard let t = wantedOnEthereum else { return nil }
+        return PrivacyNetwork.ethereum.yield.first { p in
+            t.contract.map { !p.native && $0.lowercased() == p.underlying.lowercased() } ?? p.native
+        }?.symbol
     }
 
     /// Send from your private ETH to a new claim link.
@@ -1895,7 +1916,7 @@ struct MoveSentence: View, Equatable {
                     .transition(.opacity)
             }
             if let from = poolsSwapFrom, privateMode == nil {
-                PoolsSwapSheet(from: from, leave: { withAnimation(DS.Motion.standard) { poolsSwapFrom = nil } },
+                PoolsSwapSheet(from: from, wanted: poolsWanted, leave: { withAnimation(DS.Motion.standard) { poolsSwapFrom = nil } },
                                header: kindsShown ? AnyView(MoveDeckKinds(title: pageTitle(verb), kinds: verbKinds.sorted { kindWord($0).localizedStandardCompare(kindWord($1)) == .orderedAscending }.map { v in
                                    MoveKindTitle.Kind(id: kindWord(v), word: kindWord(v), on: v == verb) {
                                        withAnimation(DS.Motion.standard) { poolsSwapFrom = nil }

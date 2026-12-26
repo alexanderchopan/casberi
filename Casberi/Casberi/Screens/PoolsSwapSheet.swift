@@ -24,6 +24,16 @@ struct PoolsSwapSheet: View {
     @State private var inDollars = false
     @State private var dollars = ""
 
+    /// `wanted`: the To picked before From, kept where the pool holds it.
+    init(from: String, wanted: String? = nil, leave: (() -> Void)? = nil, header: AnyView? = nil) {
+        self.from = from
+        self.leave = leave
+        self.header = header
+        let kept = PoolsSwap.buys(from).first { $0.symbol == wanted }?.symbol
+        _to = State(initialValue: kept)
+        _open = State(initialValue: kept == nil ? .to : .amount)
+    }
+
     private var store: PrivateMoneyStore { .shared }
     private var pool: PrivacyNetwork.YieldPool? { PoolsSwap.pool(from) }
     private var price: Double? { store.shownPrices[from.lowercased()] }

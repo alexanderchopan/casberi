@@ -193,6 +193,10 @@ struct MoveMenuDeck: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var front: String?
     @State private var reach: [YourAccountOp.Network]?
+    /// The page at rest is taller than the screen (an iPhone SE), so the
+    /// verbs lead the thread. Kept, so the next opening is right at once.
+    @State private var short = Self.wasShort
+    private static var wasShort = false
 
     private var networks: [YourAccountOp.Network] {
         if let reach, !YourAccountReach.isAll(reach) { return reach }
@@ -215,11 +219,18 @@ struct MoveMenuDeck: View {
                 ReceiveDeckScroll(front: front, seat: page.size.height, ground: { MoveMenu.close(chrome) }, top: true) {
                     ReceivePlaces(account: account, networks: networks, front: $front, behindMove: true, payGas: payGas,
                                   makePrivate: makePrivate, putPrivate: putPrivate, home: true,
-                                  verbs: AnyView(MoveMenuCard(verbHeight: typeSize >= .xLarge ? 56 : 82)))
+                                  verbs: AnyView(MoveMenuCard(verbHeight: typeSize >= .xLarge ? 56 : 82)), verbsFirst: short)
                         .padding(.horizontal, HomeSlipPaper.margin)
                         .padding(.top, Self.homeSeat + DSDemoMark.screenClearance)
                         // Clear of the button, whose size and seat are the dock's.
                         .padding(.bottom, DSDock.agentBottomInset(fold: chrome.fold) + DSDock.agentSize(fold: chrome.fold) + DS.Space.s3)
+                        // Either order is the same height, so this settles;
+                        // an open card's own height never turns it.
+                        .onGeometryChange(for: Bool.self) { $0.size.height - DS.Space.s3 > page.size.height } action: { now in
+                            guard (front ?? "").isEmpty, short != now else { return }
+                            short = now
+                            Self.wasShort = now
+                        }
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 .scrollIndicators(.hidden)

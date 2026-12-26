@@ -32,6 +32,9 @@ struct ReceivePlaces: View {
     var home = false
     /// Buy, Earn, Send and Swap, the thread's last line there.
     var verbs: AnyView? = nil
+    /// The verbs stand straight under the card: a page too short for all of
+    /// it scrolls to Public, never to what the screen is for.
+    var verbsFirst = false
     @State private var envelope = PocketEnvelope()
 
     /// The pockets' totals as last shown, while a move between them rolls
@@ -245,6 +248,9 @@ struct ReceivePlaces: View {
             // two views can't be picked here, so their cards said nothing.
             .padding(.top, HomeLensStack.peek * 2)
 
+            if verbsFirst, let verbs {
+                verbs.padding(.top, HomeThread.gap).bubbleArrives(1, from: DSBubble.dealt)
+            }
             publicNote(figures: figures, nowhere: nowhere)
                 .padding(.top, HomeThread.gap)
                 .bubbleArrives(1, from: DSBubble.dealt)
@@ -275,7 +281,7 @@ struct ReceivePlaces: View {
                 // A carried token rides over the card.
                 .zIndex(1)
             }
-            if let verbs {
+            if !verbsFirst, let verbs {
                 verbs.padding(.top, HomeThread.gap).bubbleArrives(4, from: DSBubble.dealt)
             }
         }

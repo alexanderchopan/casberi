@@ -14,6 +14,8 @@ enum HomePlaceBand {
         let fill: Color
         /// The words on it: fixed, because the card is in both themes.
         let ink: Color
+        /// Its fill on the light theme's page, where a pale card loses its edge.
+        var onLight: Color? = nil
     }
 
     static let corner: CGFloat = 18
@@ -37,7 +39,7 @@ enum HomePlaceBand {
     static func tint(_ id: String) -> Tint? {
         switch id {
         case FeedScreen.homeAztecPlace: Tint(fill: ReceiveCardTint.aztec, ink: dark)
-        case FeedScreen.homePoolsPlace: Tint(fill: ReceiveCardTint.pools, ink: dark)
+        case FeedScreen.homePoolsPlace: Tint(fill: ReceiveCardTint.pools, ink: dark, onLight: ReceiveCardTint.poolsOnLight)
         case FeedScreen.homeRailgunPlace: Tint(fill: ReceiveCardTint.railgun, ink: .white)
         case FeedScreen.homeTacitPlace: Tint(fill: ReceiveCardTint.tacit, ink: dark)
         default: nil

@@ -31,7 +31,7 @@ struct MovePlaceCards: View {
             ForEach(Array(privately.enumerated()), id: \.element.id) { n, place in
                 if let band = Self.band(place.id) {
                     let last = publicly.isEmpty && n == privately.count - 1
-                    HomePlaceCard(band: band, open: open == place.id, last: last, ends: last && !pocket) {
+                    HomePlaceCard(band: band, open: open == place.id, last: last, ends: last && !pocket, shades: pocket || n > 0) {
                         placeLine(place)
                     } rows: {
                         tokens(place)
@@ -40,7 +40,7 @@ struct MovePlaceCards: View {
                 }
             }
             if !publicly.isEmpty {
-                HomePlaceCard(band: HomePlaceBand.safe, open: false, last: true, ends: true) {
+                HomePlaceCard(band: HomePlaceBand.safe, open: false, last: true, ends: true, shades: !privately.isEmpty) {
                     safe(publicly)
                 } rows: { EmptyView() }
                 .zIndex(Double(privately.count))

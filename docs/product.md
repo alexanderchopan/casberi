@@ -376,7 +376,9 @@ Make private and Bridge live inside those pages.
   (2026-12-07): what leaves over what comes back, large; its Network and
   Under pickers stand over the paper and its tokens are a list under it.
   Swap's title is one word (2026-12-09): Sweep is the first row of Swap's
-  From, "Sweep small tokens", and Sweep's back is Swap. On Swap's and
+  From, "Sweep small tokens", and Sweep's back is Swap. A To picked before a
+  private From stays, when it is on Ethereum and that place holds it; from
+  any other network it is asked again, since a private swap stays there. On Swap's and
   Sweep's receipt the dollars lead, large, the tokens on the small line.
 - **Receive:** one page; every place with its name, the address's tail
   beside Copy, and its lines (2026-12-07). No QR code: it is a phone, an

@@ -774,9 +774,13 @@ struct HomePlaceCard<Line: View, Rows: View>: View {
     /// The last card on a page, not in the money card's pocket: its foot is
     /// round, as its top is.
     var ends = false
+    /// The first card on a page has none behind it: its shade fell on the
+    /// page and was cut square at the list's edge, seen on a light page.
+    var shades = true
     @ViewBuilder let line: () -> Line
     @ViewBuilder let rows: () -> Rows
 
+    @Environment(\.colorScheme) private var scheme
     private var shape: UnevenRoundedRectangle { ends ? HomePlaceBand.whole : HomePlaceBand.shape }
 
     var body: some View {
@@ -792,10 +796,10 @@ struct HomePlaceCard<Line: View, Rows: View>: View {
             // Under the next card's top, or on past its row to a square foot.
             Color.clear.frame(height: ends ? DS.Space.s1 : last ? HomePlaceBand.run : HomePlaceBand.corner)
         }
-        .background { Rectangle().fill(band.fill) }
+        .background { Rectangle().fill(scheme == .light ? band.onLight ?? band.fill : band.fill) }
         .clipShape(shape)
         .cardEdge(shape, brand: true)
-        .cardShade()
+        .cardShade(on: shades)
         .environment(\.cardInk, band.ink)
         // What opens in it travels with it: when one opens as another
         // shuts, its rows waited at the end while its name came to them.
