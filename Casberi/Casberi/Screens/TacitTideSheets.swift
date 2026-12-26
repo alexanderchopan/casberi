@@ -129,7 +129,7 @@ struct TacitTideJoinSheet: View {
              MoveDeckFacts.Fact(name: String(localized: "Fees and price"), value: TacitStarfish.amountText(cost, "ETH"), lead: .symbol("dollarsign"))]
         } ?? []) + [
             MoveDeckFacts.Fact(name: String(localized: "Earns"), value: String(localized: "\(name) swap fees"), lead: .symbol("leaf.fill")),
-            MoveDeckFacts.Fact(name: String(localized: "Its worth"), value: String(localized: "Moves with both tokens"), lead: .symbol("arrow.up.arrow.down")),
+            MoveDeckFacts.Fact(name: String(localized: "Worth"), value: String(localized: "Moves with both tokens"), lead: .symbol("arrow.up.arrow.down")),
             MoveDeckFacts.Fact(name: String(localized: "Take back"), value: String(localized: "As ETH, any time"), lead: .symbol("arrow.down")),
         ]
     }
