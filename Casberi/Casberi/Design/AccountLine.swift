@@ -188,12 +188,14 @@ struct AccountSubhead: View {
 
 /// **A SWITCH IS TWO WORDS ON ONE TRACK:** Off | On,
 /// Dark | Light, Wallet | Activity; the lit one is the setting. A tap on the
-/// other word asks. Move's $ | token switch in a setting's place.
+/// other word asks. Move's % | $ (`MoveUnitSwitch`) is this one too.
 struct AccountSwitch: View {
     let words: (String, String)
     /// True lights the second word.
     let second: Bool
     var disabled = false
+    /// What VoiceOver says for a word that is a sign ("$").
+    var spoken: (String) -> Text = { Text(verbatim: $0) }
     let pick: (Bool) -> Void
     @Namespace private var track
     @State private var lift = PickLift()
@@ -237,6 +239,7 @@ struct AccountSwitch: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressSpring())
+        .accessibilityLabel(spoken(word))
         .accessibilityAddTraits(lit ? [.isSelected] : [])
     }
 }

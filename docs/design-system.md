@@ -45,7 +45,7 @@ Every surface is one of four, and nothing stands between them.
 - **A feel for each material** (`DSHaptic`). A card coming forward is soft (`card()`), a key going down is small and crisp (`key()`), paper handed over is the heaviest (`paper()`), and glass says nothing.
 - **Bubbles stay flat.** A bubble alone on black has nothing behind it to shade, and depth painted onto one reads as clay. Bubbles never alternate greys, and three full-width bubbles are never stacked.
 - **A key** (`PressKey`): Move's Buy, Earn, Send and Swap have a lit edge, a base, and two points of travel onto it under the hand. The switch and the bar stay flat, where depth could not be told at their size.
-- **A pick is glass while it moves** (`GlassPick`): the white pick of the Off | On switch and of a range bar lifts to glass as it travels and is white again where it lands. The track stays solid. Reduce Motion and Reduce Transparency keep it white.
+- **A pick is glass while it moves** (`GlassPick`): the white pick of a two-word switch (Off | On, Move's % | $) and of a range bar lifts to glass as it travels and is white again where it lands. The track stays solid. Reduce Motion and Reduce Transparency keep it white.
 - **A tray takes the system's sheet** (`DSTrayGround`): it sets no background, so it is glass part of the way up and solid at full height. A request to sign keeps its own ground, and a reading sheet opens full height, so money and signing facts never stand on a moving page.
 - **A press lights whole** in `lifted` and fades slowly on a row; a disc, chip, tile or slab dips to 96%; a key travels. Nothing dims.
 - **No auras:** no glows, coloured shadows or halos.

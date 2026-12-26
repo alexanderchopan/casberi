@@ -896,8 +896,10 @@ struct MoveUnitFlip: View {
 }
 
 /// **$ | TOKEN (user: "something that allows the amount to change
-/// between dollars or tokens").** Two segments on one track at the end of
-/// the Token line; the lit one is the unit typed in.
+/// between dollars or tokens").** The setting's own switch (`AccountSwitch`)
+/// at the end of the line being typed: a limit's price (% | $) and a cash-out.
+/// The white pick is the unit typed in. It was a
+/// grey pick of its own, so one control said "picked" in two colours.
 struct MoveUnitSwitch: View {
     let symbol: String
     let dollars: Bool
@@ -907,36 +909,11 @@ struct MoveUnitSwitch: View {
     let pick: (Bool) -> Void
 
     var body: some View {
-        HStack(spacing: 0) {
-            segment(first, on: dollars) { pick(true) }
-            segment(symbol, on: !dollars) { pick(false) }
-        }
-        .padding(3)
-        .frame(height: 36)
-        .background(DS.fillFaint, in: Capsule())
-        .fixedSize()
-        .disabled(disabled)
-        .animation(DS.Motion.standard, value: dollars)
+        AccountSwitch(words: (first, symbol), second: !dollars, disabled: disabled, spoken: Self.spoken) { pick(!$0) }
     }
 
-    private func segment(_ word: String, on: Bool, _ act: @escaping () -> Void) -> some View {
-        Button {
-            act()
-            DSHaptic.selection()
-        } label: {
-            Text(verbatim: word)
-                .dsText(.label15)
-                .lineLimit(1)
-                .foregroundStyle(on ? DS.textPrimary : DS.textSecondary)
-                .padding(.horizontal, 10)
-                .frame(minWidth: 36, minHeight: 30)
-                .background { if on { Capsule().fill(DS.fillStrong) } }
-                .dsTapTarget()
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(PressSpring())
-        .accessibilityLabel(word == "$" ? Text("Dollars") : word == "%" ? Text("Percent") : Text(verbatim: word))
-        .accessibilityAddTraits(on ? [.isSelected] : [])
+    private static func spoken(_ word: String) -> Text {
+        word == "$" ? Text("Dollars") : word == "%" ? Text("Percent") : Text(verbatim: word)
     }
 }
 
