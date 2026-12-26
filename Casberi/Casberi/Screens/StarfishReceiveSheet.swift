@@ -7,6 +7,8 @@ import SwiftUI
 /// it is paid, a row under Tacit and a notification lead back here, where the
 /// same page says what arrives and Hold finishes it.
 ///
+/// The Tide Pool's addresses are here too, picked as a pool.
+///
 /// Tacit's rewards are a switch, off, with what it costs beside it: the
 /// address is tied to your co-signer where anyone can read it.
 struct StarfishReceiveSheet: View {
@@ -32,6 +34,13 @@ struct StarfishReceiveSheet: View {
         default: nil
         }
     }
+    private var pool: TacitTide.Pool? { TacitTide.pool(named: symbol) }
+    /// What may be sent there: a pool takes either side of its pair.
+    private var pays: String {
+        pool?.name.split(separator: "/").first.map { String(localized: "ETH or \(String($0))") } ?? symbol
+    }
+    private var unit: String { StarfishReceive.unit(symbol) }
+    private var arrives: String { pool == nil ? starfish.arrives : String(localized: "Usually within the hour") }
     private var coSigner: String? { YourAccountFacts.coSigners.first }
 
     var body: some View {
@@ -54,7 +63,7 @@ struct StarfishReceiveSheet: View {
         #if DEBUG
         .task {
             guard DemoMode.isActive, let how = UserDefaults.standard.string(forKey: "starfishReceiveSample") else { return }
-            receive.sample(how)
+            receive.sample(how, symbol)
         }
         #endif
     }
@@ -67,9 +76,9 @@ struct StarfishReceiveSheet: View {
 
     private var steps: [MoveDeckStep] {
         [
-            MoveDeckStep(id: "to", word: String(localized: "To"), answered: true, value: "Starfish", glyph: "lock.fill", fixed: true) {},
+            MoveDeckStep(id: "to", word: String(localized: "To"), answered: true, value: pool.map { "\($0.name) · Tide Pool" } ?? "Starfish", glyph: "lock.fill", fixed: true) {},
             MoveDeckStep(id: "token", word: String(localized: "Token"), on: choosing, answered: true,
-                         value: "\(symbol) · Ethereum", mark: MoveRowMark(token: symbol)) {
+                         value: "\(pays) · Ethereum", mark: MoveRowMark(token: unit)) {
                 DSHaptic.selection()
                 withAnimation(DS.Motion.standard) { choosing.toggle() }
             },
@@ -77,9 +86,9 @@ struct StarfishReceiveSheet: View {
     }
 
     private var tokens: MoveTokenPlace {
-        MoveTokenPlace(id: "starfish", choices: TacitStarfish.order.map { s in
+        MoveTokenPlace(id: "starfish", choices: (TacitStarfish.order + TacitTide.pools.map(\.name)).map { s in
             MoveTokenChoice(id: "starfish|in|" + s, symbol: s, network: "Ethereum",
-                            line: String(localized: "An address of its own"), picked: s == symbol) {
+                            line: TacitTide.pool(named: s) == nil ? String(localized: "An address of its own") : "Tide Pool", picked: s == symbol) {
                 DSHaptic.selection()
                 withAnimation(DS.Motion.standard) {
                     symbol = s
@@ -94,6 +103,7 @@ struct StarfishReceiveSheet: View {
     /// Under this the relay and Starfish would take all of it (the engine
     /// calls less than the first figure nothing at all).
     private var least: Double {
+        if pool != nil { return receive.poolLeast ?? 0.005 }
         let floors: [String: Double] = ["ETH": 0.002, "TAC": 2, "DAI": 3, "wstETH": 0.002]
         let floor = floors[symbol] ?? 0
         return max(floor, (starfish.terms?.fee[symbol] ?? 0) * 1.7) * 1.1
@@ -106,7 +116,7 @@ struct StarfishReceiveSheet: View {
                 case .ready(let address, let earns):
                     MoveDeckFacts(title: String(localized: "Your \(symbol) address"), facts: [
                         .init(name: String(localized: "Address"), value: AddressTail.short(address), lead: .token(symbol)),
-                        .init(name: String(localized: "Send at least"), value: TacitStarfish.amountText(least, symbol), lead: .symbol("arrow.down")),
+                        .init(name: String(localized: "Send at least"), value: TacitStarfish.amountText(least, unit), lead: .symbol("arrow.down")),
                     ] + (earns ? [.init(name: String(localized: "Earns"), value: String(localized: "Tacit's rewards, for your co-signer"), lead: .symbol("leaf.fill"))] : []))
                     VStack(alignment: .leading, spacing: 0) {
                         if !DemoMode.isActive {
@@ -117,12 +127,12 @@ struct StarfishReceiveSheet: View {
                             .buttonStyle(RowPress())
                             DSDoorRow(icon: "arrow.up.right", title: Text("Pay it from your account")) { payIt(address) }
                         }
-                        DSFootnote("Send only \(symbol), on Ethereum. Anything else may be lost.")
+                        DSFootnote("Send only \(pays), on Ethereum. Anything else may be lost.")
                     }
                 case .done(let moved):
                     MoveDeckFacts(title: String(localized: "This move"), facts: [
-                        .init(name: String(localized: "At least"), value: TacitStarfish.amountText(moved, symbol), lead: .token(symbol)),
-                        .init(name: String(localized: "Arrives"), value: starfish.arrives, lead: .symbol("clock.fill")),
+                        .init(name: String(localized: "At least"), value: TacitStarfish.amountText(moved, unit), lead: .token(symbol)),
+                        .init(name: String(localized: "Arrives"), value: arrives, lead: .symbol("clock.fill")),
                     ])
                 default:
                     MoveDeckFacts(title: String(localized: "How it works"), facts: [
@@ -130,7 +140,7 @@ struct StarfishReceiveSheet: View {
                         .init(name: String(localized: "Then"), value: String(localized: "You finish adding it here"), lead: .symbol("2.circle")),
                         .init(name: String(localized: "Public"), value: String(localized: "The payment in"), lead: .symbol("eye")),
                     ])
-                    if !receive.waiting(symbol) {
+                    if pool == nil, !receive.waiting(symbol) {
                         DSToggleRow(title: Text("Earn Tacit's rewards"),
                                     detail: Text("Anyone can see it's your co-signer's. Claim TAC at tacit.finance."),
                                     isOn: $rewards)
@@ -151,16 +161,16 @@ struct StarfishReceiveSheet: View {
 
     private func finishFacts(_ q: StarfishReceive.Quote) -> some View {
         MoveDeckFacts(title: String(localized: "This move"), facts: [
-            .init(name: String(localized: "At least"), value: TacitStarfish.amountText(q.arrives, symbol), lead: .token(symbol)),
-            .init(name: String(localized: "Tacit's relay"), value: String(localized: "Up to \(TacitStarfish.amountText(q.tip, symbol))"), lead: .symbol("bolt.fill")),
-            .init(name: String(localized: "Fee"), value: String(localized: "Up to \(TacitStarfish.amountText(q.fee, symbol))"), lead: .symbol("dollarsign")),
-            .init(name: String(localized: "Arrives"), value: starfish.arrives, lead: .symbol("clock.fill")),
+            .init(name: String(localized: "At least"), value: TacitStarfish.amountText(q.arrives, unit), lead: .token(symbol)),
+            .init(name: String(localized: "Tacit's relay"), value: String(localized: "Up to \(TacitStarfish.amountText(q.tip, unit))"), lead: .symbol("bolt.fill")),
+            .init(name: String(localized: "Fee"), value: String(localized: "Up to \(TacitStarfish.amountText(q.fee, unit))"), lead: .symbol("dollarsign")),
+            .init(name: String(localized: "Arrives"), value: arrives, lead: .symbol("clock.fill")),
         ])
     }
 
     /// Your own account pays it: Move's Send, filled, yours to confirm.
     private func payIt(_ address: String) {
-        chrome.moveDraft = MoveSentence.starfishDraft(to: address, symbol: symbol)
+        chrome.moveDraft = MoveSentence.starfishDraft(to: address, symbol: unit)
         withAnimation(DS.Motion.standard) {
             chrome.moveAsk = "send"
             chrome.moveStarfishReceive = nil
@@ -169,7 +179,7 @@ struct StarfishReceiveSheet: View {
 
     private func open() {
         guard let coSigner else { return }
-        let symbol = symbol, rewards = rewards
+        let symbol = symbol, rewards = pool == nil && rewards
         Task { await receive.open(symbol: symbol, rewards: rewards, coSigner: coSigner) }
     }
 

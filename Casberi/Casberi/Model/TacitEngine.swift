@@ -437,6 +437,75 @@ final class TacitEngine: NSObject {
         try await call(.starfishTerms, Wire.Empty(), as: Wire.StarfishTerms.self)
     }
 
+    // MARK: The Tide Pool
+
+    private var tideNodes: [String] { OwnNodeStore.settings.address(for: 1).map { [$0] } ?? Self.starfishNodes }
+
+    func tideRead(root: [UInt8], owner: String?) async throws -> Wire.TideReading {
+        let ask = try starfishAsk(root)
+        return try await call(.tideRead, Wire.TideReadAsk(root: ask.root, nodes: ask.nodes, owner: owner), as: Wire.TideReading.self)
+    }
+
+    /// ETH into a pool, stopped at Tacit's fee: nothing is proved or handed.
+    func tideJoinStart(root: [UInt8], owner: String, slot: Int, wei: String) async throws -> Wire.TideJoinQuote {
+        let ask = try starfishAsk(root)
+        return try await call(.tideJoinStart, Wire.TideJoinAsk(root: ask.root, nodes: ask.nodes, owner: owner, slot: slot, wei: wei), as: Wire.TideJoinQuote.self)
+    }
+
+    /// Go: proved and handed to the pool's leader; the transaction to send.
+    func tideJoinGo() async throws -> Wire.StarfishTx { try await call(.tideJoinGo, Wire.Empty(), as: Wire.StarfishTx.self) }
+
+    func tideJoinSent(hash: String?, error: String?) async {
+        _ = try? await call(.tideJoinSent, Wire.StarfishSent(hash: hash, error: error), as: Wire.Empty.self)
+    }
+
+    /// `percent` of a share back to `owner` as ETH, stopped at its fee.
+    func tideLeaveStart(root: [UInt8], owner: String, slot: Int, percent: Int, k: Int) async throws -> Wire.TideLeaveQuote {
+        let ask = try starfishAsk(root)
+        return try await call(.tideLeaveStart, Wire.TideLeaveAsk(root: ask.root, nodes: ask.nodes, owner: owner, slot: slot, percent: percent, k: k), as: Wire.TideLeaveQuote.self)
+    }
+
+    func tideLeaveGo() async throws -> Wire.StarfishPosted { try await call(.tideLeaveGo, Wire.Empty(), as: Wire.StarfishPosted.self) }
+
+    func tideCancel() async { _ = try? await call(.tideCancel, Wire.Empty(), as: Wire.Empty.self) }
+
+    func tideExitHand(slot: Int, terms: Wire.TideTerms) async throws -> Wire.TideHanded {
+        try await call(.tideExitHand, Wire.TideHandAsk(slot: slot, terms: terms), as: Wire.TideHanded.self)
+    }
+
+    func tideExitState(slot: Int, box: String, terms: Wire.TideTerms, from: String) async throws -> Wire.TideExitState {
+        try await call(.tideExitState, Wire.TideStateAsk(nodes: tideNodes, slot: slot, box: box, terms: terms, from: from), as: Wire.TideExitState.self)
+    }
+
+    func tideReclaimCall(_ reclaim: Wire.StarfishReclaim) async throws -> Wire.TideReclaimCall {
+        try await call(.tideReclaimCall, Wire.TideReclaimAsk(nodes: tideNodes, reclaim: reclaim), as: Wire.TideReclaimCall.self)
+    }
+
+    /// The addresses `slot`'s pool takes a plain payment at.
+    func tideInboxState(root: [UInt8], slot: Int) async throws -> Wire.TideInbox {
+        let ask = try starfishAsk(root)
+        return try await call(.tideInboxState, Wire.TideInboxAsk(root: ask.root, nodes: ask.nodes, slot: slot), as: Wire.TideInbox.self)
+    }
+
+    /// What one of them holds, with no key.
+    func tideInboxBox(slot: Int, address: String) async throws -> Wire.StarfishBox {
+        try await call(.tideInboxBox, Wire.TideInboxBoxAsk(nodes: tideNodes, slot: slot, address: address), as: Wire.StarfishBox.self)
+    }
+
+    /// Address `n`'s money into the pool: `Start` stops at the figures, `Go`
+    /// proves it and gives its record, `Send` hands it to the relay.
+    func tideInboxStart(root: [UInt8], slot: Int, n: Int, maxTip: String) async throws -> Wire.TideInboxQuote {
+        let ask = try starfishAsk(root)
+        return try await call(.tideInboxStart, Wire.TideInboxStartAsk(root: ask.root, nodes: ask.nodes, slot: slot, n: n, maxTip: maxTip), as: Wire.TideInboxQuote.self)
+    }
+    func tideInboxGo() async throws -> Wire.StarfishReceived { try await call(.tideInboxGo, Wire.Empty(), as: Wire.StarfishReceived.self) }
+    func tideInboxSend() async throws -> Bool { try await call(.tideInboxSend, Wire.Empty(), as: Wire.StarfishReceiveSent.self).sent }
+    func tideInboxCancel() async { _ = try? await call(.tideInboxCancel, Wire.Empty(), as: Wire.Empty.self) }
+
+    func tideStatus(id: String) async throws -> Wire.ShieldStatus {
+        try await call(.shieldStatus, Wire.ShieldStatusAsk(leader: TacitTide.leader, id: id), as: Wire.ShieldStatus.self)
+    }
+
     /// A spend's standing at Starfish's leader: landed, refused, or waiting.
     func starfishStatus(id: String) async throws -> Wire.ShieldStatus {
         try await call(.shieldStatus, Wire.ShieldStatusAsk(leader: TacitStarfish.leader, id: id), as: Wire.ShieldStatus.self)

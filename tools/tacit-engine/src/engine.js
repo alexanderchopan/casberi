@@ -39,6 +39,7 @@ import pin from '../vendor/dapp/btc-pool/pin.json';
 // proved and sent by Tacit's relay; the app's own account sends nothing.
 import * as farmOps from '../vendor/dapp/farm-ops.js';
 import { starfishRead, starfishHeldDeposits, starfishTime, starfishDepositStart, starfishDepositGo, starfishDepositSent, starfishDepositCancel, starfishAddress, starfishExitStart, starfishExitGo, starfishForceCall, starfishGiftLink, starfishGiftState, starfishGiftBack, starfishTerms, starfishReclaimCall, starfishMoveState, starfishMoveComplete, starfishBox, starfishMoveDry, starfishCombineStart, starfishReceiveState, starfishReceiveBox, starfishReceiveFinish, starfishReceiveSend } from './starfish.js';
+import { tideRead, tideJoinStart, tideJoinGo, tideJoinSent, tideLeaveStart, tideLeaveGo, tideCancel, tideExitHand, tideExitState, tideReclaimCall, tideInboxState, tideInboxBox, tideInboxStart, tideInboxGo, tideInboxSend, tideInboxCancel } from './tide.js';
 
 const POSEIDON = { 2: poseidon2, 3: poseidon3, 4: poseidon4, 5: poseidon5 };
 const poseidon = (xs) => POSEIDON[xs.length](xs);
@@ -876,6 +877,8 @@ const methods = {
   starfishMoveDry,
   starfishExitGo,
   starfishCombineStart, starfishReceiveState, starfishReceiveBox, starfishReceiveFinish, starfishReceiveSend,
+  tideRead, tideJoinStart, tideJoinGo, tideJoinSent, tideLeaveStart, tideLeaveGo, tideCancel, tideExitHand, tideExitState, tideReclaimCall,
+  tideInboxState, tideInboxBox, tideInboxStart, tideInboxGo, tideInboxSend, tideInboxCancel,
   starfishForceCall, starfishGiftLink, starfishGiftState, starfishGiftBack,
 
   async close() {

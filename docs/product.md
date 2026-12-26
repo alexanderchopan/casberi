@@ -484,11 +484,32 @@ Make private and Bridge live inside those pages.
   and Take out at the foot. Moving between Tacit's two places stays on Move. A token in one
   place alone keeps that place's row.
   **A card lists what you can move from it.** What the same key holds on
-  Bitcoin (TAC, bitcoin, other Tacit tokens) and in Tacit's Tide Pool is not
+  Bitcoin (TAC, bitcoin, other Tacit tokens) is not
   in Tacit's card or its total: a balance you want to move and then find you
   cannot is a worse experience than a total that leaves it out. Posted
   weighed against Crafted here. Money that is only read has its own places:
   a linked app, or a wallet you follow.
+  **The Tide Pool:** Tacit's private pool of trading pairs, held by the same
+  keys as Starfish, so it is read with it and stands in Tacit's card. Earn's
+  Deposit offers TAC/ETH and SPX/ETH, paid with your ETH, and Withdraw pays
+  ETH back to your account; it is here because both ways are. A share is
+  valued at the ETH the pool would pay for it now, never at two sides added
+  up. No rate is said, since Tacit publishes none, and the deposit page says
+  its worth moves with both tokens. Getting in that gives up 5% or more asks
+  for one tick. A withdrawal is paid to a one-time box, and Tacit's relay
+  turns it into ETH, so your account sends nothing; its terms are kept on
+  this phone until it has paid. One the relay leaves for an hour can be
+  finished from your account, and a deposit no block took comes back after a
+  week, found on Ethereum even by a new phone. The withdrawal's limit is 1%
+  under the pool's price, where Tacit's page keeps 0.3% or less, and its time
+  five hours, not two: past either it would wait, or pay a share token your
+  account could not use here. Yours over a tighter price.
+  Receive's Starfish page also gives a pool an address of its own, which any
+  wallet can pay with ETH or the pair's token. What arrives is offered to
+  finish, and Tacit's relay sends it, paid out of it, so your account sends
+  nothing; the payment in is public and the share is not. The page shows the
+  least it becomes, and a price that moved past that asks again. Tacit's own
+  page numbers these addresses the same way, so each finds the other's.
   **Take out** (every Starfish token's page, and Send's From): an exit to
   your public account, or a private send to a pasted `tacit2:` address or
   .wei, .gwei or .eth name, or one you saved after paying them (Starfish addresses are

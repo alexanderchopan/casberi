@@ -26127,6 +26127,34 @@
         }
       }
     },
+    "%@ swap fees" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comisiones de cambio de %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のスワップ手数料"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 스왑 수수료"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的兑换手续费"
+          }
+        }
+      }
+    },
     "%@ swapped privately" : {
       "localizations" : {
         "es" : {
@@ -62005,6 +62033,34 @@
         }
       }
     },
+    "About %@ arrived. Finish adding it to the Tide Pool" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llegaron unos %@. Termina de añadirlos al Tide Pool"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "約%@が届きました。Tide Poolへの追加を完了してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "약 %@이(가) 도착했습니다. Tide Pool 추가를 완료하세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "约 %@ 已到账。请完成添加到 Tide Pool"
+          }
+        }
+      }
+    },
     "API key" : {
       "localizations" : {
         "es" : {
@@ -62420,6 +62476,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "每年约 %@"
+          }
+        }
+      }
+    },
+    "About %@ is back in your account" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unos %@ volvieron a tu cuenta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "約%@がアカウントに戻りました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "약 %@이(가) 계정으로 돌아왔습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "约 %@ 已回到你的账户"
           }
         }
       }
@@ -65567,6 +65651,34 @@
         }
       }
     },
+    "Add to the Tide Pool" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir al Tide Pool"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide Poolに追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide Pool에 추가"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加到 Tide Pool"
+          }
+        }
+      }
+    },
     "Add to Wallet" : {
       "localizations" : {
         "es" : {
@@ -65983,6 +66095,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "在 Morpho 上追加了 %@ 抵押品"
+          }
+        }
+      }
+    },
+    "Added %@ to %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ añadidos a %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@に%1$@を追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@에 %1$@ 추가함"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将 %1$@ 添加到 %2$@"
           }
         }
       }
@@ -74387,6 +74527,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "作为私钥导入。显示为空，这是正常的。"
+          }
+        }
+      }
+    },
+    "As ETH, any time" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En ETH, cuando quieras"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いつでもETHで"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언제든 ETH로"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "随时以 ETH 取回"
           }
         }
       }
@@ -107647,6 +107815,34 @@
         }
       }
     },
+    "ETH or %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ETH o %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ETHまたは%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ETH 또는 %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ETH 或 %@"
+          }
+        }
+      }
+    },
     "Ether" : {
       "localizations" : {
         "es" : {
@@ -108091,6 +108287,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ethereum · 每次一个新地址"
+          }
+        }
+      }
+    },
+    "Ethereum · Tide Pool" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ethereum · Tide Pool"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ethereum · Tide Pool"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ethereum · Tide Pool"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ethereum · Tide Pool"
           }
         }
       }
@@ -113592,6 +113816,34 @@
         }
       }
     },
+    "Fees and price" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comisiones y precio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手数料と価格差"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수수료와 가격 차이"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手续费和价差"
+          }
+        }
+      }
+    },
     "Fees in %@" : {
       "localizations" : {
         "es" : {
@@ -114932,6 +115184,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "完成设置"
+          }
+        }
+      }
+    },
+    "Finish the Tide Pool withdrawal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar el retiro del Tide Pool"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide Poolからの引き出しを完了"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide Pool 출금 완료"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成 Tide Pool 取款"
           }
         }
       }
@@ -121732,6 +122012,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "获取应用"
+          }
+        }
+      }
+    },
+    "Get back from the Tide Pool" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recuperar del Tide Pool"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide Poolから取り戻す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide Pool에서 되찾기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 Tide Pool 取回"
           }
         }
       }
@@ -129462,6 +129770,34 @@
         }
       }
     },
+    "It is no longer waiting. Read Tacit again" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya no está esperando. Vuelve a leer Tacit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう待機中ではありません。Tacitを読み直してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 이상 대기 중이 아닙니다. Tacit을 다시 읽으세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它已不在等待中。请重新读取 Tacit"
+          }
+        }
+      }
+    },
     "It lands in your feed as a note — findable like everything else." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -131271,6 +131607,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "转账已记入链上日志 — 资金已转移。"
+          }
+        }
+      }
+    },
+    "Its worth" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su valor"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その価値"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가치"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它的价值"
           }
         }
       }
@@ -143260,6 +143624,34 @@
         }
       }
     },
+    "Moves with both tokens" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se mueve con ambos tokens"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "両方のトークンに連動"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "두 토큰에 따라 변동"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "随两种代币变动"
+          }
+        }
+      }
+    },
     "Moves your account to a new key" : {
       "localizations" : {
         "es" : {
@@ -153641,6 +154033,34 @@
         }
       }
     },
+    "Not delivered · Finish it" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin entregar · Terminar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未着 · 完了する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전달 안 됨 · 완료하기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未送达 · 去完成"
+          }
+        }
+      }
+    },
     "Not delivered · Sent %@ USDC on Base from your account" : {
       "localizations" : {
         "es" : {
@@ -158013,6 +158433,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "目前池中没有任何内容"
+          }
+        }
+      }
+    },
+    "Nothing in this pool" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada en este fondo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このプールには何もありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 풀에 아무것도 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此池中没有资产"
           }
         }
       }
@@ -164033,6 +164481,34 @@
         }
       }
     },
+    "On its way to the Tide Pool" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En camino al Tide Pool"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide Poolへ移動中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide Pool로 이동 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在前往 Tide Pool"
+          }
+        }
+      }
+    },
     "On its way to your Shield key. Try again once it lands." : {
       "localizations" : {
         "es" : {
@@ -165658,6 +166134,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "1 起钱包安全事件仍未解决"
+          }
+        }
+      }
+    },
+    "One withdrawal carries part of it. Take the rest after it lands" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un retiro lleva una parte. Saca el resto cuando llegue"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1回の引き出しで運べるのは一部です。届いたら残りを引き出してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한 번에 일부만 출금됩니다. 도착한 뒤 나머지를 출금하세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一次取款只能取一部分。到账后再取其余部分"
           }
         }
       }
@@ -221999,6 +222503,34 @@
         }
       }
     },
+    "Tacit isn't taking withdrawals right now" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit no acepta retiros en este momento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacitは現在引き出しを受け付けていません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit이 지금은 출금을 받지 않습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit 目前不接受取款"
+          }
+        }
+      }
+    },
     "Tacit owes nothing to claim yet. Claim it later from here" : {
       "localizations" : {
         "es" : {
@@ -230165,6 +230697,62 @@
         }
       }
     },
+    "The price moved past this withdrawal's limit. Try again later" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El precio superó el límite de este retiro. Inténtalo más tarde"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "価格がこの引き出しの上限を超えました。後でもう一度お試しください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가격이 이 출금의 한도를 벗어났습니다. 나중에 다시 시도하세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "价格已超出此次取款的限制。请稍后再试"
+          }
+        }
+      }
+    },
+    "The price moved. Review it again" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El precio cambió. Revísalo de nuevo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "価格が変わりました。もう一度確認してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가격이 바뀌었습니다. 다시 확인하세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "价格已变动。请重新确认"
+          }
+        }
+      }
+    },
     "The price moved. Try again" : {
       "localizations" : {
         "es" : {
@@ -231116,6 +231704,90 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "测试网已于%@重置，因此在此之前的账户均为空。"
+          }
+        }
+      }
+    },
+    "The Tide Pool didn't take your ETH. Get it back from Tacit's list" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Tide Pool no aceptó tu ETH. Recupéralo en la lista de Tacit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide PoolがETHを受け付けませんでした。Tacitのリストから取り戻せます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide Pool이 ETH를 받지 않았습니다. Tacit 목록에서 되찾으세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide Pool 没有接收你的 ETH。可在 Tacit 列表中取回"
+          }
+        }
+      }
+    },
+    "The Tide Pool didn't take your ETH. It was sent back to your account" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Tide Pool no aceptó tu ETH. Se devolvió a tu cuenta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide PoolがETHを受け付けませんでした。アカウントに返金されました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide Pool이 ETH를 받지 않았습니다. 계정으로 반환되었습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide Pool 没有接收你的 ETH。已退回你的账户"
+          }
+        }
+      }
+    },
+    "The Tide Pool didn't take your withdrawal. Your share stayed where it was" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El Tide Pool no aceptó tu retiro. Tu parte sigue donde estaba"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide Poolが引き出しを受け付けませんでした。持分は元のままです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide Pool이 출금을 받지 않았습니다. 지분은 그대로 있습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide Pool 没有接收你的取款。你的份额仍在原处"
           }
         }
       }
@@ -234469,6 +235141,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "这需要两次 Face ID 验证 — 一次批准更改本身，一次为承载它的交易授权。"
+          }
+        }
+      }
+    },
+    "This could not be checked, so nothing was sent" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo comprobar, así que no se envió nada"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認できなかったため、何も送信していません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확인할 수 없어 아무것도 보내지 않았습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法核对，因此未发送任何内容"
           }
         }
       }
@@ -239271,6 +239971,34 @@
         }
       }
     },
+    "Tide Pool · read %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide Pool · leído el %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide Pool · %@に読み取り"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide Pool · %@에 읽음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide Pool · %@读取"
+          }
+        }
+      }
+    },
     "Tied to yours" : {
       "localizations" : {
         "es" : {
@@ -240616,6 +241344,34 @@
         }
       }
     },
+    "Too little for fees. Send more to this address" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muy poco para las comisiones. Envía más a esta dirección"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手数料に足りません。このアドレスに追加で送ってください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "수수료에 비해 너무 적습니다. 이 주소로 더 보내세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不足以支付手续费。请再向此地址发送一些"
+          }
+        }
+      }
+    },
     "Too much for one transaction on %@: send less at once" : {
       "localizations" : {
         "es" : {
@@ -240640,6 +241396,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "在 %@ 上一笔交易装不下：请减少单次发送量"
+          }
+        }
+      }
+    },
+    "Too small to withdraw on its own" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demasiado poco para retirarlo solo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単独で引き出すには少なすぎます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "단독으로 출금하기엔 너무 적습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金额太小，无法单独取款"
           }
         }
       }
@@ -240696,6 +241480,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "用时 %lld 秒"
+          }
+        }
+      }
+    },
+    "Took about %@ out of the Tide Pool" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sacaste unos %@ del Tide Pool"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide Poolから約%@を引き出しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide Pool에서 약 %@을(를) 출금함"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 Tide Pool 取出约 %@"
           }
         }
       }
@@ -246324,6 +247136,34 @@
         }
       }
     },
+    "Usually within the hour" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normalmente en menos de una hora"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通常1時間以内"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보통 1시간 이내"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通常一小时内"
+          }
+        }
+      }
+    },
     "Validating" : {
       "localizations" : {
         "es" : {
@@ -247334,6 +248174,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "等一天"
+          }
+        }
+      }
+    },
+    "Wait for your last Tide Pool move to land" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espera a que llegue tu último movimiento del Tide Pool"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前回のTide Poolの移動が完了するまでお待ちください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마지막 Tide Pool 이동이 완료될 때까지 기다리세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请等待你上一笔 Tide Pool 转移到账"
           }
         }
       }
@@ -336165,6 +337033,146 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "这是 %@ 自身的合约。发送到那里的代币会丢失"
+          }
+        }
+      }
+    },
+    "Worth %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vale %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@相当"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 상당"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "价值 %@"
+          }
+        }
+      }
+    },
+    "Your %@ share is in the Tide Pool" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu parte de %@ está en el Tide Pool"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@の持分がTide Poolに入りました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 지분이 Tide Pool에 들어갔습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 %@ 份额已进入 Tide Pool"
+          }
+        }
+      }
+    },
+    "Your share" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu parte"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたの持分"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 지분"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的份额"
+          }
+        }
+      }
+    },
+    "Your Tide Pool withdrawal wasn't delivered. Finish it from Tacit's list" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu retiro del Tide Pool no se entregó. Termínalo en la lista de Tacit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide Poolからの引き出しが届いていません。Tacitのリストから完了してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tide Pool 출금이 전달되지 않았습니다. Tacit 목록에서 완료하세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 Tide Pool 取款未送达。请在 Tacit 列表中完成"
+          }
+        }
+      }
+    },
+    "Your withdrawal landed late, so it came as the %@ pool token" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu retiro llegó tarde, así que vino como el token del fondo %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "引き出しが遅れて届いたため、%@のプールトークンで支払われました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "출금이 늦게 도착해 %@ 풀 토큰으로 지급되었습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的取款到账较晚，因此以 %@ 池代币支付"
           }
         }
       }

@@ -475,12 +475,12 @@ final class TacitAccount {
     }
 
     /// The account's PRIVATE money in dollars, what the Wallet's Private
-    /// total counts: private ETH and private TAC, and what Starfish holds. Public TAC is left out: it
+    /// total counts: private ETH and private TAC, and what Starfish and the Tide Pool hold. Public TAC is left out: it
     /// is in your co-signer's own wallet. nil when nothing held has a price.
     var privateUSD: Double? {
         let starfish = TacitStarfish.shared.countedUSD
-        guard reading != nil, usd != nil || privateTacUSD != nil || farmUSD != nil || starfish != nil else { return nil }
-        return (starfish ?? 0) + (usd ?? 0) + (privateTacUSD ?? 0) + (farmUSD ?? 0) + (reading?.defiOthers.compactMap { usd(coin: $0.name, $0.amount) }.reduce(0, +) ?? 0)
+        guard reading != nil, usd != nil || privateTacUSD != nil || farmUSD != nil || starfish != nil || TacitTide.shared.countedUSD != nil else { return nil }
+        return (starfish ?? 0) + (TacitTide.shared.countedUSD ?? 0) + (usd ?? 0) + (privateTacUSD ?? 0) + (farmUSD ?? 0) + (reading?.defiOthers.compactMap { usd(coin: $0.name, $0.amount) }.reduce(0, +) ?? 0)
     }
 
     /// A DeFi pool coin in dollars: Tacit's USD, USDC and USDT at a dollar,

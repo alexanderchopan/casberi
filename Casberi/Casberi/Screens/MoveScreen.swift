@@ -83,7 +83,7 @@ struct MoveTrayPresenter: ViewModifier {
                               YourAccountFirstOpen.walked(yours)
                               chrome.walkClosed += 1
                           }
-                          chrome.movePrivately = nil; chrome.moveAztec = nil; chrome.moveRailgun = nil; chrome.moveTacitOut = false; chrome.moveTacitIn = false; chrome.moveStarfish = nil; PrivateCompare.shared.starfish = false; chrome.moveStarfishMove = false; chrome.moveStarfishReceive = nil; chrome.moveStarfishForce = nil; chrome.moveStarfishLink = nil; chrome.moveStarfishOut = nil; chrome.moveTacitFarm = nil; chrome.movePoolsSwap = nil; chrome.moveLend = nil; chrome.moveTall = false; chrome.moveWalk = false; chrome.moveArrived = false; chrome.moveAsk = nil }) {
+                          chrome.movePrivately = nil; chrome.moveAztec = nil; chrome.moveRailgun = nil; chrome.moveTacitOut = false; chrome.moveTacitIn = false; chrome.moveStarfish = nil; PrivateCompare.shared.starfish = false; chrome.moveStarfishMove = false; chrome.moveStarfishReceive = nil; chrome.moveStarfishForce = nil; chrome.moveStarfishLink = nil; chrome.moveStarfishOut = nil; chrome.moveTideIn = nil; chrome.moveTideOut = nil; chrome.moveTacitFarm = nil; chrome.movePoolsSwap = nil; chrome.moveLend = nil; chrome.moveTall = false; chrome.moveWalk = false; chrome.moveArrived = false; chrome.moveAsk = nil }) {
             MoveTray()
                 .environment(chrome)
                 .environment(route)
@@ -117,11 +117,15 @@ struct MoveTrayPresenter: ViewModifier {
             // `-starfishOpen add|add:wstETH|move|receive|ETH|TAC|DAI`: Add to Starfish,
             // move TAC into it, or Take out of it, with `-tacitSample starfish`
             // (nothing sent on the demo).
+            // `-tideOpen in|out`: the Tide Pool's pages, TAC/ETH's.
+            if let t = UserDefaults.standard.string(forKey: "tideOpen"), !t.isEmpty {
+                if t == "in" { chrome.moveTideIn = 4 } else { chrome.moveTideOut = 4 }
+            }
             if let sf = UserDefaults.standard.string(forKey: "starfishOpen"), !sf.isEmpty {
                 if sf == "add" { chrome.moveStarfish = "ETH" }
                 else if sf.hasPrefix("add:") { chrome.moveStarfish = String(sf.dropFirst(4)) }
                 else if sf == "move" { chrome.moveStarfishMove = true }
-                else if sf == "receive" { chrome.moveStarfishReceive = "ETH" }
+                else if sf == "receive" { chrome.moveStarfishReceive = UserDefaults.standard.string(forKey: "starfishReceivePool") ?? "ETH" }
                 else if sf == "link" { chrome.moveStarfishLink = 7 }
                 else if sf == "force" { chrome.moveStarfishForce = "s-stuck" }
                 else { chrome.moveStarfishOut = sf }
@@ -377,6 +381,11 @@ struct MoveScreen: View, Equatable {
                 // Take a Starfish token out to your account.
                 StarfishTakeOutSheet(symbol: symbol, leave: { chrome.moveTray = false })
                     .transition(.opacity)
+            } else if address != nil, let slot = chrome.moveTideIn {
+                // A share of a Tide Pool pair, from Earn's Deposit.
+                TacitTideJoinSheet(slot: slot, leave: { chrome.moveTray = false }).transition(.opacity)
+            } else if address != nil, let slot = chrome.moveTideOut {
+                TacitTideLeaveSheet(slot: slot, leave: { chrome.moveTray = false }).transition(.opacity)
             } else if address != nil, let symbol = chrome.moveStarfish {
                 // Add to Starfish: from its rows, Send's To, or Earn.
                 StarfishDepositSheet(symbol: symbol, leave: { chrome.moveTray = false })

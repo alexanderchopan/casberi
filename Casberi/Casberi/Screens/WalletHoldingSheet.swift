@@ -54,6 +54,9 @@ struct WalletHolding: Identifiable, Equatable {
         case tacitSend
         /// Withdraw from a Tacit farm, by its pool's LP-share id.
         case tacitFarmWithdraw(lpAsset: String)
+        /// A Tide Pool share back as ETH, or more into its pair.
+        case tideWithdraw(slot: Int)
+        case tideDeposit(slot: Int)
         /// Add to Starfish from your account (2026-12-16): ETH, or a token
         /// bought with ETH (2026-12-17).
         case starfishAdd(symbol: String)
@@ -67,8 +70,8 @@ struct WalletHolding: Identifiable, Equatable {
         /// The page's foot: the verb alone, under the token's own name.
         var word: String {
             switch self {
-            case .lendWithdraw, .tacitFarmWithdraw: String(localized: "Withdraw")
-            case .lendDeposit: String(localized: "Deposit")
+            case .lendWithdraw, .tacitFarmWithdraw, .tideWithdraw: String(localized: "Withdraw")
+            case .lendDeposit, .tideDeposit: String(localized: "Deposit")
             case .starfishAdd: String(localized: "Add")
             case .starfishTakeOut: String(localized: "Take out")
             case .starfishMove: String(localized: "Move to Starfish")
@@ -79,8 +82,8 @@ struct WalletHolding: Identifiable, Equatable {
 
         func title(_ symbol: String) -> String {
             switch self {
-            case .lendWithdraw, .tacitFarmWithdraw: String(localized: "Withdraw \(symbol)")
-            case .lendDeposit: String(localized: "Deposit \(symbol)")
+            case .lendWithdraw, .tacitFarmWithdraw, .tideWithdraw: String(localized: "Withdraw \(symbol)")
+            case .lendDeposit, .tideDeposit: String(localized: "Deposit \(symbol)")
             case .starfishAdd: String(localized: "Add \(symbol)")
             case .starfishTakeOut: String(localized: "Take out \(symbol)")
             case .starfishMove: String(localized: "Move \(symbol) to Starfish")
@@ -92,8 +95,8 @@ struct WalletHolding: Identifiable, Equatable {
         /// The glyphs the token page wears for the same verbs.
         var icon: String {
             switch self {
-            case .lendWithdraw, .tacitFarmWithdraw, .starfishTakeOut: "arrow.down"
-            case .lendDeposit, .starfishAdd: "plus"
+            case .lendWithdraw, .tacitFarmWithdraw, .tideWithdraw, .starfishTakeOut: "arrow.down"
+            case .lendDeposit, .tideDeposit, .starfishAdd: "plus"
             case .starfishMove: "arrow.right"
             case .privateSend, .railgunSend, .aztecSend, .tacitSend: "arrow.up.right"
             case .railgunSwap, .poolsSwap: "arrow.left.arrow.right"
@@ -180,6 +183,14 @@ extension FeedScreen {
         case .tacitFarmWithdraw(let lpAsset):
             DSHaptic.selection()
             chrome.moveTacitFarm = lpAsset
+            chrome.moveTray = true
+        case .tideWithdraw(let slot):
+            DSHaptic.selection()
+            chrome.moveTideOut = slot
+            chrome.moveTray = true
+        case .tideDeposit(let slot):
+            DSHaptic.selection()
+            chrome.moveTideIn = slot
             chrome.moveTray = true
         case .starfishAdd(let symbol):
             DSHaptic.selection()

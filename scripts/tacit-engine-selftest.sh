@@ -291,6 +291,33 @@ has "$M/TacitStarfish.swift" 'guard tx.to.lowercased() == Self.landing, tx.data.
 has "$M/TacitStarfish.swift" 'escrow > 0, escrow <= Decimal(string: "0.01")!,' "a forced spend's escrow is not checked"
 has "$M/TacitStarfish.swift" "(m.reclaim != nil || StarfishSpends.has(m.id)) ? 60 : 2" "a stuck Starfish move is forgotten with the only way to its money"
 
+# The Tide Pool (2026-12-26): Tacit's contracts and relay, a withdrawal to your
+# account alone, its terms kept before the share is spent, and a look in the
+# background that never resets a deposit under way.
+TIDE="tools/tacit-engine/src/tide.js"; TM="$M/TacitTide.swift"
+has "$TIDE" "import { configureV2Wallet, v2WalletFactory } from 'tide:starfish-v2-wallet.js';" "the Tide Pool shares Starfish's wallet, and each overwrites the other's settings"
+has "$TIDE" "|| !EXIT_RELAYS.includes(lc(j.relay))" "a relay Tacit does not name could take a withdrawal"
+has "$TIDE" "if (t.kind !== KIND.eth || t.recipient !== lc(owner)) throw" "a withdrawal's box may pay someone else"
+has "$TIDE" "if (!info.exit || lc(info.recipient) !== plan.box)" "a withdrawal is not checked as going to its box"
+has "$TIDE" "if (lc(tx.to) !== f.zap || BigInt(tx.value) !== f.wei)" "a Tide Pool deposit is not the one quoted"
+for f in tideExitState tideReclaimCall tideExitHand tideInboxBox; do
+  sed -n "/^export async function $f/,/^}/p" "$TIDE" | grep -q "configure(" && fail "$f resets a Tide Pool deposit under way"
+done
+has "$TM" "guard !DemoMode.isActive, !needsEngine, !StarfishReceive.shared.isBusy else { return }" "a read drops the Tide Pool deposit on show"
+has "$TM" "guard tx.to.lowercased() == pool.zap, let value = Self.wei(tx.value), value == joining.wei," "a Tide Pool deposit is sent without its place and amount checked"
+has "$TM" "reclaim.refund.lowercased().suffix(40) == owner.lowercased().suffix(40)" "a refused Tide Pool deposit may come back to someone else"
+has "$TM" "q.terms.recipient.lowercased() == owner.lowercased(), q.terms.kind == 1," "a withdrawal is not held to your account and ETH"
+[[ "$(grep -n "moves.append(m)" "$TM" | head -1 | cut -d: -f1)" -lt "$(grep -n "tideLeaveGo()" "$TM" | head -1 | cut -d: -f1)" ]] || fail "a withdrawal leaves before its terms are kept, so its box is lost with the app"
+for z in $(sed -n '/static let pools = \[/,/^    \]/p' "$TM" | grep -oE '0x[0-9a-f]{40}'); do grep -q "$z" "$TIDE" || fail "the app and the engine name different Tide Pool contracts ($z)"; done
+hasnt "$TM" "TokenVault" "the Tide Pool keeps its key"
+# Its addresses any wallet can pay: numbered as Tacit's page does, finished only
+# back to themselves, at most what the page showed, the record kept first.
+has "$TIDE" "const MOVE_BASE = 0x54500000, INBOX = 0x10000," "the Tide Pool addresses already given out would not be found again"
+has "$TIDE" "if (quote.tip > BigInt(maxTip)) throw fail('RelayMore'" "the relay may take more of a Tide Pool payment than the page showed"
+has "$TIDE" "if (info.kind !== 'complete-box' || lc(info.refund) !== address)" "a refused Tide Pool payment may come back elsewhere"
+has "$RCV" "worth >= shown.arrives, fee <= shown.fee else" "a Tide Pool payment finishes for less than the page showed"
+[[ "$(grep -n "tide.keepPaid(id: made.id" "$RCV" | cut -d: -f1)" -lt "$(grep -n "tideInboxSend()" "$RCV" | cut -d: -f1)" ]] || fail "a Tide Pool payment leaves before its record is kept"
+
 # ── The wallet file is the pinned one, and the bundle is built from it ───────
 python3 - <<'PY' || fail "a vendored file is not the pinned file"
 import hashlib, json, sys

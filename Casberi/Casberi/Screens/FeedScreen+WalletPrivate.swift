@@ -305,6 +305,26 @@ extension FeedScreen {
                 walletTacitLine(TacitFarms.name(position.pair), held: nil, fact: Self.tacitFarmFact(position), figure: figure,
                                 holding: walletTacitFarmHolding(position, mask: mask))
             }
+            // **THE TIDE POOL:** each pair you have a share of; its page has
+            // Withdraw and Deposit.
+            ForEach(TacitTide.shared.held) { share in
+                walletTacitLine(share.name, held: TacitStarfish.amountText(share.eth, "ETH"), fact: TacitTide.shared.fact,
+                                figure: TacitTide.shared.usd(share).map { mask ?? WalletValue.exactMoney($0) },
+                                holding: walletTideHolding(share, mask: mask))
+            }
+            ForEach(TacitTide.shared.shownMoves) { m in
+                let tide = TacitTide.shared
+                let figure = m.eth > 0 ? TacitStarfish.amountText(m.eth, "ETH") : nil
+                walletTacitWaitingRow(m.kind == .join ? OnItsWay.tacitIn(id: "tide:" + m.id, title: figure ?? "ETH", usd: nil)
+                                                      : OnItsWay.tacitOut(id: "tide:" + m.id, title: figure ?? "ETH", usd: nil, collecting: false, paid: false),
+                                      line: tide.line(m), figure: figure, symbol: "ETH",
+                                      action: tide.canReclaim(m) || tide.canFinish(m) ? { Task { await tide.act(m) } } : nil)
+            }
+            if let words = TacitTide.shared.workWords {
+                Text(verbatim: words).dsText(.label15).foregroundStyle(DS.attentionInk)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .walletListRow()
+            }
             // Starfish, Tacit's second chain: read when you ask, its name the
             // fact, dated once it no longer counts (2026-12-16).
             let starfish = TacitStarfish.shared
@@ -323,7 +343,7 @@ extension FeedScreen {
                 // no read; one Starfish refused offers its way back, and TAC in
                 // a box from Tacit offers Finish.
                 ForEach(starfish.moves.filter(starfish.shown)) { m in
-                    let figure = m.kind == .paidIn ? m.ready.map { TacitStarfish.amountText($0, m.symbol) }
+                    let figure = m.kind == .paidIn ? m.ready.map { TacitStarfish.amountText($0, StarfishReceive.unit(m.symbol)) }
                         : m.kind == .combine ? nil : m.amount > 0 ? "\(TacitAccountRows.amount(m.amount)) \(m.symbol)" : nil
                     let item = m.kind == .add || m.kind == .tacIn || m.kind == .paidIn
                         ? OnItsWay.tacitIn(id: "starfish:" + m.id, title: figure ?? m.symbol, usd: nil)
@@ -498,6 +518,16 @@ extension FeedScreen {
                              figure: usd.map { mask ?? WalletValue.exactMoney($0) } ?? name,
                              usd: mask == nil ? usd : nil, line: String(localized: "Ethereum · Tacit farm"),
                              verbs: [.tacitFarmWithdraw(lpAsset: position.lpAsset)])
+    }
+
+    /// A Tide Pool share's page.
+    func walletTideHolding(_ share: TacitTide.Share, mask: String?) -> WalletHolding {
+        let usd = TacitTide.shared.usd(share)
+        let worth = TacitStarfish.amountText(share.eth, "ETH")
+        return WalletHolding(id: "tacit:tide:\(share.slot)", symbol: share.name,
+                             figure: usd.map { mask ?? WalletValue.exactMoney($0) } ?? worth,
+                             usd: mask == nil ? usd : nil, line: String(localized: "Ethereum · Tide Pool"),
+                             verbs: [.tideWithdraw(slot: share.slot), .tideDeposit(slot: share.slot)])
     }
 
     /// Tacit's one status line: a warning in the attention ink,
@@ -1106,11 +1136,19 @@ struct WalletLedgerWords: View {
         }
     }
 
-    /// A short fact steps down before it wraps ("Farm · earned 3.42 TAC").
+    /// A short fact keeps to one line where it fits ("Farm · earned 3.42
+    /// TAC"), and wraps where it doesn't: never cut.
     private func stacked(_ fact: String, whole: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             nameText
-            factText(fact).lineLimit(whole ? 1 : 2).minimumScaleFactor(whole ? 0.8 : 1)
+            if whole {
+                ViewThatFits(in: .horizontal) {
+                    factText(fact).lineLimit(1)
+                    factText(fact).lineLimit(2)
+                }
+            } else {
+                factText(fact).lineLimit(2)
+            }
         }
     }
 
