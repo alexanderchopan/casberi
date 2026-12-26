@@ -148,12 +148,13 @@ extension FeedScreen {
         .padding(.horizontal, DS.Space.s4)
         .padding(.top, HomeLensStack.headAir)
         // Under the last card, the money card's own grey, empty (`HomePlaceBand.foot`).
-        .padding(.bottom, lensOn && homePlated ? HomePlaceBand.foot : DS.Space.s2)
+        // All's lip holds its door, so it draws its own (`homeAllLip`).
+        .padding(.bottom, !(lensOn && homePlated) ? DS.Space.s2 : lens == .all ? 0 : HomePlaceBand.foot)
         .frame(maxWidth: .infinity, alignment: .leading)
         // Its own height whatever the row offers: offered less, the rows'
         // room gave way and the cards ran down into the foot.
         .fixedSize(horizontal: false, vertical: true)
-        // Private's cards stand in the pocket; the other views' rows lie on the card.
+        // Private's and Public's cards stand in the pocket; All's lip is its own.
         .cardPocketLip(on: lensOn && homePlated && lens != .all)
         // A view's card carries what is on it (`HomeLensRide`); one view has its own.
         .background(lensOn ? HomeLensStack.front : HomeSlipPaper.fill, in: shape)
@@ -197,22 +198,24 @@ extension FeedScreen {
         let list = HomeHoldingsCard(lines: lines, view: lens, plain: true) {
             switch lens {
             case .all:
-                let all = VStack(spacing: 0) {
-                    homeAllRows(assets, opens: opens, tokens: tokens, shown: rows.shown, apps: apps, leads: leads,
-                                extras: extras, mask: mask)
-                }
-                // A short list takes the card's height in its own air.
-                .environment(\.homeHoldingTall, fold.more ? 1
-                    : HoldingsAssets.placePitch(rows.lines, lines: lines, line: 1, tallest: HomeHoldingPitch.tallest))
+                let list = homeAllRows(assets, opens: opens, tokens: tokens, shown: rows.shown, apps: apps, leads: leads,
+                                       extras: extras, mask: mask)
+                let door = homeAllDoor(assets, shown: rows.shown, apps: apps, leads: leads, extras: extras, mask: mask)
                 if lensOn {
-                    // On the money card's own grey, as Public's networks are
-                    // (owner, 2026-12-23, of a lighter card behind them: "All
-                    // looks weird"), where Private's cards stand and as tall.
-                    all.padding(.horizontal, DS.Space.s4)
-                        .padding(.bottom, HomePlaceBand.run)
-                        .homePlaceCards()
+                    // The door stands on the lip, so the rows share its height
+                    // among them, open or shut: nothing over a list moves as
+                    // it opens.
+                    let doored = rows.lines > rows.shown + (leads ? 1 : 0)
+                    VStack(spacing: 0) {
+                        VStack(spacing: 0) { list }
+                            .environment(\.homeHoldingTall,
+                                         HoldingsAssets.placePitch(rows.lines - (doored ? 1 : 0), lines: lines, line: 1,
+                                                                   tallest: HomeHoldingPitch.tallest))
+                            .homeAllWell()
+                        homeAllLip { door }
+                    }
                 } else {
-                    all
+                    VStack(spacing: 0) { list; door }
                 }
             case .privately:
                 homeRestoring
@@ -362,6 +365,7 @@ extension FeedScreen {
                 VStack(spacing: 0) {
                     ForEach(holders) { holder in homeLinkedAccountRow(holder, mask: mask) }
                 }
+                .environment(\.homeHoldingTall, 1)
                 .transition(.homeHoldingOpens)
             }
         }
@@ -403,11 +407,23 @@ extension FeedScreen {
                     }
                 }
                 .padding(.top, extras.isEmpty ? 0 : DS.Space.s2)
-                HomeHoldingLine(name: String(localized: "Less"), nameInk: DS.textSecondary, quiet: true,
-                                act: { withAnimation(DS.Motion.standard) { fold.toggleMore() } })
             }
             .geometryGroup()
             .transition(.homeHoldingOpens)
+        }
+    }
+
+    /// The way to the rest of All's list, and back: "8 more", then "Less". It
+    /// is not a thing you hold, so it stands under the list, never in it.
+    @ViewBuilder
+    private func homeAllDoor(_ assets: [HoldingsAssets.Asset], shown: Int, apps: [HomePlace], leads: Bool,
+                             extras: [HomeHoldingExtra], mask: String?) -> some View {
+        let fold = HoldingsFold.shared
+        let rest = Array(assets.dropFirst(shown))
+        if fold.more {
+            HomeHoldingLine(name: String(localized: "Less"), nameInk: DS.textSecondary, quiet: true,
+                            act: { withAnimation(DS.Motion.standard) { fold.toggleMore() } })
+                .transition(.homeHoldingRows)
         } else if !rest.isEmpty || !extras.isEmpty || (!apps.isEmpty && !leads) {
             // Linked money this list does not show is in its figure, so the
             // rows still come to the balance.
@@ -421,9 +437,21 @@ extension FeedScreen {
                             act: { withAnimation(DS.Motion.standard) { fold.toggleMore() } }) {
                 HomeMarkCluster(marks: rest.map(\.symbol), tokens: true)
             }
-            // Gone at once, and back once the rows it stands for are shut.
-            .transition(.asymmetric(insertion: .opacity.animation(DS.Motion.swap.delay(DS.Motion.duration)), removal: .homeHoldingGone))
+            // Its words change where it stands; the lip under it travels.
+            .transition(.homeHoldingRows)
         }
+    }
+
+    /// The money card's grey under All's well, its door on it: as tall as the
+    /// empty lip under Private's cards, and it travels as the list opens.
+    private func homeAllLip<Door: View>(@ViewBuilder _ door: () -> Door) -> some View {
+        VStack(spacing: 0) { door() }
+            .padding(.horizontal, HomePlaceBand.inset + DS.Space.s4)
+            .frame(maxWidth: .infinity, minHeight: HomePlaceBand.foot)
+            .background { CardPocketLip(fill: HomeLensStack.front) }
+            .padding(.horizontal, -DS.Space.s4)
+            .geometryGroup()
+            .zIndex(1)
     }
 
     private func homeTokenRows(_ list: ArraySlice<HoldingsAssets.Asset>, opens: [String: () -> Void],
@@ -685,9 +713,28 @@ extension View {
     /// What opened under a row: stepped in to its names' column.
     func homeHoldingNest() -> some View {
         environment(\.walletNested, true)
+            // What a row opens into keeps the even row, however tall it stands.
+            .environment(\.homeHoldingTall, 1)
             .padding(.leading, DS.Mark.row + HomeHoldingLine<EmptyView>.gap)
             .padding(.bottom, DS.Space.s2)
             .transition(.homeHoldingOpens)
+    }
+
+    /// **WHAT YOU HOLD LOOSE LIES IN THE POCKET (owner, canvas "Home's All
+    /// card, with depth", B2).** Private's and Public's pockets hold cards;
+    /// All's tokens are not cards, and on the card's own grey they were the
+    /// one flat list of the three. The pocket opens where Private's cards
+    /// stand and as tall, so a pick changes what is in it and never the card.
+    /// The balance is said on the face, so it stays out.
+    func homeAllWell() -> some View {
+        padding(.horizontal, DS.Space.s4)
+            .padding(.vertical, HomePlaceBand.run / 2)
+            .background {
+                // Its rim's shade, seen in light: the floor is black in dark.
+                HomePlaceBand.shape.fill(HomePlaceBand.well.shadow(.inner(color: DS.cardShadow, radius: CardThickness.shade,
+                                                                          y: -CardThickness.shadeRise)))
+            }
+            .homePlaceCards()
     }
 
     /// **HOME READS WHAT ITS CARD LISTS.** The private places, their prices,
