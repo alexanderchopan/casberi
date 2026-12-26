@@ -109,3 +109,56 @@ enum RailgunRouting {
         return amount <= a && fee <= (spendable[feeToken.lowercased()] ?? 0)
     }
 }
+
+/// What a failure of Railgun's engine means for the move that met it. Pure,
+/// so `scripts/railgun-selftest.sh` holds it.
+enum RailgunTrouble: Equatable {
+    /// Tor never connected.
+    case noTor
+    /// Its page was ended, or never loaded: iOS reclaims the memory.
+    case stopped
+    /// The node, the indexer or the screening node gave no answer in time.
+    case noAnswer
+    /// The engine answered, with an error of its own.
+    case refused
+
+    /// Errors asking again cannot change, and a broadcast's, which may
+    /// already be out: never run twice.
+    static let settled: Set<String> = ["NotForSafe", "NotPrivateAddress", "NotReturnable", "NotRailgun", "NoMethod",
+                                       "BroadcastRefused", "BroadcastUnconfirmed"]
+
+    /// Whether everything before the send may be run once more.
+    static func passes(name: String) -> Bool { !settled.contains(name) }
+
+    /// The error's name when the page ended under `method`. A broadcast in
+    /// flight may have reached its broadcaster, so that one is unconfirmed,
+    /// never "nothing was sent".
+    static func ended(under method: String) -> String {
+        method.hasPrefix("broadcast") && method != "broadcasters" ? "BroadcastUnconfirmed" : "PageEnded"
+    }
+
+    static func of(name: String, message: String) -> RailgunTrouble {
+        switch name {
+        case "NoTor": return .noTor
+        case "PageEnded", "Stopped", "NotReady", "BadReply": return .stopped
+        default: break
+        }
+        let said = message.lowercased()
+        let silent = ["failed to fetch", "timed out", "timeout", "block number from", "no answer from", "network error",
+                      "could not download", "no indexer record"]
+        return silent.contains(where: said.contains) ? .noAnswer : .refused
+    }
+
+    /// **A SMALL READ GIVES UP ON A DEAD CIRCUIT SOONER THAN THE SDK GIVES UP
+    /// ON US.** Opening the wallet asks the node its block, and Railgun's
+    /// SDK waits 60 s for it. A request here held one circuit 120 s before it
+    /// tried another, so a single stalled circuit failed the open, and the
+    /// send with it. These answers take 1 to 9 s through Tor: 20 s a circuit
+    /// leaves time for a second. Logs, estimates and files keep the long wait.
+    static let smallReadWait: TimeInterval = 20
+    static func wait(methods: [String]) -> TimeInterval? {
+        let small: Set<String> = ["eth_blockNumber", "eth_chainId", "net_version", "eth_call", "eth_gasPrice",
+                                  "eth_feeHistory", "eth_maxPriorityFeePerGas", "eth_getBlockByNumber"]
+        return !methods.isEmpty && methods.allSatisfy(small.contains) ? smallReadWait : nil
+    }
+}

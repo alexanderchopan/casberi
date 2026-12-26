@@ -1,5 +1,7 @@
 import SwiftUI
 import SwiftData
+import CryptoKit
+import LocalAuthentication
 
 /// **YOUR PRIVATE BALANCE ON ETHEREUM, FOR EVERY OTHER TOKEN.** The sentence Move draws when the token is neither ETH nor USDC:
 /// Railgun holds it, and the person never chose that.
@@ -1124,6 +1126,19 @@ final class RailgunMove {
         }
         if error is URLError {
             return String(localized: "Ethereum could not be reached")
+        }
+        // A signature your account's key did not make.
+        if error is YourAccountKey.Failure || error is LAError || error is CryptoKitError {
+            return String(localized: "Face ID did not sign it. Nothing was sent.")
+        }
+        // What the engine met, told apart: only silence is "did not answer".
+        if let failure = error as? RailgunEngineWire.Failure {
+            return switch RailgunTrouble.of(name: failure.name, message: failure.message) {
+            case .noTor: String(localized: "Tor did not connect. Nothing was sent.")
+            case .stopped: String(localized: "iOS stopped Railgun partway. Nothing was sent.")
+            case .noAnswer: String(localized: "Railgun did not answer. Nothing was sent.")
+            case .refused: String(localized: "Railgun could not prepare this. Nothing was sent.")
+            }
         }
         return switch error as? RailgunPocket.Failure {
         case .untrusted?: String(localized: "Railgun's records did not check out. Nothing was sent.")

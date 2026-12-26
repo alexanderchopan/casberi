@@ -94,6 +94,19 @@ check(!RailgunRouting.allowsSocket(URL(string: "wss://evilrootedinprivacy.com:80
 check(!RailgunRouting.allowsSocket(URL(string: "ws://relay-a.rootedinprivacy.com:8000/")!, declared: relays), "a plain ws socket never opens")
 check(!RailgunRouting.allowsSocket(URL(string: "wss://relay-a.rootedinprivacy.com:9000/")!, declared: relays), "another port never opens")
 check(!RailgunRouting.allowsSocket(URL(string: "wss://node-01.waku.org:8000/")!, declared: relays), "a peer Waku found elsewhere never opens")
+// What a failure means, and what may run twice.
+check(RailgunTrouble.of(name: "Error", message: "Failed to get block number from default provider when loading network — Timed out waiting for default RPC provider to connect.") == .noAnswer, "a silent node is no answer")
+check(RailgunTrouble.of(name: "TypeError", message: "Failed to fetch (no answer from rpc.mevblocker.io)") == .noAnswer, "a request Tor could not carry is no answer")
+check(RailgunTrouble.of(name: "PageEnded", message: "WKError 2") == .stopped, "a page iOS ended is never Railgun not answering")
+check(RailgunTrouble.of(name: "NoTor", message: "Tor did not connect") == .noTor, "no Tor says Tor")
+check(RailgunTrouble.of(name: "Error", message: "RAILGUN balance too low for 0xc02a") == .refused, "the engine's own refusal is not silence")
+check(RailgunTrouble.passes(name: "Error") && RailgunTrouble.passes(name: "PageEnded") && RailgunTrouble.passes(name: "NoTor"), "what passes is run once more")
+check(!RailgunTrouble.passes(name: "BroadcastUnconfirmed") && !RailgunTrouble.passes(name: "BroadcastRefused") && !RailgunTrouble.passes(name: "NotForSafe"), "a broadcast and a settled refusal are never run twice")
+for m in ["broadcastSend", "broadcastSwap", "broadcastTransfer"] { check(RailgunTrouble.ended(under: m) == "BroadcastUnconfirmed", "a page that ended under \(m) is unconfirmed, never nothing sent") }
+check(RailgunTrouble.ended(under: "sync") == "PageEnded" && RailgunTrouble.ended(under: "broadcasters") == "PageEnded", "a page that ended under a read sent nothing")
+check((RailgunTrouble.wait(methods: ["eth_blockNumber"]) ?? 999) * 2 < 60, "two circuits are tried inside the SDK's 60 s for the node's block")
+check(RailgunTrouble.wait(methods: ["eth_call", "eth_call"]) != nil, "a batch of small reads gives up as soon")
+check(RailgunTrouble.wait(methods: ["eth_getLogs"]) == nil && RailgunTrouble.wait(methods: ["eth_call", "eth_getLogs"]) == nil && RailgunTrouble.wait(methods: []) == nil, "logs and files keep the long wait")
 exit(bad == 0 ? 0 : 1)
 SWIFT
 if ! xcrun swiftc -O -o "$TMP/rule" "$ROUTE" "$TMP/main.swift" 2> "$TMP/err"; then
@@ -103,6 +116,10 @@ fi
 
 echo "railgun-selftest: the wiring"
 use "$POCKET" 'u.tx.to.lowercased() == proxy, u.type != 4, u.delegate == nil' "a Safe unshield is the proxy's plain call, never type 4"
+use "$POCKET" 'let u = try await ready(reason: String(localized: "Send from Railgun"), unlocked: unlocked)' "a send's open, sync and proof run once more when they fail, Face ID asked once"
+use "$POCKET" 'openOnce(reason: first ? reason : nil)' "the second run never asks Face ID again"
+use "Casberi/Casberi/Model/RailgunEngine.swift" 'IngestSupport.$torWait.withValue(wait) { await Self.send(request) }' "a small read leaves a dead circuit before the SDK gives up"
+use "Casberi/Casberi/Model/RailgunEngine.swift" 'guard await TorClient.shared.session(isolation: node) != nil else {' "Tor is up before the SDK's clock starts"
 use "$POCKET" 'prepareUnshield(token: token, amount: hexAmount, to: to, forSafe: true)' "the unshield is prepared for a Safe"
 use "$POCKET" 'approve.data.lowercased() == approveCall(amount: hexAmount)' "a shield asks the exact approval and nothing more"
 use "$ENGINE" 'casberi railgun shield v1' "the shield key is derived from Casberi's own string"

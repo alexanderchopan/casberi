@@ -201,10 +201,18 @@ final class RailgunEngine: NSObject {
                                                   as type: Value.Type) async throws -> Value {
         try await start()
         guard let webView else { throw Wire.Failure(name: "Stopped", message: "engine stopped") }
-        let reply = try await webView.callAsyncJavaScript(
-            "return await casberiRailgun.call(method, params)",
-            arguments: ["method": method.rawValue, "params": try Wire.encode(params)],
-            in: nil, contentWorld: .page)
+        let sent = try Wire.encode(params)
+        let reply: Any?
+        do {
+            reply = try await webView.callAsyncJavaScript(
+                "return await casberiRailgun.call(method, params)",
+                arguments: ["method": method.rawValue, "params": sent],
+                in: nil, contentWorld: .page)
+        } catch {
+            // The script answers its own errors in the envelope, so one from
+            // WebKit is the page ending under the call.
+            throw Wire.Failure(name: RailgunTrouble.ended(under: method.rawValue), message: String(describing: error))
+        }
         guard let json = reply as? String else {
             throw Wire.Failure(name: "BadReply", message: "not a string")
         }
@@ -219,6 +227,15 @@ final class RailgunEngine: NSObject {
     /// a mnemonic the page makes a random wallet and keeps nothing.
     func open(mnemonic: String? = nil, entropy: String? = nil, encryptionKey: String? = nil, walletID: String? = nil,
               creationBlock: Int? = nil, persist: Bool = true) async throws -> Wire.Opened {
+        // Tor up before the page asks: the SDK's 60 s for the node's block
+        // starts with the ask, and Tor's own connect ate most of it.
+        if !isOpen, TorRoute.available {
+            try await start()
+            let node = URL(string: PrivacyNetwork.ethereum.rpcUrl)?.host ?? ""
+            guard await TorClient.shared.session(isolation: node) != nil else {
+                throw Wire.Failure(name: "NoTor", message: "Tor did not connect")
+            }
+        }
         let opened = try await call(.open, Wire.Open(mnemonic: mnemonic, entropy: entropy, encryptionKey: encryptionKey, walletID: walletID,
                                                       rpcUrl: PrivacyNetwork.ethereum.rpcUrl, creationBlock: creationBlock,
                                                       persist: persist),
@@ -608,15 +625,16 @@ private final class RailgunEngineNet: NSObject, WKScriptMessageHandlerWithReply 
         if let text = body["body"] as? String, request.httpMethod != "GET" { request.httpBody = Data(text.utf8) }
         // A proving file is tens of megabytes from an IPFS gateway.
         request.timeoutInterval = 120
-        #if DEBUG
         let rpcMethods = PrivacyEngineWire.rpcMethods(body["body"] as? String)
+        let wait = RailgunTrouble.wait(methods: rpcMethods)
+        #if DEBUG
         let what = rpcMethods.isEmpty ? url.path : rpcMethods.joined(separator: ",")
         let tor: Bool = if case .tor = TorRoute.way(for: request, service: RailgunEngine.service(for: request)) { true } else { false }
         let began = Date()
         NSLog("railgunEngine| net > | %@ | %@%@", url.host ?? "?", String(what.prefix(80)), tor ? " | tor" : "")
         #endif
         Task { @MainActor in
-            let answer = await Self.send(request)
+            let answer = await IngestSupport.$torWait.withValue(wait) { await Self.send(request) }
             #if DEBUG
             NSLog("railgunEngine| net < | %@ | %@ | %d ms | %@", url.host ?? "?", String(what.prefix(80)),
                   Int(Date().timeIntervalSince(began) * 1000),

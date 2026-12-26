@@ -112,10 +112,41 @@ enum RailgunPocket {
         return UserDefaults.standard.string(forKey: walletKey(id)) != nil || !PrivateRootKey.madeHere(id)
     }
 
+    /// **WHAT COMES BEFORE A SEND IS RUN ONCE MORE.** Opening, the sync and
+    /// the proof send nothing, and what fails in them passes: a Tor circuit
+    /// that stalls, a node that is silent, a page iOS ended for its memory
+    /// (the wallet went with it, so the whole of `work` runs again, never
+    /// the last step alone). Said as a failure only when it fails twice.
+    /// `work` is told whether it is the first run: Face ID is asked once.
+    /// A signature or a send never goes inside.
+    private static func twice<T>(_ work: (_ first: Bool) async throws -> T) async throws -> T {
+        do { return try await work(true) } catch let failure as RailgunEngineWire.Failure
+            where RailgunTrouble.passes(name: failure.name) && !Task.isCancelled {
+            NSLog("railgunPocket| once more | %@", failure.name)
+            return try await work(false)
+        }
+    }
+
     /// Opens your wallet in the engine, made from root `id`. `reason` asks
     /// for the device owner first (what spends); nil only reads.
     @discardableResult
     static func open(reason: String?) async throws -> RailgunEngineWire.Opened {
+        try await twice { first in try await openOnce(reason: first ? reason : nil) }
+    }
+
+    /// The wallet open and synced, every root checked, then `work` on it:
+    /// what a quote reads and a send is proved from.
+    private static func ready<T>(reason: String? = nil, unlocked: @MainActor () -> Void = {},
+                                 _ work: (RailgunEngineWire.Opened, RailgunEngineWire.Synced) async throws -> T) async throws -> T {
+        var said = false
+        return try await twice { first in
+            let opened = try await openOnce(reason: first ? reason : nil)
+            if !said { said = true; unlocked() }
+            return try await work(opened, try await sync())
+        }
+    }
+
+    private static func openOnce(reason: String?) async throws -> RailgunEngineWire.Opened {
         guard YourAccountKey.address != nil else { throw Failure.noAccount }
         let id = try PrivateRootKey.ensure()
         if let reason { try await PrivateRootKey.unlock(reason: reason) }
@@ -285,13 +316,12 @@ enum RailgunPocket {
                      stage: @escaping @Sendable (YourAccountChain.Stage) async -> Void) async throws -> String? {
         guard !feedsPrivacyPools(to) else { throw Failure.toPrivacyPools }
         guard PrivateMoney.isAddress(to), let hexAmount = PrivateMoney.hex(amount) else { throw Failure.notWritten }
-        try await open(reason: String(localized: "Send from Railgun"))
-        unlocked()
-        let synced = try await sync()
-        guard let held = synced.balances.first(where: { $0.token.lowercased() == token.lowercased() }),
-              let spendable = Decimal(string: PrivateMoney.decimal(hex: held.spendable)),
-              let wanted = Decimal(string: amount), wanted <= spendable, wanted > 0 else { throw Failure.nothingSpendable }
-        let u = try await RailgunEngine.shared.prepareUnshield(token: token, amount: hexAmount, to: to, forSafe: true)
+        let u = try await ready(reason: String(localized: "Send from Railgun"), unlocked: unlocked) { _, synced in
+            guard let held = synced.balances.first(where: { $0.token.lowercased() == token.lowercased() }),
+                  let spendable = Decimal(string: PrivateMoney.decimal(hex: held.spendable)),
+                  let wanted = Decimal(string: amount), wanted <= spendable, wanted > 0 else { throw Failure.nothingSpendable }
+            return try await RailgunEngine.shared.prepareUnshield(token: token, amount: hexAmount, to: to, forSafe: true)
+        }
         guard u.tx.to.lowercased() == proxy, u.type != 4, u.delegate == nil, u.to.lowercased() == to.lowercased() else {
             throw Failure.notRailgun
         }
@@ -318,11 +348,11 @@ enum RailgunPocket {
     /// is the user's.
     static func takeBack(txid: String, stage: @escaping @Sendable (YourAccountChain.Stage) async -> Void) async throws -> String? {
         guard let account = YourAccountKey.address?.lowercased() else { throw Failure.noAccount }
-        try await open(reason: String(localized: "Take it back"))
-        _ = try await sync()
         var prepared: RailgunEngineWire.PreparedReturn
         do {
-            prepared = try await RailgunEngine.shared.prepareReturn(txid: txid)
+            prepared = try await ready(reason: String(localized: "Take it back")) { _, _ in
+                try await RailgunEngine.shared.prepareReturn(txid: txid)
+            }
         } catch let f as RailgunEngineWire.Failure where f.name == "NotReturnable" {
             throw Failure.notReturnable
         }
@@ -365,8 +395,7 @@ enum RailgunPocket {
         guard !feedsPrivacyPools(to) else { throw Failure.toPrivacyPools }
         guard PrivateMoney.isAddress(to), let hexAmount = PrivateMoney.hex(amount),
               let wanted = Decimal(string: amount), wanted > 0 else { throw Failure.notWritten }
-        try await open(reason: nil)
-        let synced = try await sync()
+        let synced = try await ready { _, synced in synced }
         var spendable: [String: Decimal] = [:]
         for b in synced.balances {
             spendable[b.token.lowercased()] = Decimal(string: PrivateMoney.decimal(hex: b.spendable)) ?? 0
@@ -570,12 +599,12 @@ enum RailgunPocket {
             guard try await FreshSigner.landed(tx, on: network) else { throw Failure.gasOnItsWay }
         }
         stage(String(localized: "Proving on this iPhone…"))
-        try await open(reason: nil)
-        let synced = try await sync()
-        guard let have = synced.balances.first(where: { $0.token.lowercased() == token.lowercased() }),
-              let spendable = Decimal(string: PrivateMoney.decimal(hex: have.spendable)),
-              let wanted = Decimal(string: amount), wanted > 0, wanted <= spendable else { throw Failure.nothingSpendable }
-        let u = try await RailgunEngine.shared.prepareUnshield(token: token, amount: hexAmount, to: to, forSafe: true)
+        let u = try await ready { _, synced in
+            guard let have = synced.balances.first(where: { $0.token.lowercased() == token.lowercased() }),
+                  let spendable = Decimal(string: PrivateMoney.decimal(hex: have.spendable)),
+                  let wanted = Decimal(string: amount), wanted > 0, wanted <= spendable else { throw Failure.nothingSpendable }
+            return try await RailgunEngine.shared.prepareUnshield(token: token, amount: hexAmount, to: to, forSafe: true)
+        }
         guard u.tx.to.lowercased() == proxy, u.type != 4, u.delegate == nil, u.to.lowercased() == to.lowercased(),
               u.tx.data.lowercased().hasPrefix(FreshTx.railgunTransact), PrivateMoney.decimal(hex: u.tx.value) == "0" else {
             throw Failure.notRailgun
@@ -647,9 +676,8 @@ enum RailgunPocket {
     static func quoteSwap(sell: YourAccountOp.Token, buy: YourAccountOp.Token, amount: String) async throws -> SwapPlan {
         guard let sellToken = sell.contract?.lowercased(), let buyToken = buy.contract?.lowercased(), sellToken != buyToken,
               let wanted = Decimal(string: amount), wanted > 0, let hexAmount = PrivateMoney.hex(amount) else { throw Failure.notWritten }
-        let opened = try await open(reason: nil)
+        let (opened, synced) = try await ready { opened, synced in (opened, synced) }
         guard let adapter = opened.relayAdapt?.lowercased(), PrivateMoney.isAddress(adapter) else { throw Failure.notRailgun }
-        let synced = try await sync()
         var spendable: [String: Decimal] = [:]
         for b in synced.balances { spendable[b.token.lowercased()] = Decimal(string: PrivateMoney.decimal(hex: b.spendable)) ?? 0 }
         guard wanted <= spendable[sellToken] ?? 0 else { throw Failure.nothingSpendable }
