@@ -26,16 +26,17 @@ struct TacitFarmOutSheet: View {
     private var coins: [String] { pair.split(separator: "/").map(String.init) }
 
     var body: some View {
-        MoveReceiptDeck(title: String(localized: "Withdraw"), inTray: true, backDisabled: out.inFlight, paper: !working, back: {
+        MoveReceiptDeck(title: String(localized: "Withdraw"), inTray: true, backDisabled: out.inFlight, paper: true,
+                        stamp: working && out.step == .done ? String(localized: "Withdrawn") : nil, back: {
             withAnimation(DS.Motion.standard) { moveBack?() ?? leave() }
         }, header: header, lines: {
             // **THE LINES STAND WHILE IT GOES, AS EVERY PRIVATE SEND'S
             // (2026-12-12, user: "tacit should be the same as every other").**
-            if !working || out.inFlight { MoveReceiptSteps(steps: deckSteps, disabled: out.inFlight) }
+            MoveReceiptSteps(steps: deckSteps, disabled: working)
         }, content: {
             Group {
                 if working {
-                    MoveDeckStatus(linesStand: out.inFlight, sentence: { MovePhrase(sentenceWords) }) {
+                    MoveDeckStatus(linesStand: true, sentence: { MovePhrase(sentenceWords) }) {
                         if let run = stepsRun { PrivateStepRows(run: run).transition(.opacity) }
                         finish
                     }
@@ -70,13 +71,14 @@ struct TacitFarmOutSheet: View {
         let usd = position.flatMap { account.farmUSD($0) }
         return [
             MoveDeckStep(id: "from", word: String(localized: "From"), answered: true,
-                         value: String(localized: "\(pair) farm"), mark: MoveRowMark(token: coins.first ?? "TAC"), fixed: true) {},
+                         value: String(localized: "\(pair) farm"), mark: MoveRowMark(token: coins.isEmpty ? "TAC" : pair), fixed: true) {},
             // It comes back private in Tacit: the well's second side, so the
             // page is bubbles as every Move page is (2026-12-11, owner).
             MoveDeckStep(id: "to", word: String(localized: "To"), answered: true, value: "Tacit", fixed: true) {},
             MoveDeckStep(id: "amount", word: String(localized: "Amount"), answered: true,
                          value: usd.map { String(localized: "All · \(MoveSentence.money($0, whole: false))") } ?? String(localized: "All"),
-                         fixed: true) {},
+                         fixed: true,
+                         slip: usd.map { .init(lead: MoveSentence.money($0), sub: String(localized: "All")) }) {},
         ]
     }
 

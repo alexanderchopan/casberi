@@ -36,7 +36,8 @@ struct TacitFarmJoinSheet: View {
     private var cost: Int { Int((quote?.cost ?? 0).rounded()) }
 
     var body: some View {
-        MoveReceiptDeck(title: String(localized: "Deposit"), inTray: true, backDisabled: join.busy, paper: !keys && !join.busy && !amount.isEmpty, back: close,
+        MoveReceiptDeck(title: String(localized: "Deposit"), inTray: true, backDisabled: join.busy, paper: !keys && !amount.isEmpty,
+                        stamp: join.step == .done ? String(localized: "Deposited") : nil, back: close,
                         header: header, lines: {
             // **THE LINES STAND WHILE IT GOES, AS EVERY PRIVATE SEND'S
             // (2026-12-12, user: "tacit should be the same as every other").**
@@ -109,7 +110,7 @@ struct TacitFarmJoinSheet: View {
                              }
                          }),
                          fieldNote: MoveFieldNote.against(typed: amount, have: TacitShieldSheet.maxText(have), symbol: "ETH"),
-                         warn: quote?.over == true) {
+                         warn: quote?.over == true, slip: .tokens(amount, "ETH", price: ethPrice)) {
                 DSHaptic.selection()
                 withAnimation(DS.Motion.standard) { keys.toggle() }
             },

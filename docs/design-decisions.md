@@ -384,7 +384,7 @@ lookup page (Places, Fees, Linked, Subscriptions) has none.
    bubble is, with Private and Public as words on the page over them.
    **Send's and Swap's lists are Home's place cards instead** (owner,
    2026-12-25: "instead of using lenses we just use the cards in the
-   scrollable area"): `MovePlaceCards`, private places stacked, Safe last, one
+   scrollable area"): `MovePlaceCards`, private places stacked under the word Private, Safe on its own under Public, one
    place open at a time and none until you tap or have picked. A search in To
    stays a plain list. Declined on the way: the whole wallet on these pages,
    with Public, All and Private behind it or From and To in its head. A wallet

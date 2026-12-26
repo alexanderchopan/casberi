@@ -166,6 +166,8 @@ final class RailgunMove {
     /// A private swap's: what it buys, and its plan once priced.
     var buy: Buy?
     private(set) var swapPlan: RailgunPocket.SwapPlan?
+    /// The plan it was signed on, which the slip keeps to the end.
+    private var sentPlan: RailgunPocket.SwapPlan?
     /// The demo's swap: what comes back, priced off its own numbers.
     private(set) var demoBack: String?
     /// What For offers: every listed token but the one sold.
@@ -174,7 +176,7 @@ final class RailgunMove {
     var getsWords: String? {
         guard let buy else { return nil }
         if let demoBack { return "≈ \(demoBack) \(buy.symbol)" }
-        guard let plan = swapPlan else { return nil }
+        guard let plan = swapPlan ?? sentPlan else { return nil }
         return "≈ \(RailgunHoldings.figure(plan.buyBack, decimals: buy.decimals)) \(buy.symbol)"
     }
     /// The fee token's symbol and decimals, for the line.
@@ -306,6 +308,7 @@ final class RailgunMove {
         quoteTask?.cancel()
         quote = nil
         swapPlan = nil
+        sentPlan = nil
         transferPlan = nil
         demoBack = nil
         switch stage {
@@ -489,6 +492,7 @@ final class RailgunMove {
     private func requoteSwap() async {
         guard let picked, let buy else { return }
         swapPlan = nil
+        sentPlan = nil
         demoBack = nil
         viaFresh = false
         stage = .quoting
@@ -533,6 +537,7 @@ final class RailgunMove {
                 }
             }
             viaFresh = plan.broadcast == nil
+            sentPlan = nil
             swapPlan = plan
             stage = !viaFresh && feeToken == nil ? .failed(String(localized: "Railgun did not answer. Nothing was sent.")) : .ready
         } catch {
@@ -919,6 +924,7 @@ final class RailgunMove {
                 guard let plan = swapPlan else { return }
                 stage = .working(String(localized: "Confirm with Face ID"))
                 let hash = try await RailgunPocket.swap(plan, unlocked: { [weak self] in self?.started(Self.swapStepsPlan, away: true) })
+                sentPlan = plan
                 swapPlan = nil
                 try await Self.mined(hash)
                 finishSteps()
@@ -1532,12 +1538,7 @@ struct MoveRailgunSentence<Head: View>: View {
         // **NOTHING THE SENTENCE SAYS:** where it goes and comes
         // from are the sentence's words, and the token's chip names Ethereum
         // ("DAI · Ethereum"), so no Network row repeats it.
-        // What comes back, after Railgun's two fees.
-        if move.mode == .swap, let gets = move.getsWords {
-            // "about 0.000393 WBTC": its last word is the token.
-            let token = gets.split(separator: " ").last.map(String.init)
-            out.insert(.init(name: String(localized: "You get"), value: gets, lead: token.map { .token($0) } ?? .none), at: 0)
-        }
+        // What a swap gets back, after Railgun's two fees, leads the slip.
         // "Through Railgun" is the sentence's own word now.
         // Who sends it is a privacy fact, so it is a line of its own, never
         // the first half of the gas's.
@@ -1728,14 +1729,15 @@ struct MoveRailgunSentence<Head: View>: View {
     /// **RAILGUN'S DECK (as Earn's).**
     private var deck: some View {
         MoveReceiptDeck(title: makesPrivate ? MakePrivateChat.title : move.mode == .swap ? String(localized: "Swap") : String(localized: "Send"),
-                        inTray: inTray, backDisabled: move.acting, paper: open == nil && picking && !isDone && !move.amount.isEmpty && !(move.toPrivate && move.recipient == nil), back: {
+                        inTray: inTray, backDisabled: move.acting, paper: open == nil && (picking || move.acting || isDone) && !move.amount.isEmpty && !(move.toPrivate && move.recipient == nil),
+                        stamp: isDone ? (move.mode == .swap ? String(localized: "Swapped") : String(localized: "Sent")) : nil, back: {
             withAnimation(DS.Motion.standard) {
                 // Back is the menu, never the step before.
                 open = nil; back?()
             }
         }, lead: move.canAddAnother ? AnyView(addAnotherWord) : nil, folding: folding, lines: {
             // **THE LINES STAND WHILE IT GOES, AS PUBLIC SEND'S.**
-            if (picking || move.acting), !isDone {
+            if picking || move.acting || isDone {
                 MoveReceiptSteps(steps: steps, disabled: !picking)
             }
         }, content: {
@@ -1779,7 +1781,7 @@ struct MoveRailgunSentence<Head: View>: View {
                     } else {
                         // Reading, working, done: with no lines over it,
                         // the sentence says where it stands.
-                        MoveDeckStatus(linesStand: move.acting, sentence: { sentence }) {
+                        MoveDeckStatus(linesStand: move.acting || isDone, sentence: { sentence }) {
                             if let run = stepsRun {
                                 PrivateStepRows(run: run, confirmed: move.unlockedFirst ? String(localized: "Confirmed with Face ID") : nil)
                                     .transition(.opacity)
@@ -1881,7 +1883,8 @@ struct MoveRailgunSentence<Head: View>: View {
                                     }
                                     return against
                                 }, warn: blocked != nil,
-                                cover: MovePrivateCover.working(from: move.mode != .deposit, to: move.mode != .takeBack || move.toPrivate, stage: move.stageWords, done: move.isDone)) { toggle(.amount) })
+                                cover: MovePrivateCover.working(from: move.mode != .deposit, to: move.mode != .takeBack || move.toPrivate, stage: move.stageWords, done: move.isDone),
+                                slip: slipWords) { toggle(.amount) })
         if move.toPrivate {
             out.append(MoveDeckStep(id: "note", word: String(localized: "Note"), on: open == .note,
                                     answered: !move.note.isEmpty, value: move.note.isEmpty ? nil : move.note) { toggle(.note) })
@@ -1895,6 +1898,16 @@ struct MoveRailgunSentence<Head: View>: View {
             }
         }
         return out
+    }
+
+    /// The slip's figure: what leaves, every payment kept in it.
+    private var slipWords: MoveSlipWords? {
+        guard let h = move.holding else { return nil }
+        if move.mode == .swap {
+            return .swap(gets: move.getsWords, buys: move.buy?.symbol, paying: move.amount, h.symbol, price: h.price)
+        }
+        let total = move.pays.reduce(Decimal(string: move.amount) ?? 0) { $0 + (Decimal(string: $1.amount) ?? 0) }
+        return .tokens(move.pays.isEmpty ? move.amount : NSDecimalNumber(decimal: total).stringValue, h.symbol, price: h.price)
     }
 
     /// An address as a line says it: its name and tail, or its tail.

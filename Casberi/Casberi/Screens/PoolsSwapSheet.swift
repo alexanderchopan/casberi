@@ -57,7 +57,8 @@ struct PoolsSwapSheet: View {
     }
 
     var body: some View {
-        MoveReceiptDeck(title: String(localized: "Swap"), inTray: true, backDisabled: swap.busy, paper: open == nil && !swap.busy && to != nil && !amount.isEmpty, back: close,
+        MoveReceiptDeck(title: String(localized: "Swap"), inTray: true, backDisabled: swap.busy, paper: open == nil && to != nil && !amount.isEmpty,
+                        stamp: swap.step == .done ? String(localized: "Swapped") : nil, back: close,
                         header: header, lines: {
             MoveReceiptSteps(steps: steps, disabled: swap.busy)
         }, content: {
@@ -117,7 +118,7 @@ struct PoolsSwapSheet: View {
                              }
                          }),
                          fieldNote: MoveFieldNote.against(typed: amount, have: haveText, symbol: from),
-                         warn: over) { toggle(.amount) },
+                         warn: over, slip: .swap(gets: gets, buys: to, paying: amount, from, price: price)) { toggle(.amount) },
         ]
     }
 
@@ -172,20 +173,26 @@ struct PoolsSwapSheet: View {
         return nil
     }
 
+    /// Dollars to the cent; the least rounds down with it.
+    private func figure(_ units: String, _ b: PrivacyNetwork.YieldPool) -> String {
+        let shown = PrivateMoney.number(units, decimals: b.underlyingDecimals, places: b.native ? 5 : 2) ?? ""
+        return "\(shown) \(b.symbol)"
+    }
+
+    /// What comes back, as quoted: the slip's own figure.
+    private var gets: String? {
+        guard let q = quote, let to, let b = PoolsSwap.pool(to) else { return nil }
+        return "≈ " + figure(q.gets, b)
+    }
+
     private var facts: [MoveDeckFacts.Fact] {
         guard let q = quote, let a = pool, let to, let b = PoolsSwap.pool(to) else { return [] }
         func money(_ units: String, _ p: PrivacyNetwork.YieldPool) -> String {
             let usd = PoolsSwap.value(units, p).flatMap { v in store.shownPrices[p.symbol.lowercased()].map { $0 * v } }
             return usd.map(WalletValue.exactMoney) ?? PrivateMoney.figure(units, decimals: p.underlyingDecimals, symbol: p.symbol)
         }
-        // Dollars to the cent; the least rounds down with it.
-        func figure(_ units: String) -> String {
-            let shown = PrivateMoney.number(units, decimals: b.underlyingDecimals, places: b.native ? 5 : 2) ?? ""
-            return "\(shown) \(b.symbol)"
-        }
         var out: [MoveDeckFacts.Fact] = [
-            .init(name: String(localized: "You get"), value: "≈ " + figure(q.gets), lead: .token(b.symbol)),
-            .init(name: String(localized: "At least"), value: figure(q.atLeast), lead: .token(b.symbol)),
+            .init(name: String(localized: "At least"), value: figure(q.atLeast, b), lead: .token(b.symbol)),
             .init(name: String(localized: "Relayer fee"), value: money(q.fee, a), lead: .token(a.symbol)),
         ]
         if let under = q.under, under > 0 {

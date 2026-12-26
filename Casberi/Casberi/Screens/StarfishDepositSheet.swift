@@ -67,7 +67,8 @@ struct StarfishDepositSheet: View {
 
     var body: some View {
         MoveReceiptDeck(title: PrivateCompare.shared.starfish ? MakePrivateChat.title : String(localized: "Send"), inTray: true, backDisabled: starfish.depositBusy,
-                        paper: open == nil && !amount.isEmpty, back: {
+                        paper: open == nil && !amount.isEmpty,
+                        stamp: starfish.deposit == .sent ? String(localized: "Sent") : nil, back: {
             withAnimation(DS.Motion.standard) {
                 if let moveBack { moveBack() } else if let leave { leave() } else { dismiss() }
             }
@@ -228,7 +229,7 @@ struct StarfishDepositSheet: View {
                          }),
                          fieldNote: balanceNote,
                          warn: tooMuch,
-                         cover: provingCover) {
+                         cover: provingCover, slip: .tokens(amount, typedSymbol, price: price)) {
                 DSHaptic.selection()
                 withAnimation(DS.Motion.standard) { open = open == .amount ? nil : .amount }
             },

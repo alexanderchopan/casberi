@@ -6186,26 +6186,26 @@ struct MoveSentence: View, Equatable {
     /// Sweep's paper says its two sides as Swap's does (2026-12-07).
     private var sweepSidesShown: Bool { verb == .sweep && sweepPlan != nil && readyGets != nil }
 
-    /// **SWEEP'S RECEIPT IS SWAP'S (user, 2026-12-07, of the Move canvas:
-    /// "Build both"):** what leaves, large, over what comes back; the
-    /// pickers stand over the paper and the tokens under it.
-    @ViewBuilder private var sweepSides: some View {
-        if sweepSidesShown, let plan = sweepPlan, let gets = readyGets {
+    /// Sweep's slip leads with what comes back, as Swap's does; its network
+    /// and its ceiling are its lines.
+    @ViewBuilder private var sweepSlip: some View {
+        if let plan = sweepPlan {
             let only = plan.sweeps.count == 1 ? plan.sweeps.first : nil
             let worth = plan.sweptUSD > 0 ? Self.money(plan.sweptUSD) : nil
-            // Dollars lead, as on Swap (2026-12-09).
             let leaves = only.map { "\(Self.short($0.units, decimals: $0.decimals)) \($0.symbol)" } ?? sweepCountWord
-            MovePadSides(
-                from: .init(text: worth ?? leaves,
-                            line: [worth == nil ? nil : leaves, String(localized: "From \(network.name)")].compactMap { $0 }.joined(separator: " · "),
-                            mark: MoveRowMark(token: only?.symbol, network: Self.networkMark(network)),
-                            hint: Text(verbatim: "")) {},
-                to: .init(text: gets.worth.map { "≈ " + $0 } ?? gets.figure,
-                          line: [String(localized: "To \(network.name)"), gets.worth == nil ? nil : gets.figure].compactMap { $0 }.joined(separator: " · "),
-                          mark: MoveRowMark(token: gets.token, network: gets.network),
-                          hint: Text(verbatim: "")) {},
-                disabled: true)
-                .padding(.bottom, DS.Space.s3)
+            let paid = [leaves, worth].compactMap { $0 }.joined(separator: ", ")
+            VStack(alignment: .leading, spacing: DS.Space.s3) {
+                MoveSlipFigure(from: only.map { .init(mark: MoveRowMark(token: $0.symbol, network: Self.networkMark(network))) },
+                               to: .init(mark: MoveRowMark(token: Op.eth.symbol, network: Self.networkMark(network))),
+                               words: .init(lead: readyGets?.figure ?? Op.eth.symbol, sub: String(localized: "For \(paid)")))
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(choiceRowListAt(stageOK: true)) { r in
+                        MoveSlipLine(name: r.opens.map(deckWord) ?? r.name, value: padText(r), disabled: stage != nil) { lineTap(r) }
+                    }
+                }
+            }
+            .padding(.horizontal, DSBubble.outset)
+            .transition(.opacity)
         }
     }
 
@@ -7559,13 +7559,13 @@ struct MoveSentence: View, Equatable {
             }
             if poolsHere {
                 card("pools", "Privacy Pools", mark: "brand-privacy-pools", usd: totals["pools"],
-                     line: privateLine(.pools, base: privateNet, picked: picked, comparing: comparing)) {
+                     line: privateLine(.pools, base: privateNet == "Ethereum" ? nil : privateNet, picked: picked, comparing: comparing)) {
                     goPrivate(.deposit)
                 }
             }
             if railgunHere {
                 card("railgun", "Railgun", mark: "brand-railgun", usd: totals["railgun"],
-                     line: privateLine(.railgun, base: String(localized: "Ethereum"), picked: picked, comparing: comparing)) {
+                     line: privateLine(.railgun, base: nil, picked: picked, comparing: comparing)) {
                     goRailgun(.deposit, contract: with?.token.contract)
                 }
             }
@@ -7588,30 +7588,29 @@ struct MoveSentence: View, Equatable {
                 }
             }
             }()
-            if !cards.isEmpty {
-                MovePlaceCards(places: cards.sorted { $0.usd > $1.usd }.map(\.place))
-                    .containerValue(\.bubbleLoose, true)
-            }
-            // **PUBLIC (user, 2026-12-07):** your own account, under its own
-            // head as Receive and From group it, offered while a private place
-            // holds money to take back and no public token is picked.
+            // Your public account is Safe's card, on its own under the private
+            // ones, as it is in From: offered while a private place holds money to take
+            // back and no public token is picked.
             let mayTakeBack = verb == .send && with == nil && items.isEmpty && (YourAccountKey.address != nil || DemoMode.isActive)
             let backTotal = mayTakeBack ? (privateShown ? totals : yourPlaceTotals).values.reduce(0, +) : 0
             let publicShown = mayTakeBack && backTotal >= 0.01
-                && (searched(String(localized: "Public")) || searched(String(localized: "Your public account")))
-            if publicShown {
-                listHeader(String(localized: "Public"), first: !atRest && !privateShown, quiet: true)
-                toRow(String(localized: "Your public account"), sub: AddressTail.short(account),
-                      trailing: placeFigure(yourPublicTotal), face: account) {
-                    takeBackToPublic()
-                }
+                && (searched("Safe") || searched(String(localized: "Public")) || searched(String(localized: "Your public account")))
+            let safe = publicShown
+                ? [MoveTokenPlace(id: "safe", title: "Safe", choices: [], mark: "brand-safe", total: placeFigure(yourPublicTotal),
+                                  fact: AddressTail.short(account), act: { takeBackToPublic() })]
+                : []
+            if !cards.isEmpty || publicShown {
+                MovePlaceCards(places: cards.sorted { $0.usd > $1.usd }.map(\.place) + safe)
+                    // Clear of Paste, which is no group's.
+                    .padding(.top, DS.Space.s3)
+                    .containerValue(\.bubbleLoose, true)
             }
             // **THE PAYMENT APPS AFTER YOUR OWN PLACES (Move review,
             // 2026-12-09):** six other companies' icons led a list whose
             // sends are mostly to yourself; they stand under Private and
             // Public, before the people.
             if stripShown {
-                peerAppStrip.containerValue(\.bubbleLoose, true)
+                peerAppStrip.padding(.top, DS.Space.s3).containerValue(\.bubbleLoose, true)
             }
             // **ANYONE, WITH A LINK (docs/specs/claim-links-spec.md):** your
             // private ETH into a link they claim on the web, no address and
@@ -8526,12 +8525,15 @@ struct MoveSentence: View, Equatable {
         VStack(alignment: .leading, spacing: 0) {
             // The verb's name, then its receipt.
             // Done, the past tense alone: "Sent", how it went is the Status line.
-            if kindsShown {
+            if paperOn {
+                MoveSlipTitle(title: pageTitle(verb))
+                    .padding(.horizontal, DSBubble.outset)
+                    .transition(.opacity)
+            } else if kindsShown {
                 // One title, its two kinds under it, A–Z (design pass D22).
                 MoveDeckKinds(title: pageTitle(verb), kinds: verbKinds.sorted { kindWord($0).localizedStandardCompare(kindWord($1)) == .orderedAscending }.map { v in
                     MoveKindTitle.Kind(id: kindWord(v), word: kindWord(v), on: v == verb) { pickVerb(v) }
                 }, disabled: stage != nil)
-                .padding(.horizontal, paperOn ? DSBubble.outset : 0)
             } else if receipt == nil {
                 // Done, the paper says how it ended (its stamp, or its head).
                 Text(verbatim: pageTitle(verb))
@@ -8542,15 +8544,11 @@ struct MoveSentence: View, Equatable {
                     .accessibilityAddTraits(.isHeader)
                     .moveGrowTitle()
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, paperOn ? DSBubble.outset : 0)
             }
             VStack(alignment: .leading, spacing: 0) {
             receiptLines
-                .padding(.top, MoveReceipt.gap)
+                .padding(.top, paperOn ? DS.Space.s3 : MoveReceipt.gap)
                 .onPreferenceChange(MoveChipLinesKey.self) { chipLinesShown = $0 }
-                // Over the deck: When's fact row tucks into the deck's top
-                // air (`whenFact`), and the deck drawn over it took its tap.
-                .zIndex(1)
             // What the open line asks, down to the foot; a list runs under
             // the foot and fades there.
             ZStack(alignment: .bottom) {
@@ -8566,7 +8564,7 @@ struct MoveSentence: View, Equatable {
                         .safeAreaPadding(.bottom, MoveDeck.footHeight)
                         .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
                 }
-                .padding(.top, MoveReceipt.gap - (cardsOpen ? MovePlaceCards.lift : 0))
+                .padding(.top, MoveReceipt.gap)
                 .deckUnderFoot()
                 // Wide enough for the cards; what else is listed steps back in.
                 .padding(.horizontal, cardsOpen || cardsInTo ? -MovePlaceCards.out : 0)
@@ -8631,6 +8629,7 @@ struct MoveSentence: View, Equatable {
         .onChange(of: stage != nil) { _, going in
             if going, receipt == nil {
                 doneLines = choiceRowListAt(stageOK: true)
+                doneWords = slipWords
                 doneAt = nil
             }
         }
@@ -8676,12 +8675,11 @@ struct MoveSentence: View, Equatable {
         } else if limitReady {
             limitSides.transition(.opacity)
         } else if padShown {
-            // **ONE SHAPE FOR FROM AND TO (user, 2026-12-09, of Fable's
-            // review: "yes"):** Ready keeps the rows you answered, each still
-            // a tap away from changing; the paper comes up behind them.
-            padHead.transition(.opacity)
+            // Answered, the pad is the slip's head: the amount leads, and
+            // every line is still a tap away from changing.
+            if paperOn { slipHead.transition(.opacity) } else { padHead.transition(.opacity) }
         } else if verb == .sweep {
-            sweepWell
+            if paperOn { sweepSlip } else { sweepWell }
         } else {
             chipLines
         }
@@ -8703,19 +8701,20 @@ struct MoveSentence: View, Equatable {
             let rows = choiceRowListAt(stageOK: true)
             let worth = with.price.map { Self.money(Op.dollars(draft.sellUnits, decimals: with.token.decimals, price: $0)) }
             VStack(alignment: .leading, spacing: 0) {
-                MovePadSides(
-                    from: .init(text: Self.figure(draft.sellUnits, decimals: with.token.decimals) + " " + with.token.symbol,
-                                line: [String(localized: "From \(network.name)"), worth].compactMap { $0 }.joined(separator: " · "),
-                                mark: rowMark(.with), hint: Text("Changes the amount")) {
-                        if let r = rows.first(where: { $0.opens == .amount }) { lineTap(r) }
-                    },
-                    to: .init(text: Self.figure(draft.buyUnits, decimals: buy.token.decimals) + " " + buy.token.symbol,
-                              line: String(localized: "To \(network.name) · at least"),
-                              mark: rowMark(.buy), hint: Text("Changes what you get")) {
-                        if let r = rows.first(where: { $0.opens == .buy }) { lineTap(r) }
-                    },
-                    disabled: stage != nil)
-                    .padding(.bottom, DS.Space.s3)
+                let paid = [Self.figure(draft.sellUnits, decimals: with.token.decimals) + " " + with.token.symbol, worth].compactMap { $0 }.joined(separator: ", ")
+                let changesAmount: (() -> Void)? = stage != nil ? nil : rows.first { $0.opens == .amount }.map { r in { lineTap(r) } }
+                VStack(alignment: .leading, spacing: DS.Space.s3) {
+                    MoveSlipFigure(from: .init(mark: rowMark(.with)), to: .init(mark: rowMark(.buy)),
+                                   words: .init(lead: Self.figure(draft.buyUnits, decimals: buy.token.decimals) + " " + buy.token.symbol,
+                                                sub: String(localized: "At least, for \(paid)")),
+                                   act: changesAmount)
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(rows.filter { $0.opens == .with || $0.opens == .buy }) { r in
+                            MoveSlipLine(name: r.opens.map(deckWord) ?? r.name, value: MoveSlipWords.at(r.value), disabled: stage != nil) { lineTap(r) }
+                        }
+                    }
+                }
+                .padding(.horizontal, DSBubble.outset)
                 // In the paper's edges, as Sweep's lines are (2026-12-22: they
                 // ran to the paper's cut sides).
                 Group {
@@ -8750,7 +8749,7 @@ struct MoveSentence: View, Equatable {
                                    sub: String(localized: "Through")) { EmptyView() }
                     if let word = stageWord, !stepRowsShown { MoveStatusLine(word: word) }
                 }
-                .padding(.horizontal, MovePad.inset + MovePad.plateOutset)
+                .padding(.horizontal, DSBubble.outset)
             }
             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.paperSpace)).maxY } action: { paperEnd = $0 + DS.Space.s3 }
         }
@@ -8808,6 +8807,8 @@ struct MoveSentence: View, Equatable {
     /// Ready, and while it is sent: the page under the title is the paper.
     /// Where the Ready paper's last line ends, in `paperSpace`.
     @State private var paperEnd: CGFloat = 0
+    /// The slip's figure as it was signed, which the receipt keeps.
+    @State private var doneWords: MoveSlipWords?
 
     private func notePaperEnd(_ end: CGFloat) { paperEnd = end }
     private static let paperSpace = "movePaper"
@@ -8936,6 +8937,54 @@ struct MoveSentence: View, Equatable {
         .animation(DS.Motion.standard, value: deckOpen)
     }
 
+    /// The amount as the slip says it: a swap leads with what comes back.
+    private var slipWords: MoveSlipWords? {
+        guard let with, let units, !amount.isEmpty else {
+            return amount.isEmpty ? nil : .init(lead: amountChipText)
+        }
+        // A gift card is bought in dollars: its figure is the card's.
+        if verb == .buy { return .init(lead: amountChipText) }
+        let paid = (amountInDollars ? Self.figure(units, decimals: with.token.decimals) : Self.grouped(amount)) + " " + with.token.symbol
+        let worth = with.price.map { Self.money(Op.dollars(units, decimals: with.token.decimals, price: $0)) }
+        guard verb == .swap, let buy else { return .init(lead: paid, sub: worth) }
+        let gave = [paid, worth].compactMap { $0 }.joined(separator: ", ")
+        return .init(lead: quotePrint ?? (crossBuy ?? buy.token).symbol, sub: String(localized: "For \(gave)"))
+    }
+
+    /// A row's answer in words: "USDC on Base" for a token.
+    static func slipValue(_ r: LedgerRow) -> String {
+        r.opens == .with || r.opens == .buy || r.opens == .depositCoin ? MoveSlipWords.at(r.value) : r.value
+    }
+
+    private func slipMark(_ r: LedgerRow?) -> MoveSlipMark? {
+        r.map { r in .init(mark: r.mark, face: chipFace(r, paper: true)) }
+    }
+
+    private var slipHead: some View {
+        let rows = choiceRowListAt(stageOK: true)
+        let sides = padSideRows(rows)
+        let rest = rows.filter { r in r.opens != .amount && !sides.contains { $0.id == r.id } }
+        let from = sides.first { $0.opens == .with }
+        let to = sides.first { $0.opens != .with }
+        let changes: (() -> Void)? = stage != nil ? nil : rows.first { $0.opens == .amount }.map { r in { lineTap(r) } }
+        return VStack(alignment: .leading, spacing: DS.Space.s3) {
+            MoveSlipFigure(from: slipMark(from), to: slipMark(to), words: slipWords, warn: over, act: changes)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(sides + rest) { r in
+                    MoveSlipLine(name: r.opens.map(deckWord) ?? r.name, value: Self.slipValue(r), disabled: stage != nil) { lineTap(r) }
+                }
+                // An address the book has no name for is named here, before it goes.
+                if let address = unsavedTo {
+                    MoveSlipLine(name: String(localized: "Name"), value: String(localized: "Save"), ink: DS.moveInk) {
+                        nameDraft = ""
+                        naming = address
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, DSBubble.outset)
+    }
+
     /// **THE FACTS STAND IN THEIR ROWS (user, 2026-12-06, of the canvas's
     /// "A2": "functionally what we want"):** what you have at From's end,
     /// what comes back at To's, never a caption under the well.
@@ -9032,30 +9081,6 @@ struct MoveSentence: View, Equatable {
     /// "When as a pill"):** Swap's When, a gift card's Category, a send's
     /// From stand as the sides do, their word over a full-width pill. Open,
     /// a field keeps its word over it: the custom price and a search type in it.
-    /// **WHEN IS A FACT ONCE THE SIDES ARE SAID (user, 2026-12-05: "it
-    /// should look different" on the review; "stick with white"):** a box
-    /// asks, and From and To stop asking when they turn into the sides, so
-    /// When stops too: the first fact row, its clock, its answer in white,
-    /// "When" under it. A tap still opens it.
-    private func whenFact(_ r: LedgerRow) -> some View {
-        Button { lineTap(r) } label: {
-            MoveReceiptRow(title: r.value, sub: Self.rowName(.when, verb: verb)) {
-                MoveFactMark(lead: .symbol("clock.fill"))
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(RowPress())
-        .disabled(stage != nil)
-        .environment(\.moveWordsColumn, MoveReceipt.padColumn)
-        .environment(\.moveMarkCentred, true)
-        // It leads the facts' column, so it takes their pitch: the deck
-        // under it opens with its own air (a receipt gap and the facts'
-        // s2, measured on the simulator: 20pt), which here split one
-        // column in two.
-        .padding(.bottom, -(MoveReceipt.gap + DS.Space.s2))
-        .accessibilityHint(Text("Changes when"))
-    }
-
     /// Send's To, when it is a 0x the book has no name for and not yours:
     /// what the pad's Name line saves.
     private var unsavedTo: String? {
@@ -9585,7 +9610,7 @@ struct MoveSentence: View, Equatable {
         let first = several ? nil : r.lines.first { $0.glue == nil }
         let got = several || verb != .swap ? nil : r.lines.first { $0.glue == String(localized: "for") }
         let lead = (got ?? first).map { Self.paperValue($0.text) }
-        let sub = got != nil ? first.map { String(localized: "From \(Self.paperValue($0.text))") } : nil
+        let sub = got != nil ? first.map { String(localized: "For \(Self.paperValue($0.text))") } : verb == .send && !several ? doneWords?.sub : nil
         let head = [stamp == nil ? r.past.trimmingCharacters(in: CharacterSet(charactersIn: ",")) : pageTitle(verb),
                     doneAt.map { "\(FeedScreen.dayWord($0)), \($0.formatted(date: .omitted, time: .shortened))" }]
             .compactMap { $0 }.joined(separator: " · ")
@@ -9602,50 +9627,14 @@ struct MoveSentence: View, Equatable {
                     .dsText(.label15)
                     .foregroundStyle(DS.textSecondary)
                     .lineLimit(1)
-                // The two ends, and the room the stamp stands in.
-                if from?.mark != nil || stamp != nil {
-                    HStack(spacing: DS.Space.s2) {
-                        if let m = from?.mark {
-                            MoveRowMark(token: m.token, network: m.network, brand: m.brand, size: Self.paperEnd)
-                            if let to, to.mark != nil || chipFace(to, paper: true) != nil {
-                                Image(systemName: "arrow.right")
-                                    .dsGlyph(.caption, weight: .semibold)
-                                    .foregroundStyle(DS.textSecondary)
-                                if let face = chipFace(to, paper: true) {
-                                    face
-                                } else if let m = to.mark {
-                                    MoveRowMark(token: m.token, network: m.network, brand: m.brand, size: Self.paperEnd)
-                                }
-                            }
-                        }
-                    }
-                    .frame(height: Self.paperEnd, alignment: .leading)
+                // The same head the slip had, and the room the stamp stands in.
+                MoveSlipFigure(from: slipMark(from), to: from?.mark == nil ? nil : slipMark(to),
+                               words: lead.map { MoveSlipWords(lead: $0, sub: sub) }, keepsMarks: stamp != nil)
                     .padding(.top, DS.Space.s3)
-                    .accessibilityHidden(true)
-                }
-                if let lead {
-                    Text(verbatim: lead)
-                        .dsText(.price40)
-                        .foregroundStyle(DS.textPrimary)
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                        .padding(.top, DS.Space.s3)
-                }
-                if let sub {
-                    Text(verbatim: sub)
-                        .dsText(.label15)
-                        .foregroundStyle(DS.textSecondary)
-                        .lineLimit(1)
-                }
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(rows) { row in
-                        MoveReceiptPaperLine(name: row.opens.map { $0 == .from ? Self.rowName(.from, verb: verb) : deckWord($0) } ?? row.name,
-                                             value: row.value) {
-                            if let m = row.mark {
-                                MoveRowMark(token: m.token, network: m.network, brand: m.brand, size: 20)
-                            }
-                        }
+                        MoveSlipLine(name: row.opens.map { $0 == .from ? Self.rowName(.from, verb: verb) : deckWord($0) } ?? row.name,
+                                     value: Self.slipValue(row))
                     }
                     ForEach(Array(said.enumerated()), id: \.offset) { _, l in
                         MoveReceiptPaperLine(name: Self.lineCase(l.glue ?? r.past), value: Self.paperValue(l.text))
@@ -9681,10 +9670,6 @@ struct MoveSentence: View, Equatable {
         .id(r.id)
         .zIndex(1)
     }
-
-    /// An end's mark on the paper: a circle standing on its own, the face
-    /// ramp's `shelf` (was 40, off the ramp).
-    private static let paperEnd: CGFloat = DS.Face.shelf
 
     /// A sentence's last word ends in its stop ("Base."); a line's does not.
     static func paperValue(_ text: String) -> String {
@@ -9757,7 +9742,6 @@ struct MoveSentence: View, Equatable {
             factsOver {
                 VStack(alignment: .leading, spacing: 0) {
                     if offersDetails {
-                        sweepSides
                         readyReceipt
                     } else {
                         let facts = readyFacts(listed: false)
@@ -9857,7 +9841,6 @@ struct MoveSentence: View, Equatable {
                         if let pair = lookalikePair {
                             pair.padding(.horizontal, DSRoomChassis.rowInset).padding(.bottom, DS.Space.s4)
                         }
-                        sweepSides
                         readyReceipt
                     } else {
                         let facts = readyFacts(listed: false)

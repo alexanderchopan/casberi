@@ -1,23 +1,20 @@
 import SwiftUI
 
 /// **SEND'S AND SWAP'S TOKENS ARE HOME'S CARDS, IN THE PAGE'S OWN LIST.**
-/// Each private place is its brand's card, then Safe in one green card with
-/// its networks. They are cards and nothing more: no wallet round them and no
-/// Private or Public to pick first, because the cards already say it. One
+/// Each private place is its brand's card, one behind another, under the word
+/// Private; Safe is one green card with its networks under the word Public.
+/// The words are there because the cards alone did not say it: Safe behind the
+/// private ones read as one of them. No wallet stands round them. One
 /// place stands open at a time, so the list is short until you choose one.
 ///
-/// They stand on the same points as Home's and Move's, side to side and top
-/// to bottom, so coming here from either moves nothing (`out`, `lift`).
+/// They stand on the same points as Home's and Move's, side to side (`out`);
+/// their group's word takes the line over them.
 struct MovePlaceCards: View {
     /// How far the cards run out past the page's own edges, to Home's.
     static var out: CGFloat { DSRoomChassis.leadInset - HomeSlipPaper.margin - HomePlaceBand.inset }
-    /// What the list gives up over the cards, on top of its own air, for the
-    /// first to stand where Home's first does, to the pixel: a third of a
-    /// point showed as a twitch as one screen gave way to the other.
-    static let lift: CGFloat = 6
 
     let places: [MoveTokenPlace]
-    /// In a money card's pocket, as on Home: it ends square, on its grey.
+    /// In a money card's pocket, as on Home.
     var pocket = false
     /// The place standing open; none until a tap or a pick opens one.
     @State private var open: String?
@@ -25,13 +22,53 @@ struct MovePlaceCards: View {
     private var held: [MoveTokenPlace] { places.filter { !$0.choices.isEmpty || $0.act != nil } }
 
     var body: some View {
-        let privately = held.filter { Self.band($0.id) != nil }
-        let publicly = held.filter { Self.band($0.id) == nil }
+        let privately = held.filter { Self.hidden.contains($0.id) }
+        // Out in the open: where it earns, each its own card, then Safe.
+        let earning = held.filter { !Self.hidden.contains($0.id) && $0.id != "safe" && Self.band($0.id) != nil }
+        let networks = held.filter { Self.band($0.id) == nil }
+        // Send's To names Safe whole: one card, one tap.
+        let whole = held.first { $0.id == "safe" }
+        let publicly = !earning.isEmpty || !networks.isEmpty || whole != nil
+        // In the money card a lone group needs no name: the card says it.
+        let named = !pocket || (publicly && !privately.isEmpty)
         VStack(spacing: 0) {
-            ForEach(Array(privately.enumerated()), id: \.element.id) { n, place in
+            if !privately.isEmpty {
+                if named { head(String(localized: "Private")) }
+                stack(privately)
+            }
+            if publicly {
+                if named { head(String(localized: "Public")).padding(.top, privately.isEmpty ? 0 : DS.Space.s4) }
+                if !earning.isEmpty { stack(earning) }
+                if whole != nil || !networks.isEmpty {
+                    HomePlaceCard(band: HomePlaceBand.safe, open: false, last: true, shades: pocket) {
+                        if let whole { placeLine(whole) } else { safe(networks) }
+                    } rows: { EmptyView() }
+                    .padding(.top, earning.isEmpty ? 0 : DS.Space.s4)
+                }
+            }
+        }
+        .padding(.horizontal, pocket ? 0 : -Self.out)
+        // What is already picked is in view when the list comes back.
+        .onAppear { open = held.first { $0.choices.contains(where: \.picked) }?.id }
+    }
+
+    /// The group's word on the page, over its cards' names.
+    private func head(_ word: String) -> some View {
+        Text(verbatim: word)
+            .dsText(.label15)
+            .foregroundStyle(DS.textSecondary)
+            .padding(.leading, DS.Space.s4)
+            .padding(.bottom, DS.Space.s2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// One group's cards, one behind another.
+    private func stack(_ places: [MoveTokenPlace]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(places.enumerated()), id: \.element.id) { n, place in
                 if let band = Self.band(place.id) {
-                    let last = publicly.isEmpty && n == privately.count - 1
-                    HomePlaceCard(band: band, open: open == place.id, last: last, ends: last && !pocket, shades: pocket || n > 0) {
+                    HomePlaceCard(band: band, open: open == place.id, last: n == places.count - 1, shades: pocket || n > 0) {
                         placeLine(place)
                     } rows: {
                         tokens(place)
@@ -39,17 +76,11 @@ struct MovePlaceCards: View {
                     .zIndex(Double(n))
                 }
             }
-            if !publicly.isEmpty {
-                HomePlaceCard(band: HomePlaceBand.safe, open: false, last: true, ends: true, shades: !privately.isEmpty) {
-                    safe(publicly)
-                } rows: { EmptyView() }
-                .zIndex(Double(privately.count))
-            }
         }
-        .padding(.horizontal, pocket ? 0 : -Self.out)
-        // What is already picked is in view when the list comes back.
-        .onAppear { open = held.first { $0.choices.contains(where: \.picked) }?.id }
     }
+
+    /// The places that keep a move private.
+    private static let hidden: Set<String> = ["aztec", "pools", "railgun", "tacit", "tacit-swap", "starfish"]
 
     private func safe(_ networks: [MoveTokenPlace]) -> some View {
         VStack(spacing: 0) {
@@ -107,6 +138,7 @@ struct MovePlaceCards: View {
         case "railgun": HomePlaceBand.tint(FeedScreen.homeRailgunPlace)
         case "aave": HomePlaceBand.aave
         case "olla": HomePlaceBand.olla
+        case "safe": HomePlaceBand.safe
         case "tacit", "tacit-swap", "starfish": HomePlaceBand.tint(FeedScreen.homeTacitPlace)
         default: nil
         }

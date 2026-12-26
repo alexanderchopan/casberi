@@ -51,16 +51,12 @@ enum HomePlaceBand {
     }
 
     /// A card's top: the one over it shows in its corners, and its foot is
-    /// square, under the next card or on the money card's grey.
+    /// square, under the next card, on the money card's grey or on the page:
+    /// one line tall and round at both ends, a card read as a capsule.
     static var shape: UnevenRoundedRectangle {
         UnevenRoundedRectangle(topLeadingRadius: corner, topTrailingRadius: corner, style: .continuous)
     }
 
-    /// A card that ends on the page itself (Send's and Swap's lists).
-    static var whole: UnevenRoundedRectangle {
-        UnevenRoundedRectangle(topLeadingRadius: corner, bottomLeadingRadius: corner, bottomTrailingRadius: corner,
-                               topTrailingRadius: corner, style: .continuous)
-    }
 }
 
 extension View {

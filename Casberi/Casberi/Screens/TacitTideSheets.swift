@@ -33,7 +33,8 @@ struct TacitTideJoinSheet: View {
     private var asks: Bool { worth != nil && costPercent >= 5 }
 
     var body: some View {
-        MoveReceiptDeck(title: String(localized: "Deposit"), inTray: true, backDisabled: busy, paper: !keys && !busy && !amount.isEmpty, back: {
+        MoveReceiptDeck(title: String(localized: "Deposit"), inTray: true, backDisabled: busy, paper: !keys && !amount.isEmpty,
+                        stamp: tide.join == .sent ? String(localized: "Sent") : nil, back: {
             withAnimation(DS.Motion.standard) { leave() }
         }, lines: {
             MoveReceiptSteps(steps: steps, disabled: busy)
@@ -92,7 +93,7 @@ struct TacitTideJoinSheet: View {
                          }),
                          fieldNote: held.map { MoveFieldNote.against(typed: amount, have: TacitShieldSheet.maxText($0), symbol: "ETH") }
                              ?? (String(localized: "Reading your balance…"), DS.textSecondary),
-                         warn: tooMuch) {
+                         warn: tooMuch, slip: .tokens(amount, "ETH", price: price)) {
                 DSHaptic.selection()
                 withAnimation(DS.Motion.standard) { keys.toggle() }
             },
@@ -183,7 +184,8 @@ struct TacitTideLeaveSheet: View {
     private var busy: Bool { TacitTide.busy(tide.leave) }
 
     var body: some View {
-        MoveReceiptDeck(title: String(localized: "Withdraw"), inTray: true, backDisabled: busy, paper: true, back: {
+        MoveReceiptDeck(title: String(localized: "Withdraw"), inTray: true, backDisabled: busy, paper: true,
+                        stamp: tide.leave == .sent ? String(localized: "Sent") : nil, back: {
             withAnimation(DS.Motion.standard) { leave() }
         }, lines: {
             MoveReceiptSteps(steps: steps, disabled: busy)
@@ -227,7 +229,8 @@ struct TacitTideLeaveSheet: View {
                          fixed: true, face: YourAccountDemo.shownAddress) {},
             MoveDeckStep(id: "amount", word: String(localized: "Amount"), answered: true,
                          value: [words, part.flatMap { tide.usd($0) }.map { MoveSentence.money($0, whole: false) }].compactMap { $0 }.joined(separator: " · "),
-                         fixed: true) {},
+                         fixed: true,
+                         slip: part.flatMap { tide.usd($0) }.map { .init(lead: MoveSentence.money($0), sub: words) }) {},
         ]
     }
 

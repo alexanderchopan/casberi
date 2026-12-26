@@ -359,8 +359,8 @@ Make private and Bridge live inside those pages.
   brand's colour, then Safe in one green card with its networks. Swap's To is
   the same cards. No Private or Public to pick first: the cards say it. No amount is ever filled in for you, nothing is picked for you (2026-12-07: a
   pre-picked private send opened filled in, and the tokens were never
-  seen). To lists your private places, as the same cards, and your public account, each with
-  its balance; your public account takes private money back. Yours lead, then the wallets you follow,
+  seen). To lists your private places as cards under the word Private, then your public account as Safe's card under Public, each with
+  its balance; Safe takes private money back. Yours lead, then the wallets you follow,
   then Recent (the last send whole and two more), then Contacts: most sends go between your own places. An address or name may carry its network
   (ERC-7828 `alice.eth@base`, `0x…@eip155:1#checksum`; ERC-7831
   `alice.eth:base`): Send takes that network and then stays public on it; a

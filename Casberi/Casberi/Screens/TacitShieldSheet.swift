@@ -47,14 +47,14 @@ struct TacitShieldSheet: View {
     /// Amount as the sentence's chips, the amount on Move's own keys, then
     /// the receipt; while it goes, its steps.
     var body: some View {
-        MoveReceiptDeck(title: makesPrivate ? MakePrivateChat.title : String(localized: "Send"), inTray: true, backDisabled: busy, paper: open == nil && !sending && !amount.isEmpty, back: {
+        MoveReceiptDeck(title: makesPrivate ? MakePrivateChat.title : header != nil ? String(localized: "Deposit") : String(localized: "Send"), inTray: true, backDisabled: busy, paper: paper, back: {
             withAnimation(DS.Motion.standard) {
                 if let moveBack { moveBack() } else if let leave { leave() } else { dismiss() }
             }
         }, header: header, lines: {
             // **THE LINES STAND WHILE IT GOES, AS EVERY PRIVATE SEND'S
             // (2026-12-12, user: "tacit should be the same as every other").**
-            if !sending || going { MoveReceiptSteps(steps: deckSteps, disabled: going) }
+            if !sending || going || paper { MoveReceiptSteps(steps: deckSteps, disabled: sending) }
         }, content: {
             Group {
                 if open == .amount, !sending {
@@ -72,7 +72,7 @@ struct TacitShieldSheet: View {
                     // **THE SHARED STEPS (2026-11-27, the Move review: Tacit
                     // drew its own rows):** the sentence and `PrivateStepRows`,
                     // as Railgun's and Aztec's sends draw theirs.
-                    MoveDeckStatus(linesStand: going, sentence: { MovePhrase(sentenceWords) }) {
+                    MoveDeckStatus(linesStand: going || paper, sentence: { MovePhrase(sentenceWords) }) {
                         if let run = stepsRun { PrivateStepRows(run: run).transition(.opacity) }
                     }
                 } else {
@@ -153,6 +153,9 @@ struct TacitShieldSheet: View {
         return MovePrivateCover(from: false, to: true, working: shield.step == .proving, proven: proven)
     }
 
+    /// Answered, and on through the end: the page is the slip.
+    private var paper: Bool { (open == nil || sending) && !amount.isEmpty }
+
     private var deckSteps: [MoveDeckStep] {
         var out: [MoveDeckStep] = [
             MoveDeckStep(id: "to", word: String(localized: "To"), answered: true, value: "Tacit", glyph: "lock.fill") {
@@ -176,7 +179,7 @@ struct TacitShieldSheet: View {
                                     }
                                 }),
                                 fieldNote: TacitDollars.note(amount: amount, have: Self.maxText(held), inDollars: inDollars), warn: blocked != nil,
-                                cover: provingCover) { toggle(.amount) })
+                                cover: provingCover, slip: .tokens(amount, "TAC", price: TacitDollars.price)) { toggle(.amount) })
         return out
     }
 

@@ -105,6 +105,8 @@ struct MoveDeckStep: Identifiable {
     /// it is you (user, 2026-12-08: "this isn't showing the icon for who
     /// i'm sending it to - me"). Drawn only for a 0x address.
     var face: String? = nil
+    /// The amount as the slip says it: the token, then its dollars.
+    var slip: MoveSlipWords? = nil
     let act: () -> Void
 }
 
@@ -115,8 +117,69 @@ struct MoveDeckStep: Identifiable {
 struct MoveReceiptSteps: View {
     let steps: [MoveDeckStep]
     var disabled = false
+    @Environment(\.movePaper) private var paper
 
     var body: some View {
+        if paper { slip } else { pad }
+    }
+
+    /// A place money is in, not a network it is on.
+    static func isPlace(_ name: String) -> Bool { placeMarks[name] != nil || name == "Starfish" }
+
+    /// **READY, THE STEPS ARE THE SLIP'S HEAD:** the two marks, the amount,
+    /// then a line an answer, each still a tap from changing.
+    private var slip: some View {
+        let steps = merged
+        let pair = sides(steps)
+        let amount = steps.first { $0.id == "amount" }
+        let rest = steps.filter { s in !["amount", "token"].contains(s.id) && !pair.contains { $0.id == s.id } }
+        let notes = (pair + rest + [amount].compactMap { $0 }).compactMap(\.note)
+        return VStack(alignment: .leading, spacing: DS.Space.s3) {
+            MoveSlipFigure(from: pair.first.map(slipMark), to: pair.count > 1 ? pair.last.map(slipMark) : nil,
+                           words: amount.flatMap { a in a.slip ?? a.value.map { MoveSlipWords(lead: $0) } },
+                           warn: amount?.warn == true, cover: amount?.cover,
+                           act: amount.flatMap { a in disabled || a.fixed ? nil : a.act })
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(pair + rest) { s in
+                    MoveSlipLine(name: s.word, value: slipValue(s, amount: amount, several: pair.count > 2),
+                                 ink: s.warn ? DS.attentionInk : s.answered ? DS.textPrimary : DS.moveInk,
+                                 disabled: disabled || s.fixed, remove: s.remove, act: s.remove == nil ? s.act : nil)
+                }
+            }
+            ForEach(notes, id: \.self) { note in
+                Text(verbatim: note).dsText(.label15).foregroundStyle(DS.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.horizontal, DSBubble.outset)
+    }
+
+    /// Where a side's money is, in words: From names the token and its place.
+    private func slipValue(_ s: MoveDeckStep, amount: MoveDeckStep?, several: Bool) -> String {
+        guard let value = s.value else { return String(localized: "Choose") }
+        if s.id == "from", let token = steps.first(where: { $0.id == "token" })?.value {
+            guard let from = self.steps.first(where: { $0.id == "from" })?.value else { return MoveSlipWords.at(token) }
+            let symbol = token.components(separatedBy: " · ").first ?? token
+            return Self.isPlace(from) ? MoveSlipWords.at(symbol, from) : from
+        }
+        if s.id == "token" || s.id == "buy" {
+            // A swap inside a private place: its badge says where, so do the words.
+            let inside = Self.placeMarks.first { $0.value == s.mark?.network }?.key
+            return inside.map { MoveSlipWords.at(value, $0) } ?? MoveSlipWords.at(value)
+        }
+        // One of several payments: each line says its own part of the total.
+        if s.id == "to", several, let a = amount?.value { return "\(value) · \(a)" }
+        return value
+    }
+
+    private func slipMark(_ s: MoveDeckStep) -> MoveSlipMark {
+        if let m = s.mark { return .init(mark: m) }
+        if let place = s.value.flatMap({ Self.placeMarks[$0] }) { return .init(mark: MoveRowMark(network: place)) }
+        if let face = Self.face(s.face, slip: true) { return .init(face: face) }
+        return .init(glyph: s.glyph)
+    }
+
+    @ViewBuilder private var pad: some View {
         let steps = merged
         let pair = sides(steps)
         // A place's own coin with no other answer (Tacit's TAC) is no
@@ -185,11 +248,12 @@ struct MoveReceiptSteps: View {
     /// The face of the address a side goes to, at the side's mark size, as
     /// Send's pad draws a face on its side (`chipFace(side:)`): what you
     /// chose stands as large as the marks around it (design pass D16).
-    static func face(_ address: String?) -> AnyView? {
+    static func face(_ address: String?, slip: Bool = false) -> AnyView? {
         // An Aztec account is twice as long, a Railgun one starts 0zk, and each is a person all the same
         // (walked 2026-12-15: it drew the "+" of a side still to choose).
         guard let address, ENS.isHexAddress(address) || AztecAddressText.isAztec(address)
                 || address.hasPrefix("0zk") || TacitOut.isTacitAddress(address) else { return nil }
+        if slip { return AnyView(WalletFace(address: address, size: DS.Face.shelf, circular: true).accessibilityHidden(true)) }
         return AnyView(WalletFace(address: address, size: sideFace, circular: true).accessibilityHidden(true))
     }
 
@@ -278,6 +342,9 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
     /// paper (the canvas's A) under the lines and the receipt, ending torn
     /// where the receipt ends.
     var paper = false
+    /// How it ended, pressed on the paper once it has ("Sent"); nil stamps
+    /// nothing: a move not seen yet is never called done.
+    var stamp: String? = nil
     let back: () -> Void
     /// A second word beside back: Add another (as Send's).
     var lead: AnyView? = nil
@@ -288,8 +355,8 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
     /// Send's does.
     var folding = false
     /// How far what it lists stands out past the page's edges, to where
-    /// Home's cards are (`MovePlaceCards.out`), and the air it gives up over
-    /// them (`MovePlaceCards.lift`). What is listed steps back in by itself.
+    /// Home's cards are (`MovePlaceCards.out`), and the air it gives
+    /// up over them. What is listed steps back in by itself.
     var bleed: CGFloat = 0
     var lift: CGFloat = 0
     @ViewBuilder let lines: () -> Lines
@@ -307,13 +374,28 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
     /// A chip line stands in `lines` (`MoveChipLinesKey`): the receipt's words
     /// line up under its chips; with only the pad's sides, by their marks.
     @State private var chipsAbove = false
+    /// `-moveStampSample <word>` presses it on any demo slip: a private move
+    /// needs real money to end.
+    private var stampShown: String? {
+        #if DEBUG
+        if stamp == nil, DemoMode.isActive, let word = UserDefaults.standard.string(forKey: "moveStampSample") { return word }
+        #endif
+        return stamp
+    }
+    /// When the stamp landed, watched here; a page opened on a finished move
+    /// never saw it, and says no time.
+    @State private var stampedAt: Date?
 
     var body: some View { deck.modifier(DSBubbleClock()) }
 
     @ViewBuilder private var deck: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let header {
-                header.padding(.horizontal, paper ? DSBubble.outset : 0)
+            if paper {
+                MoveSlipTitle(title: title, at: stampedAt)
+                    .padding(.horizontal, DSBubble.outset)
+                    .transition(.opacity)
+            } else if let header {
+                header
             } else {
                 Text(verbatim: title)
                     .dsText(.heading34)
@@ -322,11 +404,12 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
                     .minimumScaleFactor(0.7)
                     .accessibilityAddTraits(.isHeader)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, paper ? DSBubble.outset : 0)
             }
             VStack(alignment: .leading, spacing: 0) {
                 lines()
-                    .padding(.top, MoveReceipt.gap)
+                    // Stamped, it is a record: nothing on it changes the move.
+                    .disabled(stamp != nil)
+                    .padding(.top, paper ? DS.Space.s3 : MoveReceipt.gap)
                     .onPreferenceChange(MoveChipLinesKey.self) { chipsAbove = $0 }
                 ZStack(alignment: .bottom) {
                     content()
@@ -356,6 +439,14 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
         .background(alignment: .top) {
             if paper { MoveReadyPaper(end: paperEnd) }
         }
+        .overlay(alignment: .topTrailing) {
+            if paper, let stamp = stampShown {
+                MoveSlipStamp(word: stamp)
+                    .padding(.top, DS.Space.s6)
+                    .padding(.trailing, DSBubble.outset)
+            }
+        }
+        .onChange(of: stamp) { _, now in stampedAt = now == nil ? nil : .now }
         .coordinateSpace(.named(MovePaperEndKey.space))
         .animation(DS.Motion.standard, value: paper)
         .scaleEffect(folding ? 0.3 : 1, anchor: .bottom)

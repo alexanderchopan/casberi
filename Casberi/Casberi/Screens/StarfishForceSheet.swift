@@ -51,7 +51,7 @@ struct StarfishForceSheet: View {
                 ? MoveDeckStep(id: "to", word: String(localized: "To"), answered: true, value: move.to ?? "Starfish", glyph: "lock.fill", fixed: true) {}
                 : MoveDeckStep(id: "to", word: String(localized: "To"), answered: true, value: String(localized: "Your public account"),
                                fixed: true, face: YourAccountDemo.shownAddress) {},
-            MoveDeckStep(id: "amount", word: move.kind == .combine ? String(localized: "Fee") : String(localized: "Amount"), answered: true,
+            MoveDeckStep(id: move.kind == .combine ? "fee" : "amount", word: move.kind == .combine ? String(localized: "Fee") : String(localized: "Amount"), answered: true,
                          value: TacitStarfish.amountText(move.amount, move.symbol), mark: MoveRowMark(token: move.symbol), fixed: true) {},
         ]
     }

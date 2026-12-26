@@ -49,7 +49,8 @@ struct StarfishTakeOutSheet: View {
 
     var body: some View {
         MoveReceiptDeck(title: isSend ? String(localized: "Send") : String(localized: "Take out"), inTray: true, backDisabled: busy,
-                        paper: open == nil && !amount.isEmpty, back: {
+                        paper: open == nil && !amount.isEmpty,
+                        stamp: starfish.takeOut != .sent ? nil : isSend ? String(localized: "Sent") : String(localized: "Withdrawn"), back: {
             withAnimation(DS.Motion.standard) {
                 if let moveBack { moveBack() } else if let leave { leave() } else { dismiss() }
             }
@@ -154,7 +155,7 @@ struct StarfishTakeOutSheet: View {
                          }),
                          fieldNote: MoveFieldNote.against(typed: amount, have: TacitShieldSheet.maxText(held), symbol: symbol),
                          warn: tooMuch,
-                         cover: provingCover) {
+                         cover: provingCover, slip: .tokens(amount, symbol, price: price)) {
                 DSHaptic.selection()
                 withAnimation(DS.Motion.standard) { open = open == .amount ? nil : .amount }
             },

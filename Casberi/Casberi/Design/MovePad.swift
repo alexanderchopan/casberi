@@ -539,80 +539,6 @@ struct MovePadAmount: View {
     }
 }
 
-/// **THE RECEIPT SAYS BOTH SIDES.** What leaves and where it
-/// goes, each its mark and a large line over a grey one, an arrow between;
-/// a tap on a side goes back to change it. No plate.
-struct MovePadSides: View {
-    struct Side {
-        let text: String
-        let line: String
-        var mark: MoveRowMark?
-        var face: AnyView?
-        var hint: Text
-        /// **MONEY IS THE ONLY LARGE THING (spec item 18).** An address
-        /// with no name is drawn at a heading's size, never the amount's.
-        var quiet = false
-        let action: () -> Void
-    }
-
-    let from: Side
-    let to: Side
-    var disabled = false
-
-    var body: some View {
-        // **THE PAD'S SIDES, PRINTED (user, 2026-12-06, of the canvas's
-        // "Ready as the slip"):** each its mark, its word over its answer,
-        // as the pad's rows read; no arrow, From stands over To.
-        VStack(alignment: .leading, spacing: DS.Space.s3) {
-            side(from)
-            side(to)
-        }
-        // In the paper's lines' edges, so their marks stand under the
-        // pad's marks above and their words in its column (2026-12-22).
-        .padding(.horizontal, MovePad.inset + MovePad.plateOutset)
-    }
-
-    private func side(_ s: Side) -> some View {
-        Button {
-            s.action()
-            DSHaptic.selection()
-        } label: {
-            HStack(spacing: DS.Space.s3) {
-                Group {
-                    if let face = s.face {
-                        face.frame(width: MovePad.sideMark, height: MovePad.sideMark)
-                    } else if let mark = s.mark {
-                        MoveRowMark(token: mark.token, network: mark.network, brand: mark.brand, size: MovePad.sideMark)
-                    } else {
-                        Color.clear.frame(width: MovePad.sideMark, height: MovePad.sideMark)
-                    }
-                }
-                .frame(width: MovePad.leadColumn, alignment: .leading)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: s.line)
-                        .dsText(.label15)
-                        .foregroundStyle(DS.textSecondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                    Text(verbatim: s.text)
-                        .dsText(s.quiet ? .heading24 : .heading34)
-                        .foregroundStyle(DS.textPrimary)
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                }
-                Spacer(minLength: 0)
-            }
-            .frame(minHeight: 72)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(RowPress())
-        .disabled(disabled)
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(s.hint)
-    }
-}
-
 /// **THE AMOUNT GOES TO DOTS WHILE IT GOES PRIVATE, AND COMES BACK (user,
 /// 2026-12-20: the spinning digits "looks like an error"; "turning them into
 /// the hidden dots and back to the numbers").** While a private move's proof
@@ -663,6 +589,7 @@ struct MovePrivateDots: View {
     let figure: String
     let cover: MovePrivateCover
     let ink: Color
+    var rung: DSTextStyle = .heading24
     /// How many characters from the left have turned to dots.
     @State private var dotted = 0
     /// How many of those, from the left, are back as digits.
@@ -702,7 +629,7 @@ struct MovePrivateDots: View {
             Text(String(c)).opacity(dot ? 0 : 1)
             if c.isASCII, c.isNumber { Text(verbatim: "•").opacity(dot ? 1 : 0) }
         }
-        .dsText(.heading24)
+        .dsText(rung)
         .monospacedDigit()
         .foregroundStyle(ink)
         .animation(.easeInOut(duration: 0.18), value: dot)

@@ -642,7 +642,7 @@ struct MovePrivateSentence<Head: View>: View {
                                 note: typing ? nil : ((move.isDollar ? move.dollarShort(move.symbol) : nil) ?? depositNote),
                                 accessory: flips ? AnyView(MoveUnitFlip(symbol: move.symbol, dollars: inDollars, tokens: move.amount, price: price) { setDollars($0) }) : nil,
                                 fieldNote: typing ? (text: amountLine.words, ink: amountLine.ink) : nil, warn: blocked != nil,
-                                cover: cover) { if !fixed { toggle(.amount) } })
+                                cover: cover, slip: .tokens(move.amount, sym, price: price)) { if !fixed { toggle(.amount) } })
         return out
     }
 
@@ -1045,9 +1045,10 @@ struct MovePrivateSentence<Head: View>: View {
 
     /// **PRIVACY POOLS' DECK (as Earn's).**
     private var deck: some View {
-        MoveReceiptDeck(title: makesPrivate ? MakePrivateChat.title : String(localized: "Send"), inTray: inTray, backDisabled: move.acting, paper: open == nil && move.stage == .ready
+        MoveReceiptDeck(title: makesPrivate ? MakePrivateChat.title : String(localized: "Send"), inTray: inTray, backDisabled: move.acting, paper: open == nil && (live || move.acting || isDone)
                             && !(move.mode == .send && move.recipient == nil && move.tag == nil)
-                            && (!move.amount.isEmpty || move.finishing != nil), back: {
+                            && (!move.amount.isEmpty || move.finishing != nil),
+                        stamp: isDone ? String(localized: "Sent") : nil, back: {
             withAnimation(DS.Motion.standard) {
                 // Back is the menu, never the step before.
                 open = nil; back?()
@@ -1057,7 +1058,7 @@ struct MovePrivateSentence<Head: View>: View {
             // user: "is this the same design we have on public send? … we
             // need to be consistent").** Confirming and sending keep To ·
             // From · Token · Amount on screen, untouchable; no sentence.
-            if !isDone, move.stage == .ready || failed || move.acting { MoveReceiptSteps(steps: steps, disabled: !live) }
+            if live || move.acting || isDone { MoveReceiptSteps(steps: steps, disabled: !live) }
         }, content: {
                 // The deck's bodies: keys, a list, the receipt or
                 // where it stands, each the template's.
@@ -1078,7 +1079,7 @@ struct MovePrivateSentence<Head: View>: View {
                     } else {
                         // Reading, funding, working, done: with no lines over
                         // it, the sentence says where it stands.
-                        MoveDeckStatus(linesStand: move.acting || failed, sentence: { sentence }) {
+                        MoveDeckStatus(linesStand: move.acting || failed || isDone, sentence: { sentence }) {
                             #if DEBUG
                             if hiddenPreview, let hidden { hiddenLine(hidden) }
                             #endif

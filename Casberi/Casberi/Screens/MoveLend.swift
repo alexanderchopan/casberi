@@ -233,9 +233,8 @@ struct MoveLendSentence<Head: View>: View {
         case .lend where olla:
             return market.flatMap { AaveLend.rateOnly(move.rates[LendMove.key($0)]) }
                 .map { (String(localized: "Last \(30) days"), String(localized: "\($0) a year")) }
-        case .lend:
-            return market.flatMap { AaveLend.rateOnly(move.rates[LendMove.key($0)]) }
-                .map { (String(localized: "Earns"), String(localized: "\($0) today")) }
+        // Aave's rate today stands under the slip's amount.
+        case .lend: return nil
         case .takeBack where olla && move.claims: return (String(localized: "Status"), String(localized: "Ready to claim"))
         case .takeBack where olla: return (String(localized: "Arrives"), String(localized: "in about a day"))
         case .takeBack: return (String(localized: "Arrives"), String(localized: "in your account at once"))
@@ -295,15 +294,16 @@ struct MoveLendSentence<Head: View>: View {
         // **THE RECEIPT'S PAGE, EVERY VERB'S:** Earn drew its own
         // copy of `MoveReceiptDeck` for its title; the title is now the
         // deck's `header`.
-        MoveReceiptDeck(title: title, inTray: inTray, backDisabled: move.acting,
+        MoveReceiptDeck(title: move.mode == .lend ? String(localized: "Deposit") : String(localized: "Withdraw"), inTray: inTray, backDisabled: move.acting,
                         // Answered and still yours to change, it is the paper, as Send's is.
-                        paper: open == nil && live && !placeAsked && market != nil && move.units != nil, back: {
+                        paper: paper,
+                        stamp: !isDone ? nil : move.claims ? String(localized: "Claimed") : move.mode == .lend ? String(localized: "Deposited") : String(localized: "Withdrawn"), back: {
             withAnimation(DS.Motion.standard) {
                 // Back is Earn's home, never the step before; opened on one position, there is none: the menu.
                 if move.onRow { open = nil; back?() } else { goHome() }
             }
         }, header: doneHash == nil ? AnyView(kindTitle) : nil,
-                        bleed: cardsOpen ? MovePlaceCards.out : 0, lift: cardsOpen ? MovePlaceCards.lift + DS.Space.s2 : 0, lines: {
+                        bleed: cardsOpen ? MovePlaceCards.out : 0, lift: cardsOpen ? DS.Space.s2 : 0, lines: {
             if move.stage == .reading {
                 // **READING DRAWS THE PAGE, EMPTY:** the
                 // lines it will fill, their chips unfilled, no act.
@@ -316,6 +316,8 @@ struct MoveLendSentence<Head: View>: View {
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text("Reading your balances and today's rates"))
+            } else if paper {
+                slip
             } else {
                 receiptLines
             }
@@ -366,6 +368,37 @@ struct MoveLendSentence<Head: View>: View {
     /// title (user: "instead of an earn pill it could be deposit and instead of
     /// take back it could be withdraw"), the place on To (From, withdrawing),
     /// the token on From, the figure and its quick shares on Amount.
+    /// Answered, and on through the end: the page is the slip.
+    private var paper: Bool {
+        open == nil && (live || move.acting || isDone || failedNow) && !placeAsked && market != nil && move.units != nil
+    }
+
+    /// The slip's head: the amount, what it earns, and the two sides.
+    @ViewBuilder private var slip: some View {
+        if let m = market {
+            let lends = move.mode == .lend
+            let token = MoveSlipMark(mark: MoveRowMark(token: m.symbol, network: MoveSentence.networkMark(chainId: m.chainId)))
+            let place = MoveSlipMark(mark: MoveRowMark(token: m.placeName))
+            let you = MoveSlipMark(face: MoveReceiptSteps.face(YourAccountDemo.shownAddress, slip: true))
+            let network = YourAccountOp.networks.first { $0.chainId == m.chainId }?.name ?? m.network
+            let earns = m.place == .olla ? nil : AaveLend.rateOnly(move.rates[LendMove.key(m)]).map { String(localized: "Earns \($0) today") }
+            let worth = move.units.flatMap { move.dollars($0, in: m) }.map { MoveSentence.money($0) }
+            VStack(alignment: .leading, spacing: DS.Space.s3) {
+                MoveSlipFigure(from: lends ? token : place, to: lends ? place : you,
+                               words: .init(lead: move.figure, sub: lends ? earns ?? worth : worth), warn: blocked != nil,
+                               act: live && !move.claims ? { toggle(.amount) } : nil)
+                VStack(alignment: .leading, spacing: 0) {
+                    MoveSlipLine(name: String(localized: "From"),
+                                 value: lends ? MoveSlipWords.at(m.symbol, network) : String(localized: "\(m.symbol) in \(m.placeName)"),
+                                 disabled: !live) { toggle(.network) }
+                    MoveSlipLine(name: String(localized: "To"), value: lends ? m.placeName : String(localized: "Your public account"),
+                                 disabled: !live || !lends) { toggle(.place) }
+                }
+            }
+            .padding(.horizontal, DSBubble.outset)
+        }
+    }
+
     private var receiptLines: some View {
         // **EARN IS A PAD, AS SEND AND SWAP ARE:** its two sides
         // as pills, the amount large under them.

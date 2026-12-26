@@ -31,7 +31,8 @@ struct PeerSendSheet: View {
     private var shown: String { app.shown(handle) }
 
     var body: some View {
-        MoveReceiptDeck(title: String(localized: "Send"), inTray: true, backDisabled: move.inFlight, paper: open == nil && !sending && !amount.isEmpty, back: {
+        MoveReceiptDeck(title: String(localized: "Send"), inTray: true, backDisabled: move.inFlight, paper: open == nil && !amount.isEmpty,
+                        stamp: move.step == .paid ? String(localized: "Paid") : nil, back: {
             withAnimation(DS.Motion.standard) { moveBack?() ?? leave() }
         }, lines: {
             MoveReceiptSteps(steps: steps, disabled: sending)
@@ -85,7 +86,8 @@ struct PeerSendSheet: View {
                          accessory: AnyView(MoveUnitSwitch(symbol: "USDC", dollars: inDollars) { on in
                              withAnimation(DS.Motion.standard) { inDollars = on }
                          }),
-                         fieldNote: overNote) { toggle() },
+                         fieldNote: overNote,
+                         slip: .init(lead: "\(amount) USDC", sub: dollars.flatMap { Double("\($0)") }.map { MoveSentence.money($0) })) { toggle() },
         ]
     }
 

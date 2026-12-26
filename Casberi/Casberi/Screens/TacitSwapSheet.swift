@@ -37,7 +37,8 @@ struct TacitSwapSheet: View {
     private var asks: Bool { quote.map { $0.checked != true || cost >= 15 } ?? false }
 
     var body: some View {
-        MoveReceiptDeck(title: String(localized: "Swap"), inTray: true, backDisabled: swap.busy, paper: !keys && !swap.busy && !amount.isEmpty, back: close,
+        MoveReceiptDeck(title: String(localized: "Swap"), inTray: true, backDisabled: swap.busy, paper: !keys && !amount.isEmpty,
+                        stamp: swap.step == .done ? String(localized: "Swapped") : nil, back: close,
                         header: header, lines: {
             // **THE LINES STAND WHILE IT GOES, AS EVERY PRIVATE SEND'S
             // (2026-12-12, user: "tacit should be the same as every other").**
@@ -111,7 +112,7 @@ struct TacitSwapSheet: View {
                              }
                          }),
                          fieldNote: MoveFieldNote.against(typed: amount, have: TacitShieldSheet.maxText(have), symbol: "ETH"),
-                         warn: quote?.over == true) {
+                         warn: quote?.over == true, slip: .swap(gets: gets, buys: to, paying: amount, "ETH", price: ethPrice)) {
                 DSHaptic.selection()
                 withAnimation(DS.Motion.standard) { keys.toggle() }
             },
@@ -146,13 +147,14 @@ struct TacitSwapSheet: View {
         }
     }
 
+    /// What comes back, as quoted: the slip's own figure.
+    private var gets: String? {
+        quote.flatMap { Double($0.out) }.map { "≈ \($0.formatted(.number.precision(.significantDigits(1...4)))) \(to)" }
+    }
+
     private var facts: [MoveDeckFacts.Fact] {
         guard let q = quote else { return [] }
         var out: [MoveDeckFacts.Fact] = []
-        if let got = Double(q.out) {
-            out.append(.init(name: String(localized: "You get"),
-                             value: "≈ \(got.formatted(.number.precision(.significantDigits(1...4)))) \(to)", lead: .token(to)))
-        }
         if let tip = TacitFarmCheck.amount(q.tip) {
             out.append(.init(name: String(localized: "Tacit's relay"), value: TacitAccount.shared.feeCost(eth: NSDecimalNumber(decimal: tip).doubleValue)?.amount ?? TacitFarmJoinSheet.eth(tip), lead: .none))
         }

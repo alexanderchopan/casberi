@@ -1566,7 +1566,8 @@ struct MoveAztecPrivateSentence<Head: View>: View {
     /// **AZTEC'S DECK (as Earn's):** the steps on Home's
     /// panel, the list or Move's keys under them, the foot's word held to act.
     private var deck: some View {
-        MoveReceiptDeck(title: makesPrivate ? MakePrivateChat.title : String(localized: "Send"), inTray: inTray, backDisabled: move.acting, paper: open == nil && live && settled, back: {
+        MoveReceiptDeck(title: makesPrivate ? MakePrivateChat.title : String(localized: "Send"), inTray: inTray, backDisabled: move.acting, paper: open == nil && ((live && settled) || move.acting || failed || isDone),
+                        stamp: isDone ? String(localized: "Sent") : nil, back: {
             withAnimation(DS.Motion.standard) {
                 // Back is the menu, never the step before.
                 open = nil; back?()
@@ -1574,8 +1575,8 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         }, lead: move.canAddAnother ? AnyView(addAnotherWord) : nil, folding: folding, lines: {
             // **THE LINES STAND WHILE IT GOES, AS PUBLIC SEND'S.**
             // A failure keeps them, still, as every deck's.
-            if live || move.acting || failed {
-                MoveReceiptSteps(steps: steps, disabled: move.acting || failed)
+            if live || move.acting || failed || isDone {
+                MoveReceiptSteps(steps: steps, disabled: move.acting || failed || isDone)
             }
         }, content: {
                 Group {
@@ -1609,7 +1610,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
                     } else {
                         // Reading, blocked, working, done: with no lines
                         // over it, the sentence says where it stands.
-                        MoveDeckStatus(linesStand: move.acting || failed, sentence: { sentence }) {
+                        MoveDeckStatus(linesStand: move.acting || failed || isDone, sentence: { sentence }) {
                             if let run = stepsRun {
                                 // Face ID came before a send's clock; a move-in signs inside it.
                                 PrivateStepRows(run: run, confirmed: move.mode == .send ? String(localized: "Confirmed with Face ID") : nil)
@@ -1703,7 +1704,9 @@ struct MoveAztecPrivateSentence<Head: View>: View {
                                     let worked = inDollars && !over && !move.amount.isEmpty
                                     return (text: worked ? "≈ \(move.amount) \(move.symbol)" : line, ink: over ? DS.attentionInk : DS.textSecondary)
                                 }, warn: blocked != nil,
-                                cover: MovePrivateCover.working(from: move.mode == .send, to: move.mode == .deposit || move.toAztec, stage: move.stageWords, done: move.isDone)) { toggle(.amount) })
+                                cover: MovePrivateCover.working(from: move.mode == .send, to: move.mode == .deposit || move.toAztec, stage: move.stageWords, done: move.isDone),
+                                // Several payments say their total.
+                                slip: move.pays.isEmpty ? .tokens(move.amount, move.symbol, price: aztecPrice) : .init(lead: figure)) { toggle(.amount) })
         return out
     }
 
