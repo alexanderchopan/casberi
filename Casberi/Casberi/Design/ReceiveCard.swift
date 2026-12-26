@@ -198,7 +198,6 @@ struct ReceiveCard<Content: View>: View {
         .clipShape(home ? AnyShape(HomePlaceBand.shape) : AnyShape(Rectangle().inset(by: -1000)))
         .cardEdge(HomePlaceBand.shape, brand: true, on: home)
         .cardEdge(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous), brand: true, on: !home)
-        .cardShade()
         .scaleEffect(pressed && acts ? 0.97 : 1)
         .animation(DS.Motion.press, value: pressed)
         .contentShape(shape)
@@ -210,6 +209,10 @@ struct ReceiveCard<Content: View>: View {
         .contextMenu { if address != nil || copy != nil { menu } }
         .environment(\.colorScheme, light ? .light : .dark)
         .environment(\.receiveOnCard, true)
+        // Outside the card's own scheme: a bright card reads as light for its
+        // ink, and took the light page's paler shade with it, so these stood
+        // flatter than the same cards on Home.
+        .cardShade()
         // As drawn, before its overlap; its foot is where the next card lies
         // over it.
         .onGeometryChange(for: CGRect.self) { geo in
