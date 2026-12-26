@@ -665,7 +665,7 @@ struct MoveLendSentence<Head: View>: View {
     /// Each says what there is to take out, so its figure counts Starfish's
     /// tokens, which Earn's own total does not.
     private var withdrawPlaces: [MoveTokenPlace] {
-        let tacit = (tacitChoice + starfishChoice).filter { !$0.dim } + farmChoices
+        let tacit = (tacitChoice + starfishChoice + tideChoices).filter { !$0.dim } + farmChoices
         let starfish = TacitStarfish.shared
         let tacitUSD = earningRows.filter { Self.place($0) == "tacit" }.compactMap(\.usd).reduce(0, +)
             + (TacitAccount.shared.connected ? starfish.held.compactMap { starfish.usd($0) }.reduce(0, +) : 0)
@@ -718,7 +718,7 @@ struct MoveLendSentence<Head: View>: View {
     /// Tacit takes several tokens, so it opens; the rest go straight there.
     private var depositPlaces: [MoveTokenPlace] {
         let account = TacitAccount.shared
-        let tacit = tacitChoice + starfishChoice + farmChoices
+        let tacit = tacitChoice + starfishChoice + tideChoices + farmChoices
         let farms = account.farms.map { f in f.pools.compactMap { TacitFarms.rate($0, in: f) } } ?? []
         let own = account.reading.flatMap { account.earnRate($0) }
         let hidden = !allFarms && farmChoices.count > 3
@@ -899,6 +899,24 @@ struct MoveLendSentence<Head: View>: View {
         }]
     }
 
+    /// **THE TIDE POOL'S PAIRS:** your ETH becomes a private share that earns
+    /// the pair's swap fees. Tacit publishes no rate for them, so none is said.
+    private var tideChoices: [MoveTokenChoice] {
+        let tide = TacitTide.shared
+        guard TacitAccount.shared.connected, YourAccountKey.address != nil || tide.shows else { return [] }
+        let takes = move.mode == .takeBack
+        return TacitTide.pools.compactMap { p in
+            let share = tide.held.first { $0.slot == p.slot }
+            if takes, share == nil { return nil }
+            return MoveTokenChoice(id: "tide|\(p.slot)", symbol: p.name, network: "Ethereum",
+                                   sub: share.flatMap { tide.usd($0) }.map { MoveSentence.money($0, whole: true) },
+                                   line: "Tide Pool") {
+                DSHaptic.selection()
+                if takes { chrome.moveTideOut = p.slot } else { chrome.moveTideIn = p.slot }
+            }
+        }
+    }
+
     private var tacitChoice: [MoveTokenChoice] {
         guard let tacit, TacitAccount.shared.connected, let r = TacitAccount.shared.reading else { return [] }
         let held = move.mode == .lend ? (r.accountTAC ?? 0) + (r.publicTAC ?? 0) : (r.privateTAC ?? 0)
@@ -1064,6 +1082,17 @@ struct MoveLendSentence<Head: View>: View {
                                                        sub: usd.map { MoveSentence.money($0, whole: true) },
                                                        line: AaveLend.rateOnly(apy)) { tacit(.takeBack) },
                                usd: usd, year: usd.flatMap { u in apy.map { u * $0 } }, earned: earned))
+        }
+        // The Tide Pool's shares earn swap fees, with no rate to say.
+        if TacitAccount.shared.connected {
+            for share in TacitTide.shared.held {
+                let usd = TacitTide.shared.usd(share)
+                out.append(Earning(choice: MoveTokenChoice(id: "earning|tide|\(share.slot)", symbol: share.name, network: String(localized: "Ethereum"),
+                                                           sub: usd.map { MoveSentence.money($0, whole: true) }, line: TacitTide.shared.fact) {
+                                       DSHaptic.selection()
+                                       chrome.moveTideOut = share.slot
+                                   }, usd: usd, year: nil, earned: nil))
+            }
         }
         // **YOUR FARMS EARN TOO:** each position at its farm's
         // rate today, a door to its Withdraw.

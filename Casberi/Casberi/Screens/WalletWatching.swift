@@ -72,10 +72,11 @@ enum WalletUnwatch {
         let gone = watch.address
         let label = watch.label
         let name = entry.name
+        let inBook = AddressBook.shared.entry(for: entry.address) != nil
         // Read BEFORE the removal — after it, the entry's own fields are still
         // there, but reading them first keeps the decision a pure function of
         // what was true when the gesture happened.
-        let keepsEntry = AddressBookShape.unwatchKeepsEntry(
+        let keepsEntry = inBook && AddressBookShape.unwatchKeepsEntry(
             isPlaceholderName: WalletStore.isAutoName(entry.name, for: entry.address),
             note: entry.note,
             provenance: entry.provenance,
@@ -112,6 +113,15 @@ enum WalletUnwatch {
         let before = Set(bridges.bridges.map(\.name))
         bridges.reconcileWalletSeats()
         return before.subtracting(bridges.bridges.map(\.name)).sorted()
+    }
+
+    /// What Stop following acts on: the book's entry, or for Tacit's own
+    /// address on Bitcoin, which the book never holds, its name in the list.
+    static func entry(for address: String) -> AddressBook.Entry? {
+        if let entry = AddressBook.shared.entry(for: address) { return entry }
+        guard TacitBitcoin.isIt(address),
+              let watch = WalletStore.shared.addresses.first(where: { WalletWatch.sameAddress($0.address, address) }) else { return nil }
+        return .init(address: watch.address, name: watch.label.isEmpty ? watch.short : watch.label, addedAt: .now, kind: .wallet)
     }
 
     /// Puts the watch back, and goes and gets what it pruned.

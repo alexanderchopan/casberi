@@ -52,6 +52,9 @@ final class WalletStoreSync {
     /// Records that a wallet was unwatched here, so whichever device still
     /// holds it doesn't push it straight back.
     func noteRemoval(_ key: String) { mirror.noteRemoval(key) }
+
+    /// Whether a wallet was unwatched here or on another device.
+    func wasRemoved(_ key: String) -> Bool { mirror.wasRemoved(key) }
 }
 
 extension WalletStore.WatchedAddress: KeyValueMirrored {

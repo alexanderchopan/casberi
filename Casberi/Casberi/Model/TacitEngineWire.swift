@@ -14,6 +14,7 @@ enum TacitEngineWire {
 
     enum Method: String, CaseIterable {
         case info, open, read, chain, defi, close
+        case bitcoinAddress, bitcoinTac, bitcoinTokenNames
         case farms, farmed, warm
         case farmClaim, farmRelease, farmTakeOut, farmQuote
         case farmJoinQuote, farmJoinStart, farmJoinSent, farmJoinStopped, farmJoinStatus
@@ -26,6 +27,9 @@ enum TacitEngineWire {
         case starfishExitStart, starfishExitGo, starfishForceCall
     case starfishGiftLink, starfishGiftState, starfishGiftBack
         case starfishTerms, starfishReclaimCall, starfishMoveState, starfishMoveComplete, starfishBox, starfishMoveDry
+        case tideRead, tideJoinStart, tideJoinGo, tideJoinSent, tideLeaveStart, tideLeaveGo, tideCancel
+        case tideExitHand, tideExitState, tideReclaimCall
+        case tideInboxState, tideInboxBox, tideInboxStart, tideInboxGo, tideInboxSend, tideInboxCancel
         case starfishCombineStart, starfishReceiveState, starfishReceiveBox, starfishReceiveFinish, starfishReceiveSend
     }
 
@@ -313,6 +317,80 @@ enum TacitEngineWire {
     }
 
     /// The deposit's hash once your account sent it, or why it did not go.
+    // The Tide Pool (`src/tide.js`): the same keys, Tacit's pool of pairs.
+    struct TideReadAsk: Encodable { let root: String; let nodes: [String]; let owner: String? }
+    struct TideJoinAsk: Encodable { let root: String; let nodes: [String]; let owner: String; let slot: Int; let wei: String }
+    struct TideLeaveAsk: Encodable { let root: String; let nodes: [String]; let owner: String; let slot: Int; let percent: Int; let k: Int }
+    struct TideHandAsk: Encodable { let slot: Int; let terms: TideTerms }
+    struct TideStateAsk: Encodable { let nodes: [String]; let slot: Int; let box: String; let terms: TideTerms; let from: String }
+    struct TideReclaimAsk: Encodable { let nodes: [String]; let reclaim: StarfishReclaim }
+
+    /// A withdrawal's terms, whose hash is its box's address: the box pays by
+    /// these and nothing else, so they are kept until it has paid.
+    struct TideTerms: Codable, Equatable {
+        let kind: Int
+        let recipient: String
+        let minOut: String
+        let deadline: String
+        let salt: String
+        let tip: String
+        let settler: String
+    }
+    struct TideReading: Decodable, Equatable {
+        /// `units` in the pool's own 1e-8, `worth` the ETH the pool would
+        /// pay for them (wei), 0x-hex.
+        struct Share: Decodable, Equatable { let slot: Int; let units: String; let worth: String }
+        struct Waiting: Decodable, Equatable { let slot: Int; let madeAt: Double; let reclaim: StarfishReclaim }
+        let held: [Share]
+        /// Deposits of yours no block took; nil when it could not be told.
+        let waiting: [Waiting]?
+        let ms: Int
+    }
+    /// What `wei` of ETH becomes: units, and what they are worth in ETH.
+    struct TideJoinQuote: Decodable, Equatable { let units: String; let worth: String; let wei: String }
+    /// A withdrawal stopped at its fee: about what arrives and the least, wei.
+    struct TideLeaveQuote: Decodable, Equatable {
+        let slot: Int
+        let box: String
+        let terms: TideTerms
+        let least: String
+        let about: String
+        let units: String
+        let deadline: Double
+        /// All was asked and one spend carries only part.
+        let partial: Bool
+    }
+    struct TideHanded: Decodable, Equatable { let state: String; let hash: String? }
+    struct TideExitState: Decodable, Equatable {
+        /// What the box holds, 0x-hex; zero before it is paid and once it pays.
+        let held: String
+        /// Your own account could settle it now.
+        let can: Bool
+        let to: String
+        let data: String
+    }
+    struct TideInboxAsk: Encodable { let root: String; let nodes: [String]; let slot: Int }
+    struct TideInboxBoxAsk: Encodable { let nodes: [String]; let slot: Int; let address: String }
+    struct TideInboxStartAsk: Encodable { let root: String; let nodes: [String]; let slot: Int; let n: Int; let maxTip: String }
+    /// A pool's addresses: the first never paid, and those holding money, by
+    /// the ETH it is worth. `tip` is the relay's now, `tipMost` the ceiling
+    /// handed back to it, in the pool's own token.
+    struct TideInbox: Decodable, Equatable {
+        struct Box: Decodable, Equatable {
+            let n: Int
+            let address: String
+            var held: String? = nil
+            var small: Bool? = nil
+        }
+        let next: Box
+        let waiting: [Box]
+        let tip: String?
+        let tipMost: String?
+    }
+    /// One address finished, stopped before its proof, all in ETH.
+    struct TideInboxQuote: Decodable, Equatable { let held: String; let worth: String; let tip: String; let fee: String }
+    struct TideReclaimCall: Decodable, Equatable { let to: String; let data: String; let held: Bool; let madeAt: Double }
+
     struct StarfishSent: Encodable {
         let hash: String?
         let error: String?
@@ -554,6 +632,58 @@ enum TacitEngineWire {
         let status: String?
         let error: String?
         let height: Int?
+    }
+
+    struct BitcoinAddress: Decodable, Equatable { let address: String }
+
+    /// What a public explorer says the key's Bitcoin address holds, as the
+    /// explorer's own JSON text, and the node the attested digest is read at.
+    struct BitcoinTacAsk: Encodable {
+        let rpcUrl: String
+        let utxos: String
+        let txs: String
+    }
+
+    /// TAC held on Bitcoin, read only. `units` (0x-hex, 8 decimals) counts
+    /// only notes the key opens that Tacit's Ethereum-attested set holds;
+    /// `unverified` is what the key opens that the set does not hold, never
+    /// counted; `unread` is notes the set holds that this read cannot open.
+    struct BitcoinTac: Decodable, Equatable {
+        let units: String
+        let notes: Int
+        let unverified: String
+        let unverifiedNotes: Int
+        let unread: Int
+        /// False when the set could not be checked against Ethereum: then
+        /// nothing was counted, and the read is not a reading.
+        let attested: Bool
+        /// Bitcoin (0x-hex sats) in confirmed outputs that carry no note.
+        let sats: String
+        /// Every other Tacit token held, by the same checks, with where
+        /// Tacit says it was made (believed only once it hashes to the id).
+        let others: [BitcoinToken]
+        /// Tokens held whose making Tacit could not point to: not shown.
+        let unnamed: Int
+    }
+
+    struct BitcoinToken: Codable, Equatable {
+        let asset: String
+        let units: String
+        let notes: Int
+        let etchTxid: String
+        let etchVout: Int
+    }
+
+    /// The transactions that made the tokens, as the explorer's JSON text.
+    struct BitcoinNamesAsk: Encodable {
+        let tokens: [BitcoinToken]
+        let txs: String
+    }
+
+    /// A token's name and decimals, read from the transaction that made it.
+    struct BitcoinNames: Decodable, Equatable {
+        struct Name: Decodable, Equatable { let asset: String; let ticker: String; let decimals: Int }
+        let names: [Name]
     }
 
     /// Your private TAC in Tacit's DeFi pool, its private pool on Ethereum.

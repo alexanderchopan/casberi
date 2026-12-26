@@ -72,6 +72,14 @@ struct WalletFace: View {
     var body: some View {
         if YourAccountDemo.isYours(address) {
             YouFace(size: size).accessibilityHidden(true)
+        } else if TacitBitcoin.isIt(address) {
+            // Tacit's face is its logo, on Bitcoin too.
+            Image("brand-tacit").resizable().scaledToFill()
+                .frame(width: size, height: size)
+                .clipShape(circular
+                           ? AnyShape(Circle())
+                           : AnyShape(RoundedRectangle(cornerRadius: DS.Radius.appIcon(size), style: .continuous)))
+                .accessibilityHidden(true)
         } else {
             addressFace
         }

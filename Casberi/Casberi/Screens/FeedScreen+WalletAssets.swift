@@ -191,6 +191,11 @@ extension FeedScreen {
                               usd: tacit.farmUSD(position) ?? 0),
                         opens: { walletOpenHolding(walletTacitFarmHolding(position, mask: mask)) })
                 }
+                for share in TacitTide.shared.held {
+                    let usd = TacitTide.shared.usd(share)
+                    add(Entry(symbol: share.name, place: place.name, fact: TacitTide.shared.fact, usd: usd ?? 0, counted: usd != nil),
+                        opens: { walletOpenHolding(walletTideHolding(share, mask: mask)) })
+                }
                 for coin in TacitStarfish.shared.held {
                     let usd = TacitStarfish.shared.usd(coin)
                     add(Entry(symbol: coin.symbol, place: place.name, fact: TacitStarfish.shared.fact(coin),

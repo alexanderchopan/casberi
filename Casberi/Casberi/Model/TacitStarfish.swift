@@ -248,6 +248,8 @@ final class TacitStarfish {
             phase = .idle
             await TacitAccount.shared.readPriceIfStale()
             await findHeld(root: root)
+            // The Tide Pool is these same keys': read with them, in turn.
+            await TacitTide.shared.read(root: root, coSigner: me)
         } catch is CancellationError {
             phase = .idle
         } catch {
@@ -290,7 +292,7 @@ final class TacitStarfish {
     func stopEngineIfIdle() {
         // A quote on show waits in that page for the hold.
         for waiting in [deposit, takeOut, combining] { if case .quoted = waiting { return } }
-        if !TacitAccount.shared.isOpen, !TacitAccount.shared.isBusy, !StarfishReceive.shared.isBusy, !combineBusy, !depositBusy, !takeOutBusy, !moveBusy, !forceBusy, !giftBusy {
+        if !TacitAccount.shared.isOpen, !TacitAccount.shared.isBusy, !TacitTide.shared.needsEngine, !StarfishReceive.shared.isBusy, !combineBusy, !depositBusy, !takeOutBusy, !moveBusy, !forceBusy, !giftBusy {
             TacitEngine.shared.stop()
         }
     }
@@ -1658,6 +1660,7 @@ final class TacitStarfish {
 
     func forget() {
         StarfishReceive.shared.forget()
+        TacitTide.shared.forget()
         moves = []
         keepMoves()
         kept = nil
@@ -1675,6 +1678,7 @@ final class TacitStarfish {
     /// `-tacitSample starfish`: sample coins beside the TAC-only sample.
     func sample(coSigner: String) {
         shows = true
+        TacitTide.shared.sample(coSigner: coSigner)
         kept = Reading(coSigner: coSigner, held: [Coin(symbol: "ETH", amount: 0.05, earned: 0.0003), Coin(symbol: "TAC", amount: 12.5),
                                                  Coin(symbol: "DAI", amount: 40, earned: 0.12)], asOf: .now)
         // `-starfishSent "in:0.05,out:ETH:0.02,refused:0.01,box:120"`: the

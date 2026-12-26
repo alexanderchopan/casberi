@@ -309,6 +309,9 @@ final class ShellChrome {
     var moveStarfishLink: Int?
     /// Take a Starfish token out to your account, by its symbol.
     var moveStarfishOut: String?
+    /// ETH into one of the Tide Pool's pairs, or a share back out, by slot.
+    var moveTideIn: Int?
+    var moveTideOut: Int?
     /// Move opens on Lend: a lent row in Holdings takes it back.
     /// Cleared when the tray closes.
     var moveLend: LendMove.Mode?

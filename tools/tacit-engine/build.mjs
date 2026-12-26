@@ -11,6 +11,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import { tideCopy } from './tide-copy.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const check = process.argv.includes('--check');
@@ -56,7 +57,7 @@ const siteRoot = {
 };
 
 const r = await build({
-  plugins: [glueStatic, siteRoot],
+  plugins: [glueStatic, tideCopy, siteRoot],
   entryPoints: [join(here, 'src/engine.js')],
   bundle: true, format: 'iife', platform: 'browser', target: 'safari17', minify: true,
   // Tacit's wallet is MIT; the snarkjs it carries for its prove worker is

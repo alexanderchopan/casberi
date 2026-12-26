@@ -252,6 +252,8 @@ KNOWN_PROPER: set[str] = {
     # Starfish, Tacit's next version by its own name (tacit.finance/starfish,
     # 2026-12-16): Read, Add ETH to and Take out of it.
     "Starfish",
+    # Tacit's pool of trading pairs, by its own name.
+    "Tide", "Pool",
     # Olla, the AZTEC lending protocol Earn deposits to and claims from,
     # and TAC, Tacit's token by its contract's symbol.
     "Olla", "TAC",

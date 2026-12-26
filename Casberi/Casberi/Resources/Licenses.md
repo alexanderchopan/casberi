@@ -225,6 +225,7 @@ The app's Tacit engine (tacit-engine.js) bundles, unmodified:
 - Tacit's chain wallet and the files it imports (tacit-chain-wallet.js, tacit-chain-memo.js, tacit-chain-lane.js, tacit-chain-root.js, tacit-chain-lock.js, btc-pool-zk.js, amm-bjj.js, adaptor-signature.js, bulletproofs.js, bulletproofs-plus.js, from the same repository and commit). Copyright (c) 2026 ross. MIT License. With them, as Tacit bundles them: noble-secp256k1, noble-hashes, noble-curves and noble-post-quantum (Copyright (c) Paul Miller, MIT License) and poseidon-lite (MIT License).
 - noble-secp256k1 and noble-hashes, by Paul Miller, and poseidon-lite, carried inside it. MIT License.
 - snarkjs 0.7.6, by iden3, with the libraries it bundles, carried inside it for a prove worker the app never starts. GNU General Public License, version 3.
+- Tacit's Tide Pool code (tide-lp.js, from the same repository at commit b821e871) and a second copy of its Starfish wallet set up for that pool, one global renamed. Copyright (c) 2026 ross. MIT License.
 - Tacit's Starfish wallet (starfish-v2-wallet.js, starfish-v2.js, activity.js, scan-cache.js, tacit_wallet_v2.js and tacit_wallet_v2_bg.wasm, served as tacit-starfish.wasm, from the same repository at commit 9514af06). Copyright (c) 2026 ross. MIT License.
 
 The licence notices the wallet file carries are kept at the end of tacit-engine.js. Its exact source and build are in tools/tacit-engine in Casberi's source.

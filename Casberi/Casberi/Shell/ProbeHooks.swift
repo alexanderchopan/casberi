@@ -2777,6 +2777,14 @@ enum ProbeHooks {
         Hook(key: "tacitSample") { raw, _ in
             Task { @MainActor in TacitAccount.shared.sample(raw); NSLog("tacitSample: %@", raw) }
         },
+        // `-tacitBitcoinSample <TAC>` — "Tacit on Bitcoin" in Following on the
+        // demo, with that much TAC, a little bitcoin and a tETH; reads nothing.
+        Hook(key: "tacitBitcoinSample") { raw, _ in
+            Task { @MainActor in
+                TacitBitcoin.shared.sample(tac: Double(raw) ?? 40)
+                NSLog("tacitBitcoinSample: %@", raw)
+            }
+        },
         // `-railgunPocket status|shield:<DAI>|send:<DAI|all>[:<0x…>]` — YOUR
         // Railgun wallet through your account, REAL MONEY, Face ID.
         Hook(key: "railgunPocket") { raw, _ in RailgunPocketProbe.run(raw) },

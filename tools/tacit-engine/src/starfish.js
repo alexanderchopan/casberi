@@ -57,7 +57,7 @@ function rpcAt(url, tries = 4) {
 
 // Every node's answer, without waiting on a stalled one once two have come:
 // Tacit's wallet needs two that agree, and reads a missing one as no answer.
-const eachOf = (asks) => new Promise((ok) => {
+export const eachOf = (asks) => new Promise((ok) => {
   const out = asks.map(() => null);
   let left = asks.length, got = 0, grace = null;
   const end = () => { clearTimeout(grace); ok(out.slice()); };
@@ -84,7 +84,7 @@ const door = (url, init) => { keepSpend(url, init); return fetch(url, init); };
 
 // Reads alone, the wallet's own setup left as it is: what asks in the
 // background must never take a deposit's account away while it proves.
-function reader(nodes) {
+export function reader(nodes) {
   // The box reads go by this door too (`own`, vendor/.../move.js).
   (globalThis.__tacitV2 ||= {}).moveFetch = (url, init) => fetch(url, init);
   const all = nodes.map((url) => rpcAt(url, nodes.length > 1 ? 2 : 4));
@@ -127,7 +127,7 @@ function configure(nodes, extra = {}) {
   return { rpc, read, getLogs };
 }
 
-const rootOf = (hex) => {
+export const rootOf = (hex) => {
   const s = String(hex || '').replace(/^0x/, '');
   if (!/^[0-9a-f]{64}$/i.test(s)) throw Object.assign(new Error('the root must be 32 bytes'), { name: 'BadKey' });
   return Uint8Array.from(s.match(/../g), (x) => parseInt(x, 16));
@@ -199,7 +199,7 @@ let flow = null;
 const ETH = 1;
 const DEPOSIT_ASSETS = new Set([1, 2, 3, 4]);
 
-const gate = () => { let open; const p = new Promise((r) => { open = r; }); return [p, open]; };
+export const gate = () => { let open; const p = new Promise((r) => { open = r; }); return [p, open]; };
 const first = (p, run) => Promise.race([p, run.then(() => { throw new Error('the deposit ended before it was sent'); })]);
 
 // DAI from your own account (2026-12-21): Casberi swaps your stablecoin to

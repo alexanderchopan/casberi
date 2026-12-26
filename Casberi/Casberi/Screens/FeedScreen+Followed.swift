@@ -119,7 +119,7 @@ extension FeedScreen {
             } label: {
                 Label(String(localized: "Rename"), systemImage: "pencil")
             }
-            if let entry = AddressBook.shared.entry(for: address) {
+            if let entry = WalletUnwatch.entry(for: address) {
                 Button(role: .destructive) {
                     WalletUnwatch.perform(entry, context: modelContext, chrome: chrome, bridges: bridges)
                 } label: {
@@ -134,12 +134,15 @@ extension FeedScreen {
     /// balances; nil with no reading.
     func walletFollowedFigureWords(_ address: String, since: Date, moved: Bool) -> (words: String, ink: Color)? {
         let samples = wallet.valueSamples(forAddress: address)
-        if BalancePrivacy.shared.withheld { return samples.isEmpty ? nil : (BalancePrivacy.mask, DS.textSecondary) }
+        let onBitcoin = TacitBitcoin.isIt(address)
+        if BalancePrivacy.shared.withheld { return samples.isEmpty && !onBitcoin ? nil : (BalancePrivacy.mask, DS.textSecondary) }
         if moved, let delta = FollowedSince.change(samples.map { (at: $0.at, usd: $0.usd) }, since: since),
            abs(delta) >= 1 {
             let words = (delta > 0 ? "+" : "−") + WalletValue.exactMoney(abs(delta))
             return (words, delta > 0 ? DS.confirmInk : DS.destructiveInk)
         }
+        // Its samples are its bitcoin alone; the figure is all it holds.
+        if onBitcoin { return TacitBitcoin.shared.usd(address).map { (WalletValue.exactMoney($0), DS.textSecondary) } }
         guard let latest = samples.last else { return nil }
         return (WalletValue.exactMoney(latest.usd), DS.textSecondary)
     }
@@ -191,8 +194,11 @@ extension FeedScreen {
             let moves = Self.walletMoves(all)
             let moved = moves.filter { $0.capturedAt > seen }.count
             Section {
-                walletFollowedMoney(address, seen: seen, moved: moved)
-                    .walletFollowedCard()
+                if TacitBitcoin.isIt(address) {
+                    walletTacitOnBitcoinMoney(address, seen: seen, moved: moved).walletFollowedCard()
+                } else {
+                    walletFollowedMoney(address, seen: seen, moved: moved).walletFollowedCard()
+                }
             }
             walletFollowedActs(address)
             walletFollowedTransactions(moves)
@@ -200,6 +206,35 @@ extension FeedScreen {
             // is added here (Following is added at the end of its own page).
             if FollowedNews.followed.count == 1 {
                 walletReplies([.init(String(localized: "Follow a wallet")) { chrome.homeAdding = homeAdding(at: .follow) }])
+            }
+        }
+    }
+
+    /// Tacit's own address on Bitcoin: the same head and rows, its tokens
+    /// beside its bitcoin. All of them stand here, since no list behind the
+    /// card knows a Tacit token; one with no price says its amount.
+    private func walletTacitOnBitcoinMoney(_ address: String, seen: Date, moved: Int) -> some View {
+        let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
+        let lines = TacitBitcoin.shared.lines(address)
+        let usd = TacitBitcoin.shared.usd(address)
+        return VStack(alignment: .leading, spacing: 0) {
+            if lines.isEmpty {
+                WalletScopeEmptyFigure(section: .followedWallet, padded: false, reading: holdingsReads > 0)
+            } else {
+                DSTypedHead(caption: String(localized: "Holds"),
+                            figure: mask ?? usd.map { WalletValue.exactMoney($0.rounded()) } ?? String(localized: "No price yet"),
+                            line: walletFollowedSinceLine(address, seen: seen, moved: moved, masked: mask != nil))
+                VStack(spacing: 0) {
+                    ForEach(lines) { line in
+                        HomeHoldingLine(name: line.symbol,
+                                        fact: line.read.map { String(localized: "Updated \($0.formatted(.dateTime.month(.abbreviated).day()))") },
+                                        figure: mask ?? line.usd.map(WalletValue.exactMoney) ?? TacitAccountRows.amount(line.amount),
+                                        act: nil) {
+                            AssetMark(name: line.symbol, size: DS.Mark.row)
+                        }
+                    }
+                }
+                .padding(.top, DS.Space.s3)
             }
         }
     }
@@ -248,7 +283,8 @@ extension FeedScreen {
             ?? WalletStore.shortAddress(address)
         let hex = wallet.resolvedForm(of: address) ?? address
         var acts: [DSReplyActs.Act] = []
-        if YourAccountDemo.shownAddress != nil {
+        // Nothing here can be sent to a Bitcoin address.
+        if YourAccountDemo.shownAddress != nil, !BitcoinAddress.isWatchable(hex) {
             acts.append(.init(String(localized: "Send"), id: "send") {
                 DSHaptic.selection()
                 chrome.moveDraft = MoveSentence.sendDraft(to: hex)
@@ -262,7 +298,7 @@ extension FeedScreen {
         })
         // The way out stands on its page (owner, 2026-12-23): Settings'
         // Following, where it was, is gone.
-        if let entry = AddressBook.shared.entry(for: address) {
+        if let entry = WalletUnwatch.entry(for: address) {
             acts.insert(.init(String(localized: "Stop following"), id: "stop", quiet: true) {
                 DSHaptic.selection()
                 withAnimation(DS.Motion.standard) {

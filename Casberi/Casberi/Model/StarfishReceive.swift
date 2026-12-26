@@ -17,6 +17,10 @@ import Observation
 /// signature, before any money reaches it. That tie is public and permanent,
 /// so it trades Private for Yours: such addresses have a range of their own
 /// in the engine, and an address given without rewards is never a tied one.
+///
+/// **THE TIDE POOL'S TOO.** Named by a pool ("TAC/ETH"), the address takes ETH,
+/// the pair's token or both, and finishing makes them a share of that pool.
+/// Every figure is then the ETH it is worth.
 @MainActor
 @Observable
 final class StarfishReceive {
@@ -51,7 +55,7 @@ final class StarfishReceive {
     private(set) var short: String?
 
     /// One address holding money, with the ceilings the page showed.
-    private struct Due { let n: Int; let maxTip: String; let maxFee: String; let arrives: Double }
+    private struct Due { let n: Int; let maxTip: String; let maxFee: String; let arrives: Double; var address = "" }
     @ObservationIgnored private var due: [Due] = []
 
     var isBusy: Bool {
@@ -73,6 +77,9 @@ final class StarfishReceive {
 
     nonisolated static func rowID(_ symbol: String, _ n: Int, _ coSigner: String) -> String { "paid:\(symbol):\(n):\(coSigner.lowercased())" }
 
+    /// What an amount paid in for `symbol` is said in.
+    nonisolated static func unit(_ symbol: String) -> String { TacitTide.pool(named: symbol) == nil ? symbol : "ETH" }
+
     /// Money waiting to be finished in `symbol`.
     func waiting(_ symbol: String) -> Bool {
         TacitStarfish.shared.moves.contains { $0.kind == .paidIn && $0.symbol == symbol && TacitStarfish.shared.shown($0) }
@@ -83,7 +90,9 @@ final class StarfishReceive {
     /// The address for `symbol`, or what an earlier one holds, to finish.
     func open(symbol: String, rewards: Bool, coSigner: String) async {
         let starfish = TacitStarfish.shared, me = coSigner.lowercased()
-        guard !DemoMode.isActive, !isBusy, let asset = TacitStarfish.assets[symbol] else { return }
+        guard !DemoMode.isActive, !isBusy else { return }
+        if let pool = TacitTide.pool(named: symbol) { await open(pool, coSigner: coSigner); return }
+        guard let asset = TacitStarfish.assets[symbol] else { return }
         // Tacit's wallet does one thing at a time.
         guard !starfish.depositBusy, !starfish.takeOutBusy, !starfish.combineBusy, !starfish.moveBusy else {
             self.symbol = symbol
@@ -124,6 +133,97 @@ final class StarfishReceive {
         } catch {
             phase = .failed(Self.words(error))
         }
+        settle()
+        starfish.stopEngineIfIdle()
+    }
+
+    /// The same for a pool: its address, or what one holds, to finish. One at
+    /// a time; another that was paid keeps its row.
+    private func open(_ pool: TacitTide.Pool, coSigner: String) async {
+        let starfish = TacitStarfish.shared, me = coSigner.lowercased()
+        symbol = pool.name
+        left = false
+        due = []
+        short = nil
+        quoted = nil
+        guard !TacitTide.shared.needsEngine, !starfish.depositBusy, !starfish.takeOutBusy, !starfish.combineBusy, !starfish.moveBusy else {
+            phase = .failed(TacitTide.waitWords)
+            return
+        }
+        do {
+            phase = .signing
+            let root = try await starfish.key(coSigner) {}
+            phase = .reading
+            let state = try await TacitEngine.shared.tideInboxState(root: root, slot: pool.slot)
+            let paid = state.waiting.filter { b in !starfish.moves.contains { $0.id == Self.rowID(pool.name, b.n, me) && Self.onItsWay($0) } }
+            for m in starfish.moves where m.kind == .paidIn && m.symbol == pool.name && m.coSigner == me && m.ready != nil && !paid.contains(where: { Self.rowID(pool.name, $0.n, me) == m.id }) {
+                starfish.update(m.id) { $0.ready = nil }
+            }
+            for b in paid { keep(pool.name, b.n, b.address, me, rewards: false, ready: Self.token(b.held)) }
+            if let b = paid.first(where: { $0.small != true }) {
+                guard let most = state.tipMost else { throw TacitEngineWire.Failure(name: "NoRelay", message: "the relay gave no price") }
+                let q = try await TacitEngine.shared.tideInboxStart(root: root, slot: pool.slot, n: b.n, maxTip: most)
+                // Its figures are all this asked for: the hold asks afresh.
+                await TacitEngine.shared.tideInboxCancel()
+                guard let worth = Self.token(q.worth), worth > 0, let tip = Self.token(q.tip), let fee = Self.token(q.fee) else {
+                    throw TacitEngineWire.Failure(name: "BadReply", message: "the figures could not be read")
+                }
+                let shown = Quote(arrives: worth * 0.98, tip: tip * 1.5, fee: fee * 1.25)
+                due = [Due(n: b.n, maxTip: most, maxFee: "", arrives: shown.arrives, address: b.address)]
+                quoted = shown
+                phase = .finish(arrives: shown.arrives, tip: shown.tip, fee: shown.fee)
+            } else {
+                let at = paid.first ?? state.next
+                if !paid.isEmpty { short = String(localized: "Too little for fees. Send more to this address") }
+                if let tip = Self.token(state.tip) { poolLeast = tip * 15 }
+                keep(pool.name, at.n, at.address, me, rewards: false, ready: paid.isEmpty ? nil : Self.token(at.held))
+                phase = .ready(address: at.address, rewards: false)
+            }
+        } catch is CancellationError {
+            phase = .idle
+        } catch {
+            phase = .failed(Self.words(error))
+        }
+        settle()
+        starfish.stopEngineIfIdle()
+    }
+
+    /// The least worth sending a pool's address, by the relay's price now:
+    /// Tacit takes nothing whose tip is over a tenth of it.
+    private(set) var poolLeast: Double?
+
+    private func finish(_ pool: TacitTide.Pool, _ d: Due, _ shown: Quote, coSigner: String) async {
+        let starfish = TacitStarfish.shared, tide = TacitTide.shared, id = Self.rowID(pool.name, d.n, coSigner)
+        do {
+            let root = try await starfish.key(coSigner) { phase = .signing }
+            phase = .finishing
+            let q = try await TacitEngine.shared.tideInboxStart(root: root, slot: pool.slot, n: d.n, maxTip: d.maxTip)
+            // Held to what the page showed: a price that moved asks again.
+            guard let worth = Self.token(q.worth), let fee = Self.token(q.fee), worth >= shown.arrives, fee <= shown.fee else {
+                await TacitEngine.shared.tideInboxCancel()
+                throw TacitEngineWire.Failure(name: "PriceMoved", message: "less than the page showed")
+            }
+            let made = try await TacitEngine.shared.tideInboxGo()
+            // Its record is kept before it leaves, as a Starfish finish's is.
+            starfish.update(id) { $0.finishedAt = .now }
+            tide.keepPaid(id: made.id, slot: pool.slot, eth: worth, reclaim: made.reclaim, from: d.address)
+            if (try? await TacitEngine.shared.tideInboxSend()) == false {
+                tide.dropPaid(made.id)
+                starfish.update(id) { $0.finishedAt = nil }
+                throw TacitEngineWire.Failure(name: "RelayNo", message: "the relay did not take it")
+            }
+            starfish.update(id) { $0.ready = nil }
+            phase = .done(shown.arrives)
+        } catch is CancellationError {
+            await TacitEngine.shared.tideInboxCancel()
+            phase = .finish(arrives: shown.arrives, tip: shown.tip, fee: shown.fee)
+            settle()
+            return
+        } catch {
+            await TacitEngine.shared.tideInboxCancel()
+            phase = .failed(Self.words(error))
+        }
+        due = []
         settle()
         starfish.stopEngineIfIdle()
     }
@@ -221,7 +321,12 @@ final class StarfishReceive {
     /// Hold: each address proved here and handed to Tacit's relay, which
     /// sends it and is paid from it.
     func finish(symbol: String, coSigner: String) async {
-        guard symbol == self.symbol, case .finish(let arrives, let tip, let fee) = phase, !due.isEmpty, let asset = TacitStarfish.assets[symbol] else { return }
+        guard symbol == self.symbol, case .finish(let arrives, let tip, let fee) = phase, let one = due.first else { return }
+        if let pool = TacitTide.pool(named: symbol) {
+            await finish(pool, one, Quote(arrives: arrives, tip: tip, fee: fee), coSigner: coSigner)
+            return
+        }
+        guard let asset = TacitStarfish.assets[symbol] else { return }
         let starfish = TacitStarfish.shared
         var moved = 0.0
         do {
@@ -262,9 +367,14 @@ final class StarfishReceive {
     /// One address asked after with no key (`TacitStarfish.watch`): true
     /// once it holds a payment, and you are told the first time.
     func look(_ m: TacitStarfish.Move) async -> Bool {
-        guard !Self.onItsWay(m), let asset = TacitStarfish.assets[m.symbol], let address = m.box,
-              let b = try? await TacitEngine.shared.starfishReceiveBox(asset: asset, address: address),
-              let held = Self.token(b.held) else { return false }
+        guard !Self.onItsWay(m), let address = m.box else { return false }
+        let pool = TacitTide.pool(named: m.symbol), read: TacitEngineWire.StarfishBox?
+        if let pool {
+            read = try? await TacitEngine.shared.tideInboxBox(slot: pool.slot, address: address)
+        } else if let asset = TacitStarfish.assets[m.symbol] {
+            read = try? await TacitEngine.shared.starfishReceiveBox(asset: asset, address: address)
+        } else { return false }
+        guard let b = read, let held = Self.token(b.held) else { return false }
         let starfish = TacitStarfish.shared
         // It may have been finished, or handed over, while this was read.
         guard let now = starfish.moves.first(where: { $0.id == m.id }), !Self.onItsWay(now), phase != .finishing else { return false }
@@ -277,12 +387,14 @@ final class StarfishReceive {
         // never landed: its row goes, and the money is offered again.
         if now.finishedAt != nil, b.created == false {
             for old in starfish.moves where old.kind == .add && old.from == m.id { starfish.drop(old.id) }
+            if pool != nil { TacitTide.shared.dropPaid(from: address) }
         }
         let told = now.ready != nil
         starfish.update(m.id) { $0.ready = held; $0.finishedAt = nil }
         if told { return true }
-        await Notifications.outcome(.moveSent, id: "starfish:\(m.id):\(Int(Date().timeIntervalSince1970))", place: "Starfish",
-                                    body: String(localized: "\(TacitStarfish.amountText(held, m.symbol)) arrived. Finish adding it to Starfish"),
+        await Notifications.outcome(.moveSent, id: "starfish:\(m.id):\(Int(Date().timeIntervalSince1970))", place: pool == nil ? "Starfish" : "Tide Pool",
+                                    body: pool == nil ? String(localized: "\(TacitStarfish.amountText(held, m.symbol)) arrived. Finish adding it to Starfish")
+                                        : String(localized: "About \(TacitStarfish.amountText(held, "ETH")) arrived. Finish adding it to the Tide Pool"),
                                     mark: TacitAccount.name)
         return true
     }
@@ -314,6 +426,9 @@ final class StarfishReceive {
             switch f.name {
             case "RelayMore": return String(localized: "The relay's fee went up. Review it again")
             case "RelayNo": return String(localized: "Tacit's relay refused. Your money is still at its address")
+            case "PriceMoved": return String(localized: "The price moved. Review it again")
+            case "NoRelay": return String(localized: "Tacit's relay isn't taking moves right now")
+            case "TooSmall": return String(localized: "Too little for fees. Send more to this address")
             case "BoxEmpty": return String(localized: "Nothing is waiting there now")
             case "Rewards": return String(localized: "Tacit rewards didn't answer. Retry, or turn them off")
             default: break
@@ -326,7 +441,8 @@ final class StarfishReceive {
     #if DEBUG
     /// `-starfishReceiveSample address|rewards|finish`: the page drawn on the
     /// demo, no address anyone could pay, nothing sent.
-    func sample(_ how: String) {
+    func sample(_ how: String, _ symbol: String) {
+        self.symbol = symbol
         let address = "0x0000000000000000000000000000000000005f15"
         quoted = how == "finish" ? Quote(arrives: 0.0494, tip: 0.0002, fee: 0.0004) : nil
         phase = how == "finish" ? .finish(arrives: 0.0494, tip: 0.0002, fee: 0.0004) : .ready(address: address, rewards: how == "rewards")

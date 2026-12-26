@@ -46,7 +46,7 @@ import SwiftData
 /// wrapping — unlike the EVM legs' hex-encoded values elsewhere in this app.
 enum BitcoinBridge {
 
-    private static let hosts = ["https://mempool.space/api", "https://blockstream.info/api"]
+    static let hosts = ["https://mempool.space/api", "https://blockstream.info/api"]
     /// The public web explorer a landed thing's content links to — same host
     /// as the primary API, a plain `/tx/<txid>` permalink. Internal (not
     /// private) because `WalletIngest.chainName(forContent:)` matches on it
@@ -192,6 +192,9 @@ enum BitcoinBridge {
                     .map { Date(timeIntervalSince1970: $0) } ?? .now
                 let amount = formatAmount(sats: abs(net))
                 let received = net > 0
+                // A Tacit token arrives on a few hundred sats: that is its
+                // carrier, not bitcoin somebody paid you.
+                if received, net <= dustSats, TacitBitcoin.isIt(watched) { continue }
                 let title = received
                     ? String(localized: "Received \(amount)")
                     : String(localized: "Sent \(amount)")
@@ -661,6 +664,9 @@ enum BitcoinBridge {
     private static func landInsights(context: ModelContext, unit: BitcoinUnit,
                                      utxos: [[String: Any]]?,
                                      existing: Set<String>) async -> Int {
+        // Its outputs carry Tacit tokens: combining them, as this would
+        // advise, destroys the tokens, and one address is how Tacit works.
+        guard !TacitBitcoin.isIt(unit.watched) else { return 0 }
         var added = 0
         func land(_ title: String, ref: String) {
             let thing = Thing(kind: .transaction, title: title, content: explorer,
