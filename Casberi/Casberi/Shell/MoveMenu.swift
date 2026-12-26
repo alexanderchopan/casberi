@@ -180,13 +180,6 @@ struct MoveMenuDim: View {
 /// balance; it is never cleared by a Home with no figure (reading, or on one
 /// account), only replaced. Hidden balances carry no total: the menu then
 /// opens on the verbs alone.
-/// Where Home last drew the top of its money card, on the screen: Move's
-/// card starts there (`MoveMenuDeck`). Plain storage, written as Home
-/// scrolls and read once as Move mounts, so it redraws nothing.
-@MainActor enum MoveHomeSeat {
-    static var top: CGFloat?
-}
-
 @MainActor @Observable final class MoveMenuFigures {
     static let shared = MoveMenuFigures()
     var home: WidgetWalletHome? = WidgetWallet.published()
@@ -205,21 +198,25 @@ struct MoveMenuDeck: View {
         return YourAccountOp.networks.filter { !$0.isTest }
     }
 
+    /// Home's money card under the safe area, at rest: nothing stands over
+    /// it but an old install's "Exit demo", so it is one number at every text
+    /// size (measured on Home's list).
+    private static let homeSeat: CGFloat = 11
+
     var body: some View {
         if let account = YourAccountDemo.shownAddress {
-            // **WHERE HOME'S CARD STOOD (owner, 2026-12-23).** The card
-            // starts at the height Home last drew its own, so Move's
-            // content takes Home's place and nothing travels. Home scrolled
-            // away, or never drawn: at the page's top.
+            // **WHERE HOME'S CARD STANDS (owner, 2026-12-23).** Move's
+            // content takes Home's place and nothing travels. It is Home's
+            // resting place, not where Home last drew its card: while Home
+            // loads its list is still taking its height, and a Move opened
+            // then stood up to 147 points too low and stayed there.
             GeometryReader { page in
-                let origin = page.frame(in: .global).minY
-                let seat = MoveHomeSeat.top.flatMap { $0 >= origin - 1 && $0 < origin + page.size.height / 3 ? $0 - origin : nil }
                 ReceiveDeckScroll(front: front, seat: page.size.height, ground: { MoveMenu.close(chrome) }, top: true) {
                     ReceivePlaces(account: account, networks: networks, front: $front, behindMove: true, payGas: payGas,
                                   makePrivate: makePrivate, putPrivate: putPrivate, home: true,
                                   verbs: AnyView(MoveMenuCard(verbHeight: typeSize >= .xLarge ? 56 : 82)))
                         .padding(.horizontal, HomeSlipPaper.margin)
-                        .padding(.top, seat ?? DS.Space.s2)
+                        .padding(.top, Self.homeSeat + DSDemoMark.screenClearance)
                         // Clear of the button, whose size and seat are the dock's.
                         .padding(.bottom, DSDock.agentBottomInset(fold: chrome.fold) + DSDock.agentSize(fold: chrome.fold) + DS.Space.s3)
                 }

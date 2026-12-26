@@ -168,8 +168,6 @@ extension FeedScreen {
             HomeLensRide.leave(from: lens, to: one)
             withAnimation(reduceMotion ? nil : DS.Motion.slip) { HoldingsFold.shared.pick(one) }
         })
-        // Move's card starts where this one stands (`MoveHomeSeat`).
-        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { MoveHomeSeat.top = lensOn ? $0 : nil }
         .bubbleArrives(0, from: DSBubble.dealt)
     }
 
