@@ -469,12 +469,13 @@ enum WalletIngest {
         async let ownedNFTsRead = ownedNFTContracts(addresses: evmAddresses)
         async let verifiedNFTsRead = verifiedNFTKeys(addresses: evmAddresses)
 
-        let existing = IngestSupport.existingSourceRefs(context, source: "Wallet")
+        let already = IngestSupport.existingRefsAndContent(context, source: "Wallet")
+        let existing = already.refs
         // The cross-provider safety net for the Zerion cutover (2026-07-19):
         // a transfer Alchemy already landed carries a stable `content`
         // permalink (`chain.explorer + hash`) independent of whatever ref
         // scheme produced it. See `IngestSupport.existingContent`.
-        let existingWalletContent = IngestSupport.existingContent(context, source: "Wallet")
+        let existingWalletContent = already.content
         // Transactions a labelled seat already owns — read once per
         // pass, consulted beside `existingWalletContent` below so a shield or a
         // Privacy Pools deposit never lands a second time as a bare transfer.
@@ -2277,16 +2278,9 @@ enum WalletIngest {
                                             heldPriced: Set<String>?,
                                             sendSigned: [String: Bool]) -> Int {
         guard !legs.isEmpty else { return 0 }
-        // One fetch, indexed by ref — the alternative is a fetch per leg, and
-        // a busy wallet re-reads hundreds per pass.
-        let byRef = Dictionary(
-            ((try? context.fetch(FetchDescriptor<Thing>(predicate: #Predicate {
-                $0.source == "Wallet" && $0.sourceRef != nil
-            }))) ?? []).compactMap { t -> (String, Thing)? in
-                guard t.isLive, let ref = t.sourceRef else { return nil }
-                return (ref, t)
-            },
-            uniquingKeysWith: { first, _ in first })
+        // Only the rows this pass read again, whole: every column below is
+        // written. It fetched the wallet's entire history, on every refresh.
+        let byRef = IngestSupport.things(context, source: "Wallet", among: legs.map(\.ref))
         var healed = 0
         // Relay's deposit addresses this phone paid a round-up to, once a pass.
         let roundUpDeposits = RoundUps.depositTargets()

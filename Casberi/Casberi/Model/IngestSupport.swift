@@ -61,6 +61,31 @@ enum IngestSupport {
         return Set(((try? context.fetch(descriptor)) ?? []).compactMap(\.sourceRef))
     }
 
+    /// A source's refs and contents in one read: both dedupe tables a wallet
+    /// pass opens with, which walked the same rows twice.
+    static func existingRefsAndContent(_ context: ModelContext, source: String) -> (refs: Set<String>, content: Set<String>) {
+        var descriptor = FetchDescriptor<Thing>(predicate: #Predicate { $0.source == source })
+        descriptor.propertiesToFetch = [\.sourceRef, \.content]
+        let rows = (try? context.fetch(descriptor)) ?? []
+        return (Set(rows.compactMap(\.sourceRef)), Set(rows.map(\.content)))
+    }
+
+    /// The live rows of `source` behind `refs`, whole, for a pass that heals
+    /// what it read again. Asked in batches, since a query takes a bounded
+    /// number of values.
+    static func things(_ context: ModelContext, source: String, among refs: [String], batch: Int = 400) -> [String: Thing] {
+        let wanted = Array(Set(refs))
+        var out: [String: Thing] = [:]
+        for start in stride(from: 0, to: wanted.count, by: batch) {
+            let some = Array(wanted[start..<min(start + batch, wanted.count)])
+            let rows = (try? context.fetch(FetchDescriptor<Thing>(predicate: #Predicate {
+                $0.source == source && $0.sourceRef != nil && some.contains($0.sourceRef!)
+            }))) ?? []
+            for t in rows where t.isLive { if let ref = t.sourceRef, out[ref] == nil { out[ref] = t } }
+        }
+        return out
+    }
+
     /// A single already-landed? check, scoped to one source — for a one-off
     /// "is this already watched" gate (TokenWatch's Watch button)
     /// where building a whole dedupe Set for one membership test was pure
