@@ -953,7 +953,10 @@ struct MoveHoldWord: View {
         .task(id: enabled ? word : "") {
             guard enabled, PhoneTests.runs else { return }
             try? await Task.sleep(for: .seconds(6))
-            guard !Task.isCancelled, enabled, PhoneTests.takeHold() else { return }
+            let holds = !Task.isCancelled && enabled && PhoneTests.takeHold()
+            // Says which hold took the test's one turn, or why this did not.
+            NSLog("forkRun| hold %@ | %@ | cancelled=%d enabled=%d", String(holdID.uuidString.prefix(4)), holds ? "held" : "passed", Task.isCancelled ? 1 : 0, enabled ? 1 : 0)
+            guard holds else { return }
             fire()
         }
         #endif

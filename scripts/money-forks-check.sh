@@ -48,7 +48,9 @@ indemo() {
   [[ $(plutil -extract 'demo\.mode\.active' raw "$d/Library/Preferences/com.casberi.app.plist" 2>/dev/null) == true ]]
 }
 forget() { for k in "$@"; do xcrun simctl spawn "$U" defaults delete com.casberi.app "$k" >/dev/null 2>&1; done; }
+SAID=""
 finish() {
+  [[ -n $SAID ]] && kill "$SAID" 2>/dev/null
   xcrun simctl terminate "$U" com.casberi.app >/dev/null 2>&1
   forget moneyForks moneyForksRun privateNetwork phoneTests phoneTests.other phoneTestsWalk phoneTestsWalkAfter phoneTestsWalkReady
   scripts/money-forks.sh down
@@ -74,10 +76,15 @@ if indemo; then
   forget demoExit
   indemo && { echo "✗ the simulator would not leave the demo, so the app can make no account"; exit 1; }
 fi
+SHOTS="${MONEY_FORKS_DIR:-${TMPDIR:-/tmp}/money-forks}"
+# What the app says of each hold and send, printed for a move that failed:
+# without it a hold that was never made and one that led nowhere look the same.
+xcrun simctl spawn "$U" log stream --style compact --predicate 'process == "Casberi" AND (eventMessage BEGINSWITH "forkRun|" OR eventMessage BEGINSWITH "moveSign" OR eventMessage BEGINSWITH "moveSendDraft" OR eventMessage BEGINSWITH "movePreview|" OR eventMessage BEGINSWITH "moveClock|")' \
+  > "$SHOTS/said.log" 2>/dev/null &
+SAID=$!
 PID=$(xcrun simctl launch "$U" com.casberi.app -onboarded YES -moneyForks YES -moneyForksRun YES -privateNetwork ethereum \
   -phoneTests YES -phoneTests.other $OTHER | awk '{print $2}')
 [[ -n $PID ]] || { echo "✗ the app did not open"; exit 1; }
-SHOTS="${MONEY_FORKS_DIR:-${TMPDIR:-/tmp}/money-forks}"
 
 A=""
 for i in {1..30}; do
@@ -105,12 +112,15 @@ try() {
   local before="" after=""
   for i in {1..20}; do before=$(read_ "$@") && break; sleep 2; done
   [[ -n $before ]] || { echo "✗ $id: not tried, the copy did not answer"; fail=1; return; }
+  local from=$(( $(wc -l < "$SHOTS/said.log") + 1 ))
   echo "$id" > "$D/tmp/fork-next.txt"
   for i in {1..120}; do
     sleep 1; after=$(read_ "$@") || continue
     moved "$before" "$after" "$way" "$least" && { echo "✓ $id (${i}s)"; sleep 4; return; }
   done
   echo "✗ $id: the money did not move ($before, still ${after:-unread})"; fail=1
+  # Addresses are cut to their tails: a finding can quote these lines.
+  tail -n "+$from" "$SHOTS/said.log" | grep Casberi | sed -E 's/^[^)]*\) /  the app: /; s/0x[0-9a-fA-F]{36}([0-9a-fA-F]{4})/...\1/g' | cut -c1-200 | tail -12
   xcrun simctl io "$U" screenshot "$SHOTS/$id.png" >/dev/null 2>&1
   # What the app was doing: a test it never picked up means it froze.
   sample "$PID" 2 -file "$SHOTS/$id.sample.txt" >/dev/null 2>&1
