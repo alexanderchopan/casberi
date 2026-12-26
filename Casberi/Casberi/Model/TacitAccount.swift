@@ -657,6 +657,7 @@ final class TacitAccount {
                 if let farmed = await TacitPocket.farmed() { self.update(me) { $0.farmed = farmed } }
             }
             group.addTask { @MainActor in await self.readFarms() }
+            group.addTask { @MainActor in await TacitBitcoin.shared.read() }
         }
         livePhase = .open
     }
@@ -890,6 +891,7 @@ final class TacitAccount {
         close()
         if let coSigner = liveReading?.coSigner { TacitChainScan.forget(coSigner) }
         TacitStarfish.shared.forget()
+        TacitBitcoin.shared.forget()
         liveReading = nil
         missed = []
         UserDefaults.standard.removeObject(forKey: Self.readingKey)

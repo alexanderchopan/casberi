@@ -7608,6 +7608,8 @@ struct MoveSentence: View, Equatable {
             let followed = verb == .send && items.isEmpty
                 ? WalletStore.shared.addresses.filter { w in
                     !WalletWatch.sameAddress(w.address, account)
+                        // Nothing here can be sent to a Bitcoin address.
+                        && !BitcoinAddress.isWatchable(w.address)
                         && !recentShown.contains { WalletWatch.sameAddress($0, w.address) }
                         && (q.isEmpty || w.label.lowercased().contains(q) || w.address.lowercased().hasPrefix(q))
                 }

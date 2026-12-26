@@ -690,7 +690,7 @@ enum NetworkReach {
         // same way MetaMask Card's entry above does.
         Endpoint(service: "Bitcoin",
                  reach: .whenConnected(bridge: "Wallet"),
-                 purpose: "Reads balance, sends/receives, and confirmation status for the Bitcoin addresses you follow, off two public Esplora APIs. No account, no key.",
+                 purpose: "Reads balance, sends/receives, and confirmation status for the Bitcoin addresses you follow, off two public Esplora APIs. With a Tacit account open, also asks them what your Tacit key's own Bitcoin address holds, to follow the TAC and other Tacit tokens there; nothing is sent from it. No account, no key.",
                  hosts: ["mempool.space", "blockstream.info"],
                  throughTor: true),
         Endpoint(service: "Stripe",

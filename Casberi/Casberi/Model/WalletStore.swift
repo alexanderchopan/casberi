@@ -39,6 +39,9 @@ final class WalletStore {
         /// written before the field existed: whatever the other device has
         /// that carries a real stamp is newer.
         var updatedAt: Date? = nil
+        /// Your own Tacit key's address on Bitcoin, followed by itself
+        /// (`TacitBitcoin`). Optional, as `updatedAt` is.
+        var tacit: Bool? = nil
 
         /// "...4f4f" — the row form.
         var short: String { WalletStore.shortAddress(address) }
@@ -329,6 +332,9 @@ final class WalletStore {
     static let fixtureAddresses: Set<String> = {
         var out = Set(DemoSeedAll.demoWallets.map { dedupeKey($0.address) })
         out.insert(dedupeKey(debugSeedAddress))
+        #if DEBUG
+        out.insert(dedupeKey(TacitBitcoin.sampleAddress))
+        #endif
         return out
     }()
 
@@ -410,7 +416,9 @@ final class WalletStore {
             // Keep OUR id, take THEIR fields.
             standing.append(WatchedAddress(id: entry.id, label: winner.label,
                                            address: winner.address,
-                                           updatedAt: winner.updatedAt))
+                                           updatedAt: winner.updatedAt,
+                                           // An older build drops the mark; keep ours.
+                                           tacit: winner.tacit ?? entry.tacit))
             taken.insert(key)
         }
         // The same wallet watched by NAME on one device and by HEX on the
@@ -1083,8 +1091,9 @@ final class WalletStore {
     /// field that will refuse them (the dead-control rule).
     var canWatchMore: Bool { followed.count < Self.watchLimit }
 
-    /// The wallets the limit counts: every watch but your own account.
-    var followed: [WatchedAddress] { addresses.filter { !isYourAccount($0.address) } }
+    /// The wallets the limit counts: every watch but your own account and
+    /// Tacit's on Bitcoin, which nobody added.
+    var followed: [WatchedAddress] { addresses.filter { !isYourAccount($0.address) && $0.tacit != true } }
 
     /// Why an add didn't take, so a door can say the true thing.
     enum AddOutcome: Equatable {
@@ -1126,6 +1135,12 @@ final class WalletStore {
         guard !addresses.contains(where: {
             Self.dedupeKey(resolvedForm(of: $0.address) ?? $0.address) == key
         }) else { return .alreadyWatching }
+        // Tacit's own address on Bitcoin, followed again by hand or by Undo.
+        if TacitBitcoin.wasLeft(addr) {
+            TacitBitcoin.setLeft(addr, false)
+            followTacitOnBitcoin(addr, label: label)
+            return .added
+        }
         guard canWatchMore || isYourAccount(addr) else { return .limitReached }
         addresses.append(WatchedAddress(label: label, address: addr, updatedAt: .now))
         // A watched wallet is ALWAYS a book entry too (2026-07-24, user: "if
@@ -1162,7 +1177,42 @@ final class WalletStore {
         return .added
     }
 
+    /// Follows your Tacit key's address on Bitcoin. No limit, and no address
+    /// book entry: nobody is meant to be paid there from here. One you
+    /// already follow keeps your name for it and takes the mark.
+    func followTacitOnBitcoin(_ address: String, label: String = "") {
+        if let i = addresses.firstIndex(where: { WalletWatch.sameAddress($0.address, address) }) {
+            if addresses[i].tacit != true { addresses[i].tacit = true }
+            return
+        }
+        addresses.append(WatchedAddress(label: label.isEmpty ? String(localized: "Tacit on Bitcoin") : label,
+                                        address: address, updatedAt: .now, tacit: true))
+    }
+
+    /// Tacit was forgotten: its address goes, and is not one you unfollowed.
+    func dropTacitOnBitcoin() {
+        let gone = addresses.filter { $0.tacit == true }.map(\.address)
+        guard !gone.isEmpty else { return }
+        addresses.removeAll { $0.tacit == true }
+        let kept = Set(UserDefaults.standard.stringArray(forKey: Self.tacitForgottenKey) ?? [])
+        UserDefaults.standard.set(kept.union(gone.map { $0.lowercased() }).sorted(), forKey: Self.tacitForgottenKey)
+    }
+
+    private static let tacitForgottenKey = "tacit.bitcoin.forgotten.v1"
+
+    /// Whether another device stopped following this address. A removal that
+    /// was Tacit being forgotten here is not one.
+    func wasUnfollowedElsewhere(_ address: String) -> Bool {
+        guard !addresses.contains(where: { WalletWatch.sameAddress($0.address, address) }) else { return false }
+        return WalletStoreSync.shared.wasRemoved(Self.mirrorKey(address))
+            && !(UserDefaults.standard.stringArray(forKey: Self.tacitForgottenKey) ?? []).contains(address.lowercased())
+    }
+
     func remove(at offsets: IndexSet) {
+        // Stopping is yours to say once: Tacit opening never brings it back.
+        for i in offsets where addresses.indices.contains(i) && addresses[i].tacit == true {
+            TacitBitcoin.setLeft(addresses[i].address, true)
+        }
         addresses.remove(atOffsets: offsets)
         // An unwatch really forgets: NFT picks are filed per wallet,
         // so leaving them behind would silently restore a previous life's shelf

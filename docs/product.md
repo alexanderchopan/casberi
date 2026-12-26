@@ -490,7 +490,8 @@ Make private and Bridge live inside those pages.
   in Tacit's card or its total: a balance you want to move and then find you
   cannot is a worse experience than a total that leaves it out. Posted
   weighed against Crafted here. Money that is only read has its own places:
-  a linked app, or a wallet you follow.
+  a linked app, or a wallet you follow, which is where what the key holds on
+  Bitcoin stands ("Tacit on Bitcoin", under Following).
   **The Tide Pool:** Tacit's private pool of trading pairs, held by the same
   keys as Starfish, so it is read with it and stands in Tacit's card. Earn's
   Deposit offers TAC/ETH and SPX/ETH, paid with your ETH, and Withdraw pays
@@ -818,6 +819,21 @@ Pages behind Home, each with the back disc at its foot, in the +'s seat, and the
   the three newest in Home's row shape, each with its day, and a door to all
   of them. With one wallet followed, Home's Following bubble opens this page
   directly, back goes to Home, and Follow a wallet ends it.
+  **Tacit on Bitcoin follows itself** (owner, 2026-12-26: "a followed wallet
+  appears when you do it", never an option): opening Tacit asks what the same
+  key's Bitcoin address holds, and if that is anything (TAC, another Tacit
+  token, or bitcoin past dust) the address stands in Following under that
+  name, with Tacit's logo. Nothing there, nothing shown. Its page is any
+  followed wallet's, with every token on its card and no Send, because
+  Casberi makes no Bitcoin transaction; it is in no total and takes none of
+  the five places. The bitcoin updates by itself; the tokens need the key, so
+  they update when Tacit is opened and say the day when that is not today. A
+  token counts only when the key opens it and Tacit's set, checked against
+  its pool on Ethereum, holds it, so a figure can be short and never long.
+  Stop following once and it stays gone, on every device, and the address is
+  not asked about again. Forgetting Tacit takes it too, and opening Tacit
+  again brings it back. Posted weighed against Private: a Bitcoin explorer
+  learns that address is being looked at, through Tor where Tor is on.
 - **A card paid off is your own money moved (2026-12-14):** an Apple Card
   payment, or a bank transfer to a card you linked, is never money in, money
   out, a refund or spending; with both ends read it is one row ("Checking →

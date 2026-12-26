@@ -113,4 +113,30 @@ grep -q 'if let excluding { groups = groups.filter' "$INGEST" || fail "the holdi
 grep -q 'static var offered: \[WalletWhose\] { \[\] }' "$SWITCH" || fail "the Yours · Following · All switch is back"
 grep -q 'func markSeen' "$NEWS" || fail "nothing marks a followed wallet looked at"
 
+# Tacit on Bitcoin: read only, in no total, gone once unfollowed. Each rule is
+# one line of code, and each is broken in a copy to show the check sees it.
+APP="Casberi/Casberi"
+rule() {
+    local file="$APP/$1" line="$2" what="$3"
+    grep -qF -- "$line" "$file" || fail "$what"
+    python3 - "$file" "$work/rule" "$line" <<'PY'
+import sys
+s = open(sys.argv[1]).read()
+open(sys.argv[2], "w").write(s.replace(sys.argv[3], ""))
+PY
+    ! grep -qF -- "$line" "$work/rule" || fail "the check for '$what' cannot fail"
+}
+rule Model/WalletStore.swift 'TacitBitcoin.setLeft(addresses[i].address, true)' "Tacit on Bitcoin comes back after you stop following it"
+rule Model/TacitBitcoin.swift '!Self.wasLeft(address), !WalletStore.shared.wasUnfollowedElsewhere(address),' "an unfollowed Tacit address is asked about again"
+rule Model/TacitBitcoin.swift 'guard found.isSomething || here else { return }' "an empty Tacit address stands in Following"
+rule Model/WalletStore.swift '!isYourAccount($0.address) && $0.tacit != true' "Tacit on Bitcoin takes one of the five places"
+rule Model/BitcoinBridge.swift 'guard !TacitBitcoin.isIt(unit.watched) else { return 0 }' "Tacit's address is told to combine its outputs, which destroys its tokens"
+rule Model/BitcoinBridge.swift 'if received, net <= dustSats, TacitBitcoin.isIt(watched) { continue }' "a Tacit token's carrier reads as bitcoin received"
+rule Screens/FeedScreen+Followed.swift 'if YourAccountDemo.shownAddress != nil, !BitcoinAddress.isWatchable(hex) {' "a Bitcoin address offers Send"
+rule Screens/MoveSentence.swift '&& !BitcoinAddress.isWatchable(w.address)' "Send's To lists a Bitcoin address"
+# Tacit's own card lists only what can move.
+for f in Model/TacitAccount.swift Screens/FeedScreen+WalletPrivate.swift Screens/FeedScreen+WalletAssets.swift; do
+    if grep -qE 'bitcoinTAC|TacitBitcoin\.shared\.(lines|usd)' "$APP/$f"; then fail "what Tacit holds on Bitcoin is counted in Tacit's own card ($f)"; fi
+done
+
 print "✓ followed-since self-test passed"
