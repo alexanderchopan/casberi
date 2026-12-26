@@ -99,6 +99,35 @@ for (const t of TOKENS) {
   back = { t, made, address };
 }
 
+// A phone that lost every record finds each one from Ethereum alone, and one
+// paid straight from an account too; another's keys find nothing.
+{
+  store.clear();
+  const me = '0x' + '5a'.repeat(20), s = await sf.starfishHeldDeposits({ root, nodes, owner: me });
+  const tokens = TOKENS.filter((t) => !only || only.includes(t.name));
+  if (s.held.length !== tokens.length) bad(`a lost phone finds ${s.held.length} of ${tokens.length} deposits`);
+  const bare = (x) => String(x).toLowerCase().replace(/^0x/, '');   // the kept record may leave out the 0x
+  const mine = s.held.find((x) => x.asset === back.t.asset);
+  for (const k of ['asset', 'shares', 'amount', 'body', 'refund']) {
+    if (bare(mine.reclaim[k]) !== bare(back.made.reclaim[k])) bad(`a found deposit's ${k} is not the one we kept`);
+  }
+  if (Math.abs(mine.madeAt - Date.now() / 1000) > 3600) bad('a found deposit is dated wrong, so its week is');
+  const stranger = '0x' + Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('hex');
+  if ((await sf.starfishHeldDeposits({ root: stranger, nodes, owner: me })).held.length) bad("another account's deposits are found");
+  // From an account: this one names `me` for its refund.
+  const start = sf.starfishDepositStart({ root, nodes, owner: me, units: '0x' + (2_000_000n).toString(16) });
+  await rpc('anvil_setBalance', [me, hex(10n ** 19n)]);
+  await start;
+  const tx = await sf.starfishDepositGo();
+  const r = await send(me, tx.to, tx.data, BigInt(tx.value));
+  if (r.status !== '0x1') bad('the account\'s own deposit was refused');
+  await sf.starfishDepositSent({ hash: r.transactionHash });
+  store.clear();
+  const own = (await sf.starfishHeldDeposits({ root: stranger, nodes, owner: me })).held;
+  if (own.length !== 1 || own[0].asset !== 1 || own[0].reclaim.body.slice(-64) !== tx.reclaim.body.toLowerCase().slice(-64)) bad('the account\'s own deposit is not found');
+  console.log(`a phone with no record finds ${s.held.length} paid addresses' deposits and the account's own`);
+}
+
 // No block takes it here: the record alone brings the last one back.
 const call = sf.starfishReclaimCall({ reclaim: back.made.reclaim });
 const anyone = '0x' + '77'.repeat(20);
@@ -109,6 +138,16 @@ const before = await balance(back.t, back.address), r = await send(anyone, call.
 if (r.status !== '0x1' || (await balance(back.t, back.address)) <= before) bad('the record does not bring the deposit back');
 if (!(await sf.starfishReceiveBox({ nodes, asset: back.t.asset, address: back.address })).ready) bad('what came back is not offered again');
 console.log(`${back.t.name}: not taken by a block, back at its address after a week with the kept record`);
+
+{
+  const left = (await sf.starfishHeldDeposits({ root, nodes, owner: '0x' + '5a'.repeat(20) })).held;
+  if (left.some((x) => x.reclaim.body.slice(-64) === back.made.reclaim.body.toLowerCase().slice(-64) && x.asset === back.t.asset)) bad('one taken back is still offered');
+  if (!left.length) bad('a week on, a found deposit is gone');
+  const mine = left.find((x) => x.reclaim.refund === '0x' + '5a'.repeat(20)), c = sf.starfishReclaimCall({ reclaim: mine.reclaim });
+  const was = BigInt(await rpc('eth_getBalance', [mine.reclaim.refund, 'latest']));
+  if ((await send(anyone, c.to, c.data)).status !== '0x1' || BigInt(await rpc('eth_getBalance', [mine.reclaim.refund, 'latest'])) <= was) bad('a found deposit does not come back');
+  console.log('a found deposit comes back to its account after a week');
+}
 
 console.log('receive-fork: ok');
 process.exit(0);

@@ -525,6 +525,10 @@ Make private and Bridge live inside those pages.
   on Starfish's next block" when slow. A deposit Starfish refused, or put in
   no block for a week, stays,
   amber, with Get it back (the landing contract's `reclaim`, Face ID).
+  **A lost phone loses none:** each read also looks through the contract's
+  list of deposits for ones it still holds for your account or your paid
+  addresses, and each stands as the same row. The whole list is read and
+  matched here, so no node learns whose is looked for until one is found.
   **An address any wallet can pay** (2026-12-23; owner: "do 1, 2, 3"): Get,
   on Receive's Tacit card, gives an Ethereum address for ETH, TAC, DAI or
   wstETH, one for each token, that an exchange or anyone's wallet can pay.

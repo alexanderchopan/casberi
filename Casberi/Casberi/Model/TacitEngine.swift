@@ -363,6 +363,11 @@ final class TacitEngine: NSObject {
         try await call(.starfishRead, starfishAsk(root), as: Wire.StarfishReading.self)
     }
 
+    func starfishHeldDeposits(root: [UInt8], owner: String) async throws -> [Wire.StarfishHeld.Deposit] {
+        let ask = try starfishAsk(root)
+        return try await call(.starfishHeldDeposits, Wire.StarfishHeldAsk(root: ask.root, nodes: ask.nodes, owner: owner), as: Wire.StarfishHeld.self).held
+    }
+
     func starfishAddress(root: [UInt8]) async throws -> Wire.StarfishAddress {
         try await call(.starfishAddress, starfishAsk(root), as: Wire.StarfishAddress.self)
     }

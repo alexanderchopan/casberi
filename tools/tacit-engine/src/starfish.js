@@ -609,6 +609,47 @@ export async function starfishReceiveState({ root, nodes, asset, rewards = false
   };
 }
 
+// Deposits Starfish's contract still holds for you, found from Ethereum alone:
+// the record that brings one back lives on the phone that made it, and a new
+// phone has none. The contract's whole list is read and matched here, so no
+// node is asked about your account; only a match is then looked up.
+//
+// A paid address finished from here pays back to that address, and so does
+// TAC moved from Tacit's first chain, so those of these keys are matched too.
+const DEPOSITED = '0x6d416aa11f7b944874fb73a05959b85779562f9bec1bcfe93dfa8ad5ad743c37';
+const HELD_BOXES = 24;
+export async function starfishHeldDeposits({ root, nodes, owner }) {
+  if (!/^0x[0-9a-f]{40}$/i.test(String(owner || ''))) throw Object.assign(new Error('no account to look for'), { name: 'BadAddress' });
+  // Its own reader, never `configure`: that would reset a deposit under way.
+  const { getLogs, read } = reader(nodes), strip = (x) => String(x || '').replace(/^0x/, '').toLowerCase();
+  const logs = await getLogs({ address: V2_CONTRACTS.chain, topics: [DEPOSITED] });
+  const w = wallets.forRoot(rootOf(root)), mine = new Set([String(owner).toLowerCase()]);
+  const ranges = [...Object.keys(RECEIVES).flatMap((a) => [[RECEIVE_BASE, Number(a)], [REWARDS_BASE, Number(a)]]), [MOVE_BASE, MOVE_TAC]];
+  for (const [base, asset] of ranges) {
+    for (let n = 0; n < HELD_BOXES; n++) mine.add(String(await w.boxAt(base + n, asset)).toLowerCase());
+  }
+  const found = new Map();
+  for (const l of logs) {
+    // shares, amount, body, refund: what the contract keys a deposit by.
+    const d = strip(l.data), asset = strip(l.topics?.[1]);
+    if (d.length < 256 || asset.length !== 64 || !mine.has('0x' + d.slice(216, 256))) continue;
+    found.set(asset + d.slice(0, 256), {
+      asset: '0x' + asset, shares: String(BigInt('0x' + d.slice(0, 64))), amount: String(BigInt('0x' + d.slice(64, 128))),
+      body: '0x' + d.slice(128, 192), refund: '0x' + d.slice(216, 256),
+    });
+  }
+  const held = await Promise.all([...found].map(async ([args, reclaim]) => {
+    const key = strip(await read(V2_CONTRACTS.chain, '0x0aea3f4f' + args));
+    if (key.length !== 64) throw new Error('a deposit could not be read');
+    const record = strip(await read(V2_CONTRACTS.chain, '0x1808eeb8' + key));
+    if (record.length < 192) throw new Error('a deposit could not be read');
+    // No depositor: a block took it, or it was already given back.
+    if (/^0+$/.test(record.slice(24, 64))) return null;
+    return { asset: Number(BigInt(reclaim.asset)), madeAt: Number(BigInt('0x' + record.slice(64, 128))), reclaim };
+  }));
+  return { held: held.filter(Boolean) };
+}
+
 // What one given address holds now, with no key.
 export async function starfishReceiveBox({ nodes, asset, address }) {
   if (!/^0x[0-9a-f]{40}$/i.test(String(address || ''))) throw Object.assign(new Error('not a box'), { name: 'BadAddress' });

@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/z0r0z/tacit",
-  "commit": "7443eb4b8d2e8b595126c383cd840097e5a0644c",
+  "commit": "b821e8710c69862e38afb7b2045aba5321f72a78",
   "license": "MIT",
   "files": {
     "vendor/dapp/adaptor-btc-lock.js": {
@@ -315,7 +315,7 @@
     "vendor/dapp/json-rpc.js": {
       "from": "dapp/json-rpc.js",
       "commit": "efd86821028c67610569a0c385738fef77a1d42e",
-      "sha256": "03f174069602c3016d15b78316787d618cfa4d36b9682049952e66d423116b3c"
+      "sha256": "e832415e797d39c50b93a8bbab548de2c456c06a04d35298c7383d738e986a94"
     },
     "vendor/dapp/lp-zap.js": {
       "from": "dapp/lp-zap.js",
@@ -345,7 +345,7 @@
     "vendor/dapp/private-route.js": {
       "from": "dapp/private-route.js",
       "commit": "efd86821028c67610569a0c385738fef77a1d42e",
-      "sha256": "f1dd6e364a94b22f192c0ec15ab2e13429a5093ddbf31a100195c9c2c493d070"
+      "sha256": "4385f1c7164ceb0657965ea970af2707c28c3ef9fb5e4b8c3178d9d17950cce3"
     },
     "vendor/dapp/relay-gateway-doc.js": {
       "from": "dapp/relay-gateway-doc.js",
@@ -392,12 +392,12 @@
     "vendor/dapp/starfish/wallet/starfish-v2-wallet.js": {
       "from": "dapp/starfish/wallet/starfish-v2-wallet.js",
       "commit": "a431b882ebe224dbf7eb58ba3645311837c150c5",
-      "sha256": "ef1851ee33e033b8432e33e9adc17aec24e84051ac46207f74f7b79500bc63bd"
+      "sha256": "d7ae574328c86c0335ebf0a2c04a0d159193471f01a1a0192eb1cca5077c0660"
     },
     "vendor/dapp/starfish/wallet/starfish-v2.js": {
       "from": "dapp/starfish/wallet/starfish-v2.js",
       "commit": "a431b882ebe224dbf7eb58ba3645311837c150c5",
-      "sha256": "d9b667d8163ffa61f83e1b01c9a4d5e441a7f623ad6a8ec9672b5e6cc5867ff0"
+      "sha256": "7c5934dd7809ffb1cca89174de004b01f9fda33640a5e27a30cea5ca1b821250"
     },
     "vendor/dapp/starfish/wallet/tacit_wallet_v2.js": {
       "commit": "9514af06de11ade42ef321825e5546301e54e72d",
@@ -422,7 +422,7 @@
       "sha256": "6a6bb45f51a2a7aa575f29cb661286ad7d5186f55644838c03465d55702858f3"
     },
     "vendor/dapp/tacit-address.js": {
-      "sha256": "848d3aaa3b6f82ab4ecd2ebe656707d110b2d6d95e5cddf7e04c9620ede94c00"
+      "sha256": "786af95b0bd3e4a3db18fc01c808d831c0d63f756ae99a72525f7cac84bb420a"
     },
     "vendor/dapp/tacit-chain-client.js": {
       "from": "dapp/tacit-chain-client.js",
@@ -489,7 +489,7 @@
     "vendor/dapp/starfish/wallet/move.js": {
       "commit": "2d66bb36763508a73da10413fe49ffb1c5af39d0",
       "from": "dapp/starfish/wallet/move.js",
-      "sha256": "befe9d977582c66c306b76dc73812ca6080f4ac2bfdce7e80a3fc64f49113ee0"
+      "sha256": "06c8a1d55c1e85d06b19e1304bece56449784986e56e65da2ab45827610c54e6"
     },
     "vendor/dapp/starfish/wallet/move-guard.js": {
       "commit": "2d66bb36763508a73da10413fe49ffb1c5af39d0",
