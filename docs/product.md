@@ -271,7 +271,9 @@ place wears its mark before its name. Sweep,
 Make private and Bridge live inside those pages.
 - Each verb is a page: its sides (From, To, Token), an amount typed on a pad,
   then a receipt that says both sides large. Hold to send; Face ID is asked at
-  the hold. From always leads To. A side with one answer (Tacit's TAC) is not
+  the hold. From always leads To. Send and Swap open on From before anything
+  is read, so Home, Move and Send hold the same cards in the same place: one
+  wallet, whichever page you are on. A side with one answer (Tacit's TAC) is not
   drawn as a choice. From is a pick, never a search: what you hold, Private's
   places first, then Public's networks (Send, Swap and Buy's Pay with alike);
   To is the one search (2026-12-07).

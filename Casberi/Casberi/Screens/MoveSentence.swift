@@ -76,6 +76,12 @@ struct MoveSentence: View, Equatable {
         // crossfaded to Send's while the sheet was still rising. `asked`
         // only sets the first verb; `onAppear` still clears the ask and the
         // other page's draft, and `picksUpDraft` is as it was.
+        // **SEND AND SWAP ARE BORN ON FROM:** opened a beat later, its cards
+        // faded in over a black page where Move's had just stood. A sentence
+        // a door carried in shuts it again before the first frame (`onAppear`).
+        let plain = mode == nil && aztec == nil && railgun == nil && opening == nil && arrival == nil
+            && !lends && !opensTacit && !opensTacitIn && !opensFarm && !opensPools
+        _open = State(initialValue: plain && (asked == .send || asked == .swap) ? .with : nil)
         _tacitOpen = State(initialValue: opensTacitIn)
         _lendMove = State(initialValue: LendMove(mode: lending ?? .lend, opens: lends))
         // A private TAC row's Send opens Tacit's own Send in Move.
@@ -2162,6 +2168,12 @@ struct MoveSentence: View, Equatable {
                 // A sentence kept on another verb stays behind: Buy picked
                 // after a half-filled Send opened Send.
                 if let d = chrome.moveDraft, Self.page(d.verb) != Self.page(v) { chrome.moveDraft = nil }
+                // Born open on From's cards (`init`): nothing to turn to, and
+                // turning would fade them.
+                if open == .with, v == verb {
+                    if draftPending || holdsNothing { open = nil }
+                    return
+                }
                 pickVerb(v)
                 return
             }
@@ -2338,6 +2350,7 @@ struct MoveSentence: View, Equatable {
             if with == nil, let id = draftWithID {
                 with = heldBy[network.chainId]?.first { $0.id == id }
             }
+            let carried = draftWithID != nil || draftSymbol != nil
             draftWithID = nil
             // Again: the row names its token by symbol alone, so
             // it is picked only when one token you hold there wears it; with
@@ -2369,6 +2382,9 @@ struct MoveSentence: View, Equatable {
             // money to spend and nothing picked, what you hold is shown —
             // shown, not chosen, and with the keyboard down.
             openTokens()
+            if carried { advance() }
+            // Opened before the reading, and there is nothing to list.
+            if open == .with, with == nil, holdsNothing { withAnimation(DS.Motion.standard) { open = nil } }
             // No keyboard on its own: Move is a page, and a keyboard raised
             // on arrival covers the tab bar until it is swiped away (user,
             // 2026-10-19). A tap on the amount, or a token picked, raises it.
@@ -3669,11 +3685,28 @@ struct MoveSentence: View, Equatable {
     /// in swap from").** Send lands on With and Swap on From whenever the
     /// verb is picked, from the menu or its chips, not only on Move's first
     /// appearance: what you hold is shown, never chosen.
+    /// **IT WAITS FOR NO READING:** the cards must already stand where Home's
+    /// and Move's do, so the three read as one wallet. It waited for public
+    /// tokens, and a slow read or private money alone opened To instead.
     private func openTokens() {
         guard open == nil, focus == nil, with == nil, receipt == nil, stage == nil,
-              verb == .swap || verb == .send,
-              heldBy.values.contains(where: { !$0.isEmpty }) else { return }
+              verb == .swap || verb == .send, !draftPending, !holdsNothing else { return }
         withAnimation(DS.Motion.standard) { open = .with; search = "" }
+    }
+
+    /// A sentence a door carried in still has its token to come: a list
+    /// opened now would stand over the answer.
+    private var draftPending: Bool {
+        #if DEBUG || TESTS
+        if Self.drafting, !readWhole { return true }
+        #endif
+        return chrome.moveDraft != nil || draftWithID != nil || draftSymbol != nil
+    }
+
+    /// Every network read empty, and no private place holds anything (one
+    /// with no price yet does).
+    private var holdsNothing: Bool {
+        emptyEverywhere && !FeedScreen.privatePlaces.contains { $0.usd.map { $0 >= 0.01 } ?? true }
     }
 
     /// What For holds that could leave instead: the For token in your
@@ -4699,6 +4732,8 @@ struct MoveSentence: View, Equatable {
     /// "nothing is picked for you" for a choice of one).** Send only, a
     /// single line, and only after every network has been read.
     private func takeOnlyChoices() {
+        // Not from under From's cards: Send begins on them, even with one token.
+        guard open != .with else { return }
         guard verb == .send, readWhole, unread.isEmpty, receipt == nil, stage == nil, items.isEmpty else { return }
         let funded = fundedNetworks
         if !networkPicked, funded.count == 1, let only = funded.first { switchNetwork(only) }
@@ -4830,7 +4865,7 @@ struct MoveSentence: View, Equatable {
         guard verb == .send || verb == .swap || verb == .buy || verb == .deposit, open == nil, focus == nil, receipt == nil, stage == nil else { return }
         // Never from under a sentence Move has mounted over this one (a
         // private send, Receive privately, Lend): its menu rose over theirs.
-        guard privateMode == nil, aztecMode == nil, !railgunOpen, !tacitOpen, !tacitOutOpen, tacitFarm == nil, tacitSwapTo == nil, poolsSwapFrom == nil, peerPick == nil, chrome.moveLend == nil else { return }
+        guard privateMode == nil, aztecMode == nil, !railgunOpen, !tacitOpen, !tacitOutOpen, tacitFarm == nil, tacitSwapTo == nil, poolsSwapFrom == nil, peerPick == nil, chrome.moveLend == nil, !draftPending else { return }
         let pick = Self.unpicked
         guard let next = choiceRowList.first(where: { $0.value == pick })?.opens else { return }
         // **NEVER THE PAGE YOU JUST LEFT (2026-12-08):** the rows are the
@@ -4873,16 +4908,14 @@ struct MoveSentence: View, Equatable {
 
     /// The rows' order, the same in every verb: who, of what, how much.
     static func rowRank(_ which: Blank) -> Int {
-        // **TO, FROM, TOKEN, AMOUNT (user: "before you pick from
-        // you would pick to", "i think the order is to, from, token,
-        // amount").** Who it goes to leads; the token stands before its
-        // amount, since an amount is a sum of a token and is asked second.
-        // **THE NETWORK STANDS BEFORE ITS TOKEN (user: "on send i
-        // think the order is to from network token amount").**
+        // **FROM, TO, AMOUNT, as the page draws them.** The first row still
+        // to answer is the one that opens, and From's cards are Home's: with
+        // To leading, Send could open on a list of people instead.
+        // The network stands before its token.
         // Swap's two pairs take the four ranks from the network's on
         // (`swapPairRows`); none of the others there is a swap's.
-        let order: [Blank] = [.to, .from, .group, .merchant, .network, .elsewhere, .depositNetwork, .under,
-                              .with, .depositCoin, .buy, .amount,
+        let order: [Blank] = [.from, .group, .merchant, .network, .elsewhere, .depositNetwork, .under,
+                              .with, .to, .depositCoin, .buy, .amount,
                               .destination, .when, .until, .verb]
         return order.firstIndex(of: which) ?? order.count
     }
