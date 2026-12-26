@@ -509,12 +509,16 @@ print(staged, five, int(want <= axes), "|".join(sorted(s for s in sent if s not 
   # 5. The milestone door, joined on the REPO ID and not the slug — the ten
   #    divergent projects are why. OP Mainnet is one of them, so it is
   #    the right canary: if this 404s, the join has been flipped back.
-  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time "$TIMEOUT" \
+  #    GitHub's raw host answers a passing 503 some nights, so a 5xx is asked
+  #    again before it counts; a 404 is not retried.
+  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time "$TIMEOUT" --retry 3 --retry-delay 5 \
     "https://raw.githubusercontent.com/l2beat/l2beat/main/packages/config/src/projects/optimism/optimism.ts" 2>/dev/null)
   if [[ "$code" == "200" ]]; then
     pass "ETHBEAT — the milestone file resolves by repo id (optimism, whose slug is op-mainnet)"
+  elif [[ "$code" == "404" ]]; then
+    fail "ETHBEAT — the milestone file for OP Mainnet answered http 404; the repo layout moved"
   else
-    fail "ETHBEAT — the milestone file for OP Mainnet answered http $code; the repo layout moved"
+    fail "ETHBEAT — the milestone file for OP Mainnet answered http $code, retries included; GitHub may be down, or the layout moved"
   fi
 fi
 
