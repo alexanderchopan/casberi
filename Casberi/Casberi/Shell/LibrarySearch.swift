@@ -864,10 +864,14 @@ struct LibrarySearch: View {
                     return (c, m)
                 }
                 .sorted { $0.1 < $1.1 }
-            out += people.prefix(2).map { Self.personToken($0.0.id, $0.0.name) }
             let apps = bridges.bridges.filter { $0.status != .paused }.map(\.name)
                 .filter { TraySearch.match($0, rest).map { $0 <= .prefix } ?? false }
-            out += apps.prefix(2).map(Self.appToken)
+                .prefix(2)
+            // A contact with an app's name would be the same chip twice: the
+            // app's stands, and the contact keeps its row under Contacts.
+            let apart = people.filter { p in !apps.contains { $0.caseInsensitiveCompare(p.0.name) == .orderedSame } }
+            out += apart.prefix(2).map { Self.personToken($0.0.id, $0.0.name) }
+            out += apps.map(Self.appToken)
         }
         if !hasSpan {
             if let time {
@@ -1317,6 +1321,10 @@ struct LibrarySearch: View {
                 }
             }
             .frame(minHeight: Self.resultHeight)
+            // A floor alone lets a tight page squeeze the row back to it, and
+            // a line that wraps then ends in an ellipsis: the row keeps the
+            // height its words need.
+            .fixedSize(horizontal: false, vertical: true)
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())

@@ -1046,7 +1046,9 @@ signed by this phone's key with a recovery key and an optional co-signer.
 ### Linked
 The catalogue: one A–Z list of every app and bank you can link, yours marked with
 a check and the rest with a +. No balances or map; Home's figure carries the
-money. Its search field also finds accounts, people, notes and things. Reached
+money. Its search field also finds accounts, people, notes and things. A contact
+with an app's name gets no second chip there: the app's stands, and the contact
+keeps its row. Reached
 from the +'s Linked. Tapping an app
 you have opens its page; one you don't opens its connect page. Every app's page
 says in one line what it reads; a card app (MetaMask Card, Plasma One, ether.fi)
