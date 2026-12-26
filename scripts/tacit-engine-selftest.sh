@@ -246,6 +246,14 @@ grep -B6 "starfishReceiveSend()) == false" "$RCV" | grep -qF "reclaim: made.recl
 grep -A3 "starfishReceiveSend()) == false" "$RCV" | grep -qF "finishedAt = nil" || fail "a refused finish leaves the money marked as on its way"
 grep -A6 "^export async function starfishReceiveBox" "$SF" | grep -qF "receiveBox(reader(nodes)" || fail "a look in the background resets a deposit under way"
 has "Casberi/Casberi/Screens/StarfishReceiveSheet.swift" "receive.symbol == symbol ? receive.phase" "one token's address is shown as another's"
+# A lost deposit (2026-12-26): found with no node asked about your account, no
+# signer, and never through \`configure\`, which would reset one under way.
+HELD="$(sed -n '/^export async function starfishHeldDeposits/,/^}/p' "$SF")"
+[[ -n "$HELD" ]] || fail "a deposit is lost with the phone that made it"
+grep -qE '[^\`]configure\(' <<<"$HELD" && fail "looking for a lost deposit resets a deposit under way"
+grep -qF "getLogs({ address: V2_CONTRACTS.chain, topics: [DEPOSITED] })" <<<"$HELD" || fail "a node is told whose lost deposit is looked for"
+grep -qF "!mine.has('0x' + d.slice(216, 256))" <<<"$HELD" || fail "someone else's deposit is offered as yours"
+has "$M/TacitStarfish.swift" "if m.id.hasPrefix(Self.foundPrefix) { continue }" "a found deposit is asked of a leader that has no name for it"
 has "$SF" "if (stage === 'proof') { proof = info; if (info?.fits !== false) throw stop; }" "the move's dry run does not stop at its proof"
 has "$SF" "submit: async () => { throw stop; }," "the move's dry run hands its completion on"
 has "$SF" "const SENDS = /\/spend\b|\/forced\b|\/starfish-move\/complete|eth_sendRawTransaction|eth_sendTransaction/;" "the move's dry run lets a send through its door"

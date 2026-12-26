@@ -231,6 +231,7 @@ final class TacitStarfish {
             // What the read shows: a move it already counts goes, so its
             // landing is never added twice.
             for m in moves where m.kind != .tacIn && m.kind != .paidIn && !m.refused {
+                if m.id.hasPrefix(Self.foundPrefix) { continue }
                 if m.id.hasPrefix("local:") {
                     // One the leader never took stands until you send it
                     // through Ethereum, and then until it is due.
@@ -246,6 +247,7 @@ final class TacitStarfish {
             NSLog("tacitEngine| starfish | read in %d ms", read.ms)
             phase = .idle
             await TacitAccount.shared.readPriceIfStale()
+            await findHeld(root: root)
         } catch is CancellationError {
             phase = .idle
         } catch {
@@ -254,6 +256,33 @@ final class TacitStarfish {
             phase = .failed(words == String(localized: "Tacit could not be read") ? String(localized: "Starfish could not be read") : words)
         }
         stopEngineIfIdle()
+    }
+
+    /// A deposit found on Ethereum, not made on this phone.
+    private static let foundPrefix = "found:"
+
+    /// **A DEPOSIT OUTLIVES THE PHONE THAT MADE IT.** What brings one back is
+    /// kept here, so a new phone had no way to a deposit no block took.
+    /// Starfish's contract lists every deposit it holds: yours stands as the
+    /// row it would have had. Nothing is said when the list can't be read,
+    /// and the balance above never waits on it.
+    private func findHeld(root: [UInt8]) async {
+        guard let owner = YourAccountKey.address,
+              let found = try? await TacitEngine.shared.starfishHeldDeposits(root: root, owner: owner) else { return }
+        moves.removeAll { m in m.id.hasPrefix(Self.foundPrefix) && !found.contains { Self.sameDeposit($0.reclaim, m.reclaim) } }
+        for d in found {
+            guard !moves.contains(where: { Self.sameDeposit(d.reclaim, $0.reclaim) }), let symbol = Self.symbol(d.asset), let units = Double(d.reclaim.amount), units > 0 else { continue }
+            moves.insert(Move(id: Self.foundPrefix + d.reclaim.body.lowercased(), kind: .add, symbol: symbol, amount: units / 1e8,
+                              at: Date(timeIntervalSince1970: d.madeAt), reclaim: d.reclaim), at: 0)
+        }
+        keepMoves()
+    }
+
+    private static func sameDeposit(_ a: TacitEngineWire.StarfishReclaim, _ b: TacitEngineWire.StarfishReclaim?) -> Bool {
+        guard let b else { return false }
+        // Tacit's record may leave out the 0x that Ethereum's list has.
+        return a.body.lowercased().suffix(64) == b.body.lowercased().suffix(64)
+            && a.refund.lowercased().suffix(40) == b.refund.lowercased().suffix(40) && a.amount == b.amount
     }
 
     /// With Tacit itself closed and nothing under way, the page goes. The
@@ -531,6 +560,11 @@ final class TacitStarfish {
                     if await StarfishReceive.shared.look(now) { return }
                     // Given out a while ago: once a wallet pass is enough.
                     if Date.now.timeIntervalSince(now.at) > 30 * 60 { stopEngineIfIdle(); return }
+                } else if now.id.hasPrefix(Self.foundPrefix) {
+                    // Starfish's leader has no name for it: the contract says.
+                    if let r = now.reclaim, await depositHeld(r) == false { drop(now.id) }
+                    stopEngineIfIdle()
+                    return
                 } else if !now.id.hasPrefix("local:"), let s = try? await TacitEngine.shared.starfishStatus(id: now.id) {
                     if s.ok, s.status == "landed" { await landed(now); return }
                     if s.status == "refused" { await refused(now); return }

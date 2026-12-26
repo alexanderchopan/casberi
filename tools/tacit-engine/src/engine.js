@@ -38,7 +38,7 @@ import pin from '../vendor/dapp/btc-pool/pin.json';
 // them. Each step is built and signed here with the account's key and
 // proved and sent by Tacit's relay; the app's own account sends nothing.
 import * as farmOps from '../vendor/dapp/farm-ops.js';
-import { starfishRead, starfishTime, starfishDepositStart, starfishDepositGo, starfishDepositSent, starfishDepositCancel, starfishAddress, starfishExitStart, starfishExitGo, starfishForceCall, starfishGiftLink, starfishGiftState, starfishGiftBack, starfishTerms, starfishReclaimCall, starfishMoveState, starfishMoveComplete, starfishBox, starfishMoveDry, starfishCombineStart, starfishReceiveState, starfishReceiveBox, starfishReceiveFinish, starfishReceiveSend } from './starfish.js';
+import { starfishRead, starfishHeldDeposits, starfishTime, starfishDepositStart, starfishDepositGo, starfishDepositSent, starfishDepositCancel, starfishAddress, starfishExitStart, starfishExitGo, starfishForceCall, starfishGiftLink, starfishGiftState, starfishGiftBack, starfishTerms, starfishReclaimCall, starfishMoveState, starfishMoveComplete, starfishBox, starfishMoveDry, starfishCombineStart, starfishReceiveState, starfishReceiveBox, starfishReceiveFinish, starfishReceiveSend } from './starfish.js';
 
 const POSEIDON = { 2: poseidon2, 3: poseidon3, 4: poseidon4, 5: poseidon5 };
 const poseidon = (xs) => POSEIDON[xs.length](xs);
@@ -860,6 +860,7 @@ const methods = {
 
   // Starfish, Tacit's second chain: what its account holds, read only.
   starfishRead,
+  starfishHeldDeposits,
   starfishTime,
   starfishAddress,
   starfishDepositStart,

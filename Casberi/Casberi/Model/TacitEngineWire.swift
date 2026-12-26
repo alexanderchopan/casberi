@@ -21,7 +21,7 @@ enum TacitEngineWire {
         case shieldQuote, shieldProve, shieldHand, shieldOffer, shieldStatus, shieldAgain
         case outQuote, outProve, outHand, owed
         case payQuote, payProve, payCheck
-        case starfishRead, starfishTime, starfishAddress
+        case starfishRead, starfishHeldDeposits, starfishTime, starfishAddress
         case starfishDepositStart, starfishDepositGo, starfishDepositSent, starfishDepositCancel
         case starfishExitStart, starfishExitGo, starfishForceCall
     case starfishGiftLink, starfishGiftState, starfishGiftBack
@@ -146,6 +146,24 @@ enum TacitEngineWire {
         let amount: String
         let body: String
         let refund: String
+    }
+
+    /// The keys and the account a lost deposit would come back to.
+    struct StarfishHeldAsk: Encodable {
+        let root: String
+        let nodes: [String]
+        let owner: String
+    }
+
+    /// Deposits Starfish's contract still holds for you, read from Ethereum.
+    struct StarfishHeld: Decodable, Equatable {
+        struct Deposit: Decodable, Equatable {
+            let asset: Int
+            /// Seconds, Ethereum's clock.
+            let madeAt: Double
+            let reclaim: StarfishReclaim
+        }
+        let held: [Deposit]
     }
 
     struct StarfishReclaimAsk: Encodable { let reclaim: StarfishReclaim }
