@@ -6956,7 +6956,7 @@ struct MoveSentence: View, Equatable {
         return VStack(alignment: .leading, spacing: 0) {
             // Swap picks what it sells from what you hold, as Send picks
             // what it sends: Home's own cards, in the list.
-            if verb == .send || verb == .swap, q.isEmpty {
+            if verb == .send || verb == .swap || verb == .buy, q.isEmpty {
                 MovePlaceCards(places: places)
                 // Under the cards, never over them: they start where Home's
                 // do. A quiet line of the page, as Home's month is.
@@ -6998,10 +6998,10 @@ struct MoveSentence: View, Equatable {
         .padding(.top, DS.Space.s1)
     }
 
-    /// Send's From, and both of Swap's lists: Home's cards on Home's points.
+    /// Send's From, both of Swap's lists and what pays on Buy: Home's cards.
     private var cardsOpen: Bool {
         switch deckOpen {
-        case .with, .from: verb == .send || verb == .swap
+        case .with, .from: verb == .send || verb == .swap || verb == .buy
         case .buy: verb == .swap
         default: false
         }

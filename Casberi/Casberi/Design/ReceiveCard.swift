@@ -740,6 +740,9 @@ enum ReceiveCardTint {
     /// deeper than Tacit's, so the two cards never read as one where they meet.
     static let starfish = Color(hex: "#d97a0c")
     static let account = Color(hex: "#12ff80")
+    /// Where money earns in the open: Aave's and Olla's marks' own.
+    static let aave = Color(hex: "#9c9afc")
+    static let olla = Color(hex: "#ffa8ef")
     /// Private's, Public's and Move's cards: the quiet bubble's grey
     /// (`DSBubble.quiet`, `#1c1c1e`), a card on the black page and apart from
     /// Railgun's `#62626c`. `SectionPanel.fill`'s `#111113` read as the page.

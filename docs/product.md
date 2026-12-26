@@ -336,7 +336,7 @@ Make private and Bridge live inside those pages.
   the word "Receive" goes, so "Make private" is never cut through by the verbs
   in front. Accessibility sizes scroll.
 - **Buy:** tokens, or a gift card: Category first, then Merchant and what
-  pays; once ready the receipt says the amount and the merchant, nothing else.
+  pays (Safe's card, its networks in it); once ready the receipt says the amount and the merchant, nothing else.
 - **Send:** to an address, a name, a contact or a zk.money tag; publicly or
   privately. Or to **anyone, with a link** (2026-12-11,
   `docs/specs/claim-links-spec.md`): your private ETH or USDC goes to a
@@ -411,11 +411,14 @@ Make private and Bridge live inside those pages.
   reads on Ethereum, no new host). A name and an ID only: the ID also names
   the key's Bitcoin side, which Casberi neither holds nor shows.
 - **Earn:** lending and staking you can enter and leave from the phone.
+  It opens as Move does: a money card of what is earning, each place in it
+  (Tacit, Aave, Olla) in its own colour and opening on its tokens and rates,
+  what a year comes to under it, then Deposit and Withdraw as two keys. What
+  could earn more is Deposit's list alone, each place's card with its rate.
   Deposit and Withdraw always open on the list of places (2026-12-08):
   nothing is picked for you, Tacit included, however much it holds; To
   reads Choose and the foot "Choose a place" until you pick, as Swap's To.
-  Tacit's farms stand under Private in Earn's lists, as Home counts
-  them.
+  Tacit's farms stand in Tacit's card, as Home counts them.
   A Tacit farm with ETH on one side is joined from Deposit (2026-12-08),
   Tacit's own zap: Tacit's relay proves your share while nothing has left,
   your account sends one transaction to Tacit's router (checked first: that

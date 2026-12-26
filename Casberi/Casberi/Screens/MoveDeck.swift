@@ -287,6 +287,11 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
     /// Done folds the page down into Activity (`MoveDone.fold`), as public
     /// Send's does.
     var folding = false
+    /// How far what it lists stands out past the page's edges, to where
+    /// Home's cards are (`MovePlaceCards.out`), and the air it gives up over
+    /// them (`MovePlaceCards.lift`). What is listed steps back in by itself.
+    var bleed: CGFloat = 0
+    var lift: CGFloat = 0
     @ViewBuilder let lines: () -> Lines
     @ViewBuilder let content: () -> Content
     @ViewBuilder let word: () -> Word
@@ -328,8 +333,9 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
                         .environment(\.moveMarkCentred, !chipsAbove)
                         .safeAreaPadding(.bottom, MoveDeck.footHeight + footExtra)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                        .padding(.top, MoveReceipt.gap)
+                        .padding(.top, MoveReceipt.gap - lift)
                         .deckUnderFoot(extra: footExtra)
+                        .padding(.horizontal, -bleed)
                     MoveDeckFoot(backDisabled: backDisabled, back: back, lead: lead) { word() }
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
                             footExtra = max(0, ($0 - MoveDeck.footHeight).rounded())
@@ -1356,6 +1362,11 @@ struct MoveTokenPlace: Identifiable {
     /// folded, since open its tokens are counted by eye (Fable's review).
     var wordCounts = false
     var total: String? = nil
+    /// Said beside a place card's name (`MovePlaceCards`): what you have for
+    /// it, or the way to get some.
+    var fact: String? = nil
+    /// A place with one thing to pick goes there itself and never opens.
+    var act: (() -> Void)? = nil
 }
 
 /// **EVERY TOKEN LIST IN MOVE IS THIS ONE (user, 2026-11-19: "make

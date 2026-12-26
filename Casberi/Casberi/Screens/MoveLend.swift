@@ -50,6 +50,7 @@ struct MoveLendSentence<Head: View>: View {
     /// The cost's list stands in the rows' place.
     @Environment(\.openURL) private var openURL
     @Environment(ShellChrome.self) private var chrome
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     /// `place` is To's list on Deposit (Aave, Olla, Tacit, the farms);
@@ -104,6 +105,13 @@ struct MoveLendSentence<Head: View>: View {
         }
         // In the tray, a move goes behind it once Face ID has answered.
         .onAppear { move.onAway = inTray ? { chrome.moveTray = false } : nil }
+        // Drawn: Move's held screen lets go.
+        .onAppear {
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(60))
+                MoveStage.shared.release()
+            }
+        }
         .sheet(isPresented: $farmPage) {
             DSWebSheet(url: TacitFarms.page) { farmPage = false }
         }
@@ -234,22 +242,6 @@ struct MoveLendSentence<Head: View>: View {
         }
     }
 
-    private func flip(_ mode: LendMove.Mode) {
-        withAnimation(DS.Motion.standard) {
-            // Deposit asks where again only when it is a change of kind.
-            // **WITHDRAW OPENS LIKE DEPOSIT (owner, 2026-12-10: "when i go
-            // to withdraw i'm in a mode that has the keypad already up and
-            // it's not showing me my places"):** a change of kind asks
-            // where first, the list of places, then the keys.
-            if move.mode != mode { placeAsked = true }
-            move.mode = mode
-            move.pick(nil, all: false)
-            move.settle()
-            if live { open = placeAsked ? askBlank : .amount }
-        }
-        DSHaptic.selection()
-    }
-
     /// The transaction on its own network's explorer, the hosts Move's own
     /// receipt links (`MoveSentence.explorer`); a network with none draws no
     /// link, never another network's explorer (anything not
@@ -275,6 +267,9 @@ struct MoveLendSentence<Head: View>: View {
         withAnimation(DS.Motion.standard) { open = open == blank ? nil : blank }
         DSHaptic.selection()
     }
+
+    /// Where it goes, or where it comes from: Home's cards, on their points.
+    private var cardsOpen: Bool { open == .place || open == .network }
 
     /// The blank that holds the place: To depositing, From withdrawing.
     private var askBlank: Blank { move.mode == .lend ? .place : .network }
@@ -305,7 +300,8 @@ struct MoveLendSentence<Head: View>: View {
                 // Back is Earn's home, never the step before; opened on one position, there is none: the menu.
                 if move.onRow { open = nil; back?() } else { goHome() }
             }
-        }, header: doneHash == nil ? AnyView(kindTitle) : nil, lines: {
+        }, header: doneHash == nil ? AnyView(kindTitle) : nil,
+                        bleed: cardsOpen ? MovePlaceCards.out : 0, lift: cardsOpen ? MovePlaceCards.lift + DS.Space.s2 : 0, lines: {
             if move.stage == .reading {
                 // **READING DRAWS THE PAGE, EMPTY:** the
                 // lines it will fill, their chips unfilled, no act.
@@ -343,12 +339,9 @@ struct MoveLendSentence<Head: View>: View {
                                    keyHeight: MoveSentence.bigKeyHeight, big: true)
                     }
                 } else if open == .network {
-                    // **A SIDE'S LIST STANDS IN ITS PILL'S EDGES, AS SEND'S
-                    // DOES (the 2026-12-08 walk: Earn's rows started at the
-                    // page's edge, 16pt left of From's and To's marks).**
-                    MoveDeckScroll { fromRows }.padding(.horizontal, MovePad.inset)
+                    MoveDeckScroll { fromRows.padding(.horizontal, MovePlaceCards.out) }
                 } else if open == .place {
-                    MoveDeckScroll { placeRows }.padding(.horizontal, MovePad.inset)
+                    MoveDeckScroll { MovePlaceCards(places: depositPlaces).padding(.horizontal, MovePlaceCards.out) }
                 } else {
                     // **THE RECEIPT IS THE DECK'S:** the
                     // facts under the steps, never between the sentence
@@ -410,6 +403,8 @@ struct MoveLendSentence<Head: View>: View {
                 : open == .amount && !move.all && !move.claims
                 ? move.amount.flatMap { $0.isEmpty ? nil : "\(MoveSentence.grouped($0)) \(move.market?.symbol ?? move.symbol)" }
                 : nil
+            // No amount before a place: From and To alone, as on Send.
+            if !placeAsked {
             MovePadAmount(text: typedShown ?? move.figure, placeholder: typedShown == nil && move.units == nil,
                           warn: blocked != nil, typing: open == .amount, disabled: !live || move.claims, unit: open == .amount ? earnSwitch : nil,
                           note: amountNote,
@@ -418,6 +413,7 @@ struct MoveLendSentence<Head: View>: View {
                           // (2026-12-08: it stood on the marks' edge).
                           lead: MoveRowMark(token: move.market?.symbol ?? move.symbol),
                           leadDollars: open == .amount && inDollars) { toggle(.amount) }
+            }
         }
     }
 
@@ -445,7 +441,12 @@ struct MoveLendSentence<Head: View>: View {
     /// From as a pill: the token, its network on the mark's badge.
     private var fromSide: some View {
         Group {
-            if placeAsked, move.mode == .takeBack {
+            if placeAsked, move.mode == .lend {
+                // What it takes is known once the place is: never a token
+                // already picked for you over a To still to choose.
+                MovePadSide(word: String(localized: "From"), text: String(localized: "Choose"),
+                            tone: .empty, disabled: !live, seat: .top) { toggle(.place) }
+            } else if placeAsked {
                 MovePadSide(word: String(localized: "From"), text: String(localized: "Choose"),
                             tone: open == .network ? .open : .empty, disabled: !live, seat: .top) { toggle(.network) }
             } else if let m = market {
@@ -608,7 +609,7 @@ struct MoveLendSentence<Head: View>: View {
         let have = move.available(m).flatMap { Decimal(string: $0) } ?? 0
         return MoveTokenChoice(id: LendMove.key(m), symbol: m.symbol, network: name,
                                sub: worth(m).map { MoveSentence.money($0, whole: true) } ?? PrivateMoney.figure(move.available(m) ?? "0", decimals: m.decimals, symbol: ""),
-                               rate: AaveLend.rateOnly(move.rates[LendMove.key(m)]),
+                               line: AaveLend.rateOnly(move.rates[LendMove.key(m)]),
                                picked: m.chainId == move.chainId && m.symbol == move.symbol, dim: have <= 0) {
             withAnimation(DS.Motion.standard) {
                 move.chainId = m.chainId
@@ -629,7 +630,14 @@ struct MoveLendSentence<Head: View>: View {
         if move.mode == .lend {
             let byWorth: (AaveLend.Market, AaveLend.Market) -> Bool = { (worth($0) ?? 0) > (worth($1) ?? 0) }
             let here = offered.filter { $0.place == market?.place }.sorted(by: byWorth)
-            MoveTokenGrid(places: [MoveTokenPlace(id: "lend", choices: here.map(choice))])
+            // Your public account's: Safe's card, its networks by worth.
+            let networks = here.reduce(into: [Int]()) { out, m in if !out.contains(m.chainId) { out.append(m.chainId) } }
+            MovePlaceCards(places: networks.map { id in
+                let ms = here.filter { $0.chainId == id }
+                return MoveTokenPlace(id: "public|\(id)", title: YourAccountOp.networks.first { $0.chainId == id }?.name ?? ms[0].network,
+                                      choices: ms.map(choice), mark: MoveSentence.networkMark(chainId: id),
+                                      total: Self.whole(ms.compactMap(worth).reduce(0, +)))
+            })
         } else {
             positionRows
         }
@@ -642,19 +650,46 @@ struct MoveLendSentence<Head: View>: View {
     /// market you have lent to, as Earn's home lists it). A pick opens the
     /// keys on it, or the place's own sheet; nothing in, the home's words.
     @ViewBuilder private var positionRows: some View {
-        let mine = (aavePrivateChoice + tacitChoice + starfishChoice).filter { !$0.dim }
-        let farms = farmPlace
-        let lent = publicPositions
-        if mine.isEmpty && lent.isEmpty && farms.allSatisfy(\.choices.isEmpty) {
+        let places = withdrawPlaces
+        if places.isEmpty {
             Text("Nothing earning yet")
                 .dsText(.body20).foregroundStyle(DS.textTertiary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.leading, DSBubble.markEdge)
         } else {
-            // **PRIVATE FIRST, IN EVERY LIST (user, 2026-12-08).**
-            MoveTokenGrid(places: [MoveTokenPlace(id: "tacit", group: String(localized: "Private"), choices: mine)]
-                          + farms
-                          + [MoveTokenPlace(id: "places", group: String(localized: "Public"), choices: lent)])
+            MovePlaceCards(places: places)
+        }
+    }
+
+    /// Where your money earns, a card each, Private first as in every list.
+    /// Each says what there is to take out, so its figure counts Starfish's
+    /// tokens, which Earn's own total does not.
+    private var withdrawPlaces: [MoveTokenPlace] {
+        let tacit = (tacitChoice + starfishChoice).filter { !$0.dim } + farmChoices
+        let starfish = TacitStarfish.shared
+        let tacitUSD = earningRows.filter { Self.place($0) == "tacit" }.compactMap(\.usd).reduce(0, +)
+            + (TacitAccount.shared.connected ? starfish.held.compactMap { starfish.usd($0) }.reduce(0, +) : 0)
+        let lent = publicPositions
+        func inOpen(_ name: String, _ id: String) -> MoveTokenPlace {
+            let usd = earningRows.filter { Self.place($0) == id }.compactMap(\.usd).reduce(0, +)
+            return MoveTokenPlace(id: id, title: name, choices: lent.filter { $0.place == name }, mark: "brand-\(id)", total: Self.whole(usd))
+        }
+        return [MoveTokenPlace(id: "tacit", title: "Tacit", choices: tacit, mark: "brand-tacit", total: Self.whole(tacitUSD))]
+            .filter { !$0.choices.isEmpty }
+            + aavePrivateChoice.filter { !$0.dim }.map { c in
+                MoveTokenPlace(id: "pools", title: "Privacy Pools", choices: [c], mark: "brand-privacy-pools", total: c.sub, act: c.act)
+            }
+            + [inOpen("Aave", "aave"), inOpen("Olla", "olla")].filter { !$0.choices.isEmpty }
+    }
+
+    private static func whole(_ usd: Double) -> String? { usd > 0 ? MoveSentence.money(usd, whole: true) : nil }
+
+    /// Which place a position is in, by its card's id.
+    private static func place(_ e: Earning) -> String {
+        switch e.choice.place {
+        case "Aave": "aave"
+        case "Olla": "olla"
+        default: "tacit"
         }
     }
 
@@ -669,8 +704,7 @@ struct MoveLendSentence<Head: View>: View {
             MoveTokenChoice(id: "earning|\(LendMove.key(m))", symbol: m.symbol,
                             network: YourAccountOp.networks.first { $0.chainId == m.chainId }?.name ?? m.network,
                             place: m.placeName,
-                            line: [YourAccountOp.networks.first { $0.chainId == m.chainId }?.name ?? m.network, m.placeName]
-                                .joined(separator: " · ")) { withdraw(m) }
+                            line: YourAccountOp.networks.first { $0.chainId == m.chainId }?.name ?? m.network) { withdraw(m) }
         }
         return (held + waiting).map { c in
             var c = c
@@ -679,17 +713,27 @@ struct MoveLendSentence<Head: View>: View {
         }
     }
 
-    /// **TO, DEPOSITING.** Where the money earns, under Public
-    /// and Private: Aave and Olla hold it in the open from your public
-    /// account, the farms are Tacit's pools on Ethereum, and Tacit's TAC
-    /// earns private. Each names what it takes and its rate today, and
-    /// trails what you have for it, or the way to get some.
-    private var placeRows: some View {
-        // **PRIVATE FIRST, IN EVERY LIST (user, 2026-12-08).**
-        var places = [MoveTokenPlace(id: "tacit", group: String(localized: "Private"), choices: aavePrivateChoice + tacitChoice + starfishChoice)]
-        places += farmPlace
-        places.append(MoveTokenPlace(id: "places", group: String(localized: "Public"), choices: publicPlaces))
-        return MoveTokenGrid(places: places)
+    /// **TO, DEPOSITING.** Where the money earns, a card each with its rate
+    /// today: Private's first, then Aave and Olla, which hold it in the open.
+    /// Tacit takes several tokens, so it opens; the rest go straight there.
+    private var depositPlaces: [MoveTokenPlace] {
+        let account = TacitAccount.shared
+        let tacit = tacitChoice + starfishChoice + farmChoices
+        let farms = account.farms.map { f in f.pools.compactMap { TacitFarms.rate($0, in: f) } } ?? []
+        let own = account.reading.flatMap { account.earnRate($0) }
+        let hidden = !allFarms && farmChoices.count > 3
+        let rest = farmChoices.count - 2
+        return [MoveTokenPlace(id: "tacit", title: "Tacit", choices: hidden ? Array(tacit.dropLast(rest)) : tacit,
+                               more: hidden ? (words: String(localized: "\(rest) more pools"), act: { allFarms = true }) : nil,
+                               mark: "brand-tacit", total: Self.farmSpan((own.map { [$0] } ?? []) + farms))]
+            .filter { !$0.choices.isEmpty }
+            + aavePrivateChoice.map { c in
+                MoveTokenPlace(id: "pools", title: "Privacy Pools", choices: [c], mark: "brand-privacy-pools", total: c.rate, act: c.act)
+            }
+            + publicPlaces.map { c in
+                let id = c.symbol.lowercased()
+                return MoveTokenPlace(id: id, title: c.symbol, choices: [c], mark: "brand-\(id)", total: c.rate, fact: c.door, act: c.act)
+            }
     }
 
     /// Aave and Olla as places: every market not refused, Olla too when you
@@ -710,19 +754,16 @@ struct MoveLendSentence<Head: View>: View {
     /// Holding none of what it takes, "Swap for it" opens Swap to buy its
     /// first token there, never a dimmed row.
     private func placeChoice(_ name: String, _ ms: [AaveLend.Market]) -> MoveTokenChoice {
-        var tokens: [String] = []
-        for m in ms where !tokens.contains(m.symbol) { tokens.append(m.symbol) }
         let networks = ms.reduce(into: [String]()) { out, m in
             let n = YourAccountOp.networks.first { $0.chainId == m.chainId }?.name ?? m.network
             if !out.contains(n) { out.append(n) }
         }
         let usd = ms.compactMap(worth).reduce(0, +)
         let has = ms.filter { (Decimal(string: move.available($0) ?? "0") ?? 0) > 0 }
-        let line = [tokens.joined(separator: ", "), Self.rateSpan(ms.compactMap { move.rates[LendMove.key($0)] })]
-            .compactMap { $0 }.joined(separator: " · ")
         let buys = has.isEmpty && swapFor != nil && move.mode == .lend
         return MoveTokenChoice(id: "place|\(name)", symbol: name, network: networks.joined(separator: ", "),
-                               sub: usd > 0 ? MoveSentence.money(usd, whole: true) : nil, line: line,
+                               sub: usd > 0 ? MoveSentence.money(usd, whole: true) : nil,
+                               rate: Self.rateSpan(ms.compactMap { move.rates[LendMove.key($0)] }),
                                picked: !move.home && !placeAsked && market?.placeName == name, dim: has.isEmpty && !buys,
                                door: buys ? String(localized: "Swap for it") : nil) {
             if buys {
@@ -743,11 +784,11 @@ struct MoveLendSentence<Head: View>: View {
     }
 
     /// `placed`: To was just picked. The richest token the place takes is
-    /// From already, so the amount opens; From stays a tap away (the
+    /// From already, so the amount opens; `asks`: where is still to pick, so its list does; From stays a tap away (the
     /// 2026-12-08 walk: From's list reopened under "Choose an amount").
-    private func enter(_ mode: LendMove.Mode, place has: [AaveLend.Market], placed: Bool = false) {
+    private func enter(_ mode: LendMove.Mode, place has: [AaveLend.Market], placed: Bool = false, asks: Bool = false) {
         withAnimation(DS.Motion.standard) {
-            placeAsked = false
+            placeAsked = asks
             move.mode = mode
             if let pick = (has.first { $0.chainId == move.chainId && $0.symbol == move.symbol })
                 ?? has.max(by: { (worth($0) ?? 0) < (worth($1) ?? 0) }) {
@@ -756,7 +797,7 @@ struct MoveLendSentence<Head: View>: View {
             }
             move.pick(nil, all: false)
             move.home = false
-            open = !placed && (has.count > 1 || tacitHolds(mode)) ? .network : .amount
+            open = asks ? askBlank : !placed && (has.count > 1 || tacitHolds(mode)) ? .network : .amount
         }
         DSHaptic.selection()
     }
@@ -778,18 +819,21 @@ struct MoveLendSentence<Head: View>: View {
     /// first in the earn lists with the rest of private"): the pools are on
     /// Ethereum, but the position is your Tacit account's, and Holdings
     /// counts it Private. They stood under Public.
-    private var farmPlace: [MoveTokenPlace] {
+    private var farmChoices: [MoveTokenChoice] {
         let tacit = TacitAccount.shared
         guard self.tacit != nil, tacit.connected, let farms = tacit.farms else { return [] }
         let mine = tacit.reading?.farmed ?? []
         let pools = farms.pools
             .filter { p in move.mode == .lend || mine.contains { $0.lpAsset == p.lpAsset } }
             .sorted { (TacitFarms.rate($0, in: farms) ?? 0) > (TacitFarms.rate($1, in: farms) ?? 0) }
-        let choices = pools.map { p in
+        // The rate and the day it stops, beside the pool it is for.
+        let day = farms.endsAt.formatted(.dateTime.month(.abbreviated).day())
+        let until = TacitFarms.untilDay(farms).map { String(localized: "to \($0)") } ?? String(localized: "ended \(day)")
+        return pools.map { p in
             let held = mine.first { $0.lpAsset == p.lpAsset }
             return MoveTokenChoice(id: "farm|\(p.lpAsset)", symbol: TacitFarms.name(p.pair), network: String(localized: "Ethereum"),
                                    sub: held.flatMap { tacit.farmUSD($0) }.map { MoveSentence.money($0, whole: true) },
-                                   rate: TacitFarms.rateWords(TacitFarms.rate(p, in: farms))) {
+                                   line: [TacitFarms.rateWords(TacitFarms.rate(p, in: farms)), until].compactMap { $0 }.joined(separator: " ")) {
                 // Withdrawing, your position's own page; depositing ETH, Tacit's
                 // zap here (2026-12-08); a farm with no ETH side, Tacit's site.
                 if move.mode == .takeBack, held != nil, let farm { farm(p.lpAsset) }
@@ -797,21 +841,6 @@ struct MoveLendSentence<Head: View>: View {
                 else { farmPage = true }
             }
         }
-        let day = farms.endsAt.formatted(.dateTime.month(.abbreviated).day())
-        // **THE RULE IS THE HEAD:** when, and where you join,
-        // in the grey head; two pools, the rest a tap away.
-        // ETH's pools join here (2026-12-08), so "on Tacit's site" is said
-        // only where every pool still goes there (the demo).
-        let joinsHere = !DemoMode.isActive || TacitWalk.on
-        let title = move.mode == .takeBack || joinsHere
-            ? (farms.active && farms.endsAt > .now ? String(localized: "Tacit farms · until \(day)") : String(localized: "Tacit farms · ended \(day)"))
-            : farms.active && farms.endsAt > .now
-            ? String(localized: "Tacit farms · until \(day), on Tacit's site")
-            : String(localized: "Tacit farms · ended \(day)")
-        let folded = !allFarms && choices.count > 3
-        return [MoveTokenPlace(id: "tacit-farms", title: title, group: String(localized: "Private"),
-                               choices: folded ? Array(choices.prefix(2)) : choices,
-                               more: folded ? (words: String(localized: "\(choices.count - 2) more pools"), act: { allFarms = true }) : nil)]
     }
 
     /// **AAVE, PRIVATELY (2026-11-27, user: "if we have aave public and aave
@@ -829,7 +858,7 @@ struct MoveLendSentence<Head: View>: View {
         let mode = move.mode
         return [MoveTokenChoice(id: "aave-private", symbol: "Aave", network: "Privacy Pools",
                                 sub: usd.flatMap { $0 > 0 ? MoveSentence.money($0, whole: true) : nil },
-                                line: ["Privacy Pools", "ETH, USDC, USDT", rate].compactMap { $0 }.joined(separator: " · "),
+                                rate: rate,
                                 dim: mode == .takeBack && (usd ?? 0) <= 0) {
             privately?(mode)
         }]
@@ -864,7 +893,7 @@ struct MoveLendSentence<Head: View>: View {
         let usd = starfish.usd(TacitStarfish.Coin(symbol: "wstETH", amount: held))
         return [MoveTokenChoice(id: "starfish|wstETH", symbol: "wstETH", network: "Ethereum",
                                 sub: held > 0 ? usd.map { MoveSentence.money($0, whole: true) } : nil,
-                                line: String(localized: "Starfish · Lido's rate, privately")) {
+                                line: String(localized: "Lido's rate")) {
             DSHaptic.selection()
             chrome.moveStarfish = "wstETH"
         }]
@@ -878,10 +907,9 @@ struct MoveLendSentence<Head: View>: View {
         let rate = AaveLend.rateOnly(TacitAccount.shared.earnRate(r))
         // No public TAC to make private: the row buys some.
         let buys = mode == .lend && held <= 0 && swapFor != nil
-        return [MoveTokenChoice(id: "tacit|TAC", symbol: mode == .lend ? "Tacit" : "TAC", network: String(localized: "Tacit chain"),
+        return [MoveTokenChoice(id: "tacit|TAC", symbol: "TAC", network: String(localized: "Tacit chain"),
                                 sub: buys ? nil : usd.map { MoveSentence.money($0, whole: true) } ?? "\(TacitAccountRows.amount(held)) TAC",
-                                line: mode == .lend ? (["TAC", rate].compactMap { $0 }.joined(separator: " · "))
-                                    : ([String(localized: "Tacit chain"), rate].compactMap { $0 }.joined(separator: " · ")),
+                                line: rate,
                                 dim: held <= 0 && !buys, door: buys ? String(localized: "Swap for it") : nil) {
             if buys, let tac = YourAccountTokens.appTokens[1]?.first?.token {
                 swapFor?(tac, 1)
@@ -893,59 +921,106 @@ struct MoveLendSentence<Head: View>: View {
 
     // MARK: - Earn's home
 
-    /// **EARN OPENS ON YOUR MONEY.** What is earning and what a
-    /// year of it comes to at today's rates; then each position, a door to
-    /// Withdraw; then where more could earn, a door to Deposit. No act in the
-    /// foot: every row is one.
+    /// **EARN OPENS AS MOVE DOES.** What is earning is a money card where
+    /// Move's stands, each place in it a card in its own colour, opening on
+    /// its tokens and their rates; a token is a door to its Withdraw. Under
+    /// it what a year comes to, then two keys. Where more could earn is
+    /// Deposit's own list, so this page is your money alone.
     private var homeDeck: some View {
         MoveReceiptDeck(title: title, inTray: inTray, back: {
             withAnimation(DS.Motion.standard) { back?() }
-        // **THE VERBS ARE NAMED ON EARN'S FIRST PAGE TOO (owner, 2026-12-10:
-        // "Earn doesn't have Deposit and Withdraw … you have to tap an item";
-        // reverses review item 14):** both grey until one is picked; a tap
-        // opens the richest market that way (`kind`).
-        }, header: AnyView(kindTitle), lines: {
-            homeHead
+        }, header: AnyView(EmptyView()), bleed: Self.cardOut, lift: MoveReceipt.gap, lines: {
+            EmptyView()
         }, content: {
-            MoveDeckScroll {
-                // Each group named in the pad's grey word, as every Move
-                // list names its groups (`MoveListHeader(quiet:)`; design
-                // pass D24): a group, never a white title.
-                MoveTokenGrid(places: [
-                    MoveTokenPlace(id: "earning", group: String(localized: "Earning"), choices: earningRows.map(\.choice)),
-                    // **READY TO EARN (user: "earn more shows what i
-                    // am earning too doesn't it?"):** what you hold that a
-                    // place takes and is not in yet.
-                    MoveTokenPlace(id: "more", group: String(localized: "Ready to earn"), choices: moreRows),
-                ])
+            VStack(spacing: DS.Space.s3) {
+                MoveDeckScroll {
+                    VStack(spacing: HomeThread.gap) {
+                        moneyCard
+                        if move.readFor != nil {
+                            Text(verbatim: pace)
+                                .dsText(.label15).monospacedDigit()
+                                .foregroundStyle(DS.textSecondary)
+                                .multilineTextAlignment(.center)
+                                .frame(maxWidth: .infinity)
+                        }
+                    }
+                    .padding(.top, Self.cardTop)
+                }
+                HStack(spacing: DS.Space.s2) {
+                    MoveKey(word: String(localized: "Deposit"), height: typeSize >= .xLarge ? 56 : 82) { kind(.lend) }
+                    MoveKey(word: String(localized: "Withdraw"), height: typeSize >= .xLarge ? 56 : 82) { kind(.takeBack) }
+                }
+                .padding(.bottom, MoveDeck.fade)
             }
         }, word: { EmptyView() })
     }
 
-    @ViewBuilder private var homeHead: some View {
-        if move.readFor == nil {
-            // Reading: the figure's place, empty.
-            Capsule().fill(DS.fillFaint).frame(width: 140, height: 40)
-                .accessibilityLabel(Text("Reading what is earning"))
-        } else {
-            let rows = earningRows
-            let total = rows.compactMap(\.usd).reduce(0, +)
-            let year = rows.compactMap(\.year).reduce(0, +)
-            let earned = rows.compactMap(\.earned).reduce(0, +)
-            // **EARN'S HEAD IS A TYPED HEAD (design pass D25, owner,
-            // 2026-12-10):** `price52` over two lines outweighed every other
-            // Move head; `DSTypedHead`'s `price40` and one grey line, what
-            // it earned folded into it.
-            let pace: String = rows.isEmpty ? String(localized: "Nothing earning yet")
-                : year >= 1 ? (earned >= 0.005 ? String(localized: "About \(MoveSentence.money(year, whole: true)) a year")
-                               : String(localized: "Earning about \(MoveSentence.money(year, whole: true)) a year at today's rates"))
-                : year > 0 ? (earned >= 0.005 ? String(localized: "About \(LendMove.usd(year)) a year")
-                              : String(localized: "Earning about \(LendMove.usd(year)) a year at today's rates"))
-                : String(localized: "Earning at today's rates")
-            DSTypedHead(figure: MoveSentence.money(total, whole: true),
-                        line: earned >= 0.005 && !rows.isEmpty
-                            ? [pace, String(localized: "earned \(LendMove.usd(earned))")].joined(separator: " · ") : pace)
+    /// The money card's edge past the page's own, to where Home's is.
+    private static var cardOut: CGFloat { DSRoomChassis.leadInset - HomeSlipPaper.margin }
+    /// Down to where Move's card starts.
+    private static var cardTop: CGFloat { 43 }
+
+    /// Home's money card, holding what earns.
+    private var moneyCard: some View {
+        let places = homePlaces
+        return VStack(alignment: .leading, spacing: 0) {
+            Text("Earning")
+                .dsText(.widgetChrome15)
+                .foregroundStyle(DS.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.bottom, DS.Space.s1 * 2)
+            ZStack(alignment: .leading) {
+                MoveHomeBalance(usd: earningRows.compactMap(\.usd).reduce(0, +), whole: MoveMenuFigures.shared.home?.total)
+                    .opacity(move.readFor == nil ? 0 : 1)
+                    .accessibilityHidden(move.readFor == nil)
+                // Reading: the figure's place, empty.
+                if move.readFor == nil {
+                    Capsule().fill(DS.fillFaint).frame(width: 140, height: 40)
+                        .accessibilityLabel(Text("Reading what is earning"))
+                }
+            }
+                .padding(.bottom, DS.Space.s1)
+            if !places.isEmpty {
+                MovePlaceCards(places: places, pocket: true)
+                    .homePlaceCards()
+                    .padding(.top, DS.Space.s1 + DS.Space.s4)
+            }
         }
+        .padding(.horizontal, DS.Space.s4)
+        .padding(.top, HomeLensStack.headAir)
+        .padding(.bottom, HomePlaceBand.foot)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .cardPocketLip(on: !places.isEmpty)
+        .background { HomeLensStack.shape.fill(HomeLensStack.front).cardShade() }
+        .cardEdge(HomeLensStack.shape)
+    }
+
+    /// Each place with something earning, by worth, as Home orders its own.
+    private var homePlaces: [MoveTokenPlace] {
+        let rows = earningRows
+        return [("tacit", "Tacit"), ("aave", "Aave"), ("olla", "Olla")].compactMap { id, name -> (Double, MoveTokenPlace)? in
+            let here = rows.filter { Self.place($0) == id }
+            guard !here.isEmpty else { return nil }
+            let usd = here.compactMap(\.usd).reduce(0, +)
+            return (usd, MoveTokenPlace(id: id, title: name, choices: here.map(\.choice), mark: "brand-\(id)", total: Self.whole(usd)))
+        }
+        .sorted { $0.0 > $1.0 }.map(\.1)
+    }
+
+    /// What a year of it comes to at today's rates, and what it has earned.
+    private var pace: String {
+        let rows = earningRows
+        let year = rows.compactMap(\.year).reduce(0, +)
+        let earned = rows.compactMap(\.earned).reduce(0, +)
+        let pace: String = rows.isEmpty ? String(localized: "Nothing earning yet")
+            : year >= 1 ? (earned >= 0.005 ? String(localized: "About \(MoveSentence.money(year, whole: true)) a year")
+                           : String(localized: "Earning about \(MoveSentence.money(year, whole: true)) a year at today's rates"))
+            : year > 0 ? (earned >= 0.005 ? String(localized: "About \(LendMove.usd(year)) a year")
+                          : String(localized: "Earning about \(LendMove.usd(year)) a year at today's rates"))
+            : String(localized: "Earning at today's rates")
+        return earned >= 0.005 && !rows.isEmpty
+            ? [pace, String(localized: "earned \(LendMove.usd(earned))")].joined(separator: " · ") : pace
     }
 
     private struct Earning {
@@ -971,7 +1046,7 @@ struct MoveLendSentence<Head: View>: View {
             // MARK (design-system ruling 9, user, 2026-12-09, over the earlier
             // badge; design pass D23).** The figure still never cuts:
             // it keeps its width and the line gives way.
-            let line = [net, m.placeName, AaveLend.rateOnly(move.rates[key])].compactMap { $0 }.joined(separator: " · ")
+            let line = [AaveLend.rateOnly(move.rates[key]), net].compactMap { $0 }.joined(separator: " · ")
             out.append(Earning(choice: MoveTokenChoice(id: "earning|\(key)", symbol: m.symbol, network: net,
                                                        // Dollars or nothing: a raw amount shown while the
                                                        // price reads was a different number, clipped
@@ -985,10 +1060,9 @@ struct MoveLendSentence<Head: View>: View {
             let apy = TacitAccount.shared.earnRate(r)
             let earned = r.earnedTAC.flatMap { e in price.map { e * $0 } }
             let usd = price.map { held * $0 }
-            let line = ["Tacit", String(localized: "Private"), AaveLend.rateOnly(apy)].compactMap { $0 }.joined(separator: " · ")
             out.append(Earning(choice: MoveTokenChoice(id: "earning|tacit", symbol: "TAC", network: String(localized: "Tacit chain"),
                                                        sub: usd.map { MoveSentence.money($0, whole: true) },
-                                                       line: line) { tacit(.takeBack) },
+                                                       line: AaveLend.rateOnly(apy)) { tacit(.takeBack) },
                                usd: usd, year: usd.flatMap { u in apy.map { u * $0 } }, earned: earned))
         }
         // **YOUR FARMS EARN TOO:** each position at its farm's
@@ -1013,37 +1087,6 @@ struct MoveLendSentence<Head: View>: View {
             }
         }
         return out.sorted { ($0.usd ?? 0) > ($1.usd ?? 0) }
-    }
-
-    /// Where more could earn: Aave and Olla, Tacit, and Tacit's farms as one
-    /// row that opens To's list on them.
-    private var moreRows: [MoveTokenChoice] {
-        var rows = publicPlaces + tacitChoice + starfishChoice
-        if self.tacit != nil, TacitAccount.shared.connected, let farms = TacitAccount.shared.farms, !farms.pools.isEmpty {
-            let rates = farms.pools.compactMap { TacitFarms.rate($0, in: farms) }
-            let day = farms.endsAt.formatted(.dateTime.month(.abbreviated).day())
-            let live = farms.active && farms.endsAt > .now
-            // One line, no more (user, 2026-11-27: "clipping"): the rates;
-            // the day stands in To's head for the farms.
-            // The rates, the day they stop, and that joining leaves the app.
-            // With the pools' count trailing, the day went to "to De…"
-            // (2026-12-05): the rates alone, the day in the farms' own head.
-            let line = live ? (Self.farmSpan(rates) ?? String(localized: "to \(day)")) : String(localized: "ended \(day)")
-            // **THE COUNT IS ON THE LINE (design pass D26, owner,
-            // 2026-12-10):** the trailing column is money's, and "5 pools"
-            // stood where dollars go; it is a fact about the row.
-            let pools = farms.pools.count == 1 ? String(localized: "1 pool") : String(localized: "\(farms.pools.count) pools")
-            rows.append(MoveTokenChoice(id: "farms", symbol: String(localized: "Tacit farms"), network: String(localized: "Ethereum"),
-                                        line: [line, pools].joined(separator: " · ")) {
-                withAnimation(DS.Motion.standard) {
-                    move.mode = .lend
-                    move.home = false
-                    open = .place
-                }
-                DSHaptic.selection()
-            })
-        }
-        return rows
     }
 
     /// The farms' rates, low to high, in Tacit's own words.
@@ -1072,42 +1115,13 @@ struct MoveLendSentence<Head: View>: View {
     private var isDone: Bool { if case .done = move.stage { true } else { false } }
     private var signing: Bool { if case .working(.signing) = move.stage { !move.faceIDPassed } else { false } }
 
-    /// **EARN · DEPOSIT · WITHDRAW (user, 2026-11-27: "in the
-    /// title we should still show deposit and withdraw … kinda like how we
-    /// have gift cards and tokens besides themselves in buy").** The page you
-    /// are on in white, the others grey, a tap switches; always drawn, so
-    /// the two verbs are named before either is picked. Earn leads, the
-    /// verbs after it in the order you do them, not A–Z (amends the Type title).
+    /// The page is named for the key that opened it.
     private var kindTitle: some View {
-        // **AS BUY'S GIFT CARDS · TOKENS (owner, 2026-12-10: "like gift cards
-        // and tokens eg under the verb"):** Earn is the title, the two verbs
-        // quiet words under it, the one you are on in white.
-        VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: title)
-                .dsText(.heading34)
-                .foregroundStyle(DS.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            HStack(spacing: DS.Space.s4) {
-                kindWord(String(localized: "Deposit"), on: !move.home && move.mode == .lend) { kind(.lend) }
-                kindWord(String(localized: "Withdraw"), on: !move.home && move.mode == .takeBack) { kind(.takeBack) }
-            }
-            .disabled(move.acting)
-            .animation(DS.Motion.standard, value: move.mode)
-        }
-    }
-
-    private func kindWord(_ word: String, on: Bool, pick: @escaping () -> Void) -> some View {
-        Button(action: pick) {
-            Text(verbatim: word)
-                .dsText(.body20)
-                .fontWeight(on ? .semibold : .regular)
-                .foregroundStyle(on ? DS.textPrimary : DS.textSecondary)
-                .frame(minHeight: DS.Hit.min)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(RowPress())
-        .accessibilityAddTraits(on ? .isSelected : [])
+        Text(move.mode == .lend ? "Deposit" : "Withdraw")
+            .dsText(.heading34)
+            .foregroundStyle(DS.textPrimary)
+            .accessibilityAddTraits(.isHeader)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Earn's home again: Deposit is where a deck opens from it next.
@@ -1121,10 +1135,8 @@ struct MoveLendSentence<Head: View>: View {
         }
     }
 
-    /// Deposit or Withdraw from the title: on the deck, the other kind; from
-    /// the home, the richest market with something to move that way.
+    /// Deposit or Withdraw, from its key: the richest market with something to move that way.
     private func kind(_ mode: LendMove.Mode) {
-        guard move.home else { flip(mode); return }
         move.mode = mode
         let has = AaveLend.markets.filter {
             !move.refused.contains(LendMove.key($0)) && (Decimal(string: move.available($0) ?? "0") ?? 0) > 0
@@ -1135,12 +1147,9 @@ struct MoveLendSentence<Head: View>: View {
         // list opens, Tacit in it beside the markets. To's list, not
         // From's (2026-12-08 walk: From's list opened with Aave already
         // standing as To, a place picked for you).
-        enter(mode, place: has)
-        // Withdraw asks where too: your positions' list (owner, 2026-12-10).
-        withAnimation(DS.Motion.standard) {
-            placeAsked = true
-            open = askBlank
-        }
+        // Withdraw asks where too: your positions' list. In one change, or
+        // the richest place stood open under a From still to choose.
+        enter(mode, place: has, asks: true)
     }
 
     /// From (the network), Amount.

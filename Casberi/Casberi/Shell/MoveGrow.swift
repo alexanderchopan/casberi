@@ -45,8 +45,8 @@ import UIKit
     /// A bubble tapped: grow it, then put its page in under the black.
     func open(_ v: MoveMenu.Verb, _ chrome: ShellChrome, reduceMotion: Bool) {
         guard !chrome.moveTray, phase == .none else { return }
-        // Send and Swap list the same cards on the same points: they stay put.
-        if v == .send || v == .swap { hold(v, chrome); return }
+        // Their cards stand on Move's own points, so they stay put.
+        if Self.holds(v) { hold(v, chrome); return }
         guard !reduceMotion, bubbles[v] != nil else { MoveMenu.pick(v, chrome); return }
         DSHaptic.selection()
         verb = v
@@ -82,7 +82,10 @@ import UIKit
         }
     }
 
-    /// Back from Send or Swap: Move's screen stands under the picture.
+    /// Every verb but Buy, whose first page has no cards to hold still.
+    private static func holds(_ v: MoveMenu.Verb) -> Bool { v != .buy }
+
+    /// Back from one of them: Move's screen stands under the picture.
     private func letGo(_ chrome: ShellChrome) {
         MoveStage.shared.hold()
         verb = nil
@@ -102,7 +105,7 @@ import UIKit
     /// slide, the screen black under it, and shrink the black into the
     /// bubble. False where it cannot (Reduce Motion, a short sheet).
     func close(_ v: MoveMenu.Verb, _ chrome: ShellChrome, reduceMotion: Bool) -> Bool {
-        if v == .send || v == .swap, chrome.moveTall, phase == .none { letGo(chrome); return true }
+        if Self.holds(v), chrome.moveTall, phase == .none { letGo(chrome); return true }
         guard !reduceMotion, chrome.moveTall, phase == .none else { return false }
         verb = v
         phase = .shrinking

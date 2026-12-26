@@ -30,6 +30,8 @@ enum HomePlaceBand {
     private static let dark = Color(hex: DSGrey.well)
 
     static let safe = Tint(fill: ReceiveCardTint.account, ink: dark)
+    static let aave = Tint(fill: ReceiveCardTint.aave, ink: dark)
+    static let olla = Tint(fill: ReceiveCardTint.olla, ink: dark)
 
     /// A private place's card, as Move's card for it is coloured.
     static func tint(_ id: String) -> Tint? {

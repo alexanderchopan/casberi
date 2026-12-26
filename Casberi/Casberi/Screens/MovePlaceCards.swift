@@ -17,6 +17,8 @@ struct MovePlaceCards: View {
     static let lift: CGFloat = 4 - 1 / 3
 
     let places: [MoveTokenPlace]
+    /// In a money card's pocket, as on Home: it ends square, on its grey.
+    var pocket = false
     /// The place standing open; none until a tap or a pick opens one.
     @State private var open: String?
 
@@ -29,7 +31,7 @@ struct MovePlaceCards: View {
             ForEach(Array(privately.enumerated()), id: \.element.id) { n, place in
                 if let band = Self.band(place.id) {
                     let last = publicly.isEmpty && n == privately.count - 1
-                    HomePlaceCard(band: band, open: open == place.id, last: last, ends: last) {
+                    HomePlaceCard(band: band, open: open == place.id, last: last, ends: last && !pocket) {
                         placeLine(place)
                     } rows: {
                         tokens(place)
@@ -44,7 +46,7 @@ struct MovePlaceCards: View {
                 .zIndex(Double(privately.count))
             }
         }
-        .padding(.horizontal, -Self.out)
+        .padding(.horizontal, pocket ? 0 : -Self.out)
         // What is already picked is in view when the list comes back.
         .onAppear { open = held.first { $0.choices.contains(where: \.picked) }?.id }
     }
@@ -67,23 +69,33 @@ struct MovePlaceCards: View {
     }
 
     private func placeLine(_ place: MoveTokenPlace) -> some View {
-        HomeHoldingLine(name: place.title ?? "", figure: place.total, state: open == place.id,
-                        act: { withAnimation(DS.Motion.standard) { open = open == place.id ? nil : place.id } }) {
+        HomeHoldingLine(name: place.title ?? "", fact: place.fact, figure: place.total, state: place.act == nil ? open == place.id : nil,
+                        act: place.act ?? { withAnimation(DS.Motion.standard) { open = open == place.id ? nil : place.id } }) {
             if let mark = place.mark { DSPlaceMark(mark: mark) }
         }
     }
 
-    private func tokens(_ place: MoveTokenPlace) -> some View {
+    @ViewBuilder private func tokens(_ place: MoveTokenPlace) -> some View {
         ForEach(place.choices) { c in
-            HomeHoldingLine(name: c.symbol, fact: c.line == c.sub ? nil : c.line, figure: c.sub, act: {
+            HomeHoldingLine(name: c.symbol, fact: c.line == c.sub ? nil : c.line, figure: c.sub ?? c.door, act: {
                 DSHaptic.selection()
                 c.act()
             }) {
-                AssetMark(name: c.symbol, size: DS.Mark.row)
+                // A pool is two tokens, so its mark is two.
+                let pair = c.symbol.split(separator: "/").map(String.init)
+                if pair.count == 2 {
+                    AssetPairMark(first: pair[0], second: pair[1], size: DS.Mark.row * 0.78)
+                } else {
+                    AssetMark(name: c.symbol, size: DS.Mark.row)
+                }
             }
             .disabled(c.dim)
             .opacity(c.dim ? 0.4 : 1)
             .accessibilityAddTraits(c.picked ? .isSelected : [])
+        }
+        if let more = place.more {
+            HomeHoldingLine(name: more.words, nameInk: DS.textSecondary, quiet: true,
+                            act: { withAnimation(DS.Motion.standard) { more.act() } })
         }
     }
 
@@ -93,6 +105,8 @@ struct MovePlaceCards: View {
         case "aztec": HomePlaceBand.tint(FeedScreen.homeAztecPlace)
         case "pools": HomePlaceBand.tint(FeedScreen.homePoolsPlace)
         case "railgun": HomePlaceBand.tint(FeedScreen.homeRailgunPlace)
+        case "aave": HomePlaceBand.aave
+        case "olla": HomePlaceBand.olla
         case "tacit", "tacit-swap": HomePlaceBand.tint(FeedScreen.homeTacitPlace)
         default: nil
         }

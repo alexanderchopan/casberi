@@ -23,7 +23,7 @@ multiplies onto `fillLine`; Home draws no category strip for one category.
 **Move and Account's calls (2026-12-10):** a verb with two kinds keeps one
 title, its kinds a `heading20` switch under it (`MoveDeckKinds`); a door word
 in a money column is a verb in `DS.pickInk`, and a count goes on the line;
-Earn's head is `DSTypedHead`; every shut Receive card shows its tail where its
+every shut Receive card shows its tail where its
 address is known (Tacit's none: its three stand on its lines), and a pale card stands a shade darker on a light page, never
 edged; Account's accounts wear their Receive mark (`AccountCopyRow(mark:)`);
 the Move menu stands on the page's own colour, no blur (2026-12-15).
@@ -45,7 +45,7 @@ in turn on the folder spring in its first 0.7s (`DSBubbleClock`,
 `bubbleArrives`), a field that takes an answer presses once
 (`bubbleAnswers`), and each bubble is one VoiceOver container. Reduce
 Motion lands and answers still. No zoom from the menu into a page
-(a device-only crash), and Earn keeps its typed head (D25).
+(a device-only crash).
 
 **The chat look, across the app (2026-12-10, canvas "The chat look, across
 the app"; user picked A1, B1, C2, D1).** Bubbles speak in Move and in what
@@ -93,8 +93,7 @@ never centred on the row (2026-12-15). A two-line row is 52pt on every page. A b
 (`MoneyClause.whole`); cents are a payment's or a charge's. One section gap under an opening too:
 a page whose first list is named takes the head's own foot away. Apps' lists and Account's plates reach
 the same edge, their words in the page's column, and every door's chevron is `tick`, bold. Home has no plate under its feed.
-Wallet pages' rows take `rowAirLarger`. Earn's Deposit and Withdraw stand
-under its title as Buy's kinds do. The launch screen and the app's window are
+Wallet pages' rows take `rowAirLarger`. The launch screen and the app's window are
 black from the first frame unless your theme is Light.
 
 **A thread's words take two lines (2026-12-10, owner: "should feed items be
@@ -389,7 +388,10 @@ lookup page (Places, Fees, Linked, Subscriptions) has none.
    place open at a time and none until you tap or have picked. A search in To
    stays a plain list. Declined on the way: the whole wallet on these pages,
    with Public, All and Private behind it or From and To in its head. A wallet
-   to browse and a move to build in one card made both harder. Two mark sizes in Move, never a third: 40pt for what you chose
+   to browse and a move to build in one card made both harder. Earn's first
+   page is a money card because it is only to browse: what earns, by place.
+   Its Ready to earn list went, since Deposit lists the same places. No card
+   for Public on Move: it would hold Safe alone, which the bubble says. Two mark sizes in Move, never a third: 40pt for what you chose
    (the fields), 30pt for a choice (a row). One axis under the fields:
    a row's mark is centred under the fields' mark and its words start
    where theirs do (`moveListLead()`); a place's tokens start at the
@@ -554,7 +556,7 @@ lookup page (Places, Fees, Linked, Subscriptions) has none.
    SwiftUI: the page's first frame holds the main thread ~0.3 s. Never
    Apple's zoom transition on a sheet. Reduce Motion, a short
    sheet or a door off Move's screen open and close as before.
-   **Send and Swap do not grow** (owner, 2026-12-26: "skip the black part"):
+   **Send, Swap and Earn do not grow** (owner, 2026-12-26: "skip the black part"):
    their place cards stand on Move's own points, so Move's screen is held as a
    picture until the page under it is drawn (`MoveStage`), and the cards never
    leave. Back is the same the other way. Each place's
@@ -809,7 +811,7 @@ Home follows this since 2026-12-21. Add and Make private break 2: your answer we
 - **A token you don't hold opens the same sheet.** A treemap tile for a token that is not a holding of yours draws the held token's page: mark and name from the left, the chart, the wallets that hold it where a holding's places stand. It has no figure and no verbs, because none of it is yours to move; where nothing prices the token, one door to Dexscreener stands in the chart's place. It used to be a second sheet with its own centred head.
 - **A token you don't hold opens the same sheet.** A treemap tile for a token that is not a holding of yours draws the held token's page: mark and name from the left, the chart, the wallets that hold it where a holding's places stand. It has no figure and no verbs, because none of it is yours to move; where nothing prices the token, one door to Dexscreener stands in the chart's place. It used to be a second sheet with its own centred head.
 - **Pages pushed from Settings.** A tray pushed as a page (Contacts, Data, Notifications) stands its name where a Wallet page's stands and its rows in the title's column. A two-word switch at a row's end (Off | On, Dark | Light, `AccountSwitch`) is the bar's white pick at that size. A linked app's own acts (Open, Website, Pause) are replies on your side, and the catalog is titled "Link an account". Round-ups rows wear who you paid (`SubscriptionFace`).
-- **Move.** It opens as Home with its content swapped in place (2026-12-23, `design/home-wallet-brief/move-literal.png`; it was a stack of cards behind a black Move card, and the two "made the app feel like two apps"). Home's Private card stands where it stood, with its white balance and its four brand cards in balance order; only the amounts become Copy. Nothing stands behind it: the two cards kept their shapes without their names until 2026-12-26 (owner: "they have no purpose here"), and their room stays empty so the card holds its place. Opened from Public or All, the card turns to Private as Move opens. Under the card, Home's thread: "Public $1,256" as the centred note, Safe as a grey bubble on your side with its mark and Copy (never a green card there), "Make private" in pink with Public's tokens after it, then Buy, Earn, Send and Swap as one row of tiles. No "Receive" or "Move" titles. A token carried to the card is dropped in its empty foot, which says "Drop it here". A tap on a card still opens its lines, and Copy opens it. The tiles are Move's only verb menu: no word list of verbs anywhere (owner, 2026-12-23, it was an old build). Buy's and Earn's bubble grows into its page (Core Animation); Send and Swap open in place. Pages are a pad: From, To and Amount each a bubble (66pt, 40pt marks, `heading24` answers, the fact at each row's end, the unit flipping on a tap), then Ready as paper. The foot names the missing step. Private comes before Public, and a network before its tokens. A chosen thing gets a 40pt mark, a choice a 30pt one. Text stops growing at the first accessibility size.
+- **Move.** It opens as Home with its content swapped in place (2026-12-23, `design/home-wallet-brief/move-literal.png`; it was a stack of cards behind a black Move card, and the two "made the app feel like two apps"). Home's Private card stands where it stood, with its white balance and its four brand cards in balance order; only the amounts become Copy. Nothing stands behind it: the two cards kept their shapes without their names until 2026-12-26 (owner: "they have no purpose here"), and their room stays empty so the card holds its place. Opened from Public or All, the card turns to Private as Move opens. Under the card, Home's thread: "Public $1,256" as the centred note, Safe as a grey bubble on your side with its mark and Copy (never a green card there), "Make private" in pink with Public's tokens after it, then Buy, Earn, Send and Swap as one row of tiles. No "Receive" or "Move" titles. A token carried to the card is dropped in its empty foot, which says "Drop it here". A tap on a card still opens its lines, and Copy opens it. The tiles are Move's only verb menu: no word list of verbs anywhere (owner, 2026-12-23, it was an old build). Buy's bubble grows into its page (Core Animation); the other three open in place. Pages are a pad: From, To and Amount each a bubble (66pt, 40pt marks, `heading24` answers, the fact at each row's end, the unit flipping on a tap), then Ready as paper. The foot names the missing step. Private comes before Public, and a network before its tokens. A chosen thing gets a 40pt mark, a choice a 30pt one. Text stops growing at the first accessibility size.
 - **A move's record.** A receipt is paper: the amount leads, then facts as lines with the name left and the answer right. A line is 38pt and a fact that takes two lines keeps air round it, so a white answer never runs into the grey name under it; Ready's paper starts a row's gap under the rows above it (owner, 2026-12-22, of a swap's slip at 30pt and 4pt: "too busy", "practically touching the item above"). Torn paper lifts at its foot: a soft shade over the tear and the teeth a step lighter (`MoveReceiptFoot`, owner, 2026-12-23); no grain, fold or other texture. A finished move wears a stamp in the text ink (Received in green). A move behind its sheet shows a glass bar at the foot between the + and Move, one step at a time (it was a paper slip that tore off, until 2026-12-22); the stamp is the receipt's. One place says a running move: on Transactions and Home its Under way row does, so no slip stands there; on Home the slip comes up only to stamp the landing. A private amount's digits turn to dots while its proof is made, then back. Its torn foot is its only tear: a till receipt is torn from a roll, so it has no perforation (one was built and removed, as a second tear mark with no job).
 - **Receive.** A deck of cards in each place's brand colour, the one place colour names a place. Public stays open, and one private card opens at a time.
 - **Sheets.** The thing comes first, then your replies, then what stands around it.

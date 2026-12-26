@@ -285,24 +285,34 @@ struct MoveMenuCard: View {
     private func verbs(_ row: [MoveMenu.Verb]) -> some View {
         HStack(spacing: DS.Space.s2) {
             ForEach(row, id: \.self) { verb in
-                Button { MoveGrow.shared.open(verb, chrome, reduceMotion: reduceMotion) } label: {
-                    Text(verbatim: verb.label)
-                        .dsText(.heading24)
-                        .foregroundStyle(DS.textPrimary)
-                        .lineLimit(1)
-                        .fixedSize()
-                        .padding(.horizontal, DS.Space.s1)
-                        .frame(maxWidth: .infinity, minHeight: verbHeight)
-                        // Whole tiles (owner's drawing, 2026-12-23): a reply's
-                        // square corner read as a tile cut off.
-                        .background(DS.textPrimary.opacity(0.12), in: RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
-                        .contentShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
-                }
-                .buttonStyle(PressKey())
+                MoveKey(word: verb.label, height: verbHeight) { MoveGrow.shared.open(verb, chrome, reduceMotion: reduceMotion) }
                 // Left standing under the growth: its own corner where it starts and ends.
                 .moveGrowBubble(verb)
             }
         }
     }
 
+}
+
+/// One of Move's keys: its four verbs, and Earn's Deposit and Withdraw.
+struct MoveKey: View {
+    let word: String
+    var height: CGFloat = 82
+    let act: () -> Void
+
+    var body: some View {
+        Button(action: act) {
+            Text(verbatim: word)
+                .dsText(.heading24)
+                .foregroundStyle(DS.textPrimary)
+                .lineLimit(1)
+                .fixedSize()
+                .padding(.horizontal, DS.Space.s1)
+                .frame(maxWidth: .infinity, minHeight: height)
+                // Whole tiles: a reply's square corner read as a tile cut off.
+                .background(DS.textPrimary.opacity(0.12), in: RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
+        }
+        .buttonStyle(PressKey())
+    }
 }

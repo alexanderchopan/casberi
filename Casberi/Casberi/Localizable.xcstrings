@@ -3523,6 +3523,34 @@
         }
       }
     },
+    "Lido's rate" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasa de Lido"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lidoの利回り"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lido 수익률"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lido 收益率"
+          }
+        }
+      }
+    },
     "Lido's staking rate" : {
       "localizations" : {
         "es" : {
@@ -5731,34 +5759,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Starfish · 모든 지갑에서"
-          }
-        }
-      }
-    },
-    "Starfish · Lido's rate, privately" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starfish · tasa de Lido, en privado"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starfish · Lido 收益率，私密"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starfish · Lidoの利回り、非公開"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starfish · Lido 수익률, 비공개"
           }
         }
       }
@@ -188494,34 +188494,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "可以领取"
-          }
-        }
-      }
-    },
-    "Ready to earn" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Listo para generar"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "運用可能"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "수익 준비 완료"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "可用于赚取收益"
           }
         }
       }
