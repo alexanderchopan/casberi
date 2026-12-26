@@ -271,7 +271,9 @@ place wears its mark before its name. Sweep,
 Make private and Bridge live inside those pages.
 - Each verb is a page: its sides (From, To, Token), an amount typed on a pad,
   then a receipt that says both sides large. Hold to send; Face ID is asked at
-  the hold. From always leads To. A side with one answer (Tacit's TAC) is not
+  the hold. From always leads To. Send and Swap open on From before anything
+  is read, so Home, Move and Send hold the same cards in the same place: one
+  wallet, whichever page you are on. A side with one answer (Tacit's TAC) is not
   drawn as a choice. From is a pick, never a search: what you hold, Private's
   places first, then Public's networks (Send, Swap and Buy's Pay with alike);
   To is the one search (2026-12-07).
@@ -731,6 +733,10 @@ Pages behind Home, each with the back disc at its foot, in the +'s seat, and the
   kept on the phone until the pot moves private.
 - **Subscriptions:** what you pay for repeatedly, found from your cards and
   added by hand. The verb is Track. Statement's Subscriptions line opens it.
+  A row is a face, a name and a price, and the head is the monthly figure
+  alone: the calendar says when each renews, and its sheet says the date, the
+  yearly price and the card that pays. Only a price that rose has a second
+  line, "Was $10.00" (owner, 2026-12-26: "the subtext could go away").
   The list is in the order they next charge; what the monthly total leaves
   out (no price or no cadence, grey) stands last under "Not in the monthly
   total". A calendar day with two or more stacks their faces, no count. No

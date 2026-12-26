@@ -578,10 +578,13 @@ def body(name):
     m = re.search(r"func " + name + r"\(.*?\n    }\n", src, re.S)
     return m.group(0) if m else ""
 rows, extras = body("homeAllRows"), body("homeHoldingExtras")
-order = [rows.find(k) for k in ("HomeLinkedLine(", "homeTokenRows(drawn.prefix(shown)", "if fold.more {\n            //", "drawn.count).dropFirst(shown)", "under $10", "ForEach(extras)", "\"Less\"")]
+order = [rows.find(k) for k in ("HomeLinkedLine(", "homeTokenRows(drawn.prefix(shown)", "if fold.more {\n            //", "drawn.count).dropFirst(shown)", "under $10", "ForEach(extras)")]
 ok = all(i >= 0 for i in order) and order == sorted(order)
-# Shut, one line stands for the rest.
-ok = ok and " more\")" in rows
+# Shut, one line stands for the rest, and shuts it again. It is no holding, so
+# it stands on the pocket's lip and never among the rows.
+door = body("homeAllDoor")
+ok = ok and " more\")" in door and "\"Less\"" in door
+ok = ok and " more\")" not in rows and "\"Less\"" not in rows and "homeAllLip { door }" in src
 order = [extras.find(k) for k in ("WalletSection.positions.label", "WalletSection.nfts.label", "Savings goal")]
 ok = ok and all(i >= 0 for i in order) and order == sorted(order)
 ok = ok and "openPlace = openPlace == id ? nil : id" in src and "openToken = openToken == id ? nil : id" in src and "chrome.walletScope =" not in src.replace(body("homeOpenLinked"), "")

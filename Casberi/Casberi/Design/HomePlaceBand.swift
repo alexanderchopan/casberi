@@ -5,8 +5,8 @@ import SwiftUI
 /// the places Move draws as cards, so it wears those cards: each a whole card
 /// in its brand's colour, in balance order, the next one's rounded top over
 /// its foot. Public is Safe's card, its networks on its own green;
-/// All's tokens stand on the money card's grey, in the same place (a lighter card
-/// behind them "looks weird", owner, 2026-12-23).
+/// All's tokens lie loose in the same pocket (`homeAllWell`), on its floor (a
+/// lighter card behind them "looks weird", owner, 2026-12-23).
 /// (A band of colour on a neutral card was drawn the same day and passed
 /// over for whole cards once both were seen.)
 enum HomePlaceBand {
@@ -29,6 +29,10 @@ enum HomePlaceBand {
     static let foot: CGFloat = 46
     /// A Copy chip on a place, on Home's card and under it.
     static let chip: CGFloat = 30
+    /// The pocket's floor, where nothing stands in it: the page's black in
+    /// dark, since the dark greys barely part from the card. Black took over
+    /// a light screen, so there it is the farthest card's grey.
+    static let well = Color.adaptive(dark: "#000000", light: "#e6e6ea")
     private static let dark = Color(hex: DSGrey.well)
 
     static let safe = Tint(fill: ReceiveCardTint.account, ink: dark)

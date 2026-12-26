@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The Subscriptions tile's box: what the subscriptions
-/// cost a month, one line, then the five weeks as a calendar with a face on
+/// cost a month, then the five weeks as a calendar with a face on
 /// each renewal's day. It was Coming up's box (`WalletDueFigure`), which also added up a month of bills and counted what waited on
 /// you; those rows moved to Home with Coming up, and the bill
 /// arithmetic went with them.
@@ -13,13 +13,11 @@ struct WalletSubscriptionsFigure: View {
     var body: some View {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         DSOpening(wide: true, spacing: DS.Space.s1) {
-            // **THE HEAD EVERY WALLET PAGE HAS (2026-12-07):** it was a 24pt
-            // sentence over a 12pt line. What the figure is, the figure,
-            // then what Statement's "Subscriptions charged" line counts, so
-            // the two pages are one fact apart, said.
+            // The figure alone: the yearly sum and what the cards charged
+            // this month were two more totals under it, and Statement says
+            // the second.
             DSTypedHead(caption: String(localized: "Subscriptions a month"),
-                        figure: mask ?? CardSpendRoom.money(monthly.monthly, code: "USD"),
-                        line: line(mask: mask))
+                        figure: mask ?? CardSpendRoom.money(monthly.monthly, code: "USD"))
             WalletCalendar(marks: subscriptions.compactMap { item in
                 item.next.map { .init(id: item.id, day: $0, face: item.name, attention: item.was != nil) }
             })
@@ -28,26 +26,5 @@ struct WalletSubscriptionsFigure: View {
         }
         .dsOpeningEdge()
         .accessibilityElement(children: .combine)
-    }
-
-    /// What the cards charged for them so far this month, when Statement
-    /// has read it, then what they cost a year; else how many there are.
-    var charged: Double? = nil
-
-    private func line(mask: String?) -> String {
-        var parts: [String] = []
-        // **THE LINE NEVER REPEATS THE FIGURE (owner, 2026-12-11, board C):**
-        // "$350.99 charged in December" under $350.99 said one number twice.
-        // What the cards charged stays where it differs from the figure.
-        if mask == nil, let charged, charged > 0, abs(charged - monthly.monthly) >= 0.01 {
-            let month = Date.now.formatted(.dateTime.month(.wide))
-            parts.append(String(localized: "\(CardSpendRoom.money(charged, code: "USD")) charged in \(month)"))
-        } else if monthly.counted == 0 || charged == nil {
-            parts.append(String(localized: "\(subscriptions.count) subscriptions"))
-        }
-        if monthly.counted > 0 {
-            parts.append(String(localized: "\(mask ?? CardSpendRoom.money(monthly.yearly, code: "USD")) a year"))
-        }
-        return parts.joined(separator: " · ")
     }
 }

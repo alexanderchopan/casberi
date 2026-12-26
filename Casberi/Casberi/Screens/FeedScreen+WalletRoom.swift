@@ -1263,8 +1263,8 @@ extension FeedScreen {
         return pending + dated
     }
 
-    /// **SUBSCRIPTIONS' BOX: what they cost a month, one
-    /// line, and the five weeks as a calendar** (`WalletSubscriptionsFigure`), a face on
+    /// **SUBSCRIPTIONS' BOX: what they cost a month
+    /// and the five weeks as a calendar** (`WalletSubscriptionsFigure`), a face on
     /// each renewal's day. No subscription draws the scope's empty state
     /// once the reading has landed, and nothing before it.
     @ViewBuilder
@@ -1278,12 +1278,8 @@ extension FeedScreen {
                 Color.clear
             }
         } else {
-            // Statement's own line, when its reading is in hand (live month).
-            let spent = SpendingReading.shared
             WalletSubscriptionsFigure(subscriptions: subscriptions,
-                                      monthly: reading.total(of: subscriptions),
-                                      charged: spent.read && spent.month == nil && spent.window == .month
-                                          ? spent.page.subscriptions.reduce(0) { $0 + $1.usd } : nil)
+                                      monthly: reading.total(of: subscriptions))
         }
     }
 

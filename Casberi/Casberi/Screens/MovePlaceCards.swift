@@ -14,7 +14,7 @@ struct MovePlaceCards: View {
     /// What the list gives up over the cards, on top of its own air, for the
     /// first to stand where Home's first does, to the pixel: a third of a
     /// point showed as a twitch as one screen gave way to the other.
-    static let lift: CGFloat = 4 - 1 / 3
+    static let lift: CGFloat = 6
 
     let places: [MoveTokenPlace]
     /// In a money card's pocket, as on Home: it ends square, on its grey.

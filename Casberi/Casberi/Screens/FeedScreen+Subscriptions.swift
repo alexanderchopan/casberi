@@ -74,8 +74,8 @@ extension FeedScreen {
     /// **ONE LIST, NO CARDS (user, 2026-12-14, board A of "Subscriptions —
     /// three options": "it seems odd two things in a card and then the
     /// middle not"), retiring 2026-12-11's next-renewal card.** Every row is
-    /// the same row; the next renewal says how far off it is in its own line
-    /// ("Renews in 14 days").
+    /// the same row: a face, a name and a price. The calendar over the list
+    /// says when each renews, and its sheet says the rest.
     ///
     /// **EACH LIST IS ONE BUBBLE (owner, 2026-12-15),** as on every Wallet
     /// page: all of it in, so no part stands out as a card.
@@ -87,14 +87,12 @@ extension FeedScreen {
         let all = SubscriptionsReading.shared.items(in: walletSubscriptionSources)
         let counted = Self.subscriptionsByDate(all.filter { $0.monthly != nil || $0.amount == 0 })
         let left = Self.subscriptionsByDate(all.filter { $0.monthly == nil && $0.amount != 0 })
-        let soonest = Self.nextRenewalDay(counted)
         walletSubscriptionTrack
         if !counted.isEmpty {
             // The page names the list, so it draws no name (`walletPageNames`).
             walletCard(WalletSection.subscriptions.label, glyph: WalletSection.subscriptions.glyph) {
                 ForEach(counted) { item in
-                    walletSubscriptionButton(item, soon: soonest.map { day in
-                        item.next.map { Calendar.current.isDate($0, inSameDayAs: day) } ?? false } ?? false)
+                    walletSubscriptionButton(item)
                 }
             }
         }
@@ -115,29 +113,6 @@ extension FeedScreen {
         walletReplies([.init(SubscriptionWords.track) { chrome.homeAdding = homeAdding(at: .subscription) }])
     }
 
-    /// The next day anything charges, from today on: its rows say how far
-    /// off it is.
-    static func nextRenewalDay(_ items: [Subscriptions.Item], now: Date = .now,
-                               calendar cal: Calendar = .current) -> Date? {
-        let today = cal.startOfDay(for: now)
-        return items.compactMap(\.next).filter { $0 >= today }.min()
-    }
-
-    /// "Renews today", "Renews tomorrow", "Renews in 22 days"; "Next charge
-    /// …" for one with no cadence.
-    static func renewalDistance(_ day: Date, renews: Bool, now: Date = .now,
-                                calendar cal: Calendar = .current) -> String {
-        let days = cal.dateComponents([.day], from: cal.startOfDay(for: now), to: cal.startOfDay(for: day)).day ?? 0
-        switch (days, renews) {
-        case (...0, true): return String(localized: "Renews today")
-        case (1, true): return String(localized: "Renews tomorrow")
-        case (_, true): return String(localized: "Renews in \(days) days")
-        case (...0, false): return String(localized: "Next charge today")
-        case (1, false): return String(localized: "Next charge tomorrow")
-        default: return String(localized: "Next charge in \(days) days")
-        }
-    }
-
     /// The next charge first; one with no date after every dated one, by name.
     static func subscriptionsByDate(_ items: [Subscriptions.Item]) -> [Subscriptions.Item] {
         items.sorted { a, b in
@@ -150,11 +125,11 @@ extension FeedScreen {
         }
     }
 
-    private func walletSubscriptionButton(_ item: Subscriptions.Item, soon: Bool = false) -> some View {
+    private func walletSubscriptionButton(_ item: Subscriptions.Item) -> some View {
         Button {
             feedSheet = .subscription(item.id)
         } label: {
-            WalletSubscriptionRow(item: item, soon: soon)
+            WalletSubscriptionRow(item: item)
                 .contentShape(Rectangle())
                 // Just tracked: one pink pass as it lands.
                 .arrivalWash(SubscriptionStore.shared.justTracked(item.id), hue: DS.brand)
@@ -180,20 +155,18 @@ extension FeedScreen {
 
 }
 
-/// One subscription in the list: its face, its name, what it costs a month,
-/// and one line — a word when it carries one, then when it renews and what
-/// pays it.
+/// One subscription in the list: its face, its name and what it costs a
+/// month. A second line only when the price rose. When it renews is on the
+/// calendar, and the date, the yearly price and the card are in its sheet.
 struct WalletSubscriptionRow: View {
     let item: Subscriptions.Item
-    /// The next renewal: its line says how far off it is, not its date.
-    var soon: Bool = false
 
     var body: some View {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         // The app's own name when the card's merchant is a catalogue app
         // ("Netflix.com" is Netflix), else the merchant's.
         let name = FeedScreen.shownName(item.name)
-        SubscriptionRow(name: name, line: Self.line(item, mask: mask, soon: soon)) {
+        SubscriptionRow(name: name, line: Self.line(item, mask: mask)) {
             figure(mask: mask, style: .price20)
         }
     }
@@ -216,30 +189,12 @@ struct WalletSubscriptionRow: View {
         date.formatted(.dateTime.month(.abbreviated).day())
     }
 
-    /// "Price rise · was $10.00 · Renews Oct 24 · Apple Card".
-    static func line(_ item: Subscriptions.Item, mask: String?, soon: Bool = false) -> Text {
-        var rest: [String] = []
-        if item.isYearly, let amount = item.amount, amount > 0 {
-            rest.append(String(localized: "\(mask ?? CardSpendRoom.money(amount, code: item.currency)) yearly"))
+    /// "Was $10.00", on a price that rose; nothing on any other.
+    static func line(_ item: Subscriptions.Item, mask: String?) -> Text? {
+        item.was.map {
+            Text("Was \(mask ?? CardSpendRoom.money($0, code: item.currency))")
+                .foregroundStyle(DS.attentionInk).fontWeight(.semibold)
         }
-        if let next = item.next {
-            if next < Calendar.current.startOfDay(for: .now) {
-                rest.append(String(localized: "Expected \(day(next))"))
-            } else if soon {
-                rest.append(FeedScreen.renewalDistance(next, renews: item.cadenceDays != nil))
-            } else if item.cadenceDays == nil {
-                rest.append(String(localized: "Next charge \(day(next))"))
-            } else {
-                rest.append(String(localized: "Renews \(day(next))"))
-            }
-        }
-        // A price rise takes its place: the two together never fit the line.
-        if item.was == nil, let pays = item.paysWith { rest.append(pays) }
-        let tail = Text(verbatim: rest.joined(separator: " · "))
-        guard let was = item.was else { return tail }
-        let word = Text("Price rise · was \(mask ?? CardSpendRoom.money(was, code: item.currency))")
-            .foregroundStyle(DS.attentionInk).fontWeight(.semibold)
-        return rest.isEmpty ? word : word + Text(verbatim: " · ") + tail
     }
 }
 

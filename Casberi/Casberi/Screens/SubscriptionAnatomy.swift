@@ -121,7 +121,7 @@ extension SubscriptionPage where Tail == EmptyView {
 /// trailing edge where the room has one (the Wallet's cost a month).
 struct SubscriptionRow<Figure: View>: View {
     let name: String
-    let line: Text
+    let line: Text?
     /// Its own picture, where it has one (a followed feed's mark).
     var face: String? = nil
     @ViewBuilder var figure: Figure
