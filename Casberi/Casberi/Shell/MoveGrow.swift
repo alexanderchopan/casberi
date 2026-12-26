@@ -45,6 +45,8 @@ import UIKit
     /// A bubble tapped: grow it, then put its page in under the black.
     func open(_ v: MoveMenu.Verb, _ chrome: ShellChrome, reduceMotion: Bool) {
         guard !chrome.moveTray, phase == .none else { return }
+        // Send and Swap list the same cards on the same points: they stay put.
+        if v == .send || v == .swap { hold(v, chrome); return }
         guard !reduceMotion, bubbles[v] != nil else { MoveMenu.pick(v, chrome); return }
         DSHaptic.selection()
         verb = v
@@ -66,10 +68,41 @@ import UIKit
         }
     }
 
+    /// The sheet comes up under the picture of this screen (`MoveStage`).
+    private func hold(_ v: MoveMenu.Verb, _ chrome: ShellChrome) {
+        DSHaptic.selection()
+        MoveStage.shared.hold()
+        chrome.moveAsk = v.rawValue
+        chrome.moveTall = true
+        Self.still { chrome.moveTray = true }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(700))
+            // Back already: Move's screen is the one showing.
+            if chrome.moveTray { chrome.moveMenu = false }
+        }
+    }
+
+    /// Back from Send or Swap: Move's screen stands under the picture.
+    private func letGo(_ chrome: ShellChrome) {
+        MoveStage.shared.hold()
+        verb = nil
+        phase = .shrinking
+        Self.still {
+            chrome.moveMenu = true
+            chrome.moveTray = false
+        }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(120))
+            MoveStage.shared.release()
+            if phase == .shrinking { end() }
+        }
+    }
+
     /// Back from a verb's page at full height: take the page away with no
     /// slide, the screen black under it, and shrink the black into the
     /// bubble. False where it cannot (Reduce Motion, a short sheet).
     func close(_ v: MoveMenu.Verb, _ chrome: ShellChrome, reduceMotion: Bool) -> Bool {
+        if v == .send || v == .swap, chrome.moveTall, phase == .none { letGo(chrome); return true }
         guard !reduceMotion, chrome.moveTall, phase == .none else { return false }
         verb = v
         phase = .shrinking

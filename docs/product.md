@@ -352,10 +352,10 @@ Make private and Bridge live inside those pages.
   (Ethereum: a Privacy Pools deposit signed by the link's own key, so the
   sender never sees where it went; your account registered first) and
   **Claim to your public account** (either network). Your own link opens
-  its own sheet. Private by default: From's list leads with Private's places,
-  each in its own bubble with what it holds (2026-12-12). On Send and Swap
-  (2026-12-14), bubbles over the From list filter it: Private or Public, then
-  that side's places; only a row picks. No amount is ever filled in for you, nothing is picked for you (2026-12-07: a
+  its own sheet. Private by default: From's list leads with Private's places.
+  On Send and Swap the list is Home's cards: each private place in its
+  brand's colour, then Safe in one green card with its networks. Swap's To is
+  the same cards. No Private or Public to pick first: the cards say it. No amount is ever filled in for you, nothing is picked for you (2026-12-07: a
   pre-picked private send opened filled in, and the tokens were never
   seen). To lists your private places and your public account, each with
   its balance; your public account takes private money back. Yours lead, then the wallets you follow,

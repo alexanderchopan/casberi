@@ -59,6 +59,8 @@ struct MoveTray: View {
                     }
             }
         }
+        // Over the page until it is drawn (`MoveStage`).
+        .overlay { MoveStageHeld().ignoresSafeArea() }
     }
 }
 

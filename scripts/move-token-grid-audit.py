@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""EVERY TOKEN LIST IN MOVE IS `MoveTokenGrid` (user 2026-11-19:
+"""EVERY TOKEN LIST IN MOVE IS `MoveTokenGrid`, OR SEND'S AND SWAP'S `MovePlaceCards` (user 2026-11-19:
 "make it consistent", "it shouldn't be hand rolled on any screen in move").
 
 A token and its network are one pick, drawn one way: each place under its
@@ -38,6 +38,9 @@ TEMPLATE = "MoveDeck.swift"
 MARK_HOME = "MoveBack.swift"
 
 ALLOWED = {
+    "MovePlaceCards.swift": {
+        "row": (1, "Send's and Swap's lists are Home's place cards, so a token is Home's row (`HomeHoldingLine`)"),
+    },
     "MoveSentence.swift": {
         "tile": (1, "merchantTile draws a NAME's lettered mark when a shop has no face; it is not a token"),
     },

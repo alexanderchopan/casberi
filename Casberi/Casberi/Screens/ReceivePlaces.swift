@@ -241,18 +241,9 @@ struct ReceivePlaces: View {
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { envelope.pocket = $0 }
             .animation(reduceMotion ? nil : DS.Motion.standard, value: envelope.over)
             .animation(reduceMotion ? nil : DS.Motion.standard, value: carried)
-            // Public's and All's cards behind it: their shapes, not their names.
+            // Home's front card's place, with nothing behind it: Home's other
+            // two views can't be picked here, so their cards said nothing.
             .padding(.top, HomeLensStack.peek * 2)
-            .background(alignment: .top) {
-                ZStack(alignment: .top) {
-                    HomeLensStack.shape.fill(HomeLensStack.behind[0]).cardEdge(HomeLensStack.shape)
-                        .frame(height: HomeLensStack.peek * 3)
-                    HomeLensStack.shape.fill(HomeLensStack.behind[1]).cardShade().cardEdge(HomeLensStack.shape)
-                        .frame(height: HomeLensStack.peek * 3)
-                        .offset(y: HomeLensStack.peek)
-                }
-                .accessibilityHidden(true)
-            }
 
             publicNote(figures: figures, nowhere: nowhere)
                 .padding(.top, HomeThread.gap)

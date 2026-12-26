@@ -48,7 +48,7 @@ final class PickLift {
         guard !still, Self.hasGlass else { return }
         turn += 1
         let mine = turn
-        withAnimation(.easeOut(duration: 0.12)) { up = true }
+        withAnimation(DS.Motion.handOver) { up = true }
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(380))
             guard mine == turn else { return }

@@ -47,6 +47,12 @@ enum HomePlaceBand {
     static var shape: UnevenRoundedRectangle {
         UnevenRoundedRectangle(topLeadingRadius: corner, topTrailingRadius: corner, style: .continuous)
     }
+
+    /// A card that ends on the page itself (Send's and Swap's lists).
+    static var whole: UnevenRoundedRectangle {
+        UnevenRoundedRectangle(topLeadingRadius: corner, bottomLeadingRadius: corner, bottomTrailingRadius: corner,
+                               topTrailingRadius: corner, style: .continuous)
+    }
 }
 
 extension View {

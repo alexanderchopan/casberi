@@ -5441,7 +5441,9 @@ struct MoveSentence: View, Equatable {
             if searches { searchRow(for: which) }
             ScrollView {
                 rows()
-                    .padding(.vertical, DS.Space.s2)
+                    .padding(.horizontal, cardsOpen ? MovePlaceCards.out : 0)
+                    .padding(.top, cardsOpen ? 0 : DS.Space.s2)
+                    .padding(.bottom, DS.Space.s2)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
                         rowsHeight = h
@@ -6952,18 +6954,13 @@ struct MoveSentence: View, Equatable {
         // Aztec, Privacy Pools, Railgun and Tacit are").** Public's networks
         // fold as Private's places do; typing opens them all.
         return VStack(alignment: .leading, spacing: 0) {
-            // **SWEEP LEADS (user, 2026-12-09):** it is chosen at the start,
-            // in place of a token, so it stands over the tokens, not under.
-            if verb == .swap, q.isEmpty {
-                // The list's own row, so its glyph and words stand in the
-                // places' columns.
-                listRow(String(localized: "Sweep small tokens"), symbol: "wind", bareSymbol: true, home: true) { pickVerb(.sweep) }
-                    .padding(.bottom, DS.Space.s2)
-            }
             // Swap picks what it sells from what you hold, as Send picks
-            // what it sends: the same bubbles over the same list (2026-12-14).
+            // what it sends: Home's own cards, in the list.
             if verb == .send || verb == .swap, q.isEmpty {
-                MovePlaceBubbles(places: places)
+                MovePlaceCards(places: places)
+                // Under the cards, never over them: they start where Home's
+                // do. A quiet line of the page, as Home's month is.
+                if verb == .swap { sweepDoor }
             } else {
                 MoveTokenGrid(places: places, folds: true, allOpen: !q.isEmpty)
             }
@@ -6981,6 +6978,32 @@ struct MoveSentence: View, Equatable {
             } else if q.isEmpty {
                 olderReadingStamp
             }
+        }
+    }
+
+    private var sweepDoor: some View {
+        Button {
+            DSHaptic.selection()
+            pickVerb(.sweep)
+        } label: {
+            HStack(spacing: DS.Space.s2) {
+                Text("Sweep small tokens").foregroundStyle(DS.textSecondary)
+                HomeOpens()
+            }
+            .dsText(.label15)
+            .frame(maxWidth: .infinity, minHeight: DS.Hit.min)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPress())
+        .padding(.top, DS.Space.s1)
+    }
+
+    /// Send's From, and both of Swap's lists: Home's cards on Home's points.
+    private var cardsOpen: Bool {
+        switch deckOpen {
+        case .with, .from: verb == .send || verb == .swap
+        case .buy: verb == .swap
+        default: false
         }
     }
 
@@ -7176,6 +7199,15 @@ struct MoveSentence: View, Equatable {
         let rows = buyRows
         var order: [Op.Network] = []
         for r in rows where !order.contains(r.net) { order.append(r.net) }
+        // Safe's card stands as it does in From: the same networks in the
+        // same order, each at Home's figure. A search keeps its own order.
+        let resting = search.trimmingCharacters(in: .whitespaces).isEmpty
+        if resting {
+            let worth = Dictionary(uniqueKeysWithValues: order.map { n in
+                (n.chainId, FeedScreen.publicPlaceFigures[n.name] ?? (heldBy[n.chainId] ?? []).reduce(0.0) { $0 + ($1.usd ?? 0) })
+            })
+            order.sort { (worth[$0.chainId] ?? 0, $1.chainId) > (worth[$1.chainId] ?? 0, $0.chainId) }
+        }
         // Private first, as From lists it (user, 2026-12-07): Tacit's place
         // leads, Public's networks follow.
         return tacitSwapPlace + order.map { net in
@@ -7217,7 +7249,7 @@ struct MoveSentence: View, Equatable {
                 }
             }
             return MoveTokenPlace(id: "for|\(net.chainId)", title: net.name, group: String(localized: "Public"), choices: choices,
-                                  mark: Self.networkMark(net), word: count, wordCounts: true, total: worth > 0 ? Self.money(worth, whole: true) : nil)
+                                  mark: Self.networkMark(net), word: count, wordCounts: true, total: resting ? placeTotal(net, worth: worth) : worth > 0 ? Self.money(worth, whole: true) : nil)
         }
     }
 
@@ -7251,7 +7283,12 @@ struct MoveSentence: View, Equatable {
         let typed = !search.trimmingCharacters(in: .whitespaces).isEmpty
         return VStack(alignment: .leading, spacing: 0) {
             // The network you are selling on opens; typing opens them all.
-            MoveTokenGrid(places: buyPlaces, folds: true, allOpen: typed)
+            // The same cards as From; a search is a plain list, every place open.
+            if verb == .swap, !typed {
+                MovePlaceCards(places: buyPlaces)
+            } else {
+                MoveTokenGrid(places: buyPlaces, folds: true, allOpen: typed)
+            }
             if networkPicked, !YourAccountSwap.supported(network) {
                 Text("Swaps are not on \(network.name)").dsText(.body20).foregroundStyle(DS.textSecondary).frame(minHeight: 44)
             }
@@ -8458,8 +8495,10 @@ struct MoveSentence: View, Equatable {
                         .safeAreaPadding(.bottom, MoveDeck.footHeight)
                         .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
                 }
-                .padding(.top, MoveReceipt.gap)
+                .padding(.top, MoveReceipt.gap - (cardsOpen ? MovePlaceCards.lift : 0))
                 .deckUnderFoot()
+                // Wide enough for the cards; what else is listed steps back in.
+                .padding(.horizontal, cardsOpen ? -MovePlaceCards.out : 0)
                 MoveDeckFoot(backDisabled: stage != nil, back: { withAnimation(DS.Motion.standard) { deckBack() } },
                              lead: receipt.map { AnyView(shareWord($0)) }
                                 // A warned act stands alone: beside Add another its word
@@ -8504,6 +8543,13 @@ struct MoveSentence: View, Equatable {
             Group { if inTray { DS.surfaceSheet } else { DSPageBackground() } }
                 .padding(.horizontal, inTray ? -DS.Space.s4 : 0)
                 .ignoresSafeArea(edges: .bottom)
+        }
+        // Drawn, whatever it opened on: Move's held screen lets go.
+        .onAppear {
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(60))
+                MoveStage.shared.release()
+            }
         }
         .animation(DS.Motion.standard, value: deckOpen)
         .animation(DS.Motion.standard, value: keying)

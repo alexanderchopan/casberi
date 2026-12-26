@@ -1064,6 +1064,10 @@ enum DS {
         /// The dock's folder springing up out of its chip (2026-09-05) —
         /// livelier than `standard`, because the overshoot IS the personality.
         static let folder = Animation.spring(duration: 0.42, bounce: 0.32)
+        /// One thing letting go to what is already under it, a held picture
+        /// (`MoveStage`) or a pick (`GlassPick`): quick, so the two never
+        /// read as both.
+        static let handOver = Animation.easeOut(duration: 0.12)
         /// Press feedback — faster and livelier than a transition, because a
         /// finger is on the glass and the response has to feel attached to
         /// it. One token so every pressed control dips on the same clock.

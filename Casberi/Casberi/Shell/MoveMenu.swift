@@ -107,6 +107,7 @@ private struct MoveMenuScreen: View {
                 .transaction(value: up) { $0.animation = nil }
             // A verb's bubble growing into its page, or its page shrinking back.
             MoveGrowLayer()
+            MoveStageHeld().ignoresSafeArea()
         }
         .allowsHitTesting(chrome.moveMenu)
         .accessibilityHidden(!chrome.moveMenu)

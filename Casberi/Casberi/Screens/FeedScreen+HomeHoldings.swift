@@ -558,7 +558,7 @@ extension FeedScreen {
     @ViewBuilder
     private func homePlaceRow<Rows: View>(_ place: HomePlace, mask: String?, empty: Bool,
                                           band: HomePlaceBand.Tint? = nil, last: Bool = true,
-                                          @ViewBuilder rows: () -> Rows) -> some View {
+                                          @ViewBuilder rows: @escaping () -> Rows) -> some View {
         let fold = HoldingsFold.shared
         let open = fold.openPlace == place.id && !empty
         let usd = place.usd
@@ -580,29 +580,7 @@ extension FeedScreen {
                 }
             }
         if let band {
-            // Its own card, and what it holds on the same colour under its name:
-            // one card, as Move's are when they open.
-            // The next card's rounded top lies over this one's foot.
-            VStack(spacing: 0) {
-                line.padding(.horizontal, DS.Space.s4)
-                if open {
-                    VStack(spacing: Self.rowAir * 2) { rows() }.homeHoldingNest()
-                        // The rows' words take the ink that reads on it.
-                        .environment(\.colorScheme, band.ink == .white ? .dark : .light)
-                        .padding(.horizontal, DS.Space.s4).padding(.top, DS.Space.s1)
-                }
-                // Under the next card's top, or on past its row to a square foot.
-                Color.clear.frame(height: last ? HomePlaceBand.run : HomePlaceBand.corner)
-            }
-            .background { Rectangle().fill(band.fill) }
-            .clipShape(HomePlaceBand.shape)
-            .cardEdge(HomePlaceBand.shape, brand: true)
-            .cardShade()
-            .environment(\.cardInk, band.ink)
-            // What opens in it travels with it: when one opens as another
-            // shuts, its rows waited at the end while its name came to them.
-            .geometryGroup()
-            .padding(.bottom, last ? 0 : -HomePlaceBand.corner)
+            HomePlaceCard(band: band, open: open, last: last) { line } rows: { rows() }
         } else {
             VStack(spacing: 0) {
                 line
@@ -703,7 +681,7 @@ struct WalletRowMenu<Items: View>: ViewModifier {
     }
 }
 
-private extension View {
+extension View {
     /// What opened under a row: stepped in to its names' column.
     func homeHoldingNest() -> some View {
         environment(\.walletNested, true)
@@ -784,6 +762,45 @@ struct HomeHoldingUncover: ViewModifier, Animatable {
             shown >= 1 ? Path(rect.insetBy(dx: -40, dy: -40))
                 : Path(CGRect(x: rect.minX - 40, y: rect.minY, width: rect.width + 80, height: rect.height * max(0, shown)))
         }
+    }
+}
+
+/// One private place's card, on Home and in Send's and Swap's lists: its line,
+/// and what it holds on the same colour under its name.
+struct HomePlaceCard<Line: View, Rows: View>: View {
+    let band: HomePlaceBand.Tint
+    let open: Bool
+    let last: Bool
+    /// The last card on a page, not in the money card's pocket: its foot is
+    /// round, as its top is.
+    var ends = false
+    @ViewBuilder let line: () -> Line
+    @ViewBuilder let rows: () -> Rows
+
+    private var shape: UnevenRoundedRectangle { ends ? HomePlaceBand.whole : HomePlaceBand.shape }
+
+    var body: some View {
+        // The next card's rounded top lies over this one's foot.
+        VStack(spacing: 0) {
+            line().padding(.horizontal, DS.Space.s4)
+            if open {
+                VStack(spacing: FeedScreen.rowAir * 2) { rows() }.homeHoldingNest()
+                    // The rows' words take the ink that reads on it.
+                    .environment(\.colorScheme, band.ink == .white ? .dark : .light)
+                    .padding(.horizontal, DS.Space.s4).padding(.top, DS.Space.s1)
+            }
+            // Under the next card's top, or on past its row to a square foot.
+            Color.clear.frame(height: ends ? DS.Space.s1 : last ? HomePlaceBand.run : HomePlaceBand.corner)
+        }
+        .background { Rectangle().fill(band.fill) }
+        .clipShape(shape)
+        .cardEdge(shape, brand: true)
+        .cardShade()
+        .environment(\.cardInk, band.ink)
+        // What opens in it travels with it: when one opens as another
+        // shuts, its rows waited at the end while its name came to them.
+        .geometryGroup()
+        .padding(.bottom, last ? 0 : -HomePlaceBand.corner)
     }
 }
 
