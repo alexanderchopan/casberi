@@ -333,7 +333,7 @@ struct ReceivePlaces: View {
                     .fixedSize()
                     .padding(.horizontal, DS.Space.s3)
                     .frame(minHeight: HomePlaceBand.chip)
-                    .background(DS.textPrimary.opacity(0.12), in: DSBubble.reply(12))
+                    .background(DS.textPrimary.opacity(0.12), in: DSBubble.list(12))
                     .padding(.leading, DS.Space.s2)
             }
             .padding(.horizontal, DSThreadBubble.padH)

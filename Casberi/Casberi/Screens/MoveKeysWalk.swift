@@ -327,7 +327,7 @@ struct MoveKeysWalk: View {
         .padding(.horizontal, DS.Space.s4 + DS.Space.s1)
         .padding(.vertical, DS.Space.s4)
         .background(yours ? DSBubble.lifted : DSBubble.news,
-                    in: yours ? DSBubble.reply() : DSBubble.told())
+                    in: DSBubble.list())
         .frame(maxWidth: .infinity, alignment: yours ? .trailing : .leading)
     }
 

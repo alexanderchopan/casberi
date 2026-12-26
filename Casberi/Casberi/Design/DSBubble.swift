@@ -55,38 +55,17 @@ enum DSBubble {
     static let dealt: CGFloat = 0.72
     static let markEdge: CGFloat = (MovePad.pillMark - MoveDeck.lead) / 2
 
-    /// What you say: every corner round but the one nearest the thumb.
-    static func reply(_ r: CGFloat = radius) -> UnevenRoundedRectangle {
-        UnevenRoundedRectangle(topLeadingRadius: r, bottomLeadingRadius: r,
-                               bottomTrailingRadius: r / 4, topTrailingRadius: r, style: .continuous)
-    }
-    /// What you are told, and what you are asked.
-    static func told(_ r: CGFloat = radius) -> UnevenRoundedRectangle {
-        UnevenRoundedRectangle(topLeadingRadius: r, bottomLeadingRadius: r / 4,
-                               bottomTrailingRadius: r, topTrailingRadius: r, style: .continuous)
-    }
-    /// What you are told, in a run of bubbles from the same side.
-    static func told(_ r: CGFloat, run: DSThreadRun) -> UnevenRoundedRectangle {
-        UnevenRoundedRectangle(topLeadingRadius: run.opens ? r : DSThreadRun.joined,
-                               bottomLeadingRadius: run.ends ? r / 4 : DSThreadRun.joined,
-                               bottomTrailingRadius: r, topTrailingRadius: r, style: .continuous)
-    }
-    /// The same run said from the other side: its mirror.
-    static func reply(_ r: CGFloat, run: DSThreadRun) -> UnevenRoundedRectangle {
-        UnevenRoundedRectangle(topLeadingRadius: r, bottomLeadingRadius: r,
-                               bottomTrailingRadius: run.ends ? r / 4 : DSThreadRun.joined,
-                               topTrailingRadius: run.opens ? r : DSThreadRun.joined, style: .continuous)
-    }
     /// **WHAT IS SAID HAS A TAIL (owner, 2026-12-21: "re bubble tails, good";
     /// Messages is the bar).** A message, round all the way, its tail out of
-    /// the bottom corner on its speaker's side. Slabs, cards, fields and chips
-    /// keep the pointed corner (`told`, `reply`): they hold things, nobody
-    /// says them. In a run the last bubble alone has the tail.
+    /// the bottom corner on its speaker's side. Slabs, cards, fields, chips and
+    /// buttons are round at all four corners (`list`): they hold things or
+    /// are pressed, nobody says them, and one tight corner read as a mistake
+    /// beside its round neighbour. In a run the last bubble alone has the tail.
     static func says(_ r: CGFloat = DSThreadBubble.radius, yours: Bool = false,
                      run: DSThreadRun = DSThreadRun(), tail: Bool = true) -> DSTailedBubble {
         DSTailedBubble(radius: r, yours: yours, run: run, tail: tail && run.ends)
     }
-    /// A list: round all the way.
+    /// A list, a slab, a field, a chip, a button: round all the way.
     static func list(_ r: CGFloat = radius) -> RoundedRectangle {
         RoundedRectangle(cornerRadius: r, style: .continuous)
     }
@@ -343,9 +322,6 @@ private struct BubblesBackKey: EnvironmentKey { static let defaultValue: Date? =
 /// before the first head share one; a row marked `bubbleLoose` stands on the
 /// page between them.
 struct DSBubbleStack<Content: View>: View {
-    /// Each bubble keeps the point of one that is told (`DSBubble.told`), so
-    /// a list of places reads as bubbles, never as cards (2026-12-12, user).
-    var pointed = false
     @ViewBuilder let content: () -> Content
 
     var body: some View {
@@ -365,7 +341,7 @@ struct DSBubbleStack<Content: View>: View {
                             .padding(.horizontal, DSBubble.outset)
                             .padding(.vertical, DS.Space.s2)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(DSBubble.field, in: pointed ? AnyShape(DSBubble.told()) : AnyShape(DSBubble.list()))
+                            .background(DSBubble.field, in: DSBubble.list())
                             // One container per bubble: VoiceOver's
                             // containers rotor walks section to section.
                             .accessibilityElement(children: .contain)
@@ -793,7 +769,7 @@ struct DSReplyBubble: View {
                 .padding(.horizontal, DSThreadBubble.padH + 2)
                 .padding(.vertical, DSThreadBubble.padV)
                 .background(DS.brand, in: DSBubble.says(yours: true))
-                .contentShape(DSBubble.reply(DSThreadBubble.radius))
+                .contentShape(DSBubble.list(DSThreadBubble.radius))
         }
         .buttonStyle(PressSpring())
         .accessibilityHidden(true)

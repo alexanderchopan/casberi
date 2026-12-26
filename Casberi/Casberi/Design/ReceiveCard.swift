@@ -305,7 +305,7 @@ struct ReceiveCard<Content: View>: View {
             .padding(.horizontal, DS.Space.s3)
             .padding(.vertical, home ? 0 : DS.Space.s1)
             .frame(minHeight: home ? HomePlaceBand.chip : 36)
-            .background(DS.textPrimary.opacity(0.12), in: DSBubble.reply(home ? 12 : 16))
+            .background(DS.textPrimary.opacity(0.12), in: DSBubble.list(home ? 12 : 16))
     }
 
     private var copyButton: some View {

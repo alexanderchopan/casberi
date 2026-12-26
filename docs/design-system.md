@@ -144,7 +144,7 @@ Widgets keep their own `widget*` rungs. Each tile heads with its name alone in p
 | A Wallet page's answer | `DSOpening` around `DSTypedHead`, its windows on the bar under it. A bubble tapped on Home grows into it (`CardGrow`), one way only, off under Reduce Motion |
 | The one verb an ask waits for | `DSReplyBubble`; on Home `DSAskButton`, a white pill |
 | A note in the Notes list | A slip in the pocket (`NotePocket`, `NoteSlipRow`; `NoteSlip` for a note on a thing). Beside the rail on iPad, notes on things stay bubbles (`.noteBubble()`) |
-| What is said, with its tail | `DSBubble.says()`; slabs, fields and chips keep `told()` / `reply()` |
+| What is said, with its tail | `DSBubble.says()`; slabs, fields, chips and buttons are round at all four corners, `DSBubble.list()` |
 | What you can do | `DSReplyActs`: one act is large, several about one thing stand in one line (`line: true`); a page's own pages `DSReplyDoors` |
 | The card a list stands in | `SectionPanelGroup` in a `List`, `dsListCard()` outside one |
 | A Move page | `MoveReceiptDeck`, `MovePad`, `MoveReceipt` |
@@ -172,7 +172,7 @@ The test for any screen that speaks: hide the words, and it still reads as a con
 ## Pages
 
 - **A page of rows has one foundation.** Its name (`DSRoomTitleRow`, never a system title bar), a head card when the page has a figure or something needs you, the page's one act as your reply right under it, then its rows in one card. A list that runs by date (Transactions' days, Statement's months) runs bare on the page.
-- **A list is one card everywhere:** `well`, 22 at all four corners, its top edge lit. The head's lighter grey and 28 corner belong to the head alone, and the small corner to what is said, so a list never looks like a second head or a long message.
+- **A list is one card everywhere:** `well`, 22 at all four corners, its top edge lit. The head's lighter grey and 28 corner belong to the head alone, and a tight corner only to the inside of a run of messages, so a list never looks like a second head or a long message.
 - **Three gaps.** 18 (`DSRoomChassis.leadGap`) inside a group: head to reply, reply to list. 32 (`sectionGap`) over a named section. `s2` under a section's name, which reads as about 14 from the word to its card. Each part owns the air over itself and none under it, so two parts never add theirs together. The bar that changes a head's card stays 14 under it.
 - **Every page off Home has the same foot:** the back disc in the +'s seat and Move on the right, both on glass, on Notes, Contacts and a linked account as on a Wallet page. Contacts' search stands between them. Move's own page has no Move, and the + stands on Home only.
 - **Every page swipes right to its parent.**

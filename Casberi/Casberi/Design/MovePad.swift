@@ -53,7 +53,7 @@ struct MovePadPlate: View {
     @Environment(\.movePaper) private var paper
 
     var body: some View {
-        DSBubble.told()
+        DSBubble.list()
             // On Ready's slip a shut field is the slip's own grey: bare, never
             // a dark box on lighter paper (2026-12-15).
             .fill(on ? DSBubble.step : paper ? Color.clear : DSBubble.field)

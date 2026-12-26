@@ -1402,7 +1402,7 @@ struct MoveTokenGrid: View {
         })
         let pickedID = shown.flatMap(\.choices).first(where: \.picked)?.id
         ScrollViewReader { proxy in
-        DSBubbleStack(pointed: true) {
+        DSBubbleStack {
             ForEach(Array(shown.enumerated()), id: \.element.id) { n, place in
                 let grouped = shown.contains { $0.group != nil }
                 let folding = folds && titled && grouped && !allOpen

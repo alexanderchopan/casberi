@@ -1130,7 +1130,7 @@ struct LibrarySearch: View {
                             .foregroundStyle(DS.textPrimary)
                             .padding(.horizontal, DS.Space.s3)
                             .padding(.vertical, DS.Space.s3)
-                            .background(DSBubble.lifted, in: DSBubble.reply())
+                            .background(DSBubble.lifted, in: DSBubble.list())
                             // Under Reduce Motion it fades where it goes.
                             .modifier(TokenFlight(id: token.id, space: tokenSpace,
                                                   isSource: !tokens.contains(token), flies: !reduceMotion))

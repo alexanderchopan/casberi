@@ -196,7 +196,7 @@ struct DSReplyDoors: View {
         }
         .padding(.horizontal, DS.Space.s4)
         .padding(.vertical, DS.Space.s2)
-        .background(fill, in: DSBubble.reply(HomeSlipPaper.corner))
+        .background(fill, in: DSBubble.list(HomeSlipPaper.corner))
         .bubbleArrives(1, from: DSBubble.dealt)
         .environment(\.dsThreadTrailing, true)
         .padding(.leading, HomeSlipPaper.short)

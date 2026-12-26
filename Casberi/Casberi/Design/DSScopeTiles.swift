@@ -417,8 +417,8 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
                              : DS.textPrimary)
             .padding(.horizontal, DS.Space.s2 + 2)
             .padding(.vertical, DS.Space.s3)
-            .background(on ? DS.textPrimary : DSBubble.lifted, in: DSBubble.reply())
+            .background(on ? DS.textPrimary : DSBubble.lifted, in: DSBubble.list())
             .animation(DS.Motion.standard, value: on)
-            .contentShape(DSBubble.reply())
+            .contentShape(DSBubble.list())
     }
 }

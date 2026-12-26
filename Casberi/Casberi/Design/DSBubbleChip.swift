@@ -37,7 +37,7 @@ struct DSBubbleChip: View {
             .padding(.horizontal, small ? DS.Space.s2 + 2 : DS.Space.s4)
             // 46 either way, a mark's row or a word's.
             .padding(.vertical, mark == nil ? DS.Space.s3 : DS.Space.s2)
-            .background(on ? DS.textPrimary : DSBubble.lifted, in: DSBubble.reply())
+            .background(on ? DS.textPrimary : DSBubble.lifted, in: DSBubble.list())
             .contentShape(Rectangle())
         }
         .buttonStyle(PressSpring())

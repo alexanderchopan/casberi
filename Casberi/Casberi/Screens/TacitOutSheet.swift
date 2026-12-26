@@ -76,7 +76,7 @@ struct TacitOutSheet: View {
                                    places: inDollars ? 2 : 8, keyHeight: MoveSentence.bigKeyHeight, big: true)
                     }
                 } else if open == .to, !sending {
-                    deckList { DSBubbleStack(pointed: true) { toChoices } }
+                    deckList { DSBubbleStack { toChoices } }
                 } else if sending {
                     // **THE SHARED STEPS (2026-11-27, the Move review: Tacit
                     // drew its own rows):** the sentence and `PrivateStepRows`,

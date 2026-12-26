@@ -204,7 +204,7 @@ struct FeedRunBackground<Base: View>: ViewModifier {
 /// balances and the feed stay type.
 struct ToldRowBubble: View {
     var body: some View {
-        DSBubble.told()
+        DSBubble.list()
             .fill(DSBubble.lifted)
             .padding(.horizontal, DSRoomChassis.rowInset - DSBubble.outset)
             .padding(.vertical, DSBubble.gap / 2)
