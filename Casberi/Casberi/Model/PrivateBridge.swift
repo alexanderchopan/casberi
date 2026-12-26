@@ -45,6 +45,17 @@ enum PrivateBridge {
         return whole >= least && whole > 0 ? whole : nil
     }
 
+    /// The pool's smallest deposit as a bridge must pay it: the shares are
+    /// sized 500 ppm under the budget, for a price that drifts while it
+    /// fills (`prepareBridgedYieldDeposit`), so a budget of the plain minimum
+    /// falls half a cent short and is refused. 600 ppm over it, rounded up.
+    static func least(_ minimum: String) -> String? {
+        guard let m = Decimal(string: minimum), m > 0 else { return nil }
+        var raw = m * 1_000_600 / 1_000_000, up = Decimal()
+        NSDecimalRound(&up, &raw, 0, .up)
+        return NSDecimalNumber(decimal: up).stringValue
+    }
+
     /// Whether a save can leave from `chainId`: a network Across carries the
     /// dollar (or ETH) from to Ethereum.
     static func carries(_ asset: Across.Asset = .dollar, from chainId: Int) -> Bool {
@@ -92,15 +103,15 @@ enum PrivateBridge {
 
     /// What is sent so that `budget` arrives: the budget, the fee Across
     /// asked for it, and half that fee again; nil when the fee is more than
-    /// Across's ceiling (`maxFeeBps`) or the answer is malformed.
-    static func input(budget: String, quotedOutput: String) -> String? {
+    /// `maxFeeBps` (Across's ceiling, or Round-ups' own) or the answer is malformed.
+    static func input(budget: String, quotedOutput: String, maxFeeBps: Int = Across.maxFeeBps) -> String? {
         guard YourAccountSwap.isPositive(budget), Op.atMost(quotedOutput, budget),
               let b = Decimal(string: budget), let o = Decimal(string: quotedOutput) else { return nil }
         let fee = b - o
         var extra = fee * Decimal(gasHeadroomBps) / 10_000, up = Decimal()
         NSDecimalRound(&up, &extra, 0, .up)
         let total = b + fee + up
-        guard (total - b) * 10_000 <= b * Decimal(Across.maxFeeBps) else { return nil }
+        guard (total - b) * 10_000 <= b * Decimal(maxFeeBps) else { return nil }
         return NSDecimalNumber(decimal: total).stringValue
     }
 

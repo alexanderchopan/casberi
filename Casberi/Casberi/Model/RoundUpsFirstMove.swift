@@ -43,7 +43,7 @@ final class RoundUpsFirstMove {
         let pool = PrivateMoneyStore.shared.roundUpsMinimum
         guard !YourAccountDemo.isOn, let me = YourAccountKey.address?.lowercased() else { return pool }
         if shared.crossing != nil { return nil }
-        if shared.registered.contains(me) { return pool }
+        if shared.registered.contains(me) { return pool.flatMap(PrivateBridge.least) }
         return shared.unregistered.contains(me) ? shared.target : nil
     }
 

@@ -140,15 +140,15 @@ extension RoundUpsPot {
             let half = try await RoundUpsFirstMove.cross(total, account: account)
             return Move(calls: out.map { ($0.to, $0.data, $0.value) } + half.calls, ride: nil, first: half.crossing, moved: sum(kept, adding))
         }
-        var ride = try await PrivateBridge.ride(budget: total, from: base, account: account)
+        var ride = try await PrivateBridge.ride(budget: total, from: base, account: account, maxFeeBps: maxFeeBps)
         if let spends = ride.spends, let spare = await Chain.balance(base, YourAccountOp.dollar(on: base), of: account),
            RoundUps.dollarShort(spends: spends, leaving: leaving, held: sum(spare, w.amount)) != nil {
-            let least = await MainActor.run { PrivateMoneyStore.shared.roundUpsMinimum }
+            let least = await MainActor.run { PrivateMoneyStore.shared.roundUpsMinimum.flatMap(PrivateBridge.least) }
             guard let less = feeInside(total: total, spends: spends, least: least) else {
                 throw Chain.Failure(message: String(localized: "There was no USDC left on Base for Across's fee"))
             }
             NSLog("roundUps| fee inside | %@ of %@", less, total)
-            ride = try await PrivateBridge.ride(budget: less, from: base, account: account)
+            ride = try await PrivateBridge.ride(budget: less, from: base, account: account, maxFeeBps: maxFeeBps)
         }
         return Move(calls: out.map { ($0.to, $0.data, $0.value) } + ride.calls, ride: ride, moved: sum(kept, adding))
     }
@@ -177,8 +177,36 @@ extension RoundUpsPot {
         return words
     }
 
-    /// The move as its own operation on Base, after a send on another
-    /// network, under that send's Face ID (the caller sets
+    // MARK: - One operation at a time on Base
+
+    /// Payments going out on Base now, a move being followed, and one past
+    /// its proof and on its way. A move and a payment sent together would
+    /// take the same nonce, and one of them would fail.
+    @MainActor static var paying = 0
+    @MainActor static var moving = false
+    @MainActor static var sending = false
+
+    /// A payment's wait for a move already on its way: `wait` at most.
+    @MainActor static func letMoveLand() async {
+        let from = Date()
+        while sending, Date().timeIntervalSince(from) < wait { try? await Task.sleep(for: .milliseconds(300)) }
+    }
+
+    /// The most a move takes to be written: opening Privacy Pools and the
+    /// proof are about a minute from cold.
+    static let writes: TimeInterval = 180
+
+    /// The change a send on Base just set aside, seen on Aave before it is
+    /// withdrawn: a node can be a block behind. The aToken rounds by a unit.
+    private static func seen(_ units: String, account: String) async {
+        for _ in 0..<5 {
+            if let there = await aBalance(account), YourAccountOp.atMost(units, sum(there, "10")) { return }
+            try? await Task.sleep(for: .seconds(2))
+        }
+    }
+
+    /// The move as its own operation on Base, after a send has landed,
+    /// under that send's Face ID (the caller sets
     /// `YourAccountKey.ahead` to the tap's `FaceIDAhead.again()`).
     /// Simulated first; refused, it throws and Round-ups stays.
     static func moveAlone(account: String, crossing: String, reason: String) async throws -> (sent: Chain.Sent, move: Move, followed: Chain.Followed) {
@@ -192,7 +220,18 @@ extension RoundUpsPot {
         if ((try? await Chain.knownThreshold(base, account)) ?? 1) >= 2 {
             throw Chain.Failure(message: waitsForBase)
         }
-        let mv = try await move(account: account, crossing: crossing)
+        await seen(difference(pot, crossing), account: account)
+        let made: Result<Move, Error> = await Chain.deadline(writes) {
+            do { return .success(try await move(account: account, leaving: gasRoom, crossing: crossing)) } catch { return .failure(error) }
+        } late: {
+            .failure(Chain.Failure(message: String(localized: "\("Privacy Pools") did not answer")))
+        }
+        let mv = try made.get()
+        // A payment tapped while this was proving goes first.
+        while await MainActor.run(body: { if paying == 0 { sending = true }; return !sending }) {
+            try await Task.sleep(for: .milliseconds(300))
+        }
+        defer { Task { @MainActor in sending = false } }
         let followed = Chain.Followed()
         let sent = try await Chain.$following.withValue(followed) {
             try await Chain.privateCalls(mv.calls, on: base, reason: reason, stage: { _ in })

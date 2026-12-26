@@ -31,6 +31,16 @@ enum MoveWarm {
         AztecAccountStore.shared.warm()
         // Your Railgun wallet's sync too.
         RailgunHoldings.shared.warm()
+        // Round-ups' move rides the payment itself where Base asks for the
+        // co-signer, inside its ten seconds: Privacy Pools is opened ahead,
+        // only when the next send could be the one that moves it.
+        if RoundUps.setting.on,
+           RoundUpsPot.dollars(RoundUpsPot.sum(RoundUpsPot.pot, RoundUpsPot.owed)) + Double(RoundUps.setting.step) >= RoundUpsPot.dollars(RoundUpsPot.moveFloor) {
+            Task {
+                guard ((try? await YourAccountChain.knownThreshold(Op.base, account)) ?? 1) >= 2 else { return }
+                await PrivateOnEthereum.prewarm()
+            }
+        }
         // Privacy Pools' send circuits, once you hold private money there:
         // a private send then proves from this phone's copy.
         Task.detached(priority: .utility) {

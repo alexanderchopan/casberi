@@ -35,6 +35,8 @@ struct MoveRun {
         /// A first move's first half: on its way to Ethereum, not private yet.
         var crossed: String?
         var stayed: String?
+        /// What starts moving once this has landed (`followWithRoundUps`).
+        var moving: String?
     }
 
     struct Result {
@@ -64,6 +66,13 @@ struct MoveRun {
             said: @escaping @Sendable (String) async -> Void,
             stage: @escaping @Sendable (Chain.Stage) async -> Void) async throws -> Result {
         let net = network
+        // Two operations at once on Base would take one nonce: a Round-ups
+        // move already being sent there is given a moment to land, and one
+        // still proving waits for this.
+        let onBase = net.chainId == RoundUpsPot.home
+        if onBase { await RoundUpsPot.letMoveLand() }
+        if onBase { RoundUpsPot.paying += 1 }
+        defer { if onBase { RoundUpsPot.paying -= 1 } }
         // The pool's minimum decides the move; unread this launch, it
         // is read before the send is written.
         var roundUp = roundUp
@@ -73,20 +82,25 @@ struct MoveRun {
                                        moveAt: RoundUpsPot.moveAt(poolMinimum: RoundUpsFirstMove.minimum),
                                        joins: r.joins)
         }
-        // **ROUND-UPS RIDE THIS OPERATION.** On Base, a
-        // move that is due (Aave's withdrawal, then the Across deposit
-        // into your private balance) and the change set aside; on
-        // Ethereum or Robinhood, the change carried to Round-ups on
-        // Base. One list, simulated with the send: one that does not
-        // check out is dropped, never the send, and the change is
-        // owed to the next one.
+        // **THE CHANGE RIDES THIS OPERATION, THE MOVE FOLLOWS IT.** On
+        // Base the change is set aside; from Ethereum or Robinhood it is
+        // carried to Round-ups on Base. One list, simulated with the send:
+        // one that does not check out is dropped, never the send, and the
+        // change is owed to the next one. The move itself needs a private
+        // proof, 30 to 60 s from cold, which no payment waits for: it goes
+        // after this lands, in its own time. Only where Base asks for the
+        // co-signer does it ride here, since this phone cannot sign it alone.
+        var together = false
+        if roundUp?.moves == true, onBase {
+            together = ((try? await Chain.knownThreshold(net, account)) ?? 1) >= 2
+        }
         var ride: RoundUpsPot.Calls = []
         var setAside = false
         var move: RoundUpsPot.Move?
         // A move that was said and did not happen says why.
         var stayed: String?
         if let roundUp {
-            if roundUp.moves, net.chainId == RoundUpsPot.home {
+            if roundUp.moves, together, !RoundUpsPot.moving {
                 do {
                     let m = try await RoundUpsPot.moveInTime(account: account, adding: roundUp.joins ? roundUp.carry : "0",
                                                              leaving: dollarsLeaving)
@@ -124,6 +138,7 @@ struct MoveRun {
         // A first move's first half: on its way to Ethereum, not private yet.
         var crossed: String?
         var rodeAside = false
+        var moving: String?
         if let roundUp {
             let rode = done.rode && !ride.isEmpty
             rodeAside = rode && setAside
@@ -158,44 +173,63 @@ struct MoveRun {
             case .dryRun:
                 break
             }
-            // **A SEND ON ANOTHER NETWORK MOVES IT TOO:** that same
-            // operation on Base, under this send's Face ID. Refused or
-            // unpaid for (no ETH on Base), Round-ups stays, earning,
-            // and the next send tries again.
-            if roundUp.moves, net.chainId != RoundUpsPot.home, case .landed = done.sent.outcome {
-                do {
-                    // The tap's Face ID signs it too: one more hand on it.
-                    let alone = try await YourAccountKey.$ahead.withValue(unlock?.again()) {
-                        try await RoundUpsPot.moveAlone(account: account,
-                                                        crossing: rodeAside ? roundUp.carry : "0",
-                                                        reason: String(localized: "Move Round-ups to Privacy Pools"))
-                    }
-                    if case .dryRun = alone.sent.outcome {} else {
-                        RoundUpsPot.pot = RoundUpsPot.after(RoundUpsPot.Step(change: "0", carry: "0", moves: true),
-                                                            pot: RoundUpsPot.pot, setAside: false, moved: alone.move.moved).pot
-                        if let first = alone.move.first {
-                            RoundUpsFirstMove.shared.began(first)
-                            crossed = alone.move.moved
-                        } else {
-                            RoundUpsLedger.moved(leaving: RoundUpsPot.dollars(RoundUpsPot.sum(RoundUpsPot.pot, RoundUpsPot.owed)))
-                            moved = alone.move.moved
-                            // The page stamps this one Saved too.
-                            RoundUpsPot.savedUnseen = alone.move.moved
-                        }
-                        Self.keepRoundUpsMove(alone.move, outcome: alone.sent.outcome, followed: alone.followed,
-                                              chainId: RoundUpsPot.home, account: account, context: context)
-                    }
-                } catch {
-                    stayed = RoundUpsPot.why(error)
-                    NSLog("roundUps| move waits | %@", String(describing: error))
-                }
+            // **THE MOVE, ONCE THIS HAS LANDED:** its own operation on Base,
+            // under this send's Face ID. On Base the change is in Round-ups
+            // by now and counts; from another network it is still crossing.
+            let due = onBase ? !together && RoundUpsPot.due(pot: RoundUpsPot.pot, moveAt: RoundUpsPot.moveAt(poolMinimum: RoundUpsFirstMove.minimum))
+                : roundUp.moves
+            if due, roundUp.moves, !RoundUpsPot.moving, case .landed = done.sent.outcome {
+                moving = RoundUpsPot.difference(RoundUpsPot.pot, rodeAside && !onBase ? roundUp.carry : "0")
+                followWithRoundUps(unlock: unlock, crossing: rodeAside && !onBase ? roundUp.carry : "0", context: context)
             }
             if moved != nil || crossed != nil { RoundUpsPot.stayed = nil } else if let stayed { RoundUpsPot.stayed = stayed }
             SpendingReading.shared.rereadRoundUps()
         }
         guard let roundUp else { return Result(done: done, followed: followed, roundUps: nil) }
         return Result(done: done, followed: followed,
-                      roundUps: .init(step: roundUp, setAside: rodeAside, moved: moved, crossed: crossed, stayed: stayed))
+                      roundUps: .init(step: roundUp, setAside: rodeAside, moved: moved, crossed: crossed, stayed: stayed, moving: moving))
+    }
+
+    /// **ROUND-UPS' MOVE, AFTER THE PAYMENT AND NEVER IN ITS WAY.** It opened
+    /// Privacy Pools inside the payment's ten seconds, which it could not do,
+    /// so it was given up every time. Here the payment is done and said, and
+    /// the proof takes what it needs. The tap's Face ID signs it (one more
+    /// hand on it), so the context is let go here, not by the page. Refused or
+    /// unpaid for, Round-ups stays, earning, and the next send tries again.
+    private func followWithRoundUps(unlock: FaceIDAhead<LAContext>?, crossing: String, context: ModelContext?) {
+        RoundUpsPot.moving = true
+        let account = account
+        Task {
+            let keeps = MoveKeepsGoing("Round-ups")
+            defer {
+                keeps.end()
+                RoundUpsPot.moving = false
+                unlock?.context.invalidate()
+                SpendingReading.shared.rereadRoundUps()
+            }
+            do {
+                let alone = try await YourAccountKey.$ahead.withValue(unlock?.again()) {
+                    try await RoundUpsPot.moveAlone(account: account, crossing: crossing,
+                                                    reason: String(localized: "Move Round-ups to Privacy Pools"))
+                }
+                if case .dryRun = alone.sent.outcome { return }
+                RoundUpsPot.pot = RoundUpsPot.after(RoundUpsPot.Step(change: "0", carry: "0", moves: true),
+                                                    pot: RoundUpsPot.pot, setAside: false, moved: alone.move.moved).pot
+                RoundUpsPot.stayed = nil
+                if let first = alone.move.first {
+                    RoundUpsFirstMove.shared.began(first)
+                } else {
+                    RoundUpsLedger.moved(leaving: RoundUpsPot.dollars(RoundUpsPot.sum(RoundUpsPot.pot, RoundUpsPot.owed)))
+                    RoundUpsPot.savedUnseen = alone.move.moved
+                }
+                Self.keepRoundUpsMove(alone.move, outcome: alone.sent.outcome, followed: alone.followed,
+                                      chainId: RoundUpsPot.home, account: account, context: context)
+                await PrivateMoneyStore.shared.readYield(including: .ethereum)
+            } catch {
+                RoundUpsPot.stayed = RoundUpsPot.why(error)
+                NSLog("roundUps| move waits | %@", String(describing: error))
+            }
+        }
     }
 
     /// Written down once it went, whatever became of the sheet. `started` is

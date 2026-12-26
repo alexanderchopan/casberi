@@ -4,7 +4,8 @@ extension PrivateBridge {
     /// The ride for a save of `budget` (the dollar's units) leaving from `net`:
     /// the deposit proved for what arrives, Across asked for this message,
     /// the calls checked, and the note kept once the operation is sent.
-    static func ride(_ asset: Across.Asset = .dollar, budget: String, from net: Op.Network, account: String) async throws -> PrivateOnEthereum.Ride {
+    static func ride(_ asset: Across.Asset = .dollar, budget: String, from net: Op.Network, account: String,
+                     maxFeeBps: Int = Across.maxFeeBps) async throws -> PrivateOnEthereum.Ride {
         guard carries(asset, from: net.chainId) else { throw PrivateOnEthereum.Failure.noPool }
         let proved = try await PrivateOnEthereum.bridgedDeposit(asset, budget: budget)
         guard let message = message(asset, router: proved.router, deposit: proved.data, budget: budget, account: account),
@@ -17,7 +18,7 @@ extension PrivateBridge {
             throw YourAccountChain.Failure(message: String(localized: "Across did not answer"))
         }
         let now = Int(Date().timeIntervalSince1970)
-        guard let input = input(budget: budget, quotedOutput: fees.outputAmount),
+        guard let input = input(budget: budget, quotedOutput: fees.outputAmount, maxFeeBps: maxFeeBps),
               fees.fillDeadline > now, fees.fillDeadline <= now + Across.maxDeadlineSeconds,
               let calls = calls(asset, from: net.chainId, input: input, budget: budget, fees: fees, message: message, account: account) else {
             throw YourAccountChain.Failure(message: String(localized: "Across's fee is too high for this amount"))
@@ -48,7 +49,7 @@ extension PrivateBridge {
     /// where the fee was not the one guessed, and never a third time.
     @MainActor static func ride(leaving total: String, _ asset: Across.Asset, least: String, from net: Op.Network,
                                 account: String) async throws -> PrivateOnEthereum.Ride {
-        guard let t = Decimal(string: total), let floor = Decimal(string: least) else { throw PrivateOnEthereum.Failure.noPool }
+        guard let t = Decimal(string: total), let floor = PrivateBridge.least(least).flatMap({ Decimal(string: $0) }) else { throw PrivateOnEthereum.Failure.noPool }
         let tooLittle = YourAccountChain.Failure(message: String(localized: "Too little to move after Across's fee"))
         var kept: PrivateOnEthereum.Ride?
         for _ in 0..<2 {

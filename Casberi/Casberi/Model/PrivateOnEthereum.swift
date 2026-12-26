@@ -581,8 +581,10 @@ enum PrivateOnEthereum {
         guard let pool = asset == .eth ? network.yieldPool(for: PrivateMove.eth) : network.yield.first(where: { !$0.native }), let hex = PrivateMoney.hex(budget) else { throw Failure.noPool }
         let account = try PrivateRootKey.ensure()
         let d = try await PrivacyEngine.exclusive {
-            _ = try await open(account, reason: nil)
             let engine = PrivacyEngine.shared
+            // Opened ahead (`prewarm`), it is not opened again.
+            let ready = warm.map { $0.id == account && Date().timeIntervalSince($0.at) < warmFor } ?? false
+            if !ready || !engine.running { _ = try await open(account, reason: nil) }
             guard try await engine.isRegistered().registered else {
                 throw YourAccountChain.Failure(message: String(localized: "Make one private deposit on Ethereum first"))
             }

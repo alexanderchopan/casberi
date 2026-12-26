@@ -59,6 +59,10 @@ check(B.message(router: router, deposit: [], budget: "10100000", account: accoun
 // What is sent: budget + fee + half the fee, capped at Across's ceiling.
 check(B.input(budget: "10100000", quotedOutput: "10050000") == "10175000", "the input is not budget + fee + half the fee")
 check(B.input(budget: "10000000", quotedOutput: "9000000") == nil, "a fee past Across's 5% ceiling is paid")
+check(B.input(budget: "10000000", quotedOutput: "9500000", maxFeeBps: 1_000) == "10750000" && B.input(budget: "10000000", quotedOutput: "9300000", maxFeeBps: 1_000) == nil,
+      "Round-ups' own ceiling is not held")
+// The pool's minimum as a bridge must pay it: 500 ppm is taken off the budget (10.10 was refused, 2026-12-26).
+check(B.least("10096170") == "10102228" && B.least("0") == nil && B.least("x") == nil, "a bridged deposit is written half a cent under the pool's minimum")
 check(B.input(budget: "10000000", quotedOutput: "10000001") == nil, "a quote paying out more than it takes is believed")
 
 // The calls on Base.
@@ -123,6 +127,6 @@ grep -qF 'await move.readCrossing()' Casberi/Casberi/Screens/MovePrivate.swift \
 grep -qF 'saveRoundUpsNow' Casberi/Casberi/Screens/MoveSecurity.swift Casberi/Casberi/Screens/HomeAddChat.swift \
   && { echo "✗ Save now is back: round-ups save with your sends only"; exit 1; }
 # Now the bridged save is Round-ups' move from Base.
-grep -qF 'var ride = try await PrivateBridge.ride(budget: total, from: base, account: account)' Casberi/Casberi/Model/RoundUpsPot+Chain.swift \
+grep -qF 'var ride = try await PrivateBridge.ride(budget: total, from: base, account: account, maxFeeBps: maxFeeBps)' Casberi/Casberi/Model/RoundUpsPot+Chain.swift \
   || { echo "✗ Round-ups no longer moves into the private pool from Base"; exit 1; }
 echo "✓ private bridge: the handler's message, the fee and the two calls"

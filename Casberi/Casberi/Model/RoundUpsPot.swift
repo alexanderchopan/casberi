@@ -41,6 +41,12 @@ enum RoundUpsPot {
     /// The least Across carries from Ethereum or Robinhood: its own minimum
     /// was $0.5003 on 2026-11-03, so a little over it.
     static let carryFloor = "510000"
+    /// The most a move may pay Across, in basis points of it. The fee is
+    /// Ethereum's gas, about the same for $10 as for $1,000, so the 5% that
+    /// guards a transfer refused a $10 move on about a day in three.
+    static let maxFeeBps = 1_000
+    /// USDC a move leaves on Base for its own network fee ($0.05).
+    static let gasRoom = "50000"
     /// Aave's interest on Round-ups is moved with it when the account lends
     /// nothing else there: aUSDC up to this much over the pot is its interest.
     static let interestSlack = "500000"
@@ -140,6 +146,12 @@ enum RoundUpsPot {
         if setAside { p += Decimal(string: step.carry) ?? 0 }
         if let moved { p -= Decimal(string: moved) ?? 0 }
         return (digits(max(p, 0)), setAside ? "0" : step.carry)
+    }
+
+    /// Whether what is set aside is enough to move, once a send has landed.
+    static func due(pot: String, moveAt: String?) -> Bool {
+        guard let at = moveAt.flatMap({ Decimal(string: $0) }), let held = Decimal(string: pot) else { return false }
+        return held > 0 && held >= at
     }
 
     /// How many of the newest `changes` are still set aside or owed after a
@@ -285,6 +297,10 @@ enum RoundUpsPot {
     }
 
     // MARK: - Arithmetic
+
+    static func difference(_ a: String, _ b: String) -> String {
+        digits((Decimal(string: a) ?? 0) - (Decimal(string: b) ?? 0))
+    }
 
     static func sum(_ a: String, _ b: String) -> String {
         digits((Decimal(string: a) ?? 0) + (Decimal(string: b) ?? 0))

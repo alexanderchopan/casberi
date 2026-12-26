@@ -48,6 +48,11 @@ check(!P.step(change: "400000", owed: "0", pot: "9500000", moveAt: "10000000", j
 check(!P.step(change: "400000", owed: "10000000", pot: "0", moveAt: "10000000", joins: true).moves, "a move with nothing in Aave to withdraw")
 check(s1.moving("10000000") == "10000000", "change still crossing is said to move")
 
+// After a send on Base has landed, what is set aside decides the move that follows it.
+check(P.due(pot: "10600000", moveAt: "10102228") && !P.due(pot: "10100000", moveAt: "10102228"), "the move after a send does not wait for the pool's minimum")
+check(!P.due(pot: "10600000", moveAt: nil) && !P.due(pot: "0", moveAt: "0"), "a move follows a send on a guess, or with nothing set aside")
+check(P.difference("10600000", "600000") == "10000000" && P.difference("1", "2") == "0", "change still crossing is counted as there")
+
 // The step picked is the step rounded to.
 check(RoundUps.change("3400000", step: 1) == "600000" && RoundUps.change("3400000", step: 5) == "1600000", "$1 and $5 round up the same")
 
@@ -180,7 +185,15 @@ grep -qF 'RoundUps.change(sent, step: RoundUps.setting.step)' "$S" \
 grep -qF 'RoundUpsPot.moveInTime(account: account, adding: roundUp.joins ? roundUp.carry : "0",' "$RUN" \
   && grep -qF 'try await move(account: account, adding: adding, leaving: leaving)' Casberi/Casberi/Model/RoundUpsPot+Chain.swift \
   || { echo "✗ the send that reaches \$10 leaves its change out of the move, or waits on it without end"; exit 1; }
-[ "$(grep -cF 'stayed = RoundUpsPot.why(error)' "$RUN")" = 2 ] && grep -qF 'moved: did.moved, crossed: did.crossed, stayed: did.stayed)' "$S" \
+# The proof is never made inside a payment, except where the co-signer must sign both.
+grep -qF 'if roundUp.moves, together, !RoundUpsPot.moving {' "$RUN" && grep -qF 'followWithRoundUps(unlock: unlock, crossing:' "$RUN" \
+  && grep -qF 'await Chain.deadline(writes) {' Casberi/Casberi/Model/RoundUpsPot+Chain.swift \
+  || { echo "✗ Round-ups' move is back inside the payment's ten seconds, where it never finished"; exit 1; }
+grep -qF 'if !roundUpsFollow { unlock?.context.invalidate() }' "$S" \
+  || { echo "✗ the page lets go of the Face ID the move after it signs with"; exit 1; }
+grep -qF 'if onBase { RoundUpsPot.paying += 1 }' "$RUN" && grep -qF 'if paying == 0 { sending = true }' Casberi/Casberi/Model/RoundUpsPot+Chain.swift \
+  || { echo "✗ a payment and a Round-ups move can go out together on Base"; exit 1; }
+[ "$(grep -cF 'stayed = RoundUpsPot.why(error)' "$RUN")" = 2 ] && grep -qF 'moved: did.moved, crossed: did.crossed, stayed: did.stayed, moving: did.moving)' "$S" \
   || { echo "✗ a Round-ups move that did not happen says nothing"; exit 1; }
 grep -qF 'try await RoundUpsPot.moveAlone(account: account,' "$RUN" \
   || { echo "✗ a send on Ethereum or Robinhood no longer moves Round-ups"; exit 1; }
@@ -188,7 +201,7 @@ grep -qF 'YourAccountKey.$ahead.withValue(unlock?.again())' "$RUN" \
   || { echo "✗ the move after a send asks for its own Face ID"; exit 1; }
 grep -qF 'all: all && !(RoundUpsPot.market == m && roundUps != "0")' "Casberi/Casberi/Model/LendMove.swift" \
   || { echo "✗ Take back all can withdraw Round-ups"; exit 1; }
-grep -qF 'crossing: rodeAside ? roundUp.carry : "0",' "$RUN" \
+grep -qF 'crossing: rodeAside && !onBase ? roundUp.carry : "0", context: context)' "$RUN" \
   || { echo "✗ a move after a send takes the change still crossing out of what you lent"; exit 1; }
 grep -qF 'RoundUpsPot.counted(pot: RoundUpsPot.pot, on: on)' "Casberi/Casberi/Model/LendMove.swift" \
   || { echo "✗ Round-ups turned off cannot be withdrawn"; exit 1; }
