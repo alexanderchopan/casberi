@@ -30,6 +30,7 @@
     }
    ],
    "anchor": "button:=Save",
+   "swipeFrom": "text:=New contact",
    "afterSwipe": "button:=New contact"
   },
   {
@@ -55,6 +56,12 @@
     },
     {
      "tap": "button:=Contacts"
+    },
+    {
+     "focus": "field:?Search"
+    },
+    {
+     "type": "Sam"
     },
     {
      "tap": "button:^Sam, "
@@ -130,7 +137,9 @@
     "Shell/MainSurface.swift:route.sheet#connect"
    ],
    "launch": [
-    "demo"
+    "demo",
+    "-showDemoBanner",
+    "YES"
    ],
    "steps": [
     {
@@ -140,7 +149,7 @@
      "tap": "button:=Exit demo"
     },
     {
-     "wait": 3
+     "wait": 6
     },
     {
      "focus": "field:?Search"
@@ -879,6 +888,9 @@
      "tap": "button:=New note"
     },
     {
+     "wait": 2
+    },
+    {
      "type": "Buy film"
     }
    ],
@@ -897,6 +909,9 @@
     "Your notes"
    ],
    "steps": [
+    {
+     "swipeUp": 1
+    },
     {
      "tap": "button:=New note"
     },

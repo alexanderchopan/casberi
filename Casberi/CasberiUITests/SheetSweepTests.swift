@@ -198,8 +198,16 @@ final class SheetSweepTests: XCTestCase {
     /// but covered), or, for an `offscreen` entry, any match at all.
     @MainActor private func shows(_ w: JourneyTests.Walk, _ spec: String, offscreen: Bool,
                                   within s: TimeInterval) -> Bool {
-        let e = Self.pick(w, spec, within: s, offscreen: offscreen)
-        return offscreen ? e.waitForExistence(timeout: 1) : (e.exists && e.isHittable)
+        // Asked again until the time is up: a copy found while the sheet still
+        // moves can be gone or covered a moment later, and one look there read
+        // an open sheet as one that never came.
+        let deadline = Date().addingTimeInterval(s)
+        repeat {
+            let e = Self.pick(w, spec, within: max(0, deadline.timeIntervalSinceNow), offscreen: offscreen)
+            if offscreen ? e.waitForExistence(timeout: 1) : (e.exists && e.isHittable) { return true }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+        } while Date() < deadline
+        return false
     }
 
     /// The first match a person could tap, waiting up to `within`; else the

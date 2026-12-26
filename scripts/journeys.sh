@@ -62,6 +62,9 @@ fi
 # test target reinstalls the app; each journey launches with its own state.
 xcrun simctl boot "$DEVICE_ID" 2>/dev/null
 xcrun simctl bootstatus "$DEVICE_ID" -b >/dev/null 2>&1
+# A simulator that has seen the Mac's keyboard hides the one on screen, so what
+# stands on it (a note's bar) is never drawn. A phone always shows it.
+xcrun simctl spawn "$DEVICE_ID" defaults write com.apple.keyboard.preferences AutomaticMinimizationEnabled -bool NO 2>/dev/null
 # The app group outlives an uninstall (its SwiftData store, the followed
 # wallets and feeds), so a wallet or site followed last run would still be
 # followed: removed with the app, so every run starts truly clean.

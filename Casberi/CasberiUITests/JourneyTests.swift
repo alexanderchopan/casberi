@@ -53,6 +53,8 @@ final class JourneyTests: XCTestCase {
         // The field at the foot is focused as the question is asked.
         w.type("Buy film", "type the note")
         w.tap(w.visible(.button, "label == %@", "Send"), "Send")
+        // Send opens the note with the keyboard up, which covers All notes.
+        w.tap(w.visible(.button, "label == %@", "Done"), "Done")
         w.tap(w.visible(.button, "label == %@", "All notes"), "All notes")
         w.see(w.el(.any, "label CONTAINS %@", "Buy film"), "note in Notes")
         w.finish()
@@ -251,7 +253,13 @@ final class JourneyTests: XCTestCase {
         // pour; a person who taps it skips the wait.
         w.maybe(w.el(.button, "label BEGINSWITH %@", "Keep it moving"), within: 8, "intro cover")
         // "Exit demo", which a DEBUG build draws only when asked (the launch).
-        w.maybe(w.el(.button, "label == %@", "Exit demo"), within: 8, "band, Exit demo")
+        let exit = w.el(.button, "label == %@", "Exit demo")
+        w.maybe(exit, within: 8, "band, Exit demo")
+        // The screen fades before the demo's rows are deleted, and the relaunch
+        // below ends the app: too soon, and it opens in the demo again, where
+        // nothing can be followed or connected.
+        w.gone(exit, within: 20, "demo left")
+        RunLoop.current.run(until: Date().addingTimeInterval(4))
         // On Apps, its field on screen. Casberi's folder was the test until
         // Apps stopped drawing a Casberi row and Settings became
         // the Account page; the field stands on Apps alone.
