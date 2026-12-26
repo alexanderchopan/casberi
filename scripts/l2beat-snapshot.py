@@ -94,6 +94,12 @@ def fetch(url: str, timeout: int = 60, attempts: int = 3) -> bytes:
                 if resp.headers.get("Content-Encoding") == "gzip":
                     raw = gzip.GzipFile(fileobj=io.BytesIO(raw)).read()
                 return raw
+        except urllib.error.HTTPError as exc:
+            # A file that is not there is an answer; asking again changes nothing.
+            if exc.code == 404:
+                raise SystemExit(f"failed to read {url}: {exc}")
+            last = exc
+            time.sleep(1.5 * (attempt + 1))
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             last = exc
             time.sleep(1.5 * (attempt + 1))
@@ -350,12 +356,16 @@ def gather() -> dict:
     # ---- Milestones, one config file per project -------------------------------------
     #
     # Joined on `id`, the repo directory name. See `distill` for why the slug would lose ten.
+    missing: list[str] = []
+
     def one(project: dict):
         url = f"{RAW}/{CONFIG_PATH.format(pid=project['id'])}"
         time.sleep(PACE_SECONDS)
         try:
-            text = fetch(url, attempts=2).decode("utf-8", "replace")
-        except SystemExit:
+            text = fetch(url, attempts=5).decode("utf-8", "replace")
+        except SystemExit as exc:
+            if "404" in str(exc):
+                missing.append(project["id"])
             return project["id"], None
         return project["id"], milestones_in(text, project["id"])
 
@@ -375,7 +385,9 @@ def gather() -> dict:
         print(f"  ! no config file for {len(unreadable)}: {', '.join(unreadable[:10])}",
               file=sys.stderr)
         if len(unreadable) > 12:
-            raise SystemExit(f"{len(unreadable)} projects unreadable — the repo layout changed")
+            # GitHub's raw host answers a passing 503, which is not a moved file.
+            why = "the repo layout changed" if len(missing) > 12 else "GitHub did not answer, run it again"
+            raise SystemExit(f"{len(unreadable)} projects unreadable, {len(missing)} of them gone — {why}")
 
     every = [m for ms in found.values() for m in ms]
     incidents = [m for m in every if m["kind"] == "incident"]

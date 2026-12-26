@@ -323,6 +323,11 @@ enum YourAccountSwap {
         // (2026-12-23: $1,000 for 999.87 USDG).
         V4Pool(fee: 8388608, tickSpacing: 1, hooks: "0x0000113dcf4add69999fad8f20f2b63f979bfcc0",
                pair: ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "0xe343167631d89b6ffc58b88d6b7fb0228795491d"]),  // USDG / USDC, $1,811,828
+        // Measured 2026-12-26, added at the end so no pinned pool's step moves.
+        V4Pool(fee: 8388608, tickSpacing: 10, hooks: "0xbb10beffcae36fbde7869ab3c3be37b24cc910c4",
+               pair: ["0x2798b1cc5a993085e8a9d46e80499f1b63f42204", "0xdac17f958d2ee523a2206206994597c13d831ec7"]),  // GWEI / USDT, $570,268
+        V4Pool(fee: 75, tickSpacing: 1,
+               pair: ["0x2260fac5e5542a773aa44fbcfedf7c193bc2c599", "0x81c3060ba8e87c06a493a5549e202ee3741a794c"]),  // symBTC / WBTC 0.008%, $505,515
     ]
 
     /// **Robinhood Chain.** Uniswap v3 from Uniswap's deployments page ("v3

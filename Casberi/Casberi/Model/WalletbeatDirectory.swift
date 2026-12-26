@@ -12,7 +12,7 @@ import Foundation
 
 enum WalletbeatDirectory {
 	/// The day this snapshot was taken from walletbeat.eth.limo.
-	static let generated = "2026-12-22"
+	static let generated = "2026-12-26"
 
 	static let wallets: [WalletbeatEntry] = [
 		WalletbeatEntry(
@@ -20,9 +20,9 @@ enum WalletbeatDirectory {
 			name: "1inch Wallet",
 			hardware: false,
 			variants: ["mobile"],
-			stage: "UNRATED",
-			updated: "2026-12-15",
-			counts: [.security: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 8, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .transparency: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .ecosystem: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0)]
+			stage: "QUALIFIED_FOR_NO_STAGES",
+			updated: "2026-12-23",
+			counts: [.security: WalletbeatCounts(pass: 0, partial: 0, fail: 1, unrated: 7, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .transparency: WalletbeatCounts(pass: 0, partial: 0, fail: 1, unrated: 4, exempt: 0), .ecosystem: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0)]
 		),
 		WalletbeatEntry(
 			id: "ambire",
@@ -93,8 +93,8 @@ enum WalletbeatDirectory {
 			hardware: false,
 			variants: ["browser"],
 			stage: "UNRATED",
-			updated: "2026-12-15",
-			counts: [.security: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 7, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .transparency: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .ecosystem: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 6, exempt: 0)]
+			updated: "2026-12-23",
+			counts: [.security: WalletbeatCounts(pass: 0, partial: 0, fail: 1, unrated: 6, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .transparency: WalletbeatCounts(pass: 1, partial: 0, fail: 0, unrated: 4, exempt: 0), .ecosystem: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 6, exempt: 0)]
 		),
 		WalletbeatEntry(
 			id: "cloaked",
@@ -138,8 +138,8 @@ enum WalletbeatDirectory {
 			hardware: false,
 			variants: ["mobile"],
 			stage: "UNRATED",
-			updated: "2026-12-15",
-			counts: [.security: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 8, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .transparency: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .ecosystem: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0)]
+			updated: "2026-12-23",
+			counts: [.security: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 8, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .transparency: WalletbeatCounts(pass: 0, partial: 0, fail: 1, unrated: 4, exempt: 0), .ecosystem: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0)]
 		),
 		WalletbeatEntry(
 			id: "elytro",
@@ -156,8 +156,8 @@ enum WalletbeatDirectory {
 			hardware: false,
 			variants: ["browser"],
 			stage: "UNRATED",
-			updated: "2026-12-15",
-			counts: [.security: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 7, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .transparency: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .ecosystem: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 6, exempt: 0)]
+			updated: "2026-12-23",
+			counts: [.security: WalletbeatCounts(pass: 0, partial: 0, fail: 1, unrated: 6, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .transparency: WalletbeatCounts(pass: 1, partial: 0, fail: 0, unrated: 4, exempt: 0), .ecosystem: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 6, exempt: 0)]
 		),
 		WalletbeatEntry(
 			id: "exodus",
@@ -239,6 +239,15 @@ enum WalletbeatDirectory {
 			stage: "UNRATED",
 			updated: "2026-10-18",
 			counts: [.security: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 7, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .transparency: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .ecosystem: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 6, exempt: 0)]
+		),
+		WalletbeatEntry(
+			id: "instant-wallet",
+			name: "Instant Wallet",
+			hardware: false,
+			variants: ["mobile", "browser"],
+			stage: "UNRATED",
+			updated: "2026-12-25",
+			counts: [.security: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 8, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .transparency: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .ecosystem: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 6, exempt: 0)]
 		),
 		WalletbeatEntry(
 			id: "keycard-shell",
@@ -358,6 +367,24 @@ enum WalletbeatDirectory {
 			counts: [.security: WalletbeatCounts(pass: 1, partial: 2, fail: 5, unrated: 0, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 1, fail: 4, unrated: 0, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 2, partial: 0, fail: 3, unrated: 0, exempt: 0), .transparency: WalletbeatCounts(pass: 1, partial: 2, fail: 2, unrated: 0, exempt: 0), .ecosystem: WalletbeatCounts(pass: 1, partial: 3, fail: 2, unrated: 0, exempt: 0)]
 		),
 		WalletbeatEntry(
+			id: "railoxide",
+			name: "RailOxide",
+			hardware: false,
+			variants: ["desktop"],
+			stage: "UNRATED",
+			updated: "2026-12-25",
+			counts: [.security: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 7, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .transparency: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .ecosystem: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0)]
+		),
+		WalletbeatEntry(
+			id: "railway-wallet",
+			name: "Railway Wallet",
+			hardware: false,
+			variants: ["desktop"],
+			stage: "UNRATED",
+			updated: "2026-12-25",
+			counts: [.security: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 7, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .transparency: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .ecosystem: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0)]
+		),
+		WalletbeatEntry(
 			id: "rainbow",
 			name: "Rainbow",
 			hardware: false,
@@ -390,8 +417,8 @@ enum WalletbeatDirectory {
 			hardware: false,
 			variants: ["browser"],
 			stage: "UNRATED",
-			updated: "2026-12-15",
-			counts: [.security: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 7, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .transparency: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .ecosystem: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 6, exempt: 0)]
+			updated: "2026-12-22",
+			counts: [.security: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 7, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .transparency: WalletbeatCounts(pass: 1, partial: 0, fail: 0, unrated: 4, exempt: 0), .ecosystem: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 6, exempt: 0)]
 		),
 		WalletbeatEntry(
 			id: "trezor",
