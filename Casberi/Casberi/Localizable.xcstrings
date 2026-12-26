@@ -321065,34 +321065,6 @@
         }
       }
     },
-    "A Safe multisig. Add a co-signer any time." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Un multisig de Safe. Añade un cofirmante cuando quieras."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Safeのマルチシグ。共同署名者はいつでも追加できます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Safe 다중 서명. 공동 서명자는 언제든 추가할 수 있습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Safe 多签账户。随时可以添加共同签名人。"
-          }
-        }
-      }
-    },
     "Copy your account's address" : {
       "localizations" : {
         "es" : {
@@ -336193,6 +336165,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Safe 모듈과 이 iPhone이 일치하지 않습니다. 서명하지 않았습니다."
+          }
+        }
+      }
+    },
+    "That is %@'s own contract. Tokens sent there are lost" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ese es el contrato del propio %@. Los tokens enviados ahí se pierden"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これは %@ 自身のコントラクトです。送ったトークンは失われます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 자체의 컨트랙트입니다. 그곳으로 보낸 토큰은 사라집니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这是 %@ 自身的合约。发送到那里的代币会丢失"
           }
         }
       }

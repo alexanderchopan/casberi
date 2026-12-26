@@ -40,6 +40,11 @@ extension FeedScreen {
             .accessibilityAddTraits(.isHeader)
     }
 
+    /// Where the address is good: money sent on any other network is lost.
+    static var homeAddNetworks: String {
+        YourAccountOp.networks.map(\.name).sorted().formatted(.list(type: .and))
+    }
+
     /// The account made here that has never held money, once its first read
     /// is in: a read still out says nothing, so nobody with money is asked.
     func homeAddStepStands(_ visible: [Thing]) -> Bool {
@@ -93,7 +98,7 @@ extension FeedScreen {
                             // A word in a row, so it wears the row's press.
                             .buttonStyle(RowPress())
                             .accessibilityLabel(Text("Copy your account's address"))
-                            Text("A Safe multisig. Add a co-signer any time.")
+                            Text("On \(Self.homeAddNetworks)")
                                 .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
