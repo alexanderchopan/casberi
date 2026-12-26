@@ -570,7 +570,6 @@ private struct SettingsApp: View {
     let go: (SettingsAsk, String) -> Void
     let read: (SettingsRead) -> Void
     @Environment(\.openURL) private var openURL
-    @Environment(ShellChrome.self) private var chrome
     @AppStorage(AskModel.enabledKey) private var appleIntelligence = false
     /// Mirrored: `Notifications.settings` is not observable.
     @State private var notify = Notifications.settings
@@ -619,12 +618,6 @@ private struct SettingsApp: View {
                         .accessibilityLabel(Text(verbatim: "Apple Intelligence"))
                 }
                 .settingsLine()
-            }
-            // The first screen's film again (owner, 2026-12-22). It plays on
-            // the shell, so the thread is put away first.
-            SettingsLine(name: String(localized: "Intro"), says: Text("Play"), opens: false) {
-                chrome.homeAdding = nil
-                chrome.introReplay = true
             }
             SettingsLine(name: String(localized: "Support"), opens: false, act: {
                 if let url = URL(string: "mailto:privacy@casberi.app?subject=Casberi%20feedback") { openURL(url) }

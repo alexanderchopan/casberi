@@ -322941,34 +322941,6 @@
         }
       }
     },
-    "Intro" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Introducción"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "イントロ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "소개"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "介绍"
-          }
-        }
-      }
-    },
     "Casberi Wallet %@ %@ %@" : {
       "localizations" : {
         "es" : {

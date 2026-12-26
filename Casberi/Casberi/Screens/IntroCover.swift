@@ -15,8 +15,6 @@ import SwiftData
 /// before the first paint left the page black for fifteen seconds). Under the
 /// pour, and under Reduce Motion, the bubbles are simply there.
 struct IntroCover: View {
-    /// Raised again from Settings: the story plays whatever the app holds.
-    var replay = false
     /// Called once, on the gesture that lifts the cover. The caller owns what
     /// "started" means (`onboarded`, the filter reset).
     let onStart: () -> Void
@@ -136,7 +134,7 @@ struct IntroCover: View {
         // `-introMotion YES`: the story plays under a demo too, to record it.
         if UserDefaults.standard.bool(forKey: "introMotion") { return reduceMotion }
         #endif
-        return reduceMotion || (DemoMode.isActive && !replay)
+        return reduceMotion || DemoMode.isActive
     }
 
     /// The bubbles standing now, newest at the foot.
@@ -498,7 +496,7 @@ struct IntroCover: View {
             // with the demo's and Exit empties them, so a cover raised on an
             // install that already holds the person's own apps or things
             // (`onboarded` read false for any reason) lifts at once instead.
-            if !replay, !DemoMode.isActive, Self.holdsYourOwn(store: store, context: modelContext) {
+            if !DemoMode.isActive, Self.holdsYourOwn(store: store, context: modelContext) {
                 NSLog("[Casberi] introCover: your own things are here, no demo")
                 onStart()
                 return
@@ -508,7 +506,7 @@ struct IntroCover: View {
             // already running (`-demoEnter`, or one begun before this build)
             // still pours under the cover, so the page behind is full.
             let mounted = Date.timeIntervalSinceReferenceDate
-            if DemoMode.isActive, !replay {
+            if DemoMode.isActive {
                 // A beat, so the bubbles are on screen before the pour
                 // takes the main actor.
                 try? await Task.sleep(for: .milliseconds(300))

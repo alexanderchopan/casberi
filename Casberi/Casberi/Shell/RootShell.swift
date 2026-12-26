@@ -2194,15 +2194,6 @@ struct RootShell: View {
                 .zIndex(10)
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
-            // The story again, from Settings › App (owner, 2026-12-22): it
-            // plays over the app and lifts back to where you were.
-            if onboarded, chrome.introReplay {
-                rootPresented(IntroCover(replay: true) {
-                    withAnimation(DS.Motion.standard) { chrome.introReplay = false }
-                })
-                .zIndex(10)
-                .transition(.opacity.combined(with: .move(edge: .top)))
-            }
 
             // THE NOTE SHEET — its own view, one identifier here.
             noteLayer
