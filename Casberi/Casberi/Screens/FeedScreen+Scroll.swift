@@ -38,15 +38,8 @@ extension FeedScreen {
     /// order, the Wallet (its own place) excepted.
     var scrollCategories: [String] {
         let all = HomeScope.feedCategories(chips: chrome.chipOrder)
-        // THE PANE CARRIES DAY: beside a pane the Feed's Day
-        // section — the week, the next thing, Needs you, the days — stands
-        // under the Feed's box in the pane, and the list column lists the
-        // rest; the pane's own instance draws Day and nothing else.
-        switch roomBoxPlace {
-        case .list: return all
-        case .listWithoutBox: return all.filter { $0 != RoomAccounts.dayRoom }
-        case .paneBox: return all.filter { $0 == RoomAccounts.dayRoom }
-        }
+        // Beside a pane the list column lists the sections; the pane draws none.
+        return roomBoxPlace == .paneBox ? [] : all
     }
 
     /// **THE FEED'S ROW IS ITS CATEGORIES (user: "the fix isn't
@@ -82,10 +75,8 @@ extension FeedScreen {
 
     /// The section a thing stands in: its category, Reading's under Media,
     /// nil for anything with no category page (a note of yours).
-    /// Day's apps stand in Day, which the catalogue files under
-    /// Life. Asked once per source, never per row.
+    /// Asked once per source, never per row.
     @MainActor static func scrollCategory(ofSource source: String) -> String? {
-        if RoomAccounts.host(ofSource: source)?.room == RoomAccounts.dayRoom { return RoomAccounts.dayRoom }
         guard let category = BridgeCatalog.category(forSource: source) else { return nil }
         // What you kept yourself is Life's, as your notes are (the six
         // categories, 2026-12-05): no "You" section.
@@ -161,9 +152,8 @@ extension FeedScreen {
         let drawn: [String] = quietActivity && homeHeadShown ? categories.filter { category in
             if category == RoomAccounts.lifeRoom {
                 let life = lifeActivityRows(byCategory, asked: needs)
-                return !life.coming.isEmpty || !life.newest.isEmpty
+                return !life.isEmpty
             }
-            if category == RoomAccounts.dayRoom { return !Self.nextPerApp(dayFeedRows.live).isEmpty }
             return !Self.homePerApp((byCategory[category] ?? []).live.filter { !needs.contains($0.source) }).isEmpty
         } : []
         // Picked with a chip, that category alone (`homeChips`).
@@ -188,8 +178,7 @@ extension FeedScreen {
             // their own rows.
             let rows = category == HomeScope.notesSection ? notesFeedRows.live : (byCategory[category] ?? []).live
             if quietActivity {
-                // **ONE RULE**: each app's newest thing; Day's
-                // is each app's next.
+                // **ONE RULE**: each app's newest thing.
                 // **A CATEGORY IS A WORD, NOT A PAGE (user: "what
                 // if there were no category pages. the only place categories
                 // show is on activity").** Its name opens nothing; a row's
@@ -201,27 +190,24 @@ extension FeedScreen {
                     openCategory(category)
                 } : nil
                 // **WHAT IS NEW.** An app whose newest thing was
-                // on screen when you last left Activity is left out. Day is
-                // what is coming, not what came, and keeps every next thing;
+                // on screen when you last left Activity is left out.
                 // Notes' word stays, as the Wallet's does, because it opens
                 // a page.
                 if category == RoomAccounts.lifeRoom {
                     let life = lifeActivityRows(byCategory, asked: needs)
-                    activitySection(category, life.coming + life.newest, nextEventID: nextEventID, open: nil,
-                                    keeps: Set(life.coming.map(\.id)), yours: Set(life.newest.map(\.id)),
+                    activitySection(category, life, nextEventID: nextEventID, open: nil,
+                                    yours: Set(life.map(\.id)),
                                     alone: picked != nil, underChips: underChips)
                 } else {
         // **SEEN ROWS LEAVE (user, 2026-12-08, over 2026-12-05's "every
         // category stays"):** a row on screen when you last left Home is
         // left out, and a category with nothing new goes with its circle.
         // A row opened this visit stands grey until you leave.
-                let isDay = category == RoomAccounts.dayRoom
                 activitySection(category,
-                                isDay ? Self.nextPerApp(dayFeedRows.live)
-                                    // One thing, one row across apps (spec 44).
-                                    : objectFolded(Self.homePerApp(rows.filter { !needs.contains($0.source) })),
+                                // One thing, one row across apps (spec 44).
+                                objectFolded(Self.homePerApp(rows.filter { !needs.contains($0.source) })),
                                 nextEventID: nextEventID, open: open,
-                                fades: !isDay, keepsWord: category == HomeScope.notesSection,
+                                keepsWord: category == HomeScope.notesSection,
                                 alone: picked != nil, underChips: underChips)
                 }
             } else if category == RoomAccounts.lifeRoom {
@@ -244,10 +230,6 @@ extension FeedScreen {
         let life = RoomAccounts.lifeRoom
         let cap = sectionCaps[life] ?? Self.sectionFirstRows
         panelSection(life, glyph: CategoryFold.glyph(for: life), things: things) {
-            if roomBoxPlace != .listWithoutBox {
-                dayFeedSections(nextEventID: nextEventID)
-                    .environment(\.dsPaneBoxRow, true)
-            }
             if roomBoxPlace != .paneBox {
                 notesFeedSection(notesFeedRows.live, nextEventID: nextEventID)
                 let _ = { Self.sectionCapNow = (life, cap) }()
@@ -279,20 +261,15 @@ extension FeedScreen {
         return scene?.keyWindow?.bounds.size ?? scene?.screen.bounds.size ?? .zero
     }
 
-    /// Day, Notes and what you kept yourself are Life's (2026-12-05).
+    /// Notes and what you kept yourself are Life's (2026-12-05).
     static func isLifeName(_ name: String) -> Bool {
-        name == RoomAccounts.dayRoom || name == HomeScope.notesSection
-            || name == RoomAccounts.lifeRoom || name == NoteSheetSource.keptSource
+        name == HomeScope.notesSection || name == RoomAccounts.lifeRoom || name == NoteSheetSource.keptSource
     }
 
-    /// Life's rows on Activity: what is coming leads and is never left out;
-    /// then each other app's newest, an app already coming not twice.
-    func lifeActivityRows(_ byCategory: [String: [Thing]], asked: Set<String>) -> (coming: [Thing], newest: [Thing]) {
-        let coming = Self.nextPerApp(dayFeedRows.live)
-        let comingApps = Set(coming.map(\.source))
-        let newest = (quietActivity ? Self.homePerApp : Self.newestPerApp)((notesFeedRows.live + (byCategory[RoomAccounts.lifeRoom] ?? []).live)
-            .filter { !asked.contains($0.source) && !comingApps.contains($0.source) })
-        return (coming, newest)
+    /// Life's rows on Activity: each app's newest, your notes among them.
+    func lifeActivityRows(_ byCategory: [String: [Thing]], asked: Set<String>) -> [Thing] {
+        (quietActivity ? Self.homePerApp : Self.newestPerApp)((notesFeedRows.live + (byCategory[RoomAccounts.lifeRoom] ?? []).live)
+            .filter { !asked.contains($0.source) })
     }
 
     /// **ACTIVITY IS QUIET (user: "feed still feels overwhelming
@@ -301,16 +278,6 @@ extension FeedScreen {
     /// word over one row per app; beside a pane the sections keep their
     /// panels, where Day's week stands in the pane.
     var quietActivity: Bool { source == "All" && roomBoxPlace == .list && roomSizeClass == .compact }
-
-    /// Day's rule: each app's next thing — an event's start, a
-    /// to-do's due date — today or ahead, soonest first.
-    static func nextPerApp(_ things: [Thing]) -> [Thing] {
-        let today = groupingCalendar.startOfDay(for: .now)
-        var seen = Set<String>()
-        return things.filter { dayWhen($0) >= today }
-            .sorted { dayWhen($0) < dayWhen($1) }
-            .filter { seen.insert($0.source).inserted }
-    }
 
     /// **YOUR OWN WORDS STAND ON YOUR SIDE (owner, 2026-12-14, canvas "Home",
     /// over the same day's "every other section").** What you asked an agent
@@ -326,7 +293,7 @@ extension FeedScreen {
     /// Notes' open their own pages).
     @ViewBuilder
     func activitySection(_ name: String, _ rows: [Thing], nextEventID: UUID?,
-                         open: (() -> Void)?, fades: Bool = true, keeps: Set<UUID> = [],
+                         open: (() -> Void)?,
                          keepsWord: Bool = false,
                          yours: Set<UUID> = [], alone: Bool = false, underChips: Bool = false, large: Bool = false,
                          rowOpens: (() -> Void)? = nil) -> some View {
@@ -350,7 +317,7 @@ extension FeedScreen {
             // where some are new and some are not.
             // Yours count for neither.
             let told = ids.filter { !own.contains($0) }
-            let allNew = !alone && told.count > 1 && told.allSatisfy { ActivitySeen.shared.isNew($0) && !keeps.contains($0) }
+            let allNew = !alone && told.count > 1 && told.allSatisfy { ActivitySeen.shared.isNew($0) }
             let runs = Self.sides(shown.map { $0.live?.id ?? UUID() }, yours: own)
             SectionPanelGroup(anchor: Self.scrollAnchor(name), lit: landedSection == name) {
                 // Picked with a chip, the white chip is its name.
@@ -360,7 +327,7 @@ extension FeedScreen {
                     Color.clear.frame(height: DS.Space.s2 + HomeChipsPlace.shared.overRest).accessibilityHidden(true)
                         .listRowInsets(EdgeInsets()).listRowSeparator(.hidden)
                 } else {
-                    ActivityWord(name: name, open: open, news: fades ? told.filter { !keeps.contains($0) } : [],
+                    ActivityWord(name: name, open: open, news: told,
                                  air: underChips ? ActivityWord.underChips : ActivityWord.sectionAir)
                 }
             } rows: {
@@ -369,10 +336,9 @@ extension FeedScreen {
                 }
                 ForEach(Array(shown.enumerated()), id: \.element.id) { n, item in
                     if let thing = item.live {
-                        activityAppRow(thing, from: name, fades: fades && !keeps.contains(thing.id), opens: rowOpens,
+                        activityAppRow(thing, from: name, opens: rowOpens,
                                        order: base + n, run: runs.indices.contains(n) ? runs[n] : .init(),
-                                       pictured: thing.id == pictured, trailing: own.contains(thing.id), large: large, dots: !allNew,
-                                       plan: keeps.contains(thing.id))
+                                       pictured: thing.id == pictured, trailing: own.contains(thing.id), large: large, dots: !allNew)
                     }
                 }
             }
@@ -410,11 +376,10 @@ extension FeedScreen {
     /// The sources whose rows are your own money moving.
     static let actsInRoom: Set<String> = ["Wallet", RailgunBridge.sourceName, PrivacyPoolsBridge.sourceName]
 
-    func activityAppRow(_ thing: Thing, from section: String, fades: Bool = true,
+    func activityAppRow(_ thing: Thing, from section: String,
                         opens: (() -> Void)? = nil, order: Int = 0,
                         run: DSThreadRun = .init(), pictured: Bool = false,
-                        trailing: Bool = false, large: Bool = false, dots: Bool = true,
-                        plan: Bool = false) -> some View {
+                        trailing: Bool = false, large: Bool = false, dots: Bool = true) -> some View {
         // **NEW IS A DOT, SEEN STAYS READABLE (owner, 2026-12-14, over
         // 2026-12-11's semibold words):** a dot after a new row's name
         // (`DSNewDot`); a seen row keeps full ink and wears nothing. At
@@ -422,12 +387,9 @@ extension FeedScreen {
         // the weight.
         // What you wrote or asked yourself is never news (owner, 2026-12-15):
         // the dots stood on your own notes and on nothing else in Life.
-        let new = fades && !trailing && ActivitySeen.shared.isNew(thing.id)
+        let new = !trailing && ActivitySeen.shared.isNew(thing.id)
         let title = thing.title.trimmingCharacters(in: .whitespacesAndNewlines)
         let app = Self.activityAppName(thing.source)
-        // Something still to come says when beside its app (`HomeMessage.when`).
-        let when = plan ? HomeMessage.when(thing) : nil
-        let place = when.map { "\(app) · \($0)" } ?? app
         // What this message is (`HomeMessage`): a sale's amount, a person's
         // words. At accessibility sizes the row has no bubble to say either
         // in, so it keeps its whole title; with amounts hidden, the same.
@@ -458,7 +420,7 @@ extension FeedScreen {
         // yours names nobody.
         let named = !words.isEmpty || move != nil || thing.kind == .screenshot
         let stacked = sale != nil || move != nil || picture != nil
-        let opening = named && !stacked && !trailing && bubbled ? DSThreadName(name: place, new: new && dots) : nil
+        let opening = named && !stacked && !trailing && bubbled ? DSThreadName(name: app, new: new && dots) : nil
         return DSPushRow(title: Text(verbatim: acted?.name ?? (words.isEmpty ? (move == nil ? wordless : "") : bubbled ? words.seamBound : words))
                             .fontWeight(new && !bubbled ? .semibold : nil),
                          fact: acted?.figure.map { Text(verbatim: $0) },
@@ -506,12 +468,12 @@ extension FeedScreen {
             }
             .accessibilityHidden(true)
         }
-        .accessibilityLabel(Text(verbatim: [place, said ?? title]
+        .accessibilityLabel(Text(verbatim: [app, said ?? title]
             .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")))
         .accessibilityValue(new ? Text("New") : Text(verbatim: ""))
         // The app's name over its words in the bubble; a row whose words ARE
         // the app's name says it once.
-        .environment(\.dsThreadSpeaker, named && stacked ? move?.name ?? HomeMessage.speaker(nil, app: place) : nil)
+        .environment(\.dsThreadSpeaker, named && stacked ? move?.name ?? HomeMessage.speaker(nil, app: app) : nil)
         .environment(\.dsThreadName, opening)
         .environment(\.dsThreadFigure, move?.figure ?? sale?.figure)
         .environment(\.dsThreadFigureLarge, large)
@@ -526,8 +488,7 @@ extension FeedScreen {
         // later by scrolling is simply there.
         .bubbleArrives(order, from: homeHeadShown ? DSBubble.dealt : 0.97)
         .environment(\.dsThreadTrailing, trailing)
-        // On screen is seen, once you leave; Day's rows are what
-        // is coming and are never left out. **ON SCREEN, NOT BUILT (spec
+        // On screen is seen, once you leave. **ON SCREEN, NOT BUILT (spec
         // item 39, 2026-12-09):** a `List` builds rows below the fold, so
         // `onAppear` counted rows you never saw; half the row in view counts.
         .onGeometryChange(for: CGRect.self) { proxy in
@@ -538,7 +499,7 @@ extension FeedScreen {
         } action: { row in
             let screen = CGRect(origin: .zero, size: Self.windowSize)
             let shown = row.height > 0 && row.intersection(screen).height >= row.height / 2
-            if shown, fades, ActivitySeen.shared.noteShown(thing.id) {
+            if shown, ActivitySeen.shared.noteShown(thing.id) {
                 #if DEBUG
                 NSLog("activitySeen| shown %@", String(thing.title.prefix(24)))
                 #endif
@@ -1079,17 +1040,8 @@ extension FeedScreen {
     @ViewBuilder
     private func categorySections(_ category: String, _ things: [Thing], nextEventID: UUID?) -> some View {
         switch category {
-        // Day reads its own rows (`dayFeedRows`): the Feed's list holds none
-        // of what is ahead. Day's room on iPad and the Mac draws
-        // this section over the room's own rows.
         case HomeScope.notesSection:
             notesFeedSection(things, nextEventID: nextEventID)
-        case RoomAccounts.dayRoom:
-            dayFeedSections(nextEventID: nextEventID,
-                            rows: source == RoomAccounts.dayRoom ? things : nil)
-                // The pane's rows: drawn there, never in a list
-                // column beside one.
-                .environment(\.dsPaneBoxRow, true)
         case RoomAccounts.lifeRoom:
             lifeRoomSections(things, nextEventID: nextEventID)
         case RoomAccounts.workRoom:
@@ -1119,12 +1071,7 @@ extension FeedScreen {
         // you are no category and stay labels.
         let door: (() -> Void)? = CategoryFold.isCategory(category) && category != CategoryFold.walletRoom
             ? { openCategory(category) } : nil
-        // Day is no category since the six (2026-12-05; user: "i also still
-        // see 'Day' but we got rid of that as a section name"): on a page,
-        // its calendars and to-dos are Life's. The iPad and Mac Feed keep the
-        // word, where Day and Life stand as two sections side by side.
-        let shown = category == RoomAccounts.dayRoom && source != "All" ? RoomAccounts.lifeRoom : category
-        return SectionPanelName(name: shown, glyph: glyph, choices: choices,
+        return SectionPanelName(name: category, glyph: glyph, choices: choices,
                                 adds: sectionAdds(category), open: door) {
             if fresh > 0 {
                 HStack(spacing: DS.Space.s1) {
@@ -1722,7 +1669,7 @@ extension FeedScreen {
         // header's + is its one act. Work and Social are their names alone;
         // their own screens keep the tiles.
         case RoomAccounts.mediaRoom:
-            return MediaScope.allCases.filter { $0 != .subscriptions }.map { s in
+            return MediaScope.allCases.map { s in
                 SectionChoice(id: s.rawValue, label: s == .all ? category : s.label,
                               on: chrome.mediaScope == s, pick: { chrome.mediaScope = s })
             }
@@ -1739,18 +1686,13 @@ extension FeedScreen {
     /// its apps. A category with no such app draws no +.
     func sectionAdds(_ category: String) -> [SectionAdd] {
         var adds = FollowByName.doors(in: category).map { door in
-            SectionAdd(label: door.app, detail: door.what, app: door.app) { followByName(door.app) }
+            SectionAdd(label: door.app, detail: door.what, app: door.app) { openAppPage(door.app) }
         }
         // MORE SOCIAL APPS LEADS (user: "we don't or ever will
         // have that many bluesky users", then "do the social bluesky thing
         // too"): X, Instagram and TikTok follow nobody by name, so the first
         // row is Sources' Social card, where they connect; Bluesky and
         // Telegram stand under it.
-        // **DAY ADDS FROM ITS HEADER (user: "each category header
-        // has a + sign by it so we don't need 'new' and 'all'").** An event,
-        // a reminder, an email, a subscription to track.
-        // Then what Day follows by name — a calendar to subscribe to, now
-        // that Calendar is Day's — set apart under the makes.
         // THE WALLET'S SUBSCRIPTIONS ADDS FROM ITS HEADER: the
         // "+ Track a subscription" row that led its list is deleted; a list
         // with a head adds from its head.
@@ -1758,13 +1700,6 @@ extension FeedScreen {
             adds = [SectionAdd(label: SubscriptionWords.track, glyph: SubscriptionWords.planGlyph) {
                 feedSheet = .subscriptionAdd
             }]
-        }
-        if category == RoomAccounts.dayRoom {
-            var follows = adds
-            if !follows.isEmpty { follows[0].apart = true }
-            adds = dayMakes.map { make in
-                SectionAdd(label: make.label, glyph: Self.dayMakeGlyph(make)) { makeInDay(make) }
-            } + follows
         }
         // **NOTES WRITES FROM ITS HEADER (user: "the plus button
         // just opens notes, same way calendar plus button opens new").** A
@@ -1808,15 +1743,6 @@ extension FeedScreen {
             })
         }
         return adds
-    }
-
-    /// What one of the + rows opens: the tray that app's follow
-    /// already runs, on that app; an app whose follow lives on its own page
-    /// opens its page.
-    func followByName(_ app: String) {
-        switch FollowByName.landing(for: app) {
-        case .reading, .page: openAppPage(app)
-        }
     }
 
     func openAppPage(_ app: String) {

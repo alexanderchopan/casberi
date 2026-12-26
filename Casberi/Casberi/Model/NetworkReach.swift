@@ -327,13 +327,8 @@ enum NetworkReach {
                          // day's change and chart. DeFiLlama is the Wallet's
                          // price backstop too; here it carries no address.
                          "api.coingecko.com", "coins.llama.fi",
-                         "api.stocktwits.com",
                          "query1.finance.yahoo.com", "query2.finance.yahoo.com",
-                         "api.nasdaq.com", "api.coinpaprika.com",
-                         // A followed coin's mark, keyless.
-                         "static.coinpaprika.com",
-                         // A watched stock's logo, keyless.
-                         "financialmodelingprep.com"]),
+                         "api.coinpaprika.com"]),
         // Walletbeat. Two hosts and no third: their ratings are
         // published as JSON on their own beta build, and their security
         // incidents live only in their public repo, so those are read straight

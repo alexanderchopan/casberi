@@ -1,13 +1,12 @@
 import Foundation
 
 /// The Media room's tiles (Reading folded in): All,
-/// Play — what you watch, play and listen to, the one square grid —
-/// Read — what you read and save, as rows — and Subscriptions, every site,
-/// channel, show and board you follow. A–Z after All.
+/// Play — what you watch, play and listen to, the one square grid — and
+/// Read — what you read and save, as rows. A–Z after All.
 /// Foundation-only, its conformance beside every other in
 /// `ScopeTileGlyphs.swift`.
 enum MediaScope: String, CaseIterable, Identifiable, Hashable, Sendable {
-    case all, play, read, subscriptions
+    case all, play, read
 
     var id: String { rawValue }
 
@@ -16,9 +15,6 @@ enum MediaScope: String, CaseIterable, Identifiable, Hashable, Sendable {
         case .all:           return String(localized: "All")
         case .play:          return String(localized: "Play")
         case .read:          return String(localized: "Read")
-        // Follow's noun: what you track is Subscriptions, what
-        // you follow is Following.
-        case .subscriptions: return String(localized: "Following")
         }
     }
 
@@ -27,7 +23,6 @@ enum MediaScope: String, CaseIterable, Identifiable, Hashable, Sendable {
         case .all:           return String(localized: "Everything you read, watch and listen to")
         case .play:          return String(localized: "What you watch, play and listen to")
         case .read:          return String(localized: "What you read and save")
-        case .subscriptions: return String(localized: "Every site, channel and show you follow")
         }
     }
 

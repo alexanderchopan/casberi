@@ -7,8 +7,8 @@ import Foundation
 /// be kept in step with the catalogue by hand.
 ///
 /// An app joins by a row here and nothing else: its category comes from the
-/// catalogue (`BridgeCatalog.category(of:)`), and what its row opens from
-/// `FeedScreen.followByName`.
+/// catalogue (`BridgeCatalog.category(of:)`), and its row opens the app's own
+/// page, where it follows.
 enum FollowByName {
     /// One app the + lists, and what it follows.
     struct Door: Equatable, Sendable {
@@ -22,17 +22,6 @@ enum FollowByName {
         "ETHBEAT": String(localized: "A chain"),
         "Walletbeat": String(localized: "A wallet"),
     ]
-
-    /// Where a row lands, the same from the Feed and from Sources: the tray
-    /// that app's follow already runs; `.page` is an app whose follow lives
-    /// on its own page (ETHBEAT, Walletbeat).
-    enum Landing: Equatable {
-        case reading, page
-    }
-
-    static func landing(for app: String) -> Landing {
-        app == "RSS" ? .reading : .page
-    }
 
     /// The category's apps that follow by name, A–Z: what its + lists.
     static func doors(in category: String) -> [Door] {

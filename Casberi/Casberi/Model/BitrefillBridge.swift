@@ -120,7 +120,7 @@ enum BitrefillFetch {
         if let gift = order["gift_info"] as? [String: Any],
            let message = (gift["message"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
            !message.isEmpty {
-            thing.summary = GitHubEventShape.clamp(message)
+            thing.summary = BodyClamp.clamp(message)
         }
         // WHO you bought from, as a field rather than the head of a joined
         // title (2026-08-12). `transferCounterparty` is "the other

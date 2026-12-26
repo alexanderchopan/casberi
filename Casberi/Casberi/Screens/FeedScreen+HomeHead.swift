@@ -770,7 +770,7 @@ extension FeedScreen {
     /// connected. The wallet then takes the room.
     var homeFeedless: Bool {
         !HomeScope.feedCategories(chips: chrome.chipOrder).contains {
-            $0 != RoomAccounts.dayRoom && $0 != HomeScope.notesSection
+            $0 != HomeScope.notesSection
         }
     }
 

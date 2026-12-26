@@ -27,12 +27,7 @@ struct FollowByNameTests {
 
     @Test func everyRowHasSomewhereToLand() {
         for app in FollowByName.whats.keys {
-            // A page, and an account to connect first, need the app's page.
-            let lands: Bool = switch FollowByName.landing(for: app) {
-            case .page: BridgeRouter.destination(forOffer: app) != nil
-            default: true
-            }
-            #expect(lands, "\(app) opens a page it does not have")
+            #expect(BridgeRouter.destination(forOffer: app) != nil, "\(app) opens a page it does not have")
         }
     }
 

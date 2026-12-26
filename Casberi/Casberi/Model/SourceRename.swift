@@ -187,51 +187,8 @@ enum SourceRename {
     /// current name and has nothing to correct.
     private static let seatNames: [String: String] = [
         // Tokens became Markets (2026-09-29); the id stayed "tokens".
-        "tokens": TokenWatch.source,
+        "tokens": "Markets",
     ]
-
-    /// Stocktwits' WATCHED TICKERS converge onto Markets (2026-09-29), at
-    /// EVERY launch, for `sweepVoice`'s reason. The watches move — a row keyed
-    /// `stocktwits:sym:` — and keep that ref, the stock namespace `StockWatch`
-    /// still writes. The traders' takes are DELETED (user: drop them): a take
-    /// is a mirror of a ticker you watch, and an earlier ruling already ruled that such a
-    /// mirror goes when its follow stops explaining it. Left under the retired
-    /// source they would also make this count non-zero forever, so every
-    /// launch would pay a fetch.
-    ///
-    /// NOT `Corpus.renamedSources`: that table moves every row of a source,
-    /// and here half of them must not follow.
-    @MainActor
-    @discardableResult
-    static func sweepStockWatches(context: ModelContext, store: BridgeStore) -> Int {
-        // The seat records first, and on EVERY launch: `BridgeStore` is local
-        // and does not mirror, so a device whose rows another device already
-        // moved finds nothing below to sweep and would otherwise keep a
-        // phantom Stocktwits seat and never register Markets. Both calls are
-        // in-memory and return at once when there is nothing to change.
-        if store.bridges.contains(where: { $0.id == "stocktwits" }) {
-            store.remove("stocktwits")
-            TokenWatch.registerBridge(store: store, context: context)
-        }
-        let descriptor = FetchDescriptor<Thing>(predicate: #Predicate { $0.source == "Stocktwits" })
-        guard let count = try? context.fetchCount(descriptor), count > 0 else { return 0 }
-        var moved = 0
-        var dropped: [Thing] = []
-        for thing in (try? context.fetch(descriptor)) ?? [] where thing.isLive {
-            if (thing.sourceRef ?? "").hasPrefix(StockWatch.refPrefix) {
-                thing.source = TokenWatch.source
-                moved += 1
-            } else {
-                dropped.append(thing)
-            }
-        }
-        SpotlightIndex.remove(ids: dropped.map(\.id))
-        for thing in dropped { context.delete(thing) }
-        if moved > 0 || !dropped.isEmpty { _ = context.saveHonestly() }
-        // The watches it held keep Markets connected.
-        if moved > 0 { TokenWatch.registerBridge(store: store, context: context) }
-        return moved
-    }
 
     /// Voice notes converge onto `You`, at EVERY launch.
     ///
@@ -599,14 +556,9 @@ enum SourceRename {
             }
         }
         if !UserDefaults.standard.bool(forKey: droppedLocalKey) {
-            // Reddit's follows first: each feed's HTTP record is keyed on the
-            // feed URL, which only the follow list knows.
-            struct Follow: Decodable { var feedURL: String? }
-            if let data = UserDefaults.standard.data(forKey: "feed.reddit"),
-               let follows = try? JSONDecoder().decode([Follow].self, from: data) {
-                FeedFreshness.forget(follows.compactMap(\.feedURL).filter { !$0.isEmpty })
-            }
-            forgetFeedRecords()
+            // Every feed's HTTP record. Only the cut apps polled feeds, so
+            // the whole book goes, not an address at a time.
+            UserDefaults.standard.removeObject(forKey: "feed.freshness")
             // Read before the vault is cleared: whether the shared Google web
             // sign-in was ever used here.
             removeWebData(google: TokenVault.get("gemini.web.session") != nil)
@@ -654,19 +606,6 @@ enum SourceRename {
         for thing in dropped { context.delete(thing) }
         _ = context.saveHonestly()
         return dropped.count
-    }
-
-    /// The HTTP records of every feed the cut apps followed, keyed on the
-    /// feed address, so they are read off the follow lists before those go.
-    private static func forgetFeedRecords() {
-        struct Follow: Decodable { var url: String?; var feedURL: String? }
-        let lists = ["rss.feeds", "feed.youtube", "feed.substack", "feed.podcasts", "feed.telegram"]
-        let addresses = lists.flatMap { key -> [String] in
-            guard let data = UserDefaults.standard.data(forKey: key),
-                  let follows = try? JSONDecoder().decode([Follow].self, from: data) else { return [] }
-            return follows.compactMap { $0.feedURL ?? $0.url }.filter { !$0.isEmpty }
-        }
-        FeedFreshness.forget(addresses)
     }
 
     /// TDLib's database and downloads. The second address is where an 882

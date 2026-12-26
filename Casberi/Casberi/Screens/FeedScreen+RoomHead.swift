@@ -5,137 +5,23 @@ import SwiftData
 // FeedScreen.swift. Nothing here changed but the file it lives
 // in and, where another file reads a member, its access level.
 extension FeedScreen {
-    // MARK: - The room's head, memoised
-
-    /// The registry answers a room's head is chosen from (PERF 2026-08-21,
-    /// ruling 1).
-    ///
-    /// None of these holds a `Thing` — `FeedInsight`'s are plain value
-    /// types over counts and labels, and `SourceHead`'s cases carry room models
-    /// whose own contract is that they hand back a value and let the VIEW do
-    /// the lookup (see the `sourceHead` render below, which says so). That is
-    /// what makes this cacheable at all: a cache of model references would be
-    /// the SwiftData liveness class this file documents at length, arriving by
-    /// the one route none of its six corollaries covers.
-    struct RoomHeads {
-        let topicMap: FeedInsight.TopicMap?
-        let distribution: FeedInsight.Distribution?
-        /// Whether the feeds behind a reading room are still answering
-        /// (2026-08-23). Cached HERE rather than in a task of its
-        /// own because it has exactly this lifecycle — recompute when the
-        /// room, the pull or the room's contents move — and because
-        /// `FeedFreshness` is not `@Observable`, so a body read would never
-        /// refresh itself and would copy its whole record dictionary once per
-        /// followed feed per body pass.
-        var feedHealth: FeedRoomHealth.Standing? = nil
-    }
-
-    /// The last head computed for each room, kept ACROSS the mount.
-    ///
-    /// This is the half that makes a swipe cheap, and it exists because the
-    /// discrete transition is a remount: `MainSurface` carries
-    /// `.id(filter.source)`, so every swipe destroys this screen and builds a
-    /// new one, and anything held in `@State` is gone. The head chain was
-    /// therefore recomputed from zero on EVERY entry to EVERY room, over the
-    /// room's whole contents, on the main actor, inside the frames the slide
-    /// animation needs — which is the reported "lag swiping between screens".
-    ///
-    /// Static, not `@State`, for exactly that reason. `AgentOpenCache` is the
-    /// same shape for the same reason one screen over.
-    ///
-    /// Bounded by the number of rooms, which is bounded by the catalog, and
-    /// each entry is a handful of labels and counts — so there is no eviction
-    /// policy here on purpose, because there is nothing to evict.
-    ///
-    /// KEYED BY `headIdentity`, NOT BY SOURCE. Keying by source alone would
-    /// hand back a head computed under a DIFFERENT scope — leave a wallet-scoped
-    /// room, come back unscoped, and the card describes rows that are not on
-    /// screen. It self-corrects a frame later, which makes it worse rather than
-    /// better: a card that is briefly wrong and then right is a card nobody can
-    /// trust, and the honesty rule is not a rule about how long a claim is false for. A miss
-    /// draws no head, which is the honest answer while one is being computed.
-    @MainActor static var headMemo: [String: RoomHeads] = [:]
-
-    /// What the head is memoised AGAINST — everything that can change what it
-    /// says, and nothing that can't.
-    ///
-    /// `Corpus.revision(in:source:)` is the content term and is two indexed
-    /// reads rather than a materialisation (see its own doc). The scopes are in
-    /// here because the head describes `visible`, and `visible` is narrowed by
-    /// the wallet rail, the person rail and the tag filter — a head that
-    /// survived a scope change would be a card describing rows that are no
-    /// longer on screen, which is the disagreement this file already
-    /// forbids one level up in `shapedSections`.
-    var headIdentity: String {
-        let revision = source == "All"
-            ? Corpus.revision(in: modelContext)
-            : Corpus.revision(in: modelContext, source: source)
-        return [source, filter.tag, selectedWallet ?? "",
-                // Bridge state is the one input a corpus revision cannot see —
-                // `sourceHead` reads a Stripe balance, PostHog readings, an ASC
-                // standing, none of which is a `Thing`. A pull is when somebody
-                // is explicitly asking for new numbers, so it re-keys here.
-                // Residual, stated: a BACKGROUND sweep that updates bridge state
-                // and lands no row leaves the head reading until the next
-                // arrival. Acceptable because a sweep that changes a reading
-                // almost always lands the row that changed it, and because the
-                // alternative is recomputing the whole chain on a timer.
-                String(chrome.roomRevision),
-                // Privy's balances land no row, so its store's
-                // revision re-keys its head and nobody else's — scoped to its
-                // own room, because `identity` reads an `@Observable` and this
-                // key is evaluated from every room's body (PERF 2026-09-01).
-                source == PrivyHomeFeed.source ? PrivyHomeStore.identity : "",
-                // **AN APP PICK IN A MERGED ROOM.** `selectedWallet`
-                // reads nil for one, so the pick re-keys here, and a Privy pick
-                // carries Privy's store revision as its own room did.
-                RoomAccounts.isSeat(chrome.roomScope(source)) ? (chrome.roomScope(source) ?? "") : "",
-                chrome.walletScope == "seat:Privy" ? PrivyHomeStore.identity : "",
-                String(revision.count), String(revision.signal)]
-            .joined(separator: "|")
-    }
-
-    /// The task's id — the identity above PLUS whether we are allowed to
-    /// compute yet. Two spellings because they answer two different questions,
-    /// and collapsing them breaks one of them whichever way you collapse.
-    ///
-    /// `headIdentity` says WHAT the head would describe, so it is what the memo
-    /// is stored under: the swipe's transient bound changes nothing about the
-    /// answer, so a room re-entered mid-swipe must still hit its cached head —
-    /// which is the entire point of a cache that survives the remount.
-    ///
-    /// The task id must additionally move when the BUDGET lifts, and that half
-    /// is a bug this pass wrote and then caught by re-reading its own diff: the
-    /// task declines while `rowBudget` is set, and the revision inside the
-    /// identity counts the WHOLE room, unaffected by the query's transient
-    /// `fetchLimit`. So without this term the id is byte-identical before and
-    /// after the bound lifts, the task never re-fires, and the head is not
-    /// deferred but DROPPED — nil until some unrelated change moves the count.
-    var headKey: String {
-        headIdentity + (rowBudget == nil ? "|full" : "|bounded")
-    }
-
-    /// The two `@Query`-staleness safety nets' id, for `headKey`'s exact reason
-    /// one job over (PERF 2026-09-01).
+    /// The two `@Query`-staleness safety nets' id (PERF 2026-09-01).
     ///
     /// Those nets compare a real SQL `COUNT` against `things.count` and fetch on
     /// a mismatch. `rowBudget` is the swipe's transient bound, so while it is
     /// set the mismatch is GUARANTEED and manufactured by us — 150 rows against
     /// a room of thousands — and the recovery fetch they then run is the largest
     /// single main-actor cost in this file, landing inside the frames the slide
-    /// animation needs. That is the "lag swiping between screens" report,
-    /// arriving by the one route the head task's own `rowBudget` guard did not
-    /// already close.
+    /// animation needs. That is the "lag swiping between screens" report.
     ///
     /// **The guard alone would be a correctness bug, and this key is why it is
     /// not.** `scenePhase` does not move when the budget lifts, so a net that
     /// declined mid-swipe would never re-run for the life of the mount — and a
     /// room entered by swiping is most rooms. The net would not be deferred but
-    /// DISABLED, on exactly the device it exists to save (FB14619787). Same trap
-    /// `headKey` documents above, same shape of fix: the budget is in the id, so
+    /// DISABLED, on exactly the device it exists to save (FB14619787). So the budget is in the id, and
     /// the check follows a few hundred ms later on its own.
     ///
-    /// **EMPTINESS IS IN THE KEY, and it is the other half of the head cache.** The
+    /// **EMPTINESS IS IN THE KEY.** The
     /// two terms above move on a scene change and on a swipe, and a room that
     /// is populated when it mounts and goes empty LATER moves neither — so the
     /// net that exists to catch exactly that never looked again for the life of
@@ -202,93 +88,6 @@ extension FeedScreen {
         let drawn = (debouncedAllSnapshot.map { !$0.isEmpty } ?? false)
             || (sourceRoomFallbackSnapshot.map { !$0.isEmpty } ?? false)
         return base + (drawn || !things.isEmpty ? "|rows" : "|empty")
-    }
-
-    /// The room's ENTIRE contents, for the head alone (2026-09-04).
-    ///
-    /// **This is the other half of `sourceRoomFetchLimit`, and neither half is
-    /// correct without it.** The 2026-08-14 ruling refused a permanent bound on
-    /// a source room's query because `sourceHead` composed from `visible`, so a
-    /// bound would make `XRoom`'s "your loudest year" describe the newest N
-    /// posts — fake status, in the room whose whole promise is that it
-    /// holds your history. That objection is answered by separating the two
-    /// readers rather than by refusing the bound: the LIST is bounded (nothing
-    /// draws more than `windowRowBudget` rows anyway) and the HEAD reads
-    /// everything, here.
-    ///
-    /// It is affordable for one reason and only that reason: the head is
-    /// computed in `.task(id: headKey)` and memoised in `headMemo`, so this
-    /// runs ONCE per (room, corpus revision) — not on every body pass, which is
-    /// what the `@Query` it replaces was doing several times per swipe and once
-    /// per bridge save during a foreground burst. The total work over a room's
-    /// life goes DOWN; what changes is when it happens.
-    ///
-    /// Shape: predicated, sorted, unbounded, and **deliberately without
-    /// `propertiesToFetch`** — that combination is the iOS 18.6 defect the
-    /// query's own `init` documents at length, and this is the same known-good
-    /// configuration a source room's `@Query` itself carried from 2026-08-31.
-    /// The rows go through `liveVisible(rawOverride:)`, so the tag, wallet,
-    /// and person scopes apply exactly as they do to the list — a head
-    /// must describe the rows the room is showing, only more of them.
-    ///
-    /// **NEVER FEWER ROWS THAN THE LIST ALREADY HAS.** If this predicate is the
-    /// one that is broken on a given device (one report: `$0.source ==
-    /// source` disagreeing with a plain fetch on the same store), the fetch can
-    /// come back short or empty. Then the caller keeps what it already had, so
-    /// the worst case here is exactly the old behaviour — a head over the
-    /// bounded list — rather than a head over nothing, which would silently
-    /// delete every reading in the room.
-    ///
-    /// All and Pinboard return the fallback untouched: All is bounded by its
-    /// own ruling (2026-08-06, the user accepted recency-scoped derivations
-    /// there) and Pinboard is unbounded already.
-    @MainActor
-    private func fullRoomRows(fallback: [Thing]) -> [Thing] {
-        guard source != "All", !Pinboard.isPinnedRoom(source) else { return fallback }
-        let d = FetchDescriptor<Thing>(
-            predicate: #Predicate<Thing> { $0.source == source },
-            sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
-        guard let raw = try? modelContext.fetch(d) else { return fallback }
-        let full = liveVisible(rawOverride: raw).live
-        return full.count >= fallback.count ? full : fallback
-    }
-
-    /// Compute this room's head, off the body.
-    ///
-    /// ALL FIVE UNCONDITIONALLY, where the body short-circuits — and that costs
-    /// nothing, which is why the gates could be left where they belong. Each
-    /// registry switches on `source` and returns nil immediately for a source it
-    /// doesn't serve, and the registries deliberately don't intersect (see the
-    /// heatmap's own note in `shapedSections`), so for any given room at most
-    /// one of these does real work. Keeping the gates in ONE place — the body,
-    /// where `liveStream` and `anniversary` live because they hold `Thing`s and
-    /// can never be cached — is worth far more than a short-circuit that saves
-    /// four switch statements.
-    @MainActor
-    func recomputeHeads() {
-        // `.live` at the read, inside the task: `visible` is re-read here rather
-        // than captured by the body, and nothing suspends between this line and
-        // the computation below, so every model is valid for the whole of it
-        // (liveness corollary 6 — the one the audit's check 6 exists for, and
-        // the reason a PERF change that moves a fetch is always also a liveness
-        // change).
-        // THE WHOLE ROOM, never the bounded list — see
-        // `fullRoomRows`. This is what lets the query above carry a
-        // `fetchLimit` without the head describing a truncated room, which is
-        // the entire objection the 2026-08-14 ruling raised.
-        let onScreen = visible.live
-        let base = fullRoomRows(fallback: onScreen)
-        let rows = base
-        let computed = RoomHeads(
-            topicMap: FeedInsight.topicMap(source: source, things: rows),
-            distribution: FeedInsight.distribution(source: source, things: rows),
-            // Reads the follow stores and `FeedFreshness`, never `rows` — the
-            // whole point is a feed that has stopped producing rows, so a
-            // verdict derived from the room's contents could not see it.
-            feedHealth: FeedRoomHealthSource.standing(for: source))
-        Self.headMemo[headIdentity] = computed
-        heads = computed
-        SwipeClock.mark("heads", detail: "rows=\(rows.count)")
     }
 
     /// Everything the room draws ABOVE its rows — the source chrome, the
@@ -368,27 +167,5 @@ extension FeedScreen {
         // would put "Let's fill this feed" over a room that is merely
         // filtered. Same answer as before, in every case; the expensive
         // read just stops happening whenever there is anything to draw.
-    }
-
-    /// Which rooms may lead with an anniversary: none since the two journals
-    /// left with their apps (money only, 2026-12-19). Snapchat's memories room
-    /// was the other and left earlier.
-    func journalAnniversary(visible: [Thing]) -> OnThisDay.Echo? {
-        nil
-    }
-
-    /// The list-row chrome every insight hero mounts in (clear background, no
-    /// separator, edge-to-edge — the card owns its own padding).
-    @ViewBuilder
-    func insightSection<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        // A hero is the box: the pane's where there is one.
-        if roomBoxPlace != .listWithoutBox {
-        Section {
-            content()
-                .feedRowBackground(box: true)
-                .listRowSeparator(.hidden)
-                .listRowInsets(EdgeInsets())
-        }
-        }
     }
 }

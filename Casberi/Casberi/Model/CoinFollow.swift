@@ -19,18 +19,6 @@ import Foundation
 /// The reads live in `CoinWatch`; nothing here reaches the network.
 enum CoinFollow {
 
-    /// The followed coin's namespace in Markets.
-    static let refPrefix = "coin:"
-
-    static func ref(_ id: String) -> String { refPrefix + id }
-
-    /// The CoinPaprika id a followed coin's ref carries, or nil for any other row.
-    static func id(fromRef ref: String?) -> String? {
-        guard let ref, ref.hasPrefix(refPrefix) else { return nil }
-        let id = String(ref.dropFirst(refPrefix.count))
-        return id.isEmpty ? nil : id
-    }
-
     /// The coin's public page: what a followed coin's row carries as its
     /// content, what its page opens, and what `route` reads back.
     static func page(_ id: String) -> String { "https://coinpaprika.com/coin/\(id)/" }
@@ -42,118 +30,6 @@ enum CoinFollow {
         let parts = url.pathComponents.filter { $0 != "/" }
         guard parts.count >= 2, parts[0] == "coin", !parts[1].isEmpty else { return nil }
         return parts[1]
-    }
-
-    /// CoinPaprika's image host, MEASURED DOWN (2026-10-21): it
-    /// resolves and then times out, so every followed coin that pointed at
-    /// it wore the broken-image glyph. Nothing points at it any more; the
-    /// launch sweep clears the rows that did, and a coin's face is the DEX
-    /// token's image that is the coin, else its letters.
-    static let deadLogoHost = "https://static.coinpaprika.com/"
-
-    struct Coin: Equatable {
-        let id: String
-        let name: String
-        let symbol: String
-    }
-
-    /// The three coins people type by their household name.
-    static let natives: [Coin] = [
-        Coin(id: "eth-ethereum", name: "Ethereum", symbol: "ETH"),
-        Coin(id: "btc-bitcoin", name: "Bitcoin", symbol: "BTC"),
-        Coin(id: "sol-solana", name: "Solana", symbol: "SOL"),
-    ]
-
-    static func native(_ id: String) -> Coin? { natives.first { $0.id == id } }
-
-    /// The wrapped tokens the household names were pinned to until coins were priced as themselves
-    /// (`TokenWatch.householdNames`), by Dexscreener chain and address, case-
-    /// folded the way a token's ref stores it (`tokens:<chain>:<lowercased>`).
-    static let wrapped: [String: String] = [
-        "ethereum:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "eth-ethereum",   // WETH
-        "ethereum:0x2260fac5e5542a773aa44fbcfedf7c193bc2c599": "btc-bitcoin",    // WBTC
-        "solana:so11111111111111111111111111111111111111112": "sol-solana",       // wrapped SOL
-    ]
-
-    /// The coin a wrapped native stands for, or nil.
-    static func wrappedCoin(chain: String, address: String) -> String? {
-        wrapped["\(chain.lowercased()):\(address.lowercased())"]
-    }
-
-    /// Before this, the index followed a coin as the most liquid DEX token
-    /// wearing its symbol (`MarketsWatch`), a row no different in the store
-    /// from one the person picked in Add. A row captured before this moment
-    /// whose symbol is an index coin's converges; one captured after it was
-    /// picked by contract or by search and stays a token.
-    static let indexCutoff = Date(timeIntervalSince1970: 1_791_936_000)   // 2026-10-14 00:00 UTC
-
-    /// The coin a followed token converges to, or nil when it stays a token:
-    /// a wrapped native by its address, always; an index coin by its exact
-    /// symbol (`indexCoins`, SYMBOL → id), only for a row from before
-    /// `indexCutoff`.
-    static func convergence(tokenRef ref: String, symbol: String?, capturedAt: Date,
-                            indexCoins: [String: String]) -> String? {
-        guard ref.hasPrefix("tokens:") else { return nil }
-        let parts = ref.split(separator: ":", maxSplits: 2).map(String.init)
-        guard parts.count == 3 else { return nil }
-        if let id = wrappedCoin(chain: parts[1], address: parts[2]) { return id }
-        guard capturedAt < indexCutoff,
-              let symbol = symbol?.trimmingCharacters(in: .whitespaces).uppercased(),
-              !symbol.isEmpty else { return nil }
-        return indexCoins[symbol]
-    }
-
-    /// One followed row, as the sweep sees it.
-    struct Row: Equatable {
-        let ref: String
-        let symbol: String?
-        let capturedAt: Date
-    }
-
-    /// What one launch's sweep does to each row, in the order given:
-    /// `stay` (not a coin, or already one), `move` (becomes the coin's
-    /// follow in place), or `fold` (its coin is already followed, or claimed
-    /// by an earlier row this pass: the row goes and its place and alerts are
-    /// the coin's). `map` renames every converging ref for the order and the
-    /// alerts. A store already swept plans nothing but `stay`.
-    enum Step: Equatable {
-        case stay
-        case move(to: String)
-        case fold(into: String)
-    }
-
-    struct Plan: Equatable {
-        var steps: [Step] = []
-        var map: [String: String] = [:]
-    }
-
-    static func plan(_ rows: [Row], indexCoins: [String: String]) -> Plan {
-        var claimed = Set(rows.compactMap { id(fromRef: $0.ref) })
-        var plan = Plan()
-        for row in rows {
-            guard let id = convergence(tokenRef: row.ref, symbol: row.symbol,
-                                       capturedAt: row.capturedAt, indexCoins: indexCoins) else {
-                plan.steps.append(.stay)
-                continue
-            }
-            let next = ref(id)
-            plan.map[row.ref] = next
-            plan.steps.append(claimed.insert(id).inserted ? .move(to: next) : .fold(into: next))
-        }
-        return plan
-    }
-
-    /// The saved order with every converged ref renamed. A ref that lands on
-    /// one already in the order keeps the first place either held, so the
-    /// list never shows one coin twice and never loses its place.
-    static func rewrite(order: [String], map: [String: String]) -> [String] {
-        var seen = Set<String>()
-        var out: [String] = []
-        for ref in order {
-            let next = map[ref] ?? ref
-            if seen.insert(next).inserted { out.append(next) }
-        }
-        return out
     }
 
     // MARK: - CoinPaprika's answers

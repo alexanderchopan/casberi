@@ -106,7 +106,7 @@ enum RelatedThings {
             .filter { !$0.isEmpty }
             .joined(separator: " ")
         guard stripped.count >= 8 else { return nil }
-        guard stripped != ScreenshotTitle.placeholder.lowercased() else { return nil }
+        guard stripped != "screenshot" else { return nil }
         return stripped
     }
 
@@ -125,45 +125,5 @@ enum RelatedThings {
     /// pure file must not.
     static func canonicalLink(_ thing: Thing) -> String? {
         ThingLinks.canonicalLink(thing.content)
-    }
-
-    // MARK: - Neighbours
-
-    /// How near two things have to be to sit on the Related shelf. Looser than
-    /// the answer path's 0.62 qualify floor on purpose — "related" is a weaker
-    /// claim than "answers your question" (the number this file inherited from
-    /// `ThingSheetView`, unchanged).
-    static let relatedFloor = 0.5
-
-    /// The corpus ranked by on-device semantic similarity to `thing` — the
-    /// meaning-based Related set, cross-source by nature: it scores by meaning,
-    /// not source or tag, so a GitHub PR reaches the Linear ticket and the chat
-    /// that share no tag at all.
-    ///
-    /// Empty when the embedding model is unavailable, this thing can't be
-    /// embedded, or nothing clears the floor — the caller falls back to tag
-    /// overlap, exactly as before.
-    static func neighbours(of thing: Thing, in corpus: [Thing],
-                           floor: Double = relatedFloor,
-                           limit: Int = 6) -> [Thing] {
-        guard thing.isLive, EmbeddingIndex.isAvailable else { return [] }
-        let text = EmbeddingIndex.indexText(for: thing)
-        // The thing's OWN language decides the comparison — its stored vector
-        // was made that way, and a vector in another language is excluded
-        // rather than compared.
-        let language = EmbeddingIndex.language(of: text) ?? EmbeddingIndex.fallbackLanguage
-        guard let query = EmbeddingIndex.vector(for: text, language: language) else { return [] }
-        let queryNorm = EmbeddingIndex.norm(query)
-        guard queryNorm > 0 else { return [] }
-        return corpus.compactMap { other -> (Thing, Double)? in
-            guard other.isLive, other.id != thing.id,
-                  let data = other.embedding, !data.isEmpty else { return nil }
-            let sim = EmbeddingIndex.similarity(query: query, queryNorm: queryNorm,
-                                                packed: data, language: language)
-            return sim >= floor ? (other, sim) : nil
-        }
-        .sorted { $0.1 > $1.1 }
-        .prefix(limit)
-        .map(\.0)
     }
 }

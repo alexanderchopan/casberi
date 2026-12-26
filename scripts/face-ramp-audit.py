@@ -180,8 +180,7 @@ def resolves_to_tier(name: str, src: str, seen: frozenset = frozenset()) -> bool
     # judged `icon` by that stranger's declaration and reported the real one
     # unresolvable. Same class as the liveness audit's `.thing` matching
     # `.thingID` as a substring. A prefix collision is the normal case in this
-    # tree, not a freak one: `icon`/`iconGap`/`iconSize` all live in
-    # SourceChips.swift, and the resolver reads the FIRST match in the file.
+    # tree, not a freak one, and the resolver reads the FIRST match in the file.
     decl = re.search(
         r'(?:let|var)\s+%s\b\s*:?[^=\n]*=\s*([^\n]+)' % re.escape(bare), src)
     if not decl:

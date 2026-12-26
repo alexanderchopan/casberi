@@ -35,7 +35,6 @@ TABS="Casberi/Casberi/Design/PlaceTabBar.swift"
 RAIL="Casberi/Casberi/Shell/PlaceRail.swift"
 INFEED="Casberi/Casberi/Screens/FeedScreen+DayInFeed.swift"
 FEED="Casberi/Casberi/Screens/FeedScreen.swift"
-MAKE="Casberi/Casberi/Model/DayMake.swift"
 SECTIONS="Casberi/Casberi/Screens/FeedScreen+DaySections.swift"
 SCROLL="Casberi/Casberi/Screens/FeedScreen+Scroll.swift"
 SHAPED="Casberi/Casberi/Screens/FeedScreen+ShapedSections.swift"
@@ -45,7 +44,7 @@ RSHELL="Casberi/Casberi/Shell/RootShell.swift"
 SURFACE="Casberi/Casberi/Shell/MainSurface.swift"
 CAL="Casberi/Casberi/Screens/WalletCalendar.swift"
 HOME_SCOPE="Casberi/Casberi/Model/HomeScope.swift"
-for f in "$WALLET" "$ROOM" "$WROOM" "$WHOME" "$WPAGES" "$TABS" "$RAIL" "$INFEED" "$FEED" "$MAKE" \
+for f in "$WALLET" "$ROOM" "$WROOM" "$WHOME" "$WPAGES" "$TABS" "$RAIL" "$INFEED" "$FEED" \
          "$SECTIONS" "$SCROLL" "$SHAPED" "$GLYPHS" "$CHROME" "$RSHELL" "$SURFACE" "$CAL" "$HOME_SCOPE"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
@@ -68,7 +67,7 @@ DELETED_FILES=(
   "Casberi/Casberi/Screens/FeedScreen+DayNeeds.swift"
   "Casberi/Casberi/Screens/DayCalendarFigure.swift"
 )
-WATCHED=("$ROOM" "$INFEED" "$FEED" "$SECTIONS" "$SCROLL" "$SHAPED" "$GLYPHS" "$CHROME" "$RSHELL" "$SURFACE" "$MAKE" "$CAL")
+WATCHED=("$ROOM" "$INFEED" "$FEED" "$SECTIONS" "$SCROLL" "$SHAPED" "$GLYPHS" "$CHROME" "$RSHELL" "$SURFACE" "$CAL")
 GONE='DayScope|dayScope|dayComingUp|ComingUpWeek|DayDated|dayDatedRow|DayCalendarFigure|dayAheadRow|dayNeedsSection|DayMakeDialog|dayMakeOpen|dayHasApp|func pickDay[(]|DayNeeds|dayNeeds|dayNeedsRows|dayNeedsKey|loadDayNeeds|dayCalendarOpen|daySelected|pickFeedDay|dayPickedSection|dayCalendarMarks|dayFeedCalendarRow|dayFeedWeekEnd|shownWeeks|dotCell|onDay|Back to today'
 day_page_gone() { # $1 a root holding the paths above; prints the breach and fails
   local root="$1" f
@@ -109,12 +108,9 @@ tabs_bare() { # $1 a root holding the files below; prints the breach and fails
   return 0
 }
 tabs_bare . || exit 1
-# Day is dated rows: nothing in its section names Needs you, and
-# its window is bounded by the cap alone.
+# The Feed's Notes section never names Needs you.
 grep -v '^[[:space:]]*//' "$INFEED" | grep -Eq 'needsYou|Needs you|needsYouGroup' \
-  && { echo "✗ Day's section draws Needs you again — it lives in its place"; exit 1; }
-grep -q 'let window = dayFeedWindow(visible)' "$INFEED" \
-  || { echo "✗ Day's window is bounded by something other than the cap again"; exit 1; }
+  && { echo "✗ the Feed's Notes section draws Needs you — it lives in its place"; exit 1; }
 # --- the Feed's Wallet section stays deleted ---------------------
 # It repeated the top of the Wallet tab's Home: Needs you, then the moves. The
 # Feed's categories leave the Wallet out, the file that drew its Needs you is
@@ -154,20 +150,10 @@ feed_wallet_gone() { # $1 a root holding the files below; prints the breach and 
   return 0
 }
 feed_wallet_gone . || exit 1
-# Every door to Day lands on its section: on the phone a door
-# naming Day is a Feed section, and Day's room on iPad and the Mac draws that
-# one section, never a page of its own.
-grep -q 'scrollSection(RoomAccounts.dayRoom, visible, nextEventID: nextEventID)' "$ROOM" \
-  || { echo "✗ Day's room on iPad and the Mac no longer draws the Feed's Day section"; exit 1; }
+# Every door to a merged room lands on its Feed section on the phone.
 grep -q 'source != CategoryFold.walletRoom && RoomAccounts.mergedRooms.contains(source)' "$HOME_SCOPE" \
   && ! grep -q 'source != RoomAccounts.dayRoom' "$HOME_SCOPE" \
-  || { echo "✗ a door naming Day no longer lands on its Feed section (HomeScope.isFeedSection)"; exit 1; }
-# Day's +: Track a subscription, in the verb's own word, raising
-# the Wallet's own tray (moved here from day-dated-selftest.sh).
-grep -q 'case .subscription: return SubscriptionWords.track' "$MAKE" \
-  || { echo "✗ Day's + lost Track a subscription, or its verb is not SubscriptionWords.track"; exit 1; }
-grep -q 'feedSheet = .subscriptionAdd' "$ROOM" \
-  || { echo "✗ Day's Track a subscription no longer raises the Wallet's own tray"; exit 1; }
+  || { echo "✗ a door naming a merged room no longer lands on its Feed section (HomeScope.isFeedSection)"; exit 1; }
 # Each place keeps its own Needs you.
 grep -q 'WorkAsk.needsYou(' "$ROOM" \
   || { echo "✗ Work's own section lost its Needs you — each place keeps its own"; exit 1; }
@@ -326,7 +312,7 @@ day_page_gone "$TMP/root" >/dev/null \
 guard_mutate "Coming up's file comes back" \
   'mkdir -p Casberi/Casberi/Screens && echo "extension FeedScreen {}" > Casberi/Casberi/Screens/FeedScreen+ComingUp.swift' || mfail=1
 guard_mutate "DayScope comes back" \
-  'echo "enum DayScope { case all, comingUp, new }" >> Casberi/Casberi/Model/DayMake.swift' || mfail=1
+  'echo "enum DayScope { case all, comingUp, new }" >> Casberi/Casberi/Screens/FeedScreen+DayInFeed.swift' || mfail=1
 guard_mutate "the gather comes back" \
   'mkdir -p Casberi/Casberi/Model && echo "enum DayNeeds {}" > Casberi/Casberi/Model/DayNeeds.swift' || mfail=1
 guard_mutate "the chrome holds Day's tile again" \

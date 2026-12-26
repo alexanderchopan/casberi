@@ -14,7 +14,7 @@ import Foundation
 /// **What it records, and where the numbers come from.** Nothing here
 /// measures anything. Every reading is handed in by an instrument that
 /// already exists and already fires once per user event:
-///   • `Launch`, `ForegroundSweep`, `AskFirstPaint`, `AskSettled` — from
+///   • `Launch`, `ForegroundSweep` — from
 ///     `AppSignposts`, at the exact `.end` of each MetricKit interval, so the
 ///     figure on the screen and the figure in Apple's histogram are the same
 ///     stopwatch. No new signpost call site (the metrics self-test's closed
@@ -51,14 +51,14 @@ enum PerfReadings {
         var ms: Double
         var at: Date
         var build: String
-        /// Free text the instrument attaches — the ask's paint channel, the
-        /// sweep's hitch count and worst slot. Never the ask itself.
+        /// Free text the instrument attaches, such as the
+        /// sweep's hitch count and worst slot.
         var note: String
     }
 
-    /// Fixed order, because the screen reads top-down as "open → sweep → ask"
+    /// Fixed order, because the screen reads top-down as "open → sweep"
     /// and a dictionary's order would shuffle it per launch.
-    static let spans = ["Launch", "LaunchStore", "ChipsWalk", "ForegroundSweep", "AskFirstPaint", "AskSettled", "SweepStalls", "MoveSend", "MoveOpen", "MoveQuote", "MovePreview", "MoveClosed", "WalletOpen", "WalletCurrent", "WalletPass"]
+    static let spans = ["Launch", "LaunchStore", "ChipsWalk", "ForegroundSweep", "SweepStalls", "MoveSend", "MoveOpen", "MoveQuote", "MovePreview", "MoveClosed", "WalletOpen", "WalletCurrent", "WalletPass"]
 
     static let storeKey = "perf.readings.v1"
     static let keepPerSpan = 20
@@ -168,8 +168,6 @@ enum PerfReadings {
         // worst launch).
         case "ChipsWalk": return "Source strip walk (off main)"
         case "ForegroundSweep": return "Foreground sweep"
-        case "AskFirstPaint": return "Ask → first paint"
-        case "AskSettled": return "Ask → settled"
         case "SweepStalls": return "Worst stall during a sweep"
         case "MoveSend": return "Move: tap → sent"
         case "MoveOpen": return "Move: tap → page drawn"

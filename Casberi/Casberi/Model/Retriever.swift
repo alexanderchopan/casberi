@@ -514,7 +514,7 @@ enum Retriever {
     }
 
     /// The words that carry no content — questions' scaffolding, command verbs,
-    /// filler. Enum-scope so `contentTerms` shares the exact set `rank` strips.
+    /// filler.
     static let stops: Set<String> = ["about", "my", "the", "a", "in", "from", "for", "of",
                                      "what", "whats", "what's", "landed", "on", "happened",
                                      "is", "are", "was", "were", "do", "does", "did", "i",
@@ -618,52 +618,6 @@ enum Retriever {
     static func coverageFactor(matched: Int, of total: Int) -> Double {
         guard total > 0 else { return 1 }
         return (Double(matched) + 0.5) / (Double(total) + 0.5)
-    }
-
-    /// The window of `body` centered on its first whole-word hit of any term —
-    /// what lets the model's per-thing snippet carry the passage that MATCHED
-    /// instead of the opening pleasantries (a long note's or fetched
-    /// article's head-300 chars rarely contain the fact the person asked for).
-    /// Nil when no term appears as a whole word, and nil when the first hit
-    /// already sits inside the head window — the caller's own head excerpt
-    /// serves both, identically and without a misleading leading ellipsis.
-    static func matchWindow(in body: String, terms: [String], radius: Int = 150) -> String? {
-        guard !terms.isEmpty, !body.isEmpty else { return nil }
-        func word(_ c: Character) -> Bool { c.isLetter || c.isNumber }
-        var earliest: Range<String.Index>?
-        for term in terms where !term.isEmpty {
-            var search = body.startIndex..<body.endIndex
-            while let r = body.range(of: term, options: .caseInsensitive, range: search) {
-                let beforeOK = r.lowerBound == body.startIndex
-                    || !word(body[body.index(before: r.lowerBound)])
-                let afterOK = r.upperBound == body.endIndex || !word(body[r.upperBound])
-                if beforeOK, afterOK {
-                    if earliest == nil || r.lowerBound < earliest!.lowerBound { earliest = r }
-                    break
-                }
-                search = r.upperBound..<body.endIndex
-            }
-        }
-        guard let hit = earliest else { return nil }
-        let start = body.index(hit.lowerBound, offsetBy: -radius, limitedBy: body.startIndex)
-            ?? body.startIndex
-        guard start > body.startIndex else { return nil }
-        let end = body.index(hit.upperBound, offsetBy: radius, limitedBy: body.endIndex)
-            ?? body.endIndex
-        var out = "…" + String(body[start..<end])
-        if end < body.endIndex { out += "…" }
-        return out
-    }
-
-    /// The query's content-bearing words — lowercased, stop-stripped, in query
-    /// order. What `matchWindow` centers a snippet on. A light mirror of
-    /// `rank`'s term prep on purpose (no source/kind/date resolution): a
-    /// snippet centered on a filter word is harmless, and one centered on
-    /// nothing falls back to the head excerpt.
-    static func contentTerms(_ query: String) -> [String] {
-        query.lowercased()
-            .components(separatedBy: CharacterSet.alphanumerics.inverted)
-            .filter { !$0.isEmpty && !Self.stops.contains($0) }
     }
 
     /// The tags that mean YOU wrote it, across every import room. `Saved`,

@@ -56,7 +56,7 @@ Every entry below is **verbatim** as it was written — nothing was summarised, 
 
 - **Secret-scan self-test (`scripts/secret-scan-selftest.py`, 2026-08-02):** the credential tripwire's fixtures — that the shipped patterns still hide a recovery phrase and still leave an ordinary shopping list alone. Reads the regexes, thresholds and BIP39 wordlist OUT of `Model/SecretScan.swift` + `Model/SecretScanWordlist.swift` (never a copy), runs 28 fixtures and a mutation pass proving each threshold is load-bearing. It MIRRORS the algorithm (Luhn, the run scan) in Python and says so in its own header — it cannot execute Swift, so it proves the patterns classify as designed, NOT that the app compiles or that its control flow matches. **The thresholds are measured, don't re-tune from intuition:** ordinary prose tops out at a 2–3 word BIP39 run, but a shopping list measured 12 consecutive wordlist words and a list of common verbs 19, so run length alone would redact people's lists; a real phrase wrapped in wallet chrome measured only 47% density, so density alone would miss it. Two rules, either sufficient, each covering the other's blind spot.
 
-- **On-device self-test (`scripts/ondevice-selftest.sh`, 2026-08-02):** the pure logic behind the on-device-intelligence pass, extracted FROM THE SHIPPED SOURCE by name (never a copy) — `EmbeddingIndex.Header`, `RelatedThings.normalizedTitle`/`canonicalLink`, `ScreenshotFacts.dates`, `ScreenshotNaming.isWeak`/`grounded` — plus drift guards for the wiring the extracted functions can't prove (does `similarity` still refuse a cross-language compare, does the naming sweep still call `grounded`) **and, since 2026-08-07, the ONE-INFERENCE-AT-A-TIME rule below**. Runs in `verify.sh`'s static head. **It is the only automated check that pass can have**: the simulator ships NO on-device language model, so every model path runs its unavailable branch there and a sim sweep exercises none of them. Mutation-tested 8 ways, each a silent-wrong-answer this catches — header size 12→8 and the language tag 8→4 bytes (which folds `zh-Hans` onto `zh-Hant`, two different models, and makes their cosines noise-scored-as-matches), a legacy vector no longer reading as English (which would invalidate every vector written before the header existed), the bare-clock rejection removed (NSDataDetector resolves "9:41" to today at 9:41, and by then it is indistinguishable from a real meeting — hence the rejection is on the MATCHED TEXT, not the resulting date), past dates accepted, the grounding rail disabled, `isWeak` no longer flagging one-word labels, and `utm_source` no longer stripped. Two harness traps already paid for: a multi-line `[...]` literal cut at the first newline yields an unterminated array whose compile error reads as an unrelated syntax problem (hence `bracket()` beside `line()`), and `swiftc` needs `-enable-bare-slash-regex` or the shipped `bareClock` literal parses as division.
+- **On-device self-test (`scripts/ondevice-selftest.sh`, 2026-08-02):** the pure logic behind the on-device-intelligence pass, extracted FROM THE SHIPPED SOURCE by name (never a copy) — `EmbeddingIndex.Header`, `RelatedThings.normalizedTitle`/`canonicalLink` — plus drift guards for the wiring the extracted functions can't prove (does `similarity` still refuse a cross-language compare) **and, since 2026-08-07, the ONE-INFERENCE-AT-A-TIME rule below**. Runs in `verify.sh`'s static head. **It is the only automated check that pass can have**: the simulator ships NO on-device language model, so every model path runs its unavailable branch there and a sim sweep exercises none of them. Mutation-tested 8 ways, each a silent-wrong-answer this catches — header size 12→8 and the language tag 8→4 bytes (which folds `zh-Hans` onto `zh-Hant`, two different models, and makes their cosines noise-scored-as-matches), a legacy vector no longer reading as English (which would invalidate every vector written before the header existed), the bare-clock rejection removed (NSDataDetector resolves "9:41" to today at 9:41, and by then it is indistinguishable from a real meeting — hence the rejection is on the MATCHED TEXT, not the resulting date), past dates accepted, the grounding rail disabled, `isWeak` no longer flagging one-word labels, and `utm_source` no longer stripped. Two harness traps already paid for: a multi-line `[...]` literal cut at the first newline yields an unterminated array whose compile error reads as an unrelated syntax problem (hence `bracket()` beside `line()`), and `swiftc` needs `-enable-bare-slash-regex` or the shipped `bareClock` literal parses as division.
 
 - **CI, at last (`.github/workflows/static-checks.yml`, 2026-08-19):** every check in `scripts/` was made mechanical because a rule had been re-broken by memory — and then the whole suite was left to be RUN by memory. There was **no CI at all**: the iOS pass ran when somebody typed `scripts/verify.sh`, and the only unattended runner was `nightly-mac`, a LaunchAgent driving a real GUI app, so a closed lid means the night is SKIPPED rather than queued. That is exactly how `api.stripe.com` shipped undisclosed in build 214 (ran two audits by hand, both green, never invoked the reach audit); this is that day's lesson as infrastructure, so nobody has to remember and a closed lid cannot skip it. **23 checks run on `ubuntu-latest` in seconds with no Xcode** — every `*-audit.py`, both `*-selftest.py`, `network-reach-audit.sh` and `catalog-sync.sh`, including the SwiftData liveness audit and the keychain policy audit. **DISCOVERED, never enumerated** (`verify-mac.sh`'s 2026-08-12 ruling): name a check `*-audit.py` and it is covered the day it lands. **SKIPPED is printed, never silent** — the two that need a macOS toolchain (`cloudkit-schema`, `localization-coverage`) name themselves and their reason, because a pass that quietly drops a check it could not run prints green over a gap. `--self-test` is required first of every discovered check, EXCEPT where there is nothing to demand it of and that has to be named rather than assumed: `catalog-sync.sh` has no `--self-test` and IGNORES the flag, exiting 0, so requiring one of it passed vacuously — a check satisfied for the wrong reason, caught before this shipped. Deliberately NO build, NO simulator and NO `swiftc` harness: a macOS runner is minutes and this is seconds, and the 51 Swift harnesses, the build, the screen sweep and the demo coverage steps stay where they already run. This is the always-on floor beneath them, not a replacement. **Proven able to fail three ways before it landed** — a real code violation, a broken check (its own self-test red), and green on a clean tree.
 
@@ -206,63 +206,10 @@ Every entry below is **verbatim** as it was written — nothing was summarised, 
 
 ## Reading-draw self-test (`scripts/reading-draw-selftest.sh`, 2026-09-08)
 
-**What it guards.** One condition — `ThingContent.kindSwitch`'s `.link` arm —
-and the rule that it asks TWO questions, not one:
-
-- **has a body** → `FeedArticleText.hasBody`, which reads nothing but
-  `enrichedText`. **Source-independent**, and that is the whole ruling.
-- **could get one** → `FeedArticleText.readableURL`, which checks
-  `FeedArticleText.sources` internally and stays two sources wide, so the
-  FETCH — and therefore `NetworkReach` — is untouched by the widening.
-
-**Why it is a separate file from `feed-reading-selftest.sh`,** which already
-guards this exact pair. That harness asserts the FETCH: one shared eligibility
-rule so neither the tap nor the background sweep downloads a podcast's audio
-enclosure to read its first 512KB as text. Every guard in it is POSITIVE
-(`readableURL` must be named here, and here, and here) and **every one of them
-is still true of the condition the sheet-words ruling replaced** — so it would have watched the
-reversion happen and printed green. What the sheet-words ruling adds is a NEGATIVE rule about a
-different question, and a lone negative buried among positives about the
-opposite question is how a rule gets deleted as a tidy-up.
-
-**The failure it exists to catch, and why it is worth a file.** Put
-`sources.contains(thing.source)` back in front of the condition and ninety-five
-seats silently stop drawing words they are still holding. There is no crash, no
-empty frame, no build error, and the answer path keeps working because the
-words are still in the store — so an ask about a saved article still answers
-correctly while the sheet shows a preview card and a door out to Safari. That
-is not a hypothetical shape: it is exactly what shipped from 2026-08-21 to
-2026-09-08, undetected for a year of the fetch's life, and it is the argument
-for pinning it rather than trusting the branch to stay split.
-
-**How it reads the source.** The `.link` arm is SLICED out of a 2,500-line view
-file — from the `} else if …FeedArticleText.` line to the next closing brace at
-the same indent — because the sheet has neighbouring branches that legitimately
-name a source (`thing.source == "GitHub"`, twice, immediately above), and a
-whole-file grep would either miss the reversion or fire on those. **A missing
-slice is a failure, not a silent pass over zero bytes** (the
-`dead-mutations-print-a-passing-line` shape). The negative guards read a
-**comment-stripped** copy: the branch's own comment says "`readableURL` checks
-`FeedArticleText.sources` internally", so a raw grep fires on the prose
-explaining the rule — the Obsidian/Cursor lesson, fifth time.
-
-**Five guards, eight mutations.** The draw names no source list (nor
-`thing.source` by another spelling); the draw is still ASKED (deleting
-`hasBody` satisfies the first guard perfectly and draws nothing); the fetch arm
-survives and `readableURL` keeps its membership; the preview card stays ABOVE
-the body (the reading rooms' rule, now reaching ninety-five more seats); and `ArticleBody`
-tests the body against BOTH `summary` and `title` before drawing it. Mutation 1
-restores the old condition verbatim. Mutation 8 is the only one that reaches
-`FeedArticleText.swift` itself — the widened draw is safe only because the
-fetch stayed narrow, so that file is copied into the mutation tree too rather
-than read from the shipped path.
-
-**What it cannot prove, stated rather than implied.** `ThingContent` is a
-SwiftUI view and cannot be compiled Foundation-only, so nothing here RUNS the
-branch — these are drift guards over source text. Whether the drawn lede reads
-as an article or as a nav scrap is a question about `LinkTitle`'s extractor
-against real pages: eleven of them were measured for an amendment to the sheet-words ruling (three
-of the five that drew anything drew chrome), and it needs the network.
+A row that holds a body draws it, whatever app it is from. `ThingContent.hasBody`
+reads nothing but `enrichedText`; the check fails when the article branch tests a
+source, draws the body above the picture, or draws the lede twice. Each guard has
+a mutation that must be caught.
 
 ## Readable-body self-test (`scripts/readable-body-selftest.sh`, 2026-09-08)
 
@@ -380,25 +327,6 @@ is clean, every other audit passed on the crashing binary, the screen sweep
 photographs a healthy app, and no simulator asks an app to terminate under a
 real CPU quota. The crash report is the instrument, and the dSYM is what made
 this one readable — an argument for keeping archives per build rather than one.
-
-### Readable-body self-test, amended (2026-09-08)
-
-The harness gained the half A.5's own harness section did not name: **which
-hosts a scrape is fair on.** The rule is a long doc comment on
-`FeedArticleText`, and a rule with no guard is a rule that gets re-broken.
-
-Read comment-stripped, because that doc names every abstention it excludes:
-`sources` must stay a NAMED list (not `allCases`, not an empty-set wildcard),
-the two abstentions (YouTube, Podcasts) must stay out of it — they
-pass the fairness rule and abstain for their own separate reason, so a
-wholesale widening must not take them by accident — and each fetched row's
-own `source` must travel into the fetch loop. That last one is a DISCLOSURE
-guard, not tidiness: the sweep used to re-find the row after the fetch and fall
-back to `"RSS"` when a heal had deleted it, which was harmless while every
-member was a feed and files a reach to somebody's saved page under a bridge
-they may not have connected once a bookmark is one (build 214). Two more
-mutations, both drift-only — the driver cannot run them, so they re-enter the
-guards rather than the binary.
 
 ## Feed-walk self-test (`scripts/feed-walk-selftest.sh`, 2026-09-08)
 
@@ -780,7 +708,7 @@ Verbatim. CLAUDE.md now carries a one-line index entry for each, pointing here.
 - **Design-template audit (scripts/ds-template-audit.py, 2026-09-13) — a plain `ProgressView()` is `DSSpinner`, the reading sheet's detents are `dsReadSheet`. The templates sweep also added `DSPushRow`/`DSChevron`/`DSMoreLink` (a row with a chevron), `DSToggleRow` (a List setting), `DSEmptyState`, and moved `Chip` to `Design/` — reach for those before drawing one by hand. **Check C (2026-09-15): a capsule drawn as the ground of other content outside `Design/` fails — a choice is `Chip`, a fact is `DSStamp`, a verb is a row (`DSDoorRow`, `DSCopyRow`, `DSPushRowTrail`); drawings standing alone (tracks, bars, ticks) are not matched, and the exemptions are a per-file ratchet.** **Check D (2026-09-28): a `Button` styled `.plain` fails, `Design/` included — a row or a word takes `RowPress`, a disc, chip, face, tile or slab takes `PressSpring`. The modifier's chain is walked back to its head, so a `ShareLink`, a `Menu`, a `Link`, a `NavigationLink` and `content.buttonStyle(.plain)` in a ViewModifier are not matched; a style handed to a container of Buttons is the stated ceiling. The dock chip, the dock folder, the face door (its tap is a `highPriorityGesture`, so a style there is dead), the tray scrim and the keypad (draws its own pressed circle) are a ratchet, `EXEMPT_PLAIN`. Its first run found 196. The sweep would have blinded `connect-shape-audit.py` check 3, which was keyed on `.plain` — that regex takes the two press styles now and a fixture proves it (the class of a rule that holds only in most places)**
 - **Feed-walk self-test (scripts/feed-walk-selftest.sh, 2026-09-08) — next/previous on EVERY room, and the walk follows the LIST you opened from. `FeedSheetRoute.thing` carries a `WalkScope` VALUE (never a `[Thing]` — corollary 4), its `id` folds the scope in, and a room whose membership no `source ==` predicate can rebuild draws NO doors** → docs/verify.md
 - **Readable-body self-test (scripts/readable-body-selftest.sh, 2026-09-08) — the page extractor, compiled at last (`ReadableParse.swift` + `Shared/ReadableBody.swift`). 6 paragraphs / 1,200 chars were the WRONG WAY ROUND: leading chrome sits in the slots a small limit spends. Now 200 / 8,000, ONE bound across app and appex; also pins WHICH HOSTS a scrape is fair on. **Paragraphs (amendment 4): the parse keeps the page's breaks and `ReadableBody.paragraphed` breaks a flat body every three sentences at DRAW time; amendment 5 walks `<h2>`/`<h3>` too, stored as `# …` lines, a heading is HELD until a paragraph follows, and `NoteSheet.blocks(headings:)` is the one marker a non-markdown body takes** → docs/verify.md
-- **Reading-draw self-test (scripts/reading-draw-selftest.sh, 2026-09-08) — the sheet's `.link` arm asks TWO questions: *has a body* draws (source-independent), *could get one* fetches (keeps its list). The reversion renders as an ordinary sheet and was invisible for a year. Since 2026-09-12, the arm resolves `LinkShape` ONCE; an article draws the ART (never the card's headline), the words, then the door (`ArticleDoor`) — and the lede once (`summaryBlock` gated on `readsAsArticle`, `ArticleBody` stands in)** → docs/verify.md
+- **Reading-draw self-test (scripts/reading-draw-selftest.sh, 2026-09-08) — the sheet's `.link` arm draws a row's body whatever app it is from. The reversion renders as an ordinary sheet and was invisible for a year. Since 2026-09-12, the arm resolves `LinkShape` ONCE; an article draws the ART (never the card's headline), the words, then the door (`ArticleDoor`) — and the lede once (`summaryBlock` gated on `readsAsArticle`, `ArticleBody` stands in)** → docs/verify.md
 - **There IS a test target, and until 2026-08-19 nothing ran it.** This line said "no test target — the GenParser tests were never persisted" and was WRONG: `Casberi/CasberiTests/GenParserTests.swift` holds eleven swift-testing cases over `GenParser`, `CasberiTests` is a real `bundle.unit-test` target in the pbxproj, and the shared scheme has a `TestAction` with two `TestableReference`s. What was missing was the RUN — `verify.sh` built the app scheme and stopped, so the tests could have rotted against any `GenParser` change with no signal anywhere, and this doc described the absence while the target sat in the tree. `verify.sh` runs `xcodebuild test -only-testing:CasberiTests` after the build now. **It is also the pass's only door to `@testable import`**, which matters more than the eleven tests do: every `swiftc` harness in `scripts/` compiles Foundation-only files against stubs BY CONSTRUCTION, so the whole SwiftData half of the tree (`Thing`, all 31 `…Source.swift` files, ~4,600 lines) is invisible to them. Anything needing a real `ModelContext` belongs in this target.
 - **Schema versioning (RULE, 2026-07-15):** `Casberi/Shared/ThingSchemaVersioning.swift` holds `ThingSchemaV1`/`ThingMigrationPlan`. A purely additive `Thing` change (new optional property, a new `@Attribute` on an existing property) needs nothing — SwiftData infers it. A BREAKING change (rename, type change, a removed property) needs a new `ThingSchemaVN` + a `.lightweight` migration stage there — CloudKit mirroring supports lightweight migration only, so a change that can't be expressed that way isn't a migration-plan problem, it's a new-field-plus-backfill problem. Skipping this on a breaking change no longer crash-loops installs (`SharedStore.containerWithFallback()` degrades to CloudKit-off, then in-memory, instead of `CasberiApp`'s old `fatalError`) — but a real migration is still the right fix; the fallback is a safety net, not a substitute.
 - **CloudKit Production is a SEPARATE ship (RULE, 2026-08-01) — see docs/cloudkit-deploy.md.** "SwiftData infers it" above is true of the STORE and says nothing about CloudKit: Development auto-creates a new field the first time a dev build syncs it, **Production never does**, and TestFlight/App Store builds mirror to Production. An undeployed field doesn't fail loudly — CoreData exports only non-nil attributes, so plain notes sync while every voice note, social post and screenshot silently fails its export forever. Nothing in the build or `verify.sh` can see this. So a new `Thing` property isn't shipped until it's in Production: update Development with `xcrun cktool import-schema`, then promote in the CloudKit Console (`cktool` refuses every production write by design). Found 20 fields behind on 2026-08-01, undetected because no shipped iOS build had the iCloud entitlement at all, so Production sync had never once run.

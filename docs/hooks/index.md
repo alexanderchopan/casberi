@@ -13,7 +13,6 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-watchlistAdd` `-watchlistProbe` `-watchToken` `-watchlistSearch` `-watchedToken` `-watchHeldSample` — the Wallet's watchlist → docs/hooks/wallet.md
 - `-delegationSheet YES|unknown|<0x…>` — with `-openRoom Wallet -openSection permissions`, raise a delegation's sheet: Revoke opens the app that set it (MetaMask, only if installed), an unknown contract says "Unknown" (NSLogs `delegationSheet:`)
 - `-subscriptionsSheet add|<name>` — with `-openRoom Wallet -openSection subscriptions` (a tile again), raise the add tray or one subscription's sheet once the tile has read (NSLogs `subscriptionsSheet:` with every item)
-- `-followingSheet add|<name>` — with `-openRoom Media|Build -openSection subscriptions|watch`, raise the Track/Watch tray or one follow's sheet. **Follow for everything, Track for subscriptions only; a follow is listed where you read it (`Model/Following.swift`, `following-selftest.sh`)** → docs/hooks/system.md
 - `-subscriptionTrack "<Name>:<price>"` — track one by hand, to drive Edit
 - `-serviceDoor "plan:<plan name>"` — with `-openRoom`, take a service door 8s after mount (`ShellChrome.open`): the other room, its Subscriptions tile, the sheet (NSLogs `serviceDoor:`)
 - **One identity per service (`Model/ServiceIdentity.swift`, `service-identity-selftest.sh`): a plan is an app by NAME; `ServiceLinks` draws the doors, no price outside the Wallet**
@@ -124,12 +123,8 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - **The Safe CO-SIGNER — a key that can sign and can never spend** (`-signerProbe`) → docs/hooks/wallet.md
 - **The signer's four doors, no funded wallet** → docs/hooks/wallet.md
 - `-wipeAccessProbe YES` — run the Data tray's Delete access and log credential counts before and after.
-- **Screenshot OCR reads STRUCTURE on iOS 26, and SEES the shot on iOS 27 (`-visionProbe YES`)** → docs/hooks/system.md
-- `-photoVerbProbe` — what a screenshot's thing sheet OFFERS, and whether each offer can LAND (2026-08-02) → docs/hooks/system.md
 - **On-device intelligence, the librarian half** (`-embeddingProbe`) → docs/hooks/system.md
-- `-relatedProbe` — what the thing sheet shows UNDER a thing: relatedKept| (the earlier copy). The embedding neighbours are NOT drawn now and are logged as a diagnostic count only → docs/hooks/system.md
 - **The sheet draws the words the app holds (`enrichedText`), never what a model wrote** → docs/specs/reading-spec.md
-- `-topicMapProbe` — the text treemap, headless (bare `YES` = Obsidian). **Photos, Files and RSS draw no figure: the newest thing leads, above the grid** → docs/hooks/rooms.md
 - `-roomInsightProbe` — what a source's room LEADS with (2026-07-31) → docs/hooks/rooms.md
 - `-stripeRoomProbe` — the room head's readings line by line (2026-08-04; one NSLog per line, the -todayProbe truncation → docs/hooks/rooms.md
 - **The note THING SHEETS, past the three anatomies** → docs/hooks/rooms.md
@@ -137,7 +132,6 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - **The onchain card head is SHARED (2026-09-20): `CardSpendRoom` serves every onchain card, drawn by one `CardSpendRoomCard(room:seat:)` behind one `FeedScreen` case `.cardSpend(_, seat:)`.** → docs/hooks/wallet.md
 - **`CardSpendSeat` is the ONE rule for which rows in a card's room are SPENDS (`-etherfiCashRoomProbe`), read by all three sources and the door under the card** → docs/hooks/wallet.md
 - **An X notice's post rides `quote`, NEVER `postText`.** Row and sheet both LEAD with `postText`, so stamping it drops the news. `SocialSheet.Shape.notice`: after the words test, before the save fallback, gated on the RECORD
-- `-feedHealthProbe` → docs/hooks/bridges.md
 - **The reading rooms, past the feed-state pass** → docs/hooks/rooms.md
 - `-for` — Stripe (2026-07-31, Model/StripeBridge.swift, Screens/StripeScreen.swift) → docs/hooks/bridges.md
 - **A connect LANDS in its room: `AccountPage` routes when its seat registers on screen, armed on the seat, never on `state` alone (adopters load `connected` late); GitHub then raises its watch tray once (`ShellChrome.connectLanding`), and Work's tiles end in a Watch verb (`WorkScope.watch`,`GitHubWatchTray`, `GitHubWatchAdd`)**

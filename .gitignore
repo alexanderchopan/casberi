@@ -41,9 +41,6 @@ design/launch-video/rec-farcaster-out/
 __pycache__/
 *.pyc
 
-# TDLib, built and cached by scripts/tdlib.sh (a symlink into ~/Library/Caches; never committed)
-Vendor/TDLib/
-
 # Your Aztec account: built and fetched by scripts/aztec-engine.sh
 Casberi/AztecEngine/
 Casberi/vendor/aztec/
@@ -75,3 +72,7 @@ docs/drafts/
 
 # A self-test's mktemp folder, left behind when its run is killed before the trap
 tools/**/.selftest.*/
+
+# TDLib went with Telegram; checkouts made before that still hold a copy, and
+# its binaries must never be committed.
+Vendor/TDLib/

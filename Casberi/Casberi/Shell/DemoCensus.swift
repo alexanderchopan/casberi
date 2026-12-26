@@ -61,8 +61,8 @@ enum DemoCensus {
     /// bespoke `FeedScreen.Shape` is judged by its own surface below and
     /// reported `skipped` here; a plain room that leads with rows is reported
     /// `empty`, and `verify.sh` decides whether that is a gap by reading
-    /// `FeedInsight.swift` itself — a source named in one of its insight
-    /// switches and still leading with rows is a gap; a source named nowhere
+    /// `ProbeHooks.roomInsightReport` itself — a source named in it and still
+    /// leading with rows is a gap; a source named nowhere
     /// leads with rows in the real app too, and the demo is faithful to that.
 
     static func run(context: ModelContext, store: BridgeStore) async {

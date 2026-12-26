@@ -20,11 +20,9 @@ struct WorkStageView: View {
     let thing: Thing
     let reading: WorkStage.Reading
     /// The clause the title actually carried, when it said more than the
-    /// status word does — PagerDuty's "Resolved after 2 hours". Passed in
+    /// status word does. Passed in
     /// rather than recomputed so the view never touches the title.
     let detail: String?
-    /// The sheet's head names the project, so the line here stands down.
-    var projectInHead = false
     /// The sheet's TITLE is the item's own name (sheet sweep, 2026-10-16), so
     /// the box does not set it again: it says the state, the amount when it
     /// is money, the project small, and when it is due.
@@ -51,8 +49,6 @@ struct WorkStageView: View {
             }
             if titleDrawn, let line {
                 projectLine(line).padding(.leading, Self.hang).padding(.top, DS.Space.s1 + 2)
-            } else if !titleDrawn, !projectInHead, let project = reading.project {
-                projectLine(project).padding(.leading, Self.hang).padding(.top, DS.Space.s1 + 2)
             }
             // Always amber (user ruling 2026-08-12: "those don't need to be
             // red tho, b/c it's not necessarily an alert for someone that is
@@ -122,7 +118,6 @@ struct WorkStageView: View {
         // A star rating arrives as five glyphs that are already the verdict,
         // so the words beside them are a caption, not a claim — one rung down.
         case .stars:  wordsHeadline(.heading24)
-        case .code:   codeHeadline
         case .words:  wordsHeadline(.heading24)
         }
     }
@@ -130,25 +125,6 @@ struct WorkStageView: View {
     private func wordsHeadline(_ style: DSTextStyle) -> some View {
         Text(verbatim: reading.subject)
             .dsText(style)
-            .foregroundStyle(DS.textPrimary)
-            .fixedSize(horizontal: false, vertical: true)
-            .textSelection(.enabled)
-    }
-
-    /// An error message IS code, and setting it in the prose face makes it
-    /// read as a sentence somebody wrote.
-    ///
-    /// `.monospaced()` over a ramp rung rather than a raw
-    /// `.system(size: 19, design: .monospaced)`: the ramp carries the Dynamic
-    /// Type scaling and the line height, and a hardcoded size is exactly the
-    /// "froze while its neighbours grew" failure `DSTextStyle` documents. One
-    /// rung down from `.heading24` because a monospaced face reads noticeably
-    /// larger at the same point size, and these are the longest headlines in
-    /// the category.
-    private var codeHeadline: some View {
-        Text(verbatim: reading.subject)
-            .dsText(.heading20)
-            .monospaced()
             .foregroundStyle(DS.textPrimary)
             .fixedSize(horizontal: false, vertical: true)
             .textSelection(.enabled)

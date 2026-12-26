@@ -1,13 +1,11 @@
 import Foundation
 
-/// The Work room's tiles: All, Coming up — every
-/// deadline from every seat, soonest first — and Watching: every repo,
-/// package, model and author you watch, with Watch something as its first
-/// row (it was the verb Watch).
+/// The Work room's tiles: All and Coming up, every
+/// deadline from every seat, soonest first.
 /// Foundation-only, its conformance beside every other in
 /// `ScopeTileGlyphs.swift`.
 enum WorkScope: String, CaseIterable, Identifiable, Hashable, Sendable {
-    case all, comingUp, watch
+    case all, comingUp
 
     var id: String { rawValue }
 
@@ -15,7 +13,6 @@ enum WorkScope: String, CaseIterable, Identifiable, Hashable, Sendable {
         switch self {
         case .all:      return String(localized: "All")
         case .comingUp: return String(localized: "Coming up")
-        case .watch:    return String(localized: "Following")
         }
     }
 
@@ -23,7 +20,6 @@ enum WorkScope: String, CaseIterable, Identifiable, Hashable, Sendable {
         switch self {
         case .all:      return String(localized: "Everything about what you build")
         case .comingUp: return String(localized: "Deadlines, soonest first")
-        case .watch:    return String(localized: "Every repo, package and model you follow")
         }
     }
 

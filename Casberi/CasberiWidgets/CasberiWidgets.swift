@@ -35,7 +35,6 @@ struct CasberiWidgets: WidgetBundle {
         NoteControl()
         #if !targetEnvironment(macCatalyst)
         VoiceRecordingActivity()
-        ImportActivity()
         MoneyActivity()
         #endif
     }

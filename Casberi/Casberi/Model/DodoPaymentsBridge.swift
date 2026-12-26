@@ -276,7 +276,7 @@ enum DodoPaymentsShape {
     static func words(_ any: Any?) -> String? {
         guard let text = (any as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
               !text.isEmpty else { return nil }
-        return GitHubEventShape.clamp(text)
+        return BodyClamp.clamp(text)
     }
 
     /// Dodo's timestamps are ISO 8601 strings, unlike Stripe's unix seconds.

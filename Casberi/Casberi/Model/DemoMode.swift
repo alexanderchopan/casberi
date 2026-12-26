@@ -137,16 +137,6 @@ enum DemoMode {
         // ask, the brief's ledger and the composer's tap counters until they
         // went with the ask (2026-10-01).
         AppVisit.seedDemo()
-        // The Tokens room's sparkline/price/percent (2026-08-11) — see
-        // `TokenPulse.seedDemo`'s own doc for why this can't just be
-        // `BridgeRefresh.refreshAllConnected` running for real. Only the
-        // FIRST seed for this demo session happens here — `pulses` is
-        // in-memory only, so every later relaunch reseeds from
-        // `BridgeRefresh`'s own gate instead (`TokenPulse.reseedDemoIfNeeded`).
-        TokenPulse.shared.seedDemo()
-        // (`PredictionPulse.seedDemo` sat here from 2026-08-12 until the
-        // Kalshi and Polymarket seats left the catalog, 2026-09-06.)
-
         NSLog("[Casberi] demoMode: began")
     }
 
@@ -438,7 +428,6 @@ enum DemoMode {
         // The mirror of `begin`'s away-window seed.
         AppVisit.forgetDemo()
         ContactLinksStore.shared.forgetDemo()
-        TokenPulse.shared.teardownDemo(DemoSeedAll.tokenSeeds.indices.map { "demo:token:\($0)" })
 
         NSLog("[Casberi] demoMode: exited, %d rows removed", rows)
     }

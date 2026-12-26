@@ -39,7 +39,7 @@ struct WatchFace: View {
             }
             if symbol == nil, !dead, let url {
                 RemoteThumb(urlString: url, size: onWhite ? size * 0.72 : size,
-                            fallback: TokenWatch.source, circular: !onWhite,
+                            fallback: "", circular: !onWhite,
                             onFailed: { dead = true })
                     .onChange(of: url) { _, _ in dead = false }
             }

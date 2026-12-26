@@ -687,7 +687,6 @@ Widgets keep their own `widget*` rungs. Each tile heads with its name alone in p
 | A step in a process | `DSStepRow` + `DSStepMark` |
 | A screen's name | `DSRoomTitleRow` |
 | A section | `heading24` at the left edge, no glyph |
-| A sheet's top | `DSSheetHead` |
 | A tray | `DSTray(title:height:)` |
 | Reading a thing | `dsReadSheet(detent:)` |
 | A web page | `DSWebSheet` |

@@ -130,12 +130,6 @@ enum AskModel {
     /// on.
     static var usesCloud: Bool { enabled && entitled && cloudAvailable }
 
-    /// What answered the LAST ask-path turn — set by the session's caller once
-    /// it knows, read by the composer when the answer settles.
-    @MainActor private(set) static var lastAnsweredInCloud = false
-
-    @MainActor static func markAnswered(cloud: Bool) { lastAnsweredInCloud = cloud }
-
     #if DEBUG
     /// `-appleIntelligenceProbe` (RootShell): what this device says, and one
     /// call made straight to Private Cloud Compute. Lines, never a value from

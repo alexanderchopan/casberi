@@ -36,7 +36,7 @@ third copy is the drift this file exists to stop.
 
   • It cannot tell an object from a qualifier. A bridge that joins the two
     the wrong way round ("Opened — Fix login") passes here and is wrong on
-    screen; the harnesses that pin a bridge's title (`github-event-selftest`,
+    screen; the harnesses that pin a bridge's title (`polar-selftest`,
     `appstoreconnect-selftest`) are where the ORDER is
     held.
   • It reads string literals only. A title built from a joined array

@@ -50,29 +50,14 @@ guard "the foreground sweep opens a pass" \
 # The heavy post-271 sweeps, each named. A slot that quietly loses its timer
 # does not fail a build and does not fail any other check — it just stops
 # appearing in the report, which reads as "that one is fine now".
-for label in feeds.articleText links.heal; do
+for label in links.heal; do
   guard "slot instrumented: $label" \
     "Casberi/Casberi/Model/BridgeRefresh.swift" "sweepTimed\\(\"$label\"\\)"
 done
-# The tagging hop is the fix the report exists to certify. If `terms(in:)` ever
-# goes back on the main actor the numbers stay green and the app stutters again.
-guard "topic extraction hops off the main actor" \
-  "Casberi/Casberi/Model/ScreenshotTopics.swift" 'Task\.detached\(priority: \.utility\)'
-# Anchored on the HOP, not on which field is read (2026-08-06): this guard
-# names `extract` because going back on-actor is the regression it exists to
-# catch, and it read `rows.map(\.content)` only because every room's text
-# happened to live on `content` when it was written. Obsidian's does not — a
-# vault note keeps its words on `enrichedText` — so pinning the argument made
-# this fail for a change it has no opinion about. WHICH text each room reads is
-# `scripts/obsidian-selftest.sh`'s guard, where it belongs.
-guard "the topics sweep uses it" \
-  "Casberi/Casberi/Model/ScreenshotTopics.swift" 'await extract\(rows\.map\('
-guard "the restamp repair uses it" \
-  "Casberi/Casberi/Model/ScreenshotTopics.swift" 'await extract\(texts, includeDomains:'
-# The SECOND off-main hop (2026-08-06): `VerbDetection`'s three scans, which a
+# The off-main hop: `VerbDetection`'s three scans, which a
 # device profile put at ~21% of busy main-thread time in the render path and
-# which then ran 150 rows deep on every foreground. Same silent-regression
-# shape as the tagger — put back on main and every number here stays green.
+# which then ran 150 rows deep on every foreground. A silent regression:
+# put back on main and every number here stays green.
 guard "verb detection hops off the main actor" \
   "Casberi/Casberi/Model/Verbs.swift" 'nonisolated static func detect\(_ inputs: \[Input\]\) async'
 guard "the detect hop is detached" \

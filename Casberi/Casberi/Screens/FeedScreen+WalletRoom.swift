@@ -2768,9 +2768,6 @@ extension FeedScreen {
                                let position = portfolioUnhidden?.positions.first(where: { $0.symbol == symbol }) {
                                 walletOpenToken(position)
                             } else if let route = TokenQuickRoute.from(sentinel: name) {
-                                if let thing = route.watchedThing(in: modelContext) {
-                                    openThing(thing)
-                                } else {
                                     // The combined map merges wallets, so a
                                     // cell tapped there carries the "held in"
                                     // breakdown with it — the fact
@@ -2778,7 +2775,6 @@ extension FeedScreen {
                                     // never merging in the first place.
                                     feedSheet = .token(route.withHolders(
                                         portfolio?.holders(forSymbol: route.symbol ?? "") ?? []))
-                                }
                             } else if name.hasPrefix("@wallet") {
                                 route.pushBridge(.wallet)
                             }

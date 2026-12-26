@@ -31,7 +31,6 @@ See [`Vendor/README.md`](../Vendor/README.md) for how to check each.
 
 | Piece | Version | Source | Licence | Used for |
 | --- | --- | --- | --- | --- |
-| TDLib | commit `4c6377aa` | `tdlib/td`, built by `scripts/tdlib.sh` | Boost Software License 1.0 | Telegram messages. |
 | Barretenberg | v6.0.0 static libraries | `AztecProtocol/aztec-packages` release, fetched by `scripts/aztec-engine.sh` | Apache 2.0 | Aztec's prover. |
 
 ## JavaScript engines

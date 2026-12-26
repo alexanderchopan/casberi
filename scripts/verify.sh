@@ -177,9 +177,6 @@ fi
 # Reaped with the Mac leg below, or an audit failing at second 30 leaves an
 # orphan xcodebuild churning behind a finished pass (which reads as a hang —
 # `verify-mac.sh`'s own 2026-08-02 lesson about a run that looks silent).
-# TDLib is built once into a Mac-wide cache and linked, never
-# committed; a no-op once it is here.
-"$ROOT/scripts/tdlib.sh"
 BUILDPID=""
 BUILDLOG="$OUT/ios-build.log"
 "$ROOT/scripts/xcb.sh" -project "$ROOT/Casberi/Casberi.xcodeproj" -scheme Casberi \
@@ -673,20 +670,6 @@ python3 "$ROOT/scripts/demo-picture-audit.py" --self-test >/dev/null \
 python3 "$ROOT/scripts/demo-picture-audit.py" \
   || fail "the demo's pictures and their table disagree — see the output above"
 print -P "%F{green}✓ demo-picture audit%f"
-
-# The screenshot VISION pass. On iOS 27 the naming and facts passes
-# hand the model the shot itself beside its OCR text. No simulator has the
-# on-device model, so this is the only check on its shape: the picture is gated
-# on iOS 27 AND an Apple Intelligence device, the text-only branch survives for
-# every older phone, `grounded` still rejects words the OCR text lacks, the
-# keyed librarian is never handed the picture, and the loader takes a ref, never
-# a `Thing` (docs/liveness.md).
-step "Screenshot-vision audit"
-python3 "$ROOT/scripts/screenshot-vision-audit.py" --self-test >/dev/null \
-  || fail "the screenshot-vision audit's own self-test failed — the check is broken, not the code"
-python3 "$ROOT/scripts/screenshot-vision-audit.py" \
-  || fail "the screenshot vision pass lost a gate, its text branch or its honesty rail — see the output above"
-print -P "%F{green}✓ screenshot-vision audit%f"
 
 # The app icon's three luminosity variants (amended: the
 # light PNG is now the dark art ON PURPOSE, the black tile in every appearance,
@@ -1798,9 +1781,6 @@ harness "X pure-logic self-test" "X pure-logic self-test" "scripts/x-selftest.sh
 # yourself, Instagram's microseconds date a chat decades away, a second read
 # doubles a transcript — each renders as an ordinary row. Also holds the
 # switches, the no-mark-read rule and the probes' no-words rule.
-# Telegram's chats through TDLib: a login code from the service
-# account lands in the corpus, a channel or a bot reads as somebody you talk
-# to, a service line lands as a message. Also the switch and no-write rules.
 # Privy Home — an email account read as a wallet, a "deprecated"
 # refresh token stored, a millisecond date in the year 57000, and every empty
 # wallet re-read each pass on the shared Zerion allowance.
@@ -2067,19 +2047,6 @@ harness "Tray search self-test" "tray search" "scripts/tray-search-selftest.sh" 
 # The Social room's faces, one per person across networks: joined
 # only by the Addresses index, never by a handle or a display name.
 
-# An event's enrichment (`Model/EventDetails.swift`, 2026-08-14) — which link
-# in an invite is the way to JOIN the call, and how a collapsed series says it
-# repeats. UNTESTABLE ANY OTHER WAY: every input is a real invite, and the
-# simulator's calendar cannot be seeded with one (`EKParticipant` is read-only
-# and has no initializer), so no sweep and no launch-arg hook touches a line of
-# it. It carries this pass's only host allowlist applied to text a STRANGER
-# wrote — a join link is dug out of the invite BODY and becomes a one-tap disc
-# — so a `contains` in place of a label-boundary match hands that disc to
-# `zoom.us.attacker.example`. The rest are silent wrong answers that render
-# perfectly: a Teams "Join" opening the settings page, a Meet link filed as a
-# location running a Maps SEARCH for a URL, and "Every Tuesday" on a rule that
-# means every OTHER Tuesday.
-harness "Calendar self-test" "calendar self-test" "scripts/calendar-selftest.sh" "the calendar self-test failed — run scripts/calendar-selftest.sh"
 
 # `MailMIME.attachmentNames` (2026-08-14) — the names of what somebody emailed
 # you, read out of bytes THEY wrote. Every header it parses is attacker-
@@ -2231,35 +2198,10 @@ harness "Protocol-mark self-test" "protocol mark" "scripts/protocol-mark-selftes
 # and nothing here could see it, because on the simulator a picked folder is
 # usually in-sandbox and needs no scope at all.
 
-# The reading rooms, past the first pass (2026-08-23). Every failure it catches
-# renders as a perfectly ordinary room and none is visible to a build: a health
-# line that names one feed and prints ANOTHER feed's reason; a line drawn for a
-# follow whose feed URL was never resolved, i.e. the app reporting a failure it
-# has never once observed; a count of the feeds you FOLLOW where the count of
-# broken ones belonged; and — the expensive one — a tap fetching a podcast's
-# audio enclosure to read its first 512KB as text, which is why the sweep's
-# eligibility rule and the tap's are one extracted function whose sharing this
-# guards. Its drift half covers what the pure file cannot: that the tap does
-# not consult the background ledger and does write it, that the board carries
-# the FIELD it ranked (RSS picks between two boards at runtime, so a scope
-# assuming one narrows to nothing on the corpora that took the other), that the
-# rows narrow while the BOARD does not — a board recomputed over one publisher
-# is one bar naming the choice you already made, with no way back — and that
-# reading aloud never reaches the network.
-harness "Feed-reading pure-logic self-test" "feed-reading self-test" "scripts/feed-reading-selftest.sh" "the feed-reading self-test failed — run scripts/feed-reading-selftest.sh"
 
-# The draw condition, and only it (pass 1, 2026-09-08). Separate from
-# the harness above on purpose: that one guards the FETCH — one shared
-# eligibility rule so neither the tap nor the sweep downloads a podcast's audio
-# file to read as text — and every guard in it is POSITIVE, i.e. still true of
-# the condition this pass replaced. What this adds is a NEGATIVE rule about a
-# different question ("has a body" may not consult a source list), and a lone
-# negative buried among positives about the opposite question is how a rule
-# gets deleted as a tidy-up. The reversion it catches renders as a perfectly
-# ordinary sheet: put `sources.contains(thing.source)` back in front and
-# ninety-five seats silently stop drawing words they are still holding — no
-# crash, no empty frame, no build error, and the ask keeps working because the
-# words are still in the store. That bug was invisible for exactly one year.
+# The draw condition: a row that has a body draws it, whatever app it is from.
+# A source test put back in front renders as a perfectly ordinary sheet while
+# the words sit in the store unseen.
 harness "Reading-draw self-test" "reading-draw self-test" "scripts/reading-draw-selftest.sh" "the reading-draw self-test failed — run scripts/reading-draw-selftest.sh"
 
 # The extractor itself (pass 5, 2026-09-08). `ReadableParse` was
@@ -2307,24 +2249,6 @@ harness "Feed-walk self-test" "feed-walk self-test" "scripts/feed-walk-selftest.
 # the wrong rows paints a plausible feed about somebody else. It also guards the
 # one rule that is counter-intuitive: a notification's face is the REPOSITORY's
 # owner, so it may never answer "whose is this".
-# The GitHub person watch. What a pasted string ADDRESSES, which no
-# build and no screen sweep can see and which fails as a watch that looks like
-# it worked: a repo URL read as its owner watches somebody nobody asked for, a
-# loosely-matched host trusts a spoof, and an unvalidated login goes straight
-# into `/users/<login>/events`. It also guards the two ref prefixes staying
-# distinct — `watchedRepos` and `watchedPeople` scan the same rows — and
-# `activityLogins`, whose two directions are each a silent failure: drop your
-# own account unconditionally and watching yourself reads nothing forever;
-# never drop it and one endpoint is read twice every sweep.
-# What a GitHub EVENTS row says. `GitHubFeeds.swift` touches `Thing`
-# and no harness can compile it, which is how "Opened a pull request in
-# owner/repo" — no title, no body, a door to the repo's README — shipped
-# unproven for two months while the payload carried all three. Every failure
-# here renders: a merged PR worded Closed, a door falling back to the repo, a
-# branch counted instead of named, an empty body as a blank block. It also
-# pins the feed builder to ONE wording and ONE body ceiling, and the
-# notification body read to its cap and to GitHub's own host.
-harness "GitHub event-shape pure-logic self-test" "github-event self-test" "scripts/github-event-selftest.sh" "the GitHub event-shape self-test failed — run scripts/github-event-selftest.sh"
 # The pushes GitHub's events feed has not listed (2026-12-08: 14 hours behind
 # on pushes, measured). A gap never read, a push landed twice, or a read past
 # what the feed vouches for all render as an ordinary room.
@@ -2660,11 +2584,6 @@ harness "Followed-since self-test" "followed-since" "scripts/followed-since-self
 # known by its own registrable domain only. Every failure is a wrong door:
 # "Apple Store" opening Apple Music, a provider's domain naming the seat.
 harness "Service identity pure-logic self-test" "service identity" "scripts/service-identity-selftest.sh" "the service identity self-test failed — run scripts/service-identity-selftest.sh"
-# What you follow, listed where you read it: whose row is which
-# follow's, the thirty-day figure, the cadence, the feed's site and
-# its plan. Every failure is an ordinary list: a YouTube row under the RSS feed
-# of the same name, a year counted as a month.
-harness "Following pure-logic self-test" "following" "scripts/following-selftest.sh" "the following self-test failed — run scripts/following-selftest.sh"
 
 # Send to a payment-app handle: which apps a typed $ or @ means,
 # the handle as Peer keeps it, the wait as a fact, dollars to USDC units, and
@@ -3109,35 +3028,6 @@ step "Design-motion audit"
 python3 "$ROOT/scripts/design-motion-audit.py" >/dev/null \
   || fail "the design-motion audit failed — run python3 scripts/design-motion-audit.py"
 print -P "%F{green}✓ design-motion audit%f"
-
-# A SHEET'S HEAD MUST NOT REPEAT ITS TRAY'S TITLE (2026-08-31).
-# Mechanical because memory lost FOUR TIMES in one afternoon, across two
-# products: two devnet key sheets each passed the byte-identical expression
-# to `DSTray(title:)` and `DSSheetHead(title:)`, a create sheet said its noun
-# in three tiers, and a third key sheet said it reordered. The cost is never cosmetic — the head is `heading24` under a
-# `heading40` saying the same thing, so whatever the sheet exists to show is
-# pushed down, and in two of the four it was pushed below the fold.
-#
-# Two objective checks (one expression used twice; one literal reachable from
-# both) with a stated ceiling — it cannot catch a paraphrase, and its own
-# self-test asserts that so the gap can never read as coverage. Mutation-proven
-# against the real tree: restoring either shipped fault turns it red.
-#
-# **THREE since 2026-09-02**, and the third exists because the paragraph above
-# went stale: "the head is `heading24` under a `heading40`" was the shape once
-# described and a later pass ended, raising the head to the tray's own rung on
-# reasoning that is right for a head standing alone and false inside a tray.
-# Five of the six heads in the app are inside one, so five sheets drew two
-# heads — 120pt of headline before the first fact, which sliced the create
-# sheet's address under its pinned action. Check C is the RUNG rather than the
-# words: `DSTray` declares it has spent the head rung, `DSSheetHead` steps down
-# when it reads that, and no caller can get it wrong.
-step "Sheet-title audit"
-python3 "$ROOT/scripts/sheet-title-audit.py" --self-test >/dev/null \
-  || fail "the sheet-title audit's own self-test failed — the check is broken, not the code"
-python3 "$ROOT/scripts/sheet-title-audit.py" \
-  || fail "a sheet head repeats its tray's title — see the output above"
-print -P "%F{green}✓ sheet-title audit%f"
 
 # The pointer vocabulary (2026-08-17). Three failures, each invisible from a
 # build AND from a screenshot — the second half matters here, because a
@@ -4093,19 +3983,14 @@ else
   print -P "%F{cyan}Demo census ($CENSUS_ROWS surfaces):%f"
   grep -o "demoCensus: begin.*" "$CENSUS_LOG" | head -1 || true
   # A PLAIN room that leads with rows is a gap only if the app defines an
-  # insight for that source — the sources named in `FeedInsight.swift`'s own
-  # switches (`case "Steam":`) and the head map `roomInsightReport` carries
-  # (`source == "Stripe"`). A source named in neither leads with rows in the
+  # head for that source: the map `roomInsightReport` carries
+  # (`source == "Stripe"`). A source it does not name leads with rows in the
   # real app too, so the demo is faithful and the row is INFO, not a failure.
-  # Derived from the two files each run, never a hand list.
+  # Derived from the file each run, never a hand list.
   INSIGHT_NAMED=$(python3 - "$ROOT" <<'PY'
 import re, sys, pathlib
 root = pathlib.Path(sys.argv[1]) / "Casberi/Casberi"
 names = set()
-fi = (root / "Model/FeedInsight.swift").read_text()
-names |= set(re.findall(r'case\s+((?:"[^"]+"\s*,\s*)*"[^"]+")\s*:', fi) and
-             [n for grp in re.findall(r'case\s+((?:"[^"]+"\s*,\s*)*"[^"]+")\s*:', fi)
-              for n in re.findall(r'"([^"]+)"', grp)])
 ph = (root / "Shell/ProbeHooks.swift").read_text()
 start = ph.find("static func roomInsightReport(")
 names |= set(re.findall(r'source == "([^"]+)"', ph[start:start + 40000]))

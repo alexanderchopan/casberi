@@ -120,7 +120,7 @@ done
 # nonsense is worse than absence here, because the whole point of this feature
 # is a number somebody will trust without being able to check it.
 SP_STRIPPED=$(sed 's://.*::' "$SIGNPOSTS")
-for span in Launch ForegroundSweep AskSettled AskFirstPaint; do
+for span in Launch ForegroundSweep; do
   begins=$(echo "$SP_STRIPPED" | grep -c "mxSignpost(.begin, log: log, name: \"$span\")" || true)
   ends=$(echo "$SP_STRIPPED" | grep -c "mxSignpost(.end, log: log, name: \"$span\")" || true)
   [[ "$begins" == "1" && "$ends" == "1" ]] \
@@ -136,7 +136,7 @@ done
 # passed — found by mutation. The begin must refuse to RE-OPEN an interval
 # (`guard !x`), the end must refuse to close one never opened (`guard x`);
 # only the first prevents the overlapping-interval nonsense.
-for flag in launchOpen sweepOpen askOpen; do
+for flag in launchOpen sweepOpen; do
   echo "$SP_STRIPPED" | grep "guard !$flag else { return }" >/dev/null \
     || { echo "✗ the begin-side '$flag' guard is gone — a second begin now overlaps two"; \
          echo "  intervals on the .exclusive id, and the histogram becomes nonsense."; exit 1; }
@@ -144,9 +144,6 @@ for flag in launchOpen sweepOpen askOpen; do
     || { echo "✗ the end-side '$flag' guard is gone — an unmatched end now closes an"; \
          echo "  interval that was never opened."; exit 1; }
 done
-echo "$SP_STRIPPED" | grep "guard askPaintOpen else { return }" >/dev/null \
-  || { echo "✗ askFirstPaint lost its first-writer-wins guard — a later paint is the"; \
-       echo "  document being refined, not the wait ending (AskClock's rule)."; exit 1; }
 
 # SPARINGLY — APPLE'S OWN WORD, and the rule this repo has already paid for
 # once in the other direction (`LaunchPerf.accumulate` cost ~700ms to report
@@ -164,7 +161,7 @@ while IFS= read -r hit; do
     || { echo "✗ AppSignposts is called from $file, which is not one of the two allowed"; \
          echo "  call sites. MXSignpost snapshots process metrics on EVERY call and Apple's"; \
          echo "  own header warns in capitals against bulk use. A span belongs on a"; \
-         echo "  once-per-user-event path (launch, activation, ask) — never in a view body,"; \
+         echo "  once-per-user-event path (launch, activation) — never in a view body,"; \
          echo "  a loop, or anything per-row. If this is a new user-event span, add the file"; \
          echo "  here deliberately."; exit 1; }
 done < <(grep -rn "AppSignposts\." --include="*.swift" Casberi | grep -v "^Casberi/Casberi/Model/AppSignposts.swift")

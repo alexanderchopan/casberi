@@ -59,9 +59,6 @@ ALIASES = {
     # it Watch; it wears its own name now, so its alias is gone.)
     # (Reading's Follow wore Watch's eye until a later ruling made it the first
     # row of its Subscriptions tile, which wears its own name.)
-    # Media's Following (the case keeps its `subscriptions` name
-    # for its hooks): what you follow wears Follow's eye, as Work's does.
-    ("MediaScope", "subscriptions"): "watch",
     # The Wallet's Following is Home's Accounts list renamed —
     # the accounts you follow — so it wears the Accounts glyph it wore.
     ("WalletSection", "following"): "accounts",
@@ -285,7 +282,6 @@ extension MediaScope: DSTileScope {
     var glyph: String {
         switch self {
         case .all: return ScopeTileGlyph.all
-        case .subscriptions: return ScopeTileGlyph.watch
         }
     }
 }
@@ -327,8 +323,7 @@ MUTATIONS = [
     ("a case wears another name's constant (Privy's Apps in Frames' glyph)",
      "glyphs", "case .new: return ScopeTileGlyph.new", "case .new: return ScopeTileGlyph.home", "B"),
     ("a declared alias outlives its case",
-     "glyphs", "extension MediaScope: DSTileScope {\n    var glyph: String {\n        switch self {\n        case .all: return ScopeTileGlyph.all\n        case .subscriptions: return ScopeTileGlyph.watch\n",
-     "extension MediaScope: DSTileScope {\n    var glyph: String {\n        switch self {\n        case .all: return ScopeTileGlyph.all\n", "C"),
+     "glyphs", "        case .followedWallet: return ScopeTileGlyph.accounts\n", "", "C"),
     ("two constants share one symbol",
      "glyphs", 'static let new         = "plus"', 'static let new         = "eye"', "D"),
     ("a constant takes a dock category's symbol",

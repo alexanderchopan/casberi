@@ -7,8 +7,6 @@
 #     — rank            (the whole engine, compiled AS SHIPPED against stubs)
 #     — idfWeight       (a term's rarity weight: "Lisbon" pulls harder than "work")
 #     — coverageFactor  (a thing matching one of four query words is demoted)
-#     — matchWindow     (the model's snippet centers on the passage that MATCHED)
-#     — contentTerms    (the query's content words, sharing rank's own stop set)
 #
 # WHY A HARNESS. The complaint these changes answer — "search gives general
 # answers" — is the class that renders perfectly: a grounding set diluted by
@@ -38,9 +36,6 @@ for f in "$RETRIEVER" "$ROOTSHELL"; do
 done
 
 # --- drift guards -----------------------------------------------------------
-# Wiring facts the compiled engine can't prove about its CALLERS. A perfect
-# `matchWindow` is worthless if the snippet path never hands it the query's
-# terms — the model then reads the head-300 characters exactly as before.
 
 # The honesty rail, unchanged by this pass and easy to lose in a rescore: a
 # thing with NO keyword evidence may only answer on a STRONG semantic match.
@@ -514,49 +509,6 @@ check("strictly increasing in matched terms",
 check("zero matches keeps a sliver, not zero", Retriever.coverageFactor(matched: 0, of: 4) > 0)
 check("no terms at all is neutral", Retriever.coverageFactor(matched: 0, of: 0) == 1)
 
-print("matchWindow — the snippet carries the passage that matched")
-let pad = String(repeating: "filler words about nothing in particular here. ", count: 10) // ~470 chars
-let body = pad + "The Lisbon restaurant was Cervejaria Ramiro on Avenida Almirante Reis. " + pad
-if let w = Retriever.matchWindow(in: body, terms: ["lisbon"]) {
-    check("finds a hit past the head and carries it", w.contains("Lisbon"))
-    check("carries the surrounding fact, not just the word", w.contains("Cervejaria"))
-    check("leads with an ellipsis (it is mid-body)", w.hasPrefix("…"))
-    check("trails with an ellipsis (more text follows)", w.hasSuffix("…"))
-    check("stays within the snippet budget", w.count < 330)
-} else {
-    check("finds a hit past the head at all", false)
-}
-check("case-insensitive: LISBON still hits",
-      Retriever.matchWindow(in: body, terms: ["LISBON"])?.contains("Lisbon") == true)
-let tail = pad + "finally we booked lisbon"
-check("a hit at the end trails no ellipsis",
-      Retriever.matchWindow(in: tail, terms: ["lisbon"])?.hasSuffix("lisbon") == true)
-// Whole words only — "art" inside "restart" is not a hit (the 2026-07-10
-// substring lesson, kept at the snippet layer too). Its OWN pad, holding no
-// "art" substring anywhere: the general pad's "particular" carries one inside
-// the head window, where an early bogus hit returns nil for the WRONG reason
-// and a dropped boundary check sails through green (this harness's own first
-// mutation finding).
-let plainPad = String(repeating: "plain filler prose goes here with nothing tricky in it. ", count: 6)
-check("a substring inside another word is NOT a hit",
-      Retriever.matchWindow(in: plainPad + "we must restart the server. " + plainPad,
-                            terms: ["art"]) == nil)
-check("a hit already inside the head window → nil",
-      Retriever.matchWindow(in: "the lisbon trip " + pad + pad, terms: ["lisbon"]) == nil)
-check("no term present → nil", Retriever.matchWindow(in: body, terms: ["tokyo"]) == nil)
-check("no terms → nil",        Retriever.matchWindow(in: body, terms: []) == nil)
-check("empty body → nil",      Retriever.matchWindow(in: "", terms: ["lisbon"]) == nil)
-
-print("contentTerms — the query's content words, order kept, stops stripped")
-check("a question strips to its subject",
-      Retriever.contentTerms("What did I save about climate change?") == ["climate", "change"])
-check("the polite form strips to its one real word",
-      Retriever.contentTerms("Can you search my X stuff") == ["x"])
-check("punctuation splits, order survives",
-      Retriever.contentTerms("pasta—recipe from Lisbon!") == ["pasta", "recipe", "lisbon"])
-check("command verbs are not content",
-      Retriever.contentTerms("show me all my saved links") == ["links"])
-
 print("")
 if failures == 0 {
     print("✓ retriever self-test: all assertions passed")
@@ -638,12 +590,5 @@ mutate "coverage flattened (one word scores like four)" \
 mutate "coverage hardened into an AND (a query with one unknown word empties)" \
   'return (Double(matched) + 0.5) / (Double(total) + 0.5)' \
   'return matched == total ? 1 : 0'
-mutate "word boundary dropped in matchWindow (art matches restart)" \
-  'if beforeOK, afterOK {' 'if true {'
-mutate "head-hit no longer defers to the head excerpt" \
-  'guard start > body.startIndex else { return nil }' ''
-mutate "contentTerms keeps stop words" \
-  '!$0.isEmpty && !Self.stops.contains($0)' '!$0.isEmpty'
-
 echo ""
 echo "✓ retriever self-test: extraction, assertions and mutations all green"

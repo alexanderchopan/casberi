@@ -1,40 +1,12 @@
 import AVFoundation
-import SwiftData
 import SwiftUI
 
-/// A followed article's own words, fetched when you open it and readable
-/// aloud (2026-08-23).
-///
-/// WHY THIS VIEW EXISTS. `FeedArticleText` has read the body of RSS and
-/// Substack rows since 2026-08-06 and `ThingContentView` has drawn it since
-/// 2026-08-21 — but only for the rows the BACKGROUND sweep happened to reach.
-/// That pass takes six rows per foreground inside a thirty-day window and
-/// gives up after two failures, which is right for work nobody asked for and
-/// means that on a corpus of several feeds most stories still had no body when
-/// you opened them. The sheet then fell back to a link preview card, and the
-/// only way to read the piece was to leave for the browser — in the room whose
-/// whole promise is that what you follow is here.
-///
-/// So the tap fetches. One request, made because somebody opened the story,
-/// against a page whose headline they are already reading. See
-/// `FeedArticleText.fetchOnOpen` for which of the sweep's bounds are
-/// deliberately not applied to it and why.
-///
-/// **THE PLACEHOLDER IS NOT A SPINNER OVER NOTHING.** A fetch can take up to
-/// eight seconds, and an article that is arriving, an article that failed and
-/// a row that was never eligible all look identical if the view simply draws
-/// nothing. It says it is reading; on a miss it says nothing at all and leaves
-/// the preview card above to be the answer, because "we could not read this
-/// page" is a sentence about our scraper that the reader can do nothing with
-/// — the door out to the site is already there.
-///
-/// Mounted only from `ThingContentView`, which `ThingSheetView` alone mounts,
-/// so the appear-fetch below can never fire from a feed row scrolling past.
+/// An article's own words, when the app already holds them, readable aloud;
+/// its summary when it does not. Nothing here fetches: the feeds whose pages
+/// were read on open left with their apps, so a row has the words it landed
+/// with (a shared page's, an app's own text).
 struct ArticleBody: View {
     let thing: Thing
-    @Environment(\.modelContext) private var modelContext
-    @State private var tried = false
-    @State private var fetching = false
 
     /// CLAUDE.md corollary 5: a `View` struct storing a `Thing` guards its own
     /// body, because SwiftUI re-evaluates a leaf on the model's own
@@ -46,14 +18,11 @@ struct ArticleBody: View {
     @ViewBuilder private var liveBody: some View {
         let body = (thing.enrichedText ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         // THE DUPLICATE TEST (2026-09-08). `summaryBlock`
-        // has carried this test since it shipped; the body never needed it
-        // because the two sets could not overlap — only RSS and Substack
-        // reached here, and `readableURL` skips a row whose summary is
-        // already substance. Drawing every source that HAS words makes them
-        // overlap: a publisher whose `<description>` was the article, and an
-        // OEmbed link whose only retrieval text is its own title, would
-        // otherwise show the same paragraph twice, one row apart, at two
-        // different sizes.
+        // has carried this test since it shipped. Drawing every source that HAS
+        // words makes them overlap: a page whose `<description>` was the
+        // article, and an OEmbed link whose only retrieval text is its own
+        // title, would otherwise show the same paragraph twice, one row
+        // apart, at two different sizes.
         let dupe = body == (thing.summary ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             || body == thing.title.trimmingCharacters(in: .whitespacesAndNewlines)
         if !body.isEmpty, !dupe {
@@ -92,43 +61,15 @@ struct ArticleBody: View {
             // `summaryBlock` under an article, because a fetched body LEADS
             // with the page's description (`ReadableBody.compose`), so the
             // sheet drew the same paragraph a second time, under the piece
-            // it had just opened. With no body to draw — the fetch missed,
-            // is still running, or the body WAS the summary — the
-            // publisher's own abstract is the reading, exactly as before.
+            // it had just opened. With no body to draw, or a body that WAS the
+            // summary, the publisher's own abstract is the reading.
             let summary = (thing.summary ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             if !summary.isEmpty,
                summary != thing.title.trimmingCharacters(in: .whitespacesAndNewlines),
                summary != thing.content.trimmingCharacters(in: .whitespacesAndNewlines) {
                 ThingSummaryText(text: summary)
             }
-            if fetching {
-                Text("Reading the article…")
-                    .dsText(.body20)
-                    .foregroundStyle(DS.textSecondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, DS.Space.s4)
-                    .padding(.bottom, DS.Space.s3)
-            }
         }
-        // `.task` rather than `.onAppear`: it is cancelled with the view, so
-        // closing the sheet mid-fetch does not leave a request running against
-        // a publisher for a story nobody is looking at any more.
-        //
-        // `tried` is the once-per-mount guard. `FeedArticleText.fetchOnOpen`
-        // has its own cross-view in-flight set (two windows, one story), and
-        // this is the local half: a body evaluation is not a new intent to
-        // read.
-        Color.clear
-            .frame(height: 0)
-            .task(id: thing.id) {
-                guard !tried else { return }
-                tried = true
-                guard thing.isLive, !FeedArticleText.hasBody(thing),
-                      FeedArticleText.readableURL(for: thing) != nil else { return }
-                fetching = true
-                await FeedArticleText.fetchOnOpen(thing, context: modelContext)
-                fetching = false
-            }
     }
 }
 

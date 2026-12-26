@@ -87,8 +87,7 @@ struct BandRow: View {
     /// wide row without restating the rule — one definition, so the gate and
     /// the render can't drift into disagreeing about which rows qualify.
     static func artRidesBesideIdentity(_ thing: Thing) -> Bool {
-        guard faceSources.contains(thing.source)
-                || publisherMarkSources.contains(thing.source) else { return false }
+        guard faceSources.contains(thing.source) else { return false }
         guard let avatar = thing.authorAvatarURL, !avatar.isEmpty else { return false }
         guard let art = thing.previewImageURL, !art.isEmpty else { return false }
         return true
@@ -148,72 +147,6 @@ struct BandRow: View {
         // Which bank account the money moved in.
         case "SimpleFIN":
             return thing.authorHandle
-        // WHO WROTE IT beats where it's from in this slot (2026-08-06) — the
-        // same ruling the social rows above have kept since 2026-07-16, for
-        // the same reason. An RSS row already LEADS with the publisher's own
-        // mark (`publisherIconURL`), so naming the publisher here is the
-        // icon's word twin: true, but a second telling of a fact the row has
-        // already told. The writer is the fact the row cannot otherwise carry,
-        // and on a multi-author publication it is the only thing separating
-        // one story from the next.
-        //
-        // Safe to prefer because `postAuthor` is never the publisher wearing a
-        // different hat: `FeedParser.author` returns nil for an author that
-        // merely repeats the feed's own name (case-insensitively), which is
-        // precisely why a YouTube entry — whose `<author><name>` IS its
-        // channel — files nothing here. So this can only ever swap a duplicate
-        // for a differentiator, never a name for the same name.
-        //
-        // Falls back to the publisher, unchanged, for the feeds that name
-        // nobody (most of them) and for rows that landed before the name was
-        // captured — no row loses its label.
-        //
-        // ITS SIBLINGS JOINED 2026-08-14, and they are not new rules — they
-        // are this one, finally applied where it always belonged. Substack,
-        // Podcasts and YouTube are RSS wearing different names: the same
-        // parser, the same `<image>` element, the same `authorHandle =
-        // feedName` stamped at creation (`FeedFollowBridges`). They landed
-        // that name for the FILTER and drew it nowhere, so the app's
-        // highest-traffic reading rooms said nothing at all in this slot — a
-        // wall of headlines with no way to tell which channel, publication or
-        // show any of them came from.
-        //
-        // Each lands on a different side of the author/publisher fork above,
-        // and the fork handles them all without a case of its own: a Substack
-        // post names its writer when the publication has several, and a
-        // YouTube entry names nobody (its
-        // `<author><name>` IS the channel, so `FeedParser.author` correctly
-        // files nothing) and falls through to the channel — which is the one
-        // fact those rows cannot otherwise carry, since YouTube advertises no
-        // feed icon and its rows lead with the video's own thumbnail.
-        // Telegram: a channel post's `postAuthor` is set only
-        // when the channel FORWARDED somebody, so this correctly names the
-        // original author on a forward and the channel itself otherwise.
-        case "RSS", "Substack", "Podcasts", "YouTube", "Telegram":
-            if let author = thing.postAuthor?.trimmingCharacters(in: .whitespaces),
-               !author.isEmpty { return author }
-            let name = thing.authorHandle ?? ""; return name.isEmpty ? nil : name
-        // WHICH ONE IT IS — the container a row belongs to (2026-08-14, user
-        // ruling: "name the thing, not the class").
-        //
-        // A TikTok row's title is the caption and its handle is the creator,
-        // stamped by the faces pass (`-tiktokFaces`), so the label fills in
-        // when that runs and is simply absent until then.
-        //
-        // The rule this answers to, and the reason Spotify and Apple Music
-        // are NOT here despite stamping the same field: name a THING that has
-        // a proper name, never a class — and never a fact the row already
-        // tells. Both of those build their title as "Track — Artist", so the
-        // artist here would print it twice; Steam's title is literally "Played <game>"; an
-        // Instagram save's handle IS its title; and Twitch and Stocktwits both
-        // lead with that person's own avatar, which is the icon's word twin
-        // the RSS fork above exists to avoid. Kalshi is the class case: its
-        // category never reaches the row, and its one stored tag is
-        // "Watchlist" — on every row, which is the noise the 2026-07-23 ruling
-        // removed from this slot in the first place.
-        case "TikTok":
-            let name = thing.authorHandle?.trimmingCharacters(in: .whitespaces) ?? ""
-            return name.isEmpty ? nil : name
         // Peer rides the Wallet address (the wallet-label check above already
         // covers the >1-watched-wallet case); with just one wallet watched
         // that slot sits empty, so a single-wallet Peer row instead names the
@@ -250,59 +183,8 @@ struct BandRow: View {
     /// Unlike the @handle LABEL (redundant with one account, so it stays gated
     /// to >1), the avatar is never redundant — it's who posted.
     /// The sources whose leading slot is a FACE — drawn circular, because it's
-    /// a person. Named once: `artRidesBesideIdentity` unions it with the
-    /// publisher-mark sources below, so adding a network can't leave the two
-    /// disagreeing about whether that network's rows have an identity leader.
-    ///
-    /// STOCKTWITS AND GITHUB JOINED IN 2026-08-12, and their absence was the
-    /// same bug twice: each of those bridges stamps `authorAvatarURL` on every
-    /// row it lands — `StocktwitsBridge` from the poster, `GitHubFeeds` from
-    /// the event's own actor — and this set is the ONLY thing that lets the
-    /// leading slot draw it. So two rooms fetched a face, stored it, and
-    /// rendered the app glyph instead, which is the doc note right above:
-    /// "the avatar is never redundant — it's who posted."
-    ///
-    /// TWITCH JOINED 2026-08-14, with a bridge change beside it: the streams
-    /// payload names a channel and carries no picture of the person, so the
-    /// avatar is one batched `helix/users` read (`TwitchIngest`). A stream row
-    /// already holds its live FRAME on `previewImageURL`, so this is the
-    /// "both" pattern — the streamer's face leads, the frame rides after the
-    /// title — rather than a swap.
-    ///
-    /// X, INSTAGRAM, TIKTOK AND THREADS JOINED 2026-10-29, the same bug a
-    /// third time (user: "in the X room it shows all the posts cleanly but no
-    /// avatars of who it is from"): each live door stamps the author's or
-    /// actor's face, and the rows drew the app's glyph.
-    static let faceSources: Set<String> = [
-        "Bluesky", "Stocktwits", "GitHub", "Twitch",
-        "X", "Instagram", "TikTok", "Threads",
-    ]
-    /// The sources whose leading slot is a publisher's MARK — a logo, so a
-    /// squircle, not a circle.
-    ///
-    /// HUGGING FACE IS A MARK, NOT A FACE (2026-08-14): the name on a model
-    /// row is the org that published it — Google, Kyutai, Meta — and the hub
-    /// serves that org's logo. Drawing a company's logo in a circle would say
-    /// a person posted it, which is the same distinction the RSS entry above
-    /// already draws for a publication. A Daily Paper's `authorHandle` is a
-    /// human author's NAME with no hub account behind it, so those rows carry
-    /// no avatar and keep the glyph — correctly, since we have no picture of
-    /// them and inventing one would be the fake-status rule in the one
-    /// place it is easiest to get away with.
-    ///
-    /// THE FEED-FOLLOW ROOMS JOINED 2026-08-14 alongside a bridge change
-    /// (`FeedFollowBridges` now keeps `parsed.iconURL`): a Substack's logo, a
-    /// show's cover art. They are RSS wearing different names — the same
-    /// parser, the same `<image>`/`<icon>` element
-    /// — and their absence here was the whole reason a reading room drew
-    /// publishers while a Substack room drew four identical orange glyphs.
-    /// YouTube is IN the set but its feed advertises no icon, so its rows keep
-    /// the video thumbnail they already lead with; see `FeedFollowBridges` for
-    /// why the favicon fallback is refused there.
-    static let publisherMarkSources: Set<String> = [
-        "RSS", "Hugging Face", "Substack", "YouTube", "Podcasts",
-        "Telegram",
-    ]
+    /// a person. Named once, for `artRidesBesideIdentity` too.
+    static let faceSources: Set<String> = ["Stocktwits"]
 
     private var identityAvatarURL: String? { Self.identityAvatarURL(thing) }
 
@@ -316,20 +198,6 @@ struct BandRow: View {
     /// Activity's row leads with this face, its app on the corner.
     static func personFace(_ thing: Thing) -> String? {
         identityAvatarURL(thing)
-    }
-
-    /// An RSS row leads with its PUBLISHER's mark — Reuters, a blog — the way
-    /// a social post leads with a face: where it came from, always shown, so
-    /// one glance separates the sources in a mixed feed. The article's own
-    /// image (previewImageURL) then rides AFTER the title, the "both" pattern
-    /// posts already use. The icon URL is stamped onto authorAvatarURL at
-    /// ingest (the feed's channel logo, else the site's favicon); a squircle,
-    /// not a circle — a logo, not a face. nil (or a dead URL) keeps the RSS
-    /// glyph.
-    private var publisherIconURL: String? {
-        guard Self.publisherMarkSources.contains(thing.source),
-              let icon = thing.authorAvatarURL, !icon.isEmpty else { return nil }
-        return icon
     }
 
     /// The ref families of a protocol's own rows on the Wallet seat — a vote,
@@ -398,27 +266,12 @@ struct BandRow: View {
         return addr
     }
 
-    /// The sources whose person is NAMED but has no picture we may fetch —
-    /// they lead with an initial circle, the mail treatment below (2026-08-14).
-    ///
-    /// Slack is the case that defines the set, and it is a CONSENT limit
-    /// rather than a missing field: this bridge holds exactly one user scope,
-    /// `search:read`, which its setup screen names out loud. A profile picture
-    /// is `users:read` — a second scope, asked of everyone already connected,
-    /// to decorate a row. The message names who mentioned you; a letter in a
-    /// circle says that much honestly and costs nothing. If the scope is ever
-    /// widened for its own reasons, move "Slack" to `faceSources` and stamp
-    /// `authorAvatarURL` at ingest.
-    static let initialCircleSources: Set<String> = ["Slack"]
-
     /// A mail row's sender — email carries no avatar, so the row leads with
     /// an initial circle instead (2026-07-10; what Mail apps themselves do).
     /// New rows carry the sender in authorHandle; older rows stored it only
     /// as "From …" content, parsed here so they get their circle without a
     /// migration.
     var mailSender: String? {
-        if Self.initialCircleSources.contains(thing.source),
-           let who = thing.authorHandle, !who.isEmpty { return who }
         guard thing.kind == .mail else { return nil }
         if let from = thing.authorHandle, !from.isEmpty { return from }
         if thing.content.hasPrefix("From ") {
@@ -500,8 +353,7 @@ struct BandRow: View {
         case carried(String)
         /// An own act whose verb left the name: its glyph.
         case act(WalletActionMark.Action)
-        case publisher(String)
-        case thumb(String, perishable: Bool, circular: Bool)
+        case thumb(String)
         case screenshot
         case photoData
         /// The app glyph fallback — the one case the source badge suppresses
@@ -531,8 +383,7 @@ struct BandRow: View {
     /// icon or a circle crop says who or where, not what, and is dropped there.
     private func isPicture(_ leader: Leader) -> Bool {
         switch leader {
-        case .thumb(_, _, let circular): !circular
-        case .screenshot, .photoData: true
+        case .thumb, .screenshot, .photoData: true
         default: false
         }
     }
@@ -570,19 +421,8 @@ struct BandRow: View {
             return .wallet(addr)
         } else if let sender = mailSender, SenderInitial.letter(of: sender) != nil {
             return .initial(sender, email: thing.authorEmail)
-        } else if let publisher = publisherIconURL {
-            // Where the story is FROM leads the row; its picture rides
-            // after the title (below), like a post's attached image.
-            return .publisher(publisher)
-        } else if let image = thing.previewImageURL, !image.isEmpty,
-                  thing.source != "Twitch" || live {
-            // A token's coin logo is circular in the fat row — keep the
-            // same shape while its pulse hasn't landed yet, so the coin
-            // doesn't morph squircle→circle when the price arrives. A dead
-            // Twitch frame (stream ended, `live` false) falls through to the
-            // glyph — never a stale frame masquerading as a live one.
-            return .thumb(image, perishable: thing.source == "Twitch",
-                          circular: thing.source == TokenWatch.source)
+        } else if let image = thing.previewImageURL, !image.isEmpty {
+            return .thumb(image)
         } else if thing.kind == .screenshot, thing.sourceRef != nil {
             return .screenshot
         } else if thing.previewImageData != nil {
@@ -730,8 +570,7 @@ struct BandRow: View {
                 // the tile's size, so those rows stood twice as tall as the
                 // rest; on Activity it rides the trailing edge at the lead's.
                 RemoteThumb(urlString: art, size: DS.Mark.row,
-                            fallback: thing.source,
-                            perishable: thing.source == "Twitch")
+                            fallback: thing.source)
             } else {
             VStack(alignment: .trailing, spacing: 1) {
                 // The words' figure leads: a card's row would
@@ -817,10 +656,9 @@ struct BandRow: View {
                 DSFeedTiles {
                     if wideArt {
                         RemoteArt(urlString: art,
-                                  width: MediaShape.rowArtWidth(.still),
-                                  height: MediaShape.rowArtHeight,
-                                  fallback: thing.source,
-                                  perishable: thing.source == "Twitch")
+                                  width: 85,
+                                  height: 48,
+                                  fallback: thing.source)
                             .overlay(alignment: .bottomLeading) {
                                 if PosterFrame.isVideo(art) {
                                     VideoMark(size: 16).padding(DS.Space.s1)
@@ -828,8 +666,7 @@ struct BandRow: View {
                             }
                     } else {
                         RemoteThumb(urlString: art, size: DS.Mark.tile,
-                                    fallback: thing.source,
-                                    perishable: thing.source == "Twitch")
+                                    fallback: thing.source)
                     }
                 }
             }
@@ -886,13 +723,10 @@ struct BandRow: View {
         case .act(let act):
             WalletMarkView(mark: .kind(thing.kind, symbol: act.symbol, tint: Color(hex: act.hex)),
                            size: DS.Face.rowCircle)
-        case .publisher(let publisher):
-            RemoteThumb(urlString: publisher, size: DS.Mark.row, fallback: thing.source)
-        case .thumb(let image, let perishable, let circular):
+        case .thumb(let image):
             RemoteThumb(urlString: image,
-                        size: circular ? DS.Face.rowCircle : pictureSize,
-                        fallback: thing.source,
-                        perishable: perishable, circular: circular)
+                        size: pictureSize,
+                        fallback: thing.source)
         case .screenshot, .photoData:
             PhotoWell(thing: thing, size: pictureSize)
         case .glyph:
@@ -1104,78 +938,6 @@ enum ThingVoice {
     }
 }
 
-
-/// The fat token row (2026-07-17, approved mock; supersedes Option
-/// A's sparkline-in-the-band): the coin leads at 38pt, the name sits over
-/// "SYMBOL · $94.1B cap", and the right stack is the live price in the
-/// rounded display voice over a solid state pill. The pill carries direction
-/// alone, number-first, so color is never the only voice; no timestamp (a
-/// watchlist row's "watched N days ago" was already ruled noise, 2026-07-15).
-/// Its own struct like MusicRow/ExcerptRow — the caller (FeedScreen's
-/// shapedRow) mounts it only when a pulse EXISTS and falls back to the plain
-/// band + timestamp until one lands, so this view never fakes a price.
-struct TokenRow: View {
-    let thing: Thing
-    let pulse: TokenPulse.Pulse
-
-    /// Liveness guard (build 188 — see `ThingRowKeying.swift`). SwiftUI
-    /// re-evaluates a LEAF view's body on the model's own observation,
-    /// independent of the parent that made it, so a guard in the parent's
-    /// `ForEach` closure cannot protect a row already in the tree. The
-    /// original body moved to `liveBody`; everything it reads now sits behind
-    /// this check.
-    var body: some View {
-        if thing.isLive { liveBody }
-    }
-
-    @ViewBuilder private var liveBody: some View {
-        // ONE ANATOMY: a 36pt disc and a semibold name made the
-        // token the loudest row in any room it landed in. It keeps the one
-        // thing that is its content — the price where the time would be.
-        DSFeedRow(name: tokenName, line: DSFeed.line(vitals)) {
-            if let image = thing.previewImageURL, !image.isEmpty {
-                RemoteThumb(urlString: image, size: DS.Face.rowCircle, fallback: thing.source,
-                            circular: true)
-            } else {
-                BridgeIcon(name: thing.source, size: DS.Mark.row)
-            }
-        } trailing: {
-            VStack(alignment: .trailing, spacing: 1) {
-                Text(TokenChartStyle.priceText(pulse.price))
-                    .dsText(.price20)
-                    .foregroundStyle(DS.textPrimary)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                TokenDeltaPill(change: pulse.change24h, label: "",
-                               compact: true, solid: true)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(tokenName), \(TokenChartStyle.priceText(pulse.price)), \(TokenChartStyle.changeText(pulse.change24h))"))
-    }
-
-    /// "Solana" out of "Solana · $SOL" — via the format's one parser
-    /// (`TokensAsk.name/symbol`), never re-split here (review 2026-07-17: a
-    /// third inline parser had already drifted from the canonical one).
-    private var tokenName: String { TokensAsk.name(of: thing.title) }
-
-    /// "SOL · $94.1B cap" — the symbol plus the market size the pulse
-    /// carried. FDV stands in, labeled as FDV, when the source reported no
-    /// cap; neither reported → the symbol stands alone; no symbol either →
-    /// no line (never an invented number).
-    private var vitals: String? {
-        let parsed = TokensAsk.symbol(of: thing.title)
-        let symbol: String? = parsed == thing.title ? nil : parsed
-        let scale: String? = if let cap = pulse.marketCap {
-            "\(TokenStats.compact(cap)) cap"
-        } else if let fdv = pulse.fdv {
-            "\(TokenStats.compact(fdv)) FDV"
-        } else { nil }
-        let joined = [symbol, scale].compactMap(\.self).joined(separator: " · ")
-        return joined.isEmpty ? nil : joined
-    }
-}
 
 
 
@@ -1568,91 +1330,6 @@ struct RemoteArt: View {
     }
 }
 
-
-/// The media row (2026-07-25) — a media source's native anatomy, the
-/// same permission `MusicRow` has had since 2026-07-11: in its own room the art
-/// leads at the medium's real proportions instead of the All feed's 26pt
-/// square. A YouTube still arrives 85×48, a Steam header 103×48, a podcast
-/// cover 48×48, a Pinterest pin 32×48 — one row height, so the feed keeps a
-/// single rhythm while each medium keeps its shape.
-///
-/// The art also carries the AGE, as saturation (`MediaShape.freshness`): the
-/// top of the feed is in full color and drains as you scroll back. That's the
-/// "am I behind?" read with no digit in it, and it claims nothing the record
-/// can't support — it charts the item's own age, which the timestamp beside it
-/// already says out loud. A live row never decays.
-struct MediaRow: View {
-    let thing: Thing
-    let art: MediaShape.Art
-    /// Live RIGHT NOW, from the source's own live set — same honesty contract
-    /// as `BandRow.live`: derived from the source, never from the row's age.
-    var live: Bool = false
-
-    private var done: Bool { thing.mark == .done }
-
-    /// The channel, show, or publication — stamped into `authorHandle` at
-    /// ingest by every feed-follow bridge. Nil on a source that names nothing
-    /// there (Steam: the game IS the title), and then the row simply has no
-    /// subtitle rather than inventing one.
-    private var byline: String? {
-        guard let handle = thing.authorHandle?.trimmingCharacters(in: .whitespaces),
-              !handle.isEmpty, handle != thing.title else { return nil }
-        return handle
-    }
-
-    private var freshness: Double {
-        live ? 1 : MediaShape.freshness(of: thing.capturedAt)
-    }
-
-    /// Liveness guard (build 188 — see `ThingRowKeying.swift`). SwiftUI
-    /// re-evaluates a LEAF view's body on the model's own observation,
-    /// independent of the parent that made it, so a guard in the parent's
-    /// `ForEach` closure cannot protect a row already in the tree. The
-    /// original body moved to `liveBody`; everything it reads now sits behind
-    /// this check.
-    ///
-    /// MISSING until 2026-08-06, and the audit could not see it: check 5
-    /// clears a struct that mentions `isLive`/`.live` anywhere in its extent,
-    /// and this one's DOC COMMENT says "`BandRow.live`" — so a sentence about
-    /// another row's flag stood in for a guard on this one. Exactly the
-    /// negative-guard-reads-the-prose trap `cursor-selftest.sh` and
-    /// `obsidian-selftest.sh` both paid for; worth fixing the audit to strip
-    /// comments before matching, which is a `scripts/` change, not this file's.
-    var body: some View {
-        if thing.isLive { liveBody }
-    }
-
-    @ViewBuilder private var liveBody: some View {
-        let byline = self.byline
-        // The title's seam: "kestrel live — Factorio" is the name
-        // and the game, on the line beside the channel.
-        let seam = TitleSeam.split(thing.title)
-        // ONE ANATOMY: the mark leads, the art moves under the name
-        // at tile height and keeps its shape's aspect — a video frame cropped
-        // square would lose the frame.
-        DSFeedRow(name: seam.name, done: done, line: DSFeed.line(seam.line, byline)) {
-            BridgeIcon(name: thing.source, size: DS.Mark.row)
-        } trailing: {
-            if live { DSFeedLive() }
-        } below: {
-            if let url = thing.previewImageURL, !url.isEmpty,
-               thing.source != "Twitch" || live {
-                DSFeedTiles {
-                    RemoteArt(urlString: url,
-                              width: (MediaShape.rowArtWidth(art) * DS.Mark.tile
-                                      / MediaShape.rowArtHeight).rounded(),
-                              height: DS.Mark.tile,
-                              fallback: thing.source,
-                              perishable: thing.source == "Twitch",
-                              freshness: freshness)
-                }
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(ThingVoice.rowLabel(for: thing, title: thing.title,
-                                                project: byline, live: live))
-    }
-}
 
 /// A mail sender's initial in a colored circle (2026-07-10) — email carries
 /// no avatar, so the letter is the identity, the way Mail apps themselves
@@ -2055,33 +1732,6 @@ struct PhotoWell: View {
 
 // MARK: - ChatGPT / Claude: the earned takeaway card
 
-/// Pinned or in-motion chats earn a card — the saved synthesis line IS the
-/// content. No buttons (verbs live in the sheet and swipes).
-struct TakeawayCard: View {
-    let thing: Thing
-
-    /// Liveness guard (build 188 — see `ThingRowKeying.swift`). SwiftUI
-    /// re-evaluates a LEAF view's body on the model's own observation,
-    /// independent of the parent that made it, so a guard in the parent's
-    /// `ForEach` closure cannot protect a row already in the tree. The
-    /// original body moved to `liveBody`; everything it reads now sits behind
-    /// this check.
-    var body: some View {
-        if thing.isLive { liveBody }
-    }
-
-    @ViewBuilder private var liveBody: some View {
-        // ONE ANATOMY: the source's name was a 12pt eyebrow over a
-        // heading; the mark says the source, the title is the name.
-        DSFeedRow(name: thing.title,
-                  line: DSFeed.line(thing.content), lineLines: 3) {
-            BridgeIcon(name: thing.source, size: DS.Mark.row)
-        } trailing: {
-            EmptyView()
-        }
-    }
-}
-
 // Reminders retired their own check row (ruling 2026-07-25): the integration
 // is read-only, so a reminder renders as the plain band like everything else —
 // struck through when done, its state carried by the section it's grouped under
@@ -2434,64 +2084,3 @@ struct RowPeek: View {
 
 
 // MARK: - Markets — a company in a pack, a watched stock (2026-09-29)
-
-/// A company in a pack (`CompanyPacks`): the TokenRow anatomy with the company
-/// in the name's place — its first account's mark leads, "MSFT · $3.8T cap"
-/// is the line, the price and its day change stand where the time would. A
-/// company with no listing says n/a where the price would be and nothing
-/// else (user, 2026-09-29: "we don't need to force fit something there").
-/// Before a read lands the row shows the ticker alone — never a price it has
-/// not read.
-struct CompanyRow: View {
-    let company: CompanyPacks.Company
-    let quote: CompanyQuote?
-    /// The company's own logo, where the row has one (a watched stock).
-    var imageURL: String? = nil
-
-    var body: some View {
-        DSFeedRow(name: company.name, line: DSFeed.line(vitals)) {
-            if let imageURL, !imageURL.isEmpty {
-                RemoteThumb(urlString: imageURL, size: DS.Face.rowCircle,
-                            fallback: TokenWatch.source, circular: true)
-            } else {
-                BridgeIcon(name: company.seats.first ?? company.name, size: DS.Mark.row)
-            }
-        } trailing: {
-            if company.listing == .unlisted {
-                Text(verbatim: "n/a")
-                    .dsText(.price20)
-                    .foregroundStyle(DS.textTertiary)
-            } else if let quote {
-                VStack(alignment: .trailing, spacing: 1) {
-                    Text(TokenChartStyle.priceText(quote.price))
-                        .dsText(.price20)
-                        .foregroundStyle(DS.textPrimary)
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                    if let change = quote.change {
-                        TokenDeltaPill(change: change, label: "", compact: true, solid: true)
-                    }
-                }
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(spoken))
-    }
-
-    private var vitals: String? {
-        guard let ticker = company.listing.ticker else { return nil }
-        guard let cap = quote?.marketCap else { return ticker }
-        return "\(ticker) · \(MoneyFormat.compactUSD(cap)) cap"
-    }
-
-    private var spoken: String {
-        guard company.listing != .unlisted else {
-            return String(localized: "\(company.name), not available")
-        }
-        return [company.name, vitals,
-                quote.map { TokenChartStyle.priceText($0.price) },
-                quote?.change.map(TokenChartStyle.changeText)]
-            .compactMap(\.self).joined(separator: ", ")
-    }
-}

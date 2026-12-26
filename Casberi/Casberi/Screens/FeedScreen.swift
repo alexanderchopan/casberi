@@ -126,10 +126,7 @@ struct FeedScreen: View {
     /// WHY IT IS NOT THE 2026-08-14 RULING REVERSED. That ruling refuses a
     /// PERMANENT bound because a room head computed over a truncated slice is a
     /// claim about the whole room that isn't true — "your loudest year" over
-    /// the newest 150 posts. Nothing here is computed over the slice: the head
-    /// task declines outright while this is set (see `.task(id: headKey)`), so
-    /// the room draws no head for a few hundred milliseconds and then draws the
-    /// real one, over everything. Deferred, never truncated.
+    /// the newest 150 posts. Nothing here is computed over the slice.
     ///
     /// WHAT IT BOUNDS is only what RENDERS, and the room windows at
     /// `windowRowTarget` (30) rows anyway — so at 150 the first paint is
@@ -385,16 +382,9 @@ struct FeedScreen: View {
             // LIST must be unbounded; nothing on screen shows more than
             // `windowRowBudget` rows anyway.
             //
-            // So the two are separated: this query serves the list and is
-            // bounded, and `recomputeHeads` makes its own unbounded fetch of
-            // the whole room (see `fullRoomRows`). The head still sees every
-            // row it ever saw. What changes is that the per-body-pass read —
-            // and there are several per swipe, plus one per bridge save during
-            // a foreground burst — materialises 600 rows instead of a
-            // bulk-import room's thousands, WITH the heavy inline text this
-            // branch is obliged to carry (see the `propertiesToFetch` note
-            // above). The head's full read happens ONCE per `headKey`, inside
-            // a task, memoised in `headMemo` — not on every body evaluation.
+            // So this query is bounded: the per-body-pass read materialises 600
+            // rows instead of a bulk import's thousands, with the heavy inline
+            // text this branch must carry (see `propertiesToFetch` above).
             //
             // The honesty rule is kept by `reachedFetchCeiling`, which now covers this room
             // too: at the edge the footer says "Showing your most recent N",
@@ -541,8 +531,7 @@ struct FeedScreen: View {
     }
 
     /// **A SERVICE DOOR LANDS HERE** (`ShellChrome.serviceDoor`): a plan's
-    /// sheet in the Wallet, a follow's where it is read, asked for from the service's
-    /// other page. Keyed on `isActive` for `landSubscriptionAsk`'s reason (the
+    /// sheet in the Wallet, asked for from the service's other page. Keyed on `isActive` for `landSubscriptionAsk`'s reason (the
     /// pager mounts neighbours). The room reads its own tile's reading first
     /// when the id is not in it yet, and a door whose destination is gone, or
     /// that outlived `serviceDoorLife`, is dropped unanswered.
@@ -568,16 +557,6 @@ struct FeedScreen: View {
                 return
             }
             route = .subscription(id)
-        case .followed(let id, let room):
-            guard source == ShellChrome.roomName(room) else { return }
-            if FollowingReading.shared.item(id) == nil {
-                FollowingReading.shared.refresh(room, context: modelContext)
-            }
-            guard FollowingReading.shared.item(id) != nil else {
-                chrome.serviceDoor = nil
-                return
-            }
-            route = .following(id, room)
         }
         // The room's card lands first, or the sheet's rise is refused. The
         // door is cleared AFTER the beat: clearing changes this task's own
@@ -775,9 +754,6 @@ struct FeedScreen: View {
     /// away, stamping a junk key) — this page never sees another room's name.
     @State var newSince: Date?
     @State var visitFrozen = false
-    /// The Feed's Day section reads its own rows: the Feed's
-    /// list carries none of what is ahead, and the section is all ahead.
-    @State var dayFeedRows: [Thing] = []
     /// The apps on Home's Activity card, read in a task.
     @State var activityFaces: [String] = []
     /// The Feed's Notes section reads its own rows too: the
@@ -893,12 +869,6 @@ struct FeedScreen: View {
     private var allSnapshotTaskKey: AllSnapshotTaskKey {
         AllSnapshotTaskKey(revision: corpusRevision, bounded: rowBudget != nil)
     }
-
-    /// What this room's head draws from right now. Seeded from `headMemo` and
-    /// refreshed by the task below, so a room you have already visited paints
-    /// its head immediately and a room you have not shows none until the first
-    /// computation lands — the same nothing a head that DECLINES draws.
-    @State var heads: RoomHeads?
 
     /// Work's and Reading's object keys, by row: computed off the
     /// main actor in `.task(id: objectFoldKey)`, read by `objectFolded`.
@@ -1159,7 +1129,7 @@ struct FeedScreen: View {
         // told a first-time writer to open the catalog instead.
         if !roomHasContent
             && !Pinboard.isPinnedRoom(source) && !walletKeepsChrome && source != "All"
-            && source != RoomAccounts.dayRoom && !pinnedPage {
+            && !pinnedPage {
             AnyView(Group {
                 // An empty Home still names what stopped: an app
                 // that broke before anything landed is the likeliest reason the
@@ -1173,7 +1143,7 @@ struct FeedScreen: View {
             })
         } else if roomHasContent || Pinboard.isPinnedRoom(source)
                     || walletKeepsChrome || source == "All"
-                    || source == RoomAccounts.dayRoom || pinnedPage {
+                    || pinnedPage {
             // Derived ONCE per render and threaded into everything below
             // — the day groups, ledes, and per-row hint/next-event ids
             // all share this one filter pass instead of each re-deriving
@@ -1259,11 +1229,6 @@ struct FeedScreen: View {
             || source == "All"
             // (Markets, never replaced when it became automatic, is the Wallet's tile since
             // it began opening in place, and the Wallet keeps its chrome above.)
-            // NOR IS DAY'S ROOM ON iPAD AND THE MAC: an empty
-            // one drew "One inbox for all your apps" and Browse apps (user,
-            // 2026-10-10, on device). It draws the Feed's Day section, its
-            // week of dots empty.
-            || source == RoomAccounts.dayRoom
             || pinnedPage
     }
 
@@ -1465,12 +1430,12 @@ struct FeedScreen: View {
             // The Wallet's asks are the shell's, for its tab's
             // dot.
             .task(id: feedSectionsKey) {
-                if source == "All" { loadDayFeedRows(); loadNotesFeedRows(); loadWalletFeedRows() }
+                if source == "All" { loadNotesFeedRows(); loadWalletFeedRows() }
             }
-            // The renewals under Day's days read the Wallet's own reading,
-            // from here, since the Feed may open before the Wallet has (the strip that carried this task is gone).
+            // Subscriptions' own reading, from here, since the Feed may open
+            // before the Wallet has.
             .task(id: walletSubscriptionsKey) {
-                if source == "All" || source == RoomAccounts.dayRoom {
+                if source == "All" {
                     await SubscriptionsReading.shared.refresh(modelContext, key: walletSubscriptionsKey)
                 }
             }
@@ -1566,9 +1531,8 @@ struct FeedScreen: View {
         // bridge burst fires. The room's contents are ONE value now: bound here,
         // handed to the body that draws it and to the key that animates it.
         //
-        // `roomHead` deliberately takes nothing — it reads neither `visible` nor
-        // `things` (its heads are computed in `.task(id: headKey)` and memoised,
-        // PERF 2026-08-21), which is what makes one binding enough.
+        // `roomHead` deliberately takes nothing: it reads neither `visible`
+        // nor `things`, which is what makes one binding enough.
         let rows = visible
         return AnyView(List {
             // THE ROOM NAMES ITSELF: its category's name in pink,
@@ -1712,7 +1676,7 @@ struct FeedScreen: View {
         // the trade — a slightly long band row against a picture wall that
         // actually fills the window. Everything else keeps `.reading`, and no
         // paragraph in this app gets wider.
-        .dsAdaptiveContentWidth(shape.widensForPictures ? .wide : .reading))
+        .dsAdaptiveContentWidth(.reading))
     }
 
     /// The room's loads and snapshots (`.task`s) and its row metrics.
@@ -1946,34 +1910,11 @@ struct FeedScreen: View {
             fetch.fetchLimit = Self.sourceRoomFetchLimit
             sourceRoomFallbackSnapshot = try? modelContext.fetch(fetch)
         }
-        // THE HEAD IS COMPUTED HERE, NOT IN THE BODY (PERF 2026-08-21).
-        //
-        // It used to be derived inline in `shapedSections`, which means once per
-        // body evaluation, over the room's whole contents. A swipe is a remount
-        // (`.id(filter.source)`), so every room change paid that from
-        // zero, several times, on the main actor, in the frames the slide
-        // animation needed — the reported "lag swiping between screens".
-        //
-        // Seeded from the memo FIRST so a room you have visited paints its head
-        // immediately: the recompute below then either agrees with it or
-        // corrects it within the same frame batch, and a room you have never
-        // visited simply has no head until it lands, which is the same nothing
-        // a head that declines already draws.
-        .task(id: headKey) {
-            if heads == nil {
-                heads = Self.headMemo[headIdentity]
-                SwipeClock.mark("mount", detail: heads == nil ? "memo=miss" : "memo=hit")
-                chrome.roomMounts &+= 1
-            }
-            // NEVER over a truncated room. `rowBudget` is the swipe's transient
-            // bound (see `MainSurface.swipeRowBudget`) — a head composed from
-            // the newest 150 rows and presented as the room's own reading is
-            // the fake status this file's 2026-08-14 note refuses a
-            // permanent `fetchLimit` over. The budget clears within a few
-            // hundred ms and `headKey` moves with it, so the real computation
-            // follows on its own.
-            guard rowBudget == nil else { return }
-            recomputeHeads()
+        // The room's body has run: the signal a category tap waits on
+        // (`ShellChrome.roomMounts`).
+        .task {
+            SwipeClock.mark("mount")
+            chrome.roomMounts &+= 1
         }
         // One row per object in Work and Reading: the keys read
         // the rows' links, a heavy column, so they are read once per corpus

@@ -2,33 +2,14 @@
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # room-perf-selftest.sh — the 2026-08-21 perf pass's invariants, as checks.
 #
-# Two costs were removed from paths a person feels, and BOTH removals are
-# correct only while a condition holds that no compiler and no existing audit
-# can see. That is what this file is for.
+# THE SWIPE BOUNDS THE INCOMING QUERY (`FeedScreen.rowBudget` /
+# `MainSurface.swipeRowBudget`), and a source room carries a permanent ceiling.
+# Both are correct only while conditions hold that no compiler and no other
+# audit can see: the bound is lifted, nothing expensive runs under it, and the
+# list never draws its bound as the end of the corpus. (The memoised room head
+# this file also guarded went with the reading rooms it summed up.)
 #
-#   A. THE ROOM HEAD IS MEMOISED (`FeedScreen.headMemo` / `heads` / the
-#      `.task(id: headKey)`). The head chain used to be derived inline in
-#      `shapedSections`, i.e. once per body evaluation over the room's whole
-#      contents — and since the swipe ruling made a room change a REMOUNT, every swipe paid
-#      it from zero inside the slide's own frames.
-#
-#      The condition: nothing in `RoomHeads` may hold a `Thing`. A cached model
-#      reference outliving the mount is the SwiftData liveness class this repo
-#      has six corollaries for, arriving by a seventh route none of them covers
-#      — and it would render perfectly right up until the heal pass that deletes
-#      under it.
-#
-#   B. THE SWIPE BOUNDS THE INCOMING QUERY (`FeedScreen.rowBudget` /
-#      `MainSurface.swipeRowBudget`). A source room's query is deliberately
-#      unbounded (the 2026-08-14 ruling: a head must see the room's full span,
-#      so a permanent `fetchLimit` was written there and taken back OUT).
-#
-#      The condition: the head must never be computed while the bound is set.
-#      Break it and the room draws "your loudest year" over the newest 150
-#      posts — a fake status the 2026-08-14 ruling refuses, reintroduced
-#      by the very change that was careful not to.
-#
-# Both failures are INVISIBLE to everything else: the build is green,
+# A failure is INVISIBLE to everything else: the build is green,
 # every static audit is green, the screen renders, and the number — or the
 # frame rate — is simply wrong.
 #
@@ -65,7 +46,6 @@ SIGNAL="${ROOM_PERF_SIGNAL:-Casberi/Casberi/Model/CorpusSignal.swift}"
 CLOCK="${ROOM_PERF_CLOCK:-Casberi/Casberi/Shell/SwipeClock.swift}"
 ROOT="${ROOM_PERF_ROOT:-Casberi/Casberi/Shell/RootShell.swift}"
 CHROME="${ROOM_PERF_CHROME:-Casberi/Casberi/Shell/ShellChrome.swift}"
-CHIPS="${ROOM_PERF_CHIPS:-Casberi/Casberi/Shell/SourceChips.swift}"
 GATE="${ROOM_PERF_GATE:-Casberi/Casberi/Model/GestureGate.swift}"
 
 fails=0
@@ -125,176 +105,22 @@ checkm() {  # checkm <description> <file> <perl-regex> <expect: yes|no>
 
 print -r -- "room-perf-selftest"
 
-# ---------------------------------------------------------------- A: the memo
-
-# A1. The cache exists and survives the mount. `@State` would be destroyed by
-#     the very remount this exists to make cheap, so `static` is the invariant,
-#     not a style choice.
-check "headMemo is static (survives the room remount)" \
-      "$FEED" 'static var headMemo' yes
-
-# A2. NOTHING IN THE CACHE HOLDS A MODEL. The struct's own fields are the whole
-#     surface here, so they are checked by name rather than by a blanket grep:
-#     a new field is exactly what this guard is for.
 FEED_STRIPPED="$(strip_comments "$FEED")"
 MAIN_STRIPPED="$(strip_comments "$MAIN")"
 
-head_fields="$(perl -0777 -ne 'print $1 if /struct RoomHeads \{(.*?)\n    \}/s' "$FEED_STRIPPED")"
-if [[ -z "$head_fields" ]]; then
-  fail "RoomHeads not found (did it move or get renamed?)"
-elif print -r -- "$head_fields" | grep -Eq '\bThing\b'; then
-  fail "RoomHeads holds a Thing — a cached model reference outlives its mount"
-else
-  ok "RoomHeads holds no Thing"
-fi
-
-# A3. `liveStream` and `anniversary` stay COMPUTED, never cached — they are the
-#     two head candidates that do hold a `Thing`, which is why the gates had to
-#     stay in the body when everything else moved out.
-check "liveStream still derived in the body" \
-      "$FEED" 'let liveStream = visible\.first' yes
-check "anniversary still derived in the body" \
-      "$FEED" 'let anniversary: OnThisDay\.Echo\? = liveStream == nil' yes
-
-# A4. The head is READ from the cache in `shapedSections`, not recomputed there.
-#     This is the cost removal itself; without it the memo is dead weight and
-#     every swipe pays exactly what it paid before, with a cache beside it
-#     saying otherwise.
-# `leaderboard` left this list with the ranked board itself, and
-# `mosaic` with the art wall.
-for field in topicMap distribution; do
-  check "shapedSections reads heads?.$field" \
-        "$FEED" "heads\?\.$field" yes
-  check "shapedSections no longer calls FeedInsight.$field inline" \
-        "$FEED" "FeedInsight\.$field\(source: source, things: visible\)" no
-done
-# A room has no head card now, so there is no memoised head to read; the
-# inline call must still not come back.
-check "shapedSections no longer calls sourceHead(visible) inline" \
-      "$FEED" 'sourceHead\(visible\)' no
-
-# A5. The recompute reads live models. `visible` is re-read INSIDE the task and
-#     `.live`-filtered — liveness corollary 6, and the reason the audit's own
-#     check 6 exists. A perf change that moves a fetch is always also a
-#     liveness change.
-#     AMENDED 2026-09-04: the read moved to `fullRoomRows`, so the
-#     `.live` filter moved with it — onto the fallback it is handed and onto its
-#     own return. The invariant is unchanged and now has two sites, both pinned;
-#     a guarded function that moves takes its guard with it.
-check "recomputeHeads filters .live at the read" \
-      "$FEED" 'let onScreen = visible\.live' yes
-check "fullRoomRows filters .live before it hands rows back" \
-      "$FEED" 'let full = liveVisible\(rawOverride: raw\)\.live' yes
-
-# A6. THE ROOM HAS NO NARROWING LEFT, and the guard is that none comes back.
-#     Two helpers have now held this slot and both were deleted with the room
-#     they scoped: `x402Scoped` with the Circle x402 seat (2026-09-06), and
-#     `roomScoped` with the ranked board that was its only control.
-#     The rule they encoded still stands for whatever comes third — ONE
-#     narrowing rule, shared by the rows and the head, because two spellings of
-#     one scope is how a head ends up describing rows the reader filtered away.
-check "the x402 lane scoping is gone with its room" \
-      "$FEED" 'x402Scoped' no
-check "the reading-board scoping is gone with its board" \
-      "$FEED" 'roomScoped' no
-check "shapedSections takes the room whole" \
-      "$FEED" 'let visible = allVisible' yes
-check "recomputeHeads takes its base whole" \
-      "$FEED" 'let rows = base' yes
-
-# A7. The key covers every scope the head describes. A head that survived a
-#     scope change would be a card about rows no longer on screen.
-head_key="$(perl -0777 -ne 'print $1 if /var headIdentity: String \{(.*?)\n    \}/s' "$FEED_STRIPPED")"
-# `x402Lane` was one of these until 2026-09-06 and `readingScope` until
-# the boards were ruled out; both were per-room view filters, and both were deleted with the control
-# that set them. No per-room filter survives, so this list is the shell-held
-# scopes plus the revision.
-#
-# `chrome.refreshPulse` was this list's bridge-state term until 2026-09-08
-# (a later amendment). The pulse was doing two unrelated jobs — it deals the
-# rain AND it was the term this memo recomputed on — so six sites that only
-# changed a LIST had to bump it, and each dealt a shower as a side effect. The
-# jobs are two counters now: `roomRevision` moves the head and draws nothing,
-# `refreshPulse` deals the rain. `rain()` bumps BOTH, so `roomRevision` alone
-# still covers every case the pulse term covered here.
-for term in 'source' 'filter.tag' 'selectedWallet' \
-            'chrome.roomRevision' 'revision'; do
-  if print -r -- "$head_key" | grep -qF -- "$term"; then
-    ok "headIdentity covers $term"
-  else
-    fail "headIdentity does not cover $term"
-  fi
-done
-
-# …and the pulse must NOT come back into the key. It would re-couple the two
-# jobs the amendment separated: every shower would invalidate every memoised
-# head, which is the recompute-on-a-gesture cost this memo exists to avoid,
-# and it would do it silently — the screen stays correct, only slower.
-if print -r -- "$head_key" | grep -qF -- 'refreshPulse'; then
-  fail "headIdentity keys on refreshPulse again (the rain counter is not the head's)"
-else
-  ok "headIdentity does not key on the rain counter"
-fi
-
-# A8. The key's content term is a COUNT, never the query's own `.count`. That
-#     property is the `@Query` getter and materialises every row it counts —
-#     paying, in the key, the exact price the memo exists to avoid. This is the
-#     trap `corpusRevision`'s own doc already records once.
-# The MEMO key must NOT carry the budget (a room re-entered mid-swipe has to hit
-# its cached head — the whole point of a cache that survives the remount), and
-# the TASK key must (or the head is not deferred but dropped when the bound
-# lifts). Two spellings, and collapsing them breaks one of them either way.
-if print -r -- "$head_key" | grep -q 'rowBudget'; then
-  fail "headIdentity carries rowBudget — a re-entry mid-swipe would miss its own cached head"
-else
-  ok "headIdentity excludes rowBudget (the memo still hits mid-swipe)"
-fi
-task_key="$(perl -0777 -ne 'print $1 if /var headKey: String \{(.*?)\n    \}/s' "$FEED_STRIPPED")"
-if print -r -- "$task_key" | grep -q 'rowBudget'; then
-  ok "headKey carries rowBudget (the task re-fires when the bound lifts)"
-else
-  fail "headKey omits rowBudget — deferred silently becomes dropped"
-fi
-if grep -q 'headMemo\[headIdentity\]' "$FEED_STRIPPED"; then
-  ok "the memo is keyed on headIdentity, not on source alone"
-else
-  fail "the memo is not keyed on headIdentity — a scope change would flash the previous scope's head"
-fi
-if print -r -- "$head_key" | grep -Eq 'things\.count'; then
-  fail "headIdentity reads things.count — the @Query getter materialises to count"
-else
-  ok "headIdentity does not read things.count"
-fi
 check "the scoped revision is a fetchCount" \
       "$SIGNAL" 'fetchCount\(d\)' yes
 
 # ------------------------------------------------------------- B: the budget
 
-# B1. THE HEAD DECLINES WHILE THE BOUND IS SET. The single most load-bearing
-#     line in the pass: without it the 2026-08-14 ruling is broken by the
-#     change that was written specifically not to break it.
-task_body="$(perl -0777 -ne 'print $1 if /\.task\(id: headKey\) \{(.*?)\n        \}/s' "$FEED_STRIPPED")"
-if print -r -- "$task_body" | grep -Eq 'guard rowBudget == nil else \{ return \}'; then
-  ok "the head task declines while rowBudget is set"
-else
-  fail "the head task does NOT decline while rowBudget is set (a head over a truncated room)"
-fi
-# …and it must come BEFORE the computation, not merely appear in the file.
-if print -r -- "$task_body" \
-   | awk '/guard rowBudget == nil/{g=NR} /recomputeHeads\(\)/{c=NR} END{exit !(g && c && g < c)}'; then
-  ok "the decline is above recomputeHeads()"
-else
-  fail "the rowBudget guard does not precede recomputeHeads()"
-fi
-
-# B1b. THE SAME DECLINE ON BOTH `@Query`-STALENESS SAFETY NETS (2026-09-01).
+# B1. A SWIPE'S BOUND DECLINES BOTH `@Query`-STALENESS SAFETY NETS (2026-09-01).
 #      Those nets compare a real SQL COUNT against `things.count` and run a
 #      recovery fetch on a mismatch — and while the swipe's bound is set the
 #      mismatch is GUARANTEED, because we set it: 150 rows against a room of
 #      thousands. Without this guard every room swipe runs a full, main-actor,
 #      fully-hydrated fetch inside the slide's own frames, which is the largest
 #      single cost in this file and goes red nowhere. Anchored to the line each
-#      guard precedes, since all three now share one spelling.
+#      guard precedes, since both share one spelling.
 net_all="$(perl -0777 -ne 'print $1 if /\.task\(id: safetyNetKey\) \{(.*?)\n        \}/s' "$FEED_STRIPPED")"
 if print -r -- "$net_all" | grep -Eq 'guard rowBudget == nil else \{ return \}'; then
   ok "the All-room staleness net declines while rowBudget is set"
@@ -431,23 +257,6 @@ if [[ -f "$CHROME" ]]; then
 else
   fail "ShellChrome.swift is missing"
 fi
-if [[ -f "$CHIPS" ]]; then
-  check "the strip reports its own scroll phase to the dock flag" \
-        "$CHIPS" 'viewport\.moving = phase != \.idle' yes
-  # A finger DRAGGING the strip is its scroll phase (2026-09-09) —
-  # the separate touch tracker that used to report it was the never-recognising
-  # UIKit recognizer, deleted with the catcher. The scrub that was the flag's
-  # other half is DELETED too, so the flick is the whole fact.
-  check "the dock flag is the flick, and only the flick (the scrub is gone)" \
-        "$CHIPS" 'let busy = viewport\.moving$' yes
-  # Review: a strip that leaves mid-flick clears its flag, as the feed's
-  # observer does — a stuck dock flag would hold every waiter for the cap.
-  checkm "the dock flag is cleared when the strip leaves" \
-         "$CHIPS" '\.onDisappear \{\s*if viewport\.moving \{ viewport\.moving = false; publishDockBusy\(\) \}' yes
-else
-  fail "SourceChips.swift is missing"
-fi
-
 # B8. A ROW MET BY SCROLLING ARRIVES AT REST, AND THE MENU IS BUILT ON PRESS
 #     (2026-09-09 — user: "it's not great on scrolling"). Three
 #     costs inside the scroll's own frames, each build-green and each drawing
@@ -515,68 +324,10 @@ else
 fi
 
 # ------------------------------------- D: the permanent bound
-#
-# The 2026-08-14 ruling refused a `fetchLimit` on a source room because
-# `sourceHead` composed from `visible` — so a bound made "your loudest year"
-# describe the newest N posts, the fake status. A later change takes the bound and
-# keeps the ruling by SEPARATING THE TWO READERS: the list is bounded, and the
-# head reads the whole room through `fullRoomRows`.
-#
-# Every check below pins one half of that separation. Break any of them and the
-# build is green, the room renders, and a reading about years of history is
-# quietly computed over six hundred rows.
 
 # D1. The list is bounded.
 check "the source room's query carries the permanent ceiling" \
       "$FEED" 'd\.fetchLimit = min\(Self\.sourceRoomFetchLimit, rowBudget \?\? \.max\)' yes
-
-# D2. The head does NOT read that bounded list. This is the honesty condition, and
-#     it is the whole reason the bound is allowed to exist.
-heads_body="$(perl -0777 -ne 'print $1 if /func recomputeHeads\(\) \{(.*?)\n    \}/s' "$FEED_STRIPPED")"
-if print -r -- "$heads_body" | grep -Eq 'fullRoomRows\(fallback:'; then
-  ok "recomputeHeads reads the whole room, not the bounded list"
-else
-  fail "recomputeHeads composes from the bounded query (a head over a truncated room)"
-fi
-# …and nothing in it may take `visible` as the head's base any more. Negative,
-# so read from the stripped copy — this file documents the change by naming the
-# expression it no longer uses.
-# The pattern names the BASE. A bare `= visible\b` also matches the bounded list's own
-# `let onScreen = visible.live`, which is only fullRoomRows' fallback (a later pass
-# widened it, unrun — no zsh on that machine).
-if print -r -- "$heads_body" | grep -Eq '(base|rows) = visible\b'; then
-  fail "recomputeHeads still takes 'visible' as the head's base (the bound would truncate the head)"
-else
-  ok "recomputeHeads takes its base from fullRoomRows alone"
-fi
-
-# D3. The full read is genuinely full. A `fetchLimit` here re-introduces the fake status
-#     through the back door; `propertiesToFetch` re-introduces the iOS 18.6
-#     empty-room defect on a PREDICATED fetch, which is the worst bug this app
-#     has shipped recently.
-full_body="$(perl -0777 -ne 'print $1 if /private func fullRoomRows\(fallback: \[Thing\]\) -> \[Thing\] \{(.*?)\n    \}/s' "$FEED_STRIPPED")"
-if [[ -z "$full_body" ]]; then
-  fail "fullRoomRows is missing (the head has nothing to read the whole room from)"
-else
-  if print -r -- "$full_body" | grep -Eq 'fetchLimit'; then
-    fail "fullRoomRows bounds its own fetch (the head sees a truncated room again)"
-  else
-    ok "fullRoomRows fetches unbounded"
-  fi
-  if print -r -- "$full_body" | grep -Eq 'propertiesToFetch'; then
-    fail "fullRoomRows projects columns on a predicated fetch (the iOS 18.6 empty-room defect)"
-  else
-    ok "fullRoomRows carries no propertiesToFetch"
-  fi
-  # D4. It can never make the head WORSE than before the split. If this device is one
-  #     where `$0.source == source` disagrees with a plain fetch, the read comes
-  #     back short — and without this the room's every reading is deleted.
-  if print -r -- "$full_body" | grep -Eq 'full\.count >= fallback\.count \? full : fallback'; then
-    ok "fullRoomRows never returns fewer rows than the list already has"
-  else
-    fail "fullRoomRows can return fewer rows than the list (a broken predicate would erase every reading)"
-  fi
-fi
 
 # D5. A reachable bound must never render as the end of the corpus.
 check "reachedFetchCeiling covers source rooms" \
@@ -629,7 +380,6 @@ mutate() {  # mutate <description> <which: feed|main> <perl-expression>
   cp "$CLOCK"  "$dir/SwipeClock.swift"
   cp "$ROOT"     "$dir/RootShell.swift"
   cp "$CHROME"   "$dir/ShellChrome.swift"
-  cp "$CHIPS"    "$dir/SourceChips.swift"
   cp "$GATE"     "$dir/GestureGate.swift"
   local src tgt
   case "$which" in
@@ -638,7 +388,6 @@ mutate() {  # mutate <description> <which: feed|main> <perl-expression>
     root)     src="$ROOT";     tgt="$dir/RootShell.swift"   ;;
     clock)    src="$CLOCK";    tgt="$dir/SwipeClock.swift"  ;;
     chrome)   src="$CHROME";   tgt="$dir/ShellChrome.swift" ;;
-    chips)    src="$CHIPS";    tgt="$dir/SourceChips.swift" ;;
     gate)     src="$GATE";     tgt="$dir/GestureGate.swift"  ;;
     *)    print -r -- "  ✗ unknown mutation target: $which"; rm -rf "$dir"; return 1 ;;
   esac
@@ -669,7 +418,6 @@ mutate() {  # mutate <description> <which: feed|main> <perl-expression>
   ROOM_PERF_CLOCK="$dir/SwipeClock.swift" \
   ROOM_PERF_ROOT="$dir/RootShell.swift" \
   ROOM_PERF_CHROME="$dir/ShellChrome.swift" \
-  ROOM_PERF_CHIPS="$dir/SourceChips.swift" \
   ROOM_PERF_GATE="$dir/GestureGate.swift" \
     "$SELF" --checks-only >/dev/null 2>&1 && survived=1
   rm -rf "$dir"
@@ -693,16 +441,7 @@ fi
 
 print -r -- "mutations"
 mfails=0
-# ANCHORED to the line it follows, and that anchoring is the point (2026-09-01).
-# `perl -0777` with no /g removes the FIRST match in the whole file, and this
-# guard is no longer unique: the two `@Query`-staleness safety nets took the
-# same one-line guard above, for the same swipe budget. Unanchored, this
-# mutation deleted a SAFETY NET's guard, left the head task's intact, and
-# survived — a mutation that no longer breaks the rule it names, which is this
-# repo's own standing lesson about a fixture that passes for the wrong reason.
-mutate "the head task stops declining on a bound room"  feed \
-  's/guard rowBudget == nil else \{ return \}\n            recomputeHeads\(\)/recomputeHeads()/' || mfails=$((mfails + 1))
-# The same guard on each safety net, pinned separately — each is the whole
+# The guard on each safety net, pinned separately — each is the whole
 # reason a room swipe no longer runs a full main-actor fetch mid-animation, and
 # each is one line that reads as redundant.
 mutate "the All-room staleness net stops declining on a bound room"  feed \
@@ -716,24 +455,6 @@ mutate "the All-room staleness net stops declining on a bound room"  feed \
 # past the per-source net into another block.
 mutate "the per-source staleness net stops declining on a bound room"  feed \
   's/guard rowBudget == nil else \{ return \}\n((?:[^\n]*\n){0,14}?            if things\.isEmpty)/$1/s' || mfails=$((mfails + 1))
-mutate "RoomHeads gains a Thing"  feed 's/(struct RoomHeads \{)/$1\n        let row: Thing?/' || mfails=$((mfails + 1))
-mutate "the memo is keyed by source alone (a scope change flashes the wrong head)"  feed \
-  's/headMemo\[headIdentity\]/headMemo[source]/g' || mfails=$((mfails + 1))
-mutate "the head is recomputed inline again"  feed 's/\? heads\?\.topicMap : nil/? FeedInsight.topicMap(source: source, things: visible) : nil/' \
-  || mfails=$((mfails + 1))
-# RETARGETED 2026-09-04: the head's base is `fullRoomRows(...)` now,
-# and the `.live` filter it must keep moved with it — onto `let onScreen =
-# visible.live` and onto `fullRoomRows`' own return. Left pointing at the old
-# expression this matched nothing, which is a mutation that cannot fail and
-# therefore proves nothing (the same no-op-survivor shape C5 announced).
-mutate "recomputeHeads drops its .live filter"  feed 's/let onScreen = visible\.live/let onScreen = visible/' || mfails=$((mfails + 1))
-mutate "headIdentity stops covering the wallet scope"  feed 's/selectedWallet \?\? "",//' || mfails=$((mfails + 1))
-# The bug this pass wrote and caught by re-reading its own diff: without the
-# budget in the key, the task never re-fires when the budget lifts and the head
-# is not deferred but DROPPED.
-mutate "headKey stops covering the row budget (deferred becomes dropped)"  feed \
-  's/\+ \(rowBudget == nil \? "\|full" : "\|bounded"\)//' || mfails=$((mfails + 1))
-mutate "headIdentity counts through the @Query getter"  feed 's/String\(revision\.count\)/String(things.count)/' || mfails=$((mfails + 1))
 mutate "rowBudget leaves FeedScreen: Equatable"  feed 's/\n            && a\.rowBudget == b\.rowBudget//' || mfails=$((mfails + 1))
 mutate "the source room stops honouring rowBudget"  feed \
   's/d\.fetchLimit = min\(Self\.sourceRoomFetchLimit, rowBudget \?\? \.max\)/d.fetchLimit = Self.sourceRoomFetchLimit/g' \
@@ -773,10 +494,6 @@ mutate "the scroll flag outlives the screen that set it"  chrome \
   's/\n\s*if active, chrome\.scrolling \{ chrome\.scrolling = false; GestureGate\.set\(scrolling: false\) \}//' || mfails=$((mfails + 1))
 mutate "scrolling becomes a body dependency (a rebuild per scroll phase)"  chrome \
   's/\@ObservationIgnored var scrolling = false/var scrolling = false/' || mfails=$((mfails + 1))
-mutate "the dock flag outlives the strip that set it"  chips \
-  's/\.onDisappear \{\n\s*if viewport\.moving \{ viewport\.moving = false; publishDockBusy\(\) \}\n\s*\}\n//' || mfails=$((mfails + 1))
-mutate "the flick stops holding the lift (the dock flag goes dead)"  chips \
-  's/let busy = viewport\.moving\n/let busy = false\n/' || mfails=$((mfails + 1))
 
 # B8 (2026-09-09). Each is the shipped shape, restored.
 mutate "a scrolled-in row waits out the first screen's stagger again"  feed \
@@ -788,16 +505,6 @@ mutate "a wave bump stops stamping its time"  feed \
 mutate "the menu derives its verbs per row build again"  feed \
   's/RowVerbMenu\(thing: thing, room: source, run: \{ run\(\$0, on: \$1\) \}/let verbs = VerbDerivation.verbs(for: thing)\n                if let v = verbs.first { Button { run(v, on: thing) } label: { Text(v.label) } }/' || mfails=$((mfails + 1))
 
-# Section D. Each of these builds green and renders a room that
-# looks entirely correct while making a false claim about it, or pays back the
-# cost the bound was added to remove.
-mutate "the head reads the bounded list again"  feed \
-  's/let base = fullRoomRows\(fallback: onScreen\)/let base = onScreen/' || mfails=$((mfails + 1))
-mutate "the whole-room read is itself bounded (a fake status through the back door)"  feed \
-  's/        let d = FetchDescriptor<Thing>\(\n            predicate/        var d = FetchDescriptor<Thing>(\n            predicate/; s/(\n        guard let raw = try\? modelContext\.fetch\(d\) else \{ return fallback \})/\n        d.fetchLimit = Self.sourceRoomFetchLimit$1/' \
-  || mfails=$((mfails + 1))
-mutate "the whole-room read loses its never-fewer-rows guard"  feed \
-  's/return full\.count >= fallback\.count \? full : fallback/return full/' || mfails=$((mfails + 1))
 # Global since the merged rooms took the same ceiling: with
 # two copies, dropping only the first left the second to satisfy the guard.
 mutate "the source room's permanent ceiling is dropped"  feed \

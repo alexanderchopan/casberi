@@ -103,8 +103,7 @@ enum PlaceTab: String, Identifiable, CaseIterable {
 
     @MainActor static func current(_ source: String) -> PlaceTab? {
         if HomeScope.isMarkets(source) { return .wallet }
-        // Day is the Feed's section; the Notes page is Library's.
-        if source == RoomAccounts.dayRoom { return .feed }
+        // The Notes page is Library's.
         if Pinboard.isPinnedRoom(source) { return .library }
         return allCases.first { $0.source == source }
     }

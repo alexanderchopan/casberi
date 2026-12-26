@@ -12,7 +12,7 @@ extension BandRow {
         let source = thing.source
         let outcome = WorkStage.outcome(WorkStage.Row(
             source: source, sourceRef: thing.sourceRef, title: thing.title, tags: thing.tags,
-            mark: thing.mark.rawValue, projectField: thing.authorHandle, hasPrice: thing.priceValue != nil))
+            hasPrice: thing.priceValue != nil))
         var facts = FeedLook.Facts(
             source: source,
             title: thing.title,

@@ -1,8 +1,7 @@
 import Foundation
 import SwiftData
 
-/// One foreground refresh for every connected polling bridge (RSS, Bluesky,
-/// Pinterest, and each connected token bridge). RootShell fires it on
+/// One foreground refresh for every connected polling bridge. RootShell fires it on
 /// scenePhase → .active; screens can reuse it (e.g. pull-to-refresh) instead of
 /// repeating the guard-then-Task shape per bridge. Each bridge refreshes
 /// independently, fire-and-forget, on the main actor.
@@ -143,15 +142,7 @@ enum BridgeRefresh {
         // is no fresher data to get — only real requests and a chance to
         // corrupt the seed. Nothing about the demo is time-sensitive, so the
         // gesture costs nothing by doing nothing.
-        //
-        // ONE exception, and it's a re-seed not a read (2026-08-11):
-        // `TokenPulse.pulses` is in-memory only, so a fresh launch/relaunch
-        // starts it empty — this is the exact spot a REAL launch's sweep
-        // would have refreshed it, so it's the right spot for the demo's
-        // synthetic equivalent too. No network, never reads `DemoMode`'s own
-        // wallet address, and it's a no-op once already seeded this process.
         if DemoMode.isActive {
-            TokenPulse.shared.reseedDemoIfNeeded()
             return
         }
         if !force, let last = lastSweep, Date.now.timeIntervalSince(last) < minSweepInterval { return }
@@ -218,9 +209,6 @@ enum BridgeRefresh {
                 _ = await sweepTimed("privy.home") { await PrivyHomeLive.refresh(context: context) }
             }
         }
-        // One publisher, one feed — its own slot rather than riding RSS's,
-        // because a NerdWallet row is stamped `NerdWallet` and a person who
-        // has not turned the seat on must pay nothing for it.
         // The two finance seats — each sweeps only while its own
         // session is in the Keychain, so a person who never connected pays
         // nothing for either.
@@ -250,18 +238,6 @@ enum BridgeRefresh {
                 await RoundUpsFirstMove.shared.check()
                 // The monthly recovery check's row.
                 await MainActor.run { RecoveryCheckState.shared.refresh() }
-            }
-        }
-        // What the articles actually SAY (2026-08-06) — a bounded, ledgered
-        // read of the pages RSS rows already link to, into
-        // retrieval-only `enrichedText`. Its own slot: it is several fetches
-        // against several publishers and has no business delaying the landing
-        // pass above. Self-retiring — returns at once when every recent row
-        // has been read or has run out of attempts.
-        if !RSSStore.shared.feeds.isEmpty {
-            let s = slot(); BridgeRefresh.landingTask { @MainActor in
-                await BridgeRefresh.stagger(s)
-                _ = await sweepTimed("feeds.articleText") { await FeedArticleText.sweep(context: context) }
             }
         }
         // A link whose name or picture never landed, asked again (2026-09-22,

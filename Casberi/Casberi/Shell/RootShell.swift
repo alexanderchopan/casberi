@@ -193,8 +193,6 @@ struct RootShell: View {
                     chrome.watchedTokenID = UserDefaults.standard.string(forKey: "watchedToken")
                     NSLog("[Casberi] watchedToken: %@", chrome.watchedTokenID ?? "none")
                 }
-                // And a Tokens company pack, by its category name ("Work").
-                if let s = TokensScope.all.first(where: { $0.category == raw }) { chrome.tokensScope = s }
                 // Work's Coming up, for the room sweep.
                 if let s = WorkScope(rawValue: raw), !s.isVerb { chrome.workScope = s }
                 // Media's Play, Read and Subscriptions.
@@ -1679,17 +1677,6 @@ struct RootShell: View {
                     await SweepClock.measure("verbs.detect") {
                         await VerbDetection.backfill(context: modelContext)
                     }
-                }
-                // The two model-fed sweeps (2026-08-02) — both bounded
-                // to a handful of rows per foreground, both no-ops without Apple
-                // Intelligence, and both deliberately behind the cheap
-                // deterministic sweeps above: a long transcript's digest and a
-                // screenshot's name are worth having, never worth delaying the
-                // index everything else reads.
-                Task { @MainActor in
-                    await FirstPaint.painted()
-                    await ThreadDigest.sweep(context: modelContext)
-                    await ScreenshotNaming.sweep(context: modelContext)
                 }
                 // The wallet widget's payloads. This block also ran
                 // the Noticed line, the notice, the cluster names, the kept-ask

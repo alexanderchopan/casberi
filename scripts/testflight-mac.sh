@@ -62,7 +62,6 @@ done
 # which sits beside the .xcodeproj folder rather than inside it, so
 # it is staged beside project/ too. Without it the archive fails to resolve
 # packages; verify.sh never sees that, because it builds the whole checkout.
-"$SRC/../scripts/tdlib.sh"   # TDLib: the cached link, built once
 rsync -a "$SRC/../Vendor/" "$WORK/Vendor/" >/dev/null
 xattr -rc "$WORK/project" 2>/dev/null || true
 

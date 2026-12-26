@@ -62,25 +62,7 @@ enum DemoSeedAll {
     static let version = 17
     private static let versionKey = "demo.fullSeed.version"
 
-    /// The three demo-watched tokens — (symbol, name, price, ref index),
-    /// pulled up to a shared constant (2026-08-11) so `TokenPulse.seedDemo`
-    /// can seed the SAME refs `rooms()` lands things under, rather than a
-    /// second copy that can drift from it (the demo-parity discipline this
-    /// file's own header states as a rule).
-    /// `marketCap` is what fills `TokenRow`'s vitals line ("SOL · $83.1B
-    /// cap"); a real Dexscreener read always carries one, so seeding nil left
-    /// every demo row's second line blank (2026-08-12).
-    static let tokenSeeds: [(symbol: String, name: String, price: Double,
-                             marketCap: Double, dayOffset: Double)] = [
-        ("ETH", "Ethereum", 3_180, 383_000_000_000, 1),
-        ("SOL", "Solana", 176, 83_100_000_000, 2),
-        // Chainlink, not Degen (user, 2026-10-11: "can we remove degen from
-        // our demo and replace it with another token? i hate that token").
-        ("LINK", "Chainlink", 17.9, 11_600_000_000, 5),
-    ]
-
-    /// The `sourceRef` namespaces this seeder owns — what `clear` deletes.
-    ///
+    /// The `sourceRef` namespaces this seeder owns    ///
     /// Two of them are NOT `demo:` and can't be: `ScreenshotIngest`'s sample
     /// resolver keys on `sample:demo-shot-`, and `FilesIngest.isImageRef`
     /// refuses anything that isn't `files:<path>.<image ext>` — which is
@@ -280,16 +262,6 @@ enum DemoSeedAll {
                               // with them for one commit and came back under
                               // Wallet the same day; its rows are seeded
                               // again below.)
-                              // Stock watches join the REAL namespace —
-                              // `StockWatch.watchedSymbols` reads Markets'
-                              // stocks by that exact prefix, so a "demo:"
-                              // ref would land rows the setup screen cannot
-                              // see. EXACT refs, never the bare prefix, for
-                              // the PostHog reason above: a real watch on one
-                              // of these three symbols must survive demo exit.
-                              StockWatch.symbolRef("AAPL"),
-                              StockWatch.symbolRef("NVDA"),
-                              StockWatch.symbolRef("TSLA"),
                               // The purchase seats (2026-08-12) carry
                               // the REAL ref shapes for the Peer/Privacy Pools
                               // reason exactly: `PurchaseStage.archetype` forks

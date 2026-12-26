@@ -432,10 +432,9 @@ enum BridgeCatalog {
         // Build, Agents, Social, Media, Life. Work is Build; Mail joins
         // Social, beside the networks and the people you write to; Day and
         // Notes stop being categories and their apps are Life's, beside
-        // Files and Dropbox. The Feed still draws a Day section (calendars
-        // and to-dos, `RoomAccounts.dayGroup`) and a Notes section (your
-        // notes and the apps you write in, `Pinboard`), both built from
-        // Life's apps and standing in Life's slot (`HomeScope.feedCategories`).
+        // Files and Dropbox. The Feed still draws a Notes section (your
+        // notes, `Pinboard`), standing in Life's slot
+        // (`HomeScope.feedCategories`).
         // The Notes ROOM is `Pinboard.room` ("Your notes"), never a
         // category. Fitness and Learning went with their last apps.
         // MONEY ONLY (user ruling 2026-12-19): every app that is not about
@@ -449,7 +448,7 @@ enum BridgeCatalog {
         // to. The groups keep their own names, so a reading app's page still
         // says "Reading".
         ("Media",   "Walletbeat",     ["Watching", "Listening", "Games", "Images", "Photos", "Reading", "Saves"]),
-        ("Life",    "Notes",    ["Schedule", "Notes", "Storage"]),
+        ("Life",    "Notes",    ["Notes", "Storage"]),
     ]
 
     static func category(of offer: Offer) -> String {

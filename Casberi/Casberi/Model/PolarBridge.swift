@@ -537,7 +537,7 @@ enum PolarShape {
     static func words(_ any: Any?) -> String? {
         guard let text = (any as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
               !text.isEmpty else { return nil }
-        return GitHubEventShape.clamp(text)
+        return BodyClamp.clamp(text)
     }
 
     /// Polar's timestamps are ISO 8601 strings (unlike Stripe's unix
@@ -681,7 +681,7 @@ enum PolarShape {
         let labels = ((row["items"] as? [[String: Any]]) ?? []).compactMap { words($0["label"]) }
         let summary = labels.isEmpty
             ? words(product?["description"])
-            : GitHubEventShape.clamp(labels.joined(separator: "\n"))
+            : BodyClamp.clamp(labels.joined(separator: "\n"))
         // The door is THIS order's page under the org's slug —
         // `dashboardURL` already falls back to the dashboard root while the
         // slug is unread, so this can never build a slug-less path that 404s.

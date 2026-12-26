@@ -131,20 +131,17 @@ extension WorkScope: DSTileScope {
         switch self {
         case .all:      return ScopeTileGlyph.all
         case .comingUp: return ScopeTileGlyph.comingUp
-        case .watch:    return ScopeTileGlyph.watch
         }
     }
 }
 
-/// The Media room's tiles. Subscriptions wears the
-/// Wallet's and Day's glyph: one idea in every room that lists it.
+/// The Media room's tiles.
 extension MediaScope: DSTileScope {
     var glyph: String {
         switch self {
         case .all:           return ScopeTileGlyph.all
         case .play:          return ScopeTileGlyph.play
         case .read:          return ScopeTileGlyph.read
-        case .subscriptions: return ScopeTileGlyph.watch
         }
     }
 }

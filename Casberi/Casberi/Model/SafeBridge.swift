@@ -175,7 +175,7 @@ enum SafeBridge {
         for key in ["note", "name"] {
             if let text = (object[key] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
                !text.isEmpty {
-                return GitHubEventShape.clamp(text)   // the one body ceiling
+                return BodyClamp.clamp(text)   // the one body ceiling
             }
         }
         return nil

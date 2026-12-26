@@ -20,96 +20,6 @@ extension FeedScreen {
 
 }
 
-// MARK: - Day (built)
-
-extension FeedScreen {
-    /// When a Day row happens: a to-do's due date, else the thing's own time
-    /// (an event's start, a mail's arrival).
-    static func dayWhen(_ thing: Thing) -> Date { thing.dueAt ?? thing.capturedAt }
-
-    /// THE DAY READS FORWARD (Calendar's agenda): today and the days
-    /// ahead, soonest first, then what already happened, newest day first.
-    /// One list, so a mail that arrived this morning stands in today beside
-    /// the meeting after lunch. A day only a renewal stands on
-    /// is a day too, with no things in it.
-    func dayRoomGroups(_ visible: [Thing], renewals: [Subscriptions.Item]) -> [(String, [Thing])] {
-        let cal = Self.groupingCalendar
-        let today = cal.startOfDay(for: .now)
-        var buckets: [Date: [Thing]] = [:]
-        for thing in visible where thing.isLive {
-            buckets[cal.startOfDay(for: Self.dayWhen(thing)), default: []].append(thing)
-        }
-        for day in renewals.compactMap(\.next).map(cal.startOfDay(for:)) where buckets[day] == nil {
-            buckets[day] = []
-        }
-        let ahead = buckets.keys.filter { $0 >= today }.sorted()
-        let past = buckets.keys.filter { $0 < today }.sorted(by: >)
-        return (ahead + past).map { day in
-            (dayLabel(day), (buckets[day] ?? []).sorted { Self.dayWhen($0) < Self.dayWhen($1) })
-        }
-    }
-
-    /// What Day's + can make: only what a connected seat makes, and only where
-    /// its app answers.
-    var dayMakes: [DayMake] {
-        let seats = Set(RoomAccounts.connected(in: RoomAccounts.dayRoom, names: connectedSeatNames)
-            .map(\.name))
-        return DayMake.allCases.filter { make in
-            switch make {
-            // **NEW NEEDS NO CONNECT (user: "'day' probably needs
-            // a 'new' right to do event or reminder?").** Both open Apple's own
-            // app to write one, which works whether or not Day reads it yet.
-            case .event:    return !DS.isMac
-            case .reminder: return HandOffState.answers("x-apple-reminderkit")
-            case .email:    return dayCompose != nil
-            // Day says when a plan renews, so it tracks
-            // one too: by hand, it needs nothing connected.
-            case .subscription: return true
-            }
-        }
-    }
-
-    /// The connected mail seat's compose door, Gmail first.
-    private var dayCompose: URL? {
-        let seats = Set(RoomAccounts.connected(in: RoomAccounts.dayRoom, names: connectedSeatNames)
-            .map(\.name))
-        for mail in ["Gmail", "iCloud Mail"] where seats.contains(mail) {
-            if let action = SourceActions.action(forSource: mail),
-               case .openURL(let url) = action.run { return url }
-        }
-        return nil
-    }
-
-    func makeInDay(_ make: DayMake) {
-        // Track a subscription is the Wallet's own tray, raised as its
-        // Subscriptions tile raises it.
-        if make == .subscription {
-            feedSheet = .subscriptionAdd
-            return
-        }
-        let url: URL? = {
-            switch make {
-            case .event:        return URL(string: "calshow://")
-            case .reminder:     return URL(string: "x-apple-reminderkit://")
-            case .email:        return dayCompose
-            case .subscription: return nil
-            }
-        }()
-        if let url { openExternal(url) }
-    }
-
-    /// **DAY HAS NO PAGE OF ITS OWN (after Day became the Feed's first section).** On the
-    /// phone every door to Day lands on the Feed's Day section
-    /// (`HomeScope.isFeedSection`). iPad and the Mac keep rooms rather than
-    /// the Feed's sections, so Day's room there draws that one
-    /// section and nothing else: the same panel and +, the week and the next
-    /// thing, Needs you, the days and More, over the room's own rows.
-    @ViewBuilder
-    func dayRoomSections(_ visible: [Thing], nextEventID: UUID?) -> some View {
-        scrollSection(RoomAccounts.dayRoom, visible, nextEventID: nextEventID)
-    }
-}
-
 // MARK: - Life
 
 extension FeedScreen {
@@ -117,46 +27,6 @@ extension FeedScreen {
     @ViewBuilder
     func lifeRoomSections(_ visible: [Thing], nextEventID: UUID?) -> some View {
         groupedSections(chronoDays(visible), nextEventID: nextEventID)
-    }
-}
-
-extension FeedScreen {
-    /// The renewals Day's list draws: from today to the end of
-    /// the five weeks its rows are read for (the strip that drew them as
-    /// marks is gone).
-    func dayRenewals(now: Date = .now) -> [Subscriptions.Item] {
-        let today = Self.groupingCalendar.startOfDay(for: now)
-        let end = WalletCalendar.window(now: now, calendar: Self.groupingCalendar).end
-        // One app's page lists that app's own plan only (2026-12-05: Todoist's
-        // page drew the Gym's renewal): the renewals are the whole Wallet's.
-        let app = selectedSeat.map { Subscriptions.key($0.name) }
-        return SubscriptionsReading.shared.items
-            .filter { $0.next.map { $0 >= today && $0 < end } ?? false }
-            .filter { app == nil || Subscriptions.key($0.name) == app }
-            .sorted { FeedScreen.shownName($0.name) < FeedScreen.shownName($1.name) }
-    }
-
-    /// A renewal under its day: the plan's face and name, what
-    /// pays it, no price. The tap opens it in the Wallet, where its
-    /// price is.
-    func dayRenewalRow(_ item: Subscriptions.Item) -> some View {
-        let line = [item.cadenceDays == nil ? String(localized: "Next charge") : String(localized: "Renews"),
-                    item.paysWith].compactMap(\.self).joined(separator: " · ")
-        return Button {
-            // From inside an app sheet, the door steps it down.
-            chrome.open(.plan(item.id))
-        } label: {
-            SubscriptionRow(name: FeedScreen.shownName(item.name), line: Text(verbatim: line)) {
-                EmptyView()
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(RowPress())
-        .dsHover()
-        .listRowInsets(EdgeInsets(top: Self.rowAir, leading: DSRoomChassis.rowInset,
-                                  bottom: Self.rowAir, trailing: DSRoomChassis.rowInset))
-        .feedRowBackground()
-        .listRowSeparator(.hidden)
     }
 }
 
@@ -181,7 +51,7 @@ extension FeedScreen {
             .sorted { $0.capturedAt > $1.capturedAt }
     }
 
-    /// The Work room: the newest thing, All · Coming up · Watching, the menu,
+    /// The Work room: the newest thing, All · Coming up, the menu,
     /// then the list — one row per PR, issue, ticket, incident, deployment or
     /// build, standing at its newest event.
     ///
@@ -191,10 +61,8 @@ extension FeedScreen {
     @ViewBuilder
     func workRoomSections(_ allVisible: [Thing], nextEventID: UUID?, heroShown: Bool) -> some View {
         let visible = objectFolded(allVisible)
-        // In the Feed the header names no Coming up and no
-        // Following: the card is Work's rows.
+        // In the Feed the header names no Coming up: the card is Work's rows.
         let comingUp = chrome.workScope == .comingUp && Self.sectionCapNow == nil
-        let watching = chrome.workScope == .watch && Self.sectionCapNow == nil
         // What needs you now leads Coming up, then what is due;
         // a row that is both stands once, under the asks.
         let asks = comingUp ? workAsks(visible) : []
@@ -203,9 +71,7 @@ extension FeedScreen {
         // Coming up leads with what needs you, else the soonest deadline.
         let cover = heroShown ? nil
             : (comingUp ? (asks.first ?? deadlines.first) : visible.first { $0.isLive })
-        if watching {
-            Section { followingBox(.work) }
-        } else if let cover {
+        if let cover {
             Section { ledeListRow(cover) }
         } else if !heroShown {
             // A head already holds the box (a picked app's own):
@@ -219,26 +85,13 @@ extension FeedScreen {
         // the tiles stand on the category's own screen.
         if Self.sectionCapNow == nil, pageUnderActivity {
             // Rows, not tiles; the whole page alone draws them.
-            // An app's page draws the doors it can fill: Coming
-            // up where something of its waits or is due, the follow list
-            // where it follows by name. No door onto an empty list.
+            // Coming up stands where something waits or is due. No door
+            // onto an empty list.
             let waiting = workAsks(visible).count + workDeadlines(visible).count
-            let coming = selectedSeat == nil || waiting > 0
-            let watched = pageAppFollows ? followingItems(.work).count : 0
-            let doors = WorkScope.allCases.filter { scope in
-                switch scope {
-                case .all: false
-                case .comingUp: coming
-                case .watch: pageAppFollows
-                }
-            }
-            if chrome.workScope == .all, !doors.isEmpty {
-                pageDoors(doors.map { scope in
-                    let count = scope == .comingUp ? waiting : watched
-                    return .init(name: scope.label, figure: count > 0 ? "\(count)" : nil) {
-                        withAnimation(DS.Motion.standard) { chrome.workScope = scope }
-                    }
-                })
+            if chrome.workScope == .all, selectedSeat == nil || waiting > 0 {
+                pageDoors([.init(name: WorkScope.comingUp.label, figure: waiting > 0 ? "\(waiting)" : nil) {
+                    withAnimation(DS.Motion.standard) { chrome.workScope = .comingUp }
+                }])
             }
         } else if Self.sectionCapNow == nil {
         Section {
@@ -252,9 +105,7 @@ extension FeedScreen {
                                       trailing: DSRoomChassis.inset))
         }
         }
-        if watching {
-            followingSections(.work)
-        } else if comingUp {
+        if comingUp {
             let waiting = asks.filter { $0.id != cover?.id }
             let rest = deadlines.filter { $0.id != cover?.id }
             if waiting.isEmpty && rest.isEmpty && cover == nil {

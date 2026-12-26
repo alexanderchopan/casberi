@@ -506,10 +506,10 @@ struct LibrarySearch: View {
         return standingCategory
     }
 
-    /// The company behind an app, as a word that finds the app ("meta" finds
-    /// Muse and Instagram).
+    /// The company behind an app, as a word that finds the app ("consensys"
+    /// finds MetaMask Card).
     private static func maker(_ app: String) -> [String] {
-        CompanyPacks.makers[app].map { [$0.company] } ?? []
+        AppMakers.company[app].map { [$0] } ?? []
     }
 
     /// Everything the tray holds, as hits: You's places, each category and
@@ -538,18 +538,6 @@ struct LibrarySearch: View {
     /// every app you could add, under its own category.
     private var kindHits: [Hit] {
         var hits: [Hit] = []
-        for room in Following.Room.allCases {
-            let group = switch room {
-            case .reading, .media: "Media"   // one category
-            case .work:    RoomAccounts.workRoom
-            }
-            for item in FollowingReading.shared.items(for: room) {
-                hits.append(Hit(id: "feed:\(room.rawValue):" + item.id, group: group, name: item.name,
-                                line: item.seat, mark: .icon(item.seat, symbol: nil)) {
-                    DSHaptic.selection(); close(); chrome.open(.followed(item.id, room))
-                })
-            }
-        }
         // People: they live in Settings, so the search
         // finds them by name and lands on them there.
         for contact in ContactIndexSources.contacts
@@ -663,7 +651,7 @@ struct LibrarySearch: View {
     private func thingHits(_ words: String) -> [Hit] {
         let q = TraySearch.normalized(words)
         guard q.count >= 2 else { return [] }
-        let kept = NoteSheetSource.keptSource, watched = TokenWatch.source
+        let kept = NoteSheetSource.keptSource
         var seen = Set<UUID>()
         var out: [Hit] = []
         for term in [q] + TraySearch.otherNames(q) {
@@ -671,7 +659,7 @@ struct LibrarySearch: View {
                                            sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
             d.fetchLimit = Self.thingFetch
             for thing in (try? context.fetch(d)) ?? []
-                where thing.isLive && thing.source != kept && thing.source != watched {
+                where thing.isLive && thing.source != kept {
                 guard seen.insert(thing.id).inserted, let hit = thingHit(thing) else { continue }
                 out.append(hit)
             }
@@ -985,10 +973,9 @@ struct LibrarySearch: View {
         // People are found from the index's snapshot, which only Settings
         // and the book built; build it here so a person is found first time.
         _ = ContactIndexSources.rebuild(context: context)
-        for room in Following.Room.allCases { FollowingReading.shared.refresh(room, context: context) }
         await SubscriptionsReading.shared.refresh(context)
-        let kept = NoteSheetSource.keptSource, watched = TokenWatch.source
-        var recent = FetchDescriptor<Thing>(predicate: #Predicate<Thing> { $0.source != kept && $0.source != watched },
+        let kept = NoteSheetSource.keptSource
+        var recent = FetchDescriptor<Thing>(predicate: #Predicate<Thing> { $0.source != kept },
                                             sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
         recent.fetchLimit = Self.corpusSize
         thingCorpus = ((try? context.fetch(recent)) ?? []).filter(\.isLive)

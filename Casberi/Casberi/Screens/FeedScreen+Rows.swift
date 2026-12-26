@@ -24,36 +24,13 @@ extension FeedScreen {
                     instant: rowBudget != nil, waveAt: shapeWaveAt)
     }
 
-    /// How this shape's rows arrive: the agenda slides in from the leading
-    /// edge like a day filling, photos scale in like the grid, transactions
-    /// rise like entries posting, everything else lifts gently.
+    /// How this shape's rows arrive: the Wallet's transactions rise like
+    /// entries posting, everything else lifts gently.
     private var entranceStyle: RowEntrance.Style {
         switch shape {
-        case .calendar: .init(dx: -28, dy: 0, scale: 1, step: 0.045)
         case .wallet: .init(dx: 0, dy: 16, scale: 1, step: 0.04)
-        case .photos:   .init(dx: 0, dy: 0, scale: 0.92, step: 0.03)
-        // Frames settle in with a touch of scale so the art reads as
-        // arriving, not sliding.
-        case .media:    .init(dx: 0, dy: 10, scale: 0.97, step: 0.035)
         default:        .init(dx: 0, dy: 8, scale: 1, step: 0.028)
         }
-    }
-
-    /// Live right now. Twitch's broadcast set was the only one, and it left
-    /// with its app (money only, 2026-12-19), so nothing is.
-    func isLive(_ thing: Thing) -> Bool { false }
-
-    /// Float any live rows to the top of the NEWEST group (2026-07-21) — a
-    /// stream on right now isn't a chronological row. Scoped to Twitch (the
-    /// one source with a live set) and to the first group only, so history
-    /// below stays in time order. A no-op everywhere else.
-    func liveFirst(_ groups: [(String, [Thing])]) -> [(String, [Thing])] {
-        guard source == "Twitch", let first = groups.first,
-              first.1.contains(where: isLive) else { return groups }
-        let rows = first.1
-        var out = groups
-        out[0] = (first.0, rows.filter(isLive) + rows.filter { !isLive($0) })
-        return out
     }
 
     // MARK: - Row dispatch (the shape decides what a row leads with)
@@ -113,9 +90,6 @@ extension FeedScreen {
     func standsAlone(_ thing: Thing) -> Bool {
         guard thing.modelContext != nil else { return false }
         if thing.kind == .approval && thing.mark != .done { return true }  // consent card
-        if shape == .chat && thing.mark == .doing { return true }          // TakeawayCard
-        if TokenPulse.shared.pulse(for: thing) != nil { return true }      // TokenRow fat anatomy
-        if StockWatch.symbol(of: thing) != nil { return true }             // its twin for a stock
         return false
     }
 
@@ -441,13 +415,8 @@ extension FeedScreen {
         } else {
             // B2b (ruling 2026-07-06): ONE row anatomy — the band — for every
             // kind and every shape. The wash carries the kind; per-kind row
-            // shapes retired. One earned exception: the doing chat takeaway.
-            // Reminders are the band too — read-only (ruling 2026-07-25), so
-            // no check circle: a done reminder is just struck through, its
-            // state grouped by section, never a control that does nothing.
+            // shapes retired.
             switch rowShape(thing) {
-            case .calendar:  BandRow(thing: thing, emphasized: thing.id == nextEventID)
-            case .reminders: BandRow(thing: thing)
             // A CardPointers offer is three facts, not one: who it
             // is with, what it gives, and when it runs out. `BandRow` could
             // draw one of them — the title — and did, while the terms sat on
@@ -494,15 +463,6 @@ extension FeedScreen {
                                              ? DS.attentionInk : DS.textTertiary)
                     }
                 }
-            // The medium's own proportions — a still arrives as a
-            // still, a Steam header as a capsule, a pin as a pin. One row
-            // height across all of them, so the feed keeps a single rhythm.
-            case .media where MediaShape.art(for: thing.source) != nil:
-                MediaRow(thing: thing,
-                         art: MediaShape.art(for: thing.source) ?? .cover,
-                         live: isLive(thing))
-            case .chat where thing.mark == .doing:
-                TakeawayCard(thing: thing)
             // Native anatomies (2026-07-13): in its own room a note leads
             // with its text, a conversation with its opening line, a post
             // with its author and media, a link with where it's from. All
@@ -522,7 +482,6 @@ extension FeedScreen {
             // (2026-08-26) — one flag, one anatomy. See `Shape.init`.
             case .ledger: BandRow(thing: thing, moneyColumn: true, rippleIndex: index)
             case .notes:  ExcerptRow(thing: thing, lines: 3)
-            case .chat:   ExcerptRow(thing: thing, lines: 2)
             case .appStoreConnect:
                 if thing.tags.contains("Review") {
                     AppReviewRow(thing: thing)
@@ -565,27 +524,7 @@ extension FeedScreen {
                     L2beatNewsRow(thing: thing, watchedChains: l2beatWatchedIDs)
                 }
             default:
-                // Perishables show their clock everywhere (ruling 2026-07-09):
-                // the next event's countdown and a stream's Live state ride
-                // the row in All too, not just in their source's shape. A
-                // watched token whose pulse has landed wears the fat anatomy
-                // (TokenRow) everywhere too; until it lands, the
-                // plain band + timestamp — never a faked price.
-                if let pulse = TokenPulse.shared.pulse(for: thing) {
-                    TokenRow(thing: thing, pulse: pulse)
-                } else if let symbol = StockWatch.symbol(of: thing) {
-                    // A stock watched in Markets: a pack's row, on Nasdaq's
-                    // quote (`CompanyQuotes`), read when the row appears and
-                    // held ten minutes. Values only — the leaf holds no
-                    // `Thing`, so it needs no liveness guard of its own.
-                    let company = CompanyPacks.Company(name: TokensAsk.name(of: thing.title),
-                                                       listing: .stock(symbol),
-                                                       seats: [TokenWatch.source])
-                    CompanyRow(company: company,
-                               quote: CompanyQuotes.shared.quote(company.listing),
-                               imageURL: thing.previewImageURL)
-                        .task(id: symbol) { await CompanyQuotes.shared.load([company]) }
-                } else if thing.sourceRef?.hasPrefix(PrivyHomeFeed.refPrefix) == true {
+                if thing.sourceRef?.hasPrefix(PrivyHomeFeed.refPrefix) == true {
                     // An app wallet: its own logo, when it was last
                     // used, and what it holds — in the room and in All alike.
                     PrivyAppRow(thing: thing)
@@ -621,7 +560,6 @@ extension FeedScreen {
                     } else {
                         BandRow(thing: thing,
                                 emphasized: thing.id == nextEventID,
-                                live: isLive(thing),
                                 // NO AGE, the Notes page included (2026-12-05,
                                 // retiring the clock): some of its rows drew
                                 // one and others none, and no other list's rows

@@ -60,14 +60,11 @@ enum AppSignposts {
     // Pairing guards. `mxSignpost` uses `.exclusive` as its signpost id, so a
     // second `.begin` before the matching `.end` overlaps two intervals on one
     // id and the samples that come back are nonsense. Every span here is
-    // logically single-flight already (one launch, one activation at a time,
-    // `askGeneration` cancels the previous ask) — these guards mean a path that
+    // logically single-flight already (one launch, one activation at a time) — these guards mean a path that
     // stops being single-flight degrades to a MISSING sample rather than a
     // wrong one, which is the direction a measurement should fail in.
     @MainActor private static var launchOpen = false
     @MainActor private static var sweepOpen = false
-    @MainActor private static var askOpen = false
-    @MainActor private static var askPaintOpen = false
 
     // The same stopwatch, read on the device. Each `.begin` stamps
     // a `Date`; each `.end` hands the elapsed span to `PerfReadings`, so what
@@ -77,9 +74,6 @@ enum AppSignposts {
     // subtraction plus one bounded defaults write per user event.
     @MainActor private static var launchBegan: Date?
     @MainActor private static var sweepBegan: Date?
-    @MainActor private static var askBegan: Date?
-    /// True only for the `askFirstPaint()` call `endAsk` makes itself.
-    @MainActor private static var closingAsk = false
 
     @MainActor private static func elapsedMs(since t0: Date?) -> Double? {
         t0.map { Date().timeIntervalSince($0) * 1000 }
@@ -132,57 +126,5 @@ enum AppSignposts {
         mxSignpost(.end, log: log, name: "ForegroundSweep")
         #endif
         if let ms = elapsedMs(since: sweepBegan) { PerfReadings.record("ForegroundSweep", ms: ms) }
-    }
-
-    // MARK: - Ask  (tap → first paint, and tap → settled)
-
-    /// TWO intervals from one entry, because they answer different questions —
-    /// `AskClock`'s ruling, carried to the device. `AskSettled` is when the real
-    /// document lands; `AskFirstPaint` is what the person experiences.
-    @MainActor static func beginAsk() {
-        guard !askOpen else { return }
-        askOpen = true
-        askPaintOpen = true
-        askBegan = Date()
-        #if canImport(MetricKit)
-        mxSignpost(.begin, log: log, name: "AskSettled")
-        mxSignpost(.begin, log: log, name: "AskFirstPaint")
-        #endif
-    }
-
-    /// First writer wins — a later paint is the document being refined, not the
-    /// wait ending (`AskClock.paint`'s rule).
-    @MainActor static func askFirstPaint() {
-        guard askPaintOpen else { return }
-        askPaintOpen = false
-        #if canImport(MetricKit)
-        mxSignpost(.end, log: log, name: "AskFirstPaint")
-        #endif
-        // Reached from an early channel, or from `endAsk` closing it on the
-        // way out because nothing ever painted — the note says which, since
-        // the two are the same number with opposite meanings.
-        if let ms = elapsedMs(since: askBegan) {
-            PerfReadings.record("AskFirstPaint", ms: ms, note: closingAsk ? "no early paint" : "early paint")
-        }
-    }
-
-    /// Closes `AskFirstPaint` too when no early channel ever fired.
-    ///
-    /// That is deliberate and it is NOT the same as `AskClock`'s
-    /// `firstPaint=never`. A histogram measures "how long until anything
-    /// appeared", and for a branch with no early channel the answer really is
-    /// the settle time — the person saw nothing until it finished. Leaving the
-    /// interval open instead would drop the sample AND leave an unmatched
-    /// `.begin` on `.exclusive` for the next ask to overlap.
-    @MainActor static func endAsk() {
-        closingAsk = true
-        askFirstPaint()
-        closingAsk = false
-        guard askOpen else { return }
-        askOpen = false
-        #if canImport(MetricKit)
-        mxSignpost(.end, log: log, name: "AskSettled")
-        #endif
-        if let ms = elapsedMs(since: askBegan) { PerfReadings.record("AskSettled", ms: ms) }
     }
 }

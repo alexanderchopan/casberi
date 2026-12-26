@@ -153,25 +153,6 @@ KNOWN_NON_REACH=(
   # `api.pagerduty.com` and `api.vercel.com` are the reads, and both ARE
   # disclosed in NetworkReach.
   pagerduty.com vercel.com
-  # Conference services (`ConferenceLink.hosts`, 2026-08-14). The app never
-  # fetches ONE BYTE from any of these: the list exists to decide whether a
-  # link found in a calendar invite may become a "Join" disc, and the tap opens
-  # it in the person's own browser or their Zoom/Teams/Meet app. So this is the
-  # permalink case in its purest form — a host we recognize precisely so we can
-  # hand it off rather than touch it.
-  #
-  # TRIPWIRE: if anything ever FETCHES one of these — resolving a meeting title,
-  # checking whether a room is live — it stops being a permalink and belongs in
-  # NetworkReach, because that would be this app reaching a third party on the
-  # strength of a link a stranger put in an invite.
-  meet.google.com teams.microsoft.com teams.live.com facetime.apple.com
-  whereby.com chime.aws gotomeeting.com gotomeet.me bluejeans.com
-  join.skype.com around.co riverside.fm
-  # An npm package's own page — where a landed release row opens on tap. Never
-  # fetched: the read is `registry.npmjs.org`, which IS disclosed. (PyPI's
-  # permalink host and its read host are the same `pypi.org`, so it needs no
-  # entry here.)
-  www.npmjs.com
   # Circle's own service catalog — the last-resort permalink an x402 row opens
   # on tap, for a provider whose directory entry names no website of its own.
   # Never fetched: the read is `api.circle.com`, a DIFFERENT host, and it IS
@@ -238,18 +219,6 @@ KNOWN_NON_REACH=(
   # fetched by us.
   picsum.photos www.allbirds.com www.google.com www.nasa.gov
   developer.apple.com developer.mozilla.org en.wikipedia.org www. example.com
-  # X's link shortener — appears ONLY in prose. Comments in ScreenshotTopics
-  # and XLiveNotifications discuss the `https://t.co/…` shape because
-  # handling it correctly is the whole point of those passages: X stores
-  # every link as its t.co shortening, and the readers swap in
-  # `entities.urls[].expanded_url` so the shortlink never becomes a title, a
-  # topic-map term, or a request. We match against the form and
-  # deliberately never send to it. (This scan reads raw source, comments
-  # included — the "negative guards must read a comment-stripped copy"
-  # lesson CLAUDE.md records for the Obsidian and Cursor self-tests, in a
-  # third place. Stripping comments here would be the more general fix;
-  # this entry is the narrow one.)
-  t.co
 )
 
 # A GENERATED CITATION TABLE is excluded from the scan, and this is the one file-level

@@ -10,8 +10,6 @@ extension WorkStage.Row {
                   sourceRef: thing.sourceRef,
                   title: thing.title,
                   tags: thing.tags,
-                  mark: thing.mark.rawValue,
-                  projectField: thing.authorHandle,
                   hasPrice: thing.priceValue != nil && thing.priceCurrency != nil)
     }
 }

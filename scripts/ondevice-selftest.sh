@@ -12,10 +12,6 @@
 #     — canonicalLink / trackingParams (same, for links, once the tracking
 #       junk is off — moved here 2026-08-08 so the "points at this" shelf and
 #       the Related shelf share one definition of "the same link")
-#   Casberi/Casberi/Model/ScreenshotFacts.swift
-#     — dates            (the deterministic half of the calendar hand-off)
-#   Casberi/Casberi/Model/ScreenshotNaming.swift
-#     — isWeak / grounded (the rail that keeps an invented title out)
 #
 # WHY A HARNESS AND NOT A SIM CHECK. The simulator has no on-device language
 # model, so every model path in this pass runs only its unavailable branch
@@ -25,11 +21,7 @@
 #
 #   · a Header whose magic or offset is off by a byte makes `similarity`
 #     return 0 for EVERY pair, which looks exactly like "this corpus has no
-#     related things" and would never be reported as a bug;
-#   · a `dates` that accepts a status-bar clock puts "9:41 today" on the
-#     calendar hand-off of nearly every screenshot in the library;
-#   · a `grounded` that accepts anything turns the honesty rail off while
-#     still logging that it ran.
+#     related things" and would never be reported as a bug.
 #
 # The files import SwiftData/NaturalLanguage and reference `Thing`, so they
 # cannot compile as shipped. The pure functions are EXTRACTED from the shipped
@@ -44,8 +36,6 @@ cd "$(dirname "$0")/.."
 
 EMBED="Casberi/Casberi/Model/EmbeddingIndex.swift"
 RELATED="Casberi/Casberi/Model/RelatedThings.swift"
-FACTS="Casberi/Casberi/Model/ScreenshotFacts.swift"
-NAMING="Casberi/Casberi/Model/ScreenshotNaming.swift"
 RETRIEVER="Casberi/Casberi/Model/Retriever.swift"
 ASKCMD="Casberi/Casberi/Model/AskCommands.swift"
 # trackingParams + the real canonicalLink(_ raw:) moved out of RELATED into
@@ -53,24 +43,17 @@ ASKCMD="Casberi/Casberi/Model/AskCommands.swift"
 # share one canonicalizer; RELATED's own canonicalLink is now a one-line
 # forward into this file, extracted separately below.
 THINGLINKS="Casberi/Casberi/Model/ThingLinks.swift"
-for f in "$EMBED" "$RELATED" "$FACTS" "$NAMING" "$RETRIEVER" "$ASKCMD" "$THINGLINKS"; do
+for f in "$EMBED" "$RELATED" "$RETRIEVER" "$ASKCMD" "$THINGLINKS"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
 # --- drift guards -----------------------------------------------------------
 # Wiring facts the extracted functions can't prove on their own: a perfect
-# Header is worthless if `similarity` stops consulting it, and a perfect
-# `grounded` is worthless if the sweep stops calling it.
+# Header is worthless if `similarity` stops consulting it.
 grep -q 'guard Header.language(of: packed) == language else { return 0 }' "$EMBED" \
   || { echo "✗ similarity no longer refuses a cross-language comparison — the whole point of the header"; exit 1; }
 grep -q 'EmbeddingIndex.queryVector(for: ask)' "$RETRIEVER" \
   || { echo "✗ the retriever no longer embeds the ask in its own language"; exit 1; }
-grep -q 'guard grounded(title, in: text) else { continue }' "$NAMING" \
-  || { echo "✗ the naming sweep no longer checks a proposed title against the OCR text (the honesty rail)"; exit 1; }
-grep -q 'matched.wholeMatch(of: bareClock) == nil' "$FACTS" \
-  || { echo "✗ the date scan no longer rejects a bare clock on the MATCHED TEXT"; exit 1; }
-grep -q 'thing.embedding = nil' "Casberi/Casberi/Model/ThreadDigest.swift" \
-  || { echo "✗ a digested thread no longer clears its stale vector"; exit 1; }
 
 # THE ONE-INFERENCE-AT-A-TIME RAIL (2026-08-07, builds 280 and 281).
 # `NLEmbedding` is not safe to call from two threads at once and does not say
@@ -168,9 +151,9 @@ TMP=$(mktemp -d /tmp/ondevice-selftest.XXXXXX)
 trap 'rm -rf "$TMP"' EXIT
 
 # --- extract the shipped functions -----------------------------------------
-python3 - "$EMBED" "$RELATED" "$FACTS" "$NAMING" "$THINGLINKS" "$TMP/extracted.swift" <<'PY'
+python3 - "$EMBED" "$RELATED" "$THINGLINKS" "$TMP/extracted.swift" <<'PY'
 import sys
-embed, related, facts, naming, thinglinks, out = sys.argv[1:7]
+embed, related, thinglinks, out = sys.argv[1:5]
 
 def _find_close(src, open_index, open_ch, close_ch):
     """Depth-match `open_ch`/`close_ch` from `open_index`, treating a
@@ -206,18 +189,9 @@ def block(path, signature, kind="brace"):
     k = _find_close(src, j, "{", "}")
     return src[start:k+1].replace("private ", "")
 
-def line(path, signature):
-    """A one-line `static let`."""
-    src = open(path).read()
-    i = src.find(signature)
-    if i < 0:
-        sys.exit(f"✗ extraction failed: {signature!r} not found in {path}")
-    start = src.rfind("\n", 0, i) + 1
-    return src[start:src.index("\n", i) + 1].replace("private ", "")
-
 def bracket(path, signature):
     """A `static let` whose value is a multi-line `[...]` literal — cutting it
-    at the first newline (which `line` does) yields an unterminated array and a
+    at the first newline yields an unterminated array and a
     compile error that reads as an unrelated syntax problem."""
     src = open(path).read()
     i = src.find(signature)
@@ -254,14 +228,6 @@ pieces = [
     "enum RelatedThings {",
     block(related, "static func normalizedTitle"),
     block(related, "static func canonicalLink"),
-    "}\n",
-    "enum ScreenshotFacts {",
-    line(facts, "static let bareClock"),
-    block(facts, "static func dates"),
-    "}\n",
-    "enum ScreenshotNaming {",
-    block(naming, "static func isWeak"),
-    block(naming, "static func grounded"),
     "}\n",
 ]
 src = "\n".join(pieces)
@@ -337,55 +303,6 @@ check(link("https://example.com/watch?v=abc") != link("https://example.com/watch
 eq(link("not a url"), nil, "a note's text is not a link")
 eq(link("mailto:someone@example.com"), nil, "only http(s) counts")
 check(link("https://example.com/a") != link("https://example.com/b"), "different paths differ")
-
-// ── dates: the deterministic half of the hand-off ─────────────────────────
-// Fixed reference so the assertions don't depend on the day this runs.
-let ref = Date(timeIntervalSince1970: 1_754_092_800)   // 2025-08-02 00:00 UTC
-let soon = ref.addingTimeInterval(30 * 86_400)
-let fmt = DateFormatter()
-fmt.dateFormat = "MMMM d, yyyy 'at' h:mm a"
-fmt.locale = Locale(identifier: "en_US_POSIX")
-fmt.timeZone = TimeZone(identifier: "UTC")
-
-// The status bar of nearly every iOS screenshot. NSDataDetector resolves it to
-// today at that time, and by then it is indistinguishable from a real meeting
-// — which is why the rejection is on the matched TEXT.
-eq(ScreenshotFacts.dates(in: "9:41", reference: ref).count, 0, "a bare clock is not an appointment")
-eq(ScreenshotFacts.dates(in: "12:05 AM\n100%\n5G", reference: ref).count, 0,
-   "a status bar yields nothing")
-eq(ScreenshotFacts.dates(in: "", reference: ref).count, 0, "empty text yields nothing")
-
-let future = "Your booking is confirmed for \(fmt.string(from: soon))."
-check(ScreenshotFacts.dates(in: future, reference: ref).count >= 1, "a real future booking is found")
-
-let past = "Receipt dated \(fmt.string(from: ref.addingTimeInterval(-60 * 86_400)))."
-eq(ScreenshotFacts.dates(in: past, reference: ref).count, 0, "a past date is not a plan")
-
-let tooFar = "Expires \(fmt.string(from: ref.addingTimeInterval(500 * 86_400)))."
-eq(ScreenshotFacts.dates(in: tooFar, reference: ref).count, 0, "beyond a year is a misparse, not a plan")
-
-let two = "Check in \(fmt.string(from: soon)) then out \(fmt.string(from: soon.addingTimeInterval(3 * 86_400)))."
-check(ScreenshotFacts.dates(in: two, reference: ref, limit: 2).count <= 2, "the cap holds")
-let sorted = ScreenshotFacts.dates(in: two, reference: ref, limit: 2)
-check(sorted == sorted.sorted(), "soonest first")
-
-// ── isWeak / grounded: the honesty rail ──────────────────────────────────────
-check(ScreenshotNaming.isWeak("Screenshot"), "the placeholder is weak")
-check(ScreenshotNaming.isWeak(""), "an empty title is weak")
-check(ScreenshotNaming.isWeak("Fitness"), "a one-word widget label is weak — the All feed's failure shape")
-check(ScreenshotNaming.isWeak("Settings General"), "two words is still a label")
-check(!ScreenshotNaming.isWeak("Flight to Lisbon confirmed"), "a real sentence is not weak")
-
-let ocr = "Confirmation\nYour dentist appointment with Dr Ramos\nGreen Lane Clinic\nBook again"
-check(ScreenshotNaming.grounded("Dentist appointment Ramos", in: ocr),
-      "a title built from the text is grounded")
-check(!ScreenshotNaming.grounded("Flight to Lisbon", in: ocr),
-      "an invented title is REJECTED — the whole rail")
-check(!ScreenshotNaming.grounded("", in: ocr), "an empty title is never grounded")
-// Partial credit must not pass: one real word out of three is the shape of a
-// model anchoring on a detail and inventing the rest.
-check(!ScreenshotNaming.grounded("Lisbon holiday appointment", in: ocr),
-      "one grounded word in three is not enough")
 
 if failures == 0 {
     print("✓ on-device self-test: all assertions passed")

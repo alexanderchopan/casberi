@@ -1091,96 +1091,6 @@ struct MainSurface: View {
     // `computedChips().sources` still exists and is still computed, because
     // `chipLabels` is derived FROM it; nothing publishes it any more.
 
-    /// Everything the strip needs, from AT MOST ONE walk (2026-08-11).
-    ///
-    /// The strip's three arguments — labels, the active chip, and the folded
-    /// room's venues — are all derived from the same list, and each used to
-    /// resolve it independently: `chipLabels` walked, `activeChip` walked
-    /// again through `chipLabels`, and `displayedMarketVenues` walked a third
-    /// time (and a fourth, since its own guard read `chipLabels`). A cold
-    /// launch profile on a 6,000-row corpus put that at **34% of the main
-    /// thread** — `MainSurface.topInset` 1603 of 4722 samples, nearly all of it
-    /// inside `newestPerSource`'s per-seat SQLite reads, and launch at 3.5–4.4s
-    /// against 2.8–2.9s before the markets fold added the last two call sites.
-    ///
-    /// Each answer is still exactly what it was; they are simply asked once.
-    /// `walk()` is lazy AND memoised, so the steady state — `liveChips` warm,
-    /// `categoryVenues` mirrored — costs zero walks rather than one per reader.
-    ///
-    /// The venue fallback keeps its reason for existing (see below) but no
-    /// longer pays for it up front: it used to test `marketVenues.isEmpty`
-    /// FIRST, which is true for everyone who has not folded a Markets chip —
-    /// i.e. almost everyone — and then evaluate the expensive half of the `&&`
-    /// on every single body pass to prove a fold it was never going to find.
-    /// (Now checked per-category, and per-category the same shortcut still
-    /// applies — see the loop below.)
-    private func chipSnapshot()
-        -> (labels: [String], active: String, venues: [String: [String]], standing: String) {
-        var walked: (labels: [String], venues: [String: [String]], sources: [String])?
-        func walk() -> (labels: [String], venues: [String: [String]], sources: [String]) {
-            if let walked { return walked }
-            // The first body pass of a launch paints the order the strip wore
-            // LAST time (PERF 2026-09-08, `ChipOrderCache`) — the store walk
-            // this used to run inline here sat between `init` and the first
-            // pixel, and `onAppear` ran it a second time. The background walk
-            // (`walkChips`) corrects the cache once the frame is on screen.
-            let fresh = fallbackChips()
-            walked = fresh
-            return fresh
-        }
-        let labels = foldedLabels(live: liveChips ?? walk().labels)
-        // The mirror, but falling back to a fresh computation when it is empty
-        // while the labels already carry a folded chip — which is exactly the
-        // first body pass, before `onAppear` runs `freezeChips()`. Without this
-        // a freshly-folded chip renders as a bare grey circle with no marks on
-        // every cold launch (and, briefly, with no attention ring and no venue
-        // names in its accessibility label). Checked per-category (2026-08-11,
-        // generalizing what was a single `marketVenues.isEmpty` test): the
-        // mirror can be warm for some categories and cold for a brand-new one
-        // in the same pass.
-        var venues = categoryVenues
-        for label in labels where CategoryFold.isCategory(label) && venues[label] == nil {
-            venues[label] = walk().venues[label] ?? []
-        }
-        // **THE LIT CHIP IS THE OPEN FOLDER (user: "when a user selects a
-        // category chip, it should turn blue" — "right now when i click wallet
-        // it stays white").**
-        //
-        // It was `chipLabel(for: filter.source)`, which was the whole answer
-        // while a chip tap switched rooms: what you tapped and where you stood
-        // were one thing. A later change made a folder tap open without moving the feed,
-        // so tapping Wallet left `filter.source` alone and the chip you had
-        // just pressed stayed unlit — a control that gives no sign it received
-        // your tap, which is the worst thing a control can do.
-        //
-        // The strip's selection is what you last SELECTED, so the open folder
-        // takes it. The two coincide almost always, because arriving in a room
-        // opens that room's folder; they diverge only when you deliberately
-        // open one folder while standing in another, and then the blue follows
-        // your finger, which is what was asked for.
-        //
-        // Where you are standing is not lost in that case — see `standingChip`,
-        // which the strip rings.
-        //
-        // `filter.source` is always a REAL seat, so inside a folded category
-        // room it names a source with no circle of its own — and an active
-        // room with no lit chip reads as no filter at all.
-        let standing = CategoryFold.chipLabel(for: filter.source, folded: labels)
-        let lit: String = {
-            if case .category(let open) = chrome.openFolder, labels.contains(open) {
-                return open
-            }
-            return standing
-        }()
-        return (labels, lit, venues, standing)
-    }
-
-    /// The chip that should read as active. See `chipSnapshot`, which is what
-    /// the strip itself uses; this serves the readers that need it alone.
-    private var activeChip: String {
-        CategoryFold.chipLabel(for: filter.source, folded: chipLabels)
-    }
-
     /// A cheap stand-in for `chipLabels` as an `.onChange` key.
     ///
     /// `.onChange(of:)` evaluates its key on EVERY body pass, so keying the
@@ -1616,148 +1526,6 @@ struct MainSurface: View {
     // exceptions"). `chrome.pourHue`, the per-wallet re-tint this recipe used
     // to honour, was itself killed on 2026-08-15 for arguing with the wallet
     // hero's fixed blue, so nothing was left feeding it but a preference.
-
-    /// The chip strip in whichever orientation this device wears it. One
-    /// call site for the taps so the strip and the rail can never drift on
-    /// what a chip actually DOES.
-    private func sourceStrip(axis: Axis) -> some View {
-        // One walk for all three, not three (2026-08-11) — see `chipSnapshot`.
-        let chips = chipSnapshot()
-        // Outside `#if DEBUG` now — `SwipeClock` gates itself at
-        // runtime so a phone in Release can print this trace.
-        SwipeClock.mark("chips")
-        return SourceChips(labels: chips.labels, active: chips.active,
-                    standing: chips.standing,
-                    axis: axis,
-                    categoryVenues: chips.venues,
-                    minimized: chrome.minimized,
-                    // The rail's face opens the rooms tray, as the phone's
-                    // does: since the title pill was deleted,
-                    // the tray is the only place a room's apps, You's places
-                    // and search live, and a rail whose face opened Apps left
-                    // the iPad and the Mac no way to them.
-                    // The rail's face goes to the Feed, as the
-                    // phone's does now: the tray it opened is Search,
-                    // the rail's own Search tile and ⌘F.
-                    onAccounts: {
-                        withAnimation(DS.Motion.standard) {
-                            chrome.goToFeed()
-                        }
-                    },
-                    refreshSpin: chrome.refreshPulse) { label in
-            // Compared against the CHIP, not the source: re-tapping the folded
-            // Social chip while standing in Bluesky is a re-tap of the chip
-            // you're on, and comparing raw sources would read it as a switch
-            // and silently do nothing (the guard in `go(to:)` catches it).
-            // **A FOLDER OPENS; IT DOES NOT MOVE THE FEED (a later amendment,
-            // user: "if you tap a folder on mac dock for example it doesn't
-            // switch what is on your screen").** Every source-bearing chip is a
-            // category chip with no floor, so this is nearly every tap:
-            // it toggles that category's sources above the strip and leaves the
-            // room alone. Picking one of those sources is what moves you, via
-            // `chrome.sourceRequest`.
-            //
-            // Compared against the LABEL, so re-tapping an open folder shuts
-            // it — including the folder of the room you are standing in, which
-            // is the "make the second row go away" the amendment started from.
-            // **A TAP LANDS, AND THE FOLDER SPRINGS UP OVER THE ROOM IT
-            // LANDED IN (2026-09-09, user: "should we make it so if
-            // you click another chip it goes to the first thing in that room
-            // … or keep it the way it is now, where it only pulls up the
-            // icons" → "do it").** This overturns the paragraph above, and
-            // the reason is the honesty rule: a tap that changes nothing on
-            // screen is a two-tap navigation dressed as one, and the strip is
-            // also the app's tab bar, where a tap switches. The Mac-dock
-            // reading ("a folder tap doesn't switch what is on your screen")
-            // was right about the FOLDER and wrong about the row: this is a
-            // navigation strip that happens to have folders, not a dock of
-            // folders. So: ANOTHER category's chip lands in that category's
-            // room — `go(to:)` resolves the landing (anchor, else where you
-            // left off, else the best-ranked member; which VoiceOver
-            // already speaks as "opens on X") — and opens its folder so the
-            // venues are there to refine with. The chip of the category you
-            // are STANDING IN keeps the toggle: its tap opens or shuts the
-            // folder and moves nothing, since there is nowhere new to go.
-            if CategoryFold.isCategory(label) {
-                let standingHere = BridgeCatalog.category(forSource: filter.source) == label
-                if standingHere {
-                    // Nowhere to go: the tap is the folder's own toggle, and it
-                    // is the only thing happening, so it happens now.
-                    let opening = chrome.openFolder != .category(label)
-                    // The spring is felt when it opens, not when it shuts
-                    // (2026-09-06, the haptic grammar) — the chip's own tick
-                    // already marked the tap; this is the folder landing.
-                    if opening { DSHaptic.spring() }
-                    withAnimation(DS.Motion.folder) {
-                        chrome.openFolder = opening ? .category(label) : nil
-                    }
-                    return
-                }
-                // **ONE ANIMATION AT A TIME (2026-09-10, user: "when
-                // switching tabs on the [dock] bar it lags. if i switch to All
-                // it goes fast, but between any others there is a stutter").**
-                // An earlier change sprang the folder and dealt the room in the SAME frame,
-                // so a category tap overlapped three things a tap on All does
-                // not: the folder's spring, the room card's flight, and — 280ms
-                // in, mid-stagger — the new room's mount together with a full
-                // folder-row rebuild (the row is handed `standing`, which the
-                // landing changes). All was fast because it does none of it.
-                // Now the room lands first and the folder springs onto the room
-                // it belongs to: nothing overlaps, and the row mounts already
-                // knowing which venue is lit, so its lens never morphs either.
-                let anchor = chrome.folderAnchorX
-                HitchMeter.shared.span(.tap, for: Self.flightMs + 450)
-                if chrome.openFolder != nil {
-                    // The folder that was up is about a room being left.
-                    withAnimation(DS.Motion.standard) { chrome.openFolder = nil }
-                }
-                let before = filter.source
-                let mountsBefore = chrome.roomMounts
-                go(to: label, landNow: true)
-                if filter.source != before { ChipMemory.visited(filter.source) }
-                let generation = flightGeneration
-                Task { @MainActor in
-                    // **PAST the landing, not level with it** (measured on
-                    // the simulator: level with it, this task and the landing
-                    // were both due, this one ran first, `filter.source` was
-                    // still the room being left, and the guard below threw the
-                    // folder away). The landing is now the tap's own
-                    // frame, so "past it" means past the ROOM'S MOUNT — the
-                    // new room's first body has run and painted — read off
-                    // `chrome.roomMounts`, capped at the flight's length plus
-                    // the old margin for a room whose mount never reports
-                    // (the fallback flight lands at `flightMs`, its mount
-                    // follows).
-                    try? await Self.roomMounted(after: mountsBefore, chrome: chrome)
-                    // A second tap, a swipe or a deep link in the meantime owns
-                    // the strip now — `deal` bumps the generation, and the
-                    // category check covers every route that does not.
-                    guard flightGeneration == generation,
-                          BridgeCatalog.category(forSource: filter.source) == label
-                    else { return }
-                    DSHaptic.spring()
-                    chrome.folderAnchorX = anchor
-                    withAnimation(DS.Motion.folder) {
-                        chrome.openFolder = .category(label)
-                    }
-                }
-                return
-            }
-            // "All" and any bare source are not folders — there is nothing
-            // inside them to open, so their tap is the switch it always was,
-            // and it shuts whatever folder was showing.
-            if label == chips.active {
-                // Re-tapping the room you are already in pops back to root, the
-                // old per-tab habit, as it did before folders existed.
-                chrome.popHome += 1
-                return
-            }
-            let before = filter.source
-            withAnimation(DS.Motion.standard) { chrome.openFolder = nil }
-            go(to: label, landNow: true)
-            if filter.source != before { ChipMemory.visited(filter.source) }
-        }
-    }
 
     /// The detail pane. Always present once the shell is wide enough — the
     /// two-pane shape is the layout, not a state the layout enters, so the
@@ -2199,13 +1967,7 @@ struct MainSurface: View {
                 chrome.mediaScope = scope
             }
             chrome.landingMediaScope = nil
-            // Unless a door asked for the room's follow list.
-            if let room = chrome.landingFollowing, ShellChrome.roomName(room) == source {
-                chrome.pickFollowing(room)
-            }
-            chrome.landingFollowing = nil
             // And the Tokens room's packs.
-            chrome.tokensScope = .watchlist
         }
         // A room asking to move to another room — the Markets switcher. See
         // `ShellChrome.sourceRequest` for why it takes this hop instead of
@@ -2691,11 +2453,6 @@ struct MainSurface: View {
             : HomeScope.isFeedSection(label) || label == HomeScope.notesSection ? label : nil
         if let section {
             if label == RoomAccounts.readingRoom { chrome.mediaScope = .read }
-            // A door that asked for the section's follow list.
-            if let room = chrome.landingFollowing, ShellChrome.roomName(room) == section {
-                chrome.pickFollowing(room)
-            }
-            chrome.landingFollowing = nil
             chrome.feedJump = section
             chrome.routedRequest = label
             if filter.source != "All" {
@@ -3861,19 +3618,6 @@ private struct SwipeGround: View {
 /// `MainSurface.fallbackChips`'s memo — a class, never `@State` data, so a
 /// write from a body pass schedules nothing (PERF 2026-09-08).
 extension MainSurface {
-    /// Resolves once the room mounted after `mountsBefore`, or after the
-    /// flight's length plus the old folder margin — whichever comes first.
-    @MainActor
-    static func roomMounted(after mountsBefore: Int, chrome: ShellChrome) async throws {
-        var waited = 0
-        while chrome.roomMounts == mountsBefore, waited < flightMs + 80 {
-            try await Task.sleep(for: .milliseconds(16))
-            waited += 16
-        }
-        // One more frame so the mount's own paint is on screen before the
-        // folder's spring shares a frame with anything.
-        try await Task.sleep(for: .milliseconds(16))
-    }
 }
 
 final class ChipFallbackBox {

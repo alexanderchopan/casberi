@@ -101,11 +101,9 @@ done
 grep -q 'PriceObjectCard(object: priceObject(' "$CHART" \
   || { echo "✗ the chart no longer draws the price object as its hero"; exit 1; }
 # Three families now: a token, a stock and a coin followed by its
-# own price. Four since the sheet sweep (2026-10-16): the demo's watched pulse
-# boxes its price in the room's frame too, and its boxed price must drop its
-# own name the same way.
-[[ $(grep -c 'object: PriceObjectSource.identity(' "$CONTENT") -eq 4 ]] \
-  || { echo "✗ token, stock, coin and pulse no longer ALL draw the object (they diverged by accident once already)"; exit 1; }
+# own price.
+[[ $(grep -c 'object: PriceObjectSource.identity(' "$CONTENT") -eq 3 ]] \
+  || { echo "✗ token, stock and coin no longer ALL draw the object (they diverged by accident once already)"; exit 1; }
 
 # 9. A coin's chart is CoinPaprika's own ticks: a range its free
 #    API does not serve is absent, never drawn from coarser points, and the
@@ -121,13 +119,6 @@ grep -q 'case .coin(let id):' "$CONTENT" \
 # The title stands down, or the sheet prints the asset's name twice.
 grep -q 'ThingChart.kind(for: thing) != nil' "$SHEET" \
   || { echo "✗ the sheet's title no longer stands down for a charted row"; exit 1; }
-
-# The symbol is a STAMPED field. Falling back to splitting the title is
-# allowed and documented; making it the only path is not.
-grep -q 'thing.authorHandle = token.symbol' "Casberi/Casberi/Model/TokenWatch.swift" \
-  || { echo "✗ a followed token no longer stamps its symbol — the object would have to parse prose"; exit 1; }
-grep -q 'thing.authorHandle = stock.symbol' "Casberi/Casberi/Model/StockWatch.swift" \
-  || { echo "✗ a followed stock no longer stamps its symbol"; exit 1; }
 
 # The chip label is NOT the persistence key. Collapsing them orphans every
 # stored range preference silently — no crash, everyone just quietly back on

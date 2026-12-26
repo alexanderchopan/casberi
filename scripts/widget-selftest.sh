@@ -56,9 +56,8 @@ PUBLISH="Casberi/Casberi/Model/WidgetPublish.swift"
 BUNDLE="Casberi/CasberiWidgets/CasberiWidgets.swift"
 WALLETW="Casberi/CasberiWidgets/WalletWidget.swift"
 ROOT="Casberi/Casberi/Shell/RootShell.swift"
-COMMIT="Casberi/Casberi/Model/ImportCommit.swift"
 for f in "$PAYLOAD" "$MONEY" "$PUBLISH" "$BUNDLE" "$WALLETW" \
-         "$ROOT" "$COMMIT"; do
+         "$ROOT"; do
   [[ -f "$f" ]] || { print -u2 "missing $f"; exit 1; }
 done
 
@@ -92,7 +91,6 @@ strip_comments "$PUBLISH" > "$TMP/publish.nc"
 strip_comments "$BUNDLE"  > "$TMP/bundle.nc"
 strip_comments "$WALLETW" > "$TMP/walletw.nc"
 strip_comments "$ROOT"    > "$TMP/root.nc"
-strip_comments "$COMMIT"  > "$TMP/commit.nc"
 
 # --- drift guards -----------------------------------------------------------
 # Wiring the compiled functions cannot prove on their own. A perfect payload is
@@ -167,14 +165,6 @@ done
 # exactly somebody standing next to you.
 grep -q 'if BalancePrivacy.shared.hidden { return .withheld(asOf: asOf) }' "$TMP/homehead.nc" \
   || { print -u2 "✗ Home's figures no longer withhold the balance under Hide account balances"; exit 1; }
-
-# The import Live Activity must end on BOTH exits. Ending only on success
-# leaves a lock-screen count frozen forever after a failed import, with no way
-# to tell that the run is over.
-[[ "$(grep -c 'ImportActivityDriver.finish' "$TMP/commit.nc")" -ge 2 ]] \
-  || { print -u2 "✗ ImportCommit no longer ends the Live Activity on its failure path —"; \
-       print -u2 "  a failed import would leave a frozen count on the lock screen forever."; exit 1; }
-
 
 # Every tile the bundle declares must actually be in the bundle. A widget
 # struct that compiles and is never listed is invisible with no error anywhere.

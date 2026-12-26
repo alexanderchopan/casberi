@@ -1078,12 +1078,6 @@
   },
   {
    "covers": [
-    "Screens/FeedScreen+Sheets.swift:feedSheet#following"
-   ],
-   "why": "NOT WALKED: on the phone Media is a Feed section, so this rises only through a service door (ShellChrome.open, a plan's Following row) by an item's id; Library's row that swept the same sheet (sources-followed) was deleted with its box (2026-10-30)"
-  },
-  {
-   "covers": [
     "Screens/FeedScreen+Sheets.swift:feedSheet#nftPicks"
    ],
    "why": "both Choose collections controls hide while DemoMode.isActive, and the sweep runs in the demo"
@@ -1287,18 +1281,6 @@
     "Screens/FeedScreen+Sheets.swift:feedSheet#feedOrder"
    ],
    "why": "Home draws no section tiles since money only (2026-12-20), so nothing raises the reorder sheet"
-  },
-  {
-   "covers": [
-    "Screens/ThingSheetView.swift:faceTarget#followed"
-   ],
-   "why": "money only cut the followed publications, and the demo holds no article that opens one"
-  },
-  {
-   "covers": [
-    "Screens/FollowingViews.swift:opened"
-   ],
-   "why": "money only cut the followed publications, and the demo holds no article that opens one"
   },
   {
    "covers": [

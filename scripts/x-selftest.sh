@@ -6,7 +6,6 @@
 #
 #   OEmbed.blockquoteText / handle — the words and author out of an embed
 #   Retriever.sourceFilter / facetFilter, DateQuery — the ask's filters
-#   ScreenshotTopics — which words the topic reader may read
 #
 # The files are far too entangled to compile as shipped (SwiftData models, a
 # ModelContext, SpotlightIndex), so the pure functions are EXTRACTED from the
@@ -28,8 +27,7 @@ done
 
 # --- drift guards -----------------------------------------------------------
 # Each of these is a wiring fact the extracted functions can't prove on their
-# own: a perfect `blockquoteText` is worthless if `parse` stops calling it, and
-# a perfect `snowflakeDate` is worthless if likes stop being dated by it.
+# own: a perfect `blockquoteText` is worthless if `parse` stops calling it.
 grep -q '"https://publish.x.com/oembed' "$OEMBED" \
   || { echo "✗ OEmbed no longer carries the X endpoint"; exit 1; }
 grep -q '"x.com", "twitter.com"' "$OEMBED" \
@@ -47,44 +45,14 @@ grep -q 'sourceMatch != nil || facetMatch != nil' "$RETRIEVER" \
   || { echo "✗ a BARE source or facet ask no longer lists that set"; exit 1; }
 grep -q '!thing.tags.contains(facetMatch.tag)' "$RETRIEVER" \
   || { echo "✗ a named facet is no longer used as a filter"; exit 1; }
-# The room's own registries. X was in NONE of these until 2026-08-05, so the
-# room led with nothing at all — and `healTopics(source: "X")` had been called
-# by the import screen the whole time against a switch that answered nil.
-TOPICS="Casberi/Casberi/Model/ScreenshotTopics.swift"
-grep -q 'topics.restamp.\\(source).\\(Int(termsEpoch.timeIntervalSince1970))' "$TOPICS" \
-  || { echo "✗ the restamp flag no longer carries the epoch — a rules change can never re-arm the repair"; exit 1; }
-grep -q 'topicsAt ?? Date.distantPast) < termsEpoch' "$TOPICS" \
-  || { echo "✗ restamp no longer selects rows read under the old rules"; exit 1; }
-# The noun read itself, at its call site: `subjects` is what makes a writing
-# room's map non-empty (proper nouns alone yielded a term for 2 rows in 12),
-# and it must stay OFF for a screenshot corpus, where the domain is the answer.
-grep -q 'if !includeDomains {' "$TOPICS" \
-  || { echo "✗ the noun read is no longer forked on the writing/pixels split"; exit 1; }
-# THE GRID IS GONE AND MUST STAY GONE (user: "i don't ever want to
-# see this. it should just show most recent notification"). This guard is the
-# inverse of the one it replaces: "Your X year" was a WHEN card over a room
-# that is mostly the live notifications door, so one column of recent weeks lit
-# a year of black. A label here is all it takes to bring it back — the registry
-# can never decline the slot the way the derived heads do — and what it would
-# cover is the newest notice. The room's On This Day rode inside that card and
-# went with it, deliberately.
-[ -e Casberi/Casberi/Model/FeedHeatmap.swift ] \
-  && { echo "✗ the year-heatmap registry is back — the room leads with a year grid instead of the newest notification"; exit 1; }
-grep -q 'includeDomains: spec.includeDomains' "$TOPICS" \
-  || { echo "✗ the sweep no longer passes the writing/pixels fork — every room reads domains again"; exit 1; }
-grep -q 'private static func restamp' "$TOPICS" \
-  || { echo "✗ no re-read for rows stamped under the old term rules — an existing room keeps its old map forever"; exit 1; }
-# Removal is scoped to imports, never a live bridge.
-grep -q 'Corpus.bulkImportSources.contains(source) else { return 0 }' Casberi/Casberi/Model/ImportRemoval.swift \
-  || { echo "✗ per-source removal is no longer scoped to imports — a live bridge's rows are not a decision to undo"; exit 1; }
 
 TMP=$(mktemp -d /tmp/x-selftest.XXXXXX)
 trap 'rm -rf "$TMP"' EXIT
 
 # --- extract the shipped functions -----------------------------------------
-python3 - "$OEMBED" "$SUPPORT" "$TMP/extracted.swift" "$TOPICS" <<'PY'
+python3 - "$OEMBED" "$SUPPORT" "$TMP/extracted.swift" <<'PY'
 import re, sys
-oembed, support, out, topics = sys.argv[1:5]
+oembed, support, out = sys.argv[1:4]
 
 def grab(path, signature):
     """The whole function whose declaration line contains `signature`,
@@ -136,26 +104,6 @@ def grabline(path, signature):
     start = src.rfind("\n", 0, i) + 1
     return src[start:src.index("\n", i)].replace("private ", "")
 
-def grabbracket(path, signature):
-    """A multi-line `static let X: Set<String> = [ … ]`. Neither `grabvar` (it
-    brace-matches from the next `{`, which for a bracket literal is the
-    following FUNCTION's body) nor `grabline` (which stops at the first
-    newline and hands the compiler an unterminated array) can read one."""
-    src = open(path).read()
-    i = src.find(signature)
-    if i < 0:
-        sys.exit(f"✗ extraction failed: {signature!r} not found in {path}")
-    start = src.rfind("\n", 0, i) + 1
-    j = src.index("[", i)
-    depth, k = 0, j
-    while k < len(src):
-        if src[k] == "[": depth += 1
-        elif src[k] == "]":
-            depth -= 1
-            if depth == 0: break
-        k += 1
-    return src[start:k+1].replace("private ", "")
-
 def wholefile(path):
     """A file that is Foundation-only by construction, compiled AS SHIPPED
     rather than by extraction — the strongest form this harness has."""
@@ -163,10 +111,7 @@ def wholefile(path):
     return "\n".join(l for l in src.splitlines() if not l.startswith("import "))
 
 pieces = [
-    "import Foundation",
-    # `subjects(in:)` reads part of speech, so the topics half of this harness
-    # links NaturalLanguage now. Everything else here stays Foundation-only.
-    "import NaturalLanguage\n",
+    "import Foundation\n",
     "enum IngestSupport {",
     grab(support, "static func decodeHTMLEntities"),
     grab(support, "static func titleLine"),
@@ -194,28 +139,6 @@ pieces = [
     "}\n",
     # DateQuery is Foundation-only, so it compiles exactly as it ships.
     wholefile("Casberi/Casberi/Model/DateQuery.swift"),
-    # The treemap's reading surface for a room of WRITING (2026-08-06). Both
-    # are Foundation-only — `terms(in:)` itself needs NLTagger and a model
-    # whose output is nobody's contract, so what is asserted here is the part
-    # that has a right answer: which spans reach the tagger at all. That is
-    # exactly where the `t.co` cell came from.
-    "enum ScreenshotTopics {",
-    grabline(topics, "static let domainPattern"),
-    grab(topics, "static func hashtags"),
-    grab(topics, "static func prose"),
-    # `subjects(in:)` DOES need NLTagger, unlike everything above it, and it is
-    # extracted anyway (2026-08-06) because it is now what the writing map is
-    # made of. What is asserted about it is only ever a contract of OUR code —
-    # a generic noun never survives, a returned label is always a trim of a
-    # word the person really typed — never a claim about which words Apple's
-    # tagger happens to pick, which is nobody's contract and would rot.
-    grab(topics, "static func terms"),
-    grab(topics, "static func domains"),
-    grab(topics, "static func subjects"),
-    grab(topics, "static func normalize"),
-    grabbracket(topics, "static let stop:"),
-    grabbracket(topics, "static let genericNouns:"),
-    "}\n",
 ]
 open(out, "w").write("\n".join(pieces))
 PY
@@ -358,104 +281,6 @@ check("an ordinary subject names no facet",
       Retriever.facetFilter(in: "what did I say about climate") == nil)
 check("a word CONTAINING a facet is not one",
       Retriever.facetFilter(in: "postal codes") == nil)
-
-print("prose / hashtags — what the topic map is allowed to read (2026-08-06)")
-// THE BUG, as a test. A post with a picture keeps the picture's own shortlink,
-// and `t.co` cleared every guard the term reader had: four characters, three
-// letters, no stoplist entry, and it recurs across thousands of rows.
-let withMedia = "shipping the new room today https://t.co/aB3xY9"
-check("a media shortlink never reaches the tagger",
-      !ScreenshotTopics.prose(of: withMedia).lowercased().contains("t.co"))
-check("…and the sentence around it survives",
-      ScreenshotTopics.prose(of: withMedia).contains("shipping the new room today"))
-// A quote-tweet's expansion is a real URL and just as wrong a topic: nobody
-// posts ABOUT twitter.com.
-check("a quote-tweet expansion is stripped",
-      !ScreenshotTopics.prose(of: "this is exactly right https://twitter.com/a/status/1")
-          .contains("twitter"))
-// A bare host with no scheme — what an expanded link often looks like after
-// `clean`, and what the `\S*` tail on `domainPattern` exists for.
-let bareHost = ScreenshotTopics.prose(of: "read this github.com/apple/swift/pull/1 tonight")
-check("a bare host goes, and its path goes with it",
-      !bareHost.contains("github") && !bareHost.contains("apple"))
-check("…and the words on either side stay",
-      bareHost.contains("read this") && bareHost.contains("tonight"))
-// The reply prefix. `full_text` opens with the handles a reply answers, and
-// NLTagger reads those as PEOPLE — which turned a room of replies into a map
-// of the people replied TO, filed under "What you post about".
-let reply = "@jack @dhh the tradeoff is latency, not throughput"
-check("a reply's addressing prefix never reaches the tagger",
-      !ScreenshotTopics.prose(of: reply).contains("jack")
-          && !ScreenshotTopics.prose(of: reply).contains("dhh"))
-check("…and its actual argument does",
-      ScreenshotTopics.prose(of: reply).contains("latency"))
-// A post that is nothing but a link has nothing to say. Empty, not a hostname.
-check("a link-only post reads as no words at all",
-      ScreenshotTopics.prose(of: "https://t.co/aB3xY9").isEmpty)
-check("an ordinary sentence is untouched",
-      ScreenshotTopics.prose(of: "Portland in October is underrated")
-          == "Portland in October is underrated")
-
-// Hashtags — the one place somebody states their own topic outright, and the
-// signal that replaces the domains this room no longer counts.
-check("a hashtag is a topic", ScreenshotTopics.hashtags(in: "counting down to #WWDC") == ["WWDC"])
-check("the mark is dropped so it merges with a plain mention",
-      ScreenshotTopics.hashtags(in: "#Swift and Swift are one subject") == ["Swift"])
-check("two spellings are one topic",
-      ScreenshotTopics.hashtags(in: "#swift then #Swift").count == 1)
-// Three letters, matching `normalize` — else "#AI" and "#UK" become cells that
-// say nothing and outrank real ones by sheer frequency.
-check("a two-letter tag is not a topic", ScreenshotTopics.hashtags(in: "shipping #ai today").isEmpty)
-// A URL fragment is not a hashtag, which is why the match refuses a word
-// character before the mark.
-check("a URL fragment is not a hashtag",
-      ScreenshotTopics.hashtags(in: "see example.com/guide#installing").isEmpty)
-
-print("subjects — the words a writing room is actually about (2026-08-06)")
-// WHY THIS EXISTS. Stripping domains fixed the `t.co` cell and left the
-// tagger reading for PROPER nouns alone, which over ordinary sentences names
-// almost nothing: a sample of tech posts yielded a term for 2 rows in 12, and
-// `FeedInsight.topicMap` needs six carrying rows before it draws at all. A
-// wrong map became no map. This is the read that makes the room say something.
-let ordinary = "the retrieval layer rewrite paid off, search is instant now"
-check("an ordinary sentence with no proper noun still has subjects",
-      !ScreenshotTopics.subjects(in: ordinary).isEmpty)
-check("…and the whole term reader returns them for a writing corpus",
-      !ScreenshotTopics.terms(in: ordinary, includeDomains: false).isEmpty)
-// The pixels fork must be BYTE-IDENTICAL to what it was — Photos and Files
-// are not broken and this change must not reach them.
-check("a screenshot's read is unchanged: domains, and no nouns",
-      ScreenshotTopics.terms(in: "Order confirmed amazon.com delivery", includeDomains: true)
-          == ["amazon.com"])
-// THE HONESTY RULE, as a test, and the one assertion that is a contract of our
-// code rather than of Apple's tagger: every label is a trim of a word the
-// person really typed. The lemma is taken only when it is a PREFIX of the
-// surface form, so "systems" may become "system" and "people" can never
-// become "person".
-// "analyses" is deliberate: its lemma is "analysis", which is NOT a prefix of
-// it, so this sentence is the one that can tell a guarded fold from an
-// unguarded one. A regular plural passes either way and proves nothing.
-let sentence = "the analyses of design systems were mostly wrong"
-let words = sentence.lowercased().split { !$0.isLetter }.map(String.init)
-check("every subject is a prefix of a word that was actually written",
-      ScreenshotTopics.subjects(in: sentence).allSatisfy { term in
-          words.contains { $0.hasPrefix(term.lowercased()) } })
-// Generic nouns are the whole reason a noun read is safe: a term wins a cell
-// by RECURRING, and "thing" recurs in everything. Unfiltered, a map of
-// somebody's writing is a map of English.
-check("the nouns English builds sentences out of are not subjects",
-      ScreenshotTopics.subjects(in: "the thing about the way people take time").isEmpty)
-check("…and they are gone from the full reader too",
-      ScreenshotTopics.terms(in: "someone said something about that thing",
-                             includeDomains: false).isEmpty)
-// A cell needs to RECUR, so a plural and its singular have to land together or
-// each looks too small to draw.
-// In a SENTENCE, not bare: a lone word carries no part of speech for the
-// tagger to read, so `subjects(in: "dashboards")` is legitimately empty and an
-// assertion built that way tests the tagger's context window, not our fold.
-let folded = ScreenshotTopics.subjects(in: "the dashboards are slow")
-check("an inflected noun folds to the form its singular shares",
-      folded == ["dashboard"])
 
 print("")
 if failures > 0 { print("x-selftest: ✗ \(failures) assertion(s) failed"); exit(1) }

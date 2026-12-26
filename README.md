@@ -75,11 +75,7 @@ No signing key, user credential or developer key is committed. Development keys 
 
 ## Building
 
-Requires Xcode 27 and macOS with an iPhone simulator. Two dependencies are fetched rather than committed:
-
-```sh
-scripts/tdlib.sh
-```
+Requires Xcode 27 and macOS with an iPhone simulator. One dependency is fetched rather than committed:
 
 ```sh
 scripts/aztec-engine.sh

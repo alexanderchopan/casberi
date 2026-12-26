@@ -7,39 +7,17 @@
 #                                                 resolved by `linkShape`
 #   Casberi/Casberi/Screens/ArticleBody.swift   — the body it mounts
 #
-# WHY A SEPARATE HARNESS, when `feed-reading-selftest.sh` already guards this
-# pair. That one asserts the FETCH: that a tap and the background sweep share
-# one eligibility rule, so neither downloads a podcast's audio file to read its
-# first 512KB as text. Its guards are all positive — `readableURL` must be
-# named here, and here, and here — and every one of them is still true of the
-# condition this pass replaced. The rule this adds is a NEGATIVE one about a
-# different question, and a negative guard buried in a file full of positive
-# ones about the opposite question is how a rule gets deleted as a tidy-up.
+# THE RULE, in one line: a row that has a body draws it, whatever app it is
+# from. `ThingContent.hasBody` reads nothing but `enrichedText`: the app scrapes
+# a readable lede off every pasted link (`LinkTitle.enrich`), and once drew it
+# for two sources only, because the branch asked about the source instead.
 #
-# THE RULE, in one line: **has a body** and **could get one** are different
-# questions, and only the second may consult a source list.
+# A reversion renders as a perfectly ordinary sheet: put a source test back in
+# front of the condition and the words are still in the store, no crash, no
+# empty frame. So it is pinned here.
 #
-#   • DRAW — `FeedArticleText.hasBody`, which reads nothing but `enrichedText`.
-#     Source-independent, on purpose: the app has scraped a readable lede off
-#     every pasted link for a year (`LinkTitle.enrich`) and drew it for two of
-#     ninety-seven seats, because the branch asked only the second question.
-#   • FETCH — `FeedArticleText.readableURL`, which checks
-#     `FeedArticleText.sources` internally and stays two sources wide.
-#
-# The failure this exists to catch is a REVERSION, and it renders as a
-# perfectly ordinary sheet: put `sources.contains(thing.source)` back in front
-# of the condition and ninety-five seats silently stop drawing words they are
-# still holding — no crash, no empty frame, no build error, nothing a screen
-# sweep would look twice at, and the words are still in the store where the
-# answer path can reach them, so even an ask keeps working. That is the exact
-# shape of the year-long bug this pass fixed, which is the argument for
-# pinning it: it was invisible for a year once.
-#
-# THE NEGATIVE GUARD READS A COMMENT-STRIPPED COPY. `ThingContent.swift`
-# documents this rule by naming the thing it must no longer do — the branch's
-# own comment says "`readableURL` checks `FeedArticleText.sources` internally"
-# — so a raw grep fires on the prose explaining the rule. This repo has paid
-# for that four times (Obsidian, Cursor, the on-device gate, the category fold).
+# THE GUARDS READ A COMMENT-STRIPPED COPY, so prose naming the rule cannot
+# satisfy or trip them.
 #
 # WHAT THIS CANNOT PROVE, stated rather than implied. `ThingContent` is a
 # SwiftUI view and cannot be compiled Foundation-only, so nothing here runs the
@@ -55,8 +33,7 @@ cd "$(dirname "$0")/.."
 
 CONTENT="Casberi/Casberi/Screens/ThingContent.swift"
 BODY="Casberi/Casberi/Screens/ArticleBody.swift"
-ARTICLE="Casberi/Casberi/Model/FeedArticleText.swift"
-for f in "$CONTENT" "$BODY" "$ARTICLE"; do
+for f in "$CONTENT" "$BODY"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
@@ -90,7 +67,7 @@ import re, sys
 lines = open(sys.argv[1]).read().splitlines()
 start = indent = None
 for i, line in enumerate(lines):
-    if re.match(r"^ *\} else if .*FeedArticleText\.", line):
+    if re.match(r"^ *\} else if .*hasBody\(", line):
         start, indent = i, len(line) - len(line.lstrip())
         break
 if start is None:
@@ -134,24 +111,14 @@ strip_comments "$CONTENT" > "$TMP/content.nocomment"
 strip_comments "$BODY"    > "$TMP/body.nocomment"
 
 check_tree() {
-  local content_nc="$1" body_nc="$2" article="$3" label="$4"
+  local content_nc="$1" body_nc="$2" label="$3"
   local slice
   slice=$(branch "$content_nc") || {
     echo "✗ ${label}: the article branch is gone from ThingContent's .link arm —"
     echo "  no row draws a stored body at all any more"; return 1; }
 
   # ── 1. THE DRAW IS SOURCE-INDEPENDENT ────────────────────────────────────
-  # The whole ruling, as a negative. `sources` is a set of two.
-  if print -r -- "$slice" | grep -q 'FeedArticleText.sources'; then
-    echo "✗ ${label}: the article branch names FeedArticleText.sources again —"
-    echo "  the DRAW is gated on a two-source list, so every other seat holding"
-    echo "  a scraped lede goes back to showing a preview card and a door out"
-    echo "  to Safari (pass 1, and the year-long bug it fixed)"
-    return 1
-  fi
-  # …and not by another spelling of the same gate. `thing.source` in this
-  # branch can only be a source test; the two GitHub arms above are outside
-  # the slice.
+  # `thing.source` in this branch can only be a source test.
   if print -r -- "$slice" | grep -q 'thing.source'; then
     echo "✗ ${label}: the article branch tests thing.source — a source list"
     echo "  spelled inline is the same gate wearing different words"
@@ -160,26 +127,9 @@ check_tree() {
 
   # ── 2. …AND THE DRAW IS STILL ASKED ──────────────────────────────────────
   # Deleting `hasBody` would satisfy check 1 perfectly and draw nothing.
-  if ! print -r -- "$slice" | grep -q 'FeedArticleText.hasBody(thing)'; then
+  if ! print -r -- "$slice" | grep -q 'hasBody(thing)'; then
     echo "✗ ${label}: the article branch no longer asks hasBody — a row that"
-    echo "  already holds its words would only be drawn if the FETCH would"
-    echo "  also take it, which is the condition this pass replaced"
-    return 1
-  fi
-
-  # ── 3. THE FETCH KEEPS ITS LIST ──────────────────────────────────────────
-  # The other half of the split, and the expensive one: `readableURL` is where
-  # the podcast-enclosure fence and the two-source membership live. Widening
-  # the DRAW is only safe because this stayed narrow.
-  if ! print -r -- "$slice" | grep -q 'FeedArticleText.readableURL(for: thing) != nil'; then
-    echo "✗ ${label}: the article branch no longer offers the fetch arm —"
-    echo "  a followed story with no body yet draws a preview card forever"
-    return 1
-  fi
-  if ! grep -q 'sources.contains(thing.source)' "$article"; then
-    echo "✗ ${label}: FeedArticleText.readableURL dropped its source check — the"
-    echo "  DRAW's widening was only safe because the FETCH stayed two sources"
-    echo "  wide; every seat in the catalog would now be scraped on open"
+    echo "  already holds its words draws a preview card instead"
     return 1
   fi
 
@@ -255,10 +205,9 @@ check_tree() {
 }
 
 echo "drift guards — the draw condition"
-check_tree "$TMP/content.nocomment" "$TMP/body.nocomment" "$ARTICLE" "the shipped tree" \
+check_tree "$TMP/content.nocomment" "$TMP/body.nocomment" "the shipped tree" \
   || exit 1
 echo "  ✓ the draw asks hasBody and names no source list"
-echo "  ✓ the fetch arm keeps readableURL, and readableURL keeps its sources"
 echo "  ✓ the art is drawn above the body, the door after it, and never the card"
 echo "  ✓ the lede is drawn once — summaryBlock gated, ArticleBody's stand-in kept"
 echo "  ✓ the body is tested against summary and title before it is drawn"
@@ -276,7 +225,6 @@ mutate() {
   rm -rf "$WORK"; mkdir -p "$WORK"
   cp "$CONTENT" "$WORK/ThingContent.swift"
   cp "$BODY"    "$WORK/ArticleBody.swift"
-  cp "$ARTICLE" "$WORK/FeedArticleText.swift"
   local target="$WORK/$file"
   MUT_FROM="$from" MUT_TO="$to" python3 - "$target" <<'PY'
 import os, sys
@@ -293,38 +241,21 @@ PY
   fi
   strip_comments "$WORK/ThingContent.swift" > "$WORK/content.nocomment"
   strip_comments "$WORK/ArticleBody.swift"  > "$WORK/body.nocomment"
-  if check_tree "$WORK/content.nocomment" "$WORK/body.nocomment" "$WORK/FeedArticleText.swift" "MUTANT" >/dev/null 2>&1; then
+  if check_tree "$WORK/content.nocomment" "$WORK/body.nocomment" "MUTANT" >/dev/null 2>&1; then
     echo "  ✗ $name — the guards still passed, so nothing was testing this"; exit 1
   fi
   echo "  ✓ $name"
 }
 
-# 1. THE REVERSION ITSELF: the old condition, restored verbatim. This is the
-#    shape the branch wore from 2026-08-21 to 2026-09-08.
-mutate "the source gate restored in front of the draw" ThingContent.swift \
-  '} else if FeedArticleText.hasBody(thing)' \
-  '} else if FeedArticleText.sources.contains(thing.source),
-                      FeedArticleText.hasBody(thing)'
+# 1. THE REVERSION ITSELF: a source test in front of the draw.
+mutate "a source test restored in front of the draw" ThingContent.swift \
+  '} else if hasBody(thing) {' \
+  '} else if thing.source == "Reading", hasBody(thing) {'
 
-# 2. The same gate spelled inline, which is what a "tidy-up" that had been told
-#    not to name `sources` would plausibly write.
-mutate "the source gate spelled inline" ThingContent.swift \
-  '} else if FeedArticleText.hasBody(thing)' \
-  '} else if thing.source == "RSS" || thing.source == "Substack",
-                      FeedArticleText.hasBody(thing)'
-
-# 3. The draw question deleted rather than widened — passes check 1 and draws
-#    nothing new at all.
+# 2. The draw question deleted: passes check 1 and draws no body at all.
 mutate "the draw question dropped" ThingContent.swift \
-  'FeedArticleText.hasBody(thing)
-                    || FeedArticleText.readableURL(for: thing) != nil {' \
-  'FeedArticleText.readableURL(for: thing) != nil {'
-
-# 4. The fetch arm dropped, so a followed story with no body yet never gets one.
-mutate "the fetch arm dropped" ThingContent.swift \
-  'FeedArticleText.hasBody(thing)
-                    || FeedArticleText.readableURL(for: thing) != nil {' \
-  'FeedArticleText.hasBody(thing) {'
+  '} else if hasBody(thing) {' \
+  '} else if false {'
 
 # 5. The body hoisted above the art. (The art also stands down when the
 # sheet's box already drew the picture — the redundancy sweep, 2026-10-16.)
@@ -374,12 +305,6 @@ mutate "the summary duplicate test removed" ArticleBody.swift \
 mutate "the title duplicate test removed" ArticleBody.swift \
   '|| body == thing.title.trimmingCharacters(in: .whitespacesAndNewlines)' \
   '|| body == thing.titleX.trimmingCharacters(in: .whitespacesAndNewlines)'
-
-# 8. The FETCH widened to every seat, which is the reach half of the pass and
-#    the one with a NetworkReach cost (pass 5, not shipped).
-mutate "the fetch's source membership dropped" FeedArticleText.swift \
-  'guard sources.contains(thing.source),' \
-  'guard true,'
 
 # 9. Listen stands only over something to listen to: the row sits
 #    behind the forty-word test, on the line before it. Any body, however

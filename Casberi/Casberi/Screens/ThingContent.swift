@@ -58,24 +58,9 @@ enum ThingChart {
     case stock(ticker: String)
     /// A coin followed by its CoinPaprika id.
     case coin(id: String)
-    /// A watched token with NO resolvable Dexscreener route but a real
-    /// `TokenPulse` entry already in memory (2026-08-11) — currently only
-    /// reachable in demo mode, where `DemoSeedAll.rooms()` deliberately omits
-    /// the content URL (P4, 2026-08-07: a fabricated route would hand
-    /// `TokenChartContent` a bogus chain/address to actually FETCH on sheet
-    /// open) while `TokenPulse.seedDemo` still gives the row's sparkline real
-    /// numbers. Draws from that SAME cached pulse, locally, so the sheet
-    /// isn't empty under the one row that has data but no address to fetch
-    /// it by.
-    case watchedPulse(ref: String)
 
     /// Charts are a `.link` affordance only — a `.product` previews its page
     /// even when the URL would otherwise parse.
-    ///
-    /// `@MainActor` (2026-08-11): the `.watchedPulse` fallback reads
-    /// `TokenPulse.shared`, itself `@MainActor` — every real call site is
-    /// already a SwiftUI view body, so this costs nothing new, it just
-    /// states what was already true.
     @MainActor
     static func kind(for thing: Thing) -> ThingChart? {
         guard thing.kind == .link else { return nil }
@@ -87,15 +72,6 @@ enum ThingChart {
         }
         if let id = CoinFollow.route(from: thing.content) {
             return .coin(id: id)
-        }
-        // The demo-only fallback above's own reasoning: only reached once
-        // every real route has already failed to match, so a genuine
-        // Tokens row with a real Dexscreener content URL always takes the
-        // `.token` branch above and never this one.
-        if TokenWatch.isWatchedToken(thing),
-           let ref = thing.sourceRef,
-           TokenPulse.shared.pulse(for: thing) != nil {
-            return .watchedPulse(ref: ref)
         }
         return nil
     }
@@ -240,13 +216,10 @@ struct ThingContentView: View {
         case none
     }
 
-    /// The chain, in the order the arm has always asked it. THE TWO HALVES OF
-    /// THE ARTICLE TEST ANSWER DIFFERENT QUESTIONS (2026-09-08,
-    /// pass 1): "has a body?" is source-independent — if the app already
-    /// holds the words, the sheet draws them; "could get one?" is the FETCH,
-    /// and `readableURL` keeps `FeedArticleText.sources` internally, so the
-    /// fetch stays two sources wide. `reading-draw-selftest.sh` slices this
-    /// condition by its own opening and pins both halves.
+    /// The chain, in the order the arm has always asked it. "Has a body?" is
+    /// source-independent: if the app already holds the words, the sheet draws
+    /// them. `reading-draw-selftest.sh` slices this condition by its own
+    /// opening and pins it.
     private var linkShape: LinkShape { Self.linkShape(for: thing) }
 
     /// Whether a thing reads as an ARTICLE — the one answer the
@@ -257,11 +230,16 @@ struct ThingContentView: View {
         return true
     }
 
+    /// Whether the app holds this row's words.
+    static func hasBody(_ thing: Thing) -> Bool {
+        guard thing.isLive else { return false }
+        return !(thing.enrichedText ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
     private static func linkShape(for thing: Thing) -> LinkShape {
         if let chart = ThingChart.kind(for: thing) {
             return .chart(chart)
-        } else if FeedArticleText.hasBody(thing)
-                    || FeedArticleText.readableURL(for: thing) != nil {
+        } else if hasBody(thing) {
             return .article(door: Capture.detectWebURL(
                 in: thing.content.isEmpty ? thing.title : thing.content))
         } else if let url = Capture.detectWebURL(in: thing.content.isEmpty ? thing.title : thing.content) {
@@ -318,8 +296,6 @@ struct ThingContentView: View {
                     StockChartContent(thing: thing, ticker: ticker)
                 case .coin(let id):
                     CoinChartContent(thing: thing, id: id)
-                case .watchedPulse(let ref):
-                    TokenPulseChartContent(thing: thing, ref: ref)
                 }
             case .article(let door):
                 // THE ARTICLE (2026-08-21; widened 2026-09-08,
@@ -2292,27 +2268,6 @@ private struct TokenChartContent: View {
     let chain: String
     let address: String
     @State private var stats: TokenStats?
-    @Environment(\.modelContext) private var modelContext
-    // Optional on purpose (2026-07-17): this content mounts from sheet
-    // chains that don't all carry the store (the deep-link/-openThing sheet
-    // hangs outside RootShell's `.environment(bridges)`), and the REQUIRED
-    // form is a mount-time fatal — the sheet crashed the app before the
-    // first frame. Missing store only skips bridge registration on Watch.
-    @Environment(BridgeStore.self) private var store: BridgeStore?
-    @State private var resolved: TokenWatch.Resolved?
-    @State private var watchedTitle: String?
-
-    /// The watch-time anchor — only when the record really carries one
-    /// (tokens watched before the field stay anchorless, honestly).
-    private var since: (price: Double, date: Date)? {
-        guard TokenWatch.isWatchedToken(thing), let p = thing.watchPriceUsd, p > 0
-        else { return nil }
-        return (p, thing.capturedAt)
-    }
-
-    /// Following a token was Markets': no page offers it now.
-    private var offersWatch: Bool { false }
-
     /// Liveness guard (build 188 — see `ThingRowKeying.swift`). SwiftUI
     /// re-evaluates a LEAF view's body on the model's own observation,
     /// independent of the parent that made it, so a guard in the parent's
@@ -2330,47 +2285,23 @@ private struct TokenChartContent: View {
             chart
                 .environment(\.priceBoxed, true)
                 .dsRoomBox()
-            ChartTiles(thing: thing, tiles: tiles, keep: watchKeep)
+            ChartTiles(thing: thing, tiles: tiles)
                 .padding(.top, DSRoomChassis.leadGap)
         }
         rows
     }
 
-    /// Watch as the fourth tile in the room's frame, where the
-    /// "Follow this token" slab stood: while it is not watched and the token
-    /// resolved. The tile drops once it is.
-    private var watchKeep: VerbDial.Keep? {
-        guard offersWatch, watchedTitle == nil, let resolved else { return nil }
-        return VerbDial.Keep(label: String(localized: "Follow"), glyph: ScopeTileGlyph.watch) {
-            watch(resolved)
-        }
-    }
-
-    private func watch(_ resolved: TokenWatch.Resolved) {
-        DSHaptic.tap()
-        if let watched = TokenWatch.add(resolved, context: modelContext) {
-            DSHaptic.success()
-            watchedTitle = watched.title
-            if let store {
-                TokenWatch.registerBridge(store: store, context: modelContext)
-            }
-        } else {
-            watchedTitle = "\(resolved.name) · $\(resolved.symbol)"
-        }
-    }
-
     @Environment(\.priceBoxTiles) private var boxTiles
 
     private var chart: some View {
-            TokenChartView(chain: chain, address: address, since: since,
+            TokenChartView(chain: chain, address: address,
                            hero: true,
                            // The price as one object. The
                            // sheet's own title stands down for a charted row,
                            // so this card carries the identity.
                            object: PriceObjectSource.identity(
                                title: thing.title,
-                               authorHandle: thing.authorHandle),
-                           levels: []) {
+                               authorHandle: thing.authorHandle)) {
                 // No pool (dead/illiquid) — the plain link, honestly.
                 if let url = URL(string: "https://dexscreener.com/\(chain)/\(address)") {
                     LinkPreviewCard(url: url)
@@ -2382,48 +2313,11 @@ private struct TokenChartContent: View {
         VStack(alignment: .leading, spacing: DS.Space.s4) {
             if boxTiles == nil { chart }
             statStrip
-            if offersWatch && boxTiles == nil { watchRow }
         }
         .padding(.top, boxTiles == nil ? 0 : DS.Space.s6)
         .padding(.horizontal, DS.Space.s4)
         .padding(.bottom, DS.Space.s3)
         .task { stats = await TokenStats.fetch(chain: chain, address: address) }
-        .task {
-            guard offersWatch else { return }
-            let route = TokenQuickRoute(chain: chain, address: address)
-            if let already = route.watchedThing(in: modelContext) {
-                watchedTitle = already.title
-            } else {
-                resolved = await TokenWatch.search(address).first { $0.id == route.id }
-            }
-        }
-    }
-
-    /// One real verb: Watch — the same one-tap door TokenQuickSheet offers a
-    /// held-but-unwatched holding, styled to sit inline among this content's
-    /// other quiet cards rather than as a full sheet row.
-    @ViewBuilder private var watchRow: some View {
-        if let watchedTitle {
-            // The settled state is a FACT, so a stamp — it wore a
-            // full-width faint capsule. It keeps the slab's height, so watching
-            // doesn't snap the layout, and it stays a label, not a control.
-            DSStamp(word: String(localized: "Following"),
-                    weight: .good, glyph: "checkmark")
-                .frame(maxWidth: .infinity, minHeight: DSSlab.height)
-        } else if let resolved {
-            // **THE COMPONENT, NOT A HAND-ROLLED CAPSULE (2026-09-05;
-            // supersedes the 2026-07-17 "Big money" capsule this drew.)** It
-            // was the last full-width tint fill in the app spelled by hand —
-            // centered bold text in a `Capsule`, which is a shape the slab law
-            // does not have and a treatment nothing else here wears. Its
-            // own comment called it "the one verb", which is exactly what
-            // `DSSlabButton` IS, so it says the same thing in the app's words:
-            // the glyph disc, the left-anchored verb, one radius.
-            DSSlabButton(title: String(localized: "Follow this token"),
-                         systemImage: "eye") {
-                watch(resolved)
-            }
-        }
     }
 
     /// The market's shape, re-ranked (Big money, 2026-07-17): the two
@@ -2484,61 +2378,6 @@ private struct TokenChartContent: View {
     }
 }
 
-/// A watched token with a `TokenPulse` entry but no fetchable route
-/// (`ThingChart.watchedPulse`, 2026-08-11) — currently the demo's own case
-/// only (see that case's doc). Draws the SAME `TokenChartView` every real
-/// token chart uses, but its `fetch` closure reads the already-cached pulse
-/// locally via `TokenChart.from(closes:)` and never calls `TokenChart.fetch`
-/// — no network, ever, regardless of which range chip is tapped, since a
-/// synthetic pulse carries exactly one window's worth of closes. No stat
-/// strip (liquidity/volume/FDV are real Dexscreener pair facts this thing
-/// was never given) and no Watch row (this IS the watchlist's own thing,
-/// `TokenChartContent`'s own `offersWatch` reasoning).
-private struct TokenPulseChartContent: View {
-    let thing: Thing
-    let ref: String
-
-    private var since: (price: Double, date: Date)? {
-        guard let p = thing.watchPriceUsd, p > 0 else { return nil }
-        return (p, thing.capturedAt)
-    }
-
-    @Environment(\.priceBoxTiles) private var boxTiles
-
-    var body: some View {
-        if thing.isLive, let pulse = TokenPulse.shared.pulse(for: thing) {
-            // EmptyView, not a link fallback: `TokenChart.from(closes:)` only
-            // returns nil under 2 points, which a seeded 24-point pulse never
-            // is — the `.dead` phase this would cover is unreachable here.
-            let chart = TokenChartView<TokenRange, EmptyView>(
-                memoryKey: "pulse.\(ref)",
-                fetch: { _ in TokenChart.from(closes: pulse.closes) },
-                since: since, hero: true,
-                // The asset's identity, as the token, stock and coin charts
-                // pass it, so the boxed price drops its own name.
-                object: PriceObjectSource.identity(title: thing.title,
-                                                   authorHandle: thing.authorHandle),
-                levels: []) { EmptyView() }
-            // In the room's frame, as every other price: it drew
-            // no tiles at all, so the sheet had no Share (sheet sweep,
-            // 2026-10-16).
-            if let tiles = boxTiles {
-                chart
-                    .environment(\.priceBoxed, true)
-                    .dsRoomBox()
-                ChartTiles(thing: thing, tiles: tiles)
-                    .padding(.top, DSRoomChassis.leadGap)
-            }
-            VStack(alignment: .leading, spacing: DS.Space.s4) {
-                if boxTiles == nil { chart }
-            }
-            .padding(.top, boxTiles == nil ? 0 : DS.Space.s6)
-            .padding(.horizontal, DS.Space.s4)
-            .padding(.bottom, DS.Space.s3)
-        }
-    }
-}
-
 /// A watched stock's price, drawn natively — the equity dose of the same
 /// anatomy (StockChart/Yahoo behind the shared TokenChartView). No
 /// market-structure strip: those stats ride the Dexscreener pair payload,
@@ -2547,13 +2386,6 @@ private struct TokenPulseChartContent: View {
 private struct StockChartContent: View {
     let thing: Thing
     let ticker: String
-
-    /// The watch-time anchor — only when the record really carries one.
-    private var since: (price: Double, date: Date)? {
-        guard thing.source == TokenWatch.source, let p = thing.watchPriceUsd, p > 0
-        else { return nil }
-        return (p, thing.capturedAt)
-    }
 
     /// Liveness guard (build 188 — see `ThingRowKeying.swift`). SwiftUI
     /// re-evaluates a LEAF view's body on the model's own observation,
@@ -2589,7 +2421,6 @@ private struct StockChartContent: View {
                        fetch: { (range: StockRange) in
                            await StockChart.fetch(ticker: ticker, range: range)
                        },
-                       since: since,
                        // One grammar with tokens. The two
                        // wore different type ramps for the same fact purely by
                        // accident — `hero:` was simply never passed here — so a
@@ -2598,8 +2429,7 @@ private struct StockChartContent: View {
                        hero: true,
                        object: PriceObjectSource.identity(
                            title: thing.title,
-                           authorHandle: thing.authorHandle),
-                       levels: []) {
+                           authorHandle: thing.authorHandle)) {
             if let url = URL(string: thing.content) {
                 LinkPreviewCard(url: url)
             }
@@ -2618,12 +2448,6 @@ private struct StockChartContent: View {
 private struct CoinChartContent: View {
     let thing: Thing
     let id: String
-
-    private var since: (price: Double, date: Date)? {
-        guard thing.source == TokenWatch.source, let p = thing.watchPriceUsd, p > 0
-        else { return nil }
-        return (p, thing.capturedAt)
-    }
 
     /// Liveness guard (build 188 — see `ThingRowKeying.swift`).
     var body: some View {
@@ -2655,12 +2479,10 @@ private struct CoinChartContent: View {
                            // The demo reaches nothing.
                            DemoMode.isActive ? nil : await CoinWatch.chart(id: id, range: range)
                        },
-                       since: since,
                        hero: true,
                        object: PriceObjectSource.identity(
                            title: thing.title,
-                           authorHandle: thing.authorHandle),
-                       levels: []) {
+                           authorHandle: thing.authorHandle)) {
             if let url = URL(string: CoinFollow.page(id)) {
                 ArticleDoor(url: url)
             }

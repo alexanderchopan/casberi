@@ -116,7 +116,6 @@ struct RoomAccountsTests {
     @Test func workHoldsEveryBuilderSeat() {
         let work = RoomAccounts.seats(for: RoomAccounts.workRoom).map(\.name)
         #expect(work == ["App Store Connect", "Dodo Payments", "Polar", "Stripe"])
-        #expect(Set(FollowingReading.seats(.work)).isSubset(of: work))
         #expect(RoomAccounts.host(ofSource: "Dodo Payments")?.room == RoomAccounts.workRoom)
     }
 

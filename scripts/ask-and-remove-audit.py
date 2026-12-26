@@ -29,7 +29,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SLAB = "Casberi/Casberi/Design/DSSlab.swift"
 PAGE = "Casberi/Casberi/Screens/AccountPage.swift"
 SCREENS = "Casberi/Casberi/Screens"
-ROWS = ("WalletSubscriptionRow(", "FollowingRow(")
+ROWS = ("WalletSubscriptionRow(",)
 # How far below a row's constructor its menu may sit: the label's own
 # modifiers, the button style, then the menu.
 LOOKAHEAD = 14
@@ -111,7 +111,6 @@ def self_test():
         (PAGE, "return mode == .pasteKey || mode == .noAccount", "return mode == .pasteKey", "covers .pasteKey and .noAccount"),
         (PAGE, ".environment(\\.dsAskFocus, asksForField ? askFocus : nil)", "", "hands its ask"),
         (SCREENS + "/FeedScreen+Subscriptions.swift", ".contextMenu { stopTrackingMenu(item) }", "", "WalletSubscriptionRow has no hold menu"),
-        (SCREENS + "/FeedScreen+Following.swift", ".contextMenu { stopFollowingMenu(item, room) }", "", "FollowingRow has no hold menu"),
         (WALLETS, "                    WalletUnwatch.perform(entry, context: modelContext, chrome: chrome, bridges: bridges)", "", "followed wallet's row has no hold menu"),
     ]
     clean = audit(ROOT)

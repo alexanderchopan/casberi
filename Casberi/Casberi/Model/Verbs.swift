@@ -554,17 +554,6 @@ enum VerbDerivation {
         return thing.capturedAt > now
     }
 
-    /// The sources whose `.event` is a slot in a day — a meeting, a booking —
-    /// and so draws as an hour on the day's grid. A practice day, an app's
-    /// wallet, a chain's unlock borrow the kind for its clock alone.
-    static let calendarSources: Set<String> = ["Calendar", "Cal.com", "Calendly"]
-
-    static func isCalendarEvent(_ thing: Thing) -> Bool {
-        guard thing.kind == .event else { return false }
-        return calendarSources.contains(thing.source)
-            || (thing.endAt != nil && thing.source == NoteSheetSource.keptSource)
-    }
-
     /// Words a person READS — a note, a post, a message, a mail — as opposed
     /// to a transcript of a whole chat, an import's receipt or an alert,
     /// where Copy and Translate offered to carry a dump nobody reads.

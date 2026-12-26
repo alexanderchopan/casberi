@@ -34,8 +34,6 @@ extension FeedScreen {
         /// would rise part way and close again (ruling 2026-07-28). Carries only
         /// value types, so no `Thing` and no liveness question.
         case nftPicks(address: String, label: String)
-        /// One thing followed, by its id and room.
-        case following(String, Following.Room)
         /// The Feed's sections in order, from its Reorder tile.
         case feedOrder
         /// The Wallet's Follow, the Watch tile.
@@ -77,7 +75,6 @@ extension FeedScreen {
             case .token(let r): "token:\(r.id)"
             case .walletToken(let symbol): "walletToken:\(symbol)"
             case .walletHolding(let h): "walletHolding:\(h.id)"
-            case .following(let id, let room): "following:\(room.rawValue):\(id)"
             case .feedOrder: "feedOrder"
             case .walletFollow: "walletFollow"
             case .spendingPlace(let name): "spendingPlace:\(name)"
@@ -214,7 +211,7 @@ extension FeedScreen {
     @ViewBuilder
     func raisedSheetContent(_ route: FeedSheetRoute) -> some View {
         switch route {
-        case .subscription, .following: sheetContent(route).dsRaisedStack()
+        case .subscription: sheetContent(route).dsRaisedStack()
         default: sheetContent(route)
         }
     }
@@ -312,8 +309,6 @@ extension FeedScreen {
             SubscriptionAddTray(prefill: .init(name: app, site: SubscriptionAddTray.siteByOffer[app]))
                 .environment(chrome)
                 .environment(bridges)
-        case .following(let id, let room):
-            FollowingSheet(id: id, room: room)
         case .feedOrder:
             NavigationStack { CategoryOrderSheet() }
         case .delegation(let d):

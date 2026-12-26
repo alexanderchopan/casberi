@@ -156,15 +156,12 @@ enum HomeMessage {
         }
     }
 
-    /// The picture a thing is, when it has one: a video's still, a game's
-    /// art, a post's or a story's own picture. Never a logo, a face or a
-    /// stream that ended (`BandRow.artRidesBesideIdentity`).
+    /// The picture a thing is, when it has one: a story's own picture. Never a
+    /// logo or a face (`BandRow.artRidesBesideIdentity`).
     @MainActor static func picture(_ thing: Thing) -> DSThreadPicture? {
-        guard thing.isLive, let url = thing.previewImageURL, !url.isEmpty, !RemoteImageLoader.isDead(url) else { return nil }
-        let still = thing.source == "YouTube" || thing.source == "Steam"
-        guard still || BandRow.artRidesBesideIdentity(thing) else { return nil }
-        return DSThreadPicture(url: url, aspect: MediaShape.art(for: thing.source)?.aspect ?? 1.6,
-                               perishable: thing.source == "Twitch")
+        guard thing.isLive, let url = thing.previewImageURL, !url.isEmpty, !RemoteImageLoader.isDead(url),
+              BandRow.artRidesBesideIdentity(thing) else { return nil }
+        return DSThreadPicture(url: url, aspect: 1.6)
     }
 
     /// **ONE PICTURE A SECTION**, its newest: pictures on every row would push

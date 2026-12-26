@@ -15,108 +15,18 @@ extension FeedScreen {
     func shapedSections(_ allVisible: [Thing], nextEventID: UUID?) -> some View {
         // THE LANE STRIP SCOPES EVERYTHING BELOW IT, head included (2026-08-06).
         let visible = allVisible
-        // ABOVE THE HEAD, deliberately (2026-08-23). This is not a
-        // reading about the room, it is a statement about whether the room is
-        // COMPLETE — and every reading below it (a board ranking publishers, a
-        // count of stories, a year grid) is computed over rows that a dead feed
-        // stopped contributing to weeks ago. A correction printed under those
-        // claims is a correction printed after the claim.
-        feedHealthNote
         // The new-since divider rides every chronological shape now
         // (2026-07-13) — each source's feed keeps its own last-visit stamp.
         // Photos (a grid), Calendar (future-first) and Reminders (state
         // groups) aren't chronological top-to-bottom, so no line there.
         //
-        // A per-source feed overview leads the rows — derived from THIS feed's
-        // own things (the same `visible`), above whatever shape they take below.
-        // Each source qualifies for at most one: a habit heatmap, a distribution
-        // bar, or a thumbnail mosaic. All render only when the real data is
-        // there (guards live in FeedHeatmap / FeedInsight). A room that
-        // qualifies for none draws the newest thing as a card instead — see
-        // `heroShown`.
-        // Derived once and reused: `heroShown` lets a shape's own lede
-        // (a room's cover, Gmail's "waiting") yield so a feed never stacks two
-        // overview cards — the lede's records still ride the rows below.
-        //
-        // Live outranks every aggregate (the one exception, cashed in by
-        // the live-head rule): a stream that is ON RIGHT NOW takes the head at frame
-        // size. `thing.isLive` here is the SwiftData liveness guard (COROLLARY
-        // 2 — the hero holds this reference across renders and a heal pass can
-        // delete under it); `isLive(_:)` is the Twitch broadcast set. Both,
-        // in that order.
-        let liveStream = visible.first { $0.isLive && isLive($0) }
-        // THE PER-SOURCE HEADS — the rooms whose lede can only come from that
-        // room's own model, because the registries below are pure over `Thing`
-        // and these facts aren't in the corpus: Stripe's balance lives in
-        // bridge state.
-        //
-        // Gathered into ONE term rather than one `let` per card (2026-08-04).
-        // Each gate below re-states every predecessor by hand, so three
-        // separate lets would mean editing five gates to add a card and
-        // silently mis-ranking it if you missed one. They can never compete
-        // with each other — each claims exactly one source — so one term is
-        // also the honest shape.
-        //
-        // These sit directly under the live exception because nothing else can
-        // claim these rooms: no registry below names any of the three, so the
-        // chain would fall through to a blank head. Cloudflare's is also the
-        // one card here that renders on an EMPTY room, which is the whole
-        // reason it exists — see `CloudflareRunway`.
-        // THE ANNIVERSARY — a real thing from this exact day in an earlier year.
-        //
-        // It sits ABOVE `sourceHead` since 2026-08-17, which is a
-        // promotion, and the reason is the one `OnThisDayHero`'s own doc has
-        // always given: it is worth more than any STANDING fact the room can
-        // state, and it is nil on nearly every day, so it takes the head rarely
-        // rather than owning it. Until that pass nothing above it could claim
-        // these rooms, so the rank was untested; the journal head landing the
-        // same day is what made the order a real question, and a card about how
-        // many years you have kept a journal must not cover what you wrote on
-        // this date in one of them.
-        //
-        // SCOPED, and the scope is the whole safety of the promotion: this is
-        // non-nil only for the two journals, which have no ALARM head. (The
-        // memories room had one too and lost it, for this reason:
-        // an anniversary is a claim about the archive, and it was covering the
-        // thing that just landed.) Widen it to a room whose head is a dispute
-        // deadline or a Safe awaiting your signature and a nostalgia card would
-        // cover something time-critical — so a new source belongs here only
-        // after that question is asked about its head.
-        let anniversary: OnThisDay.Echo? = liveStream == nil
-            ? journalAnniversary(visible: visible)
-            : nil
-        // (The All feed's cross-source "thread" head lived here for one day and
-        // was DELETED. It ranked a shared WORD as a subject, so its
-        // headline read "Wallet" over a Files row, an x402 blurb containing
-        // "wallet flow", and two of the person's own commit messages about
-        // building the Apple Wallet bridge. That is the deterministic
-        // co-occurrence card already removed once for manufacturing
-        // connections — see `HomeInsightStore`, whose doc says a real version
-        // "would be a fresh build, not a revival of this." The All feed leads
-        // with the themes treemap again, which claims only what it measures.)
-        // The OCR/text treemap (2026-07-30) — what the screenshots are ABOUT,
-        // and since 2026-07-31 what an Instagram export's own captions and
-        // comments are about. When there's too little text to say anything it
-        // returns nil and the next card down takes the head.
-        let topicMap = liveStream == nil && anniversary == nil
-            ? heads?.topicMap : nil
-        let distribution = liveStream == nil && anniversary == nil
-            && topicMap == nil
-            ? heads?.distribution : nil
-        // The art wall (`FeedInsight.mosaic`) and the year heatmap
-        // (`FeedHeatmap`) stood here and were DELETED: every room
-        // they led now leads with its newest thing, the one template (user:
-        // "we really want that to be our template we use on all screens").
-        // The heatmap had a second defect: its label set `heroShown` before
-        // the grid's own four-active-days floor, so a thin room drew no grid
-        // AND no cover.
-        // **A ROOM THAT DRAWS NO HEAD GETS THE NEWEST THING AS A CARD**
-        // — `memo.lede` is gated on exactly this flag, so the
-        // fifteen rooms the deleted board used to head now fall through to
-        // `FeedLedeCard`, the All feed's own cover, on the All feed's own
-        // terms (`ledeThingID`: newest row, under `ledeMaxAge`, at least
-        // `ledeMinRows` deep, never a row that `standsAlone`). Nothing new was
-        // built for it; the board was standing in the slot.
+        // **A ROOM GETS THE NEWEST THING AS A CARD** — `memo.lede` is gated
+        // on exactly this flag: `FeedLedeCard`, the All feed's own cover, on
+        // the All feed's own terms (`ledeThingID`: newest row, under
+        // `ledeMaxAge`, at least `ledeMinRows` deep, never a row that
+        // `standsAlone`). The figures that once led a room (a live stream, an
+        // anniversary, a word map, a workload bar) each belonged to an app
+        // that is gone.
         //
         // **A PAGE UNDER ACTIVITY DRAWS NO COVER (user: "we are
         // getting rid of the cards too on app pages … that way it looks
@@ -125,40 +35,13 @@ extension FeedScreen {
         // name, repeating the row you tapped. The covers stand down the way
         // they do in the Feed's sections: the newest thing stays a
         // row. The pane and the rooms on the iPad and the Mac keep theirs.
-        let heroShown = liveStream != nil || anniversary != nil || topicMap != nil
-            || distribution != nil || pageUnderActivity
-        if let liveStream {
-            insightSection { LiveStreamHero(thing: liveStream) { openThing(liveStream) } }
-        } else if let anniversary {
-            insightSection {
-                OnThisDayHero(echo: anniversary) { feedSheet = .thing(anniversary.thing, walk: .none) }
-            }
-        } else if let topicMap {
-            insightSection { TopicMapHero(map: topicMap) }
-        } else if let distribution {
-            insightSection { DistributionHero(dist: distribution) }
-        }
+        let heroShown = pageUnderActivity
         // Each arm but the All feed's is behind `AnyView`: a `switch` builds
         // the type metadata of every arm at the first build, so the Wallet's,
         // the picture rooms' and the merged rooms' view types were paid for at
         // launch by a feed that draws none of them (`roomBody`'s doc, PERF
         // 2026-10-17). A new arm goes in `AnyView(Group { … })` too.
         switch shape {
-        case .photos:
-            AnyView(Group {
-                // AN APP'S OWN PAGE KEEPS ITS GRID (user, 2026-10-29: "another
-                // example of a poor page is the photos room"). An earlier change deleted
-                // these arms when Photos and Files folded into Media and Life,
-                // and another then made each app's page reachable again from
-                // Library, where it fell to the plain rows. The page draws what
-                // Media draws for them: the newest leads, a day's pictures tile
-                // under its header, a file with no picture stays a row.
-                let (cover, uncovered) = newestLead(visible, heroShown: heroShown)
-                if let cover { Section { ledeListRow(cover) } }
-                let days = chronoGroups(uncovered)
-                groupedSections(days, nextEventID: nextEventID, boundary: boundaryThingID(in: days),
-                                isTile: Self.isMediaTile, tileShape: .square)
-            })
         case .wallet:
             AnyView(Group {
                 // The reads first, then the stream (2026-07-20, the surface split):
@@ -376,10 +259,6 @@ extension FeedScreen {
                 AnyView(Group {
                     workRoomSections(visible, nextEventID: nextEventID, heroShown: heroShown)
                 })
-            } else if source == RoomAccounts.dayRoom {
-                AnyView(Group {
-                    dayRoomSections(visible, nextEventID: nextEventID)
-                })
             } else if source == RoomAccounts.lifeRoom {
                 AnyView(Group {
                     lifeRoomSections(visible, nextEventID: nextEventID)
@@ -554,54 +433,18 @@ extension FeedScreen {
     /// consistently, and `filter.tag` — the one input that moves it between
     /// them — is part of the key.
     func chronoDays(_ roomThings: [Thing]) -> [(String, [Thing])] {
-        let days = chronoPastDays(roomThings)
-        // **A CALENDAR'S ROOM SHOWS WHAT IS AHEAD (user, 2026-10-31: "Yes, show
-        // upcoming").** `dayGroups` drops future days because a feed reads
-        // from today back and Home's Coming up lane held the rest (2026-07-19);
-        // that lane is gone, so a room of bookings still to come drew
-        // nothing at all (Cal.com, Calendly: a black page). Calendar, Cal.com
-        // and Calendly read as a calendar does: Today, then each day ahead
-        // under its own day word, soonest first, five weeks out (the Wallet's
-        // window), then the days behind. A row draws its time only,
-        // so a day ahead needs its own header.
-        guard shape == .calendar else { return days }
-        let ahead = Self.comingUp(roomThings)
-        guard !ahead.isEmpty else { return days }
-        var order: [String] = []
-        var byDay: [String: [Thing]] = [:]
-        for t in ahead {
-            let word = dayLabel(t.capturedAt)
-            if byDay[word] == nil { order.append(word) }
-            byDay[word, default: []].append(t)
-        }
-        let aheadDays = order.map { ($0, byDay[$0] ?? []) }
-        let today = String(localized: "Today")
-        guard let first = days.first, first.0 == today else { return aheadDays + days }
-        return [first] + aheadDays + days.dropFirst()
-    }
-
-    /// What starts after today, soonest first, within five weeks.
-    static func comingUp(_ things: [Thing], now: Date = .now) -> [Thing] {
-        let cal = groupingCalendar
-        guard let tomorrow = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: now)),
-              let horizon = cal.date(byAdding: .day, value: 35, to: tomorrow) else { return [] }
-        return things.filter { $0.isLive && $0.capturedAt >= tomorrow && $0.capturedAt < horizon }
-            .sorted { $0.capturedAt < $1.capturedAt }
-    }
-
-    private func chronoPastDays(_ roomThings: [Thing]) -> [(String, [Thing])] {
         let key = derivationKey(roomThings)
         // A section of the Feed's scroll memoises apart, so the Feed's own
         // derivation and every other section keep theirs.
         if let section = Self.sectionCapNow?.category {
             if let held = memo.sectionDays[section], held.key == key { return held.days }
-            let days = liveFirst(chronoGroups(roomThings))
+            let days = chronoGroups(roomThings)
             memo.sectionDays[section] = (key, days)
             return days
         }
         if memo.key != key {
             memo.key = key
-            memo.days = liveFirst(chronoGroups(roomThings))
+            memo.days = chronoGroups(roomThings)
             memo.groups = []        // this path renders things, not bundled rows
         }
         return memo.days

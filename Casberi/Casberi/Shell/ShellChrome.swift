@@ -897,7 +897,6 @@ final class ShellChrome {
     /// Which of the Tokens room's tiles is standing — the Watchlist, or one
     /// catalogue category's company pack (`CompanyPacks`). Cleared on every
     /// source change.
-    var tokensScope: TokensScope = .watchlist
 
     /// The Notes room's New tile, pressed — a counter `RootShell`
     /// answers by raising the note sheet, the way `pinPulse` is felt. Bumped
@@ -1032,7 +1031,7 @@ final class ShellChrome {
     }
 
     /// Bumped by `FeedScreen` the first time a room's body has run (its
-    /// `.task(id: headKey)` mount arm) — the signal a category tap
+    /// mount task) — the signal a category tap
     /// waits on before springing its folder, now that the room lands on the
     /// tap's own frame and there is no flight to wait past.
     var roomMounts = 0
@@ -1237,10 +1236,9 @@ final class ShellChrome {
     var connectLanding: String?
 
     /// **A door from one of a service's pages to another** (`ServiceLinks`):
-    /// a paid plan's sheet lives in the Wallet and a follow's where you read it,
-    /// and a screen holds one `.sheet`, so a row that opens the OTHER page
-    /// cannot raise it where it stands. It asks here; the request lands in
-    /// the other room's Subscriptions tile, and that room raises the sheet
+    /// a paid plan's sheet lives in the Wallet, and a screen holds one
+    /// `.sheet`, so a row that opens the OTHER page cannot raise it where it
+    /// stands. It asks here; the request lands in the Wallet's Subscriptions, and that room raises the sheet
     /// once it is the active page and its reading holds the id
     /// (`FeedScreen.landServiceDoor`), then clears this.
     ///
@@ -1250,8 +1248,6 @@ final class ShellChrome {
     struct ServiceDoor: Equatable {
         enum Target: Equatable {
             case plan(String)
-            /// Something followed, in the room that lists it.
-            case followed(String, Following.Room)
         }
         let target: Target
         let at: Date
@@ -1281,39 +1277,7 @@ final class ShellChrome {
                 walletScope = nil
                 landWallet(on: .subscriptions)
                 sourceRequest = CategoryFold.walletRoom
-            case .followed(_, let room):
-                landOnFollowing(room)
             }
-        }
-    }
-
-    /// Land on a room's list of what you follow, on All. A room
-    /// change resets these rooms' tiles to All (`MainSurface`), so the pick
-    /// waits there as `landingFollowing` and is applied after the reset.
-    func landOnFollowing(_ room: Following.Room) {
-        let name = Self.roomName(room)
-        mergedScope[name] = nil
-        pickFollowing(room)
-        landingFollowing = room
-        sourceRequest = name
-    }
-
-    /// A room's follow list waiting for its room to arrive.
-    var landingFollowing: Following.Room?
-
-    func pickFollowing(_ room: Following.Room) {
-        switch room {
-        // Reading's follows are listed in Media's Subscriptions.
-        case .reading, .media: mediaScope = .subscriptions
-        case .work:    workScope = .watch
-        }
-    }
-
-    /// The room that lists what you follow there.
-    static func roomName(_ room: Following.Room) -> String {
-        switch room {
-        case .reading, .media: RoomAccounts.mediaRoom
-        case .work:    RoomAccounts.workRoom
         }
     }
 

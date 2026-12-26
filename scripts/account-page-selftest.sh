@@ -4,10 +4,9 @@
 # page (2026-09-06):
 #
 #   Casberi/Casberi/Model/AccountPageShape.swift   the words and the order
-#   Casberi/Casberi/Model/AccountReaders.swift     who may read an account
 #   Casberi/Casberi/Model/AccountNotes.swift       the private note, the visit stamp
 #
-# Foundation-only BY DESIGN, so all three are compiled WHOLE AND UNMODIFIED
+# Foundation-only BY DESIGN, so both are compiled WHOLE AND UNMODIFIED
 # against one stub (`SharedStore.groupDefaults`, a UserDefaults suite) rather
 # than extracted — the strongest form of "the harness ran the shipped logic".
 #
@@ -18,10 +17,6 @@
 #   · a "What it reaches" row growing back onto the page, restating per
 #     account what the privacy screen states once for the whole app
 #   · a key row that shows a character of the key
-#   · a deny list written under one seat and read under another, so an agent
-#     the person shut out of one account keeps reading it
-#   · a default that stops being a default — an agent added later reads
-#     nothing because the allow-list was stored as a snapshot of who existed
 #   · a roster that swaps two rows between body passes because the sort was
 #     not stable, or that heads its Quiet half with a label over nothing
 #   · a note that stored "" and now counts as a note, or a Notes row that
@@ -29,8 +24,6 @@
 #   · a second removal verb ("Unfollow", "Stop following") creeping back onto
 #     a migrated screen, or a slab section drawn on the page that ruled them
 #     out ("looks like a SaaS tool")
-#   · a reader filter wired at the candidates and not at the tool snapshot,
-#     so a search tool hands the agent exactly the rows the candidates hid
 #
 # Nothing in a build, a screen sweep or any static audit can see one of these.
 #
@@ -40,9 +33,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 SHAPE="Casberi/Casberi/Model/AccountPageShape.swift"
-READERS="Casberi/Casberi/Model/AccountReaders.swift"
 NOTES="Casberi/Casberi/Model/AccountNotes.swift"
-ENFORCE="Casberi/Casberi/Model/AccountReadersEnforce.swift"
 PAGE="Casberi/Casberi/Screens/AccountPage.swift"
 TOKEN="Casberi/Casberi/Screens/TokenSetupScreen.swift"
 DETAIL="Casberi/Casberi/Screens/BridgeDetailScreen.swift"
@@ -51,7 +42,7 @@ ROOT="Casberi/Casberi/Shell/RootShell.swift"
 TOKENS="Casberi/Casberi/Design/DesignTokens.swift"
 SETTINGS="Casberi/Casberi/Screens/AccountDetailSheet.swift"
 
-for f in "$SHAPE" "$READERS" "$NOTES" "$ENFORCE" "$PAGE" "$TOKEN" "$DETAIL" \
+for f in "$SHAPE" "$NOTES" "$PAGE" "$TOKEN" "$DETAIL" \
          "$DISCONNECT" "$ROOT" "$TOKENS" "$SETTINGS"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
@@ -173,15 +164,11 @@ perl -0ne 'exit(/\.onAppear \{[^}]*AccountVisits\.stamp/ ? 0 : 1)' "$TMP/page-ba
   && { echo "✗ the visit is stamped on ARRIVAL — the ring would clear before it was seen"; exit 1; }
 
 # 9. "WHO MAY READ IT" IS GONE FROM THE PAGE (user: "it is really
-#    confusing and no one cares, we already in settings give receipts"). The
-#    marks, the caption and the per-account toggle are deleted; what must NOT
-#    go with them is the filter itself, which check 10 pins. A block that
+#    confusing and no one cares, we already in settings give receipts"). A block that
 #    grows back here is a control nobody asked for, one screen from the
 #    receipts that answer the same question for the whole app.
 grep -q 'AccountReaderMark\|Who may read it' "$TMP/page-bare.swift" \
   && { echo "✗ the readers block is back on the account page — it was deleted"; exit 1; }
-grep -q 'AccountReaders.caption' Casberi --include='*.swift' -r \
-  && { echo "✗ the readers caption has a call site again — the copy was deleted with the block"; exit 1; }
 
 # 10. The answer path's reader filter went with the answer path.
 # The MCP door's own filter went with the door (2026-10-01).
@@ -386,49 +373,12 @@ AccountVisits.stamp("gh", at: now, defaults: suite)
 check("stamped", AccountVisits.lastLooked("gh", defaults: suite) == now)
 check("per seat", AccountVisits.lastLooked("bsky", defaults: suite) == nil)
 
-// ── readers ───────────────────────────────────────────────────────────────
-print("readers")
-typealias R = AccountReaders
-let device = R.Reader(id: R.ID.device, name: "On-device", mark: nil)
-let claude = R.Reader(id: R.ID.agent("anthropic"), name: "Claude", mark: "Claude")
-let venice = R.Reader(id: R.ID.agent("venice"), name: "Venice", mark: "Venice")
-check("default: everyone may read", R.mayRead(claude.id, seat: "gh", defaults: suite) && R.denied(seat: "gh", defaults: suite).isEmpty)
-// The CAPTION and its sentence builder went with the page block. What
-// is tested here is the deny book and the per-source lookups the ANSWER PATH
-// reads — every one of these failures is silent and none of them renders.
-R.setMayRead(claude.id, false, seat: "gh", source: "GitHub", defaults: suite)
-check("denied under its seat", !R.mayRead(claude.id, seat: "gh", defaults: suite))
-check("another seat untouched", R.mayRead(claude.id, seat: "bsky", defaults: suite))
-check("device still reads", R.mayRead(device.id, seat: "gh", defaults: suite))
-check("an agent added LATER is allowed by default (deny list, not a snapshot)",
-      R.mayRead(venice.id, seat: "gh", defaults: suite))
-R.setMayRead(device.id, false, seat: "gh", source: "GitHub", defaults: suite)
-check("two denials under one seat", R.denied(seat: "gh", defaults: suite) == [claude.id, device.id])
-check("denied sources for claude name the SOURCE, not the seat", R.deniedSources(for: claude.id, defaults: suite) == ["GitHub"])
-check("denied sources for venice are empty", R.deniedSources(for: venice.id, defaults: suite).isEmpty)
-R.setMayRead(claude.id, true, seat: "gh", source: "GitHub", defaults: suite)
-check("allowed again", R.mayRead(claude.id, seat: "gh", defaults: suite)
-      && R.deniedSources(for: claude.id, defaults: suite).isEmpty)
-R.setMayRead(device.id, true, seat: "gh", source: "GitHub", defaults: suite)
-check("an empty deny set leaves no entry behind", suite.data(forKey: R.key) == nil)
-R.setMayRead(R.ID.agent("venice"), false, seat: "bsky", source: "Bluesky", defaults: suite)
-R.setMayRead(R.ID.agent("venice"), false, seat: "pinterest", source: "Pinterest", defaults: suite)
-check("an agent shut out of two sources", R.deniedSources(for: R.ID.agent("venice"), defaults: suite) == ["Bluesky", "Pinterest"])
-R.setMayRead(R.ID.agent("venice"), false, seat: "pinterest", source: "Pinterest (renamed)", defaults: suite)
-check("a rename re-stamps the source on the next write",
-      R.deniedSources(for: R.ID.agent("venice"), defaults: suite) == ["Bluesky", "Pinterest (renamed)"])
-check("denying twice does not double the entry", R.denied(seat: "pinterest", defaults: suite).count == 1)
-R.forget(seat: "bsky", defaults: suite)
-check("forget one seat", R.deniedSources(for: R.ID.agent("venice"), defaults: suite) == ["Pinterest (renamed)"])
-R.forgetAll(defaults: suite)
-check("forgetAll", R.deniedSources(for: R.ID.agent("venice"), defaults: suite).isEmpty)
-
 suite.removePersistentDomain(forName: "group.com.casberi.selftest.accountpage")
 if failures > 0 { print("\(failures) failure(s)"); exit(1) }
 print("all checks passed")
 SWIFT
 
-xcrun swiftc -Onone -o "$TMP/run" "$SHAPE" "$READERS" "$NOTES" "$TMP/stub.swift" "$TMP/main.swift" 2>&1 \
+xcrun swiftc -Onone -o "$TMP/run" "$SHAPE" "$NOTES" "$TMP/stub.swift" "$TMP/main.swift" 2>&1 \
   | grep -v "^$" | grep -v "warning:" || true
 [[ -x "$TMP/run" ]] || { echo "✗ compile failed"; exit 1; }
 "$TMP/run"
@@ -441,7 +391,7 @@ xcrun swiftc -Onone -o "$TMP/run" "$SHAPE" "$READERS" "$NOTES" "$TMP/stub.swift"
 mutate() {
   local file="$1" frm="$2" to="$3" label="$4"
   local dir; dir=$(mktemp -d "$TMP/mut.XXXXXX")
-  cp "$SHAPE" "$READERS" "$NOTES" "$TMP/stub.swift" "$TMP/main.swift" "$dir/"
+  cp "$SHAPE" "$NOTES" "$TMP/stub.swift" "$TMP/main.swift" "$dir/"
   python3 - "$dir/${file:t}" "$frm" "$to" <<'PY'
 import sys
 path, frm, to = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -454,7 +404,7 @@ PY
   # compile over the unmodified copy that then fails for some other reason
   # would be counted as caught (`mutation-liveness-audit.py`).
   [[ $? -eq 0 ]] || { echo "✗ STALE mutation anchor: $label"; exit 1; }
-  if xcrun swiftc -Onone -o "$dir/run" "$dir/AccountPageShape.swift" "$dir/AccountReaders.swift" \
+  if xcrun swiftc -Onone -o "$dir/run" "$dir/AccountPageShape.swift" \
        "$dir/AccountNotes.swift" "$dir/stub.swift" "$dir/main.swift" >/dev/null 2>&1 \
      && "$dir/run" >/dev/null 2>&1; then
     echo "✗ MUTATION SURVIVED: $label"; exit 1
@@ -466,9 +416,6 @@ mutate "$SHAPE" 'guard connected else { return "—" }' 'let _ = connected' \
 mutate "$SHAPE" '(rows.filter { $0.weekCount > 0 }, rows.filter { $0.weekCount <= 0 })' \
        '(rows.filter { $0.weekCount > 0 }.reversed(), rows.filter { $0.weekCount <= 0 })' \
        "the active half loses the caller's order"
-mutate "$READERS" '        if entry.denied.isEmpty { book.removeValue(forKey: seat) } else { book[seat] = entry }' \
-       '        book[seat] = entry' \
-       "an empty deny set leaves an entry behind"
 mutate "$NOTES" 'if trimmed.isEmpty { book.removeValue(forKey: seat) } else { book[seat] = trimmed }' \
        'book[seat] = trimmed' \
        "a blank note is stored as a note"

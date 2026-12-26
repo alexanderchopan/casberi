@@ -23,7 +23,7 @@
 # other. `PerfReadings.swift` is compiled VERBATIM — Foundation-only for
 # exactly this reason (the `AppMetricsDigest` shape).
 #
-# The drift guards pin the wiring the assertions cannot reach: that the four
+# The drift guards pin the wiring the assertions cannot reach: that the
 # signpost spans and the sweep report actually hand their numbers over, that
 # every save is counted, that the screen and the probe draw through the SAME
 # digest, and that the source room's light-column projection stays behind its
@@ -59,7 +59,7 @@ need() { # need <file> <pattern> <message>
 }
 
 # --- drift guards -----------------------------------------------------------
-for span in Launch ForegroundSweep AskFirstPaint AskSettled; do
+for span in Launch ForegroundSweep; do
   need "$SIGNPOSTS" "PerfReadings.record(\"$span\"" \
     "AppSignposts no longer hands the $span span to PerfReadings — the screen's number and MetricKit's histogram must come from ONE stopwatch"
 done
@@ -125,11 +125,11 @@ check(l[0] == "Open → first screen: last 790ms · median 812ms · worst 1412ms
 
 check(PerfReadings.fmt(2300) == "2.3s" && PerfReadings.fmt(1999) == "1999ms" && PerfReadings.fmt(0.4) == "0ms", "fmt switches to seconds at 2s")
 
-PerfReadings.record("AskSettled", ms: 3000, now: now)
-PerfReadings.record("AskFirstPaint", ms: 400, note: "early paint", now: now)
+PerfReadings.record("ForegroundSweep", ms: 3000, now: now)
+PerfReadings.record("ChipsWalk", ms: 400, note: "early paint", now: now)
 PerfReadings.record("SweepStalls", ms: 230, note: "2 stalls totalling 380ms, 7 saves, most in x.topics", now: now)
 l = PerfReadings.lines(PerfReadings.load(), now: now, measuring: true)
-check(l.map { String($0.split(separator: ":")[0]) } == ["Open → first screen", "Ask → first paint", "Ask → settled", "Worst stall during a sweep"],
+check(l.map { String($0.split(separator: ":")[0]) } == ["Open → first screen", "Source strip walk (off main)", "Foreground sweep", "Worst stall during a sweep"],
       "spans read in the fixed order regardless of arrival: \(l)")
 check(l[1].contains("· early paint ·"), "the note rides the newest reading")
 check(l[3].contains("7 saves") && l[3].contains("most in x.topics"), "the sweep note carries saves and the worst slot")
@@ -143,12 +143,12 @@ check(l.last!.hasPrefix("Measuring stalls"), "switch on but no stall reading yet
 
 var rows: [PerfReadings.Reading] = []
 for i in 0..<50 { rows.append(.init(span: "Launch", ms: Double(i), at: now.addingTimeInterval(Double(i)), build: "b", note: "")) }
-rows.append(.init(span: "AskSettled", ms: 1, at: now.addingTimeInterval(-40 * 86_400), build: "b", note: ""))
-rows.append(.init(span: "AskSettled", ms: 2, at: now, build: "b", note: ""))
+rows.append(.init(span: "ForegroundSweep", ms: 1, at: now.addingTimeInterval(-40 * 86_400), build: "b", note: ""))
+rows.append(.init(span: "ForegroundSweep", ms: 2, at: now, build: "b", note: ""))
 let pruned = PerfReadings.prune(rows, now: now.addingTimeInterval(100))
 check(pruned.filter { $0.span == "Launch" }.count == PerfReadings.keepPerSpan, "cap per span")
 check(pruned.filter { $0.span == "Launch" }.map(\.ms).min() == 30, "the cap keeps the NEWEST, not the oldest")
-check(pruned.filter { $0.span == "AskSettled" }.count == 1, "retention drops the 40-day-old row and keeps today's")
+check(pruned.filter { $0.span == "ForegroundSweep" }.count == 1, "retention drops the 40-day-old row and keeps today's")
 
 PerfReadings.measuring = true
 check(d.bool(forKey: "launchTimer") && d.bool(forKey: "sweepTimer"), "the switch sets BOTH gate keys")

@@ -20,13 +20,12 @@ final class FirstRun {
     /// screen's task, never in a body.
     func refresh(_ context: ModelContext) async {
         await SubscriptionsReading.shared.refresh(context)
-        for room in Following.Room.allCases { FollowingReading.shared.refresh(room, context: context) }
         people = ContactIndexSources.rebuild(context: context)
             .filter(ContactIndexSources.isListed).count
     }
 
     /// Nothing added: no app (Markets is a place, not an app),
-    /// nothing followed, nobody, no subscription, no address.
+    /// nobody, no subscription, no address.
     func isEmpty(bridges: BridgeStore) -> Bool {
         #if DEBUG
         // `-firstRunPreview YES`: draw the first run on a machine that has
@@ -37,7 +36,6 @@ final class FirstRun {
         return bridges.bridges.allSatisfy {
             $0.status == .paused || BridgeCatalog.category(forSource: $0.name) == HomeScope.markets
         }
-            && [Following.Room.reading, .media].allSatisfy { FollowingReading.shared.items(for: $0).isEmpty }
             && people == 0
             && SubscriptionsReading.shared.items.isEmpty
             // Your own account is made on the Wallet's first open,

@@ -120,9 +120,6 @@ done
 # which sits beside the .xcodeproj folder rather than inside it, so
 # it is staged beside project/ too. Without it the archive fails to resolve
 # packages; verify.sh never sees that, because it builds the whole checkout.
-# TDLib is a gitignored link into a Mac-wide cache: make sure
-# it is there before it is staged (built once, ~1h; then a no-op).
-"$SRC/../scripts/tdlib.sh"
 rsync -a "$SRC/../Vendor/" "$WORK/Vendor/" >/dev/null
 xattr -rc "$WORK/project" 2>/dev/null || true
 

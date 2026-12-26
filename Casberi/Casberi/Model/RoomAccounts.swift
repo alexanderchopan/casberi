@@ -81,7 +81,6 @@ enum RoomAccounts {
         case readingRoom: return reading
         case mediaRoom: return media
         case lifeRoom: return life
-        case dayRoom: return day
         case workRoom: return work
         case socialRoom: return social
         case Pinboard.room: return notes
@@ -105,10 +104,7 @@ enum RoomAccounts {
     /// own, and every door that named its room lands in the merged room
     /// scoped to it. Nil for a source that is its own room.
     static func host(ofSource source: String) -> (room: String, seat: Seat)? {
-        // Day's apps are Day's in the catalogue now, so no room
-        // has to be asked first. Notes is asked LAST: Obsidian, Apple Journal
-        // and Day One left Life for the Notes category and their rows
-        // stand in Notes, so Notes hosts them; Notion joined them.
+        // Notes is asked last: it hosts the apps you write in.
         for room in mergedRooms + [Pinboard.room] {
             if let seat = seats(for: room).first(where: { $0.owns(source) }) {
                 return (room, seat)
@@ -132,10 +128,9 @@ enum RoomAccounts {
     /// The Media room.
     static let mediaRoom = "Media"
 
-    /// The Life and Day rooms. Life is a
-    /// category; Day is not since the six categories (2026-12-05): it is the
-    /// Feed's section of Life's calendars and to-dos (`dayGroup`), and its
-    /// room on iPad and the Mac.
+    /// Life is a category that holds no app: your own notes file under it. Day
+    /// is the name its calendars had, kept for the orders and landings an
+    /// upgraded install stored (`SourceRename`, `CategoryOrder`).
     static let lifeRoom = "Life"
     static let dayRoom = "Day"
 
@@ -215,13 +210,9 @@ enum RoomAccounts {
     /// Podcasts, Steam, Pinterest and Photos.
     private static let media = catalogSeats(mediaRoom)
 
-    /// Life's room: Files and Dropbox. Mail is Social's since the
-    /// six categories (2026-12-05). The calendars and to-dos are Life's in
-    /// the catalogue but stand in Day, and the apps you write in stand in
-    /// Notes, so neither is this room's: each row keeps one host.
-    private static let life = catalogSeats(lifeRoom).filter { seat in
-        !day.contains { $0.name == seat.name } && !Pinboard.writtenSources.contains(seat.name)
-    }
+    /// Life's room: none of its own apps are left. The apps you write in stand
+    /// in Notes, so each row keeps one host.
+    private static let life = catalogSeats(lifeRoom).filter { !Pinboard.writtenSources.contains($0.name) }
 
     /// Notes': the apps you write in, picked from their tray
     /// icons, so "Notes · Obsidian". Obsidian, Apple Journal and Day One are
@@ -229,21 +220,6 @@ enum RoomAccounts {
     private static let notes: [Seat] = Pinboard.writtenSources.sorted {
         $0.localizedStandardCompare($1) == .orderedAscending
     }.map { Seat(name: $0, source: $0, holder: nil, group: "", mark: $0) }
-
-    /// Day's: Calendar, Reminders, Todoist, Cal.com and Calendly,
-    /// the catalogue's Schedule group, which files under Life.
-    private static let day: [Seat] = BridgeCatalog.allOffers.filter { $0.group == dayGroup }
-        .map { Seat(name: $0.name, source: $0.name, holder: nil, group: "", mark: $0.name) }
-        .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-
-    /// The catalogue group whose apps the Day section is built from:
-    /// calendars and to-dos, the Day category's.
-    static let dayGroup = "Schedule"
-
-    /// Whether a row is Day's: it stands in Day's section, never in Life's.
-    static func isDaySource(_ source: String) -> Bool {
-        day.contains { $0.owns(source) }
-    }
 
     /// Work's: every builder seat, Dodo Payments included.
     private static let work = catalogSeats(workRoom)

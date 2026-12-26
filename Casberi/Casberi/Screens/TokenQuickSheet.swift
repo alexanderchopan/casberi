@@ -36,19 +36,6 @@ struct TokenQuickRoute: Identifiable, Equatable {
         let symbol = parts.count >= 3 && !parts[2].isEmpty ? parts[2] : nil
         return TokenQuickRoute(chain: parts[0], address: parts[1], symbol: symbol)
     }
-
-    /// The watched thing this route points at, when the token is on the
-    /// watchlist — the shared half of every holdings-cell tap handler
-    /// (Home, Feed, Wallet), so the watched-vs-held decision and the
-    /// "tokens:" ref format live in exactly one place.
-    @MainActor
-    func watchedThing(in context: ModelContext) -> Thing? {
-        // A household coin's wrapped token is followed as the coin.
-        let ref = CoinFollow.wrappedCoin(chain: chain, address: address).map(CoinFollow.ref) ?? "tokens:\(id)"
-        var d = FetchDescriptor<Thing>(predicate: #Predicate { $0.sourceRef == ref })
-        d.fetchLimit = 1
-        return ((try? context.fetch(d)) ?? []).first
-    }
 }
 
 /// A token you don't hold, on the held token's page: the same mark and name

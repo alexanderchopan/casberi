@@ -50,10 +50,8 @@ ROLL_DIRS = ["Casberi/Casberi/Screens", "Casberi/Casberi/Design",
 # proves this list against what `FeedScreen`'s row builders actually construct,
 # so a new species cannot land without being named here.
 FEED_ROWS = {
-    "BandRow": ROWS, "ExcerptRow": ROWS, "MediaRow": ROWS,
-    "TokenRow": ROWS, "CompanyRow": ROWS,
+    "BandRow": ROWS, "ExcerptRow": ROWS,
     "AppReviewRow": ROWS,
-    "TakeawayCard": ROWS,
     "WalletbeatWalletRow": "Casberi/Casberi/Screens/WalletbeatRow.swift",
     "WalletbeatNewsRow": "Casberi/Casberi/Screens/WalletbeatRow.swift",
     "L2beatChainRow": "Casberi/Casberi/Screens/L2beatRow.swift",
@@ -289,21 +287,21 @@ def self_test() -> None:
             "  } }\n}\n")
     aged = good.replace("    EmptyView()\n", "    LiveTimeText(date: d)\n")
     cases = [
-        ("a row composing the template passes", good.replace("ARow", "TokenRow"), False),
+        ("a row composing the template passes", good.replace("ARow", "ExcerptRow"), False),
         ("a row drawing its own HStack is flagged",
-         good.replace("ARow", "TokenRow").replace("DSFeedRow(name: x)", "HStack"), True),
+         good.replace("ARow", "ExcerptRow").replace("DSFeedRow(name: x)", "HStack"), True),
         ("a row that draws an age is flagged",
-         aged.replace("ARow", "TokenRow"), True),
+         aged.replace("ARow", "ExcerptRow"), True),
         ("a missing row species is flagged, not skipped", "struct Other: View {}\n", True),
         ("the alarm exception keeps its age",
          aged.replace("ARow", "BandRow"), False),
         ("an exception that no longer applies is flagged",
          good.replace("ARow", "BandRow"), True),
         ("a commented-out template does not satisfy the check",
-         good.replace("ARow", "TokenRow").replace("DSFeedRow(name: x)", "// DSFeedRow(name: x)\n HStack"), True),
+         good.replace("ARow", "ExcerptRow").replace("DSFeedRow(name: x)", "// DSFeedRow(name: x)\n HStack"), True),
     ]
     for label, src, should_fail in cases:
-        name = "BandRow" if "BandRow" in src else ("TokenRow" if "TokenRow" in src else "BandRow")
+        name = "BandRow" if "BandRow" in src else ("ExcerptRow" if "ExcerptRow" in src else "BandRow")
         failed = bool(check(src, only=name))
         if failed != should_fail:
             print(f"  ✗ self-test: {label}"); sys.exit(1)

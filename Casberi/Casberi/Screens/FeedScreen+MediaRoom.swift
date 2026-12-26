@@ -3,8 +3,8 @@ import SwiftUI
 // MARK: - Media (tiles; Reading folded in)
 
 extension FeedScreen {
-    /// The Media room: the newest thing in the box, All · Play · Read ·
-    /// Subscriptions under it, the menu, then the days (user:
+    /// The Media room: the newest thing in the box, All · Play · Read
+    /// under it, the menu, then the days (user:
     /// "another alternative is we get rid of 'highlights' and the then
     /// buttons are all, reading, media, subscriptions", then "i like 'play'").
     ///
@@ -13,41 +13,23 @@ extension FeedScreen {
     /// read and save, as rows, one article saved in several apps standing once.
     /// All is both, each day its rows and then its grid, and only
     /// Play's apps ever tile, so an article with a picture stays a row.
-    /// Subscriptions lists the sites you follow, then the channels, shows and
-    /// boards. Highlights is deleted with its tile: a passage you keep is a
+    /// Highlights is deleted with its tile: a passage you keep is a
     /// note of yours, so Notes holds it.
     @ViewBuilder
     func mediaRoomSections(_ visible: [Thing], nextEventID: UUID?, heroShown: Bool) -> some View {
-        // In the Feed the header names no Following, so a pick
-        // made on Media's own screen is never read there.
-        let scope = Self.sectionCapNow != nil && chrome.mediaScope == .subscriptions ? MediaScope.all : chrome.mediaScope
-        let subscriptions = scope == .subscriptions
+        let scope = chrome.mediaScope
         let read = RoomAccounts.readSources
         let rows: [Thing] = switch scope {
         case .play: visible.filter { !read.contains($0.source) }
         case .read: objectFolded(visible.filter { read.contains($0.source) })
-        case .all, .subscriptions: objectFolded(visible)
+        case .all: objectFolded(visible)
         }
         let days = chronoDays(rows)
         let cover: Thing? = {
-            guard !heroShown, !subscriptions, let id = ledeThingID(in: days) else { return nil }
+            guard !heroShown, let id = ledeThingID(in: days) else { return nil }
             return rows.first { $0.isLive && $0.id == id }
         }()
-        if subscriptions {
-            // The box states the channels while there are any, else the sites
-            // (a site's box counts what you follow). Both lists read.
-            let boxRoom: Following.Room = FollowingReading.shared.items(for: .media).isEmpty
-                && !FollowingReading.shared.items(for: .reading).isEmpty ? .reading : .media
-            Section {
-                followingBox(boxRoom)
-                    .task(id: followingKey(.reading)) {
-                        FollowingReading.shared.refresh(.reading, context: modelContext)
-                    }
-                    .task(id: followingKey(.media)) {
-                        FollowingReading.shared.refresh(.media, context: modelContext)
-                    }
-            }
-        } else if let cover {
+        if let cover {
             Section { ledeListRow(cover) }
         } else if !heroShown {
             Section {
@@ -55,7 +37,7 @@ extension FeedScreen {
                     switch scope {
                     case .play: Text("What you watch, play and listen to lands here")
                     case .read: Text("What you read and save lands here")
-                    case .all, .subscriptions: Text("What you read, watch and listen to lands here")
+                    case .all: Text("What you read, watch and listen to lands here")
                     }
                 }())
             }
@@ -64,12 +46,9 @@ extension FeedScreen {
         // the tiles stand on the category's own screen.
         if Self.sectionCapNow == nil, pageUnderActivity {
             // Rows, not tiles; the whole page alone draws them.
-            // An app's page keeps Subscriptions where the app follows by
-            // name; Play and Read told one app from another, and an app is
-            // one of them already.
-            let doors = MediaScope.allCases.filter { scope in
-                scope != .all && (selectedSeat == nil || (scope == .subscriptions && pageAppFollows))
-            }
+            // An app's page draws none: Play and Read tell one app from
+            // another, and an app is one of them already.
+            let doors = selectedSeat == nil ? MediaScope.allCases.filter { $0 != .all } : []
             if chrome.mediaScope == .all, !doors.isEmpty {
                 pageDoors(doors.map { scope in
                     .init(name: scope.label) {
@@ -90,14 +69,9 @@ extension FeedScreen {
                                       trailing: DSRoomChassis.inset))
         }
         }
-        if subscriptions {
-            followingSections(.reading)
-            followingSections(.media)
-        } else {
-            groupedSections(liftingCover(days, id: cover?.id), nextEventID: nextEventID,
-                            boundary: boundaryThingID(in: days),
-                            isTile: scope == .read ? nil : { !read.contains($0.source) && Self.isMediaTile($0) },
-                            tileShape: .square)
-        }
+        groupedSections(liftingCover(days, id: cover?.id), nextEventID: nextEventID,
+                        boundary: boundaryThingID(in: days),
+                        isTile: scope == .read ? nil : { !read.contains($0.source) && Self.isMediaTile($0) },
+                        tileShape: .square)
     }
 }

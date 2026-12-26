@@ -40,13 +40,12 @@ trap 'rm -rf "$TMP"' EXIT
 
 MAIN="Casberi/Casberi/Shell/MainSurface.swift"
 ROOTS="Casberi/Casberi/Shell/RootShell.swift"
-CHIPS="Casberi/Casberi/Shell/SourceChips.swift"
 # The agent bar and its folder are DELETED (2026-09-11); the
 # leading seat is `DockDoors` — the face and the grid.
 DOORS="Casberi/Casberi/Shell/DockDoors.swift"
 DOCK="Casberi/Casberi/Design/DSDock.swift"
 
-for f in "$MAIN" "$ROOTS" "$CHIPS" "$DOORS" "$DOCK"; do
+for f in "$MAIN" "$ROOTS" "$DOORS" "$DOCK"; do
   [ -f "$f" ] || { echo "✗ $f not found"; exit 1; }
 done
 
@@ -81,7 +80,6 @@ PY
 }
 strip_comments "$MAIN"  > "$TMP/main.nc"
 strip_comments "$ROOTS" > "$TMP/root.nc"
-strip_comments "$CHIPS" > "$TMP/chips.nc"
 strip_comments "$DOORS" > "$TMP/doors.nc"
 
 # --- 1. the band is a BOTTOM inset -----------------------------------------
@@ -98,31 +96,11 @@ grep -q 'safeAreaInset(edge: .top, spacing: 0) { bandInset }' "$TMP/main.nc" \
   && { echo "✗ the band is back on the TOP edge."; fail=1; }
 
 # --- 2. the seat is one number, read by both sides --------------------------
-# The strip runs UNDER the bar and melts its chips out before the bar's edge —
-# it does not start beside it. A `.padding(.leading, agentSeat)` drew the scroll
-# view's clip as a flat vertical line against the bar's round glass.
-grep -q 'DSDock.agentSeat' "$TMP/chips.nc" \
-  || { echo "✗ SourceChips no longer measures its melt from DSDock.agentSeat — chips will"; \
-       echo "  either collide with the agent bar or be cut off by a hard clip edge."; fail=1; }
 grep -q 'padding(.leading, DSDock.agentSeat)' "$TMP/main.nc" \
   && { echo "✗ MainSurface pads the strip past the bar again — that draws the scroll view's"; \
        echo "  clip as a flat line against the bar's round glass instead of melting."; fail=1; }
 grep -q 'static func agentSeat' "$DOCK" \
   || { echo "✗ DSDock.agentSeat is gone — the shared metric both layers read."; fail=1; }
-# The bar's mark is the SAME SIZE as a chip's. `DSDock.agentSize`
-# mirrors `SourceChips.iconSize`, which is private to that view and cannot be
-# read from the design layer — so the two are pinned here instead, in both
-# states. A 44 among 46s reads as a shrunken chip rather than a distinction,
-# and a bar that did not fold would grow relatively larger exactly when the row
-# got tighter.
-# THE FOLD IS CONTINUOUS (2026-09-05): the strip's mark size is READ off
-# DSDock's fold form rather than mirrored as a literal, so the chips and the
-# bar cannot be different sizes at any point of the travel.
-# The seat OUTGREW the chip: it stands at the chip's frame so a
-# 46pt face scrolling under it never matches it; the chips read `chipMark`.
-grep -q 'iconSize: CGFloat { DSDock.chipMark(fold: fold) }' "$TMP/chips.nc" \
-  || { echo "✗ SourceChips.iconSize no longer reads DSDock.chipMark(fold:) — the strip's"; \
-       echo "  marks can jump mid-fold, or have grown to the seat's size."; fail=1; }
 grep -q 'static func agentSize(fold: CGFloat)' "$DOCK" \
   || { echo "✗ DSDock.agentSize lost its fold form — the continuous fold has no metric."; fail=1; }
 grep -q 'DSDock.agentSize(fold: chrome.fold)' "$TMP/doors.nc" \
@@ -201,46 +179,6 @@ strip_comments "Casberi/Casberi/Design/Glass.swift" > "$TMP/glass677.nc"
 grep -q 'scrollEdgeEffectHidden(true, for: .bottom)' "$TMP/glass677.nc" \
   || { echo "✗ the feed's bottom scroll-edge fade is back — over a band that holds"; \
        echo "  a folder or a rail it is ~160pt of page colour, i.e. the plate by another name."; fail=1; }
-# THE LEAN MOVED INTO ITS OWN LEAF (2026-09-06, a second amendment) —
-# THE SELECTION TRAVELS ON A GLIDE AND NEVER LEANS. `ChipLean` —
-# the fill drifting toward the neighbour under a drag and snapping back on
-# landing, its travel on whatever bouncy spring the change came in — is
-# DELETED. One object (`SelectionTravel`) carries both the word chips' fill and
-# the mark chips' ring, pins its transaction to `DS.Motion.glide` (bounce 0),
-# and reads NO drag state, so nothing in the strip rebuilds per touch move.
-grep -q 'struct SelectionTravel' "$TMP/chips.nc" \
-  || { echo "✗ SelectionTravel is gone — the selection has no single object to travel as."; fail=1; }
-[ "$(grep -c 'SelectionTravel(ns: ' "$TMP/chips.nc")" -ge 2 ] \
-  || { echo "✗ the fill and the ring no longer both travel through SelectionTravel."; fail=1; }
-# THE SELECTION DOES NOT TRAVEL, AND THE EFFECT IS GONE. One ruling pinned
-# the travel to a glide, the next guarded that on an animated transaction, another set
-# the animation to nil — and the fill STILL deformed between chips, measured at
-# 8 frames. `matchedGeometryEffect` is not an animation you switch off; it is a
-# travel mechanism. It is removed, and the chip's tap no longer wraps its
-# landing in an animation either.
-grep -q 'matchedGeometryEffect(id: ChipSelection.id' "$TMP/chips.nc" \
-  && { echo "✗ the selection travels again — matchedGeometryEffect interpolates the"; \
-       echo "  fill's frame between chips, which is the deform the user called a slide."; fail=1; }
-grep -qE 't\.animation = DS\.Motion\.glide|\$0\.animation = DS\.Motion\.glide' "$TMP/chips.nc" \
-  && { echo "✗ the selection is pinned to a spring again."; fail=1; }
-grep -q 'withAnimation(DS.Motion.folder) { onTap(label) }' "$TMP/chips.nc" \
-  && { echo "✗ the chip's tap wraps its landing in an animation again — every state"; \
-       echo "  the tap touches would animate, the selection included. The folder springs from"; \
-       echo "  MainSurface, after the room's mount."; fail=1; }
-# THE STRIP'S BODY DOES NOT READ THE BRIDGE STORE. `bridges.bridges`
-# is written twice per landing sync; a read in `chip(_:)` rebuilt all eleven
-# chips per write. The broken-seat ring and the spoken label are leaves.
-awk '/private func chip\(_ label:/,/fileprivate static func chipAccessibilityLabel/' "$TMP/chips.nc" \
-  | grep -q 'bridges\.bridges' \
-  && { echo "✗ chip(_:) reads bridges.bridges again — every bridge write rebuilds the strip."; fail=1; }
-grep -q 'struct ChipAttentionRing' "$TMP/chips.nc" && grep -q 'struct ChipSpokenLabel' "$TMP/chips.nc" \
-  || { echo "✗ the broken-seat ring or the spoken label is no longer a leaf."; fail=1; }
-[ "$(grep -c 'chipAccessibilityLabel(' "$TMP/chips.nc")" -eq 2 ] \
-  || { echo "✗ chipAccessibilityLabel is called from more than one place — it was built twice"; \
-       echo "  per chip per body, once for a modifier that is inert on a phone."; fail=1; }
-grep -qE 'ChipLean|leanPitch|pageDragProgress' "$TMP/chips.nc" \
-  && { echo "✗ the lean is back in the strip — the indicator moves forward under a drag and"; \
-       echo "  swings back on landing, and every chip rebuilds per touch move."; fail=1; }
 # SCRUB TO PICK (2026-09-05; SwiftUI's own sequence since 2026-09-09).
 # The UIKit catcher is DELETED and must stay deleted: it was attached to
 # SwiftUI's private hosting scroll view by walking superviews and delivered
@@ -248,50 +186,6 @@ grep -qE 'ChipLean|leanPitch|pageDragProgress' "$TMP/chips.nc" \
 # phone ("i've never been able to scrub it on my device").
 [ -f "Casberi/Casberi/Shell/DockScrubCatcher.swift" ] \
   && { echo "✗ the UIKit scrub catcher is back — it never fired on a device."; fail=1; }
-# THE SCRUB IS DELETED (user: "kill it"). A hold-then-slide on a
-# screen with no pointer was a hidden gesture nobody would find; in its
-# sequenced form it FROZE THE STRIP'S SCROLL DEAD (measured on build
-# 543), and its UIKit form cost the day. NOTHING in the strip may claim a
-# touch: no SwiftUI drag or press, no UIKit recognizer, no scroll freeze. The
-# wave stays for the POINTER (iPad, Mac) — the Mac dock's own case.
-grep -qE 'DragGesture\(|LongPressGesture\(|sequenced\(before|UIGestureRecognizerRepresentable|UILongPressGestureRecognizer|scrollDisabled\(' "$TMP/chips.nc" \
-  && { echo "✗ a finger gesture or a scroll freeze is back inside the dock's strip — the scrub is"; \
-       echo "  DELETED; a drag on scroll content freezes the scroll."; fail=1; }
-grep -qE 'scrubbing|scrubX|scrubBegan|DockHold' "$TMP/chips.nc" \
-  && { echo "✗ scrub state is back in SourceChips — deleted with the gesture."; fail=1; }
-grep -q 'guard let x = hoverX else { return 1 }' "$TMP/chips.nc" \
-  || { echo "✗ the wave no longer rides the POINTER alone — it is the Mac dock's magnification"; \
-       echo "  under a cursor, kept when the finger's scrub went."; fail=1; }
-# THE WAVE IS A TRANSFORM, AND IT DOES NOT RIDE A SCROLL.
-# Layout magnification changed the scroll's content size under a decelerating
-# flick, which is the "doesn't scroll properly" half of the report; and a wave
-# parked in viewport space rebuilt the strip once per frame for the length of
-# every flick while magnifying nothing a finger could see.
-grep -q 'scaleEffect(m, anchor: .bottom)' "$TMP/chips.nc" \
-  || { echo "✗ the dock's magnification is layout again — it would resize the scroll's content"; \
-       echo "  under a running deceleration."; fail=1; }
-grep -qE 'waveViewportX|waveTick|waveReaches' "$TMP/chips.nc" \
-  && { echo "✗ the parked magnifier is back — a strip rebuild per frame for the length of"; \
-       echo "  every flick, magnifying nothing the finger is over."; fail=1; }
-# FLAT CHIPS ON THE SLAB'S GLASS. Eleven interactive glass elements
-# in a GlassEffectContainer, inside the dock's own glass slab, inside a scroll
-# view — glass on glass on scrolling content, which is what the strip cost.
-awk '/private func chip\(_ label:/,/private func chipAccessibilityLabel/' "$TMP/chips.nc" \
-  | grep -q 'dsGlass(' \
-  && { echo "✗ a dock chip wears its own glass again — the SLAB is the glass and the chips"; \
-       echo "  are ink on it."; fail=1; }
-grep -q 'DSGlassContainer(spacing: Self.chipGap)' "$TMP/chips.nc" \
-  && { echo "✗ the chip run is back inside a GlassEffectContainer — glass on glass."; fail=1; }
-grep -q 'mask { stripMelt }' "$TMP/chips.nc" \
-  && { echo "✗ the melt is a viewport mask again — it exists only to reach hoisted glass,"; \
-       echo "  which flat chips do not have, and it renders the strip offscreen."; fail=1; }
-grep -q 'visualEffect { content, proxy in' "$TMP/chips.nc" \
-  || { echo "✗ the melt is gone — chips would hit the agent bar as a hard line."; fail=1; }
-# The chip peek is DELETED: on the phone the scrub's press cancelled
-# it before it could fire, and the iPad/Mac rail it survived on did not need it.
-grep -q 'ChipPeekModifier' "$TMP/chips.nc" \
-  && { echo "✗ the chip peek is back — a long-press preview of a room the"; \
-       echo "  person was about to open anyway."; fail=1; }
 grep -q 'static func chipMark(minimized: Bool) -> CGFloat { minimized ? 40 : 46 }' "$DOCK" \
   || { echo "✗ DSDock.chipMark is no longer 46 at rest, 40 folded — the strip's marks"; \
        echo "  and DS.Face.seat have drifted apart."; fail=1; }
@@ -313,10 +207,6 @@ grep -q 'frame(maxWidth: .infinity, alignment: .leading)' "$TMP/root.nc" \
   || { echo "✗ the floating cluster no longer pins to the leading edge."; fail=1; }
 
 # --- 4. "All" scrolls on the phone, and only on the phone -------------------
-grep -q 'axis == .vertical ? labels.filter { $0 != "All" } : labels' "$TMP/chips.nc" \
-  || { echo "✗ scrollingLabels no longer forks on axis — either \"All\" is pinned on the phone"; \
-       echo "  again (costing a visible chip AND rendering it twice), or the RAIL lost its"; \
-       echo "  pin, which renders \"All\" twice there instead."; fail=1; }
 
 # --- 5. the leading seat is the FACE alone, and the catalogue is the strip's
 #        LAST item ---------------------------------------------------------
@@ -362,10 +252,6 @@ grep -q 'feedTop += 1' "$TMP/gofeed.nc" \
        echo "  would do nothing, a dead control."; fail=1; }
 grep -q 'sourceRequest = "All"' "$TMP/gofeed.nc" \
   || { echo "✗ goToFeed no longer lands on the Feed."; fail=1; }
-# The rail's face goes to the Feed too now (the tray it opened
-# is deleted): the two faces are one door and behave identically.
-grep -q 'chrome.goToFeed()' "$TMP/main.nc" \
-  || { echo "✗ the rail's face no longer goes to the Feed as the phone's does."; fail=1; }
 # THE APPS SCREEN IS DELETED: Sources' Apps is the one catalogue,
 # and every door that asked for the catalogue lands there. Its switcher,
 # Settings rows and Casberi row went with it.
@@ -416,29 +302,10 @@ grep -qE '^[[:space:]]*case addresses[[:space:]]*$' "Casberi/Casberi/Shell/HomeR
 # itself, the cell it was reserved in (a tail nobody draws but everybody
 # counts is a hole at the end of the slab), and the view it drew.
 strip_comments "Casberi/Casberi/Shell/TopDoors.swift" > "$TMP/topdoors.nc"
-cat "$TMP/chips.nc" "$TMP/doors.nc" "$TMP/topdoors.nc" > "$TMP/seat.nc"
+cat "$TMP/doors.nc" "$TMP/topdoors.nc" > "$TMP/seat.nc"
 grep -q 'AppsDoor' "$TMP/seat.nc" \
   && { echo "✗ AppsDoor is back — the catalogue door is deleted; the face"; \
        echo "  beside it opens Accounts already."; fail=1; }
-grep -q 'catalogueMark\|catalogueChip' "$TMP/chips.nc" \
-  && { echo "✗ the strip draws a catalogue door again — on the phone's tail or"; \
-       echo "  at the iPad rail's head. The face is the door to Accounts."; fail=1; }
-python3 - "$TMP/chips.nc" <<'PY3' || fail=1
-import sys
-src = open(sys.argv[1]).read()
-i = src.find("private var categoryCell: CGFloat")
-j = src.find("private static let restingTiles", i) if i >= 0 else -1
-cell = src[i:j] if i >= 0 and j > i else ""
-if not cell:
-    sys.exit("✗ categoryCell not found in SourceChips — this guard is testing nothing")
-if "tailTile" in cell:
-    sys.exit("✗ categoryCell reserves a cell past the last category again — the\n"
-             "  tail it was held for is deleted, so at three categories the tiles would\n"
-             "  spread around a gap nothing stands in.")
-if "+ allTile" not in cell:
-    sys.exit("✗ categoryCell no longer counts the All tile — it is a tile now\n"
-             "  and takes a cell like every category beside it.")
-PY3
 # THE BREAKAGE ALARM SURVIVES THE DOOR. The grid glyph filled,
 # turned `DS.attention` and pulsed when a connection broke; deleting it must
 # not delete the one signal in the shell that a bridge needs you. It rides the
@@ -466,8 +333,6 @@ grep -q 'DockSpringRow(' "$TMP/main.nc" \
 grep -q 'openFolder == .doors' "$TMP/main.nc" \
   && { echo "✗ the octopus's folder is back: with the ask deprecated it held"; \
        echo "  two doors, and two doors are drawn in the dock now."; fail=1; }
-grep -q 'openFolder == .doors' "$TMP/chips.nc" \
-  && { echo "✗ SourceChips draws the doors folder again."; fail=1; }
 
 # --- 7. the ask is DELETED, and deleted EVERYWHERE ---------------------------
 # A ruling turned the ask off behind one flag; the 2026-10-01 ruling deleted it
@@ -511,69 +376,15 @@ for wf in "$WIDGETS_DIR"/*.swift; do
          echo "  gone with the ask, so the tap would open nothing."; fail=1; }
 done
 
-# --- 7. a folder tap LANDS and opens; the standing chip only toggles ---------
-# A later ruling (2026-09-09) overturned the amendment this guard used to pin
-# ("a folder tap doesn't switch what is on your screen"): a tap that changes
-# nothing on screen is a two-tap navigation, and the strip is the app's tab
-# bar. So the folder branch MUST reach go(to:) — but only for ANOTHER
-# category's chip; the chip of the category you are standing in toggles its
-# folder and moves nothing, or a re-tap would re-land you where you are.
-grep -q 'if CategoryFold.isCategory(label)' "$TMP/main.nc" \
-  || { echo "✗ a category chip tap no longer branches on isCategory — the folder would"; \
-       echo "  never spring, and the landing would be a bare source switch."; fail=1; }
+# --- 7. a tap lands on its own frame ----------------------------------------
 python3 - <<'GATE' || fail=1
 import sys
-src = open("Casberi/Casberi/Shell/MainSurface.swift", encoding="utf-8").read()
-i = src.find("if CategoryFold.isCategory(label)")
-if i < 0:
-    sys.exit(0)
-# BOUNDED BY THE BRANCH, NOT BY A CHARACTER COUNT (fixed 2026-09-10, caught by
-# this guard's own run): it read a fixed 3400-character window, and a comment
-# added to the branch pushed the line below out of it, so `find` returned -1 and
-# the ordering check failed on correct code. The comment that follows the branch
-# is the real end of it.
-tail = src.find('// "All" and any bare source are not folders', i)
-branch = src[i:tail if tail > i else i + 6000]
-# The branch has TWO arms now: standing here toggles the folder and
-# returns; anywhere else LANDS first and springs the folder after the flight,
-# so nothing overlaps the room's mount. Both arms must survive.
-if "let standingHere = BridgeCatalog.category(forSource: filter.source) == label" not in branch:
-    print("✗ the category tap no longer asks whether you are standing in it — the chip ruling:")
-    print("  another category's chip goes there; the standing chip only toggles.")
-    sys.exit(1)
-if "if standingHere {" not in branch or "chrome.openFolder = opening ? .category(label) : nil" not in branch:
-    print("✗ the standing chip's tap is no longer the folder's own toggle.")
-    sys.exit(1)
-if "go(to: label, landNow: true)" not in branch:
-    print("✗ a category tap no longer LANDS in the room.")
-    sys.exit(1)
-# THE SEQUENCING (re-based since): the land comes first, the
-# folder's spring follows it inside a generation-guarded wait — past the
-# ROOM'S MOUNT now (the tap lands on its own frame, so there is no
-# flight to wait past), capped at the flight's length. A folder sprung in the
-# same frame as the room's build is the stutter that was fixed.
-land_at = branch.find("go(to: label, landNow: true)")
-spring_at = branch.find("chrome.openFolder = .category(label)")
-if land_at < 0 or spring_at < 0:
-    print("✗ the category tap's land or its folder spring is missing from the branch.")
-    sys.exit(1)
-if land_at > spring_at:
-    print("✗ the folder springs before the room is dealt — the spring, the card's")
-    print("  flight and the room's mount would overlap again, which is the reported stutter.")
-    sys.exit(1)
-if "roomMounted(after: mountsBefore" not in branch or "flightGeneration == generation" not in branch:
-    print("✗ the folder's spring is no longer a generation-guarded wait PAST the room's")
-    print("  mount — level with the landing, this task and the landing are")
-    print("  both due, this one can run first, and the guard throws the folder away: the")
-    print("  tap lands and no folder ever comes up. Measured on the simulator.")
-    sys.exit(1)
 # a tap LANDS NOW. Every tap route passes `landNow: true`; the swipe's
 # `step` does not, because the finger already moved the page there.
 src = open("Casberi/Casberi/Shell/MainSurface.swift").read()
-if src.count("landNow: true") < 4:
-    print("✗ fewer than four tap routes land on their own frame: the category")
-    print("  chip, the plain chip, a folder's venue pick and a room's own switcher all pass")
-    print("  `landNow: true` to `go(to:)`.")
+if src.count("landNow: true") < 3:
+    print("✗ a tap route no longer lands on its own frame: a picked room, a request")
+    print("  and a room's own switcher all pass `landNow: true` to `go(to:)`.")
     sys.exit(1)
 # a tap CUTS. The departing card — a picture of the room being left,
 # flown across the screen — was the "sort of scroll when you click the icons"
@@ -631,13 +442,10 @@ for h in snap spring fly pour; do
 done
 grep -q 'DSHaptic.snap()' "$TMP/chrome.nc" \
   || { echo "✗ the fold's hysteresis crossing no longer snaps."; fail=1; }
-grep -q 'DSHaptic.spring()' "$TMP/main.nc" && grep -q 'DSHaptic.fly()' "$TMP/main.nc" \
-  || { echo "✗ MainSurface lost the folder's spring or the card's fly."; fail=1; }
+grep -q 'DSHaptic.fly()' "$TMP/main.nc" \
+  || { echo "✗ MainSurface lost the card's fly."; fail=1; }
 grep -q 'DSHaptic.pour()' "Casberi/Casberi/Design/TileRain.swift" \
   || { echo "✗ the rain no longer pours in the hand."; fail=1; }
-# A pointer magnifies the strip; a trackpad turns the page.
-grep -q 'onContinuousHover' "$TMP/chips.nc" && grep -q 'guard let x = hoverX else { return 1 }' "$TMP/chips.nc" \
-  || { echo "✗ the strip's hover no longer feeds the magnification wave — the Mac dock read is gone."; fail=1; }
 strip_comments "Casberi/Casberi/Shell/PageSwipeCatcher.swift" > "$TMP/pager.nc"
 grep -q 'allowedScrollTypesMask = .continuous' "$TMP/pager.nc" \
   || { echo "✗ the pager's pan no longer accepts trackpad scrolls."; fail=1; }

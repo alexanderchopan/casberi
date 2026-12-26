@@ -3,17 +3,16 @@ import Foundation
 /// The receipt behind a Work row (2026-08-12, user: "less like a database
 /// field, more like a receipt").
 ///
-/// **The problem this solves.** Eighteen Work seats land ~45 row shapes, and
-/// exactly two of them (GitHub releases, PostHog metrics) had any sheet
-/// anatomy of their own. Every other one fell through `walletStage == nil` to
+/// **The problem this solves.** No Work seat's rows had a sheet
+/// anatomy of their own. Every one fell through `walletStage == nil` to
 /// the generic path — title, a link-preview card, and a two-row label/value
-/// grid reading "Site: vercel.com" and "From: in your things". That grid is
+/// grid reading "Site" and "From: in your things". That grid is
 /// the database field the user is describing, and on a Work row it is very
 /// nearly the whole sheet.
 ///
 /// **Why the material was already there.** Each bridge composes a sentence
 /// and then joins it into ONE string, because `Thing.title` is one slot:
-/// `"Build failed · casberi/web · fix: guard the null case"`. That join is
+/// `"Rejected · Casberi 1.4"`. That join is
 /// also why a ruling said the outcome must LEAD — `titleLine` clamps at 80 and
 /// the tail is what the clamp eats. So the parts exist; they were flattened
 /// on the way in. This type puts them back on separate rungs, the same move
@@ -26,8 +25,8 @@ import Foundation
 /// back and "change the language and every past failure silently reads as a
 /// success", which is the fake status in the most expensive possible
 /// place. So `tone` and `statusWord` are derived from things that cannot
-/// drift — the English facet tags the bridges already land, the raw state
-/// encoded inside a `sourceRef` (`asc:version:<id>:REJECTED`), and `mark`.
+/// drift — the English facet tags the bridges already land and the raw state
+/// encoded inside a `sourceRef` (`asc:version:<id>:REJECTED`).
 ///
 /// The localized clause is used for ONE cosmetic job, described at
 /// `subject(strippingClause:)`: removing a duplicate word from the headline
@@ -69,12 +68,8 @@ enum WorkStage {
     /// the default is words at a reading weight; the exceptions each have a
     /// reason that isn't taste.
     enum Face: String {
-        /// A commit subject, an issue title, a card name. The default.
+        /// A version, a subscription, a customer's name. The default.
         case words
-        /// An error message IS code (`TypeError: undefined is not a
-        /// function`), and setting it in the prose face makes it read as
-        /// something a person wrote.
-        case code
         /// Money moving — the module doctrine's own standing exception, and
         /// the one Work face that inherits the wallet's hero rung.
         case money
@@ -95,11 +90,6 @@ enum WorkStage {
         var tone: Tone
         /// The headline — what you actually read.
         var subject: String
-        /// The project/repo/service this belongs to, and ONLY when a stored
-        /// FIELD carries it. Never sliced out of the title: a project name
-        /// guessed from a separator lands in a labelled slab row, where being
-        /// wrong is indistinguishable from being right.
-        var project: String?
         var face: Face
     }
 
@@ -113,24 +103,14 @@ enum WorkStage {
         var sourceRef: String?
         var title: String
         var tags: [String]
-        /// `Thing.mark`'s raw value — "todo" / "doing" / "done" / "none".
-        /// Passed as a string rather than the enum for the same
-        /// Foundation-only reason.
-        var mark: String
-        /// Whatever stored field carries the owning project. Today that is
-        /// `authorHandle`.
-        var projectField: String?
         var hasPrice: Bool
 
         init(source: String, sourceRef: String? = nil, title: String,
-             tags: [String] = [], mark: String = "none",
-             projectField: String? = nil, hasPrice: Bool = false) {
+             tags: [String] = [], hasPrice: Bool = false) {
             self.source = source
             self.sourceRef = sourceRef
             self.title = title
             self.tags = tags
-            self.mark = mark
-            self.projectField = projectField
             self.hasPrice = hasPrice
         }
     }
@@ -145,7 +125,6 @@ enum WorkStage {
         return Reading(statusWord: word,
                        tone: tone,
                        subject: subject(row, strippingClause: word),
-                       project: project(row),
                        face: face(row))
     }
 
@@ -154,40 +133,12 @@ enum WorkStage {
     /// The verdict, from signals that cannot drift with the device language.
     ///
     /// Keyed on (source, tag) rather than tag alone, and that is load-bearing:
-    /// "Release" means a shipped package on npm (landed), a new model on
-    /// Hugging Face (neutral) and a version row on App Store Connect (whose
-    /// verdict lives in its ref instead). A tag-only table would give all
-    /// three the same colour, and two of them would be wrong.
+    /// a "Subscription" that "Failed" is a failed payment on Polar, while Stripe
+    /// says the same event as "Dunning". A tag-only table would answer one
+    /// seat with another's words.
     static func outcome(_ row: Row) -> (String, Tone)? {
         let tags = Set(row.tags)
         switch row.source {
-
-        // ── Outcome archetype: it finished, and how it finished is the news ──
-        case "Vercel":
-            if tags.contains("Build failure") { return (word("Build failed"), .failed) }
-            if tags.contains("Deploy")        { return (word("Deployed"), .landed) }
-            return nil
-
-        case "npm", "PyPI":
-            if tags.contains("Deprecated") { return (word("Deprecated"), .failed) }
-            if tags.contains("Release")    { return (word("Released"), .landed) }
-            return nil
-
-        // ── Alarm archetype ──
-        case "Sentry":
-            if tags.contains("Regression") { return (word("Regressed"), .failed) }
-            if tags.contains("Issue")      { return (word("New error"), .waiting) }
-            return nil
-
-        case "PagerDuty":
-            // "Resolved after 2 hours" is computed at ingest and already leads
-            // the stored title, so the DURATION is recovered by the clause
-            // strip below rather than recomputed here — recomputing it would
-            // need the triggering row, a second read, for a string we already
-            // have.
-            if tags.contains("Resolved") { return (word("Resolved"), .landed) }
-            if tags.contains("Incident") { return (word("Triggered"), .failed) }
-            return nil
 
         // ── Money archetype ──
         case "Stripe":
@@ -202,26 +153,6 @@ enum WorkStage {
         //    dashboard's host and said nothing the row knew) ──
         case "Polar", "Dodo Payments":
             return sellerOutcome(tags)
-
-        // ── A GitHub notification: the reason it reached you. The reason is
-        //    GitHubFeeds' own unlocalized word, the first segment of the
-        //    title's line ("Mentioned you · org/repo"), so it is a stable
-        //    signal, not a clause; the ask tag decides whether it waits on you.
-        case "GitHub" where row.sourceRef?.hasPrefix("gh:notif:") == true && row.mark == "none":
-            guard let reason = notificationReason(row) else { return nil }
-            let asks: Set<String> = ["Review", "Assigned", "Mentioned"]
-            return (word(String.LocalizationValue(reason)),
-                    tags.isDisjoint(with: asks) ? .neutral : .waiting)
-
-        // ── Ticket archetype: the outcome is the state you left it in ──
-        case "Linear", "Jira", "Trello", "GitLab", "GitHub":
-            return markOutcome(row.mark)
-
-        // ── Analytics ──
-        case "PostHog":
-            if tags.contains("Milestone") { return (word("Milestone"), .landed) }
-            if tags.contains("Silence")   { return (word("Stopped firing"), .waiting) }
-            return nil
 
         default:
             return nil
@@ -269,14 +200,6 @@ enum WorkStage {
         return nil
     }
 
-    /// The reason segment a notification's line leads with.
-    private static func notificationReason(_ row: Row) -> String? {
-        guard let line = seam(row.title).line else { return nil }
-        let reason = line.components(separatedBy: " · ").first?
-            .trimmingCharacters(in: .whitespaces) ?? ""
-        return reason.isEmpty ? nil : reason
-    }
-
     /// App Store Connect encodes the RAW state in its own ref
     /// (`asc:version:<id>:REJECTED`), which is the strongest stable signal any
     /// Work seat carries — Apple's own constant, never localized, already
@@ -316,18 +239,6 @@ enum WorkStage {
         return nil
     }
 
-    /// A ticket's outcome is the state it is in. `mark` is a stored enum, so
-    /// unlike every clause in this file it was never localized in the first
-    /// place.
-    private static func markOutcome(_ mark: String) -> (String, Tone)? {
-        switch mark {
-        case "todo":  return (word("Open"), .waiting)
-        case "doing": return (word("In progress"), .waiting)
-        case "done":  return (word("Done"), .landed)
-        default:      return nil
-        }
-    }
-
     // MARK: - Subject
 
     /// The headline: the title, minus a leading clause it is already saying.
@@ -341,25 +252,17 @@ enum WorkStage {
     /// this to decide what happened.
     ///
     /// Matched against the CURRENT localization of the clause, prefix-only,
-    /// and only when a separator follows it — `"Deprecated · left-pad"`
-    /// strips, while a release genuinely titled `"Deprecated APIs in 3.0"`
+    /// and only when a separator follows it — `"Rejected · Casberi 1.4"`
+    /// strips, while a review genuinely titled `"Rejected my refund"`
     /// does not, because the word is the start of a sentence rather than a
     /// clause of its own.
     static func subject(_ row: Row, strippingClause clause: String?) -> String {
         var title = row.title.trimmingCharacters(in: .whitespaces)
         if let clause, !clause.isEmpty {
-            // PagerDuty's clause carries a duration that this type never
-            // recomputes ("Resolved after 2 hours"), so the match is on the
-            // stored prefix up to the separator rather than on the bare word.
+            // A stored clause can carry more than the word ("Dispute won
+            // after 2 weeks"), so the match is on the stored prefix up to the
+            // separator rather than on the bare word.
             title = dropLeadingSegment(title) { $0 == clause || $0.hasPrefix(clause + " ") }
-        }
-        // The project too, when a FIELD proved it (never a guess) and the
-        // title is repeating it. Without this a PagerDuty subject reads
-        // "casberi-api · API latency above 2s" while the slab below is
-        // already headed "Service: casberi-api" — the stutter was removed
-        // from the wallet's own spec table, arriving one seat over.
-        if let project = project(row) {
-            title = dropLeadingSegment(title) { $0 == project }
         }
         return title
     }
@@ -367,7 +270,7 @@ enum WorkStage {
     /// Drop `title`'s first " · " segment when `matches` accepts it.
     ///
     /// Never strips a title down to nothing: a row whose whole title IS its
-    /// clause (a Cloudflare expiry, a Stripe silence) keeps it, because a
+    /// clause (a Stripe silence) keeps it, because a
     /// blank hero is worse than a repeated word.
     private static func dropLeadingSegment(_ title: String,
                                            matches: (String) -> Bool) -> String {
@@ -379,8 +282,7 @@ enum WorkStage {
     }
 
     /// The clause the strip actually removed, when it carried more than the
-    /// status word does — PagerDuty's "Resolved after 2 hours" is the only
-    /// shape that does today, and that duration is worth keeping.
+    /// status word does.
     static func statusDetail(_ row: Row, clause: String?) -> String? {
         guard let clause, let sep = row.title.range(of: " · ") else { return nil }
         let head = String(row.title[row.title.startIndex..<sep.lowerBound])
@@ -401,8 +303,8 @@ enum WorkStage {
     }
 
     /// The sheet's TITLE and the small line under the status in its box: the
-    /// item's own name (the issue, the PR, the deploy, the alert), never the
-    /// app's ("Linear", "Sentry" were the titles). Money segments leave the
+    /// item's own name (the version, the customer, the product), never the
+    /// app's. Money segments leave the
     /// name — the box states the amount once, as its figure — and a line
     /// segment saying the status word again is dropped, so the state is said
     /// once. `title` is nil when the subject was nothing but money.
@@ -420,7 +322,7 @@ enum WorkStage {
             line?.removeFirst()
         }
         let lineText = (line?.isEmpty ?? true) ? nil : line?.joined(separator: " · ")
-        return (name, reading.project ?? lineText)
+        return (name, lineText)
     }
 
     /// "$29.00", "€1,204.50", "49 USD" — an amount and nothing else.
@@ -439,31 +341,12 @@ enum WorkStage {
                 && letters.allSatisfy(\.isLetter))
     }
 
-    // MARK: - Project
-
-    /// The owning project, from a stored field ONLY.
-    ///
-    /// The three seats that know their project at ingest stamp it on
-    /// `authorHandle`. Everything else
-    /// answers nil and draws no project row, which is the honest outcome: the
-    /// value is sitting in the middle of a joined title, and slicing it out on
-    /// a separator would put half an issue title in a row labelled "Project"
-    /// whenever a title contained one.
-    static func project(_ row: Row) -> String? {
-        guard ["Vercel", "Sentry", "PagerDuty"].contains(row.source),
-              let p = row.projectField?.trimmingCharacters(in: .whitespaces),
-              !p.isEmpty
-        else { return nil }
-        return p
-    }
-
     // MARK: - Face
 
     static func face(_ row: Row) -> Face {
         switch row.source {
         case "Stripe": return row.hasPrice ? .money : .words
         case "Polar", "Dodo Payments": return row.hasPrice ? .money : .words
-        case "Sentry": return .code
         case "App Store Connect":
             return (row.sourceRef?.hasPrefix("asc:review:") ?? false) ? .stars : .words
         default:       return .words
@@ -476,16 +359,12 @@ enum WorkStage {
     ///
     /// These are our editorial marks — the same strings `outcome` reads above
     /// — so a chip strip that showed them would be printing the status line
-    /// back at you in a quieter font. A GitHub label, a Linear project or a
-    /// Trello label is the person's own word and stays.
+    /// back at you in a quieter font.
     static let shapeTags: Set<String> = [
-        "Deploy", "Build failure", "Failed", "Expired", "Cancelled",
-        "Release", "Deprecated", "Issue", "Regression", "Incident", "Resolved",
+        "Failed", "Expired", "Cancelled", "Release",
         "Dispute", "Payout", "Dunning", "Churn", "Silence", "Runway",
-        "Won", "Lost", "Recovered",
-        "Review", "Build", "Annotation", "Milestone", "Watchlist", "Paper",
-        "Sale", "Refund", "Payment", "Subscription", "Opened", "Notifications",
-        "Assigned", "Mentioned", "Alert",
+        "Won", "Lost", "Recovered", "Review", "Build",
+        "Sale", "Refund", "Payment", "Subscription", "Opened",
     ]
 
     /// The person's own labels: what's left after the shape marks and the
@@ -493,19 +372,6 @@ enum WorkStage {
     /// an empty rail.
     static func labels(_ row: Row, typeTags: Set<String>) -> [String] {
         row.tags.filter { !shapeTags.contains($0) && !typeTags.contains($0) }
-    }
-
-    /// The word under the dial's first disc — WHERE you land, never "Open"
-    /// (the Explorer ruling, generalised). Nil keeps whatever
-    /// `VerbDerivation` already derived.
-    static func destination(_ row: Row) -> String? {
-        switch row.source {
-        case "App Store Connect": return String(localized: "Connect")
-        case "Vercel", "Sentry", "PagerDuty", "Linear", "Trello", "Jira",
-             "GitLab", "Notion", "PostHog", "Stripe":
-            return row.source
-        default: return nil
-        }
     }
 
     /// Localization seam. Every status word this type returns is user-facing

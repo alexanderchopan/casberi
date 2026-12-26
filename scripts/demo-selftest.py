@@ -72,10 +72,7 @@ file were deleted on 2026-09-06; the lesson outlives them, and
 `enum ASCShape` in `Model/AppStoreConnectBridge.swift`, so the first cut
 of the extraction (which looked for a bare top-level `static let source`)
 missed it and reported zero sources, which check F correctly failed on —
-caught by its own first real run, not by a fixture. `.media` is matched by
-a DYNAMIC PREDICATE (`case _ where MediaShape.isMediaFeed(source)`)
-covering five sources at once — resolved the same way, read out of
-`Model/MediaShape.swift`'s own switch rather than copied. `.all` maps from
+caught by its own first real run, not by a fixture. `.all` maps from
 the literal source name `"All"`, which is a PSEUDO-SOURCE (the unfiltered
 aggregate view) that no `Thing` ever carries as its real source — exempted,
 not fixed, because there is nothing to seed.
@@ -122,7 +119,6 @@ DEMO_FILES = {
     # Read-only references for check F — same reasoning, and same read-only
     # role: fixtures for F mutate the DEMO side only.
     "FeedScreen": CASBERI / "Screens/FeedScreen.swift",
-    "MediaShape": CASBERI / "Model/MediaShape.swift",
     "AppStoreConnectBridge": CASBERI / "Model/AppStoreConnectBridge.swift",
     # Read-only reference for checks A/H — Safe is the first bridge to own
     # its demo seed in its own file rather than in DemoSeedAll (2026-08-11),
@@ -653,20 +649,16 @@ SHAPE_NO_SOURCE = {"all"}
 # everywhere else. Don't add an entry to make a red check green without
 # checking, the same way, that the shape's bridge really doesn't exist.
 KNOWN_UNBACKED_SHAPE: set[str] = {
-    # Money only (2026-12-19): these shapes' apps left the catalogue while the
-    # cases stayed in `FeedScreen.Shape`, so no demo row can reach them. When a
-    # case is deleted, its entry goes with it.
-    "photos", "calendar", "chat", "reminders", "media",
     # No row is stamped "Notes": it is the Notes room's own id, filled by your
     # own notes.
     "notes",
 }
 
 
-def extract_shape_sources(feed_src, media_src, asc_src):
+def extract_shape_sources(feed_src, asc_src):
     """Every FeedScreen.Shape case, and the source name(s) that resolve to
-    it — literal cases read directly, `.media`/`.appStoreConnect` resolved
-    through the real constants/functions they reference so this can't drift
+    it — literal cases read directly, `.appStoreConnect` resolved
+    through the real constant it references so this can't drift
     from what the switch actually does. (`.x402` was a third such indirection
     until its seat and its code were deleted, 2026-09-06.)"""
     clean = strip_comments(feed_src)
@@ -683,16 +675,7 @@ def extract_shape_sources(feed_src, media_src, asc_src):
         names = re.findall(r'"([^"]+)"', sources_raw)
         shape_sources.setdefault(shape, []).extend(names)
 
-    # `.media` — `case _ where MediaShape.isMediaFeed(source):`, read the
-    # real predicate's own switch rather than copying its source list.
-    media_clean = strip_comments(media_src)
-    mf_m = re.search(r'static func isMediaFeed.*?\{(.*?)\n    \}', media_clean, re.DOTALL)
-    if mf_m:
-        shape_sources.setdefault("media", []).extend(
-            re.findall(r'"([^"]+)"', mf_m.group(1)))
-
     # `.appStoreConnect` — `case ASCShape.source:`, read the real constant
-    # (a second indirect reference, same shape as x402's).
     asc_clean = strip_comments(asc_src)
     asc_m = re.search(r'enum ASCShape \{.*?static let source\s*=\s*"([^"]+)"', asc_clean, re.DOTALL)
     if asc_m:
@@ -710,7 +693,7 @@ def check_f_shape_coverage(files_text):
     simulator, so this can hard-fail the way checks D/E do rather than warn
     the way the panel check does."""
     result = extract_shape_sources(
-        files_text["FeedScreen"], files_text["MediaShape"],
+        files_text["FeedScreen"],
         files_text["AppStoreConnectBridge"])
     if result is None:
         check("F · FeedScreen.Shape found", False, True)
@@ -1019,7 +1002,6 @@ KNOWN_COMPUTED_REF = {
     "L2beatWatch.chainRef": "l2beat:chain:",
     "WalletbeatWatch.walletRef": "walletbeat:wallet:",
     "PostHogWatch.metricRef": "posthog:metric:",
-    "StockWatch.symbolRef": "stocktwits:sym:",
     "ENSName.ref": "ens:name:",
 }
 
@@ -1481,7 +1463,7 @@ def main():
     if ok:
         seat_names, _ = extract_seat_table(files_text["DemoSeedAll"])
         shape_result = extract_shape_sources(
-            files_text["FeedScreen"], files_text["MediaShape"],
+            files_text["FeedScreen"],
             files_text["AppStoreConnectBridge"])
         shape_count = len(shape_result[0]) if shape_result else 0
         print(f"✓ demo guard: {len(DEMO_FACING_FUNCS)} functions Release-reachable, "

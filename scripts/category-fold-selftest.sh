@@ -64,18 +64,15 @@ FOLD="Casberi/Casberi/Model/CategoryFold.swift"
 # `MarketsRoom.swift` was the ROOM here until it was deleted with the
 # category. The guard below that it must stay gone reads the shell's own file.
 MAIN="Casberi/Casberi/Shell/MainSurface.swift"
-CHIPS="Casberi/Casberi/Shell/SourceChips.swift"
 # FeedScreen is split across files. Every check reads the room as ONE
 # text, so a guard can neither fail nor pass because its code moved next door.
 FEED_DIR="$(mktemp -d -t feedscreen)"
 FEED="$FEED_DIR/FeedScreen.swift"
 cat Casberi/Casberi/Screens/FeedScreen.swift Casberi/Casberi/Screens/FeedScreen+*.swift > "$FEED"
 # `CategoryVenueSwitcher.swift` is DELETED (2026-09-05): a folder opens IN
-# PLACE now — the category chip itself grows to hold its venues
-# (`SourceChips.categoryTile` / `folderVenue`) — so every guard below that
-# named the switcher's file now reads the strip, and the properties it pinned
-# (attention resolved through the catalog, a VoiceOver name per venue, a
-# full-bleed mark in a DS.Hit.min seat) are asserted where the venue lives.
+# PLACE, so the properties it pinned (attention resolved through the catalog,
+# a VoiceOver name per venue, a full-bleed mark in a DS.Hit.min seat) are
+# asserted where the venue lives.
 ROOT="Casberi/Casberi/Shell/RootShell.swift"
 APP="Casberi/Casberi/CasberiApp.swift"
 CATALOG="Casberi/Casberi/Model/BridgeCatalog.swift"
@@ -91,7 +88,7 @@ CHROME="Casberi/Casberi/Shell/ShellChrome.swift"
 # be fed the folded one) went with the grid they defended — see the block
 # further down that records why.
 TILES="Casberi/Casberi/Screens/WalletFeedTiles.swift"
-for f in "$FOLD" "$MAIN" "$CHIPS" "$FEED" "$CATALOG" "$CORPUS" "$ROOT" "$APP" "$RAIL" "$CHROME" "$TILES"; do
+for f in "$FOLD" "$MAIN" "$FEED" "$CATALOG" "$CORPUS" "$ROOT" "$APP" "$RAIL" "$CHROME" "$TILES"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
@@ -116,7 +113,6 @@ PY
 strip_comments "$MAIN"     > "$TMP/main.nc"
 strip_comments "$ROOT"     > "$TMP/root.nc"
 strip_comments "$APP"      > "$TMP/app.nc"
-strip_comments "$CHIPS"    > "$TMP/chips.nc"
 # The springing folder's row (2026-09-05): the venue guards below read this.
 strip_comments "Casberi/Casberi/Shell/DockFolderRow.swift" > "$TMP/folder.nc"
 strip_comments "$FEED"     > "$TMP/feed.nc"
@@ -126,16 +122,10 @@ strip_comments "$TILES"    > "$TMP/tiles.nc"
 
 # --- drift guards -----------------------------------------------------------
 # Wiring the compiled functions cannot prove on their own. A perfect `fold` is
-# worthless if nothing calls it, and a perfect `chipLabel` is worthless if the
-# strip still passes the raw source as its active chip.
+# worthless if nothing calls it.
 
 grep -q 'CategoryFold.foldAll(' "$TMP/main.nc" \
   || { echo "✗ MainSurface no longer folds every category — chips would stay unfolded per-source"; exit 1; }
-grep -qE 'active: (activeChip|chips\.active)' "$TMP/main.nc" \
-  || { echo "✗ the strip is passed a raw source again — standing in a folded seat would light NO chip"; exit 1; }
-grep -q 'CategoryFold.chipLabel(for: filter.source' "$TMP/main.nc" \
-  || { echo "✗ the active chip is no longer resolved through CategoryFold.chipLabel —"; \
-       echo "  whatever the strip is handed as 'active' is a raw seat, not a folded label."; exit 1; }
 
 # THE CENTRAL INVARIANT, and the reason this harness earns its slot in
 # verify.sh. A category name is a chip LABEL; `FeedFilter.source` must always
@@ -199,42 +189,10 @@ grep -q 'PlaceTab.open(tab, chrome: chrome, route: scene.route)' "$TMP/app.nc" \
 grep -q 'chrome.chipCaught(CategoryFold.chipLabel(' "$TMP/main.nc" \
   || { echo "✗ arrivals no longer bob a folded chip — every celebration behind a fold would be silent"; exit 1; }
 
-# Every real source-bearing chip is now a WORD, not a mark (the strip's own
-# reversal of its 2026-07-09/07-10 icon-only ruling, scoped to category
-# chips). A category chip rendered through the generic icon path would render
-# as a missing brand icon — there is no catalog entry named "Work".
-grep -qE 'CategoryFold\.isCategory\(label\)' "$TMP/chips.nc" \
-  || { echo "✗ SourceChips no longer branches on CategoryFold.isCategory — a folded chip"; \
-       echo "  would render through the generic BridgeIcon path and show a missing brand icon."; exit 1; }
-grep -q 'categoryTile(label' "$TMP/chips.nc" \
-  || { echo "✗ a category chip no longer renders as a tile — back inside \"All\"'s fixed"; \
-       echo "  circle, every word shrinks independently to fit and one strip draws four type sizes."; exit 1; }
 
-# THE TILE (2026-09-09): a glyph over its word at a FIXED width, so
-# the strip's pitch is no longer set by its longest name. Three things make it
-# a tile rather than a capsule with a picture in it, and each was chosen:
-#   · the glyph comes from `CategoryFold.glyph(for:)` — the user's own picks —
-#     never from a brand (the rule survives: a category has no brand);
-#   · the word wears `dockCaption10`, the one rung sized by this tile, so the
-#     strip draws ONE caption size at the default text setting;
-#   · the width is `tileWidth`, a constant, on the phone.
-python3 - "$TMP/chips.nc" "$FOLD" "Casberi/Casberi/Model/BridgeCatalog.swift" <<'PY4'
+python3 - "$FOLD" "Casberi/Casberi/Model/BridgeCatalog.swift" <<'PY4'
 import re, sys
-chips, fold, catalog = (open(a).read() for a in sys.argv[1:4])
-i = chips.find("private func categoryTile(")
-j = chips.find("private func chip(_ label:")
-if i < 0 or j < 0 or j < i:
-    sys.exit("✗ categoryTile(_:) not found ahead of chip(_:) in SourceChips — this guard is testing nothing")
-tile = chips[i:j]
-if "CategoryFold.glyph(for: label)" not in tile:
-    sys.exit("✗ the category tile no longer takes its glyph from CategoryFold.glyph(for:) — the\n"
-             "  user's own symbol choices are not what would draw.")
-if ".dsText(.dockCaption10)" not in tile:
-    sys.exit("✗ the tile's word is off dockCaption10 — at label15 \"Shopping\" is 56pt, the whole\n"
-             "  tile, and the strip is back to shrinking words independently.")
-if "Self.tileWidth" not in tile:
-    sys.exit("✗ the tile's width is no longer the fixed tileWidth — the strip's pitch is set by\n"
-             "  its longest name again, which is the scroll the tile exists to shorten.")
+fold, catalog = (open(a).read() for a in sys.argv[1:3])
 # EVERY category has a glyph. The fallback in glyph(for:) renders, so a
 # category added without a row here would ship a generic grid and nothing
 # else in the pass would say so.
@@ -319,101 +277,12 @@ if "RoomAccounts.dayRoom" in body or "HomeScope.notesSection" in body:
 print("  ✓ the tray lists the five categories in the Feed's order")
 PY4C
 
-# THE CHIP IS ITS OWN SHAPE, whatever that shape is (design pass 2026-08-11).
-# Both of these read as decoration and are not: a `Circle()` in a capsule's
-# frame draws a ring through the MIDDLE of a wide chip and makes only its
-# middle pressable — the 2026-07-26 "press it several times" bug wearing a new
-# shape, and invisible to every other check here because a circular capsule in
-# a SQUARE frame is exactly a circle, so every circle chip looks untouched
-# either way.
-#
-# SCOPED TO THE CHIP'S OWN BODY, and that is not fussiness — the catalogue door
-# beside it is a fixed 46pt square and its `contentShape(Circle())` is correct,
-# so a file-wide grep fires on the one shape that is right (caught on this
-# guard's first run). "All" keeps its `clipShape(Circle())` inside the chip for
-# the same reason, which is why the negatives name the two uses that are wrong
-# rather than banning the word.
-python3 - "$TMP/chips.nc" <<'PY3'
-import re, sys
-src = open(sys.argv[1]).read()
-
-def between(a, b, what):
-    try:
-        return src[src.index(a):src.index(b)]
-    except ValueError:
-        sys.exit("✗ %s not found in SourceChips — this guard is testing nothing" % what)
-
-# PER FUNCTION, not per file — both of the traps below were live on this
-# guard's first mutation run and each is the same shape: a check satisfied by
-# a DIFFERENT, correct copy of the words elsewhere in the file.
-chip = between("private func chip(_ label:", "fileprivate static func chipAccessibilityLabel", "chip(_:)")
-# The capsule AT REST: up to the `if open {` that unfolds its venues (2026-09-05
-# — a folder opens IN PLACE, and the marks inside an OPEN chip are the venues
-# themselves, which is the whole design; the ruling below is about the closed
-# chip). `folderVenue` is its own function past `chip(_:)`'s end and is not in
-# either range.
-capsule = between("private func categoryTile(", "private func chip(_ label:", "categoryTile(_:)")
-
-if "contentShape(Circle())" in chip:
-    sys.exit("✗ a chip's hit region is a Circle again — the ends of every category\n"
-             "  capsule would look pressable and not be.")
-# `\s*` spans the newline ON PURPOSE: reverting the ring to `Circle()` leaves
-# `.strokeBorder` on its own line, so the single-line spelling of this check
-# passed the very mutation it exists to catch.
-if re.search(r"Circle\(\)\s*\.strokeBorder", chip):
-    sys.exit("✗ the chip ring is a Circle again — it would draw through the middle of a\n"
-             "  capsule, and the sliding active ring would have to swap shape mid-flight.")
-# `chipShape(tile: isCategory, …)` now: ONE shape type for every
-# chip — a rounded rectangle at half the height IS a circle, at `tileRadius`
-# it is the tile — so the hit region is whatever the chip is, drawn by the
-# same call as its rings. A `Capsule` here would be a stadium 61 wide and 56
-# tall under a tile whose corners are 21: pressable past its own corners.
-# `isWord` now: "All" is a tile too, and `isWord` is exactly the
-# categories plus "All".
-if "contentShape(chipShape(tile: isWord, outer: true))" not in chip:
-    sys.exit("✗ the chip's hit region is no longer chipShape(tile: isWord) — the shape every\n"
-             "  ring is drawn from — so a tile and its pressable region can disagree.")
-if "Capsule(" in chip:
-    sys.exit("✗ a Capsule is back in chip(_:) — every chip outline goes through chipShape.")
-
-# A CATEGORY CHIP IS A WORD — no brand mark inside the capsule (user ruling
-# 2026-08-11, "honestly i think it just looks confusing for those logos to be in
-# the category chips"). The landing mark shipped hours earlier the same day and
-# is DELETED, not deprecated: it drew only where it said something (≥2 present
-# members, phone only), so it appeared on some chips and not others and cost the
-# strip the one grammar that makes the fold legible. Scoped to the capsule's own
-# body — `chip(_:)` beside it draws `BridgeIcon` correctly for the uncategorized
-# fallback, and the two fixed doors are marks by design, so a file-wide grep
-# would fire on the uses that are right.
-if "BridgeIcon" in capsule:
-    sys.exit("✗ a brand mark is back inside a category capsule — the row would read as words\n"
-             "  for some categories and word-plus-logo for others, which is the treatment\n"
-             "  2026-08-11 removed. Wallet-as-an-exception was offered and declined too.")
-if "markSize" in capsule:
-    sys.exit("✗ the landing mark's metric is back in the capsule — see above.")
-
-# "opens on X" must be suppressed when X IS the chip's own word.
-# Wallet's category name and its anchor member are the same string, so without
-# this VoiceOver says "Wallet, opens on Wallet: Wallet, Peer, …" — a sentence
-# that reads as a bug to the one person who cannot see the strip to check, and
-# the only surface where this feature's landing is spoken at all. Scoped to
-# the function that speaks it.
-speech = between("fileprivate static func chipAccessibilityLabel", "\n}", "chipAccessibilityLabel(...)")
-if "opens on" not in speech:
-    sys.exit("✗ the chip no longer speaks where it opens — the fold's landing would be\n"
-             "  invisible AND unspoken, which for a folded category is no way to know at all.")
-if not re.search(r"opens\s*!=\s*label", speech):
-    sys.exit("✗ the 'opens on' phrase is no longer suppressed when the landing is the\n"
-             "  category's own name — VoiceOver would say \"Wallet, opens on Wallet\".")
-PY3
 
 # The mark's INPUT is gone from the call site too, or the next pass re-adds the
 # view and finds the wiring still there waiting for it.
 grep -q 'activeSource' "$TMP/main.nc" \
   && { echo "✗ MainSurface still hands the strip a live source for the landing mark, which no"; \
-       echo "  longer exists — SourceChips.activeSource was deleted with it (2026-08-11)."; exit 1; }
-grep -q 'activeSource' "$TMP/chips.nc" \
-  && { echo "✗ SourceChips still carries activeSource — its only reader was the landing mark."; exit 1; }
+       echo "  longer exists."; exit 1; }
 
 # The switcher is where the folded chip's dashed ring RESOLVES to a seat. Without
 # this the ring says "something in here needs you" and the tap it invites arrives
@@ -718,17 +587,6 @@ _controlsGate=$(awk '/private var roomControls: some View/{f=1;print;next} f&&(/
 grep -q 'chrome.folderRequest = category' "$TMP/main.nc" \
   || { echo "✗ the lead seat opens the folder without the strip — MainSurface cannot"; \
        echo "  know where the category's chip is, so the tail would point at a stale anchor."; exit 1; }
-_serve=$(awk '/onChange\(of: chrome.folderRequest\)/{f=1} f{print} f&&/^        }$/{exit}' "$TMP/chips.nc")
-[[ "$_serve" == *"folderAnchorX"* && "$_serve" == *"openFolder = .category"* ]] \
-  || { echo "✗ the strip no longer answers a folder request — the capsule's lead seat"; \
-       echo "  would be a control wired to nothing."; exit 1; }
-_anchorPos=${_serve%%openFolder = .category*}
-[[ "$_anchorPos" == *"folderAnchorX"* ]] \
-  || { echo "✗ the strip opens the requested folder BEFORE publishing its anchor — the"; \
-       echo "  row's first frame grows out of the last chip anybody tapped."; exit 1; }
-[[ "$_serve" == *"chrome.folderRequest = nil"* ]] \
-  || { echo "✗ the folder request is never cleared — it would re-fire on every strip"; \
-       echo "  that mounts afterwards."; exit 1; }
 
 # THE SCALE TRANSITION'S UNITPOINT IS A FRACTION OF THE BAND, NEVER OF THE
 # CONTENT (2026-09-17). `anchorShare` divides the chip's offset by
@@ -978,14 +836,14 @@ walletRail=$(grep -c 'walletScopeChromeSection(' "$TMP/feed.nc" || true)
   || { echo "✗ the wallet's account deck is gone from the room's content — a ruling moved the"; \
        echo "  scope control OUT of roomControls deliberately, and now its home is"; \
        echo "  walletScopeChromeSection, not the shell."; exit 1; }
-# `SourceChips.folds` is `minimized && axis == .horizontal`, i.e. the strip
+# The strip's `folds` was `minimized && axis == .horizontal`, i.e. the strip
 # refuses to fold wherever it is a rail. The wallet rail sits directly under it
 # and must decline on the same surface, or it is the single piece of shell
 # chrome that resizes on scroll on Mac — one control twitching, not a system
 # compressing.
 grep -qE 'compact: chrome\.minimized && !showsRail' "$TMP/main.nc" \
   || { echo "✗ the wallet rail's compression is no longer gated on !showsRail — it would"; \
-       echo "  compress on Mac and iPad, where SourceChips.folds explicitly declines"; \
+       echo "  compress on Mac and iPad, where the strip explicitly declines"; \
        echo "  (folds = minimized && axis == .horizontal). Chrome that resizes alone reads"; \
        echo "  as a glitch; the surface wide enough to wear a rail is not short of height."; exit 1; }
 # A key equivalent that outlives the control it drives is a dead control nobody

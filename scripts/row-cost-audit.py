@@ -85,28 +85,6 @@ CHECKS = [
         "every row that scrolls into view, to fill a menu nobody has pressed",
     ),
     (
-        "Casberi/Casberi/Model/RSSIngest.swift",
-        "store.resolve(resolutions)",
-        # `feeds` carries `didSet { persist() }`, so a setter per feed is a
-        # full JSONEncoder pass over the array plus a defaults write per feed,
-        # on the main actor, inside a sync the page runs on EVERY appearance.
-        # An earlier fix mended this shape on the import path and left it on this one.
-        r"store\.set(URL\(resolvedURL|Title\(parsed\.title)",
-        "RSSIngest.refresh persisting the follow list once per feed",
-        "N encodes of an N-element array and N defaults writes before a row is "
-        "drawn — the import's cost, paid again on every visit",
-    ),
-    # (The RSS page's roster and its week read went: what you
-    # follow is listed in Reading, read by `FollowingReading`, pinned below.)
-    (
-        "Casberi/Casberi/Model/FollowingReading.swift",
-        "\\.capturedAt, \\.content,\n                               \\.authorAvatarURL]",
-        None,
-        "the follow tiles' read realizing every column of four thousand rows",
-        "run on every refresh of three rooms' tiles and every Subscriptions "
-        "sheet, on the main thread, for the busiest seats in the app",
-    ),
-    (
         "Casberi/Casberi/Model/BridgeHealth.swift",
         "if let cache { return cache }",
         None,
@@ -153,7 +131,6 @@ DECODE_ALLOWED = {
 # which re-decoded every visible picture on main after every foreground).
 # Each assignment line must be followed, within three lines, by its forget.
 FORGETS = [
-    ("Casberi/Casberi/Model/ImportMedia.swift", "thing.previewImageData = data"),
     ("Casberi/Casberi/Model/ContactsIngest.swift", "thing.previewImageData = data"),
     ("Casberi/Casberi/Model/ContactsIngest.swift", "thing.previewImageData = nil"),
 ]
@@ -291,15 +268,6 @@ def self_test():
              "RowVerbMenu(thing: thing, room: source, run: { run($0, on: $1) }, onDelete: askDeleteNote,",
              "let verbs = VerbDerivation.verbs(for: thing)\n"
              "                if let v = verbs.first { Button { run(v, on: thing) } label: { Text(v.label) } }")),
-        ("the RSS sync persists the follow list once per feed again",
-         "Casberi/Casberi/Model/RSSIngest.swift",
-         lambda t: t.replace(
-             "        store.resolve(resolutions)",
-             "        for r in resolutions { store.setTitle(parsed.title, for: r.id) }")),
-        ("the follow tiles' read stops naming its columns",
-         "Casberi/Casberi/Model/FollowingReading.swift",
-         lambda t: t.replace(
-             "        d.propertiesToFetch = [\\.source, \\.authorHandle, \\.sourceRef, \\.capturedAt, \\.content,\n                               \\.authorAvatarURL]\n", "")),
         ("BridgeHealth decodes its whole book per call again",
          "Casberi/Casberi/Model/BridgeHealth.swift",
          lambda t: t.replace("        if let cache { return cache }\n", "")),

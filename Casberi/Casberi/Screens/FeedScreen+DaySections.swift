@@ -294,15 +294,6 @@ extension FeedScreen {
         // On the phone the start stands under the Wallet, not as the box.
         let drawsLead = !(scroll && source == "All") || (starts && !quietActivity)
         if drawsLead { homeLead(homeCover, heroShown: heroShown) }
-        // THE PANE'S FEED BOX CARRIES THE DAY: under today's
-        // cover, the week, the next thing, Needs you and the days ahead —
-        // the phone's Day section — in the pane's instance only. The list
-        // column's Feed on a regular surface groups by category and
-        // has no Day section to lose.
-        if roomBoxPlace == .paneBox, source == "All" {
-            dayFeedSections(nextEventID: nextEventID)
-                .environment(\.dsPaneBoxRow, true)
-        }
         // THE FEED'S ROW IS ITS CATEGORIES: the places' row went
         // to the tab bar, and the slot under the box holds the
         // sections below it, a tap landing on one.
@@ -573,8 +564,7 @@ extension FeedScreen {
     }
 
     /// What a way in opens from the Feed: what its row in Library opens,
-    /// over the page you are on. A calendar is the phone's (Library's
-    /// first choice); one by link stays in Library.
+    /// over the page you are on.
     func startWay(_ way: StartWaysIn.Way) {
         DSHaptic.selection()
         switch way {
@@ -583,7 +573,6 @@ extension FeedScreen {
             // every app you could add.
             route.present(.apps)
             chrome.librarySearch &+= 1
-        case .calendar:     route.openSetup(forOffer: "Calendar")
         // A card arrives through its app: the catalogue, Wallet's
         // apps first (Spending's start box).
         case .card:         route.present(.apps)
@@ -629,11 +618,7 @@ extension FeedScreen {
     /// which at 8pt apart read as one block (seen on the simulator).
     func sectionAir(_ thing: Thing, inFeed: Bool) -> CGFloat {
         guard inFeed else { return Self.thingAir }
-        // The app's own shape: on the Feed `rowShape` answers the room's.
-        switch Shape(source: thing.source) {
-        case .chat: return Self.thingAir
-        default: return Self.rowAir
-        }
+        return Self.rowAir
     }
 
 
@@ -905,10 +890,7 @@ extension FeedScreen {
                                  // Draw the room's scope control under the
                                  // cover — the day-grouped rooms
                                  // that pick a person or a source.
-                                 scopeControl: Bool = false,
-                                 // Day's renewals by day label, drawn after
-                                 // that day's things.
-                                 renewals: [String: [Subscriptions.Item]] = [:]) -> some View {
+                                 scopeControl: Bool = false) -> some View {
         // Computed once for the whole feed rather than per section: every
         // shaped room routes its groups through here, so the folded tail's
         // lighter header reaches all of them from one place.
@@ -948,7 +930,6 @@ extension FeedScreen {
             daySection(label, rows, nextEventID: nextEventID, boundary: boundary,
                        replies: replies, coarse: coarse.contains(label),
                        dated: dated, cover: cover, isTile: isTile, tileShape: tileShape,
-                       renewals: renewals[label] ?? [],
                        inFeed: capNow != nil)
         }
         if window.more {
@@ -994,9 +975,6 @@ extension FeedScreen {
                             // when you acted, and a day over them would say
                             // the corpus's clock instead.
                             headed: Bool = true,
-                            // Day's renewals on this day, after
-                            // its things: a plan has no time of day.
-                            renewals: [Subscriptions.Item] = [],
                             // Rows gathered from other places (Day's Needs
                             // you), by id: each draws as
                             // the Feed's grouped row, its app's icon leading
@@ -1033,7 +1011,7 @@ extension FeedScreen {
         // Asked of what the section DRAWS, not of what it was handed: the
         // cover is lifted out above, so a day holding only the cover has a
         // header and nothing under it (2026-09-26).
-        if !tiles.isEmpty || !run.isEmpty || !renewals.isEmpty {
+        if !tiles.isEmpty || !run.isEmpty {
             Section {
                 // UNPINNED (2026-08-29) — a ROW, not a `header:`. The twin in
                 // `bundledSections` carries the full reasoning; the short of it is
@@ -1116,7 +1094,6 @@ extension FeedScreen {
                         }
                     }
                 }
-                ForEach(renewals) { item in dayRenewalRow(item) }
             }
         }
     }
@@ -1196,8 +1173,7 @@ extension FeedScreen {
     /// 2026-08-14, this bound on 2026-09-04; see `sourceRoomFetchLimit`.
     static let allRoomFetchLimit = 1200
 
-    /// The same bound for a SOURCE room (2026-09-04) — and it is
-    /// half a fix, never a whole one. The other half is `fullRoomRows`.
+    /// The same bound for a SOURCE room (2026-09-04).
     ///
     /// A source room is the one place a single query can be enormous: one change
     /// raised the X caps to 10,000 posts and 5,000 likes, and another did the same

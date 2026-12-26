@@ -278,32 +278,4 @@ enum StopMenus {
             }
         }
     }
-
-    /// What you follow. Where stopping also takes what it brought in
-    /// (`FollowingReading.prunes`), the menu asks once more inside itself,
-    /// since that removal cannot be taken back.
-    @ViewBuilder
-    static func follow(_ item: Following.Item, _ room: Following.Room,
-                       context: ModelContext, chrome: ShellChrome) -> some View {
-        let stop = {
-            FollowingReading.shared.stop(item, context: context)
-            FollowingReading.shared.refresh(room, context: context)
-            chrome.flash(String(localized: "Stopped following"), detail: item.name)
-        }
-        if item.removable {
-            if FollowingReading.prunes(item.seat) {
-                Menu {
-                    Button(role: .destructive, action: stop) {
-                        Text("\(room.stopWord) and remove what it brought in")
-                    }
-                } label: {
-                    Label(room.stopWord, systemImage: "trash")
-                }
-            } else {
-                Button(role: .destructive, action: stop) {
-                    Label(room.stopWord, systemImage: "trash")
-                }
-            }
-        }
-    }
 }

@@ -3,14 +3,10 @@
 # developer.
 #
 # Runs on every push that touches the app, what it vendors or how it is
-# built, and by hand. About fifteen minutes once TDLib is cached; the first
+# built, and by hand. About fifteen minutes; the first
 # green run was 2026-11-12, on the image's iPhone 18 Pro simulator.
 #
 # What a clean machine needs that the repo does not carry:
-#   - TDLib, built from Telegram's source at a pinned commit by
-#     scripts/tdlib.sh (about an hour; cached here by that script's hash).
-#     With no Telegram app id in the Keychain its header says 0, and the
-#     Telegram seat says it cannot sign in. The app still builds.
 #   - Aztec's prover and the engine page, fetched and built by
 #     scripts/aztec-engine.sh (scripts/xcb.sh runs it before the build).
 #
@@ -24,7 +20,6 @@ on:
       - 'Casberi/**'
       - 'Vendor/**'
       - 'tools/aztec-engine/**'
-      - 'scripts/tdlib.sh'
       - 'scripts/aztec-engine.sh'
       - 'scripts/xcb.sh'
       - '.github/workflows/app-build.yml'
@@ -60,32 +55,6 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Tools TDLib needs
-        run: |
-          for tool in cmake gperf; do
-            command -v "$tool" >/dev/null || brew install "$tool"
-          done
-
-      # Restored and saved as two steps, so an hour of TDLib is kept even when
-      # a later step fails (the combined action saves only on a green job, and
-      # the first run lost it that way).
-      - name: TDLib cache
-        id: tdlib-cache
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: ~/Library/Caches/casberi/tdlib
-          key: tdlib-${{ runner.os }}-xcode27.2-${{ hashFiles('scripts/tdlib.sh') }}
-
-      - name: TDLib
-        run: scripts/tdlib.sh
-
-      - name: Keep TDLib
-        if: steps.tdlib-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: ~/Library/Caches/casberi/tdlib
-          key: ${{ steps.tdlib-cache.outputs.cache-primary-key }}
-
       - name: Aztec cache
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
@@ -95,7 +64,7 @@ jobs:
           key: aztec-${{ runner.os }}-${{ hashFiles('scripts/aztec-engine.sh', 'tools/aztec-engine/package-lock.json') }}
 
       # A NAMED simulator, never the generic destination: generic builds the
-      # x86_64 slice as well, and TDLib, Tor and Aztec's prover carry arm64
+      # x86_64 slice as well, and Tor and Aztec's prover carry arm64
       # only (the first run compiled everything and failed at that link).
       - name: Pick a simulator
         run: |

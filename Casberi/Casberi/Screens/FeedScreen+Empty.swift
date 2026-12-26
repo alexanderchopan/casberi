@@ -172,15 +172,6 @@ extension FeedScreen {
 
     @ViewBuilder private var emptyShapePreview: some View {
         switch shape {
-        case .photos:
-            HStack(spacing: DS.Space.s3) {
-                ForEach(0..<3, id: \.self) { i in
-                    RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous)
-                        .fill(DS.gray100)
-                        .frame(height: 90)
-                        .staggerIn(index: i + 3)
-                }
-            }
         case .wallet:
             // A skeleton treemap mosaic — echoes the Wallet feed's real
             // holdings treemap (uneven tile sizes, not a uniform grid).
@@ -206,24 +197,6 @@ extension FeedScreen {
                     .padding(DS.Space.s3)
                 }
                 .staggerIn(index: 3)
-        case .calendar:
-            // A skeleton agenda band — each row a tinted strip, echoing
-            // BandRow's own field-of-color shape.
-            VStack(spacing: DS.Space.s2) {
-                ForEach(0..<3, id: \.self) { i in
-                    HStack(spacing: DS.Space.s3) {
-                        Circle().fill(DS.gray100).frame(width: 24, height: 24)
-                        Capsule().fill(DS.gray100).frame(height: 12)
-                        Spacer(minLength: DS.Space.s2)
-                        Capsule().fill(DS.gray100).frame(width: 40, height: 12)
-                    }
-                    .padding(.horizontal, DS.Space.s3)
-                    .padding(.vertical, DS.Space.s3)
-                    .background(DS.gray100.opacity(0.4),
-                                in: RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous))
-                    .staggerIn(index: i + 3)
-                }
-            }
         default:
             VStack(spacing: DS.Space.s2) {
                 ForEach(0..<3, id: \.self) { i in

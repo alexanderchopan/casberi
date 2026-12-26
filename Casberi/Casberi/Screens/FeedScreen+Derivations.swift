@@ -104,16 +104,7 @@ extension FeedScreen {
         // stand on its own page in Following, never in Activity, the Wallet
         // or the Feed. Its page (a followed wallet picked) keeps them.
         let leftOut = FollowedNews.isFollowed(selectedWallet) ? [] : FollowedNews.followed
-        // DAY IS ITS OWN DOOR: on the phone's scrolling Feed the
-        // calendar and to-dos stand behind the Day tile, never in the Feed —
-        // its box, its glances or its sections.
-        let dropsDay = source == "All" && scrollsCategories
         return base.filter { thing in
-            // Day's apps are Life's in the catalogue, and their
-            // rows stand on Day alone, never in Life's list.
-            if dropsDay || source == RoomAccounts.lifeRoom, RoomAccounts.isDaySource(thing.source) {
-                return false
-            }
             // WHAT YOU WRITE LIVES IN NOTES: an Obsidian, journal
             // or Notion entry leaves Life, Work and the Feed.
             if !Pinboard.isPinnedRoom(source), !Pinboard.isWritten(source),

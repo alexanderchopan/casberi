@@ -12,19 +12,7 @@ extension FeedScreen {
 
     /// The shape a source takes when its chip is in force.
     enum Shape {
-        case all, photos, wallet, ledger, calendar, chat, reminders, notes, you, media, appStoreConnect, cardPointers, walletbeat, l2beat, plain
-
-        /// Rooms whose lead is a GRID of pictures, and which therefore earn the
-        /// wide content cap on a regular-width window (2026-08-17).
-        ///
-        /// Membership is "does this room draw a picture wall", not "does this
-        /// room contain images".
-        var widensForPictures: Bool {
-            switch self {
-            case .photos, .media: return true
-            default: return false
-            }
-        }
+        case all, wallet, ledger, notes, you, appStoreConnect, cardPointers, walletbeat, l2beat, plain
 
         /// Whether this shape can lead with a cover (`ledeListRow`) at all.
         /// A QUIET head — one with only its sentence — gives way
@@ -34,15 +22,13 @@ extension FeedScreen {
         /// deadlines). Where nothing can carry the line, the head stands.
         var carriesCover: Bool {
             switch self {
-            case .ledger, .calendar, .reminders,
-                 .cardPointers, .walletbeat, .l2beat, .wallet: return false
+            case .ledger, .cardPointers, .walletbeat, .l2beat, .wallet: return false
             default: return true
             }
         }
         init(source: String) {
             switch source {
             case "All":                 self = .all
-            case "Photos":              self = .photos
             // App Store Connect, 2026-08-06 — its own shape for ONE row type:
             // a customer review is somebody else's words about your work, and
             // `.plain` drew it as an 80-character title with the text stored
@@ -87,7 +73,6 @@ extension FeedScreen {
             // shape has a seeded source, and it resolves only three
             // indirections by name.
             case "Railgun", "Privacy Pools": self = .ledger
-            case "Calendar":            self = .calendar
             // CardPointers, 2026-08-26 — the x402 finding again,
             // six rooms later and with the same three symptoms. It had no case
             // here, so `.plain` drew a `BandRow` per offer: one glyph, the
@@ -97,7 +82,7 @@ extension FeedScreen {
             // that make an offer an offer were on the row's own model and on
             // no screen: the terms on `summary` (which `BandRow` never reads)
             // and the deadline on `dueAt` (which only the head drew, for one
-            // offer). Its own case rather than `.reminders`, whose band is a
+            // offer). Its own case rather than the band, which is a
             // one-line fact — an offer is three.
             //
             // The LITERAL — `demo-selftest.py`'s
@@ -109,12 +94,8 @@ extension FeedScreen {
             // The LITERAL, for the same reason as `case "Walletbeat"` above —
             // `demo-selftest.py`'s check F reads this switch by name.
             case "ETHBEAT":              self = .l2beat
-            case "Reminders":           self = .reminders
             case "Notes":               self = .notes
             case "You":                 self = .you
-            // The media room (2026-07-25): art at the medium's own
-            // proportions instead of the All feed's 26pt square.
-            case _ where MediaShape.isMediaFeed(source): self = .media
             default:                    self = .plain
             }
         }

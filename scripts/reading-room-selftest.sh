@@ -19,8 +19,6 @@ grep -q 'RoomAccounts.readSources' "$ROOM" \
   || { echo "✗ Media no longer tells its Read half from Play — articles would tile"; exit 1; }
 grep -q '!read.contains($0.source) && Self.isMediaTile' "$ROOM" \
   || { echo "✗ an article with a picture tiles in All — only Play's apps tile"; exit 1; }
-grep -q 'followingSections(.reading' "$ROOM" \
-  || { echo "✗ Media's Subscriptions no longer lists the sites you follow"; exit 1; }
 grep -q 'mediaRoomSections(' Casberi/Casberi/Screens/FeedScreen+ShapedSections.swift \
   || { echo "✗ the Media room no longer draws its own sections"; exit 1; }
 ! grep -q 'readingRoomSections(' Casberi/Casberi/Screens/FeedScreen+ShapedSections.swift \
@@ -37,7 +35,7 @@ func check(_ ok: Bool, _ what: String) {
     if !ok { failures += 1; print("✗ \(what)") }
 }
 // ── The tiles ────────────────────────────────────────────────────────
-check(MediaScope.allCases == [.all, .play, .read, .subscriptions], "Media's tiles are All, Play, Read, Subscriptions, A–Z after All; no verb: Follow is the Subscriptions list's first row")
+check(MediaScope.allCases == [.all, .play, .read], "Media's tiles are All, Play, Read, A–Z after All; no verb")
 
 if failures > 0 { print("✗ \(failures) failed"); exit(1) }
 print("✓ reading room: Media's tiles")

@@ -90,11 +90,6 @@ struct ThingSheetView: View {
     /// A bridge's no must READ as a no — green success styling on a failure
     /// would claim a write that didn't happen (honesty rule).
     @State private var verbResultIsError = false
-    @State private var relatedStream = GenStream()
-    /// "Related" for tag overlap; "In your things" when a watched token's
-    /// The shelf's only title — the token case, the one
-    /// relatedness the app can prove: things whose own words name this token.
-    @State private var relatedTitle = "In your things"
     /// Naming a wallet transaction's counterparty (2026-07-15) — the address
     /// being named, and the draft. The label enriches every FUTURE transfer
     /// with that counterparty (CounterpartyLabels).
@@ -150,8 +145,6 @@ struct ThingSheetView: View {
         /// Track a subscription, filled in from a charge that repeats
         /// — a case here for the reason `remind` is one.
         case track(String)
-        /// What you follow that brought this in, its own page.
-        case followed(String, Following.Room)
 
         var id: String {
             switch self {
@@ -160,7 +153,6 @@ struct ThingSheetView: View {
             case .addTo(let address): return "addTo:\(address)"
             case .remind(let ordinal, _): return "remind:\(ordinal)"
             case .track(let name): return "track:\(name)"
-            case .followed(let id, let room): return "followed:\(room.rawValue):\(id)"
             }
         }
     }
@@ -202,18 +194,11 @@ struct ThingSheetView: View {
     @State private var moneyMonthTotal: String?
     /// Every move with this party, this one counted.
     @State private var moneyHistoryCount = 0
-    /// The event's day around it: this event and its neighbours
-    /// in a four-hour window, read on the sheet's task.
-    @State private var dayBlocks: [EventDaySlice.Block] = []
     /// A song's or an episode's cover colour, the sheet's ground.
     @State private var mediaGround: Color?
     /// Mirrors `MoneyActivityDriver.isTracking` for this record, so the control
     /// re-labels itself the moment it is used.
     @State private var tracking = false
-    /// What you follow that brought this in, and the room listing it,
-    /// read once the sheet is up.
-    @State private var fromFollow: Following.Item?
-    @State private var fromRoom: Following.Room?
     /// The same link, saved earlier from a different source (2026-07-21) —
     /// `CrossSourceEcho` was built for this and briefly wired into a row
     /// anatomy (`ThingRow.swift`) nothing actually rendered, which would
@@ -279,9 +264,6 @@ struct ThingSheetView: View {
     /// events, an article's other saves. The merged room folds them under its
     /// newest row, so this is where they stay reachable. Newest first.
     @State private var sameObject: [KeyedThing] = []
-    /// Upcoming moments this thing's own text names. Plain values,
-    /// not model references — read once off a live `Thing` and safe to hold.
-    @State private var facts: [ScreenshotFacts.Fact] = []
     /// Translate verb (2026-07-17): the system Translation sheet, shown over
     /// the thing's own words — no custom UI, Apple's picker does the rest.
     @State private var showTranslate = false
@@ -804,7 +786,6 @@ struct ThingSheetView: View {
                     WorkStageView(thing: thing, reading: workReading,
                                   detail: WorkStage.statusDetail(
                                     workRow, clause: workReading.statusWord),
-                                  projectInHead: true,
                                   titleDrawn: true,
                                   moneyInTitle: workHead.title == nil,
                                   line: workLine(workHead.line))
@@ -859,42 +840,6 @@ struct ThingSheetView: View {
                         .settleIn(delay: 0.06)
                 } else if mailHead {
                     mailFrame
-                } else if momentHead, thing.kind == .event,
-                          !thing.factList.contains(where: { $0.action == .metric }),
-                          // ONLY A SLOT IN A DAY (sheet sweep, 2026-10-16): a
-                          // Privy app is not an hour on a calendar; it takes
-                          // the moment box below.
-                          VerbDerivation.isCalendarEvent(thing),
-                          let start = momentStart {
-                    // AN EVENT AS A SLICE OF ITS DAY: the title a
-                    // room's, the box the hours around it, the tiles, the facts.
-                    // The head, from the left: the calendar's mark, the
-                    // event's name, where it is from; the hours around it
-                    // under the head at the box's height; the tiles.
-                    SheetPartyHead(name: TitleSeam.split(thing.title).name, day: nil,
-                                   line: momentSourceLine) {
-                        BridgeIcon(name: thing.source, size: DS.Face.row, circular: true)
-                    }
-                        .padding(.top, onBack == nil ? DS.Space.s6 : DS.Space.s4)
-                        .settleIn(delay: 0.06)
-                    EventDaySlice(start: start, end: thing.endAt,
-                                  allDay: thing.factList.contains { $0.action == .allDay },
-                                  blocks: dayBlocks)
-                        .frame(height: DSRoomChassis.leadBox)
-                        .padding(.horizontal, DSRoomChassis.inset)
-                        .padding(.top, DSRoomChassis.leadGap)
-                        .settleIn(delay: 0.08)
-                        .task(id: thing.id) { readDayBlocks(around: start) }
-                    let rows = MomentSheetBlock(start: start, end: thing.endAt,
-                                                facts: thing.factList, part: .rows)
-                    if rows.hasRows {
-                        rows.padding(.top, DSRoomChassis.leadGap)
-                    }
-                    // THE THING, THEN YOUR REPLIES (2026-12-15).
-                    VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil)
-                        .padding(.top, DSRoomChassis.leadGap)
-                        .settleIn(delay: 0.07)
-                    dialResult
                 } else if momentHead {
                     // THE ROOM'S FRAME: the title is the
                     // room's; the box is where it is from, the clock and what
@@ -1168,18 +1113,13 @@ struct ThingSheetView: View {
                 relatedShelf
                     .padding(.top, DS.Space.s4)
                 // WHERE IT CAME FROM (retiring More):
-                // what you follow, the person, the list, the app — each a
+                // the person, the wallet, the app — each a
                 // door to its own page, which holds its controls.
                 fromCard
                     .padding(.horizontal, DS.Space.s4)
                     .padding(.top, DS.Space.s4)
             }
             .padding(.bottom, DS.Space.s6)
-            // Read what brought this row in HERE, on the stack that always
-            // draws, never on the From card: an empty card is no view, its
-            // task never ran, and since the head took the app row the card
-            // was empty until the read it was waiting on (#321).
-            .task(id: thing.id) { readFrom() }
         }
         .scrollIndicators(.hidden)
         // Every head's title row reads the thing's name whole.
@@ -1330,15 +1270,6 @@ struct ThingSheetView: View {
                 purchaseRecurrence = PurchaseStageSource.recurrence(
                     for: thing, context: modelContext)
             }
-            // The deadline hiding in a screenshot's own OCR text.
-            // Scoped to the kinds whose text is machine-read and therefore
-            // never looked at by a person: a note you typed needs no help
-            // finding its own date.
-            if thing.kind == .screenshot {
-                // The dates now, the model's words when they come.
-                facts = ScreenshotFacts.datedFacts(for: thing)
-                Task { facts = await ScreenshotFacts.facts(for: thing) }
-            }
             // `CrossSourceEcho.find` itself gates on `.link` (returns nil
             // instantly otherwise), but checking here too skips even
             // constructing the Task for the common non-link case.
@@ -1428,11 +1359,6 @@ struct ThingSheetView: View {
                     .environment(chrome)
             case .remind(_, let text):
                 NoteRemindTray(note: thing, item: text)
-            case .followed(let id, let room):
-                FollowingSheet(id: id, room: room)
-                    .environment(chrome)
-                    .environment(bridges)
-                    .environment(\.modelContext, modelContext)
             case .track(let name):
                 SubscriptionAddTray(prefill: .init(name: name, site: nil))
                     // A Catalyst sheet does not inherit the presenter's
@@ -2822,35 +2748,6 @@ struct ThingSheetView: View {
         return t
     }
 
-    /// This event and the others that overlap the four hours around it, as
-    /// plain blocks. One fetch by time; the kind is read in Swift.
-    private func readDayBlocks(around start: Date) {
-        guard thing.isLive else { return }
-        let cal = Calendar.current
-        let hour = cal.dateInterval(of: .hour, for: start)?.start ?? start
-        let from = cal.date(byAdding: .hour, value: -1, to: hour) ?? hour
-        let to = cal.date(byAdding: .hour, value: 3, to: hour) ?? hour
-        let early = cal.date(byAdding: .hour, value: -12, to: from) ?? from
-        let id = thing.id
-        let d = FetchDescriptor<Thing>(predicate: #Predicate { $0.capturedAt >= early && $0.capturedAt < to },
-                                       sortBy: [SortDescriptor(\Thing.capturedAt)])
-        let place = thing.factList.first { $0.action == .map }?.value
-        let name = TitleSeam.split(thing.title).name
-        dayBlocks = ((try? modelContext.fetch(d)) ?? [])
-            // A neighbour with this event's own name is the same meeting from
-            // a second calendar: drawn twice it reads as a duplicate.
-            .filter { $0.isLive && $0.kind == .event
-                && ($0.id == id || TitleSeam.split($0.title).name != name) }
-            .compactMap { t -> EventDaySlice.Block? in
-                let end = t.endAt ?? t.capturedAt.addingTimeInterval(3600)
-                guard end > from, t.capturedAt < to,
-                      !t.factList.contains(where: { $0.action == .allDay }) else { return nil }
-                return EventDaySlice.Block(id: t.id.uuidString, title: TitleSeam.split(t.title).name,
-                                           start: t.capturedAt, end: end, isThis: t.id == id,
-                                           place: t.id == id ? place : nil)
-            }
-    }
-
     /// The card that paid, when this is a card spend: its name and
     /// last four off the account label the bridge stamped ("Apple Card,
     /// ending 4821").
@@ -3944,18 +3841,11 @@ struct ThingSheetView: View {
     @ViewBuilder
     private var shotFrame: some View {
         // A PICTURE LEADS WITH ITS NAME (amended
-        // for a picture): the name and when on the rows' column,
-        // what was found in it as rows you can act on, the
+        // for a picture): the name and when on the rows' column, the
         // picture whole at the column's width, then the tiles.
         ShotSheetHead(thing: thing)
             .padding(.top, onBack == nil ? DS.Space.s6 : DS.Space.s4)
             .settleIn(delay: 0.06)
-        if !facts.isEmpty {
-            factRows
-                .padding(.horizontal, DS.Space.s4)
-                .padding(.top, DS.Space.s3)
-                .settleIn(delay: 0.08)
-        }
         Button {
             if thing.sourceRef != nil || thing.previewImageData != nil { zoomPhoto() }
         } label: {
@@ -4020,43 +3910,9 @@ struct ThingSheetView: View {
             // the link is the reviewer's or the network's own page.
             derived[0] = Verb(label: thing.source, icon: "arrow.up.right", action: first.action)
         }
-        let extras = [joinVerb, episodeVerb, xPostVerb, dropboxVerb].compactMap { $0} + privyVerbs
+        let extras = [episodeVerb, xPostVerb, dropboxVerb].compactMap { $0} + privyVerbs
         guard !extras.isEmpty else { return derived }
         return Array((extras + derived).prefix(4))
-    }
-
-    /// The one tap a meeting is for (2026-08-14).
-    ///
-    /// `ScheduleIngest` has stored a meeting's URL on `externalLink` since
-    /// 2026-08-06 and said so in its own comment — "stored data waiting on a
-    /// verb" — so an event's only disc was "Open in Calendar", which opens the
-    /// calendar's ROOT, not even the event. The link you actually want at the
-    /// moment the row matters was in the corpus and reachable from nowhere.
-    ///
-    /// Scoped by CONTENT, not by source, and that is the opposite of
-    /// `episodeVerb`'s ruling directly below for a reason: that one had to be
-    /// source-scoped because `externalLink` means something different in every
-    /// bridge that writes it, and "there is a link" is no evidence of what it
-    /// is. Here the gate is `ConferenceLink.isConference` — a fixed allowlist
-    /// of conference hosts — which is a claim about the link itself, so it
-    /// holds for any event that has one: a Calendar meeting, a Cal.com booking,
-    /// an event captured from a page. It is re-asked here rather than trusted
-    /// from the store, so a link written by an older build under looser rules
-    /// can never inherit a "Join" disc.
-    ///
-    /// `canOpenURL` for the reason every verb here carries: an unclaimed
-    /// scheme is refused ASYNCHRONOUSLY and neither `UIApplication.open`'s
-    /// completion nor SwiftUI's `openURL` reports it — https is always claimed,
-    /// so this passes in practice and costs one syscall to be sure.
-    private var joinVerb: Verb? {
-        guard thing.isLive, thing.kind == .event,
-              let raw = thing.externalLink?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !raw.isEmpty,
-              let url = URL(string: raw),
-              ConferenceLink.isConference(url),
-              UIApplication.shared.canOpenURL(url)
-        else { return nil }
-        return Verb(label: "Join", icon: "video", action: .openURL(url))
     }
 
     /// The one verb gate, both layouts: reads pass, writes confirm.
@@ -4072,8 +3928,7 @@ struct ThingSheetView: View {
 
     /// **WHERE IT CAME FROM, ONE TAP AWAY (user: "today when you
     /// click 'more' it's kind of confusing").** The names on a thing, each a
-    /// door to that source's own page, which holds its controls: the feed or
-    /// channel you follow (its sheet, Stop following), the contact, the
+    /// door to that source's own page, which holds its controls: the contact, the
     /// wallet, then the app. Sources keeps
     /// the full lists; this is the way in from what you are reading.
     @ViewBuilder
@@ -4088,15 +3943,10 @@ struct ThingSheetView: View {
         // A transfer's header already draws its wallet, and a
         // receipt's box names it in its Wallet fact.
         let wallet = moneyHasPerson ? nil : fromWallet.flatMap { fresh($0.name) ? $0 : nil }
-        // The follow is the one way to its page from here: a name the
-        // head already says (the head names the source) gives the row its
-        // state for a title instead.
-        let follow = fromFollow
         Group {
-            if follow != nil || contact != nil || wallet != nil || app != nil {
+            if contact != nil || wallet != nil || app != nil {
                 SheetCard(name: String(localized: "From")) {
                     VStack(alignment: .leading, spacing: 0) {
-                        if let item = follow, let room = fromRoom { fromFollowRow(item, room, named: fresh(item.name)) }
                         if let contact { fromContactRow(contact) }
                         if let wallet { fromWalletRow(wallet) }
                         if let app { fromAppRow(app) }
@@ -4125,7 +3975,6 @@ struct ThingSheetView: View {
             out += [handle, "@\(handle)"]
         }
         if let sender = Self.mailSender(thing) { out.append(SenderInitial.displayName(of: sender)) }
-        if let project = workReading?.project { out.append(project) }
         if let r = moneyReceipt {
             out += [MoneySheetHead.title(r), r.lead] + moneyCells(r).map(\.value)
             if let t = moneyTransfer(r) { out += [t.mineLabel, t.theirName] }
@@ -4133,20 +3982,6 @@ struct ThingSheetView: View {
         // A tile names where it lands ("Polar" for "Open in Polar").
         out += sheetVerbs.map { VerbDial.dialLabel(for: $0) }
         return Set(out.map(SheetRepeat.normalized).filter { !$0.isEmpty })
-    }
-
-    /// The rooms that list what this app brings in, read where they have not
-    /// been (from a task), then the follow that owns this row.
-    private func readFrom() {
-        guard thing.isLive, bridges != nil else { return }
-        let reading = FollowingReading.shared
-        for room in FollowingReading.rooms(forSource: thing.source) where !reading.read.contains(room) {
-            reading.refresh(room, context: modelContext)
-        }
-        let found = reading.owner(source: thing.source, handle: thing.authorHandle,
-                                  ref: thing.sourceRef, link: thing.content)
-        fromFollow = found?.0
-        fromRoom = found?.1
     }
 
     /// The app it came through, when it is one the catalogue knows: its own
@@ -4171,21 +4006,6 @@ struct ThingSheetView: View {
     private var fromWallet: AddressBook.Entry? {
         guard thing.isLive, let address = thing.walletAddress, !address.isEmpty else { return nil }
         return AddressBook.shared.entry(for: address)
-    }
-
-    private func fromFollowRow(_ item: Following.Item, _ room: Following.Room, named: Bool) -> some View {
-        let state = room == .work ? String(localized: "Watching") : String(localized: "Following")
-        let line = [named ? state : nil, Following.cadenceWords(item.cadenceDays)].compactMap { $0 }
-            .joined(separator: " · ")
-        return sourceDoor(title: named ? item.name : state, line: line) {
-            faceTarget = .followed(item.id, room)
-        } lead: {
-            if let avatar = item.avatar, !avatar.isEmpty {
-                RemoteThumb(urlString: avatar, size: DS.Face.row, fallback: item.seat, circular: true)
-            } else {
-                BridgeIcon(name: item.seat, size: DS.Mark.row)
-            }
-        }
     }
 
     private func fromContactRow(_ query: PivotQuery) -> some View {
@@ -4476,68 +4296,10 @@ struct ThingSheetView: View {
             // The same object's other rows include the earlier copy, so the
             // one row never says it twice.
             if sameObject.isEmpty { keptBeforeRow } else { sameObjectRows }
-            if !relatedStream.els.isEmpty {
-                SheetCard(name: NSLocalizedString(relatedTitle, comment: "")) {
-                    GenRender(id: "root", els: relatedStream.els)
-                }
-                .padding(.horizontal, DS.Space.s4)
-            }
         }
     }
 
     // MARK: - What this is about to make you do (2026-08-02)
-
-    /// An upcoming moment this screenshot's own text names — the appointment in
-    /// the confirmation you screenshotted, the time somebody sent you. The DATE
-    /// is `NSDataDetector`'s, never the model's (`ScreenshotFacts` says why);
-    /// the label is the model's few words, or the thing's title.
-    ///
-    /// The tap is a HAND-OFF, not a write: it copies the words and opens
-    /// Calendar on that day, the same contract every Calendar verb in this app
-    /// keeps. Nothing puts an event in anybody's calendar off the back of a
-    /// picture.
-    @ViewBuilder
-    private var factRows: some View {
-        ForEach(facts) { fact in
-            Button {
-                let copied = fact.label
-                let when = fact.date
-                Task {
-                    do {
-                        try await HandOff.openCalendar(at: when, copying: copied)
-                    } catch {
-                        verbResultIsError = true
-                        verbResult = error.localizedDescription
-                    }
-                }
-            } label: {
-                HStack(spacing: DS.Space.s2) {
-                    Image(systemName: "calendar.badge.plus")
-                        .accessibilityHidden(true)
-                        .dsGlyph(.caption)
-                        .foregroundStyle(DS.textTertiary)
-                    // THE DATE ALONE. The row sits under the title
-                    // now, so naming the moment again said the title twice —
-                    // and the name is the model's, arriving seconds late, which
-                    // resized the row and moved the dial. The label still rides
-                    // the clipboard into Calendar; only the screen stops
-                    // waiting for it. No year: a fact is within the next one.
-                    Text(verbatim: String(localized: "\(FeedScreen.dayWord(fact.date)) at \(fact.date.formatted(date: .omitted, time: .shortened))"))
-                        .dsText(.body20)
-                        .foregroundStyle(DS.textSecondary)
-                        .lineLimit(1)
-                    Spacer(minLength: 0)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(RowPress())
-            .accessibilityHint(Text("Opens Calendar on this day"))
-            .dsHover()
-            // The words' column, under the title it belongs to.
-            .padding(.horizontal, DSRoomChassis.leadInset)
-            .padding(.bottom, DS.Space.s2)
-        }
-    }
 
     // MARK: - Kept before (2026-08-02)
 
@@ -4646,44 +4408,6 @@ struct ThingSheetView: View {
         }
         sameObject = sameObjectRows(in: all).map { KeyedThing($0) }
 
-        guard TokenWatch.isWatchedToken(thing) else { return }
-        let mentions = tokenMentions(in: all)
-        guard !mentions.isEmpty else { return }
-
-        var doc = ["root = Shelf([\(mentions.indices.map { "c\($0)" }.joined(separator: ", "))])"]
-        for (i, t) in mentions.enumerated() {
-            let title = t.title.replacingOccurrences(of: "\"", with: "")
-            doc.append("c\(i) = Chip(\"\(t.source)\", \"\(title)\")")
-        }
-        relatedStream.stream(doc)
-    }
-
-    /// Corpus things that MENTION this watched token — a cashtag ($PEPE,
-    /// boundary-checked so $PEPE never claims $PEPEX) or the token's full
-    /// name as a whole word when it's distinctive (4+ characters — "Pepe"
-    /// matches, a name like "Sol" would false-hit half the corpus). Other
-    /// watchlist rows are excluded: they're the watchlist, not context.
-    private func tokenMentions(in all: [Thing]) -> [Thing] {
-        guard TokenWatch.isWatchedToken(thing) else { return [] }
-        let symbol = TokensAsk.symbol(of: thing.title)
-        let name = thing.title.components(separatedBy: " · $").first ?? ""
-        var patterns: [String] = []
-        if !symbol.isEmpty {
-            patterns.append("\\$\(NSRegularExpression.escapedPattern(for: symbol))\\b")
-        }
-        if name.count >= 4 {
-            patterns.append("\\b\(NSRegularExpression.escapedPattern(for: name))\\b")
-        }
-        guard !patterns.isEmpty,
-              let regex = try? NSRegularExpression(pattern: patterns.joined(separator: "|"),
-                                                   options: [.caseInsensitive])
-        else { return [] }
-        return Array(all.filter { other in
-            guard other.id != thing.id, other.source != TokenWatch.source else { return false }
-            let text = "\(other.title) \(other.content)"
-            return regex.firstMatch(in: text, options: [],
-                                    range: NSRange(text.startIndex..., in: text)) != nil
-        }.prefix(6))
     }
 
     /// Every link this sheet opens, as the system opens it. An Aztec app's

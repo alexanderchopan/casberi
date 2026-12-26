@@ -340,7 +340,7 @@ def read_all():
 # THAT, so the self-test no longer depends on which renames the tree carries.
 SEED_KEY = "Self-test Old Seat"
 SEED_REF_OLD = "selftestgone:"   # a namespace nothing writes (check I)
-SEED_REF_LIVE = "coin:"          # a namespace the tree writes (check H): `CoinFollow.refPrefix`
+SEED_REF_LIVE = "asc:"          # a namespace the tree writes (check H): `CoinFollow.refPrefix`
 
 
 def seed_rename(thing, key=SEED_KEY, current=None, ref_old=SEED_REF_OLD, ref_current=SEED_REF_LIVE):

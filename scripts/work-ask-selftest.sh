@@ -43,9 +43,9 @@ func check(_ ok: Bool, _ what: String) {
 }
 let now = Date(timeIntervalSince1970: 2_000_000_000)
 let fresh = now.addingTimeInterval(-3_600)
-func asks(_ source: String, tags: [String] = [], ref: String? = nil, mark: String = "none",
+func asks(_ source: String, tags: [String] = [], ref: String? = nil,
           at: Date = fresh) -> Bool {
-    WorkAsk.needsYou(.init(source: source, sourceRef: ref, title: "x", tags: tags, mark: mark),
+    WorkAsk.needsYou(.init(source: source, sourceRef: ref, title: "x", tags: tags),
                      at: at, now: now)
 }
 

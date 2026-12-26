@@ -719,7 +719,7 @@ enum StripeShape {
     private static func words(_ any: Any?) -> String? {
         guard let text = (any as? String)?.trimmingCharacters(in: .whitespacesAndNewlines),
               !text.isEmpty else { return nil }
-        return GitHubEventShape.clamp(text)
+        return BodyClamp.clamp(text)
     }
 
     /// WHO an invoice is for, off the invoice's own denormalised fields:
@@ -736,7 +736,7 @@ enum StripeShape {
     private static func invoiceLines(_ payload: [String: Any]) -> String? {
         let lines = ((payload["lines"] as? [String: Any])?["data"] as? [[String: Any]]) ?? []
         let descriptions = lines.compactMap { words($0["description"]) }
-        if !descriptions.isEmpty { return GitHubEventShape.clamp(descriptions.joined(separator: "\n")) }
+        if !descriptions.isEmpty { return BodyClamp.clamp(descriptions.joined(separator: "\n")) }
         return words(payload["description"])
     }
 

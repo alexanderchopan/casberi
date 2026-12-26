@@ -160,8 +160,6 @@ def tint_lines(src: str, screens: bool):
 # other than a ButtonStyle, or a surface whose touch handling is measured and
 # user-protected.
 EXEMPT_PLAIN = {
-    "Shell/SourceChips.swift": (1, "the dock chip lifts on the pointer wave and is the travelling fill's "
-                                   "source frame; a press dip would move the fill's anchor"),
     "Shell/DockFolderRow.swift": (2, "the dock, a user-protected differentiator: nothing about it changes here"),
 }
 
