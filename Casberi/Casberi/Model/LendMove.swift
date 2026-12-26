@@ -715,10 +715,9 @@ final class LendMove {
         } catch let failure as YourAccountChain.Failure {
             // Behind its sheet, the capsule turns amber and keeps this deck
             // to open again (`PrivateStepRows`).
-            // A refusal is thrown only once the chain shows nothing moved
-            // (`YourAccountChain`), so this one is sure (`MoveFailure`).
+            // A refusal after the hand-off may still land (`afterSending`).
             let words = unlock?.refused == true ? String(localized: "Not sent")
-                : MoveFailure.words(failure.message, moved: .nothing, next: failure.next)
+                : MoveFailure.words(failure.message, moved: failure.afterSending ? .maybe : .nothing, next: failure.next)
             steps.fail(words, from: .earn, complete: true)
             stage = .failed(words)
         } catch {

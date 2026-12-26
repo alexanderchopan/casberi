@@ -108,6 +108,7 @@ extension YourAccountChain {
                         && p.to.lowercased() == q.to.lowercased() && p.toName == q.toName
                 case (.swap(let s), .swap(let t)):
                     s.network == t.network && s.sell == t.sell && s.buy == t.buy && s.amount == t.amount && s.to == t.to
+                        && s.payee?.lowercased() == t.payee?.lowercased() && s.payeeName == t.payeeName
                 default:
                     false
                 }

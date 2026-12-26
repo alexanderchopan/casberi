@@ -1709,7 +1709,10 @@ struct RootShell: View {
                   // later foreground the corpus is warm and this runs at once.
                   if firstActivation { try? await Task.sleep(for: .seconds(2.5)) }
                   await SweepClock.measure("widget.publish") {
+                    // Today's alone: the tile draws nothing older.
+                    let day = Calendar.current.startOfDay(for: .now)
                     var d = FetchDescriptor<Thing>(
+                        predicate: #Predicate { $0.capturedAt >= day },
                         sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
                     d.fetchLimit = 600
                     #if DEBUG

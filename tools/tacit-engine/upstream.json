@@ -513,14 +513,6 @@
     "vendor/dapp/ask.js": {
       "from": "dapp/ask.js",
       "sha256": "34b00aa32ac375c2bc6acee5486a1e6f6f1118f89dd401e489f0d72cc61e9405"
-    },
-    "vendor/dapp/note-opening.js": {
-      "from": "dapp/note-opening.js",
-      "sha256": "c4e906f7cf3b9222b8be46faf3a58fc7be5a04e64eef150441e6badaaa69d991"
-    },
-    "vendor/dapp/tracked-notes.js": {
-      "from": "dapp/tracked-notes.js",
-      "sha256": "449fe28b3e8cfb14835c09463db56f9ad5506389060a7a2737f5075f4097f92c"
     }
   },
   "note": "Tacit builds this one file from dapp/evm-pool-wallet.js with build/build-evm-pool-wallet.mjs; it carries Poseidon and snarkjs 0.7.6 (in its prove worker, which the read-only engine never starts). build.mjs refuses a vendor file whose hash is not the one above. The files under vendor/dapp/ are Tacit's chain wallet and what it imports, at the same commit, kept at their own relative paths so their imports resolve: the engine uses its key derivation and its note scan only, and calls nothing in it that spends. Fourteen files name their own commit, efd8682, newer than the pin: the chain wallet and client and the DeFi pool's file, taken for their privacy and fee fixes, and what the pool's file now imports. The engine hands the pool its own fetch (`ownFetch`), so Tacit's private route in those files is never asked: every read still leaves through the engine's one door. The files under vendor/dapp/starfish/wallet/ are Tacit's wallet for Starfish, its second chain, at their own commit 9514af0, and starfish-v2.js and starfish-v2-wallet.js at 2d66bb3 (2026-12-17: TAC paid for with ETH, DAI by an exact approval). src/starfish.js hands the wallet Casberi's account as owner and a sendTx that returns each transaction to Swift, which checks and sends it. move.js and move-guard.js (2d66bb3) are Tacit's move of TAC from its first chain into Starfish: src/starfish.js hands them its own reads and fetch (`moveFetch`), so their private-route import is a shim (src/move-route.js) that refuses. On 2026-12-23 starfish-v2.js, starfish-v2-wallet.js and activity.js moved to a431b88 for combining notes (`combine`), and exodus-local.js came with them as an import; the wasm is unchanged. Of the new code the engine calls `combine` alone. Since the update to 5604439 one file stands apart: vendor/dapp/farm/zap.js is no longer in Tacit's tree, and stays as it was at a1342ad (the farm join reads it)."

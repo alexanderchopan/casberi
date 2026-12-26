@@ -326,8 +326,8 @@ use "$MOVE" 'let batch = RoundUps.privateMove(saved: RoundUps.privateSaved(on: c
 # a Buy counts its change once paid.
 use "$SENT" 'return s.quote.wrap == nil ? soldDollars(s) : nil' "a swap's round-up no longer reads what it sells, or rounds up a wrap"
 use "$SENT" 'return RoundUps.carriesBuy(roundUpAct) && RoundUpsPot.carries(step.carry, from: network.chainId)' "a swap of ETH or a Buy carries change it cannot pay, or change under Across's minimum is carried"
-use "$SENT" 'let after = RoundUpsPot.after(roundUp, pot: RoundUpsPot.pot, setAside: rodeAside, moved: made?.moved)' "a send whose set-aside did not ride empties what was owed"
-use "$SENT" 'RoundUpsPot.owed = after.owed' "a send whose set-aside did not ride forgets the change"
+use "Casberi/Casberi/Model/MoveRun.swift" 'let after = RoundUpsPot.after(roundUp, pot: RoundUpsPot.pot, setAside: rodeAside, moved: made?.moved)' "a send whose set-aside did not ride empties what was owed"
+use "Casberi/Casberi/Model/MoveRun.swift" 'RoundUpsPot.owed = after.owed' "a send whose set-aside did not ride forgets the change"
 use "$SENT" 'RoundUpsPot.owed = roundUp.carry' "a paid Buy's change is not owed to the next send"
 use "$SENT" 'if rounds, roundUpStep?.moves == true, let words = roundUpPrint.first {' "the ledger says nothing when a move carries Round-ups to your private balance"
 use "$SENT" 'if let change { rows.append(LedgerRow(id: "rounds", name: String(localized: "Round-ups"), value: Self.money(change))) }' "the ledger dropped this move's change to Round-ups"
@@ -447,8 +447,8 @@ awk '/switch await Self.rideVerdict\(ride, check:/,/^        }$/' "$TMPF" | grep
 grep -q 'rode: rode)' "$TMPF" || { echo "✗ a dropped ride still reads as ridden"; exit 1; }
 awk '/static func rideVerdict\(_ ride:/,/^    }$/' "$CHAIN" | grep -q 'let verdict = RoundUps.rideVerdict(written: true, checked: checked)' || { echo "✗ the ride's verdict is not RoundUps.rideVerdict's"; exit 1; }
 grep -q 'let kept = ride.isEmpty ? await Prepared.take(' "$TMPF" || { echo "✗ a riding deposit signs the preview's operation without it"; exit 1; }
-use "$SENT" 'try await Self.spend(batch, on: net, account: account, roundUp: nil, ride: ride, reason: reason,' "Round-ups no longer ride the Face ID operation"
-use "$SENT" 'let rode = done.rode && !ride.isEmpty' "Round-ups that did not ride are counted as set aside"
+use "Casberi/Casberi/Model/MoveRun.swift" 'try await Self.spend(batch, on: net, account: account, roundUp: nil, ride: ride, reason: reason,' "Round-ups no longer ride the Face ID operation"
+use "Casberi/Casberi/Model/MoveRun.swift" 'let rode = done.rode && !ride.isEmpty' "Round-ups that did not ride are counted as set aside"
 grep -qF 'roundUpCarried' "$SENT" && { echo "✗ round-ups buy a token again"; exit 1; }
 use "$ETH" 'guard d.tx.to.lowercased() == pool.router.lowercased(), d.share.lowercased() == pool.share.lowercased(),' "round-ups ride a deposit to something other than ppUSDC's router"
 awk '/static func schedule\(\)/,/^    }$/' "$WATCH" | grep -q '#if DEBUG' && { echo "✗ the background watch is scheduled in DEBUG builds only"; exit 1; }
@@ -1388,8 +1388,8 @@ use "$FRESHM" 'if try await FreshSigner.landed(hash, on: network) {' "a fresh de
 # 2: a deposit, a round-up ride and Take it back not seen in two minutes are kept and followed.
 use "$ETH" 'if case .pending = sent.outcome, let id = followed.id {' "a deposit not seen in two minutes is not followed (finding 2)"
 use "$ETH" 'tx: hash ?? "", at: Date(),' "a deposit that landed with no transaction named is not kept (finding 2)"
-use "$SENT" 'PrivatePending.shared.add(.init(id: id, chainId: chainId, account: account, nonceKey: SafeABI.hex(followed.nonceKey),' "a Round-ups move not seen in two minutes is not followed (findings 2, 3)"
-use "$SENT" 'landPrivateRoundUps(ride, tx: tx, context: context)' "a Round-ups move that landed with no transaction named drops its note (finding 2)"
+use "Casberi/Casberi/Model/MoveRun.swift" 'PrivatePending.shared.add(.init(id: id, chainId: chainId, account: account, nonceKey: SafeABI.hex(followed.nonceKey),' "a Round-ups move not seen in two minutes is not followed (findings 2, 3)"
+use "Casberi/Casberi/Model/MoveRun.swift" 'landPrivateRoundUps(ride, tx: tx, context: context)' "a Round-ups move that landed with no transaction named drops its note (finding 2)"
 use "$CHAIN" 'if let followed = following {' "submit no longer names the operation it sent (findings 2, 3)"
 # 2: every root's notes on a cadence: Holdings, Needs you, the background pass.
 use "$HOLD" 'await PrivateWatch.findNotes(context: modelContext)' "Holdings no longer finds every root's notes on a cadence (finding 2)"
@@ -1398,9 +1398,9 @@ use "$WATCH" 'if left() > 15 { await findNotes(context: context) }' "the backgro
 awk '/static func findNotes\(context: ModelContext\?, force: Bool = false\) async \{/,/^    }$/' "$WATCH" | grep -q 'await PrivatePending.shared.resolve(context: context)' \
     || { echo "✗ what was sent and not seen is never asked about (finding 2)"; exit 1; }
 # 3: a ride on its way empties the count and reserves it; failed, the reserve comes back.
-awk '/case \.landed, \.pending:/,/case \.dryRun:/' "$SENT" | grep -q 'RoundUpsPot.pot = after.pot' \
+awk '/case \.landed, \.pending:/,/case \.dryRun:/' "Casberi/Casberi/Model/MoveRun.swift" | grep -q 'RoundUpsPot.pot = after.pot' \
     || { echo "✗ a ride still on its way leaves Round-ups whole: the next send moves it again (finding 3)"; exit 1; }
-use "$SENT" 'reserved: nil, toPrivate: true))' "a Round-ups move on its way is not followed (finding 2)"
+use "Casberi/Casberi/Model/MoveRun.swift" 'reserved: nil, toPrivate: true))' "a Round-ups move on its way is not followed (finding 2)"
 use "$PEND" 'RoundUpsPot.owed = RoundUpsPot.sum(RoundUpsPot.owed, reserved)' "a failed ride's round-ups never come back (finding 3)"
 # 6: the gas payment is kept before the relayer is asked.
 awk '/private func lookToken\(/,/^    }$/' "$FRESHM" > "$TMP/ftoken"

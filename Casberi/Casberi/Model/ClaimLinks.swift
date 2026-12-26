@@ -247,14 +247,22 @@ final class ClaimLinks {
         guard let account = YourAccountKey.address else { throw Failure.noRoot }
         let (nonce, _) = try await Self.read(link.address, on: link.chainId)
         guard nonce == "0" else {
-            update(link.id) { $0.state = .claimed; $0.settled = .now }
+            update(link.id) { $0.state = $0.backTx == nil ? .claimed : .back; $0.settled = .now }
             throw Failure.used
         }
         let k = try Self.key(link.index, root: link.root)
         do {
             let first = try await Self.sweep(key: k, address: link.address, chainId: link.chainId, token: link.token,
                                               account: account, nonce: 0) { hash in self.update(link.id) { $0.backTx = hash } }
-            update(link.id) { $0.state = .back; $0.settled = .now }
+            // Back once its network shows it, not once it was sent: one that
+            // never lands stays a link you can take back. `look` asks on.
+            for _ in 0..<20 {
+                if let now = try? await Self.read(link.address, on: link.chainId), now.nonce != "0" {
+                    update(link.id) { $0.state = .back; $0.settled = .now }
+                    break
+                }
+                try? await Task.sleep(for: .seconds(3))
+            }
             NSLog("claimLinks| back | %u | %@", link.index, first)
             return first
         } catch {

@@ -172,22 +172,23 @@ xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/run" "$M/Ro
 "$TMP/run" || { echo "✗ Round-ups drifted — see above"; exit 1; }
 # The send carries Round-ups, and a send elsewhere moves it under the same Face ID.
 S="Casberi/Casberi/Screens/MoveSentence.swift"
-grep -qF 'RoundUpsPot.setAside(roundUp.carry, on: net, account: account)' "$S" \
+RUN="Casberi/Casberi/Model/MoveRun.swift"
+grep -qF 'RoundUpsPot.setAside(roundUp.carry, on: net, account: account)' "$RUN" \
   || { echo "✗ a send no longer sets its change aside"; exit 1; }
 grep -qF 'RoundUps.change(sent, step: RoundUps.setting.step)' "$S" \
   || { echo "✗ the \$1 or \$5 picked is not the step a send rounds up to"; exit 1; }
-grep -qF 'RoundUpsPot.moveInTime(account: account, adding: roundUp.joins ? roundUp.carry : "0",' "$S" \
+grep -qF 'RoundUpsPot.moveInTime(account: account, adding: roundUp.joins ? roundUp.carry : "0",' "$RUN" \
   && grep -qF 'try await move(account: account, adding: adding, leaving: leaving)' Casberi/Casberi/Model/RoundUpsPot+Chain.swift \
   || { echo "✗ the send that reaches \$10 leaves its change out of the move, or waits on it without end"; exit 1; }
-[ "$(grep -cF 'stayed = RoundUpsPot.why(error)' "$S")" = 2 ] && grep -qF 'moved: moved, crossed: crossed, stayed: stayed)' "$S" \
+[ "$(grep -cF 'stayed = RoundUpsPot.why(error)' "$RUN")" = 2 ] && grep -qF 'moved: did.moved, crossed: did.crossed, stayed: did.stayed)' "$S" \
   || { echo "✗ a Round-ups move that did not happen says nothing"; exit 1; }
-grep -qF 'try await RoundUpsPot.moveAlone(account: account,' "$S" \
+grep -qF 'try await RoundUpsPot.moveAlone(account: account,' "$RUN" \
   || { echo "✗ a send on Ethereum or Robinhood no longer moves Round-ups"; exit 1; }
-grep -qF 'YourAccountKey.$ahead.withValue(unlock?.again())' "$S" \
+grep -qF 'YourAccountKey.$ahead.withValue(unlock?.again())' "$RUN" \
   || { echo "✗ the move after a send asks for its own Face ID"; exit 1; }
 grep -qF 'all: all && !(RoundUpsPot.market == m && roundUps != "0")' "Casberi/Casberi/Model/LendMove.swift" \
   || { echo "✗ Take back all can withdraw Round-ups"; exit 1; }
-grep -qF 'crossing: rodeAside ? roundUp.carry : "0",' "$S" \
+grep -qF 'crossing: rodeAside ? roundUp.carry : "0",' "$RUN" \
   || { echo "✗ a move after a send takes the change still crossing out of what you lent"; exit 1; }
 grep -qF 'RoundUpsPot.counted(pot: RoundUpsPot.pot, on: on)' "Casberi/Casberi/Model/LendMove.swift" \
   || { echo "✗ Round-ups turned off cannot be withdrawn"; exit 1; }
@@ -200,7 +201,7 @@ C="Casberi/Casberi/Model/RoundUpsPot+Chain.swift"; O="Casberi/Casberi/Model/Roun
 grep -qF 'if !known {' "$C" && grep -qF 'RoundUpsFirstMove.cross(total, account: account)' "$C" \
   || { echo "✗ a new account's Round-ups cannot move"; exit 1; }
 grep -qF 'Across.checked(calls, leg: leg, account: account,' "$O" || { echo "✗ the first move's crossing is signed unchecked"; exit 1; }
-[ "$(grep -cF 'RoundUpsFirstMove.shared.began(' "$S")" = 2 ] || { echo "✗ a first move that left is not followed"; exit 1; }
+[ "$(grep -cF 'RoundUpsFirstMove.shared.began(' "$RUN")" = 2 ] || { echo "✗ a first move that left is not followed"; exit 1; }
 grep -qF 'spending: roundUps ? [' "Casberi/Casberi/Model/PrivateOnEthereum.swift" || { echo "✗ the first deposit spends the USDC its fee needs"; exit 1; }
 # Round-ups draws in a month with nothing spent: its branch comes first.
 python3 - "Casberi/Casberi/Screens/FeedScreen+Spending.swift" <<'PY' || { echo "✗ a month with nothing spent hides Round-ups"; exit 1; }

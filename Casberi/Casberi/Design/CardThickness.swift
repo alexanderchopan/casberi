@@ -32,8 +32,9 @@ enum CardThickness {
 /// only moves where the light falls along an edge that is already drawn; no
 /// face changes and nothing glows.
 ///
-/// The phone's lean is read twenty times a second and kept in steps of a
-/// twentieth, so a phone lying still publishes nothing and no view redraws.
+/// The phone's lean is read ten times a second, and only while a lit edge is
+/// on screen: a page with no card asks the sensor nothing. It is kept in steps
+/// of a twentieth, so a phone lying still publishes nothing and no view redraws.
 /// Reduce Motion, a device with no motion sensor and the simulator leave
 /// `lean` nil, and the edge is lit evenly, as it was before.
 @MainActor @Observable final class CardLight {
@@ -44,10 +45,29 @@ enum CardThickness {
     /// The lean that puts the light at the end of an edge: half of flat.
     private static let reach = 0.5
     private static let steps = 20.0
+    private static let readsPerSecond = 10.0
+    @ObservationIgnored private var edges = 0
+    @ObservationIgnored private var active = false
 
     private init() {}
 
-    func start() {
+    /// The app is in front, or is not.
+    func start() { active = true; follow() }
+    func stop() {
+        active = false
+        motion.stopDeviceMotionUpdates()
+        lean = nil
+    }
+
+    /// A lit edge came on screen, or left it.
+    func edgeShown() { edges += 1; follow() }
+    func edgeHidden() {
+        edges = max(0, edges - 1)
+        if edges == 0 { motion.stopDeviceMotionUpdates() }
+    }
+
+    private func follow() {
+        guard active, edges > 0 else { return }
         #if DEBUG
         // `-cardLean 0.6`: a fixed lean, to see the light on the simulator.
         if let fixed = UserDefaults.standard.object(forKey: "cardLean") as? NSString {
@@ -57,16 +77,11 @@ enum CardThickness {
         #endif
         guard motion.isDeviceMotionAvailable, !motion.isDeviceMotionActive,
               !UIAccessibility.isReduceMotionEnabled else { return }
-        motion.deviceMotionUpdateInterval = 1 / Self.steps
+        motion.deviceMotionUpdateInterval = 1 / Self.readsPerSecond
         motion.startDeviceMotionUpdates(to: .main) { [weak self] data, _ in
             guard let x = data?.gravity.x else { return }
             MainActor.assumeIsolated { self?.take(x) }
         }
-    }
-
-    func stop() {
-        motion.stopDeviceMotionUpdates()
-        lean = nil
     }
 
     private func take(_ x: Double) {
@@ -84,6 +99,16 @@ struct CardLit: ViewModifier {
     private static let travel: CGFloat = 0.8
 
     func body(content: Content) -> some View {
+        // Counted on a view of its own: the two arms below are different
+        // views, and counting on them would stop the light as it starts.
+        lit(content).background {
+            Color.clear
+                .onAppear { CardLight.shared.edgeShown() }
+                .onDisappear { CardLight.shared.edgeHidden() }
+        }
+    }
+
+    @ViewBuilder private func lit(_ content: Content) -> some View {
         if let lean = CardLight.shared.lean {
             content.mask {
                 LinearGradient(stops: [.init(color: .black.opacity(Self.far), location: 0),

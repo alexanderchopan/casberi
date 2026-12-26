@@ -465,8 +465,8 @@ n, o = t.find("RoundUps.noteSwapBuy("), t.find("let outcome = try await operate(
 sys.exit(0 if 0 <= n < o and "!dryRun" in t[t.rfind("if let roundUp", 0, n):n] else 1)
 PY
 MOVE="Casberi/Casberi/Screens/MoveSentence.swift"
-grep -qF 'let after = RoundUpsPot.after(roundUp, pot: RoundUpsPot.pot, setAside: rodeAside, moved: made?.moved)' "$MOVE" \
-  && grep -qF 'RoundUpsPot.owed = after.owed' "$MOVE" \
+grep -qF 'let after = RoundUpsPot.after(roundUp, pot: RoundUpsPot.pot, setAside: rodeAside, moved: made?.moved)' "Casberi/Casberi/Model/MoveRun.swift" \
+  && grep -qF 'RoundUpsPot.owed = after.owed' "Casberi/Casberi/Model/MoveRun.swift" \
   || { echo "✗ a send whose set-aside did not ride forgets the change"; exit 1; }
 
 # Receive from another network is gone (2026-12-09), and Relay with it.
@@ -494,7 +494,7 @@ awk '/static func setupCalls/,/^    }$/' "$CH" | awk '/addRecoveryCalls/{a=NR}/a
 grep -q 'var required: Bool { signer != nil && (requiresCoSigner == true || (limitDollars ?? 0) > 0) }' Casberi/Casberi/Model/YourAccountSetup.swift || { echo "✗ a limit an older build kept no longer counts as requiring the co-signer, or stands with no Signer"; exit 1; }
 awk '/static func setupCalls/,/^    }$/' Casberi/Casberi/Model/YourAccountChain.swift | grep -q 'limitPlan' && { echo "✗ the opening operation sets up an allowance again — the co-signer is required or not"; exit 1; }
 # A bundler's refusal reaches the person in the app's words.
-grep -q 'last = worded(error, on: net)' Casberi/Casberi/Model/YourAccountChain.swift && grep -q 'lower.contains("max gas")' Casberi/Casberi/Model/YourAccountChain.swift || { echo "✗ a bundler's raw refusal (\"UserOperation max gas … is larger than\") reaches the person"; exit 1; }
+grep -q 'last = worded(error, on: net)' Casberi/Casberi/Model/YourAccountChain.swift && grep -q 'PublicPendingRule.worded(error, network: net.name)' Casberi/Casberi/Model/YourAccountChain.swift && grep -q 'lower.contains("max gas")' Casberi/Casberi/Model/PublicPendingRule.swift || { echo "✗ a bundler's raw refusal (\"UserOperation max gas … is larger than\") reaches the person"; exit 1; }
 # Security's box is nine, three across, the figure centered over its word:
 # the six counts and your account's limit, Signers and round-ups; the Signers
 # figure is a last reading MoveSecurity stamps, never a zero it did not read.

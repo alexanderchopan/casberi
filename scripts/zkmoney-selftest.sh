@@ -684,7 +684,7 @@ grep -q 'let atTag = peerApp == nil ? ZkMoneyWire.atTag(typed) : nil' "$SEND" \
   && grep -q 'toRow(atTag, sub: "zk.money", mark: atTag)' "$SEND" \
   && grep -q 'to = atTag' "$SEND" \
   || { echo "✗ To no longer offers @name as a zk.money tag"; exit 1; }
-grep -q 'ZkMoney.notePaid(Self.paidTags(batch))' "$SEND" \
+grep -q 'ZkMoney.notePaid(MoveSentence.paidTags(batch))' Casberi/Casberi/Model/MoveRun.swift \
   || { echo "✗ a tag paid from Send is not remembered: Activity says zk.money for it"; exit 1; }
 awk '/static func unsavedTags\(_ batch: \[Chain.Item\]\) -> \[String\] \{/,/^    }/' "$SEND" \
   | grep -q '!ContactBook.shared.has(Identity.key(.zkMoney, tag))' \

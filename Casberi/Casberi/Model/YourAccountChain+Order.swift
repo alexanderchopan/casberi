@@ -71,8 +71,16 @@ extension YourAccountChain {
         guard let said = json as? String, SafeABI.hexBytes(said) == uid else {
             throw Failure(message: String(localized: "CoW named a different order, so nothing was signed"))
         }
-        let sent = try await privateCalls(calls, on: net, reason: reason, stage: stage)
         let placed = YourAccountOrders.Placed(draft: draft, uid: SafeABI.hex(uid), validTo: validTo)
+        let sent: Sent
+        do {
+            sent = try await privateCalls(calls, on: net, reason: reason, stage: stage)
+        } catch let failure as Failure where failure.afterSending {
+            // CoW holds the order and its pre-signature may still land: kept,
+            // so it can be followed and cancelled.
+            YourAccountOrders.keep(placed)
+            throw failure
+        }
         switch sent.outcome {
         case .landed, .pending: YourAccountOrders.keep(placed)
         case .dryRun: break

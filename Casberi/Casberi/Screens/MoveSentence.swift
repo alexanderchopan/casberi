@@ -493,6 +493,8 @@ struct MoveSentence: View, Equatable {
     @State private var findings: [MoveWarnings.Finding] = []
     @State private var checkedWith: [String] = []
     @State private var findingsFor = ""
+    /// The sentence whose recipients were compared on this phone.
+    @State private var comparedFor = ""
 
     // MARK: - Buy
 
@@ -5912,8 +5914,18 @@ struct MoveSentence: View, Equatable {
 
     /// The red line when this exact operation would fail.
     private var failNote: String? {
+        if let note = ownContractNote { return note }
         guard verb == .send || verb == .swap || verb == .sweep, let p = shownPreview else { return nil }
         return YourAccountPreview.failLine(p.checked, swap: verb != .send, network: network.name)
+    }
+
+    /// A token sent to its own contract is lost, and the simulation passes it.
+    private var ownContractNote: String? {
+        guard verb == .send else { return nil }
+        for case .send(let p) in all where p.token.contract?.lowercased() == p.to.lowercased() {
+            return String(localized: "That is \(p.token.symbol)'s own contract. Tokens sent there are lost")
+        }
+        return nil
     }
 
     // MARK: - Warnings
@@ -5961,6 +5973,15 @@ struct MoveSentence: View, Equatable {
     /// "Send anyway" stands while a warning that arms it is on screen.
     private var warned: Bool { MoveWarnings.arms(shownFindings) }
 
+    private func show(_ found: [MoveWarnings.Finding], with: [String], for key: String) {
+        let lookedAlike = found.contains { if case .lookalike = $0 { true } else { false } }
+        let wasAlike = findings.contains { if case .lookalike = $0 { true } else { false } } && findingsFor == key
+        withAnimation(DS.Motion.standard) { findings = found; checkedWith = with; findingsFor = key }
+        // A lookalike shakes the To word once (kept).
+        // A book name's lookalike already shook as it resolved.
+        if lookedAlike, !wasAlike, resolved?.imitates == nil { shake += 1; DSHaptic.failure() }
+    }
+
     /// Look the sentence's addresses and token up, a moment after it
     /// settles: history and OFAC on the phone, GoPlus and Blockscout through
     /// Tor. The demo's come off its table.
@@ -5996,6 +6017,11 @@ struct MoveSentence: View, Equatable {
                 found.append(MoveWarnings.imitated(a, sentTo: sent, named: named, own: own,
                                                    looksLike: AddressSafety.isLookalike) ?? .firstSend)
             }
+            // Said before the services answer: a lookalike is known here,
+            // and the foot waits for this and not for Tor.
+            guard !Task.isCancelled, key == checkKey else { return }
+            if !found.isEmpty { show(found, with: with, for: key) }
+            comparedFor = key
             // Both services, for every address at once: each is a Tor round
             // trip of a second or more (measured).
             let asked = to + [token?.token.contract].compactMap { $0 }
@@ -6036,12 +6062,8 @@ struct MoveSentence: View, Equatable {
         found.removeAll { if case .contract(let t, let u, let d, let n) = $0 {
             MoveWarnings.contractLine(token: t, unverified: u, ageDays: d, neverUsed: n) == nil } else { false } }
         guard !Task.isCancelled, key == checkKey else { return }
-        let lookedAlike = found.contains { if case .lookalike = $0 { true } else { false } }
-        let wasAlike = findings.contains { if case .lookalike = $0 { true } else { false } } && findingsFor == key
-        withAnimation(DS.Motion.standard) { findings = found; checkedWith = with; findingsFor = key }
-        // A lookalike shakes the To word once (kept).
-        // A book name's lookalike already shook as it resolved.
-        if lookedAlike, !wasAlike, resolved?.imitates == nil { shake += 1; DSHaptic.failure() }
+        show(found, with: with, for: key)
+        comparedFor = key
         #if DEBUG
         if let probe = UserDefaults.standard.string(forKey: "moveWarnProbe"), !probe.isEmpty {
             NSLog("moveWarn| %@ | %@ | verb=%@ | findings=%d | with=%@", probe, leadWarning.map(warningLine) ?? "-",
@@ -6261,7 +6283,7 @@ struct MoveSentence: View, Equatable {
         let lines = signing.map { item -> String in
             switch item {
             case .send(let p): "s|\(p.token.contract ?? "eth")|\(p.amount)|\(p.to.lowercased())"
-            case .swap(let s): "w|\(s.sell.contract ?? "eth")|\(s.buy.contract ?? "eth")|\(s.amount)|\(s.to?.chainId ?? 0)"
+            case .swap(let s): "w|\(s.sell.contract ?? "eth")|\(s.buy.contract ?? "eth")|\(s.amount)|\(s.to?.chainId ?? 0)|\(s.payee?.lowercased() ?? "")|\(s.payeeName ?? "")"
             }
         }
         return ([account, String(network.chainId)] + lines).joined(separator: ";")
@@ -8268,7 +8290,7 @@ struct MoveSentence: View, Equatable {
                 #if DEBUG
                 NSLog("moveOrder: failed %@", failure.message)
                 #endif
-                say(MoveFailure.words(failure.message, moved: .nothing, next: failure.next), failure: true, seconds: 6, from: failure.from)
+                say(MoveFailure.words(failure.message, moved: failure.afterSending ? .maybe : .nothing, next: failure.next), failure: true, seconds: 6, from: failure.from)
             } catch {
                 stage = nil
                 say(String(localized: "Not sent"), failure: true)
@@ -8364,7 +8386,7 @@ struct MoveSentence: View, Equatable {
                 chrome.refreshRooms()
             } catch let failure as Chain.Failure {
                 stage = nil
-                say(MoveFailure.words(failure.message, moved: .nothing, next: failure.next), failure: true, seconds: 6, from: failure.from)
+                say(MoveFailure.words(failure.message, moved: failure.afterSending ? .maybe : .nothing, next: failure.next), failure: true, seconds: 6, from: failure.from)
             } catch {
                 stage = nil
                 say(String(localized: "Not cancelled"), failure: true)
@@ -10354,7 +10376,9 @@ struct MoveSentence: View, Equatable {
             return stage == nil && !sweepPricing && !sweepItems.isEmpty && failNote == nil && sweepFeeNote == nil
         }
         // A transaction the simulation refuses dims its verb.
-        return verb == .receive || (stage == nil && !all.isEmpty && failNote == nil)
+        // And one whose recipient has not been compared with the addresses
+        // you know, which takes a moment and no network.
+        return verb == .receive || (stage == nil && !all.isEmpty && failNote == nil && (checkKey.isEmpty || comparedFor == checkKey))
     }
 
     private var footVerb: String {
@@ -10597,29 +10621,13 @@ struct MoveSentence: View, Equatable {
         let reason = sweeping ? sweepFaceIDWords(batch) : faceIDWords(batch)
         let net = network
         let roundUp = roundUpStep
-        let carries = roundUpCarries
         let moveTarget = RoundUpsPot.targetWords
-        // The dollars this takes from the account itself, beside which
-        // Round-ups' move finds Across's fee.
-        let dollar = Op.dollar(on: net)
-        let dollarsLeaving = batch.reduce("0") { sum, item in
-            switch item {
-            case .send(let p): p.token == dollar ? Op.sum(sum, p.amount) : sum
-            case .swap(let s): s.sell == dollar ? Op.sum(sum, s.amount) : sum
-            }
-        }
-        // What leaves for somebody else, with the fee: Home's figure drops
-        // by it as the send lands (`OwnSendPending`). A send to an address
-        // of yours stays in the balance and is not counted.
-        let yours = Set(WalletStore.shared.addresses.map { $0.address.lowercased() })
-        let leavingUSD: Double = batch.reduce(0) { sum, item in
-            guard case .send(let p) = item, !YourAccountDemo.isYours(p.to), !yours.contains(p.to.lowercased()),
-                  let price = heldBy[p.network.chainId]?.first(where: { $0.token == p.token })?.price else { return sum }
-            return sum + Op.dollars(p.amount, decimals: p.token.decimals, price: price)
-        }
-        let leavingFeeUSD = networkFeeUSD ?? 0
-        // Home's balance at the tap, which the send is measured from (item 6).
-        let homeAtTap = OwnSendPendingStore.shared.balanceAtTap
+        // Everything the send does past its Face ID is `MoveRun`'s; this page
+        // draws it.
+        let run = MoveRun(batch: batch, network: net, account: account, reason: reason, verb: sweeping ? .sweep : verb == .swap ? .swap : .send,
+                          roundUp: roundUp, carries: roundUpCarries,
+                          leavingUSD: MoveRun.leavingUSD(batch) { p in heldBy[p.network.chainId]?.first(where: { $0.token == p.token })?.price },
+                          feeUSD: networkFeeUSD ?? 0, homeAtTap: OwnSendPendingStore.shared.balanceAtTap)
         stage = .preparing
         clock = MoveClock()
         let tripLog = IngestSupport.TripLog()
@@ -10685,55 +10693,7 @@ struct MoveSentence: View, Equatable {
                 unlock?.context.invalidate()
             }
             do {
-                // The pool's minimum decides the move; unread this launch, it
-                // is read before the send is written.
-                var roundUp = roundUp
-                if let r = roundUp, RoundUpsFirstMove.shared.crossing == nil, RoundUpsFirstMove.minimum == nil {
-                    await Chain.deadline(RoundUpsPot.wait) { await PrivateMoneyStore.shared.readYield(including: .ethereum) } late: {}
-                    roundUp = RoundUpsPot.step(change: r.change, owed: RoundUpsPot.owed, pot: RoundUpsPot.shownPot,
-                                               moveAt: RoundUpsPot.moveAt(poolMinimum: RoundUpsFirstMove.minimum),
-                                               joins: r.joins)
-                }
-                // **ROUND-UPS RIDE THIS OPERATION.** On Base, a
-                // move that is due (Aave's withdrawal, then the Across deposit
-                // into your private balance) and the change set aside; on
-                // Ethereum or Robinhood, the change carried to Round-ups on
-                // Base. One list, simulated with the send: one that does not
-                // check out is dropped, never the send, and the change is
-                // owed to the next one.
-                var ride: RoundUpsPot.Calls = []
-                var setAside = false
-                var move: RoundUpsPot.Move?
-                // A move that was said and did not happen says why.
-                var stayed: String?
-                if let roundUp {
-                    if roundUp.moves, net.chainId == RoundUpsPot.home {
-                        do {
-                            let m = try await RoundUpsPot.moveInTime(account: account, adding: roundUp.joins ? roundUp.carry : "0",
-                                                                     leaving: dollarsLeaving)
-                            move = m
-                            ride += m.calls
-                            // The change went with it: nothing is left to set aside.
-                            setAside = roundUp.joins
-                        } catch {
-                            stayed = RoundUpsPot.why(error)
-                            NSLog("roundUps| move waits | %@", String(describing: error))
-                        }
-                    }
-                    if carries, !setAside,
-                       let calls = await Chain.deadline(RoundUpsPot.wait, { await RoundUpsPot.setAside(roundUp.carry, on: net, account: account) }, late: { nil }) {
-                        ride += calls
-                        setAside = true
-                    }
-                }
-                // The operation is followed by its own id, so one still on its
-                // way can be told landed or failed later (the review of
-                // 2026-10-26, findings 2 and 3).
-                let followed = Chain.Followed()
-                let done = try await IngestSupport.$tripLog.withValue(tripLog) {
-                    try await Chain.$following.withValue(followed) {
-                        try await YourAccountKey.$ahead.withValue(unlock) {
-                            try await Self.spend(batch, on: net, account: account, roundUp: nil, ride: ride, reason: reason,
+                let result = try await run.go(unlock: unlock, tripLog: tripLog, context: context,
                                                  said: { line in
                                                      // Behind its sheet, the shell's toast says it.
                                                      await MainActor.run { if away.went { chrome.flash(line) } else { say(line) } }
@@ -10751,110 +10711,10 @@ struct MoveSentence: View, Equatable {
                                 }
                                 if s == .cosigning { await away.settled() }
                             }
-                        }
-                    }
-                }
-                // **WHAT ROUND-UPS HOLDS, ONCE THE SEND HAS GONE.** Landed or
-                // on its way, a ride counts as made (a pending one keeps its
-                // note through `PrivatePending`); Round-ups is held to the
-                // chain at its next read (`RoundUpsPot.healed`).
-                var moved: String?
-                // A first move's first half: on its way to Ethereum, not private yet.
-                var crossed: String?
-                var rodeAside = false
-                if let roundUp {
-                    let rode = done.rode && !ride.isEmpty
-                    rodeAside = rode && setAside
-                    switch done.sent.outcome {
-                    case .landed, .pending:
-                        let made = rode ? move : nil
-                        let after = RoundUpsPot.after(roundUp, pot: RoundUpsPot.pot, setAside: rodeAside, moved: made?.moved)
-                        RoundUpsPot.pot = after.pot
-                        RoundUpsPot.owed = after.owed
-                        // Where Round-ups came from (the Round-ups page): this
-                        // send's change, less what a move took with it.
-                        if move != nil, made == nil { stayed = String(localized: "It did not pass its check on Base") }
-                        RoundUpsLedger.add(words: reason, change: RoundUpsPot.dollars(roundUp.change),
-                                           to: roundUpsTo(batch).to, amount: roundUpsTo(batch).amount)
-                        if let made, made.first == nil {
-                            RoundUpsLedger.moved(leaving: RoundUpsPot.dollars(RoundUpsPot.sum(after.pot, after.owed)))
-                        }
-                        if rodeAside, net.chainId != RoundUpsPot.home { RoundUpsPot.carriedAt = Date() }
-                        if let made {
-                            if let first = made.first {
-                                RoundUpsFirstMove.shared.began(first)
-                                crossed = made.moved
-                            } else {
-                                moved = made.moved
-                                RoundUpsPot.savedUnseen = made.moved
-                            }
-                            // The pool's minimum, read again for the next move's threshold.
-                            Task { await PrivateMoneyStore.shared.readYield(including: .ethereum) }
-                            Self.keepRoundUpsMove(made, outcome: done.sent.outcome, followed: followed, chainId: net.chainId,
-                                                  account: account, context: context)
-                        }
-                    case .dryRun:
-                        break
-                    }
-                    // **A SEND ON ANOTHER NETWORK MOVES IT TOO:** that same
-                    // operation on Base, under this send's Face ID. Refused or
-                    // unpaid for (no ETH on Base), Round-ups stays, earning,
-                    // and the next send tries again.
-                    if roundUp.moves, net.chainId != RoundUpsPot.home, case .landed = done.sent.outcome {
-                        do {
-                            // The tap's Face ID signs it too: one more hand on it.
-                            let alone = try await YourAccountKey.$ahead.withValue(unlock?.again()) {
-                                try await RoundUpsPot.moveAlone(account: account,
-                                                                crossing: rodeAside ? roundUp.carry : "0",
-                                                                reason: String(localized: "Move Round-ups to Privacy Pools"))
-                            }
-                            if case .dryRun = alone.sent.outcome {} else {
-                                RoundUpsPot.pot = RoundUpsPot.after(RoundUpsPot.Step(change: "0", carry: "0", moves: true),
-                                                                    pot: RoundUpsPot.pot, setAside: false, moved: alone.move.moved).pot
-                                if let first = alone.move.first {
-                                    RoundUpsFirstMove.shared.began(first)
-                                    crossed = alone.move.moved
-                                } else {
-                                    RoundUpsLedger.moved(leaving: RoundUpsPot.dollars(RoundUpsPot.sum(RoundUpsPot.pot, RoundUpsPot.owed)))
-                                    moved = alone.move.moved
-                                    // The page stamps this one Saved too.
-                                    RoundUpsPot.savedUnseen = alone.move.moved
-                                }
-                                Self.keepRoundUpsMove(alone.move, outcome: alone.sent.outcome, followed: alone.followed,
-                                                      chainId: RoundUpsPot.home, account: account, context: context)
-                            }
-                        } catch {
-                            stayed = RoundUpsPot.why(error)
-                            NSLog("roundUps| move waits | %@", String(describing: error))
-                        }
-                    }
-                    if moved != nil || crossed != nil { RoundUpsPot.stayed = nil } else if let stayed { RoundUpsPot.stayed = stayed }
-                    SpendingReading.shared.rereadRoundUps()
-                }
+                let done = result.done, followed = result.followed
                 let sent = done.sent
                 stage = nil
-                // The balance follows the move, not the next pass (2026-12-08).
-                if case .landed = sent.outcome, !YourAccountDemo.isDemo(account) {
-                    WalletIngest.readAgainAfterOwnMove(account: account)
-                    // A swap or a sweep leaves only its fee (spec G, 2026-12-09).
-                    OwnSendPendingStore.shared.sent(usd: leavingUSD + leavingFeeUSD, feeOnly: leavingUSD <= 0, before: homeAtTap)
-                    // Said only if you left while it was on its way.
-                    let kind: NotifyKind = verb == .swap ? .moveSwappedPublic : .moveSentPublic
-                    let id = "public:" + thisSend.uuidString
-                    let body = String(localized: "On \(net.name)")
-                    Task { await Notifications.outcome(kind, id: id, place: String(localized: "Your account"), body: body) }
-                }
-                // **TAKEN, NOT YET SEEN (improve spec 2026-12-10, item 1):** kept
-                // and followed by `PublicPending`, not by this view, and told
-                // landed or failed when the chain says; never stamped Sent.
-                if case .pending = sent.outcome, let id = followed.id, !YourAccountDemo.isDemo(account) {
-                    let unseenStart = away.went ? steps.away?.started : steps.run?.started
-                    PublicPending.shared.add(.init(id: id, chainId: net.chainId, account: account,
-                                                   nonceKey: SafeABI.hex(followed.nonceKey), nonce: followed.nonce, at: Date(),
-                                                   swap: verb == .swap || sweeping, usd: leavingUSD + leavingFeeUSD,
-                                                   feeOnly: leavingUSD <= 0, before: homeAtTap,
-                                                   started: away.began ? unseenStart : nil))
-                }
+                run.record(result, id: thisSend, started: away.began ? (away.went ? steps.away?.started : steps.run?.started) : nil)
                 // The capsule's end, behind the sheet or in it.
                 if away.began {
                     switch sent.outcome {
@@ -10871,8 +10731,8 @@ struct MoveSentence: View, Equatable {
                 var made = Self.receipt(for: batch, done: done, on: net)
                 if sweeping { made = Self.swept(made, count: batch.count) }
                 // What Round-ups did, said on the receipt it rode.
-                if case .landed = sent.outcome, let roundUp,
-                   let said = Self.roundUpWords(roundUp, setAside: rodeAside, pot: RoundUpsPot.pot, target: moveTarget, moved: moved, crossed: crossed, stayed: stayed) {
+                if case .landed = sent.outcome, let did = result.roundUps,
+                   let said = Self.roundUpWords(did.step, setAside: did.setAside, pot: RoundUpsPot.pot, target: moveTarget, moved: did.moved, crossed: did.crossed, stayed: did.stayed) {
                     made.detail = [made.detail, said].filter { !$0.isEmpty }.joined(separator: " · ")
                 }
                 // A first send to an address with no name offers one.
@@ -10906,16 +10766,7 @@ struct MoveSentence: View, Equatable {
                 }
                 if case .landed = sent.outcome { landedPulse &+= 1 }
                 settleRequest(batch, outcome: sent.outcome)
-                // Who Send sent to leads To next time: a send taken,
-                // never a dry run, a sweep or the demo's.
-                if verb == .send, !sweeping, sent.outcome != .dryRun, !YourAccountDemo.isDemo(account) {
-                    RecentTo.remember(batch, account: account)
-                    Again.remember(batch, account: account)
-                    readRecentTo()
-                    // Who each one-time address was for, so Activity names
-                    // the person and not "zk.money".
-                    ZkMoney.notePaid(Self.paidTags(batch))
-                }
+                if verb == .send, !sweeping, sent.outcome != .dryRun, !YourAccountDemo.isDemo(account) { readRecentTo() }
                 spendZkMoney(batch)
                 withAnimation(DS.Motion.standard) {
                     if sweeping {
@@ -11096,71 +10947,6 @@ struct MoveSentence: View, Equatable {
         return nil
     }
 
-    /// Signs the batch with Face ID; where the account needs both keys,
-    /// `operate` asks the co-signer itself. The spend limit's
-    /// session key is deleted.
-    static func spend(_ batch: [Chain.Item], on net: Op.Network, account: String, roundUp: Chain.RoundUpBuy?,
-                      ride: [(to: String, data: String, value: String)] = [],
-                      reason: String, said: @escaping @Sendable (String) async -> Void,
-                      stage: @escaping @Sendable (Chain.Stage) async -> Void) async throws -> Chain.Transacted {
-        try await Chain.transact(batch, reason: reason, roundUp: roundUp, ride: ride, stage: stage)
-    }
-
-    /// What this operation's own sends and swaps take of `token`, so a
-    /// round-up's ride knows what is left of it.
-    static func leaving(_ batch: [Chain.Item], _ token: Op.Token) -> String {
-        batch.reduce("0") { sum, item in
-            switch item {
-            case .send(let p) where p.token == token: Op.sum(sum, p.amount)
-            case .swap(let s) where s.sell == token: Op.sum(sum, s.amount)
-            default: sum
-            }
-        }
-    }
-
-    /// Round-ups that rode a landed operation: the note kept
-    /// waiting for approval, its Activity row with no verb.
-    /// Kept whether or not the transaction is named (finding 2): a ride that
-    /// landed with only the nonce moved, or one still on its way, is kept by
-    /// its commitment; the row lands once a hash is known (`PrivatePending`).
-    @MainActor
-    static func landPrivateRoundUps(_ ride: PrivateOnEthereum.Ride, tx: String?, context: ModelContext?) {
-        let n = ride.keep
-        PrivateMoneyStore.shared.add(.init(commitment: n.commitment, label: n.label, labelHash: n.labelHash, symbol: n.symbol,
-                                           amount: n.amount, decimals: n.decimals, chainId: n.chainId, tx: tx ?? "", at: Date(),
-                                           status: .waiting, root: n.root, share: n.share, until: n.until, from: n.from))
-        if let tx, let context {
-            PrivateActivity.land(hash: tx, title: PrivateMoney.roundUpsTitle(figure: ride.figure), chainId: n.chainId, context: context)
-        }
-        #if DEBUG
-        NSLog("roundUpsPrivate| moved | %@ | %@", tx ?? "not yet seen", ride.figure)
-        #endif
-    }
-
-    /// A Round-ups move that went: its note kept waiting for
-    /// approval and its Activity row, as round-ups always landed;
-    /// one still on its way is followed by its operation's id, and its note
-    /// kept by its commitment until the pool shows it (finding 2).
-    @MainActor
-    static func keepRoundUpsMove(_ move: RoundUpsPot.Move, outcome: Chain.Sent.Outcome, followed: Chain.Followed, chainId: Int,
-                                 account: String, context: ModelContext?) {
-        // A first move has no note yet: its second half makes it.
-        guard let ride = move.ride else { return }
-        switch outcome {
-        case .landed(let tx, _):
-            landPrivateRoundUps(ride, tx: tx, context: context)
-        case .pending:
-            landPrivateRoundUps(ride, tx: nil, context: nil)
-            guard let id = followed.id else { return }
-            PrivatePending.shared.add(.init(id: id, chainId: chainId, account: account, nonceKey: SafeABI.hex(followed.nonceKey),
-                                            nonce: followed.nonce, at: Date(), commitment: ride.keep.commitment,
-                                            title: PrivateMoney.roundUpsTitle(figure: ride.figure),
-                                            reserved: nil, toPrivate: true))
-        case .dryRun:
-            break
-        }
-    }
-
     /// Whether Face ID was reached, read across the send's tasks.
     actor SignedFlag {
         private(set) var value = false
@@ -11283,19 +11069,6 @@ struct MoveSentence: View, Equatable {
     }
 
     /// What Face ID says: the whole sentence, the least a swap returns.
-    /// A single send's recipient, or a swap's token, and the amount, for
-    /// Round-ups' row; nil for a batch.
-    private func roundUpsTo(_ batch: [Chain.Item]) -> (to: String?, amount: String?) {
-        guard batch.count == 1 else { return (nil, nil) }
-        // The pair, as Activity names a swap: the whole sentence was cut mid-word.
-        if case .swap(let x)? = batch.first {
-            return ("\(x.sell.symbol) → \(x.buy.symbol)", "\(Op.spoken(x.amount, decimals: x.sell.decimals)) \(x.sell.symbol)")
-        }
-        guard case .send(let p)? = batch.first else { return (nil, nil) }
-        return (p.toName ?? YourAccount.short(p.to),
-                "\(Op.spoken(p.amount, decimals: p.token.decimals)) \(p.token.symbol)")
-    }
-
     private func faceIDWords(_ batch: [Chain.Item]) -> String {
         guard batch.count == 1, let item = batch.first else {
             return String(localized: "Sign \(batch.count) in one transaction")
@@ -12381,7 +12154,7 @@ struct MoveSentence: View, Equatable {
                     let swap = try await SpendTopUp.swap(cost: cost, held: topUp, on: net, account: account)
                     let sold = Op.spoken(swap.amount, decimals: topUp.token.decimals) + " " + topUp.token.symbol
                     let why = String(localized: "Swap \(sold) for USDC on Base, to pay for a \(product.money(value)) \(BitrefillBuy.shortName(product.name)) \(product.noun)")
-                    _ = try await Self.spend([.swap(swap)], on: net, account: account, roundUp: nil, reason: why,
+                    _ = try await MoveRun.spend([.swap(swap)], on: net, account: account, roundUp: nil, reason: why,
                                              said: { line in await MainActor.run { say(line) } }) { s in
                         await MainActor.run { advance(to: s) }
                     }
@@ -12453,7 +12226,7 @@ struct MoveSentence: View, Equatable {
                     say(swapped + ". " + String(localized: "Your USDC is on Base; nothing was paid") + " · " + failure.message,
                         failure: true, seconds: 8, from: failure.from)
                 } else {
-                    say(MoveFailure.words(failure.message, moved: .nothing, next: failure.next), failure: true, seconds: 6, from: failure.from)
+                    say(MoveFailure.words(failure.message, moved: failure.afterSending ? .maybe : .nothing, next: failure.next), failure: true, seconds: 6, from: failure.from)
                 }
             } catch {
                 stage = nil

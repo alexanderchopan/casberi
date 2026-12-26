@@ -28,11 +28,36 @@ enum PublicPendingRule {
         return .waiting
     }
 
+    /// A refusal of the operation itself (prefund, signature, a revert in
+    /// validation): it can land nowhere. Asked of the bundler's own text.
+    static func isFinal(_ raw: String) -> Bool {
+        raw.range(of: #"AA(2[0-4]|3\d)"#, options: .regularExpression) != nil
+    }
+
+    /// A bundler's refusal in the app's words. They carry no code, so
+    /// `isFinal` and `mayBeQueued` are never asked of them.
+    static func worded(_ error: String, network: String) -> String {
+        let lower = error.lowercased()
+        if lower.contains("max gas") || lower.contains("gas limits exceed") || lower.contains("gas limit too high") {
+            return String(localized: "Too much for one transaction on \(network): send less at once")
+        }
+        if lower.contains("aa21") || lower.contains("didn't pay prefund") || lower.contains("insufficient funds") {
+            return String(localized: "Not enough ETH on \(network) for the fee")
+        }
+        if lower.contains("aa25") || lower.contains("invalid account nonce") {
+            return String(localized: "\(network) is still taking your last send: try again in a minute")
+        }
+        if lower.contains("replacement") || lower.contains("already known") || lower.contains("already in the mempool") {
+            return String(localized: "This send is already on its way on \(network)")
+        }
+        return error
+    }
+
     /// A bundler's refusal that can mean the operation is already in a
     /// queue: a duplicate, a replacement refused, or the nonce (AA25).
     /// Followed, never thrown as nothing sent (`YourAccountChain.submit`).
     static func mayBeQueued(_ refusal: String) -> Bool {
         let low = refusal.lowercased()
-        return low.contains("already known") || low.contains("replacement") || low.contains("aa25")
+        return low.contains("already known") || low.contains("already in the mempool") || low.contains("replacement") || low.contains("aa25") || low.contains("invalid account nonce")
     }
 }

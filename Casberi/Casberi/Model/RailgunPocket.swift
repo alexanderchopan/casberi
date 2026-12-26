@@ -454,7 +454,10 @@ enum RailgunPocket {
 
     /// The next send takes a new sender, whatever this one does.
     static func senderUsed(_ sender: (index: UInt32, address: String, root: String)) {
-        UserDefaults.standard.set(Int(sender.index - FreshAddress.senderBase) + 1, forKey: senderKey(sender.root))
+        // Never back: finishing an older send must not hand its address out again.
+        let next = Int(sender.index - FreshAddress.senderBase) + 1
+        guard next > UserDefaults.standard.integer(forKey: senderKey(sender.root)) else { return }
+        UserDefaults.standard.set(next, forKey: senderKey(sender.root))
     }
 
     /// **LEFTOVER GAS GOES BACK.** A one-time sender is
@@ -472,7 +475,8 @@ enum RailgunPocket {
         let cost = Decimal(leftoverShieldGas) * Decimal(fees.maxFee)
         for i in 0..<used {
             let index = FreshAddress.senderBase + UInt32(i)
-            guard let address = try? FreshSigner.address(index, root: root),
+            // Never the ETH of a send still to finish, or a refund's gas.
+            guard let address = try? FreshSigner.address(index, root: root), !PrivateSendAway.holds(address),
                   let read = try? await PrivateRPC.decimal(network, "eth_getBalance", [address, "latest"]),
                   let held = Decimal(string: read), held > cost * 3 else { continue }
             let amount = NSDecimalNumber(decimal: held - cost).stringValue

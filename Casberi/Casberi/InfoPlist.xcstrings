@@ -73,72 +73,37 @@
         }
       }
     },
-    "NSAppleMusicUsageDescription": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Casberi reads what you've recently played so it lands in your feed."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Casberi lee lo que has escuchado recientemente para que llegue a tu feed."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Casberi は最近再生した内容を読み込み、フィードに届けます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Casberi는 최근 재생한 항목을 읽어 피드에 담아요."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Casberi 会读取你最近播放的内容，让它进入你的订阅流。"
-          }
-        }
-      }
-    },
     "NSCameraUsageDescription": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi scans a document into a note, or a product's barcode so its item lands in your feed."
+            "value": "Casberi scans a document into a note."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi escanea un documento en una nota, o el código de barras de un producto para que llegue a tu feed."
+            "value": "Casberi escanea un documento en una nota."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi は書類をスキャンしてメモに残したり、商品のバーコードをスキャンしてフィードに届けたりします。"
+            "value": "Casberi は書類をスキャンしてメモに残します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi는 문서를 스캔해 메모에 담거나, 상품의 바코드를 스캔해 피드에 담아요."
+            "value": "Casberi는 문서를 스캔해 메모에 담아요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi 会把文档扫描进笔记，或扫描商品条码，让它进入你的订阅流。"
+            "value": "Casberi 会把文档扫描进笔记。"
           }
         }
       }
@@ -149,31 +114,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi reads your contacts so the people you know become findable — search-only, never shown in your feed."
+            "value": "Casberi reads your contacts so you can find people by name."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi lee tus contactos para que las personas que conoces sean localizables — solo en la búsqueda, nunca se muestran en tu feed."
+            "value": "Casberi lee tus contactos para que puedas encontrar a personas por su nombre."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi は連絡先を読み込み、知り合いを検索で見つけられるようにします — 検索専用で、フィードには表示されません。"
+            "value": "Casberi は連絡先を読み込み、名前で人を見つけられるようにします。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi는 연락처를 읽어 아는 사람을 찾을 수 있게 해요 — 검색 전용이며 피드에는 표시되지 않아요."
+            "value": "Casberi는 연락처를 읽어 이름으로 사람을 찾을 수 있게 해요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi 会读取你的通讯录，让你认识的人可被搜索到 — 仅用于搜索，绝不会出现在你的订阅流中。"
+            "value": "Casberi 会读取你的通讯录，让你能按姓名找到人。"
           }
         }
       }
@@ -221,101 +186,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi reads your Apple Card, Apple Cash and Savings transactions on this device so your spending appears in your feed. It stays on this device, is never uploaded, and can't spend or move money."
+            "value": "Casberi reads the transactions and balances of the cards and accounts in your Wallet, so your spending shows with the rest of your money. It can't spend or move money."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi lee las transacciones de tu Apple Card, Apple Cash y Ahorros en este dispositivo para que tus gastos aparezcan en tu feed. Todo permanece en este dispositivo, nunca se sube y no puede gastar ni mover dinero."
+            "value": "Casberi lee las transacciones y los saldos de las tarjetas y cuentas de tu Wallet, para que tus gastos aparezcan junto al resto de tu dinero. No puede gastar ni mover dinero."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi は Apple Card、Apple Cash、貯蓄口座の取引をこの端末上で読み取り、支出をフィードに表示します。データはこの端末に留まり、アップロードされることはなく、送金や決済はできません。"
+            "value": "Casberi はウォレットにあるカードと口座の取引と残高を読み取り、支出をほかのお金と一緒に表示します。支払いや送金はできません。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi는 이 기기에서 Apple Card, Apple Cash, 저축 계좌의 거래 내역을 읽어 지출 내역을 피드에 표시합니다. 데이터는 이 기기에만 저장되며 업로드되지 않고, 결제나 송금은 할 수 없습니다."
+            "value": "Casberi는 지갑에 있는 카드와 계좌의 거래 내역과 잔액을 읽어 지출을 나머지 돈과 함께 보여줍니다. 결제나 송금은 할 수 없습니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi 在本设备上读取你的 Apple Card、Apple Cash 和储蓄账户交易，以便你的支出显示在信息流中。数据保留在本设备上，绝不上传，也无法消费或转移资金。"
-          }
-        }
-      }
-    },
-    "NSHealthShareUsageDescription": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Casberi reads your workouts so they land in your feed."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Casberi lee tus entrenamientos para que lleguen a tu feed."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Casberi はワークアウトを読み込み、フィードに届けます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Casberi는 운동을 읽어 피드에 담아요."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Casberi 会读取你的锻炼记录，让它进入你的订阅流。"
-          }
-        }
-      }
-    },
-    "NSHealthUpdateUsageDescription": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Casberi only reads your workouts so they land in your feed — it never writes to Health."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Casberi solo lee tus entrenamientos para que lleguen a tu feed — nunca escribe en Salud."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Casberi はワークアウトを読み込んでフィードに届けるだけです — ヘルスケアに書き込むことはありません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Casberi는 운동을 읽어서 피드에 담을 뿐, 건강 앱에는 절대 기록하지 않아요."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Casberi 只会读取你的锻炼记录并汇入订阅流 — 绝不会写入健康。"
+            "value": "Casberi 会读取你“钱包”中银行卡和账户的交易与余额，让你的支出与其他资金一起显示。它无法消费或转移资金。"
           }
         }
       }
@@ -396,31 +291,31 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi reads screenshots you take so they land as things."
+            "value": "Casberi shows the photos you add to a note."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi lee las capturas que haces para que lleguen como cosas."
+            "value": "Casberi muestra las fotos que añades a una nota."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi は撮影したスクリーンショットを読み込み、thing として届けます。"
+            "value": "Casberi はメモに追加した写真を表示します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi는 찍은 스크린샷을 읽어 항목으로 담아요."
+            "value": "Casberi는 메모에 추가한 사진을 보여줍니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Casberi 会读取你截取的屏幕截图，让它们作为内容进来。"
+            "value": "Casberi 会显示你添加到笔记中的照片。"
           }
         }
       }

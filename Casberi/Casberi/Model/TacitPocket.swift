@@ -134,46 +134,6 @@ enum TacitPocket {
         }
     }
 
-    /// More outputs than this at the address is not a person's TAC: not read.
-    static let bitcoinMostOutputs = 300
-
-    /// **TAC ON BITCOIN, READ ONLY.** Tacit's first home is Bitcoin, and the
-    /// same key holds TAC there at its own Bitcoin address. This asks a
-    /// public explorer what that address holds and each output's
-    /// transaction, and the engine opens them with the key. A note counts
-    /// only when Tacit's set of live notes, checked against the pool on
-    /// Ethereum, holds it at the commitment the key opens, so neither the
-    /// explorer nor Tacit's server can add to the figure; either can still
-    /// leave a note out. Nothing is signed: no bitcoin and no note can move.
-    /// The explorer learns the address is being looked at, through Tor.
-    /// nil when it could not be read whole.
-    static func bitcoinTAC() async -> Double? {
-        do {
-            let address = try await TacitEngine.shared.bitcoinAddress()
-            for host in BitcoinBridge.hosts {
-                guard let utxos = await IngestSupport.getJSON("\(host)/address/\(address)/utxo") as? [[String: Any]] else { continue }
-                guard utxos.count <= bitcoinMostOutputs else { NSLog("tacitEngine| bitcoin | %d outputs, not read", utxos.count); return nil }
-                if utxos.isEmpty { return 0 }
-                var txs: [Any] = []
-                for id in Set(utxos.compactMap { $0["txid"] as? String }) {
-                    guard let tx = await IngestSupport.getJSON("\(host)/tx/\(id)") as? [String: Any] else { return nil }
-                    txs.append(tx)
-                }
-                guard let u = try? JSONSerialization.data(withJSONObject: utxos), let t = try? JSONSerialization.data(withJSONObject: txs),
-                      let utxoText = String(data: u, encoding: .utf8), let txText = String(data: t, encoding: .utf8) else { return nil }
-                let read = try await TacitEngine.shared.bitcoinTac(utxos: utxoText, txs: txText)
-                NSLog("tacitEngine| bitcoin | %d notes counted, %d not in Tacit's set, %d unread, attested %@",
-                      read.notes, read.unverifiedNotes, read.unread, read.attested ? "yes" : "no")
-                guard read.attested else { return nil }
-                return TacitEngineWire.tac(read.units).map { NSDecimalNumber(decimal: $0).doubleValue }
-            }
-            return nil
-        } catch {
-            NSLog("tacitEngine| bitcoin | FAILED %@", describe(error))
-            return nil
-        }
-    }
-
     /// Tacit's DeFi pool, where a chain deposit the chain does not take goes
     /// back to. A read that stopped part way is not a reading; `cbtc` is the
     /// pool's Bitcoin, read off Bitcoin explorers the engine does not reach,

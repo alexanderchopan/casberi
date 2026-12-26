@@ -181,17 +181,6 @@ final class TacitEngine: NSObject {
                        as: Wire.ChainReading.self)
     }
 
-    /// The open account's own Bitcoin address, where its TAC on Bitcoin is.
-    func bitcoinAddress() async throws -> String {
-        try await call(.bitcoinAddress, Wire.Empty(), as: Wire.BitcoinAddress.self).address
-    }
-
-    /// TAC held on Bitcoin, from what a public explorer listed. Read only.
-    func bitcoinTac(utxos: String, txs: String) async throws -> Wire.BitcoinTac {
-        try await call(.bitcoinTac, Wire.BitcoinTacAsk(rpcUrl: TacitNetwork.ethereum.yours.rpcUrl, utxos: utxos, txs: txs),
-                       as: Wire.BitcoinTac.self)
-    }
-
     /// Your private TAC in Tacit's DeFi pool. About 20 to 40 seconds.
     func defi() async throws -> Wire.DefiReading {
         try await call(.defi, Wire.Empty(), as: Wire.DefiReading.self)

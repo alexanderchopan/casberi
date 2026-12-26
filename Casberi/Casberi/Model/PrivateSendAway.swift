@@ -21,31 +21,17 @@ enum PrivateSendAway {
         case notServed, onItsWay(String), across(String), gas, earlierSend
     }
 
-    /// A send whose withdrawal went out and whose deposit has not: the next
-    /// send to the same recipient on the same network finishes it from the
-    /// same sender, never withdrawing again.
-    struct Pending: Codable, Equatable {
-        let index: UInt32
-        let address: String
-        let root: String
-        let chainId: Int
-        let payee: String
-        let withdrawal: String
-        /// "USDC" for a dollar send; nil for ETH.
-        var symbol: String? = nil
-        /// A dollar send's gas, withdrawn in ETH beside it.
-        var gasWithdrawal: String? = nil
-        /// **WHAT ALREADY LEFT:** base units of the token that
-        /// left your private balance; nil for a send kept before it was.
-        var amount: String? = nil
-    }
+    /// A send whose withdrawal went out, or may have, and whose deposit has
+    /// not: the next send to the same recipient on the same network finishes
+    /// it from the same sender, never withdrawing again. One per recipient, so
+    /// a send that is stuck holds up no other.
+    typealias Pending = PrivateAwayPending
 
     /// **FINISHING SENDS WHAT ALREADY LEFT.** The earlier send to
     /// `payee` on `chainId`, if one waits: finishing it never reads the new
     /// amount, so the sentence takes this one's and Activity records it.
     static func earlier(to chainId: Int, payee: String) -> Pending? {
-        guard let p = pending, p.chainId == chainId, p.payee.lowercased() == payee.lowercased() else { return nil }
-        return p
+        pendings.first { $0.pays(payee, on: chainId) }
     }
 
     /// What a send did: the Across deposit, and the base units of `symbol`
@@ -56,15 +42,98 @@ enum PrivateSendAway {
         let amount: String
     }
 
-    private static let pendingKey = "privateAway.pending.v1"
+    private static let oldPendingKey = "privateAway.pending.v1"
+    private static let pendingKey = "privateAway.pending.v2"
 
-    static var pending: Pending? {
-        UserDefaults.standard.data(forKey: pendingKey).flatMap { try? JSONDecoder().decode(Pending.self, from: $0) }
+    static var pendings: [Pending] {
+        let d = UserDefaults.standard
+        if let data = d.data(forKey: pendingKey) { return (try? JSONDecoder().decode([Pending].self, from: data)) ?? [] }
+        guard let old = d.data(forKey: oldPendingKey).flatMap({ try? JSONDecoder().decode(Pending.self, from: $0) }) else { return [] }
+        return [PrivateAwayPending.migrated(old)]
     }
 
-    private static func keep(_ p: Pending?) {
-        if let p, let data = try? JSONEncoder().encode(p) { DefaultsWrite.set(data, forKey: pendingKey) }
-        else { DefaultsWrite.remove(pendingKey) }
+    private static func write(_ list: [Pending]) {
+        guard let data = try? JSONEncoder().encode(list) else { return }
+        // Straight away, not through `DefaultsWrite`: the record must stand
+        // before the relayer is asked and is read back at once, and this is
+        // the main actor holding no lock.
+        UserDefaults.standard.set(data, forKey: pendingKey)
+        UserDefaults.standard.removeObject(forKey: oldPendingKey)
+    }
+    private static func keep(_ p: Pending) { write(pendings.filter { $0.address != p.address } + [p]) }
+    private static func finished(_ p: Pending) { write(pendings.filter { $0.address != p.address }) }
+
+    /// Whether a one-time sender's ETH is spoken for: a send to finish, or
+    /// the gas a refund would need. The leftover sweep leaves it alone.
+    static func holds(_ address: String) -> Bool {
+        pendings.contains { $0.address.lowercased() == address.lowercased() }
+            || watched.contains { $0.address.lowercased() == address.lowercased() }
+    }
+
+    /// The earlier send to finish, or a new one from a new sender.
+    private static func begin(symbol: String, to chainId: Int, payee: String) async throws -> Pending {
+        if let p = earlier(to: chainId, payee: payee) {
+            guard p.token == symbol else { throw Failure.earlierSend }
+            #if DEBUG
+            NSLog("privateAway| finishing an earlier send | %@ | %@ %@", YourAccount.short(p.address), p.amount ?? "-", symbol)
+            #endif
+            return p
+        }
+        let s = try await RailgunPocket.senderAddress()
+        return Pending(index: s.index, address: s.address, root: s.root, chainId: chainId, payee: payee,
+                       withdrawal: "", symbol: symbol == "ETH" ? nil : symbol)
+    }
+
+    /// The deposit an earlier try signed, if it did land.
+    private static func alreadyDeposited(_ p: Pending, amount: String, network: PrivacyNetwork) async -> Sent? {
+        guard let hash = p.deposit, (try? await FreshSigner.landed(hash, on: network, seconds: 15)) == true else { return nil }
+        finished(p)
+        return Sent(hash: hash, symbol: p.token, amount: p.amount ?? amount)
+    }
+
+    /// What a leg's sender holds: asked only where something may have gone to
+    /// it. A new address is never named to a node before its money moves.
+    private static func holding(_ handedAt: Date?, _ read: () async throws -> String) async throws -> String {
+        handedAt == nil ? "0" : try await read()
+    }
+
+    /// Waits for a withdrawal. One Ethereum reverted spent nothing, so its leg
+    /// is forgotten and the next try takes it out again.
+    private static func arrived(_ hash: String, _ network: PrivacyNetwork, reverted: () -> Void) async throws -> Bool {
+        do {
+            return try await FreshSigner.landed(hash, on: network, seconds: 600)
+        } catch let failure as FreshSigner.Failure {
+            if case .reverted = failure { reverted() }
+            throw failure
+        }
+    }
+
+    /// One withdrawal to the sender. **KEPT BEFORE THE RELAYER HAS IT:**
+    /// `mark` writes what is about to leave as the proof is handed over, so an
+    /// answer that is lost, or an app that is closed, leaves a record of where
+    /// the money went. Taken back only when nothing surely went.
+    private static func withdraw(_ token: String, _ amount: String, _ p: Pending, network: PrivacyNetwork,
+                                 mark: @escaping @MainActor (inout Pending) -> Void) async throws -> String {
+        let handed = PrivateOnEthereum.Handed()
+        let before = p
+        do {
+            return try await PrivateOnEthereum.send(token: token, amount: amount, to: p.address, step: { s in
+                guard case .sending = s else { return }
+                await handed.mark()
+                await MainActor.run {
+                    var now = before
+                    mark(&now)
+                    keep(now)
+                    RailgunPocket.senderUsed((before.index, before.address, before.root))
+                }
+            })
+        } catch {
+            if await handed.value, PrivateOnEthereum.nothingWent(error, handed: true) {
+                // Refused in words. The dollars' leg goes back to its gas alone.
+                if before.gasWithdrawal != nil || before.handedAt != nil { keep(before) } else { finished(before) }
+            }
+            throw error
+        }
     }
 
     /// What arrives from `amount` (wei) leaving your private balance, read
@@ -103,43 +172,42 @@ enum PrivateSendAway {
                      stage: @escaping @MainActor (String) -> Void) async throws -> Sent {
         guard let network = PrivacyNetwork.forChain(FreshTx.homeChain),
               FreshTx.homeOrigins.contains(where: { $0.chainId == chainId }), PrivateMoney.isAddress(payee) else { throw Failure.notServed }
-        if let p = pending, (p.symbol ?? "ETH") != symbol { throw Failure.earlierSend }
         if symbol == "USDC" { return try await sendDollar(amount: amount, to: chainId, payee: payee, network: network, stage: stage) }
         guard symbol == "ETH" else { throw Failure.notServed }
-        let sender: (index: UInt32, address: String, root: String)
-        let withdrawn: String
+        var p = try await begin(symbol: symbol, to: chainId, payee: payee)
+        if let done = await alreadyDeposited(p, amount: amount, network: network) { return done }
+        let sender = (index: p.index, address: p.address, root: p.root)
         // What left your private balance: the earlier send's, never `amount`.
-        var left: String? = amount
-        if let p = pending {
-            guard p.chainId == chainId, p.payee.lowercased() == payee.lowercased() else { throw Failure.earlierSend }
-            sender = (p.index, p.address, p.root)
-            withdrawn = p.withdrawal
-            left = p.amount
-            #if DEBUG
-            NSLog("privateAway| finishing an earlier send | %@ | %@ wei", YourAccount.short(p.address), p.amount ?? "-")
-            #endif
-        } else {
-            sender = try await RailgunPocket.senderAddress()
+        let leaving = p.amount ?? amount
+        switch PrivateAwayPending.step(hash: p.withdrawal, handedAt: p.handedAt,
+                                       held: try await holding(p.handedAt) { try await PrivateRPC.decimal(network, "eth_getBalance", [sender.address, "latest"]) },
+                                       now: Date()) {
+        case .follow, .ready: break
+        case .wait: throw Failure.onItsWay(p.address)
+        case .withdraw:
             // Ask first that Across will carry it, so nothing leaves for a route that is shut.
             let ethFees = try await PrivateRPC.fees(network)
-            guard let planned = FreshTx.homeInput(balance: amount, maxFee: String(ethFees.maxFee), gas: FreshTx.awayGas),
+            guard let planned = FreshTx.homeInput(balance: leaving, maxFee: String(ethFees.maxFee), gas: FreshTx.awayGas),
                   let first = await quote(input: planned, to: chainId, sender: sender.address, payee: payee),
                   FreshTx.homeWorthIt(input: planned, output: first.outputAmount, floor: "1") else {
                 throw Failure.across(String(localized: "Across won't carry this amount"))
             }
             await stage(String(localized: "Sending from Privacy Pools…"))
-            withdrawn = try await PrivateOnEthereum.send(token: PrivateMove.eth, amount: amount, to: sender.address)
-            RailgunPocket.senderUsed(sender)
-            keep(Pending(index: sender.index, address: sender.address, root: sender.root, chainId: chainId, payee: payee,
-                         withdrawal: withdrawn, amount: amount))
+            let at = Date()
+            p.withdrawal = try await withdraw(PrivateMove.eth, leaving, p, network: network) { $0.amount = leaving; $0.handedAt = at }
+            p.amount = leaving
+            p.handedAt = at
+            keep(p)
             #if DEBUG
-            NSLog("privateAway| withdrawn to sender | %@ | %@ wei | %@", YourAccount.short(sender.address), amount, withdrawn)
+            NSLog("privateAway| withdrawn to sender | %@ | %@ wei | %@", YourAccount.short(sender.address), leaving, p.withdrawal)
             #endif
         }
         await stage(String(localized: "Waiting for Ethereum…"))
-        guard try await FreshSigner.landed(withdrawn, on: network, seconds: 600) else { throw Failure.onItsWay(withdrawn) }
-        // What the sender holds now, less its deposit's gas, leaves.
-        let held = try await PrivateRPC.decimal(network, "eth_getBalance", [sender.address, "latest"])
+        if !p.withdrawal.isEmpty {
+            guard try await arrived(p.withdrawal, network, reverted: { finished(p) }) else { throw Failure.onItsWay(p.withdrawal) }
+        }
+        // What this send took out, less its deposit's gas, leaves.
+        let held = PrivateAwayPending.capped(try await PrivateRPC.decimal(network, "eth_getBalance", [sender.address, "latest"]), at: p.amount)
         let fees = try await PrivateRPC.fees(network)
         guard let input = FreshTx.homeInput(balance: held, maxFee: String(fees.maxFee), gas: FreshTx.awayGas),
               let quote = await quote(input: input, to: chainId, sender: sender.address, payee: payee),
@@ -163,15 +231,18 @@ enum PrivateSendAway {
         await stage(String(localized: "Moving it with Across…"))
         let hash = try await FreshSigner.sendAway(to: FreshTx.awaySpoke, data: data, value: value, index: sender.index,
                                                   root: sender.root, from: sender.address, network: network,
-                                                  gas: FreshTx.awayGas, tip: fees.tip, maxFee: fees.maxFee) { _, _ in
-            keep(nil)
+                                                  gas: FreshTx.awayGas, tip: fees.tip, maxFee: fees.maxFee) { signed, _ in
+            p.deposit = signed
+            keep(p)
             watch(sender, until: quote.fillDeadline)
         }
+        // Only once a node took it: one that failed to go is finished by the next try.
+        finished(p)
         #if DEBUG
         NSLog("privateAway| sent | %@ | to %@ on %d", hash, YourAccount.short(payee), chainId)
         #endif
         // A send kept before its amount was: what the sender held is what left.
-        return Sent(hash: hash, symbol: "ETH", amount: left ?? held)
+        return Sent(hash: hash, symbol: "ETH", amount: p.amount ?? held)
     }
 
     // MARK: - Refunds
@@ -192,7 +263,7 @@ enum PrivateSendAway {
     }
 
     private static func saveWatched(_ list: [Watched]) {
-        if let data = try? JSONEncoder().encode(list) { DefaultsWrite.set(data, forKey: watchedKey) }
+        if let data = try? JSONEncoder().encode(list) { UserDefaults.standard.set(data, forKey: watchedKey) }
     }
 
     private static func watch(_ sender: (index: UInt32, address: String, root: String), until deadline: Int) {
@@ -207,16 +278,21 @@ enum PrivateSendAway {
     /// or USDC sends it to your current receive address on Ethereum, whose
     /// look moves it into your private balance (WETH through Railgun, USDC
     /// into the pool); its gas from the ETH the sender kept. A sender past its
-    /// watch is dropped.
+    /// watch is dropped once both its balances were read as empty: a refund that
+    /// comes late, or that no read reached in time, is still brought home.
     static func lookRefunds(receiveIndex: UInt32?, receiveRoot: String?) async {
         let now = Date()
-        var list = watched
-        let expired = list.filter { $0.until < now }
-        if !expired.isEmpty { list.removeAll { $0.until < now }; saveWatched(list) }
+        let list = watched
         guard !list.isEmpty, let network = PrivacyNetwork.forChain(FreshTx.homeChain), let receiveIndex else { return }
         for s in list where s.root == receiveRoot {
-            for token in [FreshTx.homeWETH, FreshTx.homeUSDC] {
-                guard let held = try? await PrivateRPC.tokenBalance(network, token: token, of: s.address), held != "0" else { continue }
+            let weth = try? await PrivateRPC.tokenBalance(network, token: FreshTx.homeWETH, of: s.address)
+            let usdc = try? await PrivateRPC.tokenBalance(network, token: FreshTx.homeUSDC, of: s.address)
+            if PrivateAwayPending.forgets(until: s.until, now: now, weth: weth, usdc: usdc) {
+                saveWatched(watched.filter { $0.address != s.address })
+                continue
+            }
+            for (token, read) in [(FreshTx.homeWETH, weth), (FreshTx.homeUSDC, usdc)] {
+                guard let held = read, held != "0" else { continue }
                 do {
                     let fees = try await PrivateRPC.fees(network)
                     let eth = Decimal(string: try await PrivateRPC.decimal(network, "eth_getBalance", [s.address, "latest"])) ?? 0
@@ -285,29 +361,28 @@ enum PrivateSendAway {
     /// is the amount less Across's fee.
     private static func sendDollar(amount: String, to chainId: Int, payee: String, network: PrivacyNetwork,
                                    stage: @escaping @MainActor (String) -> Void) async throws -> Sent {
-        let sender: (index: UInt32, address: String, root: String)
-        var outs: [String]
+        var p = try await begin(symbol: "USDC", to: chainId, payee: payee)
+        if let done = await alreadyDeposited(p, amount: amount, network: network) { return done }
+        let sender = (index: p.index, address: p.address, root: p.root)
         // What left your private balance: the earlier send's, never `amount`.
-        var left: String? = amount
-        if let p = pending {
-            guard p.chainId == chainId, p.payee.lowercased() == payee.lowercased() else { throw Failure.earlierSend }
-            sender = (p.index, p.address, p.root)
-            outs = [p.withdrawal] + (p.gasWithdrawal.map { [$0] } ?? [])
-            left = p.amount
-            #if DEBUG
-            NSLog("privateAway| finishing an earlier dollar send | %@ | %@ units", YourAccount.short(p.address), p.amount ?? "-")
-            #endif
-        } else {
-            sender = try await RailgunPocket.senderAddress()
-            guard let first = await quoteDollar(amount: amount, to: chainId, sender: sender.address, payee: payee),
-                  FreshTx.homeWorthIt(input: amount, output: first.outputAmount, floor: "1") else {
+        let leaving = p.amount ?? amount
+        // Each leg by itself: gas that went and dollars that did not are told
+        // apart, so a retry takes out only what is missing.
+        let dollars = PrivateAwayPending.step(hash: p.withdrawal, handedAt: p.handedAt,
+                                              held: try await holding(p.handedAt) { try await PrivateRPC.tokenBalance(network, token: FreshTx.homeUSDC, of: sender.address) }, now: Date())
+        let gas = PrivateAwayPending.step(hash: p.gasWithdrawal, handedAt: p.gasHandedAt,
+                                          held: try await holding(p.gasHandedAt) { try await PrivateRPC.decimal(network, "eth_getBalance", [sender.address, "latest"]) }, now: Date())
+        if dollars == .wait || gas == .wait { throw Failure.onItsWay(p.address) }
+        if dollars == .withdraw {
+            guard let first = await quoteDollar(amount: leaving, to: chainId, sender: sender.address, payee: payee),
+                  FreshTx.homeWorthIt(input: leaving, output: first.outputAmount, floor: "1") else {
                 throw Failure.across(String(localized: "Across won't carry this amount"))
             }
+        }
+        if gas == .withdraw {
             // Its gas, half again, in your private ETH (the Railgun sender's way).
-            // **WHAT GAS DOESN'T USE STAYS AT THE SENDER:** no
-            // sweep brings leftover ETH back yet; the sender signs only the
-            // approval, Across's deposit and a refund's token transfer
-            // (`FreshSigner`), and `lookRefunds` spends that ETH on its gas.
+            // **WHAT GAS DOESN'T USE STAYS AT THE SENDER** while a refund could
+            // need it (`holds`); the leftover sweep brings it back after.
             let fees = try await PrivateRPC.fees(network)
             let up = dollarGas(maxFee: fees.maxFee)
             guard let ethPool = network.yieldPool(for: PrivateMove.eth),
@@ -316,23 +391,33 @@ enum PrivateSendAway {
                 throw Failure.across(String(localized: "Its gas needs a little private ETH"))
             }
             await stage(String(localized: "Sending from Privacy Pools…"))
-            let gasOut = try await PrivateOnEthereum.send(token: PrivateMove.eth, amount: PrivateMoney.plain(up), to: sender.address)
-            RailgunPocket.senderUsed(sender)
-            keep(Pending(index: sender.index, address: sender.address, root: sender.root, chainId: chainId, payee: payee,
-                         withdrawal: gasOut, symbol: "USDC", gasWithdrawal: nil))
-            let usdc = try await PrivateOnEthereum.send(token: FreshTx.homeUSDC, amount: amount, to: sender.address)
-            keep(Pending(index: sender.index, address: sender.address, root: sender.root, chainId: chainId, payee: payee,
-                         withdrawal: usdc, symbol: "USDC", gasWithdrawal: gasOut, amount: amount))
-            outs = [usdc, gasOut]
+            let at = Date()
+            p.gasWithdrawal = try await withdraw(PrivateMove.eth, PrivateMoney.plain(up), p, network: network) { $0.gasHandedAt = at }
+            p.gasHandedAt = at
+            keep(p)
+        }
+        if dollars == .withdraw {
+            await stage(String(localized: "Sending from Privacy Pools…"))
+            let at = Date()
+            p.withdrawal = try await withdraw(FreshTx.homeUSDC, leaving, p, network: network) { $0.amount = leaving; $0.handedAt = at }
+            p.amount = leaving
+            p.handedAt = at
+            keep(p)
             #if DEBUG
-            NSLog("privateAway| dollar withdrawn to sender | %@ | %@ USDC units + %@ wei gas", YourAccount.short(sender.address),
-                  amount, PrivateMoney.plain(up))
+            NSLog("privateAway| dollar withdrawn to sender | %@ | %@ USDC units", YourAccount.short(sender.address), leaving)
             #endif
         }
         await stage(String(localized: "Waiting for Ethereum…"))
-        for out in outs { guard try await FreshSigner.landed(out, on: network, seconds: 600) else { throw Failure.onItsWay(out) } }
+        if let out = p.gasWithdrawal, !out.isEmpty {
+            guard try await arrived(out, network, reverted: { p.gasWithdrawal = nil; p.gasHandedAt = nil; keep(p) }) else { throw Failure.onItsWay(out) }
+        }
+        if !p.withdrawal.isEmpty {
+            guard try await arrived(p.withdrawal, network, reverted: { p.withdrawal = ""; p.handedAt = nil; p.amount = nil; keep(p) }) else {
+                throw Failure.onItsWay(p.withdrawal)
+            }
+        }
         let node = network.rpcUrl, name = network.name
-        let held = try await PrivateRPC.tokenBalance(network, token: FreshTx.homeUSDC, of: sender.address)
+        let held = PrivateAwayPending.capped(try await PrivateRPC.tokenBalance(network, token: FreshTx.homeUSDC, of: sender.address), at: p.amount)
         guard held != "0" else { throw Failure.across(String(localized: "Across didn't answer. Your USDC waits at a one-time address.")) }
         let fees = try await PrivateRPC.fees(network)
         // The approval, unless the SpokePool may already take it.
@@ -368,13 +453,15 @@ enum PrivateSendAway {
         await stage(String(localized: "Moving it with Across…"))
         let hash = try await FreshSigner.sendDollar(chainId: FreshTx.homeChain, node: node, name: name, to: FreshTx.awaySpoke, data: data,
                                                     index: sender.index, root: sender.root, from: sender.address,
-                                                    gas: dollarDepositGas, tip: fees.tip, maxFee: fees.maxFee) { _, _ in
-            keep(nil)
+                                                    gas: dollarDepositGas, tip: fees.tip, maxFee: fees.maxFee) { signed, _ in
+            p.deposit = signed
+            keep(p)
             watch(sender, until: quote.fillDeadline)
         }
+        finished(p)
         #if DEBUG
         NSLog("privateAway| dollar sent | %@ | to %@ on %d", hash, YourAccount.short(payee), chainId)
         #endif
-        return Sent(hash: hash, symbol: "USDC", amount: left ?? held)
+        return Sent(hash: hash, symbol: "USDC", amount: p.amount ?? held)
     }
 }
