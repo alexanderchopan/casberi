@@ -1323,18 +1323,19 @@ struct LibrarySearch: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// A hit's name over its line, the line in `DSFeedRow`'s grey.
+    /// A hit's name over its line, the line in `DSFeedRow`'s grey. A long one
+    /// wraps at every text size: the row has a floor, not a height.
     private func hitWords(_ hit: Hit, line: String, words: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(Self.marked(hit.name, words))
                 .dsText(.body20)
                 .foregroundStyle(DS.textPrimary)
-                .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                .lineLimit(3)
             if !line.isEmpty {
                 Text(Self.marked(line, words))
                     .dsText(.subhead15)
                     .foregroundStyle(DS.textSecondary)
-                    .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                    .lineLimit(2)
             }
         }
     }
