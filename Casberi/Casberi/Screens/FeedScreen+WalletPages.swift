@@ -111,7 +111,7 @@ extension FeedScreen {
         Text(verbatim: figure)
             .dsText(style)
             .monospacedDigit()
-            .foregroundStyle(tone)
+            .cardInked(tone)
             .lineLimit(1)
             // Money is never cut (the page pass, 2026-12-09: "ETH $…" at the
             // largest text): the figure keeps its width and the name beside

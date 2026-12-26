@@ -1115,10 +1115,10 @@ struct WalletLedgerWords: View {
     }
 
     private var nameText: some View {
-        Text(verbatim: name).dsText(style).foregroundStyle(nameInk).lineLimit(1).minimumScaleFactor(0.7)
+        Text(verbatim: name).dsText(style).cardInked(nameInk).lineLimit(1).minimumScaleFactor(0.7)
     }
 
     private func factText(_ fact: String) -> some View {
-        Text(verbatim: fact).dsText(.label15).foregroundStyle(factInk)
+        Text(verbatim: fact).dsText(.label15).cardInked(factInk)
     }
 }

@@ -688,7 +688,6 @@ struct ReceiveReveal<Content: View>: View {
     var body: some View {
         ReceiveRevealLayout(shown: shown) { content() }
             .clipped()
-            .opacity(shown)
             .allowsHitTesting(shown > 0.5)
             .accessibilityHidden(shown < 0.5)
     }

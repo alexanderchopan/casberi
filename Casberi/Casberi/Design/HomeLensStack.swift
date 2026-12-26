@@ -110,7 +110,7 @@ struct HomeLensRide: ViewModifier {
     @MainActor private static var picks = 0.0
 
     /// A pick is under way: nothing on the card moves by itself.
-    @MainActor private static var riding = false
+    @MainActor private(set) static var riding = false
 
     @MainActor static func leave(from front: HoldingsLens, to one: HoldingsLens) {
         rise = CGFloat(2 - HomeLensStack.slot(one, front: front)) * HomeLensStack.peek

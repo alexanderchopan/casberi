@@ -68,6 +68,7 @@ extension FeedScreen {
             Group {
                 if merged {
                     homeMoneyWidget()
+                        .modifier(HomeRowGrows())
                         .listRowInsets(.init(top: 0, leading: HomeSlipPaper.margin,
                                              bottom: HomeThread.gap, trailing: HomeSlipPaper.margin))
                 } else {
@@ -1777,4 +1778,38 @@ enum HomeWidgetShape {
     /// The section bubble's corner (2026-12-24): it was a third value, 24,
     /// between the card's 28 and the list's 22.
     static let corner: CGFloat = DSBubble.radius
+}
+
+/// **THE CARD AND THE THREAD UNDER IT MOVE AS ONE.** A `List` gives a row its
+/// new height in one frame, whatever the animation: a place opening dropped
+/// the whole card by half of what it grew, and one shutting had the thread
+/// snap up over the cards. The row's height is walked here a frame at a time,
+/// so the list lays out each step, the card holds its top and the thread
+/// slides under it.
+struct HomeRowGrows: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var tall: CGFloat?
+
+    func body(content: Content) -> some View {
+        content
+            .fixedSize(horizontal: false, vertical: true)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { now in
+                // The first height is taken as it is: nothing grows at launch.
+                guard tall != nil, !reduceMotion else { tall = now; return }
+                withAnimation(HomeLensRide.riding ? DS.Motion.slip : DS.Motion.standard) { tall = now }
+            }
+            .modifier(HomeRowHeight(tall: tall))
+    }
+}
+
+private struct HomeRowHeight: ViewModifier, Animatable {
+    var tall: CGFloat?
+    var animatableData: CGFloat {
+        get { tall ?? 0 }
+        set { if tall != nil { tall = newValue } }
+    }
+
+    func body(content: Content) -> some View {
+        content.frame(height: tall, alignment: .top)
+    }
 }

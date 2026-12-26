@@ -578,8 +578,10 @@ def body(name):
     m = re.search(r"func " + name + r"\(.*?\n    }\n", src, re.S)
     return m.group(0) if m else ""
 rows, extras = body("homeAllRows"), body("homeHoldingExtras")
-order = [rows.find(k) for k in ("HomeLinkedLine(", "homeTokenRow(asset", "under $10", " more\")", "ForEach(extras)", "\"Less\"")]
+order = [rows.find(k) for k in ("HomeLinkedLine(", "homeTokenRows(drawn.prefix(shown)", "if fold.more {\n            //", "drawn.count).dropFirst(shown)", "under $10", "ForEach(extras)", "\"Less\"")]
 ok = all(i >= 0 for i in order) and order == sorted(order)
+# Shut, one line stands for the rest.
+ok = ok and " more\")" in rows
 order = [extras.find(k) for k in ("WalletSection.positions.label", "WalletSection.nfts.label", "Savings goal")]
 ok = ok and all(i >= 0 for i in order) and order == sorted(order)
 ok = ok and "openPlace = openPlace == id ? nil : id" in src and "openToken = openToken == id ? nil : id" in src and "chrome.walletScope =" not in src.replace(body("homeOpenLinked"), "")

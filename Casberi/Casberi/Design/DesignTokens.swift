@@ -1090,6 +1090,8 @@ enum DS {
         /// chip, a veil lifting, a row's mark crossing over, a thing leaving
         /// ahead of the next, a level following a live reading.
         static let swap = Animation.easeOut(duration: 0.2)
+        /// One frame: what is replaced where it stood.
+        static let gone = Animation.linear(duration: 0.01)
         /// A glyph swelling and settling to say it is there (Home's + hint).
         static let pulse = Animation.easeInOut(duration: 0.45)
         /// Something waiting, breathing until it is done. Repeats; stop it
@@ -1177,6 +1179,7 @@ private struct RowPressBody<Label: View>: View {
     @Environment(\.feedSectionPanelFilled) private var filled
     @Environment(\.rowPressReach) private var reach
     @Environment(\.rowPressGlows) private var glows
+    @Environment(\.cardInk) private var glowInk
     /// Lit from the touch, and for a moment after a quick tap lifts.
     @State private var lit = false
 
@@ -1192,7 +1195,7 @@ private struct RowPressBody<Label: View>: View {
         label
             .background {
                 RoundedRectangle(cornerRadius: DS.Space.s4, style: .continuous)
-                    .fill(DSBubble.lifted)
+                    .fill(glowInk?.opacity(0.12) ?? DSBubble.lifted)
                     .padding(.horizontal, -DS.Space.s2)
                     .opacity(lit ? 1 : 0)
             }
@@ -1230,4 +1233,27 @@ extension EnvironmentValues {
     @Entry var rowPressReach: CGFloat = 0
     /// A press lights the whole of what it is on (Home's cards and doors).
     @Entry var rowPressGlows = false
+    /// The one ink on a card filled with a brand's colour, which `cardInk`
+    /// words and a press there take; nil on the app's own surfaces.
+    @Entry var cardInk: Color?
+}
+
+/// **WORDS ON A BRAND'S COLOUR TAKE THE CARD'S INK.** The app's grey, amber
+/// and red are tuned for its own surfaces: on Railgun's grey the grey words
+/// read at 2.3:1, on Tacit's orange at 3.7. There the quiet words are the
+/// card's ink at 80% (4.5:1 or better on all five) and the rest its whole ink.
+private struct CardInked: ViewModifier {
+    let ink: Color
+    @Environment(\.self) private var here
+
+    func body(content: Content) -> some View {
+        content.foregroundStyle(here.cardInk.map { card in
+            ink.resolve(in: here) == DS.textSecondary.resolve(in: here) ? card.opacity(0.8) : card
+        } ?? ink)
+    }
+}
+
+extension View {
+    /// `ink`, or on a brand's card the ink that reads there.
+    func cardInked(_ ink: Color) -> some View { modifier(CardInked(ink: ink)) }
 }
