@@ -233,7 +233,7 @@ struct YouFace: View {
 struct BackDoorGlyph: View {
     var body: some View {
         Image(systemName: "chevron.backward")
-            .dsGlyph(.title, weight: .semibold)
+            .dsGlyph(.body, weight: .bold)
             .foregroundStyle(DS.textPrimary)
             .accessibilityHidden(true)
     }

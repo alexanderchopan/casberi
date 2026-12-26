@@ -46,15 +46,11 @@ private struct SheetBackDoor: View {
     let action: () -> Void
 
     var body: some View {
-        let size = DSDock.agentSize(minimized: false)
         Button {
             DSHaptic.tap()
             action()
         } label: {
-            BackDoorGlyph()
-                .frame(width: size, height: size)
-                .dsGlassDoor(nil)
-                .dsTapTarget(Circle())
+            FootDisc(glyph: FootDisc.back)
                 .dsHover()
         }
         .buttonStyle(PressSpring())

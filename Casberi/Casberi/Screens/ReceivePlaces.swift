@@ -330,7 +330,7 @@ struct ReceivePlaces: View {
                     .fixedSize()
                     .padding(.horizontal, DS.Space.s3)
                     .frame(minHeight: HomePlaceBand.chip)
-                    .background(DS.textPrimary.opacity(0.12), in: DSBubble.list(12))
+                    .keyInside()
                     .padding(.leading, DS.Space.s2)
             }
             .padding(.horizontal, DSThreadBubble.padH)
@@ -338,7 +338,7 @@ struct ReceivePlaces: View {
             .background(DSBubble.lifted, in: DSBubble.says(yours: true))
             .contentShape(Rectangle())
         }
-        .buttonStyle(PressSpring())
+        .buttonStyle(PressKeyInside())
         .accessibilityLabel(Text("Copy the \("Safe") address"))
         .accessibilityValue(Text(verbatim: networkNames))
         .contextMenu {

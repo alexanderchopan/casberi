@@ -273,7 +273,9 @@ Make private and Bridge live inside those pages.
   then a receipt that says both sides large. Hold to send; Face ID is asked at
   the hold. From always leads To. Send and Swap open on From before anything
   is read, so Home, Move and Send hold the same cards in the same place: one
-  wallet, whichever page you are on. A side with one answer (Tacit's TAC) is not
+  wallet, whichever page you are on. So no page of Move has a big name over it:
+  the key you pressed named it and the hold says it, and the slip carries it
+  small. A side with one answer (Tacit's TAC) is not
   drawn as a choice. From is a pick, never a search: what you hold, Private's
   places first, then Public's networks (Send, Swap and Buy's Pay with alike);
   To is the one search (2026-12-07).
@@ -282,7 +284,7 @@ Make private and Bridge live inside those pages.
   tell the places apart. Five doors open one page: Make private on Move's
   Public pocket (the money it acts on), on a token's page and its long press,
   a reply under Home's balance when public money arrives, and the pockets
-  themselves (below). Every page it opens keeps the title "Make private".
+  themselves (below). Every slip it ends in is titled "Make private".
   The page leads with your Private pocket, shut: its name and total;
   under it Casberi asks what you want to make private, and your tap on a
   public token is your answer (the doors that know the token answer it for
@@ -603,9 +605,14 @@ Make private and Bridge live inside those pages.
   amount to four figures as Home does.
 - **Round-ups:** every buy, send and swap rounds up to the next $1 or $5, as
   picked; the change is saved, earns, and moves into your private balance at
-  about $10. On Base the send or USDC swap that reaches it moves it, its own
+  about $10. On Base the send or USDC swap that reaches it starts the move, its own
   change included, and the count starts again at 0; from another network the
-  change is still crossing, so the next transaction moves it. A Buy carries
+  change is still crossing, so the next transaction moves it. The payment lands
+  first and the move follows by itself, under the same Face ID (2026-12-26:
+  opening Privacy Pools takes up to a minute, and inside the payment's ten
+  seconds it was given up every time). Where Base asks for your co-signer it
+  still goes with the payment. Across may take up to 10% of a move: its fee is
+  Ethereum's gas, so 5% stopped a $10 move about one day in three. A Buy carries
   nothing: its change goes with the next one (2026-12-14).
   A send of ETH or a token rounds up its dollar value; like a swap of ETH, its
   change goes with the next dollar send or swap (2026-12-19).

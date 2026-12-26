@@ -486,13 +486,7 @@ struct HomeAddChat: View {
                 DSHaptic.selection()
                 close()
             } label: {
-                Image(systemName: "xmark")
-                    // Move's ✕ weight (2026-12-24): one close, one weight.
-                    .dsGlyph(.body, weight: .bold)
-                    .foregroundStyle(DS.textPrimary)
-                    .frame(width: seat.side, height: seat.side)
-                    .dsGlass(cornerRadius: seat.side / 2, tint: PlaceTabBar.lens)
-                    .dsTapTarget(Circle())
+                FootDisc(glyph: "xmark", side: seat.side)
             }
             .buttonStyle(PressSpring())
             .accessibilityLabel(Text("Close"))
@@ -505,12 +499,7 @@ struct HomeAddChat: View {
                     DSHaptic.selection()
                     stepBack()
                 } label: {
-                    Image(systemName: "chevron.left")
-                        .dsGlyph(.body, weight: .bold)
-                        .foregroundStyle(DS.textPrimary)
-                        .frame(width: seat.side, height: seat.side)
-                        .dsGlass(cornerRadius: seat.side / 2, tint: PlaceTabBar.lens)
-                        .dsTapTarget(Circle())
+                    FootDisc(glyph: FootDisc.back, side: seat.side)
                 }
                 .buttonStyle(PressSpring())
                 .accessibilityLabel(Text("Back"))
@@ -767,6 +756,7 @@ struct HomeAddChat: View {
                 talk
             }
         }
+        .environment(\.threadPlates, true)
         .transition(arrives)
         // Every page swipes right to the one it came from.
         .simultaneousGesture(DragGesture(minimumDistance: 30, coordinateSpace: .global).onEnded { drag in
@@ -1606,7 +1596,7 @@ struct HomeAddChat: View {
             .modifier(HomeAddFlies(item: flies, flight: flight, source: stage != .menu))
     }
 
-    /// A choice not yet made: a raised pill, so it reads as a button.
+    /// A choice not yet made: a key, so it reads as a button.
     private func reply(_ words: String, act: @escaping () -> Void) -> some View {
         HomeAddReply(words: words, act: act)
     }
@@ -1691,7 +1681,7 @@ struct HomeAddReply: View {
                 .padding(.horizontal, DSThreadBubble.padH)
                 .padding(.vertical, DSThreadBubble.padV)
         }
-        .buttonStyle(PressPill())
+        .buttonStyle(PressKey())
         .padding(.leading, DS.Space.s8)
         .frame(maxWidth: .infinity, alignment: .trailing)
     }
@@ -1790,6 +1780,7 @@ private struct HomeAddAccounts: View {
             VStack(alignment: .leading, spacing: 0) {
                 head
                 LinkList(names: names) { name in pick(name) }
+                    .threadPlate(bleed: DS.Space.s4)
                 .padding(.horizontal, DS.Space.s4 + DSTrayFew.inset)
             }
             .padding(.bottom, DS.Space.trayFoot)
@@ -1830,6 +1821,25 @@ private struct HomeAddCoSigner: View {
             }
         }
         .onAppear { focused = true }
+    }
+}
+
+/// **ONE DISC AT EVERY FOOT.** The + thread's close and back, and back on
+/// Move's forms, which drew a bare arrow where every other page has a button.
+struct FootDisc: View {
+    static let back = "chevron.backward"
+    let glyph: String
+    var side: CGFloat = HomePlusGlyph.side
+    var ink: Color = DS.textPrimary
+
+    var body: some View {
+        Image(systemName: glyph)
+            // Move's ✕ weight: one close, one weight.
+            .dsGlyph(.body, weight: .bold)
+            .foregroundStyle(ink)
+            .frame(width: side, height: side)
+            .dsGlass(cornerRadius: side / 2, tint: PlaceTabBar.lens)
+            .dsTapTarget(Circle())
     }
 }
 

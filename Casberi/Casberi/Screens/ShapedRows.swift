@@ -1464,17 +1464,17 @@ struct ApprovalCard: View {
                 Button(action: onApprove) {
                     Text("Approve").dsText(.label15).foregroundStyle(.black)
                         .padding(.horizontal, DS.Space.s4).frame(minHeight: 32)
-                        .background(DS.confirm, in: Capsule(style: .continuous))
-                        .dsTapTarget(Capsule(style: .continuous))
+                        .keyInside(fill: DS.confirm)
+                        .dsTapTarget()
                 }
-                .buttonStyle(PressSpring())
+                .buttonStyle(PressKeyInside())
                 Button(action: onDeny) {
                     Text("Deny").dsText(.label15).foregroundStyle(DS.textPrimary)
                         .padding(.horizontal, DS.Space.s4).frame(minHeight: 32)
-                        .background(DS.fillFaint, in: Capsule(style: .continuous))
-                        .dsTapTarget(Capsule(style: .continuous))
+                        .keyInside()
+                        .dsTapTarget()
                 }
-                .buttonStyle(PressSpring())
+                .buttonStyle(PressKeyInside())
             }
             .padding(.top, DS.Space.s1)
         }

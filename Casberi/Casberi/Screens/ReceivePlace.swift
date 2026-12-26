@@ -412,7 +412,7 @@ struct ReceiveWithoutAccount: View {
                 .padding(.top, DS.Space.s2)
             }
             .padding(.horizontal, MoveSentence.sideInset(inTray))
-            .padding(.top, inTray ? DS.Space.s2 : DS.Space.s6)
+            .padding(.top, inTray ? MoveDeck.slipAir : DS.Space.s6)
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
         .scrollContentBackground(.hidden)

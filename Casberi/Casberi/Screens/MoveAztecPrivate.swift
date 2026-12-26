@@ -1490,10 +1490,10 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             .dsText(.body20)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
+            .movePaste(typed.isEmpty, ink: DS.aztecInk) { take(UIPasteboard.general.string ?? "") }
             .moveFieldBar()
             .padding(.vertical, DS.Space.s1)
             .onSubmit { take(typed) }
-        MovePasteRow(ink: DS.aztecInk) { take(UIPasteboard.general.string ?? "") }
     }
 
     private struct Suggestion { let name: String; let line: String; let address: String }

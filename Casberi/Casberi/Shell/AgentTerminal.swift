@@ -62,11 +62,11 @@ struct AgentWideKey: View {
                    maxWidth: compact ? nil : .infinity)
             .frame(width: compact ? height : nil,
                    height: height)
-            .background(wash, in: shape)
+            .background { if compact { Circle().fill(wash) } }
             .contentShape(shape)
             .dsHover()
         }
-        .buttonStyle(PressSpring())
+        .buttonStyle(WideKeyPress(disc: compact, fill: wash))
         .accessibilityLabel(title ?? spoken ?? (glyph.map { _ in String(localized: "Record a voice note") } ?? ""))
     }
 
@@ -74,7 +74,7 @@ struct AgentWideKey: View {
     static let slimSide: CGFloat = 56
 
     private var shape: AnyShape {
-        compact ? AnyShape(Circle()) : AnyShape(Capsule(style: .continuous))
+        compact ? AnyShape(Circle()) : AnyShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
     }
 
     private var ink: Color {
@@ -92,6 +92,16 @@ struct AgentWideKey: View {
         case .tint:         return DS.pickInk
         case .ink, .quiet:  return DS.surfaceRaised
         }
+    }
+}
+
+/// A wide one is a key, as every verb is; a round one dips, as every disc does.
+private struct WideKeyPress: ButtonStyle {
+    let disc: Bool
+    let fill: Color
+    func makeBody(configuration: Configuration) -> some View {
+        if disc { PressSpring().makeBody(configuration: configuration) }
+        else { PressKey(fill: fill).makeBody(configuration: configuration) }
     }
 }
 

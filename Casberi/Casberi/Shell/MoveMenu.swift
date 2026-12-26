@@ -320,9 +320,6 @@ struct MoveKey: View {
                 .fixedSize()
                 .padding(.horizontal, DS.Space.s1)
                 .frame(maxWidth: .infinity, minHeight: height)
-                // Whole tiles: a reply's square corner read as a tile cut off.
-                .background(DS.textPrimary.opacity(0.12), in: RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
-                .contentShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
         }
         .buttonStyle(PressKey())
     }

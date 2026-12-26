@@ -41,6 +41,11 @@ extension View {
             .cardEdge(RoundedRectangle(cornerRadius: HomeWidgetShape.corner, style: .continuous))
     }
 
+    /// A + thread's rows on Settings' plate; nothing anywhere else, where a
+    /// tray's rows stand bare. `bleed` is how far the plate runs out past
+    /// rows that bring no margin of their own.
+    func threadPlate(bleed: CGFloat = 0) -> some View { modifier(ThreadPlate(bleed: bleed)) }
+
     /// One line of a Settings plate.
     func settingsLine() -> some View {
         // A bubble's own inset, so a plate's words start where the question
@@ -48,6 +53,32 @@ extension View {
         padding(.horizontal, DSThreadBubble.padH)
             .frame(maxWidth: .infinity, minHeight: HomeHoldingPitch.line, alignment: .leading)
             .contentShape(Rectangle())
+    }
+}
+
+extension EnvironmentValues {
+    /// Standing in a + thread, where every list is on a plate.
+    @Entry var threadPlates = false
+}
+
+/// **EVERY LIST IN THE + STANDS ON ONE PLATE.** Contacts and Settings did,
+/// and Watchlist, Subscriptions, Linked accounts and Followed wallets ran
+/// straight down the black, so one menu opened onto two kinds of page.
+struct ThreadPlate: ViewModifier {
+    let bleed: CGFloat
+    @Environment(\.threadPlates) private var on
+
+    func body(content: Content) -> some View {
+        if on {
+            let shape = RoundedRectangle(cornerRadius: HomeWidgetShape.corner, style: .continuous)
+            VStack(alignment: .leading, spacing: 0) { content }
+                .padding(.vertical, DS.Space.s2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background { shape.fill(HomeSlipPaper.fill).cardEdge(shape).padding(.horizontal, -bleed) }
+                .padding(.bottom, DS.Space.s2)
+        } else {
+            content
+        }
     }
 }
 

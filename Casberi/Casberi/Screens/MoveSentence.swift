@@ -731,7 +731,7 @@ struct MoveSentence: View, Equatable {
     /// send when it could not go with this one, and a move into your private
     /// balance. nil when there is nothing to say.
     static func roundUpWords(_ step: RoundUpsPot.Step, setAside: Bool, pot: String, target: String, moved: String?,
-                             crossed: String? = nil, stayed: String? = nil) -> String? {
+                             crossed: String? = nil, stayed: String? = nil, moving: String? = nil) -> String? {
         var parts: [String] = []
         if step.change != "0" {
             let change = money(RoundUpsPot.dollars(step.change))
@@ -744,6 +744,9 @@ struct MoveSentence: View, Equatable {
             parts.append(String(localized: "\(money(RoundUpsPot.dollars(moved))) of Round-ups moved to Privacy Pools"))
         } else if let crossed {
             parts.append(String(localized: "\(money(RoundUpsPot.dollars(crossed))) of Round-ups is on its way. Finish it in Needs you"))
+        } else if let moving {
+            // It goes now that the payment has: on its way, never said as done.
+            parts.append(String(localized: "Moves \(money(RoundUpsPot.dollars(moving))) of Round-ups to Privacy Pools"))
         } else if let stayed {
             parts.append(stayed == RoundUpsPot.waitsForBase ? stayed : String(localized: "Round-ups did not move. \(stayed)"))
         }
@@ -2068,7 +2071,7 @@ struct MoveSentence: View, Equatable {
                     }
                 }
                 .padding(.horizontal, Self.sideInset(inTray))
-                .padding(.top, inTray ? DS.Space.s2 : DS.Space.s6)
+                .padding(.top, inTray ? MoveDeck.slipAir : DS.Space.s6)
                 .padding(.bottom, DS.Space.s4)
                 .frame(maxWidth: .infinity, alignment: .topLeading)
                 .id("movePage")
@@ -3086,8 +3089,8 @@ struct MoveSentence: View, Equatable {
         // wears the chevron.
         HStack(spacing: DS.Space.s2) {
             Self.receiveLabel(name, lines: sub.map { $0.components(separatedBy: "\n") } ?? [])
-            Image(systemName: "chevron.right").dsGlyph(.body, weight: .semibold)
-                .foregroundStyle(DS.textTertiary)
+            Image(systemName: "chevron.right").dsGlyph(.tick, weight: .bold)
+                .foregroundStyle(DS.textSecondary)
                 .frame(width: DS.Hit.min, height: DS.Hit.min, alignment: .trailing)
                 .accessibilityHidden(true)
         }
@@ -5464,7 +5467,7 @@ struct MoveSentence: View, Equatable {
 
     /// Everything under the sentence, down to the edge (or the keys).
     private func choicesRoom(_ room: CGFloat) -> CGFloat {
-        max(140, room - sentenceHeight - DS.Space.s4 - (inTray ? DS.Space.s2 : DS.Space.s6))
+        max(140, room - sentenceHeight - DS.Space.s4 - (inTray ? MoveDeck.slipAir : DS.Space.s6))
     }
 
     /// The rows' own height, so a short list draws a short box.
@@ -5502,7 +5505,7 @@ struct MoveSentence: View, Equatable {
             ScrollView {
                 rows()
                     .padding(.horizontal, cardsOpen || cardsInTo ? MovePlaceCards.out : 0)
-                    .padding(.top, cardsOpen ? 0 : DS.Space.s2)
+                    .padding(.top, cardsOpen || (cardsInTo && to.isEmpty) ? 0 : DS.Space.s2)
                     .padding(.bottom, DS.Space.s2)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
@@ -7058,8 +7061,7 @@ struct MoveSentence: View, Equatable {
         .padding(.top, DS.Space.s1)
     }
 
-    /// Send's To holds cards among its rows: as wide as they are, and no
-    /// higher, since Paste stands over them.
+    /// Send's To holds cards among its rows: as wide as they are.
     private var cardsInTo: Bool { verb == .send && deckOpen == .to }
 
     /// Send's From, both of Swap's lists and what pays on Buy: Home's cards.
@@ -7461,9 +7463,6 @@ struct MoveSentence: View, Equatable {
             // the last send whole and up to two more, so paying someone you
             // have paid needs no typing for more than the last one.
             let recentShown = atRest ? Array(recent.prefix(againShows ? 2 : 3)) : recent
-            // **PASTE LEADS, UNDER THE FIELD (Move review, 2026-12-09):** last
-            // in the list it read as one more address you follow.
-            if atRest { pasteRow { to = $0; pastedTo = true } }
             // **A PRIVATE ADDRESS:** a Railgun address pasted in
             // To is someone's private balance: the send stays inside Railgun,
             // and nothing public names either side or the amount.
@@ -7601,8 +7600,9 @@ struct MoveSentence: View, Equatable {
                 : []
             if !cards.isEmpty || publicShown {
                 MovePlaceCards(places: cards.sorted { $0.usd > $1.usd }.map(\.place) + safe)
-                    // Clear of Paste, which is no group's.
-                    .padding(.top, DS.Space.s3)
+                    // First on the page they stand where From's do; under
+                    // Again, or what a search found, clear of it.
+                    .padding(.top, atRest && !againShows && TacitOut.again == nil ? 0 : DS.Space.s3)
                     .containerValue(\.bubbleLoose, true)
             }
             // **THE PAYMENT APPS AFTER YOUR OWN PLACES (Move review,
@@ -7912,14 +7912,16 @@ struct MoveSentence: View, Equatable {
     }
 
     private func pasteRow(_ put: @escaping (String) -> Void) -> some View {
-        MovePasteRow {
-            guard let text = UIPasteboard.general.string?.trimmingCharacters(in: .whitespacesAndNewlines),
-                  !text.isEmpty else {
-                say(String(localized: "Nothing to paste"))
-                return
-            }
-            put(text)
+        MovePasteRow { paste(put) }
+    }
+
+    private func paste(_ put: (String) -> Void) {
+        guard let text = UIPasteboard.general.string?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !text.isEmpty else {
+            say(String(localized: "Nothing to paste"))
+            return
         }
+        put(text)
     }
 
     private func pick(_ change: () -> Void) {
@@ -8536,18 +8538,11 @@ struct MoveSentence: View, Equatable {
                 }, disabled: stage != nil)
             } else if receipt == nil {
                 // Done, the paper says how it ended (its stamp, or its head).
-                Text(verbatim: pageTitle(verb))
-                    .dsText(.heading34)
-                    .foregroundStyle(DS.textPrimary)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
-                    .accessibilityAddTraits(.isHeader)
-                    .moveGrowTitle()
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                MoveDeckName(title: pageTitle(verb))
             }
             VStack(alignment: .leading, spacing: 0) {
             receiptLines
-                .padding(.top, paperOn ? DS.Space.s3 : MoveReceipt.gap)
+                .padding(.top, paperOn ? DS.Space.s3 : 0)
                 .onPreferenceChange(MoveChipLinesKey.self) { chipLinesShown = $0 }
             // What the open line asks, down to the foot; a list runs under
             // the foot and fades there.
@@ -8601,7 +8596,7 @@ struct MoveSentence: View, Equatable {
         .scaleEffect(folding ? 0.3 : 1, anchor: .bottom)
         .opacity(folding ? 0 : 1)
         .padding(.horizontal, Self.sideInset(inTray))
-        .padding(.top, inTray ? DS.Space.s2 : DS.Space.s6)
+        .padding(.top, !inTray ? DS.Space.s6 : paperOn ? MoveDeck.slipAir : MoveDeck.topAir)
         .modifier(MoveFootClearance(inTray: inTray, intoBody: true))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(alignment: .top) {
@@ -9430,6 +9425,7 @@ struct MoveSentence: View, Equatable {
                     .dsText(rung)
                     .foregroundStyle(DS.textPrimary)
             }
+            .movePaste(to.isEmpty && peerApp == nil) { paste { to = $0; pastedTo = true } }
             }
         } else {
             let prompt = which == .buy ? String(localized: "Search or paste an address") : String(localized: "Search")
@@ -10751,10 +10747,12 @@ struct MoveSentence: View, Equatable {
             let keeps = MoveKeepsGoing("Move")
             defer { keeps.end() }
             // Done either way: a Face ID still up for a send that already
-            // ended is taken down, and a passed one signs nothing more.
+            // ended is taken down, and a passed one signs nothing more, but
+            // for Round-ups' own move, which lets go of it when it is done.
+            var roundUpsFollow = false
             defer {
                 if faceIDSend == thisSend { faceIDPassed = false; faceIDSend = nil }
-                unlock?.context.invalidate()
+                if !roundUpsFollow { unlock?.context.invalidate() }
             }
             do {
                 let result = try await run.go(unlock: unlock, tripLog: tripLog, context: context,
@@ -10775,6 +10773,7 @@ struct MoveSentence: View, Equatable {
                                 }
                                 if s == .cosigning { await away.settled() }
                             }
+                roundUpsFollow = result.roundUps?.moving != nil
                 let done = result.done, followed = result.followed
                 let sent = done.sent
                 stage = nil
@@ -10796,7 +10795,7 @@ struct MoveSentence: View, Equatable {
                 if sweeping { made = Self.swept(made, count: batch.count) }
                 // What Round-ups did, said on the receipt it rode.
                 if case .landed = sent.outcome, let did = result.roundUps,
-                   let said = Self.roundUpWords(did.step, setAside: did.setAside, pot: RoundUpsPot.pot, target: moveTarget, moved: did.moved, crossed: did.crossed, stayed: did.stayed) {
+                   let said = Self.roundUpWords(did.step, setAside: did.setAside, pot: RoundUpsPot.pot, target: moveTarget, moved: did.moved, crossed: did.crossed, stayed: did.stayed, moving: did.moving) {
                     made.detail = [made.detail, said].filter { !$0.isEmpty }.joined(separator: " · ")
                 }
                 // A first send to an address with no name offers one.

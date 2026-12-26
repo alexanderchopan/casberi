@@ -1717,7 +1717,7 @@ extension FeedScreen {
                     Text(verbatim: figure).dsText(.label15).monospacedDigit().lineLimit(1)
                 }
                 Image(systemName: "chevron.right")
-                    .dsGlyph(.caption, weight: .semibold)
+                    .dsGlyph(.tick, weight: .bold)
                     .rotationEffect(.degrees(open ? 90 : 0))
                     .accessibilityHidden(true)
                 if steady { Spacer(minLength: 0) }

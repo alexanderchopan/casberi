@@ -1966,11 +1966,11 @@ struct MoveRailgunSentence<Head: View>: View {
             .dsText(.body20)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
+            .movePaste(typedNext.isEmpty, ink: DS.moveInk) { takeNext(UIPasteboard.general.string ?? "") }
             .moveFieldBar()
             .padding(.vertical, DS.Space.s1)
             .onSubmit { takeNext(typedNext) }
             .onChange(of: typedNext) { nextRefused = false }
-        MovePasteRow(ink: DS.moveInk) { takeNext(UIPasteboard.general.string ?? "") }
     }
 
     /// Typed and submitted, or pasted, and not a 0zk.

@@ -66,18 +66,21 @@ struct WalletUnsignedSection: View {
             let others = roster.safes.filter { !$0.isYourAccount }
             VStack(alignment: .leading, spacing: 0) {
                 if !others.isEmpty { AccountSubhead(text: String(localized: "Safes you sign for")) }
-                ForEach(others) { safe in
-                    HStack(spacing: DS.Space.s2) {
-                        ReceiveMark(image: "brand-safe", side: DS.Face.row)
-                        AccountLine(label: safe.name,
-                                    value: SafeRoster.need(safe).map { String(localized: "\($0) signers") },
-                                    end: .opens, action: { onOpenSafe(safe) })
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(others) { safe in
+                        HStack(spacing: DS.Space.s2) {
+                            ReceiveMark(image: "brand-safe", side: DS.Face.row)
+                            AccountLine(label: safe.name,
+                                        value: SafeRoster.need(safe).map { String(localized: "\($0) signers") },
+                                        end: .opens, action: { onOpenSafe(safe) })
+                        }
+                    }
+                    if let onSignForAnother {
+                        AccountLine(label: String(localized: "Sign for another Safe"), end: .opens,
+                                    action: onSignForAnother)
                     }
                 }
-                if let onSignForAnother {
-                    AccountLine(label: String(localized: "Sign for another Safe"), end: .opens,
-                                action: onSignForAnother)
-                }
+                .threadPlate(bleed: DS.Space.s4)
             }
             .task(id: queueKey) { await read() }
         case .unsigned:

@@ -12,7 +12,16 @@ enum MoveDeck {
     static let listPitch: CGFloat = 48
     /// A step word's row, and the group words' row under it.
     static let stepsHeight: CGFloat = 52
-    /// A kind's word under the title (`MoveDeckKinds`): one touch's height.
+    /// **THE CARDS HOLD STILL.** Home and Move stand their cards at one
+    /// height, and Send's and Swap's lists are those same cards: a step in
+    /// from Move, or from From to To, changes the page around the cards,
+    /// never the cards. So a page has no big name of its own (the key you
+    /// pressed named it, and the hold says it), and its two sides stand
+    /// where Move's balance did.
+    static let topAir: CGFloat = 29
+    /// On the slip, which carries its name small.
+    static let slipAir: CGFloat = DS.Space.s2
+    /// A kind's word at the page's top (`MoveDeckKinds`): one touch's height.
     static let kindsHeight: CGFloat = DS.Hit.min
     /// Under the steps' track, before what the step asks (16).
     static let stepsGap: CGFloat = DS.Space.s4
@@ -35,7 +44,7 @@ enum MoveDeck {
     /// How far a list fades into the foot (user, 2026-11-19: "the rows should
     /// fade into the bottom not have a hard clip").
     static let fade: CGFloat = 32
-    /// The foot's row: the back chevron and the act's word.
+    /// The foot's row: the back disc and the act's word.
     static var footHeight: CGFloat { stepsHeight + DS.Space.s2 }
     /// **THE LAST ROW CLEARS THE FOOT (user, of 1050's Send: "the private
     /// account token is clipped", "it can't clear the screen below it", "in
@@ -334,7 +343,6 @@ struct MoveReceiptSteps: View {
 /// open line asks down to the foot, and the foot. No panel.
 struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
     let title: String
-    var titleInk: Color = DS.textPrimary
     var inTray = false
     var backDisabled = false
     /// **READY IS THE PAPER ON EVERY DECK (user, 2026-12-07, of Privacy
@@ -397,19 +405,13 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
             } else if let header {
                 header
             } else {
-                Text(verbatim: title)
-                    .dsText(.heading34)
-                    .foregroundStyle(titleInk)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
-                    .accessibilityAddTraits(.isHeader)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                MoveDeckName(title: title)
             }
             VStack(alignment: .leading, spacing: 0) {
                 lines()
                     // Stamped, it is a record: nothing on it changes the move.
                     .disabled(stamp != nil)
-                    .padding(.top, paper ? DS.Space.s3 : MoveReceipt.gap)
+                    .padding(.top, paper ? DS.Space.s3 : 0)
                     .onPreferenceChange(MoveChipLinesKey.self) { chipsAbove = $0 }
                 ZStack(alignment: .bottom) {
                     content()
@@ -452,7 +454,7 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
         .scaleEffect(folding ? 0.3 : 1, anchor: .bottom)
         .opacity(folding ? 0 : 1)
         .padding(.horizontal, MoveSentence.sideInset(inTray))
-        .padding(.top, inTray ? DS.Space.s2 : DS.Space.s6)
+        .padding(.top, !inTray ? DS.Space.s6 : paper ? MoveDeck.slipAir : MoveDeck.topAir)
         .modifier(MoveFootClearance(inTray: inTray, intoBody: true))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(alignment: .top) {
@@ -497,6 +499,30 @@ extension View {
     }
 }
 
+extension View {
+    /// **PASTE STANDS IN THE FIELD IT FILLS,** at its end while it is empty.
+    /// As a row of its own under the field it pushed what you pick from down
+    /// the page: Send's cards stood lower in To than they do in From.
+    func movePaste(_ shown: Bool, ink: Color = DS.moveInk, _ action: @escaping () -> Void) -> some View {
+        HStack(spacing: DS.Space.s2) {
+            self
+            if shown {
+                Button(action: action) {
+                    Text("Paste").dsText(.body20).foregroundStyle(ink).fixedSize()
+                        .padding(.horizontal, DS.Space.s1)
+                        // A full target, the field no taller for it.
+                        .padding(.vertical, DS.Space.s3)
+                        .contentShape(Rectangle())
+                        .padding(.vertical, -DS.Space.s3)
+                }
+                .buttonStyle(RowPress())
+                .accessibilityLabel(Text("Paste an address"))
+            }
+        }
+    }
+}
+
+/// Paste as a row, where a name found nothing and an address is the way on.
 /// **PASTE AN ADDRESS IS ONE ROW ON EVERY MOVE PAGE (user,
 /// 2026-12-07: "make sure nothing is handrolled").** Its glyph in the mark
 /// column, its words where every row's words start, in the pick's ink (an
@@ -768,11 +794,24 @@ struct MoveStageTrack: View {
     }
 }
 
-/// **ONE TITLE, ITS KINDS UNDER IT (design pass D22, owner, 2026-12-10;
-/// amends the Type title for Buy):** "Gift cards  Tokens" at the title's size
-/// stood in the title's place and read as the page's name. The verb's name
-/// is the title; its two kinds are a `heading20` switch under it at the left
-/// edge, the one you are on white, the other grey, a tap away.
+/// A Move page's name, for VoiceOver alone: the key you pressed said it, and
+/// drawn large it pushed the cards down from where Move has them.
+struct MoveDeckName: View {
+    let title: String
+
+    var body: some View {
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: 1)
+            .padding(.bottom, -1)
+            .accessibilityElement()
+            .accessibilityLabel(Text(verbatim: title))
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// **A PAGE'S TWO KINDS** lead it: a `heading20` switch at the left edge,
+/// the one you are on white, the other grey, a tap away.
 struct MoveDeckKinds: View {
     let title: String
     let kinds: [MoveKindTitle.Kind]
@@ -780,13 +819,7 @@ struct MoveDeckKinds: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: title)
-                .dsText(.heading34)
-                .foregroundStyle(DS.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .accessibilityAddTraits(.isHeader)
-                .moveGrowTitle()
+            MoveDeckName(title: title)
             HStack(spacing: DS.Space.s4) {
                 ForEach(kinds) { k in
                     Button {
@@ -1226,8 +1259,8 @@ enum MoveDone {
     }
 }
 
-/// **THE FOOT.** The back chevron at the left edge, one
-/// word at the right: nothing else, and no slab.
+/// **THE FOOT.** The back disc at the left edge, one word at the right:
+/// nothing else, and no slab.
 struct MoveDeckFoot<Word: View>: View {
     var backDisabled = false
     let back: (() -> Void)?
@@ -1247,16 +1280,13 @@ struct MoveDeckFoot<Word: View>: View {
     }
 
     private var row: some View {
-        HStack(alignment: .center, spacing: DS.Space.s4) {
+        HStack(alignment: .center, spacing: DS.Space.s2) {
             if let back {
                 Button {
                     back()
                     DSHaptic.selection()
                 } label: {
-                    Image(systemName: "chevron.left").dsGlyph(.title, weight: .bold)
-                        .foregroundStyle(backDisabled ? DS.textTertiary : DS.textPrimary)
-                        .frame(width: DS.Hit.min, height: DS.Hit.min, alignment: .leading)
-                        .contentShape(Rectangle())
+                    FootDisc(glyph: FootDisc.back, ink: backDisabled ? DS.textTertiary : DS.textPrimary)
                 }
                 .buttonStyle(PressSpring())
                 .disabled(backDisabled)
@@ -1280,14 +1310,8 @@ struct MoveAddAnotherWord: View {
     var body: some View {
         Button(action: action) {
             if compact {
-                // **THE "+" ALONE IS THE BACK CHEVRON'S SIZE (design pass
-                // D18):** a heading20 "+" stood a third of the chevron
-                // beside it; a glyph at the same rung, in a whole hit square.
-                Image(systemName: "plus")
-                    .dsGlyph(.title, weight: .bold)
-                    .foregroundStyle(DS.textSecondary)
-                    .frame(width: DS.Hit.min, height: DS.Hit.min)
-                    .contentShape(Rectangle())
+                // The "+" alone is back's own disc, as the thread's two are.
+                FootDisc(glyph: "plus")
             } else {
                 Text("+ Add another")
                     .dsText(.heading20)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Design-template audit (2026-09-13; check C 2026-09-15;
-check D 2026-09-28; check E 2026-10-17).
+check D 2026-09-28; check E 2026-10-17; check F 2026-12-26).
 
 WHY THIS EXISTS. User: "where if anywhere in the app do we have hand rolled
 things we should be using templates for" → "do all". The sweep found the
@@ -120,7 +120,6 @@ FLOW_LINE = re.compile(r"^\s*(?:\}\s*)?(?:if\b|else\b|switch\b|case\b|default\b|
 EXEMPT = {
     # ── Owned elsewhere on 2026-09-15: left untouched by check C, tightened as
     #    those sessions land.
-    "Screens/ShapedRows.swift": (2, "feed rows — being rewritten by another session"),
     "Shell/DockFolderRow.swift": (2, "the dock, a user-protected differentiator: nothing about it changes here"),
 }
 
@@ -146,6 +145,19 @@ EXEMPT_TINT = {
     "Design/DSChatBubble.swift": (1, "your message's fill, as Messages draws it: a side "
                                      "of the conversation, not a pick, a state or a verb"),
 }
+
+
+# ── F. A row's arrow drawn its own way ───────────────────────────
+ARROW_WHY = ("a row's arrow in a size of its own — one arrow says a row opens, on every page: "
+             ".dsGlyph(.tick, weight: .bold)")
+ARROW = re.compile(r'Image\(systemName:\s*"chevron\.(?:right|forward)"\)')
+ARROW_OK = re.compile(r"\s*\.dsGlyph\(\.tick,\s*weight:\s*\.bold\)")
+
+
+def arrow_lines(src: str):
+    """1-based lines of every right arrow not at the one rung."""
+    return [src.count("\n", 0, m.start()) + 1 for m in ARROW.finditer(src)
+            if not ARROW_OK.match(src, m.end())]
 
 
 def tint_lines(src: str, screens: bool):
@@ -349,6 +361,8 @@ def scan(root: Path, exempt=None, exempt_plain=None, exempt_tint=None):
                                  PRESS_WHY + (f" (allowance {allowed}: {reason})" if key in exempt_plain else "")))
         elif key in exempt_plain and len(plain) < allowed:
             notes.append(f"  note: {APP}/{key} styles {len(plain)} of its {allowed} plain — tighten the allowance")
+        for no in arrow_lines(src):
+            findings.append(("F", f"{APP}/{key}:{no}", ARROW_WHY))
         # E reads every file for a ternary, and Screens/ for any bare use.
         tints = tint_lines(src, screens=bool(rel.parts) and rel.parts[0] == "Screens")
         allowed, reason = exempt_tint.get(key, (0, ""))
@@ -455,6 +469,17 @@ def self_test() -> int:
     })
     case = not got
     print(f"  {'ok  ' if case else 'FAIL'} C stays quiet on tracks, bars, hit shapes, comments and Design/ ({got})")
+    ok &= case
+
+    # F — an arrow off its rung, in Design/ too; the one rung passes.
+    got, _ = run({
+        "Design/DSRow.swift": 'Image(systemName: "chevron.right").dsGlyph(.caption, weight: .semibold)\n',
+        "Screens/Row.swift": ('Image(systemName: "chevron.right")\n    .dsGlyph(.tick, weight: .bold)\n'
+                              'Image(systemName: "chevron.forward")\n    .dsGlyph(.tick, weight: .semibold)\n'),
+    })
+    lines = [loc.split("/")[-1] for t, loc, _ in got if t == "F"]
+    case = lines == ["DSRow.swift:1", "Row.swift:3"]
+    print(f"  {'ok  ' if case else 'FAIL'} F fires on an arrow off its rung only ({lines})")
     ok &= case
 
     # C — the ratchet, both directions.

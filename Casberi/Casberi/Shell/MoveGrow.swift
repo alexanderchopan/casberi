@@ -5,8 +5,7 @@ import UIKit
 /// continuous motion idea").** A verb on Move's screen grew nothing: its page
 /// slid up from the foot over the cards, a second place arriving. Now the
 /// tapped bubble grows to fill the screen, its grey going to the page's black
-/// and its word rising to where the page's title stands, and the page is put
-/// in under it with no slide of its own. Back runs it the other way: the page
+/// and its word fading as the page comes, and the page is put in under it with no slide of its own. Back runs it the other way: the page
 /// is taken away with no slide, and the same black shrinks back into the
 /// bubble, the word with it.
 ///
@@ -33,9 +32,6 @@ import UIKit
 
     /// Each verb's bubble on the screen, as last laid out.
     var bubbles: [MoveMenu.Verb: CGRect] = [:]
-    /// The page's title on the screen (never the sheet's own space), as last
-    /// laid out at full height.
-    @ObservationIgnored var title: CGRect?
 
     static let growTime = 0.36
     static let shrinkTime = 0.32
@@ -225,7 +221,7 @@ private struct MoveGrowCanvas: UIViewRepresentable {
                 word.bounds = CGRect(origin: .zero, size: word.image?.size ?? .zero)
             }
             isHidden = false
-            // Back from a page: the black stands full, the word on the title,
+            // Back from a page: the black stands full,
             // until the shrink is played.
             holding = phase == .shrinking && run == played
             if holding {
@@ -253,23 +249,19 @@ private struct MoveGrowCanvas: UIViewRepresentable {
         }
 
         /// The bubble (grey, its word at `heading24`) or the page (black, the
-        /// word on its title at `heading34`).
+        /// word gone, for the page has no name of its own).
         private func lay(_ verb: MoveMenu.Verb, grown: Bool) {
             let g = MoveGrow.shared
             let bubble = g.bubbles[verb].map { convert($0, from: nil) } ?? bounds
-            // A title out of sight (the page scrolled) is never aimed at.
-            let title = g.title.map { convert($0, from: nil) }
-                .flatMap { $0.minY > 0 && $0.maxY < bounds.height / 2 ? $0 : nil }
             shape.frame = grown ? bounds : bubble
             shape.backgroundColor = grown ? Self.page : Self.grey
             let start = CGPoint(x: bubble.midX, y: bubble.midY)
-            word.center = grown ? (title.map { CGPoint(x: $0.midX, y: $0.midY) } ?? start) : start
+            word.center = start
             word.transform = grown ? .identity : CGAffineTransform(scaleX: 24 / 34, y: 24 / 34)
-            // With no title to land on, the word goes as the page comes.
-            word.alpha = grown && title == nil ? 0 : 1
+            word.alpha = grown ? 0 : 1
         }
 
-        /// The verb in the title's own type, drawn once.
+        /// The verb large, drawn once and scaled down to the bubble.
         private static func image(_ text: String) -> UIImage? {
             let renderer = ImageRenderer(content:
                 Text(verbatim: text)
@@ -285,45 +277,8 @@ private struct MoveGrowCanvas: UIViewRepresentable {
 }
 
 extension View {
-    /// Where the page's title stands on the screen, for the bubble to grow to.
-    /// A sheet's `.global` is the sheet's own space, so UIKit says where.
-    func moveGrowTitle() -> some View { modifier(MoveGrowTitle()) }
-
     /// Where a verb's bubble stands, for it to grow from.
     func moveGrowBubble(_ v: MoveMenu.Verb) -> some View {
         onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { MoveGrow.shared.bubbles[v] = $0 }
-    }
-}
-
-private struct MoveGrowTitle: ViewModifier {
-    @State private var frame: CGRect = .zero
-
-    func body(content: Content) -> some View {
-        content
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame = $0 }
-            .background(MoveScreenFrame(tick: frame) { MoveGrow.shared.title = $0 })
-    }
-}
-
-/// Its own frame in the window, the screen's space: read when SwiftUI moves
-/// it, and again once a sheet's rise has settled.
-private struct MoveScreenFrame: UIViewRepresentable {
-    var tick: CGRect
-    let report: @MainActor (CGRect) -> Void
-
-    func makeUIView(context: Context) -> UIView {
-        let view = UIView()
-        view.isUserInteractionEnabled = false
-        return view
-    }
-
-    func updateUIView(_ view: UIView, context: Context) {
-        let report = report
-        for wait in [0.05, 0.7] {
-            DispatchQueue.main.asyncAfter(deadline: .now() + wait) { [weak view] in
-                guard let view, let window = view.window else { return }
-                report(view.convert(view.bounds, to: window))
-            }
-        }
     }
 }

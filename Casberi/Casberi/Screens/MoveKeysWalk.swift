@@ -379,10 +379,8 @@ struct MoveKeysWalk: View {
                     .lineLimit(1)
                     .padding(.horizontal, DS.Space.s6)
                     .frame(minHeight: MoveSentence.actHeight)
-                    .background(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous).fill(DS.fillStrong))
-                    .contentShape(Rectangle())
             }
-            .buttonStyle(PressSpring())
+            .buttonStyle(PressKey())
             .disabled(connecting)
             Button { act() } label: { MoveSentence.actCard(verb, on: verbEnabled) }
                 .buttonStyle(PressSpring())

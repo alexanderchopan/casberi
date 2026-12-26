@@ -616,9 +616,7 @@ private struct AztecBrowserBand: View {
         HStack(spacing: DS.Space.s3) {
             if model.canGoBack {
                 Button { model.goBack() } label: {
-                    Image(systemName: "chevron.backward").dsGlyph(.body)
-                        .foregroundStyle(DS.textPrimary)
-                        .frame(width: 44, height: 44)
+                    FootDisc(glyph: FootDisc.back, side: DS.Hit.min)
                 }
                 .buttonStyle(PressSpring())
                 .accessibilityLabel(Text("Back"))

@@ -152,7 +152,7 @@ struct DSReplyActs: View {
                 .padding(.horizontal, rung.h)
                 .padding(.vertical, rung.v)
         }
-        .buttonStyle(PressPill())
+        .buttonStyle(PressKey())
         .disabled(act.waits)
         .bubbleArrives(1 + up, from: DSBubble.dealt)
     }

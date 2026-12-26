@@ -14,9 +14,11 @@ enum MovePad {
     /// A side's row in the well. **ONE EDGE, ONE PITCH (Move review,
     /// 2026-12-09, "the from to bars look ill fitted or bolted on"):** every
     /// row the same height, its mark at the title's edge, no seam.
-    static let rowHeight: CGFloat = 64
+    /// What a shut row's two lines come to with their air, so an open row, a
+    /// field, is no shorter and the cards under it never move.
+    static let rowHeight: CGFloat = 65
     /// A choice alone in its well (When, Category): the same pitch.
-    static let aloneHeight: CGFloat = 64
+    static let aloneHeight: CGFloat = 65
     /// The gap between the well's rows: none, the rows are bare.
     static let seam: CGFloat = 0
     /// Where a row's mark starts: the title's edge, so nothing reads as

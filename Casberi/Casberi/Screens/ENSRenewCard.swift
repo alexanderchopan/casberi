@@ -106,12 +106,12 @@ struct ENSRenewCard: View {
                 } label: {
                     Text(option.label)
                         .dsText(.subhead15)
-                        .foregroundStyle(option == term ? DS.textPrimary : DS.textSecondary)
+                        .foregroundStyle(option == term ? DS.onPickInk : DS.textSecondary)
                         .padding(.horizontal, DS.Space.s3)
                         .padding(.vertical, DS.Space.s2)
                         .background(
                             RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous)
-                                .fill(option == term ? DS.fillStrong : DS.fillFaint))
+                                .fill(option == term ? DS.pickInk : DS.fillFaint))
                 }
                 .buttonStyle(PressSpring())
             }

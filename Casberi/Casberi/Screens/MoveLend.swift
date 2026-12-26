@@ -1009,7 +1009,7 @@ struct MoveLendSentence<Head: View>: View {
     /// The money card's edge past the page's own, to where Home's is.
     private static var cardOut: CGFloat { DSRoomChassis.leadInset - HomeSlipPaper.margin }
     /// Down to where Move's card starts.
-    private static var cardTop: CGFloat { 43 }
+    private static var cardTop: CGFloat { 24 }
 
     /// Home's money card, holding what earns.
     private var moneyCard: some View {
@@ -1179,11 +1179,7 @@ struct MoveLendSentence<Head: View>: View {
 
     /// The page is named for the key that opened it.
     private var kindTitle: some View {
-        Text(move.mode == .lend ? "Deposit" : "Withdraw")
-            .dsText(.heading34)
-            .foregroundStyle(DS.textPrimary)
-            .accessibilityAddTraits(.isHeader)
-            .frame(maxWidth: .infinity, alignment: .leading)
+        MoveDeckName(title: move.mode == .lend ? String(localized: "Deposit") : String(localized: "Withdraw"))
     }
 
     /// Earn's home again: Deposit is where a deck opens from it next.

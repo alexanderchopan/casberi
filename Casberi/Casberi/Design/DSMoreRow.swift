@@ -25,7 +25,7 @@ struct DSMoreRow: View {
                     .lineLimit(1)
                 if opens {
                     Image(systemName: "chevron.right")
-                        .dsGlyph(.caption, weight: .semibold)
+                        .dsGlyph(.tick, weight: .bold)
                         .accessibilityHidden(true)
                 }
                 Spacer(minLength: 0)

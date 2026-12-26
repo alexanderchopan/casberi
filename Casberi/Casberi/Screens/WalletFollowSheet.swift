@@ -158,30 +158,37 @@ struct WalletFollowSheet: View {
         // answers "Which wallet?".
         let mine = added == nil ? [] : Array(wallet.followed.prefix(DSTrayFew.yours))
         let mineKeys = Set(mine.map { WalletFollowSuggest.key(AddressBook.key(for: $0.address)) })
-        ForEach(mine) { one in
-            row(address: one.address, name: one.label.isEmpty ? nil : one.label)
-        }
-        // No heading over them (user: "get rid of 'near your money' that
-        // is so weird").
-        ForEach(near.filter { !mineKeys.contains(WalletFollowSuggest.key($0.address)) }, id: \.address) {
-            row(address: $0.address, name: $0.name)
-        }
-        // **Connect a wallet, every time.** This was kept to
-        // a first run because a card overlapped the page's Connection row,
-        // and a later change moved Follow here without it — so anyone already
-        // following a wallet had no way to connect another. The demo reaches
-        // nothing, so the row is not drawn there. Under the names: it is
-        // your own wallet in another app, and the names are who you came for.
-        if WalletConnectBridge.isAvailable, wallet.canWatchMore, !DemoMode.isActive {
-            ConnectWalletRow(onFound: { found in
-                connectNote = nil
-                shared = found
-                pickerOpen = true
-            }, onNote: { text, _ in connectNote = text })
-            .padding(.horizontal, DS.Space.s4)
-            if let connectNote {
-                footnote(Text(verbatim: connectNote))
+        let others = near.filter { !mineKeys.contains(WalletFollowSuggest.key($0.address)) }
+        let connects = WalletConnectBridge.isAvailable && wallet.canWatchMore && !DemoMode.isActive
+        if !mine.isEmpty || !others.isEmpty || connects {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(mine) { one in
+                    row(address: one.address, name: one.label.isEmpty ? nil : one.label)
+                }
+                // No heading over them (user: "get rid of 'near your money' that
+                // is so weird").
+                ForEach(others, id: \.address) {
+                    row(address: $0.address, name: $0.name)
+                }
+                // **Connect a wallet, every time.** This was kept to
+                // a first run because a card overlapped the page's Connection row,
+                // and a later change moved Follow here without it — so anyone already
+                // following a wallet had no way to connect another. The demo reaches
+                // nothing, so the row is not drawn there. Under the names: it is
+                // your own wallet in another app, and the names are who you came for.
+                if connects {
+                    ConnectWalletRow(onFound: { found in
+                        connectNote = nil
+                        shared = found
+                        pickerOpen = true
+                    }, onNote: { text, _ in connectNote = text })
+                    .padding(.horizontal, DS.Space.s4)
+                }
             }
+            .threadPlate()
+        }
+        if let connectNote {
+            footnote(Text(verbatim: connectNote))
         }
         if let safes { safes.padding(.horizontal, DS.Space.s4).padding(.top, DS.Space.s4) }
     }
@@ -199,7 +206,12 @@ struct WalletFollowSheet: View {
 
     @ViewBuilder private var typed: some View {
         let mine = matches
-        ForEach(mine, id: \.address) { row(address: $0.address, name: $0.name) }
+        if !mine.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(mine, id: \.address) { row(address: $0.address, name: $0.name) }
+            }
+            .threadPlate()
+        }
         if let twin = book.lookalikes(of: trimmed).first {
             warning(String(localized: "Looks like \(twin.name), but differs. Check every character."))
         } else if AddressSafety.checksum(trimmed) == .failed {
@@ -212,6 +224,7 @@ struct WalletFollowSheet: View {
                     row(address: target.address,
                         name: known?.name ?? target.worldAppName ?? (target.label.isEmpty ? nil : target.label),
                         unknown: known == nil && target.address == trimmed, target: target)
+                        .threadPlate()
                 }
             // Not said over somebody of yours who answers the name.
             case .missed(let note): if mine.isEmpty {

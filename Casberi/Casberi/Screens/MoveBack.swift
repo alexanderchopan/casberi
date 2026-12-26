@@ -335,7 +335,7 @@ struct MovePinnedHead<Head: View>: View {
         head()
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, inTray ? DSRoomChassis.leadInset - DS.Space.s4 : DSRoomChassis.leadInset)
-            .padding(.top, inTray ? DS.Space.s2 : DS.Space.s6)
+            .padding(.top, inTray ? MoveDeck.slipAir : DS.Space.s6)
             .background {
                 Group { if inTray { DS.surfaceSheet } else { DSPageBackground() } }
                     .mask {

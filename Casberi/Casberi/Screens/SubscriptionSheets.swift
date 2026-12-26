@@ -296,9 +296,14 @@ struct SubscriptionAddTray: View {
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 if let head { head }
-                ForEach(yours, id: \.self) { name in
-                    pickRow(name, tracked: true, opens: opensTracked) {}
-                        .padding(.horizontal, DSTrayFew.inset)
+                if !yours.isEmpty {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(yours, id: \.self) { name in
+                            pickRow(name, tracked: true, opens: opensTracked) {}
+                        }
+                    }
+                    .threadPlate()
+                    .padding(.horizontal, DSTrayFew.inset)
                 }
                 // ONE IN YOUR HEAD (user: "need a way here to add a new
                 // subscription. like if one is in my head"): what you typed
@@ -310,6 +315,7 @@ struct SubscriptionAddTray: View {
                             tracked: done) {
                         choose(Pick(name: typed, site: nil))
                     }
+                    .threadPlate()
                     .padding(.horizontal, DSTrayFew.inset)
                 }
                 if !suggestions.isEmpty {

@@ -285,10 +285,7 @@ struct HomePlusButton: View {
             FigureFlight.shared.goHome()
             withAnimation(DS.Motion.standard) { chrome.goBackFromRoom() }
         } label: {
-            BackDoorGlyph()
-                .frame(width: HomePlusGlyph.side, height: HomePlusGlyph.side)
-                .dsGlassDoor(nil, side: HomePlusGlyph.side)
-                .dsTapTarget(Circle())
+            FootDisc(glyph: FootDisc.back)
         }
         .buttonStyle(PressSpring())
         .accessibilityLabel(Text("Back"))

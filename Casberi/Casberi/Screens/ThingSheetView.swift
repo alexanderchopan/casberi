@@ -2165,7 +2165,7 @@ struct ThingSheetView: View {
                          ?? String(localized: "Add to a folder"))
                         .dsText(.body20)
                     Image(systemName: "chevron.right")
-                        .dsGlyph(.tick, weight: .semibold)
+                        .dsGlyph(.tick, weight: .bold)
                 }
                 .foregroundStyle(DS.textSecondary)
                 .frame(minHeight: DSFeed.headHeight)
@@ -2240,7 +2240,7 @@ struct ThingSheetView: View {
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                 Image(systemName: "chevron.right")
-                    .dsGlyph(.tick, weight: .semibold)
+                    .dsGlyph(.tick, weight: .bold)
             }
             .foregroundStyle(DS.textSecondary)
             .frame(minHeight: DSFeed.headHeight)

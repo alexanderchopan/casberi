@@ -196,29 +196,36 @@ struct CardPocketLip: View {
     }
 }
 
-/// **A TILE IS A KEY (owner, of the canvas's Controls artboard: "you can
-/// definitely tell on the tiles").** Move's Buy, Earn, Send and Swap are the
-/// things you push, so each has a lit edge, stands on a base, and travels
-/// down onto it under the hand. It takes the place of the 96% dip there:
-/// a key goes down, it does not shrink. The switch and the bar stay flat;
-/// at their size the depth could not be told.
-struct PressKey: ButtonStyle {
-    var corner: CGFloat = DS.Radius.card
-    /// How far a key stands off its base, and so how far it travels.
-    static let travel: CGFloat = 2
+/// **WHAT YOU PRESS TO DO SOMETHING IS A KEY.** Move's Buy, Earn, Send and
+/// Swap, a page's replies, Copy, an ask's answer: one lit edge, one base, one
+/// corner, and each travels down onto its base under the hand. Among bubbles a
+/// flat one is the same grey as a thing said, and nobody takes it for a
+/// button. A key goes down, it does not shrink. A pick (a chip, a switch, the
+/// bar), a row and a word stay flat, and glass is the foot's round doors.
+struct KeyFace: ViewModifier {
+    /// The face of a key nobody has coloured.
+    static let grey = DS.textPrimary.opacity(0.12)
     /// The base: a step under the page in dark, a step under a tile in light.
     static let base = Color.adaptive(dark: DSGrey.base, light: "#c4c4cb")
+    /// How far a key stands off its base, and so how far it travels.
+    static let travel: CGFloat = 2
 
-    func makeBody(configuration: Configuration) -> some View {
+    var corner: CGFloat = DS.Radius.card
+    /// Nil where the label paints its own.
+    var fill: Color? = KeyFace.grey
+    var under: Color = KeyFace.base
+    let down: Bool
+
+    func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: corner, style: .continuous)
-        let down = configuration.isPressed
-        configuration.label
+        content
+            .background { if let fill { shape.fill(fill) } }
             .cardEdge(shape, on: !down)
             .offset(y: down ? Self.travel : 0)
-            // Only the strip under the key: a tile's fill is see-through,
+            // Only the strip under the key: a key's fill is see-through,
             // and a base behind all of it would change its grey.
             .background {
-                shape.fill(Self.base).offset(y: Self.travel)
+                shape.fill(under).offset(y: Self.travel)
                     .mask {
                         Rectangle().padding(-Self.travel * 2)
                             .overlay { shape.blendMode(.destinationOut) }
@@ -226,29 +233,47 @@ struct PressKey: ButtonStyle {
                     }
                     .opacity(down ? 0 : 1)
             }
+            .contentShape(shape)
             .animation(DS.Motion.press, value: down)
     }
 }
 
-/// **A BUTTON AMONG BUBBLES IS A RAISED PILL.** In a reply's grey and corner
-/// it was the same shape as a thing said, and nobody would take it for a
-/// button. It is round at the ends, a step lighter than any bubble, and stands
-/// on a base light enough to see on a black page, then goes down onto it.
-struct PressPill: ButtonStyle {
-    /// Grey in light too: a sheet there is white, and a white pill vanished on it.
-    static let fill = Color.adaptive(dark: DSGrey.key, light: "#dedee3")
-    static let base = Color.adaptive(dark: DSGrey.card, light: "#b4b4bc")
-    static let travel: CGFloat = 3
+/// A button that is a key, edge to edge.
+struct PressKey: ButtonStyle {
+    var corner: CGFloat = DS.Radius.card
+    var fill: Color? = KeyFace.grey
 
     func makeBody(configuration: Configuration) -> some View {
-        let shape = Capsule(style: .continuous)
-        let down = configuration.isPressed
-        configuration.label
-            .background(Self.fill, in: shape)
-            .cardEdge(shape, on: !down)
-            .offset(y: down ? Self.travel : 0)
-            .background { shape.fill(Self.base).offset(y: Self.travel).opacity(down ? 0 : 1) }
-            .contentShape(shape)
-            .animation(DS.Motion.press, value: down)
+        configuration.label.modifier(KeyFace(corner: corner, fill: fill, down: configuration.isPressed))
+    }
+}
+
+extension EnvironmentValues {
+    /// The button round this is pressed (`PressKeyInside`).
+    @Entry var keyDown = false
+}
+
+/// A button larger than its key: the target takes the finger, and the key
+/// drawn inside it (`keyInside`) goes down.
+struct PressKeyInside: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.environment(\.keyDown, configuration.isPressed)
+    }
+}
+
+private struct KeyInside: ViewModifier {
+    let corner: CGFloat
+    let fill: Color
+    @Environment(\.keyDown) private var down
+    func body(content: Content) -> some View {
+        // It stands on a card's colour, so its base is that colour in shade.
+        content.modifier(KeyFace(corner: corner, fill: fill, under: .black.opacity(0.3), down: down))
+    }
+}
+
+extension View {
+    /// The key drawn inside a larger button (`PressKeyInside`).
+    func keyInside(corner: CGFloat = DS.Radius.inner, fill: Color = KeyFace.grey) -> some View {
+        modifier(KeyInside(corner: corner, fill: fill))
     }
 }

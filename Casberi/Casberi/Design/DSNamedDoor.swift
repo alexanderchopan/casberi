@@ -17,7 +17,7 @@ struct DSNamedDoor: View {
             HStack(spacing: DS.Space.s2) {
                 title.dsText(.heading20).foregroundStyle(ink)
                 Spacer(minLength: DS.Space.s2)
-                Image(systemName: "chevron.right").dsGlyph(.caption, weight: .semibold)
+                Image(systemName: "chevron.right").dsGlyph(.tick, weight: .bold)
                     .foregroundStyle(chevronInk)
                     .accessibilityHidden(true)
             }

@@ -56,7 +56,7 @@ struct MoveSlip: View {
             if stamp != nil {
                 // The bar is the door to its receipt, where the paper is.
                 Image(systemName: "chevron.right")
-                    .dsGlyph(.caption, weight: .semibold)
+                    .dsGlyph(.tick, weight: .bold)
                     .foregroundStyle(DS.textSecondary)
                     .accessibilityHidden(true)
             }

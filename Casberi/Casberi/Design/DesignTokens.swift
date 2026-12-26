@@ -54,6 +54,8 @@ enum DS {
     /// CARD, that is the GROUND, and a card is allowed to stop being ink some
     /// day without dragging the ground with it.
     static let surfaceSheet   = Color.adaptive(dark: "#000000", light: "#ffffff")
+    /// A tray over a page: a card in front, so its edge shows on black.
+    static let surfaceTray    = Color.adaptive(dark: DSGrey.card, light: "#ffffff")
 
     /// A grouped-LIST row's fill. Its List row is bare since
     /// the no-plates ruling (`dsListRow`); what still reads it is the ring a row's mark wears

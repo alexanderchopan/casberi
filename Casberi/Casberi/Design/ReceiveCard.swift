@@ -305,7 +305,7 @@ struct ReceiveCard<Content: View>: View {
             .padding(.horizontal, DS.Space.s3)
             .padding(.vertical, home ? 0 : DS.Space.s1)
             .frame(minHeight: home ? HomePlaceBand.chip : 36)
-            .background(DS.textPrimary.opacity(0.12), in: DSBubble.list(home ? 12 : 16))
+            .keyInside(corner: home ? DS.Radius.inner : 16)
     }
 
     private var copyButton: some View {
@@ -320,7 +320,7 @@ struct ReceiveCard<Content: View>: View {
                 .frame(minHeight: DS.Hit.min)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(PressSpring())
+        .buttonStyle(PressKeyInside())
         .accessibilityLabel(Text("Copy the \(name) address"))
         // The inline "Copied" is said, not only drawn (spec 2026-12-10 item 41).
         .onChange(of: copied) { _, now in

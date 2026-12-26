@@ -92,9 +92,8 @@ struct DSActVerb: View {
             .padding(DS.Space.s3)
             .background(disabled ? AnyShapeStyle(DS.gray100) : AnyShapeStyle(tint),
                         in: RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
         }
-        .buttonStyle(PressSpring())
+        .buttonStyle(PressKey(fill: nil))
         .disabled(disabled || busy)
         .dsHover()
         .accessibilityLabel(Text(unit.map { "\(title) \($0)" } ?? title))

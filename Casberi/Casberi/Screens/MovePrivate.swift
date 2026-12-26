@@ -966,10 +966,10 @@ struct MovePrivateSentence<Head: View>: View {
             .dsText(.body20)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
+            .movePaste(typed.isEmpty, ink: DS.moveInk) { take(UIPasteboard.general.string ?? "") }
             .moveFieldBar()
             .padding(.vertical, DS.Space.s1)
             .onSubmit { take(typed) }
-        MovePasteRow(ink: DS.moveInk) { take(UIPasteboard.general.string ?? "") }
     }
 
     /// Your public account first, then the book's Ethereum-style addresses,

@@ -177,11 +177,13 @@ struct AccountSubhead: View {
 
     var body: some View {
         Text(verbatim: text)
-            .dsText(.heading20)
-            .fontWeight(.bold)
-            .foregroundStyle(DS.textPrimary)
+            // The section rung, as every group's name: it stood a step under
+            // the ones beside it in the + thread.
+            .dsText(.heading24)
+            .foregroundStyle(DS.headInk)
             .frame(minHeight: 32, alignment: .bottomLeading)
             .padding(.top, DS.Space.s2)
+            .padding(.bottom, DS.Space.s1)
             .accessibilityAddTraits(.isHeader)
     }
 }

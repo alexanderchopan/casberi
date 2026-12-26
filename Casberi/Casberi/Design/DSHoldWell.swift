@@ -28,8 +28,9 @@ enum DSHold {
     }
 }
 
-/// The well behind the hold's word: a capsule in the well's grey, filled
-/// from the leading edge to `fill` in the act's ink.
+/// The well behind the hold's word: a capsule of the foot's glass, filled
+/// from the leading edge to `fill` in the act's ink. It floats between the
+/// round back and + over the page, so it is the material they are.
 struct DSHoldWell: View {
     let fill: CGFloat
     let ink: Color
@@ -40,13 +41,14 @@ struct DSHoldWell: View {
         GeometryReader { geo in
             let shape = DSBubble.list(geo.size.height / 2)
             ZStack(alignment: .leading) {
-                shape.fill(DS.fillLine)
                 Rectangle()
                     .fill(enabled ? ink : DS.surfaceWell)
                     .frame(width: max(geo.size.height, geo.size.width * fill))
                     .opacity(fill > 0 ? 1 : 0)
             }
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .leading)
             .clipShape(shape)
+            .dsGlass(cornerRadius: geo.size.height / 2, tint: PlaceTabBar.lens)
         }
         .accessibilityHidden(true)
     }

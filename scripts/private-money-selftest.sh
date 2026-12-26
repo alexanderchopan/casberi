@@ -187,13 +187,13 @@ use "$SENT" '}) { verbWord(title(.send)) }' "the private sentence no longer lead
 # Privacy Pools (or Railgun, for a token that goes there) is a recipient at
 # the top of To, named as Home names it.
 # Its own mark now, and under Private.
-# Send's row names its network, then what it earns, as Make private's card does (2026-12-17).
-use "$SENT" 'toRow("Privacy Pools", sub: privateLine(.pools, base: privateNet, picked: picked, comparing: comparing),' "Privacy Pools is no longer a recipient at the top of To"
-use "$SENT" 'toRow("Railgun", sub: privateLine(.railgun, base: String(localized: "Ethereum"), picked: picked, comparing: comparing),' "Railgun is no longer a recipient for the tokens that go there"
+# A card in To, as in From: its network only where it is not Ethereum, then what it earns.
+use "$SENT" 'line: privateLine(.pools, base: privateNet == "Ethereum" ? nil : privateNet, picked: picked, comparing: comparing)) {' "Privacy Pools is no longer a recipient at the top of To"
+use "$SENT" 'line: privateLine(.railgun, base: nil, picked: picked, comparing: comparing)) {' "Railgun is no longer a recipient for the tokens that go there"
 # Named by its chain alone, as every place, now; no subtitle
 # repeating the name (2026-12-05 walk: "Aztec / Aztec").
 # Make private is a thread of its own (2026-12-17): the row names Ethereum alone.
-use "$SENT" 'toRow("Aztec", sub: privateLine(.aztec, base: nil, picked: picked, comparing: comparing),' "your private account on Aztec is no longer a recipient in To"
+use "$SENT" 'line: privateLine(.aztec, base: nil, picked: picked, comparing: comparing)) {' "your private account on Aztec is no longer a recipient in To"
 use "$SENT" 'MoveTokenPlace(id: "aztec", title: "Aztec", group: String(localized: "Private"),' "your private account on Aztec is no longer a From in Send's token list, or lost its own noun"
 # No Private switch in Send, and no private "network"
 # either: private money is rows in Send's token list.

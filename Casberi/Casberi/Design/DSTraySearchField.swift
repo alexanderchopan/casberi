@@ -162,8 +162,10 @@ struct DSTrayGroup<Content: View, Trailing: View>: View {
 
     var body: some View {
         // Bare, its rows keep the group's column: one margin down the page.
-        if bare { content.padding(.horizontal, DSTrayFew.inset) } else { named }
+        if bare { rows.padding(.horizontal, DSTrayFew.inset) } else { named }
     }
+
+    private var rows: some View { VStack(alignment: .leading, spacing: 0) { content }.threadPlate() }
 
     private var named: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -183,12 +185,12 @@ struct DSTrayGroup<Content: View, Trailing: View>: View {
             .padding(.horizontal, DS.Space.s4)
             .padding(.top, DS.Space.s3)
             .padding(.bottom, DS.Space.s1)
-            content
+            rows
         }
         .padding(.bottom, DS.Space.s2)
         .frame(maxWidth: .infinity, alignment: .leading)
-        // No fill: a tray's group is a named block, bare, as a
-        // sheet's and a section's are.
+        // No fill in a tray: a named block, bare, as a sheet's and a
+        // section's are. In a + thread its rows take the plate.
         .padding(.horizontal, DSTrayFew.inset)
         .padding(.top, DS.Space.s3)
     }

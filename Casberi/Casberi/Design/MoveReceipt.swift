@@ -326,7 +326,7 @@ struct MoveReceiptRow<Lead: View>: View {
                 Spacer(minLength: DS.Space.s2)
             }
             if door {
-                Image(systemName: "chevron.right").dsGlyph(.caption, weight: .semibold)
+                Image(systemName: "chevron.right").dsGlyph(.tick, weight: .bold)
                     .foregroundStyle(DS.textSecondary)
                     .accessibilityHidden(true)
             }
@@ -384,7 +384,7 @@ struct MoveReceiptRow<Lead: View>: View {
             .layoutPriority(1)
             Spacer(minLength: DS.Space.s2)
             if door {
-                Image(systemName: "chevron.right").dsGlyph(.caption, weight: .semibold)
+                Image(systemName: "chevron.right").dsGlyph(.tick, weight: .bold)
                     .foregroundStyle(DS.textSecondary)
                     .accessibilityHidden(true)
             }
@@ -848,10 +848,8 @@ struct MoveQuickKeys: View {
                         // A key that cannot act looks it.
                         .foregroundStyle(disabled ? DS.textTertiary : k.on ? onInk : DS.textPrimary)
                         .frame(maxWidth: .infinity, minHeight: MoveReceipt.lineHeight)
-                        .background(k.on ? DS.fillStrong : DS.fillFaint, in: Capsule())
-                        .contentShape(Capsule())
                 }
-                .buttonStyle(PressSpring())
+                .buttonStyle(PressKey(fill: k.on ? DS.fillStrong : KeyFace.grey))
                 .accessibilityAddTraits(k.on ? [.isSelected] : [])
             }
         }

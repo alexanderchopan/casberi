@@ -129,10 +129,15 @@ struct WatchTokenSheet: View {
         let watching = opensWatched == nil ? [] : list.tokens.filter { !watchedHere.contains($0.symbol) }.prefix(DSTrayFew.yours)
         // Under eight rows it is one list: each line says which it is.
         let few = watching.count + offered.count + popular.count < DSTrayFew.rows
-        ForEach(Array(watching)) { token in
-            row(symbol: token.symbol, line: token.name, on: true, key: token.id,
-                opens: { opensWatched?(token.id) }) {}
-                .padding(.horizontal, DSTrayFew.inset)
+        if !watching.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(watching)) { token in
+                    row(symbol: token.symbol, line: token.name, on: true, key: token.id,
+                        opens: { opensWatched?(token.id) }) {}
+                }
+            }
+            .threadPlate()
+            .padding(.horizontal, DSTrayFew.inset)
         }
         if !offered.isEmpty {
             // Under its own name, on one edge with Popular's.
@@ -183,10 +188,15 @@ struct WatchTokenSheet: View {
                     .padding(.horizontal, DS.Space.s4)
                     .padding(.top, DS.Space.s4)
             }
-            ForEach(found, id: \.token.id) { hit in
-                row(symbol: hit.token.symbol,
-                    line: "\(WatchlistRules.line(for: hit.token)) · \(PriceCommentary.money(hit.quote.price))",
-                    on: list.contains(hit.token.id), key: hit.token.id) { watch(hit.token, price: hit.quote.price) }
+            if !found.isEmpty {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(found, id: \.token.id) { hit in
+                        row(symbol: hit.token.symbol,
+                            line: "\(WatchlistRules.line(for: hit.token)) · \(PriceCommentary.money(hit.quote.price))",
+                            on: list.contains(hit.token.id), key: hit.token.id) { watch(hit.token, price: hit.quote.price) }
+                    }
+                }
+                .threadPlate()
             }
         }
     }
