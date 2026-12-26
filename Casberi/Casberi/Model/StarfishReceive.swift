@@ -392,7 +392,7 @@ final class StarfishReceive {
         let told = now.ready != nil
         starfish.update(m.id) { $0.ready = held; $0.finishedAt = nil }
         if told { return true }
-        await Notifications.outcome(.moveSent, id: "starfish:\(m.id):\(Int(Date().timeIntervalSince1970))", place: pool == nil ? "Starfish" : "Tide Pool",
+        await Notifications.outcome(.needsYou, id: "starfish:\(m.id):\(Int(Date().timeIntervalSince1970))", place: pool == nil ? "Starfish" : "Tide Pool",
                                     body: pool == nil ? String(localized: "\(TacitStarfish.amountText(held, m.symbol)) arrived. Finish adding it to Starfish")
                                         : String(localized: "About \(TacitStarfish.amountText(held, "ETH")) arrived. Finish adding it to the Tide Pool"),
                                     mark: TacitAccount.name)

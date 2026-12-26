@@ -254,6 +254,8 @@ KNOWN_PROPER: set[str] = {
     "Starfish",
     # Tacit's pool of trading pairs, by its own name.
     "Tide", "Pool",
+    # The app's own page, named in the toast that says a wallet is there.
+    "Following",
     # Olla, the AZTEC lending protocol Earn deposits to and claims from,
     # and TAC, Tacit's token by its contract's symbol.
     "Olla", "TAC",

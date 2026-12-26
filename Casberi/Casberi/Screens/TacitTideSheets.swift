@@ -17,6 +17,8 @@ struct TacitTideJoinSheet: View {
     @State private var held: Double?
 
     private var name: String { TacitTide.pool(slot)?.name ?? "" }
+    /// The pair's other token: its price is what a share can lose by.
+    private var token: String { name.split(separator: "/").first.map(String.init) ?? name }
     private var price: Double? { TacitAccount.shared.ethPrice }
     private var coSigner: String? { YourAccountFacts.coSigners.first }
     private var busy: Bool { TacitTide.busy(tide.join) }
@@ -125,12 +127,13 @@ struct TacitTideJoinSheet: View {
 
     private var facts: [MoveDeckFacts.Fact] {
         (worth.map { w in
-            [MoveDeckFacts.Fact(name: String(localized: "Your share"), value: String(localized: "Worth \(TacitStarfish.amountText(w, "ETH"))"), lead: .token("ETH")),
-             MoveDeckFacts.Fact(name: String(localized: "Fees and price"), value: TacitStarfish.amountText(cost, "ETH"), lead: .symbol("dollarsign"))]
+            [MoveDeckFacts.Fact(name: String(localized: "Your share"), value: TacitTide.both(w), lead: .token("ETH")),
+             MoveDeckFacts.Fact(name: String(localized: "Cost"), value: TacitTide.both(cost, .toNearestOrAwayFromZero), lead: .symbol("dollarsign"))]
         } ?? []) + [
             MoveDeckFacts.Fact(name: String(localized: "Earns"), value: String(localized: "\(name) swap fees"), lead: .symbol("leaf.fill")),
-            MoveDeckFacts.Fact(name: String(localized: "Worth"), value: String(localized: "Moves with both tokens"), lead: .symbol("arrow.up.arrow.down")),
-            MoveDeckFacts.Fact(name: String(localized: "Take back"), value: String(localized: "As ETH, any time"), lead: .symbol("arrow.down")),
+            MoveDeckFacts.Fact(name: String(localized: "Risk"), value: String(localized: "Can fall if \(token) falls"), lead: .symbol("arrow.down.right")),
+            MoveDeckFacts.Fact(name: String(localized: "Public"), value: String(localized: "The ETH you put in"), lead: .symbol("eye")),
+            MoveDeckFacts.Fact(name: String(localized: "Arrives"), value: String(localized: "Usually within the hour"), lead: .symbol("clock.fill")),
         ]
     }
 
@@ -231,8 +234,8 @@ struct TacitTideLeaveSheet: View {
     private var facts: [MoveDeckFacts.Fact] {
         var out: [MoveDeckFacts.Fact] = []
         if case .quoted(let about, let least) = tide.leave {
-            out.append(.init(name: String(localized: "You get"), value: "≈ " + TacitStarfish.amountText(about, "ETH"), lead: .token("ETH")))
-            if let least { out.append(.init(name: String(localized: "At least"), value: TacitStarfish.amountText(least, "ETH"), lead: .symbol("dollarsign"))) }
+            out.append(.init(name: String(localized: "You get"), value: "≈ " + TacitTide.both(about), lead: .token("ETH")))
+            if let least { out.append(.init(name: String(localized: "At least"), value: TacitTide.both(least), lead: .symbol("dollarsign"))) }
         }
         out.append(.init(name: String(localized: "Arrives"), value: String(localized: "Usually within the hour"), lead: .symbol("clock.fill")))
         return out

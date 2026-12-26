@@ -310,6 +310,10 @@ has "$TM" "q.terms.recipient.lowercased() == owner.lowercased(), q.terms.kind ==
 [[ "$(grep -n "moves.append(m)" "$TM" | head -1 | cut -d: -f1)" -lt "$(grep -n "tideLeaveGo()" "$TM" | head -1 | cut -d: -f1)" ]] || fail "a withdrawal leaves before its terms are kept, so its box is lost with the app"
 for z in $(sed -n '/static let pools = \[/,/^    \]/p' "$TM" | grep -oE '0x[0-9a-f]{40}'); do grep -q "$z" "$TIDE" || fail "the app and the engine name different Tide Pool contracts ($z)"; done
 hasnt "$TM" "TokenVault" "the Tide Pool keeps its key"
+# Stuck money says what happened, and is on Home.
+hasnt "$TM" ".moveSent" "a Tide Pool alert is titled Sent privately again"
+has "$TM" 'await tell(.needsYou, "late:" + m.id' "a withdrawal nobody delivered no longer says it needs you"
+has "$M/../Screens/FeedScreen+HomeNeeds.swift" "out += homeTacitAsks()" "stuck Tacit money is off Home, where its alert opens"
 # Its addresses any wallet can pay: numbered as Tacit's page does, finished only
 # back to themselves, at most what the page showed, the record kept first.
 has "$TIDE" "const MOVE_BASE = 0x54500000, INBOX = 0x10000," "the Tide Pool addresses already given out would not be found again"

@@ -134,6 +134,7 @@ rule Model/BitcoinBridge.swift 'guard !TacitBitcoin.isIt(unit.watched) else { re
 rule Model/BitcoinBridge.swift 'if received, net <= dustSats, TacitBitcoin.isIt(watched) { continue }' "a Tacit token's carrier reads as bitcoin received"
 rule Screens/FeedScreen+Followed.swift 'if YourAccountDemo.shownAddress != nil, !BitcoinAddress.isWatchable(hex) {' "a Bitcoin address offers Send"
 rule Screens/MoveSentence.swift '&& !BitcoinAddress.isWatchable(w.address)' "Send's To lists a Bitcoin address"
+rule Model/TacitBitcoin.swift 'if !here { arrived = found.address }' "Tacit on Bitcoin appears in Following and nothing says so"
 # Tacit's own card lists only what can move.
 for f in Model/TacitAccount.swift Screens/FeedScreen+WalletPrivate.swift Screens/FeedScreen+WalletAssets.swift; do
     if grep -qE 'bitcoinTAC|TacitBitcoin\.shared\.(lines|usd)' "$APP/$f"; then fail "what Tacit holds on Bitcoin is counted in Tacit's own card ($f)"; fi

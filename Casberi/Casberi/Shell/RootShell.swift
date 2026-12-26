@@ -268,6 +268,7 @@ struct RootShell: View {
         // The note sheet's two triggers — ONE modifier, because this
         // chain is at the type-checker's edge and two more tipped it over.
         .modifier(NoteSheetHooks(newNote: chrome.newNote, chrome: chrome))
+        .modifier(TacitBitcoinArrival(chrome: chrome))
         #if targetEnvironment(macCatalyst)
         // THE MAC'S OWN SWEEP CLOCK. Everywhere else, alarms ride
         // two doors: `WalletBackgroundRefresh`'s `BGAppRefreshTask`, and the
@@ -2857,4 +2858,18 @@ private struct QuickActionLanding: ViewModifier {
         }
     }
     try? context.save()
+}
+
+/// A wallet that follows itself says so as it appears, with a way to it.
+private struct TacitBitcoinArrival: ViewModifier {
+    let chrome: ShellChrome
+    func body(content: Content) -> some View {
+        content.onChange(of: TacitBitcoin.shared.arrived) { _, address in
+            guard let address else { return }
+            TacitBitcoin.shared.arrived = nil
+            chrome.flash(String(localized: "Tacit on Bitcoin is in Following"),
+                         action: .init(label: String(localized: "Open")) { chrome.landOnAccount(address) },
+                         mark: TacitAccount.name, seconds: 5)
+        }
+    }
 }

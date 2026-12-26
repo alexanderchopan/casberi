@@ -231,6 +231,8 @@ enum BrandMark {
         // A network named whole wears its own mark: Ethereum's is ETH's, and
         // Robinhood's is the one the Wallet's network rows already draw
         // (`MoveSentence.networkMark`). Tacit's map tiles are networks.
+        // Tacit's ETH on Bitcoin is ETH bridged.
+        "teth": "eth",
         "ethereum": "eth", "robinhood": "l2b-robinhood",
     ]
 

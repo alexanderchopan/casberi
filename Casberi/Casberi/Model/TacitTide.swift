@@ -333,6 +333,14 @@ final class TacitTide {
     private func keepMoves() {
         if let data = try? JSONEncoder().encode(moves) { DefaultsWrite.set(data, forKey: Self.movesKey) }
     }
+    /// "0.0492 ETH · $189": a pool's ETH with what it is in dollars, short
+    /// enough for one line of the slip. What you get rounds down, never up.
+    static func both(_ eth: Double, _ rule: FloatingPointRoundingRule = .down) -> String {
+        let places = eth >= 1 ? eth.formatted(.number.precision(.fractionLength(0...3)).rounded(rule: rule))
+            : eth.formatted(.number.precision(.significantDigits(1...3)).rounded(rule: rule))
+        let usd = TacitAccount.shared.ethPrice.map { eth * $0 }
+        return ["\(places) ETH", usd.map { MoveSentence.money($0, whole: $0 >= 10) }].compactMap { $0 }.joined(separator: " · ")
+    }
     private func keep(_ r: Reading) {
         kept = r
         if let data = try? JSONEncoder().encode(r) { DefaultsWrite.set(data, forKey: Self.key) }
@@ -384,17 +392,17 @@ final class TacitTide {
                 keep(r)
             }
             TacitStarfish.shared.landRow(id: "tide-" + m.id, title: String(localized: "Added \(TacitStarfish.amountText(m.eth, "ETH")) to \(name)"))
-            await tell(m.id, String(localized: "Your \(name) share is in the Tide Pool"))
+            await tell(.moveArrived, m.id, String(localized: "Your \(name) share is in the Tide Pool"))
             return true
         }
         if s.status == "refused" {
             if let r = m.reclaim, let c = try? await TacitEngine.shared.tideReclaimCall(r), !c.held {
                 drop(m.id)
                 // Back at the address it came from, it is offered again there.
-                if m.box == nil { await tell("refused:" + m.id, String(localized: "The Tide Pool didn't take your ETH. It was sent back to your account")) }
+                if m.box == nil { await tell(.moveReturned, "refused:" + m.id, String(localized: "The Tide Pool didn't take your ETH. It was sent back to your account")) }
             } else {
                 update(m.id) { $0.refused = true }
-                await tell("refused:" + m.id, String(localized: "The Tide Pool didn't take your ETH. Get it back from Tacit's list"))
+                await tell(.needsYou, "refused:" + m.id, String(localized: "The Tide Pool didn't take your ETH. Open Casberi to get it back"))
             }
             return true
         }
@@ -405,7 +413,7 @@ final class TacitTide {
         guard let box = m.box, let terms = m.terms, let me = YourAccountKey.address else { return true }
         if m.paidAt == nil, let id = m.spend, let s = try? await TacitEngine.shared.tideStatus(id: id), s.status == "refused" {
             drop(m.id)
-            await tell("refused:" + m.id, String(localized: "The Tide Pool didn't take your withdrawal. Your share stayed where it was"))
+            await tell(.moveFailed, "refused:" + m.id, String(localized: "The Tide Pool didn't take your withdrawal. Your share stayed where it was"))
             return true
         }
         guard let s = try? await TacitEngine.shared.tideExitState(slot: m.slot, box: box, terms: terms, from: me),
@@ -416,7 +424,7 @@ final class TacitTide {
             _ = try? await TacitEngine.shared.tideExitHand(slot: m.slot, terms: terms)
             if canFinish(m), m.told != true {
                 update(m.id) { $0.told = true }
-                await tell("late:" + m.id, String(localized: "Your Tide Pool withdrawal wasn't delivered. Finish it from Tacit's list"))
+                await tell(.needsYou, "late:" + m.id, String(localized: "Your Tide Pool withdrawal wasn't delivered. Open Casberi to finish it"))
             }
             return false
         }
@@ -429,12 +437,12 @@ final class TacitTide {
         if settled {
             drop(m.id)
             if m.asToken == true {
-                await tell(m.id, Self.tokenWords(m))
+                await tell(.moveArrived, m.id, Self.tokenWords(m))
                 return true
             }
             let amount = TacitStarfish.amountText(m.eth, "ETH")
             TacitStarfish.shared.landRow(id: "tide-" + m.id, title: String(localized: "Took about \(amount) out of the Tide Pool"))
-            await tell(m.id, String(localized: "About \(amount) is back in your account"))
+            await tell(.moveArrived, m.id, String(localized: "About \(amount) is back in your account"))
             return true
         }
         // One nobody took is forgotten two weeks past its last moment.
@@ -442,8 +450,10 @@ final class TacitTide {
         return false
     }
 
-    private func tell(_ id: String, _ body: String) async {
-        await Notifications.outcome(.moveSent, id: "tide:" + id, place: "Tide Pool", body: body, mark: TacitAccount.name)
+    /// Its title is what happened: a deposit landing or stuck was once said
+    /// as "Sent privately".
+    private func tell(_ kind: NotifyKind, _ id: String, _ body: String) async {
+        await Notifications.outcome(kind, id: "tide:" + id, place: "Tide Pool", body: body, mark: TacitAccount.name)
     }
 
     private(set) var working: String?
@@ -472,7 +482,7 @@ final class TacitTide {
             } else { return }
             let result = try await YourAccountChain.privateCalls([(to: call.to, data: call.data, value: "0")], on: YourAccountOp.ethereum, reason: reason, stage: { _ in })
             if case .dryRun = result.outcome { throw TacitEngineWire.Failure(name: "Unchecked", message: "nothing was sent") }
-            if m.kind == .leave, let d = m.deadline, Date.now > d { await tell(m.id, Self.tokenWords(m)) }
+            if m.kind == .leave, let d = m.deadline, Date.now > d { await tell(.moveArrived, m.id, Self.tokenWords(m)) }
             drop(m.id)
         } catch is CancellationError {
         } catch { workWords = Self.words(error) }

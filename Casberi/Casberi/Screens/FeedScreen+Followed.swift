@@ -217,18 +217,20 @@ extension FeedScreen {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         let lines = TacitBitcoin.shared.lines(address)
         let usd = TacitBitcoin.shared.usd(address)
+        // One day for them all: every token is read by the one opening.
+        let read = lines.compactMap(\.read).first.map { String(localized: "Tokens updated \($0.formatted(.dateTime.month(.abbreviated).day()))") }
         return VStack(alignment: .leading, spacing: 0) {
             if lines.isEmpty {
                 WalletScopeEmptyFigure(section: .followedWallet, padded: false, reading: holdingsReads > 0)
             } else {
                 DSTypedHead(caption: String(localized: "Holds"),
                             figure: mask ?? usd.map { WalletValue.exactMoney($0.rounded()) } ?? String(localized: "No price yet"),
-                            line: walletFollowedSinceLine(address, seen: seen, moved: moved, masked: mask != nil))
+                            line: [moved > 0 || read == nil ? walletFollowedSinceLine(address, seen: seen, moved: moved, masked: mask != nil) : nil,
+                                   read].compactMap { $0 }.joined(separator: " · "))
                 VStack(spacing: 0) {
                     ForEach(lines) { line in
                         HomeHoldingLine(name: line.symbol,
-                                        fact: line.read.map { String(localized: "Updated \($0.formatted(.dateTime.month(.abbreviated).day()))") },
-                                        figure: mask ?? line.usd.map(WalletValue.exactMoney) ?? TacitAccountRows.amount(line.amount),
+                                        figure: mask ?? line.usd.map(WalletValue.exactMoney) ?? "\(TacitAccountRows.amount(line.amount)) \(line.symbol)",
                                         act: nil) {
                             AssetMark(name: line.symbol, size: DS.Mark.row)
                         }

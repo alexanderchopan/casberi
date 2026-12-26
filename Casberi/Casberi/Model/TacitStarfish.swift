@@ -419,7 +419,7 @@ final class TacitStarfish {
         for symbol in roomWanted.sorted() where !isFull(symbol) {
             roomWanted.remove(symbol)
             DefaultsWrite.set((try? JSONEncoder().encode(Array(roomWanted))) ?? Data(), forKey: Self.roomKey)
-            await Notifications.outcome(.moveSent, id: "starfish:room:\(symbol):\(Int(Date().timeIntervalSince1970))", place: "Starfish",
+            await Notifications.outcome(.readyToUse, id: "starfish:room:\(symbol):\(Int(Date().timeIntervalSince1970))", place: "Starfish",
                                         body: String(localized: "Starfish has room for \(symbol) again"), mark: TacitAccount.name)
         }
     }
@@ -554,7 +554,7 @@ final class TacitStarfish {
                     if let box = now.box, let b = try? await TacitEngine.shared.starfishBox(address: box), b.ready,
                        let tac = TacitEngineWire.eth(b.held) {
                         update(m.id) { $0.ready = NSDecimalNumber(decimal: tac).doubleValue }
-                        await Notifications.outcome(.moveSent, id: "starfish:box:" + m.id, place: "Starfish",
+                        await Notifications.outcome(.needsYou, id: "starfish:box:" + m.id, place: "Starfish",
                                                     body: String(localized: "Your TAC is ready to finish moving into Starfish"), mark: TacitAccount.name)
                         return
                     }
@@ -622,7 +622,9 @@ final class TacitStarfish {
         default: String(localized: "Sent \(amount) privately on Starfish")
         }
         landRow(id: m.id, title: rowTitle)
-        await Notifications.outcome(.moveSent, id: "starfish:" + m.id, place: "Starfish", body: body, mark: TacitAccount.name)
+        // Only a send went out; the rest are your own money, now in place.
+        await Notifications.outcome(m.kind == .send ? .moveSent : m.kind == .combine ? .readyToUse : .moveArrived,
+                                    id: "starfish:" + m.id, place: "Starfish", body: body, mark: TacitAccount.name)
     }
 
     /// **IN TRANSACTIONS (2026-12-17):** a move that landed stays, as
@@ -645,23 +647,23 @@ final class TacitStarfish {
             // Only its fee is in the record: no figure is "where it was".
             moves.removeAll { $0.id == m.id }
             keepMoves()
-            await Notifications.outcome(.moveSent, id: "starfish:refused:" + m.id, place: "Starfish",
+            await Notifications.outcome(.moveFailed, id: "starfish:refused:" + m.id, place: "Starfish",
                                         body: String(localized: "Starfish didn't combine your \(m.symbol). It stayed as it was"), mark: TacitAccount.name)
         } else if m.kind == .add, let r = m.reclaim, await depositHeld(r) == false {
             // Tacit's relay sends a deposit no block took back to the
             // account that paid: nothing is left to get back.
             moves.removeAll { $0.id == m.id }
             keepMoves()
-            await Notifications.outcome(.moveSent, id: "starfish:refused:" + m.id, place: "Starfish",
+            await Notifications.outcome(.moveReturned, id: "starfish:refused:" + m.id, place: "Starfish",
                                         body: String(localized: "Starfish didn't take your \(amount). It was sent back to your account"), mark: TacitAccount.name)
         } else if m.kind == .add, m.reclaim != nil {
             update(m.id) { $0.refused = true }
-            await Notifications.outcome(.moveSent, id: "starfish:refused:" + m.id, place: "Starfish",
-                                        body: String(localized: "Starfish didn't take your \(amount). Get it back from Tacit's list"), mark: TacitAccount.name)
+            await Notifications.outcome(.needsYou, id: "starfish:refused:" + m.id, place: "Starfish",
+                                        body: String(localized: "Starfish didn't take your \(amount). Open Casberi to get it back"), mark: TacitAccount.name)
         } else {
             moves.removeAll { $0.id == m.id }
             keepMoves()
-            await Notifications.outcome(.moveSent, id: "starfish:refused:" + m.id, place: "Starfish",
+            await Notifications.outcome(.moveFailed, id: "starfish:refused:" + m.id, place: "Starfish",
                                         body: String(localized: "Starfish didn't take it. Your \(amount) stayed where it was"), mark: TacitAccount.name)
         }
     }
@@ -757,7 +759,7 @@ final class TacitStarfish {
     private func tellStuck(_ m: Move) async {
         guard m.toldStuck != true, m.silent != true, canForce(m) else { return }
         update(m.id) { $0.toldStuck = true }
-        await Notifications.outcome(.moveSent, id: "starfish:stuck:" + m.id, place: "Starfish",
+        await Notifications.outcome(.needsYou, id: "starfish:stuck:" + m.id, place: "Starfish",
                                     body: m.kind == .combine ? String(localized: "Combining your \(m.symbol) is stuck. You can send it through Ethereum")
                                         : String(localized: "\(Self.amountText(m.amount, m.symbol)) stuck in Starfish. Send it through Ethereum"),
                                     mark: TacitAccount.name)
@@ -1637,7 +1639,7 @@ final class TacitStarfish {
                 landRow(id: "box-\(box.n)", title: String(localized: "Moved \(Self.amountText(box.moves, "TAC")) into Starfish"))
             }
             moving = .done(amount)
-            await Notifications.outcome(.moveSent, id: "starfish:moved:\(Int(Date().timeIntervalSince1970))", place: "Starfish",
+            await Notifications.outcome(.moveArrived, id: "starfish:moved:\(Int(Date().timeIntervalSince1970))", place: "Starfish",
                                         body: String(localized: "\(Self.amountText(amount, "TAC")) moved into Starfish"), mark: TacitAccount.name)
         } catch is CancellationError {
             moving = moved > 0 ? .done(moved) : .idle

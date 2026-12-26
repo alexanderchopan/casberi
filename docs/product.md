@@ -498,7 +498,8 @@ Make private and Bridge live inside those pages.
   ETH back to your account; it is here because both ways are. A share is
   valued at the ETH the pool would pay for it now, never at two sides added
   up. No rate is said, since Tacit publishes none, and the deposit page says
-  its worth moves with both tokens. Getting in that gives up 5% or more asks
+  the risk (it can fall if the pair's token does), that the ETH put in is
+  public, and when it lands. Every ETH figure has its dollars beside it. Getting in that gives up 5% or more asks
   for one tick. A withdrawal is paid to a one-time box, and Tacit's relay
   turns it into ETH, so your account sends nothing; its terms are kept on
   this phone until it has paid. One the relay leaves for an hour can be
@@ -513,6 +514,12 @@ Make private and Bridge live inside those pages.
   nothing; the payment in is public and the share is not. The page shows the
   least it becomes, and a price that moved past that asks again. Tacit's own
   page numbers these addresses the same way, so each finds the other's.
+  **Money stopped part way is said on Home:** a deposit the Tide Pool or
+  Starfish did not take, a withdrawal nobody delivered, one stuck, or money
+  that arrived and waits to be added is an ask under Home's card, its button
+  the same act as its row in Tacit's list, and its alert is titled for what
+  happened ("Needs you", "Came back", "Didn't go through", "Arrived"), never
+  "Sent privately".
   **Take out** (every Starfish token's page, and Send's From): an exit to
   your public account, or a private send to a pasted `tacit2:` address or
   .wei, .gwei or .eth name, or one you saved after paying them (Starfish addresses are
@@ -827,7 +834,8 @@ Pages behind Home, each with the back disc at its foot, in the +'s seat, and the
   followed wallet's, with every token on its card and no Send, because
   Casberi makes no Bitcoin transaction; it is in no total and takes none of
   the five places. The bitcoin updates by itself; the tokens need the key, so
-  they update when Tacit is opened and say the day when that is not today. A
+  they update when Tacit is opened and the head says the day, once, when that
+  is not today. The first time it appears a toast says so. A
   token counts only when the key opens it and Tacit's set, checked against
   its pool on Ethereum, holds it, so a figure can be short and never long.
   Stop following once and it stays gone, on every device, and the address is

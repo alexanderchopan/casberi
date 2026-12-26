@@ -106,6 +106,8 @@ extension FeedScreen {
         // (`HomeFirstSteps`): the backup ask waits for money. Finishing setup
         // and an account found in iCloud are still said.
         if let account = homeAccountAsk(moved: !money.isEmpty, adding: homeAddStepStands(visible)) { out.append(account) }
+        // Money stopped part way comes before what is only asked.
+        out += homeTacitAsks()
         let upcoming = walletUpcoming(money)
         let things = Self.things(walletComingUpDays(upcoming).flatMap(\.1)).filter(\.isLive)
         let isAhead: (Thing) -> Bool = { ($0.dueAt ?? .distantPast) > .now }
@@ -117,7 +119,7 @@ extension FeedScreen {
         // What the Wallet asks that is no thing of yours (a signature, a
         // deposit refused, a card): its own page lists them.
         // The recovery key and the found account are your account's, above.
-        let said = !out.isEmpty && out[0].id == "account" && (YourAccountArrived.shown || RecoveryKeyNudge.shown) ? 1 : 0
+        let said = out.first?.id == "account" && (YourAccountArrived.shown || RecoveryKeyNudge.shown) ? 1 : 0
         let others = walletNeedsCount(upcoming: upcoming) - things.count - said
         if others > 0 {
             out.append(HomeAsk(id: "wallet", lead: .glyph(ScopeTileGlyph.wallets),
@@ -151,6 +153,79 @@ extension FeedScreen {
             }
         }
         return Self.homeOneAsk ? Array(out.prefix(1)) : out
+    }
+
+    /// **TACIT'S MONEY THAT STOPPED PART WAY:** a deposit the Tide Pool or
+    /// Starfish did not take, a withdrawal nobody delivered, money that
+    /// arrived and waits to be added. Its row in Tacit's list was the only
+    /// place that said so. The button is that row's own act.
+    private func homeTacitAsks() -> [HomeAsk] {
+        let tide = TacitTide.shared, starfish = TacitStarfish.shared
+        let hides = BalancePrivacy.shared.withheld
+        let tacit = HomeAsk.Lead.app(TacitAccount.name)
+        var out: [HomeAsk] = tide.shownMoves.compactMap { m in
+            let back = tide.canReclaim(m)
+            guard back || tide.canFinish(m) else { return nil }
+            let amount = hides || m.eth <= 0 ? "ETH" : TacitStarfish.amountText(m.eth, "ETH")
+            let act = {
+                Task {
+                    await tide.act(m)
+                    if let words = tide.workWords { chrome.flash(words, tone: .failure, seconds: 4) }
+                }
+                return ()
+            }
+            let busy = tide.working != nil
+            return HomeAsk(id: "tide:" + m.id, lead: tacit,
+                           title: back ? String(localized: "The Tide Pool didn't take your \(amount)")
+                               : String(localized: "Your Tide Pool withdrawal wasn't delivered"),
+                           line: tide.working == m.id ? tide.line(m) : "Tide Pool",
+                           reply: busy ? nil : back ? String(localized: "Get it back") : String(localized: "Finish it")) {
+                if !busy { act() }
+            }
+        }
+        guard !DemoMode.isActive || starfish.shows else { return out }
+        out += starfish.moves.filter(starfish.shown).compactMap { m -> HomeAsk? in
+            let id = "starfish:" + m.id
+            let amount = hides ? m.symbol : TacitStarfish.amountText(m.kind == .paidIn ? m.ready ?? m.amount : m.amount,
+                                                                     m.kind == .paidIn ? StarfishReceive.unit(m.symbol) : m.symbol)
+            if starfish.canReclaim(m) {
+                let busy = starfish.reclaiming != nil
+                return HomeAsk(id: id, lead: tacit, title: String(localized: "Starfish didn't take your \(amount)"),
+                               line: starfish.reclaiming == m.id ? String(localized: "Getting it back…") : "Starfish",
+                               reply: busy ? nil : String(localized: "Get it back")) {
+                    guard !busy else { return }
+                    Task {
+                        await starfish.reclaim(m)
+                        if let words = starfish.reclaimWords { chrome.flash(words, tone: .failure, seconds: 4) }
+                    }
+                }
+            }
+            if starfish.canForce(m) {
+                return HomeAsk(id: id, lead: tacit, title: m.kind == .combine ? String(localized: "Combining your \(m.symbol) is stuck")
+                                   : String(localized: "\(amount) is stuck in Starfish"),
+                               line: "Starfish", reply: String(localized: "Finish it")) {
+                    chrome.moveStarfishForce = m.id
+                    chrome.moveTray = true
+                }
+            }
+            if m.kind == .tacIn, m.ready != nil {
+                return HomeAsk(id: id, lead: tacit, title: String(localized: "Your TAC is ready for Starfish"),
+                               line: "Starfish", reply: String(localized: "Finish moving")) {
+                    chrome.moveStarfishMove = true
+                    chrome.moveTray = true
+                }
+            }
+            if m.kind == .paidIn {
+                return HomeAsk(id: id, lead: tacit, title: TacitTide.pool(named: m.symbol) == nil ? String(localized: "\(amount) arrived for Starfish")
+                                   : String(localized: "\(amount) arrived for the Tide Pool"),
+                               line: "Tacit", reply: String(localized: "Finish adding")) {
+                    chrome.moveStarfishReceive = m.symbol
+                    chrome.moveTray = true
+                }
+            }
+            return nil
+        }
+        return out
     }
 
     /// What your own account still wants, one ask at most. Before anything

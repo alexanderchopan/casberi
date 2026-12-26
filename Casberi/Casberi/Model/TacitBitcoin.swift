@@ -53,6 +53,8 @@ final class TacitBitcoin {
     nonisolated private static let leftKey = "tacit.bitcoin.unfollowed.v1"
 
     private var held: [String: Held]
+    /// Just followed by itself: said once, as it happens (`TacitBitcoinArrival`).
+    var arrived: String?
 
     private init() {
         held = UserDefaults.standard.data(forKey: Self.heldKey)
@@ -97,6 +99,7 @@ final class TacitBitcoin {
         held[found.address.lowercased()] = found
         keep()
         WalletStore.shared.followTacitOnBitcoin(found.address)
+        if !here { arrived = found.address }
     }
 
     private func keep() {
