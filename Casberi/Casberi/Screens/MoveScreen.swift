@@ -46,7 +46,7 @@ struct MoveTray: View {
         DSTray(title: "Move", height: 600, detents: [Self.short, .large], titled: false,
                selection: Binding(get: { chrome.moveTall ? .large : Self.short },
                                   set: { chrome.moveTall = $0 == .large }),
-               flushBottom: true) {
+               flushBottom: true, solid: true) {
             if ready {
                 // The tray's own redraws (its two heights) stop here.
                 MoveScreen(inTray: true).equatable()

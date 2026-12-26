@@ -50,6 +50,9 @@ struct DSTray<Content: View>: View {
     /// height (user, 2026-11-19: "why can't the area at the bottom w/ choose
     /// an address be shorter?").
     var flushBottom: Bool = false
+    /// The tray stands on the app's own black, not the system's glass: its
+    /// content paints that black itself (Move).
+    var solid = false
     @ViewBuilder var content: () -> Content
 
     /// **THE MAC'S WAY OUT (2026-09-22, user: "when i click language in
@@ -300,7 +303,7 @@ struct DSTray<Content: View>: View {
         } else if ink {
             tray.dsInk(presented: true)
         } else {
-            tray.modifier(DSTrayGround()).dsColorScheme()
+            tray.modifier(DSTrayGround(solid: solid)).dsColorScheme()
         }
     }
 }
@@ -314,14 +317,17 @@ struct DSTray<Content: View>: View {
 /// claim link, Aztec's gas) is glass, and a tall one (a private key, a list
 /// pulled up) is solid by the time it is read. A request to sign keeps its
 /// own ground (`ink`), and a reading sheet opens full height, so neither
-/// stands on a moving page. Reduce Transparency, and a system before the
+/// stands on a moving page. So does Move (`solid`): its pages are black and
+/// paint themselves from under the grabber down, so the system's grey showed
+/// as a strip over them. Reduce Transparency, and a system before the
 /// glass, keep the grey.
 private struct DSTrayGround: ViewModifier {
+    let solid: Bool
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     @ViewBuilder
     func body(content: Content) -> some View {
-        if #available(iOS 26.0, *), !reduceTransparency {
+        if #available(iOS 26.0, *), !reduceTransparency, !solid {
             content
         } else {
             content.presentationBackground(DS.surfaceSheet)
