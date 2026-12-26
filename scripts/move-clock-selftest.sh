@@ -61,7 +61,7 @@ xcrun swiftc -O "$SRC" "$work/main.swift" -o "$work/t" 2>&1 | grep -v "^$" || tr
 grep -qF 'clock = MoveClock()' "$MOVE" || fail "the clock does not start at the tap"
 grep -qF 'clock?.enter(Self.clockMark(s))' "$MOVE" || fail "the clock does not follow the stages"
 grep -qF 'if BuildChannel.isPreRelease, outcome != nil {' "$MOVE" || fail "the receipt's timing is not pre-release only"
-grep -qF 'IngestSupport.$tripLog.withValue(tripLog)' "$MOVE" || fail "the send's requests are not counted"
+grep -qF 'run.go(unlock: unlock, tripLog: tripLog,' "$MOVE" && grep -qF 'IngestSupport.$tripLog.withValue(tripLog)' Casberi/Casberi/Model/MoveRun.swift || fail "the send's requests are not counted"
 
 mutate() {
   local why="$1" expr="$2"

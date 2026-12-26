@@ -68,6 +68,14 @@ check(R.verdict(receipt: nil, tx: nil, nonceMoved: false, age: R.givesUp) == .dr
 check(R.verdict(receipt: nil, tx: nil, nonceMoved: nil, age: R.givesUp * 4) == .waiting, "no answer is never a verdict")
 check(R.mayBeQueued("already known") && R.mayBeQueued("replacement transaction underpriced") && R.mayBeQueued("AA25 invalid account nonce"),
       "a refusal that says it is queued is followed")
+// Read from the bundler's own text: the words a person sees carry no code, and
+// asking them made every refusal look like neither.
+for raw in ["AA25 invalid account nonce", "already known", "replacement transaction underpriced"] {
+    check(!R.isFinal(raw) && R.mayBeQueued(raw), "\(raw) is followed")
+}
+check(R.isFinal("AA21 didn't pay prefund") && R.isFinal("AA33 reverted"), "a refusal of the operation is final")
+check(!R.isFinal(R.worded("AA21 didn't pay prefund", network: "Base")) && R.worded("AA21", network: "Base").contains("Base"),
+      "the words said to a person carry the code after all: ask them, or the raw text")
 check(!R.mayBeQueued("AA21 didn't pay prefund"), "a refusal of the operation itself is final")
 exit(failures == 0 ? 0 : 1)
 SWIFT
@@ -80,7 +88,7 @@ build "$RULE"
 # The rule is reached: all three ways a run fails pass through it.
 [[ $(grep -c 'MoveFailure.words(' "$STEPS") -ge 3 ]] || { echo "✗ a run's failure no longer says whether money moved"; exit 1; }
 use "$STEPS" 'if key == .sent { current.reachedNetwork = true }' "a step marked sent no longer counts as handed off"
-use "Casberi/Casberi/Model/LendMove.swift" 'MoveFailure.words(failure.message, moved: .nothing, next: failure.next)' "Earn's refusal no longer says nothing was sent"
+use "Casberi/Casberi/Model/LendMove.swift" 'MoveFailure.words(failure.message, moved: failure.afterSending ? .maybe : .nothing, next: failure.next)' "Earn's refusal after sending says nothing was sent"
 use "Casberi/Casberi/Screens/MoveAztecPrivate.swift" 'steps.fail(raw, nothingMoved: sure, next: next)' "Aztec's failure no longer goes through the rule with its next step"
 use "Casberi/Casberi/Screens/MoveAztecPrivate.swift" 'let next = AztecEngine.next(error)' "Aztec's failure no longer names its next step"
 use "Casberi/Casberi/Model/LendMove.swift" 'steps.fail(raw, from: .earn, next: next)' "Earn's failure no longer names its next step"
@@ -89,11 +97,17 @@ use "Casberi/Casberi/Model/LendMove.swift" 'steps.fail(raw, from: .earn, next: n
 # Public sends taken and not seen (improve spec 2026-12-10): wired, never stamped, told when away.
 MOVE="Casberi/Casberi/Screens/MoveSentence.swift"
 use "$MOVE" 'case .pending: steps.unseen(' "a public send not yet seen is stamped Sent again"
-use "$MOVE" 'PublicPending.shared.add(' "a public send not yet seen is no longer kept"
+use "Casberi/Casberi/Model/MoveRun.swift" 'PublicPending.shared.add(' "a public send not yet seen is no longer kept"
 use "$MOVE" 'let moved: MoveFailure.Moved = failure.afterSending ? .maybe : .nothing' "a refusal after sending says nothing was sent again"
 [[ $(grep -c 'Notifications.outcome(.moveFailed' "$MOVE") -ge 2 ]] || { echo "✗ a public move that fails while you are away is not told"; exit 1; }
-use "Casberi/Casberi/Model/YourAccountChain.swift" 'PublicPendingRule.mayBeQueued(r)' "a queued refusal is thrown as final again"
+use "Casberi/Casberi/Model/YourAccountChain.swift" 'if let r = failure.raw, PublicPendingRule.mayBeQueued(r) { refusal = nil }' "a queued refusal is thrown as final again"
 use "Casberi/Casberi/Model/YourAccountChain.swift" 'throw Failure(message: refusal, afterSending: true)' "a refusal after sending is not marked as such"
+use "Casberi/Casberi/Model/YourAccountChain.swift" 'if let raw = failure.raw, !failure.silent, PublicPendingRule.isFinal(raw)' "a final refusal is read from the reworded text again"
+if awk '/private static func submit\(/,/^    }$/' Casberi/Casberi/Model/YourAccountChain.swift | grep -q 'landed(transaction: nil'; then echo "✗ a moved nonce is called landed"; exit 1; fi
+if grep -q 'failure.message, moved: .nothing' "$MOVE" Casberi/Casberi/Model/LendMove.swift; then echo "✗ a refusal after sending says nothing was sent"; exit 1; fi
+use "Casberi/Casberi/Model/YourAccountChain+Order.swift" 'where failure.afterSending {' "an order CoW holds is forgotten when its send is uncertain"
+use "Casberi/Casberi/Model/YourAccountChain+Preview.swift" 's.payee?.lowercased() == t.payee?.lowercased()' "a kept preview can pay another recipient"
+use "$MOVE" '|\(s.payee?.lowercased() ?? "")|' "a new recipient does not ask for a new preview"
 use "Casberi/Casberi/Model/WalletIngest.swift" 'PublicPending.shared.settle()' "the wallet pass no longer settles public sends not yet seen"
 
 # Mutations: each must be caught by the checks above.

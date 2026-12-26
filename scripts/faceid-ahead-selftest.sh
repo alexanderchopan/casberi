@@ -6,6 +6,7 @@
 #   Casberi/Casberi/Model/FaceIDAhead.swift       one use, waits for the answer, refused throws
 #   Casberi/Casberi/Model/YourAccountKey.swift    `ahead`, `unlockAhead`, and `sign` taking it
 #   Casberi/Casberi/Screens/MoveSentence.swift    asked at the tap, around `spend`, the foot's words
+#   Casberi/Casberi/Model/MoveRun.swift           the send, signed with what the tap asked
 #   Casberi/Casberi/Model/LendMove.swift          Earn asks at the tap too
 #
 # The pure file is compiled WHOLE and run; the wiring is read by source. What
@@ -29,7 +30,8 @@ PURE="Casberi/Casberi/Model/FaceIDAhead.swift"
 KEY="Casberi/Casberi/Model/YourAccountKey.swift"
 MOVE="Casberi/Casberi/Screens/MoveSentence.swift"
 LEND="Casberi/Casberi/Model/LendMove.swift"
-for f in "$PURE" "$KEY" "$MOVE" "$LEND"; do
+SENDRUN="Casberi/Casberi/Model/MoveRun.swift"
+for f in "$PURE" "$KEY" "$MOVE" "$LEND" "$SENDRUN"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
@@ -67,7 +69,7 @@ exit(failures == 0 ? 0 : 1)
 SWIFT
 
 wiring() {
-  local key="$1" move="$2" lend="$3"
+  local key="$1" move="$2" lend="$3" sendrun="$4"
   strip() { grep -v '^[[:space:]]*//' "$1"; }
   local SIGN; SIGN=$(strip "$key" | awk '/private static func sign\(_ digest: \[UInt8\], item:/,/^    }/')
   print -r -- "$SIGN" | grep -q 'if let given = try await ahead?.take() {' \
@@ -93,7 +95,11 @@ wiring() {
   w=$(print -r -- "$TAP" | grep -n 'let work = Task {' | head -1 | cut -d: -f1)
   [[ -n "$a" && -n "$w" ]] && (( a < w )) \
     || { echo "  ✗ Face ID is asked after the send's work begins"; return 1; }
-  print -r -- "$TAP" | grep -A1 'try await YourAccountKey.$ahead.withValue(unlock) {' | grep -q 'try await Self.spend(batch' \
+  # The page hands it to the run, and the run signs with it.
+  print -r -- "$TAP" | grep -q 'try await run.go(unlock: unlock, ' \
+    || { echo "  ✗ the page does not hand the send the Face ID it asked"; return 1; }
+  local GO; GO=$(strip "$sendrun" | awk '/    func go\(unlock/,/^    }$/')
+  print -r -- "$GO" | grep -A1 'try await YourAccountKey.$ahead.withValue(unlock) {' | grep -q 'try await Self.spend(batch' \
     || { echo "  ✗ the send does not carry the Face ID it asked"; return 1; }
   print -r -- "$TAP" | grep -A4 'if await unlock.passed() {' | grep -q 'work.cancel()' \
     || { echo "  ✗ a turned-down Face ID leaves the reads running"; return 1; }
@@ -131,7 +137,7 @@ swiftc -Onone -o "$TMP/run" "$PURE" "$TMP/main.swift" > "$TMP/build.log" 2>&1 \
 "$TMP/run" || { echo "✗ faceid-ahead self-test failed"; exit 1; }
 
 echo "the wiring"
-wiring "$KEY" "$MOVE" "$LEND" || { echo "✗ faceid-ahead self-test failed"; exit 1; }
+wiring "$KEY" "$MOVE" "$LEND" "$SENDRUN" || { echo "✗ faceid-ahead self-test failed"; exit 1; }
 echo "  ✓ asked at the tap, carried to the signature, refused ends it, the foot honest"
 
 echo
@@ -139,13 +145,14 @@ echo "mutations — each must be caught"
 mutate() {
   local name="$1" file="$2" from="$3" to="$4"
   rm -rf "$WORK"; mkdir -p "$WORK"
-  cp "$PURE" "$WORK/FaceIDAhead.swift"; cp "$KEY" "$WORK/key.swift"; cp "$MOVE" "$WORK/move.swift"; cp "$LEND" "$WORK/lend.swift"
+  cp "$PURE" "$WORK/FaceIDAhead.swift"; cp "$KEY" "$WORK/key.swift"; cp "$MOVE" "$WORK/move.swift"; cp "$LEND" "$WORK/lend.swift"; cp "$SENDRUN" "$WORK/sendrun.swift"
   local target
   case "$file" in
     "$PURE") target="$WORK/FaceIDAhead.swift" ;;
     "$KEY") target="$WORK/key.swift" ;;
     "$MOVE") target="$WORK/move.swift" ;;
     "$LEND") target="$WORK/lend.swift" ;;
+    "$SENDRUN") target="$WORK/sendrun.swift" ;;
   esac
   if ! MUT_FROM="$from" MUT_TO="$to" python3 - "$target" <<'PY'
 import os, sys
@@ -163,7 +170,7 @@ PY
       echo "  ✗ $name — the harness still passed, so nothing was testing this"; exit 1
     fi
   else
-    if wiring "$WORK/key.swift" "$WORK/move.swift" "$WORK/lend.swift" > /dev/null 2>&1; then
+    if wiring "$WORK/key.swift" "$WORK/move.swift" "$WORK/lend.swift" "$WORK/sendrun.swift" > /dev/null 2>&1; then
       echo "  ✗ $name — the wiring check still passed, so nothing was testing this"; exit 1
     fi
   fi
@@ -184,7 +191,9 @@ mutate "a key with no Face ID signs unasked" "$KEY" \
   'if !biometric {' 'if false {'
 mutate "Move asks no Face ID at the tap" "$MOVE" \
   'let unlock = YourAccountKey.unlockAhead(reason: roundUp' 'let unlock: FaceIDAhead<LAContext>? = nil; _ = (roundUp'
-mutate "the send does not carry it" "$MOVE" \
+mutate "the page keeps its Face ID to itself" "$MOVE" \
+  'try await run.go(unlock: unlock, ' 'try await run.go(unlock: nil, '
+mutate "the send does not carry it" "$SENDRUN" \
   'try await YourAccountKey.$ahead.withValue(unlock) {' 'try await YourAccountKey.$ahead.withValue(nil) {'
 mutate "a turned-down Face ID leaves the reads running" "$MOVE" \
   '                    work.cancel()' '                    _ = work'

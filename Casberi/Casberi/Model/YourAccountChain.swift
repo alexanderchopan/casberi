@@ -36,6 +36,11 @@ enum YourAccountChain {
         /// from here, so Move says "may have gone through", never "Nothing
         /// was sent".
         var afterSending = false
+        /// The bundler's own text, before `worded`: what kind of refusal it
+        /// is can be read only there. Nil when none answered.
+        var raw: String? = nil
+        /// A bundler asked before this answer said nothing, and may hold it.
+        var silent = false
         init(message: String, from: String? = nil, settled: Bool = false, next: String? = nil, afterSending: Bool = false) {
             self.message = message; self.from = from; self.settled = settled; self.next = next
             self.afterSending = afterSending
@@ -183,6 +188,7 @@ enum YourAccountChain {
             return try await estimate(net, method, params)
         }
         let wait: TimeInterval = 20
+        var raw: String?, silent = false
         for url in bundlers(net) {
             let (result, error, _) = await post(url, method, params, wait: wait)
             // How often a public bundler turns a send away, kept on the phone.
@@ -190,11 +196,17 @@ enum YourAccountChain {
             if let result, !(result is NSNull) { return result }
             if let error {
                 last = worded(error, on: net)
+                raw = error
                 NSLog("bundler| %@ %@ → %@", URL(string: url)?.host ?? url, method, error)
                 if BundlerTally.isOperations(error) { break }
+            } else {
+                silent = true
             }
         }
-        throw Failure(message: last)
+        var failure = Failure(message: last)
+        failure.raw = raw
+        failure.silent = silent
+        throw failure
     }
 
     /// The estimate, Pimlico first (owner, 2026-12-05: "i want to keep using
@@ -291,20 +303,7 @@ enum YourAccountChain {
     /// a person can meet are said as what happened; the rest keep the
     /// bundler's, which name an AA code the logs can be read by.
     static func worded(_ error: String, on net: Network) -> String {
-        let lower = error.lowercased()
-        if lower.contains("max gas") || lower.contains("gas limits exceed") || lower.contains("gas limit too high") {
-            return String(localized: "Too much for one transaction on \(net.name): send less at once")
-        }
-        if lower.contains("aa21") || lower.contains("didn't pay prefund") || lower.contains("insufficient funds") {
-            return String(localized: "Not enough ETH on \(net.name) for the fee")
-        }
-        if lower.contains("aa25") || lower.contains("invalid account nonce") {
-            return String(localized: "\(net.name) is still taking your last send: try again in a minute")
-        }
-        if lower.contains("replacement") || lower.contains("already known") || lower.contains("already in the mempool") {
-            return String(localized: "This send is already on its way on \(net.name)")
-        }
-        return error
+        PublicPendingRule.worded(error, network: net.name)
     }
 
     static func ethCall(_ net: Network, to: String, data: [UInt8], verify: Bool = true) async throws -> String {
@@ -921,7 +920,11 @@ enum YourAccountChain {
 
     /// A landed operation's key change, read back from the shared signer.
     private static func settle(_ outcome: Sent.Outcome, _ net: Network, _ account: String, next: Int, x: [UInt8]) async -> Sent.Outcome {
-        guard case .landed(let tx, _) = outcome else { return outcome }
+        guard case .landed(let tx, _) = outcome else {
+            // Unseen, its key change may be in already: read, so the next key is made.
+            if case .pending = outcome { _ = await rotated(net, account, to: next, x: x) }
+            return outcome
+        }
         return .landed(transaction: tx, rotated: await rotated(net, account, to: next, x: x))
     }
 
@@ -2299,16 +2302,18 @@ enum YourAccountChain {
             // The operation itself is invalid (prefund, signature, a revert in
             // validation): it can land nowhere, so the refusal is final now.
             // Anything else — a nonce already used, an outage — is followed.
-            if failure.message.range(of: #"AA(2[0-4]|3\d)"#, options: .regularExpression) != nil { throw failure }
+            // Read from the bundler's own text: the words said to a person
+            // carry no code. Not final if one asked earlier never answered.
+            if let raw = failure.raw, !failure.silent, PublicPendingRule.isFinal(raw) { throw failure }
             // No bundler answering in time is not a refusal: one
             // may have taken it late, so it is followed the full two minutes.
-            if failure.message != "No bundler answered on \(net.name)" { refusal = failure.message }
+            if failure.raw != nil { refusal = failure.message }
             // **A REFUSAL THAT SAYS IT IS ALREADY QUEUED (improve spec
             // 2026-12-10, item 3).** "Already known", a replacement refused,
             // or AA25 (the nonce) can mean this very operation sits in a
             // bundler's queue: followed the full two minutes and, unseen,
             // `.pending` like any other, never thrown as nothing sent.
-            if let r = refusal, PublicPendingRule.mayBeQueued(r) { refusal = nil }
+            if let r = failure.raw, PublicPendingRule.mayBeQueued(r) { refusal = nil }
         }
         await stage(.landing)
         func landed() async -> Bool { ((try? await nonce(net, account, key: op.nonceKey)) ?? op.nonce) > op.nonce }
@@ -2332,11 +2337,12 @@ enum YourAccountChain {
             // bundler that took it and answered late is followed by another
             // one refusing the same operation.
             if let refusal, tick.isMultiple(of: 3) {
-                if await landed() { return .landed(transaction: nil, rotated: false) }
+                // The nonce alone could be a revert or another send: unseen,
+                // never landed. `PublicPending` asks on.
+                if await landed() { return .pending }
                 if Date().timeIntervalSince(start) >= 30 { throw Failure(message: refusal, afterSending: true) }
             }
         }
-        if await landed() { return .landed(transaction: nil, rotated: false) }
         return .pending
     }
 

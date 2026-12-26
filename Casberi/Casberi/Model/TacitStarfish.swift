@@ -1092,18 +1092,30 @@ final class TacitStarfish {
                 throw TacitEngineWire.Failure(name: "Unchecked", message: "the deposit has no record to follow")
             }
             deposit = .sending
-            let result = try await YourAccountChain.privateCalls(
-                calls,
-                on: YourAccountOp.ethereum, reason: String(localized: "Add to Starfish"), stage: { _ in })
+            // Kept before it goes: the reclaim is the only way back for a
+            // deposit Starfish refuses, and an app closed mid-send lost it.
+            let id = tx.id ?? ""
+            add(Move(id: id, kind: .add, symbol: symbol, amount: arrives, at: .now, reclaim: tx.reclaim))
+            let result: YourAccountChain.Sent
+            do {
+                result = try await YourAccountChain.privateCalls(
+                    calls,
+                    on: YourAccountOp.ethereum, reason: String(localized: "Add to Starfish"), stage: { _ in })
+            } catch let failure as YourAccountChain.Failure where failure.afterSending {
+                throw failure
+            } catch {
+                drop(id)
+                throw error
+            }
             switch result.outcome {
             case .dryRun:
+                drop(id)
                 throw TacitEngineWire.Failure(name: "Unchecked", message: "nothing was sent")
             case .landed(let transaction, _):
                 await TacitEngine.shared.starfishDepositSent(hash: transaction ?? "sent", error: nil)
             case .pending:
                 await TacitEngine.shared.starfishDepositSent(hash: "sent", error: nil)
             }
-            add(Move(id: tx.id ?? "", kind: .add, symbol: symbol, amount: arrives, at: .now, reclaim: tx.reclaim))
             deposit = .sent
         } catch {
             if handed { await TacitEngine.shared.starfishDepositSent(hash: nil, error: String(describing: error)) }

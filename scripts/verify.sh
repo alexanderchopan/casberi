@@ -2763,6 +2763,7 @@ harness "Your account self-test" "your-account self-test" "scripts/your-account-
 # A limit order is the one CoW names back: its id, exact calls,
 # prices rounded down, "when" only where CoW fills.
 harness "Limit-order self-test" "limit-order self-test" "scripts/limit-order-selftest.sh" "a limit order could be pre-signed that is not the one the sentence said — run scripts/limit-order-selftest.sh"
+harness "Private-away self-test" "private-away self-test" "scripts/private-away-selftest.sh" "a private send could be refused for its fee, or withdrawn twice — run script"
 # A Signer is a key that answered: the proof's EIP-712 digest
 # against an independent encoder, and the proof before every add.
 harness "Signer-proof self-test" "signer-proof self-test" "scripts/signer-proof-selftest.sh" "a Signer could be added without signing for its address — run scripts/signer-proof-selftest.sh"

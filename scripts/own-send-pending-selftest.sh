@@ -47,8 +47,8 @@ swiftc -O -o "$TMP/run" "$RULE" "$TMP/main.swift" 2>"$TMP/build.log" \
   || { cat "$TMP/build.log"; echo "✗ own-send-pending-selftest did not compile"; exit 1; }
 "$TMP/run"
 
-grep -q 'OwnSendPendingStore.shared.sent(' Casberi/Casberi/Screens/MoveSentence.swift || { echo "✗ Move no longer notes a landed send"; exit 1; }
-grep -q 'before: homeAtTap)' Casberi/Casberi/Screens/MoveSentence.swift || { echo "✗ the send is measured from Home's balance at landing, not at the tap: it can come off twice"; exit 1; }
+grep -q 'OwnSendPendingStore.shared.sent(' Casberi/Casberi/Model/MoveRun.swift || { echo "✗ Move no longer notes a landed send"; exit 1; }
+grep -q 'before: homeAtTap)' Casberi/Casberi/Model/MoveRun.swift && grep -q 'homeAtTap: OwnSendPendingStore.shared.balanceAtTap)' Casberi/Casberi/Screens/MoveSentence.swift || { echo "✗ the send is measured from Home's balance at landing, not at the tap: it can come off twice"; exit 1; }
 grep -q 'endAtWindow(made)' Casberi/Casberi/Model/OwnSendPendingStore.swift || { echo "✗ the checking line ends only when Home draws, not at its window"; exit 1; }
 grep -q 'OwnSendPending.shown(' Casberi/Casberi/Screens/FeedScreen+HomeHead.swift || { echo "✗ Home no longer draws the send being checked"; exit 1; }
 grep -q 'OwnSendPendingStore.shared.read(' Casberi/Casberi/Screens/FeedScreen+HomeHead.swift || { echo "✗ Home no longer hands its reads over"; exit 1; }

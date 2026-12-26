@@ -202,16 +202,25 @@ enum PrivateOnEthereum {
             settle(account: account, to: to, tx: tx, reverted: reverted)
             return tx
         }
+        let handed = Handed()
         do {
             let tx = try await relayedSend(account: account, token: token, hex: hex, to: to,
-                                           balanceToBalance: balanceToBalance, reason: reason, amount: amount, upTo: upTo, parts: parts, recount: recount, step: step)
+                                           balanceToBalance: balanceToBalance, reason: reason, amount: amount, upTo: upTo, parts: parts, recount: recount) { s in
+                if case .sending = s { await handed.mark() }
+                await step?(s)
+            }
             settle(account: account, to: to, tx: tx, reverted: reverted, announce: true)
             Task { await Notifications.outcome(.moveSent, id: "pools:" + tx, place: "Privacy Pools",
                                                body: String(localized: "Sent on Ethereum"), mark: "Privacy Pools") }
             return tx
         } catch {
+            // A lost answer is not a refusal: the relayer may have taken it.
+            let body: String
+            if nothingWent(error, handed: await handed.value) { body = String(localized: "Nothing was sent") }
+            else if case Failure.partly = error { body = PrivateMove.words(error, network: network) }
+            else { body = MoveFailure.words(PrivateMove.words(error, network: network), moved: .maybe) }
             Task { await Notifications.outcome(.moveFailed, id: "pools:\(started)", place: "Privacy Pools",
-                                               body: String(localized: "Nothing was sent"), mark: "Privacy Pools") }
+                                               body: body, mark: "Privacy Pools") }
             throw error
         }
     }
@@ -316,6 +325,21 @@ enum PrivateOnEthereum {
         case relayed(String)
     }
 
+    /// Whether a proof was handed to the relayer.
+    actor Handed {
+        private(set) var value = false
+        func mark() { value = true }
+    }
+
+    /// Whether a send that threw surely left nothing: never handed over, or
+    /// refused in words. A send already in flight may be this very one.
+    static func nothingWent(_ error: Error, handed: Bool) -> Bool {
+        if case Failure.partly = error { return false }
+        guard handed else { return true }
+        guard let f = error as? PrivacyEngineWire.Failure, let kind = RelayerRefusal.kind(f.message) else { return false }
+        return kind != .inFlight
+    }
+
     /// A hex amount of base units, as a Double: for bounds, never for sums.
     static func units(_ hex: String) -> Double {
         hex.lowercased().replacingOccurrences(of: "0x", with: "").reduce(0.0) { acc, c in
@@ -377,7 +401,9 @@ enum PrivateOnEthereum {
                 }
                 let first = firstFee ?? fee
                 firstFee = first
-                guard fee <= Self.units(hex) / 2, fee <= first * 1.5 else {
+                guard let pool = network.yieldPool(for: token),
+                      RelayFeeRule.holds(fee: fee, first: first, amount: Self.units(hex),
+                                         tokenDecimals: pool.underlyingDecimals, shareDecimals: pool.shareDecimals) else {
                     throw YourAccountChain.Failure(message: String(localized: "Relayer fee far above quote. Nothing sent. Try later."))
                 }
                 do {

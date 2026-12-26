@@ -2733,7 +2733,7 @@ enum ProbeHooks {
                 let token = p[1].lowercased() == "eth" ? YourAccountOp.eth : YourAccountOp.dollar(on: net)
                 let payment = YourAccountOp.Payment(network: net, token: token, amount: p[2], to: account, toName: nil)
                 do {
-                    let done = try await MoveSentence.spend([.send(payment)], on: net, account: account, roundUp: nil,
+                    let done = try await MoveRun.spend([.send(payment)], on: net, account: account, roundUp: nil,
                                                             reason: "Probe: a send", said: { line in NSLog("spendProbe| said: %@", line) }) { stage in
                         NSLog("spendProbe| stage=%@", String(describing: stage))
                     }
