@@ -706,6 +706,10 @@ Pages behind Home, each with the back disc at its foot, in the +'s seat, and the
   kept on the phone until the pot moves private.
 - **Subscriptions:** what you pay for repeatedly, found from your cards and
   added by hand. The verb is Track. Statement's Subscriptions line opens it.
+  A row is a face, a name and a price, and the head is the monthly figure
+  alone: the calendar says when each renews, and its sheet says the date, the
+  yearly price and the card that pays. Only a price that rose has a second
+  line, "Was $10.00" (owner, 2026-12-26: "the subtext could go away").
   The list is in the order they next charge; what the monthly total leaves
   out (no price or no cadence, grey) stands last under "Not in the monthly
   total". A calendar day with two or more stacks their faces, no count. No
