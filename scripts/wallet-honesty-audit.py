@@ -32,6 +32,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 APP = ROOT / "Casberi/Casberi"
 HOME = "Screens/FeedScreen+HomeHead.swift"
 MOVE = "Screens/MoveSentence.swift"
+RUN = "Model/MoveRun.swift"
 INGEST = "Model/WalletIngest.swift"
 REACH = "Model/NetworkReach.swift"
 KEEPS = "Model/MoveKeepsGoing.swift"
@@ -54,15 +55,16 @@ RULES = [
               "return (e.tokens, e.at)\n            }\n            if let running"],
      [],
      "a stored holdings reading past the window no longer stands dated with a read behind it, or the read no longer re-totals Home (cold-holdings spec, 2026-12-10)"),
-    (MOVE, ["WalletIngest.readAgainAfterOwnMove(account: account)"], [],
+    (RUN, ["WalletIngest.readAgainAfterOwnMove(account: account)"], [],
      "a landed move of your own no longer reads your holdings again"),
     (INGEST, ["static let afterOwnMove: [Duration] = [.seconds(30), .seconds(150)]",
               "_ = await HoldingsCache.shared.invalidate(addresses: [account])"], [],
      "reading again after your own move lost its two reads or no longer tells Home"),
     (MOVE, ['let keeps = MoveKeepsGoing("Move")', 'let keeps = MoveKeepsGoing("Across")',
-            "let kind: NotifyKind = verb == .swap ? .moveSwappedPublic : .moveSentPublic",
             'Notifications.outcome(.moveArrived, id: "across:" + c.id'], [],
      "a public move or crossing you leave no longer keeps going, or no longer says it landed"),
+    (RUN, ["let kind: NotifyKind = verb == .swap ? .moveSwappedPublic : .moveSentPublic"], [],
+     "a public move you leave no longer says it landed"),
     (KEEPS, ["UIApplication.shared.beginBackgroundTask(withName: name)", "UIApplication.shared.endBackgroundTask(id)"], [],
      "MoveKeepsGoing no longer asks iOS for time, or never gives it back"),
     (RAIL, ["IngestSupport.sendRequest(request, service: RailgunEngine.service(for: request))",
@@ -124,7 +126,7 @@ def findings(files: dict) -> list[str]:
 
 
 def load() -> dict:
-    return {p: (APP / p).read_text() for p in {HOME, MOVE, INGEST, REACH, KEEPS, WC, RAIL}}
+    return {p: (APP / p).read_text() for p in {HOME, MOVE, RUN, INGEST, REACH, KEEPS, WC, RAIL}}
 
 
 def self_test() -> int:
