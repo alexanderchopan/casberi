@@ -38,7 +38,7 @@ Home shows what you have: your balance, every token you hold, public and private
 
 Around it is what's new: your transactions, what needs you, your risks and the tokens you watch.
 
-Move is what you want to do: send, swap, buy and receive, written as one sentence.
+Buy, earn, receive, send and swap sit right under your balance.
 
 Private by design
 • Your account is made on your phone, with keys and recovery you control.
