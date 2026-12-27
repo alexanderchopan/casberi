@@ -1027,8 +1027,10 @@ extension FeedScreen {
         }
         out.sort { ($0.usd ?? 0) != ($1.usd ?? 0) ? ($0.usd ?? 0) > ($1.usd ?? 0) : $0.name < $1.name }
         // Send's From reads these same figures (2026-12-05 walk: Base said
-        // $692 there and $848 here), so publish what All draws.
-        if walletOnAll, selectedSeat == nil, selectedWallet == nil {
+        // $692 there and $848 here), so publish what All draws. Not before the
+        // tokens are read: what Aave holds comes first, and a Move page opened
+        // in that second kept it as the whole network ($156 over $692 of tokens).
+        if portfolioShown != nil, walletOnAll, selectedSeat == nil, selectedWallet == nil {
             Self.publicPlaceFigures = Dictionary(out.map { ($0.name, $0.usd ?? 0) }, uniquingKeysWith: +)
         }
         return out
