@@ -1096,6 +1096,9 @@ enum DS {
         /// chip, a veil lifting, a row's mark crossing over, a thing leaving
         /// ahead of the next, a level following a live reading.
         static let swap = Animation.easeOut(duration: 0.2)
+        /// A card turned away to its edge; the one in its place comes round on
+        /// `swap`.
+        static let turnAway = Animation.easeIn(duration: 0.15)
         /// One frame: what is replaced where it stood.
         static let gone = Animation.linear(duration: 0.01)
         /// A glyph swelling and settling to say it is there (Home's + hint).

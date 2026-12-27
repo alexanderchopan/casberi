@@ -88,8 +88,8 @@ struct HomeCardTurn: ViewModifier {
         let turn = HomeReceive.shared.turn
         let angle: Double = switch turn { case .flat: 0; case .away: 90; case .toward: -90 }
         let late = 0.02 * Double(min(place, 4))
-        content.animation(turn == .flat ? .easeOut(duration: 0.22).delay(late)
-                            : turn == .away ? .easeIn(duration: 0.15).delay(late) : nil) {
+        content.animation(turn == .flat ? DS.Motion.swap.delay(late)
+                            : turn == .away ? DS.Motion.turnAway.delay(late) : nil) {
             $0.rotation3DEffect(.degrees(angle), axis: (x: 1, y: 0, z: 0), perspective: 0.4)
         }
     }
@@ -179,7 +179,7 @@ struct HomeMakePrivate: View {
                 Text("Make private")
                     .dsText(.body20).fontWeight(.semibold)
                     .foregroundStyle(DS.moveInk)
-                    .frame(minHeight: DS.Hit.min)
+                    .frame(minHeight: DSFeed.headHeight)
                     .contentShape(Rectangle())
             }
             .buttonStyle(RowPress())
