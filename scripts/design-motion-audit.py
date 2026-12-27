@@ -70,7 +70,7 @@ SOURCES = [
 KNOWN_EXEMPT = {
     # Notes' face on Home: a fixed mark, three strokes on a slip. It draws no
     # data, and it arrives with its bubble (`bubbleArrives`).
-    "Casberi/Casberi/Screens/HomeThread.swift:HomeSlipFace",
+    "HomeThread.swift:HomeSlipFace": "a fixed mark, not data; it lands with its bubble",
     # DSTypingBubble is itself the motion: three dots breathing on
     # CoreAnimation while a list reads; it draws no data, and an entrance
     # would add a second motion to the one it already is.
