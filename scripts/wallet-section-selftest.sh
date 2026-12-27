@@ -577,19 +577,26 @@ src = open(d + "/FeedScreen+HomeHoldings.swift").read()
 def body(name):
     m = re.search(r"func " + name + r"\(.*?\n    }\n", src, re.S)
     return m.group(0) if m else ""
-rows, extras = body("homeAllRows"), body("homeHoldingExtras")
-order = [rows.find(k) for k in ("HomeLinkedLine(", "homeTokenRows(drawn.prefix(shown)", "if fold.more {\n            //", "drawn.count).dropFirst(shown)", "under $10", "ForEach(extras)")]
-ok = all(i >= 0 for i in order) and order == sorted(order)
+rows, cards, rest, extras = body("homeAllRows"), body("homeAllCards"), body("homeRestRows"), body("homeHoldingExtras")
+def runs(text, keys):
+    order = [text.find(k) for k in keys]
+    return all(i >= 0 for i in order) and order == sorted(order)
+ok = runs(rows, ("homeLinkedRows(", "homeTokenRows(assets.prefix(shown)", "if fold.more {", "homeRestRows("))
+ok = ok and runs(rest, ("drawn.count).dropFirst(shown)", "under $10", "ForEach(extras)"))
+# On the money card each of the biggest is a card, and the rest are one card of
+# rows: never a card for every token.
+ok = ok and runs(cards, ("homeLinkedLine(", "ForEach(Array(big.enumerated())", "if fold.more {", "homeMoreLine(", "homeRestRows("))
+ok = ok and "assets.prefix(shown)" in cards and "HomePlaceCard(" not in rest
 # Shut, one line stands for the rest, and shuts it again. It is no holding, so
 # it stands on the pocket's lip and never among the rows.
 door = body("homeAllDoor")
-ok = ok and " more\")" in door and "\"Less\"" in door
-ok = ok and " more\")" not in rows and "\"Less\"" not in rows and "homeAllLip { door }" in src
+ok = ok and "homeMoreLine(" in door and "\"Less\"" in door and " more\")" in body("homeMoreLine")
+ok = ok and "homeMoreLine(" not in rows and "\"Less\"" not in rows and "homeAllLip { if !fold.more { door } }" in src
 order = [extras.find(k) for k in ("WalletSection.positions.label", "WalletSection.nfts.label", "Savings goal")]
 ok = ok and all(i >= 0 for i in order) and order == sorted(order)
 ok = ok and "openPlace = openPlace == id ? nil : id" in src and "openToken = openToken == id ? nil : id" in src and "chrome.walletScope =" not in src.replace(body("homeOpenLinked"), "")
 # A Linked account's line is the one door out: its app's transactions (2026-12-19).
-ok = ok and "homeLinkedAccountRow(holder" in rows
+ok = ok and "homeLinkedAccountRow(holder" in body("homeLinkedRows").replace("private func homeLinkedRows","") and "homeLinkedAccountRow($0" in cards
 chips = " ".join(open(d + "/FeedScreen+HomeChips.swift").read().split())
 ok = ok and "if !active, screen.homeHeadShown { HoldingsFold.shared.land()" in chips
 # A chip changes the rows in place: its one scroll is under the veil, still.

@@ -5,8 +5,10 @@ import SwiftUI
 /// the places Move draws as cards, so it wears those cards: each a whole card
 /// in its brand's colour, in balance order, the next one's rounded top over
 /// its foot. Public is Safe's card, its networks on its own green;
-/// All's tokens are one black card in the same pocket (`homeAllCard`): a
-/// lighter card behind them "looks weird" (owner).
+/// All's biggest three are cards too, each in its token's colour, and what
+/// stands for several (Linked, "8 more") is one grey card that opens into
+/// rows: a colour is one token and grey is a group, so a dozen tokens are
+/// never a dozen cards. (One black card for all of them read as a hole.)
 /// (A band of colour on a neutral card was drawn the same day and passed
 /// over for whole cards once both were seen.)
 enum HomePlaceBand {
@@ -29,16 +31,43 @@ enum HomePlaceBand {
     static let foot: CGFloat = 46
     /// A Copy chip on a place, on Home's card and under it.
     static let chip: CGFloat = 30
-    /// The card All's tokens are on: black in dark, since the other greys
-    /// barely part from the money card, but never the page's own black, which
-    /// read as a hole cut through to it. Black took over a light screen, so
-    /// there it is the farthest card's grey.
-    static let tokens = Color.adaptive(dark: DSGrey.base, light: "#e6e6ea")
     private static let dark = Color(hex: DSGrey.well)
 
     static let safe = Tint(fill: ReceiveCardTint.account, ink: dark)
     static let aave = Tint(fill: ReceiveCardTint.aave, ink: dark)
     static let olla = Tint(fill: ReceiveCardTint.olla, ink: dark)
+
+    /// What stands for several things: Linked, and "8 more". Its words are the
+    /// app's own, since it is light on a light page.
+    static let group = Tint(fill: Color.adaptive(dark: DSGrey.key, light: "#e6e6ea"), ink: DS.textPrimary)
+    /// "8 more" stands on the pocket's lip shut and heads its own card open.
+    /// These two put it in one place either way: how much of the card over it
+    /// shows past its row, and the head's air.
+    static let groupUnder: CGFloat = 5
+    static let groupHead: CGFloat = 12
+
+    /// A token's card. Its own hue, as deep as white words need (6:1) unless
+    /// the hue is a bright one, which takes dark words. Two tokens of one
+    /// family stand a step apart, so they never read as one card. A token
+    /// with no hue here is a plain dark card, not the group's grey.
+    static func token(_ symbol: String) -> Tint {
+        switch symbol.uppercased() {
+        case "ETH": Tint(fill: Color(hex: "#5b4fd0"), ink: .white)
+        case "WETH": Tint(fill: Color(hex: "#473bb0"), ink: .white)
+        case "STETH", "WSTETH": Tint(fill: Color(hex: "#1f6283"), ink: .white)
+        case "USDC": Tint(fill: Color(hex: "#2063b0"), ink: .white)
+        case "EURC": Tint(fill: Color(hex: "#17508f"), ink: .white)
+        case "USDT": Tint(fill: Color(hex: "#186a51"), ink: .white)
+        case "USDG": Tint(fill: Color(hex: "#3f5c14"), ink: .white)
+        case "DAI": Tint(fill: Color(hex: "#f5ac37"), ink: dark)
+        case "WBTC", "CBBTC": Tint(fill: Color(hex: "#f0a95c"), ink: dark)
+        case "TAC": Tint(fill: ReceiveCardTint.tacit, ink: dark)
+        case "UNI": Tint(fill: Color(hex: "#b3126a"), ink: .white)
+        case "LINK": Tint(fill: Color(hex: "#2a4fc4"), ink: .white)
+        case "ARB": Tint(fill: Color(hex: "#1b4a7a"), ink: .white)
+        default: Tint(fill: Color.adaptive(dark: DSGrey.lifted, light: "#ffffff"), ink: DS.textPrimary)
+        }
+    }
 
     /// A private place's card, as Move's card for it is coloured.
     static func tint(_ id: String) -> Tint? {
@@ -66,5 +95,13 @@ extension View {
     func homePlaceCards() -> some View {
         padding(.horizontal, HomePlaceBand.inset - DS.Space.s4)
             .padding(.top, DS.Space.s2)
+    }
+
+    /// A warning in a group's rows keeps its amber: grey is the app's own
+    /// surface, and only a brand's colour turns every word to one ink.
+    func groupKeepsAmber(_ warns: Bool) -> some View {
+        transformEnvironment(\.cardInk) { ink in
+            if warns { ink = nil }
+        }
     }
 }

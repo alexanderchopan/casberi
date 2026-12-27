@@ -16,8 +16,6 @@ enum CardThickness {
     /// brighter and needs more to show.
     static let greyEdge = 0.10
     static let brandEdge = 0.45
-    /// On the black card, which takes the most light to show an edge at all.
-    static let blackEdge = 0.24
     /// How far down its corners the lit edge runs before it is gone.
     static let fall: CGFloat = 12
     /// The shade a card casts up onto the one behind it.

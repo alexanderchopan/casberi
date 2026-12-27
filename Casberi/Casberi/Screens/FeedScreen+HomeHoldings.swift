@@ -198,24 +198,26 @@ extension FeedScreen {
         let list = HomeHoldingsCard(lines: lines, view: lens, plain: true) {
             switch lens {
             case .all:
-                let list = homeAllRows(assets, opens: opens, tokens: tokens, shown: rows.shown, apps: apps, leads: leads,
-                                       extras: extras, mask: mask)
                 let door = homeAllDoor(assets, shown: rows.shown, apps: apps, leads: leads, extras: extras, mask: mask)
                 if lensOn {
-                    // The door stands on the lip, so the rows share its height
+                    // The door stands on the lip, so the cards share its height
                     // among them, open or shut: nothing over a list moves as
                     // it opens.
                     let doored = rows.lines > rows.shown + (leads ? 1 : 0)
                     VStack(spacing: 0) {
-                        VStack(spacing: 0) { list }
-                            .environment(\.homeHoldingTall,
-                                         HoldingsAssets.placePitch(rows.lines - (doored ? 1 : 0), lines: lines, line: 1,
-                                                                   tallest: HomeHoldingPitch.tallest))
-                            .homeAllCard()
-                        homeAllLip { door }
+                        homeAllCards(assets, opens: opens, tokens: tokens, shown: rows.shown, apps: apps, leads: leads,
+                                     extras: extras, mask: mask,
+                                     tall: HoldingsAssets.placePitch(rows.lines - (doored ? 1 : 0), lines: lines, line: 1,
+                                                                     tallest: HomeHoldingPitch.tallest))
+                        // Open, the group's own card says it (`homeAllCards`).
+                        homeAllLip { if !fold.more { door } }
                     }
                 } else {
-                    VStack(spacing: 0) { list; door }
+                    VStack(spacing: 0) {
+                        homeAllRows(assets, opens: opens, tokens: tokens, shown: rows.shown, apps: apps, leads: leads,
+                                    extras: extras, mask: mask)
+                        door
+                    }
                 }
             case .privately:
                 homeRestoring
@@ -322,127 +324,226 @@ extension FeedScreen {
 
     // MARK: - All
 
+    /// **EACH OF YOUR BIGGEST IS A CARD, THE REST ARE ONE.** All was the one
+    /// view whose pocket held a plain list, while Private's and Public's hold
+    /// cards. Past the biggest, a card each would be a wall of colour, so
+    /// "8 more" is one grey card that opens into rows, as Linked does.
+    @ViewBuilder
+    private func homeAllCards(_ assets: [HoldingsAssets.Asset], opens: [String: () -> Void],
+                              tokens: [WalletPortfolio.Position], shown: Int, apps: [HomePlace], leads: Bool,
+                              extras: [HomeHoldingExtra], mask: String?, tall: Double) -> some View {
+        let fold = HoldingsFold.shared
+        let moves = walletHoldingMoves
+        let big = Array(assets.prefix(shown))
+        let empties = assets.isEmpty ? Self.homeFirstTokens : []
+        let cards = (leads ? 1 : 0) + big.count + empties.count
+        homeAllNotes
+        VStack(spacing: 0) {
+            if leads {
+                let holders = homeLinkedHolders
+                HomePlaceCard(band: HomePlaceBand.group, open: fold.linkedOpen && holders.count > 1, last: cards == 1 && !fold.more,
+                              under: cards == 1 && fold.more ? HomePlaceBand.groupUnder : 0, group: true) {
+                    homeLinkedLine(holders, mask: mask)
+                } rows: {
+                    ForEach(holders) { homeLinkedAccountRow($0, mask: mask) }
+                }
+            }
+            // Nothing held yet: what will fill it, empty, and the way in.
+            ForEach(Array(empties.enumerated()), id: \.element) { n, symbol in
+                HomePlaceCard(band: HomePlaceBand.token(symbol), open: false, last: n == empties.count - 1) {
+                    homeEmptyLine(symbol, mask: mask)
+                } rows: { EmptyView() }
+                    .zIndex(Double(n + 1))
+            }
+            ForEach(Array(big.enumerated()), id: \.element.id) { n, asset in
+                let last = n == big.count - 1
+                HomePlaceCard(band: HomePlaceBand.token(asset.symbol), open: fold.openToken == asset.id,
+                              last: last && !fold.more, under: last && fold.more ? HomePlaceBand.groupUnder : 0) {
+                    homeTokenLine(asset, position: tokens.first { $0.symbol.uppercased() == asset.id },
+                                  move: moves[HoldingMoves.key(asset.symbol)], mask: mask)
+                } rows: {
+                    ForEach(asset.entries, id: \.key) { homeTokenPlaceRow($0, opens: opens, mask: mask) }
+                }
+                .zIndex(Double(n + 1))
+            }
+            if fold.more {
+                HomePlaceCard(band: HomePlaceBand.group, open: true, last: true, group: true) {
+                    homeMoreLine(assets, shown: shown, apps: apps, leads: leads, open: true, mask: mask)
+                        .environment(\.homeHoldingTall, 1)
+                        .padding(.top, HomePlaceBand.groupHead)
+                } rows: {
+                    if !apps.isEmpty, !leads { homeLinkedRows(mask: mask) }
+                    homeRestRows(assets, opens: opens, tokens: tokens, moves: moves, shown: shown, extras: extras, mask: mask)
+                }
+                .zIndex(Double(cards + 1))
+                .transition(.homeHoldingOpens)
+            }
+        }
+        .environment(\.homeHoldingTall, tall)
+        .homePlaceCards()
+    }
+
+    /// The tokens a new account sees first, at $0.
+    private static let homeFirstTokens = ["ETH", "USDC"]
+
+    /// What is said over All's list: a phone still finding its money, and what
+    /// keeps a place out of the figure.
+    @ViewBuilder
+    private var homeAllNotes: some View {
+        homeRestoring
+        if walletShowsPrivatePlaces, let status = TacitAccount.shared.status, status.warns {
+            walletTacitStatusRow(status, named: true)
+        }
+    }
+
+    private func homeEmptyLine(_ symbol: String, mask: String?) -> some View {
+        HomeHoldingLine(name: symbol, figure: mask ?? "$0", figureInk: DS.textSecondary,
+                        act: { MoveMenu.pick(.receive, chrome) }) {
+            AssetMark(name: symbol, size: DS.Mark.row)
+        }
+        .accessibilityHint(Text(MoveMenu.Verb.receive.label))
+    }
+
+    private var homeLinkedHolders: [WalletPortfolio.Holder] {
+        walletHolderGroups.apps.sorted { $0.usd > $1.usd }
+    }
+
+    /// **ONE APP SAYS ITS NAME (2026-12-17):** "Linked" over Wise's whole mark
+    /// read as Wise called Linked. Two or more keep the word and the marks two
+    /// by two. It opens in place, onto the accounts and what each holds; one
+    /// account has nothing to open.
+    private func homeLinkedLine(_ holders: [WalletPortfolio.Holder], mask: String?) -> some View {
+        let fold = HoldingsFold.shared
+        let marks = holders.map(Self.venueMark)
+        return HomeLinkedLine(apps: marks, name: Set(marks).count == 1 ? holders.first?.label : nil,
+                              figure: mask ?? WalletValue.exactMoney(homeAppsUSD),
+                              open: holders.count > 1 ? fold.linkedOpen : nil) {
+            if holders.count > 1 {
+                withAnimation(DS.Motion.standard) { fold.toggleLinked() }
+            } else if let only = holders.first {
+                homeOpenLinked(only)
+            }
+        }
+    }
+
+    /// Linked as a row, its accounts under it.
+    @ViewBuilder
+    private func homeLinkedRows(mask: String?) -> some View {
+        let holders = homeLinkedHolders
+        homeLinkedLine(holders, mask: mask)
+        if HoldingsFold.shared.linkedOpen, holders.count > 1 {
+            VStack(spacing: 0) {
+                ForEach(holders) { holder in homeLinkedAccountRow(holder, mask: mask) }
+            }
+            .environment(\.homeHoldingTall, 1)
+            .transition(.homeHoldingOpens)
+        }
+    }
+
+    /// All's list on the page's own paper, where no cards stand behind it.
     @ViewBuilder
     private func homeAllRows(_ assets: [HoldingsAssets.Asset], opens: [String: () -> Void],
                              tokens: [WalletPortfolio.Position], shown: Int, apps: [HomePlace], leads: Bool,
                              extras: [HomeHoldingExtra], mask: String?) -> some View {
         let fold = HoldingsFold.shared
         let moves = walletHoldingMoves
-        homeRestoring
-        // What keeps a place out of the figure over it is said here too.
-        if walletShowsPrivatePlaces, let status = TacitAccount.shared.status, status.warns {
-            walletTacitStatusRow(status, named: true)
-        }
+        homeAllNotes
         if assets.isEmpty {
             // Nothing held yet: what will fill it, empty, and the way in.
-            ForEach(["ETH", "USDC"], id: \.self) { symbol in
-                HomeHoldingLine(name: symbol, figure: mask ?? "$0", figureInk: DS.textSecondary,
-                                act: { MoveMenu.pick(.receive, chrome) }) {
-                    AssetMark(name: symbol, size: DS.Mark.row)
-                }
-                .accessibilityHint(Text(MoveMenu.Verb.receive.label))
-            }
+            ForEach(Self.homeFirstTokens, id: \.self) { homeEmptyLine($0, mask: mask) }
         }
         // What your apps hold leads where it is one of your biggest.
-        if !apps.isEmpty, leads || fold.more {
-            let holders = walletHolderGroups.apps.sorted { $0.usd > $1.usd }
-            let marks = holders.map(Self.venueMark)
-            // **ONE APP SAYS ITS NAME (2026-12-17):** "Linked" over Wise's
-            // whole mark read as Wise called Linked. Two or more keep the
-            // word and the marks two by two.
-            // **IT OPENS IN PLACE (owner, 2026-12-19):** the accounts and
-            // what each holds, under it. One account has nothing to open.
-            HomeLinkedLine(apps: marks, name: Set(marks).count == 1 ? holders.first?.label : nil,
-                           figure: mask ?? WalletValue.exactMoney(homeAppsUSD),
-                           open: holders.count > 1 ? fold.linkedOpen : nil) {
-                if holders.count > 1 {
-                    withAnimation(DS.Motion.standard) { fold.toggleLinked() }
-                } else if let only = holders.first {
-                    homeOpenLinked(only)
-                }
-            }
-            if fold.linkedOpen, holders.count > 1 {
-                VStack(spacing: 0) {
-                    ForEach(holders) { holder in homeLinkedAccountRow(holder, mask: mask) }
-                }
-                .environment(\.homeHoldingTall, 1)
-                .transition(.homeHoldingOpens)
-            }
-        }
-        let rest = Array(assets.dropFirst(shown))
-        // What folds is past what already stands: a row is never counted twice.
-        let small = HoldingsAssets.foldIndex(assets.map(\.worth)).map { max($0, shown) }.flatMap { $0 < assets.count ? $0 : nil }
-        let smallOpen = fold.openSmall.contains(HoldingsFold.allSmall)
-        let drawn = Array(assets.prefix(Self.homeTokenCap))
-        homeTokenRows(drawn.prefix(shown), opens: opens, tokens: tokens, moves: moves, mask: mask)
+        if !apps.isEmpty, leads || fold.more { homeLinkedRows(mask: mask) }
+        homeTokenRows(assets.prefix(shown), opens: opens, tokens: tokens, moves: moves, mask: mask)
         if fold.more {
             // The rest open as one, uncovered by what stands under them.
             VStack(spacing: 0) {
-                homeTokenRows(drawn.prefix(small ?? drawn.count).dropFirst(shown),
-                              opens: opens, tokens: tokens, moves: moves, mask: mask)
-                if let small, !smallOpen {
-                    let usd = assets[small...].reduce(0) { $0 + $1.usd }
-                    HomeHoldingLine(name: String(localized: "\(assets.count - small) under $10"), nameInk: DS.textSecondary,
-                                    figure: mask ?? WalletValue.exactMoney(usd), figureInk: DS.textSecondary, quiet: true,
-                                    act: { withAnimation(DS.Motion.standard) { fold.openSmallRows(HoldingsFold.allSmall) } })
-                        .transition(.homeHoldingGone)
-                } else {
-                    if let small {
-                        VStack(spacing: 0) {
-                            homeTokenRows(drawn.dropFirst(small), opens: opens, tokens: tokens, moves: moves, mask: mask)
-                        }
-                        .transition(.homeHoldingOpens)
-                    }
-                    if assets.count > Self.homeTokenCap {
-                        // Past what a page should draw, the searchable list.
-                        HomeHoldingLine(name: String(localized: "See all \(assets.count) tokens"), nameInk: DS.textSecondary,
-                                        quiet: true, act: { feedSheet = .walletTokens })
-                    }
-                }
-                VStack(spacing: 0) {
-                    ForEach(extras) { extra in
-                        HomeHoldingLine(name: extra.name, fact: extra.fact, factInk: extra.ink,
-                                        figure: extra.figure, figureInk: DS.textSecondary, quiet: true,
-                                        act: extra.open)
-                    }
-                }
-                .padding(.top, extras.isEmpty ? 0 : DS.Space.s2)
+                homeRestRows(assets, opens: opens, tokens: tokens, moves: moves, shown: shown, extras: extras, mask: mask)
             }
             .geometryGroup()
             .transition(.homeHoldingOpens)
         }
     }
 
-    /// The way to the rest of All's list, and back: "8 more", then "Less". It
-    /// is not a thing you hold, so it stands under the list, never in it.
+    /// The tokens past your biggest, those under $10 behind one line, then
+    /// what else you have.
+    @ViewBuilder
+    private func homeRestRows(_ assets: [HoldingsAssets.Asset], opens: [String: () -> Void],
+                              tokens: [WalletPortfolio.Position], moves: [String: Double], shown: Int,
+                              extras: [HomeHoldingExtra], mask: String?) -> some View {
+        let fold = HoldingsFold.shared
+        // What folds is past what already stands: a row is never counted twice.
+        let small = HoldingsAssets.foldIndex(assets.map(\.worth)).map { max($0, shown) }.flatMap { $0 < assets.count ? $0 : nil }
+        let smallOpen = fold.openSmall.contains(HoldingsFold.allSmall)
+        let drawn = Array(assets.prefix(Self.homeTokenCap))
+        homeTokenRows(drawn.prefix(small ?? drawn.count).dropFirst(shown),
+                      opens: opens, tokens: tokens, moves: moves, mask: mask)
+        if let small, !smallOpen {
+            let usd = assets[small...].reduce(0) { $0 + $1.usd }
+            HomeHoldingLine(name: String(localized: "\(assets.count - small) under $10"), nameInk: DS.textSecondary,
+                            figure: mask ?? WalletValue.exactMoney(usd), figureInk: DS.textSecondary, quiet: true,
+                            act: { withAnimation(DS.Motion.standard) { fold.openSmallRows(HoldingsFold.allSmall) } })
+                .transition(.homeHoldingGone)
+        } else {
+            if let small {
+                VStack(spacing: 0) {
+                    homeTokenRows(drawn.dropFirst(small), opens: opens, tokens: tokens, moves: moves, mask: mask)
+                }
+                .transition(.homeHoldingOpens)
+            }
+            if assets.count > Self.homeTokenCap {
+                // Past what a page should draw, the searchable list.
+                HomeHoldingLine(name: String(localized: "See all \(assets.count) tokens"), nameInk: DS.textSecondary,
+                                quiet: true, act: { feedSheet = .walletTokens })
+            }
+        }
+        VStack(spacing: 0) {
+            ForEach(extras) { extra in
+                HomeHoldingLine(name: extra.name, fact: extra.fact, factInk: extra.ink,
+                                figure: extra.figure, figureInk: DS.textSecondary, quiet: true,
+                                act: extra.open)
+                    .groupKeepsAmber(extra.warns)
+            }
+        }
+        .padding(.top, extras.isEmpty ? 0 : DS.Space.s2)
+    }
+
+    /// The way to the rest of All's list. Shut it stands under the cards, never
+    /// among them, since it is not a thing you hold.
     @ViewBuilder
     private func homeAllDoor(_ assets: [HoldingsAssets.Asset], shown: Int, apps: [HomePlace], leads: Bool,
                              extras: [HomeHoldingExtra], mask: String?) -> some View {
         let fold = HoldingsFold.shared
-        let rest = Array(assets.dropFirst(shown))
         if fold.more {
             HomeHoldingLine(name: String(localized: "Less"), nameInk: DS.textSecondary, quiet: true,
                             act: { withAnimation(DS.Motion.standard) { fold.toggleMore() } })
                 .transition(.homeHoldingRows)
-        } else if !rest.isEmpty || !extras.isEmpty || (!apps.isEmpty && !leads) {
-            // Linked money this list does not show is in its figure, so the
-            // rows still come to the balance.
-            let linked = apps.isEmpty || leads ? 0 : homeAppsUSD
-            let count = rest.count + (linked > 0 ? 1 : 0)
-            let usd = rest.reduce(0) { $0 + $1.usd } + linked
-            HomeHoldingLine(name: count == 0 ? String(localized: "More") : String(localized: "\(count) more"),
-                            nameInk: DS.textSecondary,
-                            figure: count == 0 ? nil : mask ?? WalletValue.exactMoney(usd),
-                            figureInk: DS.textSecondary, quiet: true,
-                            act: { withAnimation(DS.Motion.standard) { fold.toggleMore() } }) {
-                HomeMarkCluster(marks: rest.map(\.symbol), tokens: true)
-            }
+        } else if assets.count > shown || !extras.isEmpty || (!apps.isEmpty && !leads) {
             // Its words change where it stands; the lip under it travels.
-            .transition(.homeHoldingRows)
+            homeMoreLine(assets, shown: shown, apps: apps, leads: leads, open: false, mask: mask)
+                .transition(.homeHoldingRows)
         }
     }
 
-    /// The money card's grey under All's card, its door on it: as tall as the
+    /// "8 more" and what they come to: on the lip shut, at its card's head open.
+    private func homeMoreLine(_ assets: [HoldingsAssets.Asset], shown: Int, apps: [HomePlace], leads: Bool,
+                              open: Bool, mask: String?) -> some View {
+        let rest = Array(assets.dropFirst(shown))
+        // Linked money the cards do not show is in its figure, so the rows
+        // still come to the balance.
+        let linked = apps.isEmpty || leads ? 0 : homeAppsUSD
+        let count = rest.count + (linked > 0 ? 1 : 0)
+        let usd = rest.reduce(0) { $0 + $1.usd } + linked
+        return HomeHoldingLine(name: count == 0 ? String(localized: "More") : String(localized: "\(count) more"),
+                               nameInk: DS.textSecondary,
+                               figure: count == 0 ? nil : mask ?? WalletValue.exactMoney(usd),
+                               figureInk: DS.textSecondary, quiet: true, state: open,
+                               act: { withAnimation(DS.Motion.standard) { HoldingsFold.shared.toggleMore() } }) {
+            HomeMarkCluster(marks: rest.map(\.symbol), tokens: true)
+        }
+    }
+
+    /// The money card's grey under All's cards, its door on it: as tall as the
     /// empty lip under Private's cards, and it travels as the list opens.
     private func homeAllLip<Door: View>(@ViewBuilder _ door: () -> Door) -> some View {
         VStack(spacing: 0) { door() }
@@ -468,31 +569,12 @@ extension FeedScreen {
     /// A token: a tap opens it in place, a line for each place it sits in,
     /// and a line opens that place's own sheet; Send, Swap and Hide on a
     /// long press.
-    @ViewBuilder
     private func homeTokenRow(_ asset: HoldingsAssets.Asset, opens: [String: () -> Void],
                               position: WalletPortfolio.Position?, move: Double?, mask: String?) -> some View {
-        let fold = HoldingsFold.shared
-        let open = fold.openToken == asset.id
-        let big = move.flatMap { abs($0) >= Self.homeMoveFloor ? $0 : nil }
-        let figure = asset.worth > 0 ? mask ?? WalletValue.exactMoney(asset.worth) : asset.amount.map(WalletValue.held)
-        let row = HomeHoldingLine(name: asset.symbol,
-                                  fact: asset.alert ?? big.map { WatchlistRules.change($0 * 100).words },
-                                  factInk: asset.alert != nil ? DS.attentionInk : DS.textSecondary,
-                                  figure: figure, figureInk: asset.usd > 0 ? DS.textPrimary : DS.textSecondary,
-                                  spoken: asset.places, state: open,
-                                  act: { withAnimation(DS.Motion.standard) { fold.toggle(token: asset.id) } }) {
-            AssetMark(name: asset.symbol, size: DS.Mark.row)
-        }
         VStack(spacing: 0) {
-            if let position {
-                row.modifier(WalletRowMenu(has: true, onCard: true,
-                                           act: { withAnimation(DS.Motion.standard) { fold.toggle(token: asset.id) } }) {
-                    TokenHideMenu(position: position, onHide: { target, hide in walletSetHidden(target, hidden: hide) })
-                })
-            } else {
-                row
-            }
-            if open {
+            homeTokenLine(asset, position: position, move: move, mask: mask)
+                .groupKeepsAmber(asset.alert != nil)
+            if HoldingsFold.shared.openToken == asset.id {
                 VStack(spacing: Self.rowAir * 2) {
                     ForEach(asset.entries, id: \.key) { homeTokenPlaceRow($0, opens: opens, mask: mask) }
                 }
@@ -500,6 +582,31 @@ extension FeedScreen {
             }
         }
         .geometryGroup()
+    }
+
+    /// A token's own line, on its card or in a list.
+    @ViewBuilder
+    private func homeTokenLine(_ asset: HoldingsAssets.Asset, position: WalletPortfolio.Position?,
+                               move: Double?, mask: String?) -> some View {
+        let fold = HoldingsFold.shared
+        let big = move.flatMap { abs($0) >= Self.homeMoveFloor ? $0 : nil }
+        let figure = asset.worth > 0 ? mask ?? WalletValue.exactMoney(asset.worth) : asset.amount.map(WalletValue.held)
+        let row = HomeHoldingLine(name: asset.symbol,
+                                  fact: asset.alert ?? big.map { WatchlistRules.change($0 * 100).words },
+                                  factInk: asset.alert != nil ? DS.attentionInk : DS.textSecondary,
+                                  figure: figure, figureInk: asset.usd > 0 ? DS.textPrimary : DS.textSecondary,
+                                  spoken: asset.places, state: fold.openToken == asset.id,
+                                  act: { withAnimation(DS.Motion.standard) { fold.toggle(token: asset.id) } }) {
+            AssetMark(name: asset.symbol, size: DS.Mark.row)
+        }
+        if let position {
+            row.modifier(WalletRowMenu(has: true, onCard: true,
+                                       act: { withAnimation(DS.Motion.standard) { fold.toggle(token: asset.id) } }) {
+                TokenHideMenu(position: position, onHide: { target, hide in walletSetHidden(target, hidden: hide) })
+            })
+        } else {
+            row
+        }
     }
 
     /// One place a token sits in: its mark, its name, the fact its row under
@@ -525,6 +632,9 @@ extension FeedScreen {
         var fact: String? = nil
         let figure: String?
         var ink: Color = DS.textSecondary
+        /// Its fact is a warning: said, not read off `ink`, since two adaptive
+        /// colours never compare equal.
+        var warns = false
         let open: () -> Void
         var id: String { name }
     }
@@ -539,7 +649,8 @@ extension FeedScreen {
             // The warning stands by the name, or under it: in the figure's
             // place it never gave way and cut the name to "Positi…".
             out.append(.init(name: WalletSection.positions.label, fact: nearest, figure: positions.formatted(),
-                             ink: walletBorrowAtRisk ? DS.attentionInk : DS.textSecondary) { homeOpen(.positions) })
+                             ink: walletBorrowAtRisk ? DS.attentionInk : DS.textSecondary,
+                             warns: walletBorrowAtRisk) { homeOpen(.positions) })
         }
         if selectedSeat == nil, nftShelfEntry != nil {
             out.append(.init(name: WalletSection.nfts.label, figure: walletNFTCount) { homeOpen(.nfts) })
@@ -720,23 +831,6 @@ extension View {
             .transition(.homeHoldingOpens)
     }
 
-    /// **ALL'S TOKENS ARE ONE BLACK CARD IN THE POCKET (owner: "ideally it
-    /// would look like another card not a cutout or well").** Private's and
-    /// Public's pockets hold cards, so All's does too: a lit edge and a shade
-    /// on the money card, its foot behind the lip. It stands where Private's
-    /// cards do and as tall, so a pick changes what is in the pocket and never
-    /// the card round it. The balance is said on the face, so it stays out.
-    func homeAllCard() -> some View {
-        padding(.horizontal, DS.Space.s4)
-            .padding(.vertical, HomePlaceBand.run / 2)
-            .background {
-                HomePlaceBand.shape.fill(HomePlaceBand.tokens)
-                    .cardEdge(HomePlaceBand.shape, light: CardThickness.blackEdge)
-                    .cardShade()
-            }
-            .homePlaceCards()
-    }
-
     /// **HOME READS WHAT ITS CARD LISTS.** The private places, their prices,
     /// what Aave holds and your claim links were read by the Holdings page;
     /// with no page they are read here, after the hand is still.
@@ -821,6 +915,11 @@ struct HomePlaceCard<Line: View, Rows: View>: View {
     /// The first card on a page has none behind it: its shade fell on the
     /// page and was cut square at the list's edge, seen on a light page.
     var shades = true
+    /// How much more of it shows under its row, past the next card's top.
+    var under: CGFloat = 0
+    /// It stands for several things: its rows are a list in their marks' own
+    /// column, on the app's grey, never stepped in on a brand's colour.
+    var group = false
     @ViewBuilder let line: () -> Line
     @ViewBuilder let rows: () -> Rows
 
@@ -831,18 +930,23 @@ struct HomePlaceCard<Line: View, Rows: View>: View {
         // The next card's rounded top lies over this one's foot.
         VStack(spacing: 0) {
             line().padding(.horizontal, DS.Space.s4)
-            if open {
+            if open, group {
+                VStack(spacing: 0) { rows() }
+                    .environment(\.homeHoldingTall, 1)
+                    .padding(.horizontal, DS.Space.s4)
+                    .transition(.homeHoldingOpens)
+            } else if open {
                 VStack(spacing: FeedScreen.rowAir * 2) { rows() }.homeHoldingNest()
                     // The rows' words take the ink that reads on it.
                     .environment(\.colorScheme, band.ink == .white ? .dark : .light)
                     .padding(.horizontal, DS.Space.s4).padding(.top, DS.Space.s1)
             }
             // Under the next card's top, or on past its row to a square foot.
-            Color.clear.frame(height: last ? HomePlaceBand.run : HomePlaceBand.corner)
+            Color.clear.frame(height: last ? HomePlaceBand.run : HomePlaceBand.corner + under)
         }
         .background { Rectangle().fill(scheme == .light ? band.onLight ?? band.fill : band.fill) }
         .clipShape(shape)
-        .cardEdge(shape, brand: true)
+        .cardEdge(shape, brand: !group)
         .cardShade(on: shades)
         .environment(\.cardInk, band.ink)
         // What opens in it travels with it: when one opens as another

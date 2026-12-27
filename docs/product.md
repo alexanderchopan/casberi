@@ -152,7 +152,8 @@ One scroll and the only root.
   tap hides it. "as of 15m ago" shows once the reading is over ten minutes old.
   After your own send or swap lands it is read again at 30 and 150 seconds.
 - **What you hold is on Home; there is no Holdings page.**
-  - All: your biggest tokens, then "8 more". Linked leads (by the app's own name
+  - All: your biggest tokens, a card each in its token's colour, then "8 more",
+    one grey card that opens into rows. Linked leads (by the app's own name
     when one app holds it all) while it is one of the biggest; smaller, its
     bubble says it and "8 more" counts it. The rows add up to the balance.
   - Private and Public: their places (Tacit, Privacy Pools, Railgun, Aztec;
@@ -161,7 +162,7 @@ One scroll and the only root.
     account" until you have added yours.
   - One rule: a group opens in place, a token opens its sheet. "8 more" opens
     every token of $10 or more, then the ones under $10, Positions, NFTs and
-    Savings goal, and Less. The card is always shut when you come back.
+    Savings goal, and shuts it again. The card is always shut when you come back.
   - A token that moved 5% or more today says so on its row; a warning inside a
     shut card shows its amber word on "8 more". No percentages, small charts or
     sorting.
