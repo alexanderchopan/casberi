@@ -111,8 +111,8 @@ extension FeedScreen {
                     DSAskButton(word: String(localized: "Buy with a card")) { MoveMenu.pick(.buy, chrome) }
                 }
             }
-            .listRowInsets(.init(top: 0, leading: HomeSlipPaper.margin,
-                                 bottom: HomeThread.gap, trailing: HomeSlipPaper.margin))
+            .listRowInsets(.init(top: 0, leading: HomeThread.edge,
+                                 bottom: HomeThread.gap, trailing: HomeThread.edge))
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
             .transition(.opacity.combined(with: .offset(y: 8)))

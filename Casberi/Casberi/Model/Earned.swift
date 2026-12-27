@@ -10,8 +10,8 @@ import Observation
 final class Earned {
     static let shared = Earned()
     private static let key = "earned.months.v1"
-    /// Home says it from a dollar; Statement and the page say any of it.
-    static let homeFloor = 1.0
+    /// Home's row is the only place that says it, so any of it counts.
+    static let homeFloor = 0.005
 
     private var book: EarnedMonths.Book
 

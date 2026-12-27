@@ -207,8 +207,10 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-ownSendSample <dollars>` — Home's figure less that send and its grey "After your send of … · checking" line, for 150 s (`OwnSendPending`, `own-send-pending-selftest.sh`)
 - `-holdingsMismatchSample <SYMBOL>` `-privateMismatchSample YES` — draw a token row's or the private rows' "Doesn't match Ethereum" amber line on a simulator; `-holdingsUncheckedSample <SYMBOL>` draws its grey "Not checked against Ethereum"; `-privateEarnedSample unavailable` — on the demo, Privacy Pools answers "unavailable" for earned, so its rows show the rate alone (`PrivateEarned`)
 - `-aztecStakeProbe <0x…>` `-zkMoneyProbe "<tag|link|short=<r#>|deposit=0x…|escrow=0x…|portal>"` `-zfiOrdersProbe` `-tacitProbe <0x>`
-- `-homeAddOpen YES` — Home's + opens on its own, once a launch; `-homeAddLinkSample Coinbase` with `-homeAddPick link` links that app under its page, to see the thread say so
-- `-homeChat "month,last,places,fees,earned,subscriptions,roundUps,following,watchlist,risks"` — ask Home's chat for these in order, 8s after launch (`FeedScreen+HomeChat.swift`)
+- `-homeListOpen YES` — Home's + is tapped 6s after launch: the list opens in the chat (`FeedScreen+HomeChat.swift`)
+- `-homeQuietDay YES` — Home on a day no money moved: no message, and Transactions leads the list; with `-homeAtRest YES`, only the balance and the cards
+- `-homeAddOpen YES` — Add something opens on its own, once a launch; `-homeAddLinkSample Coinbase` with `-homeAddPick link` links that app under its page, to see the thread say so
+- `-homeChat "month,last,places,fees,earned,subscriptions,roundUps,following,watchlist,risks"` — open Home's list and ask it for these in order, 8s after launch: a row opens its module, anything else is asked inside it (`FeedScreen+HomeChat.swift`)
 - `-homeAddPastSample YES` — Home's + opens over three earlier adds, to see the thread it keeps (`Model/HomeAddPast.swift`; NSLogs `homeAddPastSample:`)
 - `-homeAddPick contact|follow|link|subscription|watch|savings|goal|roundUps|coSigner|tacit|note|settings` — Home's + opens with that reply given (`Screens/HomeAddChat.swift`); `tacit` stands even where a sample has added it
 - `-homeAddSetting you|name|security|exportKeys|privacy|nodes|node|data|export|delete|wipe|app|language` — with `-homeAddOpen YES -homeAddPick settings`, that step of Settings (`Screens/HomeAddSettings.swift`)
@@ -237,7 +239,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-earnedSample none|small|new` — on the demo, Earned with nothing, four cents, or a phone that began counting this month
 - `-homeAtRest YES` — Home with nothing waiting and nothing under way, to see that it is one screen
 - `-homeOneAsk YES` — Home's Needs you with one thing waiting, as most people have it
-- `-homeWidgetsSample "roundUps,spending,watchlist"` — Home with those widgets alone beside Transactions, to see how any number fills
+- `-homeWidgetsSample "roundUps,spending,watchlist"` — Home's list with those rows alone
 - `-homeJumpWidgets YES` — 4s after mount, scroll Home to its places (the money card's widgets), as a finished move lands there
 - `-homeFeedless YES` — Home as someone with only a wallet has it: no feed, its three latest transactions large (`homeFeedless`)
 - `-figureCircleSample YES` — circle Home's Transactions figure 3s after it appears, every time, whatever was last seen (`HomeFigureCircle`; NSLogs `figureCircle:`)

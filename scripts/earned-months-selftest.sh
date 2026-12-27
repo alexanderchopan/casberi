@@ -2,7 +2,7 @@
 [[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # earned-months-selftest.sh — what your money earned, by month.
 #
-# Statement's Earned line, its page and Home's bubble add up the rise between
+# Home's Earned row and its module add up the rise between
 # two readings of each place's own figure. A deposit counted as interest, or
 # a first reading counted into this month, would be a false number about
 # somebody's money. Compiles `EarnedMonths.swift` WHOLE and drives it, then

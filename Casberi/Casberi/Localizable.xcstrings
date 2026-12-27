@@ -623,6 +623,34 @@
         }
       }
     },
+    "1 more needs you" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 más te necesita"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほか1件の対応が必要"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확인할 항목 1개 더"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还有 1 项需要你处理"
+          }
+        }
+      }
+    },
     "1 private" : {
       "localizations" : {
         "es" : {
@@ -1487,6 +1515,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "LI.FI"
+          }
+        }
+      }
+    },
+    "None new" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada nuevo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新着なし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 항목 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有新的"
           }
         }
       }
@@ -7807,6 +7863,34 @@
         }
       }
     },
+    "This month, what you follow, contacts, notes and settings" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este mes, lo que sigues, contactos, notas y ajustes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今月、フォロー中、連絡先、メモ、設定"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이번 달, 팔로우 중인 항목, 연락처, 메모, 설정"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本月、你关注的内容、联系人、备忘录和设置"
+          }
+        }
+      }
+    },
     "This transaction would pay a gas refund out of the Safe, so Casberi won't sign it. Propose it again from your Safe app." : {
       "localizations" : {
         "es" : {
@@ -8565,6 +8649,62 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "在此完成"
+          }
+        }
+      }
+    },
+    "You got %@ today" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy recibiste %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日は%@受け取りました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 %@ 받았어요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你今天收到了 %@"
+          }
+        }
+      }
+    },
+    "You spent %@ today" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy gastaste %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日は%@使いました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오늘 %@ 썼어요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你今天花了 %@"
           }
         }
       }

@@ -672,8 +672,9 @@ extension FeedScreen {
     /// Wallet, each a row onto its page. Nothing waiting, no section.
     @ViewBuilder
     func activityNeedsSection(_ visible: [Thing]) -> some View {
-        // On the phone's Home they are a card of yours, not a bubble.
-        if homeHeadShown { homeNeedsCard(visible) } else { activityNeedsThread(visible) }
+        // On the phone's Home they stand under what your money did
+        // (`homeWidgetsSection`).
+        if !homeHeadShown { activityNeedsThread(visible) }
     }
 
     @ViewBuilder
@@ -1323,7 +1324,7 @@ extension FeedScreen {
         if category == Self.topJump {
             // Unless the page was opened from an answer in Home's chat: then
             // that is where back goes (`HomeChatFollows`).
-            guard HomeChat.shared.returning == nil else { return }
+            guard !HomeChat.shared.listOpen else { return }
             Task { @MainActor in
                 var instant = Transaction()
                 instant.disablesAnimations = true

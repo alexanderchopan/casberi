@@ -1,86 +1,250 @@
 import SwiftUI
 
-/// **HOME IS A CHAT, AND A PAGE IS AN ANSWER IN IT.** Under the cards stand the
-/// month, what your money did and what you are told, each on its own side, and
-/// they hold still. A tap on one becomes your message; its answer is a sentence
-/// and a module under it, holding what the page held, then what it lets you do.
+/// **HOME SAYS TWO THINGS, AND THE + OPENS THE REST.** Under the cards: what
+/// your money did, then what needs you. Everything else to look up is a list
+/// the + opens in the same chat, under those two. A row opens in place onto a
+/// module holding what its page held; one is open at a time.
+///
+/// The cards mean money and never move; a list always on Home competed with
+/// them, and a page of its own lost the chat.
 extension FeedScreen {
+    /// What Home says first, and what the rest of it is read from.
     @ViewBuilder
-    func homeChatRows(_ visible: [Thing]) -> some View {
-        let places = homeWidgets
-        // An empty new account says where money goes in (`HomeFirstSteps`):
-        // the month, the quiet week and the risks wait for money. What you
-        // follow, link and watch is yours already, and stays.
-        // Before the account is set up too: "Add something" and Settings have
-        // no other door, and what you add there has to show here.
-        let adding = homeBare || homeAddStepStands(visible)
-        let chat = HomeChat.shared
+    func homeMessages(_ day: HomeDay?) -> some View {
         VStack(spacing: HomeThread.gap) {
-            // The month over the day's bubble and the round-ups under it are
-            // that bubble's own lines, as a chat's date and "Delivered" are:
-            // they hug it (owner, 2026-12-22).
-            if !adding { VStack(spacing: HomeThread.close) {
-                if places.contains(.spending) { homeStatementLine.frame(maxWidth: .infinity) }
-                homeTransactionsLead(Self.homeDayNet(Self.walletMoves(activityMoneyRows(visible))))
-                if places.contains(.roundUps) { homeRoundUpsLine.frame(maxWidth: .infinity, alignment: .trailing) }
+            // **A DAY NO MONEY MOVED SAYS NOTHING:** Transactions is a row of the
+            // list then, and an empty Home means nothing needs you.
+            if let day {
+                HomeDayBubble(day: day) { homeOpenTransactions() }
+                .padding(.leading, HomeThread.lead)
+                .bubbleArrives(4, from: DSBubble.dealt, returns: true)
+            } else {
+                Color.clear.frame(height: 1).accessibilityHidden(true)
             }
-            .bubbleArrives(4, from: DSBubble.dealt, returns: true) }
-            // **EACH IS ITS OWN SPEAKER (owner, 2026-12-23: "do 3"; 12-21:
-            // the lower half is "too jammed to read as chat").** Following,
-            // Linked, Watchlist and Risks each wear a face of their own, so
-            // the speakers' gap stands between them, never one speaker's
-            // `close`, which read them as one voice saying four things.
-            VStack(spacing: HomeThread.gap) {
-                // **A PULL TYPES (owner, 2026-12-22):** while the sweep is
-                // still asking, the told side leads with the three dots, as
-                // someone typing does (`SweepAsking`); they leave with it.
-                if !SweepAsking.shared.sources.isEmpty {
-                    HStack(alignment: .bottom, spacing: DS.Space.s2) {
-                        CasberiSeal(size: DS.Mark.row).accessibilityHidden(true)
-                        DSTypingBubble()
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .transition(.opacity)
+            // **A PULL TYPES:** while the sweep is still asking, three dots
+            // stand here, as someone typing does; they leave with it.
+            if !SweepAsking.shared.sources.isEmpty {
+                HStack(alignment: .bottom, spacing: HomeThread.faceGap) {
+                    CasberiSeal(size: DS.Mark.row).accessibilityHidden(true)
+                    DSTypingBubble()
                 }
-                // **EACH LANDS IN ITS TURN (owner, 2026-12-22, on build 1227:
-                // "on home everything loads at once").** The thread arrived
-                // as one view, so the deal was one fade.
-                if places.contains(.earned) { homeEarnedLine.bubbleArrives(5, from: DSBubble.dealt, returns: true) }
-                if places.contains(.following) { homeFollowingLine.bubbleArrives(5, from: DSBubble.dealt, returns: true) }
-                if places.contains(.apps) { homeLinkedBubble(visible).bubbleArrives(6, from: DSBubble.dealt, returns: true) }
-                if places.contains(.watchlist) { homeWatchLine.bubbleArrives(7, from: DSBubble.dealt, returns: true) }
-                if places.contains(.threats), !adding { homeRisksLine.bubbleArrives(8, from: DSBubble.dealt, returns: true) }
-                // The second screen: what you keep, then Settings, last.
-                if places.contains(.subscriptions) { homeSubscriptionsLine.bubbleArrives(9, from: DSBubble.dealt, returns: true) }
-                if !chat.people.isEmpty { homeContactsLine.bubbleArrives(9, from: DSBubble.dealt, returns: true) }
-                if chat.note != nil { homeNotesLine.bubbleArrives(9, from: DSBubble.dealt, returns: true) }
-                homeAddLine
-                homeSettingsLine.bubbleArrives(9, from: DSBubble.dealt, returns: true)
+                .padding(.leading, HomeThread.lead)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .transition(.opacity)
             }
         }
-        .padding(.top, homeBare ? HomeThread.gap : 0)
+        .padding(.bottom, day == nil && SweepAsking.shared.sources.isEmpty ? 0 : HomeThread.gap)
         .modifier(homeChatReads)
-        // A finished move lands Home here (`chrome.feedJump`).
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { HomeChat.shared.messagesTall = $0 }
+        // A finished move lands Home here (`chrome.feedJump`), and the + brings
+        // it to the top.
         .id(Self.scrollAnchor(Self.homeWalletName))
         .homeChatRow()
+    }
 
-        ForEach(chat.turns) { turn in
-            homeChatTurn(turn)
-                // Twice the speakers' gap: the reply above belongs to the card
-                // over it, never to the next thing you said.
+    /// Room for the floating bar at the page's foot. The list takes it as it
+    /// opens: read a moment later, Home had already run out of page to slide.
+    var homeFloored: Bool { !homeHeadShown || homeOverflows || HomeChat.shared.listStands }
+
+    private func homeOpenTransactions() {
+        ActivitySeen.shared.leavingForPage()
+        chrome.openWalletActivity(fromActivity: Self.homeWalletName)
+    }
+
+    // MARK: - The list
+
+    /// Under the messages: the rows and what the open one holds, the plate, and
+    /// what the + made this visit. `quiet`: your moves, on a day none moved.
+    @ViewBuilder
+    func homeList(adding: Bool, asks: Bool, quiet: [Thing]?) -> some View {
+        let chat = HomeChat.shared
+        if chat.listStands {
+            let rows = homeListRows(adding: adding)
+            let kept = homeKept
+            Group {
+                if let quiet {
+                    HomeHoldingLine(name: WalletSection.activity.label, act: { DSHaptic.selection(); homeOpenTransactions() }) {
+                        let faces = Self.homeLastFaces(quiet)
+                        if faces.isEmpty { DSGlyphLead(glyph: WalletSection.activity.glyph) } else { HomeDayFaces(faces: faces) }
+                    }
+                    .padding(.horizontal, HomeThread.lead)
+                    .padding(.top, HomeThread.gap)
+                    .bubbleArrives(0, from: DSBubble.dealt)
+                    .homeChatRow()
+                }
+                ForEach(Array(rows.enumerated()), id: \.element) { n, row in
+                    homeListRow(row, open: chat.openRow == row)
+                        .padding(.horizontal, HomeThread.lead)
+                        .padding(.top, n == 0 && quiet == nil ? HomeThread.gap : 0)
+                        .bubbleArrives(n, from: DSBubble.dealt)
+                        .id(row.id)
+                        .homeChatRow()
+                    if chat.openRow == row {
+                        ForEach(chat.trail) { turn in
+                            homeChatTurn(turn, leads: turn.id == chat.trail.first?.id)
+                                // Clear of its row, as it is of the next one.
+                                .padding(.top, turn.id == chat.trail.first?.id ? HomeThread.gap : 0)
+                                // What it holds stands clear of the row after it.
+                                .padding(.bottom, HomeThread.gap * 2)
+                                .id(turn.id.uuidString)
+                                .homeChatRow()
+                        }
+                    }
+                }
+                homeKeptPlate(kept)
+                    .padding(.top, HomeThread.gap)
+                    .bubbleArrives(rows.count, from: DSBubble.dealt)
+                    .id(HomeChat.keptID)
+                    .onChange(of: rows, initial: true) { chat.rows = rows }
+                    .homeChatRow()
+            }
+            .environment(\.bubblesOpened, chat.openedAt)
+            .environment(\.bubbleStep, 0.04)
+        }
+        // Also what Settings or an ask made with the list shut.
+        ForEach(chat.landings) { turn in
+            homeChatTurn(turn, leads: false)
                 .padding(.top, HomeThread.gap * 2)
-                .id(turn.id)
+                .id(turn.id.uuidString)
+                .homeChatRow()
+        }
+        if chat.listStands {
+            HomeListFoot(rows: homeListRows(adding: adding).count + (quiet == nil ? 0 : 1), kept: homeKept.count, asks: asks)
                 .homeChatRow()
         }
     }
 
-    /// What has not begun yet; it goes once everything has a bubble.
-    @ViewBuilder
-    private var homeAddLine: some View {
-        if !homeAddable.isEmpty {
-            homeDoorLine(String(localized: "Add something")) { chrome.homeAdding = homeAdding }
-                .frame(maxWidth: .infinity)
+    /// The rows that stand now: none is here empty, to nudge.
+    private func homeListRows(adding: Bool) -> [HomeChat.Row] {
+        let places = homeWidgets
+        return HomeChat.Row.allCases.filter { row in
+            switch row {
+            case .month: places.contains(.spending) && !adding
+            case .roundUps: places.contains(.roundUps) && !adding
+            case .earned: places.contains(.earned)
+            case .following: places.contains(.following)
+            case .watchlist: places.contains(.watchlist)
+            case .risks: places.contains(.threats) && !adding
+            }
         }
+    }
+
+    /// A name and its figure, in the cards' own columns.
+    @ViewBuilder
+    private func homeListRow(_ row: HomeChat.Row, open: Bool) -> some View {
+        let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
+        switch row {
+        case .month:
+            let month = HomeChat.thisMonth()
+            HomeHoldingLine(name: Self.homeChatMonth(month),
+                            figure: SpendingReading.shared.read ? mask ?? Self.homeSmallMoney(HomeChat.shared.monthSpent) : nil,
+                            state: open, act: { homeOpenRow(.statement(month)) }) { HomeMonthFace() }
+        case .roundUps:
+            let reading = SpendingReading.shared
+            let month = reading.roundUpsMonth
+            // A move empties the count, so until you look it says where it went.
+            let saved = reading.roundUpsSaved != nil
+            HomeHoldingLine(name: String(localized: "Rounded up"),
+                            figure: saved ? String(localized: "Now private") : !reading.isRead ? nil
+                                : mask ?? (month < 0.005 ? "$0" : AppleWalletRoom.money(month, "USD")),
+                            figureInk: saved ? DS.confirmInk : DS.textPrimary,
+                            state: open, act: { homeOpenRow(.roundUps) }) { AssetMark(name: "USDC", size: DS.Mark.row) }
+        case .earned:
+            let places = Earned.shared.places()
+            HomeHoldingLine(name: WalletSection.earned.label, figure: mask ?? AppleWalletRoom.money(Earned.shared.usd(), "USD"),
+                            state: open, act: { homeOpenRow(.earned(HomeChat.thisMonth())) }) {
+                if places.count == 1 { BridgeIcon(name: places[0].name, size: DS.Face.row, circular: true) }
+                else { HomeMarkCluster(marks: places.map(\.name)) }
+            }
+        case .following:
+            let followed = FollowedNews.followed
+            let held = followed.compactMap { wallet.valueSamples(forAddress: $0).last?.usd }
+            // One wallet has no list to choose from: straight to its page.
+            HomeHoldingLine(name: WalletSection.following.label,
+                            figure: held.isEmpty ? nil : mask ?? WalletValue.exactMoney(held.reduce(0, +)),
+                            state: followed.count == 1 ? nil : open,
+                            act: { if followed.count == 1 { homeOpenFollowed(followed[0]) } else { homeOpenRow(.following) } }) {
+                HomePairFace(addresses: followed)
+            }
+        case .watchlist:
+            let tokens = Watchlist.shared.tokens
+            // The token that moved most today; none has, no figure.
+            let mover = WatchlistRules.biggestMover(tokens, quotes: WatchlistPrices.shared.quotes)
+            HomeHoldingLine(name: WalletSection.watchlist.label, figure: mover?.change.words,
+                            figureInk: mover?.change.tone == .up ? DS.confirmInk : DS.destructiveInk,
+                            spoken: mover?.symbol, state: open, act: { homeOpenRow(.watchlist) }) {
+                // The one that moved first, then the others you watch.
+                HomeMarkCluster(marks: [mover?.symbol].compactMap { $0 } + tokens.map(\.symbol), tokens: true)
+            }
+        case .risks:
+            let risks = homeRisksUnseen
+            HomeHoldingLine(name: WalletSection.threats.label,
+                            figure: risks > 0 ? String(localized: "\(risks) new") : String(localized: "None new"),
+                            figureInk: risks > 0 ? DS.attentionInk : DS.textSecondary,
+                            state: open, act: { homeOpenRow(.risks) }) {
+                // Who looks: your wallet's rating, its links, what others can see.
+                HomeMarkCluster(marks: ["Walletbeat", "ETHBEAT", "Nymis"])
+            }
+        }
+    }
+
+    private func homeOpenRow(_ ask: HomeChat.Ask) {
+        DSHaptic.selection()
+        withAnimation(DS.Motion.standard) { HomeChat.shared.open(ask) }
+    }
+
+    /// What you keep, and the way to more of it.
+    enum HomeKept: Hashable { case linked, contacts, notes, settings, add }
+
+    private var homeKept: [HomeKept] {
+        var out: [HomeKept] = []
+        // Money you linked is a card; an app with none has no other door.
+        if homeApps.isEmpty, !homeLinkedSources.isEmpty { out.append(.linked) }
+        if HomeChat.shared.peopleCount > 0 { out.append(.contacts) }
+        if HomeChat.shared.notes > 0 { out.append(.notes) }
+        out.append(.settings)
+        if !homeAddable.isEmpty { out.append(.add) }
+        return out
+    }
+
+    private func homeKeptPlate(_ kept: [HomeKept]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(kept, id: \.self) { homeKeptRow($0) }
+        }
+        .padding(.horizontal, HomeThread.lead)
+        .settingsPlate()
+    }
+
+    @ViewBuilder
+    private func homeKeptRow(_ one: HomeKept) -> some View {
+        let chat = HomeChat.shared
+        switch one {
+        case .linked:
+            let linked = homeLinkedSources
+            HomeHoldingLine(name: WalletSection.apps.label, figure: "\(linked.count)", figureInk: DS.textSecondary,
+                            act: { homeOpen(.apps) }) { HomeMarkCluster(marks: linked.map(\.name)) }
+        case .contacts:
+            HomeHoldingLine(name: HomeAddItem.contact.label, figure: "\(chat.peopleCount)", figureInk: DS.textSecondary,
+                            act: { homeOpenKept(.contact) }) { HomePairFace(addresses: chat.people.map(\.address)) }
+        case .notes:
+            HomeHoldingLine(name: HomeAddItem.note.label, figure: "\(chat.notes)", figureInk: DS.textSecondary,
+                            act: { homeOpenKept(.note) }) { HomeSlipFace() }
+        case .settings:
+            HomeHoldingLine(name: HomeAddItem.settings.label, act: { homeOpenKept(.settings) }) {
+                DSGlyphLead(glyph: "gearshape.fill")
+            }
+        case .add:
+            HomeHoldingLine(name: String(localized: "Add something"), nameInk: DS.moveInk,
+                            act: { DSHaptic.selection(); chrome.homeAdding = homeAdding }) {
+                DSGlyphLead(glyph: "plus", tint: DS.moveInk)
+            }
+        }
+    }
+
+    /// Its own step of the thread, reading on from the chat.
+    private func homeOpenKept(_ item: HomeAddItem) {
+        DSHaptic.selection()
+        chrome.homeAdding = homeAdding(at: item, fromBubble: true)
     }
 
     // MARK: - What an answer lets you do
@@ -107,7 +271,7 @@ extension FeedScreen {
         .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
-    /// What an answer lets you do: under its own card, never among the places.
+    /// What an answer lets you do: under its own card, never among the rows.
     private func homeChatActs(_ ask: HomeChat.Ask) -> [HomeReply] {
         switch ask {
         case .subscriptions:
@@ -166,18 +330,23 @@ extension FeedScreen {
 
     // MARK: - An answer
 
+    /// `leads`: the open row's own, which the row has already asked and
+    /// answered in figures, so the module stands right under it.
     @ViewBuilder
-    private func homeChatTurn(_ turn: HomeChat.Turn) -> some View {
+    private func homeChatTurn(_ turn: HomeChat.Turn, leads: Bool) -> some View {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         VStack(alignment: .leading, spacing: HomeThread.close) {
-            HomeChatAsked(words: Self.homeChatAsked(turn.ask)) {
-                withAnimation(DS.Motion.standard) { HomeChat.shared.putAway(turn.id) }
+            if !leads {
+                HomeChatAsked(words: Self.homeChatAsked(turn.ask)) {
+                    withAnimation(DS.Motion.standard) { HomeChat.shared.putAway(turn.id) }
+                }
+                .padding(.bottom, HomeThread.gap - HomeThread.close)
+                if case .added(let one) = turn.ask {
+                    homeAddedLine(one)
+                } else {
+                    HomeAddTold(words: homeChatAnswer(turn.ask, page: turn.month?.page, mask: mask))
+                }
             }
-            .padding(.bottom, HomeThread.gap - HomeThread.close)
-            if case .added(let one) = turn.ask {
-                homeAddedLine(one)
-            } else { HomeAddTold(words: homeChatAnswer(turn.ask, page: turn.month?.page, mask: mask))
-                .bubbleArrives(0, from: DSBubble.dealt) }
             Group {
                 switch turn.ask {
                 case .statement(let month): homeStatementModule(turn, month: month, mask: mask)
@@ -200,7 +369,7 @@ extension FeedScreen {
             }
             .environment(\.cardGrowOff, true)
             let acts = homeChatActs(turn.ask)
-            if !acts.isEmpty { homeChatReplies(acts) }
+            if !acts.isEmpty { homeChatReplies(acts).padding(.top, HomeThread.gap - HomeThread.close) }
         }
     }
 
@@ -373,7 +542,7 @@ extension FeedScreen {
         if !tokens.isEmpty {
             VStack(alignment: .leading, spacing: DSBubble.gap) {
                 walletWatchlistChart(tokens, said: true, open: homeOpenWatched)
-                    // The chart reaches a page's edge; here it is there already.
+                    // It reaches past its row, to a page's edge; here, to the cards'.
                     .padding(.horizontal, DSRoomChassis.rowInset - HomeSlipPaper.margin)
                 DSOpening {
                     HomeChatMore(items: tokens) { token in watchlistRow(token) { homeOpenWatched(token) } }
@@ -406,16 +575,15 @@ extension FeedScreen {
     }
 
     /// The months as bars, then what the month was made of. A bar and a line
-    /// are both your next message.
+    /// are both your next message, answered under it.
     @ViewBuilder
     private func homeStatementModule(_ turn: HomeChat.Turn, month: Date, mask: String?) -> some View {
         if let read = turn.month {
             let page = read.page
             let now = month == HomeChat.thisMonth()
             let charted = now && read.months.count > 1
-            let earned = homeChatEarned(month)
             let spent = !(page.places.isEmpty && page.subscriptions.isEmpty && page.fees.isEmpty)
-            if charted || spent || earned != nil || read.cameIn > 0 {
+            if charted || spent || read.cameIn > 0 {
                 DSOpening {
                     if charted, !typeSize.isAccessibilitySize {
                         StatementMonthBars(months: read.months, mask: mask) { homeAsk(.statement($0.start)) }
@@ -432,12 +600,10 @@ extension FeedScreen {
                                              page.fees.isEmpty ? nil : .fees(month))
                             }
                         }
-                        // Neither is part of Spent, so each is said in grey.
+                        // Not part of Spent, so it is said in grey. What your money
+                        // earned is a row of its own, and never said twice.
                         if read.cameIn > 0 {
                             homeChatLine(String(localized: "Came in"), mask ?? Self.statementMoney(read.cameIn), nil, quiet: true)
-                        }
-                        if let earned {
-                            homeChatLine(WalletSection.earned.label, mask ?? AppleWalletRoom.money(earned, "USD"), .earned(month), quiet: true)
                         }
                         // A sum cannot stand over a bar at these sizes.
                         if charted, typeSize.isAccessibilitySize {
@@ -460,14 +626,6 @@ extension FeedScreen {
         } else {
             AccountLine(label: name, value: figure, ink: ink, labelInk: ink, aligns: true)
         }
-    }
-
-    /// Statement's Earned, for any month: nil under a cent, or on an app's or
-    /// another wallet's money, since it is yours.
-    private func homeChatEarned(_ month: Date) -> Double? {
-        guard selectedSeat == nil, selectedWallet == nil, walletFollowingOnly == nil else { return nil }
-        let usd = Earned.shared.usd(month: month)
-        return usd >= 0.005 ? usd : nil
     }
 
     @ViewBuilder
@@ -682,9 +840,44 @@ struct TrailingFlow: Layout {
     }
 }
 
+/// This month as its calendar's page, with today on it.
+struct HomeMonthFace: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            Rectangle().fill(DS.destructive).frame(height: DS.Space.s2)
+            Text(verbatim: Date.now.formatted(.dateTime.day()))
+                .dsMarkGlyph(DS.Mark.row, rounded: true)
+                .foregroundStyle(.black)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .frame(width: DS.Mark.row, height: DS.Mark.row)
+        .background(.white)
+        .clipShape(RoundedRectangle(cornerRadius: DS.Space.s2, style: .continuous))
+        .accessibilityHidden(true)
+    }
+}
+
+/// The screen under a short list, so Home can slide up until its messages lead
+/// and the cards have gone off the top.
+private struct HomeListFoot: View {
+    let rows: Int
+    let kept: Int
+    let asks: Bool
+    @ScaledMetric(relativeTo: .title3) private var pitch: CGFloat = HomeHoldingPitch.line
+
+    var body: some View {
+        let chat = HomeChat.shared
+        let list = pitch * CGFloat(rows + kept) + HomeThread.gap * 2 + DS.Space.s2 * 2
+        let over = chat.messagesTall + (asks ? chat.needsTall : 0)
+        Color.clear
+            .frame(height: max(1, chat.screenTall - ShellMetrics.floor - list - over))
+            .accessibilityHidden(true)
+    }
+}
+
 private extension View {
     func homeChatRow() -> some View {
-        listRowInsets(.init(top: 0, leading: HomeSlipPaper.margin, bottom: 0, trailing: HomeSlipPaper.margin))
+        listRowInsets(.init(top: 0, leading: HomeThread.edge, bottom: 0, trailing: HomeThread.edge))
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
     }
@@ -729,41 +922,77 @@ private struct HomeChatReads: ViewModifier {
     }
 }
 
-/// A new answer comes up under your eye, and a page goes back to the one it
-/// was opened from.
+/// The + slides Home up to its messages and back; a new answer comes up under
+/// your eye; and a page goes back to the one it was opened from.
 struct HomeChatFollows: ViewModifier {
     let on: Bool
     let proxy: ScrollViewProxy
-    private static let top = UnitPoint(x: 0.5, y: 0.08)
+    private static var messages: String { FeedScreen.scrollAnchor(FeedScreen.homeWalletName) }
 
     func body(content: Content) -> some View {
         if on {
             content
                 .onAppear {
-                    guard let back = HomeChat.shared.returning else { return }
+                    guard HomeChat.shared.listOpen else { return }
+                    let back = HomeChat.shared.returning
                     Task { @MainActor in
                         // Once as it is laid out, and again when the rows over
                         // it have their heights.
                         for wait in [30, 350] {
                             try? await Task.sleep(for: .milliseconds(wait))
-                            guard HomeChat.shared.returning == back else { return }
-                            proxy.scrollTo(back, anchor: Self.top)
+                            guard HomeChat.shared.listOpen, HomeChat.shared.returning == back else { return }
+                            if let back { proxy.scrollTo(back, anchor: .top) }
+                            else { proxy.scrollTo(Self.messages, anchor: .top) }
                         }
                         HomeChat.shared.returned()
+                    }
+                }
+                .onChange(of: HomeChat.shared.listOpen) { _, open in
+                    Task { @MainActor in
+                        if open {
+                            // The rows are laid out first: they are what it
+                            // slides over.
+                            try? await Task.sleep(for: .milliseconds(60))
+                            guard HomeChat.shared.listOpen else { return }
+                            withAnimation(DS.Motion.standard) { proxy.scrollTo(Self.messages, anchor: .top) }
+                        } else {
+                            guard HomeChat.shared.listStands else { return }
+                            withAnimation(DS.Motion.standard) { proxy.scrollTo(FeedScreen.roomTitleAnchor, anchor: .top) }
+                            try? await Task.sleep(for: .milliseconds(420))
+                            HomeChat.shared.cleared()
+                        }
                     }
                 }
                 .onChange(of: HomeChat.shared.latest) { _, new in
                     guard let new else { return }
                     Task { @MainActor in
                         try? await Task.sleep(for: .milliseconds(80))
-                        withAnimation(DS.Motion.standard) { proxy.scrollTo(new, anchor: Self.top) }
+                        // A row stays where you tapped it. Home moves only as far
+                        // as shows all it holds, up to what stands after it, and
+                        // never past the row's own name.
+                        guard let after = new.after else {
+                            withAnimation(DS.Motion.standard) { proxy.scrollTo(new.target, anchor: .top) }
+                            return
+                        }
+                        withAnimation(DS.Motion.standard) { proxy.scrollTo(after) }
+                        try? await Task.sleep(for: .milliseconds(450))
+                        guard HomeChat.shared.latest == new else { return }
+                        withAnimation(DS.Motion.standard) { proxy.scrollTo(new.target) }
                     }
                 }
                 #if DEBUG
-                // `-homeChat "month,places"`: asks each in turn, for a screenshot.
+                // `-homeListOpen YES`: the + is tapped, for a screenshot.
+                .task {
+                    guard UserDefaults.standard.bool(forKey: "homeListOpen") else { return }
+                    try? await Task.sleep(for: .seconds(6))
+                    withAnimation(DS.Motion.standard) { HomeChat.shared.openList() }
+                }
+                // `-homeChat "month,places"`: opens the list and asks each in turn.
                 .task {
                     guard let spec = UserDefaults.standard.string(forKey: "homeChat") else { return }
                     try? await Task.sleep(for: .seconds(8))
+                    withAnimation(DS.Motion.standard) { HomeChat.shared.openList() }
+                    try? await Task.sleep(for: .seconds(1))
                     let now = HomeChat.thisMonth()
                     let last = Calendar.current.date(byAdding: .month, value: -1, to: now) ?? now
                     let asks: [String: HomeChat.Ask] = ["month": .statement(now), "last": .statement(last), "places": .places(now),

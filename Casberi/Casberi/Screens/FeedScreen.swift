@@ -146,7 +146,7 @@ struct FeedScreen: View {
     /// The days whose tiny arrivals are open in Transactions (`WalletDust`).
     @State var walletDustOpen: Set<String> = []
     /// Whether Home's cards run past the screen on their own (2026-12-19).
-    @State private var homeOverflows = false
+    @State var homeOverflows = false
     @State private var homeOverReading = false
     /// Home's scroll area has reached the list's height (`listFrame`).
     @State private var homeSeated = false
@@ -1565,7 +1565,7 @@ struct FeedScreen: View {
             // Room for the floating bar. Home takes it only when its cards
             // run past the screen: kept always, a Home that fit still
             // scrolled into empty space (owner, 2026-12-19).
-            if !homeHeadShown || homeOverflows {
+            if homeFloored {
                 Color.clear.frame(height: ShellMetrics.floor)
                     .listRowInsets(.init())
                     .feedRowBackground()
@@ -1577,8 +1577,7 @@ struct FeedScreen: View {
             // Home overflowed, so a page that fits without the floor and not
             // with it (Settings as three lists, 2026-12-21) flipped this every
             // frame and hung the app.
-            let floored = !homeHeadShown || homeOverflows
-            let cards = geo.contentSize.height - (floored ? ShellMetrics.floor : 0)
+            let cards = geo.contentSize.height - (homeFloored ? ShellMetrics.floor : 0)
             return cards > geo.containerSize.height - geo.contentInsets.top - geo.contentInsets.bottom + 1
         } action: { _, over in
             homeOverReading = over
@@ -1592,6 +1591,12 @@ struct FeedScreen: View {
             try? await Task.sleep(for: .milliseconds(120))
             guard !Task.isCancelled, homeOverflows != homeOverReading else { return }
             homeOverflows = homeOverReading
+        }
+        // How far Home's list has to reach for the cards to go off the top.
+        .onScrollGeometryChange(for: CGFloat.self) { geo in
+            geo.containerSize.height - geo.contentInsets.top - geo.contentInsets.bottom
+        } action: { _, tall in
+            if source == "All" { HomeChat.shared.screenTall = tall }
         }
         // THE DEMO'S BAND IS THE LIST'S TOP MARGIN: at rest the
         // page stands where the title row's inset put it, and a jump to a

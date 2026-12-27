@@ -2941,10 +2941,11 @@ extension FeedScreen {
                 if moving {
                     MoveUnderWayRow()
                         .padding(.leading, HomeSlipPaper.margin - DSRoomChassis.rowInset)
+                        .padding(.trailing, HomePlaceBand.inset)
                         .walletListRow()
                 }
                 ForEach(Array(moves.prefix(3).enumerated()), id: \.element.id) { i, row in
-                    if let thing = row.live { walletMoveRow(thing, index: i, told: true) }
+                    if let thing = row.live { walletMoveRow(thing, index: i, told: true).padding(.trailing, HomePlaceBand.inset) }
                 }
                 // With the row's own air, the thread's one gap (`HomeThread.gap`).
                 Color.clear.frame(height: HomeThread.gap - DS.Space.s1)

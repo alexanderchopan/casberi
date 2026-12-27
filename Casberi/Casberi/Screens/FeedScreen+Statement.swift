@@ -73,12 +73,6 @@ extension FeedScreen {
                     ? statementDoor(WalletSection.fees.label, mask ?? Self.statementMoney(page.feesTotal),
                                     page.fees.isEmpty ? nil : .fees) : nil,
             ].compactMap { $0 }, fill: DSBubble.step) }
-            // On its own: the lines over it add up to Spent, and this is not
-            // spending.
-            if let earned = statementEarned {
-                DSReplyDoors(doors: [statementDoor(WalletSection.earned.label, mask ?? AppleWalletRoom.money(earned, "USD"), .earned)],
-                             fill: DSBubble.step)
-            }
         }
         .dsOpeningEdge()
         .id(reading.month)
