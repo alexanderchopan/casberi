@@ -10,7 +10,7 @@ import AVFoundation
 /// the third part with no headline of their own, because buying, sending and
 /// swapping are what moving money is. It ended on one receipt, eight seconds
 /// in, and that ending showed too little
-/// (`mockups/reel-styles/social/build-v80.py`, `?app&intro&end=e`). It trades
+/// (`mockups/reel-styles/social/build-v81.py`, `?app&intro&end=e`). It trades
 /// translated words for the film's staging; the cover's spoken label still says the slogan in the reader's language, and Reduce
 /// Motion keeps the still bubbles.
 struct IntroFilm: UIViewRepresentable {
