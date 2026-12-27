@@ -138,7 +138,7 @@ extension FeedScreen {
         .padding(.horizontal, DS.Space.s4)
         .padding(.top, lensOn ? 0 : WalletCardFace.headAir)
         // Under the last card, the page, empty (`HomePlaceBand.foot`). All
-        // has its door there, so it keeps its own (`homeAllFoot`).
+        // has "8 more" there, so it keeps its own (`homeAllFoot`).
         .padding(.bottom, !(lensOn && homePlated) ? DS.Space.s2 : lens == .all ? 0 : HomePlaceBand.foot)
         .frame(maxWidth: .infinity, alignment: .leading)
         // Its own height whatever the row offers: offered less, the rows'
@@ -173,25 +173,23 @@ extension FeedScreen {
         let list = HomeHoldingsCard(lines: lines, view: lens, plain: lensOn) {
             switch lens {
             case .all:
-                let door = homeAllDoor(assets, shown: rows.shown, apps: apps, leads: leads, extras: extras, mask: mask)
                 if lensOn {
-                    // The door stands under the cards, so they share its height
+                    // "8 more" stands under the cards, so they share its height
                     // among them, open or shut: nothing over a list moves as
                     // it opens.
                     let doored = rows.lines > rows.shown + (leads ? 1 : 0)
                     VStack(spacing: 0) {
                         homeAllCards(assets, opens: opens, tokens: tokens, shown: rows.shown, apps: apps, leads: leads,
-                                     extras: extras, mask: mask,
+                                     extras: extras, mask: mask, more: doored,
                                      tall: HoldingsAssets.placePitch(rows.lines - (doored ? 1 : 0), lines: lines, line: 1,
                                                                      tallest: HomeHoldingPitch.tallest))
-                        // Open, the group's own card says it (`homeAllCards`).
-                        homeAllFoot { if !fold.more { door } }
+                        homeAllFoot(more: doored)
                     }
                 } else {
                     VStack(spacing: 0) {
                         homeAllRows(assets, opens: opens, tokens: tokens, shown: rows.shown, apps: apps, leads: leads,
                                     extras: extras, mask: mask)
-                        door
+                        homeAllDoor(assets, shown: rows.shown, apps: apps, leads: leads, extras: extras, mask: mask)
                     }
                 }
             case .privately:
@@ -304,7 +302,7 @@ extension FeedScreen {
     @ViewBuilder
     private func homeAllCards(_ assets: [HoldingsAssets.Asset], opens: [String: () -> Void],
                               tokens: [WalletPortfolio.Position], shown: Int, apps: [HomePlace], leads: Bool,
-                              extras: [HomeHoldingExtra], mask: String?, tall: Double) -> some View {
+                              extras: [HomeHoldingExtra], mask: String?, more: Bool, tall: Double) -> some View {
         let fold = HoldingsFold.shared
         let moves = walletHoldingMoves
         let big = Array(assets.prefix(shown))
@@ -314,8 +312,7 @@ extension FeedScreen {
         VStack(spacing: 0) {
             if leads {
                 let holders = homeLinkedHolders
-                HomePlaceCard(band: HomePlaceBand.group, open: fold.linkedOpen && holders.count > 1, last: cards == 1 && !fold.more, shades: false,
-                              under: cards == 1 && fold.more ? HomePlaceBand.groupUnder : 0, group: true) {
+                HomePlaceCard(band: HomePlaceBand.group, open: fold.linkedOpen && holders.count > 1, last: cards == 1 && !more, shades: false, group: true) {
                     homeLinkedLine(holders, mask: mask)
                 } rows: {
                     ForEach(holders) { homeLinkedAccountRow($0, mask: mask) }
@@ -323,17 +320,15 @@ extension FeedScreen {
             }
             // Nothing held yet: what will fill it, empty, and the way in.
             ForEach(Array(empties.enumerated()), id: \.element) { n, symbol in
-                HomePlaceCard(band: HomePlaceBand.token(symbol), open: false, last: n == empties.count - 1,
+                HomePlaceCard(band: HomePlaceBand.token(symbol), open: false, last: n == empties.count - 1 && !more,
                               shades: n > 0 || leads) {
                     homeEmptyLine(symbol, mask: mask)
                 } rows: { EmptyView() }
                     .zIndex(Double(n + 1))
             }
             ForEach(Array(big.enumerated()), id: \.element.id) { n, asset in
-                let last = n == big.count - 1
                 HomePlaceCard(band: HomePlaceBand.token(asset.symbol), open: fold.openToken == asset.id,
-                              last: last && !fold.more, shades: n > 0 || leads,
-                              under: last && fold.more ? HomePlaceBand.groupUnder : 0) {
+                              last: n == big.count - 1 && !more, shades: n > 0 || leads) {
                     homeTokenLine(asset, position: tokens.first { $0.symbol.uppercased() == asset.id },
                                   move: moves[HoldingMoves.key(asset.symbol)], mask: mask)
                 } rows: {
@@ -341,17 +336,15 @@ extension FeedScreen {
                 }
                 .zIndex(Double(n + 1))
             }
-            if fold.more {
-                HomePlaceCard(band: HomePlaceBand.group, open: true, last: true, group: true) {
-                    homeMoreLine(assets, shown: shown, apps: apps, leads: leads, open: true, mask: mask)
+            if more {
+                HomePlaceCard(band: HomePlaceBand.rest, open: fold.more, last: true, group: true) {
+                    homeMoreLine(assets, shown: shown, apps: apps, leads: leads, open: fold.more, mask: mask)
                         .environment(\.homeHoldingTall, 1)
-                        .padding(.top, HomePlaceBand.groupHead)
                 } rows: {
                     if !apps.isEmpty, !leads { homeLinkedRows(mask: mask) }
                     homeRestRows(assets, opens: opens, tokens: tokens, moves: moves, shown: shown, extras: extras, mask: mask)
                 }
                 .zIndex(Double(cards + 1))
-                .transition(.homeHoldingOpens)
             }
         }
         .environment(\.homeHoldingTall, tall)
@@ -483,8 +476,8 @@ extension FeedScreen {
         .padding(.top, extras.isEmpty ? 0 : DS.Space.s2)
     }
 
-    /// The way to the rest of All's list. Shut it stands under the cards, never
-    /// among them, since it is not a thing you hold.
+    /// The way to the rest of a list drawn as rows, where there is one view.
+    /// With cards it is a card of its own (`homeAllCards`).
     @ViewBuilder
     private func homeAllDoor(_ assets: [HoldingsAssets.Asset], shown: Int, apps: [HomePlace], leads: Bool,
                              extras: [HomeHoldingExtra], mask: String?) -> some View {
@@ -500,7 +493,7 @@ extension FeedScreen {
         }
     }
 
-    /// "8 more" and what they come to: under the cards shut, at its card's head open.
+    /// "8 more" and what they come to.
     private func homeMoreLine(_ assets: [HoldingsAssets.Asset], shown: Int, apps: [HomePlace], leads: Bool,
                               open: Bool, mask: String?) -> some View {
         let rest = Array(assets.dropFirst(shown))
@@ -518,14 +511,11 @@ extension FeedScreen {
         }
     }
 
-    /// The page under All's cards, its door on it: as tall as the empty foot
-    /// under Private's cards, and it travels as the list opens.
-    private func homeAllFoot<Door: View>(@ViewBuilder _ door: () -> Door) -> some View {
-        VStack(spacing: 0) { door() }
-            .padding(.horizontal, HomePlaceBand.inset)
-            .frame(maxWidth: .infinity, minHeight: HomePlaceBand.foot)
-            .geometryGroup()
-            .zIndex(1)
+    /// The page under All's cards, as tall as the empty foot under Private's.
+    /// "8 more" is one card more and stands in it, so what is under the cards
+    /// never moves with the view.
+    private func homeAllFoot(more: Bool) -> some View {
+        Color.clear.frame(height: HomePlaceBand.foot - (more ? HomeHoldingPitch.line : 0))
     }
 
     private func homeTokenRows(_ list: ArraySlice<HoldingsAssets.Asset>, opens: [String: () -> Void],
@@ -893,8 +883,6 @@ struct HomePlaceCard<Line: View, Rows: View>: View {
     /// The first card on a page has none behind it: its shade fell on the
     /// page and was cut square at the list's edge, seen on a light page.
     var shades = true
-    /// How much more of it shows under its row, past the next card's top.
-    var under: CGFloat = 0
     /// It stands for several things: its rows are a list in their marks' own
     /// column, on the app's grey, never stepped in on a brand's colour.
     var group = false
@@ -920,7 +908,7 @@ struct HomePlaceCard<Line: View, Rows: View>: View {
                     .padding(.horizontal, DS.Space.s4).padding(.top, DS.Space.s1)
             }
             // Under the next card's top, or on past its row to its foot.
-            Color.clear.frame(height: last ? HomePlaceBand.run : HomePlaceBand.corner + under)
+            Color.clear.frame(height: last ? HomePlaceBand.run : HomePlaceBand.corner)
         }
         .background { Rectangle().fill(scheme == .light ? band.onLight ?? band.fill : band.fill) }
         .clipShape(shape)

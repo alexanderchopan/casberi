@@ -27,7 +27,7 @@ enum HomePlaceBand {
     /// still a card and not a capsule.
     static let run: CGFloat = 16
     /// The page under the last card, empty: the same on Home and on Move,
-    /// where Move says "Drop it here" and All has "8 more".
+    /// where Move says "Drop it here". All's "8 more" card stands in it.
     static let foot: CGFloat = 46
     /// A Copy chip on a place, on Home's card and under it.
     static let chip: CGFloat = 30
@@ -37,15 +37,12 @@ enum HomePlaceBand {
     static let aave = Tint(fill: ReceiveCardTint.aave, ink: dark)
     static let olla = Tint(fill: ReceiveCardTint.olla, ink: dark)
 
-    /// What stands for several things: Linked, and "8 more". Its words are the
-    /// app's own, since it is light on a light page.
+    /// What stands for several things: Linked. Its words are the app's own,
+    /// since it is light on a light page.
     static let group = Tint(fill: Color.adaptive(dark: DSGrey.key, light: "#e6e6ea"), ink: DS.textPrimary)
-    /// "8 more" stands under the cards shut and heads its own card open.
-    /// These two put it in one place either way: how much of the card over it
-    /// shows past its row, and the head's air.
-    static let groupUnder: CGFloat = 5
-    static let groupHead: CGFloat = 12
-
+    /// What is left over, "8 more": a step nearer the page than Linked, which
+    /// can be most of your money. In one grey the two read as one kind of thing.
+    static let rest = Tint(fill: Color.adaptive(dark: DSGrey.lifted, light: "#ededf1"), ink: DS.textPrimary)
     /// A token's card. Its own hue, as deep as white words need (6:1) unless
     /// the hue is a bright one, which takes dark words. Two tokens of one
     /// family stand a step apart, so they never read as one card. A token

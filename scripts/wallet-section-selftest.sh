@@ -585,13 +585,14 @@ ok = runs(rows, ("homeLinkedRows(", "homeTokenRows(assets.prefix(shown)", "if fo
 ok = ok and runs(rest, ("drawn.count).dropFirst(shown)", "under $10", "ForEach(extras)"))
 # On the money card each of the biggest is a card, and the rest are one card of
 # rows: never a card for every token.
-ok = ok and runs(cards, ("homeLinkedLine(", "ForEach(Array(big.enumerated())", "if fold.more {", "homeMoreLine(", "homeRestRows("))
+ok = ok and runs(cards, ("homeLinkedLine(", "ForEach(Array(big.enumerated())", "if more {", "homeMoreLine(", "homeRestRows("))
 ok = ok and "assets.prefix(shown)" in cards and "HomePlaceCard(" not in rest
-# Shut, one line stands for the rest, and shuts it again. It is no holding, so
-# it stands under the cards and never among the rows.
+# One line stands for the rest, and shuts it again. With cards it is one grey
+# card, shut and open, so it never changes from page to card as it opens; as
+# rows it stands under them and never among them.
 door = body("homeAllDoor")
 ok = ok and "homeMoreLine(" in door and "\"Less\"" in door and " more\")" in body("homeMoreLine")
-ok = ok and "homeMoreLine(" not in rows and "\"Less\"" not in rows and "homeAllFoot { if !fold.more { door } }" in src
+ok = ok and "homeMoreLine(" not in rows and "\"Less\"" not in rows and "HomePlaceCard(band: HomePlaceBand.rest, open: fold.more, last: true, group: true)" in cards and "homeAllDoor(" not in cards
 order = [extras.find(k) for k in ("WalletSection.positions.label", "WalletSection.nfts.label", "Savings goal")]
 ok = ok and all(i >= 0 for i in order) and order == sorted(order)
 ok = ok and "openPlace = openPlace == id ? nil : id" in src and "openToken = openToken == id ? nil : id" in src and "chrome.walletScope =" not in src.replace(body("homeOpenLinked"), "")

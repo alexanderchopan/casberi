@@ -151,7 +151,7 @@ One scroll and the only root.
   After your own send or swap lands it is read again at 30 and 150 seconds.
 - **What you hold is on Home; there is no Holdings page.**
   - All: your biggest tokens, a card each in its token's colour, then "8 more",
-    one grey card that opens into rows. Linked leads (by the app's own name
+    one darker grey card, shut or open, that opens into rows. Linked leads (by the app's own name
     when one app holds it all) while it is one of the biggest; smaller, its
     bubble says it and "8 more" counts it. The rows add up to the balance.
   - Private and Public: their places (Tacit, Privacy Pools, Railgun, Aztec;
