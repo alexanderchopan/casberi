@@ -185,6 +185,11 @@ check(S.iconCandidates(orgURL: "https://chase.com/some/path?x=1").first?.absolut
 check(S.iconCandidates(orgURL: "http://chase.com").isEmpty, "never over plain http")
 check(S.iconCandidates(orgURL: nil).isEmpty && S.iconCandidates(orgURL: "https://localhost").isEmpty,
       "no site, or no real host, is no icon")
+let blue: [UInt8] = [0, 99, 168, 255], white: [UInt8] = [255, 255, 255, 255], fringe: [UInt8] = [222, 22, 43, 64]
+check(S.iconGround(sides: [blue, blue, blue, blue]) == blue, "an icon on its own colour (Chase) fills the circle with it")
+check(S.iconGround(sides: [blue, blue, blue, white]) == blue, "letters off one side (Amex) keep the ground")
+check(S.iconGround(sides: [white, white, white, white]) == nil, "a white icon keeps its inset")
+check(S.iconGround(sides: [fringe, fringe, fringe, fringe]) == nil, "a cut-out shape (US Bank) stands on white")
 let txns = checking.transactions
 check(txns.count == 5, "every transaction with an id parses")
 check(txns[4].pending && txns[4].posted == nil, "posted 0 is pending, never dated 1970")
