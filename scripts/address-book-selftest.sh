@@ -318,9 +318,9 @@ grep -qE 'setName\(|\.remove\(' "$TMP/people-bare.swift" \
 # is how the equivalent guard in `safetx-selftest.sh` was first defeated).
 # **RE-PINNED:** the swipe arm lived on the deleted book screen; the
 # long-press menu lives on the shared row in $VIEWS and is what survives.
-removes=$(grep -o 'Label("Remove from book"' "$TMP/views-bare.swift" | wc -l | tr -d ' ')
+removes=$(grep -o 'Label("Remove from Contacts"' "$TMP/views-bare.swift" | wc -l | tr -d ' ')
 [ "$removes" -ge 1 ] \
-  || { echo "✗ the book names 'Remove from book' $removes time(s) — the swipe and the long-press menu must each carry it, or an unwatched row's swipe is Move-only again"; exit 1; }
+  || { echo "✗ the book names 'Remove from Contacts' $removes time(s) — the swipe and the long-press menu must each carry it, or an unwatched row's swipe is Move-only again"; exit 1; }
 
 # NEGATIVE, on comment-stripped copies: the money ruling. The manager is a
 # PEOPLE screen and the feed's crown owns the money reading, once.

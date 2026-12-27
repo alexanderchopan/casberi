@@ -796,7 +796,7 @@ struct AddressCard: View {
                                               label: placeholder ? "" : current.name) {
                         DSHaptic.success()
                     }
-                } label: { Label("Watch", systemImage: "eye") }
+                } label: { Label("Follow", systemImage: "eye") }
             }
             // The explorer is NOT offered here: the Explorer tile beside this
             // menu is the one door out (one verb in one place).
@@ -809,7 +809,7 @@ struct AddressCard: View {
             if isInBook, !isWatched {
                 Button(role: .destructive) {
                     rename(to: "")
-                } label: { Label("Remove from book", systemImage: "trash") }
+                } label: { Label("Remove from Contacts", systemImage: "trash") }
             }
         } label: {
             Text("More")

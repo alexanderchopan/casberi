@@ -194,14 +194,14 @@ struct SafeScreen: View {
                             isPresented: Binding(get: { confirmForgetGuard != nil },
                                                  set: { if !$0 { confirmForgetGuard = nil } }),
                             titleVisibility: .visible) {
-            Button("Forget it here", role: .destructive) {
+            Button("Remove", role: .destructive) {
                 if let entry = confirmForgetGuard { GuardianLedger.forget(entry) }
                 confirmForgetGuard = nil
                 Task { await readGuards() }
             }
             Button("Cancel", role: .cancel) { confirmForgetGuard = nil }
         } message: {
-            Text("Forgets it here. The module lists this phone until the owner revokes it.")
+            Text("Removes it here. The module lists this phone until the owner revokes it.")
         }
     }
 
@@ -581,7 +581,7 @@ struct SafeScreen: View {
                     DSPushRow(title: Text(verbatim: WalletIngest.knownLabel(for: guardStanding.wallet)
                                           ?? WalletStore.shortAddress(guardStanding.wallet)),
                               subtitle: Text(verbatim: guardLine(guardStanding)),
-                              fact: Text("Forget"), factTone: DS.textTertiary,
+                              fact: Text("Remove"), factTone: DS.textTertiary,
                               subtitleTone: guardStanding.isLoneGuardian ? DS.destructiveInk : DS.textTertiary,
                               opens: false) {
                         confirmForgetGuard = GuardianLedger.Entry(chainId: guardStanding.chainId,

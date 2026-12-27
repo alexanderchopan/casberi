@@ -119328,34 +119328,6 @@
         }
       }
     },
-    "Forget it here" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Olvidarla aquí"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "この端末で破棄"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "여기서 지우기"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "在这里忘记它"
-          }
-        }
-      }
-    },
     "Forget these receipts" : {
       "localizations" : {
         "es" : {
@@ -193586,34 +193558,6 @@
         }
       }
     },
-    "Remove from book" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Quitar de la libreta"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "アドレス帳から削除"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "주소록에서 삭제"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "从地址簿中移除"
-          }
-        }
-      }
-    },
     "Remove from folder" : {
       "localizations" : {
         "es" : {
@@ -194170,6 +194114,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "把 %@ 从所有者中移除。"
+          }
+        }
+      }
+    },
+    "Removes it here. The module lists this phone until the owner revokes it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo quita aquí. El módulo lista este teléfono hasta que el dueño lo revoque."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅在本机移除。模块仍列出本手机，直到所有者撤销。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここから削除します。オーナーが取り消すまでモジュールには残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기서 제거됩니다. 소유자가 해지할 때까지 모듈에는 남습니다."
           }
         }
       }
@@ -337199,34 +337171,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "미해독 배치. 서명 전 Safe에서 여세요."
-          }
-        }
-      }
-    },
-    "Forgets it here. The module lists this phone until the owner revokes it." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lo olvida aquí. El módulo lista este teléfono hasta que el dueño lo revoque."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "仅在本机移除。模块仍列出本手机，直到所有者撤销。"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ここでは忘れます。オーナーが取り消すまでモジュールには残ります。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "여기서는 잊습니다. 소유자가 해지할 때까지 모듈에는 남습니다."
           }
         }
       }
