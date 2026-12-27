@@ -211,7 +211,7 @@ extension FeedScreen {
                             .environment(\.homeHoldingTall,
                                          HoldingsAssets.placePitch(rows.lines - (doored ? 1 : 0), lines: lines, line: 1,
                                                                    tallest: HomeHoldingPitch.tallest))
-                            .homeAllWell()
+                            .homeAllCard()
                         homeAllLip { door }
                     }
                 } else {
@@ -442,7 +442,7 @@ extension FeedScreen {
         }
     }
 
-    /// The money card's grey under All's well, its door on it: as tall as the
+    /// The money card's grey under All's card, its door on it: as tall as the
     /// empty lip under Private's cards, and it travels as the list opens.
     private func homeAllLip<Door: View>(@ViewBuilder _ door: () -> Door) -> some View {
         VStack(spacing: 0) { door() }
@@ -720,19 +720,19 @@ extension View {
             .transition(.homeHoldingOpens)
     }
 
-    /// **WHAT YOU HOLD LOOSE LIES IN THE POCKET (owner, canvas "Home's All
-    /// card, with depth", B2).** Private's and Public's pockets hold cards;
-    /// All's tokens are not cards, and on the card's own grey they were the
-    /// one flat list of the three. The pocket opens where Private's cards
-    /// stand and as tall, so a pick changes what is in it and never the card.
-    /// The balance is said on the face, so it stays out.
-    func homeAllWell() -> some View {
+    /// **ALL'S TOKENS ARE ONE BLACK CARD IN THE POCKET (owner: "ideally it
+    /// would look like another card not a cutout or well").** Private's and
+    /// Public's pockets hold cards, so All's does too: a lit edge and a shade
+    /// on the money card, its foot behind the lip. It stands where Private's
+    /// cards do and as tall, so a pick changes what is in the pocket and never
+    /// the card round it. The balance is said on the face, so it stays out.
+    func homeAllCard() -> some View {
         padding(.horizontal, DS.Space.s4)
             .padding(.vertical, HomePlaceBand.run / 2)
             .background {
-                // Its rim's shade, seen in light: the floor is black in dark.
-                HomePlaceBand.shape.fill(HomePlaceBand.well.shadow(.inner(color: DS.cardShadow, radius: CardThickness.shade,
-                                                                          y: -CardThickness.shadeRise)))
+                HomePlaceBand.shape.fill(HomePlaceBand.tokens)
+                    .cardEdge(HomePlaceBand.shape, light: CardThickness.blackEdge)
+                    .cardShade()
             }
             .homePlaceCards()
     }
