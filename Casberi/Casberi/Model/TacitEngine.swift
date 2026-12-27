@@ -445,7 +445,9 @@ final class TacitEngine: NSObject {
         return try await call(.starfishForceCall, Wire.StarfishForceAsk(nodes: nodes, payload: payload), as: Wire.StarfishTx.self)
     }
 
-    func starfishDepositCancel() async {
+    /// A swap being proved is no page's to stop but its own (`swap`).
+    func starfishDepositCancel(swap: Bool = false) async {
+        guard await swap || !StarfishSwap.shared.busy else { return }
         _ = try? await call(.starfishDepositCancel, Wire.Empty(), as: Wire.Empty.self)
     }
 
@@ -570,9 +572,9 @@ final class TacitEngine: NSObject {
     }
 
     /// The address any wallet can pay for `asset`, and those already paid.
-    func starfishReceiveState(root: [UInt8], asset: Int, rewards: Bool) async throws -> Wire.StarfishMoveState {
+    func starfishReceiveState(root: [UInt8], asset: Int, rewards: Bool, also: [Int] = []) async throws -> Wire.StarfishMoveState {
         let ask = try starfishAsk(root)
-        return try await call(.starfishReceiveState, Wire.StarfishReceiveAsk(root: ask.root, nodes: ask.nodes, asset: asset, rewards: rewards),
+        return try await call(.starfishReceiveState, Wire.StarfishReceiveAsk(root: ask.root, nodes: ask.nodes, asset: asset, rewards: rewards, also: also),
                               as: Wire.StarfishMoveState.self)
     }
 
@@ -594,6 +596,41 @@ final class TacitEngine: NSObject {
     /// The one just proved, to Tacit's relay.
     func starfishReceiveSend() async throws -> Bool {
         try await call(.starfishReceiveSend, Wire.Empty(), as: Wire.StarfishReceiveSent.self).sent
+    }
+
+    // MARK: A swap inside Starfish
+
+    /// Priced with no key: Uniswap's quote and the relay's fees.
+    func starfishSwapQuote(from: Int, to: Int, units: UInt64) async throws -> Wire.StarfishSwapQuote {
+        try await call(.starfishSwapQuote, Wire.StarfishSwapAsk(nodes: tideNodes, from: from, to: to, units: String(units)), as: Wire.StarfishSwapQuote.self)
+    }
+
+    /// Proved, and stopped before anyone hears of it: its terms, to keep.
+    func starfishSwapStart(root: [UInt8], from: Int, to: Int, units: UInt64, least: String, maxFee: UInt64, maxBounty: String, next: Int?) async throws -> Wire.StarfishSwapTerms {
+        let ask = try starfishAsk(root)
+        return try await call(.starfishSwapStart, Wire.StarfishSwapStart(root: ask.root, nodes: ask.nodes, from: from, to: to, units: String(units), least: least,
+                                                                        maxFee: String(maxFee), maxBounty: maxBounty, next: next),
+                              as: Wire.StarfishSwapTerms.self)
+    }
+
+    /// To Tacit's relay, then Starfish's leader. An error: nothing left.
+    func starfishSwapGo() async throws -> Wire.StarfishSwapPosted {
+        try await call(.starfishSwapGo, Wire.Empty(), as: Wire.StarfishSwapPosted.self)
+    }
+
+    /// Where a swap stands, with no key. A relay that lost it is handed it again.
+    func starfishSwapState(record: String) async throws -> Wire.StarfishSwapState {
+        try await call(.starfishSwapState, Wire.StarfishSwapStateAsk(nodes: tideNodes, record: record), as: Wire.StarfishSwapState.self)
+    }
+
+    /// The call that sends back a swap whose time ran out, to its own address.
+    func starfishSwapBack(record: String) async throws -> Wire.StarfishCall {
+        try await call(.starfishSwapBack, Wire.StarfishSwapBackAsk(record: record), as: Wire.StarfishCall.self)
+    }
+
+    /// For a phone with no record of them.
+    func starfishSwapRecover(root: [UInt8]) async throws -> Wire.StarfishSwapsFound {
+        try await call(.starfishSwapRecover, starfishAsk(root), as: Wire.StarfishSwapsFound.self)
     }
 
     /// How long this phone takes to prove a Starfish spend; nothing is sent.

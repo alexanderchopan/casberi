@@ -162,6 +162,8 @@ struct MoveSentence: View, Equatable {
     @State private var tacitSwapTo: String?
     /// The Privacy Pools token a swap inside the pool sells (2026-12-14).
     @State private var poolsSwapFrom: String?
+    /// The Starfish token a swap inside Starfish sells.
+    @State private var starfishSwapFrom: String?
     /// A Tacit address typed in To: the private send's recipient.
     @State private var tacitPayTo: String?
     /// Someone else's Ethereum address Tacit's page pays (2026-12-14); set
@@ -214,6 +216,13 @@ struct MoveSentence: View, Equatable {
         return PrivacyNetwork.ethereum.yield.first { p in
             t.contract.map { !p.native && $0.lowercased() == p.underlying.lowercased() } ?? p.native
         }?.symbol
+    }
+
+    /// The same, where Starfish swaps it.
+    private var starfishWanted: String? {
+        guard let t = wantedOnEthereum else { return nil }
+        guard let contract = t.contract?.lowercased() else { return "ETH" }
+        return ["0x6b175474e89094c44da98b954eedeac495271d0f": "DAI", "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0": "wstETH"][contract]
     }
 
     /// Send from your private ETH to a new claim link.
@@ -1940,6 +1949,16 @@ struct MoveSentence: View, Equatable {
                                }, disabled: PoolsSwap.shared.busy)) : nil)
                     .transition(.opacity)
             }
+            if let from = starfishSwapFrom, privateMode == nil {
+                StarfishSwapSheet(from: from, wanted: starfishWanted, leave: { withAnimation(DS.Motion.standard) { starfishSwapFrom = nil } },
+                                  header: kindsShown ? AnyView(MoveDeckKinds(title: pageTitle(verb), kinds: verbKinds.sorted { kindWord($0).localizedStandardCompare(kindWord($1)) == .orderedAscending }.map { v in
+                                      MoveKindTitle.Kind(id: kindWord(v), word: kindWord(v), on: v == verb) {
+                                          withAnimation(DS.Motion.standard) { starfishSwapFrom = nil }
+                                          pickVerb(v)
+                                      }
+                                  }, disabled: StarfishSwap.shared.busy)) : nil)
+                    .transition(.opacity)
+            }
             if chatShown {
                 MakePrivateChat(tokens: chatTokens, places: chatPlaces, held: chatHeldFigures, reading: !heldEverywhere, chosen: $chatToken, open: chatOpen,
                                 read: chatRead(chatToken.flatMap { id in chatTokens.first { $0.id == id }?.symbol }),
@@ -2007,6 +2026,7 @@ struct MoveSentence: View, Equatable {
         .animation(DS.Motion.standard, value: tacitFarm)
         .animation(DS.Motion.standard, value: tacitSwapTo)
         .animation(DS.Motion.standard, value: poolsSwapFrom)
+        .animation(DS.Motion.standard, value: starfishSwapFrom)
         .animation(DS.Motion.standard, value: verb)
     }
 
@@ -3666,7 +3686,7 @@ struct MoveSentence: View, Equatable {
         if v != .send { PrivateCompare.shared.chat = nil }
         withAnimation(DS.Motion.standard) {
             open = nil
-            guard v != verb || receipt != nil || privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen || tacitOutOpen || tacitFarm != nil || tacitSwapTo != nil || poolsSwapFrom != nil || peerPick != nil else { return }
+            guard v != verb || receipt != nil || privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen || tacitOutOpen || tacitFarm != nil || tacitSwapTo != nil || poolsSwapFrom != nil || starfishSwapFrom != nil || peerPick != nil else { return }
             privateMode = nil
             peerPick = nil
             railgunOpen = false
@@ -3675,6 +3695,7 @@ struct MoveSentence: View, Equatable {
             tacitFarm = nil
             tacitSwapTo = nil
             poolsSwapFrom = nil
+            starfishSwapFrom = nil
             tacitFromEarn = false
             aztecMode = nil
             verb = v
@@ -4566,7 +4587,7 @@ struct MoveSentence: View, Equatable {
     /// Another sentence is mounted over this page (Lend, a private send,
     /// Receive privately): this one is hidden and takes no touch.
     private var coveredByAnother: Bool {
-        (privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen || tacitOutOpen || tacitFarm != nil || tacitSwapTo != nil || poolsSwapFrom != nil || peerPick != nil || verb == .lend || chatShown)
+        (privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen || tacitOutOpen || tacitFarm != nil || tacitSwapTo != nil || poolsSwapFrom != nil || starfishSwapFrom != nil || peerPick != nil || verb == .lend || chatShown)
     }
 
     /// Whether this row's menu is up; closed by a tap outside it, the list
@@ -4874,7 +4895,7 @@ struct MoveSentence: View, Equatable {
         guard verb == .send || verb == .swap || verb == .buy || verb == .deposit, open == nil, focus == nil, receipt == nil, stage == nil else { return }
         // Never from under a sentence Move has mounted over this one (a
         // private send, Receive privately, Lend): its menu rose over theirs.
-        guard privateMode == nil, aztecMode == nil, !railgunOpen, !tacitOpen, !tacitOutOpen, tacitFarm == nil, tacitSwapTo == nil, poolsSwapFrom == nil, peerPick == nil, chrome.moveLend == nil, !draftPending else { return }
+        guard privateMode == nil, aztecMode == nil, !railgunOpen, !tacitOpen, !tacitOutOpen, tacitFarm == nil, tacitSwapTo == nil, poolsSwapFrom == nil, starfishSwapFrom == nil, peerPick == nil, chrome.moveLend == nil, !draftPending else { return }
         let pick = Self.unpicked
         guard let next = choiceRowList.first(where: { $0.value == pick })?.opens else { return }
         // **NEVER THE PAGE YOU JUST LEFT (2026-12-08):** the rows are the
@@ -7075,19 +7096,24 @@ struct MoveSentence: View, Equatable {
 
     /// Your private TAC on the Tacit chain, a From on Send only, while the
     /// last reading holds some.
-    /// Starfish's tokens as From lists them; each opens Take out on it.
+    /// Starfish's tokens as From lists them; each opens Take out on it, or
+    /// the swap inside Starfish.
     private var starfishFromChoices: [MoveTokenChoice] {
         let starfish = TacitStarfish.shared
-        guard verb == .send, YourAccountKey.address != nil || starfish.shows else { return [] }
+        let swaps = verb == .swap
+        guard verb == .send || swaps, YourAccountKey.address != nil || starfish.shows else { return [] }
         let q = search.trimmingCharacters(in: .whitespaces).lowercased()
-        return starfish.held.filter { TacitStarfish.assets[$0.symbol] != nil }
+        return starfish.held.filter { swaps ? StarfishSwap.offers($0.symbol) : TacitStarfish.assets[$0.symbol] != nil }
             .filter { q.isEmpty || $0.symbol.lowercased().contains(q) || "starfish".contains(q) || "tacit".contains(q) }
             .map { coin in
                 MoveTokenChoice(id: "starfish|" + coin.symbol, symbol: coin.symbol, network: "Starfish", badge: "brand-tacit",
                                 sub: starfish.usd(coin).map { Self.money($0, whole: true) } ?? TacitStarfish.amountText(coin.amount, coin.symbol),
                                 line: "Starfish · " + TacitAccountRows.amount(coin.amount)) {
                     DSHaptic.selection()
-                    withAnimation(DS.Motion.standard) { open = nil; chrome.moveStarfishOut = coin.symbol }
+                    withAnimation(DS.Motion.standard) {
+                        open = nil
+                        if swaps { starfishSwapFrom = coin.symbol } else { chrome.moveStarfishOut = coin.symbol }
+                    }
                 }
             }
     }

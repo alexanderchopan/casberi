@@ -307,6 +307,9 @@ final class ShellChrome {
     var moveStarfishLink: Int?
     /// Take a Starfish token out to your account, by its symbol.
     var moveStarfishOut: String?
+    /// Move raised onto a swap inside Starfish, by the token it sells: that
+    /// token's page, or a failed one's capsule. Cleared when the tray leaves.
+    var moveStarfishSwap: String?
     /// ETH into one of the Tide Pool's pairs, or a share back out, by slot.
     var moveTideIn: Int?
     var moveTideOut: Int?

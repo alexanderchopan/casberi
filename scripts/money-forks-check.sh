@@ -174,5 +174,9 @@ fi
 if [[ -d tools/tacit-engine/node_modules ]]; then
   if out=$(cd tools/tacit-engine && node test/receive-fork.mjs http://127.0.0.1:8545 2>&1); then print -r -- "✓ Starfish: an address any wallet can pay, in four tokens"
   else print -r -- "✗ Starfish's address:"; { grep -m1 -E '(receive-fork|Error): ' <<< "$out" || tail -n 3 <<< "$out"; } | cut -c1-240 | sed 's/^/  /'; fail=1; fi
+  # A swap inside Starfish, all six pairs, a price that moved and a phone that
+  # kept nothing. It moves the clock on too, so it follows.
+  if out=$(cd tools/tacit-engine && node test/swap-fork.mjs http://127.0.0.1:8545 2>&1); then print -r -- "✓ Starfish: a swap inside it, in all six pairs"
+  else print -r -- "✗ Starfish's swap:"; { grep -m1 -E '(swap-fork|Error): ' <<< "$out" || tail -n 3 <<< "$out"; } | cut -c1-240 | sed 's/^/  /'; fail=1; fi
 else echo "· Starfish's address not run: tools/tacit-engine has no node_modules"; fi
 exit $fail

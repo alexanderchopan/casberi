@@ -81,13 +81,16 @@ final class TacitStarfish {
     /// may pay it late. The keys alone find it again after that.
     private static func keeps(_ m: Move) -> Bool {
         if m.kind == .paidIn { return Date.now.timeIntervalSince(m.at) < 180 * 86_400 }
+        // Its terms are the only way to send one back without the keys.
+        if m.kind == .swap { return Date.now.timeIntervalSince(m.at) < 60 * 86_400 }
         let days: Double = !m.landed && (m.reclaim != nil || StarfishSpends.has(m.id)) ? 60 : 2
         return Date.now.timeIntervalSince(m.at) < days * 86_400
     }
 
     /// Refused, or in no block a week on: its deposit can come back.
     func canReclaim(_ m: Move) -> Bool {
-        m.kind == .add && m.reclaim != nil && (m.refused || Date.now.timeIntervalSince(m.at) > 7 * 86_400)
+        if m.kind == .swap { return StarfishSwap.canSendBack(m) }
+        return m.kind == .add && m.reclaim != nil && (m.refused || Date.now.timeIntervalSince(m.at) > 7 * 86_400)
     }
 
     /// The last reading, while it belongs to the Tacit account shown.
@@ -211,6 +214,7 @@ final class TacitStarfish {
     /// the page as it was.
     func read(coSigner: String) async {
         guard !DemoMode.isActive, !isBusy, !TacitAccount.shared.isBusy else { return }
+        guard !StarfishSwap.shared.busy else { phase = .failed(StarfishSwap.waitWords); return }
         phase = .connecting
         do {
             let root = try await key(coSigner) { phase = .signing }
@@ -231,6 +235,11 @@ final class TacitStarfish {
             // What the read shows: a move it already counts goes, so its
             // landing is never added twice.
             for m in moves where m.kind != .tacIn && m.kind != .paidIn && !m.refused {
+                if m.kind == .swap {
+                    // What the read shows is less it already.
+                    if m.swap?.left != true, await StarfishSwap.shared.hasLeft(m) { update(m.id) { $0.swap?.left = true } }
+                    continue
+                }
                 if m.id.hasPrefix(Self.foundPrefix) { continue }
                 if m.id.hasPrefix("local:") {
                     // One the leader never took stands until you send it
@@ -250,6 +259,7 @@ final class TacitStarfish {
             await findHeld(root: root)
             // The Tide Pool is these same keys': read with them, in turn.
             await TacitTide.shared.read(root: root, coSigner: me)
+            await StarfishSwap.shared.find(root: root, coSigner: me)
         } catch is CancellationError {
             phase = .idle
         } catch {
@@ -292,7 +302,7 @@ final class TacitStarfish {
     func stopEngineIfIdle() {
         // A quote on show waits in that page for the hold.
         for waiting in [deposit, takeOut, combining] { if case .quoted = waiting { return } }
-        if !TacitAccount.shared.isOpen, !TacitAccount.shared.isBusy, !TacitTide.shared.needsEngine, !StarfishReceive.shared.isBusy, !combineBusy, !depositBusy, !takeOutBusy, !moveBusy, !forceBusy, !giftBusy {
+        if !TacitAccount.shared.isOpen, !TacitAccount.shared.isBusy, !TacitTide.shared.needsEngine, !StarfishReceive.shared.isBusy, !combineBusy, !depositBusy, !takeOutBusy, !moveBusy, !forceBusy, !giftBusy, !StarfishSwap.shared.needsEngine {
             TacitEngine.shared.stop()
         }
     }
@@ -316,6 +326,8 @@ final class TacitStarfish {
         let fee: [String: Double]
         let seconds: Int
         let at: Date
+        /// What leaving takes, on top of the amount.
+        var spend: [String: Double] = [:]
         /// A share's worth in its token: its rise is Starfish's rate.
         var price: [String: Double] = [:]
     }
@@ -331,21 +343,23 @@ final class TacitStarfish {
                 // `-starfishFull ETH`: that token's pool full on the demo, for "Tell me when there's room".
                 let full = UserDefaults.standard.string(forKey: "starfishFull")
                 terms = Terms(room: ["ETH": 5, "TAC": 300_000, "DAI": 20_000, "wstETH": 5].mapValues { $0 }.merging(full.map { [$0: 0] } ?? [:]) { _, b in b },
-                              fee: ["ETH": 0.0002, "TAC": 4, "DAI": 6, "wstETH": 0.0002], seconds: 300, at: .now)
+                              fee: ["ETH": 0.0002, "TAC": 4, "DAI": 6, "wstETH": 0.0002], seconds: 300, at: .now,
+                              spend: ["ETH": 0.00016, "TAC": 0.4, "DAI": 0.6, "wstETH": 0.00013])
             }
             #endif
             return
         }
         if let t = terms, Date.now.timeIntervalSince(t.at) < 60 { return }
         guard let t = try? await TacitEngine.shared.starfishTerms() else { return }
-        var room: [String: Double] = [:], fee: [String: Double] = [:], price: [String: Double] = [:]
+        var room: [String: Double] = [:], fee: [String: Double] = [:], price: [String: Double] = [:], spend: [String: Double] = [:]
         for a in t.assets {
             guard let symbol = Self.symbol(a.asset) else { continue }
             room[symbol] = TacitEngineWire.tac(a.room).map { NSDecimalNumber(decimal: $0).doubleValue }
             fee[symbol] = TacitEngineWire.tac(a.fee).map { NSDecimalNumber(decimal: $0).doubleValue }
+            spend[symbol] = TacitEngineWire.tac(a.spendFee).map { NSDecimalNumber(decimal: $0).doubleValue }
             price[symbol] = a.price.flatMap(TacitEngineWire.eth).map { NSDecimalNumber(decimal: $0).doubleValue }
         }
-        terms = Terms(room: room, fee: fee, seconds: t.seconds, at: .now, price: price)
+        terms = Terms(room: room, fee: fee, seconds: t.seconds, at: .now, spend: spend, price: price)
         mark(price)
         await tellRoom()
         stopEngineIfIdle()
@@ -450,6 +464,8 @@ final class TacitStarfish {
             case paidIn
             /// Two pieces of a token made one: only its fee leaves.
             case combine
+            /// One token for another, both private (`StarfishSwap`).
+            case swap
         }
         /// The spend's id at Starfish's leader; `box:<n>` for a TAC box.
         let id: String
@@ -484,6 +500,8 @@ final class TacitStarfish {
         var coSigner: String? = nil
         /// `add`: the `paidIn` row it was finished from.
         var from: String? = nil
+        /// `swap`: what it buys and how to follow it.
+        var swap: StarfishSwap.Leg? = nil
     }
 
     private(set) var moves: [Move] = []
@@ -518,6 +536,7 @@ final class TacitStarfish {
         let slow = Date.now.timeIntervalSince(m.at) > max(600, Double(terms?.seconds ?? 300) * 2)
         switch m.kind {
         case .add where canReclaim(m): return String(localized: "Not taken · Get it back")
+        case .swap: return StarfishSwap.line(m, slow: slow)
         case .tacIn where m.ready != nil: return String(localized: "Ready · Finish moving")
         case .tacIn: return String(localized: "Leaving Tacit for Starfish")
         case .paidIn: return String(localized: "Arrived · Finish adding")
@@ -558,6 +577,8 @@ final class TacitStarfish {
                                                     body: String(localized: "Your TAC is ready to finish moving into Starfish"), mark: TacitAccount.name)
                         return
                     }
+                } else if now.kind == .swap {
+                    if await StarfishSwap.shared.look(now) { stopEngineIfIdle(); return }
                 } else if now.kind == .paidIn {
                     if await StarfishReceive.shared.look(now) { return }
                     // Given out a while ago: once a wallet pass is enough.
@@ -588,22 +609,34 @@ final class TacitStarfish {
         keepMoves()
     }
 
-    /// Landed: the balance moves by it, no read needed, and you are told.
+    /// The balance moves by what landed, no read needed.
+    private func count(_ m: Move, sign: Double) {
+        guard var r = kept else { return }
+        var held = r.held
+        if let i = held.firstIndex(where: { $0.symbol == m.symbol }) {
+            let now = max(0, held[i].amount + sign * m.amount)
+            held[i] = Coin(symbol: m.symbol, amount: now, earned: held[i].earned)
+        } else if sign > 0 {
+            held.append(Coin(symbol: m.symbol, amount: m.amount))
+        }
+        r.held = held.filter { $0.amount > 0 }
+        keep(r)
+    }
+
+    /// What a swap sells is out of Starfish: counted out once.
+    func swapLeft(_ id: String) {
+        guard let m = moves.first(where: { $0.id == id }), m.swap?.left == false else { return }
+        update(id) { $0.swap?.left = true }
+        count(m, sign: -1)
+    }
+
+    /// Landed: the balance moves by it, and you are told.
     private func landed(_ m: Move) async {
         update(m.id) { $0.landed = true }
-        if var r = kept {
-            let sign: Double = m.kind == .add ? 1 : -1
-            var held = r.held
-            if let i = held.firstIndex(where: { $0.symbol == m.symbol }) {
-                let now = max(0, held[i].amount + sign * m.amount)
-                held[i] = Coin(symbol: m.symbol, amount: now, earned: held[i].earned)
-            } else if sign > 0 {
-                held.append(Coin(symbol: m.symbol, amount: m.amount))
-            }
-            r.held = held.filter { $0.amount > 0 }
-            keep(r)
-        }
+        count(m, sign: m.kind == .add ? 1 : -1)
         moves.removeAll { $0.id == m.id }
+        // A swap's address is used once: finished, nobody else will pay it.
+        moves.removeAll { $0.id == m.from && StarfishSwap.isBox($0.n) }
         keepMoves()
         // Starfish's leader says it holds its money now.
         if let n = m.gift { updateGift(n) { $0.seen = true } }
@@ -689,6 +722,7 @@ final class TacitStarfish {
     private(set) var reclaimWords: String?
 
     func reclaim(_ m: Move) async {
+        if m.kind == .swap { await swapBack(m); return }
         guard let r = m.reclaim, reclaiming == nil else { return }
         reclaiming = m.id
         reclaimWords = nil
@@ -715,6 +749,30 @@ final class TacitStarfish {
                 ? String(localized: "Starfish returns deposits after a week")
                 : Self.depositWords(error)
             NSLog("tacitEngine| starfish | reclaim: %@", String(describing: error))
+        }
+        stopEngineIfIdle()
+    }
+
+    /// A swap the relay never ran nor sent back: your account asks Tacit's
+    /// router to, once its time has run out. It pays only the swap's own
+    /// address, where it is finished back into Starfish.
+    private func swapBack(_ m: Move) async {
+        guard reclaiming == nil, let record = m.swap?.record else { return }
+        reclaiming = m.id
+        reclaimWords = nil
+        defer { reclaiming = nil }
+        do {
+            let call = try await TacitEngine.shared.starfishSwapBack(record: record)
+            guard call.to.lowercased() == StarfishSwap.router else { throw TacitEngineWire.Failure(name: "Unchecked", message: "not Tacit's router") }
+            let result = try await YourAccountChain.privateCalls([(to: call.to, data: call.data, value: "0")], on: YourAccountOp.ethereum,
+                                                               reason: String(localized: "Get back from Starfish"), stage: { _ in })
+            if case .dryRun = result.outcome { throw TacitEngineWire.Failure(name: "Unchecked", message: "nothing was sent") }
+            update(m.id) { $0.swap?.askedAt = .now }
+            watch(m)
+        } catch is CancellationError {
+        } catch {
+            reclaimWords = Self.depositWords(error)
+            NSLog("tacitEngine| starfish | swap back: %@", String(describing: error))
         }
         stopEngineIfIdle()
     }
@@ -858,6 +916,7 @@ final class TacitStarfish {
     /// The link again: your co-signer once a sitting, nothing sent.
     func showGift(_ n: Int, coSigner: String) async {
         guard !DemoMode.isActive, !giftBusy, gifts.contains(where: { $0.n == n && $0.coSigner == coSigner.lowercased() }) else { return }
+        guard !StarfishSwap.shared.busy else { giftWork = .failed(StarfishSwap.waitWords); return }
         giftWork = .signing
         do {
             let root = try await key(coSigner) {}
@@ -872,6 +931,7 @@ final class TacitStarfish {
     /// Taken back: all it holds, less Starfish's fee, to your Starfish balance.
     func takeGiftBack(_ g: Gift, coSigner: String) async {
         guard !DemoMode.isActive, !giftBusy, g.coSigner == coSigner.lowercased(), let asset = Self.assets[g.symbol] else { return }
+        guard !StarfishSwap.shared.busy else { giftWork = .failed(StarfishSwap.waitWords); return }
         giftWork = .signing
         do {
             let root = try await key(coSigner) {}
@@ -993,6 +1053,7 @@ final class TacitStarfish {
     func quoteDeposit(symbol: String, amount: Double, coSigner: String, ethHeld: Double?) async {
         guard !DemoMode.isActive, !depositBusy, let owner = YourAccountKey.address, let asset = Self.assets[symbol],
               amount > 0, let units = UInt64(exactly: (amount * 1e8).rounded(.down)), units > 0 else { return }
+        guard !StarfishSwap.shared.busy else { deposit = .failed(StarfishSwap.waitWords); return }
         await TacitEngine.shared.starfishDepositCancel()
         stablePlan = nil
         await readTerms()
@@ -1046,6 +1107,7 @@ final class TacitStarfish {
     func quoteDeposit(paying pay: StarfishStables.Pay, amount: Double, coSigner: String, held: UInt128?) async {
         guard !DemoMode.isActive, !depositBusy, let owner = YourAccountKey.address, let asset = Self.assets["DAI"],
               var raw = StarfishStables.raw(amount, pay) else { return }
+        guard !StarfishSwap.shared.busy else { deposit = .failed(StarfishSwap.waitWords); return }
         await TacitEngine.shared.starfishDepositCancel()
         stablePlan = nil
         if let held, raw > held {
@@ -1228,6 +1290,7 @@ final class TacitStarfish {
         guard !DemoMode.isActive, !takeOutBusy, !combineBusy, let mine = YourAccountKey.address, let asset = Self.assets[symbol],
               amount > 0, let units = UInt64(exactly: (amount * 1e8).rounded(.down)), units > 0 else { return }
         let payee = to.map { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() } ?? mine
+        guard !StarfishSwap.shared.busy else { takeOut = .failed(StarfishSwap.waitWords); return }
         if to != nil, !Self.isStarfishAddress(payee) { takeOut = .failed(String(localized: "That isn't a Starfish address")); return }
         await TacitEngine.shared.starfishDepositCancel()
         canCombine = false
@@ -1386,6 +1449,7 @@ final class TacitStarfish {
         combineSymbol = symbol
         combineLeft = false
         combineQuote = nil
+        guard !StarfishSwap.shared.busy else { combining = .failed(StarfishSwap.waitWords); return }
         combining = .signing
         await TacitEngine.shared.starfishDepositCancel()
         do {
@@ -1548,6 +1612,7 @@ final class TacitStarfish {
     /// holding TAC is offered to finish instead.
     func prepareMove(coSigner: String) async {
         guard !DemoMode.isActive, !moveBusy else { return }
+        guard !StarfishSwap.shared.busy else { moving = .failed(StarfishSwap.waitWords); return }
         do {
             moving = .signing
             let root = try await key(coSigner) {}
@@ -1696,6 +1761,10 @@ final class TacitStarfish {
             if f.first == "refused", f.count == 2, let v = Double(f[1]) {
                 list.append(Move(id: "s-ref", kind: .add, symbol: "ETH", amount: v, at: .now.addingTimeInterval(-8 * 86_400),
                                  reclaim: .init(asset: "", shares: "", amount: "", body: "", refund: ""), refused: true))
+            }
+            if f.first == "swap", f.count == 4, let v = Double(f[3]) {
+                list.append(Move(id: "s-swap", kind: .swap, symbol: f[1], amount: v, at: .now,
+                                 swap: .init(buys: f[2], n: 0, toBox: "", fromBox: "", deadline: .now.addingTimeInterval(7200), record: "")))
             }
             if f.first == "box", f.count == 2, let v = Double(f[1]) { list.append(Move(id: "box:0", kind: .tacIn, symbol: "TAC", amount: v, at: .now, n: 0, ready: v)) }
         }

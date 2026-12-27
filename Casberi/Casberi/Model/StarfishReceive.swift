@@ -94,7 +94,7 @@ final class StarfishReceive {
         if let pool = TacitTide.pool(named: symbol) { await open(pool, coSigner: coSigner); return }
         guard let asset = TacitStarfish.assets[symbol] else { return }
         // Tacit's wallet does one thing at a time.
-        guard !starfish.depositBusy, !starfish.takeOutBusy, !starfish.combineBusy, !starfish.moveBusy else {
+        guard !starfish.depositBusy, !starfish.takeOutBusy, !starfish.combineBusy, !starfish.moveBusy, !StarfishSwap.shared.busy else {
             self.symbol = symbol
             phase = .failed(String(localized: "Starfish is finishing another move. Try again in a minute"))
             return
@@ -111,7 +111,8 @@ final class StarfishReceive {
             let root = try await starfish.key(coSigner) {}
             phase = .reading
             await starfish.readTerms()
-            let state = try await TacitEngine.shared.starfishReceiveState(root: root, asset: asset, rewards: rewards)
+            let state = try await TacitEngine.shared.starfishReceiveState(root: root, asset: asset, rewards: rewards,
+                                                                                also: starfish.moves.filter { $0.kind == .paidIn && $0.symbol == symbol && $0.coSigner == me && StarfishSwap.isBox($0.n) }.compactMap(\.n))
             let paid = state.waiting.compactMap { b in Self.token(b.held).map { (box: b, held: $0) } }
                 .filter { p in !starfish.moves.contains { $0.id == Self.rowID(symbol, p.box.n, me) && Self.onItsWay($0) } }
             // Finished on another phone, or on its way: no longer waiting.
@@ -146,7 +147,7 @@ final class StarfishReceive {
         due = []
         short = nil
         quoted = nil
-        guard !TacitTide.shared.needsEngine, !starfish.depositBusy, !starfish.takeOutBusy, !starfish.combineBusy, !starfish.moveBusy else {
+        guard !TacitTide.shared.needsEngine, !StarfishSwap.shared.busy, !starfish.depositBusy, !starfish.takeOutBusy, !starfish.combineBusy, !starfish.moveBusy else {
             phase = .failed(TacitTide.waitWords)
             return
         }
@@ -234,6 +235,11 @@ final class StarfishReceive {
         phase = .idle
         short = nil
         due = []
+    }
+
+    /// What a swap brought, or sent back, to an address of its own.
+    func swapped(_ symbol: String, _ n: Int, _ address: String, _ coSigner: String, held: Double) {
+        keep(symbol, n, address, coSigner, rewards: false, ready: held)
     }
 
     /// Kept before it is shown, so one that is given out is always watched.
@@ -381,6 +387,8 @@ final class StarfishReceive {
         guard b.ready else {
             // Finished on another phone, or taken while the app was closed.
             if now.ready != nil { starfish.update(m.id) { $0.ready = nil } }
+            // A swap's address is used once: finished elsewhere, it is over.
+            if StarfishSwap.isBox(now.n), now.finishedAt == nil, b.created == true { starfish.drop(m.id); return true }
             return false
         }
         // Nothing was ever completed there, so a finish handed over long ago

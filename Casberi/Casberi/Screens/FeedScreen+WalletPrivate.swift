@@ -347,7 +347,7 @@ extension FeedScreen {
                         : m.kind == .combine ? nil : m.amount > 0 ? "\(TacitAccountRows.amount(m.amount)) \(m.symbol)" : nil
                     let item = m.kind == .add || m.kind == .tacIn || m.kind == .paidIn
                         ? OnItsWay.tacitIn(id: "starfish:" + m.id, title: figure ?? m.symbol, usd: nil)
-                        : OnItsWay.tacitOut(id: "starfish:" + m.id, title: figure ?? m.symbol, usd: nil, collecting: false, paid: m.kind == .send)
+                        : OnItsWay.tacitOut(id: "starfish:" + m.id, title: figure ?? m.symbol, usd: nil, collecting: false, paid: m.kind == .send || m.kind == .swap)
                     walletTacitWaitingRow(item, line: starfish.reclaiming == m.id ? String(localized: "Getting it back…") : starfish.line(m),
                                           figure: figure, symbol: m.symbol,
                                           action: starfish.canReclaim(m) ? { Task { await starfish.reclaim(m) } }
@@ -454,7 +454,7 @@ extension FeedScreen {
                              figure: usd.map { mask ?? WalletValue.exactMoney($0) } ?? held,
                              usd: mask == nil ? usd : nil, amount: held, line: "Starfish · Tacit",
                              verbs: YourAccountKey.address != nil || TacitStarfish.shared.shows
-                                 ? (TacitStarfish.assets[coin.symbol] != nil ? [.starfishAdd(symbol: coin.symbol), .starfishTakeOut(symbol: coin.symbol)] : [])
+                                 ? (TacitStarfish.assets[coin.symbol] != nil ? (StarfishSwap.offers(coin.symbol) ? [.starfishSwap(symbol: coin.symbol)] : []) + [.starfishAdd(symbol: coin.symbol), .starfishTakeOut(symbol: coin.symbol)] : [])
                                  : [])
     }
 
