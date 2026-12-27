@@ -179,7 +179,7 @@ struct HomeMakePrivate: View {
                 Text("Make private")
                     .dsText(.body20).fontWeight(.semibold)
                     .foregroundStyle(DS.moveInk)
-                    .frame(minHeight: DSFeed.headHeight)
+                    .frame(minHeight: DS.Hit.min)
                     .contentShape(Rectangle())
             }
             .buttonStyle(RowPress())
@@ -215,12 +215,16 @@ struct HomeReceiveFollows: ViewModifier {
             content
                 .onChange(of: HomeReceive.shared.front ?? "") { _, open in
                     Task { @MainActor in
-                        // The card and the floor under it are laid out first.
-                        try? await Task.sleep(for: .milliseconds(90))
-                        guard HomeReceive.shared.front ?? "" == open else { return }
-                        withAnimation(DS.Motion.standard) {
-                            if open.isEmpty { proxy.scrollTo(FeedScreen.roomTitleAnchor, anchor: .top) }
-                            else { proxy.scrollTo(FeedScreen.homeFloorAnchor, anchor: .bottom) }
+                        // The card and the floor under it are laid out first, and
+                        // a busy phone lays them out late: asked again once the
+                        // card has settled, which moves nothing already there.
+                        for wait in [90, 420] {
+                            try? await Task.sleep(for: .milliseconds(wait))
+                            guard HomeReceive.shared.front ?? "" == open else { return }
+                            withAnimation(DS.Motion.standard) {
+                                if open.isEmpty { proxy.scrollTo(FeedScreen.roomTitleAnchor, anchor: .top) }
+                                else { proxy.scrollTo(FeedScreen.homeFloorAnchor, anchor: .bottom) }
+                            }
                         }
                     }
                 }

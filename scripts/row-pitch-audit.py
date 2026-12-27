@@ -67,7 +67,7 @@ ALLOWED = {
     "Casberi/Casberi/Screens/PrivateCostLine.swift": 1,
     "Casberi/Casberi/Screens/PurchaseStageView.swift": 1,
     "Casberi/Casberi/Screens/ReceivePlace.swift": 1,
-    "Casberi/Casberi/Screens/ReceivePlaces.swift": 1,  # "Make private" under Move's card, a button
+    "Casberi/Casberi/Screens/HomeReceive.swift": 1,  # "Make private" under Home's keys, a button
     "Casberi/Casberi/Screens/SafeAskSheet.swift": 1,
     "Casberi/Casberi/Screens/SafeScreen.swift": 1,
     "Casberi/Casberi/Screens/SafeSignDetails.swift": 1,
