@@ -507,7 +507,7 @@ op=$(grep -n 'let outcome = try await operate(' "$TMP0" | cut -d: -f1)
 [[ -n "$sim" && -n "$req" && -n "$op" && "$sim" -lt "$req" && "$req" -lt "$op" ]] || { echo "✗ a private call is signed before its simulation is required to land"; exit 1; }
 # Under Privacy Pools a row says its rate alone.
 use "$HOLD" 'case .held: (nil, DS.textSecondary, PrivateMoneyStore.shared.heldRate(row), DS.textSecondary)' "a private row no longer says its rate"
-use Casberi/Casberi/Model/PrivateMoneyStore.swift 'let rate = PrivateYield.line(apy: heldAPY(row, pool: pool)) ?? String(localized: "On Aave")' "a private row is not worded as a lent row: \"3.8% on Aave · Ethereum\""
+use Casberi/Casberi/Model/PrivateMoneyStore.swift 'let rate = PrivateYield.line(apy: heldAPY(row.symbol, pool: pool)) ?? String(localized: "On Aave")' "a private row is not worded as a lent row: \"3.8% on Aave · Ethereum\""
 use "$HOLD" 'await store.readYield()' "Holdings no longer reads the rate live"
 ! grep -q 'apys\[.*\] = [0-9]' "$STORE" || { echo "✗ a rate is written in, not read"; exit 1; }
 use "$TAKE" 'let (hash, figure, pending) = try await PrivateOnEthereum.takeBack(note)' "Take it back on Ethereum is not your account's"
