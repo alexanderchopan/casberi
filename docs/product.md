@@ -551,6 +551,20 @@ Make private and Bridge live inside those pages.
   proven spend, so it can never pay twice. Yours over Private: the way out
   cannot depend on Tacit's server. The proof is kept on this phone, out of
   backups, until the move lands (`Model/StarfishSpends.swift`).
+  **Swap** (ETH, DAI and wstETH for each other, from Swap's From under Tacit
+  or the token's page): Tacit's own private swap, so what you hold never
+  comes out. It leaves Starfish for a one-time address, Tacit's relay runs one
+  Uniswap trade there, and what was bought waits at an address of your keys,
+  finished in as any paid address is. Your account signs and sends nothing;
+  Ethereum shows the amount, never whose. **It takes two holds**, because the
+  Starfish keys are never written down: you are told when it is done and
+  finish it, Yours over fewer taps. The page says so before the first hold,
+  with the least that reaches Starfish and the most each fee takes; a price
+  1% lower, or a dearer relay, asks again, and one over 10% under the market
+  is refused. A swap the price ran away from comes back after two hours, and
+  half an hour past that your account can send it back itself. TAC is not
+  swapped: Tacit has no trade for it. Its terms are kept on this phone before
+  anything leaves, and the keys alone find it on a new one.
   **Send to anyone, with a link** (2026-12-21): To on a Starfish token's page
   also takes "Anyone, with a link", Tacit's own gift. The link holds a
   one-time Starfish account; whoever opens it claims the money at

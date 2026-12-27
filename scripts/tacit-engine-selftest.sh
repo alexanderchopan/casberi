@@ -282,6 +282,22 @@ has "$M/TacitStarfish.swift" "} else if coming == 0, g.seen == true {" "a link t
 has "$M/TacitStarfish.swift" "if gift, let n = q.gift, gifts.contains(where: { \$0.n == n && \$0.coSigner == coSigner.lowercased() })," "two links share one key"
 has "$M/TacitStarfish.swift" "for g in gifts where g.coSigner == coSigner {" "a link under another co-signer's keys is read as claimed"
 [[ "$(sed -n '/struct Gift: Codable/,/^    }/p' "$M/TacitStarfish.swift" | grep -ciE 'url|link:|secret')" == 0 ]] || fail "a claim link is kept with its record"
+# A swap inside Starfish: its terms are kept before anyone hears of it, it
+# stops at a price or a relay past what the page showed, a look in the
+# background never resets a proof under way, no other page can stop one being
+# proved, and it is sent back only through Tacit's router.
+SW="$M/StarfishSwap.swift"
+has "$SF" "confirm: async (info) => { moved = !(BigInt(info.swap?.quoted ?? 0) >= BigInt(least)); return !moved; }," "a swap goes on at a price under the page's"
+has "$SF" "if (keeper.bounty > BigInt(maxBounty)) throw" "the relay may take more to swap than the page showed"
+has "$SF" "if (!await decided) throw new Error('not sent');" "a swap reaches the relay before its terms are kept"
+kept=$(grep -n "starfish.add(move)" "$SW" | head -1 | cut -d: -f1); goes=$(grep -n "starfishSwapGo()" "$SW" | head -1 | cut -d: -f1)
+[[ -n "$kept" && -n "$goes" && "$kept" -lt "$goes" ]] || fail "a swap leaves before its record is kept"
+STATE="$(sed -n '/^export async function starfishSwapState/,/^}/p' "$SF")"
+grep -qF "reader(nodes)" <<<"$STATE" || fail "a swap is not followed by a plain read"
+grep -qE '(^|[^`])(configure|moveEnv)\(' <<<"$STATE" && fail "following a swap resets a proof under way"
+has "$ENGINE" "guard await swap || !StarfishSwap.shared.busy else { return }" "another page stops a swap being proved"
+has "$M/TacitStarfish.swift" "guard call.to.lowercased() == StarfishSwap.router else { throw" "a swap is sent back through a contract nobody checked"
+grep -qF "calls: '0x000000000001d6c63b3b5a3013ab50215c407afb'" tools/tacit-engine/vendor/dapp/starfish/wallet/starfish-v2.js && has "$SW" 'router = "0x000000000001d6c63b3b5a3013ab50215c407afb"' "Tacit's router moved"
 # A stuck spend through Ethereum (2026-12-21): Starfish's contract, its queue,
 # this very spend, an escrow under the contract's cap, and only a spend the
 # leader did not refuse. A move outlives two days while its way out is here.
@@ -303,7 +319,7 @@ has "$TIDE" "if (lc(tx.to) !== f.zap || BigInt(tx.value) !== f.wei)" "a Tide Poo
 for f in tideExitState tideReclaimCall tideExitHand tideInboxBox; do
   sed -n "/^export async function $f/,/^}/p" "$TIDE" | grep -q "configure(" && fail "$f resets a Tide Pool deposit under way"
 done
-has "$TM" "guard !DemoMode.isActive, !needsEngine, !StarfishReceive.shared.isBusy else { return }" "a read drops the Tide Pool deposit on show"
+has "$TM" "guard !DemoMode.isActive, !needsEngine, !StarfishReceive.shared.isBusy, !StarfishSwap.shared.busy else { return }" "a read drops the Tide Pool deposit on show"
 has "$TM" "guard tx.to.lowercased() == pool.zap, let value = Self.wei(tx.value), value == joining.wei," "a Tide Pool deposit is sent without its place and amount checked"
 has "$TM" "reclaim.refund.lowercased().suffix(40) == owner.lowercased().suffix(40)" "a refused Tide Pool deposit may come back to someone else"
 has "$TM" "q.terms.recipient.lowercased() == owner.lowercased(), q.terms.kind == 1," "a withdrawal is not held to your account and ETH"

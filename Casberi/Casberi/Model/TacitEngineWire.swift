@@ -31,6 +31,7 @@ enum TacitEngineWire {
         case tideExitHand, tideExitState, tideReclaimCall
         case tideInboxState, tideInboxBox, tideInboxStart, tideInboxGo, tideInboxSend, tideInboxCancel
         case starfishCombineStart, starfishReceiveState, starfishReceiveBox, starfishReceiveFinish, starfishReceiveSend
+        case starfishSwapQuote, starfishSwapStart, starfishSwapGo, starfishSwapState, starfishSwapBack, starfishSwapRecover
     }
 
     typealias Failure = PrivacyEngineWire.Failure
@@ -256,6 +257,91 @@ enum TacitEngineWire {
         let nodes: [String]
         let asset: Int
         let rewards: Bool
+        /// Swap addresses this phone knows of, looked at beside them.
+        let also: [Int]
+    }
+
+    // MARK: A swap inside Starfish (`StarfishSwap`)
+
+    struct StarfishSwapAsk: Encodable {
+        let nodes: [String]
+        let from: Int
+        let to: Int
+        let units: String
+    }
+
+    /// Uniswap's price and its floor for the token bought, and the relay's
+    /// fees: to run it (`bounty`) and to bring in what comes (`tip`, or
+    /// `tipBack` for the token that left). 1e-18, 0x-hex.
+    struct StarfishSwapQuote: Decodable, Equatable {
+        let gets: String
+        let floor: String
+        let thin: Bool
+        let small: Bool
+        let bounty: String
+        let tip: String
+        let tipBack: String
+    }
+
+    struct StarfishSwapStart: Encodable {
+        let root: String
+        let nodes: [String]
+        let from: Int
+        let to: Int
+        let units: String
+        /// What the page showed: less bought, or more taken, stops it.
+        let least: String
+        let maxFee: String
+        let maxBounty: String
+        let next: Int?
+    }
+
+    /// A swap's terms, kept before anything leaves: `record` is what the
+    /// engine needs to follow it, or send it back, with no key.
+    struct StarfishSwapTerms: Codable, Equatable {
+        let escrow: String
+        let n: Int
+        let from: Int
+        let to: Int
+        let toBox: String
+        let fromBox: String
+        let deadline: Double
+        let amount: String
+        let gets: String
+        let record: String
+    }
+
+    struct StarfishSwapPosted: Decodable, Equatable {
+        let id: String
+        let silent: Bool
+    }
+
+    struct StarfishSwapStateAsk: Encodable {
+        let nodes: [String]
+        let record: String
+    }
+
+    /// `stage`: waiting, ready, arrived, returned, late or done.
+    struct StarfishSwapState: Decodable, Equatable {
+        let stage: String
+        let got: String
+        let back: String
+        let relay: String?
+    }
+
+    struct StarfishSwapBackAsk: Encodable { let record: String }
+
+    /// Found from the keys alone: swaps on their way, and tokens waiting at
+    /// a swap's address.
+    struct StarfishSwapsFound: Decodable, Equatable {
+        struct Box: Decodable, Equatable {
+            let n: Int
+            let asset: Int
+            let address: String
+            let held: String
+        }
+        let swaps: [StarfishSwapTerms]
+        let boxes: [Box]
     }
 
     struct StarfishReceiveBoxAsk: Encodable {

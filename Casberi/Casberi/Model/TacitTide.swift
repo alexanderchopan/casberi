@@ -109,7 +109,7 @@ final class TacitTide {
     /// not answer leaves the last reading, its day beside it.
     func read(root: [UInt8], coSigner: String) async {
         // A read sets the pool's wallet up afresh, dropping a quote on show.
-        guard !DemoMode.isActive, !needsEngine, !StarfishReceive.shared.isBusy else { return }
+        guard !DemoMode.isActive, !needsEngine, !StarfishReceive.shared.isBusy, !StarfishSwap.shared.busy else { return }
         do {
             let r = try await TacitEngine.shared.tideRead(root: root, owner: YourAccountKey.address)
             let held = r.held.compactMap { s in Self.eth(s.worth).map { Share(slot: s.slot, eth: $0) } }
@@ -171,7 +171,7 @@ final class TacitTide {
         guard !DemoMode.isActive, !isBusy, let owner = YourAccountKey.address, Self.pool(slot) != nil,
               let wei = TacitFarmCheck.wei(amount), let whole = Decimal(string: wei), whole > 0 else { return }
         // One wallet in the engine: a payment being finished has it.
-        guard !StarfishReceive.shared.isBusy else { join = .failed(Self.waitWords); return }
+        guard !StarfishReceive.shared.isBusy, !StarfishSwap.shared.busy else { join = .failed(Self.waitWords); return }
         join = .signing
         do {
             let root = try await TacitStarfish.shared.key(coSigner) {}
@@ -236,7 +236,7 @@ final class TacitTide {
 
     func quoteLeave(slot: Int, percent: Int, coSigner: String) async {
         guard !DemoMode.isActive, !isBusy, let owner = YourAccountKey.address, let pool = Self.pool(slot) else { return }
-        guard !StarfishReceive.shared.isBusy else { leave = .failed(Self.waitWords); return }
+        guard !StarfishReceive.shared.isBusy, !StarfishSwap.shared.busy else { leave = .failed(Self.waitWords); return }
         leave = .signing
         leavePartial = false
         do {

@@ -156,6 +156,8 @@ final class PhoneTests {
              open: filled(Fill(amount: "0.1")) { $0.moveStarfishOut = "DAI" }),
         Test(id: "sf-in", section: "Starfish", name: "Get a DAI address, then pay it 4 DAI", note: "Its two fees are about $2, so a dime would not cover them", place: "Starfish",
              open: { $0.moveStarfishReceive = "DAI" }),
+        Test(id: "sf-swap", section: "Starfish", name: "Swap 5 DAI to ETH inside", note: "Its fees are about $2. Two holds: swap it, then Finish", place: "Starfish",
+             open: { shared.ask(["starfishSwapDraft": "ETH:5"]); $0.moveStarfishSwap = "DAI" }),
         Test(id: "sf-move", section: "Starfish", name: "Move TAC from Tacit to Starfish", note: "Two holds: send it, then Finish", place: "Starfish",
              open: { $0.moveStarfishMove = true }),
 

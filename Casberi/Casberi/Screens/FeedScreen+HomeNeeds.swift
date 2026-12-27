@@ -199,7 +199,7 @@ extension FeedScreen {
                                                                      m.kind == .paidIn ? StarfishReceive.unit(m.symbol) : m.symbol)
             if starfish.canReclaim(m) {
                 let busy = starfish.reclaiming != nil
-                return HomeAsk(id: id, lead: tacit, title: String(localized: "Starfish didn't take your \(amount)"),
+                return HomeAsk(id: id, lead: tacit, title: m.kind == .swap ? String(localized: "Your \(amount) wasn't swapped") : String(localized: "Starfish didn't take your \(amount)"),
                                line: starfish.reclaiming == m.id ? String(localized: "Getting it back…") : "Starfish",
                                reply: busy ? nil : String(localized: "Get it back")) {
                     guard !busy else { return }
