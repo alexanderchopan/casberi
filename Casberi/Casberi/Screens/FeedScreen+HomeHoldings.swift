@@ -749,7 +749,7 @@ extension FeedScreen {
     /// The card while the first read is out: as many grey rows as stood last
     /// time, so nothing under it moves when the money lands.
     var homeHoldingsPlaceholder: some View {
-        HomeHoldingsCard(lines: HomeHeadShape.lines, plain: true) {
+        HomeHoldingsCard(lines: HomeHeadShape.lines, plain: walletHoldingsLensOn) {
             ForEach(0..<HomeHeadShape.lines, id: \.self) { _ in
                 HomeHoldingLine(name: "", act: nil) { Circle().fill(DSSkeleton.shape) }
                     .overlay(alignment: .leading) {
