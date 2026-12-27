@@ -25,6 +25,7 @@ moved() { python3 -c 'import sys; b,a,w,n=int(sys.argv[1]),int(sys.argv[2]),sys.
 
 # engine <words> <test> [<argument>]: one of Tacit's own tests, in a line, and
 # the line that names what broke.
+PASSED=0
 engine() {
   local words=$1 out snap="" ok=0; shift
   # A test that moves the clock on leaves the next one's quotes out of date, so
