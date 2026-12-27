@@ -46,6 +46,10 @@ take back, and USDC into Privacy Pools. It can't answer for Pimlico, a bridge or
 The same run then opens every test's page on the copies and checks that seven
 more reach a slip: the limit order, Sweep, ETH and USDC into Privacy Pools,
 Railgun in, Aztec in, Lend.
+Last come Tacit's own moves on the copy of Ethereum: the Tide Pool in, given back
+and out, Starfish's any-wallet address, and a swap inside Starfish in all six
+pairs (`ONLY=tacit` runs them alone, no simulator). Making TAC private, a farm, a
+private send and a link need Tacit's servers, so they stay on the phone.
 
 **Opened every night on the real networks, nothing sent** (`scripts/money-dry-run.sh`):
 every test in the list, with the test account and nobody holding. A page that

@@ -2,10 +2,11 @@
 # money-forks-check.sh — the public account's moves, made for real on private
 # copies of Ethereum and Base with pretend money, nobody holding the phone:
 # two sends, a swap, a sweep, a lend and its take-back, and a deposit into
-# Privacy Pools. Each passes only when
-# the copy's own balances say the money moved.
+# Privacy Pools; then Tacit's own moves, in the Tide Pool and Starfish. Each
+# passes only when the copy's own balances say the money moved.
 #
 #   money-forks-check.sh [<simulator udid> [<Casberi.app>]]   the shared simulator, the newest build
+#   ONLY=tacit money-forks-check.sh    Tacit's moves alone, no simulator
 #   money-forks-check.sh --self-test
 #
 # It can't answer for Pimlico, a bridge or a private place's servers: those
@@ -22,6 +23,35 @@ OTHER=0x7de2a10054fc3AAD8e352a84C2e95a45Ae6C6A66   # nobody's: made from a phras
 # moved <before> <after> up|down <at least>: whether a balance changed enough.
 moved() { python3 -c 'import sys; b,a,w,n=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3],int(sys.argv[4]); sys.exit(0 if (a-b if w=="up" else b-a)>=n else 1)' "$@"; }
 
+# engine <words> <test> [<argument>]: one of Tacit's own tests, in a line, and
+# the line that names what broke.
+PASSED=0
+engine() {
+  local words=$1 out snap="" ok=0; shift
+  # A test that moves the clock on leaves the next one's quotes out of date, so
+  # each hands the copy back as it found it.
+  [[ "${*[-1]}" == $ETH ]] && snap=$(cast rpc evm_snapshot --rpc-url $ETH 2>/dev/null | tr -d '"')
+  if out=$(cd "${ENGINE:-tools/tacit-engine}" && node "$@" 2>&1); then ok=1; fi
+  [[ -n $snap ]] && cast rpc evm_revert $snap --rpc-url $ETH >/dev/null 2>&1
+  (( ok )) && { print -r -- "✓ $words"; (( ++PASSED )); return; }
+  print -r -- "✗ $words:"; fail=1
+  { grep -m1 -E '((receive|swap|tide)-fork|receive|Error): |✗ ' <<< "$out" || tail -n 3 <<< "$out"; } | cut -c1-240 | sed 's/^/  /'
+}
+# Tacit's money moved on the copy of Ethereum by its real contracts, then two
+# reads of what is live. No proof, payment or link reaches Tacit's servers.
+# What only those servers can do is not here: TAC made private or sent back, a
+# farm, a private send, a link claimed. Settings › Tests has those.
+tacit_all() {
+  [[ -d tools/tacit-engine/node_modules ]] || { echo "✗ Tacit's moves not run: tools/tacit-engine has no node_modules (npm ci there)"; fail=1; return; }
+  PASSED=0
+  engine "Tide Pool: in, given back, out, and an address anyone can pay, in both pools" test/tide-fork.mjs $ETH
+  engine "Starfish: an address any wallet can pay, in four tokens, and given back" test/receive-fork.mjs $ETH
+  engine "Starfish: a swap inside it, in all six pairs" test/swap-fork.mjs $ETH
+  engine "Starfish live: its room, and what Tacit's relay asks" test/receive.mjs --live
+  engine "TAC on Bitcoin live: Tacit's set is the one Ethereum attests" test/btc-tac.mjs --live
+  echo "Tacit: $PASSED of 5"
+}
+
 if [[ "${1:-}" == --self-test ]]; then
   bad=0
   moved 0 100000 up 100000 || { echo "✗ a send that landed was not seen"; bad=1; }
@@ -29,8 +59,20 @@ if [[ "${1:-}" == --self-test ]]; then
   moved 100 50 up 1 && { echo "✗ money that went the wrong way passed"; bad=1; }
   moved 100 50 down 50 || { echo "✗ a take-back was not seen"; bad=1; }
   moved 0 99999 up 100000 && { echo "✗ a send short of its amount passed"; bad=1; }
+  T=$(mktemp -d); print -r -- "console.log('fine')" > $T/good.mjs
+  print -r -- "console.log('one'); console.error('tide-fork: the share is gone'); process.exit(1)" > $T/broke.mjs
+  fail=0; ENGINE=$T engine good good.mjs >/dev/null; (( fail )) && { echo "✗ a Tacit test that passed counts as failed"; bad=1; }
+  fail=0; ENGINE=$T engine broke broke.mjs > $T/said; (( fail )) || { echo "✗ a Tacit test that failed passed"; bad=1; }
+  grep -q "the share is gone" $T/said || { echo "✗ a Tacit test's failure is not named"; bad=1; }
+  rm -rf $T
   (( bad )) || echo "✓ money-forks-check: every planted case caught"
   exit $bad
+fi
+
+if [[ "${ONLY:-}" == tacit ]]; then   # Tacit's moves alone: no simulator, no app
+  trap 'scripts/money-forks.sh down' EXIT
+  scripts/money-forks.sh up || exit 1
+  fail=0; tacit_all; exit $fail
 fi
 
 U="${1:-$(scripts/sim-device.py)}"
@@ -167,16 +209,5 @@ if [[ "${WALK:-1}" != 0 ]]; then
   fi
 fi
 
-# **STARFISH'S ADDRESS FOR ANY WALLET (2026-12-23).** Paid, proved and taken by
-# the real contract on the copy, in all four tokens, and got back after a week
-# when no block takes it. Last: it moves the copy's clock on. Its proofs go to
-# a stand-in, never to Tacit's servers.
-if [[ -d tools/tacit-engine/node_modules ]]; then
-  if out=$(cd tools/tacit-engine && node test/receive-fork.mjs http://127.0.0.1:8545 2>&1); then print -r -- "✓ Starfish: an address any wallet can pay, in four tokens"
-  else print -r -- "✗ Starfish's address:"; { grep -m1 -E '(receive-fork|Error): ' <<< "$out" || tail -n 3 <<< "$out"; } | cut -c1-240 | sed 's/^/  /'; fail=1; fi
-  # A swap inside Starfish, all six pairs, a price that moved and a phone that
-  # kept nothing. It moves the clock on too, so it follows.
-  if out=$(cd tools/tacit-engine && node test/swap-fork.mjs http://127.0.0.1:8545 2>&1); then print -r -- "✓ Starfish: a swap inside it, in all six pairs"
-  else print -r -- "✗ Starfish's swap:"; { grep -m1 -E '(swap-fork|Error): ' <<< "$out" || tail -n 3 <<< "$out"; } | cut -c1-240 | sed 's/^/  /'; fail=1; fi
-else echo "· Starfish's address not run: tools/tacit-engine has no node_modules"; fi
+tacit_all
 exit $fail
