@@ -24,6 +24,11 @@ extension FeedScreen {
             // still draws it (2026-12-15: $3.40 set aside read "Nothing spent").
             if page == .roundUps {
                 walletRoundUpsFigure
+            } else if page == .earned {
+                walletEarnedFigure
+            } else if page == .spending, reading.read, statementEarned != nil {
+                // Nothing spent, and something earned: the month still has a line.
+                walletStatementFigure
             } else if reading.page.places.isEmpty && reading.page.subscriptions.isEmpty {
                 if !reading.read {
                     // Reading draws as Holdings' does.

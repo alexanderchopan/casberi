@@ -825,6 +825,7 @@ extension FeedScreen {
                 // **EACH LANDS IN ITS TURN (owner, 2026-12-22, on build 1227:
                 // "on home everything loads at once").** The thread arrived
                 // as one view, so the deal was one fade.
+                if places.contains(.earned) { homeEarnedLine.bubbleArrives(5, from: DSBubble.dealt, returns: true) }
                 if places.contains(.following) { homeFollowingLine.bubbleArrives(5, from: DSBubble.dealt, returns: true) }
                 if places.contains(.apps) { homeLinkedBubble(visible).bubbleArrives(6, from: DSBubble.dealt, returns: true) }
                 if places.contains(.watchlist) { homeWatchLine.bubbleArrives(7, from: DSBubble.dealt, returns: true) }
@@ -844,6 +845,7 @@ extension FeedScreen {
     private var homeWidgets: [WalletSection] {
         var out: [WalletSection] = RoundUps.setting.on ? [.roundUps] : []
         out.append(.spending)
+        if Earned.shared.usd() >= Earned.homeFloor { out.append(.earned) }
         // **RISKS IS ALWAYS HERE**, a widget since the doors
         // left the balance (2026-12-17).
         if !walletAccountSlots.allSatisfy(\.id.isEmpty) { out.append(.threats) }

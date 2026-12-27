@@ -92,8 +92,8 @@ check(WalletSection.homeDoors == [.yourAccount, .following, .needsYou, .permissi
       "Home's doors are Your account, Following, Needs you, Permissions, Threats")
 check(WalletSection.holdingsDoors == [.apps, .positions, .nfts],
       "what you hold leads to Apps, Positions, NFTs; the wallets you follow are Home's Following (2026-12-09)")
-check(WalletSection.spendingDoors == [.subscriptions, .places, .fees, .roundUps],
-      "Spending's doors are Subscriptions, Places, Fees, Round-ups")
+check(WalletSection.spendingDoors == [.subscriptions, .places, .fees, .roundUps, .earned],
+      "Spending's doors are Subscriptions, Places, Fees, Round-ups, Earned")
 // The Statement names them Places, beside Subscriptions or alone (the
 // canvas, 2026-12-07, retiring #609's "The rest").
 check(WalletSection.placesLabel(alone: false) == "Places"

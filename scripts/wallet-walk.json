@@ -118,6 +118,21 @@
   ]
  },
  {
+  "id": "earned",
+  "launch": [
+   "demo",
+   "-openRoom",
+   "Wallet",
+   "-openSection",
+   "earned"
+  ],
+  "wait": 8,
+  "skip": [
+   "Exit demo",
+   "Move"
+  ]
+ },
+ {
   "id": "watchlist",
   "launch": [
    "demo",

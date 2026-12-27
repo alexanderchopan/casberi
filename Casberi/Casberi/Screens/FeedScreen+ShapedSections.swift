@@ -214,7 +214,7 @@ extension FeedScreen {
                 case .activity:
                     walletActivitySections(all, nextEventID: nextEventID)
                 case .yourAccount, .following, .needsYou, .permissions, .threats,
-                     .positions, .apps, .nfts, .places, .fees, .roundUps, .recoveryKey, .nodes,
+                     .positions, .apps, .nfts, .places, .fees, .roundUps, .earned, .recoveryKey, .nodes,
                      .watchlist, .watchedToken, .followedWallet:
                     walletPageSections(section, all: all, upcoming: upcoming,
                                        nextEventID: nextEventID)

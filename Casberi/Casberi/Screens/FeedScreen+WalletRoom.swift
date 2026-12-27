@@ -41,7 +41,7 @@ extension FeedScreen {
         Self.statementHugs(section) || (section == .apps && (selectedSeat == nil || linkedHeadIsType))
             || section == .places || section == .fees || section == .subscriptions
             // Round-ups' heap is as tall as its coins (2026-12-07).
-            || section == .roundUps
+            || section == .roundUps || section == .earned
             // A page's opening bubble sets its own height (2026-12-15).
             // Empty or still reading, the box keeps its size: the drawing of
             // what would fill it takes the height it is offered.
@@ -62,6 +62,7 @@ extension FeedScreen {
         let page = reading.page
         return ":\(reading.read)\(reading.fed)\(page.places.count)\(page.subscriptions.count)\(page.fees.count)"
             + ":\(page.feesRunning.first?.running.count ?? 0):\(RoundUpsLedger.shown.count)"
+            + ":\(Earned.shared.usd() > 0)\(Earned.shared.months().count)"
             + (reading.month.map { "\($0.timeIntervalSince1970)" } ?? "")
     }
 
@@ -138,7 +139,7 @@ extension FeedScreen {
         // Statement's pages each lead with their own figure (the canvas,
         // 2026-12-07): Places its total and line, Fees its total and
         // words, Round-ups its ring.
-        case .places, .fees, .roundUps:
+        case .places, .fees, .roundUps, .earned:
             // Round-ups' month carries less air of its own than a section.
             walletSpendingFigure(page: section)
                 .padding(.bottom, section == .roundUps ? DS.Space.s4 : 0)
@@ -574,7 +575,7 @@ extension FeedScreen {
         // Subscriptions and Spending are decided by their own reading, in
         // their figure; Activity and Home's doors state their own count,
         // an empty one included.
-        case .home, .subscriptions, .spending, .places, .fees, .roundUps,
+        case .home, .subscriptions, .spending, .places, .fees, .roundUps, .earned,
              .activity, .yourAccount, .following, .needsYou, .permissions, .threats, .recoveryKey, .nodes,
              .watchlist, .watchedToken, .followedWallet:
             return false
@@ -598,7 +599,7 @@ extension FeedScreen {
         // Permissions, Threats and Your account are an address's readings,
         // which an app pick clears, as Security was.
         // Markets is what YOU watch, no account's, so it stays lit.
-        var out: Set<WalletSection> = [.fees, .roundUps,
+        var out: Set<WalletSection> = [.fees, .roundUps, .earned,
                                        .permissions, .threats, .yourAccount, .recoveryKey, .nodes]
         if case .app(let sources) = walletSpendingScope, sources.isEmpty {
             out.formUnion([.spending, .places])

@@ -109,14 +109,16 @@ struct MovePlaceCards: View {
     /// height when it lies in front, or alone. The row above says it aloud.
     @ViewBuilder private func under(_ place: MoveTokenPlace) -> some View {
         if let rule = place.rule {
-            Text(verbatim: rule)
-                .dsText(.label15).monospacedDigit()
-                .cardInked(DS.textSecondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.leading, DS.Mark.row + DS.Space.s4)
-                .contentShape(Rectangle())
-                .onTapGesture { toggle(place) }
-                .accessibilityHidden(true)
+            Button { toggle(place) } label: {
+                Text(verbatim: rule)
+                    .dsText(.label15).monospacedDigit()
+                    .cardInked(DS.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.leading, DS.Mark.row + DS.Space.s4)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(RowPress())
+            .accessibilityHidden(true)
         }
     }
 

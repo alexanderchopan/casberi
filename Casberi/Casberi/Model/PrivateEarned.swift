@@ -56,6 +56,17 @@ enum PrivateEarned {
         return "\(number) \(symbol)"
     }
 
+    /// One answer in whole tokens, for the months (`EarnedMonths`); nil
+    /// unless it is sure enough to be shown.
+    static func amount(_ r: Reading, decimals: Int) -> Double? {
+        guard r.status == "ok", (0...36).contains(decimals), let e = r.earned.flatMap({ Decimal(string: $0) }),
+              let b = r.bound.flatMap({ Decimal(string: $0) }), b >= 0 else { return nil }
+        var scale = Decimal(1)
+        for _ in 0..<decimals { scale *= 10 }
+        guard rounded(b / scale, places(decimals: decimals)) == 0 else { return nil }
+        return max(0, NSDecimalNumber(decimal: e / scale).doubleValue)
+    }
+
     private static func rounded(_ value: Decimal, _ places: Int) -> Decimal {
         var v = value, out = Decimal()
         NSDecimalRound(&out, &v, places, .plain)

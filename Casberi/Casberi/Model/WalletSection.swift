@@ -78,6 +78,8 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     case fees
     /// What your account's round-ups bought, never in the total.
     case roundUps
+    /// What your money earned, by month and place, never in the total.
+    case earned
 
     var id: String { rawValue }
 
@@ -96,7 +98,7 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     /// The pages Home's holdings card leads to: each goes back to Home.
     static let holdingsDoors: [WalletSection] = [.apps, .positions, .nfts]
     /// Spending's doors (Round-ups).
-    static let spendingDoors: [WalletSection] = [.subscriptions, .places, .fees, .roundUps]
+    static let spendingDoors: [WalletSection] = [.subscriptions, .places, .fees, .roundUps, .earned]
     /// Your account's doors: the recovery key's check.
     static let yourAccountDoors: [WalletSection] = [.recoveryKey, .nodes]
 
@@ -173,6 +175,7 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .places:          return String(localized: "Places")
         case .fees:            return String(localized: "Fees")
         case .roundUps:        return String(localized: "Round-ups")
+        case .earned:          return String(localized: "Earned")
         case .recoveryKey:     return String(localized: "Recovery key")
         case .nodes:           return String(localized: "Nodes")
         }
@@ -206,6 +209,7 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .places:          return String(localized: "Where your money went")
         case .fees:            return String(localized: "What your sends paid the network")
         case .roundUps:        return String(localized: "What your round-ups bought")
+        case .earned:          return String(localized: "What your money earned, by month")
         case .recoveryKey:     return String(localized: "Whether your recovery key still works")
         case .nodes:           return String(localized: "Where your account reads each network")
         }
@@ -240,6 +244,7 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .places:          return String(localized: "Nothing else")
         case .fees:            return String(localized: "No fees")
         case .roundUps:        return String(localized: "No round-ups")
+        case .earned:          return String(localized: "Nothing earned yet")
         case .recoveryKey:     return String(localized: "Not checked yet")
         case .nodes:           return OwnNode.publicWord
         }
@@ -287,6 +292,8 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
             return String(localized: "Gas on every transaction your wallets sent, by network.")
         case .roundUps:
             return String(localized: "Your round-ups and what they bought, outside the total.")
+        case .earned:
+            return String(localized: "Interest, rewards and fees, by month and by place.")
         case .recoveryKey:
             return String(localized: "Recovery key, checked monthly with Face ID. No fee.")
         case .nodes:

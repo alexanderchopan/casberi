@@ -808,6 +808,7 @@ extension View {
                 await GestureGate.idle()
                 guard !Task.isCancelled, screen.isActive else { return }
                 await screen.walletPrivateRefresh()
+                Earned.shared.note()
             }
             // What Aave holds for you is Public's too.
             .task(id: lent?.account ?? YourAccountDemo.shownAddress) {

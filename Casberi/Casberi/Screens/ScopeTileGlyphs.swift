@@ -45,6 +45,8 @@ enum ScopeTileGlyph {
     static let fees        = "fuelpump"
     /// Spending's Round-ups door: a send's change, rounded up.
     static let roundUps    = "arrow.up.circle"
+    /// Statement's Earned door: a share of something.
+    static let earned      = "percent"
     /// Privy's Apps — "every app that made you a wallet" (user, 2026-09-19:
     /// *"on the privy screen, you're using the same icon for apps that we use
     /// for frames. We need a different icon for apps there"*).
@@ -201,6 +203,7 @@ extension WalletSection: DSTileScope {
         case .places:          return ScopeTileGlyph.places
         case .fees:            return ScopeTileGlyph.fees
         case .roundUps:        return ScopeTileGlyph.roundUps
+        case .earned:          return ScopeTileGlyph.earned
         case .recoveryKey:     return ScopeTileGlyph.recoveryKey
         // Your own node wears the node's own glyph.
         case .nodes:           return ScopeTileGlyph.node
