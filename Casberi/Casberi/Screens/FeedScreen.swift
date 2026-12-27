@@ -1426,6 +1426,7 @@ struct FeedScreen: View {
                 #endif
             }
             .onChange(of: chrome.feedJump) { _, _ in settleFeedJump(proxy) }
+            .modifier(HomeChatFollows(on: source == "All", proxy: proxy))
             // Day's rows and Notes' rows, read by the Feed itself.
             // The Wallet's asks are the shell's, for its tab's
             // dot.

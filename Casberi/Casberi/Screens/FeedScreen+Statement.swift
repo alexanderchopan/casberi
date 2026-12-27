@@ -476,7 +476,7 @@ extension FeedScreen {
 
     /// The page's one line (`RoundUpsPot.pageWords`), or where a first move
     /// between its halves stands.
-    private func roundUpsWords(_ waiting: Double, owed: Double, mask: String?) -> String {
+    func roundUpsWords(_ waiting: Double, owed: Double, mask: String?) -> String {
         if let first = RoundUpsFirstMove.shared.words { return first }
         return RoundUpsPot.pageWords(have: waiting + owed, target: RoundUpsPot.dollars(RoundUpsPot.shownTarget),
                                      targetWords: RoundUpsPot.targetWords, stayed: RoundUpsPot.stayed, masked: mask != nil) {
@@ -574,9 +574,10 @@ struct StatementMonthBars: View {
 /// reads, newest first: the day, what paid it, the amount.
 struct StatementPlaceTray: View {
     let name: String
+    var month: Date? = nil
 
     var body: some View {
-        let charges = SpendingReading.shared.charges(at: name)
+        let charges = SpendingReading.shared.charges(at: name, month: month)
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         DSTray(title: name, height: 460, detents: [.height(460), .large]) {
             VStack(alignment: .leading, spacing: 0) {

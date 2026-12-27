@@ -32,6 +32,10 @@ struct HomeTold<Face: View>: View {
     /// False where a reply stands under it: the reply is the door, and two
     /// arrows for one door read as two (owner, 2026-12-22).
     var arrow = true
+    /// False where the answer lands in Home's chat: no page grows out of it.
+    var grows = true
+    /// Its state as a reaction on the corner; nil where there is none to say.
+    var tapback: HomeTapback? = nil
     let open: () -> Void
     @ViewBuilder let face: Face
     @Environment(\.homeAskPutOff) private var putOff
@@ -40,7 +44,7 @@ struct HomeTold<Face: View>: View {
     var body: some View {
         Button {
             DSHaptic.selection()
-            spot.leave()
+            if grows { spot.leave() }
             open()
         } label: {
             HStack(alignment: .bottom, spacing: DS.Space.s2) {
@@ -49,7 +53,9 @@ struct HomeTold<Face: View>: View {
                 HStack(spacing: DS.Space.s2) {
                     VStack(alignment: .leading, spacing: 2) {
                         if let title {
-                            Text(verbatim: title).dsText(.label15).foregroundStyle(DS.textSecondary).lineLimit(1)
+                            // The name is what the eye runs down, as a group chat's
+                            // is: white and a step heavier. The faces tell them apart.
+                            Text(verbatim: title).dsText(.label15).fontWeight(.semibold).foregroundStyle(DS.textPrimary).lineLimit(1)
                         }
                         words.dsText(.body20).monospacedDigit().foregroundStyle(DS.newsInk)
                             .contentTransition(.numericText())
@@ -78,6 +84,8 @@ struct HomeTold<Face: View>: View {
                             .offset(x: DS.Space.s4 + DS.Space.s1, y: -DS.Space.s4)
                             .transition(.scale(scale: 0.4, anchor: .bottomLeading).combined(with: .opacity))
                             .accessibilityHidden(true)
+                    } else if let tapback {
+                        HomeTapbackMark(tapback: tapback).offset(x: DS.Space.s2, y: -DS.Space.s2)
                     }
                 }
             }
@@ -89,6 +97,48 @@ struct HomeTold<Face: View>: View {
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(Text(verbatim: said))
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// **A TAPBACK SAYS A STATE, NEVER DECORATES.** All clear, something to look
+/// at, up or down; the words beside it say the same to VoiceOver.
+enum HomeTapback {
+    case clear, look, up, down, cameIn, wentOut
+    var glyph: String {
+        switch self {
+        case .clear: "checkmark"
+        case .look: "exclamationmark"
+        case .up: "arrow.up"
+        case .down: "arrow.down"
+        case .cameIn: "arrow.down.left"
+        case .wentOut: "arrow.up.right"
+        }
+    }
+    @MainActor var ink: Color {
+        switch self {
+        case .clear, .up, .cameIn: DS.confirmInk
+        case .look: DS.attentionInk
+        case .down: DS.destructiveInk
+        // Spending is no fault: white, never red.
+        case .wentOut: DS.textPrimary
+        }
+    }
+}
+
+struct HomeTapbackMark: View {
+    let tapback: HomeTapback
+    var body: some View {
+        Image(systemName: tapback.glyph)
+            .dsGlyph(.caption, weight: .bold)
+            .foregroundStyle(tapback.ink)
+            // Grown with very large text, it covered the bubble's first letter.
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            .padding(DS.Space.s1 + DS.Space.hair)
+            .background(DSBubble.lifted, in: Circle())
+            // A rim of the page, so it stands off the bubble's own grey.
+            .background(Circle().fill(DS.page).padding(-DS.Space.hair))
+            .transition(.scale(scale: 0.4, anchor: .bottom).combined(with: .opacity))
+            .accessibilityHidden(true)
     }
 }
 
@@ -149,13 +199,17 @@ struct HomeDayBubble: View {
             .padding(.vertical, DSThreadBubble.padV)
             .background(DSBubble.lifted, in: DSBubble.says(yours: true))
             .cardGrowSource(spot)
+            // On your side a reaction stands on the near corner.
+            .overlay(alignment: .topLeading) {
+                if let day { HomeTapbackMark(tapback: day.cameIn ? .cameIn : .wentOut).offset(x: -DS.Space.s2, y: -DS.Space.s2) }
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(PressSpring())
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
-        .accessibilityLabel(Text(verbatim: ([WalletSection.activity.label, day?.said ?? Self.quiet]
-            + (day?.faces.map(\.name) ?? [])).joined(separator: ", ")))
+        // The faces reach past the figure's day, so they are not read with it.
+        .accessibilityLabel(Text(verbatim: [WalletSection.activity.label, day?.said ?? Self.quiet].joined(separator: ", ")))
         .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
@@ -177,7 +231,7 @@ struct HomeDayBubble: View {
     }
 
     private var page: some View {
-        Text(verbatim: WalletSection.activity.label).dsText(.label15).foregroundStyle(DS.textSecondary)
+        Text(verbatim: WalletSection.activity.label).dsText(.label15).fontWeight(.semibold).foregroundStyle(DS.textPrimary)
             .lineLimit(1)
     }
 
@@ -194,6 +248,7 @@ struct HomeDay: Equatable {
     /// "spent today", "came in Friday".
     let words: String
     let faces: [HomeDayFace]
+    var cameIn = false
     var said: String { "\(money) \(words)" }
 }
 
@@ -236,6 +291,38 @@ struct HomeAskThread<Told: View, Reply: View>: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
+    }
+}
+
+/// One person's face, or two in one face's square, as a group chat's is.
+struct HomePairFace: View {
+    let addresses: [String]
+    var body: some View {
+        if addresses.count == 1 {
+            WalletFace(address: addresses[0], size: DS.Face.row, circular: true).clipShape(Circle())
+        } else if addresses.count > 1 {
+            ZStack {
+                WalletFace(address: addresses[0], size: DS.Face.badge, circular: true).clipShape(Circle())
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                WalletFace(address: addresses[1], size: DS.Face.badge, circular: true).clipShape(Circle())
+                    .background(Circle().fill(DS.page).padding(-DS.Space.hair))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+            }
+        }
+    }
+}
+
+/// Notes' face: one of its own slips, written on.
+struct HomeSlipFace: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: DS.Space.s1) {
+            ForEach([1, 0.8, 0.5], id: \.self) { part in
+                Capsule().fill(part == 1 ? DS.textPrimary : DS.textSecondary)
+                    .frame(width: DS.Space.s4 * part, height: DS.Space.hair)
+            }
+        }
+        .frame(width: DS.Mark.row, height: DS.Mark.row)
+        .background(NotePocket.slip, in: RoundedRectangle(cornerRadius: DS.Space.s2, style: .continuous))
     }
 }
 

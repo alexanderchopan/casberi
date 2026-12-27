@@ -551,7 +551,9 @@ guard FeedScreen.swift "subscriptions: subscriptions," \
 python3 - "$work/FeedScreen.swift.bare" <<'PY' || fail "drift: Activity no longer reads the moves alone, or Subscriptions holds more than subscriptions"
 import re, sys
 src = open(sys.argv[1]).read()
-subs = re.search(r"case \.subscriptions:(.*?)case \.spending:", src, re.S)
+# The page's own case, not Home's chat's, which answers with a card.
+subs = next((m for m in re.finditer(r"case \.subscriptions:(.*?)(?=\n\s*case \.)", src, re.S)
+             if "walletSubscriptionsSections" in m.group(1)), None)
 # Activity is the stream (`walletActivitySections`), which
 # reads the moves alone (`walletMoves`), never a balance.
 act = re.search(r"func walletActivitySections\(.*?\n    }\n", src, re.S)

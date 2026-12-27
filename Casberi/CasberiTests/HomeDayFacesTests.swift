@@ -12,6 +12,12 @@ final class HomeDayFacesTests: XCTestCase {
         XCTAssertEqual(picked.map(\.name), ["Blue Bottle", "Whole Foods", "Trader Joe's"])
     }
 
+    /// The last three, even where an older one has a picture and they do not.
+    func testAnOlderPictureNeverTakesANewerPlace() {
+        let picked = HomeDayFace.pick([face("A", false), face("B", false), face("C", false), face("Uber", true)])
+        XCTAssertEqual(picked.map(\.name), ["A", "B", "C"])
+    }
+
     func testOnePerNameAndThreeAtMost() {
         let picked = HomeDayFace.pick([face("A", true), face("a", true), face("B", true), face("C", true), face("D", true)])
         XCTAssertEqual(picked.map(\.name), ["A", "B", "C"])

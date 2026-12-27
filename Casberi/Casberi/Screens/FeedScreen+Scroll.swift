@@ -1321,6 +1321,9 @@ extension FeedScreen {
         HomeChipsPlace.shared.settle()
         // The page's top: a page left for Home lands there (`topJump`).
         if category == Self.topJump {
+            // Unless the page was opened from an answer in Home's chat: then
+            // that is where back goes (`HomeChatFollows`).
+            guard HomeChat.shared.returning == nil else { return }
             Task { @MainActor in
                 var instant = Transaction()
                 instant.disablesAnimations = true
@@ -1331,6 +1334,7 @@ extension FeedScreen {
             }
             return
         }
+        HomeChat.shared.returned()
         // **ONE LANDING, EVERY TIME (user, 2026-10-10: "it is jarring and
         // inconsistent").** An animated scroll travels to a position the list
         // has only ESTIMATED (rows off screen are not measured yet), and the

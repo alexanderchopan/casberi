@@ -155,16 +155,28 @@ extension FeedScreen {
                 // much over the window picked (the day, Home's own figure, as it
                 // opens), then every line. The
                 // chart stood alone, its one fact a 12pt label at a line's end.
-                WatchlistCompareChart(
-                    tokens: WatchlistRules.charted(tokens),
-                    lead: WatchlistRules.biggestMover(tokens, quotes: WatchlistPrices.shared.windowQuotes)
-                        .flatMap { mover in tokens.first { $0.symbol == mover.symbol }?.id },
-                    onOpen: { token in
-                        chrome.watchedTokenID = token.id
-                        chrome.walletSection = .watchedToken
-                    }) { watchlistHead(tokens) }
+                walletWatchlistChart(tokens) { token in
+                    chrome.watchedTokenID = token.id
+                    chrome.walletSection = .watchedToken
+                }
             }
         }
+    }
+
+    /// `said`: Home's chat has said today's mover over it, so the head speaks
+    /// only for another window or an old price.
+    func walletWatchlistChart(_ tokens: [WatchedToken], said: Bool = false,
+                              open: @escaping (WatchedToken) -> Void) -> some View {
+        let prices = WatchlistPrices.shared
+        let headless = said && prices.window == .day
+            && prices.readAt.map({ WatchlistRules.isStale(readAt: $0, now: .now) }) != true
+        return WatchlistCompareChart(
+            tokens: WatchlistRules.charted(tokens),
+            lead: WatchlistRules.biggestMover(tokens, quotes: prices.windowQuotes)
+                .flatMap { mover in tokens.first { $0.symbol == mover.symbol }?.id },
+            onOpen: open, headless: headless) {
+                if !headless { watchlistHead(tokens) }
+            }
     }
 
     /// "ETH today", "ETH in the past hour": the window the whole page says.
@@ -213,13 +225,14 @@ extension FeedScreen {
     /// read as your balance falling; it is on the token's page and on Home.
     /// The small line went too: the box over the list draws it. A tap opens
     /// the token, the long press holds Move to top and Stop watching.
-    func watchlistRow(_ token: WatchedToken) -> some View {
+    func watchlistRow(_ token: WatchedToken, open: (() -> Void)? = nil) -> some View {
         let quote = WatchlistPrices.shared.windowQuotes[token.id]
         // A lone token's change is the box's figure already: the row says
         // it once there are others to tell apart (user, 2026-12-09).
         let change = Watchlist.shared.tokens.count > 1 ? quote?.change : nil
         return Button {
             DSHaptic.selection()
+            if let open { open(); return }
             chrome.watchedTokenID = token.id
             chrome.walletSection = .watchedToken
         } label: {

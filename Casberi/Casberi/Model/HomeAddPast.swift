@@ -85,21 +85,3 @@ enum HomeAddPastRules {
         if let data = try? JSONEncoder().encode(past) { DefaultsWrite.set(data, forKey: HomeAddPastRules.key) }
     }
 }
-
-/// **WHAT YOU ADDED LANDS ON HOME (owner, 2026-12-22).** The + thread put
-/// away on the thing it made: Home says it once, under the card, and it
-/// leaves by itself. Never kept.
-@MainActor @Observable final class HomeJustAdded {
-    static let shared = HomeJustAdded()
-
-    struct Added: Equatable, Identifiable {
-        let id = UUID()
-        let face: HomeAddPast.Face?
-        let words: String
-        let page: HomeAddPast.Page?
-    }
-
-    var added: Added?
-    /// How long it stands before it leaves.
-    static let stays: Duration = .seconds(8)
-}

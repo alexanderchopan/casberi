@@ -121,8 +121,6 @@ extension FeedScreen {
             // still needs its own section so it's clear its different than
             // private").** Its doors left the feed's panel: the panel is
             // what is new, the head is your money.
-            // First under the card: said at the moment it happened.
-            homeJustAddedRow
             if !homeBare, merged { homeUnderWay() }
         }
         .environment(\.rowPressGlows, true)
@@ -147,50 +145,22 @@ extension FeedScreen {
                 homeActivityRows(visible)
             }
             .environment(\.rowPressGlows, true)
+        } else {
+            homeActivityRows(visible).environment(\.rowPressGlows, true)
         }
     }
 
-    /// **THE ASK TO MAKE IT PRIVATE STANDS UNDER THE CARD (owner, 2026-12-20:
-    /// "below the card and above December"; "have it swipe").** Public money (any network since 2026-12-22)
-    /// that arrived on Ethereum, asked once whether to make it private: a door
-    /// into Send (2026-12-17). It stays until tapped or swiped away, and a
-    /// swipe says no for that arrival only.
-    /// **WHAT YOU JUST ADDED, SAID ONCE (owner, 2026-12-22).** The + thread
-    /// put away on the thing it made: it lands here with its own face, opens
-    /// its page, and leaves by itself (`HomeJustAdded`). A notice, so Home at
-    /// rest is the one screen it was.
+    /// What the + made, said by its own face and opening its page.
     @ViewBuilder
-    var homeJustAddedRow: some View {
-        if let added = HomeJustAdded.shared.added {
-            let leave = { withAnimation(DS.Motion.standard) { HomeJustAdded.shared.added = nil } }
-            Group {
-                if let page = added.page {
-                    HomeTold(words: Text(verbatim: added.words).foregroundStyle(DS.textPrimary), said: added.words,
-                             open: { leave(); homeOpenAdded(page) }) { homeAddedFace(added.face) }
-                } else {
-                    HStack(alignment: .bottom, spacing: DS.Space.s2) {
-                        homeAddedFace(added.face).frame(width: DS.Mark.row, height: DS.Mark.row)
-                            .accessibilityHidden(true)
-                        Text(verbatim: added.words).dsText(.body20).foregroundStyle(DS.textPrimary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, DSThreadBubble.padH)
-                            .padding(.vertical, DSThreadBubble.padV)
-                            .background(DSBubble.quiet, in: DSBubble.says())
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            }
-            .bubbleArrives(0, from: DSBubble.dealt)
-            .listRowInsets(.init(top: HomeThread.gap, leading: HomeSlipPaper.margin,
-                                 bottom: HomeThread.gap, trailing: HomeSlipPaper.margin))
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
-            .transition(.opacity.combined(with: .offset(y: 8)))
-            .task(id: added.id) {
-                try? await Task.sleep(for: HomeJustAdded.stays)
-                guard !Task.isCancelled, HomeJustAdded.shared.added?.id == added.id else { return }
-                leave()
-            }
+    func homeAddedLine(_ one: HomeAddPast) -> some View {
+        if let page = one.page {
+            HomeTold(words: Text(verbatim: one.ended).foregroundStyle(DS.textPrimary), said: one.ended,
+                     open: {
+                         HomeChat.shared.leaving(.added(one))
+                         homeOpenAdded(page)
+                     }) { homeAddedFace(one.face) }
+        } else {
+            HomeAddTold(words: Text(verbatim: one.ended))
         }
     }
 
@@ -215,6 +185,11 @@ extension FeedScreen {
         }
     }
 
+    /// **THE ASK TO MAKE IT PRIVATE STANDS UNDER THE CARD (owner, 2026-12-20:
+    /// "below the card and above December"; "have it swipe").** Public money (any network since 2026-12-22)
+    /// that arrived on Ethereum, asked once whether to make it private: a door
+    /// into Send (2026-12-17). It stays until tapped or swiped away, and a
+    /// swipe says no for that arrival only.
     @ViewBuilder
     var homeAskPrivateRow: some View {
         if let ask = HomeMoneyAsk.shared.ask {
@@ -788,61 +763,16 @@ extension FeedScreen {
     /// a chat's date does; what your money did is on your side, its round-ups
     /// under it; then what you are told, one thought to a bubble, each with
     /// its speaker's face. Everything under the card that opens has an arrow.
+    ///
+    /// **A TAP ASKS, AND THE ANSWER LANDS UNDER THEM** as your message and a
+    /// module (`HomeChat`); the lines themselves never move or change shape.
     @ViewBuilder
     func homeActivityRows(_ visible: [Thing]) -> some View {
-        let places = homeWidgets
-        // An empty new account says where money goes in (`HomeFirstSteps`):
-        // the month, the quiet week and the risks wait for money. What you
-        // follow, link and watch is yours already, and stays.
-        let adding = homeAddStepStands(visible)
-        VStack(spacing: HomeThread.gap) {
-            // The month over the day's bubble and the round-ups under it are
-            // that bubble's own lines, as a chat's date and "Delivered" are:
-            // they hug it (owner, 2026-12-22).
-            if !adding { VStack(spacing: HomeThread.close) {
-                if places.contains(.spending) { homeStatementLine.frame(maxWidth: .infinity) }
-                homeTransactionsLead(Self.homeDayNet(Self.walletMoves(activityMoneyRows(visible))))
-                if places.contains(.roundUps) { homeRoundUpsLine.frame(maxWidth: .infinity, alignment: .trailing) }
-            }
-            .bubbleArrives(4, from: DSBubble.dealt, returns: true) }
-            // **EACH IS ITS OWN SPEAKER (owner, 2026-12-23: "do 3"; 12-21:
-            // the lower half is "too jammed to read as chat").** Following,
-            // Linked, Watchlist and Risks each wear a face of their own, so
-            // the speakers' gap stands between them, never one speaker's
-            // `close`, which read them as one voice saying four things.
-            VStack(spacing: HomeThread.gap) {
-                // **A PULL TYPES (owner, 2026-12-22):** while the sweep is
-                // still asking, the told side leads with the three dots, as
-                // someone typing does (`SweepAsking`); they leave with it.
-                if !SweepAsking.shared.sources.isEmpty {
-                    HStack(alignment: .bottom, spacing: DS.Space.s2) {
-                        CasberiSeal(size: DS.Mark.row).accessibilityHidden(true)
-                        DSTypingBubble()
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .transition(.opacity)
-                }
-                // **EACH LANDS IN ITS TURN (owner, 2026-12-22, on build 1227:
-                // "on home everything loads at once").** The thread arrived
-                // as one view, so the deal was one fade.
-                if places.contains(.earned) { homeEarnedLine.bubbleArrives(5, from: DSBubble.dealt, returns: true) }
-                if places.contains(.following) { homeFollowingLine.bubbleArrives(5, from: DSBubble.dealt, returns: true) }
-                if places.contains(.apps) { homeLinkedBubble(visible).bubbleArrives(6, from: DSBubble.dealt, returns: true) }
-                if places.contains(.watchlist) { homeWatchLine.bubbleArrives(7, from: DSBubble.dealt, returns: true) }
-                if places.contains(.threats), !adding { homeRisksLine.bubbleArrives(8, from: DSBubble.dealt, returns: true) }
-            }
-        }
-        // A finished move lands Home here (`chrome.feedJump`), where
-        // Transactions names it.
-        .id(Self.scrollAnchor(Self.homeWalletName))
-        .listRowInsets(.init(top: 0, leading: HomeSlipPaper.margin,
-                             bottom: 0, trailing: HomeSlipPaper.margin))
-        .listRowBackground(Color.clear)
-        .listRowSeparator(.hidden)
+        homeChatRows(visible)
     }
 
     /// The places that stand now, Statement's line among them.
-    private var homeWidgets: [WalletSection] {
+    var homeWidgets: [WalletSection] {
         var out: [WalletSection] = RoundUps.setting.on ? [.roundUps] : []
         out.append(.spending)
         if Earned.shared.usd() >= Earned.homeFloor { out.append(.earned) }
@@ -850,10 +780,10 @@ extension FeedScreen {
         // left the balance (2026-12-17).
         if !walletAccountSlots.allSatisfy(\.id.isEmpty) { out.append(.threats) }
         if !FollowedNews.followed.isEmpty { out.append(.following) }
-        // Linked, only where the money card has no Linked row, so Home says
-        // it once (owner, 2026-12-19); Watchlist only once a token is
-        // watched: a bubble never stands empty to nudge.
-        if homeApps.isEmpty ? !homeLinkedSources.isEmpty : !homeLinkedLeads { out.append(.apps) }
+        // Watchlist only once a token is watched, and the rest the same: a
+        // bubble never stands empty to nudge.
+        if !homeApps.isEmpty || !homeLinkedSources.isEmpty { out.append(.apps) }
+        if !SubscriptionsReading.shared.items(in: walletSubscriptionSources).isEmpty { out.append(.subscriptions) }
         if !Watchlist.shared.tokens.isEmpty { out.append(.watchlist) }
         #if DEBUG
         // `-homeWidgetsSample "roundUps,spending,watchlist"`: these alone.
@@ -867,17 +797,16 @@ extension FeedScreen {
 
     /// A line of the thread that is no bubble (the month, your round-ups):
     /// its name, its figure and the arrow that says it opens, small and on the
-    /// page's ground, as a chat writes its dates.
-    func homeDoorLine(_ name: String, figure: String? = nil, flies: (figure: String, words: String)? = nil,
-                      circled: String?? = nil, said: String? = nil, ink: Color = DS.textSecondary,
-                      action: @escaping () -> Void) -> some View {
+    /// page's ground, as a chat writes its dates. **ITS NAME IS PINK:** with no
+    /// bubble round it, nothing but a small arrow said it can be tapped.
+    func homeDoorLine(_ name: String, figure: String? = nil, circled: String?? = nil, said: String? = nil, ink: Color = DS.moveInk,
+                      token: String? = nil, checked: Bool = false, action: @escaping () -> Void) -> some View {
         Button {
             DSHaptic.selection()
-            ActivitySeen.shared.leavingForPage()
-            if let flies { FigureFlight.shared.leave("home." + name, words: flies.words) }
             action()
         } label: {
             HStack(alignment: .center, spacing: DS.Space.s2) {
+                if let token { AssetMark(name: token, size: DS.Space.s4) }
                 Text(verbatim: name).foregroundStyle(ink)
                 if let figure {
                     Text(verbatim: figure).fontWeight(.medium).monospacedDigit()
@@ -885,8 +814,10 @@ extension FeedScreen {
                         .contentTransition(.numericText())
                         // It rolls whoever changed it (2026-12-22): a figure never jumps.
                         .animation(DS.Motion.standard, value: figure)
-                        .figurePlace("home." + name, figure: flies?.figure, words: flies?.words, ink: DS.textPrimary)
                         .modifier(HomeSavedCircle(words: circled))
+                }
+                if checked {
+                    Image(systemName: HomeTapback.clear.glyph).dsGlyph(.caption, weight: .bold).foregroundStyle(HomeTapback.clear.ink)
                 }
                 HomeOpens()
             }
@@ -1141,46 +1072,25 @@ extension FeedScreen {
             let said = change.map { up ? String(localized: "\(symbol) is up \($0)") : String(localized: "\(symbol) is down \($0)") }
                 ?? (quotes[first.id]?.change == nil ? String(localized: "You watch \(symbol)")
                     : String(localized: "\(symbol) has not moved today"))
-            HomeTold(title: WalletSection.watchlist.label, words: words, said: "\(WalletSection.watchlist.label), \(said)", open: { homeOpen(.watchlist) }) {
-                AssetMark(name: symbol, size: DS.Mark.row)
+            HomeTold(title: WalletSection.watchlist.label, words: words, said: "\(WalletSection.watchlist.label), \(said)", grows: false,
+                     tapback: mover == nil ? nil : up ? .up : .down, open: { homeAsk(.watchlist) }) {
+                // The one the words name first, then the others you watch.
+                HomeMarkCluster(marks: [symbol] + tokens.map(\.symbol), tokens: true)
             }
-            .task(id: tokens.map(\.id)) { await walletWatchlistRefresh(tokens) }
         }
     }
 
-    /// **STATEMENT (was Spending):** the window's total, "$3,410
-    /// in December"; unread or empty, its name alone.
-    @ViewBuilder
+    /// **THE MONTH:** what it has come to, "December $1,770", centred as a chat
+    /// writes its dates. It is asked about, so it is always this month, whatever
+    /// a page was left on, and its figure is the answer's own.
     var homeStatementLine: some View {
-        let reading = SpendingReading.shared
-        let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-        let spent = !(reading.page.places.isEmpty && reading.page.subscriptions.isEmpty)
-        // A past month left open names itself, never this one.
-        let at = SpendingReading.clock(month: reading.month, now: .now)
-        let money = mask ?? Self.homeSmallMoney(Self.statementSpent(reading.page))
-        // The month names the line, "December"; a week, "This week".
-        let span = Self.homeStatementWhen(reading.window, now: at)
-        let name = reading.window == .month ? at.formatted(.dateTime.month(.wide))
-            : span.prefix(1).uppercased() + span.dropFirst()
-        homeDoorLine(reading.read || spent ? name : WalletSection.spending.label,
-                     figure: reading.read || spent ? money : nil,
-                     flies: spent && mask == nil
-                         ? (Self.statementMoney(Self.statementSpent(reading.page)),
-                            Self.statementSpentWords(reading.page, window: reading.window, now: at, mask: nil)) : nil,
-                     said: spent ? "\(WalletSection.spending.label), "
-                         + Self.statementSpentWords(reading.page, window: reading.window, now: at, mask: mask) : nil) {
-            homeOpen(.spending)
-        }
-        // Whose money Home shows, as the page reads it, then
-        // the reading, after the hand is still (wallet-perf-spec B4).
-        .onChange(of: walletSpendingScope, initial: true) { _, scope in
-            SpendingReading.shared.narrow(scope)
-        }
-        .task(id: walletSpendingKey) {
-            await GestureGate.idle()
-            guard !Task.isCancelled else { return }
-            await SubscriptionsReading.shared.refresh(modelContext, key: walletSubscriptionsKey)
-            await SpendingReading.shared.refresh(modelContext, key: walletSpendingKey)
+        let month = HomeChat.thisMonth()
+        let name = month.formatted(.dateTime.month(.wide))
+        let money = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : Self.homeSmallMoney(HomeChat.shared.monthSpent)
+        let read = SpendingReading.shared.read
+        return homeDoorLine(name, figure: read ? money : nil,
+                            said: read ? "\(WalletSection.spending.label), \(name), \(money)" : nil) {
+            homeAsk(.statement(month))
         }
     }
 
@@ -1213,17 +1123,17 @@ extension FeedScreen {
         for day in days.keys.sorted(by: >) {
             guard let net = WalletActivityMoney.dayNet(days[day] ?? []), abs(net) >= 0.5 else { continue }
             let money = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : WalletValue.exactMoney(abs(net))
-            // Who it was with, only the moves the figure adds; none while
-            // balances are hidden.
+            // Who your money last moved with, newest first, past the figure's
+            // own day where that had fewer; none while balances are hidden.
             let faces = BalancePrivacy.shared.withheld ? [] : HomeDayFace.pick(zip(week, entries)
-                .filter { calendar.startOfDay(for: $0.1.at) == day && WalletActivityMoney.signed($0.1) != nil }
+                .filter { WalletActivityMoney.signed($0.1) != nil }
                 .sorted { $0.1.at > $1.1.at }
                 .compactMap { homeDayFace($0.0) })
             let when = day.formatted(.dateTime.weekday(.wide))
             let words = day == today
                 ? (net > 0 ? String(localized: "came in today") : String(localized: "spent today"))
                 : (net > 0 ? String(localized: "came in \(when)") : String(localized: "spent \(when)"))
-            return HomeDay(money: money, words: words, faces: faces)
+            return HomeDay(money: money, words: words, faces: faces, cameIn: net > 0)
         }
         return nil
     }
@@ -1244,25 +1154,34 @@ extension FeedScreen {
             let words = money.map { followed.count == 1 ? Text("\(who) holds \(HomeThread.figure($0))")
                                         : Text("\(who) hold \(HomeThread.figure($0))") }
                 ?? (followed.count == 1 ? Text("You follow \(who)") : Text("You follow \(followed.count) wallets"))
-            HomeTold(title: WalletSection.following.label, words: words, said: [WalletSection.following.label, followed.count == 1 ? who : nil, money]
+            let moved = homeFollowedMove(followed)
+            let since: String? = moved == .up ? String(localized: "up since yesterday")
+                : moved == .down ? String(localized: "down since yesterday") : nil
+            HomeTold(title: WalletSection.following.label, words: words, said: [WalletSection.following.label, followed.count == 1 ? who : nil, money, since]
                          .compactMap { $0 }.joined(separator: ", "),
+                     grows: followed.count == 1, tapback: moved,
                      // One wallet has no list to choose from: straight to it.
-                     open: { if followed.count == 1 { homeOpenFollowed(followed[0]) } else { homeOpen(.following) } }) {
-                if followed.count == 1 {
-                    WalletFace(address: followed[0], size: DS.Face.row, circular: true).clipShape(Circle())
-                } else {
-                    // Two in one face's square, as a group chat's picture is.
-                    ZStack {
-                        WalletFace(address: followed[0], size: DS.Face.badge, circular: true).clipShape(Circle())
-                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                        WalletFace(address: followed[1], size: DS.Face.badge, circular: true).clipShape(Circle())
-                            .background(Circle().fill(DS.page).padding(-DS.Space.hair))
-                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                    }
-                }
+                     open: { if followed.count == 1 { homeOpenFollowed(followed[0]) } else { homeAsk(.following) } }) {
+                HomePairFace(addresses: followed)
             }
-            .task { FollowedNews.shared.refresh(modelContext) }
         }
+    }
+
+    /// Whether what they hold rose or fell over the last day, from the readings
+    /// kept. Nil where one has no reading a day old, its newest is itself old,
+    /// or the change is under a dollar.
+    private func homeFollowedMove(_ followed: [String], now: Date = .now) -> HomeTapback? {
+        guard !BalancePrivacy.shared.withheld else { return nil }
+        let day: TimeInterval = 86_400
+        var change = 0.0
+        for address in followed {
+            let samples = wallet.valueSamples(forAddress: address)
+            guard let last = samples.last, now.timeIntervalSince(last.at) < day / 2,
+                  let before = samples.last(where: { last.at.timeIntervalSince($0.at) >= day * 0.8 }),
+                  last.at.timeIntervalSince(before.at) < day * 2 else { return nil }
+            change += last.usd - before.usd
+        }
+        return abs(change) < 1 ? nil : change > 0 ? .up : .down
     }
 
     /// **RISKS (2026-12-17, was the door over the balance):** how many are
@@ -1271,15 +1190,61 @@ extension FeedScreen {
     @ViewBuilder
     var homeRisksLine: some View {
         let risks = homeRisksUnseen
-        // The icon's Risks says the same number (`QuickActions`); a plain
-        // static, so this read invalidates nothing.
-        let _ = { QuickActions.risksNew = risks }()
         let words = risks == 1 ? String(localized: "1 new risk") : String(localized: "\(risks) new risks")
         HomeTold(title: WalletSection.threats.label, words: risks > 0 ? Text(verbatim: words).fontWeight(.semibold).foregroundStyle(DS.attentionInk)
                      : Text("No new risks").foregroundStyle(DS.textSecondary),
                  said: "\(WalletSection.threats.label), " + (risks > 0 ? words : String(localized: "No new risks")),
-                 open: { homeOpen(.threats) }) {
-            BridgeIcon(name: "Walletbeat", size: DS.Face.row, circular: true)
+                 grows: false, tapback: risks > 0 ? .look : .clear, open: { homeAsk(.risks) }) {
+            // Who looks: your wallet's rating, its links, what others can see.
+            HomeMarkCluster(marks: ["Walletbeat", "ETHBEAT", "Nymis"])
+        }
+    }
+
+    // MARK: - What you keep: each its own bubble, opening its step
+
+    /// "$57.98 a month", from the ones it adds up. It answers in the chat.
+    @ViewBuilder
+    var homeSubscriptionsLine: some View {
+        let reading = SubscriptionsReading.shared
+        let items = reading.items(in: walletSubscriptionSources)
+        let money = BalancePrivacy.shared.withheld ? BalancePrivacy.mask
+            : CardSpendRoom.money(reading.total(of: items).monthly, code: "USD")
+        HomeTold(title: WalletSection.subscriptions.label, words: Text("\(HomeThread.figure(money)) a month"),
+                 said: "\(WalletSection.subscriptions.label), " + String(localized: "\(money) a month"),
+                 grows: false,
+                 open: { homeAsk(.subscriptions) }) {
+            HomeMarkCluster(marks: items.map { Self.shownName($0.name) })
+        }
+    }
+
+    /// Your people, your notes and Settings open the thread they are added
+    /// in, reading on from the chat (`HomeAddChat`). Each wears a face of its
+    /// own: the two people named last, a slip of your newest note.
+    @ViewBuilder
+    var homeContactsLine: some View {
+        let people = HomeChat.shared.people
+        if !people.isEmpty {
+            let names = people.map(\.name).formatted(.list(type: .and))
+            homeKeptLine(.contact, names) { HomePairFace(addresses: people.map(\.address)) }
+        }
+    }
+
+    @ViewBuilder
+    var homeNotesLine: some View {
+        if let note = HomeChat.shared.note { homeKeptLine(.note, note) { HomeSlipFace() } }
+    }
+
+    private func homeKeptLine(_ item: HomeAddItem, _ words: String, @ViewBuilder face: () -> some View) -> some View {
+        HomeTold(title: item.label, words: Text(verbatim: words), said: "\(item.label), \(words)", grows: false,
+                 open: { chrome.homeAdding = homeAdding(at: item, fromBubble: true) }, face: face)
+    }
+
+    /// **SETTINGS IS THE LAST THING ON HOME,** wearing your face.
+    var homeSettingsLine: some View {
+        HomeTold(words: Text(verbatim: HomeAddItem.settings.label).foregroundStyle(DS.textPrimary),
+                 said: HomeAddItem.settings.label, grows: false,
+                 open: { chrome.homeAdding = homeAdding(at: .settings, fromBubble: true) }) {
+            YouFace(size: DS.Mark.row)
         }
     }
 
@@ -1303,8 +1268,17 @@ extension FeedScreen {
     /// in them, the newest thing one of them said, on to the Linked page.
     @ViewBuilder
     func homeLinkedBubble(_ visible: [Thing]) -> some View {
+        let onCard = !homeApps.isEmpty && homeLinkedLeads
         let holders = homeApps.isEmpty ? [] : walletHolderGroups.apps.filter { $0.usd >= 0.5 }.sorted { $0.usd > $1.usd }
-        if let top = holders.first {
+        if onCard {
+            // The card has a row for the money, so this says how many.
+            let count = holders.count
+            let words = count == 1 ? String(localized: "You linked 1 account") : String(localized: "You linked \(count) accounts")
+            HomeTold(title: WalletSection.apps.label, words: Text(verbatim: words), said: "\(WalletSection.apps.label), \(words)",
+                     grows: false, open: { chrome.homeAdding = homeAdding(at: .link, fromBubble: true) }) {
+                HomeMarkCluster(marks: holders.map(Self.venueMark))
+            }
+        } else if let top = holders.first {
             let money = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : Self.statementMoney(holders.reduce(0) { $0 + $1.usd })
             let name = Self.linkedName(top)
             HomeTold(title: WalletSection.apps.label, words: holders.count == 1 ? Text("\(name) has \(HomeThread.figure(money))")
@@ -1335,9 +1309,8 @@ extension FeedScreen {
         }
     }
 
-    /// What the + adds, in its tray's order. **THE SAME LIST EVERY TIME
-    /// (owner, 2026-12-20).** A bubble that left once all was set up read as
-    /// a to-do you could not dismiss; Tacit alone goes once yours is added.
+    /// What Add something offers, in order: what Home has no bubble for yet.
+    /// Tacit goes once yours is added.
     /// Savings waits for an account.
     var homeAddable: [HomeAddItem] {
         let account = YourAccountDemo.shownAddress != nil
@@ -1347,7 +1320,17 @@ extension FeedScreen {
             // co-signer it led to "your account needs a co-signer first".
             case .tacit: !bridges.bridges.contains { $0.name == TacitAccount.name && $0.status != .paused }
                 && !YourAccountFacts.coSigners.isEmpty
-            case .savings: account
+            // **WHAT STANDS ON HOME ADDS FROM HOME.** Its own answer there
+            // ends on Follow a wallet, Watch a token or Change Round-ups, or
+            // its bubble opens its own step. It is here until the first one.
+            case .contact: HomeChat.shared.people.isEmpty
+            case .link: homeApps.isEmpty && homeLinkedSources.isEmpty
+            case .subscription: SubscriptionsReading.shared.items(in: walletSubscriptionSources).isEmpty
+            case .note: HomeChat.shared.note == nil
+            case .settings: false
+            case .follow: FollowedNews.followed.isEmpty
+            case .watch: Watchlist.shared.tokens.isEmpty
+            case .savings: account && !(RoundUps.setting.on && !homeZero)
             // While you have none; then Tacit takes its place.
             case .coSigner: account && YourAccountFacts.coSigners.isEmpty
             default: true
@@ -1376,17 +1359,9 @@ extension FeedScreen {
                             figure: saved != nil ? String(localized: "Now private") : mask ?? figure,
                             circled: .some(mask == nil ? saved : nil),
                             said: saved ?? mask.map { "\(WalletSection.roundUps.label), \($0)" }
-                                ?? String(localized: "\(figure) rounded up in \(when)")) {
-            homeOpen(.roundUps)
-        }
-    }
-
-    /// When Statement's figure was spent, after it: "Dec", "this week"
-    /// (owner, 2026-12-16: "is it clear that 1252$ is in Dec").
-    static func homeStatementWhen(_ window: Spending.Window, now: Date) -> String {
-        switch window {
-        case .month: now.formatted(.dateTime.month(.abbreviated))
-        case .week: String(localized: "this week")
+                                ?? String(localized: "\(figure) rounded up in \(when)"),
+                            token: "USDC", checked: saved != nil) {
+            homeAsk(.roundUps)
         }
     }
 

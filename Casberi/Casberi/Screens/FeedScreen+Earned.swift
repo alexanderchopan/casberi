@@ -20,7 +20,7 @@ extension FeedScreen {
 
     /// "in December", or "since Dec 27" in the month this phone began
     /// counting: that figure is not the whole month's.
-    private static func earnedWhen(_ month: Date) -> String {
+    static func earnedWhen(_ month: Date) -> String {
         if let began = Earned.shared.began(month: month) {
             return String(localized: "since \(began.formatted(.dateTime.month(.abbreviated).day()))")
         }
@@ -48,7 +48,7 @@ extension FeedScreen {
 
     /// A place's rate today, over what is in it, as Earn says it. None on a
     /// past month: that is not the rate it earned at.
-    private static func earnedRate(_ place: String, month: Date) -> String? {
+    static func earnedRate(_ place: String, month: Date) -> String? {
         guard Calendar.current.isDate(month, equalTo: .now, toGranularity: .month) else { return nil }
         switch place {
         case TacitAccount.name:
@@ -117,7 +117,7 @@ extension FeedScreen {
         return HomeTold(title: WalletSection.earned.label,
                         words: Text("\(HomeThread.figure(money)) \(when)"),
                         said: "\(WalletSection.earned.label), \(money) \(when)",
-                        open: { homeOpen(.earned) }) {
+                        grows: false, open: { homeAsk(.earned(HomeChat.thisMonth())) }) {
             if places.count == 1 { BridgeIcon(name: places[0].name, size: DS.Face.row, circular: true) }
             else { HomeMarkCluster(marks: places.map(\.name)) }
         }

@@ -80,7 +80,7 @@ extension FeedScreen {
     /// One wallet you follow: the news since you looked on its line, and
     /// what its money did since then (else what it holds, grey).
     @ViewBuilder
-    func walletFollowedRow(_ slot: DSAccountSlot) -> some View {
+    func walletFollowedRow(_ slot: DSAccountSlot, open: (() -> Void)? = nil) -> some View {
         let address = slot.id
         let moves = FollowedNews.shared.moves[address] ?? []
         let seen = FollowedNews.seenAt(address)
@@ -89,7 +89,7 @@ extension FeedScreen {
         let figure = walletFollowedFigureWords(address, since: seen, moved: !moves.isEmpty)
         Button {
             DSHaptic.selection()
-            chrome.openFollowedWallet(address)
+            if let open { open() } else { chrome.openFollowedWallet(address) }
         } label: {
             // **WEIGHT CARRIES THE FACT (polish sweep 2026-12-07):**
             // Home says "2 new", so the rows with news say it in the primary

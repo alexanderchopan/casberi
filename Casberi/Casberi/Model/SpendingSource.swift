@@ -159,9 +159,10 @@ final class SpendingReading {
 
     /// **ONE PLACE'S CHARGES (2026-12-07):** the place's row opens them,
     /// newest first, in the window and the account the page reads.
-    func charges(at place: String, now real: Date = .now, calendar: Calendar = .current) -> [Spending.Charge] {
-        let now = Self.clock(month: month, now: real, calendar: calendar)
-        guard let (start, _, _) = Spending.bounds(window, now: now, calendar: calendar) else { return [] }
+    /// `asked` is the month Home's chat was asked about, whatever the page reads.
+    func charges(at place: String, month asked: Date? = nil, now real: Date = .now, calendar: Calendar = .current) -> [Spending.Charge] {
+        let now = Self.clock(month: asked ?? month, now: real, calendar: calendar)
+        guard let (start, _, _) = Spending.bounds(asked == nil ? window : .month, now: now, calendar: calendar) else { return [] }
         let key = place.lowercased()
         let scope = self.scope
         return (charges + tracked)
@@ -233,7 +234,28 @@ final class SpendingReading {
         if sum != roundUpsMonth { roundUpsMonth = sum }
     }
 
+    /// One window's statement, read from the cached charges.
+    struct Statement: Equatable {
+        var page: Spending.Reading
+        var months: [Spending.Month]
+        var cameIn: Double
+    }
+
+    /// Any month's statement, whatever the page stands on: Home's chat keeps
+    /// two months on screen at once.
+    func statement(month: Date, window: Spending.Window = .month, now: Date = .now,
+                   calendar: Calendar = .current) -> Statement {
+        read(month: month, window: window, now: now, calendar: calendar)
+    }
+
     private func readPage(now real: Date, calendar: Calendar) {
+        let next = read(month: month, window: window, now: real, calendar: calendar)
+        if next.page != page { page = next.page }
+        if next.months != months { months = next.months }
+        if next.cameIn != cameIn { cameIn = next.cameIn }
+    }
+
+    private func read(month: Date?, window: Spending.Window, now real: Date, calendar: Calendar) -> Statement {
         let now = Self.clock(month: month, now: real, calendar: calendar)
         let keys = recurringKeys
         let scope = self.scope
@@ -263,18 +285,16 @@ final class SpendingReading {
             }
         }
         #endif
-        if next != page { page = next }
         let months = Spending.months((charges + tracked).filter { holds($0.app, $0.wallet) },
                                      fees: fees.filter { holds(SpendingReading.walletSource, $0.wallet) },
                                      now: real, calendar: calendar)
-        if months != self.months { self.months = months }
         var cameIn: Double = 0
         if let (start, _, _) = Spending.bounds(window, now: now, calendar: calendar) {
             for m in arrivals where m.at >= start && m.at <= now && holds(SpendingReading.walletSource, m.wallet) {
                 cameIn += m.usd ?? 0
             }
         }
-        if cameIn != self.cameIn { self.cameIn = cameIn }
+        return Statement(page: next, months: months, cameIn: cameIn)
     }
 
     /// What the Subscriptions tile believes: every item on it,

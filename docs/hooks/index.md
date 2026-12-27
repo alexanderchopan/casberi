@@ -208,6 +208,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-holdingsMismatchSample <SYMBOL>` `-privateMismatchSample YES` — draw a token row's or the private rows' "Doesn't match Ethereum" amber line on a simulator; `-holdingsUncheckedSample <SYMBOL>` draws its grey "Not checked against Ethereum"; `-privateEarnedSample unavailable` — on the demo, Privacy Pools answers "unavailable" for earned, so its rows show the rate alone (`PrivateEarned`)
 - `-aztecStakeProbe <0x…>` `-zkMoneyProbe "<tag|link|short=<r#>|deposit=0x…|escrow=0x…|portal>"` `-zfiOrdersProbe` `-tacitProbe <0x>`
 - `-homeAddOpen YES` — Home's + opens on its own, once a launch; `-homeAddLinkSample Coinbase` with `-homeAddPick link` links that app under its page, to see the thread say so
+- `-homeChat "month,last,places,fees,earned,subscriptions,roundUps,following,watchlist,risks"` — ask Home's chat for these in order, 8s after launch (`FeedScreen+HomeChat.swift`)
 - `-homeAddPastSample YES` — Home's + opens over three earlier adds, to see the thread it keeps (`Model/HomeAddPast.swift`; NSLogs `homeAddPastSample:`)
 - `-homeAddPick contact|follow|link|subscription|watch|savings|goal|roundUps|coSigner|tacit|note|settings` — Home's + opens with that reply given (`Screens/HomeAddChat.swift`); `tacit` stands even where a sample has added it
 - `-homeAddSetting you|name|security|exportKeys|privacy|nodes|node|data|export|delete|wipe|app|language` — with `-homeAddOpen YES -homeAddPick settings`, that step of Settings (`Screens/HomeAddSettings.swift`)

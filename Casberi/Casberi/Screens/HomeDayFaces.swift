@@ -31,11 +31,12 @@ struct HomeDayFace: Equatable {
 
     static let most = 3
 
-    /// Pure: one per name, newest first as given, pictures before letters.
+    /// Pure: one per name, the newest three as given; among them, pictures
+    /// before letters.
     static func pick(_ faces: [HomeDayFace]) -> [HomeDayFace] {
         var seen = Set<String>()
-        let each = faces.filter { seen.insert($0.name.lowercased()).inserted }
-        return Array((each.filter(\.pictured) + each.filter { !$0.pictured }).prefix(most))
+        let last = faces.filter { seen.insert($0.name.lowercased()).inserted }.prefix(most)
+        return last.filter(\.pictured) + last.filter { !$0.pictured }
     }
 }
 

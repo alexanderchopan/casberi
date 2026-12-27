@@ -39,7 +39,7 @@ extension FeedScreen {
         /// The Wallet's Follow, the Watch tile.
         case walletFollow
         /// One place's charges, from its Places row (2026-12-07).
-        case spendingPlace(String)
+        case spendingPlace(String, month: Date? = nil)
         case walletTokens
         /// Gas on Aztec, and Add gas.
         case aztecGas
@@ -77,7 +77,7 @@ extension FeedScreen {
             case .walletHolding(let h): "walletHolding:\(h.id)"
             case .feedOrder: "feedOrder"
             case .walletFollow: "walletFollow"
-            case .spendingPlace(let name): "spendingPlace:\(name)"
+            case .spendingPlace(let name, _): "spendingPlace:\(name)"
             case .walletTokens: "walletTokens"
             case .aztecGas: "aztecGas"
             case .onItsWay(let item): "onItsWay:\(item.id)"
@@ -262,8 +262,8 @@ extension FeedScreen {
             WalletHoldingSheet(holding: holding, open: { feedSheet = .thing($0, walk: .none) }) { walletDo($0) }
         case .walletFollow:
             WalletFollowSheet(landsOnClose: true)
-        case .spendingPlace(let name):
-            StatementPlaceTray(name: name)
+        case .spendingPlace(let name, let month):
+            StatementPlaceTray(name: name, month: month)
         case .watchToken:
             WatchTokenSheet(held: walletHeldTokens)
         case .aztecGas:
@@ -407,12 +407,12 @@ extension FeedScreen {
     /// `at`: the row it opens on, its question asked, and `asks` the step of
     /// Settings a door named. `standing`: the room is changing under it, so
     /// it is there at once.
-    func homeAdding(at: HomeAddItem?, asks: SettingsAsk? = nil, standing: Bool = false) -> HomeAdding {
+    func homeAdding(at: HomeAddItem?, asks: SettingsAsk? = nil, standing: Bool = false, fromBubble: Bool = false) -> HomeAdding {
         HomeAdding(items: homeAddable, held: walletHeldTokens, openApp: { name in
             if name == "Contacts" { route.push(.contacts("")); return }
             guard let bridge = bridges.bridges.first(where: { $0.name == name && $0.status != .paused }) else { return }
             route.pushBridge(BridgeRouter.destination(forID: bridge.id))
-        }, at: at, asks: asks,
-           openSafe: { walletOpenSafe($0) }, signForAnother: { route.pushBridge(.safe) }, standing: standing)
+        }, at: at, fromBubble: fromBubble, asks: asks,
+           openSafe: { walletOpenSafe($0) }, signForAnother: { route.pushBridge(.safe) }, standing: standing, before: homeHeadShown ? homeChatBefore : nil)
     }
 }

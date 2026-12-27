@@ -348,7 +348,13 @@ final class ShellChrome {
     /// "Copied"): `flash(_:detail:)`, never a sentence broken by its width.
     var toastDetail: String?
     /// The + stands at the foot: on Home, with nothing over it that hides it.
-    var plusStands: Bool { homePlus && homeStanding && bandTitle == nil && !moveMenu }
+    ///
+    /// **HOME HAS NO +.** What it held stands on Home as bubbles of its own,
+    /// with Add something for what you have not started. A menu at the thumb
+    /// was too good a seat for things done once. The disc and what grows out
+    /// of it are kept while the owner judges Home without it.
+    static let hasPlus = false
+    var plusStands: Bool { Self.hasPlus && homePlus && homeStanding && bandTitle == nil && !moveMenu }
     /// **EVERY PAGE OFF HOME HAS THE SAME WAY BACK (owner, 2026-12-24: "i want
     /// consistency in the app").** A pushed page had the back disc at the
     /// foot and a Wallet page had only its title's grey word and the swipe.
