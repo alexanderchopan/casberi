@@ -3,7 +3,8 @@
 Built the same day: every Make private door opens the thread (the owner's "Yes, build it").
 Since 2026-12-23 one tap opens a place, the choices stand over the cards, and
 ETH and dollars on Base or Robinhood go straight into Privacy Pools
-(`docs/product.md`, Make private).
+(`docs/product.md`, Make private). The tokens stand on Safe's green card, as
+Send lists them, and the private places come only once one is picked.
 
 ## The job
 
@@ -102,7 +103,7 @@ Most public money is there, so the first question lists it too.
 - A place's back returns to the thread, its answers as they stood.
 - No foot act: a place is chosen by tapping its row.
 
-## The pocket (2026-12-17, same day)
+## The pocket (2026-12-17, same day; its box is gone, the cards stand on the page)
 
 The thread's answers became the Private pocket (owner: "the pocket is the
 comparison"). The page leads with the pocket, every place this phone has;
@@ -126,8 +127,7 @@ from the totals, so no card is brought forward.
 ## Four fixes (2026-12-17, same day)
 
 - The pocket is shut until a token is answered (owner: the five cards said
-  nothing before then and pushed your tokens off the screen). Shut, the
-  front stands alone, its top corners the pocket's (`ReceiveTitleCard.alone`).
+  nothing before then and pushed your tokens off the screen).
 - A Base or Robinhood token's "Swap it to Ethereum" fills Swap's To with the
   same token on Ethereum, and the plan is kept (`privateAfterSwap`): the
   landed receipt offers Make private, or a toast does where the sheet has
@@ -178,7 +178,7 @@ from the totals, so no card is brought forward.
 
 ## The thread reads down (2026-12-18)
 
-- Order: your private total (shut pocket) → "What do you want to make
+- Order: "What do you want to make
   private?" → your token → "Where should it go?" → the places, as cards →
   the chips → your answer (the place) → the reply that opens Send.
 - Each card: name and its line on the left; Move in (Chosen once tapped) and

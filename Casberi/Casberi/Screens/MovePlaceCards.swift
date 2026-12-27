@@ -16,6 +16,10 @@ struct MovePlaceCards: View {
     let places: [MoveTokenPlace]
     /// Under a balance that says what they are, in Home's own column (Earn).
     var headed = false
+    /// The first place stands open as the list arrives: where picking a token
+    /// is all the page asks, your biggest is one tap away. The question over
+    /// it names the group, so no word does (Make private).
+    var opensFirst = false
     /// The place standing open; none until a tap or a pick opens one.
     @State private var open: String?
 
@@ -30,7 +34,7 @@ struct MovePlaceCards: View {
         let whole = held.first { $0.id == "safe" }
         let publicly = !earning.isEmpty || !networks.isEmpty || whole != nil
         // Under a balance a lone group needs no name: the page says it.
-        let named = !headed || (publicly && !privately.isEmpty)
+        let named = !(headed || opensFirst) || (publicly && !privately.isEmpty)
         VStack(spacing: 0) {
             if headed {
                 // One stack by worth, as Home's: under a head each, a card
@@ -38,11 +42,11 @@ struct MovePlaceCards: View {
                 // says Private or Public.
                 stack(held)
             } else if !privately.isEmpty {
-                if named { head(String(localized: "Private")) }
+                if named { MoveGroupWord(String(localized: "Private")) }
                 stack(privately)
             }
             if !headed, publicly {
-                if named { head(String(localized: "Public")).padding(.top, privately.isEmpty ? 0 : DS.Space.s4) }
+                if named { MoveGroupWord(String(localized: "Public")).padding(.top, privately.isEmpty ? 0 : DS.Space.s4) }
                 if !earning.isEmpty { stack(earning) }
                 if whole != nil || !networks.isEmpty {
                     HomePlaceCard(band: HomePlaceBand.safe, open: false, last: true, shades: false) {
@@ -54,18 +58,7 @@ struct MovePlaceCards: View {
         }
         .padding(.horizontal, headed ? 0 : -Self.out)
         // What is already picked is in view when the list comes back.
-        .onAppear { open = held.first { $0.choices.contains(where: \.picked) }?.id }
-    }
-
-    /// The group's word on the page, over its cards' names.
-    private func head(_ word: String) -> some View {
-        Text(verbatim: word)
-            .dsText(.label15)
-            .foregroundStyle(DS.textSecondary)
-            .padding(.leading, DS.Space.s4)
-            .padding(.bottom, DS.Space.s2)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityAddTraits(.isHeader)
+        .onAppear { open = held.first { $0.choices.contains(where: \.picked) }?.id ?? (opensFirst ? held.first?.id : nil) }
     }
 
     /// One group's cards, one behind another.
@@ -138,15 +131,7 @@ struct MovePlaceCards: View {
             HomeHoldingLine(name: c.symbol, fact: c.line == c.sub ? nil : c.line, figure: c.sub ?? c.door, act: {
                 DSHaptic.selection()
                 c.act()
-            }) {
-                // A pool is two tokens, so its mark is two.
-                let pair = c.symbol.split(separator: "/").map(String.init)
-                if pair.count == 2 {
-                    AssetPairMark(first: pair[0], second: pair[1], size: DS.Mark.row * 0.78)
-                } else {
-                    AssetMark(name: c.symbol, size: DS.Mark.row)
-                }
-            }
+            }) { MoveChoiceMark(symbol: c.symbol) }
             .disabled(c.dim)
             .opacity(c.dim ? 0.4 : 1)
             .accessibilityAddTraits(c.picked ? .isSelected : [])
@@ -169,5 +154,52 @@ struct MovePlaceCards: View {
         case "tacit", "tacit-swap", "starfish": HomePlaceBand.tint(FeedScreen.homeTacitPlace)
         default: nil
         }
+    }
+}
+
+/// A public token already picked: Safe's card holding it alone, its network
+/// beside its name. A tap brings the list back.
+struct MovePickedCard: View {
+    let choice: MoveTokenChoice
+
+    var body: some View {
+        HomePlaceCard(band: HomePlaceBand.safe, open: false, last: true, shades: false) {
+            HomeHoldingLine(name: choice.symbol, fact: choice.network, figure: choice.sub, act: choice.act) {
+                MoveChoiceMark(symbol: choice.symbol)
+            }
+            .environment(\.colorScheme, .light)
+        } rows: { EmptyView() }
+        .padding(.horizontal, -MovePlaceCards.out)
+    }
+}
+
+/// A token's mark on a card. A pool is two tokens, so its mark is two.
+private struct MoveChoiceMark: View {
+    let symbol: String
+
+    var body: some View {
+        let pair = symbol.split(separator: "/").map(String.init)
+        if pair.count == 2 {
+            AssetPairMark(first: pair[0], second: pair[1], size: DS.Mark.row * 0.78)
+        } else {
+            AssetMark(name: symbol, size: DS.Mark.row)
+        }
+    }
+}
+
+/// A group's word on the page, over its cards' names: Send's, Swap's and
+/// Receive's Private and Public.
+struct MoveGroupWord: View {
+    private let word: String
+    init(_ word: String) { self.word = word }
+
+    var body: some View {
+        Text(verbatim: word)
+            .dsText(.label15)
+            .foregroundStyle(DS.textSecondary)
+            .padding(.leading, DS.Space.s4)
+            .padding(.bottom, DS.Space.s2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
     }
 }

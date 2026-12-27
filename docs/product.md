@@ -278,22 +278,24 @@ Make private and Bridge live inside those pages.
   drawn as a choice. From is a pick, never a search: what you hold, Private's
   places first, then Public's networks (Send, Swap and Buy's Pay with alike);
   To is the one search (2026-12-07).
-- **Make private opens the Private pocket, never a verb (2026-12-17).**
+- **Make private is a page of its own, never a verb.**
   People who want "my USDC, private" do not think of Send, and could not
   tell the places apart. Five doors open one page: Make private on Move's
   Public pocket (the money it acts on), on a token's page and its long press,
-  a reply under Home's balance when public money arrives, and the pockets
+  a reply under Home's balance when public money arrives, and Move's tokens
   themselves (below). Every receipt it ends in is titled "Make private".
-  The page leads with your Private pocket, shut: its name and total;
-  under it Casberi asks what you want to make private, and your tap on a
+  Casberi asks what you want to make private, and your tap on a
   public token is your answer (the doors that know the token answer it for
-  you). The places that take it rise out of the pocket, each saying under
+  you). The tokens stand on Safe's one green card by network, as Send lists
+  them, your biggest network open: a grey list one tap from Move's cards read
+  as another app. The places that take it stand under the answer as
+  Home's cards, on the page itself with no box round them, each saying under
   its name what it earns ("Earns nothing", "Earns 2.0% in Aave"). Choices
   right over the cards (Earns, How soon, Cost, Limits, Who you can pay)
   change those lines in place, so the page never grows. Places stand A–Z, nothing is called best, and a figure
   not read says "Not read". A tap on a place opens its own page with the
   token in hand and the keys up, Max on them, and its back returns to the
-  pocket. Any other token on Base or Robinhood answers "Swap it to Ethereum": Swap opens on the same token on
+  thread. Any other token on Base or Robinhood answers "Swap it to Ethereum": Swap opens on the same token on
   Ethereum, and once that swap lands its receipt (or a toast, if the sheet
   has closed) offers Make private with the token answered. The facts are the move-in ones
   (`PrivatePlaces`), not Receive's. Send and Earn are unchanged for anyone

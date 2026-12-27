@@ -3856,7 +3856,7 @@ struct MoveSentence: View, Equatable {
                             chatPick(t)
                         }
                     }
-                })
+                }, mark: Self.networkMark(net), total: placeTotal(net, worth: rows.reduce(0) { $0 + ($1.1.usd ?? 0) }))
             }
     }
 
@@ -8562,7 +8562,7 @@ struct MoveSentence: View, Equatable {
                 .padding(.top, MoveReceipt.gap)
                 .deckUnderFoot()
                 // Wide enough for the cards; what else is listed steps back in.
-                .padding(.horizontal, cardsOpen || cardsInTo ? -MovePlaceCards.out : 0)
+                .padding(.horizontal, cardsOpen || cardsInTo || receivePlacesUp ? -MovePlaceCards.out : 0)
                 MoveDeckFoot(backDisabled: stage != nil, back: { withAnimation(DS.Motion.standard) { deckBack() } },
                              lead: receipt.map { AnyView(shareWord($0)) }
                                 // A warned act stands alone: beside Add another its word
@@ -9807,13 +9807,16 @@ struct MoveSentence: View, Equatable {
             // The last line clears the foot as every Move list does.
             VStack(alignment: .leading, spacing: DS.Space.s2) {
                 if let hint {
-                    hintText(hint).transition(.opacity)
+                    hintText(hint).padding(.horizontal, MovePlaceCards.out).transition(.opacity)
                 }
                 // An opened card comes into view in step with its own growth
                 // (`ReceiveDeckScroll`).
                 ReceiveDeckScroll(front: receiveFront) {
                     ReceivePlaces(account: account, networks: receiveNetworks, front: $receiveFront,
                                   payGas: { address, eth in payGas(address, eth) })
+                        .padding(.horizontal, MovePlaceCards.out)
+                        // The first card stands where Home's does.
+                        .padding(.top, ReceivePlaces.seat)
                 }
                     .scrollBounceBehavior(.basedOnSize)
                     .scrollIndicators(.hidden)

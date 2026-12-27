@@ -12,6 +12,10 @@ import SwiftUI
 /// labelled lines (`ReceiveWords.facts`), and Privacy Pools carries its
 /// Status lines there.
 struct ReceivePlaces: View {
+    /// The air over Receive's own page, so its first card stands where Home's
+    /// and Move's do (measured against Home).
+    static let seat: CGFloat = 130
+
     let account: String
     /// The networks your one public address is good on from this device.
     let networks: [YourAccountOp.Network]
@@ -50,8 +54,6 @@ struct ReceivePlaces: View {
     @State private var copied: String?
     /// Money that reached a card while the deck showed (spec item 5).
     @State private var landed: ReceiveArrivals.Landed?
-    /// The first deck of a launch deals its stack (spec item 11).
-    @State private var dealing = !ReceiveFront.dealt
     /// Railgun's 0zk address once read (demo, a warm engine, or a copy).
     @State private var railgunAddress: String?
 
@@ -77,24 +79,13 @@ struct ReceivePlaces: View {
         let at: (String) -> (index: Int, count: Int)? = { id in
             ids.firstIndex(of: id).map { (index: $0 + 1, count: ids.count) }
         }
-        // **ONE DECK (owner, 2026-12-10, "A · Titles are cards").** Dealt
-        // once a launch, never under Reduce Motion (spec item 11).
-        // Each group's name is the card in front of its places (2026-12-17).
-        // Never on Move's screen: its card stands where Home's did.
-        let deck = stack + (privateShown ? ["private"] : []) + ["public", "publicTitle"]
-        let deals = dealing && !reduceMotion && !home
-        let deal: (String) -> Int? = { id in deals ? deck.firstIndex(of: id) : nil }
         let figures = BalancePrivacy.shared.hidden ? nil : MoveMenuFigures.shared.home
         Group {
             if home {
                 homeFace(order: order, shared: shared, at: at, figures: figures, privateShown: privateShown)
             } else {
-                pockets(order: order, shared: shared, at: at, deal: deal, figures: figures, privateShown: privateShown)
+                groups(order: order, shared: shared, at: at, privateShown: privateShown)
             }
-        }
-        .onAppear {
-            // Dealt once a launch: from here the stack never moves by itself.
-            if dealing { ReceiveFront.dealt = true }
         }
         // Privacy Pools' minimums, rates and fee for its lines, read once a
         // minute at most (`PrivateMoneyStore.readYield`), and its one-time
@@ -124,51 +115,36 @@ struct ReceivePlaces: View {
 
     private func arrived(_ id: String) -> ReceiveCardNews? { landed?.place == id ? landed?.news : nil }
 
-    /// Two grey pockets, Private's and Public's, each group's name its front
-    /// (owner, 2026-12-17): Receive's own page.
+    /// Receive's own page: Home's cards under the word Private, and Safe's
+    /// under Public, as Send lists them. On the page itself, no box round
+    /// them: the app has none anywhere else.
     @ViewBuilder
-    private func pockets(order: [String], shared: Binding<String>, at: @escaping (String) -> (index: Int, count: Int)?,
-                         deal: @escaping (String) -> Int?, figures: WidgetWalletHome?, privateShown: Bool) -> some View {
+    private func groups(order: [String], shared: Binding<String>, at: @escaping (String) -> (index: Int, count: Int)?,
+                        privateShown: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            if privateShown { ReceivePocket {
-            ForEach(order, id: \.self) { id in
-                card(id, order: order, shared: shared, position: at(id), deal: deal(id))
+            if privateShown {
+                MoveGroupWord(String(localized: "Private"))
+                ForEach(order, id: \.self) { id in
+                    card(id, order: order, shared: shared, position: at(id))
+                }
             }
-            ReceiveTitleCard(String(localized: "Private"), figure: pocketFrom?.privateUSD ?? figures?.privateUSD, deal: deal("private"),
-                             news: privateNews,
-                             cue: envelope.held == nil ? nil
-                                 : ReceiveCardNews(words: String(localized: "Drop it here"), ink: envelope.over ? DS.moveInk : DS.textSecondary))
-            }
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { envelope.pocket = $0 }
-            // The pocket answers the token over it.
-            .scaleEffect(envelope.over && !reduceMotion ? 1.02 : 1, anchor: .bottom)
-            .animation(reduceMotion ? nil : DS.Motion.standard, value: envelope.over)
-            .animation(reduceMotion ? nil : DS.Motion.standard, value: envelope.held)
-            }
+            MoveGroupWord(String(localized: "Public"))
+                .padding(.top, privateShown ? DS.Space.s4 : 0)
             let nowhere = networks.isEmpty
-            ReceivePocket {
             ReceiveCard(id: "public", name: "Safe", mark: "brand-safe",
                         // Never an address the account cannot follow,
                         // and never one without its networks.
                         line: nowhere ? String(localized: "Not on any network from this \(ThisDevice.name) yet")
                             : ReceiveWords.line(.public),
                         tail: nowhere ? nil : AddressTail.short(account),
-                        tint: ReceiveCardTint.account, light: true, front: behindMove ? shared : nil,
-                        // A pocket of its own under Private's, Public's name in front of it.
-                        first: true, position: at("public"), arrival: arrived("public"),
+                        tint: ReceiveCardTint.account, light: true,
+                        first: true, covered: false, position: at("public"), arrival: arrived("public"),
                         address: nowhere || YourAccountDemo.isDemo(account) ? nil : account,
-                        copy: nowhere ? nil : copyPublic, copied: copied == "public", deal: deal("public"),
-                        cardShaped: !behindMove) {
+                        copy: nowhere ? nil : copyPublic, copied: copied == "public") {
                 if !nowhere { ReceivePlace(facts: facts(.public)) }
             }
-            ReceiveTitleCard(String(localized: "Public"), figure: pocketFrom?.publicUSD ?? figures?.publicUSD, deal: deal("publicTitle"),
-                             act: makePrivate.map { (String(localized: "Make private"), $0) },
-                             beside: privateShown && !envelope.tokens.isEmpty ? putPrivate.map { put in
-                                 AnyView(PocketTokens(envelope: envelope, put: put))
-                             } : nil)
-            }
-            .padding(.top, privateShown ? DS.Space.s3 : 0)
         }
+        .padding(.horizontal, -MovePlaceCards.out)
     }
 
     /// What just came in from Public (`PocketMove`).
@@ -209,7 +185,7 @@ struct ReceivePlaces: View {
                 if privateShown {
                     VStack(spacing: 0) {
                         ForEach(order, id: \.self) { id in
-                            card(id, order: order, shared: shared, position: at(id), deal: nil)
+                            card(id, order: order, shared: shared, position: at(id))
                         }
                     }
                     .homePlaceCards()
@@ -352,10 +328,10 @@ struct ReceivePlaces: View {
     /// One private place's card, in the deck's order.
     @ViewBuilder
     private func card(_ id: String, order: [String], shared: Binding<String>,
-                      position: (index: Int, count: Int)?, deal: Int?) -> some View {
+                      position: (index: Int, count: Int)?) -> some View {
         let first = order.first == id
-        // Home's last card runs on to its own square foot.
-        let covered = !home || order.last != id
+        // The last card runs on to its own foot.
+        let covered = order.last != id
         switch id {
         case "aztec":
             if let aztec = AztecProver.isAvailable ? AztecAccountStore.shared.shown.address : nil {
@@ -364,7 +340,7 @@ struct ReceivePlaces: View {
                             tint: ReceiveCardTint.aztec, light: true, front: shared, first: first, covered: covered,
                             position: position, arrival: arrived("aztec"),
                             address: DemoMode.isActive ? nil : aztec, copy: { copyAztec(aztec) },
-                            copied: copied == "aztec", deal: deal, home: home) {
+                            copied: copied == "aztec") {
                     ReceivePlace(facts: facts(.aztec), about: .aztec)
                 }
             }
@@ -378,7 +354,7 @@ struct ReceivePlaces: View {
                         front: shared, first: first, covered: covered, position: position,
                         news: ReceivePoolsPlace.news(FreshReceive.shared), arrival: arrived("pools"),
                         copy: { if ReceivePoolsPlace.copyNew(chrome) { markCopied("pools") } },
-                        copied: copied == "pools", deal: deal, home: home) {
+                        copied: copied == "pools") {
                 ReceivePoolsPlace(facts: facts(.pools), payGas: { address, eth in payGas(address, eth) })
             }
         case "railgun":
@@ -389,8 +365,7 @@ struct ReceivePlaces: View {
                         line: ReceiveWords.line(.railgun), tail: railgunAddress.map { AddressTail.short($0) },
                         tint: ReceiveCardTint.railgun,
                         front: shared, first: first, covered: covered, position: position,
-                        arrival: arrived("railgun"), copy: copyRailgun, copied: copied == "railgun",
-                        deal: deal, home: home) {
+                        arrival: arrived("railgun"), copy: copyRailgun, copied: copied == "railgun") {
                 ReceivePlace(facts: facts(.railgun), about: .railgun)
             }
             .task {
@@ -423,7 +398,7 @@ struct ReceivePlaces: View {
                             tint: ReceiveCardTint.tacit, light: true,
                             front: shared, first: first, covered: covered, position: position,
                             arrival: arrived("tacit"), copy: paid.map { item in { copyTacit(item) } },
-                            copied: copied == ReceiveWords.Place.tacitDeposit.rawValue, deal: deal, home: home) {
+                            copied: copied == ReceiveWords.Place.tacitDeposit.rawValue) {
                     ReceiveTacitPlace(addresses: lines, copiedPlace: copied, copy: copyTacit,
                                       // Your co-signer's Starfish keys make it.
                                       starfish: YourAccountFacts.coSigners.isEmpty && !TacitStarfish.shared.shows ? nil : {
