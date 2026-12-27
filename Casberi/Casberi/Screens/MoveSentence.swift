@@ -3856,7 +3856,7 @@ struct MoveSentence: View, Equatable {
                             chatPick(t)
                         }
                     }
-                })
+                }, mark: Self.networkMark(net), total: placeTotal(net, worth: rows.reduce(0) { $0 + ($1.1.usd ?? 0) }))
             }
     }
 

@@ -2,10 +2,9 @@ import SwiftUI
 
 /// **MAKE SOMETHING PRIVATE: THE PRIVATE POCKET OPENS (owner, 2026-12-17:
 /// "the pocket is the comparison"; spec `docs/specs/make-private-chat-spec.md`).**
-/// The page leads with your Private pocket, its places as Move draws them.
-/// Under it Casberi asks what you want to make private; your tap on a public
-/// token is your answer. The places that do not take it leave the pocket, and
-/// each one left says, under its name, what it earns. The choices under the
+/// Casberi asks what you want to make private; your tap on a public token is
+/// your answer, and the private places that take it stand under it as cards,
+/// each saying under its name what it earns. The choices under the
 /// thread (Earns, How soon, Cost, Limits, Who you can pay) change those lines
 /// in place. Since 2026-12-18 the thread reads down: answered, it asks
 /// "Where should it go?" and the pocket opens under that, each card ending in
@@ -36,11 +35,10 @@ struct MakePrivateChat: View {
     }
 
     let tokens: [Token]
-    /// **THE ANSWERS ARE SEND'S OWN LIST (owner, 2026-12-17: "why not have
-    /// this look exactly like their list of tokens look in send", "or why not
-    /// show token icons").** The same tokens as `tokens`, by network, each
-    /// row Home's token row with its mark (`MoveTokenGrid`, the one
-    /// list). A row's act answers the thread.
+    /// **THE ANSWERS ARE SEND'S OWN LIST:** the same tokens as `tokens`, on
+    /// Safe's one green card by network (`MovePlaceCards`). They are all
+    /// public money in one place, so they are one card, never a card each. A
+    /// row's act answers the thread.
     let places: [MoveTokenPlace]
     /// What you hold in each private place, as Send's To prints it beside
     /// the same place; none where nothing is held or balances are hidden.
@@ -74,10 +72,10 @@ struct MakePrivateChat: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var token: Token? { chosen.flatMap { id in tokens.first { $0.id == id } } }
 
-    /// **THE POCKET OPENS WHEN IT HAS SOMETHING TO SAY (owner, 2026-12-17).**
-    /// Shut, it is Private and your total; a token answered raises the
-    /// places that take it, each with its line. Shut too for a token off
-    /// Ethereum or one no place takes: the thread says why.
+    /// **THE POCKET STANDS WHEN IT HAS SOMETHING TO SAY.** A token answered
+    /// raises the places that take it, each with its line. None before that:
+    /// your private total over the public list read as that list's title.
+    /// None for a token off Ethereum or one no place takes: the thread says why.
     private var shown: [PrivatePlaces.Place] {
         guard let token else { return [] }
         if token.rides { return [.pools] }
@@ -86,59 +84,60 @@ struct MakePrivateChat: View {
     }
 
     var body: some View {
-        MoveReceiptDeck(title: Self.title, inTray: true, back: leave, lines: { EmptyView() }, content: {
-            ScrollViewReader { reader in
-                MoveDeckScroll(spacing: DSBubble.gap) {
-                    // **THE THREAD READS DOWN (owner, 2026-12-18: "is it
-                    // clear … they can tap it to make it private?" — no).**
-                    // Shut, the pocket is your private total over the first
-                    // question; answered, the second question is asked and
-                    // the places open under it, as choices.
-                    if shown.isEmpty { pocket }
-                    told(String(localized: "What do you want to make private?"))
-                        .padding(.top, shown.isEmpty ? DS.Space.s3 : 0)
-                    if let token {
-                        // Your answer is the row you tapped, alone: Send's
-                        // own row, and a tap on it brings the list back.
-                        MoveTokenGrid(places: places.compactMap { p in
-                            let mine = p.choices.filter { $0.id == token.id }
-                            return mine.isEmpty ? nil : MoveTokenPlace(id: p.id, title: p.title, choices: mine)
-                        })
-                        .padding(.top, DS.Space.s2)
-                        .accessibilityHint(Text("Choose another token"))
-                        after(token)
-                        if !shown.isEmpty {
-                            told(String(localized: "Where should it go?"))
-                                .padding(.top, DS.Space.s3)
-                            // What the cards' lines answer, over the cards they
-                            // change: under them, it lay past the fold.
-                            topics.padding(.top, DS.Space.s1)
-                            pocket.padding(.top, DS.Space.s1)
-                            if token.rides {
-                                told(String(localized: "The other places take it on Ethereum."))
-                                    .padding(.top, DS.Space.s3)
-                                reply(String(localized: "Move it to Ethereum")) { swap(token) }
-                            }
-                        }
-                    } else if reading && tokens.isEmpty {
-                        DSTypingBubble()
-                    } else if tokens.isEmpty {
-                        told(String(localized: "You don't have anything to make private yet."))
-                    } else {
-                        tokenReplies
+        MoveReceiptDeck(title: Self.title, inTray: true, back: leave, bleed: MovePlaceCards.out, lines: { EmptyView() }, content: {
+            // Nothing here scrolls by itself: the card holds its place
+            // through the answer, as it does from Home to Move.
+            MoveDeckScroll { VStack(alignment: .leading, spacing: DSBubble.gap) {
+                // **THE THREAD READS DOWN (owner, 2026-12-18: "is it
+                // clear … they can tap it to make it private?" — no).**
+                // Answered, the second question is asked and the places
+                // stand under it, as choices.
+                told(String(localized: "What do you want to make private?"))
+                    .frame(minHeight: Self.questionHeight, alignment: .bottom)
+                if let token {
+                    // Your answer is the row you tapped, alone on its
+                    // card, and a tap on it brings the list back.
+                    if let mine = places.lazy.flatMap(\.choices).first(where: { $0.id == token.id }) {
+                        MovePickedCard(choice: mine)
+                            .padding(.top, DS.Space.s2)
+                            .accessibilityHint(Text("Choose another token"))
                     }
-                    Color.clear.frame(height: 1).id("end")
+                    after(token)
+                    if !shown.isEmpty {
+                        told(String(localized: "Where should it go?"))
+                            .padding(.top, DS.Space.s3)
+                        // What the cards' lines answer, over the cards they
+                        // change: under them, it lay past the fold.
+                        topics.padding(.top, DS.Space.s1)
+                        pocket.padding(.top, DS.Space.s1)
+                        if token.rides {
+                            told(String(localized: "The other places take it on Ethereum."))
+                                .padding(.top, DS.Space.s3)
+                            reply(String(localized: "Move it to Ethereum")) { swap(token) }
+                        }
+                    }
+                } else if reading && tokens.isEmpty {
+                    DSTypingBubble()
+                } else if tokens.isEmpty {
+                    told(String(localized: "You don't have anything to make private yet."))
+                } else {
+                    tokenReplies
                 }
-                .onChange(of: chosen) { _, now in
-                    // A new answer asks the cards' first question again.
-                    if now != nil { topic = nil }
-                    withAnimation(reduceMotion ? nil : DS.Motion.standard) { reader.scrollTo("end", anchor: .bottom) }
-                }
+            }
+            .padding(.horizontal, MovePlaceCards.out) }
+            .onChange(of: chosen) { _, now in
+                // A new answer asks the cards' first question again.
+                if now != nil { topic = nil }
             }
         }, word: { EmptyView() })
         .animation(reduceMotion ? nil : ReceiveDeck.open, value: chosen)
         .animation(reduceMotion ? nil : DS.Motion.standard, value: topic)
     }
+
+    /// The question's room over the card, so the card stands where Home's
+    /// first one does, asked and answered (measured against Home). Larger
+    /// type takes more and pushes it down.
+    private static let questionHeight: CGFloat = 124
 
     // MARK: - The pocket
 
@@ -172,7 +171,7 @@ struct MakePrivateChat: View {
 
     /// Your public tokens as answers: Send's list, network first.
     private var tokenReplies: some View {
-        MoveTokenGrid(places: places)
+        MovePlaceCards(places: places, opensFirst: true)
             .padding(.top, DS.Space.s2)
             .transition(arrives)
     }

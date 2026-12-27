@@ -3,7 +3,8 @@
 Built the same day: every Make private door opens the thread (the owner's "Yes, build it").
 Since 2026-12-23 one tap opens a place, the choices stand over the cards, and
 ETH and dollars on Base or Robinhood go straight into Privacy Pools
-(`docs/product.md`, Make private).
+(`docs/product.md`, Make private). The tokens stand on Safe's green card, as
+Send lists them, and the private places come only once one is picked.
 
 ## The job
 

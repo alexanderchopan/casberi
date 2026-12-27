@@ -284,10 +284,11 @@ Make private and Bridge live inside those pages.
   Public pocket (the money it acts on), on a token's page and its long press,
   a reply under Home's balance when public money arrives, and the pockets
   themselves (below). Every receipt it ends in is titled "Make private".
-  The page leads with your Private pocket, shut: its name and total;
-  under it Casberi asks what you want to make private, and your tap on a
+  Casberi asks what you want to make private, and your tap on a
   public token is your answer (the doors that know the token answer it for
-  you). The places that take it rise out of the pocket, each saying under
+  you). The tokens stand on Safe's one green card by network, as Send lists
+  them, your biggest network open: a grey list one tap from Move's cards read
+  as another app. The places that take it stand under the answer, each saying under
   its name what it earns ("Earns nothing", "Earns 2.0% in Aave"). Choices
   right over the cards (Earns, How soon, Cost, Limits, Who you can pay)
   change those lines in place, so the page never grows. Places stand A–Z, nothing is called best, and a figure
