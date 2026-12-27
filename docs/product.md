@@ -419,6 +419,9 @@ Make private and Bridge live inside those pages.
 - **Earn:** lending and staking you can enter and leave from the phone.
   It opens as Move does: what is earning, bare, then each place as a card
   (Tacit, Aave, Olla) in its own colour and opening on its tokens and rates,
+  one behind another as Home's, Private or Public beside its name, the front
+  one saying its rate and what it earned (a head over each left a card alone
+  one short row, which read as a stripe),
   what a year comes to under it, then Deposit and Withdraw as two keys. What
   could earn more is Deposit's list alone, each place's card with its rate.
   Deposit and Withdraw always open on the list of places (2026-12-08):

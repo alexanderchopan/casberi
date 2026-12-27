@@ -1053,7 +1053,14 @@ struct MoveLendSentence<Head: View>: View {
             let here = rows.filter { Self.place($0) == id }
             guard !here.isEmpty else { return nil }
             let usd = here.compactMap(\.usd).reduce(0, +)
-            return (usd, MoveTokenPlace(id: id, title: name, choices: here.map(\.choice), mark: "brand-\(id)", total: Self.whole(usd)))
+            // Its rate and what it has earned: the front card's second line.
+            let rates = here.compactMap(\.rate)
+            let rate = here.count == 1 ? here[0].choice.line : id == "tacit" ? Self.farmSpan(rates) : Self.rateSpan(rates)
+            let earned = here.compactMap(\.earned).reduce(0, +)
+            let said = [rate, earned >= 0.005 ? String(localized: "earned \(LendMove.usd(earned))") : nil].compactMap { $0 }
+            return (usd, MoveTokenPlace(id: id, title: name, rule: said.isEmpty ? nil : said.joined(separator: " · "),
+                                        choices: here.map(\.choice), mark: "brand-\(id)", total: Self.whole(usd),
+                                        fact: id == "tacit" ? String(localized: "Private") : String(localized: "Public")))
         }
         .sorted { $0.0 > $1.0 }.map(\.1)
     }
@@ -1079,6 +1086,8 @@ struct MoveLendSentence<Head: View>: View {
         let year: Double?
         /// Dollars earned above what went in.
         let earned: Double?
+        /// Its rate today, where it has one.
+        var rate: Double? = nil
     }
 
     /// Each position earning: Aave's and Olla's markets with something lent,
@@ -1103,7 +1112,7 @@ struct MoveLendSentence<Head: View>: View {
                                                        // (user, 2026-11-28: "264..." then $2).
                                                        sub: usd.map { MoveSentence.money($0, whole: true) },
                                                        place: m.placeName, line: line) { withdraw(m) },
-                               usd: usd, year: move.yearly(units, in: m), earned: earned))
+                               usd: usd, year: move.yearly(units, in: m), earned: earned, rate: move.rates[key]))
         }
         if let tacit, TacitAccount.shared.connected, let r = TacitAccount.shared.reading, let held = r.privateTAC, held > 0 {
             let price = TacitAccount.shared.tacPrice
@@ -1113,7 +1122,7 @@ struct MoveLendSentence<Head: View>: View {
             out.append(Earning(choice: MoveTokenChoice(id: "earning|tacit", symbol: "TAC", network: String(localized: "Tacit chain"),
                                                        sub: usd.map { MoveSentence.money($0, whole: true) },
                                                        line: AaveLend.rateOnly(apy)) { tacit(.takeBack) },
-                               usd: usd, year: usd.flatMap { u in apy.map { u * $0 } }, earned: earned))
+                               usd: usd, year: usd.flatMap { u in apy.map { u * $0 } }, earned: earned, rate: apy))
         }
         // The Tide Pool's shares earn swap fees, with no rate to say.
         if TacitAccount.shared.connected {
@@ -1144,7 +1153,7 @@ struct MoveLendSentence<Head: View>: View {
                                                            sub: usd.map { MoveSentence.money($0, whole: true) }, line: line) {
                                        if let farm { farm(position.lpAsset) } else { farmPage = true }
                                    },
-                                   usd: usd, year: usd.flatMap { u in rate.map { u * $0 } }, earned: earned))
+                                   usd: usd, year: usd.flatMap { u in rate.map { u * $0 } }, earned: earned, rate: rate))
             }
         }
         return out.sorted { ($0.usd ?? 0) > ($1.usd ?? 0) }
