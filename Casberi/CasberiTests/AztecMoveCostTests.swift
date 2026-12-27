@@ -33,7 +33,7 @@ struct AztecMoveCostTests {
                        prices: prices, feePerL2Gas: fee, gasPriceWei: nil)
         let cost = try #require(m.cost)
         #expect(cost.parts.first?.words == "Shield")
-        #expect(cost.parts.first?.figure.hasPrefix("0.5") == true)
+        #expect(cost.parts.first?.figure == "$0.50") // in dollars, as every cost is
         #expect(cost.usd > 0.5 && cost.usd < 0.6) // $0.50 + ~$0.04 of gas
     }
 
