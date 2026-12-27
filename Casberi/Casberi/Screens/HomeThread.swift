@@ -127,16 +127,21 @@ enum HomeTapback {
 
 struct HomeTapbackMark: View {
     let tapback: HomeTapback
+    /// The corner it stands on.
+    var corner: UnitPoint = .topTrailing
+    @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
-        Image(systemName: tapback.glyph)
+        // Every glyph takes the check's width: a narrow "!" drew a small disc.
+        Image(systemName: HomeTapback.clear.glyph).hidden()
+            .overlay { Image(systemName: tapback.glyph).foregroundStyle(tapback.ink) }
             .dsGlyph(.caption, weight: .bold)
-            .foregroundStyle(tapback.ink)
-            // Grown with very large text, it covered the bubble's first letter.
-            .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .padding(DS.Space.s1 + DS.Space.hair)
             .background(DSBubble.lifted, in: Circle())
             // A rim of the page, so it stands off the bubble's own grey.
             .background(Circle().fill(DS.page).padding(-DS.Space.hair))
+            // At accessibility sizes the glyph more than doubles and covered
+            // the bubble's first letter; it keeps to its corner.
+            .scaleEffect(typeSize.isAccessibilitySize ? 0.6 : 1, anchor: corner)
             .transition(.scale(scale: 0.4, anchor: .bottom).combined(with: .opacity))
             .accessibilityHidden(true)
     }
@@ -201,7 +206,7 @@ struct HomeDayBubble: View {
             .cardGrowSource(spot)
             // On your side a reaction stands on the near corner.
             .overlay(alignment: .topLeading) {
-                if let day { HomeTapbackMark(tapback: day.cameIn ? .cameIn : .wentOut).offset(x: -DS.Space.s2, y: -DS.Space.s2) }
+                if let day { HomeTapbackMark(tapback: day.cameIn ? .cameIn : .wentOut, corner: .topLeading).offset(x: -DS.Space.s2, y: -DS.Space.s2) }
             }
             .contentShape(Rectangle())
         }

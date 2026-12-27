@@ -42,6 +42,8 @@ final class SpendingReading {
     private var roundUpsWaiting: Double = 0
     /// What you rounded up this month, in dollars (`RoundUpsLedger.month`).
     private(set) var roundUpsMonth: Double = 0
+    /// Read at least once: before that a zero is not an answer.
+    private(set) var isRead = false
     /// **A PLAN TRACKED BY HAND COUNTS ON ITS RENEWAL DAY:**
     /// one charge per renewal at its price, for an item only you added —
     /// nothing a card charged, which is already in `charges`. The tile's
@@ -133,6 +135,7 @@ final class SpendingReading {
         // What Round-ups holds now, set aside on Aave.
         roundUpsWaiting = RoundUpsPot.dollars(RoundUpsPot.shown)
         readRoundUpsMonth(now: now, calendar: calendar)
+        if !isRead { isRead = true }
         recurringKeys = Self.recurring()
         readPage(now: now, calendar: calendar)
         let roll = WalletCardRoll.compose(

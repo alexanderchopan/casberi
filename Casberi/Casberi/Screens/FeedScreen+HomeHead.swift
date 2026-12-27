@@ -1347,7 +1347,8 @@ extension FeedScreen {
     var homeRoundUpsLine: some View {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         let month = SpendingReading.shared.roundUpsMonth
-        let figure = month < 0.005 ? "$0" : AppleWalletRoom.money(month, "USD")
+        // None until it is read once: a zero before that is no answer.
+        let figure: String? = !SpendingReading.shared.isRead ? nil : month < 0.005 ? "$0" : AppleWalletRoom.money(month, "USD")
         let when = Date.now.formatted(.dateTime.month(.wide))
         // **IT WENT PRIVATE, AND THE ROW SAYS SO (user, 2026-12-15: "i do
         // think it is confusing").** A move emptied the count, and "$0.00 of
@@ -1359,7 +1360,7 @@ extension FeedScreen {
                             figure: saved != nil ? String(localized: "Now private") : mask ?? figure,
                             circled: .some(mask == nil ? saved : nil),
                             said: saved ?? mask.map { "\(WalletSection.roundUps.label), \($0)" }
-                                ?? String(localized: "\(figure) rounded up in \(when)"),
+                                ?? figure.map { String(localized: "\($0) rounded up in \(when)") },
                             token: "USDC", checked: saved != nil) {
             homeAsk(.roundUps)
         }

@@ -147,6 +147,7 @@ struct FeedScreen: View {
     @State var walletDustOpen: Set<String> = []
     /// Whether Home's cards run past the screen on their own (2026-12-19).
     @State private var homeOverflows = false
+    @State private var homeOverReading = false
     /// Home's scroll area has reached the list's height (`listFrame`).
     @State private var homeSeated = false
     @State private var homeListHeight: CGFloat = 0
@@ -1580,7 +1581,17 @@ struct FeedScreen: View {
             let cards = geo.contentSize.height - (floored ? ShellMetrics.floor : 0)
             return cards > geo.containerSize.height - geo.contentInsets.top - geo.contentInsets.bottom + 1
         } action: { _, over in
-            homeOverflows = over
+            homeOverReading = over
+        }
+        // **ONLY A SETTLED ANSWER COUNTS.** The flag draws the floor one pass
+        // before the list reports its new height, so for that pass the page
+        // reads short again: on a Home that just fits (a module opened in a new
+        // account's thread) the two answers chased each other inside one layout
+        // and hung the app. The second reading cancels the first here.
+        .task(id: homeOverReading) {
+            try? await Task.sleep(for: .milliseconds(120))
+            guard !Task.isCancelled, homeOverflows != homeOverReading else { return }
+            homeOverflows = homeOverReading
         }
         // THE DEMO'S BAND IS THE LIST'S TOP MARGIN: at rest the
         // page stands where the title row's inset put it, and a jump to a
