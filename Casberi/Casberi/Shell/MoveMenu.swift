@@ -123,8 +123,8 @@ private struct MoveMenuScreen: View {
 
     private func rise() {
         // **THE CARD TURNS TO PRIVATE (owner, 2026-12-23: "Yes, turn to
-        // Private").** Opened from Public or All, Home's cards turn as a
-        // tap on Private turns it, and Move comes in over that.
+        // Private").** Opened from Public or All, Home turns to
+        // Private at once, and Move comes in over that.
         let fold = HoldingsFold.shared
         if MoveGrow.shared.phase != .shrinking, fold.lens != .privately, !FeedScreen.privatePlaces.isEmpty {
             // In one frame: animated while Move is being built, the balance
