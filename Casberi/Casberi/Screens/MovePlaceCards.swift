@@ -32,11 +32,16 @@ struct MovePlaceCards: View {
         // Under a balance a lone group needs no name: the page says it.
         let named = !headed || (publicly && !privately.isEmpty)
         VStack(spacing: 0) {
-            if !privately.isEmpty {
+            if headed {
+                // One stack by worth, as Home's: under a head each, a card
+                // alone and shut was one short row, a stripe. Its own line
+                // says Private or Public.
+                stack(held)
+            } else if !privately.isEmpty {
                 if named { head(String(localized: "Private")) }
                 stack(privately)
             }
-            if publicly {
+            if !headed, publicly {
                 if named { head(String(localized: "Public")).padding(.top, privately.isEmpty ? 0 : DS.Space.s4) }
                 if !earning.isEmpty { stack(earning) }
                 if whole != nil || !networks.isEmpty {
@@ -70,6 +75,7 @@ struct MovePlaceCards: View {
                 if let band = Self.band(place.id) {
                     HomePlaceCard(band: band, open: open == place.id, last: n == places.count - 1, shades: n > 0) {
                         placeLine(place)
+                        if headed, n == places.count - 1, open != place.id { under(place) }
                     } rows: {
                         tokens(place)
                     }
@@ -99,9 +105,28 @@ struct MovePlaceCards: View {
         .environment(\.colorScheme, .light)
     }
 
+    /// The front card's second line, under its name: what gives it a card's
+    /// height when it lies in front, or alone. The row above says it aloud.
+    @ViewBuilder private func under(_ place: MoveTokenPlace) -> some View {
+        if let rule = place.rule {
+            Text(verbatim: rule)
+                .dsText(.label15).monospacedDigit()
+                .cardInked(DS.textSecondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading, DS.Mark.row + DS.Space.s4)
+                .contentShape(Rectangle())
+                .onTapGesture { toggle(place) }
+                .accessibilityHidden(true)
+        }
+    }
+
+    private func toggle(_ place: MoveTokenPlace) {
+        withAnimation(DS.Motion.standard) { open = open == place.id ? nil : place.id }
+    }
+
     private func placeLine(_ place: MoveTokenPlace) -> some View {
-        HomeHoldingLine(name: place.title ?? "", fact: place.fact, figure: place.total, state: place.act == nil ? open == place.id : nil,
-                        act: place.act ?? { withAnimation(DS.Motion.standard) { open = open == place.id ? nil : place.id } }) {
+        HomeHoldingLine(name: place.title ?? "", fact: place.fact, figure: place.total, spoken: headed ? place.rule : nil, state: place.act == nil ? open == place.id : nil,
+                        act: place.act ?? { toggle(place) }) {
             if let mark = place.mark { DSPlaceMark(mark: mark) }
         }
     }
