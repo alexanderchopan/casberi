@@ -5,8 +5,9 @@ import SwiftUI
 /// them. Only on the way out, so it is seen once a visit and the opening is
 /// quick. What you keep (contacts, notes, settings) is no receipt's, and fades.
 ///
-/// Half a second, and the fall starts while Home is still sliding: at 0.8 it
-/// was a wait, and under 0.4 nobody could tell what fell. Nothing waits on it;
+/// Six tenths of a second, and the fall starts while Home is still sliding: at
+/// 0.8 it was a wait, at 0.5 a touch quick, and under 0.4 nobody could tell
+/// what fell. Nothing waits on it;
 /// Home takes a tap throughout.
 @MainActor
 @Observable
@@ -87,7 +88,7 @@ extension View {
 
 /// The paper, over Home and under the +.
 struct HomeListSlipLayer: View {
-    static let seconds = 0.5
+    static let seconds = 0.6
 
     var body: some View {
         let slip = HomeListSlip.shared
