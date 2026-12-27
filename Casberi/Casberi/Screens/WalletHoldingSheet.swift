@@ -64,6 +64,8 @@ struct WalletHolding: Identifiable, Equatable {
         case starfishMove
         /// Take a Starfish token out to your account (2026-12-16).
         case starfishTakeOut(symbol: String)
+        /// One Starfish token for another, both private.
+        case starfishSwap(symbol: String)
 
         var id: Self { self }
 
@@ -76,7 +78,7 @@ struct WalletHolding: Identifiable, Equatable {
             case .starfishTakeOut: String(localized: "Take out")
             case .starfishMove: String(localized: "Move to Starfish")
             case .privateSend, .railgunSend, .aztecSend, .tacitSend: String(localized: "Send")
-            case .railgunSwap, .poolsSwap: String(localized: "Swap")
+            case .railgunSwap, .poolsSwap, .starfishSwap: String(localized: "Swap")
             }
         }
 
@@ -88,7 +90,7 @@ struct WalletHolding: Identifiable, Equatable {
             case .starfishTakeOut: String(localized: "Take out \(symbol)")
             case .starfishMove: String(localized: "Move \(symbol) to Starfish")
             case .privateSend, .railgunSend, .aztecSend, .tacitSend: String(localized: "Send \(symbol)")
-            case .railgunSwap, .poolsSwap: String(localized: "Swap \(symbol)")
+            case .railgunSwap, .poolsSwap, .starfishSwap: String(localized: "Swap \(symbol)")
             }
         }
 
@@ -99,7 +101,7 @@ struct WalletHolding: Identifiable, Equatable {
             case .lendDeposit, .tideDeposit, .starfishAdd: "plus"
             case .starfishMove: "arrow.right"
             case .privateSend, .railgunSend, .aztecSend, .tacitSend: "arrow.up.right"
-            case .railgunSwap, .poolsSwap: "arrow.left.arrow.right"
+            case .railgunSwap, .poolsSwap, .starfishSwap: "arrow.left.arrow.right"
             }
         }
     }
@@ -167,6 +169,10 @@ extension FeedScreen {
         case .railgunSwap(let contract):
             DSHaptic.selection()
             chrome.moveRailgun = .init(contract: contract, takeBack: false, swap: true)
+            chrome.moveTray = true
+        case .starfishSwap(let symbol):
+            DSHaptic.selection()
+            chrome.moveStarfishSwap = symbol
             chrome.moveTray = true
         case .poolsSwap(let symbol):
             DSHaptic.selection()

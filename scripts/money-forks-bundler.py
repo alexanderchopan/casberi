@@ -85,7 +85,9 @@ def answer(chain, method, params):
         return {"slow": tier, "standard": tier, "fast": tier}
     if method == "eth_estimateUserOperationGas":
         op = params[0]
-        call = 1_500_000
+        # An account not made yet can't be estimated. A Privacy Pools deposit is the
+        # dearest first move, and takes more as its pool grows.
+        call = 4_000_000
         if not op.get("factory"):
             call = int(rpc(chain, "eth_estimateGas", [{"from": EP, "to": op["sender"], "data": op["callData"]}]), 16) * 13 // 10
         out = {"preVerificationGas": hex(80_000), "verificationGasLimit": hex(2_500_000 if op.get("factory") else 900_000),

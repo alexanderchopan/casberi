@@ -112,7 +112,8 @@ enum SimpleFINLogos {
     /// The demo's one bank connection (`DemoSeedAll`'s SimpleFIN rows,
     /// `WalletCash.demoHeld`).
     static let demoConnID = "demo"
-    /// Chase Mobile's App Store icon, bundled once.
+    /// Chase Mobile's App Store icon, bundled once, its glass rim painted flat
+    /// so the blue runs to the edge of a circle.
     static let demoBankMark = "brand-chase"
 
     /// Smaller than this draws as a smear at a row's size.
@@ -154,6 +155,31 @@ enum SimpleFINLogos {
               let image = UIImage(data: data) else { return nil }
         memory[connID] = image
         return image
+    }
+
+    /// The icon's own ground (`SimpleFINShape.iconGround`), or nil when it
+    /// needs white behind it. Draws the icon once: call it from a `.task`.
+    static func ground(of image: UIImage) -> UIColor? {
+        guard let cg = image.cgImage, cg.width > 0, cg.height > 0 else { return nil }
+        let w = cg.width, h = cg.height
+        var pixels = [UInt8](repeating: 0, count: w * h * 4)
+        let drawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
+            guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+                  let context = CGContext(data: buffer.baseAddress, width: w, height: h,
+                                          bitsPerComponent: 8, bytesPerRow: w * 4, space: space,
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+            else { return false }
+            context.draw(cg, in: CGRect(x: 0, y: 0, width: w, height: h))
+            return true
+        }
+        guard drawn else { return nil }
+        let sides = [(w / 2, 0), (w / 2, h - 1), (0, h / 2), (w - 1, h / 2)].map { x, y in
+            Array(pixels[(y * w + x) * 4..<(y * w + x) * 4 + 4])
+        }
+        return SimpleFINShape.iconGround(sides: sides).map {
+            UIColor(red: CGFloat($0[0]) / 255, green: CGFloat($0[1]) / 255,
+                    blue: CGFloat($0[2]) / 255, alpha: 1)
+        }
     }
 
     static func fetchMissing(_ connections: [SimpleFINShape.Connection]) async {

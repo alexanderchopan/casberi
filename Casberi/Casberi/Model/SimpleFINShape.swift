@@ -285,6 +285,22 @@ enum SimpleFINShape {
             .compactMap { URL(string: "https://\(host)/\($0)") }
     }
 
+    /// The colour a bank's icon stands on, from the RGBA at the middle of its
+    /// four sides, or nil when it brings none and needs white behind it. Three
+    /// sides solid and alike are enough: Amex's letters run off its fourth. A
+    /// see-through side is a cut-out shape (US Bank's shield), and a white one
+    /// needs the inset white already gives it.
+    static func iconGround(sides: [[UInt8]]) -> [UInt8]? {
+        let solid = sides.filter { $0.count == 4 && $0[3] >= 250 }
+        for side in solid {
+            let alike = solid.filter { other in
+                (0..<3).allSatisfy { abs(Int(other[$0]) - Int(side[$0])) <= 12 }
+            }
+            if alike.count >= 3 { return side[0..<3].allSatisfy { $0 >= 240 } ? nil : side }
+        }
+        return nil
+    }
+
     /// The name a row goes by: the payee, else the bank's own description.
     static func label(_ t: Transaction) -> String {
         t.payee ?? t.description ?? String(localized: "Bank transaction")

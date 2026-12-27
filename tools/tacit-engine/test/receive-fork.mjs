@@ -51,6 +51,16 @@ const send = async (from, to, data, value = 0n) => {
   }
   throw new Error('nothing was mined');
 };
+// The copy stands up to an hour behind Ethereum, and Starfish may have landed a
+// block since: Tacit's height is cut to the last one the copy holds, or the
+// wallet rightly refuses a block its Ethereum has no record of.
+const CORE = '0x000000000000001a8f86d612db457d7c0252a282';
+const PUBLISHED = '0x48e8ae899223da1e5ce9475cb52ee864ebe68cc2f92e86ed0c97fe7af17be6e4';
+const heightHere = async () => {
+  const top = Number(await rpc('eth_blockNumber'));
+  const logs = await rpc('eth_getLogs', [{ address: CORE, topics: [PUBLISHED], fromBlock: hex(top - 9000), toBlock: hex(top) }]);
+  return logs.length ? Math.max(...logs.map((l) => Number(l.topics[1]))) : null;
+};
 globalThis.fetch = async (url, init) => {
   const u = String(url?.url ?? url), body = typeof init?.body === 'string' ? init.body : '';
   if (u.endsWith('.wasm')) return new Response(wasm, { headers: { 'content-type': 'application/wasm' } });
@@ -61,7 +71,15 @@ globalThis.fetch = async (url, init) => {
     return Response.json({ state: landed.status === '0x1' ? 'mined' : 'reverted', txHash: landed.transactionHash });
   }
   if ((init?.method ?? 'GET') !== 'GET') throw new Error('this test posts nothing to ' + new URL(u).host);
-  const r = await real(url, init);
+  // A read Tacit's server drops is asked again: its hiccup is not this test's answer.
+  let r = await real(url, init).catch(() => null);
+  for (let i = 0; i < 4 && (!r || r.status >= 500); i++) { await new Promise((ok) => setTimeout(ok, 3000)); r = await real(url, init).catch(() => null); }
+  if (!r) throw new Error(`${new URL(u).host} did not answer`);
+  if (/\/v2-beta\/state(\?|$)/.test(u) && r.ok) {
+    const j = await r.json(), here = await heightHere();
+    if (here != null && Number(j.height) > here) j.height = here;
+    return Response.json(j);
+  }
   if (u.includes('/starfish-move/quote')) { const j = await r.clone().json(); if (j.relay) relay = j.relay.toLowerCase(); }
   return r;
 };

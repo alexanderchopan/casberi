@@ -390,14 +390,14 @@
       "sha256": "bace8f03211df81faef8cd1bb228cd289914e461715ed704c7d3c9d8b45cb51f"
     },
     "vendor/dapp/starfish/wallet/starfish-v2-wallet.js": {
+      "commit": "34fe06b8b967b101cdbb4ade9ee92cbf72eeb663",
       "from": "dapp/starfish/wallet/starfish-v2-wallet.js",
-      "commit": "a431b882ebe224dbf7eb58ba3645311837c150c5",
-      "sha256": "d7ae574328c86c0335ebf0a2c04a0d159193471f01a1a0192eb1cca5077c0660"
+      "sha256": "767f980bd729315ee3bf7832e5afd328b4d3ce850b8cb7b3e200287de7a06046"
     },
     "vendor/dapp/starfish/wallet/starfish-v2.js": {
+      "commit": "34fe06b8b967b101cdbb4ade9ee92cbf72eeb663",
       "from": "dapp/starfish/wallet/starfish-v2.js",
-      "commit": "a431b882ebe224dbf7eb58ba3645311837c150c5",
-      "sha256": "7c5934dd7809ffb1cca89174de004b01f9fda33640a5e27a30cea5ca1b821250"
+      "sha256": "692ad3063157c3591c01749308335d98516e69ab471d8b9b8e17c7cf57349ff3"
     },
     "vendor/dapp/starfish/wallet/tacit_wallet_v2.js": {
       "commit": "9514af06de11ade42ef321825e5546301e54e72d",
@@ -487,9 +487,9 @@
       "sha256": "bf53dd5be519b707c8575af156361f21d8c31b7ce4a67ad0dbbd9a235af3e594"
     },
     "vendor/dapp/starfish/wallet/move.js": {
-      "commit": "2d66bb36763508a73da10413fe49ffb1c5af39d0",
+      "commit": "34fe06b8b967b101cdbb4ade9ee92cbf72eeb663",
       "from": "dapp/starfish/wallet/move.js",
-      "sha256": "06c8a1d55c1e85d06b19e1304bece56449784986e56e65da2ab45827610c54e6"
+      "sha256": "6809988ff3452b38a50e4d10eaccdc680ec72680ef03d18c464986bf9831f59b"
     },
     "vendor/dapp/starfish/wallet/move-guard.js": {
       "commit": "2d66bb36763508a73da10413fe49ffb1c5af39d0",
@@ -525,7 +525,17 @@
     "vendor/dapp/tracked-notes.js": {
       "from": "dapp/tracked-notes.js",
       "sha256": "449fe28b3e8cfb14835c09463db56f9ad5506389060a7a2737f5075f4097f92c"
+    },
+    "vendor/dapp/starfish/wallet/swap.js": {
+      "commit": "34fe06b8b967b101cdbb4ade9ee92cbf72eeb663",
+      "from": "dapp/starfish/wallet/swap.js",
+      "sha256": "3a9ae2beab1b66fbcee324004aa1e423e67042145cb56558f0b2fa7eac354da7"
+    },
+    "vendor/dapp/starfish/wallet/box-complete.js": {
+      "commit": "34fe06b8b967b101cdbb4ade9ee92cbf72eeb663",
+      "from": "dapp/starfish/wallet/box-complete.js",
+      "sha256": "5a5626cb3a4bfe3e8bd77281a875a180f3b1ee28ab6d96b0f5795ecfecf7cb25"
     }
   },
-  "note": "Tacit builds this one file from dapp/evm-pool-wallet.js with build/build-evm-pool-wallet.mjs; it carries Poseidon and snarkjs 0.7.6 (in its prove worker, which the read-only engine never starts). build.mjs refuses a vendor file whose hash is not the one above. The files under vendor/dapp/ are Tacit's chain wallet and what it imports, at the same commit, kept at their own relative paths so their imports resolve: the engine uses its key derivation and its note scan only, and calls nothing in it that spends. Fourteen files name their own commit, efd8682, newer than the pin: the chain wallet and client and the DeFi pool's file, taken for their privacy and fee fixes, and what the pool's file now imports. The engine hands the pool its own fetch (`ownFetch`), so Tacit's private route in those files is never asked: every read still leaves through the engine's one door. The files under vendor/dapp/starfish/wallet/ are Tacit's wallet for Starfish, its second chain, at their own commit 9514af0, and starfish-v2.js and starfish-v2-wallet.js at 2d66bb3 (2026-12-17: TAC paid for with ETH, DAI by an exact approval). src/starfish.js hands the wallet Casberi's account as owner and a sendTx that returns each transaction to Swift, which checks and sends it. move.js and move-guard.js (2d66bb3) are Tacit's move of TAC from its first chain into Starfish: src/starfish.js hands them its own reads and fetch (`moveFetch`), so their private-route import is a shim (src/move-route.js) that refuses. On 2026-12-23 starfish-v2.js, starfish-v2-wallet.js and activity.js moved to a431b88 for combining notes (`combine`), and exodus-local.js came with them as an import; the wasm is unchanged. Of the new code the engine calls `combine` alone. Since the update to 5604439 one file stands apart: vendor/dapp/farm/zap.js is no longer in Tacit's tree, and stays as it was at a1342ad (the farm join reads it)."
+  "note": "Tacit builds this one file from dapp/evm-pool-wallet.js with build/build-evm-pool-wallet.mjs; it carries Poseidon and snarkjs 0.7.6 (in its prove worker, which the read-only engine never starts). build.mjs refuses a vendor file whose hash is not the one above. The files under vendor/dapp/ are Tacit's chain wallet and what it imports, at the same commit, kept at their own relative paths so their imports resolve: the engine uses its key derivation and its note scan only, and calls nothing in it that spends. Fourteen files name their own commit, efd8682, newer than the pin: the chain wallet and client and the DeFi pool's file, taken for their privacy and fee fixes, and what the pool's file now imports. The engine hands the pool its own fetch (`ownFetch`), so Tacit's private route in those files is never asked: every read still leaves through the engine's one door. The files under vendor/dapp/starfish/wallet/ are Tacit's wallet for Starfish, its second chain, at their own commit 9514af0, and starfish-v2.js and starfish-v2-wallet.js at 2d66bb3 (2026-12-17: TAC paid for with ETH, DAI by an exact approval). src/starfish.js hands the wallet Casberi's account as owner and a sendTx that returns each transaction to Swift, which checks and sends it. move.js and move-guard.js (2d66bb3) are Tacit's move of TAC from its first chain into Starfish: src/starfish.js hands them its own reads and fetch (`moveFetch`), so their private-route import is a shim (src/move-route.js) that refuses. On 2026-12-23 starfish-v2.js, starfish-v2-wallet.js and activity.js moved to a431b88 for combining notes (`combine`), and exodus-local.js came with them as an import; the wasm is unchanged. Of the new code the engine calls `combine` alone. On 2026-12-27 the wallet, starfish-v2.js and move.js moved to 34fe06b for private swaps, with swap.js and box-complete.js: the engine calls `swapPrivate`, `swapRecover`, `swapScan`, `swapStatus` and `swapSeal`, and swap.js for the relay alone (test/swap-fork.mjs). Since the update to 5604439 one file stands apart: vendor/dapp/farm/zap.js is no longer in Tacit's tree, and stays as it was at a1342ad (the farm join reads it)."
 }
