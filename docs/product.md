@@ -909,9 +909,11 @@ signed by this phone's key with a recovery key and an optional co-signer.
 - Anyone with no account gets one, following or adding wallets included
 - **First run:** the cover plays the reel itself (2026-12-22, owner, of the
   story drawn in the app: "terrible", "i wanted it to be like the social reel";
-  English only, his call), cut for the app to eight seconds with no sound (2026-12-23): "Casberi Wallet
+  English only, his call), cut for the app to twelve seconds with no sound, in three beats: "Casberi Wallet
   links accounts, shows balances and moves money privately." over the money-app
-  bubbles, Home, then Make private. Under Reduce Motion or a demo it is the
+  bubbles, then Home, then the private accounts, a send to Privacy Pools and the
+  moves (it ended on that send, eight seconds in, until the owner ruled the
+  ending "doesn't show much"). Under Reduce Motion or a demo it is the
   still cover: "Keep it moving privately." over the bubbles, each with a line
   from its app, then Home's "Make private" line. It lifts by
   itself, or on a tap, into one thread (2026-12-21, it was two pages of
