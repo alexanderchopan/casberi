@@ -52,3 +52,7 @@ Verbatim. CLAUDE.md now carries a one-line index entry for each, pointing here.
 - RULING (owner): every section fits the screen. On a wide window each one is exactly one screen tall, its type, icons and rows sized by the window's height (`svh`) as well as its width; Moves through and Sends to are a screen of their own. Check 1280×640, 1390×712, 1440×900 and 1920×1080 after changing one, with the receipt showing.
 - Set the film column's width outright. Safari otherwise reserves the video's own width and squeezes the headline, which Chrome does not show.
 - The film is `videos/story-81-quiet.mp4`, rendered from `mockups/reel-styles/social/film-v81-quiet.html` (local only).
+
+## The wordmark (2026-12-27)
+
+- RULING (owner): the tentacle cursive wordmark heads every page and closes the home page at full width, in place of the big arm. Pink on black with its suckers at both sizes. The rules and the source are in `docs/brand.md` section 5.

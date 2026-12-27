@@ -33,7 +33,7 @@ is in git history.)
 
 One octopus arm, curled into a lowercase c, leaning −9°. Pink on black, its
 suckers punched through in the ground colour. It replaced the leaning octopus
-(below, now the illustration) as the in-app mark and the wordmark's c, and was
+(below, now the illustration) as the in-app mark, and was
 the app icon until 2026-11-05.
 
 **The app icon is its own drawing since 2026-11-05: a cursive C.**
@@ -63,11 +63,10 @@ a monogram and a creature at once, and a mostly empty round shape holds at
   `Color.adaptive(dark:light:)` for exactly this.
 
 **Size behaviour.** The full cut down to 16pt (`CasberiMark.smallCutBelow`, the
-octopus's evidence: punched detail at @3x holds), the clean cut under it. The
-wordmark's c is always the clean cut.
+octopus's evidence: punched detail at @3x holds), the clean cut under it.
 
 Sources: `design/app-icon/tentacle.py` writes `casberi-mark.svg`,
-`casberi-mark-small.svg`, `casberi-wordmark-c.svg` and the dark and tinted icon
+`casberi-mark-small.svg`, `casberi-wordmark-c.svg` (the old wordmark's c) and the dark and tinted icon
 PNGs. In-app the same geometry is `Casberi/Casberi/Design/CasberiMark.swift`, a
 line-for-line port.
 
@@ -168,35 +167,34 @@ Export square at 1024 — iOS masks its own corners.
 
 ## 5. The wordmark
 
-**The arm as the c, then "asberi" in Figtree SemiBold (600), lowercase,
-letter-spacing −0.01em**. The c is the mark's clean cut, its box
-0.56 of the type's size, dropped 0.035em under the baseline as a round letter
-overshoots. No suckers in the wordmark: at the header's 19px the c is ten pixels
-tall, and the letters beside it are solid.
+**"Casberi" in one line of cursive, every letter an octopus arm.** The arm is
+the C, its exit stroke runs on into the a, and the word ends in a short flick.
+One ink, `#FA2D48` on black (black on pink for a poster). Suckers are rings
+punched through to the ground, along every arm, at every size: without them it
+is a nice script and not ours. The i's dot is an open ring, a sucker that is
+also a bubble. Motifs come from the octopus and the water, nothing else.
 
-Reasoning, in order:
+Why it replaced the Figtree word (2026-12-27): the app icon's C already ran off
+its tile into an "a" nobody saw, and this finishes the word. The Figtree word
+said nothing about the animal the rest of the brand is made of.
 
-1. **It is a marketing asset, not a product one.** Website header (~19px), hero,
-   App Store, social. The app draws none now; the name under the Home
-   Screen icon is drawn by iOS. So it is judged small,
-   because that is where it lives.
-2. **The mark carries the personality; the word carries the clarity.** A
-   characterful custom wordmark beside a characterful creature makes them
-   compete. Bespoke letterforms were drawn and rejected as over-built.
-3. **The name is invented.** Nobody knows how it is spelled and people have to
-   type it into a search box. Legibility matters more here than for a real word.
-4. **§8 already bans decorative type in the product.** A loud wordmark would do
-   in marketing exactly what the UI forbids.
+What it costs, and how it is held:
 
-Weight 600 because Regular reads thinner than the mark's stroke-8 arms and Bold
-overtakes them; SemiBold matches optically.
+1. **The name is invented**, and people type it into a search box. So wherever
+   someone has to read or spell it, it stays plain text: page titles, the line
+   under the headline, the App Store, the name under the icon.
+2. **It is loud, so it appears large once.** On casberi.app it is 150px wide in
+   each page's header and at full width at the foot of the home page. Never
+   beside the headline or the big arm: two giant Cs compete.
+3. **It is a marketing asset.** The product draws no wordmark, and the ban on
+   decorative type there stands.
 
-Figtree is SIL OFL, which permits logo and trademark use. On the website it is
-embedded in `styles.css` as a base64 `@font-face` — self-contained, per the
-no-remote-assets rule.
+Source: `design/arcade-logo/modern/make.py` draws it and writes every file
+beside it. The site serves `website/icons/casberi-wordmark-20261227.svg`, a
+copy of `casberi-wordmark-web.svg`; give a changed one a new date in its name.
 
-Apple's SF licence restricts using SF in a logo, which is why "just use the
-system font" was never available for the real wordmark.
+Figtree is still the face for headlines and text (SIL OFL). Apple's SF licence
+restricts using SF in a logo.
 
 ---
 
@@ -240,8 +238,5 @@ Each looks reasonable until it is drawn.
 
 ## 8. Open
 
-- Outline the wordmark to SVG for the marketing lockups (`fontTools` is not
-  installed on this machine; until then the website sets it live in the embedded
-  face, with `casberi-wordmark-c.svg` as the c).
 - The arm icon is shared by iOS and Mac: it ships on each platform with
   that platform's next build.
