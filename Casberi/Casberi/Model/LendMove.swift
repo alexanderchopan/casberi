@@ -555,6 +555,7 @@ final class LendMove {
         var heard = Set(found.filter { $0.lent != nil }.map(\.key))
         if ollaAnswered, let olla = AaveLend.olla { heard.insert(Self.key(olla)) }
         noteBases(account: account, heard: heard)
+        Earned.shared.note(lend: self)
     }
 
     private typealias Read = (key: String, held: String?, lent: String?, rate: Double?, aToken: String?)

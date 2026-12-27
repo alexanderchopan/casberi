@@ -1051,6 +1051,7 @@ final class TacitAccount {
         if let data = try? JSONEncoder().encode(new) {
             UserDefaults.standard.set(data, forKey: Self.readingKey)
         }
+        Earned.shared.note()
     }
 
     private static func eth(_ hex: String) -> Double? {

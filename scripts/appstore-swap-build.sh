@@ -149,9 +149,12 @@ if [ -z "$STRANDED_SUB" ] && [ "$UNSUBMITTED" = "0" ]; then
   [ "$BUILD_STATE" = "VALID" ] || { echo "✗ build $BUILD is $BUILD_STATE, not VALID — wait for processing"; exit 1; }
 
   # ── 3 · the open review submission, which blocks the swap ─────────────────
+  # The one holding THIS version. More than one can be open at once (store art
+  # waits in a submission of its own), and taking the first cancelled whichever
+  # Apple listed first.
   SUB_ID="$(curl -fsS -H "Authorization: Bearer $T" \
-    "$API/apps/$APP_ID/reviewSubmissions?filter%5Bplatform%5D=$PLATFORM&filter%5Bstate%5D=WAITING_FOR_REVIEW,IN_REVIEW,UNRESOLVED_ISSUES,READY_FOR_REVIEW&limit=1" \
-    | jq_ "d=json.load(sys.stdin).get('data',[]); print(d[0]['id'] if d else '')")"
+    "$API/apps/$APP_ID/reviewSubmissions?filter%5Bplatform%5D=$PLATFORM&filter%5Bstate%5D=WAITING_FOR_REVIEW,IN_REVIEW,UNRESOLVED_ISSUES,READY_FOR_REVIEW&limit=50&include=appStoreVersionForReview" \
+    | jq_ "d=json.load(sys.stdin).get('data',[]); print(next((x['id'] for x in d if ((x.get('relationships',{}).get('appStoreVersionForReview',{}).get('data')) or {}).get('id')=='$VER_ID'),''))")"
   if [ -n "$SUB_ID" ]; then
     echo "open sub  $SUB_ID — will be CANCELLED (this gives up the queue position)"
   else

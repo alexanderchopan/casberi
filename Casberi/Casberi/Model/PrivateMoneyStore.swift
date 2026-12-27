@@ -148,7 +148,7 @@ final class PrivateMoneyStore {
     /// "1.5% on Aave"; nil where nothing there earns.
     func heldRate(_ row: PrivateMoney.Row) -> String? {
         guard row.kind == .held, let pool = PrivacyNetwork.forChain(row.chainId)?.yield.first(where: { $0.symbol == row.symbol }) else { return nil }
-        let rate = PrivateYield.line(apy: heldAPY(row, pool: pool)) ?? String(localized: "On Aave")
+        let rate = PrivateYield.line(apy: heldAPY(row.symbol, pool: pool)) ?? String(localized: "On Aave")
         return [rate, earnedLine(row)].compactMap { $0 }.joined(separator: " · ")
     }
 
@@ -187,12 +187,28 @@ final class PrivateMoneyStore {
     /// Past this the figure is not shown: never a stale figure as live.
     static let earnedFor: TimeInterval = 30 * 60
 
+    /// Each account's answer in whole tokens, for the months (`Earned`):
+    /// only 0xBow's sure ones, as `PrivateEarned.figure` shows them.
+    var earnedSoFar: [(account: String, symbol: String, amount: Double, price: Double, at: Date)] {
+        notes.reduce(into: [String: (Int, String, String)]()) { out, n in
+            let account = n.root ?? PrivateRoot.legacy
+            if n.status == .approved { out["\(account)|\(n.chainId)|\(n.symbol)"] = (n.chainId, n.symbol, account) }
+        }.values.compactMap { chainId, symbol, account in
+            guard let pool = PrivacyNetwork.forChain(chainId)?.yield.first(where: { $0.symbol == symbol }),
+                  let price = shownPrices[symbol.lowercased()], let at = earnedAt[account],
+                  let answer = earned[account]?[pool.share.lowercased()],
+                  let amount = PrivateEarned.amount(answer, decimals: pool.underlyingDecimals) else { return nil }
+            return (account, "\(chainId)|\(symbol)", amount, price, at)
+        }
+    }
+
     func recordEarned(_ answer: PrivacyEngineWire.Earned, root: String?) {
         let account = root ?? PrivateRoot.legacy
         earned[account] = Dictionary(answer.pools.map {
             ($0.share.lowercased(), PrivateEarned.Reading(status: $0.status, earned: $0.earned, bound: $0.bound, reason: $0.reason))
         }, uniquingKeysWith: { a, _ in a })
         earnedAt[account] = .now
+        Earned.shared.note()
         for p in answer.pools where p.status != "ok" {
             #if DEBUG
             NSLog("privateMoney| earned | %@… | unavailable | %@", String(p.share.prefix(8)), p.reason ?? "-")
@@ -216,9 +232,21 @@ final class PrivateMoneyStore {
         }
     }
 
+    /// The rate each token you hold here earns at, for Earned's line.
+    var heldRates: [Double] {
+        // The demo holds these two, and keeps no notes for them.
+        if DemoMode.isActive { return PrivacyNetwork.ethereum.yield.filter { $0.symbol != "USDT" }.compactMap { heldAPY($0.symbol, pool: $0) } }
+        return Set(notes.filter { $0.status == .approved }.map { "\($0.chainId)|\($0.symbol)" }).compactMap { key in
+            let at = key.split(separator: "|").map(String.init)
+            guard at.count == 2, let chain = Int(at[0]),
+                  let pool = PrivacyNetwork.forChain(chain)?.yield.first(where: { $0.symbol == at[1] }) else { return nil }
+            return heldAPY(at[1], pool: pool)
+        }
+    }
+
     /// The demo reads nothing: its rates are Lend's demo rates on Ethereum.
-    private func heldAPY(_ row: PrivateMoney.Row, pool: PrivacyNetwork.YieldPool) -> Double? {
-        DemoMode.isActive ? (row.symbol == "ETH" ? 0.0145 : 0.0379) : apys[pool.share.lowercased()]
+    private func heldAPY(_ symbol: String, pool: PrivacyNetwork.YieldPool) -> Double? {
+        DemoMode.isActive ? (symbol == "ETH" ? 0.0145 : 0.0379) : apys[pool.share.lowercased()]
     }
 
     /// Ethereum's ETH rate, for Move's line: "1.0% on Aave", or nil.

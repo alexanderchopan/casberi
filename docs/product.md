@@ -135,7 +135,7 @@ and a new rule lands with its check in the same commit.
 ### Home
 One scroll and the only root.
 - **The order:** your money, a move under way, Needs you, the "Make private" ask,
-  the month's statement, then the bubbles. At rest it is one screen (owner,
+  the month's statement, what you earned (from a dollar), then the bubbles. At rest it is one screen (owner,
   2026-12-21); it scrolls only for a notice or a list you open. + and Move float
   at its foot, left and right.
 - **Your money leads, with no plate round it:** All, Public and Private as three
@@ -716,6 +716,19 @@ Pages behind Home, each with the back disc at its foot, in the +'s seat, and the
   transactions.
   One account: the row goes straight there. Setting accounts up is the
   catalogue's (the +'s Linked accounts), which shows no balances.
+- **Earned:** what your money made this month: interest, rewards and fees, in
+  dollars at the price when each was read, never what a price did (a gain or
+  an average cost would be a guess). It is a page of Statement's: the month,
+  a bar a month up to six, each place and what it made (Tacit with its farms
+  and Starfish, Privacy Pools, Aave, Olla), then "Earn more". Statement's line
+  to it stands in its own bubble, because the lines over it add up to Spent.
+  From a dollar this month Home says it too, one bubble that updates in place.
+  Earn stays where you put money to work; Earned only tells. Each place's own
+  figure is read and the rise since the last reading is counted, on this phone
+  (`EarnedMonths`): a first reading counts for nothing, so the month counting
+  began says "since Dec 26", and a rise too large for the rate is a deposit.
+  The Tide Pool's fees, Uniswap's and Aztec staking rewards say no figure and
+  are left out.
 - **Statement (2026-12-06, was Spending):** the month as a statement. It
   opens on Spent, whole dollars, in one bubble with what came in to your wallets; Places,
   Subscriptions and Fees (only when there are some) answer it on

@@ -1674,6 +1674,7 @@ final class TacitStarfish {
     private func keep(_ new: Reading) {
         kept = new
         if let data = try? JSONEncoder().encode(new) { DefaultsWrite.set(data, forKey: Self.key) }
+        Earned.shared.note()
     }
 
     #if DEBUG

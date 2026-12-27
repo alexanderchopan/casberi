@@ -897,6 +897,7 @@ struct AccountDetailSheet: View {
         for url in voice { try? FileManager.default.removeItem(at: url) }
         // Recently Deleted's archive is the store's too.
         NoteTrash.shared.eraseAll()
+        Earned.shared.forget()
         ThemeStore.shared.backgroundPhoto = nil
         ProfileStore.shared.avatar = nil
         ProfileStore.shared.name = nil

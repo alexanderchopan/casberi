@@ -60,7 +60,8 @@ extension FeedScreen {
                     .frame(height: StatementMonthBars.height)
                 }
             }
-            DSReplyDoors(doors: [
+            let spentNothing = page.places.isEmpty && page.subscriptions.isEmpty && page.fees.isEmpty
+            if !spentNothing { DSReplyDoors(doors: [
                 statementDoor(WalletSection.placesLabel(alone: page.subscriptions.isEmpty),
                               mask ?? Self.statementMoney(page.rest), page.places.isEmpty ? nil : .places),
                 // What charged in the window, not a month's worth: the
@@ -71,7 +72,13 @@ extension FeedScreen {
                 page.feesTotal > 0 || !page.fees.isEmpty
                     ? statementDoor(WalletSection.fees.label, mask ?? Self.statementMoney(page.feesTotal),
                                     page.fees.isEmpty ? nil : .fees) : nil,
-            ].compactMap { $0 }, fill: DSBubble.step)
+            ].compactMap { $0 }, fill: DSBubble.step) }
+            // On its own: the lines over it add up to Spent, and this is not
+            // spending.
+            if let earned = statementEarned {
+                DSReplyDoors(doors: [statementDoor(WalletSection.earned.label, mask ?? AppleWalletRoom.money(earned, "USD"), .earned)],
+                             fill: DSBubble.step)
+            }
         }
         .dsOpeningEdge()
         .id(reading.month)
@@ -487,7 +494,9 @@ struct StatementMonthBars: View {
     /// A past month's bar opens it.
     /// Hide balances: the bars stand, their sums do not.
     var mask: String? = nil
-    var onOpen: (Spending.Month) -> Void = { _ in }
+    /// Nil where a month opens nothing: its bar is no button.
+    var onOpen: ((Spending.Month) -> Void)? = { _ in }
+    var said: Text = Text("Spent each month")
     @Environment(\.dynamicTypeSize) private var typeSize
     static let height: CGFloat = DSRoomChassis.figureHeight + 84
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -528,12 +537,15 @@ struct StatementMonthBars: View {
                 .frame(maxWidth: .infinity)
                 .contentShape(Rectangle())
                 Group {
-                    if last {
+                    if last || onOpen == nil {
                         column
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(Text(verbatim: month.start.formatted(.dateTime.month(.wide))))
+                            .accessibilityValue(Text(verbatim: mask ?? FeedScreen.statementMoney(month.usd)))
                     } else {
                         Button {
                             DSHaptic.selection()
-                            onOpen(month)
+                            onOpen?(month)
                         } label: { column }
                         .buttonStyle(PressSpring())
                         .accessibilityLabel(Text(verbatim: month.start.formatted(.dateTime.month(.wide))))
@@ -544,7 +556,7 @@ struct StatementMonthBars: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text("Spent each month"))
+        .accessibilityLabel(said)
     }
 
     /// The sum's own line over its bar.

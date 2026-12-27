@@ -2847,6 +2847,9 @@ harness "Private money self-test" "send, receive, take back, round-ups, recovery
 # shown only when the SDK answers ok and its bound rounds away. A figure shown
 # when the SDK says unavailable is a number 0xBow refused to stand behind.
 harness "Private earned self-test" "the SDK's figure only, unavailable shows nothing, the bound gates it, 4 mutations" "scripts/private-earned-selftest.sh" "the private earned self-test failed — run scripts/private-earned-selftest.sh"
+# What your money earned by month (Statement's Earned, Home's bubble): the
+# rise between two readings, never a deposit and never a first reading.
+harness "Earned months self-test" "rises only, a deposit is not interest, claims, months shared by days, 8 mutations" "scripts/earned-months-selftest.sh" "the earned months self-test failed — run scripts/earned-months-selftest.sh"
 # Export keys' recovery phrase (2026-12-08): Railgun's 24 words held to
 # BIP-39's own vectors, made from the entropy the wallet is opened with.
 harness "Recovery phrase self-test" "BIP-39's vectors, the wallet's own entropy, the owner asked first, 5 mutations" "scripts/recovery-phrase-selftest.sh" "the recovery phrase self-test failed — run scripts/recovery-phrase-selftest.sh"

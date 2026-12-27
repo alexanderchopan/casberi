@@ -825,6 +825,7 @@ extension FeedScreen {
                 // **EACH LANDS IN ITS TURN (owner, 2026-12-22, on build 1227:
                 // "on home everything loads at once").** The thread arrived
                 // as one view, so the deal was one fade.
+                if places.contains(.earned) { homeEarnedLine.bubbleArrives(5, from: DSBubble.dealt, returns: true) }
                 if places.contains(.following) { homeFollowingLine.bubbleArrives(5, from: DSBubble.dealt, returns: true) }
                 if places.contains(.apps) { homeLinkedBubble(visible).bubbleArrives(6, from: DSBubble.dealt, returns: true) }
                 if places.contains(.watchlist) { homeWatchLine.bubbleArrives(7, from: DSBubble.dealt, returns: true) }
@@ -844,6 +845,7 @@ extension FeedScreen {
     private var homeWidgets: [WalletSection] {
         var out: [WalletSection] = RoundUps.setting.on ? [.roundUps] : []
         out.append(.spending)
+        if Earned.shared.usd() >= Earned.homeFloor { out.append(.earned) }
         // **RISKS IS ALWAYS HERE**, a widget since the doors
         // left the balance (2026-12-17).
         if !walletAccountSlots.allSatisfy(\.id.isEmpty) { out.append(.threats) }
@@ -1025,8 +1027,10 @@ extension FeedScreen {
         }
         out.sort { ($0.usd ?? 0) != ($1.usd ?? 0) ? ($0.usd ?? 0) > ($1.usd ?? 0) : $0.name < $1.name }
         // Send's From reads these same figures (2026-12-05 walk: Base said
-        // $692 there and $848 here), so publish what All draws.
-        if walletOnAll, selectedSeat == nil, selectedWallet == nil {
+        // $692 there and $848 here), so publish what All draws. Not before the
+        // tokens are read: what Aave holds comes first, and a Move page opened
+        // in that second kept it as the whole network ($156 over $692 of tokens).
+        if portfolioShown != nil, walletOnAll, selectedSeat == nil, selectedWallet == nil {
             Self.publicPlaceFigures = Dictionary(out.map { ($0.name, $0.usd ?? 0) }, uniquingKeysWith: +)
         }
         return out
