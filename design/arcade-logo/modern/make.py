@@ -58,7 +58,7 @@ for pts,tip,rate,cups in L:
     d=np.arange(len(q))*.4; d=d if tip in('start','root') else d[::-1]
     if tip: w=soft(np.minimum(w,2.6+d*rate),31)
     S.append((q,w,cups*(6.6 if tip in('start','end') else 10.4)))
-dot=at((OFF['i']+.29,1.47))
+DOT=5.6; dot=at((OFF['i']+.28,1.4))         # as big as the C's biggest suckers, and narrower than the stem
 
 def place(k,cap,gap):                         # evenly spaced in each clear run of arm
     rings=[]
@@ -79,13 +79,11 @@ def place(k,cap,gap):                         # evenly spaced in each clear run 
                 i=s+min(int(np.searchsorted(tot,(j+.5)*tot[-1]/max(m,1))),e-s-1); rings.append((*C[i],R[i]))
     return rings
 rings=place(.235,5.6,9.5)
-sx,sy=dot                                     # the dot is an open ring: a sucker, and a bubble
-st=[(sx+9*math.cos(t),sy+9*math.sin(t)) for t in np.linspace(0,2*np.pi,361)[:-1]]
+IN=.54; RING=(DOT,DOT*IN); HEADER=(7,2.8)      # the i's dot is an open ring, a sucker and a bubble; a header needs it bigger to show
 
 # One outline: fill every stroke on a fine grid, trace its edge, so no strokes overlap in the files.
 G=16; LX,LY=30,62; W,H=int(575*G),int(158*G)
 im=Image.new('L',(W,H)); d=ImageDraw.Draw(im); K=lambda p:(np.asarray(p)-[LX,LY])*G
-d.polygon([*map(tuple,K(st))],fill=255); (a,b),t=K(dot),4.9*G; d.ellipse([a-t,b-t,a+t,b+t],fill=0)
 for q,w,_ in S:
     n=frame(q)[1]; A,B=[K(q+t*n*w[:,None]/2) for t in (1,-1)]
     for k in range(len(q)-1): d.polygon([*map(tuple,(A[k],A[k+1],B[k+1],B[k]))],fill=255)
@@ -112,24 +110,24 @@ def smooth(c,k=33):                           # wipes the grid's steps; corners 
     g=np.hanning(k+2)[1:-1]; g/=g.sum()
     for _ in range(2): c=np.stack([np.convolve(np.pad(c[:,i],k//2,mode='wrap'),g,'valid') for i in (0,1)],1)
     return c[::5]/G+[LX,LY]
-loops=[smooth(c) for c in trace(np.asarray(im)>127) if len(c)>400]
-assert len(loops)==6, 'outline, dot and its hole, and the three closed letters'
+loops=[smooth(c) for c in trace(np.asarray(im)>127) if len(c)>200]
+assert len(loops)==4, 'the outline and three closed letters'
 area=lambda c:np.dot(c[:,0],np.roll(c[:,1],-1))-np.dot(c[:,1],np.roll(c[:,0],-1))
 loops.sort(key=lambda c:-abs(area(c))); sign=np.sign(area(loops[0]))
-P=np.concatenate(loops); x0,y0=P.min(0); x1,y1=P.max(0); IN=.54
+P=np.concatenate(loops); x0,y0=P.min(0); x1,y1=P.max(0)
 print('loops',len(loops),'suckers',len(rings))
-def svg(view,bg,ink=INK,step=1):
+def svg(view,bg,ink=INK,step=1,ring=RING):
     vx,vy,vw,vh=view
     p=''.join('M'+'L'.join(f'{a:.2f} {b:.2f}' for a,b in c[::step])+'Z' for c in loops)
-    p+=''.join(f'M{a-q:.2f} {b:.2f}a{q:.2f} {q:.2f} 0 1 0 {2*q:.2f} 0a{q:.2f} {q:.2f} 0 1 0 {-2*q:.2f} 0Z' for a,b,r in rings for q in (r,r*IN))
+    p+=''.join(f'M{a-q:.2f} {b:.2f}a{q:.2f} {q:.2f} 0 1 0 {2*q:.2f} 0a{q:.2f} {q:.2f} 0 1 0 {-2*q:.2f} 0Z' for a,b,q in [(a,b,q) for a,b,r in rings for q in (r,r*IN)]+[(*dot,q) for q in ring])
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vx:.2f} {vy:.2f} {vw:.2f} {vh:.2f}" width="{vw*4:.0f}" height="{vh*4:.0f}" role="img" aria-label="Casberi">'
      +(f'<rect x="{vx:.2f}" y="{vy:.2f}" width="{vw:.2f}" height="{vh:.2f}" fill="{bg}"/>' if bg else '')
      +f'<path fill="{ink}" fill-rule="evenodd" d="{p}"/></svg>')
 def png(view,W,bg,name,ss=3):
     vx,vy,vw,vh=view; H=round(W*vh/vw); k=W*ss/vw; im=Image.new('L',(W*ss,H*ss)); d=ImageDraw.Draw(im)
     for c in loops: d.polygon([((a-vx)*k,(b-vy)*k) for a,b in c],fill=255 if np.sign(area(c))==sign else 0)
-    for a,b,r in rings:
-        for q,f in ((r,0),(r*IN,255)): d.ellipse([(a-vx-q)*k,(b-vy-q)*k,(a-vx+q)*k,(b-vy+q)*k],fill=f)
+    for a,b,r,F in [(*c,(0,255)) for c in rings]+[(*dot,DOT,(255,0))]:
+        for q,f in zip((r,r*IN),F): d.ellipse([(a-vx-q)*k,(b-vy-q)*k,(a-vx+q)*k,(b-vy+q)*k],fill=f)
     m=im.resize((W,H),Image.BOX); ink=Image.new('RGBA',(W,H),INK)
     if bg: o=Image.new('RGB',(W,H),bg); o.paste(ink.convert('RGB'),(0,0),m)
     else: o=ink; o.putalpha(m)
@@ -139,3 +137,4 @@ w,h=x1-x0,y1-y0; vw=w/.8; vh=vw/2; full=((x0+x1)/2-vw/2,(y0+y1)/2-vh/2,vw,vh); t
 png(full,8192,PINK,'casberi-modern-8k.png',4); png(tight,6000,None,'casberi-modern-transparent.png',4)
 (HERE/'casberi-modern-pink.svg').write_text(svg(tight,None,PINK))
 (HERE/'casberi-wordmark-web.svg').write_text(svg(tight,None,PINK,4))   # the website's: same shape, a quarter of the points
+(HERE/'casberi-wordmark-header.svg').write_text(svg(tight,None,PINK,4,HEADER))

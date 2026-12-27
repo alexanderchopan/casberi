@@ -172,7 +172,8 @@ the C, its exit stroke runs on into the a, and the word ends in a short flick.
 One ink, `#FA2D48` on black (black on pink for a poster). Suckers are rings
 punched through to the ground, along every arm, at every size: without them it
 is a nice script and not ours. The i's dot is an open ring, a sucker that is
-also a bubble. Motifs come from the octopus and the water, nothing else.
+also a bubble: the size of the C's biggest suckers and narrower than the stem.
+The header's cut has a slightly bigger ring, because at 150px it would vanish. Motifs come from the octopus and the water, nothing else.
 
 Why it replaced the Figtree word (2026-12-27): the app icon's C already ran off
 its tile into an "a" nobody saw, and this finishes the word. The Figtree word
@@ -190,8 +191,9 @@ What it costs, and how it is held:
    decorative type there stands.
 
 Source: `design/arcade-logo/modern/make.py` draws it and writes every file
-beside it. The site serves `website/icons/casberi-wordmark-20261227.svg`, a
-copy of `casberi-wordmark-web.svg`; give a changed one a new date in its name.
+beside it. The site serves two copies from `website/icons/`: `casberi-wordmark-…`
+(from `casberi-wordmark-web.svg`) and `casberi-wordmark-header-…`. Give a changed
+one a new date in its name.
 
 Figtree is still the face for headlines and text (SIL OFL). Apple's SF licence
 restricts using SF in a logo.
