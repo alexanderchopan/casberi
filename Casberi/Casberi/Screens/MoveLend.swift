@@ -997,13 +997,25 @@ struct MoveLendSentence<Head: View>: View {
                     }
                     .padding(.top, Self.cardTop)
                 }
-                HStack(spacing: DS.Space.s2) {
-                    MoveKey(word: String(localized: "Deposit"), height: typeSize >= .xLarge ? 56 : 82) { kind(.lend) }
-                    MoveKey(word: String(localized: "Withdraw"), height: typeSize >= .xLarge ? 56 : 82) { kind(.takeBack) }
-                }
+                homeKeys
                 .padding(.bottom, MoveDeck.fade)
             }
         }, word: { EmptyView() })
+    }
+
+    /// Two of Move's four squares, the same size and on the same seats: each
+    /// stretched to half the page was a bar, larger than any key on Move.
+    /// "Withdraw" is wider than a square at Move's size, so both words take a
+    /// tile's. Larger type has no room in a square, and shares the width.
+    private var homeKeys: some View {
+        let large = typeSize >= .xLarge
+        return HStack(spacing: DS.Space.s2) {
+            MoveKey(word: String(localized: "Deposit"), height: large ? 56 : 82, size: large ? .heading24 : .widgetChrome15) { kind(.lend) }
+            MoveKey(word: String(localized: "Withdraw"), height: large ? 56 : 82, size: large ? .heading24 : .widgetChrome15) { kind(.takeBack) }
+            if !large {
+                ForEach(0..<2, id: \.self) { _ in Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
+            }
+        }
     }
 
     /// Past the page's own edge, to where Home's money stands.

@@ -310,12 +310,13 @@ struct MoveMenuCard: View {
 struct MoveKey: View {
     let word: String
     var height: CGFloat = 82
+    var size: DSTextStyle = .heading24
     let act: () -> Void
 
     var body: some View {
         Button(action: act) {
             Text(verbatim: word)
-                .dsText(.heading24)
+                .dsText(size)
                 .foregroundStyle(DS.textPrimary)
                 .lineLimit(1)
                 .fixedSize()
