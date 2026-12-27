@@ -321,13 +321,13 @@ struct HomePairFace: View {
 struct HomeSlipFace: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.s1) {
-            ForEach([1, 0.8, 0.5], id: \.self) { part in
-                Capsule().fill(part == 1 ? DS.textPrimary : DS.textSecondary)
-                    .frame(width: DS.Space.s4 * part, height: DS.Space.hair)
-            }
+            Capsule().fill(DS.textPrimary).frame(width: DS.Space.s4, height: DS.Space.hair)
+            Capsule().fill(DS.textSecondary).frame(width: DS.Space.s4 * 0.8, height: DS.Space.hair)
+            Capsule().fill(DS.textSecondary).frame(width: DS.Space.s4 * 0.5, height: DS.Space.hair)
         }
         .frame(width: DS.Mark.row, height: DS.Mark.row)
         .background(NotePocket.slip, in: RoundedRectangle(cornerRadius: DS.Space.s2, style: .continuous))
+        .accessibilityHidden(true)
     }
 }
 

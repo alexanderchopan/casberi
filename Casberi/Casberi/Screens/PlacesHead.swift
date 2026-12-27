@@ -208,8 +208,8 @@ struct PlacesHead: View {
                     withAnimation(DS.Motion.standard) { showsAll = true }
                 } label: {
                     Text("\(places.count - Self.transactionRows) more").dsText(.label15).foregroundStyle(DS.textSecondary)
-                        .frame(maxWidth: .infinity, minHeight: DS.Hit.min, alignment: .leading)
-                        .contentShape(Rectangle())
+                        .frame(maxWidth: .infinity, minHeight: DSFeed.headHeight + 2 * FeedScreen.rowAir, alignment: .leading)
+                        .contentShape(Rectangle().inset(by: -DS.Space.hair))
                 }
                 .buttonStyle(RowPress())
             }

@@ -95,7 +95,8 @@ extension FeedScreen {
                     Text(verbatim: reply.name).dsText(.body20).foregroundStyle(DS.textPrimary)
                         .lineLimit(1).minimumScaleFactor(0.7)
                         .padding(.horizontal, DS.Space.s3)
-                        .frame(minHeight: DS.Hit.min)
+                        // A finger's height over one line, and it grows with the words.
+                        .padding(.vertical, DS.Space.s3 - DS.Space.hair)
                 }
                 .buttonStyle(PressKey())
                 .accessibilityElement(children: .ignore)
@@ -581,8 +582,8 @@ private struct HomeChatMore<Item: Identifiable, Row: View>: View {
                     withAnimation(DS.Motion.standard) { open = true }
                 } label: {
                     Text("\(items.count - Self.few) more").dsText(.label15).foregroundStyle(DS.textSecondary)
-                        .frame(maxWidth: .infinity, minHeight: DS.Hit.min, alignment: .leading)
-                        .contentShape(Rectangle())
+                        .frame(maxWidth: .infinity, minHeight: DSFeed.headHeight + 2 * FeedScreen.rowAir, alignment: .leading)
+                        .contentShape(Rectangle().inset(by: -DS.Space.hair))
                 }
                 .buttonStyle(RowPress())
                 // Touched at a finger's size, spaced as the words it is.
