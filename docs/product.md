@@ -150,7 +150,7 @@ One scroll and the only root.
   After your own send or swap lands it is read again at 30 and 150 seconds.
 - **What you hold is on Home; there is no Holdings page.**
   - All: your biggest tokens, a card each in its token's colour, then "8 more",
-    one darker grey card, shut or open, that opens into rows. Linked leads (by the app's own name
+    one dark grey card, shut or open, that opens into rows. Linked leads (by the app's own name
     when one app holds it all) while it is one of the biggest; smaller, "8 more"
     counts it. The rows add up to the balance.
   - Private and Public: their places (Tacit, Privacy Pools, Railgun, Aztec;
@@ -264,22 +264,24 @@ detail small under it.
   Notes. Backup stays in Settings.
 - **Settings is a row at the foot of Home's list,** and opens in the chat as
   the others do: one thing, not a page of its own.
-- **Money is not in Add something:** it comes in through Move.
+- **Money is not in Add something:** it comes in through Buy and Receive. The row
+  says "Link an account" once that is all there is left to add.
 
 ### Move
-The one button on the bar, always the pink dollar sign, never your avatar
-(owner, 2026-12-22): your face is on the +. A tap raises one screen of cards: under
-**Receive**, every place you can be paid, each with Copy; in front, the
-**Move** card with four verbs and no others: **Buy, Earn, Send, Swap**
-(2026-12-15). Receive was a hold on the button until then, which nobody could
-see. The balance there is a small grey fact, never an amount that looks
-typed. iPad and a few doors open Receive as a page. On Receive each
+Five keys on Home, under the cards: **Buy, Earn, Receive, Send, Swap**. They
+stood on a screen of their own behind a pink $ button until 2026-12-27; a wallet
+is for moving money, so the menu was a tap in the way. The button is gone, from
+every page: moving starts on Home, or from the thing itself (a token, a
+contact). **Receive** turns the cards into every place you can be paid, each
+with Copy: your private places, then Safe. They never show Copy at rest,
+because what you have is what you came for. **Make private** stands under the
+keys while Receive is on. A few doors off Home open Receive as a page. On Receive each
 place wears its mark before its name. Sweep,
 Make private and Bridge live inside those pages.
 - Each verb is a page: its sides (From, To, Token), an amount typed on a pad,
   then a receipt that says both sides large. Hold to send; Face ID is asked at
   the hold. From always leads To. Send and Swap open on From before anything
-  is read, so Home, Move and Send hold the same cards in the same place: one
+  is read, so Home and Send hold the same cards in the same place: one
   wallet, whichever page you are on. So no page of Move has a big name over it:
   the key you pressed named it and the hold says it, and the receipt carries it
   small. A side with one answer (Tacit's TAC) is not
@@ -288,14 +290,14 @@ Make private and Bridge live inside those pages.
   To is the one search (2026-12-07).
 - **Make private is a page of its own, never a verb.**
   People who want "my USDC, private" do not think of Send, and could not
-  tell the places apart. Five doors open one page: Make private on Move's
-  Public pocket (the money it acts on), on a token's page and its long press,
-  a reply under Home's balance when public money arrives, and Move's tokens
-  themselves (below). Every receipt it ends in is titled "Make private".
+  tell the places apart. Five doors open one page: Make private under
+  Home's keys while Receive is on, on a token's page and its long press,
+  a reply under Home's balance when public money arrives, and the tokens
+  beside that word (below). Every receipt it ends in is titled "Make private".
   Casberi asks what you want to make private, and your tap on a
   public token is your answer (the doors that know the token answer it for
   you). The tokens stand on Safe's one green card by network, as Send lists
-  them, your biggest network open: a grey list one tap from Move's cards read
+  them, your biggest network open: a grey list one tap from Home's cards read
   as another app. The places that take it stand under the answer as
   Home's cards, on the page itself with no box round them, each saying under
   its name what it earns ("Earns nothing", "Earns 2.0% in Aave"). Choices
@@ -340,14 +342,10 @@ Make private and Bridge live inside those pages.
   so. An account Privacy Pools does not know yet makes its first move from
   Ethereum, and the other places take it there too, a reply away. This is
   Yours over speed: no server of Casberi's carries it.
-  **The pockets are the control (2026-12-23, "the envelope"):** on Move your
-  richest public tokens stand on the Public pocket's front. Hold one, carry it
-  to Private and let go, or just tap it: the thread opens with it answered.
-  Nothing moves until you hold to send.
-- **Move's cards stand whole at large type (2026-12-22, #691).** From extra
-  large the verbs are lower (56pt, not 84), and at the largest ordinary size
-  the word "Receive" goes, so "Make private" is never cut through by the verbs
-  in front. Accessibility sizes scroll.
+  **The cards are the control ("the envelope"):** while Receive is on, your
+  richest public tokens stand under the keys beside Make private. Hold one,
+  carry it up onto a private card and let go, or just tap it: the thread opens
+  with it answered. Nothing moves until you hold to send.
 - **Buy:** tokens, or a gift card: Category first, then Merchant and what
   pays (Safe's card, its networks in it); once ready the receipt says the amount and the merchant, nothing else.
 - **Send:** to an address, a name, a contact or a zk.money tag; publicly or

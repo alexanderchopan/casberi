@@ -3,9 +3,9 @@ import SwiftUI
 
 /// **THE DECK, WHEREVER YOU CAN BE PAID (owner, 2026-12-15: "it should be all
 /// those cards that are already there").** Every place you have, Private
-/// first and then Public. On Move's screen it is Home's own card and thread
-/// (`homeFace`, 2026-12-23); on Receive's page, which a few doors still
-/// open, two pockets of cards (`pockets`).
+/// first and then Public: on Home, in place of the cards you hold
+/// (`HomeReceive`), and on Receive's page, which a few doors off Home still
+/// open, as two groups.
 ///
 /// **RECEIVE IS EVERY PLACE, IN ONE STACK (amending Move's Receive).** Each
 /// is its name, what it takes or who can pay it, and Copy; a tap opens its
@@ -21,31 +21,12 @@ struct ReceivePlaces: View {
     let networks: [YourAccountOp.Network]
     /// The open card, nil or "" for none.
     @Binding var front: String?
-    /// Your balance lies over the last card, as a card in front of the
-    /// stack: Public then opens and shuts like the rest. Alone, it is the
-    /// last card, and stands open (owner, 2026-12-10: "this public card for
-    /// safe can't be some little sliver").
-    var behindMove = false
     let payGas: (_ address: String, _ eth: String) -> Void
-    /// Make private, on Public's pocket: the money it acts on (Move's
-    /// screen, owner 2026-12-17). Nil draws none.
-    var makePrivate: (() -> Void)? = nil
-    /// One of Public's tokens, put in Private (`PocketEnvelope`).
-    var putPrivate: ((PocketEnvelope.Token) -> Void)? = nil
-    /// Move's screen: Home's card and thread, Move's content (`homeFace`).
-    var home = false
-    /// Buy, Earn, Send and Swap, the thread's last line there.
-    var verbs: AnyView? = nil
-    /// The verbs stand straight under the card: a page too short for all of
-    /// it scrolls to Public, never to what the screen is for.
-    var verbsFirst = false
-    @State private var envelope = PocketEnvelope()
-
-    /// The pockets' totals as last shown, while a move between them rolls
-    /// to the new ones, and what Private says came in (`PocketMove`).
-    @State private var pocketFrom: PocketMove.Figures?
-    @State private var pocketIn: Double?
-    @State private var pocketSettled = false
+    /// On Home: one stack, Safe its last card, and the tokens Make private can
+    /// take, which these cards are carried onto. Nil on Receive's own page.
+    var home: PocketEnvelope? = nil
+    /// The rows Home's cards are tall, which these share.
+    var lines = 0
 
     @Environment(ShellChrome.self) private var chrome
     @Environment(\.modelContext) private var context
@@ -69,20 +50,19 @@ struct ReceivePlaces: View {
         let privateShown = poolsRow || RailgunPocket.available || aztec != nil || tacit != nil
         let stack = [aztec != nil ? "aztec" : nil, poolsRow ? "pools" : nil,
                      RailgunPocket.available ? "railgun" : nil, tacit != nil ? "tacit" : nil].compactMap { $0 }
-        // A–Z under Private, as every Move list; on Move's
-        // screen, Home's order, so each card stands where Home's stood.
-        let order = home ? Self.homeOrder(stack) : stack
+        // A–Z under Private, as every Move list; on Home, Home's order, so
+        // each card stands where its money stood.
+        let order = home != nil ? Self.homeOrder(stack) : stack
         let ids = order + ["public"]
-        let opens = behindMove ? ids : stack
+        let opens = home != nil ? ids : stack
         let shared = Binding<String>(get: { front.flatMap { opens.contains($0) ? $0 : nil } ?? "" },
                                      set: { front = $0 })
         let at: (String) -> (index: Int, count: Int)? = { id in
             ids.firstIndex(of: id).map { (index: $0 + 1, count: ids.count) }
         }
-        let figures = BalancePrivacy.shared.hidden ? nil : MoveMenuFigures.shared.home
         Group {
-            if home {
-                homeFace(order: order, shared: shared, at: at, figures: figures, privateShown: privateShown)
+            if let home {
+                homeCards(order: order, ids: ids, shared: shared, at: at, envelope: home)
             } else {
                 groups(order: order, shared: shared, at: at, privateShown: privateShown)
             }
@@ -91,19 +71,16 @@ struct ReceivePlaces: View {
         // minute at most (`PrivateMoneyStore.readYield`), and its one-time
         // addresses looked at while the deck shows (spec item 3).
         .task {
-            guard await stays() else { return }
             if PrivateMove.available, !DemoMode.isActive {
                 await PrivateMoneyStore.shared.readYield(including: .ethereum)
             }
         }
         .task {
-            guard await stays() else { return }
             if PrivateMove.freshAvailable { await ReceivePoolsPlace.watch(context: context) }
         }
         // Money that lands while the deck shows brings its card up (spec item 5).
         .task { await watchArrivals() }
         .task { await readTokens() }
-        .task(id: MoveMenuFigures.shared.home) { await playPocketMove(MoveMenuFigures.shared.home) }
     }
 
     /// Home's Private lists its places by what they hold; a place Home does
@@ -125,7 +102,7 @@ struct ReceivePlaces: View {
             if privateShown {
                 MoveGroupWord(String(localized: "Private"))
                 ForEach(order, id: \.self) { id in
-                    card(id, order: order, shared: shared, position: at(id))
+                    card(id, ids: order, shared: shared, position: at(id))
                 }
             }
             MoveGroupWord(String(localized: "Public"))
@@ -147,191 +124,43 @@ struct ReceivePlaces: View {
         .padding(.horizontal, -MovePlaceCards.out)
     }
 
-    /// What just came in from Public (`PocketMove`).
-    private var privateNews: ReceiveCardNews? {
-        pocketIn.map { usd in
-            let figure = String(MoneyArrival.plus(usd))
-            return pocketSettled ? ReceiveCardNews(words: figure, ink: DS.textSecondary)
-                : ReceiveCardNews(words: figure + " · " + String(localized: "just now"), ink: DS.confirmInk)
-        }
-    }
+    // MARK: - Home
 
-    // MARK: - Move's screen
-
-    /// **MOVE OPENS AS HOME, ITS CONTENT SWAPPED IN PLACE (owner, 2026-12-23,
-    /// `design/home-wallet-brief/move-literal.png`: "i think this is it").**
-    /// Home's Private where it stood, the amounts now Copy; the other two
-    /// views can't be picked here, so their keys are gone. Under it,
-    /// Home's thread with Move's content: Public's sum as the centred note,
-    /// Safe as a bubble on your side with its Copy, "Make private" and the
-    /// tokens it can take, then the verbs. No "Receive", no "Move".
-    @ViewBuilder
-    private func homeFace(order: [String], shared: Binding<String>, at: @escaping (String) -> (index: Int, count: Int)?,
-                          figures: WidgetWalletHome?, privateShown: Bool) -> some View {
-        let nowhere = networks.isEmpty
-        let carried = envelope.held != nil
+    /// The stack where the cards you hold stood, at their height: Safe is a
+    /// card like the rest, since its address is what most people pay.
+    private func homeCards(order: [String], ids: [String], shared: Binding<String>,
+                           at: @escaping (String) -> (index: Int, count: Int)?, envelope: PocketEnvelope) -> some View {
         VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                HomeLensKeys(lens: .privately)
-                    .padding(.trailing, -DS.Space.s4)
-                    // Measured against Home's card (2026-12-23): the figure
-                    // and the first card stand where Home's do, to the point.
-                    .padding(.bottom, DS.Space.s1 * 2)
-                MoveHomeBalance(usd: pocketFrom?.privateUSD ?? figures?.privateUSD,
-                                // Hidden or not, the whole balance sets the size, as on Home.
-                                whole: MoveMenuFigures.shared.home?.total)
-                    // Home's lines about the balance stand a gap under it.
-                    .padding(.bottom, DS.Space.s1)
-                if privateShown {
-                    VStack(spacing: 0) {
-                        ForEach(order, id: \.self) { id in
-                            card(id, order: order, shared: shared, position: at(id))
-                        }
-                    }
-                    .homePlaceCards()
-                    .padding(.top, DS.Space.s1 + DS.Space.s4)
+            VStack(spacing: 0) {
+                ForEach(Array(order.enumerated()), id: \.element) { n, id in
+                    card(id, ids: ids, shared: shared, position: at(id))
+                        .modifier(HomeCardTurn(place: n))
                 }
             }
-            .padding(.horizontal, DS.Space.s4)
-            .padding(.bottom, HomePlaceBand.foot)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            // Its own height, as Home's card takes (`homeMoneyWidget`).
-            .fixedSize(horizontal: false, vertical: true)
-            // The empty foot under the cards is where a carried token is dropped, and
-            // where what just came in is said.
-            .overlay(alignment: .bottom) {
-                if let said = carried ? ReceiveCardNews(words: String(localized: "Drop it here"),
-                                                        ink: envelope.over ? DS.moveInk : DS.textSecondary) : privateNews {
-                    Text(verbatim: said.words)
-                        .dsText(.label15).monospacedDigit()
-                        .foregroundStyle(said.ink)
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                        // At the marks' edge, where a token brought to the
-                        // foot's middle does not cover it.
-                        .frame(maxWidth: .infinity, minHeight: HomePlaceBand.foot, alignment: .leading)
-                        .padding(.horizontal, HomePlaceBand.inset + DS.Space.s4)
-                        .transition(.opacity)
-                }
-            }
+            // Where a carried token is let go.
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { envelope.pocket = $0 }
-            .animation(reduceMotion ? nil : DS.Motion.standard, value: envelope.over)
-            .animation(reduceMotion ? nil : DS.Motion.standard, value: carried)
-
-            if verbsFirst, let verbs {
-                verbs.padding(.top, HomeThread.gap).bubbleArrives(1, from: DSBubble.dealt)
-            }
-            publicNote(figures: figures, nowhere: nowhere)
-                .padding(.top, HomeThread.gap)
-                .bubbleArrives(1, from: DSBubble.dealt)
-            if !nowhere {
-                safeBubble
-                    .environment(\.dsThreadTrailing, true)
-                    .bubbleArrives(2, from: DSBubble.dealt)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .padding(.top, HomeThread.gap)
-            }
-            if let makePrivate {
-                HStack(spacing: DS.Space.s2) {
-                    Spacer(minLength: 0)
-                    Button(action: makePrivate) {
-                        Text("Make private")
-                            .dsText(.label15).fontWeight(.semibold)
-                            .foregroundStyle(DS.moveInk)
-                            .frame(minHeight: DS.Hit.min)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(RowPress())
-                    if privateShown, !envelope.tokens.isEmpty, let putPrivate {
-                        PocketTokens(envelope: envelope, put: putPrivate)
-                    }
-                }
-                .padding(.trailing, DSThreadBubble.padH)
-                .bubbleArrives(3, from: DSBubble.dealt)
-                // A carried token rides over the card.
-                .zIndex(1)
-            }
-            if !verbsFirst, let verbs {
-                verbs.padding(.top, HomeThread.gap).bubbleArrives(4, from: DSBubble.dealt)
-            }
+            card("public", ids: ids, shared: shared, position: at("public"))
+                // Never where a carried token goes: the private cards are lit.
+                // Darker, never see-through: the card over it showed in it.
+                .brightness(envelope.held == nil ? 0 : -0.5)
+                .modifier(HomeCardTurn(place: order.count))
+            // As under All's "8 more" (`FeedScreen.homeAllFoot`).
+            Color.clear.frame(height: HomePlaceBand.foot - HomeHoldingPitch.line)
         }
-    }
-
-    /// Where "December $1,374" stands on Home: Public's sum, and for as long
-    /// as Copied holds, the address's end and where it is good.
-    @ViewBuilder
-    private func publicNote(figures: WidgetWalletHome?, nowhere: Bool) -> some View {
-        let usd = pocketFrom?.publicUSD ?? figures?.publicUSD
-        HStack(spacing: DS.Space.s2) {
-            if nowhere {
-                Text("Not on any network from this \(ThisDevice.name) yet").foregroundStyle(DS.textSecondary)
-            } else if copied == "public" {
-                Text(verbatim: AddressTail.short(account) + " · " + networkNames).foregroundStyle(DS.textSecondary)
-            } else if let arrival = arrived("public") {
-                Text("Received \(arrival.words)").foregroundStyle(DS.textPrimary)
-            } else {
-                Text("Public").foregroundStyle(DS.textSecondary)
-                if let usd {
-                    Text(verbatim: WalletValue.exactMoney(usd)).fontWeight(.medium).monospacedDigit()
-                        .foregroundStyle(DS.textPrimary)
-                        .contentTransition(.numericText(value: usd))
-                }
-            }
-        }
-        .dsText(.label15)
-        .lineLimit(1).minimumScaleFactor(0.7)
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
-    }
-
-    /// Safe, said on your side: its mark, its name and Copy. A bubble, never
-    /// a card: a green card under Private's "takes away from what we are
-    /// doing" (owner, 2026-12-23).
-    private var safeBubble: some View {
-        Button(action: copyPublic) {
-            HStack(spacing: DS.Space.s3) {
-                DSPlaceMark(mark: "brand-safe")
-                Text(verbatim: "Safe").dsText(.heading20).fontWeight(.medium).foregroundStyle(DS.textPrimary)
-                (copied == "public" ? Text("Copied") : Text("Copy"))
-                    .dsText(.body20).fontWeight(.semibold)
-                    .foregroundStyle(DS.textPrimary)
-                    .contentTransition(.opacity)
-                    .fixedSize()
-                    .padding(.horizontal, DS.Space.s3)
-                    .frame(minHeight: HomePlaceBand.chip)
-                    .keyInside()
-                    .padding(.leading, DS.Space.s2)
-            }
-            .padding(.horizontal, DSThreadBubble.padH)
-            .padding(.vertical, DSThreadBubble.padV)
-            .background(DSBubble.lifted, in: DSBubble.says(yours: true))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(PressKeyInside())
-        .accessibilityLabel(Text("Copy the \("Safe") address"))
-        .accessibilityValue(Text(verbatim: networkNames))
-        .contextMenu {
-            Button(action: copyPublic) { Label("Copy", systemImage: "doc.on.doc") }
-                .buttonStyle(RowPress())
-            if !YourAccountDemo.isDemo(account) {
-                ShareLink(item: account) { Label("Share", systemImage: "square.and.arrow.up") }
-                    .buttonStyle(RowPress())
-            }
-        }
-        .onChange(of: copied) { _, now in
-            if now == "public" { AccessibilityNotification.Announcement(String(localized: "Copied")).post() }
-        }
+        .environment(\.homeHoldingTall, HoldingsAssets.placePitch(ids.count - 1, lines: lines, line: 1,
+                                                                  tallest: HomeHoldingPitch.tallest))
+        .homePlaceCards()
     }
 
     // MARK: - The places
 
-    /// One private place's card, in the deck's order.
+    /// One place's card, in the deck's order.
     @ViewBuilder
-    private func card(_ id: String, order: [String], shared: Binding<String>,
+    private func card(_ id: String, ids: [String], shared: Binding<String>,
                       position: (index: Int, count: Int)?) -> some View {
-        let first = order.first == id
+        let first = ids.first == id
         // The last card runs on to its own foot.
-        let covered = order.last != id
+        let covered = ids.last != id
         switch id {
         case "aztec":
             if let aztec = AztecProver.isAvailable ? AztecAccountStore.shared.shown.address : nil {
@@ -403,7 +232,6 @@ struct ReceivePlaces: View {
                                       // Your co-signer's Starfish keys make it.
                                       starfish: YourAccountFacts.coSigners.isEmpty && !TacitStarfish.shared.shows ? nil : {
                                           chrome.moveStarfishReceive = "ETH"
-                                          chrome.moveMenu = false
                                           chrome.moveTray = true
                                       },
                                       identity: tacit.tacitAddress.map { ($0, tacit.coSigner) },
@@ -416,27 +244,32 @@ struct ReceivePlaces: View {
                                       })
                 }
             }
+        case "public":
+            // Never an address the account cannot follow, and never one
+            // without its networks.
+            let nowhere = networks.isEmpty
+            ReceiveCard(id: "public", name: "Safe", mark: "brand-safe",
+                        line: nowhere ? String(localized: "Not on any network from this \(ThisDevice.name) yet")
+                            : ReceiveWords.line(.public),
+                        tail: nowhere ? nil : AddressTail.short(account),
+                        tint: ReceiveCardTint.account, light: true,
+                        front: shared, first: first, covered: covered, position: position, arrival: arrived("public"),
+                        address: nowhere || YourAccountDemo.isDemo(account) ? nil : account,
+                        copy: nowhere ? nil : copyPublic, copied: copied == "public") {
+                if !nowhere { ReceivePlace(facts: facts(.public)) }
+            }
         default:
             EmptyView()
         }
     }
 
-    /// On Move's screen most visits are a tap on a verb: nothing is asked of
-    /// any network until you have stayed two seconds.
-    private func stays() async -> Bool {
-        if behindMove { try? await Task.sleep(for: .seconds(2)) }
-        return !Task.isCancelled
-    }
-
-    /// Public's tokens: what Move last read, at once; else read now, once
-    /// you have stayed.
+    /// Public's tokens: what Move last read, at once; else read now.
     private func readTokens() async {
-        guard putPrivate != nil else { return }
+        guard let envelope = home else { return }
         if let warm = YourAccountTokens.warmReading(account, within: YourAccountTokens.shownLife) {
             envelope.load(account, held: warm.held)
             return
         }
-        guard await stays() else { return }
         var found: [Int: [YourAccountTokens.Held]] = [:]
         await withTaskGroup(of: (Int, [YourAccountTokens.Held]?).self) { group in
             for net in networks { group.addTask { @MainActor in (net.chainId, await YourAccountTokens.readShared(account, on: net)) } }
@@ -496,31 +329,6 @@ struct ReceivePlaces: View {
 
     // MARK: - Money arriving
 
-    /// **A MOVE LANDS IN THE POCKETS (owner, 2026-12-17).** Move's screen
-    /// only: when Private grew and Public shrank by about the same since the
-    /// pockets last showed, both totals stand where they were, then roll to
-    /// the new ones as Private says "+$120 · just now", settling to grey 8 s
-    /// later. Hidden balances play nothing.
-    private func playPocketMove(_ home: WidgetWalletHome?) async {
-        guard behindMove, let home, !home.hidden, !BalancePrivacy.shared.hidden,
-              let pub = home.publicUSD, let priv = home.privateUSD,
-              let move = PocketMoveSeen.take(.init(publicUSD: pub, privateUSD: priv)) else { return }
-        pocketFrom = move.from
-        pocketIn = nil
-        pocketSettled = false
-        // Once the deal has laid the pockets down, so the roll is seen.
-        try? await Task.sleep(for: .seconds(2))
-        guard !Task.isCancelled else { pocketFrom = nil; return }
-        withAnimation(reduceMotion ? nil : DS.Motion.slip) {
-            pocketFrom = nil
-            pocketIn = move.usd
-        }
-        DSHaptic.success()
-        AccessibilityNotification.Announcement(String(localized: "\(MoneyArrival.plus(move.usd)) now private")).post()
-        try? await Task.sleep(for: .seconds(8))
-        withAnimation(DS.Motion.standard) { pocketSettled = true }
-    }
-
     /// Every 10 s while the deck shows: money that landed brings its card to
     /// the front, says "Received $120 · just now" with one success, and
     /// settles to grey 8 s later (spec item 5).
@@ -533,7 +341,7 @@ struct ReceivePlaces: View {
             guard let now = ReceiveArrivals.take(context, account: account, since: &mark) else { continue }
             withAnimation(DS.Motion.glide) {
                 // Alone, Public stands open already: its money shuts no private card.
-                if behindMove || now.place != "public" { front = now.place }
+                if home != nil || now.place != "public" { front = now.place }
                 landed = now
             }
             DSHaptic.success()
@@ -570,9 +378,9 @@ struct ReceivePlaces: View {
     private var networkNames: String { networks.map(\.name).joined(separator: ", ") }
 }
 
-/// The balance at the head of Move's card, drawn as Home draws its own
-/// (`HomeArrivalBalance`), so nothing moves as Move opens. Not a button
-/// here: Home's hides your balances, and its face opens Settings.
+/// The balance at the head of a page of Move's, drawn as Home draws its own
+/// (`HomeArrivalBalance`), so nothing moves as a page opens. Not a button
+/// here: Home's hides your balances.
 struct MoveHomeBalance: View {
     let usd: Double?
     /// Your whole balance: Home sizes every view's figure by it, so a side

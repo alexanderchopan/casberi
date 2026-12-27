@@ -66,7 +66,6 @@ enum DSGrey {
     static let card = "#1c1c1e"
     /// Your reply, a press, a slip.
     static let lifted = "#2c2c2e"
-    /// A button that stands among bubbles, a step over your reply's grey, and
-    /// the card in the pocket that stands for several things (`HomePlaceBand.group`).
+    /// A button that stands among bubbles, a step over your reply's grey.
     static let key = "#3a3a3c"
 }

@@ -105,6 +105,7 @@ extension FeedScreen {
         let lensOn = walletHoldingsLensOn
         let lens: HoldingsLens = lensOn ? HoldingsFold.shared.lens : .all
         VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             if lensOn {
                 // **WHEN IT WAS READ STANDS OVER THE BALANCE (owner,
                 // 2026-12-23: under the balance "it makes the placement
@@ -112,6 +113,8 @@ extension FeedScreen {
                 // is there either way, so the balance and the places under it
                 // stand where Move's do whether the reading is live or old.
                 HomeLensKeys(lens: lens, stamp: homeLipStamp) { one in
+                    // A view is asked for your money, so the cards show it.
+                    HomeReceive.shared.set(false, reduceMotion: reduceMotion)
                     withAnimation(reduceMotion ? nil : DS.Motion.standard) { HoldingsFold.shared.pick(one) }
                 }
                 // The thread's edge, where your replies stand.
@@ -129,17 +132,20 @@ extension FeedScreen {
                     .padding(.top, DS.Space.s2)
             }
             Group {
-                if homePlated { homeHoldingList() } else { homeHoldingsPlaceholder }
+                if homePlated || HomeReceive.shared.drawn { homeHoldingList() } else { homeHoldingsPlaceholder }
             }
             // The rows' own air makes up the rest; a card's edge is hard, so
             // the cards stand clear of the figure's comma.
             .padding(.top, DS.Space.s1 + (lensOn && homePlated ? DS.Space.s4 : lensOn ? 0 : DS.Space.s2))
         }
+        // Under the last card, the page, empty (`HomePlaceBand.foot`). All
+        // has "8 more" there and Receive its last card, so they keep their own
+        // (`homeAllFoot`).
+        .padding(.bottom, !(lensOn && homePlated) ? DS.Space.s2 : lens == .all || HomeReceive.shared.drawn ? 0 : HomePlaceBand.foot)
+        HomeMoveKeys().homePlaceCards()
+        }
         .padding(.horizontal, DS.Space.s4)
         .padding(.top, lensOn ? 0 : WalletCardFace.headAir)
-        // Under the last card, the page, empty (`HomePlaceBand.foot`). All
-        // has "8 more" there, so it keeps its own (`homeAllFoot`).
-        .padding(.bottom, !(lensOn && homePlated) ? DS.Space.s2 : lens == .all ? 0 : HomePlaceBand.foot)
         .frame(maxWidth: .infinity, alignment: .leading)
         // Its own height whatever the row offers: offered less, the rows'
         // room gave way and the cards ran down into the foot.
@@ -170,7 +176,11 @@ extension FeedScreen {
         // card when you pick it, never Home as it opens.
         let lines = rows.lines
 
-        let list = HomeHoldingsCard(lines: lines, view: lens, plain: lensOn) {
+        let receives = HomeReceive.shared.drawn ? YourAccountDemo.shownAddress : nil
+        let list = HomeHoldingsCard(lines: lines, view: lens, plain: lensOn || receives != nil) {
+            if let receives {
+                HomeReceiveCards(account: receives, lines: lines, front: HomeReceive.shared.front)
+            } else {
             switch lens {
             case .all:
                 if lensOn {
@@ -203,6 +213,7 @@ extension FeedScreen {
                                      band: HomePlaceBand.tint(place.id), first: place.id == privately.first?.id, last: last) {
                             walletPrivateGroupRows(place, rows: PrivateMoneyStore.shared.rows, mask: mask)
                         }
+                        .modifier(HomeCardTurn(place: privately.firstIndex { $0.id == place.id } ?? 0))
                         .zIndex(Double(privately.firstIndex { $0.id == place.id } ?? 0))
                     }
                 }
@@ -233,7 +244,9 @@ extension FeedScreen {
                 .clipShape(HomePlaceBand.shape(last: true))
                 .cardEdge(HomePlaceBand.shape(last: true), brand: true)
                 .environment(\.cardInk, HomePlaceBand.safe.ink)
+                .modifier(HomeCardTurn(place: 0))
                 .homePlaceCards()
+            }
             }
         }
         .task(id: lines) { HomeHeadShape.remember(lines) }
@@ -311,6 +324,7 @@ extension FeedScreen {
                 } rows: {
                     ForEach(holders) { homeLinkedAccountRow($0, mask: mask) }
                 }
+                .modifier(HomeCardTurn(place: 0))
             }
             // Nothing held yet: what will fill it, empty, and the way in.
             ForEach(Array(empties.enumerated()), id: \.element) { n, symbol in
@@ -318,6 +332,7 @@ extension FeedScreen {
                               shades: n > 0 || leads) {
                     homeEmptyLine(symbol, mask: mask)
                 } rows: { EmptyView() }
+                    .modifier(HomeCardTurn(place: n + (leads ? 1 : 0)))
                     .zIndex(Double(n + 1))
             }
             ForEach(Array(big.enumerated()), id: \.element.id) { n, asset in
@@ -328,6 +343,7 @@ extension FeedScreen {
                 } rows: {
                     ForEach(asset.entries, id: \.key) { homeTokenPlaceRow($0, opens: opens, mask: mask) }
                 }
+                .modifier(HomeCardTurn(place: n + (leads ? 1 : 0)))
                 .zIndex(Double(n + 1))
             }
             if more {
@@ -338,6 +354,7 @@ extension FeedScreen {
                     if !apps.isEmpty, !leads { homeLinkedRows(mask: mask) }
                     homeRestRows(assets, opens: opens, tokens: tokens, moves: moves, shown: shown, extras: extras, mask: mask)
                 }
+                .modifier(HomeCardTurn(place: cards))
                 .zIndex(Double(cards + 1))
             }
         }
@@ -360,7 +377,7 @@ extension FeedScreen {
 
     private func homeEmptyLine(_ symbol: String, mask: String?) -> some View {
         HomeHoldingLine(name: symbol, figure: mask ?? "$0", figureInk: DS.textSecondary,
-                        act: { MoveMenu.pick(.receive, chrome) }) {
+                        act: { MoveMenu.receive(chrome, reduceMotion: reduceMotion) }) {
             AssetMark(name: symbol, size: DS.Mark.row)
         }
         .accessibilityHint(Text(MoveMenu.Verb.receive.label))
@@ -907,7 +924,7 @@ struct HomePlaceCard<Line: View, Rows: View>: View {
         }
         .background { Rectangle().fill(scheme == .light ? band.onLight ?? band.fill : band.fill) }
         .clipShape(shape)
-        .cardEdge(shape, brand: !group)
+        .cardEdge(shape, light: group ? CardThickness.groupEdge : CardThickness.brandEdge)
         .cardShade(on: shades)
         .environment(\.cardInk, band.ink)
         // What opens in it travels with it: when one opens as another

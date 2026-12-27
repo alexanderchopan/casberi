@@ -1907,7 +1907,7 @@ struct RootShell: View {
 
             // A send that goes on behind its sheet: over the
             // band, under every sheet, drawn only while there is one.
-            MoveStepCapsule(overHome: sceneState.route.path.isEmpty && !chrome.moveMenu,
+            MoveStepCapsule(overHome: sceneState.route.path.isEmpty,
                             onShell: sceneState.route.path.isEmpty)
                 .environment(chrome)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
@@ -1987,9 +1987,8 @@ struct RootShell: View {
             // The rooms tray that stood here is deleted
             // because Search is Library's field.
 
-            // Move's screen stands under the band: a layer before
-            // the cluster, so the button that shuts it stands over it.
-            MoveMenuLayer()
+            // A verb's key grows over everything on Home, the + with it.
+            MoveGrowOver().zIndex(3)
             // The floating cluster (whisper + bar) renders as one
             // coordinated glass system (2026-07-23) — the container gives
             // both elements a SHARED backdrop sample, so as feed content
@@ -2056,11 +2055,10 @@ struct RootShell: View {
                         // The demo's mark rides the page's title row now
                         // (`demoTagOnTitle`), never the band:
                         // the bar unfolds across the width and would meet it.
-                        PlaceTabBar(open: openPlaceTab)
+                        PlaceTabBar()
                     }
                 } else if padShell.railInset == 0 || !sceneState.route.path.isEmpty {
-                    PushedFoot(moves: padShell.railInset == 0 && sceneState.route.path.last != .move,
-                               open: { openPlaceTab(.move) }) {
+                    PushedFoot {
                     DockDoors(onAccounts: {
                                   // THE FACE GOES TO THE FEED (
                                   // amends the earlier face and tray rulings on the
@@ -2830,7 +2828,7 @@ private struct QuickActionLanding: ViewModifier {
         NSLog("[Casberi] quickAction: landing %@", kind.rawValue)
         QuickActions.pending = nil
         switch kind {
-        case .move: chrome.moveTray = true
+        case .move: MoveMenu.home(chrome)
         case .risks: chrome.openWalletPage(.threats, fromActivity: nil)
         case .transactions: chrome.openWalletPage(.activity, fromActivity: nil)
         case .privacy: break

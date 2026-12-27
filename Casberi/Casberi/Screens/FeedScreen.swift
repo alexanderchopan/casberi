@@ -1428,6 +1428,7 @@ struct FeedScreen: View {
             }
             .onChange(of: chrome.feedJump) { _, _ in settleFeedJump(proxy) }
             .modifier(HomeChatFollows(on: source == "All", proxy: proxy))
+            .modifier(HomeReceiveFollows(on: source == "All", proxy: proxy))
             // Day's rows and Notes' rows, read by the Feed itself.
             // The Wallet's asks are the shell's, for its tab's
             // dot.
@@ -1567,6 +1568,7 @@ struct FeedScreen: View {
             // scrolled into empty space (owner, 2026-12-19).
             if homeFloored {
                 Color.clear.frame(height: ShellMetrics.floor)
+                    .id(Self.homeFloorAnchor)
                     .listRowInsets(.init())
                     .feedRowBackground()
                     .listRowSeparator(.hidden)
@@ -2057,7 +2059,7 @@ struct FeedScreen: View {
         // The Wallet tile is Home's figures, handed over as Home draws them.
         .onChange(of: homeWidgetFigures, initial: true) { _, figures in
             if isActive || roomBoxPlace == .paneBox {
-                // Move's menu opens on this figure (`MoveMenuCard`). Home
+                // Move's pages open on this figure (`MoveHomeBalance`). Home
                 // has none while it reads or stands on one account; the menu
                 // keeps the last it drew rather than open without it (owner,
                 // 2026-12-10: "the balance doesn't always pop up").

@@ -247,14 +247,7 @@ final class ShellChrome {
     /// When Move was last raised, for "tap → page drawn" (`PerfReadings`,
     /// Move's own timings); taken by the page that draws.
     @ObservationIgnored var moveRaisedAt: Date?
-    /// Move's verbs stand over the page, above its button: the
-    /// phone's menu, in place of the tray's first page.
-    /// Raising it starts what Move will read (`MoveWarm`), so the reads run
-    /// while a verb is picked rather than from the page's first frame.
-    var moveMenu = false {
-        didSet { if moveMenu, !oldValue { Task { @MainActor in MoveWarm.start() } } }
-    }
-    /// The verb the menu asked Move's tray to open on (`MoveMenu.Verb`'s raw
+    /// The verb a key asked Move's tray to open on (`MoveMenu.Verb`'s raw
     /// value). Read once by the tray, cleared when it leaves.
     var moveAsk: String?
     /// Move's sheet is whole: a word's choices or the keys are
@@ -349,14 +342,14 @@ final class ShellChrome {
     var toastDetail: String?
     /// The + stands at the foot: on Home, with nothing over it that hides it.
     /// It opens Home's list in the chat (`HomeChat.toggleList`).
-    var plusStands: Bool { homePlus && homeStanding && bandTitle == nil && !moveMenu }
+    var plusStands: Bool { homePlus && homeStanding && bandTitle == nil }
     /// **EVERY PAGE OFF HOME HAS THE SAME WAY BACK (owner, 2026-12-24: "i want
     /// consistency in the app").** A pushed page had the back disc at the
     /// foot and a Wallet page had only its title's grey word and the swipe.
     /// The disc stands in the +'s seat on a Wallet page, where the + is not,
     /// and on a room of its own (Notes).
     var backStands: Bool {
-        guard !homeStanding, bandTitle == nil, !moveMenu else { return false }
+        guard !homeStanding, bandTitle == nil else { return false }
         if roomStanding { return true }
         guard walletStanding, let section = walletSection else { return false }
         return section != .home

@@ -121,7 +121,7 @@ extension FeedScreen {
             // still needs its own section so it's clear its different than
             // private").** Its doors left the feed's panel: the panel is
             // what is new, the head is your money.
-            if !homeBare, merged { homeUnderWay() }
+            if !homeBare, merged, !HomeReceive.shared.on { homeUnderWay() }
         }
         .environment(\.rowPressGlows, true)
     }
@@ -138,6 +138,10 @@ extension FeedScreen {
         let moves = adding ? [] : Self.walletMoves(activityMoneyRows(visible))
         let day = Self.homeDayNet(moves)
         Section {
+            // While the cards say where you are paid, nothing else speaks.
+            if HomeReceive.shared.on {
+                HomeMakePrivate()
+            } else {
             homeMessages(day)
             if !homeBare {
                 homeAddStepRow(visible)
@@ -145,6 +149,7 @@ extension FeedScreen {
             }
             homeNeedsCard(asks)
             homeList(adding: adding, asks: !asks.isEmpty, quiet: day == nil && !adding ? moves : nil)
+            }
         }
         .environment(\.rowPressGlows, true)
     }

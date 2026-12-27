@@ -26,8 +26,8 @@ enum HomePlaceBand {
     /// The last card runs on past its row, so rounded at both ends it is
     /// still a card and not a capsule.
     static let run: CGFloat = 16
-    /// The page under the last card, empty: the same on Home and on Move,
-    /// where Move says "Drop it here". All's "8 more" card stands in it.
+    /// The page under the last card, empty, so the keys stand at one point in
+    /// every view. All's "8 more" card stands in it, and Receive's last.
     static let foot: CGFloat = 46
     /// A Copy chip on a place, on Home's card and under it.
     static let chip: CGFloat = 30
@@ -39,12 +39,16 @@ enum HomePlaceBand {
     /// Beside Tacit, a step deeper than its orange.
     static let starfish = Tint(fill: ReceiveCardTint.starfish, ink: dark)
 
-    /// What stands for several things: Linked. Its words are the app's own,
-    /// since it is light on a light page.
-    static let group = Tint(fill: Color.adaptive(dark: DSGrey.key, light: "#e6e6ea"), ink: DS.textPrimary)
+    /// What stands for several things: Linked. Dark, since it opens onto
+    /// a dozen accounts and fills the screen, but never so dark that it is lost on
+    /// the black: the eye then starts the stack at the card under it, and the
+    /// cards seem to move from view to view. Its edge is lit for the same reason
+    /// (`CardThickness.groupEdge`). Its words
+    /// are the app's own, since it is light on a light page.
+    static let group = Tint(fill: Color.adaptive(dark: DSGrey.lifted, light: "#dadadf"), ink: DS.textPrimary)
     /// What is left over, "8 more": a step nearer the page than Linked, which
     /// can be most of your money. In one grey the two read as one kind of thing.
-    static let rest = Tint(fill: Color.adaptive(dark: DSGrey.lifted, light: "#ededf1"), ink: DS.textPrimary)
+    static let rest = Tint(fill: Color.adaptive(dark: DSGrey.card, light: "#e6e6ea"), ink: DS.textPrimary)
     /// A token's card. Its own hue, as deep as white words need (6:1) unless
     /// the hue is a bright one, which takes dark words. Two tokens of one
     /// family stand a step apart, so they never read as one card. A token

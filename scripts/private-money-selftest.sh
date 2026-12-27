@@ -1436,8 +1436,8 @@ use "$HOLD" 'MoveMenu.pick(.receive, chrome)' "a waiting row no longer opens Rec
 echo "  ok   a one-time address: the token first while its own ETH pays, what waits shown in Holdings"
 # the redesign's wiring, by reading.
 # the menu whole and A–Z, no Make private; the sentence no control.
-! grep -qE 'verbList|open = \.verb' "$SENT" || { echo "✗ the old word list of verbs is back: the cards are Move's only menu"; exit 1; }
-use "$SENT" 'withAnimation(DS.Motion.standard) { chrome.moveMenu = true }' "a door with no verb no longer raises Move's cards"
+! grep -qE 'verbList|open = \.verb' "$SENT" || { echo "✗ the old word list of verbs is back: Home's keys are Move's only menu"; exit 1; }
+use "$SENT" 'MoveMenu.home(chrome)' "a door with no verb no longer lands on Home's keys"
 # Make private is a thread (MakePrivateChat) since 2026-12-17, never a verb.
 ! grep -qE 'case makePrivate|static let leadVerbs|func makePrivate\(' "$SENT" || { echo "✗ Make private or the ranked menu is back in Move"; exit 1; }
 awk '/    private func blank\(_ text: String, ink: Color/,/^    }$/' "$SENT" > "$TMP/blank"

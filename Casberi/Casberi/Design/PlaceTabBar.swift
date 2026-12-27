@@ -83,9 +83,8 @@ enum PlaceTab: String, Identifiable, CaseIterable {
                 chrome.activityReturn = nil
                 chrome.openWallet()
             case .move:
-                // Move is an act, not a place: its tab raises
-                // the tray over wherever you are.
-                chrome.moveTray = true
+                // Move is Home's keys.
+                MoveMenu.home(chrome)
             case .library:
                 chrome.settingsPick = .sources
                 route.present(.casberi)
@@ -115,7 +114,6 @@ enum PlaceTab: String, Identifiable, CaseIterable {
 /// scroll fold the band already had); a scroll back up unfolds it.
 struct PlaceTabBar: View {
     @Environment(ShellChrome.self) private var chrome
-    let open: (PlaceTab) -> Void
 
     /// **THE LABELS WIN OVER THE PAGE (user, 2026-10-15: "it is hard to see
     /// the icons and words especially when selected").** The glass takes the
@@ -145,105 +143,31 @@ struct PlaceTabBar: View {
         // live Home; Home never swipes forward to it.
         HStack(spacing: DS.Space.s2) {
             // The page's title, once it has scrolled away.
-            if let title = chrome.bandTitle, !chrome.moveMenu {
+            if let title = chrome.bandTitle {
                 BandTitleView(title: title, height: size)
                     .transition(.opacity)
             }
+            // **THE + ALONE.** Move's button stood at the trailing edge; its
+            // verbs are keys on Home now (`HomeMoveKeys`), and every page
+            // swipes right or steps back to them.
             HomePlusButton()
-            Spacer(minLength: 0)
-            // **MOVE ALONE (retiring the Home seat; user: "now
-            // that activity no longer has category pages, do we need to have
-            // wallet be a button in the capsule at bottom?").** The seat was
-            // one tap home from four levels down; the levels are Home,
-            // Activity and an app now, every page swipes right to its parent
-            // and every title leads back, so the act stands by itself on the
-            // bar's glass, as it was first drawn.
-            MoveDoor(open: { open(.move) })
                 // The capture flight lands on the one thing here.
                 .background { FeedTabFrame() }
+            Spacer(minLength: 0)
         }
+        .frame(minHeight: size)
     }
 }
 
-/// Move's seat: it raises the Move tray over wherever you stand. Its own view,
-/// so the tab bar and a pushed page's foot (`PushedFoot`) draw one button.
-///
-/// **A PINK GLYPH ON THE BAR'S GLASS (user, 2026-11-09, of the canvas
-/// "Move button: white or glass with pink": "lets make move glass w/
-/// pink"; amends the earlier solid ink disc).** Its glyph wears the
-/// verb's pink (`DS.moveInk`), always, with no word under it.
-struct MoveDoor: View {
-    @Environment(ShellChrome.self) private var chrome
-    let open: () -> Void
-    /// Its presses, for the glyph's bounce.
-    @State private var taps = 0
-    private var size: CGFloat { DSDock.agentSize(fold: chrome.fold) }
-
-    var body: some View {
-        Button {
-            taps &+= 1
-            DSHaptic.tap()
-            // The phone's menu rises over the page, and this button puts it
-            // away again.
-            if chrome.moveMenu {
-                MoveMenu.close(chrome)
-            } else if MoveMenu.rises {
-                withAnimation(DS.Motion.standard) { chrome.moveMenu = true }
-            } else {
-                open()
-            }
-        } label: {
-            Group {
-                if chrome.moveMenu {
-                    Image(systemName: "xmark")
-                        .dsGlyph(.body, weight: .bold)
-                        .foregroundStyle(DS.moveInk)
-                } else {
-                    MoveMark(taps: taps)
-                }
-            }
-            .frame(width: size, height: size)
-            .dsTapTarget(Circle())
-        }
-        .buttonStyle(PressSpring())
-        .accessibilityLabel(chrome.moveMenu ? Text("Close") : Text(verbatim: PlaceTab.move.label))
-        .accessibilityHint(Text("Receive, buy, earn, send or swap."))
-        .dsGlass(cornerRadius: size / 2, tint: PlaceTabBar.lens)
-    }
-}
-
-/// **A PUSHED PAGE'S FOOT: BACK ON THE LEFT, MOVE ON THE RIGHT.** Contacts and
-/// a linked account had the way back alone, so Move came and went as you walked
-/// the app. Its own view because the root must not read `moveMenu`
-/// (`MoveMenuLayer`): over Move's cards the way back steps aside and Move is
-/// the ✕, as on a Wallet page.
+/// A pushed page's foot: the way back, where the + stands on Home.
 struct PushedFoot<Back: View>: View {
-    @Environment(ShellChrome.self) private var chrome
-    /// Off beside the rail, which has its own Move, and on Move's own page.
-    let moves: Bool
-    let open: () -> Void
     @ViewBuilder let back: Back
 
     var body: some View {
-        HStack(spacing: DS.Space.s2) {
-            if !chrome.moveMenu { back.transition(.opacity) }
+        HStack(spacing: 0) {
+            back
             Spacer(minLength: 0)
-            if moves { MoveDoor(open: open) }
         }
-    }
-}
-
-/// **MOVE IS THE DOLLAR, ALWAYS (owner, 2026-12-22; retires the face
-/// on Move).** A chosen avatar used to replace the sign. Your face is Settings'
-/// row in the +, so on Move it would draw one picture for two doors.
-struct MoveMark: View {
-    let taps: Int
-
-    var body: some View {
-        Image(systemName: PlaceTab.move.glyph)
-            .dsGlyph(.body, weight: .semibold)
-            .foregroundStyle(DS.moveInk)
-            .symbolEffect(.bounce, value: taps)
     }
 }
 

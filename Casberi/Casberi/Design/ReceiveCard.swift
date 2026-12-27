@@ -11,7 +11,7 @@ import SwiftUI
 ///
 /// **ONE DECK, ONE MOTION (owner, 2026-12-10: "it's motion isn't great, i
 /// think the public and private section titles could be cards themselves").**
-/// A place is Home's own card (`HomePlaceBand`), the same on Move's screen
+/// A place is Home's own card (`HomePlaceBand`), the same on Home
 /// and on Receive's page, on the page itself. A card is ONE view open or
 /// shut: its head (mark, name, tail, Copy) never changes, and its rule and
 /// its lines are revealed in place (`ReceiveReveal`), so opening one grows
@@ -59,6 +59,7 @@ struct ReceiveCard<Content: View>: View {
 
     /// Home's row, as `HomeHoldingLine` stands it.
     @ScaledMetric(relativeTo: .title3) private var homePitch: CGFloat = HomeHoldingPitch.line
+    @Environment(\.homeHoldingTall) private var roomy
     /// The page's theme, read before the card sets its own.
     @Environment(\.colorScheme) private var pageScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -105,7 +106,7 @@ struct ReceiveCard<Content: View>: View {
     private func toggle() {
         // Under Reduce Motion the deck takes its new shape at once:
         // no travel (spec item 7).
-        withAnimation(reduceMotion ? nil : ReceiveDeck.open) { front?.wrappedValue = open ? "" : id }
+        withAnimation(reduceMotion ? nil : follow == nil ? DS.Motion.standard : ReceiveDeck.open) { front?.wrappedValue = open ? "" : id }
         DSHaptic.card()
     }
 
@@ -136,29 +137,19 @@ struct ReceiveCard<Content: View>: View {
             .overlay(alignment: .topTrailing) {
                 if copy != nil {
                     copyButton
-                        .frame(height: homePitch)
+                        .frame(height: homePitch * roomy)
                         // Public's head already copies, and says so.
                         .accessibilityHidden(front == nil)
                 }
             }
-            ReceiveReveal(shown: open ? 1 : 0) {
-                VStack(alignment: .leading, spacing: 0) {
-                    content()
-                    if let arrival {
-                        ReceiveFactLine(label: String(localized: "Received"), value: arrival.words,
-                                        // The status green does not read on Safe's
-                                        // green: the card's own ink.
-                                        ink: arrival.ink == DS.textSecondary ? DS.textSecondary : DS.textPrimary)
-                            .padding(.top, -DS.Space.s4)
-                            .padding(.bottom, DS.Space.s4)
-                            .transition(.opacity)
-                    }
+            if let follow {
+                ReceiveReveal(shown: open ? 1 : 0) {
+                    lines.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { follow.lines[id] = $0 }
                 }
-                // The air between a line's word and its value takes the tap
-                // too: on Tacit it fell through and the card stayed open.
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { follow?.lines[id] = $0 }
+            } else if open {
+                // On Home the card is part of a list's row, which cannot follow
+                // a height that changes every frame: it opens as Home's own do.
+                lines.padding(.top, DS.Space.s1).transition(.homeHoldingOpens)
             }
         }
         .padding(.horizontal, DS.Space.s4)
@@ -194,6 +185,26 @@ struct ReceiveCard<Content: View>: View {
             return frame
         } action: { follow?.moved(id, to: $0) }
         .padding(.top, first ? 0 : -HomePlaceBand.corner)
+    }
+
+    /// What the open card says.
+    private var lines: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            content()
+            if let arrival {
+                ReceiveFactLine(label: String(localized: "Received"), value: arrival.words,
+                                // The status green does not read on Safe's
+                                // green: the card's own ink.
+                                ink: arrival.ink == DS.textSecondary ? DS.textSecondary : DS.textPrimary)
+                    .padding(.top, -DS.Space.s4)
+                    .padding(.bottom, DS.Space.s4)
+                    .transition(.opacity)
+            }
+        }
+        // The air between a line's word and its value takes the tap
+        // too: on Tacit it fell through and the card stayed open.
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
     }
 
     private var shape: UnevenRoundedRectangle { HomePlaceBand.shape(last: !covered) }
@@ -235,6 +246,9 @@ struct ReceiveCard<Content: View>: View {
             .padding(.horizontal, DS.Space.s3)
             .frame(minHeight: HomePlaceBand.chip)
             .keyInside()
+            // At the largest type the place's name keeps the room: grown as
+            // far, Copy broke "Privacy" in two.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     private var copyButton: some View {
@@ -286,24 +300,12 @@ struct ReceiveCard<Content: View>: View {
 struct ReceiveDeckScroll<Content: View>: View {
     /// The open private card, nil or "" for none.
     let front: String?
-    /// The page's height: a deck shorter than it sits at the foot, on the
-    /// card in front of it, and grows upward (Move's screen). Nil: the page
-    /// starts at its top.
-    let seat: CGFloat?
-    /// A tap or a pull on the empty page above a seated deck.
-    let ground: (() -> Void)?
-    /// The deck stands at the page's top, where Home's card stood, and the
-    /// empty page is under it.
-    var top = false
     private let content: Content
     @State private var position = ScrollPosition()
     @State private var follow = ReceiveFollow()
 
-    init(front: String?, seat: CGFloat? = nil, ground: (() -> Void)? = nil, top: Bool = false, @ViewBuilder content: () -> Content) {
+    init(front: String?, @ViewBuilder content: () -> Content) {
         self.front = front
-        self.seat = seat
-        self.ground = ground
-        self.top = top
         self.content = content()
     }
 
@@ -311,15 +313,6 @@ struct ReceiveDeckScroll<Content: View>: View {
         ScrollView {
             content
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { follow.height = $0 }
-                .frame(minHeight: seat, alignment: top ? .top : .bottom)
-                .background {
-                    if let ground {
-                        Color.clear.contentShape(Rectangle())
-                            .gesture(TapGesture().onEnded { ground() })
-                            .accessibilityHidden(true)
-                    }
-                }
                 .coordinateSpace(.named(ReceiveFollow.space))
                 .environment(\.receiveFollow, follow)
         }
@@ -338,7 +331,6 @@ struct ReceiveDeckScroll<Content: View>: View {
             if phase == .interacting || phase == .tracking { follow.stop() }
         }
         .onChange(of: front) { old, now in follow.open(now ?? "", shutting: old ?? "") }
-        .onChange(of: seat, initial: true) { _, now in follow.seated = now != nil && !top }
         .onAppear { follow.scroll = { position.scrollTo(y: $0) } }
     }
 }
@@ -352,9 +344,6 @@ final class ReceiveFollow {
     var offset: CGFloat = 0
     var visible: CGFloat = 0
     var scroll: ((CGFloat) -> Void)?
-    /// The deck's own height, and whether it sits at the page's foot.
-    var height: CGFloat = 0
-    var seated = false
     /// Each card's lines at full height, open or shut.
     var lines: [String: CGFloat] = [:]
     private var frames: [String: CGRect] = [:]
@@ -380,9 +369,7 @@ final class ReceiveFollow {
         guard grows > 0 else { return }
         // A card above that shuts as this one opens brings it up.
         let above = frames[old].map { $0.minY < card.minY } ?? false
-        // A seated deck grows into the empty page above it first.
-        let lift = seated ? max(0, visible - height) - max(0, visible - height - grows + growth(old)) : 0
-        let top = card.minY - (above ? growth(old) : 0) - lift
+        let top = card.minY - (above ? growth(old) : 0)
         let foot = top + card.height + grows
         // Its foot in view, and never at its head's cost.
         let to = max(0, min(max(offset, foot - visible), top))

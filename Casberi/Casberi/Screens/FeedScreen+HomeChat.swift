@@ -44,7 +44,12 @@ extension FeedScreen {
 
     /// Room for the floating bar at the page's foot. The list takes it as it
     /// opens: read a moment later, Home had already run out of page to slide.
-    var homeFloored: Bool { !homeHeadShown || homeOverflows || HomeChat.shared.listStands }
+    /// Receive takes it as the cards turn, never as one opens: a row put in at
+    /// that instant kept the cards' row at its old height, and they opened over
+    /// what stands under them.
+    var homeFloored: Bool { !homeHeadShown || homeOverflows || HomeChat.shared.listStands
+        || HomeReceive.shared.on }
+    static let homeFloorAnchor = "homeFloor"
 
     private func homeOpenTransactions() {
         ActivitySeen.shared.leavingForPage()
@@ -234,8 +239,12 @@ extension FeedScreen {
                 DSGlyphLead(glyph: "gearshape.fill")
             }
         case .add:
-            HomeHoldingLine(name: String(localized: "Add something"), nameInk: DS.moveInk,
-                            act: { DSHaptic.selection(); chrome.homeAdding = homeAdding }) {
+            // Linking never leaves the choices. Once it is the only one left, the
+            // row says it and opens it: "something" would promise a list.
+            let links = homeAddable == [.link]
+            HomeHoldingLine(name: links ? String(localized: "Link an account") : String(localized: "Add something"),
+                            nameInk: DS.moveInk,
+                            act: { DSHaptic.selection(); chrome.homeAdding = links ? homeAdding(at: .link) : homeAdding }) {
                 DSGlyphLead(glyph: "plus", tint: DS.moveInk)
             }
         }
@@ -875,7 +884,7 @@ private struct HomeListFoot: View {
     }
 }
 
-private extension View {
+extension View {
     func homeChatRow() -> some View {
         listRowInsets(.init(top: 0, leading: HomeThread.edge, bottom: 0, trailing: HomeThread.edge))
             .listRowBackground(Color.clear)

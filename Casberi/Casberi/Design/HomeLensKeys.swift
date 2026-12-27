@@ -19,7 +19,7 @@ struct HomeLensKeys: View {
     /// Nil where the view is said and not picked (Move).
     var pick: ((HoldingsLens) -> Void)? = nil
 
-    /// Private last, at the edge under the thumb and over Move.
+    /// Private last, at the edge under the thumb.
     static let order: [HoldingsLens] = [.all, .publicly, .privately]
     /// The air over the keys, and between them and the stamp's line.
     private static let over: CGFloat = 21

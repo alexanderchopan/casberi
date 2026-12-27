@@ -373,6 +373,8 @@ extension View {
             }
             .onChange(of: screen.chrome.homeAddTaps) {
                 guard screen.isActive, screen.homeHeadShown else { return }
+                // The list is read off your money: the cards turn back to it.
+                HomeReceive.shared.set(false, reduceMotion: screen.reduceMotion)
                 withAnimation(DS.Motion.standard) {
                     // Every ask open would stand between you and the list.
                     if HoldingsFold.shared.asksOpen, !HomeChat.shared.listOpen { HoldingsFold.shared.toggleAsks() }

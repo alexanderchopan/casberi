@@ -2,14 +2,14 @@ import SwiftUI
 import UIKit
 
 /// **THE BUBBLE BECOMES THE PAGE (owner, 2026-12-17: "i like the bubble
-/// continuous motion idea").** A verb on Move's screen grew nothing: its page
+/// continuous motion idea").** A verb's key grew nothing: its page
 /// slid up from the foot over the cards, a second place arriving. Now the
 /// tapped bubble grows to fill the screen, its grey going to the page's black
 /// and its word fading as the page comes, and the page is put in under it with no slide of its own. Back runs it the other way: the page
 /// is taken away with no slide, and the same black shrinks back into the
 /// bubble, the word with it.
 ///
-/// Drawn on Move's screen, never across the sheet: Apple's zoom transition
+/// Drawn over Home, never across the sheet: Apple's zoom transition
 /// for sheets is out since a device-only crash. The sheet is shown
 /// and taken away with its animation off, so its frame never moves while
 /// this one does. Under Reduce Motion, or with no bubble to grow from (a
@@ -23,7 +23,7 @@ import UIKit
 @MainActor @Observable final class MoveGrow {
     static let shared = MoveGrow()
 
-    enum Phase { case none, growing, grown, shrinking }
+    enum Phase { case none, growing, shrinking }
 
     private(set) var verb: MoveMenu.Verb?
     private(set) var phase: Phase = .none
@@ -38,13 +38,20 @@ import UIKit
     /// When the page is asked for, into the growth: it comes as it ends.
     static let askAt = 0.06
 
-    /// A bubble tapped: grow it, then put its page in under the black.
+    /// The page up now rose from its key on Home, so its back goes there.
+    /// Cleared when the page is gone, however it went (`left`).
+    @ObservationIgnored private var fromKey = false
+
+    /// A key tapped: grow it, then put its page in under the black.
     func open(_ v: MoveMenu.Verb, _ chrome: ShellChrome, reduceMotion: Bool) {
         guard !chrome.moveTray, phase == .none else { return }
-        // Their cards stand on Move's own points, so they stay put.
+        guard MoveMenu.ready else { MoveMenu.pick(v, chrome); return }
+        MoveWarm.start()
+        // Their cards stand on Home's own points, so they stay put.
         if Self.holds(v) { hold(v, chrome); return }
         guard !reduceMotion, bubbles[v] != nil else { MoveMenu.pick(v, chrome); return }
         DSHaptic.selection()
+        fromKey = true
         verb = v
         phase = .growing
         run += 1
@@ -55,41 +62,31 @@ import UIKit
             chrome.moveTall = true
             // Its own size, under its word: no slide of its own.
             Self.still { chrome.moveTray = true }
-            try? await Task.sleep(for: .seconds(Self.growTime))
-            guard phase == .growing else { return }
-            phase = .grown
-            // The cards go once the page covers them (`MoveMenu.pick`'s wait).
-            try? await Task.sleep(for: .milliseconds(300))
-            chrome.moveMenu = false
+            try? await Task.sleep(for: .seconds(Self.growTime + 0.3))
+            // The page covers it: the black goes.
+            if phase == .growing { end() }
         }
     }
 
-    /// The sheet comes up under the picture of this screen (`MoveStage`).
+    /// The sheet comes up under the picture of Home (`MoveStage`).
     private func hold(_ v: MoveMenu.Verb, _ chrome: ShellChrome) {
         DSHaptic.selection()
+        fromKey = true
         MoveStage.shared.hold()
         chrome.moveAsk = v.rawValue
         chrome.moveTall = true
         Self.still { chrome.moveTray = true }
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(700))
-            // Back already: Move's screen is the one showing.
-            if chrome.moveTray { chrome.moveMenu = false }
-        }
     }
 
     /// Every verb but Buy, whose first page has no cards to hold still.
     private static func holds(_ v: MoveMenu.Verb) -> Bool { v != .buy }
 
-    /// Back from one of them: Move's screen stands under the picture.
+    /// Back from one of them: Home stands under the picture.
     private func letGo(_ chrome: ShellChrome) {
         MoveStage.shared.hold()
         verb = nil
         phase = .shrinking
-        Self.still {
-            chrome.moveMenu = true
-            chrome.moveTray = false
-        }
+        Self.still { chrome.moveTray = false }
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(120))
             MoveStage.shared.release()
@@ -98,27 +95,29 @@ import UIKit
     }
 
     /// Back from a verb's page at full height: take the page away with no
-    /// slide, the screen black under it, and shrink the black into the
-    /// bubble. False where it cannot (Reduce Motion, a short sheet).
+    /// slide, the screen black under it, and shrink the black into the key.
+    /// False where it cannot (Reduce Motion, a short sheet, a page some other
+    /// door raised), and the sheet goes down as a sheet does.
     func close(_ v: MoveMenu.Verb, _ chrome: ShellChrome, reduceMotion: Bool) -> Bool {
-        if Self.holds(v), chrome.moveTall, phase == .none { letGo(chrome); return true }
-        guard !reduceMotion, chrome.moveTall, phase == .none else { return false }
+        guard fromKey, chrome.moveTall, phase == .none else { return false }
+        if Self.holds(v) { letGo(chrome); return true }
+        guard !reduceMotion, bubbles[v] != nil else { return false }
         verb = v
         phase = .shrinking
-        Self.still {
-            chrome.moveMenu = true
-            chrome.moveTray = false
-        }
+        Self.still { chrome.moveTray = false }
         Task { @MainActor in
-            // The cards laid out under the black, so the bubble is measured.
+            // The black stands full before it shrinks.
             try? await Task.sleep(for: .milliseconds(50))
-            guard phase == .shrinking, bubbles[v] != nil else { return end() }
+            guard phase == .shrinking else { return }
             run += 1
             try? await Task.sleep(for: .seconds(Self.shrinkTime))
             if phase == .shrinking { end() }
         }
         return true
     }
+
+    /// Move's page is gone.
+    func left() { fromKey = false }
 
     /// A presentation change with no motion of its own, SwiftUI's or
     /// UIKit's: the sheet is shown or taken away where the black already is.
@@ -133,7 +132,7 @@ import UIKit
         }
     }
 
-    /// Move's screen gone: nothing is grown any more.
+    /// Nothing is grown any more.
     func end() {
         phase = .none
         verb = nil
@@ -151,7 +150,7 @@ import UIKit
     }
 }
 
-/// The grown bubble, over Move's screen.
+/// The grown key, over Home.
 struct MoveGrowLayer: View {
     var body: some View {
         let g = MoveGrow.shared
@@ -199,7 +198,7 @@ private struct MoveGrowCanvas: UIViewRepresentable {
             isUserInteractionEnabled = false
             backgroundColor = .clear
             shape.layer.cornerCurve = .continuous
-            shape.layer.cornerRadius = DSBubble.radius
+            shape.layer.cornerRadius = DS.Radius.card
             addSubview(shape)
             addSubview(word)
             isHidden = true
@@ -248,7 +247,7 @@ private struct MoveGrowCanvas: UIViewRepresentable {
             if holding, let showing { UIView.performWithoutAnimation { lay(showing, grown: true) } }
         }
 
-        /// The bubble (grey, its word at `heading24`) or the page (black, the
+        /// The key (grey, its word at `label15`) or the page (black, the
         /// word gone, for the page has no name of its own).
         private func lay(_ verb: MoveMenu.Verb, grown: Bool) {
             let g = MoveGrow.shared
@@ -257,7 +256,7 @@ private struct MoveGrowCanvas: UIViewRepresentable {
             shape.backgroundColor = grown ? Self.page : Self.grey
             let start = CGPoint(x: bubble.midX, y: bubble.midY)
             word.center = start
-            word.transform = grown ? .identity : CGAffineTransform(scaleX: 24 / 34, y: 24 / 34)
+            word.transform = grown ? .identity : CGAffineTransform(scaleX: 15 / 34, y: 15 / 34)
             word.alpha = grown ? 0 : 1
         }
 

@@ -2188,16 +2188,11 @@ struct MoveSentence: View, Equatable {
             }
             guard picksUpDraft, receipt == nil, stage == nil else { return }
             if let d = chrome.moveDraft, Date().timeIntervalSince(d.at) < 5 * 60, !d.kept { return }
-            // **THE CARDS ARE THE ONLY VERB MENU (the old word
-            // list went 2026-12-23).** A door with no verb raises them.
-            guard MoveMenu.rises else { return }
-            if inTray {
-                // Not while the tray is going: a page swiped away (Add, Take
-                // out) mounts this for a moment, and it left the menu up.
-                guard chrome.moveTray else { return }
-                chrome.moveTray = false
-            }
-            withAnimation(DS.Motion.standard) { chrome.moveMenu = true }
+            // **HOME'S KEYS ARE THE ONLY VERB MENU.** A door with no verb
+            // lands there. Not while the tray is going: a page swiped away
+            // (Add, Take out) mounts this for a moment.
+            guard MoveMenu.ready, !inTray || chrome.moveTray else { return }
+            MoveMenu.home(chrome)
         }
         .onDisappear { chrome.moveDraft = keptDraft }
         // **THE NEXT LIST OPENS BY ITSELF.** After a pick, the
@@ -4114,7 +4109,7 @@ struct MoveSentence: View, Equatable {
         }
     }
 
-    /// Back goes to the cards over the page.
+    /// Back goes to what the page rose over: Home and its keys.
     private func backToMenu(shrinks: Bool = true) {
         // A place opened from Make private's thread goes back to the thread,
         // its answers as they stood.
@@ -4138,15 +4133,14 @@ struct MoveSentence: View, Equatable {
         }
         // Sweep opens from Swap's From, so its back is Swap (2026-12-09).
         if verb == .sweep, stage == nil, receipt == nil { pickVerb(.swap); return }
-        guard MoveMenu.rises else { return }
+        guard MoveMenu.ready else { return }
         // Receive's own page rises from a door on Home or Holdings, so its
         // way back is the page it rose over (2026-12-08).
         if verb == .receive, inTray { chrome.moveTray = false; return }
-        // The page shrinks back into its bubble (2026-12-17).
+        // The page goes back to the key it rose from.
         if shrinks, let v = MoveGrow.menuVerb("\(Self.page(verb))"),
            MoveGrow.shared.close(v, chrome, reduceMotion: reduceMotion) { return }
         chrome.moveTray = false
-        withAnimation(DS.Motion.standard) { chrome.moveMenu = true }
     }
 
     /// **THE AMOUNT IS TYPED IN ITS ROW.** The field stands in

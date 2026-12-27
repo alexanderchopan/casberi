@@ -151,17 +151,15 @@ extension ContainerValues {
     @Entry var bubbleHidden = false
 }
 
-/// **THE PAGE IS IN FRONT AGAIN (owner, 2026-12-23: Home's thread comes
-/// back "same way … popping in").** Move's screen stood over Home; when it
-/// shuts, the bubbles that ask to (`returns`) land again. Home's money card
-/// does not: it was never away. It reads Move's flag itself, so a press of
-/// Move still redraws nothing of the feed.
+/// **THE THREAD IS BACK.** It steps aside while Home's cards show your
+/// addresses (`HomeReceive`); as they turn back, the bubbles that ask to
+/// (`returns`) land again. It reads the flag itself, so a press of Receive
+/// redraws nothing of the feed here.
 struct DSBubblesReturn: ViewModifier {
-    @Environment(ShellChrome.self) private var chrome
     @State private var returned: Date?
     func body(content: Content) -> some View {
         content.environment(\.bubblesBack, returned)
-            .onChange(of: chrome.moveMenu) { _, open in if !open { returned = Date() } }
+            .onChange(of: HomeReceive.shared.on) { _, on in if !on { returned = Date() } }
     }
 }
 

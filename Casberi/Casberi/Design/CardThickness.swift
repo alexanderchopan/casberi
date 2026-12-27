@@ -15,6 +15,9 @@ enum CardThickness {
     /// brighter and needs more to show.
     static let greyEdge = 0.10
     static let brandEdge = 0.45
+    /// A grey card that stands in a stack of coloured ones: at `greyEdge` its
+    /// top was lost on the black, and the stack seemed to start a card lower.
+    static let groupEdge = 0.32
     /// How far down its corners the lit edge runs before it is gone.
     static let fall: CGFloat = 12
     /// The shade a card casts up onto the one behind it.
