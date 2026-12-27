@@ -72,7 +72,7 @@ extension FeedScreen {
             VStack(spacing: HomeThread.close) {
                 homeStepHeader(String(localized: "Add"))
                 HomeAskThread(later: { steps.addDone = true }) {
-                    HStack(alignment: .bottom, spacing: DS.Space.s2) {
+                    HStack(alignment: .bottom, spacing: HomeThread.faceGap) {
                         CasberiSeal(size: DS.Mark.row).accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: DS.Space.s2) {
                             Text("Add money to your public account")
@@ -107,6 +107,7 @@ extension FeedScreen {
                         .background(DSBubble.quiet, in: DSBubble.says())
                         Spacer(minLength: 0)
                     }
+                    .padding(.leading, HomeThread.lead)
                 } reply: {
                     DSAskButton(word: String(localized: "Buy with a card")) { MoveMenu.pick(.buy, chrome) }
                 }

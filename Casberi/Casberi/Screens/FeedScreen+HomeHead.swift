@@ -209,6 +209,7 @@ extension FeedScreen {
                          said: String(localized: "\(ask.symbol) arrived, in public"), arrow: false, open: act) {
                     AssetMark(name: ask.symbol, size: DS.Mark.row)
                 }
+                .padding(.leading, HomeThread.lead)
             } reply: {
                 DSAskButton(word: String(localized: "Make private"), action: act)
             }
