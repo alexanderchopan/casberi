@@ -141,7 +141,7 @@ One scroll and the only root.
 - **Your money is one card:** the balance in whole dollars, the day's percent in
   grey ("+0.2% today"), its line, then what you hold. All, Private and Public
   are three cards stacked as in a wallet: the one you pick comes to the front. Each view keeps
-  its card, so a pick slides that card forward and the old front slips behind.
+  its card, so a pick slides that card forward and the old front receipts behind.
   When the balance is not live, "as of 2h ago" stands on the front card's lip,
   beside the view's name (2026-12-23), never under the balance: the balance and
   the places stand where Move's do.
@@ -274,7 +274,7 @@ Make private and Bridge live inside those pages.
   the hold. From always leads To. Send and Swap open on From before anything
   is read, so Home, Move and Send hold the same cards in the same place: one
   wallet, whichever page you are on. So no page of Move has a big name over it:
-  the key you pressed named it and the hold says it, and the slip carries it
+  the key you pressed named it and the hold says it, and the receipt carries it
   small. A side with one answer (Tacit's TAC) is not
   drawn as a choice. From is a pick, never a search: what you hold, Private's
   places first, then Public's networks (Send, Swap and Buy's Pay with alike);
@@ -284,7 +284,7 @@ Make private and Bridge live inside those pages.
   tell the places apart. Five doors open one page: Make private on Move's
   Public pocket (the money it acts on), on a token's page and its long press,
   a reply under Home's balance when public money arrives, and the pockets
-  themselves (below). Every slip it ends in is titled "Make private".
+  themselves (below). Every receipt it ends in is titled "Make private".
   The page leads with your Private pocket, shut: its name and total;
   under it Casberi asks what you want to make private, and your tap on a
   public token is your answer (the doors that know the token answer it for
@@ -601,7 +601,7 @@ Make private and Bridge live inside those pages.
   chain can sit half an hour between blocks, and a closed app lost it):
   Tacit's list on Home says "Waiting for Tacit's next block" past five minutes, then
   "Tacit is paying it out", and "Ready to claim" if Tacit left it owed,
-  whose tap opens Send with Claim. The slip states one fact a line, the
+  whose tap opens Send with Claim. The receipt states one fact a line, the
   amount to four figures as Home does.
 - **Round-ups:** every buy, send and swap rounds up to the next $1 or $5, as
   picked; the change is saved, earns, and moves into your private balance at
@@ -681,7 +681,7 @@ Pages behind Home, each with the back disc at its foot, in the +'s seat, and the
   the first time its page opens after it moved into your private balance. A
   Watchlist price that moves while you look turns only its changed digits.
   A followed wallet you have read glides from New to Quiet. Money that
-  arrives prints on Home's balance, on the slip it already stands on.
+  arrives prints on Home's balance, on the receipt it already stands on.
 - **What a token totals:** its sheet totals what its row on Home totals, by
   Networks and Private; exchanges stay on the Linked line. Money lent on Aave
   is a row of its token ("USDC" over "5.1% on Aave"), never an Aave row,
@@ -695,7 +695,7 @@ Pages behind Home, each with the back disc at its foot, in the +'s seat, and the
   A send to a payment app waits in Under way until a buyer pays; no buyer
   ever may, so its sheet offers Cancel send, which takes the money back
   out of Peer's escrow (2026-12-08). The head is
-  on the page, as Fees' is (2026-12-11; a straight slip from 2026-12-07):
+  on the page, as Fees' is (2026-12-11; a straight receipt from 2026-12-07):
   In and Out side by side in whole dollars, then money out so far
   drawn solid over the last window's, dotted, drawing itself once a day: the chart is
   the comparison, and no line repeats it (2026-12-16);
@@ -715,7 +715,7 @@ Pages behind Home, each with the back disc at its foot, in the +'s seat, and the
 - **Statement (2026-12-06, was Spending):** the month as a statement. It
   opens on Spent, whole dollars, in one bubble with what came in to your wallets; Places,
   Subscriptions and Fees (only when there are some) answer it on
-  your side, each a door to its page (2026-12-15, the torn slip until then).
+  your side, each a door to its page (2026-12-15, the torn receipt until then).
   Spent is never green (green is money in or up). The same bubble
   holds up to six months as bars, each with its sum, and a past month's bar opens it (2026-12-15; rows only at accessibility sizes); a month opens as its own Statement,
   and back returns to this month (2026-12-07). The total names its month,
@@ -1094,10 +1094,10 @@ signed by this phone's key with a recovery key and an optional co-signer.
   refuses Tor today, so the page says so and offers Copy link: opening it
   in your own browser, without Tor, is yours to choose. In Move a
   balance Helios could not prove says "not checked against Ethereum". A pasted address that imitates one you know shows both in full under To,
-  the differing characters marked, with "Send to …49a2 instead". Ready, the slip stands on the foot, its torn edge just over the act. Every act that moves money is a
+  the differing characters marked, with "Send to …49a2 instead". Ready, the receipt stands on the foot, its torn edge just over the act. Every act that moves money is a
   well that fills as it is held ("Keep holding"); with Switch Control or VoiceOver it is
   two taps ("Tap again to send"). A move that failed says whether money moved: "Nothing was sent" until a
-  network had it, and after that "It may have gone through: check Transactions before trying again". A node or bundler that did not answer adds the one step: "Try again in a minute". A public send a bundler took and the chain has not shown says "Not seen yet · checking" on its slip, never the stamp; it is kept and followed at every wallet pass, and told landed or failed while you are away, as a move that fails while you are away now is (2026-12-10). A row on Home whose check against
+  network had it, and after that "It may have gone through: check Transactions before trying again". A node or bundler that did not answer adds the one step: "Try again in a minute". A public send a bundler took and the chain has not shown says "Not seen yet · checking" on its receipt, never the stamp; it is kept and followed at every wallet pass, and told landed or failed while you are away, as a move that fails while you are away now is (2026-12-10). A row on Home whose check against
   Ethereum could not run says "Not checked against Ethereum", in grey. Balances on Base and Robinhood come from Zerion and Alchemy, said nowhere (2026-12-10, out of Risks: a wrong figure cannot spend what is not there); only a failed Ethereum proof is said inline. Home drops by your own send as it lands, with "After your send of $20 · checking" until the read shows it; the read wins. Robinhood asks Alchemy's bundler when Pimlico's does not answer. No profit or cost basis per token (ruled out 2026-12-09: it may make errors). Privacy Pools' review says how long it
   usually takes, from your own approvals or its usual range. A send
   refused for want of ETH on a network offers "Get ETH on <network>": a

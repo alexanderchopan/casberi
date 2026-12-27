@@ -307,8 +307,8 @@ struct NetworkReachScreen: View {
                 .dsText(.body20).monospacedDigit().foregroundStyle(DS.textSecondary)
             if let group {
                 Image(systemName: "chevron.down")
-                    .dsGlyph(.caption, weight: .semibold)
-                    .foregroundStyle(DS.textTertiary)
+                    .dsGlyph(.tick, weight: .bold)
+                    .foregroundStyle(DS.textSecondary)
                     .rotationEffect(.degrees(open.contains(group) ? 0 : -90))
                     .accessibilityHidden(true)
             }

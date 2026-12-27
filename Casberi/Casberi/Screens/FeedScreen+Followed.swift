@@ -123,7 +123,7 @@ extension FeedScreen {
                 Button(role: .destructive) {
                     WalletUnwatch.perform(entry, context: modelContext, chrome: chrome, bridges: bridges)
                 } label: {
-                    Label(String(localized: "Stop following"), systemImage: "trash")
+                    Label(String(localized: "Stop following"), systemImage: "minus.circle")
                 }
             }
         }

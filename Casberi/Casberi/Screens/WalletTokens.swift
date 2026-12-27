@@ -127,6 +127,8 @@ struct WalletTokensSheet: View {
                 if positions.count > Self.searchFrom {
                     DSTraySearchField(placeholder: String(localized: "Search \(positions.count) tokens"),
                                       text: $query, focus: $fieldFocused) { EmptyView() }
+                        // The field brings its own margin, the tray's.
+                        .padding(.horizontal, -DS.Space.s4)
                 }
             }
         }

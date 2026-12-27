@@ -31,11 +31,10 @@ import SwiftData
 ///    no one cares, we already in settings give receipts") — the marks
 ///    block, the caption and the sheet are deleted; the reader store and its
 ///    enforcement stand, defaulting to every reader, until they are retired.
-/// 4. **Nothing on the page is boxed** (user: the gray boxes "look
-///    bolted on and vibe coded"). A row states a fact, a footer under it
-///    explains it — the setup card, the notes box and the reader-marks block
-///    were the three exceptions and are gone.
-/// 5. **Watching · N** — the account's own rows, active this week first,
+/// 4. **Your things stand on a plate**, one a set, its name over it, as on
+///    every other page: More, then what you follow. The form that connects
+///    stands on the page, with no box round it.
+/// 5. **Following** — the account's own rows, active this week first,
 ///    then Quiet; ONE removal verb, "Remove".
 /// 6. **Exits** — Pause reading, Disconnect.
 ///
@@ -641,16 +640,34 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
 
     @ViewBuilder private var moreCard: some View {
         let carded = hasFacts || moreHeight > Self.drawnFloor
-        if carded { cardTop(String(localized: "More"), glyph: "ellipsis.circle", air: true) }
-        Group {
+        let rows = Group {
             more().dsAccountAct()
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { moreHeight = $0 }
                 .plainAccountRow()
             factRows
         }
-        .environment(\.feedSectionPanel, carded)
-        .environment(\.accountActInset, carded ? 0 : DSActRow.inset)
-        if carded { cardBottom }
+        if carded {
+            plate(String(localized: "More")) { rows }
+                .environment(\.accountActInset, 0)
+        } else {
+            rows.environment(\.accountActInset, DSActRow.inset)
+        }
+    }
+
+    /// **WHAT IS YOURS STANDS ON A PLATE,** as Safe's keys and every Wallet
+    /// page's sections do: its name over it at the left edge, how many beside
+    /// it. The Connect card stays bare: it is a form, not a set.
+    private func plate<Rows: View>(_ name: String, count: Int? = nil,
+                                   @ViewBuilder rows: () -> Rows) -> some View {
+        SectionPanelGroup(anchor: name) {
+            SectionPanelName(name: name, glyph: "") {
+                if let count {
+                    Text(verbatim: count.formatted())
+                        .dsText(.body20).monospacedDigit().foregroundStyle(DS.textSecondary)
+                }
+            }
+        } rows: { rows() }
+        .environment(\.feedSectionPanelFilled, true)
     }
 
     /// Taller than the act's own padding, shorter than any row.
@@ -816,23 +833,25 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
             // about nothing). "Watching · 312" over thirty rows is the honest
             // reading — the rows below it are a window, and the opener says
             // so; a count that shrank to the window would hide the 282.
-            Text(searching ? AccountPageShape.yoursLabel(shown.count)
-                           : AccountPageShape.watchingLabel(rows.filter(\.watched).count))
-                .dsText(.subhead15).foregroundStyle(DS.textTertiary)
-                .padding(.top, DS.Space.s3)
-                .plainAccountRow()
-            ForEach(drawnActive) { row in rosterRow(row) }
-            if !drawnQuiet.isEmpty {
-                if !active.isEmpty || tiered {
-                    Text(tiered ? AccountPageShape.namedLabel(quiet.count)
-                                : AccountPageShape.quietLabel(quiet.count))
-                        .dsText(.subhead15).foregroundStyle(DS.textTertiary)
-                        .padding(.top, DS.Space.s2)
-                        .plainAccountRow()
+            let named = searching ? AccountPageShape.yoursName : AccountPageShape.watchingName
+            let total = searching ? shown.count : rows.filter(\.watched).count
+            // One set stands under one name: the second plate only where the
+            // roster really has two halves.
+            let halves = !drawnQuiet.isEmpty && (!active.isEmpty || tiered)
+            if halves {
+                if !drawnActive.isEmpty {
+                    plate(named, count: total) { ForEach(drawnActive) { row in rosterRow(row) } }
                 }
-                ForEach(drawnQuiet) { row in rosterRow(row) }
+                plate(tiered ? AccountPageShape.namedName : AccountPageShape.quietName, count: quiet.count) {
+                    ForEach(drawnQuiet) { row in rosterRow(row) }
+                    if window.more { opener }
+                }
+            } else {
+                plate(named, count: total) {
+                    ForEach(drawnActive + drawnQuiet) { row in rosterRow(row) }
+                    if window.more { opener }
+                }
             }
-            if window.more { opener }
         }
     }
 

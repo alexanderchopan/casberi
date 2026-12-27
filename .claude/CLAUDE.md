@@ -95,7 +95,7 @@ Read `docs/design-system.md` first. These are the rulings you'd most likely brea
 - Messages and WhatsApp are the bar for anything that speaks: one bubble to a line, hugging its words, clear sides, one thought each, air between speakers. Read `docs/design-system.md` "The chat" before drawing a bubble.
 - Use the templates before drawing anything by hand: `DSTray`, `DSFeedRow`, `DSSpinner`, `dsReadSheet`, `DSPushRow`, `DSToggleRow`, `DSEmptyState`, `DSCopyRow`, `Chip`, `DSStamp`.
 - Liquid Glass goes on the floating layer only (composer, FAB, toasts), never on content.
-- No plates or cards behind content except where `docs/design-system.md` names one, and no hairlines.
+- A set of your own things stands on a plate (`SectionPanelGroup`, `dsListCard`). A list you scroll by date or search through stands on the page. No other plates or cards, and no hairlines.
 - No letter-spacing, `.kerning()` or all-caps eyebrows. Headers are sentence case, and hierarchy comes from size and weight alone.
 - Every text rung is named for the size it draws, and glyphs take a `DSGlyph` rung, never a number.
 - No controls at the top of the screen. Pickers, scopes and back controls go in the content or the bottom band.

@@ -783,7 +783,7 @@ struct AddressCard: View {
             if WalletHere.isOn, isWatched {
                 Button(role: .destructive) {
                     WalletUnwatch.perform(current, context: modelContext, chrome: chrome, bridges: bridges)
-                } label: { Label("Stop following", systemImage: "eye.slash") }
+                } label: { Label("Stop following", systemImage: "minus.circle") }
             } else if WalletHere.isOn, WalletStore.shared.canWatchMore, !current.kind.isMonogram {
                 Button {
                     // The BOOK's address, which is the resolved form — the same

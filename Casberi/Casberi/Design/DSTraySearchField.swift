@@ -213,3 +213,11 @@ enum DSTrayFew {
     /// the foot, and starts where a bubble's words start.
     static let inset = DS.Space.s3
 }
+
+extension View {
+    /// In a tray the rows start under its title, not a step inside it. The +
+    /// thread, which has no title, keeps the find list's column.
+    func trayFindColumn(_ inTray: Bool) -> some View {
+        padding(.horizontal, inTray ? -DSTrayFew.inset : 0)
+    }
+}

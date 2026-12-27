@@ -43,13 +43,7 @@ struct NoteLinkPicker: View {
 
     var body: some View {
         DSTray(title: String(localized: "Link something"), height: 560,
-               detents: [.height(560), .large]) {
-            VStack(alignment: .leading, spacing: DS.Space.s3) {
-                DSSlabField(placeholder: String(localized: "Search"),
-                            text: $query, actionLabel: "",
-                            focus: $focused,
-                            glyph: "magnifyingglass", clearable: true,
-                            size: .slab, submitLabel: .search, action: {})
+               detents: [.height(560), .large], scrollsItself: true) {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
                         ForEach(rows) { row in
@@ -77,9 +71,15 @@ struct NoteLinkPicker: View {
                                 .padding(.top, DS.Space.s3)
                         }
                     }
+                    .padding(.bottom, DS.Space.trayFoot)
                 }
                 .scrollDismissesKeyboard(.interactively)
-            }
+                // At the foot, as every tray you search has it.
+                .dsFindField {
+                    DSTraySearchField(placeholder: String(localized: "Search"),
+                                      text: $query, focus: $focused)
+                        .padding(.horizontal, -DS.Space.s4)
+                }
         }
         .onAppear {
             var descriptor = FetchDescriptor<Thing>(

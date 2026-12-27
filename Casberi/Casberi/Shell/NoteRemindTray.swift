@@ -91,8 +91,8 @@ struct NoteRemindTray: View {
                         .foregroundStyle(DS.textTertiary)
                 } else {
                     Image(systemName: picking ? "chevron.up" : "chevron.right")
-                        .dsGlyph(.tick, weight: .semibold)
-                        .foregroundStyle(DS.textTertiary)
+                        .dsGlyph(.tick, weight: .bold)
+                        .foregroundStyle(DS.textSecondary)
                 }
             }
             .foregroundStyle(tinted ? DS.pickInk : DS.textPrimary)

@@ -32,7 +32,7 @@ as a perfectly tidy card in every screenshot, every screen sweep and every
 build. One pass pinned one spelling and a later one found three more. The only thing that
 can catch it is a grep that runs on every verify.
 
-THE THREE CHECKS
+THE FOUR CHECKS
 
   1. THE LIFT — `dsWidgetSurface` / `dsCard` / `dsElevatedSurface`. Drawn only
      by `Design/Glass.swift`, the definitions. Nothing else, anywhere.
@@ -44,6 +44,15 @@ THE THREE CHECKS
      many it may draw, so a new well in an allowed file fails as surely as a
      well in a new file. The ratchet also fails a STALE allowance: a file that
      draws fewer than it is allowed says so, and the number must come down.
+
+  4. THE LIST PLATE — a set of your own things stands on one plate, its name
+     over it (`SectionPanelGroup`, `dsListCard`). What you scroll by date
+     (Transactions, Round-ups, the Statement) or search through (a catalog)
+     stands on the page. Which one a list is, is a judgement, so every screen
+     that draws a plate is named below: a screen that starts drawing one and a
+     listed screen that stops both fail, and a list named flat may not draw one.
+     Walletbeat's followed wallets stood loose under a small grey word while
+     every sibling page had a plate, and nothing noticed.
 
 WHAT THIS DOES NOT CHECK, stated so it is not mistaken for a general
 no-backgrounds rule: glass (the floating layer's own material), chips, row
@@ -90,6 +99,7 @@ WELL_ALLOWED = {
                                "own draft field takes"),
     "AddressBookViews.swift": (2, "the name entry field and the compact copy button's face; the action tiles lost theirs"),
     "ConnectWalletRow.swift": (1, "the pairing URI, a monospaced value with its copy button"),
+    "SubscriptionSheets.swift": (1, "the billing page's address, an entry field"),
     "SafePairTray.swift": (1, "the entry field its two trays share: a pairing link, a pasted signing request"),
     "SafeAskSheet.swift": (1, "the pasted statement, an entry field"),
     "ThingContent.swift": (1, "a monospaced text block"),
@@ -101,6 +111,34 @@ WELL_ALLOWED = {
     "FeedScreen+DaySections.swift": (1, "the first run's \"Set up your feed\", the pair of the money card over it "
                                         "(the wallet's start on a card and the feed's bare read as two "
                                         "unrelated things)"),
+}
+
+
+LIST_PLATE = re.compile(r"\bSectionPanelGroup\b|\.dsListCard\(")
+
+# file name → the set of your things it holds.
+LIST_PLATED = {
+    "AccountPage.swift": "what a linked account follows, and its own lines",
+    "AddressBookViews.swift": "a contact's own accounts",
+    "AddressesScreen.swift": "a contact's own lines",
+    "FeedScreen+NotesRoom.swift": "your notes",
+    "FeedScreen+Scroll.swift": "Home's sections, and the definition itself",
+    "FeedScreen+WalletRoom.swift": "every Wallet page's sections",
+    "FeedScreen+WalletSafePools.swift": "your pools",
+    "NetworkReachScreen.swift": "who saw what, by section",
+    "PlacesHead.swift": "your places",
+    "PrivyAppsSheet.swift": "your Privy apps",
+    "SafeScreen.swift": "your Safe's keys and apps",
+    "SourcesLibrary.swift": "the accounts you linked",
+    "WalletConnectionScreen.swift": "your connections",
+}
+
+# file name → what makes it a list to scroll or search.
+LIST_FLAT = {
+    "FeedScreen+Statement.swift": "by month",
+    "L2beatDirectoryScreen.swift": "a catalog: every chain",
+    "LinkList.swift": "a catalog: every app to link",
+    "WalletbeatDirectoryScreen.swift": "a catalog: every wallet",
 }
 
 
@@ -135,13 +173,22 @@ def scan(root: Path, tree: str = TREE) -> list[tuple[str, int, str]]:
             elif path.name in allowed and len(hits) < cap:
                 findings.append((rel, 0, f"{name}: draws {len(hits)} of its {cap} — "
                                          f"lower the allowance in plate-audit.py"))
+        # 4. the list plate
+        plate = next((i for i, l in enumerate(lines, start=1) if LIST_PLATE.search(l)), 0)
+        if plate and path.name in LIST_FLAT:
+            findings.append((rel, plate, f"a plate on a list to scroll or search ({LIST_FLAT[path.name]})"))
+        elif plate and path.name not in LIST_PLATED:
+            findings.append((rel, plate, "a list plate on a screen not named in LIST_PLATED: "
+                                         "name the set of your things it holds, or leave it flat"))
+        elif not plate and path.name in LIST_PLATED:
+            findings.append((rel, 0, f"its list lost its plate ({LIST_PLATED[path.name]})"))
     return findings
 
 
 def report(findings: list[tuple[str, int, str]]) -> int:
     if not findings:
         print("plate audit: clean — no lift outside Glass.swift, and every "
-              "ink fill and well is on the allowance list")
+              "ink fill, well and list plate is on its list")
         return 0
     print("✗ a plate is back on content:")
     for rel, line, text in findings:
@@ -188,6 +235,10 @@ def self_test() -> int:
         plant(src, "WelledRow.swift", 'Text("hi").dsWell()')
         plant(src, "ThingContent.swift", 'VStack { Text("a").dsWell(); Text("b").dsWell() }')
         plant(src, "NoteSheetViews.swift", 'Text("code")')
+        plant(src, "NewList.swift", 'VStack { rows }.dsListCard()')
+        plant(src, "SafeScreen.swift", 'VStack { rows }')
+        plant(src, "PlacesHead.swift", 'VStack { rows }.dsListCard()')
+        plant(src, "LinkList.swift", 'SectionPanelGroup { rows }')
 
         findings = scan(root)
         flagged = {rel for rel, _, _ in findings}
@@ -211,6 +262,13 @@ def self_test() -> int:
              said(f"{TREE}/Screens/ThingContent.swift", "2 drawn, 1 allowed")),
             ("a stale allowance is reported",
              said(f"{TREE}/Screens/NoteSheetViews.swift", "draws 0 of its 1")),
+            ("a plated list nobody named is caught",
+             said(f"{TREE}/Screens/NewList.swift", "not named in LIST_PLATED")),
+            ("your things losing their plate is caught",
+             said(f"{TREE}/Screens/SafeScreen.swift", "lost its plate")),
+            ("a named plate passes", f"{TREE}/Screens/PlacesHead.swift" not in flagged),
+            ("a plate on a catalog is caught",
+             said(f"{TREE}/Screens/LinkList.swift", "scroll or search")),
         ]
         for what, passed in cases:
             print(f"  {'ok  ' if passed else '✗   '} {what}")

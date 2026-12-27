@@ -322,7 +322,7 @@ let split = S.split(rows)
 check("active first, in the caller's order", split.active.map(\.id) == ["b", "d", "e"])
 check("quiet after, in the caller's order", split.quiet.map(\.id) == ["a", "c"])
 check("equal counts never swap (stable)", S.split(rows).active.map(\.id) == split.active.map(\.id))
-check("labels", S.watchingLabel(5) == "Following · 5" && S.quietLabel(2) == "Quiet · 2")
+check("labels", S.watchingName == "Following" && S.quietName == "Quiet")
 
 // ── ONE BAR, TWO JOBS (amendment) ───────────────────────────────────
 // The field is the add verb AND the roster's filter, and the words have to
@@ -335,7 +335,7 @@ check("labels", S.watchingLabel(5) == "Following · 5" && S.quietLabel(2) == "Qu
 check("the placeholder names both jobs, in the order they happen",
       S.findPlaceholder("a repo") == "Find a repo, or search yours")
 check("the roster's own labels swap under a query",
-      S.yoursLabel(3) == "Yours · 3" && S.onLabel("GitHub") == "On GitHub")
+      S.yoursName == "Yours" && S.onLabel("GitHub") == "On GitHub")
 let mRows = [
     S.Row(id: "a", title: "Casberi", subline: "", weekCount: 4, hasNew: false, isYou: false, avatarURL: nil),
     S.Row(id: "b", title: "cásberi-web", subline: "", weekCount: 0, hasNew: false, isYou: false, avatarURL: nil),

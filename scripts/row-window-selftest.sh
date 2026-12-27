@@ -74,7 +74,7 @@ grep -q 'onAppear.*windowSteps' "$ASTRIPPED" \
   && { echo "✗ the account page's window grows on appearance — that feeds its own trigger (the feed's olderRow measurement)"; exit 1; }
 # The header counts are TOTALS. A count that shrank to the window would hide
 # what was held back, on the one row a person reads to learn how many they follow.
-grep -qF 'AccountPageShape.watchingLabel(rows.filter(\.watched).count)' "$ACCOUNT" \
+grep -qF 'searching ? shown.count : rows.filter(\.watched).count' "$ACCOUNT" \
   || { echo "✗ Watching · N no longer counts the whole roster — a window's own count is not the fact that row states"; exit 1; }
 
 TMP=$(mktemp -d)

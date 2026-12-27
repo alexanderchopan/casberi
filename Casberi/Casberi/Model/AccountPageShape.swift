@@ -185,9 +185,7 @@ enum AccountPageShape {
     /// The label over roster rows matching what is typed. It replaces
     /// "Watching · N" while a query stands, because the count under it is the
     /// match count and a label saying 140 over three rows is a lie.
-    static func yoursLabel(_ count: Int) -> String {
-        String(localized: "Yours · \(count)")
-    }
+    static var yoursName: String { String(localized: "Yours") }
 
     /// The label over the network's own hits — "On GitHub", "On Farcaster".
     /// Named for the service rather than "New", which a first read takes as a
@@ -207,18 +205,12 @@ enum AccountPageShape {
         }
     }
 
-    static func watchingLabel(_ count: Int) -> String {
-        String(localized: "Following · \(count)")
-    }
+    static var watchingName: String { String(localized: "Following") }
 
     /// The named-only tier's header, beside "Watching · N".
-    static func namedLabel(_ count: Int) -> String {
-        String(localized: "Named · \(count)")
-    }
+    static var namedName: String { String(localized: "Named") }
 
-    static func quietLabel(_ count: Int) -> String {
-        String(localized: "Quiet · \(count)")
-    }
+    static var quietName: String { String(localized: "Quiet") }
 
     /// The subline while the seat needs reconnecting: every row reads
     /// "paused", because nothing is being read for any of them.

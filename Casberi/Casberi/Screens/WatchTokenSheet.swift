@@ -69,7 +69,10 @@ struct WatchTokenSheet: View {
     var body: some View {
         Group {
             if embedded { content } else {
-                DSTray(title: String(localized: "Watch a token"), height: 640, detents: [.large], scrollsItself: true) { content }
+                DSTray(title: String(localized: "Watch a token"), height: 640, detents: [.large], scrollsItself: true) {
+                    // The rows and the field bring their own margin.
+                    content.padding(.horizontal, -DS.Space.s4)
+                }
             }
         }
         .task(id: trimmed) { await search() }
@@ -92,6 +95,7 @@ struct WatchTokenSheet: View {
                 if let head { head }
                 if trimmed.isEmpty { before } else { typed.padding(.horizontal, DSTrayFew.inset) }
             }
+            .trayFindColumn(!embedded)
             .padding(.bottom, DS.Space.trayFoot)
         }
         .scrollDismissesKeyboard(.interactively)

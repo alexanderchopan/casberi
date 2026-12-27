@@ -56,6 +56,8 @@ struct AddToContactTray: View {
             .dsFindField {
                 DSTraySearchField(placeholder: String(localized: "Search your contacts"),
                                   text: $query, focus: $fieldFocused)
+                    // The field brings its own margin, the tray's.
+                    .padding(.horizontal, -DS.Space.s4)
             }
         }
         .task {

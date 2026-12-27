@@ -38,7 +38,7 @@ only: Home, Activity and the rooms keep their bare rows.
 
 **B1's polish (2026-12-10):** a section's name starts on its marks' edge
 (`DSBubble.markEdge`); a row that draws nothing never makes a bubble
-(`bubbleHidden`); Paste and Swap's slip keep the bubbles' column; light
+(`bubbleHidden`); Paste and Swap's receipt keep the bubbles' column; light
 mode's resting grey is `#ebebf0` (`DSBubble.field`; its sheet is white). The foot's act is a reply bubble, round but
 the thumb's corner, as the menu's Send and Swap are. A page's bubbles land
 in turn on the folder spring in its first 0.7s (`DSBubbleClock`,
@@ -50,7 +50,7 @@ Motion lands and answers still. No zoom from the menu into a page
 **The chat look, across the app (2026-12-10, canvas "The chat look, across
 the app"; user picked A1, B1, C2, D1).** Bubbles speak in Move and in what
 the app tells you; everywhere else shares their corner and a larger voice.
-- **A1, the paper's shoulders:** every paper (Move's slip, Ready's paper,
+- **A1, the paper's shoulders:** every paper (Move's receipt, Ready's paper,
   Transactions' and Statement's heads, the toast) has `DSBubble.radius` top
   corners (`MoveReceiptTornEdge.shoulders`); the torn end stays square.
 - **B1, larger rows:** every Wallet page but Home stands at the airier row
@@ -79,7 +79,7 @@ replies `#2c2c2e` (`DSBubble.lifted`), what is said and a page's answer
 (owner, 2026-12-15, later that day):** a page's answer (`DSOpening`), Move's
 fields and its lists are `#121214` (`DSBubble.news`), as Home's money is; the
 field you are in and Statement's doors are one step up, `#1c1c1e`
-(`DSBubble.step`). A slip stays `#1c1c1e`, or its torn edge is lost on black.
+(`DSBubble.step`). A receipt stays `#1c1c1e`, or its torn edge is lost on black.
 **Light has the same steps (2026-12-15):** on the page's `#f2f2f7` an
 opening and a list are white, what is said to you `#e3e3e8`, a reply
 `#dedee3`. At `#ebebf0` the openings and Home's news could not be seen.
@@ -126,7 +126,7 @@ one Move's menu already speaks:
 - **Every Wallet page opens with its answer in one told bubble**
   (`DSOpening`, at `dsOpeningEdge()`): a small grey label, the figure, one
   fact, the chart. It hugs its words; a chart makes it wide. Retires
-  Statement's torn slip and its tear, and Transactions' head on the page.
+  Statement's torn receipt and its tear, and Transactions' head on the page.
   Permissions opens on what apps can spend, "Apps can spend",
   and who has no limit in amber.
 - **What you can do is on your side** (`DSReplyActs`): grey replies,
@@ -268,7 +268,7 @@ owner: "do not do unread dots, you can do the rest"; dots since 2026-12-14).**
   ground as a ledger, each under its name and net. Under way is a thread, not
   a panel (Transactions pass, same day): a small grey label, then each move
   its own told bubble, name and money over the line with its amber state word,
-  so no full-width grey stands under the slip's torn edge.
+  so no full-width grey stands under the receipt's torn edge.
 - **Transactions says it once (owner, 2026-12-15, canvas "Transactions
   list", A; over "this is a hot mess"; replaces the quiet ledger and steady
   rows of 2026-12-10):** a row is one 30pt round mark (`DS.Face.ledger`), a
@@ -321,12 +321,12 @@ only its exception.
 move, a notice at the foot. It records what
 happened. Charts, comparisons and breakdowns are drawn on the page. One piece
 of paper a screen, and only where its lines add up (2026-12-11). On paper:
-a transaction's sheet and the slip a move prints.
-Not on paper: Transactions' head (In, Out, the comparison and its line, off the slip since
-2026-12-11), Statement (its slip until 2026-12-15), Places, Fees, Round-ups, Watchlist, Following, Linked.
+a transaction's sheet and the receipt a move prints.
+Not on paper: Transactions' head (In, Out, the comparison and its line, off the receipt since
+2026-12-11), Statement (its receipt until 2026-12-15), Places, Fees, Round-ups, Watchlist, Following, Linked.
 
 **No tear, no loop (2026-12-14, owner: "people will laugh if we ship this
-version. lets do as you say, no torn marks and no sharpie").** The slip is a
+version. lets do as you say, no torn marks and no sharpie").** The receipt is a
 card with rounded corners. Tried and
 pulled the same hour: a grey hand-drawn marker loop round the places, in
 white, grey and chalk, and a clean line on the sides and foot. Do not bring
@@ -359,7 +359,7 @@ lookup page (Places, Fees, Linked, Subscriptions) has none.
 2. **Type ramp (2026-12-16):** rows are 20/15 everywhere; six headings; `heading52`, `heading44` and `stat24`
    are deleted.
 3. **Plates:** `MoneyPlateRows` is deleted.
-   Receipt paper is not a plate: Move's receipts and slips. A Wallet page's
+   Receipt paper is not a plate: Move's receipts. A Wallet page's
    opening bubble is not one either (`DSOpening`, 2026-12-15).
    **One piece of paper a screen (2026-12-07):** paper is the page's
    document, the record of your money, never its list. Transactions' days
@@ -398,8 +398,8 @@ lookup page (Places, Fees, Linked, Subscriptions) has none.
    place's name; the amount always wears a lead, so its word keeps that
    column. Two row shapes: a token or a place is one line (name, grey
    word beside); a person, a merchant or a category is the name over its
-   grey line. Send's app tiles wear the fields' 40pt. Sweep's slip stands alone: its
-   tokens are Under's list, and under the page only when there is no slip.
+   grey line. Send's app tiles wear the fields' 40pt. Sweep's receipt stands alone: its
+   tokens are Under's list, and under the page only when there is no receipt.
    A Move list row's words stand one
    gap after its mark (`MoveReceipt.listColumn`); an open place's tokens indent
    under its name. A receipt row's words stand where the words above them do:
@@ -445,7 +445,7 @@ lookup page (Places, Fees, Linked, Subscriptions) has none.
    under it after. Opened later from Activity it is the same paper, still. A receipt's ends join with an arrow, as the
    review's sides do.
    **Ready is the same paper (user, 2026-12-06, of the canvas "Ready as the
-   slip"; `paperOn`, `\.movePaper`).** Once Send, Swap or a gift card is
+   receipt"; `paperOn`, `\.movePaper`).** Once Send, Swap or a gift card is
    answered (and Sweep, 2026-12-07: "Yes, paper"), the page under its title
    is the paper, come up from the foot:
    the two sides as the pad says them (mark, word over answer, `heading34`),
@@ -453,7 +453,7 @@ lookup page (Places, Fees, Linked, Subscriptions) has none.
    right, no marks down the left ("i do prefer how it doesn't have all those
    icons"); a warning is a line in its ink; the steps keep their ticks. The
    hold is at its foot. The paper is as tall as its lines and ends in the
-   slip's torn teeth (user, 2026-12-06, of the canvas "Ready page as a
+   receipt's torn teeth (user, 2026-12-06, of the canvas "Ready page as a
    receipt": "i like A"; run to the floor it read as "a big slab").
    **A money record's sheet is who, the paper, what you can do, your
    history with them (user, 2026-12-07, of the canvas "Activity and its sub
@@ -468,7 +468,7 @@ lookup page (Places, Fees, Linked, Subscriptions) has none.
    **The stamp is the paper's ink; green is money in (user, 2026-12-07,
    reversing 2026-12-05's green for every success: "yes change move's
    too").** Sent, Swapped, Paid and Moved are `DS.textPrimary`; Received,
-   with its figure, is `DS.confirmInk`. Move's own receipt and slip take
+   with its figure, is `DS.confirmInk`. Move's own receipts take
    the same default. A move not over wears no stamp: its state word, in its
    ink, stands where the stamp will land.
    **Verbs stand under the head's alignment (user, 2026-12-07).** A
@@ -484,7 +484,7 @@ lookup page (Places, Fees, Linked, Subscriptions) has none.
    what leaves From and the place To; the amount leads with its unit's disc
    under From's mark. Every field on Move is one bar (`moveFieldBar`) and
    Paste an address one row (`MovePasteRow`).
-   Paper, the slip, the toasts and Account's plates are
+   Paper, the receipt, the toasts and Account's plates are
    one colour in dark (`DS.receiptPaper` = `SectionPanel.said`, `#1c1c1e`).
    **The pad's rows are taller, the word over its answer, the mark leading
    (user, 2026-12-06, of pad D: "D for sure").** 66pt rows (a choice alone 56, so the keys keep their room), 40pt marks,
@@ -538,7 +538,7 @@ lookup page (Places, Fees, Linked, Subscriptions) has none.
    `HomeArrivalBalance`; 2026-12-12, over the falling mark).** Once per
    arrival, the next time Home is in front: the figure it had leaves upward
    and the new one comes up in one pull, with a tick, and "+$120" stands in
-   the day pill's place in the status green for two seconds. No slip of its
+   the day pill's place in the status green for two seconds. No receipt of its
    own. Several arrivals play as one; dust, flagged and unpriced money never
    play (the notifier's own rule). The first money an account ever gets
    leaves "Your first money, $120 from ana.eth" under the balance.
@@ -713,7 +713,7 @@ Widgets keep their own `widget*` rungs. Each tile heads with its name alone in p
 | A Wallet page's answer | `DSOpening` around `DSTypedHead`, its windows `DSRangeChips(bubbles: true)` under it. The opening is the wallet's card: full width, Home's money card's corners and grey (2026-12-23; it hugged its words and stood at six widths). A bubble tapped on Home grows into it (`CardGrow`, 2026-12-23): its grey lifts from where it stood and widens to the card, one way only, off under Reduce Motion |
 | The one verb an ask waits for, in pink | `DSReplyBubble`; on Home `DSAskButton`, a white pill |
 | A few scopes in content | `DSSectionSwitcher`, one solid bar, never glass (the same bar every pick wears) |
-| A note in the Notes list, on the phone | A slip in the pocket (`NotePocket`, `NoteSlipRow`; `NoteSlip` for a note on a thing). Ruled 2026-12-23, canvas "Notes, aligned with the wallet and the thread": the page of bubbles under a bar "doesn't really look like anything", so Notes is Home's money card. Text, Voice and Folders are cards behind one another (`NotePocketHead`), the picked one in front; each note is one line at Home's row height, all on one grey, the lit edge parting them (two greys turn about were "like pinstripes" down a long list), the slip over it in its corners; the foot is the card's grey and holds the act in pink (New note, Record). Dark greys, never paper: "the paper looks good but would be too bright in dark mode". No day and no age. The + shows your newest three in the same pocket, and its foot, All notes, opens the page. The open note keeps New York (`dsYourWords`). Beside the rail (iPad) notes on things stay bubbles (`.noteBubble()`) |
+| A note in the Notes list, on the phone | A note in the pocket (`NotePocket`, `NoteSlipRow`; `NoteSlip` for a note on a thing). Ruled 2026-12-23, canvas "Notes, aligned with the wallet and the thread": the page of bubbles under a bar "doesn't really look like anything", so Notes is Home's money card. Text, Voice and Folders are cards behind one another (`NotePocketHead`), the picked one in front; each note is one line at Home's row height, all on one grey, the lit edge parting them (two greys turn about were "like pinstripes" down a long list), the note over it in its corners; the foot is the card's grey and holds the act in pink (New note, Record). Dark greys, never paper: "the paper looks good but would be too bright in dark mode". No day and no age. The + shows your newest three in the same pocket, and its foot, All notes, opens the page. The open note keeps New York (`dsYourWords`). Beside the rail (iPad) notes on things stay bubbles (`.noteBubble()`) |
 | What is said, with its tail | `DSBubble.says()`; slabs, fields and chips keep `told()` / `reply()` |
 | What you can do | `DSReplyActs`; a page's own pages `DSReplyDoors` |
 | A Move page | `MoveReceiptDeck`, `MovePad`, `MoveReceipt` |
@@ -747,12 +747,12 @@ Home follows this since 2026-12-21. Add and Make private break 2: your answer we
 - **Each told bubble is its own speaker.** Following, Linked, Watchlist and Risks each wear a face, so the speakers' gap (`HomeThread.gap`) stands between them; `close` is for one speaker's lines only (2026-12-23; at `close` the lower half read as jammed).
 - **The left tells, the right acts.** A told bubble points left: what apps say, what needs you. What you can do, or what you wrote, stands on your side as grey replies, pointing right and a step lighter. Share and Open in come last and large.
 - **Three greys, dark to light.** Lists and openings are `#121214` (`DSBubble.news`). What's said to you, the field you're in and paper are `#1c1c1e` (`quiet`, `step`, `DS.receiptPaper`). Your replies and a press are `#2c2c2e` (`lifted`). Nothing is lighter, but Home's card keeps its own greys (`HomeLensStack`, `HomePlaceBand`). In light mode the page is `#f2f2f7`, openings and lists are white, said is `#e3e3e8` and a reply `#dedee3`. Bubbles never alternate greys.
-- **Plates and cards stand in these places:** Home's and Move's card, a page's head card (`DSOpening`), a section's bubble or plate (Settings, Risks, Who sees what), Account's lines, Receive's cards, and paper (a move's receipt). The toast is glass since 2026-12-21, and since 2026-12-23 it is the + opened (`FootBar`, owner: "SOL -> ETH and eth is on second row it just looks like an error", then "ya do c"): on Home the +'s disc stretches from the page's margin to Move and closes back; elsewhere the bar comes up from the edge. It says one word large and its detail small ("Copied", "New address each time"; `flash(_:detail:)`), so a line breaks where the meaning does. A move's slip is that same bar (2026-12-22): under way it stands beside the +, its step large ("Swapping"), the money small ("SOL to ETH"); landed, it takes the +'s place with a tick and opens the paper receipt. A pair is two marks and "to", never an arrow that can end a line. Paper is something you're handed, one piece a screen.
+- **Plates and cards stand in these places:** Home's and Move's card, a page's head card (`DSOpening`), a section's bubble or plate (Settings, Risks, Who sees what), Account's lines, Receive's cards, and paper (a move's receipt). The toast is glass since 2026-12-21, and since 2026-12-23 it is the + opened (`FootBar`, owner: "SOL -> ETH and eth is on second row it just looks like an error", then "ya do c"): on Home the +'s disc stretches from the page's margin to Move and closes back; elsewhere the bar comes up from the edge. It says one word large and its detail small ("Copied", "New address each time"; `flash(_:detail:)`), so a line breaks where the meaning does. A move's receipt is that same bar (2026-12-22): under way it stands beside the +, its step large ("Swapping"), the money small ("SOL to ETH"); landed, it takes the +'s place with a tick and opens the paper receipt. A pair is two marks and "to", never an arrow that can end a line. Paper is something you're handed, one piece a screen.
 - **A press lights whole** in `lifted` and fades slowly on a row (`RowPress`); a disc, chip, tile or slab dips to 96% (`PressSpring`), as iOS rows highlight and its buttons dip. Nothing dims.
 - **A pick is glass while it moves** (`GlassPick`). Apple's guide says a slider's or toggle's knob turns to glass during interaction, so the white pick of the Off | On switch and of a range bar lifts to the system's glass as it travels, a little larger, with both words read through it, and is white again where it lands. The track sits in the content and stays solid. Reduce Motion and Reduce Transparency keep the pick white.
 - **A tray is solid** (`DSTrayGround`). It took the system's sheet glass for a day, on Apple's guide to adopting Liquid Glass. The owner, of the Secure Enclave key's sheet: "this just seems weird on glass, we have nothing else like this in the app". They were right: the page behind showed as smears between the lines, and Send, Receive and every page are solid. It is the grey of a card in front, a step off the black page, so its edge shows.
 - **No auras:** no glows, coloured shadows or halos.
-- **A card has thickness** (`CardThickness`, owner, of the canvas "Skeuomorphism in Casberi": "i love the thickness"). On Home's and Move's card, each card's top edge catches the light (`cardEdge`), it shades the card behind it in black (`cardShade`), and under Private the card's foot is the pocket's lip over the last brand card (`cardPocketLip`). The edge is one point and every face stays flat: no texture, no gradient across a face, no embossed words (a shadow on each letter muddies a row's 20pt and dates fast). A lit edge is not a hairline, since it separates nothing, and a black shade on the card behind is not an aura. Bubbles stay flat: cards are yours and the thread is the feed, a bubble alone on black has nothing behind it to shade, and depth painted onto one reads as clay. The same edge is on the Notes pocket's slips and its lip, a Wallet page's head card, Receive's deck, the Wallet widget's two cards and the top of a receipt's paper. Move's Buy, Earn, Send and Swap are keys (`PressKey`): a lit edge, a base, and two points of travel onto it under the hand, in place of the dip; the switch and the bar stay flat, where depth could not be told at their size.
+- **A card has thickness** (`CardThickness`, owner, of the canvas "Skeuomorphism in Casberi": "i love the thickness"). On Home's and Move's card, each card's top edge catches the light (`cardEdge`), it shades the card behind it in black (`cardShade`), and under Private the card's foot is the pocket's lip over the last brand card (`cardPocketLip`). The edge is one point and every face stays flat: no texture, no gradient across a face, no embossed words (a shadow on each letter muddies a row's 20pt and dates fast). A lit edge is not a hairline, since it separates nothing, and a black shade on the card behind is not an aura. Bubbles stay flat: cards are yours and the thread is the feed, a bubble alone on black has nothing behind it to shade, and depth painted onto one reads as clay. The same edge is on the Notes pocket's notes and its lip, a Wallet page's head card, Receive's deck, the Wallet widget's two cards and the top of a receipt's paper. Move's Buy, Earn, Send and Swap are keys (`PressKey`): a lit edge, a base, and two points of travel onto it under the hand, in place of the dip; the switch and the bar stay flat, where depth could not be told at their size.
 
 ### Screens
 
@@ -785,7 +785,7 @@ Home follows this since 2026-12-21. Add and Make private break 2: your answer we
 - **The first run.** One screen that plays a twelve-second film, silent, with nothing to press, with no phone shell anywhere (it was eight seconds until 2026-12-26, ending on one receipt, and the owner ruled that ending "doesn't show much"; the whole reel ran thirty-two seconds before anyone could touch the app; the owner, of the story drawn in SwiftUI that stood here for an afternoon: "terrible", "i wanted it to be like the social reel"). A bubble from each linkable app runs under "Casberi Wallet links accounts,", Home itself plays for "shows balances", its balance counting up and Linked opening in place, and for "and moves money privately." the private accounts stand, $120 goes to Privacy Pools and is stamped Private, and a gift card, a send, a swap, earning and round-ups land on top of it, then black, and it lifts. Three beats and no fourth: the moves had a headline of their own and lost it, because they are part of moving money (owner, 2026-12-26). A tap anywhere leaves early. It plays once: Settings had a row to play it again, removed 2026-12-26 because nobody needs the welcome twice. Under Reduce Motion it is the still bubbles and the slogan. Its words are baked in English (owner's call, 2026-12-22). When the reel is recut, its `?app&intro&end=e` render (`build-v77.py`) replaces `Resources/intro-film.mp4`. The problem sentence ("Your money is scattered…") is left unsaid here: whoever installed it needs no convincing.
 - **A new account's Home.** Steps, one at a time, each under a centred header: Add, then Make private (2026-12-22). An empty account made on this phone says one thing: "Add money to your public account", with the address's tail and Copy in the bubble, the networks it is good on under it in alphabetical order ("On Base, Ethereum, and Robinhood": money sent on any other is lost, which matters more here than what kind of account it is), and Buy with a card as the reply. The backup ask, the month, the quiet week and the risks wait until money has been here. What you follow, link or watch still shows, and so do Finish setup and an account found in iCloud. When money arrives on a network your public account is on, the existing ask to make it private stands under "Make private" (a token off Ethereum, or one no place takes, opens the thread asking, which already says how to get it there). Earn is the third step and is not on Home yet: Move's Earn lends public tokens, so the line waits until its reply opens private earning. Every reply raises a page Move already has; nothing here is a flow of its own. Linking an account is not a step: linked money is only read, so it starts nothing. The address is its tail, as everywhere: Copy is how it leaves.
 - **A thread** (Make private, Add). It reads down: what Casberi asks on the left, your answer on your side, the next step under it. A tap on your answer brings the choices back. A choice is a large reply (`heading24`, `DSBubble.lifted`) and becomes a message (`body20`) once it is said; what acts at the end is `DSAskButton`. A list to search stands bare under its question. What you type goes in one field at the foot, beside the way out (`DSFindSeat`), never in a form. It ends on the thing made, said with its own face. Add's thread stands on the page's black, as Move does; only its first menu is glass over Home (owner, 2026-12-22, reversing 12-21 for the menu alone).
-  - **Add, since 2026-12-22.** The choices are a list on glass over Home (see "The + menu is a list on glass"; it was faces, three to a line, until that evening); the sentence is only your reply ("A contact"), in the one bubble size. The thread stays: earlier adds fold to one grey word, "Earlier", and open above the question under a grey day line, and one that still has a page opens it (`HomeAddPast`, this phone only, newest 30). A choice says what you already have ("Change your goal, $500"), and one that cannot be answered yet is not offered: Co-signer stands while you have none; Tacit takes its place once you do. Your pick travels from the menu to its place as your reply, and the question arrives a beat after it with one tap. A sum is typed as a reply, never in a form: the savings goal asks "By when?" with days to tap. Put away on the thing it made, Home says it once under the card and it leaves by itself (`HomeJustAdded`). A list's + is pink, as what is new is. Rows thin out before the foot and under the clock. It ends with "Something else", back to the question. **Every face is one pattern (owner, 2026-12-22):** Casberi asks for the new thing, always a question ("Add who?", never "Here are your contacts"); what you already have of that kind stands under it, ticked, a tap from its page (contacts, linked accounts, wallets you follow, tokens you watch, plans you track, recent notes); the field at the foot makes a new one. In the accounts list "Don't see yours?" is the first row. **One grid (owner, 2026-12-22: "should tokens align centered with the plus button?"):** every list under a question stands `DSTrayFew.inset` inside the page margin, grouped or not, so a row's mark is centred over the ✕ at the foot and starts where a bubble's words start; every row ends in the same + or tick at the same edge; the faces are the ✕'s own size. Round-ups is two replies ("To the next $1", "To the next $5", and "Turn off" in grey), a co-signer is added in the thread by Security's own field (`MoveSecurity.Part.coSigner`), recent notes are slips in Notes' pocket with All notes at its foot (2026-12-23), and the ending's grey words share one line where they fit. A find list under eight rows drops its group names (`DSTrayFew`).
+  - **Add, since 2026-12-22.** The choices are a list on glass over Home (see "The + menu is a list on glass"; it was faces, three to a line, until that evening); the sentence is only your reply ("A contact"), in the one bubble size. The thread stays: earlier adds fold to one grey word, "Earlier", and open above the question under a grey day line, and one that still has a page opens it (`HomeAddPast`, this phone only, newest 30). A choice says what you already have ("Change your goal, $500"), and one that cannot be answered yet is not offered: Co-signer stands while you have none; Tacit takes its place once you do. Your pick travels from the menu to its place as your reply, and the question arrives a beat after it with one tap. A sum is typed as a reply, never in a form: the savings goal asks "By when?" with days to tap. Put away on the thing it made, Home says it once under the card and it leaves by itself (`HomeJustAdded`). A list's + is pink, as what is new is. Rows thin out before the foot and under the clock. It ends with "Something else", back to the question. **Every face is one pattern (owner, 2026-12-22):** Casberi asks for the new thing, always a question ("Add who?", never "Here are your contacts"); what you already have of that kind stands under it, ticked, a tap from its page (contacts, linked accounts, wallets you follow, tokens you watch, plans you track, recent notes); the field at the foot makes a new one. In the accounts list "Don't see yours?" is the first row. **One grid (owner, 2026-12-22: "should tokens align centered with the plus button?"):** every list under a question stands `DSTrayFew.inset` inside the page margin, grouped or not, so a row's mark is centred over the ✕ at the foot and starts where a bubble's words start; every row ends in the same + or tick at the same edge; the faces are the ✕'s own size. Round-ups is two replies ("To the next $1", "To the next $5", and "Turn off" in grey), a co-signer is added in the thread by Security's own field (`MoveSecurity.Part.coSigner`), recent notes stand in Notes' pocket with All notes at its foot (2026-12-23), and the ending's grey words share one line where they fit. A find list under eight rows drops its group names (`DSTrayFew`).
 - **Transactions.** Each row is a 30pt round mark (`DS.Face.ledger`; who or what, never the card that paid), a name and its money. The grey line appears only when it adds a fact. A swap shows both sides. A day's repeats fold when they are one act, with one other side and one token. Money in is green and semibold, out is white. Under way is a thread of bubbles. The dotted line's name stands beside its ring and never on either line: it reads both as strokes, so a month that jumped in a day cannot run its riser through "November", and steps left along the line when no height by the ring is clear (2026-12-23). A mark with no logo is a white letter on `fillStrong`, so it stands as bright as the logos round it (it was grey on `fillFaint` and read as a hole).
 - **Wallet pages.** Each opens on its answer in the wallet's card (`DSOpening`), with its windows on the bar under it and one plain line chart. Each section has one gap. A list that does not run by date stands in a bubble, Linked's included (2026-12-22), and the page's one act is your reply under it ("Link an account", as "Follow a wallet").
 - **Every money record lies on the paper.** An approval, a Safe change, and a sale, payout, refund or dispute from Stripe, Polar or Dodo draw `MoneyMoveReceipt` like a transfer: the other side's mark and name, when, the figure, and its state as the stamp once it is over (a grant that still stands says Active in attention ink instead). The centred head and the sale's own status box are gone from these sheets.
@@ -812,7 +812,7 @@ Home follows this since 2026-12-21. Add and Make private break 2: your answer we
 - **A token you don't hold opens the same sheet.** A treemap tile for a token that is not a holding of yours draws the held token's page: mark and name from the left, the chart, the wallets that hold it where a holding's places stand. It has no figure and no verbs, because none of it is yours to move; where nothing prices the token, one door to Dexscreener stands in the chart's place. It used to be a second sheet with its own centred head.
 - **Pages pushed from Settings.** A tray pushed as a page (Contacts, Data, Notifications) stands its name where a Wallet page's stands and its rows in the title's column. A two-word switch at a row's end (Off | On, Dark | Light, `AccountSwitch`) is the bar's white pick at that size. A linked app's own acts (Open, Website, Pause) are replies on your side, and the catalog is titled "Link an account". Round-ups rows wear who you paid (`SubscriptionFace`).
 - **Move.** It opens as Home with its content swapped in place (2026-12-23, `design/home-wallet-brief/move-literal.png`; it was a stack of cards behind a black Move card, and the two "made the app feel like two apps"). Home's Private card stands where it stood, with its white balance and its four brand cards in balance order; only the amounts become Copy. Nothing stands behind it: the two cards kept their shapes without their names until 2026-12-26 (owner: "they have no purpose here"), and their room stays empty so the card holds its place. Opened from Public or All, the card turns to Private as Move opens. Under the card, Home's thread: "Public $1,256" as the centred note, Safe as a grey bubble on your side with its mark and Copy (never a green card there), "Make private" in pink with Public's tokens after it, then Buy, Earn, Send and Swap as one row of tiles. No "Receive" or "Move" titles. A token carried to the card is dropped in its empty foot, which says "Drop it here". A tap on a card still opens its lines, and Copy opens it. The tiles are Move's only verb menu: no word list of verbs anywhere (owner, 2026-12-23, it was an old build). Buy's bubble grows into its page (Core Animation); the other three open in place. Pages are a pad: From, To and Amount each a bubble (66pt, 40pt marks, `heading24` answers, the fact at each row's end, the unit flipping on a tap), then Ready as paper. The foot names the missing step. Private comes before Public, and a network before its tokens. A chosen thing gets a 40pt mark, a choice a 30pt one. Text stops growing at the first accessibility size.
-- **A move's record.** A receipt is paper: the amount leads, then facts as lines with the name left and the answer right. A line is 38pt and a fact that takes two lines keeps air round it, so a white answer never runs into the grey name under it; Ready's paper holds the whole move, from its title down (owner: with the rows over it, "these lil details on a receipt" read as no receipt; the private pages already printed theirs whole). Torn paper lifts at its foot: a soft shade over the tear and the teeth a step lighter (`MoveReceiptFoot`, owner, 2026-12-23); no grain, fold or other texture. A finished move wears a stamp in the text ink (Received in green). A move behind its sheet shows a glass bar at the foot between the + and Move, one step at a time (it was a paper slip that tore off, until 2026-12-22); the stamp is the receipt's. One place says a running move: on Transactions and Home its Under way row does, so no slip stands there; on Home the slip comes up only to stamp the landing. A private amount's digits turn to dots while its proof is made, then back. Its torn foot is its only tear: a till receipt is torn from a roll, so it has no perforation (one was built and removed, as a second tear mark with no job).
+- **A move's record.** A receipt is paper: the amount leads, then facts as lines with the name left and the answer right. A line is 38pt and a fact that takes two lines keeps air round it, so a white answer never runs into the grey name under it; Ready's paper holds the whole move, from its title down (owner: with the rows over it, "these lil details on a receipt" read as no receipt; the private pages already printed theirs whole). Torn paper lifts at its foot: a soft shade over the tear and the teeth a step lighter (`MoveReceiptFoot`, owner, 2026-12-23); no grain, fold or other texture. A finished move wears a stamp in the text ink (Received in green). A move behind its sheet shows a glass bar at the foot between the + and Move, one step at a time (it was a paper receipt that tore off, until 2026-12-22); the stamp is the receipt's. One place says a running move: on Transactions and Home its Under way row does, so no receipt stands there; on Home the receipt comes up only to stamp the landing. A private amount's digits turn to dots while its proof is made, then back. Its torn foot is its only tear: a till receipt is torn from a roll, so it has no perforation (one was built and removed, as a second tear mark with no job).
 - **Receive.** A deck of cards in each place's brand colour, the one place colour names a place. Public stays open, and one private card opens at a time.
 - **Sheets.** The thing comes first, then your replies, then what stands around it.
 

@@ -229,7 +229,7 @@ enum StopMenus {
                 Task { await SubscriptionsReading.shared.refresh(context) }
                 chrome.flash(String(localized: "Stopped tracking"), detail: item.name)
             } label: {
-                Label(String(localized: "Stop tracking"), systemImage: "trash")
+                Label(String(localized: "Stop tracking"), systemImage: "minus.circle")
             }
         }
     }

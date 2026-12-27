@@ -4,11 +4,8 @@ import SwiftUI
 /// be able to know what they delegated to … and how would they be able to
 /// revoke the delegation").
 ///
-/// The money sheet's anatomy, composed from its parts rather
-/// than `MoneySheetHead`, which reads a `MoneyReceipt` this has none of: the
-/// delegate's face and name centred, what it can do as the figure, the
-/// networks under it, the state only when there is one to say; then the
-/// tiles; then Details.
+/// Every sheet's anatomy: its mark and name on one line from the left, what
+/// it can do and where under them, then Details, and its acts at the foot.
 ///
 /// **Revoke is a door, never a signature.** Only the account's own key can
 /// undo an EIP-7702 delegation (a new authorization pointing at nothing), and
@@ -24,40 +21,27 @@ struct WalletDelegationSheet: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: DS.Space.s4) {
                 head
-                    .padding(.top, DS.Space.s6)
                     .settleIn(delay: 0.06)
-                DSScopeTiles(sections: tiles, active: SheetTile.none, verbs: Set(tiles),
-                             bare: true, centered: true) { pick($0) }
-                    .padding(.horizontal, DSRoomChassis.inset)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, DSRoomChassis.leadGap)
-                    .settleIn(delay: 0.08)
                 if delegation.isUnknown {
                     Text("If you didn’t sign this, move your money to a new account.")
                         .dsText(.body20)
                         .foregroundStyle(DS.destructiveInk)
-                        .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, DSRoomChassis.leadInset)
-                        .padding(.top, DS.Space.s4)
+                        .padding(.horizontal, DSRoomChassis.leadInset - DS.Space.s4)
                 }
                 SheetCard(name: String(localized: "Details")) {
-                    ForEach(facts, id: \.label) { fact in
-                        HStack(alignment: .firstTextBaseline, spacing: DS.Space.s3) {
-                            Text(verbatim: fact.label).dsText(.body20).foregroundStyle(DS.textPrimary)
-                            Spacer(minLength: DS.Space.s2)
-                            Text(verbatim: fact.value).dsText(.body20).foregroundStyle(DS.textSecondary)
-                                .multilineTextAlignment(.trailing)
+                    DSSpecTable {
+                        ForEach(facts, id: \.label) { fact in
+                            DSSpecRow(label: Text(verbatim: fact.label), value: Text(verbatim: fact.value))
                         }
-                        .padding(.vertical, DS.Space.s2)
-                        .accessibilityElement(children: .combine)
                     }
                 }
-                .padding(.top, DS.Space.s6)
-                .padding(.bottom, DS.Space.s6)
+                DSReplyActs(acts: acts, line: true)
+                    .settleIn(delay: 0.08)
             }
+            .padding(DS.Space.s4)
         }
         .subscriptionSheet()
         // A copy wears a checkmark for a beat, as the thing sheet's does.
@@ -71,34 +55,24 @@ struct WalletDelegationSheet: View {
     // MARK: The head
 
     private var head: some View {
-        VStack(spacing: 0) {
-            VStack(spacing: DS.Space.s3) {
-                AssetMark(name: delegation.name ?? "", size: DS.Face.sheet)
+        VStack(alignment: .leading, spacing: DS.Space.s1) {
+            HStack(spacing: DS.Space.s3) {
+                AssetMark(name: delegation.name ?? "", size: DS.Face.shelf)
                 Text(verbatim: delegation.name ?? AddressTail.short(delegation.delegate))
-                    .dsText(.heading20)
+                    .dsText(.heading24)
                     .foregroundStyle(DS.textPrimary)
                     .lineLimit(2)
-                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityAddTraits(.isHeader)
             }
             Text(verbatim: WalletPermissions.Power.actsAsWallet.short)
-                .dsText(.heading24)
-                .foregroundStyle(delegation.isUnknown ? DS.destructiveInk : DS.attentionInk)
-                .lineLimit(1).minimumScaleFactor(0.5)
-                .padding(.top, DS.Space.s2)
-            Text(verbatim: networks)
                 .dsText(.body20)
+                .foregroundStyle(delegation.isUnknown ? DS.destructiveInk : DS.attentionInk)
+            Text(verbatim: networks)
+                .dsText(.label15)
                 .foregroundStyle(DS.textSecondary)
-                .lineLimit(1)
-                .padding(.top, DS.Space.s1)
-            if delegation.isUnknown {
-                Text("Unknown")
-                    .dsText(.heading20)
-                    .foregroundStyle(DS.destructiveInk)
-                    .padding(.top, DS.Space.s2)
-            }
         }
-        .padding(.horizontal, DSRoomChassis.leadInset)
-        .frame(maxWidth: .infinity)
+        .padding(.horizontal, DSRoomChassis.leadInset - DS.Space.s4)
         .accessibilityElement(children: .combine)
     }
 
@@ -108,7 +82,7 @@ struct WalletDelegationSheet: View {
             .joined(separator: " · ")
     }
 
-    // MARK: The tiles
+    // MARK: The acts
 
     private var appURL: URL? {
         guard let app = delegation.app,
@@ -122,27 +96,21 @@ struct WalletDelegationSheet: View {
             .flatMap(URL.init(string:))
     }
 
-    private var tiles: [SheetTile] {
-        var out: [SheetTile] = []
-        if appURL != nil {
-            out.append(SheetTile(id: "revoke", label: String(localized: "Revoke"), glyph: ScopeTileGlyph.open))
+    /// The likeliest last: Revoke while its app is here, else the explorer.
+    private var acts: [DSReplyActs.Act] {
+        var out: [DSReplyActs.Act] = [
+            .init(copied ? String(localized: "Copied") : String(localized: "Copy"), id: "copy", quiet: true) {
+                DSPasteboard.copy(delegation.delegate)
+                copied = true
+            },
+        ]
+        if let explorerURL {
+            out.append(.init(String(localized: "Explorer"), id: "explorer") { UIApplication.shared.open(explorerURL) })
         }
-        if explorerURL != nil {
-            out.append(SheetTile(id: "explorer", label: String(localized: "Explorer"), glyph: ScopeTileGlyph.open))
+        if let appURL {
+            out.append(.init(String(localized: "Revoke"), id: "revoke") { UIApplication.shared.open(appURL) })
         }
-        out.append(SheetTile(id: "copy", label: String(localized: "Copy"), glyph: copied ? "checkmark" : "doc.on.doc"))
         return out
-    }
-
-    private func pick(_ tile: SheetTile) {
-        switch tile.id {
-        case "revoke": appURL.map { UIApplication.shared.open($0) }
-        case "explorer": explorerURL.map { UIApplication.shared.open($0) }
-        case "copy":
-            DSPasteboard.copy(delegation.delegate)
-            copied = true
-        default: break
-        }
     }
 
     // MARK: Details
@@ -151,7 +119,8 @@ struct WalletDelegationSheet: View {
         let watched = WalletStore.shared.addresses
         let names = delegation.accounts.map { WalletScopeRail.caption(for: $0, in: watched).name }
         return [
-            (String(localized: "Status"), String(localized: "Active")),
+            (String(localized: "Status"),
+             delegation.isUnknown ? String(localized: "Unknown") : String(localized: "Active")),
             (delegation.accounts.count > 1 ? String(localized: "Accounts") : String(localized: "Account"),
              ListFormatter.localizedString(byJoining: names)),
             (String(localized: "Contract"), AddressTail.short(delegation.delegate)),

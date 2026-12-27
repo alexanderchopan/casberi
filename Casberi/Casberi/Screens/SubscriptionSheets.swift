@@ -123,7 +123,7 @@ struct SubscriptionSheet: View {
             out.append(.init(id: "edit", icon: "pencil", title: String(localized: "Edit")) { editing = manual })
         }
         if item.manualID != nil {
-            out.append(.init(id: "stop", icon: "trash", title: String(localized: "Stop tracking"), role: .destructive) {
+            out.append(.init(id: "stop", icon: "minus.circle", title: String(localized: "Stop tracking"), role: .destructive) {
                 confirmingRemove = true
             })
         }
@@ -248,7 +248,10 @@ struct SubscriptionAddTray: View {
                     if let picked {
                         ScrollView { form(picked).padding(.bottom, DS.Space.s6) }
                             .scrollDismissesKeyboard(.interactively)
-                    } else { list }
+                    } else {
+                        // The rows and the field bring their own margin.
+                        list.padding(.horizontal, -DS.Space.s4)
+                    }
                 }
             }
         }
@@ -347,6 +350,7 @@ struct SubscriptionAddTray: View {
                     .bare(few)
                 }
             }
+            .trayFindColumn(!embedded)
             .padding(.bottom, DS.Space.trayFoot)
         }
         .scrollDismissesKeyboard(.interactively)
@@ -496,8 +500,7 @@ struct SubscriptionAddTray: View {
                         .focused($focus, equals: .site)
                         .padding(.horizontal, DS.Space.s3)
                         .frame(minHeight: DS.Hit.min)
-                        .background(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
-                            .fill(DS.fillFaint))
+                        .dsWell(cornerRadius: DS.Radius.inner, recessed: true)
                 } else {
                     DSMoreLink(title: Text("More")) {
                         withAnimation(DS.Motion.standard) { more = true }
