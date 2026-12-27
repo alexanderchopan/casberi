@@ -18,9 +18,6 @@ struct ReceivePlace<Extra: View>: View {
     /// home screen"):** every line at Home's place row's 26pt, label15, the
     /// word grey at the leading edge and its value at the trailing.
     static var lineHeight: CGFloat { FeedScreen.homePlacePitch }
-    /// A card's name: `heading20`, a rung over the lines' `heading20`
-    /// (owner, 2026-12-10), under the deck's Private and Public.
-    static var nameRung: DSTextStyle { .heading20 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -64,8 +61,6 @@ struct ReceiveMark: View {
     let image: String
     var side: CGFloat = Self.side
     static let side: CGFloat = 22
-    /// On a Receive card, beside the name's larger rung (owner, 2026-12-10).
-    static let cardSide: CGFloat = 36
 
     var body: some View {
         Image(image)
@@ -399,16 +394,17 @@ struct ReceiveWithoutAccount: View {
                     .accessibilityAddTraits(.isHeader)
                     .padding(.bottom, DS.Space.s2)
                 let facts = ReceiveWords.facts(.pools, networks: "", poolsTakes: ReceivePools.takes, pools: .current)
-                // One deck, as Receive's: the place in Private's pocket (2026-12-17).
-                ReceivePocket {
+                // One card, as Receive's own page draws it.
+                VStack(alignment: .leading, spacing: 0) {
+                    MoveGroupWord(String(localized: "Private"))
                     ReceiveCard(id: "pools", name: ReceiveWords.name(.pools), mark: "brand-privacy-pools",
                                 line: ReceiveWords.line(.pools), tint: ReceiveCardTint.pools,
-                                lightPageTint: ReceiveCardTint.poolsOnLight, light: true, first: true,
+                                lightPageTint: ReceiveCardTint.poolsOnLight, light: true, first: true, covered: false,
                                 copy: copy, copied: copied) {
                         ReceivePoolsPlace(facts: facts)
                     }
-                    ReceiveTitleCard(String(localized: "Private"))
                 }
+                .padding(.horizontal, -MovePlaceCards.out)
                 .padding(.top, DS.Space.s2)
             }
             .padding(.horizontal, MoveSentence.sideInset(inTray))

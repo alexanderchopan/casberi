@@ -542,11 +542,10 @@ lookup page (Places, Fees, Linked, Subscriptions) has none.
    own. Several arrivals play as one; dust, flagged and unpriced money never
    play (the notifier's own rule). The first money an account ever gets
    leaves "Your first money, $120 from ana.eth" under the balance.
-   Receive reads as Home's balances: Private and Public are grey pockets the
-   places stand up out of, the pocket's front its name and total over the
-   last place's foot (`ReceivePocket`, 2026-12-17, over 12-10's title cards
-   that headed them: as words the last place read as a capsule, as a front
-   card Private read as Tacit's), a gap between the two pockets. A move
+   Receive lists its places as Home's cards on the page itself, under the
+   words Private and Public. The grey box that held them, its front the
+   group's name and total, is gone everywhere: Home and Send had dropped it,
+   and it made the same cards narrower on the pages that kept it. A move
    from Public into Private rolls both totals once, Private saying "+$120 ·
    just now" in the confirm ink, grey after 8 s (`PocketMove`). A verb's
    bubble on Move's screen GROWS INTO ITS PAGE (owner, 2026-12-17): it fills

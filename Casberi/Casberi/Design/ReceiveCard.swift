@@ -11,8 +11,8 @@ import SwiftUI
 ///
 /// **ONE DECK, ONE MOTION (owner, 2026-12-10: "it's motion isn't great, i
 /// think the public and private section titles could be cards themselves").**
-/// Private and Public are slim cards in the same deck (`ReceiveTitleCard`),
-/// so the page is one stack from top to foot. A card is ONE view open or
+/// A place is Home's own card (`HomePlaceBand`), the same on Move's screen
+/// and on Receive's page, on the page itself. A card is ONE view open or
 /// shut: its head (mark, name, tail, Copy) never changes, and its rule and
 /// its lines are revealed in place (`ReceiveReveal`), so opening one grows
 /// that card and every card under it slides down with it on `glide`, in
@@ -55,51 +55,26 @@ struct ReceiveCard<Content: View>: View {
     var copy: (() -> Void)? = nil
     /// Copy says Copied, and the tail lights, for as long as it holds.
     var copied = false
-    /// The first open of a launch deals the stack: this card rises into its
-    /// overlap `deal` × 40 ms after the page shows (spec item 11).
-    var deal: Int? = nil
-    /// **A CARD'S SHAPE (owner, 2026-12-11: "the public Safe one should be
-    /// taller").** At least a credit card's height for the deck's width, its
-    /// lines at the top and the rest the card's own colour; Public's.
-    var cardShaped = false
-    /// **HOME'S OWN CARD (owner, 2026-12-23: Move "almost miraculously
-    /// replaces what is on screen").** On Move's screen a place is drawn as
-    /// Home's Private draws it (`HomePlaceBand`): its row, its mark, its
-    /// corners and its lap, so the four cards stand where Home's stood and
-    /// only the amount becomes Copy.
-    var home = false
     @ViewBuilder var content: () -> Content
 
-    /// **LIKE CARDS IN A WALLET (owner, 2026-12-10: "the receive cards
-    /// should be like actual credit cards so you shouldn't see these curves
-    /// at their bottoms"):** the next card lies over twice the corner's
-    /// radius and 4pt, so only each card's top corners show; it grows with
-    /// the type (spec item 7). `ReceiveDeck.overlap`, one rule for the deck.
-    @ScaledMetric(relativeTo: .body) private var scaledOverlap: CGFloat = ReceiveDeck.minOverlap
-    private var overlap: CGFloat { home ? HomePlaceBand.corner : max(scaledOverlap, ReceiveDeck.minOverlap) }
     /// Home's row, as `HomeHoldingLine` stands it.
     @ScaledMetric(relativeTo: .title3) private var homePitch: CGFloat = HomeHoldingPitch.line
     /// The page's theme, read before the card sets its own.
     @Environment(\.colorScheme) private var pageScheme
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The page that keeps an opening card in view, when one holds the deck.
     @Environment(\.receiveFollow) private var follow
-    /// Dealt: the card lies at its overlap. False for the deal's first frame.
-    @State private var dealt: Bool
     /// A finger is on the card: the WHOLE card dips, its colour with its words.
     @State private var pressed = false
 
     init(id: String, name: String, mark: String, line: String, tail: String? = nil, tint: Color,
          lightPageTint: Color? = nil, light: Bool = false, front: Binding<String>? = nil, first: Bool = true, covered: Bool = true,
          position: (index: Int, count: Int)? = nil, news: ReceiveCardNews? = nil, arrival: ReceiveCardNews? = nil,
-         address: String? = nil, copy: (() -> Void)? = nil, copied: Bool = false, deal: Int? = nil,
-         cardShaped: Bool = false, home: Bool = false, @ViewBuilder content: @escaping () -> Content) {
+         address: String? = nil, copy: (() -> Void)? = nil, copied: Bool = false, @ViewBuilder content: @escaping () -> Content) {
         self.id = id; self.name = name; self.mark = mark; self.line = line; self.tail = tail
         self.tint = tint; self.lightPageTint = lightPageTint; self.light = light; self.front = front
         self.first = first; self.covered = covered; self.position = position; self.news = news; self.arrival = arrival
-        self.address = address; self.copy = copy; self.copied = copied; self.deal = deal; self.cardShaped = cardShaped; self.home = home; self.content = content
-        _dealt = State(initialValue: deal == nil)
+        self.address = address; self.copy = copy; self.copied = copied; self.content = content
     }
 
     private var open: Bool { front.map { $0.wrappedValue == id } ?? true }
@@ -161,7 +136,7 @@ struct ReceiveCard<Content: View>: View {
             .overlay(alignment: .topTrailing) {
                 if copy != nil {
                     copyButton
-                        .frame(height: home ? homePitch : headHeight)
+                        .frame(height: homePitch)
                         // Public's head already copies, and says so.
                         .accessibilityHidden(front == nil)
                 }
@@ -187,17 +162,15 @@ struct ReceiveCard<Content: View>: View {
             }
         }
         .padding(.horizontal, DS.Space.s4)
-        .padding(.top, home ? 0 : DS.Space.s2)
         // Room for the next card to lie over this one's foot, only where
-        // one does (design pass D27). Home's last runs on to its foot.
-        .padding(.bottom, covered ? overlap : home ? HomePlaceBand.run : 0)
-        .frame(maxWidth: .infinity, minHeight: cardShaped ? ReceiveDeck.cardHeight : nil, alignment: .topLeading)
+        // one does (design pass D27). The last runs on to its foot.
+        .padding(.bottom, covered ? HomePlaceBand.corner : HomePlaceBand.run)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
         // Home's cards are cut from a filled rectangle; drawn the same
         // way here, their corners match Home's to the pixel.
-        .background { if home { Rectangle().fill(fill) } else { shape.fill(fill) } }
-        .clipShape(home ? AnyShape(HomePlaceBand.shape(last: !covered)) : AnyShape(Rectangle().inset(by: -1000)))
-        .cardEdge(HomePlaceBand.shape(last: !covered), brand: true, on: home)
-        .cardEdge(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous), brand: true, on: !home)
+        .background { Rectangle().fill(fill) }
+        .clipShape(shape)
+        .cardEdge(shape, brand: true)
         .scaleEffect(pressed && acts ? 0.97 : 1)
         .animation(DS.Motion.press, value: pressed)
         .contentShape(shape)
@@ -217,69 +190,26 @@ struct ReceiveCard<Content: View>: View {
         // over it.
         .onGeometryChange(for: CGRect.self) { geo in
             var frame = geo.frame(in: .named(ReceiveFollow.space))
-            if covered { frame.size.height -= overlap }
+            if covered { frame.size.height -= HomePlaceBand.corner }
             return frame
         } action: { follow?.moved(id, to: $0) }
-        .padding(.top, first ? 0 : -overlap)
-        // Dealt, a card rises the last of the way into place as it lands.
-        .offset(y: dealt ? 0 : ReceiveDeck.dealRise)
-        .onAppear {
-            guard let deal, !dealt else { return }
-            withAnimation(ReceiveDeck.open.delay(Double(deal) * ReceiveDeck.dealStep)) { dealt = true }
-        }
+        .padding(.top, first ? 0 : -HomePlaceBand.corner)
     }
 
-    private var shape: AnyShape {
-        home ? AnyShape(HomePlaceBand.shape(last: !covered))
-            : AnyShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
-    }
+    private var shape: UnevenRoundedRectangle { HomePlaceBand.shape(last: !covered) }
 
-    /// The head is the whole shut card: a name beside its mark, with air, so five places stand over the balance on one screen.
-    @ScaledMetric(relativeTo: .body) private var headHeight: CGFloat = 40
-
-    /// Mark, name, what it takes, and room for Copy: the same row open or
-    /// shut, so nothing in it moves when the card opens. Where Copy has just
-    /// copied, the line leads with the address's end, to check it by.
-    @ViewBuilder private var head: some View {
-        if home {
-            // **HOME'S OWN ROW (owner, 2026-12-23: "they need to be exactly
-            // perfect").** The very view Home draws a place with, so the
-            // mark and the name cannot stand a pixel apart from Home's.
-            HStack(spacing: 0) {
-                HomeHoldingLine(name: name, nameInk: DS.textPrimary, fact: said.isEmpty ? nil : said,
-                                factInk: DS.textPrimary.opacity(0.6), act: nil) {
-                    AssetMark(name: name, size: DS.Mark.row)
-                }
-                if copy != nil { copyWord.hidden() }
+    /// The very row Home draws a place with, open or shut, so the mark and the
+    /// name cannot stand a pixel apart from Home's, and room for Copy. Where
+    /// Copy has just copied, the line leads with the address's end, to check
+    /// it by.
+    private var head: some View {
+        HStack(spacing: 0) {
+            HomeHoldingLine(name: name, nameInk: DS.textPrimary, fact: said.isEmpty ? nil : said,
+                            factInk: DS.textPrimary.opacity(0.6), act: nil) {
+                AssetMark(name: name, size: DS.Mark.row)
             }
-        } else {
-            deckHead
-        }
-    }
-
-    private var deckHead: some View {
-        HStack(spacing: DS.Space.s3) {
-            ReceiveMark(image: mark, side: ReceiveMark.cardSide)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: name)
-                    .dsText(ReceivePlace<EmptyView>.nameRung)
-                    .foregroundStyle(DS.textPrimary)
-                    .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
-                    .minimumScaleFactor(0.75)
-                if !said.isEmpty {
-                    // Wraps, never cut short (owner, 2026-12-24: "no truncation please").
-                    Text(verbatim: said)
-                        .dsText(.label15).monospacedDigit()
-                        .foregroundStyle(!open && copy != nil ? news?.ink ?? DS.textSecondary : DS.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .transition(.opacity)
-                }
-            }
-            Spacer(minLength: 0)
             if copy != nil { copyWord.hidden() }
         }
-        .frame(minHeight: headHeight)
-        .padding(.bottom, DS.Space.s2)
     }
 
     /// **A CARD AT REST IS ITS NAME (owner, 2026-12-15: "that's what opening
@@ -303,9 +233,8 @@ struct ReceiveCard<Content: View>: View {
             .contentTransition(.opacity)
             .fixedSize()
             .padding(.horizontal, DS.Space.s3)
-            .padding(.vertical, home ? 0 : DS.Space.s1)
-            .frame(minHeight: home ? HomePlaceBand.chip : 36)
-            .keyInside(corner: home ? DS.Radius.inner : 16)
+            .frame(minHeight: HomePlaceBand.chip)
+            .keyInside()
     }
 
     private var copyButton: some View {
@@ -345,163 +274,6 @@ struct ReceiveCard<Content: View>: View {
         if let position { said = said + Text(verbatim: ", ") + Text("\(position.index) of \(position.count)") }
         if let rule, !rule.isEmpty { said = said + Text(verbatim: ", " + rule) }
         return said
-    }
-}
-
-/// A black card's head: its name, and what you have there in grey at the end.
-struct ReceiveTitleLine: View {
-    let title: String
-    var figure: Double? = nil
-    /// Said in the figure's place while a token is carried here: under it,
-    /// it grew the card and moved both pockets beneath the finger.
-    var cue: ReceiveCardNews? = nil
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: DS.Space.s3) {
-            Text(verbatim: title)
-                .dsText(.heading24)
-                .foregroundStyle(DS.textPrimary)
-                .lineLimit(1)
-                // Never shrunk: measured mid-deal, Private drew a size
-                // under Public.
-                .fixedSize()
-            Spacer(minLength: 0)
-            if let cue {
-                Text(verbatim: cue.words)
-                    .dsText(.heading20)
-                    .foregroundStyle(cue.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-            } else if let figure {
-                Text(verbatim: WalletValue.exactMoney(figure))
-                    .dsText(.heading20).monospacedDigit()
-                    .foregroundStyle(DS.textSecondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                    // A move between the pockets rolls it (`PocketMove`).
-                    .contentTransition(.numericText(value: figure))
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
-    }
-}
-
-/// **A SECTION'S NAME IS ITS POCKET'S FRONT (owner, 2026-12-17: "pocket
-/// holds the whole group … very clear").** Over 2026-12-10's title cards,
-/// which headed each group: as words the last place lay uncovered and read
-/// as a capsule, and as a card in front Private read as Tacit's alone. The
-/// places stand up out of one grey pocket (`ReceivePocket`), and its front,
-/// the group's name and total, lies over the last place's foot, so every
-/// place keeps its card's shape. The word in the section rung (`heading24`).
-struct ReceiveTitleCard: View {
-    let title: String
-    /// What you have there, as Home heads it (owner, 2026-12-15). Nil where
-    /// nothing is read, or balances are hidden.
-    var figure: Double? = nil
-    var deal: Int? = nil
-    /// A verb on the pocket's front, under its name, pink as Move's own.
-    var act: (word: String, run: () -> Void)? = nil
-    /// What stands at the verb's end: Public's tokens (`PocketTokens`).
-    var beside: AnyView? = nil
-    /// What just came in from the other pocket (`PocketMove`).
-    var news: ReceiveCardNews? = nil
-    /// Said in the figure's place (`ReceiveTitleLine.cue`).
-    var cue: ReceiveCardNews? = nil
-    /// The pocket shut, with no place in it: the front stands alone, over no
-    /// card's foot, its top corners the pocket's.
-    var alone = false
-    @ScaledMetric(relativeTo: .body) private var scaledOverlap: CGFloat = ReceiveDeck.minOverlap
-    private var overlap: CGFloat { max(scaledOverlap, ReceiveDeck.minOverlap) }
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var dealt: Bool
-
-    init(_ title: String, figure: Double? = nil, deal: Int? = nil, act: (word: String, run: () -> Void)? = nil,
-         beside: AnyView? = nil, news: ReceiveCardNews? = nil, cue: ReceiveCardNews? = nil, alone: Bool = false) {
-        self.title = title; self.figure = figure; self.deal = deal; self.act = act; self.beside = beside; self.news = news; self.cue = cue; self.alone = alone
-        _dealt = State(initialValue: deal == nil)
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ReceiveTitleLine(title: title, figure: figure, cue: cue)
-                // The card's own tap made its title a button. On the whole card
-                // this took the trait off its real buttons too.
-                .accessibilityRemoveTraits(.isButton)
-            if let news {
-                Text(verbatim: news.words)
-                    .dsText(.label15).monospacedDigit()
-                    .foregroundStyle(news.ink)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .contentTransition(.opacity)
-                    .transition(.opacity)
-                    .accessibilityRemoveTraits(.isButton)
-            }
-            if let act {
-                // Side by side, or the tokens under the verb at a large type.
-                let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: DS.Space.s2))
-                row {
-                    Button(action: act.run) {
-                        Text(verbatim: act.word)
-                            .dsText(.body20).fontWeight(.semibold)
-                            .foregroundStyle(DS.moveInk)
-                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(RowPress())
-                    beside
-                }
-            }
-        }
-            .padding(.horizontal, DS.Space.s4)
-            .padding(.top, DS.Space.s3)
-            .padding(.bottom, DS.Space.s3)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            // The pocket's own front: its width, its grey, its foot's corners.
-            .padding(.horizontal, ReceivePocketShape.lip)
-            .background {
-                UnevenRoundedRectangle(cornerRadii: .init(topLeading: alone ? ReceivePocketShape.radius : 0,
-                                                          bottomLeading: ReceivePocketShape.radius, bottomTrailing: ReceivePocketShape.radius,
-                                                          topTrailing: alone ? ReceivePocketShape.radius : 0),
-                                       style: .continuous).fill(ReceiveCardTint.title)
-            }
-            .padding(.horizontal, -ReceivePocketShape.lip)
-            .environment(\.colorScheme, .dark)
-            // Its own taps stop here: the card it lies over runs on beneath
-            // it, and would have shut.
-            .contentShape(Rectangle())
-            .gesture(TapGesture())
-            // In front of its last place, over that card's foot.
-            .padding(.top, alone ? -ReceivePocketShape.lip : -overlap)
-            .offset(y: dealt ? 0 : ReceiveDeck.dealRise)
-            .onAppear {
-                guard let deal, !dealt else { return }
-                // Never dealt under Reduce Motion (spec item 11): it lies at its overlap.
-                if reduceMotion { dealt = true; return }
-                withAnimation(ReceiveDeck.open.delay(Double(deal) * ReceiveDeck.dealStep)) { dealt = true }
-            }
-    }
-}
-
-enum ReceivePocketShape {
-    /// The grey showing either side of the cards and above the first.
-    static var lip: CGFloat { DS.Space.s2 }
-    static var radius: CGFloat { DS.Radius.card + lip }
-}
-
-/// The grey pocket a group's places stand in, its front the group's
-/// `ReceiveTitleCard` (owner, 2026-12-17).
-struct ReceivePocket<Content: View>: View {
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) { content }
-            .padding(.horizontal, ReceivePocketShape.lip)
-            .padding(.top, ReceivePocketShape.lip)
-            .background {
-                RoundedRectangle(cornerRadius: ReceivePocketShape.radius, style: .continuous).fill(ReceiveCardTint.title)
-            }
     }
 }
 
@@ -642,10 +414,6 @@ extension EnvironmentValues {
 }
 
 enum ReceiveDeck {
-    /// Twice the corner's radius and 4pt: at one radius the card above still
-    /// curved inside the next one's top corner (measured on the iPhone 17,
-    /// 2026-12-10).
-    static let minOverlap: CGFloat = DS.Radius.card * 2 + DS.Space.s1
     /// **HOW A CARD MOVES (owner, 2026-12-11: "on the receive cards the
     /// movement could be better").** `glide` (0.28 s, no give) snapped a card
     /// open like a list row; a card in a wallet has weight, so it opens and
@@ -654,16 +422,6 @@ enum ReceiveDeck {
     /// reveal stops at its lines' full height, so a spring that overshoots
     /// hit that stop at speed and the deck halted dead. This one arrives.
     static let open = Animation.smooth(duration: 0.42)
-    /// How far below its place a dealt card starts: it rises the last of the
-    /// way, `dealStep` after the card before it. **NEVER FROM OUT OF SIGHT
-    /// (owner, 2026-12-22: "things land jittery or rolling"; "keep, but
-    /// tidier"):** Move's cards rose 640pt from behind its verbs and left the
-    /// pockets standing as empty grey blocks. A card is drawn in its pocket
-    /// from the first frame and only settles.
-    static let dealRise: CGFloat = 24
-    static let dealStep: Double = 0.03
-    /// A credit card's proportion (85.6 × 54 mm) at the phone's deck width.
-    static let cardHeight: CGFloat = 216
 }
 
 /// A card's press, reported so the card can dip as a whole (its colour is
@@ -743,10 +501,6 @@ enum ReceiveCardTint {
     /// Where money earns in the open: Aave's and Olla's marks' own.
     static let aave = Color(hex: "#9c9afc")
     static let olla = Color(hex: "#ffa8ef")
-    /// Private's, Public's and Move's cards: the quiet bubble's grey
-    /// (`DSBubble.quiet`, `#1c1c1e`), a card on the black page and apart from
-    /// Railgun's `#62626c`. `SectionPanel.fill`'s `#111113` read as the page.
-    static let title = Color(hex: DSGrey.card)
 }
 
 /// **THE DECK'S ONE MEMORY (spec 2026-12-10 item 11).** The card you last
@@ -754,8 +508,6 @@ enum ReceiveCardTint {
 /// and every private card opens shut, so the page never lands as a wall.
 @MainActor
 enum ReceiveFront {
-    /// The stack has been dealt this launch (spec item 11): it deals once.
-    static var dealt = false
 }
 
 private struct ReceiveOnCardKey: EnvironmentKey {

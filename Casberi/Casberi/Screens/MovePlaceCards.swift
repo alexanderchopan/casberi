@@ -42,11 +42,11 @@ struct MovePlaceCards: View {
                 // says Private or Public.
                 stack(held)
             } else if !privately.isEmpty {
-                if named { head(String(localized: "Private")) }
+                if named { MoveGroupWord(String(localized: "Private")) }
                 stack(privately)
             }
             if !headed, publicly {
-                if named { head(String(localized: "Public")).padding(.top, privately.isEmpty ? 0 : DS.Space.s4) }
+                if named { MoveGroupWord(String(localized: "Public")).padding(.top, privately.isEmpty ? 0 : DS.Space.s4) }
                 if !earning.isEmpty { stack(earning) }
                 if whole != nil || !networks.isEmpty {
                     HomePlaceCard(band: HomePlaceBand.safe, open: false, last: true, shades: false) {
@@ -59,17 +59,6 @@ struct MovePlaceCards: View {
         .padding(.horizontal, headed ? 0 : -Self.out)
         // What is already picked is in view when the list comes back.
         .onAppear { open = held.first { $0.choices.contains(where: \.picked) }?.id ?? (opensFirst ? held.first?.id : nil) }
-    }
-
-    /// The group's word on the page, over its cards' names.
-    private func head(_ word: String) -> some View {
-        Text(verbatim: word)
-            .dsText(.label15)
-            .foregroundStyle(DS.textSecondary)
-            .padding(.leading, DS.Space.s4)
-            .padding(.bottom, DS.Space.s2)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityAddTraits(.isHeader)
     }
 
     /// One group's cards, one behind another.
@@ -193,5 +182,22 @@ private struct MoveChoiceMark: View {
         } else {
             AssetMark(name: symbol, size: DS.Mark.row)
         }
+    }
+}
+
+/// A group's word on the page, over its cards' names: Send's, Swap's and
+/// Receive's Private and Public.
+struct MoveGroupWord: View {
+    private let word: String
+    init(_ word: String) { self.word = word }
+
+    var body: some View {
+        Text(verbatim: word)
+            .dsText(.label15)
+            .foregroundStyle(DS.textSecondary)
+            .padding(.leading, DS.Space.s4)
+            .padding(.bottom, DS.Space.s2)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
     }
 }

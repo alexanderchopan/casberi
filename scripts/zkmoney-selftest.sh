@@ -756,9 +756,9 @@ awk '/to: ZkMoneyWire.ensRegistry/{e=NR} /resolver = named/{n=NR} /to: resolver,
 # ("private first in all our lists", 2026-12-08), and none claims a zk.money
 # link — Casberi cannot tell a link that pays to Ethereum from one that only
 # signs you up.
-# Both faces are read: Receive's own page (`pockets`) and Move's (`homeFace`),
+# Both faces are read: Receive's own page (`groups`) and Move's (`homeFace`),
 # where the places moved out of `body` on 2026-12-23.
-awk '/private func pockets\(/,/^    }/' Casberi/Casberi/Screens/ReceivePlaces.swift > "$TMP/from.txt"
+awk '/private func groups\(/,/^    }/' Casberi/Casberi/Screens/ReceivePlaces.swift > "$TMP/from.txt"
 awk '/private func homeFace\(/,/^    }/' Casberi/Casberi/Screens/ReceivePlaces.swift > "$TMP/face.txt"
 ! grep -q 'zk.money' "$TMP/from.txt" && ! grep -q 'zk.money' "$TMP/face.txt" \
   && awk '!p && /ReceiveCard\(id: "public"/{p=NR} !b && /ForEach\(order/{b=NR} END{exit !(p && b && b<p)}' "$TMP/from.txt" \
