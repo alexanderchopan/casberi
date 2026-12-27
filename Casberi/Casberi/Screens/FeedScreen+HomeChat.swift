@@ -75,6 +75,7 @@ extension FeedScreen {
                     .padding(.horizontal, HomeThread.lead)
                     .padding(.top, HomeThread.gap)
                     .bubbleArrives(0, from: DSBubble.dealt)
+                    .leavesWithSlip()
                     .homeChatRow()
                 }
                 ForEach(Array(rows.enumerated()), id: \.element) { n, row in
@@ -82,6 +83,9 @@ extension FeedScreen {
                         .padding(.horizontal, HomeThread.lead)
                         .padding(.top, n == 0 && quiet == nil ? HomeThread.gap : 0)
                         .bubbleArrives(n, from: DSBubble.dealt)
+                        // On its receipt now.
+                        .opacity(HomeListSlip.shared.on ? 0 : 1)
+                        .animation(nil, value: HomeListSlip.shared.on)
                         .id(row.id)
                         .homeChatRow()
                     if chat.openRow == row {
@@ -91,6 +95,7 @@ extension FeedScreen {
                                 .padding(.top, turn.id == chat.trail.first?.id ? HomeThread.gap : 0)
                                 // What it holds stands clear of the row after it.
                                 .padding(.bottom, HomeThread.gap * 2)
+                                .leavesWithSlip()
                                 .id(turn.id.uuidString)
                                 .homeChatRow()
                         }
@@ -99,6 +104,7 @@ extension FeedScreen {
                 homeKeptPlate(kept)
                     .padding(.top, HomeThread.gap)
                     .bubbleArrives(rows.count, from: DSBubble.dealt)
+                    .leavesWithSlip()
                     .id(HomeChat.keptID)
                     .onChange(of: rows, initial: true) { chat.rows = rows }
                     .homeChatRow()
@@ -143,7 +149,7 @@ extension FeedScreen {
             let month = HomeChat.thisMonth()
             HomeHoldingLine(name: Self.homeChatMonth(month),
                             figure: SpendingReading.shared.read ? mask ?? Self.homeSmallMoney(HomeChat.shared.monthSpent) : nil,
-                            state: open, act: { homeOpenRow(.statement(month)) }) { HomeMonthFace() }
+                            state: open, slip: row, act: { homeOpenRow(.statement(month)) }) { HomeMonthFace() }
         case .roundUps:
             let reading = SpendingReading.shared
             let month = reading.roundUpsMonth
@@ -153,11 +159,11 @@ extension FeedScreen {
                             figure: saved ? String(localized: "Now private") : !reading.isRead ? nil
                                 : mask ?? (month < 0.005 ? "$0" : AppleWalletRoom.money(month, "USD")),
                             figureInk: saved ? DS.confirmInk : DS.textPrimary,
-                            state: open, act: { homeOpenRow(.roundUps) }) { AssetMark(name: "USDC", size: DS.Mark.row) }
+                            state: open, slip: row, act: { homeOpenRow(.roundUps) }) { AssetMark(name: "USDC", size: DS.Mark.row) }
         case .earned:
             let places = Earned.shared.places()
             HomeHoldingLine(name: WalletSection.earned.label, figure: mask ?? AppleWalletRoom.money(Earned.shared.usd(), "USD"),
-                            state: open, act: { homeOpenRow(.earned(HomeChat.thisMonth())) }) {
+                            state: open, slip: row, act: { homeOpenRow(.earned(HomeChat.thisMonth())) }) {
                 if places.count == 1 { BridgeIcon(name: places[0].name, size: DS.Face.row, circular: true) }
                 else { HomeMarkCluster(marks: places.map(\.name)) }
             }
@@ -168,7 +174,7 @@ extension FeedScreen {
             HomeHoldingLine(name: WalletSection.following.label,
                             figure: held.isEmpty ? nil : mask ?? WalletValue.exactMoney(held.reduce(0, +)),
                             state: followed.count == 1 ? nil : open,
-                            act: { if followed.count == 1 { homeOpenFollowed(followed[0]) } else { homeOpenRow(.following) } }) {
+                            slip: row, act: { if followed.count == 1 { homeOpenFollowed(followed[0]) } else { homeOpenRow(.following) } }) {
                 HomePairFace(addresses: followed)
             }
         case .watchlist:
@@ -177,7 +183,7 @@ extension FeedScreen {
             let mover = WatchlistRules.biggestMover(tokens, quotes: WatchlistPrices.shared.quotes)
             HomeHoldingLine(name: WalletSection.watchlist.label, figure: mover?.change.words,
                             figureInk: mover?.change.tone == .up ? DS.confirmInk : DS.destructiveInk,
-                            spoken: mover?.symbol, state: open, act: { homeOpenRow(.watchlist) }) {
+                            spoken: mover?.symbol, state: open, slip: row, act: { homeOpenRow(.watchlist) }) {
                 // The one that moved first, then the others you watch.
                 HomeMarkCluster(marks: [mover?.symbol].compactMap { $0 } + tokens.map(\.symbol), tokens: true)
             }
@@ -186,7 +192,7 @@ extension FeedScreen {
             HomeHoldingLine(name: WalletSection.threats.label,
                             figure: risks > 0 ? String(localized: "\(risks) new") : String(localized: "None new"),
                             figureInk: risks > 0 ? DS.attentionInk : DS.textSecondary,
-                            state: open, act: { homeOpenRow(.risks) }) {
+                            state: open, slip: row, act: { homeOpenRow(.risks) }) {
                 // Who looks: your wallet's rating, its links, what others can see.
                 HomeMarkCluster(marks: ["Walletbeat", "ETHBEAT", "Nymis"])
             }
@@ -941,6 +947,7 @@ struct HomeChatFollows: ViewModifier {
     func body(content: Content) -> some View {
         if on {
             content
+                .overlay { HomeListSlipLayer() }
                 .onAppear {
                     guard HomeChat.shared.listOpen else { return }
                     let back = HomeChat.shared.returning
@@ -995,6 +1002,11 @@ struct HomeChatFollows: ViewModifier {
                     guard UserDefaults.standard.bool(forKey: "homeListOpen") else { return }
                     try? await Task.sleep(for: .seconds(6))
                     withAnimation(DS.Motion.standard) { HomeChat.shared.openList() }
+                    // `-homeListClose YES`: and tapped again, onto its receipt.
+                    guard UserDefaults.standard.bool(forKey: "homeListClose") else { return }
+                    try? await Task.sleep(for: .seconds(3))
+                    HomeListSlip.shared.tear()
+                    withAnimation(DS.Motion.standard) { HomeChat.shared.closeList() }
                 }
                 // `-homeChat "month,places"`: opens the list and asks each in turn.
                 .task {

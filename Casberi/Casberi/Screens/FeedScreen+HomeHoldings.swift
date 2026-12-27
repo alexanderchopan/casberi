@@ -1003,6 +1003,8 @@ struct HomeHoldingLine<Mark: View>: View {
     var spoken: String? = nil
     /// Open or shut, for a row that opens in place.
     var state: Bool? = nil
+    /// A row of Home's list, printed on the receipt it closes into.
+    var slip: HomeChat.Row? = nil
     let act: (() -> Void)?
     let mark: Mark
 
@@ -1010,11 +1012,12 @@ struct HomeHoldingLine<Mark: View>: View {
 
     init(name: String, nameInk: Color = DS.textPrimary, fact: String? = nil, factInk: Color = DS.textSecondary,
          figure: String? = nil, figureInk: Color = DS.textPrimary, quiet: Bool = false,
-         pitch tall: Double = 1, spoken: String? = nil, state: Bool? = nil, act: (() -> Void)?,
+         pitch tall: Double = 1, spoken: String? = nil, state: Bool? = nil, slip: HomeChat.Row? = nil,
+         act: (() -> Void)?,
          @ViewBuilder mark: () -> Mark) {
         self.name = name; self.nameInk = nameInk; self.fact = fact; self.factInk = factInk
         self.figure = figure; self.figureInk = figureInk; self.quiet = quiet
-        self.tall = tall; self.spoken = spoken; self.state = state; self.act = act; self.mark = mark()
+        self.tall = tall; self.spoken = spoken; self.state = state; self.slip = slip; self.act = act; self.mark = mark()
     }
 
     @ScaledMetric(relativeTo: .title3) private var pitch: CGFloat = HomeHoldingPitch.line
@@ -1079,6 +1082,7 @@ struct HomeHoldingLine<Mark: View>: View {
         }
         .frame(minHeight: pitch * max(tall, roomy))
         .contentShape(Rectangle())
+        .modifier(HomeSlipReads(row: slip, name: name, figure: figure, ink: figureInk))
     }
 
     /// The name (and an open row's chevron), what stands beside it, and the money.
