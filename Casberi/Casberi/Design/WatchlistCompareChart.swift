@@ -19,6 +19,8 @@ struct WatchlistCompareChart<Head: View>: View {
     /// The token the head names: its line is the white one, the rest grey.
     let lead: String?
     let onOpen: (WatchedToken) -> Void
+    /// The head says nothing now, so with no lines either there is no card.
+    var headless = false
     /// The page's figure, over the lines in the one bubble (`DSOpening`).
     @ViewBuilder let head: () -> Head
 
@@ -61,7 +63,7 @@ struct WatchlistCompareChart<Head: View>: View {
     var body: some View {
         let lines = lines
         VStack(alignment: .leading, spacing: DSBubble.gap) {
-            DSOpening(wide: !lines.isEmpty || readFor == nil) {
+            if !headless || !lines.isEmpty || readFor == nil { DSOpening(wide: !lines.isEmpty || readFor == nil) {
                 // **THE OPENING ANSWERS THE FINGER (owner, 2026-12-15):** a
                 // drag on the lines turns the head to that moment.
                 if let scrub, let line = leading(lines), line.values.indices.dropLast().contains(scrub) {
@@ -100,7 +102,7 @@ struct WatchlistCompareChart<Head: View>: View {
                 } else if readFor == nil {
                     DSSpinner().frame(maxWidth: .infinity).frame(height: Self.plotHeight)
                 }
-            }
+            } }
             rangeChips
         }
         .dsOpeningEdge()

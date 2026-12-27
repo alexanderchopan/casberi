@@ -510,10 +510,15 @@ guard FeedScreen.swift "walletComingUpDays(upcoming)" \
 # of the slip and Round-ups Home's own line, never part of Spent.
 guard FeedScreen.swift 'statementDoor(WalletSection.fees.label, mask ?? Self.statementMoney(page.feesTotal)' \
   "Statement's Fees line no longer leads with its sum, through Hide balances"
-guard FeedScreen.swift "let month = SpendingReading.shared.roundUpsMonth" \
+guard FeedScreen.swift "let month = reading.roundUpsMonth" \
   "Home's Round-ups line no longer says what this month rounded up"
-guard FeedScreen.swift '"Now private") : mask ?? figure,' \
+guard FeedScreen.swift ': mask ?? (month < 0.005 ? "$0" : AppleWalletRoom.money(month, "USD")),' \
   "Home's Round-ups line no longer goes through Hide balances"
+# What your money earned is Home's own row, and the month never says it too.
+deny FeedScreen.swift 'statementDoor(WalletSection.earned.label' \
+  "Statement says what you earned again — Home's list has a row for it"
+deny FeedScreen.swift 'homeChatLine(WalletSection.earned.label' \
+  "December says what you earned again — Home's list has a row for it"
 deny FeedScreen.swift "SpendingReading.shared.latest" \
   "a Spending door is one purchase again — the same row and figure as Activity's"
 # Home is the overview, no list: the stream is Activity's.
@@ -551,7 +556,9 @@ guard FeedScreen.swift "subscriptions: subscriptions," \
 python3 - "$work/FeedScreen.swift.bare" <<'PY' || fail "drift: Activity no longer reads the moves alone, or Subscriptions holds more than subscriptions"
 import re, sys
 src = open(sys.argv[1]).read()
-subs = re.search(r"case \.subscriptions:(.*?)case \.spending:", src, re.S)
+# The page's own case, not Home's chat's, which answers with a card.
+subs = next((m for m in re.finditer(r"case \.subscriptions:(.*?)(?=\n\s*case \.)", src, re.S)
+             if "walletSubscriptionsSections" in m.group(1)), None)
 # Activity is the stream (`walletActivitySections`), which
 # reads the moves alone (`walletMoves`), never a balance.
 act = re.search(r"func walletActivitySections\(.*?\n    }\n", src, re.S)
@@ -603,7 +610,7 @@ ok = ok and "if !active, screen.homeHeadShown { HoldingsFold.shared.land()" in c
 # A chip changes the rows in place: its one scroll is under the veil, still.
 ok = ok and chips.count("scrollTo(") == 1 and "withTransaction(instant) { proxy.scrollTo(" in chips
 head = open(d + "/FeedScreen+HomeHead.swift").read()
-order = [head.find(k) for k in ("homeMoneyWidget()", "homeMoneyCard\n", "homeActivityRows(visible)")]
+order = [head.find(k) for k in ("homeMoneyWidget()", "homeMoneyCard\n", "homeMessages(day)")]
 ok = ok and all(i >= 0 for i in order) and order == sorted(order)
 sys.exit(0 if ok else 1)
 PY

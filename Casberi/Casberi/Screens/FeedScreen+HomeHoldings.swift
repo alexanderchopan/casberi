@@ -276,12 +276,6 @@ extension FeedScreen {
         return (HoldingsAssets.fold(listed.entries), listed.opens)
     }
 
-    /// Linked has a row on the card only as one of the biggest it shows;
-    /// smaller, a bubble under the card says it and "7 more" counts it.
-    var homeLinkedLeads: Bool {
-        HoldingsAssets.linkedLeads(homeAppsUSD, over: homeListedAssets(mask: nil).assets.map(\.worth))
-    }
-
     /// Its app's transactions, which go back to Home; never its setup.
     func homeOpenLinked(_ holder: WalletPortfolio.Holder) {
         DSHaptic.selection()

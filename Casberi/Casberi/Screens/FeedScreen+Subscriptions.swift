@@ -125,7 +125,7 @@ extension FeedScreen {
         }
     }
 
-    private func walletSubscriptionButton(_ item: Subscriptions.Item) -> some View {
+    func walletSubscriptionButton(_ item: Subscriptions.Item) -> some View {
         Button {
             feedSheet = .subscription(item.id)
         } label: {

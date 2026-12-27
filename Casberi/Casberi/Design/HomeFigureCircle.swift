@@ -89,12 +89,6 @@ extension View {
     func homeFigureCircle(_ words: String?, air: CGFloat = DS.Space.s2) -> some View {
         modifier(HomeFigureCircle(words: words, air: air))
     }
-
-    /// Round-ups' row on Home, the once its money turned private.
-    func homeSavedCircle(_ words: String?) -> some View {
-        modifier(HomeFigureCircle(words: words, air: DS.Space.s1, sides: DS.Space.s2,
-                                  seenKey: "home.savedCircle.seen", always: true))
-    }
 }
 
 /// A hand's loop: it wanders, its corners are uneven, its end runs past its
@@ -163,14 +157,5 @@ struct HomeMarkerPath: Shape {
             z ^= z >> 31
             return lo + (hi - lo) * CGFloat(Double(z >> 11) / Double(1 << 53))
         }
-    }
-}
-
-/// The marker on the one row that asks for it; every other row as it was.
-struct HomeSavedCircle: ViewModifier {
-    let words: String??
-
-    func body(content: Content) -> some View {
-        if let words { content.homeSavedCircle(words) } else { content }
     }
 }

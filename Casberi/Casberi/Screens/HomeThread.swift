@@ -20,11 +20,6 @@ struct HomeOpens: View {
 
 /// One thing you are told: who says it, and the words, opening its page.
 struct HomeTold<Face: View>: View {
-    /// **THE PAGE IT OPENS, ITS FIRST LINE (owner, 2026-12-22: "these other
-    /// thread items on home probably need their titles so its clear why they
-    /// are there eg following watchlist and risks same way transactions has",
-    /// and "the title should be on top").** An ask carries none: it says itself.
-    var title: String? = nil
     let words: Text
     /// A second, smaller line: what an ask with no reply of its own means.
     var line: String? = nil
@@ -32,6 +27,8 @@ struct HomeTold<Face: View>: View {
     /// False where a reply stands under it: the reply is the door, and two
     /// arrows for one door read as two (owner, 2026-12-22).
     var arrow = true
+    /// False where the answer lands in Home's chat: no page grows out of it.
+    var grows = true
     let open: () -> Void
     @ViewBuilder let face: Face
     @Environment(\.homeAskPutOff) private var putOff
@@ -40,17 +37,14 @@ struct HomeTold<Face: View>: View {
     var body: some View {
         Button {
             DSHaptic.selection()
-            spot.leave()
+            if grows { spot.leave() }
             open()
         } label: {
-            HStack(alignment: .bottom, spacing: DS.Space.s2) {
+            HStack(alignment: .bottom, spacing: HomeThread.faceGap) {
                 face.frame(width: DS.Mark.row, height: DS.Mark.row)
                     .accessibilityHidden(true)
                 HStack(spacing: DS.Space.s2) {
                     VStack(alignment: .leading, spacing: 2) {
-                        if let title {
-                            Text(verbatim: title).dsText(.label15).foregroundStyle(DS.textSecondary).lineLimit(1)
-                        }
                         words.dsText(.body20).monospacedDigit().foregroundStyle(DS.newsInk)
                             .contentTransition(.numericText())
                         if let line {
@@ -105,17 +99,24 @@ enum HomeThread {
     static let gap: CGFloat = DS.Space.s3
     /// Between two things told one after the other.
     static let close: CGFloat = DS.Space.s1 + DS.Space.hair
+    /// Everything under the cards keeps the cards' own edges.
+    static var edge: CGFloat { HomeSlipPaper.margin + HomePlaceBand.inset }
+    /// A face stands in the cards' marks' column, and its bubble's words in
+    /// their names'.
+    static let lead: CGFloat = DS.Space.s4
+    static let faceGap: CGFloat = DS.Space.s1
+    /// Where a bubble's words start.
+    static let words: CGFloat = lead + DS.Mark.row + faceGap + DSThreadBubble.padH
     /// The figure in a sentence: white, a step heavier than its words.
     static func figure(_ words: String) -> Text {
         Text(verbatim: words).fontWeight(.semibold).foregroundStyle(DS.textPrimary)
     }
 }
 
-/// What your money did, on your side: the figure, its words, whose it was
-/// with, and the page's name, so the bubble says it is your transactions.
+/// What your money did, the first thing Home says: "You spent $143 today",
+/// said by the last three it was with. It opens Transactions.
 struct HomeDayBubble: View {
-    /// Nil when no money moved this week.
-    let day: HomeDay?
+    let day: HomeDay
     let open: () -> Void
     @State private var spot = CardGrowSpot()
 
@@ -125,81 +126,76 @@ struct HomeDayBubble: View {
             spot.leave()
             open()
         } label: {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: DS.Space.s2) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        // The title leads, as on every bubble (owner, 2026-12-22).
-                        page.fixedSize()
-                        HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) { sentence.fixedSize() }
-                    }
-                    faces
-                    HomeOpens()
-                }
-                // Large text: the day under its figure, the faces under both.
-                HStack(spacing: DS.Space.s2) {
-                    VStack(alignment: .leading, spacing: 0) {
-                        page
-                        sentence.fixedSize(horizontal: false, vertical: true)
-                        faces.padding(.top, DS.Space.s2)
-                    }
-                    HomeOpens()
-                }
+            HStack(alignment: .bottom, spacing: HomeThread.faceGap) {
+                face.frame(width: DS.Mark.row, height: DS.Mark.row).accessibilityHidden(true)
+                sentence
+                    .padding(.horizontal, DSThreadBubble.padH)
+                    .padding(.vertical, DSThreadBubble.padV)
+                    .background(DSBubble.quiet, in: DSBubble.says())
+                    .cardGrowSource(spot)
             }
-            .padding(.horizontal, DSThreadBubble.padH)
-            .padding(.vertical, DSThreadBubble.padV)
-            .background(DSBubble.lifted, in: DSBubble.says(yours: true))
-            .cardGrowSource(spot)
-            .contentShape(Rectangle())
+            .contentShape(Rectangle().inset(by: -HomeThread.close / 2))
         }
         .buttonStyle(PressSpring())
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
-        .accessibilityLabel(Text(verbatim: ([WalletSection.activity.label, day?.said ?? Self.quiet]
-            + (day?.faces.map(\.name) ?? [])).joined(separator: ", ")))
-        .frame(maxWidth: .infinity, alignment: .trailing)
+        // The faces reach past the figure's day, so they are not read with it.
+        .accessibilityLabel(Text(verbatim: [WalletSection.activity.label, day.said].joined(separator: ", ")))
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    static var quiet: String { String(localized: "No money moved this week") }
-
-    @ViewBuilder private var sentence: some View {
-        if let day {
-            // The thread's own size (owner, 2026-12-22: at 28 this bubble
-            // stood larger than the others and was harder to scan past).
-            Text(verbatim: day.money).dsText(.heading20).monospacedDigit().foregroundStyle(DS.textPrimary)
-                .contentTransition(.numericText())
-                // It rolls whoever changed it (2026-12-22): a figure never jumps.
-                .animation(DS.Motion.standard, value: day.money)
-                .homeFigureCircle(day.said, air: 0)
-            Text(verbatim: day.words).dsText(.body20).foregroundStyle(DS.newsInk)
-        } else {
-            Text(verbatim: Self.quiet).dsText(.body20).foregroundStyle(DS.textPrimary)
+    private var sentence: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                said(day.before)
+                figure(day)
+                said(day.after)
+            }
+            .fixedSize()
+            // Large text wraps as a sentence does.
+            Text("\(Text(verbatim: day.before))\(HomeThread.figure(day.money))\(Text(verbatim: day.after))")
+                .dsText(.body20).monospacedDigit().foregroundStyle(DS.newsInk)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private var page: some View {
-        Text(verbatim: WalletSection.activity.label).dsText(.label15).foregroundStyle(DS.textSecondary)
-            .lineLimit(1)
+    private func said(_ words: String) -> some View {
+        Text(verbatim: words).dsText(.body20).foregroundStyle(DS.newsInk)
     }
 
-    @ViewBuilder private var faces: some View {
-        if let day, !day.faces.isEmpty { HomeDayFaces(faces: day.faces, ring: DSBubble.lifted) }
+    private func figure(_ day: HomeDay) -> some View {
+        Text(verbatim: day.money).dsText(.body20).fontWeight(.semibold).monospacedDigit().foregroundStyle(DS.textPrimary)
+            .contentTransition(.numericText())
+            // It rolls whoever changed it: a figure never jumps.
+            .animation(DS.Motion.standard, value: day.money)
+            .homeFigureCircle(day.said, air: 0)
+    }
+
+    @ViewBuilder private var face: some View {
+        if !day.faces.isEmpty { HomeDayFaces(faces: day.faces) }
+        else { DSGlyphLead(glyph: WalletSection.activity.glyph) }
     }
 }
 
-/// What today came to, else the newest day in the last week that came to
-/// something (`FeedScreen.homeDayNet`).
+/// What today came to (`FeedScreen.homeDayNet`).
 struct HomeDay: Equatable {
     /// "$143", no sign: the words say which way.
     let money: String
-    /// "spent today", "came in Friday".
-    let words: String
+    /// "You spent $143 today": the figure stands where the language puts it.
+    let said: String
     let faces: [HomeDayFace]
-    var said: String { "\(money) \(words)" }
+    private var halves: [String] { said.components(separatedBy: money) }
+    var before: String { halves.first ?? "" }
+    var after: String { halves.dropFirst().joined(separator: money) }
 }
 
-/// An ask, your reply to it, and the small word that puts it off.
+/// An ask, your reply to it, and beside the reply the small word that puts it
+/// off, or how many more wait behind it.
 struct HomeAskThread<Told: View, Reply: View>: View {
     let later: () -> Void
+    /// Others wait behind this one: the line says so, and opens them.
+    var more: (words: String, open: () -> Void)? = nil
     @ViewBuilder let told: Told
     @ViewBuilder let reply: Reply
     @State private var putOff = false
@@ -212,11 +208,28 @@ struct HomeAskThread<Told: View, Reply: View>: View {
             // under the reply on an edge of its own; beside it, the two are
             // one answer. Stacked only where they will not fit a line.
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 0) { notNow; reply }
-                VStack(alignment: .trailing, spacing: 0) { reply; notNow }
+                HStack(spacing: 0) { beside; reply }
+                VStack(alignment: .trailing, spacing: 0) { reply; beside }
             }
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
+    }
+
+    @ViewBuilder private var beside: some View {
+        if let more {
+            Button {
+                DSHaptic.selection()
+                more.open()
+            } label: {
+                Text(verbatim: more.words).dsText(.label15).foregroundStyle(DS.attentionInk)
+                    .padding(.horizontal, DS.Space.s4)
+                    .padding(.vertical, DS.Space.s3)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(RowPress())
+        } else {
+            notNow
+        }
     }
 
     private var notNow: some View {
@@ -239,11 +252,43 @@ struct HomeAskThread<Told: View, Reply: View>: View {
     }
 }
 
+/// One person's face, or two in one face's square, as a group chat's is.
+struct HomePairFace: View {
+    let addresses: [String]
+    var body: some View {
+        if addresses.count == 1 {
+            WalletFace(address: addresses[0], size: DS.Face.row, circular: true).clipShape(Circle())
+        } else if addresses.count > 1 {
+            ZStack {
+                WalletFace(address: addresses[0], size: DS.Face.badge, circular: true).clipShape(Circle())
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                WalletFace(address: addresses[1], size: DS.Face.badge, circular: true).clipShape(Circle())
+                    .background(Circle().fill(DS.page).padding(-DS.Space.hair))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+            }
+        }
+    }
+}
+
+/// Notes' face: one of its own slips, written on.
+struct HomeSlipFace: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: DS.Space.s1) {
+            Capsule().fill(DS.textPrimary).frame(width: DS.Space.s4, height: DS.Space.hair)
+            Capsule().fill(DS.textSecondary).frame(width: DS.Space.s4 * 0.8, height: DS.Space.hair)
+            Capsule().fill(DS.textSecondary).frame(width: DS.Space.s4 * 0.5, height: DS.Space.hair)
+        }
+        .frame(width: DS.Mark.row, height: DS.Mark.row)
+        .background(NotePocket.slip, in: RoundedRectangle(cornerRadius: DS.Space.s2, style: .continuous))
+        .accessibilityHidden(true)
+    }
+}
+
 // MARK: - The +
 
-/// **THE + STANDS AT THE FOOT, AS MESSAGES' DOES (owner, 2026-12-21: "it is
-/// fine in the bottom like messages does it").** Across from Move, on the
-/// shell, so it stays while Home scrolls; there only while Home is in front.
+/// **THE + STANDS AT THE FOOT, ACROSS FROM MOVE,** on the shell, so it stays
+/// while Home scrolls; there only while Home is in front. It opens Home's list
+/// in the chat and is the list's ✕ while that stands.
 struct HomePlusButton: View {
     @Environment(ShellChrome.self) private var chrome
     /// It is the toast's bar just now (`FootBar`): gone as the bar opens,
@@ -296,30 +341,43 @@ struct HomePlusButton: View {
             DSHaptic.selection()
             chrome.askHomeAdd()
         } label: {
-            HomePlusGlyph()
-                .dsGlass(cornerRadius: HomePlusGlyph.side / 2, tint: PlaceTabBar.lens)
-                .dsTapTarget(Circle())
+            ZStack {
+                if HomeChat.shared.listOpen {
+                    Image(systemName: "xmark").dsGlyph(.body, weight: .bold).foregroundStyle(DS.textPrimary)
+                        .transition(.opacity.combined(with: .scale(scale: 0.6)))
+                } else {
+                    HomePlusGlyph().transition(.opacity.combined(with: .scale(scale: 0.6)))
+                }
+            }
+            .frame(width: HomePlusGlyph.side, height: HomePlusGlyph.side)
+            .dsGlass(cornerRadius: HomePlusGlyph.side / 2, tint: PlaceTabBar.lens)
+            .dsTapTarget(Circle())
         }
         .buttonStyle(PressSpring())
+        .accessibilityLabel(HomeChat.shared.listOpen ? Text("Close") : Text("More"))
+        .accessibilityHint(HomeChat.shared.listOpen ? Text(verbatim: "") : Text("This month, what you follow, contacts, notes and settings"))
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { chrome.homePlusFrame = $0 }
-        .accessibilityLabel(Text("Add"))
-        .accessibilityHint(Text("Contacts, wallets, accounts, notes and settings"))
     }
 }
 
 extension View {
-    /// The shell's + follows Home, and its tap raises Home's own tray.
+    /// The shell's + follows Home, and its tap opens Home's list. It stands
+    /// before there is an account too: Settings has no other door.
     @MainActor
     func homePlusHooks(_ screen: FeedScreen) -> some View {
         self
-            .onChange(of: screen.isActive && screen.homeHeadShown && !screen.homeBare, initial: true) { was, on in
+            .onChange(of: screen.isActive && screen.homeHeadShown, initial: true) { was, on in
                 // Only Home writes it, so a room arriving never clears it.
                 guard screen.source == "All", on != screen.chrome.homePlus else { return }
                 withAnimation(DS.Motion.standard) { screen.chrome.homePlus = on }
             }
             .onChange(of: screen.chrome.homeAddTaps) {
                 guard screen.isActive, screen.homeHeadShown else { return }
-                screen.chrome.homeAdding = screen.homeAdding
+                withAnimation(DS.Motion.standard) {
+                    // Every ask open would stand between you and the list.
+                    if HoldingsFold.shared.asksOpen, !HomeChat.shared.listOpen { HoldingsFold.shared.toggleAsks() }
+                    HomeChat.shared.toggleList()
+                }
             }
             // Settings has no page of its own: a door that names it raises
             // the thread at it.
@@ -334,7 +392,7 @@ extension View {
                 }
             }
             #if DEBUG
-            // `-homeAddOpen YES`: the + opens on its own, for a screenshot.
+            // `-homeAddOpen YES`: Add something opens on its own, for a screenshot.
             .onChange(of: screen.chrome.homePlus, initial: true) { _, shown in
                 guard shown, screen.source == "All", !HomeAdding.sampled,
                       UserDefaults.standard.bool(forKey: "homeAddOpen") else { return }

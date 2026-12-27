@@ -134,10 +134,9 @@ and a new rule lands with its check in the same commit.
 
 ### Home
 One scroll and the only root.
-- **The order:** your money, a move under way, Needs you, the "Make private" ask,
-  the month's statement, what you earned (from a dollar), then the bubbles. At rest it is one screen (owner,
-  2026-12-21); it scrolls only for a notice or a list you open. + and Move float
-  at its foot, left and right.
+- **The order:** your money, a move under way, what your money did, the "Make
+  private" ask, Needs you. At rest it is one screen and that is all of it; the +
+  opens the rest in the same chat. + and Move float at its foot, left and right.
 - **Your money leads, with no plate round it:** All, Public and Private as three
   keys, the balance in whole dollars, then what you hold as cards. A pick changes
   the balance and the cards where they stand. When the balance is not live, "as
@@ -152,8 +151,8 @@ One scroll and the only root.
 - **What you hold is on Home; there is no Holdings page.**
   - All: your biggest tokens, a card each in its token's colour, then "8 more",
     one darker grey card, shut or open, that opens into rows. Linked leads (by the app's own name
-    when one app holds it all) while it is one of the biggest; smaller, its
-    bubble says it and "8 more" counts it. The rows add up to the balance.
+    when one app holds it all) while it is one of the biggest; smaller, "8 more"
+    counts it. The rows add up to the balance.
   - Private and Public: their places (Tacit, Privacy Pools, Railgun, Aztec;
     Base, Robinhood, Ethereum). A place opens where it stands, its tokens under
     it; opening another closes the first. Private ends in "Add your Tacit
@@ -169,8 +168,8 @@ One scroll and the only root.
 - **Needs you:** what waits on you (a Safe signature, a stuck transfer, a price
   rise, a loan near its line, a broken app), said as a bubble, with a button
   under it ("Open Wise") and "Not now". Your account's asks lead (not set up,
-  not backed up), then the Wallet's, then your apps', newest first. Past two,
-  one stands and "3 more need you" opens the rest. A card's offer is not an
+  not backed up), then the Wallet's, then your apps', newest first. One stands,
+  and "3 more need you" beside its button opens the rest, each with "Not now". A card's offer is not an
   ask: it stays on its card. A price rise is said once, as its two prices.
 - **Not now** puts an ask off (owner, 2026-12-21; `HomeAskLater`). Your account's
   own come back after a week, or once money arrives, because until then losing
@@ -181,19 +180,35 @@ One scroll and the only root.
   stays until you put it off, swipe it away, or that token goes private or is
   spent, across launches (2026-12-23: it was lost at the next launch, and by a
   tap that only looked).
-- **The bubbles are the rest of Home:** what your money did today, or the last day
-  it did something ("$143 spent today", over "Transactions"), Rounded up,
-  Following, Linked, Watchlist and Risks. Each says one fact as a sentence and
-  opens its page; nothing lists under them. Rounded up stands while Round-ups are
-  on, Following while you follow a wallet, Watchlist while you watch a token,
-  Linked when something is linked and the card has no row for it. No bubble
-  stands empty to nudge.
+- **What your money did** comes first under the cards, "You spent $143 today",
+  and opens Transactions. On a day none moved it is not there, so Home with
+  nothing under the cards means nothing needs you; Transactions leads the +'s
+  list instead. It used to fall back to an older day, which was not news.
+- **The + opens a list in Home's chat.** Home slides up, the two messages lead and
+  the rows stand under them: the month, Rounded up, Earned, Following, Watchlist
+  and Risks, each a name and its figure; then a plate with Contacts, Notes,
+  Settings and Add something. A row opens where it stands, one at a time, and
+  holds what its page held, so you never leave your money to read about it.
+  Subscriptions, Places and Fees are inside the month. Transactions, a followed
+  wallet, a linked account and the whole of Risks keep their pages: they are
+  looked through, not read. The ✕ in the +'s place goes back to the cards.
+  Nothing here needs a model; every answer is worked out on the phone.
+  They were bubbles on Home for a day: eleven things in one voice were hard to
+  scan, and they competed with the cards, which are what Home is for.
+  Rounded up stands while Round-ups are on, Earned once your money
+  has made a cent this month, Following while
+  you follow a wallet, Watchlist while you watch a token, Linked only when
+  something is linked and no card shows it. None stands empty to nudge. What Add
+  something makes lands in the same chat.
 - Empty, Home draws the start: set up your wallet. Once the account has been
   made at first open and its walk is not yet taken, the start says "Your
   account is ready" and offers Add money, as the first page did: it never
   offers to create an account that exists.
 
-### Add (the +)
+### Add (its thread, opened from the last row of Home's list)
+What you keep has a row of its own there (Contacts, Notes, Settings), and "Add
+something" offers what has none yet. Each leaves that list once you have the
+first; Linked accounts always stand, since a card has nowhere to add another.
 It opens as a list on glass over Home, dimmed (owner, 2026-12-22), and once you
 pick it is a chat to the last (owner, 2026-12-21: "we want to feel like user can
 do it all there not navigate to some far corner of the app"). There is no field
@@ -203,10 +218,10 @@ comes under it. What you type goes in a field beside the ✕, which stands where
 the + stood. A tap on an answer goes back to its
 question; Back, beside the ✕ on every step, goes back one (2026-12-23: the
 swipe right does the same, and nothing on the screen said so). A toast is glass
-(owner, 2026-12-21: "Make it glass"), and the + opens into it: one word, its
-detail small under it, then it closes back into the + (owner, 2026-12-23).
+(owner, 2026-12-21: "Make it glass") that comes up from the foot: one word, its
+detail small under it.
 - **What it lists, in this order:** Contacts, Followed wallets, Linked accounts,
-  Subscriptions, Watchlist, Round-ups, Co-signer, Tacit, Notes, Settings, each with what it is in
+  Subscriptions, Watchlist, Round-ups, Co-signer, Tacit, Notes, each only until it stands in Home's list, each with what it is in
   grey. One that cannot be answered yet is not offered: Round-ups waits until
   you have an account, Co-signer stands while you have none, and Tacit takes its
   place until yours is added.
@@ -247,20 +262,13 @@ detail small under it, then it closes back into the + (owner, 2026-12-23).
   nothing.
 - **Add a note** shows your last three and opens them there; All notes leads to
   Notes. Backup stays in Settings.
-- **Settings is its last row,** with your face, and opens in the chat as the
-  others do (owner, 2026-12-23: "in reality so are settings and the plus menu"
-  one thing; reverses 12-21, when your face stood in the corner of Home's card:
-  it competed with the balance and was one more door).
-- **The + is your photo once you have one** (owner, 2026-12-23: "'add' is
-  basically 'my stuff' and move is 'my money'"), and the ✕ while it is open. It
-  sits inside the same glass disc as Move, so the two read as one size. With no
-  photo it stays the +.
-- **Money is not in the +:** it comes in through Move.
-- It breathes on the first two Home openings of a new account.
+- **Settings is a row at the foot of Home's list,** and opens in the chat as
+  the others do: one thing, not a page of its own.
+- **Money is not in Add something:** it comes in through Move.
 
 ### Move
 The one button on the bar, always the pink dollar sign, never your avatar
-(owner, 2026-12-22): your face is the +. A tap raises one screen of cards: under
+(owner, 2026-12-22): your face is on the +. A tap raises one screen of cards: under
 **Receive**, every place you can be paid, each with Copy; in front, the
 **Move** card with four verbs and no others: **Buy, Earn, Send, Swap**
 (2026-12-15). Receive was a hold on the button until then, which nobody could
@@ -718,11 +726,10 @@ Pages behind Home, each with the back disc at its foot, in the +'s seat, and the
   catalogue's (the +'s Linked accounts), which shows no balances.
 - **Earned:** what your money made this month: interest, rewards and fees, in
   dollars at the price when each was read, never what a price did (a gain or
-  an average cost would be a guess). It is a page of Statement's: the month,
+  an average cost would be a guess). It is a row of Home's list and nowhere else: the month,
   a bar a month up to six, each place and what it made (Tacit with its farms
-  and Starfish, Privacy Pools, Aave, Olla), then "Earn more". Statement's line
-  to it stands in its own bubble, because the lines over it add up to Spent.
-  From a dollar this month Home says it too, one bubble that updates in place.
+  and Starfish, Privacy Pools, Aave, Olla), then "Earn more". The month's
+  statement does not say it: told in both, one sum read as two.
   Earn stays where you put money to work; Earned only tells. Each place's own
   figure is read and the rise since the last reading is counted, on this phone
   (`EarnedMonths`): a first reading counts for nothing, so the month counting
@@ -781,7 +788,7 @@ Pages behind Home, each with the back disc at its foot, in the +'s seat, and the
   charges you $15 a month". Track it adds it; the bubble's long press says "Not
   a subscription", and it is never asked again (`SubscriptionAsks`).
 - **The icon's long press (2026-12-18):** Move, Risks (its count, "7 new",
-  as Home's widget says it), Transactions and Hide balances (Show balances
+  as Home's list says it), Transactions and Hide balances (Show balances
   while hidden, switched before the first frame). Require Face ID under them
   is iOS's own. Written as the app leaves the foreground (`QuickActions`).
 - **A tap on Home's balance hides it (owner, 2026-12-18)**, and a tap while
@@ -848,7 +855,7 @@ Pages behind Home, each with the back disc at its foot, in the +'s seat, and the
   Nov 30", else how many moves it made), its line and its three biggest
   holdings. Then Send and Copy address as your replies, then Transactions:
   the three newest in Home's row shape, each with its day, and a door to all
-  of them. With one wallet followed, Home's Following bubble opens this page
+  of them. With one wallet followed, Home's Following row opens this page
   directly, back goes to Home, and Follow a wallet ends it.
   **Tacit on Bitcoin follows itself** (owner, 2026-12-26: "a followed wallet
   appears when you do it", never an option): opening Tacit asks what the same
@@ -886,8 +893,8 @@ Pages behind Home, each with the back disc at its foot, in the +'s seat, and the
   list, named Tokens (2026-12-24; it ended it); a price is never cut.
 
 ### Settings
-Where you set things up and look them up; Home is what is happening. It is the
-last row of the +, and all of it happens in that chat (owner, 2026-12-23: "they
+Where you set things up and look them up; Home is what is happening. It is a
+row at the foot of Home's list, and all of it happens in that chat (owner, 2026-12-23: "they
 need to be embedded not some separate world of a page you go to"). "What do you
 want to change?", then five lines on one plate: You, Security, Privacy, Data,
 App. A line you tap becomes your reply and what it holds stands under it; a tap
@@ -898,7 +905,7 @@ as your reply, and the five lines follow.
 
 What each says and holds:
 - **You** is your photo and name, the one place both are set. The name greets you
-  when the app opens; the photo becomes the +.
+  when the app opens; Settings wears the photo.
 - **Security** says "Backed up" in green or "Not backed up" in amber, only as it
   last found, and "Check backup" before that. Inside, Casberi says which, with the
   fix as your reply; then the co-signer and Export keys. Who signs is a line only
@@ -1148,7 +1155,7 @@ Olla, Nymis) and the apps Send cashes out to (Venmo, Cash App, Revolut, Zelle,
 PayPal). Each list is data on the Wallet offer, and `catalog-sync.sh` pins it.
 
 ### Notes
-A row of the +, beside Add a note. Your own notes: Text · Voice · Folders (Folders is last, since it holds the other two; Text was All until 2026-12-23: Text is what you wrote, Voice what you recorded, a folder holds both, and a note just kept turns the bar to its own pick), with what the pick lists as the reply under the bar: New note, Record, or both in Folders. Notes opens on Text, or on Voice when recordings are all you have. The bar holds one place in every pick: what an empty pick says stands under it (owner, 2026-12-23, "the bar moves"). A note is one page you
+A row on Home's plate, with how many you have. Your own notes: Text · Voice · Folders (Folders is last, since it holds the other two; Text was All until 2026-12-23: Text is what you wrote, Voice what you recorded, a folder holds both, and a note just kept turns the bar to its own pick), with what the pick lists as the reply under the bar: New note, Record, or both in Folders. Notes opens on Text, or on Voice when recordings are all you have. The bar holds one place in every pick: what an empty pick says stands under it (owner, 2026-12-23, "the bar moves"). A note is one page you
 read and write in place, on black (paper is a receipt's; tried and declined 2026-12-23); a voice note is its player over its words. Checklists,
 a sketch, a lock. Typed text in the composer never saves; notes are the one
 place you write.

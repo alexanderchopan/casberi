@@ -26,9 +26,13 @@ struct PlacesHead: View {
     /// "this month", "this week", "in November": the focused caption's tail.
     let when: String
     let mask: String?
+    /// In Home's chat the sentence over it is the head, and a tap opens the
+    /// place's charges.
+    var onPlace: ((String) -> Void)? = nil
 
     @State private var focus: String?
     @State private var entered = false
+    @State private var showsAll = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Charts need a few places to compare; under three the list says it.
@@ -37,13 +41,18 @@ struct PlacesHead: View {
     static let transactionRows = 4
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DS.Space.s8) {
-            DSOpening { head }
-                .dsOpeningEdge()
+        VStack(alignment: .leading, spacing: onPlace == nil ? DS.Space.s8 : DS.Space.s6) {
+            if onPlace == nil {
+                DSOpening { head }
+                    .dsOpeningEdge()
+            }
             if mask == nil, places.count >= Self.minimumPlaces {
                 section(String(localized: "Most money")) { moneyWords }
             }
-            if places.count >= Self.minimumPlaces {
+            if onPlace != nil {
+                if places.count < Self.minimumPlaces { transactionRows }
+                else { section(String(localized: "Most transactions")) { transactionRows } }
+            } else if places.count >= Self.minimumPlaces {
                 section(String(localized: "Most transactions")) { transactionList }
             }
         }
@@ -90,7 +99,8 @@ struct PlacesHead: View {
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.s4) {
             Text(verbatim: title)
-                .dsText(.heading24).foregroundStyle(DS.textPrimary)
+                .dsText(onPlace == nil ? .heading24 : .label15)
+                .foregroundStyle(onPlace == nil ? DS.textPrimary : DS.textSecondary)
                 .accessibilityAddTraits(.isHeader)
             content()
         }
@@ -98,6 +108,7 @@ struct PlacesHead: View {
 
     private func toggle(_ name: String) {
         DSHaptic.selection()
+        if let onPlace { onPlace(name); return }
         withAnimation(DS.Motion.standard) { focus = focus == name ? nil : name }
     }
 
@@ -156,7 +167,7 @@ struct PlacesHead: View {
     private var frequent: [Spending.Place] {
         Array(places
             .sorted { ($0.count, $0.usd) > ($1.count, $1.usd) }
-            .prefix(Self.transactionRows))
+            .prefix(showsAll ? places.count : Self.transactionRows))
     }
 
     /// **NO DOTS (owner, 2026-12-15: "it shows dots for how many … b/c it
@@ -164,6 +175,10 @@ struct PlacesHead: View {
     /// transactions" was one fact twice. A list, so it stands in a bubble;
     /// Most money is words set as a picture and stays on the page.
     private var transactionList: some View {
+        transactionRows.dsListCard(vertical: DS.Space.s3)
+    }
+
+    private var transactionRows: some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(frequent, id: \.name) { place in
                 Button { toggle(place.name) } label: {
@@ -185,8 +200,20 @@ struct PlacesHead: View {
                 .accessibilityLabel(Text(verbatim: "\(place.name), \(FeedScreen.statementTransactions(place.count))"))
                 .accessibilityAddTraits(focus == place.name ? [.isButton, .isSelected] : .isButton)
             }
+            // Under Hide balances Most money is not drawn, so the rest are
+            // reached here.
+            if onPlace != nil, mask != nil, !showsAll, places.count > Self.transactionRows {
+                Button {
+                    DSHaptic.selection()
+                    withAnimation(DS.Motion.standard) { showsAll = true }
+                } label: {
+                    Text("\(places.count - Self.transactionRows) more").dsText(.label15).foregroundStyle(DS.textSecondary)
+                        .frame(maxWidth: .infinity, minHeight: DSFeed.headHeight + 2 * FeedScreen.rowAir, alignment: .leading)
+                        .contentShape(Rectangle().inset(by: -DS.Space.hair))
+                }
+                .buttonStyle(RowPress())
+            }
         }
-        .dsListCard(vertical: DS.Space.s3)
     }
 }
 
@@ -218,7 +245,7 @@ private struct BaselineFlow: Layout {
         var x: CGFloat = 0
         for (i, view) in subviews.enumerated() {
             let d = view.dimensions(in: .unspecified)
-            let size = CGSize(width: d.width, height: d.height)
+            let size = CGSize(width: min(d.width, width), height: d.height)
             if x + size.width > width, x > 0 { out.append(Line()); x = 0 }
             let base = d[.firstTextBaseline]
             out[out.count - 1].items.append((i, size, base))
@@ -241,7 +268,7 @@ private struct BaselineFlow: Layout {
         for line in lines(subviews, width: proposal.width ?? bounds.width) {
             var x = bounds.minX
             for (i, size, base) in line.items {
-                subviews[i].place(at: CGPoint(x: x, y: y + line.ascent - base), proposal: .unspecified)
+                subviews[i].place(at: CGPoint(x: x, y: y + line.ascent - base), proposal: ProposedViewSize(size))
                 x += size.width + spacing
             }
             y += line.ascent + line.descent + lineSpacing

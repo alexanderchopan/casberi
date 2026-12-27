@@ -31,11 +31,12 @@ struct HomeDayFace: Equatable {
 
     static let most = 3
 
-    /// Pure: one per name, newest first as given, pictures before letters.
+    /// Pure: one per name, the newest three as given; among them, pictures
+    /// before letters.
     static func pick(_ faces: [HomeDayFace]) -> [HomeDayFace] {
         var seen = Set<String>()
-        let each = faces.filter { seen.insert($0.name.lowercased()).inserted }
-        return Array((each.filter(\.pictured) + each.filter { !$0.pictured }).prefix(most))
+        let last = faces.filter { seen.insert($0.name.lowercased()).inserted }.prefix(most)
+        return last.filter(\.pictured) + last.filter { !$0.pictured }
     }
 }
 
@@ -77,24 +78,30 @@ extension FeedScreen {
     }
 }
 
-/// The day's faces beside its figure, overlapping, each ringed in its
-/// bubble's own grey so they read apart.
+/// The day's faces in one mark's square, two by two as every group's is.
 struct HomeDayFaces: View {
     let faces: [HomeDayFace]
-    let ring: Color
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    private static let rim: CGFloat = 2.5
+    /// Drawn at a row's size and shrunk to its quarter, so a letter keeps its
+    /// proportions in its disc.
+    private var share: CGFloat { faces.count < 2 ? 1 : (DS.Mark.row - HomeMarkCluster.gap) / 2 / DS.Mark.row }
 
     var body: some View {
-        HStack(spacing: -DS.Space.s1 - Self.rim) {
-            ForEach(faces, id: \.name) {
-                // **A NEW ONE LANDS AS A REACTION DOES (owner, 2026-12-17: "2 is
-                // good").** Someone you just paid pops in a beat after the
-                // figure turns; Reduce Motion fades.
-                face($0).clipShape(Circle())
-                    .background(Circle().fill(ring).padding(-Self.rim))
-                    .transition(reduceMotion ? .opacity
-                        : .scale(scale: 0.2, anchor: .bottom).combined(with: .opacity))
+        VStack(alignment: .leading, spacing: HomeMarkCluster.gap) {
+            ForEach([0, 2], id: \.self) { row in
+                if faces.count > row {
+                    HStack(spacing: HomeMarkCluster.gap) {
+                        ForEach(faces.dropFirst(row).prefix(2), id: \.name) {
+                            // A new one lands as a reaction does: someone you
+                            // just paid pops in a beat after the figure turns.
+                            face($0).clipShape(Circle())
+                                .scaleEffect(share)
+                                .frame(width: DS.Mark.row * share, height: DS.Mark.row * share)
+                                .transition(reduceMotion ? .opacity
+                                    : .scale(scale: 0.2, anchor: .bottom).combined(with: .opacity))
+                        }
+                    }
+                }
             }
         }
         .animation((reduceMotion ? DS.Motion.fade : DS.Motion.stamp).delay(0.45), value: faces.map(\.name))

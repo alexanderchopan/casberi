@@ -672,8 +672,9 @@ extension FeedScreen {
     /// Wallet, each a row onto its page. Nothing waiting, no section.
     @ViewBuilder
     func activityNeedsSection(_ visible: [Thing]) -> some View {
-        // On the phone's Home they are a card of yours, not a bubble.
-        if homeHeadShown { homeNeedsCard(visible) } else { activityNeedsThread(visible) }
+        // On the phone's Home they stand under what your money did
+        // (`homeWidgetsSection`).
+        if !homeHeadShown { activityNeedsThread(visible) }
     }
 
     @ViewBuilder
@@ -1321,6 +1322,9 @@ extension FeedScreen {
         HomeChipsPlace.shared.settle()
         // The page's top: a page left for Home lands there (`topJump`).
         if category == Self.topJump {
+            // Unless the page was opened from an answer in Home's chat: then
+            // that is where back goes (`HomeChatFollows`).
+            guard !HomeChat.shared.listOpen else { return }
             Task { @MainActor in
                 var instant = Transaction()
                 instant.disablesAnimations = true
@@ -1331,6 +1335,7 @@ extension FeedScreen {
             }
             return
         }
+        HomeChat.shared.returned()
         // **ONE LANDING, EVERY TIME (user, 2026-10-10: "it is jarring and
         // inconsistent").** An animated scroll travels to a position the list
         // has only ESTIMATED (rows off screen are not measured yet), and the

@@ -73,12 +73,6 @@ extension FeedScreen {
                     ? statementDoor(WalletSection.fees.label, mask ?? Self.statementMoney(page.feesTotal),
                                     page.fees.isEmpty ? nil : .fees) : nil,
             ].compactMap { $0 }, fill: DSBubble.step) }
-            // On its own: the lines over it add up to Spent, and this is not
-            // spending.
-            if let earned = statementEarned {
-                DSReplyDoors(doors: [statementDoor(WalletSection.earned.label, mask ?? AppleWalletRoom.money(earned, "USD"), .earned)],
-                             fill: DSBubble.step)
-            }
         }
         .dsOpeningEdge()
         .id(reading.month)
@@ -476,7 +470,7 @@ extension FeedScreen {
 
     /// The page's one line (`RoundUpsPot.pageWords`), or where a first move
     /// between its halves stands.
-    private func roundUpsWords(_ waiting: Double, owed: Double, mask: String?) -> String {
+    func roundUpsWords(_ waiting: Double, owed: Double, mask: String?) -> String {
         if let first = RoundUpsFirstMove.shared.words { return first }
         return RoundUpsPot.pageWords(have: waiting + owed, target: RoundUpsPot.dollars(RoundUpsPot.shownTarget),
                                      targetWords: RoundUpsPot.targetWords, stayed: RoundUpsPot.stayed, masked: mask != nil) {
@@ -574,9 +568,10 @@ struct StatementMonthBars: View {
 /// reads, newest first: the day, what paid it, the amount.
 struct StatementPlaceTray: View {
     let name: String
+    var month: Date? = nil
 
     var body: some View {
-        let charges = SpendingReading.shared.charges(at: name)
+        let charges = SpendingReading.shared.charges(at: name, month: month)
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         DSTray(title: name, height: 460, detents: [.height(460), .large]) {
             VStack(alignment: .leading, spacing: 0) {

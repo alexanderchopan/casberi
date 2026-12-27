@@ -348,6 +348,7 @@ final class ShellChrome {
     /// "Copied"): `flash(_:detail:)`, never a sentence broken by its width.
     var toastDetail: String?
     /// The + stands at the foot: on Home, with nothing over it that hides it.
+    /// It opens Home's list in the chat (`HomeChat.toggleList`).
     var plusStands: Bool { homePlus && homeStanding && bandTitle == nil && !moveMenu }
     /// **EVERY PAGE OFF HOME HAS THE SAME WAY BACK (owner, 2026-12-24: "i want
     /// consistency in the app").** A pushed page had the back disc at the
@@ -566,7 +567,7 @@ final class ShellChrome {
     /// from whatever room was showing; the Wallet raises its tray
     /// once it stands, and clears this.
     var walletFollowPending = false
-    /// Home is in front with an account on it: the + stands across from Move
+    /// Home is in front: the + stands across from Move
     /// (`HomePlusButton`). `homeAddTaps` counts its taps, which Home answers.
     /// **A COUNT, NOT A FLAG (owner, 2026-12-22: "the plus button not always
     /// firing").** A flag Home was not in front to answer stayed up, and
@@ -579,7 +580,7 @@ final class ShellChrome {
     /// A room that is neither Home nor the Wallet is in front: Notes.
     var roomStanding = false
     private(set) var homeAddTaps = 0
-    /// The + is open: what Home handed it (`HomeAddChat`).
+    /// Add something is open: what Home handed it (`HomeAddChat`).
     var homeAdding: HomeAdding?
     /// The +'s tap. It can only be tapped with nothing over it, so a page
     /// still marked open never rose: that is put down first.

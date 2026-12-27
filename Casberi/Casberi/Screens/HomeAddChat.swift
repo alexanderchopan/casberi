@@ -121,6 +121,9 @@ struct HomeAdding {
     /// The row it opens at, its question already asked: Settings, Savings or
     /// Wallets, from a door elsewhere. Nil opens the list.
     var at: HomeAddItem? = nil
+    /// One of Home's bubbles opened it: your message is the bubble's own name,
+    /// and Contacts asks which, as the list is what you came for.
+    var fromBubble = false
     /// With `at` Settings, the step of it a door named: Security.
     var asks: SettingsAsk? = nil
     /// A Safe you sign for, opened, and this phone set up to sign for
@@ -130,6 +133,8 @@ struct HomeAdding {
     /// You came back to it from a page it opened: it stands at once, where
     /// from a door it rises.
     var standing = false
+    /// The last thing Home's chat said, which this thread carries on from.
+    var before: (asked: String, told: Text)? = nil
     #if DEBUG
     /// `-homeAddOpen` opens it once a launch.
     @MainActor static var sampled = false
@@ -239,8 +244,11 @@ struct HomeAddChat: View {
     @State private var asking = 0
     /// The question is still on its beat: what answers it waits with it.
     @State private var waiting = false
-    /// The thing just added, for Home to say once the thread is put away.
-    @State private var landing: HomeJustAdded.Added?
+    /// What was added, for Home's chat to hold once the thread is put away.
+    @State private var landing: [HomeAddPast] = []
+    /// Which of `landing` a new goal, or new Round-ups, stands in for.
+    @State private var landedGoal: UUID?
+    @State private var landedRoundUps: UUID?
     /// Earlier adds whose pages still stand.
     @State private var alive: Set<UUID> = []
     /// What you added before is shown; it opens folded.
@@ -288,9 +296,12 @@ struct HomeAddChat: View {
         case .subscription: .subscription
         case .link: .link
         case .contact: .contact
+        case .note: .note
         default: .settings
         }
-        var lines = Self.opening(at) + [Line(words: at.ask)]
+        var lines = Self.opening(at, tapped: !adding.fromBubble)
+            + [Line(words: adding.fromBubble && at == .contact ? String(localized: "Which contact?") : at.ask)]
+        if adding.fromBubble, at == .link { lines[0] = Line(words: WalletSection.apps.label, answers: .menu) }
         if at == .settings, let asks = adding.asks {
             lines.append(Line(words: asks.words, answers: .settings))
             if let question = asks.question { lines.append(Line(words: question)) }
@@ -303,8 +314,17 @@ struct HomeAddChat: View {
     }
 
     /// Your reply, then what stands of it, before the question.
-    private static func opening(_ item: HomeAddItem) -> [Line] {
-        var out = [Line(words: item.words, answers: .menu)]
+    /// `tapped`: a page's or Home's own reply opened it, so your message is
+    /// what that reply said, not the menu's name for it.
+    private static func opening(_ item: HomeAddItem, tapped: Bool = false) -> [Line] {
+        let words = switch item {
+        case .follow where tapped: String(localized: "Follow a wallet")
+        case .watch where tapped: String(localized: "Watch a token")
+        case .link where tapped: String(localized: "Link an account")
+        case .subscription where tapped: SubscriptionWords.track
+        default: item.words
+        }
+        var out = [Line(words: words, answers: .menu)]
         if item == .savings { out += HomeSavings.standing.map { Line(words: $0) } }
         if item == .settings, SettingsStanding.needsBackup {
             out.append(Line(words: String(localized: "Your account isn't backed up"), asksBackup: true))
@@ -391,6 +411,12 @@ struct HomeAddChat: View {
             guard gone, case .linking = stage, !linkedNow else { return }
             back(to: .link)
         }
+        // What the list's own tap reads, for a thread opened at Notes.
+        .onAppear {
+            guard adding.at == .note else { return }
+            notes = recentNotes()
+            typed = chrome.homeNoteDraft
+        }
         #if DEBUG
         .task {
             // `-homeAddPick tacit`: that reply given as the thread opens;
@@ -446,8 +472,6 @@ struct HomeAddChat: View {
         leaving = true
         holdNote()
         focused = false
-        // Put away on the thing just added: Home says it (owner, 2026-12-22).
-        let added = then == nil ? landing : nil
         // **ONE ANIMATION, SO ITS END IS THE END (recorded 2026-12-22: the
         // close cut to Home in one frame).** Two `withAnimation`s in one
         // pass, the second with the completion: it ran at once and took the
@@ -458,12 +482,8 @@ struct HomeAddChat: View {
             ground = false
         } completion: {
             onCancel()
-            if let added {
-                Task { @MainActor in
-                    try? await Task.sleep(for: .milliseconds(180))
-                    withAnimation(DS.Motion.standard) { HomeJustAdded.shared.added = added }
-                }
-            }
+            let quietly = then != nil
+            withAnimation(DS.Motion.standard) { HomeChat.shared.landed(landing, quietly: quietly) }
             guard let then else { return }
             // A sheet asked for while the cover is still leaving is dropped.
             Task { @MainActor in
@@ -835,6 +855,14 @@ struct HomeAddChat: View {
         // questions and replies").** A reply sits a step under its question,
         // and the next question two steps under that, as Messages parts turns.
         AnyView(VStack(alignment: .leading, spacing: DS.Space.s3) {
+            // Home's own last words, so this reads on from them. Settings is
+            // a page of its own.
+            if let before = adding.before, item != .settings {
+                bubble(before.asked)
+                    .padding(.leading, DS.Space.s8)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                told("", before.told).padding(.bottom, DS.Space.s3)
+            }
             ForEach(Array(lines.enumerated()), id: \.element.id) { i, line in
                 if let at = line.answers, !settled {
                     // Your pick flew here from its place on the menu. Two of
@@ -929,7 +957,9 @@ struct HomeAddChat: View {
                 }
             }
         }
-        quiet(String(localized: "Something else")) { withAnimation(DS.Motion.standard) { restart() } }
+        if !adding.items.isEmpty {
+            quiet(String(localized: "Something else")) { withAnimation(DS.Motion.standard) { restart() } }
+        }
     }
 
     private func ending(_ face: HomeAddFace?, _ words: Text, opens: Bool) -> some View {
@@ -1018,8 +1048,19 @@ struct HomeAddChat: View {
     private func finish(_ face: HomeAddFace?, _ words: Text, said: String, page: HomeAddPast.Page? = nil) {
         lands = page.map(opens)
         let asked = lines.first?.words ?? item?.words ?? ""
-        HomeAddPastStore.shared.keep(HomeAddPast(asked: asked, ended: said, face: face?.past, page: page))
-        landing = HomeJustAdded.Added(face: face?.past, words: said, page: page)
+        let one = HomeAddPast(asked: asked, ended: said, face: face?.past, page: page)
+        HomeAddPastStore.shared.keep(one)
+        // A goal and Round-ups each replace themselves, so the last stands.
+        if item == .savings {
+            if case .roundUps = stage {
+                landing.removeAll { $0.id == landedRoundUps }
+                landedRoundUps = one.id
+            } else {
+                landing.removeAll { $0.id == landedGoal }
+                landedGoal = one.id
+            }
+        }
+        landing.append(one)
         asking += 1
         waiting = false
         focused = false
@@ -1040,12 +1081,17 @@ struct HomeAddChat: View {
         stage = .menu
     }
 
+    /// The first page is the list, or Home where one of its bubbles opened this.
+    private func toStart() {
+        if adding.at != nil { close() } else { restart() }
+    }
+
     /// The page before this one, a step at a time; the list, once a thing is
     /// added, since what was done is not unsaid.
     private func stepBack() {
-        if case .done = stage { restart(); return }
+        if case .done = stage { toStart(); return }
         guard let last = lines.last(where: { $0.answers != nil }),
-              let at = last.answers else { restart(); return }
+              let at = last.answers else { toStart(); return }
         back(to: at, from: last.id)
     }
 
@@ -1053,7 +1099,7 @@ struct HomeAddChat: View {
     /// `from`: the answer tapped, where one question was answered twice.
     private func back(to at: Stage, from line: UUID? = nil) {
         guard at != .menu, let index = lines.firstIndex(where: { line == nil ? $0.answers == at : $0.id == line })
-        else { restart(); return }
+        else { toStart(); return }
         lines.removeSubrange(index...)
         typed = ""
         asking += 1

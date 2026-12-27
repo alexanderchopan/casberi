@@ -116,8 +116,14 @@ private struct CardGrowSource: ViewModifier {
 private struct CardGrowTarget: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.cardGrowOff) private var off
 
+    @ViewBuilder
     func body(content: Content) -> some View {
+        if off { content } else { target(content) }
+    }
+
+    private func target(_ content: Content) -> some View {
         content
             // The card in the air stands in for this one until it lands, so
             // its words are never seen, covered, then seen again.
@@ -126,6 +132,12 @@ private struct CardGrowTarget: ViewModifier {
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { CardGrow.shared.stands($0) }
             .onAppear { if !reduceMotion, !typeSize.isAccessibilitySize { CardGrow.shared.arrive() } }
     }
+}
+
+extension EnvironmentValues {
+    /// A card in Home's chat: no page opens on it, so nothing grows to it and
+    /// it stays where it is while a page's card is in the air.
+    @Entry var cardGrowOff = false
 }
 
 extension View {

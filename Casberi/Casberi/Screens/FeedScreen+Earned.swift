@@ -1,26 +1,17 @@
 import SwiftUI
 
-/// **EARNED: WHAT YOUR MONEY MADE THIS MONTH.** A page of Statement's, as
-/// Places and Round-ups are, and a bubble on Home once it comes to a dollar.
+/// **EARNED: WHAT YOUR MONEY MADE THIS MONTH.** A row of Home's list
+/// and nowhere else: said in the month's statement too, it read as two sums.
 /// It says what was paid to you and never what a price did. Putting money to
 /// work is Earn's, one line down.
 extension FeedScreen {
-
-    /// Statement's month, for its Earned line: nil under a cent, on a week,
-    /// and on an app's or another wallet's statement, since it is yours.
-    var statementEarned: Double? {
-        guard selectedSeat == nil, selectedWallet == nil, walletFollowingOnly == nil,
-              SpendingReading.shared.window == .month || SpendingReading.shared.month != nil else { return nil }
-        let usd = Earned.shared.usd(month: earnedMonth)
-        return usd >= 0.005 ? usd : nil
-    }
 
     /// The month Statement has open, else this one.
     private var earnedMonth: Date { SpendingReading.shared.month ?? .now }
 
     /// "in December", or "since Dec 27" in the month this phone began
     /// counting: that figure is not the whole month's.
-    private static func earnedWhen(_ month: Date) -> String {
+    static func earnedWhen(_ month: Date) -> String {
         if let began = Earned.shared.began(month: month) {
             return String(localized: "since \(began.formatted(.dateTime.month(.abbreviated).day()))")
         }
@@ -48,7 +39,7 @@ extension FeedScreen {
 
     /// A place's rate today, over what is in it, as Earn says it. None on a
     /// past month: that is not the rate it earned at.
-    private static func earnedRate(_ place: String, month: Date) -> String? {
+    static func earnedRate(_ place: String, month: Date) -> String? {
         guard Calendar.current.isDate(month, equalTo: .now, toGranularity: .month) else { return nil }
         switch place {
         case TacitAccount.name:
@@ -106,20 +97,6 @@ extension FeedScreen {
                 chrome.moveAsk = MoveMenu.Verb.earn.rawValue
                 chrome.moveTray = true
             }
-        }
-    }
-
-    /// Home's: "$6.32 in December", from the places that paid it.
-    var homeEarnedLine: some View {
-        let places = Earned.shared.places()
-        let money = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : AppleWalletRoom.money(Earned.shared.usd(), "USD")
-        let when = Self.earnedWhen(.now)
-        return HomeTold(title: WalletSection.earned.label,
-                        words: Text("\(HomeThread.figure(money)) \(when)"),
-                        said: "\(WalletSection.earned.label), \(money) \(when)",
-                        open: { homeOpen(.earned) }) {
-            if places.count == 1 { BridgeIcon(name: places[0].name, size: DS.Face.row, circular: true) }
-            else { HomeMarkCluster(marks: places.map(\.name)) }
         }
     }
 }

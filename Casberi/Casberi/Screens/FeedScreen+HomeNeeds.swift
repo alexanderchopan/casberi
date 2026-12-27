@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// **WHAT NEEDS YOU IS SAID TO YOU, AND YOU ANSWER (owner, 2026-12-21, over the
-/// card of 2026-12-16).** The ask is a bubble under the money card, the button
-/// that ends it stands under it on your side, and under that the small "Not now" that puts
-/// it off (`HomeAskLater`). With nothing waiting there is nothing here.
+/// card of 2026-12-16).** The ask is a bubble under what your money did, the
+/// button that ends it stands under it on your side, and beside that how many
+/// more wait, or the small "Not now" that puts it off (`HomeAskLater`). With nothing waiting there is nothing here.
 struct HomeAsk: Identifiable {
     enum Lead { case app(String), glyph(String), casberi }
     let id: String
@@ -30,33 +30,37 @@ struct HomeAsk: Identifiable {
 }
 
 extension FeedScreen {
-    /// The most that stand whole: past it one stands, the rest behind a line.
-    static let homeAsksShown = 2
-
+    /// **ONE STANDS, AND SAYS HOW MANY WAIT.** The front ask and its reply, with
+    /// "8 more need you" beside the reply; that opens them all, each with its
+    /// own Not now.
     @ViewBuilder
-    func homeNeedsCard(_ visible: [Thing]) -> some View {
-        let asks = homeAsks(visible)
+    func homeNeedsCard(_ asks: [HomeAsk]) -> some View {
         if !asks.isEmpty {
             let fold = HoldingsFold.shared
-            let folds = asks.count > Self.homeAsksShown
+            let folds = asks.count > 1
             let shown = folds && !fold.asksOpen ? Array(asks.prefix(1)) : asks
             VStack(spacing: HomeThread.gap) {
                 ForEach(Array(shown.enumerated()), id: \.element.id) { i, ask in
-                    homeAskRow(ask)
-                        .bubbleArrives(2 + i, from: DSBubble.dealt, returns: true)
+                    homeAskRow(ask, behind: folds && !fold.asksOpen ? asks.count - 1 : 0)
+                        .bubbleArrives(5 + i, from: DSBubble.dealt, returns: true)
                         .transition(.opacity)
                 }
-                if folds {
-                    homeDoorLine(fold.asksOpen ? String(localized: "Show less")
-                                     : String(localized: "\(asks.count - 1) more need you"),
-                                 ink: fold.asksOpen ? DS.textSecondary : DS.attentionInk) {
+                if folds, fold.asksOpen {
+                    Button {
+                        DSHaptic.selection()
                         withAnimation(DS.Motion.standard) { fold.toggleAsks() }
+                    } label: {
+                        Text("Show less").dsText(.label15).foregroundStyle(DS.textSecondary)
+                            .padding(.horizontal, DS.Space.s4).padding(.vertical, DS.Space.s3)
+                            .contentShape(Rectangle())
                     }
+                    .buttonStyle(RowPress())
                 }
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height + HomeThread.gap } action: { HomeChat.shared.needsTall = $0 }
             .id(Self.scrollAnchor(WalletSection.needsYou.label))
-            .listRowInsets(.init(top: 0, leading: HomeSlipPaper.margin, bottom: HomeThread.gap,
-                                 trailing: HomeSlipPaper.margin))
+            .listRowInsets(.init(top: 0, leading: HomeThread.edge, bottom: HomeThread.gap,
+                                 trailing: HomeThread.edge))
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
             // An app that works again and breaks again is a new ask.
@@ -66,8 +70,12 @@ extension FeedScreen {
         }
     }
 
-    private func homeAskRow(_ ask: HomeAsk) -> some View {
-        HomeAskThread(later: { HomeAskLater.shared.later(ask.id, words: ask.title) }) {
+    private func homeAskRow(_ ask: HomeAsk, behind: Int) -> some View {
+        let words = behind == 1 ? String(localized: "1 more needs you") : String(localized: "\(behind) more need you")
+        let more: (words: String, open: () -> Void)? = behind == 0 ? nil : (words, {
+            withAnimation(DS.Motion.standard) { HoldingsFold.shared.toggleAsks() }
+        })
+        return HomeAskThread(later: { HomeAskLater.shared.later(ask.id, words: ask.title) }, more: more) {
             HomeTold(words: ask.words ?? Text(verbatim: ask.title).foregroundStyle(DS.textPrimary),
                      line: ask.reply == nil ? ask.line : nil,
                      said: "\(ask.title). \(ask.line)", arrow: ask.reply == nil, open: ask.open) {
@@ -77,6 +85,7 @@ extension FeedScreen {
                 case .glyph(let glyph): DSGlyphLead(glyph: glyph, tint: DS.attention)
                 }
             }
+            .padding(.leading, HomeThread.lead)
             .contextMenu {
                 if let thing = ask.thing, thing.isLive {
                     RowVerbMenu(thing: thing, room: source, run: { run($0, on: $1) }, onDelete: askDeleteNote,
@@ -98,7 +107,7 @@ extension FeedScreen {
     /// Every ask, in the order it presses: your account's, what the Wallet
     /// waits on now, a loan near its line, what your apps ask, an app that
     /// stopped, then what is dated ahead.
-    private func homeAsks(_ visible: [Thing]) -> [HomeAsk] {
+    func homeAsks(_ visible: [Thing]) -> [HomeAsk] {
         if Self.homeAtRest { return [] }
         var out: [HomeAsk] = []
         let money = activityMoneyRows(visible)

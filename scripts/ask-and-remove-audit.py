@@ -87,7 +87,7 @@ WALLETS = "Casberi/Casberi/Screens/FeedScreen+Followed.swift"
 def wallet_findings(root):
     """The Wallet's followed accounts: each row removes from a hold."""
     text = (root / WALLETS).read_text()
-    i = text.find("func walletFollowedRow(_ slot: DSAccountSlot) -> some View {")
+    i = text.find("func walletFollowedRow(_ slot: DSAccountSlot")
     if i < 0:
         return [f"{WALLETS}: no followed-wallet rows found (the audit's anchor moved)"]
     j = text.find("\n    }\n", i)
