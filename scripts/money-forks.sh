@@ -24,8 +24,18 @@ up)
   # Each copy starts at the last whole hour's block, so runs close together
   # read what anvil already kept on disk instead of the public node again
   # (publicnode allows 1,200 reads a minute; three cold runs passed that).
-  E=$(cast block-number --rpc-url https://eth.drpc.org) B=$(cast block-number --rpc-url https://base-rpc.publicnode.com)
-  start ethereum anvil --fork-url https://eth.drpc.org --fork-block-number $((E / 300 * 300)) --chain-id 1 --port 8545 --block-time 2 --hardfork osaka --silent --retries 8
+  # Ethereum's copy passes log searches on to the node behind it, and a phone
+  # with no records looks back 9,500 blocks at a time, so the node must answer
+  # one that wide. Many public nodes refuse.
+  N=""
+  for n in https://ethereum.reth.rs/rpc https://rpc.mevblocker.io; do
+    E=$(cast block-number --rpc-url $n 2>/dev/null) || continue
+    cast logs --rpc-url $n --from-block $((E - 9500)) --to-block $E --address 0x000000000000001a8f86d612db457d7c0252a282 >/dev/null 2>&1 && { N=$n; break; }
+  done
+  [[ -n $N ]] || { echo "✗ no public Ethereum node answered a 9,500 block log search" >&2; exit 1; }
+  echo "Ethereum copied from $N"
+  B=$(cast block-number --rpc-url https://base-rpc.publicnode.com)
+  start ethereum anvil --fork-url $N --fork-block-number $((E / 300 * 300)) --chain-id 1 --port 8545 --block-time 2 --hardfork osaka --silent --retries 8
   start base anvil --fork-url https://base-rpc.publicnode.com --fork-block-number $((B / 1800 * 1800)) --chain-id 8453 --port 8546 --block-time 2 --hardfork osaka --silent --retries 8
   start bundler python3 scripts/money-forks-bundler.py 8547 1=8545 8453=8546
   for u in $ETH $BASE; do

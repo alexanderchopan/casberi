@@ -172,7 +172,7 @@ fi
 # when no block takes it. Last: it moves the copy's clock on. Its proofs go to
 # a stand-in, never to Tacit's servers.
 if [[ -d tools/tacit-engine/node_modules ]]; then
-  if out=$(cd tools/tacit-engine && node test/receive-fork.mjs http://127.0.0.1:8545 2>/dev/null); then print -r -- "✓ Starfish: an address any wallet can pay, in four tokens"
-  else print -r -- "✗ Starfish's address: ${out##*$'\n'}"; fail=1; fi
+  if out=$(cd tools/tacit-engine && node test/receive-fork.mjs http://127.0.0.1:8545 2>&1); then print -r -- "✓ Starfish: an address any wallet can pay, in four tokens"
+  else print -r -- "✗ Starfish's address:"; { grep -m1 -E '(receive-fork|Error): ' <<< "$out" || tail -n 3 <<< "$out"; } | cut -c1-240 | sed 's/^/  /'; fail=1; fi
 else echo "· Starfish's address not run: tools/tacit-engine has no node_modules"; fi
 exit $fail
