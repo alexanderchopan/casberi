@@ -14,8 +14,8 @@ struct MovePlaceCards: View {
     static var out: CGFloat { DSRoomChassis.leadInset - HomeSlipPaper.margin - HomePlaceBand.inset }
 
     let places: [MoveTokenPlace]
-    /// In a money card's pocket, as on Home.
-    var pocket = false
+    /// Under a balance that says what they are, in Home's own column (Earn).
+    var headed = false
     /// The place standing open; none until a tap or a pick opens one.
     @State private var open: String?
 
@@ -29,8 +29,8 @@ struct MovePlaceCards: View {
         // Send's To names Safe whole: one card, one tap.
         let whole = held.first { $0.id == "safe" }
         let publicly = !earning.isEmpty || !networks.isEmpty || whole != nil
-        // In the money card a lone group needs no name: the card says it.
-        let named = !pocket || (publicly && !privately.isEmpty)
+        // Under a balance a lone group needs no name: the page says it.
+        let named = !headed || (publicly && !privately.isEmpty)
         VStack(spacing: 0) {
             if !privately.isEmpty {
                 if named { head(String(localized: "Private")) }
@@ -40,14 +40,14 @@ struct MovePlaceCards: View {
                 if named { head(String(localized: "Public")).padding(.top, privately.isEmpty ? 0 : DS.Space.s4) }
                 if !earning.isEmpty { stack(earning) }
                 if whole != nil || !networks.isEmpty {
-                    HomePlaceCard(band: HomePlaceBand.safe, open: false, last: true, shades: pocket) {
+                    HomePlaceCard(band: HomePlaceBand.safe, open: false, last: true, shades: false) {
                         if let whole { placeLine(whole) } else { safe(networks) }
                     } rows: { EmptyView() }
                     .padding(.top, earning.isEmpty ? 0 : DS.Space.s4)
                 }
             }
         }
-        .padding(.horizontal, pocket ? 0 : -Self.out)
+        .padding(.horizontal, headed ? 0 : -Self.out)
         // What is already picked is in view when the list comes back.
         .onAppear { open = held.first { $0.choices.contains(where: \.picked) }?.id }
     }
@@ -68,7 +68,7 @@ struct MovePlaceCards: View {
         VStack(spacing: 0) {
             ForEach(Array(places.enumerated()), id: \.element.id) { n, place in
                 if let band = Self.band(place.id) {
-                    HomePlaceCard(band: band, open: open == place.id, last: n == places.count - 1, shades: pocket || n > 0) {
+                    HomePlaceCard(band: band, open: open == place.id, last: n == places.count - 1, shades: n > 0) {
                         placeLine(place)
                     } rows: {
                         tokens(place)

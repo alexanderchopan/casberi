@@ -184,8 +184,8 @@ struct ReceivePlaces: View {
 
     /// **MOVE OPENS AS HOME, ITS CONTENT SWAPPED IN PLACE (owner, 2026-12-23,
     /// `design/home-wallet-brief/move-literal.png`: "i think this is it").**
-    /// Home's Private card where it stood, the amounts now Copy; the two
-    /// cards behind it keep their shapes and lose their names. Under it,
+    /// Home's Private where it stood, the amounts now Copy; the other two
+    /// views can't be picked here, so their keys are gone. Under it,
     /// Home's thread with Move's content: Public's sum as the centred note,
     /// Safe as a bubble on your side with its Copy, "Make private" and the
     /// tokens it can take, then the verbs. No "Receive", no "Move".
@@ -196,8 +196,8 @@ struct ReceivePlaces: View {
         let carried = envelope.held != nil
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
-                HomeLensStack.name(.privately)
-                    .accessibilityAddTraits(.isHeader)
+                HomeLensKeys(lens: .privately)
+                    .padding(.trailing, -DS.Space.s4)
                     // Measured against Home's card (2026-12-23): the figure
                     // and the first card stand where Home's do, to the point.
                     .padding(.bottom, DS.Space.s1 * 2)
@@ -217,13 +217,11 @@ struct ReceivePlaces: View {
                 }
             }
             .padding(.horizontal, DS.Space.s4)
-            .padding(.top, HomeLensStack.headAir)
             .padding(.bottom, HomePlaceBand.foot)
             .frame(maxWidth: .infinity, alignment: .leading)
             // Its own height, as Home's card takes (`homeMoneyWidget`).
             .fixedSize(horizontal: false, vertical: true)
-            .cardPocketLip(on: privateShown)
-            // The card's empty foot is where a carried token is dropped, and
+            // The empty foot under the cards is where a carried token is dropped, and
             // where what just came in is said.
             .overlay(alignment: .bottom) {
                 if let said = carried ? ReceiveCardNews(words: String(localized: "Drop it here"),
@@ -239,14 +237,9 @@ struct ReceivePlaces: View {
                         .transition(.opacity)
                 }
             }
-            .background { HomeLensStack.shape.fill(HomeLensStack.front).cardShade() }
-            .cardEdge(HomeLensStack.shape)
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { envelope.pocket = $0 }
             .animation(reduceMotion ? nil : DS.Motion.standard, value: envelope.over)
             .animation(reduceMotion ? nil : DS.Motion.standard, value: carried)
-            // Home's front card's place, with nothing behind it: Home's other
-            // two views can't be picked here, so their cards said nothing.
-            .padding(.top, HomeLensStack.peek * 2)
 
             if verbsFirst, let verbs {
                 verbs.padding(.top, HomeThread.gap).bubbleArrives(1, from: DSBubble.dealt)

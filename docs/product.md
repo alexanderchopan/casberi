@@ -138,13 +138,11 @@ One scroll and the only root.
   the month's statement, then the bubbles. At rest it is one screen (owner,
   2026-12-21); it scrolls only for a notice or a list you open. + and Move float
   at its foot, left and right.
-- **Your money is one card:** the balance in whole dollars, the day's percent in
-  grey ("+0.2% today"), its line, then what you hold. All, Private and Public
-  are three cards stacked as in a wallet: the one you pick comes to the front. Each view keeps
-  its card, so a pick slides that card forward and the old front receipts behind.
-  When the balance is not live, "as of 2h ago" stands on the front card's lip,
-  beside the view's name (2026-12-23), never under the balance: the balance and
-  the places stand where Move's do.
+- **Your money leads, with no plate round it:** All, Public and Private as three
+  keys, the balance in whole dollars, then what you hold as cards. A pick changes
+  the balance and the cards where they stand. When the balance is not live, "as
+  of 2h ago" stands on its own line over it, never under it: the balance and the
+  places stand where Move's do.
   No address or copy: Receive has them.
 - **The balance** counts every dollar you have, once: your wallets, your private
   money and what linked apps hold for you, never a wallet you follow. It
@@ -418,7 +416,7 @@ Make private and Bridge live inside those pages.
   reads on Ethereum, no new host). A name and an ID only: the ID also names
   the key's Bitcoin side, which Casberi neither holds nor shows.
 - **Earn:** lending and staking you can enter and leave from the phone.
-  It opens as Move does: a money card of what is earning, each place in it
+  It opens as Move does: what is earning, bare, then each place as a card
   (Tacit, Aave, Olla) in its own colour and opening on its tokens and rates,
   what a year comes to under it, then Deposit and Withdraw as two keys. What
   could earn more is Deposit's list alone, each place's card with its rate.

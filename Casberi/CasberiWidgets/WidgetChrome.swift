@@ -74,7 +74,7 @@ enum WidgetChrome {
 /// check can show a tinted Home Screen.
 ///
 /// **A TILE IS A CARD FROM THE WALLET (owner, 2026-12-23: "do 6").** Its
-/// ground is the grey of Home's money card (`HomeLensStack.front`, `#1e1e21`,
+/// ground is the grey of Home's money card (`WalletCardFace.front`, `#1e1e21`,
 /// spelled here because `Design/` is app-side), white in light. The Wallet
 /// tile is `stacked`: the tops of two cards show behind it, as Private and
 /// Public stand behind All on Home. It was black.

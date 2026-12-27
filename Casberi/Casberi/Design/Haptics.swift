@@ -92,7 +92,7 @@ enum DSHaptic {
     // weight. Each names a feel the grammar above already has, so there is
     // no new buzz to learn, only one place that says which material gets it.
 
-    /// A card came forward: Home's three views, a place on Receive, a pick
+    /// A card came forward: a place on Receive, a pick
     /// in the Notes pocket. Soft, as a card seating in a wallet.
     static func card() { spring() }
     /// A key went down: Move's Buy, Earn, Send and Swap. Small and crisp.

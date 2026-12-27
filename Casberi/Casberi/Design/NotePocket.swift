@@ -5,7 +5,7 @@ import SwiftUI
 /// nicer. the paper looks good but would be too bright in dark mode").** The
 /// Notes page was a bar over bubbles and "doesn't really look like anything".
 /// It is Home's money card now: Text, Voice and Folders are the cards behind
-/// one another (`HomeLensStack`'s strips), the picked one in front, and each
+/// one another (`WalletCardFace`'s strips), the picked one in front, and each
 /// note is a slip in it at Home's row height, one line, the slip over it
 /// showing in its corners as a place's card does (`HomePlaceBand`). The foot
 /// is the card's own grey and holds the page's act. The + shows the newest
@@ -16,13 +16,13 @@ enum NotePocket {
     /// The front card's head: its name's line over the first slip.
     static let head: CGFloat = 46
     /// The card the slips stand in.
-    static var card: Color { HomeLensStack.front }
+    static var card: Color { WalletCardFace.front }
     /// One grey for every slip: its lit edge parts it from the next. Two
     /// greys turn about read as pinstripes down a long list.
     static let slip = Color.adaptive(dark: DSGrey.lifted, light: "#f2f2f7")
     /// The strips behind the front card, farthest first; four picks at most.
     static func behind(_ slot: Int, of count: Int) -> Color {
-        let all = [Color.adaptive(dark: DSGrey.base, light: "#dcdce1")] + HomeLensStack.behind
+        let all = [Color.adaptive(dark: DSGrey.base, light: "#dcdce1")] + WalletCardFace.behind
         return all[max(0, min(all.count - 1, all.count - count + slot))]
     }
     static var top: UnevenRoundedRectangle {
@@ -50,7 +50,7 @@ struct NotePocketHead: View {
         // The first pick stands nearest the front, so Text's neighbours read
         // Folders, Voice from the top, as the mock drew them.
         let behind = Array(scopes.filter { $0 != active }.reversed())
-        let peek = HomeLensStack.peek
+        let peek = WalletCardFace.peek
         let whole = CGFloat(behind.count) * peek + NotePocket.head
         ZStack(alignment: .top) {
             ForEach(Array(behind.enumerated()), id: \.element) { slot, one in
@@ -70,7 +70,7 @@ struct NotePocketHead: View {
                 .offset(y: CGFloat(slot) * peek)
             }
             name(active)
-                .padding(.top, HomeLensStack.headAir)
+                .padding(.top, WalletCardFace.headAir)
                 .padding(.horizontal, DS.Space.s4)
                 .frame(maxWidth: .infinity, alignment: .topLeading)
                 .frame(height: NotePocket.head, alignment: .top)
@@ -103,9 +103,9 @@ struct NoteSlip<Content: View>: View {
         }
         .padding(.horizontal, DS.Space.s4)
         .frame(minHeight: NotePocket.pitch)
-        .background(NotePocket.slip, in: HomePlaceBand.shape)
+        .background(NotePocket.slip, in: HomePlaceBand.shape(last: false))
         // A slip has an edge, as Home's cards do (`CardThickness`).
-        .cardEdge(HomePlaceBand.shape)
+        .cardEdge(HomePlaceBand.shape(last: false))
         .background(index == 0 ? NotePocket.card : NotePocket.slip)
         .padding(.horizontal, HomePlaceBand.inset)
         .background(NotePocket.card)

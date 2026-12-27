@@ -3,9 +3,8 @@ import SwiftUI
 
 /// **A CARD HAS THICKNESS (owner, of the canvas "Skeuomorphism in Casberi":
 /// "i love the thickness").** Home's and Move's cards were flat fills, so the
-/// three views read as bands of grey and the brand cards as stripes. A card's
-/// top edge catches the light, it shades the card behind it, and the money
-/// card's foot is the pocket's lip, so the brand cards stand in it.
+/// brand cards read as stripes. A card's top edge catches the light and it
+/// shades the card behind it; in the Notes pocket the foot is the pocket's lip.
 ///
 /// What it is not: texture, a gradient across a face, or a glow. The edge is
 /// one point and the faces stay flat, because a soft wide edge turns a card
@@ -160,16 +159,6 @@ extension View {
                 .accessibilityHidden(true)
         }
     }
-
-    /// The pocket's lip over the last card's foot, on a card whose foot is
-    /// `HomePlaceBand.foot` tall (Home's and Move's).
-    func cardPocketLip(on: Bool = true) -> some View {
-        overlay(alignment: .bottom) {
-            if on {
-                CardPocketLip(fill: HomeLensStack.front).frame(height: HomePlaceBand.foot)
-            }
-        }
-    }
 }
 
 /// The pocket's lip: the card's own grey over the last card's foot, shading
@@ -200,11 +189,15 @@ struct CardPocketLip: View {
 /// Swap, a page's replies, Copy, an ask's answer: one lit edge, one base, one
 /// corner, and each travels down onto its base under the hand. Among bubbles a
 /// flat one is the same grey as a thing said, and nobody takes it for a
-/// button. A key goes down, it does not shrink. A pick (a chip, a switch, the
-/// bar), a row and a word stay flat, and glass is the foot's round doors.
+/// button. A key goes down, it does not shrink. Home's three views are keys
+/// too, the picked one left down (`PressPick`). Any other pick (a chip, a
+/// switch, the bar), a row and a word stay flat, and glass is the foot's
+/// round doors.
 struct KeyFace: ViewModifier {
     /// The face of a key nobody has coloured.
     static let grey = DS.textPrimary.opacity(0.12)
+    /// A key left down because it is the one picked: flat, a step lighter.
+    static let picked = DS.textPrimary.opacity(0.24)
     /// The base: a step under the page in dark, a step under a tile in light.
     static let base = Color.adaptive(dark: DSGrey.base, light: "#c4c4cb")
     /// How far a key stands off its base, and so how far it travels.
@@ -245,6 +238,15 @@ struct PressKey: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.modifier(KeyFace(corner: corner, fill: fill, down: configuration.isPressed))
+    }
+}
+
+/// A key that stays down while it is the one picked.
+struct PressPick: ButtonStyle {
+    let on: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.modifier(KeyFace(fill: on ? KeyFace.picked : KeyFace.grey, down: on || configuration.isPressed))
     }
 }
 

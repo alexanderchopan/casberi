@@ -394,7 +394,7 @@ extension FeedScreen {
                 let lens: HoldingsLens = side == nil ? .all : HoldingsFold.shared.lens
                 HomeArrivalBalance(balanceUSD: balance, side: side, lens: lens, mask: mask, sendAt: sending?.at,
                                    line: HomeBalanceLine.points(walletBalanceSamples(lens), now: side ?? balance),
-                                   // On the card's lip where there is one (`homeMoneyWidget`).
+                                   // Under the keys where there are any (`homeMoneyWidget`).
                                    stamp: walletHoldingsLensOn ? nil : homeLipStamp)
                 // **THE BALANCE ALONE (owner, 2026-12-23).** No day's change
                 // under it: Watchlist says what prices did.
@@ -1796,7 +1796,7 @@ struct HomeRowGrows: ViewModifier {
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { now in
                 // The first height is taken as it is: nothing grows at launch.
                 guard tall != nil, !reduceMotion else { tall = now; return }
-                withAnimation(HomeLensRide.riding ? DS.Motion.slip : DS.Motion.standard) { tall = now }
+                withAnimation(DS.Motion.standard) { tall = now }
             }
             .modifier(HomeRowHeight(tall: tall))
     }

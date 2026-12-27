@@ -88,8 +88,8 @@ private struct GrowingCard: View {
             let space = geo.frame(in: .global).origin
             // Reduce Motion: it stands where it lands and never travels.
             let at = grown || reduceMotion ? run.to : run.from
-            HomeLensStack.shape
-                .fill(HomeLensStack.front)
+            WalletCardFace.shape
+                .fill(WalletCardFace.front)
                 .frame(width: at.width, height: at.height)
                 .offset(x: at.minX - space.x, y: at.minY - space.y)
         }

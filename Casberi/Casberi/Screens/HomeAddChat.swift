@@ -1540,8 +1540,8 @@ struct HomeAddChat: View {
                 }
             }
             .padding(.top, HomePlaceBand.inset)
-            .background(NotePocket.card, in: HomeLensStack.shape)
-            .cardEdge(HomeLensStack.shape)
+            .background(NotePocket.card, in: WalletCardFace.shape)
+            .cardEdge(WalletCardFace.shape)
         }
     }
 

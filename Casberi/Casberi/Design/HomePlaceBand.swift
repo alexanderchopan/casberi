@@ -21,13 +21,13 @@ enum HomePlaceBand {
     }
 
     static let corner: CGFloat = 18
-    /// How far the cards stand in from the money card's edge.
+    /// How far the cards stand in from the thread's edge.
     static let inset: CGFloat = 8
-    /// The last card runs on past its row and ends square, as Move's does
-    /// in its shell: rounded at both ends it read as a capsule.
+    /// The last card runs on past its row, so rounded at both ends it is
+    /// still a card and not a capsule.
     static let run: CGFloat = 16
-    /// The money card's own grey under the last card, empty: the same foot
-    /// as Move's shell, where Move says "Drop it here".
+    /// The page under the last card, empty: the same on Home and on Move,
+    /// where Move says "Drop it here" and All has "8 more".
     static let foot: CGFloat = 46
     /// A Copy chip on a place, on Home's card and under it.
     static let chip: CGFloat = 30
@@ -40,7 +40,7 @@ enum HomePlaceBand {
     /// What stands for several things: Linked, and "8 more". Its words are the
     /// app's own, since it is light on a light page.
     static let group = Tint(fill: Color.adaptive(dark: DSGrey.key, light: "#e6e6ea"), ink: DS.textPrimary)
-    /// "8 more" stands on the pocket's lip shut and heads its own card open.
+    /// "8 more" stands under the cards shut and heads its own card open.
     /// These two put it in one place either way: how much of the card over it
     /// shows past its row, and the head's air.
     static let groupUnder: CGFloat = 5
@@ -80,18 +80,18 @@ enum HomePlaceBand {
         }
     }
 
-    /// A card's top: the one over it shows in its corners, and its foot is
-    /// square, under the next card, on the money card's grey or on the page:
-    /// one line tall and round at both ends, a card read as a capsule.
-    static var shape: UnevenRoundedRectangle {
-        UnevenRoundedRectangle(topLeadingRadius: corner, topTrailingRadius: corner, style: .continuous)
+    /// A card's cut: its top round, the one over it showing in the corners,
+    /// and its foot square under the next card. The last lies loose on the
+    /// page, so its foot is round too.
+    static func shape(last: Bool) -> UnevenRoundedRectangle {
+        UnevenRoundedRectangle(topLeadingRadius: corner, bottomLeadingRadius: last ? corner : 0,
+                               bottomTrailingRadius: last ? corner : 0, topTrailingRadius: corner, style: .continuous)
     }
-
 }
 
 extension View {
-    /// The cards' place in the money card: `HomePlaceBand.inset` from its
-    /// sides, so a mark stands where the balance's first digit does.
+    /// The cards' place under the balance: `HomePlaceBand.inset` in from the
+    /// thread's edge, so a mark stands where the balance's first digit does.
     func homePlaceCards() -> some View {
         padding(.horizontal, HomePlaceBand.inset - DS.Space.s4)
             .padding(.top, DS.Space.s2)

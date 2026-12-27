@@ -972,8 +972,8 @@ struct MoveLendSentence<Head: View>: View {
 
     // MARK: - Earn's home
 
-    /// **EARN OPENS AS MOVE DOES.** What is earning is a money card where
-    /// Move's stands, each place in it a card in its own colour, opening on
+    /// **EARN OPENS AS MOVE DOES.** What is earning stands where Move's
+    /// money does, each place in it a card in its own colour, opening on
     /// its tokens and their rates; a token is a door to its Withdraw. Under
     /// it what a year comes to, then two keys. Where more could earn is
     /// Deposit's own list, so this page is your money alone.
@@ -1006,12 +1006,12 @@ struct MoveLendSentence<Head: View>: View {
         }, word: { EmptyView() })
     }
 
-    /// The money card's edge past the page's own, to where Home's is.
+    /// Past the page's own edge, to where Home's money stands.
     private static var cardOut: CGFloat { DSRoomChassis.leadInset - HomeSlipPaper.margin }
-    /// Down to where Move's card starts.
+    /// Down to where Move's balance starts.
     private static var cardTop: CGFloat { 24 }
 
-    /// Home's money card, holding what earns.
+    /// Home's balance and cards, of what earns.
     private var moneyCard: some View {
         let places = homePlaces
         return VStack(alignment: .leading, spacing: 0) {
@@ -1019,6 +1019,8 @@ struct MoveLendSentence<Head: View>: View {
                 .dsText(.widgetChrome15)
                 .foregroundStyle(DS.textPrimary)
                 .accessibilityAddTraits(.isHeader)
+                // Clear of the figure's tops, as Home's stamp is.
+                .offset(y: -DS.Space.s1)
                 .padding(.bottom, DS.Space.s1 * 2)
             ZStack(alignment: .leading) {
                 MoveHomeBalance(usd: earningRows.compactMap(\.usd).reduce(0, +), whole: MoveMenuFigures.shared.home?.total)
@@ -1032,19 +1034,16 @@ struct MoveLendSentence<Head: View>: View {
             }
                 .padding(.bottom, DS.Space.s1)
             if !places.isEmpty {
-                MovePlaceCards(places: places, pocket: true)
+                MovePlaceCards(places: places, headed: true)
                     .homePlaceCards()
                     .padding(.top, DS.Space.s1 + DS.Space.s4)
             }
         }
         .padding(.horizontal, DS.Space.s4)
-        .padding(.top, HomeLensStack.headAir)
+        .padding(.top, WalletCardFace.headAir)
         .padding(.bottom, HomePlaceBand.foot)
         .frame(maxWidth: .infinity, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
-        .cardPocketLip(on: !places.isEmpty)
-        .background { HomeLensStack.shape.fill(HomeLensStack.front).cardShade() }
-        .cardEdge(HomeLensStack.shape)
     }
 
     /// Each place with something earning, by worth, as Home orders its own.

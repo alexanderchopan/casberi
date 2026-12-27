@@ -189,14 +189,14 @@ struct ReceiveCard<Content: View>: View {
         .padding(.horizontal, DS.Space.s4)
         .padding(.top, home ? 0 : DS.Space.s2)
         // Room for the next card to lie over this one's foot, only where
-        // one does (design pass D27). Home's last runs on to a square foot.
+        // one does (design pass D27). Home's last runs on to its foot.
         .padding(.bottom, covered ? overlap : home ? HomePlaceBand.run : 0)
         .frame(maxWidth: .infinity, minHeight: cardShaped ? ReceiveDeck.cardHeight : nil, alignment: .topLeading)
         // Home's cards are cut from a filled rectangle; drawn the same
         // way here, their corners match Home's to the pixel.
         .background { if home { Rectangle().fill(fill) } else { shape.fill(fill) } }
-        .clipShape(home ? AnyShape(HomePlaceBand.shape) : AnyShape(Rectangle().inset(by: -1000)))
-        .cardEdge(HomePlaceBand.shape, brand: true, on: home)
+        .clipShape(home ? AnyShape(HomePlaceBand.shape(last: !covered)) : AnyShape(Rectangle().inset(by: -1000)))
+        .cardEdge(HomePlaceBand.shape(last: !covered), brand: true, on: home)
         .cardEdge(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous), brand: true, on: !home)
         .scaleEffect(pressed && acts ? 0.97 : 1)
         .animation(DS.Motion.press, value: pressed)
@@ -230,7 +230,7 @@ struct ReceiveCard<Content: View>: View {
     }
 
     private var shape: AnyShape {
-        home ? AnyShape(HomePlaceBand.shape)
+        home ? AnyShape(HomePlaceBand.shape(last: !covered))
             : AnyShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
     }
 

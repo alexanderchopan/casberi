@@ -45,8 +45,8 @@ STOOD_GREYS = {
     "TokenChartView.swift": {"3c3c43"},
 }
 STOOD_CORNERS = {
-    "HomePlaceBand.swift": {"18"},  # a brand card inside the money card's turn
-    "HomeSlip.swift": {"28"},       # the money card's own corner
+    "HomePlaceBand.swift": {"18"},  # a brand card, on Home and Move
+    "HomeSlip.swift": {"28"},       # a full-width card's corner
     "HomePanel.swift": {"30"},      # the panel that rises over Home
     # Still to move onto DS.Radius.
     "DSBubble.swift": {"22", "12"},

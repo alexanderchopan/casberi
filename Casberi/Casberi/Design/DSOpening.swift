@@ -18,13 +18,13 @@ struct DSOpening<Content: View>: View {
             .environment(\.dsInOpening, true)
             // **A PAGE'S HEAD IS THE WALLET'S CARD (owner, 2026-12-23: "do
             // 1").** The width, corners and grey of Home's money card
-            // (`HomeLensStack`), so a page opens on a card drawn from the
+            // (`WalletCardFace`), so a page opens on a card drawn from the
             // same wallet. It hugged its words in the feed's grey, and stood
             // at six widths across the pages; `wide` no longer changes it.
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(DS.Space.s4)
-            .background(HomeLensStack.front, in: HomeLensStack.shape)
-            .cardEdge(HomeLensStack.shape)
+            .background(WalletCardFace.front, in: WalletCardFace.shape)
+            .cardEdge(WalletCardFace.shape)
             // The bubble tapped on Home grows to here (`CardGrow`).
             .cardGrowTarget()
             .bubbleArrives(0, from: DSBubble.dealt, once: true)

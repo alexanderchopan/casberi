@@ -366,7 +366,7 @@ private extension View {
         padding(.horizontal, DS.Space.s4)
             .padding(.vertical, HomeSlipPaper.pad)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(HomeSlipPaper.fill, in: HomeLensStack.shape)
+            .background(HomeSlipPaper.fill, in: WalletCardFace.shape)
             .listRowInsets(.init(top: top, leading: HomeSlipPaper.margin,
                                  bottom: 0, trailing: HomeSlipPaper.margin))
             .feedRowBackground()
