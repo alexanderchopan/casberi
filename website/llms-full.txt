@@ -4,7 +4,7 @@
 
 Website: https://casberi.app · Docs: https://casberi.app/docs.html · App Store: https://apps.apple.com/us/app/casberi/id6788637831 · Privacy: https://casberi.app/privacy.html
 
-Last updated: December 28, 2026 · Describes Casberi 5.0.8. The App Store may be a version behind.
+Last updated: December 28, 2026 · Describes Casberi 5.0.9. The App Store may be a version behind.
 
 ## What Casberi does
 
@@ -13,7 +13,7 @@ Three things: see all your money, move it, and keep it yours.
 ### See
 
 - Home — Your balance, what you hold in public and in private, five keys to move it, and what needs you.
-- Home's list — Transactions, your month, what your money earned, the wallets you follow, your watchlist and risks.
+- Home's list — Your month and its transactions, what your money earned, the wallets you follow, your watchlist and risks.
 - Linked accounts — Banks, cards, exchanges and what you earn, counted in your balance and only read.
 
 ### Move
@@ -57,8 +57,7 @@ A Safe reads as a Safe: owners, threshold, signature queue. If this device is an
 
 Under your money, each row is a name and its figure. Tap one and it opens in place; tap it again and it shuts.
 
-- Transactions. What today came to, and every move by day on its page, named for the other side: a person, a shop or an app. Anything still under way leads. A row opens its receipt and your history with them, and takes a note.
-- Your month. What you spent and what came in, then places, subscriptions and fees. Money you moved between your own accounts is not spending.
+- Your month. It goes by its name, December, and says what you spent. Its page has your places, subscriptions and fees, what came in, and every transaction by day, named for the other side: a person, a shop or an app. Anything still under way leads. Tap an earlier month's bar to see that month. A row opens its receipt and your history with them, and takes a note. Money you moved between your own accounts is not spending.
 - Rounded up. What your round-ups set aside, and how far they are from turning private. Change Round-ups sets the step or turns them off.
 - Earned. What your money made this month in interest, rewards and fees, place by place. Never what a price did.
 - Following. Wallets you watch, up to five, by address, ENS, .sol or basename: what each holds and what it did since you last looked. Their money is never counted in yours, and following can never move it.
@@ -92,7 +91,7 @@ Five keys on Home move your money: Buy, Earn, Receive, Send and Swap. Send and S
 
 - Send money. Pick what it's from, who it's to and the amount; a token comes with its network. To takes a name, an ENS name or a pasted address, and lists your own places first, then payment apps, the wallets you follow, who you paid last and your contacts. Pick a private card in From to pay privately. An address or a name can carry its network, as alice.eth@base or alice.eth:base: Send takes that network and pays publicly on it. An address that looks like one you know shows both in full, with the differing characters marked. Add another puts a second send or swap in the same transaction.
 - Pay anyone, with a link. No address needed: pick Anyone, with a link in To. Your private ETH or USDC, $5 at least, waits behind a link you copy, share or print. They claim it on casberi.app, with no app. Until they do, it stands under Private on Home with Take it back. Anyone who has the link can claim it, so send it only to them.
-- Pay a Venmo or Cash App. Type a handle, or pick the app in To: Cash App, PayPal, Revolut, Venmo, Wise or Zelle. You send USDC on Base and they get dollars in that app. Peer, the service it goes through, finds a buyer who pays them, so it can take from under an hour to a day; the receipt says which. Transactions shows it waiting, then paid, and Cancel send takes it back until a buyer pays. If Cash App can't find a name, its owner needs Web Profile on in Cash App's privacy settings.
+- Pay a Venmo or Cash App. Type a handle, or pick the app in To: Cash App, PayPal, Revolut, Venmo, Wise or Zelle. You send USDC on Base and they get dollars in that app. Peer, the service it goes through, finds a buyer who pays them, so it can take from under an hour to a day; the receipt says which. Your month's page shows it waiting, then paid, and Cancel send takes it back until a buyer pays. If Cash App can't find a name, its owner needs Web Profile on in Cash App's privacy settings.
 - Pay a name. Type a zk.money tag in To and Send sets the payment up. Any token on Ethereum is swapped into USDC in the same transaction; from another network, Across carries the dollar there. Each payment goes to a fresh address. From your private balance, a tag is paid in USDC. Save a tag and it's a contact with Pay. A .wei name that published a Tacit address can be paid there, privately.
 - Pay a contact. A contact with a wallet has Send on their page in Contacts, with their name filled in.
 
@@ -105,7 +104,7 @@ Five keys on Home move your money: Buy, Earn, Receive, Send and Swap. Send and S
 
 - Swap. Your phone asks Uniswap and Aerodrome directly for the best price and writes the swap itself, with no aggregator in between. The receipt names the exchange and its pool fee, which is in the price.
 - Swap later. When sets a price; the order waits on CoW Swap and fills when the price is reached.
-- Swap to another network. Pick a token on another network as what you get, and Across carries it: ETH arrives as ETH, USDC as USDC. Transactions shows it arriving.
+- Swap to another network. Pick a token on another network as what you get, and Across carries it: ETH arrives as ETH, USDC as USDC. Your month's page shows it arriving.
 - Clear out dust. Sweep small tokens, the first row of Swap's From, swaps every token worth under $1, or $5, on one network for ETH, in one transaction. A token it won't touch stays listed with the reason — most dust is sent by strangers.
 
 #### Spend it, or put it to work
@@ -279,7 +278,7 @@ A row at the foot of Home's list. It asks what you want to change, and each answ
 - An account shows no balance — Give the first read a moment, then pull to refresh. If it's an account you follow, its balance is on its own page, under Following; check the address there.
 - Tor can't connect, or my wallets aren't refreshing — Privacy, in Settings, shows Tor as On, Connecting or Can't connect. Some networks block Tor: try another Wi-Fi, or cellular. Casberi starts Tor's connections again when your network changes. Until it connects, each wallet shows its last reading, with its time.
 - A swap was refused before Face ID — Before you sign, the network runs this exact swap. If it would pay less than the least you accept — the price moved since the quote — or would fail, Casberi won't sign it, and the receipt says why. Nothing was sent or paid. Try again for a fresh price, or a smaller amount.
-- A swap to another network is still on its way — Transactions shows it arriving until a relayer fills it on the other network. If none fills it in time, Across's contract refunds it on the network it left. ETH comes back as WETH, which Swap turns back into ETH one for one.
+- A swap to another network is still on its way — Your month's page shows it arriving until a relayer fills it on the other network. If none fills it in time, Across's contract refunds it on the network it left. ETH comes back as WETH, which Swap turns back into ETH one for one.
 - A subscription is missing — Casberi counts a charge once it has repeated at the same price, about a month apart. Connect the card or Apple Wallet it's paid from, or add it yourself with Track a subscription.
 
 
