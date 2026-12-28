@@ -35,6 +35,10 @@ BRANCH="main"
 
 cd "$REPO" 2>/dev/null || { echo "repo not found: $REPO"; exit 1; }
 
+# The five-minute tick also puts away simulators and headless Chromes nobody is
+# using. Only for the real copy: the self-test runs this file on a scratch repo.
+[[ "$REPO" == "$HOME/Developer/casberi" ]] && scripts/sim-turn.py sweep | grep -v ' kept ' || true
+
 LOG="$(git rev-parse --git-dir)/last-sync.log"
 say() { print -r -- "[$(date '+%Y-%m-%d %H:%M:%S')] $*" | tee -a "$LOG"; }
 

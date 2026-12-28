@@ -84,6 +84,7 @@ U="${1:-$HOME_SIM}"
 APP="${2:-$(ls -dt ~/Library/Developer/Xcode/DerivedData/Casberi-*/Build/Products/Debug-iphonesimulator/Casberi.app 2>/dev/null | head -1)}"
 [[ -d $APP ]] || { echo "✗ no debug simulator build"; exit 1; }
 WAS_OFF=0
+"${0:A:h}/sim-turn.py" hold $$ "$U" || exit 1
 xcrun simctl list devices | grep "$U" | grep -q Booted || { WAS_OFF=1; xcrun simctl boot "$U" || exit 1; }
 xcrun simctl bootstatus "$U" -b >/dev/null 2>&1
 finish() {

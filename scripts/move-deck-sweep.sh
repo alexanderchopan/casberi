@@ -94,6 +94,7 @@ print -r -- "XCODEBUILD_EXIT=$?" >> "$OUT/xcodebuild.log"
 grep -q "XCODEBUILD_EXIT=0" "$OUT/xcodebuild.log" || { print -P "%F{red}✗ build failed — $OUT/xcodebuild.log%f"; exit 1; }
 APP="$DD/Build/Products/Debug-iphonesimulator/Casberi.app"
 
+"$ROOT/scripts/sim-turn.py" hold $$ "$DEV" || exit 1
 xcrun simctl boot "$DEV" 2>/dev/null; xcrun simctl bootstatus "$DEV" -b >/dev/null
 xcrun simctl terminate "$DEV" "$BUNDLE" 2>/dev/null
 xcrun simctl install "$DEV" "$APP" || { print -P "%F{red}✗ install failed%f"; exit 1; }

@@ -573,7 +573,13 @@ The self-test breaks each check against a copy of the real tree: a cover with no
 
 ## Self-test lock (scripts/selftest-lock.sh, 2026-12-15)
 
-Three sessions running self-tests at once took the Mac to a load of 73 on 8 cores: each test fans out a `swiftc` per mutation, and only `xcodebuild` was queued. Every `*-selftest.sh` now re-runs itself through one machine-wide `flock`, so tests from different sessions take turns. `verify.sh` and `verify-mac.sh` hold it once round their whole parallel batch, and a hosted runner (`CI`) skips it. It is not the build lock, so at most one build and one self-test run together. `selftest-lock-selftest.sh` fails a new self-test without the guard line. Not covered: the python audits, and `swiftc` run by hand.
+Three sessions running self-tests at once took the Mac to a load of 73 on 8 cores: each test fans out a `swiftc` per mutation, and only `xcodebuild` was queued. Every `*-selftest.sh` now re-runs itself through one machine-wide `flock`, so tests from different sessions take turns. `verify.sh` and `verify-mac.sh` hold it once round their whole parallel batch, and a hosted runner (`CI`) skips it. It is not the build lock, so at most one build and one self-test run together. `selftest-lock-selftest.sh` fails a new self-test without the guard line. Not covered: the python audits, and `swiftc` run by hand. Beside a running build a batch takes four cores, not eight, because the build already fills them.
+
+## Simulator turn (scripts/sim-turn.py)
+
+One simulator at a time, across sessions. Three booted at once took a 16 GB Mac to a load of 570: each is a few hundred processes and several GB, the build's compilers got a tenth of a core each, and nothing ever shut one down. A Claude Code hook in `.claude/settings.json` takes the turn when a session's call drives a simulator and refuses the call while another session has it. `sim-turn.py wait` queues for it. Scripts that boot one call `sim-turn.py hold $$ <udid>` first. A turn lapses after 15 idle minutes, 5 when someone waits.
+
+`sim-turn.py sweep` shuts down unused simulators (their apps and data stay) and closes headless Playwright Chromes whose parent has died. `xcb.sh` runs it before each build and `repo-sync.sh` every five minutes. Not covered: a checkout older than the hook, whose simulator is kept only while a command names it or for 15 minutes after a boot or an app launch.
 
 ## Harness-exists audit (scripts/harness-exists-audit.py, 2026-09-08)
 

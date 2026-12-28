@@ -46,12 +46,15 @@ fi
 
 CMD=${XCB_CMD:-xcodebuild}
 OWN_CMD=${XCB_CMD:-}
-unset XCB_CMD XCB_LOCK XCB_WHAT   # never inherited by what runs under the lock
+unset XCB_CMD XCB_LOCK XCB_WHAT XCB_FIRST   # never inherited by what runs under the lock
 [[ -n "${XCB_NO_LOCK:-}" ]] && exec "$CMD" "$@"
 # Your Aztec account's engine and prover are fetched and built, not committed;
 # a real build needs them current. A no-op when they are.
 if [[ -z "$OWN_CMD" ]]; then
   "${0:A:h}/aztec-engine.sh" ensure || { print -u2 "xcb: the Aztec engine could not be made"; exit 1; }
+  # Unused simulators hold the memory the compilers need: put them away first,
+  # once the lock is ours.
+  [[ -z "${CI:-}" ]] && export XCB_FIRST="${0:A:h}/sim-turn.py"
 fi
 
 exec /usr/bin/perl -MFcntl=:flock -MPOSIX=WNOHANG -e '
@@ -68,7 +71,8 @@ exec /usr/bin/perl -MFcntl=:flock -MPOSIX=WNOHANG -e '
   my $cwd = `pwd`; chomp $cwd;
   syswrite($fh, "pid $$ since " . scalar(localtime) . " in $cwd: $cmd[0]\n");
   my $pid = fork() // die "xcb: fork: $!\n";
-  if ($pid == 0) { exec { $cmd[0] } @cmd; die "xcb: exec $cmd[0]: $!\n" }
+  my $first = delete $ENV{XCB_FIRST};
+  if ($pid == 0) { system($first, "sweep") if $first; exec { $cmd[0] } @cmd; die "xcb: exec $cmd[0]: $!\n" }
   $SIG{INT} = "IGNORE";   # the terminal already sent it to the build
   $SIG{$_} = sub { kill $_[0], $pid } for qw(TERM HUP);
   1 while waitpid($pid, 0) == -1 && $!{EINTR};

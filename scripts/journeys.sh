@@ -60,6 +60,7 @@ fi
 # A clean install per run: a journey that tracks a subscription or writes a
 # note leaves it behind, and the next run would walk a different path. The
 # test target reinstalls the app; each journey launches with its own state.
+"$ROOT/scripts/sim-turn.py" hold $$ "$DEVICE_ID" || exit 1
 xcrun simctl boot "$DEVICE_ID" 2>/dev/null
 xcrun simctl bootstatus "$DEVICE_ID" -b >/dev/null 2>&1
 # A simulator that has seen the Mac's keyboard hides the one on screen, so what

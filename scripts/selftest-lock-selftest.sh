@@ -50,7 +50,18 @@ wait $batch || die "a batch did not finish (a nested test waited on its own batc
 kill $dog 2>/dev/null || true
 (( EPOCHREALTIME - t0 < 1.9 )) || die "a batch's own tests queued behind each other"
 
-# 5. Both passes take it round their batch.
+# 5. A batch is narrower beside a build, and full width without one. The fake
+#    xargs only reports the width it was given.
+print '#!/bin/zsh\nprint -r -- "$2 ${HARNESS_INNER_JOBS:-full}"' > "$T/xargs"; chmod +x "$T/xargs"
+width() { PATH="$T:$PATH" SELFTEST_BUILD_LOCK="$T/build" scripts/selftest-lock.sh xargs -P 8 true; }
+unset HARNESS_INNER_JOBS
+[[ "$(width)" == "8 full" ]] || die "a batch with no build running was narrowed ($(width))"
+XCB_LOCK="$T/build" XCB_CMD=sleep scripts/xcb.sh 3 & builder=$!
+sleep 1
+beside="$(width)"; wait $builder
+[[ "$beside" == "4 2" ]] || die "a batch beside a build kept its full width ($beside)"
+
+# 6. Both passes take it round their batch.
 for f in scripts/verify.sh scripts/verify-mac.sh; do
   grep -q 'selftest-lock.sh" xargs -P' "$f" || die "$f runs its self-tests outside the lock"
 done

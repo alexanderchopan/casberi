@@ -78,5 +78,30 @@
       "Bash(gh repo rename *)",
       "Bash(gh repo create *)"
     ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|mcp__Claude_Code_iOS_Simulator__control|mcp__xcode__(DeviceInteraction.*|RunProject|RunAllTests|RunSomeTests)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/sim-turn.py hook",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/sim-turn.py hook",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
   }
 }

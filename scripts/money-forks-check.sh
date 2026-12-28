@@ -78,6 +78,7 @@ fi
 U="${1:-$(scripts/sim-device.py)}"
 APP="${2:-$(ls -dt ~/Library/Developer/Xcode/DerivedData/Casberi-*/Build/Products/Debug-iphonesimulator/Casberi.app 2>/dev/null | head -1)}"
 [[ -n $U && -d $APP ]] || { echo "✗ no simulator, or no debug simulator build"; exit 1; }
+"${0:A:h}/sim-turn.py" hold $$ "$U" || exit 1
 xcrun simctl bootstatus "$U" -b >/dev/null 2>&1
 # verify.sh leaves the shared simulator inside the demo, where the app makes no
 # account and the run stopped at "the app made no account" (#693). So the run

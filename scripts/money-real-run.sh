@@ -53,6 +53,7 @@ have=$(token $USDC $A)
 (( have >= 500000 )) || { echo "✗ the test account holds under \$0.50 of USDC on Base ($have): nothing tried"; exit 1; }
 
 WAS_OFF=0
+"${0:A:h}/sim-turn.py" hold $$ "$U" || exit 1
 xcrun simctl list devices | grep "$U" | grep -q Booted || { WAS_OFF=1; xcrun simctl boot "$U" || exit 1; }
 xcrun simctl bootstatus "$U" -b >/dev/null 2>&1
 finish() {

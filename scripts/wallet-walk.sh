@@ -7,6 +7,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$ROOT/scripts/output/wallet-walk-$(date +%Y%m%d-%H%M%S)-$$"; mkdir -p "$OUT"
 ID="${WALK_DEVICE:-$(python3 "$ROOT/scripts/sim-device.py" "iPhone 17 Pro" 2>/dev/null)}"
+"$ROOT/scripts/sim-turn.py" hold $$ "$ID" || exit 1
 xcrun simctl boot "$ID" 2>/dev/null; xcrun simctl bootstatus "$ID" -b >/dev/null 2>&1
 for svc in photos reminders contacts calendar; do xcrun simctl privacy "$ID" grant "$svc" com.casberi.app 2>/dev/null; done
 print "▶ $OUT"

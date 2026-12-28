@@ -61,6 +61,7 @@ APP="${1:-}"; OPENS="${2:-3}"
 U=$(xcrun simctl list devices -j | only_nightly) || { echo "✗ there is not exactly one simulator named \"$SIM\""; exit 1; }
 OUT="scripts/output/fresh-open-$(date +%Y%m%d-%H%M%S)"; mkdir -p "$OUT"
 touch "$OUT/started"
+"${0:A:h}/sim-turn.py" hold $$ "$U" || exit 1
 xcrun simctl bootstatus "$U" -b >/dev/null 2>&1
 
 empty() {

@@ -56,7 +56,8 @@ scripts/xcb.sh -project Casberi/Casberi.xcodeproj -scheme Casberi \
 - Clicks don't toggle switches; drag across the knob instead. Launch args don't trigger `onOpenURL`, so use `-deeplink` or `simctl openurl`. Set Dynamic Type with `xcrun simctl ui <udid> content_size`.
 - On a fresh install, the demo seeds ask for Photos, Calendar and Health at launch, and the queued sheets block the UI. Pass `-onboarded YES` to skip onboarding when you deep-link.
 - Scheduled and non-interactive runs can't get computer-use approval. Drive the app there with launch-arg hooks and `simctl`.
-- Shut down simulators when you're done.
+- One simulator at a time across sessions: a hook takes the turn when you use one. If it refuses, run `scripts/sim-turn.py wait` in the background. A new script that boots one calls `scripts/sim-turn.py hold $$ <udid>` first.
+- Run `scripts/sim-turn.py release` when you're done. It shuts yours down.
 
 ## Dev keys
 

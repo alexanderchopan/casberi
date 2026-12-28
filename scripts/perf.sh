@@ -41,6 +41,7 @@ DEVICE_ID="$(python3 "$ROOT/scripts/sim-device.py" "$DEVICE")" || {
 mkdir -p "$OUT"
 
 # ── Ensure booted + installed (verify.sh usually did both already) ──────
+"$ROOT/scripts/sim-turn.py" hold $$ "$DEVICE_ID" || exit 1
 xcrun simctl bootstatus "$DEVICE_ID" -b >/dev/null 2>&1 || xcrun simctl boot "$DEVICE_ID" 2>/dev/null || true
 xcrun simctl bootstatus "$DEVICE_ID" -b >/dev/null 2>&1 || true
 if ! xcrun simctl get_app_container "$DEVICE_ID" "$BUNDLE" >/dev/null 2>&1; then

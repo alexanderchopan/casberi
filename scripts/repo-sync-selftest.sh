@@ -12,6 +12,9 @@
 # Runs against throwaway clones in a temp dir. Touches nothing real.
 
 set -uo pipefail
+# The commit hook runs this with GIT_INDEX_FILE set to the commit's own index,
+# which the scratch clones below must not use.
+unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_PREFIX
 SCRIPT="$(cd "$(dirname "$0")" && pwd)/repo-sync.sh"
 PASS=0 FAIL=0
 ok()   { print -P "  %F{green}✓%f $1"; ((PASS++)) }

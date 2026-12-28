@@ -12,6 +12,7 @@
 # started under a holder sees SELFTEST_LOCK_HELD and runs straight away.
 #
 #   SELFTEST_LOCK_HELD=1  run without the lock (also how a holder marks its children)
+#   SELFTEST_BUILD_LOCK=<path>  the build lock to look at (the self-test's own)
 #   CI                    set on a hosted runner: no lock, one batch owns the box
 #   SELFTEST_LOCK=<path>  a different lock file (selftest-lock-selftest.sh's own)
 #   --guard               print the line every self-test carries under its shebang
@@ -29,5 +30,13 @@ fi
 
 export SELFTEST_LOCK_HELD=1
 cmd="$1"; shift
+# Beside a build, a batch takes half the cores: the build already runs a
+# compiler per core, and both at full width starve each other. Read once, at the
+# start, so a batch that began beside a build stays narrow to its end.
+if ! /usr/bin/perl -MFcntl=:flock -e 'open(my $f, "+>>", $ARGV[0]) or exit 0; exit !flock($f, LOCK_EX | LOCK_NB)' \
+     "${SELFTEST_BUILD_LOCK:-/tmp/casberi-xcodebuild.lock}"; then
+  export HARNESS_INNER_JOBS=2
+  [[ "$cmd" == xargs && "${1:-}" == -P && "${2:-0}" -gt 4 ]] && { shift 2; set -- -P 4 "$@"; }
+fi
 XCB_LOCK="${SELFTEST_LOCK:-/tmp/casberi-selftest.lock}" XCB_WHAT="self-test lock" XCB_CMD="$cmd" \
   exec "${0:A:h}/xcb.sh" "$@"
