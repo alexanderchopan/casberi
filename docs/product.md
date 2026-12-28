@@ -273,10 +273,11 @@ stood on a screen of their own behind a pink $ button until 2026-12-27; a wallet
 is for moving money, so the menu was a tap in the way. The button is gone, from
 every page: moving starts on Home, or from the thing itself (a token, a
 contact). **Receive** turns the cards into every place you can be paid, each
-with Copy: your private places, then Safe. **Hold a token's card** and Buy, Earn,
-Send and Swap open with it chosen, where they can take it; Earn still asks
-where, since a place is never picked for you, and Make private comes under the
-keys with the token answered. The cards never show Copy at rest,
+with Copy: your private places, then Safe. **Open a card** and the
+keys take its colour and start there: a token on All, a private place, a
+network of Safe's. Earn still asks where, since a place is never picked for
+you, and Make private comes under the keys with the token answered. **Press and
+hold** is a menu of the same verbs on every row, in every view. The cards never show Copy at rest,
 because what you have is what you came for. **Make private** stands under the
 keys while Receive is on. A few doors off Home open Receive as a page. On Receive each
 place wears its mark before its name. Sweep,
@@ -313,7 +314,7 @@ Make private and Bridge live inside those pages.
   has closed) offers Make private with the token answered. The facts are the move-in ones
   (`PrivatePlaces`), not Receive's. Send and Earn are unchanged for anyone
   who already knows where to go.
-  **On a token's page it is the public money's action, not a third verb (2026-12-20):** the verbs are Send and Swap; "Make private" stands pink under the Public (Networks) group, and a token with no public part has none. The long press keeps it in its menu, except on Home's cards, where a hold picks the token for the keys.
+  **On a token's page it is the public money's action, not a third verb (2026-12-20):** the verbs are Send and Swap; "Make private" stands pink under the Public (Networks) group, and a token with no public part has none. The long press keeps it in its menu.
   **Make private is Send, so it is built from Send (2026-12-17):** your
   tokens are Send's own list (network, mark, amount, dollars), your answer
   is the row you tapped, each place's card ends in what you hold there as

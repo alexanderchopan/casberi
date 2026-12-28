@@ -213,7 +213,7 @@ use "$MSCREEN" 'chrome.movePrivately = nil; chrome.moveAztec = nil; chrome.moveR
 # door to a send.
 ! grep -q 'chrome.movePrivately = .deposit' "$HOLD" \
   && ! grep -q 'Text("Add money")' "$HOLD" && grep -q '                walletOpenHolding(holding)' "$HOLD" \
-  && grep -q '            walletOpenPrivate(.send)' "Casberi/Casberi/Screens/WalletHoldingSheet.swift" \
+  && grep -q '            chrome.movePrivately = .send' "Casberi/Casberi/Screens/WalletHoldingSheet.swift" \
     || { echo "✗ A place's name opens a send, Add money is back, or a private row's page no longer sends from it"; exit 1; }
 # The savings goal's sheet is the section's own; any other sheet
 # would be a private flow outside Move.
@@ -1479,15 +1479,15 @@ use "Casberi/Casberi/Screens/MoveBack.swift" 'Image(systemName: "chevron.down").
 # Retiring the pinned title: the sentence stands on top and
 # the deck is the page's foot, on Home's panel.
 # the deck is the whole page, on no panel.
-use "$SENT" '.overlay { if !rawOpen { deck.transition(.opacity) } }' "Move's receipt is no longer the page"
+use "$SENT" '.overlay { if !rawOpen { deck.typeSeam().transition(.opacity) } }' "Move's receipt is no longer the page"
 ! grep -q 'HomePanelSurface()' "$SENT" || { echo "✗ Move stands on Home's panel again"; exit 1; }
 use "$SENT" 'if !saidInItsRow(warning), !readyListed {' "a first send is said twice again, in its row and under the rows"
-use "$SENT" 'guard now == nil, advances, !menuUp else { return }' "a list opens by itself after one closed by hand, or never"
+use "$SENT" 'guard now == nil, advances else { return }' "a list opens by itself after one closed by hand, or never"
 # a row's list is a menu on the row, in every sentence; the next
 # one waits for the last to be gone. Now it opens in place under its row.
 use "$SENT" 'if menuShown(r.opens).wrappedValue, let which = r.opens {' "Move's rows no longer open their lists in place under them"
 use "$SENT" 'guard let open, choiceRowList.contains(where: { $0.opens == open }) else { return nil }' "a list with no row has nowhere to open"
-use "$SENT" '.onDisappear { menuGone() }' "the next menu no longer waits for the last to leave"
+use "$SENT" 'try? await Task.sleep(for: Self.nextStepAfter)' "the next list no longer waits for the pick to be drawn"
 use "$SENT" 'searches: Self.searches(o) && !Self.searchesInChip(o), which: o, named: false) { list(for: o) }' "a step's list no longer stands in the deck, or its chip is not its search"
 for f in MovePrivate MoveAztecPrivate MoveRailgunPrivate MoveLend; do
     ! grep -q 'MoveListBack' "Casberi/Casberi/Screens/$f.swift" || { echo "✗ $f opens a list in the page again"; exit 1; }

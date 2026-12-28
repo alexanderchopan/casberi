@@ -400,7 +400,6 @@ extension View {
                 guard screen.isActive, screen.homeHeadShown else { return }
                 // The list is read off your money: the cards turn back to it.
                 HomeReceive.shared.set(false, reduceMotion: screen.reduceMotion)
-                HomeHeld.shared.letGo()
                 if HomeChat.shared.listOpen { HomeListSlip.shared.tear() } else { HomeListSlip.shared.gone() }
                 withAnimation(DS.Motion.standard) {
                     // Every ask open would stand between you and the list.

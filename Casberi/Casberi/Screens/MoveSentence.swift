@@ -1030,7 +1030,23 @@ struct MoveSentence: View, Equatable {
         return nil
     }
 
-    /// Buy, with the token said, from a card held on Home: on the network most
+    /// Send or Swap with the network said, from one open under Safe on Home.
+    static func networkDraft(_ verb: Verb, on network: Op.Network) -> Draft {
+        Draft(verb: verb, network: network, networkPicked: true, amount: "", inDollars: true,
+              withID: nil, buy: nil, buyOn: nil, to: "", at: Date())
+    }
+
+    /// Make private from wherever the token is: Ethereum where some of it is
+    /// there, else where most of it is. nil where no private place takes it.
+    static func anyPrivateDraft(symbol: String, parts: [WalletPortfolio.Part], account: String?) -> Draft? {
+        if let straight = privateDraft(symbol: symbol, parts: parts, account: account) { return straight }
+        guard takesPrivately(symbol.uppercased()),
+              var d = holdingDraft(.send, symbol: symbol, parts: parts, account: account) else { return nil }
+        d.privateOnly = true
+        return d
+    }
+
+    /// Buy, with the token said, from a card open on Home: on the network most
     /// of it is on where a card can buy there. nil where no card sells it.
     static func buyDraft(_ symbol: String, near: Op.Network) -> Draft? {
         guard CardOnramp.Coin(rawValue: symbol.lowercased()) != nil,
@@ -7091,7 +7107,7 @@ struct MoveSentence: View, Equatable {
             // Swap picks what it sells from what you hold, as Send picks
             // what it sends: Home's own cards, in the list.
             if verb == .send || verb == .swap || verb == .buy, q.isEmpty {
-                MovePlaceCards(places: places)
+                MovePlaceCards(places: places, starts: networkPicked && verb != .buy ? "public|\(network.chainId)" : nil)
                 // Under the cards, never over them: they start where Home's
                 // do. A quiet line of the page, as Home's month is.
                 if verb == .swap { sweepDoor }

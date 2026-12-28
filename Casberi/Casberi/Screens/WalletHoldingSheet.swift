@@ -145,80 +145,65 @@ struct WalletHoldingSheet: View {
     }
 }
 
+extension WalletHolding.Verb {
+    /// Tells Move which page to rise on. Raising it is the caller's.
+    @MainActor func name(_ chrome: ShellChrome) {
+        switch self {
+        case .lendWithdraw(let chainId, let symbol):
+            LendMove.opening = (chainId, symbol)
+            chrome.moveLend = .takeBack
+        case .lendDeposit(let chainId, let symbol):
+            LendMove.opening = (chainId, symbol)
+            chrome.moveLend = .lend
+        case .privateSend:
+            chrome.movePrivately = .send
+        case .railgunSend(let contract):
+            chrome.moveRailgun = .init(contract: contract, takeBack: true)
+        case .railgunSwap(let contract):
+            chrome.moveRailgun = .init(contract: contract, takeBack: false, swap: true)
+        case .starfishSwap(let symbol):
+            chrome.moveStarfishSwap = symbol
+        case .poolsSwap(let symbol):
+            chrome.movePoolsSwap = symbol
+        case .aztecSend:
+            chrome.moveAztec = .send
+        case .tacitSend:
+            chrome.moveTacitOut = true
+        case .tacitFarmWithdraw(let lpAsset):
+            chrome.moveTacitFarm = lpAsset
+        case .tideWithdraw(let slot):
+            chrome.moveTideOut = slot
+        case .tideDeposit(let slot):
+            chrome.moveTideIn = slot
+        case .starfishAdd(let symbol):
+            chrome.moveStarfish = symbol
+        case .starfishMove:
+            chrome.moveStarfishMove = true
+        case .starfishTakeOut(let symbol):
+            chrome.moveStarfishOut = symbol
+        }
+    }
+}
+
 extension FeedScreen {
     /// A holding's verb, run where Move is raised: after its page has gone,
     /// or straight from its long press.
     func walletDo(_ verb: WalletHolding.Verb) {
-        switch verb {
-        case .lendWithdraw(let chainId, let symbol):
-            DSHaptic.selection()
-            LendMove.opening = (chainId, symbol)
-            chrome.moveLend = .takeBack
-            chrome.moveTray = true
-        case .lendDeposit(let chainId, let symbol):
-            DSHaptic.selection()
-            LendMove.opening = (chainId, symbol)
-            chrome.moveLend = .lend
-            chrome.moveTray = true
-        case .privateSend:
-            walletOpenPrivate(.send)
-        case .railgunSend(let contract):
-            DSHaptic.selection()
-            chrome.moveRailgun = .init(contract: contract, takeBack: true)
-            chrome.moveTray = true
-        case .railgunSwap(let contract):
-            DSHaptic.selection()
-            chrome.moveRailgun = .init(contract: contract, takeBack: false, swap: true)
-            chrome.moveTray = true
-        case .starfishSwap(let symbol):
-            DSHaptic.selection()
-            chrome.moveStarfishSwap = symbol
-            chrome.moveTray = true
-        case .poolsSwap(let symbol):
-            DSHaptic.selection()
-            chrome.movePoolsSwap = symbol
-            chrome.moveTray = true
-        case .aztecSend:
-            DSHaptic.selection()
-            chrome.moveAztec = .send
-            chrome.moveTray = true
-        case .tacitSend:
-            DSHaptic.selection()
-            chrome.moveTacitOut = true
-            chrome.moveTray = true
-        case .tacitFarmWithdraw(let lpAsset):
-            DSHaptic.selection()
-            chrome.moveTacitFarm = lpAsset
-            chrome.moveTray = true
-        case .tideWithdraw(let slot):
-            DSHaptic.selection()
-            chrome.moveTideOut = slot
-            chrome.moveTray = true
-        case .tideDeposit(let slot):
-            DSHaptic.selection()
-            chrome.moveTideIn = slot
-            chrome.moveTray = true
-        case .starfishAdd(let symbol):
-            DSHaptic.selection()
-            chrome.moveStarfish = symbol
-            chrome.moveTray = true
-        case .starfishMove:
-            DSHaptic.selection()
-            chrome.moveStarfishMove = true
-            chrome.moveTray = true
-        case .starfishTakeOut(let symbol):
-            DSHaptic.selection()
-            chrome.moveStarfishOut = symbol
-            chrome.moveTray = true
-        }
+        DSHaptic.selection()
+        verb.name(chrome)
+        chrome.moveTray = true
     }
 
     /// A holding's long press: the same verbs its page lists.
     @ViewBuilder
     func walletHoldingMenu(_ holding: WalletHolding) -> some View {
-        ForEach(holding.verbs) { verb in
+        walletVerbMenu(holding.verbs, holding.symbol)
+    }
+
+    func walletVerbMenu(_ verbs: [WalletHolding.Verb], _ symbol: String) -> some View {
+        ForEach(verbs) { verb in
             Button { walletDo(verb) } label: {
-                Label(verb.title(holding.symbol), systemImage: verb.icon)
+                Label(verb.title(symbol), systemImage: verb.icon)
             }
         }
     }

@@ -76,7 +76,8 @@ enum HomePlaceBand {
     /// white words on it, and as a thin line on dark grey it was lost. A token
     /// with no colour of its own is a cool grey: white is a key at rest.
     static func glyph(_ symbol: String) -> Color {
-        switch symbol.uppercased() {
+        // A pair ("TAC/ETH") goes by its first token.
+        switch symbol.uppercased().prefix(while: { $0 != "/" }) {
         case "ETH": Color.adaptive(dark: "#9d94ff", light: "#5b4fd0")
         case "WETH": Color.adaptive(dark: "#8f84f0", light: "#473bb0")
         case "STETH", "WSTETH": Color.adaptive(dark: "#5fb0d8", light: "#1f6283")
@@ -91,6 +92,19 @@ enum HomePlaceBand {
         case "LINK": Color.adaptive(dark: "#7f9cff", light: "#2a4fc4")
         case "ARB": Color.adaptive(dark: "#5fa8e8", light: "#1b4a7a")
         default: Color.adaptive(dark: "#9fb0cc", light: "#4f5d78")
+        }
+    }
+
+    /// A place's colour for a glyph. Privacy Pools' card is a cream too near
+    /// the white of a key at rest, so its glyph is that cream's sand; Railgun's
+    /// grey is lifted to a cool one. A network is Safe's, on Safe's green.
+    static func glyph(place id: String) -> Color {
+        switch id {
+        case FeedScreen.homeAztecPlace: Color.adaptive(dark: "#c8fa00", light: "#5a7000")
+        case FeedScreen.homePoolsPlace: Color.adaptive(dark: "#e0c48c", light: "#7a6128")
+        case FeedScreen.homeRailgunPlace: Color.adaptive(dark: "#9c9cb4", light: "#55555f")
+        case FeedScreen.homeTacitPlace: glyph("TAC")
+        default: Color.adaptive(dark: "#12ff80", light: "#00783c")
         }
     }
 

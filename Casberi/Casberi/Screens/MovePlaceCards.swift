@@ -20,6 +20,9 @@ struct MovePlaceCards: View {
     /// is all the page asks, your biggest is one tap away. The question over
     /// it names the group, so no word does (Make private).
     var opensFirst = false
+    /// The place it was asked for from, open as the list arrives: a network
+    /// open on Home, whose key said it starts there.
+    var starts: String?
     /// The place standing open; none until a tap or a pick opens one.
     @State private var open: String?
 
@@ -58,7 +61,9 @@ struct MovePlaceCards: View {
         }
         .padding(.horizontal, headed ? 0 : -Self.out)
         // What is already picked is in view when the list comes back.
-        .onAppear { open = held.first { $0.choices.contains(where: \.picked) }?.id ?? (opensFirst ? held.first?.id : nil) }
+        .onAppear { open = held.first { $0.choices.contains(where: \.picked) }?.id ?? starts ?? (opensFirst ? held.first?.id : nil) }
+        // The list stands before the page has read where it was asked from.
+        .onChange(of: starts) { if open == nil { open = starts } }
     }
 
     /// One group's cards, one behind another.

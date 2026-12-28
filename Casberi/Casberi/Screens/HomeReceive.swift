@@ -37,7 +37,6 @@ import SwiftUI
         center.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated {
                 guard let away = HomeReceive.shared.away, Date.now.timeIntervalSince(away) > 120 else { return }
-                HomeHeld.shared.letGo()
                 HomeReceive.shared.rest()
             }
         }
@@ -45,7 +44,6 @@ import SwiftUI
 
     func set(_ now: Bool, reduceMotion: Bool) {
         guard now != on else { return }
-        HomeHeld.shared.letGo()
         run += 1
         let mine = run
         withAnimation(DS.Motion.standard) { on = now }
@@ -130,8 +128,8 @@ struct HomeReceiveCards: View {
 /// **BUY, EARN, RECEIVE, SEND, SWAP: ONE BAR.** Five keys cut from one piece
 /// under the cards, on their edges, a glyph over each word. Loose and in the
 /// bubbles' grey they read as things said. The glyph is white, since pink
-/// over a word read as an error, and takes the colour of the card you hold
-/// where the key can start from it (`HomeHeld`).
+/// over a word read as an error, and takes the colour of the card you have
+/// open, where the key can start from it (`HomePick`).
 struct HomeMoveKeys: View {
     @Environment(ShellChrome.self) private var chrome
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -146,27 +144,46 @@ struct HomeMoveKeys: View {
                 row(Array(offered.dropFirst(3)))
             }
         }
+        .background { HomeTurnPlace(id: Self.place) }
+        // An open card pushes the keys it has just coloured down to the +,
+        // which stood on Swap: Home slides up as far as clears them.
+        .onChange(of: HoldingsFold.shared.openToken ?? HoldingsFold.shared.openPlace) { _, open in
+            Task { @MainActor in
+                // Once the card has its height.
+                try? await Task.sleep(for: .milliseconds(420))
+                guard (HoldingsFold.shared.openToken ?? HoldingsFold.shared.openPlace) == open else { return }
+                guard open != nil else { HomeTurnPlace.unslide(Self.place); return }
+                let plus = chrome.homePlusFrame
+                guard plus.height > 0 else { return }
+                HomeTurnPlace.clear(Self.place, above: plus.minY - DS.Space.s3, most: HoldingsFold.shared.more ? Self.slideInList : Self.slide)
+            }
+        }
     }
 
+    private static let place = "homeKeys"
+    /// The views and the balance leave the top, never the card.
+    private static let slide: CGFloat = 200
+    /// A token in "8 more" stands lower, so it has further to go before it does.
+    private static let slideInList: CGFloat = 340
+
     private func row(_ verbs: [MoveMenu.Verb]) -> some View {
-        let held = HomeHeld.shared
+        let pick = HomePick.shared
         return HStack(spacing: MoveBarKey.seam) {
             ForEach(verbs, id: \.self) { verb in
                 let receives = verb == .receive
-                let takes = held.draft(verb) != nil
-                MoveBarKey(word: verb.label, glyph: verb.glyph, ink: takes ? held.token.map { HomePlaceBand.glyph($0.symbol) } : nil,
+                let takes = pick.start(verb) != nil
+                MoveBarKey(word: verb.label, glyph: verb.glyph, ink: takes ? pick.ink : nil,
                         on: receives && HomeReceive.shared.on,
                         first: verb == verbs.first, last: verb == verbs.last) {
                     // A fresh one: Move drops a draft five minutes old.
-                    let draft = held.draft(verb)
+                    let start = pick.start(verb)
                     if receives {
                         MoveMenu.receive(chrome, reduceMotion: reduceMotion)
                     } else {
-                        MoveGrow.shared.open(verb, chrome, draft: draft)
+                        MoveGrow.shared.open(verb, chrome, start: start)
                     }
-                    held.letGo()
                 }
-                .accessibilityValue(takes ? Text(verbatim: held.token?.symbol ?? "") : Text(verbatim: ""))
+                .accessibilityValue(takes ? Text(verbatim: pick.name) : Text(verbatim: ""))
                 .accessibilityHint(receives ? Text("Shows your addresses") : Text(verbatim: ""))
             }
         }

@@ -21,14 +21,25 @@ import UIKit
     /// A key tapped, or Make private under the keys, which carries what it
     /// starts from.
     func open(_ v: MoveMenu.Verb, _ chrome: ShellChrome, draft: MoveSentence.Draft? = nil) {
+        open(v, chrome, start: draft.map(HomePick.Start.sentence))
+    }
+
+    /// The same, from what stands open on Home (`HomePick`).
+    func open(_ v: MoveMenu.Verb, _ chrome: ShellChrome, start: HomePick.Start?) {
         guard !chrome.moveTray, !leaving else { return }
-        if let draft { chrome.moveDraft = draft }
+        var page: WalletHolding.Verb?
+        switch start {
+        case .sentence(let draft): chrome.moveDraft = draft
+        case .page(let verb): page = verb
+        case nil: break
+        }
         guard MoveMenu.ready else { MoveMenu.pick(v, chrome); return }
         MoveWarm.start()
         DSHaptic.selection()
         fromKey = true
         MoveStage.shared.hold()
-        chrome.moveAsk = v.rawValue
+        // A place's own page says which it is; the verb would raise the sentence.
+        if let page { page.name(chrome) } else { chrome.moveAsk = v.rawValue }
         chrome.moveTall = true
         Self.still { chrome.moveTray = true }
     }

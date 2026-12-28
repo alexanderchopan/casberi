@@ -1003,6 +1003,34 @@ struct HomeTurnPlace: UIViewRepresentable {
         found(id).map { mark, list in mark.convert(mark.bounds, to: list).minY - list.contentOffset.y }
     }
 
+    /// Where the list stood before it was slid, and where that left it.
+    @MainActor private static var slid: (from: CGFloat, to: CGFloat)?
+
+    /// Slides the list up until it clears `edge`, a height on the screen. No
+    /// more than `most`: past that, what was opened would leave the top.
+    @MainActor static func clear(_ id: String, above edge: CGFloat, most: CGFloat) {
+        guard let (mark, list) = found(id), !list.isTracking else { return }
+        let under = mark.convert(mark.bounds, to: nil).maxY - edge
+        guard under > 0.5, under <= most else { return }
+        let from = left(list)?.from ?? list.contentOffset.y
+        let to = within(list, list.contentOffset.y + under)
+        slid = (from, to)
+        list.setContentOffset(CGPoint(x: list.contentOffset.x, y: to), animated: !UIAccessibility.isReduceMotionEnabled)
+    }
+
+    /// The slide, while the list stands no further than it went. A card that
+    /// shuts makes the page shorter, and the list comes part of the way down alone.
+    @MainActor private static func left(_ list: UIScrollView) -> (from: CGFloat, to: CGFloat)? {
+        slid.flatMap { list.contentOffset.y >= $0.from && list.contentOffset.y <= $0.to + 1 ? $0 : nil }
+    }
+
+    /// Back where it stood, unless you have read on past it.
+    @MainActor static func unslide(_ id: String) {
+        defer { slid = nil }
+        guard let (_, list) = found(id), !list.isTracking, let slid = left(list) else { return }
+        list.setContentOffset(CGPoint(x: list.contentOffset.x, y: within(list, slid.from)), animated: !UIAccessibility.isReduceMotionEnabled)
+    }
+
     /// Puts it back that far down. True once it already stood there; nil: it
     /// is not drawn yet.
     @MainActor static func putBack(_ id: String, at down: CGFloat) -> Bool? {
