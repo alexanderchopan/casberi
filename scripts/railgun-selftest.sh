@@ -385,7 +385,11 @@ use "Casberi/Casberi/Screens/FeedScreen+Actions.swift" "Task { await RailgunHold
 use "tools/railgun-engine/src/engine.js" "const r = indexedDB.open('casberi-railgun-artifacts', 1);" "Railgun's proving files are kept on this phone"
 use "tools/railgun-engine/src/engine.js" "if (!/Timed out downloading artifact/i.test(String(e?.message))) throw e;" "a slow download proves once more, nothing else does"
 [[ $(grep -c "await proving(() => generate" tools/railgun-engine/src/engine.js) -ge 7 ]] && echo "  ✓ every proof waits out a slow download" || { echo "  ✗ a proof skips the slow-download retry"; fail=1; }
-use "tools/railgun-engine/src/engine.js" "if (broadcaster) refusedBroadcasters.add(broadcaster);" "a broadcaster that refused is passed over"
+use "tools/railgun-engine/src/engine.js" "else if (broadcaster) refusedBroadcasters.add(broadcaster);" "a broadcaster that refused is passed over"
+use "tools/railgun-engine/src/engine.js" "if (underpaid(said)) raise = " "one that found the fee low is not: the next quote is higher"
+[[ $(grep -c "const gasPrice = await broadcastGasPrice();" tools/railgun-engine/src/engine.js) -eq 3 ]] && echo "  ✓ every broadcast quote takes the raise" || { echo "  ✗ a broadcast quote skips the raise"; fail=1; }
+grep -q "casberi.refusedBroadcasters.v2" Casberi/Casberi/Resources/railgun-engine.js && echo "  ✓ the built engine carries it" || { echo "  ✗ the railgun engine was not rebuilt"; fail=1; }
+use "Casberi/Casberi/Screens/MoveRailgunPrivate.swift" 'Contains("gas cost is too high")' "a low fee is said as one"
 use "tools/railgun-engine/src/engine.js" "const REFUSED_FOR = 7 * 86400 * 1000;" "and for a week, not a launch"
 [[ $(grep -c "const selected = pickBroadcaster(feeToken" tools/railgun-engine/src/engine.js) -eq 3 ]] && echo "  ✓ every broadcast picks past a refusal" || { echo "  ✗ a broadcast picks a broadcaster that refused"; fail=1; }
 use "Casberi/Casberi/Screens/MoveRailgunPrivate.swift" '"BroadcastRefused"' "a refusal says nothing was sent"

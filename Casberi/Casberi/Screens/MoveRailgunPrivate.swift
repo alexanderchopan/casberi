@@ -1117,7 +1117,11 @@ final class RailgunMove {
             return String(localized: "Ethereum would have turned it down. Nothing was sent.")
         }
         // It answered, and refused: nothing went out.
-        if (error as? RailgunEngineWire.Failure)?.name == "BroadcastRefused" {
+        if let refusal = error as? RailgunEngineWire.Failure, refusal.name == "BroadcastRefused" {
+            // Our fee was under its gas: the next quote is higher, and shown.
+            if refusal.message.localizedCaseInsensitiveContains("gas cost is too high") {
+                return String(localized: "Fee too low for gas. Nothing sent. Check the new fee.")
+            }
             return String(localized: "Broadcaster refused. Nothing sent. The next try reroutes.")
         }
         if let failure = error as? YourAccountChain.Failure { return failure.message }

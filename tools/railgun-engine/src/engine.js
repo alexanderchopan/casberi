@@ -320,7 +320,8 @@ async function reportPOIs() {
 // on (measured 2026-11-18: "Ophis now requires confirmed prepaid fees",
 // a fee this SDK does not pay, and Railgun's pick chose it again).
 // Kept a week on this phone, so a new launch does not ask it first again.
-const REFUSED_KEY = 'casberi.refusedBroadcasters';
+// The first list held broadcasters that only found our fee low (v2 drops it).
+const REFUSED_KEY = 'casberi.refusedBroadcasters.v2';
 const REFUSED_FOR = 7 * 86400 * 1000;
 const refusedBroadcasters = (() => {
   const set = new Set();
@@ -340,6 +341,21 @@ const refusedBroadcasters = (() => {
   };
   return set;
 })();
+
+// A FEE UNDER WHAT THE BROADCASTER'S OWN GAS COSTS IS OURS TO RAISE.
+// It adds a tip of its own; with Ethereum near 0.05 gwei a third over the
+// node's price was less than that tip, and each refusal passed over a good
+// broadcaster for a week. Each such refusal raises the next quote, which is
+// shown before the hold, and the raise ends after half an hour.
+const RAISES = [4n, 6n, 9n, 12n]; // thirds of the node's price
+const RAISE_FOR = 30 * 60 * 1000;
+let raise = { step: 0, at: 0 };
+const raiseStep = () => (Date.now() - raise.at < RAISE_FOR ? raise.step : 0);
+const underpaid = (said) => /gas cost is too high/i.test(String(said));
+async function broadcastGasPrice() {
+  return (BigInt(await rpc('eth_gasPrice', [])) * RAISES[raiseStep()]) / 3n;
+}
+
 function pickBroadcaster(feeToken, relayAdapt) {
   const best = WakuBroadcasterClient.findBestBroadcaster(CHAIN, feeToken, relayAdapt);
   if (best && !refusedBroadcasters.has(best.railgunAddress)) return best;
@@ -356,7 +372,8 @@ function pickBroadcaster(feeToken, relayAdapt) {
 function broadcastFailure(e, broadcaster) {
   const said = e?.cause?.message;
   if (said && /response error from broadcaster/i.test(String(e?.message))) {
-    if (broadcaster) refusedBroadcasters.add(broadcaster);
+    if (underpaid(said)) raise = { step: Math.min(raiseStep() + 1, RAISES.length - 1), at: Date.now() };
+    else if (broadcaster) refusedBroadcasters.add(broadcaster);
     say(`broadcaster refused ${String(said).slice(0, 300)}`);
     return Object.assign(new Error(String(said).slice(0, 300)), { name: 'BroadcastRefused' });
   }
@@ -818,7 +835,7 @@ const methods = {
     if (!selected) throw Object.assign(new Error(`no broadcaster takes ${feeToken}`), { name: 'NoBroadcaster' });
     // Type 1 (a broadcast batch carries a minimum gas price), at the node's
     // price and a third over it, so a block's rise does not strand it.
-    const gasPrice = (BigInt(await rpc('eth_gasPrice', [])) * 4n) / 3n;
+    const gasPrice = await broadcastGasPrice();
     const feeTokenDetails = { tokenAddress: feeToken, feePerUnitGas: BigInt(selected.tokenFee.feePerUnitGas) };
     const recipients = [{ tokenAddress: token, amount, recipientAddress: to }];
     const estimating = { evmGasType: EVMGasType.Type1, gasEstimate: 0n, gasPrice };
@@ -891,7 +908,7 @@ const methods = {
     const feeToken = getAddress(p.feeToken);
     const selected = pickBroadcaster(feeToken, true);
     if (!selected) throw Object.assign(new Error(`no broadcaster carries a swap for ${feeToken}`), { name: 'NoBroadcaster' });
-    const gasPrice = (BigInt(await rpc('eth_gasPrice', [])) * 4n) / 3n;
+    const gasPrice = await broadcastGasPrice();
     const feeTokenDetails = { tokenAddress: feeToken, feePerUnitGas: BigInt(selected.tokenFee.feePerUnitGas) };
     const estimating = { evmGasType: EVMGasType.Type1, gasEstimate: 0n, gasPrice };
     const est = await gasEstimateForUnprovenCrossContractCalls(V2, NETWORK, walletID, encryptionKey, s.unshields, [], s.shields, [],
@@ -977,7 +994,7 @@ const methods = {
     const feeToken = getAddress(p.feeToken);
     const selected = pickBroadcaster(feeToken, false);
     if (!selected) throw Object.assign(new Error(`no broadcaster takes ${feeToken}`), { name: 'NoBroadcaster' });
-    const gasPrice = (BigInt(await rpc('eth_gasPrice', [])) * 4n) / 3n;
+    const gasPrice = await broadcastGasPrice();
     const feeTokenDetails = { tokenAddress: feeToken, feePerUnitGas: BigInt(selected.tokenFee.feePerUnitGas) };
     const estimating = { evmGasType: EVMGasType.Type1, gasEstimate: 0n, gasPrice };
     const est = await gasEstimateForUnprovenTransfer(V2, NETWORK, walletID, encryptionKey, s.memo, s.recipients, [], estimating, feeTokenDetails, false);
