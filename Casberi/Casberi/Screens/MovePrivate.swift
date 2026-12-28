@@ -820,21 +820,20 @@ struct MovePrivateSentence<Head: View>: View {
         })])
     }
 
-    /// The steps the money covers, three at most, then Max.
+    /// 25%, 50% and Max of what can move, as every amount's
+    /// (`MoveQuickKeys.shares`). Three figures in the token stood here
+    /// instead: long ones filled their keys to the edge, and no other page
+    /// asked you to read an amount to pick one.
     private var quickKeys: [MoveQuickKeys.Key] {
-        // A count of options, never an address's head (the self-test's guard
-        // reads a numeric `prefix(` as one).
-        let shown = 3
-        let steps = move.options.filter { $0.symbol == move.symbol }.prefix(shown)
-        var keys = steps.map { o in
-            MoveQuickKeys.Key(id: o.amount, word: PrivateMoney.number(PrivateMoney.baseUnits(o.amount, decimals: move.decimals) ?? "0",
-                                                  decimals: move.decimals) ?? o.amount,
-                          on: !inDollars && move.amount == o.amount) { inDollars = false; move.amount = o.amount; withAnimation(DS.Motion.standard) { open = nil } }
+        guard let top = move.most, let most = Decimal(string: top), most > 0 else { return [] }
+        return MoveQuickKeys.shares.compactMap { p in
+            guard let text = plainAmount("\(most * Decimal(p) / 100)"), text != "0" else { return nil }
+            return .share(p, on: !inDollars && move.amount == text) {
+                inDollars = false
+                move.amount = text
+                withAnimation(DS.Motion.standard) { open = nil }
+            }
         }
-        if let top = move.most, top != "0", let maxShown = plainAmount(top) {
-            keys.append(.max(on: !inDollars && move.amount == maxShown) { inDollars = false; move.amount = maxShown; withAnimation(DS.Motion.standard) { open = nil } })
-        }
-        return Array(keys)
     }
 
     /// Base units as a plain typed figure ("1234.56", never "1,234.56"),

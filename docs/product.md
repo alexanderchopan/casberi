@@ -1059,10 +1059,10 @@ signed by this phone's key with a recovery key and an optional co-signer.
   when an amount mends it: an amount only you deposited ("Send 0.01 ETH
   instead"), part of it back to the address that deposited ("Send all of
   it"), a deposit under a day old, fewer than five deposits covering it.
-  Move in offers the three round amounts others put in most, and says when
-  nobody else deposited about as much ("Use 0.1 ETH"). It advises, never
-  blocks. A deposit still being checked can already be taken back (On its
-  way).
+  Move in's quick amounts are 25%, 50% and Max, as on every amount page, and
+  it says when nobody else deposited about as much, with a round amount many
+  others did ("Use 0.1 ETH"). It advises, never blocks. A deposit still being
+  checked can already be taken back (On its way).
 - A Railgun send to 0zk addresses pays up to three people in one proof
   (2026-12-11), as Aztec's Add another does: each kept payment stands as
   its own To in Send's well, with its ×, and "You have" counts what is
