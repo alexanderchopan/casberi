@@ -237,9 +237,11 @@ extension MoveSlipWords {
         MoveReceiptSteps.isPlace(place) ? String(localized: "\(token) in \(place)") : String(localized: "\(token) on \(place)")
     }
 
-    /// The same, of a row's own "USDC · Base".
+    /// The same, of a row's own "USDC · Base". Words after the dot are no
+    /// place ("USDC · goes in as DAI"): a name opens on a capital.
     static func at(_ value: String) -> String {
         let parts = value.components(separatedBy: " · ")
-        return parts.count == 2 ? at(parts[0], parts[1]) : value
+        guard parts.count == 2 else { return value }
+        return parts[1].first?.isLowercase == true ? parts.joined(separator: ", ") : at(parts[0], parts[1])
     }
 }

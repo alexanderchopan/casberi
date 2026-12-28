@@ -50,6 +50,10 @@ let names = SignerSwitch.wallets.map(\.name)
 check(names == ["Base", "Ambire", "MetaMask", "Rabby", "Zerion", "Rainbow", "OKX", "OKX"], "the user's seven, in the user's order (OKX under both its apps)")
 check(Set(SignerSwitch.wallets.map(\.scheme)).count == SignerSwitch.wallets.count, "no scheme twice")
 
+print("the networks one pairing names")
+check(SignerSwitch.networks(asking: 4663, account: [8453, 1, 4663]) == [4663, 8453, 1], "the one asked first, then the rest of the account's")
+check(SignerSwitch.networks(asking: 84532, account: [8453, 1, 4663]) == [84532], "a test network stands alone")
+
 print("the wallet doors")
 let mm = SignerSwitch.wallets.first { $0.scheme == "metamask" }!
 let link = SignerSwitch.link(mm, pairing: pairing)
@@ -162,6 +166,13 @@ wiring() {
     || { echo "  ✗ a several-network ask keeps the wallet it moved off"; return 1; }
   print -r -- "$BATCH" | grep -A3 'catch YourAccountSignerLink.Failure.switched' | grep 'held.withLock { $0 = nil }' >/dev/null \
     || { echo "  ✗ a several-network ask does not pair again"; return 1; }
+  # The co-signer's own wallet opens by itself, on any network, first time too.
+  print -r -- "$CO" | grep 'ask.pair($0, opening: owner)' >/dev/null && print -r -- "$BATCH" | grep 'ask.pair($0, opening: owner)' >/dev/null \
+    || { echo "  ✗ a fresh pairing makes you choose your co-signer's wallet"; return 1; }
+  print -r -- "$SIGN" | grep 'chainIds: SignerSwitch.networks(asking: chainId' >/dev/null \
+    || { echo "  ✗ a pairing names one network, so a send on the next pairs again"; return 1; }
+  strip "$link" | awk '/static func connect\(signer/,/^    }/' | grep 'remember(session.peer.name, holds: signer)' >/dev/null \
+    || { echo "  ✗ the wallet that connected is forgotten with its session"; return 1; }
   strip "$sheet" | grep 'SignerSwitch.doors(pairing: url, installed: { installed.contains($0) })' >/dev/null \
     || { echo "  ✗ the pairing's doors are not one per installed wallet"; return 1; }
   # An app's signature hears it too; an app's SEND never offers it, since the
@@ -288,7 +299,19 @@ mutate "a kept ask shows no wallet icons" "$SHEET" \
 mutate "the row tells no one" "$SHEET" \
   '        switches.fire()' '        _ = switches'
 mutate "coSigner deaf to the switch" "$SHEET" \
-  'switching: ask.switches, show: { ask.pair($0) })' 'show: { ask.pair($0) })'
+  'switching: ask.switches, show: { ask.pair($0, opening: owner) })' 'show: { ask.pair($0, opening: owner) })'
+mutate "a send makes you choose the wallet" "$SHEET" \
+  'show: { ask.pair($0, opening: owner) })' 'show: { ask.pair($0) })'
+mutate "a batch makes you choose the wallet" "$SHEET" \
+  'chainIds: chainIds) { ask.pair($0, opening: owner) }' 'chainIds: chainIds) { ask.pair($0) }'
+mutate "a pairing for one network" "$LINK" \
+  'SignerSwitch.networks(asking: chainId, account: YourAccountOp.networks.map(\.chainId))' '[chainId]'
+mutate "the wallet forgotten" "$LINK" \
+  '        remember(session.peer.name, holds: signer)' ''
+mutate "only the network asked is named" "$PURE" \
+  '[chainId] + account.filter { $0 != chainId }' '[chainId]'
+mutate "a test network drags the real ones in" "$PURE" \
+  'account.contains(chainId) ? ' 'true ? '
 mutate "an app's signature deaf to the switch" "$SHEET" \
   'resend: ask.resends, switching: ask.switches,
                                                               sent:' 'resend: ask.resends,

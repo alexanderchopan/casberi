@@ -73,6 +73,14 @@ enum SignerSwitch {
         return named.isEmpty ? [Door(wallet: nil, url: pairing)] : named
     }
 
+    /// The networks one pairing names: the one asked first, then the rest of
+    /// the account's, so the next send on another network asks the same wallet
+    /// with nothing to choose. A network that is not the account's own (a test
+    /// one) stands alone. The wallet agrees to those it knows.
+    static func networks(asking chainId: Int, account: [Int]) -> [Int] {
+        account.contains(chainId) ? [chainId] + account.filter { $0 != chainId } : [chainId]
+    }
+
     /// How an ask of a paired wallet ended without a signature.
     enum End: Equatable, Sendable {
         /// The wallet deleted the session, or the SDK no longer holds it.

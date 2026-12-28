@@ -2373,7 +2373,8 @@ enum WalletIngest {
         var routeBySymbol: [String: String] = [:]
         /// symbol → contract key (`HiddenTokens.contractKey`) → USD: the
         /// contracts behind each symbol, so one can be hidden apart.
-        /// Empty on a last-known group (a sample keeps symbols only).
+        /// On a last-known group, the last live read's (`WalletStore.places`):
+        /// they say where a token is, its sample says how much.
         var partsBySymbol: [String: [String: Double]] = [:]
         /// symbol → contract key → how many TOKENS, keyed as
         /// `partsBySymbol`; a contract read without a count is absent. Empty
@@ -2786,6 +2787,7 @@ enum WalletIngest {
                                  topBySymbol: topBySymbol(bySymbol),
                                  bySymbolAll: bySymbol,
                                  routeBySymbol: [:],
+                                 partsBySymbol: WalletStore.shared.places(forAddress: entry.address),
                                  stale: sample.at)
         }
     }
@@ -2850,6 +2852,7 @@ enum WalletIngest {
         for (i, g) in results { if let g {
             WalletStore.shared.recordSample(address: watched[i].address, totalUSD: g.totalUSD,
                                             holdings: g.topBySymbol)
+            WalletStore.shared.keepPlaces(g.partsBySymbol, forAddress: watched[i].address)
         } }
         let groups = results.sorted { $0.0 < $1.0 }.compactMap(\.1)
         return (groups, unreached)

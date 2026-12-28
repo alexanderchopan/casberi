@@ -6828,12 +6828,9 @@ struct MoveSentence: View, Equatable {
         return ids.compactMapValues { id in held[id] ?? nil }
     }
 
-    /// Your public money, as Home's Public rows print it (`placeTotal`),
-    /// or what Move read on each network before Home has drawn.
+    /// Your public money: the sum of its networks' own totals.
     private var yourPublicTotal: Double {
-        let home = FeedScreen.publicPlaceFigures.values.reduce(0, +)
-        if home >= 0.01 { return home }
-        return heldBy.values.joined().reduce(0) { $0 + ($1.usd ?? 0) }
+        Op.networks.reduce(0) { $0 + placeWorth($1) }
     }
 
     private func placeFigure(_ usd: Double?) -> String? {
@@ -6910,15 +6907,23 @@ struct MoveSentence: View, Equatable {
             : (PrivacyNetwork.current(debugAsks: PrivateMove.debugNetwork) ?? .ethereum).name
     }
 
-    /// **ONE FIGURE PER PLACE (2026-12-05 walk: Base $692 here, $848 on
-    /// Home):** a network's total on Send and Swap is Home's Public row for
-    /// it (`FeedScreen.publicPlaceFigures`, Aave's lending counted there),
-    /// printed as Home prints it; Spend's list, which holds only what pays,
-    /// keeps its own sum, as does any page Home has not drawn for.
+    /// **A NETWORK'S TOTAL ADDS UP TO THE TOKENS UNDER IT:** what Move just
+    /// read there, plus what is lent there, which Home counts too (Base said
+    /// $692 here and $848 on Home). Home's own figure stands only until Move
+    /// has read: it can be hours old, and Ethereum said $2 over $351 of tokens.
+    private func placeWorth(_ net: Op.Network) -> Double {
+        let read = (heldBy[net.chainId] ?? [])
+            .filter { !Self.looksLikeSpam($0, on: net, listed: listedBy[net.chainId]) }
+            .compactMap(\.usd).filter { $0 >= 0.01 }.reduce(0, +)
+        guard read > 0 else { return FeedScreen.publicPlaceFigures[net.name] ?? 0 }
+        return read + (FeedScreen.publicLentFigures[net.name] ?? 0)
+    }
+
+    /// The total as Home prints one; Spend's list, which holds only what
+    /// pays, keeps its own sum.
     private func placeTotal(_ net: Op.Network, worth: Double) -> String? {
-        if verb != .buy, let home = FeedScreen.publicPlaceFigures[net.name], home >= 0.01 {
-            return WalletValue.exactMoney(home)
-        }
+        let whole = verb == .buy ? 0 : placeWorth(net)
+        if whole >= 0.01 { return WalletValue.exactMoney(whole) }
         return worth > 0 ? Self.money(worth, whole: true) : nil
     }
 
@@ -7296,11 +7301,11 @@ struct MoveSentence: View, Equatable {
         var order: [Op.Network] = []
         for r in rows where !order.contains(r.net) { order.append(r.net) }
         // Safe's card stands as it does in From: the same networks in the
-        // same order, each at Home's figure. A search keeps its own order.
+        // same order, each at the same total. A search keeps its own order.
         let resting = search.trimmingCharacters(in: .whitespaces).isEmpty
         if resting {
             let worth = Dictionary(uniqueKeysWithValues: order.map { n in
-                (n.chainId, FeedScreen.publicPlaceFigures[n.name] ?? (heldBy[n.chainId] ?? []).reduce(0.0) { $0 + ($1.usd ?? 0) })
+                (n.chainId, placeWorth(n))
             })
             order.sort { (worth[$0.chainId] ?? 0, $1.chainId) > (worth[$1.chainId] ?? 0, $0.chainId) }
         }

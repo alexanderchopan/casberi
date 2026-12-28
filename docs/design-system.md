@@ -135,7 +135,7 @@ Widgets keep their own `widget*` rungs. A tile is a piece of Home: its ground is
 | A screen's name | `DSRoomTitleRow` |
 | A section | `heading24` at the left edge, no glyph |
 | A tray | `DSTray(title:height:)`; its title is a page's name, `heading20` |
-| Your co-signer is asked | `SignerRequestSheet`, the one page for it, first ask or tenth: what is being signed, then the two who sign it as cards (you, signed; its wallet in its own colour, waiting), so it is plain why another app opens. Your other wallets under them by their icons. Your card only where your key has signed |
+| Your co-signer is asked | `SignerRequestSheet`, the one page for it, first ask or tenth: what is being signed, then the two who sign it as cards (you, signed; its wallet in its own colour, waiting), so it is plain why another app opens. Your other wallets under them by their icons. Your card only where your key has signed. The wallet that last connected as your co-signer opens by itself, on every network; you choose one only the first time, or to change it |
 | Reading a thing | `dsReadSheet(detent:)` |
 | A web page | `DSWebSheet` |
 | A filter that can be off, or a pick that may be empty | `Chip`, `DSBubbleChip` |
