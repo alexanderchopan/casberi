@@ -35,6 +35,7 @@ struct DSHoldWell: View {
     let fill: CGFloat
     let ink: Color
     var enabled = true
+    @Environment(\.footOnCard) private var onCard
 
     var body: some View {
         // Round at both ends, as every button is.
@@ -48,8 +49,24 @@ struct DSHoldWell: View {
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .leading)
             .clipShape(shape)
-            .dsGlass(cornerRadius: geo.size.height / 2, tint: PlaceTabBar.lens)
+            .modifier(FootGround(corner: geo.size.height / 2, onCard: onCard))
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// What a foot's disc and its word stand on: glass, or on a card the app's
+/// lighter grey, solid (`footOnCard`).
+struct FootGround: ViewModifier {
+    let corner: CGFloat
+    let onCard: Bool
+
+    func body(content: Content) -> some View {
+        if onCard {
+            let shape = RoundedRectangle(cornerRadius: corner, style: .continuous)
+            content.background { shape.fill(HomePlaceBand.group.fill) }.cardEdge(shape)
+        } else {
+            content.dsGlass(cornerRadius: corner, tint: PlaceTabBar.lens)
+        }
     }
 }

@@ -1893,6 +1893,7 @@ struct FootDisc: View {
     static let side: CGFloat = DSDock.agentSize(minimized: false)
     var side: CGFloat = Self.side
     var ink: Color = DS.textPrimary
+    @Environment(\.footOnCard) private var onCard
 
     var body: some View {
         Image(systemName: glyph)
@@ -1900,7 +1901,7 @@ struct FootDisc: View {
             .dsGlyph(.body, weight: .bold)
             .foregroundStyle(ink)
             .frame(width: side, height: side)
-            .dsGlass(cornerRadius: side / 2, tint: PlaceTabBar.lens)
+            .modifier(FootGround(corner: side / 2, onCard: onCard))
             .dsTapTarget(Circle())
     }
 }

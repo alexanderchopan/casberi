@@ -336,7 +336,7 @@ extension FeedScreen {
             // Nothing held yet: what will fill it, empty, and the way in.
             ForEach(Array(empties.enumerated()), id: \.element) { n, symbol in
                 HomePlaceCard(band: HomePlaceBand.token(symbol), open: false, last: n == empties.count - 1 && !more,
-                              shades: n > 0 || leads) {
+                              shades: n > 0 || leads, named: symbol) {
                     homeEmptyLine(symbol, mask: mask)
                 } rows: { EmptyView() }
                     .modifier(HomeCardTurn(place: n + (leads ? 1 : 0)))
@@ -344,7 +344,7 @@ extension FeedScreen {
             }
             ForEach(Array(big.enumerated()), id: \.element.id) { n, asset in
                 HomePlaceCard(band: HomePlaceBand.token(asset.symbol), open: fold.openToken == asset.id,
-                              last: n == big.count - 1 && !more, shades: n > 0 || leads) {
+                              last: n == big.count - 1 && !more, shades: n > 0 || leads, named: asset.symbol.uppercased()) {
                     homeTokenLine(asset, position: tokens.first { $0.symbol.uppercased() == asset.id },
                                   move: moves[HoldingMoves.key(asset.symbol)], mask: mask)
                 } rows: {
@@ -914,6 +914,8 @@ struct HomePlaceCard<Line: View, Rows: View>: View {
     /// It stands for several things: its rows are a list in their marks' own
     /// column, on the app's grey, never stepped in on a brand's colour.
     var group = false
+    /// The token it is, so its card on another page is known for the same one.
+    var named: String? = nil
     @ViewBuilder let line: () -> Line
     @ViewBuilder let rows: () -> Rows
 
@@ -942,7 +944,7 @@ struct HomePlaceCard<Line: View, Rows: View>: View {
         }
         .background { Rectangle().fill(scheme == .light ? band.onLight ?? band.fill : band.fill) }
         .clipShape(shape)
-        .background { TravelMark(kind: .card) }
+        .background { TravelMark(kind: .card, name: named) }
         .cardEdge(shape, light: group ? CardThickness.groupEdge : CardThickness.brandEdge)
         .cardShade(on: shades)
         .environment(\.cardInk, band.ink)

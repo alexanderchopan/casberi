@@ -7,6 +7,11 @@ import UIKit
 /// more coming out from under the last; back, they return. Where the two sets
 /// are the same (Home on Private) nothing has anywhere to go, and they hold.
 ///
+/// Buy lists nothing of yours, so there they do not turn into it: they slide
+/// down off its cards to the foot, and Back slides them up over them
+/// (`step`, `WalletAside`). A token it sells that you hold is the one card
+/// that stays up.
+///
 /// The page is drawn and live under all of it: what moves is cut from two
 /// pictures, the screen left (`MoveStage`) and the page, and Core Animation
 /// carries it. Reduce Motion and an iPad keep the plain hand-over.
@@ -14,15 +19,19 @@ import UIKit
 final class CardTravel {
     static let shared = CardTravel()
 
-    enum Kind { case card, chip }
+    enum Kind { case card, chip, aside }
+    /// Into the page's cards; down off them; up over them again; or Buy's one
+    /// list for its other.
+    enum Way { case across, aside, back, turn }
 
     private let cards = NSHashTable<Mark>.weakObjects()
     private let chips = NSHashTable<Mark>.weakObjects()
+    private let asides = NSHashTable<Mark>.weakObjects()
     private var left: Scene?
     private weak var flying: UIView?
 
     private static let time: TimeInterval = 0.42
-    private var on: Bool { !DS.isPad && !UIAccessibility.isReduceMotionEnabled }
+    var on: Bool { !DS.isPad && !UIAccessibility.isReduceMotionEnabled }
 
     // MARK: The cards
 
@@ -30,17 +39,35 @@ final class CardTravel {
     private struct Scene {
         let picture: UIImage
         let cards: [CGRect]
+        var names: [String?] = []
+        /// The wallet at Buy's foot: where each of its cards shows, by its
+        /// place in it.
+        var aside: [Int: CGRect] = [:]
+        var way = Way.across
+        /// Its cards as they were, since the page that kept them may be gone.
+        var wallet: [WalletAside.Card] = []
     }
 
     /// The screen being left, as `MoveStage` pictured it.
-    func leave(_ window: UIWindow, picture: UIImage) {
-        left = on ? Scene(picture: picture, cards: standing(in: window)) : nil
+    func leave(_ window: UIWindow, picture: UIImage, way: Way = .across) {
+        guard on else {
+            left = nil
+            if way == .aside { WalletAside.shared.clear() }
+            return
+        }
+        let cards = stood(in: window)
+        // Named by the page raised next, which draws them at its foot.
+        if way == .aside {
+            WalletAside.shared.put(cards.map { WalletAside.Card(name: $0.name, fill: Self.colour(picture, at: CGPoint(x: $0.rect.minX + DS.Space.s2, y: $0.rect.minY + DS.Radius.card))) })
+        }
+        left = Scene(picture: picture, cards: cards.map(\.rect), names: cards.map(\.name), aside: aside(in: window), way: way,
+                     wallet: WalletAside.shared.cards)
     }
 
     /// The page under the held picture is drawn. True when the cards travel;
     /// `uncover` then lets the held picture go at once, behind this one.
     func arrive(uncover: @escaping () -> Void) -> Bool {
-        guard on, let left, left.cards.count > 0, let window = Self.window else { self.left = nil; return false }
+        guard on, let left, !(left.way == .across ? left.cards.isEmpty : left.wallet.isEmpty), let window = Self.window else { self.left = nil; return false }
         self.left = nil
         flying?.removeFromSuperview()
         let stage = UIView(frame: window.bounds)
@@ -61,13 +88,19 @@ final class CardTravel {
                 now = next
             }
             guard flying === stage else { return }
-            guard !now.isEmpty else { Self.fade(stage); return }
+            // Buy opened past its lists has no cards, and the wallet goes all the same.
+            guard !now.isEmpty || left.way == .aside else { Self.fade(stage); return }
             let picture = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
                 for view in window.subviews where view !== stage {
                     view.drawHierarchy(in: view.frame, afterScreenUpdates: false)
                 }
             }
-            travel(from: left, to: Scene(picture: picture, cards: now), on: stage)
+            if left.way == .across {
+                travel(from: left, to: Scene(picture: picture, cards: now), on: stage)
+            } else {
+                let cards = stood(in: window)
+                step(from: left, to: Scene(picture: picture, cards: cards.map(\.rect), names: cards.map(\.name), aside: aside(in: window)), on: stage)
+            }
         }
         return true
     }
@@ -121,14 +154,168 @@ final class CardTravel {
         }
     }
 
+    /// The wallet down off Buy's cards, or up over them. Each of its cards is
+    /// one card all the way, on Home, at the foot or on Buy's own list; the
+    /// page's others lie under it and are uncovered as it goes.
+    private func step(from: Scene, to: Scene, on stage: UIView) {
+        stage.subviews.forEach { $0.removeFromSuperview() }
+        let way = from.way
+        var wallet = from.wallet
+        // A card Home has gained since comes up with the rest.
+        if way == .back, to.cards.count > wallet.count {
+            wallet += to.cards[wallet.count...].map {
+                WalletAside.Card(name: nil, fill: Self.colour(to.picture, at: CGPoint(x: $0.minX + DS.Space.s2, y: $0.minY + DS.Radius.card)))
+            }
+        }
+        let bounds = stage.bounds
+        let page = Self.colour(to.picture, at: CGPoint(x: 2, y: bounds.midY))
+        for card in to.cards + Array(to.aside.values) {
+            let cover = UIView(frame: card.insetBy(dx: -2, dy: -2))
+            cover.backgroundColor = page
+            stage.addSubview(cover)
+        }
+        // The two pages' words are never read through each other: one goes,
+        // then the other comes. A turn changes only a word or two.
+        if way != .turn {
+            let ground = UIView(frame: bounds)
+            ground.backgroundColor = page
+            stage.addSubview(ground)
+            UIView.animate(withDuration: 0.2, delay: 0.13, options: .curveEaseOut) { ground.alpha = 0 }
+        }
+        let was = UIImageView(image: Self.without(from.cards + Array(from.aside.values), from.picture))
+        stage.addSubview(was)
+        UIView.animate(withDuration: way == .back ? 0.1 : 0.14, delay: 0, options: .curveEaseOut) { was.alpha = 0 }
+
+        /// Where the wallet's `n`th card stands in a scene: on Home, on Buy's
+        /// list, at its foot, else past the screen's edge.
+        func seat(_ n: Int, _ scene: Scene, home: Bool) -> (rect: CGRect, under: CGRect?, seen: Bool, listed: Bool) {
+            let at = home ? (n < scene.cards.count ? n : nil) : wallet[n].name.flatMap { name in scene.names.firstIndex { $0 == name } }
+            if let at { return (Self.tucked(scene.cards[at], in: scene), scene.cards[(at + 1)...].first, true, true) }
+            if !home, let rect = scene.aside[n] {
+                let next = scene.aside.filter { $0.key > n }.min { $0.key < $1.key }?.value
+                return (rect, next, true, false)
+            }
+            let like = (home ? from : to).cards.first ?? to.cards.first ?? from.cards.first ?? bounds
+            return (CGRect(x: like.minX, y: bounds.maxY + WalletAside.peek * CGFloat(n), width: like.width, height: HomePlaceBand.foot * 2), nil, false, false)
+        }
+        // Buy's own cards, on whichever side it is; those that are yours fly
+        // with the wallet.
+        let mine = Set(wallet.compactMap(\.name))
+        let home = way == .aside ? from.cards : way == .back ? to.cards : []
+        let last = max(0, wallet.count - 1)
+        var ends: TimeInterval = 0
+        func goods(_ scene: Scene, comes: Bool) {
+            for (j, card) in scene.cards.enumerated() where scene.names[j].map(mine.contains) != true {
+                let rect = Self.tucked(card, in: scene)
+                // Under Home's cards and no lower than their foot, else it
+                // would show past them; or under the wallet, off the screen.
+                var hidden = rect
+                if let top = home.first?.minY, let foot = home.last?.maxY {
+                    hidden.origin.y = max(top, min(rect.minY, foot - rect.height - DS.Space.s3)) + DS.Space.s1
+                    hidden.size.height = min(rect.height, foot - hidden.minY - DS.Space.s1)
+                } else {
+                    hidden.origin.y = bounds.maxY + DS.Space.s4
+                }
+                let slab = Slab(frame: comes ? hidden : rect)
+                let next = scene.cards[(j + 1)...].first
+                slab.body.addSubview(Self.shadeless(Self.face(rect, under: next, scene.picture), rect, under: next))
+                stage.addSubview(slab)
+                let delay = comes ? 0.04 + 0.026 * Double(j) : way == .turn ? 0.014 * Double(scene.cards.count - 1 - j) : 0
+                let time = comes ? 0.48 : Self.time
+                UIView.animate(withDuration: time, delay: delay, usingSpringWithDamping: comes ? 0.78 : 0.92, initialSpringVelocity: 0) {
+                    slab.frame = comes ? rect : hidden
+                }
+                ends = max(ends, delay + time)
+            }
+        }
+        if way != .aside { goods(from, comes: false) }
+        if way != .back { goods(to, comes: true) }
+
+        for (n, card) in wallet.enumerated() {
+            let start = seat(n, from, home: way == .aside), end = seat(n, to, home: way == .back)
+            guard start.seen || end.seen else { continue }
+            let slab = Slab(frame: start.rect)
+            slab.body.backgroundColor = card.fill
+            // Its own colour between its two faces, so a name is gone before
+            // the card is at the foot and back before it is home.
+            if start.seen {
+                let face = Self.shadeless(Self.face(start.rect, under: start.under, from.picture, fill: card.fill), start.rect, under: start.under)
+                slab.body.addSubview(face)
+                let foot = !start.listed
+                UIView.animate(withDuration: foot ? 0.08 : 0.14, delay: foot ? 0 : end.listed ? 0.08 : 0.18, options: .curveEaseOut) { face.alpha = 0 }
+            }
+            if end.seen {
+                let face = Self.shadeless(Self.face(end.rect, under: end.under, to.picture, fill: card.fill), end.rect, under: end.under)
+                face.alpha = 0
+                slab.body.addSubview(face)
+                UIView.animate(withDuration: end.listed ? 0.14 : 0.18, delay: end.listed ? 0.06 : 0.26, options: .curveEaseOut) { face.alpha = 1 }
+            }
+            stage.addSubview(slab)
+            // Down, the front one leaves first; up, the top one does. The other
+            // way round, one passed over the next and hid its name.
+            let delay = 0.026 * Double(end.rect.minY < start.rect.minY ? n : last - n)
+            UIView.animate(withDuration: 0.5, delay: delay, usingSpringWithDamping: 0.9, initialSpringVelocity: 0) { slab.frame = end.rect }
+            ends = max(ends, delay + 0.5)
+        }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(ends))
+            Self.fade(stage, over: 0.08)
+        }
+    }
+
+    /// A card in the air: it casts its own shade, on whatever it passes.
+    private final class Slab: UIView {
+        let body = UIView()
+
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            layer.shadowColor = UIColor(DS.cardShadow).resolvedColor(with: .current).cgColor
+            layer.shadowOpacity = 1
+            layer.shadowRadius = CardThickness.shade
+            layer.shadowOffset = CGSize(width: 0, height: CardThickness.shadeRise)
+            body.frame = bounds
+            body.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            body.clipsToBounds = true
+            body.layer.cornerRadius = HomePlaceBand.corner
+            body.layer.cornerCurve = .continuous
+            addSubview(body)
+        }
+        required init?(coder: NSCoder) { fatalError() }
+    }
+
+    /// A card as tall as it can be and still end under the last: at rest its
+    /// round foot is hidden there, and in the air it has one.
+    private static func tucked(_ rect: CGRect, in scene: Scene) -> CGRect {
+        guard let foot = scene.cards.last?.maxY, rect.maxY < foot else { return rect }
+        var rect = rect
+        rect.size.height = max(rect.height, min(rect.height + HomePlaceBand.corner * 1.5, foot - DS.Space.s2 - rect.minY))
+        return rect
+    }
+
+    /// The face without what was only true where it was pictured: the shade
+    /// the card over it cast, or the last one's own round foot. Either was a
+    /// line across the card once it moved or grew.
+    private static func shadeless(_ face: UIView, _ rect: CGRect, under next: CGRect?) -> UIView {
+        let covered = next.map { $0.minY < rect.maxY } ?? false
+        let height = covered ? next!.minY - rect.minY : rect.height
+        let reach = covered ? CardThickness.shade - CardThickness.shadeRise : HomePlaceBand.corner
+        let mask = CAGradientLayer()
+        mask.frame = CGRect(x: 0, y: 0, width: rect.width, height: height)
+        mask.colors = [UIColor.black.cgColor, UIColor.black.cgColor, UIColor.clear.cgColor, UIColor.clear.cgColor]
+        let solid = max(0, height - reach * 1.5) / max(1, height), gone = max(0, height - reach) / max(1, height)
+        mask.locations = [0, NSNumber(value: Double(solid)), NSNumber(value: Double(gone)), 1]
+        face.subviews.first?.layer.mask = mask
+        return face
+    }
+
     /// A card's face at its own size, on its own colour past its foot, so a
     /// card that grows never shows an edge.
-    private static func face(_ rect: CGRect, under next: CGRect?, _ picture: UIImage) -> UIView {
+    private static func face(_ rect: CGRect, under next: CGRect?, _ picture: UIImage, fill: UIColor? = nil) -> UIView {
         // As far as the card over it: a slab that grew showed that one's top.
         var seen = rect
         if let next { seen.size.height = min(rect.height, next.minY - rect.minY) }
         let view = UIView(frame: CGRect(x: 0, y: 0, width: rect.width, height: UIScreen.main.bounds.height))
-        view.backgroundColor = colour(picture, at: CGPoint(x: rect.minX + DS.Space.s2, y: rect.minY + min(rect.height, DS.Radius.card * 2) / 2 + DS.Space.s2))
+        view.backgroundColor = fill ?? colour(picture, at: CGPoint(x: rect.minX + DS.Space.s2, y: rect.minY + min(rect.height, DS.Radius.card * 2) / 2 + DS.Space.s2))
         view.addSubview(UIImageView(image: cut(seen, picture)))
         return view
     }
@@ -159,22 +346,36 @@ final class CardTravel {
 
     /// The cards on the screen in front, each to where the next lies over it,
     /// and clear of what floats at the foot.
-    private func standing(in window: UIWindow) -> [CGRect] {
+    private func standing(in window: UIWindow) -> [CGRect] { stood(in: window).map(\.rect) }
+
+    /// The view in front: the page over Home while one is up.
+    private static func front(of window: UIWindow) -> (view: UIView?, presented: Bool) {
         var top = window.rootViewController
         while let over = top?.presentedViewController, !over.isBeingDismissed { top = over }
-        let presented = top !== window.rootViewController
-        guard let front = top?.view else { return [] }
+        return (top?.view, top !== window.rootViewController)
+    }
+
+    /// The wallet at Buy's foot, by each card's place in it.
+    private func aside(in window: UIWindow) -> [Int: CGRect] {
+        guard let front = Self.front(of: window).view else { return [:] }
+        let found = asides.allObjects.filter { $0.window === window && $0.isDescendant(of: front) }
+        return Dictionary(found.map { ($0.place, $0.convert($0.bounds, to: window)) }, uniquingKeysWith: { _, last in last })
+    }
+
+    private func stood(in window: UIWindow) -> [(rect: CGRect, name: String?)] {
+        let (view, presented) = Self.front(of: window)
+        guard let front = view else { return [] }
         let clear = window.bounds.inset(by: UIEdgeInsets(top: window.safeAreaInsets.top, left: 0,
                                                         bottom: window.safeAreaInsets.bottom + DS.Hit.min * 1.5, right: 0))
         let found = cards.allObjects.filter { $0.window === window && (!presented || $0.isDescendant(of: front)) }
-            .map { $0.convert($0.bounds, to: window) }
-            .filter { $0.height > DS.Radius.card && $0.width > window.bounds.width / 2 && $0.intersects(clear) }
-            .map { $0.intersection(clear) }
-            .sorted { $0.minY < $1.minY }
+            .map { (rect: $0.convert($0.bounds, to: window), name: $0.name) }
+            .filter { $0.rect.height > DS.Radius.card && $0.rect.width > window.bounds.width / 2 && $0.rect.intersects(clear) }
+            .map { (rect: $0.rect.intersection(clear), name: $0.name) }
+            .sorted { $0.rect.minY < $1.rect.minY }
         return found.enumerated().map { i, card in
-            guard i + 1 < found.count, found[i + 1].minY < card.maxY else { return card }
+            guard i + 1 < found.count, found[i + 1].rect.minY < card.rect.maxY else { return card }
             var seen = card
-            seen.size.height = min(card.maxY, found[i + 1].minY + DS.Radius.card) - card.minY
+            seen.rect.size.height = min(card.rect.maxY, found[i + 1].rect.minY + DS.Radius.card) - card.rect.minY
             return seen
         }
     }
@@ -219,6 +420,7 @@ final class CardTravel {
         switch kind {
         case .card: cards.add(mark)
         case .chip: chips.add(mark)
+        case .aside: asides.add(mark)
         case nil: break
         }
     }
@@ -234,13 +436,20 @@ final class CardTravel {
 
     /// A clear view the size of what it stands behind, asked where it is only
     /// when something is about to move.
-    final class Mark: UIView { var open = false }
+    final class Mark: UIView {
+        var open = false
+        var name: String?
+        var place = 0
+    }
 }
 
 /// Marks a card, or a line of a verb's page (`open` while its question is on).
 struct TravelMark: UIViewRepresentable {
     let kind: CardTravel.Kind
     var open = false
+    /// The token a card is; its place in the wallet at Buy's foot.
+    var name: String? = nil
+    var place = 0
 
     func makeUIView(context: Context) -> CardTravel.Mark {
         let view = CardTravel.Mark()
@@ -248,7 +457,11 @@ struct TravelMark: UIViewRepresentable {
         CardTravel.shared.stands(view, as: kind)
         return view
     }
-    func updateUIView(_ view: CardTravel.Mark, context: Context) { view.open = open }
+    func updateUIView(_ view: CardTravel.Mark, context: Context) {
+        view.open = open
+        view.name = name
+        view.place = place
+    }
 }
 
 /// A row whose tap answers a question: its button's act goes through `go`.

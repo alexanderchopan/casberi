@@ -37,7 +37,8 @@ import UIKit
         MoveWarm.start()
         DSHaptic.selection()
         fromKey = true
-        MoveStage.shared.hold()
+        // What Buy lists is not your money: the wallet steps aside for it.
+        MoveStage.shared.hold(way: v == .buy ? .aside : .across)
         // A place's own page says which it is; the verb would raise the sentence.
         if let page { page.name(chrome) } else { chrome.moveAsk = v.rawValue }
         chrome.moveTall = true
@@ -46,9 +47,9 @@ import UIKit
 
     /// Back from a verb's page at full height. False for a short sheet or a
     /// page some other door raised: it goes down as a sheet does.
-    func close(_ chrome: ShellChrome) -> Bool {
+    func close(_ chrome: ShellChrome, buying: Bool = false) -> Bool {
         guard fromKey, chrome.moveTall, !leaving else { return false }
-        MoveStage.shared.hold(leaving: true)
+        MoveStage.shared.hold(leaving: true, way: buying ? .back : .across)
         leaving = true
         Self.still { chrome.moveTray = false }
         Task { @MainActor in
@@ -60,7 +61,10 @@ import UIKit
     }
 
     /// Move's page is gone.
-    func left() { fromKey = false }
+    func left() {
+        fromKey = false
+        WalletAside.shared.clear()
+    }
 
     /// A presentation change with no motion of its own, SwiftUI's or
     /// UIKit's: the sheet is shown or taken away behind the picture.

@@ -17,8 +17,9 @@ import UIKit
     /// one that waited for the shell to draw it let Home through first.
     @ObservationIgnored private var cover: UIView?
 
-    /// `leaving`: the sheet is about to go, not to come.
-    func hold(leaving: Bool = false) {
+    /// `leaving`: the sheet is about to go, not to come. `way`: how the cards
+    /// go; a turn is one page's own, with nothing raised or put away.
+    func hold(leaving: Bool = false, way: CardTravel.Way = .across) {
         guard let window = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
             .first(where: { $0.activationState == .foregroundActive })?.keyWindow else { return }
         turn += 1
@@ -26,7 +27,7 @@ import UIKit
             window.drawHierarchy(in: window.bounds, afterScreenUpdates: false)
         }
         cover?.removeFromSuperview()
-        if leaving {
+        if leaving || way == .turn {
             let view = UIImageView(image: picture)
             view.frame = window.bounds
             window.addSubview(view)
@@ -34,7 +35,7 @@ import UIKit
         } else {
             held = picture
         }
-        CardTravel.shared.leave(window, picture: picture)
+        CardTravel.shared.leave(window, picture: picture, way: way)
         let mine = turn
         // Never left up, whatever became of the page.
         Task { @MainActor in

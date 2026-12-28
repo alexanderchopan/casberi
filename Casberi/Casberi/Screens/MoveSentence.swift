@@ -3731,7 +3731,27 @@ struct MoveSentence: View, Equatable {
         }
     }
 
-    private func pickVerb(_ v: Verb) {
+    /// Buy's other kind, from its first list: the cards change places with
+    /// the wallet at the foot, in one move.
+    private func pickKind(_ v: Verb) {
+        guard walletAside, CardTravel.shared.on, v == .buy ? buyGroup == nil && buyProduct == nil : depositSeller == nil else { return pickVerb(v) }
+        MoveStage.shared.hold(way: .turn)
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) {
+            pickVerb(v, still: true)
+            // A network left from paying for a gift card would answer the
+            // list with USDC: a token is never chosen for you.
+            if v == .deposit { networkPicked = false; open = .depositCoin; search = "" }
+        }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(32))
+            MoveStage.shared.release()
+        }
+    }
+
+    /// `still`: the cards carry the change themselves (`pickKind`).
+    private func pickVerb(_ v: Verb, still: Bool = false) {
         // **THE KEYS DO NOT FOLLOW YOU TO ANOTHER PAGE (the 2026-12-08 walk:
         // Tokens' open amount stayed up on Gift cards, asking how much
         // before what).** The new page opens on its first step still to
@@ -3741,7 +3761,9 @@ struct MoveSentence: View, Equatable {
         if v != .send { privateOnly = false; chatToken = nil }
         if v != .swap { privateAfterSwap = nil }
         PrivateCompare.shared.send = nil
-        withAnimation(DS.Motion.standard) {
+        var turn = Transaction(animation: still ? nil : DS.Motion.standard)
+        turn.disablesAnimations = still
+        withTransaction(turn) {
             open = nil
             guard v != verb || receipt != nil || privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen || tacitOutOpen || tacitFarm != nil || tacitSwapTo != nil || poolsSwapFrom != nil || starfishSwapFrom != nil || peerPick != nil else { return }
             privateMode = nil
@@ -3762,7 +3784,7 @@ struct MoveSentence: View, Equatable {
         openTokens()
         // Gift cards asks what before how much: Category opens on arrival.
         if v == .buy, verb == .buy, buyProduct == nil, buyGroup == nil, open == nil {
-            withAnimation(DS.Motion.standard) { open = .group; search = "" }
+            withTransaction(turn) { open = .group; search = "" }
         }
         DSHaptic.selection()
     }
@@ -4252,7 +4274,7 @@ struct MoveSentence: View, Equatable {
         // way back is the page it rose over (2026-12-08).
         if verb == .receive, inTray { chrome.moveTray = false; return }
         // The page goes back to the key it rose from.
-        if MoveGrow.hasKey("\(Self.page(verb))"), MoveGrow.shared.close(chrome) { return }
+        if MoveGrow.hasKey("\(Self.page(verb))"), MoveGrow.shared.close(chrome, buying: Self.page(verb) == .deposit) { return }
         chrome.moveTray = false
     }
 
@@ -7168,9 +7190,20 @@ struct MoveSentence: View, Equatable {
     /// Send's To holds cards among its rows: as wide as they are.
     private var cardsInTo: Bool { verb == .send && deckOpen == .to }
 
-    /// Send's From, both of Swap's lists and what pays on Buy: Home's cards.
+    /// Buy's first lists, its categories and its tokens: cards that are not
+    /// yours, with your wallet at the foot under them.
+    private var goodsOpen: Bool {
+        guard receipt == nil, stage == nil else { return false }
+        return verb == .buy ? deckOpen == .group : verb == .deposit && (deckOpen == .depositCoin || deckOpen == .depositNetwork)
+    }
+
+    private var walletAside: Bool { goodsOpen && !WalletAside.shared.cards.isEmpty }
+
+    /// Send's From, both of Swap's lists, what pays on Buy and what it lists:
+    /// cards, where Home's stand.
     private var cardsOpen: Bool {
-        switch deckOpen {
+        if goodsOpen { return true }
+        return switch deckOpen {
         case .with, .from: verb == .send || verb == .swap || verb == .buy
         case .buy: verb == .swap
         default: false
@@ -8658,7 +8691,7 @@ struct MoveSentence: View, Equatable {
             } else if kindsShown {
                 // One title, its two kinds under it, A–Z (design pass D22).
                 MoveDeckKinds(title: pageTitle(verb), kinds: verbKinds.sorted { kindWord($0).localizedStandardCompare(kindWord($1)) == .orderedAscending }.map { v in
-                    MoveKindTitle.Kind(id: kindWord(v), word: kindWord(v), on: v == verb) { pickVerb(v) }
+                    MoveKindTitle.Kind(id: kindWord(v), word: kindWord(v), on: v == verb) { pickKind(v) }
                 }, disabled: stage != nil)
             } else if receipt == nil {
                 // Done, the paper says how it ended (its stamp, or its head).
@@ -8667,7 +8700,10 @@ struct MoveSentence: View, Equatable {
             VStack(alignment: .leading, spacing: 0) {
             receiptLines
                 .typeSeam()
-                .frame(minHeight: cardsOpen || cardsInTo ? MoveDeck.cardsHead : nil, alignment: .topLeading)
+                // Buy's two kinds take a line of their own over it, and its
+                // cards have no group's word.
+                .frame(minHeight: goodsOpen ? MoveDeck.cardsHead + MoveGroupWord.height - (kindsShown ? MoveDeck.kindsHeight : 0)
+                       : cardsOpen || cardsInTo ? MoveDeck.cardsHead : nil, alignment: .topLeading)
                 .padding(.top, paperOn ? DS.Space.s3 : 0)
                 .onPreferenceChange(MoveChipLinesKey.self) { chipLinesShown = $0 }
             // What the open line asks, down to the foot; a list runs under
@@ -8690,6 +8726,11 @@ struct MoveSentence: View, Equatable {
                 .deckUnderFoot()
                 // Wide enough for the cards; what else is listed steps back in.
                 .padding(.horizontal, cardsOpen || cardsInTo || receivePlacesUp ? -MovePlaceCards.out : 0)
+                if walletAside {
+                    WalletAsideCards(out: verb == .deposit ? Set(CardOnramp.Coin.allCases.map(\.symbol)) : [])
+                        .padding(.horizontal, -MovePlaceCards.out)
+                        .transition(.walletAside)
+                }
                 MoveDeckFoot(backDisabled: stage != nil, back: { withAnimation(DS.Motion.standard) { deckBack() } },
                              lead: receipt.map { AnyView(shareWord($0)) }
                                 // A warned act stands alone: beside Add another its word
@@ -8699,6 +8740,7 @@ struct MoveSentence: View, Equatable {
                                 ?? (canAddAnother && deckReady && !warned && !over ? AnyView(addAnotherWord) : nil)) {
                     footWord
                 }
+                .environment(\.footOnCard, walletAside)
             }
             .frame(maxHeight: .infinity)            }
             .environment(\.movePaper, paperOn)
@@ -9904,7 +9946,7 @@ struct MoveSentence: View, Equatable {
             // there, and its last row stayed under the fade (user,
             // 2026-11-21: "the last token in a list is partially covered by
             // the bottom and you can barely tap it").
-            choices(room: room, inset: MoveDeck.listClearance,
+            choices(room: room, inset: MoveDeck.listClearance + (walletAside ? WalletAside.shared.rise : 0),
                     searches: Self.searches(o) && !Self.searchesInChip(o), which: o, named: false) { list(for: o) }
                 .id(o)
                 .transition(.opacity)
@@ -10498,7 +10540,9 @@ struct MoveSentence: View, Equatable {
             MoveFootWord(word: missingWords(ask), asks: true) {
                 tapBlank(ask == .amount && with == nil && (verb == .send || verb == .swap) ? .with : ask)
             }
-            .animation(DS.Motion.standard, value: ask)
+            // On the wallet the word is pictured as it lands (`CardTravel`):
+            // half turned, it was two words in one.
+            .animation(walletAside ? nil : DS.Motion.standard, value: ask)
         } else {
             // The act waits while a list is open: the choice
             // being made is the page's, and the act is the step after it.
@@ -11896,11 +11940,10 @@ struct MoveSentence: View, Equatable {
     /// What a card buys, on each network a card buys on: the
     /// token and the network in one pick, the seller under each.
     private var depositCoinList: some View {
-        let choices = depositNetworks.flatMap { n in
+        let offers = depositNetworks.flatMap { n in
             CardOnramp.Coin.allCases.map { coin in
-                MoveTokenChoice(id: "\(n.chainId)|\(coin.rawValue)", symbol: coin.symbol, network: n.name, badge: Self.networkMark(n),
-                                sub: CardOnramp.seller(chainId: n.chainId)?.name,
-                                picked: depositSeller != nil && n == network && coin == depositCoin) {
+                BuyTokenCards.Offer(symbol: coin.symbol, network: n.name, seller: CardOnramp.seller(chainId: n.chainId)?.name ?? "",
+                                    picked: depositSeller != nil && n == network && coin == depositCoin) {
                     // One transaction is one network, as the network blank says.
                     if n != network, !items.isEmpty {
                         say(String(localized: "One transaction is one network. Sign this one first"))
@@ -11913,7 +11956,7 @@ struct MoveSentence: View, Equatable {
                 }
             }
         }
-        return MoveTokenGrid(places: [MoveTokenPlace(id: "card", choices: choices)])
+        return BuyTokenCards(offers: offers)
     }
 
     /// Under the sentence: the whole address, to check against the seller's
@@ -11926,11 +11969,11 @@ struct MoveSentence: View, Equatable {
     }
 
     /// Dollars, and the one network a card can buy on picked when there is
-    /// only one.
+    /// only one. Not from over the tokens: it answers them with USDC.
     private func enterDeposit() {
         if !inDollars { amount = "" }
         inDollars = true
-        if depositSeller == nil, items.isEmpty, depositNetworks.count == 1, let only = depositNetworks.first { switchNetwork(only) }
+        if open != .depositCoin, depositSeller == nil, items.isEmpty, depositNetworks.count == 1, let only = depositNetworks.first { switchNetwork(only) }
     }
 
     /// The seller's page. Stripe's cannot take the address, so it
@@ -12036,18 +12079,12 @@ struct MoveSentence: View, Equatable {
     /// Bitrefill's categories folded to seven, each with the cards people
     /// know it by; a pick keeps a merchant only if it stands in the group.
     private var groupList: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(BitrefillBuy.Group.allCases, id: \.self) { g in
-                // One line a row (review item 15): the merchants are the
-                // next step's list, never a subtext here.
-                listRow(g.title, symbol: g.glyph, picked: buyGroup == g) {
-                    pick {
-                        buyGroup = g
-                        if let p = buyProduct, BitrefillBuy.group(of: p) != g { buyProduct = nil }
-                    }
-                    Task { await seedGroup(g) }
-                }
+        BuyGroupCards(picked: buyGroup) { g in
+            pick {
+                buyGroup = g
+                if let p = buyProduct, BitrefillBuy.group(of: p) != g { buyProduct = nil }
             }
+            Task { await seedGroup(g) }
         }
     }
 

@@ -71,6 +71,19 @@ enum HomePlaceBand {
         }
     }
 
+    /// A gift card category: the colour and the mark of a brand it is known by.
+    static func goods(_ group: BitrefillBuy.Group) -> (tint: Tint, mark: String) {
+        switch group {
+        case .shopping: (Tint(fill: Color(hex: "#ecb97f"), ink: dark), "brand-amazon")
+        case .food: (Tint(fill: Color(hex: "#016143"), ink: .white), "brand-starbucks")
+        case .travel: (Tint(fill: Color(hex: "#c9294b"), ink: .white), "brand-airbnb")
+        case .games: (Tint(fill: Color(hex: "#0a5fc4"), ink: .white), "brand-playstation")
+        case .entertainment: (Tint(fill: Color(hex: "#1db954"), ink: dark), "brand-spotify")
+        case .phone: (Tint(fill: Color(hex: "#17aee0"), ink: dark), "brand-att")
+        case .money: (Tint(fill: Color(hex: "#2a319b"), ink: .white), "brand-visa")
+        }
+    }
+
     /// A token's colour for a glyph on a grey key: its card's own is made for
     /// white words on it, and as a thin line on dark grey it was lost. A token
     /// with no colour of its own is a cool grey: white is a key at rest.
