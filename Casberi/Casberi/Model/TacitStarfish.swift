@@ -1585,7 +1585,10 @@ final class TacitStarfish {
         case signing
         case reading
         /// The box a Tacit take-out pays, named "Starfish" on Tacit's page.
-        case box(address: String)
+        /// `least`: under it the box could not pay to be finished.
+        case box(address: String, least: Double)
+        /// A box holding too little to be finished, and what it lacks.
+        case short(address: String, needs: Double)
         /// A box holding TAC: what reaches Starfish, the relay's tip and
         /// Starfish's fee, all TAC.
         case finish(moves: Double, tip: Double, fee: Double)
@@ -1626,16 +1629,36 @@ final class TacitStarfish {
                 await quoteFinish(coSigner: coSigner)
                 return
             }
+            // Read before any TAC goes: too little would wait in the box.
+            guard let tip = state.tip.flatMap(TacitEngineWire.eth) else {
+                moving = .failed(String(localized: "Tacit's relay isn't taking moves right now"))
+                stopEngineIfIdle()
+                return
+            }
+            await readTerms()
+            let least = Self.leastToFinish(tip: NSDecimalNumber(decimal: tip).doubleValue, fee: terms?.fee["TAC"] ?? 0)
             // Kept before any TAC goes, so the box is never forgotten: one
             // that stays empty for two days goes.
             add(Move(id: "box:\(state.next.n)", kind: .tacIn, symbol: "TAC", amount: 0, at: .now, box: state.next.address, n: state.next.n))
-            moving = .box(address: state.next.address)
+            moving = .box(address: state.next.address, least: least)
         } catch is CancellationError {
             moving = .idle
         } catch {
             moving = .failed(Self.depositWords(error))
         }
         stopEngineIfIdle()
+    }
+
+    /// The least TAC worth sending to a box: the relay's tip twice over, as gas
+    /// may rise before the finish and the relay may take half again its quote,
+    /// and Starfish's fee with the quarter it may rise. Rounded up to 0.01.
+    static func leastToFinish(tip: Double, fee: Double) -> Double {
+        ((tip * 2 + fee * 1.25) * 100).rounded(.up) / 100
+    }
+
+    /// Adding to a box that holds too little.
+    func addToBox() {
+        if case .short(let address, let needs) = moving { moving = .box(address: address, least: needs) }
     }
 
     /// What finishing the ready box moves, after Tacit's relay takes its tip
@@ -1666,7 +1689,10 @@ final class TacitStarfish {
             let worth = boxes.filter { $0.1 - tipMost - fee > 0 }
             let moves = worth.reduce(0) { $0 + $1.1 - tipMost - fee }
             guard !worth.isEmpty, moves > 0 else {
-                moving = .failed(String(localized: "Too little TAC in the box to pay the relay"))
+                // The fullest box is the one to add to; what it holds counts.
+                let (box, held) = boxes.max { $0.1 < $1.1 } ?? boxes[0]
+                let least = Self.leastToFinish(tip: NSDecimalNumber(decimal: tip).doubleValue, fee: fee)
+                moving = .short(address: box.address, needs: max(0.01, ((least - held) * 100).rounded(.up) / 100))
                 return
             }
             if let room = TacitEngineWire.tac(state.room).map({ NSDecimalNumber(decimal: $0).doubleValue }), moves > room {
@@ -1733,6 +1759,7 @@ final class TacitStarfish {
         kept = nil
         phase = .idle
         dropKey()
+        TacitEngineLogs.forgetScans()
         UserDefaults.standard.removeObject(forKey: Self.key)
     }
 
@@ -1816,10 +1843,12 @@ final class TacitStarfish {
         if quoted { combining = .quoted(arrives: 0.0199, fee: 0.00016, pays: nil) }
     }
 
-    /// `-starfishMoveSample finish`: the finish page, nothing sent.
+    /// `-starfishMoveSample finish|short|box`: the finish page, the box that
+    /// holds too little, or the send to it. Nothing sent.
     func sampleMove(_ how: String) {
         if how == "finish" { moving = .finish(moves: 118.6, tip: 1.2, fee: 0.2) }
-        else { moving = .box(address: "0x0000000000000000000000000000000000005f15") }
+        else if how == "short" { moving = .short(address: "0x0000000000000000000000000000000000005f15", needs: 0.12) }
+        else { moving = .box(address: "0x0000000000000000000000000000000000005f15", least: 0.25) }
     }
     #endif
 }
