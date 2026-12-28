@@ -22,7 +22,15 @@ import Foundation
 final class ChainReadsOff: URLProtocol {
     static let blockedSuffixes = ["alchemy.com", "zerion.io"]
 
-    static var isOn: Bool { !UserDefaults.standard.bool(forKey: "liveChains") }
+    /// Never on the phone-test build: it moves real money, and with these
+    /// hosts blocked no new transaction landed and Home stood on old figures.
+    static var isOn: Bool {
+        #if PHONE_TESTS
+        false
+        #else
+        !UserDefaults.standard.bool(forKey: "liveChains")
+        #endif
+    }
 
     /// Registers for `URLSession.shared`; sessions built from a configuration
     /// add `ChainReadsOff.self` to their `protocolClasses` themselves.

@@ -206,4 +206,11 @@ for cut in 'keepPlaces(g.parts' 'WalletStore.shared.places(' 'Self.placesKey(old
 done
 rm -rf "$PT"
 
+# The phone-test build reads the chains: blocked as a DEBUG build's are, Home
+# stood on old figures and no new transaction landed.
+reads() { grep -A2 'static var isOn: Bool {' "$1" | tr -d ' \n' | grep -q '#ifPHONE_TESTSfalse$'; }
+OFF=Casberi/Casberi/Model/ChainReadsOff.swift
+reads "$OFF" || { echo "✗ the phone-test build no longer reads the chains"; exit 1; }
+reads <(sed 's/#if PHONE_TESTS/#if NEVER/' "$OFF") && { echo "✗ blocking the phone-test build's reads was not caught"; exit 1; }
+
 echo "✓ holdings-assets self-test passed"
