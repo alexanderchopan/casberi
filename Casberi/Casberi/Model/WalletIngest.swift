@@ -374,6 +374,8 @@ enum WalletIngest {
     }
 
     @MainActor private static var running = false
+    /// The pass in flight is the short one after your own move (`landOwnMove`).
+    @MainActor private static var ownMovePass = false
     /// Whether a transfer pass is in flight — read by `FollowPrune`, which
     /// keeps an unwatched wallet's tombstone standing until the pass that
     /// may still be landing its rows has ended.
@@ -400,8 +402,17 @@ enum WalletIngest {
     /// Reads recent transfers for every watched address, across chains, and
     /// lands new ones. Returns the new count, or nil when nothing could be
     /// reached at all (offline / bad key).
+    ///
+    /// `ownMove` names your account after a move of its own: only its
+    /// transfers are read, and the pass ends once their rows are saved. The
+    /// riders below take a minute or more and none of them is that row.
     @MainActor
-    static func refresh(context: ModelContext) async -> Int? {
+    static func refresh(context: ModelContext, ownMove: String? = nil) async -> Int? {
+        // A whole pass asked for while the short one runs waits it out: it
+        // would return at the guard below, and the sweep counts it as done.
+        if ownMove == nil {
+            for _ in 0..<60 where ownMovePass { try? await Task.sleep(for: .seconds(1)) }
+        }
         // A wallet unwatched where no context was at hand (an iCloud merge),
         // or before the prune compared the resolved hex, leaves here.
         // Ahead of the empty guard: the last unwatch empties the list.
@@ -409,6 +420,7 @@ enum WalletIngest {
         let watched = WalletStore.shared.addresses.map(\.address)
         guard !watched.isEmpty, !running else { return watched.isEmpty ? nil : 0 }
         running = true
+        ownMovePass = ownMove != nil
         let perf = WalletPerf.Pass()
         // **THE PASS ENDS WITH ITS OWN PRUNE.** This pass read
         // `watched` once, above; a wallet unfollowed while it runs keeps
@@ -423,6 +435,7 @@ enum WalletIngest {
         // and stood in Needs you under no wallet at all.
         defer { FollowPrune.pruneUnwatchedWallets(context: context) }
         defer { running = false }
+        defer { ownMovePass = false }
         // Tag payments still on their way.
         Task { @MainActor in await ZkMoneyArrivals.shared.read() }
         // Tacit deposits handed and not yet landed (2026-12-15).
@@ -442,8 +455,9 @@ enum WalletIngest {
         // drops this pass before anything lands and a new one starts.
         let savedResolution = await savedAddresses(watched)
         async let movedRead = resolutionMoved(watched, saved: savedResolution)
-        let addresses: [String]
-        if let savedResolution { addresses = savedResolution } else { addresses = await resolvedAddresses(watched) }
+        let resolved: [String]
+        if let savedResolution { resolved = savedResolution } else { resolved = await resolvedAddresses(watched) }
+        let addresses = ownMove.map { mine in resolved.filter { $0.caseInsensitiveCompare(mine) == .orderedSame } } ?? resolved
         guard !addresses.isEmpty else { return nil }
         perf.mark("resolved")
 
@@ -909,6 +923,12 @@ enum WalletIngest {
                             sendSigned: sendSigned)
         // …and take the flag off the sends that were yours all along.
         unflagOwnSends(context: context, sendSigned: sendSigned)
+        // After your own move, its row was all that was asked for.
+        if ownMove != nil {
+            let landed = reachedAny ? added : nil
+            perf.end(added: landed)
+            return landed
+        }
         // New token approvals ride the same pass (2026-07-16) — an
         // incremental filtered-log read per wallet per chain, landing
         // "Approved X to spend unlimited Y" things whose link is the wallet's
@@ -3385,15 +3405,26 @@ enum WalletIngest {
             return true
         }
 
+        /// When the newest read that names `owner` was made.
+        func lastKnownAt(owner: String) -> Date? {
+            readings().values
+                .filter { $0.tokens.contains { $0.owner.lowercased() == owner.lowercased() } }
+                .map(\.at).max()
+        }
+
+        private func readings() -> [String: Entry] {
+            if fresh.isEmpty, let data = UserDefaults.standard.data(forKey: Self.storeKey),
+               let stored = try? JSONDecoder().decode([String: Entry].self, from: data) {
+                return stored
+            }
+            return fresh
+        }
+
         /// The newest read of every address set, whatever its age, never a
         /// fetch — Markets' "You hold" line speaks only of what
         /// the Wallet already read.
         func lastKnown() -> [HeldToken] {
-            var all = fresh
-            if all.isEmpty, let data = UserDefaults.standard.data(forKey: Self.storeKey),
-               let stored = try? JSONDecoder().decode([String: Entry].self, from: data) {
-                all = stored
-            }
+            let all = readings()
             // Address sets overlap (one wallet's read, then all of them), so
             // each holding counts once, from the newest read that names it.
             var best: [String: (token: HeldToken, at: Date)] = [:]
@@ -3429,6 +3460,11 @@ enum WalletIngest {
         return await HoldingsCache.shared.lastKnown()
             .filter { $0.owner.lowercased() == key }
             .map { ($0.symbol, $0.contract, $0.network, $0.usd, $0.amount) }
+    }
+
+    /// When the Wallet last read this address, for a figure drawn from it.
+    static func lastKnownAt(owner: String) async -> Date? {
+        await HoldingsCache.shared.lastKnownAt(owner: owner)
     }
 
     static func lastKnownHeld() async -> (byContract: [String: Double], bySymbol: [String: Double]) {
@@ -3469,7 +3505,40 @@ enum WalletIngest {
     /// account, so Home asks again whatever the cache held.
     static let afterOwnMove: [Duration] = [.seconds(30), .seconds(150)]
 
-    static func readAgainAfterOwnMove(account: String) {
+    /// **AND ITS ROW.** The balance moved and Transactions did
+    /// not: only a whole pass lands a row, and with the app left open nothing
+    /// started one, so a swap stood in no list until the next foreground or
+    /// pull. Now your account's transfers are read at these times after a
+    /// move until the indexer has it; `tx` ends it early.
+    static let ownMoveRows: [Duration] = [.seconds(15), .seconds(45), .seconds(150)]
+
+    private static func landOwnMove(account: String, tx: String?) {
+        Task { @MainActor in
+            guard !DemoMode.isActive else { return }
+            var waited: Duration = .zero
+            for at in ownMoveRows {
+                try? await Task.sleep(for: at - waited)
+                waited = at
+                // A whole pass under way may have read before the move.
+                for _ in 0..<180 where running { try? await Task.sleep(for: .seconds(1)) }
+                guard let context = SharedStore.live?.mainContext else { return }
+                if let tx, hasRow(tx, context: context) { return }
+                let added = await refresh(context: context, ownMove: account)
+                NSLog("[Casberi] ownMove: transfers read %@ after, %d new", String(describing: at), added ?? -1)
+                if let tx { if hasRow(tx, context: context) { return } } else if (added ?? 0) > 0 { return }
+            }
+        }
+    }
+
+    /// Whether a Wallet row already links to transaction `tx`.
+    @MainActor
+    private static func hasRow(_ tx: String, context: ModelContext) -> Bool {
+        let hash = tx.lowercased()
+        return IngestSupport.existingRefsAndContent(context, source: "Wallet").content.contains { $0.lowercased().hasSuffix(hash) }
+    }
+
+    static func readAgainAfterOwnMove(account: String, tx: String? = nil) {
+        landOwnMove(account: account, tx: tx)
         Task.detached(priority: .utility) {
             var waited: Duration = .zero
             for at in afterOwnMove {

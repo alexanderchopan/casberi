@@ -69,7 +69,8 @@ enum YourAccountChain {
         }
         guard let root = json as? [String: Any] else { return (nil, status == 0 ? nil : "HTTP \(status)", false) }
         if let error = root["error"] as? [String: Any] {
-            return (nil, (error["message"] as? String) ?? "\(error)", true)
+            let said = (error["message"] as? String) ?? "\(error)"
+            return (nil, status == 429 && !PublicPendingRule.isBusy(said) ? "HTTP 429: \(said)" : said, true)
         }
         return (root["result"], nil, false)
     }
@@ -110,6 +111,7 @@ enum YourAccountChain {
         if let own = OwnNodeStore.settings.address(for: net.chainId) {
             let (result, error, _) = await post(own, method, params, as: OwnNodeStore.service)
             if let result, !(result is NSNull) { return result }
+            if let error, PublicPendingRule.isBusy(error) { throw Failure.noAnswer(String(localized: "Your node for \(net.name) is busy")) }
             throw error.map { Failure(message: $0) } ?? .noAnswer(String(localized: "Your node for \(net.name) did not answer"))
         }
         // A node's read is small: 20s over Tor, then a fresh circuit. The
@@ -123,21 +125,25 @@ enum YourAccountChain {
     static let nextNodeAfter: TimeInterval = 6
 
     /// The first of `net`'s nodes to answer. The next one joins as soon as
-    /// one fails, or after `nextNodeAfter` with no word.
+    /// one fails, or after `nextNodeAfter` with no word. When the last one is
+    /// busy the list is asked once more: on Ethereum the first node stalls on
+    /// about one call in ten and answers the same call at once when asked
+    /// again, so a busy second node ended a swap one more ask would have made.
     private static func firstNode(_ net: Network, _ method: String, _ params: [Any]) async throws -> Any {
         struct Asked: @unchecked Sendable { let params: [Any] }
         struct Said: @unchecked Sendable { let result: Any?; let error: String?; let refused: Bool }
         let asked = Asked(params: params)
         return try await withThrowingTaskGroup(of: Said?.self) { group in
             defer { group.cancelAll() }
-            var last = "\(net.name) did not answer"
-            var next = 0, waiting = 0
-            func ask() {
+            var last: String?
+            var next = 0, waiting = 0, again = false
+            func ask(after pause: TimeInterval = 0) {
                 guard next < net.rpcs.count else { return }
                 let url = net.rpcs[next]
                 next += 1
                 waiting += 1
                 group.addTask {
+                    if pause > 0 { try? await Task.sleep(for: .seconds(pause)) }
                     let (result, error, refused) = await post(url, method, asked.params, wait: 20)
                     return Said(result: result, error: error, refused: refused)
                 }
@@ -155,11 +161,30 @@ enum YourAccountChain {
                 // way; a 429 is the node's load, not the call: `mainnet.base.org`
                 // answered 20 of 60 balance reads in a burst over one circuit
                 // with a 429, and every one the next node was never asked.
-                if said.refused, method == "eth_call" { break }
-                ask()
+                // A 429 can come as an `error` object too, so the words are
+                // read, not only whether there was one.
+                let busy = said.error.map(PublicPendingRule.isBusy) ?? false
+                if said.refused, !busy, method == "eth_call" { break }
+                if busy, !again, next >= net.rpcs.count {
+                    again = true
+                    next = 0
+                    ask(after: 1)
+                } else {
+                    ask()
+                }
             }
-            throw Failure(message: last)
+            throw nodeFailure(last, on: net)
         }.result!
+    }
+
+    /// What a read no public node answered says: a node's load or outage in
+    /// the app's words, with the step that passes it; a refusal of the call
+    /// itself in the node's, which callers read.
+    static func nodeFailure(_ error: String?, on net: Network) -> Failure {
+        guard let error, !error.hasPrefix("HTTP ") || PublicPendingRule.isBusy(error) else {
+            return .noAnswer(String(localized: "\(net.name) did not answer"))
+        }
+        return PublicPendingRule.isBusy(error) ? .noAnswer(PublicPendingRule.busy(network: net.name)) : Failure(message: error)
     }
 
     /// A network's bundlers in the order asked: its own list, then on

@@ -2429,9 +2429,7 @@ struct MoveSentence: View, Equatable {
             Task { await readClipboard() }
             await readHoldings(shared: true)
             if Tokens.unsettled { Task { await readSettled() } }
-            if with == nil, let id = draftWithID {
-                with = heldBy[network.chainId]?.first { $0.id == id }
-            }
+            matchCarried()
             let carried = draftWithID != nil || draftSymbol != nil || coinCarried
             coinCarried = false
             draftWithID = nil
@@ -4080,7 +4078,7 @@ struct MoveSentence: View, Equatable {
             return have > 0 ? fee.map { $0 / have } : nil
         }
         return PrivatePlaces.Read(poolsRate: rate, poolsVettingBps: demo ? 0 : store.vettingBps(symbol: sym),
-                                  poolsLeast: pools.leastWords, tacitRate: tacit.reading.flatMap { tacit.earnRate($0) },
+                                  tacitRate: tacit.reading.flatMap { tacit.earnRate($0) },
                                   starfishRate: demo ? ["ETH": 0.021, "TAC": 0.064, "DAI": 0.038][onStarfish] : TacitStarfish.shared.rate(onStarfish),
                                   starfishFeeShare: share)
     }
@@ -11422,6 +11420,7 @@ struct MoveSentence: View, Equatable {
             olderReadingAt = last.at
             olderNetworks = Set(last.held.keys)
         }
+        if shared { await takeCarried() }
         // Every network at once: one slow node holds none of the others.
         var found: [Int: [Tokens.Held]] = [:]
         var failed: Set<Int> = []
@@ -11438,6 +11437,11 @@ struct MoveSentence: View, Equatable {
                 // fast ones never wait on the slowest.
                 if let held, heldBy[id] != held { heldBy[id] = held }
                 if held != nil, olderNetworks.contains(id) { olderNetworks.remove(id) }
+                if let held, id == network.chainId {
+                    matchCarried()
+                    // From's token is this reading's now, not Home's.
+                    if let w = with, let now = held.first(where: { $0.id == w.id }), now != w { with = now }
+                }
             }
         }
         // **A FAILED NETWORK IS ASKED ONCE MORE, ON ITS OWN (user:
@@ -11478,6 +11482,43 @@ struct MoveSentence: View, Equatable {
         // the older reading, dated, no longer "reading now".
         olderReading = false
         reach = await YourAccountReach.usable(account)
+    }
+
+    /// **THE TOKEN YOU OPENED IS IN FROM AS MOVE OPENS.** Home names the
+    /// token and its network, and Move waited for all three networks to
+    /// answer before it looked for it: right after a move of yours, which
+    /// drops the warm reading, From said Choose for the whole read. The
+    /// token stands on the reading Home drew it from, dated, until the chain
+    /// answers; a send still reads its own balance at the tap.
+    private func takeCarried() async {
+        matchCarried()
+        guard let id = draftWithID, with == nil else { return }
+        let net = network
+        guard let at = await WalletIngest.lastKnownAt(owner: account),
+              let mine = await Tokens.walletHeld(account, on: net).first(where: { $0.id == id }) else { return }
+        // Another token, or another network, was picked meanwhile.
+        guard draftWithID == id, with == nil, network == net else { return }
+        olderReadingAt = at
+        olderNetworks.insert(net.chainId)
+        carry(mine)
+    }
+
+    /// The carried token, from what its network has read.
+    private func matchCarried() {
+        guard let id = draftWithID, with == nil,
+              let h = heldBy[network.chainId]?.first(where: { $0.id == id }) else { return }
+        carry(h)
+    }
+
+    /// Into From, and on to the next blank: nothing is left to wait for.
+    private func carry(_ h: Tokens.Held) {
+        with = h
+        draftWithID = nil
+        Task { @MainActor in
+            // The rows are read off the sentence, which draws the token first.
+            try? await Task.sleep(for: Self.nextStepAfter)
+            advance()
+        }
     }
 
     /// Once more after your own move has settled, for what Ethereum's

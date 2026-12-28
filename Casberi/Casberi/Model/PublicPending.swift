@@ -111,8 +111,8 @@ final class PublicPending {
         switch verdict {
         case .waiting:
             return
-        case .landed:
-            WalletIngest.readAgainAfterOwnMove(account: op.account)
+        case .landed(let tx):
+            WalletIngest.readAgainAfterOwnMove(account: op.account, tx: tx)
             OwnSendPendingStore.shared.sent(usd: op.usd, feeOnly: op.feeOnly, before: op.before)
             if let started = op.started { steps.settleUnseen(started: started, ok: true) }
             let kind: NotifyKind = op.swap ? .moveSwappedPublic : .moveSentPublic

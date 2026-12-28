@@ -239,15 +239,15 @@ struct MakePrivateChat: View {
     var starfish = false
 }
 
-/// Earns, How soon, Cost, Limits, Who you can pay: the choice that changes
-/// each of Send's Private rows' line in place. Nil is Earns.
+/// Hides, Ready, Cost, Earns: the matrix's own words and order, as the choice
+/// that changes each of Send's Private rows' line in place. Nil is Earns.
 struct PrivatePlaceTopics: View {
     @Binding var topic: PrivatePlaces.Question?
 
     var body: some View {
         FlowLayout(spacing: DS.Space.s2) {
-            chip(nil, String(localized: "Earns"))
             ForEach(PrivatePlaces.Question.allCases) { q in chip(q, q.words) }
+            chip(nil, PrivatePlaces.Question.earns)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -265,10 +265,10 @@ struct PrivatePlaceTopics: View {
 /// The matrix's columns: their words, and how wide each stands. A narrow
 /// phone narrows them alike in every row, so the figures stay in line.
 private enum PrivateMatrix {
-    static var hides: String { String(localized: "Hides") }
-    static var ready: String { String(localized: "Ready") }
-    static var cost: String { String(localized: "Cost") }
-    static var earns: String { String(localized: "Earns") }
+    static var hides: String { PrivatePlaces.Question.hides.words }
+    static var ready: String { PrivatePlaces.Question.soon.words }
+    static var cost: String { PrivatePlaces.Question.cost.words }
+    static var earns: String { PrivatePlaces.Question.earns }
     static let widths: [CGFloat] = [80, 86, 62, 52]
 
     struct Cell {

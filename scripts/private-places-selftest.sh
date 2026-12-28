@@ -22,7 +22,7 @@ func check(_ ok: Bool, _ what: String) { if !ok { print("  ✗ \(what)"); failur
 typealias P = PrivatePlaces
 let all = P.Open(aztec: true, pools: true, railgun: true, tacit: true)
 let none = P.Read()
-let read = P.Read(poolsRate: 0.0203, poolsVettingBps: 50, poolsLeast: "$11 or 0.005 ETH", tacitRate: 0.08)
+let read = P.Read(poolsRate: 0.0203, poolsVettingBps: 50, tacitRate: 0.08)
 
 // Which places take what, A–Z.
 check(P.takes("USDC", open: all) == [.aztec, .pools, .railgun, .starfish], "USDC: Aztec, Privacy Pools, Railgun, Starfish")
@@ -51,7 +51,12 @@ check(P.best(nil, among: [.aztec, .railgun], symbol: "LINK", read: read) == nil,
 check(P.best(.cost, among: [.aztec, .pools, .railgun], symbol: "USDC", read: read)?.place == .railgun, "Railgun is cheapest at 0.25%")
 check(P.best(.cost, among: [.aztec, .railgun, .starfish], symbol: "ETH", read: read) == nil, "a fee quoted later stamps nothing")
 check(P.best(.soon, among: [.aztec, .pools, .railgun, .starfish], symbol: "ETH", read: read)?.word == "Fastest", "the fastest says Fastest")
-check(P.best(.limits, among: [.aztec, .pools], symbol: "USDC", read: read) == nil, "Limits has no best")
+check(P.best(.hides, among: [.aztec, .pools], symbol: "USDC", read: read) == nil, "Hides has no best")
+check(P.Question.allCases.map(\.words) + [P.Question.earns] == ["Hides", "Ready", "Cost", "Earns"], "Send's choices are the matrix's words, in its order")
+for place in P.Place.allCases {
+    let both = P.hides(place) == "Both"
+    check(P.answer(.hides, place, symbol: "ETH", read: none) == (both ? "Hides sender and receiver" : "Hides the sender"), "\(place.name)'s line hides what its cell does")
+}
 check(P.best(nil, among: [.pools], symbol: "USDC", read: read) == nil, "one place is no comparison")
 check(P.takes("USDC", open: P.Open()).isEmpty, "nothing open, nothing listed")
 check(!P.takes("WETH", open: all).contains(.pools), "Privacy Pools refuses WETH")
@@ -71,7 +76,6 @@ for place in P.Place.allCases {
 // Unread is nil, never a number.
 check(P.earns(.pools, symbol: "USDC", read: none) == nil, "an unread rate is not drawn")
 check(P.answer(.cost, .pools, symbol: "USDC", read: none) == nil, "an unread vetting fee is not drawn")
-check(P.answer(.limits, .pools, symbol: "USDC", read: none) == nil, "an unread minimum is not drawn")
 check(P.earns(.tacit, symbol: "TAC", read: none).map { !$0.contains("%") } ?? false, "Tacit unread names no figure")
 
 // The figures.
@@ -84,8 +88,6 @@ check(P.answer(.cost, .pools, symbol: "USDC", read: read) == "0.5%", "the vettin
 check(P.answer(.cost, .pools, symbol: "USDC", read: P.Read(poolsVettingBps: 0)) == "Free to move in", "no vetting fee says so")
 check(P.best(.soon, among: [.aztec, .pools, .railgun, .starfish, .tacit], symbol: "ETH", read: read) == nil, "a few minutes is not called faster than 5")
 check(P.answer(.soon, .aztec, symbol: "USDC", read: read) == "5 to 15 minutes", "Aztec's move in is Shield's, not a send's 20 seconds")
-check(P.answer(.limits, .pools, symbol: "ETH", read: read) == "At least $11 or 0.005 ETH", "the minimum as read")
-check(P.answer(.pays, .aztec, symbol: "USDC", read: read)?.contains("Ethereum") == true, "Aztec also pays Ethereum addresses")
 
 // The matrix: a word or a number a cell, and a dash (nil) for what is not known.
 check(P.hides(.aztec) == "Both" && P.hides(.railgun) == "Both", "Aztec and Railgun hide both")
@@ -139,6 +141,8 @@ mutate "a closed place is listed"           's/if open\.railgun \{ out\.append\(
 mutate "an unread rate is guessed"          's/return read\.poolsRate\.map \{ String\(localized: "Earns \\\(percent\(\$0\)\) in Aave"\) \}/return String(localized: "Earns \\(percent(read.poolsRate ?? 0.02)) in Aave")/'
 mutate "a crossing says Free"               's/guard !crosses, let share/guard let share/'
 mutate "Privacy Pools claims to hide both"  's/case \.aztec, \.railgun, \.starfish: return String\(localized: "Both"\)/case .aztec, .railgun, .starfish, .pools: return String(localized: "Both")/'
+mutate "Send's line claims Tacit hides both" 's/case \(\.hides, \.pools\), \(\.hides, \.tacit\): return String\(localized: "Hides the sender"\)/case (.hides, .pools), (.hides, .tacit): return String(localized: "Hides sender and receiver")/'
+mutate "the choices leave the matrix's order" 's/case hides, soon, cost\n/case soon, hides, cost\n/'
 mutate "under a cent reads as nothing"      's/if cents < 1 \{ return "<1¢" \}//'
 mutate "a few minutes beats 5 min"    's/case \.tacit: return eth \? 5 : 1/case .tacit: return eth ? 3 : 1/'
 mutate "Aztec moves in at a send's pace"    's/case \(\.soon, \.aztec\): return String\(localized: "5 to 15 minutes"\)/case (.soon, .aztec): return String(localized: "About 20 seconds")/'
@@ -153,6 +157,8 @@ done
 grep -q 'let share: Double? = BalancePrivacy\.shared\.hidden ? nil' Casberi/Casberi/Screens/MoveSentence.swift || fail "Starfish's flat fee as a share of the holding gives a hidden balance away"
 grep -q 'figure: BalancePrivacy\.shared\.value(h\.usd' Casberi/Casberi/Screens/MoveSentence.swift || fail "the amount over the matrix shows while balances are hidden"
 grep -q 'focus = with == nil ? nil : \.amount' Casberi/Casberi/Screens/MoveSentence.swift || fail "ETH into Tacit V1 opens with no keys, unlike every other place"
+[[ $(grep -c 'String(localized: "\(Hides\|Ready\|Cost\|Earns\)")' "$CHAT") == 0 ]] && grep -q 'PrivatePlaces\.Question\.hides\.words' "$CHAT" && grep -q 'chip(nil, PrivatePlaces\.Question\.earns)' "$CHAT" \
+  || fail "Send's choices and the matrix no longer share their words"
 grep -q 'crosses: token\.rides' "$CHAT" || fail "a token crossing from another network is not told apart, so its cost would read Free"
 grep -q 'case \.starfish: HomePlaceBand\.starfish' "$CHAT" && grep -q 'case "starfish": HomePlaceBand\.starfish' Casberi/Casberi/Screens/MovePlaceCards.swift \
   || fail "Starfish and Tacit wear one mark, and Starfish's card is not in its own colour"

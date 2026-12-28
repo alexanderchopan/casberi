@@ -92,7 +92,7 @@ def audit(code: dict) -> list:
         bad.append("the total's extras no longer start beside the holdings read — the total "
                    "waits for their sum again (A2)")
 
-    rf = body(ingest, "static func refresh(context: ModelContext)")
+    rf = body(ingest, "static func refresh(context: ModelContext,")
     first_other = rf.find("PeerBridge.sync(")
     for door in ("WalletApprovals.sync(", "WalletSafety.sync(", "SafeBridge.sync("):
         at = rf.find(door)
