@@ -1137,15 +1137,15 @@ extension FeedScreen {
             case .tacit: !bridges.bridges.contains { $0.name == TacitAccount.name && $0.status != .paused }
                 && !YourAccountFacts.coSigners.isEmpty
             // **WHAT STANDS ON HOME ADDS FROM HOME.** Its own answer there
-            // ends on Follow a wallet, Watch a token or Change Round-ups, or
-            // its row opens its own step. It is here until the first one.
+            // ends on Watch a token or Change Round-ups, or its row opens its
+            // own step. It is here until the first one.
             case .contact: HomeChat.shared.people.isEmpty
-            // Always: a card for what you linked has nowhere to add one more.
-            case .link: true
+            // Always: a card for what you linked has nowhere to add one more,
+            // and following is the same act for money at an address.
+            case .link, .follow: true
             case .subscription: SubscriptionsReading.shared.items(in: walletSubscriptionSources).isEmpty
             case .note: HomeChat.shared.note == nil
             case .settings: false
-            case .follow: FollowedNews.followed.isEmpty
             case .watch: Watchlist.shared.tokens.isEmpty
             case .savings: account && !(RoundUps.setting.on && !homeZero)
             // While you have none; then Tacit takes its place.

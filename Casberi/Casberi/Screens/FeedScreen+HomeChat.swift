@@ -191,7 +191,7 @@ extension FeedScreen {
     }
 
     /// What you keep, and the way to more of it.
-    enum HomeKept: Hashable { case linked, contacts, notes, settings, add }
+    enum HomeKept: Hashable { case linked, contacts, notes, settings, add, link, follow }
 
     private var homeKept: [HomeKept] {
         var out: [HomeKept] = []
@@ -200,7 +200,11 @@ extension FeedScreen {
         if HomeChat.shared.peopleCount > 0 { out.append(.contacts) }
         if HomeChat.shared.notes > 0 { out.append(.notes) }
         out.append(.settings)
-        if !homeAddable.isEmpty { out.append(.add) }
+        // Linking and following never leave the choices: both show money you
+        // keep elsewhere. Once they are all that is left, each is its own row,
+        // since "something" would promise a list.
+        if homeAddable.allSatisfy({ $0 == .link || $0 == .follow }) { out += [.link, .follow] }
+        else { out.append(.add) }
         return out
     }
 
@@ -234,16 +238,20 @@ extension FeedScreen {
             }
             .background { PageRow(id: Self.homeKeptRow(HomeAddItem.settings.label)) }
         case .add:
-            // Linking never leaves the choices. Once it is the only one left, the
-            // row says it and opens it: "something" would promise a list.
-            let links = homeAddable == [.link]
-            HomeHoldingLine(name: links ? String(localized: "Link an account") : String(localized: "Add something"),
-                            nameInk: DS.moveInk,
-                            act: { homeRaise("add", links ? homeAdding(at: .link) : homeAdding) }) {
-                DSGlyphLead(glyph: "plus", tint: DS.moveInk)
-            }
-            .background { PageRow(id: Self.homeKeptRow("add")) }
+            homeAddRow(String(localized: "Add something"), id: "add", homeAdding)
+        case .link:
+            homeAddRow(String(localized: "Link an account"), id: "link", homeAdding(at: .link))
+        case .follow:
+            homeAddRow(String(localized: "Follow a wallet"), id: "follow", homeAdding(at: .follow))
         }
+    }
+
+    /// A row that brings something in: pink, under what you keep.
+    private func homeAddRow(_ name: String, id: String, _ adding: HomeAdding) -> some View {
+        HomeHoldingLine(name: name, nameInk: DS.moveInk, act: { homeRaise(id, adding) }) {
+            DSGlyphLead(glyph: "plus", tint: DS.moveInk)
+        }
+        .background { PageRow(id: Self.homeKeptRow(id)) }
     }
 
     /// Its own step of the thread, reading on from the chat.
@@ -298,8 +306,6 @@ extension FeedScreen {
             }]
         case .roundUps:
             [HomeReply(id: "goal", name: String(localized: "Change Round-ups")) { chrome.homeAdding = homeAdding(at: .savings) }]
-        case .following:
-            [HomeReply(id: "follow", name: String(localized: "Follow a wallet")) { chrome.homeAdding = homeAdding(at: .follow) }]
         case .watchlist:
             [HomeReply(id: "watch", name: String(localized: "Watch a token")) { chrome.homeAdding = homeAdding(at: .watch) }]
         case .risks: homeRiskActs

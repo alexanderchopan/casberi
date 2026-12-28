@@ -202,11 +202,6 @@ extension FeedScreen {
             }
             walletFollowedActs(address)
             walletFollowedTransactions(moves)
-            // The only one you follow has no list under it, so the next one
-            // is added here (Following is added at the end of its own page).
-            if FollowedNews.followed.count == 1 {
-                walletReplies([.init(String(localized: "Follow a wallet")) { chrome.homeAdding = homeAdding(at: .follow) }])
-            }
         }
     }
 

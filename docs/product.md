@@ -184,7 +184,9 @@ One scroll and the only root.
   tap that only looked).
 - **The list** stands under the keys: Transactions, the month, Rounded up,
   Earned, Following, Watchlist and Risks, each a name and its figure; then a
-  plate with Contacts, Notes, Settings and Add something. What needs you is a
+  plate with Contacts, Notes, Settings and Add something, which becomes Link an
+  account and Follow a wallet once those are all there is left to add: both show
+  money you keep elsewhere, so they stand as a pair. What needs you is a
   bubble over it, the only one there, so a Home with no bubble needs nothing.
   Transactions says what today came to, "$143 today", and on a day no money
   moved it has no figure: an older day is not news. A row opens where it
@@ -209,7 +211,8 @@ One scroll and the only root.
 ### Add (its thread, opened from the last row of Home's list)
 What you keep has a row of its own there (Contacts, Notes, Settings), and "Add
 something" offers what has none yet. Each leaves that list once you have the
-first; Linked accounts always stand, since a card has nowhere to add another.
+first; Linked accounts and Followed wallets always stand, since this is the one
+place on Home that adds another.
 It opens as a list on glass over Home, dimmed (owner, 2026-12-22), and once you
 pick it is a chat to the last (owner, 2026-12-21: "we want to feel like user can
 do it all there not navigate to some far corner of the app"). There is no field
@@ -239,7 +242,7 @@ detail small under it.
   out. No letter heads, and no wallet badge on every row. Wallets nobody has
   named stay a group of their own, each with Name.
 - **Follow a wallet is one page in two frames** (2026-12-21): Add and the
-  end of Following. Who you deal with most, then your other names, one line
+  Following page. Who you deal with most, then your other names, one line
   each with Contacts' own faces; a typed name finds your own people before it
   is looked up. The whole row follows. In Add that is your answer and the
   chat ends on it, a bubble that opens the wallet's page; from Following it stays open and each + turns to a tick.
@@ -265,8 +268,7 @@ detail small under it.
   Notes. Backup stays in Settings.
 - **Settings is a row at the foot of Home's list,** and opens in the chat as
   the others do: one thing, not a page of its own.
-- **Money is not in Add something:** it comes in through Buy and Receive. The row
-  says "Link an account" once that is all there is left to add.
+- **Money is not in Add something:** it comes in through Buy and Receive.
 
 ### Move
 Five keys on Home, under the cards: **Buy, Earn, Receive, Send, Swap**. They
@@ -887,7 +889,8 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   holdings. Then Send and Copy address as your replies, then Transactions:
   the three newest in Home's row shape, each with its day, and a door to all
   of them. With one wallet followed, Home's Following row opens this page
-  directly, back goes to Home, and Follow a wallet ends it.
+  directly, and back goes to Home. The next wallet is followed from Home's
+  plate, never from here: one act, one door.
   **Tacit on Bitcoin follows itself** (owner, 2026-12-26: "a followed wallet
   appears when you do it", never an option): opening Tacit asks what the same
   key's Bitcoin address holds, and if that is anything (TAC, another Tacit
