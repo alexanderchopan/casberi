@@ -385,12 +385,8 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
     private func coSign(_ method: String, params: [String], digest: [UInt8], signer: String) async -> BrowserEthereum.Reply {
         await untilAskSheetGone()
         do {
-            let sig = try await SignerRequestSheet.asking(signer: signer, title: String(localized: "Your co-signer signs")) { ask in
-                try await YourAccountSignerLink.signForApp(method: method, params: params, digest: digest,
-                                                          signer: signer, resend: ask.resends,
-                                                          sent: { ask.ask(kept: $0) },
-                                                          show: { ask.pair($0); Self.openWallet(holding: signer, onto: $0) })
-            }
+            let sig = try await SignerRequestSheet.signs(String(localized: "Your co-signer signs"), method: method, params: params,
+                                                         digest: digest, signer: signer)
             coSignerSigned = true
             NSLog("browserEthereum| co-signer signed %@", method)
             return .result("\"0x\(sig.map { String(format: "%02x", $0) }.joined())\"")
@@ -431,11 +427,7 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
         sending = String(localized: "Waiting for your co-signer…")
         defer { sending = nil }
         do {
-            let hash = try await SignerRequestSheet.asking(signer: signer, title: String(localized: "Your co-signer sends")) { ask in
-                try await YourAccountSignerLink.sendForApp(tx: tx, signer: signer, resend: ask.resends,
-                                                          sent: { ask.ask(kept: $0) },
-                                                          show: { ask.pair($0); Self.openWallet(holding: signer, onto: $0) })
-            }
+            let hash = try await SignerRequestSheet.sends(String(localized: "Your co-signer sends"), tx: tx, signer: signer)
             NSLog("browserEthereum| co-signer sent | %@", hash)
             landActivity?(hash, TitleSeam.join(host, String(localized: "\(YourAccountOp.spoken(value, decimals: 18)) ETH from your co-signer")))
             return .result("\"\(hash)\"")
@@ -493,16 +485,6 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
             failed = why
             return .error(code: 4001, message: why)
         }
-    }
-
-    /// Opens the co-signer's own wallet onto a fresh pairing, on the phone,
-    /// when a session it settled before names which wallet holds it.
-    /// The Signer sheet's doors stay for any other.
-    private static func openWallet(holding signer: String, onto pairing: URL) {
-        guard UIDevice.current.userInterfaceIdiom == .phone,
-              let wallet = YourAccountSignerLink.walletHolding(signer),
-              let link = SignerSwitch.link(wallet, pairing: pairing) else { return }
-        UIApplication.shared.open(link)
     }
 
     /// What an app's transaction does, in words: a token

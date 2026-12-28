@@ -150,7 +150,7 @@ final class TacitStarfish {
     var row: (name: String, fact: String?, warns: Bool) {
         switch phase {
         case .connecting: return ("Starfish", String(localized: "Connecting privately…"), false)
-        case .signing: return ("Starfish", String(localized: "Waiting on your co-signer"), false)
+        case .signing: return ("Starfish", String(localized: "Waiting for your co-signer"), false)
         case .reading: return ("Starfish", String(localized: "Reading…"), false)
         case .failed(let why): return (why, String(localized: "Read again"), true)
         case .idle: break

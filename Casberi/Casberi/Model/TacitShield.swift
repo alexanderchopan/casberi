@@ -219,13 +219,9 @@ final class TacitShield {
                   let json = try? JSONSerialization.data(withJSONObject: data),
                   let text = String(data: json, encoding: .utf8) else { throw Stop.unreadable }
             let tac = Double(units) / 1e8
-            let signature = try await SignerRequestSheet.asking(
-                signer: coSigner, title: String(localized: "Co-signer signs \(TacitAccountRows.amount(tac)) TAC to Tacit")) { ask in
-                try await YourAccountSignerLink.signForApp(
-                    method: "eth_signTypedData_v4", params: [coSigner, text], digest: digest, signer: coSigner,
-                    resend: ask.resends, sent: { ask.ask(kept: $0) },
-                    show: { ask.pair($0); ShieldBridge.openCoSignerWallet(coSigner, onto: $0) })
-            }
+            let signature = try await SignerRequestSheet.signs(
+                String(localized: "Your co-signer signs \(TacitAccountRows.amount(tac)) TAC to Tacit"),
+                method: "eth_signTypedData_v4", params: [coSigner, text], digest: digest, signer: coSigner)
             guard signature.count == 65 else { throw Stop.unreadable }
             // 5. Handed to the leader.
             step = .handing

@@ -196,9 +196,9 @@ struct StarfishReceiveSheet: View {
                 MoveFootWord(word: receive.waiting(symbol) ? String(localized: "Review") : String(localized: "Get the address")) { open() }
             }
         case .signing:
-            MoveFootWord(word: starfish.holdsKey ? String(localized: "Reading…") : String(localized: "Waiting on your co-signer"), ink: DS.textSecondary)
+            MoveFootWord(word: starfish.holdsKey ? String(localized: "Reading…") : String(localized: "Waiting for your co-signer"), ink: DS.textSecondary)
         case .linking:
-            MoveFootWord(word: String(localized: "Waiting on your co-signer"), ink: DS.textSecondary)
+            MoveFootWord(word: String(localized: "Waiting for your co-signer"), ink: DS.textSecondary)
         case .reading:
             MoveFootWord(word: String(localized: "Reading…"), ink: DS.textSecondary)
         case .finish:

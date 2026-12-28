@@ -195,7 +195,7 @@ struct StarfishSwapSheet: View {
     @ViewBuilder private var foot: some View {
         switch swap.step {
         case .signing:
-            MoveFootWord(word: String(localized: "Waiting on your co-signer"), ink: DS.textSecondary)
+            MoveFootWord(word: String(localized: "Waiting for your co-signer"), ink: DS.textSecondary)
         case .proving:
             MoveFootWord(word: DeviceWord.proving, ink: DS.textSecondary)
         case .sending:

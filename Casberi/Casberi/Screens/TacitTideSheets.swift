@@ -157,7 +157,7 @@ struct TacitTideJoinSheet: View {
                 MoveFootWord(word: String(localized: "Type an amount"), ink: DS.textSecondary)
             }
         case .signing:
-            MoveFootWord(word: TacitStarfish.shared.holdsKey ? String(localized: "Reading the pool…") : String(localized: "Waiting on your co-signer"), ink: DS.textSecondary)
+            MoveFootWord(word: TacitStarfish.shared.holdsKey ? String(localized: "Reading the pool…") : String(localized: "Waiting for your co-signer"), ink: DS.textSecondary)
         case .quoting: MoveFootWord(word: String(localized: "Reading the pool…"), ink: DS.textSecondary)
         case .quoted:
             MoveHoldWord(word: String(localized: "Hold to deposit"), enabled: (!asks || ticked) && !DemoMode.isActive) { Task { await tide.sendJoin() } }
@@ -260,7 +260,7 @@ struct TacitTideLeaveSheet: View {
                 MoveFootWord(word: String(localized: "Review")) { review() }
             }
         case .signing:
-            MoveFootWord(word: TacitStarfish.shared.holdsKey ? String(localized: "Reading the pool…") : String(localized: "Waiting on your co-signer"), ink: DS.textSecondary)
+            MoveFootWord(word: TacitStarfish.shared.holdsKey ? String(localized: "Reading the pool…") : String(localized: "Waiting for your co-signer"), ink: DS.textSecondary)
         case .quoting: MoveFootWord(word: String(localized: "Reading the pool…"), ink: DS.textSecondary)
         case .quoted:
             MoveHoldWord(word: String(localized: "Hold to withdraw"), enabled: !DemoMode.isActive) { Task { await tide.sendLeave() } }

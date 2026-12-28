@@ -318,7 +318,7 @@ struct StarfishDepositSheet: View {
                 MoveFootWord(word: String(localized: "Type an amount"), ink: DS.textSecondary)
             }
         case .signing:
-            MoveFootWord(word: starfish.holdsKey ? String(localized: "Reading the fee…") : String(localized: "Waiting on your co-signer"), ink: DS.textSecondary)
+            MoveFootWord(word: starfish.holdsKey ? String(localized: "Reading the fee…") : String(localized: "Waiting for your co-signer"), ink: DS.textSecondary)
         case .quoting:
             MoveFootWord(word: String(localized: "Reading the fee…"), ink: DS.textSecondary)
         case .quoted:

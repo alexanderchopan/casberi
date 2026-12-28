@@ -105,7 +105,7 @@ struct StarfishMoveSheet: View {
                 MoveFootWord(word: starfish.readyBox != nil ? String(localized: "Review") : String(localized: "Start")) { review() }
             }
         case .signing:
-            MoveFootWord(word: starfish.holdsKey ? String(localized: "Reading…") : String(localized: "Waiting on your co-signer"), ink: DS.textSecondary)
+            MoveFootWord(word: starfish.holdsKey ? String(localized: "Reading…") : String(localized: "Waiting for your co-signer"), ink: DS.textSecondary)
         case .reading:
             MoveFootWord(word: String(localized: "Reading…"), ink: DS.textSecondary)
         case .finish:

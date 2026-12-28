@@ -165,7 +165,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - **AgentKit is NOT BUILT (user-declined after measuring)** — World App answered our own 3.0 bridge request and refused it (`verification_rejected`, "Visit an Orb"). → docs/hooks/wallet.md
 - **A World App username is a name ONLY in the follow field (`NameResolve.followTarget`), never a `NameResolve.Family`** → docs/hooks/wallet.md
 - `-safeProbe background` `-signerProbe` — Safe: background queue read, gateway-first confirmation, simulation. UNMEASURED
-- `-signerSheetPreview YES|<0x…>|connect|kept[:0x…]` `-signerWalletsInstalled "metamask,…"` — the Signer sheet over a sample link, asking no wallet
+- `-signerSheetPreview YES|<0x…>|connect|kept[:0x…[:rainbow]]` `-signerWalletsInstalled "metamask,…"` `-signerSheetSend YES` (a send your key has signed) — the Signer sheet over a sample link, asking no wallet
 - `-exportKeyPreview list|intro|shown|phrase` — with `-openSettings YES`, Export keys or one of its pages raised at mount: `shown` over a key put on no network, `phrase` over BIP-39's all-zero sample words (`recovery-phrase-selftest.sh`)
 - `-accountArrivedSample <0x…>` — draw your account as found in iCloud Keychain after this phone made another: Needs you and Move's page, taking it inert
 - `-coSignerOffProbe <step|all>` — Off without the co-signer

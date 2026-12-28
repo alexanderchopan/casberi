@@ -13,68 +13,267 @@ import UIKit
 /// **IT CAN BE LEFT (user: "when there is a failed send b/c my
 /// other wallet didn't sign, the screen is frozen in casberi").** Cancel, or
 /// pulling the sheet down, stops the ask at once; a wallet that turns the
-/// connection down ends it too. A Signer already paired is asked again with
-/// no code: the sheet says to approve in its wallet and opens it.
+/// connection down ends it too.
+///
+/// **ONE PAGE, TWO SIGNATURES.** A co-signer paired before was asked on a page
+/// of its own, words and four grey keys, and nobody knew it for the same ask.
+/// Now every ask opens on what is being signed, then the two who sign it: you,
+/// done, and your co-signer's wallet, waiting. That is why another app is
+/// about to open. Your other wallets stand under it by their icons, and a tap
+/// asks that one instead.
 struct SignerRequestSheet: View {
     let ask: SignerAsk
     private var signer: String? { ask.signer }
     @State private var copiedInstead = false
-    /// A wallet was opened from here, so an answer is on its way.
-    @State private var opened = false
+    /// The code is up: a wallet on another device is being paired.
+    @State private var showsCode = false
     /// The wallets on this phone with their own link, asked once.
     @State private var installed: [SignerSwitch.Wallet] = []
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// A phone cannot scan its own screen (user: "it's only relevant if you
-    /// had another phone"): there the wallet on this phone leads and the code
-    /// is small, for a second device; an iPad or a Mac leads with the code.
+    /// had another phone"): there the wallets on this phone lead and the code
+    /// is asked for; an iPad leads with the code.
     private let onPhone = UIDevice.current.userInterfaceIdiom == .phone
 
     var body: some View {
-        DSTray(title: ask.title ?? (signer == nil ? String(localized: "Your co-signer") : String(localized: "Your co-signer signs too")),
-               height: onPhone ? 420 : 600, detents: [.large]) {
-            VStack(alignment: .leading, spacing: DS.Space.s3) {
-                if ask.kept {
-                    kept
-                } else if let url = ask.link {
-                    pairing(url)
+        DSTray(title: "", height: onPhone ? 420 : 600, detents: [.large], titled: false) {
+            VStack(alignment: .leading, spacing: DS.Space.s4) {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: DS.Space.s6) {
+                        head
+                        if !ask.reads, ask.keySigned || ask.wallet != nil || ask.kept { signatures }
+                        if !ask.kept, ask.link == nil { gettingLink }
+                        if !wallets.isEmpty || codeAsked { others }
+                        if let url = ask.link, codeShown { pairing(url) }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, DS.Space.s3)
                 }
-                // Connecting only reads, so nothing is being waited on until
-                // a wallet has been opened.
-                if !ask.reads || ask.link == nil || opened { waiting }
-                // What Use another wallet asks of the other wallet.
-                if ask.kept, ask.canSwitch, let signer {
-                    DSFootnote("It must hold \(AddressTail.short(signer, wholeUpTo: 4))'s key.")
-                }
-                let acts = replies
-                if !acts.isEmpty { DSReplyActs(acts: acts, largest: 1) }
+                .scrollIndicators(.hidden)
+                .scrollBounceBehavior(.basedOnSize)
+                foot
             }
         }
         .onAppear { installed = Self.installedWallets() }
         .onDisappear { ask.dismissed() }
     }
 
-    /// The sheet's verbs answer on your side, as a transaction's do: Cancel
-    /// the quiet one, the wallet's door last.
-    private var replies: [DSReplyActs.Act] {
-        var out: [DSReplyActs.Act] = []
-        if !ask.reads {
-            out.append(.init(String(localized: "Cancel"), id: "cancel", quiet: true) { ask.cancel() })
+    // MARK: What is being signed
+
+    @ViewBuilder private var head: some View {
+        VStack(alignment: .leading, spacing: DS.Space.s1) {
+            if let figure = ask.about?.figure {
+                Text(verbatim: figure).dsText(.price64).foregroundStyle(DS.textPrimary)
+                    .lineLimit(1).minimumScaleFactor(0.5)
+            } else {
+                Text(verbatim: ask.title ?? ask.about?.words
+                     ?? (signer == nil ? String(localized: "Your co-signer") : String(localized: "Your co-signer signs too")))
+                    .dsText(.heading28).foregroundStyle(DS.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Text(verbatim: says).dsText(.body20).foregroundStyle(DS.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        // Out of a wallet that will not answer, the ask kept: the same
-        // signature over a fresh pairing.
-        if ask.kept, ask.canSwitch, signer != nil {
-            out.append(.init(String(localized: "Use another wallet"), id: "another", quiet: true) { ask.useAnother() })
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private var says: String {
+        if ask.reads { return String(localized: "Casberi sees the address and can't move anything.") }
+        if ask.keySigned {
+            if let to = ask.about?.to { return String(localized: "to \(to), once both have signed") }
+            return String(localized: "Needs both signatures")
         }
-        // No answer yet: the same question again, and the wallet reopened
-        // onto it.
-        if ask.canAskAgain {
-            out.append(.init(String(localized: "Ask again"), id: "again") { ask.again() })
+        if let signer {
+            let tail = AddressTail.short(signer, wholeUpTo: 4)
+            return onPhone || ask.kept ? String(localized: "Approve in the wallet holding \(tail).")
+                                       : String(localized: "Scan with \(tail) in its wallet, then approve.")
         }
-        // Opened, never asked `canOpenURL` first: a wallet's own scheme is
-        // not one this app declares, so the answer would always be no.
-        if ask.kept, let door = ask.door {
-            out.append(.init(String(localized: "Open wallet"), id: "open") { UIApplication.shared.open(door) })
+        if ask.kept { return String(localized: "Approve in your wallet.") }
+        return onPhone ? String(localized: "Approve twice in the wallet you want: connect, then sign.")
+                       : String(localized: "Scan, then approve twice: connect, then sign.")
+    }
+
+    // MARK: Who signs it
+
+    /// You and your co-signer side by side; one over the other at the largest
+    /// type. Yours only where your key has signed, never drawn as if it had.
+    private var signatures: some View {
+        let across = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: DS.Space.s2))
+                                                  : AnyLayout(HStackLayout(spacing: DS.Space.s2))
+        return across {
+            if ask.keySigned {
+                card(HomePlaceBand.group, name: String(localized: "You"), state: String(localized: "Signed"), stateInk: DS.confirmInk) {
+                    Image(systemName: "faceid").dsGlyph(.hero).foregroundStyle(DS.textPrimary)
+                }
+                .accessibilityElement(children: .combine)
+            }
+            if let open = openAsked {
+                Button { DSHaptic.tap(); open() } label: { theirs }.buttonStyle(PressSpring())
+                    .accessibilityHint(Text("Open \(theirName)"))
+            } else {
+                theirs.accessibilityElement(children: .combine)
+            }
         }
+    }
+
+    private var theirName: String { ask.wallet?.name ?? String(localized: "Co-signer") }
+
+    @ViewBuilder private var theirs: some View {
+        let tint = ask.wallet.flatMap { HomePlaceBand.wallet($0.name) }
+        let asked = ask.kept || ask.wallet != nil
+        // On a brand's colour every word is one ink; on the grey the state
+        // wears its own.
+        card(tint ?? HomePlaceBand.group, name: theirName,
+             state: asked ? String(localized: "Waiting") : String(localized: "Not asked yet"),
+             stateInk: tint?.ink ?? (asked ? DS.attentionInk : DS.textSecondary), brand: tint != nil) {
+            if let wallet = ask.wallet {
+                icon(wallet, DS.Mark.hero)
+            } else {
+                Image(systemName: "wallet.bifold").dsGlyph(.hero).foregroundStyle(DS.textPrimary)
+            }
+        }
+    }
+
+    private func card(_ tint: HomePlaceBand.Tint, name: String, state: String, stateInk: Color, brand: Bool = false,
+                      @ViewBuilder mark: () -> some View) -> some View {
+        let shape = RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
+        return VStack(alignment: .leading, spacing: 0) {
+            mark().frame(height: DS.Mark.hero)
+            Spacer(minLength: DS.Space.s6)
+            Text(verbatim: name).dsText(.heading24).foregroundStyle(tint.ink)
+                .lineLimit(1).minimumScaleFactor(0.7)
+            Text(verbatim: state).dsText(.body20).foregroundStyle(stateInk)
+                .contentTransition(.opacity)
+        }
+        .frame(maxWidth: .infinity, minHeight: Self.cardHeight, alignment: .leading)
+        .padding(DS.Space.s4)
+        .background(tint.fill, in: shape)
+        .cardEdge(shape, brand: brand)
+        .contentShape(shape)
+    }
+
+    private static let cardHeight: CGFloat = 176
+
+    // MARK: Another wallet
+
+    /// The wallets on the page besides the one asked: every one of yours on
+    /// this phone. A send an app asked for stays with the wallet it went to
+    /// (`SignerRequestSheet.sends`), so once asked none is offered there.
+    private var wallets: [SignerSwitch.Wallet] {
+        guard !ask.kept || ask.canSwitch else { return [] }
+        var out: [SignerSwitch.Wallet] = []
+        for w in installed where w.name != ask.wallet?.name && !out.contains(where: { $0.name == w.name }) { out.append(w) }
         return out
+    }
+
+    /// Whether a code can be asked for: a link to draw, or an ask that can
+    /// let its wallet go and get one.
+    private var codeAsked: Bool { !codeShown && (ask.link != nil || ask.kept && ask.canSwitch) }
+
+    /// The code stands on the page: asked for, on an iPad, or because no
+    /// wallet of the list is on this phone to choose.
+    private var codeShown: Bool { ask.link != nil && (showsCode || !onPhone || wallets.isEmpty && ask.wallet == nil) }
+
+    private var others: some View {
+        VStack(alignment: .leading, spacing: DS.Space.s4) {
+            Text(ask.kept || ask.wallet != nil ? "Sign with another wallet" : "Choose a wallet")
+                .dsText(.heading20).foregroundStyle(DS.textPrimary)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 132 : 72), spacing: DS.Space.s2)],
+                      alignment: .leading, spacing: DS.Space.s4) {
+                ForEach(wallets, id: \.name) { wallet in
+                    tile(wallet.name) { pick(wallet) } mark: { icon(wallet, DS.Mark.tile) }
+                }
+                if codeAsked {
+                    tile(String(localized: "QR code")) {
+                        withAnimation(DS.Motion.standard) { showsCode = true }
+                        if ask.kept { ask.useAnother() }
+                    } mark: {
+                        Image(systemName: "qrcode").dsGlyph(.title).foregroundStyle(DS.textPrimary)
+                            .frame(width: DS.Mark.tile, height: DS.Mark.tile)
+                            .background(KeyFace.grey, in: RoundedRectangle(cornerRadius: DS.Radius.appIcon(DS.Mark.tile), style: .continuous))
+                    }
+                }
+            }
+        }
+    }
+
+    private func tile(_ name: String, _ act: @escaping () -> Void, @ViewBuilder mark: () -> some View) -> some View {
+        Button { DSHaptic.tap(); act() } label: {
+            VStack(spacing: DS.Space.s2) {
+                mark()
+                Text(verbatim: name).dsText(.label15).foregroundStyle(DS.textPrimary)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressSpring())
+    }
+
+    private func icon(_ wallet: SignerSwitch.Wallet, _ side: CGFloat) -> some View {
+        Image(wallet.mark).resizable().scaledToFill()
+            .frame(width: side, height: side)
+            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.appIcon(side), style: .continuous))
+            .accessibilityHidden(true)
+    }
+
+    /// A wallet's own link onto the pairing when there is one (the bare `wc:`
+    /// link went to whichever app claims it, and no other could be picked),
+    /// else the ask moves to it.
+    private func pick(_ wallet: SignerSwitch.Wallet) {
+        if let url = ask.link,
+           let door = SignerSwitch.doors(pairing: url, installed: { installed.contains($0) }).first(where: { $0.wallet?.name == wallet.name }) {
+            withAnimation(DS.Motion.standard) { ask.opened(wallet); showsCode = false }
+            UIApplication.shared.open(door.url)
+        } else {
+            ask.open(wallet)
+        }
+    }
+
+    // MARK: The foot
+
+    /// What opens the wallet asked, nil when nothing here can: it is on
+    /// another device, or none has been picked.
+    private var openAsked: (() -> Void)? {
+        if let wallet = ask.wallet {
+            guard installed.contains(where: { $0.name == wallet.name }) else { return nil }
+            return { ask.link == nil ? ask.open(wallet) : pick(wallet) }
+        }
+        // Opened, never asked `canOpenURL` first: a wallet's own scheme is not
+        // one this app declares, so the answer would always be no.
+        if ask.kept, let door = ask.door { return { UIApplication.shared.open(door) } }
+        // No wallet of the list here: whichever claims WalletConnect's link.
+        if let url = ask.link, wallets.isEmpty {
+            return {
+                if UIApplication.shared.canOpenURL(url) {
+                    UIApplication.shared.open(url)
+                } else {
+                    DSPasteboard.copySensitive(url.absoluteString)
+                    withAnimation(DS.Motion.standard) { copiedInstead = true }
+                }
+            }
+        }
+        return nil
+    }
+
+    /// Cancel, and the one act: the wallet asked, or the same question again
+    /// once it has had time to answer.
+    private var foot: some View {
+        HStack(spacing: DS.Space.s4) {
+            Button { DSHaptic.selection(); ask.cancel() } label: {
+                Text("Cancel").dsText(.body20).foregroundStyle(DS.textSecondary)
+                    .padding(.vertical, DS.Space.s4).padding(.trailing, DS.Space.s4)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(RowPress())
+            Spacer(minLength: 0)
+            if ask.kept, ask.canAskAgain {
+                DSAskButton(word: String(localized: "Ask again")) { ask.again() }
+            } else if let open = openAsked {
+                DSAskButton(word: ask.wallet.map { String(localized: "Open \($0.name)") } ?? String(localized: "Open wallet"), action: open)
+            }
+        }
     }
 
     /// Which of `SignerSwitch.wallets` this phone has. The Mac answers none,
@@ -92,32 +291,12 @@ struct SignerRequestSheet: View {
         }
     }
 
-    /// A Signer paired before: no code, its wallet asked again.
-    private var kept: some View {
-        Text(signer.map { String(localized: "Approve in the wallet holding \(AddressTail.short($0, wholeUpTo: 4)).") }
-             ?? String(localized: "Approve in your wallet."))
-            .dsText(.body20)
-            .foregroundStyle(DS.textSecondary)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
-    @ViewBuilder private func pairing(_ url: URL) -> some View {
-                Text(ask.reads ? String(localized: "Casberi sees the address and can't move anything.") : onPhone
-                     ? (signer.map { String(localized: "Approve in the wallet holding \(AddressTail.short($0, wholeUpTo: 4)).") }
-                        ?? String(localized: "Approve twice in the wallet you want: connect, then sign."))
-                     : (signer.map { String(localized: "Scan with \(AddressTail.short($0, wholeUpTo: 4)) in its wallet, then approve.") }
-                        ?? String(localized: "Scan, then approve twice: connect, then sign.")))
-                    .dsText(.body20)
-                    .foregroundStyle(DS.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                if !onPhone, let code = Self.code(url.absoluteString) {
-                    codeImage(code, side: 260)
-                        .frame(maxWidth: .infinity)
-                }
-                doors(url)
-                if onPhone, let code = Self.code(url.absoluteString) {
-                    // The second device's door, last and small: a code, and
-                    // the one line saying who it is for.
+    /// The way in for a wallet on another device: the code, and the link to
+    /// paste into any other.
+    private func pairing(_ url: URL) -> some View {
+        VStack(alignment: .leading, spacing: DS.Space.s3) {
+            if let code = Self.code(url.absoluteString) {
+                if onPhone {
                     HStack(alignment: .center, spacing: DS.Space.s3) {
                         codeImage(code, side: 96)
                         VStack(alignment: .leading, spacing: DS.Space.s1) {
@@ -130,8 +309,24 @@ struct SignerRequestSheet: View {
                         }
                         .fixedSize(horizontal: false, vertical: true)
                     }
-                    .padding(.top, DS.Space.s3)
+                } else {
+                    codeImage(code, side: 260).frame(maxWidth: .infinity)
                 }
+            }
+            if copiedInstead {
+                Text("No wallet opens it. Link copied: paste it in yours.")
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            DSCopyRow(value: url.absoluteString, label: "Copy link", sensitive: true)
+        }
+    }
+
+    private var gettingLink: some View {
+        HStack(spacing: DS.Space.s2) {
+            DSSpinner()
+            Text("Getting a link").dsText(.body20).foregroundStyle(DS.textSecondary)
+        }
     }
 
     /// The code on white, which a camera needs around it to read it.
@@ -144,70 +339,6 @@ struct SignerRequestSheet: View {
             .padding(side < 160 ? DS.Space.s2 : DS.Space.s3)
             .background(Color.white, in: RoundedRectangle(cornerRadius: DS.Radius.card))
             .accessibilityLabel(Text("WalletConnect code"))
-    }
-
-    private var waiting: some View {
-        HStack(spacing: DS.Space.s2) {
-            DSSpinner()
-            Text(ask.reads && ask.link == nil ? String(localized: "Getting a link")
-                 : signer == nil ? String(localized: "Waiting for your wallet") : String(localized: "Waiting for your co-signer"))
-                .dsText(.body20)
-                .foregroundStyle(DS.textSecondary)
-        }
-    }
-
-    /// One door per wallet on this phone, onto its own link (the
-    /// bare `wc:` link went to whichever app claims it, Rainbow on the
-    /// user's phone, and no other could be picked); none, the `wc:` door.
-    @ViewBuilder private func doors(_ url: URL) -> some View {
-        ForEach(SignerSwitch.doors(pairing: url, installed: { installed.contains($0) }), id: \.url) { door in
-            if let wallet = door.wallet {
-                walletRow(wallet) {
-                    UIApplication.shared.open(door.url)
-                    withAnimation(DS.Motion.standard) { opened = true }
-                }
-            } else {
-                DSReplyActs(acts: [.init(String(localized: "Open wallet"), id: "open") {
-                    // The wallet that claims WalletConnect's own link (Rainbow,
-                    // Trust, Zerion…); none here, the link is copied instead.
-                    if UIApplication.shared.canOpenURL(door.url) {
-                        UIApplication.shared.open(door.url)
-                        withAnimation(DS.Motion.standard) { opened = true }
-                    } else {
-                        DSPasteboard.copySensitive(door.url.absoluteString)
-                        withAnimation(DS.Motion.standard) { copiedInstead = true }
-                    }
-                }], largest: 1)
-            }
-        }
-        if copiedInstead {
-            Text("No wallet opens it. Link copied: paste it in yours.")
-                .dsText(.body20).foregroundStyle(DS.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        DSCopyRow(value: url.absoluteString, label: "Copy link", sensitive: true)
-    }
-
-    /// A wallet on this phone by its own icon and name, as every app is drawn.
-    private func walletRow(_ wallet: SignerSwitch.Wallet, _ act: @escaping () -> Void) -> some View {
-        Button {
-            DSHaptic.tap()
-            act()
-        } label: {
-            HStack(spacing: DS.Space.s3) {
-                Image(wallet.mark).resizable().scaledToFill()
-                    .frame(width: DS.Mark.row, height: DS.Mark.row)
-                    .clipShape(RoundedRectangle(cornerRadius: DS.Radius.appIcon(DS.Mark.row), style: .continuous))
-                    .accessibilityHidden(true)
-                Text(verbatim: wallet.name).dsText(.heading20).foregroundStyle(DS.textPrimary)
-                Spacer(minLength: 0)
-            }
-            .frame(minHeight: DSFeed.headHeight)
-            .padding(.vertical, DS.Space.s2)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(RowPress())
-        .accessibilityLabel(Text("Open \(wallet.name)"))
     }
 
     /// The link as a QR code, one pixel a module (scaled without smoothing).
@@ -239,6 +370,27 @@ struct SignerRequestSheet: View {
         }
     }
 
+    /// One signature for an app by your co-signer (a site, Tacit, Shield):
+    /// the same sheet and the same ways out as a send's, one call so none can
+    /// leave one out. A SEND an app asks for is never offered to another
+    /// wallet: the first may still send it.
+    static func signs(_ title: String, method: String, params: [String], digest: [UInt8], signer: String) async throws -> [UInt8] {
+        try await asking(signer: signer, title: title) { ask in
+            await ask.offerSwitch()
+            return try await YourAccountSignerLink.signForApp(method: method, params: params, digest: digest, signer: signer,
+                                                              resend: ask.resends, switching: ask.switches,
+                                                              sent: { ask.ask(kept: $0) }, show: { ask.pair($0, opening: signer) })
+        }
+    }
+
+    /// One send an app asked for, by your co-signer's own wallet.
+    static func sends(_ title: String, tx: [String: String], signer: String) async throws -> String {
+        try await asking(signer: signer, title: title) { ask in
+            try await YourAccountSignerLink.sendForApp(tx: tx, signer: signer, resend: ask.resends,
+                                                       sent: { ask.ask(kept: $0) }, show: { ask.pair($0, opening: signer) })
+        }
+    }
+
     /// How an ask of the Signer ended, when it did not sign.
     static func words(_ error: Error) -> String {
         if error is CancellationError { return String(localized: "Cancelled, so nothing was sent") }
@@ -256,7 +408,8 @@ struct SignerRequestSheet: View {
     /// comes down however `work` ends.
     static func asking<T: Sendable>(signer: String?, title: String? = nil, reads: Bool = false,
                                     _ work: @escaping @Sendable (SignerAsk) async throws -> T) async throws -> T {
-        let ask = await MainActor.run { SignerAsk(signer: signer, title: title, reads: reads) }
+        let about = SignerAbout.now, keySigned = SignerAbout.keySigned
+        let ask = await MainActor.run { SignerAsk(signer: signer, title: title, reads: reads, about: about, keySigned: keySigned) }
         // A connect answers the tap at once; its link follows.
         if reads { await ask.raise() }
         let task = Task { try await work(ask) }
@@ -415,6 +568,12 @@ final class SignerAsk {
     private(set) var link: URL?
     private(set) var door: URL?
     private(set) var kept = false
+    /// The wallet asked, when it is one of `SignerSwitch.wallets`: by its
+    /// session's own door, else the session naming the co-signer.
+    private(set) var wallet: SignerSwitch.Wallet?
+    /// A wallet picked before its link has come; it opens onto the link.
+    @ObservationIgnored private var picked: SignerSwitch.Wallet?
+    @ObservationIgnored private var switched = false
     private(set) var cancelled = false
     /// Ask again is offered once the wallet has had `askAgainAfter` to answer.
     private(set) var canAskAgain = false
@@ -434,7 +593,14 @@ final class SignerAsk {
     /// Connecting to follow: an address is read and nothing is signed.
     let reads: Bool
 
-    init(signer: String?, title: String? = nil, reads: Bool = false) {
+    /// What is being signed, where the ask knows it.
+    let about: SignerAbout?
+    /// Your own key has signed it, so the sheet may say so.
+    let keySigned: Bool
+
+    init(signer: String?, title: String? = nil, reads: Bool = false, about: SignerAbout? = nil, keySigned: Bool = false) {
+        self.about = about
+        self.keySigned = keySigned
         self.signer = signer
         self.title = title
         self.reads = reads
@@ -450,10 +616,29 @@ final class SignerAsk {
         withAnimation(DS.Motion.standard) {
             kept = false
             door = nil
+            wallet = nil
             canAskAgain = false
         }
         offer?.cancel()
+        switched = true
         switches.fire()
+    }
+
+    /// A wallet opened onto the pairing's link from the sheet.
+    func opened(_ w: SignerSwitch.Wallet) { wallet = w }
+
+    /// A wallet's icon tapped before there is a link: the one asked is opened
+    /// onto its request, asked again once it has had time to answer; another
+    /// is asked instead, opened as soon as its link comes.
+    func open(_ w: SignerSwitch.Wallet) {
+        guard !closing else { return }
+        if kept, w.name == wallet?.name {
+            if canAskAgain { again() } else if let to = door ?? URL(string: "\(w.scheme)://") { UIApplication.shared.open(to) }
+            return
+        }
+        guard !kept || canSwitch else { return }
+        picked = w
+        if kept { useAnother() }
     }
 
     func pair(_ url: URL) {
@@ -461,6 +646,23 @@ final class SignerAsk {
         door = nil
         kept = false
         raise()
+        if let picked, let link = SignerSwitch.link(picked, pairing: url) {
+            wallet = picked
+            UIApplication.shared.open(link)
+        }
+        picked = nil
+    }
+
+    /// A fresh pairing, the co-signer's own wallet opened onto it at once on
+    /// the phone when a session it settled before names it. Not after another
+    /// was chosen: that one was just let go.
+    func pair(_ url: URL, opening signer: String) {
+        pair(url)
+        guard !switched, !closing, UIDevice.current.userInterfaceIdiom == .phone,
+              let wallet = YourAccountSignerLink.walletHolding(signer),
+              let link = SignerSwitch.link(wallet, pairing: url) else { return }
+        self.wallet = wallet
+        UIApplication.shared.open(link)
     }
 
     /// A Signer paired before: its request is already sent, so on the
@@ -469,6 +671,8 @@ final class SignerAsk {
     /// is approved there.
     func ask(kept door: URL?) {
         self.door = door
+        wallet = door.flatMap { d in SignerSwitch.wallets.first { $0.scheme == d.scheme } }
+            ?? wallet ?? (switched ? nil : signer.flatMap { YourAccountSignerLink.walletHolding($0) })
         link = nil
         kept = true
         raise()

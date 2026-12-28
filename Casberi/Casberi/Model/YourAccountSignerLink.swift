@@ -106,12 +106,12 @@ enum YourAccountSignerLink {
     /// `sent` gets the wallet's own door, so the wallet is opened onto it, and
     /// each `resend` asks the same question again (as a send does): a wallet left in the background misses a request.
     static func signForApp(method appMethod: String, params: [String], digest: [UInt8], signer: String,
-                           timeout: Duration = wait, resend: SignerSignal? = nil,
+                           timeout: Duration = wait, resend: SignerSignal? = nil, switching: SignerSignal? = nil,
                            sent: @MainActor (URL?) -> Void = { _ in },
                            show: @MainActor (URL) -> Void) async throws -> [UInt8] {
         guard ["personal_sign", "eth_signTypedData_v4"].contains(appMethod), digest.count == 32 else { throw Failure.unavailable }
         let value = try await askForApp(method: appMethod, params: AnyCodable(params), signer: signer, timeout: timeout,
-                                        resend: resend, sent: sent, show: show)
+                                        resend: resend, switching: switching, sent: sent, show: show)
         guard let hex = try? value.get(String.self) else { throw Failure.malformedSignature }
         let signature = try normalized(hex)
         guard EcRecover.address(digest: digest, signature: signature)?.caseInsensitiveCompare(signer) == .orderedSame else {
@@ -138,9 +138,23 @@ enum YourAccountSignerLink {
 
     /// One request of an app's on Ethereum, asked of the co-signer's wallet
     /// over a fresh pairing for that one method, let go once answered.
+    /// `switching` lets that wallet go and asks another.
     private static func askForApp(method appMethod: String, params: AnyCodable, signer: String, timeout: Duration,
-                                  resend: SignerSignal?, sent: @MainActor (URL?) -> Void,
+                                  resend: SignerSignal?, switching: SignerSignal? = nil, sent: @MainActor (URL?) -> Void,
                                   show: @MainActor (URL) -> Void) async throws -> AnyCodable {
+        while true {
+            do {
+                return try await askOnceForApp(method: appMethod, params: params, signer: signer, timeout: timeout,
+                                               resend: resend, switching: switching, sent: sent, show: show)
+            } catch Failure.switched {
+                trace("another wallet for an app: pairing afresh")
+            }
+        }
+    }
+
+    private static func askOnceForApp(method appMethod: String, params: AnyCodable, signer: String, timeout: Duration,
+                                      resend: SignerSignal?, switching: SignerSignal?, sent: @MainActor (URL?) -> Void,
+                                      show: @MainActor (URL) -> Void) async throws -> AnyCodable {
         let chainId = YourAccountOp.ethereum.chainId
         let pairing = try await connect(signer: signer, chainIds: [chainId], method: appMethod, timeout: timeout, show: show)
         defer { close(pairing) }
@@ -150,8 +164,8 @@ enum YourAccountSignerLink {
         }
         let request = try make()
         let ids = Asked(request.id)
-        let resends = resend?.stream()
-        async let answer = answer(to: ids, topic: pairing.topic, timeout: timeout)
+        let resends = resend?.stream(), switches = switching?.stream()
+        async let answer = answer(to: ids, topic: pairing.topic, timeout: timeout, switching: switches)
         let again = Task {
             guard let resends else { return }
             for await _ in resends {

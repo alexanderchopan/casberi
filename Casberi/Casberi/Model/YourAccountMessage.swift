@@ -75,7 +75,9 @@ enum YourAccountMessage {
                   YourAccountSignerProof.digest(typed) == messageHash else {
                 throw Failure(message: "The message could not be wrapped")
             }
-            let ecdsa = try await coSigner.sign(messageHash, typed)
+            let ecdsa = try await SignerAbout.$now.withValue(SignerAbout(words: reason)) {
+                try await SignerAbout.$keySigned.withValue(true) { try await coSigner.sign(messageHash, typed) }
+            }
             // `bothSignatures` is a SafeOp's: its 12 bytes of time bounds are
             // the 4337 module's and no part of an ERC-1271 signature.
             guard let both = YourAccountOp.bothSignatures(r: r, s: s, owner: signer.owner, signer: coSigner.owner, ecdsa: ecdsa) else {

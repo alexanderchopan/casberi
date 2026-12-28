@@ -62,7 +62,9 @@ enum AztecCoSign {
               let digest = YourAccountSignerProof.digest(typed) else {
             throw Failure(message: String(localized: "This could not be written"))
         }
-        let signature = try await coSigner.sign(digest, typed)
+        let signature = try await SignerAbout.$now.withValue(SignerAbout(words: action)) {
+            try await coSigner.sign(digest, typed)
+        }
         guard EcRecover.address(digest: digest, signature: signature)?.caseInsensitiveCompare(coSigner.owner) == .orderedSame else {
             throw Failure(message: String(localized: "That wallet is not your co-signer, so nothing was sent"))
         }

@@ -2602,9 +2602,15 @@ enum ProbeHooks {
                 // Use another wallet too. `-signerWalletsInstalled
                 // "metamask,rainbow,rabby"` draws the pairing's wallet doors.
                 if raw.hasPrefix("kept") {
-                    let ask = SignerAsk(signer: raw.split(separator: ":").dropFirst().first.map(String.init))
+                    // `kept:0x…:rainbow` names the wallet by its scheme.
+                    let p = raw.split(separator: ":").map(String.init)
+                    // `-signerSheetSend YES`: as a send your key has signed.
+                    let send = UserDefaults.standard.bool(forKey: "signerSheetSend")
+                    let ask = SignerAsk(signer: p.count > 1 ? p[1] : nil,
+                                        about: send ? SignerAbout(words: "Send 250 USDC", figure: "250 USDC", to: "...e07a") : nil,
+                                        keySigned: send)
                     ask.offerSwitch()
-                    ask.ask(kept: nil)
+                    ask.ask(kept: p.count > 2 ? URL(string: "\(p[2])://") : nil)
                     NSLog("signerSheetPreview: shown kept")
                     return
                 }
@@ -2612,7 +2618,10 @@ enum ProbeHooks {
                 // `connect`: the sheet Connect a wallet raises, same link.
                 let reads = raw == "connect"
                 let url = URL(string: "wc:8a5e5bdc0bb7d5b3c3e9d1c4f2a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4@2?relay-protocol=irn&symKey=" + String(repeating: "7", count: 64))!
-                let ask = SignerAsk(signer: signer, title: reads ? String(localized: "Connect a wallet") : nil, reads: reads)
+                let send = UserDefaults.standard.bool(forKey: "signerSheetSend")
+                let ask = SignerAsk(signer: signer, title: reads ? String(localized: "Connect a wallet") : nil, reads: reads,
+                                    about: send ? SignerAbout(words: "Send 250 USDC", figure: "250 USDC", to: "...e07a") : nil,
+                                    keySigned: send)
                 ask.pair(url)
                 NSLog("signerSheetPreview: shown signer=%@", signer ?? "-")
             }

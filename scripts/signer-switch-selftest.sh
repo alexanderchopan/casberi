@@ -139,8 +139,11 @@ wiring() {
   strip "$link" | awk '/static func connect\(signer/,/^    }/' | grep 'throw Failure.notTheSigner(accounts.first?.address ?? "")' >/dev/null \
     || { echo "  ✗ a wallet connected as another address is no longer refused"; return 1; }
 
-  strip "$sheet" | grep 'out.append(.init(String(localized: "Use another wallet"), id: "another", quiet: true) { ask.useAnother() })' >/dev/null \
+  strip "$sheet" | grep 'if ask.kept { ask.useAnother() }' >/dev/null \
     || { echo "  ✗ the kept sheet has no Use another wallet"; return 1; }
+  # Paired before or not, the wallets stand on the page by their icons.
+  strip "$sheet" | awk '/private var others: some View/,/^    }/' | grep 'tile(wallet.name) { pick(wallet) }' >/dev/null \
+    || { echo "  ✗ a co-signer paired before is asked with no wallet icons"; return 1; }
   strip "$sheet" | awk '/func useAnother\(\)/,/^    }/' | grep 'switches.fire()' >/dev/null \
     || { echo "  ✗ Use another wallet tells no one"; return 1; }
   local CO; CO=$(strip "$sheet" | awk '/static func coSigner\(owner/,/^    }/')
@@ -161,6 +164,17 @@ wiring() {
     || { echo "  ✗ a several-network ask does not pair again"; return 1; }
   strip "$sheet" | grep 'SignerSwitch.doors(pairing: url, installed: { installed.contains($0) })' >/dev/null \
     || { echo "  ✗ the pairing's doors are not one per installed wallet"; return 1; }
+  # An app's signature hears it too; an app's SEND never offers it, since the
+  # first wallet may still send.
+  local APPS; APPS=$(strip "$sheet" | awk '/static func signs\(/,/^    }/')
+  print -r -- "$APPS" | grep 'switching: ask.switches' >/dev/null && print -r -- "$APPS" | grep 'ask.offerSwitch()' >/dev/null \
+    || { echo "  ✗ an app's signature does not hear Use another wallet"; return 1; }
+  strip "$sheet" | awk '/static func sends\(/,/^    }/' | grep 'sendForApp(tx: tx' >/dev/null \
+    || { echo "  ✗ an app's send does not go through the sheet"; return 1; }
+  if strip "$sheet" | awk '/static func sends\(/,/^    }/' | grep 'offerSwitch' >/dev/null; then
+    echo "  ✗ an app's send offers another wallet, so it could go twice"; return 1; fi
+  strip "$link" | awk '/private static func askOnceForApp\(/,/^    }/' | grep 'switching: switches' >/dev/null \
+    || { echo "  ✗ an app's wait is deaf to the switch"; return 1; }
   # Every finish of the sheet finishes both signals.
   strip "$sheet" | awk '/    func done\(\)/,/^    }/' | grep 'switches.finish()' >/dev/null \
     || { echo "  ✗ the sheet done leaves Use another wallet listening"; return 1; }
@@ -268,11 +282,35 @@ mutate "a Cancel read as a timeout" "$LINK" \
 mutate "notTheSigner loosened" "$LINK" \
   'throw Failure.notTheSigner(accounts.first?.address ?? "")' 'return Pairing(topic: session.topic, signer: signer, chainIds: [])'
 mutate "no Use another wallet row" "$SHEET" \
-  'out.append(.init(String(localized: "Use another wallet"), id: "another", quiet: true) { ask.useAnother() })' ''
+  'if ask.kept { ask.useAnother() }' ''
+mutate "a kept ask shows no wallet icons" "$SHEET" \
+  'tile(wallet.name) { pick(wallet) }' 'tile(wallet.name) { }'
 mutate "the row tells no one" "$SHEET" \
   '        switches.fire()' '        _ = switches'
 mutate "coSigner deaf to the switch" "$SHEET" \
   'switching: ask.switches, show: { ask.pair($0) })' 'show: { ask.pair($0) })'
+mutate "an app's signature deaf to the switch" "$SHEET" \
+  'resend: ask.resends, switching: ask.switches,
+                                                              sent:' 'resend: ask.resends,
+                                                              sent:'
+mutate "an app's send offers another wallet" "$SHEET" \
+  'try await YourAccountSignerLink.sendForApp(tx: tx' 'await ask.offerSwitch(); return try await YourAccountSignerLink.sendForApp(tx: tx'
+mutate "an app's wait deaf to the switch" "$LINK" \
+  'topic: pairing.topic, timeout: timeout, switching: switches)
+        let again = Task {
+            guard let resends else { return }
+            for await _ in resends {
+                guard let next = try? make() else { continue }
+                ids.add(next.id)
+                try? await Sign.instance.request(params: next)
+                trace("asked \(appMethod) again' 'topic: pairing.topic, timeout: timeout)
+        let again = Task {
+            guard let resends else { return }
+            for await _ in resends {
+                guard let next = try? make() else { continue }
+                ids.add(next.id)
+                try? await Sign.instance.request(params: next)
+                trace("asked \(appMethod) again'
 mutate "Batch keeps the wallet it moved off" "$SHEET" \
   '                        YourAccountSignerLink.close(current)
 ' ''

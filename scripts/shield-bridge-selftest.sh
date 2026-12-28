@@ -469,8 +469,14 @@ grep -q 'if let toppedUp = await topUp(signer: signer, value: value, host: host)
 # again: a wallet left in the background misses it.
 grep -q 'await sent(door(of: pairing.topic))' Casberi/Casberi/Model/YourAccountSignerLink.swift \
   || { echo "✗ an app's sign-in never opens the wallet onto its request"; exit 1; }
-grep -q 'resend: ask.resends,' Casberi/Casberi/Screens/AztecBrowser.swift && grep -q 'sent: { ask.ask(kept: \$0) }' Casberi/Casberi/Screens/AztecBrowser.swift \
-  || { echo "✗ the browser's co-signer sign-in has no Ask again or wallet door"; exit 1; }
+# Every app's ask is the one sheet's own (`signs`, `sends`), so both are read
+# there, and the browser must use them.
+for ask in signs sends; do
+  body=$(awk "/static func $ask\\(/,/^    }/" Casberi/Casberi/Screens/SignerRequestSheet.swift)
+  [[ "$body" == *'resend: ask.resends,'* && "$body" == *'sent: { ask.ask(kept: $0) }'* ]] \
+    && grep -q "SignerRequestSheet.$ask(" Casberi/Casberi/Screens/AztecBrowser.swift \
+    || { echo "✗ the browser's co-signer $ask with no Ask again or wallet door"; exit 1; }
+done
 # The Signer sheet waits for the ask sheet to leave: raised while it slid
 # away, it went with it and nothing showed (build 951).
 [[ $(grep -c 'await untilAskSheetGone()' Casberi/Casberi/Screens/AztecBrowser.swift) -ge 2 ]] \

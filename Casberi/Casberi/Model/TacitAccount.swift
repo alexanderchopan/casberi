@@ -372,7 +372,7 @@ final class TacitAccount {
         guard !DemoMode.isActive else { return nil }
         switch livePhase {
         case .connecting: return Status(words: String(localized: "Connecting privately…"), warns: false, readsAgain: false)
-        case .signing: return Status(words: String(localized: "Waiting on your co-signer"), warns: false, readsAgain: false)
+        case .signing: return Status(words: String(localized: "Waiting for your co-signer"), warns: false, readsAgain: false)
         case .reading: return Status(words: String(localized: "Reading…"), warns: false, readsAgain: false)
         case .failed(let why): return Status(words: String(localized: "Couldn't read Tacit"), detail: why, warns: true, readsAgain: true)
         case .closed, .open: break

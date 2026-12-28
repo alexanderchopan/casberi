@@ -51,12 +51,8 @@ extension ShieldBridge {
             // Only one key's signature signs in: a Safe's is refused.
             guard coSigner else { throw Failure(message: String(localized: "Shield takes a sign-in from your co-signer, not your account")) }
             let hex = "0x" + Array(message.utf8).map { String(format: "%02x", $0) }.joined()
-            signature = try await SignerRequestSheet.asking(signer: account, title: String(localized: "Your co-signer signs in to Shield")) { ask in
-                try await YourAccountSignerLink.signForApp(method: "personal_sign", params: [hex, account],
-                                                          digest: PersonalSign.digest(message), signer: account,
-                                                          resend: ask.resends, sent: { ask.ask(kept: $0) },
-                                                          show: { ask.pair($0); openCoSignerWallet(account, onto: $0) })
-            }
+            signature = try await SignerRequestSheet.signs(String(localized: "Your co-signer signs in to Shield"), method: "personal_sign", params: [hex, account],
+                                                           digest: PersonalSign.digest(message), signer: account)
         }
         let body: [String: Any] = [
             "message": message, "signature": "0x" + signature.map { String(format: "%02x", $0) }.joined(),
@@ -368,11 +364,7 @@ extension ShieldBridge {
     /// One send by the co-signer's own wallet, through the Signer sheet.
     @MainActor
     private static func coSend(_ tx: [String: String], signer: String, title: String) async throws -> String {
-        try await SignerRequestSheet.asking(signer: signer, title: title) { ask in
-            try await YourAccountSignerLink.sendForApp(tx: tx, signer: signer, resend: ask.resends,
-                                                      sent: { ask.ask(kept: $0) },
-                                                      show: { ask.pair($0); openCoSignerWallet(signer, onto: $0) })
-        }
+        try await SignerRequestSheet.sends(title, tx: tx, signer: signer)
     }
 
     /// `owner`'s ERC-20 allowance to `spender`, base units, or "0".
@@ -394,16 +386,6 @@ extension ShieldBridge {
             try await Task.sleep(for: .seconds(4))
         }
         throw Failure(message: String(localized: "Sent; Aztec will see it once Ethereum shows it"))
-    }
-
-    /// Opens the co-signer's own wallet onto a fresh pairing, on the phone,
-    /// when a session it settled before names it.
-    @MainActor
-    static func openCoSignerWallet(_ signer: String, onto pairing: URL) {
-        guard UIDevice.current.userInterfaceIdiom == .phone,
-              let wallet = YourAccountSignerLink.walletHolding(signer),
-              let link = SignerSwitch.link(wallet, pairing: pairing) else { return }
-        UIApplication.shared.open(link)
     }
 
     /// Claims every Shield deposit Aztec has carried, privately, to your account.

@@ -72,6 +72,21 @@ enum HomePlaceBand {
         }
     }
 
+    /// A co-signer's wallet, in its own colour, each deep enough for white
+    /// words. OKX's is its green in shade, since the bright one takes none.
+    static func wallet(_ name: String) -> Tint? {
+        switch name {
+        case "Base": Tint(fill: Color(hex: "#0a3a9e"), ink: .white)
+        case "Ambire": Tint(fill: Color(hex: "#3d188c"), ink: .white)
+        case "MetaMask": Tint(fill: Color(hex: "#6b2c06"), ink: .white)
+        case "Rabby": Tint(fill: Color(hex: "#333c86"), ink: .white)
+        case "Zerion": Tint(fill: Color(hex: "#123c98"), ink: .white)
+        case "Rainbow": Tint(fill: Color(hex: "#143a8c"), ink: .white)
+        case "OKX": Tint(fill: Color(hex: "#33480a"), ink: .white)
+        default: nil
+        }
+    }
+
     /// A private place's card, as Move's card for it is coloured.
     static func tint(_ id: String) -> Tint? {
         switch id {

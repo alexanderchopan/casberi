@@ -1348,8 +1348,12 @@ enum YourAccountChain {
             recheckTask?.cancel()
             beforeRead.cancel()
         }
+        // The co-signer's sheet says what it is asked for, by its amount only
+        // when nothing else rides on the signature.
+        let about = SignerAbout.of(items, words: reason + a.reasonTail,
+                                   alone: a.reasonTail.isEmpty && ride.isEmpty && roundUp == nil)
         let outcome = try await operate(net, account: account, deployed: a.deployed, calls: a.calls,
-                                        rotateTo: a.nextKey, payments: a.payments, signer: a.signer, coSigner: coSigner,
+                                        rotateTo: a.nextKey, payments: a.payments, signer: a.signer, coSigner: coSigner, about: about,
                                         reason: reason + a.reasonTail, dryRun: dryRun, pinned: kept?.op,
                                         pinnedAnswer: kept?.moduleAnswer,
                                         beforeSigning: {
@@ -1826,7 +1830,7 @@ enum YourAccountChain {
     /// operation. Shared by a send, adding the recovery key and recovery.
     private static func operate(_ net: Network, account: String, deployed: Bool, calls: [YourAccountOp.Call],
                                 rotateTo next: (x: [UInt8], y: [UInt8])?, payments: [YourAccountOp.Payment],
-                                signer: Signer, coSigner: CoSigner? = nil, alsoSigner: Signer? = nil,
+                                signer: Signer, coSigner: CoSigner? = nil, about: SignerAbout? = nil, alsoSigner: Signer? = nil,
                                 reason: String, dryRun: Bool = false,
                                 pinned: YourAccountOp.Op? = nil,
                                 pinnedAnswer: (entry: YourAccountOp.Entry, bytes: [UInt8])? = nil,
@@ -2065,7 +2069,11 @@ enum YourAccountChain {
             }
             await stage(.cosigning)
             let ecdsa: [UInt8]
-            do { ecdsa = try await coSigner.sign(hash, typedData) } catch { factoryCheck.cancel(); throw error }
+            do {
+                ecdsa = try await SignerAbout.$now.withValue(about ?? SignerAbout(words: reason)) {
+                    try await SignerAbout.$keySigned.withValue(true) { try await coSigner.sign(hash, typedData) }
+                }
+            } catch { factoryCheck.cancel(); throw error }
             try await passkeyChecks()
             guard let both = YourAccountOp.bothSignatures(r: r, s: s, owner: signer.owner, signer: coSigner.owner, ecdsa: ecdsa) else {
                 throw Failure(message: String(localized: "The signature did not check out, so nothing was sent"))

@@ -32,14 +32,10 @@ enum TacitPocket {
     /// The key is returned, never stored: it lives in the engine's page for
     /// as long as the account is open.
     static func signIn(coSigner: String) async throws -> [UInt8] {
-        let signature = try await SignerRequestSheet.asking(
-            signer: coSigner, title: String(localized: "Your co-signer opens your Tacit account")) { ask in
-            try await YourAccountSignerLink.signForApp(
-                method: "personal_sign", params: [TacitIdentity.messageHex, coSigner],
-                digest: TacitIdentity.digest, signer: coSigner,
-                resend: ask.resends, sent: { ask.ask(kept: $0) },
-                show: { ask.pair($0); ShieldBridge.openCoSignerWallet(coSigner, onto: $0) })
-        }
+        let signature = try await SignerRequestSheet.signs(
+            String(localized: "Your co-signer opens your Tacit account"),
+            method: "personal_sign", params: [TacitIdentity.messageHex, coSigner],
+            digest: TacitIdentity.digest, signer: coSigner)
         return try TacitIdentity.key(fromSignature: signature)
     }
 
@@ -47,14 +43,10 @@ enum TacitPocket {
     /// Tacit's key: one signature of Starfish's own message, checked against
     /// the co-signer, never stored.
     static func signInStarfish(coSigner: String) async throws -> [UInt8] {
-        let signature = try await SignerRequestSheet.asking(
-            signer: coSigner, title: String(localized: "Your co-signer opens your Starfish account")) { ask in
-            try await YourAccountSignerLink.signForApp(
-                method: "personal_sign", params: [TacitIdentity.starfishMessageHex, coSigner],
-                digest: TacitIdentity.starfishDigest, signer: coSigner,
-                resend: ask.resends, sent: { ask.ask(kept: $0) },
-                show: { ask.pair($0); ShieldBridge.openCoSignerWallet(coSigner, onto: $0) })
-        }
+        let signature = try await SignerRequestSheet.signs(
+            String(localized: "Your co-signer opens your Starfish account"),
+            method: "personal_sign", params: [TacitIdentity.starfishMessageHex, coSigner],
+            digest: TacitIdentity.starfishDigest, signer: coSigner)
         return try TacitIdentity.starfishRoot(fromSignature: signature)
     }
 
@@ -62,15 +54,10 @@ enum TacitPocket {
     /// Tacit's rewards (`StarfishReceive.link`): signed as the others are, and
     /// checked against it. It opens nothing and is no key.
     static func signRewards(_ message: String, coSigner: String) async throws -> [UInt8] {
-        try await SignerRequestSheet.asking(
-            signer: coSigner, title: String(localized: "Your co-signer turns on Tacit's rewards")) { ask in
-            try await YourAccountSignerLink.signForApp(
-                method: "personal_sign",
-                params: ["0x" + Array(message.utf8).map { String(format: "%02x", $0) }.joined(), coSigner],
-                digest: TacitIdentity.digest(of: message), signer: coSigner,
-                resend: ask.resends, sent: { ask.ask(kept: $0) },
-                show: { ask.pair($0); ShieldBridge.openCoSignerWallet(coSigner, onto: $0) })
-        }
+        try await SignerRequestSheet.signs(
+            String(localized: "Your co-signer turns on Tacit's rewards"),
+            method: "personal_sign", params: ["0x" + Array(message.utf8).map { String(format: "%02x", $0) }.joined(), coSigner],
+            digest: TacitIdentity.digest(of: message), signer: coSigner)
     }
 
     /// Opens the account `key` belongs to on every network.
