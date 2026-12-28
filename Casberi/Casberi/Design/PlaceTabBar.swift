@@ -151,15 +151,15 @@ struct PlaceTabBar: View {
             // verbs are keys on Home now (`HomeMoveKeys`), and every page
             // swipes right or steps back to them.
             HomePlusButton()
-                // The capture flight lands on the one thing here.
-                .background { FeedTabFrame() }
-            Spacer(minLength: 0)
+                // As far from its edge as the way back is from the other.
+                .padding(.trailing, DSDock.clusterInset - DS.Space.s4)
+            if chrome.bandTitle != nil { Spacer(minLength: 0) }
         }
         .frame(minHeight: size)
     }
 }
 
-/// A pushed page's foot: the way back, where the + stands on Home.
+/// A pushed page's foot: the way back, on the left.
 struct PushedFoot<Back: View>: View {
     @ViewBuilder let back: Back
 

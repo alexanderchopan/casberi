@@ -107,6 +107,9 @@ final class LendMove {
             named = true
         }
     }
+    /// The token a card held on Home named: Deposit opens asking where, and
+    /// takes this token from the place picked.
+    var wanted: String?
     /// A market was tapped, so nothing but a pick moves off it (`settle`).
     private var named = false
 

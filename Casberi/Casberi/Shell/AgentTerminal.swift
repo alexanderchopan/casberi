@@ -60,8 +60,10 @@ struct AgentWideKey: View {
             // on the surface that must always be pressable.
             .frame(minWidth: compact ? nil : height,
                    maxWidth: compact ? nil : .infinity)
+            // A wide key's base is part of its height, so it stands level
+            // with the discs beside it.
             .frame(width: compact ? height : nil,
-                   height: height)
+                   height: compact ? height : height - KeyFace.depth)
             .background { if compact { Circle().fill(wash) } }
             .contentShape(shape)
             .dsHover()
@@ -101,7 +103,7 @@ private struct WideKeyPress: ButtonStyle {
     let fill: Color
     func makeBody(configuration: Configuration) -> some View {
         if disc { PressSpring().makeBody(configuration: configuration) }
-        else { PressKey(fill: fill).makeBody(configuration: configuration) }
+        else { PressKey(fill: fill, under: fill == DS.pickInk ? DS.pickInk.opacity(0.5) : KeyFace.base).makeBody(configuration: configuration) }
     }
 }
 

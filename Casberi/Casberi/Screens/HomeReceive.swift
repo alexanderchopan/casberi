@@ -37,6 +37,7 @@ import SwiftUI
         center.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated {
                 guard let away = HomeReceive.shared.away, Date.now.timeIntervalSince(away) > 120 else { return }
+                HomeHeld.shared.letGo()
                 HomeReceive.shared.rest()
             }
         }
@@ -44,6 +45,7 @@ import SwiftUI
 
     func set(_ now: Bool, reduceMotion: Bool) {
         guard now != on else { return }
+        HomeHeld.shared.letGo()
         run += 1
         let mine = run
         withAnimation(DS.Motion.standard) { on = now }
@@ -125,20 +127,21 @@ struct HomeReceiveCards: View {
     }
 }
 
-/// **BUY, EARN, RECEIVE, SEND, SWAP.** One row under the cards, on their own
-/// edges, smaller than a page's keys so the thread under them clears the +.
+/// **BUY, EARN, RECEIVE, SEND, SWAP: ONE BAR.** Five keys cut from one piece
+/// under the cards, on their edges, a glyph over each word. Loose and in the
+/// bubbles' grey they read as things said. The glyph is white, since pink
+/// over a word read as an error, and takes the colour of the card you hold
+/// where the key can start from it (`HomeHeld`).
 struct HomeMoveKeys: View {
     @Environment(ShellChrome.self) private var chrome
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    private static let tall: CGFloat = 46
-    private static let gap: CGFloat = 6
 
     var body: some View {
         let offered = MoveMenu.offered
         ViewThatFits(in: .horizontal) {
             row(offered)
             // The largest type: two rows.
-            VStack(spacing: Self.gap) {
+            VStack(spacing: DS.Space.s2) {
                 row(Array(offered.prefix(3)))
                 row(Array(offered.dropFirst(3)))
             }
@@ -146,14 +149,24 @@ struct HomeMoveKeys: View {
     }
 
     private func row(_ verbs: [MoveMenu.Verb]) -> some View {
-        HStack(spacing: Self.gap) {
+        let held = HomeHeld.shared
+        return HStack(spacing: MoveBarKey.seam) {
             ForEach(verbs, id: \.self) { verb in
                 let receives = verb == .receive
-                MoveKey(word: verb.label, height: Self.tall, size: .label15, weight: .semibold,
-                        on: receives && HomeReceive.shared.on) {
-                    guard receives else { MoveGrow.shared.open(verb, chrome); return }
-                    MoveMenu.receive(chrome, reduceMotion: reduceMotion)
+                let takes = held.draft(verb) != nil
+                MoveBarKey(word: verb.label, glyph: verb.glyph, ink: takes ? held.token.map { HomePlaceBand.glyph($0.symbol) } : nil,
+                        on: receives && HomeReceive.shared.on,
+                        first: verb == verbs.first, last: verb == verbs.last) {
+                    // A fresh one: Move drops a draft five minutes old.
+                    let draft = held.draft(verb)
+                    if receives {
+                        MoveMenu.receive(chrome, reduceMotion: reduceMotion)
+                    } else {
+                        MoveGrow.shared.open(verb, chrome, draft: draft)
+                    }
+                    held.letGo()
                 }
+                .accessibilityValue(takes ? Text(verbatim: held.token?.symbol ?? "") : Text(verbatim: ""))
                 .accessibilityHint(receives ? Text("Shows your addresses") : Text(verbatim: ""))
             }
         }
@@ -169,16 +182,7 @@ struct HomeMakePrivate: View {
     var body: some View {
         let envelope = HomeReceive.shared.envelope
         HStack(spacing: DS.Space.s2) {
-            Button {
-                MoveGrow.shared.open(.send, chrome, draft: MoveSentence.makePrivateDraft())
-            } label: {
-                Text("Make private")
-                    .dsText(.body20).fontWeight(.semibold)
-                    .foregroundStyle(DS.moveInk)
-                    .frame(minHeight: DS.Hit.min)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(RowPress())
+            HomePrivateVerb { MoveGrow.shared.open(.send, chrome, draft: MoveSentence.makePrivateDraft()) }
             Spacer(minLength: 0)
             if !envelope.tokens.isEmpty {
                 PocketTokens(envelope: envelope) { token in
@@ -196,6 +200,22 @@ struct HomeMakePrivate: View {
         // A row of its own, so the cards' row keeps its height and nothing over
         // it moves as they turn. A token carried up from here rides over them.
         .homeChatRow()
+    }
+}
+
+/// The words, one drawing for both places that say them under the keys.
+struct HomePrivateVerb: View {
+    let act: () -> Void
+
+    var body: some View {
+        Button(action: act) {
+            Text("Make private")
+                .dsText(.body20).fontWeight(.semibold)
+                .foregroundStyle(DS.moveInk)
+                .frame(minHeight: DS.Hit.min)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPress())
     }
 }
 

@@ -6,7 +6,7 @@ import SwiftUI
 /// chevron about 120 were left for words, so "SOL → ETH" broke in two and
 /// read as an error. On Home the +'s own disc stretches into the bar while
 /// it speaks and closes back when it is done; everywhere else the bar comes
-/// up from the edge. Either way it runs from the page's margin to Move.
+/// up from the edge. The + is on the right, so the bar opens leftward.
 struct FootBar: ViewModifier {
     @Environment(\.footBarOpen) private var open
 
@@ -18,7 +18,7 @@ struct FootBar: ViewModifier {
                 .frame(maxWidth: .infinity, minHeight: HomePlusGlyph.side, alignment: .leading)
                 .modifier(FootBarShows(open: open, from: 0.45, to: 1))
         }
-        .overlay(alignment: .bottomLeading) {
+        .overlay(alignment: .bottomTrailing) {
             // The + it opened from, still there under the first of it.
             HomePlusFace()
                 .modifier(FootBarShows(open: open, from: 0.35, to: 0))
@@ -48,7 +48,7 @@ private struct FootBarLayout: Layout {
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        subviews.first?.place(at: CGPoint(x: bounds.minX, y: bounds.maxY), anchor: .bottomLeading, proposal: proposal)
+        subviews.first?.place(at: CGPoint(x: bounds.maxX, y: bounds.maxY), anchor: .bottomTrailing, proposal: proposal)
     }
 }
 

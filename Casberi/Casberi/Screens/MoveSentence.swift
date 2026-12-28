@@ -942,6 +942,8 @@ struct MoveSentence: View, Equatable {
     private let picksUpDraft: Bool
     @State private var draftWithID: String?
     @State private var draftSymbol: String?
+    /// Buy was opened with its token said (`buyDraft`): the amount is next.
+    @State private var coinCarried = false
     @State private var payingRequest: PayingRequest?
     /// The deposit addresses resolved for the request's tag this visit.
     @State private var requestDeposits: Set<String> = []
@@ -1026,6 +1028,28 @@ struct MoveSentence: View, Equatable {
                          withID: withID, buy: nil, buyOn: nil, to: "", at: Date())
         }
         return nil
+    }
+
+    /// Buy, with the token said, from a card held on Home: on the network most
+    /// of it is on where a card can buy there. nil where no card sells it.
+    static func buyDraft(_ symbol: String, near: Op.Network) -> Draft? {
+        guard CardOnramp.Coin(rawValue: symbol.lowercased()) != nil,
+              let net = CardOnramp.seller(chainId: near.chainId) != nil ? near
+                : Op.networks.first(where: { !$0.isTest && CardOnramp.seller(chainId: $0.chainId) != nil }) else { return nil }
+        var d = Draft(verb: .deposit, network: net, networkPicked: true, amount: "", inDollars: true,
+                      withID: nil, buy: nil, buyOn: nil, to: "", at: Date())
+        d.symbol = symbol
+        return d
+    }
+
+    /// Earn, with the token said: Deposit still asks where, since a place is
+    /// never picked for you. nil where no market takes it.
+    static func earnDraft(_ symbol: String, near: Op.Network) -> Draft? {
+        guard AaveLend.on, AaveLend.markets.contains(where: { $0.symbol == symbol.uppercased() }) else { return nil }
+        var d = Draft(verb: .lend, network: near, networkPicked: true, amount: "", inDollars: true,
+                      withID: nil, buy: nil, buyOn: nil, to: "", at: Date())
+        d.symbol = symbol.uppercased()
+        return d
     }
 
     /// **MAKE PRIVATE, WITH THE TOKEN ALREADY SAID (owner, 2026-12-17).** A
@@ -1190,6 +1214,9 @@ struct MoveSentence: View, Equatable {
         guard picksUpDraft, let d = chrome.moveDraft else { return }
         chrome.moveDraft = nil
         guard Date().timeIntervalSince(d.at) < 5 * 60 else { return }
+        // Earn has its own page, and Buy its own coin: neither waits for what
+        // you hold, as the token of a send does.
+        if d.verb == .lend { lendMove.wanted = d.symbol; return }
         verb = d.verb
         network = d.network
         networkPicked = d.networkPicked
@@ -1209,6 +1236,11 @@ struct MoveSentence: View, Equatable {
             buyProduct = d.buyProduct
             // Category opened on arrival (`pickVerb`); the merchant is picked.
             if d.buyProduct != nil, open == .group { open = nil }
+        }
+        if d.verb == .deposit, let coin = d.symbol.flatMap({ CardOnramp.Coin(rawValue: $0.lowercased()) }) {
+            depositCoin = coin
+            draftSymbol = nil
+            coinCarried = true
         }
         if let which = d.opens { open = which }
     }
@@ -2380,7 +2412,8 @@ struct MoveSentence: View, Equatable {
             if with == nil, let id = draftWithID {
                 with = heldBy[network.chainId]?.first { $0.id == id }
             }
-            let carried = draftWithID != nil || draftSymbol != nil
+            let carried = draftWithID != nil || draftSymbol != nil || coinCarried
+            coinCarried = false
             draftWithID = nil
             // Again: the row names its token by symbol alone, so
             // it is picked only when one token you hold there wears it; with
@@ -2412,7 +2445,13 @@ struct MoveSentence: View, Equatable {
             // money to spend and nothing picked, what you hold is shown —
             // shown, not chosen, and with the keyboard down.
             openTokens()
-            if carried { advance() }
+            if carried {
+                // The rows are read off the sentence, which draws the token
+                // first: asked at once, From opened again over its answer.
+                try? await Task.sleep(for: Self.nextStepAfter)
+                guard !Task.isCancelled else { return }
+                advance()
+            }
             // Opened before the reading, and there is nothing to list.
             if open == .with, with == nil, holdsNothing { withAnimation(DS.Motion.standard) { open = nil } }
             // No keyboard on its own: Move is a page, and a keyboard raised

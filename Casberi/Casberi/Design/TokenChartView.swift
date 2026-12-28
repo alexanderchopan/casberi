@@ -1001,7 +1001,7 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
                 Spacer(minLength: 0)
             }
         } else {
-            DSRangeChips(ranges: Array(R.allCases), range: range, label: { $0.label }, bubbles: true) { r in
+            DSRangeChips(ranges: Array(R.allCases), range: range, label: { $0.label }) { r in
                 scrubIndex = nil
                 range = r
                 TokenChartStyle.remember(r, key: memoryKey)
@@ -1042,8 +1042,7 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
     /// The windows through the one template, as the
     /// Watchlist's box and the Wallet's Week · Month read.
     private var rangeChips: some View {
-        DSRangeChips(ranges: Array(R.allCases), range: range, label: { $0.label },
-                     bubbles: true) { r in
+        DSRangeChips(ranges: Array(R.allCases), range: range, label: { $0.label }) { r in
             // A drawn line BENDS into the next range: the
             // marks are keyed by position, so Charts carries each
             // point to its new place on the glide.

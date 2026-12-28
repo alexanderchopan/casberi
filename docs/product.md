@@ -136,8 +136,8 @@ and a new rule lands with its check in the same commit.
 One scroll and the only root.
 - **The order:** your money, a move under way, what your money did, the "Make
   private" ask, Needs you. At rest it is one screen and that is all of it; the +
-  opens the rest in the same chat. + and Move float at its foot, left and right.
-- **Your money leads, with no plate round it:** All, Public and Private as three
+  opens the rest in the same chat. The + floats alone at its foot, on the right.
+- **Your money leads, with no plate round it:** All, Private and Public as three
   keys, the balance in whole dollars, then what you hold as cards. A pick changes
   the balance and the cards where they stand. When the balance is not live, "as
   of 2h ago" stands on its own line over it, never under it: the balance and the
@@ -214,8 +214,8 @@ pick it is a chat to the last (owner, 2026-12-21: "we want to feel like user can
 do it all there not navigate to some far corner of the app"). There is no field
 on the list (owner, 2026-12-23: it read as a search that "doesn't do anything").
 Your pick is a bubble on your side, the page goes black, and the next question
-comes under it. What you type goes in a field beside the ✕, which stands where
-the + stood. A tap on an answer goes back to its
+comes under it. What you type goes in a field beside the ✕, which stands on the
+left, where every page's way out is. A tap on an answer goes back to its
 question; Back, beside the ✕ on every step, goes back one (2026-12-23: the
 swipe right does the same, and nothing on the screen said so). A toast is glass
 (owner, 2026-12-21: "Make it glass") that comes up from the foot: one word, its
@@ -273,7 +273,10 @@ stood on a screen of their own behind a pink $ button until 2026-12-27; a wallet
 is for moving money, so the menu was a tap in the way. The button is gone, from
 every page: moving starts on Home, or from the thing itself (a token, a
 contact). **Receive** turns the cards into every place you can be paid, each
-with Copy: your private places, then Safe. They never show Copy at rest,
+with Copy: your private places, then Safe. **Hold a token's card** and Buy, Earn,
+Send and Swap open with it chosen, where they can take it; Earn still asks
+where, since a place is never picked for you, and Make private comes under the
+keys with the token answered. The cards never show Copy at rest,
 because what you have is what you came for. **Make private** stands under the
 keys while Receive is on. A few doors off Home open Receive as a page. On Receive each
 place wears its mark before its name. Sweep,
@@ -310,7 +313,7 @@ Make private and Bridge live inside those pages.
   has closed) offers Make private with the token answered. The facts are the move-in ones
   (`PrivatePlaces`), not Receive's. Send and Earn are unchanged for anyone
   who already knows where to go.
-  **On a token's page it is the public money's action, not a third verb (2026-12-20):** the verbs are Send and Swap; "Make private" stands pink under the Public (Networks) group, and a token with no public part has none. The long press keeps it in its menu.
+  **On a token's page it is the public money's action, not a third verb (2026-12-20):** the verbs are Send and Swap; "Make private" stands pink under the Public (Networks) group, and a token with no public part has none. The long press keeps it in its menu, except on Home's cards, where a hold picks the token for the keys.
   **Make private is Send, so it is built from Send (2026-12-17):** your
   tokens are Send's own list (network, mark, amount, dollars), your answer
   is the row you tapped, each place's card ends in what you hold there as
@@ -429,7 +432,8 @@ Make private and Bridge live inside those pages.
   one behind another as Home's, Private or Public beside its name, the front
   one saying its rate and what it earned (a head over each left a card alone
   one short row, which read as a stripe),
-  what a year comes to under it, then Deposit and Withdraw as two keys. What
+  then Deposit and Withdraw as one bar of two keys, as Home's verbs, then what
+  a year comes to. What
   could earn more is Deposit's list alone, each place's card with its rate.
   Deposit and Withdraw always open on the list of places (2026-12-08):
   nothing is picked for you, Tacit included, however much it holds; To
@@ -678,7 +682,7 @@ Make private and Bridge live inside those pages.
   the end. A failure reopens the page.
 
 ### Wallet pages
-Pages behind Home, each with the back disc at its foot, in the +'s seat, and the swipe right.
+Pages behind Home, each with the back disc at its foot, on the left, and the swipe right.
 - **Size is the amount (2026-12-07, the "bolder" canvas):** on Transactions
   a row that is a twentieth or more of its month's money, in and out
   together, has its dollars on larger rungs (20, 28, the one
@@ -1224,7 +1228,7 @@ pane, no card grid; Move is the one circle, pages push. Every phone rule
 holds.
 
 The + and a note over it are the same scaled column (2026-12-23): a cover
-raised past the shell scales itself, and the ✕ stands on the + it came from.
+raised past the shell scales itself.
 What a page calls "this iPhone" is "this iPad" there, in every language (the
 string catalog's own device variants).
 

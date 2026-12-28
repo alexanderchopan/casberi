@@ -133,7 +133,7 @@ struct WatchlistCompareChart<Head: View>: View {
     }
 
     private var rangeChips: some View {
-        DSRangeChips(ranges: TokenRange.allCases, range: range, label: { $0.label }, bubbles: true) { r in
+        DSRangeChips(ranges: TokenRange.allCases, range: range, label: { $0.label }) { r in
             range = r
         }
     }

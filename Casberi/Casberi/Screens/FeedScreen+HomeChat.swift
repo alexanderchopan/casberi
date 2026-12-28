@@ -855,7 +855,7 @@ private struct HomeFeesModule: View {
                 // A past month has no week of its own.
                 if month == HomeChat.thisMonth() {
                     DSRangeChips(ranges: Spending.Window.allCases, range: window,
-                                 label: WalletSpendingFigure.label, bubbles: true) { picked in
+                                 label: WalletSpendingFigure.label) { picked in
                         withAnimation(DS.Motion.standard) {
                             week = picked == .week ? SpendingReading.shared.statement(month: month, window: .week) : nil
                         }

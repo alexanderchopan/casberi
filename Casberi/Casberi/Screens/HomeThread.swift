@@ -211,6 +211,9 @@ struct HomeAskThread<Told: View, Reply: View>: View {
                 HStack(spacing: 0) { beside; reply }
                 VStack(alignment: .trailing, spacing: 0) { reply; beside }
             }
+            // Clear of the +, which floats at this side's foot: it stood on
+            // "Not now".
+            .padding(.trailing, HomePlusGlyph.side + DS.Space.s2)
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
     }
@@ -286,8 +289,9 @@ struct HomeSlipFace: View {
 
 // MARK: - The +
 
-/// **THE + STANDS AT THE FOOT, ACROSS FROM MOVE,** on the shell, so it stays
-/// while Home scrolls; there only while Home is in front. It opens Home's list
+/// **THE + STANDS AT THE FOOT, ON THE RIGHT,** under the thumb: it is the one
+/// button Home floats. The way back keeps the left on every other page. It is on
+/// the shell, so it stays while Home scrolls; there only while Home is in front. It opens Home's list
 /// in the chat and is the list's ✕ while that stands.
 struct HomePlusButton: View {
     @Environment(ShellChrome.self) private var chrome
@@ -299,9 +303,15 @@ struct HomePlusButton: View {
     var body: some View {
         ZStack {
             if chrome.plusStands, !isBar {
-                button.transition(.opacity)
+                button
+                    // The capture flight lands on the one thing here.
+                    .background { FeedTabFrame() }
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .transition(.opacity)
             } else if chrome.backStands, !isBar {
-                back.transition(.opacity)
+                back
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .transition(.opacity)
             }
         }
         .onChange(of: chrome.plusTaken, initial: true) { _, taken in
@@ -322,7 +332,7 @@ struct HomePlusButton: View {
     }
 
     /// The way back on a Wallet page or in Notes (`ShellChrome.backStands`): a
-    /// pushed page's own door, in the seat the + left.
+    /// pushed page's own door.
     private var back: some View {
         Button {
             DSHaptic.tap()
@@ -390,6 +400,7 @@ extension View {
                 guard screen.isActive, screen.homeHeadShown else { return }
                 // The list is read off your money: the cards turn back to it.
                 HomeReceive.shared.set(false, reduceMotion: screen.reduceMotion)
+                HomeHeld.shared.letGo()
                 if HomeChat.shared.listOpen { HomeListSlip.shared.tear() } else { HomeListSlip.shared.gone() }
                 withAnimation(DS.Motion.standard) {
                     // Every ask open would stand between you and the list.

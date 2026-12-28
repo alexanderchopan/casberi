@@ -96,25 +96,9 @@ struct ENSRenewCard: View {
     }
 
     private var termPicker: some View {
-        HStack(spacing: DS.Space.s2) {
-            ForEach(ENSRenew.Term.allCases) { option in
-                Button {
-                    guard option != term else { return }
-                    DSHaptic.tap()
-                    term = option
-                    onPickTerm(option)
-                } label: {
-                    Text(option.label)
-                        .dsText(.subhead15)
-                        .foregroundStyle(option == term ? DS.onPickInk : DS.textSecondary)
-                        .padding(.horizontal, DS.Space.s3)
-                        .padding(.vertical, DS.Space.s2)
-                        .background(
-                            RoundedRectangle(cornerRadius: DS.Radius.inner, style: .continuous)
-                                .fill(option == term ? DS.pickInk : DS.fillFaint))
-                }
-                .buttonStyle(PressSpring())
-            }
+        DSRangeChips(ranges: ENSRenew.Term.allCases, range: term, label: { $0.label }) { picked in
+            term = picked
+            onPickTerm(picked)
         }
     }
 
