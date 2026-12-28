@@ -1685,32 +1685,21 @@ struct RootShell: View {
                 // (2026-10-01); the widget publish is what is left of it.
                 Task { @MainActor in
                   // On the sweep clock (2026-08-06) because it is main-actor work
-                  // in the same window as the bridge sweep — a 600-row
-                  // materialization — so a report that showed only the sweep
-                  // would send whoever reads it to optimize the smaller half.
-                  // Behind the first paint (2026-09-06): this fetch's transformable
-                  // decoding was 61% of the main thread in the pre-paint window.
+                  // in the same window as the bridge sweep, so a report that
+                  // showed only the sweep would hide it.
+                  // Behind the first paint: fetching rows decodes them on the
+                  // main thread.
                   await FirstPaint.painted()
                   // A COLD LAUNCH WAITS A BEAT MORE (PERF 2026-09-08).
-                  // Nothing below is drawn by the feed, and the fetch hydrates
-                  // 600 rows in the seconds a person starts scrolling in. On a
-                  // later foreground the corpus is warm and this runs at once.
+                  // Nothing below is drawn by the app, and it would fetch in the
+                  // seconds a person starts scrolling in. On a later foreground
+                  // it runs at once.
                   if firstActivation { try? await Task.sleep(for: .seconds(2.5)) }
                   await SweepClock.measure("widget.publish") {
-                    // Today's alone: the tile draws nothing older.
-                    let day = Calendar.current.startOfDay(for: .now)
-                    var d = FetchDescriptor<Thing>(
-                        predicate: #Predicate { $0.capturedAt >= day },
-                        sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
-                    d.fetchLimit = 600
                     #if DEBUG
-                    let surfaced = LaunchPerf.time("widgetFetch600") {
-                        Corpus.surfaced((try? modelContext.fetch(d)) ?? [])
-                    }
-                    LaunchPerf.time("widgetPublish") { WidgetPublish.publishAll(things: surfaced, context: modelContext) }
+                    LaunchPerf.time("widgetPublish") { WidgetPublish.publishAll(context: modelContext) }
                     #else
-                    let surfaced = Corpus.surfaced((try? modelContext.fetch(d)) ?? [])
-                    WidgetPublish.publishAll(things: surfaced, context: modelContext)
+                    WidgetPublish.publishAll(context: modelContext)
                     #endif
                   }
                 }
@@ -2284,7 +2273,7 @@ struct RootShell: View {
         // No file opens here: the app registers no document type.
         if url.isFileURL { return }
         let answered: Set<String> = ["home", "feed", "account", "apps", "settings", "room", "note",
-                                     "everything", "person", "thing", "pair"]
+                                     "everything", "person", "thing", "pair", "transactions"]
         guard let host = url.host(), answered.contains(host) else { return }
         // The + covers the screen: where a link leads would open behind it.
         chrome.homeAdding = nil
@@ -2347,6 +2336,11 @@ struct RootShell: View {
         // link: the New tile's own raise, wherever the shell stands.
         case "note":
             chrome.newNote += 1
+        // casberi://transactions — the Transactions tile's door, by the quick
+        // action's own landing, which waits for the shell on a cold launch.
+        case "transactions":
+            QuickActions.pending = .transactions
+            NotificationCenter.default.post(name: QuickActions.received, object: nil)
         // casberi://everything?q=<words> — the page the words make,
         // the door Shortcuts' Everything with… opens.
         case "everything":

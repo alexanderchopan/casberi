@@ -52,7 +52,6 @@ struct MoveLendSentence<Head: View>: View {
     /// The cost's list stands in the rows' place.
     @Environment(\.openURL) private var openURL
     @Environment(ShellChrome.self) private var chrome
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     /// `place` is To's list on Deposit (Aave, Olla, Tacit, the farms);
@@ -79,6 +78,9 @@ struct MoveLendSentence<Head: View>: View {
             // Deposit does (owner, 2026-12-10).
             if move.mode == .takeBack, !move.onRow { placeAsked = true }
             withAnimation(DS.Motion.standard) { open = placeAsked ? askBlank : .amount }
+        }
+        .onChange(of: move.wanted, initial: true) { _, token in
+            if token != nil, move.home { kind(.lend) }
         }
         .onChange(of: chrome.moveTall) { _, tall in
             if !tall, open != nil { withAnimation(DS.Motion.standard) { open = nil } }
@@ -479,7 +481,11 @@ struct MoveLendSentence<Head: View>: View {
     /// From as a pill: the token, its network on the mark's badge.
     private var fromSide: some View {
         Group {
-            if placeAsked, move.mode == .lend {
+            if placeAsked, move.mode == .lend, let token = move.wanted {
+                // The card held on Home said it; its network is the place's.
+                MovePadSide(word: String(localized: "From"), text: token, mark: MoveRowMark(token: token),
+                            tone: .answered, disabled: !live, seat: .top) { toggle(.place) }
+            } else if placeAsked, move.mode == .lend {
                 // What it takes is known once the place is: never a token
                 // already picked for you over a To still to choose.
                 MovePadSide(word: String(localized: "From"), text: String(localized: "Choose"),
@@ -650,6 +656,8 @@ struct MoveLendSentence<Head: View>: View {
             withAnimation(DS.Motion.standard) {
                 move.chainId = m.chainId
                 move.symbol = m.symbol
+                // Yours by hand now, over the card held on Home.
+                move.wanted = nil
                 move.pick(nil, all: false)
                 move.settle()
                 open = .amount
@@ -826,8 +834,10 @@ struct MoveLendSentence<Head: View>: View {
         withAnimation(DS.Motion.standard) {
             placeAsked = asks
             move.mode = mode
-            if let pick = (has.first { $0.chainId == move.chainId && $0.symbol == move.symbol })
-                ?? has.max(by: { (worth($0) ?? 0) < (worth($1) ?? 0) }) {
+            let named = has.filter { $0.symbol == move.wanted }
+            let from = named.isEmpty ? has : named
+            if let pick = (from.first { $0.chainId == move.chainId && $0.symbol == move.symbol })
+                ?? from.max(by: { (worth($0) ?? 0) < (worth($1) ?? 0) }) {
                 move.chainId = pick.chainId
                 move.symbol = pick.symbol
             }
@@ -978,7 +988,7 @@ struct MoveLendSentence<Head: View>: View {
     /// **EARN OPENS AS MOVE DOES.** What is earning stands where Move's
     /// money does, each place in it a card in its own colour, opening on
     /// its tokens and their rates; a token is a door to its Withdraw. Under
-    /// it what a year comes to, then two keys. Where more could earn is
+    /// them two keys, as Home's, then what a year comes to. Where more could earn is
     /// Deposit's own list, so this page is your money alone.
     private var homeDeck: some View {
         MoveReceiptDeck(title: title, inTray: inTray, back: {
@@ -1000,24 +1010,15 @@ struct MoveLendSentence<Head: View>: View {
                     }
                     .padding(.top, Self.cardTop)
                 }
-                homeKeys
-                .padding(.bottom, MoveDeck.fade)
             }
         }, word: { EmptyView() })
     }
 
-    /// Two of Move's four squares, the same size and on the same seats: each
-    /// stretched to half the page was a bar, larger than any key on Move.
-    /// "Withdraw" is wider than a square at Move's size, so both words take a
-    /// tile's. Larger type has no room in a square, and shares the width.
+    /// Home's bar, of two, under the cards on their edges.
     private var homeKeys: some View {
-        let large = typeSize >= .xLarge
-        return HStack(spacing: DS.Space.s2) {
-            MoveKey(word: String(localized: "Deposit"), height: large ? 56 : 82, size: large ? .heading24 : .widgetChrome15) { kind(.lend) }
-            MoveKey(word: String(localized: "Withdraw"), height: large ? 56 : 82, size: large ? .heading24 : .widgetChrome15) { kind(.takeBack) }
-            if !large {
-                ForEach(0..<2, id: \.self) { _ in Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
-            }
+        HStack(spacing: MoveBarKey.seam) {
+            MoveBarKey(word: String(localized: "Deposit"), glyph: "arrow.down.to.line", first: true, last: false) { kind(.lend) }
+            MoveBarKey(word: String(localized: "Withdraw"), glyph: "arrow.up.to.line", first: false, last: true) { kind(.takeBack) }
         }
     }
 
@@ -1053,10 +1054,14 @@ struct MoveLendSentence<Head: View>: View {
                     .homePlaceCards()
                     .padding(.top, DS.Space.s1 + DS.Space.s4)
             }
+            homeKeys
+                .homePlaceCards()
+                // The cards bring their own air, which is Home's.
+                .padding(.top, places.isEmpty ? DS.Space.s3 : 0)
         }
         .padding(.horizontal, DS.Space.s4)
         .padding(.top, WalletCardFace.headAir)
-        .padding(.bottom, HomePlaceBand.foot)
+        .padding(.bottom, DS.Space.s2)
         .frame(maxWidth: .infinity, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -1212,6 +1217,7 @@ struct MoveLendSentence<Head: View>: View {
             trail.forget()
             placeAsked = false
             move.mode = .lend
+            move.wanted = nil
             move.pick(nil, all: false)
             move.home = true
         }

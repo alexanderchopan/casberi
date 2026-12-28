@@ -134,8 +134,7 @@ struct WalletActivityFigure: View {
             // words at the left edge):** the card's width, as Home's lens is.
             // The whose switch that led this foot offers nothing.
             DSRangeChips(ranges: Spending.Window.allCases, range: window,
-                         label: { $0 == .week ? String(localized: "Week") : String(localized: "Month") },
-                         bubbles: true) { picked in
+                         label: { $0 == .week ? String(localized: "Week") : String(localized: "Month") }) { picked in
                 windowRaw = picked.rawValue
             }
         }

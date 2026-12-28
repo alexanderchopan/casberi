@@ -717,6 +717,16 @@ extension FeedScreen {
                                             hidden: figures.hidden,
                                             asOf: figures.asOf == .distantFuture ? .now : figures.asOf,
                                             cards: figures.hidden ? nil : homeWidgetCards))
+        publishTransactionsTile()
+    }
+
+    /// The Transactions tile again: money moved, or Hide balances was turned.
+    /// Behind the first paint, since it reads the store.
+    func publishTransactionsTile() {
+        Task { @MainActor in
+            await FirstPaint.painted()
+            WidgetPublish.transactions(context: modelContext)
+        }
     }
 
     /// Your account was made for you and its walk has not been taken.

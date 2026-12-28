@@ -79,7 +79,7 @@ struct WalletSpendingFigure: View {
             // The bar, the figure's width (2026-12-22); the whose switch
             // that led this foot offers nothing.
             DSRangeChips(ranges: Spending.Window.allCases, range: window,
-                         label: Self.label, bubbles: true, onPick: onPick)
+                         label: Self.label, onPick: onPick)
                 .padding(.top, DS.Space.s2)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

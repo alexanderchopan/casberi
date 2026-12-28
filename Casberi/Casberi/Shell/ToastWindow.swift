@@ -87,10 +87,11 @@ struct ToastLayer: View {
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { rect in
                         onInteractive?(chrome.toastAction == nil ? nil : rect)
                     }
-                    // From the page's margin to Move, over the +'s place:
-                    // the + opens into it (`FootBar`, 2026-12-23).
+                    // On Home the + opens into it, leftward, and it runs
+                    // from margin to margin (`FootBar`).
+                    .frame(maxWidth: chrome.toastFromPlus ? .infinity : nil, alignment: .trailing)
                     .padding(.leading, PhoneHome.isOn ? DS.Space.s4 : 0)
-                    .padding(.trailing, PhoneHome.isOn ? ToastPill.moveClearance : 0)
+                    .padding(.trailing, !PhoneHome.isOn ? 0 : chrome.toastFromPlus ? DS.Space.s4 : ToastPill.moveClearance)
                     .modifier(FootBarSeat(other: 140))
                     .transition(FootBarArrival(fromPlus: chrome.toastFromPlus, reduceMotion: reduceMotion))
                     // A plain outcome pill lets taps fall through to what is
@@ -128,7 +129,7 @@ struct ToastPill: View {
     var tone: ShellChrome.Tone = .neutral
     var action: ShellChrome.ToastAction?
 
-    /// What the Move button takes of the foot on the phone.
+    /// Clear of the foot's trailing corner on a page off Home.
     static let moveClearance: CGFloat = 96
 
     var body: some View {

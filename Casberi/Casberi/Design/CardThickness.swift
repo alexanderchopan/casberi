@@ -192,44 +192,55 @@ struct CardPocketLip: View {
 /// Swap, a page's replies, Copy, an ask's answer: one lit edge, one base, one
 /// corner, and each travels down onto its base under the hand. Among bubbles a
 /// flat one is the same grey as a thing said, and nobody takes it for a
-/// button. A key goes down, it does not shrink. Home's three views are keys
-/// too, the picked one left down (`PressPick`). Any other pick (a chip, a
+/// button. A key goes down, it does not shrink. A bar of them
+/// is thicker and keeps the picked one pushed in (`BarFace`). Any other pick (a chip, a
 /// switch, the bar), a row and a word stay flat, and glass is the foot's
 /// round doors.
 struct KeyFace: ViewModifier {
-    /// The face of a key nobody has coloured.
+    /// The face of a key nobody has coloured, a step lighter than a bubble:
+    /// in the same grey it read as something said.
+    static let face = Color.adaptive(dark: DSGrey.key, light: "#dadadf")
+    /// A key down, and the picked one of a bar.
+    static let pushed = DS.textPrimary.opacity(0.28)
+    /// A key on a card's own colour (`keyInside`), which shows through it.
     static let grey = DS.textPrimary.opacity(0.12)
-    /// A key left down because it is the one picked: flat, a step lighter.
-    static let picked = DS.textPrimary.opacity(0.24)
-    /// The base: a step under the page in dark, a step under a tile in light.
-    static let base = Color.adaptive(dark: DSGrey.base, light: "#c4c4cb")
+    /// The base, light enough to see on the black page.
+    static let base = Color.adaptive(dark: DSGrey.card, light: "#b0b0b8")
     /// How far a key stands off its base, and so how far it travels.
-    static let travel: CGFloat = 2
+    static let depth: CGFloat = 4
+    /// The same, for a small key drawn on a card.
+    static let inside: CGFloat = 2
+    /// The light on a key's top edge.
+    static let light = 0.26
 
     var corner: CGFloat = DS.Radius.card
     /// Nil where the label paints its own.
-    var fill: Color? = KeyFace.grey
+    var fill: Color? = KeyFace.face
     var under: Color = KeyFace.base
+    var travel: CGFloat = KeyFace.depth
+    var light = KeyFace.light
     let down: Bool
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: corner, style: .continuous)
         content
             .background { if let fill { shape.fill(fill) } }
-            .cardEdge(shape, on: !down)
-            .offset(y: down ? Self.travel : 0)
+            .cardEdge(shape, light: light, on: !down)
+            .offset(y: down ? travel : 0)
             // Only the strip under the key: a key's fill is see-through,
             // and a base behind all of it would change its grey.
             .background {
-                shape.fill(under).offset(y: Self.travel)
+                shape.fill(under).offset(y: travel)
                     .mask {
-                        Rectangle().padding(-Self.travel * 2)
+                        Rectangle().padding(-travel * 2)
                             .overlay { shape.blendMode(.destinationOut) }
                             .compositingGroup()
                     }
                     .opacity(down ? 0 : 1)
             }
-            .contentShape(shape)
+            // The base is part of the key's height, so what follows clears it.
+            .padding(.bottom, travel)
+            .contentShape(Rectangle())
             .animation(DS.Motion.press, value: down)
     }
 }
@@ -237,19 +248,60 @@ struct KeyFace: ViewModifier {
 /// A button that is a key, edge to edge.
 struct PressKey: ButtonStyle {
     var corner: CGFloat = DS.Radius.card
-    var fill: Color? = KeyFace.grey
+    var fill: Color? = KeyFace.face
+    var under: Color = KeyFace.base
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.modifier(KeyFace(corner: corner, fill: fill, down: configuration.isPressed))
+        configuration.label.modifier(KeyFace(corner: corner, fill: fill, under: under, down: configuration.isPressed))
     }
 }
 
-/// A key that stays down while it is the one picked.
-struct PressPick: ButtonStyle {
+/// One key of a bar of them (`MoveBarKey`, `HomeLensKeys`, `DSSectionSwitcher`).
+struct PressBar: ButtonStyle {
+    let corners: RectangleCornerRadii
     let on: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.modifier(KeyFace(fill: on ? KeyFace.picked : KeyFace.grey, down: on || configuration.isPressed))
+        configuration.label.modifier(BarFace(corners: corners, on: on, down: configuration.isPressed))
+    }
+}
+
+/// **A BAR'S KEY IS THICK, AND THE PICKED ONE IS PUSHED IN.** A step lighter
+/// than a bubble, since in the same grey the bar read as something said, and
+/// on a base you can see: a base near black was lost on the black page. Under
+/// the hand it travels the whole of it.
+///
+/// Picked, it is pushed in and not lower down: its face fills the key from the
+/// line of its neighbours' tops to the line of their feet, the word stays on
+/// theirs, and the shade inside its top says it is in. Drawn lower, it looked
+/// like a key out of line.
+struct BarFace: ViewModifier {
+    static let depth = KeyFace.depth
+
+    let corners: RectangleCornerRadii
+    let on: Bool
+    let down: Bool
+
+    func body(content: Content) -> some View {
+        let shape = UnevenRoundedRectangle(cornerRadii: corners, style: .continuous)
+        let low = down && !on
+        content
+            .background {
+                if on {
+                    shape.fill(KeyFace.pushed.shadow(.inner(color: .black.opacity(0.55), radius: 3, x: 0, y: 3)))
+                        .padding(.bottom, -Self.depth)
+                } else {
+                    shape.fill(low ? KeyFace.pushed : KeyFace.face)
+                }
+            }
+            .cardEdge(shape, light: KeyFace.light, on: !on && !low)
+            .offset(y: low ? Self.depth : 0)
+            .background { if !on { shape.fill(KeyFace.base).offset(y: Self.depth) } }
+            // The base is part of the key's height, so what follows clears it.
+            .padding(.bottom, Self.depth)
+            .contentShape(Rectangle())
+            .animation(DS.Motion.press, value: down)
+            .animation(DS.Motion.press, value: on)
     }
 }
 
@@ -272,7 +324,8 @@ private struct KeyInside: ViewModifier {
     @Environment(\.keyDown) private var down
     func body(content: Content) -> some View {
         // It stands on a card's colour, so its base is that colour in shade.
-        content.modifier(KeyFace(corner: corner, fill: fill, under: .black.opacity(0.3), down: down))
+        content.modifier(KeyFace(corner: corner, fill: fill, under: .black.opacity(0.3), travel: KeyFace.inside,
+                                 light: CardThickness.greyEdge, down: down))
     }
 }
 

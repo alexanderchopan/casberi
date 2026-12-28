@@ -137,14 +137,14 @@ enum DemoCensus {
         })
 
         // ── Widgets / notify ──────────────────────────────────────────────
-        // The Feed tile's rows are COMPOSED here and never published: nothing
+        // The Transactions tile's rows are COMPOSED here and never published: nothing
         // the demo makes reaches a Home Screen (by doctrine,
         // `WidgetPublish.publishAll` returns under the demo). What is judged is
         // what the tile WOULD draw. Ranked, not required: a run
         // past midnight has no today (the wallet's flow it replaced went with
         // the line).
         out.append(Surface(name: "widget.feed", gate: .ranked) {
-            let feed = WidgetPublish.feed(things: surfaced)
+            let feed = WidgetPublish.today(context: context).feed
             return feed.rows.isEmpty ? .empty("nothing today") : .ok("\(feed.rows.count) rows, \(feed.more) more")
         })
         out.append(Surface(name: "notify.plans", gate: .required) {

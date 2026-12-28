@@ -39,7 +39,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - **Phone Home: the feed's page with the Wallet at its head (`FeedScreen+HomeHead.swift`, `PhoneHome.isOn`), Move's verbs its keys and the + alone at the foot; Move's hooks (`-openMove` `-movePreview` `-moveSendDraft` `-moveSwapDraft`, the other seventeen and signing's, listed whole) → docs/hooks/wallet.md**
 - `-contactJoin "<address>:<name>"` — join an address to a contact; logs whether it wears the card's photo
 - `-tagSave "<tag>[:<name>]"|clear` `-tagPaid "<address>:<tag>"` `-contactsQuery "<words>"` — zk.money tags as people → docs/hooks/wallet.md
-- **Home's keys (`Screens/HomeReceive.swift` `HomeMoveKeys`): Buy, Earn, Receive, Send, Swap; Earn only while Aave lending is on; Buy and Swap pick their kind on their page. `-homeReceive YES|aztec|pools|railgun|tacit|public` — Receive is pressed six seconds in, and that card opened two later**
+- **Home's keys (`Screens/HomeReceive.swift` `HomeMoveKeys`): Buy, Earn, Receive, Send, Swap; Earn only while Aave lending is on; Buy and Swap pick their kind on their page. `-homeReceive YES|aztec|pools|railgun|tacit|public` — Receive is pressed six seconds in, and that card opened two later**; **`-homeHold <SYMBOL>` — that token's card is held six seconds in, so the keys take its colour (`Screens/HomeHeld.swift`)**
 - **Home: your balance and what you hold (All · Public · Private as keys, opened in place, the balance following the pick), Transactions over its four places, then Needs you as a card; chips filter the feed and pin under the clock (`FeedScreen+HomeChips.swift`); there is no Holdings page → docs/design-decisions.md "Home is three cards"**
 - `-ollaSample YES|waiting|ready` `-ollaOpen lend|back` — Olla in Earn on the demo: AZTEC held and staked, a request waiting or ready, and Earn raised on Olla's Deposit or Withdraw
 - `-moveWhenDraft open|now|<price>|<n>%` — with `-moveSwapDraft`, answer Swap's "when" (limit orders on CoW)
@@ -247,6 +247,6 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-moveStampSample <word>` — press a stamp ("Sent") on any private or Earn slip on the demo, since those moves need real money to end (`MoveReceiptDeck`).
 - `-awayReceiptSample send|swap|private|long` — a move behind its sheet with nothing sent, landing ~10s after mount, so its slip prints, stamps and tears; `long` lands a line long enough to wrap (`MoveSlip`, `MoveStepCapsule`; NSLogs `awayReceipt:`)
 
-Deep links: `casberi://home`, `casberi://feed`, `casberi://feed/type/<Tag>` (internal, no UI produces it), `casberi://account`, `casberi://settings`, `casberi://note` (a new note), `casberi://room/<category | Your notes>` (the Category widget's door), `casberi://thing/<id>`, `casberi://person/<Bluesky|X>/<handle>`.
+Deep links: `casberi://home`, `casberi://feed`, `casberi://feed/type/<Tag>` (internal, no UI produces it), `casberi://account`, `casberi://settings`, `casberi://note` (a new note), `casberi://transactions` (its widget's door), `casberi://room/<category | Your notes>` (the Category widget's door), `casberi://thing/<id>`, `casberi://person/<Bluesky|X>/<handle>`.
 
-- **Four widgets, each a small tile: Notes, Wallet, Feed, Watchlist (`-widgetProbe YES`; `-widgetDemo YES` lets the demo fill them)** → docs/hooks/system.md
+- **Four widgets, each a small tile: Notes, Wallet, Transactions, Watchlist (`-widgetProbe YES`; `-widgetDemo YES` lets the demo fill them)** → docs/hooks/system.md

@@ -236,7 +236,7 @@ extension FeedScreen {
             if reading.month == nil,
                !(reading.read && page.fees.isEmpty && reading.window == .month) {
                 DSRangeChips(ranges: Spending.Window.allCases, range: reading.window,
-                             label: WalletSpendingFigure.label, bubbles: true) { picked in
+                             label: WalletSpendingFigure.label) { picked in
                     SpendingReading.shared.pick(picked)
                 }
             }

@@ -83,124 +83,39 @@ private struct RangePick<Option: Hashable>: DSSectionScope {
     func hash(into hasher: inout Hasher) { hasher.combine(option) }
 }
 
-/// **THE WINDOW PICKER, ONCE, as chips.**
+/// **THE WINDOW PICKER, ONCE:** Week and Month, a chart's ranges, a name's
+/// term. A bar of keys, as Home's views are, the picked one pushed in
+/// (`DSSectionSwitcher`). It has one look, so no page can pick a window another
+/// way. Chips are for filters that can be off and picks that may be empty.
 ///
-/// The 7d / 30d / Watched choice the crown and the Activity chart both offer.
-/// It was a segmented box — a recessed track with a raised tile — which was a
-/// third pill grammar for the same act a `Chip` already performs, so it is a
-/// row of chips now and draws nothing of its own.
-///
-/// It draws NOTHING under two ranges, and that is the rule rather than the
-/// caller's manners: a lone chip is a control with no alternative, which the honesty rule
-/// calls a dead control.
+/// It draws nothing under two ranges: a lone key is a control with no
+/// alternative, and a dead control is a lie.
 struct DSRangeChips<Option: Hashable>: View {
     let ranges: [Option]
     let range: Option
-    /// The chip's word. Generic: the vibenet account's window
-    /// strip picks a different type.
     let label: (Option) -> String
     let onPick: (Option) -> Void
-    /// **THE WINDOW AS SLIM TEXT.** Words on the figure's last
-    /// line — the picked one in primary ink, the rest quiet — where a figure
-    /// wants its bars to reach the floor and a row of pills would take the
-    /// box's bottom fifth.
-    var slim = false
-    /// A tap on the lit word still picks it: the Wallet's
-    /// Following stays lit with one followed wallet open, and tapping it
-    /// goes back to all of them.
-    var repicks = false
-    /// **THE WINDOW AS BUBBLES (owner, 2026-12-15: one filter everywhere):**
-    /// the chips Send, Swap, Home and Holdings pick from (`DSBubbleChip`),
-    /// leading, under the opening bubble they change.
-    var bubbles = false
 
     init(ranges: [Option], range: Option, label: @escaping (Option) -> String,
-         slim: Bool = false, bubbles: Bool = false, repicks: Bool = false,
          onPick: @escaping (Option) -> Void) {
         self.ranges = ranges
         self.range = range
         self.label = label
-        self.slim = slim
-        self.bubbles = bubbles
-        self.repicks = repicks
         self.onPick = onPick
     }
 
-    /// The crown budgets this strip at `DSRoomChassis.crownRangeChips` (42),
-    /// so a 44pt floor would push its line out through the slot's clip. 32 is
-    /// the height the segmented box it replaced was hit at, so no target in
-    /// the app got smaller.
-    private static var hit: CGFloat { 32 }
-
     var body: some View {
-        if ranges.count > 1, bubbles {
-            // **ONE BAR FOR EVERY PICK (owner, 2026-12-22: "now that we have
-            // public private all on a bar ... make them on bars").** Where
-            // exactly one of a few is always picked, it is Home's bar: one
-            // track, the white pick sliding. Chips stay for filters that can
-            // be off and for picks that may be empty.
+        if ranges.count > 1 {
             DSSectionSwitcher(sections: ranges.map { RangePick(option: $0, label: label($0)) },
                               active: RangePick(option: range, label: label(range)),
                               scrolls: false) { onPick($0.option) }
                 .accessibilityElement(children: .contain)
-        } else if ranges.count > 1, slim {
-            HStack(spacing: DS.Space.s4) {
-                ForEach(ranges, id: \.self) { r in
-                    Button {
-                        guard r != range || repicks else { return }
-                        DSHaptic.tap()
-                        onPick(r)
-                    } label: {
-                        Text(label(r))
-                            .dsText(.subhead15)
-                            .fontWeight(r == range ? .semibold : .regular)
-                            .foregroundStyle(r == range ? DS.textPrimary : DS.textTertiary)
-                            // The pick crossfades; the weight snaps,
-                            // which is the one channel SwiftUI will not tween.
-                            .animation(DS.Motion.standard, value: r == range)
-                            // A 44pt target in a 32pt line: the
-                            // word is hit at `DS.Hit.min` and laid out at
-                            // `hit`, so the crown's budget does not move.
-                            .frame(minHeight: DS.Hit.min)
-                            .contentShape(Rectangle())
-                            .padding(.vertical, (Self.hit - DS.Hit.min) / 2)
-                    }
-                    .buttonStyle(PressSpring())
-                    .accessibilityAddTraits(r == range ? .isSelected : [])
-                }
-            }
-            // Leading, with no trailing gap of its own: a spacer
-            // here cost a fixed-size picker one `s4` at its trailing end.
-            .frame(maxWidth: .infinity, alignment: .leading)
-        } else if ranges.count > 1 {
-            // **ONE EVEN ROW.** Every window takes the same share
-            // of the width and the row spans the figure above it — Stocks'
-            // and Health's period pickers — where three loose pills of three
-            // widths sat left-aligned under a plot that reached the edge.
-            HStack(spacing: DS.Space.s1) {
-                ForEach(ranges, id: \.self) { r in
-                    Button {
-                        guard r != range || repicks else { return }
-                        DSHaptic.tap()
-                        onPick(r)
-                    } label: {
-                        Chip(text: label(r), selected: r == range, hit: Self.hit, fills: true)
-                    }
-                    .buttonStyle(PressSpring())
-                    .accessibilityAddTraits(r == range ? .isSelected : [])
-                }
-            }
-            .frame(maxWidth: .infinity)
         }
     }
 }
 
 extension DSRangeChips where Option == WalletRange {
-    init(ranges: [WalletRange], range: WalletRange, slim: Bool = false,
-         onPick: @escaping (WalletRange) -> Void) {
-        // (Slim text said "All" for the whole-record window until the balance line
-        // deleted that window; 7d and 30d read the same in either grammar.)
-        self.init(ranges: ranges, range: range, label: { $0.chipLabel },
-                  slim: slim, onPick: onPick)
+    init(ranges: [WalletRange], range: WalletRange, onPick: @escaping (WalletRange) -> Void) {
+        self.init(ranges: ranges, range: range, label: { $0.chipLabel }, onPick: onPick)
     }
 }

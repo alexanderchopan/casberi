@@ -378,7 +378,7 @@ struct MoveKeysWalk: View {
                     .dsText(.heading20).foregroundStyle(DS.textPrimary)
                     .lineLimit(1)
                     .padding(.horizontal, DS.Space.s6)
-                    .frame(minHeight: MoveSentence.actHeight)
+                    .frame(minHeight: MoveSentence.actHeight - KeyFace.depth)
             }
             .buttonStyle(PressKey())
             .disabled(connecting)

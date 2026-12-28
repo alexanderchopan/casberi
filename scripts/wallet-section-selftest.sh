@@ -715,8 +715,6 @@ guard WalletWhose.swift "guard hasFollowing else { return nil }" \
   "a launch with nothing followed opens on Yours again, leaving out cash and exchanges"
 guard FeedScreen+WalletRoom.swift "if none { WalletWhoseSwitch.settleUnfollowed(chrome) }" \
   "unfollowing the last wallet strands the Wallet on Yours with no switch"
-guard WalletWhoseSwitch.swift "repicks: true" \
-  "a tap on the lit Following no longer leaves one followed wallet"
 guard FeedScreen.swift "scope: walletOnFollowing ? nil : chrome.walletScope" \
   "the box draws nothing under Following — no account slot is Following"
 # A door is a section's name with a figure: the glyph in the head

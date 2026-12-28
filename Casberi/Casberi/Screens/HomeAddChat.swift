@@ -336,13 +336,21 @@ struct HomeAddChat: View {
     private var overHome: Bool {
         stage == .menu && !showsEarlier
     }
-    /// The ✕ takes the +'s own seat.
+    /// In a thread the ✕ stands where every page's way out does, on the left,
+    /// at the height of the +. Over the list it stands on the + (`plusEdge`).
     private var seat: DSFindSeat {
         let plus = chrome.homePlusFrame
         let side = HomePlusGlyph.side
         guard box.maxY > 0, plus.width > 0 else { return DSFindSeat(leading: DS.Space.s4, side: side, lift: DS.Space.s2, back: stage != .menu) }
-        return DSFindSeat(leading: (plus.minX - box.minX) / scale, side: side,
+        return DSFindSeat(leading: DS.Space.s4, side: side,
                           lift: max(DS.Space.s2, (box.maxY - plus.maxY) / scale), back: stage != .menu)
+    }
+
+    /// The +'s own distance from the trailing edge.
+    private var plusEdge: CGFloat {
+        let plus = chrome.homePlusFrame
+        guard box.maxX > 0, plus.width > 0 else { return DS.Space.s4 }
+        return max(0, (box.maxX - plus.maxX) / scale)
     }
 
     var body: some View {
@@ -494,6 +502,9 @@ struct HomeAddChat: View {
 
     private var foot: some View {
         HStack(spacing: DS.Space.s2) {
+            // The list came out of the +, so its ✕ is on it: on the left, the
+            // + showed dimmed across from it.
+            if stage == .menu { Spacer(minLength: 0) }
             Button {
                 // **A SECOND TAP ON THE + IS NOT A CLOSE (owner, 2026-12-22:
                 // "the plus button not always firing").** The ✕ stands where
@@ -510,7 +521,7 @@ struct HomeAddChat: View {
             // **BACK, ON EVERY STEP (owner, 2026-12-23: "what is needed on all
             // these settings and quick launch plus menu sections is back
             // button").** The swipe and a tap on your own bubble did it, and
-            // nothing on the screen said so. The ✕ keeps the +'s seat.
+            // nothing on the screen said so. The ✕ keeps the left.
             if stage != .menu {
                 Button {
                     DSHaptic.selection()
@@ -522,10 +533,10 @@ struct HomeAddChat: View {
                 .accessibilityLabel(Text("Back"))
                 .transition(.opacity)
             }
-            Spacer(minLength: 0)
+            if stage != .menu { Spacer(minLength: 0) }
         }
         .padding(.leading, seat.leading)
-        .padding(.trailing, DS.Space.s4)
+        .padding(.trailing, stage == .menu ? plusEdge : DS.Space.s4)
         .padding(.bottom, seat.lift)
         .opacity(up ? 1 : 0)
     }
@@ -610,10 +621,12 @@ struct HomeAddChat: View {
         .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : Self.listWide, alignment: .leading)
         .dsGlass(cornerRadius: DSFindSeat.height / 2, tint: PlaceTabBar.lens)
         // **OUT OF THE + (owner, 2026-12-22: "why aren't ours smoother").**
-        // The list grows from the + at the left foot; closing, it goes back.
-        .scaleEffect(up || reduceMotion ? 1 : 0.3, anchor: .bottomLeading)
+        // The list grows from the + at the right foot; closing, it goes back.
+        .scaleEffect(up || reduceMotion ? 1 : 0.3, anchor: .bottomTrailing)
         .animation(reduceMotion ? nil : up ? DS.Motion.folder : DS.Motion.glide.speed(1.6), value: up)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        // Its edge is the ✕'s, under it.
+        .padding(.trailing, plusEdge - DS.Space.s4)
     }
     /// The list's width: its longest line and air, short of the far side.
     private static let listWide: CGFloat = 300

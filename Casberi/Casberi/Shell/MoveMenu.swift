@@ -17,6 +17,17 @@ enum MoveMenu {
             case .swap: String(localized: "Swap")
             }
         }
+
+        /// Over the word on Home's bar.
+        var glyph: String {
+            switch self {
+            case .buy: "bag"
+            case .earn: "leaf"
+            case .receive: "arrow.down.left"
+            case .send: "arrow.up.right"
+            case .swap: "arrow.left.arrow.right"
+            }
+        }
     }
 
     /// The verbs offered, A–Z in the reader's language.
@@ -79,28 +90,48 @@ struct MoveGrowOver: View {
     var home: WidgetWalletHome? = WidgetWallet.published()
 }
 
-/// One of Move's keys: Home's verbs, and Earn's Deposit and Withdraw.
-struct MoveKey: View {
+/// One key of a bar: Home's five verbs, and Earn's Deposit and Withdraw. Round
+/// where the bar ends, nearly square at a seam.
+struct MoveBarKey: View {
+    /// The gap between two keys of one bar.
+    static let seam: CGFloat = 2
+    private static let tall: CGFloat = 52
+    static let joint: CGFloat = 6
+
     let word: String
-    var height: CGFloat = 82
-    var size: DSTextStyle = .heading24
-    var weight: Font.Weight? = nil
+    let glyph: String
+    /// The held card's colour; nil is white.
+    var ink: Color? = nil
     /// It stays down: what it opened is showing.
     var on = false
+    let first: Bool
+    let last: Bool
     let act: () -> Void
+    @ScaledMetric(relativeTo: .subheadline) private var glyphLine: CGFloat = 20
+
+    static func corners(first: Bool, last: Bool) -> RectangleCornerRadii {
+        let start = first ? DS.Radius.card : joint, end = last ? DS.Radius.card : joint
+        return .init(topLeading: start, bottomLeading: start, bottomTrailing: end, topTrailing: end)
+    }
 
     var body: some View {
         Button(action: act) {
-            Text(verbatim: word)
-                .dsText(size)
-                .fontWeight(weight)
-                .foregroundStyle(DS.textPrimary)
-                .lineLimit(1)
-                .fixedSize()
-                .padding(.horizontal, DS.Space.s1)
-                .frame(maxWidth: .infinity, minHeight: height)
+            VStack(spacing: 1) {
+                Image(systemName: glyph).dsGlyph(.subhead)
+                    .foregroundStyle(ink ?? DS.textPrimary)
+                    // One height for all, so the words stand on one line.
+                    .frame(height: glyphLine)
+                    .accessibilityHidden(true)
+                Text(verbatim: word)
+                    .dsText(.label15).fontWeight(.semibold)
+                    .foregroundStyle(DS.textPrimary)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+            .padding(.horizontal, DS.Space.s1)
+            .frame(maxWidth: .infinity, minHeight: Self.tall)
         }
-        .buttonStyle(PressPick(on: on))
+        .buttonStyle(PressBar(corners: Self.corners(first: first, last: last), on: on))
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 }

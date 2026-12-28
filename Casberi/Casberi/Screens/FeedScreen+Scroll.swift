@@ -612,15 +612,22 @@ extension FeedScreen {
             predicate: #Predicate { sources.contains($0.source) },
             sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
         newest.fetchLimit = Self.walletFeedFetchLimit
-        // A wallet you follow is never your Feed.
+        let rows = Self.yourMoney((try? modelContext.fetch(newest)) ?? [])
+        guard rows.map(\.id) != walletFeedRows.map(\.id) else { return }
+        walletFeedRows = rows
+        publishTransactionsTile()
+    }
+
+    /// The rows that are your own money: a wallet you follow is never your
+    /// Feed, and Privy's hidden apps stay hidden. The Transactions tile reads
+    /// by it too.
+    static func yourMoney(_ things: [Thing]) -> [Thing] {
         let leftOut = FollowedNews.followed
-        let rows = ((try? modelContext.fetch(newest)) ?? []).filter { thing in
-            thing.isLive && Self.scrollCategory(ofSource: thing.source) == CategoryFold.walletRoom
+        return things.filter { thing in
+            thing.isLive && scrollCategory(ofSource: thing.source) == CategoryFold.walletRoom
                 && !FollowedNews.isFollowedRow(thing, followed: leftOut)
                 && (thing.source != PrivyHomeFeed.source || PrivyHomeStore.shared.shows(thing, inRoom: false))
         }
-        guard rows.map(\.id) != walletFeedRows.map(\.id) else { return }
-        walletFeedRows = rows
     }
 
     /// **ONLY THE ASK THAT IS DRAWN TAKES ITS APP'S ROW (the 2026-12-08

@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// **ALL, PUBLIC AND PRIVATE ARE THREE KEYS OVER A BARE BALANCE.** The views
+/// **ALL, PRIVATE AND PUBLIC ARE THREE KEYS OVER A BARE BALANCE.** The views
 /// were three cards stacked with your cards inside the front one, so the head
 /// of Home was three plates and then three more cards, and what you press sat
 /// in a box. The keys choose, the balance is read, the cards are touched: only
 /// what answers the hand has a surface.
 ///
-/// The picked one lies flat and lighter, as a reply you gave does. They keep
+/// One bar, as the verbs are, the picked one pushed in (`BarFace`). They keep
 /// their order and their places, so a pick moves nothing. On Move the picked
 /// one stands alone in its own seat: the other views can't be picked there.
 ///
@@ -19,17 +19,17 @@ struct HomeLensKeys: View {
     /// Nil where the view is said and not picked (Move).
     var pick: ((HoldingsLens) -> Void)? = nil
 
-    /// Private last, at the edge under the thumb.
-    static let order: [HoldingsLens] = [.all, .publicly, .privately]
+    /// Private before Public, as every list of places has it.
+    static let order: [HoldingsLens] = [.all, .privately, .publicly]
     /// The air over the keys, and between them and the stamp's line.
     private static let over: CGFloat = 21
-    private static let under: CGFloat = 25
+    private static let under: CGFloat = 25 - BarFace.depth
     /// Wide enough that three short words make three even keys.
     private static let wide: CGFloat = 90
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: DS.Space.s2) {
+            HStack(spacing: MoveBarKey.seam) {
                 ForEach(pick == nil ? [lens] : Self.order) { one in key(one) }
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
@@ -71,12 +71,12 @@ struct HomeLensKeys: View {
                 DSHaptic.key()
                 pick(one)
             } label: { word }
-                .buttonStyle(PressPick(on: on))
+                .buttonStyle(PressBar(corners: MoveBarKey.corners(first: one == Self.order.first, last: one == Self.order.last), on: on))
                 // Pressed already, it has nowhere to go.
                 .allowsHitTesting(!on)
                 .accessibilityAddTraits(on ? .isSelected : [])
         } else {
-            word.modifier(KeyFace(fill: KeyFace.picked, down: true))
+            word.modifier(BarFace(corners: MoveBarKey.corners(first: true, last: true), on: true, down: false))
                 .accessibilityAddTraits(.isHeader)
         }
     }

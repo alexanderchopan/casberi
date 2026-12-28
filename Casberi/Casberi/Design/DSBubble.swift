@@ -722,7 +722,7 @@ struct DSAskButton: View {
                 .padding(.horizontal, DS.Space.s6)
                 .frame(minHeight: DS.Hit.min)
         }
-        .buttonStyle(PressKey(fill: DS.pickInk))
+        .buttonStyle(PressKey(fill: DS.pickInk, under: DS.pickInk.opacity(0.5)))
     }
 }
 
@@ -745,10 +745,8 @@ struct DSReplyBubble: View {
                 .lineLimit(1)
                 .padding(.horizontal, DSThreadBubble.padH + 2)
                 .padding(.vertical, DSThreadBubble.padV)
-                .background(DS.brand, in: DSBubble.says(yours: true))
-                .contentShape(DSBubble.list(DSThreadBubble.radius))
         }
-        .buttonStyle(PressSpring())
+        .buttonStyle(PressKey(corner: DSThreadBubble.radius, fill: DS.brand, under: DS.brand.opacity(0.5)))
         .accessibilityHidden(true)
     }
 }

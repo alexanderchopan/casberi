@@ -264,13 +264,13 @@ struct MoveStepCapsule: View {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     slip(run, now: context.date)
                 }
-                .frame(maxWidth: PhoneHome.isOn ? .infinity : 400, alignment: PhoneHome.isOn ? .leading : .center)
+                .frame(maxWidth: PhoneHome.isOn ? .infinity : 400, alignment: !PhoneHome.isOn ? .center : chrome.plusStands && opened ? .trailing : .leading)
                 // The toast's own slot. Under way it stands beside the +,
                 // which stays yours to tap; landed, it takes its place.
-                .padding(.leading, !PhoneHome.isOn ? DSRoomChassis.leadInset
-                    : chrome.plusStands && !opened ? DS.Space.s4 + HomePlusGlyph.side + DS.Space.s2
-                    : DS.Space.s4)
-                .padding(.trailing, PhoneHome.isOn ? ToastPill.moveClearance : DSRoomChassis.leadInset)
+                .padding(.leading, PhoneHome.isOn ? DS.Space.s4 : DSRoomChassis.leadInset)
+                .padding(.trailing, !PhoneHome.isOn ? DSRoomChassis.leadInset
+                    : !chrome.plusStands ? ToastPill.moveClearance
+                    : opened ? DS.Space.s4 : DS.Space.s4 + HomePlusGlyph.side + DS.Space.s2)
                 // It comes up out of the edge it prints from.
                 .transition(FootBarArrival(fromPlus: chrome.plusStands && opened, reduceMotion: reduceMotion))
             }

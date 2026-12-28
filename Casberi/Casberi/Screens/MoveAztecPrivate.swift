@@ -1591,7 +1591,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
                             if !quick.isEmpty {
                                 MoveQuickKeys(keys: quick.map { p, value in
                                     MoveQuickKeys.Key.share(p == .quarter ? 25 : p == .half ? 50 : 100, on: move.amount == value) { inDollars = false; move.amount = value; withAnimation(DS.Motion.standard) { open = nil } }
-                                }, onInk: DS.aztecInk)
+                                })
                             }
                             MoveKeypad(text: inDollars
                                            ? Binding(get: { dollars }, set: {

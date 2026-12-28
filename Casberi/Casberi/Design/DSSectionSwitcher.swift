@@ -44,16 +44,6 @@ extension DSSectionScope {
 /// or a room-shaped `if` inside a control two rooms share. This is the sibling;
 /// `CategoryVenueSwitcher` is untouched.
 ///
-/// Everything else is deliberately identical, because two switchers a few
-/// points apart on the same screen that behave differently read as a bug: the
-/// capsule, the horizontal scroll **clipped to that capsule** (the room controls' own
-/// 2026-08-11 fix: a half-scrolled chip drew past the bar onto the page), the
-/// `matchedGeometryEffect` travel on the selected fill with its Reduce Motion
-/// branch (swapping in `glassEffectID` silently deletes the travel it
-/// replaces, since the decoration is inert on a shape carrying no
-/// `glassEffect`, and the still frames look correct either way), the re-centre
-/// on change, and the edge-ease scroll transition.
-///
 /// **The one thing it adds is the dot**, and it is what makes a conditional
 /// scope safe to put at the END of a strip: `Risk` and `Permissions` are absent
 /// on most wallets, so they sit last — a conditional scope in the middle shifts
@@ -88,14 +78,7 @@ struct DSSectionSwitcher<Scope: DSSectionScope>: View {
     // out with the mode it happened to be written in.
     let onPick: (Scope) -> Void
 
-    @Namespace private var ns
-    @State private var lift = PickLift()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-
-    /// The shape a pick fills, and the shape a tap is caught by — one value, so
-    /// the target can never drift from the thing that looks tappable.
-    private var pickShape: AnyShape { AnyShape(Capsule(style: .continuous)) }
 
     /// **A CUT WORD IS NOT AN AFFORDANCE (an amendment, 2026-09-01).**
     ///
@@ -136,24 +119,22 @@ struct DSSectionSwitcher<Scope: DSSectionScope>: View {
     }
 
     private var fitted: some View {
-        HStack(spacing: DS.Space.hair) {
+        HStack(spacing: MoveBarKey.seam) {
             ForEach(sections) { section in
                 chip(section).frame(maxWidth: .infinity)
             }
         }
-        .padding(DS.Space.s1)
-        .background(Self.ground, in: Capsule(style: .continuous))
     }
 
-    /// **ONE SOLID BAR, NO GLASS (owner, 2026-12-21: "stick w the rulings on
-    /// glass. don't need it here").** It stands in the content, where glass
-    /// never goes; the pick is the white capsule every pick wears.
-    private static var ground: Color { DSBubble.quiet }
+    /// **A BAR OF KEYS, AS HOME'S ARE,** the picked one pushed in. It was a
+    /// track with a white pick sliding on it, so choosing a week looked like
+    /// another kind of thing than choosing Private.
+    private static var tall: CGFloat { 38 }
 
     private var scrolling: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: DS.Space.hair) {
+                HStack(spacing: MoveBarKey.seam) {
                     ForEach(sections) { section in
                         chip(section)
                             .scrollTransition(.interactive, axis: .horizontal) { content, phase in
@@ -163,7 +144,6 @@ struct DSSectionSwitcher<Scope: DSSectionScope>: View {
                             }
                     }
                 }
-                .padding(DS.Space.s1)
                 .background(GeometryReader { g in
                     Color.clear.onAppear { contentWidth = g.size.width }
                         .onChange(of: g.size.width) { _, w in contentWidth = w }
@@ -174,14 +154,11 @@ struct DSSectionSwitcher<Scope: DSSectionScope>: View {
                     .onChange(of: g.size.width) { _, w in viewportWidth = w }
             })
             .scrollBounceBehavior(.basedOnSize)
-            // The edge fade, INSIDE the clip: it fades the chips, and the bar
-            // painted behind them stays whole. Only when
+            // Only when
             // the strip actually overflows — a permanent fade would dim the
             // last scope of every short strip, which is the same lie pointing
             // the other way.
             .mask(overflows ? AnyView(edgeFade) : AnyView(Color.black))
-            .clipShape(Capsule(style: .continuous))
-            .background(Self.ground, in: Capsule(style: .continuous))
             .onAppear { proxy.scrollTo(active.id, anchor: .center) }
             .onChange(of: active) { _, now in
                 withAnimation(DS.Motion.standard) { proxy.scrollTo(now.id, anchor: .center) }
@@ -191,7 +168,6 @@ struct DSSectionSwitcher<Scope: DSSectionScope>: View {
         // two scopes draws a short capsule rather than a full-width bar with
         // four empty inches in it — `CategoryVenueSwitcher`'s own rule.
         .frame(maxWidth: .infinity, alignment: .leading)
-        .onChange(of: active.id) { lift.moved(still: reduceMotion || reduceTransparency) }
     }
 
     private func chip(_ section: Scope) -> some View {
@@ -199,14 +175,14 @@ struct DSSectionSwitcher<Scope: DSSectionScope>: View {
         let wants = attention.contains(section)
         return Button {
             guard !isOn else { return }
-            DSHaptic.selection()
+            DSHaptic.key()
             onPick(section)
         } label: {
             HStack(spacing: DS.Space.s1 + 2) {
                 // The word carries the attention, never a dot (user, 2026-09-24).
                 Text(section.label)
-                    .dsText(.label15)
-                    .foregroundStyle(isOn ? (lift.up ? DS.textPrimary : DS.page) : wants ? DS.attentionInk : DS.textSecondary)
+                    .dsText(.label15).fontWeight(.semibold)
+                    .foregroundStyle(wants ? DS.attentionInk : DS.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(scrolls ? 1 : 0.6)
                     // **A CHIP'S WORD NEVER ACCEPTS A NARROWER WIDTH (
@@ -224,27 +200,10 @@ struct DSSectionSwitcher<Scope: DSSectionScope>: View {
                     .fixedSize(horizontal: scrolls, vertical: false)
             }
             .padding(.horizontal, scrolls ? DS.Space.s3 : DS.Space.s1)
-            .padding(.vertical, DS.Space.s2)
-            .frame(maxWidth: scrolls ? nil : .infinity)
-            .background {
-                ZStack {
-                    if isOn {
-                        // White with the page's colour in it, as every picked
-                        // chip is (`DSBubbleChip`).
-                        // The strip clips to its capsule, so the lifted pick
-                        // grows sideways only.
-                        let fill = GlassPick(fill: DS.textPrimary, up: lift.up, grow: CGSize(width: 1.08, height: 1))
-                        if reduceMotion {
-                            fill
-                        } else {
-                            fill.matchedGeometryEffect(id: "dsSectionActiveFill", in: ns)
-                        }
-                    }
-                }
-            }
-            .contentShape(pickShape)
+            .padding(.vertical, DS.Space.s1)
+            .frame(maxWidth: scrolls ? nil : .infinity, minHeight: Self.tall)
         }
-        .buttonStyle(PressSpring())
+        .buttonStyle(PressBar(corners: MoveBarKey.corners(first: section == sections.first, last: section == sections.last), on: isOn))
         .dsHover()
         .id(section.id)
         // The dot is visual and carries real information, so the label says it

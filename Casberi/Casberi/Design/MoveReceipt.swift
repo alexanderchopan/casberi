@@ -830,11 +830,9 @@ struct MoveQuickKeys: View {
     static let shares = [25, 50, 100]
     let keys: [Key]
     var disabled = false
-    /// The lit key's ink: the pick's, or Aztec's own.
-    var onInk: Color = DS.moveInk
 
     var body: some View {
-        HStack(spacing: MoveReceipt.gap) {
+        HStack(spacing: MoveBarKey.seam) {
             ForEach(keys) { k in
                 Button {
                     k.act()
@@ -846,10 +844,10 @@ struct MoveQuickKeys: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         // A key that cannot act looks it.
-                        .foregroundStyle(disabled ? DS.textTertiary : k.on ? onInk : DS.textPrimary)
-                        .frame(maxWidth: .infinity, minHeight: MoveReceipt.lineHeight)
+                        .foregroundStyle(disabled ? DS.textTertiary : DS.textPrimary)
+                        .frame(maxWidth: .infinity, minHeight: MoveReceipt.lineHeight - KeyFace.depth)
                 }
-                .buttonStyle(PressKey(fill: k.on ? DS.fillStrong : KeyFace.grey))
+                .buttonStyle(PressBar(corners: MoveBarKey.corners(first: k.id == keys.first?.id, last: k.id == keys.last?.id), on: k.on))
                 .accessibilityAddTraits(k.on ? [.isSelected] : [])
             }
         }

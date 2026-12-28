@@ -72,6 +72,28 @@ enum HomePlaceBand {
         }
     }
 
+    /// A token's colour for a glyph on a grey key: its card's own is made for
+    /// white words on it, and as a thin line on dark grey it was lost. A token
+    /// with no colour of its own is a cool grey: white is a key at rest.
+    static func glyph(_ symbol: String) -> Color {
+        switch symbol.uppercased() {
+        case "ETH": Color.adaptive(dark: "#9d94ff", light: "#5b4fd0")
+        case "WETH": Color.adaptive(dark: "#8f84f0", light: "#473bb0")
+        case "STETH", "WSTETH": Color.adaptive(dark: "#5fb0d8", light: "#1f6283")
+        case "USDC": Color.adaptive(dark: "#55a6f5", light: "#2063b0")
+        case "EURC": Color.adaptive(dark: "#5b9be6", light: "#17508f")
+        case "USDT": Color.adaptive(dark: "#3fbf95", light: "#186a51")
+        case "USDG": Color.adaptive(dark: "#9ac44a", light: "#3f5c14")
+        case "DAI": Color.adaptive(dark: "#f5ac37", light: "#855700")
+        case "WBTC", "CBBTC": Color.adaptive(dark: "#f0a95c", light: "#8a5010")
+        case "TAC": Color.adaptive(dark: "#f7931a", light: "#96500a")
+        case "UNI": Color.adaptive(dark: "#ee7fce", light: "#b3126a")
+        case "LINK": Color.adaptive(dark: "#7f9cff", light: "#2a4fc4")
+        case "ARB": Color.adaptive(dark: "#5fa8e8", light: "#1b4a7a")
+        default: Color.adaptive(dark: "#9fb0cc", light: "#4f5d78")
+        }
+    }
+
     /// A co-signer's wallet, in its own colour, each deep enough for white
     /// words. OKX's is its green in shade, since the bright one takes none.
     static func wallet(_ name: String) -> Tint? {

@@ -42,6 +42,7 @@ final class HoldingsFold {
 
     /// A view picked; All pressed again while it is lit shuts its list.
     func pick(_ picked: HoldingsLens) {
+        HomeHeld.shared.letGo()
         more = false
         linkedOpen = false
         openPlace = nil
@@ -62,17 +63,18 @@ final class HoldingsFold {
     /// All's whole list: where a warning about the balance points.
     func openAll() { pick(.all); more = true }
 
-    func toggleMore() { more.toggle(); if !more { openSmall = []; openToken = nil } }
+    func toggleMore() { HomeHeld.shared.letGo(); more.toggle(); if !more { openSmall = []; openToken = nil } }
 
     /// A place opens in place; opening another closes the first.
     func toggle(place id: String) {
+        HomeHeld.shared.letGo()
         openPlace = openPlace == id ? nil : id
         openSmall = []
     }
 
     /// A token opens in place, on the places it sits in.
-    func toggleLinked() { linkedOpen.toggle() }
-    func toggle(token id: String) { openToken = openToken == id ? nil : id }
+    func toggleLinked() { HomeHeld.shared.letGo(); linkedOpen.toggle() }
+    func toggle(token id: String) { HomeHeld.shared.letGo(); openToken = openToken == id ? nil : id }
 
     func openSmallRows(_ id: String) { openSmall.insert(id) }
 }
@@ -117,8 +119,8 @@ extension FeedScreen {
                     HomeReceive.shared.set(false, reduceMotion: reduceMotion)
                     withAnimation(reduceMotion ? nil : DS.Motion.standard) { HoldingsFold.shared.pick(one) }
                 }
-                // The thread's edge, where your replies stand.
-                .padding(.trailing, -DS.Space.s4)
+                // The cards' edge: one bar, it was seen standing past them.
+                .padding(.trailing, HomePlaceBand.inset - DS.Space.s4)
                 .padding(.bottom, DS.Space.s1)
             }
             homeMoneyStack
@@ -143,6 +145,7 @@ extension FeedScreen {
         // (`homeAllFoot`).
         .padding(.bottom, !(lensOn && homePlated) ? DS.Space.s2 : lens == .all || HomeReceive.shared.drawn ? 0 : HomePlaceBand.foot)
         HomeMoveKeys().homePlaceCards()
+        HomeHeldPrivate()
         }
         .padding(.horizontal, DS.Space.s4)
         .padding(.top, lensOn ? 0 : WalletCardFace.headAir)
@@ -342,11 +345,12 @@ extension FeedScreen {
                 HomePlaceCard(band: HomePlaceBand.token(asset.symbol), open: fold.openToken == asset.id,
                               last: n == big.count - 1 && !more, shades: n > 0 || leads) {
                     homeTokenLine(asset, position: tokens.first { $0.symbol.uppercased() == asset.id },
-                                  move: moves[HoldingMoves.key(asset.symbol)], mask: mask)
+                                  move: moves[HoldingMoves.key(asset.symbol)], mask: mask, card: true)
                 } rows: {
                     ForEach(asset.entries, id: \.key) { homeTokenPlaceRow($0, opens: opens, mask: mask) }
                 }
                 .modifier(HomeCardTurn(place: n + (leads ? 1 : 0)))
+                .modifier(HomeHeldLift(id: asset.id))
                 .zIndex(Double(n + 1))
             }
             if more {
@@ -562,11 +566,17 @@ extension FeedScreen {
         .geometryGroup()
     }
 
-    /// A token's own line, on its card or in a list.
+    /// A token's own line, on its card or in a list. A card you can spend from
+    /// is held for the keys (`HomeHeld`); any other keeps its menu.
     @ViewBuilder
     private func homeTokenLine(_ asset: HoldingsAssets.Asset, position: WalletPortfolio.Position?,
-                               move: Double?, mask: String?) -> some View {
+                               move: Double?, mask: String?, card: Bool = false) -> some View {
         let fold = HoldingsFold.shared
+        let held = card ? position.flatMap { HomeHeld.token(asset.id, $0) } : nil
+        let act: () -> Void = {
+            guard held == nil || !HomeHeld.shared.takesTap(asset.id) else { return }
+            withAnimation(DS.Motion.standard) { fold.toggle(token: asset.id) }
+        }
         let big = move.flatMap { abs($0) >= Self.homeMoveFloor ? $0 : nil }
         let figure = asset.worth > 0 ? mask ?? WalletValue.exactMoney(asset.worth) : asset.amount.map(WalletValue.held)
         let row = HomeHoldingLine(name: asset.symbol,
@@ -574,12 +584,13 @@ extension FeedScreen {
                                   factInk: asset.alert != nil ? DS.attentionInk : DS.textSecondary,
                                   figure: figure, figureInk: asset.usd > 0 ? DS.textPrimary : DS.textSecondary,
                                   spoken: asset.places, state: fold.openToken == asset.id,
-                                  act: { withAnimation(DS.Motion.standard) { fold.toggle(token: asset.id) } }) {
+                                  act: act) {
             AssetMark(name: asset.symbol, size: DS.Mark.row)
         }
-        if let position {
-            row.modifier(WalletRowMenu(has: true, onCard: true,
-                                       act: { withAnimation(DS.Motion.standard) { fold.toggle(token: asset.id) } }) {
+        if let held {
+            row.modifier(HomeHoldable(token: held))
+        } else if let position {
+            row.modifier(WalletRowMenu(has: true, onCard: true, act: act) {
                 TokenHideMenu(position: position, onHide: { target, hide in walletSetHidden(target, hidden: hide) })
             })
         } else {
@@ -1033,7 +1044,7 @@ struct HomeHoldingLine<Mark: View>: View {
     var body: some View {
         if let act {
             Button {
-                if quiet || state != nil { DSHaptic.selection() }
+                if quiet || state != nil, !HomeHeld.shared.underFinger { DSHaptic.selection() }
                 act()
             } label: { line }
                 .buttonStyle(RowPress())
