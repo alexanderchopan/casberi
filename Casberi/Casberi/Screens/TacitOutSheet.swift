@@ -284,7 +284,8 @@ struct TacitOutSheet: View {
             // A fee not yet quoted is left out, never drawn as a dash.
             // To someone else it ends in the open, said as Privacy Pools' send says it.
             MoveDeckFacts(facts: (elseTo == nil ? [] : [
-                MoveDeckFacts.Fact(name: String(localized: "Reaches"), value: String(localized: "Their public account"), lead: .symbol("person")),
+                MoveDeckFacts.Fact(name: String(localized: "Reaches"), value: elseName == "Starfish" ? String(localized: "Your Starfish") : String(localized: "Their public account"),
+                                   lead: .symbol(elseName == "Starfish" ? "lock.fill" : "person")),
             ]) + (feeWords.map { [MoveDeckFacts.Fact(name: String(localized: "Fee"), value: $0, lead: .symbol("dollarsign"))] } ?? []) + [
                 MoveDeckFacts.Fact(name: elseTo == nil ? String(localized: "Arrives") : String(localized: "Takes"),
                                    value: elseTo != nil ? String(localized: "a few minutes") : payTo == nil ? String(localized: "In a few minutes") : String(localized: "In about a minute"), lead: .symbol("clock.fill")),
