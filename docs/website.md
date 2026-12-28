@@ -51,7 +51,7 @@ Verbatim. CLAUDE.md now carries a one-line index entry for each, pointing here.
 - The page has its own `home.css` and `home.js`; `styles.css` is the docs page's. So an app added to the catalog needs its `.ai-<name>` in BOTH sheets, and a bump of both `?v=`. The font is `figtree-20261223.woff2`, served from the site.
 - RULING (owner): every section fits the screen. On a wide window each one is exactly one screen tall, its type, icons and rows sized by the window's height (`svh`) as well as its width; Moves through and Sends to are a screen of their own. Check 1280×640, 1390×712, 1440×900 and 1920×1080 after changing one, with the receipt showing.
 - Set the film column's width outright. Safari otherwise reserves the video's own width and squeezes the headline, which Chrome does not show.
-- The film is `videos/story-86-quiet.mp4`, rendered from `mockups/reel-styles/social/film-v86-quiet.html` (local only). It follows the page's own line: accounts, balances, moves, then private. The cut for social has the words on it (`film-v86.html`).
+- The film is `videos/story-87-quiet.mp4`, rendered from `mockups/reel-styles/social/film-v87-quiet.html` (local only). It follows the page's own line: accounts, balances, moves, then private. The cut for social has the words on it (`film-v87.html`).
 
 ## The wordmark (2026-12-27)
 
