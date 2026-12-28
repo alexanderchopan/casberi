@@ -163,19 +163,17 @@ extension FeedScreen {
         }
     }
 
-    /// `said`: Home's chat has said today's mover over it, so the head speaks
-    /// only for another window or an old price.
-    func walletWatchlistChart(_ tokens: [WatchedToken], said: Bool = false,
+    /// The head stands for every window, today's too: the card kept no figure
+    /// for the one its row had said, and jumped a line taller on the next pick.
+    func walletWatchlistChart(_ tokens: [WatchedToken],
                               open: @escaping (WatchedToken) -> Void) -> some View {
         let prices = WatchlistPrices.shared
-        let headless = said && prices.window == .day
-            && prices.readAt.map({ WatchlistRules.isStale(readAt: $0, now: .now) }) != true
         return WatchlistCompareChart(
             tokens: WatchlistRules.charted(tokens),
             lead: WatchlistRules.biggestMover(tokens, quotes: prices.windowQuotes)
                 .flatMap { mover in tokens.first { $0.symbol == mover.symbol }?.id },
-            onOpen: open, headless: headless) {
-                if !headless { watchlistHead(tokens) }
+            onOpen: open) {
+                watchlistHead(tokens)
             }
     }
 

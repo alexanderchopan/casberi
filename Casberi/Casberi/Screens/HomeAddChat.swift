@@ -467,6 +467,8 @@ struct HomeAddChat: View {
         leaving = true
         holdNote()
         focused = false
+        // It rose out of a row of Home's: back onto it.
+        if then == nil, PageGrow.shared.lower(adding.id, { gone(nil) }) { return }
         withAnimation(DS.Motion.glide.speed(1.8)) { up = false }
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(70))
@@ -1246,7 +1248,14 @@ struct HomeAddChat: View {
     /// The app's own sign-in or key page is the one thing that rises over the
     /// thread (`MainSurface.raisedSheet`); an app read from a wallet asks which.
     private func link(_ app: String) {
-        if isYours(app) { close { adding.openApp(app) }; return }
+        if isYours(app) {
+            guard !leaving else { return }
+            // Straight onto its page, out of the row you picked.
+            if PageGrow.shared.through(LinkList.row(app), leave: { leaving = true; focused = false; onCancel() },
+                                       then: { adding.openApp(app) }) { return }
+            close { adding.openApp(app) }
+            return
+        }
         answer(app)
         if app == SimpleFINShape.source {
             lines.append(Line(words: String(localized: "SimpleFIN connects your bank")))

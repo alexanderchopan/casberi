@@ -346,9 +346,10 @@ struct HomePlusButton: View {
             ZStack {
                 if HomeChat.shared.listOpen {
                     Image(systemName: "xmark").dsGlyph(.body, weight: .bold).foregroundStyle(DS.textPrimary)
-                        .transition(.opacity.combined(with: .scale(scale: 0.6)))
+                        .transition(.homeTurns(-45))
                 } else {
-                    HomePlusGlyph().transition(.opacity.combined(with: .scale(scale: 0.6)))
+                    HomePlusGlyph().transition(ProfileStore.shared.avatar == nil ? .homeTurns(45)
+                                               : .opacity.combined(with: .scale(scale: 0.6)))
                 }
             }
             .frame(width: HomePlusGlyph.side, height: HomePlusGlyph.side)
@@ -359,6 +360,18 @@ struct HomePlusButton: View {
         .accessibilityLabel(HomeChat.shared.listOpen ? Text("Close") : Text("More"))
         .accessibilityHint(HomeChat.shared.listOpen ? Text(verbatim: "") : Text("This month, what you follow, contacts, notes and settings"))
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { chrome.homePlusFrame = $0 }
+    }
+}
+
+/// The + turns into the ✕ and back: one mark, an eighth of a turn apart.
+private struct HomeTurns: ViewModifier {
+    let by: Double
+    func body(content: Content) -> some View { content.rotationEffect(.degrees(by)).opacity(by == 0 ? 1 : 0) }
+}
+
+private extension AnyTransition {
+    @MainActor static func homeTurns(_ by: Double) -> AnyTransition {
+        UIAccessibility.isReduceMotionEnabled ? .opacity : .modifier(active: HomeTurns(by: by), identity: HomeTurns(by: 0))
     }
 }
 

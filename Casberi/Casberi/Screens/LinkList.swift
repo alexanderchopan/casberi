@@ -9,6 +9,7 @@ struct LinkList: View {
     let names: [String]
     let open: (String) -> Void
     @Environment(BridgeStore.self) private var bridges
+    static func row(_ name: String) -> String { "link." + name }
 
     var body: some View {
         let yours = Set(bridges.bridges.filter { $0.status != .paused }.map(\.name))
@@ -19,6 +20,8 @@ struct LinkList: View {
             ForEach(names, id: \.self) { name in
                 LinkRow(name: name, line: nil, app: name,
                         linked: yours.contains(name)) { open(name) }
+                    // Its page opens out of it.
+                    .background { PageRow(id: Self.row(name)) }
             }
         }
     }

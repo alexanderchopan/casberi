@@ -224,10 +224,12 @@ extension FeedScreen {
             // shut would throw Home to its foot and then its top. It goes at
             // once instead: the list stands as it first did, and opens there.
             if let was = chat.openRow, let row = ask.row, row != was, HomeTurnPlace.above(was.id) {
-                chat.shutsAtOnce = true
-                withTransaction(Transaction(animation: nil)) { chat.shut() }
-                await HomeTurnPlace.settled(row.id)
-                chat.shutsAtOnce = false
+                await PageGrow.shared.over {
+                    chat.roomAtOnce = true
+                    withTransaction(Transaction(animation: nil)) { chat.shut() }
+                    await HomeTurnPlace.settled(row.id)
+                    chat.roomAtOnce = false
+                }
                 guard chat.listOpen, chat.trail.isEmpty else { return }
             }
             withAnimation(DS.Motion.standard) { chat.open(ask) }
@@ -267,29 +269,40 @@ extension FeedScreen {
         case .contacts:
             HomeHoldingLine(name: HomeAddItem.contact.label, figure: "\(chat.peopleCount)", figureInk: DS.textSecondary,
                             act: { homeOpenKept(.contact) }) { HomePairFace(addresses: chat.people.map(\.address)) }
+                .background { PageRow(id: Self.homeKeptRow(HomeAddItem.contact.label)) }
         case .notes:
             HomeHoldingLine(name: HomeAddItem.note.label, figure: "\(chat.notes)", figureInk: DS.textSecondary,
                             act: { homeOpenKept(.note) }) { HomeSlipFace() }
+                .background { PageRow(id: Self.homeKeptRow(HomeAddItem.note.label)) }
         case .settings:
             HomeHoldingLine(name: HomeAddItem.settings.label, act: { homeOpenKept(.settings) }) {
                 DSGlyphLead(glyph: "gearshape.fill")
             }
+            .background { PageRow(id: Self.homeKeptRow(HomeAddItem.settings.label)) }
         case .add:
             // Linking never leaves the choices. Once it is the only one left, the
             // row says it and opens it: "something" would promise a list.
             let links = homeAddable == [.link]
             HomeHoldingLine(name: links ? String(localized: "Link an account") : String(localized: "Add something"),
                             nameInk: DS.moveInk,
-                            act: { DSHaptic.selection(); chrome.homeAdding = links ? homeAdding(at: .link) : homeAdding }) {
+                            act: { homeRaise("add", links ? homeAdding(at: .link) : homeAdding) }) {
                 DSGlyphLead(glyph: "plus", tint: DS.moveInk)
             }
+            .background { PageRow(id: Self.homeKeptRow("add")) }
         }
     }
 
     /// Its own step of the thread, reading on from the chat.
     private func homeOpenKept(_ item: HomeAddItem) {
+        homeRaise(item.label, homeAdding(at: item, fromBubble: true))
+    }
+
+    private static func homeKeptRow(_ name: String) -> String { "homeKept." + name }
+
+    /// Out of its own row, and back onto it.
+    private func homeRaise(_ row: String, _ adding: HomeAdding) {
         DSHaptic.selection()
-        chrome.homeAdding = homeAdding(at: item, fromBubble: true)
+        if !PageGrow.shared.raise(Self.homeKeptRow(row), adding, chrome) { chrome.homeAdding = adding }
     }
 
     // MARK: - What an answer lets you do
@@ -589,7 +602,7 @@ extension FeedScreen {
         let tokens = Watchlist.shared.tokens
         if !tokens.isEmpty {
             VStack(alignment: .leading, spacing: DSBubble.gap) {
-                walletWatchlistChart(tokens, said: true, open: homeOpenWatched)
+                walletWatchlistChart(tokens, open: homeOpenWatched)
                     // It reaches past its row, to a page's edge; here, to the cards'.
                     .padding(.horizontal, DSRoomChassis.rowInset - HomeSlipPaper.margin)
                 DSOpening {
@@ -953,7 +966,7 @@ private struct HomeAnswerSlot<Answer: View>: View {
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { now in
                         if open { HomeChat.shared.answerTall = now }
                         guard now != tall else { return }
-                        withAnimation(still || HomeChat.shared.shutsAtOnce ? nil : DS.Motion.standard) { tall = now }
+                        withAnimation(still || HomeChat.shared.roomAtOnce ? nil : DS.Motion.standard) { tall = now }
                     }
             }
             .clipped()
@@ -972,6 +985,16 @@ struct HomeTurnPlace: UIViewRepresentable {
         let inset = list.adjustedContentInset
         let y = within(list, mark.convert(mark.bounds, to: list).minY - inset.top)
         list.setContentOffset(CGPoint(x: list.contentOffset.x, y: y), animated: moving && !UIAccessibility.isReduceMotionEnabled)
+        return true
+    }
+
+    @MainActor static func offset(_ id: String) -> CGFloat? { found(id)?.1.contentOffset.y }
+
+    /// Part of the way from where the list stood to that answer at its top.
+    @MainActor static func stand(_ id: String, from: CGFloat, by part: CGFloat) -> Bool {
+        guard let (mark, list) = found(id), !list.isTracking else { return false }
+        let to = mark.convert(mark.bounds, to: list).minY - list.adjustedContentInset.top
+        list.contentOffset.y = within(list, from + (to - from) * part)
         return true
     }
 
@@ -1051,6 +1074,41 @@ struct HomeTurnPlace: UIViewRepresentable {
         return view
     }
     func updateUIView(_ view: UIView, context: Context) { Self.stood.setObject(view, forKey: id as NSString) }
+}
+
+/// Home sliding to an answer while the row that holds it is still growing. A
+/// list's own slide is worked out from the heights it starts with, so it is
+/// told where to stand at every frame instead.
+@MainActor private final class HomeSlide: NSObject {
+    static let shared = HomeSlide()
+    private static let time: CFTimeInterval = 0.42
+    private var link: CADisplayLink?
+    private var id = "", from: CGFloat = 0, began: CFTimeInterval = 0
+
+    /// False: no answer inside a row goes by that name.
+    func up(to id: String) async -> Bool {
+        stop()
+        guard !UIAccessibility.isReduceMotionEnabled else { return false }
+        for _ in 0..<8 where HomeTurnPlace.offset(id) == nil { try? await Task.sleep(for: .milliseconds(16)) }
+        guard let now = HomeTurnPlace.offset(id) else { return false }
+        self.id = id
+        from = now
+        began = CACurrentMediaTime()
+        let link = CADisplayLink(target: self, selector: #selector(step))
+        link.add(to: .main, forMode: .common)
+        self.link = link
+        return true
+    }
+
+    @objc private func step() {
+        let t = min(1, (CACurrentMediaTime() - began) / Self.time)
+        let eased = t * t * (3 - 2 * t)
+        // A finger on the list has it.
+        guard HomeTurnPlace.stand(id, from: from, by: eased) else { stop(); return }
+        if t >= 1 { stop() }
+    }
+
+    private func stop() { link?.invalidate(); link = nil }
 }
 
 private struct HomeRowTall: ViewModifier, Animatable {
@@ -1193,6 +1251,10 @@ struct HomeChatFollows: ViewModifier {
                 .onChange(of: HomeChat.shared.latest) { _, new in
                     guard let new else { return }
                     Task { @MainActor in
+                        // Asked inside a row, its answer slides up as its row
+                        // grows: one move.
+                        if new.after == nil, await HomeSlide.shared.up(to: new.target) { return }
+                        guard HomeChat.shared.latest == new else { return }
                         // The rows have their heights first: a list that slides as
                         // they change loses its place, and how long they take is
                         // the phone's to say.

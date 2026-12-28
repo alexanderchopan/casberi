@@ -17,6 +17,8 @@ final class PageGrow {
 
     /// The page up, and the row it came from.
     private struct Trip { let row: String; let section: WalletSection?; let scope: String? }
+    /// The + thread, a cover of its own: which one, and its row.
+    private var thread: (id: UUID, row: String)?
     private var trip: Trip?
     private var held: Picture?
 
@@ -34,6 +36,76 @@ final class PageGrow {
             guard held === picture else { return }
             picture.open(from: from) { self.drop(picture) }
         }
+    }
+
+    /// The screen as it is, held while Home's list puts itself in order under
+    /// it, then faded into what stands there.
+    func over(_ change: @MainActor () async -> Void) async {
+        let picture = UIAccessibility.isReduceMotionEnabled ? nil : hold()
+        await change()
+        guard let picture, held === picture else { return }
+        picture.close(onto: nil) { self.drop(picture) }
+    }
+
+    /// Contacts, Notes, Settings and Link rise out of their own row on the
+    /// plate. False where nothing grows: the thread fades in as it does from
+    /// any other door.
+    func raise(_ row: String, _ adding: HomeAdding, _ chrome: ShellChrome) -> Bool {
+        guard on, let from = PageRow.frame(row), let picture = hold() else { return false }
+        trip = nil
+        thread = (adding.id, row)
+        var standing = adding
+        // Whole from its first frame: the picture over it is what moves.
+        standing.standing = true
+        chrome.homeAdding = standing
+        Task { @MainActor in
+            await covered(true)
+            guard held === picture else { return }
+            picture.open(from: from) { self.drop(picture) }
+        }
+        return true
+    }
+
+    /// The thread's ✕, back onto the row it rose from.
+    func lower(_ id: UUID, _ change: () -> Void) -> Bool {
+        guard let thread, thread.id == id else { return false }
+        self.thread = nil
+        guard on, let picture = hold() else { return false }
+        change()
+        Task { @MainActor in
+            await covered(false)
+            guard held === picture else { return }
+            picture.close(onto: PageRow.frame(thread.row)) { self.drop(picture) }
+        }
+        return true
+    }
+
+    /// From a row of the thread onto a page of Home's own. The thread went
+    /// first and showed Home's list again before the page came.
+    func through(_ row: String, leave: () -> Void, then: @escaping @MainActor () -> Void) -> Bool {
+        guard on, let from = PageRow.frame(row), let picture = hold() else { return false }
+        thread = nil
+        leave()
+        Task { @MainActor in
+            await covered(false)
+            var still = Transaction()
+            still.disablesAnimations = true
+            withTransaction(still) { then() }
+            try? await Task.sleep(for: .milliseconds(90))
+            guard held === picture else { return }
+            picture.open(from: from) { self.drop(picture) }
+        }
+        return true
+    }
+
+    /// The thread's cover is up, or gone, and drawn.
+    private func covered(_ up: Bool) async {
+        for _ in 0..<30 {
+            try? await Task.sleep(for: .milliseconds(16))
+            let cover = held?.window?.rootViewController?.presentedViewController
+            if up ? cover?.viewIfLoaded?.window != nil : cover == nil { break }
+        }
+        try? await Task.sleep(for: .milliseconds(40))
     }
 
     /// Back by the disc. False for a page that did not come out of a row, or
@@ -106,6 +178,8 @@ final class PageGrow {
                 window.drawHierarchy(in: window.bounds, afterScreenUpdates: false)
             })
             frame = window.bounds
+            // Over a cover too, which comes up after it.
+            layer.zPosition = 1
             isUserInteractionEnabled = false
             isAccessibilityElement = false
         }

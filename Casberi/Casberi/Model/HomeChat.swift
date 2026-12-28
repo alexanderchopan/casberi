@@ -70,7 +70,7 @@ final class HomeChat {
     /// What the open row holds is leaving, a moment before the row shuts.
     var shutting: [UUID] = []
     /// The open row gives up its room in one go, not as it is seen to shut.
-    @ObservationIgnored var shutsAtOnce = false
+    @ObservationIgnored var roomAtOnce = false
 
     /// What Home brings under your eye; closing a row moves nothing. Its own
     /// id, so the same row opened twice is two moves.
