@@ -28,7 +28,9 @@ Key facts:
 - [Buy](https://casberi.app/guide/buy.html): Get ETH or USDC with a card, or a gift card with USDC.
 - [Earn](https://casberi.app/guide/earn.html): Make interest and rewards. Take it out when you want.
 - [Receive](https://casberi.app/guide/receive.html): Get an address to be paid at.
-- [Send](https://casberi.app/guide/send.html): Pay an address, a name, a link, Venmo or Cash App.
+- [Send](https://casberi.app/guide/send.html): Pay an address, a name or a contact, in public or in private.
+- [Claim links](https://casberi.app/guide/claim-links.html): Pay anyone with a link. They need no app.
+- [Payment apps](https://casberi.app/guide/payment-apps.html): Pay someone’s Venmo, Cash App, PayPal, Revolut, Wise or Zelle.
 - [Swap](https://casberi.app/guide/swap.html): Trade one token for another.
 - [Make private](https://casberi.app/guide/make-private.html): Hide what you hold and who you pay.
 - [All settings](https://casberi.app/guide/settings.html): Name, language, notifications, your data.

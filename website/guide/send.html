@@ -28,7 +28,7 @@
 <li>Check the receipt.</li>
 <li>Press and hold <b>Hold to send</b>. Face ID signs.</li>
 </ol>
-<p><b>You can’t undo a send.</b> You can take back a claim link nobody has claimed, or a payment-app send nobody has paid yet.</p>
+<p><b>You can’t undo a send.</b> You can take back a <a href="claim-links.html">claim link</a> nobody has claimed, or a <a href="payment-apps.html">payment-app</a> send nobody has paid yet.</p>
 
 <h2 id="to">Who you can pay</h2>
 <table class="wide">
@@ -38,9 +38,9 @@
 <tr><th>ENS name</th><td><code>alice.eth</code></td><td>Off Ethereum, uses the address set for that network, or the name’s default EVM address. Neither set: refused</td></tr>
 <tr><th>Address with a network</th><td><code>alice.eth@base</code>, <code>alice.eth:base</code>, <code>0x…@eip155:1#checksum</code></td><td>ERC-7828 and ERC-7831. Pays publicly on that network. A wrong checksum is refused</td></tr>
 <tr><th>Contact</th><td>Anyone in <b>Contacts</b> with a wallet</td><td>Press <b>Send</b> on their page</td></tr>
-<tr><th>Payment app</th><td>Cash App, PayPal, Revolut, Venmo, Wise, Zelle</td><td>They get dollars. See <a href="#apps">Payment apps</a></td></tr>
-<tr><th>Link</th><td><b>Anyone, with a link</b></td><td>They need no app. See <a href="#link">Claim links</a></td></tr>
-<tr><th>zk.money tag</th><td>A tag, typed in To</td><td>See <a href="#tags">zk.money tags</a></td></tr>
+<tr id="apps"><th>Payment app</th><td>Cash App, PayPal, Revolut, Venmo, Wise, Zelle</td><td>They get dollars. See <a href="payment-apps.html">Payment apps</a></td></tr>
+<tr id="link"><th>Link</th><td><b>Anyone, with a link</b></td><td>They need no app. See <a href="claim-links.html">Claim links</a></td></tr>
+<tr id="tags"><th>zk.money tag</th><td>A tag, typed in To</td><td>See <a href="payment-apps.html#tags">zk.money tags</a></td></tr>
 <tr><th>Private address</th><td><code>0zk…</code>, an Aztec address, a Tacit ID</td><td>Pay it from the same kind of account</td></tr>
 <tr><th><code>.wei</code> name</th><td><code>alice.wei</code></td><td>From Tacit, if the name has a Tacit address</td></tr>
 </tbody></table>
@@ -98,50 +98,6 @@
 </tbody></table>
 <p class="src">Source: <a href="https://github.com/alexanderchopan/casberi/blob/main/Casberi/Casberi/Model/PrivateSendAway.swift">PrivateSendAway.swift</a>, <a href="https://github.com/alexanderchopan/casberi/blob/main/Casberi/Casberi/Model/RailgunPocket.swift">RailgunPocket.swift</a>, <a href="https://github.com/alexanderchopan/casberi/blob/main/Casberi/Casberi/Model/Aztec/ShieldBridge.swift">ShieldBridge.swift</a></p>
 
-<h2 id="link">Claim links</h2>
-<p>Send money as a link. They claim it on casberi.app, with no app. <b>Anyone with the link can claim it.</b></p>
-<table class="spec">
-<tr><th>Pays from</th><td>Your private balance</td></tr>
-<tr><th>Tokens</th><td>ETH or USDC, $5 or more</td></tr>
-<tr><th>Networks</th><td>Ethereum, Base</td></tr>
-<tr><th>Gas to claim</th><td>Comes out of the link. A USDC link carries some ETH for it</td></tr>
-<tr><th>Expires</th><td>Never. After a week its row turns amber</td></tr>
-<tr><th>Take it back</th><td>Any time before it’s claimed. It returns to your public account, less gas</td></tr>
-<tr><th>Format</th><td><code>https://casberi.app/claim#v1.&lt;eth|base&gt;.&lt;key&gt;</code>. Browsers don’t send the part after # to a server</td></tr>
-</table>
-<p>A link made from Tacit is claimed on Tacit’s site.</p>
-<p class="src">Source: <a href="https://github.com/alexanderchopan/casberi/blob/main/Casberi/Casberi/Model/ClaimLink.swift">ClaimLink.swift</a></p>
-
-<h2 id="apps">Payment apps</h2>
-<p>You send USDC. They get dollars in their app. Peer holds your USDC until a buyer has paid them.</p>
-<table class="wide">
-<thead><tr><th>App</th><th>What to type</th></tr></thead>
-<tbody>
-<tr><th>Cash App</th><td><code>$name</code>. They need Web Profile on in Cash App’s privacy settings</td></tr>
-<tr><th>PayPal</th><td><code>paypal.me/name</code></td></tr>
-<tr><th>Revolut</th><td><code>@name</code></td></tr>
-<tr><th>Venmo</th><td><code>@name</code></td></tr>
-<tr><th>Wise</th><td><code>@name</code></td></tr>
-<tr><th>Zelle</th><td>Their email or US phone number</td></tr>
-</tbody></table>
-<table class="spec">
-<tr><th>Pays from</th><td>USDC on Base, in your public account</td></tr>
-<tr><th>Takes</th><td>Under an hour to about a day. The receipt shows the usual time</td></tr>
-<tr><th>Cancel</th><td><b>Cancel send</b> returns what no buyer has taken</td></tr>
-<tr><th>You sign</th><td>One transaction: an approval for the exact amount, and the deposit to Peer</td></tr>
-</table>
-<p class="src">Source: <a href="https://github.com/alexanderchopan/casberi/blob/main/Casberi/Casberi/Model/PeerSend.swift">PeerSend.swift</a></p>
-
-<h2 id="tags">zk.money tags</h2>
-<table class="spec">
-<tr><th>They get</th><td>DAI, USDC or USDT on Ethereum. From a private account, USDC</td></tr>
-<tr><th>You can pay with</th><td>Any token on Ethereum, swapped to USDC. From another network, Across carries it</td></tr>
-<tr><th>Fee</th><td>$0.35, taken by zk.money from the amount</td></tr>
-<tr><th>Limit</th><td>Over $0.35 and under $5,000 a payment</td></tr>
-<tr><th>Address</th><td>New for each payment</td></tr>
-</table>
-<p class="src">Source: <a href="https://github.com/alexanderchopan/casberi/blob/main/Casberi/Casberi/Model/ZkMoneyWire.swift">ZkMoneyWire.swift</a></p>
-
 <h2 id="checks">Checks before you sign</h2>
 <p>Casberi runs a public send on the network first (<code>eth_simulateV1</code>). If a node won’t run it, the receipt doesn’t say it was checked.</p>
 <table class="wide">
@@ -181,7 +137,7 @@
 </tbody></table>
 
 <!-- next: written by scripts/website-docs-audit.py --write from docs.html -->
-<nav class="turn" aria-label="Next and back"><a class="back" href="receive.html"><span>Back</span>Receive</a><a class="next" href="swap.html"><span>Next</span>Swap</a></nav>
+<nav class="turn" aria-label="Next and back"><a class="back" href="receive.html"><span>Back</span>Receive</a><a class="next" href="claim-links.html"><span>Next</span>Claim links</a></nav>
 <!-- /next -->
 </main>
 
@@ -189,7 +145,7 @@
 <nav class="menu" aria-label="Docs">
 <div><b>Start</b><a href="set-up.html">Set up</a></div>
 <div><b>Your money</b><a href="home.html">Home</a><a href="statement.html">Statement</a><a href="round-ups.html">Round-ups</a><a href="accounts.html">Your accounts</a><a href="link.html">Link an account</a></div>
-<div><b>Move money</b><a href="buy.html">Buy</a><a href="earn.html">Earn</a><a href="receive.html">Receive</a><a class="now" href="send.html">Send</a><a href="swap.html">Swap</a><a href="make-private.html">Make private</a></div>
+<div><b>Move money</b><a href="buy.html">Buy</a><a href="earn.html">Earn</a><a href="receive.html">Receive</a><a class="now" href="send.html">Send</a><a href="claim-links.html">Claim links</a><a href="payment-apps.html">Payment apps</a><a href="swap.html">Swap</a><a href="make-private.html">Make private</a></div>
 <div><b>Settings</b><a href="settings.html">All settings</a><a href="security.html">Security</a><a href="privacy.html">Privacy</a></div>
 <div><b>Help</b><a href="fix.html">Fix a problem</a><a href="questions.html">Questions</a><a href="how-its-built.html">How it’s built</a></div>
 </nav>

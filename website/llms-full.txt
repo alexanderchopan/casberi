@@ -29,7 +29,9 @@ Casberi is a wallet. It shows all your money in one place. Use it to buy, earn, 
 | Buy | Get ETH or USDC with a card, or a gift card with USDC. |
 | Earn | Make interest and rewards. Take it out when you want. |
 | Receive | Get an address to be paid at. |
-| Send | Pay an address, a name, a link, Venmo or Cash App. |
+| Send | Pay an address, a name or a contact, in public or in private. |
+| Claim links | Pay anyone with a link. They need no app. |
+| Payment apps | Pay someone's Venmo, Cash App, PayPal, Revolut, Wise or Zelle. |
 | Swap | Trade one token for another. |
 | Make private | Hide what you hold and who you pay. |
 
@@ -85,7 +87,7 @@ You need an iPhone or iPad. No sign-up.
 |  |  |
 | --- | --- |
 | Your Apple account protects your money | Keep two-factor sign-in on. Keep a passcode on every device. See Security |
-| Round-ups are on | Every buy, send and swap rounds up to the next dollar and saves the change. See Round-ups to change or stop it |
+| Round-ups are on | Every buy, send and swap from your public account rounds up to the next dollar and saves the change. See Round-ups to change or stop it |
 | You can't undo a send | Check the address before you hold |
 
 
@@ -234,7 +236,7 @@ The statement knows only the accounts Casberi can read. Link the bank or card th
 
 ## Round-ups
 
-Every buy, send and swap rounds up to the next dollar. You keep the change, and it earns interest.
+Every buy, send and swap from your public account rounds up to the next dollar. You keep the change, and it earns interest.
 
 Round-ups are on when Casberi makes your account.
 
@@ -266,7 +268,9 @@ The first time, press Finish moving Round-ups in Needs you and use Face ID. This
 | Send or swap USDC on Base | Saved with the payment |
 | Send or swap USDC on Ethereum, or USDG on Robinhood Chain | Crosses to Base through Across once it reaches $0.51 |
 | Send or swap ETH or another token | Counted at its dollar price. Saved with your next USDC or USDG payment |
-| Buy a gift card | Saved with your next USDC or USDG payment |
+| Buy a gift card with USDC on Base | Saved with your next USDC or USDG payment |
+| Buy a gift card with anything else | No round-up |
+| Send, swap or buy from a private account | No round-up |
 | Swap ETH and WETH, or a token with no price | No round-up |
 | Set a swap to wait for a price | No round-up |
 
@@ -651,9 +655,6 @@ You can't undo a send. You can take back a claim link nobody has claimed, or a p
 | ENS name | alice.eth | Off Ethereum, uses the address set for that network, or the name's default EVM address. Neither set: refused |
 | Address with a network | alice.eth@base, alice.eth:base, 0x…@eip155:1#checksum | ERC-7828 and ERC-7831. Pays publicly on that network. A wrong checksum is refused |
 | Contact | Anyone in Contacts with a wallet | Press Send on their page |
-| Payment app | Cash App, PayPal, Revolut, Venmo, Wise, Zelle | They get dollars. See Payment apps |
-| Link | Anyone, with a link | They need no app. See Claim links |
-| zk.money tag | A tag, typed in To | See zk.money tags |
 | Private address | 0zk…, an Aztec address, a Tacit ID | Pay it from the same kind of account |
 | .wei name | alice.wei | From Tacit, if the name has a Tacit address |
 
@@ -708,52 +709,6 @@ Pick a private account in From. Someone else posts the payment, so your public a
 | Railgun | Wait about an hour after a deposit. Hold some WETH or USDC there for the broadcaster |
 | Aztec, to Ethereum | Up to $100 a day, this device signs. Above that, your co-signer signs and needs a Human Passport score of 20. About an hour later, press Finish under Needs you |
 
-### Claim links
-
-Send money as a link. They claim it on casberi.app, with no app. Anyone with the link can claim it.
-
-|  |  |
-| --- | --- |
-| Pays from | Your private balance |
-| Tokens | ETH or USDC, $5 or more |
-| Networks | Ethereum, Base |
-| Gas to claim | Comes out of the link. A USDC link carries some ETH for it |
-| Expires | Never. After a week its row turns amber |
-| Take it back | Any time before it's claimed. It returns to your public account, less gas |
-| Format | https://casberi.app/claim#v1.<eth|base>.<key>. Browsers don't send the part after # to a server |
-
-A link made from Tacit is claimed on Tacit's site.
-
-### Payment apps
-
-You send USDC. They get dollars in their app. Peer holds your USDC until a buyer has paid them.
-
-| App | What to type |
-| --- | --- |
-| Cash App | $name. They need Web Profile on in Cash App's privacy settings |
-| PayPal | paypal.me/name |
-| Revolut | @name |
-| Venmo | @name |
-| Wise | @name |
-| Zelle | Their email or US phone number |
-
-|  |  |
-| --- | --- |
-| Pays from | USDC on Base, in your public account |
-| Takes | Under an hour to about a day. The receipt shows the usual time |
-| Cancel | Cancel send returns what no buyer has taken |
-| You sign | One transaction: an approval for the exact amount, and the deposit to Peer |
-
-### zk.money tags
-
-|  |  |
-| --- | --- |
-| They get | DAI, USDC or USDT on Ethereum. From a private account, USDC |
-| You can pay with | Any token on Ethereum, swapped to USDC. From another network, Across carries it |
-| Fee | $0.35, taken by zk.money from the amount |
-| Limit | Over $0.35 and under $5,000 a payment |
-| Address | New for each payment |
-
 ### Checks before you sign
 
 Casberi runs a public send on the network first (eth_simulateV1). If a node won't run it, the receipt doesn't say it was checked.
@@ -790,6 +745,131 @@ You can still send past a warning. The button then says Hold to send anyway.
 | Fee far above normal | Try later. The fee is over the limit in Fees |
 | One transaction sends on one network | Send the second one separately |
 | An Across transfer isn't filled | Wait. From Privacy Pools, Across refunds it on Ethereum and Casberi moves it back: ETH into Railgun as WETH, USDC into Privacy Pools |
+
+
+## Claim links
+
+Send money as a link. They need no app and no wallet address ready.
+
+1. Press Send on Home.
+2. From: pick Privacy Pools, and ETH or USDC.
+3. To: pick Anyone, with a link.
+4. Type the amount. $5 or more.
+5. Press and hold. Face ID signs.
+6. Press Copy link, Share link or Print, and give it to them.
+
+Anyone with the link can claim it. Send it only to the person you're paying.
+
+### How they claim it
+
+1. They open the link in any browser.
+2. They type an address or an ENS name.
+3. They press claim. The money goes there.
+
+If they have Casberi, the link opens the app. See Receive.
+
+### Take it back
+
+You can until they claim it. On Home, open Private, tap the link and press Take it back. It goes to your public account, less gas, and the link stops working.
+
+### Details
+
+|  |  |
+| --- | --- |
+| Networks | Ethereum, Base |
+| Expires | Never. After a week unclaimed, its row turns amber |
+| New device | Casberi makes the same keys again, so you can still take a link back |
+| Format | https://casberi.app/claim#v1.<eth|base>.<key>. Browsers don't send the part after # to a server |
+| From Tacit | A link made from Tacit is claimed on Tacit's site |
+
+### Fees
+
+| Fee | Who pays |
+| --- | --- |
+| 0xBow's relayer fee, to make the link | You |
+| To Base, Across's fee and gas too | You. Refused if Across asks for more than 5% |
+| Gas to claim an ETH link | Comes out of the link |
+| Gas to claim a USDC link | You. The link carries some ETH for it, from your private ETH |
+
+Casberi takes nothing.
+
+### What others see
+
+| Who | Sees |
+| --- | --- |
+| Anyone | The link's one-time address, the amount, and the address it's claimed to. Not that it came from you |
+| Anyone, if you take it back | It goes to your public account, so the link is tied to you |
+| Casberi | Nothing |
+
+
+## Payment apps
+
+You send USDC. They get dollars in Venmo, Cash App, PayPal, Revolut, Wise or Zelle.
+
+1. Press Send on Home.
+2. To: pick the app, or type their name on it.
+3. Type the amount.
+4. Press and hold. Face ID signs.
+
+### What to type
+
+| App | What to type |
+| --- | --- |
+| Cash App | $name. They need Web Profile on in Cash App's privacy settings |
+| PayPal | paypal.me/name |
+| Revolut | @name |
+| Venmo | @name |
+| Wise | @name |
+| Zelle | Their email or US phone number |
+
+### How it works
+
+1. Your USDC goes to Peer's contract on Base.
+2. A buyer pays your person in their app.
+3. Peer gives the buyer your USDC.
+
+|  |  |
+| --- | --- |
+| Pays from | USDC on Base, in your public account |
+| Takes | Under an hour to about a day. The receipt shows the usual time |
+| Cancel | Open it in Transactions and press Cancel send. You get back what no buyer has taken |
+| You sign | One transaction: an approval for the exact amount, and the deposit to Peer |
+
+### Fees
+
+| Fee | Paid to |
+| --- | --- |
+| Network fee, on Base | The network |
+
+Casberi takes nothing.
+
+### What others see
+
+| Who | Sees |
+| --- | --- |
+| Anyone | Your public account, the amount, and that it went to Peer |
+| Peer | Their name on the app, and your account's address |
+| The buyer | Who to pay in the app |
+
+### If it doesn't work
+
+| You see | What to do |
+| --- | --- |
+| Cash App can't find them | Ask them to turn on Web Profile in Cash App's privacy settings |
+| The app doesn't know the name | Check it with them. Nothing was sent |
+| No one has paid yet | Wait, or press Cancel send |
+
+### zk.money tags
+
+Type the tag in To.
+
+|  |  |
+| --- | --- |
+| They get | DAI, USDC or USDT on Ethereum. From a private account, USDC |
+| You can pay with | Any token on Ethereum, swapped to USDC. From another network, Across carries it |
+| Fee | $0.35, taken by zk.money from the amount |
+| Limit | Over $0.35 and under $5,000 a payment |
+| Address | New for each payment |
 
 
 ## Swap
