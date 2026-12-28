@@ -152,9 +152,10 @@ struct TacitOutSheet: View {
             out.onAway = nil
         }
         .onAppear {
+            // Reset while it still knows who the last one paid.
+            out.reset()
             // A send under way keeps who it pays.
             if !out.inFlight { out.payTo = payTo }
-            out.reset()
             // Again fills its amount; otherwise it opens empty, as every Move
             // page does: Max is a key (2026-11-27).
             if amount.isEmpty, let startAmount { amount = startAmount }
@@ -438,7 +439,7 @@ struct TacitOutSheet: View {
             case .failed:
                 // After a withdrawal was handed, never a second one from here:
                 // Collect, which reads what is owed again.
-                if out.elseTo != nil, out.handed {
+                if out.isToOthers, out.handed {
                     // Tacit has it and pays them: nothing to claim, and never a second send from here.
                     MoveFootWord(word: String(localized: "Done")) { out.finish(); leave() }
                 } else if payTo == nil, elseTo == nil, out.owedWei > 0 || out.handed {

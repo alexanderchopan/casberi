@@ -202,18 +202,24 @@ enum FreshAddress {
         entries.filter { $0.root == root }.map(\.index).max().map { $0 + 1 } ?? 0
     }
 
-    /// The addresses asked about on each look: the newest few, but never one
-    /// whose move is under way. Asked together, they meet at the node (through
-    /// Tor, so not at an address of yours).
+    /// The addresses asked about on each look: the newest few and two of the
+    /// others, but never one whose move is under way. Asked together, they
+    /// meet at the node (through Tor, so not at an address of yours).
     static let watchCap = 8
+    /// How many of those are older ones, taken in turn: a payer keeps an
+    /// address, and pays it again long after newer ones were made.
+    static let watchOlder = 2
 
-    static func watched(_ entries: [Entry]) -> [Entry] {
+    static func watched(_ entries: [Entry], turn: Int = 0) -> [Entry] {
         let open = entries.filter { if case .moving = $0.state { false } else { true } }
             .sorted { ($0.made, $0.index) > ($1.made, $1.index) }
-        let newest = Array(open.prefix(watchCap))
+        guard open.count > watchCap else { return open }
+        let newest = Array(open.prefix(watchCap - watchOlder)), rest = open.dropFirst(watchCap - watchOlder)
+        let older = rest.filter { !$0.isSent }
+        let taken = (0..<min(watchOlder, older.count)).map { older[(turn * watchOlder + $0) % older.count] }
         // One with a transaction out is looked at however old (finding 2):
         // otherwise newer addresses would hide it and it would never resolve.
-        return newest + open.dropFirst(watchCap).filter(\.isSent)
+        return newest + taken + rest.filter(\.isSent)
     }
 
     /// What a look at an address's balance does: move it, say it was too
@@ -236,6 +242,16 @@ enum FreshAddress {
     /// Sepolia, from the owner and from a stranger) and ×1.25 = 1,168,004,
     /// rounded up. The estimate is checked against it before signing.
     static let gasBudget = 1_250_000
+
+    /// The most a unit of gas may cost when the address pays `gas` units out
+    /// of what it holds beside what it carries (wei); nil when it holds less
+    /// than it carries. Counted in Decimal: a UInt64 ends at 18.4 ETH, and an
+    /// address paid more read as holding nothing.
+    static func feeThatFits(held: String, carried: String, gas: Int) -> UInt64? {
+        let have = Decimal(string: held) ?? 0, out = Decimal(string: carried) ?? 0
+        guard have >= out, gas > 0 else { return nil }
+        return UInt64(PrivateMoney.plain((have - out) / Decimal(gas))) ?? .max
+    }
 
     struct Plan: Equatable {
         /// What the note holds, base units.

@@ -12,9 +12,35 @@ import Foundation
 /// here. It is the amount the person asked for, never the relayer's own
 /// `amountSent`: a relayer that names its fee could name that too.
 enum RelayFeeRule {
+    /// An amount off the wire: hex with its 0x, decimal without, as the
+    /// relayer writes a transfer's fee. Anything else reads as more than any
+    /// bound, so it is refused.
+    static func units(_ amount: String) -> Double {
+        if amount.lowercased().hasPrefix("0x") {
+            let digits = amount.dropFirst(2)
+            guard !digits.isEmpty, digits.allSatisfy(\.isHexDigit) else { return .infinity }
+            return digits.reduce(0.0) { $0 * 16 + Double($1.hexDigitValue ?? 0) }
+        }
+        guard !amount.isEmpty, amount.allSatisfy({ "0123456789".contains($0) }) else { return .infinity }
+        return Double(amount) ?? .infinity
+    }
+
     static func holds(fee: Double, first: Double, amount: Double, tokenDecimals: Int, shareDecimals: Int) -> Bool {
         let shares = amount * pow(10, Double(shareDecimals - tokenDecimals))
         return fee <= shares / 2 && fee <= first * 1.5
+    }
+
+    /// The most gas a relay is priced for. The relayer charges 1.4 million for
+    /// one note and 2.4 million for the five it takes at most.
+    static let relayGas = 4_000_000.0
+
+    /// The same for a move's gas: a few cents of ETH sent to a one-time
+    /// address, always less than the fee to send it, so half of the amount
+    /// says nothing. Held instead to twice the quote the move was priced on
+    /// (more notes cost more than the one it asked about), and to a relay's
+    /// gas at the node's own price, which no relayer names.
+    static func holdsGas(fee: Double, first: Double, quoted: Double, maxFee: Double) -> Bool {
+        fee > 0 && fee <= quoted * 2 && fee <= first * 1.5 && fee <= relayGas * maxFee
     }
 }
 

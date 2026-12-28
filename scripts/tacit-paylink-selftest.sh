@@ -107,12 +107,16 @@ MOVE=Casberi/Casberi/Screens/MoveSentence.swift
 claim_guarded() { awk '/func collect\(to: String\)/{f=1} f&&/guard PrivateMove.isYours\(to\) else/{g=1} f&&/privateCalls/{exit} END{exit g?0:1}' "$1"; }
 waits_first() { awk '/else if elseTo != nil \{ waitOnLeader\(to: to\) \}/{w=NR} /else \{ try await collect\(to: to\) \}/{c=NR} END{exit (w&&c&&w<c)?0:1}' "$1"; }
 to_rides() { grep -q 'tacitElse = tacitOutsider; tacitOutOpen = true' "$1" && grep -q 'elseTo: tacitElse?.address' "$1"; }
-no_second() { grep -q 'if out.elseTo != nil, out.handed {' "$1"; }
+no_second() { grep -q 'if out.isToOthers, out.handed {' "$1"; }
+others_both() { grep -q 'var isToOthers: Bool { payTo != nil || elseTo != nil }' "$1"; }
+slow_said() { grep -q 'throw isToOthers ? Stop.slowElse : Stop.slow$' "$1"; }
 pays_to() { grep -q 'var to: String? { elseTo ?? ' "$1"; }
 claim_guarded "$OUT" || fail "your account may claim for an address that isn't yours"
 waits_first "$OUT" || fail "a send to someone else no longer waits for Tacit to pay it"
 to_rides "$MOVE" || fail "From Tacit no longer carries To's address to its page"
 no_second "$SHEET" || fail "a withdrawal Tacit has can be sent again to someone else"
+others_both "$OUT" || fail "a private payment to someone else counts as your own withdrawal"
+slow_said "$OUT" || fail "a payment to someone else that is slow says there is something for you to claim"
 pays_to "$SHEET" || fail "Tacit's page no longer pays the address it was opened for"
 drift() { local why="$1" check="$2" src="$3" expr="$4"
   cp "$src" "$work/d.swift"; perl -0pi -e "$expr" "$work/d.swift"
@@ -122,9 +126,11 @@ drift() { local why="$1" check="$2" src="$3" expr="$4"
 drift "your account claims for a stranger" claim_guarded "$OUT" 's/guard PrivateMove\.isYours\(to\) else/guard true else/'
 drift "it claims instead of waiting" waits_first "$OUT" 's/else if elseTo != nil \{ waitOnLeader\(to: to\) \}//'
 drift "To dropped on the way to the page" to_rides "$MOVE" 's/tacitElse = tacitOutsider; //'
-drift "Try again over a handed withdrawal" no_second "$SHEET" 's/out\.elseTo != nil, out\.handed/out.elseTo != nil, false/'
+drift "Try again over a handed withdrawal" no_second "$SHEET" 's/out\.isToOthers, out\.handed/out.isToOthers, false/'
+drift "Try again over a private payment Tacit has" others_both "$OUT" 's/payTo != nil \|\| elseTo != nil/elseTo != nil/'
+drift "a slow payment to someone else is yours to claim" slow_said "$OUT" 's/isToOthers \? Stop\.slowElse : Stop\.slow/Stop.slow/'
 drift "the page pays you instead" pays_to "$SHEET" 's/\{ elseTo \?\? /{ /'
 grep -q "tacit-paylink-selftest.sh" "$VERIFY" \
   || fail "not wired into verify.sh — the completeness guard requires it, with its reason"
 
-echo "✓ tacit pay link: Tacit's /to/ shape, its amount rule, the three pasted forms, no lookalike host; paid out to any address, never claimed for a stranger; 10 mutations"
+echo "✓ tacit pay link: Tacit's /to/ shape, its amount rule, the three pasted forms, no lookalike host; paid out to any address, never claimed for a stranger; 12 mutations"

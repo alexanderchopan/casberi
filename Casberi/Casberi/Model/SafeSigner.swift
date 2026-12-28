@@ -164,11 +164,12 @@ enum SafeSigner {
     }
 
     /// Both keys, where each can speak on this chain. The K1 key first: it
-    /// is the one the co-signer work built and the one most Safes name.
+    /// is the one the co-signer work built and the one most Safes name. One a
+    /// new face erased can't sign, so it never stands in the way of the other.
     static func identities(chainId: Int) async -> [Identity] {
         var out: [Identity] = []
-        if let k1 = SignerKey.address() { out.append(Identity(kind: .k1, address: k1)) }
-        if SafeEnclaveKey.exists, let proxy = await SafeEnclaveSigner.signerAddress(chainId: chainId) {
+        if let k1 = SignerKey.address(), SignerKey.presence() != .destroyed { out.append(Identity(kind: .k1, address: k1)) }
+        if SafeEnclaveKey.presence() == .present, let proxy = await SafeEnclaveSigner.signerAddress(chainId: chainId) {
             out.append(Identity(kind: .enclave, address: proxy))
         }
         return out
@@ -176,6 +177,9 @@ enum SafeSigner {
 
     /// Whether either key exists — the screen's "is this phone a signer".
     static var hasAnyKey: Bool { SignerKey.exists || SafeEnclaveKey.exists }
+
+    /// Whether either key can still sign: not one a new face erased.
+    static var hasLiveKey: Bool { SignerKey.presence() == .present || SafeEnclaveKey.presence() == .present }
 
     // MARK: - Where this phone stands, and the one way a Safe can die
 

@@ -170,7 +170,7 @@ final class AztecEngine: NSObject {
     /// posts its app door's (`engineConnect`, `engineApprove`, …) only when
     /// an app reaches it, which none can now; it posts through optional
     /// chaining, so a name nobody listens for is dropped, never thrown.
-    static let messages = ["engineReady", "engineLog", "engineNeedsRoot", "engineReply", "engineStep", "engineExitSent"]
+    static let messages = ["engineReady", "engineLog", "engineNeedsRoot", "engineReply", "engineStep", "engineSent", "engineExitSent"]
 
     // MARK: - A store that stopped answering
 
@@ -320,6 +320,8 @@ final class AztecEngine: NSObject {
                let chain = d["chainId"] as? String, let version = d["version"] as? String {
                 Task { @MainActor in AztecAccountStore.shared.onRollup(chainId: chain, version: version) }
             }
+        case "engineSent":
+            AztecMove.sent(body)
         case "engineExitSent":
             ShieldBridge.exitSent(body)
         case "engineStep":

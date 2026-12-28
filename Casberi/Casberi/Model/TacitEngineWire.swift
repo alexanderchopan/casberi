@@ -24,7 +24,7 @@ enum TacitEngineWire {
         case payQuote, payProve, payCheck
         case starfishRead, starfishHeldDeposits, starfishTime, starfishAddress
         case starfishDepositStart, starfishDepositGo, starfishDepositSent, starfishDepositCancel
-        case starfishExitStart, starfishExitGo, starfishForceCall
+        case starfishExitStart, starfishExitGo, starfishExitSeen, starfishForceCall
     case starfishGiftLink, starfishGiftState, starfishGiftBack
         case starfishTerms, starfishReclaimCall, starfishMoveState, starfishMoveComplete, starfishBox, starfishMoveDry
         case tideRead, tideJoinStart, tideJoinGo, tideJoinSent, tideLeaveStart, tideLeaveGo, tideCancel
@@ -962,6 +962,8 @@ enum TacitEngineWire {
             let shares: String
             /// 0x-hex value units (8 decimals) of TAC.
             let pending: String
+            /// Every share of it is in no farm: yours, and earning nothing.
+            var loose: Bool? = nil
         }
         let positions: [Position]
         let ms: Int

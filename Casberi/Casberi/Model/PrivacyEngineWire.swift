@@ -363,6 +363,14 @@ enum PrivacyEngineWire {
         let released: Int
     }
 
+    /// Whether the viewing key the keystore answered with is `mine`, the open
+    /// account's. Nil for no answer, or no key registered.
+    static func registered(_ answer: String?, is mine: String) -> Bool? {
+        guard let answer = answer?.lowercased(), answer.hasPrefix("0x"), answer.count == 66,
+              answer.dropFirst(2).contains(where: { $0 != "0" }) else { return nil }
+        return answer == mine.lowercased()
+    }
+
     /// **WHAT ETHEREUM DID WITH A RELAYED SEND (0xBow, website-v2 #125).**
     /// An `eth_getTransactionReceipt` answer: true it went, false it was
     /// mined and reverted (nothing spent), nil not mined yet or unreadable.

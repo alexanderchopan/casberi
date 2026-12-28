@@ -247,6 +247,25 @@ enum SafeGatewayShape {
         return out
     }
 
+    // MARK: - GET /v1/chains/{id}/safes/{addr}/multisig-transactions?nonce={n}
+
+    /// Whether a transaction OTHER than `hash` executed at `nonce`, which is
+    /// what makes `hash` replaced. This list holds executed ones only, a
+    /// failed one included, because it spends the nonce too. False for a body
+    /// that doesn't say so, and while `hash` itself is in it.
+    static func rivalExecuted(_ root: Any?, nonce: Int, hash: String) -> Bool {
+        let results = ((root as? [String: Any])?["results"] as? [[String: Any]]) ?? []
+        let executed = results.compactMap { item -> String? in
+            guard let tx = item["transaction"] as? [String: Any],
+                  let status = tx["txStatus"] as? String, status == "SUCCESS" || status == "FAILED",
+                  int((tx["executionInfo"] as? [String: Any])?["nonce"]) == nonce,
+                  let found = (tx["id"] as? String)?.split(separator: "_").last.map(String.init), isHash(found)
+            else { return nil }
+            return found.lowercased()
+        }
+        return !executed.isEmpty && !executed.contains(hash.lowercased())
+    }
+
     /// `0x` and 64 hex digits — a `safeTxHash`, and nothing shorter.
     static func isHash(_ text: String) -> Bool {
         let body = text.lowercased().hasPrefix("0x") ? text.dropFirst(2) : Substring(text)
@@ -286,6 +305,14 @@ enum SafeGatewayShape {
             "operation": int(data["operation"]) ?? 0,
             "isExecuted": root["executedAt"] != nil && !(root["executedAt"] is NSNull),
         ]
+        // An executed Safe transaction can have FAILED inside: the nonce is
+        // spent and nothing it asked for happened. Absent when the body
+        // doesn't say which.
+        switch root["txStatus"] as? String {
+        case "SUCCESS": row["isSuccessful"] = true
+        case "FAILED": row["isSuccessful"] = false
+        default: break
+        }
         if let decoded = data["dataDecoded"] { row["dataDecoded"] = decoded }
         if let hash = exec["safeTxHash"] as? String { row["safeTxHash"] = hash }
         if let nonce = int(exec["nonce"]) { row["nonce"] = nonce }

@@ -206,6 +206,9 @@ struct TacitFarmJoinSheet: View {
             MoveFootWord(word: String(localized: "Done")) { close() }
         case .away:
             MoveFootWord(word: String(localized: "Sent. It shows once Tacit sees it")) { close() }
+        case .failed where join.unbonded:
+            // The ETH is in Tacit already: never a second deposit from here.
+            MoveFootWord(word: String(localized: "Done")) { close() }
         case .failed:
             MoveFootWord(word: String(localized: "Try again")) {
                 join.reset()

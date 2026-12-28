@@ -30,6 +30,9 @@ final class TacitFarmJoin {
     /// The farm and amount the quote is for.
     private(set) var lpAsset: String?
     private(set) var eth = ""
+    /// The ETH went in and its share was not bonded: the page offers no
+    /// second deposit in its place.
+    private(set) var unbonded = false
 
     private init() {}
 
@@ -42,7 +45,7 @@ final class TacitFarmJoin {
 
     func reset() {
         guard !busy else { return }
-        step = .ready; quote = nil; lpAsset = nil; eth = ""
+        step = .ready; quote = nil; lpAsset = nil; eth = ""; unbonded = false
     }
 
     /// What `eth` of ETH buys in the farm whose share is `lpAsset`, priced
@@ -52,6 +55,7 @@ final class TacitFarmJoin {
             quote = nil; return
         }
         self.lpAsset = lpAsset; self.eth = eth
+        unbonded = false
         step = .quoting
         do {
             let q = try await Self.quoted(lpAsset: lpAsset, wei: wei, from: from)
@@ -95,7 +99,9 @@ final class TacitFarmJoin {
             }
         case .signing: steps.mark(.signing, from: .tacitJoin)
         case .sending, .bonding: steps.mark(.sent, from: .tacitJoin)
-        case .done, .away: steps.finish(from: .tacitJoin)
+        case .done: steps.finish(from: .tacitJoin)
+        // Not seen in the farm: never said to be in it.
+        case .away: steps.unseen(String(localized: "Sent. It shows once Tacit sees it"), from: .tacitJoin)
         case .failed(let why): steps.fail(why, from: .tacitJoin)
         default: break
         }
@@ -114,7 +120,7 @@ final class TacitFarmJoin {
             }
             guard TacitEngine.shared.isOpen else { step = .failed(String(localized: "Your Tacit account didn't open. Try again")); return }
         }
-        var sentToEngine = false
+        var landed = false
         do {
             // Opening clears the engine's quote: asked again, and held to the
             // one you saw (the start checks the pool against it once more).
@@ -140,12 +146,15 @@ final class TacitFarmJoin {
                 try? await TacitEngine.shared.farmJoinStopped()
                 step = .away; return
             }
+            landed = true
             try await TacitEngine.shared.farmJoinSent(hash: hash)
-            sentToEngine = true
             step = .bonding
             try await follow()
         } catch {
-            if !sentToEngine { try? await TacitEngine.shared.farmJoinStopped() }
+            // Tacit's page stopped with the ETH already in: the next reading
+            // shows the share, so this is no failure to try again.
+            if landed { step = .away; return }
+            try? await TacitEngine.shared.farmJoinStopped()
             step = .failed(TacitAccount.words(error))
         }
     }
@@ -157,6 +166,9 @@ final class TacitFarmJoin {
             let s = try await TacitEngine.shared.farmJoinStatus()
             if s.done != nil { step = .done; return }
             if let error = s.error {
+                // Only asked of once the transaction landed, so whatever
+                // stopped, the ETH has gone in.
+                unbonded = true
                 step = .failed(s.share == true
                     ? String(localized: "Your ETH is a private share, not yet bonded. Try later")
                     : error)

@@ -331,10 +331,12 @@ enum YourAccountKey {
     #endif
 
     /// The key a send moves the account to: the one an unlanded send made,
-    /// or a new one. Never the key that signs it, nor key 0.
+    /// or a new one. Never the key that signs it, nor key 0, nor one this
+    /// phone can no longer use: re-enrolling Face ID kills the key made ahead
+    /// with all the others, and a send would hand the account to it.
     static func nextKey(after signer: Int) throws -> Int {
         let pending = UserDefaults.standard.object(forKey: pendingKey) as? Int
-        if let pending, pending != signer, pending != 0, publicKey(pending) != nil { return pending }
+        if let pending, pending != signer, pending != 0, publicKey(pending) != nil, holds(pending) { return pending }
         let index = publicKeys.count
         let xy = try make(index: index, biometric: biometric)
         publicKeys = publicKeys + [Keccak256.hexString(xy)]

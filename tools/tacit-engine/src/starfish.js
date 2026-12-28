@@ -313,7 +313,7 @@ export async function starfishExitStart({ root, nodes, asset, units, to, gift = 
   const priv = !!given || /^tacit2:[0-9a-f]{64}$/i.test(String(to || '')) || /^[a-z0-9-]+(\.[a-z0-9-]+)*\.(wei|gwei|eth)$/.test(String(to || ''));
   if (!priv && !/^0x[0-9a-f]{40}$/i.test(String(to || ''))) throw Object.assign(new Error('not an Ethereum address'), { name: 'BadAddress' });
   if (!EXIT_ASSETS.has(Number(asset))) throw Object.assign(new Error('not a Starfish token'), { name: 'BadAsset' });
-  const [quoted, quote] = gate(), [decided, go] = gate();
+  const [quoted, quote] = gate(), [decided, go] = gate(), [taken, take] = gate();
   configure(nodes);
   const wallet = wallets.forRoot(rootOf(root));
   const run = wallet.send(Number(asset), BigInt(units), given ? to : String(to).toLowerCase(), {
@@ -321,10 +321,11 @@ export async function starfishExitStart({ root, nodes, asset, units, to, gift = 
     // five: after that the proven spend is kept, to try again or to send
     // through Ethereum.
     postWindowMs: 60000,
+    onStage: (stage, info) => { if (stage === 'accepted') take(info); },
     confirm: async (info) => { quote(info); return decided; },
   });
   run.catch(() => {});
-  flow = { go, run, link: given ? { index: given.index, url: giftUrl(GIFT_SITE, given.link) } : null };
+  flow = { go, run, taken, link: given ? { index: given.index, url: giftUrl(GIFT_SITE, given.link) } : null };
   const info = await first(quoted, run);
   // A take-out pays exactly the address asked; a private send stays inside
   // and names exactly the Starfish address or .wei name asked (Tacit's
@@ -358,15 +359,16 @@ export async function starfishExitStart({ root, nodes, asset, units, to, gift = 
 export async function starfishCombineStart({ root, nodes, asset }) {
   if (flow) flow.go(false);
   if (!EXIT_ASSETS.has(Number(asset))) throw Object.assign(new Error('not a Starfish token'), { name: 'BadAsset' });
-  const [quoted, quote] = gate(), [decided, go] = gate();
+  const [quoted, quote] = gate(), [decided, go] = gate(), [taken, take] = gate();
   configure(nodes);
   const wallet = wallets.forRoot(rootOf(root));
   const run = wallet.combine(Number(asset), {
     postWindowMs: 60000,
+    onStage: (stage, info) => { if (stage === 'accepted') take(info); },
     confirm: async (info) => { quote(info); return decided; },
   });
   run.catch(() => {});
-  flow = { go, run, link: null };
+  flow = { go, run, taken, link: null };
   const info = await first(quoted, run);
   if (info.kind !== 'combine' || info.exit) {
     flow.go(false); flow = null;
@@ -428,13 +430,26 @@ export async function starfishExitGo() {
   proven = null;
   f.go(true);
   try {
-    const posted = await f.run;
+    // Answered once the leader has it, before the wait for its block: a page
+    // that stopped in those minutes took the spend's number and proof with it.
+    const posted = await Promise.race([f.run, f.taken]);
+    exitRun = f.run;
     return { id: String(posted?.pending?.id ?? posted?.id ?? ''), payload: posted?.payload ? String(posted.payload) : proven, silent: false, link: f.link?.url ?? null };
   } catch (e) {
     const status = Number(e?.status || 0);
     if (!proven || (status >= 400 && status < 500)) throw e;
     return { id: '', payload: proven, silent: true, link: f.link?.url ?? null };
   } finally { proven = null; if (flow === f) flow = null; }
+}
+
+// The rest of that wait, up to three minutes: the number the leader has it
+// under at the end, which a leader asked again may have changed.
+let exitRun = null;
+export async function starfishExitSeen() {
+  const run = exitRun;
+  exitRun = null;
+  const posted = await run?.catch(() => null);
+  return { id: String(posted?.pending?.id ?? '') };
 }
 
 // ── A spend the leader has not landed, through Ethereum (2026-12-21) ─────

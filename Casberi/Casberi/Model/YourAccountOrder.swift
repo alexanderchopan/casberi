@@ -344,17 +344,20 @@ enum YourAccountOrder {
     ///
     /// **An ETH order cancelled hands back ETH, not WETH.**
     /// Placing it wrapped the ETH; invalidating alone left the person holding
-    /// WETH they never asked for. `unwrap` is WETH's address and the order's
-    /// amount, given only when the account holds that WETH beyond what its
-    /// other open orders need (`YourAccountChain.cancelOrder` reads it), so
-    /// `withdraw` cannot fail the cancel.
-    static func cancelCalls(uid: [UInt8], unwrap: (weth: String, units: String)? = nil) -> [(to: String, data: String, value: String)]? {
+    /// WETH they never asked for. `unwrap` is the order's amount, given only
+    /// when the account holds that WETH beyond what its other open orders
+    /// need (`YourAccountChain.cancelOrder` reads it). It goes through the
+    /// router, as Swap's unwrap does (`YourAccountSwap.Wrap`): WETH's own
+    /// `withdraw` cannot pay a Safe, so the check before Face ID refused the
+    /// whole cancel.
+    static func cancelCalls(uid: [UInt8], unwrap: (units: String, account: String, chainId: Int)? = nil) -> [(to: String, data: String, value: String)]? {
         guard uid.count == 56 else { return nil }
         let data = YourAccount.sel("invalidateOrder(bytes)") + YourAccount.w(32) + YourAccount.dynamic(uid)
         var out: [(to: String, data: String, value: String)] = [(CowOrder.settlement, SafeABI.hex(data), "0")]
         if let unwrap, unwrap.units != "0" {
-            guard let amount = SafeABI.word(uint256: unwrap.units) else { return nil }
-            out.append((unwrap.weth, SafeABI.hex(YourAccount.sel("withdraw(uint256)") + amount), "0"))
+            guard let calls = YourAccountSwap.wrapCalls(.unwrap, amount: unwrap.units, account: unwrap.account,
+                                                        chainId: unwrap.chainId) else { return nil }
+            out += calls.map { ($0.to, SafeABI.hex($0.data), $0.value) }
         }
         return out
     }

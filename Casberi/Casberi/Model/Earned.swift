@@ -84,7 +84,9 @@ final class Earned {
         if let since = r.earnedSince, let at = r.chainAsOf {
             out.append(.init(id: "tacit|\(me)", place: TacitAccount.name, total: r.earnedTAC ?? 0, price: price, at: at, since: since))
         }
-        for farm in r.farmed ?? [] {
+        // A share in no farm has earned nothing, and its zero under the same
+        // farm's name would read as a claim.
+        for farm in (r.farmed ?? []).filter({ $0.loose != true }) {
             out.append(.init(id: "farm|\(me)|\(farm.lpAsset)", place: TacitAccount.name, total: farm.pendingTAC, price: price,
                              at: r.asOf, claimed: true))
         }

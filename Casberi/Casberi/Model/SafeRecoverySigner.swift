@@ -72,7 +72,7 @@ enum SafeRecoverySigner {
     // MARK: - The refusals
 
     static func prepare(_ request: SafeRecovery.Request, requesterHash: [UInt8]?) async -> Result<Ready, Refusal> {
-        guard SafeSigner.hasAnyKey else { return .failure(.noKey) }
+        guard SafeSigner.hasLiveKey else { return .failure(.noKey) }
         let chainId = request.chainId
         guard SafeSigner.canSign(chainId: chainId), let seg = SafeSigner.seg(chainId: chainId) else {
             return .failure(.chainUnsupported(String(chainId)))

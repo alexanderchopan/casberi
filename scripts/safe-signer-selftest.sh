@@ -188,6 +188,11 @@ guard_check() {   # $1 = SafeStatementSigner path, $2 = SafeRecoverySigner path,
   printf '%s' "$ek_code" | grep -q 'signature = try key.signature(for: SafeEnclaveDigest(Data(digest)))' || return 1
   [[ $(printf '%s' "$ek_code" | grep -o 'kSecReturnData as String: true' | wc -l | tr -d ' ') -eq 1 ]] || return 1
   printf '%s' "$ek_code" | grep -q 'kSecReturnAttributes as String: true' || return 1
+  # The blob outlives the key a new face killed, so its presence is not enough;
+  # and hashes of two iOS versions are never compared, because a live key
+  # called erased would be deleted for a new one.
+  printf '%s' "$ek_code" | grep -q 'return erased(since: ' || return 1
+  printf '%s' "$ek_code" | grep -q 'let now = enrolment(), made.first == now.first else { return false }' || return 1
   return 0
 }
 guard_check "$STATEMENT_SIGNER" "$RECOVERY_SIGNER" "$ENCLAVE_SIGNER" "$ENCLAVE_KEY" \
@@ -742,6 +747,13 @@ guard_mutate "the Enclave key is made without user presence" key \
 guard_mutate "the Enclave key hashes its digest again" key \
   'signature = try key.signature(for: SafeEnclaveDigest(Data(digest)))' \
   'signature = try key.signature(for: Data(digest))'
+guard_mutate "a key a new face killed still reads as present" key \
+  'return erased(since: UserDefaults.standard.data(forKey: enrolmentDefaultsKey) ?? made)
+                ? .destroyed : .present' \
+  'return .present'
+guard_mutate "an iOS upgrade reads as a new face" key \
+  'made.first == now.first else' \
+  'true else'
 guard_mutate "a second reader of the Enclave blob appears" key \
   'kSecReturnData as String: true,' \
   'kSecReturnData as String: true, kSecReturnPersistentRef as String: true, kSecReturnData as String: true,'

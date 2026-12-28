@@ -68,11 +68,25 @@ wiring() {
     || { echo "✗ SafeBridge names $TXSERVICE_HOST — every READ moved to the gateway; only SafeSigner's one POST may stay"; return 1; }
   # The old tx-service paths do not survive against the new host: the gateway
   # has no /multisig-transactions/ read and its safe path takes no trailing /.
-  ! grep -qF 'multisig-transactions' "$1" \
+  # Its own list, `safes/{addr}/multisig-transactions?nonce=`, is measured.
+  ! grep -qF 'multisig-transactions/' "$1" \
     || { echo "✗ SafeBridge still builds a /multisig-transactions/ path — the gateway does not serve one"; return 1; }
   return 0
 }
 wiring "$B" || exit 1
+
+# How a tracked transaction closes. One that ran and failed is never said to
+# have gone through, and one is called replaced only once the rival is seen.
+closing() {
+  grep -qF 'if executed, (tx["isSuccessful"] as? Bool) == false {' "$1" \
+    || { echo "✗ a Safe transaction that failed on-chain is closed as one that went through"; return 1; }
+  grep -qF 'guard root["isSuccessful"] is Bool else { continue }' "$1" \
+    || { echo "✗ an executed transaction is closed before the gateway says whether it failed"; return 1; }
+  grep -qF 'SafeGatewayShape.rivalExecuted(' "$1" \
+    || { echo "✗ a replaced transaction is not closed, or is closed without its rival being seen"; return 1; }
+  return 0
+}
+closing "$B" || exit 1
 
 # The signer keeps its one POST on the transaction service and reads on the
 # gateway. Both are Safe's; neither is optional.
@@ -224,6 +238,40 @@ let done = SafeGatewayShape.txRow(json("""
    "submittedAt":1778185203879,"confirmations":[]}}
 """))
 check(done?["isExecuted"] as? Bool == true, "a real executedAt IS executed")
+check(done?["isSuccessful"] == nil, "a body that doesn't say how it went is neither a success nor a failure")
+func ended(_ status: String) -> [String: Any]? {
+    SafeGatewayShape.txRow(json("""
+    {"safeAddress":"0xAA","executedAt":1683716399000,"txStatus":"\(status)",
+     "txData":{"hexData":"0x","value":"0","operation":0,"to":{"value":"0xBB"}},
+     "detailedExecutionInfo":{"nonce":188,"confirmations":[]}}
+    """))
+}
+check(ended("SUCCESS")?["isSuccessful"] as? Bool == true, "SUCCESS went through")
+check(ended("FAILED")?["isSuccessful"] as? Bool == false && ended("FAILED")?["isExecuted"] as? Bool == true,
+      "FAILED ran and did not go through: its nonce is spent all the same")
+
+// ─── measured: GET …/safes/0x10A19e7e…/multisig-transactions?nonce=188 ───
+let ranHash = "0x5cd853508e7442cd73cc260a7331bb82070eb047270965964bc3ff4a753c26d7"
+let otherHash = "0x" + String(repeating: "a", count: 64)
+func atNonce(_ status: String) -> Any? {
+    json("""
+    {"next":null,"previous":null,"results":[{"type":"TRANSACTION","transaction":{
+      "id":"multisig_0x10A19e7eE7d7F8a52822f6817de8ea18204F2e4f_\(ranHash)",
+      "timestamp":1683716399000,"txStatus":"\(status)",
+      "executionInfo":{"type":"MULTISIG","nonce":188,"confirmationsRequired":6}},"conflictType":"None"}]}
+    """)
+}
+check(SafeGatewayShape.rivalExecuted(atNonce("FAILED"), nonce: 188, hash: otherHash)
+        && SafeGatewayShape.rivalExecuted(atNonce("SUCCESS"), nonce: 188, hash: otherHash),
+      "another transaction ran at this nonce, and a failed one spends it too")
+check(!SafeGatewayShape.rivalExecuted(atNonce("SUCCESS"), nonce: 188, hash: ranHash.uppercased().replacingOccurrences(of: "0X", with: "0x")),
+      "a transaction is never its own rival")
+check(!SafeGatewayShape.rivalExecuted(atNonce("AWAITING_EXECUTION"), nonce: 188, hash: otherHash)
+        && !SafeGatewayShape.rivalExecuted(atNonce("SUCCESS"), nonce: 189, hash: otherHash),
+      "one that has not run, or ran at another nonce, replaces nothing")
+check(!SafeGatewayShape.rivalExecuted(json(#"{"results":[]}"#), nonce: 188, hash: otherHash)
+        && !SafeGatewayShape.rivalExecuted(nil, nonce: 188, hash: otherHash),
+      "an empty or refused read proves no rival")
 check(done?["executionDate"] as? String == "2026-05-08T00:26:39Z", "and it dates the outcome")
 
 // A body that is not a multisig transaction at all.
@@ -366,6 +414,14 @@ if [[ "${1:-}" == "--self-test" ]]; then
   { cat "$B"; echo 'let dead = "\(baseURL(chain))/multisig-transactions/x/"' } > "$M2"
   expect_caught "a /multisig-transactions/ read the gateway has no route for" wiring "$M2"
 
+  # The two closings, each undone.
+  M3="$TMP/mut-failed.swift"
+  sed 's/if executed, (tx\["isSuccessful"\] as? Bool) == false {/if false {/' "$B" > "$M3"
+  expect_caught "a failed Safe transaction closed as one that went through" closing "$M3"
+  M4="$TMP/mut-rival.swift"
+  sed 's/SafeGatewayShape.rivalExecuted(/Optional.some(/' "$B" > "$M4"
+  expect_caught "a transaction called replaced with no rival seen" closing "$M4"
+
   # The four traps, each mutated in the shape file itself — a check that cannot
   # fail when the code is wrong is a check that certifies nothing.
   mutate_shape() {   # <perl-expr> <name>
@@ -407,6 +463,10 @@ if [[ "${1:-}" == "--self-test" ]]; then
   # …a failed execution landed as if it went through.
   mutate_shape 's/\(tx\["txStatus"\] as\? String\) == "SUCCESS",/(tx["txStatus"] as? String) != nil,/' \
                "a FAILED execution counted as one that went through"
+  mutate_shape 's/case "FAILED": row\["isSuccessful"\] = false/case "FAILED": row["isSuccessful"] = true/' \
+               "a FAILED transaction read as one that went through"
+  mutate_shape 's/!executed\.isEmpty && !executed\.contains\(hash\.lowercased\(\)\)/!executed.isEmpty/' \
+               "a transaction read as its own rival"
   # …and the gateway confirmation body spelled the service's way.
   mutate_shape 's/\["signedSafeTxHash": signature\]/["signature": signature]/' \
                "the gateway confirmation sent under the service's field name"

@@ -185,6 +185,22 @@ enum PeerSend {
         }
     }
 
+    /// A sale as Peer lists it: its amount in units, and when the chain last
+    /// changed it (Unix seconds).
+    struct Listed: Equatable { let id: String; let total: String; let updatedAt: Double? }
+
+    /// Which listed sale (newest first) a send became: one no other send
+    /// holds, and that was not there before it went, of its amount first.
+    /// Where the list before was not read, only one of its amount that changed
+    /// since, so an old sale is never read, or cancelled, as this one. The
+    /// oldest that fits, as sends are asked for oldest first.
+    static func became(_ listed: [Listed], units: UInt64, at: Date, before: [String]?, held: Set<String>) -> String? {
+        let free = listed.filter { !held.contains($0.id) && !(before ?? []).contains($0.id) }
+        let same = free.filter { $0.total == String(units) }
+        if before != nil { return (same.last ?? free.last)?.id }
+        return same.last { ($0.updatedAt ?? 0) >= at.timeIntervalSince1970 - 300 }?.id
+    }
+
     /// Where a send stands, in Status's words.
     enum Stage: String, Codable, Equatable { case waiting, paid, cancelled }
 

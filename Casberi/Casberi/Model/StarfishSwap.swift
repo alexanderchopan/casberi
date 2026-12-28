@@ -249,7 +249,7 @@ final class StarfishSwap {
     }
 
     /// Said by Tacit's wallet, not by its page stopping or a reply gone astray.
-    private static func refused(_ error: Error) -> Bool {
+    static func refused(_ error: Error) -> Bool {
         guard let f = error as? TacitEngineWire.Failure else { return false }
         return !["Stopped", "NotReady", "BadReply", "Crashed"].contains(f.name)
     }

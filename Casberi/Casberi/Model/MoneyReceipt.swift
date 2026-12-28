@@ -1043,7 +1043,8 @@ struct MoneyReceipt: Equatable {
             secondary: waitsOn,
             sentence: outcome
                 ? placeSentence(executed ? String(localized: "Executed")
-                                         : String(localized: "Replaced"), f)
+                                         : replaced ? String(localized: "Replaced")
+                                         : String(localized: "Failed"), f)
                 // Said in words, because an empty "Receipt —" row reads as a bug
                 // where a sentence reads as the truth.
                 : String(localized: "Proposed \(dayPhrase(f.capturedAt)). Nothing moved, so no receipt."),
@@ -1074,11 +1075,12 @@ struct MoneyReceipt: Equatable {
             return body.isEmpty ? nil : body
         }
         // The closing row (`SafeBridge.landOutcome`): "Executed[ after …] —
-        // <it> went through", "Replaced[ after …] — <it> never executed; …".
-        if body.hasPrefix("Executed") || body.hasPrefix("Replaced"),
-           let dash = body.range(of: " — ") {
+        // <it> went through", "Failed[ after …] — <it> didn't go through",
+        // "Replaced[ after …]: <it> never ran; …" (once " — … never executed").
+        if ["Executed", "Failed", "Replaced"].contains(where: { body.hasPrefix($0) }),
+           let dash = body.range(of: " — ") ?? body.range(of: ": ") {
             body = String(body[dash.upperBound...])
-            for tail in [" went through", " never executed"] {
+            for tail in [" went through", " didn't go through", " never executed", " never ran"] {
                 if let t = body.range(of: tail) { body = String(body[..<t.lowerBound]) }
             }
             return body.isEmpty ? nil : body

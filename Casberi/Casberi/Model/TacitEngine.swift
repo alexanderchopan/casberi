@@ -439,6 +439,12 @@ final class TacitEngine: NSObject {
         try await call(.starfishExitGo, Wire.Empty(), as: Wire.StarfishPosted.self)
     }
 
+    /// The wait for the block that takes it, a few minutes: the number the
+    /// leader has it under at the end. Nil when the page stopped first.
+    func starfishExitSeen() async -> String? {
+        (try? await call(.starfishExitSeen, Wire.Empty(), as: Wire.StarfishPosted.self))?.id.nilIfEmpty
+    }
+
     /// A proven spend the leader has not landed, as the one call that queues
     /// it on Ethereum: its value is the contract's escrow, with no key.
     func starfishForceCall(payload: String) async throws -> Wire.StarfishTx {

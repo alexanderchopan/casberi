@@ -209,9 +209,16 @@ enum BitrefillX402 {
         await stage(.sending)
         var paid = headers
         paid["PAYMENT-SIGNATURE"] = header
+        // The row goes first: it carries the invoice, which is the only way
+        // to the code. An answer that is lost may still be a card paid for.
+        _ = land(invoice: invoice, product: product, value: value, delivered: false)
         let (answer, status3) = await IngestSupport.requestJSON(payURL, method: "POST", body: invoice.body, headers: paid, service: service)
         guard status3 == 200 else {
-            throw Failure(message: BitrefillBuy.refusal(answer, status: status3) ?? String(localized: "Bitrefill did not take the payment"), from: "Bitrefill")
+            if BitrefillBuy.paymentRefused(status: status3), let context = SharedStore.live?.mainContext {
+                let ref = BitrefillBuy.ref(invoiceID: invoice.id)
+                FollowPrune.remove(source: "Bitrefill", context: context) { $0.sourceRef == ref }
+            }
+            throw Failure(message: BitrefillBuy.refusal(answer, status: status3) ?? String(localized: "Bitrefill did not answer"), from: "Bitrefill")
         }
         // A 200 is the answer, not the settlement: only a pay
         // answer that says it took the payment lets the row say "Paid";

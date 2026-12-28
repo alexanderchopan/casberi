@@ -52,6 +52,16 @@ xcrun swiftc -O "$SRC" "$work/main.swift" -o "$work/t" 2>&1 | grep -v "^$" || tr
 [[ -x "$work/t" ]] || fail "the shipped source did not compile"
 "$work/t" || fail "assertions failed against the shipped source"
 
+# The wait reads once more past its end, and what is said after the swap went
+# never says nothing did.
+QUOTE="Casberi/Casberi/Model/SpendTopUp+Quote.swift" MOVE="Casberi/Casberi/Screens/MoveSentence.swift"
+wire() { grep -qF -- "$2" "$1" || fail "$3"; }
+wire "$QUOTE" 'let last = Date() >= until' "a phone that slept through the wait is told its USDC never came"
+wire "$QUOTE" 'if last { return false }' "the wait for USDC on Base never ends"
+wire "$MOVE" 'if case .landed = made.sent.outcome { swapped =' "a swap that landed is forgotten when its USDC is slow"
+wire "$MOVE" '(onBase ? String(localized: "Your USDC is on Base; nothing was paid")' "USDC not yet read on Base is said to be there"
+wire "$MOVE" 'let keeps = MoveKeepsGoing("Buy")' "a gift card's buy stops when you leave"
+
 mutate() {
   local why="$1" expr="$2"
   cp "$SRC" "$work/m.swift"

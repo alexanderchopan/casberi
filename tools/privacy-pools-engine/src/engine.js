@@ -649,7 +649,9 @@ const methods = {
     const r = await s.prepareTransfer({ inputCommitments: inputsFor(token, value), amount: hex(value), tokenId: token,
       recipientDiscoveryData: { evmAddress: getAddress(recipient.toLowerCase()) } });
     const option = r.relayOptions?.[0];
-    return { handle: keep({ kind: 'transfer', result: r }), fee: option ? JSON.parse(JSON.stringify(option.selectedQuote.quote, (_, v) => (typeof v === 'bigint' ? hex(v) : v))) : null, ms: Math.round(now() - t), proofs };
+    // The fee the relayer's note is paid (its commitment's), in hex as every
+    // amount here: the relayer writes it as a decimal string.
+    return { handle: keep({ kind: 'transfer', result: r }), fee: option ? JSON.parse(JSON.stringify({ ...option.selectedQuote.quote, feeAmount: option.selectedQuote.quote.feeCommitment.feeAmount }, (k, v) => (typeof v === 'bigint' || k === 'feeAmount' ? hex(v) : v))) : null, ms: Math.round(now() - t), proofs };
   },
 
   async prepareWithdraw({ tokenId, amount, recipient, upTo = false, oneNote = false }) {

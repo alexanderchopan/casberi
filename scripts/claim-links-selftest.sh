@@ -98,6 +98,34 @@ var usdcLink = ethLink; usdcLink.token = "USDC"
 let back = try! JSONDecoder().decode(C.Link.self, from: JSONEncoder().encode(usdcLink))
 check(back.symbol == "USDC" && back.decimals == 6, "a USDC link keeps its token")
 
+// A second try at paying a link: what the first left there decides what goes.
+var paying = C.Link(index: 4, chainId: 1, address: "0x00000000000000000000000000000000000000aa", root: "r", made: now)
+paying.sent = now
+check(paying.gas == nil && ethLink.gas == nil && ethLink.asked == nil, "a link kept before its gas was marked reads as not marked")
+check(C.standing(paying, nonce: "0", eth: "0", usdc: "0") == .empty, "nothing came: paid whole")
+check(C.standing(paying, nonce: "0", eth: "9", usdc: "0") == .paid, "an ETH link that holds its ETH is not paid twice")
+check(C.standing(paying, nonce: "1", eth: "9", usdc: "0") == .spent, "a link whose key moved is not paid again")
+paying.token = "USDC"
+check(C.standing(paying, nonce: "0", eth: "9", usdc: "0") == .gasOnly, "the gas came: the USDC alone goes")
+check(C.standing(paying, nonce: "0", eth: "9", usdc: "5") == .paid, "a USDC link that holds its USDC is not paid twice")
+var gassed = paying; gassed.token = nil; gassed.gas = true
+check(gassed.asked == "USDC" && gassed.symbol == "ETH", "a link that got only its gas is shown as ETH and still wants its USDC")
+check(C.standing(gassed, nonce: "0", eth: "0", usdc: "0") == .gasOnly, "gas on its way is not sent twice")
+let gassedBack = try! JSONDecoder().decode(C.Link.self, from: JSONEncoder().encode(gassed))
+check(gassedBack.asked == "USDC", "the book remembers it")
+// What a link holds is both balances, never what it was thought to hold.
+let soon = now.addingTimeInterval(60), later = now.addingTimeInterval(2 * 3600)
+func held(_ l: C.Link, _ eth: String, _ usdc: String, owed: Bool = false, _ at: Date) -> String {
+    let h = C.holds(l, eth: eth, usdc: usdc, owed: owed, now: at)
+    return "\(h.token ?? "ETH") \(h.amount)"
+}
+check(held(ethLink, "9", "5", soon) == "USDC 5" && held(gassed, "9", "5", soon) == "USDC 5", "USDC there is told, whatever the link was marked")
+check(held(paying, "9", "0", soon) == "USDC 0", "a USDC link's gas landing first is not the link")
+check(held(paying, "9", "0", later) == "ETH 9", "a USDC that never came leaves the ETH")
+check(held(gassed, "9", "0", soon) == "ETH 9", "a USDC that failed leaves the ETH at once")
+check(held(gassed, "9", "0", owed: true, later) == "ETH 0", "one still owed its USDC is not told as ETH")
+check(held(ethLink, "9", "0", soon) == "ETH 9", "an ETH link is its ETH")
+
 // A link someone gave you (2026-12-18): what its sheet offers.
 check(C.offer(chainId: 1, own: true, spent: false, registered: true, budget: "1") == .own, "your own link never offers a claim")
 check(C.offer(chainId: 8453, own: true, spent: false, registered: true, budget: "1") == .own, "your own Base link never offers a claim")
@@ -151,6 +179,11 @@ mutate "the deposit keeps no gas back"     's/var left = have - reserve, whole/v
 mutate "a moved key with dust reads unspent" 's/return nonce != "0" \|\| eth == "0"/return eth == "0"/'
 mutate "unregistered offers the claim"     's/guard registered else \{ return \.rows\(privately: \.setUp, publicly: true\) \}/guard registered || true else { return .rows(privately: .setUp, publicly: true) }/'
 mutate "a link forgets it holds USDC"      's/var decimals: Int \{ token == nil \? 18 : 6 \}/var decimals: Int { 18 }/'
+mutate "a paid USDC link is paid again"    's/if usdc != "0" \{ return \.paid \}/if usdc == "x" { return .paid }/'
+mutate "a paid ETH link is paid again"     's/return eth == "0" \? \.empty : \.paid \}/return .empty }/'
+mutate "the gas is sent twice"             's/return eth != "0" \|\| link\.gas == true \? \.gasOnly : \.empty/return .empty/'
+mutate "a link's USDC is not told"         's/if usdc != "0" \{ return \("USDC", usdc\) \}/if usdc != "0", link.token != nil { return ("USDC", usdc) }/'
+mutate "gas ahead of its USDC is the link" 's/static let gasAhead: TimeInterval = 60 \* 60/static let gasAhead: TimeInterval = 0/'
 
 # ── 2. The phone signs one thing with a link's key: the way home ───────
 grep -v '^ *///' "$STORE" | grep -c 'FreshTx.Tx(' | grep -qx 1 || fail "ClaimLinks builds a transaction other than FreshTx.Tx(linkBack:)"
@@ -172,11 +205,31 @@ grep -q 'moves.append((usdc, data, "0x0", gas))' "$STORE" && grep -q 'moves.appe
 grep -q 'nonce: "0x" + String(base + n, radix: 16),' "$STORE" || fail "take-back's moves do not take consecutive nonces"
 grep -q 'account: account, nonce: 0) {' "$STORE" || fail "your own link's take-back does not start at nonce 0"
 # The gas goes to the link before its USDC, or a failed USDC send strands nothing.
-gasAt=$(grep -n '_ = try await PrivateOnEthereum.send(token: PrivateMove.eth, amount: gas, to: to)' "$MOVE" | head -1 | cut -d: -f1)
+gasAt=$(grep -n '_ = try await PrivateOnEthereum.send(token: PrivateMove.eth, amount: gas, to: to, gasQuote: quote)' "$MOVE" | head -1 | cut -d: -f1)
 usdcAt=$(grep -n 'let hash = try await PrivateOnEthereum.send(token: token, amount: value, to: to,' "$MOVE" | head -1 | cut -d: -f1)
 [[ -n "$gasAt" && -n "$usdcAt" && "$gasAt" -lt "$usdcAt" ]] || fail "a USDC link's gas is not sent before its USDC"
-grep -q '_ = try await PrivateSendAway.send(amount: gas, symbol: "ETH", to: destination, payee: to)' "$MOVE" || fail "a Base USDC link gets no ETH for its gas"
+grep -q '_ = try await PrivateSendAway.send(amount: gas, symbol: "ETH", to: destination, payee: to, gasQuote: quote)' "$MOVE" || fail "a Base USDC link gets no ETH for its gas"
+# Gas is less than the fee to send it, so without its quote the relayer's fee is
+# refused every time; an amount you typed carries none, or its fee is not held to half of it.
+AWAY="Casberi/Casberi/Model/PrivateSendAway.swift"
+grep -q 'withdraw(PrivateMove.eth, leaving, p, network: network, gasQuote: gasQuote) {' "$AWAY" && grep -q 'gasQuote: PrivateMoney.plain(fee)) { $0.gasHandedAt = at }' "$AWAY" \
+  && grep -q 'reason: String(localized: "Claim into your private account"), gasQuote: quote)' "$RECV" || fail "a link's gas is sent without its quote"
+grep -q 'withdraw(FreshTx.homeUSDC, leaving, p, network: network) {' "$AWAY" && [[ $(grep -c 'gasQuote: ' "$MOVE") == 2 ]] \
+  && grep -q 'PrivateSendAway.send(amount: value, symbol: symbol, to: destination, payee: to) {' "$MOVE" || fail "an amount you typed is sent as if it were gas"
 grep -q 'if let sent = linkGasSent { ClaimLinks.shared.gasOnly(sent) }' "$MOVE" || fail "a USDC link whose USDC failed is not kept as the ETH it holds"
+# A link a send began to pay may hold money: only one never sent leaves the book.
+grep -q 'if link.sent == nil { links.removeAll { $0.id == link.id } }' "$STORE" && [[ $(grep -c 'links.removeAll' "$STORE") == 1 ]] \
+  || fail "a link that may hold money can leave the book"
+grep -q 'if let owed = links.last(where: { ($0.state == .made || $0.state == .waiting) && Self.owed($0) != nil }) { return owed }' "$STORE" \
+  || fail "a link still owed its USDC is never offered again, so the USDC waits at its one-time address"
+grep -q 'if standing != .gasOnly {' "$MOVE" && grep -q 'if standing == .paid {' "$MOVE" || fail "a second try pays a link what it already holds"
+# The way home reads the USDC itself: the ETH leaving alone would strand it.
+[[ $(grep -c 'let held = try await tokenBalance(address, on: chainId)' "$STORE") == 1 ]] && ! grep -q 'token: symbol == "USDC"' "$RECV" \
+  || fail "take-back or a claim trusts what the link was thought to hold"
+! grep -q 'try? ClaimLinks.tokenBalance' "$RECV" || fail "an unread USDC balance reads as none on a received link"
+# Only a refusal clears the take-back's hash; a lost answer keeps it.
+grep -q 'if case FreshSigner.Failure.refused = error { update(link.id) { $0.backTx = before } }' "$STORE" && ! grep -q '\$0.backTx = nil' "$STORE" \
+  || fail "a take-back whose answer was lost reads as someone's claim"
 # A received link's key: into your private account only through linkClaim
 # (Ethereum's ppETH/ppUSDC routers and USDC's approval of ppUSDC's), or home.
 grep -v '^ *///' "$RECV" | grep -o 'FreshTx\.Tx([a-zA-Z]*:' | sort -u | grep -qx 'FreshTx.Tx(linkClaim:' || fail "a received link's key builds a transaction other than linkClaim"

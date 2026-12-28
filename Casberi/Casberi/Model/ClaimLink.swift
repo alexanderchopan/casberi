@@ -98,6 +98,12 @@ enum ClaimLink {
         /// "USDC" for a USDC link (ETH beside it for the claim's gas); nil
         /// for an ETH link. `held` is then USDC's base units.
         var token: String?
+        /// A USDC link whose claim's gas went and whose USDC has not: `token`
+        /// is nil while the ETH is all it holds.
+        var gas: Bool?
+
+        /// What this link was begun to hold: "USDC", or nil for ETH.
+        var asked: String? { gas == true ? "USDC" : token }
 
         var id: String { address.lowercased() }
         var symbol: String { token ?? "ETH" }
@@ -111,6 +117,42 @@ enum ClaimLink {
         if nonce != "0" { return link.backTx == nil ? .claimed : .back }
         if balance != "0" { return .waiting }
         return link.state
+    }
+
+    /// What another try at paying a link finds there.
+    enum Standing: Equatable {
+        /// Nothing came: it is paid whole.
+        case empty
+        /// A USDC link's gas is there, or on its way: its USDC alone is missing.
+        case gasOnly
+        /// What was sent to it is there: nothing more goes.
+        case paid
+        /// Its key has moved: the next link is paid, beside this one.
+        case spent
+    }
+
+    /// **A LINK THIS PHONE BEGAN TO PAY IS ITS OWN.** Money at it is the
+    /// earlier try's, never another phone's: it stays in the book, and a second
+    /// try sends only what is missing. `eth` and `usdc` are decimal.
+    static func standing(_ link: Link, nonce: String, eth: String, usdc: String) -> Standing {
+        if nonce != "0" { return .spent }
+        guard link.asked == "USDC" else { return eth == "0" ? .empty : .paid }
+        if usdc != "0" { return .paid }
+        return eth != "0" || link.gas == true ? .gasOnly : .empty
+    }
+
+    /// How long ETH alone on a USDC link is taken for gas sent ahead of its USDC.
+    static let gasAhead: TimeInterval = 60 * 60
+
+    /// **WHAT A LINK HOLDS IS READ, NEVER REMEMBERED:** its USDC if any is
+    /// there, else its ETH. A USDC link's gas lands first, so while its USDC is
+    /// `owed` or may still be coming the ETH alone is not yet the link.
+    static func holds(_ link: Link, eth: String, usdc: String, owed: Bool, now: Date) -> (token: String?, amount: String) {
+        if usdc != "0" { return ("USDC", usdc) }
+        if link.asked == "USDC", owed || (link.gas != true && now.timeIntervalSince(link.sent ?? link.made) < gasAhead) {
+            return (link.token, "0")
+        }
+        return (nil, eth)
     }
 
     /// Whether a link is still worth reading: waiting, or made recently

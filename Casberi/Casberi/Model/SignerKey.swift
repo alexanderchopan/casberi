@@ -36,7 +36,8 @@ import P256K
 /// compile.
 ///
 /// **No export path, asserted rather than promised.** The private bytes are
-/// read in exactly one place — `sign(hash:reason:)` below — and
+/// read in exactly one place — `storedKey(reason:)` below, for a signature or
+/// for the address of a key a reinstall left — and
 /// `scripts/safetx-selftest.sh` fails the build if a second reader appears.
 enum SignerKey {
 
@@ -158,7 +159,8 @@ enum SignerKey {
 
     // MARK: - Birth
 
-    /// Generates the key and returns its EIP-55 address.
+    /// Generates the key and returns its EIP-55 address, or takes back the
+    /// one a previous install left.
     ///
     /// The 32 bytes come from `SecRandomCopyBytes`; a value outside the
     /// curve's order is REJECTED and re-drawn rather than clamped, because a
@@ -172,6 +174,7 @@ enum SignerKey {
     static func create() throws -> String {
         guard !exists else { throw Failure.alreadyExists }
         guard biometryAvailable() else { throw Failure.noBiometry }
+        if let adopted = try adoptStoredKey() { return adopted }
 
         var key: P256K.Recovery.PrivateKey?
         for _ in 0..<8 {
@@ -238,6 +241,23 @@ enum SignerKey {
         return addr
     }
 
+    /// The address of a key already in the Keychain, cached again; nil when
+    /// there is none. A reinstall loses the cache and keeps the key, which may
+    /// already be a Safe's owner, and a second one could not be stored over
+    /// it. It costs one Face ID: the address is only in the key itself.
+    private static func adoptStoredKey() throws -> String? {
+        let key: P256K.Recovery.PrivateKey
+        do {
+            key = try storedKey(reason: String(localized: "Use the signing key already on this device"))
+        } catch Failure.missing {
+            return nil
+        }
+        guard let addr = ethereumAddress(uncompressedPublicKey: [UInt8](key.publicKey.dataRepresentation))
+        else { throw Failure.curve }
+        UserDefaults.standard.set(addr, forKey: addressKey)
+        return addr
+    }
+
     /// Deletes the key and forgets the address. The caller owns the sentence
     /// that must accompany it: the other owners should `swapOwner` this
     /// address out first, or the Safe is one signature short forever.
@@ -265,26 +285,9 @@ enum SignerKey {
 
     // MARK: - The one read
 
-    /// Signs a 32-byte hash and returns Safe's 65-byte `r ‖ s ‖ v`.
-    ///
-    /// **This is the only place the private bytes are read, ever.** It signs
-    /// the digest DIRECTLY — no `personal_sign`, no `"\x19Ethereum Signed
-    /// Message:\n32"` wrapper — which is what makes `v = 27/28` the correct
-    /// discriminator (see `SafeSignature`).
-    ///
-    /// It takes a HASH and not a transaction on purpose: deciding what may be
-    /// signed is `SafeSigner`'s job and involves reading the chain, and a
-    /// function here that took a transaction would be a second place those
-    /// refusals could be forgotten.
-    ///
-    /// The self-check at the end is cheap and catches the two failures that
-    /// would otherwise be invisible: an address cache that has drifted from
-    /// the stored key, and a signature whose recovery id names a different
-    /// candidate key than ours.
-    static func sign(hash: [UInt8], reason: String) throws -> [UInt8] {
-        guard hash.count == 32 else { throw Failure.curve }
-        guard let expected = address() else { throw Failure.missing }
-
+    /// **This is the only place the private bytes are read, ever**, behind a
+    /// Face ID whose sheet says `reason`.
+    private static func storedKey(reason: String) throws -> P256K.Recovery.PrivateKey {
         let context = LAContext()
         context.localizedReason = reason
         // No "enter password" escape hatch: this key's guarantee is a
@@ -312,6 +315,28 @@ enum SignerKey {
         guard let key = try? P256K.Recovery.PrivateKey(dataRepresentation: scalar,
                                                        format: .uncompressed)
         else { throw Failure.curve }
+        return key
+    }
+
+    /// Signs a 32-byte hash and returns Safe's 65-byte `r ‖ s ‖ v`.
+    ///
+    /// It signs the digest DIRECTLY — no `personal_sign`, no `"\x19Ethereum Signed
+    /// Message:\n32"` wrapper — which is what makes `v = 27/28` the correct
+    /// discriminator (see `SafeSignature`).
+    ///
+    /// It takes a HASH and not a transaction on purpose: deciding what may be
+    /// signed is `SafeSigner`'s job and involves reading the chain, and a
+    /// function here that took a transaction would be a second place those
+    /// refusals could be forgotten.
+    ///
+    /// The self-check at the end is cheap and catches the two failures that
+    /// would otherwise be invisible: an address cache that has drifted from
+    /// the stored key, and a signature whose recovery id names a different
+    /// candidate key than ours.
+    static func sign(hash: [UInt8], reason: String) throws -> [UInt8] {
+        guard hash.count == 32 else { throw Failure.curve }
+        guard let expected = address() else { throw Failure.missing }
+        let key = try storedKey(reason: reason)
 
         // `HashDigest` wraps 32 raw bytes as a `Digest`, which is how the
         // library takes a pre-computed hash. Nothing re-hashes here — the

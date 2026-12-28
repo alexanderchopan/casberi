@@ -735,6 +735,13 @@ do {
     check(d?.party == "Send 900 USDC" && d?.titleFallback == "to vendor.eth", "an outcome is named by its act")
     done.title = "Replaced — a transfer of 900 USDC to vendor.eth never executed; a rival transaction went through at the same nonce instead"
     check(MoneyReceipt.compose(done)?.stamp == .replaced, "a replaced proposal says so, never Settled")
+    done.title = "Replaced after 2 days: a transfer of 900 USDC to vendor.eth never ran; another transaction took its nonce"
+    let gone = MoneyReceipt.compose(done)
+    check(gone?.party == "Send 900 USDC" && gone?.titleFallback == "to vendor.eth", "today's replaced title is named by its act")
+    done.title = "Failed after 2 days — a transfer of 900 USDC to vendor.eth didn't go through"
+    let failed = MoneyReceipt.compose(done)
+    check(failed?.party == "Send 900 USDC" && failed?.titleFallback == "to vendor.eth", "a failed run is named by its act")
+    check(failed?.sentence.contains("Failed") == true && failed?.stamp != .settled, "and says Failed, never Replaced or Settled")
 }
 
 // MARK: price rise

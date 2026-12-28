@@ -416,7 +416,7 @@ snd=$(grep -n 'let hash = try await FreshSigner.send(' "$TMPF" | cut -d: -f1)
 grep -q 'from: entry.address, network: network, gas: FreshAddress.gasBudget,' "$TMPF" || { echo "✗ a fresh deposit on Ethereum is not sent from the fresh address at its planned gas"; exit 1; }
 grep -q 'try await PrivateOnEthereum.open(account, reason: nil)' "$TMPF" || { echo "✗ a fresh move on Ethereum asks for you (it runs in the background)"; exit 1; }
 use "$FRESHM" 'guard interactive, spendable >= cost else {' "a USDC payment's gas is paid from private ETH in the background, or beyond what it holds"
-use "$FRESHM" 'reason: String(localized: "Move \(symbol) to private"))' "paying a USDC payment's gas from private money does not ask for you"
+use "$FRESHM" 'reason: String(localized: "Move \(symbol) to private"), gasQuote: quote,' "paying a USDC payment's gas from private money does not ask for you"
 use "$FRESHM" 'set(entry.id, .needsGas(amount: held), symbol: symbol)' "USDC with no gas and too little private ETH says nothing"
 use "$FRESHV" 'needs a little private ETH to move' "the line no longer says a USDC payment needs private ETH"
 ! grep -qi 'depositFor' "$FRESHM" || { echo "✗ a fresh move deposits for someone (depositFor)"; exit 1; }
@@ -484,7 +484,7 @@ for f in "$ETH" "$YIELD" "$CHAIN" "$SIMREC"; do [[ -f "$f" ]] || { echo "✗ $f 
 ! grep -q '#if DEBUG' "$ETH" "$YIELD" || { echo "✗ a mainnet step is DEBUG-only (it must ship; the kill switch is the way off)"; exit 1; }
 ! grep -q 'PrivacyTestnetSender\|TestnetTx' "$ETH" || { echo "✗ the DEBUG test sender reaches mainnet"; exit 1; }
 use "$ETH" 'static var owner: String? { YourAccountKey.address }' "the owner on Ethereum is no longer your account"
-use "$ETH" '_ = try await PrivacyEngine.shared.open(seed: seed, owner: owner, network: network)' "the private account no longer opens with your account as its owner"
+use "$ETH" 'openedKey = try await PrivacyEngine.shared.open(seed: seed, owner: owner, network: network).viewingPublicKey' "the private account no longer opens with your account as its owner"
 use "$ETH" 'guard PrivateMainnet.on else { throw PrivacyNetwork.Refusal.notServed(network.chainId) }' "Ethereum opens with the kill switch off"
 use "$ETH" 'guard tx.to.lowercased() == network.keystore.lowercased() else { throw Failure.notOwner }' "the registration may call something other than the keystore"
 use "$ETH" 'guard d.tx.to.lowercased() == pool.router.lowercased(), d.share.lowercased() == pool.share.lowercased(),' "a deposit may go somewhere other than its token's yield router"
@@ -740,6 +740,13 @@ func entry(_ i: UInt32, _ s: F.State = .waiting) -> F.Entry { .init(index: i, ad
 check(F.nextIndex([]) == 0 && F.nextIndex([entry(0), entry(7), entry(1)]) == 8, "the next address is one past the highest, never reused")
 let book = (0..<12).map { entry(UInt32($0)) } + [entry(12, .moving(amount: "5"))]
 check(F.watched(book).map(\.index) == [11, 10, 9, 8, 7, 6, 5, 4], "the newest eight are watched, a move under way is not (\(F.watched(book).map(\.index)))")
+let turns = (0..<3).map { F.watched(book, turn: $0) }
+check(turns.allSatisfy { $0.count == F.watchCap } && Set(turns.flatMap { $0 }.map(\.index)) == Set(0..<12),
+      "eight are asked each pass, and every older address in its turn (\(turns.map { $0.map(\.index) }))")
+// The gas ceiling an address can pay, past what a UInt64 of wei holds (18.4 ETH).
+check(F.feeThatFits(held: "20000000000000000000", carried: "19998000000000000000", gas: 1_250_000) == 1_600_000_000, "an address holding 20 ETH cannot pay its gas")
+check(F.feeThatFits(held: "5", carried: "6", gas: 1) == nil && F.feeThatFits(held: "1000001", carried: "0", gas: 3) == 333_333, "the gas that fits is miscounted")
+check(F.feeThatFits(held: "0", carried: "0", gas: 5) == 0 && F.feeThatFits(held: "100000000000000000000000", carried: "0", gas: 1) == .max, "nothing held pays nothing, and plenty pays anything")
 // The plan: what arrived, less the most its gas can cost, less the vetting fee.
 let p0 = F.plan(balance: "100000000000000", maxFee: "42", vettingBPS: 0, minimum: "1")
 check(p0 == F.Plan(value: "99999947500000", msgValue: "99999947500000", reserve: "52500000"), "0.0001 ETH at 42 wei a gas (\(String(describing: p0)))")
@@ -1295,7 +1302,9 @@ mutate "a buy that may have landed is put back (finding 3)" "$PM" 's/guard carri
 mutate "the pool's note is not proof of landing (finding 2)" "$PM" 's/if inPool \|\| receipt == true \{ return \.landed \}/if receipt == true { return .landed }/'
 mutate "an unknown transaction is dropped at once (finding 2)" "$FRESH" 's/return age > after \? \.dropped : \.waiting/return .dropped/'
 mutate "a transaction the node holds is dropped (finding 6)" "$FRESH" 's/if nonceTaken == true \|\| known != false \{ return \.waiting \}/if nonceTaken == true { return .waiting }/'
-mutate "a transaction out on an older address is never asked about (finding 2)" "$FRESH" 's/return newest \+ open\.dropFirst\(watchCap\)\.filter\(\\\.isSent\)/return newest/'
+mutate "a transaction out on an older address is never asked about (finding 2)" "$FRESH" 's/return newest \+ taken \+ rest\.filter\(\\\.isSent\)/return newest + taken/'
+mutate "an older address is never asked about again" "$FRESH" 's/return newest \+ taken \+ rest/return newest + rest/'
+mutate "an address holding more than 18.4 ETH reads as empty" "$FRESH" 's/let have = Decimal\(string: held\) \?\? 0/let have = Decimal(UInt64(held) ?? 0)/'
 mutate "USDC dust hides the ETH beside it (finding 4)" "$FRESH" 's/case \(true, true\): return \.both/case (true, true): return .usdc/'
 
 # Finding 8: one flow at a time through the engine. `PrivacyEngineQueue`
@@ -1381,6 +1390,7 @@ b=$(grep -n '"eth_sendRawTransaction"' "$TMP/fsend" | cut -d: -f1)
 [[ -n "$k" && -n "$b" && "$k" -lt "$b" ]] || { echo "✗ a fresh transaction is broadcast before it is kept (finding 2)"; exit 1; }
 ! grep -q 'waitFor' "$TMP/fsend" || { echo "✗ a fresh send waits, and its wait's end is a failure (finding 2)"; exit 1; }
 awk '/    func check\(context: ModelContext, force: Bool = false\) async \{/,/^    }$/' "$FRESHM" > "$TMP/fcheck"
+grep -qF 'FreshAddress.watched(entries, turn: turn)' "$TMP/fcheck" && grep -qF 'turn += 1' "$TMP/fcheck" || { echo "✗ an address older than the newest eight is never asked about again"; exit 1; }
 r=$(grep -n 'await resolveSent(entry,' "$TMP/fcheck" | cut -d: -f1)
 g=$(grep -n '"eth_getBalance"' "$TMP/fcheck" | cut -d: -f1)
 [[ -n "$r" && -n "$g" && "$r" -lt "$g" ]] || { echo "✗ an address with a transaction out is moved again before it is asked about (findings 2, 6)"; exit 1; }
@@ -1402,13 +1412,29 @@ awk '/case \.landed, \.pending:/,/case \.dryRun:/' "Casberi/Casberi/Model/MoveRu
     || { echo "✗ a ride still on its way leaves Round-ups whole: the next send moves it again (finding 3)"; exit 1; }
 use "Casberi/Casberi/Model/MoveRun.swift" 'reserved: nil, toPrivate: true))' "a Round-ups move on its way is not followed (finding 2)"
 use "$PEND" 'RoundUpsPot.owed = RoundUpsPot.sum(RoundUpsPot.owed, reserved)' "a failed ride's round-ups never come back (finding 3)"
-# 6: the gas payment is kept before the relayer is asked.
+# 6: the gas payment is kept before the relayer is asked, and only then: kept
+# sooner, one refused on the phone read as on its way for an hour.
 awk '/private func lookToken\(/,/^    }$/' "$FRESHM" > "$TMP/ftoken"
-sg=$(grep -n 'set(entry.id, .sent(amount: held, tx: "", step: .gas, nonce: nil, at: Date()), symbol: symbol)' "$TMP/ftoken" | cut -d: -f1)
-rl=$(grep -n 'let tx = try await PrivateOnEthereum.send(token: PrivateMove.eth, amount: gas.shortfall' "$TMP/ftoken" | cut -d: -f1)
-[[ -n "$sg" && -n "$rl" && "$sg" -lt "$rl" ]] || { echo "✗ a fresh address's gas is relayed before it is kept: it can be paid twice (finding 6)"; exit 1; }
+awk '/private func payGas\(/,/^    }$/' "$FRESHM" > "$TMP/fgas"
+sg=$(grep -n 'guard case .sending = s else { return }' "$TMP/fgas" | cut -d: -f1)
+rl=$(grep -n 'await self.set(id, .sent(amount: held, tx: "", step: .gas, nonce: nil, at: Date()), symbol: symbol)' "$TMP/fgas" | cut -d: -f1)
+[[ -n "$sg" && -n "$rl" && "$sg" -lt "$rl" ]] || { echo "✗ a fresh address's gas is not kept as the relayer is asked: it can be paid twice (finding 6)"; exit 1; }
+awk '/private static func relayedSend\(/,/^    }$/' "$ETH" > "$TMP/erelay"
+sg=$(grep -n 'await step?(.sending)' "$TMP/erelay" | cut -d: -f1)
+rl=$(grep -n 'relayed = try await engine.relay(handle: spend.handle)' "$TMP/erelay" | cut -d: -f1)
+[[ -n "$sg" && -n "$rl" && "$sg" -lt "$rl" ]] || { echo "✗ the relayer is asked before a send says so: its gas can be paid twice (finding 6)"; exit 1; }
+[[ $(grep -c 'try await payGas(entry, held: held' "$FRESHM") -eq 2 && $(grep -c 'PrivateOnEthereum.send(' "$FRESHM") -eq 1 ]] || { echo "✗ a fresh address's gas is relayed without being kept (finding 6)"; exit 1; }
+[[ $(grep -c 'if step == .gas, await handed.value, out != nil || !PrivateOnEthereum.nothingWent(error, handed: true) {' "$FRESHM") -eq 2 ]] || { echo "✗ gas whose answer was lost is paid again (finding 6)"; exit 1; }
 ! grep -q 'PrivateRPC.waitFor' "$TMP/ftoken" || { echo "✗ a gas payment's wait decides its fate (finding 6)"; exit 1; }
 use "$FRESHM" 'if !(await allowanceCovers(pool, owner: entry.address, amount: most, network: network)) {' "an approval that landed is sent again (finding 2)"
+use "Casberi/Casberi/Model/FreshSigner.swift" 'if let fits = FreshAddress.feeThatFits(held: held, carried: PrivateMoney.decimal(hex: value), gas: gas), fits < maxFee {' "an address holding more than 18.4 ETH cannot send"
+# A root from another phone gives out no address until its own are walked back,
+# and an address already given out never stands in for that walk.
+awk '/    func make\(\) -> FreshAddress.Entry\? \{/,/^    }$/' "$FRESHM" > "$TMP/fmake"
+w=$(grep -n 'guard PrivateRootKey.madeHere(root) || walked.contains(walkKey(root, network)) else {' "$TMP/fmake" | cut -d: -f1)
+i=$(grep -n 'FreshAddress.nextIndex(entries, root: root)' "$TMP/fmake" | cut -d: -f1)
+[[ -n "$w" && -n "$i" && "$w" -lt "$i" ]] || { echo "✗ a new phone gives out an address already paid, before its walk"; exit 1; }
+[[ $(awk '/    func restore\(\) async \{/,/^    }$/' "$FRESHM" | grep -c 'markWalked(') -eq 1 ]] || { echo "✗ an address in the book cancels the walk that finds the others"; exit 1; }
 # 4: ETH and USDC apart.
 use "$FRESHM" 'switch FreshAddress.lookOrder(eth: balance, usdc: usdc, usdcPool: usdcPool != nil) {' "a fresh address's USDC still decides for its ETH (finding 4)"
 # 7: a private target counts on Ethereum whatever is available, and rides only where it can move.
@@ -1510,7 +1536,8 @@ use "Casberi/Casberi/Screens/ReceivePlace.swift" 'chrome.flash(String(localized:
 use "$FRESHV" '} else if let payGas, waitsForGas(entry), !DemoMode.isActive {' "a token waiting for gas is a dead end again, or Pay the gas stands where no account can pay"
 use "$FRESHV" 'case .failed: entry.symbol != nil && shortOfGas.contains(entry.id)' "a failed token move short of gas has no way on"
 use "$FRESHV" 'ForEach(live) { entry in' "Receive no longer shows the addresses the money is at"
-use "Casberi/Casberi/Model/FreshReceive.swift" 'failure = Self.words(error, step: .gas, network: network)' "a token's gas failure no longer names its step"
+use "Casberi/Casberi/Model/FreshReceive.swift" '?? Self.words(error, step: step, network: network)' "a token's gas failure no longer names its step"
+[[ $(grep -c '_ = failed(entry, amount: held, symbol: symbol, out: out, error: error, network: network, step: step)' "Casberi/Casberi/Model/FreshReceive.swift") -eq 2 ]] || { echo "✗ a token's gas failure no longer reaches the words that name its step"; exit 1; }
 use "Casberi/Casberi/Screens/MoveSentence.swift" 'if let mended = AddressSafety.pasted(text) {' "Send's To no longer mends an address read off a picture"
 use "$FRESHV" 'DSFootnote("From your public account. It links this address to you.")' "Pay the gas no longer says what it costs in privacy"
 use "Casberi/Casberi/Model/ReceiveWords.swift" ': String(localized: "USDC and USDG need ETH sent too")))' "Privacy Pools no longer says a token needs ETH sent with it"
@@ -1622,7 +1649,15 @@ is_("execution reverted: 0xbc158616", .staleRoot, "a moved approved set by its s
 is_("All configured relayers failed to quote: Fast Relay: timeout", .unreachable, "no relayer answered")
 is_("something else entirely", nil, "an unknown answer keeps its own words")
 let all: [RelayerRefusal] = [.busy, .budgetShort, .staleFee, .inFlight, .outOfGas, .staleRoot, .wouldRevert("X"), .wouldRevert(nil), .unreachable]
-for k in all { let w = RelayerRefusal.words(k); if !(w.contains("Nothing sent") || w.contains("Nothing was sent")) || w.contains("{") || w.hasSuffix("…") { print("✗ \(k) says: \(w)"); bad += 1 } }
+// A refusal before anything went says so. An answer a second copy draws never
+// does: the first copy may have gone, and its words say to wait.
+for k in all {
+    let w = RelayerRefusal.words(k), low = w.lowercased()
+    let nothing = low.contains("nothing sent") || low.contains("nothing was sent")
+    if nothing == k.answersACopy || w.contains("{") || w.hasSuffix("…") { print("✗ \(k) says: \(w)"); bad += 1 }
+    if k.answersACopy, !(low.contains("on its way") && low.contains("wait for your balance")) || low.contains("retry") || low.contains("try again") { print("✗ \(k) may have gone, and says: \(w)"); bad += 1 }
+}
+if all.filter(\.answersACopy) != [.inFlight, .wouldRevert("X"), .wouldRevert(nil)] { print("✗ which answers a second copy draws: \(all.filter(\.answersACopy))"); bad += 1 }
 exit(bad == 0 ? 0 : 1)
 SWIFT
 swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone "$TMP/refusal/RelayerRefusal.swift" "$TMP/refusal/main.swift" -o "$TMP/refusal/run" 2>"$TMP/refusal/err" \
@@ -1631,6 +1666,8 @@ swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone "$TMP/refusal/RelayerRefus
 use "$PMOVE" 'RelayerRefusal.kind(f.message) == .budgetShort ? false' "a budget short of the gas re-proves as if the fee were stale"
 use "Casberi/Casberi/Model/PrivateOnEthereum.swift" 'PrivateMove.staleRoot(f) && tries < 2' "a moved approved set is no longer proved again"
 use "$PMOVE" 'let said = RelayerRefusal.kind(failure.message).map(RelayerRefusal.words)' "a relayer refusal is no longer said in words"
+use "$ETH" 'return !kind.answersACopy' "a send whose second copy was refused counts as one that did not go"
+use "Casberi/Casberi/Screens/MovePrivate.swift" 'ForEach([1, 8453, 4663].filter { move.link == nil || ClaimLink.name($0) != nil }, id: \.self) { chain in' "a claim link is offered a network it can't be claimed on"
 # the fee fits what is held (the bundler's slow price when its fast one
 # is short), in the preview before the hash and at the send; Max on ETH keeps the fee.
 use "Casberi/Casberi/Model/YourAccountChain.swift" 'let fit = await fitted(op, on: net, ethOut: ethOut, held: held)' "the send no longer fits its fee to the ETH held"
@@ -1639,4 +1676,4 @@ use "Casberi/Casberi/Model/YourAccountChain+Preview.swift" 'let op = await fitte
 use "$SENT" 'if let p, maxLeavesFee(p) { return }' "Max on ETH no longer keeps the fee back"
 echo "  ok   0xBow's relayer: every refusal sorted and said (busy, budget, stale fee, in flight, out of gas, would revert, unreachable)"
 echo "  ok   simplified: the whole menu A–Z, a sentence that takes no touch, a row for every choice, private doors in view, Aztec in its own ink, Pay the gas, Home's places, On its way step by step, the public address's networks"
-echo "  ok   82 mutations"
+echo "  ok   84 mutations"

@@ -45,7 +45,8 @@ extension FeedScreen {
         case TacitAccount.name:
             let tacit = TacitAccount.shared
             guard let r = tacit.reading else { return nil }
-            let farms = (r.farmed ?? []).compactMap { held in
+            // A share in no farm earns nothing, so it lends no rate.
+            let farms = (r.farmed ?? []).filter { $0.loose != true }.compactMap { held in
                 tacit.farms.flatMap { all in
                     all.pools.first { $0.lpAsset == held.lpAsset }.flatMap { TacitFarms.rate($0, in: all) }
                 }

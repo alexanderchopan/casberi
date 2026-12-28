@@ -32,6 +32,7 @@ enum SafeEnclaveKey {
     private static let service = "com.casberi.app.signer.enclave"
     private static let account = "safe-passkey-v1"
     private static let publicKeyDefaultsKey = "signer.enclave.publicKey"
+    private static let enrolmentDefaultsKey = "signer.enclave.enrolment"
 
     /// **False on every simulator.** No simulator run can make this key.
     static var enclaveAvailable: Bool { SecureEnclave.isAvailable }
@@ -55,9 +56,34 @@ enum SafeEnclaveKey {
         ]
         var item: CFTypeRef?
         let status = SecItemCopyMatching(query as CFDictionary, &item)
-        if status == errSecSuccess { return .present }
+        if status == errSecSuccess {
+            // The Keychain keeps the wrapped blob of a key a new face killed,
+            // so its being there is not enough.
+            let made = (item as? [String: Any])?[kSecAttrGeneric as String] as? Data
+            return erased(since: UserDefaults.standard.data(forKey: enrolmentDefaultsKey) ?? made)
+                ? .destroyed : .present
+        }
         if status == errSecItemNotFound { return .destroyed }
         return .present
+    }
+
+    /// The enrolled faces, as an opaque hash behind one byte of iOS's major
+    /// version; nil when they can't be read. No prompt.
+    private static func enrolment() -> Data? {
+        let context = LAContext()
+        guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil),
+              let state = context.domainState.biometry.stateHash else { return nil }
+        let major = ProcessInfo.processInfo.operatingSystemVersion.majorVersion
+        return Data([UInt8(truncatingIfNeeded: major)]) + state
+    }
+
+    /// Whether Face ID was re-enrolled since `made`. Apple says the hash can
+    /// change between major versions with nothing re-enrolled, so hashes from
+    /// two versions are never compared, and not knowing is never "erased":
+    /// that word offers a new key in place of this one.
+    private static func erased(since made: Data?) -> Bool {
+        guard let made, let now = enrolment(), made.first == now.first else { return false }
+        return made != now
     }
 
     static var exists: Bool { publicKey() != nil }
@@ -81,7 +107,11 @@ enum SafeEnclaveKey {
         guard biometryAvailable() else { throw Failure.noBiometry }
         guard presence() == .none else { throw Failure.alreadyExists }
 
-        if let adopted = try adoptStoredKey() { return adopted }
+        if let adopted = try adoptStoredKey() {
+            // A dead one is never handed back as an address to add to a Safe.
+            guard presence() == .present else { throw Failure.alreadyExists }
+            return adopted
+        }
 
         var acError: Unmanaged<CFError>?
         guard let control = SecAccessControlCreateWithFlags(
@@ -99,7 +129,7 @@ enum SafeEnclaveKey {
         let x963 = key.publicKey.x963Representation
         guard x963.count == 65, x963.first == 0x04 else { throw Failure.enclaveRefused }
 
-        let add: [String: Any] = [
+        var add: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: account,
@@ -107,6 +137,8 @@ enum SafeEnclaveKey {
             kSecAttrAccessible as String: kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly,
             kSecAttrSynchronizable as String: false,
         ]
+        // Beside the key, so a reinstall can still tell a dead one.
+        if let made = enrolment() { add[kSecAttrGeneric as String] = made }
         let status = SecItemAdd(add as CFDictionary, nil)
         guard status == errSecSuccess else { throw Failure.keychainRefused(status) }
         return cache(publicKey: [UInt8](x963.dropFirst()))
@@ -143,6 +175,8 @@ enum SafeEnclaveKey {
         } catch {
             throw Failure.signingRefused
         }
+        // It signed, so today's faces are the key's own.
+        if let now = enrolment() { UserDefaults.standard.set(now, forKey: enrolmentDefaultsKey) }
         let raw = [UInt8](signature.rawRepresentation)
         guard raw.count == 64 else { throw Failure.badDigest }
         return (Array(raw[0..<32]), SafeWebAuthn.lowS(Array(raw[32..<64])))
@@ -180,6 +214,7 @@ enum SafeEnclaveKey {
         ]
         SecItemDelete(query as CFDictionary)
         UserDefaults.standard.removeObject(forKey: publicKeyDefaultsKey)
+        UserDefaults.standard.removeObject(forKey: enrolmentDefaultsKey)
         SafeEnclaveSigner.forgetAddresses()
     }
 

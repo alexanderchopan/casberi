@@ -113,12 +113,13 @@ final class ClaimReceived {
         do {
             let chainId = opened.chainId
             async let state = ClaimLinks.read(opened.address, on: chainId)
-            async let dollars = try? ClaimLinks.tokenBalance(opened.address, on: chainId)
+            // Unread, the USDC is not none: a USDC link's gas alone would read as the gift.
+            async let dollars = ClaimLinks.tokenBalance(opened.address, on: chainId)
             let (n, e) = try await state
-            let u = await dollars
+            let u = try await dollars
             guard self.opened == opened else { return }
             nonce = n; eth = e; usdc = u
-            NSLog("claimReceived| read | %@ | nonce %@ | %@", ClaimLink.name(chainId) ?? "-", n, u.map { $0 != "0" ? "USDC" : "ETH" } ?? "ETH")
+            NSLog("claimReceived| read | %@ | nonce %@ | %@", ClaimLink.name(chainId) ?? "-", n, u != "0" ? "USDC" : "ETH")
             guard ClaimLink.depositsOn(chainId), !ClaimLink.spent(nonce: n, eth: e, usdc: u) else { return }
             if let account = YourAccountKey.address { registered = await RoundUpsFirstMove.shared.isRegistered(account) }
             await plan()
@@ -158,8 +159,7 @@ final class ClaimReceived {
         line = nil
         defer { working = nil }
         do {
-            let hash = try await ClaimLinks.sweep(key: pk, address: opened.address, chainId: opened.chainId,
-                                                  token: symbol == "USDC" ? "USDC" : nil, account: account,
+            let hash = try await ClaimLinks.sweep(key: pk, address: opened.address, chainId: opened.chainId, account: account,
                                                   nonce: Int(nonce) ?? 0) { _ in }
             done = true
             // Its arrival lands as your account's own transaction: no row here.
@@ -196,8 +196,12 @@ final class ClaimReceived {
             if dollars, let gas = ClaimLink.tokenDepositGas(eth: eth, maxFee: String(fees.maxFee)), gas.short != "0",
                let pay = FreshAddress.gasToPay(ethHeld: eth, maxFee: String(fees.maxFee)) {
                 line = String(localized: "Paying its gas…")
+                guard let ethPool = network.yieldPool(for: PrivateMove.eth),
+                      let quote = await PrivateMove.relayerFee(ethPool, network: network) else {
+                    throw YourAccountChain.Failure(message: String(localized: "0xBow's relayer did not answer"))
+                }
                 let tx = try await PrivateOnEthereum.send(token: PrivateMove.eth, amount: pay, to: opened.address,
-                                                          reason: String(localized: "Claim into your private account"))
+                                                          reason: String(localized: "Claim into your private account"), gasQuote: quote)
                 NSLog("claimReceived| gas from private ETH | %@ wei | %@", pay, tx)
                 guard try await FreshSigner.landed(tx, on: network) else { throw Stop.notYet }
                 self.eth = try await ClaimLinks.read(opened.address, on: 1).balance
@@ -210,6 +214,7 @@ final class ClaimReceived {
                 guard try await PrivacyEngine.shared.isRegistered().registered else {
                     throw YourAccountChain.Failure(message: String(localized: "Make one private deposit on Ethereum first"))
                 }
+                try await PrivateOnEthereum.checkKeys()
                 return try await PrivacyEngine.shared.prepareYieldDeposit(tokenId: pool.underlying, budget: hexBudget)
             }
             let most = PrivateMoney.decimal(hex: d.maxUnderlyingIn)
@@ -240,7 +245,7 @@ final class ClaimReceived {
             if let context { PrivateActivity.land(hash: hash, title: PrivateMoney.activityTitle(figure: figure, to: nil), chainId: network.chainId, context: context) }
             Task { await PrivateMoneyStore.shared.refresh(force: true) }
             return String(localized: "Claimed into your private account")
-        } catch Stop.notYet {
+        } catch Stop.notYet, ClaimLinks.Failure.unseen {
             line = String(localized: "Sent; Ethereum has not confirmed it yet")
             return nil
         } catch {

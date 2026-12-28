@@ -564,6 +564,13 @@ enum BitrefillBuy {
         return false
     }
 
+    /// Whether an answer to a signed payment says it was not taken. No answer
+    /// (0), a time-out, a conflict, too many requests or a failing server says
+    /// nothing about the payment, which may still settle.
+    static func paymentRefused(status: Int) -> Bool {
+        (400..<500).contains(status) && ![408, 409, 425, 429].contains(status)
+    }
+
     /// Why a 402 or an error answer refused, in Bitrefill's words when it has any.
     static func refusal(_ any: Any?, status: Int) -> String? {
         guard let root = any as? [String: Any] else { return status == 0 ? nil : "Bitrefill refused (\(status))" }

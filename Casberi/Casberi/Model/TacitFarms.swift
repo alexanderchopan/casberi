@@ -40,6 +40,9 @@ enum TacitFarms {
         let lpAsset: String
         let shares: Double
         let pendingTAC: Double
+        /// In no farm (a deposit or a withdrawal that stopped halfway): yours
+        /// to withdraw, and earning nothing. Nil on one read before this was.
+        var loose: Bool? = nil
         var id: String { lpAsset }
     }
 
@@ -61,7 +64,7 @@ enum TacitFarms {
     static func position(_ wire: TacitEngineWire.Farmed.Position) -> Position? {
         guard let shares = TacitEngineWire.number(wire.shares), shares > 0,
               let pending = TacitEngineWire.number(wire.pending) else { return nil }
-        return Position(pair: wire.pair, lpAsset: wire.lpAsset.lowercased(), shares: shares, pendingTAC: pending / unit)
+        return Position(pair: wire.pair, lpAsset: wire.lpAsset.lowercased(), shares: shares, pendingTAC: pending / unit, loose: wire.loose)
     }
 
     /// What one ETH is in TAC, off the TAC/cETH pool; nil without it.
@@ -154,7 +157,7 @@ enum TacitFarms {
         guard let reading else { return [] }
         let ended = !reading.active || reading.endsAt <= now
         guard ended || reading.endsAt.timeIntervalSince(now) <= askAhead else { return [] }
-        return positions.filter { $0.shares > 0 }.map {
+        return positions.filter { $0.shares > 0 && $0.loose != true }.map {
             Ask(lpAsset: $0.lpAsset, pair: name($0.pair), endsAt: reading.endsAt, ended: ended)
         }
     }

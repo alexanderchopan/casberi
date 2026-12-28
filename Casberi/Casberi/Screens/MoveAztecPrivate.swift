@@ -767,10 +767,59 @@ final class AztecMove {
 
     /// An ERC-20 balance on Ethereum, base units, or "0".
     static func balance(of token: String, at owner: String) async -> String {
+        await balanceRead(of: token, at: owner) ?? "0"
+    }
+
+    /// The same, nil when Ethereum did not answer.
+    static func balanceRead(of token: String, at owner: String) async -> String? {
         let data = "0x70a08231" + String(repeating: "0", count: 24) + owner.lowercased().dropFirst(2)
-        guard let answer = try? await YourAccountChain.rpc(YourAccountOp.ethereum, "eth_call", [["to": token, "data": data], "latest"]) as? String
-        else { return "0" }
-        return ShieldBridge.decimal(hex: String(answer.dropFirst(2))) ?? "0"
+        guard let answer = try? await YourAccountChain.rpc(YourAccountOp.ethereum, "eth_call", [["to": token, "data": data], "latest"]) as? String,
+              answer.count > 2 else { return nil }
+        return ShieldBridge.decimal(hex: String(answer.dropFirst(2)))
+    }
+
+    /// Private sends Aztec's node took whose block this phone has not seen.
+    private static var unseen: Set<String> = []
+
+    /// **WRITTEN WHEN AZTEC TAKES IT.** Nothing reads a private send back, and
+    /// iOS may end the engine or Casberi while its block is awaited, so its
+    /// Activity row is landed before that wait. The engine says what it sent.
+    static func sent(_ body: [String: Any]) {
+        guard let tx = body["tx"] as? String, let symbol = body["symbol"] as? String,
+              let list = body["pays"] as? [[String: Any]] else { return }
+        unseen.insert(tx)
+        land(tx, symbol: symbol, pays: list.compactMap { pay in
+            guard let to = pay["to"] as? String, let units = pay["units"] as? String else { return nil }
+            return (to: to, units: units)
+        })
+    }
+
+    /// One private send's Activity row, once whoever asks.
+    private static func land(_ tx: String, symbol: String, pays: [(to: String, units: String)]) {
+        guard !tx.isEmpty, let first = pays.first, let context = SharedStore.live?.mainContext else { return }
+        let total = pays.reduce(Decimal(0)) { $0 + (Decimal(string: $1.units) ?? 0) }
+        let figure = PrivateMoney.figure(NSDecimalNumber(decimal: total).stringValue,
+                                         decimals: AztecAccountStore.decimals(symbol), symbol: symbol)
+        let who = pays.count > 1 ? String(localized: "\(pays.count) people")
+            : AddressBook.shared.entry(for: first.to)?.name ?? AddressTail.short(first.to)
+        PrivateActivity.landAztec(hash: tx, title: PrivateMoney.activityTitle(figure: figure, to: who, on: "Aztec"), context: context)
+    }
+
+    /// A send failed after Aztec took it: its row goes only if Aztec says
+    /// nothing in it stands. Asked two minutes on, since a node that has not
+    /// heard of a transaction yet says the same as one that dropped it.
+    private static func askUnseen() {
+        let taken = unseen
+        unseen = []
+        guard !taken.isEmpty else { return }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(120))
+            for tx in taken {
+                guard let answer = try? await AztecEngine.shared.call("txGone", [tx]) as? [String: Any], answer["gone"] as? Bool == true,
+                      let context = SharedStore.live?.mainContext else { continue }
+                PrivateActivity.drop(ref: PrivateMoney.activityPrefix + tx.lowercased(), in: context)
+            }
+        }
     }
 
     /// The move, as the sentence says it.
@@ -779,6 +828,9 @@ final class AztecMove {
         // One send at a time: the engine proves one, and its words name no
         // send. A move-in is signed on Ethereum and may go meanwhile.
         guard mode != .send || !anotherIsGoing else { stage = .failed(String(localized: "A send is still on its way")); return }
+        // Left mid-flight, it goes on for the time iOS gives.
+        let keeps = MoveKeepsGoing("Aztec")
+        defer { keeps.end() }
         let steps = PrivateSendSteps.shared
         // Last send's rows go; this send's start at its own tap.
         steps.forget(.move)
@@ -859,29 +911,29 @@ final class AztecMove {
                     }
                     // One transaction, every payment in it.
                     let out: [String: Any]?
-                    if every.count > 1 {
-                        let list = every.map { ["to": $0.to.lowercased(), "units": $0.units] }
-                        guard let json = try? JSONSerialization.data(withJSONObject: list), let text = String(data: json, encoding: .utf8) else {
-                            throw AztecGas.Failure(message: String(localized: "This move could not be written"))
+                    do {
+                        if every.count > 1 {
+                            let list = every.map { ["to": $0.to.lowercased(), "units": $0.units] }
+                            guard let json = try? JSONSerialization.data(withJSONObject: list), let text = String(data: json, encoding: .utf8) else {
+                                throw AztecGas.Failure(message: String(localized: "This move could not be written"))
+                            }
+                            out = try await AztecEngine.shared.call("sendPrivatelyMany", [symbol, text, AztecGas.unminted]) as? [String: Any]
+                        } else {
+                            out = try await AztecEngine.shared.call("sendPrivately", [symbol, recipient.lowercased(), units, AztecGas.unminted]) as? [String: Any]
                         }
-                        out = try await AztecEngine.shared.call("sendPrivatelyMany", [symbol, text, AztecGas.unminted]) as? [String: Any]
-                    } else {
-                        out = try await AztecEngine.shared.call("sendPrivately", [symbol, recipient.lowercased(), units, AztecGas.unminted]) as? [String: Any]
+                    } catch {
+                        Self.askUnseen()
+                        throw error
                     }
+                    let tx = out?["tx"] as? String ?? ""
+                    Self.unseen.remove(tx)
+                    Self.land(tx, symbol: symbol, pays: every)
                     AztecGas.spent(by: out)
                     // The engine says "done" itself; a send it handed back
                     // without the word is done all the same.
-                    steps.finishAway()
+                    steps.finish(from: .aztec)
                     paidInTheOpen = (out?["paid"] as? String) == "own"
                     AztecPaid.record(every.map(\.to))
-                    // Its Activity row, now: nothing reads it back.
-                    if let tx = out?["tx"] as? String, !tx.isEmpty, let context = SharedStore.live?.mainContext {
-                        let total = every.reduce(Decimal(0)) { $0 + (Decimal(string: $1.units) ?? 0) }
-                        let figure = PrivateMoney.figure(NSDecimalNumber(decimal: total).stringValue, decimals: decimals, symbol: symbol)
-                        let who = every.count > 1 ? String(localized: "\(every.count) people")
-                            : AddressBook.shared.entry(for: recipient)?.name ?? AddressTail.short(recipient)
-                        PrivateActivity.landAztec(hash: tx, title: PrivateMoney.activityTitle(figure: figure, to: who, on: "Aztec"), context: context)
-                    }
                     stage = .done(out?["tx"] as? String ?? "")
                 } else if toEthereum {
                     steps.begin(.move, plan: .send(.ethereum))

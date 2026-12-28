@@ -99,11 +99,21 @@ use "$WIRE" 'static var served: Set<Int> { PrivateMainnet.on ? testnets.union([1
 use "$BUNDLE" "engineNet" "the shipped bundle has no network door — rebuild with tools/privacy-pools-engine/build.mjs"
 use "$BUNDLE" "11155111" "the shipped bundle has no network guard — rebuild"
 use "$BUNDLE" "prepareYieldDeposit" "the shipped bundle cannot deposit into a yield pool — rebuild"
+# No deposit under keys the keystore does not hold: it could be neither sent
+# nor taken back. Every way in asks, after the account opens.
+ONETH="Casberi/Casberi/Model/PrivateOnEthereum.swift"
+[[ $(grep -c 'try await checkKeys()' "$ONETH") -eq 3 && $(grep -c 'try await PrivateOnEthereum.checkKeys()' Casberi/Casberi/Model/FreshReceive.swift) -eq 2 ]] \
+    || { echo "✗ a deposit is made without asking whose keys are registered"; exit 1; }
+use "$ONETH" 'guard let same = PrivacyEngineWire.registered(answer, is: key) else { return }' "the registered keys are not compared with the open account's"
 # Balance to balance on a yield pool: the transfer moves SHARES,
 # sized from the token's amount at today's rate, to the recipient the
 # keystore names — never secrets the app would have to deliver.
 use "$ENGJS" "value = (await y.deposit.sharesForUnderlying(value)) + 1n;" "a transfer on a yield pool is not sized in shares"
 use "$ENGJS" "const r = await s.prepareTransfer({ inputCommitments: inputsFor(token, value), amount: hex(value), tokenId: token," "a transfer spends notes of another token than it moves"
+# Its fee is the one the relayer's note is paid, in the wire's hex: the relayer
+# writes a decimal string, read as hex it was a fee no rule let through.
+use "$ENGJS" "feeAmount: option.selectedQuote.quote.feeCommitment.feeAmount }, (k, v) => (typeof v === 'bigint' || k === 'feeAmount' ? hex(v) : v)" "a transfer's fee is not the one paid, or crosses as a decimal string"
+use "$BUNDLE" '==="feeAmount"?' "the shipped bundle hands a transfer's fee over as a decimal string — rebuild"
 ! grep -q "allowOutOfBandFallback" "$ENGJS" || { echo "✗ the engine opts into out-of-band transfers"; exit 1; }
 # The review of 2026-10-26, finding 8: a prepared handle belongs to its
 # account (open wipes nothing; relay spends through the handle's own
@@ -228,6 +238,11 @@ check(openJSON.contains(#""chainId":11155111"#) && openJSON.contains(#""withdraw
 check(Set(W.Method.allCases.map(\.rawValue)) == ["info", "open", "close", "isRegistered", "prepareRegister", "prepareDeposit", "discover", "check", "prepareTransfer", "prepareWithdraw", "bench", "labelHash", "relay", "prepareRagequit", "prepareYieldDeposit", "prepareBridgedYieldDeposit", "verifyHoldings", "release", "quoteSwap", "prepareSwap", "yieldEarned"],
       "the methods are the page's")
 // A relayed send's receipt (0xBow website-v2 #125): reverted is false, never nil.
+// A deposit's keys against the ones the keystore holds for its owner.
+let vk = "0x593263983a4426a9f98ab5cb1012c17ef2224e29148b524876de8be25eb8b677"
+check(W.registered(vk.uppercased().replacingOccurrences(of: "0X", with: "0x"), is: vk) == true, "an account's own keys read as another's")
+check(W.registered("0xa2d9f771e4da23e76ed7a475f9556f53b74a624cdb8e98b5c6187d08d9a89222", is: vk) == false, "another root's keys read as this one's")
+check(W.registered(nil, is: vk) == nil && W.registered("0x", is: vk) == nil && W.registered("0x" + String(repeating: "0", count: 64), is: vk) == nil, "no answer, or no key, reads as another's")
 check(W.relayOutcome(receipt: ["status": "0x1"]) == true, "a mined send went")
 check(W.relayOutcome(receipt: ["status": "0x0"]) == false, "a mined revert is a revert")
 check(W.relayOutcome(receipt: NSNull()) == nil && W.relayOutcome(receipt: nil) == nil, "not mined yet is unknown, never a revert")

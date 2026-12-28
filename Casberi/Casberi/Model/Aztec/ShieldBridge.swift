@@ -162,7 +162,7 @@ extension ShieldBridge {
         guard YourAccountKey.address != nil else { throw Failure(message: String(localized: "There is no account on this iPhone")) }
         // The co-signer's balance, allowance, ETH and the gas price, read
         // while Shield answers and the co-signer signs in.
-        async let heldRead = AztecMove.balance(of: asset.ethToken, at: coSigner)
+        async let heldRead = AztecMove.balanceRead(of: asset.ethToken, at: coSigner)
         async let allowedRead = allowance(of: asset.ethToken, owner: coSigner, spender: asset.portal)
         async let gasRead = ethAndPrice(coSigner)
         guard let standing = await eligibility(coSigner), standing.eligible else {
@@ -180,8 +180,12 @@ extension ShieldBridge {
         }
         let approve = "0x095ea7b3" + portalWord + amount
         let net = YourAccountOp.ethereum
-        // What the co-signer lacks, from your account, in one operation.
-        let held = Decimal(string: await heldRead) ?? 0
+        // What the co-signer lacks, from your account, in one operation. A
+        // balance that was not read is not zero: it would be sent the whole
+        // amount a second time.
+        guard let heldUnits = await heldRead, let held = Decimal(string: heldUnits) else {
+            throw Failure(message: String(localized: "Ethereum did not answer"))
+        }
         let wanted = Decimal(string: units) ?? 0
         let allowed = Decimal(string: await allowedRead) ?? 0
         let ethNeeded = shortOfGas(try await gasRead, units: (allowed < wanted ? 70_000 : 0) + 260_000)
@@ -250,7 +254,7 @@ extension ShieldBridge {
         // What the key holds, lets the portal take, its ETH and today's gas
         // price are read while Shield answers and signs in: none needs
         // another's answer, and the sign-in is the slow part.
-        async let heldRead = AztecMove.balance(of: asset.ethToken, at: key)
+        async let heldRead = AztecMove.balanceRead(of: asset.ethToken, at: key)
         async let allowedRead = allowance(of: asset.ethToken, owner: key, spender: asset.portal)
         async let gasRead = ethAndPrice(key)
         guard let standing = await eligibility(key), standing.eligible, !standing.sanctioned else {
@@ -268,7 +272,10 @@ extension ShieldBridge {
         }
         let approve = "0x095ea7b3" + portalWord + amount
         let net = YourAccountOp.ethereum
-        let held = Decimal(string: await heldRead) ?? 0
+        // Not read is not zero, as the co-signer's.
+        guard let heldUnits = await heldRead, let held = Decimal(string: heldUnits) else {
+            throw Failure(message: String(localized: "Ethereum did not answer"))
+        }
         let wanted = Decimal(string: units) ?? 0
         let allowed = Decimal(string: await allowedRead) ?? 0
         let ethNeeded = shortOfGas(try await gasRead, units: Decimal((allowed < wanted ? ShieldKey.approveGas : 0) + ShieldKey.depositGas))
@@ -388,6 +395,24 @@ extension ShieldBridge {
         throw Failure(message: String(localized: "Sent; Aztec will see it once Ethereum shows it"))
     }
 
+    /// Whether `d`'s claim already landed, asked of Aztec; it is then arrived.
+    @MainActor
+    private static func foundClaimed(_ d: AztecAccountStore.ShieldDeposit) async -> Bool {
+        guard let spent = try? await AztecEngine.shared.call("shieldClaimed", [d.symbol, String(d.nonce), d.messageHash]) as? [String: Any],
+              spent["claimed"] as? Bool == true else { return false }
+        NSLog("aztecEngine| shield | already claimed | %@", d.transaction)
+        AztecAccountStore.shared.markShieldClaimed(d.nonce)
+        land(d, at: d.at)
+        return true
+    }
+
+    /// Every waiting deposit whose claim already landed, asked by a reading
+    /// that sees the balance risen before it calls that a payment.
+    @MainActor
+    static func findClaimed() async {
+        for d in AztecAccountStore.shared.snapshot.shield ?? [] where !d.claimed { _ = await foundClaimed(d) }
+    }
+
     /// Claims every Shield deposit Aztec has carried, privately, to your account.
     /// Asked only through `AztecArrivals.settle()`: one pass at a time.
     @MainActor
@@ -400,19 +425,13 @@ extension ShieldBridge {
             // that landed while Casberi was put away never answered, so the
             // deposit stayed "On its way" and every later claim failed. The
             // chain is asked first; unread, the claim is tried as before.
-            if let spent = try? await AztecEngine.shared.call("shieldClaimed", [d.symbol, String(d.nonce), d.messageHash]) as? [String: Any],
-               spent["claimed"] as? Bool == true {
-                NSLog("aztecEngine| shield | already claimed | %@", d.transaction)
-                AztecAccountStore.shared.markShieldClaimed(d.nonce)
-                land(d, at: d.at)
+            if await foundClaimed(d) {
                 await AztecAccountStore.shared.refresh()
                 continue
             }
             do {
                 // The claim mints a waiting gas deposit and pays from it.
                 let out = try await AztecEngine.shared.call("shieldClaim", [d.symbol, d.amountUnits, String(d.nonce), d.leafIndex, AztecGas.unminted]) as? [String: Any]
-                // Your own money coming in, not a payment to you.
-                AztecAccountStore.shared.expect(symbol: d.symbol, units: d.amountUnits)
                 AztecGas.spent(by: out)
                 AztecAccountStore.shared.markShieldClaimed(d.nonce)
                 // Told when you are away from Casberi.
@@ -656,6 +675,11 @@ extension ShieldBridge {
         guard let network = PrivacyNetwork.forChain(FreshTx.railgunChain), let ethPool = network.yieldPool(for: PrivateMove.eth) else {
             throw Failure(message: String(localized: "Ethereum did not answer"))
         }
+        // One already sent is waited for, not paid for again; half an hour
+        // unseen, it is sent anew (the portal pays an exit once).
+        if let last = claimSent[exit.transaction], Date().timeIntervalSince(last.at) < 1800 {
+            return try await claimLanded(exit, hash: last.hash, on: network, seconds: 60)
+        }
         let sender = try await RailgunPocket.senderAddress()
         let fees = try await PrivateRPC.fees(network)
         let estimate = Int(try await PrivateRPC.decimal(network, "eth_estimateGas",
@@ -674,7 +698,8 @@ extension ShieldBridge {
                 throw Failure(message: String(localized: "Not enough private ETH to claim it unlinked"))
             }
             let tx = try await PrivateOnEthereum.send(token: PrivateMove.eth, amount: PrivateMoney.plain(short), to: sender.address,
-                                                      reason: String(localized: "Claim \(exit.symbol) moved out of Aztec"))
+                                                      reason: String(localized: "Claim \(exit.symbol) moved out of Aztec"),
+                                                      gasQuote: PrivateMoney.plain(fee))
             privateLog("aztecClaim| gas | %@ | %@ wei | %@", YourAccount.short(sender.address), PrivateMoney.plain(short), tx)
             guard try await FreshSigner.landed(tx, on: network) else {
                 throw Failure(message: String(localized: "Its gas is on its way: claim again in a minute"))
@@ -686,13 +711,31 @@ extension ShieldBridge {
             // Sent: the next one takes a new address, whatever this one does.
             RailgunPocket.senderUsed(sender)
         }
-        privateLog("aztecClaim| claimed | %@ | from %@ to %@", hash, YourAccount.short(sender.address), YourAccount.short(exit.recipient))
-        AztecAccountStore.shared.markExitWithdrawn(exit.transaction, withdrawal: hash)
+        privateLog("aztecClaim| sent | %@ | from %@ to %@", hash, YourAccount.short(sender.address), YourAccount.short(exit.recipient))
+        claimSent[exit.transaction] = (hash: hash, at: .now)
         // What is left of its gas goes back once the claim has landed, never
         // while it is pending (the sweep sends from the same address).
         Task.detached {
             guard (try? await FreshSigner.landed(hash, on: network, seconds: 600)) == true else { return }
             await RailgunPocket.sweepLeftovers()
         }
+        try await claimLanded(exit, hash: hash, on: network, seconds: 240)
+    }
+
+    /// The claims sent since launch, by exit.
+    @MainActor private static var claimSent: [String: (hash: String, at: Date)] = [:]
+
+    /// Claimed is said once Ethereum has it, never when it is sent: a claim no
+    /// block takes would leave its exit nowhere to claim it from. Unseen, the
+    /// row stays, and `state(of:)` finds it once it lands.
+    @MainActor
+    private static func claimLanded(_ exit: AztecAccountStore.ShieldExit, hash: String, on network: PrivacyNetwork, seconds: Int) async throws {
+        do {
+            guard try await FreshSigner.landed(hash, on: network, seconds: seconds) else { return }
+        } catch FreshSigner.Failure.reverted {
+            claimSent[exit.transaction] = nil
+            throw Failure(message: String(localized: "It failed on Ethereum"))
+        }
+        AztecAccountStore.shared.markExitWithdrawn(exit.transaction, withdrawal: hash)
     }
 }

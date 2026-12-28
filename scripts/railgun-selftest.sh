@@ -394,7 +394,9 @@ use "tools/railgun-engine/src/engine.js" "const REFUSED_FOR = 7 * 86400 * 1000;"
 [[ $(grep -c "const selected = pickBroadcaster(feeToken" tools/railgun-engine/src/engine.js) -eq 3 ]] && echo "  ✓ every broadcast picks past a refusal" || { echo "  ✗ a broadcast picks a broadcaster that refused"; fail=1; }
 use "Casberi/Casberi/Screens/MoveRailgunPrivate.swift" '"BroadcastRefused"' "a refusal says nothing was sent"
 use "Casberi/Casberi/Model/FreshSigner.swift" "if to.lowercased() == FreshTx.railgunRelayAdapt {" "a Railgun relay is run before it is signed"
-use "Casberi/Casberi/Model/FreshSigner.swift" "let fits = (held - carried) / UInt64(gas)" "a new address's fee fits what it holds"
+use "Casberi/Casberi/Model/FreshSigner.swift" "if let fits = FreshAddress.feeThatFits(held: held, carried: PrivateMoney.decimal(hex: value), gas: gas), fits < maxFee {" "a new address's fee fits what it holds"
+use "Casberi/Casberi/Model/FreshSigner.swift" "maxFee = fits" "and comes down to it"
+use "Casberi/Casberi/Screens/MoveRailgunPrivate.swift" 'if Self.mayLand(error) { RailgunHoldings.shared.afterMove() }' "a send that may still land reads the balance it says to check"
 use "Casberi/Casberi/Model/FreshSigner.swift" "guard fits >= max(price, tip) else {" "and under the price now it is not sent"
 [[ $(grep -c "try await Self.mined(hash)" Casberi/Casberi/Screens/MoveRailgunPrivate.swift) -ge 6 ]] && echo "  ✓ every Railgun send waits for its block before it is done" || { echo "  ✗ a Railgun send is called done when handed over"; fail=1; }
 use "Casberi/Casberi/Screens/MoveRailgunPrivate.swift" 'guard try await FreshSigner.landed(hash, on: network) else { throw RailgunPocket.Failure.notMined }' "four minutes with no block is said, never as done"

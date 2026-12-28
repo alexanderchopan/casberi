@@ -63,9 +63,13 @@ extension SpendTopUp {
     static func arrived(cost: String, account: String) async -> Bool {
         let base = Op.base, usdc = Op.dollar(on: base).contract?.lowercased()
         let until = Date().addingTimeInterval(15 * 60)
-        while !Task.isCancelled, Date() < until {
+        while !Task.isCancelled {
+            // Read once more past the end: a phone that slept through the
+            // wait comes back with the time gone and the dollars there.
+            let last = Date() >= until
             let held = await YourAccountTokens.held(account, on: base)
             if let have = held.first(where: { $0.token.contract?.lowercased() == usdc }), Op.atMost(cost, have.units) { return true }
+            if last { return false }
             try? await Task.sleep(for: .seconds(5))
         }
         return false

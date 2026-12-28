@@ -51,6 +51,7 @@ enum PrivateOnEthereum {
         guard PrivateMainnet.on else { throw PrivacyNetwork.Refusal.notServed(network.chainId) }
         // Any open replaces the engine's account: a warm one is gone.
         warm = nil
+        openedKey = nil
         guard let owner else { throw Failure.noAccount }
         if let reason { try await PrivateRootKey.unlock(reason: reason) }
         guard var root = PrivateRootKey.root(id) else { throw Failure.noRoot }
@@ -58,8 +59,30 @@ enum PrivateOnEthereum {
         guard let derived = PrivateRoot.derive(root, .poolSeed) else { throw Failure.curve }
         var seed = Data(derived)
         defer { seed.resetBytes(in: 0..<seed.count) }
-        _ = try await PrivacyEngine.shared.open(seed: seed, owner: owner, network: network)
+        openedKey = try await PrivacyEngine.shared.open(seed: seed, owner: owner, network: network).viewingPublicKey
         return owner
+    }
+
+    /// The viewing key of the account the engine has open, and those the
+    /// keystore was seen to hold for their owner.
+    private static var openedKey: String?
+    private static var keysThere: Set<String> = []
+
+    /// **NO DEPOSIT UNDER KEYS THE KEYSTORE DOES NOT HOLD.** It says an
+    /// account is registered, never by which root, and a new phone can make a
+    /// root before iCloud Keychain brings the one that registered. A note made
+    /// under the new one could be neither sent nor taken back. Called in
+    /// `exclusive` after `open`; an answer nobody could read stops nothing.
+    static func checkKeys() async throws {
+        guard let key = openedKey, let owner, !keysThere.contains(owner + key),
+              let data = PrivateMoney.viewingKeyCall(owner: owner) else { return }
+        let answer = try? await PrivateRPC.call(network, "eth_call", [["to": network.keystore, "data": data], "latest"]) as? String
+        guard let same = PrivacyEngineWire.registered(answer, is: key) else { return }
+        guard same else {
+            privateLog("privateEthereum| registered with another root's keys | nothing deposited")
+            throw YourAccountChain.Failure(message: String(localized: "Key not here yet. It comes with iCloud Keychain"))
+        }
+        keysThere.insert(owner + key)
     }
 
     /// The pool's terms for a token (`Entrypoint.assets` on the share):
@@ -130,6 +153,7 @@ enum PrivateOnEthereum {
         // registration read and the deposit proved together.
         let (owner, calls, d) = try await PrivacyEngine.exclusive {
             let owner = try await open(account, reason: nil)
+            try await checkKeys()
             let engine = PrivacyEngine.shared
             var calls: [(to: String, data: String, value: String)] = []
             if try await !engine.isRegistered().registered {
@@ -192,8 +216,11 @@ enum PrivateOnEthereum {
     /// Asks for the device owner first. Returns the relayer's transaction
     /// hash. The whole of it runs alone through the engine (finding 8): no
     /// other flow can open another account between the proof and the relay.
+    /// `gasQuote`: this send is another move's gas, and this is the relayer's
+    /// fee (in wei) that move was priced on (`RelayFeeRule.holdsGas`).
     static func send(token: String, amount: String, to: String, balanceToBalance: Bool = false,
                      reason: String = String(localized: "Send from Privacy Pools"),
+                     gasQuote: String? = nil,
                      announce: Bool = false,
                      upTo: Bool = false,
                      parts: Int = 1,
@@ -210,14 +237,14 @@ enum PrivateOnEthereum {
         let started = Int(Date().timeIntervalSince1970)
         guard announce else {
             let tx = try await relayedSend(account: account, token: token, hex: hex, to: to,
-                                           balanceToBalance: balanceToBalance, reason: reason, amount: amount, upTo: upTo, parts: parts, recount: recount, step: step)
+                                           balanceToBalance: balanceToBalance, reason: reason, gasQuote: gasQuote, amount: amount, upTo: upTo, parts: parts, recount: recount, step: step)
             settle(account: account, to: to, tx: tx, reverted: reverted)
             return tx
         }
         let handed = Handed()
         do {
             let tx = try await relayedSend(account: account, token: token, hex: hex, to: to,
-                                           balanceToBalance: balanceToBalance, reason: reason, amount: amount, upTo: upTo, parts: parts, recount: recount) { s in
+                                           balanceToBalance: balanceToBalance, reason: reason, gasQuote: gasQuote, amount: amount, upTo: upTo, parts: parts, recount: recount) { s in
                 if case .sending = s { await handed.mark() }
                 await step?(s)
             }
@@ -344,25 +371,29 @@ enum PrivateOnEthereum {
     }
 
     /// Whether a send that threw surely left nothing: never handed over, or
-    /// refused in words. A send already in flight may be this very one.
+    /// refused in words. A send already in flight, or one Ethereum would now
+    /// revert, may be a second copy of this very one: a relay whose answer
+    /// was lost is asked again on another circuit.
     static func nothingWent(_ error: Error, handed: Bool) -> Bool {
         if case Failure.partly = error { return false }
         guard handed else { return true }
+        // The fee's own refusal (`relayedSend`): it comes before a relay, and
+        // only after the relays before it were refused.
+        if error is YourAccountChain.Failure { return true }
         guard let f = error as? PrivacyEngineWire.Failure, let kind = RelayerRefusal.kind(f.message) else { return false }
-        return kind != .inFlight
+        return !kind.answersACopy
     }
 
-    /// A hex amount of base units, as a Double: for bounds, never for sums.
-    static func units(_ hex: String) -> Double {
-        hex.lowercased().replacingOccurrences(of: "0x", with: "").reduce(0.0) { acc, c in
-            acc * 16 + Double(c.hexDigitValue ?? 0)
-        }
-    }
+    /// An amount of base units, as a Double: for bounds, never for sums.
+    static func units(_ amount: String) -> Double { RelayFeeRule.units(amount) }
 
     private static func relayedSend(account: String, token: String, hex: String, to: String,
-                                    balanceToBalance: Bool, reason: String, amount: String, upTo: Bool, parts: Int = 1, recount: (@MainActor () -> Int)? = nil,
+                                    balanceToBalance: Bool, reason: String, gasQuote: String? = nil, amount: String, upTo: Bool, parts: Int = 1, recount: (@MainActor () -> Int)? = nil,
                                     step: (@Sendable (SendStep) async -> Void)?) async throws -> String {
-        try await PrivacyEngine.exclusive {
+        // Read before anything is asked for: no price from the node, no send.
+        let maxFee = try await gasQuote == nil ? 0 : Double(PrivateRPC.fees(network).maxFee)
+        let gasLeg = gasQuote.map { (quoted: Double($0) ?? 0, maxFee: maxFee) }
+        return try await PrivacyEngine.exclusive {
             await step?(.opening)
             let engine = PrivacyEngine.shared
             if let w = warm, w.id == account, Date().timeIntervalSince(w.at) < warmFor, engine.running {
@@ -414,8 +445,9 @@ enum PrivateOnEthereum {
                 let first = firstFee ?? fee
                 firstFee = first
                 guard let pool = network.yieldPool(for: token),
-                      RelayFeeRule.holds(fee: fee, first: first, amount: Self.units(hex),
-                                         tokenDecimals: pool.underlyingDecimals, shareDecimals: pool.shareDecimals) else {
+                      gasLeg.map({ RelayFeeRule.holdsGas(fee: fee, first: first, quoted: $0.quoted, maxFee: $0.maxFee) })
+                        ?? RelayFeeRule.holds(fee: fee, first: first, amount: Self.units(hex),
+                                              tokenDecimals: pool.underlyingDecimals, shareDecimals: pool.shareDecimals) else {
                     throw YourAccountChain.Failure(message: String(localized: "Relayer fee far above quote. Nothing sent. Try later."))
                 }
                 do {
@@ -600,6 +632,7 @@ enum PrivateOnEthereum {
             guard try await engine.isRegistered().registered else {
                 throw YourAccountChain.Failure(message: String(localized: "Make one private deposit on Ethereum first"))
             }
+            try await checkKeys()
             return try await sized { try await engine.prepareBridgedYieldDeposit(tokenId: asset == .eth ? PrivateMove.eth : pool.underlying, budget: hex) }
         }
         guard d.tx.to.lowercased() == pool.router.lowercased(), d.share.lowercased() == pool.share.lowercased(),
@@ -651,6 +684,7 @@ enum PrivateOnEthereum {
         // from another root cannot open between this open and this proof.
         let (calls, d) = try await PrivacyEngine.exclusive {
             _ = try await open(account, reason: nil)
+            try await checkKeys()
             let engine = PrivacyEngine.shared
             var calls: [(to: String, data: String, value: String)] = []
             if try await !engine.isRegistered().registered {

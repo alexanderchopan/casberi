@@ -98,6 +98,10 @@ check(F.asks([mine], in: soon, now: now).count == 1 && F.asks([mine], in: soon, 
 check(F.asks([mine], in: far, now: now).isEmpty, "a farm ending in twenty days is said")
 check(F.asks([mine], in: ended, now: now).first?.ended == true, "an ended farm you are in is not said")
 check(F.asks([], in: ended, now: now).isEmpty, "a farm you are not in is said")
+// A share in no farm: read, to be withdrawn, and never said to stop earning.
+let loose = F.position(.init(pair: "TAC/cETH", lpAsset: "0x17C5", shares: "0x10", pending: "0x0", loose: true))
+check(loose?.shares == 16 && loose?.loose == true, "a share in no farm is not read, or not told from a bonded one")
+check(F.asks([loose].compactMap { $0 }, in: ended, now: now).isEmpty, "a share in no farm is said to stop earning")
 
 if failures > 0 { print("\(failures) assertion(s) failed"); exit(1) }
 print("  ok   the wire, ETH in TAC, every rate, a position's worth, and the words")
@@ -126,4 +130,28 @@ mutate "wTAC is folded into TAC"             's/\["TAC", "cTAC"\]/["TAC", "cTAC"
 mutate "Needs you speaks a month ahead"        's/static let askAhead: TimeInterval = 7 \* 86_400/static let askAhead: TimeInterval = 30 * 86_400/'
 mutate "the fee is taken off every coin"       's/\$0\.coin == coin \? gross - \$0\.amount : gross/gross - \$0.amount/'
 mutate "cETH's side is not priced"           's/else if pool\.a == "cETH" \{ side = ethInTAC\.map \{ pool\.reserveA \* \$0 \} \}//'
-print "✓ tacit farms: rates from Tacit's own pools, positions, what a farm pays back, a withdrawal's figures, Needs you (9 mutations)"
+mutate "a share in no farm reads as bonded"    's/, loose: wire\.loose\)/)/'
+mutate "a share in no farm is said to stop earning" 's/ && \$0\.loose != true//'
+
+# Wiring: each is silent on screen, and each is money. Tokens released and not
+# taken out were said to be out; a deposit not seen in the farm was said to be
+# in it; and "Try again" over one that is in Tacit deposited a second time.
+OUT="$M/TacitFarmOut.swift" JOIN="$M/TacitFarmJoin.swift" SHEET=Casberi/Casberi/Screens/TacitFarmJoinSheet.swift
+still_in() { grep -q 'if toTakeOut == lpAsset { throw TacitEngineWire.Failure(name: "TakeOut"' "$1" && grep -q 'if released.position { toTakeOut = lpAsset }' "$1"; }
+not_seen() { grep -A2 'case .away:' "$1" | grep -q 'steps.unseen(' && grep -q 'if landed { step = .away; return }' "$1"; }
+no_second() { awk '/case .failed where join.unbonded:/{a=NR} /case .failed:/{b=NR} END{exit (a&&b&&a<b)?0:1}' "$1"; }
+still_in "$OUT" || fail "tokens released and not taken out are said to be out"
+not_seen "$JOIN" || fail "a deposit not seen in the farm is said to be in it, or to have failed"
+no_second "$SHEET" || fail "a deposit that is in Tacit can be made again"
+drift() {
+  local why="$1" check="$2" src="$3" expr="$4"
+  cp "$src" "$work/d.swift"; perl -0pi -e "$expr" "$work/d.swift"
+  cmp -s "$src" "$work/d.swift" && fail "mutation matched nothing: $why"
+  "$check" "$work/d.swift" && fail "mutation SURVIVED — $why"
+  print "  ok   catches  $why"
+}
+drift "tokens still in Tacit said to be out" still_in "$OUT" 's/if toTakeOut == lpAsset \{ throw/if false { throw/'
+drift "a deposit nobody saw is in the farm"  not_seen "$JOIN" 's/steps\.unseen\([^\n]*/steps.finish(from: .tacitJoin)/'
+drift "a landed deposit is said to fail"     not_seen "$JOIN" 's/if landed \{ step = \.away; return \}//'
+drift "a second deposit is offered"          no_second "$SHEET" 's/case \.failed where join\.unbonded:/case .failed where false:/'
+print "✓ tacit farms: rates from Tacit's own pools, positions, what a farm pays back, a withdrawal's figures, Needs you, and what is in no farm (15 mutations)"

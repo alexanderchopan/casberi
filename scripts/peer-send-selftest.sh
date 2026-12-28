@@ -59,6 +59,22 @@ check(PeerSend.stage(state: "delivered") == .paid, "delivered is paid")
 check(PeerSend.stage(state: "returned") == .cancelled, "returned is cancelled")
 check(PeerApp.allCases.map(\.name) == PeerApp.allCases.map(\.name).sorted(), "the apps are A–Z")
 
+// Which of Peer's listed sales a send became, newest first.
+let went = Date(timeIntervalSince1970: 1_800_000_000)
+func l(_ id: String, _ total: String, _ after: Double) -> PeerSend.Listed { .init(id: id, total: total, updatedAt: 1_800_000_000 + after) }
+let new = l("e_9", "20000000", 5), other = l("e_8", "7000000", 3), old = l("e_2", "20000000", -86_400)
+func became(_ listed: [PeerSend.Listed], _ before: [String]?, _ held: Set<String> = []) -> String? {
+    PeerSend.became(listed, units: 20_000_000, at: went, before: before, held: held)
+}
+check(became([new, old], ["e_2"]) == "e_9", "the sale that was not there before is the send's")
+check(became([old], ["e_2"]) == nil, "not listed yet: nothing is taken")
+check(became([old], nil) == nil, "Peer's list unread before it went: an old sale is not this one")
+check(became([new, other, old], nil) == "e_9", "unread before: the one of its amount that is new")
+check(became([new], nil, ["e_9"]) == nil && became([new], [], ["e_9"]) == nil, "never one another send holds")
+check(became([l("e_10", "20000000", 9), new], ["e_2"]) == "e_9", "of two new ones the oldest: sends are matched oldest first")
+check(became([l("e_9", "20000000", 60), other], ["e_2"]) == "e_9", "a new one of its amount before a new one of another")
+check(became([other, old], ["e_2"]) == "e_8", "new, whatever Peer says its amount is now")
+
 // Peer's real calls for $1 to @venmo, built by the bundle on 2026-12-01.
 let approveData = "0x095ea7b3000000000000000000000000777777779d229cdf3110e9de47943791c26300ef00000000000000000000000000000000000000000000000000000000000f4240706565722d636173682c62635f6e626e36716b6e69150080218021802180218021802180218021"
 let usdc = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913", escrow = "0x777777779d229cdF3110e9de47943791c26300Ef"
@@ -108,6 +124,10 @@ mutate "any spender let through the approve" 's/return spender == escrow && amou
 mutate "the deposit's amount goes unread" 's/return amount == units\n/return true\n/'
 mutate "cancel takes any deposit id" 's/guard let wanted = UInt64\(id\) else \{ return true \}/return true/'
 mutate "ETH let into the deposit" 's/approve\.value == "0", deposit\.value == "0",/approve.value == "0",/'
+mutate "an old sale taken for this one" 's/same\.last \{ .* \}\?\.id/same.last?.id/'
+mutate "a sale another send holds is taken" 's/!held\.contains\(\$0\.id\) && //'
+mutate "the sales before it are not left out" 's/ && !\(before \?\? \[\]\)\.contains\(\$0\.id\)//'
+mutate "another amount taken for this one" 's/same\.last \?\? free\.last/free.last/'
 mutate "matched read as paid" 's/case "delivered": \.paid/case "delivered", "matched": .paid/'
 
 # The engine holds no key and signs nothing: it may only BUILD
@@ -119,5 +139,15 @@ calls=$(grep -oE "\.sell\.[A-Za-z]+" "$JS" | sort -u | tr '\n' ' ')
   || fail "the engine calls a sell method it may not: $calls"
 grep -v '^ *//' "$JS" | grep -qE "\.buy\b|signer|\.sell\(|topUp|speedUp" && fail "the engine reaches a signing or buying path"
 
+# The send is kept as it is handed over, and said as what is known of it.
+MOVE="Casberi/Casberi/Model/PeerSendMove.swift"
+SHEET="Casberi/Casberi/Screens/PeerSendSheet.swift"
+grep -q 'guard s == .sending else { return }' "$MOVE" && [[ $(grep -c 'PeerSends.shared.add(' "$MOVE") == 1 ]] \
+  || fail "a send is not kept before the bundler has it"
+grep -q 'if !failure.afterSending, let id = followed.id { PeerSends.shared.drop(id) }' "$MOVE" || fail "a send that may have gone loses its record"
+grep -q 'guard case .landed = done.outcome else {' "$MOVE" || fail "a cancel not seen on Base is told as cancelled"
+grep -q 'case .waiting, .paid, .unseen:' "$SHEET" || fail "a send that may have gone offers Try again"
+grep -q 'await see()' Casberi/Casberi/Model/WalletPeerSends.swift || fail "a send not seen when it was made is never asked about again"
+
 grep -q "peer-send-selftest.sh" "$VERIFY" || fail "verify.sh does not run this self-test"
-echo "✓ peer send: handles to apps, bare handles, waits, units, stages, the calls signed, 8 mutations"
+echo "✓ peer send: handles to apps, bare handles, waits, units, stages, the calls signed, the sale it became, 14 mutations"

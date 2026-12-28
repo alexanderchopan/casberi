@@ -41,6 +41,8 @@ final class PublicPending {
         let before: Double?
         /// The slip's run, by its start, while this launch holds it.
         var started: Date?
+        /// The zk.money tags it pays, `[address, tag]`, not yet written down.
+        var tags: [[String]]?
     }
 
     typealias Verdict = PublicPendingRule.Verdict
@@ -48,15 +50,36 @@ final class PublicPending {
     private static let key = "publicMoney.pending.v1"
     private(set) var ops: [Op]
     private var asking = false
+    /// Operations this launch still follows itself (`hold`): the wallet pass
+    /// leaves them alone, or one landing would be told and counted twice.
+    private var inHand: Set<String> = []
 
     private init() {
         ops = UserDefaults.standard.data(forKey: Self.key)
             .flatMap { try? JSONDecoder().decode([Op].self, from: $0) } ?? []
     }
 
+    /// Written down as it is handed over, before any answer: an app closed
+    /// while it is out still learns how it ended, at the next wallet pass.
+    func hold(_ op: Op) {
+        ops.removeAll { $0.id == op.id }
+        ops.append(op)
+        inHand.insert(op.id)
+        save()
+    }
+
+    /// Its own follow saw how it ended, and says so itself.
+    func letGo(_ id: String) {
+        inHand.remove(id)
+        guard ops.contains(where: { $0.id == id }) else { return }
+        ops.removeAll { $0.id == id }
+        save()
+    }
+
     /// Kept at the moment Move learns the send is `.pending`, then followed
     /// for two minutes more here, whatever happens to the sheet.
     func add(_ op: Op) {
+        inHand.remove(op.id)
         ops.removeAll { $0.id == op.id }
         ops.append(op)
         save()
@@ -83,7 +106,7 @@ final class PublicPending {
         guard !ops.isEmpty, !DemoMode.isActive, !asking else { return }
         asking = true
         defer { asking = false }
-        for op in ops {
+        for op in ops where !inHand.contains(op.id) {
             guard !Task.isCancelled else { return }
             await ask(op)
         }
@@ -112,6 +135,7 @@ final class PublicPending {
         case .waiting:
             return
         case .landed(let tx):
+            ZkMoney.notePaid((op.tags ?? []).compactMap { $0.count == 2 ? (address: $0[0], tag: $0[1]) : nil })
             WalletIngest.readAgainAfterOwnMove(account: op.account, tx: tx)
             OwnSendPendingStore.shared.sent(usd: op.usd, feeOnly: op.feeOnly, before: op.before)
             if let started = op.started { steps.settleUnseen(started: started, ok: true) }

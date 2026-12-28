@@ -339,6 +339,32 @@ has "$TIDE" "if (info.kind !== 'complete-box' || lc(info.refund) !== address)" "
 has "$RCV" "worth >= shown.arrives, fee <= shown.fee else" "a Tide Pool payment finishes for less than the page showed"
 [[ "$(grep -n "tide.keepPaid(id: made.id" "$RCV" | cut -d: -f1)" -lt "$(grep -n "tideInboxSend()" "$RCV" | cut -d: -f1)" ]] || fail "a Tide Pool payment leaves before its record is kept"
 
+# A Starfish send Tacit has is written down before the wait for its block, and
+# one that may have gone is never said not to have: the app said "Nothing was
+# sent" over money that had left, and gave its claim link's number away.
+row_first() { awk '/func sendTakeOut\(/||/func sendCombine\(/{a=0} /add\(Move\(id: id/{a=1} /await followTaken\(id/{n++; if(!a) bad=1} END{exit (n==2&&!bad)?0:1}' "$1"; }
+may_have_gone() { grep -qF 'let unheard = !cancelled && ((error as? TacitEngineWire.Failure)?.name == "Silent" || !StarfishSwap.refused(error))' "$1" \
+  && grep -qF 'if gift != nil, !unheard { gifts = giftsBefore }' "$1" && grep -qF 'from: .starfishOut, nothingMoved: !unheard)' "$1" \
+  && grep -qF '.failed(unheard ? MoveFailure.words(words, moved: .maybe) : words)' "$1"; }
+link_asked() { grep -qF 'await !linkIsFree(n, asset: asset, root: root) {' "$1" && grep -qF 'return moves.contains { $0.gift == n } ? holds != true : holds == false' "$1" \
+  && grep -qF 'await linkHolds(n, asset: asset, root: root) == false {' "$1"; }
+SFS="$M/TacitStarfish.swift"
+row_first "$SFS" || fail "a Starfish send is written down only after the wait for its block"
+may_have_gone "$SFS" || fail "a Starfish send that may have gone is said not to have"
+link_asked "$SFS" || fail "a claim link's number is given again, or let go, without asking whether it holds money"
+drift() {
+  local why="$1" check="$2" expr="$3"
+  cp "$SFS" "$work/d.swift"; perl -0pi -e "$expr" "$work/d.swift"
+  cmp -s "$SFS" "$work/d.swift" && fail "mutation matched nothing: $why"
+  "$check" "$work/d.swift" && fail "mutation SURVIVED — $why"
+  print "  ok   catches  $why"
+}
+drift "the row waits for the block"              row_first     's/add\(Move\(id: id, kind: \.combine/later(Move(id: id, kind: .combine/'
+drift "no answer is said as nothing sent"        may_have_gone 's/nothingMoved: !unheard/nothingMoved: true/'
+drift "a link that may be paid loses its number" may_have_gone 's/if gift != nil, !unheard \{/if gift != nil {/'
+drift "a link is paid twice"                     link_asked    's/holds != true : holds == false/true : true/'
+drift "a link is let go unread"                  link_asked    's/, await linkHolds\(n, asset: asset, root: root\) == false \{/ {/'
+
 # ── The wallet file is the pinned one, and the bundle is built from it ───────
 python3 - <<'PY' || fail "a vendored file is not the pinned file"
 import hashlib, json, sys
@@ -357,7 +383,8 @@ fi
 if [[ -d tools/tacit-engine/node_modules/esbuild ]]; then
   (cd tools/tacit-engine && node test/scan-store.mjs) || fail "the Starfish blocks already read are not kept, or not sealed, so every fee waits on the whole chain again"
   (cd tools/tacit-engine && node test/receive.mjs) || fail "an address given out is not found again, or a paid one is given twice"
+  (cd tools/tacit-engine && node test/not-lost.mjs) || fail "a send Tacit has, or a farm share in no farm, is lost sight of"
   (cd tools/tacit-engine && node build.mjs --check >/dev/null) || fail "tacit-engine.js is not what tools/tacit-engine builds"
   print "  ok   the bundle reproduces from the pinned wallet"
 fi
-print "✓ tacit engine: Tacit's own key rule, a view-only wallet, a farm left only through Tacit's relay, no host but the declared ones (9 mutations)"
+print "✓ tacit engine: Tacit's own key rule, a view-only wallet, a farm left only through Tacit's relay, no host but the declared ones, no send or share lost sight of (14 mutations)"

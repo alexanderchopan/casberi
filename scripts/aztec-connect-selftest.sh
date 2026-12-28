@@ -153,7 +153,7 @@ away_mutant() { # name, sed expression
 away_mutant "the engine's words go to the sheet's run" 's/if let behind = away, awayFrom == .aztec, behind.kind == kind, behind.isRunning {/if let behind = away, awayFrom == .aztec, behind.kind == kind, false {/'
 away_mutant "any engine's words reach the send behind the sheet" 's/if let behind = away, awayFrom == .aztec, behind.kind == kind, behind.isRunning {/if let behind = away, behind.kind == kind, behind.isRunning {/'
 away_mutant "Railgun's engine moves any send behind the sheet" 's/if let source, source == awayFrom, let behind = away, behind.isRunning {/if source != nil, let behind = away, behind.isRunning {/'
-away_mutant "a second send takes the slot" 's/guard away?.isRunning != true else { return false }/guard away?.isRunning != true || true else { return false }/'
+away_mutant "a second send takes the slot" 's/guard away?.isRunning != true else {$/guard away?.isRunning != true || true else {/'
 away_mutant "brought back over a running move" 's/guard let current = away, run?.isRunning != true else { return }/guard let current = away else { return }/'
 away_mutant "a send that went away stays in the sheet too" 's/^        run = nil$/        _ = run/'
 # The wiring no compiled function can prove: the sheet closes only after
@@ -170,6 +170,11 @@ awk '/\.task\(id: move\.mode\) \{/{t=1} t && /await move\.read\(\)/{n++; if(/if 
   || { echo "✗ a send behind its sheet is read over when its sentence opens again"; exit 1; }
 grep -q 'if Self.kept === self, steps.away != nil { steps.failAway(raw, nothingMoved: sure, next: next) }' $AZTEC_MOVE \
   || { echo "✗ a failure behind the sheet fails whatever is in the sheet"; exit 1; }
+# A send that could not go behind its sheet ends its own run, never the other
+# one there: that one would read as sent while it is still being proved.
+! grep 'steps\.finishAway()' $AZTEC_MOVE | grep -qv 'if Self.kept === self, steps.away != nil { steps.finishAway()' \
+  && awk '/AztecEngine.shared.call\("sendPrivately"/{a=NR} /steps.finish\(from: .aztec\)/{if(a && !b)b=NR} END{exit !(a && b)}' $AZTEC_MOVE \
+  || { echo "✗ an Aztec send that ends marks whatever is behind the sheet as sent"; exit 1; }
 grep -q 'let aztecMove = (aztec == .send ? AztecMove.kept : nil) ?? AztecMove()' Casberi/Casberi/Screens/MoveSentence.swift \
   || { echo "✗ Move opened on Aztec no longer shows the send behind its sheet"; exit 1; }
 grep -q 'MoveStepCapsule(' Casberi/Casberi/Shell/RootShell.swift \

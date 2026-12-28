@@ -60,6 +60,8 @@ final class TacitFarmOut {
 
     /// Closes the sheet once the steps start; nil where it stays.
     var onAway: (() -> Void)?
+    /// The farm released here whose tokens are not out yet.
+    @ObservationIgnored private var toTakeOut: String?
 
     private init() {}
 
@@ -112,11 +114,17 @@ final class TacitFarmOut {
             step = .releasing
             let released = try await TacitEngine.shared.farmRelease(lpAsset: lpAsset)
             NSLog("tacitFarm| released, position %@", released.position ? "yes" : "no")
+            if released.position { toTakeOut = lpAsset }
             step = .takingOut
             let out = try await TacitEngine.shared.farmTakeOut(lpAsset: lpAsset)
             NSLog("tacitFarm| took out %d coins, found %@", out.out.count, out.found ? "yes" : "no")
-            // Nothing bonded and nothing to take out: the farm was already left.
-            if !claimed.position, !released.position, !out.found { throw Stop.nothingThere }
+            if !out.found {
+                // Released here and not in Tacit's pool yet: still to come
+                // out, never said to be out. Otherwise the farm was already left.
+                if toTakeOut == lpAsset { throw TacitEngineWire.Failure(name: "TakeOut", message: "the released shares are not read yet") }
+                throw Stop.nothingThere
+            }
+            toTakeOut = nil
             for h in out.out { if let a = h.amount { paid[TacitFarms.coinName(h.ticker), default: 0] += a } }
             tookSeconds = startedAt.map { Int(Date().timeIntervalSince($0)) }
             step = .done

@@ -52,6 +52,10 @@ struct SafeQueueCard: View {
                 statusLine(icon: "checkmark.circle", tone: DS.confirmInk,
                            text: "Executed.")
                 roster
+            case .failed:
+                statusLine(icon: "xmark.circle", tone: DS.destructiveInk,
+                           text: "It ran on-chain and failed.")
+                roster
             case .replaced:
                 statusLine(icon: "arrow.triangle.2.circlepath", tone: DS.textTertiary,
                            text: "Replaced — another transaction executed at this position.")
@@ -71,6 +75,7 @@ struct SafeQueueCard: View {
         case .pending(let have, let required):
             return required > 0 ? String(localized: "\(have) of \(required)") : nil
         case .executed: return String(localized: "Executed")
+        case .failed: return String(localized: "Failed")
         case .replaced: return String(localized: "Replaced")
         }
     }
@@ -296,11 +301,12 @@ struct SafeSignBlock: View {
             // destroys the item when the enrolled set changes. Said here as well
             // as on the setup screen, because this is where somebody is standing
             // when they find out.
-            if SignerKey.presence() == .destroyed || SafeEnclaveKey.presence() == .destroyed {
-                phase = .keyDestroyed; return
-            }
+            // The other key may still sign, so it is asked first.
+            let erased = SignerKey.presence() == .destroyed || SafeEnclaveKey.presence() == .destroyed
             guard SafeSigner.hasAnyKey, let verdict = await prepare() else { return }
             switch verdict {
+            case .failure(.noKey) where erased, .failure(.notAnOwner) where erased:
+                phase = .keyDestroyed
             case .success(let ready):
                 phase = .ready(ready)
                 simulation = nil
@@ -365,15 +371,15 @@ struct SafeSignBlock: View {
 
     /// The calls the transaction makes: a batch's entries, else the one.
     private func signCalls(_ ready: SafeSigner.Ready) -> [(to: String, data: String)] {
-        let batch = ready.reading.batchCalls
-        return batch.isEmpty ? [(ready.tx.to, ready.tx.data)] : batch.map { ($0.to, $0.data) }
+        let batch = ready.reading.numberedCalls
+        return batch.isEmpty ? [(ready.tx.to, ready.tx.data)] : batch.map { ($0.call.to, $0.call.data) }
     }
 
     /// The same calls in this block's own words, for Raw transaction.
     private func signWords(_ ready: SafeSigner.Ready) -> [String] {
-        let batch = ready.reading.batchCalls
+        let batch = ready.reading.numberedCalls
         guard !batch.isEmpty else { return [reading(ready)] }
-        return batch.map { sentence(for: $0.reading, to: $0.to, value: $0.value, hash: ready.safeTxHash) }
+        return batch.map { sentence(for: $0.call, hash: ready.safeTxHash) }
     }
 
     /// What the calldata SAYS, or an honest refusal to say (§8.5). A fluent
@@ -402,7 +408,9 @@ struct SafeSignBlock: View {
             guard !calls.isEmpty else {
                 return String(localized: "Unread batch. Open it in Safe before signing.")
             }
-            let unreadable = calls.filter { !$0.reading.isFullyReadable }.count
+            // A nested batch that walked is counted by its own calls.
+            let unreadable = ready.reading.numberedCalls
+                .filter { $0.call.reading.batchCalls.isEmpty && !$0.call.reading.isFullyReadable }.count
             let head = calls.count == 1
                 ? String(localized: "A batch of 1 call.")
                 : String(localized: "A batch of \(calls.count) calls.")
@@ -455,11 +463,11 @@ struct SafeSignBlock: View {
     private static let batchDrawCap = 25
 
     @ViewBuilder private func batchList(_ ready: SafeSigner.Ready) -> some View {
-        let calls = ready.reading.batchCalls
+        let calls = ready.reading.numberedCalls
         if !calls.isEmpty {
             VStack(alignment: .leading, spacing: DS.Space.s2) {
-                ForEach(Array(calls.prefix(Self.batchDrawCap).enumerated()), id: \.offset) { index, call in
-                    batchRow(index: index, call: call, ready: ready)
+                ForEach(Array(calls.prefix(Self.batchDrawCap)), id: \.position) { position, call in
+                    batchRow(position: position, call: call, ready: ready)
                 }
                 if calls.count > Self.batchDrawCap {
                     let hidden = calls.count - Self.batchDrawCap
@@ -478,10 +486,10 @@ struct SafeSignBlock: View {
     /// delegatecall warning sits ABOVE the sentence rather than after it —
     /// what the call claims to do is not the point when it can rewrite the
     /// owner list regardless.
-    @ViewBuilder private func batchRow(index: Int, call: SafeCalldata.BatchCall,
+    @ViewBuilder private func batchRow(position: String, call: SafeCalldata.BatchCall,
                                        ready: SafeSigner.Ready) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-            Text(verbatim: "\(index + 1)")
+            Text(verbatim: position)
                 .dsText(.label15).foregroundStyle(DS.textTertiary)
                 .frame(minWidth: 16, alignment: .trailing)
             VStack(alignment: .leading, spacing: 2) {
@@ -496,13 +504,33 @@ struct SafeSignBlock: View {
                         .dsText(.subhead15).foregroundStyle(DS.destructiveInk)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Text(verbatim: sentence(for: call.reading, to: call.to,
-                                        value: call.value, hash: ready.safeTxHash))
+                Text(verbatim: sentence(for: call, hash: ready.safeTxHash))
                     .dsText(.subhead15)
                     .foregroundStyle(Self.rowInk(for: call.reading))
                     .fixedSize(horizontal: false, vertical: true)
+                // Its values, as a lone call draws them: who is paid, and any
+                // amount the sentence had to leave out, are only here.
+                if case .described(let described) = call.reading {
+                    describedLines(described)
+                }
             }
         }
+    }
+
+    /// One call of a batch. A DELEGATECALL sends nothing of its own.
+    private func sentence(for call: SafeCalldata.BatchCall, hash: String) -> String {
+        call.isDelegateCall
+            ? words(for: call.reading, to: call.to, value: call.value, hash: hash)
+            : sentence(for: call.reading, to: call.to, value: call.value, hash: hash)
+    }
+
+    /// What a call says it does, and what it sends along when the words don't
+    /// name it.
+    private func sentence(for reading: SafeCalldata, to: String,
+                          value: String, hash: String) -> String {
+        let said = words(for: reading, to: to, value: value, hash: hash)
+        guard reading.leavesOutValue(value) else { return said }
+        return said + " " + String(localized: "Sends \(value) wei to \(WalletStore.shortAddress(to)).")
     }
 
     /// One reading as one sentence, for a lone transaction and for a call
@@ -510,8 +538,8 @@ struct SafeSignBlock: View {
     /// describe the same bytes two different ways depending on how deep they
     /// sat, and the batch is where a wrong summary is least likely to be
     /// noticed.
-    private func sentence(for reading: SafeCalldata, to: String,
-                          value: String, hash: String) -> String {
+    private func words(for reading: SafeCalldata, to: String,
+                       value: String, hash: String) -> String {
         switch reading {
         case .send:
             return String(localized: "Sends \(value) wei to \(WalletStore.shortAddress(to)).")
@@ -531,12 +559,14 @@ struct SafeSignBlock: View {
             let who = WalletIngest.canonicalName(for: spender).map { "\($0) (\(WalletStore.shortAddress(spender)))" }
                 ?? WalletStore.shortAddress(spender)
             return String(localized: "Lets \(who) spend \(amount) more base units of \(WalletStore.shortAddress(to)).")
-        case .erc20TransferFrom(let from, let recipient, _):
-            return String(localized: "Moves tokens from \(WalletStore.shortAddress(from)) to \(WalletStore.shortAddress(recipient)).")
+        case .erc20TransferFrom(let from, let recipient, let amount):
+            // An NFT moves by this same call, its number where an amount
+            // would stand, and the bytes don't say which contract this is.
+            return String(localized: "Moves \(amount) base units, or NFT #\(amount), of \(WalletStore.shortAddress(to)) from \(WalletStore.shortAddress(from)) to \(WalletStore.shortAddress(recipient)).")
         case .addOwner(let owner, let threshold):
             return String(localized: "Adds \(WalletStore.shortAddress(owner)) as an owner and sets the threshold to \(threshold).")
-        case .removeOwner(let owner):
-            return String(localized: "Removes \(WalletStore.shortAddress(owner)) as an owner.")
+        case .removeOwner(let owner, let threshold):
+            return String(localized: "Removes \(WalletStore.shortAddress(owner)) as an owner and sets the threshold to \(threshold).")
         case .swapOwner(let old, let new):
             return String(localized: "Replaces owner \(WalletStore.shortAddress(old)) with \(WalletStore.shortAddress(new)).")
         case .changeThreshold(let threshold):
@@ -558,9 +588,9 @@ struct SafeSignBlock: View {
         case .batch(let calls):
             // Reached only for a batch NESTED inside a batch — the outer one
             // is answered by `reading(_:)` above, which draws the list. A
-            // nested batch is named and counted, and its own calls are not
-            // flattened into the parent's numbering: the positions a person
-            // is matching against their Safe app are the outer ones.
+            // nested batch is named and counted, and its own calls are the
+            // rows after it, numbered under it, so the outer positions stay
+            // the ones a person is matching against their Safe app.
             guard !calls.isEmpty else {
                 return String(localized: "Unread batch inside a batch. Open it in Safe.")
             }

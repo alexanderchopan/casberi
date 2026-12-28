@@ -28,6 +28,29 @@ enum MoveFailure {
         return markers.contains { low.contains($0) }
     }
 
+    /// Stands where one of `unsure`'s sentences takes a reason or a name.
+    private static let gap = "\u{1}"
+    /// The app's sentences for a send that may have gone, as this phone says
+    /// them: matched in its own language, which the English markers miss.
+    private static var unsure: [String] {
+        [String(localized: "\(gap). It may have gone: check Transactions first."),
+         String(localized: "Can't tell if it landed · check Transactions first"),
+         String(localized: "Broadcaster didn't confirm. Check your Railgun balance before resending."),
+         String(localized: "Not in a block after 4 minutes. Check your Railgun balance first."),
+         String(localized: "Not landed after 30 minutes. Check Transactions first"),
+         String(localized: "An earlier send is still on its way. Wait for your balance."),
+         String(localized: "Ethereum would refuse it. It may be on its way already: wait for your balance."),
+         String(localized: "Ethereum would refuse it (\(gap)). It may be on its way already: wait for your balance.")]
+    }
+
+    /// Whether a failure's own words say it may have gone: such a send is
+    /// never headed "Not sent", nor followed by "Try again".
+    static func mayHaveGone(_ reason: String) -> Bool {
+        unsure.contains { sentence in
+            sentence.components(separatedBy: gap).allSatisfy { $0.isEmpty || reason.contains($0) }
+        }
+    }
+
     /// The reason without its closing stop, so the join never doubles it.
     static func trimmed(_ reason: String) -> String {
         var out = reason.trimmingCharacters(in: .whitespacesAndNewlines)

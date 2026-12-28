@@ -1237,6 +1237,16 @@ enum YourAccountChain {
                 .reduce("0") { YourAccountOp.sum($0, $1.minimum) }
         }
 
+        /// What its own swaps leave in the account at least, by contract: a
+        /// send after them spends it, though none is held yet.
+        var tokensIn: [String: String] {
+            guard crossing == nil else { return [:] }
+            return steps.compactMap(\.swap).reduce(into: [:]) { sums, swap in
+                guard let contract = swap.buy.contract?.lowercased() else { return }
+                sums[contract] = YourAccountOp.sum(sums[contract] ?? "0", swap.minimum)
+            }
+        }
+
         /// Whether signing must have a simulation that answered: any swap,
         /// and any crossing.
         var mustCheck: Bool { steps.contains { $0.swap != nil } || crossing != nil }
@@ -1386,7 +1396,7 @@ enum YourAccountChain {
                                             _ = await beforeRead.value
                                             keepBeforeFaceID()
                                         },
-                                        usdcIn: a.dollarIn,
+                                        usdcIn: a.dollarIn, tokensIn: a.tokensIn,
                                         report: report, stage: stage)
         if let recheck { a.simulated = await recheck.value }
         let before = await beforeRead.value
@@ -1860,7 +1870,7 @@ enum YourAccountChain {
                                 pinned: YourAccountOp.Op? = nil,
                                 pinnedAnswer: (entry: YourAccountOp.Entry, bytes: [UInt8])? = nil,
                                 beforeSigning: @escaping @Sendable () async throws -> Void = {},
-                                usdcIn: String = "0",
+                                usdcIn: String = "0", tokensIn: [String: String] = [:],
                                 report: @escaping @Sendable (String) -> Void = { _ in },
                                 stage: @escaping @Sendable (Stage) async -> Void) async throws -> Sent.Outcome {
         // **EVERY READ BEFORE FACE ID AT ONCE (user: "it should be
@@ -1904,11 +1914,12 @@ enum YourAccountChain {
         // the 4337 module, or the 7579 adapter.
         let entry = try await entryRead
         // **BOTH KEYS MEAN BOTH KEYS, FOR EVERYTHING.** With the
-        // spend limit on, every operation the owners sign — a recovery key
+        // co-signer required, every operation the owners sign — a recovery key
         // set up, a Signer added, an approval revoked, recovery itself — needs
-        // the Signer as well; one that came without it is given it here.
+        // the Signer as well; one that came without it is given it here,
+        // whichever contract the account answers through.
         var coSigner = coSigner
-        if coSigner == nil, deployed, entry == .adapter, try await bothRead {
+        if coSigner == nil, deployed, try await bothRead {
             guard let asked = await defaultCoSigner(net, account) else {
                 throw Failure(message: String(localized: "Your co-signer signs this too, and none is on \(net.name)"))
             }
@@ -2008,7 +2019,11 @@ enum YourAccountChain {
         let tokensHeld = await tokenRead
         for token in tokens {
             guard let total = out[token.contract!] else { continue }
-            guard let tokenHeld = tokensHeld[token.contract!] ?? nil, YourAccountOp.atMost(total, tokenHeld) else {
+            // A swap before the send brings its minimum: the simulation has
+            // run them in order already.
+            let coming = tokensIn[token.contract!.lowercased()] ?? "0"
+            guard let tokenHeld = tokensHeld[token.contract!] ?? nil,
+                  YourAccountOp.atMost(total, YourAccountOp.sum(tokenHeld, coming)) else {
                 throw Failure(message: String(localized: "Not enough \(token.symbol) on \(net.name)"))
             }
         }
@@ -2016,7 +2031,7 @@ enum YourAccountChain {
         // The adapter's `getSafeOp` zeroes the signature, so its
         // `operationData` is the one the Signer's check needs too.
         let answer = try await theirsRead
-        let operationData = entry == .adapter ? answer : nil
+        let operationData = entry == .adapter ? answer : YourAccountOp.safeOpData(op, chainId: net.chainId)
         let theirs = entry == .adapter ? answer.map(Keccak256.hash) : answer
         guard theirs == hash, let digest = SafeWebAuthn.signingDigest(challenge: hash) else {
             throw Failure(message: String(localized: "Safe's module and this iPhone disagree. Nothing signed."))
@@ -2103,9 +2118,8 @@ enum YourAccountChain {
             guard let both = YourAccountOp.bothSignatures(r: r, s: s, owner: signer.owner, signer: coSigner.owner, ecdsa: ecdsa) else {
                 throw Failure(message: String(localized: "The signature did not check out, so nothing was sent"))
             }
-            // Both keys live on the adapter.
-            guard entry == .adapter, let operationData else {
-                throw Failure(message: String(localized: "A spend limit is not available yet"))
+            guard let operationData else {
+                throw Failure(message: String(localized: "The signature did not check out, so nothing was sent"))
             }
             let check = YourAccount.sel("checkSignatures(bytes32,bytes,bytes)") + hash + YourAccount.w(96)
                 + YourAccount.w(96 + YourAccount.dynamic(operationData).count)
@@ -2220,8 +2234,10 @@ enum YourAccountChain {
         op.maxFeePerGas = priced.maxFee
         op.maxPriorityFeePerGas = priced.tip
         // A balance override lets the bundler estimate whatever the account
-        // holds, so a short balance is said below in words.
-        var override: [String: Any] = [account: ["balance": "0xde0b6b3a7640000"]]
+        // holds, so a short balance is said below in words. A million ETH:
+        // the balance it is told replaces the real one, so anything a send
+        // could move must fit in it.
+        var override: [String: Any] = [account: ["balance": "0xd3c21bcecceda1000000"]]
         // Priced as if the paymaster's allowance stood, where the permit
         // that gives it is not signed yet. The estimate's alone.
         if let gas {

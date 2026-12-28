@@ -94,7 +94,7 @@ struct MoveSlip: View {
 
     /// One printed line: what it says, what stands at its right, its ink.
     struct Line: Identifiable, Equatable {
-        enum Tone { case done, now, waiting, failed }
+        enum Tone { case done, now, waiting, unsure, failed }
         /// Its place on the paper: a line changes its words where it stands.
         let id: Int
         let words: String
@@ -123,7 +123,8 @@ struct MoveSlip: View {
         } else if let unseen = run.unseen {
             // Taken, not yet seen on chain: still being checked, so no
             // stamp and no seconds (improve spec 2026-12-10, item 1).
-            return [Line(id: id + 2, words: unseen, tone: .now)]
+            // One a refusal left in doubt says so in the status ink.
+            return [Line(id: id + 2, words: unseen, tone: run.reason == nil ? .now : .unsure)]
         } else if let waiting = run.waitingOnYou {
             return [Line(id: id + 3, words: waiting, tone: .waiting)]
         }
@@ -182,6 +183,8 @@ extension MoveSlip {
                 }
             case .waiting:
                 FootBarWords(word: what, detail: line.words, detailInk: DS.moveInk) { EmptyView() }
+            case .unsure:
+                FootBarWords(word: what, detail: line.words, detailInk: DS.attentionInk) { EmptyView() }
             case .failed:
                 VStack(alignment: .leading, spacing: DS.Space.s1) {
                     FootBarWords(word: line.word ?? line.words, detail: line.word == nil ? what : line.words,

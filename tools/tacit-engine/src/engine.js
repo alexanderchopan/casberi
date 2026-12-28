@@ -19,7 +19,7 @@ import { CONFIDENTIAL_DEPLOYMENTS } from '../vendor/dapp/confidential-deployment
 import { spentList } from './spent.js';
 import { chainSeed, chainLane } from '../vendor/dapp/tacit-chain-lane.js';
 import { unifiedAddress } from '../vendor/dapp/tacit-unified.js';
-import { zapQuote, zapRun, readReserves, assetRow, marketOf, ackKind } from '../vendor/dapp/farm/zap.js';
+import { zapQuote, zapRun, looseShares, readReserves, assetRow, marketOf, ackKind } from '../vendor/dapp/farm/zap.js';
 import { secp, keccak_256, sha256, hexToBytes, bytesToHex } from '../vendor/dapp/vendor/tacit-deps.min.js';
 // Tacit's DeFi pool, its private pool on Ethereum: Tacit's own pool library
 // (vendor/dapp/confidential-pool-ux.js, MIT), for its `balance` read and,
@@ -41,7 +41,7 @@ import pin from '../vendor/dapp/btc-pool/pin.json';
 // them. Each step is built and signed here with the account's key and
 // proved and sent by Tacit's relay; the app's own account sends nothing.
 import * as farmOps from '../vendor/dapp/farm-ops.js';
-import { starfishRead, starfishHeldDeposits, starfishTime, starfishDepositStart, starfishDepositGo, starfishDepositSent, starfishDepositCancel, starfishAddress, starfishExitStart, starfishExitGo, starfishForceCall, starfishGiftLink, starfishGiftState, starfishGiftBack, starfishTerms, starfishReclaimCall, starfishMoveState, starfishMoveComplete, starfishBox, starfishMoveDry, starfishCombineStart, starfishReceiveState, starfishReceiveBox, starfishReceiveFinish, starfishReceiveSend, starfishSwapQuote, starfishSwapStart, starfishSwapGo, starfishSwapState, starfishSwapBack, starfishSwapRecover } from './starfish.js';
+import { starfishRead, starfishHeldDeposits, starfishTime, starfishDepositStart, starfishDepositGo, starfishDepositSent, starfishDepositCancel, starfishAddress, starfishExitStart, starfishExitGo, starfishExitSeen, starfishForceCall, starfishGiftLink, starfishGiftState, starfishGiftBack, starfishTerms, starfishReclaimCall, starfishMoveState, starfishMoveComplete, starfishBox, starfishMoveDry, starfishCombineStart, starfishReceiveState, starfishReceiveBox, starfishReceiveFinish, starfishReceiveSend, starfishSwapQuote, starfishSwapStart, starfishSwapGo, starfishSwapState, starfishSwapBack, starfishSwapRecover } from './starfish.js';
 import { tideRead, tideJoinStart, tideJoinGo, tideJoinSent, tideLeaveStart, tideLeaveGo, tideCancel, tideExitHand, tideExitState, tideReclaimCall, tideInboxState, tideInboxBox, tideInboxStart, tideInboxGo, tideInboxSend, tideInboxCancel } from './tide.js';
 
 const POSEIDON = { 2: poseidon2, 3: poseidon3, 4: poseidon4, 5: poseidon5 };
@@ -112,6 +112,9 @@ function forget() { identity?.fill(0); identity = null; client = null; pending =
 // to the farm. `join` is the one in hand: its quote, the transaction the
 // phone is asked to send, and the step it is on.
 let join = null;
+// Share notes taken out since this page opened: the pool's history can still
+// show one unspent for a few seconds after.
+const takenOut = new Set();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const rpcAt = (rpcUrl) => async (method, params) => {
   const r = await fetch(rpcUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
@@ -463,11 +466,24 @@ const methods = {
     if (defiRead) await defiRead.catch(() => {});
     if (proving) await proving.catch(() => {});
     try {
-      const list = await poolUx().farmPositions({ walletPriv: key });
-      return {
-        positions: list.map((p) => ({ pair: String(p.pair || ''), lpAsset: String(p.lpAsset).toLowerCase(), shares: hex(p.shares), pending: hex(p.pendingUnits) })),
-        ms: Math.round(now() - t),
-      };
+      const ux = poolUx();
+      const list = await ux.farmPositions({ walletPriv: key });
+      const positions = list.map((p) => ({ pair: String(p.pair || ''), lpAsset: String(p.lpAsset).toLowerCase(), shares: hex(p.shares), pending: hex(p.pendingUnits) }));
+      // Shares in no farm: a deposit the relay did not finish, or a
+      // withdrawal stopped before its take-out. Yours all the same, so they
+      // stand with the farm they are of. Read after the positions, so one
+      // just bonded is never counted twice, and not while one is on its way in.
+      if (!join?.run || join.done || join.error) {
+        const loose = await looseShares({ t: ux, priv: () => Uint8Array.from(key), pools: ux.cfg?.farm?.pools });
+        for (const { pool: farm, note } of loose) {
+          if (takenOut.has(note.nullifier)) continue;
+          const lpAsset = String(farm.lpAsset).toLowerCase();
+          const bonded = positions.find((p) => p.lpAsset === lpAsset);
+          if (bonded) bonded.shares = hex(BigInt(bonded.shares) + BigInt(note.value));
+          else positions.push({ pair: String(farm.pair || ''), lpAsset, shares: hex(note.value), pending: '0x0', loose: true });
+        }
+      }
+      return { positions, ms: Math.round(now() - t) };
     } finally { key.fill(0); }
   },
 
@@ -550,6 +566,7 @@ const methods = {
       for (const note of notes) {
         say('farm take out begins');
         const r = await farmOps.takeOut(ux, key, row, note).catch(farmStep('TakeOut'));
+        takenOut.add(note.nullifier);
         say(`farm take out settled at ${Math.round(now() - t)} ms`);
         out.push(heldRow(r.assetA, r.netA), heldRow(r.assetB, r.dB));
       }
@@ -943,6 +960,7 @@ const methods = {
   starfishBox,
   starfishMoveDry,
   starfishExitGo,
+  starfishExitSeen,
   starfishCombineStart, starfishReceiveState, starfishReceiveBox, starfishReceiveFinish, starfishReceiveSend,
   starfishSwapQuote, starfishSwapStart, starfishSwapGo, starfishSwapState, starfishSwapBack, starfishSwapRecover,
   tideRead, tideJoinStart, tideJoinGo, tideJoinSent, tideLeaveStart, tideLeaveGo, tideCancel, tideExitHand, tideExitState, tideReclaimCall,

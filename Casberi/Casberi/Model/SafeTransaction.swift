@@ -399,7 +399,7 @@ enum SafeCalldata: Equatable {
     case erc20IncreaseAllowance(spender: String, amount: String)
     case erc20TransferFrom(from: String, recipient: String, amount: String)
     case addOwner(owner: String, threshold: String)
-    case removeOwner(owner: String)
+    case removeOwner(owner: String, threshold: String)
     case swapOwner(old: String, new: String)
     case changeThreshold(threshold: String)
     case enableModule(module: String)
@@ -606,8 +606,9 @@ enum SafeCalldata: Equatable {
         case selector("removeOwner(address,address,uint256)"):
             // (prevOwner, owner, threshold) — the owner being removed is the
             // SECOND argument; the first is a linked-list cursor Safe needs
-            // and a person does not.
-            if let a = address(1) { return .removeOwner(owner: a) }
+            // and a person does not. The third sets how many must sign from
+            // then on, whether or not it changes.
+            if let a = address(1), let n = number(2) { return .removeOwner(owner: a, threshold: n) }
         case selector("swapOwner(address,address,address)"):
             if let old = address(1), let new = address(2) { return .swapOwner(old: old, new: new) }
         case selector("changeThreshold(uint256)"):
@@ -836,5 +837,27 @@ enum SafeCalldata: Equatable {
     var batchCalls: [BatchCall] {
         if case .batch(let calls) = self { return calls }
         return []
+    }
+
+    /// Every call the batch makes, a nested batch's own right after it:
+    /// "2", "2.1", "2.2". The outer positions stay the ones the Safe app
+    /// shows, and nothing inside a nested batch goes unsaid.
+    var numberedCalls: [(position: String, call: BatchCall)] {
+        batchCalls.enumerated().flatMap { index, call -> [(position: String, call: BatchCall)] in
+            [("\(index + 1)", call)]
+                + call.reading.numberedCalls.map { ("\(index + 1).\($0.position)", $0.call) }
+        }
+    }
+
+    /// Whether a CALL with this reading also sends `value` wei that its words
+    /// don't name: any contract call can carry the chain's own token along. A
+    /// `.described` one is asked too, though its protocol may have named the
+    /// amount: said twice is safe, left out is not.
+    func leavesOutValue(_ value: String) -> Bool {
+        if (SafeABI.word(uint256: value) ?? [1]).allSatisfy({ $0 == 0 }) { return false }
+        switch self {
+        case .send, .rejection, .batch, .delegateCall: return false
+        default: return true
+        }
     }
 }

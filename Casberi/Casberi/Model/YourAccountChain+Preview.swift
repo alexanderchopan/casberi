@@ -182,11 +182,12 @@ extension YourAccountChain {
             written = parts.assembled
             let a = parts.assembled
             previewStep?.now = .reading
+            async let keysAsked = a.deployed ? knownThreshold(net, account) : 1
             let entry: YourAccountOp.Entry = a.deployed ? try await knownEntry(net, account) : .module4337
             // Who signs beside this phone: the one `operate` asks itself when
             // the account needs both keys.
             var coSigner: String?
-            if a.deployed, entry == .adapter, try await knownThreshold(net, account) >= 2 {
+            if try await keysAsked >= 2 {
                 // `operate` refuses this at signing; say so now.
                 guard let first = try await knownSigners(net, account).first else {
                     return empty(a, route: route, refusal: String(localized: "Your co-signer signs this too, and none is on \(net.name)"))

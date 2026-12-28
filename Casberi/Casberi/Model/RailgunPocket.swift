@@ -592,7 +592,7 @@ enum RailgunPocket {
             guard fee > 0, spendable >= short + fee else { throw Failure.noPrivateGas }
             stage(String(localized: "Paying its gas from your private ETH…"))
             let tx = try await PrivateOnEthereum.send(token: PrivateMove.eth, amount: PrivateMoney.plain(short), to: sender.address,
-                                                      reason: String(localized: "Send from Railgun"))
+                                                      reason: String(localized: "Send from Railgun"), gasQuote: PrivateMoney.plain(fee))
             #if DEBUG
             NSLog("railgunPocket| sender gas | %@ | %@ wei | %@", YourAccount.short(sender.address), PrivateMoney.plain(short), tx)
             #endif
@@ -759,7 +759,7 @@ enum RailgunPocket {
             guard fee > 0, spendable >= short + fee else { throw Failure.noPrivateGas }
             stage(String(localized: "Paying its gas from your private ETH…"))
             let tx = try await PrivateOnEthereum.send(token: PrivateMove.eth, amount: PrivateMoney.plain(short), to: sender.address,
-                                                      reason: String(localized: "Swap in Railgun"))
+                                                      reason: String(localized: "Swap in Railgun"), gasQuote: PrivateMoney.plain(fee))
             guard try await FreshSigner.landed(tx, on: network) else { throw Failure.gasOnItsWay }
         }
         stage(String(localized: "Proving on this iPhone…"))
@@ -893,7 +893,7 @@ enum RailgunPocket {
             guard fee > 0, spendable >= short + fee else { throw Failure.noPrivateGas }
             stage(String(localized: "Paying its gas from your private ETH…"))
             let tx = try await PrivateOnEthereum.send(token: PrivateMove.eth, amount: PrivateMoney.plain(short), to: sender.address,
-                                                      reason: String(localized: "Send from Railgun"))
+                                                      reason: String(localized: "Send from Railgun"), gasQuote: PrivateMoney.plain(fee))
             guard try await FreshSigner.landed(tx, on: network) else { throw Failure.gasOnItsWay }
         }
         stage(String(localized: "Proving on this iPhone…"))

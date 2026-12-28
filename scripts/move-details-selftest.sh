@@ -218,4 +218,14 @@ grep -q 'Text(verbatim: fact).dsText(.body20).foregroundStyle(factInk).lineLimit
 # The relayer's quote is a 201 (measured 2026-11-18).
 grep -q 'guard (200..<300).contains(http.statusCode),' Casberi/Casberi/Model/PrivateMove.swift \
   || { echo "✗ a private send's quote takes only a 200 again: every quote reads refused"; exit 1; }
+# A typed figure in the region's own marks, both of them: where the thousands
+# take a point, 1234 and 1.234 both read "1.234".
+GROUPED=$(mktemp -d)
+trap 'rm -rf "$GROUPED"' EXIT
+{ echo 'import Foundation'; echo 'enum M {'
+  awk '/static func grouped\(_ typed: String\)/,/^    }$/' "$MS"
+  echo '}'; echo 'print(["1234", "1.234", "20999.5", ""].map(M.grouped).joined(separator: "|"))'; } > "$GROUPED/main.swift"
+swiftc -o "$GROUPED/run" "$GROUPED/main.swift" 2>"$GROUPED/log" || { cat "$GROUPED/log"; echo "✗ the typed figure did not compile"; exit 1; }
+[[ "$("$GROUPED/run" -AppleLocale en_US)" == "1,234|1.234|20,999.5|" && "$("$GROUPED/run" -AppleLocale de_DE)" == "1.234|1,234|20.999,5|" ]] \
+  || { echo "✗ a typed figure mixes two regions' marks: $("$GROUPED/run" -AppleLocale de_DE)"; exit 1; }
 true

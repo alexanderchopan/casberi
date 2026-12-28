@@ -37,8 +37,15 @@ done
 # order goes through the simulated path, and the host is declared.
 grep -q 'guard let said = json as? String, SafeABI.hexBytes(said) == uid else' "$CHAIN" \
   || { echo "✗ an order is signed without CoW naming back the id this phone computed"; exit 1; }
-grep -q 'let sent = try await privateCalls(calls, on: net, reason: reason, stage: stage)' "$CHAIN" \
-  || { echo "✗ the order no longer goes through the simulated path (privateCalls)"; exit 1; }
+grep -q 'let sent = try await privateCalls(calls, on: net, reason: reason, spending: wraps) { s in' "$CHAIN" \
+  || { echo "✗ the order no longer goes through the simulated path (privateCalls), or its fee is not held to the ETH left beside it"; exit 1; }
+# The ETH it wraps is what the fee must fit beside: an order for all of it
+# passed every check and failed on chain, its fee spent.
+grep -q 'token: draft.sell, amount: draft.sellUnits, to: account' "$CHAIN" \
+  || { echo "✗ an order's ETH is not counted beside its fee"; exit 1; }
+# Written down as it is handed over, and the app given time to hear the end.
+grep -q 'if case .sending = s { YourAccountOrders.keep(placed) }' "$CHAIN" && grep -q 'MoveKeepsGoing("Order")' "$MOVE" \
+  || { echo "✗ an order CoW holds is lost when the app is left before it lands"; exit 1; }
 awk '/service: "Your account"/,/throughTor/' Casberi/Casberi/Model/NetworkReach.swift | grep -q '"api.cow.fi"' \
   || { echo "✗ api.cow.fi is not declared under Your account"; exit 1; }
 # The sentence ends "now." at rest, whole and signable, until a price is
@@ -132,6 +139,19 @@ let cancel = O.cancelCalls(uid: uid)!
 check(cancel.count == 1 && cancel[0].to == CowOrder.settlement
       && cancel[0].data == SafeABI.hex(YourAccount.sel("invalidateOrder(bytes)") + YourAccount.w(32) + YourAccount.dynamic(uid)),
       "cancel is not invalidateOrder(uid) on the settlement")
+// An ETH order cancelled hands its WETH back as ETH, through Swap's router:
+// WETH's own withdraw cannot pay a Safe in the check before Face ID.
+for chainId in [8453, 1] {
+    let back = O.cancelCalls(uid: uid, unwrap: ("200000000000000", owner, chainId))!
+    let router = YourAccountSwap.unwrapper(chainId)!, units = SafeABI.word(uint256: "200000000000000")!
+    check(back.count == 3 && back[0].to == cancel[0].to && back[0].data == cancel[0].data
+          && back[1].to.lowercased() == O.weth(chainId: chainId)!.lowercased()
+          && back[1].data == SafeABI.hex(YourAccount.sel("transfer(address,uint256)") + YourAccount.w(router) + units)
+          && back[2].to == router && back[2].data == SafeABI.hex(YourAccount.sel("unwrapWETH9(uint256,address)") + units + YourAccount.w(owner))
+          && back.allSatisfy { $0.value == "0" },
+          "cancelling an ETH order on \(chainId) does not hand back its ETH through the router")
+}
+check(O.cancelCalls(uid: uid, unwrap: ("0", owner, 8453))!.count == 1, "a cancel with nothing to unwrap unwraps")
 
 // The price, digit by digit, always rounded down (the order asks at least).
 check(O.buyUnits(sellUnits: "1000000000000000000", sell: eth, buy: usdc, on: base, price: d("2400")) == "2400000000", "1 ETH at $2,400 is 2,400 USDC")

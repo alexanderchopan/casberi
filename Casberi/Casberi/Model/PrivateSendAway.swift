@@ -111,13 +111,14 @@ enum PrivateSendAway {
     /// One withdrawal to the sender. **KEPT BEFORE THE RELAYER HAS IT:**
     /// `mark` writes what is about to leave as the proof is handed over, so an
     /// answer that is lost, or an app that is closed, leaves a record of where
-    /// the money went. Taken back only when nothing surely went.
-    private static func withdraw(_ token: String, _ amount: String, _ p: Pending, network: PrivacyNetwork,
+    /// the money went. Taken back only when nothing surely went. `gasQuote`
+    /// only where what leaves is a move's gas (`PrivateOnEthereum.send`).
+    private static func withdraw(_ token: String, _ amount: String, _ p: Pending, network: PrivacyNetwork, gasQuote: String? = nil,
                                  mark: @escaping @MainActor (inout Pending) -> Void) async throws -> String {
         let handed = PrivateOnEthereum.Handed()
-        let before = p
+        let before = p, began = Date()
         do {
-            return try await PrivateOnEthereum.send(token: token, amount: amount, to: p.address, step: { s in
+            return try await PrivateOnEthereum.send(token: token, amount: amount, to: p.address, gasQuote: gasQuote, step: { s in
                 guard case .sending = s else { return }
                 await handed.mark()
                 await MainActor.run {
@@ -128,10 +129,12 @@ enum PrivateSendAway {
                 }
             })
         } catch {
-            if await handed.value, PrivateOnEthereum.nothingWent(error, handed: true) {
-                // Refused in words. The dollars' leg goes back to its gas alone.
-                if before.gasWithdrawal != nil || before.handedAt != nil { keep(before) } else { finished(before) }
-            }
+            guard await handed.value else { throw error }
+            // The record is the only trace of a sender that may hold money: the
+            // next try finishes from it, so that is what is said.
+            guard !PrivateMove.mayHaveGone(error, since: began) else { throw Failure.onItsWay(p.address) }
+            // Refused in words. The dollars' leg goes back to its gas alone.
+            if before.gasWithdrawal != nil || before.handedAt != nil { keep(before) } else { finished(before) }
             throw error
         }
     }
@@ -167,8 +170,9 @@ enum PrivateSendAway {
 
     /// Sends `amount` (wei) of your private ETH to `payee` on `chainId`.
     /// Face ID for the withdrawal (`PrivateOnEthereum.send`). Returns the
-    /// sender's Across deposit and what left for it.
-    static func send(amount: String, symbol: String = "ETH", to chainId: Int, payee: String,
+    /// sender's Across deposit and what left for it. `gasQuote` only for the
+    /// ETH a USDC link carries as its gas, never for an amount you typed.
+    static func send(amount: String, symbol: String = "ETH", to chainId: Int, payee: String, gasQuote: String? = nil,
                      stage: @escaping @MainActor (String) -> Void) async throws -> Sent {
         guard let network = PrivacyNetwork.forChain(FreshTx.homeChain),
               FreshTx.homeOrigins.contains(where: { $0.chainId == chainId }), PrivateMoney.isAddress(payee) else { throw Failure.notServed }
@@ -194,7 +198,7 @@ enum PrivateSendAway {
             }
             await stage(String(localized: "Sending from Privacy Pools…"))
             let at = Date()
-            p.withdrawal = try await withdraw(PrivateMove.eth, leaving, p, network: network) { $0.amount = leaving; $0.handedAt = at }
+            p.withdrawal = try await withdraw(PrivateMove.eth, leaving, p, network: network, gasQuote: gasQuote) { $0.amount = leaving; $0.handedAt = at }
             p.amount = leaving
             p.handedAt = at
             keep(p)
@@ -392,7 +396,8 @@ enum PrivateSendAway {
             }
             await stage(String(localized: "Sending from Privacy Pools…"))
             let at = Date()
-            p.gasWithdrawal = try await withdraw(PrivateMove.eth, PrivateMoney.plain(up), p, network: network) { $0.gasHandedAt = at }
+            p.gasWithdrawal = try await withdraw(PrivateMove.eth, PrivateMoney.plain(up), p, network: network,
+                                                 gasQuote: PrivateMoney.plain(fee)) { $0.gasHandedAt = at }
             p.gasHandedAt = at
             keep(p)
         }

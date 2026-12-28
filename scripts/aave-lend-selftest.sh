@@ -52,8 +52,13 @@ check(L.takeBack("150000000", all: true, in: baseUSDC, account: me)! == [
 ], "taking back all USDC does not withdraw the whole balance to the account")
 check(L.takeBack("10000000000000000", all: false, in: ethETH, account: me)! == [
     .init(to: ethETH.pool, data: "0x69328dec000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2000000000000000000000000000000000000000000000000002386f26fc100000000000000000000000000002222222222222222222222222222222222222222", value: "0"),
-    .init(to: ethETH.asset, data: "0x2e1a7d4d000000000000000000000000000000000000000000000000002386f26fc10000", value: "0"),
-], "taking back 0.01 ETH does not withdraw exactly it and unwrap it")
+    .init(to: ethETH.asset, data: "0xa9059cbb00000000000000000000000068b3465833fb72a70ecdf485e0e4c7bd8665fc45000000000000000000000000000000000000000000000000002386f26fc10000", value: "0"),
+    .init(to: "0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45", data: "0x49404b7c000000000000000000000000000000000000000000000000002386f26fc100000000000000000000000000002222222222222222222222222222222222222222", value: "0"),
+], "taking back 0.01 ETH does not withdraw exactly it and unwrap it through the router")
+let baseETH = L.market(chainId: 8453, symbol: "ETH")!
+let backs = [(ethETH, L.takeBack("5", all: true, in: ethETH, account: me)!), (baseETH, L.takeBack("5", all: true, in: baseETH, account: me)!)]
+check(backs.allSatisfy { m, c in !c.contains { $0.data.hasPrefix("0x2e1a7d4d") } && L.checked(c, in: m, account: me) },
+      "an ETH take back calls WETH's own withdraw, which a Safe cannot take in the check before Face ID")
 check(L.lend("0", in: baseUSDC, account: me) == nil && L.lend("1.5", in: baseUSDC, account: me) == nil
       && L.lend("5", in: baseUSDC, account: "0x12") == nil, "nothing, a fraction or a bad account is written")
 
@@ -73,6 +78,14 @@ check(!L.checked(usdc.map { .init(to: other, data: $0.data, value: $0.value) }, 
 check(!L.checked(usdc, in: ethETH, account: me), "Base's calls are signed for Ethereum")
 check(!L.checked([.init(to: baseUSDC.asset, data: "0xd0e30db0", value: "5")] + usdc, in: baseUSDC, account: me), "a wrap is signed for USDC")
 check(!L.checked([], in: baseUSDC, account: me), "nothing is signed as something")
+let back = L.takeBack("5", all: false, in: ethETH, account: me)!
+check(!L.checked(Array(back.dropLast()), in: ethETH, account: me), "WETH is left at the router")
+check(!L.checked([back[0], back[1], .init(to: back[2].to, data: swap(back[2].data, "2222222222", "3333333333"), value: "0")], in: ethETH, account: me),
+      "an unwrap to someone else is signed")
+check(!L.checked([back[0], .init(to: back[1].to, data: swap(back[1].data, "68b34658", "78b34658"), value: "0"), back[2]], in: ethETH, account: me),
+      "WETH sent to another address is signed")
+check(!L.checked([back[0], .init(to: back[1].to, data: String(back[1].data.dropLast()) + "6", value: "0"), back[2]], in: ethETH, account: me),
+      "less is unwrapped than the router was sent")
 
 // Reads: the rate and the aToken off a reserve's answer.
 func w(_ hex: String) -> String { String(repeating: "0", count: 64 - hex.count) + hex }
@@ -95,6 +108,11 @@ SWIFT
 xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -O "$SRC" "$OLLA" "$work/main.swift" -o "$work/t" 2>&1 | grep -v "^$" || true
 [[ -x "$work/t" ]] || fail "the shipped source did not compile"
 "$work/t" || fail "assertions failed against the shipped source"
+
+# The routers that unwrap are Swap's own pins.
+for pin in 0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45 0x2626664c2603336e57b271c5c0b26f421741e481; do
+  grep -qF "\"$pin\"" "$SRC" && grep -qF "router: \"$pin\"" Casberi/Casberi/Model/YourAccountSwap.swift || fail "Lend unwraps through a router that is not Swap's ($pin)"
+done
 
 # Lend signs through your account's one simulated path, after `checked`.
 grep -qF 'guard let calls, AaveLend.checked(calls, in: m, account: account) else {' "$MOVE" || fail "Lend signs calls checked by nothing"
@@ -119,6 +137,9 @@ mutate "a supply on behalf of no one"  's/\+ a \+ word\(address: account\) \+ ze
 mutate "a withdrawal anywhere"         's/args\[0\] == asset && args\[2\] == me && c\.value == "0":/args[0] == asset \&\& c.value == "0":/'
 mutate "an approval left standing"     's/return approved == nil/return true/'
 mutate "a supply past its approval"    's/approved\.map\(\{ \$0 >= args\[1\] \}\) == true/true/'
+mutate "an unwrap to no one"           's/&& args\[1\] == me && c\.value == "0":\n                routed = nil/\&\& c.value == "0":\n                routed = nil/'
+mutate "WETH left at the router"       's/approved == nil && routed == nil/approved == nil/'
+mutate "WETH's own withdraw"           's/Call\(to: m\.asset, data: "0xa9059cbb" \+ word\(address: router\) \+ a, value: "0"\)/Call(to: m.asset, data: "0x2e1a7d4d" + a, value: "0")/'
 mutate "the rate uncompounded"         's/return pow\(1 \+ apr \/ seconds, seconds\) - 1/return apr/'
 
 # **THE TOTAL WAITS ON WHAT IS LENT, NOTHING MORE (2026-12-09).** The live

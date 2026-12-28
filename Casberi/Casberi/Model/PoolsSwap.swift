@@ -198,6 +198,10 @@ final class PoolsSwap {
             key: .sent, running: String(localized: "Swapping on Ethereum"), done: String(localized: "Swapped on Ethereum"))])
     }
 
+    /// The slip's run this swap began: a quote that fails has none, and must
+    /// not end another move's.
+    private static var begun = Date.distantPast
+
     /// Face ID given, nothing more asks you: the page goes behind and the
     /// slip prints the rest, as every private move's.
     private static func follow(_ step: Step) {
@@ -205,13 +209,13 @@ final class PoolsSwap {
         switch step {
         case .opening:
             steps.forget(.move)
-            steps.begin(.move, plan: plan, swap: true, quiet: true)
+            begun = steps.begin(.move, plan: plan, from: .poolsSwap, swap: true, quiet: true)
         case .preparing:
             if let onAway = shared.onAway, steps.sendAway(from: .poolsSwap, landed: String(localized: "Swapped in Privacy Pools")) { onAway() }
         case .proving: steps.mark(.proving, from: .poolsSwap)
         case .sending: steps.mark(.sent, from: .poolsSwap)
-        case .done: steps.finish(from: .poolsSwap)
-        case .failed(let why): if steps.run?.isRunning == true || steps.awayFrom == .poolsSwap { steps.fail(why, from: .poolsSwap, complete: true) }
+        case .done: steps.finish(from: .poolsSwap, started: begun)
+        case .failed(let why): steps.fail(why, from: .poolsSwap, started: begun, complete: true)
         default: break
         }
     }
@@ -220,6 +224,7 @@ final class PoolsSwap {
         guard !DemoMode.isActive, case .ready = step, let from, let to, let a = Self.pool(from), let b = Self.pool(to),
               let q = quote, q.refused == nil, let hex = PrivateMoney.hex(q.spent), let least = PrivateMoney.hex(q.atLeast) else { return }
         step = .opening
+        let began = Date()
         do {
             let (tx, made) = try await PrivateOnEthereum.swap(
                 .init(from: a.underlying, to: b.underlying, amount: hex, upTo: Self.isMax(q.spent, a) ? true : nil, atLeast: least), to: b,
@@ -243,10 +248,14 @@ final class PoolsSwap {
             await Notifications.outcome(.moveSwapped, id: "pools:" + tx, place: "Privacy Pools",
                                         body: String(localized: "\(got) is waiting for 0xBow's approval"), mark: "Privacy Pools")
         } catch {
-            let why = PrivateMove.words(error, network: Self.network)
+            // A lost answer is not a refusal: the relayer may have taken it.
+            let maybe = step == .sending && PrivateMove.mayHaveGone(error, since: began)
+            let lost = maybe && TorFallback.shared.relayWasRefused(since: began)
+            let said = lost ? String(localized: "0xBow's relayer did not answer") : PrivateMove.words(error, network: Self.network)
+            let why = maybe ? MoveFailure.words(said, moved: .maybe) : said
             step = .failed(why)
             await Notifications.outcome(.moveFailed, id: "pools:swap:\(Int(Date().timeIntervalSince1970))", place: "Privacy Pools",
-                                        body: String(localized: "Nothing was swapped"), mark: "Privacy Pools")
+                                        body: maybe ? why : String(localized: "Nothing was swapped"), mark: "Privacy Pools")
         }
     }
 

@@ -145,7 +145,7 @@ enum SafeStatementSigner {
     /// handed in (nil when the service is to be asked).
     static func prepare(chainId: Int, safe: String, innerHash: [UInt8],
                         requesterHash: [UInt8]?, pasted: Any?) async -> Result<Ready, Refusal> {
-        guard SafeSigner.hasAnyKey else { return .failure(.noKey) }
+        guard SafeSigner.hasLiveKey else { return .failure(.noKey) }
         guard SafeSigner.canSign(chainId: chainId), let seg = SafeSigner.seg(chainId: chainId) else {
             return .failure(.chainUnsupported(String(chainId)))
         }

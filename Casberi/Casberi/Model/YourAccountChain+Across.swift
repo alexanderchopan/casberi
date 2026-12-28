@@ -84,12 +84,34 @@ extension YourAccountChain {
         // A swap on arrival: its pools found for what is sent, so the fee
         // question carries the message's shape.
         var arrivalRoute: YourAccountSwap.Route?
+        // The worse of the two swaps is what is said of the price, here and
+        // there.
+        var impact = swap?.impact, offMarket = swap?.offMarket
         if arrivesAsItself == nil {
-            guard let into = Across.bridged(asset, on: dest.chainId), let target = buy.contract?.lowercased(),
-                  let found = try await bestRoute(dest, sell: into, buy: target, amount: bridged, ends: (false, false)) else {
+            let probe = YourAccountSwap.probe(bridged)
+            guard let into = Across.bridged(asset, on: dest.chainId), let target = buy.contract?.lowercased() else {
                 throw Failure(message: String(localized: "No pool on \(dest.name) swaps \(landing.symbol) for \(buy.symbol)"))
             }
-            arrivalRoute = found.route
+            async let market = marketPrices(dest, into, target)
+            guard let found = try await bestRouteProbed(dest, sell: into, buy: target, amount: bridged, ends: (false, false),
+                                                        probe: probe) else {
+                throw Failure(message: String(localized: "No pool on \(dest.name) swaps \(landing.symbol) for \(buy.symbol)"))
+            }
+            let route = await withFees(found.best.route, dest)
+            arrivalRoute = route
+            if let probe, let sliver = found.probeOut,
+               let there = YourAccountSwap.impact(amount: bridged, out: found.best.out, probe: probe, probeOut: sliver) {
+                impact = max(impact ?? 0, there)
+            }
+            let prices = await market
+            let (sold, bought) = probe.flatMap { p in found.probeOut.map { (p, $0) } } ?? (bridged, found.best.out)
+            switch SwapPriceCheck.verdict(
+                shortfall: SwapPriceCheck.shortfall(sold: sold, bought: bought, sellDecimals: landing.decimals, buyDecimals: buy.decimals,
+                                                    sellUSD: prices.sell, buyUSD: prices.buy),
+                fees: SwapPriceCheck.feeFraction(route.fees, hops: route.hops.count)) {
+            case .warn(let off), .refuse(let off): offMarket = max(offMarket ?? 0, off)
+            case .fine, .unchecked: break
+            }
         }
         let fees = try await acrossFees(asset, from: net, to: dest, amount: bridged, account: account, through: arrivalRoute,
                                         payee: payee)
@@ -121,9 +143,12 @@ extension YourAccountChain {
         guard let crossCalls = Across.calls(leg, fees: fees, account: account) else {
             throw Failure(message: String(localized: "This swap could not be written"))
         }
-        return YourAccountSwap.Quote(sellAmount: amount, buyAmount: leg.swap?.quoted ?? fees.outputAmount,
-                                     minimumBuy: leg.swap?.minimum ?? fees.outputAmount,
-                                     route: swap?.route, calls: (swap?.calls ?? []) + crossCalls, across: leg)
+        var quote = YourAccountSwap.Quote(sellAmount: amount, buyAmount: leg.swap?.quoted ?? fees.outputAmount,
+                                          minimumBuy: leg.swap?.minimum ?? fees.outputAmount,
+                                          route: swap?.route, calls: (swap?.calls ?? []) + crossCalls, across: leg)
+        quote.impact = impact
+        quote.offMarket = offMarket
+        return quote
     }
 
     /// **WHAT ARRIVES, PROVEN BEFORE FACE ID.** The

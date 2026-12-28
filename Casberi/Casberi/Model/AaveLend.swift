@@ -12,9 +12,10 @@ import Foundation
 ///   of the account. Taking back is `withdraw` to the account; all of it is
 ///   `type(uint256).max`, which Aave reads as the whole balance.
 /// - **ETH**: wrapped first (`WETH.deposit`), then the same approve and
-///   `supply`. Taking back withdraws the WETH and unwraps it; all of it
-///   withdraws the whole balance and unwraps what was read (the aToken rounds
-///   down a wei, so what arrives is never less).
+///   `supply`. Taking back withdraws the WETH and unwraps it through the
+///   network's Uniswap router; all of it withdraws the whole balance and
+///   unwraps what was read (the aToken rounds down a wei, so what arrives is
+///   never less).
 ///
 /// The approval is the amount, never unlimited: `supply` spends it to zero,
 /// so nothing is left standing for the Permissions door to flag.
@@ -110,28 +111,50 @@ enum AaveLend {
         return [approve, supply]
     }
 
+    /// The network's Uniswap SwapRouter02, the one that unwraps (the same pins
+    /// as `YourAccountSwap.unwrapper`, held equal by `aave-lend-selftest.sh`).
+    static func unwrapper(_ chainId: Int) -> String? {
+        switch chainId {
+        case 1: "0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45"
+        case 8453: "0x2626664c2603336e57b271c5c0b26f421741e481"
+        default: nil
+        }
+    }
+
     /// Take back `amount` (base units, decimal). With `all`, the whole
     /// balance is withdrawn (`max`) and `amount` is what was read of it, the
     /// ETH unwrapped; without, exactly `amount`.
+    ///
+    /// The WETH goes to the router, whose `unwrapWETH9` pays the account the
+    /// ETH in the same operation. WETH's own `withdraw` pays with a 2,300-gas
+    /// `transfer`, which your account's Safe cannot take in the check before
+    /// Face ID, so that check refused every ETH take back.
     static func takeBack(_ amount: String, all: Bool, in m: Market, account: String) -> [Call]? {
         guard m.place == .aave, let a = word(amount), isAddress(account), positive(amount) else { return nil }
         let withdraw = Call(to: m.pool, data: "0x69328dec" + word(address: m.asset) + (all ? max : a) + word(address: account),
                             value: "0")
         if m.native {
-            return [withdraw, Call(to: m.asset, data: "0x2e1a7d4d" + a, value: "0")]
+            guard let router = unwrapper(m.chainId) else { return nil }
+            return [withdraw,
+                    Call(to: m.asset, data: "0xa9059cbb" + word(address: router) + a, value: "0"),
+                    Call(to: router, data: "0x49404b7c" + a + word(address: account), value: "0")]
         }
         return [withdraw]
     }
 
     /// **NOTHING ELSE IS SIGNED.** Every call goes to the market's own asset
     /// or Pool, the approval names the Pool for no more than the supply, the
-    /// supply is on behalf of the account, a withdrawal pays the account, and
+    /// supply is on behalf of the account, a withdrawal pays the account, the
+    /// WETH sent to the pinned router is unwrapped to the account whole, and
     /// ETH rides only the wrap. Anything else, and the list is refused.
     static func checked(_ calls: [Call], in m: Market, account: String) -> Bool {
         if m.place == .olla { return OllaStake.checked(calls, account: account) }
         guard !calls.isEmpty, isAddress(account) else { return false }
         let me = word(address: account), pool = word(address: m.pool), asset = word(address: m.asset)
+        let router = m.native ? unwrapper(m.chainId) : nil
         var approved: String?
+        // The WETH the router holds until it is unwrapped.
+        var routed: String?
         for c in calls {
             let to = c.to.lowercased(), data = c.data.lowercased()
             let sel = String(data.prefix(10)), args = Array(words(data))
@@ -145,14 +168,18 @@ enum AaveLend {
                 approved = nil
             case (m.pool, "0x69328dec") where args.count == 3 && args[0] == asset && args[2] == me && c.value == "0":
                 continue
-            case (m.asset, "0x2e1a7d4d") where m.native && args.count == 1 && c.value == "0":
-                continue
+            case (m.asset, "0xa9059cbb") where routed == nil && args.count == 2 && router.map({ word(address: $0) }) == args[0]
+                && c.value == "0":
+                routed = args[1]
+            case (_, "0x49404b7c") where to == router && args.count == 2 && routed == args[0] && args[1] == me && c.value == "0":
+                routed = nil
             default:
                 return false
             }
         }
-        // An approval no supply spent is left standing: refused.
-        return approved == nil
+        // An approval no supply spent is left standing, and WETH no unwrap
+        // took is left at the router: refused.
+        return approved == nil && routed == nil
     }
 
     // MARK: - Reads

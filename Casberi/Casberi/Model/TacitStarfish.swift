@@ -468,7 +468,7 @@ final class TacitStarfish {
             case swap
         }
         /// The spend's id at Starfish's leader; `box:<n>` for a TAC box.
-        let id: String
+        var id: String
         let kind: Kind
         let symbol: String
         /// What lands (add) or leaves with its fee (take-out, send).
@@ -1302,7 +1302,7 @@ final class TacitStarfish {
             // Two sends before the first lands would share one link. One the
             // leader never took is tried again under its own number.
             if gift, let n = q.gift, gifts.contains(where: { $0.n == n && $0.coSigner == coSigner.lowercased() }),
-               !moves.contains(where: { $0.gift == n && $0.silent == true && $0.forcedAt == nil }) {
+               await !linkIsFree(n, asset: asset, root: root) {
                 throw TacitEngineWire.Failure(name: "Waiting", message: "an earlier link is still landing")
             }
             guard let fee = TacitEngineWire.tac(q.fee), let arrives = TacitEngineWire.tac(q.arrives) else {
@@ -1383,17 +1383,23 @@ final class TacitStarfish {
             let id = posted.id.isEmpty ? "local:" + UUID().uuidString : posted.id
             // Kept before the row that needs it, and whatever comes next.
             let kept = posted.payload.map { StarfishSpends.keep($0, id: id) } ?? false
-            // This one spends the notes of any the leader never took.
-            for old in moves where old.silent == true && old.forcedAt == nil && old.symbol == symbol {
-                if let n = old.gift, n != gift?.n { gifts.removeAll { $0.n == n } }
-                moves.removeAll { $0.id == old.id }
-            }
             let silent = posted.silent == true
+            let untaken = moves.filter { $0.silent == true && $0.forcedAt == nil && $0.symbol == symbol }
             if !silent || kept {
                 add(Move(id: id, kind: takeOutTo == nil && gift == nil ? .takeOut : .send, symbol: symbol, amount: takeOutAmount, at: .now,
                          to: takeOutTo.map { AddressTail.short($0) }, silent: silent ? true : nil, gift: gift?.n))
             }
+            // This one spends the notes of any the leader never took. A link
+            // goes with its send only once it reads as holding nothing: the
+            // leader may have taken it and not said so.
+            for old in untaken where old.id != id {
+                drop(old.id)
+                if let n = old.gift, n != gift?.n, let asset = Self.assets[symbol], await linkHolds(n, asset: asset, root: root) == false {
+                    gifts.removeAll { $0.n == n && $0.coSigner == self.kept?.coSigner }
+                }
+            }
             if silent { throw TacitEngineWire.Failure(name: "Silent", message: "Starfish's leader did not answer") }
+            await followTaken(id, payload: posted.payload)
             if away {
                 steps.mark(.sent, from: .starfishOut)
                 steps.finish(from: .starfishOut)
@@ -1405,20 +1411,53 @@ final class TacitStarfish {
                 takeOut = .sent
             }
         } catch {
-            // Nothing left, unless its send stands to go through Ethereum.
-            if let gift, !moves.contains(where: { $0.gift == gift.n && $0.at >= gift.at }) { gifts = giftsBefore }
-            await TacitEngine.shared.starfishDepositCancel()
             let cancelled = error is CancellationError
+            // Only a refusal says nothing left. A page that stopped, or a
+            // leader that did not answer, may have let it go: a link keeps
+            // its number, and nobody is told that nothing was sent.
+            let unheard = !cancelled && ((error as? TacitEngineWire.Failure)?.name == "Silent" || !StarfishSwap.refused(error))
+            if gift != nil, !unheard { gifts = giftsBefore }
+            await TacitEngine.shared.starfishDepositCancel()
             let words = Self.takeOutWords(error)
             if away {
-                if !cancelled { steps.fail(words, from: .starfishOut, nothingMoved: true) }
+                if unheard { steps.mark(.sent, from: .starfishOut) }
+                if !cancelled { steps.fail(words, from: .starfishOut, nothingMoved: !unheard) }
                 else { steps.clearAway() }
                 takeOut = .idle
                 stopEngineIfIdle()
             } else {
-                takeOut = cancelled ? .idle : .failed(words)
+                takeOut = cancelled ? .idle : .failed(unheard ? MoveFailure.words(words, moved: .maybe) : words)
             }
         }
+    }
+
+    /// Whether link `n` holds money or has some on its way; nil when it
+    /// can't be read.
+    private func linkHolds(_ n: Int, asset: Int, root: [UInt8]) async -> Bool? {
+        guard let s = try? await TacitEngine.shared.starfishGiftState(root: root, index: n, asset: asset),
+              let have = TacitEngineWire.tac(s.have), let coming = TacitEngineWire.tac(s.coming) else { return nil }
+        return have > 0 || coming > 0
+    }
+
+    /// Whether link `n`, given before, can be paid again. A send that stands
+    /// is waited for. One the leader never answered, or that stopped before
+    /// it could, may have been taken all the same, so the link is asked.
+    private func linkIsFree(_ n: Int, asset: Int, root: [UInt8]) async -> Bool {
+        if moves.contains(where: { $0.gift == n && ($0.silent != true || $0.forcedAt != nil) }) { return false }
+        let holds = await linkHolds(n, asset: asset, root: root)
+        return moves.contains { $0.gift == n } ? holds != true : holds == false
+    }
+
+    /// Waits for the block that takes it, its row kept by now. A leader that
+    /// lost it is handed it again and may number it anew: the row follows.
+    private func followTaken(_ id: String, payload: String?) async {
+        guard let now = await TacitEngine.shared.starfishExitSeen(), now != id,
+              var m = moves.first(where: { $0.id == id }) else { return }
+        // The new row first: a proof no row names is not kept.
+        if let payload { StarfishSpends.keep(payload, id: now) }
+        m.id = now
+        add(m)
+        drop(id)
     }
 
     // MARK: - Combining (2026-12-23; owner: "do 1, 2, 3")
@@ -1486,6 +1525,7 @@ final class TacitStarfish {
                 add(Move(id: id, kind: .combine, symbol: combineSymbol, amount: fee, at: .now, silent: silent ? true : nil))
             }
             if silent { throw TacitEngineWire.Failure(name: "Silent", message: "Starfish's leader did not answer") }
+            await followTaken(id, payload: posted.payload)
             combining = .sent
         } catch {
             await TacitEngine.shared.starfishDepositCancel()

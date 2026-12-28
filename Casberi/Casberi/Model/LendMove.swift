@@ -657,7 +657,7 @@ final class LendMove {
         }
         // The rows in the foot, as every Move sentence has.
         let steps = PrivateSendSteps.shared
-        steps.begin(.move, plan: plan)
+        let started = steps.begin(.move, plan: plan, from: .earn)
         stage = .working(.preparing)
         // **BEHIND ITS SHEET ONCE FACE ID HAS ANSWERED (user:
         // "make sure the same happens for the others too aave etc"):**
@@ -678,23 +678,37 @@ final class LendMove {
             unlock?.context.invalidate()
             faceIDPassed = false
         }
+        let followed = YourAccountChain.Followed()
         let work = Task {
-            try await YourAccountKey.$ahead.withValue(unlock) {
-                try await YourAccountChain.lendCalls(calls.map { ($0.to, $0.data, $0.value) }, on: net, reason: reason) { s in
-                    await MainActor.run {
-                        self.stage = .working(s)
-                        // Behind its sheet, the marks go to the capsule's run.
-                        let away: PrivateSendSteps.Source? = Self.kept === self ? .earn : nil
-                        switch s {
-                        case .signing, .cosigning: steps.mark(.signing, from: away)
-                        case .sending, .landing:
-                            steps.mark(.sent, from: away)
-                            goAway()
-                        case .preparing: break
+            try await YourAccountChain.$following.withValue(followed) {
+                try await YourAccountKey.$ahead.withValue(unlock) {
+                    try await YourAccountChain.lendCalls(calls.map { ($0.to, $0.data, $0.value) }, on: net, reason: reason) { s in
+                        await MainActor.run {
+                            self.stage = .working(s)
+                            // Behind its sheet, the marks go to the capsule's run.
+                            let away: PrivateSendSteps.Source? = Self.kept === self ? .earn : nil
+                            switch s {
+                            case .signing, .cosigning: steps.mark(.signing, from: away)
+                            case .sending, .landing:
+                                steps.mark(.sent, from: away)
+                                goAway()
+                            case .preparing: break
+                            }
                         }
                     }
                 }
             }
+        }
+        // Handed over and not known to have ended: `PublicPending` asks until
+        // the chain says, as it does for a send. A deposit counts in the basis
+        // now, or landing late it would read as money earned; one that never
+        // lands comes back off (`noteBases`).
+        func follow() {
+            guard let id = followed.id else { return }
+            if mode == .lend { moved(m, units: units, account: account) }
+            PublicPending.shared.add(.init(id: id, chainId: net.chainId, account: account,
+                                           nonceKey: SafeABI.hex(followed.nonceKey), nonce: followed.nonce, at: Date(),
+                                           swap: false, usd: 0, feeOnly: true, before: nil, started: started))
         }
         // Face ID's answer, as it comes: passed closes the sheet; turned
         // down ends the move where it is.
@@ -710,9 +724,14 @@ final class LendMove {
         do {
             let sent = try await work.value
             switch sent.outcome {
-            case .landed(let tx, _): steps.finish(from: .earn); moved(m, units: units, account: account); stage = .done(tx ?? "")
-            // Taken and not seen yet: done, with no transaction to name.
-            case .pending: steps.finish(from: .earn); moved(m, units: units, account: account); stage = .done("")
+            case .landed(let tx, _): steps.finish(from: .earn, started: started); moved(m, units: units, account: account); stage = .done(tx ?? "")
+            // Taken and not seen yet: on its way, never stamped.
+            case .pending:
+                steps.unseen(String(localized: "Not seen yet · checking"), from: .earn, started: started)
+                follow()
+                stage = .done("")
+                // Still kept: found to have failed, its slip opens Earn again.
+                return
             case .dryRun: steps.clear(); stage = .ready
             }
             if Self.kept === self { Self.kept = nil }
@@ -722,7 +741,8 @@ final class LendMove {
             // A refusal after the hand-off may still land (`afterSending`).
             let words = unlock?.refused == true ? String(localized: "Not sent")
                 : MoveFailure.words(failure.message, moved: failure.afterSending ? .maybe : .nothing, next: failure.next)
-            steps.fail(words, from: .earn, complete: true)
+            steps.fail(words, from: .earn, started: started, complete: true)
+            if failure.afterSending { follow() }
             stage = .failed(words)
         } catch {
             // Face ID turned down at the tap: nothing was signed.
@@ -734,7 +754,8 @@ final class LendMove {
             // The one step (best-wallet spec 5): an unfinished deposit or
             // withdrawal is tried again; Face ID's Not sent needs none.
             let next = unlock?.refused == true ? nil : String(localized: "Try again")
-            steps.fail(raw, from: .earn, next: next)
+            steps.fail(raw, from: .earn, started: started, next: next)
+            follow()
             let words = steps.shown(MoveFailure.words(raw, moved: .nothing, next: next))
             stage = .failed(words)
         }
@@ -895,7 +916,9 @@ final class LendMove {
     private func noteBases(account: String, heard: Set<String>) {
         var all = Self.bases()
         let was = all
-        for m in AaveLend.markets where heard.contains(Self.key(m)) {
+        // One still on its way is in neither figure for sure: its position waits.
+        let out = Set(PublicPending.shared.ops.filter { $0.account.caseInsensitiveCompare(account) == .orderedSame }.map(\.chainId))
+        for m in AaveLend.markets where heard.contains(Self.key(m)) && !out.contains(m.chainId) {
             let id = Self.basisID(account, m)
             let held = Decimal(string: lent[Self.key(m)] ?? "0") ?? 0
             guard held > 0 else { all.removeValue(forKey: id); continue }

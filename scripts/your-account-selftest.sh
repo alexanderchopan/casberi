@@ -133,7 +133,10 @@ check(low.count == high.count && Array(low.suffix(from: 142)) == Array(high.suff
 // as typed data, whose EIP-712 digest — read by the app's own general parser
 // — is the very hash this phone signs, on the adapter's domain and with a
 // session's keyed nonce alike.
-for (label, tdOp) in [("the adapter's op", aop), ("a keyed-nonce op", { var o = sop; o.entry = .adapter; return o }())] {
+for (label, tdOp) in [("the adapter's op", aop), ("a keyed-nonce op", { var o = sop; o.entry = .adapter; return o }()), ("the 4337 module's op", amod)] {
+    // The bytes the account's own check takes beside the hash are its preimage.
+    check(Keccak256.hash(YourAccountOp.safeOpData(tdOp, chainId: 8453)) == YourAccountOp.safeOpHash(tdOp, chainId: 8453)
+          && YourAccountOp.safeOpData(tdOp, chainId: 8453).count == 66, "\(label)'s bytes are not what its hash is of")
     let json = YourAccountOp.safeOpTypedData(tdOp, chainId: 8453)!
     let parsed = EIP712.parse(try! JSONSerialization.jsonObject(with: Data(json.utf8)))!
     check(EIP712.digest(parsed) == YourAccountOp.safeOpHash(tdOp, chainId: 8453), "\(label)'s typed data does not hash to the SafeOp hash the phone signs")
@@ -440,6 +443,13 @@ grep -q 'facts.held = YourAccountOp.sum(facts.held, usdcIn)' Casberi/Casberi/Mod
   && grep -q 'usdcIn: a.dollarIn' Casberi/Casberi/Model/YourAccountChain.swift \
   && grep -q 'usdcIn: a.dollarIn' Casberi/Casberi/Model/YourAccountChain+Preview.swift \
   || { echo "✗ a swap's incoming USDC no longer pays Pimlico's fee, or now pays Circle's"; exit 1; }
+# A send of what the same transaction's swap brings counts the swap's minimum:
+# paying a tag from ETH was refused for want of the USDC it was buying.
+grep -q 'tokensIn: a.tokensIn' Casberi/Casberi/Model/YourAccountChain.swift \
+  && grep -q 'let coming = tokensIn\[token.contract!.lowercased()\] ?? "0"' Casberi/Casberi/Model/YourAccountChain.swift \
+  && grep -q 'YourAccountOp.atMost(total, YourAccountOp.sum(tokenHeld, coming)) else {' Casberi/Casberi/Model/YourAccountChain.swift \
+  && grep -q 'guard crossing == nil else { return \[:\] }' Casberi/Casberi/Model/YourAccountChain.swift \
+  || { echo "✗ a send of what its own swap brings is refused, or counts what crosses away"; exit 1; }
 grep -q 'YourAccountKey.forgetSpendLimit()' Casberi/Casberi/Shell/RootShell.swift || { echo "✗ the spend limit's key and plans are no longer dropped at launch"; exit 1; }
 grep -q 'sessionIds(net, account).map(YourAccount7579.removeSessionCall)' Casberi/Casberi/Model/YourAccountChain.swift || { echo "✗ a co-signer change no longer removes a session left on chain"; exit 1; }
 grep -q 'if ((try? await Chain.knownThreshold(base, account)) ?? 1) >= 2 {' Casberi/Casberi/Model/RoundUpsPot+Chain.swift || { echo "✗ Round-ups' own move no longer waits where the co-signer is required"; exit 1; }
@@ -569,6 +579,23 @@ grep -q 'staleBack = (buy.id, total)' "$SENTENCE" && grep -q 'return (kept.units
 # before Face ID, said on the foot.
 grep -q 'if let w = YourAccountSwap.wrap(sell: sell, buy: buy, chainId: net.chainId) {' "Casberi/Casberi/Model/YourAccountChain+Swap.swift" \
   || { echo "✗ WETH for ETH asks the pools again, which find no route"; exit 1; }
+# Where the co-signer is required it is asked whichever contract the account
+# answers through: a new account is on Safe's 4337 module, and one key alone is
+# refused there (AA24, simulated on Base, Ethereum and Robinhood Chain).
+grep -q 'if coSigner == nil, deployed, try await bothRead {' "Casberi/Casberi/Model/YourAccountChain.swift" \
+  && grep -q 'let operationData = entry == .adapter ? answer : YourAccountOp.safeOpData(op, chainId: net.chainId)' "Casberi/Casberi/Model/YourAccountChain.swift" \
+  && grep -q 'if try await keysAsked >= 2 {' "Casberi/Casberi/Model/YourAccountChain+Preview.swift" \
+  || { echo "✗ a required co-signer is asked only on the 7579 adapter, so a new account's sends are refused"; exit 1; }
+# The key made ahead of a send is used only while this phone still holds it.
+grep -q 'publicKey(pending) != nil, holds(pending) { return pending }' Casberi/Casberi/Model/YourAccountKey.swift \
+  || { echo "✗ a send can hand the account to a key Face ID's re-enrolment killed"; exit 1; }
+# The balance an estimate is told covers anything a send could move: one ETH
+# refused every operation moving more.
+python3 -I - "Casberi/Casberi/Model/YourAccountChain.swift" <<'PY' || { echo "✗ an operation is priced against a balance smaller than what it could move"; exit 1; }
+import re, sys
+told = re.search(r'var override: \[String: Any\] = \[account: \["balance": "0x([1-9a-f][0-9a-f]*)"\]\]', open(sys.argv[1]).read())
+sys.exit(0 if told and 10**24 <= int(told[1], 16) < 2**128 else 1)
+PY
 grep -q 'let checked = YourAccountSwap.checkedWrap(quote, sell: s.sell, buy: s.buy, amount: s.amount,' "Casberi/Casberi/Model/YourAccountChain.swift" \
   || { echo "✗ an unwrap is signed without its check"; exit 1; }
 grep -q 'steps.append((calls, (s.buy, s.amount)))' "Casberi/Casberi/Model/YourAccountChain.swift" \

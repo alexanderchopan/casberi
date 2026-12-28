@@ -96,6 +96,8 @@ final class PrivateSendSteps {
         var kind: Kind
         var plan: Plan
         var started: Date
+        /// Whose move it is, once its own code has said so.
+        var from: Source?
         /// When each step after the first began, as the engine said it.
         var at: [Key: Date] = [:]
         var ended: Date?
@@ -174,7 +176,10 @@ final class PrivateSendSteps {
     /// begins in `run` and cannot overwrite it, and its own engine's words
     /// still reach it (`received`, `mark(_:from:)`).
     private(set) var away: Run? {
-        didSet { Self.announceEnd(from: oldValue, to: away) }
+        didSet {
+            Self.announceEnd(from: oldValue, to: away)
+            if oldValue?.isRunning == true, away?.isRunning != true, let awayFrom { sentAway[awayFrom]?.over = .now }
+        }
     }
     /// Whose engine is proving the send behind the sheet.
     private(set) var awayFrom: Source?
@@ -184,39 +189,99 @@ final class PrivateSendSteps {
     private(set) var awaySubject: StepSubject?
 
     /// The caller starts the clock at its tap, before a cold engine has said anything.
-    func begin(_ kind: Kind, plan: Plan, swap: Bool = false, quiet: Bool = false) {
-        run = Run(kind: kind, plan: plan, started: .now, swap: swap, quiet: quiet)
+    /// Answers with the run's start, which names it to the endings below.
+    @discardableResult
+    func begin(_ kind: Kind, plan: Plan, from source: Source? = nil, swap: Bool = false, quiet: Bool = false) -> Date {
+        let started = Date.now
+        run = Run(kind: kind, plan: plan, started: started, from: source, swap: swap, quiet: quiet)
+        return started
     }
 
     /// Max's send `k` of `n`, from `source`'s send: behind the sheet or in it.
     func setPart(_ k: Int, of n: Int, from source: Source) {
         if source == awayFrom, var behind = away, behind.isRunning {
             behind.part = k; behind.parts = n; away = behind
-        } else if var current = run, current.isRunning {
+        } else if inSheet(source), var current = run, current.isRunning {
             current.part = k; current.parts = n; run = current
         }
     }
 
+    /// The run a source last sent behind its sheet: when it was over there,
+    /// and when that source's own code said how it ended.
+    private struct SentAway { let started: Date; var over: Date?; var told: Date? }
+    @ObservationIgnored private var sentAway: [Source: SentAway] = [:]
+    /// An engine's "done" and its caller's are seconds apart. One never said
+    /// is let go after this, or the source's next run could not end.
+    private static let lateBy: TimeInterval = 120
+
+    private enum Slot { case behind, sheet, gone }
+
+    /// Where the run an ending is about stands. Two sends can be out at once,
+    /// the first behind its sheet and the second in one, and by source alone
+    /// one's end was written on the other. `started` (`begin`'s answer) names
+    /// the run. Without it the ending is of the run the source last sent
+    /// behind its sheet, until it has said so once: an engine's own "done"
+    /// comes first, and that run may be over or put away by now. A run that is
+    /// over or put away takes no second ending, and neither does another's.
+    private func place(_ source: Source, _ started: Date?) -> Slot {
+        let last = sentAway[source]
+        let late = last?.over.map { Date.now.timeIntervalSince($0) > Self.lateBy } ?? false
+        let untold = last.flatMap { $0.told == nil && !late ? $0.started : nil }
+        let named = started ?? untold
+        if let untold, named == untold { sentAway[source]?.told = .now }
+        if let named {
+            if away?.started == named { return .behind }
+            return run?.started == named ? .sheet : .gone
+        }
+        guard let run else { return .gone }
+        if let from = run.from { return from == source ? .sheet : .gone }
+        guard let told = last?.told ?? last?.over else { return .sheet }
+        return run.started > told ? .sheet : .gone
+    }
+
+    /// Whether the sheet's run may be `source`'s: it is, or never said whose.
+    private func inSheet(_ source: Source) -> Bool { run?.from == nil || run?.from == source }
+
+    /// The caller of `finishAway` or `failAway` has said how it ended.
+    private func toldAway() {
+        guard let awayFrom, sentAway[awayFrom]?.told == nil else { return }
+        sentAway[awayFrom]?.told = .now
+    }
+
     /// `source`'s send ended well: behind the sheet if it went there.
-    func finish(from source: Source) {
-        if source == awayFrom, away?.isRunning == true { finishAway() } else { finish() }
+    func finish(from source: Source, started: Date? = nil) {
+        switch place(source, started) {
+        case .behind: finishAway()
+        case .sheet: finish()
+        case .gone: break
+        }
     }
 
     /// `source`'s send failed: behind the sheet if it went there.
     /// `complete`: the reason already says whether money moved (Railgun's
     /// and Privacy Pools' own sentences). `nothingMoved`: the caller knows
     /// nothing did, whatever step was reached (`MoveFailure`).
-    func fail(_ reason: String, from source: Source, complete: Bool = false, nothingMoved: Bool = false, next: String? = nil) {
-        if source == awayFrom, away?.isRunning == true { failAway(reason, complete: complete, nothingMoved: nothingMoved, next: next) }
-        else { fail(reason, complete: complete, nothingMoved: nothingMoved, next: next) }
+    func fail(_ reason: String, from source: Source, started: Date? = nil, complete: Bool = false, nothingMoved: Bool = false, next: String? = nil) {
+        switch place(source, started) {
+        case .behind: failAway(reason, complete: complete, nothingMoved: nothingMoved, next: next)
+        case .sheet: fail(reason, complete: complete, nothingMoved: nothingMoved, next: next)
+        case .gone: break
+        }
     }
 
     /// Move's running send leaves its sheet. One at a time: false while
     /// another is still going behind its own.
     @discardableResult
     func sendAway(from source: Source, landed: String, subject: StepSubject? = nil) -> Bool {
-        guard let current = run, current.kind == .move, current.isRunning else { return false }
-        guard away?.isRunning != true else { return false }
+        guard var current = run, current.kind == .move, current.isRunning else { return false }
+        current.from = source
+        guard away?.isRunning != true else {
+            // Its next ending is this one's, in the sheet.
+            if sentAway[source]?.over != nil { sentAway[source] = nil }
+            run = current
+            return false
+        }
+        sentAway[source] = SentAway(started: current.started)
         away = current
         awayFrom = source
         awayLanded = landed
@@ -236,16 +301,30 @@ final class PrivateSendSteps {
 
     /// The send behind the sheet failed in the caller's own code.
     func failAway(_ reason: String, complete: Bool = false, nothingMoved: Bool = false, next: String? = nil) {
+        toldAway()
         guard var current = away, current.isRunning else { return }
         current.ended = .now
         current.ok = false
         current.reason = complete ? reason
             : MoveFailure.words(reason, reachedNetwork: current.reachedNetwork, nothingMoved: nothingMoved, swap: current.swap, next: next)
-        away = current
+        away = Self.unsettled(current)
+    }
+
+    /// A failure behind its sheet that may have gone ends as taken and not
+    /// seen: headed "Not sent" with Try again under it, it asked for the same
+    /// money twice.
+    private static func unsettled(_ failed: Run) -> Run {
+        guard failed.ok == false, let reason = failed.reason, MoveFailure.mayHaveGone(reason) else { return failed }
+        var current = failed
+        current.ok = nil
+        current.reachedNetwork = true
+        current.unseen = reason
+        return current
     }
 
     /// The send behind the sheet came back good and the engine never said so.
     func finishAway() {
+        toldAway()
         guard var current = away, current.isRunning else { return }
         current.ended = .now
         current.ok = true
@@ -257,7 +336,7 @@ final class PrivateSendSteps {
     /// ends, not landed and not failed, saying `words` (item 1 of the
     /// improve spec, 2026-12-10). No stamp and no notification: those wait
     /// for `settleUnseen`.
-    func unseen(_ words: String, from source: Source) {
+    func unseen(_ words: String, from source: Source, started: Date? = nil) {
         func ended(_ run: Run) -> Run {
             var current = run
             current.ended = .now
@@ -266,8 +345,11 @@ final class PrivateSendSteps {
             current.unseen = words
             return current
         }
-        if source == awayFrom, let behind = away, behind.isRunning { away = ended(behind) }
-        else if let current = run, current.isRunning { run = ended(current) }
+        switch place(source, started) {
+        case .behind: if let behind = away, behind.isRunning { away = ended(behind) }
+        case .sheet: if let current = run, current.isRunning { run = ended(current) }
+        case .gone: break
+        }
     }
 
     /// A run left unseen, settled: landed (`ok` true, the stamp), failed
@@ -300,7 +382,7 @@ final class PrivateSendSteps {
         // The engine's words about a send behind its sheet go to it there,
         // and only its own engine's.
         if let behind = away, awayFrom == .aztec, behind.kind == kind, behind.isRunning {
-            if step != "checking" { away = Self.advanced(behind, step: step, body: body) }
+            if step != "checking" { away = Self.unsettled(Self.advanced(behind, step: step, body: body)) }
             return
         }
         if step == "checking" {
@@ -344,6 +426,7 @@ final class PrivateSendSteps {
             away = Self.advanced(behind, step: key.rawValue, body: [:])
             return
         }
+        if let source, !inSheet(source) { return }
         guard let current = run, current.isRunning, key != .checking else { return }
         run = Self.advanced(current, step: key.rawValue, body: [:])
     }
@@ -351,7 +434,7 @@ final class PrivateSendSteps {
     /// The run waits on you, or no longer does: behind its sheet or in it.
     func waitOnYou(_ words: String?, from source: Source) {
         if source == awayFrom, var behind = away, behind.isRunning { behind.waitingOnYou = words; away = behind }
-        else if var current = run, current.isRunning { current.waitingOnYou = words; run = current }
+        else if inSheet(source), var current = run, current.isRunning { current.waitingOnYou = words; run = current }
     }
 
     /// The caller's own success, of the sheet's own run.
@@ -382,7 +465,7 @@ final class PrivateSendSteps {
     /// whether money moved; its own words when no run carries one.
     func shown(_ why: String) -> String {
         if let run, run.ok == false, let reason = run.reason { return reason }
-        if let away, away.ok == false, let reason = away.reason { return reason }
+        if let away, away.ok != true, let reason = away.reason { return reason }
         return why
     }
 
@@ -392,7 +475,7 @@ final class PrivateSendSteps {
     func reverted(_ reason: String, from source: Source) {
         if source == awayFrom, var behind = away, behind.ended != nil, behind.ok == true {
             behind.ok = false; behind.reason = reason; away = behind
-        } else if var current = run, current.kind == .move, current.ended != nil, current.ok == true {
+        } else if inSheet(source), var current = run, current.kind == .move, current.ended != nil, current.ok == true {
             current.ok = false; current.reason = reason; run = current
         }
     }

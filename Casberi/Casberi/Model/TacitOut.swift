@@ -236,6 +236,9 @@ final class TacitOut {
     /// account nor your co-signer); your account never claims for it.
     private(set) var elseTo: String?
 
+    /// Paid to someone else, public or private: nothing for you to claim.
+    var isToOthers: Bool { payTo != nil || elseTo != nil }
+
     /// **AGAIN (as Send's):** the last private send,
     /// kept on this phone; Send's To leads with it.
     struct Again: Codable, Equatable {
@@ -578,7 +581,7 @@ final class TacitOut {
             // Not taken, so nothing is owed: Try again, never Claim.
             if s.status == "refused" { handed = false; forgetLeaving(id); throw Stop.refused }
         }
-        throw elseTo == nil ? Stop.slow : Stop.slowElse
+        throw isToOthers ? Stop.slowElse : Stop.slow
     }
 
     /// Tacit has it, and it is not yet where it goes: Holdings says so.
@@ -602,14 +605,14 @@ final class TacitOut {
         step = .idle
         quote = nil
         units = 0
-        if elseTo != nil { handed = false }
+        if isToOthers { handed = false }
     }
 
     func reset() {
         // **NEVER UNDER A SEND:** opening the page again while
         // the account opened set the amount to nothing, and the send died.
         if inFlight || step == .done { return }
-        if elseTo != nil { handed = false }
+        if isToOthers { handed = false }
         step = .idle
         quote = nil
         units = 0

@@ -450,6 +450,10 @@ function sendOwn(wallet, interaction, gasJSON, ownHolds, payments = 1, key = nul
   return run.finally(() => { sendingOwn--; });
 }
 
+// A private send is read back from nowhere: the app writes it down when
+// Aztec's node takes it, not when its block is seen.
+const tellSent = (symbol, pays) => tx => native('engineSent', { tx, symbol, pays });
+
 // Asked before a send pays from the account's own gas: holding none, it is
 // told so and nothing is proved (a top-up Aztec has not carried pays nothing).
 const holdsGas = wallet => async () => (await ownFeeJuice(wallet)) > 0n;
@@ -553,7 +557,7 @@ const own = {
     const fpc = await privateFpc(wallet).catch(() => null);
     out.push({ kind: 'feeJuice', address: feeJuice.address.toString(), symbol: 'Fee Juice', decimals: 18,
                public: await read(fj, 'balance_of_public'),
-               private: fpc ? (await privateGasBalance(fpc, me)).toString() : null });
+               private: fpc ? await read(fpc, 'balance_of') : null });
     for (const address of await wallet.pxe.getContracts()) {
       if (address.equals(feeJuice.address) || address.equals(me)) continue;
       try {
@@ -731,7 +735,8 @@ const own = {
     const me = AztecAddress.fromStringUnsafe(accountAddress);
     const token = await Contract.at(AztecAddress.fromStringUnsafe(asset.token), shieldToken, wallet);
     const send = token.methods.transfer_private_to_private(me, AztecAddress.fromStringUnsafe(to), BigInt(units), 0n);
-    const { receipt, paid, gasNonce } = await sendOwn(wallet, send, gasJSON, holdsGas(wallet), 1, warmKey(symbol, [{ to, units }], gasJSON));
+    const { receipt, paid, gasNonce } = await sendOwn(wallet, send, gasJSON, holdsGas(wallet), 1, warmKey(symbol, [{ to, units }], gasJSON),
+      tellSent(symbol, [{ to, units }]));
     log('sentPrivately', { tx: receipt.txHash.toString(), status: receipt.status, paid });
     return { tx: receipt.txHash.toString(), status: String(receipt.status), paid, gasNonce };
   },
@@ -790,7 +795,7 @@ const own = {
     const sends = pays.map(p => token.methods.transfer_private_to_private(me, AztecAddress.fromStringUnsafe(p.to), BigInt(p.units), 0n));
     const interaction = sends.length === 1 ? sends[0] : new BatchCall(wallet, sends);
     const key = warmKey(symbol, pays, gasJSON);
-    const { receipt, paid, gasNonce } = await sendOwn(wallet, interaction, gasJSON, holdsGas(wallet), pays.length, key);
+    const { receipt, paid, gasNonce } = await sendOwn(wallet, interaction, gasJSON, holdsGas(wallet), pays.length, key, tellSent(symbol, pays));
     log('sentPrivatelyMany', { tx: receipt.txHash.toString(), status: receipt.status, paid, pays: pays.length });
     return { tx: receipt.txHash.toString(), status: String(receipt.status), paid, gasNonce };
   },

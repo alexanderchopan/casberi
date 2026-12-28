@@ -212,6 +212,9 @@ guard_check() {   # $1 = SafeSigner.swift path, $2 = SignerKey.swift path
   # …and an unreadable keychain is never reported as destroyed: that sentence
   # sends somebody to get an on-chain transaction done.
   grep -qE 'return \.present$' "$ky" || return 1
+  # (9) A key a reinstall left is taken back before a second one is made: the
+  # new item cannot be stored over it, and it may already own a Safe.
+  grep -q 'if let adopted = try adoptStoredKey() { return adopted }' "$ky" || return 1
   return 0
 }
 guard_check "$SIGNER" "$KEY" \
@@ -301,6 +304,16 @@ grep -qi 'signature is sent to Safe' "$REACH" \
 CARD_CODE=$(strip_comments "$CARD")
 printf '%s' "$CARD_CODE" | grep -q 'ready.standing.hasNoSpareOwner' \
   || { echo "✗ the sign block no longer states an N-of-N Safe — the one warning that cannot be recovered from"; exit 1; }
+# …and every piece of money and authority the signature covers is on it: the
+# value a call carries, the calls inside a nested batch, the new threshold.
+printf '%s' "$CARD_CODE" | grep -q 'guard reading.leavesOutValue(value) else { return said }' \
+  || { echo "✗ the sign block no longer says what a contract call sends along"; exit 1; }
+printf '%s' "$CARD_CODE" | grep -q 'reading.batchCalls$' \
+  && { echo "✗ the sign block lists only the outer calls again — a nested batch would be signed for unseen"; exit 1; }
+[[ $(printf '%s' "$CARD_CODE" | grep -c 'ready.reading.numberedCalls') -eq 4 ]] \
+  || { echo "✗ the list, the unlimited check, Raw transaction and the unread count no longer all read the nested calls"; exit 1; }
+printf '%s' "$CARD_CODE" | grep -q 'as an owner and sets the threshold to \\(threshold).")' \
+  || { echo "✗ an owner change no longer states the threshold it sets"; exit 1; }
 printf '%s' "$CARD_CODE" | grep -q 'SignerKey.presence() == .destroyed' \
   || { echo "✗ the sign block no longer detects a destroyed key — it would show a Sign button that can never work"; exit 1; }
 grep -q 'needingASpareOwner' Casberi/Casberi/Screens/SafeScreen.swift \
@@ -603,9 +616,12 @@ let removeOwner = "0xf8dc5dd9"
     + "0000000000000000000000001111111111111111111111111111111111111111"
     + "0000000000000000000000002222222222222222222222222222222222222222"
     + "0000000000000000000000000000000000000000000000000000000000000001"
-check("removeOwner names the SECOND argument, not the list cursor",
+check("removeOwner names the SECOND argument, not the list cursor, and the new threshold",
       SafeCalldata.read(data: removeOwner, to: SAFE, value: "0", safe: SAFE)
-        == .removeOwner(owner: EIP55.checksum("0x2222222222222222222222222222222222222222")))
+        == .removeOwner(owner: EIP55.checksum("0x2222222222222222222222222222222222222222"), threshold: "1"))
+check("a removeOwner cut before its threshold is undecoded, never a removal that hides it",
+      SafeCalldata.read(data: String(removeOwner.dropLast(64)), to: SAFE, value: "0", safe: SAFE)
+        == .undecoded(selector: "0xf8dc5dd9"))
 let changeThreshold = "0x694e80c3"
     + "0000000000000000000000000000000000000000000000000000000000000001"
 check("changeThreshold reads the new threshold — the number that can void the whole promise",
@@ -670,6 +686,7 @@ func multiSend(_ entries: [String]) -> String {
         + String(format: "%064x", packed.count / 2) + packed + pad
 }
 let ONE_TRANSFER = packedEntry(op: 0, to: USDC, value: 0, data: TRANSFER_CALLDATA)
+let ONE_READ = SafeCalldata.erc20Transfer(recipient: "0xABcdEFABcdEFabcdEfAbCdefabcdeFABcDEFabCD", amount: "1000000")
 
 let twoTransfers = batchRead(multiSend([ONE_TRANSFER, ONE_TRANSFER]))
 check("two packed transfers walk into two calls",
@@ -784,6 +801,27 @@ check("a nested batch is walked, not refused",
       nested.batchCalls.first?.reading.batchCalls.count == 1)
 check("…and an empty batch is never 'fully readable' — [] is the refusal",
       !SafeCalldata.batch([]).isFullyReadable)
+// What a nested batch does is drawn too: a count alone would let two transfers
+// be signed for unseen.
+let deep = batchRead(multiSend([ONE_TRANSFER,
+                                packedEntry(op: 1, to: MS, value: 0, data: multiSend([ONE_TRANSFER, ONE_TRANSFER])),
+                                ONE_TRANSFER]))
+check("a nested batch's calls are listed under it, and the outer positions hold",
+      deep.numberedCalls.map(\.position) == ["1", "2", "2.1", "2.2", "3"])
+check("…each with its own reading",
+      deep.numberedCalls[2].call.reading == ONE_READ && deep.numberedCalls[3].call.reading == ONE_READ)
+check("a lone call has no list", SafeCalldata.send.numberedCalls.isEmpty)
+// Any contract call can carry the chain's own token along with it.
+check("a transfer that also sends the chain's own token says so",
+      ONE_READ.leavesOutValue(ONE_ETH) && ONE_READ.leavesOutValue("1"))
+check("…so do an unread call and one its protocol describes",
+      SafeCalldata.undecoded(selector: "0xdeadbeef").leavesOutValue("1")
+        && SafeCalldata.described(ClearSign.Reading(owner: nil, contract: nil, intent: "Claim", sentence: nil, lines: []))
+            .leavesOutValue("1"))
+check("…and a call that sends none says nothing more",
+      !ONE_READ.leavesOutValue("0") && !SafeCalldata.undecoded(selector: "0xdeadbeef").leavesOutValue("0"))
+check("a plain send already names its amount; a delegatecall sends nothing of its own",
+      !SafeCalldata.send.leavesOutValue(ONE_ETH) && !SafeCalldata.delegateCall(target: TO).leavesOutValue(ONE_ETH))
 
 // --- THE OPERATION READS FIRST ----------------------------------
 // Formerly the reader never saw `operation`: a `multiSend` was walked as the
@@ -1433,8 +1471,20 @@ mutate "an unwalkable batch is presented as fully read" \
 
 # removeOwner's linked-list cursor named as the owner being removed.
 mutate "removeOwner reads its list cursor as the owner" \
-  'if let a = address(1) { return .removeOwner(owner: a) }' \
-  'if let a = address(0) { return .removeOwner(owner: a) }'
+  'if let a = address(1), let n = number(2) { return .removeOwner(owner: a, threshold: n) }' \
+  'if let a = address(0), let n = number(2) { return .removeOwner(owner: a, threshold: n) }'
+
+# A nested batch counted and never opened.
+mutate "a nested batch's own calls are left out of the list" \
+  '+ call.reading.numberedCalls.map' \
+  '+ SafeCalldata.send.numberedCalls.map'
+
+# The chain's own token riding a contract call, unsaid.
+mutate "the value a contract call carries goes unsaid" \
+  'case .send, .rejection, .batch, .delegateCall: return false
+        default: return true' \
+  'case .send, .rejection, .batch, .delegateCall: return false
+        default: return false'
 
 # The refusal itself. A known selector with unreadable arguments summarised
 # anyway is the fluent wrong summary §8.5 exists to ban.
@@ -1618,6 +1668,9 @@ guard_mutate "the N-of-N warning becomes a refusal" signer \
 guard_mutate "the biometric gate is widened to any enrolled face" key \
   'SecAccessControlCreateWithFlags(nil, accessible, [.biometryCurrentSet], &acError)' \
   'SecAccessControlCreateWithFlags(nil, accessible, [.biometryAny], &acError)'
+# A reinstall's key, never looked for: making one then fails for good.
+guard_mutate "a key left by a reinstall is no longer taken back" key \
+  'if let adopted = try adoptStoredKey() { return adopted }' ''
 # The self-check that the signature really is this phone's.
 guard_mutate "the recovered-address self-check is dropped" key \
   'recoveredAddress.lowercased() == expected.lowercased()' 'true'

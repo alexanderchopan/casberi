@@ -955,6 +955,8 @@ final class RailgunMove {
             if Self.kept === self, steps.away != nil { steps.failAway(Self.words(error), complete: true) } else { steps.fail(Self.words(error), complete: true) }
             stage = .failed(Self.words(error))
             if Self.kept === self { DSHaptic.failure() }
+            // Read again, so the balance it says to check is today's.
+            if Self.mayLand(error) { RailgunHoldings.shared.afterMove() }
             // A broadcaster that turned it down sent nothing, and the engine
             // passes it over now: priced again at once, the next way and its
             // cost are on the sheet, so the next tap is the one that goes
@@ -965,6 +967,12 @@ final class RailgunMove {
                 else if toSomeoneElse { await requote() }
             }
         }
+    }
+
+    /// A send that threw with its transaction handed over: it may still land.
+    static func mayLand(_ error: Error) -> Bool {
+        if case .notMined? = error as? RailgunPocket.Failure { return true }
+        return (error as? RailgunEngineWire.Failure)?.name == "BroadcastUnconfirmed"
     }
 
     /// **"SWAPPED" IS SAID ONCE IT IS IN A BLOCK.** A send was
@@ -1098,12 +1106,14 @@ final class RailgunMove {
     /// cause logged whatever the words.
     static func words(_ error: Error) -> String {
         NSLog("railgunMove| failed | %@", String(describing: error))
-        // The broadcaster may already have it: never "nothing was sent".
+        // The broadcaster may already have it: never "nothing was sent". No
+        // Transactions row is written for a private send or swap, so the
+        // balance is what tells.
         if (error as? RailgunEngineWire.Failure)?.name == "BroadcastUnconfirmed" {
-            return String(localized: "Broadcaster didn't confirm. Check Activity before resending.")
+            return String(localized: "Broadcaster didn't confirm. Check your Railgun balance before resending.")
         }
         if case .notMined? = error as? RailgunPocket.Failure {
-            return String(localized: "Not in a block after 4 minutes. Check Activity first.")
+            return String(localized: "Not in a block after 4 minutes. Check your Railgun balance first.")
         }
         if case .failedOnChain? = error as? RailgunPocket.Failure {
             return String(localized: "It failed on Ethereum. Your tokens did not move.")

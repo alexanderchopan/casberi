@@ -207,6 +207,8 @@ check(((payDecoded["extensions"] as? [String: Any])?["builder-code"] as? [String
 check(B.paymentAccepted(json("{\"accepted\":true}")) && B.paymentAccepted(json("{\"success\":true,\"status\":\"payment_confirmed\"}")) && !B.paymentAccepted(json("{\"error\":\"x\"}")), "a payment taken, either way it is said")
 check(B.refusal(json("{\"error_code\":\"INVOICE_NOT_PAYABLE\",\"agent_instructions\":\"Request could not be completed; see error_code.\"}"), status: 403) == "Request could not be completed; see error_code.", "a refusal in Bitrefill's words")
 check(B.refusal(json("{\"error\":\"Payment required\"}"), status: 402) == "Bitrefill refused (402)", "a bare 402 is not a reason")
+check([400, 401, 402, 403, 404, 422].allSatisfy(B.paymentRefused(status:)), "a refusal: nothing was taken")
+check(![0, 200, 408, 409, 425, 429, 500, 502, 503, 504].contains(where: B.paymentRefused(status:)), "no answer, a time-out or a failing server is not a refusal")
 
 // ── The order ──────────────────────────────────────────────────────────────
 let delivered = B.Standing.parse(json("""
@@ -251,6 +253,7 @@ mutate 's/if let extensions = root\["extensions"\] \{ payload\["extensions"\] = 
 mutate 's/\$0\.scheme == "exact" && \$0\.chainId == chainId/\$0.chainId == chainId/' "a requirement of another scheme taken"
 mutate 's/if let statement, !statement\.isEmpty \{ lines \+= \[statement, ""\] \}//' "the statement left out of the message"
 mutate 's/\.sorted \{ \$0\.value < \$1\.value \}//' "packages in the server's order"
+mutate 's/\(400\.\.<500\)\.contains\(status\) && /status != 200 \&\& /' "a payment with no answer read as refused"
 
 # ── Reachability: the words are wired (a guard asserts the USE) ────────────
 grep -q 'case .buy: buyClauses' "$MOVE" || fail "Move's sentence has no Buy clauses"
@@ -261,6 +264,12 @@ grep -q 'if verb == .buy { buyNow(); return }' "$MOVE" || fail "the foot's verb 
 grep -q 'BitrefillCodeRows(thing: thing)' "$SHEET" || fail "the sheet draws no code rows"
 grep -q 'paid\["PAYMENT-SIGNATURE"\] = header' "$X402" || fail "the payment is not sent in PAYMENT-SIGNATURE"
 grep -q '"SIGN-IN-WITH-X": header' "$X402" || fail "the sign-in is not sent in SIGN-IN-WITH-X"
+# The row holds the invoice, the only way to the code: written before the
+# payment is posted, removed only on a refusal.
+land_at=$(grep -n '_ = land(invoice: invoice, product: product, value: value, delivered: false)' "$X402" | cut -d: -f1)
+post_at=$(grep -n 'headers: paid, service: service' "$X402" | cut -d: -f1)
+[[ -n "$land_at" && -n "$post_at" && $land_at -lt $post_at ]] || fail "a payment whose answer is lost leaves no row"
+grep -q 'if BitrefillBuy.paymentRefused(status: status3), let context' "$X402" || fail "the row is removed without a refusal"
 grep -q 'YourAccountMessage.signTypedData' "$X402" || fail "the authorization is not signed by the account"
 grep -q 'SafeWebAuthn.isMagic(answer)' "$MESSAGE" || fail "a message signature leaves the phone unchecked"
 grep -q 'redemption_info.*NEVER read here' "$BRIDGE" || fail "the keyed seat's rule on codes is gone"

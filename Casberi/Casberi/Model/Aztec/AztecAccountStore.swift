@@ -346,11 +346,38 @@ final class AztecAccountStore {
         var out: [(name: String, units: Decimal, decimals: Int)] = []
         for h in after where h.kind == .token {
             guard let decimals = h.decimals, let now = h.privateUnits.flatMap({ Decimal(string: $0) }) else { continue }
-            let was = before.first { $0.address == h.address }?.privateUnits.flatMap { Decimal(string: $0) } ?? 0
+            let last = before.first { $0.address == h.address }
+            // Not read last time is not zero: Shield's tokens are always
+            // answered for, so one with no last reading was not read either.
+            let unread = last == nil ? priced[h.address.lowercased()] != nil : last?.privateUnits == nil
+            guard !unread else { continue }
+            let was = last?.privateUnits.flatMap { Decimal(string: $0) } ?? 0
             let rise = now - was - (expected[h.name] ?? 0)
             if rise > 0 { out.append((h.name, rise, decimals)) }
         }
         return out
+    }
+
+    /// **A SIDE THAT WAS NOT READ KEEPS ITS LAST READING.** The engine
+    /// answers nil for what the node would not give, and leaves out a token it
+    /// could not read at all: neither is an empty balance. `whole` is false
+    /// when money kept its last reading, whose time then stands.
+    static func kept(_ last: [Holding], under read: [Holding]) -> (rows: [Holding], whole: Bool) {
+        var whole = true
+        var rows = read.map { h -> Holding in
+            guard h.kind != .nft, let was = last.first(where: { $0.kind == h.kind && $0.address == h.address }) else { return h }
+            let filled = Holding(kind: h.kind, address: h.address, name: h.decimals == nil ? was.name : h.name,
+                                 decimals: h.decimals ?? was.decimals, privateUnits: h.privateUnits ?? was.privateUnits,
+                                 publicUnits: h.publicUnits ?? was.publicUnits)
+            if filled != h, priced[h.address.lowercased()] != nil { whole = false }
+            return filled
+        }
+        for was in last where was.kind == .token && priced[was.address.lowercased()] != nil
+            && !rows.contains(where: { $0.address == was.address }) {
+            rows.append(was)
+            whole = false
+        }
+        return (rows, whole)
     }
 
     private func noticeIncoming(before: [Holding], after: [Holding]) {
@@ -379,9 +406,12 @@ final class AztecAccountStore {
         }
     }
 
+    /// Marked once, and what it brings is expected then: your own money
+    /// coming in, not a payment to you.
     func markShieldClaimed(_ nonce: UInt64) {
-        guard let i = snapshot.shield?.firstIndex(where: { $0.nonce == nonce }) else { return }
+        guard let i = snapshot.shield?.firstIndex(where: { $0.nonce == nonce }), let d = snapshot.shield?[i], !d.claimed else { return }
         snapshot.shield?[i].claimed = true
+        expect(symbol: d.symbol, units: d.amountUnits)
         save()
     }
 
@@ -470,11 +500,19 @@ final class AztecAccountStore {
         do {
             let address = try await AztecEngine.shared.accountAddress()
             guard let rows = try await AztecEngine.shared.call("holdings") as? [[String: Any]] else { return false }
-            let before = snapshot.readAt == nil ? nil : snapshot.holdings
+            // Another account's reading is never this one's last.
+            let another = setAside(for: address)
+            let read = Self.kept(another ? [] : snapshot.holdings, under: rows.compactMap(Self.holding))
+            // A claim that landed while Casberi was away is found before a
+            // rise is called a payment.
+            if !another, snapshot.readAt != nil, !Self.risen(before: snapshot.holdings, after: read.rows, expected: expectedIn).isEmpty {
+                await ShieldBridge.findClaimed()
+            }
+            let before = another || snapshot.readAt == nil ? nil : snapshot.holdings
             snapshot.address = address
-            snapshot.holdings = rows.compactMap(Self.holding)
+            snapshot.holdings = read.rows
             if let before { noticeIncoming(before: before, after: snapshot.holdings) }
-            snapshot.readAt = Date()
+            if read.whole || snapshot.readAt == nil { snapshot.readAt = Date() }
             if snapshot.holdings.contains(where: \.isHeld) { snapshot.used = true }
             save()
             return true
@@ -558,6 +596,18 @@ final class AztecAccountStore {
         }
         snapshot.rollup = now
         save()
+    }
+
+    /// The engine answers for another account than the one last read: this
+    /// phone's root is no longer the one that made it. What was known of that
+    /// account is set aside under its address, never written over.
+    private func setAside(for address: String) -> Bool {
+        guard let was = snapshot.address, was.lowercased() != address.lowercased() else { return false }
+        if let data = try? JSONEncoder().encode(snapshot) {
+            DefaultsWrite.set(data, forKey: "\(Self.key).\(was.lowercased())")
+        }
+        privateLog("aztecEngine| account | %@ is now %@; reading set aside", AddressTail.short(was), AddressTail.short(address))
+        return true
     }
 
     private func save() {

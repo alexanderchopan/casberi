@@ -56,7 +56,11 @@ final class FreshReceive {
     var homeNeedsGas: [String: String] = [:]
     @ObservationIgnored private var looking = false
     @ObservationIgnored private var looked: Date = .distantPast
+    /// Whose turn it is among the older addresses. A background pass is often
+    /// a new launch, so it starts anywhere, never always at the same ones.
+    @ObservationIgnored private var turn = Int.random(in: 0..<1024)
     @ObservationIgnored private var walked: Set<String> = []
+    @ObservationIgnored private var walking = false
 
     private init() {
         entries = UserDefaults.standard.data(forKey: Self.key)
@@ -114,13 +118,20 @@ final class FreshReceive {
     }
 
     /// New address: the next index of the current root, derived on the
-    /// phone, never used before on any network (one index per address).
+    /// phone, never used before on any network (one index per address). None
+    /// for a root from another phone until its addresses are walked back:
+    /// counted from an empty book, it would be one already paid.
     @discardableResult
     func make() -> FreshAddress.Entry? {
         guard !DemoMode.isActive, let network else { return nil }
         do {
             let root = try PrivateRootKey.ensure()
             rootID = root
+            guard PrivateRootKey.madeHere(root) || walked.contains(walkKey(root, network)) else {
+                failure = Self.restoring
+                Task { await restore() }
+                return nil
+            }
             let index = FreshAddress.nextIndex(entries, root: root)
             let entry = FreshAddress.Entry(index: index, address: try FreshSigner.address(index, root: root),
                                            made: Date(), state: .waiting, root: root,
@@ -143,8 +154,9 @@ final class FreshReceive {
     /// little private ETH on its gas, which asks for you.
     func check(context: ModelContext, force: Bool = false) async {
         guard !DemoMode.isActive, !looking, force || Date().timeIntervalSince(looked) > 15 else { return }
-        let watched = FreshAddress.watched(entries)
+        let watched = FreshAddress.watched(entries, turn: turn)
         guard !watched.isEmpty else { return }
+        turn += 1
         looking = true
         looked = Date()
         defer { looking = false }
@@ -236,24 +248,28 @@ final class FreshReceive {
         if let data = try? JSONEncoder().encode(walked.sorted()) { DefaultsWrite.set(data, forKey: Self.walkedKey) }
     }
 
-    /// Walks back the addresses of every root this phone holds and has no
-    /// book for on this network: asks each address its balance and nonce
+    /// What Copy says while the walk goes on.
+    private static var restoring: String { String(localized: "Restoring Privacy Pools") }
+
+    /// Walks back the addresses of every root this phone holds and has not
+    /// walked on this network: asks each address its balance and nonce
     /// through Tor (and on Ethereum its USDC), in batches to the gap limit,
-    /// and keeps what the walk found. A walk that could not finish (Tor, the
-    /// node) is walked again next time.
+    /// and keeps what the walk found beside what the book has. A walk that
+    /// could not finish (Tor, the node) is walked again next time.
     func restore() async {
-        guard !DemoMode.isActive, let network else { return }
+        guard !DemoMode.isActive, !walking, let network else { return }
         let pending = PrivateRootKey.roots().filter { !walked.contains(walkKey($0.id, network)) && !PrivateRootKey.madeHere($0.id) }
         guard !pending.isEmpty else { return }
         let store = PrivateMoneyStore.shared
+        walking = true
         store.beginRestore()
-        defer { store.endRestore() }
+        defer {
+            walking = false
+            store.endRestore()
+            if failure == Self.restoring { failure = nil }
+        }
         let usdcPool = network.isTest ? nil : network.yield.first { !$0.native }
         for (root, _) in pending {
-            if entries.contains(where: { $0.root == root && $0.network == network.chainId }) {
-                markWalked(walkKey(root, network))
-                continue
-            }
             let started = Date()
             var seen: [PrivateRoot.Seen] = []
             var addresses: [UInt32: String] = [:]
@@ -283,7 +299,9 @@ final class FreshReceive {
                 seen.sort { $0.index < $1.index }
             }
             let book = PrivateRoot.restored(seen)
-            for (index, state) in book {
+            // An address this phone gave out already keeps its own state.
+            let had = Set(entries.filter { $0.root == root && $0.network == network.chainId }.map(\.index))
+            for (index, state) in book where !had.contains(index) {
                 guard let address = addresses[index] ?? (try? FreshSigner.address(index, root: root)) else { continue }
                 // Oldest index first, so the newest is the address Receive shows.
                 entries.append(.init(index: index, address: address, made: started.addingTimeInterval(Double(index) / 1000),
@@ -353,6 +371,7 @@ final class FreshReceive {
             guard let budget = PrivateMoney.hex(plan.budget) else { throw FreshFailure.planned }
             let d = try await PrivacyEngine.exclusive {
                 try await PrivateOnEthereum.open(account, reason: nil)
+                try await PrivateOnEthereum.checkKeys()
                 return try await PrivacyEngine.shared.prepareYieldDeposit(tokenId: PrivateMove.eth, budget: budget)
             }
             guard FreshAddress.matchesYield(to: d.tx.to, value: d.tx.value, approvals: d.approvals.count, budget: plan.budget, pool: pool) else {
@@ -426,6 +445,7 @@ final class FreshReceive {
         let symbol = pool.symbol
         var out: String?
         var step = FreshAddress.SentStep.gas
+        let handed = PrivateOnEthereum.Handed()
         do {
             let fees = try await PrivateRPC.fees(network)
             guard let floor = await minimumBudget(pool, on: network) else { throw FreshFailure.terms }
@@ -444,21 +464,16 @@ final class FreshReceive {
             if gas.shortfall != "0" {
                 let store = PrivateMoneyStore.shared
                 await store.readYield()
-                let fee = await PrivateMove.relayerFee(ethPool, network: network) ?? "0"
+                let quote = await PrivateMove.relayerFee(ethPool, network: network)
                 let spendable = Decimal(string: store.spendable(chainId: network.chainId, symbol: "ETH")) ?? 0
-                let cost = (Decimal(string: gas.shortfall) ?? 0) + (Decimal(string: fee) ?? 0)
+                let cost = (Decimal(string: gas.shortfall) ?? 0) + (Decimal(string: quote ?? "0") ?? 0)
                 guard interactive, spendable >= cost else {
                     set(entry.id, .needsGas(amount: held), symbol: symbol)
                     NSLog("freshAddress| needs gas | %u | %@ %@ | short %@ wei | private ETH %@ | asked %@", entry.index, held, symbol,
                           gas.shortfall, PrivateMoney.plain(spendable), interactive ? "yes" : "no (background)")
                     return
                 }
-                // Kept before the relayer is asked: a withdrawal that may be
-                // out is never asked for twice.
-                set(entry.id, .sent(amount: held, tx: "", step: .gas, nonce: nil, at: Date()), symbol: symbol)
-                out = ""
-                let tx = try await PrivateOnEthereum.send(token: PrivateMove.eth, amount: gas.shortfall, to: entry.address,
-                                                          reason: String(localized: "Move \(symbol) to private"))
+                let tx = try await payGas(entry, held: held, symbol: symbol, wei: gas.shortfall, quote: quote, handed: handed)
                 out = tx
                 set(entry.id, .sent(amount: held, tx: tx, step: .gas, nonce: nil, at: Date()), symbol: symbol)
                 NSLog("freshAddress| gas from private ETH | %u | %@ wei | %@", entry.index, gas.shortfall, tx)
@@ -474,6 +489,7 @@ final class FreshReceive {
             guard let budget = PrivateMoney.hex(held) else { throw FreshFailure.planned }
             let d = try await PrivacyEngine.exclusive {
                 try await PrivateOnEthereum.open(account, reason: nil)
+                try await PrivateOnEthereum.checkKeys()
                 return try await PrivacyEngine.shared.prepareYieldDeposit(tokenId: pool.underlying, budget: budget)
             }
             let most = PrivateMoney.decimal(hex: d.maxUnderlyingIn)
@@ -516,19 +532,30 @@ final class FreshReceive {
             }
         } catch {
             // The relayer's own refusal means nothing was posted; any other
-            // error after the gas step was kept may mean it was (finding 6).
-            if step == .gas, out != nil, error is PrivacyEngineWire.Failure || error is PrivateOnEthereum.Failure {
-                set(entry.id, .failed(amount: held), symbol: symbol)
-                failure = Self.words(error, step: .gas, network: network)
-                NSLog("freshAddress| gas refused | %u | %@", entry.index, String(describing: error))
-                return
-            }
-            if step == .gas, out != nil {
+            // error once it was asked may mean it was (finding 6).
+            if step == .gas, await handed.value, out != nil || !PrivateOnEthereum.nothingWent(error, handed: true) {
                 NSLog("freshAddress| gas asked, no answer | %u | %@ | asked again next look", entry.index, String(describing: error))
                 return
             }
             _ = failed(entry, amount: held, symbol: symbol, out: out, error: error, network: network, step: step)
         }
+    }
+
+    /// A token's gas out of your private ETH. Kept as `.sent` the moment the
+    /// relayer is asked, so a withdrawal that may be out is never asked for
+    /// twice; not sooner, or one that stopped on this phone (the fee, a Face
+    /// ID cancelled) would read as on its way for an hour.
+    private func payGas(_ entry: FreshAddress.Entry, held: String, symbol: String, wei: String, quote: String?,
+                        handed: PrivateOnEthereum.Handed) async throws -> String {
+        guard let quote else { throw YourAccountChain.Failure(message: String(localized: "0xBow's relayer did not answer")) }
+        let id = entry.id
+        set(id, .moving(amount: held), symbol: symbol)
+        return try await PrivateOnEthereum.send(token: PrivateMove.eth, amount: wei, to: entry.address,
+                                                reason: String(localized: "Move \(symbol) to private"), gasQuote: quote, step: { s in
+            guard case .sending = s else { return }
+            await handed.mark()
+            await self.set(id, .sent(amount: held, tx: "", step: .gas, nonce: nil, at: Date()), symbol: symbol)
+        })
     }
 
     /// **A TOKEN'S MOVE NAMES ITS STEP (a tester's 1,000 USDC,
@@ -568,6 +595,7 @@ final class FreshReceive {
         let symbol = token.symbol
         var out: String?
         var step = FreshAddress.SentStep.gas
+        let handed = PrivateOnEthereum.Handed()
         do {
             let fees = try await PrivateRPC.fees(network)
             // The same $10 floor as moving in: less is not
@@ -582,20 +610,16 @@ final class FreshReceive {
             if gas.shortfall != "0" {
                 let store = PrivateMoneyStore.shared
                 await store.readYield()
-                let fee = await PrivateMove.relayerFee(ethPool, network: network) ?? "0"
+                let quote = await PrivateMove.relayerFee(ethPool, network: network)
                 let spendable = Decimal(string: store.spendable(chainId: network.chainId, symbol: "ETH")) ?? 0
-                let cost = (Decimal(string: gas.shortfall) ?? 0) + (Decimal(string: fee) ?? 0)
+                let cost = (Decimal(string: gas.shortfall) ?? 0) + (Decimal(string: quote ?? "0") ?? 0)
                 guard interactive, spendable >= cost else {
                     set(entry.id, .needsGas(amount: held), symbol: symbol)
                     NSLog("freshAddress| needs gas | %u | %@ %@ | short %@ wei | private ETH %@ | asked %@", entry.index, held, symbol,
                           gas.shortfall, PrivateMoney.plain(spendable), interactive ? "yes" : "no (background)")
                     return
                 }
-                // Kept before the relayer is asked: never asked for twice.
-                set(entry.id, .sent(amount: held, tx: "", step: .gas, nonce: nil, at: Date()), symbol: symbol)
-                out = ""
-                let tx = try await PrivateOnEthereum.send(token: PrivateMove.eth, amount: gas.shortfall, to: entry.address,
-                                                          reason: String(localized: "Move \(symbol) to private"))
+                let tx = try await payGas(entry, held: held, symbol: symbol, wei: gas.shortfall, quote: quote, handed: handed)
                 out = tx
                 set(entry.id, .sent(amount: held, tx: tx, step: .gas, nonce: nil, at: Date()), symbol: symbol)
                 NSLog("freshAddress| gas from private ETH | %u | %@ wei | %@", entry.index, gas.shortfall, tx)
@@ -641,12 +665,7 @@ final class FreshReceive {
                 NSLog("freshAddress| shielded | %@ | %u | %@ | %@ %@ units", network.name, entry.index, hash, held, symbol)
             }
         } catch {
-            if step == .gas, out != nil, error is PrivacyEngineWire.Failure || error is PrivateOnEthereum.Failure {
-                set(entry.id, .failed(amount: held), symbol: symbol)
-                failure = Self.words(error, step: .gas, network: network)
-                return
-            }
-            if step == .gas, out != nil { return }
+            if step == .gas, await handed.value, out != nil || !PrivateOnEthereum.nothingWent(error, handed: true) { return }
             _ = failed(entry, amount: held, symbol: symbol, out: out, error: error, network: network, step: step)
         }
     }

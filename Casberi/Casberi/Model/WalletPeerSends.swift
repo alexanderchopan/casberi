@@ -38,6 +38,7 @@ enum WalletPeerSends {
     /// Asks Peer where the waiting sends stand, then writes every send's row.
     @discardableResult
     static func sync(context: ModelContext, sample: Bool = false) async -> Int {
+        if !sample, !YourAccountDemo.isOn { await see() }
         let sales = PeerSends.shared.sales.filter { $0.transaction != nil }
         guard !sales.isEmpty, sample || !YourAccountDemo.isOn else { return 0 }
         for sale in sales.filter({ !sample && $0.stage == .waiting && $0.depositId != nil }).prefix(askPerPass) {
@@ -49,7 +50,7 @@ enum WalletPeerSends {
         if !sample, PeerSends.shared.sales.contains(where: { $0.depositId == nil && $0.transaction != nil }),
            let account = YourAccountKey.address,
            let listed = try? await PeerSendEngine.shared.orders(owner: account) {
-            PeerSends.shared.adopt(listed.orders.map(\.depositId))
+            PeerSends.shared.adopt(listed)
         }
         var added = 0
         for sale in PeerSends.shared.sales {
@@ -77,6 +78,23 @@ enum WalletPeerSends {
         prune(context)
         _ = context.saveHonestly()
         return added
+    }
+
+    /// Asks Base about the sends it had not shown when they were made: one that
+    /// landed takes its transaction, and with it a row and Cancel; one that
+    /// failed there, or that no bundler kept, moved nothing and goes. Anything
+    /// else is asked again.
+    private static func see() async {
+        guard let account = YourAccountKey.address else { return }
+        for sale in PeerSends.shared.sales.filter({ $0.transaction == nil && $0.operation != nil }).prefix(askPerPass) {
+            guard let op = sale.operation, let key = SafeABI.hexBytes(op.nonceKey) else { continue }
+            let now = await YourAccountChain.followup(id: op.id, nonceKey: key, nonce: op.nonce, account: account, on: YourAccountOp.base)
+            switch PublicPendingRule.verdict(receipt: now.receipt, tx: now.tx, nonceMoved: now.nonceMoved, age: Date().timeIntervalSince(sale.at)) {
+            case .landed(let tx?): PeerSends.shared.update(op.id) { $0.transaction = tx }
+            case .failed, .dropped: PeerSends.shared.drop(op.id)
+            case .landed, .unknown, .waiting: continue
+            }
+        }
     }
 
     /// **A SEND NO BUYER TAKES WAITS FOREVER (user, 2026-12-08: "will these

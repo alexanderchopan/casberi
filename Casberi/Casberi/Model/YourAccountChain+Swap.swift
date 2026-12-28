@@ -111,7 +111,7 @@ extension YourAccountChain {
     /// never asked again; a fee is the pool's or the factory's setting and
     /// can be changed, so it is kept a day (`PoolBook.feeLife`). A route
     /// whose pools and fees are both kept asks nothing here.
-    private static func withFees(_ route: YourAccountSwap.Route, _ net: Network) async -> YourAccountSwap.Route {
+    static func withFees(_ route: YourAccountSwap.Route, _ net: Network) async -> YourAccountSwap.Route {
         typealias S = YourAccountSwap
         let finds = route.hops.compactMap { S.poolCall(route.venue, $0) }
         guard finds.count == route.hops.count else { return route }
@@ -284,7 +284,7 @@ extension YourAccountChain {
 
     /// DeFiLlama's price for both tokens (WETH for ETH), each only at its
     /// confidence floor or above; nil for a side it does not price.
-    private static func marketPrices(_ net: Network, _ sell: String, _ buy: String) async -> (sell: Double?, buy: Double?) {
+    static func marketPrices(_ net: Network, _ sell: String, _ buy: String) async -> (sell: Double?, buy: Double?) {
         guard let chain = YourAccountOp.appName(net), !net.isTest else { return (nil, nil) }
         let found = await DefiLlamaPrices.prices(for: [(chain, sell), (chain, buy)])
         func price(_ contract: String) -> Double? {

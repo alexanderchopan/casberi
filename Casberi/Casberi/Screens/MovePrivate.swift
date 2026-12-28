@@ -752,9 +752,9 @@ struct MovePrivateSentence<Head: View>: View {
     }
 
     /// Where ETH sent to an address arrives: Ethereum, or Base
-    /// or Robinhood through Across.
+    /// or Robinhood through Across. A link goes only where it can be claimed.
     private var networks: some View {
-        ForEach([1, 8453, 4663], id: \.self) { chain in
+        ForEach([1, 8453, 4663].filter { move.link == nil || ClaimLink.name($0) != nil }, id: \.self) { chain in
             Button {
                 withAnimation(DS.Motion.standard) {
                     move.destination = chain

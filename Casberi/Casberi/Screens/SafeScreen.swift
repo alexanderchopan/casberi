@@ -442,7 +442,7 @@ struct SafeScreen: View {
         } catch SafeEnclaveKey.Failure.noBiometry {
             signerError = String(localized: "No Face ID or Touch ID, so no key.")
         } catch SafeEnclaveKey.Failure.alreadyExists {
-            enclavePresence = .present
+            enclavePresence = SafeEnclaveKey.presence()
         } catch {
             signerError = String(localized: "Couldn't make the key in this device's Secure Enclave.")
         }

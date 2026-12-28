@@ -1683,7 +1683,10 @@ enum SafeBridge {
             return elapsedPhrase(end.timeIntervalSince(start))
         }
         let title: String
-        if executed {
+        if executed, (tx["isSuccessful"] as? Bool) == false {
+            title = elapsed.map { String(localized: "Failed after \($0) — \(description) didn't go through") }
+                ?? String(localized: "Failed — \(description) didn't go through")
+        } else if executed {
             title = elapsed.map { String(localized: "Executed after \($0) — \(description) went through") }
                 ?? String(localized: "Executed — \(description) went through")
         } else {
@@ -1709,8 +1712,10 @@ enum SafeBridge {
     /// case (still pending). A tracked hash that vanished from the
     /// `executed=false` queue is executed (confirmed via the single-tx
     /// endpoint rather than assumed, so a flaky page can't read as a false
-    /// "went through"); one that's still listed but now stranded (its nonce
-    /// fell behind the Safe's current nonce) was replaced by a rival.
+    /// "went through"). One that never ran and whose nonce the Safe has passed
+    /// was replaced by a rival: the gateway drops it from the queue too, so
+    /// it is closed only once the rival itself is seen, because the Safe's
+    /// nonce can move before this transaction's own execution is indexed.
     @MainActor
     private static func resolveTracking(context: ModelContext, chain: Chain, safeAddress: String,
                                         pending: [[String: Any]], currentNonce: Int?,
@@ -1744,9 +1749,19 @@ enum SafeBridge {
             guard let root = SafeGatewayShape.txRow(
                     await SafeServiceGate.get("\(baseURL(chain))/transactions/\(hash)").json)
             else { continue }   // unreachable or throttled this pass — recheck next time
-            guard (root["isExecuted"] as? Bool) == true else { continue }
+            let executed = (root["isExecuted"] as? Bool) == true
+            if executed {
+                // Went through or failed: not said until the body says which.
+                guard root["isSuccessful"] is Bool else { continue }
+            } else {
+                guard let currentNonce, let txNonce = root["nonce"] as? Int, txNonce < currentNonce,
+                      SafeGatewayShape.rivalExecuted(
+                        await SafeServiceGate.get("\(baseURL(chain))/safes/\(EIP55.checksum(safeAddress))/multisig-transactions?nonce=\(txNonce)").json,
+                        nonce: txNonce, hash: hash)
+                else { continue }
+            }
             added += await landOutcome(context: context, chain: chain, hash: hash, tx: root,
-                                       executed: true, safeAddress: safeAddress,
+                                       executed: executed, safeAddress: safeAddress,
                                        ownerAddress: entry.ownerAddress, existing: existing)
             tracking.removeValue(forKey: ref)
         }
@@ -2118,6 +2133,9 @@ enum SafeBridge {
             case pending(have: Int, required: Int)
             /// Executed — the transaction went through.
             case executed
+            /// It ran and its call failed: the nonce is spent, nothing it
+            /// asked for happened.
+            case failed
             /// No longer pending and never executed — a different
             /// transaction executed at the same nonce instead (a Safe
             /// allows exactly one live transaction per nonce), so this one
@@ -2230,7 +2248,8 @@ enum SafeBridge {
 
         let isExecuted = (root["isExecuted"] as? Bool) ?? false
         if isExecuted {
-            return .ok(Check(status: .executed, roster: people, doorURL: door))
+            return .ok(Check(status: (root["isSuccessful"] as? Bool) == false ? .failed : .executed,
+                             roster: people, doorURL: door))
         }
         let txNonce = (root["nonce"] as? Int) ?? -1
         if let detail, detail.nonce > txNonce {

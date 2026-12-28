@@ -81,18 +81,14 @@ enum FreshSigner {
         // minutes unmined). The ceiling comes down to the balance; under the
         // price now, it is not sent.
         var maxFee = maxFee
-        let held = UInt64(try await PrivateRPC.decimal(network, "eth_getBalance", [from, "latest"])) ?? 0
-        let carried = UInt64(PrivateMoney.decimal(hex: value)) ?? 0
-        if held >= carried, gas > 0 {
-            let fits = (held - carried) / UInt64(gas)
-            if fits < maxFee {
-                let price = UInt64(try await PrivateRPC.decimal(network, "eth_gasPrice", [])) ?? 0
-                guard fits >= max(price, tip) else {
-                    NSLog("freshAddress| gas rose | %@ | holds %llu, needs %llu a unit", network.name, fits, price)
-                    throw Failure.refused("its gas rose past what it holds")
-                }
-                maxFee = fits
+        let held = try await PrivateRPC.decimal(network, "eth_getBalance", [from, "latest"])
+        if let fits = FreshAddress.feeThatFits(held: held, carried: PrivateMoney.decimal(hex: value), gas: gas), fits < maxFee {
+            let price = UInt64(try await PrivateRPC.decimal(network, "eth_gasPrice", [])) ?? 0
+            guard fits >= max(price, tip) else {
+                NSLog("freshAddress| gas rose | %@ | holds %llu, needs %llu a unit", network.name, fits, price)
+                throw Failure.refused("its gas rose past what it holds")
             }
+            maxFee = fits
         }
         guard let tx = FreshTx.Tx(network: network, nonce: nonce, maxPriorityFeePerGas: "0x" + String(tip, radix: 16),
                                   maxFeePerGas: "0x" + String(maxFee, radix: 16), gas: "0x" + String(gas, radix: 16),

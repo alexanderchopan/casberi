@@ -60,12 +60,33 @@ final class PrivateMove {
     /// 12).** The fee quote may still go around Tor (`directWhenRefused`);
     /// the relay may not (`TorRoute.neverDirect`), so when every circuit
     /// refused it during this run, the move fails in words that say so.
+    ///
+    /// Once the proof was handed over, a lost answer is not a refusal: the
+    /// relayer may have sent it, so it is never "try again".
     private func failureWords(_ error: Error, network: PrivacyNetwork = .sepolia) -> String {
-        if let began = runBegan, TorFallback.shared.relayWasRefused(since: began) {
-            return String(localized: "Tor refused the relay: try again in a minute")
-        }
-        return Self.words(error, network: network)
+        let said = Self.words(error, network: network)
+        // These two say already what went.
+        if case PrivateOnEthereum.Failure.partly = error { return said }
+        if case PrivateSendAway.Failure.onItsWay = error { return said }
+        let began = runBegan ?? .distantFuture
+        let lost = TorFallback.shared.relayWasRefused(since: began)
+        guard handedOver else { return lost ? String(localized: "Tor refused the relay: try again in a minute") : said }
+        guard Self.mayHaveGone(error, since: began) else { return said }
+        return MoveFailure.words(lost ? String(localized: "0xBow's relayer did not answer") : said, moved: .maybe)
     }
+
+    /// Whether the relayer has this run's proof, or may have.
+    private var handedOver = false
+
+    /// Whether a send handed to the relayer since `began` may have gone though
+    /// it threw: an answer was lost on the way, or this one is what a second
+    /// copy of the same send draws.
+    static func mayHaveGone(_ error: Error, since began: Date) -> Bool {
+        if TorFallback.shared.relayWasRefused(since: began) { return true }
+        if let f = error as? PrivacyEngineWire.Failure, RelayerRefusal.kind(f.message)?.answersACopy == true { return true }
+        return !PrivateOnEthereum.nothingWent(error, handed: true)
+    }
+
     /// **THE SHEET MAY CLOSE (2026-11-27, user: "a banner or something
     /// would be nicer than having to stare at a sheet").** Set when the sheet
     /// closes on a send still going: told each step, so the toast says it and
@@ -419,6 +440,14 @@ final class PrivateMove {
         tag = nil
         link = made
         recipient = made.address
+        // One still owed money is finished where it began, in what it was to hold.
+        if let owed = ClaimLinks.owed(made) {
+            destination = owed.chainId
+            let token = made.asked ?? owed.token
+            if symbol != token { pick("", of: token) }
+        }
+        // An address send may have been pointed where a link can't be claimed.
+        if ClaimLink.name(destination) == nil { destination = PrivacyNetwork.ethereum.chainId }
         if !Self.linkHolds(symbol), options.contains(where: { $0.symbol == "ETH" }) { pick("", of: "ETH") }
     }
 
@@ -453,7 +482,8 @@ final class PrivateMove {
     /// until read.
     var linkGasTotal: String? {
         guard let gas = linkGas.flatMap({ Decimal(string: $0) }), let fee = quotedFee.flatMap({ Decimal(string: $0) }) else { return nil }
-        var total = gas + fee
+        // An earlier try's gas is at the link, or on its way to it.
+        var total = link.map(ClaimLinks.shared.gasWent) == true ? Decimal(0) : gas + fee
         if away {
             guard let more = awayGas.flatMap({ Decimal(string: $0) }) else { return nil }
             total += more
@@ -463,7 +493,7 @@ final class PrivateMove {
 
     /// A USDC link your private ETH can't carry the gas of.
     var linkGasShort: Bool {
-        guard link != nil, symbol == "USDC", let need = linkGasTotal.flatMap({ Decimal(string: $0) }) else { return false }
+        guard link != nil, symbol == "USDC", finishing == nil, let need = linkGasTotal.flatMap({ Decimal(string: $0) }) else { return false }
         return (Decimal(string: PrivateMoneyStore.shared.spendable(chainId: network.chainId, symbol: "ETH")) ?? 0) < need
     }
 
@@ -473,6 +503,8 @@ final class PrivateMove {
     /// approved balance less the relayer's fee; moving in, what the account
     /// holds less the gas kept. Nil until read.
     var most: String? {
+        // Finishing, the amount has left already: what is held now does not bound it.
+        if let left = finishing?.amount { return left }
         let units: Decimal?
         switch mode {
         case .send:
@@ -531,8 +563,12 @@ final class PrivateMove {
     /// whose deposit did not: the next send there goes from what already
     /// left, so the sentence names that, never a new amount.
     var finishing: PrivateSendAway.Pending? {
-        guard away, tag == nil, let to = recipient, PrivateMoney.isAddress(to) else { return nil }
-        return PrivateSendAway.earlier(to: destination, payee: to)
+        guard away, tag == nil, let to = recipient, PrivateMoney.isAddress(to),
+              let p = PrivateSendAway.earlier(to: destination, payee: to) else { return nil }
+        // A USDC link whose gas went and whose USDC has not left: the send goes
+        // on from there, and its amount is still yours to say.
+        if link != nil, p.symbol == nil ? link?.asked == "USDC" : (p.handedAt == nil && p.withdrawal.isEmpty) { return nil }
+        return p
     }
 
     /// The earlier send's token and amount become the sentence's, so what
@@ -822,7 +858,8 @@ final class PrivateMove {
             // Nothing private yet is said as that, never as the relayer's
             // silence (user, with nothing deposited: "0xBow's relayer did not
             // answer"): the quote only matters for what there is to send.
-            guard !options.isEmpty else {
+            // An earlier send is finished from what left, so an empty balance does not stop it.
+            guard !options.isEmpty || finishing != nil else {
                 let store = PrivateMoneyStore.shared
                 let nothing = store.spendable(chainId: network.chainId) == "0"
                     && dollarPools.allSatisfy { store.spendable(chainId: network.chainId, symbol: $0.symbol) == "0" }
@@ -1028,6 +1065,7 @@ final class PrivateMove {
         deposited = nil
         linkGasSent = nil
         paidAt = nil
+        handedOver = false
         do {
             if mode == .send {
                 let to: String
@@ -1051,29 +1089,49 @@ final class PrivateMove {
                     #endif
                 } else if let made = link {
                     guard Self.linkHolds(symbol) else { stage = .failed(String(localized: "A link holds ETH or USDC")); return }
+                    // Paid anywhere else, it could never be shown or claimed.
+                    guard ClaimLink.name(destination) != nil else {
+                        stage = .failed(String(localized: "A link goes to Ethereum or Base"))
+                        return
+                    }
                     if symbol == "USDC", linkGas == nil { await readLinkGas() }
                     guard symbol == "ETH" || linkGas != nil else {
                         stage = .failed(String(localized: "Ethereum could not be reached"))
                         return
                     }
                     stage = .preparing
-                    let readied = try await ClaimLinks.shared.ready(made, on: destination, token: symbol == "USDC" ? "USDC" : nil)
+                    let (readied, standing) = try await ClaimLinks.shared.ready(made, on: destination, token: symbol == "USDC" ? "USDC" : nil)
                     link = readied
                     recipient = readied.address
                     to = readied.address
+                    // An earlier try's money is there: the link is shown, and nothing more goes.
+                    if standing == .paid {
+                        if let shown = Self.plain(readied.held ?? "0", decimals: decimals) { amount = shown }
+                        stage = .done("")
+                        return
+                    }
                     // **ITS GAS GOES FIRST (2026-12-18):** a link holding
                     // USDC and no ETH could be neither claimed nor taken back.
+                    // Gas an earlier try sent is not sent twice.
                     if symbol == "USDC", let gas = linkGas {
-                        stage = .sending
-                        if away {
-                            _ = try await PrivateSendAway.send(amount: gas, symbol: "ETH", to: destination, payee: to) { _ in }
-                        } else {
-                            _ = try await PrivateOnEthereum.send(token: PrivateMove.eth, amount: gas, to: to)
+                        if standing != .gasOnly {
+                            // The fee `linkGasTotal` named, asked for now if it was not read.
+                            var fee = quotedFee
+                            if fee == nil, let pool = network.yieldPool(for: Self.eth) { fee = await Self.relayerFee(pool, network: network) }
+                            guard let quote = fee else {
+                                throw YourAccountChain.Failure(message: String(localized: "0xBow's relayer did not answer"))
+                            }
+                            stage = .sending
+                            if away {
+                                _ = try await PrivateSendAway.send(amount: gas, symbol: "ETH", to: destination, payee: to, gasQuote: quote) { _ in }
+                            } else {
+                                _ = try await PrivateOnEthereum.send(token: PrivateMove.eth, amount: gas, to: to, gasQuote: quote)
+                            }
+                            #if DEBUG
+                            NSLog("privateMove| link gas | %@ wei | %@", gas, YourAccount.short(to))
+                            #endif
                         }
                         linkGasSent = readied
-                        #if DEBUG
-                        NSLog("privateMove| link gas | %@ wei | %@", gas, YourAccount.short(to))
-                        #endif
                     }
                 } else {
                     guard let r = recipient, PrivateMoney.isAddress(r) else { return }
@@ -1125,9 +1183,11 @@ final class PrivateMove {
                         case .preparing: self?.stage = .preparing
                         case .proving:
                             self?.stage = .proving
+                            self?.handedOver = false
                             steps.mark(.proving, from: .privacyPools)
                         case .sending:
                             self?.stage = .sending
+                            self?.handedOver = true
                             steps.mark(.sent, from: .privacyPools)
                         case .part(let k, let n):
                             self?.part = (k, n)
@@ -1532,8 +1592,8 @@ final class PrivateMove {
 /// text; 0xBow's site sorts it into a handful of cases
 /// (privacy-pools-website-v2, services/transfer-outcome.ts) and so does this,
 /// each said as what happened, whether anything went, and what to do. Every
-/// case is a refusal before anything was sent. Foundation only, so
-/// `private-money-selftest.sh` compiles it alone.
+/// case but `answersACopy` is a refusal before anything was sent. Foundation
+/// only, so `private-money-selftest.sh` compiles it alone.
 enum RelayerRefusal: Equatable {
     /// HTTP 429: it is throttling this phone.
     case busy
@@ -1579,17 +1639,26 @@ enum RelayerRefusal: Equatable {
         return nil
     }
 
+    /// Whether a second copy of the same send draws this answer. A relay whose
+    /// answer was lost is asked again, so the first copy may have gone.
+    var answersACopy: Bool {
+        switch self {
+        case .inFlight, .wouldRevert: true
+        case .busy, .budgetShort, .staleFee, .outOfGas, .staleRoot, .unreachable: false
+        }
+    }
+
     static func words(_ kind: RelayerRefusal) -> String {
         switch kind {
         case .busy: String(localized: "0xBow's relayer is busy. Nothing sent. Retry in a minute.")
         case .budgetShort: String(localized: "Gas is above what 0xBow pays. Nothing sent. Try later.")
         case .staleFee: String(localized: "Gas rose past 0xBow's quote. Nothing sent. Retry.")
-        case .inFlight: String(localized: "An earlier send is still going. Nothing sent. Wait for your balance.")
+        case .inFlight: String(localized: "An earlier send is still on its way. Wait for your balance.")
         case .outOfGas: String(localized: "0xBow can't pay Ethereum gas now. Nothing sent. Try later.")
         case .staleRoot: String(localized: "The approved set just updated. Nothing was sent: try again.")
         case .wouldRevert(let name):
-            name.map { String(localized: "Ethereum would refuse it (\($0)). Nothing sent. Retry after your balance updates.") }
-                ?? String(localized: "Ethereum would refuse it. Nothing sent. Retry after your balance updates.")
+            name.map { String(localized: "Ethereum would refuse it (\($0)). It may be on its way already: wait for your balance.") }
+                ?? String(localized: "Ethereum would refuse it. It may be on its way already: wait for your balance.")
         case .unreachable: String(localized: "0xBow didn't answer. Nothing sent. Retry in a minute.")
         }
     }

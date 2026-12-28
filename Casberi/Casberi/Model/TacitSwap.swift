@@ -60,6 +60,10 @@ final class TacitSwap {
         ])
     }
 
+    /// The slip's run this swap began: a quote that fails has none, and must
+    /// not end another move's.
+    private static var begun = Date.distantPast
+
     /// **A SLIP, AS EVERY MOVE (user, 2026-12-08: "shouldn't this be a slip
     /// toast"):** once Tacit is proving, nothing asks you but Face ID, so
     /// the page goes behind and the slip prints the rest.
@@ -68,14 +72,16 @@ final class TacitSwap {
         switch step {
         case .proving:
             steps.forget(.move)
-            steps.begin(.move, plan: plan, swap: true, quiet: true)
+            begun = steps.begin(.move, plan: plan, from: .tacitSwap, swap: true, quiet: true)
             if let onAway = shared.onAway, steps.sendAway(from: .tacitSwap, landed: String(localized: "Swapped on Tacit")) {
                 onAway()
             }
         case .signing: steps.mark(.signing, from: .tacitSwap)
         case .sending: steps.mark(.sent, from: .tacitSwap)
-        case .done, .away: steps.finish(from: .tacitSwap)
-        case .failed(let why): steps.fail(why, from: .tacitSwap)
+        case .done: steps.finish(from: .tacitSwap, started: begun)
+        // Taken and not seen: never stamped swapped before the chain says so.
+        case .away: steps.unseen(String(localized: "Not seen yet · checking"), from: .tacitSwap, started: begun)
+        case .failed(let why): steps.fail(why, from: .tacitSwap, started: begun)
         default: break
         }
     }
@@ -132,6 +138,16 @@ final class TacitSwap {
             }
             guard TacitEngine.shared.isOpen else { step = .failed(String(localized: "Your Tacit account didn't open. Try again")); return }
         }
+        let followed = YourAccountChain.Followed()
+        // Taken and not yet seen: the proof stays spent, never released for
+        // another swap to reuse, and the chain is asked until it answers.
+        func away() {
+            step = .away
+            guard let id = followed.id, let account = YourAccountKey.address else { return }
+            PublicPending.shared.add(.init(id: id, chainId: YourAccountOp.ethereum.chainId, account: account,
+                                           nonceKey: SafeABI.hex(followed.nonceKey), nonce: followed.nonce, at: Date(),
+                                           swap: true, usd: 0, feeOnly: true, before: nil, started: Self.begun))
+        }
         do {
             step = .proving
             let tx = try await TacitEngine.shared.swapStart()
@@ -142,15 +158,19 @@ final class TacitSwap {
                 step = .failed(problem); return
             }
             step = .signing
-            let sent = try await YourAccountChain.lendCalls([(tx.to, tx.data, tx.value)], on: YourAccountOp.ethereum,
-                                                            reason: String(localized: "Swap privately on Tacit")) { s in
-                if case .sending = s { await MainActor.run { self.step = .sending } }
+            let sent = try await YourAccountChain.$following.withValue(followed) {
+                try await YourAccountChain.lendCalls([(tx.to, tx.data, tx.value)], on: YourAccountOp.ethereum,
+                                                     reason: String(localized: "Swap privately on Tacit")) { s in
+                    if case .sending = s { await MainActor.run { self.step = .sending } }
+                }
             }
-            // Taken and not yet seen: the proof stays spent, never released
-            // for another swap to reuse.
-            guard case .landed(let hash?, _) = sent.outcome else { step = .away; return }
+            guard case .landed(let hash?, _) = sent.outcome else { away(); return }
             try? await TacitEngine.shared.swapSent(hash: hash)
             step = .done
+        } catch let error where followed.id != nil && (error as? YourAccountChain.Failure)?.afterSending != false {
+            // Stopped past the hand-off, and no final refusal: one bundler may
+            // have taken it.
+            away()
         } catch {
             try? await TacitEngine.shared.swapStopped()
             step = .failed(TacitAccount.actWords(error))

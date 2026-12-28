@@ -8529,6 +8529,9 @@ struct MoveSentence: View, Equatable {
             ?? String(localized: "Swap \(sold) \(draft.sell.symbol) for \(draft.buy.symbol) when \(draft.pricedSymbol) is \(draft.priceWords)")
         stage = .preparing
         Task {
+            // Left mid-flight, it still lands and says so (`MoveKeepsGoing`).
+            let keeps = MoveKeepsGoing("Order")
+            defer { keeps.end() }
             do {
                 let (sent, placed) = try await Chain.placeOrder(draft, reason: reason) { s in
                     await MainActor.run { advance(to: s) }
@@ -10293,12 +10296,13 @@ struct MoveSentence: View, Equatable {
     }
 
     /// A typed figure with its thousands grouped, as typed otherwise: the
-    /// point and every place after it kept ("20,999.5").
+    /// point and every place after it kept ("20,999.5"). The point is the
+    /// region's, as the grouping is: "1.234" for both 1234 and 1.234 is no figure.
     static func grouped(_ typed: String) -> String {
         let parts = typed.split(separator: ".", maxSplits: 1, omittingEmptySubsequences: false)
         guard let whole = Int(parts[0]) else { return typed }
         let head = whole.formatted(.number.grouping(.automatic))
-        return parts.count > 1 ? head + "." + parts[1] : head
+        return parts.count > 1 ? head + (Locale.current.decimalSeparator ?? ".") + parts[1] : head
     }
 
     /// Every unit of the token, in its units: dollars round, and could land a
@@ -10817,6 +10821,8 @@ struct MoveSentence: View, Equatable {
     /// behind its sheet.
     @MainActor private final class AwayMark {
         var began = false
+        /// The run itself, for its ending: another send can be on the slip.
+        var started: Date?
         var went = false
         var wentAt: Date?
 
@@ -10905,9 +10911,9 @@ struct MoveSentence: View, Equatable {
             : (String(localized: "Sending on \(net.name)"), String(localized: "Sent on \(net.name)"))
         if inTray, steps.run?.isRunning != true {
             steps.forget(.move)
-            steps.begin(.move, plan: .init(steps: [.checking, .signing,
-                                                   .init(key: .sent, running: awayWords.running, done: awayWords.done)]),
-                        swap: swaps && !sweeping)
+            away.started = steps.begin(.move, plan: .init(steps: [.checking, .signing,
+                                                                  .init(key: .sent, running: awayWords.running, done: awayWords.done)]),
+                                       from: .move, swap: swaps && !sweeping)
             away.began = true
         }
         // **FACE ID AT THE TAP (user: "the preparing stage is
@@ -10948,7 +10954,7 @@ struct MoveSentence: View, Equatable {
                 if !roundUpsFollow { unlock?.context.invalidate() }
             }
             do {
-                let result = try await run.go(unlock: unlock, tripLog: tripLog, context: context,
+                let result = try await run.go(unlock: unlock, tripLog: tripLog, context: context, started: away.started,
                                                  said: { line in
                                                      // Behind its sheet, the shell's toast says it.
                                                      await MainActor.run { if away.went { chrome.flash(line) } else { say(line) } }
@@ -10970,13 +10976,13 @@ struct MoveSentence: View, Equatable {
                 let done = result.done, followed = result.followed
                 let sent = done.sent
                 stage = nil
-                run.record(result, id: thisSend, started: away.began ? (away.went ? steps.away?.started : steps.run?.started) : nil)
+                run.record(result, id: thisSend, started: away.started)
                 // The capsule's end, behind the sheet or in it.
                 if away.began {
                     switch sent.outcome {
                     case .dryRun: if away.went { steps.clearAway() } else { steps.clear() }
-                    case .pending: steps.unseen(String(localized: "Not seen yet · checking"), from: .move)
-                    case .landed: steps.finish(from: .move)
+                    case .pending: steps.unseen(String(localized: "Not seen yet · checking"), from: .move, started: away.started)
+                    case .landed: steps.finish(from: .move, started: away.started)
                     }
                 }
                 let took = timed(sent.outcome)
@@ -11055,7 +11061,10 @@ struct MoveSentence: View, Equatable {
                 if case .pending = sent.outcome, let id = followed.id {
                     let key = followed.nonceKey, nonce = followed.nonce, account = account
                     Task { @MainActor in
-                        for _ in 0..<24 {
+                        let since = Date()
+                        // The nonce was taken, by this send or by another one.
+                        var taken = false
+                        while Date().timeIntervalSince(since) < (taken ? PublicPendingRule.receiptGrace + 60 : 120) {
                             try? await Task.sleep(for: .seconds(5))
                             guard receipt?.id == made.id else { return }
                             let f = await Chain.followup(id: id, nonceKey: key, nonce: nonce, account: account, on: net)
@@ -11071,11 +11080,15 @@ struct MoveSentence: View, Equatable {
                                 DSHaptic.failure()
                                 return
                             }
-                            // The nonce moving alone could be a revert: said as
-                            // "can't tell", never as landed.
+                            // The nonce moving alone could be a revert, or a
+                            // send of yours that went first: said as "can't
+                            // tell", never as landed, once a receipt has had
+                            // its time to come.
                             if f.receipt == nil, f.nonceMoved == true {
+                                taken = true
+                                guard Date().timeIntervalSince(since) >= PublicPendingRule.receiptGrace else { continue }
                                 withAnimation(DS.Motion.standard) {
-                                    receipt?.detail = String(localized: "Went through · check your activity before sending again")
+                                    receipt?.detail = String(localized: "Can't tell if it landed · check Transactions first")
                                 }
                                 return
                             }
@@ -11114,11 +11127,12 @@ struct MoveSentence: View, Equatable {
                 // Behind its sheet, the capsule says it and keeps the sentence.
                 if away.began {
                     if away.went { chrome.moveDraft = keptDraft ?? heldDraft }
-                    steps.fail(failure.message, from: .move, nothingMoved: moved == .nothing)
-                    if !away.went { steps.clear() }
+                    steps.fail(failure.message, from: .move, started: away.started, nothingMoved: moved == .nothing)
+                    if !away.went, steps.run?.started == away.started { steps.clear() }
                 }
-                // Told while you are away, as a landed one is (item 2).
-                if away.went {
+                // Told while you are away, as a landed one is (item 2). One
+                // that may have gone is told once the chain says which.
+                if away.went, moved == .nothing {
                     let words = MoveFailure.words(failure.message, moved: moved, swap: swaps && !sweeping)
                     let id = "public:" + thisSend.uuidString
                     Task { await Notifications.outcome(.moveFailed, id: id, place: String(localized: "Your account"), body: words) }
@@ -11143,7 +11157,7 @@ struct MoveSentence: View, Equatable {
                 }
                 // Face ID cancelled, or the Enclave refused: nothing left the phone.
                 if away.began {
-                    if away.went { chrome.moveDraft = keptDraft ?? heldDraft; steps.fail(String(localized: "Not sent"), from: .move) }
+                    if away.went { chrome.moveDraft = keptDraft ?? heldDraft; steps.fail(String(localized: "Not sent"), from: .move, started: away.started) }
                     else { steps.clear() }
                 }
                 say(String(localized: "Not sent"), failure: true)
@@ -11239,15 +11253,19 @@ struct MoveSentence: View, Equatable {
             // **A PAYMENT THAT CROSSES IS A SEND:** a tag paid
             // from another network goes to the tag's address, not back to
             // you; the receipt said "Swapped".
+            // The figure signed, never the page's older quote: a swap on
+            // arrival signs its least.
+            let signed = amount(done.crossing?.outputUnits ?? x.quote.buyAmount, x.buy)
+            let arrives = done.crossing?.atLeast == true ? String(localized: "at least \(signed)") : signed
             if x.payee != nil {
-                let lines = [Line(glue: nil, text: amount(x.quote.buyAmount, x.buy)),
+                let lines = [Line(glue: nil, text: arrives),
                              Line(glue: String(localized: "to"), text: x.payeeName ?? AddressTail.short(x.payee ?? "")),
                              Line(glue: String(localized: "on"), text: dest.name + ".")]
                 let waiting = [String(localized: "Moving to \(dest.name)"), YourAccountAcross.about(x.quote.across?.seconds)]
                 return made(String(localized: "Sent"), lines, waiting.compactMap { $0 })
             }
             let lines = [Line(glue: nil, text: amount(x.amount, x.sell)), Line(glue: String(localized: "on"), text: net.name),
-                         Line(glue: String(localized: "for"), text: amount(x.quote.buyAmount, x.buy)),
+                         Line(glue: String(localized: "for"), text: arrives),
                          Line(glue: String(localized: "on"), text: dest.name + ".")]
             let waiting = [String(localized: "Moving to \(dest.name)"), YourAccountAcross.about(x.quote.across?.seconds)]
             return made(String(localized: "Swapped"), lines, waiting.compactMap { $0 })
@@ -12434,9 +12452,14 @@ struct MoveSentence: View, Equatable {
         stage = .preparing
         delivering = false
         Task { @MainActor in
+            // Left mid-buy, it is still paid, delivered and kept (`MoveKeepsGoing`).
+            let keeps = MoveKeepsGoing("Buy")
+            defer { keeps.end() }
             // What was swapped before Bitrefill was asked: a failure after it
-            // says the USDC is on Base and nothing was paid.
+            // says so, and that nothing was paid; that the USDC is on Base,
+            // only once it was read there.
             var swapped: String?
+            var onBase = false
             // Face ID reached for the payment: past it, "nothing was paid" is
             // not ours to say.
             let paySigned = SignedFlag()
@@ -12446,16 +12469,20 @@ struct MoveSentence: View, Equatable {
                     let swap = try await SpendTopUp.swap(cost: cost, held: topUp, on: net, account: account)
                     let sold = Op.spoken(swap.amount, decimals: topUp.token.decimals) + " " + topUp.token.symbol
                     let why = String(localized: "Swap \(sold) for USDC on Base, to pay for a \(product.money(value)) \(BitrefillBuy.shortName(product.name)) \(product.noun)")
-                    _ = try await MoveRun.spend([.swap(swap)], on: net, account: account, roundUp: nil, reason: why,
-                                             said: { line in await MainActor.run { say(line) } }) { s in
+                    let made = try await MoveRun.spend([.swap(swap)], on: net, account: account, roundUp: nil, reason: why,
+                                                        said: { line in await MainActor.run { say(line) } }) { s in
                         await MainActor.run { advance(to: s) }
                     }
+                    if case .landed = made.sent.outcome { swapped = String(localized: "Swapped \(sold) on \(net.name) first") }
                     stage = .landing
                     // The dollars read on Base before Bitrefill is asked: from
                     // Ethereum, Across fills in seconds to minutes.
                     guard await SpendTopUp.arrived(cost: cost, account: account) else {
-                        throw Chain.Failure(message: String(localized: "Your USDC has not reached Base yet. Spend again once it has"))
+                        // The swap was taken, so it may still land: never "Nothing was sent".
+                        throw Chain.Failure(message: String(localized: "Your USDC has not reached Base yet. Spend again once it has"),
+                                            afterSending: true)
                     }
+                    onBase = true
                     toppingUp = false
                     Tokens.remember(Op.dollar(on: Op.base), on: Op.base)
                     swapped = String(localized: "Swapped \(sold) on \(net.name) first")
@@ -12515,7 +12542,7 @@ struct MoveSentence: View, Equatable {
                     say(String(localized: "It may have gone. Check Activity before rebuying") + " · " + failure.message,
                         failure: true, seconds: 8, from: failure.from)
                 } else if let swapped {
-                    say(swapped + ". " + String(localized: "Your USDC is on Base; nothing was paid") + " · " + failure.message,
+                    say(swapped + ". " + (onBase ? String(localized: "Your USDC is on Base; nothing was paid") + " · " : "") + failure.message,
                         failure: true, seconds: 8, from: failure.from)
                 } else {
                     say(MoveFailure.words(failure.message, moved: failure.afterSending ? .maybe : .nothing, next: failure.next), failure: true, seconds: 6, from: failure.from)

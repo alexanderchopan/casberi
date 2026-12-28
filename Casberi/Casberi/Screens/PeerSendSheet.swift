@@ -120,7 +120,7 @@ struct PeerSendSheet: View {
                 .init(name: String(localized: "Arrives"), value: move.waitWords(app) ?? String(localized: "When a buyer pays"), lead: .symbol("clock.fill")),
                 .init(name: String(localized: "Through"), value: "Peer", lead: .brand("Peer")),
             ])
-            if case .failed(let why) = move.step {
+            if let why = trouble {
                 Text(verbatim: why).dsText(.body20).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -134,6 +134,14 @@ struct PeerSendSheet: View {
         }
     }
 
+    /// Why it did not go, or that it was not seen to.
+    private var trouble: String? {
+        switch move.step {
+        case .failed(let why), .unseen(let why): why
+        default: nil
+        }
+    }
+
     // MARK: - Status
 
     /// One word that turns into the next: Asking Venmo,
@@ -143,7 +151,8 @@ struct PeerSendSheet: View {
         case .idle: nil
         case .registering: (String(localized: "Asking \(app.name)"), DS.textPrimary)
         case .signing: (String(localized: "Signing"), DS.textPrimary)
-        case .finding, .waiting: (String(localized: "Waiting for a buyer"), DS.textPrimary)
+        case .waiting: (String(localized: "Waiting for a buyer"), DS.textPrimary)
+        case .unseen: (String(localized: "Sent, not yet seen"), DS.attentionInk)
         case .paid: (String(localized: "Paid"), DS.confirmInk)
         case .failed: (String(localized: "Not sent"), DS.attentionInk)
         }
@@ -181,7 +190,7 @@ struct PeerSendSheet: View {
             MoveFootWord(word: String(localized: "Asking \(app.name)…"), ink: DS.textSecondary)
         case .signing:
             MoveFootWord(word: String(localized: "Sending…"), ink: DS.textSecondary)
-        case .finding, .waiting, .paid:
+        case .waiting, .paid, .unseen:
             MoveFootWord(word: String(localized: "Done")) { done() }
         case .failed:
             MoveFootWord(word: String(localized: "Try again")) { move.reset() }

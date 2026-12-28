@@ -106,7 +106,7 @@ struct MoveLendSentence<Head: View>: View {
             #endif
         }
         .onChange(of: doneHash) { _, hash in
-            if hash != nil { DSHaptic.success() }
+            if let hash, !hash.isEmpty { DSHaptic.success() }
         }
         // In the tray, a move goes behind it once Face ID has answered.
         .onAppear { move.onAway = inTray ? { chrome.moveTray = false } : nil }
@@ -302,7 +302,8 @@ struct MoveLendSentence<Head: View>: View {
         MoveReceiptDeck(title: move.mode == .lend ? String(localized: "Deposit") : String(localized: "Withdraw"), inTray: inTray, backDisabled: move.acting,
                         // Answered and still yours to change, it is the paper, as Send's is.
                         paper: paper,
-                        stamp: !isDone ? nil : move.claims ? String(localized: "Claimed") : move.mode == .lend ? String(localized: "Deposited") : String(localized: "Withdrawn"), back: {
+                        // Taken and not seen yet, it is on its way and wears no stamp.
+                        stamp: (doneHash ?? "").isEmpty ? nil : move.claims ? String(localized: "Claimed") : move.mode == .lend ? String(localized: "Deposited") : String(localized: "Withdrawn"), back: {
             withAnimation(DS.Motion.standard) {
                 // The question before, then Earn's home; opened on one position, there is none: Home.
                 if live, let step = trail.before(open) { open = step } else if move.onRow { open = nil; back?() } else { goHome() }
@@ -1159,7 +1160,8 @@ struct MoveLendSentence<Head: View>: View {
         // rate today, a door to its Withdraw.
         let tacitAccount = TacitAccount.shared
         if self.tacit != nil, tacitAccount.connected, let farms = tacitAccount.farms {
-            for position in tacitAccount.reading?.farmed ?? [] {
+            // Shares in no farm earn none of its rate.
+            for position in tacitAccount.reading?.farmed ?? [] where position.loose != true {
                 guard let pool = farms.pools.first(where: { $0.lpAsset == position.lpAsset }) else { continue }
                 let rate = TacitFarms.rate(pool, in: farms)
                 let usd = tacitAccount.farmUSD(position)

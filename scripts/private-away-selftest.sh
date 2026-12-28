@@ -21,6 +21,19 @@ check(!RelayFeeRule.holds(fee: 60e18, first: 60e18, amount: 100e6, tokenDecimals
 check(RelayFeeRule.holds(fee: 1e15, first: 1e15, amount: 1e17, tokenDecimals: 18, shareDecimals: 18), "a private ETH send is refused for its fee")
 check(!RelayFeeRule.holds(fee: 6e16, first: 6e16, amount: 1e17, tokenDecimals: 18, shareDecimals: 18), "an ETH fee over half is let through")
 check(!RelayFeeRule.holds(fee: 2e15, first: 1e15, amount: 1e17, tokenDecimals: 18, shareDecimals: 18), "a second quote at twice the first is let through")
+// A move's gas: 0.0000568 ETH sent for a 0.00035 ETH fee, as mainnet's relayer
+// quoted it (gas 0.15 gwei at the node, so at most 0.3 with its headroom).
+let quoted = 348_328_339_750_084.0, node = 3e8
+check(!RelayFeeRule.holds(fee: quoted, first: quoted, amount: 5.68e13, tokenDecimals: 18, shareDecimals: 18), "the ordinary rule lets a fee over the amount through")
+check(RelayFeeRule.holdsGas(fee: quoted, first: quoted, quoted: quoted, maxFee: node), "a move's gas is refused for its fee")
+check(RelayFeeRule.holdsGas(fee: 528_625_048_697_823, first: 528_625_048_697_823, quoted: quoted, maxFee: node), "a move's gas out of four notes is refused for its fee")
+check(!RelayFeeRule.holdsGas(fee: quoted * 2.1, first: quoted * 2.1, quoted: quoted, maxFee: node * 10), "a gas fee at twice its quote is let through")
+check(!RelayFeeRule.holdsGas(fee: quoted * 1.6, first: quoted, quoted: quoted, maxFee: node), "a gas fee raised after a stale answer is let through")
+check(!RelayFeeRule.holdsGas(fee: 5e16, first: 5e16, quoted: 5e16, maxFee: node), "a relayer that quotes high from the start is let through")
+check(!RelayFeeRule.holdsGas(fee: quoted, first: quoted, quoted: 0, maxFee: node) && !RelayFeeRule.holdsGas(fee: 0, first: 0, quoted: quoted, maxFee: node), "a move's gas goes with no quote, or no fee")
+// The wire writes hex; the relayer writes decimal. The same digits are not the same fee.
+check(RelayFeeRule.units("0x13ccd82f4bcc4") == quoted && RelayFeeRule.units("348328339750084") == quoted, "a fee is read in the wrong base")
+check(["", "0x", "12.5", "3a", "0xzz", "-1"].allSatisfy { RelayFeeRule.units($0) == .infinity }, "a fee nobody can read is let through")
 typealias P = PrivateAwayPending
 let t = Date(timeIntervalSince1970: 1_000_000)
 check(P.step(hash: "0x1", handedAt: t, held: "0", now: t) == .follow("0x1"), "a known withdrawal is followed")
@@ -45,6 +58,11 @@ SWIFT
 swiftc -Onone -o "$TMP/run" "$RULES" "$TMP/main.swift" 2>"$TMP/err" || { cat "$TMP/err"; echo "✗ did not compile"; exit 1; }
 "$TMP/run" || { echo "✗ private away: a rule is wrong"; exit 1; }
 use "$POOLS" 'RelayFeeRule.holds(fee: fee, first: first, amount: Self.units(hex),' "the relayer's fee is no longer held by the rule"
+use "$POOLS" 'gasLeg.map({ RelayFeeRule.holdsGas(fee: fee, first: first, quoted: $0.quoted, maxFee: $0.maxFee) })' "a move's gas is no longer held by its own rule"
+use "$POOLS" 'Double(PrivateRPC.fees(network).maxFee)' "a gas fee is no longer held to the node's own price"
+for f in RailgunPocket FreshReceive; do
+  [[ $(grep -c 'PrivateOnEthereum.send(' "Casberi/Casberi/Model/$f.swift") -eq $(grep -c 'gasQuote: ' "Casberi/Casberi/Model/$f.swift") ]] || { echo "✗ $f sends a move's gas without its quote: every one is refused"; exit 1; }
+done
 [[ $(grep -c 'PrivateAwayPending.step(' "$AWAY") -ge 3 ]] || { echo "✗ a send away no longer asks what its legs need"; exit 1; }
 [[ $(grep -c 'PrivateAwayPending.capped(' "$AWAY") -eq 2 ]] || { echo "✗ a deposit is no longer capped"; exit 1; }
 use "$AWAY" 'PrivateAwayPending.forgets(' "a watched sender is dropped unread"
@@ -65,4 +83,9 @@ mutate "the amount left in the token's places" 'amount * pow(10, Double(shareDec
 mutate "a lost answer withdrawn again" '< patience ? .wait : .withdraw' '< patience ? .withdraw : .withdraw' 2
 mutate "the whole balance deposited" 'return h <= a ? held : amount' 'return held' 3
 mutate "an unread sender forgotten" 'weth == "0" && usdc == "0"' '(weth ?? "0") == "0" && usdc == "0"' 4
-echo "✓ private away: fees compared in one unit, lost answers waited for, deposits capped, refunds kept; 4 mutations"
+mutate "a relayer's own quote is the only bound on gas" ' && fee <= relayGas * maxFee' '' 5
+mutate "a gas fee held to half of the gas" 'fee <= quoted * 2' 'fee <= quoted / 2' 6
+mutate "a decimal fee read as hex" 'if amount.lowercased().hasPrefix("0x") {
+            let digits = amount.dropFirst(2)' 'if true {
+            let digits = amount.lowercased().replacingOccurrences(of: "0x", with: "")' 7
+echo "✓ private away: fees compared in one unit, a move's gas held to its quote and the node's price, lost answers waited for, deposits capped, refunds kept; 7 mutations"

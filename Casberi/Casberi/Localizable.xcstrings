@@ -340420,6 +340420,360 @@
           }
         }
       }
+    },
+    "An earlier send is still on its way. Wait for your balance." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un envío anterior sigue en camino. Espera tu saldo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "前の送金がまだ処理中です。残高の更新を待ってください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이전 전송이 아직 진행 중입니다. 잔액을 기다리세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "上一笔仍在途中。请等待余额更新。"
+          }
+        }
+      }
+    },
+    "Ethereum would refuse it (%@). It may be on its way already: wait for your balance." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum lo rechazaría (%@). Puede que ya esté en camino: espera tu saldo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum が拒否します（%@）。すでに処理中かもしれません。残高の更新を待ってください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum이 거부할 것입니다(%@). 이미 진행 중일 수 있으니 잔액을 기다리세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "以太坊会拒绝（%@）。可能已在途中：请等待余额更新。"
+          }
+        }
+      }
+    },
+    "Ethereum would refuse it. It may be on its way already: wait for your balance." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum lo rechazaría. Puede que ya esté en camino: espera tu saldo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum が拒否します。すでに処理中かもしれません。残高の更新を待ってください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum이 거부할 것입니다. 이미 진행 중일 수 있으니 잔액을 기다리세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "以太坊会拒绝。可能已在途中：请等待余额更新。"
+          }
+        }
+      }
+    },
+    "A link goes to Ethereum or Base" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Un enlace va a Ethereum o Base"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "リンクの送り先は Ethereum か Base です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "링크는 Ethereum 또는 Base로 갑니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "链接只能发到 Ethereum 或 Base"
+          }
+        }
+      }
+    },
+    "Broadcaster didn't confirm. Check your Railgun balance before resending." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El emisor no confirmó. Revisa tu saldo de Railgun antes de reenviar."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ブロードキャスターの確認がありません。再送する前に Railgun の残高を確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "브로드캐스터가 확인하지 않았습니다. 다시 보내기 전에 Railgun 잔액을 확인하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "广播者未确认。重新发送前请查看你的 Railgun 余额。"
+          }
+        }
+      }
+    },
+    "Not in a block after 4 minutes. Check your Railgun balance first." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sin bloque tras 4 minutos. Revisa primero tu saldo de Railgun."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "4分たってもブロックに入っていません。まず Railgun の残高を確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "4분이 지나도 블록에 포함되지 않았습니다. 먼저 Railgun 잔액을 확인하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "4 分钟后仍未进入区块。请先查看你的 Railgun 余额。"
+          }
+        }
+      }
+    },
+    "Failed after %@ — %@ didn't go through" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Failed after %1$@ — %2$@ didn't go through"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Falló tras %@: %@ no salió adelante"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 後に失敗 — %@ は通りませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 후 실패 — %@이(가) 처리되지 않았습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 %@ 后失败 — %@ 未通过"
+          }
+        }
+      }
+    },
+    "Failed — %@ didn't go through" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Falló: %@ no salió adelante"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "失敗 — %@ は通りませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "실패 — %@이(가) 처리되지 않았습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "失败 — %@ 未通过"
+          }
+        }
+      }
+    },
+    "It ran on-chain and failed." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Se ejecutó en la cadena y falló."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "オンチェーンで実行され、失敗しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "온체인에서 실행되었지만 실패했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已在链上执行，但失败了。"
+          }
+        }
+      }
+    },
+    "Moves %@ base units, or NFT #%@, of %@ from %@ to %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Moves %1$@ base units, or NFT #%2$@, of %3$@ from %4$@ to %5$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mueve %1$@ unidades base, o el NFT n.º %2$@, de %3$@ desde %4$@ a %5$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%3$@ の %1$@ 基本単位、または NFT #%2$@ を %4$@ から %5$@ へ移動します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%3$@의 기본 단위 %1$@개 또는 NFT #%2$@을(를) %4$@에서 %5$@(으)로 옮깁니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "把 %3$@ 的 %1$@ 个基本单位（或 NFT #%2$@）从 %4$@ 转到 %5$@。"
+          }
+        }
+      }
+    },
+    "Removes %@ as an owner and sets the threshold to %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Removes %1$@ as an owner and sets the threshold to %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elimina a %@ como propietario y fija el umbral en %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ をオーナーから外し、しきい値を %@ にします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@을(를) 소유자에서 제거하고 임계값을 %@(으)로 정합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "把 %@ 从所有者中移除，并把门槛设为 %@。"
+          }
+        }
+      }
+    },
+    "Use the signing key already on this device" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usar la clave de firma que ya está en este dispositivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "このデバイスにすでにある署名鍵を使います"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 기기에 이미 있는 서명 키 사용"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "使用此设备上已有的签名密钥"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

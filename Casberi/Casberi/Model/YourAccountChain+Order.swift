@@ -36,11 +36,11 @@ extension YourAccountChain {
     }
 
     /// Place the order: CoW takes it under the id this phone computed, then
-    /// one operation pre-signs it. Kept as open once the operation landed,
-    /// and once it was taken but not yet seen: CoW already holds
-    /// the order, so it is followed, counted in `stillOpen`, cancellable and
-    /// announced; `refreshOrders` settles it by CoW's word, which says
-    /// expired when no pre-signature arrived before `validTo`.
+    /// one operation pre-signs it. Kept as open from the moment the operation
+    /// is handed over: CoW already holds the order, so however the app is left
+    /// it is followed, counted in `stillOpen`, cancellable and announced;
+    /// `refreshOrders` settles it by CoW's word, which says expired when no
+    /// pre-signature arrived before `validTo`.
     static func placeOrder(_ draft: YourAccountOrders.Draft, reason: String,
                            stage: @escaping @Sendable (Stage) async -> Void) async throws -> (sent: Sent, placed: YourAccountOrders.Placed) {
         let net = draft.network
@@ -72,35 +72,35 @@ extension YourAccountChain {
             throw Failure(message: String(localized: "CoW named a different order, so nothing was signed"))
         }
         let placed = YourAccountOrders.Placed(draft: draft, uid: SafeABI.hex(uid), validTo: validTo)
-        let sent: Sent
+        // The ETH it wraps, so the fee is held to what is left beside it.
+        let wraps = draft.sell.contract == nil
+            ? [YourAccountOp.Payment(network: net, token: draft.sell, amount: draft.sellUnits, to: account, toName: nil)] : []
         do {
-            sent = try await privateCalls(calls, on: net, reason: reason, stage: stage)
-        } catch let failure as Failure where failure.afterSending {
-            // CoW holds the order and its pre-signature may still land: kept,
-            // so it can be followed and cancelled.
-            YourAccountOrders.keep(placed)
+            let sent = try await privateCalls(calls, on: net, reason: reason, spending: wraps) { s in
+                if case .sending = s { YourAccountOrders.keep(placed) }
+                await stage(s)
+            }
+            return (sent, placed)
+        } catch let failure as Failure where !failure.afterSending {
+            // Nothing pre-signed it, so CoW will never fill it.
+            YourAccountOrders.remove(placed.uid)
             throw failure
         }
-        switch sent.outcome {
-        case .landed, .pending: YourAccountOrders.keep(placed)
-        case .dryRun: break
-        }
-        return (sent, placed)
     }
 
     /// Withdraw an order: `invalidateOrder(uid)`, one operation. An order
     /// that sold ETH also unwraps its WETH back to ETH, when the
     /// account holds it beyond what its other open ETH orders still need;
-    /// otherwise the cancel goes alone rather than fail on a `withdraw`.
+    /// otherwise the cancel goes alone rather than fail on the unwrap.
     static func cancelOrder(_ placed: YourAccountOrders.Placed, reason: String,
                             stage: @escaping @Sendable (Stage) async -> Void) async throws -> Sent {
-        var unwrap: (weth: String, units: String)?
+        var unwrap: (units: String, account: String, chainId: Int)?
         if placed.soldWETH, let net = placed.network, let account = YourAccountKey.address,
            let weth = YourAccountOrder.weth(chainId: net.chainId),
            let held = await balance(net, YourAccountOp.Token(symbol: "WETH", decimals: 18, contract: weth), of: account) {
             let others = YourAccountOrders.stillOpen(chainId: net.chainId, token: weth.lowercased(), excluding: placed.uid)
             if YourAccountOrder.atLeast(held, YourAccountOrder.plus(others, placed.sellUnits)) {
-                unwrap = (weth, placed.sellUnits)
+                unwrap = (placed.sellUnits, account, net.chainId)
             }
         }
         guard let net = placed.network, let uid = SafeABI.hexBytes(placed.uid),
@@ -316,6 +316,8 @@ enum YourAccountOrders {
     }
 
     static func keep(_ placed: Placed) { save(all.filter { $0.uid != placed.uid } + [placed]) }
+
+    static func remove(_ uid: String) { if all.contains(where: { $0.uid == uid }) { save(all.filter { $0.uid != uid }) } }
 
     static func update(_ uid: String, _ change: (inout Placed) -> Void) {
         var list = all

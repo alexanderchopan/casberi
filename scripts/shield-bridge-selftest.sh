@@ -129,13 +129,17 @@ awk '/guard let recipient, toAztec \|\| toEthereum else/{s=1} s&&/stage = .worki
   || { echo "✗ a send from Aztec leaves Hold to send live through Face ID: a second hold sends again"; exit 1; }
 # A payment in on Aztec is told and landed; your own claim is not one.
 STORE="Casberi/Casberi/Model/Aztec/AztecAccountStore.swift"
-grep -q 'AztecAccountStore.shared.expect(symbol: d.symbol, units: d.amountUnits)' "$APP" \
+# What a claim brings is expected in the one place it is marked claimed, once,
+# whoever finds it; a reading that sees a rise looks for such a claim first.
+awk '/func markShieldClaimed\(/,/^    }/' "$STORE" | tr '\n' ' ' | grep -q '!d.claimed else { return }.*claimed = true.*expect(symbol: d.symbol, units: d.amountUnits)' \
+  && awk '/func refresh\(\) async/,/^    }/' "$STORE" | awk '/await ShieldBridge.findClaimed\(\)/{a=NR} /noticeIncoming\(/{b=NR} END{exit !(a && b && a<b)}' \
   && grep -q 'let rise = now - was - (expected\[h.name\] ?? 0)' "$STORE" \
   && grep -q 'if let before { noticeIncoming(before: before, after: snapshot.holdings) }' "$STORE" \
   && grep -q 'awayOnly: false' "$STORE" \
   || { echo "✗ a payment in on Aztec is no longer told, or your own claim is told as one"; exit 1; }
 # A deposit already claimed on Aztec is arrived, asked before it is claimed again.
 awk '/"shieldClaimed", \[d.symbol, String\(d.nonce\), d.messageHash\]/{a=NR} /"shieldClaim", \[d.symbol/{b=NR} END{exit !(a && b && a<b)}' "$APP" \
+  && awk '/static func settle\(\) async/,/^    }/' "$APP" | awk '/if await foundClaimed\(d\) \{/{a=NR} /"shieldClaim", \[d.symbol/{b=NR} END{exit !(a && b && a<b)}' \
   && grep -q 'messageSpent(wallet, AztecAddress.fromStringUnsafe(asset.bridge), messageHash, secret)' "$ENGJS" \
   || { echo "✗ a deposit whose claim landed unseen says On its way forever"; exit 1; }
 # Human Passport's door wherever its score is named.
@@ -147,7 +151,7 @@ grep -q 'if case .overDailyCap = problem { HumanPassportDoor { passport = true }
 # Receive says Aztec's real wait; pay many declares gas for its
 # payments; a send out ready to finish is said.
 grep -q 'Fact(label: ready, value: String(localized: "In about 20 seconds"))' Casberi/Casberi/Model/ReceiveWords.swift \
-  && grep -q 'sendOwn(wallet, interaction, gasJSON, holdsGas(wallet), pays.length, key)' "$ENGJS" \
+  && grep -q 'sendOwn(wallet, interaction, gasJSON, holdsGas(wallet), pays.length, key, tellSent(symbol, pays))' "$ENGJS" \
   && grep -q 'const limits = Gas.from(limitsFor(payments));' "$ENGJS" \
   && grep -q 'await AztecArrivals.tellReadyExits()' "$STORE" \
   && grep -q 'guard case .ready = await ShieldBridge.state(of: exit) else { continue }' Casberi/Casberi/Model/Aztec/AztecArrivals.swift \
@@ -212,6 +216,26 @@ grep -q 'await AztecUnderway.find()' "$ARRIVE" && grep -q 'ShieldBridge.exitSent
   && awk '/wait: NO_WAIT/{a=NR} /onSent\(txHash.toString\(\)\)/{b=NR} /return waitForTx\(/{c=NR} END{exit !(a && b && c && a<b && b<c)}' "$ENGJS" \
   || { echo "✗ a payment out of Aztec is kept only once its block is seen, or a lost move in is never looked for"; exit 1; }
 
+# A private send is read back from nowhere: both kinds say so when Aztec's node
+# takes them, and the row is landed then, before the block is awaited.
+grep -q "const tellSent = (symbol, pays) => tx => native('engineSent', { tx, symbol, pays });" "$ENGJS" \
+  && grep -q 'tellSent(symbol, \[{ to, units }\]))' "$ENGJS" \
+  && grep 'static let messages' Casberi/Casberi/Model/Aztec/AztecEngine.swift | grep -q '"engineSent"' \
+  && grep -q 'AztecMove.sent(body)' Casberi/Casberi/Model/Aztec/AztecEngine.swift \
+  && awk '/static func sent\(_ body/,/^    }/' "$MOVE" | grep -q 'land(tx, symbol: symbol, pays:' \
+  || { echo "✗ a private send within Aztec is written down only once its block is seen: Casberi closed meanwhile, it left no record"; exit 1; }
+# A claim is claimed once Ethereum has it, never when it is sent.
+awk '/static func finishUnlinked/,/^    }/' "$APP" | grep -q 'markExitWithdrawn' \
+  && { echo "✗ an unlinked claim is marked claimed when it is sent: held or dropped, nothing offers it again"; exit 1; }
+awk '/static func claimLanded/,/^    }/' "$APP" | awk '/guard try await FreshSigner.landed\(hash/{a=NR} /markExitWithdrawn\(/{b=NR} END{exit !(a && b && a<b)}' \
+  && awk '/static func finishUnlinked/,/^    }/' "$APP" | awk '/if let last = claimSent\[/{a=NR} /RailgunPocket.senderAddress\(\)/{b=NR} /FreshSigner.send\(/{c=NR} /try await claimLanded\(exit, hash: hash/{d=NR} END{exit !(a && b && c && d && a<b && b<c && c<d)}' \
+  || { echo "✗ an unlinked claim is no longer followed until it lands, or one already sent is paid for again"; exit 1; }
+# A balance Ethereum would not give is not zero: the whole amount would be
+# handed over a second time.
+(( $(grep -c 'async let heldRead = AztecMove.balanceRead(' "$APP") == 2 )) \
+  && (( $(grep -c 'guard let heldUnits = await heldRead, let held = Decimal(string: heldUnits) else {' "$APP") == 2 )) \
+  || { echo "✗ a move into Aztec takes an unread balance for an empty one, and funds its signer twice"; exit 1; }
+
 # Gas added from Send is not the send, and gas on its way pays nothing yet.
 ! grep -q 'topUp { _ in }; move.stage = .done' "$MOVE" && grep -q 'if AztecGas.coming { stage = .gasComing; return }' "$MOVE" \
   && grep -q '!AztecGas.needed, !AztecGas.coming { keepPick(); stage = .ready }' "$MOVE" \
@@ -269,6 +293,69 @@ exit(failed == 0 ? 0 : 1)
 EOF
 xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/run" "$WIRE" "$TMP/main.swift" 2>"$TMP/err" || { cat "$TMP/err"; echo "✗ the wire did not compile"; exit 1; }
 "$TMP/run" || exit 1
+
+# ── A reading, run ─────────────────────────────────────────────────────
+# The store's own two answers, lifted from its file: what a reading keeps of
+# the last one, and what counts as a payment in. An unread side taken for zero
+# empties the balance, then calls all of it a payment.
+mkdir -p "$TMP/read.d" "$TMP/read.m"
+{ echo 'import Foundation'; echo 'enum Store {'
+  awk '/^    struct Holding: Codable/,/^    }/' "$STORE"
+  awk '/^    static let priced:/,/^    \]/' "$STORE"
+  awk '/^    static func risen\(/,/^    }/' "$STORE"
+  awk '/^    static func kept\(/,/^    }/' "$STORE"
+  echo '}'; } > "$TMP/read.d/store.swift"
+cat > "$TMP/read.d/main.swift" <<'EOF'
+import Foundation
+typealias Row = Store.Holding
+var failed = 0
+func check(_ ok: Bool, _ what: String) { if !ok { failed += 1; print("✗ reading: \(what)") } }
+let usdc = Store.priced.first { $0.value == "usdc" }!.key, weth = Store.priced.first { $0.value == "weth" }!.key
+func row(_ a: String, _ name: String, _ p: String?, _ o: String? = "0", decimals: Int? = 6, kind: Row.Kind = .token) -> Row {
+    Row(kind: kind, address: a, name: name, decimals: decimals, privateUnits: p, publicUnits: o)
+}
+func paid(_ before: [Row], _ after: [Row], _ expected: [String: Decimal] = [:]) -> [Decimal] {
+    Store.risen(before: before, after: after, expected: expected).map(\.units)
+}
+let held = [row(usdc, "USDC", "120000000"), row(weth, "WETH", "0", decimals: 18)]
+
+// What was not read keeps its last reading, and the reading its time.
+let side = Store.kept(held, under: [row(usdc, "USDC", nil), held[1]])
+check(side.rows == held && !side.whole, "a private side the node refused emptied the balance")
+check(paid(side.rows, held).isEmpty, "a balance read again after a refusal was called a payment")
+let missing = Store.kept(held, under: [held[1]])
+check(Set(missing.rows.map(\.id)) == Set(held.map(\.id)) && !missing.whole, "a token left out of the answer left the balance")
+let good = Store.kept(held, under: [row(usdc, "USDC", "0"), held[1]])
+check(good.rows[0].privateUnits == "0" && good.whole, "a balance spent to zero kept its old figure")
+let gas = [row("0x03", "Fee Juice", "5", kind: .feeJuice)]
+let gasUnread = Store.kept(gas, under: [row("0x03", "Fee Juice", nil, "7", kind: .feeJuice)])
+check(gasUnread.rows == [row("0x03", "Fee Juice", "5", "7", kind: .feeJuice)] && gasUnread.whole, "unread private gas read as none, or dated the money")
+let other = row("0x99", "Token", "4")
+check(Store.kept(held + [other], under: held).rows == held, "a token with no price was kept after the account let it go")
+
+// Not read is not zero.
+check(paid([row(usdc, "USDC", nil), held[1]], held).isEmpty, "a balance never read was called a payment")
+check(paid([held[1]], held).isEmpty, "a Shield token missing last time was called a payment")
+// A payment in still is one, and your own claim is not.
+let risen = [row(usdc, "USDC", "128000000"), held[1]]
+check(paid(held, risen) == [8_000_000], "a payment in was not told")
+check(paid(held, risen, ["USDC": 8_000_000]).isEmpty, "your own claim was called a payment")
+check(paid(held, risen, ["USDC": 3_000_000]) == [5_000_000], "a payment beside your own claim was not told")
+check(paid(held, held + [other]) == [4], "a new token paid in was not told")
+exit(failed == 0 ? 0 : 1)
+EOF
+xcrun swiftc -Onone -o "$TMP/read" "$TMP/read.d/store.swift" "$TMP/read.d/main.swift" 2>"$TMP/rerr" || { cat "$TMP/rerr"; echo "✗ the reading did not compile"; exit 1; }
+"$TMP/read" || exit 1
+read_mutant() { # name, perl expression
+  perl -0pe "$2" "$TMP/read.d/store.swift" > "$TMP/read.m/store.swift"
+  cmp -s "$TMP/read.d/store.swift" "$TMP/read.m/store.swift" && { echo "✗ mutation '$1' changed nothing"; exit 1; }
+  xcrun swiftc -Onone -o "$TMP/readm" "$TMP/read.m/store.swift" "$TMP/read.d/main.swift" 2>/dev/null || { echo "✗ mutation '$1' did not compile"; exit 1; }
+  if "$TMP/readm" >/dev/null 2>&1; then echo "✗ mutation '$1' passed: the checks cannot see it"; exit 1; fi
+}
+read_mutant "an unread side is zero" 's/h\.privateUnits \?\? was\.privateUnits/h.privateUnits/'
+read_mutant "a balance never read is a payment" 's/guard !unread else \{ continue \}//'
+read_mutant "your own claim is a payment" 's/ - \(expected\[h\.name\] \?\? 0\)//'
+echo "✓ a reading: an unread side keeps its last figure, and only a payment is called one"
 
 # ── The provider, run ──────────────────────────────────────────────────
 mkdir -p "$TMP/prov.d"; cat > "$TMP/prov.d/main.swift" <<'EOF'

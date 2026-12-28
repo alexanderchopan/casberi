@@ -592,6 +592,15 @@ wire "Casberi/Casberi/Model/YourAccountChain+Across.swift" 'let fees = try await
   "Across's fee for a swap on arrival is asked without its message"
 wire "Casberi/Casberi/Model/YourAccountChain+Across.swift" 'let out = await routeOut(dest, route, amount: fees.outputAmount),' \
   "the swap on arrival is not quoted on the receiving network for exactly what a relayer pays"
+# Both swaps' prices are said, the worse of the two: neither was.
+wire "Casberi/Casberi/Model/YourAccountChain+Across.swift" 'var impact = swap?.impact, offMarket = swap?.offMarket' \
+  "a crossing drops the price warnings of the swap before it"
+wire "Casberi/Casberi/Model/YourAccountChain+Across.swift" 'case .warn(let off), .refuse(let off): offMarket = max(offMarket ?? 0, off)' \
+  "a swap on arrival is not held to the market's price"
+wire "Casberi/Casberi/Model/YourAccountChain+Across.swift" 'quote.offMarket = offMarket' \
+  "a crossing's price warning never reaches its quote"
+wire "Casberi/Casberi/Screens/MoveSentence.swift" 'let signed = amount(done.crossing?.outputUnits ?? x.quote.buyAmount, x.buy)' \
+  "a crossing's receipt states the page's quote, not what was signed"
 wire "Casberi/Casberi/Model/YourAccountChain+Across.swift" 'read = ["to": bought, "data": SafeABI.hex(YourAccount.sel("balanceOf(address)") + YourAccount.w(account))]' \
   "the simulation on the receiving network does not read the token bought"
 wire "$INGEST" 'await WalletAcross.foldFromChain(fresh.compactMap { leg in' \

@@ -346,7 +346,11 @@ enum YourAccountOp {
     /// only a node's word: `YourAccountChain.send` refuses unless the
     /// module's `getOperationHash` agrees (`your-account-selftest.sh` pins it
     /// to Base's answer).
-    static func safeOpHash(_ op: Op, chainId: Int) -> [UInt8] {
+    static func safeOpHash(_ op: Op, chainId: Int) -> [UInt8] { k(safeOpData(op, chainId: chainId)) }
+
+    /// The bytes that hash is of, which the Safe's own `checkSignatures` takes
+    /// beside it: its passkey signer hashes them itself.
+    static func safeOpData(_ op: Op, chainId: Int) -> [UInt8] {
         let typeHash = k(Array("SafeOp(address safe,uint256 nonce,bytes initCode,bytes callData,uint128 verificationGasLimit,uint128 callGasLimit,uint256 preVerificationGas,uint128 maxPriorityFeePerGas,uint128 maxFeePerGas,bytes paymasterAndData,uint48 validAfter,uint48 validUntil,address entryPoint)".utf8))
         let domain = k(k(Array("EIP712Domain(uint256 chainId,address verifyingContract)".utf8))
                        + YourAccount.w(chainId) + YourAccount.w(op.entry.verifyingContract))
@@ -355,7 +359,7 @@ enum YourAccountOp {
                            + u(op.verificationGasLimit) + u(op.callGasLimit) + u(op.preVerificationGas)
                            + u(op.maxPriorityFeePerGas) + u(op.maxFeePerGas) + k(op.paymasterAndData) + u(0) + u(0)
                            + YourAccount.w(YourAccount.entryPoint))
-        return k([0x19, 0x01] + domain + structHash)
+        return [0x19, 0x01] + domain + structHash
     }
 
     /// A big-endian word in decimal, for typed data's numbers.

@@ -61,8 +61,24 @@ struct MoveRun {
         }
     }
 
+    /// This operation as `PublicPending` keeps it; nil before it has an id.
+    private func pending(_ followed: Chain.Followed, started: Date?, tags: [(address: String, tag: String)] = []) -> PublicPending.Op? {
+        guard let id = followed.id, !YourAccountDemo.isDemo(account) else { return nil }
+        return .init(id: id, chainId: network.chainId, account: account,
+                     nonceKey: SafeABI.hex(followed.nonceKey), nonce: followed.nonce, at: Date(),
+                     swap: verb != .send, usd: leavingUSD + feeUSD,
+                     feeOnly: leavingUSD <= 0, before: homeAtTap,
+                     started: started, tags: tags.isEmpty ? nil : tags.map { [$0.address, $0.tag] })
+    }
+
+    private func hold(_ followed: Chain.Followed, started: Date?) {
+        guard let op = pending(followed, started: started, tags: MoveSentence.paidTags(batch)) else { return }
+        PublicPending.shared.hold(op)
+    }
+
     /// Signs and sends it, with what rides it, and settles Round-ups.
-    func go(unlock: FaceIDAhead<LAContext>?, tripLog: IngestSupport.TripLog, context: ModelContext?,
+    /// `started` is the capsule's run, for one whose end is not known.
+    func go(unlock: FaceIDAhead<LAContext>?, tripLog: IngestSupport.TripLog, context: ModelContext?, started: Date?,
             said: @escaping @Sendable (String) async -> Void,
             stage: @escaping @Sendable (Chain.Stage) async -> Void) async throws -> Result {
         let net = network
@@ -122,14 +138,33 @@ struct MoveRun {
         // The operation is followed by its own id, so one still on its way
         // can be told landed or failed later.
         let followed = Chain.Followed()
-        let done = try await IngestSupport.$tripLog.withValue(tripLog) {
-            try await Chain.$following.withValue(followed) {
-                try await YourAccountKey.$ahead.withValue(unlock) {
-                    try await Self.spend(batch, on: net, account: account, roundUp: nil, ride: ride, reason: reason,
-                                         said: said, stage: stage)
+        // Written down as it is handed over: an app closed while it is out
+        // left no trace of it (`PublicPending.hold`).
+        let handing: @Sendable (Chain.Stage) async -> Void = { s in
+            if s == .sending { await self.hold(followed, started: started) }
+            await stage(s)
+        }
+        let done: Chain.Transacted
+        do {
+            done = try await IngestSupport.$tripLog.withValue(tripLog) {
+                try await Chain.$following.withValue(followed) {
+                    try await YourAccountKey.$ahead.withValue(unlock) {
+                        try await Self.spend(batch, on: net, account: account, roundUp: nil, ride: ride, reason: reason,
+                                             said: said, stage: handing)
+                    }
                 }
             }
+        } catch {
+            // A final refusal moved nothing. Any other end past the hand-off
+            // may still land, so it is asked about until the chain says.
+            if let failure = error as? Chain.Failure, !failure.afterSending {
+                if let id = followed.id { PublicPending.shared.letGo(id) }
+            } else if let op = pending(followed, started: started, tags: MoveSentence.paidTags(batch)) {
+                PublicPending.shared.add(op)
+            }
+            throw error
         }
+        if case .landed = done.sent.outcome, let id = followed.id { PublicPending.shared.letGo(id) }
         // **WHAT ROUND-UPS HOLDS, ONCE THE SEND HAS GONE.** Landed or
         // on its way, a ride counts as made (a pending one keeps its
         // note through `PrivatePending`); Round-ups is held to the
@@ -235,14 +270,13 @@ struct MoveRun {
     /// Written down once it went, whatever became of the sheet. `started` is
     /// the capsule's run, for one not seen yet.
     func record(_ result: Result, id thisSend: UUID, started: Date?) {
-        let sent = result.done.sent, followed = result.followed, net = network
-        let leavingFeeUSD = feeUSD
+        let sent = result.done.sent, net = network
         let sweeping = verb == .sweep
         // The balance follows the move, not the next pass (2026-12-08).
         if case .landed(let tx, _) = sent.outcome, !YourAccountDemo.isDemo(account) {
             WalletIngest.readAgainAfterOwnMove(account: account, tx: tx)
             // A swap or a sweep leaves only its fee (spec G, 2026-12-09).
-            OwnSendPendingStore.shared.sent(usd: leavingUSD + leavingFeeUSD, feeOnly: leavingUSD <= 0, before: homeAtTap)
+            OwnSendPendingStore.shared.sent(usd: leavingUSD + feeUSD, feeOnly: leavingUSD <= 0, before: homeAtTap)
             // Said only if you left while it was on its way.
             let kind: NotifyKind = verb == .swap ? .moveSwappedPublic : .moveSentPublic
             let id = "public:" + thisSend.uuidString
@@ -252,12 +286,8 @@ struct MoveRun {
         // **TAKEN, NOT YET SEEN (improve spec 2026-12-10, item 1):** kept
         // and followed by `PublicPending`, not by the page, and told
         // landed or failed when the chain says; never stamped Sent.
-        if case .pending = sent.outcome, let id = followed.id, !YourAccountDemo.isDemo(account) {
-            PublicPending.shared.add(.init(id: id, chainId: net.chainId, account: account,
-                                           nonceKey: SafeABI.hex(followed.nonceKey), nonce: followed.nonce, at: Date(),
-                                           swap: verb == .swap || sweeping, usd: leavingUSD + leavingFeeUSD,
-                                           feeOnly: leavingUSD <= 0, before: homeAtTap,
-                                           started: started))
+        if case .pending = sent.outcome, let op = pending(result.followed, started: started) {
+            PublicPending.shared.add(op)
         }
         // Who Send sent to leads To next time: a send taken,
         // never a dry run, a sweep or the demo's.
