@@ -218,7 +218,8 @@ enum BitrefillX402 {
                 let ref = BitrefillBuy.ref(invoiceID: invoice.id)
                 FollowPrune.remove(source: "Bitrefill", context: context) { $0.sourceRef == ref }
             }
-            throw Failure(message: BitrefillBuy.refusal(answer, status: status3) ?? String(localized: "Bitrefill did not answer"), from: "Bitrefill")
+            throw Failure(message: BitrefillBuy.refusal(answer, status: status3) ?? String(localized: "Bitrefill did not answer"), from: "Bitrefill",
+                          afterSending: !BitrefillBuy.paymentRefused(status: status3))
         }
         // A 200 is the answer, not the settlement: only a pay
         // answer that says it took the payment lets the row say "Paid";

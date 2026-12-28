@@ -308,8 +308,8 @@ enum WalletSafety {
     }
 
     /// Flags `thing` when its counterparty fuzzily mimics one of
-    /// `knownGood` — only ever called for a RECEIVED transfer, and only sets
-    /// `securityFlag`; the thing still lands honestly as a transfer either
+    /// `knownGood` — only ever called for a RECEIVED transfer (a sent one asks
+    /// `isSentToLookalike`), and only sets `securityFlag`; the thing still lands honestly as a transfer either
     /// way.
     @MainActor
     static func flagPoisoning(_ thing: Thing, knownGood: Set<String>) {
@@ -318,16 +318,28 @@ enum WalletSafety {
         thing.addSecurityFlag("poisoning")
     }
 
+    /// The same on the way out: a contract can claim you sent to a look-alike,
+    /// and an unflagged row makes that address one you have paid, which Send
+    /// offers again. `sentByWallet` is the transaction's own receipt: a send
+    /// that was yours is never flagged, one that was not always is, and one
+    /// nobody could read is flagged unless its address is known already.
+    static func isSentToLookalike(_ counterparty: String?, knownGood: Set<String>, sentByWallet: Bool?) -> Bool {
+        guard sentByWallet != true, let cp = counterparty?.lowercased(), isFuzzyMatch(cp, against: knownGood) else { return false }
+        return sentByWallet == false || !knownGood.contains(cp)
+    }
+
     // MARK: - Old "sent" rows (security review 2026-12-18)
 
     /// **A "SENT" ROW TO A LOOK-ALIKE IS FLAGGED, ONCE, FOR ROWS FROM BEFORE
     /// THE RULE.** Anyone can emit a transfer "from" you to their look-alike,
     /// and rows kept before the outbound rule wore no flag, so Send could
     /// offer that address as one you had paid. Run once per install; new
-    /// rows are flagged at ingest.
-    static let sentBackfillKey = "walletSafety.sentLookalikeBackfill.v1"
+    /// rows are flagged at ingest. A fake row makes its own address known, so
+    /// a known look-alike's transaction is read, and what could not be read
+    /// is asked again next time.
+    static let sentBackfillKey = "walletSafety.sentLookalikeBackfill.v2"
     @MainActor
-    static func flagOldSentLookalikes(context: ModelContext) {
+    static func flagOldSentLookalikes(context: ModelContext) async {
         guard !UserDefaults.standard.bool(forKey: sentBackfillKey) else { return }
         let owners = WalletStore.shared.addresses.map(\.address)
         guard !owners.isEmpty else { return }
@@ -335,15 +347,31 @@ enum WalletSafety {
         let sent = (try? context.fetch(FetchDescriptor<Thing>(predicate: #Predicate {
             $0.source == "Wallet" && $0.transferDirection == "sent" && $0.counterpartyAddress != nil
         }))) ?? []
-        var changed = false
+        var changed = false, unread = false, reads = 0
         for thing in sent where !thing.hasSecurityFlag("poisoning") {
             guard let owner = thing.walletAddress?.lowercased(), let good = known[owner],
-                  let cp = thing.counterpartyAddress?.lowercased(), !good.contains(cp) else { continue }
-            flagPoisoning(thing, knownGood: good)
-            changed = changed || thing.hasSecurityFlag("poisoning")
+                  let cp = thing.counterpartyAddress, isFuzzyMatch(cp.lowercased(), against: good) else { continue }
+            var yours: Bool?
+            if good.contains(cp.lowercased()) {
+                guard let sent = WalletIngest.sentTransaction(of: thing),
+                      WalletApprovals.readsReceipts(network: sent.network) else { continue }
+                yours = WalletIngest.keptVerdict(sent, address: owner)
+                if yours == nil {
+                    guard reads < 24 else { unread = true; break }
+                    reads += 1
+                    yours = await WalletIngest.readVerdict(sent, address: owner)
+                    guard thing.isLive else { continue }
+                    if yours == nil { unread = true }
+                }
+            }
+            if isSentToLookalike(cp, knownGood: good, sentByWallet: yours) {
+                thing.addSecurityFlag("poisoning")
+                changed = true
+            }
         }
+        SendVerdicts.shared.save()
         if changed { context.saveHonestly() }
-        UserDefaults.standard.set(true, forKey: sentBackfillKey)
+        if !unread { UserDefaults.standard.set(true, forKey: sentBackfillKey) }
     }
 
     // MARK: - Spoofed token symbols

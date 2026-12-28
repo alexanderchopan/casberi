@@ -23,6 +23,8 @@
 #      transfer even though USDT has a descriptor — and with no chain it never
 #      asks the registry at all
 #   6. the snapshot and the vectors come from the SAME registry commit
+#   7. a call inside a call is drawn as one line, so the reading counts as
+#      whole only when that line says the recipient, the token and the amount
 #
 # Pure, local, deterministic — no network, no simulator. Exit non-zero on failure.
 #   scripts/clearsign-selftest.sh [--self-test]
@@ -174,7 +176,9 @@ let synthetic = """
                {"path":"amount","label":"Amount","format":"tokenAmount","params":{"token":"0x00000000000000000000000000000000000000cc"}}]}]},
   {"owner":"Test","name":"Twins","formats":[
     {"key":"twin(uint256 a)","intent":"One","fields":[]},
-    {"key":"twin(uint256 b)","intent":"Two","fields":[]}]}
+    {"key":"twin(uint256 b)","intent":"Two","fields":[]},
+    {"key":"same(uint256 a)","intent":"One","fields":[]},
+    {"key":"same(uint256 a)","intent":"Two","fields":[]}]}
  ]}
 """
 let fake = try! JSONDecoder().decode(ClearSign.Registry.self, from: Data(synthetic.utf8))
@@ -189,6 +193,10 @@ let twinSel = ClearSign.Function(key: "twin(uint256 a)")!.selector
 check(ClearSign.describe(chainId: 1, to: "0x00000000000000000000000000000000000000bb",
                          data: twinSel + word(1), registry: fake) == nil,
       "two formats sharing a selector still described a call")
+
+check(ClearSign.describe(chainId: 1, to: "0x00000000000000000000000000000000000000bb",
+                         data: ClearSign.Function(key: "same(uint256 a)")!.selector + word(1), registry: fake) == nil,
+      "one function described twice still described a call")
 
 // --- 4. an unknown token never lands inside a sentence ----------------------------------
 var app = ClearSign.Style.canonical
@@ -231,6 +239,79 @@ if case .undecoded = SafeCalldata.read(data: morpho["data"] as! String, to: morp
     check(false, "with no chain the reader still asked the registry")
 }
 
+// --- 7. a call inside a call -------------------------------------------------------------
+// The inner call is drawn as its headline alone. Whatever that leaves out is
+// left out of the screen, so the reading must not count as whole.
+func dynamic(_ b: [UInt8]) -> [UInt8] {
+    word(UInt64(b.count)) + b + [UInt8](repeating: 0, count: (32 - b.count % 32) % 32)
+}
+func offsets(_ tails: [[UInt8]]) -> [UInt8] {
+    var at = tails.count * 32, out: [UInt8] = []
+    for t in tails { out += word(UInt64(at)); at += t.count }
+    return out + tails.reduce([], +)
+}
+func sel(_ s: String) -> [UInt8] { bytes(SafeCalldata.selector(s)) }
+func addr(_ a: String) -> [UInt8] { [UInt8](repeating: 0, count: 12) + bytes(a) }
+let payee = "0x1111111111111111111111111111111111111111"
+let usdcToken = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+let aave = "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2", wsteth = "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"
+let batcher = "0x2cc8475177918e8c4d840150b68815a4b6f0f5f3"
+var named6 = ClearSign.Style.canonical
+named6.rawFallbacks = false
+named6.token = { $0 == usdcToken ? .init(ticker: "USDC", decimals: 6) : $0 == wsteth ? .init(ticker: "wstETH", decimals: 18) : nil }
+func readCall(_ to: String, _ data: [UInt8]) -> SafeCalldata {
+    SafeCalldata.read(data: hex(data), to: to, value: "0", safe: safe, chainId: 1, style: named6)
+}
+func multicall(_ calls: [[UInt8]]) -> [UInt8] {
+    sel("multicall(bytes[])") + word(32) + word(UInt64(calls.count)) + offsets(calls.map(dynamic))
+}
+func batchExecute(_ calls: [(to: String, value: UInt64, data: [UInt8])]) -> [UInt8] {
+    sel("batchExecute((address,uint256,bytes)[])") + word(32) + word(UInt64(calls.count))
+        + offsets(calls.map { addr($0.to) + word($0.value) + word(96) + dynamic($0.data) })
+}
+let withdraw = sel("withdraw(address,uint256,address)") + addr(usdcToken) + word(5_000_000) + addr(payee)
+let send = sel("transfer(address,uint256)") + addr(payee) + word(1_000_000_000_000_000_000)
+let unknownCall = [UInt8](arrayLiteral: 0xde, 0xad, 0xbe, 0xef) + word(1)
+let alone = readCall(aave, withdraw)
+check(alone.isFullyReadable, "Aave's own withdraw, its amount and recipient on its lines, reads as not whole")
+let wrapped = readCall(aave, multicall([withdraw]))
+if case .described(let r) = wrapped {
+    check(r.lines == [.init(label: "Call", value: "Withdraw")], "Aave's multicall is drawn as \(r.lines)")
+} else { check(false, "Aave's multicall is no longer described") }
+check(!wrapped.isFullyReadable, "a withdraw inside Aave's multicall, its amount and recipient left out, counts as read")
+let whole = readCall(batcher, batchExecute([(wsteth, 0, send)]))
+if case .described(let r) = whole {
+    check(r.lines.first?.value == "Send 1 wstETH to \(payee)", "the batched transfer is drawn as \(r.lines)")
+} else { check(false, "Ledger's batch is no longer described") }
+check(whole.isFullyReadable, "a transfer inside a batch, its recipient, token and amount all drawn, counts as unread")
+check(!readCall(batcher, batchExecute([(wsteth, 7, send)])).isFullyReadable, "an inner call that sends ETH nobody says counts as read")
+check(!readCall(batcher, batchExecute([(wsteth, 0, send), (payee, 0, unknownCall)])).isFullyReadable,
+      "a batch with one undescribed call in it counts as read")
+check(!readCall(batcher, batchExecute([(payee, 7, [])])).isFullyReadable, "a bare payment inside a batch, its amount left out, counts as read")
+check(!readCall(batcher, batchExecute([(aave, 0, multicall([withdraw]))])).isFullyReadable, "a call two levels down is cut and counts as read")
+named6.token = { _ in nil }
+check(!readCall(batcher, batchExecute([(wsteth, 0, send)])).isFullyReadable,
+      "an inner transfer whose amount could not be stated counts as read")
+// A deadline left off the line is when, not what: it alone never counts.
+let nested = """
+{"source":{"repo":"x","commit":"x","date":"x"},
+ "contracts":{"1:0x00000000000000000000000000000000000000aa":0},
+ "tokens":{},
+ "descriptors":[{"owner":"Test","name":"Wrap","formats":[
+    {"key":"wrap(bytes inner)","intent":"Wrap","fields":[
+       {"path":"inner","label":"Call","format":"calldata","params":{"calleePath":"@.to"}}]},
+    {"key":"pay(address to,uint256 until)","intent":"Pay","interpolatedIntent":"Pay {to}","fields":[
+       {"path":"to","label":"To","format":"addressName"},{"path":"until","label":"Until","format":"date"}]},
+    {"key":"tip(address to,address tipped)","intent":"Pay","interpolatedIntent":"Pay {to}","fields":[
+       {"path":"to","label":"To","format":"addressName"},{"path":"tipped","label":"Tip to","format":"addressName"}]}]}]}
+"""
+let wraps = try! JSONDecoder().decode(ClearSign.Registry.self, from: Data(nested.utf8))
+func leaves(_ inner: [UInt8]) -> Bool? {
+    ClearSign.describe(chainId: 1, to: guardedTo, data: sel("wrap(bytes)") + word(32) + dynamic(inner), registry: wraps)?.leavesOut
+}
+check(leaves(sel("pay(address,uint256)") + addr(payee) + word(1_800_000_000)) == false, "a deadline left off the line makes a call unread")
+check(leaves(sel("tip(address,address)") + addr(payee) + addr(usdt)) == true, "a second address left off the line counts as read")
+
 print("  \(passed)/\(vectors.count) registry vectors match (\(allowedSeen.count) allowed)")
 if failed > 0 { print("\n✗ \(failed) clear-signing check(s) failed"); exit(1) }
 SWIFT
@@ -269,7 +350,7 @@ if [[ "${1:-}" == "--self-test" ]]; then
          "an unclean value allowed inside a sentence"
   mutate 's/return values\.allSatisfy\(\{ matches\(\$0, list\) \}\) \? \.hidden : \.refused/return .hidden/' \
          "a failed mustMatch hidden instead of refused"
-  mutate 's/if matched != nil \{ return nil \}/if matched != nil { continue }/' \
+  mutate 's/(candidates\.filter\(\{ \$0\.format\.when == nil \}\)\.count) <= 1/$1 <= 2/' \
          "a duplicate selector no longer refused"
   mutate 's/guard let length = int\(data, at\), length <= data\.count - at - 32 else \{ return nil \}/guard let length = int(data, at) else { return nil }/' \
          "a bytes length no longer bounded by the buffer"
@@ -277,6 +358,14 @@ if [[ "${1:-}" == "--self-test" ]]; then
          "token decimals shifted by one"
   mutate 's/!less\(word, threshold\)/less(word, threshold)/' \
          "the unlimited threshold compared the wrong way"
+  mutate 's/clean: true, leavesOut: reading\.headlineLeavesOut\)/clean: true)/' \
+         "a call inside a call cut to its headline and counted as read"
+  mutate 's/name\(callee\), clean: false, leavesOut: true\)/name(callee), clean: false)/' \
+         "an undescribed inner call counted as read"
+  mutate 's/var headlineLeavesOut = !ctx\.valueSaid && /var headlineLeavesOut = false \&\& /' \
+         "ETH sent by an inner call left unsaid"
+  mutate 's/, field\.format != "date", field\.format != "duration"//' \
+         "a deadline counted as money left out"
   mutate 's/case \.address: return "address"/case .address: return "addr"/' \
          "a canonical type spelled wrong (every selector changes)"
   (( st_fail == 0 )) || { echo "✗ a mutation survived"; exit 1; }

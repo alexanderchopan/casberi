@@ -58,9 +58,9 @@ struct SafeAskSheet: View {
 
     @ViewBuilder private var head: some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
-            DSProse.text(paired
-                         ? "\(ask.app) asks this phone to sign, as \(WalletStore.shortAddress(ask.address))."
-                         : "A pasted request for \(WalletStore.shortAddress(ask.address)).")
+            SafeAskWords.theirs(paired
+                   ? String(localized: "\(SafeAskWords.oneLine(ask.app)) asks this phone to sign, as \(WalletStore.shortAddress(ask.address)).")
+                   : String(localized: "A pasted request for \(WalletStore.shortAddress(ask.address))."))
                 .dsText(.body20).foregroundStyle(DS.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -228,7 +228,7 @@ struct SafeStatementBlock: View {
         switch statement {
         case .signIn(let siwe):
             VStack(alignment: .leading, spacing: 2) {
-                DSProse.text("Sign in to \(siwe.domain) as your Safe.")
+                SafeAskWords.theirs(String(localized: "Sign in to \(SafeAskWords.oneLine(siwe.domain)) as your Safe."))
                     .dsText(.body20).foregroundStyle(DS.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let statement = siwe.statement {
@@ -242,7 +242,7 @@ struct SafeStatementBlock: View {
             }
         case .snapshotVote(let vote):
             VStack(alignment: .leading, spacing: DS.Space.s1) {
-                DSProse.text("Vote in \(vote.space) as your Safe.")
+                SafeAskWords.theirs(String(localized: "Vote in \(SafeAskWords.oneLine(vote.space)) as your Safe."))
                     .dsText(.body20).foregroundStyle(DS.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                 line(String(localized: "Proposal"), vote.proposal)
@@ -520,5 +520,17 @@ private struct SafeSignVerb: View {
     var body: some View {
         DSActVerb(title: signing ? String(localized: "Signing…") : verb,
                   glyph: "faceid", busy: signing, act: action)
+    }
+}
+
+/// The words an asker chose, on this phone's screen.
+private enum SafeAskWords {
+    /// A sentence holding a name the asker chose, drawn as it is written: as
+    /// Markdown it could draw a link or bold words of its own.
+    static func theirs(_ sentence: String) -> Text { Text(verbatim: DSProse.unorphaned(sentence)) }
+
+    /// A name on one line, so it cannot write a line of its own.
+    static func oneLine(_ name: String) -> String {
+        name.components(separatedBy: .newlines).joined(separator: " ")
     }
 }

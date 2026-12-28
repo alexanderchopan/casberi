@@ -384,7 +384,7 @@ final class RailgunMove {
                 guard let contract = native ? RailgunRouting.eth : h.token.contract,
                       RailgunRouting.goesToRailgun(symbol: h.token.symbol, contract: native ? nil : contract, chainId: net.chainId),
                       let price = h.price, price > 0 else {
-                    NSLog("moveRailgun| in | skipped %@ | %@", h.token.symbol, h.price == nil ? "no price" : "not taken")
+                    privateLog("moveRailgun| in | skipped %@ | %@", h.token.symbol, h.price == nil ? "no price" : "not taken")
                     continue
                 }
                 var units = h.units
@@ -801,9 +801,9 @@ final class RailgunMove {
             // A shield like any move-in: its rows are signed.
             PrivateSendSteps.shared.forget(.move)
             unlockedFirst = false
-            PrivateSendSteps.shared.begin(.move, plan: .signed(.ethereum))
+            clock = PrivateSendSteps.shared.begin(.move, plan: .signed(.ethereum))
             stage = .working(String(localized: "Sending…"))
-            let added = try await RailgunPocket.addFees(wei: NSDecimalNumber(decimal: whole).stringValue) { [weak self] s in
+            let added = try await RailgunPocket.addFees(wei: NSDecimalNumber(decimal: whole).stringValue, clock: { [weak self] in self?.clock }) { [weak self] s in
                 await self?.say(s)
             }
             if added == nil { notSeen(); return }
@@ -860,6 +860,7 @@ final class RailgunMove {
     func run() async {
         feesAdded = false
         unseen = false
+        clock = nil
         guard let picked, amountOK, !DemoMode.isActive else { return }
         guard mode == .deposit || !anotherIsGoing else { stage = .failed(String(localized: "A send is still on its way")); return }
         let steps = PrivateSendSteps.shared
@@ -869,10 +870,10 @@ final class RailgunMove {
         do {
             switch mode {
             case .deposit:
-                steps.begin(.move, plan: .signed(.ethereum))
+                clock = steps.begin(.move, plan: .signed(.ethereum))
                 stage = .working(String(localized: "Sending…"))
                 let fees = feesAlong.map { NSDecimalNumber(decimal: $0).stringValue }
-                let shielded = try await RailgunPocket.shield(token: picked.contract, amount: picked.units, feesWei: fees) { [weak self] s in
+                let shielded = try await RailgunPocket.shield(token: picked.contract, amount: picked.units, feesWei: fees, clock: { [weak self] in self?.clock }) { [weak self] s in
                     await self?.say(s)
                 }
                 if shielded == nil { notSeen(); return }
@@ -939,7 +940,8 @@ final class RailgunMove {
                                                  // still fix it so the sheet doesn't have to be open?",
                                                  // amends the send-behind-its-sheet rule):** your account signs with
                                                  // Face ID, which iOS draws over anything; no co-signer.
-                                                 unlocked: { [weak self] in self?.started(Self.takeBackPlan, away: true) }) { [weak self] s in
+                                                 unlocked: { [weak self] in self?.started(Self.takeBackPlan, away: true) },
+                                                 clock: { [weak self] in self?.clock }) { [weak self] s in
                     await self?.say(s)
                 }
                 if back == nil { notSeen(); return }
@@ -992,9 +994,11 @@ final class RailgunMove {
     /// Ethereum took it and has not shown it yet: said as that, never as
     /// done; `PublicPending` follows it from here (2026-12-15).
     private(set) var unseen = false
+    /// This move's own steps, by when they began.
+    @ObservationIgnored private var clock: Date?
     private func notSeen() {
         unseen = true
-        PrivateSendSteps.shared.unseen(String(localized: "Not seen yet · checking"), from: .railgun)
+        PrivateSendSteps.shared.unseen(String(localized: "Not seen yet · checking"), from: .railgun, started: clock)
         stage = .done("")
         if Self.kept === self { Self.kept = nil }
         RailgunHoldings.shared.afterMove()
@@ -1060,7 +1064,7 @@ final class RailgunMove {
     /// ID" leads them.
     private func started(_ plan: PrivateSendSteps.Plan, away: Bool = false) {
         unlockedFirst = true
-        PrivateSendSteps.shared.begin(.move, plan: plan, swap: mode == .swap)
+        clock = PrivateSendSteps.shared.begin(.move, plan: plan, swap: mode == .swap)
         stage = .working(String(localized: "Sending…"))
         // Face ID was the last ask: the rest needs nobody, so the sheet
         // goes and the shell's capsule says the rest.
@@ -1105,7 +1109,7 @@ final class RailgunMove {
     /// gas, Ethereum), never folded into "Railgun did not answer", and the
     /// cause logged whatever the words.
     static func words(_ error: Error) -> String {
-        NSLog("railgunMove| failed | %@", String(describing: error))
+        privateLog("railgunMove| failed | %@", String(describing: error))
         // The broadcaster may already have it: never "nothing was sent". No
         // Transactions row is written for a private send or swap, so the
         // balance is what tells.

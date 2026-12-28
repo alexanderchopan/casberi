@@ -33,6 +33,8 @@ enum SafeEnclaveKey {
     private static let account = "safe-passkey-v1"
     private static let publicKeyDefaultsKey = "signer.enclave.publicKey"
     private static let enrolmentDefaultsKey = "signer.enclave.enrolment"
+    /// The faces enrolled when a signature failed under changed ones.
+    private static let deadDefaultsKey = "signer.enclave.dead"
 
     /// **False on every simulator.** No simulator run can make this key.
     static var enclaveAvailable: Bool { SecureEnclave.isAvailable }
@@ -44,9 +46,24 @@ enum SafeEnclaveKey {
 
     enum Presence: Equatable { case none, present, destroyed }
 
-    /// Attributes only — no `kSecReturnData` — so no prompt.
+    /// Attributes only — no `kSecReturnData` — so no prompt. The Keychain keeps
+    /// the wrapped blob of a key a new face killed, so its being there is not
+    /// enough; a changed hash of the faces is not enough either (it has been
+    /// seen to change with nothing re-enrolled), and "destroyed" offers to
+    /// delete the key. Only a signature that failed says it.
     static func presence() -> Presence {
         guard publicKey() != nil else { return .none }
+        let (status, _) = attributes()
+        if status == errSecSuccess {
+            guard let dead = UserDefaults.standard.data(forKey: deadDefaultsKey), let now = enrolment() else { return .present }
+            return dead == now ? .destroyed : .present
+        }
+        if status == errSecItemNotFound { return .destroyed }
+        return .present
+    }
+
+    /// Whether the item is there, and the faces it was made under.
+    private static func attributes() -> (status: OSStatus, made: Data?) {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -56,15 +73,13 @@ enum SafeEnclaveKey {
         ]
         var item: CFTypeRef?
         let status = SecItemCopyMatching(query as CFDictionary, &item)
-        if status == errSecSuccess {
-            // The Keychain keeps the wrapped blob of a key a new face killed,
-            // so its being there is not enough.
-            let made = (item as? [String: Any])?[kSecAttrGeneric as String] as? Data
-            return erased(since: UserDefaults.standard.data(forKey: enrolmentDefaultsKey) ?? made)
-                ? .destroyed : .present
-        }
-        if status == errSecItemNotFound { return .destroyed }
-        return .present
+        return (status, (item as? [String: Any])?[kSecAttrGeneric as String] as? Data)
+    }
+
+    /// Whether the faces enrolled now differ from those the key last signed
+    /// under, or was made under.
+    private static var facesChanged: Bool {
+        erased(since: UserDefaults.standard.data(forKey: enrolmentDefaultsKey) ?? attributes().made)
     }
 
     /// The enrolled faces, as an opaque hash behind one byte of iOS's major
@@ -77,10 +92,9 @@ enum SafeEnclaveKey {
         return Data([UInt8(truncatingIfNeeded: major)]) + state
     }
 
-    /// Whether Face ID was re-enrolled since `made`. Apple says the hash can
-    /// change between major versions with nothing re-enrolled, so hashes from
-    /// two versions are never compared, and not knowing is never "erased":
-    /// that word offers a new key in place of this one.
+    /// Whether Face ID may have been re-enrolled since `made`. Apple says the
+    /// hash can change between major versions with nothing re-enrolled, so
+    /// hashes from two versions are never compared.
     private static func erased(since made: Data?) -> Bool {
         guard let made, let now = enrolment(), made.first == now.first else { return false }
         return made != now
@@ -108,8 +122,17 @@ enum SafeEnclaveKey {
         guard presence() == .none else { throw Failure.alreadyExists }
 
         if let adopted = try adoptStoredKey() {
-            // A dead one is never handed back as an address to add to a Safe.
-            guard presence() == .present else { throw Failure.alreadyExists }
+            // A dead one is never handed back as an address to add to a Safe:
+            // one whose faces changed signs something meaningless first.
+            if facesChanged {
+                var bytes = [UInt8](repeating: 0, count: 32)
+                guard SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes) == errSecSuccess,
+                      (try? sign(digest: bytes, reason: String(localized: "Use the signing key already on this device"))) != nil else {
+                    // Turned down, not dead: asked again next time.
+                    if presence() == .present { UserDefaults.standard.removeObject(forKey: publicKeyDefaultsKey) }
+                    throw Failure.alreadyExists
+                }
+            }
             return adopted
         }
 
@@ -173,13 +196,31 @@ enum SafeEnclaveKey {
             // `VibenetDeviceKey` shipped once.
             signature = try key.signature(for: SafeEnclaveDigest(Data(digest)))
         } catch {
+            if facesChanged, !turnedDown(error), let now = enrolment() {
+                UserDefaults.standard.set(now, forKey: deadDefaultsKey)
+            }
             throw Failure.signingRefused
         }
         // It signed, so today's faces are the key's own.
         if let now = enrolment() { UserDefaults.standard.set(now, forKey: enrolmentDefaultsKey) }
+        UserDefaults.standard.removeObject(forKey: deadDefaultsKey)
         let raw = [UInt8](signature.rawRepresentation)
         guard raw.count == 64 else { throw Failure.badDigest }
         return (Array(raw[0..<32]), SafeWebAuthn.lowS(Array(raw[32..<64])))
+    }
+
+    /// Whether a signature failed at Face ID (cancelled, not matched, locked
+    /// out, phone locked), which says nothing of the key.
+    private static func turnedDown(_ error: Error) -> Bool {
+        let e = error as NSError
+        switch e.domain {
+        case LAError.errorDomain: return true
+        case NSOSStatusErrorDomain:
+            return [errSecUserCanceled, errSecAuthFailed, errSecInteractionNotAllowed].contains(OSStatus(truncatingIfNeeded: e.code))
+        // CryptoTokenKit's canceledByUser and authenticationFailed.
+        case "CryptoTokenKit": return [-4, -5].contains(e.code)
+        default: return false
+        }
     }
 
     /// The one call that reconstitutes the Enclave key.
@@ -215,6 +256,7 @@ enum SafeEnclaveKey {
         SecItemDelete(query as CFDictionary)
         UserDefaults.standard.removeObject(forKey: publicKeyDefaultsKey)
         UserDefaults.standard.removeObject(forKey: enrolmentDefaultsKey)
+        UserDefaults.standard.removeObject(forKey: deadDefaultsKey)
         SafeEnclaveSigner.forgetAddresses()
     }
 

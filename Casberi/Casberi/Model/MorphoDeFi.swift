@@ -13,7 +13,7 @@ import SwiftData
 ///
 /// (1) `book(addresses:)` is LIVE STATE — market positions + vault deposits
 ///     for every watched wallet across the chains both Morpho and Casberi
-///     read, one batched request (`userAddress_in`/`chainId_in`), never
+///     read, one request per wallet (`userAddress_in`/`chainId_in`), never
 ///     landed, never persisted beyond view state.
 /// (2) `sync(...)` is a DISCRETE ALERT — lands a thing only when a wallet's
 ///     worst health factor on a chain crosses INTO risk (below 1.5), the
@@ -135,22 +135,37 @@ enum MorphoDeFi {
     /// The whole Morpho book for the given (resolved, hex) addresses across
     /// active chains — or nil when the API couldn't be reached at all (an
     /// EMPTY book is a real "no positions"). One GraphQL request covers
-    /// every wallet and chain: both position queries batch on
-    /// `userAddress_in` + `chainId_in` (measured 2026-07-21).
+    /// every chain for one wallet, on `userAddress_in` + `chainId_in`.
+    ///
+    /// **ONE WALLET TO A REQUEST.** The query takes a list, but a list of your
+    /// wallets tells Morpho they are one person's. Each is asked alone, on its
+    /// own circuit, side by side; one that does not answer leaves the whole
+    /// book unread, since a wallet missing from it would read as holding
+    /// nothing. Kept per wallet, so only that one is asked again.
     static func book(addresses: [String]) async -> Book? {
         guard !addresses.isEmpty else { return Book() }
         let active = Set(WalletChainStore.activeNetworkIDs())
         let ids = chains.filter { active.contains($0.network) }.map(\.id)
         guard !ids.isEmpty else { return Book() }
-        let key = addresses.map { $0.lowercased() }.sorted().joined(separator: ",")
-            + "|" + ids.map(String.init).joined(separator: ",")
-        return await cache.value(key: key, ttl: 60) {
-            await fetchBook(addresses: addresses, chainIds: ids)
+        var seen = Set<String>()
+        let wallets = addresses.filter { seen.insert($0.lowercased()).inserted }
+        let chainKey = ids.map(String.init).joined(separator: ",")
+        let parts = await IngestSupport.boundedGather(wallets, maxConcurrent: 6) { wallet in
+            await cache.value(key: wallet.lowercased() + "|" + chainKey, ttl: 60) {
+                await fetchBook(address: wallet, chainIds: ids)
+            }
         }
+        var book = Book()
+        for part in parts {
+            guard let part else { return nil }
+            book.positions += part.positions
+            book.vaults += part.vaults
+        }
+        return book
     }
 
-    private static func fetchBook(addresses: [String], chainIds: [Int]) async -> Book? {
-        let users = addresses.map { "\"\($0)\"" }.joined(separator: ",")
+    private static func fetchBook(address: String, chainIds: [Int]) async -> Book? {
+        let users = "\"\(address)\""
         let ids = chainIds.map(String.init).joined(separator: ",")
         let query = """
         { marketPositions(first: 100, where: { userAddress_in: [\(users)], chainId_in: [\(ids)] }) { items { \

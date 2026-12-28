@@ -40,8 +40,10 @@ final class FreshReceive {
 
     private static let key = "freshAddresses.v1"
     /// The roots whose addresses this phone has walked, by
-    /// "root" on Sepolia and "root:chain" elsewhere.
-    private static let walkedKey = "freshAddresses.walked.v1"
+    /// "root" on Sepolia and "root:chain" elsewhere. v1 also marked a root
+    /// whose addresses were never asked about (one in the book stood in for
+    /// the walk), so it is not read: each such root walks once more.
+    private static let walkedKey = "freshAddresses.walked.v2"
 
     private(set) var entries: [FreshAddress.Entry]
     /// Why the last look or move failed, in the line's words.
@@ -139,13 +141,23 @@ final class FreshReceive {
             entries.append(entry)
             save()
             failure = nil
-            NSLog("freshAddress| made | %@ | %@ | %u | %@", network.name, root, index, entry.address)
+            privateLog("freshAddress| made | %@ | %@ | %u | %@", network.name, root, index, entry.address)
             return entry
         } catch {
             failure = String(localized: "No new address could be made")
-            NSLog("freshAddress| make failed | %@", String(describing: error))
+            privateLog("freshAddress| make failed | %@", String(describing: error))
             return nil
         }
+    }
+
+    /// The index of an address for one private send's refund. A payer may hold
+    /// the address Receive gives, copied and not yet paid: a refund sent there
+    /// would show them that private send. So the refund's is new, and the next
+    /// is made right after it, which makes it never the newest, the only one
+    /// Receive copies. It is watched, moved in and walked back as any other.
+    private func makeForRefund(_ root: String) -> UInt32? {
+        guard let refund = make(), refund.root == root, make() != nil else { return nil }
+        return refund.index
     }
 
     /// One look at every watched address; a move for each that was paid
@@ -155,16 +167,17 @@ final class FreshReceive {
     func check(context: ModelContext, force: Bool = false) async {
         guard !DemoMode.isActive, !looking, force || Date().timeIntervalSince(looked) > 15 else { return }
         let watched = FreshAddress.watched(entries, turn: turn)
-        guard !watched.isEmpty else { return }
+        // A private send's refund is looked for whether or not Receive was
+        // ever opened: with no address given out yet, it waited unseen.
+        let refunds = network?.chainId == FreshTx.homeChain && !PrivateSendAway.watched.isEmpty
+        guard !watched.isEmpty || refunds else { return }
         turn += 1
         looking = true
         looked = Date()
         defer { looking = false }
-        // What Across gave back to a private send's sender goes on to this
-        // address, and from it into your private balance.
-        if let here = current, here.network == FreshTx.homeChain, !(network?.isTest ?? true) {
-            await PrivateSendAway.lookRefunds(receiveIndex: here.index, receiveRoot: here.root)
-        }
+        // What Across gave back to a private send's sender goes on to an
+        // address of its own, and from it into your private balance.
+        if refunds { await PrivateSendAway.lookRefunds(root: current?.root ?? PrivateRootKey.currentID, receive: makeForRefund) }
         for entry in watched {
             // A failed move is tried again when Receive opens, never by
             // itself every 15 s.
@@ -182,7 +195,7 @@ final class FreshReceive {
             guard let balance = try? await PrivateRPC.decimal(network, "eth_getBalance", [entry.address, "latest"]) else { continue }
             if network.isTest {
                 #if DEBUG
-                NSLog("privateWatch| fresh | %@ | %@ wei", YourAccount.short(entry.address), balance)
+                privateLog("privateWatch| fresh | %@ | %@ wei", YourAccount.short(entry.address), balance)
                 guard balance != "0" else { continue }
                 await look(entry, balance: balance, context: context)
                 #endif
@@ -191,7 +204,7 @@ final class FreshReceive {
             // On Ethereum a fresh address may be paid USDC too.
             let usdcPool = network.yield.first { !$0.native }
             let usdc = usdcPool == nil ? "0" : ((try? await PrivateRPC.tokenBalance(network, token: usdcPool!.underlying, of: entry.address)) ?? "0")
-            NSLog("privateWatch| fresh | %@ | %@ | %@ wei | %@ USDC units", network.name, YourAccount.short(entry.address), balance, usdc)
+            privateLog("privateWatch| fresh | %@ | %@ | %@ wei | %@ USDC units", network.name, YourAccount.short(entry.address), balance, usdc)
             // **ETH AND USDC ARE LOOKED AT APART (the review of 2026-10-26,
             // finding 4):** USDC under the pool's smallest deposit (dust) no
             // longer hides the ETH beside it. ETH moves first when it is
@@ -299,13 +312,8 @@ final class FreshReceive {
                 seen.sort { $0.index < $1.index }
             }
             let book = PrivateRoot.restored(seen)
-            // An address this phone gave out already keeps its own state.
-            let had = Set(entries.filter { $0.root == root && $0.network == network.chainId }.map(\.index))
-            for (index, state) in book where !had.contains(index) {
-                guard let address = addresses[index] ?? (try? FreshSigner.address(index, root: root)) else { continue }
-                // Oldest index first, so the newest is the address Receive shows.
-                entries.append(.init(index: index, address: address, made: started.addingTimeInterval(Double(index) / 1000),
-                                     state: state, root: root, chainId: network.isTest ? nil : network.chainId))
+            entries = FreshAddress.joined(entries, walk: book, root: root, chainId: network.isTest ? nil : network.chainId, at: started) {
+                addresses[$0] ?? (try? FreshSigner.address($0, root: root))
             }
             save()
             markWalked(walkKey(root, network))
@@ -337,7 +345,7 @@ final class FreshReceive {
             let fees = try await PrivateRPC.fees(network)
             guard let floor = await minimumBudget(pool, on: network) else { throw FreshFailure.terms }
             let plan = FreshAddress.yieldPlan(balance: balance, maxFee: String(fees.maxFee), minimumBudget: floor)
-            NSLog("freshAddress| look | %@ | %u | balance %@ | too little below %@ | plan %@", network.name, entry.index, balance,
+            privateLog("freshAddress| look | %@ | %u | balance %@ | too little below %@ | plan %@", network.name, entry.index, balance,
                   FreshAddress.tooLittleBelow(minimumBudget: floor, maxFee: String(fees.maxFee)) ?? "-",
                   plan.map { "\($0.budget) (+gas \($0.reserve))" } ?? "none")
             guard let plan else {
@@ -347,7 +355,7 @@ final class FreshReceive {
             return await moveEthereum(entry, plan: plan, pool: pool, network: network, fees: fees, context: context)
         } catch {
             failure = PrivateMove.words(error, network: network)
-            NSLog("freshAddress| look failed | %@", String(describing: error))
+            privateLog("freshAddress| look failed | %@", String(describing: error))
             return false
         }
     }
@@ -391,9 +399,9 @@ final class FreshReceive {
             }
             if try await FreshSigner.landed(hash, on: network) {
                 finish(entry, amount: worth, tx: hash, symbol: nil, network: network, context: context)
-                NSLog("freshAddress| moved | %@ | %u | %@ | %@ wei | %d s", network.name, entry.index, hash, worth, Int(Date().timeIntervalSince(started)))
+                privateLog("freshAddress| moved | %@ | %u | %@ | %@ wei | %d s", network.name, entry.index, hash, worth, Int(Date().timeIntervalSince(started)))
             } else {
-                NSLog("freshAddress| sent, not yet seen | %@ | %u | %@ | asked again next look", network.name, entry.index, hash)
+                privateLog("freshAddress| sent, not yet seen | %@ | %u | %@ | asked again next look", network.name, entry.index, hash)
             }
             return true
         } catch {
@@ -412,7 +420,7 @@ final class FreshReceive {
         default: out == nil
         }
         guard notOut else {
-            NSLog("freshAddress| sent, no answer | %@ | %u | %@ | asked again next look", network.name, entry.index, String(describing: error))
+            privateLog("freshAddress| sent, no answer | %@ | %u | %@ | asked again next look", network.name, entry.index, String(describing: error))
             return true
         }
         if let out, let note = PrivateMoneyStore.shared.notes.first(where: { $0.tx == out }) {
@@ -421,7 +429,7 @@ final class FreshReceive {
         set(entry.id, .failed(amount: amount), symbol: symbol)
         failure = (error as? FreshFailure).map { _ in String(localized: "The move did not match what arrived") }
             ?? Self.words(error, step: step, network: network)
-        NSLog("freshAddress| move failed | %@ | %u | %@", network.name, entry.index, String(describing: error))
+        privateLog("freshAddress| move failed | %@ | %u | %@", network.name, entry.index, String(describing: error))
         return false
     }
 
@@ -469,16 +477,16 @@ final class FreshReceive {
                 let cost = (Decimal(string: gas.shortfall) ?? 0) + (Decimal(string: quote ?? "0") ?? 0)
                 guard interactive, spendable >= cost else {
                     set(entry.id, .needsGas(amount: held), symbol: symbol)
-                    NSLog("freshAddress| needs gas | %u | %@ %@ | short %@ wei | private ETH %@ | asked %@", entry.index, held, symbol,
+                    privateLog("freshAddress| needs gas | %u | %@ %@ | short %@ wei | private ETH %@ | asked %@", entry.index, held, symbol,
                           gas.shortfall, PrivateMoney.plain(spendable), interactive ? "yes" : "no (background)")
                     return
                 }
                 let tx = try await payGas(entry, held: held, symbol: symbol, wei: gas.shortfall, quote: quote, handed: handed)
                 out = tx
                 set(entry.id, .sent(amount: held, tx: tx, step: .gas, nonce: nil, at: Date()), symbol: symbol)
-                NSLog("freshAddress| gas from private ETH | %u | %@ wei | %@", entry.index, gas.shortfall, tx)
+                privateLog("freshAddress| gas from private ETH | %u | %@ wei | %@", entry.index, gas.shortfall, tx)
                 guard try await FreshSigner.landed(tx, on: network) else {
-                    NSLog("freshAddress| gas not yet seen | %u | %@ | asked again next look", entry.index, tx)
+                    privateLog("freshAddress| gas not yet seen | %u | %@ | asked again next look", entry.index, tx)
                     return
                 }
             }
@@ -506,7 +514,7 @@ final class FreshReceive {
                     set(entry.id, .sent(amount: held, tx: hash, step: .approve, nonce: nonce, at: Date()), symbol: symbol)
                 }
                 guard try await FreshSigner.landed(approval, on: network, seconds: 120) else {
-                    NSLog("freshAddress| approval not yet seen | %u | %@ | asked again next look", entry.index, approval)
+                    privateLog("freshAddress| approval not yet seen | %u | %@ | asked again next look", entry.index, approval)
                     return
                 }
                 out = nil
@@ -526,15 +534,15 @@ final class FreshReceive {
             }
             if try await FreshSigner.landed(hash, on: network) {
                 finish(entry, amount: worth, tx: hash, symbol: symbol, network: network, context: context)
-                NSLog("freshAddress| moved | %@ | %u | %@ | %@ %@ units", network.name, entry.index, hash, held, symbol)
+                privateLog("freshAddress| moved | %@ | %u | %@ | %@ %@ units", network.name, entry.index, hash, held, symbol)
             } else {
-                NSLog("freshAddress| sent, not yet seen | %@ | %u | %@ | asked again next look", network.name, entry.index, hash)
+                privateLog("freshAddress| sent, not yet seen | %@ | %u | %@ | asked again next look", network.name, entry.index, hash)
             }
         } catch {
             // The relayer's own refusal means nothing was posted; any other
             // error once it was asked may mean it was (finding 6).
             if step == .gas, await handed.value, out != nil || !PrivateOnEthereum.nothingWent(error, handed: true) {
-                NSLog("freshAddress| gas asked, no answer | %u | %@ | asked again next look", entry.index, String(describing: error))
+                privateLog("freshAddress| gas asked, no answer | %u | %@ | asked again next look", entry.index, String(describing: error))
                 return
             }
             _ = failed(entry, amount: held, symbol: symbol, out: out, error: error, network: network, step: step)
@@ -583,7 +591,7 @@ final class FreshReceive {
         for token in FreshTx.railgunTokens {
             guard let held = try? await PrivateRPC.tokenBalance(network, token: token.contract, of: entry.address),
                   (Decimal(string: held) ?? 0) > 0 else { continue }
-            NSLog("privateWatch| fresh | %@ | %@ | %@ %@ units", network.name, YourAccount.short(entry.address), held, token.symbol)
+            privateLog("privateWatch| fresh | %@ | %@ | %@ %@ units", network.name, YourAccount.short(entry.address), held, token.symbol)
             await lookRailgun(entry, token: token, held: held, eth: eth, network: network, interactive: interactive, context: context)
             return
         }
@@ -615,14 +623,14 @@ final class FreshReceive {
                 let cost = (Decimal(string: gas.shortfall) ?? 0) + (Decimal(string: quote ?? "0") ?? 0)
                 guard interactive, spendable >= cost else {
                     set(entry.id, .needsGas(amount: held), symbol: symbol)
-                    NSLog("freshAddress| needs gas | %u | %@ %@ | short %@ wei | private ETH %@ | asked %@", entry.index, held, symbol,
+                    privateLog("freshAddress| needs gas | %u | %@ %@ | short %@ wei | private ETH %@ | asked %@", entry.index, held, symbol,
                           gas.shortfall, PrivateMoney.plain(spendable), interactive ? "yes" : "no (background)")
                     return
                 }
                 let tx = try await payGas(entry, held: held, symbol: symbol, wei: gas.shortfall, quote: quote, handed: handed)
                 out = tx
                 set(entry.id, .sent(amount: held, tx: tx, step: .gas, nonce: nil, at: Date()), symbol: symbol)
-                NSLog("freshAddress| gas from private ETH | %u | %@ wei | %@", entry.index, gas.shortfall, tx)
+                privateLog("freshAddress| gas from private ETH | %u | %@ wei | %@", entry.index, gas.shortfall, tx)
                 guard try await FreshSigner.landed(tx, on: network) else { return }
             }
             out = nil
@@ -662,7 +670,7 @@ final class FreshReceive {
             }
             if try await FreshSigner.landed(hash, on: network) {
                 finish(entry, amount: held, tx: hash, symbol: symbol, network: network, context: context)
-                NSLog("freshAddress| shielded | %@ | %u | %@ | %@ %@ units", network.name, entry.index, hash, held, symbol)
+                privateLog("freshAddress| shielded | %@ | %u | %@ | %@ %@ units", network.name, entry.index, hash, held, symbol)
             }
         } catch {
             if step == .gas, await handed.value, out != nil || !PrivateOnEthereum.nothingWent(error, handed: true) { return }
@@ -713,7 +721,7 @@ final class FreshReceive {
         let after = step == .gas && !tx.isEmpty ? FreshAddress.relayDroppedAfter : FreshAddress.droppedAfter
         let verdict = FreshAddress.sentVerdict(receipt: receipt, known: known, nonceTaken: nonceTaken,
                                                age: Date().timeIntervalSince(at), after: after)
-        NSLog("freshAddress| sent | %@ | %u | %@ | %@ | %@", network.name, entry.index, step.rawValue, tx.isEmpty ? "no hash" : tx,
+        privateLog("freshAddress| sent | %@ | %u | %@ | %@ | %@", network.name, entry.index, step.rawValue, tx.isEmpty ? "no hash" : tx,
               String(describing: verdict))
         switch (verdict, step) {
         case (.waiting, _):
@@ -773,7 +781,7 @@ final class FreshReceive {
             let fees = TestnetTx.fees(gasPrice: price, tip: UInt64(PrivacyTestnetSender.hexToDecimal(tipRaw ?? "0x0")) ?? 0)
             let plan = FreshAddress.plan(balance: balance, maxFee: String(fees.maxFee),
                                          vettingBPS: config.vettingBPS, minimum: config.minimum)
-            NSLog("freshAddress| look | %u | balance %@ | plan %@", entry.index, balance, plan.map { "\($0.value) (+gas \($0.reserve))" } ?? "none")
+            privateLog("freshAddress| look | %u | balance %@ | plan %@", entry.index, balance, plan.map { "\($0.value) (+gas \($0.reserve))" } ?? "none")
             switch FreshAddress.decide(entry, balance: balance, plan: plan) {
             case .nothing: return
             case .tooLittle: set(entry.id, .tooLittle(amount: balance))
@@ -781,7 +789,7 @@ final class FreshReceive {
             }
         } catch {
             failure = PrivateMove.words(error)
-            NSLog("freshAddress| look failed | %@", String(describing: error))
+            privateLog("freshAddress| look failed | %@", String(describing: error))
         }
     }
 
@@ -818,13 +826,13 @@ final class FreshReceive {
             set(entry.id, .moved(amount: plan.value, tx: hash))
             let figure = PrivateMoney.figure(plan.value, decimals: 18, symbol: "ETH")
             PrivateActivity.land(hash: hash, title: PrivateMoney.activityTitle(figure: figure, to: nil), context: context)
-            NSLog("freshAddress| moved | %u | %@ | %@ ETH wei | label hash %@ | %d s",
+            privateLog("freshAddress| moved | %u | %@ | %@ ETH wei | label hash %@ | %d s",
                   entry.index, hash, plan.value, deposit.labelHash, Int(Date().timeIntervalSince(started)))
             await PrivateMoneyStore.shared.refresh(force: true)
         } catch {
             set(entry.id, .failed(amount: plan.value))
             failure = (error as? FreshFailure).map { _ in String(localized: "The move did not match what arrived") } ?? PrivateMove.words(error)
-            NSLog("freshAddress| move failed | %u | %@", entry.index, String(describing: error))
+            privateLog("freshAddress| move failed | %u | %@", entry.index, String(describing: error))
         }
     }
 
@@ -883,7 +891,7 @@ enum PrivateActivity {
                           source: "Wallet", capturedAt: date, sourceRef: ref)
         context.insert(thing)
         keep(Unsaved.Row(ref: ref, title: title, content: thing.content, at: date), in: context)
-        NSLog("privateMove| landed | %@", title)
+        privateLog("privateMove| landed | %@", title)
     }
 
     /// **A SEND FROM AZTEC IS WRITTEN WHEN IT IS SENT (user: "it
@@ -899,7 +907,7 @@ enum PrivateActivity {
                           source: "Wallet", capturedAt: .now, sourceRef: ref)
         context.insert(thing)
         keep(Unsaved.Row(ref: ref, title: title, content: thing.content, at: thing.capturedAt), in: context)
-        NSLog("privateMove| landed aztec | %@", title)
+        privateLog("privateMove| landed aztec | %@", title)
     }
 
     /// A deposit Across never made (2026-12-23): it gives the money back on
@@ -917,7 +925,7 @@ enum PrivateActivity {
         let thing = Thing(kind: .link, title: title, content: door, source: "Wallet", capturedAt: .now, sourceRef: ref)
         context.insert(thing)
         keep(Unsaved.Row(ref: ref, title: title, content: door, at: thing.capturedAt), in: context)
-        NSLog("privateMove| came back | %@", title)
+        privateLog("privateMove| came back | %@", title)
     }
 
     /// A payment in on Aztec: known only as the balance rising,
@@ -927,7 +935,7 @@ enum PrivateActivity {
         let thing = Thing(kind: .link, title: title, content: "", source: "Wallet", capturedAt: .now, sourceRef: ref)
         context.insert(thing)
         keep(Unsaved.Row(ref: ref, title: title, content: "", at: thing.capturedAt), in: context)
-        NSLog("privateMove| landed aztec in | %@", title)
+        privateLog("privateMove| landed aztec in | %@", title)
     }
 
     /// A payment another Tacit account sent you, as Aztec's.
@@ -936,7 +944,7 @@ enum PrivateActivity {
         let thing = Thing(kind: .link, title: title, content: "", source: "Wallet", capturedAt: .now, sourceRef: ref)
         context.insert(thing)
         keep(Unsaved.Row(ref: ref, title: title, content: "", at: thing.capturedAt), in: context)
-        NSLog("privateMove| landed tacit in | %@", title)
+        privateLog("privateMove| landed tacit in | %@", title)
     }
 
     // MARK: - The only record, kept until it is saved (improve spec 2026-12-10, item 7)
@@ -979,7 +987,7 @@ enum PrivateActivity {
         do {
             try context.save()
         } catch {
-            NSLog("privateMove| SAVE FAILED | %@ | %@ | kept to retry", row.ref, String(describing: error))
+            privateLog("privateMove| SAVE FAILED | %@ | %@ | kept to retry", row.ref, String(describing: error))
             var u = unsaved
             u.rows.removeAll { $0.ref == row.ref }
             u.rows.append(row)
@@ -998,7 +1006,7 @@ enum PrivateActivity {
             try context.save()
             u.gone.removeAll { $0 == ref }
         } catch {
-            NSLog("privateMove| DELETE FAILED | %@ | %@ | kept to retry", ref, String(describing: error))
+            privateLog("privateMove| DELETE FAILED | %@ | %@ | kept to retry", ref, String(describing: error))
             u.gone.removeAll { $0 == ref }
             u.gone.append(ref)
         }

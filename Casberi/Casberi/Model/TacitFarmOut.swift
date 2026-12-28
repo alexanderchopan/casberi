@@ -44,6 +44,8 @@ final class TacitFarmOut {
     /// it comes from and how much; nil until read.
     private(set) var fee: (coin: String, amount: Double)?
     private(set) var feeFor: String?
+    /// The same fee as the engine said it: the most the relay takes.
+    @ObservationIgnored private var feeUnits: String?
     /// When the steps began, for "Took 2 min 40 s".
     private(set) var startedAt: Date?
     private(set) var tookSeconds: Int?
@@ -55,13 +57,15 @@ final class TacitFarmOut {
         guard let q = try? await TacitEngine.shared.farmQuote(lpAsset: lpAsset),
               let units = TacitEngineWire.number(q.fee) else { return }
         fee = (TacitFarms.coinName(q.ticker), units / pow(10, Double(q.decimals)))
+        feeUnits = q.fee
         feeFor = lpAsset
     }
 
     /// Closes the sheet once the steps start; nil where it stays.
     var onAway: (() -> Void)?
-    /// The farm released here whose tokens are not out yet.
-    @ObservationIgnored private var toTakeOut: String?
+    /// The farm released here whose tokens are not out yet, and the shares it
+    /// let go: another try waits for them, as the first did.
+    @ObservationIgnored private var toTakeOut: (lpAsset: String, shares: String)?
 
     private init() {}
 
@@ -106,22 +110,25 @@ final class TacitFarmOut {
         paid = [:]
         startedAt = .now
         tookSeconds = nil
+        // The fee on the page as this began; a later look may read another.
+        let shown = feeFor == lpAsset ? feeUnits : nil
         do {
             step = .claiming
             let claimed = try await TacitEngine.shared.farmClaim(lpAsset: lpAsset)
             claimedTAC = TacitEngineWire.number(claimed.claimed).map { $0 / TacitFarms.unit } ?? 0
-            NSLog("tacitFarm| claimed %.4f TAC, position %@", claimedTAC, claimed.position ? "yes" : "no")
+            privateLog("tacitFarm| claimed %.4f TAC, position %@", claimedTAC, claimed.position ? "yes" : "no")
             step = .releasing
             let released = try await TacitEngine.shared.farmRelease(lpAsset: lpAsset)
-            NSLog("tacitFarm| released, position %@", released.position ? "yes" : "no")
-            if released.position { toTakeOut = lpAsset }
+            privateLog("tacitFarm| released, position %@", released.position ? "yes" : "no")
+            if released.position { toTakeOut = (lpAsset, released.shares) }
             step = .takingOut
-            let out = try await TacitEngine.shared.farmTakeOut(lpAsset: lpAsset)
-            NSLog("tacitFarm| took out %d coins, found %@", out.out.count, out.found ? "yes" : "no")
+            let freed = toTakeOut?.lpAsset == lpAsset ? toTakeOut?.shares : nil
+            let out = try await TacitEngine.shared.farmTakeOut(lpAsset: lpAsset, shares: freed, fee: shown)
+            privateLog("tacitFarm| took out %d coins, found %@", out.out.count, out.found ? "yes" : "no")
             if !out.found {
                 // Released here and not in Tacit's pool yet: still to come
                 // out, never said to be out. Otherwise the farm was already left.
-                if toTakeOut == lpAsset { throw TacitEngineWire.Failure(name: "TakeOut", message: "the released shares are not read yet") }
+                if freed != nil { throw TacitEngineWire.Failure(name: "TakeOut", message: "the released shares are not read yet") }
                 throw Stop.nothingThere
             }
             toTakeOut = nil
@@ -134,6 +141,8 @@ final class TacitFarmOut {
             notifyFailed(stop.words)
         } catch {
             let words = Self.words(error)
+            // The new fee is what another try is held to, so it is read first.
+            if (error as? TacitEngineWire.Failure)?.name == "FeeRose" { await quote(lpAsset) }
             step = .failed(words)
             notifyFailed(words)
         }
@@ -149,6 +158,7 @@ final class TacitFarmOut {
         switch f.name {
         case "RelayBusy": return String(localized: "Tacit is busy")
         case "Claim", "Release", "TakeOut": return String(localized: "Tacit didn't finish")
+        case "FeeRose": return TacitAccount.actWords(error)
         default: return TacitAccount.words(error)
         }
     }

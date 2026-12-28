@@ -221,6 +221,8 @@ enum CowOrder {
     static func queueTitle(to: String, data: String, value: String, operation: Int,
                            order: ([UInt8]) -> Order?, token: (String) -> ClearSign.Token?) -> String? {
         let read = SafeCalldata.read(data: data, to: to, value: value, safe: "", operation: operation)
+        // Run as the Safe's own code it signs no order, whatever it says.
+        if case .delegateCall = read { return nil }
         let calls = preSignatures(to: to, data: data, reading: read)
         guard calls.count == 1, calls[0].signed, let o = order(calls[0].uid),
               let sentence = reading(o, uid: calls[0].uid, signed: true, safe: "", token: token,

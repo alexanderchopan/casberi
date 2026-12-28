@@ -9,6 +9,7 @@ enum LinkTitle {
     /// The lightweight path used by the `-linkTitleProbe` hook; `enrich` uses
     /// `fetchPage`, which pulls title AND body in one request.
     static func fetch(_ url: URL) async -> String? {
+        guard !TorRoute.namesMoney(url.absoluteString) else { return nil }
         var request = URLRequest(url: url)
         request.timeoutInterval = 5
         request.setValue("text/html", forHTTPHeaderField: "Accept")
@@ -48,6 +49,7 @@ enum LinkTitle {
     /// One 8s / 512KB fetch of a page's HTML (article body lives well past
     /// <head>). nil on a network error or a non-2xx status.
     private static func fetchHTML(_ url: URL, as service: String = "Saved links") async -> String? {
+        guard !TorRoute.namesMoney(url.absoluteString) else { return nil }
         var request = URLRequest(url: url)
         request.timeoutInterval = 8
         request.setValue("text/html", forHTTPHeaderField: "Accept")

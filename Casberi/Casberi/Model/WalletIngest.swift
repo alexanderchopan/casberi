@@ -772,7 +772,7 @@ enum WalletIngest {
 
         perf.mark("before-sendSignatures")
         let sendSigned = await sendSignatures(context: context, legs: fresh + healLegs,
-                                              heldPriced: heldPriced)
+                                              heldPriced: heldPriced, knownGood: knownGoodByOwner)
 
         var landed: [Thing] = []
         /// The watched wallets a transfer or swap landed at this pass: their
@@ -860,6 +860,11 @@ enum WalletIngest {
                                                       pricedUSD: leg.pricedUSD,
                                                       priceWasRead: leg.priceWasRead,
                                                       sentByWallet: sendSigned[Self.sendKey(leg)])
+                        if WalletSafety.isSentToLookalike(thing.counterpartyAddress,
+                                                          knownGood: knownGoodByOwner[leg.address.lowercased()] ?? [],
+                                                          sentByWallet: sendSigned[Self.sendKey(leg)]) {
+                            thing.addSecurityFlag("poisoning")
+                        }
                     }
                     // Both directions: a spoofed symbol lies on the way out
                     // too (see `flagSpoofedSymbol`).
@@ -920,7 +925,7 @@ enum WalletIngest {
         // the price the row may predate, and flag the fictions among them.
         // Separate save — a heal must never be able to lose a landing.
         healLandedTransfers(context: context, legs: healLegs, heldPriced: heldPriced,
-                            sendSigned: sendSigned)
+                            sendSigned: sendSigned, knownGood: knownGoodByOwner)
         // …and take the flag off the sends that were yours all along.
         unflagOwnSends(context: context, sendSigned: sendSigned)
         // After your own move, its row was all that was asked for.
@@ -1060,7 +1065,9 @@ enum WalletIngest {
             // same 60-second book the lending rider read.
             await perf.rider("ContractChangesWatch.sync") {
                 let vaults = await MorphoDeFi.book(addresses: evmAddresses)?.vaults ?? []
-                await ContractChangesWatch.shared.sync(morphoVaults: vaults.map { ($0.network, $0.vaultAddress, $0.vaultName) })
+                await ContractChangesWatch.shared.sync(
+                    morphoVaults: vaults.map { ($0.network, $0.vaultAddress, $0.vaultName) },
+                    holders: Dictionary(vaults.map { ($0.vaultAddress.lowercased(), $0.address.lowercased()) }, uniquingKeysWith: { a, _ in a }))
             }
             return (aztecAdded, zfiAdded)
         }()
@@ -1706,18 +1713,28 @@ enum WalletIngest {
         }
 
         // The grants among the fresh moves that still stand — one batched
-        // read, only when a pass found any. nil (unreachable) holds those
-        // wallets' cursors so the next pass asks again.
-        let allGrants = fresh.flatMap { $0.move.grants }
-        let standing = allGrants.isEmpty ? [] : await SolanaActivity.standing(allGrants, key: key)
-
-        // ONE naming call for the whole pass, not one per move.
-        let symbols = await SolanaActivity.symbols(
-            for: fresh.flatMap { $0.move.legs.map(\.mint) + $0.move.grants.compactMap(\.mint) })
+        // read a wallet, only when a pass found any. A wallet missing here
+        // (unreachable) holds its cursor so the next pass asks again.
+        // One naming call a wallet too, not one per move. Each wallet's on its
+        // own circuit: a request holding two wallets' token accounts or
+        // tokens says they are one person's.
+        var standings: [String: Set<String>] = [:]
+        var symbols: [String: String] = [:]
+        for address in addresses {
+            let moves = fresh.filter { $0.address == address }.map(\.move)
+            guard !moves.isEmpty else { continue }
+            await IngestSupport.$torIsolation.withValue(address) {
+                let grants = moves.flatMap(\.grants)
+                if !grants.isEmpty { standings[address] = await SolanaActivity.standing(grants, key: key) }
+                let named = await SolanaActivity.symbols(
+                    for: moves.flatMap { $0.legs.map(\.mint) + $0.grants.compactMap(\.mint) })
+                symbols.merge(named) { first, _ in first }
+            }
+        }
         var landed: [Thing] = []
         for (address, move) in fresh {
             for grant in move.grants {
-                guard let standing else { advance[address] = nil; break }
+                guard let standing = standings[address] else { advance[address] = nil; break }
                 let ref = "wallet:sol-approval:\(move.signature):\(grant.tokenAccount)"
                 guard !existing.contains(ref),
                       standing.contains(grant.tokenAccount + ":" + grant.delegate) else { continue }
@@ -2296,7 +2313,8 @@ enum WalletIngest {
     @discardableResult
     private static func healLandedTransfers(context: ModelContext, legs: [Leg],
                                             heldPriced: Set<String>?,
-                                            sendSigned: [String: Bool]) -> Int {
+                                            sendSigned: [String: Bool],
+                                            knownGood: [String: Set<String>]) -> Int {
         guard !legs.isEmpty else { return 0 }
         // Only the rows this pass read again, whole: every column below is
         // written. It fetched the wallet's entire history, on every refresh.
@@ -2356,6 +2374,20 @@ enum WalletIngest {
                                                    sentByWallet: sentByWallet) {
                 thing.addSecurityFlag("spam")
                 touched = true
+            }
+            // A look-alike's row, by the same receipt: flagged when the send
+            // was not yours, and let go when it was.
+            if !leg.received {
+                let flagged = thing.hasSecurityFlag("poisoning")
+                if !flagged, WalletSafety.isSentToLookalike(thing.counterpartyAddress,
+                                                            knownGood: knownGood[leg.address.lowercased()] ?? [],
+                                                            sentByWallet: sentByWallet) {
+                    thing.addSecurityFlag("poisoning")
+                    touched = true
+                } else if flagged, sentByWallet == true {
+                    thing.removeSecurityFlag("poisoning")
+                    touched = true
+                }
             }
             if touched { healed += 1 }
         }
@@ -4130,30 +4162,46 @@ enum WalletIngest {
     /// 100 mints (the test wallet returns exactly 100) would otherwise price an
     /// arbitrary subset each pass — Swift's Set order is seeded per process —
     /// and its treemap cells would come and go with the holdings unchanged.
+    ///
+    /// Each wallet's mints apart, on its own circuit (`backstopPrices`'
+    /// rule): one request carrying several wallets' tokens says they are one
+    /// person's. A mint two wallets hold is asked once, with the first.
     private static func priceSPL(_ candidates: [Candidate]) async -> [Candidate] {
-        let mints = candidates.filter {
-            $0.network == "solana-mainnet" && $0.price == nil && !$0.priced
-        }.compactMap(\.contract)
-        guard !mints.isEmpty else { return candidates }
         var seen = Set<String>()
-        let unique = Array(mints.filter { seen.insert($0).inserted }.prefix(100))
-        let url = "https://api.g.alchemy.com/prices/v1/\(IngestSupport.alchemyKey)/tokens/by-address"
-
-        var found: [String: Double] = [:]
-        for chunk in stride(from: 0, to: unique.count, by: 25).map({
-            Array(unique[$0..<min($0 + 25, unique.count)])
-        }) {
-            let body: [String: Any] = [
-                "addresses": chunk.map { ["network": "solana-mainnet", "address": $0] },
-            ]
-            guard let root = await IngestSupport.postJSON(url, body: body) as? [String: Any],
-                  let data = root["data"] as? [[String: Any]] else { continue }
-            for entry in data {
-                guard let address = entry["address"] as? String,
-                      let price = firstPrice(entry["prices"]), price > 0 else { continue }
-                found[address] = price
+        var asks: [(owner: String, mints: [String])] = []
+        for c in candidates where c.network == "solana-mainnet" && c.price == nil && !c.priced {
+            guard let mint = c.contract, seen.count < 100, seen.insert(mint).inserted else { continue }
+            let owner = c.owner.lowercased()
+            if let i = asks.firstIndex(where: { $0.owner == owner }) {
+                asks[i].mints.append(mint)
+            } else {
+                asks.append((owner, [mint]))
             }
         }
+        guard !asks.isEmpty else { return candidates }
+        let url = "https://api.g.alchemy.com/prices/v1/\(IngestSupport.alchemyKey)/tokens/by-address"
+
+        let answers = await IngestSupport.boundedGather(asks, maxConcurrent: 4) { ask in
+            await IngestSupport.$torIsolation.withValue(ask.owner) {
+                var found: [String: Double] = [:]
+                for chunk in stride(from: 0, to: ask.mints.count, by: 25).map({
+                    Array(ask.mints[$0..<min($0 + 25, ask.mints.count)])
+                }) {
+                    let body: [String: Any] = [
+                        "addresses": chunk.map { ["network": "solana-mainnet", "address": $0] },
+                    ]
+                    guard let root = await IngestSupport.postJSON(url, body: body) as? [String: Any],
+                          let data = root["data"] as? [[String: Any]] else { continue }
+                    for entry in data {
+                        guard let address = entry["address"] as? String,
+                              let price = firstPrice(entry["prices"]), price > 0 else { continue }
+                        found[address] = price
+                    }
+                }
+                return found
+            }
+        }
+        let found = answers.reduce(into: [String: Double]()) { $0.merge($1) { first, _ in first } }
         guard !found.isEmpty else { return candidates }
 
         return candidates.map { c in
@@ -4566,12 +4614,16 @@ enum WalletIngest {
     /// once per phone. A key absent from the map is a receipt nobody read.
     @MainActor
     private static func sendSignatures(context: ModelContext, legs: [Leg],
-                                       heldPriced: Set<String>?) async -> [String: Bool] {
+                                       heldPriced: Set<String>?,
+                                       knownGood: [String: Set<String>]) async -> [String: Bool] {
         var wanted: [NFTReceiptJob] = []
         for leg in legs where !leg.received && !leg.hash.isEmpty {
-            guard WalletSafety.couldBeFakeOutbound(contract: leg.contract, category: leg.category,
-                                                   held: heldPriced, pricedUSD: leg.pricedUSD,
-                                                   priceWasRead: leg.priceWasRead)
+            // A send to a look-alike is asked about whatever it moved.
+            guard WalletSafety.isSentToLookalike(counterparty(of: leg.t, received: false),
+                                                 knownGood: knownGood[leg.address.lowercased()] ?? [], sentByWallet: false)
+                    || WalletSafety.couldBeFakeOutbound(contract: leg.contract, category: leg.category,
+                                                        held: heldPriced, pricedUSD: leg.pricedUSD,
+                                                        priceWasRead: leg.priceWasRead)
             else { continue }
             wanted.append(NFTReceiptJob(network: leg.chain.network, hash: leg.hash.lowercased(),
                                         address: leg.address.lowercased()))
@@ -4615,11 +4667,30 @@ enum WalletIngest {
         return flagged.compactMap { thing in
             guard thing.isLive, thing.hasSecurityFlag("spam"),
                   let address = thing.walletAddress?.lowercased(),
-                  let hash = MoneyReceipt.txHash(inLink: thing.content),
-                  let chain = allChains.first(where: { thing.content.hasPrefix($0.explorer) })
-            else { return nil }
-            return (thing, NFTReceiptJob(network: chain.network, hash: hash, address: address))
+                  let sent = sentTransaction(of: thing) else { return nil }
+            return (thing, NFTReceiptJob(network: sent.network, hash: sent.hash, address: address))
         }
+    }
+
+    /// The transaction a landed row names, read back off its explorer link.
+    static func sentTransaction(of thing: Thing) -> (network: String, hash: String)? {
+        guard let hash = MoneyReceipt.txHash(inLink: thing.content),
+              let chain = allChains.first(where: { thing.content.hasPrefix($0.explorer) }) else { return nil }
+        return (chain.network, hash)
+    }
+
+    /// What a landed send's receipt said, if it was read before.
+    @MainActor
+    static func keptVerdict(_ sent: (network: String, hash: String), address: String) -> Bool? {
+        SendVerdicts.shared[sendKey(NFTReceiptJob(network: sent.network, hash: sent.hash.lowercased(), address: address))]
+    }
+
+    /// The same, read now and kept.
+    @MainActor
+    static func readVerdict(_ sent: (network: String, hash: String), address: String) async -> Bool? {
+        guard let yours = await sendWasYours(network: sent.network, hash: sent.hash, address: address) else { return nil }
+        SendVerdicts.shared[sendKey(NFTReceiptJob(network: sent.network, hash: sent.hash.lowercased(), address: address))] = yours
+        return yours
     }
 
     /// Takes the fake-transfer flag off a send that was yours (user,

@@ -52,10 +52,14 @@ enum ENS {
 enum IngestSupport {
     nonisolated(unsafe) static var canned: [String: (Any?, Int)] = [:]
     nonisolated(unsafe) static var requests: [String] = []
+    /// The Tor circuit each request was asked on; "" is the address rule's.
+    nonisolated(unsafe) static var circuits: [String: String] = [:]
+    @TaskLocal static var torIsolation: String?
     static func getJSONStatus(_ url: String, auth: String? = nil,
                               headers: [String: String] = [:],
                               service: String? = nil) async -> (json: Any?, status: Int) {
         requests.append(url)
+        circuits[url] = torIsolation ?? ""
         if let hit = canned[url] { return (hit.0, hit.1) }
         return (nil, 0)
     }
@@ -236,6 +240,9 @@ Task { @MainActor in
           "a record whose forward answer names the address under ANOTHER identity fails closed")
     check(IngestSupport.requests.contains(base + "basenames,jesse.base.eth"),
           "verification asked the platform-scoped forward query")
+    check(IngestSupport.circuits[base + "basenames,jesse.base.eth"] == "name:basenames,jesse.base.eth",
+          "a name is asked on a circuit of its own")
+    check(IngestSupport.circuits[base + jesse] == "", "an address keeps the circuit its own reads ride")
 
     // Avatar: ENS's first, http only, and for an address only its own records.
     check(await Web3Bio.avatar(for: V) == "https://euc.li/vitalik.eth", "the ENS avatar leads")

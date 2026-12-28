@@ -181,7 +181,9 @@ final class NymisScans {
             request = NymisScan.createRequest(address: key, idempotencyKey: run.idempotencyKey)
         }
         guard let request else { finish(key, nil); return nil }
-        let reply = await IngestSupport.sendRequest(request)
+        // On the address's circuit: a poll names only its scan, and the scans
+        // of every address you check met at one exit.
+        let reply = await IngestSupport.$torIsolation.withValue(key) { await IngestSupport.sendRequest(request) }
         let answer = NymisScan.answer(status: reply?.1.statusCode ?? 0,
                                       retryAfter: reply?.1.value(forHTTPHeaderField: "Retry-After"),
                                       body: reply?.0, address: key, now: .now)
@@ -238,7 +240,7 @@ final class NymisScans {
                 guard let self, !Task.isCancelled,
                       self.readings[key]?.scannedAt == scannedAt,
                       let request = NymisScan.pollRequest(scanID: scanID, token: token) else { return }
-                let reply = await IngestSupport.sendRequest(request)
+                let reply = await IngestSupport.$torIsolation.withValue(key) { await IngestSupport.sendRequest(request) }
                 let answer = NymisScan.answer(status: reply?.1.statusCode ?? 0,
                                               retryAfter: reply?.1.value(forHTTPHeaderField: "Retry-After"),
                                               body: reply?.0, address: key, now: .now)

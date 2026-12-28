@@ -24,7 +24,7 @@ import P256K
 final class ClaimLinks {
     static let shared = ClaimLinks()
 
-    enum Failure: Error, Equatable { case noRoot, curve, used, nothingToMove, unseen, refused(String) }
+    enum Failure: Error, Equatable { case noRoot, curve, used, nothingToMove, unseen, gasComing, refused(String) }
 
     private static let bookKey = "claimLinks.book.v1"
     /// Walked again once by every phone: a second try used to drop a link that
@@ -116,7 +116,7 @@ final class ClaimLinks {
         let link = ClaimLink.Link(index: index, chainId: 1, address: try Self.address(index, root: root), root: root, made: .now)
         links.append(link)
         keep()
-        NSLog("claimLinks| made | %u | %@", index, AddressTail.short(link.address))
+        privateLog("claimLinks| made | %u | %@", index, AddressTail.short(link.address))
         return link
     }
 
@@ -138,7 +138,8 @@ final class ClaimLinks {
             } else if begun, link.asked == token {
                 let (nonce, eth) = try await Self.read(link.address, on: chainId)
                 let usdc = try await Self.tokenBalance(link.address, on: chainId)
-                standing = ClaimLink.standing(link, nonce: nonce, eth: eth, usdc: usdc)
+                standing = ClaimLink.standing(link, nonce: nonce, eth: eth, usdc: usdc, now: .now)
+                if standing == .gasComing { throw Failure.gasComing }
                 if standing == .paid {
                     update(link.id) { $0.state = .waiting; $0.token = token; $0.gas = nil; $0.held = token == nil ? eth : usdc }
                     return (links.first { $0.id == link.id } ?? link, .paid)
@@ -266,7 +267,7 @@ final class ClaimLinks {
                 }
                 if state == .claimed || state == .back { l.settled = .now }
             }
-            NSLog("claimLinks| %@ | %u | %@ %@", state.rawValue, link.index, balance, token ?? "wei")
+            privateLog("claimLinks| %@ | %u | %@ %@", state.rawValue, link.index, balance, token ?? "wei")
             // One never read here while it waited has no figure to say.
             if state == .claimed, let held = link.held {
                 let figure = PrivateMoney.figure(held, decimals: link.decimals, symbol: link.symbol)
@@ -345,7 +346,7 @@ final class ClaimLinks {
                 }
                 try? await Task.sleep(for: .seconds(3))
             }
-            NSLog("claimLinks| back | %u | %@", link.index, first)
+            privateLog("claimLinks| back | %u | %@", link.index, first)
             return first
         } catch {
             // Only a node's refusal means it is not out. A lost answer keeps the
@@ -417,7 +418,7 @@ final class ClaimLinks {
             } catch {
                 // The first went and the rest did not: it is back, less what stayed.
                 if n == 0 { throw error }
-                NSLog("claimLinks| home, the rest stayed | %@", String(describing: error))
+                privateLog("claimLinks| home, the rest stayed | %@", String(describing: error))
                 break
             }
         }
@@ -488,6 +489,7 @@ final class ClaimLinks {
         case .used: String(localized: "This link was already claimed")
         case .nothingToMove: String(localized: "Too little is left to pay its gas")
         case .unseen: String(localized: "Sent, not yet seen")
+        case .gasComing: String(localized: "An earlier send is still on its way. Wait for your balance.")
         case .noRoot: String(localized: "This link was made under another private account")
         default: String(localized: "It didn't go. Try again in a minute.")
         }

@@ -8,7 +8,8 @@ import SwiftData
 struct ContactEntity: AppEntity {
     let id: String
     let name: String
-    /// The row's own line: the newest thing from them, else nil.
+    /// The newest thing from them that Spotlight may hold, else nil: never a
+    /// wallet row (`ContactIndexSources.walk`).
     let line: String?
 
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "Address"
@@ -93,7 +94,10 @@ struct ThingsWithContactIntent: AppIntent {
                            view: IntentRowsSnippet(rows: []))
         }
         let context = ModelContext(container)
-        let ids = ContactSheet.things(for: found, context: context, limit: 5).map(\.id)
+        // What Spotlight may hold and nothing more: these rows are spoken and
+        // drawn outside the app, where Hide balances does not reach.
+        let ids = ContactSheet.things(for: found, context: context, limit: 5,
+                                      keep: { SpotlightIndex.indexable(source: $0.source) }).map(\.id)
         let things: [Thing] = ids.compactMap { id in
             var d = FetchDescriptor<Thing>(predicate: #Predicate { $0.id == id })
             d.fetchLimit = 1

@@ -105,6 +105,22 @@ S.keepOnly(["ff01"], now: .now.addingTimeInterval(120))
 check(S.has("ff01") && !S.has("local:9A-1"), "a waiting move's spend goes, or a landed one's stays")
 try? FileManager.default.removeItem(at: S.folder!)
 
+// Which requests to Tacit's servers keep a Tor route of their own: an ask that
+// names your key, and each send with its receipts, never side by side.
+let chain = "https://tacit-chain-leader.onrender.com", star = "https://api.tacit.finance/v2-beta"
+func route(_ url: String, _ method: String = "GET") -> TacitRoute? { TacitRoute.of(URL(string: url)!, method: method) }
+let mine = route(chain + "/address/key/02ab"), theirs = route(chain + "/address/key/03cd")
+if case .address? = mine, case .address? = theirs { check(mine != theirs, "two keys are asked for on one route") } else { check(false, "the ask that names your key rides the host's own route") }
+check(route(chain + "/spend", "POST") == .spend && route(star + "/spend", "POST") == .spend && route(chain + "/forced", "POST") == .spend, "a private send rides the host's own route")
+check(route(chain + "/receipt/0xABcd") == .receipt("abcd") && TacitRoute.id("ABCD") == "abcd", "a receipt is not asked on its send's route")
+check(route(chain + "/fee") == nil && route(star + "/blocks") == nil && route(chain + "/spend") == nil, "a read that names nobody takes a route of its own")
+check(route("https://mempool.space/api/address/bc1q/utxo") == nil, "another host's route is changed")
+
+// Let go for one that paid more is not refused for good.
+func said(_ status: String, _ error: String?) -> Bool { W.ShieldStatus(ok: true, http: 200, status: status, error: error, height: nil).evicted }
+check(said("refused", "Another spend took its place") && said("refused", "mempool is full"), "a spend let go of for now reads as refused for good")
+check(!said("refused", "nullifier already spent") && !said("refused", nil) && !said("landed", "took its place"), "a refused spend reads as let go for now")
+
 if failures > 0 { print("\(failures) assertion(s) failed"); exit(1) }
 print("  ok   Tacit's message, its test wallet's key, a high-s and a malformed signature, wei and chain units")
 SWIFT
@@ -138,6 +154,19 @@ mutate "the order stands as a key"         's/\|\| !greater\(order, bytes\)//'
 mutate "Starfish's message loses a word"   's/a page that asks for that one has no use/a page asking for that one has no use/'
 mutate "Starfish's root is under another label" 's/"tacit-v2-identity-root"/"tacit-v2-seed"/'
 mutate "the digest drops the length"       's/Signed Message:\\n\\\(body\.count\)/Signed Message:\\n/'
+mutate_wire() {
+  local why="$1" expr="$2"
+  cp "$M/TacitEngineWire.swift" "$work/wire.swift"
+  perl -0pi -e "$expr" "$work/wire.swift"
+  cmp -s "$M/TacitEngineWire.swift" "$work/wire.swift" && fail "mutation matched nothing: $why"
+  xcrun swiftc -O "$SRC" "${OTHERS[@]/$M\/TacitEngineWire.swift/$work/wire.swift}" "$work/main.swift" -o "$work/m" >/dev/null 2>&1 || fail "mutation did not compile: $why"
+  if "$work/m" >/dev/null 2>&1; then fail "mutation SURVIVED — $why"; fi
+  print "  ok   catches  $why"
+}
+mutate_wire "your key is asked for beside your sends" 's/if parts\.contains\("address"\) \{ return \.address\(host \+ url\.path\) \}//'
+mutate_wire "a receipt's route is not its send's"     's/return s\.hasPrefix\("0x"\) \? String\(s\.dropFirst\(2\)\) : s/return raw/'
+mutate_wire "every host's reads are moved"            's/, hosts\.contains\(host\), let last/, let last/'
+mutate_wire "a spend let go of is refused for good"   's/took its place\|mempool is full/nothing at all/'
 
 # ── The engine cannot send, and its page reaches no host itself ──────────────
 has() { grep -qF -- "$2" "$1" || fail "$3"; }
@@ -167,19 +196,30 @@ grep -A16 "async shieldAgain" "$JS" | grep -qF "JSON.stringify({ ...e.submission
 [[ "$(grep -c "\.send(" "$JS")" == "1" ]] || fail "the engine hands a spend to the leader from somewhere new"
 grep -A10 "async outHand" "$JS" | grep -qF "client.send(p," || fail "the withdrawal hand-off is not in outHand"
 [[ "$(grep -c "prepareWithdraw(" "$JS")" == "1" ]] || fail "a withdrawal is proved from somewhere new"
-grep -A6 "async outProve" "$JS" | grep -qF "c.prepareWithdraw(String(to), BigInt(units), {" || fail "the withdrawal is not proved in outProve to the address asked"
+body() { awk "/^  async $1\(/,/^  \},/" "$JS"; }
+body outProve | grep -qF "c.prepareWithdraw(String(to), BigInt(units), {" || fail "the withdrawal is not proved in outProve to the address asked"
 # Sending privately is the third: a pay to another Tacit account,
 # proved only in `payProve` to the address asked, and handed through the same
 # one `client.send(` in `outHand`.
 [[ "$(grep -c "preparePay(" "$JS")" == "1" ]] || fail "a private pay is proved from somewhere new"
-grep -A6 "async payProve" "$JS" | grep -qF "c.preparePay(recipient, BigInt(units), {" || fail "the pay is not proved in payProve to the address asked"
+body payProve | grep -qF "c.preparePay(recipient, BigInt(units), {" || fail "the pay is not proved in payProve to the address asked"
+# All three pay the chain's leader what the page showed (src/fee-held.js): its
+# fee is asked again for each merge and proof, and every answer is held.
+for made in shieldProve outProve payProve; do
+  body "$made" | grep -qF "feeHeld(c, fee, " || fail "$made pays the leader whatever it asks"
+done
+has "$JS" "storage, fetchImpl: leaderFetch });" "the leader's fee is not read as it answers"
+for ask in "shieldProve(units: units, fee: shown)" "payProve(to: payTo, units: units, fee: shown.fee)" "outProve(to: to, units: units, fee: shown.fee)"; do
+  grep -qF -- "$ask" "$M/TacitShield.swift" "$M/TacitOut.swift" || fail "a proof is not held to the fee you were shown: $ask"
+done
+has "$M/TacitOut.swift" "guard TacitPermit.holds(q, to: shown) else { throw Stop.feeRose }" "a higher quote takes the place of the one you held on"
 # Leaving a farm is the fourth: Tacit's own three steps
 # (vendor/dapp/farm-ops.js), each once, each in its own method, proved and
 # sent by Tacit's relay. Nothing joins a farm, splits a note, or unwraps one
 # to a public address: those stay on Tacit's page.
 for step in "harvest:farmClaim" "unbond:farmRelease" "takeOut:farmTakeOut"; do
   [[ "$(grep -c "farmOps\.${step%%:*}(" "$JS")" == "1" ]] || fail "a farm's ${step%%:*} is called from somewhere new"
-  grep -A24 "async ${step##*:}(" "$JS" | grep -qF "farmOps.${step%%:*}(" || fail "the farm's ${step%%:*} is not in ${step##*:}"
+  body "${step##*:}" | grep -qF "farmOps.${step%%:*}(" || fail "the farm's ${step%%:*} is not in ${step##*:}"
 done
 for verb in "farmOps.bond(" "lpBond(" "farmBond(" "farmOps.cut" "farmOps.redeem(" "farmRedeem(" "unwrap(" ".transfer(" "settleFromAccount" "selfSettle:" "walletSettle("; do
   hasnt "$JS" "$verb" "the engine calls $verb: a farm is only left here, through Tacit's relay"
@@ -194,6 +234,8 @@ has "$ENGINE" "config.websiteDataStore = .nonPersistent()" "the page keeps data 
 allows=$(grep -n "PrivacyEngineWire.allows(url, declared: declared)" "$ENGINE" | head -1 | cut -d: -f1)
 sends=$(grep -n "guard let (data, http) = await IngestSupport.sendRequest(" "$ENGINE" | head -1 | cut -d: -f1)
 [[ -n "$allows" && -n "$sends" && "$allows" -lt "$sends" ]] || fail "a request is sent before its host is checked"
+has "$ENGINE" 'IngestSupport.$torIsolation.withValue(route ?? IngestSupport.torIsolation, operation: { await Self.send(request) })' "a request to Tacit does not take the Tor route it is given"
+has "$ENGINE" 'case .receipt(let id): return sendRoutes[id] ?? "tacit-receipt:" + id' "a receipt is asked on another route than its send"
 has "Casberi/Casberi/Model/NetworkReach.swift" 'Endpoint(service: "Tacit engine",' "the engine's hosts are not declared"
 # The Tacit chain: read with Tacit's own wallet, given no prover, at the
 # contract and server Tacit's own config names.
@@ -348,7 +390,16 @@ may_have_gone() { grep -qF 'let unheard = !cancelled && ((error as? TacitEngineW
   && grep -qF '.failed(unheard ? MoveFailure.words(words, moved: .maybe) : words)' "$1"; }
 link_asked() { grep -qF 'await !linkIsFree(n, asset: asset, root: root) {' "$1" && grep -qF 'return moves.contains { $0.gift == n } ? holds != true : holds == false' "$1" \
   && grep -qF 'await linkHolds(n, asset: asset, root: root) == false {' "$1"; }
+# While the engine hands a spend Starfish let go of over again, nothing else
+# reads that as refused: the row, its proof and its link were let go under it.
+not_refused() { (( $(grep -cF 'if !silent { following.insert(id) }' "$1") == 2 )) && grep -qF 'guard !following.contains(m.id), watching.insert(m.id).inserted else { return }' "$1" \
+  && awk '/private func followTaken/{s=1} s&&/following.remove\(id\)/{a=NR} s&&/else \{ watch\(m\); return \}/{b=NR} s&&/^    }/{s=0} END{exit (a&&b&&a<b)?0:1}' "$1" \
+  && grep -qF 'if s.status == "refused", !mayReturn { await refused(now); return }' "$1" && grep -qF 'let mayReturn = s.evicted && ' "$1"; }
+# A link nobody paid is let go after a day, never one with a send in flight.
+unpaid_link() { grep -qF 'coming == 0, g.seen != true, Date.now.timeIntervalSince(g.at) > 86_400, !moves.contains(where: { $0.gift == g.n }) {' "$1"; }
 SFS="$M/TacitStarfish.swift"
+not_refused "$SFS" || fail "a Starfish send let go of for now is said to be refused, and its proof thrown away"
+unpaid_link "$SFS" || fail "a claim link that was never paid stands for good, or one whose send is out is let go"
 row_first "$SFS" || fail "a Starfish send is written down only after the wait for its block"
 may_have_gone "$SFS" || fail "a Starfish send that may have gone is said not to have"
 link_asked "$SFS" || fail "a claim link's number is given again, or let go, without asking whether it holds money"
@@ -364,6 +415,10 @@ drift "no answer is said as nothing sent"        may_have_gone 's/nothingMoved: 
 drift "a link that may be paid loses its number" may_have_gone 's/if gift != nil, !unheard \{/if gift != nil {/'
 drift "a link is paid twice"                     link_asked    's/holds != true : holds == false/true : true/'
 drift "a link is let go unread"                  link_asked    's/, await linkHolds\(n, asset: asset, root: root\) == false \{/ {/'
+drift "a send is watched while it is handed again" not_refused 's/guard !following\.contains\(m\.id\), /guard /'
+drift "a send let go of for now is refused"      not_refused   's/"refused", !mayReturn/"refused"/'
+drift "a send is never watched again"            not_refused   's/following\.remove\(id\)//'
+drift "a link whose send is out is let go"       unpaid_link   's/, !moves\.contains\(where: \{ \$0\.gift == g\.n \}\) \{/ {/'
 
 # ── The wallet file is the pinned one, and the bundle is built from it ───────
 python3 - <<'PY' || fail "a vendored file is not the pinned file"
@@ -384,7 +439,8 @@ if [[ -d tools/tacit-engine/node_modules/esbuild ]]; then
   (cd tools/tacit-engine && node test/scan-store.mjs) || fail "the Starfish blocks already read are not kept, or not sealed, so every fee waits on the whole chain again"
   (cd tools/tacit-engine && node test/receive.mjs) || fail "an address given out is not found again, or a paid one is given twice"
   (cd tools/tacit-engine && node test/not-lost.mjs) || fail "a send Tacit has, or a farm share in no farm, is lost sight of"
+  (cd tools/tacit-engine && node test/fee-held.mjs) || fail "the Tacit chain's leader takes more than the fee you were shown"
   (cd tools/tacit-engine && node build.mjs --check >/dev/null) || fail "tacit-engine.js is not what tools/tacit-engine builds"
   print "  ok   the bundle reproduces from the pinned wallet"
 fi
-print "✓ tacit engine: Tacit's own key rule, a view-only wallet, a farm left only through Tacit's relay, no host but the declared ones, no send or share lost sight of (14 mutations)"
+print "✓ tacit engine: Tacit's own key rule, a view-only wallet, a farm left only through Tacit's relay, no host but the declared ones, no send or share lost sight of, no fee past the one shown (22 mutations)"

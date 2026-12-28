@@ -1044,8 +1044,7 @@ enum PrivacyPoolsBridge {
     // MARK: - ASP status poll
 
     /// Polls 0xBow's public deposits-by-label route for every watched label,
-    /// batched per pool scope (the API's own batching: comma-joined
-    /// X-Labels under one X-Pool-Scope). Lands alert things on watched
+    /// one label a request. Lands alert things on watched
     /// transitions, prunes terminal entries. Returns alerts landed.
     /// Moves a deposit row's state tag as the ASP answers.
     ///
@@ -1106,17 +1105,15 @@ enum PrivacyPoolsBridge {
         let entries = pending()
         guard !entries.isEmpty else { return 0 }
 
-        var byScope: [String: [String]] = [:]
+        // One label a request, each on its own circuit. The API takes a list,
+        // but one list told 0xBow that every deposit in it is one person's.
+        var statuses: [String: String] = [:]   // label → reviewStatus
         for e in entries {
             guard let scope = e["scope"], let label = e["label"] else { continue }
-            byScope[scope, default: []].append(label)
-        }
-        var statuses: [String: String] = [:]   // label → reviewStatus
-        for (scope, labels) in byScope {
-            guard let rows = await IngestSupport.getJSON(
-                "\(aspBase)/deposits-by-label",
-                headers: ["X-Pool-Scope": scope,
-                          "X-Labels": labels.joined(separator: ",")]) as? [[String: Any]]
+            guard let rows = await IngestSupport.$torIsolation.withValue("label:" + label, operation: {
+                await IngestSupport.getJSON("\(aspBase)/deposits-by-label",
+                                            headers: ["X-Pool-Scope": scope, "X-Labels": label])
+            }) as? [[String: Any]]
             else { continue }   // ASP unreachable — keep entries, retry next pass
             for row in rows {
                 guard let label = row["label"] as? String,

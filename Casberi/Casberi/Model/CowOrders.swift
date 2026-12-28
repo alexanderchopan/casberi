@@ -5,13 +5,14 @@ import Foundation
 /// by its id, keep it only if `CowOrder.verify` proves it hashes to that id,
 /// and read its tokens' decimals off the chain the signer already reads. A
 /// failure anywhere leaves the reading exactly as it was (the owner and
-/// expiry), never a guess.
+/// expiry, which counts as a call not read), never a guess.
 enum CowOrders {
     /// The native-coin placeholder CoW uses for a buy token paid out in ETH.
     static let native = "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
 
     /// At most this many orders are fetched for one transaction; a batch
-    /// pre-signing more keeps the owner-and-expiry reading for the rest.
+    /// pre-signing more keeps the owner-and-expiry reading for the rest, and
+    /// the block says those calls are unread.
     private static let maxOrders = 4
 
     // MARK: - Verified orders, kept for the session
@@ -79,6 +80,8 @@ enum CowOrders {
 
     static func enrich(_ reading: SafeCalldata, to: String, data: String, safe: String,
                        chainId: Int, network: String?, nativeSymbol: String) async -> SafeCalldata {
+        // Run as the Safe's own code it signs no order: the warning stands.
+        if case .delegateCall = reading { return reading }
         let calls = CowOrder.preSignatures(to: to, data: data, reading: reading)
         guard !calls.isEmpty else { return reading }
         var verified: [String: CowOrder.Order] = [:]

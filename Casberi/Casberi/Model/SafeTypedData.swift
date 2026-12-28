@@ -214,6 +214,22 @@ enum EIP712 {
         return Keccak256.hash(body)
     }
 
+    /// Whether struct `name` declares `field`, and every struct inside its
+    /// value declares its own keys: `hashStruct` passes over the rest, so a
+    /// key no type names is in the envelope and not in the signature.
+    static func declares(_ value: Value, _ field: String, in name: String, types: [String: [Field]]) -> Bool {
+        guard let type = types[name]?.first(where: { $0.name == field })?.type else { return false }
+        return declares(value, as: type, types: types)
+    }
+
+    private static func declares(_ value: Value, as type: String, types: [String: [Field]]) -> Bool {
+        if let (inner, _) = arrayType(type) {
+            return value.array?.allSatisfy { declares($0, as: inner, types: types) } ?? false
+        }
+        guard types[type] != nil else { return true }
+        return value.object?.allSatisfy { declares($0.value, $0.key, in: type, types: types) } ?? false
+    }
+
     // MARK: - The digest
 
     /// `EIP712Domain` fields in the spec's canonical order, taken from the

@@ -199,12 +199,15 @@ enum ContactIndexSources {
                 counterpartyAddress: thing.counterpartyAddress, authorEmail: thing.authorEmail,
                 isNotification: notification, merchant: BillersSource.merchant(of: thing))
             let social = thing.source == "Bluesky"
+            // The line is read by Shortcuts and Siri alone (`ContactEntity`),
+            // so a wallet row dates the contact and never lends its title.
+            let title = SpotlightIndex.indexable(source: thing.source) ? thing.title : nil
             if !withKeys.isEmpty {
-                rows.append(.init(keys: withKeys, title: thing.title, at: thing.capturedAt,
+                rows.append(.init(keys: withKeys, title: title, at: thing.capturedAt,
                                   acted: !social || thing.quote != nil))
             }
             if let w = thing.walletAddress, w.hasPrefix("0x"), w.count == 42 {
-                rows.append(.init(keys: [Identity.key(.wallet, w)], title: thing.title,
+                rows.append(.init(keys: [Identity.key(.wallet, w)], title: title,
                                   at: thing.capturedAt, acted: false))
             }
         }

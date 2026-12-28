@@ -742,6 +742,16 @@ do {
     let failed = MoneyReceipt.compose(done)
     check(failed?.party == "Send 900 USDC" && failed?.titleFallback == "to vendor.eth", "a failed run is named by its act")
     check(failed?.sentence.contains("Failed") == true && failed?.stamp != .settled, "and says Failed, never Replaced or Settled")
+    // The title is kept in the phone's language, so the outcome is its tag.
+    done.title = "2日後に実行済み — vendor.ethへの900 USDCの送金が完了しました"
+    let unread = MoneyReceipt.compose(done)
+    check(unread?.sentence.contains("Failed") == false && unread?.stamp == nil, "an outcome nobody can read is not called Failed")
+    done.tags = ["Executed"]
+    check(MoneyReceipt.compose(done)?.stamp == .settled, "an executed outcome is settled in any language")
+    done.tags = ["Replaced"]
+    check(MoneyReceipt.compose(done)?.stamp == .replaced, "a replaced one is replaced in any language")
+    done.tags = ["Failed"]
+    check(MoneyReceipt.compose(done)?.sentence.contains("Failed") == true, "a failed one says so in any language")
 }
 
 // MARK: price rise

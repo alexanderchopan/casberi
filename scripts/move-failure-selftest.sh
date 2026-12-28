@@ -106,7 +106,10 @@ cat > "$TMP/steps.swift" <<'SWIFT'
 import Foundation
 struct UIDevice { enum Idiom { case phone, pad }; static let current = UIDevice(); let userInterfaceIdiom = Idiom.phone }
 enum NotifyKind { case moveFailed, moveSwapped, moveSent }
-enum Notifications { static func outcome(_ kind: NotifyKind, id: String, place: String, body: String, mark: String) async {} }
+enum Notifications {
+    @MainActor static var told: [String] = []
+    @MainActor static func outcome(_ kind: NotifyKind, id: String, place: String, body: String, mark: String) async { told.append(body) }
+}
 @main struct Steps {
     @MainActor static func main() async {
         var failures = 0
@@ -194,6 +197,18 @@ enum Notifications { static func outcome(_ kind: NotifyKind, id: String, place: 
         s.sendAway(from: .earn, landed: "Deposited")
         s.fail("Quote ran out", from: .earn, started: kept, next: "Try again")
         check(s.away?.ok == false && s.away?.reason == "Quote ran out. Nothing was sent. Try again.", "a failure before sending is not a failure")
+
+        // Away from Casberi, one that may have gone is told once, and one only waiting for its block is not.
+        fresh(); try? await Task.sleep(for: .milliseconds(50)); Notifications.told = []
+        s.begin(.move, plan: .send(.aztec)); s.sendAway(from: .aztec, landed: "Sent"); s.mark(.sent, from: .aztec)
+        s.fail("Couldn't finish", from: .aztec)
+        try? await Task.sleep(for: .milliseconds(50))
+        check(Notifications.told == ["Open Casberi to see where it is"], "a private send that may have gone is not told while you are away")
+        fresh(); Notifications.told = []
+        let waits = s.begin(.move, plan: .send(.aztec)); s.sendAway(from: .aztec, landed: "Sent"); s.mark(.sent, from: .aztec)
+        s.unseen("Not seen yet", from: .aztec, started: waits)
+        try? await Task.sleep(for: .milliseconds(50))
+        check(Notifications.told.isEmpty, "a send waiting for its block is told as over")
         exit(failures == 0 ? 0 : 1)
     }
 }

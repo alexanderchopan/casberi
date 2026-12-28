@@ -47,9 +47,9 @@ let now = Date(timeIntervalSince1970: 1795582125)
 let units: UInt64 = 2_385_000_000
 let fee = "0x641c508f683c00"
 func proved(value: String = "0x14b6054f3b4793c00", sweepFee: String = fee, inbox i: String = inbox,
-            deadline: Int = 1795585725, units u: String = "0x8e283640") -> W.ShieldProved {
+            deadline: Int = 1795585725, units u: String = "0x8e283640", cut: String = "0x17a602") -> W.ShieldProved {
     W.ShieldProved(inbox: i, back: "0x" + String(repeating: "4", count: 64), index: 0, deadline: deadline, value: value,
-                   sweepFee: sweepFee, fee: "0x17a602", shares: "0x8bc0c783", units: u, proveMs: 8000, deposit: d)
+                   sweepFee: sweepFee, fee: cut, shares: "0x8bc0c783", units: u, proveMs: 8000, deposit: d)
 }
 let quote = W.ShieldQuote(fee: "0x17a602", arrives: "0x8e0948f5", cap: "0x174876e800", sweepFee: fee)
 let plenty = Decimal(string: "100000000000000000000")!
@@ -64,6 +64,14 @@ check(run(proved(inbox: "0x" + String(repeating: "8", count: 40))) == .wrongInbo
 check(run(proved(value: "0x14b6054f3b4793c01")) == .wrongValue, "a permit for one wei more is let through")
 check(run(proved(units: "0x8e283641")) == .wrongValue, "a proof for another amount is let through")
 check(run(proved(value: "0x1529d58a325110000", sweepFee: "0x7a1200000000000")) == .feeRose, "a fee well over the one shown is let through")
+// The leader's cut of the proof itself: 0.0155 TAC shown.
+check(run(proved(cut: "0x1c6002")) == nil, "a cut that moved a little is refused")
+check(run(proved(cut: "0x1c6103")) == .feeRose, "a cut a fifth over the one shown is let through")
+check(run(proved(cut: "0x8c9b0ba0")) == .feeRose, "a cut that takes the whole deposit is let through")
+check(run(proved(cut: "nothing")) == .malformed, "a cut that cannot be read is let through")
+let dear = W.ShieldQuote(fee: "0xbebc201", arrives: "0x8e0948f5", cap: "0x174876e800", sweepFee: fee)
+check(run(proved(cut: "0xbebc201"), q: dear) == .feeRose, "a cut past two TAC is let through because it was shown")
+check(run(proved(cut: "0xbebc200"), q: dear) == nil, "a cut of two TAC, as shown, is refused")
 check(run(proved(deadline: 1795582125 + 3 * 3600)) == .deadline, "a permit standing three hours is let through")
 check(run(proved(deadline: 1795582125 + 30)) == .deadline, "a permit about to end is let through")
 check(run(proved(), balance: Decimal(string: "23000000000000000000")!) == .notEnough, "more than the wallet holds is let through")
@@ -77,6 +85,18 @@ check(runT(proved()) == nil, "a good deposit from the account is refused")
 check(runT(proved(), chainInbox: "0x" + String(repeating: "8", count: 40)) == .wrongInbox, "the account pays an inbox the chain did not compute")
 check(runT(proved(units: "0x8e283641")) == .wrongValue, "the account pays for a proof of another amount")
 check(runT(proved(), balance: Decimal(string: "23000000000000000000")!) == .notEnough, "the account pays more than it holds")
+check(runT(proved(cut: "0x1c6002")) == nil, "a cut that moved a little is refused from the account")
+check(runT(proved(cut: "0x1c6103")) == .feeRose, "the account pays for a proof whose cut was never shown")
+
+// A send's quote read again once the account opens at the hold.
+func out(_ fee: String, merge: String? = nil) -> W.OutQuote {
+    W.OutQuote(fee: fee, holders: "0x0", most: nil, merge: merge.map { .init(steps: 1, fee: $0) })
+}
+check(P.holds(out("0xc"), to: out("0xa")), "a send's fee that moved a little is refused")
+check(!P.holds(out("0xd"), to: out("0xa")), "a send's higher fee takes the place of the one held on")
+check(!P.holds(out("0xa", merge: "0xa"), to: out("0xa")), "merging that was never shown is charged")
+check(P.holds(out("0xa", merge: "0xa"), to: out("0xa", merge: "0xa")), "merging that was shown is refused")
+check(!P.holds(out("x"), to: out("0xa")), "a fee that cannot be read holds")
 
 if failures > 0 { print("\(failures) assertion(s) failed"); exit(1) }
 print("  ok   ethers' permit digest, the inbox and nonces calls, and every check")
@@ -104,5 +124,10 @@ mutate "the deadline is not bounded"      's/left > 60, left <= longest/left > 6
 mutate "the balance is not checked"       's/guard balance >= value else \{ return \.notEnough \}//'
 mutate "the domain's version moves"       's/static let version = "1"/static let version = "2"/'
 mutate "the owner is not the co-signer"   's/guard owner\.caseInsensitiveCompare\(coSigner\) == \.orderedSame else \{ return \.notTheCoSigner \}//'
+mutate "the leader's cut is not held"     's/return paid <= shown \+ shown \/ 5 && paid <= mostCut \? nil : \.feeRose/return nil/'
+mutate "the wallet's deposit skips the cut" 's/if let problem = cut\(proved, shown: quote\) \{ return problem \}\n        let left/let left/'
+mutate "the account's deposit skips the cut" 's/if let problem = cut\(proved, shown: quote\) \{ return problem \}\n        if let cap/if let cap/'
+mutate "the cut has no ceiling"           's/ && paid <= mostCut//'
+mutate "merging is left out of the hold"  's/return number\(merge\.fee\)\.map \{ fee \+ \$0 \}/return fee/'
 mutate "the account's inbox is not compared" 's/(checkTransfer[\s\S]*?)guard proved\.inbox\.lowercased\(\) == chainInbox\.lowercased\(\), isAddress\(chainInbox\) else \{ return \.wrongInbox \}/$1/'
-print "✓ tacit permit: ethers' digest, the chain's inbox, the exact value, the fee, the deadline, the balance, from the wallet and the account (8 mutations)"
+print "✓ tacit permit: ethers' digest, the chain's inbox, the exact value, the fee, the deadline, the balance, from the wallet and the account, and a send's fee held to the one shown (13 mutations)"

@@ -263,7 +263,7 @@ final class TacitStarfish {
         } catch is CancellationError {
             phase = .idle
         } catch {
-            if let f = error as? TacitEngineWire.Failure { NSLog("tacitEngine| starfish | FAILED %@: %@", f.name, f.message) }
+            if let f = error as? TacitEngineWire.Failure { privateLog("tacitEngine| starfish | FAILED %@: %@", f.name, f.message) }
             let words = Self.depositWords(error)
             phase = .failed(words == String(localized: "Tacit could not be read") ? String(localized: "Starfish could not be read") : words)
         }
@@ -507,6 +507,9 @@ final class TacitStarfish {
     private(set) var moves: [Move] = []
     private static let movesKey = "tacit.starfish.moves.v1"
     @ObservationIgnored private var watching: Set<String> = []
+    /// Sends the engine still waits on: it hands one Starfish let go of over
+    /// again, so a refusal read here meanwhile is not the end of it.
+    @ObservationIgnored private var following: Set<String> = []
 
     private func keepMoves() {
         StarfishSpends.keepOnly(moves.map(\.id))
@@ -562,7 +565,7 @@ final class TacitStarfish {
     }
 
     private func watch(_ m: Move) {
-        guard watching.insert(m.id).inserted else { return }
+        guard !following.contains(m.id), watching.insert(m.id).inserted else { return }
         Task {
             defer { watching.remove(m.id) }
             let began = Date()
@@ -590,7 +593,11 @@ final class TacitStarfish {
                     return
                 } else if !now.id.hasPrefix("local:"), let s = try? await TacitEngine.shared.starfishStatus(id: now.id) {
                     if s.ok, s.status == "landed" { await landed(now); return }
-                    if s.status == "refused" { await refused(now); return }
+                    // Let go for one that paid more is not refused: the row
+                    // and its proof stand. A deposit's money is on Ethereum
+                    // meanwhile, so past `stuckAfter` that is looked at.
+                    let mayReturn = s.evicted && (now.kind != .add || Date.now.timeIntervalSince(now.at) < Self.stuckAfter)
+                    if s.status == "refused", !mayReturn { await refused(now); return }
                 }
                 stopEngineIfIdle()
                 try? await Task.sleep(for: .seconds(15))
@@ -748,7 +755,7 @@ final class TacitStarfish {
             reclaimWords = Date.now.timeIntervalSince(m.at) < 7 * 86_400
                 ? String(localized: "Starfish returns deposits after a week")
                 : Self.depositWords(error)
-            NSLog("tacitEngine| starfish | reclaim: %@", String(describing: error))
+            privateLog("tacitEngine| starfish | reclaim: %@", String(describing: error))
         }
         stopEngineIfIdle()
     }
@@ -772,7 +779,7 @@ final class TacitStarfish {
         } catch is CancellationError {
         } catch {
             reclaimWords = Self.depositWords(error)
-            NSLog("tacitEngine| starfish | swap back: %@", String(describing: error))
+            privateLog("tacitEngine| starfish | swap back: %@", String(describing: error))
         }
         stopEngineIfIdle()
     }
@@ -902,6 +909,10 @@ final class TacitStarfish {
                   let have = TacitEngineWire.tac(s.have), let coming = TacitEngineWire.tac(s.coming) else { continue }
             if have > 0 {
                 if g.seen != true { updateGift(g.n) { $0.seen = true } }
+            } else if coming == 0, g.seen != true, Date.now.timeIntervalSince(g.at) > 86_400, !moves.contains(where: { $0.gift == g.n }) {
+                // Nothing on it, nothing on its way and no send of it left a
+                // day on: it was never paid, or was claimed before a read saw it.
+                gifts.removeAll { $0.n == g.n && $0.coSigner == g.coSigner }
             } else if coming == 0, g.seen == true {
                 gifts.removeAll { $0.n == g.n }
                 if g.back != true {
@@ -980,7 +991,7 @@ final class TacitStarfish {
             forceTx = tx
             forcing = .quoted(escrow: NSDecimalNumber(decimal: escrow).doubleValue, network: NSDecimalNumber(decimal: network).doubleValue)
         } catch {
-            NSLog("tacitEngine| starfish | force quote: %@", String(describing: error))
+            privateLog("tacitEngine| starfish | force quote: %@", String(describing: error))
             forcing = .failed(Self.depositWords(error))
         }
     }
@@ -1385,6 +1396,7 @@ final class TacitStarfish {
             let kept = posted.payload.map { StarfishSpends.keep($0, id: id) } ?? false
             let silent = posted.silent == true
             let untaken = moves.filter { $0.silent == true && $0.forcedAt == nil && $0.symbol == symbol }
+            if !silent { following.insert(id) }
             if !silent || kept {
                 add(Move(id: id, kind: takeOutTo == nil && gift == nil ? .takeOut : .send, symbol: symbol, amount: takeOutAmount, at: .now,
                          to: takeOutTo.map { AddressTail.short($0) }, silent: silent ? true : nil, gift: gift?.n))
@@ -1450,9 +1462,12 @@ final class TacitStarfish {
 
     /// Waits for the block that takes it, its row kept by now. A leader that
     /// lost it is handed it again and may number it anew: the row follows.
+    /// Only then is it watched from here.
     private func followTaken(_ id: String, payload: String?) async {
-        guard let now = await TacitEngine.shared.starfishExitSeen(), now != id,
-              var m = moves.first(where: { $0.id == id }) else { return }
+        let seen = await TacitEngine.shared.starfishExitSeen()
+        following.remove(id)
+        guard var m = moves.first(where: { $0.id == id }) else { return }
+        guard let now = seen, now != id else { watch(m); return }
         // The new row first: a proof no row names is not kept.
         if let payload { StarfishSpends.keep(payload, id: now) }
         m.id = now
@@ -1521,6 +1536,7 @@ final class TacitStarfish {
             // One the leader never took is left standing: it may spend other
             // pieces than these, and its proof is the only way to send it.
             let silent = posted.silent == true
+            if !silent { following.insert(id) }
             if !silent || kept {
                 add(Move(id: id, kind: .combine, symbol: combineSymbol, amount: fee, at: .now, silent: silent ? true : nil))
             }
@@ -1583,7 +1599,7 @@ final class TacitStarfish {
     static func unnamedWords(_ error: Error) -> String {
         let said = TacitAccount.words(error)
         guard said == String(localized: "Tacit could not be read"), let f = error as? TacitEngineWire.Failure else { return said }
-        NSLog("tacitEngine| starfish | unnamed | %@ | %@", f.name, String(f.message.prefix(300)))
+        privateLog("tacitEngine| starfish | unnamed | %@ | %@", f.name, String(f.message.prefix(300)))
         let message = f.message.trimmingCharacters(in: .whitespacesAndNewlines)
         return message.isEmpty ? String(localized: "Starfish could not be read") : String(message.prefix(160))
     }

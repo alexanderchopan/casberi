@@ -79,7 +79,11 @@ enum SolanaStaking {
                 ],
             ]],
         ]
-        guard let root = await IngestSupport.postJSON(url, body: body) as? [String: Any],
+        // On the wallet's circuit: the call's first param is the Stake
+        // program, the same for every wallet.
+        guard let root = await IngestSupport.$torIsolation.withValue(address, operation: {
+                  await IngestSupport.postJSON(url, body: body)
+              }) as? [String: Any],
               let result = root["result"] as? [[String: Any]] else { return nil }
         return result.compactMap { row in
             guard let pubkey = row["pubkey"] as? String,

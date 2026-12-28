@@ -134,7 +134,8 @@ STORE="Casberi/Casberi/Model/Aztec/AztecAccountStore.swift"
 awk '/func markShieldClaimed\(/,/^    }/' "$STORE" | tr '\n' ' ' | grep -q '!d.claimed else { return }.*claimed = true.*expect(symbol: d.symbol, units: d.amountUnits)' \
   && awk '/func refresh\(\) async/,/^    }/' "$STORE" | awk '/await ShieldBridge.findClaimed\(\)/{a=NR} /noticeIncoming\(/{b=NR} END{exit !(a && b && a<b)}' \
   && grep -q 'let rise = now - was - (expected\[h.name\] ?? 0)' "$STORE" \
-  && grep -q 'if let before { noticeIncoming(before: before, after: snapshot.holdings) }' "$STORE" \
+  && grep -q 'if let before { noticeIncoming(before: before, after: snapshot.holdings, whole: read.whole) }' "$STORE" \
+  && grep -q '(expectedIn, missedIn) = Self.stillExpected(expectedIn, missed: missedIn, before: before, after: after, whole: whole, now: .now)' "$STORE" \
   && grep -q 'awayOnly: false' "$STORE" \
   || { echo "✗ a payment in on Aztec is no longer told, or your own claim is told as one"; exit 1; }
 # A deposit already claimed on Aztec is arrived, asked before it is claimed again.
@@ -224,12 +225,30 @@ grep -q "const tellSent = (symbol, pays) => tx => native('engineSent', { tx, sym
   && grep -q 'AztecMove.sent(body)' Casberi/Casberi/Model/Aztec/AztecEngine.swift \
   && awk '/static func sent\(_ body/,/^    }/' "$MOVE" | grep -q 'land(tx, symbol: symbol, pays:' \
   || { echo "✗ a private send within Aztec is written down only once its block is seen: Casberi closed meanwhile, it left no record"; exit 1; }
+# One Casberi closed on is asked about later, and its row goes only on Aztec's
+# own word that it is gone, half an hour on: sooner, a node that has not heard
+# of it yet says the same, and a send that lands late would lose its row.
+asked_later() { # MoveAztecPrivate, AztecAccountStore
+  grep -q 'didSet { if let data = try? JSONEncoder().encode(unseen) { DefaultsWrite.set(data, forKey: unseenKey) } }' "$1" \
+    && grep -q 'private static let goneAfter: TimeInterval = 1800' "$1" \
+    && awk '/static func askUnseen\(\)/,/^    }/' "$1" | tr '\n' ' ' | grep -q 'timeIntervalSince(at) > goneAfter {.*let gone = answer\["gone"\] as? Bool else { continue }.*if gone {.*PrivateActivity.drop(.*}.*unseen\[tx\] = nil' \
+    && [[ "$(grep -c 'PrivateActivity.drop(' "$1")" == 1 ]] \
+    && awk '/func warm\(\)/,/^    }/' "$2" | grep -q 'await AztecMove.askUnseen()' \
+    && awk '/func onRollup\(/,/^    }/' "$2" | grep -q 'AztecMove.forgetUnseen()'
+}
+asked_later "$MOVE" "$STORE" || { echo "✗ a private send Aztec dropped reads as sent for good, or one that lands late loses its row"; exit 1; }
 # A claim is claimed once Ethereum has it, never when it is sent.
 awk '/static func finishUnlinked/,/^    }/' "$APP" | grep -q 'markExitWithdrawn' \
   && { echo "✗ an unlinked claim is marked claimed when it is sent: held or dropped, nothing offers it again"; exit 1; }
 awk '/static func claimLanded/,/^    }/' "$APP" | awk '/guard try await FreshSigner.landed\(hash/{a=NR} /markExitWithdrawn\(/{b=NR} END{exit !(a && b && a<b)}' \
   && awk '/static func finishUnlinked/,/^    }/' "$APP" | awk '/if let last = claimSent\[/{a=NR} /RailgunPocket.senderAddress\(\)/{b=NR} /FreshSigner.send\(/{c=NR} /try await claimLanded\(exit, hash: hash/{d=NR} END{exit !(a && b && c && d && a<b && b<c && c<d)}' \
   || { echo "✗ an unlinked claim is no longer followed until it lands, or one already sent is paid for again"; exit 1; }
+# A claim is kept as sent before the node answers, and let go only when the
+# node itself would not take it: no answer at all may still mean it is out.
+claim_kept() {
+  awk '/static func finishUnlinked/,/^    }/' "$1" | tr '\n' ' ' | grep -q 'maxFee: fees.maxFee) { sent, _ in.*claimSent\[exit.transaction\] = (hash: sent, at: .now).*} catch FreshSigner.Failure.refused(let why) {.*claimSent\[exit.transaction\] = nil.*throw FreshSigner.Failure.refused(why)'
+}
+claim_kept "$APP" || { echo "✗ a claim whose broadcast was not answered is forgotten, and its gas is paid a second time"; exit 1; }
 # A balance Ethereum would not give is not zero: the whole amount would be
 # handed over a second time.
 (( $(grep -c 'async let heldRead = AztecMove.balanceRead(' "$APP") == 2 )) \
@@ -304,6 +323,7 @@ mkdir -p "$TMP/read.d" "$TMP/read.m"
   awk '/^    static let priced:/,/^    \]/' "$STORE"
   awk '/^    static func risen\(/,/^    }/' "$STORE"
   awk '/^    static func kept\(/,/^    }/' "$STORE"
+  awk '/^    static func stillExpected\(/,/^    }/' "$STORE"
   echo '}'; } > "$TMP/read.d/store.swift"
 cat > "$TMP/read.d/main.swift" <<'EOF'
 import Foundation
@@ -342,6 +362,21 @@ check(paid(held, risen) == [8_000_000], "a payment in was not told")
 check(paid(held, risen, ["USDC": 8_000_000]).isEmpty, "your own claim was called a payment")
 check(paid(held, risen, ["USDC": 3_000_000]) == [5_000_000], "a payment beside your own claim was not told")
 check(paid(held, held + [other]) == [4], "a new token paid in was not told")
+
+// A claim not shown yet is waited for, and not for good.
+let t0 = Date(timeIntervalSince1970: 1_800_000_000), want: [String: Decimal] = ["USDC": 8_000_000]
+func still(_ left: [String: Decimal], _ missed: [String: Date], _ after: [Row], whole: Bool = true, at s: TimeInterval) -> (left: [String: Decimal], missed: [String: Date]) {
+    Store.stillExpected(left, missed: missed, before: held, after: after, whole: whole, now: t0.addingTimeInterval(s))
+}
+let first = still(want, [:], held, at: 0)
+check(first.left == want && first.missed == ["USDC": t0], "a claim read before its notes synced is called a payment next")
+check(still(first.left, first.missed, risen, at: 9_000).left.isEmpty, "a claim that showed is still expected")
+check(still(first.left, first.missed, held, at: 60).left == want, "a claim is given up on within a minute")
+check(still(first.left, first.missed, held, whole: false, at: 9_000).left == want, "a claim is given up on by a reading that was not whole")
+check(still(want, [:], held, whole: false, at: 0).missed.isEmpty, "a reading that was not whole counts as one gone by")
+check(still(first.left, first.missed, held, at: 301).left.isEmpty, "a claim that never shows hides the next payment for good")
+let part = still(want, [:], [row(usdc, "USDC", "123000000"), held[1]], at: 0)
+check(part.left == ["USDC": 5_000_000], "what is left of a claim shown in part is wrong")
 exit(failed == 0 ? 0 : 1)
 EOF
 xcrun swiftc -Onone -o "$TMP/read" "$TMP/read.d/store.swift" "$TMP/read.d/main.swift" 2>"$TMP/rerr" || { cat "$TMP/rerr"; echo "✗ the reading did not compile"; exit 1; }
@@ -355,6 +390,17 @@ read_mutant() { # name, perl expression
 read_mutant "an unread side is zero" 's/h\.privateUnits \?\? was\.privateUnits/h.privateUnits/'
 read_mutant "a balance never read is a payment" 's/guard !unread else \{ continue \}//'
 read_mutant "your own claim is a payment" 's/ - \(expected\[h\.name\] \?\? 0\)//'
+read_mutant "a claim is expected for good" 's/if whole, let since = missed\[name\], now\.timeIntervalSince\(since\) > 300 \{ continue \}//'
+read_mutant "a claim is given up on at once" 's/timeIntervalSince\(since\) > 300/timeIntervalSince(since) >= 0/'
+file_mutant() { # name, check, file, perl expression, further arguments
+  local name="$1" check="$2" src="$3" expr="$4"; shift 4
+  perl -0pe "$expr" "$src" > "$TMP/drift.swift"
+  cmp -s "$src" "$TMP/drift.swift" && { echo "✗ mutation '$name' changed nothing"; exit 1; }
+  if "$check" "$TMP/drift.swift" "$@"; then echo "✗ mutation '$name' passed: the checks cannot see it"; exit 1; fi
+}
+file_mutant "a claim is kept only once answered" claim_kept "$APP" 's/claimSent\[exit\.transaction\] = \(hash: sent, at: \.now\)//'
+file_mutant "a send is believed gone in two minutes" asked_later "$MOVE" 's/goneAfter: TimeInterval = 1800/goneAfter: TimeInterval = 120/' "$STORE"
+file_mutant "a send with no answer loses its row" asked_later "$MOVE" 's/if gone \{/if true {/' "$STORE"
 echo "✓ a reading: an unread side keeps its last figure, and only a payment is called one"
 
 # ── The provider, run ──────────────────────────────────────────────────

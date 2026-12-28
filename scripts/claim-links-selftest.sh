@@ -60,7 +60,8 @@ var l = C.Link(index: 0, chainId: 1, address: "0x0000000000000000000000000000000
 check(!C.reads(l, now: now), "a link never sent is not read")
 l.sent = now
 check(C.reads(l, now: now), "a link just sent is read")
-check(!C.reads(l, now: now.addingTimeInterval(3 * 86400)), "a send never seen to land is let go after two days")
+check(C.reads(l, now: now.addingTimeInterval(20 * 86400)), "a link paid before three weeks away is still read")
+check(!C.reads(l, now: now.addingTimeInterval(61 * 86400)), "a send never seen to land is let go after sixty days")
 check(C.next(l, nonce: "0", balance: "1000", now: now) == .waiting, "money there, nothing moved: waiting")
 check(C.next(l, nonce: "0", balance: "0", now: now) == .made, "nothing there yet: still made")
 l.state = .waiting
@@ -101,16 +102,21 @@ check(back.symbol == "USDC" && back.decimals == 6, "a USDC link keeps its token"
 // A second try at paying a link: what the first left there decides what goes.
 var paying = C.Link(index: 4, chainId: 1, address: "0x00000000000000000000000000000000000000aa", root: "r", made: now)
 paying.sent = now
+func stands(_ l: C.Link, _ nonce: String, _ eth: String, _ usdc: String, after: TimeInterval = 60) -> C.Standing {
+    C.standing(l, nonce: nonce, eth: eth, usdc: usdc, now: now.addingTimeInterval(after))
+}
 check(paying.gas == nil && ethLink.gas == nil && ethLink.asked == nil, "a link kept before its gas was marked reads as not marked")
-check(C.standing(paying, nonce: "0", eth: "0", usdc: "0") == .empty, "nothing came: paid whole")
-check(C.standing(paying, nonce: "0", eth: "9", usdc: "0") == .paid, "an ETH link that holds its ETH is not paid twice")
-check(C.standing(paying, nonce: "1", eth: "9", usdc: "0") == .spent, "a link whose key moved is not paid again")
+check(stands(paying, "0", "0", "0") == .empty, "nothing came: paid whole")
+check(stands(paying, "0", "9", "0") == .paid, "an ETH link that holds its ETH is not paid twice")
+check(stands(paying, "1", "9", "0") == .spent, "a link whose key moved is not paid again")
 paying.token = "USDC"
-check(C.standing(paying, nonce: "0", eth: "9", usdc: "0") == .gasOnly, "the gas came: the USDC alone goes")
-check(C.standing(paying, nonce: "0", eth: "9", usdc: "5") == .paid, "a USDC link that holds its USDC is not paid twice")
+check(stands(paying, "0", "9", "0") == .gasOnly, "the gas came: the USDC alone goes")
+check(stands(paying, "0", "9", "5") == .paid, "a USDC link that holds its USDC is not paid twice")
 var gassed = paying; gassed.token = nil; gassed.gas = true
 check(gassed.asked == "USDC" && gassed.symbol == "ETH", "a link that got only its gas is shown as ETH and still wants its USDC")
-check(C.standing(gassed, nonce: "0", eth: "0", usdc: "0") == .gasOnly, "gas on its way is not sent twice")
+check(stands(gassed, "0", "0", "0") == .gasComing, "gas on its way is not sent twice, nor is its USDC sent without it")
+check(stands(gassed, "0", "9", "0", after: 1) == .gasOnly, "gas that landed is followed by the USDC alone")
+check(stands(gassed, "0", "0", "0", after: C.gasLands + 1) == .empty, "gas that never came is sent again")
 let gassedBack = try! JSONDecoder().decode(C.Link.self, from: JSONEncoder().encode(gassed))
 check(gassedBack.asked == "USDC", "the book remembers it")
 // What a link holds is both balances, never what it was thought to hold.
@@ -181,7 +187,9 @@ mutate "unregistered offers the claim"     's/guard registered else \{ return \.
 mutate "a link forgets it holds USDC"      's/var decimals: Int \{ token == nil \? 18 : 6 \}/var decimals: Int { 18 }/'
 mutate "a paid USDC link is paid again"    's/if usdc != "0" \{ return \.paid \}/if usdc == "x" { return .paid }/'
 mutate "a paid ETH link is paid again"     's/return eth == "0" \? \.empty : \.paid \}/return .empty }/'
-mutate "the gas is sent twice"             's/return eth != "0" \|\| link\.gas == true \? \.gasOnly : \.empty/return .empty/'
+mutate "the gas is sent twice"             's/        return \.gasComing\n/        return .empty\n/'
+mutate "the USDC goes before its gas"      's/        return \.gasComing\n/        return .gasOnly\n/'
+mutate "gas that never came is waited for forever" 's/, now\.timeIntervalSince\(sent\) < gasLands else/, sent <= now else/'
 mutate "a link's USDC is not told"         's/if usdc != "0" \{ return \("USDC", usdc\) \}/if usdc != "0", link.token != nil { return ("USDC", usdc) }/'
 mutate "gas ahead of its USDC is the link" 's/static let gasAhead: TimeInterval = 60 \* 60/static let gasAhead: TimeInterval = 0/'
 
@@ -212,10 +220,10 @@ grep -q '_ = try await PrivateSendAway.send(amount: gas, symbol: "ETH", to: dest
 # Gas is less than the fee to send it, so without its quote the relayer's fee is
 # refused every time; an amount you typed carries none, or its fee is not held to half of it.
 AWAY="Casberi/Casberi/Model/PrivateSendAway.swift"
-grep -q 'withdraw(PrivateMove.eth, leaving, p, network: network, gasQuote: gasQuote) {' "$AWAY" && grep -q 'gasQuote: PrivateMoney.plain(fee)) { $0.gasHandedAt = at }' "$AWAY" \
+grep -q 'withdraw(PrivateMove.eth, leaving, p, network: network, gasQuote: gasQuote, feeShown: feeShown) {' "$AWAY" && grep -q 'gasQuote: PrivateMoney.plain(fee)) { $0.gasHandedAt = at }' "$AWAY" \
   && grep -q 'reason: String(localized: "Claim into your private account"), gasQuote: quote)' "$RECV" || fail "a link's gas is sent without its quote"
-grep -q 'withdraw(FreshTx.homeUSDC, leaving, p, network: network) {' "$AWAY" && [[ $(grep -c 'gasQuote: ' "$MOVE") == 2 ]] \
-  && grep -q 'PrivateSendAway.send(amount: value, symbol: symbol, to: destination, payee: to) {' "$MOVE" || fail "an amount you typed is sent as if it were gas"
+grep -q 'withdraw(FreshTx.homeUSDC, leaving, p, network: network, feeShown: feeShown) {' "$AWAY" && [[ $(grep -c 'gasQuote: ' "$MOVE") == 2 ]] \
+  && grep -q 'PrivateSendAway.send(amount: value, symbol: symbol, to: destination, payee: to, feeShown: feeShown) {' "$MOVE" || fail "an amount you typed is sent as if it were gas"
 grep -q 'if let sent = linkGasSent { ClaimLinks.shared.gasOnly(sent) }' "$MOVE" || fail "a USDC link whose USDC failed is not kept as the ETH it holds"
 # A link a send began to pay may hold money: only one never sent leaves the book.
 grep -q 'if link.sent == nil { links.removeAll { $0.id == link.id } }' "$STORE" && [[ $(grep -c 'links.removeAll' "$STORE") == 1 ]] \
@@ -238,7 +246,7 @@ grep -q 'let pools = network.yield.filter { $0.symbol == "ETH" || $0.symbol == "
 grep -q 'guard working == nil, let opened, opened.own == nil, ClaimLink.depositsOn(opened.chainId),' "$RECV" || fail "a claim deposits without checking Ethereum and that the link is not yours"
 grep -q 'guard working == nil, let opened, opened.own == nil, let nonce else { return nil }' "$RECV" || fail "your own link may be claimed to your public account as someone's"
 grep -q 'if own == nil { key = k }' "$RECV" || fail "your own link's key is held as a received one"
-! grep -qE 'NSLog\([^)]*(link|url|absoluteString|key)\b[^)]*\)' "$RECV" || fail "a received link may be logged"
+! grep -qE '(NSLog|privateLog)\([^)]*(link|url|absoluteString|key)\b[^)]*\)' "$RECV" || fail "a received link may be logged"
 ! grep -q 'DefaultsWrite\|UserDefaults\|kSecValueData' "$RECV" || fail "a received link's key is stored"
 grep -q 'budget: budget, pool: pool) else {' "$RECV" || fail "the prepared deposit is not checked against the budget that leaves the gas"
 # A refused deposit: the ragequit pays the note's owner (your account), from

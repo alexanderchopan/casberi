@@ -1007,8 +1007,10 @@ struct MoneyReceipt: Equatable {
         // (`wallet:safeoutcome:`) is an outcome; every queue row is waiting,
         // whether or not the sheet's live check has answered.
         let outcome = f.sourceRef?.contains("wallet:safeoutcome:") == true
-        let executed = outcome && f.title.hasPrefix("Executed")
-        let replaced = outcome && f.title.hasPrefix("Replaced")
+        // The tag `SafeBridge.landOutcome` writes; a row from before it is read
+        // by its English title, and in another language says its own words.
+        func ended(_ word: String) -> Bool { outcome && (f.tags.contains(word) || f.title.hasPrefix(word)) }
+        let executed = ended("Executed"), replaced = ended("Replaced"), failed = ended("Failed")
         let counts = f.signaturesNeed.map { (f.signaturesHave ?? 0, $0) } ?? safeCounts(f.title)
         let have = counts?.0 ?? 0
         let need = counts?.1 ?? 0
@@ -1042,9 +1044,11 @@ struct MoneyReceipt: Equatable {
             amount: nil,
             secondary: waitsOn,
             sentence: outcome
-                ? placeSentence(executed ? String(localized: "Executed")
-                                         : replaced ? String(localized: "Replaced")
-                                         : String(localized: "Failed"), f)
+                ? (executed || replaced || failed
+                    ? placeSentence(executed ? String(localized: "Executed")
+                                             : replaced ? String(localized: "Replaced")
+                                             : String(localized: "Failed"), f)
+                    : f.title)
                 // Said in words, because an empty "Receipt —" row reads as a bug
                 // where a sentence reads as the truth.
                 : String(localized: "Proposed \(dayPhrase(f.capturedAt)). Nothing moved, so no receipt."),

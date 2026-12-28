@@ -138,14 +138,14 @@ extension FreshReceive {
             let gasNeeded = Decimal((approving ? Self.dollarApproveGas : 0) + Self.dollarDepositGas) * Decimal(fees.maxFee)
             guard (Decimal(string: eth) ?? 0) >= gasNeeded else {
                 homeNeedsGas[entry.id] = "\(origin.dollarSymbol)|\(origin.name)"
-                NSLog("freshAddress| home dollar | %@ | %u | %@ %@ waits for gas | holds %@ wei, needs %@", origin.name, entry.index,
+                privateLog("freshAddress| home dollar | %@ | %u | %@ %@ waits for gas | holds %@ wei, needs %@", origin.name, entry.index,
                       held, origin.dollarSymbol, eth, PrivateMoney.plain(gasNeeded))
                 return
             }
             homeNeedsGas[entry.id] = nil
             guard let pool = network.yield.first(where: { !$0.native }), let least = await minimumBudget(pool, on: network),
                   let h = Decimal(string: held), h >= (Decimal(string: least) ?? 0) else {
-                NSLog("freshAddress| home dollar | %@ | %u | %@ under the pool's least", origin.name, entry.index, held)
+                privateLog("freshAddress| home dollar | %@ | %u | %@ under the pool's least", origin.name, entry.index, held)
                 return
             }
             // A first proof for a guess, to price the message's fill; then
@@ -163,7 +163,7 @@ extension FreshReceive {
             let target = h - fee - up
             guard target > 0, (h - target) * 10_000 <= h * Decimal(YourAccountAcross.maxFeeBps),
                   target >= (Decimal(string: least) ?? 0) else {
-                NSLog("freshAddress| home dollar | %@ | %u | too little to move | %@ leaves, %@ fee", origin.name, entry.index,
+                privateLog("freshAddress| home dollar | %@ | %u | too little to move | %@ leaves, %@ fee", origin.name, entry.index,
                       held, PrivateMoney.plain(fee))
                 return
             }
@@ -190,11 +190,11 @@ extension FreshReceive {
                                                             data: "0x" + approval, index: entry.index, root: root, from: entry.address,
                                                             gas: Self.dollarApproveGas, tip: fees.tip, maxFee: fees.maxFee) { _, _ in }
                 try await PrivateRPC.waitFor(at: node, named: origin.name, hash, seconds: 90)
-                NSLog("freshAddress| home dollar approved | %@ | %u | %@", origin.name, entry.index, hash)
+                privateLog("freshAddress| home dollar approved | %@ | %u | %@", origin.name, entry.index, hash)
             }
             let estimate = Int(PrivateMoney.decimal(hex: try await PrivateRPC.call(at: node, named: origin.name, "eth_estimateGas",
                 [["from": entry.address, "to": origin.spoke, "data": call, "value": "0x0"]]) as? String ?? "0x0")) ?? 0
-            NSLog("freshAddress| home dollar | %@ | %u | %@ leaves, %@ arrives | estimate %d of %d", origin.name, entry.index,
+            privateLog("freshAddress| home dollar | %@ | %u | %@ leaves, %@ arrives | estimate %d of %d", origin.name, entry.index,
                   held, budget, estimate, Self.dollarDepositGas)
             guard estimate > 0, estimate <= Self.dollarDepositGas else { return }
             let note = proved.note
@@ -209,10 +209,10 @@ extension FreshReceive {
                                                    chainId: note.chainId, tx: hash, at: Date(), status: .waiting,
                                                    root: note.root, share: note.share))
                 homeMoving[entry.id] = origin.name
-                NSLog("freshAddress| home dollar kept | %@ | %u | %@ | %@", origin.name, entry.index, hash, proved.figure)
+                privateLog("freshAddress| home dollar kept | %@ | %u | %@ | %@", origin.name, entry.index, hash, proved.figure)
             }
         } catch {
-            NSLog("freshAddress| home dollar failed | %@ | %u | %@", origin.name, entry.index, String(describing: error))
+            privateLog("freshAddress| home dollar failed | %@ | %u | %@", origin.name, entry.index, String(describing: error))
         }
     }
 
@@ -267,10 +267,10 @@ extension FreshReceive {
                                                gas: FreshTx.homeGas, tip: fees.tip, maxFee: fees.maxFee) { hash, _ in
                 Self.keepHome(key, HomeSent(tx: hash, at: Date(), amount: held, network: origin.name))
                 homeMoving[entry.id] = origin.name
-                NSLog("freshAddress| home weth kept | %@ | %u | %@", origin.name, entry.index, hash)
+                privateLog("freshAddress| home weth kept | %@ | %u | %@", origin.name, entry.index, hash)
             }
         } catch {
-            NSLog("freshAddress| home weth failed | %@ | %u | %@", origin.name, entry.index, String(describing: error))
+            privateLog("freshAddress| home weth failed | %@ | %u | %@", origin.name, entry.index, String(describing: error))
         }
     }
 
@@ -298,14 +298,14 @@ extension FreshReceive {
         let receipt = (try? await PrivateRPC.call(at: node, named: origin.name, "eth_getTransactionReceipt", [sent.tx])) as? [String: Any]
         if let receipt {
             let ok = (receipt["status"] as? String) == "0x1"
-            NSLog("freshAddress| home %@ | %@ | %u | %@", ok ? "landed" : "reverted", origin.name, entry.index, sent.tx)
+            privateLog("freshAddress| home %@ | %@ | %u | %@", ok ? "landed" : "reverted", origin.name, entry.index, sent.tx)
             Self.keepHome(key, nil)
             homeMoving[entry.id] = nil
             return
         }
         // Never seen in half an hour: dropped; the next look reads the balance again.
         if Date().timeIntervalSince(sent.at) > 1_800 {
-            NSLog("freshAddress| home dropped | %@ | %u | %@", origin.name, entry.index, sent.tx)
+            privateLog("freshAddress| home dropped | %@ | %u | %@", origin.name, entry.index, sent.tx)
             Self.keepHome(key, nil)
             homeMoving[entry.id] = nil
         } else {
@@ -344,7 +344,7 @@ extension FreshReceive {
             let now = Int(Date().timeIntervalSince1970)
             guard !quote.tooLow, FreshTx.homeWorthIt(input: input, output: quote.outputAmount, floor: floor),
                   quote.fillDeadline > now, quote.fillDeadline <= now + YourAccountAcross.maxDeadlineSeconds else {
-                NSLog("freshAddress| home | %@ | %u | too little to move | %@ wei, %@ arrives, %@ needed", origin.name, entry.index,
+                privateLog("freshAddress| home | %@ | %u | too little to move | %@ wei, %@ arrives, %@ needed", origin.name, entry.index,
                       input, quote.outputAmount, floor)
                 return
             }
@@ -354,7 +354,7 @@ extension FreshReceive {
                   let value = PrivateMoney.hex(input) else { return }
             let estimate = Int(PrivateMoney.decimal(hex: try await PrivateRPC.call(at: node, named: origin.name, "eth_estimateGas",
                 [["from": entry.address, "to": origin.spoke, "data": call, "value": value]]) as? String ?? "0x0")) ?? 0
-            NSLog("freshAddress| home | %@ | %u | %@ wei leaves, %@ arrives | estimate %d of %d", origin.name, entry.index,
+            privateLog("freshAddress| home | %@ | %u | %@ wei leaves, %@ arrives | estimate %d of %d", origin.name, entry.index,
                   input, quote.outputAmount, estimate, FreshTx.homeGas)
             guard estimate > 0, estimate <= FreshTx.homeGas else { return }
             let figure = PrivateMoney.figure(input, decimals: 18, symbol: "ETH")
@@ -363,10 +363,10 @@ extension FreshReceive {
                                                gas: FreshTx.homeGas, tip: fees.tip, maxFee: fees.maxFee) { hash, _ in
                 Self.keepHome(key, HomeSent(tx: hash, at: Date(), amount: input, network: origin.name))
                 homeMoving[entry.id] = origin.name
-                NSLog("freshAddress| home kept | %@ | %u | %@ | %@", origin.name, entry.index, hash, figure)
+                privateLog("freshAddress| home kept | %@ | %u | %@ | %@", origin.name, entry.index, hash, figure)
             }
         } catch {
-            NSLog("freshAddress| home failed | %@ | %u | %@", origin.name, entry.index, String(describing: error))
+            privateLog("freshAddress| home failed | %@ | %u | %@", origin.name, entry.index, String(describing: error))
         }
     }
 }

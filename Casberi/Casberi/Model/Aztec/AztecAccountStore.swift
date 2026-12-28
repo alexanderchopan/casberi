@@ -259,7 +259,7 @@ final class AztecAccountStore {
             LastPrices.keep(found, key: Self.pricesKey)
         }
         let held = storedHolding()
-        NSLog("aztecEngine| worth | $%.2f | %d prices", held.first?.usd ?? 0, found.count)
+        privateLog("aztecEngine| worth | $%.2f | %d prices", held.first?.usd ?? 0, found.count)
         return held
     }
 
@@ -330,10 +330,33 @@ final class AztecAccountStore {
     /// next reading, by token name (a Shield claim): a rise they explain is
     /// not a payment someone made you.
     private var expectedIn: [String: Decimal] = [:]
+    /// When a whole reading first went by without it.
+    private var missedIn: [String: Date] = [:]
 
     /// Your own move is bringing `units` of `symbol` in.
     func expect(symbol: String, units: String) {
         expectedIn[symbol, default: 0] += Decimal(string: units) ?? 0
+        missedIn[symbol] = nil
+    }
+
+    /// What was expected and has not shown yet stays expected (a claim read
+    /// before its notes synced is not a payment on the next reading), through
+    /// one more whole reading at least five minutes on. Kept for good, it hid
+    /// the next payment someone made you.
+    static func stillExpected(_ expected: [String: Decimal], missed: [String: Date], before: [Holding], after: [Holding],
+                              whole: Bool, now: Date) -> (left: [String: Decimal], missed: [String: Date]) {
+        var left: [String: Decimal] = [:], waits: [String: Date] = [:]
+        for (name, want) in expected {
+            let h = after.first { $0.kind == .token && $0.name == name }
+            let has = h?.privateUnits.flatMap { Decimal(string: $0) } ?? 0
+            let was = before.first { $0.address == h?.address }?.privateUnits.flatMap { Decimal(string: $0) } ?? 0
+            let rest = want - max(0, has - was)
+            guard rest > 0 else { continue }
+            if whole, let since = missed[name], now.timeIntervalSince(since) > 300 { continue }
+            left[name] = rest
+            waits[name] = missed[name] ?? (whole ? now : nil)
+        }
+        return (left, waits)
     }
 
     /// **PAID ON AZTEC (user: "1 is good", "build 1").** Aztec is
@@ -380,24 +403,14 @@ final class AztecAccountStore {
         return (rows, whole)
     }
 
-    private func noticeIncoming(before: [Holding], after: [Holding]) {
+    private func noticeIncoming(before: [Holding], after: [Holding], whole: Bool) {
         let found = Self.risen(before: before, after: after, expected: expectedIn)
-        // What was expected and has not shown yet stays expected (a claim
-        // read before its notes synced is not a payment on the next reading).
-        var left: [String: Decimal] = [:]
-        for (name, want) in expectedIn {
-            let h = after.first { $0.kind == .token && $0.name == name }
-            let now = h?.privateUnits.flatMap { Decimal(string: $0) } ?? 0
-            let was = before.first { $0.address == h?.address }?.privateUnits.flatMap { Decimal(string: $0) } ?? 0
-            let rest = want - max(0, now - was)
-            if rest > 0 { left[name] = rest }
-        }
-        expectedIn = left
+        (expectedIn, missedIn) = Self.stillExpected(expectedIn, missed: missedIn, before: before, after: after, whole: whole, now: .now)
         guard !DemoMode.isActive else { return }
         for r in found {
             let figure = PrivateMoney.figure(NSDecimalNumber(decimal: r.units).stringValue, decimals: r.decimals, symbol: r.name)
             let title = String(localized: "Received \(figure) privately on Aztec")
-            NSLog("aztecEngine| paid | %@", figure)
+            privateLog("aztecEngine| paid | %@", figure)
             if let context = SharedStore.live?.mainContext {
                 PrivateActivity.landAztecReceived(title: title, context: context)
             }
@@ -511,7 +524,7 @@ final class AztecAccountStore {
             let before = another || snapshot.readAt == nil ? nil : snapshot.holdings
             snapshot.address = address
             snapshot.holdings = read.rows
-            if let before { noticeIncoming(before: before, after: snapshot.holdings) }
+            if let before { noticeIncoming(before: before, after: snapshot.holdings, whole: read.whole) }
             if read.whole || snapshot.readAt == nil { snapshot.readAt = Date() }
             if snapshot.holdings.contains(where: \.isHeld) { snapshot.used = true }
             save()
@@ -540,6 +553,8 @@ final class AztecAccountStore {
             // A deposit Aztec has carried is claimed here, without Move
             // being opened for it.
             await AztecArrivals.settle()
+            // A send Casberi closed on, dropped by Aztec, is not said as sent.
+            await AztecMove.askUnseen()
             // A send out that can now be finished is said.
             await AztecArrivals.tellReadyExits()
         }
@@ -593,6 +608,7 @@ final class AztecAccountStore {
             fresh.exits = snapshot.exits
             fresh.underway = snapshot.underway
             snapshot = fresh
+            AztecMove.forgetUnseen()
         }
         snapshot.rollup = now
         save()

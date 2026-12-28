@@ -258,63 +258,75 @@ enum UniswapLiquidity {
 
         for chain in chains {
             for address in addresses {
-                // V4 first — enumeration comes from Zerion, ticks from chain.
-                book.positions += await v4Positions(chain: chain, owner: address,
-                                                    zerion: zerion, owners: zerionOwner)
-
-                let tokenIds = await ownedTokenIds(chain: chain, owner: address)
-                guard !tokenIds.isEmpty else { continue }
-                var pairs: Set<String> = []   // dedupe pricing requests per pass
-                var raw: [(tokenId: Int, info: PositionInfo, fee0: Double, fee1: Double)] = []
-                for tokenId in tokenIds {
-                    guard let info = await positionInfo(chain: chain, tokenId: tokenId),
-                          info.liquidity > 0 else { continue }
-                    let (fee0, fee1) = await simulatedFees(chain: chain, tokenId: tokenId,
-                                                           owner: address, info: info)
-                    raw.append((tokenId, info, fee0, fee1))
-                    pairs.insert("\(chain.network)|\(info.token0)")
-                    pairs.insert("\(chain.network)|\(info.token1)")
-                }
-                guard !raw.isEmpty else { continue }
-                let prices = await DefiLlamaPrices.prices(for: pairs.compactMap { pair in
-                    let parts = pair.split(separator: "|", maxSplits: 1)
-                    guard parts.count == 2 else { return nil }
-                    return (network: String(parts[0]), contract: String(parts[1]))
-                })
-                for entry in raw {
-                    let info = entry.info
-                    guard let pool = await poolAddress(chain: chain, token0: info.token0,
-                                                       token1: info.token1, fee: info.fee),
-                          let tick = await currentTick(chain: chain, pool: pool)
-                    else { continue }
-                    let inRange = info.tickLower <= tick && tick < info.tickUpper
-                    let meta0 = await tokenMeta(chain: chain, contract: info.token0)
-                    let meta1 = await tokenMeta(chain: chain, contract: info.token1)
-                    let scaled0 = entry.fee0 / pow(10, Double(meta0?.decimals ?? 18))
-                    let scaled1 = entry.fee1 / pow(10, Double(meta1?.decimals ?? 18))
-                    var usd: Double? = nil
-                    if let p0 = prices["\(chain.network)|\(info.token0)"]?.price,
-                       let p1 = prices["\(chain.network)|\(info.token1)"]?.price {
-                        usd = scaled0 * p0 + scaled1 * p1
-                    }
-                    let known = zerion["\(chain.network)|3|\(entry.tokenId)"]
-                    book.positions.append(Position(
-                        network: chain.network, address: address.lowercased(),
-                        version: 3, tokenId: entry.tokenId,
-                        token0: info.token0, token1: info.token1,
-                        token0Symbol: meta0?.symbol ?? "?", token1Symbol: meta1?.symbol ?? "?",
-                        feeTier: info.fee, tickLower: info.tickLower, tickUpper: info.tickUpper,
-                        currentTick: tick, inRange: inRange,
-                        uncollectedFee0: scaled0, uncollectedFee1: scaled1,
-                        // The on-chain read stays authoritative for V3 fees
-                        // (it's complete and independently verified); Zerion
-                        // only fills in when pricing failed.
-                        uncollectedFeeUSD: usd ?? known?.feesUSD,
-                        valueUSD: known?.valueUSD))
+                // On the wallet's circuit: a read by position id or pool names
+                // a contract every wallet's reads share, and there two
+                // wallets' positions met at one exit.
+                book.positions += await IngestSupport.$torIsolation.withValue(address.lowercased()) {
+                    await positions(chain: chain, address: address, zerion: zerion, owners: zerionOwner)
                 }
             }
         }
         return book
+    }
+
+    /// One wallet's positions on one chain, both versions.
+    private static func positions(chain: Chain, address: String,
+                                  zerion: [String: ZerionAPI.LiquidityPosition],
+                                  owners: [String: String]) async -> [Position] {
+        // V4 first — enumeration comes from Zerion, ticks from chain.
+        var out = await v4Positions(chain: chain, owner: address, zerion: zerion, owners: owners)
+
+        let tokenIds = await ownedTokenIds(chain: chain, owner: address)
+        guard !tokenIds.isEmpty else { return out }
+        var pairs: Set<String> = []   // dedupe pricing requests per pass
+        var raw: [(tokenId: Int, info: PositionInfo, fee0: Double, fee1: Double)] = []
+        for tokenId in tokenIds {
+            guard let info = await positionInfo(chain: chain, tokenId: tokenId),
+                  info.liquidity > 0 else { continue }
+            let (fee0, fee1) = await simulatedFees(chain: chain, tokenId: tokenId,
+                                                   owner: address, info: info)
+            raw.append((tokenId, info, fee0, fee1))
+            pairs.insert("\(chain.network)|\(info.token0)")
+            pairs.insert("\(chain.network)|\(info.token1)")
+        }
+        guard !raw.isEmpty else { return out }
+        let prices = await DefiLlamaPrices.prices(for: pairs.compactMap { pair in
+            let parts = pair.split(separator: "|", maxSplits: 1)
+            guard parts.count == 2 else { return nil }
+            return (network: String(parts[0]), contract: String(parts[1]))
+        })
+        for entry in raw {
+            let info = entry.info
+            guard let pool = await poolAddress(chain: chain, token0: info.token0,
+                                               token1: info.token1, fee: info.fee),
+                  let tick = await currentTick(chain: chain, pool: pool)
+            else { continue }
+            let inRange = info.tickLower <= tick && tick < info.tickUpper
+            let meta0 = await tokenMeta(chain: chain, contract: info.token0)
+            let meta1 = await tokenMeta(chain: chain, contract: info.token1)
+            let scaled0 = entry.fee0 / pow(10, Double(meta0?.decimals ?? 18))
+            let scaled1 = entry.fee1 / pow(10, Double(meta1?.decimals ?? 18))
+            var usd: Double? = nil
+            if let p0 = prices["\(chain.network)|\(info.token0)"]?.price,
+               let p1 = prices["\(chain.network)|\(info.token1)"]?.price {
+                usd = scaled0 * p0 + scaled1 * p1
+            }
+            let known = zerion["\(chain.network)|3|\(entry.tokenId)"]
+            out.append(Position(
+                network: chain.network, address: address.lowercased(),
+                version: 3, tokenId: entry.tokenId,
+                token0: info.token0, token1: info.token1,
+                token0Symbol: meta0?.symbol ?? "?", token1Symbol: meta1?.symbol ?? "?",
+                feeTier: info.fee, tickLower: info.tickLower, tickUpper: info.tickUpper,
+                currentTick: tick, inRange: inRange,
+                uncollectedFee0: scaled0, uncollectedFee1: scaled1,
+                // The on-chain read stays authoritative for V3 fees
+                // (it's complete and independently verified); Zerion
+                // only fills in when pricing failed.
+                uncollectedFeeUSD: usd ?? known?.feesUSD,
+                valueUSD: known?.valueUSD))
+        }
+        return out
     }
 
     // MARK: - Uniswap V4 (2026-07-30)
@@ -655,15 +667,17 @@ enum UniswapLiquidity {
                 while scanned < latest {
                     let chunkFrom = scanned + 1
                     let to = min(scanned + maxRange, latest)
-                    guard let chunk = await fetchPositionLogs(chain, tokenIds: tokenIds,
-                                                              from: chunkFrom, to: to)
-                    else { break }   // keep `scanned` at the last durable point; retry next pass
+                    guard let chunk = await IngestSupport.$torIsolation.withValue(address.lowercased(), operation: {
+                        await fetchPositionLogs(chain, tokenIds: tokenIds, from: chunkFrom, to: to)
+                    }) else { break }   // keep `scanned` at the last durable point; retry next pass
                     logs += chunk
                     scanned = to
                 }
                 guard scanned > cursor else { continue }   // nothing durable read — transient
                 reachedAny = true
-                let landed = await things(from: logs, chain: chain, owner: address, existing: existing)
+                let landed = await IngestSupport.$torIsolation.withValue(address.lowercased()) {
+                    await things(from: logs, chain: chain, owner: address, existing: existing)
+                }
                 if !landed.isEmpty {
                     for thing in landed {
                         context.insert(thing)

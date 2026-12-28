@@ -810,6 +810,9 @@ enum SafeCalldata: Equatable {
         // Named, never read: what the target's code does is not in these
         // bytes, so the reading cannot be the whole story.
         case .delegateCall: return false
+        // Its words are true and leave something out: a call inside it nobody
+        // described in full, or an order known only by its id.
+        case .described(let reading): return !reading.leavesOut
         default: return true
         }
     }

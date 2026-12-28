@@ -42,6 +42,8 @@ enum NameResolve {
     /// `.sol` ones: sent to the ENS resolver, which has no such TLD, answers
     /// nothing, and leaves the name looking like one nobody has taken.
     static func family(of raw: String) -> Family? {
+        // No service's name is one to pay when it is made to read as another.
+        guard !ENS.isDisguised(raw) else { return nil }
         if SNS.looksLikeName(raw) { return .sns }
         if let registry = WeiNames.registry(claiming: raw) { return .wei(registry) }
         if ZkMoneyWire.tag(raw) != nil { return .zkMoney }

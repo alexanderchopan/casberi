@@ -158,11 +158,15 @@ enum WorldAppDeFi {
         let addr = hexAddress.lowercased()
         guard WorldApp.addressWord(addr) != nil else { return nil }
         if let cached = usernameCache[addr] { return cached }
-        var result: WorldApp.Username?
-        if let found = WorldApp.username(fromJSON: await IngestSupport.getJSON(usernamesAPI + addr), for: addr),
-           let encoded = found.name.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
-           WorldApp.username(fromJSON: await IngestSupport.getJSON(usernamesAPI + encoded), for: addr) != nil {
-            result = found
+        // Both on the address's circuit: the second names only the username,
+        // where every one you check met at one exit.
+        let result = await IngestSupport.$torIsolation.withValue(addr) { () async -> WorldApp.Username? in
+            if let found = WorldApp.username(fromJSON: await IngestSupport.getJSON(usernamesAPI + addr), for: addr),
+               let encoded = found.name.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
+               WorldApp.username(fromJSON: await IngestSupport.getJSON(usernamesAPI + encoded), for: addr) != nil {
+                return found
+            }
+            return nil
         }
         usernameCache[addr] = result
         return result
@@ -192,7 +196,9 @@ enum WorldAppDeFi {
     static func holder(ofUsername typed: String) async -> UsernameLookup {
         guard let name = WorldApp.usernameQuery(typed),
               let encoded = name.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) else { return .notFound }
-        let (json, status) = await IngestSupport.getJSONStatus(usernamesAPI + encoded)
+        let (json, status) = await IngestSupport.$torIsolation.withValue("name:" + name.lowercased()) {
+            await IngestSupport.getJSONStatus(usernamesAPI + encoded)
+        }
         switch status {
         case 200:
             guard let holder = WorldApp.holder(fromJSON: json, forUsername: name) else { return .notFound }

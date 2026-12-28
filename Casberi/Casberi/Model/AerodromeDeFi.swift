@@ -134,7 +134,11 @@ enum AerodromeDeFi {
                     let idWord = word(idHex, 0)
                 else { continue }
                 let tokenId = WalletIngest.hexToInt("0x" + idWord)
-                guard tokenId > 0, let lock = await fetchLock(tokenId: tokenId, owner: address) else { continue }
+                // On the wallet's circuit: a read by lock id names only the
+                // contract, where every wallet's locks met at one exit.
+                guard tokenId > 0, let lock = await IngestSupport.$torIsolation.withValue(address.lowercased(), operation: {
+                    await fetchLock(tokenId: tokenId, owner: address)
+                }) else { continue }
                 book.locks.append(lock)
             }
         }

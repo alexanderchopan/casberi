@@ -317,7 +317,11 @@ enum PeerBridge {
         }
         for (i, item) in pending.enumerated() {
             guard let read = scans[i], read.scanned > item.cursor else { continue }   // nothing read — transient
-            let landed = await things(from: read.fills, wallet: item.address, existing: existing)
+            // On the wallet's circuit: a read by intent, deposit or block names
+            // only Peer's contracts, where every wallet's met at one exit.
+            let landed = await IngestSupport.$torIsolation.withValue(item.address.lowercased()) {
+                await things(from: read.fills, wallet: item.address, existing: existing)
+            }
             if !landed.isEmpty {
                 for thing in landed { context.insert(thing) }
                 SpotlightIndex.index(landed)
@@ -720,6 +724,8 @@ enum PeerBridge {
             guard let depositId = entry["depositId"] else { continue }   // malformed, drop
             let lastBlock = Int(entry["lastBlock"] ?? "") ?? (latest - 1)
             guard latest > lastBlock else { kept.append(entry); continue }
+            // The maker's circuit: a read by deposit names only Peer's contracts.
+            let circuit = wallet.lowercased()
 
             var from = lastBlock + 1
             let budget = maxRange * maxChunks
@@ -728,9 +734,9 @@ enum PeerBridge {
             var signalLogs: [[String: Any]] = []
             while scanned < latest {
                 let to = min(scanned + maxRange, latest)
-                guard let chunk = await fetchSignalsForDeposit(depositId: depositId,
-                                                               from: scanned + 1, to: to)
-                else { break }
+                guard let chunk = await IngestSupport.$torIsolation.withValue(circuit, operation: {
+                    await fetchSignalsForDeposit(depositId: depositId, from: scanned + 1, to: to)
+                }) else { break }
                 signalLogs += chunk
                 scanned = to
             }
@@ -758,16 +764,19 @@ enum PeerBridge {
 
             var fulfilled: [String: [String: Any]] = [:]   // intentHash → its IntentFulfilled log
             if !signals.isEmpty,
-               let fLogs = await fetchFulfilledBatch(
-                   intentHashes: signals.map(\.intentHash), from: from, to: scanned) {
+               let fLogs = await IngestSupport.$torIsolation.withValue(circuit, operation: {
+                   await fetchFulfilledBatch(intentHashes: signals.map(\.intentHash), from: from, to: scanned)
+               }) {
                 for log in fLogs {
                     guard let topics = log["topics"] as? [String], topics.count == 3 else { continue }
                     fulfilled[topics[1]] = log
                 }
             }
 
-            let landed = await sellThings(signals: signals, fulfilled: fulfilled,
-                                          wallet: wallet, depositId: depositId, existing: existing)
+            let landed = await IngestSupport.$torIsolation.withValue(circuit) {
+                await sellThings(signals: signals, fulfilled: fulfilled,
+                                 wallet: wallet, depositId: depositId, existing: existing)
+            }
             // A settling sale's row leaves once its outcome is known — the
             // sale landed, or the window closed. Positive
             // evidence, never an absence: only an intent this pass resolved.
@@ -804,8 +813,9 @@ enum PeerBridge {
                 continue
             }
             entry["lastBlock"] = String(scanned)
-            if let accepting = await depositAcceptingIntents(escrow: escrow, depositId: depositId),
-               !accepting {
+            if let accepting = await IngestSupport.$torIsolation.withValue(circuit, operation: {
+                await depositAcceptingIntents(escrow: escrow, depositId: depositId)
+            }), !accepting {
                 continue   // closed and nothing left pending — retire
             }
             kept.append(entry)

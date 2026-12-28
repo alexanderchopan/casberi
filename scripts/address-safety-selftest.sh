@@ -88,6 +88,19 @@ enum BitcoinAddress {
 }
 SWIFT
 
+# Two shipped rules, taken from their files as they are: a name made to read as
+# another, and a "sent" row to a look-alike.
+python3 - >> "$TMP" <<'PY' || { echo "✗ a rule this harness takes from its file changed shape"; exit 1; }
+import re
+ens=open("Casberi/Casberi/Model/ENS.swift").read()
+a=ens.index("    static func isDisguised(_ name"); b=ens.index("    /// Resolves an ENS name to its")
+print("extension ENS {\n"+ens[a:b]+"}")
+s=open("Casberi/Casberi/Model/WalletSafety.swift").read()
+def fn(head):
+    i=s.index(head); return s[i:s.index("\n    }\n",i)+7]
+print("enum WalletSafety {\n"+fn("    private static func isFuzzyMatch(")+fn("    static func isSentToLookalike(")+"}")
+PY
+
 cat "$KECCAK" >> "$TMP"
 cat "$SRC" >> "$TMP"
 
@@ -237,6 +250,32 @@ expect("another address's short form is not",
        WalletStore.isAutoName("...AWWM", for: real) ? "yes" : "no", "no")
 expect("empty is not an auto-name",
        WalletStore.isAutoName("", for: real) ? "yes" : "no", "no")
+
+print("Names made to read as another:")
+for n in ["vitalik.eth", "Vitalik.eth", "münchen.eth", "❤️.eth", "👨\u{200D}👩\u{200D}👧.eth", "1\u{FE0F}\u{20E3}.eth", "🏴\u{E0067}\u{E0062}\u{E007F}.eth",
+          "россия.eth", "κόσμος.eth", "日本.eth", "ㅋㅋㅋ.eth", "สวัสดีคำ.eth", "नमस्ते.eth", "app.casberi.gwei"] {
+    expect("\(n) is a name", ENS.isDisguised(n) ? "disguised" : "a name", "a name")
+}
+for (n, why) in [("v\u{456}talik.eth", "a Cyrillic letter among Latin"), ("\u{440}\u{430}\u{443}.eth", "wholly Cyrillic, drawn as Latin"),
+                 ("\u{3BF}\u{3BD}\u{3BF}.eth", "wholly Greek, drawn as Latin"), ("vit\u{AD}alik.eth", "a soft hyphen"),
+                 ("vitalik\u{2064}.gwei", "an invisible plus"), ("vit\u{200D}alik.eth", "a joiner outside an emoji"),
+                 ("vit\u{3164}.eth", "a blank Hangul filler"), ("vitalik\u{E0067}.eth", "a tag outside a flag"),
+                 ("v\u{131}talik.eth", "a dotless i"), ("\u{261}as.eth", "a phonetic g"), ("\u{FF56}italik.eth", "a full-width v"),
+                 ("1\u{FE0F}2.eth", "an emoji style on a figure"), ("x\u{202E}y.eth", "a direction change")] {
+    expect("refused: \(why)", ENS.isDisguised(n) ? "disguised" : "a name", "disguised")
+}
+
+print("Sent rows to a look-alike:")
+let paid = "0xd8da6bf26964af9d7eed9e03e53415d37aa96045", twin = "0xd8da000000000000000000000000000000006045"
+func sentTo(_ to: String, _ known: Set<String>, _ yours: Bool?) -> String {
+    WalletSafety.isSentToLookalike(to, knownGood: known, sentByWallet: yours) ? "flagged" : "kept"
+}
+expect("a claimed send to one is flagged", sentTo(twin, [paid], false), "flagged")
+expect("one nobody could read is flagged", sentTo(twin, [paid], nil), "flagged")
+expect("one that was yours is kept", sentTo(twin, [paid], true), "kept")
+expect("a fake row does not vouch for itself", sentTo(twin, [paid, twin], false), "flagged")
+expect("the real address is kept while unread", sentTo(paid, [paid, twin], nil), "kept")
+expect("an address like no other is kept", sentTo(paid, [paid], false), "kept")
 
 if failures == 0 { print("\n✓ address safety: all checks passed") }
 else { print("\n✗ address safety: \(failures) failed"); exit(1) }

@@ -218,9 +218,10 @@ enum PrivateOnEthereum {
     /// other flow can open another account between the proof and the relay.
     /// `gasQuote`: this send is another move's gas, and this is the relayer's
     /// fee (in wei) that move was priced on (`RelayFeeRule.holdsGas`).
+    /// `feeShown`: the fee on the page, in the token's base units.
     static func send(token: String, amount: String, to: String, balanceToBalance: Bool = false,
                      reason: String = String(localized: "Send from Privacy Pools"),
-                     gasQuote: String? = nil,
+                     gasQuote: String? = nil, feeShown: String? = nil,
                      announce: Bool = false,
                      upTo: Bool = false,
                      parts: Int = 1,
@@ -237,14 +238,14 @@ enum PrivateOnEthereum {
         let started = Int(Date().timeIntervalSince1970)
         guard announce else {
             let tx = try await relayedSend(account: account, token: token, hex: hex, to: to,
-                                           balanceToBalance: balanceToBalance, reason: reason, gasQuote: gasQuote, amount: amount, upTo: upTo, parts: parts, recount: recount, step: step)
+                                           balanceToBalance: balanceToBalance, reason: reason, gasQuote: gasQuote, feeShown: feeShown, amount: amount, upTo: upTo, parts: parts, recount: recount, step: step)
             settle(account: account, to: to, tx: tx, reverted: reverted)
             return tx
         }
         let handed = Handed()
         do {
             let tx = try await relayedSend(account: account, token: token, hex: hex, to: to,
-                                           balanceToBalance: balanceToBalance, reason: reason, gasQuote: gasQuote, amount: amount, upTo: upTo, parts: parts, recount: recount) { s in
+                                           balanceToBalance: balanceToBalance, reason: reason, gasQuote: gasQuote, feeShown: feeShown, amount: amount, upTo: upTo, parts: parts, recount: recount) { s in
                 if case .sending = s { await handed.mark() }
                 await step?(s)
             }
@@ -387,8 +388,13 @@ enum PrivateOnEthereum {
     /// An amount of base units, as a Double: for bounds, never for sums.
     static func units(_ amount: String) -> Double { RelayFeeRule.units(amount) }
 
+    /// A fee the send is not made at: too high, or not the one that was signed.
+    private static var feeRefused: YourAccountChain.Failure {
+        .init(message: String(localized: "Relayer fee far above quote. Nothing sent. Try later."))
+    }
+
     private static func relayedSend(account: String, token: String, hex: String, to: String,
-                                    balanceToBalance: Bool, reason: String, gasQuote: String? = nil, amount: String, upTo: Bool, parts: Int = 1, recount: (@MainActor () -> Int)? = nil,
+                                    balanceToBalance: Bool, reason: String, gasQuote: String? = nil, feeShown: String? = nil, amount: String, upTo: Bool, parts: Int = 1, recount: (@MainActor () -> Int)? = nil,
                                     step: (@Sendable (SendStep) async -> Void)?) async throws -> String {
         // Read before anything is asked for: no price from the node, no send.
         let maxFee = try await gasQuote == nil ? 0 : Double(PrivateRPC.fees(network).maxFee)
@@ -431,24 +437,36 @@ enum PrivateOnEthereum {
             while true {
                 tries += 1
                 await step?(.proving)
-                let spend = balanceToBalance ? try await engine.prepareTransfer(tokenId: token, amount: hex, to: to)
-                    : try await engine.prepareWithdraw(tokenId: token, amount: hex, to: to, upTo: upTo, oneNote: oneNote)
+                let spend: PrivacyEngineWire.PreparedSpend
+                do {
+                    spend = balanceToBalance ? try await engine.prepareTransfer(tokenId: token, amount: hex, to: to)
+                        : try await engine.prepareWithdraw(tokenId: token, amount: hex, to: to, upTo: upTo, oneNote: oneNote)
+                } catch let f as PrivacyEngineWire.Failure where f.name == "FeeNotAsQuoted" {
+                    // The relayer signed another fee than it named (`heldQuote`).
+                    privateLog("privateEthereum| fee not as quoted | %@", f.message)
+                    throw feeRefused
+                }
                 // The relayer's fee, held (security review 2026-12-18): never
                 // half of what is sent, and a quote asked again after a
                 // "stale" answer never above half again the first one. A
                 // relayer that baits with a stale fee gets nothing.
                 // A quote with no fee is refused, not waved through (Fable
                 // review 2026-12-19): the relayer would set its own.
-                guard let fee = spend.fee?.feeAmount.map(Self.units) else {
-                    throw YourAccountChain.Failure(message: String(localized: "Relayer fee far above quote. Nothing sent. Try later."))
-                }
+                guard let fee = spend.fee?.feeAmount.map(Self.units) else { throw feeRefused }
                 let first = firstFee ?? fee
                 firstFee = first
                 guard let pool = network.yieldPool(for: token),
                       gasLeg.map({ RelayFeeRule.holdsGas(fee: fee, first: first, quoted: $0.quoted, maxFee: $0.maxFee) })
-                        ?? RelayFeeRule.holds(fee: fee, first: first, amount: Self.units(hex),
+                        ?? RelayFeeRule.holds(fee: fee, first: first, amount: Self.units(hex), shown: feeShown.map(Self.units),
                                               tokenDecimals: pool.underlyingDecimals, shareDecimals: pool.shareDecimals) else {
-                    throw YourAccountChain.Failure(message: String(localized: "Relayer fee far above quote. Nothing sent. Try later."))
+                    throw feeRefused
+                }
+                // And what is paid out is what was asked for: the fee comes on
+                // top. Max sends what its notes leave after it, and a transfer
+                // inside the pool pays nothing out.
+                guard balanceToBalance || upTo
+                        || spend.fee?.quotedUnderlyingOut.map({ RelayFeeRule.pays(out: Self.units($0), amount: Self.units(hex)) }) == true else {
+                    throw feeRefused
                 }
                 do {
                     await step?(.sending)

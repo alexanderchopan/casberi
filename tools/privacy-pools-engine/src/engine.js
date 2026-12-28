@@ -256,6 +256,22 @@ function inputsFor(tokenId, amount) {
   return picked;
 }
 
+// **THE FEE NAMED IS THE FEE SIGNED.** A withdrawal's quote says its fee and
+// its release twice: beside the signed terms, and inside them, which is what
+// the relayer is paid by. On this route the SDK compares only the release, and
+// with the relayer's own figure. So each quote is held here as the SDK's
+// ordinary withdrawal holds one (`assertAmountSentMatchesAmountPlusFee`): the
+// same figures in both places, and the release exactly the shares `asked` for
+// and the fee. All of it is whole shares, so an honest quote matches to the last.
+function heldQuote(quote, asked) {
+  const signed = quote.feeCommitment;
+  const fee = BigInt(signed.feeAmount), release = BigInt(signed.amountSent);
+  if (fee !== BigInt(quote.feeAmount) || release !== BigInt(quote.amountSent) || release !== asked + fee) {
+    throw Object.assign(new Error(`the relayer named a fee of ${quote.feeAmount} out of ${quote.amountSent} and signed ${fee} out of ${release}, for ${asked} shares`), { name: 'FeeNotAsQuoted' });
+  }
+  return quote;
+}
+
 // A withdrawal from the yield pool, relayed: `amount` is what the
 // recipient should get in the token (ETH or USDC, base units). It is turned
 // into shares at today's rate, the relayer quotes its fee in shares and signs
@@ -273,10 +289,10 @@ async function prepareYieldWithdraw({ tokenId, amount, recipient, upTo = false, 
   // never a wei short of what the sentence said.
   let shares = (await y.deposit.sharesForUnderlying(BigInt(amount))) + 1n;
   const relayer = relayerInfo('withdraw');
-  const ask = (s, c) => account.relayer.getWithdrawalQuote(relayer, {
+  const ask = async (s, c) => heldQuote(await account.relayer.getWithdrawalQuote(relayer, {
     asset: pool.share, commit: true, recipient: getAddress(recipient.toLowerCase()), extraGas: false, amount: hex(s),
     inputs: c.inputs, outputs: c.outputs,
-  });
+  }), s);
   // **MAX IS EVERY NOTE, IN ONE SEND (2026-11-28, 0xBow pricing by note
   // count).** `upTo`: the largest MAX_INPUTS notes not yet relayed, spent in
   // one proof, the release shrunk by exactly what the quote puts it over
@@ -323,7 +339,8 @@ async function prepareYieldWithdraw({ tokenId, amount, recipient, upTo = false, 
   });
   return {
     handle: keep({ kind: 'yieldWithdraw', relayer, result: r, inputs }),
-    fee: { feeAmount: hex(BigInt(quote.feeAmount)), amountSent: hex(amountSent), amountReceived: hex(BigInt(quote.amountReceived)),
+    // The signed fee: it is the one paid.
+    fee: { feeAmount: hex(BigInt(quote.feeCommitment.feeAmount)), amountSent: hex(amountSent), amountReceived: hex(BigInt(quote.amountReceived)),
       gasPrice: hex(BigInt(quote.gasPrice)), txCost: hex(BigInt(quote.txCost)), minUnderlyingOut: hex(r.minUnderlyingOut),
       quotedUnderlyingOut: hex(r.quotedUnderlyingOut) },
     ms: Math.round(now() - t),

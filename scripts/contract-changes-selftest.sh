@@ -156,3 +156,22 @@ grep -q 'ContractChangesWatch.shared.risks' Casberi/Casberi/Screens/FeedScreen+K
 grep -q 'ContractChangesWatch.shared.sync' Casberi/Casberi/Model/WalletIngest.swift || { echo "✗ the wallet pass no longer reads contract changes"; exit 1; }
 grep -q 'YourAccountChain.rpc' Casberi/Casberi/Model/ContractChangesWatch.swift || { echo "✗ contract changes left the account's nodes"; exit 1; }
 ! grep -q 'IngestSupport\.\(get\|post\)' Casberi/Casberi/Model/ContractChangesWatch.swift || { echo "✗ contract changes read a host of their own"; exit 1; }
+# One log read must never be the list of where your money is: the fixed
+# contracts are always all named, and a vault is asked about by itself.
+WATCH=Casberi/Casberi/Model/ContractChangesWatch.swift
+grep -qF 'let everyone = fixed(net.chainId), mine = Set(contracts.flatMap(\.reads))' "$WATCH" \
+  && grep -qF 'for vault in mine.subtracting(everyone).sorted() { asks.append((addresses: [vault], circuit: holders[vault])) }' "$WATCH" \
+  && grep -qF '"address": ask.addresses,' "$WATCH" \
+  || { echo "✗ a log read names only the contracts holding your money"; exit 1; }
+python3 - "$WATCH" <<'PY' || exit 1
+import re, sys
+src = open(sys.argv[1]).read()
+def body(name):
+    m = re.search(r'\n    static func %s\(.*?\n    \}\n' % name, src, re.S)
+    if not m: print(f"✗ ContractChangesWatch.{name} is gone"); sys.exit(1)
+    return m.group(0)
+fixed, holding = body("fixed"), body("holding")
+for name in re.findall(r'(?:PrivacyPoolsBridge|FreshTx)\.\w+', holding) + ["ollaTimelock", "aaveConfigurator", "YourAccountAcross.spoke", "AaveLend.markets"]:
+    if name not in fixed:
+        print(f"✗ {name} may hold your money and is not in the list every phone asks about"); sys.exit(1)
+PY

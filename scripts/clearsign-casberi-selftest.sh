@@ -96,6 +96,10 @@ check(line(exactOutV2, "Pay at most") == ["0.015354759544905336 ETH"] && line(ex
 let multi = read("zRouter.multicall")
 check(multi?.intent == "Several zFi steps" && line(multi, "Step").count == 2, "a batch reads each step")
 check(!(multi?.lines.contains { $0.value.contains("Swap 0 ") } ?? true), "a step spending the whole balance never says \"Swap 0\"")
+// Each step is one line and the recipient is not on it: true words, not all
+// of them. The same swap on its own draws its recipient.
+check(multi?.leavesOut == true, "…and does not count as read: a step's recipient is not drawn")
+check(v4?.leavesOut == false && exactOut?.leavesOut == false, "…where one swap, its recipient on its lines, does")
 check(read("zRouter.swapV4", chain: 137) == nil, "no descriptor on a chain zRouter is not listed for")
 
 print("zFi boards")
@@ -138,6 +142,10 @@ check(line(cow, "Order owner") == [owner], "…its owner read off bytes 32–52 
 check(line(cow, "Valid until") == ["2026-05-10 03:48:16Z"], "…valid until its last four bytes")
 check(line(ClearSign.describe(chainId: 1, to: settlement, data: preSign(uid, signed: false), style: style, registry: reg), "Approval")
       == ["Withdraw approval"], "signed false withdraws it")
+// The id names an order; its token, amount and payee are not in these bytes.
+check(cow?.leavesOut == true, "a pre-signature known only by its id does not count as read")
+check(ClearSign.describe(chainId: 1, to: settlement, data: preSign(uid, signed: false), style: style, registry: reg)?.leavesOut == false,
+      "…and withdrawing one, which signs nothing, does")
 // An order id that is not 56 bytes is not refused here (the renderer clamps a
 // slice); GPv2Settlement reverts on it (`extractOrderUidParams`), so it cannot
 // execute. Pinned deliberately.

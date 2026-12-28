@@ -78,7 +78,8 @@ wiring "$B" || exit 1
 # How a tracked transaction closes. One that ran and failed is never said to
 # have gone through, and one is called replaced only once the rival is seen.
 closing() {
-  grep -qF 'if executed, (tx["isSuccessful"] as? Bool) == false {' "$1" \
+  { grep -qF 'let failed = executed && (tx["isSuccessful"] as? Bool) == false' "$1" \
+      && grep -qF 'thing.tags.append(failed ? "Failed" : executed ? "Executed" : "Replaced")' "$1"; } \
     || { echo "✗ a Safe transaction that failed on-chain is closed as one that went through"; return 1; }
   grep -qF 'guard root["isSuccessful"] is Bool else { continue }' "$1" \
     || { echo "✗ an executed transaction is closed before the gateway says whether it failed"; return 1; }
@@ -416,7 +417,8 @@ if [[ "${1:-}" == "--self-test" ]]; then
 
   # The two closings, each undone.
   M3="$TMP/mut-failed.swift"
-  sed 's/if executed, (tx\["isSuccessful"\] as? Bool) == false {/if false {/' "$B" > "$M3"
+  sed 's/let failed = executed \&\& (tx\["isSuccessful"\] as? Bool) == false/let failed = false/' "$B" > "$M3"
+  cmp -s "$B" "$M3" && { echo "✗ the break for a failed Safe transaction changed nothing"; exit 1; }
   expect_caught "a failed Safe transaction closed as one that went through" closing "$M3"
   M4="$TMP/mut-rival.swift"
   sed 's/SafeGatewayShape.rivalExecuted(/Optional.some(/' "$B" > "$M4"

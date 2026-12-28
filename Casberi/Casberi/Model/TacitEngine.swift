@@ -236,8 +236,10 @@ final class TacitEngine: NSObject {
         try await call(.farmRelease, Wire.FarmAsk(lpAsset: lpAsset), as: Wire.FarmReleased.self)
     }
 
-    func farmTakeOut(lpAsset: String) async throws -> Wire.FarmTakenOut {
-        try await call(.farmTakeOut, Wire.FarmAsk(lpAsset: lpAsset), as: Wire.FarmTakenOut.self)
+    /// `shares`: what the release just let go, waited for. `fee`: the relay's
+    /// fee you were shown, the most it takes.
+    func farmTakeOut(lpAsset: String, shares: String?, fee: String?) async throws -> Wire.FarmTakenOut {
+        try await call(.farmTakeOut, Wire.FarmAsk(lpAsset: lpAsset, shares: shares, fee: fee), as: Wire.FarmTakenOut.self)
     }
 
     /// ETH into a farm (2026-12-08), Tacit's own zap: quote, then start
@@ -291,17 +293,19 @@ final class TacitEngine: NSObject {
 
     // MARK: - Making TAC private
 
-    private func shieldAsk(_ units: UInt64) -> Wire.ShieldAsk {
+    private func shieldAsk(_ units: UInt64, fee: String? = nil) -> Wire.ShieldAsk {
         Wire.ShieldAsk(rpcUrl: TacitNetwork.ethereum.yours.rpcUrl, blocks: TacitChain.blocks, leader: TacitChain.leader,
-                       units: "0x" + String(units, radix: 16))
+                       units: "0x" + String(units, radix: 16), fee: fee)
     }
 
     func shieldQuote(units: UInt64) async throws -> Wire.ShieldQuote {
         try await call(.shieldQuote, shieldAsk(units), as: Wire.ShieldQuote.self)
     }
 
-    func shieldProve(units: UInt64) async throws -> Wire.ShieldProved {
-        try await call(.shieldProve, shieldAsk(units), as: Wire.ShieldProved.self)
+    /// `fee`: the leader's fee you were shown. The proof is refused ("FeeRose")
+    /// once the leader asks more than it and a fifth; as `outProve`'s, `payProve`'s.
+    func shieldProve(units: UInt64, fee: String) async throws -> Wire.ShieldProved {
+        try await call(.shieldProve, shieldAsk(units, fee: fee), as: Wire.ShieldProved.self)
     }
 
     func shieldHand(_ permit: Wire.ShieldHand) async throws -> Wire.ShieldHanded {
@@ -314,17 +318,17 @@ final class TacitEngine: NSObject {
 
     // MARK: Back to public
 
-    private func outAsk(to: String, units: UInt64) -> Wire.OutAsk {
+    private func outAsk(to: String, units: UInt64, fee: String? = nil) -> Wire.OutAsk {
         Wire.OutAsk(rpcUrl: TacitNetwork.ethereum.yours.rpcUrl, blocks: TacitChain.blocks, leader: TacitChain.leader,
-                    to: to, units: "0x" + String(units, radix: 16))
+                    to: to, units: "0x" + String(units, radix: 16), fee: fee)
     }
 
     func outQuote(units: UInt64) async throws -> Wire.OutQuote {
         try await call(.outQuote, outAsk(to: "", units: units), as: Wire.OutQuote.self)
     }
 
-    func outProve(to: String, units: UInt64) async throws -> Wire.OutProved {
-        try await call(.outProve, outAsk(to: to, units: units), as: Wire.OutProved.self)
+    func outProve(to: String, units: UInt64, fee: String) async throws -> Wire.OutProved {
+        try await call(.outProve, outAsk(to: to, units: units, fee: fee), as: Wire.OutProved.self)
     }
 
     /// Answers once the leader has queued it: its id, as a shield's.
@@ -338,8 +342,8 @@ final class TacitEngine: NSObject {
         try await call(.payQuote, outAsk(to: "", units: units), as: Wire.OutQuote.self)
     }
 
-    func payProve(to: String, units: UInt64) async throws -> Wire.OutProved {
-        try await call(.payProve, outAsk(to: to, units: units), as: Wire.OutProved.self)
+    func payProve(to: String, units: UInt64, fee: String) async throws -> Wire.OutProved {
+        try await call(.payProve, outAsk(to: to, units: units, fee: fee), as: Wire.OutProved.self)
     }
 
     /// Throws when `to` names no Tacit account the chain can pay.
@@ -828,12 +832,14 @@ private final class TacitEngineNet: NSObject, WKScriptMessageHandlerWithReply {
             // build's log: where a slow Make private spends its wait.
             let began = Date()
             let host = url.host ?? "?"
-            guard let (data, http) = await Self.send(request) else {
+            let route = Self.route(request)
+            guard let (data, http) = await IngestSupport.$torIsolation.withValue(route ?? IngestSupport.torIsolation, operation: { await Self.send(request) }) else {
                 TacitTiming.log.log("tacitEngine| net | \(host, privacy: .public) | no answer after \(Self.seconds(since: began), privacy: .public) s")
                 replyHandler(nil, "no answer from \(host)")
                 return
             }
             TacitTiming.log.log("tacitEngine| net | \(host, privacy: .public) | \(http.statusCode, privacy: .public) | \(data.count, privacy: .public) bytes | \(Self.seconds(since: began), privacy: .public) s")
+            if let route { Self.keep(route, for: request, answered: data) }
             var headers: [String: String] = [:]
             for (key, value) in http.allHeaderFields {
                 if let key = key as? String, let value = value as? String { headers[key] = value }
@@ -845,6 +851,31 @@ private final class TacitEngineNet: NSObject, WKScriptMessageHandlerWithReply {
 
     private static func seconds(since began: Date) -> String {
         String(format: "%.1f", Date().timeIntervalSince(began))
+    }
+
+    /// The route each private send went over, by the number its receipts are
+    /// asked with (`TacitRoute`).
+    @MainActor private static var sendRoutes: [String: String] = [:]
+
+    /// The Tor route a request keeps to itself; nil for its host's own. A send
+    /// is named by what it carries, so the same one handed again keeps its
+    /// route, and a receipt asked after a restart keeps one of its own.
+    @MainActor
+    private static func route(_ request: URLRequest) -> String? {
+        guard let url = request.url else { return nil }
+        switch TacitRoute.of(url, method: request.httpMethod ?? "GET") {
+        case .address(let which): return "tacit-address:" + which
+        case .spend: return "tacit-send:" + Keccak256.hexString(Array(Keccak256.hash(Array(request.httpBody ?? Data()))))
+        case .receipt(let id): return sendRoutes[id] ?? "tacit-receipt:" + id
+        case nil: return nil
+        }
+    }
+
+    @MainActor
+    private static func keep(_ route: String, for request: URLRequest, answered data: Data) {
+        guard let url = request.url, TacitRoute.of(url, method: request.httpMethod ?? "GET") == .spend,
+              let id = (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["id"] as? String else { return }
+        sendRoutes[TacitRoute.id(id)] = route
     }
 
     /// One request through the funnel; a free node's 429 is waited out, a few

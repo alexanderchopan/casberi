@@ -3,13 +3,20 @@ import Observation
 
 /// Reads `ContractChanges` off chain and keeps what it found for Risks.
 ///
-/// **ONLY WHERE YOUR MONEY IS.** The contracts read are the ones holding
+/// **ONLY WHERE YOUR MONEY IS.** The contracts kept are the ones holding
 /// this person's money at the pass: Aave's Pool on a network you lend on,
 /// Olla's vault while it stakes for you, the Privacy Pools Entrypoints while
 /// Privacy Pools holds money, Railgun's proxy while Railgun does, Across's
 /// SpokePool while a crossing of yours is under way, and the Morpho vaults
 /// your wallets hold. Nothing held, nothing read. A row shows only while its
 /// contract still holds your money (the held set kept at the last pass).
+///
+/// **THE SAME QUESTION FROM EVERYONE.** One log read naming just those was
+/// the list of where this person's money is, private places beside public.
+/// So a network's read always names every contract this app can hold money in
+/// there (`fixed`), and what is held is sorted out on the phone. A Morpho
+/// vault, which only its holder asks about, is asked apart, on the circuit
+/// of the wallet that holds it.
 ///
 /// **THE ACCOUNT'S OWN NODES, OVER TOR.** Every read rides
 /// `YourAccountChain.rpc`, the account's public nodes through the one
@@ -62,6 +69,18 @@ final class ContractChangesWatch {
         1: "0x64b761d848206f447fe2dd461b0c635ec39ebb27",
         8453: "0x5731a04b1e775f0fdd454bf70f3335886e9a96be",
     ]
+
+    /// Every contract of `chainId` this app can hold money in, held or not:
+    /// what a log read there names, the same on every phone.
+    static func fixed(_ chainId: Int) -> [String] {
+        var out = AaveLend.markets.filter { $0.chainId == chainId }.map { $0.pool.lowercased() }
+        out += [aaveConfigurator[chainId], YourAccountAcross.spoke(chainId)].compactMap { $0?.lowercased() }
+        if chainId == 1 {
+            out += [ollaTimelock, PrivacyPoolsBridge.entrypoint.lowercased(), PrivacyPoolsBridge.v2Entrypoint.lowercased(),
+                    FreshTx.railgunProxy.lowercased()]
+        }
+        return Array(Set(out)).sorted()
+    }
 
     /// The contracts holding your money now. `morphoVaults` are the vaults
     /// your wallets hold (network id, vault address, its name).
@@ -124,7 +143,8 @@ final class ContractChangesWatch {
     private var running = false
 
     /// One pass: what holds your money, then each network's new logs.
-    func sync(morphoVaults: [(network: String, address: String, name: String)] = []) async {
+    /// `holders`: each Morpho vault's wallet, by the vault's address.
+    func sync(morphoVaults: [(network: String, address: String, name: String)] = [], holders: [String: String] = [:]) async {
         guard !running, !DemoMode.isActive else { return }
         #if DEBUG
         // The sample's rows stand until relaunched without it.
@@ -138,7 +158,7 @@ final class ContractChangesWatch {
         for chainId in Set(contracts.map(\.chainId)).sorted() {
             guard let net = YourAccountOp.networks.first(where: { $0.chainId == chainId }) else { continue }
             let here = contracts.filter { $0.chainId == chainId }
-            let found = await Self.read(net, here)
+            let found = await Self.read(net, here, holders: holders)
             if !found.isEmpty {
                 rows = ContractChanges.merge(rows, found)
                 save()
@@ -147,7 +167,8 @@ final class ContractChangesWatch {
         }
     }
 
-    private static func read(_ net: YourAccountOp.Network, _ contracts: [ContractChanges.Contract]) async -> [ContractChanges.Change] {
+    private static func read(_ net: YourAccountOp.Network, _ contracts: [ContractChanges.Contract],
+                             holders: [String: String]) async -> [ContractChanges.Change] {
         guard let latestHex = try? await YourAccountChain.rpc(net, "eth_blockNumber", [], verify: false) as? String,
               let latest = ContractChanges.int(latestHex) else { return [] }
         let key = cursorKey(net.chainId)
@@ -159,21 +180,26 @@ final class ContractChangesWatch {
         let step = range(net.chainId)
         var from = cursor + 1
         if latest - from >= step * maxChunks { from = latest - step * maxChunks + 1 }   // hole accepted
-        let addresses = Array(Set(contracts.flatMap(\.reads))).sorted()
+        let everyone = fixed(net.chainId), mine = Set(contracts.flatMap(\.reads))
+        var asks: [(addresses: [String], circuit: String?)] = stride(from: 0, to: everyone.count, by: 10).map {
+            (addresses: Array(everyone[$0..<min($0 + 10, everyone.count)]), circuit: nil)
+        }
+        for vault in mine.subtracting(everyone).sorted() { asks.append((addresses: [vault], circuit: holders[vault])) }
         var logs: [[String: Any]] = []
         var scanned = from - 1
         while scanned < latest {
             let to = min(scanned + step, latest)
             var chunk: [[String: Any]] = []
             var ok = true
-            for start in stride(from: 0, to: addresses.count, by: 10) {
+            for ask in asks {
                 let params: [String: Any] = [
-                    "address": Array(addresses[start..<min(start + 10, addresses.count)]),
+                    "address": ask.addresses,
                     "fromBlock": "0x" + String(scanned + 1, radix: 16), "toBlock": "0x" + String(to, radix: 16),
                     "topics": [ContractChanges.topics],
                 ]
-                guard let got = try? await YourAccountChain.rpc(net, "eth_getLogs", [params], verify: false) as? [[String: Any]]
-                else { ok = false; break }
+                guard let got = try? await IngestSupport.$torIsolation.withValue(ask.circuit, operation: {
+                    try await YourAccountChain.rpc(net, "eth_getLogs", [params], verify: false)
+                }) as? [[String: Any]] else { ok = false; break }
                 chunk += got
             }
             guard ok else { break }
@@ -182,10 +208,16 @@ final class ContractChangesWatch {
         }
         if scanned >= from { UserDefaults.standard.set(scanned, forKey: key) }
         guard !logs.isEmpty else { return [] }
-        // Date the blocks whose logs carry no time of their own.
+        // Date the blocks whose logs carry no time of their own: every one,
+        // so the blocks asked for do not say which contract is yours, and
+        // yours first, so the others cannot crowd them out.
         var times: [Int: Date] = [:]
-        let undated = Set(logs.filter { $0["blockTimestamp"] == nil }.compactMap { ($0["blockNumber"] as? String).flatMap(ContractChanges.int) })
-        for block in undated.sorted().prefix(20) {
+        func undated(_ held: Bool) -> [Int] {
+            Set(logs.filter { $0["blockTimestamp"] == nil && mine.contains(($0["address"] as? String)?.lowercased() ?? "") == held }
+                .compactMap { ($0["blockNumber"] as? String).flatMap(ContractChanges.int) }).sorted()
+        }
+        let ours = undated(true)
+        for block in (ours + undated(false).filter { !ours.contains($0) }).prefix(20).sorted() {
             if let b = try? await YourAccountChain.rpc(net, "eth_getBlockByNumber", ["0x" + String(block, radix: 16), false],
                                                       verify: false) as? [String: Any],
                let t = (b["timestamp"] as? String).flatMap(ContractChanges.int) {

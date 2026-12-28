@@ -6,8 +6,10 @@
 # the calldata itself (ERC-20 approve and increaseAllowance, Permit2,
 # setApprovalForAll) with every selector pinned to its signature, and the
 # three EIP-712 hashes, the digest pinned to the encoder Safe's own
-# getTransactionHash is checked against; then the wiring: an unconfirmed
-# pairing is held, never approved on arrival.
+# getTransactionHash is checked against; a Snapshot vote (`SafeStatement`) is
+# named only when the signature covers every word it shows; then the wiring: an
+# unconfirmed pairing is held, never approved on arrival, and a lone call whose
+# words leave something out says so.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -17,7 +19,9 @@ KECCAK="Casberi/Casberi/Model/Keccak256.swift"
 CLEARSIGN="Casberi/Casberi/Model/ClearSign.swift"
 PEER="Casberi/Casberi/Model/SafePeer.swift"
 BLOCK="Casberi/Casberi/Screens/SafeQueueCard.swift"
-for f in "$CHECKS" "$TX" "$KECCAK" "$CLEARSIGN" "$PEER" "$BLOCK"; do [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }; done
+STATEMENT="Casberi/Casberi/Model/SafeStatement.swift"
+TYPED="Casberi/Casberi/Model/SafeTypedData.swift"
+for f in "$CHECKS" "$TX" "$KECCAK" "$CLEARSIGN" "$PEER" "$BLOCK" "$STATEMENT" "$TYPED"; do [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }; done
 
 TMP=$(mktemp -d /tmp/safe-sign-checks-selftest.XXXXXX)
 trap 'rm -rf "$TMP"' EXIT
@@ -76,10 +80,51 @@ check(h.digest == SafeTxEncoder.safeTxHash(chainId: 1, safe: safe, tx: tx), "the
 check(h.digest == Keccak256.hash([0x19, 0x01] + h.domain + h.message), "the digest is not keccak(0x1901 ‖ domain ‖ message)")
 check(C.hashes(chainId: 8453, safe: safe, tx: tx)!.domain != h.domain, "the domain hash ignores the chain")
 
+// A Snapshot vote's words are the ones the signature covers.
+typealias J = [String: Any]
+let named = [["name": "name", "type": "string"], ["name": "version", "type": "string"]]
+let voteFields = [["name": "from", "type": "address"], ["name": "space", "type": "string"], ["name": "timestamp", "type": "uint64"],
+                  ["name": "proposal", "type": "string"], ["name": "choice", "type": "uint32"], ["name": "reason", "type": "string"],
+                  ["name": "app", "type": "string"], ["name": "metadata", "type": "string"]]
+let voted: J = ["from": safe, "space": "ens.eth", "timestamp": 1_790_000_000, "proposal": "0xab", "choice": 1,
+                "reason": "because", "app": "snapshot", "metadata": "{}"]
+func ballot(domain: J = ["name": "snapshot", "version": "0.1.4"], domainTypes: [[String: String]]? = named,
+            fields: [[String: String]] = voteFields, more: J = [:], message: J = voted) -> J {
+    var types: J = more; types["Vote"] = fields
+    if let domainTypes { types["EIP712Domain"] = domainTypes }
+    return ["types": types, "primaryType": "Vote", "domain": domain, "message": message]
+}
+/// Named, not named, or nil where the envelope does not even hash.
+func names(_ m: J) -> Bool? { SafeStatement.read(message: m, safe: safe)?.statement.isNamed }
+func without(_ name: String) -> [[String: String]] { voteFields.filter { $0["name"] != name } }
+check(names(ballot()) == true, "Snapshot's own vote is no longer named")
+check(names(ballot(domainTypes: nil)) == true, "a vote whose domain declares no type, name and version alone, is no longer named")
+for field in ["space", "from", "proposal", "choice", "reason", "timestamp"] {
+    check(names(ballot(fields: without(field))) == false, "a vote's \(field), which nobody signs, was named")
+}
+check(names(ballot(domainTypes: [["name": "version", "type": "string"]])) == false, "a domain whose name nobody signs was named Snapshot's")
+let elsewhere: J = ["name": "snapshot", "version": "1", "chainId": 1, "verifyingContract": usdc]
+check(names(ballot(domain: elsewhere, domainTypes: named + [["name": "chainId", "type": "uint256"], ["name": "verifyingContract", "type": "address"]])) == false,
+      "a contract that calls itself snapshot was named Snapshot's")
+check(names(ballot(domain: elsewhere, domainTypes: nil)) == false, "…and with its domain's types left out")
+var ranked = voteFields; ranked[4]["type"] = "uint32[]"
+var several = voted; several["choice"] = [2, 1]
+check(names(ballot(fields: ranked, message: several)) == true, "a ranked choice is no longer named")
+var weighed = voteFields; weighed[4]["type"] = "string"
+var spread = voted; spread["choice"] = "{\"1\":3}"
+check(names(ballot(fields: weighed, message: spread)) == true, "a weighted choice, which Snapshot sends as text, is no longer named")
+// A struct for a choice hashes its declared keys and shows them all.
+var struck = voteFields; struck[4]["type"] = "Choice"
+var hidden = voted; hidden["choice"] = ["yes": 1, "no": 9]
+check(names(ballot(fields: struck, more: ["Choice": [["name": "no", "type": "uint32"]]], message: hidden)) == false,
+      "a key inside a choice that nobody signs was named")
+check(names(ballot(fields: struck, more: ["Choice": [["name": "no", "type": "uint32"], ["name": "yes", "type": "uint32"]]], message: hidden)) == true,
+      "a choice whose every key is signed is not named")
+
 print(bad == 0 ? "safe-sign-checks self-test: \(ran) checks ok" : "safe-sign-checks self-test: \(bad) of \(ran) failed")
 exit(bad == 0 ? 0 : 1)
 SWIFT
-xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -O -o "$TMP/t" "$CHECKS" "$TX" "$KECCAK" "$CLEARSIGN" "$TMP/main.swift" 2>"$TMP/err" \
+xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -O -o "$TMP/t" "$CHECKS" "$TX" "$KECCAK" "$CLEARSIGN" "$STATEMENT" "$TYPED" "$TMP/main.swift" 2>"$TMP/err" \
   || { cat "$TMP/err"; echo "✗ SafeSignChecks.swift does not compile with the Safe encoders alone"; exit 1; }
 "$TMP/t" || exit 1
 
@@ -88,4 +133,9 @@ awk '/private static func handle\(proposal: Session.Proposal, validation/,/^    
   || { echo "✗ an unconfirmed pairing is approved on arrival again"; exit 1; }
 grep -q 'let validation = verify.map' "$PEER" || { echo "✗ the proposal's VerifyContext is dropped again"; exit 1; }
 grep -q 'SafeSignDetails(chainId: ready.chainId' "$BLOCK" || { echo "✗ the sign block lost its unlimited line and Details"; exit 1; }
+# A lone call in its protocol's words, with something left out of them, is
+# counted unread in the words a batch uses.
+grep -A2 'guard case .described = ready.reading, !ready.reading.isFullyReadable else { return said }' "$BLOCK" \
+  | grep -q 'return said + " " + String(localized: "1 call unread. Check it in Safe before signing.")' \
+  || { echo "✗ a lone call whose words leave something out is drawn as if it were read"; exit 1; }
 true

@@ -109,7 +109,7 @@ enum YourAccountMessage {
         } catch {
             // What the account refused, for replaying it off the phone: the
             // hash and the signature are public, and this one is void.
-            NSLog("yourAccountMessage| refused | %@ | chain %d | hash %@ | sig %@", AztecEngine.words(error), net.chainId,
+            privateLog("yourAccountMessage| refused | %@ | chain %d | hash %@ | sig %@", AztecEngine.words(error), net.chainId,
                   hash.map { String(format: "%02x", $0) }.joined(), signature.map { String(format: "%02x", $0) }.joined())
             throw error
         }

@@ -17,6 +17,17 @@ extension YourAccountChain {
     /// markup was a tenth when measured.
     static let pimlicoMarkupCeiling: Decimal = 1.25
 
+    /// How far the rate Pimlico signs may sit above the one it quoted a moment
+    /// before: the price of ETH moves between the two asks (a few thousandths
+    /// of a percent either way when measured), and held to the quote exactly,
+    /// an honest send was refused whenever it rose.
+    static let pimlicoRateDrift: Decimal = 1.01
+
+    /// The most gas Pimlico may charge for its own last step. It asked 19,111
+    /// for USDC on Ethereum both times it was measured; its contract charges
+    /// whatever figure it signs, so one far past that is refused.
+    static let pimlicoPostOpCeiling: UInt64 = 100_000
+
     private static func chainHex(_ net: Network) -> String { "0x" + String(net.chainId, radix: 16) }
 
     private static func quantity(_ any: Any?) -> String? {
@@ -51,7 +62,7 @@ extension YourAccountChain {
               ours(quote["paymaster"]),
               let rate = quantity(quote["exchangeRate"]), rate != "0",
               let fair = quantity(quote["exchangeRateNativeToUsd"]),
-              let postOp = quantity(quote["postOpGas"]).flatMap({ UInt64($0) }),
+              let postOp = quantity(quote["postOpGas"]).flatMap({ UInt64($0) }), postOp <= pimlicoPostOpCeiling,
               let stub = await stubRead as? [String: Any], ours(stub["paymaster"]),
               let stubData = (stub["paymasterData"] as? String).flatMap(SafeABI.hexBytes),
               YourAccountGas.pimlicoTerms(stubData)?.token == contract.lowercased(),
@@ -131,10 +142,15 @@ extension YourAccountChain {
         if let v = quantity(signed["paymasterVerificationGasLimit"]).flatMap({ UInt64($0) }) { op.paymasterVerificationGasLimit = v }
         if let p = quantity(signed["paymasterPostOpGasLimit"]).flatMap({ UInt64($0) }) { op.paymasterPostOpGasLimit = p }
         // The rate it signed, not the one it quoted, is what it charges, and
-        // it may not sign above its quote.
+        // it may not sign above its quote but for the price moving meanwhile.
         guard let signedRate = Decimal(string: terms.rate), let quoted = Decimal(string: facts.price),
-              signedRate <= quoted else {
+              signedRate <= quoted * pimlicoRateDrift else {
             report("gas in USDC through Pimlico: it signed a rate above its quote")
+            return nil
+        }
+        // Nor may it sign more gas for its last step than it quoted.
+        guard terms.postOpGas <= facts.charge else {
+            report("gas in USDC through Pimlico: it signed \(terms.postOpGas) gas for its last step, above its quote of \(facts.charge)")
             return nil
         }
         guard let maxCost = op.maxCost,

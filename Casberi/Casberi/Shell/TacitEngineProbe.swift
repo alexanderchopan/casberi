@@ -137,7 +137,7 @@ enum TacitEngineProbe {
                         guard key != nil else { throw TacitEngineWire.Failure(name: "NotOpen", message: "open first") }
                         let t = Date()
                         let q = try await TacitEngine.shared.shieldQuote(units: 100_000_000)
-                        let p = try await TacitEngine.shared.shieldProve(units: 100_000_000)
+                        let p = try await TacitEngine.shared.shieldProve(units: 100_000_000, fee: q.fee)
                         log("prove", ms(t), "fee \(q.sweepFee) arrives \(q.arrives) · proved in \(p.proveMs) ms · inbox \(p.inbox) · value \(p.value) · index \(p.index)")
                     case "race":
                         // The phone's hang (2026-11-25): Make private asked
@@ -147,8 +147,8 @@ enum TacitEngineProbe {
                         let t = Date()
                         async let d = TacitEngine.shared.defi()
                         try await Task.sleep(for: .seconds(2))
-                        _ = try await TacitEngine.shared.shieldQuote(units: 100_000_000)
-                        let p = try await TacitEngine.shared.shieldProve(units: 100_000_000)
+                        let q = try await TacitEngine.shared.shieldQuote(units: 100_000_000)
+                        let p = try await TacitEngine.shared.shieldProve(units: 100_000_000, fee: q.fee)
                         let proved = ms(t)
                         let r = try await d
                         log("race", proved, "proved in \(p.proveMs) ms · index \(p.index) · defi \(r.ms) ms")

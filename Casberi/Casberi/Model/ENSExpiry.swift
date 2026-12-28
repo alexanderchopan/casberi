@@ -147,8 +147,12 @@ enum ENSExpiry {
     /// date is its v1 one here too — two parsers is how the
     /// wallet room and the ENS room start disagreeing about one name.
     private static func expiryDate(for name: String) async -> (Date, Bool)? {
+        // On the name's own circuit: the URL carries ENS's registrar, whose
+        // address put every name you hold on one.
         guard let url = ENSName.metadataURL(for: name),
-              let facts = ENSName.facts(name: name, json: await IngestSupport.getJSON(url)),
+              let facts = ENSName.facts(name: name, json: await IngestSupport.$torIsolation.withValue("name:" + name.lowercased(), operation: {
+                  await IngestSupport.getJSON(url)
+              })),
               let expiry = facts.expiry
         else { return nil }
         return (expiry, facts.migrated)

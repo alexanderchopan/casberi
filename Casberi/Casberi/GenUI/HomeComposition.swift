@@ -55,6 +55,7 @@ enum HomeComposition {
             "Not delivered",                              // Bitrefill
             "Delivered", "Module added",                  // Safe, 7579
             "Control changed",                            // Safe
+            "Executed", "Replaced",                       // Safe, what became of it
             "Across",                                     // a crossing's row
             "Peer",                                       // a send to a handle's row
             "Purchase", "Deposit",                        // SimpleFIN

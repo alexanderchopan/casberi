@@ -172,15 +172,15 @@ enum PeerSend {
     /// Cancel's calls (Fable review 2026-12-19): only `withdrawDeposit` of
     /// this deposit, after `pruneExpiredIntents` of it when buyers' holds
     /// expired, on Peer's escrow, no ETH. Selectors read off the deployed
-    /// code 2026-12-19.
+    /// code. Peer names a deposit by its escrow and its number
+    /// (`0x…_42`); one whose number does not read is not signed for.
     static func cancelIsOurs(_ calls: [(to: String, data: String, value: String)], depositId: String) -> Bool {
-        let id = (depositId.split(separator: ":").last.map(String.init) ?? depositId)
+        guard let wanted = depositId.split(whereSeparator: { "_:".contains($0) }).last.flatMap({ UInt64($0) }) else { return false }
         return !calls.isEmpty && calls.count <= 2 && calls.allSatisfy { call in
             let data = Array(call.data.lowercased())
             guard call.to.lowercased() == escrow, call.value == "0", data.count >= 10 + 64,
                   ["0x33289a46", "0x3abb7c06"].contains(String(data.prefix(10))) else { return false }
             let word = String(data[10..<74])
-            guard let wanted = UInt64(id) else { return true }
             return word.dropLast(16).allSatisfy({ $0 == "0" }) && UInt64(word.suffix(16), radix: 16) == wanted
         }
     }

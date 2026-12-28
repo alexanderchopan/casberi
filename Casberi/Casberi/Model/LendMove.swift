@@ -702,13 +702,15 @@ final class LendMove {
         // Handed over and not known to have ended: `PublicPending` asks until
         // the chain says, as it does for a send. A deposit counts in the basis
         // now, or landing late it would read as money earned; one that never
-        // lands comes back off (`noteBases`).
+        // lands comes back off (`noteBases`). A part taken back leaves the basis
+        // only once it lands (`tookBack`).
         func follow() {
             guard let id = followed.id else { return }
             if mode == .lend { moved(m, units: units, account: account) }
             PublicPending.shared.add(.init(id: id, chainId: net.chainId, account: account,
                                            nonceKey: SafeABI.hex(followed.nonceKey), nonce: followed.nonce, at: Date(),
-                                           swap: false, usd: 0, feeOnly: true, before: nil, started: started))
+                                           swap: false, usd: 0, feeOnly: true, before: nil, started: started, earn: true,
+                                           took: mode == .takeBack && !self.all && !claims ? [Self.basisID(account, m), units] : nil))
         }
         // Face ID's answer, as it comes: passed closes the sheet; turned
         // down ends the move where it is.
@@ -948,6 +950,14 @@ final class LendMove {
             all[id]?.units = Self.digits(max(0, have - u))
         }
         keep(all)
+    }
+
+    /// A part taken back that landed after its page stopped following it.
+    static func tookBack(_ units: String, basis id: String) {
+        var all = bases()
+        guard let have = all[id].flatMap({ Decimal(string: $0.units) }), let u = Decimal(string: units) else { return }
+        all[id]?.units = digits(max(0, have - u))
+        if let data = try? JSONEncoder().encode(all) { DefaultsWrite.set(data, forKey: basisKey) }
     }
 
     /// What a position earned since its basis, in its token's base units,

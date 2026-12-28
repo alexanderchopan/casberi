@@ -113,12 +113,12 @@ enum PrivateSendAway {
     /// answer that is lost, or an app that is closed, leaves a record of where
     /// the money went. Taken back only when nothing surely went. `gasQuote`
     /// only where what leaves is a move's gas (`PrivateOnEthereum.send`).
-    private static func withdraw(_ token: String, _ amount: String, _ p: Pending, network: PrivacyNetwork, gasQuote: String? = nil,
+    private static func withdraw(_ token: String, _ amount: String, _ p: Pending, network: PrivacyNetwork, gasQuote: String? = nil, feeShown: String? = nil,
                                  mark: @escaping @MainActor (inout Pending) -> Void) async throws -> String {
         let handed = PrivateOnEthereum.Handed()
         let before = p, began = Date()
         do {
-            return try await PrivateOnEthereum.send(token: token, amount: amount, to: p.address, gasQuote: gasQuote, step: { s in
+            return try await PrivateOnEthereum.send(token: token, amount: amount, to: p.address, gasQuote: gasQuote, feeShown: feeShown, step: { s in
                 guard case .sending = s else { return }
                 await handed.mark()
                 await MainActor.run {
@@ -171,12 +171,13 @@ enum PrivateSendAway {
     /// Sends `amount` (wei) of your private ETH to `payee` on `chainId`.
     /// Face ID for the withdrawal (`PrivateOnEthereum.send`). Returns the
     /// sender's Across deposit and what left for it. `gasQuote` only for the
-    /// ETH a USDC link carries as its gas, never for an amount you typed.
-    static func send(amount: String, symbol: String = "ETH", to chainId: Int, payee: String, gasQuote: String? = nil,
+    /// ETH a USDC link carries as its gas, never for an amount you typed:
+    /// that one carries `feeShown`, the fee on the page.
+    static func send(amount: String, symbol: String = "ETH", to chainId: Int, payee: String, gasQuote: String? = nil, feeShown: String? = nil,
                      stage: @escaping @MainActor (String) -> Void) async throws -> Sent {
         guard let network = PrivacyNetwork.forChain(FreshTx.homeChain),
               FreshTx.homeOrigins.contains(where: { $0.chainId == chainId }), PrivateMoney.isAddress(payee) else { throw Failure.notServed }
-        if symbol == "USDC" { return try await sendDollar(amount: amount, to: chainId, payee: payee, network: network, stage: stage) }
+        if symbol == "USDC" { return try await sendDollar(amount: amount, to: chainId, payee: payee, network: network, feeShown: feeShown, stage: stage) }
         guard symbol == "ETH" else { throw Failure.notServed }
         var p = try await begin(symbol: symbol, to: chainId, payee: payee)
         if let done = await alreadyDeposited(p, amount: amount, network: network) { return done }
@@ -198,7 +199,7 @@ enum PrivateSendAway {
             }
             await stage(String(localized: "Sending from Privacy Pools…"))
             let at = Date()
-            p.withdrawal = try await withdraw(PrivateMove.eth, leaving, p, network: network, gasQuote: gasQuote) { $0.amount = leaving; $0.handedAt = at }
+            p.withdrawal = try await withdraw(PrivateMove.eth, leaving, p, network: network, gasQuote: gasQuote, feeShown: feeShown) { $0.amount = leaving; $0.handedAt = at }
             p.amount = leaving
             p.handedAt = at
             keep(p)
@@ -258,6 +259,9 @@ enum PrivateSendAway {
         let address: String
         let root: String
         let until: Date
+        /// The receive address its refund goes to, by index: made when the
+        /// first refund is about to go, and the same for every try after.
+        var to: UInt32? = nil
     }
 
     private static let watchedKey = "privateAway.watched.v1"
@@ -278,17 +282,33 @@ enum PrivateSendAway {
     /// The gas a refund's transfer may use.
     static let refundGas = 80_000
 
+    /// Where `s`'s refund goes: the address kept for it, or a new one from
+    /// `receive`, kept before anything is sent there. Without the record, each
+    /// look would make another and leave a run of unused ones, and a new
+    /// phone's walk stops at twenty.
+    private static func refundIndex(_ s: Watched, receive: @MainActor (_ root: String) -> UInt32?) -> UInt32? {
+        if let kept = watched.first(where: { $0.address == s.address })?.to { return kept }
+        guard let made = receive(s.root) else { return nil }
+        saveWatched(watched.map { w in
+            var w = w
+            if w.address == s.address { w.to = made }
+            return w
+        })
+        return made
+    }
+
     /// **WHAT ACROSS GAVE BACK.** Each watched sender holding WETH
-    /// or USDC sends it to your current receive address on Ethereum, whose
-    /// look moves it into your private balance (WETH through Railgun, USDC
-    /// into the pool); its gas from the ETH the sender kept. A sender past its
-    /// watch is dropped once both its balances were read as empty: a refund that
-    /// comes late, or that no read reached in time, is still brought home.
-    static func lookRefunds(receiveIndex: UInt32?, receiveRoot: String?) async {
+    /// or USDC sends it to a receive address of its own on Ethereum
+    /// (`receive`, never one you were shown), whose look moves it into your
+    /// private balance (WETH through Railgun, USDC into the pool); its gas
+    /// from the ETH the sender kept. A sender past its watch is dropped once
+    /// both its balances were read as empty: a refund that comes late, or that
+    /// no read reached in time, is still brought home.
+    static func lookRefunds(root: String?, receive: @MainActor (_ root: String) -> UInt32?) async {
         let now = Date()
         let list = watched
-        guard !list.isEmpty, let network = PrivacyNetwork.forChain(FreshTx.homeChain), let receiveIndex else { return }
-        for s in list where s.root == receiveRoot {
+        guard !list.isEmpty, let network = PrivacyNetwork.forChain(FreshTx.homeChain) else { return }
+        for s in list where s.root == root {
             let weth = try? await PrivateRPC.tokenBalance(network, token: FreshTx.homeWETH, of: s.address)
             let usdc = try? await PrivateRPC.tokenBalance(network, token: FreshTx.homeUSDC, of: s.address)
             if PrivateAwayPending.forgets(until: s.until, now: now, weth: weth, usdc: usdc) {
@@ -310,6 +330,7 @@ enum PrivateSendAway {
                         #endif
                         continue
                     }
+                    guard let receiveIndex = refundIndex(s, receive: receive) else { continue }
                     let hash = try await FreshSigner.sendRefund(token: token, amount: held, receiveIndex: receiveIndex, index: s.index,
                                                                 root: s.root, from: s.address, network: network, gas: refundGas,
                                                                 tip: fees.tip, maxFee: min(fees.maxFee, affordable))
@@ -363,7 +384,7 @@ enum PrivateSendAway {
     /// fresh sender; then the sender's approval of Ethereum's SpokePool and
     /// its deposit straight to `payee` as the network's dollar. What arrives
     /// is the amount less Across's fee.
-    private static func sendDollar(amount: String, to chainId: Int, payee: String, network: PrivacyNetwork,
+    private static func sendDollar(amount: String, to chainId: Int, payee: String, network: PrivacyNetwork, feeShown: String?,
                                    stage: @escaping @MainActor (String) -> Void) async throws -> Sent {
         var p = try await begin(symbol: "USDC", to: chainId, payee: payee)
         if let done = await alreadyDeposited(p, amount: amount, network: network) { return done }
@@ -404,7 +425,7 @@ enum PrivateSendAway {
         if dollars == .withdraw {
             await stage(String(localized: "Sending from Privacy Pools…"))
             let at = Date()
-            p.withdrawal = try await withdraw(FreshTx.homeUSDC, leaving, p, network: network) { $0.amount = leaving; $0.handedAt = at }
+            p.withdrawal = try await withdraw(FreshTx.homeUSDC, leaving, p, network: network, feeShown: feeShown) { $0.amount = leaving; $0.handedAt = at }
             p.amount = leaving
             p.handedAt = at
             keep(p)

@@ -9,7 +9,8 @@
 #
 #   • an Aztec account keeps its address whatever packages are installed;
 #   • the steps a send shows, and a send behind its sheet;
-#   • private gas, and how a transaction pays.
+#   • private gas, and how a transaction pays;
+#   • what the app's relay sends on to Aztec's node.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -276,5 +277,54 @@ grep -q "const fee = method === 'sendTx' ? await appFeeKind(wallet, args) : '';"
   || { echo "✗ the approval sheet is no longer told how an app's transaction is paid"; exit 1; }
 ! grep -q "Paid from your Fee Juice" $MAIN \
   || { echo "✗ the sheet's fixed fee line is back: it said Fee Juice whatever paid"; exit 1; }
+
+# ── What the relay sends on ─────────────────────────────────
+# The page's nonce is one word on every request until the page loads again:
+# sent on, it told Aztec's node which requests were one phone's. The server is
+# compiled whole and handed the headers WebKit sends it.
+SERVER=Casberi/Casberi/Model/Aztec/AztecEngineServer.swift
+RELAY=$TMP/relay; mkdir $RELAY
+cat > $RELAY/main.swift <<'SWIFT'
+import Foundation
+final class AztecProver: @unchecked Sendable {
+    static let shared = AztecProver()
+    func call(_ body: Data, _ reply: @escaping @Sendable (Data?) -> Void) {}
+}
+enum AztecEngine { static func service(for url: URL) -> String? { nil } }
+enum IngestSupport { static func sendRequest(_ r: URLRequest, service: String?) async -> (Data, HTTPURLResponse)? { nil } }
+let needed = ["content-type": "application/json", "accept": "*/*", "range": "bytes=0-33554431"]
+let page = needed.merging(["host": "127.0.0.1:48713", "origin": "http://127.0.0.1:48713", "referer": "http://127.0.0.1:48713/",
+                           "connection": "keep-alive", "content-length": "12", "accept-encoding": "gzip, deflate", "accept-language": "fr-CA,fr;q=0.9",
+                           "user-agent": "Mozilla/5.0 (iPhone)", "sec-fetch-site": "same-origin", "cookie": "a=b", "priority": "u=3, i",
+                           "x-casberi-engine": "5e1f", "x-casberi-target": "https://node", "x-casberi-method": "POST"]) { a, _ in a }
+let sent = AztecEngineServer.forwarded(page)
+guard sent == needed else { print("  ✗ sent on: \(sent)"); exit(1) }
+SWIFT
+swiftc -Onone -o $RELAY/run $SERVER $RELAY/main.swift 2>$RELAY/err || { grep 'error:' $RELAY/err; echo "✗ the relay harness did not compile"; exit 1; }
+$RELAY/run || { echo "✗ Aztec's node is sent more than it needs, or less"; exit 1; }
+relay_mutant() { # name, sed expression
+  sed "$2" $SERVER > $RELAY/Mutant.swift
+  cmp -s $SERVER $RELAY/Mutant.swift && { echo "✗ mutation '$1' changed nothing"; exit 1; }
+  swiftc -Onone -o $RELAY/mrun $RELAY/Mutant.swift $RELAY/main.swift 2>/dev/null || { echo "✗ mutation '$1' did not compile"; exit 1; }
+  if $RELAY/mrun >/dev/null 2>&1; then echo "✗ mutation '$1' passed: the relay check cannot see it"; exit 1; fi
+  echo "✓ mutation '$1' fails the relay check"
+}
+relay_mutant "the page's nonce goes to Aztec's node" 's/\["content-type", "accept", "range"\]/["content-type", "accept", "range", "x-casberi-engine"]/'
+relay_mutant "the phone's languages go to Aztec's node" 's/\["content-type", "accept", "range"\]/["content-type", "accept", "range", "accept-language"]/'
+relay_mutant "a proving file is asked for whole" 's/\["content-type", "accept", "range"\]/["content-type", "accept"]/'
+# The relay sets no header but those, and still answers only its own page.
+[[ $(grep -c 'forHTTPHeaderField: field' $SERVER) -eq 1 ]] \
+  && grep -qF 'for (field, value) in Self.forwarded(request.headers) { forward.setValue(value, forHTTPHeaderField: field) }' $SERVER \
+  || { echo "✗ the relay sends on headers the check above does not see"; exit 1; }
+awk '/private func handle\(/{h=NR} h && /guard let sent = request.headers\["x-casberi-engine"\], !sent.isEmpty, sent == servedNonce else \{/{g=NR} h && /relay\(request, reply: reply\)/{r=NR} END{exit !(g && r && g<r)}' $SERVER \
+  || { echo "✗ the relay answers a request without the page's nonce: any app on the phone could use it"; exit 1; }
+# What the installed packages ask with. A new header here is one to allow above.
+CRS=$ENGINE/node_modules/@aztec-foundation/bb.js/dest/browser/crs/net_crs.js
+RPC=$ENGINE/node_modules/@aztec-labs/foundation/dest/json-rpc/client/fetch.js
+[[ -f $CRS && -f $RPC ]] || { echo "✗ Aztec's proving files or its node are asked for from somewhere new: read what they send"; exit 1; }
+[[ $(tr -d '\n' < $CRS | grep -oE 'headers: *\{[^}]*\{' | tr -d ' ' | sort -u) == 'headers:{Range:`bytes=0-${' ]] \
+  && [[ $(tr -d '\n ' < $RPC | grep -oE 'headers:\{[^}]*\}' | sort -u) == "headers:{'content-type':'application/json',...extraHeaders}" ]] \
+  || { echo "✗ Aztec's packages send a header the relay does not know"; exit 1; }
+echo "✓ the relay sends on what the body is, what is taken, and which part of a file; the page's nonce stays"
 
 echo "aztec connect self-test: ok"

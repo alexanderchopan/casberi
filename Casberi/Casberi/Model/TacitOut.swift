@@ -402,7 +402,13 @@ final class TacitOut {
     /// user's phone sat on Proved past two minutes. Past `TacitShield.proveLimit`
     /// the sheet says so and offers Try again; nothing was handed, so nothing
     /// moved. The engine's stages are in the log (`tacitEngine| page | spend`).
+    ///
+    /// **THE FEE YOU HELD ON IS THE MOST IT TAKES.** The account opening at the
+    /// hold reads the quote again, now with what merging your notes costs. A
+    /// higher one stops here, on the page to be read, never put in the place
+    /// of the one you agreed to; the engine holds each proof to that one too.
     private func proveBounded(to: String, opened: Bool) async throws {
+        guard let shown = quote else { throw Stop.feeRose }
         let payTo = self.payTo, units = self.units
         // Just opened, your notes are scanned first; a read under way is
         // waited for in the engine (`settle`). Both are this clock's too.
@@ -417,10 +423,11 @@ final class TacitOut {
                         let q = payTo == nil ? try await TacitEngine.shared.outQuote(units: units)
                             : try await TacitEngine.shared.payQuote(units: units)
                         self.quote = q
+                        guard TacitPermit.holds(q, to: shown) else { throw Stop.feeRose }
                         if let most = q.most.flatMap(TacitEngineWire.tac), Decimal(units) / 100_000_000 > most { throw Stop.moreThanCanGo }
                     }
-                    if let payTo { _ = try await TacitEngine.shared.payProve(to: payTo, units: units) }
-                    else { _ = try await TacitEngine.shared.outProve(to: to, units: units) }
+                    if let payTo { _ = try await TacitEngine.shared.payProve(to: payTo, units: units, fee: shown.fee) }
+                    else { _ = try await TacitEngine.shared.outProve(to: to, units: units, fee: shown.fee) }
                     if once.take() { cont.resume() }
                 } catch {
                     if once.take() { cont.resume(throwing: error) }
@@ -634,7 +641,7 @@ final class TacitOut {
     #endif
 
     enum Stop: Error {
-        case refused, slow, nothingOwed, badAddress, tooLong, notOpen, moreThanCanGo
+        case refused, slow, nothingOwed, badAddress, tooLong, notOpen, moreThanCanGo, feeRose
         /// `slow` for someone else's address: there is nothing for you to claim.
         case slowElse
 
@@ -647,6 +654,7 @@ final class TacitOut {
             case .tooLong: return String(localized: "Tacit took too long. Your TAC stays private. Try again")
             case .notOpen: return String(localized: "Your Tacit account didn't open. Try again")
             case .moreThanCanGo: return String(localized: "More than can go now. Your TAC stays private")
+            case .feeRose: return String(localized: "Tacit's fee rose. Try again for a new quote")
             case .slowElse: return String(localized: "Waiting on Tacit's chain. Tacit pays on landing")
             }
         }

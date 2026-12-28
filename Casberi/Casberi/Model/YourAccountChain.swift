@@ -1973,9 +1973,12 @@ enum YourAccountChain {
                                               signer: signer, coSignerOwner: coSigner?.owner, knownNonce: knownNonce,
                                               usdcOut: usdcOut, usdcIn: usdcIn, report: report, stage: stage),
                let again = paid.op.maxCost {
-                // The USDC operation's gas, held under the same ceiling.
-                guard again <= feeCeiling(net) else {
-                    report("USDC fee \(again) over the ceiling \(feeCeiling(net))")
+                // The USDC operation's gas, held under the same ceiling, with
+                // the last step Pimlico charges for by the terms it signed,
+                // read from the operation's own bytes.
+                let charge = YourAccountGas.pimlicoTerms(paid.op.paymasterData)?.postOpGas ?? 0
+                guard let most = paid.op.maxCost(charging: charge), most <= feeCeiling(net) else {
+                    report("USDC fee \(again) and \(charge) gas over the ceiling \(feeCeiling(net))")
                     throw Failure(message: String(localized: "\(net.name)'s fee is far above normal. Nothing sent. Try later."))
                 }
                 op = paid.op

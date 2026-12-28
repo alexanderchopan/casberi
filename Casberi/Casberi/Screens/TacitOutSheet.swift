@@ -156,6 +156,9 @@ struct TacitOutSheet: View {
             out.reset()
             // A send under way keeps who it pays.
             if !out.inFlight { out.payTo = payTo }
+            // And now that it is someone else: what was handed before was not
+            // theirs, so a failure here is tried again, never said to be done.
+            if payTo != nil { out.reset() }
             // Again fills its amount; otherwise it opens empty, as every Move
             // page does: Max is a key (2026-11-27).
             if amount.isEmpty, let startAmount { amount = startAmount }

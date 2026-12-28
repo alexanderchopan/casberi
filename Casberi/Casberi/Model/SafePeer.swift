@@ -164,8 +164,7 @@ enum SafePeer {
         guard let uri = WalletConnectURI(string: trimmed) else { return .failure(.notAPairingLink) }
         startIfNeeded(context: context)
         if fromLink {
-            // A link that never brought a proposal leaves no topic behind.
-            if linkTopics.count > 16 { linkTopics.removeAll() }
+            // Kept for every proposal on this pairing: a second one asks too.
             linkTopics.insert(uri.topic)
         }
         state.pairing = true
@@ -196,7 +195,8 @@ enum SafePeer {
         NSLog("pairVerify| %@ validation=%@ origin=%@ claimed=%@", proposal.proposer.name, validation ?? "nil",
               origin ?? "nil", proposal.proposer.url)
         #endif
-        let ask = linkTopics.remove(proposal.pairingTopic) != nil
+        // Kept: every proposal on a pairing a link began asks, not its first alone.
+        let ask = linkTopics.contains(proposal.pairingTopic)
         guard verdict == .confirmed, !ask else {
             // One held at a time, and the one the person is looking at wins
             // (Fable review 2026-12-19): a page firing a pairing link while

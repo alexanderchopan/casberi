@@ -344,6 +344,21 @@ check(Keccak256.hexString(YourAccountOp.userOpHash(gop, chainId: 8453)) == "0879
 check(YourAccountOp.safeOpHash(gop, chainId: 8453) != bare.0 && YourAccountOp.userOpHash(gop, chainId: 8453) != bare.1,
       "the paymaster is no part of what is signed: anyone could swap who pays")
 check(gop.maxCost == 2_010_000_000_000 && bare.2 == 1_320_000_000_000, "the most it can cost does not count the paymaster's two steps")
+// Pimlico's own last step is charged by the figure it signs, whatever the
+// operation's limits say, so the fee's ceiling counts that charge too.
+var pimOp = gop
+pimOp.paymaster = YourAccountOp.ethereum.pimlicoGas
+pimOp.paymasterData = pimStub
+pimOp.verificationGasLimit = 400_000; pimOp.callGasLimit = 300_000; pimOp.preVerificationGas = 60_000
+pimOp.paymasterVerificationGasLimit = 60_000; pimOp.paymasterPostOpGasLimit = 69_111
+pimOp.maxFeePerGas = 30_000_000_000
+let pimCharge = YourAccountGas.pimlicoTerms(pimOp.paymasterData)!.postOpGas
+check(pimOp.maxCost(charging: pimCharge) == pimOp.maxCost! + 573_330_000_000_000, "the last step's charge is not added at the operation's fee")
+check(pimOp.maxCost(charging: pimCharge)! < 50_000_000_000_000_000, "an honest Pimlico send at 30 gwei is over Ethereum's fee ceiling")
+check(pimOp.maxCost(charging: 100_000_000)! > 500_000_000_000_000_000 && pimOp.maxCost! < 50_000_000_000_000_000,
+      "a hundred million gas for the last step fits under the ceiling")
+check(pimOp.maxCost(charging: .max) == nil, "a charge past any number was wrapped round, not refused")
+check(pimOp.maxCost(charging: 0) == pimOp.maxCost, "a paymaster with no such charge costs more than its operation")
 check((gop.json["paymaster"] as? String) == pm && gop.json["paymasterData"] != nil && gop.json["paymasterPostOpGasLimit"] as? String == "0xafc8",
       "the bundler is not told the paymaster")
 check(YourAccountGas.allowanceSlot(owner: want, spender: pm) == "0x33a8928046f7d7ace70a676d07d6fa56b6985ef64bbc695a6fcd2a32d7b7bd76",
@@ -443,6 +458,25 @@ grep -q 'facts.held = YourAccountOp.sum(facts.held, usdcIn)' Casberi/Casberi/Mod
   && grep -q 'usdcIn: a.dollarIn' Casberi/Casberi/Model/YourAccountChain.swift \
   && grep -q 'usdcIn: a.dollarIn' Casberi/Casberi/Model/YourAccountChain+Preview.swift \
   || { echo "✗ a swap's incoming USDC no longer pays Pimlico's fee, or now pays Circle's"; exit 1; }
+# Pimlico's last step: a quote far past the 19,111 gas it asks (0x4aa7, the
+# fixture above) is refused, it may not sign more than it quoted, and the
+# ceiling reads the charge out of the operation's own bytes.
+PIMGAS="Casberi/Casberi/Model/YourAccountChain+PimlicoGas.swift"
+POSTOP=$(sed -n 's/.*static let pimlicoPostOpCeiling: UInt64 = \([0-9_]*\)$/\1/p' "$PIMGAS" | tr -d _)
+[[ -n "$POSTOP" && "$POSTOP" -ge 19111 && "$POSTOP" -le 200000 ]] \
+  || { echo "✗ the most gas Pimlico's last step may ask is gone, under its honest quote, or no bound at all"; exit 1; }
+grep -q 'flatMap({ UInt64(\$0) }), postOp <= pimlicoPostOpCeiling,' "$PIMGAS" \
+  || { echo "✗ Pimlico's quote for its last step is no longer bounded"; exit 1; }
+grep -q 'guard terms.postOpGas <= facts.charge else {' "$PIMGAS" \
+  || { echo "✗ Pimlico may sign more gas for its last step than it quoted"; exit 1; }
+# The rate it signs moves with the price of ETH between the quote and the
+# signature: held to the quote exactly, a send was refused whenever it rose.
+DRIFT=$(sed -n 's/.*static let pimlicoRateDrift: Decimal = \([0-9.]*\)$/\1/p' "$PIMGAS")
+[[ -n "$DRIFT" ]] && (( DRIFT > 1.001 && DRIFT <= 1.02 )) && grep -q 'signedRate <= quoted \* pimlicoRateDrift else {' "$PIMGAS" \
+  || { echo "✗ Pimlico's signed rate is held to its quote exactly, or hardly at all"; exit 1; }
+grep -q 'let charge = YourAccountGas.pimlicoTerms(paid.op.paymasterData)?.postOpGas ?? 0' Casberi/Casberi/Model/YourAccountChain.swift \
+  && grep -q 'guard let most = paid.op.maxCost(charging: charge), most <= feeCeiling(net) else {' Casberi/Casberi/Model/YourAccountChain.swift \
+  || { echo "✗ the fee ceiling leaves out the gas Pimlico charges for its last step"; exit 1; }
 # A send of what the same transaction's swap brings counts the swap's minimum:
 # paying a tag from ETH was refused for want of the USDC it was buying.
 grep -q 'tokensIn: a.tokensIn' Casberi/Casberi/Model/YourAccountChain.swift \

@@ -252,6 +252,13 @@ let act = ContactIndex.activity(rows: actRows)
 check(act[A]?.lastThing == "newest post" && act[A]?.lastAt == t2, "the newest thing wins the line regardless of order")
 check(act[A]?.actedAt == t1, "only a thing WITH you moves the acted stamp, and the newest of those wins")
 check(act["bsky:alexx"]?.actedAt == nil, "a thing merely from them never counts as dealt with")
+// Shortcuts and Siri read the line, and a wallet row never leaves the app.
+let walletRow = ContactIndex.activity(rows: [
+    .init(keys: [A], title: "a mail", at: t0, acted: true),
+    .init(keys: [A], title: nil, at: t2, acted: true),
+])
+check(walletRow[A]?.lastThing == "a mail" && walletRow[A]?.actedAt == t2,
+      "a wallet row dates the contact and never takes the line")
 let acted = ContactIndex.build(seeds: [alexWallet, alexSocial],
                                links: [ContactLink(A, "bsky:alexx", tier: .verified, source: "network.verified")],
                                activity: act)
@@ -466,8 +473,11 @@ mutate "a declined suggestion is offered again" "$SUGGEST" \
   '            .filter { $0.suggests && ((known($0.a) && known($0.b))' \
   '            .filter { $0.tier == .suggested && ((known($0.a) && known($0.b))'
 mutate "an older thing overwrites the line" "$INDEX" \
-  '                if (a.lastAt ?? .distantPast) < row.at {' \
-  '                if true {'
+  '                if let title = row.title, (a.lastAt ?? .distantPast) < row.at {' \
+  '                if let title = row.title {'
+mutate "a wallet row wipes the line it may not lend" "$INDEX" \
+  '                if let title = row.title, (a.lastAt ?? .distantPast) < row.at {' \
+  '                let title = row.title; if (a.lastAt ?? .distantPast) < row.at {'
 mutate "a thing merely from them counts as dealt with" "$INDEX" \
   '                if row.acted, (a.actedAt ?? .distantPast) < row.at { a.actedAt = row.at }' \
   '                if (a.actedAt ?? .distantPast) < row.at { a.actedAt = row.at }'
@@ -511,6 +521,16 @@ mutate "a suggestion inside one contact is offered" "$SUGGEST" \
 mutate "a seat's display name counts as one you gave" "$INDEX" \
   'named: componentSeeds.contains { $0.typed && !($0.name ?? "").isEmpty }' \
   'named: componentSeeds.contains { !($0.name ?? "").isEmpty }'
+
+# Shortcuts and Siri are handed what Spotlight may hold, never a wallet row:
+# neither the list the action returns nor the line under a name.
+grep -qF 'keep: { SpotlightIndex.indexable(source: $0.source) }).map(\.id)' Casberi/Casberi/Model/ContactEntity.swift \
+  || { echo "✗ Shortcuts is handed wallet rows"; exit 1; }
+grep -qF 'let title = SpotlightIndex.indexable(source: thing.source) ? thing.title : nil' Casberi/Casberi/Model/ContactIndexSources.swift \
+  || { echo "✗ a wallet row's title is the line Shortcuts reads"; exit 1; }
+if grep -qF 'title: thing.title' Casberi/Casberi/Model/ContactIndexSources.swift; then
+  echo "✗ a wallet row's title is the line Shortcuts reads"; exit 1
+fi
 
 echo ""
 echo "✓ addresses self-test passed"

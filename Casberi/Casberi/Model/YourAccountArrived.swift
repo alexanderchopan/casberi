@@ -52,7 +52,7 @@ final class YourAccountArrived {
         guard YourAccountKey.address == mine else { return clear() }
         let next = pick.map { Found(address: $0.address, origin: $0.origin) }
         if shared.found != next { shared.found = next }
-        NSLog("yourAccountArrived| %d in iCloud Keychain | %@", others.count, next.map { AddressTail.short($0.address) } ?? "none usable")
+        privateLog("yourAccountArrived| %d in iCloud Keychain | %@", others.count, next.map { AddressTail.short($0.address) } ?? "none usable")
     }
 
     private static func clear() { if shared.found != nil { shared.found = nil } }

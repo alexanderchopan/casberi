@@ -419,8 +419,12 @@ struct SafeSignBlock: View {
                 ? head + " " + String(localized: "1 call unread. Check it in Safe before signing.")
                 : head + " " + String(localized: "\(unreadable) calls unread. Check them in Safe before signing.")
         }
-        return sentence(for: ready.reading, to: ready.tx.to,
-                        value: ready.tx.value, hash: ready.safeTxHash)
+        let said = sentence(for: ready.reading, to: ready.tx.to,
+                            value: ready.tx.value, hash: ready.safeTxHash)
+        // Its protocol's words, with something left out of them, are counted
+        // unread as they would be inside a batch.
+        guard case .described = ready.reading, !ready.reading.isFullyReadable else { return said }
+        return said + " " + String(localized: "1 call unread. Check it in Safe before signing.")
     }
 
     /// A described call's labelled values and its author. Values stay

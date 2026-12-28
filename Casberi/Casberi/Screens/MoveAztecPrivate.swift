@@ -778,8 +778,13 @@ final class AztecMove {
         return ShieldBridge.decimal(hex: String(answer.dropFirst(2)))
     }
 
-    /// Private sends Aztec's node took whose block this phone has not seen.
-    private static var unseen: Set<String> = []
+    /// Private sends Aztec's node took whose block this phone has not seen,
+    /// and when each was taken. Kept, since Casberi may close before the block.
+    private static let unseenKey = "aztec.unseenSends.v1"
+    private static var unseen: [String: Date] = UserDefaults.standard.data(forKey: unseenKey)
+        .flatMap { try? JSONDecoder().decode([String: Date].self, from: $0) } ?? [:] {
+        didSet { if let data = try? JSONEncoder().encode(unseen) { DefaultsWrite.set(data, forKey: unseenKey) } }
+    }
 
     /// **WRITTEN WHEN AZTEC TAKES IT.** Nothing reads a private send back, and
     /// iOS may end the engine or Casberi while its block is awaited, so its
@@ -787,7 +792,7 @@ final class AztecMove {
     static func sent(_ body: [String: Any]) {
         guard let tx = body["tx"] as? String, let symbol = body["symbol"] as? String,
               let list = body["pays"] as? [[String: Any]] else { return }
-        unseen.insert(tx)
+        unseen[tx] = .now
         land(tx, symbol: symbol, pays: list.compactMap { pay in
             guard let to = pay["to"] as? String, let units = pay["units"] as? String else { return nil }
             return (to: to, units: units)
@@ -805,22 +810,29 @@ final class AztecMove {
         PrivateActivity.landAztec(hash: tx, title: PrivateMoney.activityTitle(figure: figure, to: who, on: "Aztec"), context: context)
     }
 
-    /// A send failed after Aztec took it: its row goes only if Aztec says
-    /// nothing in it stands. Asked two minutes on, since a node that has not
-    /// heard of a transaction yet says the same as one that dropped it.
-    private static func askUnseen() {
-        let taken = unseen
-        unseen = []
-        guard !taken.isEmpty else { return }
-        Task { @MainActor in
-            try? await Task.sleep(for: .seconds(120))
-            for tx in taken {
-                guard let answer = try? await AztecEngine.shared.call("txGone", [tx]) as? [String: Any], answer["gone"] as? Bool == true,
-                      let context = SharedStore.live?.mainContext else { continue }
+    /// How long Aztec has to show a send it took before "gone" is believed, as
+    /// an exit's (`ShieldBridge.state(of:)`): a node that has not heard of a
+    /// transaction yet says the same as one that dropped it.
+    private static let goneAfter: TimeInterval = 1800
+
+    /// A send whose block was never seen: its row goes only if Aztec says
+    /// nothing in it stands. Any other answer keeps the row and ends the
+    /// asking; no answer is asked again (`AztecAccountStore.warm`).
+    static func askUnseen() async {
+        for (tx, at) in unseen where Date.now.timeIntervalSince(at) > goneAfter {
+            guard let answer = try? await AztecEngine.shared.call("txGone", [tx]) as? [String: Any],
+                  let gone = answer["gone"] as? Bool else { continue }
+            if gone {
+                guard unseen[tx] != nil, let context = SharedStore.live?.mainContext else { continue }
                 PrivateActivity.drop(ref: PrivateMoney.activityPrefix + tx.lowercased(), in: context)
             }
+            unseen[tx] = nil
         }
     }
+
+    /// Aztec moved to a new rollup, which has heard of none of these and would
+    /// call every one gone: their rows stand.
+    static func forgetUnseen() { unseen = [:] }
 
     /// The move, as the sentence says it.
     func run() async {
@@ -922,11 +934,14 @@ final class AztecMove {
                             out = try await AztecEngine.shared.call("sendPrivately", [symbol, recipient.lowercased(), units, AztecGas.unminted]) as? [String: Any]
                         }
                     } catch {
-                        Self.askUnseen()
+                        Task { @MainActor in
+                            try? await Task.sleep(for: .seconds(Self.goneAfter + 5))
+                            await Self.askUnseen()
+                        }
                         throw error
                     }
                     let tx = out?["tx"] as? String ?? ""
-                    Self.unseen.remove(tx)
+                    Self.unseen[tx] = nil
                     Self.land(tx, symbol: symbol, pays: every)
                     AztecGas.spent(by: out)
                     // The engine says "done" itself; a send it handed back

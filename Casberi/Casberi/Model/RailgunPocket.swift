@@ -122,7 +122,7 @@ enum RailgunPocket {
     private static func twice<T>(_ work: (_ first: Bool) async throws -> T) async throws -> T {
         do { return try await work(true) } catch let failure as RailgunEngineWire.Failure
             where RailgunTrouble.passes(name: failure.name) && !Task.isCancelled {
-            NSLog("railgunPocket| once more | %@", failure.name)
+            privateLog("railgunPocket| once more | %@", failure.name)
             return try await work(false)
         }
     }
@@ -266,7 +266,7 @@ enum RailgunPocket {
     /// Returns the transaction's hash, or nil while it is not yet seen.
     /// `feesWei`, when given, is ETH for broadcasters' fees moved in beside
     /// it as WETH, in the same operation (`RailgunRouting.addsFees`).
-    static func shield(token: String, amount: String, feesWei: String? = nil,
+    static func shield(token: String, amount: String, feesWei: String? = nil, clock: @escaping Clock = { nil },
                        stage: @escaping @Sendable (YourAccountChain.Stage) async -> Void) async throws -> String? {
         guard let hexAmount = PrivateMoney.hex(amount) else { throw Failure.notWritten }
         let opened = try await open(reason: nil)
@@ -288,7 +288,7 @@ enum RailgunPocket {
         if let feesWei {
             calls += try await feeCalls(wei: feesWei)
         }
-        let hash = try await carried(calls, reason: String(localized: "Move to private"), stage: stage)
+        let hash = try await carried(calls, reason: String(localized: "Move to private"), clock: clock, stage: stage)
         #if DEBUG
         NSLog("railgunPocket| shielded | %@ | %@ of %@%@", hash ?? "not yet seen", amount, token,
               feesWei.map { " | with \($0) wei for fees" } ?? "")
@@ -313,6 +313,7 @@ enum RailgunPocket {
     /// `unlocked` runs once you have said yes, so Move's rows start their
     /// clock after Face ID.
     static func send(token: String, amount: String, to: String, unlocked: @MainActor () -> Void = {},
+                     clock: @escaping Clock = { nil },
                      stage: @escaping @Sendable (YourAccountChain.Stage) async -> Void) async throws -> String? {
         guard !feedsPrivacyPools(to) else { throw Failure.toPrivacyPools }
         guard PrivateMoney.isAddress(to), let hexAmount = PrivateMoney.hex(amount) else { throw Failure.notWritten }
@@ -326,7 +327,7 @@ enum RailgunPocket {
             throw Failure.notRailgun
         }
         let hash = try await carried([(to: u.tx.to, data: u.tx.data, value: PrivateMoney.decimal(hex: u.tx.value))],
-                                     reason: String(localized: "Send from Railgun"), stage: stage)
+                                     reason: String(localized: "Send from Railgun"), clock: clock, stage: stage)
         #if DEBUG
         NSLog("railgunPocket| unshielded | %@ | %@ of %@ to %@ | proof %d ms", hash ?? "not yet seen", amount, token, YourAccount.short(to), u.proofMs)
         #endif
@@ -629,11 +630,11 @@ enum RailgunPocket {
 
     /// A little ETH into your Railgun wallet as WETH, for broadcasters' fees:
     /// wrap, approve and shield, one Face ID operation from your account.
-    static func addFees(wei: String,
+    static func addFees(wei: String, clock: @escaping Clock = { nil },
                         stage: @escaping @Sendable (YourAccountChain.Stage) async -> Void) async throws -> String? {
         try await open(reason: nil)
         let calls = try await feeCalls(wei: wei)
-        let hash = try await carried(calls, reason: String(localized: "Move to private"), stage: stage)
+        let hash = try await carried(calls, reason: String(localized: "Move to private"), clock: clock, stage: stage)
         #if DEBUG
         NSLog("railgunPocket| fees added | %@ | %@ wei", hash ?? "not yet seen", wei)
         #endif
@@ -927,6 +928,10 @@ enum RailgunPocket {
         try await open(reason: nil).address
     }
 
+    /// When the caller's own steps began (`PrivateSendSteps.begin`), read once
+    /// it is followed: another move may be out behind its sheet.
+    typealias Clock = @MainActor () -> Date?
+
     /// Your account's own move to or from Railgun: its transaction, or nil
     /// while it was taken and not seen in time. **THAT ONE IS FOLLOWED
     /// (2026-12-15), as a public send is:** `PublicPending` asks until the
@@ -934,6 +939,7 @@ enum RailgunPocket {
     /// nobody had seen, and nothing looked again. The fee alone is yours to
     /// lose, so Home drops by nothing.
     private static func carried(_ calls: [(to: String, data: String, value: String)], reason: String,
+                                clock: @escaping Clock = { nil },
                                 stage: @escaping @Sendable (YourAccountChain.Stage) async -> Void) async throws -> String? {
         let followed = YourAccountChain.Followed()
         let sent = try await YourAccountChain.$following.withValue(followed) {
@@ -944,11 +950,10 @@ enum RailgunPocket {
         case .dryRun: return nil
         case .pending:
             if let id = followed.id, let account = YourAccountKey.address {
-                let steps = PrivateSendSteps.shared
                 PublicPending.shared.add(.init(id: id, chainId: accountNetwork.chainId, account: account,
                                                nonceKey: SafeABI.hex(followed.nonceKey), nonce: followed.nonce, at: Date(),
                                                swap: false, usd: 0, feeOnly: true, before: nil,
-                                               started: steps.away?.started ?? steps.run?.started))
+                                               started: clock()))
             }
             return nil
         }

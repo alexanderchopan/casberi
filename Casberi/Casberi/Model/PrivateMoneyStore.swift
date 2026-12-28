@@ -667,10 +667,15 @@ final class PrivateMoneyStore {
         asked = Date()
         // A sample note's hash is "0": nothing to ask.
         for note in notes where PrivateMoney.asksASP(note.status) && note.labelHash != "0" {
-            // Each note asks its own network's ASP (Ethereum's is api-v2).
+            // Each note asks its own network's ASP (Ethereum's is api-v2), on
+            // its own circuit: a label names no wallet, so on the host's one
+            // circuit 0xBow would see all your waiting deposits asked about
+            // from one place, and know them for one person's.
             guard let network = PrivacyNetwork.forChain(note.chainId),
                   let url = PrivateMoney.statusURL(aspUrl: network.aspUrl, labelHash: note.labelHash),
-                  let (data, http) = await IngestSupport.sendRequest(URLRequest(url: url), service: PrivacyEngine.service),
+                  let (data, http) = await IngestSupport.$torIsolation.withValue("label:" + note.labelHash, operation: {
+                      await IngestSupport.sendRequest(URLRequest(url: url), service: PrivacyEngine.service)
+                  }),
                   http.statusCode == 200, let status = PrivateMoney.status(asp: data) else { continue }
             // Never seen by the ASP hours on: no deposit was made, so no
             // row says it is being checked.

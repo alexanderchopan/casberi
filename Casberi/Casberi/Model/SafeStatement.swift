@@ -212,11 +212,22 @@ enum SafeStatement: Equatable {
         guard typed.domainName == "snapshot" else {
             return (.unreadable(why: "This is typed data in a domain Casberi can't name (\(typed.domainName ?? typed.primaryType))."), hash)
         }
+        // Snapshot's domain is a name and a version, both signed. Another
+        // shape is another app's, or one whose name nobody signs.
+        guard EIP712.domainFields(typed) == [EIP712.Field(name: "name", type: "string"),
+                                             EIP712.Field(name: "version", type: "string")] else {
+            return (.unreadable(why: "This is typed data in a domain Casberi can't name (\(typed.domainName ?? typed.primaryType))."), hash)
+        }
         guard typed.primaryType == "Vote",
               let space = typed.message["space"]?.string,
               let from = typed.message["from"]?.string,
               let proposal = typed.message["proposal"].flatMap(describe),
-              let choice = typed.message["choice"].flatMap(describe)
+              let choice = typed.message["choice"].flatMap(describe),
+              // The signature covers only what the types declare. A field
+              // beside them would be words on screen that nobody signs.
+              shown.allSatisfy({ name in
+                  typed.message[name].map { EIP712.declares($0, name, in: "Vote", types: typed.types) } ?? true
+              })
         else {
             return (.unreadable(why: "This is a Snapshot \(typed.primaryType), which Casberi doesn't read."), hash)
         }
@@ -228,6 +239,9 @@ enum SafeStatement: Equatable {
         return (.snapshotVote(SnapshotVote(space: space, proposal: proposal, choice: choice,
                                            reason: reason, from: from, timestamp: timestamp)), hash)
     }
+
+    /// Every field of a vote the reading above takes words from.
+    private static let shown = ["space", "from", "proposal", "choice", "reason", "timestamp"]
 
     /// A Snapshot field as a person reads it — a choice index, a list of
     /// them, or a string; a proposal id verbatim.

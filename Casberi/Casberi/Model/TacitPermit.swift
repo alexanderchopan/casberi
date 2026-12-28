@@ -15,7 +15,8 @@ import Foundation
 /// 2. name as spender the inbox the chain's own contract computes for this
 ///    deposit and its return path (`inboxCall`, read by the app, not the engine);
 /// 3. take exactly the amount plus the leader's fee, and a fee within a fifth
-///    of the one you were shown (Tacit's own rule);
+///    of the one you were shown (Tacit's own rule), for the sweep and for the
+///    cut the proof itself pays the leader;
 /// 4. end within two hours;
 /// 5. fit in what your co-signer holds.
 ///
@@ -79,6 +80,7 @@ enum TacitPermit {
         guard proved.inbox.lowercased() == chainInbox.lowercased(), isAddress(chainInbox) else { return .wrongInbox }
         guard value == Decimal(units) * pow(Decimal(10), 10) + fee else { return .wrongValue }
         guard fee <= shown + shown / 5 + pow(Decimal(10), 10) else { return .feeRose }
+        if let problem = cut(proved, shown: quote) { return problem }
         let left = TimeInterval(proved.deadline) - now.timeIntervalSince1970
         guard left > 60, left <= longest else { return .deadline }
         if let cap = quote.cap.flatMap(number), Decimal(units) > cap { return .overCap }
@@ -95,9 +97,32 @@ enum TacitPermit {
         guard let provedUnits = number(proved.units) else { return .malformed }
         guard provedUnits == Decimal(units) else { return .wrongValue }
         guard proved.inbox.lowercased() == chainInbox.lowercased(), isAddress(chainInbox) else { return .wrongInbox }
+        if let problem = cut(proved, shown: quote) { return problem }
         if let cap = quote.cap.flatMap(number), Decimal(units) > cap { return .overCap }
         guard balance >= Decimal(units) * pow(Decimal(10), 10) else { return .notEnough }
         return nil
+    }
+
+    /// Tacit's own ceiling on the leader's fee (`FEE_CEILING`): 2 TAC, 8 decimals.
+    static let mostCut = Decimal(200_000_000)
+
+    /// The leader's fee, which the proof pays it out of what lands: a leader
+    /// asked again for the proof could take most of the deposit.
+    private static func cut(_ proved: TacitEngineWire.ShieldProved, shown quote: TacitEngineWire.ShieldQuote) -> Problem? {
+        guard let paid = number(proved.fee), let shown = number(quote.fee) else { return .malformed }
+        return paid <= shown + shown / 5 && paid <= mostCut ? nil : .feeRose
+    }
+
+    /// Whether a send costs no more now than the quote it was held on and a
+    /// fifth, merging included: a fee that moved a little still goes through.
+    static func holds(_ quote: TacitEngineWire.OutQuote, to shown: TacitEngineWire.OutQuote) -> Bool {
+        func cost(_ q: TacitEngineWire.OutQuote) -> Decimal? {
+            guard let fee = number(q.fee) else { return nil }
+            guard let merge = q.merge else { return fee }
+            return number(merge.fee).map { fee + $0 }
+        }
+        guard let now = cost(quote), let then = cost(shown) else { return false }
+        return now <= then + then / 5
     }
 
     /// The call that asks the chain's contract which inbox a deposit and

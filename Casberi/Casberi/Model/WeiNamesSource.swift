@@ -31,9 +31,10 @@ enum WeiNamesSource {
 
     private static func ethCall(to: String, data: String) async -> String? {
         await pacer.wait(0.2)
-        return await WalletApprovals.rpcRead(
-            network: network, method: "eth_call",
-            params: [["to": to, "data": data], "latest"]) as? String
+        // Two providers that agree, as an ENS name's payee is read: one lying
+        // node could put its own address behind a name you typed.
+        guard case .result(let answer) = await WalletApprovals.ethCallAgreed(network: network, to: to, data: data) else { return nil }
+        return answer
     }
 
     // MARK: - Forward
@@ -54,12 +55,15 @@ enum WeiNamesSource {
     /// below calls this, and must not re-derive a registry from a name the
     /// chain handed us.
     private static func resolve(_ canonical: String, in registry: WeiNames.Registry) async -> String? {
-        guard let idReturn = await ethCall(to: registry.contract,
-                                           data: WeiNames.computeIdCalldata(canonical)),
-              let idWord = WeiNames.tokenIdWord(from: idReturn),
-              let data = WeiNames.resolveCalldata(idWord: idWord),
-              let addressReturn = await ethCall(to: registry.contract, data: data)
-        else { return nil }
+        // Each name on its own circuit: the calls name only the registry,
+        // where every name you ask for met at one exit.
+        guard let addressReturn = await IngestSupport.$torIsolation.withValue("name:" + canonical, operation: { () async -> String? in
+            guard let idReturn = await ethCall(to: registry.contract,
+                                               data: WeiNames.computeIdCalldata(canonical)),
+                  let idWord = WeiNames.tokenIdWord(from: idReturn),
+                  let data = WeiNames.resolveCalldata(idWord: idWord) else { return nil }
+            return await ethCall(to: registry.contract, data: data)
+        }) else { return nil }
         // `WeiNames.address(from:)` is what refuses the zero address, which is
         // the ONLY "nobody has taken this" signal either registry gives — see
         // its own doc for what believing an id instead would watch.
@@ -80,12 +84,14 @@ enum WeiNamesSource {
         }
         #endif
         guard !DemoMode.isActive,
-              let registry = WeiNames.registry(claiming: raw),
-              let idReturn = await ethCall(to: registry.contract,
-                                           data: WeiNames.computeIdCalldata(WeiNames.canonical(raw))),
-              let idWord = WeiNames.tokenIdWord(from: idReturn),
-              let data = WeiNames.textCalldata(idWord: idWord, key: WeiNames.tacitKey),
-              let textReturn = await ethCall(to: registry.contract, data: data),
+              let registry = WeiNames.registry(claiming: raw) else { return nil }
+        let name = WeiNames.canonical(raw)
+        guard let textReturn = await IngestSupport.$torIsolation.withValue("name:" + name, operation: { () async -> String? in
+                  guard let idReturn = await ethCall(to: registry.contract, data: WeiNames.computeIdCalldata(name)),
+                        let idWord = WeiNames.tokenIdWord(from: idReturn),
+                        let data = WeiNames.textCalldata(idWord: idWord, key: WeiNames.tacitKey) else { return nil }
+                  return await ethCall(to: registry.contract, data: data)
+              }),
               let text = WeiNames.string(from: textReturn)?.trimmingCharacters(in: .whitespacesAndNewlines),
               TacitOut.isTacitAddress(text)
         else { return nil }

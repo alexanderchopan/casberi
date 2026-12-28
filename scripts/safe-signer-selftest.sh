@@ -188,10 +188,14 @@ guard_check() {   # $1 = SafeStatementSigner path, $2 = SafeRecoverySigner path,
   printf '%s' "$ek_code" | grep -q 'signature = try key.signature(for: SafeEnclaveDigest(Data(digest)))' || return 1
   [[ $(printf '%s' "$ek_code" | grep -o 'kSecReturnData as String: true' | wc -l | tr -d ' ') -eq 1 ]] || return 1
   printf '%s' "$ek_code" | grep -q 'kSecReturnAttributes as String: true' || return 1
-  # The blob outlives the key a new face killed, so its presence is not enough;
-  # and hashes of two iOS versions are never compared, because a live key
-  # called erased would be deleted for a new one.
-  printf '%s' "$ek_code" | grep -q 'return erased(since: ' || return 1
+  # A live key called erased would be deleted for a new one. So the word needs
+  # a signature that failed, not at Face ID, under changed faces; a changed hash
+  # alone is not it, and hashes of two iOS versions are never compared.
+  printf '%s' "$ek_code" | grep -q 'return dead == now ? .destroyed : .present' || return 1
+  printf '%s' "$ek_code" | grep -q 'if facesChanged, !turnedDown(error), let now = enrolment() {' || return 1
+  [[ $(printf '%s' "$ek_code" | grep -o 'forKey: deadDefaultsKey' | wc -l | tr -d ' ') -eq 4 ]] || return 1
+  # A left-over key whose faces changed signs before it is handed back.
+  printf '%s' "$ek_code" | grep -q 'if facesChanged {' || return 1
   printf '%s' "$ek_code" | grep -q 'let now = enrolment(), made.first == now.first else { return false }' || return 1
   return 0
 }
@@ -748,9 +752,18 @@ guard_mutate "the Enclave key hashes its digest again" key \
   'signature = try key.signature(for: SafeEnclaveDigest(Data(digest)))' \
   'signature = try key.signature(for: Data(digest))'
 guard_mutate "a key a new face killed still reads as present" key \
-  'return erased(since: UserDefaults.standard.data(forKey: enrolmentDefaultsKey) ?? made)
-                ? .destroyed : .present' \
+  'return dead == now ? .destroyed : .present' \
   'return .present'
+guard_mutate "a changed face hash alone calls a live key erased" key \
+  'guard let dead = UserDefaults.standard.data(forKey: deadDefaultsKey), let now = enrolment() else { return .present }
+            return dead == now ? .destroyed : .present' \
+  'return facesChanged ? .destroyed : .present'
+guard_mutate "a Face ID turned down marks the key dead" key \
+  'if facesChanged, !turnedDown(error), let now' \
+  'if facesChanged, let now'
+guard_mutate "a left-over dead key is handed back" key \
+  'if facesChanged {' \
+  'if false {'
 guard_mutate "an iOS upgrade reads as a new face" key \
   'made.first == now.first else' \
   'true else'

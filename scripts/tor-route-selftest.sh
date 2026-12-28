@@ -11,7 +11,7 @@
 # default"). It also asserts the USE — the funnel asks the rule before it sends, a Tor answer never falls back to a direct read, an exit's 403 is an
 # outage and never the provider's refusal, no proxy may fail over, and
 # the receipts count what went through Tor — or the rule is a type nothing
-# calls. Five mutations prove the assertions bite, each checked to have
+# calls. Mutations prove the assertions bite, each checked to have
 # CHANGED the source.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -53,6 +53,32 @@ use "$FUNNEL" 'if answer == nil, TorRoute.fallsBack(host: request.url?.host(), p
 use "$FUNNEL" 'TorFallback.shared.relayRefused()' "a relay Tor refused is no longer noted, so the move cannot say so"
 use "Casberi/Casberi/Model/PrivateMove.swift" 'Tor refused the relay: try again in a minute' "a relay Tor refused no longer fails in words that say so"
 use "$FUNNEL" 'NetworkLedger.shared.record(request, as: service, throughTor: false)' "a direct read after Tor's refusal is not counted as one"
+# A private call made from an address rides that address's circuit, and so does the Shield key's own send.
+use "Casberi/Casberi/Model/FreshSigner.swift" 'let circuit = IngestSupport.torIsolation ?? TorRoute.sender(in: params)' "a one-time address's estimate shares a circuit with the others"
+use "Casberi/Casberi/Model/FreshSigner.swift" 'await IngestSupport.sendRequest(request, service: PrivacyEngine.service)' "PrivateRPC no longer sends through the funnel"
+use "Casberi/Casberi/Model/Aztec/ShieldKey.swift" 'IngestSupport.$torIsolation.withValue(from.lowercased()) { try await PrivateRPC.call(net, "eth_sendRawTransaction"' "the Shield key's send leaves its own circuit"
+# A read that names no wallet rides the circuit of the wallet it is for: by
+# transaction, token, position, lock, request, deposit or scan alone, several
+# wallets' met at the host's one exit.
+M=Casberi/Casberi/Model
+use "$M/MorphoDeFi.swift" 'await fetchBook(address: wallet, chainIds: ids)' "one request tells Morpho your wallets are one person's"
+use "$M/WalletIngest.swift" 'IngestSupport.$torIsolation.withValue(ask.owner) {' "one price request names every Solana wallet's tokens"
+use "$M/WalletIngest.swift" 'standings\[address\] = await SolanaActivity.standing(grants, key: key)' "one read names every Solana wallet's approvals"
+use "$M/SolanaActivity.swift" 'IngestSupport.$torIsolation.withValue(address, operation: {' "Solana transactions leave their wallet's circuit"
+use "$M/SolanaStaking.swift" 'IngestSupport.$torIsolation.withValue(address, operation: {' "Solana stake accounts leave their wallet's circuit"
+use "$M/UniswapLiquidity.swift" 'await positions(chain: chain, address: address, zerion: zerion, owners: zerionOwner)' "Uniswap positions leave their wallet's circuit"
+use "$M/AerodromeDeFi.swift" 'IngestSupport.$torIsolation.withValue(address.lowercased(), operation: {' "Aerodrome locks leave their wallet's circuit"
+use "$M/EtherFiUnstake.swift" 'IngestSupport.$torIsolation.withValue(address.lowercased())' "ether.fi requests leave their wallet's circuit"
+use "$M/PeerBridge.swift" 'IngestSupport.$torIsolation.withValue(circuit, operation: {' "Peer deposits leave their wallet's circuit"
+use "$M/NymisScans.swift" 'IngestSupport.$torIsolation.withValue(key) { await IngestSupport.sendRequest(request) }' "Nymis scans leave their address's circuit"
+use "$M/ENS.swift" 'IngestSupport.$torIsolation.withValue("name:" + name.lowercased(), operation: {' "every ENS name asked for shares a circuit"
+use "$M/WeiNamesSource.swift" 'IngestSupport.$torIsolation.withValue("name:" + canonical, operation: {' "every .wei name asked for shares a circuit"
+# Bitcoin's height goes the way its addresses do, and a pasted link to an
+# account or a payment is not read from your own connection.
+if grep -q 'URLSession\.shared' "$M/BitcoinBridge.swift"; then echo "✗ a Bitcoin read goes around Tor"; exit 1; fi
+[ "$(grep -c 'guard !TorRoute.namesMoney(url.absoluteString) else { return nil }' "$M/LinkTitle.swift")" = 2 ] \
+  && grep -q 'guard !TorRoute.namesMoney(url.absoluteString) else { return nil }' "$M/ProductMeta.swift" \
+  || { echo "✗ a pasted explorer link is read from your own connection"; exit 1; }
 # The private send's line is facts: "Not through Tor" is one.
 use "Casberi/Casberi/Screens/MovePrivate.swift" 'if move.relayerDirect { facts.append(.init(name: String(localized: "Not through Tor")' "a private send reached directly no longer says it is not through Tor"
 echo "  ok   the funnel routes through the rule, never fails over, has no bypass, and counts what went through Tor"
@@ -174,6 +200,56 @@ check(!TorRoute.fallsBack(host: relayer, path: "/v1/details/evm/1"), "the relaye
 let receipt = Data(#"{"jsonrpc":"2.0","id":1,"method":"eth_getTransactionReceipt","params":["0x8f3c1e6a5b2d4c7e9f0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60"]}"#.utf8)
 check(TorRoute.isolationKey(url: "https://rpc.mevblocker.io", body: receipt, host: "rpc.mevblocker.io")
       == "tx:0x8f3c1e6a5b2d4c7e9f0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60", "a receipt shares the host's circuit")
+// A hash in the URL does the same: Safe's transactions and messages, and a
+// Bitcoin transaction, which is written without `0x`.
+let h1 = "8f3c1e6a5b2d4c7e9f0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60"
+let h2 = "1f3c1e6a5b2d4c7e9f0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f61"
+for path in ["transactions/0x\(h1)", "messages/0x\(h1)", "transactions/0x\(h1)/confirmations"] {
+    check(way("https://safe-client.safe.global/v1/chains/1/\(path)") == .tor(isolation: "tx:0x\(h1)"),
+          "a Safe hash in the URL shares the host's circuit: \(path)")
+}
+check(way("https://safe-client.safe.global/v1/chains/1/transactions/0x\(h1)/confirmations", body: #"{"signature":"0x\#(h1)\#(h2)1b"}"#)
+      == .tor(isolation: "tx:0x\(h1)"), "a posted signature leaves the circuit of the transaction it signs")
+check(way("https://mempool.space/api/tx/\(h1)/status") == .tor(isolation: "tx:0x\(h1)"),
+      "a Bitcoin transaction shares the host's circuit")
+check(way("https://mempool.space/api/tx/\(h1)/status") != way("https://mempool.space/api/tx/\(h2)/status"),
+      "two transactions named in a URL share a circuit")
+check(way("https://mempool.space/api/blocks/tip/height") == .tor(isolation: "mempool.space"),
+      "a read naming nothing no longer shares the host's circuit")
+// A CoW order's id is its hash, its owner and its expiry: the owner's circuit.
+check(way("https://api.cow.fi/mainnet/api/v1/orders/0x\(h1)\(a.dropFirst(2))67f1a2b3") == .tor(isolation: a.lowercased()),
+      "a CoW order is asked for off its owner's circuit")
+// A wallet named beside the hash still wins, and a longer run of hex is no hash.
+check(way("https://safe-client.safe.global/v1/chains/1/transactions/multisig_\(a)_0x\(h1)") == .tor(isolation: a.lowercased()),
+      "a hash beside a wallet takes the circuit from the wallet")
+check(way("https://safe-client.safe.global/v1/x/\(h1)ab") == .tor(isolation: "safe-client.safe.global"),
+      "66 hex characters read as a hash")
+// Across's fee question puts the token first and names who asks as the
+// depositor: your account, a receive address and a one-time sender apart.
+let across = { (who: String) in
+    "https://app.across.to/api/suggested-fees?inputToken=0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2&outputToken=\(usdc)&originChainId=1&destinationChainId=8453&amount=5&depositor=\(who)&recipient=0x924a9f036260ddd5808007e1aa95f08ed08aa569" }
+check(way(across(a)) == .tor(isolation: a.lowercased()), "an Across quote is asked off its depositor's circuit")
+check(way(across(a)) != way(across(b)), "two depositors asking Across share a circuit")
+// A call made from an address (`PrivateRPC`) is that address's, whatever its
+// data names; a call from no one leaves the rule as it was.
+let estimate: [Any] = [["from": a, "to": usdc, "data": "0xa9059cbb000000000000000000000000\(b.dropFirst(2))"]]
+check(TorRoute.sender(in: estimate) == a.lowercased(), "a call's sender is not read")
+check(TorRoute.sender(in: [["to": usdc, "data": "0x"], "latest"] as [Any]) == nil, "a call from no one has a sender")
+check(TorRoute.sender(in: [a, "latest"]) == nil && TorRoute.sender(in: []) == nil, "a call with no object has a sender")
+check(TorRoute.sender(in: [["from": "0x12"]]) == nil, "a malformed sender keys a circuit")
+// A pasted link's page is read directly, unless it names an account or a transaction.
+let solTx = "5VERv8NMvzbJMEkV8xnrLkEaWRtSz9CosKDYjCJjBRnbJLgp8uirBgmQpjKhoR4tjF3ZpRzrFmBV6UjKdiSZkQUW"
+for link in ["https://etherscan.io/address/\(a)", "https://etherscan.io/tx/0x\(h1)", "https://mempool.space/tx/\(h1)",
+             "https://app.safe.global/home?safe=eth:\(a)", "https://mempool.space/address/bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq",
+             "https://www.blockchain.com/explorer/addresses/btc/bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq",
+             "https://solscan.io/account/9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM", "https://solscan.io/tx/\(solTx)?cluster=mainnet"] {
+    check(TorRoute.namesMoney(link), "a link naming an account or a transaction is read directly: \(link)")
+}
+for link in ["https://www.nytimes.com/2026/12/28/business/markets-close-the-year.html", "https://medium.com/@ana/a-title-9f86d081884c",
+             "https://example.com/p/d41d8cd98f00b204e9800998ecf8427e", "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+             "https://etherscan.io/", "https://example.com/supercalifragilisticexpialidocious"] {
+    check(!TorRoute.namesMoney(link), "an ordinary page is not read: \(link)")
+}
 for p in ["/v1/relay/evm/1/relay", "/v1/relay/evm/1/withdrawal", "/v1/relay/evm/1/batch", "/V1/Relay/evm/1/register"] {
     check(!TorRoute.fallsBack(host: relayer, path: p), "a relay is posted around Tor: \(p)")
 }
@@ -220,4 +296,10 @@ mutate "a named service carries a wallet's RPC around Tor" 's/\),\n\s+isolationK
 mutate "a relay falls back around Tor" 's/guard !neverDirect\.contains\(where: \{ path\.lowercased\(\)\.contains\(\$0\) \}\) else \{ return false \}/_ = path/'
 mutate "a token read keys on the token, not its owner" 's/if let owner = abiAddress\(in: bodyText\) \{ return owner \}/_ = bodyText/'
 mutate "a number word keys a circuit" 's/guard address\.prefix\(8\) != "00000000" else \{ return nil \}/_ = address/'
-echo "  ok   8 mutations"
+mutate "a hash in the URL shares the host's circuit" 's/return "tx:0x" \+ url\[hash\]\.lowercased\(\)/return host/'
+mutate "a CoW order is keyed on nothing" 's/return "0x" \+ url\[uid\]\.dropFirst\(66\)\.prefix\(40\)\.lowercased\(\)/return host/'
+mutate "an Across quote is keyed on the token" 's/return url\[who\]\.lowercased\(\)/_ = who/'
+mutate "a call's sender is dropped" 's/return from\.lowercased\(\)/return nil/'
+mutate "an explorer's page is read directly" 's/if isolationKey\(url: url, body: nil, host: ""\) != "" \{ return true \}//'
+mutate "a Solana explorer's page is read directly" 's/\{26,44\}\|/{99}|/'
+echo "  ok   14 mutations"

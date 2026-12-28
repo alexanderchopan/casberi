@@ -332,6 +332,16 @@ enum YourAccountOp {
             let (c, o3) = g.multipliedReportingOverflow(by: maxFeePerGas)
             return o1 || o2 || o3 || o4 || o5 ? nil : c
         }
+
+        /// `maxCost` and the gas a paymaster charges on top for its own last
+        /// step: its terms name that figure and none of the limits above
+        /// holds it, so a ceiling on `maxCost` alone would let it past.
+        func maxCost(charging gas: UInt64) -> UInt64? {
+            guard let maxCost else { return nil }
+            let (extra, o1) = gas.multipliedReportingOverflow(by: maxFeePerGas)
+            let (all, o2) = maxCost.addingReportingOverflow(extra)
+            return o1 || o2 ? nil : all
+        }
     }
 
     // MARK: - The hashes, computed here

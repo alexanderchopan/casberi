@@ -158,6 +158,15 @@ final class AztecEngineServer: @unchecked Sendable {
         }
     }
 
+    /// What of the page's headers goes on to another host: the only three
+    /// Aztec's node and the proving files read. `range` asks for the first
+    /// part of a parameters file that is gigabytes whole. The rest stays here:
+    /// the page's nonce, the same on every request until it loads again, told
+    /// the node which requests were one phone's whatever circuit they took.
+    static func forwarded(_ headers: [String: String]) -> [String: String] {
+        headers.filter { ["content-type", "accept", "range"].contains($0.key) }
+    }
+
     /// The page's request for another host, sent only where the engine is
     /// declared to go, through `IngestSupport`'s funnel (Tor and receipts by
     /// the endpoint's policy).
@@ -170,11 +179,7 @@ final class AztecEngineServer: @unchecked Sendable {
         var forward = URLRequest(url: url)
         forward.httpMethod = request.headers["x-casberi-method"] ?? "GET"
         forward.timeoutInterval = 60
-        let skipped: Set<String> = ["host", "connection", "content-length", "origin", "referer", "user-agent",
-                                    "accept-encoding", "x-casberi-target", "x-casberi-method"]
-        for (field, value) in request.headers where !skipped.contains(field) && !field.hasPrefix("sec-") {
-            forward.setValue(value, forHTTPHeaderField: field)
-        }
+        for (field, value) in Self.forwarded(request.headers) { forward.setValue(value, forHTTPHeaderField: field) }
         if !request.body.isEmpty { forward.httpBody = request.body }
         let started = Date()
         Task {

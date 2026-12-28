@@ -398,7 +398,7 @@ struct MoveStepCapsule: View {
     }
 
     private func tapped(_ run: PrivateSendSteps.Run) {
-        if run.ok == false { retry(run); return }
+        if run.ok == false || (run.unseen != nil && run.reason != nil && Self.keepsNoRow(steps.awayFrom)) { retry(run); return }
         DSHaptic.selection()
         guard run.ok == true else {
             // Under way: Activity holds it, its steps and its seconds. Taken
@@ -416,6 +416,15 @@ struct MoveStepCapsule: View {
             openURL(url)
         } else {
             chrome.openWalletActivity()
+        }
+    }
+
+    /// Whether a move that may have gone leaves nothing in Transactions: Tacit
+    /// and Starfish write their row at the end, and their page holds the rest.
+    static func keepsNoRow(_ source: PrivateSendSteps.Source?) -> Bool {
+        switch source {
+        case .tacitIn, .tacitOut, .tacitFarm, .tacitSwap, .tacitJoin, .starfishOut, .starfishSwap: true
+        default: false
         }
     }
 

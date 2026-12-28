@@ -49,6 +49,15 @@ echo "private-money self-test"
 use() { grep -qF -- "$2" "$1" || { echo "✗ $3"; exit 1; } }
 use "$STORE" 'let url = PrivateMoney.statusURL(aspUrl: network.aspUrl, labelHash: note.labelHash),' "the store no longer asks the note's own network's ASP by the label's hash"
 use "$MOVE" 'labelHash: deposit.labelHash' "a deposit is no longer kept with the engine's label hash"
+# Each waiting deposit is asked about on its own circuit, one label a request:
+# together, they tell 0xBow the deposits are one person's.
+awk '/    func refresh\(force: Bool = false\) async \{/,/^    }$/' "$STORE" | tr -d '\n' | tr -s ' ' | grep -qF 'await IngestSupport.$torIsolation.withValue("label:" + note.labelHash, operation: { await IngestSupport.sendRequest(' \
+    || { echo "✗ your waiting deposits are asked about on one circuit"; exit 1; }
+awk '/private static func pollStatuses\(/,/^    }$/' "Casberi/Casberi/Model/PrivacyPoolsBridge.swift" | tr -d '\n' | tr -s ' ' > /tmp/private-money-poll.$$
+grep -qF 'await IngestSupport.$torIsolation.withValue("label:" + label, operation: { await IngestSupport.getJSON(' /tmp/private-money-poll.$$ \
+    && grep -qF '"X-Labels": label]' /tmp/private-money-poll.$$ && [[ $(grep -o 'IngestSupport.getJSON(' /tmp/private-money-poll.$$ | wc -l) -eq 1 ]] \
+    || { rm -f /tmp/private-money-poll.$$; echo "✗ v1 deposits are asked about in one list, or on one circuit"; exit 1; }
+rm -f /tmp/private-money-poll.$$
 # A fee quote names no address, yours or the payee's (2026-12-08): the body is
 # PrivateMoney's, and no caller can hand the quote an address.
 use "$MOVE" 'let body = PrivateMoney.feeQuoteBody(asset: pool.share, inputs: inputs, outputs: outputs)' "the relayer's fee quote no longer takes its body from feeQuoteBody"
@@ -99,6 +108,9 @@ use "$MOVE" 'try await PrivateAccount.open(account, reason: String(localized: "S
 use "$MOVE" 'let account = try PrivateRootKey.ensure()' "a deposit no longer goes to the root's account"
 use "$FRESHM" 'try await PrivateAccount.open(account, reason: nil)' "a fresh move asks for you (it cannot run in the background)"
 use "$FRESHM" 'while let batch = PrivateRoot.nextBatch(seen) {' "a new phone no longer walks the fresh addresses back"
+# Under v1 a root was marked walked when the book held one of its addresses.
+use "$FRESHM" 'private static let walkedKey = "freshAddresses.walked.v2"' "a root marked walked and never asked about is not walked again"
+use "$FRESHM" 'entries = FreshAddress.joined(entries, walk: book, root: root,' "a walk's addresses are not joined to the book by the model's rule"
 use "$FRESHM" 'async let nonce = PrivateRPC.decimal(network, "eth_getTransactionCount", [address, "latest"])' "the walk no longer asks whether an address moved"
 use "$WATCH" 'store.reconcile(found, root: root, network: network)' "a new phone no longer keeps the notes it found"
 use "$WATCH" 'await store.fillLabelHashes()' "a note found again is never asked about its approval"
@@ -401,7 +413,23 @@ for pair in "8453 0x09aea4b2242abc8bb4bb78d537a67a245a7bec64" "4663 0xd29c85f15d
         || { echo "✗ a home origin's SpokePool is not Across's own on $1"; exit 1; }
 done
 use "Casberi/Casberi/Model/FreshReceive.swift" 'await lookHome(entry, network: network)' "money paid to a receive address on Base or Robinhood is never looked at"
-use "Casberi/Casberi/Model/FreshReceive.swift" 'await PrivateSendAway.lookRefunds(receiveIndex: here.index, receiveRoot: here.root)' "what Across gives back to a private send's sender is never looked at"
+use "Casberi/Casberi/Model/FreshReceive.swift" 'guard !watched.isEmpty || refunds else { return }' "a refund waits unseen until Receive is opened"
+use "Casberi/Casberi/Model/FreshReceive.swift" 'await PrivateSendAway.lookRefunds(root: current?.root ?? PrivateRootKey.currentID, receive: makeForRefund)' "what Across gives back to a private send's sender is never looked at, or goes to the address Receive copies"
+# A refund's address is its own: a payer may hold the one Receive copies, and
+# would learn of the private send. Another is made after it, so it is never the
+# newest; it is kept with the sender before anything is sent there, so a retry
+# makes no second one (a run of twenty unused ends a new phone's walk).
+use "Casberi/Casberi/Model/FreshReceive.swift" 'guard let refund = make(), refund.root == root, make() != nil else { return nil }' "the address a refund goes to can be the one Receive copies next, or another root's"
+awk '/private static func refundIndex\(/,/^    }$/' "Casberi/Casberi/Model/PrivateSendAway.swift" > "$TMPF"
+kp=$(grep -n 'if let kept = watched.first(where: { $0.address == s.address })?.to { return kept }' "$TMPF" | cut -d: -f1)
+mk=$(grep -n 'guard let made = receive(s.root) else { return nil }' "$TMPF" | cut -d: -f1)
+sv=$(grep -n 'if w.address == s.address { w.to = made }' "$TMPF" | cut -d: -f1)
+[[ -n "$kp" && -n "$mk" && -n "$sv" && "$kp" -lt "$mk" && "$mk" -lt "$sv" ]] || { echo "✗ every look makes another address for the same refund"; exit 1; }
+awk '/static func lookRefunds\(/,/^    }$/' "Casberi/Casberi/Model/PrivateSendAway.swift" > "$TMPF"
+af=$(grep -n 'guard affordable >= floorFee else {' "$TMPF" | cut -d: -f1)
+ix=$(grep -n 'guard let receiveIndex = refundIndex(s, receive: receive) else { continue }' "$TMPF" | cut -d: -f1)
+sr=$(grep -n 'FreshSigner.sendRefund(' "$TMPF" | cut -d: -f1)
+[[ -n "$af" && -n "$ix" && -n "$sr" && "$af" -lt "$ix" && "$ix" -lt "$sr" ]] || { echo "✗ an address is made for a refund that cannot go yet, or none for one that does"; exit 1; }
 use "$FSIGN" 'guard network.chainId == FreshTx.homeChain, receiveIndex < FreshAddress.senderBase else' "a refund is sent on to a sender's index, not a receive address"
 use "$FSIGN" 'let recipient = try address(receiveIndex, root: root)' "a refund's recipient is not derived from your own root"
 use "Casberi/Casberi/Model/FreshReceive+Home.swift" 'guard (Self.homeTries[key] ?? 0) < 2 else {' "a dollar Across keeps giving back is sent home a third time"
@@ -428,7 +456,7 @@ use "$MOVE" 'PrivateMoney.choices(balance: held, reserve: "0", decimals: 6, ladd
 use "$MOVE" 'PrivateMoney.ladder(PrivateMoney.usdcLadder, from: leastIn(dollar) ?? "0", decimals: 6, places: 2)' "a dollar's first step is a round number over the pool's minimum, not the minimum"
 use "$MOVE" 'let hash = try await PrivateOnEthereum.send(token: token, amount: value, to: to,' "a private send on Ethereum ignores the token or the recipient"
 use "$MOVE" 'balanceToBalance: tag == nil && balanceToBalance == true' "a private send on Ethereum ignores the recipient's private account (a zk.money tag is paid as an address)"
-use "$ETH" 'let spend = balanceToBalance ? try await engine.prepareTransfer(tokenId: token, amount: hex, to: to)' "balance to balance is not a transfer inside the pool"
+use "$ETH" 'spend = balanceToBalance ? try await engine.prepareTransfer(tokenId: token, amount: hex, to: to)' "balance to balance is not a transfer inside the pool"
 use "$ETH" 'return PrivateMoney.hasViewingKey(answer)' "a recipient's private account is not read off the keystore"
 awk '/static func hasPrivateAccount\(/,/^    }$/' "$ETH" | grep -q 'return nil' || { echo "✗ an unanswered keystore read is taken for no private account (it would pay out publicly)"; exit 1; }
 awk '/    func run\(\) async \{/,/^    }$/' "$MOVE" | grep -q 'guard balanceToBalance != nil else {' || { echo "✗ a private send runs without knowing where it goes"; exit 1; }
@@ -813,6 +841,25 @@ check(book1[1].state == .waiting, "paid and never moved: waiting, so the watch m
 check(book1[3].state == .moved(amount: "0", tx: ""), "moved before: its dust never says too little")
 check(book1[4].state == .waiting && book1[0].state == .waiting, "the next never used is the one Receive shows")
 check(R.restored((0...19).map { seen($0) }).map(\.index) == [0], "nothing used: address 0 alone")
+// A refund's address (5), the one made after it for Receive (6): a new phone
+// finds the refund wherever it had got to, and shows 6.
+for (paid, state) in [(seen(5, "0", 2), F.State.moved(amount: "0", tx: "")), (seen(5, "9"), .waiting)] {
+    let back = R.restored((0...25).map { $0 == 5 ? paid : seen($0) })
+    check(back.map(\.index) == Array(0...6) && back[5].state == state && back[6].state == .waiting, "a refund's address is lost on a new phone, or is the one shown")
+}
+// A walk beside a book that already has addresses: every one stays, in its own
+// state, and only the ones the book had not are added, before the newest.
+let everyState: [F.State] = [.waiting, .moving(amount: "1"), .moved(amount: "2", tx: "0x2"), .tooLittle(amount: "3"), .failed(amount: "4"),
+                             .needsGas(amount: "5"), .sent(amount: "6", tx: "0x6", step: .deposit, nonce: "1", at: t0)]
+let kept = everyState.enumerated().map { i, s in
+    F.Entry(index: UInt32(i), address: "0xkept\(i)", made: t0.addingTimeInterval(Double(i)), state: s, root: "r1", chainId: 1, symbol: i == 5 ? "USDC" : nil)
+} + [F.Entry(index: 40, address: "0xunpaid", made: t0, state: .waiting, root: "r1", chainId: 1), F.Entry(index: 0, address: "0xother", made: t0, state: .failed(amount: "7"), root: "r2", chainId: 1)]
+let found = R.restored((0...29).map { $0 <= 9 ? seen($0, "8", 1) : seen($0) })
+let after = F.joined(kept, walk: found, root: "r1", chainId: 1, at: t0.addingTimeInterval(100)) { "0xwalk\($0)" }
+check(Array(after.prefix(kept.count)) == kept, "a walk loses an address the book had, or changes its state")
+check(after.dropFirst(kept.count).map(\.address) == ["0xwalk7", "0xwalk8", "0xwalk9", "0xwalk10"] && Set(after.map(\.id)).count == after.count, "a walk adds an address twice, or misses one (\(after.map(\.address)))")
+check(after.max { ($0.made, $0.index) < ($1.made, $1.index) }?.index == 10 && after.last?.state == .waiting, "after a walk the newest address is not the unused one")
+check(F.joined(after, walk: found, root: "r1", chainId: 1, at: t0.addingTimeInterval(200)) { "0xagain\($0)" } == after, "walking a book that is whole changes it")
 check(seen(0, "1").used && seen(0, "0", 1).used && !seen(0).used, "used is paid or moved")
 // The device-only account's money, moved in.
 check(R.migrationAmount(spendable: "89999937500000", terms: P.measuredTerms) == "89909937541500", "the balance less the relayer's fee on all of it (\(String(describing: R.migrationAmount(spendable: "89999937500000", terms: P.measuredTerms))))")
@@ -1147,6 +1194,12 @@ var outBook: [F.Entry] = (0..<10).map { F.Entry(index: UInt32($0 + 1), address: 
 outBook.append(F.Entry(index: 0, address: "0xsent", made: made0, state: .sent(amount: "1", tx: "0xab", step: .deposit, nonce: "0", at: made0)))
 check(F.watched(outBook).contains { $0.address == "0xsent" }, "a transaction out on an older address is never asked about again")
 check(F.watched(outBook).count == F.watchCap + 1, "the look asks about more than the newest few and those out")
+// So is one whose move failed, or whose token waits for gas: Try again on it
+// is a look, whoever's turn it is.
+for state in [F.State.failed(amount: "1"), .needsGas(amount: "1")] {
+    outBook[10].state = state
+    check((0..<5).allSatisfy { F.watched(outBook, turn: $0).filter { $0.index == 0 }.count == 1 }, "Try again on an older address does nothing (\(state))")
+}
 // Finding 4: ETH and USDC apart, ETH first; USDC dust never hides ETH.
 check(F.lookOrder(eth: "4300000000000000", usdc: "1", usdcPool: true) == .both, "USDC dust hides the ETH beside it")
 check(F.lookOrder(eth: "0", usdc: "25000000", usdcPool: true) == .usdc && F.lookOrder(eth: "1", usdc: "0", usdcPool: true) == .eth
@@ -1302,7 +1355,11 @@ mutate "a buy that may have landed is put back (finding 3)" "$PM" 's/guard carri
 mutate "the pool's note is not proof of landing (finding 2)" "$PM" 's/if inPool \|\| receipt == true \{ return \.landed \}/if receipt == true { return .landed }/'
 mutate "an unknown transaction is dropped at once (finding 2)" "$FRESH" 's/return age > after \? \.dropped : \.waiting/return .dropped/'
 mutate "a transaction the node holds is dropped (finding 6)" "$FRESH" 's/if nonceTaken == true \|\| known != false \{ return \.waiting \}/if nonceTaken == true { return .waiting }/'
-mutate "a transaction out on an older address is never asked about (finding 2)" "$FRESH" 's/return newest \+ taken \+ rest\.filter\(\\\.isSent\)/return newest + taken/'
+mutate "a transaction out on an older address is never asked about (finding 2)" "$FRESH" 's/return newest \+ taken \+ rest\.filter\(\\\.isUnfinished\)/return newest + taken/'
+mutate "Try again on an older failed address does nothing" "$FRESH" 's/case \.sent, \.failed, \.needsGas: true/case .sent, .needsGas: true/'
+mutate "Try again on an older address short of gas does nothing" "$FRESH" 's/case \.sent, \.failed, \.needsGas: true/case .sent, .failed: true/'
+mutate "a walk writes over what the book had" "$FRESH" 's/return entries \+ walk\.compactMap/return entries.filter { \$0.root != root } + walk.compactMap/'
+mutate "a walk adds an address the book has" "$FRESH" 's/guard !had\.contains\(index\), let found/guard let found/'
 mutate "an older address is never asked about again" "$FRESH" 's/return newest \+ taken \+ rest/return newest + rest/'
 mutate "an address holding more than 18.4 ETH reads as empty" "$FRESH" 's/let have = Decimal\(string: held\) \?\? 0/let have = Decimal(UInt64(held) ?? 0)/'
 mutate "USDC dust hides the ETH beside it (finding 4)" "$FRESH" 's/case \(true, true\): return \.both/case (true, true): return .usdc/'

@@ -114,7 +114,8 @@ enum TorRoute {
 
     /// The wallet the request is about — a call's owner word (`abiAddress`),
     /// else the first EVM address it names, or a Bitcoin one in the path —
-    /// lowercased where case carries nothing; else the host.
+    /// lowercased where case carries nothing; else the transaction whose hash
+    /// it carries, in the body or the URL; else the host.
     static func isolationKey(url: String, body: Data?, host: String) -> String {
         let bodyText = body.flatMap { String(data: $0, encoding: .utf8) } ?? ""
         // **THE OWNER, NOT THE TOKEN (spec 2026-12-10 item 8).** A token
@@ -124,6 +125,12 @@ enum TorRoute {
         // is the first address-shaped ABI word in its calldata (12 zero bytes,
         // then 20 bytes), or a log filter's padded topic.
         if let owner = abiAddress(in: bodyText) { return owner }
+        // Across is asked a fee with the token first, so its shared circuit
+        // held your account, your receive addresses and a private send's
+        // one-time sender together. The depositor is who asks.
+        if let who = url.range(of: #"(?<=[?&]depositor=)0x[0-9a-fA-F]{40}(?![0-9a-fA-F])"#, options: .regularExpression) {
+            return url[who].lowercased()
+        }
         let text = url + " " + bodyText
         if let evm = text.range(of: #"0x[0-9a-fA-F]{40}(?![0-9a-fA-F])"#, options: .regularExpression) {
             return String(text[evm]).lowercased()
@@ -151,7 +158,43 @@ enum TorRoute {
         if let hash = bodyText.range(of: #"0x[0-9a-fA-F]{64}(?![0-9a-fA-F])"#, options: .regularExpression) {
             return "tx:" + bodyText[hash].lowercased()
         }
+        // A hash in the address asked for: Safe's transactions and messages,
+        // a Bitcoin transaction (written without `0x`). Unkeyed, two wallets'
+        // transactions met at the host's exit. A CoW order's id carries its
+        // owner after the hash, and goes on the owner's circuit.
+        if let uid = url.range(of: #"0x[0-9a-fA-F]{112}(?![0-9a-fA-F])"#, options: .regularExpression) {
+            return "0x" + url[uid].dropFirst(66).prefix(40).lowercased()
+        }
+        if let hash = url.range(of: #"(?<![0-9a-fA-F])[0-9a-fA-F]{64}(?![0-9a-fA-F])"#, options: .regularExpression) {
+            return "tx:0x" + url[hash].lowercased()
+        }
         return host
+    }
+
+    /// Whether a link names an account or a transaction: an explorer's page, a
+    /// Safe's. A pasted link's page is read directly, so its site would learn
+    /// which one your IP is looking at; such a page is never fetched
+    /// (`LinkTitle`, `ProductMeta`) and the link keeps its address as its name.
+    static func namesMoney(_ url: String) -> Bool {
+        if isolationKey(url: url, body: nil, host: "") != "" { return true }
+        if url.range(of: #"\bbc1[02-9ac-hj-np-z]{8,87}\b"#, options: .regularExpression) != nil { return true }
+        // Base58 alone between slashes: a Solana account or transaction, an
+        // old Bitcoin address. With a figure and a capital, so a word or a
+        // page's hex id is not taken for one.
+        return url.prefix { $0 != "?" && $0 != "#" }.split(separator: "/").contains {
+            $0.range(of: #"^(?=.*[0-9])(?=.*[A-Z])([1-9A-HJ-NP-Za-km-z]{26,44}|[1-9A-HJ-NP-Za-km-z]{86,88})$"#,
+                     options: .regularExpression) != nil
+        }
+    }
+
+    /// The address a call is made from (`"from"` in its first param), for
+    /// `PrivateRPC`: a one-time address's estimate names the contract it calls
+    /// and maybe others in its data, and keyed on those, several one-time
+    /// addresses met at one exit.
+    static func sender(in params: [Any]) -> String? {
+        guard let from = (params.first as? [String: Any])?["from"] as? String,
+              from.range(of: "^0x[0-9a-fA-F]{40}$", options: .regularExpression) != nil else { return nil }
+        return from.lowercased()
     }
 
     /// The first address an `eth_call`'s calldata (`"data"`/`"input"`) or a

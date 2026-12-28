@@ -39,7 +39,7 @@ enum TacitAfterSwap {
             async let read: Void = TacitAccount.shared.readPublic()
             try? await Task.sleep(for: .seconds(seconds))
             guard !chrome.moveTray, let shown = Double(tac) else { return await read }
-            NSLog("tacitAfterSwap| offered | %@", tac)
+            privateLog("tacitAfterSwap| offered | %@", tac)
             chrome.flash(String(localized: "You got \(TacitShieldSheet.tacText(shown))"),
                          action: .init(label: verb) {
                              opening = tac

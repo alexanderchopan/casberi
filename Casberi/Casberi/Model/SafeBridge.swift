@@ -1683,7 +1683,8 @@ enum SafeBridge {
             return elapsedPhrase(end.timeIntervalSince(start))
         }
         let title: String
-        if executed, (tx["isSuccessful"] as? Bool) == false {
+        let failed = executed && (tx["isSuccessful"] as? Bool) == false
+        if failed {
             title = elapsed.map { String(localized: "Failed after \($0) — \(description) didn't go through") }
                 ?? String(localized: "Failed — \(description) didn't go through")
         } else if executed {
@@ -1701,6 +1702,8 @@ enum SafeBridge {
                           source: sourceName, sourceRef: ref)
         thing.walletAddress = ownerAddress ?? safeAddress
         thing.summary = originNote(tx)
+        // The receipt reads the outcome here: the title is in the phone's language.
+        thing.tags.append(failed ? "Failed" : executed ? "Executed" : "Replaced")
         if let capturedAt { thing.capturedAt = capturedAt }
         context.insert(thing)
         SpotlightIndex.index([thing])
@@ -1745,9 +1748,12 @@ enum SafeBridge {
                 continue   // still live — leave tracked
             }
             // The gateway takes a bare `safeTxHash` as a transaction id
-            // (measured), so this stays one read keyed on what we hold.
+            // (measured), so this stays one read keyed on what we hold. On the
+            // Safe's circuit, already open: a hash alone would open its own.
             guard let root = SafeGatewayShape.txRow(
-                    await SafeServiceGate.get("\(baseURL(chain))/transactions/\(hash)").json)
+                    await IngestSupport.$torIsolation.withValue(safeAddress.lowercased(), operation: {
+                        await SafeServiceGate.get("\(baseURL(chain))/transactions/\(hash)")
+                    }).json)
             else { continue }   // unreachable or throttled this pass — recheck next time
             let executed = (root["isExecuted"] as? Bool) == true
             if executed {
@@ -2228,7 +2234,11 @@ enum SafeBridge {
                              doorURL: safeAppURL(chain: chain, safeAddress: entry.safeAddress),
                              conflicts: rivals))
         }
-        let read = await SafeServiceGate.get("\(baseURL(chain))/transactions/\(safeTxHash)")
+        // On the Safe's circuit when it is known here; the hash's own if not.
+        let known = loadTracking()[ref]?.safeAddress.lowercased()
+        let read = await IngestSupport.$torIsolation.withValue(known) {
+            await SafeServiceGate.get("\(baseURL(chain))/transactions/\(safeTxHash)")
+        }
         if case .throttled = read { return .fail("throttled") }
         guard let root = SafeGatewayShape.txRow(read.json) else { return .fail("unreachable") }
         // `thing.walletAddress` is either the Safe itself (directly watched)

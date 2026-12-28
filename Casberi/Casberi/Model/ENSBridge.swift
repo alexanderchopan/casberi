@@ -333,7 +333,11 @@ enum ENSIngest {
             // Keyed by labelhash since ENSv2: a name-keyed read is
             // a 400 for every name, which this loop would have skipped forever.
             guard let url = ENSName.metadataURL(for: name) else { continue }
-            let (json, status) = await IngestSupport.getJSONStatus(url, service: "ENS")
+            // On the name's own circuit: the URL carries ENS's registrar, whose
+            // address put every name you hold or follow on one.
+            let (json, status) = await IngestSupport.$torIsolation.withValue("name:" + name.lowercased()) {
+                await IngestSupport.getJSONStatus(url, service: "ENS")
+            }
             // A 404 is the service SAYING the registrar has no record — the one
             // negative answer it gives (measured 2026-08-29). Any other failure
             // is not knowing, and must never be read as "nobody owns this".

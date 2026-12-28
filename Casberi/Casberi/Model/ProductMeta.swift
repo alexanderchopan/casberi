@@ -68,6 +68,7 @@ struct ProductMeta {
     /// Also carries the plain <title>, so a caller enriching a pasted link
     /// never needs a second fetch for a non-product page.
     static func fetch(_ url: URL) async -> ProductMeta? {
+        guard !TorRoute.namesMoney(url.absoluteString) else { return nil }
         var request = URLRequest(url: url)
         request.setValue(IngestSupport.safariUserAgent, forHTTPHeaderField: "User-Agent")
         request.timeoutInterval = 8

@@ -4,7 +4,7 @@ import Foundation
 /// them, so `private-away-selftest.sh` compiles this file alone.
 
 /// The relayer's fee, held: never half of what is sent, never half again the
-/// first quote.
+/// first quote, never three times the fee the page showed.
 ///
 /// **THE FEE IS IN THE POOL'S SHARES AND THE AMOUNT IS IN THE TOKEN.** Shares
 /// have 18 places and USDC six, so comparing them as they came refused every
@@ -25,22 +25,39 @@ enum RelayFeeRule {
         return Double(amount) ?? .infinity
     }
 
-    static func holds(fee: Double, first: Double, amount: Double, tokenDecimals: Int, shareDecimals: Int) -> Bool {
-        let shares = amount * pow(10, Double(shareDecimals - tokenDecimals))
-        return fee <= shares / 2 && fee <= first * 1.5
+    /// `shown`: the fee on the page, in the token as `amount` is. A relayer
+    /// could name a small one there and another at the send. Three times it
+    /// leaves room for what is honest: the page asks for one note's fee and five
+    /// cost 1.7 times that, and gas moves while the proof is made.
+    static func holds(fee: Double, first: Double, amount: Double, shown: Double? = nil, tokenDecimals: Int, shareDecimals: Int) -> Bool {
+        let scale = pow(10, Double(shareDecimals - tokenDecimals))
+        return fee <= amount * scale / 2 && fee <= first * 1.5 && shown.map { fee <= $0 * scale * 3 } != false
+    }
+
+    /// Whether a send that is not Max pays out what was asked for. `out` is the
+    /// router's own quote for the recipient, in the token as `amount` is. The
+    /// two come from two reads of a rate that only rises, and a node a few
+    /// blocks behind answers the second a hair or one unit short: so a
+    /// thousandth and a unit are let go. An `out` nobody can read pays nothing.
+    static func pays(out: Double, amount: Double) -> Bool {
+        out.isFinite && out + 1 >= amount * 0.999
     }
 
     /// The most gas a relay is priced for. The relayer charges 1.4 million for
     /// one note and 2.4 million for the five it takes at most.
     static let relayGas = 4_000_000.0
 
+    /// What the relayer adds to Ethereum's base fee, whatever the node's own
+    /// tip: a tenth of a gwei, in wei. It is most of the price when gas is cheap.
+    static let relayTip = 100_000_000.0
+
     /// The same for a move's gas: a few cents of ETH sent to a one-time
     /// address, always less than the fee to send it, so half of the amount
     /// says nothing. Held instead to twice the quote the move was priced on
     /// (more notes cost more than the one it asked about), and to a relay's
-    /// gas at the node's own price, which no relayer names.
+    /// gas at the node's own price and the relayer's tip, which no relayer names.
     static func holdsGas(fee: Double, first: Double, quoted: Double, maxFee: Double) -> Bool {
-        fee > 0 && fee <= quoted * 2 && fee <= first * 1.5 && fee <= relayGas * maxFee
+        fee > 0 && fee <= quoted * 2 && fee <= first * 1.5 && fee <= relayGas * (maxFee + relayTip)
     }
 }
 

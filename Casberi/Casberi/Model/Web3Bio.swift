@@ -241,7 +241,12 @@ enum Web3Bio {
         let key = cacheKey(query)
         if let cached = cache[key] { return cached }
         guard let url = url(for: query) else { return .unreadable }
-        let (json, status) = await IngestSupport.getJSONStatus(url.absoluteString)
+        // An address rides its own circuit already; a name, which the host's
+        // one circuit would gather with every other, takes one of its own.
+        let circuit = ENS.isHexAddress(query) ? nil : "name:" + key
+        let (json, status) = await IngestSupport.$torIsolation.withValue(circuit) {
+            await IngestSupport.getJSONStatus(url.absoluteString)
+        }
         let outcome = parse(json, status: status)
         switch outcome {
         case .records, .none: cache[key] = outcome

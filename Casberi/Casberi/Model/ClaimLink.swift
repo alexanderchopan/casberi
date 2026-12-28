@@ -39,9 +39,11 @@ enum ClaimLink {
     /// After a week unclaimed, the link's row says so (decision 4).
     static let nudgeAfter: TimeInterval = 7 * 24 * 60 * 60
 
-    /// A link made and never seen funded is let go after two days: its send
+    /// A link made and never seen funded is let go after sixty days: its send
     /// did not go (the relayer refused, the sheet was closed before it ran).
-    static let unfundedAfter: TimeInterval = 2 * 24 * 60 * 60
+    /// Not days: a link paid just before the phone was put away for a week is
+    /// first read when it is opened again.
+    static let unfundedAfter: TimeInterval = 60 * 24 * 60 * 60
 
     // MARK: - The link
 
@@ -123,8 +125,10 @@ enum ClaimLink {
     enum Standing: Equatable {
         /// Nothing came: it is paid whole.
         case empty
-        /// A USDC link's gas is there, or on its way: its USDC alone is missing.
+        /// A USDC link's gas is there: its USDC alone is missing.
         case gasOnly
+        /// Its gas left minutes ago and is not there yet: nothing goes until it is.
+        case gasComing
         /// What was sent to it is there: nothing more goes.
         case paid
         /// Its key has moved: the next link is paid, beside this one.
@@ -134,12 +138,20 @@ enum ClaimLink {
     /// **A LINK THIS PHONE BEGAN TO PAY IS ITS OWN.** Money at it is the
     /// earlier try's, never another phone's: it stays in the book, and a second
     /// try sends only what is missing. `eth` and `usdc` are decimal.
-    static func standing(_ link: Link, nonce: String, eth: String, usdc: String) -> Standing {
+    static func standing(_ link: Link, nonce: String, eth: String, usdc: String, now: Date) -> Standing {
         if nonce != "0" { return .spent }
         guard link.asked == "USDC" else { return eth == "0" ? .empty : .paid }
         if usdc != "0" { return .paid }
-        return eth != "0" || link.gas == true ? .gasOnly : .empty
+        if eth != "0" { return .gasOnly }
+        // USDC beside no ETH could be neither claimed nor taken back, and a
+        // relayed transaction can still fail on chain: gas not there after ten
+        // minutes is sent again.
+        guard link.gas == true, let sent = link.sent, now.timeIntervalSince(sent) < gasLands else { return .empty }
+        return .gasComing
     }
+
+    /// How long a link's gas, relayed, is given to be read there.
+    static let gasLands: TimeInterval = 10 * 60
 
     /// How long ETH alone on a USDC link is taken for gas sent ahead of its USDC.
     static let gasAhead: TimeInterval = 60 * 60

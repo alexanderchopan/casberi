@@ -23,27 +23,72 @@ enum ENS {
     }
 
     /// A name made to read as another (security review 2026-12-18): an
-    /// invisible or direction-changing character, or a label mixing Latin
-    /// with Greek or Cyrillic (`vіtalik.eth` with a Cyrillic і). Such a name
-    /// is no name to pay; it never resolves, so Move never shows it.
+    /// invisible or direction-changing character, a styled letter (`ｖitalik`),
+    /// a label mixing Latin with Greek or Cyrillic (`vіtalik.eth` with a
+    /// Cyrillic і), or one spelled wholly in their letters that draw as Latin.
+    /// Such a name is no name to pay; it never resolves, so Move never shows
+    /// it. A dotless ı goes too: few names carry one, and a payment to the
+    /// wrong one never comes back.
     static func isDisguised(_ name: String) -> Bool {
-        for label in name.split(separator: ".") {
-            var latin = false, other = false
-            for u in label.unicodeScalars {
-                // Invisible or direction-changing marks; the joiner and the
-                // variation selector inside an emoji (❤️, 👨‍👩‍👧) are kept.
-                if [0x200B, 0x200C, 0x200E, 0x200F, 0x2060, 0xFEFF, 0x061C].contains(u.value)
-                    || (0x202A...0x202E).contains(u.value) || (0x2066...0x2069).contains(u.value) { return true }
-                guard u.properties.isAlphabetic else { continue }
-                switch u.value {
-                case 0x41...0x5A, 0x61...0x7A, 0xC0...0x2AF, 0x1E00...0x1EFF: latin = true
-                case 0x370...0x3FF, 0x400...0x52F, 0x530...0x58F, 0x13A0...0x13FF, 0x1F00...0x1FFF: other = true
-                default: break
-                }
+        name.split(separator: ".").contains { isDisguised(label: Array($0.unicodeScalars)) }
+    }
+
+    private static func isDisguised(label: [Unicode.Scalar]) -> Bool {
+        var latin = false, other = false, otherReadsLatin = true
+        for (i, u) in label.enumerated() {
+            if u.isASCII {
+                if u.properties.isAlphabetic { latin = true }
+                continue
             }
-            if latin && other { return true }
+            switch u.value {
+            // Drawn as nothing, or changing the direction of what follows.
+            case 0xAD, 0x34F, 0x61C, 0x115F, 0x1160, 0x17B4, 0x17B5, 0x180B...0x180F, 0x200B, 0x200C, 0x200E, 0x200F,
+                 0x2028...0x202E, 0x2060...0x206F, 0x3164, 0xFE00...0xFE0D, 0xFEFF, 0xFFA0, 0xFFF9...0xFFFB,
+                 0xE0100...0xE01EF:
+                return true
+            // The joiner, the emoji style and the tags of a flag belong to an
+            // emoji (👨‍👩‍👧, ❤️, 1️⃣, 🏴󠁧󠁢󠁥󠁮󠁧󠁿), and are nothing anywhere else.
+            case 0x200D:
+                guard isEmojiPart(label, i - 1), isEmojiPart(label, i + 1) else { return true }
+                continue
+            case 0xFE0E, 0xFE0F:
+                let keycap = i + 1 < label.count && label[i + 1].value == 0x20E3
+                guard isEmojiPart(label, i - 1) || (keycap && i > 0 && label[i - 1].properties.isEmoji) else { return true }
+                continue
+            case 0xE0000...0xE007F:
+                let flag = label[..<i].last { !(0xE0020...0xE007E).contains($0.value) }
+                guard flag?.value == 0x1F3F4 else { return true }
+                continue
+            default: break
+            }
+            guard !u.properties.isEmoji else { continue }
+            // A letter or figure in another style: full width, bold, circled.
+            if String(u).precomposedStringWithCompatibilityMapping.unicodeScalars
+                .contains(where: { $0.isASCII && ($0.properties.isAlphabetic || $0.properties.numericType != nil) }) { return true }
+            guard u.properties.isAlphabetic else { continue }
+            switch u.value {
+            // Dotless, phonetic and small-capital letters that draw as Latin ones.
+            case 0x131, 0x1C0, 0x237, 0x251, 0x261, 0x262, 0x269, 0x26A, 0x274, 0x280, 0x28F, 0x299, 0x29C, 0x29F, 0x1D00...0x1D2B:
+                return true
+            case 0xC0...0x2AF, 0x1E00...0x1EFF: latin = true
+            case 0x370...0x3FF, 0x400...0x52F, 0x530...0x58F, 0x13A0...0x13FF, 0x1F00...0x1FFF:
+                other = true
+                if !u.properties.lowercaseMapping.unicodeScalars.allSatisfy(readsLatin.contains) { otherReadsLatin = false }
+            // Another script's letter: the label is not Latin to the eye.
+            default: otherReadsLatin = false
+            }
         }
-        return false
+        return other && (latin || otherReadsLatin)
+    }
+
+    /// Cyrillic, Greek and Armenian small letters that draw as Latin ones.
+    private static let readsLatin = Set("аеорсухіјѕһԁԛԝѵӏүкοανικρτυχϲϳօոսհյց".unicodeScalars)
+
+    /// Whether the scalar at `i` is part of an emoji: a figure is not one.
+    private static func isEmojiPart(_ label: [Unicode.Scalar], _ i: Int) -> Bool {
+        guard label.indices.contains(i) else { return false }
+        let u = label[i]
+        return !u.isASCII && (u.properties.isEmoji || u.value == 0xFE0F || u.value == 0x20E3)
     }
 
     /// Resolves an ENS name to its `0x` address, or nil (not a name, no record,
@@ -83,8 +128,11 @@ enum ENS {
         let name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard looksLikeName(name), let data = ENSName.Universal.calldata(for: name) else { return nil }
         let answer: ENSName.Universal.Answer
-        switch await WalletApprovals.ethCallAgreed(network: "eth-mainnet",
-                                                          to: ENSName.Universal.address, data: data) {
+        // Each name on its own circuit: the call names only the resolver,
+        // where every name you ask for met at one exit.
+        switch await IngestSupport.$torIsolation.withValue("name:" + name.lowercased(), operation: {
+            await WalletApprovals.ethCallAgreed(network: "eth-mainnet", to: ENSName.Universal.address, data: data)
+        }) {
         case .result(let hex):         answer = ENSName.Universal.answer(result: hex)
         case .reverted(let data):      answer = ENSName.Universal.answer(revertData: data)
         case .unreachable:             answer = .unreadable
@@ -113,8 +161,9 @@ enum ENS {
         guard lower.hasSuffix(".base.eth") else { return nil }
         let node = ENSName.Universal.namehash(lower)
         func read(_ to: String, _ selector: String) async -> String? {
-            guard case .result(let hex) = await WalletApprovals.ethCallAgreed(
-                network: "base-mainnet", to: to, data: selector + Keccak256.hexString(node)) else { return nil }
+            guard case .result(let hex) = await IngestSupport.$torIsolation.withValue("name:" + lower, operation: {
+                await WalletApprovals.ethCallAgreed(network: "base-mainnet", to: to, data: selector + Keccak256.hexString(node))
+            }) else { return nil }
             let digits = hex.lowercased().hasPrefix("0x") ? String(hex.dropFirst(2)) : hex
             guard digits.count == 64, digits.prefix(24).allSatisfy({ $0 == "0" }) else { return nil }
             let address = "0x" + digits.suffix(40)
@@ -139,8 +188,9 @@ enum ENS {
         for coin in ENSName.Universal.coinTypes(chainId: chainId) {
             guard let data = ENSName.Universal.calldata(for: name, coinType: coin) else { return nil }
             let answer: ENSName.Universal.Answer
-            switch await WalletApprovals.ethCallAgreed(network: "eth-mainnet",
-                                                              to: ENSName.Universal.address, data: data) {
+            switch await IngestSupport.$torIsolation.withValue("name:" + name.lowercased(), operation: {
+                await WalletApprovals.ethCallAgreed(network: "eth-mainnet", to: ENSName.Universal.address, data: data)
+            }) {
             case .result(let hex):         answer = ENSName.Universal.answer(coinResult: hex)
             case .reverted(let data):      answer = ENSName.Universal.answer(revertData: data)
             case .unreachable:             answer = .unreadable

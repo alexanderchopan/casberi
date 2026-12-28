@@ -152,7 +152,10 @@ final class PrivateSendSteps {
     /// go through and whether anything left. Said once, by when it started.
     static func announceEnd(from old: Run?, to new: Run?) {
         guard let old, old.isRunning, let new, !new.isRunning, new.started == old.started,
-              !new.quiet, let ok = new.ok else { return }
+              !new.quiet,
+              // One that may have gone says where to look, as a failure after the
+              // hand-off does; one waiting for its block waits for `settleUnseen`.
+              let ok = new.ok ?? (new.unseen != nil && new.reason != nil ? false : nil) else { return }
         // A private send is one this device PROVES (Aztec's, Railgun's): a
         // move-in or an Aave loan is signed on Ethereum, and is no private send.
         guard new.plan.steps.contains(where: { $0.key == .proving }) else { return }

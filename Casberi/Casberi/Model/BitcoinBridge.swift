@@ -463,7 +463,9 @@ enum BitcoinBridge {
             guard !pending.isEmpty else { continue }
             var stillPending: [String] = []
             for txid in pending {
-                guard let status = await txStatus(txid) else { stillPending.append(txid); continue }
+                // On the wallet's circuit: a hash alone would open one of its own.
+                guard let status = await IngestSupport.$torIsolation.withValue(address, operation: { await txStatus(txid) })
+                else { stillPending.append(txid); continue }
                 guard status.confirmed, let height = status.height else {
                     stillPending.append(txid)   // still unconfirmed — keep watching
                     continue
@@ -822,7 +824,8 @@ enum BitcoinBridge {
                     row.title = title
                     context.saveHonestly()
                 }
-                switch await txState(txid) {
+                let state = await IngestSupport.$torIsolation.withValue(entry.address) { await txState(txid) }
+                switch state {
                 case .unreachable:
                     continue
                 case .confirmed(let height):
@@ -968,23 +971,16 @@ enum BitcoinBridge {
     /// hosts, not JSON, so it can't ride `IngestSupport.getJSON`.
     private static func tipHeight() async -> Int? {
         for host in hosts {
-            if let h = await rawInt("\(host)/blocks/tip/height") { return h }
+            if let h = await bounded({ await rawInt("\(host)/blocks/tip/height") }) as? Int { return h }
         }
         return nil
     }
 
+    /// Through the same door as the reads beside it: asked directly, it told
+    /// both hosts your IP at the moment your addresses were asked for over Tor.
     private static func rawInt(_ url: String) async -> Int? {
-        guard let u = URL(string: url) else { return nil }
-        var request = URLRequest(url: u)
-        request.timeoutInterval = 15
-        NetworkLedger.shared.record(request)
-        guard let (data, response) = try? await URLSession.shared.data(for: request),
-              (response as? HTTPURLResponse)?.statusCode == 200,
-              let text = String(data: data, encoding: .utf8)?
-                .trimmingCharacters(in: .whitespacesAndNewlines),
-              let value = Int(text)
-        else { return nil }
-        return value
+        guard let u = URL(string: url), let text = await IngestSupport.getText(u) else { return nil }
+        return Int(text.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
     // MARK: - Probe

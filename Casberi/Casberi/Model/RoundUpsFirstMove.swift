@@ -89,7 +89,7 @@ final class RoundUpsFirstMove {
         guard await isRegistered(account) == false else { return }
         let fee = await Self.fee(account)
         target = RoundUpsFirst.target(poolMinimum: PrivateMoneyStore.shared.roundUpsMinimum, reserve: fee)
-        NSLog("roundUpsFirst| not registered | fee %@ | target %@", fee ?? "-", target ?? "-")
+        privateLog("roundUpsFirst| not registered | fee %@ | target %@", fee ?? "-", target ?? "-")
     }
 
     /// The page's sentence while the first move is between its halves.
@@ -128,7 +128,7 @@ final class RoundUpsFirstMove {
     func began(_ c: RoundUpsFirst.Crossing) {
         keep(c)
         ready = false
-        NSLog("roundUpsFirst| crossing | %@ leaves, %@ arrives", c.input, c.output)
+        privateLog("roundUpsFirst| crossing | %@ leaves, %@ arrives", c.input, c.output)
         Task {
             for _ in 0..<12 where crossing != nil && !ready {
                 try? await Task.sleep(for: .seconds(10))
@@ -151,7 +151,7 @@ final class RoundUpsFirstMove {
             if !c.arrived { var seen = c; seen.arrived = true; keep(seen) }
             ready = !c.inFlight(.now)
         case .gone:
-            NSLog("roundUpsFirst| gone from Ethereum | %@ | %@", c.output, c.sent == nil ? "spent" : "deposited")
+            privateLog("roundUpsFirst| gone from Ethereum | %@ | %@", c.output, c.sent == nil ? "spent" : "deposited")
             if c.sent != nil { saved(c.output) } else { keep(nil) }
         case .gaveBack:
             // Never left Aave (its operation failed), it is Round-ups still;
@@ -160,7 +160,7 @@ final class RoundUpsFirstMove {
             let whole = RoundUpsPot.sum(RoundUpsPot.pot, c.input)
             if YourAccountOp.atMost(whole, there) { RoundUpsPot.pot = whole }
             else { RoundUpsPot.owed = RoundUpsPot.sum(RoundUpsPot.owed, c.input) }
-            NSLog("roundUpsFirst| did not arrive | %@ counted again", c.input)
+            privateLog("roundUpsFirst| did not arrive | %@ counted again", c.input)
             keep(nil)
         }
         SpendingReading.shared.rereadRoundUps()
@@ -200,7 +200,7 @@ final class RoundUpsFirstMove {
             keepRegistered(c.account.lowercased())
             saved(budget)
         }
-        NSLog("roundUpsFirst| deposited | %@ of %@ | %@", budget, c.output, made.tx ?? "not yet seen")
+        privateLog("roundUpsFirst| deposited | %@ of %@ | %@", budget, c.output, made.tx ?? "not yet seen")
         Task { await PrivateMoneyStore.shared.refresh(force: true) }
     }
 

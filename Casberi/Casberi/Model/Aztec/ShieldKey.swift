@@ -82,7 +82,7 @@ enum ShieldKey {
         }
         let hash = "0x" + Keccak256.hexString(Keccak256.hash(raw))
         do {
-            _ = try await PrivateRPC.call(net, "eth_sendRawTransaction", [TestnetTx.hex(raw)])
+            _ = try await IngestSupport.$torIsolation.withValue(from.lowercased()) { try await PrivateRPC.call(net, "eth_sendRawTransaction", [TestnetTx.hex(raw)]) }
         } catch FreshSigner.Failure.refused(let why) where why.lowercased().contains("already known") {}
         privateLog("shieldKey| sent | %@ | gas %d", hash, gas)
         return hash

@@ -89,6 +89,14 @@ enum FreshAddress {
         var token: String { symbol ?? "ETH" }
         /// A transaction for it is out and not yet seen.
         var isSent: Bool { if case .sent = state { true } else { false } }
+        /// Its money is not in yet: a transaction out, a move that failed, or
+        /// a token short of gas.
+        var isUnfinished: Bool {
+            switch state {
+            case .sent, .failed, .needsGas: true
+            default: false
+            }
+        }
     }
 
     enum State: Codable, Equatable {
@@ -202,6 +210,21 @@ enum FreshAddress {
         entries.filter { $0.root == root }.map(\.index).max().map { $0 + 1 } ?? 0
     }
 
+    /// The book after a walk: every address it had, in the state it had, and
+    /// beside them the ones only the walk found. A balance and a nonce cannot
+    /// tell a move under way or one that failed, so they never replace a state.
+    static func joined(_ entries: [Entry], walk: [(index: UInt32, state: State)], root: String, chainId: Int?, at: Date,
+                       address: (UInt32) -> String?) -> [Entry] {
+        let network = chainId ?? 11_155_111
+        let had = Set(entries.filter { $0.root == root && $0.network == network }.map(\.index))
+        return entries + walk.compactMap { index, state in
+            guard !had.contains(index), let found = address(index) else { return nil }
+            // Oldest index first, so the newest is the address Receive shows.
+            return Entry(index: index, address: found, made: at.addingTimeInterval(Double(index) / 1000),
+                         state: state, root: root, chainId: chainId)
+        }
+    }
+
     /// The addresses asked about on each look: the newest few and two of the
     /// others, but never one whose move is under way. Asked together, they
     /// meet at the node (through Tor, so not at an address of yours).
@@ -215,11 +238,12 @@ enum FreshAddress {
             .sorted { ($0.made, $0.index) > ($1.made, $1.index) }
         guard open.count > watchCap else { return open }
         let newest = Array(open.prefix(watchCap - watchOlder)), rest = open.dropFirst(watchCap - watchOlder)
-        let older = rest.filter { !$0.isSent }
+        let older = rest.filter { !$0.isUnfinished }
         let taken = (0..<min(watchOlder, older.count)).map { older[(turn * watchOlder + $0) % older.count] }
-        // One with a transaction out is looked at however old (finding 2):
-        // otherwise newer addresses would hide it and it would never resolve.
-        return newest + taken + rest.filter(\.isSent)
+        // One with a transaction out, or holding money it could not move, is
+        // looked at however old: otherwise newer addresses would hide it, and
+        // Try again on it did nothing until its turn came.
+        return newest + taken + rest.filter(\.isUnfinished)
     }
 
     /// What a look at an address's balance does: move it, say it was too

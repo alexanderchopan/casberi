@@ -1024,6 +1024,22 @@ signed by this phone's key with a recovery key and an optional co-signer.
   receipt, and each wallet's prices, ride their own circuit. Why: one
   provider or exit seeing both sides is the link private money exists to
   break. Bitrefill and Gnosis Chain still go direct after you act there.
+- One question to a route, and no lists: a name, a deposit's label, a
+  one-time address and each wallet's reads by id are asked on routes of
+  their own, and Morpho and 0xBow are never handed several of yours at once.
+  A contract watch names every contract Casberi can hold money in, held or
+  not. A pasted link to an account or a transaction keeps its address as its
+  name, since reading its title would show that site which one you look at.
+  A private send's refund goes to an address nobody was given. Why: a list,
+  or two things asked from one place, says they are one person's.
+- **The fee on the page sets a ceiling on what a private move pays**: three
+  times it at Privacy Pools, since gas moves while the proof is made, and a
+  fifth more at Tacit. Past that it stops, nothing sent. Why: the one who
+  names the fee is the one who is paid it.
+- **A name that draws as another is no name to pay.** Letters in another
+  style, invisible marks, and names spelled wholly in letters that look
+  Latin never resolve. A few honest names go with them. Why: a payment to
+  the wrong one never comes back.
 - Fable review (2026-12-19): taking Face ID away waits 48 hours like
   adding a face; Shortcuts and Siri reach what Spotlight may hold, never
   wallet rows; a page connected as your co-signer can never call your Safe.

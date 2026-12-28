@@ -125,7 +125,7 @@ final class ClaimReceived {
             await plan()
         } catch {
             readFailed = true
-            NSLog("claimReceived| read failed | %@", String(describing: error))
+            privateLog("claimReceived| read failed | %@", String(describing: error))
         }
     }
 
@@ -163,11 +163,11 @@ final class ClaimReceived {
                                                   nonce: Int(nonce) ?? 0) { _ in }
             done = true
             // Its arrival lands as your account's own transaction: no row here.
-            NSLog("claimReceived| public | %@ | %@", ClaimLink.name(opened.chainId) ?? "-", hash)
+            privateLog("claimReceived| public | %@ | %@", ClaimLink.name(opened.chainId) ?? "-", hash)
             return String(localized: "Claimed to your public account")
         } catch {
             line = ClaimLinks.words(error)
-            NSLog("claimReceived| public failed | %@", String(describing: error))
+            privateLog("claimReceived| public failed | %@", String(describing: error))
             return nil
         }
     }
@@ -178,7 +178,7 @@ final class ClaimReceived {
 
     func claimPrivate(context: ModelContext?) async -> String? {
         guard working == nil, let opened, opened.own == nil, ClaimLink.depositsOn(opened.chainId),
-              case .rows(privately: .claim, _)? = offer, let budget, let eth else { return nil }
+              case .rows(privately: .claim, _)? = offer, let budget, eth != nil else { return nil }
         #if DEBUG
         if sample { line = String(localized: "A sample: nothing to claim"); return nil }
         #endif
@@ -191,9 +191,11 @@ final class ClaimReceived {
         defer { working = nil }
         do {
             let fees = try await PrivateRPC.fees(network)
+            // Read again: gas an earlier try paid may have landed since.
+            if dollars { self.eth = try await ClaimLinks.read(opened.address, on: 1).balance }
             // A USDC link's gas: what its own ETH lacks comes from your
             // private ETH, relayed (nothing names you), before anything else.
-            if dollars, let gas = ClaimLink.tokenDepositGas(eth: eth, maxFee: String(fees.maxFee)), gas.short != "0",
+            if dollars, let eth = self.eth, let gas = ClaimLink.tokenDepositGas(eth: eth, maxFee: String(fees.maxFee)), gas.short != "0",
                let pay = FreshAddress.gasToPay(ethHeld: eth, maxFee: String(fees.maxFee)) {
                 line = String(localized: "Paying its gas…")
                 guard let ethPool = network.yieldPool(for: PrivateMove.eth),
@@ -202,7 +204,7 @@ final class ClaimReceived {
                 }
                 let tx = try await PrivateOnEthereum.send(token: PrivateMove.eth, amount: pay, to: opened.address,
                                                           reason: String(localized: "Claim into your private account"), gasQuote: quote)
-                NSLog("claimReceived| gas from private ETH | %@ wei | %@", pay, tx)
+                privateLog("claimReceived| gas from private ETH | %@ wei | %@", pay, tx)
                 guard try await FreshSigner.landed(tx, on: network) else { throw Stop.notYet }
                 self.eth = try await ClaimLinks.read(opened.address, on: 1).balance
             }
@@ -237,7 +239,7 @@ final class ClaimReceived {
                                                amount: PrivateMoney.decimal(hex: d.shares), decimals: pool.shareDecimals, chainId: network.chainId,
                                                tx: hash, at: Date(), status: .waiting, root: account, share: pool.share))
             let figure = PrivateMoney.figure(PrivateMoney.decimal(hex: d.underlyingNeeded), decimals: pool.underlyingDecimals, symbol: pool.symbol)
-            NSLog("claimReceived| deposited | %@ | label hash %@", hash, d.labelHash)
+            privateLog("claimReceived| deposited | %@ | label hash %@", hash, d.labelHash)
             done = true
             guard try await FreshSigner.landed(hash, on: network, seconds: 120) else {
                 return String(localized: "Sent; Ethereum has not confirmed it yet")
@@ -250,7 +252,7 @@ final class ClaimReceived {
             return nil
         } catch {
             line = (error as? Stop).map { _ in String(localized: "The move did not match what arrived") } ?? PrivateMove.words(error, network: network)
-            NSLog("claimReceived| private failed | %@", String(describing: error))
+            privateLog("claimReceived| private failed | %@", String(describing: error))
             return nil
         }
     }

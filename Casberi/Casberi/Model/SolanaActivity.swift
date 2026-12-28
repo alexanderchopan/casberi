@@ -202,7 +202,11 @@ enum SolanaActivity {
         var txs: [(String, [String: Any])] = []
         for start in stride(from: 0, to: sigs.count, by: batchSize) {
             let chunk = sigs[start..<min(start + batchSize, sigs.count)].map(\.0)
-            guard let got = await transactions(chunk, url: url) else { return nil }
+            // On the wallet's circuit: a batch of signatures names no wallet,
+            // so every wallet's transactions shared the host's.
+            guard let got = await IngestSupport.$torIsolation.withValue(address, operation: {
+                await transactions(chunk, url: url)
+            }) else { return nil }
             txs += got
         }
 

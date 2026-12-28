@@ -224,10 +224,11 @@ enum ContactIndex {
     }
 
     /// One corpus row as the activity pass reads it: the identity keys it
-    /// names (`keys(...)`), its title, when, and whether it was WITH you.
+    /// names (`keys(...)`), its title, when, and whether it was WITH you. No
+    /// title for a row that may not leave the app: it dates, and says nothing.
     struct ActivityRow: Equatable {
         let keys: [String]
-        let title: String
+        let title: String?
         let at: Date
         let acted: Bool
     }
@@ -239,8 +240,8 @@ enum ContactIndex {
         for row in rows {
             for key in row.keys {
                 var a = out[key] ?? Activity()
-                if (a.lastAt ?? .distantPast) < row.at {
-                    a.lastAt = row.at; a.lastThing = row.title
+                if let title = row.title, (a.lastAt ?? .distantPast) < row.at {
+                    a.lastAt = row.at; a.lastThing = title
                 }
                 if row.acted, (a.actedAt ?? .distantPast) < row.at { a.actedAt = row.at }
                 out[key] = a

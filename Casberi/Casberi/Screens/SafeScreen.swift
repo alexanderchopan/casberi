@@ -287,6 +287,9 @@ struct SafeScreen: View {
                             enclaveAddress = nil
                         },
                         onRemake: {
+                            // Asked again at the tap: a live key is never deleted here.
+                            enclavePresence = SafeEnclaveKey.presence()
+                            guard enclavePresence != .present else { return }
                             SafeEnclaveKey.delete()
                             enclavePresence = .none
                             enclaveAddress = nil

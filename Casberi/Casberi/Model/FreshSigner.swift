@@ -70,7 +70,7 @@ enum FreshSigner {
                 _ = try await PrivateRPC.call(network, "eth_call", [["from": from, "to": to, "data": data, "value": value,
                                                                       "gas": "0x" + String(gas, radix: 16)], "latest"])
             } catch Failure.refused(let why) {
-                NSLog("freshAddress| would revert | %@ | %@", network.name, why)
+                privateLog("freshAddress| would revert | %@ | %@", network.name, why)
                 throw Failure.reverted(why)
             }
         }
@@ -111,7 +111,7 @@ enum FreshSigner {
         } catch Failure.refused(let why) where why.lowercased().contains("already known") {
             // The node has it already: out.
         }
-        NSLog("freshAddress| sent | %@ | %@ | gas %d", network.name, hash, gas)
+        privateLog("freshAddress| sent | %@ | %@ | gas %d", network.name, hash, gas)
         return hash
     }
 
@@ -142,7 +142,7 @@ enum FreshSigner {
             _ = try await IngestSupport.$torIsolation.withValue(from.lowercased()) { try await PrivateRPC.call(at: node, named: name, "eth_sendRawTransaction", [TestnetTx.hex(raw)]) }
         } catch Failure.refused(let why) where why.lowercased().contains("already known") {
         }
-        NSLog("freshAddress| sent dollar | %@ | %@ | gas %d", name, hash, gas)
+        privateLog("freshAddress| sent dollar | %@ | %@ | gas %d", name, hash, gas)
         return hash
     }
 
@@ -174,7 +174,7 @@ enum FreshSigner {
             _ = try await IngestSupport.$torIsolation.withValue(from.lowercased()) { try await PrivateRPC.call(network, "eth_sendRawTransaction", [TestnetTx.hex(raw)]) }
         } catch Failure.refused(let why) where why.lowercased().contains("already known") {
         }
-        NSLog("freshAddress| refund sent on | %@ | to receive %u", hash, receiveIndex)
+        privateLog("freshAddress| refund sent on | %@ | to receive %u", hash, receiveIndex)
         return hash
     }
 
@@ -205,7 +205,7 @@ enum FreshSigner {
             _ = try await IngestSupport.$torIsolation.withValue(from.lowercased()) { try await PrivateRPC.call(network, "eth_sendRawTransaction", [TestnetTx.hex(raw)]) }
         } catch Failure.refused(let why) where why.lowercased().contains("already known") {
         }
-        NSLog("freshAddress| sent away | %@ | gas %d", hash, gas)
+        privateLog("freshAddress| sent away | %@ | gas %d", hash, gas)
         return hash
     }
 
@@ -236,7 +236,7 @@ enum FreshSigner {
             _ = try await IngestSupport.$torIsolation.withValue(from.lowercased()) { try await PrivateRPC.call(at: node, named: name, "eth_sendRawTransaction", [TestnetTx.hex(raw)]) }
         } catch Failure.refused(let why) where why.lowercased().contains("already known") {
         }
-        NSLog("freshAddress| sent home | %@ | %@ | gas %d", name, hash, gas)
+        privateLog("freshAddress| sent home | %@ | %@ | gas %d", name, hash, gas)
         return hash
     }
 
@@ -264,7 +264,7 @@ enum PrivateRPC {
             // The main node down or busy: once to the standby, never a log
             // read (`PrivacyNetwork.standbyRpcUrl`, 2026-12-02).
             guard method != "eth_getLogs", method != "eth_sendRawTransaction", let standby = network.standbyRpcUrl else { throw FreshSigner.Failure.node(why) }
-            NSLog("privateRPC| standby | %@ | %@", method, why)
+            privateLog("privateRPC| standby | %@ | %@", method, why)
             return try await call(at: standby, named: network.name, method, params)
         }
     }
@@ -278,8 +278,13 @@ enum PrivateRPC {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONSerialization.data(withJSONObject: ["jsonrpc": "2.0", "id": 1, "method": method, "params": params])
         request.timeoutInterval = 30
+        // A call made from an address rides that address's circuit, never
+        // the one of the contract it calls, which every address shares.
+        let circuit = IngestSupport.torIsolation ?? TorRoute.sender(in: params)
         for attempt in 0..<5 {
-            guard let (data, http) = await IngestSupport.sendRequest(request, service: PrivacyEngine.service) else {
+            guard let (data, http) = await IngestSupport.$torIsolation.withValue(circuit, operation: {
+                await IngestSupport.sendRequest(request, service: PrivacyEngine.service)
+            }) else {
                 throw FreshSigner.Failure.node("no answer from \(name)")
             }
             let text = String(decoding: data.prefix(512), as: UTF8.self)

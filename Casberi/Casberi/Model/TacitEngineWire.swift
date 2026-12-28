@@ -601,16 +601,19 @@ enum TacitEngineWire {
         let leader: String
         /// TAC, 8 decimals, 0x-hex.
         let units: String
+        /// A proof alone: the leader's fee you were shown, the most it takes.
+        var fee: String? = nil
     }
 
     /// Back to public: `to` an Ethereum address, `units` TAC
-    /// at 8 decimals, 0x-hex; a quote reads with `to` empty.
+    /// at 8 decimals, 0x-hex; a quote reads with `to` empty. `fee` as `ShieldAsk`'s.
     struct OutAsk: Encodable {
         let rpcUrl: String
         let blocks: String
         let leader: String
         let to: String
         let units: String
+        var fee: String? = nil
     }
 
     struct OutQuote: Decodable, Equatable {
@@ -718,6 +721,13 @@ enum TacitEngineWire {
         let status: String?
         let error: String?
         let height: Int?
+
+        /// Refused only for now: one that paid more took its place, or the
+        /// queue was full. Tacit's own wallet hands such a spend over again
+        /// (its `EVICTED`), so it is not one that never left.
+        var evicted: Bool {
+            status == "refused" && error?.range(of: "took its place|mempool is full", options: [.regularExpression, .caseInsensitive]) != nil
+        }
     }
 
     struct BitcoinAddress: Decodable, Equatable { let address: String }
@@ -804,6 +814,10 @@ enum TacitEngineWire {
     /// The farm a leave step acts on, by its pool's LP-share asset id.
     struct FarmAsk: Encodable {
         let lpAsset: String
+        /// The take-out alone: the shares just released, as `farmRelease`
+        /// said them, and the relay's fee you were shown.
+        var shares: String? = nil
+        var fee: String? = nil
     }
 
     /// What taking a farm's shares out costs now: Tacit's relay fee, 0x-hex
@@ -1011,6 +1025,35 @@ enum TacitEngineWire {
 enum TacitChain {
     static let blocks = "0x00000000000a9147ffd8d41d152d730ca5f84e6c"
     static let leader = "https://tacit-chain-leader.onrender.com"
+}
+
+/// **WHAT TACIT'S SERVERS MUST NOT SEE SIDE BY SIDE.** Requests to one host
+/// share one Tor route, so the ask that names your Tacit key stood beside your
+/// private sends. An ask for an address keeps a route of its own, and so does
+/// each send, which its receipts are read on.
+enum TacitRoute: Equatable {
+    case address(String)
+    case spend
+    case receipt(String)
+
+    /// Tacit's own servers: its chain's leader, and Starfish's and the Tide
+    /// Pool's. Any other host keeps the route it has.
+    static let hosts: Set<String> = ["tacit-chain-leader.onrender.com", "api.tacit.finance"]
+
+    static func of(_ url: URL, method: String) -> TacitRoute? {
+        let parts = url.path.split(separator: "/").map(String.init)
+        guard let host = url.host?.lowercased(), hosts.contains(host), let last = parts.last else { return nil }
+        if method == "POST", last == "spend" || last == "forced" { return .spend }
+        if parts.count > 1, parts[parts.count - 2] == "receipt" { return .receipt(id(last)) }
+        if parts.contains("address") { return .address(host + url.path) }
+        return nil
+    }
+
+    /// A send's number, as the answer and the receipt's path both name it.
+    static func id(_ raw: String) -> String {
+        let s = raw.lowercased()
+        return s.hasPrefix("0x") ? String(s.dropFirst(2)) : s
+    }
 }
 
 struct TacitNetwork: Codable, Equatable, Identifiable {

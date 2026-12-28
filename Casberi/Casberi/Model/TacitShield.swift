@@ -349,14 +349,18 @@ final class TacitShield {
         _ = startProof(units: units)
     }
 
+    /// The leader asked more for the proof than the fee you were shown.
+    private static func feeRose(_ error: Error) -> Bool { (error as? TacitEngineWire.Failure)?.name == "FeeRose" }
+
     @discardableResult
     private func startProof(units: UInt64) -> Ahead {
-        let previous = lastProof
+        let previous = lastProof, shown = quote?.fee
         let a = Ahead(units: units)
         a.task = Task { @MainActor in
             _ = try? await previous?.value
             let t = Date()
-            let p = try await TacitEngine.shared.shieldProve(units: units)
+            guard let shown else { throw Stop.proofFailed }
+            let p = try await TacitEngine.shared.shieldProve(units: units, fee: shown)
             let inbox = try await Self.inbox(p)
             let took = String(format: "%.1f", Date().timeIntervalSince(t))
             TacitTiming.log.log("tacitShield| proved \(a === self.ahead ? "ahead" : "(replaced)", privacy: .public) in \(took, privacy: .public) s")
@@ -396,7 +400,7 @@ final class TacitShield {
                 } catch let stop as Stop {
                     if once.take() { cont.resume(throwing: stop) }
                 } catch {
-                    if once.take() { cont.resume(throwing: Stop.proofFailed) }
+                    if once.take() { cont.resume(throwing: Self.feeRose(error) ? Stop.refused(.feeRose) : Stop.proofFailed) }
                 }
             }
             Task { @MainActor in
@@ -448,10 +452,10 @@ final class TacitShield {
         again[id] = .now
         do {
             let landed = try await TacitEngine.shared.shieldAgain(kept: kept)
-            NSLog("tacitShield| %@… the leader had lost it | %@", String(id.prefix(10)), landed ? "already landed" : "handed again")
+            privateLog("tacitShield| %@… the leader had lost it | %@", String(id.prefix(10)), landed ? "already landed" : "handed again")
             return landed
         } catch {
-            NSLog("tacitShield| %@… could not be handed again | %@", String(id.prefix(10)), String(describing: error))
+            privateLog("tacitShield| %@… could not be handed again | %@", String(id.prefix(10)), String(describing: error))
             return false
         }
     }

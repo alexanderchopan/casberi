@@ -137,10 +137,13 @@ mutate "a share in no farm is said to stop earning" 's/ && \$0\.loose != true//'
 # taken out were said to be out; a deposit not seen in the farm was said to be
 # in it; and "Try again" over one that is in Tacit deposited a second time.
 OUT="$M/TacitFarmOut.swift" JOIN="$M/TacitFarmJoin.swift" SHEET=Casberi/Casberi/Screens/TacitFarmJoinSheet.swift
-still_in() { grep -q 'if toTakeOut == lpAsset { throw TacitEngineWire.Failure(name: "TakeOut"' "$1" && grep -q 'if released.position { toTakeOut = lpAsset }' "$1"; }
+still_in() { grep -q 'if freed != nil { throw TacitEngineWire.Failure(name: "TakeOut"' "$1" && grep -q 'if released.position { toTakeOut = (lpAsset, released.shares) }' "$1"; }
+# The shares released are waited for by their amount, and the relay is held to the fee shown.
+said_what() { grep -q 'let freed = toTakeOut?.lpAsset == lpAsset ? toTakeOut?.shares : nil' "$1" && grep -q 'farmTakeOut(lpAsset: lpAsset, shares: freed, fee: shown)' "$1" && grep -q 'let shown = feeFor == lpAsset ? feeUnits : nil' "$1"; }
 not_seen() { grep -A2 'case .away:' "$1" | grep -q 'steps.unseen(' && grep -q 'if landed { step = .away; return }' "$1"; }
 no_second() { awk '/case .failed where join.unbonded:/{a=NR} /case .failed:/{b=NR} END{exit (a&&b&&a<b)?0:1}' "$1"; }
 still_in "$OUT" || fail "tokens released and not taken out are said to be out"
+said_what "$OUT" || fail "an older loose share is taken for the released ones, or the relay takes more than the fee shown"
 not_seen "$JOIN" || fail "a deposit not seen in the farm is said to be in it, or to have failed"
 no_second "$SHEET" || fail "a deposit that is in Tacit can be made again"
 drift() {
@@ -150,8 +153,9 @@ drift() {
   "$check" "$work/d.swift" && fail "mutation SURVIVED — $why"
   print "  ok   catches  $why"
 }
-drift "tokens still in Tacit said to be out" still_in "$OUT" 's/if toTakeOut == lpAsset \{ throw/if false { throw/'
+drift "tokens still in Tacit said to be out" still_in "$OUT" 's/if freed != nil \{ throw/if false { throw/'
+drift "the released shares are not named"    said_what "$OUT" 's/shares: freed/shares: nil/'
 drift "a deposit nobody saw is in the farm"  not_seen "$JOIN" 's/steps\.unseen\([^\n]*/steps.finish(from: .tacitJoin)/'
 drift "a landed deposit is said to fail"     not_seen "$JOIN" 's/if landed \{ step = \.away; return \}//'
 drift "a second deposit is offered"          no_second "$SHEET" 's/case \.failed where join\.unbonded:/case .failed where false:/'
-print "✓ tacit farms: rates from Tacit's own pools, positions, what a farm pays back, a withdrawal's figures, Needs you, and what is in no farm (15 mutations)"
+print "✓ tacit farms: rates from Tacit's own pools, positions, what a farm pays back, a withdrawal's figures, Needs you, and what is in no farm (16 mutations)"

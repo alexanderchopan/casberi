@@ -300,7 +300,7 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
                 return .result("\"0x\(sig.map { String(format: "%02x", $0) }.joined())\"")
             } catch {
                 let why = AztecEngine.words(error)
-                NSLog("browserEthereum| sign failed | %@", why)
+                privateLog("browserEthereum| sign failed | %@", why)
                 return .error(code: 4001, message: why)
             }
         case .signTyped(let json, let summary):
@@ -319,7 +319,7 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
                 return .result("\"0x\(sig.map { String(format: "%02x", $0) }.joined())\"")
             } catch {
                 let why = AztecEngine.words(error)
-                NSLog("browserEthereum| sign failed | %@", why)
+                privateLog("browserEthereum| sign failed | %@", why)
                 return .error(code: 4001, message: why)
             }
         case .send(let to, let data, let value):
@@ -340,7 +340,7 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
                     signer: { SignerRequestSheet.coSigner(owner: $0, chainId: YourAccountOp.ethereum.chainId) }) { _ in }
                 switch sent.outcome {
                 case .landed(let tx?, _):
-                    NSLog("browserEthereum| sent | %@", tx)
+                    privateLog("browserEthereum| sent | %@", tx)
                     return .result("\"\(tx)\"")
                 case .landed(nil, _):
                     return .error(code: -32603, message: "Sent. Ethereum has not said which transaction carried it; Casberi's Wallet shows it.")
@@ -351,7 +351,7 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
                 }
             } catch {
                 let why = AztecEngine.words(error)
-                NSLog("browserEthereum| send failed | %@", why)
+                privateLog("browserEthereum| send failed | %@", why)
                 failed = why
                 return .error(code: 4001, message: why)
             }
@@ -396,7 +396,7 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
             let why = (error as? YourAccountSignerLink.Failure) == .notProven
                 ? String(localized: "That wallet is not your co-signer, so nothing was signed")
                 : String(localized: "Your co-signer did not sign")
-            NSLog("browserEthereum| co-signer sign failed | %@", String(describing: error))
+            privateLog("browserEthereum| co-signer sign failed | %@", String(describing: error))
             failed = why
             return .error(code: 4001, message: why)
         }
@@ -428,14 +428,14 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
         defer { sending = nil }
         do {
             let hash = try await SignerRequestSheet.sends(String(localized: "Your co-signer sends"), tx: tx, signer: signer)
-            NSLog("browserEthereum| co-signer sent | %@", hash)
+            privateLog("browserEthereum| co-signer sent | %@", hash)
             landActivity?(hash, TitleSeam.join(host, String(localized: "\(YourAccountOp.spoken(value, decimals: 18)) ETH from your co-signer")))
             return .result("\"\(hash)\"")
         } catch is CancellationError {
             return .rejected
         } catch {
             let why = String(localized: "Your co-signer did not send")
-            NSLog("browserEthereum| co-signer send failed | %@", String(describing: error))
+            privateLog("browserEthereum| co-signer send failed | %@", String(describing: error))
             failed = why
             return .error(code: 4001, message: why)
         }
@@ -447,7 +447,7 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
             _ = try await YourAccountChain.rpc(YourAccountOp.ethereum, "eth_estimateGas", [tx])
             return true
         } catch {
-            NSLog("browserEthereum| would fail from %@ | %@", tx["from"] ?? "?", String(describing: error))
+            privateLog("browserEthereum| would fail from %@ | %@", tx["from"] ?? "?", String(describing: error))
             return false
         }
     }
@@ -523,7 +523,7 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
         var style = ClearSign.Style.casberi(facts: facts)
         style.sender = sender
         if let r = ClearSign.describe(chainId: net.chainId, to: to, data: bytes, value: value, from: account, style: style) {
-            return (r.headline, r.lines.map { "\($0.label): \($0.value)" } + lines, false)
+            return (r.headline, r.lines.map { "\($0.label): \($0.value)" } + lines, r.leavesOut)
         }
         return (String(localized: "A call to \(AddressTail.short(to))"), lines, true)
     }

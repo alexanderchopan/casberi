@@ -691,6 +691,12 @@ final class PrivateMove {
         }
     }
 
+    /// The fee this send is held to, base units: Max's is priced on every note it takes.
+    private var feeShown: String? {
+        guard let value = PrivateMoney.baseUnits(amount, decimals: decimals), isMax(value) else { return fee }
+        return (isDollar ? dollars[symbol]?.maxFee : maxFee) ?? fee
+    }
+
     /// The relayer's fee on this amount, base units, once its terms are read.
     var fee: String? {
         if onEthereum { return isDollar ? dollars[symbol]?.fee : quotedFee }
@@ -1066,6 +1072,8 @@ final class PrivateMove {
         linkGasSent = nil
         paidAt = nil
         handedOver = false
+        // This run's own steps: another of Privacy Pools' may be out too.
+        var ran: Date?
         do {
             if mode == .send {
                 let to: String
@@ -1140,7 +1148,7 @@ final class PrivateMove {
                 if away {
                     adoptFinishing()
                     stage = .opening
-                    let sent = try await PrivateSendAway.send(amount: value, symbol: symbol, to: destination, payee: to) { [weak self] _ in
+                    let sent = try await PrivateSendAway.send(amount: value, symbol: symbol, to: destination, payee: to, feeShown: feeShown) { [weak self] _ in
                         self?.stage = .sending
                     }
                     // **WHAT WENT IS WHAT ACTIVITY SAYS:** an
@@ -1164,9 +1172,13 @@ final class PrivateMove {
                 // itself (`announce`), so the run is quiet.
                 let steps = PrivateSendSteps.shared
                 steps.forget(.move)
-                steps.begin(.move, plan: .init(steps: [Self.preparingStep, .proving, .sent(.ethereum)]), quiet: true)
+                let clock = steps.begin(.move, plan: .init(steps: [Self.preparingStep, .proving, .sent(.ethereum)]), quiet: true)
+                ran = clock
                 let hash = try await PrivateOnEthereum.send(token: token, amount: value, to: to,
                                                             balanceToBalance: tag == nil && balanceToBalance == true,
+                                                            // The page asks what a withdrawal costs, so a send inside
+                                                            // the pool is not held to it.
+                                                            feeShown: tag == nil && balanceToBalance == true ? nil : feeShown,
                                                             announce: true,
                                                             // Max sends what the notes hold, fee quoted now (2026-11-26).
                                                             upTo: maxing,
@@ -1194,11 +1206,11 @@ final class PrivateMove {
                             steps.setPart(k, of: n, from: .privacyPools)
                         case .relayed(let tx):
                             self?.stage = .done(tx)
-                            steps.finish(from: .privacyPools)
+                            steps.finish(from: .privacyPools, started: clock)
                         }
                     }
                 })
-                steps.finish(from: .privacyPools)
+                steps.finish(from: .privacyPools, started: clock)
                 stage = .done(hash)
             } else {
                 stage = .preparing
@@ -1206,9 +1218,10 @@ final class PrivateMove {
                 // sheet left nothing on screen saying it was still going.
                 let steps = PrivateSendSteps.shared
                 steps.forget(.move)
-                steps.begin(.move, plan: .init(steps: [.checking, .proving, .signing(onThisPhone: true),
+                let clock = steps.begin(.move, plan: .init(steps: [.checking, .proving, .signing(onThisPhone: true),
                                                        .init(key: .sent, running: String(localized: "Sending on \(sourceName)"),
                                                              done: String(localized: "Sent on \(sourceName)"))]), quiet: true)
+                ran = clock
                 let report: @Sendable (YourAccountChain.Stage) async -> Void = { [weak self] s in
                     await MainActor.run {
                         switch s {
@@ -1231,13 +1244,13 @@ final class PrivateMove {
                     proving()
                     let figure = PrivateMoney.figure(value, decimals: decimals, symbol: went)
                     let hash = try await runCrossing(from: origin, title: PrivateMoney.activityTitle(figure: figure, to: nil), stage: report)
-                    steps.finish(from: .privacyPools)
+                    steps.finish(from: .privacyPools, started: clock)
                     HomeMoneyAsk.shared.wentPrivate(went)
                     stage = .done(hash ?? "")
                     return
                 }
                 let made = try await PrivateOnEthereum.deposit(token: token, budget: value, context: nil, stage: report, proving: proving)
-                steps.finish(from: .privacyPools)
+                steps.finish(from: .privacyPools, started: clock)
                 HomeMoneyAsk.shared.wentPrivate(went)
                 // Kept whether or not Ethereum named its transaction (finding 2):
                 // the sentence follows the note by its commitment. **NO HASH,
@@ -1255,8 +1268,11 @@ final class PrivateMove {
             // A USDC link whose gas went and whose USDC did not holds ETH.
             if let sent = linkGasSent { ClaimLinks.shared.gasOnly(sent) }
             Self.failedIn = mode == .deposit ? Resume(origin: origin, symbol: symbol, amount: amount) : nil
-            PrivateSendSteps.shared.fail(failureWords(error, network: network), from: .privacyPools, complete: true)
-            stage = .failed(failureWords(error, network: network))
+            let words = failureWords(error, network: network)
+            if let ran { PrivateSendSteps.shared.fail(words, from: .privacyPools, started: ran, complete: true) }
+            stage = .failed(words)
+            // It may have gone, and only the balance will say: read again now.
+            if mode == .send, MoveFailure.mayHaveGone(words) { Task { await PrivateWatch.findNotes(context: nil, force: true) } }
             #if DEBUG
             NSLog("privateMove| ethereum failed | %@", String(describing: error))
             #endif

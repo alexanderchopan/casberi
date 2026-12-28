@@ -80,8 +80,16 @@ function keepSpend(url, init) {
   try { proven = String(JSON.parse(init.body).payload || '') || null; } catch { proven = null; }
 }
 
+// The leader's list of what is on its way did not come: Tacit's wallet then
+// says nothing is, which is not what it read.
+let notesMissed = 0;
+async function noteMiss(url, asked) {
+  if (!/\/pending-notes$/.test(String(url))) return asked;
+  try { const r = await asked; if (!r.ok) notesMissed++; return r; } catch (e) { notesMissed++; throw e; }
+}
+
 // Every request leaves through the engine's one door (net.js).
-const door = (url, init) => { keepSpend(url, init); return fetch(url, init); };
+const door = (url, init) => { keepSpend(url, init); return noteMiss(url, fetch(url, init)); };
 
 // Reads alone, the wallet's own setup left as it is: what asks in the
 // background must never take a deposit's account away while it proves.
@@ -394,13 +402,19 @@ export async function starfishGiftLink({ root, index }) {
   return { url: giftUrl(GIFT_SITE, { secret: await giftSecretAt(rootOf(root), giftNumber(index)), pinned: false }) };
 }
 
-// What link `index` holds of `asset` now, and what is on its way to it.
+// What link `index` holds of `asset` now, and what is on its way to it. A
+// read that failed is an error, never "nothing": on nothing, the app lets go
+// of the link's number.
 export async function starfishGiftState({ root, nodes, index, asset }) {
   configure(nodes);
   const g = await giftAt(giftEnv(root, null), giftNumber(index), false);
+  const missed = notesMissed;
+  // Asked here first: `giftContents` takes a failed ask for "nothing".
+  const coming = (await g.adapter.pendingIncoming()).filter((x) => Number(x.asset) === Number(asset)).reduce((n, x) => n + BigInt(x.value), 0n);
   const c = await giftContents(g.adapter);
+  if (notesMissed !== missed) throw new Error('what is on its way to the link could not be read');
   const hexOf = (x) => '0x' + BigInt(x ?? 0).toString(16);
-  return { have: hexOf(c.have[asset]), coming: hexOf(c.coming[asset]) };
+  return { have: hexOf(c.have[asset]), coming: hexOf(coming || c.coming[asset]) };
 }
 
 // Taken back: all the link holds, less Starfish's fee, to these keys' own

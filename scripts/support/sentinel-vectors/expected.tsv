@@ -10,7 +10,7 @@ address-poisoning/usdt-41k-cex-deposit-lookalike	insecure	R-4.3	op0	erc20Transfe
 address-poisoning/usdt-50m-contaminated-history	insecure	R-4.3	op0	erc20Transfer	-	readable	0xBaFF2F13638C04B10F8119760B2D2aE86b08f8b5
 address-poisoning/wbtc-266k-lookalike-transfer	insecure	R-4.3	op0	erc20Transfer	-	readable	0x85cBe4af7167887839f27A759EED03E7Af11D8f6
 address-poisoning/wbtc-68m-lookalike-transfer	insecure	R-4.3	op0	erc20Transfer	-	readable	0xd9A1C3788D81257612E2581A6ea0aDa244853a91
-cow/limit-order-partially-fillable-with-approval	secure	-	op1	batch[erc20Approve,described]	-	readable	-
+cow/limit-order-partially-fillable-with-approval	secure	-	op1	batch[erc20Approve,described]	-	-	-
 cow/twap-order-with-approval	secure	-	op1	batch[erc20Approve,undecoded]	-	-	-
 module-execution/gnosis-pay-delay-module-fail-open	insecure	R-4.3	op0	erc20Transfer	-	readable	0x81BA8A2b895D30280bca199C2Ff75f3F058d4C6c
 safe/nested-unrelayed-insecure-inner	secure	-	op0	undecoded	-	-	-

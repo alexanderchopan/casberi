@@ -14,7 +14,9 @@
 #   • an API answer drawn without re-hashing it — any amount CoW's server says;
 #   • a different chain's order taken for this one (the domain's chainId);
 #   • an expiry that does not match the id's last four bytes;
-#   • a verified reading pasted over a call whose order did NOT verify.
+#   • a verified reading pasted over a call whose order did NOT verify;
+#   • an order known only by its id counted as read: nothing on screen says
+#     what is sold or who is paid.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -23,7 +25,8 @@ CLEARSIGN="Casberi/Casberi/Model/ClearSign.swift"
 TX="Casberi/Casberi/Model/SafeTransaction.swift"
 KECCAK="Casberi/Casberi/Model/Keccak256.swift"
 FIX="scripts/fixtures/cow/orders-mainnet.json"
-for f in "$COW" "$CLEARSIGN" "$TX" "$KECCAK" "$FIX" Casberi/Casberi/Model/CowOrders.swift; do
+BUNDLE="Casberi/Casberi/Resources/ClearSignRegistry.json"
+for f in "$COW" "$CLEARSIGN" "$TX" "$KECCAK" "$FIX" "$BUNDLE" Casberi/Casberi/Model/CowOrders.swift; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 grep -q '"api.cow.fi"' Casberi/Casberi/Model/NetworkReach.swift || { echo "✗ api.cow.fi is not declared in NetworkReach"; exit 1; }
@@ -33,6 +36,8 @@ grep -q 'contracts.formUnion(await CowOrders.prefetch(txs, chainId: chain.chainI
   || { echo "✗ the Safe queue no longer proves CoW orders before titling them"; exit 1; }
 grep -q 'let order = CowOrder.verify(json: json, uid: uid, chainId: chainId)' Casberi/Casberi/Model/CowOrders.swift \
   || { echo "✗ CowOrders draws an API answer it did not verify"; exit 1; }
+grep -A5 'static func enrich(' Casberi/Casberi/Model/CowOrders.swift | grep -q 'if case .delegateCall = reading { return reading }' \
+  || { echo "✗ a proven order's words replace the warning on a call that runs as the Safe's own code"; exit 1; }
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
@@ -142,9 +147,46 @@ check(CowOrder.queueTitle(to: multi, data: multiSend([(settlement, preSign(uid(o
                           operation: 1, order: { _ in nil }, token: { tokens[$0] }) == nil, "an order not proven: no title")
 check(CowOrder.queueTitle(to: settlement, data: SafeABI.hex(preSign(uid(o0), false)), value: "0",
                           operation: 0, order: proven, token: { tokens[$0] }) == nil, "a withdrawal keeps the old wording")
+check(CowOrder.queueTitle(to: settlement, data: SafeABI.hex(preSign(uid(o0), true)), value: "0",
+                          operation: 0, order: proven, token: { tokens[$0] }) != nil, "a pre-signature alone is titled by its order")
+check(CowOrder.queueTitle(to: settlement, data: SafeABI.hex(preSign(uid(o0), true)), value: "0",
+                          operation: 1, order: proven, token: { tokens[$0] }) == nil, "CoW's code run as the Safe's own is not titled an order")
+
+print("read, or not")
+// Read as the sign block reads it: the bundled registry describes the call,
+// and only a proven order says what it sells and who is paid.
+check(ClearSign.shared != nil, "the bundled registry loads from beside this binary")
+func signRead(_ to: String, _ data: String, op: Int = 0) -> SafeCalldata {
+    SafeCalldata.read(data: data, to: to, value: "0", safe: owner, operation: op, chainId: 1)
+}
+func proving(_ ids: [Int], _ reading: SafeCalldata, _ to: String, _ data: String) -> SafeCalldata {
+    var known: [String: CowOrder.Order] = [:]
+    for i in ids { known[SafeABI.hex(uid(orders[i]))] = CowOrder.verify(json: orders[i], uid: uid(orders[i]), chainId: 1)! }
+    return CowOrder.enrich(reading, to: to, data: data, safe: owner, verified: known, token: { tokens[$0] }, address: { $0 }, date: { _ in "" })
+}
+let lone = SafeABI.hex(preSign(uid(o0), true)), loneRead = signRead(settlement, lone)
+if case .described = loneRead { check(true, "a lone pre-signature is described") } else { check(false, "a lone pre-signature is described") }
+check(!loneRead.isFullyReadable, "an order CoW did not answer for is not read")
+check(proving([0], loneRead, settlement, lone).isFullyReadable, "…and a proven one is")
+check(signRead(settlement, SafeABI.hex(preSign(uid(o0), false))).isFullyReadable, "a withdrawal signs nothing and is read")
+let five = multiSend((0..<5).map { (settlement, preSign(uid(orders[$0]), true)) })
+let fiveRead = proving([0, 1, 2, 3], signRead(multi, five, op: 1), multi, five)
+check(fiveRead.batchCalls.map(\.reading.isFullyReadable) == [true, true, true, true, false] && !fiveRead.isFullyReadable,
+      "a fifth order, past the ones fetched, is the one call unread")
+let inner = multiSend([(usdt, approve), (settlement, preSign(uid(o0), true))])
+var packed: [UInt8] = [1] + SafeABI.hexBytes(multi)! + Array(repeating: 0, count: 32)
+let innerBytes = SafeABI.hexBytes(inner)!
+packed += Array(repeating: 0, count: 24) + withUnsafeBytes(of: UInt64(innerBytes.count).bigEndian, Array.init) + innerBytes
+func w32(_ n: Int) -> [UInt8] { Array(repeating: 0, count: 24) + withUnsafeBytes(of: UInt64(n).bigEndian, Array.init) }
+let outer = SafeABI.hex(Array(innerBytes.prefix(4)) + w32(32) + w32(packed.count) + packed + Array(repeating: 0, count: (32 - packed.count % 32) % 32))
+let outerRead = signRead(multi, outer, op: 1)
+check(outerRead.numberedCalls.map(\.position) == ["1", "1.1", "1.2"], "a batch inside a batch lists its calls")
+check(outerRead.numberedCalls.filter { $0.call.reading.batchCalls.isEmpty && !$0.call.reading.isFullyReadable }.map(\.position) == ["1.2"],
+      "an order inside a nested batch is the one call unread")
 
 if failures > 0 { print("✗ \(failures) failed"); exit(1) }
 SWIFT
+cp "$BUNDLE" "$TMP/ClearSignRegistry.json"
 
 echo "CowOrder, compiled whole"
 xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/run" "$COW" "$CLEARSIGN" "$TX" "$KECCAK" "$TMP/main.swift" > "$TMP/build.log" 2>&1 \
@@ -182,4 +224,30 @@ mutate "sell and buy swapped in the sentence" \
   '? (isSell ? "Sell \(sell.text) for at least \(buy.text)"' '? (isSell ? "Sell \(buy.text) for at least \(sell.text)"'
 mutate "the approval counted as another action" \
   'if case .erc20Approve = call.reading { return false }' 'if case .erc20Approve = call.reading { return true }'
+# The readers it leans on: an unproven order must stay unread in each.
+mutate_in() {
+  local name="$1" file="$2" from="$3" to="$4" cs="$CLEARSIGN" tx="$TX"
+  cp "$file" "$TMP/reader.swift"
+  MUT_FROM="$from" MUT_TO="$to" python3 - "$TMP/reader.swift" <<'PY' || { echo "  ✗ $name — the mutation did not apply"; exit 1; }
+import os, sys
+p = sys.argv[1]; s = open(p).read(); f, t = os.environ["MUT_FROM"], os.environ["MUT_TO"]
+if f not in s: sys.exit(2)
+open(p, "w").write(s.replace(f, t, 1))
+PY
+  [[ "$file" == "$CLEARSIGN" ]] && cs="$TMP/reader.swift" || tx="$TMP/reader.swift"
+  xcrun swiftc "$PWD/Casberi/Casberi/Model/Wide.swift" -Onone -o "$TMP/mut" "$COW" "$cs" "$tx" "$KECCAK" "$TMP/main.swift" 2>/dev/null \
+    || { echo "  ✗ $name — the mutation did not compile"; exit 1; }
+  if COW_FIX="$PWD/$FIX" "$TMP/mut" > /dev/null 2>&1; then
+    echo "  ✗ $name — the harness still passed, so nothing was testing this"; exit 1
+  fi
+  echo "  ✓ $name"
+}
+mutate_in "an order known only by its id counted as read" "$CLEARSIGN" \
+  'var leavesOut = signsUnseenOrder(ctx, fn, args)' 'var leavesOut = false'
+mutate_in "a withdrawal counted as an order signed" "$CLEARSIGN" \
+  '&& args.last?.1 != .bool(false)' ''
+grep -q '+ lines, r.leavesOut)' Casberi/Casberi/Screens/AztecBrowser.swift \
+  || { echo "✗ a site's call that does more than its words say is shown as read"; exit 1; }
+mutate_in "a described call read whatever it leaves out" "$TX" \
+  'return !reading.leavesOut' 'return true || reading.leavesOut'
 echo "✓ CoW order self-test passed"

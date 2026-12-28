@@ -49,6 +49,13 @@ enum ClearSign {
         let intent: String
         let sentence: String?
         let lines: [Line]
+        /// Something the call does is in neither its words nor its lines: a
+        /// call inside it that nothing describes or that is cut to one line,
+        /// or an order signed by its id alone. True words, and not all of it.
+        var leavesOut = false
+        /// What `leavesOut` would be with the headline alone drawn, as for a
+        /// call inside a call: a value on the lines is then not said either.
+        var headlineLeavesOut = false
 
         /// The one line a row or a title carries.
         var headline: String { sentence ?? intent }
@@ -231,6 +238,17 @@ enum ClearSign {
         let from: String?
         let style: Style
         let registry: Registry
+        /// Whether what the call sends along is said outside its own words:
+        /// the transaction's own value is, an inner call's is not.
+        var valueSaid = true
+    }
+
+    /// CoW's settlement contract. Its `setPreSignature` signs an order by the
+    /// order's id, so no reading of the bytes says what is sold or who is
+    /// paid; `CowOrder` does, once the order itself is proven.
+    private static let cowSettlement = "0x9008d19f58aabd9ed0d60971565aa8510560ab41"
+    private static func signsUnseenOrder(_ ctx: Context, _ fn: Function, _ args: [(String, Value)]) -> Bool {
+        ctx.to == cowSettlement && fn.name == "setPreSignature" && args.last?.1 != .bool(false)
     }
 
     private static func describe(_ ctx: Context, data: [UInt8], depth: Int) -> Reading? {
@@ -273,11 +291,20 @@ enum ClearSign {
 
         let renderer = Renderer(ctx: ctx, args: args, fields: format.fields, depth: depth)
         var lines: [Reading.Line] = []
-        for field in format.fields {
+        var said = Set<Int>()
+        let sentence = format.interpolatedIntent.flatMap { renderer.interpolate($0, said: &said) }
+        if sentence == nil { said = [] }
+        var leavesOut = signsUnseenOrder(ctx, fn, args)
+        var headlineLeavesOut = !ctx.valueSaid && ctx.value.contains { $0 != 0 }
+            && !said.contains { format.fields[$0].path == "@.value" }
+        for (i, field) in format.fields.enumerated() {
             switch renderer.render(field) {
             case .hidden: continue
             case .refused: return nil
             case .shown(let parts):
+                if parts.contains(where: \.leavesOut) { leavesOut = true }
+                // When a call may run is not what it moves or who is paid.
+                if !said.contains(i), field.format != "date", field.format != "duration" { headlineLeavesOut = true }
                 // A field with no label is read in interpolation only. An
                 // array field is one line per element, each under the label.
                 if let label = field.label, !label.isEmpty {
@@ -287,8 +314,8 @@ enum ClearSign {
         }
         let intent = format.intent ?? fn.name
         return Reading(owner: descriptor.owner, contract: descriptor.name, intent: intent,
-                       sentence: format.interpolatedIntent.flatMap(renderer.interpolate),
-                       lines: lines)
+                       sentence: sentence, lines: lines,
+                       leavesOut: leavesOut, headlineLeavesOut: leavesOut || headlineLeavesOut)
     }
 
     // MARK: - Rendering
@@ -299,6 +326,8 @@ enum ClearSign {
     private struct Text {
         let text: String
         let clean: Bool
+        /// The text stands for an inner call and does not say all of it.
+        var leavesOut = false
     }
 
     private enum Outcome {
@@ -356,15 +385,16 @@ enum ClearSign {
             if let separator = field.separator {
                 parts = parts.enumerated().map { i, p in
                     Text(text: separator.replacingOccurrences(of: "{index}", with: String(i)) + p.text,
-                         clean: p.clean)
+                         clean: p.clean, leavesOut: p.leavesOut)
                 }
             }
             return .shown(parts)
         }
 
         /// `interpolatedIntent`, or nil when any placeholder fails to resolve
-        /// or is not clean — the spec's fallback is the plain intent.
-        func interpolate(_ template: String) -> String? {
+        /// or is not clean — the spec's fallback is the plain intent. `said`
+        /// takes the index of each field the sentence states.
+        func interpolate(_ template: String, said: inout Set<Int>) -> String? {
             var out = ""
             var i = template.startIndex
             while i < template.endIndex {
@@ -377,7 +407,9 @@ enum ClearSign {
                     guard let close = template[next...].firstIndex(of: "}") else { return nil }
                     let path = String(template[next..<close])
                     let key = normalized(path)
-                    let field = fields.first { $0.path.map(normalized) == key }
+                    let at = fields.firstIndex { $0.path.map(normalized) == key }
+                    if let at { said.insert(at) }
+                    let field = at.map { fields[$0] }
                         ?? Registry.Field(path: path, value: nil, label: nil, format: "raw", visible: nil,
                                           separator: nil, params: nil, encrypted: nil)
                     guard case .shown(let parts) = render(field), !parts.isEmpty,
@@ -567,13 +599,15 @@ enum ClearSign {
                 else { return nil }
                 let amount = param(field, "amount", element: element)?.word
                 let spender = param(field, "spender", element: element)?.address
+                // The call's own value handed on was said with the call.
                 let nested = Context(chainId: ctx.chainId, to: callee, value: amount ?? zeroWord,
-                                     from: spender ?? ctx.to, style: style, registry: ctx.registry)
+                                     from: spender ?? ctx.to, style: style, registry: ctx.registry,
+                                     valueSaid: ctx.valueSaid && field.params?["amountPath"]?.string == "@.value")
                 if let reading = ClearSign.describe(nested, data: inner, depth: depth + 1) {
-                    return Text(text: reading.headline, clean: true)
+                    return Text(text: reading.headline, clean: true, leavesOut: reading.headlineLeavesOut)
                 }
-                if style.rawFallbacks { return Text(text: "0x" + Keccak256.hexString(inner), clean: false) }
-                return Text(text: "a call to " + name(callee), clean: false)
+                if style.rawFallbacks { return Text(text: "0x" + Keccak256.hexString(inner), clean: false, leavesOut: true) }
+                return Text(text: "a call to " + name(callee), clean: false, leavesOut: true)
 
             default:
                 return raw(value)

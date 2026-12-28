@@ -91,6 +91,10 @@ let withdraw = "0x33289a46" + String(repeating: "0", count: 62) + "2a", prune = 
 check(PeerSend.cancelIsOurs([(escrow, prune, "0"), (escrow, withdraw, "0")], depositId: "42"), "cancel's prune and withdraw of this deposit sign")
 check(!PeerSend.cancelIsOurs([(escrow, withdraw, "0")], depositId: "43"), "a withdraw of another deposit is refused")
 check(!PeerSend.cancelIsOurs([(escrow, depositData, "0")], depositId: "42"), "a deposit dressed as a cancel is refused")
+let named = escrow.lowercased() + "_"
+check(PeerSend.cancelIsOurs([(escrow, prune, "0"), (escrow, withdraw, "0")], depositId: named + "42"), "the cancel signs with the deposit named as Peer names it")
+check(!PeerSend.cancelIsOurs([(escrow, withdraw, "0")], depositId: named + "43"), "a withdraw of another deposit is refused, named as Peer names it")
+check(!PeerSend.cancelIsOurs([(escrow, withdraw, "0")], depositId: named), "a deposit with no number is not signed for")
 check(PeerSend.planIsOurs(steps: ["approve", "createDeposit"], calls: good, units: 1_000_000), "Peer's real $1 send is signed")
 check(!PeerSend.planIsOurs(steps: ["approve", "createDeposit"], calls: good, units: 2_000_000), "an approve for another amount is not")
 check(!PeerSend.planIsOurs(steps: ["approve", "createDeposit"], calls: [(usdc, approveData.replacingOccurrences(of: "777777779d229cdf", with: "666666669d229cdf"), "0"), good[1]], units: 1_000_000), "an approve to another spender is not")
@@ -122,7 +126,8 @@ mutate "a day said as hours" 's/if hours <= 12 \{/if hours <= 24 {/'
 mutate "dollars at five decimals" 's/dollars \* 1_000_000/dollars * 100_000/'
 mutate "any spender let through the approve" 's/return spender == escrow && amount == units/return amount == units/'
 mutate "the deposit's amount goes unread" 's/return amount == units\n/return true\n/'
-mutate "cancel takes any deposit id" 's/guard let wanted = UInt64\(id\) else \{ return true \}/return true/'
+mutate "cancel takes any deposit id" 's/ && UInt64\(word\.suffix\(16\), radix: 16\) == wanted//'
+mutate "a deposit with no number signed for" 's/guard let wanted = (.*) else \{ return false \}/let wanted = $1 ?? 42/'
 mutate "ETH let into the deposit" 's/approve\.value == "0", deposit\.value == "0",/approve.value == "0",/'
 mutate "an old sale taken for this one" 's/same\.last \{ .* \}\?\.id/same.last?.id/'
 mutate "a sale another send holds is taken" 's/!held\.contains\(\$0\.id\) && //'

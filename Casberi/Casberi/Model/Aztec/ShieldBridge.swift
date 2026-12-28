@@ -323,7 +323,7 @@ extension ShieldBridge {
             privateLog("shieldBridge| key deposited | %@ | %@ %@", tx, units, asset.symbol)
             return pending
         } catch ShieldKey.Failure.refused(let why) {
-            NSLog("shieldBridge| key refused | %@", why)
+            privateLog("shieldBridge| key refused | %@", why)
             throw Failure(message: String(localized: "Shield key couldn't send. Try again: it keeps its funds."))
         }
     }
@@ -400,7 +400,7 @@ extension ShieldBridge {
     private static func foundClaimed(_ d: AztecAccountStore.ShieldDeposit) async -> Bool {
         guard let spent = try? await AztecEngine.shared.call("shieldClaimed", [d.symbol, String(d.nonce), d.messageHash]) as? [String: Any],
               spent["claimed"] as? Bool == true else { return false }
-        NSLog("aztecEngine| shield | already claimed | %@", d.transaction)
+        privateLog("aztecEngine| shield | already claimed | %@", d.transaction)
         AztecAccountStore.shared.markShieldClaimed(d.nonce)
         land(d, at: d.at)
         return true
@@ -441,7 +441,7 @@ extension ShieldBridge {
                 land(d, at: .now)
                 await AztecAccountStore.shared.refresh()
             } catch {
-                NSLog("aztecEngine| shield | claim waits: %@", error.localizedDescription)
+                privateLog("aztecEngine| shield | claim waits: %@", error.localizedDescription)
             }
         }
     }
@@ -604,7 +604,7 @@ extension ShieldBridge {
             // it was dropped or undone, nothing left the account.
             if exit.unseen == true, Date().timeIntervalSince(exit.at) > 1800,
                let gone = try? await AztecEngine.shared.call("txGone", [exit.transaction]) as? [String: Any], gone["gone"] as? Bool == true {
-                NSLog("shieldBridge| exit dropped by Aztec | %@", exit.transaction)
+                privateLog("shieldBridge| exit dropped by Aztec | %@", exit.transaction)
                 AztecAccountStore.shared.dropExit(exit.transaction)
             }
             return .waiting
@@ -705,14 +705,23 @@ extension ShieldBridge {
                 throw Failure(message: String(localized: "Its gas is on its way: claim again in a minute"))
             }
         }
-        let hash = try await FreshSigner.send(to: portal, data: calldata, value: "0x0", index: sender.index, root: sender.root,
+        let hash: String
+        do {
+            hash = try await FreshSigner.send(to: portal, data: calldata, value: "0x0", index: sender.index, root: sender.root,
                                               from: sender.address, network: network, gas: FreshTx.aztecClaimGas,
-                                              tip: fees.tip, maxFee: fees.maxFee) { _, _ in
-            // Sent: the next one takes a new address, whatever this one does.
-            RailgunPocket.senderUsed(sender)
+                                              tip: fees.tip, maxFee: fees.maxFee) { sent, _ in
+                // Sent: the next one takes a new address, whatever this one does.
+                RailgunPocket.senderUsed(sender)
+                // Kept before the node answers: one that never does may have
+                // it, and a claim asked again would pay for a second.
+                claimSent[exit.transaction] = (hash: sent, at: .now)
+            }
+        } catch FreshSigner.Failure.refused(let why) {
+            // The node would not take it, so it is not out.
+            claimSent[exit.transaction] = nil
+            throw FreshSigner.Failure.refused(why)
         }
         privateLog("aztecClaim| sent | %@ | from %@ to %@", hash, YourAccount.short(sender.address), YourAccount.short(exit.recipient))
-        claimSent[exit.transaction] = (hash: hash, at: .now)
         // What is left of its gas goes back once the claim has landed, never
         // while it is pending (the sweep sends from the same address).
         Task.detached {

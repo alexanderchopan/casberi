@@ -43,6 +43,12 @@ final class PublicPending {
         var started: Date?
         /// The zk.money tags it pays, `[address, tag]`, not yet written down.
         var tags: [[String]]?
+        /// Money put on Aave or taken back: "Sent" would be the wrong word for
+        /// it, so its landing is said by its own page alone.
+        var earn: Bool?
+        /// The part of a position taken back, `[LendMove's basis id, base units]`:
+        /// off its basis once it lands.
+        var took: [String]?
     }
 
     typealias Verdict = PublicPendingRule.Verdict
@@ -139,6 +145,8 @@ final class PublicPending {
             WalletIngest.readAgainAfterOwnMove(account: op.account, tx: tx)
             OwnSendPendingStore.shared.sent(usd: op.usd, feeOnly: op.feeOnly, before: op.before)
             if let started = op.started { steps.settleUnseen(started: started, ok: true) }
+            if let took = op.took, took.count == 2 { LendMove.tookBack(took[1], basis: took[0]) }
+            guard op.earn != true else { return }
             let kind: NotifyKind = op.swap ? .moveSwappedPublic : .moveSentPublic
             Task { await Notifications.outcome(kind, id: note, place: place, body: String(localized: "On \(network)")) }
         case .failed:

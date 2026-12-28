@@ -38,6 +38,6 @@ enum CoSignerApps {
         context.insert(Thing(kind: .link, title: title, content: PrivateMoney.explorerTx(hash.lowercased(), chainId: 1),
                              source: "Wallet", capturedAt: .now, sourceRef: ref))
         try? context.save()
-        NSLog("coSignerApps| landed | %@", title)
+        privateLog("coSignerApps| landed | %@", title)
     }
 }

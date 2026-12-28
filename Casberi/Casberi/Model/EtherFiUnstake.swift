@@ -150,10 +150,16 @@ enum EtherFiUnstake {
                 UserDefaults.standard.removeObject(forKey: idsKey(address))
                 continue
             }
-            let ids = await discoverIDs(address: address, want: count, head: head)
-            for tokenId in ids.prefix(maxRequestsPerWallet) {
-                guard let request = await fetchRequest(tokenId: tokenId, owner: address) else { continue }
-                book.requests.append(request)
+            // On the wallet's circuit: a read by request id names only the
+            // contract, where every wallet's requests met at one exit.
+            book.requests += await IngestSupport.$torIsolation.withValue(address.lowercased()) { () async -> [Request] in
+                var found: [Request] = []
+                let ids = await discoverIDs(address: address, want: count, head: head)
+                for tokenId in ids.prefix(maxRequestsPerWallet) {
+                    guard let request = await fetchRequest(tokenId: tokenId, owner: address) else { continue }
+                    found.append(request)
+                }
+                return found
             }
         }
         return reached ? book : nil

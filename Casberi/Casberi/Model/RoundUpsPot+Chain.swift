@@ -76,14 +76,14 @@ extension RoundUpsPot {
               let (data, http) = await IngestSupport.sendRequest(URLRequest(url: url), service: "Your account"),
               http.statusCode == 200,
               let fees = Across.fees(try? JSONSerialization.jsonObject(with: data), from: net.chainId), !fees.tooLow else {
-            NSLog("roundUps| no carry from %@ | %@", net.name, carry)
+            privateLog("roundUps| no carry from %@ | %@", net.name, carry)
             return nil
         }
         let now = Int(Date().timeIntervalSince1970)
         guard let input = PrivateBridge.input(budget: carry, quotedOutput: fees.outputAmount),
               fees.fillDeadline > now, fees.fillDeadline <= now + Across.maxDeadlineSeconds,
               let calls = calls(from: net.chainId, input: input, budget: carry, fees: fees, message: message, account: account) else {
-            NSLog("roundUps| carry refused from %@ | %@", net.name, carry)
+            privateLog("roundUps| carry refused from %@ | %@", net.name, carry)
             return nil
         }
         return calls.map { ($0.to, SafeABI.hex($0.data), $0.value) }
@@ -147,7 +147,7 @@ extension RoundUpsPot {
             guard let less = feeInside(total: total, spends: spends, least: least) else {
                 throw Chain.Failure(message: String(localized: "There was no USDC left on Base for Across's fee"))
             }
-            NSLog("roundUps| fee inside | %@ of %@", less, total)
+            privateLog("roundUps| fee inside | %@ of %@", less, total)
             ride = try await PrivateBridge.ride(budget: less, from: base, account: account, maxFeeBps: maxFeeBps)
         }
         return Move(calls: out.map { ($0.to, $0.data, $0.value) } + ride.calls, ride: ride, moved: sum(kept, adding))

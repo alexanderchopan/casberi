@@ -727,7 +727,7 @@ final class TacitAccount {
               TacitShield.shared.arriving.isEmpty, !TacitOut.shared.inFlight,
               let tac = Self.receivedTAC(was: was, now: now, rate: rate) else { return }
         let title = String(localized: "Received \(TacitAccountRows.amount(tac)) TAC privately on Tacit")
-        NSLog("tacitEngine| paid | %@", title)
+        privateLog("tacitEngine| paid | %@", title)
         if let context = SharedStore.live?.mainContext {
             PrivateActivity.landTacitReceived(title: title, context: context)
         }
@@ -1098,6 +1098,7 @@ final class TacitAccount {
             case "Settling": return String(localized: "Your last Tacit move is still landing. Nothing sent. Retry")
             case "TooManyNotes": return String(localized: "Too many TAC pieces for one send. Nothing sent. Send less")
             case "MoreThanHeld": return String(localized: "More than Tacit holds, with fee. Nothing sent")
+            case "FeeRose": return String(localized: "Tacit's fee rose. Try again for a new quote")
             default: break
             }
         }
@@ -1107,9 +1108,9 @@ final class TacitAccount {
         // also got 'tacit didn't answer'").** The words stay plain; the
         // console says which error it was, so the next one can be named.
         if let f = error as? TacitEngineWire.Failure {
-            NSLog("tacitAct| unnamed | %@ | %@", f.name, String(f.message.prefix(200)))
+            privateLog("tacitAct| unnamed | %@ | %@", f.name, String(f.message.prefix(200)))
         } else {
-            NSLog("tacitAct| unnamed | %@", String(String(describing: error).prefix(200)))
+            privateLog("tacitAct| unnamed | %@", String(String(describing: error).prefix(200)))
         }
         return String(localized: "Tacit didn't answer. Try again")
     }

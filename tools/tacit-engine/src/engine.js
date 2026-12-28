@@ -34,6 +34,7 @@ import { poseidon2, poseidon3, poseidon4, poseidon5 } from '../vendor/dapp/vendo
 // signs and never sends a transaction: the permit is the wallet's, checked
 // by the app before it is asked for (`TacitShield`).
 import { makeChainClient } from '../vendor/dapp/tacit-chain-client.js';
+import { feeHeld, leaderFetch } from './fee-held.js';
 import { makeTacitAddress } from '../vendor/dapp/tacit-address.js';
 import { makeHalo2System } from '../vendor/dapp/btc-pool-halo2-prover.js';
 import pin from '../vendor/dapp/btc-pool/pin.json';
@@ -183,13 +184,23 @@ function mergeOf(q) {
   return q?.merge?.steps ? { steps: Number(q.merge.steps), fee: hex(q.merge.fee ?? 0n) } : null;
 }
 
-async function merged(c, kind, units) {
+// `check` (fee-held.js) before each round, which reads the fee anew.
+async function merged(c, kind, units, check) {
   const t = now();
   const done = await named(c.combine(kind, BigInt(units), {
-    onProgress: () => {},
-    onCombine: (s) => say(s.done ? `spend ${kind} merged ${s.done} at ${Math.round(now() - t)} ms` : `spend ${kind} merge ${s.step} of ${s.steps}`),
+    onProgress: check,
+    onCombine: (s) => check() ?? say(s.done ? `spend ${kind} merged ${s.done} at ${Math.round(now() - t)} ms` : `spend ${kind} merge ${s.step} of ${s.steps}`),
   }));
   return done;
+}
+
+// The proof on its way: kept for `outHand` only once the fee it pays is held.
+async function provedOut(made, kind, t, check) {
+  outPending = null;
+  proving = made;
+  try { const p = await made; check(); outPending = p; } finally { if (proving === made) proving = null; }
+  say(`spend ${kind} proved in ${Math.round(now() - t)} ms`);
+  return { proveMs: Math.round(now() - t) };
 }
 
 // The client's refusals, named so the phone says each in its own words
@@ -473,8 +484,9 @@ const methods = {
       // withdrawal stopped before its take-out. Yours all the same, so they
       // stand with the farm they are of. Read after the positions, so one
       // just bonded is never counted twice, and not while one is on its way in.
+      // Farms with a controller of their own (SPX's) are listed apart.
       if (!join?.run || join.done || join.error) {
-        const loose = await looseShares({ t: ux, priv: () => Uint8Array.from(key), pools: ux.cfg?.farm?.pools });
+        const loose = await looseShares({ t: ux, priv: () => Uint8Array.from(key), pools: [...(ux.cfg?.farm?.pools || []), ...(ux.cfg?.farm?.standalone || [])] });
         for (const { pool: farm, note } of loose) {
           if (takenOut.has(note.nullifier)) continue;
           const lpAsset = String(farm.lpAsset).toLowerCase();
@@ -545,7 +557,10 @@ const methods = {
     } finally { key.fill(0); }
   },
 
-  async farmTakeOut({ lpAsset }) {
+  // `shares`: what `farmRelease` just let go, waited for by its amount, so an
+  // older loose share alone is never taken for all of it. `fee`: the relay's
+  // fee you were shown, held as the chain leader's is (fee-held.js).
+  async farmTakeOut({ lpAsset, shares = null, fee = null }) {
     if (!identity) throw Object.assign(new Error('the account is not open'), { name: 'NotOpen' });
     await settle('farm take out');
     const key = Uint8Array.from(identity);
@@ -554,18 +569,28 @@ const methods = {
       const ux = poolUx();
       // The released note, read fresh with its witness: a scan right after
       // the release may not have it yet, so a few passes, a few seconds apart.
+      const freed = BigInt(shares || 0), isFreed = (n) => freed > 0n && BigInt(n.value) === freed;
       let notes = [];
-      for (let pass = 0; pass < 6 && !notes.length; pass++) {
-        if (pass) await new Promise((r) => setTimeout(r, 5000));
+      const read = () => notes.length > 0 && (!freed || notes.some(isFreed));
+      for (let pass = 0; pass < 6 && !read(); pass++) {
+        if (pass) await sleep(5000);
         const b = await ux.balance(key, { spent: true, positions: false, recent: 150 });
-        notes = farmOps.lpNotes(b.notes, row);
+        notes = farmOps.lpNotes(b.notes, row).filter((n) => !takenOut.has(n.nullifier));
       }
-      if (!notes.length) return { out: [], found: false };
+      if (!read()) return { out: [], found: false };
+      notes.sort((a, b) => Number(isFreed(b)) - Number(isFreed(a)));
       const t = now();
       const out = [];
       for (const note of notes) {
         say('farm take out begins');
-        const r = await farmOps.takeOut(ux, key, row, note).catch(farmStep('TakeOut'));
+        let r;
+        try { r = await farmOps.takeOut(await relayHeld(ux, row, fee), key, row, note).catch(farmStep('TakeOut')); }
+        catch (e) {
+          // What was released is out. An older share that would not go (one
+          // worth less than the fee) stays, shown with its farm.
+          if (freed && note !== notes[0]) { say('farm take out: an older share stays'); continue; }
+          throw e;
+        }
         takenOut.add(note.nullifier);
         say(`farm take out settled at ${Math.round(now() - t)} ms`);
         out.push(heldRow(r.assetA, r.netA), heldRow(r.assetB, r.dB));
@@ -770,7 +795,8 @@ const methods = {
   // the inbox the permit names, and the return path ("back") a deposit the
   // chain does not take is given back to, in Tacit's DeFi pool under your
   // key. Nothing leaves the phone but reads.
-  async shieldProve({ rpcUrl, blocks, leader, units }) {
+  // `fee`: the leader's fee you were shown (fee-held.js), as every proof's.
+  async shieldProve({ rpcUrl, blocks, leader, units, fee }) {
     if (!identity) throw Object.assign(new Error('the account is not open'), { name: 'NotOpen' });
     // The return path's slot waits for the DeFi read (it reads the same pool
     // logs), which takes minutes on a phone: ask for it now, so that wait
@@ -780,7 +806,7 @@ const methods = {
     const slot = nextBackIndex();
     slot.then(() => say(`shield slot at ${Math.round(now() - t)} ms`), () => {});
     const c = await chainClient({ rpcUrl, blocks, leader });
-    const s = await c.shield(BigInt(units));
+    const s = await feeHeld(c, fee, (check) => c.shield(BigInt(units), { onProgress: check }));
     const proveMs = Math.round(now() - t);
     say(`shield proved at ${proveMs} ms`);
     const index = await slot;
@@ -849,16 +875,15 @@ const methods = {
   },
 
   // Proves the withdrawal of `units` to `to`; nothing leaves the phone.
-  async outProve({ rpcUrl, blocks, leader, to, units }) {
+  async outProve({ rpcUrl, blocks, leader, to, units, fee }) {
     const c = await chainClient({ rpcUrl, blocks, leader });
     await settle('withdraw');
-    await merged(c, 'withdraw', units);
-    const t = now();
-    const made = named(c.prepareWithdraw(String(to), BigInt(units), { onProgress: stages('withdraw', t) }));
-    proving = made;
-    try { outPending = await made; } finally { if (proving === made) proving = null; }
-    say(`spend withdraw proved in ${Math.round(now() - t)} ms`);
-    return { proveMs: Math.round(now() - t) };
+    return await feeHeld(c, fee, async (check) => {
+      await merged(c, 'withdraw', units, check);
+      const t = now(), stage = stages('withdraw', t);
+      const made = named(c.prepareWithdraw(String(to), BigInt(units), { onProgress: (s) => { check(); stage(s); } }));
+      return await provedOut(made, 'withdraw', t, check);
+    });
   },
 
   // Hands the proved withdrawal to the leader; answers once it is queued
@@ -888,17 +913,16 @@ const methods = {
     return { fee: hex(q.fee), holders: hex(q.holders ?? 0n), most: hex(q.most ?? 0n), merge: mergeOf(q) };
   },
 
-  async payProve({ rpcUrl, blocks, leader, to, units }) {
+  async payProve({ rpcUrl, blocks, leader, to, units, fee }) {
     const c = await chainClient({ rpcUrl, blocks, leader });
     const recipient = await payRecipient(c, String(to).trim());
     await settle('pay');
-    await merged(c, 'pay', units);
-    const t = now();
-    const made = named(c.preparePay(recipient, BigInt(units), { onProgress: stages('pay', t) }));
-    proving = made;
-    try { outPending = await made; } finally { if (proving === made) proving = null; }
-    say(`spend pay proved in ${Math.round(now() - t)} ms`);
-    return { proveMs: Math.round(now() - t) };
+    return await feeHeld(c, fee, async (check) => {
+      await merged(c, 'pay', units, check);
+      const t = now(), stage = stages('pay', t);
+      const made = named(c.preparePay(recipient, BigInt(units), { onProgress: (s) => { check(); stage(s); } }));
+      return await provedOut(made, 'pay', t, check);
+    });
   },
 
   // Whether `to` names a Tacit account this send can reach, and its chain
@@ -992,7 +1016,7 @@ async function chainClient({ rpcUrl, blocks, leader }) {
   };
   const mem = new Map();
   const storage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) };
-  client = makeChainClient({ cfg: { blocks, leader }, rpcCall, priv: Uint8Array.from(identity), system, storage });
+  client = makeChainClient({ cfg: { blocks, leader }, rpcCall, priv: Uint8Array.from(identity), system, storage, fetchImpl: leaderFetch });
   return client;
 }
 
@@ -1090,6 +1114,21 @@ async function farmPoolRow(lpAsset) {
   if (!p?.amm) throw Object.assign(new Error('the farm has no pool for that share'), { name: 'NoFarm' });
   const tier = (ux.cfg?.farm?.pools || []).find((x) => String(x.lpAsset).toLowerCase() === String(lpAsset).toLowerCase());
   return { lpAsset: p.lpAsset, reserves: { assetA: p.amm.assetA, assetB: p.amm.assetB }, feeBps: Number(tier?.feeBps ?? 30) };
+}
+
+// The pool as a take-out asks it, paying the relay's fee as it stands and
+// never one above what was shown and a fifth. With none shown, Tacit's own.
+async function relayHeld(ux, row, shown) {
+  if (shown == null) return ux;
+  const fee = BigInt(await ux.gasAwareMinFee(farmCoin(ux, row), 'lpremove')), most = BigInt(shown) + BigInt(shown) / 5n;
+  if (fee > most) throw Object.assign(new Error('the relay asks more than the fee shown'), { name: 'FeeRose' });
+  return { lpRemove: (args) => ux.lpRemove({ ...args, fee }) };
+}
+
+// The coin a take-out's fee comes from: the pool's first, by asset id.
+function farmCoin(ux, row) {
+  const { assetA: a, assetB: b } = row.reserves;
+  return ux.poolTickerOf(String(BigInt(a) > BigInt(b) ? b : a).toLowerCase());
 }
 
 // A step the relay would not send for free names itself, so the app can say

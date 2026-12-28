@@ -211,6 +211,37 @@ use "$BUNDLE" "TODO-privacy-pools-v2" "the shipped bundle derives keys from anot
 if [[ -d tools/privacy-pools-engine/node_modules ]] && command -v node >/dev/null; then
     node tools/privacy-pools-engine/keys-check.mjs >/dev/null || { echo "✗ a known seed no longer gives its keys"; exit 1; }
 fi
+# A private send is made at the fee the relayer SIGNED. Its quote names the fee
+# beside the signed terms too, and only that one was held: a relayer could name
+# a small one and be paid a large one. `quote-check.mjs` asks the engine with
+# made-up quotes, honest and not; each mutation must fail it.
+use "$ENGJS" "const ask = async (s, c) => heldQuote(await account.relayer.getWithdrawalQuote(relayer, {" "a withdrawal's quote is no longer held to what it signed"
+use "$ENGJS" "fee: { feeAmount: hex(BigInt(quote.feeCommitment.feeAmount)), amountSent" "the fee handed to the app is not the one paid"
+use "$BUNDLE" "FeeNotAsQuoted" "the shipped bundle takes a quote whose signed fee is not the one it names — rebuild"
+use "$ONETH" 'where f.name == "FeeNotAsQuoted" {' "a quote that signs another fee is said as an account that could not open"
+if [[ -d tools/privacy-pools-engine/node_modules ]] && command -v node >/dev/null; then
+    node tools/privacy-pools-engine/quote-check.mjs >/dev/null || { echo "✗ the relayer's quote is held wrong"; exit 1; }
+    MUTJS="tools/privacy-pools-engine/src/.engine-mutated.js"
+    mutate_quote() {
+        python3 -I - "$ENGJS" "$MUTJS" "$2" "$3" <<'PY' || { echo "✗ mutation did not apply: $1"; exit 1; }
+import sys
+s = open(sys.argv[1]).read(); assert s.count(sys.argv[3]) == 1
+open(sys.argv[2], 'w').write(s.replace(sys.argv[3], sys.argv[4]))
+PY
+        # Caught is a check that failed by name, never an engine that did not load.
+        local said; said=$(node tools/privacy-pools-engine/quote-check.mjs "$MUTJS" 2>&1) || true
+        rm -f "$MUTJS"
+        grep -qE '^[0-9]+ wrong$' <<< "$said" || { echo "✗ SURVIVED  $1"; exit 1; }
+        echo "  ok   catches  $1"
+    }
+    mutate_quote "a signed fee above the one named" 'if (fee !== BigInt(quote.feeAmount) || ' 'if ('
+    mutate_quote "a release that is not the shares asked for and the fee" ' || release !== asked + fee) {' ') {'
+    mutate_quote "an honest quote refused for a share" 'release !== asked + fee) {' 'release !== asked + fee + 1n) {'
+    mutate_quote "a quote taken as it came" '  return quote;
+}' '  return quote;
+}
+heldQuote = (quote) => quote;'
+fi
 echo "  ok   the door is asked before the funnel, pins are checked before a file is kept, the page reaches no host, two networks behind one switch"
 
 TMP=$(mktemp -d /tmp/privacy-engine-selftest.XXXXXX)

@@ -11093,7 +11093,7 @@ struct MoveSentence: View, Equatable {
                                 return
                             }
                             guard f.receipt == true else { continue }
-                            var landed = Self.receipt(for: batch, done: Chain.Transacted(sent: .init(outcome: .landed(transaction: f.tx, rotated: false), network: net)), on: net)
+                            var landed = Self.receipt(for: batch, done: Chain.Transacted(sent: .init(outcome: .landed(transaction: f.tx, rotated: false), network: net), crossing: done.crossing), on: net)
                             if sweeping { landed = Self.swept(landed, count: batch.count) }
                             if !sweeping { landed.names = Self.unnamed(batch); landed.tags = Self.unsavedTags(batch) }
                             withAnimation(DS.Motion.standard) { receipt = landed }
@@ -12538,7 +12538,8 @@ struct MoveSentence: View, Equatable {
                 #if DEBUG
                 NSLog("moveBuy: failed %@", failure.message)
                 #endif
-                if await paySigned.value {
+                // A payment Bitrefill turned down for good took nothing.
+                if await paySigned.value, failure.afterSending {
                     say(String(localized: "It may have gone. Check Activity before rebuying") + " · " + failure.message,
                         failure: true, seconds: 8, from: failure.from)
                 } else if let swapped {
