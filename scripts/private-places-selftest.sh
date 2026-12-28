@@ -82,6 +82,7 @@ for place in P.Place.allCases {
 }
 check(P.answer(.cost, .pools, symbol: "USDC", read: read) == "0.5%", "the vetting fee as a percent")
 check(P.answer(.cost, .pools, symbol: "USDC", read: P.Read(poolsVettingBps: 0)) == "Free to move in", "no vetting fee says so")
+check(P.best(.soon, among: [.aztec, .pools, .railgun, .starfish, .tacit], symbol: "ETH", read: read) == nil, "a few minutes is not called faster than 5")
 check(P.answer(.soon, .aztec, symbol: "USDC", read: read) == "5 to 15 minutes", "Aztec's move in is Shield's, not a send's 20 seconds")
 check(P.answer(.limits, .pools, symbol: "ETH", read: read) == "At least $11 or 0.005 ETH", "the minimum as read")
 check(P.answer(.pays, .aztec, symbol: "USDC", read: read)?.contains("Ethereum") == true, "Aztec also pays Ethereum addresses")
@@ -139,6 +140,7 @@ mutate "an unread rate is guessed"          's/return read\.poolsRate\.map \{ St
 mutate "a crossing says Free"               's/guard !crosses, let share/guard let share/'
 mutate "Privacy Pools claims to hide both"  's/case \.aztec, \.railgun, \.starfish: return String\(localized: "Both"\)/case .aztec, .railgun, .starfish, .pools: return String(localized: "Both")/'
 mutate "under a cent reads as nothing"      's/if cents < 1 \{ return "<1¢" \}//'
+mutate "a few minutes beats 5 min"    's/case \.tacit: return eth \? 5 : 1/case .tacit: return eth ? 3 : 1/'
 mutate "Aztec moves in at a send's pace"    's/case \(\.soon, \.aztec\): return String\(localized: "5 to 15 minutes"\)/case (.soon, .aztec): return String(localized: "About 20 seconds")/'
 mutate "Starfish leads, not A–Z"            's/(        if open\.aztec, aztecTokens\.contains\(s\) \{ out\.append\(\.aztec\) \}\n)/        if open.tacit, starfishTokens.contains(s) { out.append(.starfish) }\n$1/'
 
@@ -150,6 +152,7 @@ for f in hides ready cost rate answer; do
 done
 grep -q 'let share: Double? = BalancePrivacy\.shared\.hidden ? nil' Casberi/Casberi/Screens/MoveSentence.swift || fail "Starfish's flat fee as a share of the holding gives a hidden balance away"
 grep -q 'figure: BalancePrivacy\.shared\.value(h\.usd' Casberi/Casberi/Screens/MoveSentence.swift || fail "the amount over the matrix shows while balances are hidden"
+grep -q 'focus = with == nil ? nil : \.amount' Casberi/Casberi/Screens/MoveSentence.swift || fail "ETH into Tacit V1 opens with no keys, unlike every other place"
 grep -q 'crosses: token\.rides' "$CHAT" || fail "a token crossing from another network is not told apart, so its cost would read Free"
 grep -q 'case \.starfish: HomePlaceBand\.starfish' "$CHAT" && grep -q 'case "starfish": HomePlaceBand\.starfish' Casberi/Casberi/Screens/MovePlaceCards.swift \
   || fail "Starfish and Tacit wear one mark, and Starfish's card is not in its own colour"

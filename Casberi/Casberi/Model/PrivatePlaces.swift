@@ -184,7 +184,9 @@ enum PrivatePlaces {
             case .pools: return 120
             case .railgun: return 60
             case .starfish: return 5
-            case .tacit: return eth ? 3 : 1
+            // ETH's "a few minutes" is no figure: level with Starfish's
+            // five, so neither is called the fastest.
+            case .tacit: return eth ? 5 : 1
             }
         case .cost?:
             switch place {

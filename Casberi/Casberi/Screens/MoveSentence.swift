@@ -4029,7 +4029,8 @@ struct MoveSentence: View, Equatable {
             to = "Tacit"
             resolved = Recipient(address: EIP55.checksum(address), name: "Tacit", imitates: nil)
             open = nil
-            focus = nil
+            // The keys up, as every private place's page opens.
+            focus = with == nil ? nil : .amount
         }
     }
 
