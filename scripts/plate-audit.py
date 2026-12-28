@@ -47,7 +47,7 @@ THE FOUR CHECKS
 
   4. THE LIST PLATE — a set of your own things stands on one plate, its name
      over it (`SectionPanelGroup`, `dsListCard`). What you scroll by date
-     (Transactions, Round-ups, the Statement) or search through (a catalog)
+     (the month, Round-ups) or search through (a catalog)
      stands on the page. Which one a list is, is a judgement, so every screen
      that draws a plate is named below: a screen that starts drawing one and a
      listed screen that stops both fail, and a list named flat may not draw one.
@@ -135,7 +135,6 @@ LIST_PLATED = {
 
 # file name → what makes it a list to scroll or search.
 LIST_FLAT = {
-    "FeedScreen+Statement.swift": "by month",
     "L2beatDirectoryScreen.swift": "a catalog: every chain",
     "LinkList.swift": "a catalog: every app to link",
     "WalletbeatDirectoryScreen.swift": "a catalog: every wallet",

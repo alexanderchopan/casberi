@@ -208,9 +208,9 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-holdingsMismatchSample <SYMBOL>` `-privateMismatchSample YES` — draw a token row's or the private rows' "Doesn't match Ethereum" amber line on a simulator; `-holdingsUncheckedSample <SYMBOL>` draws its grey "Not checked against Ethereum"; `-privateEarnedSample unavailable` — on the demo, Privacy Pools answers "unavailable" for earned, so its rows show the rate alone (`PrivateEarned`)
 - `-aztecStakeProbe <0x…>` `-zkMoneyProbe "<tag|link|short=<r#>|deposit=0x…|escrow=0x…|portal>"` `-zfiOrdersProbe` `-tacitProbe <0x>`
 - `-homeFoot YES` — Home scrolls to its foot 6s after launch: the end of its list and the plate (`FeedScreen+HomeChat.swift`)
-- `-homeQuietDay YES` — Home on a day no money moved: Transactions has no figure; with `-homeAtRest YES`, nothing asks either
 - `-homeAddOpen YES` — Add something opens on its own, once a launch; `-homeAddLinkSample Coinbase` with `-homeAddPick link` links that app under its page, to see the thread say so
-- `-homeChat "month,last,places,fees,earned,subscriptions,roundUps,following,watchlist,risks"` — ask Home's list for these in order, 8s after launch: a row opens its module, anything else is asked inside it (`FeedScreen+HomeChat.swift`)
+- `-homeChat "earned,roundUps,following,watchlist,risks"` — open these rows of Home's list in order, 8s after launch (`FeedScreen+HomeChat.swift`)
+- `-monthPick 1` — with `-openRoom Wallet -openSection activity`, the month page turns to last month 6s after it opens (`FeedScreen+Month.swift`)
 - `-homeAddPastSample YES` — Home's + opens over three earlier adds, to see the thread it keeps (`Model/HomeAddPast.swift`; NSLogs `homeAddPastSample:`)
 - `-homeAddPick contact|follow|link|subscription|watch|savings|goal|roundUps|coSigner|tacit|note|settings` — Home's + opens with that reply given (`Screens/HomeAddChat.swift`); `tacit` stands even where a sample has added it
 - `-homeAddSetting you|name|security|exportKeys|privacy|nodes|node|data|export|delete|wipe|app|language` — with `-homeAddOpen YES -homeAddPick settings`, that step of Settings (`Screens/HomeAddSettings.swift`)
@@ -243,7 +243,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-homeWidgetsSample "roundUps,spending,watchlist"` — Home's list with those rows alone
 - `-homeJumpWidgets YES` — 4s after mount, scroll Home to its places (the money card's widgets), as a finished move lands there
 - `-homeFeedless YES` — Home as someone with only a wallet has it: no feed, its three latest transactions large (`homeFeedless`)
-- `-figureCircleSample YES` — circle Home's Transactions figure 3s after it appears, every time, whatever was last seen (`HomeFigureCircle`; NSLogs `figureCircle:`)
+- `-figureCircleSample YES` — circle the month's figure on Home 3s after it appears, every time, whatever was last seen (`HomeFigureCircle`; NSLogs `figureCircle:`)
 - `-arrivalSample "<usd>:<SYMBOL>[:first][:ethereum]"` — play money arriving on the next Home, once per launch (`MoneyArrival`; NSLogs `arrival:`); `:ethereum` lands it on Ethereum, so Home asks Make private
 - `-moveStampSample <word>` — press a stamp ("Sent") on any private or Earn slip on the demo, since those moves need real money to end (`MoveReceiptDeck`).
 - `-awayReceiptSample send|swap|private|long` — a move behind its sheet with nothing sent, landing ~10s after mount, so its slip prints, stamps and tears; `long` lands a line long enough to wrap (`MoveSlip`, `MoveStepCapsule`; NSLogs `awayReceipt:`)

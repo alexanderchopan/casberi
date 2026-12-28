@@ -60,13 +60,9 @@ final class SpendingReading {
     /// Home's Cards: each card's month, what it owes and its
     /// offers, in the order `WalletCardRoll` draws them.
     private(set) var cards: [WalletCardRoll.Card] = []
-    /// **STATEMENT'S EARLIER (2026-12-06):** the last six months, oldest
+    /// **THE MONTHS (2026-12-06):** the last six months, oldest
     /// first, for the account the tile reads.
     private(set) var months: [Spending.Month] = []
-    /// **STATEMENT'S CAME IN (2026-12-06):** money that reached your wallets
-    /// from outside them this window, for the account the tile reads.
-    private(set) var cameIn: Double = 0
-    private var arrivals: [Spending.Move] = []
 
     private init() {}
 
@@ -131,7 +127,6 @@ final class SpendingReading {
         fees = Spending.walletFees(moves, own: followed)
         unpricedSends = SpendingSource.unpricedSends(moves, followed: followed)
         roundUps = Spending.walletRoundUps(moves, own: followed)
-        arrivals = Spending.walletArrivals(moves, own: followed)
         // What Round-ups holds now, set aside on Aave.
         roundUpsWaiting = RoundUpsPot.dollars(RoundUpsPot.shown)
         readRoundUpsMonth(now: now, calendar: calendar)
@@ -245,25 +240,31 @@ final class SpendingReading {
         if sum != roundUpsMonth { roundUpsMonth = sum }
     }
 
-    /// One window's statement, read from the cached charges.
+    /// One window, read from the cached charges.
     struct Statement: Equatable {
         var page: Spending.Reading
         var months: [Spending.Month]
-        var cameIn: Double
     }
 
-    /// Any month's statement, whatever the page stands on: Home's chat keeps
-    /// two months on screen at once.
+    /// Any month's, whatever the page stands on: Home's row says this one's.
     func statement(month: Date, window: Spending.Window = .month, now: Date = .now,
                    calendar: Calendar = .current) -> Statement {
         read(month: month, window: window, now: now, calendar: calendar)
     }
 
+    /// The month `month` names, whole, whichever window a page picked: the
+    /// month's own page and Home's row say this.
+    private(set) var monthly = Statement(page: Spending.Reading(total: 0, earlier: nil, places: []), months: [])
+
+    /// "December": the month the pages read.
+    var monthName: String { (month ?? .now).formatted(.dateTime.month(.wide)) }
+
     private func readPage(now real: Date, calendar: Calendar) {
         let next = read(month: month, window: window, now: real, calendar: calendar)
+        let whole = window == .month ? next : read(month: month, window: .month, now: real, calendar: calendar)
+        if whole != monthly { monthly = whole }
         if next.page != page { page = next.page }
         if next.months != months { months = next.months }
-        if next.cameIn != cameIn { cameIn = next.cameIn }
     }
 
     private func read(month: Date?, window: Spending.Window, now real: Date, calendar: Calendar) -> Statement {
@@ -299,13 +300,7 @@ final class SpendingReading {
         let months = Spending.months((charges + tracked).filter { holds($0.app, $0.wallet) },
                                      fees: fees.filter { holds(SpendingReading.walletSource, $0.wallet) },
                                      now: real, calendar: calendar)
-        var cameIn: Double = 0
-        if let (start, _, _) = Spending.bounds(window, now: now, calendar: calendar) {
-            for m in arrivals where m.at >= start && m.at <= now && holds(SpendingReading.walletSource, m.wallet) {
-                cameIn += m.usd ?? 0
-            }
-        }
-        return Statement(page: next, months: months, cameIn: cameIn)
+        return Statement(page: next, months: months)
     }
 
     /// What the Subscriptions tile believes: every item on it,

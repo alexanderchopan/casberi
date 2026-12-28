@@ -1,9 +1,7 @@
 import SwiftUI
 
-/// **A new figure on Transactions is circled, once (owner, 2026-12-14:
-/// "literally around the transactions line when there is a new transaction
-/// and the amount changes", and "i want it in the same release").** When the
-/// day's figure on Home differs from the last one you were shown, a grey
+/// **A new figure is circled, once.** When what the month came to on Home
+/// differs from the last figure you were shown, a grey
 /// marker loop draws itself round it, holds a beat and fades. It marks the
 /// moment, never the place: at rest nothing is drawn, so Home keeps "no
 /// tear, no loop" (design-system.md). A masked figure (Hide balances) is

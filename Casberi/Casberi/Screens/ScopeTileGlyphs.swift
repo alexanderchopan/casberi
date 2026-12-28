@@ -186,8 +186,6 @@ extension WalletSection: DSTileScope {
         switch self {
         case .home:            return ScopeTileGlyph.home
         case .activity:        return ScopeTileGlyph.activity
-        // The cart Home's Spending list wore, the tile's.
-        case .spending:        return ScopeTileGlyph.spending
         case .yourAccount:     return ScopeTileGlyph.yourAccount
         case .following:       return ScopeTileGlyph.accounts
         case .needsYou:        return ScopeTileGlyph.alerts

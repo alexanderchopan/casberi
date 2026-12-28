@@ -136,8 +136,6 @@ extension FeedScreen {
         // where money goes in: no spending, no risks yet.
         let adding = homeBare || homeAddStepStands(visible)
         let asks = homeAsks(visible)
-        let moves = adding ? [] : Self.walletMoves(activityMoneyRows(visible))
-        let day = Self.homeDayNet(moves)
         Section {
             // While the cards say where you are paid, nothing else speaks.
             if HomeReceive.shared.on {
@@ -149,7 +147,7 @@ extension FeedScreen {
                 homeAskPrivateRow
             }
             homeNeedsCard(asks)
-            homeList(adding: adding, moves: moves, day: day)
+            homeList(adding: adding)
             }
         }
         .environment(\.rowPressGlows, true)
@@ -812,10 +810,10 @@ extension FeedScreen {
 
     // MARK: - Activity, the head's third group
 
-    /// The places that stand now, Statement's line among them.
+    /// The places that stand now, the month's line among them.
     var homeWidgets: [WalletSection] {
         var out: [WalletSection] = RoundUps.setting.on ? [.roundUps] : []
-        out.append(.spending)
+        out.append(.activity)
         if Earned.shared.usd() >= Earned.homeFloor { out.append(.earned) }
         // **RISKS IS ALWAYS HERE**, a widget since the doors
         // left the balance (2026-12-17).
@@ -1068,47 +1066,6 @@ extension FeedScreen {
     }
 
     // MARK: - The lines
-
-    /// What today came to, for Transactions' row, or nil on a day no money has
-    /// moved: it never falls back to an older day. Whole dollars, as every
-    /// figure on Home; masked under Hide balances.
-    static func homeDayNet(_ moves: [Thing], now: Date = .now, calendar: Calendar = .current) -> HomeDay? {
-        #if DEBUG
-        // `-homeQuietDay YES`: a day no money moved.
-        if UserDefaults.standard.bool(forKey: "homeQuietDay") { return nil }
-        #endif
-        let (days, entries) = homeWeek(moves, now: now, calendar: calendar)
-        let today = entries.filter { calendar.isDate($0.at, inSameDayAs: now) }
-        guard let net = WalletActivityMoney.dayNet(today), abs(net) >= 0.5 else { return nil }
-        let money = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : WalletValue.exactMoney(abs(net))
-        let signed = net > 0 ? "+" + money : money
-        return HomeDay(figure: String(localized: "\(signed) today"),
-                       said: net > 0 ? String(localized: "You got \(money) today") : String(localized: "You spent \(money) today"),
-                       faces: homeFaces(days, entries))
-    }
-
-    /// Who your money last moved with, for Transactions' row on a quiet day.
-    static func homeLastFaces(_ moves: [Thing], now: Date = .now, calendar: Calendar = .current) -> [HomeDayFace] {
-        let (days, entries) = homeWeek(moves, now: now, calendar: calendar)
-        return homeFaces(days, entries)
-    }
-
-    /// The last week's moves, through the end of today: a bill or a transfer
-    /// dated ahead is not money that moved.
-    private static func homeWeek(_ moves: [Thing], now: Date, calendar: Calendar) -> ([Thing], [WalletActivityMoney.Entry]) {
-        guard let floor = calendar.date(byAdding: .day, value: -6, to: calendar.startOfDay(for: now)) else { return ([], []) }
-        let cut = Spending.endOfDay(now, calendar)
-        let week = moves.filter { $0.capturedAt >= floor && $0.capturedAt <= cut && !SubscriptionsSource.isBill($0) }
-        return (week, walletActivityEntries(week))
-    }
-
-    /// Newest first, past today where it had fewer; none while balances are hidden.
-    private static func homeFaces(_ week: [Thing], _ entries: [WalletActivityMoney.Entry]) -> [HomeDayFace] {
-        BalancePrivacy.shared.withheld ? [] : HomeDayFace.pick(zip(week, entries)
-            .filter { WalletActivityMoney.signed($0.1) != nil }
-            .sorted { $0.1.at > $1.1.at }
-            .compactMap { homeDayFace($0.0) })
-    }
 
     // MARK: - Linked and Add
 

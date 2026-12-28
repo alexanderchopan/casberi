@@ -28,16 +28,6 @@ struct HomeDayFace: Equatable {
     let mark: Mark
     /// A mark or a picture, not a letter.
     let pictured: Bool
-
-    static let most = 3
-
-    /// Pure: one per name, the newest three as given; among them, pictures
-    /// before letters.
-    static func pick(_ faces: [HomeDayFace]) -> [HomeDayFace] {
-        var seen = Set<String>()
-        let last = faces.filter { seen.insert($0.name.lowercased()).inserted }.prefix(most)
-        return last.filter(\.pictured) + last.filter { !$0.pictured }
-    }
 }
 
 extension FeedScreen {

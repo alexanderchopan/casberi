@@ -774,6 +774,8 @@ struct FeedScreen: View {
     /// other apps fill it no money row is left, so Wallet and Needs you both
     /// drew nothing. Raw model refs, so every reader takes `.live` first.
     @State var walletFeedRows: [Thing] = []
+    /// The month page's own rows and what came in (`FeedScreen+Month.swift`).
+    @State var walletMonthRead: WalletMonthRead?
     /// The Apps folder sprung open from Activity's panel,
     /// drawn over the whole page, never inside the list row.
     @State var activityFolder: String?

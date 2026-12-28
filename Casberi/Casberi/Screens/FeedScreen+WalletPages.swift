@@ -455,14 +455,19 @@ extension FeedScreen {
             // **SPENDING IS A CARD (user: "yes" to a card for
             // iPad and Mac).** Its page had no door: the
             // window's total, or nothing until read; Hide balances masks it.
-            DSHomeCard(glyph: WalletSection.spending.glyph, name: WalletSection.spending.label,
-                       figure: spent ? (mask ?? AppleWalletRoom.money(spending.page.total, "USD")) : nil,
+            DSHomeCard(glyph: WalletSection.activity.glyph, name: spending.monthName,
+                       figure: spent ? (mask ?? Self.statementMoney(Self.statementSpent(spending.monthly.page))) : nil,
                        height: cardHeight) {
-                chrome.walletSection = .spending
+                chrome.walletSection = .activity
             }
             // Whose money Home shows, as the page reads it.
             .onChange(of: walletSpendingScope, initial: true) { _, scope in
                 SpendingReading.shared.narrow(scope)
+            }
+            // Home says this month, whichever one its page last showed.
+            .onAppear { SpendingReading.shared.show(month: nil) }
+            .onChange(of: chrome.walletSection) { _, section in
+                if section == nil || section == .home { SpendingReading.shared.show(month: nil) }
             }
             DSHomeCard(glyph: WalletSection.watchlist.glyph, name: WalletSection.watchlist.label,
                        figure: tokens.isEmpty ? nil
@@ -1040,6 +1045,16 @@ extension FeedScreen {
     /// history behind it.
     @ViewBuilder
     func walletActivitySections(_ all: [Thing], nextEventID: UUID?) -> some View {
+        if walletMonthOn {
+            walletMonthSections(all, nextEventID: nextEventID)
+        } else {
+            walletAccountActivity(all, nextEventID: nextEventID)
+        }
+    }
+
+    /// One app's or one wallet's transactions.
+    @ViewBuilder
+    private func walletAccountActivity(_ all: [Thing], nextEventID: UUID?) -> some View {
         let moves = Self.walletMoves(all)
         let stream = walletStream(moves, cap: nil)
         if stream.rows.isEmpty {
@@ -1058,7 +1073,9 @@ extension FeedScreen {
         let paired = Set(walletOwnPairs(things).flatMap { [$0.sent, $0.received] })
         return things.map { thing in
             let direction = thing.transferDirection
-            let received: Bool? = direction == "received" ? true : direction == "sent" ? false : nil
+            let received: Bool? = direction == "received" ? true
+                // Privacy.com stamps no way on its charges; a charge went out.
+                : direction == "sent" || WalletCards.isSpend(thing) ? false : nil
             let named = thing.transferCounterparty?.isEmpty == false || thing.counterpartyAddress != nil
                 || WalletCards.isSpend(thing)
             let words = named ? nil : WalletRowWords.read(thing.title)

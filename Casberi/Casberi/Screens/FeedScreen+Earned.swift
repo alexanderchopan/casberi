@@ -82,7 +82,7 @@ extension FeedScreen {
         // The bars' sums, where the type is too large to stand over a bar.
         let months = Earned.shared.months()
         if typeSize.isAccessibilitySize, months.count > 1, SpendingReading.shared.month == nil {
-            walletCard(String(localized: "By month"), glyph: WalletSection.spending.glyph, bubbled: false) {
+            walletCard(String(localized: "By month"), glyph: ScopeTileGlyph.spending, bubbled: false) {
                 ForEach(months.dropLast().reversed(), id: \.start) { month in
                     AccountLine(label: month.start.formatted(.dateTime.month(.wide)),
                                 value: mask ?? AppleWalletRoom.money(month.usd, "USD"), ink: DS.textPrimary)

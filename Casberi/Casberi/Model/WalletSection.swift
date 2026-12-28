@@ -33,10 +33,9 @@ import Foundation
 enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     // ── The tiles ────────────────────────────────────────────────────────────
     case home
-    /// Every transaction by day, pending first.
+    /// Your month: what it came to, and every transaction by day, pending
+    /// first. One account's own list reads Transactions.
     case activity
-    /// A reading of Activity: subscriptions, places, fees.
-    case spending
 
     // ── Home's doors ─────────────────────────────────────────────────────────
     /// The account the app made you, and its controls.
@@ -106,7 +105,9 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     /// tile.
     var parent: WalletSection? {
         if Self.order.contains(self) { return nil }
-        if Self.spendingDoors.contains(self) { return .spending }
+        // Rounded up and Earned are rows on Home; the rest are the month's lines.
+        if self == .roundUps || self == .earned { return .home }
+        if Self.spendingDoors.contains(self) { return .activity }
         if Self.yourAccountDoors.contains(self) { return .yourAccount }
         if self == .watchedToken { return .watchlist }
         if self == .followedWallet { return .following }
@@ -145,8 +146,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
             #else
             return String(localized: "Transactions")
             #endif
-        // A statement of the month (2026-12-06, was Spending).
-        case .spending:        return String(localized: "Statement")
         // **SETTINGS (owner, 2026-12-17: "we could call accounts settings
         // instead and that makes it more conceptually familiar"), was
         // Accounts.** The page always held your accounts, Security, Saving
@@ -193,7 +192,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .home:            return String(localized: "The balance, and what needs you")
         case .activity:        return String(localized: "Every transaction, by day")
-        case .spending:        return String(localized: "What left your accounts, by place")
         case .yourAccount:     return String(localized: "Your account's keys and round-ups")
         case .following:       return String(localized: "The accounts and apps you follow")
         case .needsYou:        return String(localized: "What is waiting on you")
@@ -228,7 +226,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .home:            return String(localized: "No balance yet")
         case .activity:        return String(localized: "Nothing yet")
-        case .spending:        return String(localized: "Nothing spent")
         case .yourAccount:     return String(localized: "No account yet")
         case .following:       return String(localized: "Nothing followed")
         case .needsYou:        return String(localized: "Nothing waiting")
@@ -259,9 +256,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
             return String(localized: "What these accounts are worth, and the line it traces.")
         case .activity:
             return String(localized: "Every send, receipt, swap and charge, by day.")
-        case .spending:
-            // What counts, and what is left out.
-            return String(localized: "Card and wallet spending by week or month, without your own moves or swaps.")
         case .yourAccount:
             return String(localized: "The account Casberi makes you, its keys and its round-ups.")
         case .following:

@@ -1,136 +1,20 @@
 import SwiftUI
 
-/// **STATEMENT (2026-12-06, was Spending), drawn to the canvas "Activity —
-/// information architecture options" (2026-12-07).** The month as a
-/// statement: the window's words, then Move's receipt paper set straight
-/// (`MoveReceiptPaper`, `tilts: false`) holding `AccountLine`s — Places,
-/// Subscriptions and Fees, each a door; Spent, what they add up to; what
-/// came in, a paper line — and By month under it: the months as bars, then as
-/// lines. Every piece is a template: nothing here is drawn by hand. Round-ups is Home's row, never on the slip and
-/// never part of Spent. Places, Fees and Round-ups each lead with their own
-/// figure, never the statement's.
+/// What the month was made of: Places, Fees and Round-ups, each a page leading
+/// with its own figure, and the bars and rows they share. The month itself is
+/// `FeedScreen+Month.swift`.
 extension FeedScreen {
 
-
-    /// **SPENT IS THE SLIP'S LINES ADDED UP:** places, subscriptions and the
+    /// **SPENT IS THE MONTH'S LINES ADDED UP:** places, subscriptions and the
     /// network fees your sends paid. Round-ups are kept, never spent.
     static func statementSpent(_ reading: Spending.Reading) -> Double {
         reading.total + reading.feesTotal
     }
 
-    /// Home's Statement line: "$539 in December", the slip's Spent.
-    static func statementSpentWords(_ reading: Spending.Reading, window: Spending.Window,
-                                    now: Date = .now, mask: String?) -> String {
-        var spent = reading
-        spent.total = statementSpent(reading)
-        return spendingTotal(spent, window: window, now: now, mask: mask)
-    }
-
-    // MARK: - Statement
-
-    /// The box, hugging what it holds: the words, then the slip, teeth and all.
-    @ViewBuilder
-    var walletStatementFigure: some View {
-        let reading = SpendingReading.shared
-        let page = reading.page
-        let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-        let spent = Self.statementSpent(page)
-        let words = Self.statementWords(page, window: reading.window, mask: mask)
-        // **THE FIGURE, THEN WHAT MAKES IT (owner, 2026-12-15, retiring the
-        // slip):** Spent said to you, and the pages it adds up from answering
-        // on your side, as Home's five places answer the balance.
-        VStack(alignment: .leading, spacing: DSRoomChassis.leadGap) {
-            // **THE MONTHS STAND IN THE ANSWER (owner, 2026-12-15):** the bars
-            // were the one Wallet chart loose on the page, under a title.
-            // They wear their sums and names, so they need no title, and
-            // no line comparing them (owner, 2026-12-16).
-            let months = reading.months
-            let charted = months.count > 1 && reading.month == nil && !typeSize.isAccessibilitySize
-            DSOpening(wide: charted) {
-                DSTypedHead(caption: words.month.map { String(localized: "Spent in \($0)") } ?? String(localized: "Spent"),
-                            figure: mask ?? Self.statementMoney(spent), line: charted ? nil : words.against)
-                if reading.cameIn > 0 {
-                    Text(verbatim: String(localized: "Came in") + " " + (mask ?? Self.statementMoney(reading.cameIn)))
-                        .dsText(.label15).monospacedDigit().foregroundStyle(DS.textSecondary)
-                }
-                if charted {
-                    StatementMonthBars(months: months, mask: mask) { month in
-                        withAnimation(DS.Motion.standard) { SpendingReading.shared.show(month: month.start) }
-                    }
-                    .frame(height: StatementMonthBars.height)
-                }
-            }
-            let spentNothing = page.places.isEmpty && page.subscriptions.isEmpty && page.fees.isEmpty
-            if !spentNothing { DSReplyDoors(doors: [
-                statementDoor(WalletSection.placesLabel(alone: page.subscriptions.isEmpty),
-                              mask ?? Self.statementMoney(page.rest), page.places.isEmpty ? nil : .places),
-                // What charged in the window, not a month's worth: the
-                // Subscriptions page's head is that (polish sweep, 2026-12-07).
-                statementDoor(Self.statementSubscriptionsLabel,
-                              mask ?? Self.statementMoney(page.recurring), .subscriptions),
-                // Fees only when there are some (product.md).
-                page.feesTotal > 0 || !page.fees.isEmpty
-                    ? statementDoor(WalletSection.fees.label, mask ?? Self.statementMoney(page.feesTotal),
-                                    page.fees.isEmpty ? nil : .fees) : nil,
-            ].compactMap { $0 }, fill: DSBubble.step) }
-        }
-        .dsOpeningEdge()
-        .id(reading.month)
-        .transition(.opacity)
-        .frame(maxWidth: .infinity, alignment: .topLeading)
-        .accessibilityElement(children: .contain)
-    }
-
-    /// One line of Statement's reply: a page and what it came to. With
-    /// nothing in it, it opens nothing.
-    private func statementDoor(_ name: String, _ figure: String, _ opens: WalletSection?) -> DSReplyDoors.Door {
-        .init(name: name, figure: figure, open: opens.map { page in { chrome.walletSection = page } })
-    }
-
-    /// A past month's name over the slip ("All of November"), and the
-    /// comparison Spent's line carries ("$280 less than this time in
-    /// November"); under Hide balances no comparison.
-    static func statementWords(_ reading: Spending.Reading, window: Spending.Window,
-                               now: Date = .now, mask: String?) -> (month: String?, against: String?) {
-        let past = SpendingReading.shared.month != nil
-        let at = SpendingReading.clock(month: SpendingReading.shared.month, now: now)
-        // The month's name, for Spent's label; none for a week.
-        let month = past || window == .month ? at.formatted(.dateTime.month(.wide)) : nil
-        guard mask == nil, let earlier = reading.earlier else { return (month, nil) }
-        let against = spendingAgainst(reading.total, earlier: earlier, window: window, now: at, point: !past)
-        return (month, against.prefix(1).uppercased() + against.dropFirst())
-    }
-
-    /// The slip's money: cents on every line, as a receipt prints them
-    /// (polish sweep, 2026-12-07: "$1,144" stood over "$51.97").
     static func statementMoney(_ usd: Double) -> String {
         // Whole dollars, as Home says them (2026-12-15); cents only where
         // they are most of the figure.
         usd.formatted(.currency(code: "USD").precision(.fractionLength(abs(usd) < 10 ? 2 : 0)))
-    }
-
-    /// What charged in the window.
-    static var statementSubscriptionsLabel: String { String(localized: "Subscriptions") }
-
-    /// **BY MONTH, AS LINES (was Earlier), at accessibility sizes only:** there
-    /// a sum cannot fit over a bar, so each past month is a line, newest
-    /// first, a door to that month's statement. Every other size reads the
-    /// bars in the opening (owner, 2026-12-15).
-    @ViewBuilder
-    var walletStatementEarlier: some View {
-        let months = SpendingReading.shared.months
-        let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-        if typeSize.isAccessibilitySize, months.count > 1, SpendingReading.shared.month == nil {
-            walletCard(String(localized: "By month"), glyph: WalletSection.spending.glyph, bubbled: false) {
-                ForEach(months.dropLast().reversed(), id: \.start) { month in
-                    AccountLine(label: month.start.formatted(.dateTime.month(.wide)),
-                                value: mask ?? Self.statementMoney(month.usd), ink: DS.textPrimary,
-                                end: .opens,
-                                action: { withAnimation(DS.Motion.standard) { SpendingReading.shared.show(month: month.start) } })
-                        .walletListRow()
-                }
-            }
-        }
     }
 
     // MARK: - Places: the figure, the line by day, then the places
@@ -485,10 +369,11 @@ extension FeedScreen {
 /// figures.
 struct StatementMonthBars: View {
     let months: [Spending.Month]
-    /// A past month's bar opens it.
     /// Hide balances: the bars stand, their sums do not.
     var mask: String? = nil
-    /// Nil where a month opens nothing: its bar is no button.
+    /// The month the page shows, a step brighter; the last one where none is picked.
+    var picked: Date? = nil
+    /// Any other month's bar opens it. Nil where a month opens nothing.
     var onOpen: ((Spending.Month) -> Void)? = { _ in }
     var said: Text = Text("Spent each month")
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -499,7 +384,7 @@ struct StatementMonthBars: View {
         let top = max(months.map(\.usd).max() ?? 0, 1)
         HStack(alignment: .bottom, spacing: DS.Space.s3) {
             ForEach(Array(months.enumerated()), id: \.element.start) { i, month in
-                let last = i == months.count - 1
+                let last = picked.map { $0 == month.start } ?? (i == months.count - 1)
                 let column = VStack(spacing: DS.Space.s1) {
                     GeometryReader { geo in
                         VStack(spacing: 0) {
@@ -536,6 +421,7 @@ struct StatementMonthBars: View {
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel(Text(verbatim: month.start.formatted(.dateTime.month(.wide))))
                             .accessibilityValue(Text(verbatim: mask ?? FeedScreen.statementMoney(month.usd)))
+                            .accessibilityAddTraits(picked == nil ? [] : .isSelected)
                     } else {
                         Button {
                             DSHaptic.selection()

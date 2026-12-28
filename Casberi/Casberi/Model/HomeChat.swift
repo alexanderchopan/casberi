@@ -10,50 +10,51 @@ import UIKit
 final class HomeChat {
     static let shared = HomeChat()
 
-    /// A month is its first day; every statement says which one it is, so an
-    /// answer about December still says December once November is asked.
     enum Ask: Equatable {
-        case statement(Date), places(Date), fees(Date), earned(Date), subscriptions
+        /// A month is its first day.
+        case earned(Date)
         case roundUps, following, watchlist, risks
         /// Something you added, landing here as its thread is put away.
         case added(HomeAddPast)
 
-        var month: Date? {
-            switch self {
-            case .statement(let m), .places(let m), .fees(let m), .earned(let m): m
-            default: nil
-            }
-        }
-
         /// The row of Home's list that opens onto this.
         var row: Row? {
             switch self {
-            case .statement: .month
             case .earned: .earned
             case .roundUps: .roundUps
             case .following: .following
             case .watchlist: .watchlist
             case .risks: .risks
-            case .places, .fees, .subscriptions, .added: nil
+            case .added: nil
             }
         }
     }
 
     /// Home's list, in its order: your money's figures, then what may need a
-    /// look. Transactions is read by scrolling, so it opens its page.
+    /// look. The month is read by scrolling, so it opens its page.
     enum Row: String, CaseIterable, Identifiable {
-        case transactions, month, roundUps, earned, following, watchlist, risks
+        case month, roundUps, earned, following, watchlist, risks
         var id: String { "homeRow." + rawValue }
+
+        var plate: Plate {
+            switch self {
+            case .month, .roundUps, .earned: .money
+            case .following, .watchlist, .risks: .watched
+            }
+        }
     }
+
+    /// What your money did this month, then what you keep an eye on. On one
+    /// plate, what a wallet you follow holds stood under what you spent as if
+    /// both were yours.
+    enum Plate { case money, watched }
 
     struct Turn: Identifiable, Equatable {
         let id = UUID()
         let ask: Ask
-        /// The month as read, so no body adds one up.
-        var month: SpendingReading.Statement?
     }
 
-    /// The open row's answer, then what you asked inside it.
+    /// The open row's answer.
     private(set) var trail: [Turn] = []
     /// What you added, after the list.
     private(set) var landings: [Turn] = []
@@ -96,8 +97,7 @@ final class HomeChat {
     /// How tall the open row's answer stood, so a Home drawn afresh is laid out
     /// whole at once instead of growing it again.
     @ObservationIgnored var answerTall: CGFloat = 0
-    /// This month's Spent, fees and all, as its answer says it: the reply's
-    /// own figure.
+    /// What this month came to, fees and all, as its page says it.
     private(set) var monthSpent: Double = 0
 
     /// Heard here, not on Home: you can leave the app from any page.
@@ -175,32 +175,15 @@ final class HomeChat {
     /// again it shuts itself.
     func open(_ ask: Ask) {
         guard openRow != ask.row else { trail = []; return }
-        trail = [turn(ask)]
+        trail = [Turn(ask: ask)]
         land()
     }
 
     /// The open row shuts, with another about to open.
     func shut() { trail = [] }
 
-    /// Asked from inside the open row, it is answered under it. Asked again it
-    /// is answered again at the foot, never twice above.
-    func ask(_ ask: Ask) {
-        guard !trail.isEmpty else { open(ask); return }
-        if trail.first?.ask == ask {
-            trail = Array(trail.prefix(1))
-        } else {
-            trail.removeAll { $0.ask == ask }
-            trail.append(turn(ask))
-        }
-        land()
-    }
-
-    private func turn(_ ask: Ask) -> Turn {
-        Turn(ask: ask, month: ask.month.map { SpendingReading.shared.statement(month: $0) })
-    }
-
     private func land() {
-        guard let row = openRow, trail.count == 1 else { latest = trail.last.map { Landing(target: target($0)) }; return }
+        guard let row = openRow else { return }
         latest = Landing(target: row.id, inPlace: true)
     }
 
@@ -228,7 +211,7 @@ final class HomeChat {
         tops += 1
     }
 
-    /// A charge landed, or the account changed: every answer says it.
+    /// A charge landed, or the account changed.
     func reread() {
         // A page about one wallet or app narrows the reading: Home's figures
         // are yours, and December said $0 on the way back from someone else's.
@@ -236,10 +219,5 @@ final class HomeChat {
         let page = SpendingReading.shared.statement(month: Self.thisMonth()).page
         let spent = page.total + page.feesTotal
         if spent != monthSpent { monthSpent = spent }
-        for i in trail.indices {
-            guard let month = trail[i].ask.month else { continue }
-            let next = SpendingReading.shared.statement(month: month)
-            if next != trail[i].month { trail[i].month = next }
-        }
     }
 }

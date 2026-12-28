@@ -411,11 +411,10 @@ enum Spending {
         return (lead..<starts.count).map { Month(start: starts[$0], usd: max(0, sums[$0])) }
     }
 
-    /// **CAME IN (Statement, 2026-12-06):** money that reached one of your
-    /// wallets from outside them, priced. Never a swap's or a trade's other
-    /// leg (a transaction one of your wallets also sent in), never a
-    /// round-up's token, never machinery, never your own wallets' moves
-    /// between themselves.
+    /// Money that reached one of your wallets from outside them, priced. Never
+    /// a swap's or a trade's other leg (a transaction one of your wallets also
+    /// sent in), never a round-up's token, never machinery, never your own
+    /// wallets' moves between themselves.
     static func walletArrivals(_ moves: [Move], own: Set<String>) -> [Move] {
         let sentHere = Set(moves.filter { $0.way == .sent && own.contains($0.wallet) }.map(\.tx))
         return moves.filter { m in

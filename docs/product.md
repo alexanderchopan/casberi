@@ -182,18 +182,18 @@ One scroll and the only root.
   stays until you put it off, swipe it away, or that token goes private or is
   spent, across launches (2026-12-23: it was lost at the next launch, and by a
   tap that only looked).
-- **The list** stands under the keys: Transactions, the month, Rounded up,
-  Earned, Following, Watchlist and Risks, each a name and its figure; then a
-  plate with Contacts, Notes, Settings and Add something, which becomes Link an
-  account and Follow a wallet once those are all there is left to add: both show
-  money you keep elsewhere, so they stand as a pair. What needs you is a
+- **The list** stands under the keys on three plates, each row a name and its
+  figure: what your money did this month (the month, Rounded up, Earned), what
+  you keep an eye on (Following, Watchlist, Risks), and what you keep
+  (Contacts, Notes, Settings and Add something, which becomes Link an account
+  and Follow a wallet once those are all there is left to add: both show money
+  you keep elsewhere, so they stand as a pair). What needs you is a
   bubble over it, the only one there, so a Home with no bubble needs nothing.
-  Transactions says what today came to, "$143 today", and on a day no money
-  moved it has no figure: an older day is not news. A row opens where it
+  The month goes by its name and says what you spent in it, "December, $1,770".
+  A row opens where it
   stands, one at a time, and holds what its page held, so you never leave your
   money to read about it; tapped again it shuts.
-  Subscriptions, Places and Fees are inside the month. Transactions, a followed
-  wallet, a linked account and the whole of Risks keep their pages: they are
+  The month, a followed wallet, a linked account and the whole of Risks keep their pages: they are
   looked through, not read. Back from one lands on the row you left.
   Nothing here needs a model; every answer is worked out on the phone.
   They were bubbles on Home for a day: eleven things in one voice were hard to
@@ -713,7 +713,7 @@ Make private and Bridge live inside those pages.
 
 ### Wallet pages
 Pages behind Home, each with the back disc at its foot, on the left, and the swipe right.
-- **Size is the amount (2026-12-07, the "bolder" canvas):** on Transactions
+- **Size is the amount (2026-12-07, the "bolder" canvas):** on the month's page
   a row that is a twentieth or more of its month's money, in and out
   together, has its dollars on larger rungs (20, 28, the one
   half-or-more row 34); only the figure grows, the name stays the list's
@@ -744,8 +744,19 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   Networks and Private; exchanges stay on the Linked line. Money lent on Aave
   is a row of its token ("USDC" over "5.1% on Aave"), never an Aave row,
   Aave's last reading included (2026-12-08).
-- **Transactions (2026-12-07, was Activity: the page takes its door's
-  word):** every move, by day, named as it happened; a Wise transfer says
+- **The month:** what you spent and every transaction in it, on one page named
+  for the month. It was two, Transactions and Statement, and each added the
+  month up its own way: one said $870 went out where the other said $1,770.
+  Now the page and Home's row say one figure, places, subscriptions and fees
+  added up. Its card holds up to six months as bars, each with its sum, then
+  Places, Subscriptions and Fees (only when there are some), each a door to its
+  page, then what came in, a paycheck into a bank as much as a payment to a
+  wallet. A bar turns the whole page to its month. What is older than the bars
+  is behind Older transactions at the foot. One app's or one wallet's own list
+  has no month of yours in it and is still called Transactions, with In and Out
+  over it; so are the icon's quick action and the widget, where a month's name
+  alone would not say what it opens.
+- **Its transactions:** every move, by day, named as it happened; a Wise transfer says
   its state and what arrives ("Sending · €141.00 arrives"). A card's offer is not
   a move and stays on its card. A stranger's arrival under ten cents folds into one grey row at the end of its day ("3 tiny arrivals"), which opens them in place; a marked lookalike stays its own row (2026-12-09). A move of your own
   lands as its row within a few minutes with the app open, with no pull: only a
@@ -754,13 +765,8 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   until it lands as the row it became (never on Home's head).
   A send to a payment app waits in Under way until a buyer pays; no buyer
   ever may, so its sheet offers Cancel send, which takes the money back
-  out of Peer's escrow (2026-12-08). The head is
-  on the page, as Fees' is (2026-12-11; a straight receipt from 2026-12-07):
-  In and Out side by side in whole dollars, then money out so far
-  drawn solid over the last window's, dotted, drawing itself once a day: the chart is
-  the comparison, and no line repeats it (2026-12-16);
-  Week · Month trails under it. The days are plain rows
-  under it, each with its total; no day stands on paper.
+  out of Peer's escrow (2026-12-08). The days are plain rows, each with its
+  total.
   A row opens its sheet: who it was with, the amount on its paper with
   what it was worth, the stamp (white: no green on a receipt), its verbs at the
   left, then your history with them ("At Whole Foods", "With Savings",
@@ -777,22 +783,14 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   an average cost would be a guess). It is a row of Home's list and nowhere else: the month,
   a bar a month up to six, each place and what it made (Tacit with its farms
   and Starfish, Privacy Pools, Aave, Olla), then "Earn more". The month's
-  statement does not say it: told in both, one sum read as two.
+  page does not say it: told in both, one sum read as two.
   Earn stays where you put money to work; Earned only tells. Each place's own
   figure is read and the rise since the last reading is counted, on this phone
   (`EarnedMonths`): a first reading counts for nothing, so the month counting
   began says "since Dec 26", and a rise too large for the rate is a deposit.
   The Tide Pool's fees, Uniswap's and Aztec staking rewards say no figure and
   are left out.
-- **Statement (2026-12-06, was Spending):** the month as a statement. It
-  opens on Spent, whole dollars, in one bubble with what came in to your wallets; Places,
-  Subscriptions and Fees (only when there are some) answer it on
-  your side, each a door to its page (2026-12-15, the torn receipt until then).
-  Spent is never green (green is money in or up). The same bubble
-  holds up to six months as bars, each with its sum, and a past month's bar opens it (2026-12-15; rows only at accessibility sizes); a month opens as its own Statement,
-  and back returns to this month (2026-12-07). The total names its month,
-  "Spent in December", and nothing stands over it (2026-12-09). Places
-  (2026-12-10, the canvas's option C, over the spending line and the
+- **Places** (2026-12-10, the canvas's option C, over the spending line and the
   per-row bars): the typed head, then two charts as sections. Most money
   sets every place's name on the type ramp at the size of what it cost,
   largest first, flowing like a sentence on shared baselines, its whole
@@ -805,21 +803,21 @@ Pages behind Home, each with the back disc at its foot, on the left, and the swi
   transactions") is every charge at a place, newest first, its day and
   what paid it; a row opens that place's charges in a tray. Counts say
   transactions, never visits. Rows, never tiles.
-  Statement, Places, Fees and Round-ups each take their head's own height
+  Places, Fees and Round-ups each take their head's own height
   (2026-12-07: type heads, the fee lines and the heap; the fixed 220pt
   box left them black or clipped them); Fees counts sends and what one cost, each
   network with its share: "Fees in December" over the figure, its sends
   and what one cost, the comparison on its own line (green when fees came
   down), Week · Month trailing, then By network, each with its mark
   (2026-12-07, the canvas's mockup A). A month with no sends is one bubble,
-  "No sends yet", with no Week · Month and no list (2026-12-15). Round-ups is not on it and never part of Spent:
+  "No sends yet", with no Week · Month and no list (2026-12-15). Round-ups is not on the month's page and never part of what you spent:
   its page leads with what it waits for as the figure, a bar to the move
   under it with "to go" at its end (2026-12-07, was a ring: the list now
   starts on the first screen), and where it came from, no section name, the
   sends that rounded up grouped by day, a day's sum only over two or more,
   kept on the phone until the pot moves private.
 - **Subscriptions:** what you pay for repeatedly, found from your cards and
-  added by hand. The verb is Track. Statement's Subscriptions line opens it.
+  added by hand. The verb is Track. The month's Subscriptions line opens it.
   A row is a face, a name and a price, and the head is the monthly figure
   alone: the calendar says when each renews, and its sheet says the date, the
   yearly price and the card that pays. Only a price that rose has a second

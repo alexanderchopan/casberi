@@ -113,15 +113,6 @@ enum HomeThread {
     }
 }
 
-/// What today came to (`FeedScreen.homeDayNet`).
-struct HomeDay: Equatable {
-    /// "$143 today"; money in wears its plus.
-    let figure: String
-    /// "You spent $143 today".
-    let said: String
-    let faces: [HomeDayFace]
-}
-
 /// An ask, your reply to it, and beside the reply the small word that puts it
 /// off, or how many more wait behind it.
 struct HomeAskThread<Told: View, Reply: View>: View {

@@ -13,7 +13,7 @@ extension FeedScreen {
     /// nothing before it, as Subscriptions does.
     var walletSpendingFigure: some View { walletSpendingFigure(page: nil) }
 
-    /// `page`: Statement draws the slip, Places its figure and line, Fees its
+    /// `page`: the month draws its bars and lines, Places its figure and line, Fees its
     /// figure and words, Round-ups its ring (the canvas, 2026-12-07); nil, an
     /// app's pick, draws the total and its line.
     @ViewBuilder
@@ -22,14 +22,16 @@ extension FeedScreen {
         Group {
             // Round-ups is money kept, not spent: a month with nothing spent
             // still draws it (2026-12-15: $3.40 set aside read "Nothing spent").
-            if page == .roundUps {
+            if page == .activity {
+                walletMonthFigure
+            } else if page == .roundUps {
                 walletRoundUpsFigure
             } else if page == .earned {
                 walletEarnedFigure
             } else if reading.page.places.isEmpty && reading.page.subscriptions.isEmpty {
                 if !reading.read {
                     // Reading draws as Holdings' does.
-                    WalletScopeEmptyFigure(section: .spending, reading: true)
+                    WalletScopeEmptyFigure(section: page ?? .places, reading: true)
                 } else if !reading.fed, wallet.addresses.isEmpty {
                     // **NOTHING COULD FEED IT YET (user: "a 'start
                     // here' kinda thing"):** Library's box, its three
@@ -42,10 +44,8 @@ extension FeedScreen {
                     }
                 } else {
                     // Fed, and nothing spent this window: the state, said.
-                    WalletScopeEmptyFigure(section: .spending)
+                    WalletScopeEmptyFigure(section: page ?? .places)
                 }
-            } else if page == .spending {
-                walletStatementFigure
             } else if page == .places {
                 walletPlacesFigure
             } else if page == .fees {
@@ -69,19 +69,6 @@ extension FeedScreen {
             await ServiceLinks.shared.refresh(modelContext, seats: bridges.bridges.map(\.name))
             await SpendingReading.shared.refresh(modelContext, key: walletSpendingKey)
         }
-    }
-
-    /// **STATEMENT'S PAGE (2026-12-06, replacing "Spending and
-    /// Subscriptions, one page"):** the slip is the box, so under it stands
-    /// Earlier alone. Places, Subscriptions and Fees are the slip's doors.
-    @ViewBuilder
-    var walletSpendingPage: some View {
-        let reading = SpendingReading.shared
-        if reading.read, SpendingReading.shared.months.count < 2,
-           reading.page.places.isEmpty, reading.page.subscriptions.isEmpty {
-            walletSkeletonRowsSection
-        }
-        walletStatementEarlier
     }
 
     /// **WHOSE SPENDING:** the app or the wallet the search tray

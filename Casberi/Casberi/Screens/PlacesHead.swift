@@ -26,13 +26,9 @@ struct PlacesHead: View {
     /// "this month", "this week", "in November": the focused caption's tail.
     let when: String
     let mask: String?
-    /// In Home's chat the sentence over it is the head, and a tap opens the
-    /// place's charges.
-    var onPlace: ((String) -> Void)? = nil
 
     @State private var focus: String?
     @State private var entered = false
-    @State private var showsAll = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Charts need a few places to compare; under three the list says it.
@@ -41,18 +37,13 @@ struct PlacesHead: View {
     static let transactionRows = 4
 
     var body: some View {
-        VStack(alignment: .leading, spacing: onPlace == nil ? DS.Space.s8 : DS.Space.s6) {
-            if onPlace == nil {
-                DSOpening { head }
-                    .dsOpeningEdge()
-            }
+        VStack(alignment: .leading, spacing: DS.Space.s8) {
+            DSOpening { head }
+                .dsOpeningEdge()
             if mask == nil, places.count >= Self.minimumPlaces {
                 section(String(localized: "Most money")) { moneyWords }
             }
-            if onPlace != nil {
-                if places.count < Self.minimumPlaces { transactionRows }
-                else { section(String(localized: "Most transactions")) { transactionRows } }
-            } else if places.count >= Self.minimumPlaces {
+            if places.count >= Self.minimumPlaces {
                 section(String(localized: "Most transactions")) { transactionList }
             }
         }
@@ -99,8 +90,8 @@ struct PlacesHead: View {
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.s4) {
             Text(verbatim: title)
-                .dsText(onPlace == nil ? .heading24 : .label15)
-                .foregroundStyle(onPlace == nil ? DS.textPrimary : DS.textSecondary)
+                .dsText(.heading24)
+                .foregroundStyle(DS.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             content()
         }
@@ -108,7 +99,6 @@ struct PlacesHead: View {
 
     private func toggle(_ name: String) {
         DSHaptic.selection()
-        if let onPlace { onPlace(name); return }
         withAnimation(DS.Motion.standard) { focus = focus == name ? nil : name }
     }
 
@@ -167,7 +157,7 @@ struct PlacesHead: View {
     private var frequent: [Spending.Place] {
         Array(places
             .sorted { ($0.count, $0.usd) > ($1.count, $1.usd) }
-            .prefix(showsAll ? places.count : Self.transactionRows))
+            .prefix(Self.transactionRows))
     }
 
     /// **NO DOTS (owner, 2026-12-15: "it shows dots for how many … b/c it
@@ -199,19 +189,6 @@ struct PlacesHead: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(verbatim: "\(place.name), \(FeedScreen.statementTransactions(place.count))"))
                 .accessibilityAddTraits(focus == place.name ? [.isButton, .isSelected] : .isButton)
-            }
-            // Under Hide balances Most money is not drawn, so the rest are
-            // reached here.
-            if onPlace != nil, mask != nil, !showsAll, places.count > Self.transactionRows {
-                Button {
-                    DSHaptic.selection()
-                    withAnimation(DS.Motion.standard) { showsAll = true }
-                } label: {
-                    Text("\(places.count - Self.transactionRows) more").dsText(.label15).foregroundStyle(DS.textSecondary)
-                        .frame(maxWidth: .infinity, minHeight: DSFeed.headHeight + 2 * FeedScreen.rowAir, alignment: .leading)
-                        .contentShape(Rectangle().inset(by: -DS.Space.hair))
-                }
-                .buttonStyle(RowPress())
             }
         }
     }

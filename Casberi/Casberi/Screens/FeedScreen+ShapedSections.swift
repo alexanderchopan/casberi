@@ -222,13 +222,6 @@ extension FeedScreen {
                     // **SUBSCRIPTIONS AND NOTHING ELSE.** Add first,
                     // the person builds the list up, then every plan.
                     walletSubscriptionsSections
-                // **EVERY PLACE, LARGEST FIRST**, each against
-                // the last window; no cap and no door, the tile is the page.
-                // **FOUR DOORS:** Subscriptions,
-                // Places, Fees, Round-ups, each its own page.
-                // Spending and Subscriptions are one page (2026-12-05).
-                case .spending:
-                    walletSpendingPage
                 }
             })
         default:

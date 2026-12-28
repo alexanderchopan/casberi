@@ -16,8 +16,7 @@ extension FeedScreen {
     /// Wallet's fixed box like every other page, so every chart box is one
     /// height (user, 2026-12-07: "we follow a template").
     static func statementHugs(_ section: WalletSection) -> Bool {
-        // Transactions' head is a slip too.
-        section == .spending || section == .activity
+        section == .activity
     }
 
     /// A page with no box: its first row is its head, or its list.
@@ -120,6 +119,8 @@ extension FeedScreen {
         // It sums what its list holds: what waits on you or is still ahead,
         // and a repeating bill, left the stream (`promoted`), and a payment
         // nobody has signed is not money out.
+        case .activity where walletMonthOn:
+            walletSpendingFigure(page: .activity)
         case .activity:
             let ahead = Set(upcoming.map(\.id))
             WalletActivityFigure(entries: Self.walletActivityEntries(Self.walletMoves(
@@ -155,14 +156,6 @@ extension FeedScreen {
                     await ServiceLinks.shared.refresh(modelContext, seats: bridges.bridges.map(\.name))
                     subscriptionsProbe()
                 }
-        // **SPENDING'S BOX IS A STATEMENT:** the window's total,
-        // the line against the last one, the recurring half and the rest,
-        // then the window's two words. Its own reading, started here, which
-        // decides its empty state as Subscriptions' does.
-        // **STATEMENT (2026-12-06): the slip in the box**, under the
-        // Spending reading's own start and its empty states.
-        case .spending:
-            walletSpendingFigure(page: .spending)
         // **NFTS DRAW NO MAP OF YOUR TOKENS (user, 2026-12-03:
         // "when i click nfts i am taken to a treemap of my tokens").** The
         // page kept Holdings' box from when it was a tile: with no
@@ -307,7 +300,7 @@ extension FeedScreen {
             // reading's shape, because the slip measured while the reading
             // was still empty kept that height once it landed.
             .id((roomBoxPlace == .paneBox ? "paneBalance:" : "walletChrome:") + "\(boxUSD)"
-                + (walletHeadHugs(active) ? active.rawValue + Self.statementShape : ""))
+                + (walletHeadHugs(active) ? active.rawValue + (active == .activity && walletMonthOn ? walletMonthShape : Self.statementShape) : ""))
             .listRowSeparator(.hidden)
             .task { walletFollowProbe() }
             .task { watchTokenProbe() }
@@ -575,7 +568,7 @@ extension FeedScreen {
         // Subscriptions and Spending are decided by their own reading, in
         // their figure; Activity and Home's doors state their own count,
         // an empty one included.
-        case .home, .subscriptions, .spending, .places, .fees, .roundUps, .earned,
+        case .home, .subscriptions, .places, .fees, .roundUps, .earned,
              .activity, .yourAccount, .following, .needsYou, .permissions, .threats, .recoveryKey, .nodes,
              .watchlist, .watchedToken, .followedWallet:
             return false
@@ -602,7 +595,7 @@ extension FeedScreen {
         var out: Set<WalletSection> = [.fees, .roundUps, .earned,
                                        .permissions, .threats, .yourAccount, .recoveryKey, .nodes]
         if case .app(let sources) = walletSpendingScope, sources.isEmpty {
-            out.formUnion([.spending, .places])
+            out.insert(.places)
         }
         if SubscriptionsReading.shared.items(in: walletSubscriptionSources).isEmpty {
             out.insert(.subscriptions)
@@ -1656,7 +1649,8 @@ extension FeedScreen {
                                 walletSteadyRow(entry, thing: thing, index: i)
                             } else if let partner = ownMoves[thing.id]?.live {
                                 walletOwnMoveRow(sent: thing, received: partner, index: i)
-                            } else if thing.transferDirection == "received" || thing.transferDirection == "sent" {
+                            } else if thing.transferDirection == "received" || thing.transferDirection == "sent"
+                                        || WalletCards.isSpend(thing) {
                                 walletMoveRow(thing, index: i,
                                               underNeedsYou: label == Self.needsYouGroup,
                                               // Needs you's page is a thread (2026-12-22).
@@ -1901,7 +1895,7 @@ extension FeedScreen {
                                 facts: facts(.moved, key: nil, stands: true))
         }
         let direction = thing.transferDirection
-        if direction == "sent" || direction == "received" {
+        if direction == "sent" || direction == "received" || WalletCards.isSpend(thing) {
             let received = direction == "received"
             let acted = Self.walletMoveWords(thing)
             // Into or out of a private place: your money moved between your
@@ -2304,13 +2298,16 @@ extension FeedScreen {
     }
 
     /// A row's dollars, unsigned: the read's price, else a dollar coin's
-    /// quantity, else a bank's or a card's own USD amount.
+    /// quantity, else the amount a bank, a card or Wise charged in dollars. Two
+    /// sources stood for all of them here, so a Privacy.com charge printed its
+    /// $12.99 and its day's total left it out.
     static func walletRowUSD(_ thing: Thing) -> Double? {
         if let usd = thing.transferUSD, usd.isFinite { return abs(usd) }
         let parsed = WalletFlow.parseAmount(thing.transferAmount ?? "")
         if WalletStables.isDollar(parsed.symbol), let amount = parsed.amount { return abs(amount) }
         if thing.priceCurrency == "USD", let price = thing.priceValue, price.isFinite,
-           thing.source == SimpleFINShape.source || thing.source == AppleWalletBridge.sourceName {
+           thing.source == SimpleFINShape.source || thing.source == AppleWalletBridge.sourceName
+            || thing.source == WiseShape.source || WalletCards.isSpend(thing) {
             return abs(price)
         }
         return nil

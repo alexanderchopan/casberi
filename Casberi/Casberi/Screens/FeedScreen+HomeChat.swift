@@ -19,12 +19,12 @@ extension FeedScreen {
 
     static let homeFloorAnchor = "homeFloor"
 
-    private func homeOpenTransactions() {
+    private func homeOpenMonth() {
         DSHaptic.selection()
-        HomeChat.shared.leaving(row: .transactions)
+        HomeChat.shared.leaving(row: .month)
         ActivitySeen.shared.leavingForPage()
         // Out of its row, and back onto it.
-        PageGrow.shared.open(HomeChat.Row.transactions.id, chrome) {
+        PageGrow.shared.open(HomeChat.Row.month.id, chrome) {
             chrome.openWalletActivity(fromActivity: Self.homeWalletName)
         }
     }
@@ -34,7 +34,7 @@ extension FeedScreen {
     /// The rows and what the open one holds, the plate, and what you added this
     /// visit.
     @ViewBuilder
-    func homeList(adding: Bool, moves: [Thing], day: HomeDay?) -> some View {
+    func homeList(adding: Bool) -> some View {
         let chat = HomeChat.shared
         let rows = homeListRows(adding: adding)
         Group {
@@ -42,14 +42,18 @@ extension FeedScreen {
                 // What a row holds opens inside the row: a list whose rows
                 // leave forgets how tall the rest are, and for a frame Home
                 // had no page to stand on and was thrown to its top.
+                let open = chat.openRow == row
+                let leads = n == 0 || rows[n - 1].plate != row.plate
                 VStack(spacing: 0) {
-                    homeListRow(row, open: chat.openRow == row, moves: moves, day: day)
+                    homeListRow(row, open: open)
                         .padding(.horizontal, HomeThread.lead)
                         .bubbleArrives(n, from: DSBubble.dealt, returns: true)
                         .background { HomeTurnPlace(id: row.id) }
                         .background { PageRow(id: row.id) }
-                    HomeAnswerSlot(open: chat.openRow == row) {
-                        ForEach(chat.openRow == row ? chat.trail : []) { turn in
+                        .modifier(HomeListPlate(top: leads || chat.openRow == rows[n - 1],
+                                                foot: n == rows.count - 1 || rows[n + 1].plate != row.plate || open))
+                    HomeAnswerSlot(open: open) {
+                        ForEach(open ? chat.trail : []) { turn in
                             homeChatTurn(turn, leads: turn.id == chat.trail.first?.id)
                                 // Clear of its row, as it is of the next one.
                                 .padding(.top, turn.id == chat.trail.first?.id ? HomeThread.gap : 0)
@@ -60,6 +64,8 @@ extension FeedScreen {
                         }
                     }
                 }
+                // Between two plates.
+                .padding(.top, leads && n > 0 ? HomeThread.gap : 0)
                 .id(row.id)
                 .homeChatRow()
             }
@@ -84,8 +90,7 @@ extension FeedScreen {
         let places = homeWidgets
         return HomeChat.Row.allCases.filter { row in
             switch row {
-            case .transactions: !adding
-            case .month: places.contains(.spending) && !adding
+            case .month: places.contains(.activity) && !adding
             case .roundUps: places.contains(.roundUps) && !adding
             case .earned: places.contains(.earned)
             case .following: places.contains(.following)
@@ -97,21 +102,17 @@ extension FeedScreen {
 
     /// A name and its figure, in the cards' own columns.
     @ViewBuilder
-    private func homeListRow(_ row: HomeChat.Row, open: Bool, moves: [Thing], day: HomeDay?) -> some View {
+    private func homeListRow(_ row: HomeChat.Row, open: Bool) -> some View {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         switch row {
-        case .transactions:
-            // A day no money moved has no figure: never an older day's.
-            let faces = day?.faces ?? Self.homeLastFaces(moves)
-            HomeHoldingLine(name: WalletSection.activity.label, figure: day?.figure, figureSaid: day?.said,
-                            act: { homeOpenTransactions() }) {
-                if faces.isEmpty { DSGlyphLead(glyph: WalletSection.activity.glyph) } else { HomeDayFaces(faces: faces) }
-            }
         case .month:
-            let month = HomeChat.thisMonth()
-            HomeHoldingLine(name: Self.homeChatMonth(month),
-                            figure: SpendingReading.shared.read ? mask ?? Self.homeSmallMoney(HomeChat.shared.monthSpent) : nil,
-                            state: open, act: { homeOpenRow(.statement(month)) }) { HomeMonthFace() }
+            // The page's own figure, whatever the page last stood on.
+            let figure = SpendingReading.shared.read ? mask ?? Self.homeSmallMoney(HomeChat.shared.monthSpent) : nil
+            let month = Self.homeChatMonth(HomeChat.thisMonth())
+            HomeHoldingLine(name: month, figure: figure,
+                            // A month just begun has nothing to tell yet, or to circle.
+                            figureSaid: HomeChat.shared.monthSpent < 0.5 ? nil : figure.map { String(localized: "You spent \($0) in \(month)") },
+                            act: { homeOpenMonth() }) { HomeMonthFace() }
         case .roundUps:
             let reading = SpendingReading.shared
             let month = reading.roundUpsMonth
@@ -294,10 +295,6 @@ extension FeedScreen {
     /// What an answer lets you do: under its own card, never among the rows.
     private func homeChatActs(_ ask: HomeChat.Ask) -> [HomeReply] {
         switch ask {
-        case .subscriptions:
-            [HomeReply(id: "track", name: SubscriptionWords.track) {
-                chrome.homeAdding = homeAdding(at: .subscription)
-            }]
         case .earned:
             [HomeReply(id: "earn", name: String(localized: "Earn more")) {
                 // Earn's own first page, as Move's menu opens it.
@@ -335,10 +332,6 @@ extension FeedScreen {
         })
     }
 
-    func homeAsk(_ ask: HomeChat.Ask) {
-        withAnimation(DS.Motion.standard) { HomeChat.shared.ask(ask) }
-    }
-
     /// What the replies' figures are read from, off the body.
     private var homeChatReads: HomeChatReads {
         HomeChatReads(scope: walletSpendingScope, spendingKey: walletSpendingKey,
@@ -363,22 +356,12 @@ extension FeedScreen {
                 if case .added(let one) = turn.ask {
                     homeAddedLine(one)
                 } else {
-                    HomeAddTold(words: homeChatAnswer(turn.ask, page: turn.month?.page, mask: mask))
+                    HomeAddTold(words: homeChatAnswer(turn.ask, mask: mask))
                 }
             }
             Group {
                 switch turn.ask {
-                case .statement(let month): homeStatementModule(turn, month: month, mask: mask)
-                case .places(let month):
-                    if let page = turn.month?.page, !page.places.isEmpty {
-                        DSOpening {
-                            PlacesHead(places: page.places, total: page.rest, caption: "", when: "", mask: mask,
-                                       onPlace: { feedSheet = .spendingPlace($0, month: month) })
-                        }
-                    }
-                case .fees(let month): HomeFeesModule(month: month, read: turn.month, mask: mask)
                 case .earned(let month): homeEarnedModule(month, mask: mask)
-                case .subscriptions: homeSubscriptionsModule(mask: mask)
                 case .roundUps: homeRoundUpsModule(mask: mask)
                 case .following: homeFollowingModule
                 case .watchlist: homeWatchlistModule
@@ -397,16 +380,8 @@ extension FeedScreen {
     private static func homeChatMonth(_ month: Date) -> String { month.formatted(.dateTime.month(.wide)) }
 
     private static func homeChatAsked(_ ask: HomeChat.Ask) -> String {
-        // A past month's page says which month it is.
-        func name(_ label: String, _ month: Date) -> String {
-            month == HomeChat.thisMonth() ? label : String(localized: "\(label) in \(homeChatMonth(month))")
-        }
-        return switch ask {
-        case .statement(let m): homeChatMonth(m)
-        case .places(let m): name(WalletSection.places.label, m)
-        case .fees(let m): name(WalletSection.fees.label, m)
-        case .earned(let m): name(WalletSection.earned.label, m)
-        case .subscriptions: WalletSection.subscriptions.label
+        switch ask {
+        case .earned: WalletSection.earned.label
         case .roundUps: WalletSection.roundUps.label
         case .following: WalletSection.following.label
         case .watchlist: WalletSection.watchlist.label
@@ -415,26 +390,10 @@ extension FeedScreen {
         }
     }
 
-    private func homeChatAnswer(_ ask: HomeChat.Ask, page: Spending.Reading?, mask: String?) -> Text {
+    private func homeChatAnswer(_ ask: HomeChat.Ask, mask: String?) -> Text {
         switch ask {
-        case .statement(let m):
-            let spent = page.map(Self.statementSpent) ?? 0
-            guard spent >= 0.005 else { return Text("You spent nothing in \(Self.homeChatMonth(m))") }
-            return Text("You spent \(HomeThread.figure(mask ?? Self.statementMoney(spent))) in \(Self.homeChatMonth(m))")
-        case .places(let m):
-            let count = page?.places.count ?? 0
-            let money = HomeThread.figure(mask ?? Self.statementMoney(page?.rest ?? 0))
-            return count == 1 ? Text("You spent \(money) at 1 place in \(Self.homeChatMonth(m))")
-                : Text("You spent \(money) at \(count) places in \(Self.homeChatMonth(m))")
-        case .fees(let m):
-            return Text("You paid \(HomeThread.figure(mask ?? AppleWalletRoom.money(page?.feesTotal ?? 0, "USD"))) in fees in \(Self.homeChatMonth(m))")
         case .earned(let m):
             return Text("You earned \(HomeThread.figure(mask ?? AppleWalletRoom.money(Earned.shared.usd(month: m), "USD"))) \(Self.earnedWhen(m))")
-        case .subscriptions:
-            let reading = SubscriptionsReading.shared
-            let items = reading.items(in: walletSubscriptionSources)
-            guard !items.isEmpty else { return Text("No subscriptions yet") }
-            return Text("Your subscriptions cost \(HomeThread.figure(mask ?? CardSpendRoom.money(reading.total(of: items).monthly, code: "USD"))) a month")
         case .roundUps:
             let sum = mask ?? AppleWalletRoom.money(SpendingReading.shared.roundUpsMonth, "USD")
             return Text("You rounded up \(HomeThread.figure(sum)) in \(Self.homeChatMonth(.now))")
@@ -476,7 +435,7 @@ extension FeedScreen {
     var homeChatBefore: (asked: String, told: Text)? {
         guard let turn = HomeChat.shared.turns.last else { return nil }
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-        return (Self.homeChatAsked(turn.ask), homeChatAnswer(turn.ask, page: turn.month?.page, mask: mask))
+        return (Self.homeChatAsked(turn.ask), homeChatAnswer(turn.ask, mask: mask))
     }
 
     // MARK: - The other places
@@ -600,60 +559,6 @@ extension FeedScreen {
         }
     }
 
-    /// The months as bars, then what the month was made of. A bar and a line
-    /// are both your next message, answered under it.
-    @ViewBuilder
-    private func homeStatementModule(_ turn: HomeChat.Turn, month: Date, mask: String?) -> some View {
-        if let read = turn.month {
-            let page = read.page
-            let now = month == HomeChat.thisMonth()
-            let charted = now && read.months.count > 1
-            let spent = !(page.places.isEmpty && page.subscriptions.isEmpty && page.fees.isEmpty)
-            if charted || spent || read.cameIn > 0 {
-                DSOpening {
-                    if charted, !typeSize.isAccessibilitySize {
-                        StatementMonthBars(months: read.months, mask: mask) { homeAsk(.statement($0.start)) }
-                            .frame(height: StatementMonthBars.height)
-                            .padding(.bottom, DS.Space.s2)
-                    }
-                    VStack(spacing: 0) {
-                        if spent {
-                            homeChatLine(WalletSection.placesLabel(alone: page.subscriptions.isEmpty),
-                                         mask ?? Self.statementMoney(page.rest), page.places.isEmpty ? nil : .places(month))
-                            homeChatLine(Self.statementSubscriptionsLabel, mask ?? Self.statementMoney(page.recurring), .subscriptions)
-                            if page.feesTotal > 0 || !page.fees.isEmpty {
-                                homeChatLine(WalletSection.fees.label, mask ?? Self.statementMoney(page.feesTotal),
-                                             page.fees.isEmpty ? nil : .fees(month))
-                            }
-                        }
-                        // Not part of Spent, so it is said in grey. What your money
-                        // earned is a row of its own, and never said twice.
-                        if read.cameIn > 0 {
-                            homeChatLine(String(localized: "Came in"), mask ?? Self.statementMoney(read.cameIn), nil, quiet: true)
-                        }
-                        // A sum cannot stand over a bar at these sizes.
-                        if charted, typeSize.isAccessibilitySize {
-                            ForEach(read.months.dropLast().reversed(), id: \.start) { past in
-                                homeChatLine(Self.homeChatMonth(past.start), mask ?? Self.statementMoney(past.usd), .statement(past.start))
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    /// One line of the month, and the message it becomes.
-    @ViewBuilder
-    private func homeChatLine(_ name: String, _ figure: String, _ ask: HomeChat.Ask?, quiet: Bool = false) -> some View {
-        let ink = quiet ? DS.textSecondary : DS.textPrimary
-        if let ask {
-            AccountLine(label: name, value: figure, ink: ink, end: .opens, labelInk: ink, action: { homeAsk(ask) })
-        } else {
-            AccountLine(label: name, value: figure, ink: ink, labelInk: ink, aligns: true)
-        }
-    }
-
     @ViewBuilder
     private func homeEarnedModule(_ month: Date, mask: String?) -> some View {
         let places = Earned.shared.places(month: month)
@@ -676,36 +581,6 @@ extension FeedScreen {
         }
     }
 
-    @ViewBuilder
-    private func homeSubscriptionsModule(mask: String?) -> some View {
-        let all = SubscriptionsReading.shared.items(in: walletSubscriptionSources)
-        let counted = Self.subscriptionsByDate(all.filter { $0.monthly != nil || $0.amount == 0 })
-        let left = Self.subscriptionsByDate(all.filter { $0.monthly == nil && $0.amount != 0 })
-        if !all.isEmpty {
-            DSOpening {
-                WalletCalendar(marks: all.compactMap { item in
-                    item.next.map { .init(id: item.id, day: $0, face: item.name, attention: item.was != nil) }
-                })
-                HomeChatMore(items: counted) { homeSubscriptionRow($0) }
-                if !left.isEmpty {
-                    Text("Not in the monthly total").dsText(.label15).foregroundStyle(DS.textSecondary)
-                        .accessibilityAddTraits(.isHeader)
-                    HomeChatMore(items: left) { homeSubscriptionRow($0) }
-                }
-            }
-        }
-    }
-
-    private func homeSubscriptionRow(_ item: Subscriptions.Item) -> some View {
-        Button {
-            DSHaptic.selection()
-            feedSheet = .subscription(item.id)
-        } label: {
-            WalletSubscriptionRow(item: item).contentShape(Rectangle())
-        }
-        .buttonStyle(RowPress())
-        .contextMenu { stopTrackingMenu(item) }
-    }
 }
 
 // MARK: - Parts
@@ -777,55 +652,6 @@ private struct HomeChatMore<Item: Identifiable, Row: View>: View {
     }
 }
 
-/// Fees as they added up, then a row a network, over the month or the week.
-private struct HomeFeesModule: View {
-    let month: Date
-    let read: SpendingReading.Statement?
-    let mask: String?
-    @State private var week: SpendingReading.Statement?
-
-    var body: some View {
-        let window: Spending.Window = week == nil ? .month : .week
-        if let page = (week ?? read)?.page {
-            DSOpening {
-                Text(verbatim: FeedScreen.feesWords(page, window: window, mask: mask))
-                    .dsText(.label15).foregroundStyle(DS.textSecondary)
-                if mask == nil, let earlier = page.earlierFees, earlier > 0 {
-                    Text(verbatim: FeedScreen.spendingAgainst(page.feesTotal, earlier: earlier, window: window,
-                                                              now: SpendingReading.clock(month: month, now: .now), point: false))
-                        .dsText(.label15).fontWeight(.semibold)
-                        .foregroundStyle(page.feesTotal < earlier ? DS.confirmInk : DS.textSecondary)
-                }
-                if page.feesTotal > 0, page.feesRunning.contains(where: { $0.running.count > 1 }) {
-                    FeesLinesChart(bands: page.feesRunning)
-                        .frame(height: FeesLinesChart.height)
-                        .accessibilityHidden(true)
-                }
-                ForEach(page.fees, id: \.name) { network in
-                    DSFeedRow(name: network.name, line: Text(verbatim: FeedScreen.statementSends(network.count))) {
-                        FeedScreen.feeNetworkMark(network.name)
-                    } trailing: {
-                        // Under a cent is "<1¢", never "$0.00".
-                        Text(verbatim: mask ?? (network.usd < 0.01 ? FeedScreen.spendingFeeEach(network.usd)
-                                                                   : AppleWalletRoom.money(network.usd, "USD")))
-                            .dsText(.price20).monospacedDigit().foregroundStyle(DS.textPrimary)
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-                // A past month has no week of its own.
-                if month == HomeChat.thisMonth() {
-                    DSRangeChips(ranges: Spending.Window.allCases, range: window,
-                                 label: WalletSpendingFigure.label) { picked in
-                        withAnimation(DS.Motion.standard) {
-                            week = picked == .week ? SpendingReading.shared.statement(month: month, window: .week) : nil
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
 /// Replies, wrapped from your side: each line ends at the trailing edge.
 struct TrailingFlow: Layout {
     var spacing: CGFloat
@@ -880,6 +706,39 @@ struct HomeMonthFace: View {
         .background(.white)
         .clipShape(RoundedRectangle(cornerRadius: DS.Space.s2, style: .continuous))
         .accessibilityHidden(true)
+    }
+}
+
+/// One row's piece of the plate it stands on (`HomeChat.Plate`). The plate parts under an
+/// open row, so its answer stands on the page and never as a card in a card:
+/// the open row rounds the plate off, and the row after it starts one again.
+private struct HomeListPlate: ViewModifier {
+    let top: Bool
+    let foot: Bool
+    @Environment(\.accessibilityReduceMotion) private var still
+
+    func body(content: Content) -> some View {
+        let r = DSBubble.radius
+        let shape = UnevenRoundedRectangle(topLeadingRadius: top ? r : 0, bottomLeadingRadius: foot ? r : 0,
+                                           bottomTrailingRadius: foot ? r : 0, topTrailingRadius: top ? r : 0,
+                                           style: .continuous)
+        VStack(spacing: 0) {
+            // A list asks a row only for the height it ends at, so the plate's
+            // own air is walked there with the answer's room.
+            Color.clear.modifier(HomeRowTall(tall: top ? DS.Space.s2 : 0))
+            content
+            Color.clear.modifier(HomeRowTall(tall: foot ? DS.Space.s2 : 0))
+        }
+        .background {
+            shape.fill(HomeSlipPaper.fill)
+                .cardEdge(shape, on: top)
+                // Over the next piece's edge: at a text size whose rows end
+                // between two pixels, the page showed as a line between them.
+                .padding(.bottom, foot ? 0 : -1)
+                .bubbleArrives(0, from: 1, returns: true)
+        }
+        .animation(still || HomeChat.shared.roomAtOnce ? nil : DS.Motion.standard, value: top)
+        .animation(still || HomeChat.shared.roomAtOnce ? nil : DS.Motion.standard, value: foot)
     }
 }
 
@@ -1140,11 +999,9 @@ private struct HomeChatReads: ViewModifier {
                 SpendingReading.shared.narrow(scope)
                 HomeChat.shared.reread()
             }
-            // A past month and what came in can change with the page's own
-            // reading standing still.
+            // A past month can change with the page's own reading standing still.
             .onChange(of: SpendingReading.shared.page) { HomeChat.shared.reread() }
             .onChange(of: SpendingReading.shared.months) { HomeChat.shared.reread() }
-            .onChange(of: SpendingReading.shared.cameIn) { HomeChat.shared.reread() }
             // The icon's Risks says the same number.
             .onChange(of: risks, initial: true) { _, risks in QuickActions.risksNew = risks }
             .task(id: spendingKey) {
@@ -1239,18 +1096,15 @@ struct HomeChatFollows: ViewModifier {
                     try? await Task.sleep(for: .seconds(6))
                     withAnimation(DS.Motion.standard) { proxy.scrollTo(FeedScreen.homeFloorAnchor, anchor: .bottom) }
                 }
-                // `-homeChat "month,places"`: asks each in turn.
+                // `-homeChat "watchlist,risks"`: opens each row in turn.
                 .task {
                     guard let spec = UserDefaults.standard.string(forKey: "homeChat") else { return }
                     try? await Task.sleep(for: .seconds(8))
                     let now = HomeChat.thisMonth()
-                    let last = Calendar.current.date(byAdding: .month, value: -1, to: now) ?? now
-                    let asks: [String: HomeChat.Ask] = ["month": .statement(now), "last": .statement(last), "places": .places(now),
-                                                        "fees": .fees(now), "earned": .earned(now), "subscriptions": .subscriptions,
-                                                        "roundUps": .roundUps, "following": .following, "watchlist": .watchlist, "risks": .risks]
+                    let asks: [String: HomeChat.Ask] = ["earned": .earned(now), "roundUps": .roundUps, "following": .following, "watchlist": .watchlist, "risks": .risks]
                     for word in spec.split(separator: ",") {
                         guard let ask = asks[String(word)] else { continue }
-                        withAnimation(DS.Motion.standard) { HomeChat.shared.ask(ask) }
+                        withAnimation(DS.Motion.standard) { HomeChat.shared.open(ask) }
                         try? await Task.sleep(for: .seconds(1))
                     }
                 }

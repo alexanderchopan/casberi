@@ -709,6 +709,10 @@ final class ShellChrome {
     private func traceWalletPage(from old: WalletSection?) {
         guard walletSection != old else { return }
         let home = walletSection == nil || walletSection == .home
+        // A page opened from Home is this month's, whichever one you last looked at.
+        if !home, old == nil || old == .home {
+            MainActor.assumeIsolated { SpendingReading.shared.show(month: nil) }
+        }
         guard home || !walletTraceOff else { return }
         guard let new = walletSection, !home, walletStanding, let old else {
             // Home, or a page opened with the Wallet off screen: a new trail.
@@ -755,12 +759,11 @@ final class ShellChrome {
     /// The word for where the page on screen goes back to: "Home",
     /// "Activity" or the page's own name.
     func walletBackWord(_ section: WalletSection) -> String {
-        if section == .spending, MainActor.assumeIsolated({ SpendingReading.shared.month != nil }) {
-            return section.label
-        }
         switch walletBackStep(section) {
         case .activity: return PhoneHome.isOn ? PlaceTab.wallet.label : PlaceTab.feed.label
         case .page(.home): return PlaceTab.wallet.label
+        case .page(.activity) where walletScope == nil:
+            return MainActor.assumeIsolated { SpendingReading.shared.monthName }
         case .page(let page): return page.label
         }
     }
@@ -799,11 +802,6 @@ final class ShellChrome {
     /// One step back from the Wallet page on screen: the title's grey word
     /// and the swipe right.
     func walletGoBack() {
-        // A past month goes back to this one, on the same page (2026-12-07).
-        if walletSection == .spending, MainActor.assumeIsolated({ SpendingReading.shared.month != nil }) {
-            MainActor.assumeIsolated { SpendingReading.shared.show(month: nil) }
-            return
-        }
         if walletBacksToActivity {
             MainActor.assumeIsolated { PageGrow.shared.holdForList(self) }
             walletNamesActivityReturn()

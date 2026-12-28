@@ -272,7 +272,7 @@ check(!appleOnly.holds(app: "Privacy", wallet: nil), "an app's page never holds 
 check(!appleOnly.holds(app: nil, wallet: nil) && !mineOnly.holds(app: nil, wallet: nil),
       "a plan tracked by hand is no account's: All's only")
 
-// ── Statement's Earlier and Came in (2026-12-06). ────────────────────────
+// ── The months, and what came in. ────────────────────────
 do {
     var g = Calendar(identifier: .gregorian); g.timeZone = TimeZone(identifier: "UTC")!
     func d(_ y: Int, _ m: Int, _ dd: Int) -> Date { g.date(from: DateComponents(year: y, month: m, day: dd, hour: 12))! }
@@ -285,13 +285,13 @@ do {
     check(ms.map(\.usd) == [10, 0, 20, 5], "months from the first charge, oldest first, this one last (\(ms.map(\.usd)))")
     check(ms.first?.start == d(2026, 9, 1).addingTimeInterval(-12 * 3600), "a month starts on its first day")
     check(Spending.months([], now: n, calendar: g).isEmpty, "no charges, no months")
-    // A bar is its Statement's figure: a refund past zero takes nothing off
+    // A bar is its month's figure: a refund past zero takes nothing off
     // the other places, and the fees count.
     let back = cs + [Spending.Charge(place: "R", usd: -61, at: d(2026, 12, 2))]
     let gas = [Spending.Fee(tx: "0x1", network: "Base", usd: 2, at: d(2026, 12, 3))]
     let whole = Spending.read(back, now: n, calendar: g, fees: gas)
     check(Spending.months(back, fees: gas, now: n, calendar: g).last?.usd == whole.total + whole.feesTotal,
-          "this month's bar is the Statement's figure")
+          "this month's bar is the month's figure")
     let moves = [receipt("in", 40, at: 1),
                  receipt("swap", 30, at: 2), send("swap", 30, at: 2),
                  receipt("own", 15, at: 3, from: savings),

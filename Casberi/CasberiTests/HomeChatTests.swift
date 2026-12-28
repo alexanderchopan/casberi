@@ -1,12 +1,10 @@
 import XCTest
 @testable import Casberi
 
-/// Home's list: one row open at a time, what is asked inside it answered under
-/// it, and all of it shut once you come back to the app.
+/// Home's list: one row open at a time, and shut once you come back to the app.
 @MainActor
 final class HomeChatTests: XCTestCase {
     private let chat = HomeChat.shared
-    private let month = HomeChat.thisMonth()
 
     override func setUp() async throws { await MainActor.run { chat.end() } }
     override func tearDown() async throws { await MainActor.run { chat.end() } }
@@ -20,24 +18,6 @@ final class HomeChatTests: XCTestCase {
         XCTAssertNil(chat.openRow, "tapped again, a row shuts itself")
     }
 
-    func testWhatIsAskedInsideStandsUnderIt() {
-        chat.open(.statement(month))
-        chat.ask(.places(month))
-        chat.ask(.subscriptions)
-        chat.ask(.places(month))
-        XCTAssertEqual(chat.trail.map(\.ask), [.statement(month), .subscriptions, .places(month)])
-        XCTAssertEqual(chat.openRow, .month)
-        chat.ask(.statement(month))
-        XCTAssertEqual(chat.trail.map(\.ask), [.statement(month)])
-    }
-
-    /// What has no row of its own opens none.
-    func testAnAnswerInsideIsNoRow() {
-        chat.open(.statement(month))
-        chat.ask(.fees(month))
-        XCTAssertEqual(chat.openRow, .month)
-    }
-
     func testTheRowOpenedTwiceLandsTwice() {
         chat.open(.risks)
         let first = chat.latest
@@ -47,12 +27,10 @@ final class HomeChatTests: XCTestCase {
         XCTAssertEqual(chat.latest?.target, HomeChat.Row.risks.id)
     }
 
-    /// A row opened stays put; what is asked inside it leads the page.
     func testAnOpenRowStaysWhereItWasTapped() {
-        chat.open(.statement(month))
+        chat.open(.earned(HomeChat.thisMonth()))
+        XCTAssertEqual(chat.openRow, .earned)
         XCTAssertEqual(chat.latest?.inPlace, true)
-        chat.ask(.subscriptions)
-        XCTAssertEqual(chat.latest?.inPlace, false)
     }
 
     func testComingBackToTheAppShutsWhatWasOpen() {
@@ -73,11 +51,11 @@ final class HomeChatTests: XCTestCase {
         XCTAssertNil(chat.returning)
     }
 
-    /// Transactions opens its page and no module: back still finds its row.
+    /// The month opens its page and no module: back still finds its row.
     func testBackReturnsToTheRowThatOpenedAPage() {
-        chat.rows = [.transactions, .month]
-        chat.leaving(row: .transactions)
-        XCTAssertEqual(chat.returning, HomeChat.Row.transactions.id)
+        chat.rows = [.month, .roundUps]
+        chat.leaving(row: .month)
+        XCTAssertEqual(chat.returning, HomeChat.Row.month.id)
         chat.returned()
         XCTAssertNil(chat.returning)
     }
