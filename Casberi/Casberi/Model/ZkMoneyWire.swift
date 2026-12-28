@@ -120,11 +120,16 @@ enum ZkMoneyWire {
     /// 0.1 DAI to the FPC funder, a tip to the operation executor); the
     /// sUSDS portal's executor and the savings `skyWithdrawalExecutor` are
     /// the manifest's, unmeasured, and name only DAI.
+    /// Since zk.money 0.37.0 one executor makes every withdrawal (measured
+    /// 2026-12-28: portal → `0xb1cc…c742` → person, in DAI). One asked for in
+    /// USDC is swapped on the way and arrives from an exchange anyone can use,
+    /// so it can't be named by its sender.
     static let withdrawalExecutors: Set<String> = ["0xc2363b7155ee8391c5395b72c46a6d22bf49151c",   // v6
                                                    "0x63e6cd9ff886cff198eaaab01cec2b707e7f5475",   // v6-sky
                                                    "0x7c8c2147d1bb8b83e0a0501097372de170ee702a",   // aztec-v6 DAI
                                                    "0xd0d8e5c5b128ea7e5f2d461afd6c669bc0877df8",   // aztec-v6 sUSDS
-                                                   "0xfe0b2b24cca52d1680103e258985a5aca33742d5"]   // aztec-v6 savings
+                                                   "0xfe0b2b24cca52d1680103e258985a5aca33742d5",   // aztec-v6 savings
+                                                   "0xb1ccd623cbc0a7342dc4a79ea54806dad998c742"]   // aztec-v6, every withdrawal since 0.37.0
 
     static func paysWithdrawals(_ address: String) -> Bool {
         let a = address.lowercased()

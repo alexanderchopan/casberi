@@ -125,6 +125,8 @@ check(ZkMoneyWire.role(code: result("code-deposit-2026-12.json")) == .deposit &&
       "…and the deposit and backup-passkey clones in use since December")
 check(ZkMoneyWire.move(token: ZkMoneyWire.dai, from: "0x7c8c2147d1bb8b83e0a0501097372de170ee702a", to: me, watched: me, counterpartyCode: nil) == .withdrawal,
       "DAI in from Aztec V6's withdrawal executor is a withdrawal")
+check(ZkMoneyWire.move(token: ZkMoneyWire.dai, from: "0xB1cCD623cBC0a7342dC4A79Ea54806dAd998C742", to: me, watched: me, counterpartyCode: nil) == .withdrawal,
+      "…and from the one executor that makes them all since zk.money 0.37.0")
 check(ZkMoneyWire.isPortal("0xCB99C58Fe81Ae6b2cB4835e46F7b703745879042") && ZkMoneyWire.currentPortal == "0xcb99c58fe81ae6b2cb4835e46f7b703745879042",
       "the current portal is Aztec V6's")
 check(ZkMoneyWire.title(.deposit, amount: "459.58", symbol: "DAI") == "Deposited 459.58 DAI to zk.money", "the deposit's words")
