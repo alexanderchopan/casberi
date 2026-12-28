@@ -113,8 +113,10 @@ extension FeedScreen {
                 // is there either way, so the balance and the places under it
                 // stand where Move's do whether the reading is live or old.
                 HomeLensKeys(lens: lens, stamp: homeLipStamp) { one in
-                    // A view is asked for your money, so the cards show it.
-                    HomeReceive.shared.set(false, reduceMotion: reduceMotion)
+                    // Private and Public are where you are paid too, so Receive
+                    // stays down; All is your money, which no one pays into.
+                    if one == .all { HomeReceive.shared.set(false, reduceMotion: reduceMotion) }
+                    HomeReceive.shared.stays()
                     withAnimation(reduceMotion ? nil : DS.Motion.standard) { HoldingsFold.shared.pick(one) }
                 }
                 // The cards' edge: one bar, it was seen standing past them.
@@ -138,10 +140,9 @@ extension FeedScreen {
             // the cards stand clear of the figure's comma.
             .padding(.top, DS.Space.s1 + (lensOn && homePlated ? DS.Space.s4 : lensOn ? 0 : DS.Space.s2))
         }
-        // Under the last card, the page, empty (`HomePlaceBand.foot`). All
-        // has "8 more" there and Receive its last card, so they keep their own
-        // (`homeAllFoot`).
-        .padding(.bottom, !(lensOn && homePlated) ? DS.Space.s2 : lens == .all || HomeReceive.shared.drawn ? 0 : HomePlaceBand.foot)
+        // The cards fill one height in every view (`HomeStack`), so the keys
+        // stand right under them and never move.
+        .padding(.bottom, !(lensOn && homePlated) ? DS.Space.s2 : HomeStack.air)
         HomeMoveKeys().homePlaceCards()
         HomePickPrivate()
         }
@@ -180,7 +181,7 @@ extension FeedScreen {
         let receives = HomeReceive.shared.drawn ? YourAccountDemo.shownAddress : nil
         let list = HomeHoldingsCard(lines: lines, view: lens, plain: lensOn || receives != nil) {
             if let receives {
-                HomeReceiveCards(account: receives, lines: lines, front: HomeReceive.shared.front)
+                HomeReceiveCards(account: receives, lines: lines, lens: lensOn ? lens : nil, safeRows: publicly.count + 1, front: HomeReceive.shared.front)
             } else {
             switch lens {
             case .all:
@@ -192,9 +193,7 @@ extension FeedScreen {
                     VStack(spacing: 0) {
                         homeAllCards(assets, opens: opens, tokens: tokens, shown: rows.shown, apps: apps, leads: leads,
                                      extras: extras, mask: mask, more: doored,
-                                     tall: HoldingsAssets.placePitch(rows.lines - (doored ? 1 : 0), lines: lines, line: 1,
-                                                                     tallest: HomeHoldingPitch.tallest))
-                        homeAllFoot(more: doored)
+                                     stack: HomeStack(cards: rows.lines, lines: lines))
                     }
                 } else {
                     VStack(spacing: 0) {
@@ -206,6 +205,7 @@ extension FeedScreen {
             case .privately:
                 homeRestoring
                 // Each place is its Move card, one stack (`HomePlaceBand`).
+                let adds = homeAddable.contains(.tacit) && !privately.contains(where: { $0.id == Self.homeTacitPlace })
                 VStack(spacing: 0) {
                     ForEach(privately) { place in
                         let last = place.id == privately.last?.id
@@ -218,9 +218,10 @@ extension FeedScreen {
                         .zIndex(Double(privately.firstIndex { $0.id == place.id } ?? 0))
                     }
                 }
+                .environment(\.homeStack, HomeStack(cards: privately.count, lines: lines - (adds ? 1 : 0)))
                 .homePlaceCards()
                 // Private ends in Tacit until you have added yours.
-                if homeAddable.contains(.tacit), !privately.contains(where: { $0.id == Self.homeTacitPlace }) {
+                if adds {
                     HomeHoldingLine(name: String(localized: "Add your Tacit account"), nameInk: DS.textSecondary,
                                     quiet: true, act: { route.pushBridge(.tacit) })
                 }
@@ -228,6 +229,7 @@ extension FeedScreen {
                 // One address, one card: Safe's, its networks on its own green
                 // as a private place's tokens are on theirs. They start shut
                 // and one opens at a time, so the green stays a card.
+                let green = HomeStack(rows: publicly.count + 1, lines: lines)
                 VStack(spacing: 0) {
                     HomeHoldingLine(name: "Safe", act: nil) {
                         DSPlaceMark(mark: "brand-safe")
@@ -238,9 +240,10 @@ extension FeedScreen {
                         }
                     }
                     .environment(\.colorScheme, .light)
+                    HomeStackRun(rows: green.run)
                 }
+                .environment(\.homeHoldingTall, green.tall)
                 .padding(.horizontal, DS.Space.s4)
-                .padding(.bottom, HomePlaceBand.run)
                 .background { Rectangle().fill(HomePlaceBand.safe.fill) }
                 .clipShape(HomePlaceBand.shape(last: true))
                 .cardEdge(HomePlaceBand.shape(last: true), brand: true)
@@ -313,7 +316,7 @@ extension FeedScreen {
     @ViewBuilder
     private func homeAllCards(_ assets: [HoldingsAssets.Asset], opens: [String: () -> Void],
                               tokens: [WalletPortfolio.Position], shown: Int, apps: [HomePlace], leads: Bool,
-                              extras: [HomeHoldingExtra], mask: String?, more: Bool, tall: Double) -> some View {
+                              extras: [HomeHoldingExtra], mask: String?, more: Bool, stack: HomeStack) -> some View {
         let fold = HoldingsFold.shared
         let moves = walletHoldingMoves
         let big = Array(assets.prefix(shown))
@@ -353,7 +356,6 @@ extension FeedScreen {
             if more {
                 HomePlaceCard(band: HomePlaceBand.rest, open: fold.more, last: true, group: true) {
                     homeMoreLine(assets, shown: shown, apps: apps, leads: leads, open: fold.more, mask: mask)
-                        .environment(\.homeHoldingTall, 1)
                 } rows: {
                     if !apps.isEmpty, !leads { homeLinkedRows(mask: mask) }
                     homeRestRows(assets, opens: opens, tokens: tokens, moves: moves, shown: shown, extras: extras, mask: mask)
@@ -362,7 +364,7 @@ extension FeedScreen {
                 .zIndex(Double(cards + 1))
             }
         }
-        .environment(\.homeHoldingTall, tall)
+        .environment(\.homeStack, stack)
         .homePlaceCards()
     }
 
@@ -525,13 +527,6 @@ extension FeedScreen {
                                act: { withAnimation(DS.Motion.standard) { HoldingsFold.shared.toggleMore() } }) {
             HomeMarkCluster(marks: rest.map(\.symbol), tokens: true)
         }
-    }
-
-    /// The page under All's cards, as tall as the empty foot under Private's.
-    /// "8 more" is one card more and stands in it, so what is under the cards
-    /// never moves with the view.
-    private func homeAllFoot(more: Bool) -> some View {
-        Color.clear.frame(height: HomePlaceBand.foot - (more ? HomeHoldingPitch.line : 0))
     }
 
     private func homeTokenRows(_ list: ArraySlice<HoldingsAssets.Asset>, opens: [String: () -> Void],
@@ -860,6 +855,8 @@ extension View {
 extension EnvironmentValues {
     /// How tall the card's rows stand, in rows.
     @Entry var homeHoldingTall = 1.0
+    /// How a group's cards share the one height, on Home and Move alike.
+    @Entry var homeStack = HomeStack()
 }
 
 extension AnyTransition {
@@ -921,12 +918,14 @@ struct HomePlaceCard<Line: View, Rows: View>: View {
     @ViewBuilder let rows: () -> Rows
 
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.homeStack) private var stack
     private var shape: UnevenRoundedRectangle { HomePlaceBand.shape(last: last) }
 
     var body: some View {
         // The next card's rounded top lies over this one's foot.
         VStack(spacing: 0) {
             line().padding(.horizontal, DS.Space.s4)
+                .environment(\.homeHoldingTall, last ? 1 : stack.tall)
             if open, group {
                 VStack(spacing: 0) { rows() }
                     .environment(\.homeHoldingTall, 1)
@@ -939,7 +938,7 @@ struct HomePlaceCard<Line: View, Rows: View>: View {
                     .padding(.horizontal, DS.Space.s4).padding(.top, DS.Space.s1)
             }
             // Under the next card's top, or on past its row to its foot.
-            Color.clear.frame(height: last ? HomePlaceBand.run : HomePlaceBand.corner)
+            if last { HomeStackRun(rows: stack.run) } else { Color.clear.frame(height: HomePlaceBand.corner) }
         }
         .background { Rectangle().fill(scheme == .light ? band.onLight ?? band.fill : band.fill) }
         .clipShape(shape)
@@ -992,6 +991,54 @@ struct HomeHoldingsCard<Rows: View>: View {
             // and nothing above it moves.
             .frame(maxWidth: .infinity, minHeight: pitch * CGFloat(lines), maxHeight: .infinity, alignment: .top)
     }
+}
+
+/// **EVERY VIEW'S CARDS FILL ONE HEIGHT,** so the keys stand right under the
+/// last of them and at one point, and a private place stands where it stood
+/// when Receive, Send or Swap takes the page. The cards above the last share
+/// the height, as All's do with "8 more", and what they may not take
+/// (`HomeHoldingPitch.tallest`) the last one runs on into. Private and Public
+/// kept one even row and stood over an empty 46pt.
+struct HomeStack: Equatable {
+    /// The height of a card above the last, in rows; the last is always one.
+    var tall = 1.0
+    /// How far the last runs on past its usual foot, in rows.
+    var run = 0.0
+    /// A card alone and open is as tall as the height, or its own lines, in rows.
+    var least = 0.0
+
+    /// Between the last card's foot and the keys' own air.
+    static let air: CGFloat = 2
+
+    init(run: Double = 0) { self.run = run }
+
+    /// Cards behind one another. `lines` is how many rows All comes to shut.
+    init(cards: Int, lines: Int) {
+        let above = cards - 1
+        tall = HoldingsAssets.placePitch(above, lines: lines, line: 1, tallest: HomeHoldingPitch.tallest)
+        run = max(0, Double(lines) - tall * Double(max(0, above)))
+    }
+
+    /// One card whose own lines are the page (Safe's address on Receive).
+    /// Its name stands where it does over the `rows` it has on Public.
+    init(aloneIn lines: Int, rows: Int) {
+        self.init(rows: rows, lines: lines)
+        run = 0
+        least = Double(lines + 1)
+    }
+
+    /// One card's own rows (Safe's networks under its name).
+    init(rows: Int, lines: Int) {
+        tall = HoldingsAssets.placePitch(rows, lines: lines + 1, line: 1, tallest: HomeHoldingPitch.tallest)
+        run = max(0, Double(lines + 1) - tall * Double(rows))
+    }
+}
+
+/// The last card's foot, and the room fewer cards leave it.
+struct HomeStackRun: View {
+    let rows: Double
+    @ScaledMetric(relativeTo: .title3) private var pitch: CGFloat = HomeHoldingPitch.line
+    var body: some View { Color.clear.frame(height: HomePlaceBand.run + pitch * rows).accessibilityHidden(true) }
 }
 
 enum HomeHoldingPitch {

@@ -7585,22 +7585,6 @@ struct MoveSentence: View, Equatable {
                     goRailgun(.takeBack, contract: nil, recipient: q)
                 }
             }
-            // **AGAIN, PRIVATELY:** the last Tacit send, whole.
-            if q.isEmpty, verb == .send, let a = TacitOut.again, TacitOut.isTacitAddress(a.to),
-               (TacitAccount.shared.reading?.privateTAC ?? 0) >= a.tac {
-                let who = AddressBook.shared.name(for: a.to) ?? AddressTail.short(a.to)
-                toRow(String(localized: "Again: \(TacitAccountRows.amount(a.tac)) TAC to \(who)"),
-                      sub: "Tacit · " + AddressTail.short(a.to), symbol: "arrow.clockwise", bareSymbol: true) {
-                    DSHaptic.selection()
-                    withAnimation(DS.Motion.standard) {
-                        open = nil
-                        tacitPayTo = a.to
-                        tacitElse = nil
-                        tacitAgainAmount = TacitShieldSheet.maxText(a.tac)
-                        tacitOutOpen = true
-                    }
-                }
-            }
             // A Tacit address typed: a private send of TAC on the Tacit chain,
             // while the last reading holds some.
             // A .wei name with a Tacit address on it is the same.
@@ -7645,11 +7629,6 @@ struct MoveSentence: View, Equatable {
             // and two places or more, the same choices change each row's line
             // in place, in the same words as Make private's cards.
             let comparing = picked != nil && [poolsHere, railgunHere, aztecHere, takesTacit, starfishHere].filter { $0 }.count >= 2
-            if comparing {
-                PrivatePlaceTopics(topic: sendTopicBinding)
-                    .containerValue(\.bubbleLoose, true)
-                    .transition(.opacity)
-            }
             // **YOUR PRIVATE PLACES ARE HOME'S CARDS HERE TOO,** as From's and
             // Swap's lists draw them, richest first; the cards say they are
             // private, so no head does. A place is one tap: it never opens.
@@ -7712,9 +7691,17 @@ struct MoveSentence: View, Equatable {
             if !cards.isEmpty || publicShown {
                 MovePlaceCards(places: cards.sorted { $0.usd > $1.usd }.map(\.place) + safe)
                     // First on the page they stand where From's do; under
-                    // Again, or what a search found, clear of it.
-                    .padding(.top, atRest && !againShows && TacitOut.again == nil ? 0 : DS.Space.s3)
+                    // what a search found, clear of it.
+                    .padding(.top, atRest ? 0 : DS.Space.s3)
                     .containerValue(\.bubbleLoose, true)
+            }
+            // Under the cards whose lines it changes: over them it pushed
+            // them down from where From's stand.
+            if comparing {
+                PrivatePlaceTopics(topic: sendTopicBinding)
+                    .padding(.top, DS.Space.s3)
+                    .containerValue(\.bubbleLoose, true)
+                    .transition(.opacity)
             }
             // **THE PAYMENT APPS AFTER YOUR OWN PLACES (Move review,
             // 2026-12-09):** six other companies' icons led a list whose
@@ -7758,7 +7745,12 @@ struct MoveSentence: View, Equatable {
                     }
                 }
             }
-            if againShows || !recentShown.isEmpty {
+            // The last Tacit send, whole, while it can still be sent.
+            let tacitAgain = q.isEmpty && verb == .send
+                ? TacitOut.again.flatMap { a in
+                    TacitOut.isTacitAddress(a.to) && (TacitAccount.shared.reading?.privateTAC ?? 0) >= a.tac ? a : nil
+                } : nil
+            if againShows || !recentShown.isEmpty || tacitAgain != nil {
                 listHeader(String(localized: "Recent"), first: !atRest && !privateShown && !publicShown && followedShown.isEmpty, quiet: true)
             }
             // Again, the last send whole, leads.
@@ -7769,6 +7761,21 @@ struct MoveSentence: View, Equatable {
                 toRow(String(localized: "\(a.amount) \(a.symbol) to \(who)"),
                       sub: String(localized: "On \(net) · \(a.day)"), symbol: "arrow.clockwise", bareSymbol: true) {
                     takeAgain(a)
+                }
+            }
+            // **AGAIN, PRIVATELY:** the last Tacit send, whole.
+            if let a = tacitAgain {
+                let who = AddressBook.shared.name(for: a.to) ?? AddressTail.short(a.to)
+                toRow(String(localized: "Again: \(TacitAccountRows.amount(a.tac)) TAC to \(who)"),
+                      sub: "Tacit · " + AddressTail.short(a.to), symbol: "arrow.clockwise", bareSymbol: true) {
+                    DSHaptic.selection()
+                    withAnimation(DS.Motion.standard) {
+                        open = nil
+                        tacitPayTo = a.to
+                        tacitElse = nil
+                        tacitAgainAmount = TacitShieldSheet.maxText(a.tac)
+                        tacitOutOpen = true
+                    }
                 }
             }
             if !recentShown.isEmpty {
@@ -8662,6 +8669,7 @@ struct MoveSentence: View, Equatable {
             VStack(alignment: .leading, spacing: 0) {
             receiptLines
                 .typeSeam()
+                .frame(minHeight: cardsOpen || cardsInTo ? MoveDeck.cardsHead : nil, alignment: .topLeading)
                 .padding(.top, paperOn ? DS.Space.s3 : 0)
                 .onPreferenceChange(MoveChipLinesKey.self) { chipLinesShown = $0 }
             // What the open line asks, down to the foot; a list runs under
@@ -8680,7 +8688,7 @@ struct MoveSentence: View, Equatable {
                         .safeAreaPadding(.bottom, MoveDeck.footHeight)
                         .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
                 }
-                .padding(.top, MoveReceipt.gap)
+                .padding(.top, cardsOpen || cardsInTo ? MoveDeck.cardsGap : MoveReceipt.gap)
                 .deckUnderFoot()
                 // Wide enough for the cards; what else is listed steps back in.
                 .padding(.horizontal, cardsOpen || cardsInTo || receivePlacesUp ? -MovePlaceCards.out : 0)

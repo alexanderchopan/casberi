@@ -19,6 +19,11 @@ enum MoveDeck {
     /// pressed named it, and the hold says it), and its two sides stand
     /// where Move's balance did.
     static let topAir: CGFloat = 29
+    /// From and To over a list of cards, never shorter: a side that says less
+    /// (nothing picked, no "You get") let the cards rise.
+    static let cardsHead: CGFloat = 148
+    /// Between them and the cards' word, whose own line has air enough.
+    static let cardsGap: CGFloat = 0
     /// On the slip, which carries its name small.
     static let slipAir: CGFloat = DS.Space.s2
     /// A kind's word at the page's top (`MoveDeckKinds`): one touch's height.
@@ -391,6 +396,8 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
     /// up over them. What is listed steps back in by itself.
     var bleed: CGFloat = 0
     var lift: CGFloat = 0
+    /// How tall what stands over a list of cards is, at least.
+    var head: CGFloat? = nil
     @ViewBuilder let lines: () -> Lines
     @ViewBuilder let content: () -> Content
     @ViewBuilder let word: () -> Word
@@ -433,6 +440,7 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
             }
             VStack(alignment: .leading, spacing: 0) {
                 lines()
+                    .frame(minHeight: head, alignment: .topLeading)
                     // Stamped, it is a record: nothing on it changes the move.
                     .disabled(stamp != nil)
                     .padding(.top, paper ? DS.Space.s3 : 0)

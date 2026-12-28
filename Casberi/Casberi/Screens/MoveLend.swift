@@ -308,7 +308,8 @@ struct MoveLendSentence<Head: View>: View {
                 if live, let step = trail.before(open) { open = step } else if move.onRow { open = nil; back?() } else { goHome() }
             }
         }, header: doneHash == nil ? AnyView(kindTitle) : nil,
-                        bleed: cardsOpen ? MovePlaceCards.out : 0, lift: cardsOpen ? DS.Space.s2 : 0, lines: {
+                        bleed: cardsOpen ? MovePlaceCards.out : 0, lift: cardsOpen ? MoveReceipt.gap - MoveDeck.cardsGap + DS.Space.s2 : 0,
+                        head: cardsOpen ? MoveDeck.cardsHead : nil, lines: {
             if move.stage == .reading {
                 // **READING DRAWS THE PAGE, EMPTY:** the
                 // lines it will fill, their chips unfilled, no act.
@@ -443,8 +444,9 @@ struct MoveLendSentence<Head: View>: View {
                 : open == .amount && !move.all && !move.claims
                 ? move.amount.flatMap { $0.isEmpty ? nil : "\(MoveSentence.grouped($0)) \(move.market?.symbol ?? move.symbol)" }
                 : nil
-            // No amount before a place: From and To alone, as on Send.
-            if !placeAsked {
+            // No amount before a place: From and To alone, as on Send. Nor
+            // over a list, whose cards it pushed below where Send's stand.
+            if !placeAsked, !cardsOpen {
             MovePadAmount(text: typedShown ?? move.figure, placeholder: typedShown == nil && move.units == nil,
                           warn: blocked != nil, typing: open == .amount, disabled: !live || move.claims, unit: open == .amount ? earnSwitch : nil,
                           note: amountNote,
@@ -1052,12 +1054,11 @@ struct MoveLendSentence<Head: View>: View {
             if !places.isEmpty {
                 MovePlaceCards(places: places, headed: true)
                     .homePlaceCards()
-                    .padding(.top, DS.Space.s1 + DS.Space.s4)
             }
             homeKeys
                 .homePlaceCards()
                 // The cards bring their own air, which is Home's.
-                .padding(.top, places.isEmpty ? DS.Space.s3 : 0)
+                .padding(.top, places.isEmpty ? DS.Space.s3 : HomeStack.air)
         }
         .padding(.horizontal, DS.Space.s4)
         .padding(.top, WalletCardFace.headAir)
@@ -1079,8 +1080,7 @@ struct MoveLendSentence<Head: View>: View {
             let earned = here.compactMap(\.earned).reduce(0, +)
             let said = [rate, earned >= 0.005 ? String(localized: "earned \(LendMove.usd(earned))") : nil].compactMap { $0 }
             return (usd, MoveTokenPlace(id: id, title: name, rule: said.isEmpty ? nil : said.joined(separator: " · "),
-                                        choices: here.map(\.choice), mark: "brand-\(id)", total: Self.whole(usd),
-                                        fact: id == "tacit" ? String(localized: "Private") : String(localized: "Public")))
+                                        choices: here.map(\.choice), mark: "brand-\(id)", total: Self.whole(usd)))
         }
         .sorted { $0.0 > $1.0 }.map(\.1)
     }

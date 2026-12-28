@@ -272,8 +272,10 @@ Five keys on Home, under the cards: **Buy, Earn, Receive, Send, Swap**. They
 stood on a screen of their own behind a pink $ button until 2026-12-27; a wallet
 is for moving money, so the menu was a tap in the way. The button is gone, from
 every page: moving starts on Home, or from the thing itself (a token, a
-contact). **Receive** turns the cards into every place you can be paid, each
-with Copy: your private places, then Safe. **Open a card** and the
+contact). **Receive** turns the cards you are looking at into where they can be
+paid, with Copy: your private places on Private, Safe on Public; from All it goes
+to Private. Private and Public are two groups on Send, Swap and Earn as well,
+and private cards fill the same space on every page. **Open a card** and the
 keys take its colour and start there: a token on All, a private place, a
 network of Safe's. Earn still asks where, since a place is never picked for
 you, and Make private comes under the keys with the token answered. **Press and

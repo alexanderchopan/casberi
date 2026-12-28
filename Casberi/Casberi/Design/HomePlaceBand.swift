@@ -26,8 +26,7 @@ enum HomePlaceBand {
     /// The last card runs on past its row, so rounded at both ends it is
     /// still a card and not a capsule.
     static let run: CGFloat = 16
-    /// The page under the last card, empty, so the keys stand at one point in
-    /// every view. All's "8 more" card stands in it, and Receive's last.
+    /// How tall a notes pocket's last card is at least (`NotePocket`).
     static let foot: CGFloat = 46
     /// A Copy chip on a place, on Home's card and under it.
     static let chip: CGFloat = 30

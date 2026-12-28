@@ -14,7 +14,7 @@ import SwiftUI
 struct ReceivePlaces: View {
     /// The air over Receive's own page, so its first card stands where Home's
     /// and Move's do (measured against Home).
-    static let seat: CGFloat = 130
+    static let seat: CGFloat = 136
 
     let account: String
     /// The networks your one public address is good on from this device.
@@ -27,6 +27,17 @@ struct ReceivePlaces: View {
     var home: PocketEnvelope? = nil
     /// The rows Home's cards are tall, which these share.
     var lines = 0
+    /// Home's view: Private's places or Safe, each where its money stood. Nil
+    /// draws both.
+    var lens: HoldingsLens? = nil
+    /// The rows Safe's card has on Home's Public.
+    var safeRows = 1
+
+    /// Whether this phone has a private place to be paid at.
+    static var hasPrivate: Bool {
+        PrivateMove.freshAvailable || DemoMode.isActive || RailgunPocket.available
+            || (AztecProver.isAvailable && AztecAccountStore.shared.shown.address != nil) || TacitAccount.shared.reading != nil
+    }
 
     @Environment(ShellChrome.self) private var chrome
     @Environment(\.modelContext) private var context
@@ -50,10 +61,9 @@ struct ReceivePlaces: View {
         let privateShown = poolsRow || RailgunPocket.available || aztec != nil || tacit != nil
         let stack = [aztec != nil ? "aztec" : nil, poolsRow ? "pools" : nil,
                      RailgunPocket.available ? "railgun" : nil, tacit != nil ? "tacit" : nil].compactMap { $0 }
-        // A–Z under Private, as every Move list; on Home, Home's order, so
-        // each card stands where its money stood.
-        let order = home != nil ? Self.homeOrder(stack) : stack
-        let ids = order + ["public"]
+        // Home's order, so each card stands where its money stood.
+        let order = lens == .publicly ? [] : Self.homeOrder(stack)
+        let ids = order + (lens == .privately && !order.isEmpty ? [] : ["public"])
         let opens = home != nil ? ids : stack
         let shared = Binding<String>(get: { front.flatMap { opens.contains($0) ? $0 : nil } ?? "" },
                                      set: { front = $0 })
@@ -101,9 +111,12 @@ struct ReceivePlaces: View {
         VStack(alignment: .leading, spacing: 0) {
             if privateShown {
                 MoveGroupWord(String(localized: "Private"))
-                ForEach(order, id: \.self) { id in
-                    card(id, ids: order, shared: shared, position: at(id))
+                VStack(spacing: 0) {
+                    ForEach(order, id: \.self) { id in
+                        card(id, ids: order, shared: shared, position: at(id))
+                    }
                 }
+                .environment(\.homeStack, HomeStack(cards: order.count, lines: HomeHeadShape.lines))
             }
             MoveGroupWord(String(localized: "Public"))
                 .padding(.top, privateShown ? DS.Space.s4 : 0)
@@ -139,16 +152,15 @@ struct ReceivePlaces: View {
             }
             // Where a carried token is let go.
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { envelope.pocket = $0 }
-            card("public", ids: ids, shared: shared, position: at("public"))
-                // Never where a carried token goes: the private cards are lit.
-                // Darker, never see-through: the card over it showed in it.
-                .brightness(envelope.held == nil ? 0 : -0.5)
-                .modifier(HomeCardTurn(place: order.count))
-            // As under All's "8 more" (`FeedScreen.homeAllFoot`).
-            Color.clear.frame(height: HomePlaceBand.foot - HomeHoldingPitch.line)
+            if ids.contains("public") {
+                card("public", ids: ids, shared: shared, position: at("public"))
+                    // Never where a carried token goes: the private cards are lit.
+                    // Darker, never see-through: the card over it showed in it.
+                    .brightness(envelope.held == nil ? 0 : -0.5)
+                    .modifier(HomeCardTurn(place: order.count))
+            }
         }
-        .environment(\.homeHoldingTall, HoldingsAssets.placePitch(ids.count - 1, lines: lines, line: 1,
-                                                                  tallest: HomeHoldingPitch.tallest))
+        .environment(\.homeStack, order.isEmpty ? HomeStack(aloneIn: lines, rows: safeRows) : HomeStack(cards: ids.count, lines: lines))
         .homePlaceCards()
     }
 
@@ -253,7 +265,8 @@ struct ReceivePlaces: View {
                             : ReceiveWords.line(.public),
                         tail: nowhere ? nil : AddressTail.short(account),
                         tint: ReceiveCardTint.account, light: true,
-                        front: shared, first: first, covered: covered, position: position, arrival: arrived("public"),
+                        // Alone, it stands open: there is nothing else to see.
+                        front: ids.count == 1 ? nil : shared, first: first, covered: covered, position: position, arrival: arrived("public"),
                         address: nowhere || YourAccountDemo.isDemo(account) ? nil : account,
                         copy: nowhere ? nil : copyPublic, copied: copied == "public") {
                 if !nowhere { ReceivePlace(facts: facts(.public)) }

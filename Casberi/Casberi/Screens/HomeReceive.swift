@@ -21,6 +21,9 @@ import SwiftUI
     let envelope = PocketEnvelope()
 
     @ObservationIgnored private var run = 0
+    /// The view to go back to: Receive pressed on All, which lists tokens and
+    /// no place, shows the places it can be paid at.
+    @ObservationIgnored private var from: HoldingsLens?
     @ObservationIgnored private var away: Date?
 
     /// The last card is edge-on by now (`HomeCardTurn`).
@@ -49,7 +52,7 @@ import SwiftUI
         withAnimation(DS.Motion.standard) { on = now }
         guard !reduceMotion else {
             turn = .flat
-            withAnimation(DS.Motion.standard) { drawn = now; front = nil }
+            withAnimation(DS.Motion.standard) { change(now) }
             return
         }
         // Pressed again before the cards had changed: they turn back.
@@ -60,13 +63,35 @@ import SwiftUI
             guard run == mine else { return }
             var still = Transaction()
             still.disablesAnimations = true
-            withTransaction(still) { drawn = now; front = nil; turn = .toward }
+            withTransaction(still) { change(now); turn = .toward }
             // A frame, so the new cards are laid out edge-on before they turn.
             try? await Task.sleep(for: .milliseconds(20))
             guard run == mine else { return }
             turn = .flat
         }
     }
+
+    /// The other cards, and the view they are in.
+    private func change(_ now: Bool) {
+        drawn = now
+        front = nil
+        let fold = HoldingsFold.shared
+        if now {
+            guard fold.lens == .all else { return }
+            from = .all
+            fold.pick(ReceivePlaces.hasPrivate ? .privately : .publicly)
+        } else {
+            back()
+        }
+    }
+
+    private func back() {
+        if let from { HoldingsFold.shared.pick(from) }
+        from = nil
+    }
+
+    /// A view was picked by hand: nothing to go back to.
+    func stays() { from = nil }
 
     /// Your money again, with nothing seen to turn.
     func rest() {
@@ -76,6 +101,7 @@ import SwiftUI
         drawn = false
         turn = .flat
         front = nil
+        back()
     }
 }
 
@@ -101,6 +127,10 @@ struct HomeReceiveCards: View {
     let account: String
     /// The rows Home's cards are tall, which these share.
     let lines: Int
+    /// The view over them, whose places these are; nil before there are views.
+    let lens: HoldingsLens?
+    /// The rows Safe's card has on Public.
+    let safeRows: Int
     /// The open card, read by the page and handed down: read only in here, the
     /// list never learned that its row had grown, and the card opened over the
     /// keys and Make private until something else redrew the page.
@@ -120,7 +150,7 @@ struct HomeReceiveCards: View {
                           // address that is waiting, yours to confirm.
                           MoveGrow.shared.open(.send, chrome, draft: MoveSentence.gasDraft(to: address, eth: eth))
                       },
-                      home: HomeReceive.shared.envelope, lines: lines)
+                      home: HomeReceive.shared.envelope, lines: lines, lens: lens, safeRows: safeRows)
             .task { reach = await YourAccountReach.usable(account) }
     }
 }
@@ -201,7 +231,8 @@ struct HomeMakePrivate: View {
         HStack(spacing: DS.Space.s2) {
             HomePrivateVerb { MoveGrow.shared.open(.send, chrome, draft: MoveSentence.makePrivateDraft()) }
             Spacer(minLength: 0)
-            if !envelope.tokens.isEmpty {
+            // To carry onto a private card, so only where those stand.
+            if !envelope.tokens.isEmpty, HoldingsFold.shared.lens != .publicly {
                 PocketTokens(envelope: envelope) { token in
                     MoveGrow.shared.open(.send, chrome, draft: MoveSentence.pocketDraft(token))
                 }
@@ -264,6 +295,7 @@ struct HomeReceiveFollows: ViewModifier {
                 // `-homeReceive YES|<card id>`: Receive is pressed, and that card opened.
                 .task {
                     guard let asked = UserDefaults.standard.string(forKey: "homeReceive"), asked != "NO" else { return }
+                    if asked == "public" { HoldingsFold.shared.pick(.publicly) }
                     try? await Task.sleep(for: .seconds(6))
                     HomeReceive.shared.set(true, reduceMotion: false)
                     guard asked != "YES" else { return }

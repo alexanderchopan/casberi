@@ -59,7 +59,8 @@ struct ReceiveCard<Content: View>: View {
 
     /// Home's row, as `HomeHoldingLine` stands it.
     @ScaledMetric(relativeTo: .title3) private var homePitch: CGFloat = HomeHoldingPitch.line
-    @Environment(\.homeHoldingTall) private var roomy
+    @Environment(\.homeStack) private var stack
+    private var roomy: Double { covered || stack.least > 0 ? stack.tall : 1 }
     /// The page's theme, read before the card sets its own.
     @Environment(\.colorScheme) private var pageScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -155,8 +156,8 @@ struct ReceiveCard<Content: View>: View {
         .padding(.horizontal, DS.Space.s4)
         // Room for the next card to lie over this one's foot, only where
         // one does (design pass D27). The last runs on to its foot.
-        .padding(.bottom, covered ? HomePlaceBand.corner : HomePlaceBand.run)
-        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .padding(.bottom, covered ? HomePlaceBand.corner : HomePlaceBand.run + homePitch * stack.run)
+        .frame(maxWidth: .infinity, minHeight: homePitch * stack.least + (stack.least > 0 ? HomePlaceBand.run : 0), alignment: .topLeading)
         // Home's cards are cut from a filled rectangle; drawn the same
         // way here, their corners match Home's to the pixel.
         .background { Rectangle().fill(fill) }
@@ -219,6 +220,7 @@ struct ReceiveCard<Content: View>: View {
                             factInk: DS.textPrimary.opacity(0.6), act: nil) {
                 AssetMark(name: name, size: DS.Mark.row)
             }
+            .environment(\.homeHoldingTall, roomy)
             if copy != nil { copyWord.hidden() }
         }
     }

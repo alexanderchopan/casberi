@@ -36,25 +36,27 @@ struct MovePlaceCards: View {
         // Send's To names Safe whole: one card, one tap.
         let whole = held.first { $0.id == "safe" }
         let publicly = !earning.isEmpty || !networks.isEmpty || whole != nil
-        // Under a balance a lone group needs no name: the page says it.
-        let named = !(headed || opensFirst) || (publicly && !privately.isEmpty)
+        let lines = HomeHeadShape.lines
+        // Safe alone is Home's Public: its networks share the height.
+        let alone = !networks.isEmpty && privately.isEmpty && earning.isEmpty ? HomeStack(rows: networks.count + 1, lines: lines) : nil
         VStack(spacing: 0) {
-            if headed {
-                // One stack by worth, as Home's: under a head each, a card
-                // alone and shut was one short row, a stripe. Its own line
-                // says Private or Public.
-                stack(held)
-            } else if !privately.isEmpty {
-                if named { MoveGroupWord(String(localized: "Private")) }
+            if !privately.isEmpty {
+                if !opensFirst { MoveGroupWord(String(localized: "Private")) }
                 stack(privately)
+                    .environment(\.homeStack, headed && publicly ? HomeStack() : HomeStack(cards: privately.count, lines: lines))
             }
-            if !headed, publicly {
-                if named { MoveGroupWord(String(localized: "Public")).padding(.top, privately.isEmpty ? 0 : DS.Space.s4) }
-                if !earning.isEmpty { stack(earning) }
+            if publicly {
+                if !opensFirst { MoveGroupWord(String(localized: "Public")).padding(.top, privately.isEmpty ? 0 : DS.Space.s4) }
+                if !earning.isEmpty {
+                    stack(earning)
+                        .environment(\.homeStack, privately.isEmpty ? HomeStack(cards: earning.count, lines: lines)
+                            : headed ? HomeStack(run: spare(privately.count + earning.count, lines: lines)) : HomeStack())
+                }
                 if whole != nil || !networks.isEmpty {
                     HomePlaceCard(band: HomePlaceBand.safe, open: false, last: true, shades: false) {
-                        if let whole { placeLine(whole) } else { safe(networks) }
+                        if let whole { placeLine(whole) } else { safe(networks).environment(\.homeHoldingTall, alone?.tall ?? 1) }
                     } rows: { EmptyView() }
+                    .environment(\.homeStack, alone ?? HomeStack())
                     .padding(.top, earning.isEmpty ? 0 : DS.Space.s4)
                 }
             }
@@ -66,6 +68,15 @@ struct MovePlaceCards: View {
         .onChange(of: starts) { if open == nil { open = starts } }
     }
 
+    /// What two groups leave of the one height, in rows: the last card runs
+    /// on into it, so the keys under them stand where Home's do.
+    private func spare(_ cards: Int, lines: Int) -> Double {
+        let taken = HomePlaceBand.run + 2 * Self.underHeight + DS.Space.s4 + MoveGroupWord.height
+        return max(0, Double(lines + 1 - cards) - Double(taken / HomeHoldingPitch.line))
+    }
+    /// What a front card's second line adds to it; the rest is its foot.
+    private static let underHeight: CGFloat = 12
+
     /// One group's cards, one behind another.
     private func stack(_ places: [MoveTokenPlace]) -> some View {
         VStack(spacing: 0) {
@@ -73,7 +84,8 @@ struct MovePlaceCards: View {
                 if let band = Self.band(place.id) {
                     HomePlaceCard(band: band, open: open == place.id, last: n == places.count - 1, shades: n > 0) {
                         placeLine(place)
-                        if headed, n == places.count - 1, open != place.id { under(place) }
+                        // Into the card's own foot, which has room for a line.
+                        if headed, n == places.count - 1, open != place.id { under(place).frame(height: Self.underHeight, alignment: .top) }
                     } rows: {
                         tokens(place)
                     }
@@ -203,6 +215,8 @@ private struct MoveChoiceMark: View {
 /// A group's word on the page, over its cards' names: Send's, Swap's and
 /// Receive's Private and Public.
 struct MoveGroupWord: View {
+    /// With the air under it.
+    static let height: CGFloat = 22
     private let word: String
     init(_ word: String) { self.word = word }
 
@@ -211,7 +225,9 @@ struct MoveGroupWord: View {
             .dsText(.label15)
             .foregroundStyle(DS.textSecondary)
             .padding(.leading, DS.Space.s4)
-            .padding(.bottom, DS.Space.s2)
+            // In the air the page keeps over the cards, so they start where
+            // Home's do with a word over them or none.
+            .padding(.bottom, DS.Space.s1)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
     }
