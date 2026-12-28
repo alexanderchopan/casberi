@@ -73,6 +73,8 @@ struct PageSwipeCatcher: UIViewRepresentable {
         /// A finger is driving this recognition — the touch overrides below
         /// deliver, and the scroll-event path stays quiet.
         private var touchDriven = false
+        /// Where the finger came down, in the window.
+        private(set) var down: CGPoint?
 
         /// A TRACKPAD swipe turns the page too (2026-09-06, the iPad/Mac
         /// pass). A pan recognizer accepts indirect scroll events once
@@ -107,10 +109,12 @@ struct PageSwipeCatcher: UIViewRepresentable {
         override func reset() {
             super.reset()
             touchDriven = false
+            down = nil
         }
 
         override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
             touchDriven = true
+            down = touches.first?.location(in: nil)
             super.touchesBegan(touches, with: event)
         }
 
@@ -180,7 +184,13 @@ struct PageSwipeCatcher: UIViewRepresentable {
             // sheet up left the flag true and the swipe dead on every page.
             guard host?.rootViewController?.presentedViewController == nil else { return false }
             // Clearly horizontal, or the scroll keeps it (the deck's gate).
-            let v = p.velocity(in: p.view)
+            var v = p.velocity(in: p.view)
+            // A quick flick is asked about before the pan has a speed: read
+            // how far the finger has come (`SwipeBack`).
+            if v == .zero, let down = p.down, p.numberOfTouches > 0 {
+                let now = p.location(ofTouch: 0, in: nil)
+                v = CGPoint(x: now.x - down.x, y: now.y - down.y)
+            }
             guard abs(v.x) > abs(v.y) * 1.4 else { return false }
             // Inside a nested horizontal scroller, that strip owns the pull.
             if let w = host, let hit = w.hitTest(g.location(in: w), with: nil) {

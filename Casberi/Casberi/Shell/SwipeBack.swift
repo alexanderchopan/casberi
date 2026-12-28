@@ -43,6 +43,13 @@ struct DSSwipeBack: UIViewControllerRepresentable {
 @MainActor
 private final class SwipeBackDelegate: NSObject, UIGestureRecognizerDelegate {
     static let shared = SwipeBackDelegate()
+    /// Where the finger came down, in the window.
+    private var down: CGPoint?
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        down = touch.location(in: nil)
+        return true
+    }
 
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         var responder: UIResponder? = gestureRecognizer.view
@@ -51,7 +58,7 @@ private final class SwipeBackDelegate: NSObject, UIGestureRecognizerDelegate {
                 // A swipe during a push or pop is the other freeze.
                 guard nav.viewControllers.count > 1, nav.transitionCoordinator == nil else { return false }
                 return gestureRecognizer === nav.interactivePopGestureRecognizer
-                    || Self.pullsBack(gestureRecognizer)
+                    || pullsBack(gestureRecognizer)
             }
             responder = next.next
         }
@@ -60,9 +67,16 @@ private final class SwipeBackDelegate: NSObject, UIGestureRecognizerDelegate {
 
     /// A pull across the page means back only when it is clearly rightward and
     /// no sideways scroller owns it: the pager's own gate (`PageSwipeCatcher`).
-    private static func pullsBack(_ gesture: UIGestureRecognizer) -> Bool {
+    private func pullsBack(_ gesture: UIGestureRecognizer) -> Bool {
         guard let pan = gesture as? UIPanGestureRecognizer else { return true }
-        let v = pan.velocity(in: pan.view)
+        var v = pan.velocity(in: pan.view)
+        // A quick flick is asked about on its first move, when the pan has no
+        // speed or distance to tell yet: read how far the finger has come.
+        if v == .zero, let down, pan.numberOfTouches > 0 {
+            // The finger's own place: the pan's is still where it came down.
+            let now = pan.location(ofTouch: 0, in: nil)
+            v = CGPoint(x: now.x - down.x, y: now.y - down.y)
+        }
         guard v.x > 0, v.x > abs(v.y) * 1.4 else { return false }
         var walk = pan.view?.hitTest(pan.location(in: pan.view), with: nil)
         while let view = walk {
