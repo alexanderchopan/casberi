@@ -536,15 +536,9 @@ struct AccountDetailSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, Self.textColumn)
             }
-            // ADP nudge — only meaningful while sync is ON (with sync off
-            // there's no iCloud copy to encrypt). Points the person at the
-            // one thing that upgrades their sync to true end-to-end, which
-            // is theirs to enable, not ours: Advanced Data Protection.
-            // Amended: it named what ADP ADDS without ever naming
-            // where sync stands WITHOUT it, which let "encrypted" be read as
-            // "end-to-end". The baseline goes first now — the standing rule is
-            // that an end-to-end claim requires ADP, and the honest way to
-            // keep it is to say what today is.
+            // Where the iCloud copy stands, while there is one. It says nothing
+            // of Advanced Data Protection: that covers only what an app stores
+            // in CloudKit's encrypted fields, and these are not.
             if icloudSync {
                 // The lock stands in the glyph column, the words in the
                 // rows'.
@@ -554,7 +548,7 @@ struct AccountDetailSheet: View {
                         .foregroundStyle(DS.textTertiary)
                         .frame(width: DSRoomChassis.headGlyph)
                         .accessibilityHidden(true)
-                    DSFootnote("End-to-end only with Advanced Data Protection.")
+                    DSFootnote("Not end-to-end encrypted: Apple holds the keys.")
                 }
             }
             }
@@ -898,6 +892,7 @@ struct AccountDetailSheet: View {
         // Recently Deleted's archive is the store's too.
         NoteTrash.shared.eraseAll()
         Earned.shared.forget()
+        PrivatePaid.forget()
         ThemeStore.shared.backgroundPhoto = nil
         ProfileStore.shared.avatar = nil
         ProfileStore.shared.name = nil

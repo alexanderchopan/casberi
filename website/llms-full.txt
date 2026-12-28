@@ -724,6 +724,8 @@ Casberi runs a public send on the network first (eth_simulateV1). If a node won'
 
 You can still send past a warning. The button then says Hold to send anyway.
 
+A private send to an Ethereum address checks for a sanctioned address, a lookalike and a first send, all on your device. It doesn't ask GoPlus, which would learn who you're about to pay.
+
 ### How it's signed
 
 |  |  |
@@ -1094,7 +1096,7 @@ The last rows on Home.
 
 ### iCloud sync
 
-Off until you turn it on. It puts your data in your own iCloud. It isn't end-to-end encrypted unless you use Advanced Data Protection.
+Off until you turn it on. It puts your data in your own iCloud. Apple holds the keys: it isn't end-to-end encrypted. Turning it off leaves the copy in iCloud. Delete things removes it.
 
 ### Delete your data
 
@@ -1196,7 +1198,7 @@ No server. No analytics. Your data stays on your device.
 | Stripe, when you buy tokens | Who you are, your card and your public address |
 | Bitrefill, when you buy a gift card | Your public address and what you bought |
 | Apps you link | Your device asking for your own data |
-| Apple, if iCloud sync is on | Your data is in your iCloud. Apple holds the keys unless you turn on Advanced Data Protection |
+| Apple, if iCloud sync is on | Your data is in your iCloud, and Apple holds the keys |
 | AI models | Nothing you type |
 
 To see every service and what it was asked this week, open Settings, Privacy, Who sees what.

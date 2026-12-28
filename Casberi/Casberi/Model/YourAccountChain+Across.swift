@@ -45,7 +45,10 @@ extension YourAccountChain {
     /// it buys is what Across's relayers pay, or for a swap on arrival what
     /// the receiving network's pools pay for exactly that, quoted now.
     static func crossQuote(_ net: Network, to dest: Network, sell: YourAccountOp.Token, buy: YourAccountOp.Token,
-                           amount: String, account: String, payee: String? = nil) async throws -> YourAccountSwap.Quote {
+                           amount: String, account: String, payee: String? = nil,
+                           holding page: YourAccountSwap.Quote? = nil) async throws -> YourAccountSwap.Quote {
+        // What Face ID named, which this quote may not go under.
+        let said = page.flatMap { q in q.across.map { Across.least(q.minimumBuy, $0) } }
         let arrivesAsItself = Across.asset(of: buy, on: dest)
         let asset = arrivesAsItself ?? Across.asset(of: sell, on: net) ?? .eth
         // Someone else is paid the receiving network's dollar as itself, or
@@ -78,7 +81,8 @@ extension YourAccountChain {
         }
         var swap: YourAccountSwap.Quote?
         if sell != crossing {
-            swap = try await swapQuote(net, sell: sell, buy: crossing, amount: amount, account: account)
+            // The page's own minimum crosses while the pools still pay it.
+            swap = try await swapQuote(net, sell: sell, buy: crossing, amount: amount, account: account, atLeast: page?.across?.inputAmount)
         }
         let bridged = swap?.minimumBuy ?? amount
         // A swap on arrival: its pools found for what is sent, so the fee
@@ -128,6 +132,7 @@ extension YourAccountChain {
         guard Across.acceptable(leg, now: Int(Date().timeIntervalSince1970)) else {
             throw Failure(message: String(localized: "Across's fee is too high for this amount"))
         }
+        if let said, arrivesAsItself != nil, !YourAccountOp.atMost(said, leg.outputAmount) { throw Failure(message: priceMoved) }
         // The swap there, quoted now for exactly what a relayer will pay,
         // through the route Across's fee was priced with: one quoter call a
         // hop, never every pool asked again, and the message signed is the
@@ -135,8 +140,13 @@ extension YourAccountChain {
         if arrivesAsItself == nil {
             guard let destBook, let route = arrivalRoute,
                   let out = await routeOut(dest, route, amount: fees.outputAmount),
-                  let least = YourAccountSwap.minimum(out, bps: destBook.slippageBps), YourAccountSwap.isPositive(least) else {
+                  var least = YourAccountSwap.minimum(out, bps: destBook.slippageBps), YourAccountSwap.isPositive(least) else {
                 throw Failure(message: String(localized: "No pool on \(dest.name) swaps \(landing.symbol) for \(buy.symbol)"))
+            }
+            switch said.map({ YourAccountSwap.said($0, minimum: least, quoted: out) }) {
+            case .holds?: least = said ?? least
+            case .moved?: throw Failure(message: priceMoved)
+            case .stands?, nil: break
             }
             leg.swap = Across.Arrival(route: route, buy: buy, quoted: out, minimum: least)
         }

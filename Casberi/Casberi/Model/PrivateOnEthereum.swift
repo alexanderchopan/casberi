@@ -68,22 +68,74 @@ enum PrivateOnEthereum {
     private static var openedKey: String?
     private static var keysThere: Set<String> = []
 
+    // MARK: - Which root is the account
+
+    /// "owner|root": the root whose keys the keystore was seen to hold.
+    private static let registeredKey = "privateEthereum.registeredRoot.v1"
+
+    private static var registered: String? {
+        let kept = (UserDefaults.standard.string(forKey: registeredKey) ?? "").split(separator: "|")
+        guard kept.count == 2, let owner, kept[0] == owner.lowercased() else { return nil }
+        return String(kept[1])
+    }
+
+    private static func remember(_ root: String) {
+        guard let owner, registered != root else { return }
+        UserDefaults.standard.set(owner.lowercased() + "|" + root, forKey: registeredKey)
+    }
+
+    /// The root whose account the pool knows as yours on Ethereum. Your
+    /// account registers one set of keys, so with several roots on this phone
+    /// only one can hold notes: the registered one, whichever is oldest.
+    static var account: String? {
+        PrivacyEngineWire.account(roots: PrivateRootKey.roots().map(\.id), registered: registered)
+    }
+
+    /// The same, made the first time something private is.
+    static func ensureAccount() throws -> String { try account ?? PrivateRootKey.ensure() }
+
+    /// Whether the keystore holds the open account's keys; nil for none
+    /// registered, or an answer nobody could read.
+    private static func holdsOpenKeys() async -> Bool? {
+        guard let key = openedKey, let owner, let data = PrivateMoney.viewingKeyCall(owner: owner) else { return nil }
+        if keysThere.contains(owner + key) { return true }
+        let answer = try? await PrivateRPC.call(network, "eth_call", [["to": network.keystore, "data": data], "latest"]) as? String
+        let same = PrivacyEngineWire.registered(answer, is: key)
+        if same == true { keysThere.insert(owner + key) }
+        return same
+    }
+
     /// **NO DEPOSIT UNDER KEYS THE KEYSTORE DOES NOT HOLD.** It says an
     /// account is registered, never by which root, and a new phone can make a
     /// root before iCloud Keychain brings the one that registered. A note made
-    /// under the new one could be neither sent nor taken back. Called in
-    /// `exclusive` after `open`; an answer nobody could read stops nothing.
-    static func checkKeys() async throws {
-        guard let key = openedKey, let owner, !keysThere.contains(owner + key),
-              let data = PrivateMoney.viewingKeyCall(owner: owner) else { return }
-        let answer = try? await PrivateRPC.call(network, "eth_call", [["to": network.keystore, "data": data], "latest"]) as? String
-        guard let same = PrivacyEngineWire.registered(answer, is: key) else { return }
-        guard same else {
-            privateLog("privateEthereum| registered with another root's keys | nothing deposited")
-            throw YourAccountChain.Failure(message: String(localized: "Key not here yet. It comes with iCloud Keychain"))
+    /// under the wrong one could be neither sent nor taken back. Called in
+    /// `exclusive` after `open(root)`; an answer nobody could read stops
+    /// nothing. Another root on this phone that did register is opened
+    /// instead, so the root returned is the one to deposit into.
+    static func checkKeys(_ root: String) async throws -> String {
+        guard let same = await holdsOpenKeys() else { return root }
+        if same { remember(root); return root }
+        for other in PrivateRootKey.roots().map(\.id) where other != root {
+            try await open(other, reason: nil)
+            guard await holdsOpenKeys() == true else { continue }
+            privateLog("privateEthereum| another root on this phone is registered | using it")
+            remember(other)
+            return other
         }
-        keysThere.insert(owner + key)
+        privateLog("privateEthereum| registered with another root's keys | nothing deposited")
+        throw YourAccountChain.Failure(message: String(localized: "Key not here yet. It comes with iCloud Keychain"))
     }
+
+    /// With several roots on this phone and none known to be the registered
+    /// one, says whether `root`, open now, is. Asked once a launch for each.
+    static func learn(_ root: String) async {
+        guard registered == nil, !learned.contains(root), PrivateRootKey.roots().count > 1 else { return }
+        guard let same = await holdsOpenKeys() else { return }
+        learned.insert(root)
+        if same { remember(root) }
+    }
+
+    private static var learned: Set<String> = []
 
     /// The pool's terms for a token (`Entrypoint.assets` on the share):
     /// the smallest deposit and 0xBow's vetting fee. Read 2026-10-26: ppETH
@@ -148,12 +200,12 @@ enum PrivateOnEthereum {
                         stage: @escaping @Sendable (YourAccountChain.Stage) async -> Void,
                         proving: @escaping () -> Void = {}) async throws -> Deposited {
         guard let pool = network.yieldPool(for: token), let hex = PrivateMoney.hex(budget) else { throw Failure.noPool }
-        let account = try PrivateRootKey.ensure()
+        let wanted = try ensureAccount()
         // One flow at a time through the engine (finding 8): opened, the
         // registration read and the deposit proved together.
-        let (owner, calls, d) = try await PrivacyEngine.exclusive {
-            let owner = try await open(account, reason: nil)
-            try await checkKeys()
+        let (account, owner, calls, d) = try await PrivacyEngine.exclusive {
+            let owner = try await open(wanted, reason: nil)
+            let account = try await checkKeys(wanted)
             let engine = PrivacyEngine.shared
             var calls: [(to: String, data: String, value: String)] = []
             if try await !engine.isRegistered().registered {
@@ -165,7 +217,7 @@ enum PrivateOnEthereum {
             }
             proving()
             let d = try await sized { try await engine.prepareYieldDeposit(tokenId: token, budget: hex) }
-            return (owner, calls, d)
+            return (account, owner, calls, d)
         }
         var all = calls
         // The router of the token's own pool, carrying at most the budget.
@@ -229,7 +281,7 @@ enum PrivateOnEthereum {
                      reverted: (@MainActor (_ tx: String, _ words: String) -> Void)? = nil,
                      step: (@Sendable (SendStep) async -> Void)? = nil) async throws -> String {
         guard network.yieldPool(for: token) != nil, PrivateMoney.isAddress(to), let hex = PrivateMoney.hex(amount) else { throw Failure.noPool }
-        guard let account = PrivateRootKey.currentID else { throw Failure.noRoot }
+        guard let account else { throw Failure.noRoot }
         // Told when you are away from Casberi: the relayer took
         // it, or nothing left (every throw here comes before the relay
         // answers). Only a send you asked for (`announce`): the gas a Railgun
@@ -325,7 +377,7 @@ enum PrivateOnEthereum {
         if announce {
             await Notifications.outcome(.moveFailed, id: "pools:" + tx, place: "Privacy Pools", body: words, mark: "Privacy Pools")
         }
-        if let root = PrivateRootKey.currentID { await PrivateWatch.findNotes(of: root, on: network) }
+        if let root = account { await PrivateWatch.findNotes(of: root, on: network) }
     }
 
     // MARK: - Warm before the hold (2026-11-27)
@@ -339,7 +391,7 @@ enum PrivateOnEthereum {
     static let warmFor: TimeInterval = 120
 
     static func prewarm() async {
-        guard let account = PrivateRootKey.currentID, PrivateMainnet.on else { return }
+        guard let account, PrivateMainnet.on else { return }
         if let w = warm, w.id == account, Date().timeIntervalSince(w.at) < warmFor / 2 { return }
         let t = Date()
         do {
@@ -529,7 +581,7 @@ enum PrivateOnEthereum {
     /// 0xBow's relayer and LI.FI, nothing proved. Opens the account to read
     /// (no Face ID) where nothing has since `prewarm`.
     static func quoteSwap(_ swap: PrivacyEngineWire.Swap) async throws -> PrivacyEngineWire.SwapQuote {
-        guard let account = PrivateRootKey.currentID else { throw Failure.noRoot }
+        guard let account else { throw Failure.noRoot }
         return try await PrivacyEngine.exclusive {
             try Task.checkCancellation()
             let engine = PrivacyEngine.shared
@@ -551,7 +603,7 @@ enum PrivateOnEthereum {
                      reverted: (@MainActor (_ tx: String, _ words: String) -> Void)? = nil,
                      step: (@Sendable (SendStep) async -> Void)? = nil) async throws -> (tx: String, made: PrivacyEngineWire.PreparedSwap) {
         guard network.relaySwaps != nil, swap.atLeast != nil else { throw Failure.noPool }
-        guard let account = PrivateRootKey.currentID else { throw Failure.noRoot }
+        guard let account else { throw Failure.noRoot }
         let (tx, made) = try await PrivacyEngine.exclusive {
             await step?(.opening)
             let engine = PrivacyEngine.shared
@@ -641,17 +693,17 @@ enum PrivateOnEthereum {
     static func bridgedDeposit(_ asset: YourAccountAcross.Asset = .dollar, budget: String) async throws
         -> (router: String, data: [UInt8], note: PrivateMoney.Note, figure: String) {
         guard let pool = asset == .eth ? network.yieldPool(for: PrivateMove.eth) : network.yield.first(where: { !$0.native }), let hex = PrivateMoney.hex(budget) else { throw Failure.noPool }
-        let account = try PrivateRootKey.ensure()
-        let d = try await PrivacyEngine.exclusive {
+        let wanted = try ensureAccount()
+        let (account, d) = try await PrivacyEngine.exclusive {
             let engine = PrivacyEngine.shared
             // Opened ahead (`prewarm`), it is not opened again.
-            let ready = warm.map { $0.id == account && Date().timeIntervalSince($0.at) < warmFor } ?? false
-            if !ready || !engine.running { _ = try await open(account, reason: nil) }
+            let ready = warm.map { $0.id == wanted && Date().timeIntervalSince($0.at) < warmFor } ?? false
+            if !ready || !engine.running { _ = try await open(wanted, reason: nil) }
             guard try await engine.isRegistered().registered else {
                 throw YourAccountChain.Failure(message: String(localized: "Make one private deposit on Ethereum first"))
             }
-            try await checkKeys()
-            return try await sized { try await engine.prepareBridgedYieldDeposit(tokenId: asset == .eth ? PrivateMove.eth : pool.underlying, budget: hex) }
+            let account = try await checkKeys(wanted)
+            return (account, try await sized { try await engine.prepareBridgedYieldDeposit(tokenId: asset == .eth ? PrivateMove.eth : pool.underlying, budget: hex) })
         }
         guard d.tx.to.lowercased() == pool.router.lowercased(), d.share.lowercased() == pool.share.lowercased(),
               PrivateMoney.decimal(hex: d.tx.value) == (asset == .eth ? budget : "0"), let data = SafeABI.hexBytes(d.tx.data) else { throw Failure.noPool }
@@ -697,12 +749,12 @@ enum PrivateOnEthereum {
 
     static func roundUpsRide(units: String) async throws -> Ride {
         guard let pool = network.yield.first(where: { !$0.native }), let hex = PrivateMoney.hex(units) else { throw Failure.noPool }
-        let account = try PrivateRootKey.ensure()
+        let wanted = try ensureAccount()
         // Alone through the engine (finding 8): the fresh watch or a send
         // from another root cannot open between this open and this proof.
-        let (calls, d) = try await PrivacyEngine.exclusive {
-            _ = try await open(account, reason: nil)
-            try await checkKeys()
+        let (account, calls, d) = try await PrivacyEngine.exclusive {
+            _ = try await open(wanted, reason: nil)
+            let account = try await checkKeys(wanted)
             let engine = PrivacyEngine.shared
             var calls: [(to: String, data: String, value: String)] = []
             if try await !engine.isRegistered().registered {
@@ -711,7 +763,7 @@ enum PrivateOnEthereum {
                     calls.append((tx.to, tx.data, PrivateMoney.decimal(hex: tx.value)))
                 }
             }
-            return (calls, try await engine.prepareYieldDeposit(tokenId: pool.underlying, budget: hex))
+            return (account, calls, try await engine.prepareYieldDeposit(tokenId: pool.underlying, budget: hex))
         }
         var all = calls
         guard d.tx.to.lowercased() == pool.router.lowercased(), d.share.lowercased() == pool.share.lowercased(),

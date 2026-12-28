@@ -2325,6 +2325,9 @@ harness "Contract-changes self-test" "contract changes self-test" "scripts/contr
 # A swap's quote against DeFiLlama's price (improve spec 2026-12-10 item 17):
 # warned or refused past the fees, never blocked without a price.
 harness "Swap price-check self-test" "swap price check self-test" "scripts/swap-price-check-selftest.sh" "the swap price-check self-test failed — run scripts/swap-price-check-selftest.sh"
+# The 48-hour waits (a new face, a recovery onto the same phone): counted by
+# the network's time, whole, and never forgotten with the keys.
+harness "Money-wait self-test" "money wait self-test" "scripts/money-wait-selftest.sh" "the money-wait self-test failed — run scripts/money-wait-selftest.sh"
 # A private exit matching a deposit is said (improve spec 2026-12-10 item 13).
 harness "Exit-match self-test" "exit match self-test" "scripts/exit-match-selftest.sh" "the exit-match self-test failed — run scripts/exit-match-selftest.sh"
 # A private exit to a new address of yours (ETHBEAT's exit unlinkability),

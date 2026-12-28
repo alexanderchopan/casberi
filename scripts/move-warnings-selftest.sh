@@ -154,6 +154,28 @@ grep -q 'stage == nil && !all.isEmpty && failNote == nil' "$SENTENCE" \
   || { echo "✗ a send the simulation refuses no longer dims its verb"; exit 1; }
 grep -q 'where sanctions.addresses.contains(a.lowercased())' "$SENTENCE" \
   || { echo "✗ OFAC's list is no longer matched on the phone"; exit 1; }
+# A private send warns too, from this phone alone: its recipient is never
+# named to a service moments before the money reaches it.
+PCHECK="Casberi/Casberi/Screens/MoveSendCheck.swift"
+awk '/static func onPhone/,/^    }$/' "$CHECKS" > "$TMP/onphone.txt"
+grep -q 'sanctions()' "$TMP/onphone.txt" && grep -q 'MoveWarnings.imitated(' "$TMP/onphone.txt" && grep -q '?? .firstSend' "$TMP/onphone.txt" \
+  || { echo "✗ a private send is not checked for the sanctions list, a lookalike and a first send"; exit 1; }
+! grep -qE 'report\(|creation\(|await|URL' "$TMP/onphone.txt" "$PCHECK" \
+  || { echo "✗ a private send's recipient is named to a service"; exit 1; }
+for page in MovePrivate MoveAztecPrivate MoveRailgunPrivate TacitOutSheet; do
+  f="Casberi/Casberi/Screens/$page.swift"
+  grep -q '.moveSendCheck(payee, into: $check)' "$f" && grep -q 'MoveSendWarnings(check: check)' "$f" \
+    && grep -q '.id(check.holdID)' "$f" && grep -q 'check.covers(payee)' "$f" && grep -q 'check.holdWord' "$f" \
+    || { echo "✗ $page pays an address with no warning over its hold"; exit 1; }
+done
+# Who a private send paid is kept whole: its row holds a tail, which a lookalike shares.
+PAID="Casberi/Casberi/Model/PrivatePaid.swift"
+grep -q 'out.merging(PrivatePaid.all())' "$CHECKS" && ! grep -v '^///' "$PAID" | grep -qi 'cloud\|Ubiquitous\|Log(' \
+  && grep -q 'PrivatePaid.forget()' Casberi/Casberi/Screens/AccountDetailSheet.swift \
+  || { echo "✗ who a private send paid is not known to Send, leaves this phone, or outlives Delete things"; exit 1; }
+[[ $(grep -l 'PrivatePaid.record(' Casberi/Casberi/Screens/MovePrivate.swift Casberi/Casberi/Screens/MoveAztecPrivate.swift \
+     Casberi/Casberi/Screens/MoveRailgunPrivate.swift Casberi/Casberi/Model/TacitOut.swift | wc -l) -eq 4 ]] \
+  || { echo "✗ a private place pays an address and does not remember it"; exit 1; }
 grep -q '"api.gopluslabs.io", "eth.blockscout.com", "robinhoodchain.blockscout.com", "mainnet.base.org", "base-rpc.publicnode.com"' "$REACH" \
   && awk '/service: "Move.s checks"/,/throughTor: true/' "$REACH" | grep -q 'throughTor: true' \
   || { echo "✗ Move's checks no longer go through Tor — GoPlus is asked about the address you are paying"; exit 1; }

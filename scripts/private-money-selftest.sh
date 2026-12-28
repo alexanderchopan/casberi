@@ -442,7 +442,7 @@ est=$(grep -n 'guard estimate > 0, estimate <= FreshAddress.gasBudget else' "$TM
 snd=$(grep -n 'let hash = try await FreshSigner.send(' "$TMPF" | cut -d: -f1)
 [[ -n "$est" && -n "$snd" && "$est" -lt "$snd" ]] || { echo "✗ a fresh deposit on Ethereum is signed before its gas is estimated within the budget"; exit 1; }
 grep -q 'from: entry.address, network: network, gas: FreshAddress.gasBudget,' "$TMPF" || { echo "✗ a fresh deposit on Ethereum is not sent from the fresh address at its planned gas"; exit 1; }
-grep -q 'try await PrivateOnEthereum.open(account, reason: nil)' "$TMPF" || { echo "✗ a fresh move on Ethereum asks for you (it runs in the background)"; exit 1; }
+grep -q 'try await PrivateOnEthereum.open(wanted, reason: nil)' "$TMPF" || { echo "✗ a fresh move on Ethereum asks for you (it runs in the background)"; exit 1; }
 use "$FRESHM" 'guard interactive, spendable >= cost else {' "a USDC payment's gas is paid from private ETH in the background, or beyond what it holds"
 use "$FRESHM" 'reason: String(localized: "Move \(symbol) to private"), gasQuote: quote,' "paying a USDC payment's gas from private money does not ask for you"
 use "$FRESHM" 'set(entry.id, .needsGas(amount: held), symbol: symbol)' "USDC with no gas and too little private ETH says nothing"

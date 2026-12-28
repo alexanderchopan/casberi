@@ -177,6 +177,16 @@ enum YourAccountChain {
         }.result!
     }
 
+    /// The time on Ethereum's latest block, which is what the 48-hour waits
+    /// count by; nil when no node answered. Always the app's own list, on a
+    /// circuit of its own: it names no address, and a wait that guards the
+    /// account cannot take its time from a node set on the phone.
+    static func latestBlockTime() async -> Date? {
+        await IngestSupport.$torIsolation.withValue("clock") {
+            TransferTimes.time(fromBlockResult: try? await firstNode(YourAccountOp.ethereum, "eth_getBlockByNumber", ["latest", false]))
+        }
+    }
+
     /// What a read no public node answered says: a node's load or outage in
     /// the app's words, with the step that passes it; a refusal of the call
     /// itself in the node's, which callers read.
@@ -926,8 +936,8 @@ enum YourAccountChain {
         // There the move opens 48 hours after it was first asked, time for
         // the owner to act from elsewhere. A new phone (its first key here
         // is key 0) moves at once.
-        if index > 0, case let opens = YourAccountRecovery.sameDeviceOpens(), opens > .now {
-            throw Failure(message: String(localized: "Face ID changed, so moving here opens \(opens.formatted(date: .abbreviated, time: .shortened)). Nothing moved."))
+        if index > 0, let opens = try await YourAccountRecovery.sameDeviceOpens() {
+            throw Failure(message: String(localized: "Face ID changed, so moving here opens \(MoneyWait.said(opens)). Nothing moved."))
         }
         let signer = try await recoverySigner(x: key.x, y: key.y)
         await stage(.preparing)
@@ -1264,7 +1274,8 @@ enum YourAccountChain {
     /// **WHAT DETAILS SHOWED IS WHAT IS SIGNED.** A preview of
     /// these same items, made under a minute ago on the same route, is signed
     /// as it stands — its quotes, its gas, its hash — after its simulation is
-    /// run once more; anything older is assembled and priced afresh.
+    /// run once more; anything older is assembled and priced afresh, and so is
+    /// one whose swap would return less than Face ID named.
     static func transact(_ items: [Item], reason: String, dryRun: Bool = false, coSigner: CoSigner? = nil,
                          roundUp: RoundUpBuy? = nil,
                          ride: [(to: String, data: String, value: String)] = [],
@@ -1291,7 +1302,7 @@ enum YourAccountChain {
         // , and Face ID waits for it: nothing is signed that the
         // simulation refused, and nothing waits on it that need not.
         var recheck: Task<Simulated, Never>?
-        if let kept, let held = kept.assembled {
+        if let kept, let held = kept.assembled, paysWhatWasSaid(held.assembled, items) {
             approvalCount = held.approvalCount
             // The preview's own calls, checked once more against the state now.
             recheck = Task {
@@ -1301,7 +1312,7 @@ enum YourAccountChain {
             a = held.assembled
             report("signing the preview from \(Int(Date().timeIntervalSince(kept.made)))s ago")
         } else {
-            let parts = try await assemble(items, account: account, roundUp: roundUp, report: report)
+            let parts = try await assemble(items, account: account, roundUp: roundUp, holding: items.count == 1, report: report)
             a = parts.assembled
             approvalCount = parts.approvalCount
             #if DEBUG
@@ -1471,7 +1482,10 @@ enum YourAccountChain {
     /// The calls of one transaction, simulated, with its words. Every swap
     /// is quoted afresh off the pools, for the preview as for signing, so a kept
     /// preview's quotes are never older than the preview (`Prepared.lifetime`).
-    static func assemble(_ items: [Item], account: String, roundUp: RoundUpBuy?,
+    /// `holding`: for signing one swap, whose Face ID names the least it
+    /// returns, so that least is kept or nothing is signed. Several in one
+    /// transaction are named by their count, and each keeps its new minimum.
+    static func assemble(_ items: [Item], account: String, roundUp: RoundUpBuy?, holding: Bool = false,
                          report: @escaping @Sendable (String) -> Void = { _ in }) async throws -> AssembledParts {
         guard let net = items.first?.network else {
             throw Failure(message: String(localized: "One transaction sends on one network"))
@@ -1499,7 +1513,7 @@ enum YourAccountChain {
                     throw Failure(message: String(localized: "A swap to another network goes alone"))
                 }
                 let quote = try await crossQuote(net, to: dest, sell: s.sell, buy: s.buy, amount: s.amount, account: account,
-                                                 payee: s.payee)
+                                                 payee: s.payee, holding: holding ? s.quote : nil)
                 guard let leg = quote.across, leg.payee?.lowercased() == s.payee?.lowercased() else { throw Failure(message: String(localized: "This swap could not be written")) }
                 let crossCount = leg.asset == .eth ? 1 : 2
                 guard quote.calls.count >= crossCount else { throw Failure(message: String(localized: "This swap could not be written")) }
@@ -1599,7 +1613,8 @@ enum YourAccountChain {
                 if let c = s.buy.contract { symbols[c.lowercased()] = s.buy.symbol }
                 payments.append(.init(network: net, token: s.sell, amount: s.amount, to: checked[0].to, toName: nil))
             case .swap(let s):
-                let quote = try await swapQuote(net, sell: s.sell, buy: s.buy, amount: s.amount, account: account)
+                let quote = try await swapQuote(net, sell: s.sell, buy: s.buy, amount: s.amount, account: account,
+                                                atLeast: holding ? s.quote.minimumBuy : nil)
                 guard let checked = YourAccountSwap.checked(quote, sell: s.sell, amount: s.amount, chainId: net.chainId) else {
                     throw Failure(message: String(localized: "This swap could not be written"))
                 }

@@ -375,12 +375,12 @@ final class FreshReceive {
             // Into the current root's account, owned by your account; no
             // prompt: money only goes in. One flow at a time through the
             // engine (finding 8): opened and proved together.
-            let account = try PrivateRootKey.ensure()
+            let wanted = try PrivateOnEthereum.ensureAccount()
             guard let budget = PrivateMoney.hex(plan.budget) else { throw FreshFailure.planned }
-            let d = try await PrivacyEngine.exclusive {
-                try await PrivateOnEthereum.open(account, reason: nil)
-                try await PrivateOnEthereum.checkKeys()
-                return try await PrivacyEngine.shared.prepareYieldDeposit(tokenId: PrivateMove.eth, budget: budget)
+            let (account, d) = try await PrivacyEngine.exclusive {
+                try await PrivateOnEthereum.open(wanted, reason: nil)
+                let account = try await PrivateOnEthereum.checkKeys(wanted)
+                return (account, try await PrivacyEngine.shared.prepareYieldDeposit(tokenId: PrivateMove.eth, budget: budget))
             }
             guard FreshAddress.matchesYield(to: d.tx.to, value: d.tx.value, approvals: d.approvals.count, budget: plan.budget, pool: pool) else {
                 throw FreshFailure.planned
@@ -493,12 +493,12 @@ final class FreshReceive {
             out = nil
             step = .approve
             set(entry.id, .moving(amount: held), symbol: symbol)
-            let account = try PrivateRootKey.ensure()
+            let wanted = try PrivateOnEthereum.ensureAccount()
             guard let budget = PrivateMoney.hex(held) else { throw FreshFailure.planned }
-            let d = try await PrivacyEngine.exclusive {
-                try await PrivateOnEthereum.open(account, reason: nil)
-                try await PrivateOnEthereum.checkKeys()
-                return try await PrivacyEngine.shared.prepareYieldDeposit(tokenId: pool.underlying, budget: budget)
+            let (account, d) = try await PrivacyEngine.exclusive {
+                try await PrivateOnEthereum.open(wanted, reason: nil)
+                let account = try await PrivateOnEthereum.checkKeys(wanted)
+                return (account, try await PrivacyEngine.shared.prepareYieldDeposit(tokenId: pool.underlying, budget: budget))
             }
             let most = PrivateMoney.decimal(hex: d.maxUnderlyingIn)
             guard FreshAddress.matchesYield(to: d.tx.to, value: d.tx.value, approvals: d.approvals.count, budget: held, pool: pool),

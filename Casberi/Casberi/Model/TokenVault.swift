@@ -210,7 +210,10 @@ enum TokenVault {
     /// One service-wide delete, so every current and future token, key, and
     /// mail password is covered without an enumeration to forget. Synced keys
     /// go from every device.
+    ///
+    /// Whose face this phone knew is not access, and stays (`OwnerMarks`).
     static func deleteAll() {
+        OwnerMarks.adopt()
         generation += 1
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,

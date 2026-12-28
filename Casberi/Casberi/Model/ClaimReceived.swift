@@ -45,8 +45,10 @@ final class ClaimReceived {
     private(set) var registered: Bool?
     /// What the private deposit carries (wei for ETH, USDC's units).
     private(set) var budget: String?
-    /// A USDC link: the ETH your private ETH pays toward its gas.
+    /// A USDC link: the ETH it lacks for its gas, which your private ETH pays.
     private(set) var gasShort: String?
+    /// What that takes at most, as the page says it; nil while not priced.
+    private(set) var gasPays: ClaimLink.GasPays?
     private(set) var readFailed = false
     private(set) var working: Work?
     /// What the line says while working, or why it stopped.
@@ -54,6 +56,9 @@ final class ClaimReceived {
     private(set) var done = false
 
     @ObservationIgnored private var key: [UInt8]?
+    /// Links whose gas was sent since Casberi opened: each is paid once, so
+    /// a payment still landing, or one the link's maker took, is not made again.
+    @ObservationIgnored private var gasSent: Set<String> = []
     #if DEBUG
     @ObservationIgnored private var sample = false
     #endif
@@ -79,7 +84,7 @@ final class ClaimReceived {
     /// The sheet closed: the key goes.
     func forget() {
         if var k = key { for i in k.indices { k[i] = 0 }; key = nil }
-        eth = nil; usdc = nil; nonce = nil; registered = nil; budget = nil; gasShort = nil
+        eth = nil; usdc = nil; nonce = nil; registered = nil; budget = nil; gasShort = nil; gasPays = nil
         readFailed = false; working = nil; line = nil; done = false
         #if DEBUG
         sample = false
@@ -139,10 +144,18 @@ final class ClaimReceived {
                   let gas = ClaimLink.tokenDepositGas(eth: eth, maxFee: String(fees.maxFee)) else { budget = nil; return }
             budget = usdc
             gasShort = gas.short == "0" ? nil : gas.short
+            // Priced before anything is offered; the quote names no address.
+            if let short = gasShort, let ethPool = network.yieldPool(for: PrivateMove.eth),
+               let quote = await PrivateMove.relayerFee(ethPool, network: network) {
+                gasPays = ClaimLink.gasPays(short: short, quote: quote)
+            } else {
+                gasPays = nil
+            }
         } else {
             guard let pool = network.yieldPool(for: PrivateMove.eth), let floor = await PrivateMove.minimumBudget(pool) else { budget = nil; return }
             budget = ClaimLink.depositBudget(balance: eth, maxFee: String(fees.maxFee), minimum: floor)
             gasShort = nil
+            gasPays = nil
         }
     }
 
@@ -194,30 +207,49 @@ final class ClaimReceived {
             // Read again: gas an earlier try paid may have landed since.
             if dollars { self.eth = try await ClaimLinks.read(opened.address, on: 1).balance }
             // A USDC link's gas: what its own ETH lacks comes from your
-            // private ETH, relayed (nothing names you), before anything else.
-            if dollars, let eth = self.eth, let gas = ClaimLink.tokenDepositGas(eth: eth, maxFee: String(fees.maxFee)), gas.short != "0",
-               let pay = FreshAddress.gasToPay(ethHeld: eth, maxFee: String(fees.maxFee)) {
-                line = String(localized: "Paying its gas…")
-                guard let ethPool = network.yieldPool(for: PrivateMove.eth),
-                      let quote = await PrivateMove.relayerFee(ethPool, network: network) else {
-                    throw YourAccountChain.Failure(message: String(localized: "0xBow's relayer did not answer"))
+            // private ETH, relayed (nothing names you), before anything else,
+            // and never more than the page said.
+            if dollars, let eth = self.eth, let gas = ClaimLink.tokenDepositGas(eth: eth, maxFee: String(fees.maxFee)), gas.short != "0" {
+                let link = opened.address.lowercased()
+                guard !gasSent.contains(link) else {
+                    throw YourAccountChain.Failure(message: String(localized: "Its gas was already sent. Try again in a minute"))
                 }
-                let tx = try await PrivateOnEthereum.send(token: PrivateMove.eth, amount: pay, to: opened.address,
-                                                          reason: String(localized: "Claim into your private account"), gasQuote: quote)
+                guard let shown = gasPays, let pay = ClaimLink.gasToSend(short: gas.short, shown: shown) else {
+                    let before = gasPays
+                    await plan()
+                    throw YourAccountChain.Failure(message: gasPays == nil ? String(localized: "0xBow's relayer did not answer")
+                        : before == nil ? String(localized: "Its gas is priced now. Claim again")
+                        : String(localized: "Gas rose. Nothing was sent. Claim again"))
+                }
+                line = String(localized: "Paying its gas…")
+                let quote = shown.quote
+                let handed = PrivateOnEthereum.Handed()
+                let tx: String
+                do {
+                    tx = try await PrivateOnEthereum.send(token: PrivateMove.eth, amount: pay, to: opened.address,
+                                                          reason: String(localized: "Claim into your private account"), gasQuote: quote,
+                                                          reverted: { [weak self] _, _ in self?.gasSent.remove(link) }) { s in
+                        if case .sending = s { await handed.mark() }
+                    }
+                } catch {
+                    if !PrivateOnEthereum.nothingWent(error, handed: await handed.value) { gasSent.insert(link) }
+                    throw error
+                }
+                gasSent.insert(link)
                 privateLog("claimReceived| gas from private ETH | %@ wei | %@", pay, tx)
                 guard try await FreshSigner.landed(tx, on: network) else { throw Stop.notYet }
                 self.eth = try await ClaimLinks.read(opened.address, on: 1).balance
             }
             // Proved for your account, alone through the engine (finding 8).
             line = String(localized: "Proving…")
-            let account = try PrivateRootKey.ensure()
-            let d = try await PrivacyEngine.exclusive {
-                try await PrivateOnEthereum.open(account, reason: nil)
+            let wanted = try PrivateOnEthereum.ensureAccount()
+            let (account, d) = try await PrivacyEngine.exclusive {
+                try await PrivateOnEthereum.open(wanted, reason: nil)
                 guard try await PrivacyEngine.shared.isRegistered().registered else {
                     throw YourAccountChain.Failure(message: String(localized: "Make one private deposit on Ethereum first"))
                 }
-                try await PrivateOnEthereum.checkKeys()
-                return try await PrivacyEngine.shared.prepareYieldDeposit(tokenId: pool.underlying, budget: hexBudget)
+                let account = try await PrivateOnEthereum.checkKeys(wanted)
+                return (account, try await PrivacyEngine.shared.prepareYieldDeposit(tokenId: pool.underlying, budget: hexBudget))
             }
             let most = PrivateMoney.decimal(hex: d.maxUnderlyingIn)
             guard FreshAddress.matchesYield(to: d.tx.to, value: d.tx.value, approvals: d.approvals.count, budget: budget, pool: pool) else {
@@ -287,6 +319,7 @@ final class ClaimReceived {
         registered = kind != "setup"
         budget = kind == "usdc" ? usdc : "8750000000000000"
         gasShort = kind == "usdc" ? "1030000000000000" : nil
+        gasPays = gasShort.flatMap { ClaimLink.gasPays(short: $0, quote: "270000000000000") }
     }
     #endif
 }

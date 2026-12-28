@@ -568,6 +568,13 @@ var toSomeone = depositLogData
 toSomeone.replaceSubrange((7 * 32)..<(8 * 32), with: YourAccount.w(strangerAddress))
 check(X.chainCrossing(X.deposited([depositLog(recipientData: toSomeone)], origin: 8453, account: account)!, tx: "0xA", wallet: account,
                       at: sentAt) == nil, "a deposit paying someone else is read as the account's crossing")
+// What Face ID names: the page's figure less a quarter of the fee, a tenth of a percent at least.
+do {
+    func leg(_ out: String) -> X.Leg { X.Leg(asset: .eth, from: 8453, to: 1, toName: "Ethereum", inputAmount: "1000000", outputAmount: out, seconds: 7, fillDeadline: 0) }
+    check(leg("999900").feePips == 100 && X.least("999900", leg("999900")) == "998900", "a small fee leaves no room for it to move")
+    check(leg("960000").feePips == 40_000 && X.least("960000", leg("960000")) == "950400", "a quarter of a 4% fee is not 1%")
+    check(YourAccountOp.atMost(X.least("960000", leg("960000")), "960000"), "it names more than the page did")
+}
 exit(bad == 0 ? 0 : 1)
 SWIFT
 
@@ -592,6 +599,10 @@ wire "Casberi/Casberi/Model/YourAccountChain+Across.swift" 'let fees = try await
   "Across's fee for a swap on arrival is asked without its message"
 wire "Casberi/Casberi/Model/YourAccountChain+Across.swift" 'let out = await routeOut(dest, route, amount: fees.outputAmount),' \
   "the swap on arrival is not quoted on the receiving network for exactly what a relayer pays"
+wire "Casberi/Casberi/Model/YourAccountChain+Across.swift" 'if let said, arrivesAsItself != nil, !YourAccountOp.atMost(said, leg.outputAmount) { throw Failure(message: priceMoved) }' \
+  "a crossing pays less than Face ID named"
+wire "Casberi/Casberi/Model/YourAccountChain+Across.swift" 'case .moved?: throw Failure(message: priceMoved)' \
+  "a swap on arrival returns less than Face ID named"
 # Both swaps' prices are said, the worse of the two: neither was.
 wire "Casberi/Casberi/Model/YourAccountChain+Across.swift" 'var impact = swap?.impact, offMarket = swap?.offMarket' \
   "a crossing drops the price warnings of the swap before it"
@@ -661,6 +672,8 @@ PY
 
 echo ""
 echo "Mutations — each is a crossing that looks normal:"
+mutate "a crossing names a figure its fee will miss" \
+  'bps: max(10, (leg.feePips + 399) / 400)) ?? minimum' 'bps: (leg.feePips + 399) / 400) ?? minimum'
 mutate "a SpokePool address typo'd" \
   '8453: "0x09aea4b2242abc8bb4bb78d537a67a245a7bec64",' '8453: "0x09aea4b2242abc8bb4bb78d537a67a245a7bec65",'
 mutate "the check stops reading the depositor" \

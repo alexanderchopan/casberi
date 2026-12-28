@@ -282,6 +282,45 @@ extension YourAccountChain {
         return quote
     }
 
+    /// The pools had a price, and it is no longer the one approved.
+    static var priceMoved: String { String(localized: "The price moved. Try again") }
+
+    /// `swapQuote`, returning at least `said`: what Face ID named. Nil holds
+    /// it to nothing, as for a preview, which names its own.
+    static func swapQuote(_ net: Network, sell: YourAccountOp.Token, buy: YourAccountOp.Token, amount: String, account: String,
+                          atLeast said: String?) async throws -> YourAccountSwap.Quote {
+        let quote = try await swapQuote(net, sell: sell, buy: buy, amount: amount, account: account)
+        guard let said else { return quote }
+        switch YourAccountSwap.said(said, minimum: quote.minimumBuy, quoted: quote.buyAmount) {
+        case .stands: return quote
+        case .moved: throw Failure(message: priceMoved)
+        case .holds:
+            guard let route = quote.route, let book = YourAccountSwap.book(net.chainId),
+                  let calls = YourAccountSwap.calls(route, in: book, sellsETH: sell.contract == nil, buysETH: buy.contract == nil,
+                                                    amount: amount, minimum: said, account: account,
+                                                    deadline: Int(Date().timeIntervalSince1970) + YourAccountSwap.deadlineSeconds) else {
+                throw Failure(message: priceMoved)
+            }
+            var held = YourAccountSwap.Quote(sellAmount: amount, buyAmount: quote.buyAmount, minimumBuy: said, route: route, calls: calls)
+            held.impact = quote.impact
+            held.offMarket = quote.offMarket
+            return held
+        }
+    }
+
+    /// The least a swap's Face ID names: its quote's minimum, or for a
+    /// crossing what Across's fee may still leave of it.
+    static func saidLeast(_ swap: Swap) -> String {
+        swap.quote.across.map { YourAccountAcross.least(swap.quote.minimumBuy, $0) } ?? swap.quote.minimumBuy
+    }
+
+    /// Whether `a` pays what Face ID named for the one swap it is.
+    static func paysWhatWasSaid(_ a: Assembled, _ items: [Item]) -> Bool {
+        guard items.count == 1, case .swap(let s)? = items.first else { return true }
+        guard let least = s.crosses ? a.crossing?.outputUnits : a.steps.lazy.compactMap(\.swap).first?.minimum else { return false }
+        return YourAccountOp.atMost(saidLeast(s), least)
+    }
+
     /// DeFiLlama's price for both tokens (WETH for ETH), each only at its
     /// confidence floor or above; nil for a side it does not price.
     static func marketPrices(_ net: Network, _ sell: String, _ buy: String) async -> (sell: Double?, buy: Double?) {

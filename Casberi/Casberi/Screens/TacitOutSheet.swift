@@ -18,6 +18,8 @@ struct TacitOutSheet: View {
     var elseTo: String? = nil
     /// The name `elseTo` was found by.
     var elseName: String? = nil
+    /// Pays another address in its place: the one a lookalike imitated.
+    var payInstead: ((String) -> Void)? = nil
     /// The least that can be finished once it lands, in TAC (a Starfish box).
     var atLeast: Double? = nil
     /// The amount Again fills in.
@@ -42,6 +44,9 @@ struct TacitOutSheet: View {
     }
     /// A send under way keeps who it pays, however the page was opened again.
     private var paying: String? { sending ? out.elseTo : elseTo }
+    /// What stands against `elseTo`; a Starfish box is your own.
+    @State private var check = MoveSendCheck()
+    private var payee: String? { elseName == "Starfish" ? nil : elseTo }
     private var held: Double { account.reading?.privateTAC ?? 0 }
     /// What can go: held, and no more than the quote's most once read.
     private var most: Double {
@@ -96,6 +101,7 @@ struct TacitOutSheet: View {
             }
         }, word: { foot })
         .animation(DS.Motion.standard, value: open)
+        .moveSendCheck(payee, into: $check)
         .dsNameAlert("Save this Tacit address", isPresented: Binding(holding: $saving), text: $savingName,
                      message: Text(verbatim: saving.map { AddressTail.short($0) } ?? ""),
                      save: {
@@ -287,6 +293,7 @@ struct TacitOutSheet: View {
     /// private send's facts (`MoveDeckFacts`).
     @ViewBuilder private var receipt: some View {
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
+            if !check.findings.isEmpty { MoveSendWarnings(check: check) { payInstead?($0) } }
             // A fee not yet quoted is left out, never drawn as a dash.
             // To someone else it ends in the open, said as Privacy Pools' send says it.
             MoveDeckFacts(facts: (elseTo == nil ? [] : [
@@ -432,11 +439,13 @@ struct TacitOutSheet: View {
                 // (user, 2026-12-10): the foot says what it waits on.
                 MoveFootWord(word: whyNot ?? "", ink: DS.textSecondary)
             case .ready:
-                MoveHoldWord(word: DemoMode.isActive ? String(localized: "Not in the demo") : String(localized: "Hold to send"),
-                             enabled: canSend) {
+                MoveHoldWord(word: DemoMode.isActive ? String(localized: "Not in the demo") : check.holdWord,
+                             ink: check.holdInk(DS.moveInk), enabled: canSend && check.covers(payee)) {
                     guard let to else { return }
                     Task { await out.send(to: to) }
                 }
+                // A warning that lands mid-hold starts the hold again.
+                .id(check.holdID)
             case .done:
                 MoveFootWord(word: String(localized: "Done")) { out.finish(); leave() }
             case .failed:

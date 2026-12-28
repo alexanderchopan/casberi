@@ -230,6 +230,14 @@ enum YourAccountAcross {
         return leg.fillDeadline > now && leg.fillDeadline <= now + maxDeadlineSeconds
     }
 
+    /// What Face ID names for a crossing, and signing holds it to: the page's
+    /// figure less a quarter of Across's fee, and never less than a tenth of a
+    /// percent. The fee is asked again at signing and follows the receiving
+    /// network's gas, so the page's figure to the unit would refuse most.
+    static func least(_ minimum: String, _ leg: Leg) -> String {
+        YourAccountSwap.minimum(minimum, bps: max(10, (leg.feePips + 399) / 400)) ?? minimum
+    }
+
     // MARK: - The calls
 
     /// The handler's message for ETH: unwrap exactly `amount` of WETH, pay

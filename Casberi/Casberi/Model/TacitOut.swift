@@ -380,6 +380,7 @@ final class TacitOut {
                 return
             }
             if let i = leaving.firstIndex(where: { $0.id == ticket.id }) { leaving[i].landed = true; keepLeaving() }
+            if let elseTo { PrivatePaid.record(elseTo) }
             step = .collecting
             if await paidOut(to: to, before: before) { await finishOut(tac: Double(units) / 1e8) }
             else if elseTo != nil { waitOnLeader(to: to) }

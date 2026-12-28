@@ -963,6 +963,7 @@ final class AztecMove {
                         Self.kept = self
                         onAway()
                     }
+                    PrivatePaid.record(recipient)
                     // Out to Ethereum, its row at once too, naming
                     // what the recipient gets: the amount less Shield's 0.5%,
                     // never the gross.
@@ -1033,6 +1034,12 @@ struct MoveAztecPrivateSentence<Head: View>: View {
 
     private enum Blank { case token, recipient, amount }
     @State private var open: Blank?
+    /// What stands against the Ethereum address it pays.
+    @State private var check = MoveSendCheck()
+    private var payee: String? {
+        guard move.mode == .send, move.toEthereum, let to = move.recipient, !PrivateMove.isYours(to) else { return nil }
+        return to
+    }
     /// What this page has asked, for Back (`MoveStepTrail`).
     @State private var trail = MoveStepTrail<Blank>()
     /// $ | token on the amount (2026-11-27, user: "the amount also doesn't
@@ -1055,6 +1062,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
     var body: some View {
         // **A RECEIPT, AS EVERY VERB'S, IN AZTEC'S INK.**
         deck
+        .moveSendCheck(payee, into: $check)
         // Send opens whole: its facts and deck clip in the short sheet.
         .onAppear { chrome.moveTall = true }
         .onChange(of: open) { _, now in if now != nil { chrome.moveTall = true } }
@@ -1701,7 +1709,12 @@ struct MoveAztecPrivateSentence<Head: View>: View {
                     } else if live {
                         // **THE RECEIPT IS THE DECK'S:** nothing
                         // open, what it is and costs, as Send's Ready.
-                        MoveDeckScroll { receipt }
+                        MoveDeckScroll {
+                            VStack(alignment: .leading, spacing: 0) {
+                                MoveSendWarnings(check: check) { take($0) }
+                                receipt
+                            }
+                        }
                     } else {
                         // Reading, blocked, working, done: with no lines
                         // over it, the sentence says where it stands.
@@ -1868,14 +1881,16 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             MoveFootWord(word: String(localized: "Choose an address"), asks: true) { toggle(.recipient) }
         default:
             MoveHoldWord(word: DemoMode.isActive ? String(localized: "Not in the demo")
-                            : moment == nil ? String(localized: "Hold to send") : MakePrivateMoment.holdWord,
-                         ink: DS.aztecInk, enabled: ready, hides: moment != nil) {
+                            : moment == nil ? check.holdWord : MakePrivateMoment.holdWord,
+                         ink: check.holdInk(DS.aztecInk), enabled: ready && check.covers(payee), hides: moment != nil) {
                 open = nil
                 move.onAway = inTray ? { chrome.moveTray = false } : nil
                 // Making money private stays to its end, which is worth seeing.
                 if moment != nil { move.onAway = nil }
                 Task { await move.run() }
             }
+            // A warning that lands mid-hold starts the hold again.
+            .id(check.holdID)
         }
     }
 

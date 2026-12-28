@@ -442,9 +442,9 @@ private struct SettingsData: View {
                 SettingsLine(name: String(localized: "Delete"), ink: DS.destructiveInk) { go(.delete, SettingsAsk.delete.words) }
             }
             .settingsPlate()
-            // An end-to-end claim needs Advanced Data Protection.
+            // The fields iCloud mirrors are not CloudKit's encrypted ones.
             if icloudSync {
-                DSFootnote("End-to-end only with Advanced Data Protection.")
+                DSFootnote("Not end-to-end encrypted: Apple holds the keys.")
                     .padding(.horizontal, DSThreadBubble.padH)
             }
         }

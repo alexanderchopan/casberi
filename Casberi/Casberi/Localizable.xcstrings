@@ -108542,34 +108542,6 @@
         }
       }
     },
-    "End-to-end only with Advanced Data Protection." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "De extremo a extremo solo con Protección de datos avanzada."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "エンドツーエンドになるのは「高度なデータ保護」がオンのときだけです。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "고급 데이터 보호를 켠 경우에만 종단간 암호화됩니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "仅在开启“高级数据保护”时为端到端加密。"
-          }
-        }
-      }
-    },
     "End-to-end only with Advanced Data Protection: %@ › your name › iCloud." : {
       "localizations" : {
         "es" : {
@@ -221780,34 +221752,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "用 %1$@ %2$@ 兑换 ≈ %3$@ %4$@"
-          }
-        }
-      }
-    },
-    "Swap %@ %@ on %@ for %@ %@ on %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Cambiar %1$@ %2$@ en %3$@ por %4$@ %5$@ en %6$@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%3$@ の %1$@ %2$@ を %6$@ の %4$@ %5$@ にスワップ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%3$@의 %1$@ %2$@을(를) %6$@의 %4$@ %5$@(으)로 스왑"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "将 %3$@ 上的 %1$@ %2$@ 兑换为 %6$@ 上的 %4$@ %5$@"
           }
         }
       }
@@ -340771,6 +340715,264 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "使用此设备上已有的签名密钥"
+          }
+        }
+      }
+    },
+    "Not end-to-end encrypted: Apple holds the keys." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sin cifrado de extremo a extremo: Apple tiene las claves."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "エンドツーエンド暗号化ではありません。鍵は Apple が保持します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "종단 간 암호화가 아닙니다. 키는 Apple이 보관합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "并非端到端加密：密钥由 Apple 保管。"
+          }
+        }
+      }
+    },
+    "Face ID changed on this iPhone. Connect to the internet and try again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Face ID cambió en este iPhone. Conéctate a internet y vuelve a intentarlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この iPhone の Face ID が変更されました。インターネットに接続してもう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 iPhone의 Face ID가 변경되었습니다. 인터넷에 연결한 후 다시 시도하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此 iPhone 的面容 ID 已更改。请连接互联网后重试。"
+          }
+        }
+      }
+    },
+    "Ethereum did not answer, so nothing moved. Try again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum no respondió, así que no se movió nada. Vuelve a intentarlo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum から応答がなかったため、何も動いていません。もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum이 응답하지 않아 아무것도 옮기지 않았습니다. 다시 시도하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum 没有响应，未移动任何内容。请重试。"
+          }
+        }
+      }
+    },
+    "Up to %@ of your private ETH pays its gas." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hasta %@ de tu ETH privado paga su gas."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ガス代は、あなたの非公開 ETH から最大 %@ 支払われます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "가스비로 비공개 ETH를 최대 %@까지 냅니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gas 由你的私密 ETH 支付，最多 %@。"
+          }
+        }
+      }
+    },
+    "Its gas was already sent. Try again in a minute" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Su gas ya se envió. Vuelve a intentarlo en un minuto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ガス代は送信済みです。1分後にもう一度お試しください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "가스비는 이미 보냈습니다. 1분 후 다시 시도하세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "它的 Gas 已发送。请一分钟后重试"
+          }
+        }
+      }
+    },
+    "Its gas is priced now. Claim again" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ya se sabe el precio de su gas. Reclámalo otra vez"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ガス代が確定しました。もう一度受け取ってください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "가스비가 확인되었습니다. 다시 받아 주세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gas 价格已确定。请再次领取"
+          }
+        }
+      }
+    },
+    "Gas rose. Nothing was sent. Claim again" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El gas subió. No se envió nada. Reclámalo otra vez"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ガス代が上がりました。何も送っていません。もう一度受け取ってください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "가스비가 올랐습니다. 아무것도 보내지 않았습니다. 다시 받아 주세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gas 上涨。未发送任何内容。请再次领取"
+          }
+        }
+      }
+    },
+    "Hold to send anyway" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mantén para enviar de todos modos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "それでも長押しで送金"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "그래도 길게 눌러 보내기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "仍要按住发送"
+          }
+        }
+      }
+    },
+    "Swap %@ %@ on %@ for at least %@ %@ on %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Swap %1$@ %2$@ on %3$@ for at least %4$@ %5$@ on %6$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cambiar %1$@ %2$@ en %3$@ por al menos %4$@ %5$@ en %6$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%3$@ の %1$@ %2$@ を %6$@ の %4$@ %5$@ 以上にスワップ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%3$@의 %1$@ %2$@을(를) %6$@의 최소 %4$@ %5$@(으)로 스왑"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "将 %3$@ 上的 %1$@ %2$@ 兑换为 %6$@ 上的至少 %4$@ %5$@"
           }
         }
       }

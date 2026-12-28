@@ -738,7 +738,7 @@ grep -q 'guard verb == .send, paysZkMoney, items.isEmpty, network != Op.ethereum
 grep -q 'guard let q = tagSwap, q.sellAmount == units, q.across?.payee?.lowercased() == r.address.lowercased() else { return nil }' "$SEND" \
   && grep -q 'to: Op.ethereum, payee: r.address, payeeName: r.name))' "$SEND" \
   || { echo "✗ a crossing quoted for one address is signed for another, or the line does not name the tag as the payee"; exit 1; }
-grep -q 'payee: s.payee)' Casberi/Casberi/Model/YourAccountChain.swift \
+grep -q '^ *payee: s\.payee, holding: holding' Casberi/Casberi/Model/YourAccountChain.swift \
   && grep -q 'guard let leg = quote.across, leg.payee?.lowercased() == s.payee?.lowercased() else {' Casberi/Casberi/Model/YourAccountChain.swift \
   || { echo "✗ at signing the crossing is quoted again without its payee, so the tag's money would arrive at your own account"; exit 1; }
 grep -q 'if payee != nil, arrivesAsItself != .dollar {' "Casberi/Casberi/Model/YourAccountChain+Across.swift" \

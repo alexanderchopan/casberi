@@ -902,6 +902,7 @@ final class RailgunMove {
                 let hash = try await RailgunPocket.sendFromFresh(token: picked.contract, amount: picked.units, to: recipient ?? "",
                                                           unlocked: { [weak self] in self?.started(Self.sendFreshPlan, away: true) }) { _ in }
                 try await Self.mined(hash)
+                if let recipient { PrivatePaid.record(recipient) }
                 // What the one-time sender did not spend goes back.
                 Task { await RailgunPocket.sweepLeftovers() }
                 finishSteps()
@@ -912,6 +913,7 @@ final class RailgunMove {
                 let hash = try await RailgunPocket.send(q, unlocked: { [weak self] in self?.started(.send(.ethereum), away: true) })
                 quote = nil
                 try await Self.mined(hash)
+                if let recipient { PrivatePaid.record(recipient) }
                 finishSteps()
                 stage = .done(sentWords)
             case .swap where viaFresh:
@@ -1190,6 +1192,12 @@ struct MoveRailgunSentence<Head: View>: View {
     /// amount on Move's keys, or the note.
     private enum Blank { case token, buy, amount, note, recipient }
     @State private var open: Blank?
+    /// What stands against the Ethereum address it pays.
+    @State private var check = MoveSendCheck()
+    private var payee: String? {
+        guard move.toSomeoneElse, let to = move.recipient, !PrivateMove.isYours(to) else { return nil }
+        return to
+    }
     /// What this page has asked, for Back (`MoveStepTrail`).
     @State private var trail = MoveStepTrail<Blank>()
     /// The next person's 0zk, as typed (Add another).
@@ -1219,6 +1227,7 @@ struct MoveRailgunSentence<Head: View>: View {
     var body: some View {
         // **A RECEIPT, AS EVERY VERB'S.**
         deck
+        .moveSendCheck(payee, into: $check)
         // **SAVE WHO YOU PAY (as Aztec's):** one field, the
         // address under it; the book files it as Railgun's.
         .alert("Save this Railgun address", isPresented: Binding(get: { saving != nil }, set: { if !$0 { saving = nil } })) {
@@ -1861,6 +1870,11 @@ struct MoveRailgunSentence<Head: View>: View {
                             VStack(alignment: .leading, spacing: DS.Space.s2) {
                                 if move.stage == .quoting { costLine.frame(maxWidth: .infinity, alignment: .leading) }
                                 if !lineInDeck { line }
+                                MoveSendWarnings(check: check) { known in
+                                    withAnimation(DS.Motion.standard) { move.recipient = known }
+                                    DSHaptic.selection()
+                                    move.amountChanged()
+                                }
                                 receipt
                             }
                         }
@@ -2100,14 +2114,16 @@ struct MoveRailgunSentence<Head: View>: View {
         default:
             MoveHoldWord(word: DemoMode.isActive ? String(localized: "Not in the demo")
                             : move.mode == .swap ? String(localized: "Hold to swap")
-                            : moment == nil ? String(localized: "Hold to send") : MakePrivateMoment.holdWord,
-                         enabled: ready, hides: moment != nil) {
+                            : moment == nil ? check.holdWord : MakePrivateMoment.holdWord,
+                         ink: check.holdInk(DS.moveInk), enabled: ready && check.covers(payee), hides: moment != nil) {
                 open = nil
                 move.onAway = inTray ? { chrome.moveTray = false } : nil
                 // Making money private stays to its end, which is worth seeing.
                 if moment != nil { move.onAway = nil; waitingBefore = waitingNow }
                 Task { await move.run() }
             }
+            // A warning that lands mid-hold starts the hold again.
+            .id(check.holdID)
         }
     }
 

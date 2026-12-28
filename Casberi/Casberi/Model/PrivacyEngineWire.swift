@@ -371,6 +371,14 @@ enum PrivacyEngineWire {
         return answer == mine.lowercased()
     }
 
+    /// Which of the private roots on this phone (oldest first) holds the pool's
+    /// account on Ethereum: the one whose keys the keystore was seen to hold,
+    /// while it is still here, else the oldest. A root made on a new phone may
+    /// be the one that registered, and an older one arrive after it.
+    static func account(roots: [String], registered: String?) -> String? {
+        registered.flatMap { roots.contains($0) ? $0 : nil } ?? roots.first
+    }
+
     /// **WHAT ETHEREUM DID WITH A RELAYED SEND (0xBow, website-v2 #125).**
     /// An `eth_getTransactionReceipt` answer: true it went, false it was
     /// mined and reverted (nothing spent), nil not mined yet or unreadable.

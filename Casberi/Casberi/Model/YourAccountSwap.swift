@@ -711,6 +711,28 @@ enum YourAccountSwap {
         return divided(times(quoted, 10_000 - bps), by: 10_000)
     }
 
+    /// **THE LEAST FACE ID NAMED IS THE LEAST THAT COMES BACK.** Signing asks
+    /// the pools again, and their new minimum may be under the one approved.
+    enum Said: Equatable {
+        /// The new minimum is no lower: signed as quoted.
+        case stands
+        /// The pools still pay what was named: signed with that as the minimum.
+        case holds
+        /// They no longer do: nothing is signed.
+        case moved
+    }
+
+    /// What is left between the pools' price and the minimum, in hundredths
+    /// of a percent, before `holds`: less, and a swap that lands a block later
+    /// fails and costs its fee.
+    static let heldRoomBps = 10
+
+    static func said(_ least: String, minimum new: String, quoted: String) -> Said {
+        if Op.atMost(least, new) { return .stands }
+        guard let room = minimum(quoted, bps: heldRoomBps), Op.atMost(least, room) else { return .moved }
+        return .holds
+    }
+
     private static func times(_ a: String, _ n: Int) -> String {
         var out: [Character] = []
         var carry = 0

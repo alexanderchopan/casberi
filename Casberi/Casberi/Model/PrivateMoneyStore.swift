@@ -494,12 +494,17 @@ final class PrivateMoneyStore {
             .compactMap { Decimal(string: $0.amount) }.max().map(PrivateMoney.plain) ?? "0"
     }
 
+    /// The root a send on `chainId` opens.
+    private func current(on chainId: Int) -> String? {
+        chainId == PrivacyNetwork.ethereum.chainId ? PrivateOnEthereum.account : PrivateRootKey.currentID
+    }
+
     /// What each approved note of the token is worth, in the token, in the
     /// account a send opens (the current root's, else every one's): Max's
     /// one-note-per-send fallback counts them (`PrivateMove.maxParts`).
     func noteWorths(chainId: Int, symbol: String) -> [Decimal] {
         let mine = notes.filter { $0.status == .approved && $0.chainId == chainId && $0.symbol == symbol }
-        let current = PrivateRootKey.currentID
+        let current = current(on: chainId)
         let ours = mine.contains { $0.root == current } ? mine.filter { $0.root == current } : mine
         return ours.compactMap { Decimal(string: PrivateMoney.worth($0, rates: rates).amount) }
     }
@@ -511,7 +516,7 @@ final class PrivateMoneyStore {
     /// `quote-note-counts.ts`).
     func maxSpend(chainId: Int, symbol: String, limit: Int) -> (worths: [Decimal], inputs: Int, outputs: Int) {
         let mine = notes.filter { $0.status == .approved && $0.chainId == chainId && $0.symbol == symbol }
-        let current = PrivateRootKey.currentID
+        let current = current(on: chainId)
         let ours = mine.contains { $0.root == current } ? mine.filter { $0.root == current } : mine
         let ranked = ours.compactMap { n in Decimal(string: PrivateMoney.worth(n, rates: rates).amount).map { (n, $0) } }
             .filter { $0.1 > 0 }.sorted { $0.1 > $1.1 }.prefix(limit)
@@ -527,7 +532,7 @@ final class PrivateMoneyStore {
         // prices them since 2026-11-20).
         let held = PrivateMoney.spendableByAccount(notes, chainId: chainId, symbol: symbol, rates: rates)
             .filter { (Decimal(string: $0.amount) ?? 0) >= need }.map(\.root)
-        let current = PrivateRootKey.currentID
+        let current = current(on: chainId)
         if let current, held.contains(current) { return current }
         return held.first.map { $0 ?? PrivateRoot.legacy }
     }

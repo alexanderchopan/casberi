@@ -155,6 +155,13 @@ check(C.tokenDepositGas(eth: "180000000000000", maxFee: "1000000000").map { $0.n
       "a USDC link's deposit gas, and what its own ETH lacks")
 check(C.tokenDepositGas(eth: "2000000000000000", maxFee: "1000000000")?.short == "0", "enough ETH beside it: nothing short")
 
+// What a claim may take from your private ETH is said first, and held to.
+let pays = C.gasPays(short: "1000", quote: "400")
+check(pays == C.GasPays(pay: "1500", quote: "400", most: "2300"), "half again for the link, and twice the relayer's quote at most")
+check(C.gasPays(short: "3", quote: "1")?.pay == "5" && C.gasPays(short: "0", quote: "1") == nil && C.gasPays(short: "5", quote: "0") == nil, "rounded up in wei; nothing short or unpriced names nothing")
+check(C.gasToSend(short: "800", shown: pays!) == "1200" && C.gasToSend(short: "1400", shown: pays!) == "1500", "never more than was shown")
+check(C.gasToSend(short: "1500", shown: pays!) == "1500" && C.gasToSend(short: "1501", shown: pays!) == nil, "past what was shown, nothing is sent")
+
 if failures > 0 { print("\(failures) assertion(s) failed"); exit(1) }
 print("  ok   the link reads back, a claim is the key moving, the arithmetic leaves the gas, a USDC link carries its own")
 print("  ok   a link someone gave you: yours never offers a claim, Base never deposits, the deposit leaves its gas")
@@ -193,6 +200,10 @@ mutate "gas that never came is waited for forever" 's/, now\.timeIntervalSince\(
 mutate "a link's USDC is not told"         's/if usdc != "0" \{ return \("USDC", usdc\) \}/if usdc != "0", link.token != nil { return ("USDC", usdc) }/'
 mutate "gas ahead of its USDC is the link" 's/static let gasAhead: TimeInterval = 60 \* 60/static let gasAhead: TimeInterval = 0/'
 
+mutate "a claim's gas passes what was shown"  's/NSDecimalNumber\(decimal: min\(withRoom\(s\), cap\)\)/NSDecimalNumber(decimal: withRoom(s))/'
+mutate "gas that rose is sent all the same"   's/let cap = Decimal\(string: shown\.pay\), s <= cap else/let cap = Decimal(string: shown.pay) else/'
+mutate "the relayer's cut is left out"        's/pay \+ q \* 2/pay/'
+
 # ── 2. The phone signs one thing with a link's key: the way home ───────
 grep -v '^ *///' "$STORE" | grep -c 'FreshTx.Tx(' | grep -qx 1 || fail "ClaimLinks builds a transaction other than FreshTx.Tx(linkBack:)"
 grep -q 'guard let tx = FreshTx.Tx(linkBack: account,' "$STORE" || fail "a link key's transaction is not FreshTx's way home"
@@ -221,7 +232,7 @@ grep -q '_ = try await PrivateSendAway.send(amount: gas, symbol: "ETH", to: dest
 # refused every time; an amount you typed carries none, or its fee is not held to half of it.
 AWAY="Casberi/Casberi/Model/PrivateSendAway.swift"
 grep -q 'withdraw(PrivateMove.eth, leaving, p, network: network, gasQuote: gasQuote, feeShown: feeShown) {' "$AWAY" && grep -q 'gasQuote: PrivateMoney.plain(fee)) { $0.gasHandedAt = at }' "$AWAY" \
-  && grep -q 'reason: String(localized: "Claim into your private account"), gasQuote: quote)' "$RECV" || fail "a link's gas is sent without its quote"
+  && grep -q 'reason: String(localized: "Claim into your private account"), gasQuote: ' "$RECV" || fail "a link's gas is sent without its quote"
 grep -q 'withdraw(FreshTx.homeUSDC, leaving, p, network: network, feeShown: feeShown) {' "$AWAY" && [[ $(grep -c 'gasQuote: ' "$MOVE") == 2 ]] \
   && grep -q 'PrivateSendAway.send(amount: value, symbol: symbol, to: destination, payee: to, feeShown: feeShown) {' "$MOVE" || fail "an amount you typed is sent as if it were gas"
 grep -q 'if let sent = linkGasSent { ClaimLinks.shared.gasOnly(sent) }' "$MOVE" || fail "a USDC link whose USDC failed is not kept as the ETH it holds"
@@ -254,7 +265,7 @@ grep -q 'budget: budget, pool: pool) else {' "$RECV" || fail "the prepared depos
 grep -q 'tx: hash, at: Date(), status: .waiting, root: account, share: pool.share))' "$RECV" || fail "a claim's note is not kept as yours (no Take it back if 0xBow refuses it)"
 ! grep -q 'prepareRagequit' "$RECV" || fail "a received link's key ragequits (the pool pays the owner, never the link)"
 # A USDC claim: its gas, then the approval, then the deposit.
-g=$(grep -n 'let tx = try await PrivateOnEthereum.send(token: PrivateMove.eth, amount: pay, to: opened.address,' "$RECV" | cut -d: -f1)
+g=$(grep -n 'tx = try await PrivateOnEthereum.send(token: PrivateMove.eth, amount: pay, to: opened.address,' "$RECV" | cut -d: -f1)
 a=$(grep -n 'let approval = try await send(to: approve.to' "$RECV" | cut -d: -f1)
 d=$(grep -n 'let hash = try await send(to: d.tx.to' "$RECV" | cut -d: -f1)
 [[ -n "$g" && -n "$a" && -n "$d" && "$g" -lt "$a" && "$a" -lt "$d" ]] || fail "a USDC claim's gas, approval and deposit are out of order"

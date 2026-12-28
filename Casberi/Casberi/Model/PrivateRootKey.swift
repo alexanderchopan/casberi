@@ -16,7 +16,9 @@ import Security
 /// **Never overwritten.** Each root is its own item, named by its public id
 /// (`PrivateRoot.id`), so a root made on a new phone before iCloud Keychain
 /// has brought the old one cannot replace it: both are read, each account's
-/// notes are found, and the OLDEST root is the one new money goes to.
+/// notes are found, and the OLDEST root is the one new money goes to. Except
+/// in Privacy Pools on Ethereum, where your account registers one root's keys
+/// for good: there it is that one (`PrivateOnEthereum.account`).
 ///
 /// **What asks for you.** Reading the root asks nothing: the app reads it
 /// to find your notes and to move what a fresh address was paid INTO your

@@ -339,4 +339,36 @@ enum ClaimLink {
         let short = max(need - held, 0)
         return (NSDecimalNumber(decimal: need).stringValue, NSDecimalNumber(decimal: short).stringValue)
     }
+
+    /// **WHAT A CLAIM MAY TAKE FROM YOUR PRIVATE ETH, SAID BEFORE IT DOES.**
+    /// Whoever made a link still holds its key, so ETH sent to it is theirs
+    /// too until the claim spends it. `pay` goes to the link and `most` is
+    /// that and all the relayer may take for it (`RelayFeeRule.holdsGas`:
+    /// twice its quote): what the page names, and no claim passes. Wei.
+    struct GasPays: Equatable {
+        let pay: String
+        let quote: String
+        let most: String
+    }
+
+    /// The shortfall and half again, since a fee can rise before it lands.
+    private static func withRoom(_ short: Decimal) -> Decimal {
+        var room = short * 3 / 2, up = Decimal()
+        NSDecimalRound(&up, &room, 0, .up)
+        return up
+    }
+
+    static func gasPays(short: String, quote: String) -> GasPays? {
+        guard let s = Decimal(string: short), s > 0, let q = Decimal(string: quote), q > 0 else { return nil }
+        let pay = withRoom(s)
+        return GasPays(pay: NSDecimalNumber(decimal: pay).stringValue, quote: quote,
+                       most: NSDecimalNumber(decimal: pay + q * 2).stringValue)
+    }
+
+    /// What the claim sends the link now, never more than `shown`; nil when
+    /// that no longer covers what it is short of.
+    static func gasToSend(short: String, shown: GasPays) -> String? {
+        guard let s = Decimal(string: short), s > 0, let cap = Decimal(string: shown.pay), s <= cap else { return nil }
+        return NSDecimalNumber(decimal: min(withRoom(s), cap)).stringValue
+    }
 }

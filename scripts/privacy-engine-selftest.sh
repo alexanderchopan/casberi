@@ -102,9 +102,13 @@ use "$BUNDLE" "prepareYieldDeposit" "the shipped bundle cannot deposit into a yi
 # No deposit under keys the keystore does not hold: it could be neither sent
 # nor taken back. Every way in asks, after the account opens.
 ONETH="Casberi/Casberi/Model/PrivateOnEthereum.swift"
-[[ $(grep -c 'try await checkKeys()' "$ONETH") -eq 3 && $(grep -c 'try await PrivateOnEthereum.checkKeys()' Casberi/Casberi/Model/FreshReceive.swift) -eq 2 ]] \
+[[ $(grep -c 'try await checkKeys(wanted)' "$ONETH") -eq 3 && $(grep -c 'try await PrivateOnEthereum.checkKeys(wanted)' Casberi/Casberi/Model/FreshReceive.swift) -eq 2 ]] \
     || { echo "✗ a deposit is made without asking whose keys are registered"; exit 1; }
-use "$ONETH" 'guard let same = PrivacyEngineWire.registered(answer, is: key) else { return }' "the registered keys are not compared with the open account's"
+use "$ONETH" 'let same = PrivacyEngineWire.registered(answer, is: key)' "the registered keys are not compared with the open account's"
+# The pool's account is the root whose keys are registered, never an older one
+# that iCloud Keychain brought later.
+use "$ONETH" 'PrivacyEngineWire.account(roots:' "the pool's account is no longer the registered one"
+[[ $(grep -c 'PrivateRootKey\.currentID\|PrivateRootKey\.ensure' "$ONETH") -eq 1 ]] || { echo "✗ Ethereum's pool reads the oldest root past the registered one"; exit 1; }
 # Balance to balance on a yield pool: the transfer moves SHARES,
 # sized from the token's amount at today's rate, to the recipient the
 # keystore names — never secrets the app would have to deliver.
@@ -255,6 +259,9 @@ typealias W = PrivacyEngineWire
 
 // The wire.
 let good = #"{"ok":true,"value":{"registered":true,"ms":12}}"#
+check(W.account(roots: ["old", "new"], registered: "new") == "new", "an older root that arrived later took the registered one's place")
+check(W.account(roots: ["old", "new"], registered: nil) == "old" && W.account(roots: ["old"], registered: "gone") == "old", "with none seen registered, the account is not the oldest here")
+check(W.account(roots: [], registered: "new") == nil, "a root that is not on this phone holds the account")
 check((try? W.decode(W.Registered.self, from: good)) == W.Registered(registered: true, ms: 12), "an ok envelope decodes to its value")
 do { _ = try W.decode(W.Registered.self, from: #"{"ok":false,"error":{"name":"NotTestnet","message":"chain 1"}}"#); check(false, "an error envelope threw") }
 catch let f as W.Failure { check(f == W.Failure(name: "NotTestnet", message: "chain 1"), "an error envelope throws the engine's error") }
@@ -431,6 +438,8 @@ mutate "any chain opens" "$WIRE" 's/guard Self\.served\.contains\(chainId\) else
 mutate "Ethereum proves with the dev keys" "$ART" 's/case PrivacyNetwork\.ethereum\.chainId: ceremonyPins/case PrivacyNetwork.ethereum.chainId: sepoliaPins/'
 mutate "Ethereum's first block is the pool's" "$WIRE" 's/fromBlock: 25_884_231,/fromBlock: 25_884_277,/'
 mutate "a USDC deposit goes to ppETH's router" "$WIRE" 's/router: "0xe76E793d776c1e207aD7a7fa7C57d27420d85110"/router: "0x77613D670BB9fD48A9898D0eac8ebf21B566F960"/'
+mutate "an older root takes the account" "$WIRE" 's/registered\.flatMap \{ roots\.contains\(\$0\) \? \$0 : nil \} \?\? roots\.first/roots.first/'
+mutate "a root not here holds the account" "$WIRE" 's/registered\.flatMap \{ roots\.contains\(\$0\) \? \$0 : nil \} \?\? roots\.first/registered ?? roots.first/'
 mutate "MEV Blocker's busy answer is an answer" "$WIRE" 's/\|temporarily unavailable"#/"#/'
 mutate "a file is kept without its hash" "$ART" 's/return sha256Hex\(data\) == file\.sha256\.lowercased\(\)/return true/'
 mutate "a longer path names a file" "$ART" 's/guard parts\.count == 3, /guard parts.count >= 3, /'
@@ -440,4 +449,4 @@ perl -0pi -e 's/static var served: Set<Int> \{ PrivateMainnet\.on \? testnets\.u
 cmp -s "$TMP/off.swift" "$TMP/offmut.swift" && { echo "✗ mutation did not apply: the kill switch is ignored"; exit 1; }
 if compile_and_run "$TMP/offmut.swift" "$ART" >/dev/null 2>&1; then echo "✗ SURVIVED  the kill switch is ignored"; exit 1; fi
 echo "  ok   catches  the kill switch is ignored"
-echo "  ok   11 mutations"
+echo "  ok   13 mutations"

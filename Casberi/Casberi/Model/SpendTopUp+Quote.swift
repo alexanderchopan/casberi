@@ -47,7 +47,7 @@ extension SpendTopUp {
             sell = more
             q = try await quote(sell)
             guard covers(minimum: q.minimumBuy, cost: cost) else {
-                throw Chain.Failure(message: String(localized: "The price moved. Try again"))
+                throw Chain.Failure(message: Chain.priceMoved)
             }
         }
         guard Op.atMost(sell, held.units) else {

@@ -1205,8 +1205,14 @@ enum MoveRecovery {
     /// The failures, worded per network; empty when every one moved.
     static func move(_ networks: [YourAccountOp.Network], to index: Int) async -> [String] {
         // The same-phone wait, said once rather than per network.
-        if index > 0, case let opens = YourAccountRecovery.sameDeviceOpens(), opens > .now {
-            return [String(localized: "Face ID changed on this iPhone, so moving your account here opens \(opens.formatted(date: .abbreviated, time: .shortened)). Nothing was moved.")]
+        if index > 0 {
+            do {
+                if let opens = try await YourAccountRecovery.sameDeviceOpens() {
+                    return [String(localized: "Face ID changed on this iPhone, so moving your account here opens \(MoneyWait.said(opens)). Nothing was moved.")]
+                }
+            } catch {
+                return [(error as? YourAccountChain.Failure)?.message ?? String(localized: "Ethereum did not answer, so nothing moved. Try again.")]
+            }
         }
         var failed: [String] = []
         for net in networks {

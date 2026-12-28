@@ -306,6 +306,7 @@ enum PrivateWatch {
                     #endif
                 } else {
                     try await PrivateOnEthereum.open(root, reason: nil)
+                    await PrivateOnEthereum.learn(root)
                 }
                 let found = try await PrivacyEngine.shared.discover()
                 // What each yield share has earned, 0xBow's figure over the

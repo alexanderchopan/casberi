@@ -16,6 +16,12 @@ struct MoveLookalikePair: View {
     let knownWords: String
     let sendKnown: () -> Void
 
+    static func words(name: String?, paid: Date?) -> String {
+        name.map { String(localized: "\($0), in your contacts") }
+            ?? paid.map { String(localized: "You paid it on \($0.formatted(.dateTime.month(.abbreviated).day()))") }
+            ?? String(localized: "Yours")
+    }
+
     var body: some View {
         let a = EIP55.checksum(pasted)
         let b = EIP55.checksum(known)

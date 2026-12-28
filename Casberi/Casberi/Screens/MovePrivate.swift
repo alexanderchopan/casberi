@@ -65,13 +65,25 @@ struct MovePrivateSentence<Head: View>: View {
     /// Done folds the page into Activity (`MoveDone`).
     @State private var folding = false
 
+    /// What stands against the address it pays.
+    @State private var check = MoveSendCheck()
+
     enum Blank { case amount, recipient, network, token }
+
+    /// The address this send pays, to look up: never yours, a claim link's
+    /// (made here) or a tag's (new by design).
+    private var payee: String? {
+        guard move.mode == .send, move.tag == nil, move.link == nil, let to = move.recipient,
+              PrivateMoney.isAddress(to), !PrivateMove.isYours(to) else { return nil }
+        return to
+    }
 
     private var store: PrivateMoneyStore { .shared }
 
     var body: some View {
         // **A RECEIPT, AS EVERY VERB'S.**
         deck
+        .moveSendCheck(payee, into: $check)
         // The deck opens on what is missing once read (as Earn's).
         .onChange(of: move.stage == .ready, initial: true) { _, on in
             guard on, open == nil else { return }
@@ -681,6 +693,7 @@ struct MovePrivateSentence<Head: View>: View {
             // **NOTHING THE SENTENCE SAYS:** from, to and the
             // network are its words; the receipt holds the rest.
             if move.mode == .send {
+                MoveSendWarnings(check: check) { take($0) }
                 MoveDeckFacts(facts: sendFacts)
                 if let hidden { hiddenLine(hidden) }
             } else {
@@ -1136,10 +1149,13 @@ struct MovePrivateSentence<Head: View>: View {
                 // to send that says nothing (2026-12-15).
                 MoveFootWord(word: String(localized: "Choose an amount"), asks: true) { toggle(.amount) }
             } else {
-                MoveHoldWord(word: moment == nil ? String(localized: "Hold to send") : MakePrivateMoment.holdWord, enabled: ready, hides: moment != nil) {
+                MoveHoldWord(word: moment == nil ? check.holdWord : MakePrivateMoment.holdWord, ink: check.holdInk(DS.moveInk),
+                             enabled: ready && check.covers(payee), hides: moment != nil) {
                     open = nil
                     Task { await move.run() }
                 }
+                // A warning that lands mid-hold starts the hold again.
+                .id(check.holdID)
             }
         default:
             MoveFootWord(word: footVerb, ink: DS.textSecondary, glyph: move.stage == .opening ? "faceid" : nil)
@@ -1342,6 +1358,7 @@ enum MovePrivateToast {
     /// One Activity row for the move, by its transaction: the eye-slash
     /// lead, the words with no verb, Etherscan its door.
     static func land(_ hash: String, move: PrivateMove, chrome: ShellChrome, context: ModelContext) {
+        if move.mode == .send, move.tag == nil, move.link == nil, let to = move.recipient { PrivatePaid.record(to) }
         // **NO TRANSACTION, NO ROW:** a deposit Ethereum named
         // no hash for wrote an empty row keyed on "", which every later one
         // was deduped against. Holdings shows its note by its commitment.

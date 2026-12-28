@@ -39,7 +39,32 @@ enum MoveChecks {
             guard let cp = t.counterpartyAddress?.lowercased() else { continue }
             if out[cp].map({ $0 < t.createdAt }) ?? true { out[cp] = t.createdAt }
         }
-        return out
+        // Paid from a private balance too: that row keeps no whole address.
+        return out.merging(PrivatePaid.all()) { max($0, $1) }
+    }
+
+    /// What this phone alone knows against `to`, for a private send: OFAC's
+    /// list, who you have paid and your book. **NEVER GOPLUS OR AN EXPLORER,**
+    /// which public Send asks: naming the address to either, moments before
+    /// money nobody can trace reaches it, is the link the send exists to hide.
+    @MainActor
+    static func onPhone(_ to: String, context: ModelContext) -> [MoveWarnings.Finding] {
+        var found: [MoveWarnings.Finding] = []
+        if let list = sanctions(), list.addresses.contains(to.lowercased()) {
+            found.append(.sanctioned(address: to, listed: list.date))
+        }
+        if DemoMode.isActive {
+            // The demo's table, less what only a service would have said.
+            return found + YourAccountDemo.findings(to: [to], token: nil).findings.filter { if case .scam = $0 { false } else { true } }
+        }
+        let sent = YourAccountKey.address.map { sentTo($0, context: context) } ?? PrivatePaid.all()
+        let named = named()
+        let own = Set([YourAccountKey.address?.lowercased()].compactMap { $0 })
+        if !MoveWarnings.isKnown(to, sentTo: sent, named: Set(named.keys), own: own) {
+            found.append(MoveWarnings.imitated(to, sentTo: sent, named: named, own: own,
+                                               looksLike: AddressSafety.isLookalike) ?? .firstSend)
+        }
+        return found
     }
 
     /// Whether this account's history ever moved `symbol` (in or out).

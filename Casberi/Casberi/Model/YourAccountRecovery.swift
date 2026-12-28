@@ -115,20 +115,26 @@ enum YourAccountRecovery {
 
 extension YourAccountRecovery {
     static let sameDeviceWait: TimeInterval = 48 * 60 * 60
-    private static let askedKey = "yourAccount.recovery.sameDeviceAsked"
 
-    /// When a recovery onto a phone that already held the account opens:
-    /// 48 hours after it was first asked here. The first ask is kept in this
-    /// phone's Keychain, device-only, so deleting the app does not restart it.
+    /// When a recovery onto a phone that already held the account opens, or
+    /// nil once it has: 48 hours after it was first asked here, by the
+    /// network's time (`MoneyWait`). The first ask is kept in this phone's
+    /// Keychain, device-only, so neither deleting the app nor Delete access
+    /// restarts it. Throws when no block's time could be read: nothing moves.
     /// An ask more than a week old is no ask: the window is for the move
     /// that follows it, never a door left open for a later one.
-    static func sameDeviceOpens(now: Date = .now) -> Date {
-        if let raw = TokenVault.get(askedKey), let t = Double(raw) {
-            let asked = Date(timeIntervalSince1970: t)
-            if now.timeIntervalSince(asked) < 7 * 24 * 60 * 60 { return asked.addingTimeInterval(sameDeviceWait) }
+    static func sameDeviceOpens() async throws -> Date? {
+        guard let clock = await YourAccountChain.latestBlockTime() else {
+            throw YourAccountChain.Failure(message: String(localized: "Ethereum did not answer, so nothing moved. Try again."))
         }
-        TokenVault.set(String(now.timeIntervalSince1970), for: askedKey)
-        return now.addingTimeInterval(sameDeviceWait)
+        switch MoneyWait.step(started: MoneyWait.start(OwnerMarks.get(OwnerMarks.recoveryAsked)), clock: clock,
+                              wait: sameDeviceWait, lapses: 7 * 24 * 60 * 60) {
+        case .starts(let until):
+            OwnerMarks.set(MoneyWait.raw(clock), for: OwnerMarks.recoveryAsked)
+            return until
+        case .holds(let until): return until
+        case .over: return nil
+        }
     }
 }
 

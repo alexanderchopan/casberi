@@ -120,7 +120,9 @@ struct ClaimReceivedSheet: View {
                     if privately == .tooLittle {
                         DSFootnote("Too little to claim privately after its gas.")
                     } else if privately == .claim, c.gasShort != nil {
-                        DSFootnote("Your private ETH pays part of its gas.")
+                        let most = c.gasPays.flatMap { PrivateMoney.numberUp($0.most, decimals: 18) }
+                        DSFootnote(prose: most.map { String(localized: "Up to \($0) of your private ETH pays its gas.") }
+                                   ?? String(localized: "Your private ETH pays part of its gas."))
                     }
                 }
             }

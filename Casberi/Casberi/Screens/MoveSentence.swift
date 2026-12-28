@@ -1953,6 +1953,12 @@ struct MoveSentence: View, Equatable {
             if tacitOutOpen, privateMode == nil {
                 TacitOutSheet(leave: { withAnimation(DS.Motion.standard) { tacitOutOpen = false; tacitPayTo = nil; tacitElse = nil; tacitAgainAmount = nil; tacitFromEarn = false } },
                               payTo: tacitPayTo, payName: tacitName(tacitPayTo), elseTo: tacitElse?.address, elseName: tacitElse?.name,
+                              payInstead: { known in
+                                  DSHaptic.selection()
+                                  withAnimation(DS.Motion.standard) {
+                                      tacitElse = Recipient(address: known, name: AddressBook.shared.name(for: known), imitates: nil)
+                                  }
+                              },
                               startAmount: tacitAgainAmount,
                               header: tacitFromEarn && tacitPayTo == nil && tacitElse == nil ? earnKinds(.takeBack) : nil)
                     .transition(.opacity)
@@ -6944,9 +6950,7 @@ struct MoveSentence: View, Equatable {
               case .lookalike(let real, let name, let paid) = found else { return nil }
         return MoveLookalikePair(
             pasted: pasted, known: real,
-            knownWords: name.map { String(localized: "\($0), in your contacts") }
-                ?? paid.map { String(localized: "You paid it on \($0.formatted(.dateTime.month(.abbreviated).day()))") }
-                ?? String(localized: "Yours"),
+            knownWords: MoveLookalikePair.words(name: name, paid: paid),
             sendKnown: { sendToKnown(real, name: name) })
     }
 
@@ -11117,6 +11121,8 @@ struct MoveSentence: View, Equatable {
             } catch let failure as Chain.Failure {
                 stage = nil
                 _ = timed(nil)
+                // The page's price goes at once, so the next tap names the new one.
+                if failure.message == Chain.priceMoved { Task { if sweeping { await resweep() } else { await reprice() } } }
                 // Face ID turned down at the tap stopped the reads:
                 // whatever they threw, nothing was signed.
                 if unlock?.refused == true, away.began { steps.clear() }
@@ -11352,7 +11358,7 @@ struct MoveSentence: View, Equatable {
             let who = p.toName ?? YourAccount.short(p.to)
             return String(localized: "Send \(Op.spoken(p.amount, decimals: p.token.decimals)) \(p.token.symbol) to \(who)")
         case .swap(let s) where s.crosses:
-            return String(localized: "Swap \(Op.spoken(s.amount, decimals: s.sell.decimals)) \(s.sell.symbol) on \(s.network.name) for \(Op.spoken(s.quote.minimumBuy, decimals: s.buy.decimals)) \(s.buy.symbol) on \(s.to?.name ?? "")")
+            return String(localized: "Swap \(Op.spoken(s.amount, decimals: s.sell.decimals)) \(s.sell.symbol) on \(s.network.name) for at least \(Op.spoken(Chain.saidLeast(s), decimals: s.buy.decimals)) \(s.buy.symbol) on \(s.to?.name ?? "")")
         case .swap(let s):
             return String(localized: "Swap \(Op.spoken(s.amount, decimals: s.sell.decimals)) \(s.sell.symbol) for at least \(Op.spoken(s.quote.minimumBuy, decimals: s.buy.decimals)) \(s.buy.symbol)")
         }

@@ -1,4 +1,5 @@
 import LocalAuthentication
+import os
 
 /// The device owner, as money asks for them (security review 2026-12-18):
 /// Face ID or Touch ID wherever either is set up, and the passcode only on
@@ -22,12 +23,13 @@ enum OwnerCheck {
     /// Asks once; true when the owner said yes. With biometrics set up there
     /// is no "Enter Passcode" button, and a lockout is a no.
     static func ask(_ context: LAContext = LAContext(), reason: String) async -> Bool {
+        waiting.withLock { $0 = nil }
         if hasBiometry(context) {
             context.localizedFallbackTitle = ""
             guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil),
                   (try? await context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: reason)) == true
             else { return false }
-            return enrolmentSettled(context.domainState.biometry.stateHash)
+            return await enrolmentSettled(context.domainState.biometry.stateHash)
         }
         guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil),
               (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) == true
@@ -36,8 +38,8 @@ enum OwnerCheck {
         // 2026-12-19): a thief with the passcode could reset Face ID rather
         // than add a face. A phone that never had Face ID keeps no hash, so
         // it never waits.
-        guard let known = TokenVault.get(hashKey), !known.isEmpty else { return true }
-        return enrolmentSettled(Data("no biometry".utf8))
+        guard let known = OwnerMarks.get(OwnerMarks.faces), !known.isEmpty else { return true }
+        return await enrolmentSettled(Data("no biometry".utf8))
     }
 
     // MARK: - A new face waits (security review 2026-12-18)
@@ -48,42 +50,52 @@ enum OwnerCheck {
     /// phone's Keychain); after it changes, money and keys wait 48 hours,
     /// the same wait recovery onto this phone takes, and then the new set
     /// is the owner's.
+    ///
+    /// The 48 hours are the network's (`MoneyWait`). A change seen with no
+    /// connection is marked at once and starts counting when a block's time
+    /// is first read; until one is, the answer is no.
     static let enrolmentWait: TimeInterval = 48 * 60 * 60
-    private static let hashKey = "ownerCheck.biometry.hash"
-    private static let changedKey = "ownerCheck.biometry.changedAt"
+    /// A change that is marked and not dated yet.
+    private static let undated = "seen"
+    /// What the last ask was refused for, when it was the wait.
+    private static let waiting = OSAllocatedUnfairLock<String?>(initialState: nil)
 
-    /// When a changed set of faces is trusted; nil when nothing waits.
-    static var enrolmentOpens: Date? {
-        guard let raw = TokenVault.get(changedKey), let t = Double(raw) else { return nil }
-        let opens = Date(timeIntervalSince1970: t).addingTimeInterval(enrolmentWait)
-        return opens > .now ? opens : nil
-    }
-
-    private static func enrolmentSettled(_ hash: Data?) -> Bool {
+    private static func enrolmentSettled(_ hash: Data?) async -> Bool {
         guard let hash else { return true }
         let now = hash.base64EncodedString()
-        guard let known = TokenVault.get(hashKey), !known.isEmpty else {
-            TokenVault.set(now, for: hashKey)
+        guard let known = OwnerMarks.get(OwnerMarks.faces), !known.isEmpty else {
+            OwnerMarks.set(now, for: OwnerMarks.faces)
             return true
         }
+        let mark = OwnerMarks.get(OwnerMarks.facesChanged) ?? ""
         if known == now {
-            TokenVault.set("", for: changedKey)
+            if !mark.isEmpty { OwnerMarks.set("", for: OwnerMarks.facesChanged) }
             return true
         }
-        if let raw = TokenVault.get(changedKey), let t = Double(raw) {
-            guard Date.now.timeIntervalSince1970 - t >= enrolmentWait else { return false }
-            TokenVault.set(now, for: hashKey)
-            TokenVault.set("", for: changedKey)
+        if mark.isEmpty { OwnerMarks.set(undated, for: OwnerMarks.facesChanged) }
+        guard let clock = await YourAccountChain.latestBlockTime() else {
+            waiting.withLock { $0 = String(localized: "Face ID changed on this iPhone. Connect to the internet and try again.") }
+            return false
+        }
+        switch MoneyWait.step(started: MoneyWait.start(mark), clock: clock, wait: enrolmentWait) {
+        case .starts(let until):
+            OwnerMarks.set(MoneyWait.raw(clock), for: OwnerMarks.facesChanged)
+            waiting.withLock { $0 = words(until) }
+            return false
+        case .holds(let until):
+            waiting.withLock { $0 = words(until) }
+            return false
+        case .over:
+            OwnerMarks.set(now, for: OwnerMarks.faces)
+            OwnerMarks.set("", for: OwnerMarks.facesChanged)
             return true
         }
-        TokenVault.set(String(Date.now.timeIntervalSince1970), for: changedKey)
-        return false
+    }
+
+    private static func words(_ opens: Date) -> String {
+        String(localized: "Face ID changed on this iPhone, so this opens \(MoneyWait.said(opens)).")
     }
 
     /// The words for a no that was the wait, not a declined face.
-    static var waitWords: String? {
-        enrolmentOpens.map {
-            String(localized: "Face ID changed on this iPhone, so this opens \($0.formatted(date: .abbreviated, time: .shortened)).")
-        }
-    }
+    static var waitWords: String? { waiting.withLock { $0 } }
 }

@@ -182,6 +182,13 @@ check(S.minimum("1000000", bps: 50) == "995000", "0.5% under 1000000 is not 9950
 check(S.minimum("999", bps: 30) == "996", "0.3% under 999 is not 996, rounded down")
 check(S.minimum("123456789012345678901234567890", bps: 50) == "122839505067283950506728395050", "a 30-digit quote loses digits")
 check(S.minimum("0", bps: 50) == nil && S.minimum("5", bps: 10_000) == nil, "a zero quote or a 100% limit gives a minimum")
+// What Face ID named, against the quote signing gets (0.5% under 1000000).
+check(S.said("995000", minimum: "995000", quoted: "1000000") == .stands && S.said("990000", minimum: "995000", quoted: "1000000") == .stands,
+      "a quote as good as the one named is not signed as it is")
+check(S.said("998000", minimum: "995000", quoted: "1000000") == .holds && S.said("999000", minimum: "995000", quoted: "1000000") == .holds,
+      "a figure the pools still pay is not held to")
+check(S.said("999001", minimum: "995000", quoted: "1000000") == .moved && S.said("1200000", minimum: "995000", quoted: "1000000") == .moved,
+      "a figure the pools no longer pay is signed")
 
 // ── Asking: the rounds, a real answer, the best route ────────────────────
 let agg = fixture["aggregate"] as! [String: Any]
@@ -706,6 +713,20 @@ PY
   echo "  ✓ $name"
 }
 
+# What Face ID names is what is signed: signing's quote is held to it, and a
+# kept preview that pays less is made afresh.
+CHAIN="Casberi/Casberi/Model/YourAccountChain.swift"
+QUOTES="Casberi/Casberi/Model/YourAccountChain+Swap.swift"
+SENTENCE="Casberi/Casberi/Screens/MoveSentence.swift"
+wired() { grep -qF -- "$2" "$1" || { echo "  ✗ $3"; exit 1; }; }
+wired "$CHAIN" 'let parts = try await assemble(items, account: account, roundUp: roundUp, holding: items.count == 1, report: report)' "signing quotes a swap with nothing holding it to what Face ID named"
+wired "$CHAIN" 'if let kept, let held = kept.assembled, paysWhatWasSaid(held.assembled, items) {' "a kept preview is signed for less than Face ID named"
+wired "$CHAIN" 'atLeast: holding ? s.quote.minimumBuy : nil)' "a swap is signed at whatever the pools say now"
+wired "$CHAIN" 'payee: s.payee, holding: holding ? s.quote : nil)' "a crossing is signed at whatever Across says now"
+wired "$QUOTES" 'case .moved: throw Failure(message: priceMoved)' "a price that moved is signed anyway"
+wired "$SENTENCE" 'if failure.message == Chain.priceMoved {' "a price that moved is refused and never priced again"
+wired "$SENTENCE" 'for at least \(Op.spoken(Chain.saidLeast(s), decimals: s.buy.decimals))' "a crossing's Face ID names a figure it does not hold to"
+
 echo ""
 echo "Mutations — each is a swap that looks normal:"
 mutate "a router address typo'd in the book" "$SWAP" \
@@ -726,6 +747,10 @@ mutate "two swap calls pass as one" "$SWAP" \
   'guard swaps == 1, let swap = calls.last?.to.lowercased() else { return nil }' 'guard swaps >= 1, let swap = calls.last?.to.lowercased() else { return nil }'
 mutate "the minimum keeps the whole quote" "$SWAP" \
   'return divided(times(quoted, 10_000 - bps), by: 10_000)' 'return divided(times(quoted, 10_000), by: 10_000)'
+mutate "a swap is signed under what Face ID named" "$SWAP" \
+  'guard let room = minimum(quoted, bps: heldRoomBps), Op.atMost(least, room) else { return .moved }' 'if quoted.isEmpty { return .moved }; return .stands; '
+mutate "a price that moved refuses what the pools still pay" "$SWAP" \
+  'if Op.atMost(least, new) { return .stands }' 'if Op.atMost(least, new) { return .stands }; if !quoted.isEmpty { return .moved }'
 mutate "the minimum rounds up" "$SWAP" \
   'out.append(Character(String(cur / n)))' 'out.append(Character(String((cur + n - 1) / n)))'
 mutate "ETH bought is paid to the account as WETH, never unwrapped" "$SWAP" \

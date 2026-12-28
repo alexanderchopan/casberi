@@ -390,7 +390,12 @@ Make private and Bridge live inside those pages.
   sheet: what it holds and where, then **Claim into your private account**
   (Ethereum: a Privacy Pools deposit signed by the link's own key, so the
   sender never sees where it went; your account registered first) and
-  **Claim to your public account** (either network). Your own link opens
+  **Claim to your public account** (either network). A USDC link short of gas
+  is topped up from your private ETH, and the sheet says the most that can
+  cost ("Up to 0.0021 of your private ETH pays its gas."); a claim never
+  sends more than it said, and asks again when gas rose past it. Why: whoever
+  made the link still holds its key, so ETH sent to it is theirs too until the
+  claim spends it. Your own link opens
   its own sheet. Private by default: From's list leads with Private's places.
   On Send and Swap the list is Home's cards: each private place in its
   brand's colour, then Safe in one green card with its networks. Swap's To is
@@ -1018,6 +1023,11 @@ signed by this phone's key with a recovery key and an optional co-signer.
   After the set of enrolled faces changes, private money, key reveals and
   the recovery key wait the same 48 hours, then trust the new set. Why: a
   passcode holder can add their own face, and every Face ID after is theirs.
+  Both waits count by Ethereum's latest block, read from Casberi's own nodes
+  and never one typed into Settings, and Delete access leaves the faces this
+  phone knew. Why: the same person could set the clock ahead, or empty the
+  keys and be the first face known. With no answer from the network the wait
+  holds.
 - Privacy pass (2026-12-18): nothing that
   names an address is read around Tor (a host that refuses Tor simply has no
   answer, so a few long-tail DEX prices may be missing); each transaction's
@@ -1062,6 +1072,10 @@ signed by this phone's key with a recovery key and an optional co-signer.
   account signs Railgun's ownership message, then sends the return). The
   Railgun engine carries Railgun's unreleased sync fix (engine MR !21) until
   a release has it.
+- Your Privacy Pools account on Ethereum is the private key 0xBow's keystore
+  has registered, whichever key iCloud Keychain brings later. Why: the oldest
+  key on the phone was taken for it, so an older one arriving from another
+  device stopped every deposit.
 - Privacy Pools holds ETH, USDC and USDT, each earning on Aave through
   0xBow's yield pools; USDT on Ethereum only (2026-12-06). For those three,
   Send offers Privacy Pools beside Railgun and you pick. Sends to Base or
@@ -1181,7 +1195,13 @@ signed by this phone's key with a recovery key and an optional co-signer.
   refuses Tor today, so the page says so and offers Copy link: opening it
   in your own browser, without Tor, is yours to choose. In Move a
   balance Helios could not prove says "not checked against Ethereum". A pasted address that imitates one you know shows both in full under To,
-  the differing characters marked, with "Send to …49a2 instead". Ready, the receipt stands on the foot, its torn edge just over the act. Every act that moves money is a
+  the differing characters marked, with "Send to …49a2 instead". A private send
+  to an Ethereum address (Privacy Pools, Railgun, Aztec, Tacit) warns the same
+  way of a lookalike, a sanctioned address and a first send, from this phone
+  alone: it never asks GoPlus or an explorer, which would name the recipient to
+  a service moments before the money reaches them, so it cannot say "Reported
+  as a scam". The least a swap returns is what Face ID named: if the price moved
+  past it, nothing is signed and the page prices it again. Ready, the receipt stands on the foot, its torn edge just over the act. Every act that moves money is a
   well that fills as it is held ("Keep holding"); with Switch Control or VoiceOver it is
   two taps ("Tap again to send"). A move that failed says whether money moved: "Nothing was sent" until a
   network had it, and after that "It may have gone through: check Transactions before trying again". A node or bundler that did not answer adds the one step: "Try again in a minute". Public nodes that turn a read away for their load are asked once more, then it says "Ethereum's public nodes are busy", never the node's own words, which name its plans and its website. A public send a bundler took and the chain has not shown says "Not seen yet · checking" on its receipt, never the stamp; it is kept and followed at every wallet pass, and told landed or failed while you are away, as a move that fails while you are away now is (2026-12-10). A row on Home whose check against
