@@ -122,6 +122,17 @@ def mainnet_from_wire(swift):
     end = swift.find("\n        ])", start)
     block = swift[start:end if end > 0 else len(swift)]
     urls = dict(re.findall(r'(rpcUrl|relayerUrl): "([^"]+)"', block))
+    # The node may be a computed property (a DEBUG build can point it at a local
+    # copy), so a bare name is read from its own body: the https address there.
+    named = re.search(r'rpcUrl: (\w+)', block)
+    if "rpcUrl" not in urls and named:
+        body = re.search(r'var ' + named.group(1) + r': String \{(.*?)\n    \}', swift, re.S)
+        node = re.search(r'return "(https://[^"]+)"', body.group(1)) if body else None
+        if node:
+            urls["rpcUrl"] = node.group(1)
+    for need in ("rpcUrl", "relayerUrl"):
+        if need not in urls:
+            raise ValueError(f"no {need} for `ethereum` in PrivacyEngineWire.swift")
     addresses = {}
     head = block.split("yield:", 1)[0]
     for name, addr in re.findall(r'(\w+): "(0x[0-9a-fA-F]{40})"', head):
@@ -378,6 +389,17 @@ def self_test():
              '    static let sepolia = PrivacyNetwork(\n        pool: "0x' + "f" * 40 + '",\n')
     urls, addrs = mainnet_from_wire(swift)
     ok(urls == {"rpcUrl": "https://node.example", "relayerUrl": "https://relayer.example"}, "the network's URLs")
+    computed = ('    private static var ethereumNode: String {\n        #if DEBUG\n'
+                '        if forks { return "http://127.0.0.1:8545" }\n        #endif\n'
+                '        return "https://node.example"\n    }\n'
+                + swift.replace('rpcUrl: "https://node.example"', 'rpcUrl: ethereumNode'))
+    ok(mainnet_from_wire(computed)[0]["rpcUrl"] == "https://node.example",
+       "a node named by a property is read from it, never the local copy")
+    try:
+        mainnet_from_wire(swift.replace('rpcUrl: "https://node.example"', 'rpcUrl: gone'))
+        ok(False, "a node nobody defines is refused")
+    except ValueError:
+        ok(True, "a node nobody defines is refused")
     ok(addrs == {"entrypoint": "0x" + "a" * 40, "pool": "0x" + "b" * 40, "ETH.share": "0x" + "c" * 40,
                  "ETH.router": "0x" + "d" * 40, "USDC.share": "0x" + "e" * 40},
        "mainnet addresses by name, yield pools by symbol, Sepolia's left out")
