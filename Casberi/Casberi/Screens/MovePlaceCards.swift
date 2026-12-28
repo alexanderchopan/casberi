@@ -120,18 +120,22 @@ struct MovePlaceCards: View {
     }
 
     private func placeLine(_ place: MoveTokenPlace) -> some View {
-        HomeHoldingLine(name: place.title ?? "", fact: place.fact, figure: place.total, spoken: headed ? place.rule : nil, state: place.act == nil ? open == place.id : nil,
-                        act: place.act ?? { toggle(place) }) {
-            if let mark = place.mark { DSPlaceMark(mark: mark) }
+        TravelRow { go in
+            HomeHoldingLine(name: place.title ?? "", fact: place.fact, figure: place.total, spoken: headed ? place.rule : nil, state: place.act == nil ? open == place.id : nil,
+                            act: { if let act = place.act { go(act) } else { toggle(place) } }) {
+                if let mark = place.mark { DSPlaceMark(mark: mark) }
+            }
         }
     }
 
     @ViewBuilder private func tokens(_ place: MoveTokenPlace) -> some View {
         ForEach(place.choices) { c in
-            HomeHoldingLine(name: c.symbol, fact: c.line == c.sub ? nil : c.line, figure: c.sub ?? c.door, act: {
-                DSHaptic.selection()
-                c.act()
-            }) { MoveChoiceMark(symbol: c.symbol) }
+            TravelRow { go in
+                HomeHoldingLine(name: c.symbol, fact: c.line == c.sub ? nil : c.line, figure: c.sub ?? c.door, act: {
+                    DSHaptic.selection()
+                    go(c.act)
+                }) { MoveChoiceMark(symbol: c.symbol) }
+            }
             .disabled(c.dim)
             .opacity(c.dim ? 0.4 : 1)
             .accessibilityAddTraits(c.picked ? .isSelected : [])

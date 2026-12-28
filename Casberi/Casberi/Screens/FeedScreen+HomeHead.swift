@@ -39,8 +39,10 @@ extension FeedScreen {
     func homeOpenFollowed(_ address: String) {
         DSHaptic.selection()
         ActivitySeen.shared.leavingForPage()
-        chrome.walletScope = address
-        chrome.openWalletPage(.followedWallet, fromActivity: nil, keepingScope: true)
+        PageGrow.shared.open(address, chrome) {
+            chrome.walletScope = address
+            chrome.openWalletPage(.followedWallet, fromActivity: nil, keepingScope: true)
+        }
     }
 
     /// The head's rows, first on the page.

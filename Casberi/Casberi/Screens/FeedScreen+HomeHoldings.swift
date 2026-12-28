@@ -265,6 +265,7 @@ extension FeedScreen {
             homeLinkedMark(holder, size: size)
                 .frame(width: DS.Mark.row, height: DS.Mark.row)
         }
+        .background { PageRow(id: holder.address) }
     }
 
     /// Whose a linked account is: its app's mark, or its bank's.
@@ -294,8 +295,10 @@ extension FeedScreen {
         DSHaptic.selection()
         ActivitySeen.shared.leavingForPage()
         if let seat = RoomAccounts.seats(for: CategoryFold.walletRoom).first(where: { $0.holds(holder.address) }) {
-            chrome.walletScope = RoomAccounts.scopeID(seat)
-            chrome.openWalletPage(.activity, fromActivity: nil, keepingScope: true)
+            PageGrow.shared.open(holder.address, chrome) {
+                chrome.walletScope = RoomAccounts.scopeID(seat)
+                chrome.openWalletPage(.activity, fromActivity: nil, keepingScope: true)
+            }
         } else {
             chrome.openApp(holder.label)
         }
@@ -403,6 +406,7 @@ extension FeedScreen {
                 homeOpenLinked(only)
             }
         }
+        .background { if holders.count == 1, let only = holders.first { PageRow(id: only.address) } }
     }
 
     /// Linked as a row, its accounts under it.
@@ -924,6 +928,7 @@ struct HomePlaceCard<Line: View, Rows: View>: View {
         }
         .background { Rectangle().fill(scheme == .light ? band.onLight ?? band.fill : band.fill) }
         .clipShape(shape)
+        .background { TravelMark(kind: .card) }
         .cardEdge(shape, light: group ? CardThickness.groupEdge : CardThickness.brandEdge)
         .cardShade(on: shades)
         .environment(\.cardInk, band.ink)

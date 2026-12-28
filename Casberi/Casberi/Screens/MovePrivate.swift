@@ -43,6 +43,8 @@ struct MovePrivateSentence<Head: View>: View {
     @ViewBuilder let head: () -> Head
 
     @State private var open: Blank?
+    /// What this page has asked, for Back (`MoveStepTrail`).
+    @State private var trail = MoveStepTrail<Blank>()
     @State private var copied = false
     @State private var typed = ""
     /// The amount typed in dollars: the figure on the keys, the
@@ -120,6 +122,7 @@ struct MovePrivateSentence<Head: View>: View {
         }
         // A word's choices make the sheet whole, and it stays whole.
         .onChange(of: open) { _, now in if now != nil { chrome.moveTall = true } }
+        .onChange(of: open, initial: true) { _, now in trail.opened(now) }
         .onChange(of: chrome.moveTall) { _, tall in
             if !tall, open != nil { withAnimation(DS.Motion.standard) { open = nil } }
         }
@@ -1050,8 +1053,7 @@ struct MovePrivateSentence<Head: View>: View {
                             && (!move.amount.isEmpty || move.finishing != nil),
                         stamp: isDone ? String(localized: "Sent") : nil, back: {
             withAnimation(DS.Motion.standard) {
-                // Back is the menu, never the step before.
-                open = nil; back?()
+                if live, let step = trail.before(open) { open = step } else { open = nil; back?() }
             }
         }, folding: folding, lines: {
             // **THE LINES STAND WHILE IT GOES, AS PUBLIC SEND'S (2026-11-25,

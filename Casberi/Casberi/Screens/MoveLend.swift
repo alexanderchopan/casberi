@@ -36,6 +36,8 @@ struct MoveLendSentence<Head: View>: View {
     @ViewBuilder let head: () -> Head
 
     @State private var open: Blank?
+    /// What this page has asked, for Back (`MoveStepTrail`).
+    @State private var trail = MoveStepTrail<Blank>()
     /// Deposit or Withdraw from the title asks where: To (From, withdrawing)
     /// reads "Choose" until a place is picked.
     @State private var placeAsked = false
@@ -68,6 +70,7 @@ struct MoveLendSentence<Head: View>: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         // A word's choices make the sheet whole, and it stays whole.
         .onChange(of: open) { _, now in if now != nil { chrome.moveTall = true } }
+        .onChange(of: open, initial: true) { _, now in trail.opened(now) }
         // The deck opens on the keys once Aave is read: never an empty panel
         // under a sentence that asks how much.
         .onChange(of: live, initial: true) { _, on in
@@ -299,8 +302,8 @@ struct MoveLendSentence<Head: View>: View {
                         paper: paper,
                         stamp: !isDone ? nil : move.claims ? String(localized: "Claimed") : move.mode == .lend ? String(localized: "Deposited") : String(localized: "Withdrawn"), back: {
             withAnimation(DS.Motion.standard) {
-                // Back is Earn's home, never the step before; opened on one position, there is none: the menu.
-                if move.onRow { open = nil; back?() } else { goHome() }
+                // The question before, then Earn's home; opened on one position, there is none: Home.
+                if live, let step = trail.before(open) { open = step } else if move.onRow { open = nil; back?() } else { goHome() }
             }
         }, header: doneHash == nil ? AnyView(kindTitle) : nil,
                         bleed: cardsOpen ? MovePlaceCards.out : 0, lift: cardsOpen ? DS.Space.s2 : 0, lines: {
@@ -1206,6 +1209,7 @@ struct MoveLendSentence<Head: View>: View {
     private func goHome() {
         withAnimation(DS.Motion.standard) {
             open = nil
+            trail.forget()
             placeAsked = false
             move.mode = .lend
             move.pick(nil, all: false)

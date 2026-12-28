@@ -966,6 +966,8 @@ struct MoveAztecPrivateSentence<Head: View>: View {
 
     private enum Blank { case token, recipient, amount }
     @State private var open: Blank?
+    /// What this page has asked, for Back (`MoveStepTrail`).
+    @State private var trail = MoveStepTrail<Blank>()
     /// $ | token on the amount (2026-11-27, user: "the amount also doesn't
     /// have the toggle"), USDC aside: a dollar is a dollar.
     @State private var inDollars = false
@@ -989,6 +991,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         // Send opens whole: its facts and deck clip in the short sheet.
         .onAppear { chrome.moveTall = true }
         .onChange(of: open) { _, now in if now != nil { chrome.moveTall = true } }
+        .onChange(of: open, initial: true) { _, now in trail.opened(now) }
         // The deck opens on the keys once read: never an empty panel under a
         // sentence that asks how much (as Earn's).
         .onChange(of: live, initial: true) { _, on in
@@ -1569,8 +1572,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         MoveReceiptDeck(title: makesPrivate ? MakePrivateChat.title : String(localized: "Send"), inTray: inTray, backDisabled: move.acting, paper: open == nil && ((live && settled) || move.acting || failed || isDone),
                         stamp: isDone ? String(localized: "Sent") : nil, back: {
             withAnimation(DS.Motion.standard) {
-                // Back is the menu, never the step before.
-                open = nil; back?()
+                if live, let step = trail.before(open) { open = step } else { open = nil; back?() }
             }
         }, lead: move.canAddAnother ? AnyView(addAnotherWord) : nil, folding: folding, lines: {
             // **THE LINES STAND WHILE IT GOES, AS PUBLIC SEND'S.**

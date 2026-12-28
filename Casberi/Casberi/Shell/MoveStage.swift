@@ -13,13 +13,28 @@ import UIKit
     private(set) var held: UIImage?
     @ObservationIgnored private var turn = 0
 
-    func hold() {
+    /// Back's picture, on the window itself: the sheet goes in one frame, and
+    /// one that waited for the shell to draw it let Home through first.
+    @ObservationIgnored private var cover: UIView?
+
+    /// `leaving`: the sheet is about to go, not to come.
+    func hold(leaving: Bool = false) {
         guard let window = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
             .first(where: { $0.activationState == .foregroundActive })?.keyWindow else { return }
         turn += 1
-        held = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
+        let picture = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
             window.drawHierarchy(in: window.bounds, afterScreenUpdates: false)
         }
+        cover?.removeFromSuperview()
+        if leaving {
+            let view = UIImageView(image: picture)
+            view.frame = window.bounds
+            window.addSubview(view)
+            cover = view
+        } else {
+            held = picture
+        }
+        CardTravel.shared.leave(window, picture: picture)
         let mine = turn
         // Never left up, whatever became of the page.
         Task { @MainActor in
@@ -29,9 +44,17 @@ import UIKit
     }
 
     func release() {
-        guard held != nil else { return }
+        guard held != nil || cover != nil else { return }
         turn += 1
+        let cover = cover
+        self.cover = nil
+        let travels = CardTravel.shared.arrive {
+            self.held = nil
+            cover?.removeFromSuperview()
+        }
+        if travels { return }
         withAnimation(DS.Motion.handOver) { held = nil }
+        UIView.animate(withDuration: 0.12, animations: { cover?.alpha = 0 }, completion: { _ in cover?.removeFromSuperview() })
     }
 }
 

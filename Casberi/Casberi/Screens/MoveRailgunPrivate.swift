@@ -1172,6 +1172,8 @@ struct MoveRailgunSentence<Head: View>: View {
     /// amount on Move's keys, or the note.
     private enum Blank { case token, buy, amount, note, recipient }
     @State private var open: Blank?
+    /// What this page has asked, for Back (`MoveStepTrail`).
+    @State private var trail = MoveStepTrail<Blank>()
     /// The next person's 0zk, as typed (Add another).
     @State private var typedNext = ""
     /// Your shields into Railgun, by token, for `exitMatchFact` (read in a
@@ -1217,6 +1219,7 @@ struct MoveRailgunSentence<Head: View>: View {
         // Send opens whole: its deck clips in the short sheet.
         .onAppear { chrome.moveTall = true }
         .onChange(of: open) { _, now in if now != nil { chrome.moveTall = true } }
+        .onChange(of: open, initial: true) { _, now in trail.opened(now) }
         // The deck opens on the keys once read (as Earn's).
         .onChange(of: move.stage == .ready, initial: true) { _, on in
             if on, open == nil, move.amount.isEmpty { withAnimation(DS.Motion.standard) { open = .amount } }
@@ -1747,8 +1750,7 @@ struct MoveRailgunSentence<Head: View>: View {
                         inTray: inTray, backDisabled: move.acting, paper: open == nil && (picking || move.acting || isDone) && !move.amount.isEmpty && !(move.toPrivate && move.recipient == nil),
                         stamp: isDone ? (move.mode == .swap ? String(localized: "Swapped") : String(localized: "Sent")) : nil, back: {
             withAnimation(DS.Motion.standard) {
-                // Back is the menu, never the step before.
-                open = nil; back?()
+                if picking, let step = trail.before(open) { open = step } else { open = nil; back?() }
             }
         }, lead: move.canAddAnother ? AnyView(addAnotherWord) : nil, folding: folding, lines: {
             // **THE LINES STAND WHILE IT GOES, AS PUBLIC SEND'S.**
