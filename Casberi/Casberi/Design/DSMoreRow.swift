@@ -22,7 +22,9 @@ struct DSMoreRow: View {
                 title
                     .dsText(.body20)
                     .monospacedDigit()
-                    .lineLimit(1)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                 if opens {
                     Image(systemName: "chevron.right")
                         .dsGlyph(.tick, weight: .bold)

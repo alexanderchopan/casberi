@@ -51,7 +51,7 @@ struct BeatReadingSheet: View {
                 }
             }
             .padding(.horizontal, DSRoomChassis.leadInset - DS.Space.s4)
-            .padding(.top, DS.Space.s4)
+            .padding(.top, DS.Space.s8 - DS.Space.s4)
 
             if !reading.changes.isEmpty {
                 SheetCard(name: reading.since.map { String(localized: "Since \($0.formatted(.dateTime.month(.abbreviated).day()))") }

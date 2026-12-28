@@ -96,15 +96,10 @@ struct WalletbeatReportCard: View {
 	/// Watching is the verb this surface offers. Never a second control that would
 	/// duplicate the directory's — one place to say yes.
 	var watchVerb: some View {
-		Button(action: toggleWatch) {
-			Text(watching
-				? String(localized: "Following — tap to stop")
-				: String(localized: "Follow this wallet"))
-				.dsText(.subhead15)
-				.foregroundStyle(watching ? DS.textTertiary : DS.pickInk)
-		}
-		.buttonStyle(RowPress())
-		.dsHover()
+		DSReplyActs(acts: [
+			.init(watching ? String(localized: "Following — tap to stop") : String(localized: "Follow this wallet"),
+			      id: "follow", quiet: watching) { toggleWatch() },
+		], largest: 1)
 	}
 
 	private var subtitleLine: String {
@@ -320,7 +315,6 @@ struct WalletbeatReportCard: View {
 	}
 
 	private func toggleWatch() {
-		DSHaptic.tap()
 		if watching {
 			WalletbeatWatch.remove(walletID, context: modelContext)
 			watching = false
@@ -392,10 +386,11 @@ struct WalletbeatAttributeRow: View {
 						Text(String(localized: "Why this matters — \(WalletbeatProse.words(why)) words"))
 							.dsText(.label15)
 							.foregroundStyle(DS.textSecondary)
+							.frame(minWidth: DS.Hit.min, minHeight: DS.Hit.min, alignment: .leading)
+							.contentShape(Rectangle())
 					}
 					.buttonStyle(RowPress())
 					.dsHover()
-					.padding(.top, DS.Space.s1)
 				}
 			}
 		}

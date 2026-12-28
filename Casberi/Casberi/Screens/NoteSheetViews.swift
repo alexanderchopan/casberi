@@ -103,18 +103,13 @@ struct NoteProse: View {
                 view(for: block)
             }
             if folds {
-                Button {
+                // Says HOW MUCH more, not just "more" — the whole failure
+                // this replaces was a silent cut, and a disclosure that
+                // won't say what it is hiding repeats it politely.
+                DSMoreRow(title: Text("Read the rest — \(NoteSheet.words(in: text).formatted(.number)) words"),
+                          opens: false) {
                     withAnimation(DS.Motion.standard) { expanded = true }
-                } label: {
-                    // Says HOW MUCH more, not just "more" — the whole failure
-                    // this replaces was a silent cut, and a disclosure that
-                    // won't say what it is hiding repeats it politely.
-                    Text("Read the rest — \(NoteSheet.words(in: text).formatted(.number)) words")
-                        .dsText(.body20)
-                        .foregroundStyle(DS.textSecondary)
                 }
-                .buttonStyle(RowPress())
-                .dsHover()
             }
         }
         // ONE handler for the whole body rather than one per block: an
@@ -644,7 +639,7 @@ struct WalkDoors: View {
                 .frame(maxWidth: .infinity, minHeight: DSFeed.headHeight)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(PressSpring())
+            .buttonStyle(RowPress())
             .dsHover()
             .accessibilityElement(children: .combine)
             .accessibilityLabel(Text(trailing
@@ -657,11 +652,11 @@ struct WalkDoors: View {
         }
     }
 
-    /// `DSChevron`'s glyph and ink, in either direction.
+    /// The way-on chevron's glyph and ink, in either direction.
     private func chevron(_ systemImage: String) -> some View {
         Image(systemName: systemImage)
-            .dsGlyph(.caption)
-            .foregroundStyle(DS.textTertiary)
+            .dsGlyph(.tick, weight: .bold)
+            .foregroundStyle(DS.textSecondary)
             .accessibilityHidden(true)
     }
 }

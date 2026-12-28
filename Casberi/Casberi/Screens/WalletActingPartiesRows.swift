@@ -82,12 +82,14 @@ struct WalletActingPartiesRows: View {
                 Text(holder.name)
                     .dsText(.body20)
                     .foregroundStyle(DS.textPrimary)
-                    .lineLimit(1)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
                 (Text(holder.power.short)
                     .foregroundStyle(holder.power.isUnbounded ? DS.attentionInk : DS.textTertiary)
                  + Text(" · \(detail(holder))").foregroundStyle(DS.textTertiary))
                     .dsText(.subhead15)
-                    .lineLimit(1)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
         }

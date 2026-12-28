@@ -120,14 +120,7 @@ struct SafeKeyTray: View {
             // An N-of-N Safe cannot be repaired after an owner is lost, so
             // this is said about the Safe the person has, louder than the rest.
             ForEach(report.needingASpareOwner, id: \.safeAddress) { safe in
-                HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                    Image(systemName: "exclamationmark.triangle.fill").dsGlyph(.body)
-                        .foregroundStyle(DS.destructive)
-                    DSProse.text("\(AddressTail.short(safe.safeAddress)) needs all \(safe.ownerCount) owners. Add one more as a spare.")
-                        .dsText(.body20).foregroundStyle(DS.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(minHeight: AccountLines.pitch)
+                SafeSpareOwnerLine(address: safe.safeAddress, owners: safe.ownerCount)
             }
             if report.needingASpareOwner.isEmpty, !report.safes.isEmpty {
                 AccountLine(label: report.safes.count == 1
@@ -152,5 +145,23 @@ struct SafeKeyTray: View {
         key == .signer
             ? String(localized: "No recovery phrase. Add a third owner.")
             : String(localized: "That wallet deploys its signer once.")
+    }
+}
+
+/// A Safe that needs every owner cannot be repaired after one is lost, so
+/// the Safe page and the key's tray say it in the same words.
+struct SafeSpareOwnerLine: View {
+    let address: String
+    let owners: Int
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+            Image(systemName: "exclamationmark.triangle.fill").dsGlyph(.body)
+                .foregroundStyle(DS.destructive)
+            DSProse.text("\(AddressTail.short(address)) needs all \(owners) owners. Add one more as a spare.")
+                .dsText(.body20).foregroundStyle(DS.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(minHeight: AccountLines.pitch)
     }
 }

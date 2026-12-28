@@ -975,13 +975,11 @@ struct HomeAddChat: View {
                 face.frame(width: DS.Mark.row, height: DS.Mark.row).accessibilityHidden(true)
             }
             HStack(spacing: DS.Space.s2) {
-                words.dsText(.body20).foregroundStyle(DS.newsInk)
+                words.lineSpacing(DSThreadBubble.leading).dsText(.body20).foregroundStyle(DS.newsInk)
                     .fixedSize(horizontal: false, vertical: true)
                 if opens { HomeOpens() }
             }
-            .padding(.horizontal, DSThreadBubble.padH)
-            .padding(.vertical, DSThreadBubble.padV)
-            .background(DSBubble.quiet, in: DSBubble.says())
+            .dsSaid()
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1645,13 +1643,12 @@ struct HomeAddChat: View {
     private func bubble(_ words: String, run: DSThreadRun = DSThreadRun(),
                         flies: HomeAddItem? = nil) -> some View {
         Text(verbatim: words)
+            .lineSpacing(DSThreadBubble.leading)
             .dsText(.body20)
             .foregroundStyle(DS.textPrimary)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, DSThreadBubble.padH)
-            .padding(.vertical, DSThreadBubble.padV)
-            .background(DSBubble.lifted, in: DSBubble.says(yours: true, run: run))
+            .dsSaid(yours: true, run: run)
             .contentShape(Rectangle())
             .modifier(HomeAddFlies(item: flies, flight: flight, source: stage != .menu))
     }
@@ -1711,12 +1708,11 @@ struct HomeAddTold: View {
 
     var body: some View {
         words
+            .lineSpacing(DSThreadBubble.leading)
             .dsText(.body20)
             .foregroundStyle(DS.newsInk)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, DSThreadBubble.padH)
-            .padding(.vertical, DSThreadBubble.padV)
-            .background(DSBubble.quiet, in: DSBubble.says())
+            .dsSaid()
             .padding(.trailing, DS.Space.s8)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -1734,6 +1730,7 @@ struct HomeAddReply: View {
             act()
         } label: {
             Text(verbatim: words)
+                .lineSpacing(DSThreadBubble.leading)
                 .dsText(.body20)
                 .foregroundStyle(ink)
                 .multilineTextAlignment(.leading)

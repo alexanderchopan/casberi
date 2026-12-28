@@ -120,8 +120,9 @@ struct L2beatChainSheet<Tiles: View>: View {
                 .dsText(.label15)
                 .foregroundStyle(DS.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, DSRoomChassis.titleIndent)
         }
-        .padding(.horizontal, DSRoomChassis.leadInset)
+        .padding(.horizontal, DSRoomChassis.inset)
         .padding(.top, DS.Space.s6)
     }
 
@@ -278,8 +279,9 @@ struct WalletbeatWalletSheet<Tiles: View>: View {
             Text(verbatim: WalletbeatCopy.attribution + ".")
                 .dsText(.label15)
                 .foregroundStyle(DS.textTertiary)
+                .padding(.horizontal, DSRoomChassis.titleIndent)
         }
-        .padding(.horizontal, DSRoomChassis.leadInset)
+        .padding(.horizontal, DSRoomChassis.inset)
         .padding(.top, DS.Space.s6)
     }
 

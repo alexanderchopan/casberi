@@ -60,7 +60,7 @@ struct ConnectWalletRow: View {
                 // column on nothing, and air separates it from its neighbours.
                 .contentShape(Rectangle())
             }
-            .buttonStyle(PressSpring())
+            .buttonStyle(RowPress())
             .accessibilityLabel(Text(connecting ? "Waiting for your wallet, tap to cancel"
                                                 : "Connect a wallet"))
             // No app claimed `wc:` — the URI, to paste into the wallet

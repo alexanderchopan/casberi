@@ -45,7 +45,8 @@ struct HomeTold<Face: View>: View {
                     .accessibilityHidden(true)
                 HStack(spacing: DS.Space.s2) {
                     VStack(alignment: .leading, spacing: 2) {
-                        words.dsText(.body20).monospacedDigit().foregroundStyle(DS.newsInk)
+                        words.lineSpacing(DSThreadBubble.leading).dsText(.body20)
+                            .monospacedDigit().foregroundStyle(DS.newsInk)
                             .contentTransition(.numericText())
                         if let line {
                             Text(verbatim: line).dsText(.label15).foregroundStyle(DS.textSecondary)
@@ -55,9 +56,7 @@ struct HomeTold<Face: View>: View {
                     .fixedSize(horizontal: false, vertical: true)
                     if arrow { HomeOpens() }
                 }
-                .padding(.horizontal, DSThreadBubble.padH)
-                .padding(.vertical, DSThreadBubble.padV)
-                .background(DSBubble.quiet, in: DSBubble.says())
+                .dsSaid()
                 .cardGrowSource(spot)
                 // **PUT OFF IS A TAPBACK (owner, 2026-12-22: "make all these
                 // changes").** "Not now" stamps the ask's corner, as a

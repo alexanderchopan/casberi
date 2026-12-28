@@ -122,10 +122,12 @@ struct WalletApprovalExposureCard: View {
                     Text(grant.spender)
                         .dsText(.body20)
                         .foregroundStyle(DS.textPrimary)
-                        .lineLimit(1)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                     line(grant)
                         .dsText(.subhead15)
-                        .lineLimit(1)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: DS.Space.s2)
                 if let usd = grant.usd {

@@ -110,23 +110,9 @@ struct WalletNFTPickerSheet: View {
     /// this is exact within a chain and approximate across them (see
     /// `NFTCollection.arrival`). The weaker word is the true one.
     private var sorter: some View {
-        HStack(spacing: DS.Space.s2) {
-            ForEach(NFTSort.allCases, id: \.self) { option in
-                let on = sort == option
-                Button {
-                    withAnimation(reduceMotion ? nil : DS.Motion.standard) { sort = option }
-                } label: {
-                    // A CHOICE, so `Chip` — selection is its fill,
-                    // never a border.
-                    Chip(text: option == .name
-                         ? String(localized: "A–Z")
-                         : String(localized: "Recent"),
-                         selected: on)
-                }
-                .buttonStyle(PressSpring())
-                .accessibilityAddTraits(on ? [.isButton, .isSelected] : [.isButton])
-            }
-            Spacer(minLength: 0)
+        DSRangeChips(ranges: NFTSort.allCases, range: sort,
+                     label: { $0 == .name ? String(localized: "A–Z") : String(localized: "Recent") }) { option in
+            withAnimation(reduceMotion ? nil : DS.Motion.standard) { sort = option }
         }
     }
 

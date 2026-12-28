@@ -245,7 +245,7 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
                             fallback: groupedSource, circular: true)
             }
             Text(verbatim: shownName)
-                .lineSpacing(thread ? DSThreadBubble.leading : 0)
+                .lineSpacing(thread ? DSThreadBubble.leading : DSTextStyle.body20.lineSpacing)
                 .dsText(.body20)
                 .environment(\.dsYourWords, yourWords)
                 .fontWeight(emphasized ? .medium : .regular)

@@ -164,7 +164,7 @@ extension FeedScreen {
                 .dsText(.body20).foregroundStyle(DS.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .walletRowPitch()
-                .walletListRow()
+                .walletStackRow()
         }
         ForEach((picked.map { [$0] } ?? categories).map(Self.sectionID), id: \.self) { id in
             let category = String(id.dropFirst(Self.sectionPrefix.count))
@@ -1932,6 +1932,7 @@ struct SheetCard<Content: View>: View {
                         .dsText(.heading20)
                         .foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
+                        .accessibilityAddTraits(.isHeader)
                     if let trailing {
                         Spacer(minLength: DS.Space.s2)
                         Text(verbatim: trailing)

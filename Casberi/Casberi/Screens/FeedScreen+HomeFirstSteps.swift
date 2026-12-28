@@ -76,6 +76,7 @@ extension FeedScreen {
                         CasberiSeal(size: DS.Mark.row).accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: DS.Space.s2) {
                             Text("Add money to your public account")
+                                .lineSpacing(DSThreadBubble.leading)
                                 .dsText(.body20).foregroundStyle(DS.textPrimary)
                                 .fixedSize(horizontal: false, vertical: true)
                             Button {
@@ -93,7 +94,9 @@ extension FeedScreen {
                                     Text(steps.copied ? "Copied" : "Copy").dsText(.heading20)
                                         .foregroundStyle(steps.copied ? DS.confirmInk : DS.textPrimary)
                                 }
-                                .contentShape(Rectangle())
+                                // Past its words, so a finger finds it and
+                                // the bubble keeps its height.
+                                .contentShape(Rectangle().inset(by: -DS.Space.s2))
                             }
                             // A word in a row, so it wears the row's press.
                             .buttonStyle(RowPress())
@@ -102,9 +105,7 @@ extension FeedScreen {
                                 .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
-                        .padding(.horizontal, DSThreadBubble.padH)
-                        .padding(.vertical, DSThreadBubble.padV)
-                        .background(DSBubble.quiet, in: DSBubble.says())
+                        .dsSaid()
                         Spacer(minLength: 0)
                     }
                     .padding(.leading, HomeThread.lead)

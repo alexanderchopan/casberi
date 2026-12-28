@@ -164,20 +164,9 @@ extension FeedScreen {
             // (The pinned address is every live one now).
             MoveMenu.pick(.receive, chrome)
         } label: {
-            HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
-                Image(systemName: "clock")
-                    .dsGlyph(.body, weight: .regular)
-                    .foregroundStyle(DS.attention)
-                    .frame(width: DSRoomChassis.headGlyph)
-                    .accessibilityHidden(true)
-                HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
-                    walletLedgerWords(symbol, fact: state, factInk: DS.attentionInk)
-                    Spacer(minLength: DS.Space.s2)
-                    walletRowFigure(figure, tone: DS.textSecondary)
-                }
+            walletLedgerLabel(symbol, fact: state, factInk: DS.attentionInk, figure: figure, tone: DS.textSecondary) {
+                walletStateMark("clock", DS.attention)
             }
-            .frame(minHeight: WalletCardStyle.ledgerHead)
-            .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
         .dsHover()
@@ -387,9 +376,7 @@ extension FeedScreen {
             Task { await starfish.read(coSigner: coSigner) }
         } label: {
             HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
-                Image(systemName: starfish.isBusy ? "clock" : "arrow.clockwise")
-                    .dsGlyph(.body, weight: .regular)
-                    .foregroundStyle(row.warns ? DS.attentionInk : DS.textSecondary)
+                walletStateMark(starfish.isBusy ? "clock" : "arrow.clockwise", row.warns ? DS.attentionInk : DS.textSecondary)
                     .frame(width: DSRoomChassis.headGlyph)
                     .accessibilityHidden(true)
                 walletLedgerWords(row.name, fact: row.fact, nameInk: row.warns ? DS.attentionInk : DS.textSecondary)
@@ -536,9 +523,7 @@ extension FeedScreen {
     func walletTacitStatusRow(_ status: TacitAccount.Status, named: Bool = false) -> some View {
         // Under its own name on Private; on All it says whose it is.
         let line = HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
-            Image(systemName: status.readsAgain ? "arrow.clockwise" : "clock")
-                .dsGlyph(.body, weight: .regular)
-                .foregroundStyle(status.warns ? DS.attentionInk : DS.textSecondary)
+            walletStateMark(status.readsAgain ? "arrow.clockwise" : "clock", status.warns ? DS.attentionInk : DS.textSecondary)
                 .frame(width: DSRoomChassis.headGlyph)
                 .accessibilityHidden(true)
             if named {
@@ -586,18 +571,10 @@ extension FeedScreen {
                 DSHaptic.selection()
                 feedSheet = .claimLink(link.id)
             } label: {
-                HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
+                walletLedgerLabel(link.symbol, fact: line, factInk: nudges ? DS.attentionInk : DS.textSecondary,
+                                  figure: figure, tone: DS.textSecondary) {
                     walletRowMark(link.symbol, waiting: true)
-                        .frame(width: DSRoomChassis.headGlyph)
-                        .accessibilityHidden(true)
-                    HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
-                        walletLedgerWords(link.symbol, fact: line, factInk: nudges ? DS.attentionInk : DS.textSecondary)
-                        Spacer(minLength: DS.Space.s2)
-                        if let figure { walletRowFigure(figure, tone: DS.textSecondary) }
-                    }
                 }
-                .frame(minHeight: WalletCardStyle.ledgerHead)
-                .contentShape(Rectangle())
             }
             .buttonStyle(RowPress())
             .dsHover()
@@ -611,18 +588,9 @@ extension FeedScreen {
     /// Landed and owed to your address, not paid out: Send's foot is Claim.
     private func walletTacitClaimRow(_ l: TacitOut.Leaving, figure: String?) -> some View {
         Button { walletDo(.tacitSend) } label: {
-            HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
+            walletLedgerLabel("TAC", fact: String(localized: "Ready to claim"), figure: figure, tone: DS.textSecondary) {
                 walletRowMark("TAC", waiting: true)
-                    .frame(width: DSRoomChassis.headGlyph)
-                    .accessibilityHidden(true)
-                HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
-                    walletLedgerWords("TAC", fact: String(localized: "Ready to claim"))
-                    Spacer(minLength: DS.Space.s2)
-                    if let figure { walletRowFigure(figure, tone: DS.textSecondary) }
-                }
             }
-            .frame(minHeight: WalletCardStyle.ledgerHead)
-            .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
         .dsHover()
@@ -636,18 +604,9 @@ extension FeedScreen {
             DSHaptic.selection()
             if let action { action() } else { feedSheet = .onItsWay(item) }
         } label: {
-            HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
+            walletLedgerLabel(symbol, fact: line, figure: figure, tone: DS.textSecondary) {
                 walletRowMark(symbol, waiting: true)
-                    .frame(width: DSRoomChassis.headGlyph)
-                    .accessibilityHidden(true)
-                HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
-                    walletLedgerWords(symbol, fact: line)
-                    Spacer(minLength: DS.Space.s2)
-                    if let figure { walletRowFigure(figure, tone: DS.textSecondary) }
-                }
             }
-            .frame(minHeight: WalletCardStyle.ledgerHead)
-            .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
         .dsHover()
@@ -665,19 +624,12 @@ extension FeedScreen {
                                  holding: WalletHolding? = nil) -> some View {
         let shown = figure ?? held
         let label = Text(verbatim: [symbol, fact, shown].compactMap { $0 }.joined(separator: ". "))
-        let line = HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
+        let line = walletLedgerLabel(symbol, fact: fact, figure: shown,
+                                     tone: figure == nil ? DS.textSecondary : DS.textPrimary) {
             AssetMark(name: symbol, size: DS.Mark.row)
-                .frame(width: DSRoomChassis.headGlyph)
-                .accessibilityHidden(true)
-            HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
-                walletLedgerWords(symbol, fact: fact)
-                Spacer(minLength: DS.Space.s2)
-                if let shown { walletRowFigure(shown, tone: figure == nil ? DS.textSecondary : DS.textPrimary) }
-            }
         }
-        .frame(minHeight: WalletCardStyle.ledgerHead)
         if let holding {
-            Button { walletOpenHolding(holding) } label: { line.contentShape(Rectangle()) }
+            Button { walletOpenHolding(holding) } label: { line }
                 .buttonStyle(RowPress())
                 .dsHover()
                 .modifier(WalletRowMenu(has: !holding.verbs.isEmpty, act: { walletOpenHolding(holding) }) { walletHoldingMenu(holding) })
@@ -700,26 +652,18 @@ extension FeedScreen {
         return Button {
             door.open()
         } label: {
-            HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
+            walletLedgerLabel(h.symbol, fact: line, factInk: refused ? DS.destructiveInk : DS.textSecondary,
+                              figure: figure, tone: pending ? DS.textSecondary : DS.textPrimary) {
                 // Still in Railgun's hour, its mark recedes;
                 // refused, Privacy Pools' refused glyph and ink.
                 Group {
                     if refused {
-                        Image(systemName: "xmark.circle").dsGlyph(.body, weight: .regular).foregroundStyle(DS.destructive)
+                        walletStateMark("xmark.circle", DS.destructive)
                     } else {
                         walletRowMark(h.symbol, waiting: pending)
                     }
                 }
-                .frame(width: DSRoomChassis.headGlyph)
-                .accessibilityHidden(true)
-                HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
-                    walletLedgerWords(h.symbol, fact: line, factInk: refused ? DS.destructiveInk : DS.textSecondary)
-                    Spacer(minLength: DS.Space.s2)
-                    walletRowFigure(figure, tone: pending ? DS.textSecondary : DS.textPrimary)
-                }
             }
-            .frame(minHeight: WalletCardStyle.ledgerHead)
-            .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
         .dsHover()
@@ -822,26 +766,16 @@ extension FeedScreen {
         return Button {
             door.open()
         } label: {
-            HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
+            walletLedgerLabel(row.title, fact: state, factInk: stateInk,
+                              figure: figure, tone: row.kind == .held ? DS.textPrimary : DS.textSecondary) {
                 Group {
                     if let glyph {
-                        Image(systemName: glyph)
-                            .dsGlyph(.body, weight: .regular)
-                            .foregroundStyle(hue)
+                        walletStateMark(glyph, hue)
                     } else {
                         walletRowMark(row.symbol, waiting: row.kind == .waiting)
                     }
                 }
-                .frame(width: DSRoomChassis.headGlyph)
-                .accessibilityHidden(true)
-                HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
-                    walletLedgerWords(row.title, fact: state, factInk: stateInk)
-                    Spacer(minLength: DS.Space.s2)
-                    walletRowFigure(figure, tone: row.kind == .held ? DS.textPrimary : DS.textSecondary)
-                }
             }
-            .frame(minHeight: WalletCardStyle.ledgerHead)
-            .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
         .dsHover()
@@ -889,6 +823,14 @@ extension FeedScreen {
                 walletOpenHolding(holding)
             }
         })
+    }
+
+    /// A state's glyph where a token's mark would stand: waiting, refused,
+    /// read again.
+    func walletStateMark(_ glyph: String, _ ink: Color) -> some View {
+        Image(systemName: glyph)
+            .dsGlyph(.body, weight: .regular)
+            .foregroundStyle(ink)
     }
 
     /// **A HOLDINGS ROW'S MARK:** the token's own. Money nobody

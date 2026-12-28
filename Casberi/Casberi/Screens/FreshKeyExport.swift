@@ -82,59 +82,24 @@ struct FreshKeyPage: View {
             VStack(alignment: .leading, spacing: DS.Space.s3) {
                 Text(verbatim: "\(FreshExport.networkName(entry.network)) · \(AddressTail.short(entry.address))")
                     .dsText(.subhead15).foregroundStyle(DS.textSecondary)
-                well
-                Button {
+                // Blurred until held: the key is on screen only while a finger is.
+                DSHeldSecret(label: String(localized: "Your private key, hidden"), revealed: $revealed) {
+                    Text(verbatim: key.grouped)
+                        .dsText(.mono20)
+                        .foregroundStyle(DS.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                DSKeyTile(glyph: copied ? "checkmark" : "doc.on.doc", word: copied ? String(localized: "Copied") : String(localized: "Copy")) {
                     DSPasteboard.copySensitive(key.hex)
                     withAnimation(DS.Motion.standard) { copied = true }
                     Task { @MainActor in
                         try? await Task.sleep(for: .seconds(1.2))
                         withAnimation(DS.Motion.standard) { copied = false }
                     }
-                } label: {
-                    VStack(spacing: DS.Space.s1) {
-                        Image(systemName: copied ? "checkmark" : "doc.on.doc")
-                            .dsGlyph(.title).foregroundStyle(DS.pickInk)
-                            .contentTransition(.symbolEffect(.replace))
-                            .frame(width: 36, height: 36)
-                        Text(verbatim: copied ? String(localized: "Copied") : String(localized: "Copy"))
-                            .dsText(.subhead15).foregroundStyle(DS.textPrimary)
-                    }
-                    .frame(minWidth: 64, minHeight: DS.Hit.min)
                 }
-                .buttonStyle(PressSpring())
                 DSFootnote("Import it as a private key into any wallet.")
             }
         }
         .background(DS.surfaceSheet.ignoresSafeArea())
-    }
-
-    /// Blurred until held: the key is on screen only while a finger is.
-    private var well: some View {
-        ZStack {
-            Text(verbatim: key.grouped)
-                .dsText(.mono20)
-                .foregroundStyle(DS.textPrimary)
-                .fixedSize(horizontal: false, vertical: true)
-                .blur(radius: revealed ? 0 : 12)
-                .accessibilityHidden(!revealed)
-            if !revealed {
-                VStack(spacing: DS.Space.s1) {
-                    Image(systemName: "eye").dsGlyph(.title).foregroundStyle(DS.textPrimary)
-                    Text("Hold to show").dsText(.heading20).foregroundStyle(DS.textPrimary)
-                    Text("Nobody nearby?").dsText(.subhead15).foregroundStyle(DS.textSecondary)
-                }
-                .transition(.opacity)
-            }
-        }
-        .frame(maxWidth: .infinity, minHeight: 140)
-        .padding(DS.Space.s4)
-        .background(DS.fillFaint, in: RoundedRectangle(cornerRadius: DS.Radius.card))
-        .contentShape(Rectangle())
-        .onLongPressGesture(minimumDuration: 60, maximumDistance: 60, perform: {}, onPressingChanged: { pressing in
-            withAnimation(DS.Motion.standard) { revealed = pressing }
-        })
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Your private key, hidden"))
-        .accessibilityAction(named: Text("Show")) { withAnimation(DS.Motion.standard) { revealed.toggle() } }
     }
 }

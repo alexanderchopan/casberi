@@ -222,7 +222,7 @@ struct WatchTokenSheet: View {
                 }
                 Spacer(minLength: DS.Space.s2)
                 if busy {
-                    DSSpinner().frame(minWidth: DS.Hit.min, minHeight: DS.Hit.min)
+                    DSSpinner()
                 } else {
                     // The list's own + and tick, as Link's and Subscriptions'
                     // rows end (2026-12-22): one glyph, one right edge.

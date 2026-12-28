@@ -803,21 +803,16 @@ struct MoveSecurity: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
-                HStack {
-                    Spacer()
-                    Button {
+                // The tray's pill, only while it can act: each network says
+                // its own step while the walk runs.
+                if !coSignerWalking {
+                    DSAskButton(word: finished ? String(localized: "Done") : on ? String(localized: "Turn on") : String(localized: "Turn off")) {
                         if finished { coSignerTray = nil; coSignerSteps = [:] } else { walkCoSigner(on: on) }
-                    } label: {
-                        Text(finished ? String(localized: "Done") : on ? String(localized: "Turn on") : String(localized: "Turn off"))
-                            .dsText(.heading28)
-                            .foregroundStyle(coSignerWalking ? DS.textTertiary : DS.moveInk)
-                            .frame(minHeight: 44)
                     }
-                    .buttonStyle(RowPress())
-                    .disabled(coSignerWalking)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .transition(.opacity)
                 }
             }
-            .padding(.vertical, DS.Space.s4)
         }
     }
 

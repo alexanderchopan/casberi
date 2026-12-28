@@ -282,7 +282,9 @@ ESCAPE_ACTION = re.compile(r"accessibilityAction\(\s*\.escape\s*\)")
 # `walletLedgerWords(` is the Wallet's one-line ledger row: a
 # name and a fact as `Text`, on the same row head as `DSFeedRow`, so the same
 # reasoning holds (2026-11-23, Private's three earning rows).
-WORDS = re.compile(r"\bText\(|\bLabel\(|dsText|LocalizedStringKey|String\(localized:|\bDSFeedRow\(|\bwalletLedgerWords\(")
+# `walletLedgerLabel(` is that row with its mark and figure, so it draws the
+# same words.
+WORDS = re.compile(r"\bText\(|\bLabel\(|dsText|LocalizedStringKey|String\(localized:|\bDSFeedRow\(|\bwalletLedgerWords\(|\bwalletLedgerLabel\(")
 
 # --- Check 4 -----------------------------------------------------------------
 # A DRAWING SIZED FROM DATA. The first three patterns are unambiguous drawings;

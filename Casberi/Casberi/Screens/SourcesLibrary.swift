@@ -41,7 +41,7 @@ struct SourcesLibrary: View {
     let settings: (String) -> (() -> Void)?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DS.Space.s6) {
+        VStack(alignment: .leading, spacing: DSRoomChassis.sectionGap) {
             // **ONE TAP TO WHAT YOU USE.** The apps of yours last
             // opened here; before anything is yours, the same row is the way
             // in, each app wearing the plus.
@@ -80,7 +80,6 @@ struct SourcesLibrary: View {
             Text(verbatim: name)
                 .dsText(.heading24).foregroundStyle(DS.headInk)
                 .accessibilityAddTraits(.isHeader)
-                .padding(.bottom, DS.Space.s1)
             // One bubble per section, its lines bare inside (2026-12-12, the
             // canvas's B): a list to pick from, not seven things said.
             VStack(alignment: .leading, spacing: 0) {
@@ -90,7 +89,7 @@ struct SourcesLibrary: View {
                     }
                 }
             }
-            .dsListCard(vertical: DS.Space.s1)
+            .dsListCard()
         }
     }
 

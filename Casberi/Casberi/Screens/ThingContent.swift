@@ -1100,14 +1100,9 @@ struct ChatBubbles: View {
                 .frame(maxWidth: .infinity, alignment: mine ? .trailing : .leading)
             }
             if hiddenCount > 0 {
-                Button {
+                DSMoreRow(title: Text("Show \(hiddenCount) more"), opens: false) {
                     withAnimation(DS.Motion.standard) { expanded = true }
-                } label: {
-                    Text("Show \(hiddenCount) more")
-                        .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                 }
-                .buttonStyle(RowPress())
-                .dsHover()
             }
         }
         .padding(.horizontal, DSRoomChassis.leadInset)
@@ -1282,15 +1277,9 @@ struct PersonChatBubbles: View {
         let named = l.named
         VStack(alignment: .leading, spacing: DS.Space.s1) {
             if hiddenCount > 0 {
-                Button {
+                DSMoreRow(title: Text("Show \(hiddenCount) earlier"), opens: false) {
                     withAnimation(DS.Motion.standard) { expanded = true }
-                } label: {
-                    Text("Show \(hiddenCount) earlier")
-                        .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                 }
-                .buttonStyle(RowPress())
-                .dsHover()
-                .frame(maxWidth: .infinity)
                 .padding(.bottom, DS.Space.s2)
             }
             ForEach(l.indices, id: \.self) { index in

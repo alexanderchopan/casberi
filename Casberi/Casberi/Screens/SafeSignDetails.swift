@@ -34,9 +34,13 @@ struct SafeSignDetails: View {
                 withAnimation(DS.Motion.standard) { open.toggle(); if !open { rawOpen = false } }
                 DSHaptic.selection()
             } label: {
-                (Text("Details") + Text(verbatim: " ") + Text(Image(systemName: open ? "chevron.up" : "chevron.down")))
-                    .dsText(.body20).foregroundStyle(DS.textPrimary)
-                    .frame(minHeight: 44, alignment: .leading)
+                HStack(spacing: DS.Space.s1) {
+                    Text("Details").dsText(.body20).foregroundStyle(DS.textPrimary)
+                    Image(systemName: open ? "chevron.up" : "chevron.down")
+                        .dsGlyph(.tick, weight: .bold).foregroundStyle(DS.textSecondary)
+                        .accessibilityHidden(true)
+                }
+                    .frame(minHeight: DS.Hit.min, alignment: .leading)
                     .contentShape(Rectangle())
             }
             .buttonStyle(RowPress())

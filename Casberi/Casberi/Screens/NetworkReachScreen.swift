@@ -220,6 +220,7 @@ struct NetworkReachScreen: View {
                     } label: {
                         Text("Forget these receipts")
                             .dsText(.body20).foregroundStyle(DS.destructiveInk)
+                            .frame(minWidth: DS.Hit.min, minHeight: DS.Hit.min, alignment: .leading).contentShape(Rectangle())
                     }
                     .buttonStyle(RowPress())
                     .reachRow()
@@ -314,7 +315,7 @@ struct NetworkReachScreen: View {
             }
         }
         .padding(.top, DS.Space.s4)
-        .padding(.bottom, DS.Space.s1)
+        .padding(.bottom, DS.Space.s2)
         .padding(.horizontal, DSRoomChassis.rowInset)
         .contentShape(Rectangle())
         if let group {
@@ -442,11 +443,15 @@ private struct ReachDetail: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DS.Space.s6) {
-                VStack(alignment: .leading, spacing: DS.Space.s3) {
-                    ReachMark(brand: brand, glyph: "network")
-                        .scaleEffect(56 / DS.Mark.list, anchor: .topLeading)
-                        .frame(width: 56, height: 56, alignment: .topLeading)
-                    Text(verbatim: name).dsText(.heading34).foregroundStyle(DS.textPrimary)
+                VStack(alignment: .leading, spacing: DS.Space.s1) {
+                    HStack(spacing: DS.Space.s3) {
+                        ReachMark(brand: brand, glyph: "network")
+                            .scaleEffect(DS.Face.shelf / DS.Mark.list, anchor: .topLeading)
+                            .frame(width: DS.Face.shelf, height: DS.Face.shelf, alignment: .topLeading)
+                            .accessibilityHidden(true)
+                        Text(verbatim: name).dsText(.heading24).foregroundStyle(DS.textPrimary)
+                            .lineLimit(2).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
+                    }
                     if let status {
                         Text(verbatim: status.words)
                             .dsText(.body20).foregroundStyle(status.attention ? DS.attentionInk : DS.textSecondary)

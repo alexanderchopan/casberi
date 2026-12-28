@@ -168,10 +168,10 @@ struct WalletbeatIncidentHead: View {
 					DSHaptic.tap()
 					if let url = URL(string: source.url) { openURL(url) }
 				} label: {
-					HStack(alignment: .top, spacing: DS.Space.s3) {
+					HStack(alignment: .firstTextBaseline, spacing: DS.Space.s3) {
 						VStack(alignment: .leading, spacing: 2) {
 							Text(source.label)
-								.dsText(.subhead15)
+								.dsText(.body20)
 								.foregroundStyle(DS.textPrimary)
 								.multilineTextAlignment(.leading)
 								.fixedSize(horizontal: false, vertical: true)
@@ -181,10 +181,10 @@ struct WalletbeatIncidentHead: View {
 						}
 						Spacer(minLength: DS.Space.s2)
 						Image(systemName: "arrow.up.right")
-							.dsGlyph(.caption)
-							.foregroundStyle(DS.textTertiary)
+							.dsGlyph(.tick, weight: .bold)
+							.foregroundStyle(DS.textSecondary)
 					}
-					.padding(DS.Space.s3)
+					.padding(.vertical, DS.Space.s1)
 					.frame(maxWidth: .infinity, alignment: .leading)
 					.contentShape(Rectangle())
 				}

@@ -178,7 +178,7 @@ struct RecoveryCheckRows: View {
                         .foregroundStyle(net.standing == .notOwner ? DS.destructiveInk : DS.textSecondary)
                 }
                 .walletRowPitch()
-                .walletListRow()
+                .walletStackRow()
             }
             // The existing fix: Security's recovery row puts the key on.
             ForEach(YourAccountRecoveryCheck.fixable(last), id: \.chainId) { net in

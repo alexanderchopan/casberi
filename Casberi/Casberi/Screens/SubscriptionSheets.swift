@@ -507,9 +507,10 @@ struct SubscriptionAddTray: View {
                     }
                     .padding(.vertical, DS.Space.s2)
                 }
-                if !embedded {
-                    DSSlabButton(title: editing == nil ? String(localized: "Track \(pick.name)") : String(localized: "Save"),
-                                 enabled: amount != nil) { act(pick) }
+                if !embedded, amount != nil {
+                    DSAskButton(word: editing == nil ? String(localized: "Track \(pick.name)") : String(localized: "Save")) { act(pick) }
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .transition(.opacity)
                 }
             }
     }

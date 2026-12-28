@@ -301,7 +301,8 @@ extension FeedScreen {
                     AssetMark(name: taken.grant.spender, size: DS.Face.list)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: taken.grant.spender)
-                            .dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
+                            .dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
                         (Text(verbatim: "\(taken.grant.symbol) · ").foregroundStyle(DS.textTertiary)
                             + Text("Revoked").foregroundStyle(DS.confirmInk))
                             .dsText(.subhead15).lineLimit(1)
@@ -312,7 +313,7 @@ extension FeedScreen {
                 }
                 .walletRowPitch()
                 .accessibilityElement(children: .combine)
-                .walletListRow()
+                .walletStackRow()
             }
         }
     }

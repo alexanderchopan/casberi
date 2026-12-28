@@ -278,7 +278,7 @@ struct CopyAddressButton: View {
     var body: some View {
         Button {
             DSPasteboard.copySensitive(address)
-            DSHaptic.success()
+            DSHaptic.tap()
             withAnimation(DS.Motion.standard) { copied = true }
             DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
                 withAnimation(DS.Motion.standard) { copied = false }
@@ -1233,7 +1233,7 @@ struct AddressCard: View {
     /// nothing at all.
     private func didCopy(_ value: String) {
         DSPasteboard.copy(value)
-        DSHaptic.success()
+        DSHaptic.tap()
         copyToken &+= 1
         // The unfold is offered only where something is actually folded. A
         // handle, an email or a pubkey is drawn whole already (`reachLines`
@@ -1609,7 +1609,7 @@ struct AddressCard: View {
                 .dsListCard()
             }
             .padding(.horizontal, DSRoomChassis.leadInset)
-            .padding(.top, DS.Space.s6)
+            .padding(.top, DSRoomChassis.sectionGap)
         }
         // A young card says what will arrive: just named, nothing landed, it
         // was a head over an empty sheet. One quiet sentence states what
@@ -1903,6 +1903,7 @@ struct AddressCard: View {
                             Text("Edit")
                                 .dsText(.subhead15)
                                 .foregroundStyle(DS.pickInk)
+                                .frame(minWidth: DS.Hit.min, minHeight: DS.Hit.min, alignment: .trailing).contentShape(Rectangle())
                         }
                         .buttonStyle(RowPress())
                         .dsHover()
@@ -1916,7 +1917,7 @@ struct AddressCard: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, DSRoomChassis.leadInset)
-            .padding(.top, DS.Space.s6)
+            .padding(.top, DSRoomChassis.sectionGap)
             .onAppear { noteDraft = current.note ?? "" }
             .onChange(of: current.note) { _, new in
                 // A remote sync can land a note underneath an open draft —

@@ -150,7 +150,7 @@ struct WalletUnsignedSection: View {
                 .buttonStyle(RowPress())
                 .dsHover()
                 .accessibilityLabel(Text(verbatim: "\(safe.name). \(unsigned.word)"))
-                .walletListRow()
+                .walletStackRow()
             }
     }
 

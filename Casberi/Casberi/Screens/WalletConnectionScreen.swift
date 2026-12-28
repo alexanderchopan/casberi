@@ -11,7 +11,7 @@ import SwiftData
 /// here is what let that page stop looking like a settings page.
 ///
 /// **ON THE ACCOUNT PAGE'S GRAMMAR (2026-09-06)** — plain rows on
-/// the page's own ground, a `subhead15` tertiary caption, the same ink top.
+/// the page's own ground, a section's name over its list, the same ink top.
 /// It is one tap below a catalogue page and was the last thing in that journey
 /// still drawn as `insetGrouped` cards with `label15` headers, which is the
 /// settings-page look the ruling above says this door exists to avoid.
@@ -40,14 +40,10 @@ struct WalletConnectionScreen: View {
             if !inSheetStack {
                 Section { DSRoomTitleRow(title: String(localized: "Connection")).dsRoomTitleListRow() }
             }
-            Text("Chains")
-                .dsText(.subhead15).foregroundStyle(DS.textTertiary)
-                .padding(.top, DS.Space.s3)
-                .plainAccountRow()
-            // The chains are one list in one bubble, as the Wallet's pages
-            // stand theirs; the caption over it is its name.
+            // The chains are one list in one bubble, its name over it, as the
+            // Wallet's pages stand theirs.
             SectionPanelGroup {
-                EmptyView()
+                SectionPanelName(name: String(localized: "Chains"), glyph: "")
             } rows: {
                 Section {
                     ForEach(WalletChainStore.selectable, id: \.id) { chain in

@@ -71,30 +71,26 @@ struct WalletbeatDirectoryScreen: View {
 				VStack(alignment: .leading, spacing: DS.Space.s3) {
 					// The app's own scope control, not UIKit's gray segmented one
 					// — the switcher every room's rail already wears.
-					DSSectionSwitcher(sections: Kind.allCases, active: kind) { picked in
+					DSSectionSwitcher(sections: Kind.allCases, active: kind, scrolls: false) { picked in
 						withAnimation(DS.Motion.standard) { kind = picked }
 					}
 
-					HStack(spacing: DS.Space.s4) {
-						ForEach(Order.allCases) { option in
-							Button(action: { DSHaptic.tap(); order = option }) {
-								Text(option.label)
-									.dsText(.subhead15)
-									.foregroundStyle(order == option ? DS.textPrimary : DS.textTertiary)
-							}
-							.buttonStyle(RowPress())
-						}
-						Spacer()
+					DSRangeChips(ranges: Order.allCases, range: order, label: { $0.label }) { picked in
+						withAnimation(DS.Motion.standard) { order = picked }
 					}
 				}
 			}
 			.listRowSeparator(.hidden)
 			.listRowBackground(Color.clear)
+			.listRowInsets(EdgeInsets(top: DS.Space.s1, leading: DSRoomChassis.inset,
+			                          bottom: DS.Space.s1, trailing: DSRoomChassis.inset))
 
 			ForEach(entries) { entry in
 				row(entry)
 					.listRowSeparator(.hidden)
 					.listRowBackground(Color.clear)
+					.listRowInsets(EdgeInsets(top: DS.Space.s1, leading: DSRoomChassis.rowInset,
+					                          bottom: DS.Space.s1, trailing: DSRoomChassis.rowInset))
 			}
 
 			Section {
@@ -102,6 +98,8 @@ struct WalletbeatDirectoryScreen: View {
 			}
 			.listRowSeparator(.hidden)
 			.listRowBackground(Color.clear)
+			.listRowInsets(EdgeInsets(top: DS.Space.s1, leading: DSRoomChassis.rowInset,
+			                          bottom: DS.Space.s1, trailing: DSRoomChassis.rowInset))
 		}
 		.listStyle(.plain)
 		.scrollContentBackground(.hidden)
@@ -123,11 +121,18 @@ struct WalletbeatDirectoryScreen: View {
 		HStack(alignment: .center, spacing: DS.Space.s3) {
 			WalletbeatMark(name: entry.name, walletID: entry.id)
 			VStack(alignment: .leading, spacing: 2) {
-				Text(entry.name)
-					.dsText(.body20)
-					.foregroundStyle(DS.textPrimary)
-					.lineLimit(2)
-					.fixedSize(horizontal: false, vertical: true)
+				// The shape stands on the name's line, so the words under both
+				// have the row's width and don't wrap to four lines.
+				HStack(alignment: .center, spacing: DS.Space.s3) {
+					Text(entry.name)
+						.dsText(.body20)
+						.foregroundStyle(DS.textPrimary)
+						.lineLimit(2)
+						.fixedSize(horizontal: false, vertical: true)
+						.frame(maxWidth: .infinity, alignment: .leading)
+						.layoutPriority(1)
+					WalletbeatShape(counts: counts)
+				}
 				// ITS OWN LINE, deliberately. It could be squeezed into the fact line
 				// below, but that line's order is ruled — an unresolved incident
 				// leads it because it outranks coverage — and this is not a finding at
@@ -157,22 +162,27 @@ struct WalletbeatDirectoryScreen: View {
 					.foregroundStyle(DS.textTertiary)
 					.fixedSize(horizontal: false, vertical: true)
 			}
+			// The words take the row's slack themselves: a spacer beside them
+			// cost a long name the width that keeps it whole on a small phone.
+			.frame(maxWidth: .infinity, alignment: .leading)
 			.layoutPriority(1)
-			Spacer(minLength: DS.Space.s2)
-			WalletbeatShape(counts: counts)
 			// Watch is the verb on every row; a wallet already watched says so instead of
 			// offering a control that would do nothing.
 			if watching {
 				Text(String(localized: "Following"))
 					.dsText(.label15)
 					.foregroundStyle(DS.textTertiary)
-					.frame(width: 58, alignment: .trailing)
+					// Wider than "Follow": held to its column it broke mid-word.
+					.fixedSize()
+					.frame(minWidth: 58, alignment: .trailing)
 			} else {
 				Button(action: { watch(entry) }) {
 					Text(String(localized: "Follow"))
 						.dsText(.label15)
 						.foregroundStyle(DS.pickInk)
-						.frame(width: 58, alignment: .trailing)
+						// A full target: the row round it opens the card.
+						.frame(width: 58, height: DS.Hit.min, alignment: .trailing)
+						.contentShape(Rectangle())
 				}
 				.buttonStyle(RowPress())
 			}

@@ -734,6 +734,7 @@ struct ThingSheetView: View {
                             .settleIn(delay: 0.1)
                         // A card bought from Move: its code, read on open.
                         BitrefillCodeRows(thing: thing)
+                            .padding(.horizontal, DS.Space.s4)
                             .padding(.top, DS.Space.s4)
                             .settleIn(delay: 0.12)
                         VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil)
@@ -4263,26 +4264,10 @@ struct ThingSheetView: View {
                 // when the delete actually lands (corollary 3, build 176 —
                 // see `ThingRowKeying`).
                 if let linked = note.live {
-                    Button {
+                    DSDoorRow(icon: icon, title: Text(verbatim: linked.title)) {
                         walkingToScope = .none
                         walkingToNote = note
-                    } label: {
-                        HStack(spacing: DS.Space.s2) {
-                            Image(systemName: icon)
-                                .accessibilityHidden(true)
-                                .dsGlyph(.caption)
-                                .foregroundStyle(DS.textTertiary)
-                            Text(linked.title)
-                                .dsText(.body20)
-                                .foregroundStyle(DS.textPrimary)
-                                .lineLimit(2)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Spacer(minLength: 0)
-                        }
-                        .contentShape(Rectangle())
                     }
-                    .buttonStyle(RowPress())
-                    .dsHover()
                 }
             }
         }

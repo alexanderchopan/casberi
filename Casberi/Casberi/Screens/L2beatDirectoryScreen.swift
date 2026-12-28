@@ -110,7 +110,7 @@ struct L2beatDirectoryScreen: View {
 
 					// The app's own scope control, not UIKit's gray segmented one
 					// — the switcher every room's rail already wears.
-					DSSectionSwitcher(sections: Layer.allCases, active: layer) { picked in
+					DSSectionSwitcher(sections: Layer.allCases, active: layer, scrolls: false) { picked in
 						withAnimation(DS.Motion.standard) { layer = picked }
 					}
 
@@ -118,33 +118,31 @@ struct L2beatDirectoryScreen: View {
 					// a whole list, and three matches have no order worth choosing. Results
 					// rank prefix-first instead, which is the only order a search wants.
 					if !searching {
-						HStack(spacing: DS.Space.s4) {
-							ForEach(Order.allCases) { option in
-								Button(action: { DSHaptic.tap(); order = option }) {
-									Text(option.label)
-										.dsText(.subhead15)
-										.foregroundStyle(order == option ? DS.textPrimary : DS.textTertiary)
-								}
-								.buttonStyle(RowPress())
-							}
-							Spacer()
+						DSRangeChips(ranges: Order.allCases, range: order, label: { $0.label }) { picked in
+							withAnimation(DS.Motion.standard) { order = picked }
 						}
 					}
 				}
 			}
 			.listRowSeparator(.hidden)
 			.listRowBackground(Color.clear)
+			.listRowInsets(EdgeInsets(top: DS.Space.s1, leading: DSRoomChassis.inset,
+			                          bottom: DS.Space.s1, trailing: DSRoomChassis.inset))
 
 			ForEach(bands) { band in
 				if let head = band.head {
 					bandHead(head)
 						.listRowSeparator(.hidden)
 						.listRowBackground(Color.clear)
+						.listRowInsets(EdgeInsets(top: DS.Space.s1, leading: DSRoomChassis.rowInset,
+						                          bottom: DS.Space.s1, trailing: DSRoomChassis.rowInset))
 				}
 				ForEach(band.projects) { project in
 					row(project)
 						.listRowSeparator(.hidden)
 						.listRowBackground(Color.clear)
+						.listRowInsets(EdgeInsets(top: DS.Space.s1, leading: DSRoomChassis.rowInset,
+						                          bottom: DS.Space.s1, trailing: DSRoomChassis.rowInset))
 				}
 			}
 
@@ -152,6 +150,8 @@ struct L2beatDirectoryScreen: View {
 				emptySearchNote
 					.listRowSeparator(.hidden)
 					.listRowBackground(Color.clear)
+					.listRowInsets(EdgeInsets(top: DS.Space.s1, leading: DSRoomChassis.rowInset,
+					                          bottom: DS.Space.s1, trailing: DSRoomChassis.rowInset))
 			}
 
 			Section {
@@ -159,6 +159,8 @@ struct L2beatDirectoryScreen: View {
 			}
 			.listRowSeparator(.hidden)
 			.listRowBackground(Color.clear)
+			.listRowInsets(EdgeInsets(top: DS.Space.s1, leading: DSRoomChassis.rowInset,
+			                          bottom: DS.Space.s1, trailing: DSRoomChassis.rowInset))
 		}
 		.listStyle(.plain)
 		.scrollContentBackground(.hidden)
@@ -249,11 +251,19 @@ struct L2beatDirectoryScreen: View {
 		HStack(alignment: .center, spacing: DS.Space.s3) {
 			L2beatMark(name: project.name, chainID: project.id)
 			VStack(alignment: .leading, spacing: 2) {
-				Text(project.name)
-					.dsText(.body20)
-					.foregroundStyle(DS.textPrimary)
-					.lineLimit(2)
-					.fixedSize(horizontal: false, vertical: true)
+				// The strip stands on the name's line, so the words under both
+				// have the row's width.
+				HStack(alignment: .center, spacing: DS.Space.s3) {
+					Text(project.name)
+						.dsText(.body20)
+						.foregroundStyle(DS.textPrimary)
+						.lineLimit(2)
+						.fixedSize(horizontal: false, vertical: true)
+						.frame(maxWidth: .infinity, alignment: .leading)
+						.layoutPriority(1)
+					L2beatStrip(risks: project.orderedRisks)
+						.frame(width: 62)
+				}
 				// Side by side, but a fact that does not fit drops to the next line
 				// whole: squeezed in one row they read "Not stag… State vali…".
 				FlowLayout(spacing: DS.Space.s2, lineSpacing: 2, fitsWide: true) {
@@ -283,23 +293,27 @@ struct L2beatDirectoryScreen: View {
 					}
 				}
 			}
+			// The words take the row's slack themselves: a spacer beside them
+			// cost a long name the width that keeps it whole on a small phone.
+			.frame(maxWidth: .infinity, alignment: .leading)
 			.layoutPriority(1)
-			Spacer(minLength: DS.Space.s2)
-			L2beatStrip(risks: project.orderedRisks)
-				.frame(width: 62)
 			// Watch is the verb on every row; a chain already watched says so instead of
 			// offering a control that would do nothing.
 			if watching {
 				Text(String(localized: "Following"))
 					.dsText(.label15)
 					.foregroundStyle(DS.textTertiary)
-					.frame(width: 58, alignment: .trailing)
+					// Wider than "Follow": held to its column it broke mid-word.
+					.fixedSize()
+					.frame(minWidth: 58, alignment: .trailing)
 			} else {
 				Button(action: { watch(project) }) {
 					Text(String(localized: "Follow"))
 						.dsText(.label15)
 						.foregroundStyle(DS.pickInk)
-						.frame(width: 58, alignment: .trailing)
+						// A full target: the row round it opens the card.
+						.frame(width: 58, height: DS.Hit.min, alignment: .trailing)
+						.contentShape(Rectangle())
 				}
 				.buttonStyle(RowPress())
 			}

@@ -295,13 +295,10 @@ struct MoveKeysWalk: View {
     }
 
     private func says(_ words: Text, run: DSThreadRun = .init()) -> some View {
-        words.dsText(.body20).foregroundStyle(DS.newsInk)
+        words.lineSpacing(DSThreadBubble.leading).dsText(.body20).foregroundStyle(DS.newsInk)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, DSThreadBubble.padH)
-            .padding(.vertical, DSThreadBubble.padV)
-            // One run from one speaker: only its last bubble wears the point.
-            .background(DSBubble.quiet, in: DSBubble.says(run: run))
+            .dsSaid(run: run)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 

@@ -199,18 +199,9 @@ extension FeedScreen {
     }
 
     private func walletRoundUpsLabel(figure: String, state: String) -> some View {
-        HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
+        walletLedgerLabel("USDC", fact: state, figure: figure) {
             AssetMark(name: "USDC", size: DS.Mark.row)
-                .frame(width: DSRoomChassis.headGlyph)
-                .accessibilityHidden(true)
-            HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
-                walletLedgerWords("USDC", fact: state)
-                Spacer(minLength: DS.Space.s2)
-                walletRowFigure(figure, tone: DS.textPrimary)
-            }
         }
-        .frame(minHeight: WalletCardStyle.ledgerHead)
-        .contentShape(Rectangle())
     }
 
     /// **AZTEC ON ITS WAY BACK FROM OLLA:** "AZTEC On its
@@ -223,18 +214,11 @@ extension FeedScreen {
         let figure = usd.map { mask ?? WalletValue.exactMoney($0) }
         let word = ready ? String(localized: "Ready to claim") : String(localized: "On its way")
         return Button { walletOpenLend(.takeBack, m) } label: {
-            HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
+            walletLedgerLabel("AZTEC", fact: word, factInk: ready ? DS.attentionInk : DS.textSecondary,
+                              figure: figure ?? FeedScreen.heldWords(units, decimals: 18),
+                              tone: usd == nil ? DS.textSecondary : DS.textPrimary) {
                 AssetMark(name: "AZTEC", size: DS.Mark.row)
-                    .frame(width: DSRoomChassis.headGlyph)
-                    .accessibilityHidden(true)
-                HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
-                    walletLedgerWords("AZTEC", fact: word, factInk: ready ? DS.attentionInk : DS.textSecondary)
-                    Spacer(minLength: DS.Space.s2)
-                    walletRowFigure(figure ?? FeedScreen.heldWords(units, decimals: 18), tone: usd == nil ? DS.textSecondary : DS.textPrimary)
-                }
             }
-            .frame(minHeight: WalletCardStyle.ledgerHead)
-            .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
         .dsHover()
@@ -285,18 +269,9 @@ extension FeedScreen {
         return Button {
             walletOpenLend(.takeBack, m)
         } label: {
-            HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
+            walletLedgerLabel(title, fact: line, figure: figure) {
                 AssetMark(name: m.symbol, size: DS.Mark.row)
-                    .frame(width: DSRoomChassis.headGlyph)
-                    .accessibilityHidden(true)
-                HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
-                    walletLedgerWords(title, fact: line)
-                    Spacer(minLength: DS.Space.s2)
-                    walletRowFigure(figure)
-                }
             }
-            .frame(minHeight: WalletCardStyle.ledgerHead)
-            .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
         .dsHover()
@@ -314,18 +289,9 @@ extension FeedScreen {
         // item 2): "5.1% on Aave"; its own page keeps it.
         let line = Self.lentRate(m, lend: lend) ?? m.placeName
         return Button { walletOpenHolding(holding) } label: {
-            HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
+            walletLedgerLabel(title, fact: line, figure: figure) {
                 AssetMark(name: m.symbol, size: DS.Mark.row)
-                    .frame(width: DSRoomChassis.headGlyph)
-                    .accessibilityHidden(true)
-                HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
-                    walletLedgerWords(title, fact: line)
-                    Spacer(minLength: DS.Space.s2)
-                    walletRowFigure(figure)
-                }
             }
-            .frame(minHeight: WalletCardStyle.ledgerHead)
-            .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
         .dsHover()

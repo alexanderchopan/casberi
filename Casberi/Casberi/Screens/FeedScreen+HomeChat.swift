@@ -611,10 +611,10 @@ private struct HomeChatAsked: View {
             DSHaptic.selection()
             putAway()
         } label: {
-            Text(verbatim: words).dsText(.body20).foregroundStyle(DS.textPrimary)
-                .padding(.horizontal, DSThreadBubble.padH)
-                .padding(.vertical, DSThreadBubble.padV)
-                .background(DSBubble.lifted, in: DSBubble.says(yours: true))
+            Text(verbatim: words)
+                .lineSpacing(DSThreadBubble.leading)
+                .dsText(.body20).foregroundStyle(DS.textPrimary)
+                .dsSaid(yours: true)
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressSpring())

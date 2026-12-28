@@ -456,6 +456,18 @@ struct DSThreadBubble: ViewModifier {
     }
 }
 
+extension View {
+    /// What is said in a thread: its air, its grey and its round shape. Told
+    /// stands on the page's grey, yours a step lighter. The words set
+    /// `DSThreadBubble.leading` themselves, before `dsText`, whose own
+    /// spacing would win from here.
+    func dsSaid(yours: Bool = false, run: DSThreadRun = DSThreadRun()) -> some View {
+        padding(.horizontal, DSThreadBubble.padH)
+            .padding(.vertical, DSThreadBubble.padV)
+            .background(yours ? DSBubble.lifted : DSBubble.quiet, in: DSBubble.says(yours: yours, run: run))
+    }
+}
+
 extension EnvironmentValues {
     /// Rows in this subtree are a thread: the lead stands outside, the words
     /// in a bubble that hugs them (Home, `DSThreadBubble`).

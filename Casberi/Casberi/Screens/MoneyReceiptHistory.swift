@@ -80,8 +80,8 @@ struct MoneyHistoryRows: View {
                 DSMoreRow(title: Text("Every transfer"), action: onAll)
             }
         }
-        // In the receipt's column: the card pads its own words.
-        .padding(.horizontal, DSRoomChassis.leadInset - DS.Space.s4)
+        // At the sheet's inset: the card pads its own words.
+        .padding(.horizontal, DSRoomChassis.inset)
     }
 
     /// A transfer's signed figure and its unit, off the bridge's own stamped

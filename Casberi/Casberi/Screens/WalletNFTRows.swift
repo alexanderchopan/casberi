@@ -79,7 +79,7 @@ struct WalletNFTCollectionRows: View {
                         .walletRowPitch()
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(PressSpring())
+                .buttonStyle(RowPress())
             }
         }
         .task(id: taskKey) { await load() }
@@ -108,7 +108,8 @@ struct WalletNFTCollectionRows: View {
                 .accessibilityHidden(true)
             Text(collection.name)
                 .dsText(.body20).foregroundStyle(DS.textPrimary)
-                .lineLimit(1)
+                .lineLimit(2).multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
         // Linked's one-line rows' height: one list, one rhythm.

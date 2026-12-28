@@ -115,16 +115,16 @@ struct WalletRow<Trailing: View>: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .dsText(.body20).foregroundStyle(DS.textPrimary)
-                    .lineLimit(titleWraps ? nil : 1)
-                    .fixedSize(horizontal: false, vertical: titleWraps)
+                    .lineLimit(titleWraps ? nil : 2)
+                    .fixedSize(horizontal: false, vertical: true)
                 if let subtitleText {
                     subtitleText
                         .dsText(.subhead15).foregroundStyle(DS.textTertiary)
-                        .lineLimit(1)
+                        .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                 } else if let subtitle {
                     Text(subtitle)
                         .dsText(.subhead15).foregroundStyle(DS.textTertiary)
-                        .lineLimit(1)
+                        .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                 }
             }
             Spacer(minLength: DS.Space.s2)
@@ -358,31 +358,6 @@ struct WalletRunwayRail: View {
             return dates.count == 1
                 ? String(localized: "One, on \(from).")
                 : String(localized: "\(dates.count) between \(from) and \(to).")
-        }
-    }
-}
-
-/// A section's name, with an optional count-link on its trailing edge. At the
-/// title rung: the cards are gone, so a section's name takes the
-/// card-name size, the same `heading24` every other room's sections wear; the
-/// small gray label it was read as an eyebrow by another name. The
-/// label IS the door: "Activity · 128 total ›" replaces a centered "See all"
-/// row sitting below the content it opens.
-struct WalletSectionLabel: View {
-    let title: String
-    var trailingTitle: String? = nil
-    var onTapTrailing: (() -> Void)? = nil
-
-    var body: some View {
-        HStack(spacing: DS.Space.s2) {
-            Text(title)
-                .dsText(.heading24)
-                .foregroundStyle(DS.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 0)
-            if let trailingTitle, let onTapTrailing {
-                DSMoreLink(title: Text(trailingTitle), action: onTapTrailing)
-            }
         }
     }
 }

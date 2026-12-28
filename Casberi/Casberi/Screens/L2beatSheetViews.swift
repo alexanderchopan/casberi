@@ -131,18 +131,18 @@ struct L2beatMilestoneHead: View {
 				DSHaptic.tap()
 				if let link = URL(string: url) { openURL(link) }
 			} label: {
-				HStack(alignment: .top, spacing: DS.Space.s3) {
+				HStack(alignment: .firstTextBaseline, spacing: DS.Space.s3) {
 					Text(L2beatSheetCopy.host(of: url))
-						.dsText(.subhead15)
+						.dsText(.body20)
 						.foregroundStyle(DS.textPrimary)
 						.multilineTextAlignment(.leading)
 						.fixedSize(horizontal: false, vertical: true)
 					Spacer(minLength: DS.Space.s2)
 					Image(systemName: "arrow.up.right")
-						.dsGlyph(.caption)
-						.foregroundStyle(DS.textTertiary)
+						.dsGlyph(.tick, weight: .bold)
+						.foregroundStyle(DS.textSecondary)
 				}
-				.padding(DS.Space.s3)
+				.padding(.vertical, DS.Space.s1)
 				.frame(maxWidth: .infinity, alignment: .leading)
 				.contentShape(Rectangle())
 			}

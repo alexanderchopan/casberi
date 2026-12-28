@@ -247,7 +247,7 @@ extension FeedScreen {
     /// the ink on balance lists).
     private func aztecRowLabel(title: String, line: String?, figure: String?, mark: String?, tone: Color,
                                arriving: Bool) -> some View {
-        HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
+        walletLedgerLabel(title, fact: line, figure: figure, tone: tone) {
             Group {
                 // On its way in, its own mark dimmed.
                 if let mark {
@@ -256,15 +256,7 @@ extension FeedScreen {
                     ProtocolInlineMark(mark: "aztec")
                 }
             }
-            .frame(width: DSRoomChassis.headGlyph)
-            .accessibilityHidden(true)
-            HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
-                walletLedgerWords(title, fact: line)
-                Spacer(minLength: DS.Space.s2)
-                if let figure { walletRowFigure(figure, tone: tone) }
-            }
         }
-        .frame(minHeight: WalletCardStyle.ledgerHead)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: [title, line, figure].compactMap { $0 }.joined(separator: ". ")))
     }
@@ -297,15 +289,17 @@ extension FeedScreen {
                         .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: AztecGrantsShape.appName(host: grant.host))
-                                .dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
+                                .dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(2)
+                                .fixedSize(horizontal: false, vertical: true)
                             Text(verbatim: AztecGrantsShape.line(grant))
-                                .dsText(.subhead15).foregroundStyle(DS.textSecondary).lineLimit(1)
+                                .dsText(.subhead15).foregroundStyle(DS.textSecondary).lineLimit(2)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: DS.Space.s2)
                         aztecTakeBackWord(grant)
                     }
                     .walletRowPitch()
-                    .walletListRow()
+                    .walletStackRow()
                 }
                 .task { await store.refresh() }
             }

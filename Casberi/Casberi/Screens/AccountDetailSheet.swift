@@ -585,12 +585,12 @@ struct AccountDetailSheet: View {
             let found = reach.undeclaredHosts == 1
                 ? Text("1 host not on the list")
                 : Text("\(reach.undeclaredHosts) hosts not on the list")
-            return week + found.fontWeight(.semibold).foregroundStyle(DS.attentionInk)
+            return week + found.fontWeight(.medium).foregroundStyle(DS.attentionInk)
         }
         let fact = reach.services == 1
             ? Text("1 service, declared")
             : Text("\(reach.services) services, every one declared")
-        return week + fact.fontWeight(.semibold).foregroundStyle(DS.textPrimary)
+        return week + fact.fontWeight(.medium).foregroundStyle(DS.textPrimary)
     }
 
     // MARK: - Notifications

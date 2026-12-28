@@ -92,14 +92,15 @@ struct TokenQuickSheet: View {
     /// position sits in says nothing the screen you tapped from didn't.
     @ViewBuilder private var heldInSection: some View {
         if route.holders.count > 1 {
-            VStack(alignment: .leading, spacing: DS.Space.s1) {
-                WalletSectionLabel(title: String(localized: "Held in"))
+            SheetCard(name: String(localized: "Held in")) {
                 ForEach(route.holders) { holder in
                     WalletRow(mark: .face(holder.address), title: holder.label) {
                         WalletRowValue(value: WalletValue.money(holder.usd))
                     }
                 }
             }
+            // The card pads its own words, and the page's column is in already.
+            .padding(.horizontal, -DSRoomChassis.titleIndent)
             .padding(.top, DS.Space.s6)
         }
     }

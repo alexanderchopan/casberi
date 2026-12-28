@@ -163,7 +163,7 @@ struct MoveExportKey: View {
         }
         keyWell(key)
         HStack(spacing: DS.Space.s4) {
-            tile(copied ? "checkmark" : "doc.on.doc", copied ? String(localized: "Copied") : String(localized: "Copy")) {
+            DSKeyTile(glyph: copied ? "checkmark" : "doc.on.doc", word: copied ? String(localized: "Copied") : String(localized: "Copy")) {
                 DSPasteboard.copySensitive(key.hex)
                 withAnimation(DS.Motion.standard) { copied = true }
                 Task { @MainActor in
@@ -171,7 +171,7 @@ struct MoveExportKey: View {
                     withAnimation(DS.Motion.standard) { copied = false }
                 }
             }
-            tile(asQR ? "textformat" : "qrcode", asQR ? String(localized: "Text") : String(localized: "QR")) {
+            DSKeyTile(glyph: asQR ? "textformat" : "qrcode", word: asQR ? String(localized: "Text") : String(localized: "QR")) {
                 withAnimation(DS.Motion.standard) { asQR.toggle() }
             }
         }
@@ -182,13 +182,13 @@ struct MoveExportKey: View {
     /// The Aztec account's keys, once: held to show, copied together.
     @ViewBuilder private func revealAztec(_ keys: AztecKeys) -> some View {
         Text("Aztec").dsText(.subhead15).foregroundStyle(DS.textSecondary)
-        hiddenWell(label: String(localized: "Your Aztec keys, hidden")) {
+        DSHeldSecret(label: String(localized: "Your Aztec keys, hidden"), revealed: $revealed) {
             Text(verbatim: keys.text)
                 .dsText(.mono15)
                 .foregroundStyle(DS.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        tile(copied ? "checkmark" : "doc.on.doc", copied ? String(localized: "Copied") : String(localized: "Copy")) {
+        DSKeyTile(glyph: copied ? "checkmark" : "doc.on.doc", word: copied ? String(localized: "Copied") : String(localized: "Copy")) {
             DSPasteboard.copySensitive(keys.text)
             withAnimation(DS.Motion.standard) { copied = true }
             Task { @MainActor in
@@ -207,7 +207,7 @@ struct MoveExportKey: View {
              ? String(localized: "Ethereum") + " · " + String(localized: "\(phraseAt + 1) of \(phrases.count)")
              : String(localized: "Ethereum"))
             .dsText(.subhead15).foregroundStyle(DS.textSecondary)
-        hiddenWell(label: String(localized: "Your recovery phrase, hidden")) {
+        DSHeldSecret(label: String(localized: "Your recovery phrase, hidden"), revealed: $revealed) {
             let third = (words.count + 2) / 3
             HStack(alignment: .top, spacing: DS.Space.s2) {
                 phraseColumn(words, 0..<min(third, words.count))
@@ -216,7 +216,7 @@ struct MoveExportKey: View {
             }
         }
         HStack(spacing: DS.Space.s4) {
-            tile(copied ? "checkmark" : "doc.on.doc", copied ? String(localized: "Copied") : String(localized: "Copy")) {
+            DSKeyTile(glyph: copied ? "checkmark" : "doc.on.doc", word: copied ? String(localized: "Copied") : String(localized: "Copy")) {
                 DSPasteboard.copySensitive(words.joined(separator: " "))
                 withAnimation(DS.Motion.standard) { copied = true }
                 Task { @MainActor in
@@ -226,7 +226,7 @@ struct MoveExportKey: View {
             }
             // A second wallet's words, where this phone opened one.
             if phrases.count > 1 {
-                tile("arrow.right", String(localized: "Next")) {
+                DSKeyTile(glyph: "arrow.right", word: String(localized: "Next")) {
                     phraseAt = (phraseAt + 1) % phrases.count
                     withAnimation(DS.Motion.standard) { revealed = false; stage = .phraseShown(phrases[phraseAt]) }
                 }
@@ -253,7 +253,7 @@ struct MoveExportKey: View {
 
     /// Blurred until held: the key is on screen only while a finger is.
     private func keyWell(_ key: YourAccountExport.Key) -> some View {
-        hiddenWell(label: String(localized: "Your private key, hidden")) {
+        DSHeldSecret(label: String(localized: "Your private key, hidden"), revealed: $revealed) {
             if asQR, let code = SignerRequestSheet.code(key.hex) {
                 Image(uiImage: code)
                     .interpolation(.none).resizable().scaledToFit()
@@ -267,47 +267,6 @@ struct MoveExportKey: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-    }
-
-    /// The one well every secret stands in: blurred under "Hold to show",
-    /// clear only while a finger holds it.
-    private func hiddenWell<Secret: View>(label: String, @ViewBuilder _ secret: () -> Secret) -> some View {
-        ZStack {
-            Group { secret() }
-                .blur(radius: revealed ? 0 : 12)
-                .accessibilityHidden(!revealed)
-            if !revealed {
-                VStack(spacing: DS.Space.s1) {
-                    Image(systemName: "eye").dsGlyph(.title).foregroundStyle(DS.textPrimary)
-                    Text("Hold to show").dsText(.heading20).foregroundStyle(DS.textPrimary)
-                    Text("Nobody nearby?").dsText(.subhead15).foregroundStyle(DS.textSecondary)
-                }
-                .transition(.opacity)
-            }
-        }
-        .frame(maxWidth: .infinity, minHeight: 140)
-        .padding(DS.Space.s4)
-        .background(DS.fillFaint, in: RoundedRectangle(cornerRadius: DS.Radius.card))
-        .contentShape(Rectangle())
-        .onLongPressGesture(minimumDuration: 60, maximumDistance: 60, perform: {}, onPressingChanged: { pressing in
-            withAnimation(DS.Motion.standard) { revealed = pressing }
-        })
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: label))
-        .accessibilityAction(named: Text("Show")) { withAnimation(DS.Motion.standard) { revealed.toggle() } }
-    }
-
-    private func tile(_ glyph: String, _ word: String, _ act: @escaping () -> Void) -> some View {
-        Button(action: act) {
-            VStack(spacing: DS.Space.s1) {
-                Image(systemName: glyph).dsGlyph(.title).foregroundStyle(DS.moveInk)
-                    .contentTransition(.symbolEffect(.replace))
-                    .frame(width: 36, height: 36)
-                Text(verbatim: word).dsText(.subhead15).foregroundStyle(DS.textPrimary)
-            }
-            .frame(minWidth: 64, minHeight: DS.Hit.min)
-        }
-        .buttonStyle(PressSpring())
     }
 
     private func step(_ n: Int, _ title: String, _ line: String) -> some View {

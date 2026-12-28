@@ -23,6 +23,7 @@ struct WalletDelegationSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: DS.Space.s4) {
                 head
+                    .padding(.top, DS.Space.s8 - DS.Space.s4)
                     .settleIn(delay: 0.06)
                 if delegation.isUnknown {
                     Text("If you didn’t sign this, move your money to a new account.")

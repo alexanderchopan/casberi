@@ -122,9 +122,10 @@ Widgets keep their own `widget*` rungs. A tile is a piece of Home: its ground is
 | A control at a row's end (a star) | `DSPushRowLabel`'s `trailing:` slot; a mark in the words is `Text(Image(systemName:))` |
 | A verb, or a way out of a sheet | `DSDoorRow` (a verb is a row, never a pill) |
 | A value to copy | `DSCopyRow` |
+| A private key or its words | `DSHeldSecret`, clear only while held, with `DSKeyTile` for Copy, QR and Next |
 | A setting | `DSToggleRow`: Off | On on the bar's white pick (`AccountSwitch`), never the system toggle |
 | The rest of a long list | `DSMoreRow` |
-| Money: a token, a move, a holding | `walletListRow()` + `TokenRowLabel` |
+| Money: a token, a move, a holding | `walletListRow()` + `TokenRowLabel`; a holding's line in a card `walletLedgerLabel` |
 | A name and its money | `DSLineOrStack` (money never cut: it drops under the name) |
 | A fact | `DSSpecTable` + `DSSpecRow` |
 | A run of facts under a figure | `DSFactLines`: one line, else two, each a whole number of facts with no dot at a line's end |
@@ -148,7 +149,7 @@ Widgets keep their own `widget*` rungs. A tile is a piece of Home: its ground is
 | A Wallet page's answer | `DSOpening` around `DSTypedHead`, its windows on the bar under it. A bubble tapped on Home grows into it (`CardGrow`), one way only, off under Reduce Motion |
 | The one verb an ask waits for | `DSReplyBubble`; on Home `DSAskButton`, a white pill |
 | A note in the Notes list | A note in the pocket (`NotePocket`, `NoteSlipRow`; `NoteSlip` for a note on a thing). Beside the rail on iPad, notes on things stay bubbles (`.noteBubble()`) |
-| What is said | `DSBubble.says()`; slabs, fields, chips and buttons are round at all four corners, `DSBubble.list()` |
+| What is said | `dsSaid(yours:run:)`: the thread's air, grey and shape, `DSBubble.says()` where only the shape is wanted; slabs, fields, chips and buttons are round at all four corners, `DSBubble.list()` |
 | What you can do | `DSReplyActs`: one act is large, several about one thing stand in one line (`line: true`); a page's own pages `DSReplyDoors` |
 | The card a list stands in | `SectionPanelGroup` in a `List`, `dsListCard()` outside one |
 | A Move page | `MoveReceiptDeck`, `MovePad`, `MoveReceipt` |

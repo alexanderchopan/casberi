@@ -53,14 +53,13 @@ ALLOWED = {
     "Casberi/Casberi/Screens/MoveAztecPrivate.swift": 2,
     "Casberi/Casberi/Screens/MoveBack.swift": 2,
     "Casberi/Casberi/Screens/MoveDeck.swift": 3,
-    "Casberi/Casberi/Screens/MoveExportKey.swift": 4,
-    "Casberi/Casberi/Screens/FreshKeyExport.swift": 1,   # the blurred key's well, as MoveExportKey's
+    "Casberi/Casberi/Screens/MoveExportKey.swift": 2,
     "Casberi/Casberi/Screens/MoveLend.swift": 2,  # + Deposit/Withdraw under the title, controls
     "Casberi/Casberi/Screens/MovePrivate.swift": 3,
     "Casberi/Casberi/Screens/MoveRailgunPrivate.swift": 1,  # + Send's note field, a control
     "Casberi/Casberi/Screens/MoveReadyReceipt.swift": 1,  # Details, a control
     "Casberi/Casberi/Screens/MoveScreen.swift": 2,
-    "Casberi/Casberi/Screens/MoveSecurity.swift": 3,
+    "Casberi/Casberi/Screens/MoveSecurity.swift": 2,
     "Casberi/Casberi/Screens/MoveSentence.swift": 13,
     "Casberi/Casberi/Screens/NoteSheetViews.swift": 1,
     "Casberi/Casberi/Screens/OwnNodePage.swift": 3,

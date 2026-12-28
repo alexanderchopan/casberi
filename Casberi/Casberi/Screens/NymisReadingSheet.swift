@@ -44,7 +44,7 @@ struct NymisReadingSheet: View {
                     .dsText(.label15).foregroundStyle(DS.textSecondary)
             }
             .padding(.horizontal, DSRoomChassis.leadInset - DS.Space.s4)
-            .padding(.top, DS.Space.s4)
+            .padding(.top, DS.Space.s8 - DS.Space.s4)
 
             SheetCard(name: String(localized: "Nymis's reading")) {
                 // Nymis's summaries in their words, or a stored page

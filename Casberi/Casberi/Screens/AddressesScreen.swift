@@ -417,7 +417,7 @@ struct AddressesSection: View {
                         Text(row.when.formatted(date: .abbreviated, time: .omitted))
                             .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                     }
-                    .frame(minHeight: DSFeed.headHeight)
+                    .frame(minHeight: Self.rowPitch)
                     .dsListRow()
                 }
             }
@@ -624,15 +624,14 @@ struct AddressesSection: View {
         }
     }
 
-    /// A group's word, the Feed's own (`DSGroupHeader`'s rung and inset,
-    /// the one group word).
+    /// A group's word, a section's name.
     private func groupWord(_ word: Text) -> some View {
         word
             .dsText(.heading24)
             .foregroundStyle(DS.textPrimary)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, DS.Space.s6)
-            .padding(.bottom, DS.Space.s1)
+            .padding(.bottom, DS.Space.s2)
             .accessibilityAddTraits(.isHeader)
     }
 
@@ -849,6 +848,7 @@ private struct SamePersonSheet: View {
                 .init(String(localized: "No"), id: "no", quiet: true, act: no),
                 .init(String(localized: "Yes, same person"), id: "yes", act: yes),
             ], largest: 1)
+            .padding(.horizontal, -DSRoomChassis.titleIndent)
         }
         .padding(.horizontal, DSRoomChassis.leadInset)
         .padding(.bottom, DS.Space.s8)
@@ -1315,7 +1315,8 @@ struct ContactSheet: View {
                 copy(value, key: identity.key)
             } label: {
                 Image(systemName: copied == identity.key ? "checkmark" : "doc.on.doc")
-                    .dsGlyph(.subhead)
+                    .dsSymbolSwap(copied == identity.key)
+                    .dsGlyph(.caption)
                     .foregroundStyle(copied == identity.key ? DS.confirm : DS.textTertiary)
                     .frame(width: 32, height: 32)
                     .contentShape(Rectangle())
@@ -1337,7 +1338,7 @@ struct ContactSheet: View {
 
     private func copy(_ value: String, key: String) {
         DSPasteboard.copy(value)
-        DSHaptic.success()
+        DSHaptic.tap()
         withAnimation(DS.Motion.standard) { copied = key }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(1.2))

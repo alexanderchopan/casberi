@@ -14,19 +14,24 @@ struct SafePairTray: View {
         DSTray(title: String(localized: "Pair an app"), height: 400) {
             VStack(alignment: .leading, spacing: DS.Space.s2) {
                 SafePasteField(prompt: String(localized: "Paste a wc: pairing link"), text: $link, lines: 3)
-                DSSlabDoor(title: SafePeer.state.pairing ? String(localized: "Pairing…") : String(localized: "Pair a Safe app"),
-                           systemImage: "link", opens: false) {
-                    let uri = link
-                    link = ""
-                    Task {
-                        switch await SafePeer.pair(uri: uri, context: { modelContext }) {
-                        case .success:
-                            chrome.flash(String(localized: "Paired"), detail: String(localized: "The app can ask this phone to sign"), tone: .success)
-                            dismiss()
-                        case .failure(let error):
-                            chrome.flash(SafeScreen.pairSentence(error), tone: .failure)
+                // The field empties on the tap, so the pill stays while it pairs.
+                if !link.isEmpty || SafePeer.state.pairing {
+                    DSAskButton(word: SafePeer.state.pairing ? String(localized: "Pairing…") : String(localized: "Pair a Safe app")) {
+                        guard !SafePeer.state.pairing else { return }
+                        let uri = link
+                        link = ""
+                        Task {
+                            switch await SafePeer.pair(uri: uri, context: { modelContext }) {
+                            case .success:
+                                chrome.flash(String(localized: "Paired"), detail: String(localized: "The app can ask this phone to sign"), tone: .success)
+                                dismiss()
+                            case .failure(let error):
+                                chrome.flash(SafeScreen.pairSentence(error), tone: .failure)
+                            }
                         }
                     }
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .transition(.opacity)
                 }
                 DSFootnote("In Safe, pick WalletConnect and paste the link. Safe requests only.")
             }
@@ -52,8 +57,10 @@ struct SafeRequestTray: View {
         DSTray(title: String(localized: "Read a pasted request"), height: 400) {
             VStack(alignment: .leading, spacing: DS.Space.s2) {
                 SafePasteField(prompt: String(localized: "Paste a signing request (typed data)"), text: $request, lines: 4)
-                DSSlabDoor(title: String(localized: "Read the request"), systemImage: "text.magnifyingglass", opens: false) {
-                    read()
+                if !request.isEmpty {
+                    DSAskButton(word: String(localized: "Read the request")) { read() }
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .transition(.opacity)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

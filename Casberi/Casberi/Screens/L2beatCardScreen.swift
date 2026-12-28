@@ -91,16 +91,10 @@ struct L2beatRiskCard: View {
 	/// Watching is the verb this surface offers. Never a second control that would duplicate
 	/// the directory's — one place to say yes.
 	var watchVerb: some View {
-		Button(action: toggleWatch) {
-			Text(watching
-				? String(localized: "Following — tap to stop")
-				: String(localized: "Follow this chain"))
-				.dsText(.subhead15)
-				.foregroundStyle(watching ? DS.textTertiary : DS.pickInk)
-		}
-		.buttonStyle(RowPress())
-		.dsHover()
-		.disabled(project == nil)
+		DSReplyActs(acts: [
+			.init(watching ? String(localized: "Following — tap to stop") : String(localized: "Follow this chain"),
+			      id: "follow", quiet: watching, waits: project == nil) { toggleWatch() },
+		], largest: 1)
 	}
 
 	private var subtitleLine: String {
@@ -250,6 +244,8 @@ struct L2beatRiskCard: View {
 							: String(localized: "What these ask"))
 							.dsText(.label15)
 							.foregroundStyle(DS.textSecondary)
+							.frame(minWidth: DS.Hit.min, minHeight: DS.Hit.min, alignment: .trailing)
+							.contentShape(Rectangle())
 					}
 					.buttonStyle(RowPress())
 					.dsHover()
@@ -339,7 +335,6 @@ struct L2beatRiskCard: View {
 	}
 
 	private func toggleWatch() {
-		DSHaptic.tap()
 		if watching {
 			L2beatWatch.remove(chainID, context: modelContext)
 			watching = false

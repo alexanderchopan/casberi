@@ -97,10 +97,13 @@ struct DSSpecRow: View {
                     .multilineTextAlignment(.trailing)
                     .fixedSize(horizontal: false, vertical: lineLimit == nil)
                 if let glyph {
+                    // The app's one arrow where the row opens; any other
+                    // glyph is a mark on the value.
+                    let opens = glyph == "chevron.right"
                     Image(systemName: glyph)
                         .accessibilityHidden(true)
-                        .dsGlyph(.caption, weight: .regular)
-                        .foregroundStyle(DS.textTertiary)
+                        .dsGlyph(opens ? .tick : .caption, weight: opens ? .bold : .regular)
+                        .foregroundStyle(opens ? DS.textSecondary : DS.textTertiary)
                 }
             }
             .frame(minHeight: DSFeed.headHeight)

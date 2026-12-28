@@ -2703,7 +2703,7 @@ struct MoveSentence: View, Equatable {
                         slot = min(slot, items.count)
                     }
                     DSHaptic.selection()
-                } label: { Label("Remove", systemImage: "trash") }
+                } label: { Label("Remove", systemImage: "minus.circle") }
             }
             .disabled(stage != nil)
             .transition(.opacity.combined(with: .offset(y: -8)))
@@ -3646,7 +3646,7 @@ struct MoveSentence: View, Equatable {
             .contentShape(Rectangle())
             .onTapGesture { edit(id) }
             .contextMenu {
-                Button(role: .destructive) { remove(id) } label: { Label("Remove", systemImage: "trash") }
+                Button(role: .destructive) { remove(id) } label: { Label("Remove", systemImage: "minus.circle") }
             }
             .accessibilityElement(children: .combine)
             .dsCardLead(Text("Edits this line")) { edit(id) }

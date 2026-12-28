@@ -164,8 +164,8 @@ struct WalletConnectPickerSheet: View {
         } label: {
             HStack(spacing: DS.Space.s3) {
                 WalletFace(address: row.address, size: DS.Face.list, circular: true)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(title(for: row)).dsText(.heading20)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title(for: row)).dsText(.body20)
                         .foregroundStyle(DS.textPrimary).lineLimit(1)
                     Text(subtitle(for: row))
                         .dsText(.subhead15).foregroundStyle(DS.textTertiary).lineLimit(1)
@@ -185,12 +185,12 @@ struct WalletConnectPickerSheet: View {
                 }
             }
             // No backing: the check says it is picked.
-            .padding(DS.Space.s3)
+            .padding(.vertical, DS.Space.s3)
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
             .opacity(inert ? 0.5 : 1)
         }
-        .buttonStyle(DSTileButtonStyle())
+        .buttonStyle(RowPress())
         .disabled(inert)
         .accessibilityLabel(title(for: row))
         .accessibilityAddTraits(on ? [.isSelected] : [])

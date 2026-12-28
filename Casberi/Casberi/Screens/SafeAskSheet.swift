@@ -42,7 +42,6 @@ struct SafeAskSheet: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, DS.Space.s4)
                 .padding(.bottom, DS.Space.s4)
             }
             .scrollIndicators(.hidden)

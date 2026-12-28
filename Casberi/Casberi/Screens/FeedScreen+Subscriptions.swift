@@ -193,7 +193,7 @@ struct WalletSubscriptionRow: View {
     static func line(_ item: Subscriptions.Item, mask: String?) -> Text? {
         item.was.map {
             Text("Was \(mask ?? CardSpendRoom.money($0, code: item.currency))")
-                .foregroundStyle(DS.attentionInk).fontWeight(.semibold)
+                .foregroundStyle(DS.attentionInk).fontWeight(.medium)
         }
     }
 }

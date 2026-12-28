@@ -40,7 +40,7 @@ struct PrivyAppSheet<Tiles: View>: View {
                 .settleIn(delay: 0.08)
             if !moved.isEmpty {
                 activity
-                    .padding(.horizontal, DSRoomChassis.leadInset)
+                    .padding(.horizontal, DSRoomChassis.inset)
                     .padding(.top, DS.Space.s6)
                     .settleIn(delay: 0.12)
             }

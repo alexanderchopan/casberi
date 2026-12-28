@@ -49,10 +49,9 @@ struct ClaimLinkSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if l.state == .waiting {
                     if let url = ClaimLinks.shared.url(l) { ClaimLinkGive(url: url, figure: Self.figure(l)) }
-                    DSDoorRow(icon: "arrow.uturn.backward", title: Text(taking ? "Taking it back…" : "Take it back")) {
-                        guard !taking else { return }
-                        confirming = true
-                    }
+                    DSReplyActs(acts: [.init(taking ? String(localized: "Taking it back…") : String(localized: "Take it back"),
+                                             id: "takeBack", quiet: true, waits: taking) { confirming = true }], largest: 1)
+                    .padding(.top, DS.Space.s2)
                     .confirmationDialog(String(localized: "Take back \(Self.figure(l))?"), isPresented: $confirming, titleVisibility: .visible) {
                         Button(String(localized: "Take it back")) { take(l) }
                     } message: {
@@ -95,8 +94,8 @@ struct ClaimLinkSheet: View {
 
 /// **A LINK SOMEONE GAVE YOU (docs/specs/claim-links-spec.md, 2026-12-18).**
 /// Raised when a claim link opens the app (`ClaimReceived`): what it holds,
-/// where, and the ways to claim it, one row each. Your own link raises
-/// `ClaimLinkSheet` instead.
+/// where, and the ways to claim it as your replies, the private one last,
+/// nearest the thumb. Your own link raises `ClaimLinkSheet` instead.
 struct ClaimReceivedSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(ShellChrome.self) private var chrome
@@ -106,30 +105,17 @@ struct ClaimReceivedSheet: View {
         let c = ClaimReceived.shared
         // A spent link's figure is dust, or nothing: the title is the link alone.
         let figure = c.offer == .claimed ? nil : c.figure
-        DSTray(title: figure.map { String(localized: "Link · \($0)") } ?? String(localized: "Link"), height: 300) {
+        DSTray(title: figure.map { String(localized: "Link · \($0)") } ?? String(localized: "Link"), height: 310) {
             VStack(alignment: .leading, spacing: DS.Space.s2) {
                 Text(verbatim: line(c))
                     .dsText(.body20)
                     .foregroundStyle(c.readFailed || (c.line != nil && c.working == nil) ? DS.attentionInk : DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if case .rows(let privately, let publicly)? = c.offer {
-                    if privately == .claim {
-                        DSDoorRow(icon: "lock", title: Text(c.working == .privately ? "Claiming…" : "Claim into your private account")) {
-                            Task { finish(await c.claimPrivate(context: context)) }
-                        }
-                    } else if privately == .setUp {
-                        DSDoorRow(icon: "lock", title: Text("Set up your private account")) {
-                            dismiss()
-                            Task { @MainActor in
-                                try? await Task.sleep(for: .milliseconds(450))
-                                MoveMenu.pick(.receive, chrome)
-                            }
-                        }
-                    }
-                    if publicly {
-                        DSDoorRow(icon: "arrow.down.to.line", title: Text(c.working == .publicly ? "Claiming…" : "Claim to your public account")) {
-                            Task { finish(await c.claimPublic()) }
-                        }
+                    let acts = replies(c, claims: privately == .claim, setsUp: privately == .setUp, publicly: publicly)
+                    if !acts.isEmpty {
+                        DSReplyActs(acts: acts, largest: 1)
+                            .padding(.top, DS.Space.s2)
                     }
                     if privately == .tooLittle {
                         DSFootnote("Too little to claim privately after its gas.")
@@ -140,6 +126,31 @@ struct ClaimReceivedSheet: View {
             }
         }
         .task { await c.read() }
+    }
+
+    private func replies(_ c: ClaimReceived, claims: Bool, setsUp: Bool, publicly: Bool) -> [DSReplyActs.Act] {
+        var out: [DSReplyActs.Act] = []
+        if publicly {
+            out.append(.init(c.working == .publicly ? String(localized: "Claiming…") : String(localized: "Claim to your public account"),
+                             id: "public", waits: c.working == .publicly) {
+                Task { finish(await c.claimPublic()) }
+            })
+        }
+        if claims {
+            out.append(.init(c.working == .privately ? String(localized: "Claiming…") : String(localized: "Claim into your private account"),
+                             id: "private", waits: c.working == .privately) {
+                Task { finish(await c.claimPrivate(context: context)) }
+            })
+        } else if setsUp {
+            out.append(.init(String(localized: "Set up your private account"), id: "setUp") {
+                dismiss()
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(450))
+                    MoveMenu.pick(.receive, chrome)
+                }
+            })
+        }
+        return out
     }
 
     private func line(_ c: ClaimReceived) -> String {

@@ -202,14 +202,7 @@ struct MakePrivateChat: View {
     }
 
     private func told(_ words: String) -> some View {
-        Text(verbatim: words)
-            .dsText(.body20)
-            .foregroundStyle(DS.textPrimary)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, DSThreadBubble.padH)
-            .padding(.vertical, DSThreadBubble.padV)
-            .background(DSBubble.quiet, in: DSBubble.says())
-            .frame(maxWidth: .infinity, alignment: .leading)
+        HomeAddTold(words: Text(verbatim: words))
             .transition(arrives)
     }
 

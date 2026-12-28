@@ -581,6 +581,25 @@ extension FeedScreen {
         return tokens.reduce(0) { $0 + $1.usd } + lentUSD
     }
 
+    /// What a holding's row draws, whatever opens it: its mark in the glyph
+    /// column, its name and fact, its figure on the name's baseline.
+    func walletLedgerLabel<Mark: View>(_ name: String, fact: String? = nil, factInk: Color = DS.textSecondary,
+                                       figure: String?, tone: Color = DS.textPrimary,
+                                       @ViewBuilder mark: () -> Mark) -> some View {
+        HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
+            mark()
+                .frame(width: DSRoomChassis.headGlyph)
+                .accessibilityHidden(true)
+            HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
+                walletLedgerWords(name, fact: fact, factInk: factInk)
+                Spacer(minLength: DS.Space.s2)
+                if let figure { walletRowFigure(figure, tone: tone) }
+            }
+        }
+        .frame(minHeight: WalletCardStyle.ledgerHead)
+        .contentShape(Rectangle())
+    }
+
     /// **ONE HOLDING, ONE LINE:** its mark, its name, one short
     /// grey fact, its figure.
     func walletPreviewRow<Mark: View>(_ name: String, line: String? = nil, lineInk: Color = DS.textSecondary,
@@ -590,18 +609,7 @@ extension FeedScreen {
             DSHaptic.selection()
             act()
         } label: {
-            HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
-                mark()
-                    .frame(width: DSRoomChassis.headGlyph)
-                    .accessibilityHidden(true)
-                HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
-                    walletLedgerWords(name, fact: line, factInk: lineInk)
-                    Spacer(minLength: DS.Space.s2)
-                    if let figure { walletRowFigure(figure, tone: figureTone) }
-                }
-            }
-            .frame(minHeight: WalletCardStyle.ledgerHead)
-            .contentShape(Rectangle())
+            walletLedgerLabel(name, fact: line, factInk: lineInk, figure: figure, tone: figureTone, mark: mark)
         }
         .buttonStyle(RowPress())
         .dsHover()

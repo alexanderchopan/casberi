@@ -622,7 +622,7 @@ private struct SettingsApp: View {
             SettingsLine(name: String(localized: "Support"), opens: false, act: {
                 if let url = URL(string: "mailto:privacy@casberi.app?subject=Casberi%20feedback") { openURL(url) }
             }) {
-                Image(systemName: "arrow.up.right").dsGlyph(.subhead).foregroundStyle(DS.textTertiary)
+                Image(systemName: "arrow.up.right").dsGlyph(.tick, weight: .bold).foregroundStyle(DS.textSecondary)
                     .accessibilityHidden(true)
             }
             if let newer {

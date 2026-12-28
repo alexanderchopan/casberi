@@ -460,15 +460,19 @@ struct StatementPlaceTray: View {
         let charges = SpendingReading.shared.charges(at: name, month: month)
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         DSTray(title: name, height: 460, detents: [.height(460), .large]) {
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(charges.enumerated()), id: \.offset) { _, charge in
-                    DSPushRowLabel(title: Text(verbatim: FeedScreen.statementDay(charge.at)),
-                                   subtitle: charge.via.map { Text(verbatim: $0) },
-                                   fact: Text(verbatim: mask ?? AppleWalletRoom.money(charge.usd, "USD")),
-                                   factTone: DS.textPrimary, opens: false, factFits: true)
-                        .accessibilityElement(children: .combine)
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(charges.enumerated()), id: \.offset) { _, charge in
+                        DSPushRowLabel(title: Text(verbatim: FeedScreen.statementDay(charge.at)),
+                                       subtitle: charge.via.map { Text(verbatim: $0) },
+                                       fact: Text(verbatim: mask ?? AppleWalletRoom.money(charge.usd, "USD")),
+                                       factTone: DS.textPrimary, opens: false, factFits: true)
+                            .accessibilityElement(children: .combine)
+                    }
                 }
             }
+            .scrollIndicators(.hidden)
+            .scrollBounceBehavior(.basedOnSize)
         }
     }
 }

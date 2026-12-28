@@ -94,7 +94,7 @@ struct WalletHistoryScreen: View {
                 DSOpening(spacing: DS.Space.s1) {
                     if visible.isEmpty {
                         Text("Nothing here yet")
-                            .dsText(.body20).foregroundStyle(DS.textPrimary)
+                            .dsText(.heading24).foregroundStyle(DS.textPrimary)
                     } else {
                         DSTypedHead(caption: String(localized: "Transactions"), figure: visible.count.formatted())
                     }
@@ -110,10 +110,11 @@ struct WalletHistoryScreen: View {
                     Section {
                         // The day is a row, not a header: a plain
                         // list pins headers over the rows scrolling under them.
-                        WalletSectionLabel(title: label)
+                        Text(verbatim: label).dsText(.heading20).foregroundStyle(DS.headInk)
+                            .accessibilityAddTraits(.isHeader)
                             .listRowBackground(Color.clear)
                             .listRowSeparator(.hidden)
-                            .listRowInsets(EdgeInsets(top: DS.Space.s4, leading: DSRoomChassis.rowInset,
+                            .listRowInsets(EdgeInsets(top: DS.Space.s6, leading: DSRoomChassis.rowInset,
                                                       bottom: DS.Space.s1, trailing: DSRoomChassis.rowInset))
                         ForEach(rows.keyed) { row in
                             // Corollary 3 (build 176) — see `ThingRowKeying`.

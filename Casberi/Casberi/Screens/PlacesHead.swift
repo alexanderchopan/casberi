@@ -88,7 +88,7 @@ struct PlacesHead: View {
     }
 
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: DS.Space.s4) {
+        VStack(alignment: .leading, spacing: DS.Space.s2) {
             Text(verbatim: title)
                 .dsText(.heading24)
                 .foregroundStyle(DS.textPrimary)
@@ -165,7 +165,7 @@ struct PlacesHead: View {
     /// transactions" was one fact twice. A list, so it stands in a bubble;
     /// Most money is words set as a picture and stays on the page.
     private var transactionList: some View {
-        transactionRows.dsListCard(vertical: DS.Space.s3)
+        transactionRows.dsListCard()
     }
 
     private var transactionRows: some View {
@@ -175,7 +175,9 @@ struct PlacesHead: View {
                     HStack(spacing: DS.Space.s3) {
                         PlaceFace(place: place)
                         Text(verbatim: place.name)
-                            .dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
+                            .dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: DS.Space.s2)
                         Text(verbatim: FeedScreen.statementTransactions(place.count))
                             .dsText(.label15).foregroundStyle(DS.textSecondary).lineLimit(1)

@@ -1719,7 +1719,7 @@ extension FeedScreen {
             }
             .foregroundStyle(DS.textSecondary)
             .frame(minHeight: DSFeed.headHeight)
-            .padding(.leading, DSRoomChassis.rowInset + (steady ? DS.Face.ledger : DSFeed.headHeight) + DS.Space.s3)
+            .padding(.leading, DSRoomChassis.rowInset + DS.Face.ledger + DS.Space.s3)
             .padding(.trailing, DSRoomChassis.rowInset)
             .contentShape(Rectangle())
         }
@@ -2170,7 +2170,7 @@ extension FeedScreen {
                 walletSteadyLead(s.lead, name: s.face ?? s.name, thing: thing)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: s.name)
-                        .dsText(.body20).fontWeight(.medium).foregroundStyle(DS.textPrimary)
+                        .dsText(.body20).foregroundStyle(DS.textPrimary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                     if !s.line.isEmpty {
@@ -2498,6 +2498,7 @@ extension FeedScreen {
                         mark
                         VStack(alignment: .leading, spacing: 2) {
                             Text(who)
+                                .lineSpacing(DSThreadBubble.leading)
                                 .dsText(.body20).foregroundStyle(DS.textPrimary)
                                 .lineLimit(lines)
                                 .fixedSize(horizontal: false, vertical: true)

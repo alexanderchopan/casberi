@@ -32,6 +32,7 @@ struct BillerFacts: View {
             if let site = item.site, let url = URL(string: "https://\(site)") {
                 // A verb under the facts, so a reply on your side.
                 DSReplyActs(acts: [.init(String(localized: "Manage on \(site)"), id: "manage") { openURL(url) }], largest: 1)
+                    .padding(.horizontal, -DSRoomChassis.titleIndent)
                     .padding(.top, DS.Space.s2)
             }
         }

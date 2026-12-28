@@ -352,14 +352,7 @@ struct SafeScreen: View {
             // it is said here about the Safe the person has.
             if let report = signerStanding, report.reachable {
                 ForEach(report.needingASpareOwner, id: \.safeAddress) { safe in
-                    HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                        Image(systemName: "exclamationmark.triangle.fill").dsGlyph(.body)
-                            .foregroundStyle(DS.destructive)
-                        DSProse.text("\(AddressTail.short(safe.safeAddress)) needs all \(safe.ownerCount) owners. Add one more as a spare.")
-                            .dsText(.body20).foregroundStyle(DS.textPrimary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .frame(minHeight: AccountLines.pitch)
+                    SafeSpareOwnerLine(address: safe.safeAddress, owners: safe.ownerCount)
                 }
             }
             if let signerError {
@@ -486,6 +479,7 @@ struct SafeScreen: View {
                               fact: Text("Disconnect"), factTone: DS.destructiveInk, opens: false) {
                         confirmDisconnect = session
                     }
+                    .padding(.vertical, FeedScreen.rowAir)
                 }
                 AccountLine(label: String(localized: "Pair an app"), end: .opens) { sheet = .card(id: "pair") }
                 AccountLine(label: String(localized: "Read a pasted request"), end: .opens) { sheet = .card(id: "request") }
