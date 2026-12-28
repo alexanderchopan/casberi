@@ -86,6 +86,26 @@ check(P.answer(.soon, .aztec, symbol: "USDC", read: read) == "5 to 15 minutes", 
 check(P.answer(.limits, .pools, symbol: "ETH", read: read) == "At least $11 or 0.005 ETH", "the minimum as read")
 check(P.answer(.pays, .aztec, symbol: "USDC", read: read)?.contains("Ethereum") == true, "Aztec also pays Ethereum addresses")
 
+// The matrix: a word or a number a cell, and a dash (nil) for what is not known.
+check(P.hides(.aztec) == "Both" && P.hides(.railgun) == "Both", "Aztec and Railgun hide both")
+check(P.hides(.pools) == "Sender" && P.hides(.tacit) == "Sender", "Privacy Pools and Tacit hide the sender alone")
+check(P.hides(.starfish) == "Both", "Starfish publishes neither side")
+check(P.ready(.aztec, symbol: "USDC") == "15 min", "a range says its far end")
+check(P.cost(.aztec, symbol: "USDC", read: read, usd: 20) == "10¢", "0.5% of $20 is 10¢")
+check(P.cost(.railgun, symbol: "USDC", read: read, usd: 20) == "5¢", "0.25% of $20 is 5¢")
+check(P.cost(.railgun, symbol: "USDC", read: read, usd: 1) == "<1¢", "under a cent is never free")
+check(P.cost(.aztec, symbol: "USDC", read: read, usd: 199.9) == "$1.00", "a hundred cents is a dollar")
+check(P.cost(.railgun, symbol: "LINK", read: read, usd: nil) == "0.25%", "no price, the fee's own rate")
+check(P.cost(.pools, symbol: "USDC", read: P.Read(poolsVettingBps: 0), usd: 20) == "Free", "no vetting fee is free")
+check(P.cost(.pools, symbol: "USDC", read: none, usd: 20) == nil, "an unread fee is a dash")
+check(P.cost(.starfish, symbol: "ETH", read: read, usd: 20) == nil, "an unread Starfish fee is a dash")
+var fee = read; fee.starfishFeeShare = 0.05
+check(P.cost(.starfish, symbol: "USDC", read: fee, usd: 120) == "$6.00", "Starfish's one fee, in money")
+check(P.rate(.starfish, symbol: "USDC", read: read) == "Varies" && P.rate(.starfish, symbol: "ETH", read: measured) == "2.1%", "no rate measured varies; one measured is said")
+check(P.cost(.pools, symbol: "USDC", read: P.Read(poolsVettingBps: 0), usd: 20, crosses: true) == nil, "a crossing takes a fee, so it is never free")
+check(P.rate(.pools, symbol: "USDC", read: read) == "2%" && P.rate(.aztec, symbol: "USDC", read: read) == "0%", "the rates, short")
+check(P.rate(.pools, symbol: "USDC", read: none) == nil, "an unread rate is a dash")
+
 // Nothing ranks.
 for place in P.Place.allCases {
     for q in P.Question.allCases {
@@ -116,13 +136,24 @@ mutate "Tacit takes ETH without its pool"   's/s == "ETH" \&\& open\.tacitETH/s 
 mutate "an unknown figure counts as best"   's/guard figures\.allSatisfy\(\{ \$0 != nil \}\) else \{ return nil \}//'
 mutate "a closed place is listed"           's/if open\.railgun \{ out\.append\(\.railgun\) \}/out.append(.railgun)/'
 mutate "an unread rate is guessed"          's/return read\.poolsRate\.map \{ String\(localized: "Earns \\\(percent\(\$0\)\) in Aave"\) \}/return String(localized: "Earns \\(percent(read.poolsRate ?? 0.02)) in Aave")/'
+mutate "a crossing says Free"               's/guard !crosses, let share/guard let share/'
+mutate "Privacy Pools claims to hide both"  's/case \.aztec, \.railgun, \.starfish: return String\(localized: "Both"\)/case .aztec, .railgun, .starfish, .pools: return String(localized: "Both")/'
+mutate "under a cent reads as nothing"      's/if cents < 1 \{ return "<1¢" \}//'
 mutate "Aztec moves in at a send's pace"    's/case \(\.soon, \.aztec\): return String\(localized: "5 to 15 minutes"\)/case (.soon, .aztec): return String(localized: "About 20 seconds")/'
 mutate "Starfish leads, not A–Z"            's/(        if open\.aztec, aztecTokens\.contains\(s\) \{ out\.append\(\.aztec\) \}\n)/        if open.tacit, starfishTokens.contains(s) { out.append(.starfish) }\n$1/'
 
 # The use: the thread asks this model and never Receive's facts.
 [[ -f "$CHAT" ]] || fail "the thread ($CHAT) is gone"
 grep -q 'PrivatePlaces\.takes(' "$CHAT" || fail "the thread does not ask which places take the token"
-grep -q 'PrivatePlaces\.answer(' "$CHAT" || fail "the thread does not ask the places' answers"
+for f in hides ready cost rate answer; do
+  grep -q "PrivatePlaces\.$f(" "$CHAT" || fail "the matrix does not ask the places' $f"
+done
+grep -q 'let share: Double? = BalancePrivacy\.shared\.hidden ? nil' Casberi/Casberi/Screens/MoveSentence.swift || fail "Starfish's flat fee as a share of the holding gives a hidden balance away"
+grep -q 'figure: BalancePrivacy\.shared\.value(h\.usd' Casberi/Casberi/Screens/MoveSentence.swift || fail "the amount over the matrix shows while balances are hidden"
+grep -q 'crosses: token\.rides' "$CHAT" || fail "a token crossing from another network is not told apart, so its cost would read Free"
+grep -q 'case \.starfish: HomePlaceBand\.starfish' "$CHAT" && grep -q 'case "starfish": HomePlaceBand\.starfish' Casberi/Casberi/Screens/MovePlaceCards.swift \
+  || fail "Starfish and Tacit wear one mark, and Starfish's card is not in its own colour"
+grep -q '\[place == \.tacit ? "Tacit V1" : place\.name\] + cells' "$CHAT" || fail "a place's name is not said aloud: the card shows only its mark"
 grep -q 'ReceiveWords\.facts' "$CHAT" && fail "the thread reads Receive's facts, which describe being paid"
 grep -qi '"[^"]*\bbest\b' "$CHAT" && fail "the thread says best"
 print "  ok   the thread reads this model, never Receive's facts"

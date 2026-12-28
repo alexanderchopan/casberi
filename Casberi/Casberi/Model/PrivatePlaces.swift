@@ -12,7 +12,7 @@ import Foundation
 /// page, which says the exact figure before the hold.
 ///
 /// Nothing here ranks: places are A–Z, and a figure not read is nil, which
-/// the thread draws as "Couldn't check", never a guess.
+/// is drawn as a dash or "Couldn't check", never a guess.
 enum PrivatePlaces {
     enum Place: String, CaseIterable, Sendable, Identifiable {
         case aztec, pools, railgun, starfish, tacit
@@ -86,6 +86,9 @@ enum PrivatePlaces {
         /// Starfish's rate on this token, measured from its share's worth
         /// (`TacitStarfish.rate`); nil under a day of marks.
         var starfishRate: Double? = nil
+        /// Starfish's fee to move in, as a share of what you hold: it is one
+        /// amount whatever you move, so it weighs more on less.
+        var starfishFeeShare: Double? = nil
     }
 
     static let poolsTokens: Set<String> = ["ETH", "USDC", "USDT"]
@@ -188,7 +191,7 @@ enum PrivatePlaces {
             case .aztec: return 0.005
             case .pools: return read.poolsVettingBps.map { Double($0) / 10_000 }
             case .railgun: return 0.0025
-            case .starfish: return nil
+            case .starfish: return read.starfishFeeShare
             case .tacit: return eth ? 0 : nil
             }
         default: return nil
@@ -230,5 +233,57 @@ enum PrivatePlaces {
         case (.pays, .starfish): return String(localized: "Starfish accounts, or yourself")
         case (.pays, .tacit): return String(localized: "Tacit accounts, or any Ethereum address")
         }
+    }
+
+    // MARK: - The matrix
+
+    /// **ONE FIGURE A CELL.** Make private stands the places side by side
+    /// under Hides, Ready, Cost and Earns, so each fact here is a word or a
+    /// number. Nil is not known, which the matrix draws as a dash and says
+    /// aloud in full.
+    ///
+    /// Who a payment from there keeps hidden. "Both" holds between two people
+    /// on the same place: paying an ordinary Ethereum address shows who got
+    /// it, which the payment itself says. A send on Starfish publishes notes
+    /// and spent marks, no address of either side (its blocks, as the bundled
+    /// wallet checks them).
+    static func hides(_ place: Place) -> String {
+        switch place {
+        case .aztec, .railgun, .starfish: return String(localized: "Both")
+        case .pools, .tacit: return String(localized: "Sender")
+        }
+    }
+
+    /// `answer(.soon)`, short: a range says its far end.
+    static func ready(_ place: Place, symbol: String) -> String {
+        switch place {
+        case .aztec: return String(localized: "\(15) min")
+        case .pools: return String(localized: "Hours")
+        case .railgun: return String(localized: "1 hour")
+        case .starfish: return String(localized: "\(5) min")
+        case .tacit: return symbol.uppercased() == "ETH" ? String(localized: "Minutes") : String(localized: "\(1) min")
+        }
+    }
+
+    /// The place's own fee on what you hold, in money where it has a price.
+    /// `crosses`: it comes from another network, whose crossing takes a fee
+    /// only its page can quote, so no figure here is the cost.
+    static func cost(_ place: Place, symbol: String, read: Read, usd: Double?, crosses: Bool = false) -> String? {
+        guard !crosses, let share = figure(.cost, place, symbol: symbol, read: read) else { return nil }
+        if share == 0 { return String(localized: "Free") }
+        guard let usd else { return (share * 100).formatted(.number.precision(.fractionLength(0...2))) + "%" }
+        let cents = (usd * share * 100).rounded()
+        if cents < 1 { return "<1¢" }
+        if cents < 100 { return "\(Int(cents))¢" }
+        return (cents / 100).formatted(.currency(code: "USD").precision(.fractionLength(cents < 1000 ? 2 : 0)))
+    }
+
+    /// "2%", "3.8%", "0%". Starfish and Tacit earn by what others pay and
+    /// publish no rate: until one is measured it "Varies". Nil unread.
+    static func rate(_ place: Place, symbol: String, read: Read) -> String? {
+        if let r = figure(nil, place, symbol: symbol, read: read) {
+            return (r * 100).formatted(.number.precision(.fractionLength(0...1))) + "%"
+        }
+        return place == .starfish || place == .tacit ? String(localized: "Varies") : nil
     }
 }

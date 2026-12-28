@@ -2028,6 +2028,10 @@ struct MoveSentence: View, Equatable {
                         if !DemoMode.isActive, PrivateMove.available { _ = await RoundUpsFirstMove.shared.isRegistered(account) }
                     }
                     .task {
+                        // Starfish's fee today, with no key asked for.
+                        if chatOpen.tacit { await TacitStarfish.shared.readTerms() }
+                    }
+                    .task {
                         chatRatesReading = true
                         await PrivateMoneyStore.shared.readYield(including: .ethereum)
                         chatRatesReading = false
@@ -3739,7 +3743,6 @@ struct MoveSentence: View, Equatable {
         if v != .send { privateOnly = false; chatToken = nil }
         if v != .swap { privateAfterSwap = nil }
         PrivateCompare.shared.send = nil
-        if v != .send { PrivateCompare.shared.chat = nil }
         withAnimation(DS.Motion.standard) {
             open = nil
             guard v != verb || receipt != nil || privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen || tacitOutOpen || tacitFarm != nil || tacitSwapTo != nil || poolsSwapFrom != nil || starfishSwapFrom != nil || peerPick != nil else { return }
@@ -3896,7 +3899,9 @@ struct MoveSentence: View, Equatable {
         .sorted { ($0.1.usd ?? -1) > ($1.1.usd ?? -1) }
         .map { n, h in
             MakePrivateChat.Token(id: "\(n.chainId)|\(h.id)", symbol: h.token.symbol, network: n.name, onEthereum: n == Op.ethereum,
-                                  rides: Self.rides(h.token, from: n, account: account), figure: h.usd.map { Self.money($0, whole: true) } ?? Op.spoken(left(h), decimals: h.token.decimals))
+                                  rides: Self.rides(h.token, from: n, account: account), // Large over the matrix, so it goes with your other balances.
+                                  figure: BalancePrivacy.shared.value(h.usd.map { Self.money($0, whole: true) } ?? Op.spoken(left(h), decimals: h.token.decimals)),
+                                  usd: BalancePrivacy.shared.hidden ? nil : h.usd)
         }
     }
 
@@ -3924,7 +3929,7 @@ struct MoveSentence: View, Equatable {
                 guard let net = rows.first?.2 else { return nil }
                 return MoveTokenPlace(id: "chat|\(net.chainId)", title: net.name, choices: rows.map { t, h, n in
                     MoveTokenChoice(id: t.id, symbol: h.token.symbol, network: n.name, badge: Self.networkMark(n),
-                                    sub: t.figure, line: h.usd == nil ? nil : Op.spoken(left(h), decimals: h.token.decimals),
+                                    sub: t.figure, line: h.usd == nil ? nil : BalancePrivacy.shared.value(Op.spoken(left(h), decimals: h.token.decimals)),
                                     picked: chatToken == t.id) {
                         DSHaptic.selection()
                         // The answered row, tapped again, asks again.
@@ -4060,9 +4065,23 @@ struct MoveSentence: View, Equatable {
             ? (sym == "ETH" ? pools.ethRate : PrivateMove.isDollar(sym) ? pools.usdcRate : nil)
             : store.yieldRate(symbol: sym)
         let tacit = TacitAccount.shared
-        return PrivatePlaces.Read(poolsRate: rate, poolsVettingBps: store.vettingBps(symbol: sym),
+        // Starfish holds these dollars as DAI, so its fee and rate are DAI's.
+        let onStarfish = PrivatePlaces.becomeDAI.contains(sym) ? "DAI" : sym
+        // The demo's figures are samples, as its other fees are.
+        let demo = DemoMode.isActive
+        let fee = demo ? ["ETH": 0.0002, "TAC": 4, "DAI": 6][onStarfish] : TacitStarfish.shared.terms?.fee[onStarfish]
+        // As a share of the whole holding, which its dollars are worked out on:
+        // both in the token, a dollar as a dollar.
+        // Not while balances are hidden: the fee is public, so the share
+        // would give the holding away.
+        let share: Double? = BalancePrivacy.shared.hidden ? nil : chatToken.flatMap(chatHeld).flatMap { h, _ in
+            let have = Double(h.units).map { $0 / pow(10, Double(h.token.decimals)) } ?? 0
+            return have > 0 ? fee.map { $0 / have } : nil
+        }
+        return PrivatePlaces.Read(poolsRate: rate, poolsVettingBps: demo ? 0 : store.vettingBps(symbol: sym),
                                   poolsLeast: pools.leastWords, tacitRate: tacit.reading.flatMap { tacit.earnRate($0) },
-                                  starfishRate: TacitStarfish.shared.rate(PrivatePlaces.becomeDAI.contains(sym.uppercased()) ? "DAI" : sym))
+                                  starfishRate: demo ? ["ETH": 0.021, "TAC": 0.064, "DAI": 0.038][onStarfish] : TacitStarfish.shared.rate(onStarfish),
+                                  starfishFeeShare: share)
     }
 
     /// To Swap from the thread: off Ethereum, the same token on Ethereum
@@ -4112,7 +4131,6 @@ struct MoveSentence: View, Equatable {
     private func chatLeave() {
         privateOnly = false
         chatToken = nil
-        PrivateCompare.shared.chat = nil
         backToMenu()
     }
 

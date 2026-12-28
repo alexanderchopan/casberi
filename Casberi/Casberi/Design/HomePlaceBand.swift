@@ -36,8 +36,8 @@ enum HomePlaceBand {
     static let safe = Tint(fill: ReceiveCardTint.account, ink: dark)
     static let aave = Tint(fill: ReceiveCardTint.aave, ink: dark)
     static let olla = Tint(fill: ReceiveCardTint.olla, ink: dark)
-    /// Beside Tacit, a step deeper than its orange.
-    static let starfish = Tint(fill: ReceiveCardTint.starfish, ink: dark)
+    /// The dark one of Tacit's two, since they wear one logo.
+    static let starfish = Tint(fill: ReceiveCardTint.starfish, ink: .white)
 
     /// What stands for several things: Linked. Dark, since it opens onto
     /// a dozen accounts and fills the screen, but never so dark that it is lost on

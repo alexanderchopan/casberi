@@ -5,6 +5,8 @@ Since 2026-12-23 one tap opens a place, the choices stand over the cards, and
 ETH and dollars on Base or Robinhood go straight into Privacy Pools
 (`docs/product.md`, Make private). The tokens stand on Safe's green card, as
 Send lists them, and the private places come only once one is picked.
+Since 2026-12-27 the answer is a matrix (Hides, Ready, Cost, Earns), with no
+second question and no choices to tap; the choices are Send's alone.
 
 ## The job
 

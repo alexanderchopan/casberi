@@ -160,23 +160,27 @@ struct MovePlaceCards: View {
         case "aave": HomePlaceBand.aave
         case "olla": HomePlaceBand.olla
         case "safe": HomePlaceBand.safe
-        case "tacit", "tacit-swap", "starfish": HomePlaceBand.tint(FeedScreen.homeTacitPlace)
+        case "tacit", "tacit-swap": HomePlaceBand.tint(FeedScreen.homeTacitPlace)
+        case "starfish": HomePlaceBand.starfish
         default: nil
         }
     }
 }
 
-/// A public token already picked: Safe's card holding it alone, its network
-/// beside its name. A tap brings the list back.
+/// A public token already picked, on its own card as Home's All has it, its
+/// network beside its name. Never Safe's green: no word on it says Safe, so
+/// the green said nothing, and the token's colour says which token. A tap
+/// brings the list back. The page over it says how much, so the card does not.
 struct MovePickedCard: View {
     let choice: MoveTokenChoice
 
     var body: some View {
-        HomePlaceCard(band: HomePlaceBand.safe, open: false, last: true, shades: false) {
-            HomeHoldingLine(name: choice.symbol, fact: choice.network, figure: choice.sub, act: choice.act) {
+        HomePlaceCard(band: HomePlaceBand.token(choice.symbol), open: false, last: true, shades: false) {
+            HomeHoldingLine(name: choice.symbol, fact: choice.network, act: choice.act) {
                 MoveChoiceMark(symbol: choice.symbol)
             }
-            .environment(\.colorScheme, .light)
+            // Alone, it stands in the middle of its card, which runs on past it.
+            .offset(y: HomePlaceBand.run / 2)
         } rows: { EmptyView() }
         .padding(.horizontal, -MovePlaceCards.out)
     }

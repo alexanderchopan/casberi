@@ -481,9 +481,11 @@ enum ReceiveCardTint {
     /// a card on Home's grey; its words are white.
     static let railgun = Color(hex: "#62626c")
     static let tacit = Color(hex: "#f7931a")
-    /// Tacit's second chain (Starfish) has no colour of its own: a step
-    /// deeper than Tacit's, so the two cards never read as one where they meet.
-    static let starfish = Color(hex: "#d97a0c")
+    /// Tacit's second chain (Starfish) wears Tacit's logo and has no colour of
+    /// its own, so the card's is what tells the two apart: Tacit's orange
+    /// burnt nearly black, with white words. One step deeper read as the same
+    /// card twice; black itself is lost on the page.
+    static let starfish = Color(hex: "#5e3206")
     static let account = Color(hex: "#12ff80")
     /// Where money earns in the open: Aave's and Olla's marks' own.
     static let aave = Color(hex: "#9c9afc")

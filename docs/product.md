@@ -302,12 +302,22 @@ Make private and Bridge live inside those pages.
   public token is your answer (the doors that know the token answer it for
   you). The tokens stand on Safe's one green card by network, as Send lists
   them, your biggest network open: a grey list one tap from Home's cards read
-  as another app. The places that take it stand under the answer as
-  Home's cards, on the page itself with no box round them, each saying under
-  its name what it earns ("Earns nothing", "Earns 2.0% in Aave"). Choices
-  right over the cards (Earns, How soon, Cost, Limits, Who you can pay)
-  change those lines in place, so the page never grows. Places stand A–Z, nothing is called best, and a figure
-  not read says "Not read". A tap on a place opens its own page with the
+  as another app. **Answered, the page is a small matrix, like offers:** how
+  much, the token on a card of its own colour (USDC blue, as on Home; the
+  list before it is Safe's green), "It can go to 3 places.", and the places as Home's cards
+  under four words: Hides, Ready, Cost, Earns. It asks nothing more. Five
+  choices that changed a line on each card were a lot to read, and made you
+  ask five times to compare once. Each cell is a word or a number:
+  Hides is Sender or Both (sender and receiver); Cost is the place's own fee
+  on what you hold ("10¢"). The cards carry marks and no names, so the
+  figures have room: you choose by the figures, and the place's page says its
+  name. Starfish and Tacit wear one logo, so Starfish's card is the
+  dark one, Tacit's orange burnt nearly black, wherever it stands. VoiceOver says the name and every figure in full. "Both" holds between
+  two people on the same place; paying anyone else shows who got it, which is
+  said when you pay, not here. Places stand A–Z, nothing is called best, the
+  figure strictly ahead in its column is heavier, and what is not known is a
+  dash, never a guess: a fee not read, and the cost from Base or Robinhood,
+  whose crossing takes a fee of its own. A tap on a place opens its own page with the
   token in hand and the keys up, Max on them, and its back returns to the
   thread. Any other token on Base or Robinhood answers "Swap it to Ethereum": Swap opens on the same token on
   Ethereum, and once that swap lands its receipt (or a toast, if the sheet
@@ -317,12 +327,10 @@ Make private and Bridge live inside those pages.
   **On a token's page it is the public money's action, not a third verb (2026-12-20):** the verbs are Send and Swap; "Make private" stands pink under the Public (Networks) group, and a token with no public part has none. The long press keeps it in its menu.
   **Make private is Send, so it is built from Send (2026-12-17):** your
   tokens are Send's own list (network, mark, amount, dollars), your answer
-  is the row you tapped, each place's card ends in what you hold there as
-  Send's To prints it, and Send's Privacy Pools row says the same "Earns
-  2.0% in Aave" once a token is picked. The comparison is one wherever you
-  start: with a token picked, Send's Private rows carry the same choices
-  (Earns, How soon, Cost, Limits, Who you can pay) and change their lines in
-  the same words; Earn's private Aave row reads the same rate. A token sent
+  is the row you tapped, and Send's Privacy Pools row says "Earns
+  2.0% in Aave" once a token is picked. With a token picked, Send's Private
+  rows carry choices (Earns, How soon, Cost, Limits, Who you can pay) that
+  change their lines, from the same facts as the matrix; Earn's private Aave row reads the same rate. A token sent
   across to Ethereum is offered Make private once it arrives there, never
   when the swap lands on Base. **Tacit is offered when it is yours
   (2026-12-18, owner: "it's not offering Tacit"):** Tacit (V1) takes TAC and
@@ -331,13 +339,7 @@ Make private and Bridge live inside those pages.
   other Ethereum token is answered "Tacit only holds TAC and ETH." with Swap it
   for TAC, whose landing offers Tacit. A Tacit account with no co-signer here
   is said ("To use Tacit, add a co-signer first.") with Add a
-  co-signer, never left out unsaid. **The thread reads down (2026-12-18,
-  owner: "is it clear … they can tap it to make it private?"):** answered,
-  it asks "Where should it go?" and the places open under it, each card
-  ending in Move in and what you hold there; the one strictly ahead on the
-  chip you tapped says so (Earns most, Fastest, Cheapest; nothing when any
-  figure is unread, a tie, or Limits and Who you can pay). Move in is the act:
-  one tap opens the place (2026-12-23, over a second reply that opened it).
+  co-signer, never left out unsaid.
   **From Base or Robinhood in one go (2026-12-23):** ETH, or the network's
   dollar, goes into Privacy Pools with one signature where it is. Across fills
   the deposit on Ethereum; its fee (about $0.50 when measured) comes out of the

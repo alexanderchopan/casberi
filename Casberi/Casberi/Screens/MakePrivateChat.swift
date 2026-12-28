@@ -2,21 +2,19 @@ import SwiftUI
 
 /// **MAKE SOMETHING PRIVATE (spec `docs/specs/make-private-chat-spec.md`).**
 /// Casberi asks what you want to make private; your tap on a public token is
-/// your answer, and the private places that take it stand under it as cards,
-/// each saying under its name what it earns. The choices under the
-/// thread (Earns, How soon, Cost, Limits, Who you can pay) change those lines
-/// in place. Since 2026-12-18 the thread reads down: answered, it asks
-/// "Where should it go?" and the places stand under that, each card ending in
-/// its verb. Since 2026-12-23 that verb is the act: one tap opens the place's
-/// page, and the choices stand over the cards they change, not under them.
+/// your answer. Then the page is how much, the token, and the places it can
+/// go as one small matrix, like offers: Hides, Ready, Cost, Earns. Nothing is
+/// asked and nothing needs reading: five choices that changed a line on each
+/// card made you ask five times to compare once. A tap on a place opens its
+/// page with the move filled in.
 ///
 /// **ONE TAP FROM BASE (2026-12-23).** A token that can cross and go in with
 /// one signature (`Token.rides`) shows Privacy Pools at once; the other
 /// places take it on Ethereum, a reply away.
 ///
-/// No model writes these lines: they are `PrivatePlaces`' facts and the rates
-/// read live. Nothing is picked; places stand A–Z, and the one strictly ahead
-/// on the choice you tapped says so (`PrivatePlaces.best`).
+/// No model writes these figures: they are `PrivatePlaces`' facts and the
+/// rates read live. Nothing is picked; places stand A–Z, and the figure
+/// strictly ahead in its column is heavier (`PrivatePlaces.best`).
 struct MakePrivateChat: View {
     /// The page's name, and every page's it opens.
     static var title: String { String(localized: "Make private") }
@@ -31,6 +29,9 @@ struct MakePrivateChat: View {
         var rides = false
         /// "$120", or the amount where there is no price.
         let figure: String
+        /// Its dollars, which a place's fee is worked out on; nil with no
+        /// price, or while balances are hidden.
+        var usd: Double? = nil
     }
 
     let tokens: [Token]
@@ -61,17 +62,10 @@ struct MakePrivateChat: View {
     /// The rates are still being asked for.
     var ratesReading = false
 
-    /// What each card's line answers: nil is Earns. Kept outside the view,
-    /// so a place's page and its Back find it as it stood (the 2026-12-17
-    /// walk: Cost picked, Railgun opened, Back came back on Earns).
-    private var topic: PrivatePlaces.Question? {
-        get { PrivateCompare.shared.chat }
-        nonmutating set { PrivateCompare.shared.chat = newValue }
-    }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private var token: Token? { chosen.flatMap { id in tokens.first { $0.id == id } } }
 
-    /// The places a picked token can go to, each with its line. None for a token off Ethereum or one no place takes: the thread says why.
+    /// The places a picked token can go to. None for a token off Ethereum or one no place takes: the thread says why.
     private var shown: [PrivatePlaces.Place] {
         guard let token else { return [] }
         if token.rides { return [.pools] }
@@ -84,12 +78,22 @@ struct MakePrivateChat: View {
             // Nothing here scrolls by itself: the card holds its place
             // through the answer, as it does from Home to Move.
             MoveDeckScroll { VStack(alignment: .leading, spacing: DSBubble.gap) {
-                // **THE THREAD READS DOWN (owner, 2026-12-18: "is it
-                // clear … they can tap it to make it private?" — no).**
-                // Answered, the second question is asked and the places
-                // stand under it, as choices.
-                told(String(localized: "What do you want to make private?"))
-                    .frame(minHeight: Self.questionHeight, alignment: .bottom)
+                // Answered, how much takes the question's place, so the card
+                // under it never moves.
+                Group {
+                    if let token {
+                        Text(verbatim: token.figure)
+                            .dsText(.price64).monospacedDigit()
+                            .foregroundStyle(DS.balanceInk)
+                            .lineLimit(1).minimumScaleFactor(0.5)
+                            .padding(.leading, DS.Space.s4)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .transition(arrives)
+                    } else {
+                        told(String(localized: "What do you want to make private?"))
+                    }
+                }
+                .frame(minHeight: Self.questionHeight, alignment: .bottom)
                 if let token {
                     // Your answer is the row you tapped, alone on its
                     // card, and a tap on it brings the list back.
@@ -100,12 +104,10 @@ struct MakePrivateChat: View {
                     }
                     after(token)
                     if !shown.isEmpty {
-                        told(String(localized: "Where should it go?"))
-                            .padding(.top, DS.Space.s3)
-                        // What the cards' lines answer, over the cards they
-                        // change: under them, it lay past the fold.
-                        topics.padding(.top, DS.Space.s1)
-                        placeCards.padding(.top, DS.Space.s2)
+                        told(shown.count == 1 ? String(localized: "It can go to one place.")
+                                              : String(localized: "It can go to \(shown.count) places."))
+                            .padding(.top, DS.Space.s1)
+                        matrix(token).padding(.top, DS.Space.s2)
                         if token.rides {
                             told(String(localized: "The other places take it on Ethereum."))
                                 .padding(.top, DS.Space.s3)
@@ -121,13 +123,8 @@ struct MakePrivateChat: View {
                 }
             }
             .padding(.horizontal, MovePlaceCards.out) }
-            .onChange(of: chosen) { _, now in
-                // A new answer asks the cards' first question again.
-                if now != nil { topic = nil }
-            }
         }, word: { EmptyView() })
         .animation(reduceMotion ? nil : ReceiveDeck.open, value: chosen)
-        .animation(reduceMotion ? nil : DS.Motion.standard, value: topic)
     }
 
     /// The question's room over the card, so the card stands where Home's
@@ -137,29 +134,37 @@ struct MakePrivateChat: View {
 
     // MARK: - The places
 
-    /// The places that take the token, Home's cards one behind another on the
-    /// page itself, under the question they answer.
-    private var placeCards: some View {
+    /// The places that take the token, Home's cards one behind another under
+    /// the four words they answer.
+    private func matrix(_ token: Token) -> some View {
         let places = shown
-        let best = token.flatMap { PrivatePlaces.best(topic, among: places, symbol: $0.symbol, read: read) }
+        let lead = { (q: PrivatePlaces.Question?) in PrivatePlaces.best(q, among: places, symbol: token.symbol, read: read)?.place }
+        let soonest = lead(.soon), cheapest = lead(.cost), most = lead(nil)
         return VStack(spacing: 0) {
+            PrivateMatrixHead().padding(.bottom, DS.Space.s2)
             ForEach(Array(places.enumerated()), id: \.element) { i, place in
-                let figure = line(place)
-                PrivatePlaceCard(place: place,
-                                 line: figure ?? (ratesReading ? String(localized: "Checking…") : String(localized: "Couldn't check")),
-                                 unread: figure == nil, held: held[place], first: i == 0, last: i == places.count - 1,
-                                 best: best?.place == place ? best?.word : nil,
-                                 tap: { if let token { go(place, token) } })
+                PrivatePlaceCard(place: place, cells: [
+                    .init(word: PrivateMatrix.hides, figure: PrivatePlaces.hides(place)),
+                    .init(word: PrivateMatrix.ready, figure: PrivatePlaces.ready(place, symbol: token.symbol), leads: soonest == place,
+                          said: PrivatePlaces.answer(.soon, place, symbol: token.symbol, read: read)),
+                    .init(word: PrivateMatrix.cost, figure: PrivatePlaces.cost(place, symbol: token.symbol, read: read, usd: token.usd, crosses: token.rides),
+                          leads: cheapest == place, said: token.rides ? String(localized: "Shown before you send") : later(.cost, place, token)),
+                    .init(word: PrivateMatrix.earns, figure: PrivatePlaces.rate(place, symbol: token.symbol, read: read), leads: most == place,
+                          said: PrivatePlaces.figure(nil, place, symbol: token.symbol, read: read) == nil ? PrivatePlaces.earns(place, symbol: token.symbol, read: read) : nil),
+                ], unread: ratesReading ? String(localized: "Checking…") : String(localized: "Couldn't check"),
+                                 held: held[place], first: i == 0, last: i == places.count - 1,
+                                 air: places.count > 4 ? DS.Space.s1 : DS.Space.s3,
+                                 tap: { go(place, token) })
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 48)))
             }
         }
         .padding(.horizontal, -MovePlaceCards.out)
     }
 
-    private func line(_ place: PrivatePlaces.Place) -> String? {
-        guard let token else { return nil }
-        return topic.map { PrivatePlaces.answer($0, place, symbol: token.symbol, read: read) }
-            ?? PrivatePlaces.earns(place, symbol: token.symbol, read: read)
+    /// What a dash is said as aloud, where the place quotes it on its page.
+    private func later(_ q: PrivatePlaces.Question, _ place: PrivatePlaces.Place, _ token: Token) -> String? {
+        PrivatePlaces.figure(q, place, symbol: token.symbol, read: read) == nil
+            ? PrivatePlaces.answer(q, place, symbol: token.symbol, read: read) : nil
     }
 
     // MARK: - The thread
@@ -196,12 +201,6 @@ struct MakePrivateChat: View {
         }
     }
 
-    /// What the cards' lines answer: one choice, Earns first.
-    private var topics: some View {
-        PrivatePlaceTopics(topic: Binding(get: { PrivateCompare.shared.chat }, set: { PrivateCompare.shared.chat = $0 }))
-            .transition(arrives)
-    }
-
     private func told(_ words: String) -> some View {
         Text(verbatim: words)
             .dsText(.body20)
@@ -235,17 +234,13 @@ struct MakePrivateChat: View {
 @MainActor @Observable final class PrivateCompare {
     static let shared = PrivateCompare()
     var send: PrivatePlaces.Question?
-    /// Make private's thread's choice, standing while a place's page opens.
-    var chat: PrivatePlaces.Question?
     /// Starfish's page was opened from the thread, so it keeps its name:
     /// it stands in the sheet's own place, outside Move's page.
     var starfish = false
 }
 
-/// **ONE COMPARISON, WHEREVER YOU START (2026-12-17).** Earns, How soon,
-/// Cost, Limits, Who you can pay: the choice that changes each private
-/// place's line in place, on Make private's cards and on Send's Private rows
-/// alike. Nil is Earns.
+/// Earns, How soon, Cost, Limits, Who you can pay: the choice that changes
+/// each of Send's Private rows' line in place. Nil is Earns.
 struct PrivatePlaceTopics: View {
     @Binding var topic: PrivatePlaces.Question?
 
@@ -267,18 +262,78 @@ struct PrivatePlaceTopics: View {
     }
 }
 
-/// A private place you can move into: Home's card for it, and under its name
-/// the line the topic asks for. A tap opens the place's page.
+/// The matrix's columns: their words, and how wide each stands. A narrow
+/// phone narrows them alike in every row, so the figures stay in line.
+private enum PrivateMatrix {
+    static var hides: String { String(localized: "Hides") }
+    static var ready: String { String(localized: "Ready") }
+    static var cost: String { String(localized: "Cost") }
+    static var earns: String { String(localized: "Earns") }
+    static let widths: [CGFloat] = [80, 86, 62, 52]
+
+    struct Cell {
+        let word: String
+        /// Nil is not known: a dash.
+        let figure: String?
+        /// Strictly ahead in its column.
+        var leads = false
+        /// The same fact in full, for VoiceOver.
+        var said: String? = nil
+    }
+}
+
+/// One line of the matrix: the mark's column, then the four.
+private struct PrivateMatrixLine<Lead: View, Item: View>: View {
+    @ViewBuilder let lead: () -> Lead
+    @ViewBuilder let item: (Int) -> Item
+
+    var body: some View {
+        HStack(spacing: 0) {
+            lead().frame(width: DS.Mark.row)
+            Spacer(minLength: DS.Space.s2)
+            ForEach(PrivateMatrix.widths.indices, id: \.self) { i in
+                item(i)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .padding(.trailing, DS.Space.s1)
+                    .frame(minWidth: 0, maxWidth: PrivateMatrix.widths[i], alignment: .leading)
+            }
+        }
+    }
+}
+
+/// The four words over the cards. Each card says them aloud itself.
+private struct PrivateMatrixHead: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private let words = [PrivateMatrix.hides, PrivateMatrix.ready, PrivateMatrix.cost, PrivateMatrix.earns]
+
+    var body: some View {
+        // At the largest type each card carries its own words.
+        if !typeSize.isAccessibilitySize {
+            PrivateMatrixLine { Color.clear.frame(height: 0) } item: { i in
+                Text(verbatim: words[i]).dsText(.label15).foregroundStyle(DS.textSecondary)
+            }
+            .padding(.horizontal, DS.Space.s4)
+            .accessibilityHidden(true)
+        }
+    }
+}
+
+/// A private place you can move into: Home's card for it, its mark and its
+/// four figures. **NO NAME ON IT:** you choose by the figures, the page it
+/// opens says the name before anything is held, and VoiceOver says it here.
+/// Starfish and Tacit wear one mark: Starfish's card is the dark one.
 private struct PrivatePlaceCard: View {
     let place: PrivatePlaces.Place
-    let line: String
-    let unread: Bool
-    /// What you hold there, at the row's end as Send's To has it.
+    let cells: [PrivateMatrix.Cell]
+    /// How a figure not known is said aloud.
+    let unread: String
+    /// What you hold there already, said aloud only.
     let held: String?
     let first: Bool
     let last: Bool
-    /// "Earns most", "Fastest", "Cheapest": this card leads on the choice.
-    let best: String?
+    /// Over and under its figures: less where five places stand, so the last
+    /// card shows whole over the foot.
+    let air: CGFloat
     let tap: () -> Void
     @ScaledMetric(relativeTo: .title3) private var pitch: CGFloat = HomeHoldingPitch.line
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -296,70 +351,52 @@ private struct PrivatePlaceCard: View {
 
     var body: some View {
         HomePlaceCard(band: band, open: false, last: last, shades: !first) {
-            Button(action: tap) { row }
-                .buttonStyle(RowPress())
-                .environment(\.colorScheme, place == .railgun ? .dark : .light)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(verbatim: [place.name, line, best, held.map { String(localized: "You have \($0)") }]
-                    .compactMap { $0 }.joined(separator: ", ")))
-                .accessibilityHint(Text("Opens \(place.name)"))
-                .accessibilityAddTraits(.isButton)
+            Button(action: tap) {
+                row
+                    .padding(.top, air)
+                    // The last card runs on past its row by itself.
+                    .padding(.bottom, last ? 0 : air)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(RowPress())
+            .environment(\.colorScheme, band.ink == .white ? .dark : .light)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: spoken))
+            .accessibilityHint(Text("Opens \(place.name)"))
+            .accessibilityAddTraits(.isButton)
         } rows: { EmptyView() }
     }
 
-    private var row: some View {
-        HStack(alignment: .top, spacing: HomeHoldingLine<EmptyView>.gap) {
-            DSPlaceMark(mark: place.mark).frame(height: pitch)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: place.name)
-                    .dsText(.heading20).fontWeight(.medium)
-                    .foregroundStyle(DS.textPrimary)
-                    .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
-                    .minimumScaleFactor(0.75)
-                    .frame(minHeight: pitch)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: line)
-                        .dsText(.label15).monospacedDigit()
-                        .foregroundStyle(unread ? DS.textTertiary : DS.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .contentTransition(.opacity)
-                        .id(line)
-                        .transition(.opacity)
-                    // The card ahead on your choice says why, in its own ink.
-                    if let best {
-                        Text(verbatim: best)
-                            .dsText(.label15).fontWeight(.semibold)
-                            .foregroundStyle(DS.textPrimary)
-                            .lineLimit(1)
-                            .transition(.opacity)
+    private var spoken: String {
+        ([place == .tacit ? "Tacit V1" : place.name] + cells.map { "\($0.word): \($0.said ?? $0.figure ?? unread)" }
+            + [held.map { String(localized: "You have \($0)") }].compactMap { $0 }).joined(separator: ", ")
+    }
+
+    @ViewBuilder private var row: some View {
+        if typeSize.isAccessibilitySize {
+            HStack(alignment: .top, spacing: DS.Space.s4) {
+                DSPlaceMark(mark: place.mark)
+                VStack(alignment: .leading, spacing: DS.Space.s1) {
+                    ForEach(cells, id: \.word) { c in
+                        HStack(spacing: DS.Space.s2) {
+                            Text(verbatim: c.word).dsText(.label15).foregroundStyle(DS.textSecondary)
+                            Spacer(minLength: 0)
+                            figure(c)
+                        }
+                        .lineLimit(1).minimumScaleFactor(0.6)
                     }
                 }
-                // The line belongs to the name: closer to it than a row's air.
-                .padding(.top, -DS.Space.s2)
-                .padding(.bottom, DS.Space.s2)
             }
-            .layoutPriority(1)
-            Spacer(minLength: 0)
-            // **LEFT TELLS, RIGHT ACTS:** the verb, in the card's own ink
-            // (pink is unreadable on lime and orange), and under it what you
-            // already hold there, grey, as Send's To prints it.
-            VStack(alignment: .trailing, spacing: 0) {
-                Text("Move in")
-                    .dsText(.body20).fontWeight(.semibold)
-                    .foregroundStyle(DS.textPrimary)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .frame(minHeight: pitch)
-                if let held {
-                    Text(verbatim: held)
-                        .dsText(.label15).monospacedDigit()
-                        .foregroundStyle(DS.textSecondary)
-                        .lineLimit(1)
-                        .fixedSize()
-                        .padding(.top, -DS.Space.s2)
-                }
-            }
+        } else {
+            PrivateMatrixLine { DSPlaceMark(mark: place.mark) } item: { figure(cells[$0]) }
+                .frame(minHeight: pitch)
         }
-        .contentShape(Rectangle())
+    }
+
+    private func figure(_ c: PrivateMatrix.Cell) -> some View {
+        Text(verbatim: c.figure ?? "–")
+            .dsText(.heading20).fontWeight(c.leads ? .heavy : .medium).monospacedDigit()
+            .foregroundStyle(DS.textPrimary)
+            .contentTransition(.opacity)
     }
 }
