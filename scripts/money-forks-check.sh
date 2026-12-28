@@ -24,6 +24,11 @@ OTHER=0x7de2a10054fc3AAD8e352a84C2e95a45Ae6C6A66   # nobody's: made from a phras
 # moved <before> <after> up|down <at least>: whether a balance changed enough.
 moved() { python3 -c 'import sys; b,a,w,n=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3],int(sys.argv[4]); sys.exit(0 if (a-b if w=="up" else b-a)>=n else 1)' "$@"; }
 
+# node_refused <the app's lines>: whether the app said the copy's own node turned
+# the move away. A cold copy asks a public node for all it reads, and the first
+# move can run into that node's limit: the check's node, not the app.
+node_refused() { grep -qE 'moveSign: failed .*(HTTP error 429|Rate limit|Max retries exceeded|did not answer)' <<< "$1"; }
+
 # engine <words> <test> [<argument>]: one of Tacit's own tests, in a line, and
 # the line that names what broke.
 PASSED=0
@@ -61,6 +66,10 @@ if [[ "${1:-}" == --self-test ]]; then
   moved 100 50 up 1 && { echo "✗ money that went the wrong way passed"; bad=1; }
   moved 100 50 down 50 || { echo "✗ a take-back was not seen"; bad=1; }
   moved 0 99999 up 100000 && { echo "✗ a send short of its amount passed"; bad=1; }
+  node_refused "Casberi: moveSign: failed failed to get account: Max retries exceeded HTTP error 429 with body" || { echo "✗ a node over its limit was not seen"; bad=1; }
+  node_refused "Casberi: moveSign: failed Base did not answer" || { echo "✗ a node that did not answer was not seen"; bad=1; }
+  node_refused "Casberi: moveSign: failed the simulation reverted" && { echo "✗ the app's own failure was taken for the node's"; bad=1; }
+  node_refused "Casberi: moveClock| Base | not sent | 11s" && { echo "✗ a move that says no cause would be tried again"; bad=1; }
   T=$(mktemp -d); print -r -- "console.log('fine')" > $T/good.mjs
   print -r -- "console.log('one'); console.error('tide-fork: the share is gone'); process.exit(1)" > $T/broke.mjs
   fail=0; ENGINE=$T engine good good.mjs >/dev/null; (( fail )) && { echo "✗ a Tacit test that passed counts as failed"; bad=1; }
@@ -171,8 +180,10 @@ done
 (( funded )) || { echo "✗ the copies took no pretend money: the public nodes behind them did not answer"; exit 1; }
 fail=0
 # try <test id> <up|down> <at least> <the balance's command...>
+# A move the copy's node refused is tried once more, and says so; any other
+# failure stands the first time.
 try() {
-  local id=$1 way=$2 least=$3; shift 3
+  local id=$1 way=$2 least=$3 again=${AGAIN:-0}; shift 3
   # A read that got no answer is no balance: asked again, never counted.
   read_() { local v; v=$("$@" 2>/dev/null); [[ $v == <-> ]] && echo "$v"; }
   local before="" after=""
@@ -184,6 +195,12 @@ try() {
     sleep 1; after=$(read_ "$@") || continue
     moved "$before" "$after" "$way" "$least" && { echo "✓ $id (${i}s)"; sleep 4; return; }
   done
+  if (( ! again )) && node_refused "$(tail -n "+$from" "$SHOTS/said.log")"; then
+    echo "  $id: the node behind the copy refused it; once more"
+    rm -f "$D/tmp/fork-next.txt"
+    xcrun simctl terminate "$U" com.casberi.app >/dev/null 2>&1; open_app; sleep 60   # its limit is by the minute
+    AGAIN=1 try "$id" "$way" "$least" "$@"; return
+  fi
   echo "✗ $id: the money did not move ($before, still ${after:-unread})"; fail=1
   # Addresses are cut to their tails: a finding can quote these lines.
   tail -n "+$from" "$SHOTS/said.log" | grep Casberi | sed -E 's/^[^)]*\) /  the app: /; s/0x[0-9a-fA-F]{36}([0-9a-fA-F]{4})/...\1/g' | cut -c1-200 | tail -12
