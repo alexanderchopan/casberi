@@ -90,6 +90,7 @@ extension FeedScreen {
                             // On its receipt now.
                             .opacity(HomeListSlip.shared.on ? 0 : 1)
                             .animation(nil, value: HomeListSlip.shared.on)
+                            .background { HomeTurnPlace(id: row.id) }
                         HomeAnswerSlot(open: chat.openRow == row) {
                             ForEach(chat.openRow == row ? chat.trail : []) { turn in
                                 homeChatTurn(turn, leads: turn.id == chat.trail.first?.id)
@@ -118,7 +119,7 @@ extension FeedScreen {
                     .homeChatRow()
             }
             .environment(\.bubblesOpened, chat.openedAt)
-            .environment(\.bubbleStep, 0.04)
+            .environment(\.bubbleStep, 0.03)
         }
         // Also what Settings or an ask made with the list shut.
         ForEach(chat.landings) { turn in
@@ -216,9 +217,19 @@ extension FeedScreen {
         guard chat.shutting != held else { return }
         chat.shutting = held
         Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(90))
+            try? await Task.sleep(for: .milliseconds(60))
             // Closed another way meanwhile: nothing left to shut.
             guard chat.trail.map(\.id) == held else { return }
+            // Read past the open row's own name, shutting it as it is seen to
+            // shut would throw Home to its foot and then its top. It goes at
+            // once instead: the list stands as it first did, and opens there.
+            if let was = chat.openRow, let row = ask.row, row != was, HomeTurnPlace.above(was.id) {
+                chat.shutsAtOnce = true
+                withTransaction(Transaction(animation: nil)) { chat.shut() }
+                await HomeTurnPlace.settled(row.id)
+                chat.shutsAtOnce = false
+                guard chat.listOpen, chat.trail.isEmpty else { return }
+            }
             withAnimation(DS.Motion.standard) { chat.open(ask) }
         }
     }
@@ -336,7 +347,8 @@ extension FeedScreen {
         let total = risks.count + fakes.count
         let all = HomeReply(id: "allRisks", name: String(localized: "All risks")) {
             HomeChat.shared.leaving(.risks)
-            homeOpen(.threats)
+            // Out of the card that held the first few, and back onto it.
+            PageGrow.shared.open(Self.homeRisksCard, chrome) { homeOpen(.threats) }
         }
         guard total > 0 else { return [all] }
         return [HomeReply(id: "seen", name: total == 1 ? String(localized: "Mark as seen") : String(localized: "Mark all as seen")) {
@@ -402,6 +414,8 @@ extension FeedScreen {
                 }
             }
             .environment(\.cardGrowOff, true)
+            // The card is there as its row opens: its bars do not wait for one.
+            .environment(\.chartLead, 0.04)
             let acts = homeChatActs(turn.ask)
             if !acts.isEmpty { homeChatReplies(acts).padding(.top, HomeThread.gap - HomeThread.close) }
         }
@@ -594,6 +608,8 @@ extension FeedScreen {
         }
     }
 
+    private static let homeRisksCard = "homeRisksCard"
+
     /// What you have not seen, and nothing else.
     @ViewBuilder
     private var homeRisksModule: some View {
@@ -607,6 +623,7 @@ extension FeedScreen {
                     }
                 }
             }
+            .background { PageRow(id: Self.homeRisksCard) }
         }
     }
 
@@ -936,7 +953,7 @@ private struct HomeAnswerSlot<Answer: View>: View {
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { now in
                         if open { HomeChat.shared.answerTall = now }
                         guard now != tall else { return }
-                        withAnimation(still ? nil : DS.Motion.standard) { tall = now }
+                        withAnimation(still || HomeChat.shared.shutsAtOnce ? nil : DS.Motion.standard) { tall = now }
                     }
             }
             .clipped()
@@ -971,6 +988,49 @@ struct HomeTurnPlace: UIViewRepresentable {
         guard abs(y - list.contentOffset.y) > 0.5 else { return true }
         list.contentOffset.y = y
         return false
+    }
+
+    /// The row it stands in has stopped growing, and so has all above it: one
+    /// moved to while another still shut over it threw Home to its top.
+    @MainActor static func grown(_ id: String) async {
+        var last: CGRect?, stayed = 0
+        for _ in 0..<60 where stayed < 4 {
+            let now = found(id).flatMap { cell($0.0)?.frame }
+            stayed = now != nil && now == last ? stayed + 1 : 0
+            last = now
+            try? await Task.sleep(for: .milliseconds(16))
+        }
+    }
+
+    /// The whole row it stands in is on the screen, its name and all it holds.
+    @MainActor static func fits(_ id: String) -> Bool {
+        guard let (mark, list) = found(id), let cell = cell(mark) else { return false }
+        let inset = list.safeAreaInsets
+        let top = mark.convert(mark.bounds, to: list).minY - list.contentOffset.y
+        return top >= inset.top && cell.frame.maxY - list.contentOffset.y <= list.bounds.height
+    }
+
+    @MainActor private static func cell(_ mark: UIView) -> UIView? {
+        var over = mark.superview
+        while let one = over, !(one is UICollectionViewCell) { over = one.superview }
+        return over
+    }
+
+    /// Its row is gone from the screen, or stands under the clock.
+    @MainActor static func above(_ id: String) -> Bool {
+        guard let (mark, list) = found(id) else { return true }
+        return mark.convert(mark.bounds, to: list).minY - list.contentOffset.y < list.adjustedContentInset.top
+    }
+
+    /// The rows have their heights, and it stands still.
+    @MainActor static func settled(_ id: String) async {
+        var last: CGFloat?, stayed = 0
+        for _ in 0..<10 where stayed < 2 {
+            try? await Task.sleep(for: .milliseconds(16))
+            let now = stands(id)
+            stayed = now != nil && now == last ? stayed + 1 : 0
+            last = now
+        }
     }
 
     @MainActor private static func found(_ id: String) -> (UIView, UIScrollView)? {
@@ -1015,7 +1075,7 @@ private struct HomeAnswerShows: ViewModifier {
         content
             .opacity(going ? 0 : here || still ? 1 : 0)
             .animation(DS.Motion.handOver, value: going)
-            .onAppear { withAnimation(DS.Motion.swap.delay(0.1)) { here = true } }
+            .onAppear { withAnimation(DS.Motion.handOver.delay(0.06)) { here = true } }
     }
 }
 
@@ -1134,8 +1194,10 @@ struct HomeChatFollows: ViewModifier {
                     guard let new else { return }
                     Task { @MainActor in
                         // The rows have their heights first: a list that slides as
-                        // they change loses its place.
-                        try? await Task.sleep(for: .milliseconds(360))
+                        // they change loses its place, and how long they take is
+                        // the phone's to say.
+                        try? await Task.sleep(for: .milliseconds(120))
+                        await HomeTurnPlace.grown(new.target)
                         guard HomeChat.shared.latest == new else { return }
                         // A row stays where you tapped it. Home moves only as far
                         // as shows all it holds, up to what stands after it, and
@@ -1145,6 +1207,8 @@ struct HomeChatFollows: ViewModifier {
                             withAnimation(DS.Motion.standard) { proxy.scrollTo(new.target, anchor: .top) }
                             return
                         }
+                        // All of it is in sight: nothing moves.
+                        if HomeTurnPlace.fits(new.target) { return }
                         withAnimation(DS.Motion.standard) { proxy.scrollTo(after) }
                         try? await Task.sleep(for: .milliseconds(450))
                         guard HomeChat.shared.latest == new else { return }

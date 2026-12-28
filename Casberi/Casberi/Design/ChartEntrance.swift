@@ -154,6 +154,7 @@ private struct ChartArrival: ViewModifier {
     let index: Int
     var delay: Double
     let reduceMotion: Bool
+    @Environment(\.chartLead) private var lead
     @State private var on = false
 
     func body(content: Content) -> some View {
@@ -163,9 +164,17 @@ private struct ChartArrival: ViewModifier {
             .onAppear {
                 guard !on else { return }
                 guard !reduceMotion else { on = true; return }
-                withAnimation(ChartEntrance.arrive(index: index, after: delay)) { on = true }
+                // In a card already there, a set lands as one: half the step too.
+                let start = lead.map { ChartEntrance.arrive(index: 0, after: $0 + Double(min(index, ChartEntrance.staggerCap)) * ChartEntrance.stagger / 2) }
+                withAnimation(start ?? ChartEntrance.arrive(index: index, after: delay)) { on = true }
             }
     }
+}
+
+extension EnvironmentValues {
+    /// How long a set waits to land where the card holding it does not arrive
+    /// after it: nil keeps the set's own wait.
+    @Entry var chartLead: Double? = nil
 }
 
 extension View {

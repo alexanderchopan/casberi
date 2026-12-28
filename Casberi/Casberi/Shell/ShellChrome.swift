@@ -821,12 +821,14 @@ final class ShellChrome {
             return
         }
         if walletBacksToActivity {
+            MainActor.assumeIsolated { PageGrow.shared.holdForList(self) }
             walletNamesActivityReturn()
             sourceRequest = "All"
             return
         }
         guard let section = walletSection, section != .home,
               case .page(let page) = walletBackStep(section) else { return }
+        MainActor.assumeIsolated { PageGrow.shared.holdForList(self) }
         if !walletTrail.isEmpty { walletTrail.removeLast() }
         // Back off a wallet you follow lets its pick go: the
         // page under it reads your money again.

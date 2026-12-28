@@ -69,6 +69,8 @@ final class HomeChat {
     var openRow: Row? { trail.first?.ask.row }
     /// What the open row holds is leaving, a moment before the row shuts.
     var shutting: [UUID] = []
+    /// The open row gives up its room in one go, not as it is seen to shut.
+    @ObservationIgnored var shutsAtOnce = false
 
     /// What Home brings under your eye; closing a row moves nothing. Its own
     /// id, so the same row opened twice is two moves.
@@ -200,6 +202,9 @@ final class HomeChat {
         trail = [turn(ask)]
         land()
     }
+
+    /// The open row shuts, with another about to open.
+    func shut() { trail = [] }
 
     /// Asked from inside the open row, it is answered under it. Asked again it
     /// is answered again at the foot, never twice above.

@@ -58,6 +58,25 @@ final class PageGrow {
         return true
     }
 
+    /// Back onto Home's list from a page no row opened, or by the title or the
+    /// swipe: Home is not seen until it stands where you left it, and the
+    /// screen was black meanwhile. The page is held over it until then.
+    func holdForList(_ chrome: ShellChrome) {
+        let chat = HomeChat.shared
+        guard on, held == nil, chat.listOpen, let left = chat.left?.uuidString, let picture = hold() else { return }
+        trip = nil
+        Task { @MainActor in
+            for n in 0..<40 {
+                try? await Task.sleep(for: .milliseconds(16))
+                guard held === picture else { return }
+                // Another page, not Home: nothing to wait for.
+                if n == 6, !chrome.homeStanding { break }
+                if HomeTurnPlace.stands(left) != nil, !chat.isPlacing { break }
+            }
+            UIView.animate(withDuration: 0.12, animations: { picture.alpha = 0 }, completion: { _ in self.drop(picture) })
+        }
+    }
+
     private func hold() -> Picture? {
         guard let window = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
             .first(where: { $0.activationState == .foregroundActive })?.keyWindow else { return nil }
