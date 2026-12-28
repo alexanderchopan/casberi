@@ -42,7 +42,7 @@ extension FeedScreen {
             VStack(spacing: HomeThread.gap) {
                 ForEach(Array(shown.enumerated()), id: \.element.id) { i, ask in
                     homeAskRow(ask, behind: folds && !fold.asksOpen ? asks.count - 1 : 0)
-                        .bubbleArrives(5 + i, from: DSBubble.dealt, returns: true)
+                        .bubbleArrives(2 + i, from: DSBubble.dealt, returns: true)
                         .transition(.opacity)
                 }
                 if folds, fold.asksOpen {

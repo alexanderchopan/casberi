@@ -149,8 +149,14 @@ struct FeedScreen: View {
     @State var homeOverflows = false
     @State private var homeOverReading = false
     /// Home's scroll area has reached the list's height (`listFrame`).
-    @State private var homeSeated = false
+    /// Only a launch is busy enough to need it: back on Home it is simply there.
+    @State private var homeSeated = FeedScreen.homeDealt
     @State private var homeListHeight: CGFloat = 0
+    /// Home deals its cards and bubbles once, as the app opens. Back from
+    /// Transactions it was dealt again from nothing: 1.2 s, the first 0.2
+    /// of it black, before you could read what you had just left.
+    @State private var homeDeals = !FeedScreen.homeDealt
+    @MainActor private static var homeDealt = false
     @State private var homeScrollHeight: CGFloat = 0
 
     /// Source-scoped since 2026-07-21 (perf audit): the pager keeps every
@@ -632,6 +638,8 @@ struct FeedScreen: View {
     /// The scope `portfolio` was read for (`chrome.walletScope`), so a failed
     /// re-read keeps that scope's map and never another's.
     @State var portfolioScope: String?
+    /// The demo's last reading of All (`streamBlock`).
+    @MainActor static var demoReading: WalletPortfolio?
     /// Holdings reads in flight. A cold read waits on Zerion's one-a-second
     /// lane behind every other Zerion read, for many seconds; until it lands
     /// the box says it is reading, never "Nothing held".
@@ -1648,7 +1656,8 @@ struct FeedScreen: View {
         .environment(\.feedWaveAt, shapeWaveAt)
         // Home's thread lands in its first moments, as Move's pages do
         // (`bubbleArrives`, canvas "Home threads polish").
-        .modifier(DSBubbleClock(shown: !homeHeadShown || homeSeated, step: homeHeadShown ? DSBubble.homeStep : DSBubble.landStep))
+        .modifier(DSBubbleClock(shown: !homeHeadShown || homeSeated, step: homeHeadShown ? DSBubble.homeStep : DSBubble.landStep, deals: !homeHeadShown || homeDeals))
+        .onChange(of: homeSeated) { _, seated in if seated, homeHeadShown { Self.homeDealt = true } }
         // Move shut: the thread it stood over arrives again.
         .modifier(DSBubblesReturn())
         // Every Wallet page but Home stands at the airier pitch (B1, 2026-12-10).

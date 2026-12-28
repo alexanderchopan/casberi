@@ -81,7 +81,9 @@ struct MoveSentence: View, Equatable {
         // a door carried in shuts it again before the first frame (`onAppear`).
         let plain = mode == nil && aztec == nil && railgun == nil && opening == nil && arrival == nil
             && !lends && !opensTacit && !opensTacitIn && !opensFarm && !opensPools
-        _open = State(initialValue: plain && (asked == .send || asked == .swap) ? .with : nil)
+        // Buy on its tokens: opened late, its Amount and its hold drew first and
+        // were taken away again.
+        _open = State(initialValue: !plain ? nil : asked == .send || asked == .swap ? .with : asked == .deposit ? .depositCoin : nil)
         _tacitOpen = State(initialValue: opensTacitIn)
         _lendMove = State(initialValue: LendMove(mode: lending ?? .lend, opens: lends))
         // A private TAC row's Send opens Tacit's own Send in Move.
@@ -437,8 +439,6 @@ struct MoveSentence: View, Equatable {
     /// A pick just closed its list: the next row still to be
     /// filled opens by itself, once. A list closed by hand sets nothing.
     @State private var advances = false
-    /// A row's menu is on screen.
-    @State private var menuUp = false
     @State private var search = ""
     @State private var pasted: [Int: Tokens.Listed] = [:]
     @State private var items: [Chain.Item] = []
@@ -1842,6 +1842,7 @@ struct MoveSentence: View, Equatable {
         let ownSentence = coveredByAnother
         ZStack {
             accountPage
+                .typeSeam()
                 .opacity(ownSentence ? 0 : 1)
                 .allowsHitTesting(!ownSentence)
                 .accessibilityHidden(ownSentence)
@@ -2080,6 +2081,7 @@ struct MoveSentence: View, Equatable {
                         // still laid out, unseen, because the receipt's lines
                         // are read off its words (`sentenceBlanks`).
                         sentence
+                            .typeSeam()
                             .onPreferenceChange(MoveSentenceBlanksKey.self) { sentenceBlanks = $0 }
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -2126,6 +2128,7 @@ struct MoveSentence: View, Equatable {
             }
             }
         }
+        .typeSeam()
         // **A LANDING RAINS (user: "rain is good if they
         // use the same rain our pull to refresh does"):** the pull's own
         // shower, over this page, once when a move lands.
@@ -2139,7 +2142,7 @@ struct MoveSentence: View, Equatable {
         // changed: its steps, what the step on asks, and the foot.
         // **THE RECEIPT IS THE PAGE.** It covers the unseen
         // sentence, edge to edge, from the top.
-        .overlay { if !rawOpen { deck.transition(.opacity) } }
+        .overlay { if !rawOpen { deck.typeSeam().transition(.opacity) } }
         // **RAW TRANSACTION HAS THE FOOT'S BACK ARROW (user, 2026-11-21:
         // "add the back arrow").** The deck, and its foot, step aside for
         // the page; the arrow stands where the deck's does, so the way back
@@ -2155,6 +2158,7 @@ struct MoveSentence: View, Equatable {
                 .transition(.opacity)
             }
         }
+        .typeSeam()
         // A network picked is read again; the first pass is `readHoldings`'
         // (Base was read twice on every open).
         .task(id: network.chainId) { if !heldBy.isEmpty { await readNetwork() } }
@@ -2199,8 +2203,8 @@ struct MoveSentence: View, Equatable {
                 if let d = chrome.moveDraft, Self.page(d.verb) != Self.page(v) { chrome.moveDraft = nil }
                 // Born open on From's cards (`init`): nothing to turn to, and
                 // turning would fade them.
-                if open == .with, v == verb {
-                    if draftPending || holdsNothing { open = nil }
+                if open == .with || open == .depositCoin, v == verb {
+                    if draftPending || open == .with && holdsNothing { open = nil }
                     return
                 }
                 pickVerb(v)
@@ -2221,13 +2225,11 @@ struct MoveSentence: View, Equatable {
         // list closed by its name, the keys raised, or a sheet made short
         // leaves the rows as they are.
         .onChange(of: open) { _, now in
-            // A menu's pick waits for the menu to be gone (`menuGone`): the
-            // next one cannot rise while it is still leaving.
-            guard now == nil, advances, !menuUp else { return }
+            guard now == nil, advances else { return }
             advances = false
             Task { @MainActor in
                 // The rows are read off the sentence, which draws the pick first.
-                try? await Task.sleep(for: .milliseconds(280))
+                try? await Task.sleep(for: Self.nextStepAfter)
                 advance()
             }
         }
@@ -4159,8 +4161,7 @@ struct MoveSentence: View, Equatable {
         // way back is the page it rose over (2026-12-08).
         if verb == .receive, inTray { chrome.moveTray = false; return }
         // The page goes back to the key it rose from.
-        if shrinks, let v = MoveGrow.menuVerb("\(Self.page(verb))"),
-           MoveGrow.shared.close(v, chrome, reduceMotion: reduceMotion) { return }
+        if shrinks, MoveGrow.hasKey("\(Self.page(verb))"), MoveGrow.shared.close(chrome) { return }
         chrome.moveTray = false
     }
 
@@ -4325,7 +4326,7 @@ struct MoveSentence: View, Equatable {
             // A pick opens the next row still to be answered,
             // once the keys are away.
             Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(280))
+                try? await Task.sleep(for: Self.nextStepAfter)
                 advance()
             }
         // **ONE EVEN ROW (as the range row):** every sum takes
@@ -4605,20 +4606,6 @@ struct MoveSentence: View, Equatable {
         .padding(.vertical, DS.Space.s2)
         .fixedSize(horizontal: false, vertical: true)
         .environment(chrome)
-        .onAppear { menuUp = true }
-        .onDisappear { menuGone() }
-    }
-
-    /// A menu has left the screen: after a pick, the next row still to be
-    /// filled opens its own.
-    private func menuGone() {
-        menuUp = false
-        guard advances else { return }
-        advances = false
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(120))
-            advance()
-        }
     }
 
     static let menuWidth: CGFloat = 280
@@ -4880,6 +4867,12 @@ struct MoveSentence: View, Equatable {
         default: return nil
         }
     }
+
+    /// How long a pick stands before the next question opens: the old list is
+    /// nearly gone, so the two never read through each other, and the page is
+    /// never empty. It waited for the list to have left whole, as a system
+    /// menu had to, and stood empty for half a second at every step.
+    private static let nextStepAfter = Duration.milliseconds(120)
 
     /// Opens the list of the first row still to be filled. The
     /// amount's list is sums of a token, so with no token picked the token
@@ -5433,7 +5426,7 @@ struct MoveSentence: View, Equatable {
         focus = nil
         DSHaptic.selection()
         Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(280))
+            try? await Task.sleep(for: Self.nextStepAfter)
             advance()
         }
     }
@@ -8562,6 +8555,7 @@ struct MoveSentence: View, Equatable {
             }
             VStack(alignment: .leading, spacing: 0) {
             receiptLines
+                .typeSeam()
                 .padding(.top, paperOn ? DS.Space.s3 : 0)
                 .onPreferenceChange(MoveChipLinesKey.self) { chipLinesShown = $0 }
             // What the open line asks, down to the foot; a list runs under
@@ -8569,6 +8563,7 @@ struct MoveSentence: View, Equatable {
             ZStack(alignment: .bottom) {
                 GeometryReader { geo in
                     deckBody(room: geo.size.height)
+                        .typeSeam()
                         // **A SIDE'S LIST STANDS IN ITS PILL'S EDGES (user,
                         // 2026-12-05: "would be great if these were aligned"):**
                         // its marks start under From's word, its figures end
@@ -8604,6 +8599,7 @@ struct MoveSentence: View, Equatable {
             // as the slip in the toast is; run to the floor it read as a slab.
             .frame(maxHeight: .infinity)
         }
+        .typeSeam()
         // **THE WHOLE MOVE IS ON THE PAPER:** its title, From, To and Amount,
         // then what it costs, as the private pages print theirs. With the rows
         // over it, the paper held a few loose details and read as no receipt.
@@ -8624,6 +8620,7 @@ struct MoveSentence: View, Equatable {
                 .padding(.horizontal, inTray ? -DS.Space.s4 : 0)
                 .ignoresSafeArea(edges: .bottom)
         }
+        .typeSeam()
         // Drawn, whatever it opened on: Move's held screen lets go.
         .onAppear {
             Task { @MainActor in
@@ -8660,8 +8657,13 @@ struct MoveSentence: View, Equatable {
         // **THE DECK OPENS ON THE FIRST STEP STILL TO ANSWER:**
         // never an empty panel under a sentence that asks.
         .task(id: verb) {
-            try? await Task.sleep(for: .milliseconds(450))
-            if open == nil, focus == nil, missingRow != nil { advance() }
+            // Asked again a little later: a page still being drawn may not
+            // have said yet which rows it has.
+            for wait in [Self.nextStepAfter, .milliseconds(330)] {
+                try? await Task.sleep(for: wait)
+                guard !Task.isCancelled else { return }
+                if open == nil, focus == nil, missingRow != nil { return advance() }
+            }
         }
     }
 
@@ -9502,7 +9504,7 @@ struct MoveSentence: View, Equatable {
         guard !over else { return }
         focus = nil
         Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(280))
+            try? await Task.sleep(for: Self.nextStepAfter)
             advance()
         }
     }
@@ -9794,8 +9796,6 @@ struct MoveSentence: View, Equatable {
                     searches: Self.searches(o) && !Self.searchesInChip(o), which: o, named: false) { list(for: o) }
                 .id(o)
                 .transition(.opacity)
-                .onAppear { menuUp = true }
-                .onDisappear { menuGone() }
         } else if focus == .amount {
             // **BIG KEYS, ONE PLACE ON EVERY VERB (user: "it
             // should feel the same"):** the keypad stands on the foot at
@@ -10158,7 +10158,7 @@ struct MoveSentence: View, Equatable {
         DSHaptic.snap()
         focus = nil
         Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(280))
+            try? await Task.sleep(for: Self.nextStepAfter)
             advance()
         }
     }
@@ -10362,7 +10362,7 @@ struct MoveSentence: View, Equatable {
                 // The next step still to answer opens: Done never
                 // leaves the deck blank.
                 Task { @MainActor in
-                    try? await Task.sleep(for: .milliseconds(280))
+                    try? await Task.sleep(for: Self.nextStepAfter)
                     advance()
                 }
             }

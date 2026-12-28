@@ -367,6 +367,13 @@ extension FeedScreen {
             portfolioScope = scopeKey
             WalletPerf.openDrew()
         }
+        // The demo keeps no reading on disk, so it holds its own while it
+        // runs: back on Home its money stands at once, as yours does.
+        if DemoMode.isActive, portfolio == nil, scopeKey == nil, let held = Self.demoReading {
+            blockStream.paint(walletMapDoc(held.hiding(walletHidden)))
+            portfolio = held
+            portfolioScope = nil
+        }
         if !homeFirstRead {
             // Never the skeleton for long: a read waiting on Tor lets what
             // the phone already knows stand.
@@ -405,6 +412,7 @@ extension FeedScreen {
                     portfolio = read.portfolio
                     portfolioScope = scopeKey
                 }
+                if DemoMode.isActive, scopeKey == nil { Self.demoReading = read.portfolio }
                 // No last reading to draw first: the live one is the open.
                 WalletPerf.openDrew()
                 // Kept for the next open: the Wallet's own

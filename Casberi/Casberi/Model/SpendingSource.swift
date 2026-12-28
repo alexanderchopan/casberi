@@ -203,6 +203,14 @@ final class SpendingReading {
         readPage(now: now, calendar: calendar)
     }
 
+    /// It reads your money, not one wallet's or one app's.
+    var isYours: Bool {
+        switch scope {
+        case .all, .allBut: true
+        case .wallet, .app: false
+        }
+    }
+
     /// The account the tile reads: re-read from the cached
     /// charges, no fetch.
     func narrow(_ scope: Spending.Scope, now: Date = .now, calendar: Calendar = .current) {

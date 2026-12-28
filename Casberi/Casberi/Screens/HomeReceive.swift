@@ -152,12 +152,10 @@ struct HomeMoveKeys: View {
                 let receives = verb == .receive
                 MoveKey(word: verb.label, height: Self.tall, size: .label15, weight: .semibold,
                         on: receives && HomeReceive.shared.on) {
-                    guard receives else { MoveGrow.shared.open(verb, chrome, reduceMotion: reduceMotion); return }
+                    guard receives else { MoveGrow.shared.open(verb, chrome); return }
                     MoveMenu.receive(chrome, reduceMotion: reduceMotion)
                 }
                 .accessibilityHint(receives ? Text("Shows your addresses") : Text(verbatim: ""))
-                // Left standing under the growth: its own corner where it starts and ends.
-                .moveGrowBubble(verb)
             }
         }
     }

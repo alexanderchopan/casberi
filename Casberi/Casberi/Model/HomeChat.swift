@@ -67,6 +67,8 @@ final class HomeChat {
     private(set) var landings: [Turn] = []
     var turns: [Turn] { trail + landings }
     var openRow: Row? { trail.first?.ask.row }
+    /// What the open row holds is leaving, a moment before the row shuts.
+    var shutting: [UUID] = []
 
     /// What Home brings under your eye; closing a row moves nothing. Its own
     /// id, so the same row opened twice is two moves.
@@ -97,6 +99,11 @@ final class HomeChat {
     /// The answer a page was opened from: back returns to it, since Home is
     /// drawn afresh and would stand at its top.
     @ObservationIgnored private(set) var left: UUID?
+    /// How far down the screen it stood, to stand there again.
+    @ObservationIgnored private(set) var leftAt: CGFloat?
+    /// How tall the open row's answer stood, so a Home drawn afresh is laid out
+    /// whole at once instead of growing it again.
+    @ObservationIgnored var answerTall: CGFloat = 0
     /// This month's Spent, fees and all, as its answer says it: the reply's
     /// own figure.
     private(set) var monthSpent: Double = 0
@@ -134,7 +141,10 @@ final class HomeChat {
         if named.count != peopleCount { peopleCount = named.count }
     }
 
-    func leaving(_ ask: Ask) { left = turns.last { $0.ask == ask }?.id }
+    func leaving(_ ask: Ask) {
+        left = turns.last { $0.ask == ask }?.id
+        leftAt = left.flatMap { HomeTurnPlace.stands($0.uuidString) }
+    }
 
     /// The answer to stand on again, while it is still there.
     var returning: String? { left.flatMap { id in turns.first { $0.id == id }.map(target) } }
@@ -145,7 +155,10 @@ final class HomeChat {
     }
 
     /// Home was asked to land somewhere else, or has landed.
-    func returned() { left = nil }
+    func returned() {
+        left = nil
+        leftAt = nil
+    }
 
     static func thisMonth(_ now: Date = .now, calendar: Calendar = .current) -> Date {
         calendar.dateInterval(of: .month, for: now)?.start ?? now
@@ -166,7 +179,7 @@ final class HomeChat {
 
     func closeList() {
         listOpen = false
-        left = nil
+        returned()
     }
 
     /// Home is back over the list: nothing of it is kept.
@@ -230,6 +243,9 @@ final class HomeChat {
 
     /// A charge landed, or the account changed: every answer says it.
     func reread() {
+        // A page about one wallet or app narrows the reading: Home's figures
+        // are yours, and December said $0 on the way back from someone else's.
+        guard SpendingReading.shared.isYours else { return }
         let page = SpendingReading.shared.statement(month: Self.thisMonth()).page
         let spent = page.total + page.feesTotal
         if spent != monthSpent { monthSpent = spent }

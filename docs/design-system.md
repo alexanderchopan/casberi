@@ -186,7 +186,7 @@ The test for any screen that speaks: hide the words, and it still reads as a con
 - **Every sheet leads from the left.** The thing comes first, then your replies, then what stands around it. A sheet about one thing is the held token's sheet: mark and name on one line, the figure, the facts in `DSSpecTable`, and what you can do as `DSReplyActs` at the foot, the likeliest last. No centred art, no shadow, no door rows. A verb under a sheet's reading is a reply; a list of places or links stays rows.
 - **A tray ends on the white pill,** drawn only while it can act.
 - **One delete confirm.** Inside the + thread a delete is confirmed by replies. Everywhere else it is the system's dialog: the title asks, one destructive button names the act, and Cancel.
-- **Things arrive, they don't cut in.** Home's bubbles land one at a time, 0.12 s apart. Add something's list grows from the foot. Move comes in place and nothing travels; what is under its card arrives as Home's thread does. Reduce Motion keeps the fades alone. The system zoom transition stays out.
+- **Things arrive, they don't cut in.** Home's bubbles land one at a time, 0.12 s apart. Only as the app opens: back on Home, what you left is standing where you left it. Add something's list grows from the foot. Move comes in place and nothing travels; what is under its card arrives as Home's thread does. Reduce Motion keeps the fades alone. The system zoom transition stays out.
 - **Fewer words.** A question is as short as it can be and still ask ("Which account?"). A menu line names things, not sentences. A list row has no line that only names its kind.
 
 ## Screens

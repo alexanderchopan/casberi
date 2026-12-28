@@ -60,15 +60,12 @@ enum MoveMenu {
     }
 }
 
-/// Over Home: a key growing into its page, or the page shrinking back, and the
-/// picture that holds while a page is put in under it (`MoveStage`).
+/// Over Home: the picture that holds while a page is put in under it
+/// (`MoveStage`).
 struct MoveGrowOver: View {
     var body: some View {
-        ZStack {
-            MoveGrowLayer()
-            MoveStageHeld().ignoresSafeArea()
-        }
-        .allowsHitTesting(false)
+        MoveStageHeld().ignoresSafeArea()
+            .allowsHitTesting(false)
     }
 }
 

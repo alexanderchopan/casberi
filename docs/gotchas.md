@@ -76,6 +76,22 @@ re-run after the fix, is the proof: zero narrow frames, the `List` born at 402.
 
 **How it was found.** Four size probes (card, cell, list, scroll geometry) in one launch log beside a recording. Reasoning from the picture had blamed the cell twice.
 
+## Rows that LEAVE a `List` with animation make it forget its heights and jump to the top
+
+**What you see.** Closing an answer in Home's list threw the page back to the top, then it settled somewhere else.
+
+**What it is.** When animated removals finish, SwiftUI invalidates the collection view's layout. Every measured cell height is dropped, the content is briefly a few hundred points short, and the offset is clamped near the top. Slack under the list, a scroll straight after, or refusing the offset change (KVO) all fail: the list fights back.
+
+**The fix.** Never insert or remove the rows. A row that opens holds its answer inside itself (`HomeAnswerSlot`) and animates its own HEIGHT, one step per frame (`HomeRowTall`, an `Animatable` modifier): animating only the content leaves the row's name drifting and its neighbours snapping. An answer nested in a row is not a `scrollTo` target, so `HomeTurnPlace.bring` scrolls to it, and only once the heights have settled.
+
+## The first drawing of a BIG page freezes, in a release build too
+
+**What you see.** The first Move page of a launch took 0.86 s, every later one 0.22 s.
+
+**What it is.** SwiftUI writes a page's whole tree into one type. The first time each piece is drawn, Swift works its full name out (`swift_getTypeByMangledNameInContext`), and every modifier round a big view repeats the name of everything inside it. Thirty modifiers round Move's deck was 0.6 s. Optimizing doesn't help, and asking for the types early on another thread saved a tenth.
+
+**The fix.** `typeSeam()` (`AnyView`) at the page's few big joints: the body under a long run of modifiers, and each large overlay. Not on rows. `sample` pauses the app when it attaches, so time an opening without it.
+
 ## `onAppear`/`onDisappear` in a `List` track CELL RECYCLING, not the viewport (2026-09-20)
 
 A row's lifecycle callbacks fire when the collection view creates and releases its cell,

@@ -63,7 +63,7 @@ struct MoveLendSentence<Head: View>: View {
         // **EARN OPENS ON YOUR MONEY:** what is earning, then
         // where more could; a row opens the deck on it.
         Group {
-            if move.home { homeDeck.transition(.opacity) } else { deck.transition(.opacity) }
+            if move.home { homeDeck.typeSeam().transition(.opacity) } else { deck.typeSeam().transition(.opacity) }
         }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         // A word's choices make the sheet whole, and it stays whole.

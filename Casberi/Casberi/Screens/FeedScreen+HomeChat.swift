@@ -17,7 +17,7 @@ extension FeedScreen {
             if let day {
                 HomeDayBubble(day: day) { homeOpenTransactions() }
                 .padding(.leading, HomeThread.lead)
-                .bubbleArrives(4, from: DSBubble.dealt, returns: true)
+                .bubbleArrives(1, from: DSBubble.dealt, returns: true)
             } else {
                 Color.clear.frame(height: 1).accessibilityHidden(true)
             }
@@ -79,32 +79,40 @@ extension FeedScreen {
                     .homeChatRow()
                 }
                 ForEach(Array(rows.enumerated()), id: \.element) { n, row in
-                    homeListRow(row, open: chat.openRow == row)
-                        .padding(.horizontal, HomeThread.lead)
-                        .padding(.top, n == 0 && quiet == nil ? HomeThread.gap : 0)
-                        .bubbleArrives(n, from: DSBubble.dealt)
-                        // On its receipt now.
-                        .opacity(HomeListSlip.shared.on ? 0 : 1)
-                        .animation(nil, value: HomeListSlip.shared.on)
-                        .id(row.id)
-                        .homeChatRow()
-                    if chat.openRow == row {
-                        ForEach(chat.trail) { turn in
-                            homeChatTurn(turn, leads: turn.id == chat.trail.first?.id)
-                                // Clear of its row, as it is of the next one.
-                                .padding(.top, turn.id == chat.trail.first?.id ? HomeThread.gap : 0)
-                                // What it holds stands clear of the row after it.
-                                .padding(.bottom, HomeThread.gap * 2)
-                                .leavesWithSlip()
-                                .id(turn.id.uuidString)
-                                .homeChatRow()
+                    // What a row holds opens inside the row: a list whose rows
+                    // leave forgets how tall the rest are, and for a frame Home
+                    // had no page to stand on and was thrown to its top.
+                    VStack(spacing: 0) {
+                        homeListRow(row, open: chat.openRow == row)
+                            .padding(.horizontal, HomeThread.lead)
+                            .padding(.top, n == 0 && quiet == nil ? HomeThread.gap : 0)
+                            .bubbleArrives(n, from: DSBubble.dealt)
+                            // On its receipt now.
+                            .opacity(HomeListSlip.shared.on ? 0 : 1)
+                            .animation(nil, value: HomeListSlip.shared.on)
+                        HomeAnswerSlot(open: chat.openRow == row) {
+                            ForEach(chat.openRow == row ? chat.trail : []) { turn in
+                                homeChatTurn(turn, leads: turn.id == chat.trail.first?.id)
+                                    // Clear of its row, as it is of the next one.
+                                    .padding(.top, turn.id == chat.trail.first?.id ? HomeThread.gap : 0)
+                                    // What it holds stands clear of the row after it.
+                                    .padding(.bottom, HomeThread.gap * 2)
+                                    .modifier(HomeAnswerShows(going: chat.shutting.contains(turn.id)))
+                                    .leavesWithSlip()
+                                    .background { HomeTurnPlace(id: turn.id.uuidString) }
+                            }
                         }
                     }
+                    .id(row.id)
+                    .homeChatRow()
                 }
                 homeKeptPlate(kept)
                     .padding(.top, HomeThread.gap)
                     .bubbleArrives(rows.count, from: DSBubble.dealt)
                     .leavesWithSlip()
+                    // Dealt afresh each visit: kept from the last one, it stood
+                    // there before the rows over it had come.
+                    .id(chat.openedAt)
                     .id(HomeChat.keptID)
                     .onChange(of: rows, initial: true) { chat.rows = rows }
                     .homeChatRow()
@@ -201,7 +209,18 @@ extension FeedScreen {
 
     private func homeOpenRow(_ ask: HomeChat.Ask) {
         DSHaptic.selection()
-        withAnimation(DS.Motion.standard) { HomeChat.shared.open(ask) }
+        let chat = HomeChat.shared
+        guard chat.openRow != nil else { withAnimation(DS.Motion.standard) { chat.open(ask) }; return }
+        // What stood open is gone before the rows close over it.
+        let held = chat.trail.map(\.id)
+        guard chat.shutting != held else { return }
+        chat.shutting = held
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(90))
+            // Closed another way meanwhile: nothing left to shut.
+            guard chat.trail.map(\.id) == held else { return }
+            withAnimation(DS.Motion.standard) { chat.open(ask) }
+        }
     }
 
     /// What you keep, and the way to more of it.
@@ -890,6 +909,114 @@ private struct HomeListFoot: View {
     }
 }
 
+/// Where a row's answer stands: nothing tall while the row is shut, and it grows
+/// a frame at a time as the answer comes. A list asks a row only for the height
+/// it ends at, so a row left to grow by itself threw the rows after it down.
+private struct HomeAnswerSlot<Answer: View>: View {
+    @ViewBuilder var answer: Answer
+    @State private var tall: CGFloat
+    private let open: Bool
+
+    init(open: Bool, @ViewBuilder answer: () -> Answer) {
+        self.open = open
+        self.answer = answer()
+        // Back from a page, the answer stands as tall as it was left.
+        _tall = State(initialValue: open && HomeChat.shared.left != nil ? HomeChat.shared.answerTall : 0)
+    }
+    @Environment(\.accessibilityReduceMotion) private var still
+
+    var body: some View {
+        Color.clear
+            .modifier(HomeRowTall(tall: tall))
+            .overlay(alignment: .top) {
+                VStack(spacing: 0) { answer }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { now in
+                        if open { HomeChat.shared.answerTall = now }
+                        guard now != tall else { return }
+                        withAnimation(still ? nil : DS.Motion.standard) { tall = now }
+                    }
+            }
+            .clipped()
+    }
+}
+
+/// Where an answer inside a row stands. A list slides only to whole rows, so
+/// Home asks the answer itself.
+struct HomeTurnPlace: UIViewRepresentable {
+    let id: String
+    @MainActor private static let stood = NSMapTable<NSString, UIView>.strongToWeakObjects()
+
+    /// False: no answer inside a row goes by that name.
+    @MainActor static func bring(_ id: String, moving: Bool) -> Bool {
+        guard let (mark, list) = found(id) else { return false }
+        let inset = list.adjustedContentInset
+        let y = within(list, mark.convert(mark.bounds, to: list).minY - inset.top)
+        list.setContentOffset(CGPoint(x: list.contentOffset.x, y: y), animated: moving && !UIAccessibility.isReduceMotionEnabled)
+        return true
+    }
+
+    /// How far down the screen it stands.
+    @MainActor static func stands(_ id: String) -> CGFloat? {
+        found(id).map { mark, list in mark.convert(mark.bounds, to: list).minY - list.contentOffset.y }
+    }
+
+    /// Puts it back that far down. True once it already stood there; nil: it
+    /// is not drawn yet.
+    @MainActor static func putBack(_ id: String, at down: CGFloat) -> Bool? {
+        guard let (mark, list) = found(id) else { return nil }
+        let y = within(list, mark.convert(mark.bounds, to: list).minY - down)
+        guard abs(y - list.contentOffset.y) > 0.5 else { return true }
+        list.contentOffset.y = y
+        return false
+    }
+
+    @MainActor private static func found(_ id: String) -> (UIView, UIScrollView)? {
+        guard let mark = stood.object(forKey: id as NSString), mark.window != nil else { return nil }
+        var over = mark.superview
+        while let one = over, !(one is UIScrollView) { over = one.superview }
+        return (over as? UIScrollView).map { (mark, $0) }
+    }
+
+    @MainActor private static func within(_ list: UIScrollView, _ y: CGFloat) -> CGFloat {
+        let inset = list.adjustedContentInset
+        return max(-inset.top, min(list.contentSize.height + inset.bottom - list.bounds.height, y))
+    }
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.isUserInteractionEnabled = false
+        return view
+    }
+    func updateUIView(_ view: UIView, context: Context) { Self.stood.setObject(view, forKey: id as NSString) }
+}
+
+private struct HomeRowTall: ViewModifier, Animatable {
+    var tall: CGFloat
+    var animatableData: CGFloat {
+        get { tall }
+        set { tall = newValue }
+    }
+    func body(content: Content) -> some View { content.frame(height: max(0, tall)) }
+}
+
+/// What a row holds is read only while it stands still: the rows under it pass
+/// through its place as it opens and shuts, and two lists over each other read
+/// as neither. So it comes in once they have cleared, and is gone before they
+/// come back.
+private struct HomeAnswerShows: ViewModifier {
+    let going: Bool
+    @State private var here = HomeChat.shared.left != nil
+    @Environment(\.accessibilityReduceMotion) private var still
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(going ? 0 : here || still ? 1 : 0)
+            .animation(DS.Motion.handOver, value: going)
+            .onAppear { withAnimation(DS.Motion.swap.delay(0.1)) { here = true } }
+    }
+}
+
 extension View {
     func homeChatRow() -> some View {
         listRowInsets(.init(top: 0, leading: HomeThread.edge, bottom: 0, trailing: HomeThread.edge))
@@ -943,21 +1070,42 @@ struct HomeChatFollows: ViewModifier {
     let on: Bool
     let proxy: ScrollViewProxy
     private static var messages: String { FeedScreen.scrollAnchor(FeedScreen.homeWalletName) }
+    /// Back from a page, nothing is seen until it stands where you left it: a
+    /// few frames, in which it was Home's top, then the list shut, then open.
+    @State private var placing = HomeChat.shared.listOpen && HomeChat.shared.left != nil
 
     func body(content: Content) -> some View {
         if on {
             content
+                .opacity(placing ? 0 : 1)
                 .overlay { HomeListSlipLayer() }
                 .onAppear {
-                    guard HomeChat.shared.listOpen else { return }
+                    guard HomeChat.shared.listOpen else { placing = false; return }
                     let back = HomeChat.shared.returning
                     Task { @MainActor in
+                        defer { placing = false }
+                        if let back, let left = HomeChat.shared.left?.uuidString, let down = HomeChat.shared.leftAt {
+                            // A list measures its rows as they come into view:
+                            // seen once it stands there, and held there while
+                            // the rows over it settle.
+                            var stayed = 0
+                            for _ in 0..<30 where stayed < 6 {
+                                switch HomeTurnPlace.putBack(left, at: down) {
+                                case true?: stayed += 1; placing = false
+                                case false?: stayed = 0
+                                case nil: proxy.scrollTo(back, anchor: .top)
+                                }
+                                try? await Task.sleep(for: .milliseconds(16))
+                                guard HomeChat.shared.listOpen, HomeChat.shared.returning == back else { return }
+                            }
+                            if stayed > 0 { HomeChat.shared.returned(); return }
+                        }
                         // Once as it is laid out, and again when the rows over
                         // it have their heights.
                         for wait in [30, 350] {
                             try? await Task.sleep(for: .milliseconds(wait))
                             guard HomeChat.shared.listOpen, HomeChat.shared.returning == back else { return }
-                            if let back { proxy.scrollTo(back, anchor: .top) }
+                            if let back { if !HomeTurnPlace.bring(back, moving: false) { proxy.scrollTo(back, anchor: .top) } }
                             else { proxy.scrollTo(Self.messages, anchor: .top) }
                         }
                         HomeChat.shared.returned()
@@ -982,11 +1130,15 @@ struct HomeChatFollows: ViewModifier {
                 .onChange(of: HomeChat.shared.latest) { _, new in
                     guard let new else { return }
                     Task { @MainActor in
-                        try? await Task.sleep(for: .milliseconds(80))
+                        // The rows have their heights first: a list that slides as
+                        // they change loses its place.
+                        try? await Task.sleep(for: .milliseconds(360))
+                        guard HomeChat.shared.latest == new else { return }
                         // A row stays where you tapped it. Home moves only as far
                         // as shows all it holds, up to what stands after it, and
                         // never past the row's own name.
                         guard let after = new.after else {
+                            if HomeTurnPlace.bring(new.target, moving: true) { return }
                             withAnimation(DS.Motion.standard) { proxy.scrollTo(new.target, anchor: .top) }
                             return
                         }

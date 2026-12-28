@@ -548,17 +548,12 @@ lookup page (Places, Fees, Linked, Subscriptions) has none.
    and it made the same cards narrower on the pages that kept it. A move
    from Public into Private rolls both totals once, Private saying "+$120 ·
    just now" in the confirm ink, grey after 8 s (`PocketMove`). A verb's
-   bubble on Move's screen GROWS INTO ITS PAGE (owner, 2026-12-17): it fills
-   the screen in 0.36 s, its grey going to the page's black and its word
-   rising to the title, and the page is put in under it with no slide;
-   Back shrinks it into the bubble (`MoveGrow`). Core Animation, never
-   SwiftUI: the page's first frame holds the main thread ~0.3 s. Never
-   Apple's zoom transition on a sheet. Reduce Motion, a short
-   sheet or a door off Move's screen open and close as before.
-   **Send, Swap and Earn do not grow** (owner, 2026-12-26: "skip the black part"):
-   their place cards stand on Move's own points, so Move's screen is held as a
-   picture until the page under it is drawn (`MoveStage`), and the cards never
-   leave. Back is the same the other way. Each place's
+   key swaps its page in where you stand, Buy's with the rest: Home is held as
+   a picture until the page under it is drawn (`MoveStage`, `MoveGrow`), so the
+   place cards, on the same points in both, never leave. It grew into the page
+   as a black slab until "skip the black part", and Buy kept that longest: it
+   covered the cards and stood empty while the page was built. Never
+   Apple's zoom transition on a sheet. Back is the same the other way. Each place's
    lines at Home's place pitch (`FeedScreen.homePlacePitch`, 26pt), `label15`,
    the word grey at the leading edge and its value at the trailing.
    **Receive is a wallet of cards (user, 2026-12-09: "A! i LOVE IT"):** each

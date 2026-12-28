@@ -180,9 +180,12 @@ struct DSBubbleClock: ViewModifier {
     /// loads at once for me"; recorded, its rows were 60 ms apart, which
     /// is two frames, and the list faded in over them).
     var step = DSBubble.landStep
+    /// False where you are coming BACK to the page: what you left stands
+    /// where you left it, and nothing is dealt again.
+    var deals = true
     @State private var opened = Date()
     func body(content: Content) -> some View {
-        content.environment(\.bubblesOpened, opened)
+        content.environment(\.bubblesOpened, deals ? opened : nil)
             .environment(\.bubbleStep, step)
             .onChange(of: shown) { _, now in if now { opened = Date() } }
     }
