@@ -193,7 +193,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - **A seat may ship ahead of its evidence only if it SAYS what it doesn't know (RULE).** → docs/hooks/system.md
 - **Rocket Money's queries come from the live page, so "signed in" is not "connected".** An empty catalogue lands nothing; the page carries a DOOR ("Teach it your pages"), never a sentence telling you to act with no way to act
 - **"Don't ship it yet" says where a feature may NOT go, and nothing about where its DOOR belongs (RULE).** Ask
-- **Acorns and Rocket Money are on the WALLET shelf, NerdWallet in Media** — app catalogue, website shelf and docs list. NerdWallet's honesty is its TAGLINE ("news"), which `nerdwallet-selftest.sh` guards
+- **Acorns and Rocket Money are on the WALLET shelf**: app catalogue, website shelf and docs list
 - **A seat never asks you to do its own work (RULE).** Rocket Money's sign-in view WALKS the account's pages itself to learn its queries. → docs/hooks/system.md
 - **The website's app count is derived (`app.js`) and rounded DOWN ("100+"; `catalog-sync.sh` fails either way), and its docs list is gated** → docs/hooks/system.md
 - **The website shelf's ROW placement is unchecked** — `catalog-sync.sh` compares name sets only; two seats landed in Reading off a Substack anchor

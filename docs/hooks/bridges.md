@@ -32,7 +32,7 @@ Every entry below is **verbatim** as it was written — nothing was summarised, 
 
 Verbatim. CLAUDE.md now carries a one-line index entry for each, pointing here.
 
-## Acorns (DEBUG-only) and NerdWallet — `-acornsSession` `-acornsProbe` `-acornsForget` (2026-09-15)
+## Acorns (DEBUG-only) — `-acornsSession` `-acornsProbe` `-acornsForget` (2026-09-15)
 
 Five finance seats were asked for; two were built, one was judged reachable but not built, and two were refused for cause. The measurements are not repeated here — what follows is how to drive what exists.
 
@@ -47,8 +47,6 @@ One `acorns|` line per endpoint. **It prints SHAPE, never values** — status, t
 The four endpoints in `AcornsLive.Endpoint` are the ones confirmed to EXIST by the 401/404 split, keylessly — deliberately short, because that is what was proved. **Mapping the rest is the signed-in session's job**: observing what the app itself calls is both safer and more accurate than brute-forcing a third party's namespace, and an attempt to enumerate further was correctly refused by the sandbox as third-party recon.
 
 **Promoting the seat** means: unwrap both files from `#if DEBUG`, add the offer + routing row + account page + website tile, move `oak.acorns.com` and `api.acorns.com` out of `network-reach-audit.sh`'s `KNOWN_NON_REACH` and into `NetworkReach`, and delete the `DEBUG_ONLY_FILES` guard that enforces the staging. That guard exists so the move cannot be forgotten: it fails the audit, naming both hosts, the moment either file stops being wholly `#if DEBUG`.
-
-**NerdWallet is the shipped half**, and it has no probe because it has no credential and nothing to configure — the seat is one switch on `AccountPage`, `.noAccount`, on the Reading shelf. `scripts/nerdwallet-selftest.sh` is where its facts live: the feed URL, the guid-then-link dedupe (the publisher retitles its rate posts every weekday), the 304-is-reached distinction, and the honesty sentence. It runs the SHIPPED `FeedParser` (extracted, never copied) over a fixture of the real document's structure, and `--self-test` proves each guard catches its own mutation.
 
 ## Rocket Money (DEBUG-only) — `-rocketSession` `-rocketProbe` `-rocketForget` (2026-09-15)
 
