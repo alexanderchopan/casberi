@@ -86,6 +86,9 @@ KNOWN_UNPRODUCED = {
     # A Starfish (Tacit V2) ADDRESS's own scheme, tested on an address-book
     # entry's address (`AddressBook.starfishAccounts`), never a stored ref.
     "tacit2:": "a Starfish address's scheme on a book entry, never a stored ref (2026-12-17)",
+    # The key Tacit's engine page names a kept block read by
+    # (`tools/tacit-engine/src/scan-store.js`), which picks its cache folder.
+    "scan:": "a cache key sent by Tacit's engine page, never a stored ref",
 }
 
 

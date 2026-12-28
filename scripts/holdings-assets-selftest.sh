@@ -185,7 +185,7 @@ mutate "Private leading the switch" \
 # A last-known reading keeps each token's network, and Public's figure counts
 # what its list shows: with neither, tokens on Base stood under "Other", $14
 # over $365. A network's total on Move is its own tokens' sum: Ethereum said
-# $2 over $351.
+# $2 over $351. Make private's leaves out what is lent, which it cannot take.
 placed() {  # <ingest> <store> <head> <move>
   grep -q 'keepPlaces(g.partsBySymbol, forAddress: watched\[i\].address)' "$1" \
     && grep -q 'partsBySymbol: WalletStore.shared.places(forAddress: entry.address)' "$1" \
@@ -193,13 +193,15 @@ placed() {  # <ingest> <store> <head> <move>
     && grep -q 'homePublicPlaces().reduce(0) { $0 + ($1.usd ?? 0) } + homeUnplacedUSD' "$3" \
     && grep -q 'Self.publicLentFigures = Dictionary(' "$3" \
     && grep -q 'return read + (FeedScreen.publicLentFigures\[net.name\] ?? 0)' "$4" \
-    && grep -q 'let whole = verb == .buy ? 0 : placeWorth(net)' "$4"
+    && grep -q 'let whole = verb == .buy ? 0 : placeWorth(net)' "$4" \
+    && grep -q 'total: worth >= 0.01 ? WalletValue.exactMoney(worth) : nil)' "$4"
 }
 PLACED=(Casberi/Casberi/Model/WalletIngest.swift Casberi/Casberi/Model/WalletStore.swift Casberi/Casberi/Screens/FeedScreen+HomeHead.swift Casberi/Casberi/Screens/MoveSentence.swift)
 placed $PLACED || { echo "✗ a last-known reading loses its networks, or Public's figure leaves tokens out"; exit 1; }
 PT=$(mktemp -d)
 for cut in 'keepPlaces(g.parts' 'WalletStore.shared.places(' 'Self.placesKey(old' '+ homeUnplacedUSD' \
-           'Self.publicLentFigures = ' 'return read + (Feed' ': placeWorth(net)'; do
+           'Self.publicLentFigures = ' 'return read + (Feed' ': placeWorth(net)' \
+           'total: worth >= 0.01'; do
   i=0; copies=()
   for f in $PLACED; do i=$((i+1)); grep -vF -- "$cut" "$f" > "$PT/$i"; copies+=("$PT/$i"); done
   placed $copies && { echo "✗ losing '$cut' was not caught"; rm -rf "$PT"; exit 1; }

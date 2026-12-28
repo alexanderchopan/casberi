@@ -3899,10 +3899,12 @@ struct MoveSentence: View, Equatable {
     private var chatPlaces: [MoveTokenPlace] {
         let tokens = chatTokens
         let byNet = Dictionary(grouping: tokens.compactMap { t in chatHeld(t.id).map { (t, $0.0, $0.1) } }, by: { $0.2.chainId })
+        // The total is these tokens' alone: what is lent can't be made private
+        // from here, and Base said $848 over $692 of them.
         return byNet.values
             .map { rows in (rows, rows.reduce(0.0) { $0 + ($1.1.usd ?? 0) }) }
             .sorted { $0.1 > $1.1 }
-            .compactMap { rows, _ -> MoveTokenPlace? in
+            .compactMap { rows, worth -> MoveTokenPlace? in
                 guard let net = rows.first?.2 else { return nil }
                 return MoveTokenPlace(id: "chat|\(net.chainId)", title: net.name, choices: rows.map { t, h, n in
                     MoveTokenChoice(id: t.id, symbol: h.token.symbol, network: n.name, badge: Self.networkMark(n),
@@ -3917,7 +3919,7 @@ struct MoveSentence: View, Equatable {
                             chatPick(t)
                         }
                     }
-                }, mark: Self.networkMark(net), total: placeTotal(net, worth: rows.reduce(0) { $0 + ($1.1.usd ?? 0) }))
+                }, mark: Self.networkMark(net), total: worth >= 0.01 ? WalletValue.exactMoney(worth) : nil)
             }
     }
 
