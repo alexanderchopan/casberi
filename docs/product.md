@@ -330,8 +330,6 @@ Make private and Bridge live inside those pages.
   has closed) offers Make private with the token answered. The facts are the move-in ones
   (`PrivatePlaces`), not Receive's. Send and Earn are unchanged for anyone
   who already knows where to go.
-  **On a token's page it is the public money's action, not a third verb (2026-12-20):** the verbs are Send and Swap; "Make private" stands pink under the Public (Networks) group, and a token with no public part has none. The long press keeps it in its menu.
-  **Make private is Send, so it is built from Send (2026-12-17):** your
   **The act has a moment of its own (`MakePrivateMoment`),** the same on all
   five places' pages. "Hold to make private" is held 1.3 seconds: the place's
   colour spreads over the receipt, from the edge by your thumb, and the amount
@@ -347,6 +345,8 @@ Make private and Bridge live inside those pages.
   is said there and nowhere is it called hidden. The page stays up for all of
   this instead of stepping aside after Face ID; put away by hand, the move
   goes on behind it. ETH into Tacit is a public send and keeps Send's own end.
+  **On a token's page it is the public money's action, not a third verb (2026-12-20):** the verbs are Send and Swap; "Make private" stands pink under the Public (Networks) group, and a token with no public part has none. The long press keeps it in its menu.
+  **Make private is Send, so it is built from Send (2026-12-17):** your
   tokens are Send's own list (network, mark, amount, dollars), your answer
   is the row you tapped, and Send's Privacy Pools row says "Earns
   2.0% in Aave" once a token is picked. With a token picked, Send's Private
