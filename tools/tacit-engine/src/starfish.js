@@ -96,12 +96,15 @@ export function reader(nodes) {
     throw last;
   };
   const call = (to, data) => [{ to, data }, 'latest'];
+  // The range Tacit's wallet names is the range read (`logSpans` below): a
+  // return visit asks from the last block it knows, not from the start.
   const getLogs = async (filter) => {
-    const head = BigInt(await first('eth_blockNumber', []));
-    const asks = [];
-    for (let a = BORN; a <= head; a += SPAN) {
+    const last = /^0x/.test(filter.toBlock || '') ? BigInt(filter.toBlock) : null;
+    const head = last ?? BigInt(await first('eth_blockNumber', []));
+    const from = /^0x/.test(filter.fromBlock || '') ? BigInt(filter.fromBlock) : 0n, asks = [];
+    for (let a = from > BORN ? from : BORN; a <= head; a += SPAN) {
       const b = a + SPAN - 1n;
-      asks.push(first('eth_getLogs', [{ ...filter, fromBlock: '0x' + a.toString(16), toBlock: b < head ? '0x' + b.toString(16) : 'latest' }]));
+      asks.push(first('eth_getLogs', [{ ...filter, fromBlock: '0x' + a.toString(16), toBlock: b < head ? '0x' + b.toString(16) : filter.toBlock || 'latest' }]));
     }
     return (await Promise.all(asks)).flat();
   };
@@ -118,6 +121,7 @@ function configure(nodes, extra = {}) {
       ? (to, data) => eachOf(all.map((r) => r('eth_call', call(to, data))))
       : undefined,
     getLogs,
+    logSpans: true,
     // Tacit's wallet checks an exit's address against Starfish's own
     // contracts and writes it EIP-55, both by keccak.
     keccak: keccak_256,

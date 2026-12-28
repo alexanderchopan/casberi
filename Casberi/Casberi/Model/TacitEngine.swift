@@ -24,8 +24,9 @@ import CryptoKit
 ///   `NetworkReach` entry declares, through `IngestSupport`'s one funnel: Tor
 ///   on iOS, and a receipt for each.
 ///
-/// Nothing is persisted: the key and the notes live in the page, and go when
-/// it does.
+/// No key or note is persisted: they live in the page, and go when it does.
+/// Kept in Caches are the pool's public logs and the Starfish blocks already
+/// read, sealed (`TacitEngineLogs`).
 @MainActor
 final class TacitEngine: NSObject {
 
@@ -65,7 +66,7 @@ final class TacitEngine: NSObject {
         if isReady { return }
         if webView == nil {
             let config = WKWebViewConfiguration()
-            // Nothing the page does is kept on disk: no cookies, no storage.
+            // The page itself keeps nothing on disk: no cookies, no storage.
             config.websiteDataStore = .nonPersistent()
             config.setURLSchemeHandler(TacitEngineScheme.shared, forURLScheme: Self.scheme)
             let controller = config.userContentController
@@ -739,6 +740,12 @@ private final class TacitEngineLog: NSObject, WKScriptMessageHandler {
 /// because the engine's page keeps nothing). Public chain logs only, one file
 /// per query in Caches, never backed up; Tacit's library checks them against
 /// the chain's trees before it trusts them, and deletes a set that fails.
+///
+/// And the Starfish and Tide Pool blocks already read (`src/scan-store.js`): a
+/// fee took minutes to show because each fresh page read every block again.
+/// They arrive sealed by Tacit's wallet, with a key made from your Starfish
+/// root that never comes here, and are held to Ethereum's record again before
+/// use. A folder of their own, so forgetting Starfish deletes them.
 final class TacitEngineLogs: NSObject, WKScriptMessageHandlerWithReply {
 
     static var folder: URL {
@@ -746,9 +753,13 @@ final class TacitEngineLogs: NSObject, WKScriptMessageHandlerWithReply {
             .appendingPathComponent("TacitPoolLogs", isDirectory: true)
     }
 
+    static var scans: URL { folder.appendingPathComponent("Scans", isDirectory: true) }
+
+    static func forgetScans() { try? FileManager.default.removeItem(at: scans) }
+
     static func file(_ key: String) -> URL {
         let name = SHA256.hash(data: Data(key.utf8)).map { String(format: "%02x", $0) }.joined()
-        return folder.appendingPathComponent(name + ".json")
+        return (key.hasPrefix("scan:") ? scans : folder).appendingPathComponent(name + ".json")
     }
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage,
@@ -768,7 +779,7 @@ final class TacitEngineLogs: NSObject, WKScriptMessageHandlerWithReply {
                 reply = (try? Data(contentsOf: url)).flatMap { String(data: $0, encoding: .utf8) }
             case "put":
                 if let value {
-                    try? FileManager.default.createDirectory(at: Self.folder, withIntermediateDirectories: true)
+                    try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
                     try? value.write(to: url, options: .atomic)
                     var keep = url
                     var values = URLResourceValues()

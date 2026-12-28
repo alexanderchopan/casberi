@@ -6,6 +6,7 @@
 // them up. The prove worker (snarkjs) is never started, because nothing here
 // proves. Making money private, sending and taking out are not built.
 import './net.js';
+import './scan-store.js';
 import { makeEvmPoolWallet, CHAINS, POOL, ROUTER } from '../vendor/tacit-evm-pool-wallet.js';
 // The Tacit chain, where private TAC is held as shares of one pool: Tacit's
 // own chain wallet (vendor/dapp/, MIT), for its key derivation and its note

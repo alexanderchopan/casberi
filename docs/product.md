@@ -468,7 +468,11 @@ Make private and Bridge live inside those pages.
   Opening Tacit never asks for it. **One signature a sitting (2026-12-17):**
   the key stays in memory for a quarter of an hour at most and goes when the
   app is backgrounded; never written. The Read row stands only while
-  Starfish is unread, three days old or stopped.
+  Starfish is unread, three days old or stopped. **Blocks already read stay
+  on the phone**, sealed with a key made from Starfish's and checked against
+  Ethereum before use, so a fee need not wait on the whole chain again. The
+  cost: the file shows this phone has used Starfish. Forgetting Starfish
+  deletes it.
   **Add** (Send's To under Private, every Starfish token's page, Earn): ETH
   as it is, or TAC, DAI or wstETH bought with your ETH in the same
   transaction (Tacit's `eth-swap`; a Safe signs no token permit). Starfish's
@@ -615,7 +619,8 @@ Make private and Bridge live inside those pages.
   ordinary private send to a deposit box of your Starfish keys (Tacit's Send
   page, To named Starfish), then Finish once the boxes hold it (every box
   in one hold, each paying its own tip and fee; a box too small for them
-  waits), proved here
+  says what to add, and the send takes no less than can finish, so TAC never
+  sits where it cannot move), proved here
   and paid to Tacit's relay from the box (its tip shown as "Up to" half
   again the quote, so a gas tick never fails the hold); your account sends
   nothing. A deposit with no id at the leader or no reclaim record is not

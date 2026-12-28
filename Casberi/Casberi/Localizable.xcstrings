@@ -10735,34 +10735,6 @@
         }
       }
     },
-    "Too little TAC in the box to pay the relay" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hay muy poco TAC en la caja para pagar el relé"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "盒子里的 TAC 不足以支付中继"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ボックスのTACがリレーの支払いに足りません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "상자의 TAC가 릴레이 비용에 모자랍니다"
-          }
-        }
-      }
-    },
     "Too small: the relayer's fee would take too much of it" : {
       "localizations" : {
         "es" : {
@@ -339913,6 +339885,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "二维码"
+          }
+        }
+      }
+    },
+    "Add TAC" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir TAC"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TACを追加"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TAC 추가"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加 TAC"
+          }
+        }
+      }
+    },
+    "Add %@ to finish" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade %@ para terminar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あと%@追加すると完了できます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 더 추가하면 완료할 수 있어요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再添加 %@ 即可完成"
           }
         }
       }

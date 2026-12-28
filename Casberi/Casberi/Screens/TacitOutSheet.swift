@@ -18,6 +18,8 @@ struct TacitOutSheet: View {
     var elseTo: String? = nil
     /// The name `elseTo` was found by.
     var elseName: String? = nil
+    /// The least that can be finished once it lands, in TAC (a Starfish box).
+    var atLeast: Double? = nil
     /// The amount Again fills in.
     var startAmount: String? = nil
     /// Opened from Earn: Earn · Deposit · Withdraw in the title's place.
@@ -470,9 +472,12 @@ struct TacitOutSheet: View {
         }
     }
 
+    private var tooLittle: Bool { if let atLeast, let tac { tac < atLeast } else { false } }
+    private var atLeastWords: String { String(localized: "At least \(TacitStarfish.amountText(atLeast ?? 0, "TAC"))") }
+
     private var canSend: Bool {
         // Open or not: the account opens at the hold.
-        guard !DemoMode.isActive, to != nil, yourAccount != nil, coSigner != nil, let tac, tac > 0, tac <= most,
+        guard !DemoMode.isActive, to != nil, yourAccount != nil, coSigner != nil, let tac, tac > 0, tac <= most, !tooLittle,
               out.quote != nil else { return false }
         return true
     }
@@ -484,6 +489,7 @@ struct TacitOutSheet: View {
         if yourAccount == nil || coSigner == nil { return String(localized: "Needs your account and co-signer") }
         guard let tac, tac > 0 else { return String(localized: "Type an amount") }
         if tac > most { return String(localized: "More than you have") }
+        if tooLittle { return atLeastWords }
         if out.quote == nil { return String(localized: "Reading the fee…") }
         return nil
     }
@@ -492,6 +498,7 @@ struct TacitOutSheet: View {
         if DemoMode.isActive { return String(localized: "Not in the demo") }
         guard let tac, tac > 0 else { return String(localized: "Type an amount") }
         if tac > most { return String(localized: "More than it holds") }
+        if tooLittle { return atLeastWords }
         return String(localized: "Reading the fee…")
     }
 }

@@ -20,7 +20,7 @@ import Security
 /// - `stretch` a chain scan in kept stretches, against one whole scan
 /// - `defi`   read Tacit's DeFi pool with its key: private TAC there
 /// - `farmed` the open account's farm positions
-/// - `starfish` read Starfish with a random root, then time one proof
+/// - `starfish` read Starfish with the open key as its root, then time one proof
 /// - `starfishmove` TAC from Tacit's first chain into Starfish, walked with
 ///            nothing sent: the V1 take-out's fee to a box (keyless), the
 ///            boxes of a random root, the next box read, the relay's tip,
@@ -68,8 +68,9 @@ enum TacitEngineProbe {
                         log("open", ms(t), "\(fromRoot ? "given" : "random") key · address \(opened.address.map { "\($0.prefix(14))… (\($0.count) chars)" } ?? "none") · \(places)")
                     case "starfish":
                         // Run after `open`, which waits for Tor. Nothing is
-                        // sent: the proof is made and thrown away.
-                        let root = try randomKey()
+                        // sent: the proof is made and thrown away. With a key
+                        // given, a second launch reads the blocks the first kept.
+                        let root = try key ?? randomKey()
                         let t = Date()
                         let r = try await TacitEngine.shared.starfishRead(root: root)
                         log("starfish", ms(t), "\(r.held.map { "\($0.symbol) \($0.units)" }.joined(separator: " · ")) · page \(r.ms) ms")

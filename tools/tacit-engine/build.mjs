@@ -11,7 +11,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
-import { tideCopy } from './tide-copy.mjs';
+import { scanKept, tideCopy } from './tide-copy.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const check = process.argv.includes('--check');
@@ -38,6 +38,7 @@ const glueStatic = {
       if (out === src) throw new Error('btc-pool-halo2-prover.js no longer imports its glue as expected');
       return { contents: out, loader: 'js' };
     });
+    b.onLoad({ filter: /starfish\/wallet\/scan-cache\.js$/ }, (args) => ({ contents: scanKept(readFileSync(args.path, 'utf8')), loader: 'js' }));
   },
 };
 

@@ -20,9 +20,9 @@ struct StarfishMoveSheet: View {
 
     var body: some View {
         Group {
-            if case .box(let address) = starfish.moving {
+            if case .box(let address, let least) = starfish.moving {
                 // Step one is Tacit's own send, to the box, named Starfish.
-                TacitOutSheet(leave: close, elseTo: address, elseName: "Starfish")
+                TacitOutSheet(leave: close, elseTo: address, elseName: "Starfish", atLeast: least)
             } else {
                 MoveReceiptDeck(title: String(localized: "Move to Starfish"), inTray: true, backDisabled: starfish.moveBusy,
                                 paper: true, back: close, lines: {
@@ -36,7 +36,7 @@ struct StarfishMoveSheet: View {
         .onDisappear { starfish.endMove() }
         #if DEBUG
         .task {
-            // `-starfishMoveSample finish|box`: the page drawn, nothing sent.
+            // `-starfishMoveSample finish|short|box`: the page drawn, nothing sent.
             guard DemoMode.isActive, let how = UserDefaults.standard.string(forKey: "starfishMoveSample") else { return }
             starfish.sampleMove(how)
         }
@@ -79,6 +79,10 @@ struct StarfishMoveSheet: View {
                     .init(name: String(localized: "Then"), value: String(localized: "You finish it here"), lead: .symbol("2.circle")),
                 ])
             }
+            if case .short(_, let needs) = starfish.moving {
+                Text("Add \(TacitStarfish.amountText(needs, "TAC")) to finish").dsText(.body20).foregroundStyle(DS.attentionInk)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if case .failed(let why) = starfish.moving {
                 Text(verbatim: why).dsText(.body20).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
@@ -116,6 +120,8 @@ struct StarfishMoveSheet: View {
             MoveFootWord(word: String(localized: "Proving…"), ink: DS.textSecondary)
         case .done:
             MoveFootWord(word: String(localized: "Done")) { close() }
+        case .short:
+            MoveFootWord(word: String(localized: "Add TAC")) { starfish.addToBox() }
         case .failed:
             MoveFootWord(word: String(localized: "Try again")) { review() }
         }
