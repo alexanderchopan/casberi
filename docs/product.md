@@ -966,7 +966,9 @@ What each says and holds:
   a sheet over the chat.
 - **Data** says where your things live, "This iPhone" or "Syncs with iCloud", never
   a count, and holds iCloud sync, Export, Import and Delete, which asks what, says
-  what goes and what stays, then asks once more.
+  what goes and what stays, then asks once more. Who could read the iCloud copy
+  is on the website's privacy page, not here: a line about encryption keys
+  explains nothing to someone turning a switch.
 - **App** says the version and build, and holds the language, notifications, theme,
   support and Licenses, a sheet over the chat. There is no About step
   (2026-12-23): it held two doors and the version the plate already says.

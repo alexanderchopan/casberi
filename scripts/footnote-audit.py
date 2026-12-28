@@ -40,8 +40,7 @@ FOUR CHECKS, all static — no build, no simulator:
 THE KEPT CATEGORIES (why an allowance may exceed one). Each is kept regardless
 of the cap, and each allowance below names which it is:
   (a) honesty and overclaim guards — the fake-status ban said out loud
-      ("Not end-to-end encrypted: Apple holds the keys.", "… doesn't report token counts
-      to us").
+      ("… doesn't report token counts to us").
   (b) consent, money and signing disclosures — what a signature does, who pays,
       that a key cannot move money, that test ETH has no value (App Review
       3.1.1 / 3.1.5 read these).
@@ -91,14 +90,6 @@ ALLOWANCE = {
     "ClaimLinkViews.swift": (3, "two screens, one exclusive pair; (b)"),
     # The Move page before an account stands on this phone: Create's line, or — when iCloud Keychain holds a recovery key —
     # Move it to this iPhone's. Exclusive states, never on screen together.
-    # Three settings cards in one file (Data, Agent key, Notifications). Data
-    # holds the librarian disclosure (two exclusive branches, (c)) and the ADP
-    # line (a); notifications its no-push ceiling (a). The key card's provider
-    # disclosure left with the card; the redaction line was deleted.
-    "AccountDetailSheet.swift": (1, "one settings card; (c)"),
-    # Settings' steps in the + thread, one on screen at a time: Data's ADP
-    # line (a) and Nodes' (your own node sees your address, (c)).
-    "HomeAddSettings.swift": (2, "exclusive steps; (a), (c)"),
     # Two pages off Home in one switch (2026-12-24, 815631fa3), never on
     # screen together: Recovery key's check (Face ID signs a test message,
     # no fee, (b)) and Nodes' (your own node sees your address, (c)).

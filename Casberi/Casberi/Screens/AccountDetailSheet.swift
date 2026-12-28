@@ -536,21 +536,6 @@ struct AccountDetailSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, Self.textColumn)
             }
-            // Where the iCloud copy stands, while there is one. It says nothing
-            // of Advanced Data Protection: that covers only what an app stores
-            // in CloudKit's encrypted fields, and these are not.
-            if icloudSync {
-                // The lock stands in the glyph column, the words in the
-                // rows'.
-                HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
-                    Image(systemName: "lock")
-                        .dsGlyph(.caption, weight: .regular)
-                        .foregroundStyle(DS.textTertiary)
-                        .frame(width: DSRoomChassis.headGlyph)
-                        .accessibilityHidden(true)
-                    DSFootnote("Not end-to-end encrypted: Apple holds the keys.")
-                }
-            }
             }
         }
     }

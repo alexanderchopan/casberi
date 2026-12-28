@@ -421,33 +421,26 @@ private struct SettingsData: View {
     @State private var importing = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DS.Space.s3) {
-            VStack(alignment: .leading, spacing: 0) {
-                AccountLine(label: String(localized: "iCloud sync")) {
-                    AccountOnOff(on: icloudSync) { on in
-                        icloudSync = on
-                        AccountDetailSheet.syncTurned(on)
-                    }
-                    .accessibilityLabel(Text("iCloud sync"))
+        VStack(alignment: .leading, spacing: 0) {
+            AccountLine(label: String(localized: "iCloud sync")) {
+                AccountOnOff(on: icloudSync) { on in
+                    icloudSync = on
+                    AccountDetailSheet.syncTurned(on)
                 }
-                .settingsLine()
-                if let note {
-                    Text(verbatim: note.words).dsText(.label15).foregroundStyle(note.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, DSThreadBubble.padH)
-                        .padding(.bottom, DS.Space.s2)
-                }
-                SettingsLine(name: String(localized: "Export")) { go(.export, SettingsAsk.export.words) }
-                SettingsLine(name: String(localized: "Import"), opens: false) { importing = true }
-                SettingsLine(name: String(localized: "Delete"), ink: DS.destructiveInk) { go(.delete, SettingsAsk.delete.words) }
+                .accessibilityLabel(Text("iCloud sync"))
             }
-            .settingsPlate()
-            // The fields iCloud mirrors are not CloudKit's encrypted ones.
-            if icloudSync {
-                DSFootnote("Not end-to-end encrypted: Apple holds the keys.")
+            .settingsLine()
+            if let note {
+                Text(verbatim: note.words).dsText(.label15).foregroundStyle(note.ink)
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, DSThreadBubble.padH)
+                    .padding(.bottom, DS.Space.s2)
             }
+            SettingsLine(name: String(localized: "Export")) { go(.export, SettingsAsk.export.words) }
+            SettingsLine(name: String(localized: "Import"), opens: false) { importing = true }
+            SettingsLine(name: String(localized: "Delete"), ink: DS.destructiveInk) { go(.delete, SettingsAsk.delete.words) }
         }
+        .settingsPlate()
         // The export's other half: the file comes back in whole (dedupe by id).
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
             guard case .success(let url) = result else { return }

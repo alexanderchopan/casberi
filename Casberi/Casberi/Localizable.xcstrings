@@ -340719,34 +340719,6 @@
         }
       }
     },
-    "Not end-to-end encrypted: Apple holds the keys." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Sin cifrado de extremo a extremo: Apple tiene las claves."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "エンドツーエンド暗号化ではありません。鍵は Apple が保持します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "종단 간 암호화가 아닙니다. 키는 Apple이 보관합니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "并非端到端加密：密钥由 Apple 保管。"
-          }
-        }
-      }
-    },
     "Face ID changed on this iPhone. Connect to the internet and try again." : {
       "localizations" : {
         "es" : {
