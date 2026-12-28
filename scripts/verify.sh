@@ -3423,6 +3423,8 @@ sweep apps    "casberi://account"
 # 2026-08-12) — the screen carrying the privacy copy, the sync toggle and both
 # delete verbs had no iOS screenshot in any automated pass.
 sweep settings "casberi://settings"
+# The Transactions widget's door.
+sweep transactions "casberi://transactions"
 
 xcrun simctl terminate "$DEVICE_ID" "$BUNDLE" 2>/dev/null || true
 

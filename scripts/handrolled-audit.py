@@ -96,6 +96,7 @@ EXEMPT_FILES = {
 }
 # Rows kept by a ruling, each with its reason; a new one needs the owner.
 EXEMPT_ROWS = {
+    "TravelRow": "draws nothing: it wraps a row and marks where the card leaves from (CardTravel)",
     "MoveChoiceRowLabel": "Move is settled (owner, 2026-12-18: leave Move alone)",
     "MoveFactRow": "Move is settled (owner, 2026-12-18)",
     "MoveDeckRowLabel": "Move is settled (owner, 2026-12-18)",

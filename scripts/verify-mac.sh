@@ -569,6 +569,7 @@ sweep feed     -seedThing "Bluesky:0" -deeplink "casberi://feed"
 sweep composer -openComposer YES
 sweep apps     -deeplink "casberi://account"
 sweep settings -deeplink "casberi://settings"
+sweep transactions -deeplink "casberi://transactions"
 # The demo banner (`Screens/DemoBanner.swift`) had never been rendered on Mac
 # before this row existed — its Catalyst padding branch (`topInset`'s
 # `isMacCatalystApp` check) was written and verified only against the iOS
