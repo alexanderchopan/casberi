@@ -12,12 +12,13 @@ import WalletConnectSign
 /// This is the ONE place Casberi asks a wallet to sign anything, and
 /// it is shaped so nothing outlives the one signature:
 /// - its own proposal, never `WalletConnectBridge.readOnlyNamespaces()`
-///   (that one asks for nothing and stays that way): ONE chain and ONE
-///   method, `eth_signTypedData_v4`, no events;
-/// - the settled session must name the Signer's address on that chain, or
-///   nothing is asked;
+///   (that one asks for nothing and stays that way): the account's own
+///   networks and ONE method, `eth_signTypedData_v4`, no events;
+/// - the settled session must name the Signer's address on the network asked,
+///   or nothing is asked;
 /// - **the session is KEPT for the next send (user: "it took me
-///   ten minutes to send b/c i had to go back and forth")**: one chain, one
+///   ten minutes to send b/c i had to go back and forth")**: every network of
+///   the account (one a network meant the first send on each paired again), one
 ///   method, the Signer's own address, so a later send asks it again with no
 ///   scan and the wallet still asks the person each time. A session that is
 ///   gone or never answers is torn down and the next send pairs afresh.
@@ -70,7 +71,8 @@ enum YourAccountSignerLink {
         if wasKept { trace("asking the kept session") }
         while true {
             if asked == nil {
-                let pairing = try await connect(signer: signer, chainIds: [chainId], timeout: timeout, show: show)
+                let pairing = try await connect(signer: signer, chainIds: SignerSwitch.networks(asking: chainId, account: YourAccountOp.networks.map(\.chainId)),
+                                                timeout: timeout, show: show)
                 // Connected: the code has done its work, so the sheet says to
                 // approve in the wallet, as for a kept session, with its door
                 // and Ask again. Its door is THIS session's: a wallet
@@ -188,10 +190,23 @@ enum YourAccountSignerLink {
         }
     }
 
-    /// The wallet holding `signer`, from a session it settled before (the
-    /// Signer's kept one, or any other naming that address): the co-signer's
+    /// Which wallet app last connected as each address, on this phone alone.
+    private static let walletKey = "signer.wallets.v1"
+    private static func remember(_ peerName: String, holds signer: String) {
+        guard let wallet = SignerSwitch.wallet(peerName: peerName) else { return }
+        var kept = UserDefaults.standard.dictionary(forKey: walletKey) as? [String: String] ?? [:]
+        kept[signer.lowercased()] = wallet.name
+        UserDefaults.standard.set(kept, forKey: walletKey)
+    }
+
+    /// The wallet holding `signer`: the one that last connected as it, else
+    /// one named by a session (the Signer's kept one, or any other): the co-signer's
     /// wallet is opened onto a fresh pairing with no tap.
     static func walletHolding(_ signer: String) -> SignerSwitch.Wallet? {
+        // The one that last connected as it: its session may be gone (a Cancel,
+        // a wait that ran out), and the person still uses that wallet.
+        let kept = UserDefaults.standard.dictionary(forKey: walletKey) as? [String: String]
+        if let name = kept?[signer.lowercased()], let wallet = SignerSwitch.wallet(peerName: name) { return wallet }
         guard WalletConnectBridge.isAvailable else { return nil }
         WalletConnectBridge.configureIfNeeded()
         for session in Sign.instance.getSessions() {
@@ -324,6 +339,7 @@ enum YourAccountSignerLink {
             Task.detached { try? await WalletConnectBridge.tearDown(topic: session.topic) }
             throw Failure.notTheSigner(accounts.first?.address ?? "")
         }
+        remember(session.peer.name, holds: signer)
         return Pairing(topic: session.topic, signer: signer, chainIds: agreed)
     }
 

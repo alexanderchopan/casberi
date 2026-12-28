@@ -860,9 +860,17 @@ extension FeedScreen {
 
     /// Public and Private as Home's two heads print them, whole dollars.
     var homeSides: (publicUSD: Double, privateUSD: Double) {
-        let publicUSD = walletPublicUSD < 0.01 ? 0 : homePublicPlaces().reduce(0) { $0 + ($1.usd ?? 0) }
+        let publicUSD = walletPublicUSD < 0.01 ? 0 : homePublicPlaces().reduce(0) { $0 + ($1.usd ?? 0) } + homeUnplacedUSD
         let privateUSD = walletShowsPrivatePlaces ? homePrivatePlaces.reduce(0) { $0 + ($1.usd ?? 0) } : 0
         return (publicUSD.rounded(), privateUSD.rounded())
+    }
+
+    /// Tokens no read has placed on a network yet. Holdings lists them last,
+    /// so the figure over that list counts them too ($14 stood over $365).
+    private var homeUnplacedUSD: Double {
+        (portfolioShown?.tokensOnly(appsApart: walletOnAll).positions ?? [])
+            .filter { $0.usd > 0 && $0.parts.isEmpty && $0.route == nil }
+            .reduce(0) { $0 + $1.usd }
     }
 
     /// Each network your public tokens sit on, biggest first. No "Other":
@@ -893,6 +901,7 @@ extension FeedScreen {
         // holds for you (`walletPublicUSD`); each market's dollars go to its
         // network, and the rest of the standing (Round-ups' pot) to Base, so
         // no "Other" row stands for money that has a place.
+        let tokensUSD = usd
         if let lent = walletLentStanding, let standing = lent.lend.standing(account: lent.account) {
             let networkID: [Int: String] = [8453: "base-mainnet", 1: "eth-mainnet"]   // `AaveLend.chainIds`
             var counted = 0.0
@@ -913,19 +922,23 @@ extension FeedScreen {
             out.append(HomePlace(id: id, name: name, usd: value))
         }
         out.sort { ($0.usd ?? 0) != ($1.usd ?? 0) ? ($0.usd ?? 0) > ($1.usd ?? 0) : $0.name < $1.name }
-        // Send's From reads these same figures (2026-12-05 walk: Base said
-        // $692 there and $848 here), so publish what All draws. Not before the
+        // Send's From starts from these figures and keeps their lent part
+        // (Base said $692 there and $848 here), so publish what All draws. Not before the
         // tokens are read: what Aave holds comes first, and a Move page opened
         // in that second kept it as the whole network ($156 over $692 of tokens).
         if portfolioShown != nil, walletOnAll, selectedSeat == nil, selectedWallet == nil {
             Self.publicPlaceFigures = Dictionary(out.map { ($0.name, $0.usd ?? 0) }, uniquingKeysWith: +)
+            Self.publicLentFigures = Dictionary(out.map { ($0.name, ($0.usd ?? 0) - (tokensUSD[$0.id] ?? 0)) }, uniquingKeysWith: +)
         }
         return out
     }
 
     /// Home's Public rows on All, network name to dollars, as last drawn:
-    /// the one figure a network's money has, read by Send's From.
+    /// what Send's From says until Move has read the network itself.
     @MainActor static var publicPlaceFigures: [String: Double] = [:]
+
+    /// The part of each figure that is lent, which Move's tokens don't hold.
+    @MainActor static var publicLentFigures: [String: Double] = [:]
 
     /// Privacy Pools, Railgun and Aztec, each where it exists for you, with
     /// everything private there; an empty one stays, at $0 (user: "ya 0 for

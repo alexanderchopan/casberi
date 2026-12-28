@@ -362,7 +362,7 @@ struct SignerRequestSheet: View {
                     await ask.offerSwitch()
                     return try await YourAccountSignerLink.sign(typedData: typedData, signer: owner, chainId: chainId,
                                                                 kept: { ask.ask(kept: $0) }, resend: ask.resends,
-                                                                switching: ask.switches, show: { ask.pair($0) })
+                                                                switching: ask.switches, show: { ask.pair($0, opening: owner) })
                 }
             } catch {
                 throw YourAccountChain.Failure(message: words(error))
@@ -466,7 +466,7 @@ struct SignerRequestSheet: View {
                     if let p = held.withLock({ $0 }) {
                         current = p
                     } else {
-                        current = try await YourAccountSignerLink.connect(signer: owner, chainIds: chainIds) { ask.pair($0) }
+                        current = try await YourAccountSignerLink.connect(signer: owner, chainIds: chainIds) { ask.pair($0, opening: owner) }
                         held.withLock { $0 = current }
                     }
                     do {
@@ -654,12 +654,13 @@ final class SignerAsk {
     }
 
     /// A fresh pairing, the co-signer's own wallet opened onto it at once on
-    /// the phone when a session it settled before names it. Not after another
-    /// was chosen: that one was just let go.
+    /// the phone when it is known and on this phone. Not after another was
+    /// chosen: that one was just let go.
     func pair(_ url: URL, opening signer: String) {
         pair(url)
         guard !switched, !closing, UIDevice.current.userInterfaceIdiom == .phone,
               let wallet = YourAccountSignerLink.walletHolding(signer),
+              SignerRequestSheet.installedWallets().contains(where: { $0.name == wallet.name }),
               let link = SignerSwitch.link(wallet, pairing: url) else { return }
         self.wallet = wallet
         UIApplication.shared.open(link)

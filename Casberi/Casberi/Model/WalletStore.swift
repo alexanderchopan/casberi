@@ -165,6 +165,7 @@ final class WalletStore {
             }
             for old in oldValue where !kept.contains(old.address.lowercased()) {
                 ScratchDefaults.standard.removeObject(forKey: Self.historyKey(old.address))
+                ScratchDefaults.standard.removeObject(forKey: Self.placesKey(old.address))
                 // The high-water mark leaves with the watch too — else a
                 // re-watch would judge its "new high" against a peak from a
                 // prior watch period whose history was already wiped (the same
@@ -760,6 +761,25 @@ final class WalletStore {
         if let data = try? JSONEncoder().encode(samples) {
             ScratchDefaults.standard.set(data, forKey: Self.historyKey(address))
         }
+    }
+
+    // MARK: - Where the last live read found each token
+
+    /// Symbol → contract key ("base-mainnet:0x…") → dollars, of the last live
+    /// read alone. A sample keeps symbols only, so a last-known reading had no
+    /// networks: public tokens stood under "Other", and Robinhood had no row.
+    typealias Places = [String: [String: Double]]
+    static func placesKey(_ address: String) -> String { "wallet.places.\(address.lowercased())" }
+
+    @MainActor
+    func keepPlaces(_ places: Places, forAddress address: String) {
+        guard !places.isEmpty, let data = try? JSONEncoder().encode(places) else { return }
+        ScratchDefaults.standard.set(data, forKey: Self.placesKey(address))
+    }
+
+    func places(forAddress address: String) -> Places {
+        ScratchDefaults.standard.data(forKey: Self.placesKey(address))
+            .flatMap { try? JSONDecoder().decode(Places.self, from: $0) } ?? [:]
     }
 
     // MARK: - The balance's own lines
