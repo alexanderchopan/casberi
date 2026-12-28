@@ -19,6 +19,8 @@ struct StarfishSwapSheet: View {
     @Environment(ShellChrome.self) private var chrome
     private enum Blank { case to, amount }
     @State private var open: Blank?
+    /// What this page has asked, for Back (`MoveStepTrail`).
+    @State private var trail = MoveStepTrail<Blank>()
     @State private var to: String?
     @State private var amount = ""
     @State private var inDollars = false
@@ -45,7 +47,9 @@ struct StarfishSwapSheet: View {
 
     var body: some View {
         MoveReceiptDeck(title: String(localized: "Swap"), inTray: true, backDisabled: swap.busy, paper: open == nil && to != nil && !amount.isEmpty,
-                        stamp: swap.step == .done ? String(localized: "On its way") : nil, back: close,
+                        stamp: swap.step == .done ? String(localized: "On its way") : nil, back: {
+            if swap.step != .done, let step = trail.before(open) { withAnimation(DS.Motion.standard) { open = step } } else { close() }
+        },
                         header: header, lines: {
             MoveReceiptSteps(steps: steps, disabled: swap.busy)
         }, content: {
@@ -60,6 +64,7 @@ struct StarfishSwapSheet: View {
             }
         }, word: { foot })
         .animation(DS.Motion.standard, value: open)
+        .onChange(of: open, initial: true) { _, now in trail.opened(now) }
         .task(id: "\(to ?? "")|\(amount)") {
             try? await Task.sleep(for: .milliseconds(700))
             guard !Task.isCancelled, !swap.busy, swap.step != .done, let to, units != nil, !over else { return }

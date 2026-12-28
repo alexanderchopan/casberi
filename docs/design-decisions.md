@@ -549,11 +549,19 @@ lookup page (Places, Fees, Linked, Subscriptions) has none.
    from Public into Private rolls both totals once, Private saying "+$120 ·
    just now" in the confirm ink, grey after 8 s (`PocketMove`). A verb's
    key swaps its page in where you stand, Buy's with the rest: Home is held as
-   a picture until the page under it is drawn (`MoveStage`, `MoveGrow`), so the
-   place cards, on the same points in both, never leave. It grew into the page
+   a picture until the page under it is drawn (`MoveStage`, `MoveGrow`), then
+   Home's cards travel to where the page has its own and turn into them
+   (`CardTravel`), and home again on Back. Cards that are the same in both hold
+   still. The one you pick slides up into From or To. Turning every card over
+   instead was passed over: a flip is how Receive shows you a card's back, and
+   seen every time it would tire. It grew into the page
    as a black slab until "skip the black part", and Buy kept that longest: it
    covered the cards and stood empty while the page was built. Never
-   Apple's zoom transition on a sheet. Back is the same the other way. Each place's
+   Apple's zoom transition on a sheet. Back is the same the other way.
+   Make private under the keys opens so too; it rose as a sheet. Back on a
+   verb's page walked to the Move menu from any step (2026-11-19: "i think i
+   am going back to the move menu"). There is no menu now, so it
+   opens the question before (`MoveStepTrail`). Each place's
    lines at Home's place pitch (`FeedScreen.homePlacePitch`, 26pt), `label15`,
    the word grey at the leading edge and its value at the trailing.
    **Receive is a wallet of cards (user, 2026-12-09: "A! i LOVE IT"):** each

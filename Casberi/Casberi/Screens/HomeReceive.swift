@@ -118,8 +118,7 @@ struct HomeReceiveCards: View {
                       payGas: { address, eth in
                           // A little ETH from your account to the one-time
                           // address that is waiting, yours to confirm.
-                          chrome.moveDraft = MoveSentence.gasDraft(to: address, eth: eth)
-                          MoveMenu.pick(.send, chrome)
+                          MoveGrow.shared.open(.send, chrome, draft: MoveSentence.gasDraft(to: address, eth: eth))
                       },
                       home: HomeReceive.shared.envelope, lines: lines)
             .task { reach = await YourAccountReach.usable(account) }
@@ -171,8 +170,7 @@ struct HomeMakePrivate: View {
         let envelope = HomeReceive.shared.envelope
         HStack(spacing: DS.Space.s2) {
             Button {
-                chrome.moveDraft = MoveSentence.makePrivateDraft()
-                MoveMenu.pick(.send, chrome)
+                MoveGrow.shared.open(.send, chrome, draft: MoveSentence.makePrivateDraft())
             } label: {
                 Text("Make private")
                     .dsText(.body20).fontWeight(.semibold)
@@ -184,8 +182,7 @@ struct HomeMakePrivate: View {
             Spacer(minLength: 0)
             if !envelope.tokens.isEmpty {
                 PocketTokens(envelope: envelope) { token in
-                    chrome.moveDraft = MoveSentence.pocketDraft(token)
-                    MoveMenu.pick(.send, chrome)
+                    MoveGrow.shared.open(.send, chrome, draft: MoveSentence.pocketDraft(token))
                 }
             }
         }

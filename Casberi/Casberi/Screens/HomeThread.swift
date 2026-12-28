@@ -326,7 +326,9 @@ struct HomePlusButton: View {
     private var back: some View {
         Button {
             DSHaptic.tap()
-            // The page's figure goes home with it, as the title's word does.
+            // Onto the row it came out of, or else its figure goes home with
+            // it, as the title's word does.
+            if PageGrow.shared.back(chrome, { chrome.goBackFromRoom() }) { return }
             FigureFlight.shared.goHome()
             withAnimation(DS.Motion.standard) { chrome.goBackFromRoom() }
         } label: {

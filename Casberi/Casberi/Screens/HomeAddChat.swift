@@ -270,8 +270,6 @@ struct HomeAddChat: View {
     @State private var ground = false
     @State private var up = false
     @State private var leaving = false
-    /// Closing: the thread shrinks into the +.
-    @State private var sinking = false
     /// When the page came up.
     @State private var rose = Date.distantPast
     @State private var fits = true
@@ -375,12 +373,7 @@ struct HomeAddChat: View {
                     .accessibilityHidden(true)
             }
             .opacity(up ? 1 : 0)
-            // **PUT AWAY INTO THE + (owner, 2026-12-22, asked to tighten the
-            // motion: the close cut to Home, where the open grew out of the
-            // +).** A thread leaves the way the list came, small into the
-            // + at the left foot. The list does this by itself (`faces`).
-            .scaleEffect(sinking && stage != .menu && !reduceMotion ? 0.3 : 1, anchor: .bottomLeading)
-            .offset(y: up || reduceMotion || sinking ? 0 : 56)
+            .offset(y: up || reduceMotion ? 0 : 56)
             foot
         }
         .environment(\.dsFindSeat, seat)
@@ -465,31 +458,33 @@ struct HomeAddChat: View {
         withAnimation(DS.Motion.glide.delay(0.07)) { up = true }
     }
 
-    /// The thread sinks and Home comes back; `then` runs on Home.
+    /// It goes the way it came: what it says sinks and is gone, then Home
+    /// comes back, so the two are never read through each other. It shrank
+    /// into the +, which it no longer opens from. `then` runs on Home.
     private func close(then: (@MainActor () -> Void)? = nil) {
         // Once: a second tap while it sinks would open the next page twice.
         guard !leaving else { return }
         leaving = true
         holdNote()
         focused = false
-        // **ONE ANIMATION, SO ITS END IS THE END (recorded 2026-12-22: the
-        // close cut to Home in one frame).** Two `withAnimation`s in one
-        // pass, the second with the completion: it ran at once and took the
-        // cover away before anything had moved.
-        withAnimation(DS.Motion.glide.speed(0.9)) {
-            up = false
-            sinking = true
-            ground = false
-        } completion: {
-            onCancel()
-            let quietly = then != nil
-            withAnimation(DS.Motion.standard) { HomeChat.shared.landed(landing, quietly: quietly) }
-            guard let then else { return }
-            // A sheet asked for while the cover is still leaving is dropped.
-            Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(120))
-                then()
-            }
+        withAnimation(DS.Motion.glide.speed(1.8)) { up = false }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(70))
+            // In a pass of its own: a second animation in the first one's pass
+            // ended at once, and the cover was gone before anything had moved.
+            withAnimation(DS.Motion.glide.speed(1.8)) { ground = false } completion: { gone(then) }
+        }
+    }
+
+    private func gone(_ then: (@MainActor () -> Void)?) {
+        onCancel()
+        let quietly = then != nil
+        withAnimation(DS.Motion.standard) { HomeChat.shared.landed(landing, quietly: quietly) }
+        guard let then else { return }
+        // A sheet asked for while the cover is still leaving is dropped.
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(120))
+            then()
         }
     }
 

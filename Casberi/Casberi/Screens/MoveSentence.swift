@@ -406,6 +406,8 @@ struct MoveSentence: View, Equatable {
     /// Who To held when it opened: opening it to look and closing it again
     /// gives them back.
     @State private var toBefore: (text: String, resolved: Recipient?)?
+    /// What this page has asked, for Back (`MoveStepTrail`).
+    @State private var trail = MoveStepTrail<Blank>()
     /// To's Paste put the field's text there: once it resolves, the list
     /// closes on its own.
     @State private var pastedTo = false
@@ -2169,6 +2171,7 @@ struct MoveSentence: View, Equatable {
         // coming back down at every pick was the jitter. Dragged short, what
         // was open closes, so a list never stands cut off in the short sheet.
         .onChange(of: open) { _, now in if now != nil { chrome.moveTall = true } }
+        .onChange(of: asking, initial: true) { _, now in trail.opened(now) }
         .onChange(of: focus) { _, now in if now != nil { chrome.moveTall = true } }
         // Every verb's page opens whole, as the private sends do (ruled first
         // for Send; then for the rest: Buy's Amount row stood under its
@@ -2274,6 +2277,7 @@ struct MoveSentence: View, Equatable {
             // Details stays open across edits of the sentence, and closes
             // when the verb changes.
             details = false
+            trail.forget()
             rawOpen = false
         }
         .onChange(of: open) { was, now in
@@ -4052,8 +4056,7 @@ struct MoveSentence: View, Equatable {
         privateOnly = false
         chatToken = nil
         PrivateCompare.shared.chat = nil
-        // It rose from its own door, not from Send's bubble: no shrink.
-        backToMenu(shrinks: false)
+        backToMenu()
     }
 
     private func pageTitle(_ v: Verb) -> String {
@@ -4132,8 +4135,22 @@ struct MoveSentence: View, Equatable {
         }
     }
 
+    /// The private page up has finished: its back leaves, as Done does.
+    private var privateDone: Bool {
+        if privateMode != nil { if case .done = privateMove.stage { return true } else { return false } }
+        return aztecMode != nil ? aztecMove.isDone : railgunMove.isDone
+    }
+
     /// Back goes to what the page rose over: Home and its keys.
-    private func backToMenu(shrinks: Bool = true) {
+    private func backToMenu() {
+        // From was the question before a private page's own.
+        if verb == .send || verb == .swap, !privateOnly, trail.asked.contains(.with), !privateDone,
+           privateMode != nil || aztecMode != nil || railgunOpen {
+            privateMode = nil; aztecMode = nil; railgunOpen = false
+            open = .with
+            search = ""
+            return
+        }
         // A place opened from Make private's thread goes back to the thread,
         // its answers as they stood.
         if privateOnly, privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen {
@@ -4161,7 +4178,7 @@ struct MoveSentence: View, Equatable {
         // way back is the page it rose over (2026-12-08).
         if verb == .receive, inTray { chrome.moveTray = false; return }
         // The page goes back to the key it rose from.
-        if shrinks, MoveGrow.hasKey("\(Self.page(verb))"), MoveGrow.shared.close(chrome) { return }
+        if MoveGrow.hasKey("\(Self.page(verb))"), MoveGrow.shared.close(chrome) { return }
         chrome.moveTray = false
     }
 
@@ -8533,6 +8550,14 @@ struct MoveSentence: View, Equatable {
     /// The step whose list stands in the deck.
     private var deckOpen: Blank? { open }
 
+    /// The question on screen, the amount's keys among them. When, Until and
+    /// the rest are extras you open by hand: Back closes those.
+    private var asking: Blank? {
+        if focus == .amount { return .amount }
+        guard let open, ![.verb, .when, .until, .under].contains(open) else { return nil }
+        return open
+    }
+
     /// **THE DECK (on Home's panel).** Its steps
     /// as words, what the step on asks, and the foot, at one height whichever
     /// step is on, so nothing above it moves.
@@ -10298,18 +10323,32 @@ struct MoveSentence: View, Equatable {
         }
     }
 
-    /// The chevron: a list or the keys close first, then Receive's page or
-    /// the cost's list, then the menu.
+    /// Back: the cost's list closes, then the question before, then the page.
     private func deckBack() {
         if costShown { details = false; return }
-        // **BACK IS THE MENU (user, 2026-11-19: "when i tap the
-        // chevron to go back, i think i am going back to the move menu,
-        // instead it goes back through the titles on the tray. i don't think
-        // it should"; retiring "back walks the steps").** The steps are
-        // tapped by name; the chevron leaves the verb, whatever step is on.
+        if let open, asking == nil, open != .verb {
+            self.open = nil
+            return
+        }
+        if receipt == nil, let step = trail.before(asking), canAsk(step) {
+            focus = nil
+            if step == .amount { tapBlank(.amount) } else if open != step { tapBlank(step) }
+            return
+        }
         open = nil
         focus = nil
         backToMenu()
+    }
+
+    /// Whether a question can be asked again: with payments already added, the
+    /// network and the token swapped to are settled (`tapBlank`).
+    private func canAsk(_ step: Blank) -> Bool {
+        switch step {
+        case .network: items.isEmpty
+        case .destination: items.isEmpty && destinations.count > 1
+        case .buy: lockedBuy == nil
+        default: true
+        }
     }
 
     /// The act's words while it waits to be held.

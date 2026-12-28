@@ -18,9 +18,11 @@ import UIKit
     /// Back was pressed and Home is not yet clear.
     @ObservationIgnored private var leaving = false
 
-    /// A key tapped.
-    func open(_ v: MoveMenu.Verb, _ chrome: ShellChrome) {
+    /// A key tapped, or Make private under the keys, which carries what it
+    /// starts from.
+    func open(_ v: MoveMenu.Verb, _ chrome: ShellChrome, draft: MoveSentence.Draft? = nil) {
         guard !chrome.moveTray, !leaving else { return }
+        if let draft { chrome.moveDraft = draft }
         guard MoveMenu.ready else { MoveMenu.pick(v, chrome); return }
         MoveWarm.start()
         DSHaptic.selection()
@@ -35,7 +37,7 @@ import UIKit
     /// page some other door raised: it goes down as a sheet does.
     func close(_ chrome: ShellChrome) -> Bool {
         guard fromKey, chrome.moveTall, !leaving else { return false }
-        MoveStage.shared.hold()
+        MoveStage.shared.hold(leaving: true)
         leaving = true
         Self.still { chrome.moveTray = false }
         Task { @MainActor in

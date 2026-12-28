@@ -80,6 +80,30 @@ enum MoveDeck {
 }
 
 /// A step of the deck: its word, whether it is the one open, and its tap.
+/// **BACK IS THE QUESTION BEFORE.** The questions a page has asked, in the
+/// order it asked them. Back left the page whichever one was open: right while
+/// it left for a menu, but the pages rise off Home's own keys now, so one tap
+/// too many on Amount threw away who and what. Only what was asked counts: a
+/// page opened with its token chosen leaves from its first question.
+struct MoveStepTrail<Step: Equatable> {
+    private(set) var asked: [Step] = []
+
+    /// A question opened. One asked before is stood on again, not added.
+    mutating func opened(_ step: Step?) {
+        guard let step else { return }
+        if let at = asked.firstIndex(of: step) { asked.removeSubrange((at + 1)...) } else { asked.append(step) }
+    }
+
+    /// What Back opens from `step`, or from an answered page (nil).
+    func before(_ step: Step?) -> Step? {
+        guard let step else { return asked.last }
+        guard let at = asked.firstIndex(of: step), at > 0 else { return nil }
+        return asked[at - 1]
+    }
+
+    mutating func forget() { asked = [] }
+}
+
 struct MoveDeckStep: Identifiable {
     let id: String
     let word: String
@@ -1290,7 +1314,7 @@ struct MoveDeckFoot<Word: View>: View {
                 }
                 .buttonStyle(PressSpring())
                 .disabled(backDisabled)
-                .accessibilityLabel(Text("Back to the list"))
+                .accessibilityLabel(Text("Back"))
             }
             if let lead { lead }
             Spacer(minLength: DS.Space.s2)

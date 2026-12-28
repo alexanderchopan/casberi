@@ -550,13 +550,13 @@ extension FeedScreen {
                     HomeChatMore(items: fresh) { slot in walletFollowedRow(slot) {
                         HomeChat.shared.leaving(.following)
                         homeOpenFollowed(slot.id)
-                    } }
+                    }.background { PageRow(id: slot.id) } }
                     if !quiet.isEmpty { homeChatHeading(String(localized: "Quiet")) }
                 }
                 HomeChatMore(items: quiet) { slot in walletFollowedRow(slot) {
                         HomeChat.shared.leaving(.following)
                         homeOpenFollowed(slot.id)
-                    } }
+                    }.background { PageRow(id: slot.id) } }
             }
             .dsNameAlert("Name this account", isPresented: Binding(holding: $walletNaming), text: $walletNameDraft,
                          message: Text("Blank shows the address instead."),
@@ -579,7 +579,7 @@ extension FeedScreen {
                     // It reaches past its row, to a page's edge; here, to the cards'.
                     .padding(.horizontal, DSRoomChassis.rowInset - HomeSlipPaper.margin)
                 DSOpening {
-                    HomeChatMore(items: tokens) { token in watchlistRow(token) { homeOpenWatched(token) } }
+                    HomeChatMore(items: tokens) { token in watchlistRow(token) { homeOpenWatched(token) }.background { PageRow(id: token.id) } }
                 }
             }
         }
@@ -589,7 +589,9 @@ extension FeedScreen {
         HomeChat.shared.leaving(.watchlist)
         ActivitySeen.shared.leavingForPage()
         chrome.watchedTokenID = token.id
-        chrome.openWalletPage(.watchedToken, fromActivity: nil, keepingScope: true)
+        PageGrow.shared.open(token.id, chrome) {
+            chrome.openWalletPage(.watchedToken, fromActivity: nil, keepingScope: true)
+        }
     }
 
     /// What you have not seen, and nothing else.
@@ -1078,6 +1080,7 @@ struct HomeChatFollows: ViewModifier {
         if on {
             content
                 .opacity(placing ? 0 : 1)
+                .onChange(of: placing, initial: true) { _, now in HomeChat.shared.isPlacing = now }
                 .overlay { HomeListSlipLayer() }
                 .onAppear {
                     guard HomeChat.shared.listOpen else { placing = false; return }

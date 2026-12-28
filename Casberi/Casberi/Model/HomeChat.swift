@@ -101,6 +101,8 @@ final class HomeChat {
     @ObservationIgnored private(set) var left: UUID?
     /// How far down the screen it stood, to stand there again.
     @ObservationIgnored private(set) var leftAt: CGFloat?
+    /// Home is being put back where you left it, and is not to be seen yet.
+    @ObservationIgnored var isPlacing = false
     /// How tall the open row's answer stood, so a Home drawn afresh is laid out
     /// whole at once instead of growing it again.
     @ObservationIgnored var answerTall: CGFloat = 0
