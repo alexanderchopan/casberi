@@ -86,6 +86,8 @@ fail() { print -P "%F{red}✗ $1%f"; exit 1; }
 # trusts.
 python3 "$ROOT/scripts/sim-device.py" --self-test >/dev/null \
   || fail "the simulator resolver's own checks do not hold — run scripts/sim-device.py --self-test"
+"$ROOT/scripts/sim-turn.py" --self-test >/dev/null \
+  || fail "the simulator queue's own checks do not hold — run scripts/sim-turn.py --self-test"
 DEVICE_ID="$(python3 "$ROOT/scripts/sim-device.py" "$DEVICE")" \
   || fail "could not resolve a simulator for \"$DEVICE\" — see the message above"
 
@@ -3338,6 +3340,7 @@ print -P "%F{green}✓ localization coverage%f"
 
 # ── 2. Boot sim + install ──────────────────────────────────────────
 step "Booting $DEVICE"
+"$ROOT/scripts/sim-turn.py" hold $$ "$DEVICE_ID" || fail "another session kept the simulator for an hour"
 xcrun simctl bootstatus "$DEVICE_ID" -b >/dev/null 2>&1 || xcrun simctl boot "$DEVICE_ID" 2>/dev/null || true
 xcrun simctl bootstatus "$DEVICE_ID" -b >/dev/null
 
@@ -3395,6 +3398,13 @@ if (( CYCLES > 0 )); then
   fi
   print -P "%F{green}✓ cold-launch survival ($CYCLES/$CYCLES)%f"
 fi
+
+# ── 2.6 The iPad's display ───────────────────────────────────────────
+# Every other step looks at an iPhone, or at the app's own picture of itself.
+# A window painted over the app on iPad alone passes all of them.
+step "iPad display"
+"$ROOT/scripts/ipad-display-check.sh" --self-test || fail "the iPad display check's own checks do not hold"
+"$ROOT/scripts/ipad-display-check.sh" "$APP" || fail "Casberi does not draw on an iPad"
 
 # ── 3. Screen sweep via deeplink hook ───────────────────────────────
 sweep() {  # sweep <name> <casberi-url>

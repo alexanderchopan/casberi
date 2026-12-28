@@ -62,8 +62,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // created; the shell's own modifier still decides after that.
         NotificationCenter.default.addObserver(forName: UIWindow.didBecomeVisibleNotification,
                                                object: nil, queue: .main) { note in
-            // The app's own window only: the normal level, not yet themed.
-            guard let window = note.object as? UIWindow, window.windowLevel == .normal,
+            // The app's own window only: a plain `UIWindow`, the normal level,
+            // not yet themed. The class is asked because the level cannot tell:
+            // on iPad UIKit's own see-through overlay window becomes visible at
+            // the normal level and rises above everything after, so painting it
+            // black covered the whole app (`scripts/ipad-display-check.sh`).
+            guard let window = note.object as? UIWindow, type(of: window) == UIWindow.self,
+                  window.windowLevel == .normal,
                   window.overrideUserInterfaceStyle == .unspecified else { return }
             MainActor.assumeIsolated {
                 let light = ThemeStore.shared.isLight && ThemeStore.shared.backgroundPhoto == nil

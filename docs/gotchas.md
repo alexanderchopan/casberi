@@ -186,3 +186,6 @@ Home's holdings card is one list row, so the first menu inside it opened whereve
 
 ## Rows fetched before an `await` are read before it
 A fresh install crashed at its first open (2026-12-23): `SpendingReading.refresh` fetched its rows, awaited the currency rates, then walked the rows again, and a sample row deleted during the wait trapped on its first read (`Thing.kind`, a SwiftData assertion). `.live` at the fetch does not cover a delete that lands after it. Take every value you need from the rows before the first suspension, and use only those values past it.
+
+## Styling every window that appears also styles UIKit's own
+On iPad, UIKit adds a see-through `_UIWindowSystemOverlayWindow` that becomes visible at the normal level and rises above everything after. `CasberiApp` painted each normal-level window black at launch, so the overlay covered the app and an iPad showed only its status bar. Ask for a plain `UIWindow` (`type(of: window) == UIWindow.self`), never the level alone. The app's picture of its own window and its accessibility tree both looked perfect; only the simulator's display showed it, which is what `scripts/ipad-display-check.sh` looks at.
