@@ -297,6 +297,20 @@ check(WidgetWallet.published(now: now, defaults: d)?.total == nil,
 check(WidgetWallet.published(now: now, defaults: d)?.hidden == true,
       "and the tile still knows to draw it as hidden, never as zero")
 
+// ── the Wallet tile's cards: what is drawn still comes to the balance ──
+func card(_ name: String?, _ usd: Double, _ count: Int = 1) -> WidgetWalletHome.Card {
+    .init(name: name, usd: usd, count: count, mark: nil, dark: "#000000", light: "#ffffff")
+}
+let held = [card("Linked", 32_892), card("ETH", 3_266), card("USDC", 895), card(nil, 1_124, 8)]
+eq(WidgetWalletHome.fit(held, room: 4, rest: card(nil, 0)), held, "cards that fit are drawn as Home draws them")
+let tight = WidgetWalletHome.fit(held, room: 3, rest: card(nil, 0))
+eq(tight.map(\.name), ["Linked", "ETH", nil], "what does not fit joins the grey card")
+eq(tight.last?.count, 9, "and is counted in it")
+eq(tight.reduce(0) { $0 + $1.usd }, held.reduce(0) { $0 + $1.usd }, "so the cards still come to the balance")
+eq(WidgetWalletHome.fit(Array(held.prefix(3)), room: 2, rest: card(nil, 0)).last?.name, nil,
+   "with nothing left over on Home, the last card still stands for several")
+check(hidden.cards == nil, "a withheld reading carries no card")
+
 // ── the runway ──────────────────────────────────────────────────────────────
 // THE INVARIANT: the window always CONTAINS now. Get it wrong and late items
 // draw ahead of the marker — the exact distinction the tile exists to make.
@@ -366,6 +380,11 @@ check(WidgetWatchlist.published(defaults: d)?.rows[1].dayPct == nil, "an unread 
 
 // ── money ───────────────────────────────────────────────────────────────────
 eq(MoneyFormat.compactUSD(0), "$0", "zero")
+eq(MoneyFormat.wholeUSD(38_176.4), "$38,176", "a balance is whole dollars, grouped")
+eq(MoneyFormat.wholeUSD(1_240_000), "$1,240,000", "grouped twice")
+eq(MoneyFormat.wholeUSD(895), "$895", "under a thousand has no comma")
+eq(MoneyFormat.wholeUSD(0.42), "$0.42", "under a dollar keeps its cents")
+eq(MoneyFormat.wholeUSD(0.001), "<$0.01", "dust never reads as nothing")
 eq(MoneyFormat.compactUSD(950), "$950", "under a thousand keeps every digit")
 eq(MoneyFormat.compactUSD(1_240), "$1.2K", "a small thousands figure keeps its decimal")
 eq(MoneyFormat.compactUSD(47_300), "$47K", "a large thousands figure drops it")
@@ -480,6 +499,13 @@ mutate "a watchlist move that rounds to zero is given a sign" \
 mutate "a withheld wallet reading still carries its total" \
   WidgetPayload.swift \
   'WidgetWalletHome(total: nil, dayPct: nil, publicUSD: nil, privateUSD: nil,|||WidgetWalletHome(total: 1, dayPct: nil, publicUSD: nil, privateUSD: nil,' || mfail=1
+
+mutate "the money that did not fit is dropped from the Wallet tile's cards" \
+  WidgetPayload.swift \
+  'usd: left.reduce(0) { $0 + $1.usd }|||usd: last.usd' || mfail=1
+mutate "a figure loses its commas" \
+  MoneyFormat.swift \
+  'var at = digits.count - 3|||var at = 0' || mfail=1
 
 # The Feed tile's day.
 mutate "the Feed tile's counts stay current past midnight" \

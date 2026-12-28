@@ -249,4 +249,4 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 
 Deep links: `casberi://home`, `casberi://feed`, `casberi://feed/type/<Tag>` (internal, no UI produces it), `casberi://account`, `casberi://settings`, `casberi://note` (a new note), `casberi://room/<category | Your notes>` (the Category widget's door), `casberi://thing/<id>`, `casberi://person/<Bluesky|X>/<handle>`.
 
-- **Four widgets, each a small tile: Notes, Wallet, Feed, Watchlist (`-widgetProbe YES`)** → docs/hooks/system.md
+- **Four widgets, each a small tile: Notes, Wallet, Feed, Watchlist (`-widgetProbe YES`; `-widgetDemo YES` lets the demo fill them)** → docs/hooks/system.md

@@ -52,6 +52,7 @@ struct FeedProvider: TimelineProvider {
 
 struct FeedWidgetView: View {
     let entry: FeedEntry
+    @Environment(\.widgetRenderingMode) private var mode
 
     /// Today's rows, or nil once the day they were for has passed.
     private var feed: WidgetFeed? {
@@ -61,62 +62,55 @@ struct FeedWidgetView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            // Its name alone, as Wallet's and Watchlist's (2026-12-22): two
-            // tiles wore a glyph beside it and two did not.
             WidgetLabel(text: String(localized: "Feed"))
             if let feed {
                 if feed.rows.isEmpty {
                     line(String(localized: "Nothing yet today"))
                 } else {
-                    // Home's Activity at tile size: the app's icon and
-                    // its newest thing, one line, no name.
-                    ForEach(Array(feed.rows.prefix(WidgetFeedTile.rowCap)), id: \.id) { row in
-                        HStack(spacing: 7) {
-                            mark(row.source)
-                            Text(verbatim: row.title)
-                                .dsText(.widgetSubline12)
-                                .privacySensitive() // hidden in StandBy on a locked phone
-                                .foregroundStyle(.primary)
-                                .lineLimit(1)
-                        }
-                    }
-                    Spacer(minLength: 0)
-                    if feed.more > 0 {
-                        Text("\(feed.more) more today")
-                            .dsText(.widgetSubline11)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
+                    // Said as Home's thread says it: a mark, and a bubble
+                    // that hugs its words. Fewer where the words run long.
+                    ViewThatFits(in: .vertical) {
+                        thread(feed, WidgetFeedTile.rowCap)
+                        thread(feed, 2)
+                        thread(feed, 2, lines: 1)
+                        thread(feed, 1)
                     }
                 }
             } else {
                 line(String(localized: "Open Casberi to see today"))
             }
-            Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .widgetURL(URL(string: "casberi://feed"))
     }
 
-    /// The app's icon as the app drew it into the app group
-    /// (`WidgetFeedTile.marksFolder`); a blank circle while it has not. Round,
-    /// as every mark at a list's size is in the app (2026-12-22).
-    @ViewBuilder
-    private func mark(_ source: String) -> some View {
-        let shape = Circle()
-        if let image = Self.markImage(source) {
-            Image(uiImage: image).resizable().scaledToFill()
-                .frame(width: 20, height: 20).clipShape(shape)
-        } else {
-            shape.fill(.secondary.opacity(0.3)).frame(width: 20, height: 20)
+    private func thread(_ feed: WidgetFeed, _ cap: Int, lines: Int = 2) -> some View {
+        let rows = feed.rows.prefix(cap)
+        let more = feed.more + feed.rows.count - rows.count
+        return VStack(alignment: .leading, spacing: 5) {
+            ForEach(Array(rows), id: \.id) { row in
+                HStack(alignment: .bottom, spacing: 5) {
+                    WidgetMark(name: row.source)
+                    Text(verbatim: row.title)
+                        .dsText(.widgetSubline12)
+                        .privacySensitive() // hidden in StandBy on a locked phone
+                        .foregroundStyle(.primary)
+                        .lineLimit(lines)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 4)
+                        .background(mode == .fullColor ? WidgetChrome.card : Color.primary.opacity(0.14),
+                                    in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+            }
+            if more > 0 {
+                Text("\(more) more today")
+                    .dsText(.widgetSubline11)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .padding(.leading, 25)
+            }
         }
-    }
-
-    static func markImage(_ source: String) -> UIImage? {
-        guard let dir = FileManager.default
-            .containerURL(forSecurityApplicationGroupIdentifier: SharedStore.appGroup)?
-            .appendingPathComponent(WidgetFeedTile.marksFolder, isDirectory: true)
-        else { return nil }
-        return UIImage(contentsOfFile: dir.appendingPathComponent(WidgetFeedTile.markFile(source)).path)
     }
 
     private func line(_ text: String) -> some View {

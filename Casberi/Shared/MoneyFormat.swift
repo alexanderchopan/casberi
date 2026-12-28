@@ -33,6 +33,18 @@ enum MoneyFormat {
         return String(format: "$%.0f", usd)
     }
 
+    /// `$38,176`: whole dollars, as Home prints a balance and a card's figure
+    /// (`WalletApprovalExposure.money`), spelled here because the tile cannot
+    /// see the app's model. Under a dollar keeps its cents.
+    static func wholeUSD(_ usd: Double) -> String {
+        guard usd.isFinite else { return "$0" }
+        if usd > 0, usd < 1 { return usd < 0.005 ? "<$0.01" : String(format: "$%.2f", usd) }
+        var digits = String(format: "%.0f", abs(usd.rounded()))
+        var at = digits.count - 3
+        while at > 0 { digits.insert(",", at: digits.index(digits.startIndex, offsetBy: at)); at -= 3 }
+        return (usd.rounded() < 0 ? "−$" : "$") + digits
+    }
+
     /// Is a percent change too small to have a direction?
     ///
     /// Mirrors `TokenChartStyle.isFlat` — the honesty corollary that "a change that

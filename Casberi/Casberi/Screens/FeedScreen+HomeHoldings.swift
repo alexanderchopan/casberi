@@ -283,7 +283,7 @@ extension FeedScreen {
     }
 
     /// What you hold by token, biggest first, as All lists it.
-    private func homeListedAssets(mask: String?)
+    func homeListedAssets(mask: String?)
         -> (assets: [HoldingsAssets.Asset], opens: [String: () -> Void]) {
         let tokens = portfolioShown?.tokensOnly(appsApart: walletOnAll).positions ?? []
         let listed = walletAssetEntries(tokens: tokens, lent: walletLentStanding, mask: mask)
@@ -386,7 +386,7 @@ extension FeedScreen {
         .accessibilityHint(Text(MoveMenu.Verb.receive.label))
     }
 
-    private var homeLinkedHolders: [WalletPortfolio.Holder] {
+    var homeLinkedHolders: [WalletPortfolio.Holder] {
         walletHolderGroups.apps.sorted { $0.usd > $1.usd }
     }
 

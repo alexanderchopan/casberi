@@ -1,8 +1,8 @@
 import WidgetKit
 import SwiftUI
 
-/// The Wallet tile: Home's balance, its day,
-/// and Public and Private as Home heads them. Small tile only.
+/// The Wallet tile is the top of Home: the balance bare, and under it Home's
+/// own cards, each in its token's colour. Small tile only.
 ///
 /// It draws `WidgetWalletHome`, which Home itself publishes from the figures it
 /// prints, so the tile and Home can never state two totals (the tile drew the
@@ -11,11 +11,13 @@ struct WalletWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: WidgetWallet.kind, provider: WalletProvider()) { entry in
             WalletWidgetView(entry: entry)
-                .containerBackground(for: .widget) { WidgetField(stacked: true) }
+                .containerBackground(for: .widget) { WidgetField() }
         }
         .configurationDisplayName("Wallet")
-        .description("Your balance, public and private.")
+        .description("Your balance and what you hold most of.")
         .supportedFamilies([.systemSmall])
+        // The cards stand nearer the edge than words may.
+        .contentMarginsDisabled()
     }
 }
 
@@ -53,68 +55,78 @@ struct WalletProvider: TimelineProvider {
 
 struct WalletWidgetView: View {
     let entry: WalletEntry
+    /// The cards' distance from the tile's edge, and the words' inside that.
+    private static let edge: CGFloat = 8
+    private static let lead: CGFloat = 9
 
     var body: some View {
         Group {
             if let home = entry.home {
-                VStack(alignment: .leading, spacing: 2) {
-                    WidgetLabel(text: String(localized: "Wallet"))
-                    Text(verbatim: home.total.map(MoneyFormat.compactUSD) ?? WidgetMask.figure)
-                        .dsText(.widgetFigure24)
-                        // Green, as Home's balance is (`DS.balanceInk`).
-                        .foregroundStyle(WidgetChrome.gain)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .privacySensitive()
-                    // A reading past the normal cadence says when it was read,
-                    // in the day's place (Home does the same).
-                    if let stamp = WidgetStamp.text(for: home.asOf, now: entry.date,
-                                                    after: WidgetWallet.stampAfter) {
-                        Text(stamp)
-                            .dsText(.widgetSubline12)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                    } else if let pct = home.dayPct {
-                        Text("\(MoneyFormat.percentLabel(pct)) today")
-                            .dsText(.widgetSubline12)
-                            .foregroundStyle(ink(pct))
+                let cards = home.cards ?? []
+                VStack(alignment: .leading, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(verbatim: home.total.map(MoneyFormat.wholeUSD) ?? WidgetMask.figure)
+                            .dsText(.widgetFigure28)
+                            .foregroundStyle(.primary)
                             .monospacedDigit()
                             .lineLimit(1)
+                            .minimumScaleFactor(0.6)
                             .privacySensitive()
+                            .widgetAccentable()
+                        line(home)
                     }
-                    Spacer(minLength: 4)
-                    // Private first, as every list (2026-12-08).
-                    side(String(localized: "Private"), home.privateUSD, hidden: home.hidden)
-                    side(String(localized: "Public"), home.publicUSD, hidden: home.hidden)
+                    .padding(.horizontal, Self.lead)
+                    Spacer(minLength: 6)
+                    if !cards.isEmpty {
+                        // As many as the tile has room for; the rest join the last.
+                        ViewThatFits(in: .vertical) {
+                            stack(cards, room: 4, tall: 25)
+                            stack(cards, room: 3, tall: 28)
+                            stack(cards, room: 3, tall: 23)
+                            stack(cards, room: 2, tall: 26)
+                        }
+                        .layoutPriority(-1)
+                    }
                 }
-                // Under the two card tops its ground draws (`WidgetField`).
-                .padding(.top, WidgetField.peek)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .padding(.top, 13)
+                .padding([.horizontal, .bottom], Self.edge)
             } else {
-                declined
+                Text("Open Casberi to see your balance")
+                    .dsText(.widgetSubline12)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(3)
+                    .padding(16)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .widgetURL(URL(string: "casberi://home"))
     }
 
-    /// One of Home's two sections, its name and its head. A side Home draws
-    /// none of is left out; a withheld one reads as hidden, never as zero
-    /// (the hide-balances rule 2).
-    @ViewBuilder
-    private func side(_ name: String, _ usd: Double?, hidden: Bool) -> some View {
-        if hidden || usd != nil {
-            HStack(spacing: 6) {
-                Text(name)
-                    .dsText(.widgetSubline12)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                Spacer(minLength: 4)
-                Text(verbatim: usd.map(MoneyFormat.compactUSD) ?? WidgetMask.figure)
-                    .dsText(.widgetTitle14)
-                    .foregroundStyle(.primary)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .privacySensitive()
+    /// When an old reading was taken, or the day's move.
+    @ViewBuilder private func line(_ home: WidgetWalletHome) -> some View {
+        if let stamp = WidgetStamp.text(for: home.asOf, now: entry.date, after: WidgetWallet.stampAfter) {
+            Text(stamp)
+                .dsText(.widgetSubline12)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+        } else if let pct = home.dayPct {
+            Text("\(MoneyFormat.percentLabel(pct)) today")
+                .dsText(.widgetSubline12)
+                .foregroundStyle(ink(pct))
+                .monospacedDigit()
+                .lineLimit(1)
+                .privacySensitive()
+        }
+    }
+
+    private func stack(_ cards: [WidgetWalletHome.Card], room: Int, tall: CGFloat) -> some View {
+        // Home's own grey for what is left over (`HomePlaceBand.rest`).
+        let drawn = WidgetWalletHome.fit(cards, room: room,
+                                         rest: .init(usd: 0, mark: nil, dark: "#1c1c1e", light: "#e6e6ea"))
+        return VStack(spacing: 0) {
+            ForEach(Array(drawn.enumerated()), id: \.offset) { n, card in
+                WalletTileCard(card: card, tall: tall, lead: Self.lead, first: n == 0, last: n == drawn.count - 1)
+                    .zIndex(Double(n))
             }
         }
     }
@@ -124,15 +136,47 @@ struct WalletWidgetView: View {
         if MoneyFormat.isFlatPercent(pct) { return .secondary }
         return pct > 0 ? WidgetChrome.gain : WidgetChrome.loss
     }
+}
 
-    private var declined: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            WidgetLabel(text: String(localized: "Wallet"))
-            Text("Open Casberi to see your balance")
-                .dsText(.widgetSubline12)
-                .foregroundStyle(.secondary)
-                .lineLimit(3)
+/// One of Home's cards at a tile's size: its mark, its name, its money, and
+/// its foot under the next card's top.
+private struct WalletTileCard: View {
+    let card: WidgetWalletHome.Card
+    let tall: CGFloat
+    let lead: CGFloat
+    let first: Bool
+    let last: Bool
+    private static let corner: CGFloat = 13
+    @Environment(\.widgetRenderingMode) private var mode
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if card.mark != nil { WidgetMark(name: card.mark, size: 16, group: card.name == nil || card.mark == "linked") }
+            Group {
+                if let name = card.name { Text(verbatim: name) } else { Text("\(card.count) more") }
+            }
+            .lineLimit(1)
+            Spacer(minLength: 4)
+            Text(verbatim: MoneyFormat.wholeUSD(card.usd))
+                .monospacedDigit()
+                .lineLimit(1)
+                .privacySensitive()
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .dsText(.widgetLabel12)
+        .minimumScaleFactor(0.8)
+        .foregroundStyle(ink)
+        .padding(.horizontal, lead)
+        .frame(height: tall)
+        .padding(.bottom, last ? 2 : Self.corner)
+        .modifier(WidgetCardFace(fill: WidgetChrome.hex(card.dark, card.light), corner: Self.corner, last: last,
+                                 light: card.darkInk == nil ? 0.32 : 0.45, shades: !first,
+                                 under: last ? 0 : Self.corner))
+        .padding(.bottom, last ? 0 : -Self.corner)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var ink: Color {
+        guard mode == .fullColor, let dark = card.darkInk else { return .primary }
+        return dark ? WidgetChrome.darkInk : .white
     }
 }

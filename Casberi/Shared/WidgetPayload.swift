@@ -158,6 +158,38 @@ struct WidgetWalletHome: Codable, Equatable {
     var hidden: Bool = false
     /// When the reading behind the figure was taken.
     let asOf: Date
+    /// Home's cards under All, in Home's order, or nil when withheld or
+    /// published by a build that had none.
+    var cards: [Card]? = nil
+
+    /// One of Home's cards as the tile draws it. The app hands over its
+    /// colours too, so a token's card is never coloured from a second table.
+    struct Card: Codable, Equatable {
+        /// What it says ("ETH", "Linked"), or nil for what is left over,
+        /// which says how many it stands for.
+        var name: String?
+        let usd: Double
+        /// How many tokens it stands for; 1 for a token's own card.
+        var count = 1
+        /// Its picture in the app group (`WidgetFeedTile.markFile`).
+        var mark: String?
+        /// Its face in dark and in light, `#rrggbb`.
+        let dark: String
+        let light: String
+        /// Its words are the dark ink, in both themes; nil takes the theme's.
+        var darkInk: Bool?
+    }
+
+    /// The cards a tile with room for `room` draws. What does not fit joins
+    /// the grey card at the end, so the cards still come to the balance.
+    static func fit(_ cards: [Card], room: Int, rest: Card) -> [Card] {
+        guard cards.count > room, room > 0 else { return cards }
+        let left = cards.dropFirst(room - 1)
+        var last = cards.last?.name == nil ? cards[cards.count - 1] : rest
+        last = Card(name: nil, usd: left.reduce(0) { $0 + $1.usd }, count: left.reduce(0) { $0 + $1.count },
+                    mark: last.mark, dark: last.dark, light: last.light, darkInk: last.darkInk)
+        return cards.prefix(room - 1) + [last]
+    }
 
     /// The figures Hide balances keeps off the Home Screen.
     static func withheld(asOf: Date) -> WidgetWalletHome {
@@ -316,6 +348,9 @@ enum WidgetFeedTile {
     /// The app icons the rows lead with, drawn by the app (the widget cannot
     /// see its asset catalogue) into this app-group folder.
     static let marksFolder = "WidgetMarks"
+
+    /// A token's picture is kept apart from an app's of the same name.
+    static func tokenMark(_ symbol: String) -> String { "token " + symbol }
 
     /// The file an app's icon is drawn to, by a name safe on disk.
     static func markFile(_ source: String) -> String {

@@ -400,7 +400,7 @@ extension DSTextStyle {
     /// medium tile never had.
     static let widgetHeadline20 = DSTextStyle(size: 20, weight: .bold, tracking: 0, lineHeight: 25, relative: .title3, macScales: false)
     /// A widget's own figure — the wallet tile's total.
-    static let widgetFigure24  = DSTextStyle(size: 24, weight: .bold, tracking: 0, lineHeight: 28, relative: .title2, macScales: false)
+    static let widgetFigure28  = DSTextStyle(size: 28, weight: .bold, tracking: 0, lineHeight: 32, relative: .title2, macScales: false)
 }
 
 private struct DSTextModifier: ViewModifier {

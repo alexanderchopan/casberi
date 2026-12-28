@@ -111,7 +111,7 @@ A grey or a corner is written once, in these tokens, `Design/` included (`token-
 | `mono15` · `mono20` · `mono24` · `monoCode40` | addresses and codes |
 | `dockCaption10` · `badgeInitial12` | a calendar day's number or a tile's caption; a fallback avatar's initial |
 
-Widgets keep their own `widget*` rungs. Each tile heads with its name alone in pink, and an app's mark on a tile is round. A tile's ground is the grey of Home's cards, white in light, and the Wallet tile shows the tops of two cards behind it.
+Widgets keep their own `widget*` rungs. A tile is a piece of Home: its ground is Home's page, black in dark, and what stands on it is Home's own material. Wallet is the bare balance over Home's cards, in the colours the app hands over; what does not fit joins the grey "9 more" card, so the cards still come to the balance. Feed is a mark and a bubble, Watchlist a mark, a name and a figure, and Notes is the pocket, its slips running off the foot. A tile's name is white, since pink is Move and new, and Wallet has none, as Home's balance has none. On a tinted Home Screen a card's face is a thin wash, or it would swallow its words.
 
 ## Components
 

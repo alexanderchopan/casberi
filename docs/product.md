@@ -1210,7 +1210,8 @@ under a thing is a guess.
   arrival. Your own moves ending are said only while you are away.
   A public send, swap or crossing you leave keeps running in the background
   and says when it lands (2026-12-08).
-- **Four widgets:** Notes, Wallet, Feed, Watchlist, each a small tile, and
+- **Four widgets:** Notes, Wallet (the balance and Home's cards), Feed,
+  Watchlist, each a small tile made of Home's own pieces, and
   two Control Center buttons, capture and New note.
 
 ## iPad

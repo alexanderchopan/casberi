@@ -44,20 +44,31 @@ struct WatchlistWidgetView: View {
     let entry: WatchlistEntry
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            WidgetLabel(text: String(localized: "Watchlist"))
+        VStack(alignment: .leading, spacing: 7) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                WidgetLabel(text: String(localized: "Watchlist"))
+                Spacer(minLength: 0)
+                // Whose move it is, once, over the column it names.
+                if entry.watch?.rows.isEmpty == false {
+                    Text("Today")
+                        .dsText(.widgetSubline11)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
             if let rows = entry.watch?.rows, !rows.isEmpty {
                 ForEach(Array(rows.prefix(WidgetWatchlist.rowCap).enumerated()), id: \.offset) { _, row in
-                    HStack(spacing: 6) {
+                    HStack(spacing: 7) {
+                        WidgetMark(name: WidgetFeedTile.tokenMark(row.symbol))
                         Text(verbatim: row.symbol)
-                            .dsText(.widgetTitle14)
+                            .dsText(.widgetLabel12)
                             .foregroundStyle(.primary)
                             .lineLimit(1)
                         Spacer(minLength: 4)
                         if let pct = row.dayPct {
                             let move = WidgetWatchlist.change(pct)
                             Text(verbatim: move.words)
-                                .dsText(.widgetSubline12)
+                                .dsText(.widgetLabel12)
                                 .foregroundStyle(move.up == nil ? .secondary
                                                  : move.up == true ? WidgetChrome.gain : WidgetChrome.loss)
                                 .monospacedDigit()
@@ -66,10 +77,6 @@ struct WatchlistWidgetView: View {
                     }
                 }
                 Spacer(minLength: 0)
-                Text("Today")
-                    .dsText(.widgetSubline11)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
             } else {
                 Text(entry.watch == nil ? "Open Casberi to see your watchlist" : "Watch a token in Casberi")
                     .dsText(.widgetSubline12)

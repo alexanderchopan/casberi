@@ -1605,62 +1605,6 @@
         }
       }
     },
-    "Private": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Privado"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "非公開"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "비공개"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "私密"
-          }
-        }
-      }
-    },
-    "Public": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Público"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "公開"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "공개"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "公开"
-          }
-        }
-      }
-    },
     "Recording": {
       "localizations": {
         "es": {
@@ -2625,30 +2569,30 @@
         }
       }
     },
-    "Your balance, public and private.": {
+    "Your balance and what you hold most of.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "Tu saldo, público y privado."
+            "value": "Tu saldo y lo que más tienes."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "公開と非公開の残高。"
+            "value": "残高と、多く保有しているもの。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "공개 및 비공개 잔액."
+            "value": "잔액과 가장 많이 보유한 자산."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "needs_review",
-            "value": "你的余额，公开与私密。"
+            "value": "你的余额和持有最多的资产。"
           }
         }
       }

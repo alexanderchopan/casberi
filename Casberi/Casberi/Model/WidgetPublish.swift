@@ -26,7 +26,7 @@ enum WidgetPublish {
     /// pass already paid for. Reusing it rather than fetching again is cheaper.
     static func publishAll(things: [Thing], context: ModelContext) {
         // The demo doctrine: nothing the demo composes reaches a widget.
-        guard !DemoMode.isActive else { return }
+        guard !kept else { return }
         guard let group = UserDefaults(suiteName: SharedStore.appGroup) else { return }
         let things = things.live
         // The Wallet tile is Home's own figures, published by Home as it
@@ -148,15 +148,49 @@ enum WidgetPublish {
             .containerURL(forSecurityApplicationGroupIdentifier: SharedStore.appGroup)?
             .appendingPathComponent(WidgetFeedTile.marksFolder, isDirectory: true) else { return }
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        for source in Set(sources) {
-            let file = dir.appendingPathComponent(WidgetFeedTile.markFile(source))
-            let made = (try? FileManager.default.attributesOfItem(atPath: file.path)[.modificationDate]) as? Date
-            if let made, Date().timeIntervalSince(made) < 7 * 86_400 { continue }
-            let renderer = ImageRenderer(content: BridgeIcon(name: source, size: DS.Mark.hero))
-            renderer.scale = 2
-            guard let data = renderer.uiImage?.pngData() else { continue }
-            try? data.write(to: file, options: .atomic)
+        for source in Set(sources) { drawMark(source, BridgeIcon(name: source, size: DS.Mark.hero), into: dir) }
+    }
+
+    /// One picture, once a week unless `always`: a group's marks change with
+    /// what is in it.
+    private static func drawMark(_ name: String, _ face: some View, into dir: URL? = nil, always: Bool = false) {
+        guard let dir = dir ?? FileManager.default
+            .containerURL(forSecurityApplicationGroupIdentifier: SharedStore.appGroup)?
+            .appendingPathComponent(WidgetFeedTile.marksFolder, isDirectory: true) else { return }
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let file = dir.appendingPathComponent(WidgetFeedTile.markFile(name))
+        let made = (try? FileManager.default.attributesOfItem(atPath: file.path)[.modificationDate]) as? Date
+        if !always, let made, Date().timeIntervalSince(made) < 7 * 86_400 { return }
+        let renderer = ImageRenderer(content: face)
+        renderer.scale = 3
+        guard let data = renderer.uiImage?.pngData() else { return }
+        try? data.write(to: file, options: .atomic)
+    }
+
+    /// One of Home's cards for the Wallet tile, its colours and its mark
+    /// handed over with it.
+    static func card(_ name: String?, usd: Double, count: Int = 1, band: HomePlaceBand.Tint,
+                     mark: String, face: some View) -> WidgetWalletHome.Card {
+        drawMark(mark, face, always: mark == "linked" || mark == "rest")
+        func hex(_ style: UIUserInterfaceStyle) -> String {
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0
+            UIColor(style == .light ? band.onLight ?? band.fill : band.fill)
+                .resolvedColor(with: UITraitCollection(userInterfaceStyle: style)).getRed(&r, green: &g, blue: &b, alpha: nil)
+            return String(format: "#%02x%02x%02x", Int((r * 255).rounded()), Int((g * 255).rounded()), Int((b * 255).rounded()))
         }
+        // A word's ink is fixed on a colour and the theme's on the app's grey.
+        let ink: Bool? = band.ink == DS.textPrimary ? nil : band.ink != .white
+        return WidgetWalletHome.Card(name: name, usd: usd, count: count, mark: mark,
+                                     dark: hex(.dark), light: hex(.light), darkInk: ink)
+    }
+
+    /// The demo's money stays off your Home Screen. `-widgetDemo YES` lets it
+    /// through in a debug build, to look at the tiles full.
+    private static var kept: Bool {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "widgetDemo") { return false }
+        #endif
+        return DemoMode.isActive
     }
 
     /// Home's balance for the Wallet tile, handed over by Home
@@ -167,7 +201,7 @@ enum WidgetPublish {
         #if targetEnvironment(macCatalyst)
         return
         #else
-        guard !DemoMode.isActive, let figures,
+        guard !kept, let figures,
               let group = UserDefaults(suiteName: SharedStore.appGroup) else { return }
         if WidgetPayload.write(figures, key: WidgetWallet.key,
                                stampKey: WidgetWallet.stampKey, defaults: group) {
@@ -186,7 +220,7 @@ enum WidgetPublish {
         #else
         let mac = false
         #endif
-        guard !mac, !DemoMode.isActive, let group else { return }
+        guard !mac, !kept, let group else { return }
         // Prices live in memory: before this launch has read them, publishing
         // would blank every move the tile already holds.
         guard WatchlistPrices.shared.readAt != nil || Watchlist.shared.tokens.isEmpty else { return }
@@ -194,6 +228,7 @@ enum WidgetPublish {
         let rows = Watchlist.shared.tokens.prefix(WidgetWatchlist.rowCap).map {
             WidgetWatch.Row(symbol: $0.symbol.uppercased(), dayPct: quotes[$0.id]?.change)
         }
+        for row in rows { drawMark(WidgetFeedTile.tokenMark(row.symbol), AssetMark(name: row.symbol, size: DS.Mark.row)) }
         if WidgetPayload.write(WidgetWatch(rows: Array(rows)), key: WidgetWatchlist.key,
                                stampKey: WidgetWatchlist.stampKey, defaults: group) {
             WidgetCenter.shared.reloadTimelines(ofKind: WidgetWatchlist.kind)

@@ -677,15 +677,46 @@ extension FeedScreen {
                                 asOf: asOf)
     }
 
+    /// The cards Home draws under All, for the Wallet tile: Linked where it
+    /// leads, your biggest tokens, then what is left over. Read as the figures
+    /// are handed over and never in a body: it folds everything you hold.
+    private var homeWidgetCards: [WidgetWalletHome.Card] {
+        let assets = homeListedAssets(mask: nil).assets
+        let linked = homeAppsUSD
+        let leads = !homeApps.isEmpty && HoldingsAssets.linkedLeads(linked, over: assets.map(\.worth))
+        let rows = HoldingsAssets.shut(assets.count, linked: leads, extras: linked > 0 && !leads)
+        var cards: [WidgetWalletHome.Card] = []
+        if leads {
+            let apps = homeLinkedHolders.map(Self.venueMark)
+            let one = Set(apps).count == 1 ? homeLinkedHolders.first?.label : nil
+            cards.append(WidgetPublish.card(one ?? String(localized: "Linked"), usd: linked, band: HomePlaceBand.group,
+                                            mark: "linked", face: HomeMarkCluster(marks: apps)))
+        }
+        for asset in assets.prefix(rows.shown) {
+            cards.append(WidgetPublish.card(asset.symbol, usd: asset.usd, band: HomePlaceBand.token(asset.symbol),
+                                            mark: WidgetFeedTile.tokenMark(asset.symbol),
+                                            face: AssetMark(name: asset.symbol, size: DS.Mark.row)))
+        }
+        let rest = assets.dropFirst(rows.shown)
+        let count = rest.count + (linked > 0 && !leads ? 1 : 0)
+        if count > 0 {
+            cards.append(WidgetPublish.card(nil, usd: rest.reduce(0) { $0 + $1.usd } + (leads ? 0 : linked), count: count,
+                                            band: HomePlaceBand.rest, mark: "rest",
+                                            face: HomeMarkCluster(marks: rest.map(\.symbol), tokens: true)))
+        }
+        return cards
+    }
+
     /// Hands Home's figures to the Wallet tile, a live reading dated now.
     func publishHomeWidget(_ figures: WidgetWalletHome?) {
         guard let figures else { return }
         // The read's own figure ends a send being checked (`OwnSendPending`).
         if let total = figures.total { OwnSendPendingStore.shared.read(total: total) }
-        guard figures.asOf == .distantFuture else { WidgetPublish.home(figures); return }
         WidgetPublish.home(WidgetWalletHome(total: figures.total, dayPct: figures.dayPct,
                                             publicUSD: figures.publicUSD, privateUSD: figures.privateUSD,
-                                            hidden: figures.hidden, asOf: .now))
+                                            hidden: figures.hidden,
+                                            asOf: figures.asOf == .distantFuture ? .now : figures.asOf,
+                                            cards: figures.hidden ? nil : homeWidgetCards))
     }
 
     /// Your account was made for you and its walk has not been taken.
