@@ -106,7 +106,9 @@ struct MovePrivateSentence<Head: View>: View {
         // "shouldn't it have turned into a banner?").** The send goes on
         // under the toast; nothing on the sheet waits on you.
         .onChange(of: move.stage) { was, now in
-            if inTray, was == .opening, now == (move.mode == .send ? .preparing : .sending), stepAside() {
+            // Making money private stays to its end, which is worth seeing;
+            // put away by hand it goes on behind, as below.
+            if inTray, moment == nil, was == .opening, now == (move.mode == .send ? .preparing : .sending), stepAside() {
                 chrome.moveTray = false
             }
         }
@@ -1045,6 +1047,15 @@ struct MovePrivateSentence<Head: View>: View {
 
     private var live: Bool { move.stage == .ready || failed }
 
+    /// Private once 0xBow has approved the deposit.
+    private var moment: MakePrivateMoment? {
+        guard makesPrivate, move.mode == .deposit else { return nil }
+        return MakePrivateMoment(place: .pools, symbol: move.symbol, steps: steps,
+                                 phase: isDone ? (note?.status == .approved ? .inside : .sent) : move.acting ? .working : .rest,
+                                 sender: YourAccountKey.address,
+                                 stopped: isDone && note?.status == .rejected ? approval : nil)
+    }
+
     /// **PRIVACY POOLS' DECK (as Earn's).**
     private var deck: some View {
         MoveReceiptDeck(title: makesPrivate ? MakePrivateChat.title : String(localized: "Send"), inTray: inTray, backDisabled: move.acting, paper: open == nil && (live || move.acting || isDone)
@@ -1054,7 +1065,7 @@ struct MovePrivateSentence<Head: View>: View {
             withAnimation(DS.Motion.standard) {
                 if live, let step = trail.before(open) { open = step } else { open = nil; back?() }
             }
-        }, folding: folding, lines: {
+        }, folding: folding, moment: moment, lines: {
             // **THE LINES STAND WHILE IT GOES, AS PUBLIC SEND'S (2026-11-25,
             // user: "is this the same design we have on public send? … we
             // need to be consistent").** Confirming and sending keep To ·
@@ -1125,7 +1136,7 @@ struct MovePrivateSentence<Head: View>: View {
                 // to send that says nothing (2026-12-15).
                 MoveFootWord(word: String(localized: "Choose an amount"), asks: true) { toggle(.amount) }
             } else {
-                MoveHoldWord(word: String(localized: "Hold to send"), enabled: ready) {
+                MoveHoldWord(word: moment == nil ? String(localized: "Hold to send") : MakePrivateMoment.holdWord, enabled: ready, hides: moment != nil) {
                     open = nil
                     Task { await move.run() }
                 }

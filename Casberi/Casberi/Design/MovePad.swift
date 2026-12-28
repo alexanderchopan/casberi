@@ -592,13 +592,37 @@ struct MovePrivateDots: View {
     let cover: MovePrivateCover
     let ink: Color
     var rung: DSTextStyle = .heading24
+    /// Its place in what one hold covers: how many characters go before its
+    /// own, and how many there are in all (the amount, then its dollars). Nil
+    /// is a page whose hold covers nothing.
+    var after = 0
+    var of: Int? = nil
+    /// Each digit is felt. The dollars go with the amount, so they are not.
+    var ticks = true
+    @Environment(\.moveEcho) private var echo
     /// How many characters from the left have turned to dots.
-    @State private var dotted = 0
+    @State private var dotted: Int
     /// How many of those, from the left, are back as digits.
     @State private var restored = 0
     /// The first of the two digits the sweep shows, while dotted.
     @State private var glint = -1
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(figure: String, cover: MovePrivateCover, ink: Color, rung: DSTextStyle = .heading24,
+         after: Int = 0, of: Int? = nil, ticks: Bool = true) {
+        self.figure = figure
+        self.cover = cover
+        self.ink = ink
+        self.rung = rung
+        self.after = after
+        self.of = of
+        self.ticks = ticks
+        // The hold covered it, and a page drawn anew as the work starts, or
+        // as it stops, goes on from there: the amount never flashes back.
+        let hold = MoveHoldState.shared
+        let covered = of != nil && hold.hides && !cover.proven && (cover.drawn || !hold.held) && !UIAccessibility.isReduceMotionEnabled
+        _dotted = State(initialValue: covered ? figure.count : 0)
+    }
 
     /// Seconds between one more digit turning to a dot.
     static let dim: Double = 0.1
@@ -607,22 +631,42 @@ struct MovePrivateDots: View {
     /// Seconds between dots turning back once the proof is made.
     static let settle: Double = 0.09
 
+    /// The room the figure has, and what its characters take.
+    @State private var room: CGFloat = 0
+    @State private var wide: CGFloat = 0
+
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(Array(figure.enumerated()), id: \.offset) { i, c in
-                cell(i, c)
+        // One line of text takes the room, so a long amount shrinks whole;
+        // its characters stand over it at the same scale.
+        Text(verbatim: figure).dsText(rung).monospacedDigit().lineLimit(1).hidden()
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { room = $0 }
+            .overlay(alignment: .leading) {
+                HStack(spacing: 0) {
+                    ForEach(Array(figure.enumerated()), id: \.offset) { i, c in
+                        cell(i, c)
+                    }
+                }
+                .fixedSize()
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { wide = $0 }
+                .scaleEffect(room > 0 && room < wide * 0.97 ? room / wide : 1, anchor: .leading)
             }
-        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: figure))
-        .onChange(of: dotted) { was, now in if now > was { DSHaptic.selection() } }
-        .onChange(of: restored) { was, now in if now > was { DSHaptic.selection() } }
-        .task(id: cover) { await run() }
+        // Its digits travel as one with the page they are on.
+        .geometryGroup()
+        .onChange(of: dotted) { was, now in if now == was + 1, ticks, !echo { DSHaptic.selection() } }
+        .onChange(of: restored) { was, now in if now > was, ticks, !echo { DSHaptic.selection() } }
+        .task(id: Turn(cover: cover, held: held)) { await run() }
     }
+
+    private struct Turn: Equatable { let cover: MovePrivateCover; let held: Bool }
+    /// The act is held, or has just been: its dots wait for the work.
+    private var held: Bool { of != nil && MoveHoldState.shared.hides }
 
     private func isDot(_ i: Int, _ c: Character) -> Bool {
         guard c.isASCII, c.isNumber, i >= restored, i < dotted else { return false }
-        return !(i == glint || i == glint + 1)
+        // No sweep yet: every one of them is a dot, the first included.
+        return glint < 0 || !(i == glint || i == glint + 1)
     }
 
     private func cell(_ i: Int, _ c: Character) -> some View {
@@ -633,12 +677,35 @@ struct MovePrivateDots: View {
         }
         .dsText(rung)
         .monospacedDigit()
-        .foregroundStyle(ink)
+        .cardInked(ink)
         .animation(.easeInOut(duration: 0.18), value: dot)
+    }
+
+    /// Digits go one at a time as the hold fills, and come back, last first,
+    /// if it is let go.
+    private func followHold(_ count: Int) async {
+        let beat = MoveDeck.privateHold / Double(max(1, of ?? count))
+        if held {
+            restored = 0
+            glint = -1
+            if dotted == 0, after > 0 { try? await Task.sleep(for: .seconds(beat * Double(after))) }
+            while !Task.isCancelled, dotted < count {
+                dotted += 1
+                try? await Task.sleep(for: .seconds(beat))
+            }
+        } else {
+            restored = 0
+            glint = -1
+            while !Task.isCancelled, dotted > 0 {
+                dotted -= 1
+                try? await Task.sleep(for: .milliseconds(20))
+            }
+        }
     }
 
     private func run() async {
         let count = figure.count
+        if of != nil, !cover.drawn, !reduceMotion { await followHold(count); return }
         guard cover.drawn, !reduceMotion, count > 0 else { dotted = 0; restored = 0; glint = -1; return }
         if cover.proven {
             // Never dotted here (reopened on a finished move): the figure.
@@ -660,6 +727,8 @@ struct MovePrivateDots: View {
             dotted += 1
             try? await Task.sleep(for: .seconds(Self.dim))
         }
+        // After a hold the dots stand a moment before the sweep opens them.
+        if of != nil { try? await Task.sleep(for: .seconds(0.6)) }
         // The sweep: two digits surface and travel to the right end and back.
         var at = 0
         var step = 1

@@ -317,7 +317,7 @@ struct MoveReceiptRow<Lead: View>: View {
             } else {
                 Text(verbatim: title)
                     .dsText(.body20)
-                    .foregroundStyle(ink)
+                    .cardInked(ink)
                     .fixedSize(horizontal: false, vertical: true)
                     // A line that wraps keeps the lines' air: a two-line
                     // warning ran flush into the fee under it (2026-12-08).
@@ -339,13 +339,13 @@ struct MoveReceiptRow<Lead: View>: View {
     private func printedName(_ sub: String) -> some View {
         Text(verbatim: sub.replacingOccurrences(of: "\n", with: ", "))
             .dsText(.body20)
-            .foregroundStyle(lit ? DS.textPrimary : DS.textSecondary)
+            .cardInked(lit ? DS.textPrimary : DS.textSecondary)
     }
 
     private var printedAnswer: some View {
         Text(verbatim: title)
             .dsText(.body20)
-            .foregroundStyle(ink)
+            .cardInked(ink)
             .monospacedDigit()
             .contentTransition(.numericText())
             .lineLimit(1)

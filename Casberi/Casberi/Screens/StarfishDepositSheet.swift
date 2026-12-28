@@ -72,7 +72,7 @@ struct StarfishDepositSheet: View {
             withAnimation(DS.Motion.standard) {
                 if let moveBack { moveBack() } else if let leave { leave() } else { dismiss() }
             }
-        }, lines: {
+        }, moment: moment, lines: {
             MoveReceiptSteps(steps: deckSteps, disabled: starfish.depositBusy)
         }, content: {
             Group {
@@ -116,7 +116,12 @@ struct StarfishDepositSheet: View {
         #if DEBUG || TESTS
         .task { if let f = PhoneTests.take(), let a = f.amount { amount = a; open = nil } }
         #endif
+        // One that finished behind a closed page is over: this page is new.
+        .onAppear { if starfish.deposit == .sent { starfish.endDeposit() } }
         .onDisappear { starfish.endDeposit() }
+        .onChange(of: starfish.deposit) { _, now in
+            if now == .sent { sentMove = starfish.moves.last { $0.kind == .add }?.id }
+        }
         .task { await starfish.readTerms() }
         .task {
             if DemoMode.isActive { held = 0.4; return }
@@ -193,6 +198,30 @@ struct StarfishDepositSheet: View {
                 }
             }
         })
+    }
+
+    /// The deposit this page sent, among those still landing.
+    @State private var sentMove: String?
+    /// The most ETH a token bought with ETH cost: what the chain shows left.
+    @State private var paidAtMost: Double?
+
+    /// Private once a Starfish block has taken it in: it leaves the moves
+    /// under way then, and one refused stays among them.
+    private var moment: MakePrivateMoment? {
+        guard PrivateCompare.shared.starfish else { return nil }
+        // Opened again over a deposit still going: this page has no amount
+        // of it to draw.
+        if starfish.depositBusy || starfish.deposit == .sent, amount.isEmpty { return nil }
+        let refused = starfish.moves.first { $0.id == sentMove }?.refused == true
+        let phase: MakePrivateMoment.Phase = switch starfish.deposit {
+        case .proving, .sending: .working
+        case .sent: sentMove.map { id in starfish.moves.first { $0.id == id }?.landed ?? true } == true ? .inside : .sent
+        default: .rest
+        }
+        let shown = pay == nil && !paysETH ? paidAtMost.map { MoveSlipWords(lead: String(localized: "Up to \(TacitStarfish.amountText($0, "ETH"))")) } : nil
+        return MakePrivateMoment(place: .starfish, symbol: typedSymbol, steps: deckSteps, phase: phase,
+                                 sender: YourAccountKey.address, shown: shown,
+                                 stopped: starfish.deposit == .sent && refused ? String(localized: "Not approved") : nil)
     }
 
     /// The amount's digits scramble while the proof is made, as on every
@@ -322,7 +351,8 @@ struct StarfishDepositSheet: View {
         case .quoting:
             MoveFootWord(word: String(localized: "Reading the fee…"), ink: DS.textSecondary)
         case .quoted:
-            MoveHoldWord(word: String(localized: "Hold to send"), enabled: true) {
+            MoveHoldWord(word: moment == nil ? String(localized: "Hold to send") : MakePrivateMoment.holdWord, enabled: true, hides: moment != nil) {
+                if case .quoted(_, _, let pays?) = starfish.deposit { paidAtMost = pays }
                 Task { await starfish.sendDeposit() }
             }
         case .proving:

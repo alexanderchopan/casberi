@@ -258,6 +258,22 @@ enum PrivatePlaces {
         }
     }
 
+    /// How long until money sent there is private, as its card says it while
+    /// it waits: what is left of what the place usually takes, never a count
+    /// below nothing. `waited`: seconds since the network had it.
+    static func wait(_ place: Place, symbol: String, waited: Double) -> String {
+        let usual: Double? = switch place {
+        case .aztec: 15
+        case .pools: nil
+        case .railgun: 60
+        case .starfish: 5
+        case .tacit: symbol.uppercased() == "ETH" ? 5 : 1
+        }
+        guard let usual else { return String(localized: "Private in a few hours") }
+        let left = Int((usual - max(0, waited) / 60).rounded(.up))
+        return left < 1 ? String(localized: "Private any minute now") : String(localized: "Private in about \(left) min")
+    }
+
     /// The place's own fee on what you hold, in money where it has a price.
     /// `crosses`: it comes from another network, whose crossing takes a fee
     /// only its page can quote, so no figure here is the cost.

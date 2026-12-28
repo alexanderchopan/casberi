@@ -1257,7 +1257,18 @@ struct MoveRailgunSentence<Head: View>: View {
             move.onAway = inTray ? { chrome.moveTray = false } : nil
             if RailgunMove.kept === move { PrivateSendSteps.shared.bringBack() }
         }
+        .task(id: isDone && !move.unseen) { await watchScreening() }
         .onDisappear {
+            // Put away by hand: behind its sheet from here, or as soon as
+            // Face ID has answered.
+            if moment != nil, case .working = move.stage, RailgunMove.kept == nil {
+                if PrivateSendSteps.shared.run?.at[.sent] == nil {
+                    move.onAway = {}
+                } else if PrivateSendSteps.shared.sendAway(from: .railgun, landed: String(localized: "Moved into Railgun")) {
+                    RailgunMove.kept = move
+                }
+                return
+            }
             guard RailgunMove.kept === move else { return }
             if case .working = move.stage {
                 move.goAway()
@@ -1748,6 +1759,46 @@ struct MoveRailgunSentence<Head: View>: View {
     @Environment(\.makesPrivate) private var makesPrivate
     @Environment(\.horizontalSizeClass) private var sizeClass
 
+    /// Private once Railgun has screened what this token has coming in.
+    @State private var screened = false
+    /// What of it was already waiting before this went, in base units.
+    @State private var waitingBefore: Decimal = 0
+
+    private var waitingNow: Decimal {
+        guard let contract = move.holding?.contract.lowercased() else { return 0 }
+        return RailgunHoldings.shared.pendingShown.filter { $0.contract.lowercased() == contract }
+            .reduce(0) { $0 + (Decimal(string: $1.pending) ?? 0) }
+    }
+
+    private var moment: MakePrivateMoment? {
+        guard makesPrivate, move.mode == .deposit else { return nil }
+        let phase: MakePrivateMoment.Phase = switch move.stage {
+        case .working: .working
+        // Not seen on Ethereum yet is not gone.
+        case .done where !move.unseen: screened ? .inside : .sent
+        default: .rest
+        }
+        return MakePrivateMoment(place: .railgun, symbol: move.holding?.symbol ?? "", steps: steps, phase: phase,
+                                 sender: YourAccountKey.address)
+    }
+
+    /// Asked while the page stands: seen waiting on top of what already was,
+    /// then nothing waits. An older deposit clearing is not this one.
+    private func watchScreening() async {
+        guard makesPrivate, move.mode == .deposit, isDone, !move.unseen, !DemoMode.isActive else { return }
+        var seen = false
+        var asked = Date()
+        while !Task.isCancelled {
+            let waiting = waitingNow
+            if waiting > waitingBefore { seen = true } else if seen, waiting == 0 { screened = true; return }
+            try? await Task.sleep(for: .seconds(10))
+            if Date().timeIntervalSince(asked) > 120 {
+                asked = Date()
+                await RailgunHoldings.shared.refresh(force: true)
+            }
+        }
+    }
+
     /// **RAILGUN'S DECK (as Earn's).**
     private var deck: some View {
         MoveReceiptDeck(title: makesPrivate ? MakePrivateChat.title : move.mode == .swap ? String(localized: "Swap") : String(localized: "Send"),
@@ -1756,7 +1807,7 @@ struct MoveRailgunSentence<Head: View>: View {
             withAnimation(DS.Motion.standard) {
                 if picking, let step = trail.before(open) { open = step } else { open = nil; back?() }
             }
-        }, lead: move.canAddAnother ? AnyView(addAnotherWord) : nil, folding: folding, lines: {
+        }, lead: move.canAddAnother ? AnyView(addAnotherWord) : nil, folding: folding, moment: moment, lines: {
             // **THE LINES STAND WHILE IT GOES, AS PUBLIC SEND'S.**
             if picking || move.acting || isDone {
                 MoveReceiptSteps(steps: steps, disabled: !picking)
@@ -2034,10 +2085,13 @@ struct MoveRailgunSentence<Head: View>: View {
             MoveFootWord(word: String(localized: "Choose an amount"), asks: true) { toggle(.amount) }
         default:
             MoveHoldWord(word: DemoMode.isActive ? String(localized: "Not in the demo")
-                            : move.mode == .swap ? String(localized: "Hold to swap") : String(localized: "Hold to send"),
-                         enabled: ready) {
+                            : move.mode == .swap ? String(localized: "Hold to swap")
+                            : moment == nil ? String(localized: "Hold to send") : MakePrivateMoment.holdWord,
+                         enabled: ready, hides: moment != nil) {
                 open = nil
                 move.onAway = inTray ? { chrome.moveTray = false } : nil
+                // Making money private stays to its end, which is worth seeing.
+                if moment != nil { move.onAway = nil; waitingBefore = waitingNow }
                 Task { await move.run() }
             }
         }

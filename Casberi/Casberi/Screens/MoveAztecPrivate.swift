@@ -1028,6 +1028,16 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         // Another token types in its own unit first.
         .onChange(of: move.symbol) { _, _ in inDollars = false; dollars = "" }
         .onDisappear {
+            // Put away by hand: behind its sheet from here, or as soon as
+            // Face ID has answered.
+            if moment != nil, case .working = move.stage, AztecMove.kept == nil {
+                if PrivateSendSteps.shared.run?.at[.sent] == nil || move.viaKey == nil {
+                    move.onAway = {}
+                } else if PrivateSendSteps.shared.sendAway(from: .aztec, landed: String(localized: "Moved into Aztec")) {
+                    AztecMove.kept = move
+                }
+                return
+            }
             guard AztecMove.kept === move else { return }
             if case .working = move.stage {
                 PrivateSendSteps.shared.sendAway(from: .aztec, landed: PrivateSendSteps.Place.aztec.sent)
@@ -1567,6 +1577,21 @@ struct MoveAztecPrivateSentence<Head: View>: View {
     @Environment(\.moveBack) private var back
     @Environment(\.makesPrivate) private var makesPrivate
 
+    /// Private once Aztec has carried this deposit and it is claimed here.
+    private var moment: MakePrivateMoment? {
+        guard makesPrivate, move.mode == .deposit else { return nil }
+        let phase: MakePrivateMoment.Phase = switch move.stage {
+        case .working: .working
+        case .done(let hash):
+            AztecAccountStore.shared.snapshot.shield?.first { $0.transaction.lowercased() == hash.lowercased() }?.claimed == true ? .inside : .sent
+        default: .rest
+        }
+        // Shield shows the key on this phone, or your co-signer, never the
+        // account that filled it.
+        return MakePrivateMoment(place: .aztec, symbol: move.symbol, steps: steps, phase: phase,
+                                 sender: move.viaKey ?? move.viaCoSigner)
+    }
+
     /// **AZTEC'S DECK (as Earn's):** the steps on Home's
     /// panel, the list or Move's keys under them, the foot's word held to act.
     private var deck: some View {
@@ -1575,7 +1600,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             withAnimation(DS.Motion.standard) {
                 if live, let step = trail.before(open) { open = step } else { open = nil; back?() }
             }
-        }, lead: move.canAddAnother ? AnyView(addAnotherWord) : nil, folding: folding, lines: {
+        }, lead: move.canAddAnother ? AnyView(addAnotherWord) : nil, folding: folding, moment: moment, lines: {
             // **THE LINES STAND WHILE IT GOES, AS PUBLIC SEND'S.**
             // A failure keeps them, still, as every deck's.
             if live || move.acting || failed || isDone {
@@ -1775,10 +1800,13 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         case .ready where !DemoMode.isActive && move.mode != .deposit && !move.toAztec && !move.toEthereum:
             MoveFootWord(word: String(localized: "Choose an address"), asks: true) { toggle(.recipient) }
         default:
-            MoveHoldWord(word: DemoMode.isActive ? String(localized: "Not in the demo") : String(localized: "Hold to send"),
-                         ink: DS.aztecInk, enabled: ready) {
+            MoveHoldWord(word: DemoMode.isActive ? String(localized: "Not in the demo")
+                            : moment == nil ? String(localized: "Hold to send") : MakePrivateMoment.holdWord,
+                         ink: DS.aztecInk, enabled: ready, hides: moment != nil) {
                 open = nil
                 move.onAway = inTray ? { chrome.moveTray = false } : nil
+                // Making money private stays to its end, which is worth seeing.
+                if moment != nil { move.onAway = nil }
                 Task { await move.run() }
             }
         }

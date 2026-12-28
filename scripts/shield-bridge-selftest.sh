@@ -191,7 +191,7 @@ awk '/static func settle\(\) async/{s=1} s&&/markShieldClaimed\(d.nonce\)/{m=NR}
   || { echo "✗ a claimed deposit no longer lands its Activity row, or lands it before the claim stood"; exit 1; }
 # The empty place is its header at $0 (the row went).
 grep -q 'ForEach(store.arriving) { deposit in' "$HOLD" \
-  && grep -q 'out.append(HomePlace(id: Self.homeAztecPlace, name: "Aztec", usd: sum(aztecUSD)))' "Casberi/Casberi/Screens/FeedScreen+HomeHead.swift" \
+  && grep -q 'out.append(HomePlace(id: Self.homeAztecPlace, name: "Aztec", usd: aztecUSD.usd,' "Casberi/Casberi/Screens/FeedScreen+HomeHead.swift" \
   || { echo "✗ Holdings no longer draws a deposit on its way into Aztec, or Aztec's place when it is empty"; exit 1; }
 grep -q 'return DemoMode.isActive ? \[\] : (snapshot.shield ?? \[\]).filter { !$0.claimed }' "$STORE" \
   || { echo "✗ a deposit on its way is drawn in the demo, or after it was claimed"; exit 1; }

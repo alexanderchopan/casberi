@@ -51,7 +51,7 @@ struct TacitShieldSheet: View {
             withAnimation(DS.Motion.standard) {
                 if let moveBack { moveBack() } else if let leave { leave() } else { dismiss() }
             }
-        }, header: header, lines: {
+        }, header: header, moment: moment, lines: {
             // **THE LINES STAND WHILE IT GOES, AS EVERY PRIVATE SEND'S
             // (2026-12-12, user: "tacit should be the same as every other").**
             if !sending || going || paper { MoveReceiptSteps(steps: deckSteps, disabled: sending) }
@@ -90,7 +90,14 @@ struct TacitShieldSheet: View {
         // The shared steps follow the shield's own (2026-11-27).
         .onChange(of: shield.step) { _, now in follow(now) }
         // In Move's tray the send goes behind it.
-        .onAppear { shield.onAway = chrome.moveTray ? { chrome.moveTray = false } : nil }
+        // Making money private stays to its end, which is worth seeing; put
+        // away by hand, it goes on behind from there.
+        .onAppear { shield.onAway = chrome.moveTray && !makesPrivate ? { chrome.moveTray = false } : nil }
+        .onDisappear {
+            guard moment?.phase == .working else { return }
+            beginIfAhead()
+            PrivateSendSteps.shared.sendAway(from: .tacitIn, landed: String(localized: "Made private on Tacit"))
+        }
         // Its proof done behind the sheet, the page comes back by itself
         // while you are in Casberi with Move closed.
         .onAppear {
@@ -146,6 +153,19 @@ struct TacitShieldSheet: View {
     }
 
     // MARK: - The deck
+
+    /// Private once the Tacit chain has taken it.
+    private var moment: MakePrivateMoment? {
+        guard makesPrivate else { return nil }
+        let phase: MakePrivateMoment.Phase = switch shield.step {
+        case .opening, .proving, .signing, .handing: .working
+        case .arriving: .sent
+        case .landed: .inside
+        default: .rest
+        }
+        return MakePrivateMoment(place: .tacit, symbol: "TAC", steps: deckSteps, phase: phase,
+                                 sender: from == .account ? YourAccountKey.address : coSigner)
+    }
 
     /// The amount's digits scramble while the proof is made.
     private var provingCover: MovePrivateCover {
@@ -397,8 +417,9 @@ struct TacitShieldSheet: View {
             case .ready where blocked != nil:
                 MoveFootWord(word: blocked ?? "", ink: DS.attentionInk)
             case .ready:
-                MoveHoldWord(word: DemoMode.isActive ? String(localized: "Not in the demo") : String(localized: "Hold to send"),
-                             enabled: canSend) {
+                MoveHoldWord(word: DemoMode.isActive ? String(localized: "Not in the demo")
+                                : moment == nil ? String(localized: "Hold to send") : MakePrivateMoment.holdWord,
+                             enabled: canSend, hides: moment != nil) {
                     guard let coSigner else { return }
                     Task { await shield.send(coSigner: coSigner, from: from) }
                 }

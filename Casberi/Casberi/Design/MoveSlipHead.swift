@@ -50,6 +50,7 @@ struct MoveSlipFigure: View {
 
     /// An end's mark: a circle standing on its own, the face ramp's `shelf`.
     static let markSize: CGFloat = DS.Face.shelf
+    @Environment(\.moveHoldHides) private var hides
 
     private var marks: [MoveSlipMark] { [from, to].compactMap { $0 }.filter { !$0.isEmpty } }
 
@@ -61,7 +62,7 @@ struct MoveSlipFigure: View {
                         if i > 0 {
                             Image(systemName: "arrow.right")
                                 .dsGlyph(.caption, weight: .semibold)
-                                .foregroundStyle(DS.textSecondary)
+                                .cardInked(DS.textSecondary)
                                 // Clear of the first mark's network badge.
                                 .padding(.leading, DS.Space.s1)
                         }
@@ -103,8 +104,8 @@ struct MoveSlipFigure: View {
         let ink = warn ? DS.attentionInk : DS.textPrimary
         return VStack(alignment: .leading, spacing: 0) {
             Group {
-                if let cover, cover.drawn {
-                    MovePrivateDots(figure: w.lead, cover: cover, ink: ink, rung: .price40)
+                if let cover, cover.drawn || hides {
+                    MovePrivateDots(figure: w.lead, cover: cover, ink: ink, rung: .price40, of: hides ? w.lead.count + (w.sub?.count ?? 0) : nil)
                 } else {
                     Text(verbatim: w.lead)
                         .dsText(.price40)
@@ -116,12 +117,20 @@ struct MoveSlipFigure: View {
             .lineLimit(1)
             .minimumScaleFactor(0.5)
             if let sub = w.sub {
-                Text(verbatim: sub)
-                    .dsText(.label15)
-                    .foregroundStyle(DS.textSecondary)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                Group {
+                    if hides, let cover {
+                        // The dollars say the amount too: they go with it.
+                        MovePrivateDots(figure: sub, cover: cover, ink: DS.textSecondary, rung: .label15,
+                                        after: w.lead.count, of: w.lead.count + sub.count, ticks: false)
+                    } else {
+                        Text(verbatim: sub)
+                            .dsText(.label15)
+                            .foregroundStyle(DS.textSecondary)
+                            .monospacedDigit()
+                    }
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -189,11 +198,11 @@ struct MoveSlipLine: View {
     }
 
     private var label: some View {
-        Text(verbatim: name).dsText(.body20).foregroundStyle(DS.textSecondary)
+        Text(verbatim: name).dsText(.body20).cardInked(DS.textSecondary)
     }
 
     private var answer: some View {
-        Text(verbatim: value).dsText(.heading20).foregroundStyle(ink).monospacedDigit()
+        Text(verbatim: value).dsText(.heading20).cardInked(ink).monospacedDigit()
     }
 }
 
@@ -206,7 +215,7 @@ struct MoveSlipTitle: View {
         Text(verbatim: [title, at.map { "\(FeedScreen.dayWord($0)), \($0.formatted(date: .omitted, time: .shortened))" }]
             .compactMap { $0 }.joined(separator: " · "))
             .dsText(.label15)
-            .foregroundStyle(DS.textSecondary)
+            .cardInked(DS.textSecondary)
             .lineLimit(1)
             .accessibilityAddTraits(.isHeader)
             .frame(maxWidth: .infinity, alignment: .leading)

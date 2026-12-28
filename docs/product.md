@@ -332,6 +332,21 @@ Make private and Bridge live inside those pages.
   who already knows where to go.
   **On a token's page it is the public money's action, not a third verb (2026-12-20):** the verbs are Send and Swap; "Make private" stands pink under the Public (Networks) group, and a token with no public part has none. The long press keeps it in its menu.
   **Make private is Send, so it is built from Send (2026-12-17):** your
+  **The act has a moment of its own (`MakePrivateMoment`),** the same on all
+  five places' pages. "Hold to make private" is held 1.3 seconds: the place's
+  colour spreads over the receipt, from the edge by your thumb, and the amount
+  and its dollars go under dots; let go early and both come back. Only the
+  receipt changes, never the page round it. It stays that colour while the
+  money moves, then becomes the place's card, with the receipt half in its
+  pocket and how long until it is private on the card. One the place turns
+  down says "Not approved" there instead. When the place counts
+  it as private the receipt drops in and the balance moves, never before. Hold
+  the card, from Sent on, and the receipt comes up as everyone else sees it:
+  the amount, who sent it and where it went, with your balance and what you do
+  next under dots. A deposit is public at every one of these places, so that
+  is said there and nowhere is it called hidden. The page stays up for all of
+  this instead of stepping aside after Face ID; put away by hand, the move
+  goes on behind it. ETH into Tacit is a public send and keeps Send's own end.
   tokens are Send's own list (network, mark, amount, dollars), your answer
   is the row you tapped, and Send's Privacy Pools row says "Earns
   2.0% in Aave" once a token is picked. With a token picked, Send's Private

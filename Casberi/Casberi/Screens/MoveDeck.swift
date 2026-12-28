@@ -75,6 +75,9 @@ enum MoveDeck {
     static let leadGap: CGFloat = 14
     /// How long the act's word is held before it acts.
     static let hold: Double = 0.5
+    /// Making money private is held longer: long enough to watch the place's
+    /// colour reach you and the amount go under its dots.
+    static let privateHold: Double = 1.3
     /// The hold's well (round 3): a finger's height and some.
     static let holdHeight: CGFloat = 52
     /// The foot's one word: the act, Done, a stage. Not
@@ -212,7 +215,7 @@ struct MoveReceiptSteps: View {
 
     private func slipMark(_ s: MoveDeckStep) -> MoveSlipMark {
         if let m = s.mark { return .init(mark: m) }
-        if let place = s.value.flatMap({ Self.placeMarks[$0] }) { return .init(mark: MoveRowMark(network: place)) }
+        if let place = s.value.flatMap(Self.placeMark) { return .init(mark: MoveRowMark(network: place)) }
         if let face = Self.face(s.face, slip: true) { return .init(face: face) }
         return .init(glyph: s.glyph)
     }
@@ -228,7 +231,7 @@ struct MoveReceiptSteps: View {
             if pair.count >= 2 {
                 MovePadWell {
                     ForEach(Array(pair.enumerated()), id: \.element.id) { i, s in
-                        let place = s.mark == nil ? s.value.flatMap { Self.placeMarks[$0] } : nil
+                        let place = s.mark == nil ? s.value.flatMap(Self.placeMark) : nil
                         MovePadSide(word: s.word, text: s.value ?? String(localized: "Choose"),
                                     mark: s.mark ?? place.map { MoveRowMark(network: $0) },
                                     face: s.mark == nil ? Self.face(s.face) : nil,
@@ -299,6 +302,12 @@ struct MoveReceiptSteps: View {
     /// row tier (`face-ramp-audit.py` reads the tier here).
     static let sideFace: CGFloat = max(DS.Face.row, MovePad.sideMark)
 
+    /// A place's mark by its name. Starfish wears Tacit's, so it stands apart
+    /// from the table, which is also read from a mark back to its one name.
+    static func placeMark(_ name: String) -> String? {
+        placeMarks[name] ?? (name == PrivatePlaces.Place.starfish.name ? PrivatePlaces.Place.starfish.mark : nil)
+    }
+
     /// A private place's own mark, for a pill that names it (user, 2026-12-05:
     /// "it doesn't have the exact aztec logo").
     static let ownCoins = ["Tacit": "TAC", "Aztec": "AZTEC"]
@@ -349,7 +358,7 @@ struct MoveReceiptSteps: View {
     /// as Send's own lines under its well are (`padLine`), never a label and
     /// a small chip.
     @ViewBuilder private func line(_ s: MoveDeckStep) -> some View {
-        let place = s.mark == nil ? s.value.flatMap { Self.placeMarks[$0] } : nil
+        let place = s.mark == nil ? s.value.flatMap(Self.placeMark) : nil
         MovePadSide(word: s.word, text: s.value ?? String(localized: "Choose"),
                     mark: s.mark ?? place.map { MoveRowMark(network: $0) },
                     face: s.mark == nil ? Self.face(s.face) : nil,
@@ -398,6 +407,9 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
     var lift: CGFloat = 0
     /// How tall what stands over a list of cards is, at least.
     var head: CGFloat? = nil
+    /// The page makes money private (`MakePrivateMoment`): its hold, its wait
+    /// and its end are drawn over it.
+    var moment: MakePrivateMoment? = nil
     @ViewBuilder let lines: () -> Lines
     @ViewBuilder let content: () -> Content
     @ViewBuilder let word: () -> Word
@@ -427,7 +439,81 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
 
     var body: some View { deck.modifier(DSBubbleClock()) }
 
+    /// The money has gone: the card and its pocket stand where the page did.
+    private var gone: Bool { moment?.phase.over == true }
+
     @ViewBuilder private var deck: some View {
+        page
+        .opacity(gone ? 0 : 1)
+        .accessibilityHidden(gone)
+        // The whole move is on the paper, its title the first line: a title
+        // left over it read as a second heading.
+        .background(alignment: .top) {
+            if paper, !gone { MoveReadyPaper(end: paperEnd) }
+        }
+        .overlay(alignment: .topTrailing) {
+            if paper, !gone, let stamp = stampShown {
+                MoveSlipStamp(word: stamp)
+                    .padding(.top, DS.Space.s6)
+                    .padding(.trailing, DSBubble.outset)
+            }
+        }
+        // The colour goes over the receipt alone.
+        .overlay(alignment: .bottom) {
+            if let moment {
+                ZStack(alignment: .bottom) {
+                    MakePrivateStage(moment: moment, title: title, at: stampedAt, end: paperEnd) { echo }
+                    foot
+                }
+            }
+        }
+        .environment(\.moveHoldHides, moment != nil)
+        .onChange(of: stamp) { _, now in stampedAt = now == nil ? nil : .now }
+        // Tacit's page wears no stamp of its own.
+        .onChange(of: gone) { _, now in if now, stampedAt == nil { stampedAt = .now } }
+        .coordinateSpace(.named(MovePaperEndKey.space))
+        .animation(DS.Motion.standard, value: paper)
+        .scaleEffect(folding ? 0.3 : 1, anchor: .bottom)
+        .opacity(folding ? 0 : 1)
+        .padding(.horizontal, MoveSentence.sideInset(inTray))
+        .padding(.top, !inTray ? DS.Space.s6 : paper ? MoveDeck.slipAir : MoveDeck.topAir)
+        .modifier(MoveFootClearance(inTray: inTray, intoBody: true))
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(alignment: .top) {
+            Group { if inTray { DS.surfaceSheet } else { DSPageBackground() } }
+                .padding(.horizontal, inTray ? -DS.Space.s4 : 0)
+                .ignoresSafeArea(edges: .bottom)
+        }
+    }
+
+    private var foot: some View {
+        MoveDeckFoot(backDisabled: backDisabled, back: back, lead: lead) { word() }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+                footExtra = max(0, ($0 - MoveDeck.footHeight).rounded())
+            }
+    }
+
+    /// The paper's words once more, laid on the place's colour: the same
+    /// views in the same places, telling nobody where they end.
+    private var echo: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            MoveSlipTitle(title: title, at: stampedAt)
+                .padding(.horizontal, DSBubble.outset)
+            lines()
+                .frame(minHeight: head, alignment: .topLeading)
+                .padding(.top, DS.Space.s3)
+            content()
+                .environment(\.moveWordsColumn, 0)
+                .environment(\.moveMarkCentred, !chipsAbove)
+                .safeAreaPadding(.bottom, MoveDeck.footHeight + footExtra)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .padding(.top, MoveReceipt.gap - lift)
+        }
+        .environment(\.movePaper, true)
+        .environment(\.movePaperEnd, nil)
+    }
+
+    private var page: some View {
         VStack(alignment: .leading, spacing: 0) {
             if paper {
                 MoveSlipTitle(title: title, at: stampedAt)
@@ -454,10 +540,7 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
                         .padding(.top, MoveReceipt.gap - lift)
                         .deckUnderFoot(extra: footExtra)
                         .padding(.horizontal, -bleed)
-                    MoveDeckFoot(backDisabled: backDisabled, back: back, lead: lead) { word() }
-                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
-                            footExtra = max(0, ($0 - MoveDeck.footHeight).rounded())
-                        }
+                    if moment == nil { foot }
                 }
                 .frame(maxHeight: .infinity)
             }
@@ -467,32 +550,6 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
             // a line added later (a farm's quoted Fee) hung under the torn
             // edge (walked 2026-12-17).
             .environment(\.movePaperEnd, { id, end in if paperEnds[id] != end { paperEnds[id] = end } })
-        }
-        // The whole move is on the paper, its title the first line: a title
-        // left over it read as a second heading.
-        .background(alignment: .top) {
-            if paper { MoveReadyPaper(end: paperEnd) }
-        }
-        .overlay(alignment: .topTrailing) {
-            if paper, let stamp = stampShown {
-                MoveSlipStamp(word: stamp)
-                    .padding(.top, DS.Space.s6)
-                    .padding(.trailing, DSBubble.outset)
-            }
-        }
-        .onChange(of: stamp) { _, now in stampedAt = now == nil ? nil : .now }
-        .coordinateSpace(.named(MovePaperEndKey.space))
-        .animation(DS.Motion.standard, value: paper)
-        .scaleEffect(folding ? 0.3 : 1, anchor: .bottom)
-        .opacity(folding ? 0 : 1)
-        .padding(.horizontal, MoveSentence.sideInset(inTray))
-        .padding(.top, !inTray ? DS.Space.s6 : paper ? MoveDeck.slipAir : MoveDeck.topAir)
-        .modifier(MoveFootClearance(inTray: inTray, intoBody: true))
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(alignment: .top) {
-            Group { if inTray { DS.surfaceSheet } else { DSPageBackground() } }
-                .padding(.horizontal, inTray ? -DS.Space.s4 : 0)
-                .ignoresSafeArea(edges: .bottom)
         }
     }
 }
@@ -1056,11 +1113,16 @@ struct MoveHoldWord: View {
     var ink: Color = DS.moveInk
     var enabled = true
     var hint: Text = Text("Hold to confirm")
+    /// It makes money private (`MakePrivateMoment`): held longer, and the
+    /// place's colour spreads from the thumb while it is.
+    var hides = false
     let action: () -> Void
 
     @State private var fill: CGFloat = 0
     @State private var fired = false
     @State private var pressing = false
+    /// This press has acted: a thumb that lifts later lets go of nothing.
+    @State private var acted = false
     /// Two taps: the first armed it, and when.
     @State private var armedAt: Date?
     #if DEBUG || TESTS
@@ -1085,7 +1147,9 @@ struct MoveHoldWord: View {
             .foregroundStyle(enabled ? DS.textPrimary : DS.textTertiary)
             .padding(.horizontal, DS.Space.s4)
             .frame(maxWidth: .infinity, minHeight: MoveDeck.holdHeight)
-            .background { DSHoldWell(fill: fill, ink: ink, enabled: enabled) }
+            // The place's colour is the fill that is watched: a pink one
+            // beside it fought it.
+            .background { DSHoldWell(fill: fill, ink: hides ? KeyFace.face : ink, enabled: enabled) }
             .contentShape(Rectangle())
             .animation(DS.Motion.standard, value: shown)
         Group {
@@ -1094,25 +1158,31 @@ struct MoveHoldWord: View {
                 // reading the gesture's own chain sees it.
                 label.onTapGesture { tapped() }.accessibilityAddTraits(.isButton)
             } else {
-                label.onLongPressGesture(minimumDuration: MoveDeck.hold, maximumDistance: 40) {
+                label.onLongPressGesture(minimumDuration: seconds, maximumDistance: 40) {
                     guard enabled else { return }
                     fire()
                 } onPressingChanged: { down in
                     guard enabled else { return }
                     pressing = down
                     if down {
+                        acted = false
                         DSHaptic.selection()
-                        withAnimation(DS.Motion.progress(MoveDeck.hold)) { fill = 1 }
+                        withAnimation(DS.Motion.progress(seconds)) { fill = 1 }
                         MoveHoldState.shared.held = true
-                    } else if !fired {
+                        if hides { MoveHoldState.shared.hides = true }
+                    } else if !fired, !acted {
                         withAnimation(DS.Motion.standard) { fill = 0 }
-                        MoveHoldState.shared.held = false
+                        letGo()
                     }
                 }
+                // Where the thumb came down, for the colour to start there.
+                .simultaneousGesture(DragGesture(minimumDistance: 0, coordinateSpace: .global)
+                    .onChanged { if MoveHoldState.shared.at != $0.startLocation { MoveHoldState.shared.at = $0.startLocation } },
+                                     isEnabled: hides && enabled)
             }
         }
         // A word replaced mid-hold never hears the finger lift.
-        .onDisappear { if !fired, fill > 0 { MoveHoldState.shared.held = false } }
+        .onDisappear { if !fired, fill > 0 { letGo() } }
         .onChange(of: word) { _, _ in disarm() }
         #if DEBUG || TESTS
         // What a walk of the tests reads off this page (`PhoneTests.walk`).
@@ -1138,9 +1208,19 @@ struct MoveHoldWord: View {
         .accessibilityAction { if enabled { if twoTaps { tapped() } else { action() } } }
     }
 
+    private var seconds: Double { hides ? MoveDeck.privateHold : MoveDeck.hold }
+
+    private func letGo() {
+        MoveHoldState.shared.held = false
+        if hides { MoveHoldState.shared.hides = false }
+    }
+
     private func fire() {
         fired = true
+        acted = true
         armedAt = nil
+        // Two taps never pressed it.
+        if hides { MoveHoldState.shared.hides = true }
         // A commit, not an outcome (spec 2026-12-10 item 38): the filled
         // hold is a firm impact; success is the landing stamp's, once the
         // move has happened.
@@ -1252,7 +1332,7 @@ struct MoveFootWord: View {
                 .minimumScaleFactor(0.8)
                 .fixedSize(horizontal: false, vertical: true)
                 .contentTransition(.interpolate)
-                .foregroundStyle(glyph == nil ? ink : DS.textPrimary)
+                .cardInked(glyph == nil ? ink : DS.textPrimary)
         }
         .frame(minHeight: DS.Hit.min)
         .contentShape(Rectangle())
@@ -1832,6 +1912,11 @@ struct MoveCaret: View {
 @MainActor @Observable final class MoveHoldState {
     static let shared = MoveHoldState()
     var held = false
+    /// Money is being made private: from the hold until its place has it, or
+    /// until it is let go or stops. The amount stands under dots throughout.
+    var hides = false
+    /// Where the thumb came down, on the screen.
+    var at: CGPoint?
 }
 
 /// **THE HOLD FILLS THE SENTENCE.** While the act is

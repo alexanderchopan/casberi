@@ -299,6 +299,8 @@ struct MoveScreen: View, Equatable {
                         }
                         NSLog("movePreview: %@", preview)
                     }
+            } else if let raw = UserDefaults.standard.string(forKey: "makePrivateSample"), !raw.isEmpty {
+                MakePrivateSample(raw: raw)
             } else if let preview, let address, preview == "keys" {
                 // `-keysStep 1…4` opens on a step; inert, nothing is kept.
                 let n = UserDefaults.standard.integer(forKey: "keysStep")
