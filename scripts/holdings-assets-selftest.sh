@@ -206,11 +206,12 @@ summed() {  # <head> <railgun>
   [[ $(grep -c 'HoldingsAssets.counted(' "$1") -eq 3 ]] \
     && [[ $(grep -cE 'unpriced: (pools|railgun|aztec)USD.unpriced' "$1") -eq 3 ]] \
     && grep -qF 'place.usd == nil ? [place.name] : place.unpriced.map' "$1" \
+    && grep -qF 'homePrivatePlaces.allSatisfy({ $0.usd != nil && $0.unpriced.isEmpty })' "$1" \
     && grep -qF 'prices[h.id] ?? prices[h.symbol.uppercased()]' "$2" \
     && grep -qF 'upper[Self.tac] = tac ?? prices[Self.tac]' "$2"
 }
 summed "$HEAD" "$RAIL" || { echo "✗ a private place's cards come to more than the balance counts, or TAC in Railgun has no price"; exit 1; }
-for cut in 'let railgunUSD = ' 'unpriced: aztecUSD' 'place.unpriced.map' 'prices[h.id]' 'upper[Self.tac]'; do
+for cut in 'let railgunUSD = ' 'unpriced: aztecUSD' 'place.unpriced.map' '$0.unpriced.isEmpty' 'prices[h.id]' 'upper[Self.tac]'; do
   grep -vF -- "$cut" "$HEAD" > "$TMP/head"; grep -vF -- "$cut" "$RAIL" > "$TMP/rail"
   summed "$TMP/head" "$TMP/rail" && { echo "✗ losing '$cut' was not caught"; exit 1; }
 done

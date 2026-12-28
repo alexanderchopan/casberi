@@ -631,11 +631,11 @@ extension FeedScreen {
     /// Wallet tile's are, so the scope is the same: your money, never a
     /// followed wallet's or an app's. A live reading only (a dated one would
     /// be an old figure under a new time), and only when every private place
-    /// is priced: an unpriced one sums as nothing and would draw a dip. Hide
+    /// is priced whole: a token left out would draw a dip. Hide
     /// balances does not stop it; the line is kept, never shown.
     func offerHomeBalance(_ figures: WidgetWalletHome?) {
         guard let figures, figures.asOf == .distantFuture, walletShowsPrivatePlaces,
-              homePrivatePlaces.allSatisfy({ $0.usd != nil }) else { return }
+              homePrivatePlaces.allSatisfy({ $0.usd != nil && $0.unpriced.isEmpty }) else { return }
         let (pub, priv) = homeSides
         wallet.offerBalance([.all: pub + priv + homeAppsUSD, .privately: priv, .publicly: pub])
     }
