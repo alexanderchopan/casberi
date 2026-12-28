@@ -19,6 +19,12 @@ Key facts:
 ## Docs
 
 - [Docs](https://casberi.app/docs.html): what Casberi does, and how to use each part of it
+- [Buy](https://casberi.app/move/buy.html): tokens with a card, or a gift card from your account
+- [Earn](https://casberi.app/move/earn.html): Aave, Olla, Privacy Pools and Tacit, and Round-ups
+- [Receive](https://casberi.app/move/receive.html): which address to give out, and when the money is ready
+- [Send](https://casberi.app/move/send.html): recipients, claim links, payment apps and private sends
+- [Swap](https://casberi.app/move/swap.html): now or at a price, across networks, or privately
+- [Make private](https://casberi.app/move/make-private.html): the five places, side by side
 - [Privacy](https://casberi.app/privacy.html): what is stored, where, and what Casberi never does
 
 ## How it's built

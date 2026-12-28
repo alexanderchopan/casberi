@@ -1,0 +1,53 @@
+/* The Move pages' own sheet (casberi.app/move/). Bump ?v= in all six pages when it changes. */
+  :root { --ink:#f4f6f9; --muted:#9aa3b2; --faint:#6b7280; --blue-bright:#3b8cf0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0a0c10; color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: var(--blue-bright); text-decoration: none; } a:hover { text-decoration: underline; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  .wrap > nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  .wm { height: 36px; width: auto; display: block; }
+  .nav-links { display: flex; gap: 22px; font-size: 15px; } .nav-links a { color: var(--muted); } .nav-links a.on { color: var(--ink); font-weight: 650; }
+  .page { max-width: 760px; margin: 0 auto; padding-bottom: 120px; }
+  .page h1, .page h2, .page h3, .rail a { font-family: ui-rounded, -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", sans-serif; }
+  .crumb { color: var(--faint); font-size: 14px; margin: 44px 0 10px; }
+  .page h1 { font-size: clamp(34px, 6vw, 48px); line-height: 1.05; font-weight: 800; color: var(--ink); margin: 0 0 14px; }
+  .page h2 { font-size: 26px; line-height: 1.2; font-weight: 750; color: var(--ink); margin: 64px 0 14px; scroll-margin-top: 24px; }
+  .page h3 { font-size: 18px; font-weight: 700; color: var(--ink); margin: 36px 0 8px; scroll-margin-top: 24px; }
+  .page p, .page li { font-size: 16.5px; line-height: 1.6; color: rgba(244,246,249,.84); margin: 0 0 12px; }
+  .page p.lead { font-size: 18px; color: var(--muted); }
+  .page p.src { font-size: 14px; color: var(--faint); margin-top: 14px; }
+  .page p.src a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+  .page b { color: var(--ink); font-weight: 650; }
+  .page code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .88em; color: var(--ink); overflow-wrap: anywhere; }
+  .page ol { padding-left: 22px; margin: 0; }
+  .page ol li { padding-left: 6px; }
+
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 0; }
+  th, td { text-align: left; vertical-align: top; font-size: 15.5px; line-height: 1.5; padding: 9px 22px 9px 0; }
+  th { color: var(--ink); font-weight: 650; }
+  thead th { color: var(--faint); font-size: 14px; font-weight: 600; }
+  td { color: rgba(244,246,249,.8); }
+  th:last-child, td:last-child { padding-right: 0; }
+  .spec th { width: 150px; }
+  .cond th { width: 38%; }
+
+  .rail { display: none; }
+  @media (min-width: 1180px) {
+    .rail { display: block; position: fixed; top: 150px; left: calc(50% - 600px); width: 180px; }
+  }
+  .rail a { display: block; font-size: 14px; line-height: 1.35; color: var(--faint); padding: 5px 0; }
+  .rail a:hover { color: var(--ink); text-decoration: none; }
+  .rail a.now { color: var(--ink); font-weight: 650; }
+  .rail a.in { padding-left: 14px; }
+
+  .scroll { overflow-x: auto; }
+  .page h3 + table, .page table + table { margin-top: 10px; }
+  @media (max-width: 640px) {
+    th, td { font-size: 14.5px; padding-right: 14px; }
+    .spec th { width: 104px; }
+    .wide th, .wide td { font-size: 14px; padding-right: 12px; }
+    .scroll .wide { min-width: 640px; }
+  }
+  .crumb a { color: inherit; }
+  .next { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 64px; font-size: 15px; }
+  @media (min-width: 1180px) { .next { display: none; } }

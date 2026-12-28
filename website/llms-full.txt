@@ -87,44 +87,14 @@ Good to know: when you require your co-signer, getting your account back on a ne
 
 Five keys on Home move your money: Buy, Earn, Receive, Send and Swap. Send and Swap open on From, with the same cards you see on Home, private ones first. Nothing is picked for you. Type the amount on Casberi's own keys, or tap 25%, 50% or Max. When it's ready, the page reads as a receipt: hold the act, Hold to send or Hold to swap, and Face ID signs.
 
-#### Pay someone
+Each one has a page of its own, with its steps, its fees and what others see:
 
-- Send money. Pick what it's from, who it's to and the amount; a token comes with its network. To takes a name, an ENS name or a pasted address, and lists your own places first, then payment apps, the wallets you follow, who you paid last and your contacts. Pick a private card in From to pay privately. An address or a name can carry its network, as alice.eth@base or alice.eth:base: Send takes that network and pays publicly on it. An address that looks like one you know shows both in full, with the differing characters marked. Add another puts a second send or swap in the same transaction.
-- Pay anyone, with a link. No address needed: pick Anyone, with a link in To. Your private ETH or USDC, $5 at least, waits behind a link you copy, share or print. They claim it on casberi.app, with no app. Until they do, it stands under Private on Home with Take it back. Anyone who has the link can claim it, so send it only to them.
-- Pay a Venmo or Cash App. Type a handle, or pick the app in To: Cash App, PayPal, Revolut, Venmo, Wise or Zelle. You send USDC on Base and they get dollars in that app. Peer, the service it goes through, finds a buyer who pays them, so it can take from under an hour to a day; the receipt says which. Your month's page shows it waiting, then paid, and Cancel send takes it back until a buyer pays. If Cash App can't find a name, its owner needs Web Profile on in Cash App's privacy settings.
-- Pay a name. Type a zk.money tag in To and Send sets the payment up. Any token on Ethereum is swapped into USDC in the same transaction; from another network, Across carries the dollar there. Each payment goes to a fresh address. From your private balance, a tag is paid in USDC. Save a tag and it's a contact with Pay. A .wei name that published a Tacit address can be paid there, privately.
-- Pay a contact. A contact with a wallet has Send on their page in Contacts, with their name filled in.
-
-#### Get money in
-
-- Receive. Press it on Home and the cards turn into where each can be paid, with Copy. Every card says who can pay it, what it takes and how soon it's ready. Your public account takes any token on Base, Ethereum and Robinhood. For the private ones, see Private money.
-- Buy. Buy is tokens or gift cards. Tokens are paid by card on Stripe's own page, never by Casberi, and arrive in your account. A gift card comes from Bitrefill, paid from your account, and its code shows once it's bought.
-
-#### Change what you hold
-
-- Swap. Your phone asks Uniswap and Aerodrome directly for the best price and writes the swap itself, with no aggregator in between. The receipt names the exchange and its pool fee, which is in the price.
-- Swap later. When sets a price; the order waits on CoW Swap and fills when the price is reached.
-- Swap to another network. Pick a token on another network as what you get, and Across carries it: ETH arrives as ETH, USDC as USDC. Your month's page shows it arriving.
-- Clear out dust. Sweep small tokens, the first row of Swap's From, swaps every token worth under $1, or $5, on one network for ETH, in one transaction. A token it won't touch stays listed with the reason — most dust is sent by strangers.
-
-#### Spend it, or put it to work
-
-- Earn. What's earning, then each place as a card with its rate. Deposit puts money to work and Withdraw takes it back. In public, Aave takes USDC and ETH, and Olla stakes AZTEC, which takes about a day to give back. In private, Privacy Pools earns on Aave and a connected Tacit account adds its own pools. A rate moves, and a pool can fall if its token does. What it all made is Earned, on Home.
-- Round up. Every buy, send and swap rounds up to the next $1 or $5, your pick. The change is set aside on Aave on Base, where it earns, and at about $10 it moves into your private balance, right after the payment that reached it. How it's going is Rounded up, on Home.
-
-#### Keep it private
-
-- Make private. Press Receive on Home and Make private stands under the keys; a public token's page has it too. Pick a token, and Casberi lists the places it can go with what each hides, when it's ready, what it costs and what it earns. See Private money.
-
-#### Before you approve
-
-- The fee. When it's ready, the receipt's Fee says the most it can be.
-- Pay the fee without ETH. On Base, a send short of ETH for its fee pays it from your USDC, up to $5 at a time. Face ID asks once to allow that, then once for the send.
-- What you sign. The receipt says whether this exact move was run on the network first and lands as written. Details holds what it was checked against and the transaction itself, which is what Face ID signs.
-- A warning. It stands on the receipt: the move would fail, the address is sanctioned or reported, it looks like an address you've paid, it's a new contract, the price is far under the market, or it's your first send there. Read it before you hold.
-- Over what you have. The amount turns amber and says how much more you need.
-- Your co-signer. When you require it, every send and swap needs it too.
-- After you sign. The page closes and a small card shows each step, then where it landed. Make private stays open instead, until the place counts your money as private. If a move fails, it says why, whether any money moved, and offers Try again.
+- Buy: tokens with a card, or a gift card from your account.
+- Earn: Aave, Olla, Privacy Pools and Tacit, and Round-ups.
+- Receive: which address to give out, and when the money is ready.
+- Send: recipients, claim links, payment apps and private sends.
+- Swap: now or at a price, across networks, or privately.
+- Make private: the five places, side by side.
 
 ### Private money
 
@@ -282,6 +252,640 @@ A row at the foot of Home's list. It asks what you want to change, and each answ
 - A subscription is missing — Casberi counts a charge once it has repeated at the same price, about a month apart. Connect the card or Apple Wallet it's paid from, or add it yourself with Track a subscription.
 
 
+## Move, page by page
+
+### Buy
+
+Buy gets you tokens with a card, or a gift card paid from your account.
+
+|  | Tokens | Gift card |
+| --- | --- | --- |
+| Seller | Stripe | Bitrefill |
+| Paid with | Card, on Stripe's page | USDC on Base, from your public account |
+| You get | ETH or USDC on Ethereum | A code, shown on its receipt |
+| Casberi's fee | None | None |
+| Through Tor | No | No |
+
+#### Buy tokens
+
+1. Press Buy on Home and pick ETH or USDC.
+2. Type the amount in dollars.
+3. Casberi copies your public address and opens Stripe's page.
+4. On Stripe's page, sign in, paste the address and pay. Stripe keeps the address after the first time.
+5. The tokens arrive in your public account on Ethereum.
+
+|  |  |
+| --- | --- |
+| Networks | Ethereum only. No card seller is available on Base or Robinhood Chain |
+| Stripe handles | Sign-in, the identity check, the card and its own fee |
+| Casberi sends | The token, the network and the amount, in the page's link. Never your address or your card |
+| If it goes wrong | The purchase is between you and Stripe. Check the address on Stripe's page before you pay |
+
+#### Buy a gift card
+
+1. Pick a category, a merchant and a value.
+2. Read the receipt: the price can be higher than the card's value.
+3. Hold Hold to buy. Face ID signs the payment.
+4. Open the receipt for the code.
+
+|  |  |
+| --- | --- |
+| Sells | Gift cards and phone top-ups, by country. No eSIMs |
+| Sign-in | Your account signs in to Bitrefill with Face ID. It lasts two hours. There is no Bitrefill account to make |
+| Price | Locked for about 30 minutes once the invoice is made |
+| What is signed | A USDC authorization for the exact price, to Bitrefill's payment address (x402) |
+| Network fee | None from your account: Bitrefill's service submits the payment |
+| The code | Read from Bitrefill when you open it, never stored by Casberi |
+
+#### Fees
+
+| Buying | Fee | Paid to |
+| --- | --- | --- |
+| Tokens | Set by Stripe, shown on its page before you pay | Stripe |
+| Gift card | In the price, which can be higher than the card's value | Bitrefill |
+
+Casberi takes nothing, and a gift card has no network fee.
+
+#### What others see
+
+| Buying | The seller | Anyone |
+| --- | --- | --- |
+| Tokens | Stripe: who you are, your card and your public address | ETH or USDC arriving at your public address |
+| Gift card | Bitrefill: your public address and the card you bought | USDC paid to Bitrefill from your public address |
+
+#### Errors
+
+Each of these stops before anything is signed.
+
+|  |  |
+| --- | --- |
+| Price changed | Bitrefill's invoice is higher than the price shown |
+| Payment address changed | Bitrefill asked to be paid at an address Casberi doesn't know |
+| Different amount | The payment asked for isn't the invoice's price |
+| Not enough USDC on Base | Gift cards take USDC on Base only |
+
+After payment, Not delivered means Bitrefill reported that the order failed.
+
+### Earn
+
+Earn deposits tokens where they make interest or rewards, and takes them back.
+
+| Place | Type | Tokens | Networks | Withdrawal |
+| --- | --- | --- | --- | --- |
+| Aave | Public | USDC, ETH | Base, Ethereum | In the same transaction |
+| Olla | Public | AZTEC | Ethereum | About a day, then a claim |
+| Privacy Pools | Private | ETH, USDC, USDT | Ethereum | By sending it |
+| Tacit | Private | TAC, ETH, wstETH and pairs | Tacit's own | Depends on the pool |
+
+#### Steps
+
+1. Press Earn on Home. What is earning stands first, then each place with its rate.
+2. Press Deposit or Withdraw and pick a place.
+3. Pick the token and type the amount.
+4. Hold, then Face ID signs. Your co-signer signs too, if you require it.
+
+Rates are read live and can change at any time. Earned, on Home, says what your money made this month.
+
+#### Aave
+
+|  |  |
+| --- | --- |
+| How it earns | Borrowers pay interest on what you deposit |
+| What is signed | An approval for the exact amount, then the deposit. ETH is wrapped first and unwrapped on the way back |
+| You hold | Aave's token, which grows as interest is added |
+| Risk | Aave's contracts, and a wait if too much of the pool is lent out |
+
+#### Olla
+
+|  |  |
+| --- | --- |
+| How it earns | Stakes AZTEC and pays Aztec's staking rewards |
+| You hold | stAZTEC, which is worth more AZTEC over time |
+| Fee | 10% of rewards, taken by Olla. Its governance can raise it to 50% |
+| Withdrawal | A request, which Olla fills about once a day, then a claim. Each is a transaction |
+| Minimum withdrawal | 100 stAZTEC |
+| Risk | Olla's contracts can be changed by its governance after two days, and its live staking contract has a change its audit doesn't cover |
+
+#### Private places
+
+| Place | You put in | Earns from | Can fall |
+| --- | --- | --- | --- |
+| Privacy Pools | Nothing extra: what you hold there earns | Aave, through 0xBow | No |
+| Tacit farms | TAC and another token. One paired with ETH takes ETH from your public account | TAC, paid by the farm | Yes |
+| Tide Pool | ETH, for TAC and ETH or SPX and ETH. Withdraw pays ETH | Trading fees | Yes |
+| Starfish | wstETH, or another token held there | Lido's rate for wstETH, a variable amount for others | With the token |
+
+Get into Privacy Pools with Make private. Tacit needs a co-signer and an open Tacit account.
+
+Railgun and Aztec earn nothing.
+
+#### Fees
+
+| Place | Fee | Paid to |
+| --- | --- | --- |
+| Aave | Network fee, each way | The network |
+| Olla | 10% of rewards, and the network fee for each step | Olla, the network |
+| Privacy Pools | A share of the interest, read live | 0xBow |
+| Tacit | Shown before you hold | Tacit's relay |
+| Round-ups | Across's fee to go private, refused above 10% | Across |
+
+Casberi takes nothing.
+
+#### What others see
+
+| Place | Your account | Amount |
+| --- | --- | --- |
+| Aave, Olla | Public | Public |
+| Privacy Pools | Public going in, hidden after | Public going in |
+| Tacit, paid with ETH | Public going in | Public going in |
+| Round-ups | Public until they move to Privacy Pools | Public until then |
+
+#### Round-ups
+
+Every buy, send and swap rounds up, and the change is set aside to earn.
+
+|  |  |
+| --- | --- |
+| Default | On, to the next $1. Change it to $5 or turn it off under Rounded up on Home |
+| Set aside | As USDC in Aave on Base, in the same transaction as the payment |
+| From other networks | Change from Ethereum or Robinhood Chain crosses to Base through Across once it reaches $0.51. Until then it is owed to the next payment |
+| Goes private | At $10, or Privacy Pools' minimum if that is higher, it moves into Privacy Pools and keeps earning |
+| Fee limit | The move is refused if Across's fee is over 10% |
+| If a step fails | The payment still goes. The change waits for the next one |
+
+### Make private
+
+Make private moves tokens from your public account into a private one.
+
+| Place | Takes | Hides | Ready | Cost | Earns |
+| --- | --- | --- | --- | --- | --- |
+| Aztec | ETH, USDC | Both | 5 to 15 minutes | 0.5% | Nothing |
+| Privacy Pools | ETH, USDC, USDT | Sender | 15 minutes to a few hours | Read live | Aave's rate, less a fee |
+| Railgun | Any Ethereum token | Both | About an hour | 0.25% | Nothing |
+| Starfish (Tacit) | ETH, TAC, dollars | Both | About 5 minutes | Shown before you hold | Variable |
+| Tacit | TAC, ETH | Sender | TAC: a minute. ETH: a few | TAC: shown before you hold. ETH: network fee | TAC: a share of fees. ETH: nothing |
+
+Both means sender and receiver, when both use the same place. Paying an ordinary address always shows who was paid. Every cost is on top of the network fee.
+
+#### Steps
+
+1. Press Receive on Home, then Make private. A public token's page has it too.
+2. Pick a token. Casberi lists the places it can go.
+3. Compare Hides, Ready, Cost and Earns, and pick one.
+4. Type the amount and hold Hold to make private. Face ID signs.
+5. The card says how long is left. Your balance changes when the place counts the money as private.
+
+#### Fees
+
+| Place | Fee to move in | Paid to |
+| --- | --- | --- |
+| Aztec | 0.5% | Shield |
+| Privacy Pools | Vetting fee, read live | 0xBow |
+| Railgun | 0.25% | Railgun |
+| Starfish | Flat, shown before you hold | Tacit |
+| Tacit, TAC | Shown before you hold | Tacit |
+| Tacit, ETH | None | — |
+| From Base or Robinhood | Across's fee, from the amount | Across |
+
+The network fee is on top. Casberi takes nothing.
+
+#### Limits
+
+|  |  |
+| --- | --- |
+| Privacy Pools | Minimum about $10. 0xBow must approve the deposit |
+| Railgun | No minimum. Fees there are paid in WETH or USDC, so if it holds neither, about $10 of ETH goes in with a different token |
+| Aztec | This device signs up to $100 a day. Past that, your co-signer signs and needs a Human Passport score of 20. The first move brings about 30 AZTEC of gas with it |
+| Tacit and Starfish | Need a co-signer and a Tacit account. Starfish can be full; Casberi offers to tell you when there is room |
+| Dollars in Starfish | USDC, USDT, USDS, USDe and BOLD go in as DAI, swapped in the same transaction |
+
+#### From Base or Robinhood Chain
+
+| From | Tokens | Into |
+| --- | --- | --- |
+| Base | ETH, USDC | Privacy Pools |
+| Robinhood Chain | ETH, USDG | Privacy Pools |
+
+|  |  |
+| --- | --- |
+| How | One signature. Across carries it to Ethereum and makes the deposit there |
+| Fee | Across's, taken from the amount and shown before you hold |
+| First time | A new account's first move must start on Ethereum |
+| If it can't land | Across refunds it on the network it left |
+| Other tokens | Swap to Ethereum first. The receipt then offers Make private |
+
+#### What others see
+
+| Place | Moving in | Paying the same place | Paying an Ethereum address |
+| --- | --- | --- | --- |
+| Aztec | Public | Sender and recipient hidden | Sender hidden, if you hold private ETH for gas |
+| Privacy Pools | Public | — | Sender hidden |
+| Railgun | Public | Sender and recipient hidden | Sender hidden |
+| Starfish (Tacit) | Public | Sender and recipient hidden | Sender hidden |
+| Tacit | Public | Sender hidden | Sender hidden |
+
+Moving in shows the amount, your public account and the place. Taking out the same amount, or taking it out soon after, can give you away. Tacit's servers can read the TAC on its first chain.
+
+#### Taking it back
+
+| Where it is | When | What to press |
+| --- | --- | --- |
+| Privacy Pools | 0xBow refused it, or it has waited over a week | Take it back |
+| Railgun | Until Railgun lists the deposit as private | Take it back |
+| Starfish | It was refused, or left for a week | Get it back, under Needs you |
+| Any, once private | Any time | Send, to your public account |
+
+Money sent back is public again: the amount and your account.
+
+### Receive
+
+Receive shows where each of your accounts can be paid. Press it on Home and the cards turn into addresses, each with Copy.
+
+| Account | Paid from | Takes | Ready |
+| --- | --- | --- | --- |
+| Public account | Any wallet or exchange | Any token on Base, Ethereum and Robinhood Chain | In seconds |
+| Privacy Pools | Any wallet or exchange | ETH and USDC on Ethereum and Base; ETH and USDG on Robinhood Chain | 15 minutes to a few hours |
+| Railgun | Railgun only | Ethereum tokens | Not measured |
+| Aztec | Aztec only | USDC, WETH | About 20 seconds |
+| Tacit | Tacit, or any wallet at an address made for it | ETH, TAC, DAI, wstETH | Minutes |
+
+#### Public account
+
+|  |  |
+| --- | --- |
+| Address | One address, the same on all three networks |
+| Who can see it | Anyone with the address can see what it holds and every payment |
+| Other networks | Casberi sends only on Base, Ethereum and Robinhood Chain. Don't send to this address on another network |
+
+#### Privacy Pools
+
+Each payment gets a one-time address. When money arrives, your device moves it into your private balance.
+
+|  |  |
+| --- | --- |
+| Minimum | About $10 in dollars, or about 0.005 ETH. The card shows today's |
+| From Base or Robinhood | Across carries it to Ethereum and takes its fee from the amount |
+| Approval | 0xBow checks each deposit before it can be spent |
+| Earns | On Aave, after 0xBow's fee |
+| New device | The addresses are worked out again from your key, so money sent to one is still found |
+
+##### Tokens by network
+
+| Network | Token | Gas to move it in |
+| --- | --- | --- |
+| Ethereum | ETH | From the ETH itself |
+| Ethereum | USDC | Your private ETH, or ETH sent to the same address |
+| Base | ETH | From the ETH itself |
+| Base | USDC | ETH sent to the same address |
+| Robinhood Chain | ETH | From the ETH itself |
+| Robinhood Chain | USDG | ETH sent to the same address |
+
+Any other token, or a dollar on the wrong network, isn't moved in.
+
+#### Railgun and Aztec
+
+| Account | Address | Who can pay it |
+| --- | --- | --- |
+| Railgun | Starts with 0zk | Another Railgun account |
+| Aztec | Your Aztec address. ETH is held there as WETH | Another Aztec account |
+
+A wallet or exchange can't pay either one. Receive in your public account, then use Make private.
+
+#### Tacit
+
+|  |  |
+| --- | --- |
+| Tacit ID | One tacit1… address that other Tacit accounts can pay |
+| From any wallet | Get makes an Ethereum address for one token: ETH, TAC, DAI or wstETH. Your co-signer may be asked to sign first |
+| Finishing | Hold once after it is paid. Tacit's relay takes its fee from the payment |
+| Request | Shares a link for an amount of TAC, paid on Tacit's site |
+
+#### Claim links
+
+Open a claim link on your iPhone and Casberi shows what it holds.
+
+| Claim to | Links on | The sender sees where it went |
+| --- | --- | --- |
+| Your private account | Ethereum | No |
+| Your public account | Ethereum, Base | Yes |
+
+#### Fees
+
+| Paid to | Your cost | Paid to whom |
+| --- | --- | --- |
+| Public account | None | — |
+| Privacy Pools | The network fee to move it in, and 0xBow's vetting fee, read live | The network, 0xBow |
+| Privacy Pools, from Base or Robinhood | Across's fee as well, from the amount | Across |
+| Railgun or Aztec | None | — |
+| Tacit, from any wallet | Taken from the payment when you finish | Tacit's relay |
+| Claim link | Gas, from the link | The network |
+
+Casberi takes nothing. Whoever pays you pays their own network fee.
+
+#### What others see
+
+| Paid to | Your account | Amount |
+| --- | --- | --- |
+| Public account | Public | Public |
+| Privacy Pools | Hidden: the payer sees a one-time address | Public |
+| Railgun, from Railgun | Hidden | Hidden |
+| Aztec, from Aztec | Hidden | Hidden |
+
+The person who pays you always knows the amount and the address you gave them.
+
+### Send
+
+Send moves tokens from your public account or a private account to an address, a name, a link or a payment app.
+
+|  |  |
+| --- | --- |
+| From | Public account (Safe), Privacy Pools, Railgun, Aztec, Tacit |
+| To | Address, ENS name, contact, claim link, payment app, zk.money tag |
+| Networks | Public: Base, Ethereum, Robinhood Chain. Private: see Private sends |
+| Approval | Hold to send, then Face ID. The co-signer too, if you require it |
+| Fee | Paid to the network and to any service that carries the payment. Casberi takes nothing |
+| Reversible | No, except an unclaimed link and a payment-app send no buyer has paid |
+
+#### Steps
+
+1. Press Send on Home.
+2. In From, pick an account and a token. A public token comes with its network.
+3. In To, pick or paste a recipient.
+4. Type the amount, or tap 25%, 50% or Max.
+5. Read the receipt: the amount, the recipient, the fee and any warning. Details holds the transaction itself.
+6. Hold Hold to send. Face ID signs.
+
+Add another puts a second send or swap in the same transaction, on the same network. A swap to another network, a payment-app send, and a tag paid from another token or network each go alone.
+
+#### Recipients
+
+|  |  |
+| --- | --- |
+| Address | 0x…. A public account can pay any address on its three networks |
+| ENS name | alice.eth. On a network other than Ethereum, Send uses the address the name set for that network, or its default EVM address. It never falls back to the Ethereum address: a name with neither is refused |
+| With a network | alice.eth@base, 0x…@eip155:1#checksum (ERC-7828) or alice.eth:base (ERC-7831). Send takes that network and pays publicly on it. A checksum that doesn't match is refused |
+| Private address | A Railgun 0zk address, an Aztec address or a Tacit ID, paid from the same kind of account |
+| Contact | Anyone in Contacts with a wallet. Their page has Send too |
+| .wei name | One that published a Tacit address can be paid there, from Tacit |
+| No address | A claim link or a payment app |
+
+#### Private sends
+
+Pick a private account in From. The payment is posted by someone other than your public account.
+
+| From | Tokens | Pays | People | Posted by |
+| --- | --- | --- | --- | --- |
+| Privacy Pools | ETH, USDC, USDT | Any address on Ethereum. ETH and dollars also reach Base and Robinhood, through Across | 1 | 0xBow's relayer |
+| Railgun | Any it holds | Any address on Ethereum, or a 0zk address | Up to 3, to 0zk addresses | A Railgun broadcaster, or a one-time address if none answers |
+| Aztec | ETH, USDC | Any Aztec address, or an Ethereum address through Shield | Up to 5, to Aztec addresses | Your Aztec account on Aztec; Shield to Ethereum |
+| Tacit | Any it holds | Any Tacit account, or an Ethereum address | 1 | Tacit's relay |
+
+##### Limits
+
+|  |  |
+| --- | --- |
+| Privacy Pools | A deposit must be approved by 0xBow before it can be sent. Send says how many other deposits yours hides among, and warns when an amount or its timing gives you away |
+| Railgun | A deposit can be sent about an hour after it goes in. A broadcaster takes its fee in WETH or USDC, so Railgun must hold one of them to use one |
+| Aztec | To an Ethereum address: this device signs up to $100 a day. Past that, your co-signer signs and needs a Human Passport score of 20. Finish appears under Needs you about an hour later |
+
+#### Claim links
+
+Pick Anyone, with a link in To. The money goes from your private balance to a one-time address whose key is only in the link.
+
+|  |  |
+| --- | --- |
+| Tokens | ETH, USDC |
+| Networks | Ethereum, Base |
+| Minimum | $5 |
+| Format | https://casberi.app/claim#v1.<eth|base>.<key>. A browser never sends the part after # to a server |
+| Claim gas | Paid from the link. A USDC link carries ETH beside it for this, and the receipt shows the total |
+| Claiming | On casberi.app, to an address or an ENS name, with no app. Or in Casberi |
+| Expiry | None. After a week, its row under Private on Home turns amber |
+| Cancelling | Take it back returns the money, less gas, to your public account until it is claimed |
+| Security | Anyone who has the link can claim it |
+
+#### Payment apps
+
+You send USDC and the recipient gets dollars in their app. Peer holds the USDC until a buyer has paid them.
+
+|  |  |
+| --- | --- |
+| From | USDC on Base, in your public account |
+| Time | Depends on the app, from under an hour to about a day. The receipt shows Peer's usual time for that app |
+| What is signed | Two calls in one transaction: an approval for the exact amount, and the deposit to Peer's contract. Anything else is refused |
+| Cancelling | Cancel send returns what no buyer has taken |
+| Cash App | The recipient needs Web Profile on in Cash App's privacy settings, or their name can't be found |
+
+##### What to type
+
+| App | The recipient's |
+| --- | --- |
+| Cash App | $name |
+| PayPal | paypal.me/name |
+| Revolut | @name |
+| Venmo | @name |
+| Wise | @name |
+| Zelle | An email or US phone number |
+
+#### zk.money tags
+
+|  |  |
+| --- | --- |
+| Takes | DAI, USDC or USDT on Ethereum. Another token is swapped into USDC in the same transaction; from another network, Across carries the dollar |
+| Privately | USDC |
+| Fee | $0.35, taken by zk.money from the amount |
+| Limit | Over $0.35 and under $5,000 a payment |
+| Address | A new one for each payment |
+
+#### Fees
+
+The receipt shows the most the fee can be before you hold.
+
+| Send | Fee | Refused above |
+| --- | --- | --- |
+| Public, Ethereum | Network fee | 0.05 ETH, or more when the network is busy, never over 0.5 ETH |
+| Public, Base or Robinhood | Network fee | 0.005 ETH |
+| Privacy Pools | 0xBow's relayer fee | — |
+| Privacy Pools to Base or Robinhood | Relayer fee, Across's fee and gas | 5% for Across |
+| Railgun | Broadcaster's fee, and 0.25% when the money leaves Railgun | 0.05 WETH or 150 USDC for the broadcaster |
+| Aztec to an Aztec address | Aztec's gas, from your private gas | — |
+| Aztec to an Ethereum address | 0.5% to Shield, Aztec's gas, and Ethereum's gas to release it | — |
+| Tacit | Tacit's fee, quoted before you hold | — |
+
+##### Paying the fee in USDC
+
+On Base and Ethereum, a public send that is short of ETH for its fee pays the fee from your USDC. The contract that fronts the fee may take up to 5 USDC before it needs permission again. On Base, giving that permission is a second Face ID. On Robinhood Chain the fee is always ETH.
+
+#### Checks before signing
+
+A public send is run against the network's current state with eth_simulateV1. If a node won't run it, the receipt does not say it was checked.
+
+| Finding | How it is found | Effect |
+| --- | --- | --- |
+| Would fail | The simulation refuses it | Can't be sent |
+| Sanctioned | OFAC's list, matched on your device | Red warning |
+| Reported as a scam | GoPlus, asked through Tor | Red warning |
+| Lookalike | It shortens to the same characters as an address you paid or named | Warning, with both addresses in full |
+| New contract | The recipient is a contract under 30 days old | Warning |
+| First send | Your own history | Note |
+
+You can send past a warning: the action then reads Hold to send anyway.
+
+#### Signing
+
+|  |  |
+| --- | --- |
+| Transaction | An ERC-4337 operation (EntryPoint v0.7) from your Safe, sent through a public bundler |
+| Key | P-256, made in this device's Secure Enclave, used after Face ID |
+| Key rotation | Each send moves the account to a new key on that network. The old key stops working |
+| Hash | Computed on your device and compared with the Safe module's own. A mismatch is not signed |
+| After signing | A small card shows each step, then where it landed. If it fails, the card says why, whether money moved, and offers Try again |
+| Co-signer | If required, it signs every send too |
+
+#### What others see
+
+| From, to | Sender | Recipient | Amount |
+| --- | --- | --- | --- |
+| Public account, any address | Public | Public | Public |
+| Privacy Pools, any address | Hidden | Public | Public |
+| Railgun, 0zk address | Hidden | Hidden | Hidden |
+| Railgun, Ethereum address | Hidden | Public | Public |
+| Aztec, Aztec address | Hidden | Hidden* | Hidden |
+| Aztec, Ethereum address | Hidden if you hold private ETH for gas, public if not | Public | Public |
+
+* A first payment to an Aztec address shows that it was paid, not by whom or how much.
+
+0xBow's relayer sees where a Privacy Pools payment goes and how much, not who asked. Shield sees the signing address and the amount.
+
+#### Errors
+
+A failed send says what happened and whether money moved.
+
+|  |  |
+| --- | --- |
+| Nothing was sent | It failed before reaching a network. Safe to try again |
+| It may have gone | It failed after being handed to a network. Check Transactions before sending again |
+| This send would fail | The simulation refused it. The token or network that refused is named |
+| Not enough USDC for the fee too | The amount leaves too little USDC to pay the fee. Send less, or add ETH |
+| Fee far above normal | The fee is over the limit in Fees. Nothing was sent. Try later |
+| One transaction sends on one network | Add another was used with a second network. Send it separately |
+| An Across transfer isn't filled | From Privacy Pools, Across refunds it on Ethereum, and Casberi moves it back into your private balance: ETH into Railgun, as WETH, and USDC into Privacy Pools |
+
+### Swap
+
+Swap trades one token for another, now or at a price you set, on one network or across two.
+
+| Type | Goes through | Networks |
+| --- | --- | --- |
+| Swap | Uniswap, Aerodrome, Sushi | Base, Ethereum, Robinhood Chain |
+| Swap later | CoW Swap | Base, Ethereum |
+| To another network | Across | Between any two of the three |
+| Private, in Railgun | Uniswap | Ethereum |
+| Private, in Privacy Pools | LI.FI | Ethereum |
+| Sweep small tokens | Same as Swap | One network at a time |
+
+#### Steps
+
+1. Press Swap on Home and pick a token in From.
+2. Pick what you get in To.
+3. Type the amount, or tap 25%, 50% or Max.
+4. Read the receipt: what leaves, what comes back, the exchange and its pool fee.
+5. Hold Hold to swap. Face ID signs.
+
+#### Price
+
+Your device asks the exchanges' own contracts for a price, takes the best and writes the swap itself. No aggregator is involved.
+
+| Network | Exchanges | Slippage limit |
+| --- | --- | --- |
+| Base | Uniswap v3 and v4, Aerodrome | 0.5% |
+| Ethereum | Uniswap v3 and v4 | 0.3% |
+| Robinhood Chain | Uniswap v3 and v4, Sushi | 0.5% |
+
+A route uses one pool, or two through ETH or the network's dollar. The swap fails rather than pay less than the quote minus the slippage limit, and it expires after 30 minutes.
+
+#### Fees
+
+| Swap | Fee | Refused above |
+| --- | --- | --- |
+| Public | Network fee. The pool's fee is in the price | 0.05 ETH on Ethereum, 0.005 ETH elsewhere |
+| Swap later | 0.02% to CoW, and the network fee to place it | Same as Public |
+| To another network | Across's fee, and the network fee | 5% for Across |
+| Railgun | 0.25% out and 0.25% back in, the pool's fee and the broadcaster's | 0.05 WETH or 150 USDC for the broadcaster |
+| Privacy Pools | 0xBow's relayer fee, and 0.25% to LI.FI | — |
+
+Casberi takes nothing. On Ethereum the limit rises when the network is busy, never over 0.5 ETH. Paying the fee in USDC works as in Send.
+
+#### Checks before signing
+
+| Finding | How it is found | Effect |
+| --- | --- | --- |
+| Pays too little | The swap is run on the network first, and must return at least its minimum | Can't be signed |
+| Far under market | Compared with DeFiLlama's price, after pool fees | Warning past 3%, refused past 10% |
+| Moves the price | Your amount's rate against a tiny amount's | Said from 1% |
+| Token not on Uniswap's list | Uniswap's token list | Warning |
+| New token | Its contract is under 30 days old | Warning |
+
+If DeFiLlama has no price for a token, the market check is skipped.
+
+#### Swap later
+
+|  |  |
+| --- | --- |
+| Set it with | When, and the price you want |
+| Expires | After a day, a week or a month. A week unless you change it |
+| Fills | All of it or none, at your price or better |
+| ETH | Wrapped when the order is placed, because CoW trades WETH |
+| What is signed | An approval for what your open orders sell, and the order itself, on chain |
+| Cancelling | A transaction, with a network fee |
+| Goes alone | Add another can't be used with an order |
+
+#### To another network
+
+| Carries | Base | Ethereum | Robinhood Chain |
+| --- | --- | --- | --- |
+| ETH | ETH | ETH | ETH |
+| Dollars | USDC | USDC | USDG |
+
+|  |  |
+| --- | --- |
+| Other tokens | Swapped into one of those before it leaves, or out of it when it lands |
+| If the last swap fails | You get the ETH or dollars instead, on the new network |
+| If no one fills it | It has a deadline of six hours at most. Past it, Across's contract refunds it on the network it left. ETH comes back as WETH |
+| Goes alone | It can't share a transaction with another send or swap |
+
+#### Private swaps
+
+| Place | From | To | Then |
+| --- | --- | --- | --- |
+| Railgun | Any token it holds | Any token Uniswap lists on Ethereum | Stays in Railgun |
+| Privacy Pools | ETH, USDC, USDT | ETH, USDC, USDT | Waits for 0xBow's approval, as a new deposit |
+| Starfish (Tacit) | ETH, DAI, wstETH | ETH, DAI, wstETH | A second hold finishes it |
+| Tacit | ETH in your public account | TAC | Held in Tacit |
+| Aztec | No swaps | — | — |
+
+#### What others see
+
+| Swap | Your account | The trade |
+| --- | --- | --- |
+| Public, or to another network | Public | Public |
+| Swap later | Public | Public, from when you place it |
+| Railgun | Hidden | Public |
+| Privacy Pools | Hidden | Public |
+
+Swaps in Tacit aren't covered here.
+
+#### Sweep small tokens
+
+Swaps every token under $1, or $5 if you pick it, for ETH in one transaction.
+
+|  |  |
+| --- | --- |
+| Limit | 10 tokens a sweep. The rest wait for the next |
+| Left alone | Tokens with no price, tokens not on Uniswap's list that you didn't buy here, and any that would return less than half their value |
+| Not signed | A sweep whose network fee is more than the ETH it returns |
+
+
 ## Every app
 
 More than 40 apps, all about money: wallets, cards, banks, exchanges, what you earn and what keeps your money safe, counting the protocols the wallet reads and moves through. The full list, each with one line, is on https://casberi.app/docs.html#every-app.
@@ -297,7 +901,7 @@ More than 40 apps, all about money: wallets, cards, banks, exchanges, what you e
 - Can it act without asking? — No. Typed text never saves silently, and any write that leaves the app waits for a tap. Following an account is read-only — it can never trade or move funds. Your account moves money only when you hold to approve and Face ID signs; if you require your co-signer, it approves every send and swap too, and a round-up moves only with a payment you approved. A Safe signature leaves only when you tap Sign and pass Face ID, and can never execute a transaction on its own.
 - What if I lose my phone? — Your account's recovery key is in your iCloud Keychain, so the account opens on a new device signed in to the same Apple account. If you require your co-signer, getting it back needs it too: its wallet shows a code to approve, and Casberi shows the same code to match. Your things come back only if you turned iCloud sync on; apps you connected can be connected again.
 - What does a swap cost? — The network's fee, and the exchange pool's fee, which is in the price. A swap to another network adds Across's fee, and a private swap inside Railgun pays Railgun 0.5% and its broadcaster. A private swap in Privacy Pools pays its relayer. Casberi takes nothing. The receipt shows each before Face ID.
-- Is it audited? — Casberi's own code has not been independently audited. It deploys no contract of its own: your account is built from Safe's audited contracts, and swaps call Uniswap, Aerodrome and Across contracts directly. Every move is run on the network before Face ID, and the source is public under the GPLv3.
+- Is it audited? — Casberi's own code has not been independently audited. It deploys no contract of its own: your account is built from Safe's audited contracts, and swaps call Uniswap, Aerodrome, Sushi and Across contracts directly. Every move is run on the network before Face ID, and the source is public under the GPLv3.
 - How do round-ups work? — They're on from the start: every buy, send and swap rounds up to the next $1, or $5 if you pick it. Turn them off under Rounded up, on Home. The change is set aside on Aave on Base, where it earns in the open. At about $10 it moves into your private balance in Privacy Pools, right after the payment that reached it, and keeps earning: one Face ID for both. The first time, Needs you asks for one more. What it saved is under Rounded up, and stays out of your spending total.
 - How does my private balance work? — It's money only you can see, on Ethereum, in 0xBow's Privacy Pools or Railgun. For ETH, USDC and USDT you pick: Privacy Pools reviews each deposit before it can be spent, and your balance earns interest on Aave; Railgun is private in about an hour and earns nothing. Any other token goes into Railgun. To move money in, press Receive, then Make private; Privacy Pools takes $10 at least, Railgun any amount. To pay from it, pick Privacy Pools or Railgun in Send's From: a relayer or a Railgun broadcaster posts the payment for a fee shown before Face ID, so it doesn't come from your account's address. Send it to your public account at any time to take it back. Your account owns it; Casberi never does.
 - How does my private account on Aztec work? — It's an account of its own on Aztec, where your balance and payments are private. It's made the first time you use it, from a key in your iCloud Keychain, and every transaction is proved on your iPhone. Make private, or Send with Aztec in To, moves USDC or ETH in through Shield, any amount you type. Up to $100 a day, this iPhone signs it; past that, your co-signer signs, with a Human Passport score of 20. The first time, a little of it becomes gas. To pay from it, pick Aztec in Send's From: privately to any Aztec account, or out to any Ethereum address. Casberi doesn't connect to Aztec apps. If you connected one before, what you let it do is in Risks, with Revoke.
@@ -315,7 +919,7 @@ The source is public under the GPLv3. Every claim on this page has a file behind
 - Your keys stay yours. Where each key lives, what it can sign, and what unlocks it. Architecture and threat model (https://github.com/alexanderchopan/casberi/blob/main/docs/architecture.md).
 - Check it yourself. One command per claim, with the output to expect. Verify it yourself (https://github.com/alexanderchopan/casberi/blob/main/docs/verify-it-yourself.md).
 - What it runs on. Every dependency, with its version, source and licence. Dependencies (https://github.com/alexanderchopan/casberi/blob/main/docs/dependencies.md).
-- Your transaction flow. Casberi takes no fee and sells no transaction flow. A send or swap from your account goes to a public ERC-4337 bundler, with no key or account; a swap is priced straight from Uniswap or Aerodrome; a swap later is a CoW Swap order tagged Casberi, with no partner fee; a swap to another network goes through Across's relayers. A private transaction is posted by 0xBow's relayer, a Railgun broadcaster or Tacit's relay. Each is in the hosts list (https://github.com/alexanderchopan/casberi/blob/main/docs/hosts.md).
+- Your transaction flow. Casberi takes no fee and sells no transaction flow. A send or swap from your account goes to a public ERC-4337 bundler, with no key or account; a swap is priced straight from Uniswap, Aerodrome or Sushi; a swap later is a CoW Swap order tagged Casberi, with no partner fee; a swap to another network goes through Across's relayers. A private transaction is posted by 0xBow's relayer, a Railgun broadcaster or Tacit's relay. Each is in the hosts list (https://github.com/alexanderchopan/casberi/blob/main/docs/hosts.md).
 - How it ships. Casberi is built in the open: every change lands on the public repository. Before every build, one script (https://github.com/alexanderchopan/casberi/blob/main/scripts/verify.sh) builds the app, runs its tests, audits and self-tests, and walks every screen; a build that fails it does not ship. Each build goes to TestFlight testers before Apple reviews it for the App Store, and every build (https://github.com/alexanderchopan/casberi/blob/main/docs/builds.md) is listed.
 - Not audited yet. Casberi's own code has had no independent audit. The threat model says what to read first.
 - Found a problem? Report it privately. Security policy (https://github.com/alexanderchopan/casberi/blob/main/SECURITY.md).

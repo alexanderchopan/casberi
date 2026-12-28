@@ -16,6 +16,8 @@ WHAT THIS CHECKS
   3. The page's "Last updated" line and the text file's agree, version included.
   4. No retired word stands on the website (`RETIRED`, each with the ruling
      that retired it), in any page or text file.
+  5. The Move pages (`website/move/`) are in the text file too, tables and all,
+     and the docs page links every one of them.
 
 WHAT IT DOES NOT CHECK: that the docs are TRUE. Only a person reading the
 rulings can say that. It keeps the copies from drifting and the dead words off.
@@ -168,13 +170,44 @@ def built_of(page):
     return "\n\n" + "\n".join(out) + "\n"
 
 
-def text_for(page, old_text):
+MOVE_TOKEN = re.compile(
+    r"<h1>(?P<h1>.*?)</h1>|<h2[^>]*>(?P<h2>.*?)</h2>|<h3[^>]*>(?P<h3>.*?)</h3>|<ol>(?P<ol>.*?)</ol>"
+    r"|<table(?P<table>.*?)</table>|<p(?P<cls>[^>]*)>(?P<p>.*?)</p>", re.S)
+
+
+def move_text(page):
+    """One Move page as Markdown. The path above it and its source links stay on the page."""
+    out = []
+    for m in MOVE_TOKEN.finditer(page[page.index("<main"):page.index("</main>")]):
+        g = m.groupdict()
+        if g["h1"] is not None:
+            out.append("### " + plain(g["h1"]) + "\n")
+        elif g["h2"] is not None:
+            out.append("#### " + plain(g["h2"]) + "\n")
+        elif g["h3"] is not None:
+            out.append("##### " + plain(g["h3"]) + "\n")
+        elif g["ol"] is not None:
+            out += [f"{i}. " + plain(li) for i, li in enumerate(re.findall(r"<li>(.*?)</li>", g["ol"], re.S), 1)] + [""]
+        elif g["table"] is not None:
+            rows = [[plain(c) for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", tr, re.S)]
+                    for tr in re.findall(r"<tr>(.*?)</tr>", g["table"], re.S)]
+            if "<thead" not in g["table"]:
+                rows.insert(0, [""] * len(rows[0]))
+            rows.insert(1, ["---"] * len(rows[0]))
+            out += ["| " + " | ".join(r) + " |" for r in rows] + [""]
+        elif not re.search(r"class=\"(crumb|src)\"", g["cls"]):
+            out.append(plain(g["p"]) + "\n")
+    return "\n".join(out).strip()
+
+
+def text_for(page, old_text, moves=()):
     """The whole text file: its own header and app list, the page's words between."""
     head = old_text[:old_text.index("## What Casberi does")]
     head = re.sub(r"Last updated: .*", "Last updated: " + (updated_of(page) or ""), head)
     every = old_text[old_text.index("## Every app"):old_text.index("## Questions, answered")]
     faq = "\n".join(f"- {a} — {b}" for a, b in faq_of(page))
-    return head + body_of(page) + "\n\n\n" + every + "## Questions, answered\n\n" + faq + "\n" + built_of(page)
+    move = "## Move, page by page\n\n" + "\n\n".join(move_text(b) for _, b in moves) + "\n\n\n" if moves else ""
+    return head + body_of(page) + "\n\n\n" + move + every + "## Questions, answered\n\n" + faq + "\n" + built_of(page)
 
 
 LD = re.compile(r"(<script type=\"application/ld\+json\">\n\{\"@context\":\"https://schema.org\",\"@type\":\"FAQPage\",\"mainEntity\":\[\n)(.*?)(\n\]\}\n</script>)", re.S)
@@ -198,11 +231,11 @@ def retired_in(name, text):
     return hits
 
 
-def problems(page, text, others=()):
-    """Every way the copies disagree. `others` is (name, text) for the rest of the site."""
+def problems(page, text, others=(), moves=()):
+    """Every way the copies disagree. `others` is (name, text) for the rest of the site, `moves` for the Move pages."""
     out = []
-    if text != text_for(page, text):
-        want, have = text_for(page, text).split("\n"), text.split("\n")
+    if text != text_for(page, text, moves):
+        want, have = text_for(page, text, moves).split("\n"), text.split("\n")
         first = next((i for i, (a, b) in enumerate(zip(want, have)) if a != b), min(len(want), len(have)))
         out.append(f"llms-full.txt is not what docs.html says (first difference at line {first + 1}) — run scripts/website-docs-audit.py --write")
     m = LD.search(page)
@@ -214,8 +247,9 @@ def problems(page, text, others=()):
         out.append("docs.html has no \"Last updated\" line")
     elif f"Last updated: {updated_of(page)}" not in text:
         out.append("docs.html and llms-full.txt disagree on \"Last updated\"")
-    for name, body in (("docs.html", page), ("llms-full.txt", text), *others):
+    for name, body in (("docs.html", page), ("llms-full.txt", text), *others, *moves):
         out += retired_in(name, body)
+    out += [f"docs.html does not link {name}" for name, _ in moves if f'href="{name}"' not in page]
     return out
 
 
@@ -227,6 +261,10 @@ def version():
 def site():
     return [(p.name, p.read_text(encoding="utf-8")) for p in sorted(WEB.glob("*.html")) + sorted(WEB.glob("*.txt"))
             if p.name not in ("docs.html", "llms-full.txt")]
+
+
+def move_pages():
+    return [(f"move/{p.name}", p.read_text(encoding="utf-8")) for p in sorted((WEB / "move").glob("*.html"))]
 
 
 def self_test():
@@ -300,6 +338,16 @@ ROWS
     for fine in ("Coinbase", "library of Alexandria in lowercase", "threats in lowercase", "Risks", "Apps"):
         expect(f"\"{fine}\" passes", retired_in("x", f"<p>{fine}</p>") == [])
     expect("an inlined icon's long line is not read as prose", retired_in("x", "Library " + "A" * 7000) == [])
+    move = ("move/send.html", '<main><p class="crumb">Docs / Send</p><h1>Send</h1><p class="lead">It pays.</p><h2 id="fees">Fees</h2>'
+            '<table class="wide"><thead><tr><th>Send</th><th>Fee</th></tr></thead><tbody><tr><th>Public</th><td>Network fee</td></tr></tbody></table>'
+            '<p class="src">Source: x</p></main>')
+    linked = page.replace("<h4>Pay someone</h4>", '<h4>Pay someone</h4><p><a href="move/send.html">Send</a></p>')
+    full = text_for(linked, seed, [move])
+    expect("a Move page and the text made from it agree", problems(linked, full, moves=[move]) == [])
+    expect("a Move page's table is a table in the text", "| Send | Fee |\n| --- | --- |\n| Public | Network fee |" in full and "Source: x" not in full)
+    expect("a fee changed on a Move page only is caught", any("not what docs.html says" in p for p in problems(linked, full, moves=[(move[0], move[1].replace("Network fee", "Nothing"))])))
+    expect("a Move page the docs do not link is caught", any("does not link move/send.html" in p for p in problems(page, text_for(page, seed, [move]), moves=[move])))
+    expect("a retired word on a Move page is caught", any(p.startswith("move/send.html") for p in problems(linked, full, moves=[(move[0], move[1] + "coins")])))
     print("website-docs-audit self-test:", "passed" if ok else "FAILED")
     return 0 if ok else 1
 
@@ -318,14 +366,14 @@ def main():
         if m:
             page = page[:m.start(2)] + ld_for(page) + page[m.end(2):]
         docs.write_text(page, encoding="utf-8")
-        full.write_text(text_for(page, text), encoding="utf-8")
+        full.write_text(text_for(page, text, move_pages()), encoding="utf-8")
         text = full.read_text(encoding="utf-8")
-    found = problems(page, text, others=site())
+    found = problems(page, text, others=site(), moves=move_pages())
     for p in found:
         print("✗", p)
     if found:
         return 1
-    print(f"✓ website docs: llms-full.txt and the FAQ's structured data are what docs.html says; no retired word on {len(site()) + 2} files")
+    print(f"✓ website docs: llms-full.txt and the FAQ's structured data are what docs.html says; no retired word on {len(site()) + len(move_pages()) + 2} files")
     return 0
 
 
