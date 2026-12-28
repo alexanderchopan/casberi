@@ -247,6 +247,6 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-moveStampSample <word>` — press a stamp ("Sent") on any private or Earn slip on the demo, since those moves need real money to end (`MoveReceiptDeck`).
 - `-awayReceiptSample send|swap|private|long` — a move behind its sheet with nothing sent, landing ~10s after mount, so its slip prints, stamps and tears; `long` lands a line long enough to wrap (`MoveSlip`, `MoveStepCapsule`; NSLogs `awayReceipt:`)
 
-Deep links: `casberi://home`, `casberi://feed`, `casberi://feed/type/<Tag>` (internal, no UI produces it), `casberi://account`, `casberi://settings`, `casberi://note` (a new note), `casberi://room/<category | Your notes>` (the Category widget's door), `casberi://thing/<id>`, `casberi://person/<Bluesky|X>/<handle>`.
+Deep links: `casberi://home`, `casberi://feed`, `casberi://feed/type/<Tag>` (internal, no UI produces it), `casberi://account`, `casberi://settings`, `casberi://note` (a new note), `casberi://transactions` (its widget's door), `casberi://room/<category | Your notes>` (the Category widget's door), `casberi://thing/<id>`, `casberi://person/<Bluesky|X>/<handle>`.
 
-- **Four widgets, each a small tile: Notes, Wallet, Feed, Watchlist (`-widgetProbe YES`; `-widgetDemo YES` lets the demo fill them)** → docs/hooks/system.md
+- **Four widgets, each a small tile: Notes, Wallet, Transactions, Watchlist (`-widgetProbe YES`; `-widgetDemo YES` lets the demo fill them)** → docs/hooks/system.md

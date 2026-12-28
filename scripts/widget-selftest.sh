@@ -6,11 +6,11 @@
 #   Casberi/Shared/WidgetPayload.swift
 #     — WidgetPayload.write/read   (the publish round trip, and the reload budget)
 #     — WidgetWalletHome           (Home's figures; withheld under Hide balances)
-#     — WidgetFeedTile.rows        (each app's newest thing today, and the rest)
+#     — WidgetFeedTile.rows        (today's newest transactions, and the rest)
 #     — WidgetWatchlist.change     (a move that rounds to zero has no sign)
 #     — WidgetRunway.positions     (the dated rail's window always contains now)
 #
-# Four small tiles: Notes, Wallet (Home's figures), Feed
+# Four small tiles: Notes, Wallet (Home's figures), Transactions
 # (Home's Activity rows) and Watchlist. The Today and kept-ask tiles and their
 # payloads went with the ask (2026-10-01); the publisher clears what they left.
 #   Casberi/Shared/MoneyFormat.swift
@@ -119,7 +119,7 @@ grep -q 'kind: WidgetWallet.kind' "$TMP/walletw.nc" \
 # whole feature is dead in one configuration if it lands in only one — and the
 # configuration people actually ship is the `#else` half, which no simulator
 # run and no probe here would ever exercise.
-[[ "$(grep -c 'WidgetPublish.publishAll(things:' "$TMP/root.nc")" -ge 2 ]] \
+[[ "$(grep -c 'WidgetPublish.publishAll(context:' "$TMP/root.nc")" -ge 2 ]] \
   || { print -u2 "✗ WidgetPublish.publishAll is not called on both branches of RootShell's DEBUG fork —"; \
        print -u2 "  every tile would be stale in whichever configuration is missing it."; exit 1; }
 
@@ -174,7 +174,7 @@ for w in NotesWidget WalletWidget FeedWidget WatchlistWidget ComposeControl Note
 done
 # Three widgets, each a small tile. The Category widget went with it.
 grep -q "        CategoryWidget()" "$TMP/bundle.nc" \
-  && { print -u2 "✗ CategoryWidget is back in the bundle — it was replaced with Notes and Feed"; exit 1; }
+  && { print -u2 "✗ CategoryWidget is back in the bundle — it was replaced with Notes and the day's tile"; exit 1; }
 for wf in WalletWidget NotesWidget FeedWidget WatchlistWidget; do
   f="Casberi/CasberiWidgets/$wf.swift"
   [[ -f "$f" ]] || { print -u2 "missing $f"; exit 1; }
@@ -185,7 +185,7 @@ done
 grep -q 'kind: WidgetNotes.kind' "$TMP/NotesWidget.nc" \
   || { print -u2 "✗ the Notes widget no longer uses WidgetNotes.kind"; exit 1; }
 grep -q 'kind: WidgetFeedTile.kind' "$TMP/FeedWidget.nc" \
-  || { print -u2 "✗ the Feed widget no longer uses WidgetFeedTile.kind"; exit 1; }
+  || { print -u2 "✗ the Transactions widget no longer uses WidgetFeedTile.kind"; exit 1; }
 grep -q 'kind: WidgetWatchlist.kind' "$TMP/WatchlistWidget.nc" \
   || { print -u2 "✗ the Watchlist widget no longer uses WidgetWatchlist.kind"; exit 1; }
 # The pinned price left with Markets; the Watchlist tile came back.
@@ -193,14 +193,25 @@ grep -qE "        PriceActivity\(\)" "$TMP/bundle.nc" \
   && { print -u2 "✗ the pinned price is back in the bundle"; exit 1; }
 # A count of today is a DATE's reading: the tile draws it only on that day.
 grep -q 'feed.isCurrent(now: entry.date)' "$TMP/FeedWidget.nc" \
-  || { print -u2 "✗ the Feed widget draws its counts without asking whether they are today's"; exit 1; }
-# The Feed holds no money, so neither does its tile.
-grep -q '"Wallet", "Markets"' "$TMP/publish.nc" \
-  || { print -u2 "✗ the Feed widget's payload no longer leaves the money categories out"; exit 1; }
+  || { print -u2 "✗ the Transactions widget draws its rows without asking whether they are today's"; exit 1; }
+# Transactions is money, so Hide balances withholds the day before it is read,
+# a warned row's borrowed name never reaches the Home Screen (`homeDayFace` is
+# nil for one), and the rows are the page's own.
+grep -q 'guard !BalancePrivacy.shared.hidden else { return (.withheld(day: day), \[\]) }' "$TMP/publish.nc" \
+  || { print -u2 "✗ the Transactions tile no longer withholds the day under Hide balances"; exit 1; }
+grep -q 'let face = FeedScreen.homeDayFace(thing) else { continue }' "$TMP/publish.nc" \
+  && grep -q 'FeedScreen.walletMoves(FeedScreen.yourMoney(' "$TMP/publish.nc" \
+  || { print -u2 "✗ the Transactions tile no longer reads by the Transactions page's rules"; exit 1; }
+# Turning Hide balances on takes the money off the tile then, not at the next foreground.
+awk '/func publishHomeWidget\(/,/^    }/' "$TMP/homehead.nc" | grep -q 'publishTransactionsTile()' \
+  || { print -u2 "✗ hiding balances no longer rewrites the Transactions tile"; exit 1; }
+grep -q 'casberi://transactions' "$TMP/FeedWidget.nc" \
+  && grep -q 'case "transactions":' Casberi/Casberi/Shell/RootShell.swift \
+  || { print -u2 "✗ the Transactions tile's tap no longer opens Transactions"; exit 1; }
 # A reading past the normal cadence says when it was read.
 grep -q 'WidgetStamp.text(for: home.asOf' "$TMP/walletw.nc" \
   || { print -u2 "✗ the wallet tile no longer stamps an old reading"; exit 1; }
-for k in widget.shelves widget.shelvesAt widget.wallet widget.flow widget.feed; do
+for k in widget.shelves widget.shelvesAt widget.wallet widget.flow widget.feed widget.feedRows; do
   grep -q "\"$k\"" "$TMP/publish.nc" \
     || { print -u2 "✗ the retired payload $k is no longer cleared"; exit 1; }
 done
@@ -340,15 +351,19 @@ check(WidgetRunway.positions(for: [], now: now) == nil, "no deadlines, no rail")
 check(WidgetRunway.positions(for: [now], now: now) == nil,
       "a zero-width window has no shape to draw — the rows say it instead")
 
-// ── the Feed tile: each app's newest thing today ────────────────────
-func item(_ id: String, _ source: String, _ minutes: Double) -> WidgetFeed.Row {
-    WidgetFeed.Row(id: id, source: source, title: id, at: now.addingTimeInterval(-minutes * 60))
+// ── the Transactions tile: today's newest ───────────────────────────
+func item(_ id: String, _ name: String, _ minutes: Double) -> WidgetFeed.Row {
+    WidgetFeed.Row(id: id, mark: name, name: name, money: "+$1", into: true, at: now.addingTimeInterval(-minutes * 60))
 }
-let today = [item("a1", "Bluesky", 5), item("a2", "Bluesky", 1), item("g1", "GitHub", 3),
-             item("x1", "X", 10), item("r1", "RSS", 20), item("a3", "Bluesky", 30)]
+let today = [item("a1", "Mika", 5), item("a2", "Mika", 1), item("g1", "Cafe", 3),
+             item("x1", "Shop", 10), item("r1", "Rent", 20)]
 let cut = WidgetFeedTile.rows(today)
-eq(cut.rows.map(\.id), ["a2", "g1", "x1"], "one row per app, its NEWEST, newest first, three at most")
-eq(cut.more, 3, "the rest of today is counted, every thing not drawn")
+eq(cut.rows.map(\.id), ["a2", "g1", "a1"], "the newest first, two with one person both told, the last row left to the count")
+eq(cut.more, 2, "the rest of today is counted, every one not drawn")
+eq(WidgetFeedTile.rows(Array(today.prefix(4))).rows.count, 4, "four are drawn where that is all of them")
+eq(WidgetFeedTile.rows(Array(today.prefix(4))).more, 0, "with nothing left to count")
+check(WidgetFeed.withheld(day: now).hidden && WidgetFeed.withheld(day: now).rows.isEmpty
+      && WidgetFeed.withheld(day: now).more == 0, "Hide balances hands over nothing of the day")
 eq(WidgetFeedTile.rows([]).more, 0, "an empty day counts nothing")
 eq(WidgetFeedTile.markFile("Apple Wallet"), "apple-wallet.png", "an app's icon file is a safe name")
 
@@ -362,7 +377,7 @@ check(!feed.isCurrent(now: noon.addingTimeInterval(24 * 3600), calendar: cal),
 check(!feed.isCurrent(now: noon.addingTimeInterval(-24 * 3600), calendar: cal),
       "nor the day before")
 _ = WidgetPayload.write(feed, key: WidgetFeedTile.key, stampKey: WidgetFeedTile.stampKey, defaults: d)
-eq(WidgetFeedTile.published(defaults: d)?.rows.map(\.source) ?? [], ["Bluesky", "GitHub", "X"],
+eq(WidgetFeedTile.published(defaults: d)?.rows.map(\.name) ?? [], ["Mika", "Cafe", "Mika"],
    "the rows survive the round trip")
 
 // ── the Watchlist tile ──────────────────────────────────────────────
@@ -482,15 +497,16 @@ mutate "the runway drops its end padding — a dot at either extreme is clipped 
   WidgetPayload.swift \
   'static let pad = 0.05|||static let pad = 0.0' || mfail=1
 
-# The Feed tile: one row per app, and the rest counted.
-mutate "the Feed tile draws one app's things over and over" \
+# The Transactions tile: the newest, and the rest counted.
+mutate "the Transactions tile draws the oldest first" \
   WidgetPayload.swift \
-  'for item in items where (newest[item.source]?.at ?? .distantPast) < item.at {
-            newest[item.source] = item
-        }|||for item in items { newest[item.id] = item }' || mfail=1
-mutate "the Feed tile's count of the rest leaves out what one app held back" \
+  '$0.at > $1.at : $0.id|||$0.at < $1.at : $0.id' || mfail=1
+mutate "the Transactions tile runs a row past its foot when more came" \
   WidgetPayload.swift \
-  'return (rows, items.count - rows.count)|||return (rows, newest.count - rows.count)' || mfail=1
+  'items.count > rowCap ? rowCap - 1 : rowCap|||rowCap' || mfail=1
+mutate "the Transactions tile's count of the rest is lost" \
+  WidgetPayload.swift \
+  'return (rows, items.count - rows.count)|||return (rows, 0)' || mfail=1
 # The Watchlist tile.
 mutate "a watchlist move that rounds to zero is given a sign" \
   WidgetPayload.swift \
@@ -507,8 +523,8 @@ mutate "a figure loses its commas" \
   MoneyFormat.swift \
   'var at = digits.count - 3|||var at = 0' || mfail=1
 
-# The Feed tile's day.
-mutate "the Feed tile's counts stay current past midnight" \
+# The Transactions tile's day.
+mutate "the Transactions tile's rows stay current past midnight" \
   WidgetPayload.swift \
   'calendar.isDate(day, inSameDayAs: now)|||true' || mfail=1
 
@@ -524,4 +540,4 @@ mutate "percentLabel drops the sign on a real move" \
   'return String(format: "%@%.1f%%", pct > 0 ? "+" : "−", abs(pct))|||return String(format: "%.1f%%", abs(pct))' || mfail=1
 
 [[ $mfail -eq 0 ]] || { print -u2 "widget-selftest: a mutation SURVIVED — a check above proves nothing"; exit 1; }
-print "widget-selftest: OK — publish round trip, the freshness window, Hide balances, the Feed and Watchlist tiles, the rail and the money table all pinned."
+print "widget-selftest: OK — publish round trip, the freshness window, Hide balances, the Transactions and Watchlist tiles, the rail and the money table all pinned."

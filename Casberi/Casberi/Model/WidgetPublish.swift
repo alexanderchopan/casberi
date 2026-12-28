@@ -4,8 +4,8 @@ import WidgetKit
 import SwiftUI
 
 /// Fills the app group the widgets read from (2026-08-14): Home's
-/// balance (published by Home), your newest notes, today's Feed as
-/// Home's Activity rows and the Watchlist.
+/// balance (published by Home), your newest notes, today's transactions
+/// and the Watchlist.
 ///
 /// Everything here already existed as a reading the app computes anyway —
 /// the figures Home prints, the Watchlist's prices — and was simply never
@@ -21,14 +21,10 @@ enum WidgetPublish {
 
     /// Publishes every payload and reloads the wallet's timeline only when its
     /// bytes actually changed.
-    ///
-    /// `things` is the caller's OWN corpus slice — the newest-600 the foreground
-    /// pass already paid for. Reusing it rather than fetching again is cheaper.
-    static func publishAll(things: [Thing], context: ModelContext) {
+    static func publishAll(context: ModelContext) {
         // The demo doctrine: nothing the demo composes reaches a widget.
         guard !kept else { return }
         guard let group = UserDefaults(suiteName: SharedStore.appGroup) else { return }
-        let things = things.live
         // The Wallet tile is Home's own figures, published by Home as it
         // draws them (`home(_:)`), never re-derived here.
         watchlist(group)
@@ -37,12 +33,7 @@ enum WidgetPublish {
                                stampKey: WidgetNotes.stampKey, defaults: group) {
             WidgetCenter.shared.reloadTimelines(ofKind: WidgetNotes.kind)
         }
-        let today = feed(things: things)
-        drawMarks(for: today.rows.map(\.source))
-        if WidgetPayload.write(today, key: WidgetFeedTile.key,
-                               stampKey: WidgetFeedTile.stampKey, defaults: group) {
-            WidgetCenter.shared.reloadTimelines(ofKind: WidgetFeedTile.kind)
-        }
+        transactions(context: context)
 
         sweepRetired(group)
     }
@@ -69,6 +60,8 @@ enum WidgetPublish {
                               // Activity's rows.
                               "widget.wallet", "widget.walletAt", "widget.flow", "widget.flowAt",
                               "widget.feed", "widget.feedAt",
+                              // Each app's newest, now your transactions.
+                              "widget.feedRows", "widget.feedRowsAt",
                               // The Daily Brief quick action's and the brief
                               // control's flag, left by an older build.
                               "brief.request"]
@@ -103,29 +96,87 @@ enum WidgetPublish {
                            glyph: "note.text", rows: rows(notes, stamp: { $0.capturedAt }))
     }
 
-    /// The Feed tile's rows: each app's newest thing
-    /// today, newest first, as Home's Activity draws it, and how many more
-    /// came. Over the caller's newest-600 slice, the slice the Feed's day
-    /// reads. No money: the Wallet and Markets are
-    /// left out, so Hide balances has nothing to withhold here; a thing
-    /// with no category (a note of yours) is the Notes tile's.
-    static func feed(things: [Thing], now: Date = .now) -> WidgetFeed {
-        let calendar = Calendar.current
-        let money: Set<String> = ["Wallet", "Markets"]
+    /// The Transactions tile, written and reloaded on a change. Home asks again
+    /// when its money or Hide balances changes, not only on a foreground.
+    static func transactions(context: ModelContext) {
+        guard !kept, let group = UserDefaults(suiteName: SharedStore.appGroup) else { return }
+        let read = today(context: context)
+        for (row, face) in zip(read.feed.rows, read.faces) {
+            // A letter is white on Home's dark disc whatever the phone's theme:
+            // one picture is kept, and the tile may be read in either.
+            drawMark(row.mark, HomeDayFaces(faces: [face])
+                .background { if !face.pictured { Circle().fill(.black) } }
+                .environment(\.colorScheme, .dark))
+        }
+        sweepMarks()
+        if WidgetPayload.write(read.feed, key: WidgetFeedTile.key,
+                               stampKey: WidgetFeedTile.stampKey, defaults: group) {
+            WidgetCenter.shared.reloadTimelines(ofKind: WidgetFeedTile.kind)
+        }
+    }
+
+    /// Today's transactions by the Transactions page's own rules: its rows,
+    /// names and dollars. A warned row is left out, since its name and mark may
+    /// be a copy, and so is a second leg of a move between your own accounts.
+    /// Hide balances withholds the day whole, as Home drops its faces.
+    static func today(context: ModelContext, now: Date = .now) -> (feed: WidgetFeed, faces: [HomeDayFace]) {
+        let day = Calendar.current.startOfDay(for: now)
+        guard !BalancePrivacy.shared.hidden else { return (.withheld(day: day), []) }
+        let sources = RoomAccounts.roomSources(CategoryFold.walletRoom)
+        var fetch = FetchDescriptor<Thing>(
+            predicate: #Predicate { sources.contains($0.source) && $0.capturedAt >= day && $0.capturedAt <= now },
+            sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
+        fetch.fetchLimit = FeedScreen.walletFeedFetchLimit
+        let things = FeedScreen.walletMoves(FeedScreen.yourMoney((try? context.fetch(fetch)) ?? []))
+        let second = Set(FeedScreen.walletOwnPairs(things).map(\.received))
+        var faces: [String: HomeDayFace] = [:]
         var items: [WidgetFeed.Row] = []
-        for thing in things where calendar.isDate(thing.capturedAt, inSameDayAs: now) {
-            guard let category = BridgeCatalog.category(forSource: thing.source),
-                  !money.contains(category) else { continue }
-            let words = SecretScan.redacted(thing.title).split(whereSeparator: \.isNewline)
-                .map { $0.trimmingCharacters(in: .whitespaces) }
-                .filter { !$0.isEmpty }
-                .joined(separator: " ")
-            guard !words.isEmpty else { continue }
-            items.append(WidgetFeed.Row(id: thing.id.uuidString, source: thing.source,
-                                        title: String(words.prefix(140)), at: thing.capturedAt))
+        for (thing, entry) in zip(things, FeedScreen.walletActivityEntries(things)) {
+            guard entry.received != nil, !second.contains(thing.id), !SubscriptionsSource.isBill(thing),
+                  let face = FeedScreen.homeDayFace(thing) else { continue }
+            // Whole dollars, as every figure on Home; the name gets the room.
+            let dollars = entry.usd.flatMap { $0 < 0.005 ? nil : MoneyFormat.wholeUSD($0) }
+            let amount = thing.transferAmount ?? ""
+            guard let money = dollars ?? (amount.contains { ("1"..."9").contains($0) } ? amount : nil) else { continue }
+            let into = entry.received == true && !entry.stayed
+            let id = thing.id.uuidString
+            faces[id] = face
+            items.append(WidgetFeed.Row(id: id, mark: mark(face), name: String(face.name.prefix(60)),
+                                        money: entry.stayed ? money : (into ? "+" : "\u{2212}") + money,
+                                        into: into, at: thing.capturedAt))
         }
         let cut = WidgetFeedTile.rows(items)
-        return WidgetFeed(day: calendar.startOfDay(for: now), rows: cut.rows, more: cut.more)
+        return (WidgetFeed(day: day, rows: cut.rows, more: cut.more), cut.rows.compactMap { faces[$0.id] })
+    }
+
+    /// A picture's name on disk: by who it is, and apart once a letter becomes
+    /// a picture, so the new face is drawn at once.
+    private static func mark(_ face: HomeDayFace) -> String {
+        switch face.mark {
+        case .token(let symbol): return WidgetFeedTile.tokenMark(symbol)
+        case .person(let address, let initials):
+            return WidgetFeedTile.whoPrefix + String(address.prefix(80)) + (initials.map { " " + $0 } ?? "")
+        case .shop(let name), .place(let name), .app(let name):
+            return WidgetFeedTile.whoPrefix + String(name.prefix(60)) + (face.pictured ? "" : " letter")
+        }
+    }
+
+    /// Marks of who you paid, once nothing has redrawn them for a while: the
+    /// folder never becomes a list of everyone you ever paid.
+    private static func sweepMarks() {
+        guard let dir = marksFolder,
+              let files = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey])
+        else { return }
+        let who = String(WidgetFeedTile.markFile(WidgetFeedTile.whoPrefix).dropLast(4))
+        for file in files where file.lastPathComponent.hasPrefix(who) {
+            let drawn = (try? file.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+            if let drawn, Date().timeIntervalSince(drawn) > 9 * 86_400 { try? FileManager.default.removeItem(at: file) }
+        }
+    }
+
+    private static var marksFolder: URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: SharedStore.appGroup)?
+            .appendingPathComponent(WidgetFeedTile.marksFolder, isDirectory: true)
     }
 
     private static func rows(_ things: [Thing], stamp: (Thing) -> Date) -> [WidgetShelf.Row] {
@@ -140,23 +191,10 @@ enum WidgetPublish {
         }
     }
 
-    /// Draws each app's icon, as the app draws it (`BridgeIcon`), into the app
-    /// group for the Feed tile, which cannot see the app's asset catalogue.
-    /// Once a week per app, so an icon that changed is drawn again.
-    static func drawMarks(for sources: [String]) {
-        guard let dir = FileManager.default
-            .containerURL(forSecurityApplicationGroupIdentifier: SharedStore.appGroup)?
-            .appendingPathComponent(WidgetFeedTile.marksFolder, isDirectory: true) else { return }
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        for source in Set(sources) { drawMark(source, BridgeIcon(name: source, size: DS.Mark.hero), into: dir) }
-    }
-
     /// One picture, once a week unless `always`: a group's marks change with
     /// what is in it.
-    private static func drawMark(_ name: String, _ face: some View, into dir: URL? = nil, always: Bool = false) {
-        guard let dir = dir ?? FileManager.default
-            .containerURL(forSecurityApplicationGroupIdentifier: SharedStore.appGroup)?
-            .appendingPathComponent(WidgetFeedTile.marksFolder, isDirectory: true) else { return }
+    private static func drawMark(_ name: String, _ face: some View, always: Bool = false) {
+        guard let dir = marksFolder else { return }
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let file = dir.appendingPathComponent(WidgetFeedTile.markFile(name))
         let made = (try? FileManager.default.attributesOfItem(atPath: file.path)[.modificationDate]) as? Date
@@ -241,12 +279,7 @@ enum WidgetPublish {
     /// it tests the round trip rather than the gather.
     static func probe(context: ModelContext) {
         let group = UserDefaults(suiteName: SharedStore.appGroup)
-        // The same slice the foreground pass hands `publishAll`, so the probe
-        // measures what production measures rather than a different corpus.
-        var d = FetchDescriptor<Thing>(sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
-        d.fetchLimit = 600
-        let things = Corpus.surfaced((try? context.fetch(d)) ?? [])
-        publishAll(things: things, context: context)
+        publishAll(context: context)
 
         if let home = WidgetWallet.published(defaults: group) {
             let age = Date.now.timeIntervalSince(home.asOf) / 3600
@@ -276,13 +309,13 @@ enum WidgetPublish {
             NSLog("[Casberi] widgetNotes| none")
         }
         if let feed = WidgetFeedTile.published(defaults: group) {
-            NSLog("[Casberi] widgetFeed| current=%@ rows=%d more=%d",
-                  feed.isCurrent() ? "YES" : "no", feed.rows.count, feed.more)
+            NSLog("[Casberi] widgetFeed| current=%@ rows=%d more=%d hidden=%@",
+                  feed.isCurrent() ? "YES" : "no", feed.rows.count, feed.more, feed.hidden ? "YES" : "no")
             for row in feed.rows {
-                NSLog("[Casberi] widgetFeed| %@ | %@ | mark=%@", row.source, row.title,
+                NSLog("[Casberi] widgetFeed| %@ | %@ | mark=%@", row.name, row.money,
                       FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: SharedStore.appGroup)
                         .map { FileManager.default.fileExists(atPath: $0.appendingPathComponent(WidgetFeedTile.marksFolder)
-                            .appendingPathComponent(WidgetFeedTile.markFile(row.source)).path) } == true ? "YES" : "no")
+                            .appendingPathComponent(WidgetFeedTile.markFile(row.mark)).path) } == true ? "YES" : "no")
             }
         } else {
             NSLog("[Casberi] widgetFeed| none")

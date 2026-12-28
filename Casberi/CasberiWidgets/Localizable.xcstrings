@@ -647,6 +647,34 @@
         }
       }
     },
+    "Balances are hidden": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Los saldos están ocultos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "残高は非表示です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "잔액이 숨겨져 있습니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "余额已隐藏"
+          }
+        }
+      }
+    },
     "Busiest %lld on %@.": {
       "localizations": {
         "en": {
@@ -817,34 +845,6 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "按最近的截止时间排列。"
-          }
-        }
-      }
-    },
-    "Feed": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Feed"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "フィード"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "피드"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "订阅流"
           }
         }
       }
@@ -1941,34 +1941,6 @@
         }
       }
     },
-    "The newest from your apps today.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "Lo más nuevo de tus apps hoy."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "今日のアプリの最新情報。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "오늘 앱의 최신 소식."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "needs_review",
-            "value": "你的应用今天的最新内容。"
-          }
-        }
-      }
-    },
     "The tokens you watch, and today's move.": {
       "localizations": {
         "es": {
@@ -2111,6 +2083,34 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "今天的一句话和刚到的内容。"
+          }
+        }
+      }
+    },
+    "Transactions": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Transacciones"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "取引"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "거래"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "交易"
           }
         }
       }
@@ -2649,6 +2649,34 @@
           "stringUnit": {
             "state": "needs_review",
             "value": "一句话看懂你的一天。"
+          }
+        }
+      }
+    },
+    "Your money in and out today.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tu dinero que entró y salió hoy."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "今日のお金の出入り。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "오늘 들어오고 나간 돈."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "今天的资金进出。"
           }
         }
       }

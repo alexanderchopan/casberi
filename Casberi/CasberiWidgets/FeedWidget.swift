@@ -1,22 +1,22 @@
 import WidgetKit
 import SwiftUI
 
-/// The Feed's contents in Feed order, on the Home Screen: each
-/// category with something today, in the order Settings › Feed order sets,
-/// and how many came today. A small tile only: one tap, and it opens the Feed.
+/// Today's transactions on the Home Screen: a mark, a name and the money, as
+/// the Transactions page lists them. Rows, not bubbles: bubbles are for what is
+/// said, and this is a list. A small tile only: one tap opens Transactions.
 ///
 /// It draws `WidgetFeedTile.published()`, which the app writes on every
-/// foreground (`WidgetPublish.feed`). The counts are for one day: past
+/// foreground (`WidgetPublish.transactions`) and when Home's money changes. The rows are for one day: past
 /// midnight the tile stops showing them and asks you to open the app, since
-/// a count of yesterday drawn as today's is a wrong number.
+/// yesterday's money drawn as today's is wrong.
 struct FeedWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: WidgetFeedTile.kind, provider: FeedProvider()) { entry in
             FeedWidgetView(entry: entry)
                 .containerBackground(for: .widget) { WidgetField() }
         }
-        .configurationDisplayName("Feed")
-        .description("The newest from your apps today.")
+        .configurationDisplayName("Transactions")
+        .description("Your money in and out today.")
         .supportedFamilies([.systemSmall])
     }
 }
@@ -52,7 +52,6 @@ struct FeedProvider: TimelineProvider {
 
 struct FeedWidgetView: View {
     let entry: FeedEntry
-    @Environment(\.widgetRenderingMode) private var mode
 
     /// Today's rows, or nil once the day they were for has passed.
     private var feed: WidgetFeed? {
@@ -61,56 +60,59 @@ struct FeedWidgetView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            WidgetLabel(text: String(localized: "Feed"))
+        VStack(alignment: .leading, spacing: 7) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                WidgetLabel(text: String(localized: "Transactions"))
+                Spacer(minLength: 0)
+                if feed?.rows.isEmpty == false {
+                    Text("Today")
+                        .dsText(.widgetSubline11)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
             if let feed {
-                if feed.rows.isEmpty {
+                if feed.hidden {
+                    line(String(localized: "Balances are hidden"))
+                } else if feed.rows.isEmpty {
                     line(String(localized: "Nothing yet today"))
                 } else {
-                    // Said as Home's thread says it: a mark, and a bubble
-                    // that hugs its words. Fewer where the words run long.
-                    ViewThatFits(in: .vertical) {
-                        thread(feed, WidgetFeedTile.rowCap)
-                        thread(feed, 2)
-                        thread(feed, 2, lines: 1)
-                        thread(feed, 1)
+                    ForEach(feed.rows, id: \.id) { row($0) }
+                    if feed.more > 0 {
+                        Text("\(feed.more) more today")
+                            .dsText(.widgetSubline11)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .padding(.leading, 25)
                     }
                 }
             } else {
                 line(String(localized: "Open Casberi to see today"))
             }
+            Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .widgetURL(URL(string: "casberi://feed"))
+        .widgetURL(URL(string: "casberi://transactions"))
     }
 
-    private func thread(_ feed: WidgetFeed, _ cap: Int, lines: Int = 2) -> some View {
-        let rows = feed.rows.prefix(cap)
-        let more = feed.more + feed.rows.count - rows.count
-        return VStack(alignment: .leading, spacing: 5) {
-            ForEach(Array(rows), id: \.id) { row in
-                HStack(alignment: .bottom, spacing: 5) {
-                    WidgetMark(name: row.source)
-                    Text(verbatim: row.title)
-                        .dsText(.widgetSubline12)
-                        .privacySensitive() // hidden in StandBy on a locked phone
-                        .foregroundStyle(.primary)
-                        .lineLimit(lines)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 4)
-                        .background(mode == .fullColor ? WidgetChrome.card : Color.primary.opacity(0.14),
-                                    in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                }
-            }
-            if more > 0 {
-                Text("\(more) more today")
-                    .dsText(.widgetSubline11)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .padding(.leading, 25)
-            }
+    private func row(_ row: WidgetFeed.Row) -> some View {
+        HStack(spacing: 5) {
+            WidgetMark(name: row.mark)
+            Text(verbatim: row.name)
+                .dsText(.widgetLabel12)
+                .foregroundStyle(.primary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            // The money is read first: a long name gives way to it.
+            Text(verbatim: row.money)
+                .dsText(.widgetLabel12)
+                .foregroundStyle(row.into ? WidgetChrome.gain : Color.primary)
+                .monospacedDigit()
+                .lineLimit(1)
+                .layoutPriority(1)
         }
+        .privacySensitive() // hidden in StandBy on a locked phone
     }
 
     private func line(_ text: String) -> some View {

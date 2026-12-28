@@ -305,11 +305,12 @@ enum WidgetNotes {
     }
 }
 
-// MARK: - The Feed
+// MARK: - Transactions
 
-/// Today's Feed as Home's Activity draws it (amends the three-widgets ruling, item 3,
-/// after Activity's one-line rows): each app's newest thing today, newest first, its icon and
-/// its line, no name; then how many more came today. No money.
+/// Today's transactions, newest first, as the Transactions page lists them: who
+/// it was with, their mark, and the money. Then how many more came today.
+/// (The type and the tile's `kind` still say Feed, which the tile was, so a
+/// tile already on a Home Screen turns into this one rather than going blank.)
 ///
 /// A today is a DATE's reading, so the payload carries its day. The widget
 /// draws the rows only on that day and says so once it has passed; it never
@@ -320,15 +321,24 @@ struct WidgetFeed: Codable, Equatable {
     let rows: [Row]
     /// Everything else that came today, past the rows.
     let more: Int
+    /// "Hide balances" is on: nothing about the day is handed over.
+    var hidden = false
 
     struct Row: Codable, Equatable {
-        /// `Thing.id`, for `casberi://thing/<id>`.
+        /// `Thing.id`.
         let id: String
-        /// The app, whose icon leads (`WidgetFeedTile.markFile`).
-        let source: String
-        let title: String
+        /// Its picture in the app group (`WidgetFeedTile.markFile`).
+        let mark: String
+        /// Who it was with.
+        let name: String
+        /// "+$40", or unsigned where the money stayed yours.
+        let money: String
+        /// Money in, drawn green.
+        let into: Bool
         let at: Date
     }
+
+    static func withheld(day: Date) -> WidgetFeed { WidgetFeed(day: day, rows: [], more: 0, hidden: true) }
 
     /// Whether the rows are for the day `now` is in.
     func isCurrent(now: Date = .now, calendar: Calendar = .current) -> Bool {
@@ -338,14 +348,16 @@ struct WidgetFeed: Codable, Equatable {
 
 enum WidgetFeedTile {
     static let kind = "casberi.feed"
-    static let key = "widget.feedRows"
-    static let stampKey = "widget.feedRowsAt"
+    static let key = "widget.transactions"
+    static let stampKey = "widget.transactionsAt"
     /// Two days: long enough to say "open Casberi for today" the morning after,
     /// short enough that a week-old row is not kept.
     static let freshness: TimeInterval = 48 * 3600
-    /// The small tile's rows.
-    static let rowCap = 3
-    /// The app icons the rows lead with, drawn by the app (the widget cannot
+    /// The small tile's rows; the last gives way to the count of the rest.
+    static let rowCap = 4
+    /// Prefixes the marks of who you paid, which are swept once unused.
+    static let whoPrefix = "who "
+    /// The marks the rows lead with, drawn by the app (the widget cannot
     /// see its asset catalogue) into this app-group folder.
     static let marksFolder = "WidgetMarks"
 
@@ -359,16 +371,11 @@ enum WidgetFeedTile {
         return safe + ".png"
     }
 
-    /// Each app's newest thing, newest first, `rowCap` of them, and the count
-    /// of everything else today. `items` are today's things, any order.
+    /// Today's newest, and the count of the rest: four where that is all of
+    /// them, else three and how many more. `items` in any order.
     static func rows(_ items: [WidgetFeed.Row]) -> (rows: [WidgetFeed.Row], more: Int) {
-        var newest: [String: WidgetFeed.Row] = [:]
-        for item in items where (newest[item.source]?.at ?? .distantPast) < item.at {
-            newest[item.source] = item
-        }
-        let rows = Array(newest.values
-            .sorted { $0.at != $1.at ? $0.at > $1.at : $0.id < $1.id }
-            .prefix(rowCap))
+        let newest = items.sorted { $0.at != $1.at ? $0.at > $1.at : $0.id < $1.id }
+        let rows = Array(newest.prefix(items.count > rowCap ? rowCap - 1 : rowCap))
         return (rows, items.count - rows.count)
     }
 
