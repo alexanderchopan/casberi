@@ -4,14 +4,13 @@ import UIKit
 
 /// **THE PHONE TESTS (user, 2026-12-22: "a debug … build that is literally a
 /// list of the checklist and the button to fire").** Every way Casberi moves
-/// money, one row each: a tap opens the real page with the token, the amount
-/// and who it goes to filled in, and stops at the slip. Nothing here holds,
+/// money that needs a person, one row each: a tap opens the real page with the
+/// token, the amount and who it goes to filled in, and stops at the slip. What
+/// pretend money can answer runs every night instead (`nightly`). Nothing here holds,
 /// signs or sends: the hold and Face ID are the person's, as in the app.
 ///
-/// Settings › Tests opens it, in DEBUG and in TestFlight's builds (user,
-/// 2026-12-22: "we should have this in settings for all debug builds or
-/// testflight builds"): `testflight.sh` compiles those with `TESTS`. A build
-/// for the App Store is made with `--store` and holds none of this.
+/// Settings › Tests opens it, in DEBUG alone: neither TestFlight nor the App
+/// Store has it (owner, 2026-12-27: "we don't need it in testflight").
 /// `scripts/phone-tests.sh` puts a debug build on the phone, with
 /// `PHONE_TESTS`: private money on Ethereum (a DEBUG build's is Sepolia),
 /// iCloud sync off. `-phoneTests YES` opens the list at launch. The
@@ -26,8 +25,8 @@ final class PhoneTests {
     /// The list is up; put away, the Tests button stands until it is closed.
     var listed = true
 
-    /// "3 of 17 passed", for the row in Settings: the ones to do.
-    var fact: String { "\(Self.first.filter { marks[$0]?.mark == .passed }.count) of \(Self.first.count) passed" }
+    /// "3 of 30 passed", for the row in Settings: the ones to do.
+    var fact: String { "\(Self.yours.filter { marks[$0.id]?.mark == .passed }.count) of \(Self.yours.count) passed" }
 
     // MARK: - What a page is filled with
 
@@ -138,7 +137,9 @@ final class PhoneTests {
              open: draft(["moveSwapDraft": "0.1|USDC|ETH", "moveWhenDraft": "10%"], "swap")),
         Test(id: "sweep", section: "Your account", name: "Sweep tokens under $1", open: draft(["moveSweepDraft": "1@Base"], "swap")),
 
-        Test(id: "sf-usdc", section: "Starfish", name: "Add 0.90 USDC, held as DAI", note: "Its fee is about $0.25, so a dime would not cover it", place: "Starfish",
+        Test(id: "send-robinhood", section: "Your account", name: "Send 0.00007 ETH on Robinhood", missing: needsOther, open: toOther("0.00007", "ETH@Robinhood")),
+
+        Test(id: "sf-usdc", section: "Starfish", name: "Add 0.90 USDC, held as DAI", note: "Do it twice: the link below sends 0.90 DAI. Its fee is about $0.25", place: "Starfish",
              open: filled(Fill(amount: "0.9")) { $0.moveStarfish = "USDC" }),
         Test(id: "sf-eth", section: "Starfish", name: "Add 0.0005 ETH", note: "Its fee is about $0.25, so a dime would not cover it", place: "Starfish",
              open: filled(Fill(amount: "0.0005")) { $0.moveStarfish = "ETH" }),
@@ -160,11 +161,23 @@ final class PhoneTests {
              open: { shared.ask(["starfishSwapDraft": "ETH:5"]); $0.moveStarfishSwap = "DAI" }),
         Test(id: "sf-move", section: "Starfish", name: "Move TAC from Tacit to Starfish", note: "Two holds: send it, then Finish", place: "Starfish",
              open: { $0.moveStarfishMove = true }),
+        Test(id: "sf-force", section: "Starfish", name: "Send a stuck one through Ethereum", place: "Starfish",
+             missing: { stuck == nil ? "Only when a take-out has been stuck for hours" : nil },
+             open: { $0.moveStarfishForce = stuck }),
+
+        Test(id: "tide-in", section: "Tide Pool", name: "Put in 0.003 ETH", note: "About $12, and about $2 in fees. The rest stays yours", place: "Tide Pool",
+             open: filled(Fill(amount: "0.003")) { $0.moveTideIn = tidePool }),
+        Test(id: "tide-out", section: "Tide Pool", name: "Take all of it back", place: "Tide Pool",
+             missing: { TacitTide.shared.held.isEmpty ? "Put some in first" : nil },
+             open: { $0.moveTideOut = TacitTide.shared.held.first?.slot }),
 
         Test(id: "tacit-in", section: "Tacit", name: "Make 1 TAC private", note: "Your co-signer signs", place: TacitAccount.name,
              open: filled(Fill(amount: "1")) { $0.moveTacitIn = true }),
         Test(id: "tacit-out", section: "Tacit", name: "Send 1 TAC back to public", place: TacitAccount.name,
              open: filled(Fill(amount: "1")) { $0.moveTacitOut = true }),
+        Test(id: "tacit-pay", section: "Tacit", name: "Send 1 TAC to a Tacit address", place: TacitAccount.name,
+             missing: { AddressBook.shared.tacitAccounts.isEmpty ? "Save a Tacit address first" : nil },
+             open: { shared.fill = Fill(amount: "1"); shared.ask(["phoneTestTacit": "pay"]); $0.moveAsk = "send" }),
         Test(id: "tacit-swap", section: "Tacit", name: "Swap 0.00007 ETH to private TAC", place: TacitAccount.name,
              open: { shared.fill = Fill(amount: "0.00007"); shared.ask(["phoneTestTacit": "swap"]); $0.moveAsk = "swap" }),
         Test(id: "tacit-join", section: "Tacit", name: "Join a farm with 0.00007 ETH", note: "If Earn opens, pick a farm under Tacit", place: TacitAccount.name,
@@ -195,6 +208,9 @@ final class PhoneTests {
              open: filled(Fill(dollars: 0.4)) { $0.moveRailgun = .init(contract: nil, takeBack: false) }),
         Test(id: "rail-send", section: "Railgun", name: "Send about $0.10 out", place: "Railgun", missing: needsOther,
              open: { shared.fill = Fill(dollars: 0.1); $0.moveRailgun = .init(contract: nil, takeBack: true, recipient: shared.other) }),
+        Test(id: "rail-pay", section: "Railgun", name: "Send about $0.10 to a Railgun address", place: "Railgun",
+             missing: { AddressBook.shared.railgunAccounts.isEmpty ? "Save a Railgun address first" : nil },
+             open: { shared.fill = Fill(dollars: 0.1); $0.moveRailgun = .init(contract: nil, takeBack: true, recipient: AddressBook.shared.railgunAccounts.first?.address) }),
         Test(id: "rail-swap", section: "Railgun", name: "Swap about $0.10 inside", note: "Pick what to buy", place: "Railgun",
              open: filled(Fill(dollars: 0.1)) { $0.moveRailgun = .init(contract: nil, takeBack: true, swap: true) }),
         Test(id: "rail-back", section: "Railgun", name: "Take about $0.10 back", place: "Railgun",
@@ -205,10 +221,19 @@ final class PhoneTests {
         Test(id: "aztec-out", section: "Aztec", name: "Send 0.10 USDC out to Ethereum", note: "Then claim it when it says it's ready", place: "Aztec", missing: needsOther,
              open: { shared.fill = Fill(amount: "0.1", token: "USDC", to: shared.other); $0.moveAztec = .send }),
 
+        Test(id: "aztec-pay", section: "Aztec", name: "Send 0.05 USDC to an Aztec address", place: "Aztec",
+             missing: { AddressBook.shared.aztecAccounts.isEmpty ? "Save an Aztec address first" : nil },
+             open: { shared.fill = Fill(amount: "0.05", token: "USDC", to: AddressBook.shared.aztecAccounts.first?.address); $0.moveAztec = .send }),
+
         Test(id: "lend", section: "Earn", name: "Lend 0.10 USDC on Base", place: "Aave",
              open: { shared.ask(["moveLendAmount": "0.1"]); LendMove.opening = (YourAccountOp.base.chainId, "USDC"); $0.moveLend = .lend }),
         Test(id: "lend-back", section: "Earn", name: "Take back 0.05 USDC", place: "Aave",
              open: { shared.ask(["moveLendAmount": "0.05"]); LendMove.opening = (YourAccountOp.base.chainId, "USDC"); $0.moveLend = .takeBack }),
+
+        Test(id: "olla", section: "Earn", name: "Stake 200 AZTEC", place: "Olla",
+             open: { shared.ask(["moveLendAmount": "200"]); LendMove.opening = (YourAccountOp.ethereum.chainId, "AZTEC"); $0.moveLend = .lend }),
+        Test(id: "olla-back", section: "Earn", name: "Ask 150 AZTEC back", place: "Olla",
+             open: { shared.ask(["moveLendAmount": "150"]); LendMove.opening = (YourAccountOp.ethereum.chainId, "AZTEC"); $0.moveLend = .takeBack }),
 
         Test(id: "handle", section: "Other people, can't be undone", name: "Send to a payment app", note: "You choose who and how much", place: "Peer",
              open: draft(["peerSendTo": "open"], "send")),
@@ -216,17 +241,23 @@ final class PhoneTests {
              open: { $0.moveAsk = "buy" }),
     ]
 
-    /// **THE ONES THAT NEED REAL MONEY FIRST (2026-12-22).** One way in and
-    /// one way out of each place, a real bundler and a real bridge: what a
-    /// private copy of the networks (`scripts/money-forks.sh`) can't answer.
-    /// In the order they depend on each other.
-    static let first = ["send-base", "swap-across", "limit", "sf-usdc", "sf-link", "sf-back", "sf-out", "tacit-in", "tacit-join",
-                        "tacit-leave", "tacit-out",
-                        "pools-eth", "pools-send", "rail-in", "rail-send", "aztec-in", "aztec-out"]
+    /// TAC/ETH, the Tide Pool's first pair.
+    private static var tidePool: Int? { TacitTide.pools.first?.slot }
+    private static var stuck: String? { TacitStarfish.shared.moves.first { TacitStarfish.shared.canForce($0) }?.id }
+
+    /// **WHAT THE NIGHTLY ANSWERS IS NOT ASKED OF A PERSON (owner,
+    /// 2026-12-27: "all the ones you can already do yourself should be in the
+    /// nightly not the debug").** `scripts/money-forks-check.sh` moves pretend
+    /// money through each of these; its self-test holds the two lists together.
+    /// They stay tests, because that run opens them by id. A way in the nightly
+    /// also covers is still listed where the row under it spends what it put in.
+    static let nightly: Set<String> = ["send-base", "send-eth", "swap", "sweep", "lend", "lend-back", "olla", "olla-back", "pools-usdc",
+                                       "sf-eth", "sf-buy", "sf-in"]
+
+    static let yours = tests.filter { !nightly.contains($0.id) }
 
     static var sections: [(String, [Test])] {
-        let lead = first.compactMap { id in tests.first { $0.id == id } }
-        return tests.filter { !first.contains($0.id) }.reduce(into: [("These \(lead.count) first", lead)]) { out, t in
+        yours.reduce(into: []) { out, t in
             if out.last?.0 == t.section { out[out.count - 1].1.append(t) } else { out.append((t.section, [t])) }
         }
     }

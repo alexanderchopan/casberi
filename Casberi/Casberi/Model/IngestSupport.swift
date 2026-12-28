@@ -596,6 +596,11 @@ enum IngestSupport {
         request.httpBody = payload
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         apply(auth: auth, headers: headers, to: &request)
+        #if DEBUG && targetEnvironment(simulator)
+        // A private copy of Ethereum (pretend money, a simulator only) fetches
+        // all a call reads the first time it is asked: near a minute.
+        if YourAccountOp.pretending, u.host() == "127.0.0.1" { request.timeoutInterval = 120 }
+        #endif
         guard let (data, http) = await send(request, service: service) else { return (nil, 0) }
         return (try? JSONSerialization.jsonObject(with: data), http.statusCode)
     }

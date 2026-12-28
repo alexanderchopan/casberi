@@ -40,6 +40,9 @@ up)
   start bundler python3 scripts/money-forks-bundler.py 8547 1=8545 8453=8546
   for u in $ETH $BASE; do
     for i in {1..30}; do cast block-number --rpc-url $u >/dev/null 2>&1 && break; sleep 1; done
+    # Its clock starts at the block it was made from, up to an hour ago, and
+    # a move's time limit counts from the real one.
+    cast rpc evm_setNextBlockTimestamp $(date +%s) --rpc-url $u >/dev/null && cast rpc evm_mine --rpc-url $u >/dev/null
     echo "$u at block $(cast block-number --rpc-url $u)"
   done ;;
 fund)
@@ -49,6 +52,13 @@ fund)
   cast rpc anvil_dealERC20 "$a" 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913 0x2faf080 --rpc-url $BASE >/dev/null
   echo "0.1 pretend ETH and 50 pretend USDC on each" ;;
 down)
-  for f in "$D"/*.pid(N); do kill "$(cat "$f")" 2>/dev/null || true; rm -f "$f"; done ;;
+  # A copy busy with a long read ignores the first word, and one left alive
+  # keeps its port: the next run would be reading yesterday's stuck copy.
+  for f in "$D"/*.pid(N); do
+    p=$(cat "$f"); rm -f "$f"
+    kill "$p" 2>/dev/null || continue
+    for i in {1..20}; do kill -0 "$p" 2>/dev/null || break; sleep 0.5; done
+    kill -9 "$p" 2>/dev/null || true
+  done ;;
 *) sed -n '2,15p' "$0"; exit 2 ;;
 esac

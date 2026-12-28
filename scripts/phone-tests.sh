@@ -1,6 +1,7 @@
 #!/bin/zsh
-# phone-tests.sh — the phone-test build: every way Casberi moves money, a list
-# whose rows open the real pages filled in (Shell/PhoneTests.swift).
+# phone-tests.sh — the phone-test build: every way of moving money that needs a
+# person, a list whose rows open the real pages filled in (Shell/PhoneTests.swift).
+# What pretend money can answer is the nightly's (scripts/money-forks-check.sh).
 #
 #   scripts/phone-tests.sh            build it for a device
 #   scripts/phone-tests.sh --install  build, then install it on the one paired
@@ -9,7 +10,10 @@
 # PHONE_TESTS on top of DEBUG: the list is always on, private money is on
 # Ethereum (a DEBUG build's is Sepolia), and iCloud sync is off, because a
 # development signature would mirror into CloudKit's Development copy.
-# Put the App Store or TestFlight app back when the tests are done.
+# It replaces the app there and is never a second app beside it: every send moves
+# the account to a new key, and each app keeps its own list of keys, so a send
+# from one would leave the other unable to sign. Same app, same account, same
+# co-signer. Put the App Store or TestFlight app back when the tests are done.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 DD="$PWD/.build-dd-phone"

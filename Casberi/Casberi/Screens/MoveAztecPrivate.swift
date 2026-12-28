@@ -1008,7 +1008,8 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             #endif
             if AztecMove.kept !== move { await move.read() }
             #if DEBUG || TESTS
-            if let fill, let a = fill.amount {
+            // Only onto the token it names: a page that lacks it stays empty.
+            if let fill, let a = fill.amount, fill.token == nil || move.holdings.contains(where: { $0.symbol == fill.token }) {
                 if let t = fill.token { move.pick(t) }
                 move.amount = a
                 open = nil

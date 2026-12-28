@@ -52,6 +52,21 @@ const send = async (from, to, data, value = 0n) => {
   }
   throw new Error('nothing was mined');
 };
+// The copy stands up to an hour behind Ethereum, and the Tide Pool may have
+// landed a block since: its height is cut to the last one the copy holds, or
+// the wallet rightly refuses a block its Ethereum has no record of.
+const CHAIN = '0x0000000042f1e6b752c846853c337fa0d767004d', LANDED = '0x6b81a6ace4698ebd504b19c51c29db008487debb3ffbbd02be075388d6289742';
+const heightHere = async () => {
+  let to = Number(await rpc('eth_blockNumber'));
+  // A node answers about 9,500 blocks at a time; the last landing is days back at most.
+  for (let i = 0; i < 12; i++, to -= 9000) {
+    const ask = () => rpc('eth_getLogs', [{ address: CHAIN, topics: [LANDED], fromBlock: hex(to - 9000), toBlock: hex(to) }]);
+    const again = () => new Promise((ok) => setTimeout(ok, 3000)).then(ask);
+    const logs = await ask().catch(again).catch(again);   // a dropped connection is not this test's answer
+    if (logs.length) return Math.max(...logs.map((l) => Number(l.topics[1])));
+  }
+  return null;
+};
 globalThis.fetch = async (url, init) => {
   const u = String(url?.url ?? url), body = typeof init?.body === 'string' ? init.body : '';
   if (u.endsWith('.wasm')) return new Response(wasm, { headers: { 'content-type': 'application/wasm' } });
@@ -61,6 +76,11 @@ globalThis.fetch = async (url, init) => {
   if (/\/tide-move\/complete$/.test(u)) { finished = await relayed(JSON.parse(body).data); return Response.json(finished); }
   if ((init?.method ?? 'GET') !== 'GET') throw new Error('this test posts nothing to ' + new URL(u).host);
   const r = await real(url, init);
+  if (/\/tide\/state(\?|$)/.test(u) && r.ok) {
+    const j = await r.json(), here = await heightHere();
+    if (here != null && Number(j.height) > here) j.height = here;
+    return Response.json(j);
+  }
   return r;
 };
 

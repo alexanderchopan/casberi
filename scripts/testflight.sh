@@ -10,12 +10,11 @@
 #   ASC_KEY_ID=XXXXXXXXXX \
 #   ASC_ISSUER_ID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx \
 #   ASC_KEY_PATH="$HOME/asc/AuthKey_XXXXXXXXXX.p8" \
-#   scripts/testflight.sh            for TestFlight: Settings has Tests
-#   scripts/testflight.sh --store    for the App Store: no Tests in it
+#   scripts/testflight.sh
 #
-# The Tests page (Shell/PhoneTests.swift) is compiled in by TESTS, so a build
-# for the App Store is its own upload. The ledger marks the others "(Tests)"
-# and appstore-release.sh and appstore-swap-build.sh refuse them.
+# One build serves TestFlight and the App Store. The Tests page
+# (Shell/PhoneTests.swift) is in neither: scripts/phone-tests.sh puts it on the
+# owner's phone. `--store` is still taken and changes nothing.
 #
 # Why the copy dance: the repo lives in iCloud Drive, whose xattrs make
 # codesign fail ("resource fork … not allowed"). We build from a stripped
@@ -24,8 +23,7 @@
 set -euo pipefail
 
 case "${1:-}" in
-  "")      PLATFORM_WORDS="iOS (Tests)"; CONDITIONS='$(inherited) TESTS' ;;
-  --store) PLATFORM_WORDS="iOS";         CONDITIONS='$(inherited)' ;;
+  ""|--store) PLATFORM_WORDS="iOS"; CONDITIONS='$(inherited)' ;;
   *) echo "✗ unknown argument: $1 (only --store)"; exit 2 ;;
 esac
 

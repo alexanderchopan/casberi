@@ -611,7 +611,10 @@ private final class RailgunEngineNet: NSObject, WKScriptMessageHandlerWithReply 
             return
         }
         let declared = MainActor.assumeIsolated { RailgunEngine.declaredHosts }
-        guard RailgunEngineWire.allows(url, declared: declared) else {
+        // This Mac's private copy of Ethereum, on pretend money only: never
+        // in a build for a phone (`YourAccountOp.pretending`).
+        let copy = YourAccountOp.pretending && raw.hasPrefix(PrivacyNetwork.ethereum.rpcUrl)
+        guard copy || RailgunEngineWire.allows(url, declared: declared) else {
             NSLog("railgunEngine| refused | %@", url.host ?? raw)
             replyHandler(nil, "host not declared: \(url.host ?? "?")")
             return

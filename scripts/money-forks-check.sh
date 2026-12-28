@@ -1,9 +1,10 @@
 #!/bin/zsh
 # money-forks-check.sh — the public account's moves, made for real on private
 # copies of Ethereum and Base with pretend money, nobody holding the phone:
-# two sends, a swap, a sweep, a lend and its take-back, and a deposit into
-# Privacy Pools; then Tacit's own moves, in the Tide Pool and Starfish. Each
-# passes only when the copy's own balances say the money moved.
+# two sends, a swap, a sweep, a lend and a stake with their take-backs, and
+# deposits into Privacy Pools, Aztec and Railgun; then Tacit's own moves, in
+# the Tide Pool and Starfish. Each passes only when the copy's own balances say
+# the money moved.
 #
 #   money-forks-check.sh [<simulator udid> [<Casberi.app>]]   the shared simulator, the newest build
 #   ONLY=tacit money-forks-check.sh    Tacit's moves alone, no simulator
@@ -45,11 +46,12 @@ tacit_all() {
   [[ -d tools/tacit-engine/node_modules ]] || { echo "✗ Tacit's moves not run: tools/tacit-engine has no node_modules (npm ci there)"; fail=1; return; }
   PASSED=0
   engine "Tide Pool: in, given back, out, and an address anyone can pay, in both pools" test/tide-fork.mjs $ETH
+  engine "Starfish: deposits from an account, ETH, bought with ETH, and your own DAI" test/deposit-fork.mjs $ETH
   engine "Starfish: an address any wallet can pay, in four tokens, and given back" test/receive-fork.mjs $ETH
   engine "Starfish: a swap inside it, in all six pairs" test/swap-fork.mjs $ETH
   engine "Starfish live: its room, and what Tacit's relay asks" test/receive.mjs --live
   engine "TAC on Bitcoin live: Tacit's set is the one Ethereum attests" test/btc-tac.mjs --live
-  echo "Tacit: $PASSED of 5"
+  echo "Tacit: $PASSED of 6"
 }
 
 if [[ "${1:-}" == --self-test ]]; then
@@ -65,6 +67,24 @@ if [[ "${1:-}" == --self-test ]]; then
   fail=0; ENGINE=$T engine broke broke.mjs > $T/said; (( fail )) || { echo "✗ a Tacit test that failed passed"; bad=1; }
   grep -q "the share is gone" $T/said || { echo "✗ a Tacit test's failure is not named"; bad=1; }
   rm -rf $T
+  # What the Tests list leaves out because this moves it, this must move.
+  unmoved() { python3 - "$1" "$2" <<'PY'
+import re, sys
+listed = re.search(r'static let nightly: Set<String> = \[(.*?)\]', open(sys.argv[1]).read(), re.S)
+if not listed: sys.exit("no nightly list in PhoneTests")
+script = open(sys.argv[2]).read()
+moved = set(re.findall(r'\btry ([a-z-]+) (?:up|down)', script))
+for test, ids in {"deposit-fork.mjs": ["sf-eth", "sf-buy"], "receive-fork.mjs": ["sf-in"]}.items():
+    if re.search(r'engine "[^"]*" test/' + test, script): moved |= set(ids)
+left = sorted(set(re.findall(r'"([a-z-]+)"', listed.group(1))) - moved)
+if left: sys.exit("not on the phone and not moved here: " + ", ".join(left))
+PY
+  }
+  L=Casberi/Casberi/Shell/PhoneTests.swift; P=$(mktemp)
+  unmoved $L scripts/money-forks-check.sh || { echo "✗ a test left off the phone's list is not run here"; bad=1; }
+  grep -v 'try send-eth up' scripts/money-forks-check.sh > $P
+  unmoved $L $P 2>/dev/null && { echo "✗ a move dropped from this run was not missed"; bad=1; }
+  rm -f $P
   (( bad )) || echo "✓ money-forks-check: every planted case caught"
   exit $bad
 fi
@@ -125,8 +145,11 @@ SHOTS="${MONEY_FORKS_DIR:-${TMPDIR:-/tmp}/money-forks}"
 xcrun simctl spawn "$U" log stream --style compact --predicate 'process == "Casberi" AND (eventMessage BEGINSWITH "forkRun|" OR eventMessage BEGINSWITH "moveSign" OR eventMessage BEGINSWITH "moveSendDraft" OR eventMessage BEGINSWITH "movePreview|" OR eventMessage BEGINSWITH "moveClock|")' \
   > "$SHOTS/said.log" 2>/dev/null &
 SAID=$!
-PID=$(xcrun simctl launch "$U" com.casberi.app -onboarded YES -moneyForks YES -moneyForksRun YES -privateNetwork ethereum \
-  -phoneTests YES -phoneTests.other $OTHER | awk '{print $2}')
+open_app() {
+  PID=$(xcrun simctl launch "$U" com.casberi.app -onboarded YES -moneyForks YES -moneyForksRun YES -privateNetwork ethereum \
+    -phoneTests YES -phoneTests.other $OTHER | awk '{print $2}')
+}
+open_app
 [[ -n $PID ]] || { echo "✗ the app did not open"; exit 1; }
 
 A=""
@@ -157,7 +180,7 @@ try() {
   [[ -n $before ]] || { echo "✗ $id: not tried, the copy did not answer"; fail=1; return; }
   local from=$(( $(wc -l < "$SHOTS/said.log") + 1 ))
   echo "$id" > "$D/tmp/fork-next.txt"
-  for i in {1..120}; do
+  for i in {1..240}; do   # a cold copy can take a minute to check a move, a proof another
     sleep 1; after=$(read_ "$@") || continue
     moved "$before" "$after" "$way" "$least" && { echo "✓ $id (${i}s)"; sleep 4; return; }
   done
@@ -169,11 +192,25 @@ try() {
   sample "$PID" 2 -file "$SHOTS/$id.sample.txt" >/dev/null 2>&1
   [[ -f "$D/tmp/fork-next.txt" ]] && echo "  the app never took it up: it is frozen, or gone ($SHOTS/$id.sample.txt)"
   rm -f "$D/tmp/fork-next.txt"
+  # The page that failed is still up, and closing it can take the next one with it.
+  xcrun simctl terminate "$U" com.casberi.app >/dev/null 2>&1; open_app; sleep 20
 }
 for t in $USDC $DAI $AUSDC; do token $t "$A" >/dev/null; done
 sleep 8
 usdc1() { cast call 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 "balanceOf(address)(uint256)" "$1" --rpc-url $ETH | awk '{print $1}'; }
 if [[ "${ONLY:-}" == pools ]]; then try pools-usdc down 10190000 usdc1 "$A"; exit $fail; fi
+eth1() { cast balance "$1" --rpc-url $ETH; }
+# Railgun's page picks the token: what the account holds in all, in hundredths of a cent, ETH at about 3,000 dollars.
+spent1() { local e u; e=$(eth1 "$1") && u=$(usdc1 "$1") && python3 -c 'import sys; print(int(sys.argv[1])*3000//10**14 + int(sys.argv[2])//100)' "$e" "$u"; }
+private_in() { try pools-eth down 4100000000000000 eth1 "$A"; try aztec-in down 300000 usdc1 "$A"; try rail-in down 2000 spent1 "$A"; }
+AZTEC=0xa27ec0006e59f245217ff08cd52a7e8b169e62d2; STAZTEC=0x5d422936ce2636f8a890cd73ac01e7f1523d20ca
+held1() { cast call "$1" "balanceOf(address)(uint256)" "$2" --rpc-url $ETH | awk '{print $1}'; }
+earn_olla() {
+  cast rpc anvil_dealERC20 "$A" $AZTEC 0x3635c9adc5dea00000 --rpc-url $ETH >/dev/null || { echo "✗ olla: no pretend AZTEC could be made"; fail=1; return; }
+  try olla up 100000000000000000000 held1 $STAZTEC "$A"
+  try olla-back down 100000000000000000000 held1 $STAZTEC "$A"
+}
+if [[ "${ONLY:-}" == new ]]; then earn_olla; private_in; exit $fail; fi   # these five alone
 if [[ -n "${ONLY_LEND:-}" ]]; then   # `ONLY_LEND=5`: Earn alone, that many times
   for n in {1..$ONLY_LEND}; do try lend up 99000 token $AUSDC "$A"; try lend-back down 49000 token $AUSDC "$A"; (( fail )) && break; done
   exit $fail
@@ -184,6 +221,8 @@ try swap up 1000 token $USDC "$A"
 try sweep down 400000000000000000 token $DAI "$A"
 try lend up 99000 token $AUSDC "$A"
 try lend-back down 49000 token $AUSDC "$A"
+earn_olla
+private_in
 try pools-usdc down 10190000 usdc1 "$A"   # last: its proof takes about a minute
 
 # **THE WALK (2026-12-23).** Every test in Settings › Tests opened in turn on
@@ -210,5 +249,7 @@ if [[ "${WALK:-1}" != 0 ]]; then
   fi
 fi
 
+# New copies: the walk leaves the old ones an hour behind, and Tacit's prices are good for less.
+scripts/money-forks.sh up || exit 1
 tacit_all
 exit $fail

@@ -12443,7 +12443,10 @@ struct MoveSentence: View, Equatable {
         // (`PhoneTests`): the swap into TAC and a farm deposit.
         if let tacit = d.string(forKey: "phoneTestTacit"), !tacit.isEmpty {
             open = nil
-            if tacit == "swap" { verb = .swap; tacitSwapTo = "TAC" } else if let lp = TacitAccount.shared.reading?.farmed?.first?.lpAsset {
+            if tacit == "swap" { verb = .swap; tacitSwapTo = "TAC" } else if tacit == "pay" {
+                tacitPayTo = AddressBook.shared.tacitAccounts.first?.address
+                tacitOutOpen = true
+            } else if let lp = TacitAccount.shared.reading?.farmed?.first?.lpAsset {
                 verb = .lend; tacitFarmJoin = [lp, "TAC/ETH"]
             }
             return
@@ -12511,7 +12514,10 @@ struct MoveSentence: View, Equatable {
         }
         #endif
         if let swap = d.string(forKey: "moveSwapDraft"), !swap.isEmpty {
-            swapDraft(swap)
+            let named = swap.split(separator: "|").map(String.init).dropFirst().first
+            if named == nil || named == "none" || holds(named) { swapDraft(swap) } else {
+                Task { @MainActor in if await arrives(named) { swapDraft(swap) } }
+            }
             // The menu's pick opens the first list; a filled draft closes it.
             if !swap.hasPrefix("none") { Task { @MainActor in try? await Task.sleep(for: .seconds(2)); open = nil } }
             openBlankDraft()
@@ -12648,6 +12654,15 @@ struct MoveSentence: View, Equatable {
         }
     }
 
+    private func holds(_ symbol: String?) -> Bool { held.contains { $0.token.symbol == symbol } }
+
+    /// Whether the token a draft names is held, waiting out a slow read.
+    private func arrives(_ symbol: String?) async -> Bool {
+        for _ in 0..<300 where !holds(symbol) { try? await Task.sleep(for: .milliseconds(100)) }
+        if !holds(symbol) { NSLog("moveDraft: %@ is not held, so nothing is filled", symbol ?? "-") }
+        return holds(symbol)
+    }
+
     /// Lines are `;`-separated, each `<amount>|<to>[|<SYM>]` (`none` for one not yet picked); every line but
     /// the last is Added once its recipient resolves. A trailing
     /// `@<network>` sends on that network (`20|zac.zk.money|USDC@Ethereum`).
@@ -12666,12 +12681,13 @@ struct MoveSentence: View, Equatable {
         Task { @MainActor in
             for _ in 0..<50 where held.isEmpty { try? await Task.sleep(for: .milliseconds(100)) }
             for (n, parts) in lines.enumerated() {
-                // A token of "none" leaves From unpicked.
+                // A token of "none" leaves From unpicked. One named and not
+                // there fills nothing: 0.1 USDC must never read as 0.1 ETH.
                 if parts.count > 2, parts[2] == "none" {
-                } else {
-                    if parts.count > 2, let h = held.first(where: { $0.token.symbol == parts[2] }) { with = h }
-                    if with == nil { with = held.first }
-                }
+                } else if parts.count > 2 {
+                    guard await arrives(parts[2]) else { with = nil; amount = ""; return }
+                    with = held.first { $0.token.symbol == parts[2] }
+                } else if with == nil { with = held.first }
                 // "none" leaves that word unpicked, to show the sentence's gap.
                 amount = parts.first == "none" ? "" : parts.first ?? ""
                 inDollars = false

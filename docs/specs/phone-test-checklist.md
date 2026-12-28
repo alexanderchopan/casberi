@@ -3,18 +3,18 @@
 Every way Casberi moves money, tried once on a real phone with a real account.
 Written 2026-12-22 from the app's own list of actions that ask for Face ID.
 
-**How it runs.** Settings › App › **Tests** lists these tests, in every
-TestFlight build and every debug one (`Shell/PhoneTests.swift`); a build for the
-App Store has none of it. `scripts/phone-tests.sh` puts a debug build on the
-phone instead: its private money is on Ethereum, not the test network, and its
-iCloud sync is off. Tap one and the real page opens filled
+**How it runs.** `scripts/phone-tests.sh --install` puts a debug build on the
+phone over the app there: same account, keys and co-signer, private money on
+Ethereum, iCloud sync off. Settings › App › **Tests** lists the tests
+(`Shell/PhoneTests.swift`); no TestFlight or App Store build has them. Put the
+App Store app back over it afterwards. Tap one and the real page opens filled
 in: the token, the amount, who it goes to. You read the slip, hold, and use Face
 ID (and your co-signer where it asks). Nothing in the list holds, signs or sends.
 A move that fails marks its own row Failed with the reason; hold a row down to
 mark it Passed, Failed or Not tried.
 
 **Before we start**
-- [ ] A TestFlight build, or a debug one installed over your Casberi. Your account and money stay.
+- [ ] The Tests build, installed over your Casberi. Your account and money stay.
 - [ ] Amounts are about $0.10 where the place allows it, and under $1 where its fee or its bridge needs more, except Privacy Pools, which takes no less than 0.004 ETH (about $6) or $10.10 of USDC; that money stays yours. A claim link there holds at least $5 of it: take it back. On Ethereum, about $5 of USDC and $20 of ETH, fees included; on Base, about $3 of each.
 - [ ] Your co-signer's wallet to hand. Tests send to its address unless you paste another at the top of the list.
 - [ ] Read every fee on the slip. If one looks silly for the amount, skip that test.
@@ -23,33 +23,35 @@ Amounts are small, and the money goes between your own places unless a line says
 otherwise. A test passes when the money lands, the amount matches the slip, and
 Home and Transactions both say so.
 
-## 0. These 17 first
+## 0. What the Tests list holds
 
-One way in and one way out of each place, with real money, for whenever the
-owner wants to try them (2026-12-22: none is owed). The Tests list opens
-with them, in this order, because each takes out what the one before put in:
+Only what needs a person: a real bridge, a private place's own servers, a
+co-signer. In the order they depend on each other, by place:
 
-1. Send 0.10 USDC on Base
-2. Swap 0.00035 ETH to USDC on Ethereum
-3. Limit order, 0.10 USDC to ETH, then cancel it
-4. Starfish: add 0.90 USDC (twice, if it holds under about 1.20 DAI after), send 0.90 DAI with a link, take the link back, then take out 0.10 DAI
-5. Tacit: make 1 TAC private, join a farm with 0.00007 ETH, leave it, then send 1 TAC back to public
-6. Privacy Pools: move 0.0042 ETH in, then send 0.0004 ETH out
-7. Railgun: move about $0.40 in, then send about $0.10 out
-8. Aztec: move 0.30 USDC in, then send 0.10 USDC out
+1. **Your account:** a swap to Ethereum, a limit order (then cancel it), a send on Robinhood
+2. **Starfish:** 0.90 USDC in (twice), a link, the link taken back, a send to a Starfish address, take out, a swap inside, TAC moved in, a stuck one sent through Ethereum
+3. **Tide Pool:** ETH in, all of it back
+4. **Tacit:** TAC in, back to public, to a Tacit address, a swap into private TAC, a farm joined and left
+5. **Privacy Pools:** ETH in, a claim link, a send out, a swap inside
+6. **Railgun** and **Aztec:** in, out, to a private address there; Railgun's swap and take-back too
+7. **Other people:** a payment app, a gift card
 
-Everything below is the full list, for when one of these needs a closer look.
+A way in is listed even where the nightly covers it, because the row under it
+spends that money. Round-ups has no row: it goes with your next send.
 
-**Run every night with pretend money** (`scripts/money-forks-check.sh`, on private
-copies of Ethereum and Base): send on Base, send on Ethereum, swap, sweep, lend,
-take back, and USDC into Privacy Pools. It can't answer for Pimlico, a bridge or a private place's servers.
-The same run then opens every test's page on the copies and checks that seven
-more reach a slip: the limit order, Sweep, ETH and USDC into Privacy Pools,
-Railgun in, Aztec in, Lend.
-Last come Tacit's own moves on the copy of Ethereum: the Tide Pool in, given back
-and out, Starfish's any-wallet address, and a swap inside Starfish in all six
-pairs (`ONLY=tacit` runs them alone, no simulator). Making TAC private, a farm, a
-private send and a link need Tacit's servers, so they stay on the phone.
+**Run every night with pretend money instead, so not in the list**
+(`scripts/money-forks-check.sh`, on private copies of Ethereum and Base): send on
+Base, send on Ethereum, swap, sweep, lend, take back, stake AZTEC and ask it
+back, ETH and USDC into Privacy Pools, USDC into Aztec, and a move into Railgun.
+Its self-test fails if a test is left off the phone's list and not run there. It
+can't answer for Pimlico, a bridge or a private place's servers.
+The same run then opens every test's page on the copies and checks the one no
+move makes, the limit order, reaches a slip.
+Last come Tacit's own moves on the copy of Ethereum: Starfish deposits from an
+account in ETH, TAC, DAI and wstETH, its any-wallet address, a swap inside it in
+all six pairs, and the Tide Pool in, given back and out (`ONLY=tacit` runs them
+alone, no simulator). Claiming staked AZTEC waits about a day for Olla, so
+nothing tests it.
 
 **Opened every night on the real networks, nothing sent** (`scripts/money-dry-run.sh`):
 every test in the list, with the test account and nobody holding. A page that

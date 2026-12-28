@@ -94,6 +94,18 @@ enum PrivateOnEthereum {
         let pending: Bool
     }
 
+    /// The pool's rate rises every second, so one that rose between sizing a
+    /// deposit and pricing it is over its budget by a hair and refused. Sized
+    /// again, up to three times in all: nothing is signed yet.
+    private static func sized<T>(_ prepare: () async throws -> T) async throws -> T {
+        for _ in 0..<2 {
+            do { return try await prepare() } catch let f as PrivacyEngineWire.Failure where f.name == "InvalidYieldAmount" {
+                privateLog("privateEthereum| the rate moved while sizing, sized again")
+            }
+        }
+        return try await prepare()
+    }
+
     /// Moves at most `budget` (base units, fees included) of `token` (ETH or
     /// USDC) from your account into the root's private account, earning:
     /// the registration the first time, the token's approval, the router's
@@ -128,7 +140,7 @@ enum PrivateOnEthereum {
                 }
             }
             proving()
-            let d = try await engine.prepareYieldDeposit(tokenId: token, budget: hex)
+            let d = try await sized { try await engine.prepareYieldDeposit(tokenId: token, budget: hex) }
             return (owner, calls, d)
         }
         var all = calls
@@ -588,7 +600,7 @@ enum PrivateOnEthereum {
             guard try await engine.isRegistered().registered else {
                 throw YourAccountChain.Failure(message: String(localized: "Make one private deposit on Ethereum first"))
             }
-            return try await engine.prepareBridgedYieldDeposit(tokenId: asset == .eth ? PrivateMove.eth : pool.underlying, budget: hex)
+            return try await sized { try await engine.prepareBridgedYieldDeposit(tokenId: asset == .eth ? PrivateMove.eth : pool.underlying, budget: hex) }
         }
         guard d.tx.to.lowercased() == pool.router.lowercased(), d.share.lowercased() == pool.share.lowercased(),
               PrivateMoney.decimal(hex: d.tx.value) == (asset == .eth ? budget : "0"), let data = SafeABI.hexBytes(d.tx.data) else { throw Failure.noPool }

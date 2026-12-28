@@ -67,6 +67,9 @@ struct TacitTideJoinSheet: View {
             let eth = await YourAccountTokens.held(me, on: YourAccountOp.ethereum).first { $0.token.contract == nil && $0.token.symbol == "ETH" }
             held = eth.flatMap { Double($0.units) }.map { $0 / 1e18 } ?? 0
         }
+        #if DEBUG || TESTS
+        .task { if let f = PhoneTests.take(), let a = f.amount { amount = a; keys = false } }
+        #endif
         #if DEBUG
         .task {
             guard DemoMode.isActive, let v = UserDefaults.standard.string(forKey: "tideAmount"), let n = Double(v) else { return }
